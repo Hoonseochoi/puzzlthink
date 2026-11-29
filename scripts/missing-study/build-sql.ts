@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { EPISODE } from '../../src/lib/missingStudy/episode1';
 import type { LockSpec } from '../../src/lib/missingStudy/types';
-import { loadSecret } from './secret';
+import { loadSecret, sealedCombos } from './secret';
 
 const { SECRET, dir } = await loadSecret();
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -15,6 +15,9 @@ const arr = (a: string[]) => `array[${a.map(q).join(', ')}]::text[]`;
 // ms_locks.kind picks the server's normaliser (ms_norm): a filled 비나이로 board is digits (1/2 per cell) and a
 // 스타배틀 board is a 0/1 string like the phone's slither loop. The browser's kind only picks the UI.
 const serverKind = (k: LockSpec['kind']) => (k === 'binairo' ? 'digits' : k === 'stars' ? 'slither' : k);
+
+// Sealed ??? cards: the sum of each pair's card numbers, the locks that open its listing, the numbered deduction card.
+const combos = sealedCombos(EPISODE, SECRET);
 
 const rows = EPISODE.locks.map((l) => `  (${q(SECRET.id)}, ${q(l.id)}, ${q(serverKind(l.kind))}, ${arr(SECRET.answers[l.id])}, ${arr(l.requires)}, ${j(SECRET.reveals[l.id])}, ${j(SECRET.hints[l.id])})`);
 rows.push(`  (${q(SECRET.id)}, 'report', 'report', array[]::text[], array['phone']::text[], '{}'::jsonb, ${j(SECRET.hints.report)})`);
@@ -27,7 +30,7 @@ const sql = [
   `-- Idempotent (upserts). Needs the ms_* tables and functions (supabase/migrations/2027121*_missing_study*.sql).`,
   `begin;`,
   `insert into public.ms_episodes (id, start_tokens, key, endings, bonus_clues, public_clues, evidence, combos) values`,
-  `  (${q(SECRET.id)}, ${EPISODE.startTokens}, ${j(SECRET.key)}, ${j(SECRET.endings)}, ${arr(SECRET.bonusClues)}, ${arr(EPISODE.clues.filter((c) => !c.bonus).map((c) => c.id))}, ${j(SECRET.evidence)}, ${j(SECRET.combos)})`,
+  `  (${q(SECRET.id)}, ${EPISODE.startTokens}, ${j(SECRET.key)}, ${j(SECRET.endings)}, ${arr(SECRET.bonusClues)}, ${arr(EPISODE.clues.filter((c) => !c.bonus).map((c) => c.id))}, ${j(SECRET.evidence)}, ${j(combos)})`,
   `on conflict (id) do update set start_tokens = excluded.start_tokens, key = excluded.key, endings = excluded.endings, bonus_clues = excluded.bonus_clues, public_clues = excluded.public_clues, evidence = excluded.evidence, combos = excluded.combos;`,
   `insert into public.ms_locks (episode, id, kind, answers, requires, reveal, hints) values`,
   rows.join(',\n'),

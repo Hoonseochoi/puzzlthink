@@ -4,7 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal } from './types';
+import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
@@ -37,6 +37,8 @@ export type MsState = {
   deductions: Clue[];
   /** The player's cards that still combine with something (never which partner): a puzzle-piece mark. */
   combinable?: string[];
+  /** The sealed ??? cards whose area is open (study, phone, an app…), by number. */
+  sealed?: Sealed[];
   finished: boolean;
   result: MsResult | null;
 };

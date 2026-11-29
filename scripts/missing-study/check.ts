@@ -12,7 +12,7 @@ import { countSolutions as starCount, isSolved as starSolved } from '../../src/l
 import { ALBUM_NONOGRAM, PHONE_SLITHER, SCRAP_STARS, SEADOOR_BINAIRO, VAULT_COLORLINK } from '../../src/lib/missingStudy/puzzles';
 import { EPISODE } from '../../src/lib/missingStudy/episode1';
 import type { CharId, Clue } from '../../src/lib/missingStudy/types';
-import { loadSecret } from './secret';
+import { cardIndex, loadSecret, sealedCombos } from './secret';
 
 const { SECRET } = await loadSecret();
 let bad = 0;
@@ -187,7 +187,40 @@ for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
   ok(gw.a === 'c-forensic' && SECRET.reveals.forgery.clues?.some((x) => x.id === 'c-forensic') === true, 'the decisive deduction starts from the 감정 card (behind the forgery lock)');
   ok(EPISODE.locks.find((l) => l.id === 'forgery')?.requires.includes('phone') === true, 'forgery opens after the phone (a late stage)');
 }
-// 9. The public files hold no answer (the repo is public)
+// 9. 조합 by numbers: every card has its own number; each sealed ??? number is reachable by exactly one pair of cards
+{
+  const { num, gate } = cardIndex(EPISODE, SECRET);
+  const base = [...cards.values()].filter((x) => x.kind !== 'deduction');
+  const noNum = base.filter((x) => !num.get(x.id)).map((x) => x.id);
+  ok(noNum.length === 0, `every collectible card has a number${list(noNum)}`);
+  const values = base.map((x) => num.get(x.id)!);
+  const dupNum = values.filter((v, i) => values.indexOf(v) !== i);
+  ok(dupNum.length === 0, `card numbers are unique${list(dupNum.map(String))}`);
+  ok(values.every((v) => v >= 100 && v <= 499), 'card numbers are three digits (100–499), so every sum is too');
+  const sealed = sealedCombos(EPISODE, SECRET);
+  const ns = sealed.map((x) => x.n);
+  ok(new Set(ns).size === ns.length, 'sealed numbers are unique');
+  ok(ns.every((n) => !values.includes(n)), 'no sealed number equals a card number');
+  const bad: string[] = [];
+  for (const x of sealed) {
+    const pairs: string[] = [];
+    for (let i = 0; i < base.length; i++) for (let k = i + 1; k < base.length; k++) if (num.get(base[i].id)! + num.get(base[k].id)! === x.n) pairs.push(`${base[i].id}+${base[k].id}`);
+    const mine = [x.a, x.b].sort().join('+');
+    if (pairs.length !== 1 || pairs[0].split('+').sort().join('+') !== mine) bad.push(`${x.n} (${x.out.id}): ${pairs.join(' | ')}`);
+  }
+  ok(bad.length === 0, `each sealed number is reachable by its own pair only${list(bad)}`);
+  const inputs = new Set(SECRET.combos.flatMap((cb) => [cb.a, cb.b]));
+  ok(SECRET.combos.every((cb) => !inputs.has(cb.out.id)), 'deduction cards never combine again (the picker leaves them out)');
+  ok(sealed.every((x) => x.after.every((l) => l === 'door' || EPISODE.locks.some((k) => k.id === l))), 'every sealed card opens behind real locks');
+  ok(sealed.find((x) => x.out.id === 'd-ghostwriter')!.after.includes('forgery'), 'the decisive sealed card shows only after the forgery stage');
+  ok(SECRET.combos.every((cb) => cb.topic && cb.topic.length <= 8), 'every sealed card has a short topic');
+  ok([...gate.keys()].length >= base.length, 'every card knows where it is handed out');
+  // the numbers carry no hint: the inputs of a combination are not simply neighbours in number order
+  const order = [...values].sort((p, q) => p - q);
+  const near = sealed.filter((x) => Math.abs(order.indexOf(num.get(x.a)!) - order.indexOf(num.get(x.b)!)) <= 1).length;
+  ok(near <= 3, `few pairs sit side by side in number order (${near}/${sealed.length})`);
+}
+// 10. The public files hold no answer (the repo is public)
 {
   const pub = ['src/lib/missingStudy/episode1.ts', 'src/lib/missingStudy/puzzles.ts', 'src/lib/missingStudy/types.ts'].map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\s/g, '');
   const leaks = Object.entries(SECRET.answers).flatMap(([lock, as]) => (lock === 'map' ? [] : as.filter((a) => a.replace(/\s/g, '').length >= 4 && pub.includes(a.replace(/\s/g, ''))).map((a) => `${lock}:${a}`)));

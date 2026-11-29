@@ -269,7 +269,7 @@ function Source({ clue, no, onOpen }: { clue: Clue; no: number; onOpen: (id: str
       className="ms-press inline-flex min-h-[28px] min-w-0 max-w-full items-center gap-1 rounded-full py-1 pl-1.5 pr-2 text-[10.5px] font-black text-[#2b2118]/80 ring-1"
       style={{ background: `${k.tint}1c`, ['--tw-ring-color' as string]: `${k.tint}66` }}>
       <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-white" style={{ background: k.tint }}><k.icon size={10} strokeWidth={2.6} /></span>
-      <span className="shrink-0 font-mono text-[9.5px] text-[#2b2118]/50">No.{String(no).padStart(2, '0')}</span>
+      <span className="shrink-0 font-mono text-[9.5px] text-[#2b2118]/50">No.{String(clue.num ?? no).padStart(2, '0')}</span>
       <span className="truncate">{clue.title}</span>
     </button>
   );

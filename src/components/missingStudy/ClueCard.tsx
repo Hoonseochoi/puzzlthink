@@ -3,7 +3,7 @@
 // Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
 // a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
 import type { ReactNode } from 'react';
-import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Puzzle, Stamp, Waves } from 'lucide-react';
+import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Stamp, Waves } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
 import { CHAR } from '@/lib/missingStudy/episode1';
 import { Portrait } from './Characters';
@@ -45,7 +45,7 @@ export function ClueFace({ clue, no, titleOf }: { clue: Clue; no?: number; title
     <div className="relative overflow-hidden rounded-[18px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_18px_40px_rgba(0,0,0,.45)] ring-1 ring-black/10">
       {/* evidence-bag header: zip seal, red EVIDENCE strip with the item number */}
       <div className="h-2.5 bg-[repeating-linear-gradient(90deg,#d9d2c4_0_3px,#bfb6a5_3px_5px)]" />
-      <div className="flex items-center justify-between bg-[#b8292c] px-4 py-1 font-mono text-[10.5px] font-black tracking-[0.18em] text-white"><span>EVIDENCE · 증거물</span><span>No.{String(no ?? 0).padStart(2, '0')}</span></div>
+      <div className="flex items-center justify-between bg-[#b8292c] px-4 py-1 font-mono text-[10.5px] font-black tracking-[0.18em] text-white"><span>EVIDENCE · 증거물</span><span>No.{String(clue.num ?? no ?? 0).padStart(2, '0')}</span></div>
       <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-2.5" style={{ background: `linear-gradient(180deg, ${k.tint}22, transparent)` }}>
         <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: k.tint }}><k.icon size={12} />{k.label}{clue.bonus && <><Sparkles size={11} />보너스</>}</span>
         <Who ids={clue.about} />
@@ -194,15 +194,13 @@ export function MiniMap({ children, pin = true }: { children?: ReactNode; pin?: 
 }
 
 /** A small tile for the notebook grid. */
-export function ClueTile({ clue, no, fresh, pinned, combinable, onOpen }: { clue: Clue; no: number; fresh?: boolean; pinned?: CharId; combinable?: boolean; onOpen: () => void }) {
+export function ClueTile({ clue, no, fresh, pinned, onOpen, dim }: { clue: Clue; no: number; fresh?: boolean; pinned?: CharId; onOpen: () => void; dim?: boolean }) {
   const k = KIND[clue.kind];
   return (
-    <button type="button" onClick={onOpen} className="ms-press group relative flex min-h-[96px] flex-col overflow-hidden rounded-2xl bg-[#f9f2e4] p-3 pt-6 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)] ring-1 ring-black/5">
-      <span className="absolute inset-x-0 top-0 flex h-4 items-center justify-between bg-[#b8292c] px-2.5 font-mono text-[9px] font-black tracking-[0.16em] text-white"><span>EVIDENCE</span><span>No.{String(no).padStart(2, '0')}</span></span>
+    <button type="button" onClick={onOpen} className={`ms-press group relative flex h-full min-h-[96px] w-full flex-col overflow-hidden rounded-2xl bg-[#f9f2e4] p-3 pt-6 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)] ring-1 ring-black/5 ${dim ? 'opacity-40' : ''}`}>
+      <span className="absolute inset-x-0 top-0 flex h-4 items-center justify-between bg-[#b8292c] px-2.5 font-mono text-[9px] font-black tracking-[0.16em] text-white"><span>EVIDENCE</span><span className="text-[11px] tracking-[0.08em]">No.{String(clue.num ?? no).padStart(2, '0')}</span></span>
       <span className="flex items-center gap-1">
         <span className="inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[10px] font-black text-white" style={{ background: k.tint }}><k.icon size={10} />{k.label}{clue.bonus && ' ✦'}</span>
-        {/* still combines with another card (which one is for the player to find) */}
-        {combinable && <span title="다른 단서와 조합할 수 있어요" aria-label="조합 가능한 단서" className="inline-flex h-[18px] items-center gap-0.5 rounded-full bg-[#2b2118] px-1.5 text-[9.5px] font-black text-[#ffd98a]"><Puzzle size={11} strokeWidth={2.6} />조합</span>}
       </span>
       <span className="mt-1.5 line-clamp-2 text-[13px] font-black leading-snug">{clue.title}</span>
       <span className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-snug text-[#2b2118]/55">{clue.summary}</span>

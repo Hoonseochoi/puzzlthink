@@ -73,20 +73,20 @@ export const EPISODE: Episode = {
   ],
   clues: [
     {
-      id: 'letter', kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
+      id: 'letter', num: 212, kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
       summary: '사라지기 이틀 전에 부친 편지. "휴대폰을 찾으세요."',
       lines: ['혹시 내가 사라지면, 내 휴대폰을 찾으세요.', '당신이라면 열 수 있을 겁니다.', '휴대폰은 윤희가 가장 아끼던 이야기 속에.'],
       stamp: '11.12',
       timeline: [{ at: '2026-11-12', text: '작가, 독자에게 편지를 부침 (솔밭우체국)', who: ['doha'] }],
     },
     {
-      id: 'wedding-photo', kind: 'photo', title: '액자 속 사진', about: ['doha', 'yunhee'], art: 'wedding', meta: '서재 벽',
+      id: 'wedding-photo', num: 285, kind: 'photo', title: '액자 속 사진', about: ['doha', 'yunhee'], art: 'wedding', meta: '서재 벽',
       summary: '바닷가의 젊은 두 사람. 그녀는 파란 책을 안고 있다.',
       lines: ['액자 아래 글씨: "윤희와 — 1981년 여름"', '책 표지에 고래 그림.'],
       timeline: [{ at: '1981-07-01', text: '"윤희와 — 1981년 여름" 바닷가 사진', who: ['doha', 'yunhee'] }],
     },
     {
-      id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha'], meta: '서재 벽',
+      id: 'calendar', num: 487, kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha'], meta: '서재 벽',
       summary: '11/14에 "은행 10시 · 해경 2시". 11/17은 출간일.',
       rows: [['11/03', '윤희 기일'], ['11/14', '은행 10시 · 해경 2시'], ['11/17', '『마지막 퍼즐』 출간']],
       timeline: [
@@ -97,32 +97,32 @@ export const EPISODE: Episode = {
       ],
     },
     {
-      id: 'coat-left', kind: 'object', title: '두고 간 겨울 코트', about: ['doha'], meta: '서재 문 옆',
+      id: 'coat-left', num: 193, kind: 'object', title: '두고 간 겨울 코트', about: ['doha'], meta: '서재 문 옆',
       summary: '작가의 겨울 코트가 걸려 있다. 안주머니가 불룩하다.',
       lines: ['두꺼운 겨울 코트와 목도리.', '창밖 바닥은 젖어 있다. 그날 새벽부터 비.'],
       timeline: [{ at: '2026-11-14', text: '비 오는 새벽, 작가의 겨울 코트는 서재에 남았다', who: ['doha'] }],
     },
     {
-      id: 'fake-note', kind: 'letter', title: '봉인된 유서', about: ['doha', 'jaemin'], meta: '코트 안주머니 · 봉투',
+      id: 'fake-note', num: 152, kind: 'letter', title: '봉인된 유서', about: ['doha', 'jaemin'], meta: '코트 안주머니 · 봉투',
       summary: '"윤희의 바다로 간다." 11월 14일 새벽의 날짜.',
       lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '몇일을 생각했다. 그녀 없는 바다를 더는 견딜 수 없게 됬다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
       moment: '유서…? 그는 스스로 떠난 것일까.',
       timeline: [{ at: '2026-11-14', text: '유서에 적힌 날짜: "11월 14일 새벽"', who: ['doha'] }],
     },
     {
-      id: 'calendar-june', kind: 'calendar', title: '6월의 동그라미', about: ['doha', 'yunhee'], meta: '벽걸이 달력 · 6월',
+      id: 'calendar-june', num: 102, kind: 'calendar', title: '6월의 동그라미', about: ['doha', 'yunhee'], meta: '벽걸이 달력 · 6월',
       summary: '6/11에 ♥. 결혼기념일.',
       rows: [['6/11', '♥ 결혼 45주년']],
       timeline: [{ at: '1981-06-11', text: '도하와 윤희 결혼 (올해 45주년)', who: ['doha', 'yunhee'] }],
     },
     {
-      id: 'key-hook', kind: 'object', title: '빈 열쇠 고리', about: ['doha'], meta: '서재 문 옆',
+      id: 'key-hook', num: 161, kind: 'object', title: '빈 열쇠 고리', about: ['doha'], meta: '서재 문 옆',
       summary: '차 키 고리만 비어 있다.',
       lines: ['현관 · 창고 · 차.', '차 키 고리만 비어 있다. 그날 밤 서재에 들어온 사람이라면 누구든 집어 갈 수 있었다.', '고래 모양 나무 열쇠고리를 걸던 자국이 남아 있다.'],
       timeline: [{ at: '2026-11-16', text: '서재의 차 키 고리가 비어 있다', who: ['doha'] }],
     },
     {
-      id: 'caretaker-log', kind: 'log', title: '관리 일지', about: ['no', 'doha'], meta: '노 씨 작성',
+      id: 'caretaker-log', num: 449, kind: 'log', title: '관리 일지', about: ['no', 'doha'], meta: '노 씨 작성',
       summary: '11/13 ~ 11/14 기록. 한 장이 뜯겨 있다.',
       rows: [['11/13 22:40', '선생님께 유자차.'], ['11/13 22:50', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심 (뒷산 쪽).'], ['11/14 08:30', '돌아오지 않으셔서 신고.'], ['', '(바로 앞 장이 뜯겨 나갔다)']],
       timeline: [
@@ -133,31 +133,31 @@ export const EPISODE: Episode = {
       ],
     },
     {
-      id: 'proof', kind: 'object', title: '『마지막 퍼즐』 교정지', about: ['doha', 'mikyung', 'haneul'], meta: '책상 위',
+      id: 'proof', num: 246, kind: 'object', title: '『마지막 퍼즐』 교정지', about: ['doha', 'mikyung', 'haneul'], meta: '책상 위',
       summary: '마지막 문제 칸이 비어 있다. "마지막 문제는 아직."',
       lines: ['100번 문제 자리에 작가의 메모: "99번까지 다 됐다. 마지막 문제는 며칠 더 비워 둠."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
       timeline: [{ at: '2026-11-10', text: '교정지 99번까지 완성, 100번은 비워 둠', who: ['doha'] }],
     },
     {
-      id: 'forced-drawer', kind: 'object', title: '부서진 서랍', about: ['jaemin'], meta: '책상 서랍',
+      id: 'forced-drawer', num: 135, kind: 'object', title: '부서진 서랍', about: ['jaemin'], meta: '책상 서랍',
       summary: '자물쇠가 억지로 비틀려 열렸다. "비상금" 봉투가 비어 있다.',
       lines: ['나무 결이 새로 긁혔다.', '"비상금" 봉투는 비어 있고, 서류는 그대로다.'],
       timeline: [{ at: '2026-11-13', text: '그 밤, 누군가 서재 서랍을 비틀어 열었다' }],
     },
     {
-      id: 'garage-empty', kind: 'object', title: '빈 차고', about: ['doha', 'no'], meta: '서재 창밖',
+      id: 'garage-empty', num: 231, kind: 'object', title: '빈 차고', about: ['doha', 'no'], meta: '서재 창밖',
       summary: '차고가 비어 있다.',
       lines: ['창밖으로 보이는 차고가 비어 있다.', '젖은 바닥에 바퀴 자국이 바다 쪽 길로 나 있다.'],
       timeline: [{ at: '2026-11-14', text: '작가의 차가 사라졌다 · 바퀴 자국은 바다 쪽 길로', who: ['doha'] }],
     },
     {
-      id: 'c-pill-bag', kind: 'object', title: '빈 약봉투', about: ['jaemin'], meta: '휴지통',
+      id: 'c-pill-bag', num: 107, kind: 'object', title: '빈 약봉투', about: ['jaemin'], meta: '휴지통',
       summary: '"윤재민 님 · 수면제 7일분." 봉투가 비어 있다.',
       lines: ['솔밭약국 · 윤재민 님', '11/09 조제 · 취침 전 1정 · 7일분', '봉투가 비어 있다. 일곱 알 모두.'],
       timeline: [{ at: '2026-11-09', text: '솔밭약국, 재민의 수면제 7일분 조제', who: ['jaemin'] }],
     },
     {
-      id: 'c-postcards', kind: 'postcard', title: '엽서 여섯 장', about: ['yunhee', 'doha'], meta: '서재 벽',
+      id: 'c-postcards', num: 227, kind: 'postcard', title: '엽서 여섯 장', about: ['yunhee', 'doha'], meta: '서재 벽',
       summary: '윤희가 여행지마다 서재로 부친 엽서. 우표가 제각각이다.',
       rows: [['해송리', '2023.11.02 · 고래 스티커'], ['프라하', '1996.05.20 · 우표 4'], ['밴프', '2019.10.08 · 우표 떨어짐'], ['태백', '결혼 10주년 여름 · 우표 7'], ['리스본', '2011.04.03 · 우표 9'], ['루체른', '2005.09.14 · 우표 2']],
       timeline: [
@@ -168,7 +168,7 @@ export const EPISODE: Episode = {
       ],
     },
     {
-      id: 'c-last-postcard', kind: 'postcard', title: '윤희의 마지막 엽서', about: ['yunhee', 'doha'], meta: '엽서 벽 · 해송리 소인 2023.11.02',
+      id: 'c-last-postcard', num: 103, kind: 'postcard', title: '윤희의 마지막 엽서', about: ['yunhee', 'doha'], meta: '엽서 벽 · 해송리 소인 2023.11.02',
       summary: '"내일 새벽, 바닷가에서 그 일을 직접 물어볼게요."',
       lines: ['도하 씨, 바다 집은 여전히 추워요.', '내일 새벽, 바닷가에서 그 일을 직접 물어볼게요.', '당신은 걱정 말고 원고 끝내요. — 윤희'],
       moment: '그 다음 날이… 윤희의 기일이었다.',
@@ -178,7 +178,7 @@ export const EPISODE: Episode = {
       ],
     },
     {
-      id: 'torn-page', kind: 'log', title: '뜯겨 나간 일지 한 장', about: ['no', 'jaemin'], bonus: true, meta: '서랍 밑',
+      id: 'torn-page', num: 431, kind: 'log', title: '뜯겨 나간 일지 한 장', about: ['no', 'jaemin'], bonus: true, meta: '서랍 밑',
       summary: '11/13 밤의 기록. 23:00 ~ 00:20.',
       rows: [['11/13 23:00', '재민 씨 방문. 선생님과 언성이 높아짐.'], ['23:40', '서재에서 서랍 부수는 소리.'], ['11/14 00:20', '재민 씨 나감. 차고 쪽으로 가는 걸 봄.']],
       lines: ['깨끗이 찢어 서랍 밑으로 밀어 넣은 종이. 관리 일지의 그 장이다.'],
@@ -189,21 +189,21 @@ export const EPISODE: Episode = {
       ],
     },
     {
-      id: 'c-log-rubbing', kind: 'log', title: '일지에 눌린 글씨', about: ['no', 'doha'], bonus: true, meta: '관리 일지 · 11/12 칸 아래',
+      id: 'c-log-rubbing', num: 136, kind: 'log', title: '일지에 눌린 글씨', about: ['no', 'doha'], bonus: true, meta: '관리 일지 · 11/12 칸 아래',
       summary: '11/12 칸 아래, 누군가 이 일지를 받침 삼아 쓴 글씨가 떠올랐다.',
       rows: [['11/12 칸 아래', '"나를 찾지 마라."'], ['', '"윤희의 바다로 간다."'], ['', '"몇일을 생각했다."'], ['', '(위에 종이를 대고 꾹꾹 눌러 쓴 자국)']],
       moment: '유서의 문장이… 11/12의 일지 위에 눌려 있다.',
       timeline: [{ at: '2026-11-12', text: '누군가 관리 일지를 받침 삼아 유서 문장을 씀', who: ['no'] }],
     },
     {
-      id: 'receipt', kind: 'receipt', title: '구겨진 영수증', about: ['jaemin'], bonus: true, meta: '휴지통',
+      id: 'receipt', num: 251, kind: 'receipt', title: '구겨진 영수증', about: ['jaemin'], bonus: true, meta: '휴지통',
       summary: '하루편의점 솔밭점 22:52 · 회원 윤재*',
       rows: [['바나나우유', '1,800'], ['삼각김밥 참치', '1,500'], ['합계', '3,300']],
       lines: ['하루편의점 솔밭점', '11/13 22:52 · 회원 윤재*'],
       timeline: [{ at: '2026-11-13 22:52', text: '하루편의점 솔밭점 결제 · 회원 윤재*', who: ['jaemin'] }],
     },
     {
-      id: 'pattern-note', kind: 'memo', title: '금고 속 쪽지', about: ['doha'], meta: '책 속 금고',
+      id: 'pattern-note', num: 315, kind: 'memo', title: '금고 속 쪽지', about: ['doha'], meta: '책 속 금고',
       summary: '작가의 퍼즐 규칙 메모.',
       lines: ['숫자 = 그 칸을 두르는 선의 수.', '고리는 하나.'],
       timeline: [{ at: '2026-11-13', text: '작가, 휴대폰과 규칙 쪽지를 책 속 금고에 숨김', who: ['doha'] }],
