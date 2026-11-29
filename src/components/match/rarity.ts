@@ -5,10 +5,10 @@ import { parseIcon } from '../ProfileIcons';
  * a short line ("히든 미션 달성자"), so an opponent's icon reads as "this one knows how to play".
  * - creator: the developer's own icon (dev-founder) — brand red and gold, above everything
  * - mythic: HIDDEN MISSION (hm-*)
- * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 podium place
- * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S-grade detective (pc-s)
- * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END (pc-true)
- * - null:   colours and the common badges (friend/open win, play time)
+ * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
+ * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
+ * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END, A and B grades
+ * - null:   colours and the common badges (friend/open win, play time, 퍼즐 크라임 clear and C grade)
  */
 export type Rarity = 'creator' | 'mythic' | 'legend' | 'epic' | 'rare';
 
@@ -21,7 +21,8 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'crown': case 'piece': case 'hell': case 'open': return 'legend';
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
-    case 'detective': return ref.tier === 's' ? 'epic' : 'rare';
+    case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
+      : ref.tier === 'true' || ref.tier === 'a' || ref.tier === 'b' ? 'rare' : null;
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     case 'tower': return ref.tier === 5 ? 'epic' : ref.tier === 3 ? 'rare' : null;
     default: return null;
@@ -43,7 +44,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'hellClear': return 'line_hellClear';
     case 'liar': return 'line_liar';
     case 'tower': return ref.tier === 5 ? 'line_tower' : null;
-    case 'detective': return 'line_detective';
+    case 'detective': return ref.tier.startsWith('r') ? 'line_detective_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_detective';
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
     default: return null;

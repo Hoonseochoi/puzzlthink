@@ -6059,9 +6059,7 @@
     "badgeTitle": "Match wins · Very Hard",
     "badgeRule": "First friend-match and open-match win, first Very Hard clear in any game · yours for good",
     "crimeTitle": "Puzzle Crime detective",
-    "crimeRule": "PUZZLTHINK ORIGINAL Puzzle Crime · yours for good",
-    "crimeTrueDesc": "Reach the TRUE END of EP.1 (on any playthrough)",
-    "crimeSDesc": "Detective grade S on your first EP.1 playthrough (TRUE END, the drawer proven too, no hints or peeks, 3 wrong codes at most, within 45 minutes)",
+    "crimeRule": "PUZZLTHINK ORIGINAL Puzzle Crime EP.1",
     "missionTitle": "HIDDEN MISSION",
     "missionRule": "Secret missions · switched on when done · yours for good",
     "missionHard": "ALL HARD",
@@ -6087,7 +6085,23 @@
     "towerRule": "Your tower grows with every Block Stack map you clear (base and glass together) · kept forever",
     "towerNeed1": "First clear",
     "towerNeed3": "5 clears",
-    "towerNeed5": "20 clears"
+    "towerNeed5": "20 clears",
+    "crimeCase": "The case",
+    "crimeCaseNote": "On any playthrough · yours for good",
+    "crimeGrade": "Detective grade",
+    "crimeGradeNote": "One, the grade of your first (ranked) run · yours for good",
+    "crimeRank": "Ranking",
+    "crimeRankNote": "Held while you keep the place · updated every 5 minutes",
+    "crimeDesc_clear": "Investigate EP.1 to the end (any ending)",
+    "crimeDesc_true": "Reach the TRUE END of EP.1",
+    "crimeDesc_c": "Grade C on your first run (any other ending)",
+    "crimeDesc_b": "Grade B on your first run (TRUE END, or NORMAL END with 5 hints or peeks at most)",
+    "crimeDesc_a": "Grade A on your first run (TRUE END, 3 hints or peeks at most, within 75 minutes)",
+    "crimeDesc_s": "Grade S on your first run (TRUE END, the drawer proven too, no hints or peeks, 3 wrong codes at most, within 45 minutes)",
+    "crimeDesc_r1": "#1 in the EP.1 ranking",
+    "crimeDesc_r2": "#2 in the EP.1 ranking",
+    "crimeDesc_r3": "#3 in the EP.1 ranking",
+    "crimeDesc_r10": "#4–#10 in the EP.1 ranking"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -6138,12 +6152,20 @@
     "tester_14d": "PLAY TESTER · 14 DAYS",
     "tester_founder": "PLAY TESTER · FOUNDER",
     "liarWin": "Won as the liar",
-    "detectiveTrue": "Great Detective",
-    "detectiveS": "Great Detective · S",
     "popupTitleTester": "A testers-only icon!",
     "dev_founder": "PUZZLTHINK DEVELOPER",
     "popupTitleDev": "The developer’s own icon!",
-    "towerN": "My Block Tower {n}"
+    "towerN": "My Block Tower {n}",
+    "detective_clear": "Case Closed",
+    "detective_true": "Detective of Truth",
+    "detective_c": "Rookie Detective · C",
+    "detective_b": "Detective · B",
+    "detective_a": "Veteran Detective · A",
+    "detective_s": "Great Detective · S",
+    "detective_r1": "Puzzle Crime #1",
+    "detective_r2": "Puzzle Crime #2",
+    "detective_r3": "Puzzle Crime #3",
+    "detective_r10": "Puzzle Crime top 10"
   },
   "PieceRace": {
     "shortTitle": "Piece race · Week 2",
@@ -6169,8 +6191,6 @@
     "none": "None yet",
     "rank": "#{n} · grade {grade}",
     "owned": "Owned",
-    "needTrue": "TRUE END",
-    "needS": "S on the first run",
     "allIcons": "Icon collection",
     "runs": "Finished {n} times",
     "rules": "How the detective grade works",
@@ -6179,7 +6199,10 @@
     "ruleA": "TRUE END · 3 hints or peeks at most · within 75 min",
     "ruleB": "TRUE END, or NORMAL END with 5 hints or peeks at most",
     "ruleC": "Any other ending",
-    "review": "Your review"
+    "review": "Your review",
+    "needClear": "Finish EP.1",
+    "needGrade": "First-run grade",
+    "needRank": "Ranking top 10"
   },
   "PuzzleCrimeReviews": {
     "early": "Leave a review to get early access to EP.2!",
@@ -9401,7 +9424,8 @@
     "line_dev": "PUZZLTHINK developer",
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW",
-    "line_tower": "Cleared 20 Block Stack maps: a master tower builder"
+    "line_tower": "Cleared 20 Block Stack maps: a master tower builder",
+    "line_detective_rank": "Puzzle Crime top ranker"
   },
   "FocusMode": {
     "shrink": "Shrink",

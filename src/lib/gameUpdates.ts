@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Crown,
+        ko: { title: '탐정 아이콘 세트', desc: 'EP.1을 끝까지 수사하면 「수사 종결」, TRUE END를 보면 「진실의 탐정」 아이콘을 받아요. 첫 플레이 등급에 따라 「수습 탐정 · C」부터 금빛 「명탐정 · S」까지 등급 아이콘도 하나 받고, 랭킹 1·2·3위와 TOP 10에는 그 자리에 있는 동안 탐정 배지 아이콘이 붙어요(5분마다 갱신). 이미 플레이한 기록에도 그대로 드려요. 전체 목록은 아이콘 컬렉션에서 볼 수 있어요.' },
+        en: { title: 'A detective icon set', desc: 'Investigate EP.1 to the end for Case Closed, and reach the TRUE END for Detective of Truth. Your first run also earns one grade icon, from Rookie Detective · C up to the gold Great Detective · S, and the ranking\'s #1, #2, #3 and top 10 wear a detective badge while they hold the place (updated every 5 minutes). Runs you already finished count too. See them all in the icon collection.' },
+      },
+      {
         date: '11/30', icon: Lightbulb,
         ko: { title: '막혔을 때 길잡이', desc: '서재 문 앞에서 오래 멈추면 봉투가 살짝 빛나고, 서재 문 힌트 ①은 무료예요. 금고 뚜껑의 표시가 잘 보이고, 벽걸이 달력은 모서리를 넘겨 다른 달을 볼 수 있다고 알려 줘요. 편지 카드에 편지 전문이 실리고, 잠긴 메모에서 바로 편지를 펼쳐 볼 수 있어요. 새 진술이 생기면 용의자 사진에 표시가 붙어요. 사건 노트에서 첫 편지 카드가 빠져 있던 문제도 고쳤어요. 「조합」에서 고를 카드 목록에는 아직 쓸 데가 남은 단서만 보여요.' },
         en: { title: 'Signposts when you are stuck', desc: 'Linger at the study door and the envelope glows; the door\'s first hint is free. The safe lid\'s mark stands out, and the wall calendar shows its corner can be turned. The letter card holds the whole letter, and the locked memo can open it right there. New statements put a mark on the suspect\'s photo. The opening letter card no longer goes missing from the notebook. The Combine picker lists only clues that still have a combination left.' },

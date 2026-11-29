@@ -9,6 +9,7 @@
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { liarEmblem } from './hiddenWordLiar/LiarArt';
+import { type DetectiveTier, isDetectiveTier } from './DetectiveIcons';
 
 export { CrownStone } from './CrownIcons';
 
@@ -27,7 +28,7 @@ export type IconRef =
   | { kind: 'tester'; tier: 'tester' | '14d' | 'founder' } // pt-*: Google Play app testers
   | { kind: 'liar' } // lw: won 히든 워드: 라이어 as the liar
   | { kind: 'tower'; tier: 1 | 3 | 5 } // bt-1 / bt-3 / bt-5: 블록쌓기 「내 블록 탑」 (1, 5, 20 clears)
-  | { kind: 'detective'; tier: 'true' | 's' } // pc-true / pc-s: 퍼즐 크라임 TRUE END / first-run S grade (DetectiveIcons)
+  | { kind: 'detective'; tier: DetectiveTier } // pc-*: 퍼즐 크라임 EP.1 clear, TRUE END, grades C–S, ranking (DetectiveIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -50,7 +51,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone === 'lw') return { kind: 'liar' };
   const bt = /^bt-([135])$/.exec(stone);
   if (bt) return { kind: 'tower', tier: Number(bt[1]) as 1 | 3 | 5 };
-  if (stone === 'pc-true' || stone === 'pc-s') return { kind: 'detective', tier: stone === 'pc-s' ? 's' : 'true' };
+  if (stone.startsWith('pc-') && isDetectiveTier(stone.slice(3))) return { kind: 'detective', tier: stone.slice(3) as DetectiveTier };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);
