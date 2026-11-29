@@ -142,7 +142,7 @@ export default function IconCollection() {
           {user && <span className="rounded-full border border-[#ff6b4a]/40 bg-[#fff0eb] px-3 py-1.5 text-xs font-black text-[#c2410c]">{t('ownedCount', { n: [...owned].filter((i) => !i.startsWith('h-')).length })}</span>}
         </div>
 
-        <div className="mt-6"><SupporterCoverCard signedIn={!!user} place="cover_icons" /></div>
+        <div id="supporter" className="mt-6 scroll-mt-20"><SupporterCoverCard signedIn={!!user} place="cover_icons" /></div>
 
         {/* HIDDEN MISSION: the three rarest icons, with this player's progress */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#a98bff]/40 bg-[radial-gradient(ellipse_at_50%_0%,#2a1670,#0c0630_70%)] p-5 text-white sm:p-6">

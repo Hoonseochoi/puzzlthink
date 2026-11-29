@@ -255,6 +255,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
               })}
             </ul>
 
+            {/* every game's rules and description: the /games page (it used to be the 게임 tab) */}
+            <Link href="/games" className="mt-4 flex w-fit items-center gap-0.5 rounded-full bg-white px-4 py-2 text-[12px] font-black text-black/60 ring-1 ring-black/10 transition hover:text-black hover:ring-black/25">{t('gamesGuide')}<ChevronRight size={13} /></Link>
+
             {/* Below the game list: PUZZLTHINK ORIGINAL (the site's own games), then the tester's card. */}
             {cat === 'all' && <OriginalsRow Preview={Preview} isNew={(id) => NEW.includes(id)} onOpen={pushRecent} className="mt-8" />}
             <AppTesterStrip className="mt-5" />

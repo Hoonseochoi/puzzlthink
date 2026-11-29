@@ -25,6 +25,9 @@ export default function GlobalFooter() {
           <p className="mt-1 text-[11px] text-black/45">{t('contactPartnership')} · <a href="mailto:contact@puzzlthink.com" className="font-bold hover:text-black">contact@puzzlthink.com</a></p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] font-bold text-black/45">
+          <Link href="/games" className="hover:text-black">{locale === 'en' ? 'All games explained' : '모든 게임 설명'}</Link>
+          <Link href="/originals" className="hover:text-black">PUZZLTHINK ORIGINAL</Link>
+          <Link href="/puzzle-crime" className="hover:text-black">{locale === 'en' ? 'Puzzle Crime' : '퍼즐 크라임'}</Link>
           <Link href="/guides" className="hover:text-black">{t('guides')}</Link>
           <Link href="/devlog" className="hover:text-black">{locale === 'en' ? 'Dev notes' : '개발 노트'}</Link>
           <Link href="/board-games" className="hover:text-black">{locale === 'en' ? 'Board game encyclopedia' : '보드게임 백과'}</Link>

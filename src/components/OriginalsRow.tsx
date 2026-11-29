@@ -1,19 +1,22 @@
 "use client";
 
 // The PUZZLTHINK ORIGINAL row on the home page (phone and web): the series mark, one line on what "original"
-// means here, and a card per original game with its picture. The full list lives at /originals.
+// means here, the 퍼즐 크라임 strip, and a card per original game with its picture. The full list lives at /originals.
 import type { ComponentType } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { ORIGINALS, type GameId } from '@/lib/gameCatalog';
 import { FitTile } from './OpenMatchCard';
 import { CHANGED_TAG } from './changedTags';
 import { OriginalMark, PgDefs } from './propositionGo/PropParts';
+import { PuzzleCrimeStrip } from './puzzleCrime/CrimeParts';
+import { PUZZLE_CRIME_EPISODES } from '@/lib/puzzleCrime';
 
 export default function OriginalsRow({ Preview, isNew, onOpen, className = '' }: { Preview: ComponentType<{ id: GameId }>; isNew: (id: GameId) => boolean; onOpen?: (href: string) => void; className?: string }) {
   const t = useTranslations('Home');
   const tc = useTranslations('Common');
+  const locale = useLocale();
   return (
     <section className={`relative overflow-hidden rounded-[24px] bg-[radial-gradient(120%_120%_at_0%_0%,#3b2393_0%,#1a0f3a_55%,#0f0a22_100%)] p-3.5 text-white ring-1 ring-[#c9b6ff]/25 sm:p-5 ${className}`}>
       <PgDefs />
@@ -23,8 +26,10 @@ export default function OriginalsRow({ Preview, isNew, onOpen, className = '' }:
         <Link href="/originals" className="flex shrink-0 items-center text-[11.5px] font-black text-[#c9b6ff] hover:text-white">{t('originalsAll')}<ChevronRight size={13} /></Link>
       </div>
       <p className="relative mt-2 break-keep text-[12px] font-bold leading-[17px] text-white/65 sm:text-[13px]">{t('originalsLead')}</p>
-      <ul className="relative mt-3 grid grid-cols-2 gap-2.5 sm:gap-3">
-        {ORIGINALS.map((g) => (
+      {/* the featured series first: 퍼즐 크라임 (its episodes are not repeated as tiles) */}
+      <PuzzleCrimeStrip locale={locale} className="mt-3" />
+      <ul className="relative mt-2.5 grid grid-cols-2 gap-2.5 sm:gap-3">
+        {ORIGINALS.filter((g) => !PUZZLE_CRIME_EPISODES.some((e) => e.href === (g.href as string))).map((g) => (
           <li key={g.id}>
             <Link href={g.href} onClick={() => onOpen?.(g.href)} className="group flex h-full flex-col overflow-hidden rounded-[18px] bg-black/30 ring-1 ring-white/10 transition active:scale-[.98] sm:hover:ring-[#c9b6ff]/50">
               <span className="relative block aspect-[4/3] overflow-hidden bg-[#17201e]">
