@@ -111,7 +111,8 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
                 <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full text-[9px] text-black/70" style={{ background: MEDAL[i] }}>{i + 1}</span>
                 <StoneAvatar name={e.nickname} size={16} />
                 <span className="min-w-0 max-w-[110px] truncate">{e.nickname}</span>
-                <span className="shrink-0 font-bold text-white/70">{en ? `${e.liar_wins} liar · ${e.citizen_wins} player` : `라이어 ${e.liar_wins}승 · 플레이어 ${e.citizen_wins}승`}</span>
+                <span className="shrink-0 text-[#ffd36e]">{en ? `${e.points} pts` : `${e.points}점`}</span>
+                <span className="min-w-0 truncate font-bold text-white/60">{en ? `${e.liar_wins} liar · ${e.citizen_wins} player` : `라이어 ${e.liar_wins}승 · 플레이어 ${e.citizen_wins}승`}</span>
               </span>
             ))}
           </div>

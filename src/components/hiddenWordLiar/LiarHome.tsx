@@ -30,8 +30,8 @@ const T = {
       { t: '한 마디씩', d: '명사 하나를 말하면 정답과의 유사도가 옆에 떠요. 85 이상은 🔥85+로 가려져요.' },
       { t: '지목!', d: '아이콘을 눌러 투표. 지목된 라이어는 정답을 맞히면 역전승.' },
     ],
-    rankTitle: '공개방 랭킹', rankNote: '공개방 판만 세요 · 승점 = 라이어 승 ×3 + 플레이어 승',
-    liarW: (n: number) => `라이어 ${n}승`, citW: (n: number) => `플레이어 ${n}승`, mine: '내 공개방 기록', none: '아직 공개방 기록이 없어요. 첫 1위의 주인공이 되어 보세요!',
+    rankTitle: '공개방 랭킹', rankNote: '공개방 판만 세요 · 라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1 · 플레이어 패 0',
+    liarW: (n: number) => `라이어 ${n}승`, citW: (n: number) => `플레이어 ${n}승`, pts: (n: number) => `${n}점`, mine: '내 공개방 기록', none: '아직 공개방 기록이 없어요. 첫 1위의 주인공이 되어 보세요!',
     rewards: '보상', rewardLiar: '라이어로 승리', rewardCit: '플레이어로 승리', pieces: (n: number) => `피스 ${n}개`, daily: '하루 7개까지 (공개방·친구방 합산)',
     iconLiar: '라이어로 첫 승리', iconCrown: '공개방 랭킹 1위', guide: '자세한 규칙과 공략',
   },
@@ -49,8 +49,8 @@ const T = {
       { t: 'One word each', d: 'Say a noun; its similarity to the answer appears. 85+ hides as 🔥85+.' },
       { t: 'Accuse!', d: 'Tap to vote. An accused liar can still win by guessing the word.' },
     ],
-    rankTitle: 'Matchmaking ranking', rankNote: 'Matchmaking games only · points = liar wins ×3 + player wins',
-    liarW: (n: number) => `${n} as liar`, citW: (n: number) => `${n} as player`, mine: 'My matchmaking record', none: 'No matchmaking records yet. Be the first #1!',
+    rankTitle: 'Matchmaking ranking', rankNote: 'Matchmaking games only · liar win +3 · player win +1 · liar loss −1 · player loss 0',
+    liarW: (n: number) => `${n} as liar`, citW: (n: number) => `${n} as player`, pts: (n: number) => `${n} pts`, mine: 'My matchmaking record', none: 'No matchmaking records yet. Be the first #1!',
     rewards: 'Rewards', rewardLiar: 'Win as the liar', rewardCit: 'Win as a player', pieces: (n: number) => `${n} pieces`, daily: 'Up to 7 a day (both room kinds)',
     iconLiar: 'First liar win', iconCrown: 'Matchmaking #1', guide: 'Full rules and tips',
   },
@@ -90,7 +90,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [rows, setRows] = useState<LiarRankRow[] | null>(null);
-  const [stats, setStats] = useState<{ liarWins: number; citizenWins: number; games: number; piecesToday: number; dailyCap: number } | null>(null);
+  const [stats, setStats] = useState<{ liarWins: number; citizenWins: number; points?: number; games: number; piecesToday: number; dailyCap: number } | null>(null);
   const name = (nickname || myName(en ? 'Player' : '플레이어')).slice(0, 16);
 
   useEffect(() => { void liarRanking(20).then((r) => setRows(r ?? [])); }, []);
@@ -192,7 +192,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
           <div className={card}>
             <div className="flex items-center gap-2"><Trophy size={16} className="text-[#ffd36e]" /><h2 className="text-[15px] font-black">{t.rankTitle}</h2></div>
             <p className="mt-0.5 text-[10px] text-white/45">{t.rankNote}</p>
-            {stats && stats.games > 0 && <p className="mt-2 rounded-xl bg-[#a98bff]/15 px-3 py-2 text-[12px] font-bold">{t.mine}: {t.liarW(stats.liarWins)} · {t.citW(stats.citizenWins)}</p>}
+            {stats && stats.games > 0 && <p className="mt-2 rounded-xl bg-[#a98bff]/15 px-3 py-2 text-[12px] font-bold">{t.mine}: {typeof stats.points === 'number' && <>{t.pts(stats.points)} · </>}{t.liarW(stats.liarWins)} · {t.citW(stats.citizenWins)}</p>}
             {!rows ? <div className="mt-3 flex justify-center"><Loader2 size={16} className="animate-spin text-white/40" /></div>
               : rows.length === 0 ? (
                 <div className="mt-3 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-white/15 p-4 text-center">
@@ -204,8 +204,11 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
                     <li key={`${r.rank}-${r.nickname}`} className={`flex items-center gap-2 py-1.5 ${r.is_me ? 'text-[#ffe9a8]' : ''}`}>
                       <span className={`w-6 text-center font-mono text-[12px] font-black ${r.rank <= 3 ? 'text-[#ffd36e]' : 'text-white/60'}`}>{r.rank}</span>
                       <StoneAvatar name={r.nickname} size={26} />
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{r.nickname}</span>
-                      <span className="text-right text-[10px] leading-tight text-white/60">{t.liarW(r.liar_wins)}<br />{t.citW(r.citizen_wins)}</span>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate text-[13px] font-bold">{r.nickname}</span>
+                        <span className="truncate text-[10px] text-white/55">{t.liarW(r.liar_wins)} · {t.citW(r.citizen_wins)}</span>
+                      </span>
+                      <span className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[12px] font-black ${r.rank === 1 ? 'bg-[#ffd36e]/15 text-[#ffd36e]' : 'bg-white/[0.06] text-white/75'}`}>{t.pts(r.points)}</span>
                     </li>
                   ))}
                 </ol>}

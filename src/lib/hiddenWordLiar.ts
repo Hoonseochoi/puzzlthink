@@ -82,7 +82,7 @@ export type LiarOpenRoom = { code: string; kind: 'friend' | 'house'; players: nu
 export const liarLobbyStats = () => rpc<{ waiting: number; rooms: number; open?: LiarOpenRoom[] }>('hwl_lobby_stats', {});
 /** 초대하기: open the empty seats for 5 minutes, list the table on the home card, ping the 공개방 queue (once a minute). */
 export const inviteLiar = (code: string) => rpc<{ ok?: boolean; sent?: number; seats?: number; wait?: number } & Err>('hwl_invite', { p_code: code, p_key: seatKey(code) });
-export const liarMyStats = () => rpc<{ liarWins: number; citizenWins: number; games: number; friendGames: number; piecesToday: number; dailyCap: number }>('hwl_my_stats', {});
+export const liarMyStats = () => rpc<{ liarWins: number; citizenWins: number; points?: number; games: number; friendGames: number; piecesToday: number; dailyCap: number }>('hwl_my_stats', {});
 
 // ── matchmaking queue ──
 export type QueueState = { queued: boolean; ticket: string | null; now: number; waiting: number; offer: { id: string; deadline: number; accept: boolean | null } | null; room: string | null } & Err;

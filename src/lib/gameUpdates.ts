@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
+        date: '11/29', icon: Trophy,
+        ko: { title: '공개방 랭킹이 승점으로 바뀌었어요', desc: '라이어로 이기면 +3, 플레이어로 이기면 +1, 라이어로 지면 −1점(플레이어 패는 0점). 랭킹엔 승점이 크게, 그 아래 라이어 ○승 · 플레이어 ○승이 함께 나와요.' },
+        en: { title: 'Matchmaking ranking now uses points', desc: 'Liar win +3, player win +1, liar loss −1 (a player loss is 0). The board shows points, with liar and player wins underneath.' },
+      },
+      {
         date: '11/28', icon: Wrench,
         ko: { title: '채팅이 항상 최신 메시지에 머물러요', desc: '새 메시지가 오거나, 내가 보내거나, 키보드를 열거나, 단계가 바뀌어도 채팅이 맨 아래 최신 메시지를 보여줘요. 위로 올려 지난 말을 읽는 중엔 그대로 두고 「새 메시지 ↓」를 누르면 바로 내려가요.' },
         en: { title: 'The chat stays on the newest message', desc: 'New lines, your own lines, opening the keyboard and phase changes all keep the chat at the bottom. Scroll up to read and it stays put; tap "New messages ↓" to jump back down.' },
