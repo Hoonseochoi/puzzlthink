@@ -13,7 +13,7 @@ import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import HomeButton from '@/components/ui/HomeButton';
 import { CHALLENGE_MS, NEMO_DIFFICULTIES, type NemoDifficulty, type NemoProblem, formatMs, generateProblem, rng, tutorialProblems } from '@/lib/nemoCount';
-import { type Duel, QUICK_DUEL_COUNT, beats, createDuel, duelImagePath, duelPath, duelTime, getDuel, newSeed, submitDuel } from '@/lib/nemoDuel';
+import { type Duel, type DuelRefusal, QUICK_DUEL_COUNT, beats, createDuel, duelImagePath, duelPath, duelTime, getDuel, newSeed, submitDuel } from '@/lib/nemoDuel';
 import { reportGame } from '@/lib/stats';
 import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { AnswerInput, NEMO_ACCENT, NEMO_INK, NemoBoardView, SolutionReplay, TargetPlate } from './NemoParts';
@@ -47,6 +47,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
   const [guestName, setGuestName] = useState('');
   const [shareId, setShareId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [duelError, setDuelError] = useState<DuelRefusal | null>(null);
   const [place, setPlace] = useState<{ rank: number; board: Duel } | null>(null);
   const playerName = (nickname || guestName).trim().slice(0, 16);
   const [problem, setProblem] = useState<NemoProblem | null>(null);
@@ -183,8 +184,10 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     if (!summary?.length || !playerName || creating) return;
     const list = summary.slice(0, 30);
     setCreating(true);
-    const id = await createDuel(seed, difficulty, list.length, playerName, list.filter((a) => a.correct).length, Math.max(totalMs(list), list.length * 1000));
-    setCreating(false); setShareId(id);
+    setDuelError(null);
+    const made = await createDuel(seed, difficulty, list.length, playerName, list.filter((a) => a.correct).length, Math.max(totalMs(list), list.length * 1000));
+    setCreating(false);
+    if ('id' in made) setShareId(made.id); else setDuelError(made.error);
   };
   const nameField = !nickname && (
     <label className="block text-left">
@@ -299,6 +302,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
                   ) : (
                     <div className="mt-3 space-y-2">{nameField}
                       <button type="button" onClick={sendDuel} disabled={!playerName || creating} className={`${BTN_ACCENT} w-full py-3 disabled:opacity-40`}><Swords size={15} />{creating ? t('creating') : t('makeDuel')}</button>
+                      {duelError && <p className="break-keep text-xs font-bold text-[#ff9b7a]">{t(duelError === 'rate' ? 'duelLimited' : duelError === 'name' ? 'duelNameRefused' : 'duelFailed')}</p>}
                     </div>
                   )}
                 </section>

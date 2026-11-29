@@ -89,6 +89,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
   const q = useLiarQueue();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [limited, setLimited] = useState(false); // made too many friend rooms this hour
   const [rows, setRows] = useState<LiarRankRow[] | null>(null);
   const [stats, setStats] = useState<{ liarWins: number; citizenWins: number; points?: number; games: number; piecesToday: number; dailyCap: number } | null>(null);
   const name = (nickname || myName(en ? 'Player' : '플레이어')).slice(0, 16);
@@ -101,6 +102,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
     setBusy(true);
     const res = await createLiarRoom(name);
     setBusy(false);
+    setLimited(res?.error === 'rate');
     if (!res?.code) return;
     router.push(`/hidden-word-liar/room/${res.code}`);
   };
@@ -145,6 +147,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
                 <span className="truncate">{t.friendBtn}</span>
               </button>
             </div>
+            {limited && <p className="relative mt-2 break-keep text-[11px] font-black text-[#ffb199]">{lc.rate}</p>}
             <p className="relative mt-2 break-keep text-[10.5px] font-bold text-white/70">{ready && !user ? t.loginNote : queued ? <>{t.queuedNote} <button type="button" onClick={() => void q.leave()} disabled={q.busy} className="font-black text-white/55 underline underline-offset-2">{t.cancel}</button></> : t.queueNote}</p>
             {stats && <p className="relative mt-2 w-fit rounded-full bg-black/30 px-2.5 py-1 text-[11px] font-black text-[#ffd36e]">🧩 {t.today(Math.max(0, stats.dailyCap - stats.piecesToday), stats.dailyCap)}</p>}
           </div>

@@ -82,15 +82,22 @@ export async function listAllOpenRooms(): Promise<OpenRoomAnyRow[] | null> {
   return error || !Array.isArray(data) ? null : (data as OpenRoomAnyRow[]);
 }
 
-export async function putOpenRoom(game: string, code: string, row: { variant: number; host: string; players: number; capacity: number; title: string }) {
+/**
+ * Lists (or keeps listing) the host's room. Returns why the server refused it: 'title' (the word filter or a staff
+ * name), 'limit' (too many rooms listed at once / opened in an hour), or null.
+ */
+export async function putOpenRoom(game: string, code: string, row: { variant: number; host: string; players: number; capacity: number; title: string }): Promise<'title' | 'limit' | null> {
   const supabase = getSupabase();
   const token = hostToken(game, code, true);
-  if (!supabase || !token) return;
-  if (isAppOnlyOpen(game) && !isPlayApp()) return; // hosting these games is for the Play app only
+  if (!supabase || !token) return null;
+  if (isAppOnlyOpen(game) && !isPlayApp()) return null; // hosting these games is for the Play app only
   const args = { p_game: game, p_code: code, p_token: token, p_variant: row.variant, p_host: row.host, p_players: row.players, p_capacity: row.capacity };
   const { error } = await supabase.rpc('open_room_put', { ...args, p_title: row.title.slice(0, 30), ...appArg() });
   // Before the titles migration the function takes no title: list the room without one.
   if (error?.code === 'PGRST202') await supabase.rpc('open_room_put', args);
+  if (error?.message?.includes('room_title_not_allowed')) return 'title';
+  if (error?.message?.includes('rate_limited')) return 'limit';
+  return null;
 }
 
 export async function closeOpenRoom(game: string, code: string) {

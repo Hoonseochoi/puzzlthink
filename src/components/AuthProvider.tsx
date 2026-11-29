@@ -111,7 +111,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data?.created_at && Date.now() - new Date(data.created_at as string).getTime() < 30 * 60 * 1000) {
         supabase.rpc('set_signup_source', { p_source: source?.source ?? 'other', p_path: source?.path ?? null }).then(() => {});
       }
-      const nickname = (data?.nickname as string | null) ?? displayName(user).slice(0, 16) ?? null;
+      // Never the Google name: rooms and rankings show the profile nickname only (generated until the member picks one).
+      const nickname = (data?.nickname as string | null) ?? null;
       // Before the nickname migration there is no nickname_set column: treat as chosen (no prompt).
       const existing = !!data?.created_at && new Date(data.created_at as string).getTime() < NICKNAMES_LAUNCHED;
       setProfileName({ uid: user.id, nickname, set: error ? true : !!data?.nickname_set, existing });

@@ -57,7 +57,7 @@ export type BugCategory = (typeof CATEGORIES)[number] | 'flag';
 // Web3Forms relays the report to the address the key was created for (contact@puzzlthink.com).
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
 
-type Status = 'idle' | 'sending' | 'sent' | 'failed';
+type Status = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
 
 /** The game a report is about: its bug-report id and its name as shown to the player. */
 export type BugReportGame = { id: string; name: string };
@@ -132,10 +132,12 @@ export function BugReportDialog({ open, game, prefill, onClose, onSent }: {
     const contact = account.email;
     const body = [message.trim(), facts && `---\n${facts}`].filter(Boolean).join('\n\n');
 
-    const stored = getSupabase()?.rpc('submit_bug_report', {
+    // Stored first: over the per-member limit (rate_limited) nothing is sent, not even the mail copy.
+    const stored = await (getSupabase()?.rpc('submit_bug_report', {
       p_game: game.id, p_category: category, p_message: body, p_contact_email: contact || null,
       p_page_url: page, p_user_agent: ua, p_screen: screen, p_locale: locale,
-    }).then(({ data, error: e2 }) => !e2 && data === true, () => false) ?? Promise.resolve(false);
+    }).then(({ data, error: e2 }) => (e2?.message?.includes('rate_limited') ? 'limited' : !e2 && data === true), () => false) ?? Promise.resolve(false));
+    if (stored === 'limited') { setStatus('limited'); return; }
 
     const mailed = WEB3FORMS_KEY
       ? fetch('https://api.web3forms.com/submit', {
@@ -161,9 +163,9 @@ export function BugReportDialog({ open, game, prefill, onClose, onSent }: {
       }).then((r) => r.json()).then((r) => Boolean(r?.success), () => false)
       : Promise.resolve(false);
 
-    const [ok1, ok2] = await Promise.all([stored, mailed]);
-    setStatus(ok1 || ok2 ? 'sent' : 'failed');
-    if (ok1 || ok2) onSent?.();
+    const ok2 = await mailed;
+    setStatus(stored || ok2 ? 'sent' : 'failed');
+    if (stored || ok2) onSent?.();
   };
 
   if (!open) return null;
@@ -224,7 +226,7 @@ export function BugReportDialog({ open, game, prefill, onClose, onSent }: {
             </p>
             <input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} className="hidden" aria-hidden />
             <p className="text-[11px] text-black/40">{t('attached')}</p>
-            {(error || status === 'failed') && <p className="rounded-xl bg-[#fff0eb] px-3 py-2 text-xs font-bold text-[#c2410c]">{error || t('failed')}</p>}
+            {(error || status === 'failed' || status === 'limited') && <p className="rounded-xl bg-[#fff0eb] px-3 py-2 text-xs font-bold text-[#c2410c]">{error || t(status === 'limited' ? 'limited' : 'failed')}</p>}
             <button type="submit" disabled={status === 'sending'} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#17201e] py-3 text-sm font-black text-white disabled:opacity-60">
               {status === 'sending' ? <><Loader2 size={15} className="animate-spin" />{t('sending')}</> : t('send')}
             </button>
