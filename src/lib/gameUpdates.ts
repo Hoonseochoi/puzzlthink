@@ -30,8 +30,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/29', icon: Sparkles,
-        ko: { title: '에피소드 1 「사라진 퍼즐 작가의 서재」 공개', desc: '사라진 퍼즐 작가의 서재와 휴대폰을 뒤져 진실을 밝히는 25분 미스터리. 슬리더링크·노노그램·컬러 잇기 잠금, 돋보기 힌트 3단계, 결말 3개, 자동 저장과 랭킹.' },
-        en: { title: 'Episode 1 "The Missing Puzzle Maker\'s Study" is out', desc: "A 25-minute mystery in a vanished puzzle maker's study and phone: Slitherlink, Nonogram and Color Link locks, three-tier magnifier hints, three endings, auto-save and a ranking." },
+        ko: { title: '에피소드 1 「사라진 퍼즐 작가의 서재」 공개', desc: '실종인가, 자살인가, 살인인가. 서재와 휴대폰의 단서를 조합해 진실을 밝히는 30분 서스펜스. 슬리더링크·노노그램·컬러 잇기·연산 암호, 증거를 내야 하는 신고, 결말 5개.' },
+        en: { title: 'Episode 1 "The Missing Puzzle Maker\'s Study" is out', desc: "Missing, suicide or murder? A 30-minute suspense story: combine clues from a study and a phone, solve Slitherlink, Nonogram, Color Link and operator ciphers, and back every answer with evidence. Five endings." },
       },
     ],
   },

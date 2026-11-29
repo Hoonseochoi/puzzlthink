@@ -39,7 +39,7 @@ export function SceneBg({ bg }: { bg: 'seaside' | 'study' | 'night' | 'police' |
   if (bg === 'seaside' || bg === 'dawn') return (
     <div className="relative h-full w-full" style={{ background: bg === 'dawn' ? 'linear-gradient(180deg,#ffd6a8,#ffe9c8 55%,#ffe3b8)' : 'linear-gradient(180deg,#ff9f7a,#ffb98a 45%,#ffe3b8)' }}>
       {[[18, 12], [70, 8], [84, 22]].map(([x, y]) => <span key={x} className="absolute h-3 w-10 rounded-full bg-white/50" style={{ left: `${x}%`, top: `${y}%` }} />)}
-      <div className="absolute inset-x-0 bottom-0 h-[62%]"><SeasideArt fit /></div>
+      <div className="absolute inset-x-0 bottom-0 h-[62%]" style={{ maskImage: 'linear-gradient(180deg,transparent,#000 22%)', WebkitMaskImage: 'linear-gradient(180deg,transparent,#000 22%)' }}><SeasideArt fit /></div>
     </div>
   );
   if (bg === 'night') return (

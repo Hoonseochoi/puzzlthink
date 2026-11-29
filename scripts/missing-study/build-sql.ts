@@ -14,9 +14,9 @@ const rows = EPISODE.locks.map((l) => `  (${q(SECRET.id)}, ${q(l.id)}, ${q(l.kin
 rows.push(`  (${q(SECRET.id)}, 'report', 'report', array[]::text[], array['phone']::text[], '{}'::jsonb, ${j(SECRET.hints.report)})`);
 
 const seed = [
-  `insert into public.ms_episodes (id, start_tokens, key, endings, bonus_clues) values`,
-  `  (${q(SECRET.id)}, ${EPISODE.startTokens}, ${j(SECRET.key)}, ${j(SECRET.endings)}, ${arr(SECRET.bonusClues)})`,
-  `on conflict (id) do update set start_tokens = excluded.start_tokens, key = excluded.key, endings = excluded.endings, bonus_clues = excluded.bonus_clues;`,
+  `insert into public.ms_episodes (id, start_tokens, key, endings, bonus_clues, public_clues, evidence, combos) values`,
+  `  (${q(SECRET.id)}, ${EPISODE.startTokens}, ${j(SECRET.key)}, ${j(SECRET.endings)}, ${arr(SECRET.bonusClues)}, ${arr(EPISODE.clues.filter((c) => !c.bonus).map((c) => c.id))}, ${j(SECRET.evidence)}, ${j(SECRET.combos)})`,
+  `on conflict (id) do update set start_tokens = excluded.start_tokens, key = excluded.key, endings = excluded.endings, bonus_clues = excluded.bonus_clues, public_clues = excluded.public_clues, evidence = excluded.evidence, combos = excluded.combos;`,
   `insert into public.ms_locks (episode, id, kind, answers, requires, reveal, hints) values`,
   rows.join(',\n'),
   `on conflict (episode, id) do update set kind = excluded.kind, answers = excluded.answers, requires = excluded.requires, reveal = excluded.reveal, hints = excluded.hints;`,

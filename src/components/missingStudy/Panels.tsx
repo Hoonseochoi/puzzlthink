@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, ChevronLeft, Clock, Lightbulb, Pin, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { clock, type MsResult, type RankRow, msRanking } from '@/lib/missingStudy/client';
+import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
 import { ClueFace, ClueTile } from './ClueCard';
 import { SeasideArt, SceneBg } from './Scenes';
@@ -74,20 +74,45 @@ export function DoorScene({ children }: { children: ReactNode }) {
 
 // ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
+export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
+export function Notebook({ clues, fresh, pins, onOpen, onCombine, canReport, onReport }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; onOpen: (id: string) => void;
+  onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
   const [tab, setTab] = useState<'cards' | 'board'>('cards');
+  const [linking, setLinking] = useState(false);
+  const [picks, setPicks] = useState<string[]>([]);
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const titleOf = (id: string) => clues.find((c) => c.id === id)?.title ?? id;
+  const pick = (id: string) => { play('tap'); setNote(null); setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p.slice(-1), id])); };
+  const run = async () => {
+    if (picks.length !== 2 || busy) return;
+    setBusy(true);
+    const r = await onCombine(picks[0], picks[1]);
+    setBusy(false);
+    if (r.status === 'made' || r.status === 'again') { setPicks([]); setLinking(false); if (r.id) onOpen(r.id); return; }
+    setNote(r.status === 'slow' ? { text: '잠깐, 천천히 다시.' } : { text: '두 단서는 이어지지 않는다 · +10초', bad: true });
+  };
   const suspects = EPISODE.characters.filter((c) => c.suspect);
   return (
     <div className="flex h-full flex-col">
       <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
         {(['cards', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { setTab(t); play('tap'); }} className={`flex-1 rounded-xl py-2.5 text-[13.5px] font-black transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'cards' ? `단서 ${clues.length}` : '용의자 보드'}</button>)}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-28 pt-3">
+      <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${linking && tab === 'cards' ? 'pb-[260px]' : 'pb-28'}`}>
         {tab === 'cards' ? (
-          clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
+          clues.length ? <>
+            <button type="button" onClick={() => { setLinking(!linking); setPicks([]); setNote(null); play('tap'); }}
+              className={`ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[14px] font-black ${linking ? 'bg-[#b8292c] text-white' : 'bg-white/8 text-[#f3e7d0] ring-1 ring-[#b8292c]/60'}`}>
+              🔗 {linking ? '조합할 단서 두 장을 고르세요' : '증거 조합 — 두 단서를 맞대어 추리하기'}
+            </button>
+            <div className="grid grid-cols-2 gap-2.5">{clues.map((c, i) => <div key={c.id} className={`relative rounded-2xl ${linking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
+              <ClueTile clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => (linking ? pick(c.id) : onOpen(c.id))} />
+              {linking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
+            </div>)}</div>
+          </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
         ) : (
           <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
@@ -116,6 +141,15 @@ export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
           </div>
         )}
       </div>
+      {linking && <div className="fixed inset-x-0 bottom-[150px] z-[76] flex justify-center px-4">
+        <div className={`w-full max-w-[420px] rounded-2xl bg-[#140f0b]/95 p-3 ring-1 ring-[#b8292c]/60 backdrop-blur ${note?.bad ? 'ms-shake' : ''}`}>
+          <p className="flex items-center justify-center gap-2 text-center text-[13px] font-black text-[#f3e7d0]">
+            <span className="max-w-[40%] truncate rounded bg-white/10 px-2 py-1">{picks[0] ? titleOf(picks[0]) : '단서 1'}</span>+<span className="max-w-[40%] truncate rounded bg-white/10 px-2 py-1">{picks[1] ? titleOf(picks[1]) : '단서 2'}</span>
+          </p>
+          {note && <p className={`mt-1 text-center text-[12px] font-black ${note.bad ? 'text-[#ff9a9a]' : 'text-[#f3e7d0]/70'}`}>{note.text}</p>}
+          <button type="button" disabled={picks.length !== 2 || busy} onClick={run} className="ms-press mt-2 w-full rounded-xl bg-[#b8292c] py-3 text-[14px] font-black text-white disabled:opacity-35">조합하기</button>
+        </div>
+      </div>}
       <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-[75] flex justify-center px-4">
         <button type="button" disabled={!canReport} onClick={onReport} className="ms-press pointer-events-auto flex w-full max-w-[420px] items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[16px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:bg-[#5a4a40] disabled:text-white/50 disabled:shadow-none">
           <Siren size={19} />{canReport ? '신고하기 — 범인을 지목한다' : '휴대폰을 열면 신고할 수 있어요'}
@@ -126,13 +160,13 @@ export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
 }
 
 /** The big card, flipped in, with pin buttons. */
-export function ClueViewer({ clue, no, pinned, onPin, onClose }: { clue: Clue; no?: number; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void }) {
+export function ClueViewer({ clue, no, pinned, onPin, onClose, titleOf }: { clue: Clue; no?: number; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void; titleOf?: (id: string) => string }) {
   const suspects = EPISODE.characters.filter((c) => c.suspect);
   const order = [...suspects].sort((a, b) => Number(clue.about.includes(b.id)) - Number(clue.about.includes(a.id)));
   return (
     <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="ms-card-flip w-full max-w-[400px]" onClick={(e) => e.stopPropagation()}>
-        <div className="max-h-[66dvh] overflow-y-auto rounded-[18px]"><ClueFace clue={clue} no={no} /></div>
+        <div className="max-h-[66dvh] overflow-y-auto rounded-[18px]"><ClueFace clue={clue} no={no} titleOf={titleOf} /></div>
         <div className="mt-3 rounded-2xl bg-[#231a14] p-3 ring-1 ring-white/10">
           <p className="mb-2 flex items-center gap-1 text-[12px] font-black text-[#f3e7d0]/70"><Pin size={12} />누구에 관한 단서일까? 핀으로 붙이기</p>
           <div className="grid grid-cols-4 gap-2">{order.map((s) => <button key={s.id} type="button" onClick={() => { onPin(pinned === s.id ? null : s.id); play('tap'); buzz(8); }}
@@ -160,7 +194,7 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', report: '신고 (추리)' };
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', laptop: '노트북 ☆', proof99: '99번 ◇', warning: '잠긴 메모', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;
@@ -207,67 +241,123 @@ export function Magnifiers({ n }: { n: number }) {
 }
 
 // ── Report (신고) ────────────────────────────────────────────────────────────────────────────────────────────────
+// Ace Attorney style: every answer needs evidence from the notebook. The server judges both, using only cards this
+// run actually holds, so an answer cannot be guessed into the true ending.
 
-type Draft = { culprit?: string; motive?: string; place?: string; drawer?: string };
-export function Report({ draft, setDraft, onSubmit, onBack, busy, onHint }: { draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
-  const [step, setStep] = useState(0);
+type Draft = Partial<ReportAnswers> & { evidence?: Evidence };
+type Step = 'nature' | 'culprit' | 'motive' | 'place' | 'drawer' | 'confirm';
+const QUESTIONS: Record<Exclude<Step, 'confirm'>, { q: string; slots: number; label: string }> = {
+  nature: { q: '작가에게 무슨 일이 일어났는가?', slots: 2, label: '사건의 성격' },
+  culprit: { q: '이 일을 꾸민 사람은 누구인가?', slots: 1, label: '범인' },
+  motive: { q: '왜 그랬는가?', slots: 1, label: '동기' },
+  place: { q: '작가는 지금 어디에 있는가?', slots: 1, label: '장소' },
+  drawer: { q: '보너스: 서재 서랍을 억지로 연 사람은?', slots: 1, label: '보너스 · 서랍' },
+};
+
+export function Report({ clues, draft, setDraft, onSubmit, onBack, busy, onHint }: { clues: Clue[]; draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
   const R = EPISODE.report;
-  const steps: { key: keyof Draft; q: string; opts: typeof R.culprit; faces?: boolean }[] = [
-    { key: 'culprit', q: '작가를 데려간 사람은 누구인가?', opts: R.culprit, faces: true },
-    { key: 'motive', q: '왜 그랬는가?', opts: R.motive },
-    { key: 'place', q: '작가는 지금 어디에 있는가?', opts: R.place },
-    { key: 'drawer', q: '보너스: 서재 서랍을 억지로 연 사람은?', opts: R.drawer, faces: true },
-  ];
-  const s = steps[step];
-  const pick = (id: string) => { setDraft({ ...draft, [s.key]: id }); play('tap'); buzz(10); };
-  const last = step === steps.length;
+  const short = draft.nature === 'lost' || draft.nature === 'suicide';
+  const order: Step[] = short ? ['nature', 'confirm'] : ['nature', 'culprit', 'motive', 'place', 'drawer', 'confirm'];
+  const [i, setI] = useState(0);
+  const [picker, setPicker] = useState<{ key: Exclude<Step, 'confirm'>; slot: number } | null>(null);
+  const step = order[Math.min(i, order.length - 1)];
+  const ev = draft.evidence ?? {};
+  const titleOf = (id?: string) => clues.find((c) => c.id === id)?.title;
+  const slotIds = (k: Exclude<Step, 'confirm'>): (string | undefined)[] => (k === 'nature' ? [ev.nature?.[0], ev.nature?.[1]] : [ev[k] as string | undefined]);
+  const setEvidence = (k: Exclude<Step, 'confirm'>, slot: number, id: string | undefined) => {
+    const next: Evidence = { ...ev };
+    if (k === 'nature') { const n = [ev.nature?.[0] ?? '', ev.nature?.[1] ?? '']; n[slot] = id ?? ''; next.nature = n; } else next[k] = id;
+    setDraft({ ...draft, evidence: next });
+  };
+  const opts = step === 'nature' ? R.nature : step === 'confirm' ? [] : R[step];
+  const answer = step === 'confirm' ? undefined : (draft[step] as string | undefined);
+  const filled = step === 'confirm' || slotIds(step).every(Boolean);
+  const canNext = step === 'confirm' || (!!answer && filled);
+  const pick = (id: string) => { setDraft({ ...draft, [step]: id }); play('tap'); buzz(10); };
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
-        <button type="button" onClick={() => (step ? setStep(step - 1) : onBack())} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="뒤로"><ChevronLeft /></button>
-        <div className="flex flex-1 gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-[#d0473f]' : 'bg-white/15'}`} />)}</div>
+        <button type="button" onClick={() => (i ? setI(i - 1) : onBack())} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="뒤로"><ChevronLeft /></button>
+        <div className="flex flex-1 gap-1">{order.map((_, k) => <span key={k} className={`h-1.5 flex-1 rounded-full ${k <= i ? 'bg-[#d0473f]' : 'bg-white/15'}`} />)}</div>
         <button type="button" onClick={onHint} className="flex h-11 items-center gap-1 rounded-full bg-white/10 px-3 text-[12px] font-black text-[#ffd98a]"><Lightbulb size={14} />힌트</button>
       </div>
-      {!last ? (
+      {step !== 'confirm' ? (
         <div key={step} className="ms-fade-up min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4">
-          <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">신고 {step + 1} / 4</p>
-          <h2 className="mt-1 text-[22px] font-black leading-snug text-[#f3e7d0]">{s.q}</h2>
-          {s.key === 'culprit' && draft.culprit && REACT[draft.culprit] && <div key={draft.culprit} className="ms-fade-up mt-3 flex items-end gap-2 rounded-3xl bg-black/30 p-2 pr-3 ring-1 ring-white/10">
+          <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">신고 · {QUESTIONS[step].label}</p>
+          <h2 className="mt-1 text-[21px] font-black leading-snug text-[#f3e7d0]">{QUESTIONS[step].q}</h2>
+          {step === 'culprit' && draft.culprit && REACT[draft.culprit] && <div key={draft.culprit} className="ms-fade-up mt-3 flex items-end gap-2 rounded-3xl bg-black/30 p-2 pr-3 ring-1 ring-white/10">
             <span className="ms-shake shrink-0"><HalfBody id={draft.culprit as CharId} expr={REACT[draft.culprit].expr} height={96} /></span>
             <p className="mb-2 rounded-2xl rounded-bl-md bg-[#f9f2e4] px-3 py-2 text-[13px] font-bold leading-snug text-[#2b2118]">{REACT[draft.culprit].line}</p>
           </div>}
-          {s.faces ? (
-            <div className="mt-4 grid grid-cols-2 gap-3">{s.opts.map((o) => { const on = draft[s.key] === o.id; return (
-              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press relative overflow-hidden rounded-3xl p-2 pb-3 text-center transition ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'} ${o.who ? '' : 'col-span-2 py-4'}`}>
-                {o.who && <span className="mx-auto block w-fit rounded-2xl" style={{ background: `${CHAR[o.who].color}2a` }}><HalfBody id={o.who} expr={on ? (s.key === 'culprit' ? 'nervous' : 'shock') : 'neutral'} height={120} /></span>}
+          {(step === 'culprit' || step === 'drawer') ? (
+            <div className="mt-4 grid grid-cols-2 gap-3">{opts.map((o) => { const on = answer === o.id; return (
+              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press relative overflow-hidden rounded-3xl p-2 pb-3 text-center ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'} ${o.who ? '' : 'col-span-2 py-4'}`}>
+                {o.who && <span className="mx-auto block w-fit rounded-2xl" style={{ background: `${CHAR[o.who].color}2a` }}><HalfBody id={o.who} expr={on ? 'nervous' : 'neutral'} height={110} /></span>}
                 <span className="mt-1 block text-[14px] font-black">{o.label}</span>
                 {on && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#d0473f] text-white"><Check size={16} strokeWidth={3} /></span>}
               </button>); })}</div>
           ) : (
-            <div className="mt-4 space-y-2.5">{s.opts.map((o) => { const on = draft[s.key] === o.id; return (
-              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press flex w-full items-center gap-3 rounded-2xl p-4 text-left ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'}`}>
-                {s.key === 'place' && <span className="h-14 w-20 shrink-0 overflow-hidden rounded-xl"><PlaceThumb id={o.id} /></span>}
+            <div className="mt-4 space-y-2">{opts.map((o) => { const on = answer === o.id; return (
+              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press flex w-full items-center gap-3 rounded-2xl p-3.5 text-left ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'}`}>
+                {step === 'place' && <span className="h-14 w-20 shrink-0 overflow-hidden rounded-xl"><PlaceThumb id={o.id} /></span>}
                 <span className="min-w-0 flex-1"><b className="block text-[15px] leading-snug">{o.label}</b>{o.sub && <span className={`text-[12px] font-bold ${on ? 'text-[#2b2118]/55' : 'text-[#f3e7d0]/50'}`}>{o.sub}</span>}</span>
                 {on && <Check className="shrink-0 text-[#d0473f]" strokeWidth={3} />}
               </button>); })}</div>
           )}
+          {/* evidence slots */}
+          <div className="mt-5 rounded-3xl bg-[#1d1511] p-3 ring-1 ring-[#b8292c]/40">
+            <p className="mb-2 text-[12px] font-black tracking-wide text-[#ff9a8a]">근거 제시 · 사건 노트에서 {QUESTIONS[step].slots}장</p>
+            <div className="space-y-2">{slotIds(step).map((id, k) => (
+              <button key={k} type="button" onClick={() => { setPicker({ key: step, slot: k }); play('flip'); }}
+                className={`ms-press flex w-full items-center gap-2 rounded-2xl p-3 text-left text-[13.5px] font-black ${id ? 'bg-[#f9f2e4] text-[#2b2118]' : 'border border-dashed border-[#f3e7d0]/30 text-[#f3e7d0]/60'}`}>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#b8292c] text-[11px] text-white">{k + 1}</span>
+                <span className="min-w-0 flex-1 truncate">{id ? titleOf(id) ?? id : '증거물을 고르세요'}</span>
+              </button>))}</div>
+          </div>
         </div>
       ) : (
         <div className="ms-fade-up min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4 text-[#f3e7d0]">
           <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">최종 확인</p>
           <h2 className="mt-1 text-[22px] font-black">이대로 신고할까요?</h2>
-          <div className="mt-4 space-y-2">{steps.map((x, i) => <button key={x.key} type="button" onClick={() => setStep(i)} className="flex w-full items-center justify-between rounded-2xl bg-white/5 p-3.5 text-left ring-1 ring-white/10">
-            <span className="text-[12px] font-bold text-[#f3e7d0]/55">{['범인', '동기', '장소', '보너스 · 서랍'][i]}</span>
-            <span className="flex items-center gap-2 text-[14px] font-black">{x.opts.find((o) => o.id === draft[x.key])?.who && <Portrait id={x.opts.find((o) => o.id === draft[x.key])!.who!} size={28} />}{x.opts.find((o) => o.id === draft[x.key])?.label ?? '—'}</span>
-          </button>)}</div>
-          <p className="mt-3 text-[12px] font-bold text-[#f3e7d0]/50">신고는 한 번뿐이에요. 결과에 따라 결말이 달라집니다.</p>
+          <div className="mt-4 space-y-2">{order.filter((k): k is Exclude<Step, 'confirm'> => k !== 'confirm').map((k, n) => {
+            const list = k === 'nature' ? R.nature : R[k];
+            const label = list.find((o) => o.id === draft[k])?.label;
+            return <button key={k} type="button" onClick={() => setI(n)} className="w-full rounded-2xl bg-white/5 p-3 text-left ring-1 ring-white/10">
+              <span className="text-[11.5px] font-bold text-[#f3e7d0]/55">{QUESTIONS[k].label}</span>
+              <span className="block text-[14px] font-black">{label ?? (k === 'drawer' ? '건너뜀' : '—')}</span>
+              <span className="mt-1 flex flex-wrap gap-1">{slotIds(k).filter(Boolean).map((id) => <span key={id} className="rounded bg-[#b8292c]/25 px-1.5 py-0.5 text-[11px] font-black text-[#ffb3a8]">📎 {titleOf(id)}</span>)}</span>
+            </button>;
+          })}</div>
+          <p className="mt-3 text-[12px] font-bold text-[#f3e7d0]/50">신고는 한 번뿐이에요. 고른 답과 근거에 따라 결말이 달라집니다.</p>
         </div>
       )}
       <div className="shrink-0 px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-2">
-        {!last ? <button type="button" disabled={!draft[s.key]} onClick={() => { setStep(step + 1); play('flip'); }} className="ms-press w-full rounded-2xl bg-[#e0a43a] py-4 text-[16px] font-black text-[#2b2118] disabled:opacity-35">다음</button>
-          : <button type="button" disabled={busy || !draft.culprit || !draft.motive || !draft.place || !draft.drawer} onClick={() => { play('stamp'); buzz([40, 30, 120]); onSubmit(); }} className="ms-press flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[17px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:opacity-40"><Siren size={20} />바로 이 사람이에요! 신고</button>}
+        {step !== 'confirm' ? <div className="flex gap-2">
+          {step === 'drawer' && <button type="button" onClick={() => { setDraft({ ...draft, drawer: undefined, evidence: { ...ev, drawer: undefined } }); setI(i + 1); }} className="rounded-2xl bg-white/10 px-4 text-[13px] font-black text-[#f3e7d0]">건너뛰기</button>}
+          <button type="button" disabled={!canNext} onClick={() => { setI(i + 1); play('flip'); }} className="ms-press flex-1 rounded-2xl bg-[#e0a43a] py-4 text-[16px] font-black text-[#2b2118] disabled:opacity-35">다음</button>
+        </div>
+          : <button type="button" disabled={busy || !draft.nature} onClick={() => { play('stamp'); buzz([40, 30, 120]); onSubmit(); }} className="ms-press flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[17px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:opacity-40"><Siren size={20} />이 추리로 신고한다</button>}
       </div>
+      {picker && <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/75" onClick={() => setPicker(null)}>
+        <div className="ms-sheet max-h-[78dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>
+          <p className="mb-3 text-[16px] font-black text-[#f3e7d0]">📎 근거로 낼 증거물 · {QUESTIONS[picker.key].label} {picker.slot + 1}</p>
+          {clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c, n) => <ClueTile key={c.id} clue={c} no={n + 1} onOpen={() => { setEvidence(picker.key, picker.slot, c.id); setPicker(null); play('tap'); }} />)}</div>
+            : <p className="py-10 text-center text-[13px] text-[#f3e7d0]/55">모은 단서가 없어요.</p>}
+          {slotIds(picker.key)[picker.slot] && <button type="button" onClick={() => { setEvidence(picker.key, picker.slot, undefined); setPicker(null); }} className="mt-3 w-full rounded-2xl bg-white/10 py-3 text-[13px] font-black text-[#f3e7d0]">이 칸 비우기</button>}
+        </div>
+      </div>}
     </div>
+  );
+}
+
+/** A turning point: one line, full screen, on black, until tapped. */
+export function MomentCutIn({ text, onClose }: { text: string; onClose: () => void }) {
+  return (
+    <button type="button" onClick={onClose} className="ms-cutin fixed inset-0 z-[118] flex flex-col items-center justify-center bg-[#07050a]/95 px-8 text-center" aria-label="계속">
+      <span className="ms-cutin-strip mb-6 h-px w-40 bg-[#b8292c]" />
+      <p className="ms-cutin-line break-keep text-[24px] font-black leading-relaxed text-[#fff1e6] [text-shadow:0_0_24px_rgba(184,41,44,.6)]">{text}</p>
+      <span className="mt-8 text-[11px] font-black tracking-[0.3em] text-white/40">눌러서 계속</span>
+    </button>
   );
 }
 
@@ -325,7 +415,7 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
       <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
         <div className="relative h-40 overflow-hidden"><SeasideArt dim={result.ending !== 'true'} />
-          <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'bad' ? '#7a2a26' : '#b8292c', color: result.ending === 'bad' ? '#7a2a26' : '#b8292c', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'bad' ? '미제' : '사건 종결'}</span>
+          <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', color: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'true' || result.ending === 'normal' ? '사건 종결' : '미제'}</span>
         </div>
         <div className="p-5">
           <p className="text-[11px] font-black tracking-[0.3em]" style={{ color: result.ending === 'true' ? '#b07a12' : result.ending === 'normal' ? '#2f62d8' : '#c0483e' }}>{result.script.sub}</p>
@@ -336,9 +426,11 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
             <Stat icon={<Search size={15} />} label="남은 돋보기" value={String(result.tokens)} />
           </div>
           <ul className="mt-4 space-y-1 text-[13px] font-bold">
-            <Row ok={result.ending !== 'bad'} label="범인" />
-            <Row ok={result.ending === 'true'} label="동기 · 장소" />
-            <Row ok={result.bonus} label="보너스: 서랍" />
+            <Row ok={!!result.checks?.nature} label="사건의 성격 (근거 2장)" />
+            <Row ok={!!result.checks?.culprit} label="범인" />
+            <Row ok={!!result.checks?.motive} label="동기" />
+            <Row ok={!!result.checks?.place} label="장소" />
+            <Row ok={!!result.checks?.drawer} label="보너스: 서랍" />
           </ul>
           {result.ranked && result.rank && <p className="mt-3 rounded-2xl bg-[#e0a43a]/20 p-3 text-center text-[14px] font-black text-[#8a5c12]">랭킹 {result.rank}위에 올랐어요</p>}
           {!member && <p className="mt-3 rounded-2xl bg-black/5 p-3 text-center text-[12px] font-bold text-[#2b2118]/60">로그인하고 처음 푼 기록이 랭킹에 올라가요.</p>}

@@ -4,17 +4,19 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CharId, Ending, HintTarget, LockId, Reveal } from './types';
+import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal } from './types';
 
+export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
-  ending: 'true' | 'normal' | 'bad';
+  ending: EndingId;
+  checks: Checks | null;
   bonus: boolean;
   score: number;
   time_ms: number;
   tokens: number;
   ranked: boolean;
   rank: number | null;
-  answers: { culprit: string; motive: string; place: string; drawer: string };
+  answers: { nature: Nature; culprit: string | null; motive: string | null; place: string | null; drawer: string | null };
   script: Ending;
   bonus_script: Ending['bonus'] | null;
 };
@@ -31,6 +33,8 @@ export type MsState = {
   active_ms: number;
   penalty_ms: number;
   reveals: Partial<Record<LockId, Reveal>>;
+  /** Deduction cards this run has made (ms_combine). */
+  deductions: Clue[];
   finished: boolean;
   result: MsResult | null;
 };
@@ -54,8 +58,12 @@ export const msPing = (run: string) => call<{ active_ms: number; penalty_ms: num
 export const msTry = (run: string, lock: LockId, code: string) => call<TryResult>('ms_try', { p_run: run, p_lock: lock, p_code: code });
 export const msFound = (run: string, clue: string) => call<{ ok: boolean; again?: boolean; tokens: number }>('ms_found', { p_run: run, p_clue: clue });
 export const msHint = (run: string, target: HintTarget, tier: number, pay: 'token' | 'piece') => call<HintResult>('ms_hint', { p_run: run, p_target: target, p_tier: tier, p_pay: pay });
-export const msReport = (run: string, a: { culprit: string; motive: string; place: string; drawer: string }) =>
-  call<MsResult>('ms_report', { p_run: run, p_culprit: a.culprit, p_motive: a.motive, p_place: a.place, p_drawer: a.drawer });
+export type Evidence = { nature?: string[]; culprit?: string; motive?: string; place?: string; drawer?: string };
+export type ReportAnswers = { nature: Nature; culprit?: string; motive?: string; place?: string; drawer?: string };
+export const msReport = (run: string, a: ReportAnswers, evidence: Evidence) =>
+  call<MsResult>('ms_report', { p_run: run, p_nature: a.nature, p_culprit: a.culprit ?? null, p_motive: a.motive ?? null, p_place: a.place ?? null, p_drawer: a.drawer ?? null, p_evidence: evidence });
+export type CombineResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
+export const msCombine = (run: string, a: string, b: string) => call<CombineResult>('ms_combine', { p_run: run, p_a: a, p_b: b });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
 
 // ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -77,8 +85,8 @@ export type LocalSave = {
   tips: string[];
   /** Where the player was (서재 · 휴대폰 · 사건 노트), so a reload lands there again. */
   tab?: 'study' | 'phone' | 'notebook';
-  /** The report's picks while the player is still choosing. */
-  draft?: { culprit?: string; motive?: string; place?: string; drawer?: string };
+  /** The report's picks (and the evidence attached) while the player is still choosing. */
+  draft?: Partial<ReportAnswers> & { evidence?: Evidence };
 };
 
 const KEY = 'puzzlthink:missing-study:ep1';

@@ -149,7 +149,7 @@ function AppFrame({ app, ctx, onHome }: { app: AppId; ctx: Ctx; onHome: () => vo
       <header className="flex h-12 shrink-0 items-center gap-1 px-2">
         <button type="button" onClick={back} className="flex h-11 w-11 items-center justify-center rounded-full active:bg-black/10" aria-label="뒤로"><ChevronLeft size={26} /></button>
         <h2 className="min-w-0 flex-1 truncate text-[17px] font-black">{sub ? subTitle(app, sub, ctx.phone) : meta.name}</h2>
-        {(lock || app === 'photos' || app === 'memo' || app === 'vault') && <button type="button" onClick={() => ctx.hint(lock ?? (app === 'vault' ? 'vault' : 'album'))}
+        {(lock || app === 'photos' || app === 'memo' || app === 'vault') && <button type="button" onClick={() => ctx.hint(lock ?? (app === 'vault' ? 'vault' : app === 'memo' && sub === 'm-warning' ? 'warning' : 'album'))}
           className={`mr-1 flex h-9 items-center gap-1 rounded-full px-3 text-[12px] font-black ${light ? 'bg-[#e0a43a]/20 text-[#8a5c12]' : 'bg-white/10 text-[#ffd56a]'}`}><Lightbulb size={14} />힌트</button>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -194,13 +194,14 @@ function AppBody({ app, ctx, sub, setSub }: { app: AppId; ctx: Ctx; sub: string 
     case 'photos': return <Photos ctx={ctx} sub={sub} setSub={setSub} />;
     case 'memo': {
       const m = phone.memos.find((x) => x.id === sub);
+      if (m && m.id === 'm-warning') return <WarningMemo ctx={ctx} />;
       if (m) return <Seen ids={[m.clue]} collect={ctx.collect}><div className="min-h-full bg-[#fff8d6] p-5">
         <p className="text-[11px] font-bold text-black/40">{m.t}</p>
         {m.body.map((l, i) => <p key={i} className="mt-2 text-[15px] font-semibold leading-7 text-[#3a2c0c]">{l}</p>)}
         {m.puzzle === 'nonogram' && <AlbumMemo ctx={ctx} />}
       </div></Seen>;
       return <div className="space-y-2 p-3">{phone.memos.map((x) => <button key={x.id} type="button" onClick={() => { setSub(x.id); play('flip'); }} className="ms-press block w-full rounded-2xl bg-white p-3.5 text-left shadow-sm ring-1 ring-black/5">
-        <p className="flex items-center gap-1.5 text-[14.5px] font-black">{x.pinned && <Pin size={13} className="text-[#e0a43a]" />}{x.title}{x.puzzle && <span className="rounded bg-[#2f74b5]/12 px-1.5 text-[10px] font-black text-[#2f74b5]">그림 퍼즐</span>}</p>
+        <p className="flex items-center gap-1.5 text-[14.5px] font-black">{x.id === 'm-warning' && !ctx.solved.has('warning') && <Lock size={13} className="text-[#b8292c]" />}{x.pinned && <Pin size={13} className="text-[#e0a43a]" />}{x.title}{x.puzzle && <span className="rounded bg-[#2f74b5]/12 px-1.5 text-[10px] font-black text-[#2f74b5]">그림 퍼즐</span>}</p>
         <p className="mt-0.5 truncate text-[12px] text-black/50">{x.t} · {x.body[0]}</p>
       </button>)}</div>;
     }
@@ -358,6 +359,19 @@ function PostView({ p, big }: { p: FeedPost; big?: boolean }) {
       </div>
     </article>
   );
+}
+
+/** The locked memo 「독자에게」: a cipher lock, then the author's hidden warning. */
+function WarningMemo({ ctx }: { ctx: Ctx }) {
+  const card = ctx.reveals.warning?.clues?.[0];
+  if (ctx.solved.has('warning') && card) return <Seen ids={[card.id]} collect={ctx.collect}><div className="min-h-full bg-[#fff8d6] p-5">
+    <p className="text-[11px] font-bold text-black/40">{card.meta}</p>
+    {card.lines?.map((l, i) => <p key={i} className="ms-fade-up mt-2 text-[15px] font-semibold leading-7 text-[#3a2c0c]" style={{ animationDelay: `${i * 0.35}s` }}>{l}</p>)}
+  </div></Seen>;
+  return <div className="flex min-h-full flex-col items-center gap-3 bg-[#20243a] px-5 py-6 text-white">
+    <p className="rounded-xl bg-[#fff8d6] px-4 py-2 text-[14px] font-bold text-[#3a2c0c]">그 편지, 첫 글자부터.</p>
+    <CodeLock spec={LOCK.warning} wrongs={ctx.wrongs.warning ?? 0} onSubmit={(code) => ctx.tryLock('warning', code)} />
+  </div>;
 }
 
 /** The drawing memo: an 8×8 nonogram. What its picture opens is for the player to work out. */

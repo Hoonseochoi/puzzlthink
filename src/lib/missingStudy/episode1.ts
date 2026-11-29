@@ -19,11 +19,13 @@ export const EPISODE: Episode = {
   letter: {
     postmark: '2026.11.12 솔밭우체국',
     from: '윤도하',
+    // The first syllables of the lines spell the answer to the optional cipher lock 'warning' (kept in the secret file).
     body: [
-      '오래된 독자님께.',
-      '당신이 보내 준 엽서들은 하나도 빠짐없이 서재에 붙여 두었습니다.',
-      '혹시 내가 사라지면, 내 휴대폰을 찾으세요. 당신이라면 열 수 있을 겁니다.',
-      '휴대폰은 윤희가 가장 아끼던 이야기 속에 잠들어 있습니다.',
+      '노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
+      '씨앗처럼 작은 퍼즐 하나가 당신에게 닿기를 바랍니다.',
+      '조용히 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
+      '심심풀이로 시작한 우리 퍼즐처럼, 당신이라면 열 수 있을 겁니다.',
+      '해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
     ],
     ps: '',
   },
@@ -31,7 +33,7 @@ export const EPISODE: Episode = {
     { id: 'window', label: '창문', box: [6, 6, 34, 32] },
     { id: 'photo', label: '액자', box: [44, 9, 22, 24] },
     { id: 'calendar', label: '벽걸이 달력', box: [70, 8, 24, 27] },
-    { id: 'coat', label: '열쇠 걸이', box: [5, 44, 21, 25] },
+    { id: 'coat', label: '코트와 열쇠 걸이', box: [5, 44, 21, 25] },
     { id: 'log', label: '관리 일지', box: [28, 44, 15, 22] },
     { id: 'shelf', label: '책장', box: [54, 39, 43, 76] },
     { id: 'desk', label: '책상', box: [3, 70, 50, 19] },
@@ -46,6 +48,9 @@ export const EPISODE: Episode = {
     { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '로그인 · 차량 번호 뒤 네 자리', requires: ['phone'] },
     { id: 'album', kind: 'digits', length: 4, title: '숨긴 앨범', prompt: '숨긴 앨범 · 네 자리', requires: ['phone'], puzzle: true },
     { id: 'vault', kind: 'colors', length: 5, title: '보안 폴더', prompt: '보안 폴더 · 다섯 칸', requires: ['phone'], puzzle: true },
+    { id: 'laptop', kind: 'digits', length: 4, title: '작가의 노트북', prompt: '노트북 암호 · 네 자리', requires: ['door'], puzzle: true, optional: true },
+    { id: 'proof99', kind: 'digits', length: 4, title: '교정지 99번', prompt: '답 · 네 자리', requires: ['door'], puzzle: true, optional: true },
+    { id: 'warning', kind: 'word', title: '잠긴 메모 「독자에게」', prompt: '암호 · 다섯 글자', placeholder: '암호', requires: ['phone'], optional: true },
   ],
   clues: [
     {
@@ -63,6 +68,22 @@ export const EPISODE: Episode = {
       id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha', 'no'], meta: '서재 벽',
       summary: '11/14에 "은행 10시 — 노 씨와". 11/17은 출간일.',
       rows: [['11/03', '윤희 기일'], ['11/14', '은행 10시 — 노 씨와'], ['11/17', '『마지막 퍼즐』 출간']],
+    },
+    {
+      id: 'coat-left', kind: 'object', title: '두고 간 겨울 코트', about: ['doha'], meta: '서재 문 옆',
+      summary: '작가의 겨울 코트가 걸려 있다. 안주머니가 불룩하다.',
+      lines: ['두꺼운 겨울 코트와 목도리.', '창밖 바닥은 젖어 있다. 그날 새벽부터 비.'],
+    },
+    {
+      id: 'fake-note', kind: 'letter', title: '봉인된 유서', about: ['doha', 'jaemin'], meta: '코트 안주머니 · 봉투',
+      summary: '"윤희의 바다로 간다." 11월 14일 새벽의 날짜.',
+      lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '그녀 없는 바다를 더는 견딜 수 없다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
+      moment: '유서…? 그는 스스로 떠난 것일까.',
+    },
+    {
+      id: 'calendar-june', kind: 'calendar', title: '6월의 동그라미', about: ['doha', 'yunhee'], meta: '벽걸이 달력 · 6월',
+      summary: '6/11에 ♥. 결혼기념일.',
+      rows: [['6/11', '♥ 결혼 45주년']],
     },
     {
       id: 'key-hook', kind: 'object', title: '빈 열쇠 고리', about: ['no'], meta: '서재 문 옆',
@@ -96,6 +117,12 @@ export const EPISODE: Episode = {
       lines: ['깨끗이 찢어 서랍 밑으로 밀어 넣은 종이.'],
     },
     {
+      id: 'c-log-rubbing', kind: 'log', title: '지워진 자리의 눌린 글씨', about: ['no', 'doha'], bonus: true, meta: '관리 일지 · 11/12 칸 아래',
+      summary: '11/12 칸 아래 지운 자리에서 떠오른 글씨.',
+      rows: [['11/12 칸 아래', '"11/14 06:00 선생님 산책 나가심."'], ['', '(지우개로 지웠지만 눌린 자국이 남았다)']],
+      moment: '이 산책은… 이틀 전에 이미 적혀 있었다.',
+    },
+    {
       id: 'receipt', kind: 'receipt', title: '구겨진 영수증', about: ['jaemin'], bonus: true, meta: '휴지통',
       summary: '하루편의점 솔밭점 22:52 · 회원 윤재*',
       rows: [['바나나우유', '1,800'], ['삼각김밥 참치', '1,500'], ['합계', '3,300']],
@@ -108,6 +135,12 @@ export const EPISODE: Episode = {
     },
   ],
   report: {
+    nature: [
+      { id: 'lost', label: '산책 중 길을 잃은 실종', sub: '관리인의 신고' },
+      { id: 'suicide', label: '스스로 목숨을 끊으러 떠났다', sub: '유서' },
+      { id: 'murdered', label: '이미 살해되었다' },
+      { id: 'plan', label: '자살로 꾸민 살해가 계획되어 있다 — 아직 살아 있다' },
+    ],
     culprit: [
       { id: 'jaemin', label: '조카 윤재민', who: 'jaemin' },
       { id: 'mikyung', label: '편집장 서미경', who: 'mikyung' },

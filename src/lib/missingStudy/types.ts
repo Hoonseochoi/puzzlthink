@@ -31,7 +31,8 @@ export type ArtId =
   | 'lounge' | 'convenience' | 'live' | 'manuscript' | 'cat' | 'desk-note' | 'bank-scan' | 'chat-capture' | 'puzzle-cover';
 
 export type ClueKind =
-  | 'letter' | 'photo' | 'receipt' | 'sms' | 'chat' | 'health' | 'parking' | 'map' | 'memo' | 'log' | 'object' | 'feed' | 'taxi' | 'calendar';
+  | 'letter' | 'photo' | 'receipt' | 'sms' | 'chat' | 'health' | 'parking' | 'map' | 'memo' | 'log' | 'object' | 'feed' | 'taxi' | 'calendar'
+  | 'web' | 'deduction';
 
 /** One evidence card in the 사건 노트. The card face is drawn by kind (components/missingStudy/ClueCard.tsx). */
 export type Clue = {
@@ -57,6 +58,10 @@ export type Clue = {
   /** Chat: a few bubbles. */
   chat?: ChatMsg[];
   stamp?: string;
+  /** A line shown full screen the first time this card is collected (a turning point). */
+  moment?: string;
+  /** For a deduction card: the two cards it was made from. */
+  from?: [string, string];
 };
 
 // ── Phone content (sent by the server when the phone opens) ──────────────────────────────────────────────────────
@@ -150,7 +155,7 @@ export type Reveal = {
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault';
+export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99';
 export type HintTarget = LockId | 'report';
 
 export type LockSpec = {
@@ -167,6 +172,8 @@ export type LockSpec = {
   requires: LockId[];
   /** Puzzle locks give a 돋보기 like any lock; shown on the lock as "퍼즐 잠금". */
   puzzle?: boolean;
+  /** Not needed to finish: a side puzzle whose evidence helps (or is just for fun). */
+  optional?: boolean;
 };
 
 // ── The study ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -182,14 +189,16 @@ export type Hotspot = {
 };
 
 export type ReportOption = { id: string; label: string; sub?: string; who?: CharId };
+export type Nature = 'lost' | 'suicide' | 'murdered' | 'plan';
 export type ReportSpec = {
+  nature: (ReportOption & { id: Nature })[];
   culprit: ReportOption[];
   motive: ReportOption[];
   place: ReportOption[];
   drawer: ReportOption[];
 };
 
-export type EndingId = 'true' | 'normal' | 'bad';
+export type EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
 export type EndingScene = {
   bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn';
   cast?: { id: CharId; expr: Expr }[];
@@ -216,7 +225,11 @@ export type EpisodeSecret = {
   answers: Record<LockId, string[]>;
   reveals: Record<LockId, Reveal>;
   hints: Record<HintTarget, [string, string, string]>;
-  key: { culprit: string; motive: string; place: string; drawer: string };
+  key: { nature: Nature; culprit: string; motive: string; place: string; drawer: string };
+  /** Evidence the report accepts for each right answer (nature needs one card from each of its two lists). */
+  evidence: { nature: { notSuicide: string[]; plan: string[] }; culprit: string[]; motive: string[]; place: string[]; drawer: string[] };
+  /** Two cards that together make a deduction card (order does not matter). */
+  combos: { a: string; b: string; out: Clue }[];
   endings: Record<EndingId, Ending>;
   bonusClues: string[];
 };

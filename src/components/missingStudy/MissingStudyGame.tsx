@@ -15,12 +15,12 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import { useWallet, walletChanged } from '@/lib/pieceWallet';
 import type { CharId, Clue, HintTarget, LockId, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { type LocalSave, type MsState, clock, emptySave, loadSave, msFound, msHint, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msFound, msHint, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
 import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
 import { CodeLock, type LockFeedback } from './Locks';
-import { ClueViewer, DeductionCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
+import { type CombineOutcome, ClueViewer, DeductionCutIn, MomentCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
 import { MS_CSS } from './motion';
 
 type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
@@ -50,6 +50,7 @@ export default function MissingStudyGame() {
   const [idle, setIdle] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
   const [cutIn, setCutIn] = useState<CharId | null>(null);
+  const [moment, setMoment] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const lastTouch = useRef(0);
   const syncedAt = useRef(0);
@@ -62,7 +63,14 @@ export default function MissingStudyGame() {
   useEffect(() => { lastTouch.current = Date.now(); }, []);
 
   // ── The run: resume the saved one (the server hands back every reveal), or start one. ───────────────────────────
-  const take = useCallback((s: MsState) => { setSt(s); syncedAt.current = Date.now(); setSave((p) => (p.run === s.run ? p : { ...p, run: s.run })); }, [setSave]);
+  const take = useCallback((s: MsState) => {
+    setSt(s); syncedAt.current = Date.now();
+    // deductions live on the server: a resume on another device brings them back into the notebook
+    setSave((p) => {
+      const add = (s.deductions ?? []).map((c) => c.id).filter((id) => !p.clues.includes(id));
+      return p.run === s.run && !add.length ? p : { ...p, run: s.run, clues: [...p.clues, ...add] };
+    });
+  }, [setSave]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
@@ -109,8 +117,9 @@ export default function MissingStudyGame() {
     const m = new Map<string, Clue>();
     for (const c of EPISODE.clues) m.set(c.id, c);
     for (const r of Object.values(st?.reveals ?? {})) for (const c of r?.clues ?? []) m.set(c.id, c);
+    for (const c of st?.deductions ?? []) m.set(c.id, c);
     return m;
-  }, [st?.reveals]);
+  }, [st?.reveals, st?.deductions]);
   const clues = useMemo(() => save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c), [save.clues, registry]);
 
   // ── Back gesture: one guard entry in the history while any layer is open; system back closes the top one. ─────
@@ -157,17 +166,52 @@ export default function MissingStudyGame() {
       const add = fresh.filter((id, i) => !p.clues.includes(id) && fresh.indexOf(id) === i);
       if (!add.length) return p;
       add.forEach((id, i) => window.setTimeout(() => { toast({ clue: registry.get(id) }); play('clue'); buzz(12); }, i * 450));
+      const turn = add.map((id) => registry.get(id)?.moment).find(Boolean);
+      if (turn) window.setTimeout(() => { setMoment(turn); play('stamp'); buzz([30, 60, 30]); }, add.length * 450 + 300);
       return { ...p, clues: [...p.clues, ...add], fresh: [...p.fresh, ...add] };
     });
   }, [registry, setSave, toast]);
+  // Cards a lock just revealed are collected once the registry has them (the reveal lands in state first).
+  const pending = useRef<string[]>([]);
+  useEffect(() => {
+    if (!pending.current.length) return;
+    const ready = pending.current.filter((id) => registry.has(id));
+    if (!ready.length) return;
+    pending.current = pending.current.filter((id) => !ready.includes(id));
+    collect(ready);
+  }, [registry, collect]);
+
   const found = useCallback(async (id: string) => {
     if (!st) return;
     const { data } = await msFound(st.run, id);
     if (!data?.ok) return;
     setSt((p) => (p ? { ...p, tokens: data.tokens, found: p.found.includes(id) ? p.found : [...p.found, id] } : p));
     setSave((p) => (p.clues.includes(id) ? p : { ...p, clues: [...p.clues, id], fresh: [...p.fresh, id] }));
-    if (!data.again) { toast({ clue: registry.get(id), bonus: true }); play('token'); buzz([15, 30, 15]); }
+    if (!data.again) {
+      toast({ clue: registry.get(id), bonus: true }); play('token'); buzz([15, 30, 15]);
+      const turn = registry.get(id)?.moment;
+      if (turn) window.setTimeout(() => { setMoment(turn); play('stamp'); }, 900);
+    }
   }, [st, registry, setSave, toast]);
+
+  // ── Combining two cards into a deduction (server-checked) ─────────────────────────────────────────────────────
+  const combine = useCallback(async (a: string, b: string): Promise<CombineOutcome> => {
+    if (!st) return { status: 'none' };
+    const { data } = await msCombine(st.run, a, b);
+    if (!data) { toast({ text: '다시 시도해 주세요' }); return { status: 'none' }; }
+    if (data.error === 'slow') return { status: 'slow' };
+    if (!data.ok || !data.card) {
+      if (data.penalty_ms !== undefined) setSt((p) => (p ? { ...p, penalty_ms: data.penalty_ms! } : p));
+      play('wrong'); buzz([50, 30, 50]); return { status: 'none' };
+    }
+    const card = data.card;
+    setSt((p) => (p ? { ...p, deductions: p.deductions.some((x) => x.id === card.id) ? p.deductions : [...p.deductions, card] } : p));
+    setSave((p) => (p.clues.includes(card.id) ? p : { ...p, clues: [...p.clues, card.id], fresh: [...p.fresh, card.id] }));
+    if (data.again) return { status: 'again', id: card.id };
+    play('unlock'); buzz([20, 40, 80]);
+    if (card.moment) window.setTimeout(() => { setMoment(card.moment!); play('stamp'); }, 700);
+    return { status: 'made', id: card.id };
+  }, [st, toast, setSave]);
 
   // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────
   const tryLock = useCallback(async (lock: LockId, code: string): Promise<LockFeedback> => {
@@ -182,6 +226,8 @@ export default function MissingStudyGame() {
     if (!data.again) {
       window.setTimeout(() => { toast({ text: `${data.reveal?.toast ?? `${LOCK[lock].title} 열림`} · 돋보기 +1` }); play('token'); }, 500);
       if (data.reveal?.grant?.length) window.setTimeout(() => collect(data.reveal!.grant!), 1300);
+      // side puzzles in the study hand their card over at once (the phone's apps collect when a screen is shown)
+      if (lock === 'laptop' || lock === 'proof99') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
       if (lock === 'lockbox') window.setTimeout(() => { closeLayer('zoom'); setTab('phone'); }, 1500);
     }
     return 'open';
@@ -190,7 +236,7 @@ export default function MissingStudyGame() {
   // ── Hints ────────────────────────────────────────────────────────────────────────────────────────────────────
   const wallet = useWallet(!!user && !!st?.member);
   const hintTargets = useMemo<HintTarget[]>(() => {
-    const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r))).map((l) => l.id as HintTarget);
+    const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r))).sort((a, b) => Number(!!a.optional) - Number(!!b.optional)).map((l) => l.id as HintTarget);
     return solved.has('phone') ? [...open, 'report'] : open;
   }, [solved]);
   const openHint = useCallback((t?: HintTarget) => { setHintError(null); setHintFor(t ?? hintTargets[0] ?? 'report'); openLayer('hint'); }, [hintTargets, openLayer]);
@@ -210,11 +256,11 @@ export default function MissingStudyGame() {
   const submitReport = async () => {
     if (!st) return;
     const d = save.draft ?? {};
-    if (!d.culprit || !d.motive || !d.place || !d.drawer) return;
+    if (!d.nature) return;
     setReportBusy(true);
-    setCutIn(d.culprit as CharId);
+    if (d.culprit && (d.nature === 'plan' || d.nature === 'murdered')) setCutIn(d.culprit as CharId);
     const started = Date.now();
-    const { data } = await msReport(st.run, { culprit: d.culprit, motive: d.motive, place: d.place, drawer: d.drawer });
+    const { data } = await msReport(st.run, { nature: d.nature, culprit: d.culprit, motive: d.motive, place: d.place, drawer: d.drawer }, d.evidence ?? {});
     setReportBusy(false);
     if (!data) { setCutIn(null); toast({ text: '신고를 보내지 못했어요. 다시 눌러 주세요.' }); return; }
     // let the cut-in play out before the ending
@@ -230,7 +276,7 @@ export default function MissingStudyGame() {
     if (!data) { toast({ text: '다시 시작하지 못했어요' }); return; }
     PUZZLE_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } });
     setSave((p) => ({ ...emptySave(), run: data.run, tips: p.tips }));
-    take(data); setTab('study'); setAppState(null); play('whoosh');
+    setClockMs(0); take(data); setTab('study'); setAppState(null); play('whoosh');
   };
 
   // ── Where the player is and what to do next ────────────────────────────────────────────────────────────────
@@ -274,7 +320,7 @@ export default function MissingStudyGame() {
   const playing = stage === 'play' && (view === 'study' || view === 'phone' || view === 'notebook');
 
   return (
-    <div className="ms-root fixed inset-0 z-[70] flex flex-col overflow-hidden bg-[#1a1410] text-[#f3e7d0]" style={{ backgroundImage: 'radial-gradient(120% 70% at 50% 0%, #3a2a1c 0%, #1a1410 60%)' }}>
+    <div className="ms-root fixed inset-0 z-[70] flex break-keep flex-col overflow-hidden bg-[#1a1410] text-[#f3e7d0]" style={{ backgroundImage: 'radial-gradient(120% 70% at 50% 0%, #3a2a1c 0%, #1a1410 60%)' }}>
       <style>{MS_CSS}</style>
       {/* top bar: back · title + goal · magnifiers · clock · menu */}
       {tab !== 'ending' && <header className="relative z-20 flex shrink-0 items-center gap-2 px-2 pb-1.5 pt-[max(env(safe-area-inset-top),8px)]">
@@ -307,9 +353,9 @@ export default function MissingStudyGame() {
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} onCombine={combine} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
-          : tab === 'report' ? <Report draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
+          : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
           : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
           : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }} />
           : null}
@@ -326,8 +372,8 @@ export default function MissingStudyGame() {
       </nav>}
 
       {zoom && st && <Zoom id={zoom.id} origin={zoom.origin} onClose={() => closeLayer('zoom')} collect={collect} found={found} foundIds={st.found} solved={solved as Set<string>}
-        tryLock={(l, c) => tryLock(l, c)} wrongs={st.wrongs.lockbox ?? 0} onHint={() => openHint('lockbox')} />}
-      {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
+        tryLock={(l, c) => tryLock(l, c)} wrongs={(l) => st.wrongs[l] ?? 0} onHint={(t) => openHint(t)} reveals={st.reveals} />}
+      {viewer && <ClueViewer clue={viewer} titleOf={(id) => registry.get(id)?.title ?? id} no={save.clues.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
         onPin={(who: CharId | null) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={hintTargets.includes(hintFor) ? hintTargets : [hintFor, ...hintTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={!!user && st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => closeLayer('hint')} />}
@@ -349,6 +395,7 @@ export default function MissingStudyGame() {
         </div>
       </div>}
       {cutIn && <DeductionCutIn who={cutIn} />}
+      {moment && <MomentCutIn text={moment} onClose={() => setMoment(null)} />}
       {toasts.slice(0, 1).map((t) => t.clue ? <NewClueToast key={t.key} clue={t.clue} bonus={t.bonus} /> : (
         <div key={t.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[110] flex justify-center px-4">
           <p className="rounded-2xl bg-[#f9f2e4] px-4 py-3 text-[14px] font-black text-[#2b2118] shadow-xl ring-2 ring-[#8ff0c0]">{t.text}</p>

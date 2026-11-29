@@ -61,5 +61,35 @@ const ok = (cond: boolean, what: string) => { console.log(`${cond ? 'ok ' : 'BAD
   const opt = (k: keyof typeof EPISODE.report, id: string) => EPISODE.report[k].some((o) => o.id === id);
   ok(opt('culprit', SECRET.key.culprit) && opt('motive', SECRET.key.motive) && opt('place', SECRET.key.place) && opt('drawer', SECRET.key.drawer), 'report key is among the options');
 }
+// 5. The side puzzles and the case logic
+{
+  const star = (x: number, y: number) => x * y - (x + y);
+  ok(star(2, 3) === 1 && star(3, 4) === 5 && star(4, 5) === 11, '☆ examples on the laptop note fit a×b − (a+b)');
+  ok(`${star(7, 8)}${star(3, 9)}` === SECRET.answers.laptop[0], `laptop = (7☆8)(3☆9) = ${star(7, 8)}${star(3, 9)}`);
+  const dia = (x: number, y: number) => (x + y) % 12;
+  ok(dia(9, 5) === 2 && dia(8, 7) === 3 && dia(10, 10) === 8, '◇ examples on page 99 fit (a+b) mod 12');
+  ok(`${String(dia(7, 7)).padStart(2, '0')}${String(dia(1, 2)).padStart(2, '0')}` === SECRET.answers.proof99[0], 'page 99 = (7◇7)(1◇2) = 0203');
+  const acro = EPISODE.letter.body.map((l) => l[0]).join('');
+  ok(acro === SECRET.answers.warning[0], `letter acrostic reads ${acro}`);
+  // every id the combos and evidence lists name exists somewhere a run can get it
+  const cards = new Set<string>(EPISODE.clues.map((x) => x.id));
+  for (const r of Object.values(SECRET.reveals)) { for (const x of r.clues ?? []) cards.add(x.id); for (const g of r.grant ?? []) cards.add(g); }
+  for (const cb of SECRET.combos) cards.add(cb.out.id);
+  const missingIn = SECRET.combos.flatMap((cb) => [cb.a, cb.b]).filter((id) => !cards.has(id));
+  ok(missingIn.length === 0, `every combo input exists${missingIn.length ? ` (missing: ${missingIn.join(', ')})` : ''}`);
+  const ev = SECRET.evidence;
+  const all = [...ev.nature.notSuicide, ...ev.nature.plan, ...ev.culprit, ...ev.motive, ...ev.place, ...ev.drawer];
+  const missingEv = all.filter((id) => !cards.has(id));
+  ok(missingEv.length === 0, `every evidence id exists${missingEv.length ? ` (missing: ${missingEv.join(', ')})` : ''}`);
+  // TRUE needs a 'plan' card: only behind a side puzzle (laptop / rubbing / cipher), so side puzzles matter
+  const plan = new Set(ev.nature.plan);
+  const viaSide = ['c-search-history', 'c-log-rubbing', 'c-warning', 'd-tide', 'd-searcher', 'd-prewritten', 'd-warned'];
+  ok([...plan].every((id) => viaSide.includes(id)), 'every "plan" card comes from a side puzzle (선택 증거)');
+  // every wrong suspect has a deduction that clears them
+  ok(['d-jaemin-clear', 'd-haneul-clear', 'd-mikyung-clear'].every((id) => cards.has(id)), 'each red herring has a clearing deduction');
+  const deductions = new Set(SECRET.combos.map((cb) => cb.out.id));
+  ok(SECRET.combos.every((cb) => cb.out.kind === 'deduction' && cb.out.from?.includes(cb.a) && cb.out.from?.includes(cb.b)), 'combo cards are deductions naming their inputs');
+  ok(deductions.size === SECRET.combos.length, 'combo outputs are unique');
+}
 console.log(bad ? `\n${bad} problem(s)` : '\nall good');
 process.exit(bad ? 1 : 0);

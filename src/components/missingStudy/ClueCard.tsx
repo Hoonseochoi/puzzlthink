@@ -3,7 +3,7 @@
 // Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
 // a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
 import type { ReactNode } from 'react';
-import { BookOpen, Car, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone } from 'lucide-react';
+import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
 import { CHAR } from '@/lib/missingStudy/episode1';
 import { Portrait } from './Characters';
@@ -24,6 +24,8 @@ const KIND: Record<ClueKind, { label: string; icon: typeof Mail; tint: string }>
   feed: { label: '피드', icon: Smartphone, tint: '#a46bff' },
   taxi: { label: '택시', icon: CarTaxiFront, tint: '#f0b93b' },
   calendar: { label: '달력', icon: CalendarDays, tint: '#d0473f' },
+  web: { label: '검색 기록', icon: Globe, tint: '#5a6b8a' },
+  deduction: { label: '추리', icon: Link2, tint: '#b8292c' },
 };
 
 export const kindOf = (k: ClueKind) => KIND[k];
@@ -33,7 +35,7 @@ function Who({ ids }: { ids: CharId[] }) {
 }
 
 /** The big face, for the notebook viewer and the "새 단서" reveal. */
-export function ClueFace({ clue, no }: { clue: Clue; no?: number }) {
+export function ClueFace({ clue, no, titleOf }: { clue: Clue; no?: number; titleOf?: (id: string) => string }) {
   const k = KIND[clue.kind];
   return (
     <div className="relative overflow-hidden rounded-[18px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_18px_40px_rgba(0,0,0,.45)] ring-1 ring-black/10">
@@ -47,14 +49,14 @@ export function ClueFace({ clue, no }: { clue: Clue; no?: number }) {
       <div className="px-4 pb-4">
         <h3 className="text-[18px] font-black leading-snug tracking-tight">{clue.title}</h3>
         {clue.meta && <p className="mt-0.5 text-[11.5px] font-bold text-[#2b2118]/50">{clue.meta}</p>}
-        <div className="mt-3"><Body clue={clue} /></div>
+        <div className="mt-3"><Body clue={clue} titleOf={titleOf} /></div>
         <p className="mt-3 border-t border-dashed border-[#2b2118]/20 pt-2.5 text-[13px] font-bold leading-relaxed text-[#2b2118]/80">{clue.summary}</p>
       </div>
     </div>
   );
 }
 
-function Body({ clue }: { clue: Clue }) {
+function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: string) => string }) {
   switch (clue.kind) {
     case 'letter': return <div className="relative rounded-lg bg-[#fffaf0] p-3 pr-16 font-serif text-[14px] leading-7 text-[#3a2c22] shadow-inner ring-1 ring-[#e3d3b4]">
       {clue.stamp && <Postmark text={clue.stamp} />}
@@ -109,6 +111,15 @@ function Body({ clue }: { clue: Clue }) {
     </div>;
     case 'taxi': return <div className="space-y-1.5">
       {clue.rows?.map(([a, b]) => <div key={a} className="rounded-xl bg-[#fff6dc] px-3 py-2 ring-1 ring-[#f0b93b]/40"><p className="font-mono text-[11.5px] font-black text-[#a07818]">{a}</p><p className="text-[12.5px] font-bold">{b}</p></div>)}
+    </div>;
+    case 'web': return <div className="overflow-hidden rounded-lg bg-white ring-1 ring-black/10">
+      <div className="flex items-center gap-1.5 bg-[#e9edf3] px-3 py-1.5 text-[11px] font-bold text-[#5a6b8a]"><span className="h-2 w-2 rounded-full bg-[#ff5f57]" /><span className="h-2 w-2 rounded-full bg-[#febc2e]" /><span className="h-2 w-2 rounded-full bg-[#28c840]" /><span className="ml-1">방문 기록</span></div>
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-2 border-b border-black/5 px-3 py-1.5 text-[12.5px]"><span className="w-11 shrink-0 font-mono font-black text-[#5a6b8a]">{a}</span><span className="font-bold">{b}</span></p>)}
+      <Lines lines={clue.lines} />
+    </div>;
+    case 'deduction': return <div className="rounded-xl bg-[#fff6f2] p-3 ring-1 ring-[#b8292c]/25">
+      {clue.from && <p className="mb-2 flex flex-wrap items-center gap-1 text-[11px] font-black text-[#b8292c]"><span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(clue.from[0])}</span>+<span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(clue.from[1])}</span></p>}
+      {clue.lines?.map((l, i) => <p key={i} className="text-[14px] font-black leading-snug">{l}</p>)}
     </div>;
     case 'memo': return <div className="rounded-md bg-[#fff3b8] p-3 text-[14px] font-bold leading-7 text-[#4a3a14] shadow-[2px_3px_0_rgba(0,0,0,.08)] [transform:rotate(.6deg)]">{clue.lines?.map((l, i) => <p key={i}>{l}</p>)}</div>;
     default: return <Lines lines={clue.lines} />;
