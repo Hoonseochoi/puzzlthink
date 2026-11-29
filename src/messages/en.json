@@ -5958,6 +5958,13 @@
   },
   "PlayerStrip": {"label": "Players", "me": "ME", "guest": "Guest", "ai": "AI"},
   "SupporterCover": {
+    "earlyBadge": "EARLY ACCESS",
+    "earlyTitle": "Your early access is open",
+    "earlyBody": "Supporters get PUZZLTHINK ORIGINAL's new 「Puzzle Crime」 first. Play the mobile escape-room EP.1, 「The Missing Puzzle Maker's Study」, right now.",
+    "earlyNote": "It's still being play-tested: updates may change the content or your progress. Tell us about bugs or ideas with the in-game report.",
+    "earlyPlay": "Play Puzzle Crime",
+    "earlyLater": "Maybe later",
+    "earlyChip": "Supporter early access: Puzzle Crime EP.1 is open",
     "thanksTitle": "Thank you for your support",
     "thanksName": "{name}",
     "thanksBody": "PUZZLTHINK stays open because of you. Thank you, truly.",
