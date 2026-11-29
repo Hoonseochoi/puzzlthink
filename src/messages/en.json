@@ -6039,6 +6039,7 @@
     "crownCardDesc": "Given to this game's #1. When #1 changes, the icon moves to the new #1.",
     "won2048": "{n} icon unlocked!",
     "won2048SignIn": "Sign in to get the 2048 icon",
+    "won2048Later": "The 2048 icon comes when this game is saved (no moves left)",
     "collectionLink": "Icon collection",
     "openLabel": "Open match #{place}",
     "collectionLinkSub": "See every icon you can earn",

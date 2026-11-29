@@ -6130,6 +6130,7 @@
     "crownCardDesc": "이 게임 랭킹 1위에게 지급돼요. 1위가 바뀌면 아이콘도 새 1위에게 넘어가요.",
     "won2048": "{n} 아이콘 획득!",
     "won2048SignIn": "로그인하면 2048 아이콘을 받아요",
+    "won2048Later": "이 판이 끝나 기록되면 2048 아이콘을 받아요",
     "collectionLink": "아이콘 컬렉션",
     "openLabel": "오픈대전 {place}위",
     "collectionLinkSub": "얻을 수 있는 아이콘 모두 보기",
