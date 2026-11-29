@@ -98,7 +98,7 @@ export function CodeLock({ spec, onSubmit, wrongs }: { spec: LockSpec; onSubmit:
         </>
       )}
       <p className={`min-h-[18px] text-[12px] font-black ${state === 'wrong' ? 'text-[#ff9a9a]' : state === 'open' ? 'text-[#8ff0c0]' : 'text-white/50'}`}>
-        {state === 'open' ? <span className="inline-flex items-center gap-1"><LockOpen size={13} />{NOTE.open}</span> : NOTE[state] || (wrongs ? <span className="inline-flex items-center gap-1"><Lock size={12} />틀린 횟수 {wrongs}</span> : '')}
+        {state === 'open' ? <span className="inline-flex items-center gap-1"><LockOpen size={13} />{NOTE.open}</span> : NOTE[state] || (wrongs >= 3 ? <span className="inline-flex items-center gap-1 text-[#ffd98a]"><Lock size={12} />틀린 횟수 {wrongs} · 막히면 힌트를 써 보세요</span> : wrongs ? <span className="inline-flex items-center gap-1"><Lock size={12} />틀린 횟수 {wrongs}</span> : '')}
       </p>
     </div>
   );

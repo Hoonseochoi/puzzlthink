@@ -72,6 +72,7 @@ export default function MissingStudyGame() {
   const [toasts, setToasts] = useState<{ key: number; clue?: Clue; text?: string; bonus?: boolean }[]>([]);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [idle, setIdle] = useState(false);
+  const [idleLong, setIdleLong] = useState(false); // 25 s without a tap: the door scene points at the envelope
   const [reportBusy, setReportBusy] = useState(false);
   const [cutIn, setCutIn] = useState<CharId | null>(null);
   const [moment, setMoment] = useState<string | null>(null);
@@ -82,7 +83,14 @@ export default function MissingStudyGame() {
   const syncedAt = useRef(0);
   const [clockMs, setClockMs] = useState(0); // the clock on screen (ticks locally between server syncs)
 
-  const setSave = useCallback((f: (s: LocalSave) => LocalSave) => setSaveState((prev) => { const next = f(prev); writeSave(next); return next; }), []);
+  // Every write keeps the opening letter in the notebook once it was read (a notebook reset for a new run, or restored
+  // on another device, could lose it: it is not on the server). Put back silently, as the first card.
+  const setSave = useCallback((f: (s: LocalSave) => LocalSave) => setSaveState((prev) => {
+    let next = f(prev);
+    if (next.letter && !next.clues.includes('letter')) next = { ...next, clues: ['letter', ...next.clues] };
+    if (next !== prev) writeSave(next);
+    return next;
+  }), []);
 
   const stRef = useRef<MsState | null>(null);
   useEffect(() => { stRef.current = st; }, [st]);
@@ -99,7 +107,9 @@ export default function MissingStudyGame() {
       const lost = p.run !== s.run || (revealed.length > 0 && !revealed.some((id) => p.clues.includes(id)));
       const known = [...(lost ? [...(s.found ?? []), ...revealed] : []), ...(s.deductions ?? []).map((c) => c.id)];
       const add = known.filter((id, i) => !p.clues.includes(id) && known.indexOf(id) === i);
-      return p.run === s.run && !add.length ? p : { ...p, run: s.run, clues: [...p.clues, ...add] };
+      // the opening letter is the first card of any run past the door (it is not on the server)
+      const letter = lost && s.solved.includes('door') && !p.clues.includes('letter');
+      return p.run === s.run && !add.length && !letter ? p : { ...p, run: s.run, letter: p.letter || letter, clues: [...(letter ? ['letter'] : []), ...p.clues, ...add] };
     });
   }, [setSave]);
   useEffect(() => {
@@ -114,7 +124,11 @@ export default function MissingStudyGame() {
       }
       const { data, error: e } = await msStart(EPISODE.id, false);
       if (!alive) return;
-      if (data) { take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
+      if (data) {
+        // a new run for this browser (reset, another device): start its notebook clean first, then take what the server has
+        if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run }));
+        take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true);
+      }
       else if (e === 'puzzle_crime_locked') setLocked(true);
       else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
     })();
@@ -148,8 +162,8 @@ export default function MissingStudyGame() {
 
   // Spots not looked at glow after 20 s without a tap (no pixel hunting).
   useEffect(() => {
-    const t = window.setInterval(() => setIdle(Date.now() - lastTouch.current > 20_000), 2000);
-    const touch = () => { lastTouch.current = Date.now(); setIdle(false); };
+    const t = window.setInterval(() => { const q = Date.now() - lastTouch.current; setIdle(q > 20_000); setIdleLong(q > 25_000); }, 2000);
+    const touch = () => { lastTouch.current = Date.now(); setIdle(false); setIdleLong(false); };
     window.addEventListener('pointerdown', touch);
     return () => { window.clearInterval(t); window.removeEventListener('pointerdown', touch); };
   }, []);
@@ -252,6 +266,9 @@ export default function MissingStudyGame() {
     setSt((p) => (p ? { ...p, deductions: p.deductions.some((x) => x.id === card.id) ? p.deductions : [...p.deductions, card],
       sealed: p.sealed?.map((x) => (x.n === card.num ? { ...x, made: true } : x)) } : p));
     setSave((p) => (p.clues.includes(card.id) ? p : { ...p, clues: [...p.clues, card.id], fresh: [...p.fresh, card.id] }));
+    // which cards still take part in an unmade combination: ask again now, so used-up cards leave the 조합 picker at once
+    const run = st.run;
+    void msState(run).then(({ data: v }) => { if (v) setSt((p) => (p && p.run === v.run ? { ...p, combinable: v.combinable, sealed: v.sealed } : p)); });
     if (data.again) return { status: 'again', id: card.id };
     play('unlock'); buzz([20, 40, 80]);
     if (card.moment) window.setTimeout(() => { setMoment(card.moment!); play('stamp'); }, 700);
@@ -314,7 +331,12 @@ export default function MissingStudyGame() {
     if (!data.again) { giveCard(card, 200); if (card.moment) window.setTimeout(() => { setMoment(card.moment!); play('stamp'); }, 1400); }
   }, [st, toast, giveCard]);
   const talkSheet = talk ? st?.statements?.find((x) => x.who === talk) : undefined;
-  const closeTalk = useCallback(() => closeLayer('talk'), [closeLayer]);
+  // lines seen on a 진술 screen lose their "새 진술" badge (follow-up lines that appear while it is open count too)
+  const markHeard = useCallback((who: CharId) => {
+    const ids = st?.statements?.find((x) => x.who === who)?.lines.map((l) => l.id) ?? [];
+    setSave((p) => { const have = p.heard ?? []; const add = ids.filter((id) => !have.includes(id)); return add.length ? { ...p, heard: [...have, ...add] } : p; });
+  }, [st?.statements, setSave]);
+  const closeTalk = useCallback(() => { if (talk) markHeard(talk); closeLayer('talk'); }, [closeLayer, markHeard, talk]);
   const openFromTalk = useCallback((id: string) => {
     setClueOpen(id); openLayer('clue'); play('flip');
     setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) }));
@@ -466,13 +488,10 @@ export default function MissingStudyGame() {
           </div></Center>
           : error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
           : stage === 'loading' ? <Center><p className="ms-blink text-[13px] font-bold text-[#f3e7d0]/60">서재 불을 켜는 중…</p></Center>
-          : stage === 'intro' ? <Intro onDone={() => { setSave((p) => ({ ...p, letter: true })); collect(['letter']); play('whoosh'); }} />
+          : stage === 'intro' ? <Intro onDone={() => { collect(['letter']); setSave((p) => ({ ...p, letter: true })); play('whoosh'); }} />
           : stage === 'door' ? <DoorScene>
               <CodeLock spec={LOCK.door} wrongs={st?.wrongs.door ?? 0} onSubmit={(c) => tryLock('door', c)} />
-              <div className="flex gap-2">
-                <button type="button" onClick={() => setClueOpen('letter')} className="rounded-full bg-white/10 px-4 py-2.5 text-[12.5px] font-black">편지 다시 보기</button>
-                <button type="button" onClick={() => openHint('door')} className="rounded-full bg-white/10 px-4 py-2.5 text-[12.5px] font-black text-[#ffd98a]"><Lightbulb size={13} className="mr-1 inline" />힌트</button>
-              </div>
+              <DoorEnvelope nudge={idleLong || (st?.wrongs.door ?? 0) >= 2} onOpen={() => { setClueOpen('letter'); openLayer('clue'); play('flip'); }} onHint={() => openHint('door')} />
             </DoorScene>
           : view === 'study' ? <div className="flex h-full flex-col items-center justify-center px-2 pb-[84px]">
               <StudyScene seen={save.seen} onOpen={openZoom} boxOpen={solved.has('lockbox')} idle={idle} />
@@ -481,8 +500,9 @@ export default function MissingStudyGame() {
           : view === 'phone' ? <div className="h-full px-2 pb-[84px] pt-1">
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} now={solved.has('phone') ? hhmm(storyNow) : undefined} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
+              {solved.has('phone') && !app && save.tips.includes('phone') && !!st?.statements?.length && tip('talk', '용의자를 대질해 보세요 — 진술에 모순되는 증거를 내밀어요. 「사건 노트」 › 「용의자」에서 사진을 누르면 돼요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} onCombine={combine} statements={st?.statements} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} combinable={st?.combinable} onCombine={combine} statements={st?.statements} heard={save.heard} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); markHeard(who); }}
               peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
@@ -596,6 +616,23 @@ function TideStrip({ now }: { now: number }) {
         <span className="ml-1.5 font-bold text-[#f3e7d0]/50">{capped ? '· 그가 바다 집으로 간다. 이제 신고할 때' : `· 지금 11/16 ${hhmm(now)}`}</span>
       </p>
       <span className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10"><span className={`block h-full ${hot ? 'bg-[#ff5a5a]' : 'bg-[#7fc0d6]'}`} style={{ width: `${((now - START_MIN) / (TIDE_MIN - START_MIN)) * 100}%` }} /></span>
+    </div>
+  );
+}
+
+/** The envelope in the reader's hand at the study door. Its postmark is the way in; after a while (or two wrong
+ *  codes) it glows and a soft tip says to look at it again. The first hint for the door is free. */
+function DoorEnvelope({ nudge, onOpen, onHint }: { nudge: boolean; onOpen: () => void; onHint: () => void }) {
+  return (
+    <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
+      {nudge && <p className="ms-fade-up rounded-full bg-[#f9f2e4] px-4 py-1.5 text-[12.5px] font-black text-[#2b2118] shadow-lg ring-2 ring-[#e0a43a]">봉투를 다시 살펴보세요</p>}
+      <div className="flex w-full items-stretch gap-2">
+        <button type="button" onClick={onOpen} aria-label="받은 편지와 봉투 보기" className={`ms-press relative flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-[#efe2c6] px-3 py-2.5 text-left text-[#5a4030] shadow-[0_8px_20px_rgba(0,0,0,.4)] ${nudge ? 'ms-hot-glow' : ''}`}>
+          <span className="min-w-0 flex-1"><b className="block font-serif text-[13.5px]">오래된 독자님께</b><span className="text-[11px] font-bold text-[#7a6a54]">보낸 사람 · 윤도하 · 눌러서 보기</span></span>
+          <span className={`flex h-12 w-12 shrink-0 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#c0483e]/80 text-center font-black leading-none text-[#c0483e] ${nudge ? 'ms-pulse-ring' : ''}`}><span className="text-[9px]">솔밭</span><span className="text-[11px]">11.12</span></span>
+        </button>
+        <button type="button" onClick={onHint} className={`ms-press flex shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 px-3 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-white/10 ${nudge ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}><Lightbulb size={16} />힌트<span className="text-[9.5px] text-[#8ff0c0]">① 무료</span></button>
+      </div>
     </div>
   );
 }

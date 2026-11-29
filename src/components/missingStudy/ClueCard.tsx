@@ -64,7 +64,7 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
   switch (clue.kind) {
     case 'letter': return <div className="relative rounded-lg bg-[#fffaf0] p-3 pr-16 font-serif text-[14px] leading-7 text-[#3a2c22] shadow-inner ring-1 ring-[#e3d3b4]">
       {clue.stamp && <Postmark text={clue.stamp} />}
-      {clue.lines?.map((l, i) => <p key={i}>{l}</p>)}
+      {clue.lines?.map((l, i) => <p key={i}><LetterLine text={l} /></p>)}
     </div>;
     case 'photo': case 'feed': return <>
       {clue.art && <div className="overflow-hidden rounded-md bg-white p-1.5 pb-5 shadow ring-1 ring-black/10 [transform:rotate(-1.2deg)]"><PhotoArt art={clue.art} className="aspect-[4/3] w-full overflow-hidden rounded-sm" /></div>}
@@ -146,6 +146,12 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
     case 'memo': return <div className="rounded-md bg-[#fff3b8] p-3 text-[14px] font-bold leading-7 text-[#4a3a14] shadow-[2px_3px_0_rgba(0,0,0,.08)] [transform:rotate(.6deg)]">{clue.lines?.map((l, i) => <p key={i}>{l}</p>)}</div>;
     default: return <Lines lines={clue.lines} />;
   }
+}
+
+/** A handwritten line whose first syllable is written a little larger (as a pen starts a line). */
+export function LetterLine({ text }: { text: string }) {
+  if (!/^[가-힣]/.test(text)) return <>{text}</>;
+  return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
 }
 
 function Lines({ lines }: { lines?: string[] }) {

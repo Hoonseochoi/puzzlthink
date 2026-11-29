@@ -6,12 +6,12 @@
 // Apps open with a zoom from their icon; the back chevron (and the system back) returns home.
 import { Pic, SCENE } from './Art';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BatteryFull, Car, CarTaxiFront, ChevronLeft, DoorClosed, DoorOpen, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Pin, Play, Signal, Waves, Wifi } from 'lucide-react';
+import { BatteryFull, Car, CarTaxiFront, ChevronLeft, DoorClosed, DoorOpen, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Mail, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Pin, Play, Signal, Waves, Wifi } from 'lucide-react';
 import type { CharId, ChatRoom, FeedPost, HintTarget, LockId, PhoneData, Reveal } from '@/lib/missingStudy/types';
-import { CHAR, LOCK } from '@/lib/missingStudy/episode1';
+import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { Portrait } from './Characters';
 import { PhotoArt } from './PhotoArt';
-import { Bubble, MiniMap } from './ClueCard';
+import { Bubble, LetterLine, MiniMap } from './ClueCard';
 import { CodeLock, type LockFeedback } from './Locks';
 import { BinairoDoor, ColorLinkVault, NonogramMemo, SlitherLock, StarScrap } from './Puzzles';
 import { play } from '@/lib/missingStudy/sfx';
@@ -392,7 +392,19 @@ function WarningMemo({ ctx }: { ctx: Ctx }) {
   </div></Seen>;
   return <div className="flex min-h-full flex-col items-center gap-3 bg-[#20243a] px-5 py-6 text-white">
     <p className="rounded-xl bg-[#fff8d6] px-4 py-2 text-[14px] font-bold text-[#3a2c0c]">그 편지, 첫 글자부터.</p>
+    <LetterPeek />
     <CodeLock spec={LOCK.warning} wrongs={ctx.wrongs.warning ?? 0} onSubmit={(code) => ctx.tryLock('warning', code)} />
+  </div>;
+}
+
+/** The reader's letter, opened right where the memo asks about it. */
+function LetterPeek() {
+  const [open, setOpen] = useState(false);
+  if (!open) return <button type="button" onClick={() => { setOpen(true); play('flip'); }} className="ms-press flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2 text-[12.5px] font-black text-[#ffd98a] ring-1 ring-white/15"><Mail size={14} />받은 편지 보기</button>;
+  return <div className="ms-fade-up w-full max-w-[340px] rounded-[6px] bg-[#fbf4e4] p-4 font-serif text-[#3a2c22] shadow-lg [background-image:repeating-linear-gradient(#fbf4e4_0_25px,#eadfc8_25px_26px)]">
+    {EPISODE.letter.body.map((l, i) => <p key={i} className="text-[13.5px] leading-[26px]"><LetterLine text={l} /></p>)}
+    <p className="text-right text-[13.5px] leading-[26px]">— {EPISODE.letter.from}</p>
+    <button type="button" onClick={() => setOpen(false)} className="mt-1 w-full text-center font-sans text-[11px] font-black text-[#7a6a54]">접기</button>
   </div>;
 }
 

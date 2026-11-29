@@ -206,6 +206,8 @@ export type LockSpec = {
   puzzle?: boolean;
   /** Not needed to finish: a side puzzle whose evidence helps (or is just for fun). */
   optional?: boolean;
+  /** The first hint tiers that cost nothing (the server's ms_locks.free_tiers). */
+  freeHints?: number;
 };
 
 // ── The study ────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, type LucideIcon } from 'lucide-react';
+import { BellRing, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -28,6 +28,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   missing_study: {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
+      {
+        date: '11/30', icon: Lightbulb,
+        ko: { title: '막혔을 때 길잡이', desc: '서재 문 앞에서 오래 멈추면 봉투가 살짝 빛나고, 서재 문 힌트 ①은 무료예요. 금고 뚜껑의 표시가 잘 보이고, 벽걸이 달력은 모서리를 넘겨 다른 달을 볼 수 있다고 알려 줘요. 편지 카드에 편지 전문이 실리고, 잠긴 메모에서 바로 편지를 펼쳐 볼 수 있어요. 새 진술이 생기면 용의자 사진에 표시가 붙어요. 사건 노트에서 첫 편지 카드가 빠져 있던 문제도 고쳤어요. 「조합」에서 고를 카드 목록에는 아직 쓸 데가 남은 단서만 보여요.' },
+        en: { title: 'Signposts when you are stuck', desc: 'Linger at the study door and the envelope glows; the door\'s first hint is free. The safe lid\'s mark stands out, and the wall calendar shows its corner can be turned. The letter card holds the whole letter, and the locked memo can open it right there. New statements put a mark on the suspect\'s photo. The opening letter card no longer goes missing from the notebook. The Combine picker lists only clues that still have a combination left.' },
+      },
       {
         date: '11/30', icon: MessageCircle,
         ko: { title: '플레이 후기', desc: '사건을 마치면 별점(1~5)과 200자까지의 후기를 남길 수 있어요. 회원 한 명당 하나이고 언제든 고칠 수 있어요. 남긴 후기는 게임 소개의 「플레이 후기」에서 누구나 볼 수 있고, 「스포일러 있음」을 체크한 후기는 눌러야 보여요. 기록 화면에서도 다시 쓸 수 있어요. 후기를 남긴 분께는 EP.2를 먼저 열어 드려요. 엔딩 화면에서 친구에게 카카오톡으로 공유할 수도 있어요.' },
