@@ -124,7 +124,9 @@
     "duelModeTag": "1:1 MODE",
     "originalTag": "ORIGINAL",
     "magicswap": "Magic Square Swap",
-    "missingStudy": "Missing Puzzler"
+    "missingStudy": "Missing Puzzler",
+    "blockstack": "Block Stack",
+    "blockglass": "Block Stack · Glass"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -434,7 +436,9 @@
     "podiumScore": "{n} pts",
     "podiumCorrect": "{n} solved",
     "magicswapDescription": "In a magic square every row, column and diagonal adds up the same, but a few tiles got swapped! Use the + and − on each line to find the culprits and swap them back. Claim new maps and steal others'.",
-    "magicswapMeta": "Challenge · steal maps · 2–6 friends"
+    "magicswapMeta": "Challenge · steal maps · 2–6 friends",
+    "blockstackDescription": "Five drawings: from above, the front, the back, the left and the right. Stack cheerful block characters until every drawing matches; the cube count makes the answer unique. Two boards in a row in the base mode, see-through glass in glass mode!",
+    "blockstackMeta": "Challenge · Steal maps · 2–4 friends"
   },
   "WallGo": {
     "metaTitle": "Wall Go online — The Devil's Plan 3 territory game vs AI or friends",
@@ -1821,7 +1825,9 @@
     "competitionNotYet": "No pieces yet. Beat the hard AI in any game to join the ranking.",
     "piecesOf": "{name}: {n} pieces",
     "me": "me",
-    "chMagicswap": "Magic Square maps"
+    "chMagicswap": "Magic Square maps",
+    "chBlockstack": "Block Stack maps (base)",
+    "chBlockglass": "Block Stack maps (glass)"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi online — The Society Game 2 stacking tic-tac-toe",
@@ -2535,6 +2541,17 @@
           "The + and − at each line's end show how far it is off."
         ],
         "origin": "Magic squares go back to the Lo Shu legend and appear in Joseon mathematician Choi Seok-jeong's Gusuryak. PUZZLTHINK turned them into a puzzle of swapping scrambled tiles back."
+      },
+      "blockstack": {
+        "tagline": "Five drawings — top, front, back, left and right — and a pile of block characters with faces. Match every view with the right number of cubes and there is exactly one answer. The base mode is two boards against the clock; glass mode is one board with see-through cubes. Claim new maps and steal others.",
+        "players": "1, or 2–4 friends",
+        "pace": "2–6 minutes (two boards in base mode)",
+        "level": "5×5 · up to 4 high · 6 colours (3×3 and 4×4 in practice)",
+        "solo": "Base 2-board maps · glass 1-board maps (own ranking) · steal a map · practice",
+        "friend": "2–4 race on the same map · first to finish wins",
+        "ai": "Base 2-board maps · glass 1-board maps (own ranking) · steal a map · practice",
+        "rules": ["Each drawing shows, per cell, the colour of the first cube seen from that side.", "Tap a cell to put the chosen colour on top of its stack. Long-press to take the top cube off.", "All five views ✓ and the right cube count: solved."],
+        "origin": "Inspired by the five-view puzzle of 「Brick Build」, the day-4 death match of The Bloody Game 3, PUZZLTHINK added block characters, a cube count and a glass mode to make puzzles with exactly one answer."
       }
     },
     "listLink": "Pick from pictures and play",
@@ -2712,7 +2729,10 @@
     "short_eqDuel": "1:1 duel",
     "magicswapPractice": "Practice (5×5 · 6×6 · 7×7)",
     "openAppBadge": "App only",
-    "openCreateLocked": "Hosting is for app testers"
+    "openCreateLocked": "Hosting is for app testers",
+    "blockstackPractice": "Practice (base · glass)",
+    "blockNew": "New map · base (2 boards)",
+    "blockGlassNew": "New map · glass (1 board)"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -6061,6 +6081,11 @@
     "testerFounder": "FOUNDER",
     "testerFounderDesc": "Given by the operator to the founding group of testers.",
     "testerJoin": "Join to get it",
+    "towerTitle": "Block Stack · My Block Tower",
+    "towerRule": "Your tower grows with every Block Stack map you clear (base and glass together) · kept forever",
+    "towerNeed1": "First clear",
+    "towerNeed3": "5 clears",
+    "towerNeed5": "20 clears",
     "crimeCase": "The case",
     "crimeCaseNote": "On any playthrough · yours for good",
     "crimeGrade": "Detective grade",
@@ -6130,6 +6155,7 @@
     "popupTitleTester": "A testers-only icon!",
     "dev_founder": "PUZZLTHINK DEVELOPER",
     "popupTitleDev": "The developer’s own icon!",
+    "towerN": "My Block Tower {n}",
     "detective_clear": "Case Closed",
     "detective_true": "Detective of Truth",
     "detective_c": "Rookie Detective · C",
@@ -6965,7 +6991,52 @@
     "magicReset": "Start over",
     "magicFixed": "fixed",
     "magicTutorial": "How to play",
-    "magicReplayTip": "Stuck? Watch a one-minute replay of how a board is actually solved."
+    "magicReplayTip": "Stuck? Watch a one-minute replay of how a board is actually solved.",
+    "rules_blockstack": ["The top, front, right, back and left drawings show, per cell, the colour of the first cube seen from that side. Nothing there: an empty cell.", "Cubes stack from the floor up. Each tap puts the chosen colour on top of that cell.", "All five views ✓ and the right number of cubes: solved. There is one answer.", "A base challenge map is two boards. Solve them back to back; the time for both is your record.", "Cubes hidden behind others show in no view: the cube count fills them in."],
+    "help_blockstack_fill": "Pick a colour below and tap a cell to put a cube on top. Long-press to take the top cube off. Drag the preview to turn it, or tap a view above to look from that side.",
+    "help_blockstack_cross": "Eraser: tap a cell to take its top cube off. Pick a colour to go back to stacking.",
+    "toolStack": "Stack",
+    "toolErase": "Eraser",
+    "vs_face_top": "Top",
+    "vs_face_front": "Front",
+    "vs_face_right": "Right",
+    "vs_face_back": "Back",
+    "vs_face_left": "Left",
+    "vs_hidden": "Hidden",
+    "vs_lookAt": "Look from the {face}",
+    "vs_preview": "Drag to turn",
+    "vs_turnLeft": "Turn 90° left",
+    "vs_turnRight": "Turn 90° right",
+    "vs_turnHome": "Back to the start angle",
+    "vs_blocks": "Cubes {n}/{total}",
+    "vs_glass": "Glass {n}/{total}",
+    "vs_maxHeight": "Up to {h} high",
+    "vs_countsLeft": "Every view matches! Now get the cube count right.",
+    "vs_glassTop": "Glass cannot go on top (red cells).",
+    "vs_cellLabel": "Row {r}, column {c}, {h} high",
+    "vs_noGlass": "No glass",
+    "vs_palette": "Cube colour",
+    "vs_glassName": "Glass cube",
+    "vs_colourN": "Colour {n}",
+    "vs_glassShort": "Glass",
+    "rules_blockglass": ["The top, front, right, back and left drawings show, per cell, the colour of the first cube seen from that side.", "Glass cubes show in no view but still take up space: you see what is behind or under them.", "Glass never goes on top. A cube floating in a view means glass under it.", "All five views ✓ and the right cube and glass counts: solved. There is one answer.", "A glass challenge map is one board, ranked apart from the base mode."],
+    "help_blockglass_fill": "Pick a colour or glass and tap a cell to put a cube on top. Long-press to take the top cube off. You can use only as much glass as the board says.",
+    "help_blockglass_cross": "Eraser: tap a cell to take its top cube off. Pick a colour to go back to stacking.",
+    "vs_partN": "Board {n} of {total}",
+    "vs_partDone": "Board {n} done! On to {next}",
+    "vs_glassTip": "Glass cubes do not show in the views, but they take up space",
+    "vs_soundOn": "Sound on",
+    "vs_soundOff": "Sound off",
+    "bs_modeBase": "Base",
+    "bs_modeBaseSub": "2 boards · coloured cubes",
+    "bs_modeGlass": "Glass",
+    "bs_modeGlassSub": "1 board · 1–2 glass",
+    "bs_twoBoards": "2 boards",
+    "bs_myReplay": "Replay my build",
+    "bs_shareMap": "I claimed a Block Stack map in {time}! Stack faster and steal it",
+    "bs_sharePractice": "I finished Block Stack in {time}! Can you build it from five views?",
+    "bs_timesTitle": "Fastest times · {boards} board(s)",
+    "bs_timesEmpty": "No times yet. Set the first one!"
   },
   "LogicOnline": {
     "metaTitle": "Solve {game} together? You are invited",
@@ -7013,7 +7084,8 @@
     "youWinForfeit": "Everyone else gave up: you win!",
     "winnerForfeit": "{name} stayed to the end and won",
     "sumsN": "{n} lines right",
-    "roomFull": "The room is full ({max} max)."
+    "roomFull": "The room is full ({max} max).",
+    "cubesN": "{n} cubes"
   },
   "MasyuGuide": {
     "metaTitle": "Masyu Online Free — Pearl Loop Puzzle with Map Ranking",
@@ -9352,6 +9424,7 @@
     "line_dev": "PUZZLTHINK developer",
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW",
+    "line_tower": "Cleared 20 Block Stack maps: a master tower builder",
     "line_detective_rank": "Puzzle Crime top ranker"
   },
   "FocusMode": {
@@ -9367,5 +9440,11 @@
     "body_puzzle": "If you leave, the puzzle you are solving is not saved. Leave anyway?",
     "stay": "Keep playing",
     "leave": "Leave"
+  },
+  "BlockStackGuide": {
+    "metaTitle": "Block Stack free online — stack cubes to match five views | inspired by Brick Build",
+    "metaDescription": "A spatial logic puzzle: stack coloured block characters to match the top, front, back, left and right drawings. 5×5 boards with one answer, a 2-board base mode and a glass mode, map ranking and friend races, free. Inspired by Brick Build from The Bloody Game 3.",
+    "keywords": ["Block Stack", "cube stacking puzzle", "Brick Build puzzle", "orthographic views puzzle", "spatial reasoning puzzle", "block puzzle online", "logic puzzle online"],
+    "alternateNames": ["Block Stack", "블록쌓기", "Brick Build puzzle"]
   }
 }

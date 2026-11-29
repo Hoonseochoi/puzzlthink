@@ -4,6 +4,7 @@ import { type LogicBoard, type LogicGameId, buildBoard } from './logicPuzzles';
 import { solveLine } from './nonogram';
 import { geometry as masyuGeometry } from './masyu';
 import { linesRight, magicSum } from './magicswap';
+import { GLASS } from './blockstack';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -25,6 +26,8 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   onestroke: { size: 6, seed: 20270111 },
   colorlink: { size: 6, seed: 20270111 },
   magicswap: { size: 5, seed: 20271124 },
+  blockstack: { size: 4, seed: 20271130 },
+  blockglass: { size: 4, seed: 20271130 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -520,6 +523,42 @@ export function findMagicSeed(): number {
 }
 const magicReplay = (b: Extract<LogicBoard, { kind: 'magicswap' }>) => magicFrames(b).frames;
 
+// ── 블록쌓기: each board stack by stack (tallest first, front to back), with the reasoning on the way ──
+function blockStackReplay(b: Extract<LogicBoard, { kind: 'blockstack' }>): ReplayFrame[] {
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '위 그림의 빈 칸엔 블록이 없어요. 색이 있는 칸은 맨 위 블록이 그 색이에요.', en: 'Empty cells in the top view have no cubes. A coloured cell shows the colour of its top cube.' } }];
+  let first = true, glassSaid = false, countSaid = false;
+  b.parts.forEach((p, k) => {
+    const n = p.size, H = p.height, nn = n * n, off = k * nn * H, answer = b.answers[k];
+    const height = (i: number) => { let h = 0; while (h < H && answer[h * nn + i]) h++; return h; };
+    const cells = Array.from({ length: nn }, (_, i) => i).filter((i) => height(i) > 0)
+      .sort((x, y) => height(y) - height(x) || Math.floor(y / n) - Math.floor(x / n) || (x % n) - (y % n));
+    let start = k > 0;
+    for (const i of cells) {
+      const h = height(i);
+      for (let z = 0; z < h; z++) {
+        const v = answer[z * nn + i];
+        let note: ReplayNote | undefined;
+        if (start) {
+          note = { ko: `${k + 1}번째 판이에요. 같은 순서로: 위 그림으로 칸, 옆 그림으로 높이와 색.`, en: `Board ${k + 1}. Same order: the top view for the cells, the side views for heights and colours.`, at: i };
+          start = false;
+        } else if (first) {
+          note = { ko: `앞 그림에서 이 세로줄은 ${h}층까지 차 있어요. 옆 그림도 ${h}층인 줄과 만나는 칸이 높은 탑 자리예요.`, en: `In the front view this column reaches ${h} high. Where it meets a row that is ${h} high in the side view, the tall tower stands.`, at: i };
+          first = false;
+        } else if (v === GLASS && !glassSaid) {
+          note = { ko: '옆 그림에서 이 높이가 비었는데 위에는 색 블록이 보이죠? 떠 있을 수 없으니 그 아래는 유리 블록이에요.', en: 'The side view is empty at this height, yet a coloured cube shows above it. Cubes cannot float, so this one is glass.', at: i };
+          glassSaid = true;
+        } else if (!countSaid && k === 0 && frames.length > (2 * nn) / 3) {
+          note = { ko: `블록 수도 단서예요: 모두 ${p.blocks}개. 앞 블록에 가려 안 보이는 블록은 남은 개수로 채워요.`, en: `The count is a clue too: ${p.blocks} cubes in all. Cubes hidden behind others come from what is left of the count.`, at: i };
+          countSaid = true;
+        }
+        frames.push({ changes: [[off + z * nn + i, v]], note });
+      }
+    }
+  });
+  frames.push({ changes: [], note: { ko: '완성! 다섯 그림이 모두 ✓, 블록 수도 딱 맞아요.', en: 'Done! All five views ✓, and the counts match.' } });
+  return frames;
+}
+
 let slitherSeed: number | null = null;
 /** The first 9×9-dot board the step solver finishes (searched once, then cached). */
 function findSlitherSeed(): number {
@@ -547,7 +586,8 @@ export function buildReplay(game: ReplayGame): Replay {
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)
             : board.kind === 'magicswap' ? magicReplay(board)
-              : colorLinkReplay(board);
+              : board.kind === 'blockstack' ? blockStackReplay(board)
+                : colorLinkReplay(board);
   const replay = { board, frames };
   cache.set(game, replay);
   return replay;

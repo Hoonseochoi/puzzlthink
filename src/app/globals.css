@@ -89,6 +89,17 @@ button:disabled { cursor: default; }
 @keyframes lj-fade-out { to { opacity: 0; } }
 @keyframes nemoHighlight { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
 @keyframes logic-pop { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
+/* 블록쌓기: a cell that cannot take another cube (full stack, no glass left). */
+@keyframes vs-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+/* 블록쌓기 characters: a blink every few seconds, a squish when a cube lands, a hop when a view matches, a cheer when solved. */
+@keyframes vs-blink-open { 0%, 95%, 100% { opacity: 1; } 96%, 99% { opacity: 0; } }
+@keyframes vs-blink-shut { 0%, 95%, 100% { opacity: 0; } 96%, 99% { opacity: 1; } }
+.vs-eyes-open { animation: vs-blink-open 4.5s infinite; }
+.vs-eyes-shut { opacity: 0; animation: vs-blink-shut 4.5s infinite; }
+@keyframes vs-squish { 0% { transform: scale(1.25, .7); } 45% { transform: scale(.88, 1.14); } 75% { transform: scale(1.05, .96); } 100% { transform: scale(1); } }
+@keyframes vs-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
+@keyframes vs-cheer { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-14%) rotate(-6deg); } 60% { transform: translateY(0) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .vs-eyes-open, .vs-eyes-shut { animation: none; } .vs-eyes-shut { opacity: 0; } }
 .nemo-highlight { animation: nemoHighlight .22s ease-out both; }
 /* 흑과 백: a tile laid face down, a number turned over in the replay, the round result. */
 @keyframes bwLay { 0% { opacity: 0; transform: translateY(-26px) rotate(-6deg) scale(1.08); } 70% { opacity: 1; transform: translateY(2px) rotate(1deg); } 100% { transform: none; } }

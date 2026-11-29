@@ -86,3 +86,27 @@ export function playMergeNote(value: number) {
   tone(context, f, 0.32, 0.07, 'sine');
   tone(context, f * 2, 0.16, 0.018, 'triangle');
 }
+
+const BLOCK_MUTE_KEY = 'puzzlthink_blockstack_mute';
+export function blockSoundOn() { try { return localStorage.getItem(BLOCK_MUTE_KEY) !== '1'; } catch { return true; } }
+export function setBlockSound(on: boolean) { try { localStorage.setItem(BLOCK_MUTE_KEY, on ? '0' : '1'); } catch { /* Optional. */ } }
+
+/** 블록쌓기: a soft wooden "tok" when a cube lands, one step higher per floor; a lower one when a cube comes off. */
+export function playBlockTok(floor: number, off = false) {
+  if (!blockSoundOn()) return;
+  const context = getContext();
+  if (!context) return;
+  const steps = [0, 3, 5, 7, 10, 12];
+  const f = (off ? 262 : 330) * 2 ** (steps[Math.max(0, Math.min(steps.length - 1, floor))] / 12);
+  tone(context, f, 0.09, 0.08, 'triangle');
+  tone(context, f * 2.01, 0.05, 0.02, 'sine');
+}
+
+/** 블록쌓기: a little rising chime when a board is done (cheer) or a view matches (ding). */
+export function playBlockChime(kind: 'ding' | 'cheer') {
+  if (!blockSoundOn()) return;
+  const context = getContext();
+  if (!context) return;
+  const notes = kind === 'ding' ? [659, 880] : [523, 659, 784, 1047];
+  notes.forEach((f, i) => tone(context, f, 0.22, 0.05, 'sine', i * 0.09));
+}

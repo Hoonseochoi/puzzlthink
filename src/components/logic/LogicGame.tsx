@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
-import { Check, ChevronDown, Clock3, Crown, Eye, Flag, Loader2, PaintBucket, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -15,7 +15,7 @@ import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, solved, startSteps } from '@/lib/logicPuzzles';
-import { type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicStep, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, finishMap, startBeatMap, startNewMap } from '@/lib/logicChallenge';
+import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, finishMap, startBeatMap, startNewMap } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
 import MasyuBoard from './MasyuBoard';
@@ -25,12 +25,15 @@ import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
 import MagicSwapBoard from './MagicSwapBoard';
+import BlockStackBoard from './BlockStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import MagicReplayTip from './MagicReplayTip';
 import LogicRulesTip from './LogicRulesTip';
 import LogicReplayButton from './LogicReplay';
 import LogicHistory from './LogicHistory';
 import ClearRate from '../ClearRate';
+import ShareButtons from '@/components/ShareButtons';
+import type { Replay } from '@/lib/logicReplay';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
@@ -54,8 +57,9 @@ type Move = { gesture: number; undo: [number, number][] };
  * - 맵 뺏기: someone's board within their time (one try per board); beat it to take it over.
  * - 연습: any size, give up to see the answer.
  */
-export default function LogicGame({ game }: { game: LogicGameId }) {
+export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Above the mode tabs (블록쌓기's 기본 / 유리 switch). */ topSlot?: React.ReactNode }) {
   const spec = LOGIC[game];
+  const isBlock = game === 'blockstack' || game === 'blockglass'; // 블록쌓기 (기본 and 유리 블록)
   const t = useTranslations('Logic');
   const tc = useTranslations('Common');
   const name = tc(spec.catalog);
@@ -77,6 +81,9 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
   const [result, setResult] = useState<LogicFinish | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ranking, setRanking] = useState<LogicRankRow[] | null>(null);
+  const [times, setTimes] = useState<BlockTimeRow[] | null>(null); // 블록쌓기: the fastest clears of this mode
+  const [ownRun, setOwnRun] = useState<Replay | null>(null); // 블록쌓기: the player's own build, move by move, after a clear
+  const locale = useLocale();
   const [me, setMe] = useState<{ rank: number; maps: number; total: number } | null>(null);
   const [boards, setBoards] = useState<LogicBoardRow[] | null>(null);
   const [focus, setFocus] = useState<LogicBoardRow | null>(null);
@@ -170,10 +177,11 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
     if (mode === 'practice') return;
     let alive = true;
     fetchLogicRanking(game, 10).then(({ data }) => { if (alive) setRanking(data ?? []); });
+    if (isBlock) fetchBlockTimes(game, 10).then(({ data }) => { if (alive) setTimes(data ?? []); });
     if (mode === 'beat') fetchLogicBoards(game, 40).then(({ data }) => { if (alive) setBoards(data ?? []); });
     if (user) fetchLogicMe(game).then(({ data }) => { if (alive) setMe(data); });
     return () => { alive = false; };
-  }, [mode, user, listTick, game]);
+  }, [mode, user, listTick, game, isBlock]);
 
   const startRun = async (kind: 'challenge' | 'beat', id?: string) => {
     setPhaseNow('starting'); setError(null);
@@ -227,6 +235,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
     setWork(next);
     if (solved(b, next)) {
       setEndMs(Date.now() - startedRef.current);
+      if (b.kind === 'blockstack') setOwnRun({ board: b, frames: stepsRef.current.filter(([, , ms]) => ms > 0).map(([i, v]) => ({ changes: [[i, v]] as [number, number][] })) });
       setPhaseNow('solved');
       if (mode !== 'practice') endRun(true);
     }
@@ -288,7 +297,9 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
             ? <OneStrokeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
             : board.kind === 'magicswap'
               ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
-              : <ColorLinkBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
+              : board.kind === 'blockstack'
+                ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+                : <ColorLinkBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
 
   const rankingPanel = (
     <section className={PANEL}>
@@ -312,7 +323,8 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
   );
 
   return (
-    <div className={SHELL} style={{ ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
+    // 블록쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
+    <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={{ ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
@@ -322,6 +334,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
 
       <main className={MAIN}>
         <section className={STAGE}>
+          {topSlot && phase !== 'play' && topSlot}
           <div className="mb-3 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
             {MODES.map((m) => (
               <button key={m} type="button" onClick={() => switchMode(m)} aria-pressed={mode === m} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}>
@@ -334,7 +347,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
             <div className="mx-auto max-w-[560px] py-4">
               {mode === 'challenge' ? (
                 <div className="rounded-[18px] border border-white/10 bg-gradient-to-br from-(--accent)/15 via-white/[0.02] to-transparent p-6 text-center">
-                  <p className={KICKER}>NEW MAP · {spec.challengeSize}×{spec.challengeSize}</p>
+                  <p className={KICKER}>NEW MAP · {spec.challengeSize}×{spec.challengeSize}{game === 'blockstack' ? ` · ${t('bs_twoBoards')}` : ''}</p>
                   <h2 className="mt-2 text-2xl font-black">{t('newTitle')}</h2>
                   <p className="mt-2 break-keep text-sm leading-6 text-white/60">{t('newDesc', { game: name })}</p>
                   <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('fairNote')}</p>
@@ -406,11 +419,15 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
               {awayWarn !== null && <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-[#ff8f8f]/50 bg-black/85 px-4 py-2 text-xs font-black text-[#ffb3b3] shadow-2xl">{awayWarn >= AWAY_LIMIT ? t('awayVoid') : t('awayWarn', { n: awayWarn, max: AWAY_LIMIT })}</div>}
 
               {game === 'magicswap' && mode === 'practice' && phase === 'play' && <MagicReplayTip />}
-              <div data-focus-board style={{ '--focus-reserve': '300px' } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>{boardView}</div>
+              <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>{boardView}</div>
 
               {phase === 'play' ? (
                 <div className="mx-auto mt-3 max-w-[560px] space-y-2">
-                  <div className={`grid gap-1.5 ${game === 'nonogram' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                  <div className={`grid gap-1.5 ${game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                    {isBlock && <>
+                      <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><Boxes size={17} />{t('toolStack')}</button>
+                      <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><Eraser size={17} />{t('toolErase')}</button>
+                    </>}
                     {game === 'nonogram' && <>
                       <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><PaintBucket size={17} />{t('toolFill')}</button>
                       <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><X size={17} />{t('toolCross')}</button>
@@ -419,7 +436,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
                     <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirmClear ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirmClear ? t('clearConfirm') : t(game === 'magicswap' ? 'magicReset' : 'toolClear')}</button>
                   </div>
                   <button type="button" onClick={giveUp} className={`w-full py-2.5 ${BTN}`}><Flag size={14} />{mode === 'practice' ? t('giveUpPractice') : t('giveUpChallenge')}</button>
-                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' ? `_${tool}` : ''}`)}</p>
+                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' || isBlock ? `_${tool}` : ''}`)}</p>
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">
@@ -447,6 +464,15 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
                       <button type="button" onClick={() => switchMode('beat')} className={`py-3 ${BTN}`}><Swords size={14} />{t('mode_beat')}</button>
                     </>}
                   </div>
+                  {/* 블록쌓기: watch your own build again, and send the map to friends to beat. */}
+                  {isBlock && phase === 'solved' && (
+                    <div className="mt-3 space-y-2">
+                      {ownRun && <LogicReplayButton game={game} own={ownRun} variant="chip" label={t('bs_myReplay')} />}
+                      <ShareButtons
+                        path={`/${locale}/block-stack?${new URLSearchParams({ ...(game === 'blockglass' ? { v: 'glass' } : {}), ...(run?.board ?? result?.board ? { mode: 'beat', board: (run?.board ?? result?.board)! } : { mode: 'practice' }) }).toString()}`}
+                        text={mode === 'practice' ? t('bs_sharePractice', { time: formatClock(endMs) }) : t('bs_shareMap', { time: formatClock(result?.ms ?? endMs) })} />
+                    </div>
+                  )}
                   {phase === 'solved' && <ResultBannerSlot won className="mt-4" />}
                 </div>
               )}
@@ -457,6 +483,19 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
         {/* Rankings, history and rules: off in 전체 모드 while a board is being solved. */}
         <aside className="flex flex-col gap-4" data-focus-hide={phase === 'play' ? '' : undefined}>
           {mode !== 'practice' && rankingPanel}
+          {mode !== 'practice' && isBlock && (
+            <section className={PANEL}>
+              <div className="mb-3 flex items-center justify-between"><p className={PANEL_TITLE}>{t('bs_timesTitle', { boards: game === 'blockstack' ? 2 : 1 })}</p><Timer size={14} className="text-(--accent)" /></div>
+              {times === null ? <p className="flex items-center gap-2 text-xs text-white/40"><Loader2 size={12} className="animate-spin" />{t('loading')}</p>
+                : !times.length ? <p className="text-xs leading-5 text-white/45">{t('bs_timesEmpty')}</p>
+                : <ol className="space-y-1.5">{times.map((row) => (
+                  <li key={`${row.rank}-${row.nickname}`} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs ${row.is_me ? 'bg-(--accent)/15 ring-1 ring-(--accent)/40' : 'bg-white/[0.03]'}`}>
+                    <span className={`w-5 text-center font-mono font-black ${row.rank <= 3 ? 'text-(--accent)' : 'text-white/40'}`}>{row.rank}</span>
+                    <span className="min-w-0 flex-1 truncate font-bold">{row.nickname}</span>
+                    <span className="shrink-0 font-mono font-black text-white/80">{formatClock(row.ms)}</span>
+                  </li>))}</ol>}
+            </section>
+          )}
           <section data-focus-hide className={NOTE}>
             <p className={PANEL_TITLE}>{t('rulesTitle')}</p>
             <ul className="mt-3 space-y-2 text-xs leading-5 text-white/65">{(t.raw(`rules_${game}`) as string[]).map((rule) => <li key={rule} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-(--accent)" /><span className="break-keep">{rule}</span></li>)}</ul>

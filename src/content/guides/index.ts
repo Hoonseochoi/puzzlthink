@@ -41,6 +41,7 @@ import russianJanggi from './russian-janggi';
 import russianRoulette from './russian-roulette';
 import sniperHoldem from './sniper-holdem';
 import twoSidedPoker from './two-sided-poker';
+import blockStack from './block-stack';
 import wallgo from './wallgo';
 import wallgo2 from './wallgo-2';
 
@@ -63,6 +64,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   hiddenWordPlus,
   hiddenWordLiar,
   hitStay,
+  blockstack: blockStack,
   sniperHoldem,
   indianPoker,
   janggi,

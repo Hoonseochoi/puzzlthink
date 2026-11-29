@@ -8,6 +8,7 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/stats';
 import { LiarMask } from './hiddenWordLiar/LiarArt';
+import BlockTower from './logic/BlockTower';
 
 const CX = 50, CY = 57, R = 36;
 
@@ -186,6 +187,16 @@ const LOOKS: Record<GameId, Look> = {
       const n = [2, 7, 6, 9, 5, 1, 4, 3, 8];
       return <><path d={grid(20, 27, 80, 87, 3)} stroke="#ffffff" strokeOpacity=".45" strokeWidth="1.4" /><g opacity=".5">{n.map((v, i) => <g key={i}>{T(30 + (i % 3) * 20, 42 + Math.floor(i / 3) * 20, String(v), 11, '#ffffff')}</g>)}</g><path d="M28 81 Q50 64 72 81" fill="none" stroke="#ffd66b" strokeWidth="2.6" strokeLinecap="round" /><path d="M72 81l-6.5 -.6 3.6 -4.6z M28 81l6.5 -.6 -3.6 -4.6z" fill="#ffd66b" /></>;
     },
+  },
+  // Block stack: a little tower of block characters (the crown frame sits on top).
+  blockstack: {
+    body: ['#d6caff', '#8b6cff', '#22124f'], metal: 'platinum', gem: '#ffd84d', glow: '#a48bff',
+    pat: () => <BlockTower idPrefix="cbs" s={11} cx={50} cy={70} mood="happy" cubes={[{ x: -1, y: 0, z: 0, v: 5 }, { x: 0, y: -1, z: 0, v: 4 }, { x: 0, y: 0, z: 0, v: 1 }, { x: -0.5, y: -0.5, z: 1, v: 3 }]} />,
+  },
+  // Block stack, glass mode: the same tower holding up a clear cube.
+  blockglass: {
+    body: ['#d4f4ff', '#5fd0ff', '#0d3550'], metal: 'azure', gem: '#cdefff', glow: '#7fdcff',
+    pat: () => <BlockTower idPrefix="cbg" s={11} cx={50} cy={70} mood="happy" cubes={[{ x: -1, y: 0, z: 0, v: 6 }, { x: 0, y: -1, z: 0, v: 9 }, { x: 0, y: -1, z: 1, v: 2 }, { x: 0, y: 0, z: 0, v: 5 }]} />,
   },
   // Binairo: a grid of 0 and 1 discs.
   binairo: {

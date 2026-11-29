@@ -34,6 +34,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/one-stroke', id: 'onestroke', label: 'onestroke' },
   { path: '/color-link', id: 'colorlink', label: 'colorlink' },
   { path: '/magic-square', id: 'magicswap', label: 'magicswap' },
+  { path: '/block-stack', id: 'blockstack', label: 'blockstack' },
   { path: '/2048', id: 'merge2048', label: 'merge2048' },
   { path: '/point-omok', id: 'point_omok', label: 'pointOmok' },
   { path: '/gradation', id: 'gradation', label: 'gradation' },

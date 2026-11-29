@@ -458,6 +458,17 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  blockstack: {
+    name: { ko: '블록쌓기', en: 'Block Stack' },
+    note: { ko: '새 게임이에요. 의견은 언제든 버그 제보로 보내주세요!', en: 'A brand-new game. Send us your thoughts any time with the bug report button!' },
+    items: [
+      {
+        date: '11/30', icon: Sparkles,
+        ko: { title: '블록쌓기가 열렸어요', desc: '위·앞·오른쪽·뒤·왼쪽 그림 다섯 장에 맞게 표정 있는 색 블록을 쌓는 퍼즐이에요. 기본은 5×5 두 판 기록전, 유리 블록 모드는 투명 블록이 섞인 한 판 기록전(랭킹 따로). 클리어할수록 「내 블록 탑」 아이콘이 자라요.' },
+        en: { title: 'Block Stack is open', desc: 'Stack cheerful coloured block characters to match five drawings. Base mode is two 5×5 boards on one clock; glass mode is one board with see-through cubes (its own ranking). Your "My Block Tower" icon grows as you clear maps.' },
+      },
+    ],
+  },
   hit_stay: {
     name: { ko: 'Hit,Stay', en: 'Hit,Stay' },
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
@@ -963,6 +974,7 @@ const ROOM_GAMES: Record<string, { ko: string; en: string }> = {
   gradation: { ko: '그라데이션', en: 'Gradation' }, gyulhap: { ko: '결합', en: 'Gyul! Hap!' }, heavy13: { ko: '무거운 13', en: 'Heavy 13' },
   hexagon: { ko: '헥사곤', en: 'Hexagon' }, sniper_holdem: { ko: '스나이퍼 홀덤', en: "Sniper Hold'em" }, hit_stay: { ko: 'Hit,Stay', en: 'Hit,Stay' }, indian_poker: { ko: '인디언 포커', en: 'Indian Poker' },
   janggi: { ko: '십이장기', en: '12 Janggi' }, laser_janggi: { ko: '레이저 장기', en: 'Laser Janggi' }, magicswap: { ko: '마방진 스왑', en: 'Magic Square Swap' },
+  blockstack: { ko: '블록쌓기', en: 'Block Stack' },
   masyu: { ko: '마슈', en: 'Masyu' }, merge2048: { ko: '2048', en: '2048' }, monorail: { ko: '모노레일', en: 'Monorail' },
   nemo_count: { ko: '네모 세기', en: 'Nemo Count' }, nine_mens_morris: { ko: '나인 멘스 모리스', en: "Nine Men's Morris" }, nonogram: { ko: '노노그램', en: 'Nonogram' },
   onestroke: { ko: '한붓길', en: 'One Stroke' }, piggy_bank: { ko: '돼지 저금통', en: 'Piggy Bank' }, point_omok: { ko: '포인트 오목', en: 'Point Omok' },
@@ -991,7 +1003,7 @@ const FLAG_APPEAL_NOTES: GameUpdate[] = [
     en: { title: 'Record not counted by mistake? Report it right from the result', desc: 'If the anti-cheat check left your run uncounted but you played it yourself, tap "Report an error" on the result and send it. We\'ll check it and give the record back.' },
   },
 ];
-const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'starbattle', 'masyu', 'nonogram', 'proposition_go', 'gyulhap', 'hexagon', 'nemo_count', 'equation_signal', 'equation_tower'];
+const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram', 'proposition_go', 'gyulhap', 'hexagon', 'nemo_count', 'equation_signal', 'equation_tower'];
 for (const key of FLAG_APPEAL_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));

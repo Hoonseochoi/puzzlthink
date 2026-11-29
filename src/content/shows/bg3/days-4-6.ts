@@ -1,4 +1,5 @@
 // 피의 게임3, days 4–6: 예측승패, 브릭빌드, 수식 링크, 블라인드 베팅.
+import type { ShowGame } from '../types';
 import { bg3Game } from './shared';
 
 export const predictWins = bg3Game('predict-wins', 'money', '4', ['hitStay', 'heavy13', 'blackWhite'], {
@@ -111,7 +112,8 @@ export const predictWins = bg3Game('predict-wins', 'money', '4', ['hitStay', 'he
   note: 'Whether other teams’ predictions were visible each round could not be confirmed.',
 });
 
-export const brickBuild = bg3Game('brick-build', 'death', '4', ['nonogram', 'starbattle', 'slitherlink'], {
+// Playable on the site as 블록쌓기 (the five-view mechanic, our own rules and look).
+export const brickBuild: ShowGame = { ...bg3Game('brick-build', 'death', '4', ['blockstack', 'nonogram', 'starbattle', 'slitherlink'], {
   meta: {
     title: '브릭빌드 규칙 — 피의 게임3 4일차 데스매치, 다섯 방향 그림으로 블록 쌓기',
     description: '피의 게임3 4일차 데스매치 브릭빌드의 규칙을 정리했어요. 위·앞·뒤·왼쪽·오른쪽 평면도와 총 블록 수, 여섯 색 블록으로 입체 구현, 정답 +1·오답 −1, 불가능 선언 ±2, 5라운드와 0점 아래로 안 내려가는 점수까지.',
@@ -209,7 +211,7 @@ export const brickBuild = bg3Game('brick-build', 'death', '4', ['nonogram', 'sta
     { name: 'Ubongo 3D', players: '1–4', alike: 'Race to build block shapes to a pattern.', differs: 'You match a footprint two layers high, not projections.' },
     { name: "Make 'N' Break", players: '2–5', alike: 'Race to build the block structure pictured on a card.', differs: 'Cards show a single view; there are no projections to interpret or impossible shapes.' },
   ],
-});
+}), site: 'blockstack' };
 
 export const equationLink = bg3Game('equation-link', 'money', '6', ['equationTower', 'equationSignal', 'hexagon'], {
   meta: {

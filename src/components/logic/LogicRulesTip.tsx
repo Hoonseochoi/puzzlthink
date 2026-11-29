@@ -19,6 +19,7 @@ export default function LogicRulesTip({ game, running = false }: { game: LogicGa
   const tc = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const spec = LOGIC[game];
+  const isBlock = game === 'blockstack' || game === 'blockglass'; // 블록쌓기 (기본 and 유리 블록)
   const rules = t.raw(`rules_${game}`) as string[];
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function LogicRulesTip({ game, running = false }: { game: LogicGa
               {rules.map((rule) => <li key={rule} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rotate-45 bg-(--accent)" /><span className="break-keep">{rule}</span></li>)}
             </ul>
             <p className="mt-4 text-[11px] font-black tracking-[0.12em] text-white/40">{t('tipHelp')}</p>
-            <p className="mt-1 break-keep text-[12px] leading-5 text-white/60">{t(`help_${game}${game === 'nonogram' ? '_fill' : ''}`)}</p>
+            <p className="mt-1 break-keep text-[12px] leading-5 text-white/60">{t(`help_${game}${game === 'nonogram' || isBlock ? '_fill' : ''}`)}</p>
             {running && <p className="mt-3 rounded-lg bg-(--accent)/10 px-3 py-2 text-[11px] font-bold text-(--accent)">{t('tipClock')}</p>}
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <LogicReplayButton game={game} variant="chip" />

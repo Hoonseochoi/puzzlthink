@@ -4,6 +4,9 @@ import { STAR_TINTS } from '@/lib/starbattle';
 import { ColorStone, LINK_COLORS } from './ColorStone';
 import { edgeCells } from './edgeGeometry';
 import { StoneDefs, StoneFace } from './StoneFace';
+import { GLASS, viewsOf } from '@/lib/blockstack';
+import { cubeColor } from '@/lib/blockstackIso';
+import BlockStackPicture from './BlockStackPicture';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -158,5 +161,40 @@ export function MagicSwapPreview() {
       {Array.from({ length: n }, (_, k) => <text key={`c${k}`} x={k + 0.5} y={n + 0.55} textAnchor="middle" fontSize={0.3} fontWeight={900} fill={colOk(k) ? '#7ee2ae' : '#ff9a9a'}>{colOk(k) ? '✓' : '±'}</text>)}
       <text x={n + 0.45} y={n + 0.55} textAnchor="middle" fontSize={0.26} fontWeight={900} fill="#f59ae8">65</text>
     </svg>
+  </div>;
+}
+
+/** 블록쌓기's home art: a stepped rainbow tower (one glass cube in it) and three of its views, all ✓. */
+const VS_TILE = (() => {
+  const n = 4, H = 4, nn = n * n;
+  const heights = [4, 3, 2, 1, 3, 2, 1, 0, 2, 1, 0, 1, 1, 0, 1, 2];
+  const layer = [6, 5, 4, 3]; // indigo, sky, green, yellow from the ground up; red caps the tall corner
+  const build = new Array<number>(nn * H).fill(0);
+  heights.forEach((h, i) => { for (let z = 0; z < h; z++) build[z * nn + i] = z === 3 ? 1 : layer[z]; });
+  build[1 * nn + 4] = GLASS; // glass in the second tower, under its top
+  return { n, H, build, views: viewsOf(n, H, build) };
+})();
+export function BlockStackPreview() {
+  const { n, H, build, views } = VS_TILE;
+  const mini = (cells: number[], w: number, h: number, top: boolean) => (
+    <svg viewBox={`0 0 ${w} ${h}`} className="block w-full">
+      {cells.map((v, k) => {
+        const x = k % w, y = top ? Math.floor(k / w) : h - 1 - Math.floor(k / w);
+        return v ? <rect key={k} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={0.16} fill={cubeColor(v)} /> : <circle key={k} cx={x + 0.5} cy={y + 0.5} r={0.09} fill="#ffffff" opacity={0.18} />;
+      })}
+    </svg>
+  );
+  return <div className="w-full rotate-[-2deg] rounded-xl bg-gradient-to-br from-[#b9a6ff] to-[#5b3fd6] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <div className="rounded-[6px] bg-[radial-gradient(ellipse_at_50%_30%,#2a2550,#110f1f_75%)] p-1 sm:rounded-[14px] sm:p-2">
+      <BlockStackPicture n={n} height={H} build={build} theta={38} phi={30} className="block w-full" />
+      <div className="mt-0.5 grid grid-cols-3 gap-1 sm:gap-1.5">
+        {([['top', n], ['front', H], ['right', H]] as const).map(([f, h]) => (
+          <div key={f} className="relative rounded-[4px] bg-black/45 p-0.5 ring-1 ring-[#3fd47e]/50 sm:rounded-md sm:p-1">
+            {mini(views[f], n, h, f === 'top')}
+            <span className="absolute -right-1 -top-1 flex h-3 w-3 items-center justify-center rounded-full bg-[#3fd47e] text-[7px] font-black text-[#062012] sm:h-4 sm:w-4 sm:text-[9px]">✓</span>
+          </div>
+        ))}
+      </div>
+    </div>
   </div>;
 }
