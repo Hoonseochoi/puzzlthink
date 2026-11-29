@@ -4,13 +4,29 @@
 // evidence reads as a story. Moments at the same minute stack in one bracket, which is where two cards disagree.
 // A person filter shows one person's day at a time (their movements and alibi). The tab only lays out what the
 // player holds: the episode's data decides what a card says, nothing here knows the answer.
-import { useMemo, useState, type ReactNode } from 'react';
-import { Clock, Link2, Moon, Users } from 'lucide-react';
+// A deduction's conclusion is covered here (the two cards it came from stay visible) until the player pays a hint
+// to uncover it, so reading the timeline stays the player's own reasoning.
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Clock, Link2, Lock, Moon, Search, Users } from 'lucide-react';
 import type { CharId, Clue, TimelineEvent } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE } from '@/lib/missingStudy/episode1';
 import { play } from '@/lib/missingStudy/sfx';
 import { Portrait } from './Characters';
 import { kindOf } from './ClueCard';
+
+/** Which conclusions are uncovered (ms_peek), and paying to uncover one. buy answers an error line, or null. */
+export type Peek = {
+  ids: string[];
+  /** The case is over: nothing is covered any more. */
+  all: boolean;
+  tokens: number;
+  /** Signed in with a member run: can pay 피스 when out of 돋보기. */
+  member: boolean;
+  pieces: number | null;
+  buy: (clue: string, pay: 'token' | 'piece') => Promise<string | null>;
+};
+type Ctx = { peek?: Peek; byId: Map<string, { clue: Clue; no: number }>; onOpen: (id: string) => void };
+const TimelineCtx = createContext<Ctx>({ byId: new Map(), onOpen: () => {} });
 
 type Moment = TimelineEvent & {
   key: string;
@@ -56,8 +72,9 @@ const gapLabel = (min: number) => {
 };
 const dayId = (day: string) => `ms-tl-${day || 'unknown'}`;
 
-export function Timeline({ clues, fresh, onOpen }: { clues: Clue[]; fresh: string[]; onOpen: (id: string) => void }) {
+export function Timeline({ clues, fresh, onOpen, peek }: { clues: Clue[]; fresh: string[]; onOpen: (id: string) => void; peek?: Peek }) {
   const [who, setWho] = useState<CharId | null>(null);
+  const ctx = useMemo<Ctx>(() => ({ peek, onOpen, byId: new Map(clues.map((clue, i) => [clue.id, { clue, no: i + 1 }])) }), [peek, onOpen, clues]);
 
   // every moment of every held card, in time order (day-only first in its day; at the same minute, evidence before
   // the deductions drawn from it, then by notebook order)
@@ -105,7 +122,7 @@ export function Timeline({ clues, fresh, onOpen }: { clues: Clue[]; fresh: strin
   const jump = (day: string) => { play('tap'); document.getElementById(dayId(day))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   return (
-    <div>
+    <TimelineCtx.Provider value={ctx}>
       {/* the filter stays in reach while the days scroll under it */}
       {/* -top-3: a sticky box stops inside the scroll area's padding, so pull it up over the pt-3 */}
       <div className="sticky -top-3 z-10 -mx-3 -mt-3 bg-[#1a1410]/95 px-3 pb-2 pt-3 shadow-[0_8px_14px_-10px_rgba(0,0,0,.8)] backdrop-blur">
@@ -144,7 +161,7 @@ export function Timeline({ clues, fresh, onOpen }: { clues: Clue[]; fresh: strin
       <div className="mt-3 space-y-5">
         {days.map((d) => <DayPage key={d.day} d={d} fresh={fresh} who={who} onOpen={onOpen} />)}
       </div>
-    </div>
+    </TimelineCtx.Provider>
   );
 }
 
@@ -226,8 +243,9 @@ function SlotRow({ s, first, last, fresh, who, onOpen }: { s: Slot; first: boole
 }
 
 function Entry({ m, fresh, who, onOpen }: { m: Moment; fresh: boolean; who: CharId | null; onOpen: (id: string) => void }) {
+  const { peek } = useContext(TimelineCtx);
   const ded = m.clue.kind === 'deduction';
-  const k = kindOf(m.clue.kind);
+  if (ded && peek && !peek.all && !peek.ids.includes(m.clue.id)) return <Covered m={m} fresh={fresh} peek={peek} />;
   // the filtered person is already in the header; show the others who share the moment
   const faces = (m.who ?? []).filter((id) => id !== who && CHAR[id]);
   return (
@@ -235,15 +253,77 @@ function Entry({ m, fresh, who, onOpen }: { m: Moment; fresh: boolean; who: Char
       {ded && <p className="mb-0.5 flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Link2 size={11} strokeWidth={3} />추리 · 결론</p>}
       <p className={`pr-3 text-[13.5px] leading-snug ${ded ? 'font-black' : 'font-bold'}`}>{m.text}</p>
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <button type="button" onClick={() => onOpen(m.clue.id)} aria-label={`${m.clue.title} 단서 열기`}
-          className="ms-press inline-flex min-h-[28px] min-w-0 max-w-full items-center gap-1 rounded-full py-1 pl-1.5 pr-2 text-[10.5px] font-black text-[#2b2118]/80 ring-1"
-          style={{ background: `${k.tint}1c`, ['--tw-ring-color' as string]: `${k.tint}66` }}>
-          <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-white" style={{ background: k.tint }}><k.icon size={10} strokeWidth={2.6} /></span>
-          <span className="shrink-0 font-mono text-[9.5px] text-[#2b2118]/50">No.{String(m.no).padStart(2, '0')}</span>
-          <span className="truncate">{m.clue.title}</span>
-        </button>
+        <Source clue={m.clue} no={m.no} onOpen={onOpen} />
         {faces.length > 0 && <span className="flex shrink-0 -space-x-1.5">{faces.slice(0, 4).map((id) => <span key={id} className="overflow-hidden rounded-full ring-2 ring-white" style={{ background: `${CHAR[id].color}55` }}><Portrait id={id} size={22} title={CHAR[id].name} /></span>)}</span>}
       </div>
+      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label="새 단서" />}
+    </div>
+  );
+}
+
+/** The chip naming a card; tapping it opens the card. */
+function Source({ clue, no, onOpen }: { clue: Clue; no: number; onOpen: (id: string) => void }) {
+  const k = kindOf(clue.kind);
+  return (
+    <button type="button" onClick={() => onOpen(clue.id)} aria-label={`${clue.title} 단서 열기`}
+      className="ms-press inline-flex min-h-[28px] min-w-0 max-w-full items-center gap-1 rounded-full py-1 pl-1.5 pr-2 text-[10.5px] font-black text-[#2b2118]/80 ring-1"
+      style={{ background: `${k.tint}1c`, ['--tw-ring-color' as string]: `${k.tint}66` }}>
+      <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-white" style={{ background: k.tint }}><k.icon size={10} strokeWidth={2.6} /></span>
+      <span className="shrink-0 font-mono text-[9.5px] text-[#2b2118]/50">No.{String(no).padStart(2, '0')}</span>
+      <span className="truncate">{clue.title}</span>
+    </button>
+  );
+}
+
+/** A deduction whose conclusion is still covered: redaction bars, the two cards it came from, and a hint to uncover. */
+function Covered({ m, fresh, peek }: { m: Moment; fresh: boolean; peek: Peek }) {
+  const { byId, onOpen } = useContext(TimelineCtx);
+  const [ask, setAsk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const pay: 'token' | 'piece' = peek.tokens >= 1 ? 'token' : 'piece';
+  const can = pay === 'token' || peek.member;
+  // bars about as long as the hidden line (≈22 characters a line), never the words themselves
+  const n = Math.min(3, Math.ceil(m.text.length / 22));
+  const lines = Array.from({ length: n }, (_, i) => (i < n - 1 ? 100 : Math.max(35, ((m.text.length % 22 || 22) / 22) * 100)));
+  const from = (m.clue.from ?? []).map((id) => byId.get(id)).filter((x): x is { clue: Clue; no: number } => !!x);
+  const go = async () => {
+    if (busy) return;
+    setBusy(true); setErr(null);
+    const e = await peek.buy(m.clue.id, pay);
+    setBusy(false);
+    if (e) setErr(e); else setAsk(false);
+  };
+  return (
+    <div className="relative rounded-xl border-l-[4px] border-[#b8292c] bg-[repeating-linear-gradient(135deg,#fff3ee_0_9px,#fbe8e1_9px_18px)] px-2.5 py-2 ring-1 ring-[#b8292c]/25">
+      <p className="flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Lock size={11} strokeWidth={3} />추리 · 결론은 가려 뒀어요</p>
+      <div className="mt-1.5 space-y-1.5" role="img" aria-label="가려진 결론">
+        {lines.map((w, i) => <span key={i} className="block h-[13px] rounded-[3px] bg-[#2b2118]/80" style={{ width: `${w}%` }} />)}
+      </div>
+      {from.length > 0 && <>
+        <p className="mt-2.5 text-[11px] font-bold leading-snug text-[#2b2118]/60">이 두 단서를 이 시각에 놓고 직접 추리해 보세요.</p>
+        <div className="mt-1 space-y-1">
+          {from.map((f, i) => <div key={f.clue.id} className="flex min-w-0 items-center gap-1"><span className="w-3 shrink-0 text-center text-[12px] font-black text-[#b8292c]">{i > 0 ? '+' : ''}</span><Source clue={f.clue} no={f.no} onOpen={onOpen} /></div>)}
+        </div>
+      </>}
+      {!ask ? (
+        <button type="button" disabled={!can} onClick={() => { setAsk(true); setErr(null); play('tap'); }}
+          className="ms-press mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2b2118] py-2.5 text-[12.5px] font-black text-[#ffd98a] disabled:opacity-40">
+          <Search size={13} strokeWidth={3} />결론 보기 · {pay === 'token' ? '돋보기 1개' : '피스 1개'}
+        </button>
+      ) : (
+        <div className="ms-fade-up mt-2.5 rounded-lg bg-[#2b2118] p-2.5 text-center text-[#f3e7d0]">
+          <p className="text-[12px] font-bold leading-snug">{pay === 'token'
+            ? <>돋보기 1개를 써서 결론을 볼까요?<span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">남은 돋보기 {peek.tokens}개 · 남은 돋보기는 하나에 50점</span></>
+            : <>돋보기가 없어요. 피스 1개로 볼까요?{peek.pieces !== null && <span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">보유 피스 {peek.pieces}개</span>}</>}</p>
+          <div className="mt-2 flex gap-1.5">
+            <button type="button" onClick={() => { setAsk(false); play('tap'); }} className="ms-press flex-1 rounded-md bg-white/10 py-2 text-[12px] font-black">그만두기</button>
+            <button type="button" disabled={busy} onClick={go} className="ms-press flex-1 rounded-md bg-[#e0a43a] py-2 text-[12px] font-black text-[#2b2118] disabled:opacity-50">{busy ? '여는 중…' : '결론 보기'}</button>
+          </div>
+        </div>
+      )}
+      {!can && <p className="mt-1.5 text-[10.5px] font-bold leading-snug text-[#2b2118]/55">돋보기가 없어요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 볼 수 있어요)</p>}
+      {err && <p className="mt-1.5 text-center text-[11.5px] font-black text-[#b8292c]">{err}</p>}
       {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label="새 단서" />}
     </div>
   );

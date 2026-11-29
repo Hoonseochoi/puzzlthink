@@ -9,7 +9,7 @@ import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
 import { ClueFace, ClueTile } from './ClueCard';
-import { Timeline } from './Timeline';
+import { type Peek, Timeline } from './Timeline';
 import { SeasideArt, SceneBg } from './Scenes';
 import { Pic, SCENE } from './Art';
 import { PhotoArt } from './PhotoArt';
@@ -80,8 +80,10 @@ export function DoorScene({ children }: { children: ReactNode }) {
 // ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
-export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombine, canReport, onReport }: {
+export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombine, canReport, onReport, peek }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; combinable?: string[]; onOpen: (id: string) => void;
+  /** 타임라인: which deduction conclusions are uncovered, and paying a hint to uncover one. */
+  peek?: Peek;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
@@ -130,7 +132,7 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
         ) : tab === 'time' ? (
-          <Timeline clues={clues} fresh={fresh} onOpen={onOpen} />
+          <Timeline clues={clues} fresh={fresh} onOpen={onOpen} peek={peek} />
         ) : tab === 'combo' ? (
           <div className="space-y-5">
             <section>
