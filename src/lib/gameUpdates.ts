@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Trophy,
+        ko: { title: '탐정 등급 · 엔딩 컬렉션 · 명탐정 아이콘', desc: '사건을 마치면 S·A·B·C 탐정 등급이 매겨져요. 결말, 힌트와 엿보기, 오답, 걸린 시간으로 정해지고 다음 등급까지 무엇이 모자랐는지도 알려 줘요. 다섯 가지 엔딩 중 본 엔딩은 컬렉션에 모이고, 처음부터 다시 해도 남아요. TRUE END를 보면 「명탐정」 프로필 아이콘을, 첫 플레이에서 S등급이면 금빛 「명탐정 · S」를 받아요. 랭킹에도 등급과 시간이 함께 보여요.' },
+        en: { title: 'Detective grades, an ending collection and a detective icon', desc: 'Every finished case now gets a detective grade from S to C, set by the ending, hints and peeks, wrong codes and time, with what you lacked for the next grade. The five endings you have seen gather in a collection that stays when you start over. Reaching the TRUE END earns the Great Detective profile icon, and an S on your first run earns the gold one. The ranking shows grades and times too.' },
+      },
+      {
         date: '11/30', icon: Sparkles,
         ko: { title: '조합은 이제 번호 더하기로', desc: '모든 단서에 번호가 붙고, 「조합」 탭에는 번호만 보이는 ??? 카드가 기다려요. 두 단서의 번호를 더해 ??? 카드의 번호가 되면 열려요. 합이 맞지 않으면 시도되지 않으니 아무렇게나 맞춰 볼 필요가 없어요. 진행 중인 기록은 그대로 이어져요.' },
         en: { title: 'Combining now adds card numbers', desc: 'Every clue has a number, and the Combine tab shows sealed ??? cards with only a number on them. Two clues whose numbers add up to that number open it. A pair that does not add up is never tried, so there is no random matching. Runs in progress carry on.' },

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Check, Clock, Eye, Crown, Gamepad2, Medal, Palette, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Check, Clock, Eye, Crown, Gamepad2, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
@@ -20,6 +20,7 @@ import { M2048_TIERS } from './ProfileIcons';
 import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
 import { TESTER_TIERS, type TesterTier } from './TesterIcons';
+import { DETECTIVE_TIERS } from './DetectiveIcons';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -28,7 +29,7 @@ const CROWN_GAMES = (Object.keys(CERT_GAMES) as GameId[]).filter((g) => gameFrom
 /**
  * 아이콘 컬렉션 (/icons): every profile icon by theme with a one-line condition for getting it — the free colours,
  * 피스 경쟁전 champions (per week), 블랙피스 weekly top three, 2048, play time, match wins / 매우 어려움, each game's
- * 어려움 clear, and each game's #1 (with who holds it now).
+ * 어려움 clear, 퍼즐 크라임's detective icons, and each game's #1 (with who holds it now).
  * Signed in, icons you own are ticked. Tapping an icon opens who has earned it; an icon with a single holder shows that name on its card.
  */
 export default function IconCollection() {
@@ -201,6 +202,31 @@ export default function IconCollection() {
             })}
           </ul>
           <AppTesterStrip className="relative mt-4" />
+        </section>
+
+        {/* 퍼즐 크라임: granted when a run finishes (20271215500000_missing_study_rewards.sql) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#e0a43a]/40 bg-[radial-gradient(ellipse_at_50%_0%,#3a2716,#140f0b_72%)] p-5 text-[#f3e7d0] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e0a43a]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><Search size={18} className="text-[#ffd98a]" />{t('crimeTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffd98a]">{t('crimeRule')}</p>
+          <ul className="relative mt-5 grid gap-3 sm:grid-cols-2">
+            {DETECTIVE_TIERS.map((tier) => {
+              const icon = `pc-${tier}`;
+              const mine = owned.has(icon);
+              const name = ti(tier === 's' ? 'detectiveS' : 'detectiveTrue');
+              const open = () => setDetail({ key: icon, icon, name, href: '/missing-study', dark: true });
+              return (
+                <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/30 ${mine ? 'border-[#ffd98a]/70 bg-[#ffd98a]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffd98a] text-[#2b2118]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <Stone name={name} size={96} icon={icon} />
+                  <span className="mt-3 text-sm font-black text-[#ffd98a]">{name}</span>
+                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(tier === 's' ? 'crimeSDesc' : 'crimeTrueDesc')}</span>
+                  {holderLine(icon) && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffd98a]"><Users size={10} />{holderLine(icon)}</span>}
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
         {section('colors', <Palette size={18} className="text-[#3f8cff]" />, t('colorsTitle'), t('colorsRule'),

@@ -6,8 +6,8 @@ import { parseIcon } from '../ProfileIcons';
  * - creator: the developer's own icon (dev-founder) — brand red and gold, above everything
  * - mythic: HIDDEN MISSION (hm-*)
  * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 podium place
- * - epic:   2048 tiles from 8192, PLAY TESTER founder
- * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons
+ * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S-grade detective (pc-s)
+ * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END (pc-true)
  * - null:   colours and the common badges (friend/open win, play time)
  */
 export type Rarity = 'creator' | 'mythic' | 'legend' | 'epic' | 'rare';
@@ -21,6 +21,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'crown': case 'piece': case 'hell': case 'open': return 'legend';
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
+    case 'detective': return ref.tier === 's' ? 'epic' : 'rare';
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     default: return null;
   }
@@ -40,6 +41,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'hard': return 'line_hard';
     case 'hellClear': return 'line_hellClear';
     case 'liar': return 'line_liar';
+    case 'detective': return 'line_detective';
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
     default: return null;

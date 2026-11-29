@@ -22,6 +22,7 @@ import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
 import { CodeLock, type LockFeedback } from './Locks';
+import { RecordsIcon, RecordsSheet } from './Records';
 import { type CombineOutcome, ClueViewer, DeductionCutIn, ForgeryPanel, MomentCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
 import { MS_CSS } from './motion';
 
@@ -54,6 +55,7 @@ export default function MissingStudyGame() {
   const [app, setAppState] = useState<AppId | null>(null);
   const [menu, setMenu] = useState(false);
   const [ranking, setRanking] = useState(false);
+  const [records, setRecords] = useState(false);
   const [toasts, setToasts] = useState<{ key: number; clue?: Clue; text?: string; bonus?: boolean }[]>([]);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [idle, setIdle] = useState(false);
@@ -437,10 +439,12 @@ export default function MissingStudyGame() {
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={hintTargets.includes(hintFor) ? hintTargets : [hintFor, ...hintTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={!!user && st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => closeLayer('hint')} />}
       {ranking && <RankingSheet onClose={() => closeLayer('ranking')} />}
+      {records && <RecordsSheet onClose={() => setRecords(false)} />}
       {menu && <Sheet onClose={() => closeLayer('menu')}>
         <div className="space-y-2">
           <MenuRow onClick={() => { const m = !muted; setMute(m); setMuted(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? '소리 · 진동 꺼짐' : '소리 · 진동 켜짐'} />
           <MenuRow onClick={() => { closeLayer('menu'); window.setTimeout(() => { setRanking(true); openLayer('ranking'); }, 0); }} icon={<Trophy size={18} />} label="랭킹" />
+          <MenuRow onClick={() => { closeLayer('menu'); window.setTimeout(() => setRecords(true), 0); }} icon={<RecordsIcon size={18} />} label="기록 · 엔딩 컬렉션" />
           <MenuRow onClick={() => setConfirmRestart(true)} icon={<RotateCcw size={18} />} label="처음부터 다시 하기" />
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/5 p-3"><GameUpdates game="missing_study" /><BugReport /><span className="ml-auto"><AuthButton /></span></div>
           <p className="px-1 text-[11px] font-bold text-[#f3e7d0]/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 하고 랭킹에 올라가요.'}</p>
