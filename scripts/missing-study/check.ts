@@ -71,6 +71,9 @@ const cards = new Map<string, Clue>();
 for (const x of EPISODE.clues) cards.set(x.id, x);
 for (const r of Object.values(SECRET.reveals)) for (const x of r.clues ?? []) cards.set(x.id, x);
 for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
+// cards a broken statement or a caught move of the culprit hands out
+const extraCards = [...SECRET.statements.flatMap((st) => st.lines.flatMap((l) => (l.gives ? [l.gives] : []))), ...SECRET.watch.map((w) => w.card)];
+for (const x of extraCards) cards.set(x.id, x);
 {
   const refs: string[] = [];
   const walk = (v: unknown) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'clue' && typeof x === 'string') refs.push(x); else walk(x); } };
@@ -132,6 +135,7 @@ for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
   const held = new Set<string>(EPISODE.clues.map((x) => x.id));
   for (const r of Object.values(SECRET.reveals)) { for (const x of r.clues ?? []) held.add(x.id); for (const g of r.grant ?? []) held.add(g); }
   for (const cb of SECRET.combos) held.add(cb.out.id);
+  for (const x of extraCards) held.add(x.id);
   const missingIn = SECRET.combos.flatMap((cb) => [cb.a, cb.b]).filter((id) => !held.has(id));
   ok(missingIn.length === 0, `every combo input exists${list(missingIn)}`);
   const ev = SECRET.evidence;
@@ -139,13 +143,14 @@ for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
   const missingEv = all.filter((id) => !held.has(id));
   ok(missingEv.length === 0, `every evidence id exists${list(missingEv)}`);
   // TRUE needs a 'plan' card: only behind a side puzzle (laptop, rubbing, cipher, floor safe, sea door)
-  const viaSide = new Set(['c-search-history', 'c-log-rubbing', 'c-warning', 'c-practice', 'c-doorlock', 'd-tide', 'd-searcher', 'd-prewritten', 'd-warned', 'd-practice', 'd-held', 'd-copied']);
-  ok(ev.nature.plan.every((id) => viaSide.has(id)), 'every "plan" card comes from a side puzzle (선택 증거)');
+  const viaSide = new Set(['c-search-history', 'c-log-rubbing', 'c-warning', 'c-practice', 'c-doorlock', 'd-tide', 'd-searcher', 'd-prewritten', 'd-warned', 'd-practice', 'd-held', 'd-copied', 'c-no-slip']);
+  ok(ev.nature.plan.every((id) => viaSide.has(id)), 'every "plan" card comes from a side puzzle or the culprit\'s move after a broken statement (선택 증거)');
   const sides = new Set(EPISODE.locks.filter((l) => l.optional).map((l) => l.id));
   ok(['laptop', 'warning', 'floor', 'seadoor'].every((id) => sides.has(id as never)), 'laptop, cipher, floor safe and sea door are side puzzles');
   // the motive is the past: each of its cards needs the 2023 article or 윤희's ledger
   const pastIds = new Set(['c-news-2023', 'c-yunhee-ledger']);
-  ok(ev.motive.every((id) => { const cb = SECRET.combos.find((x) => x.out.id === id); return !!cb && (pastIds.has(cb.a) || pastIds.has(cb.b)); }), 'every motive card is built on 2023 (the article or the ledger)');
+  const lineOf = (id: string) => SECRET.statements.flatMap((st) => st.lines).find((l) => l.gives?.id === id);
+  ok(ev.motive.every((id) => { const cb = SECRET.combos.find((x) => x.out.id === id); const ln = lineOf(id); return cb ? pastIds.has(cb.a) || pastIds.has(cb.b) : !!ln?.cards?.some((c) => pastIds.has(c)); }), 'every motive card is built on 2023 (the article or the ledger)');
   ok(SECRET.reveals.scrap.clues?.some((x) => x.id === 'c-news-2023') === true && !EPISODE.locks.find((l) => l.id === 'scrap')!.optional, 'the 2023 article sits behind the scrap folder, a main lock');
   // every wrong suspect has an alibi deduction and a method / plan deduction that turns the suspicion away
   const clear: Record<string, string[]> = { jaemin: ['d-jaemin-clear', 'd-pills', 'd-not-nephew', 'd-planted'], haneul: ['d-haneul-clear', 'd-haneul-fiction', 'd-not-haneul-search'], mikyung: ['d-mikyung-clear', 'd-tea-time'] };
@@ -214,13 +219,56 @@ for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
   ok(sealed.every((x) => x.after.every((l) => l === 'door' || EPISODE.locks.some((k) => k.id === l))), 'every sealed card opens behind real locks');
   ok(sealed.find((x) => x.out.id === 'd-ghostwriter')!.after.includes('forgery'), 'the decisive sealed card shows only after the forgery stage');
   ok(SECRET.combos.every((cb) => cb.topic && cb.topic.length <= 8), 'every sealed card has a short topic');
-  ok([...gate.keys()].length >= base.length, 'every card knows where it is handed out');
+  const ungated = base.filter((x) => !gate.has(x.id) && !extraCards.some((e) => e.id === x.id)).map((x) => x.id);
+  ok(ungated.length === 0, `every study, lock and phone card knows where it is handed out${list(ungated)}`);
   // the numbers carry no hint: the inputs of a combination are not simply neighbours in number order
   const order = [...values].sort((p, q) => p - q);
   const near = sealed.filter((x) => Math.abs(order.indexOf(num.get(x.a)!) - order.indexOf(num.get(x.b)!)) <= 1).length;
   ok(near <= 3, `few pairs sit side by side in number order (${near}/${sealed.length})`);
 }
-// 10. The public files hold no answer (the repo is public)
+// 10. 진술 and the culprit's moves
+{
+  const { gate } = cardIndex(EPISODE, SECRET);
+  const lockIds = new Set<string>(EPISODE.locks.map((l) => l.id));
+  const exprs = new Set(['neutral', 'smile', 'nervous', 'shock', 'sad', 'angry', 'think']);
+  const lines = SECRET.statements.flatMap((st) => st.lines.map((l) => ({ ...l, who: st.who, sheetAfter: st.after })));
+  const ids = lines.map((l) => l.id);
+  ok(new Set(ids).size === ids.length, 'statement line ids are unique');
+  ok(['no', 'jaemin', 'mikyung', 'haneul'].every((w) => SECRET.statements.filter((st) => st.who === w).length === 1), 'one statement sheet per suspect');
+  ok(SECRET.statements.every((st) => st.lines.length >= 2 && st.lines.length <= 6 && st.brush.trim().length > 0), 'every sheet has 2–6 lines and a brush-off');
+  ok(SECRET.statements.every((st) => st.after.every((l) => lockIds.has(l))) && lines.every((l) => (l.after ?? []).every((x) => lockIds.has(x))), 'statements open behind real locks');
+  const breakable = new Set(lines.filter((l) => l.cards?.length).map((l) => l.id));
+  const badReq = lines.filter((l) => (l.requires ?? []).some((r) => !breakable.has(r) || !lines.some((x) => x.id === r && x.who === l.who))).map((l) => l.id);
+  ok(badReq.length === 0, `follow-up lines need a breakable line of the same witness${list(badReq)}`);
+  const badCard = lines.filter((l) => (l.cards ?? []).some((c) => !cards.has(c))).map((l) => l.id);
+  ok(badCard.length === 0, `every contradicting card exists${list(badCard)}`);
+  const badReact = lines.filter((l) => l.cards?.length && (!l.react || !l.react.lines.length || !exprs.has(l.react.expr))).map((l) => l.id);
+  ok(badReact.length === 0, `every breakable line has a reaction${list(badReact)}`);
+  ok(lines.every((l) => !l.react || l.cards?.length), 'a reaction belongs to a breakable line');
+  // a line can be broken when it is said: one of its (non-deduction) cards comes from an area already open
+  const early = lines.filter((l) => l.cards?.length && !l.cards.some((c) => {
+    const k = cards.get(c); if (!k || k.kind === 'deduction') return false;
+    const g = gate.get(c); return g === 'door' || ([...l.sheetAfter, ...(l.after ?? [])] as string[]).includes(g ?? '');
+  })).map((l) => l.id);
+  ok(early.length === 0, `every breakable line can be broken once it is said${list(early)}`);
+  for (const w of ['jaemin', 'mikyung', 'haneul']) {
+    const mine = lines.filter((l) => l.who === w);
+    ok(mine.some((l) => l.gives) && mine.some((l) => !l.cards?.length), `${w}: a confession card and one true line`);
+  }
+  ok(lines.some((l) => l.who === 'no' && l.gives && SECRET.evidence.motive.includes(l.gives.id)), "노 씨's lies lead to the motive");
+  ok(lines.some((l) => l.who === 'no' && l.cards?.includes('c-forensic')), '노 씨 can be met with the 감정 card (the decisive one stays the combination)');
+  const givesNoCombo = extraCards.every((x) => !SECRET.combos.some((cb) => cb.a === x.id || cb.b === x.id));
+  ok(givesNoCombo, 'statement and move cards are not combination inputs (the sealed numbers stay unique)');
+  // the culprit's moves
+  const wids = SECRET.watch.map((w) => w.id);
+  ok(new Set(wids).size === wids.length && SECRET.watch.length >= 3, 'the culprit makes at least three moves, unique ids');
+  ok(SECRET.watch.every((w) => w.after.every((l) => lockIds.has(l)) && (w.requires ?? []).every((r) => breakable.has(r))), 'moves start behind real locks and breakable lines');
+  ok(SECRET.watch.every((w) => w.kind === 'text' || (w.show.seconds ?? 0) >= 5), 'timed moves give at least 5 seconds');
+  ok(SECRET.watch.every((w) => w.show.lines.length > 0 && w.show.late.length > 0), 'every move says what is left when caught late');
+  ok(SECRET.watch.every((w) => [...Object.values(SECRET.evidence.nature).flat(), ...Object.values(SECRET.evidence).filter(Array.isArray).flat()].includes(w.card.id) || w.kind === 'text'), 'every timed move gives evidence the report accepts');
+  ok(SECRET.hints.testimony?.length === 3, 'statements have three hint tiers');
+}
+// 11. The public files hold no answer (the repo is public)
 {
   const pub = ['src/lib/missingStudy/episode1.ts', 'src/lib/missingStudy/puzzles.ts', 'src/lib/missingStudy/types.ts'].map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\s/g, '');
   const leaks = Object.entries(SECRET.answers).flatMap(([lock, as]) => (lock === 'map' ? [] : as.filter((a) => a.replace(/\s/g, '').length >= 4 && pub.includes(a.replace(/\s/g, ''))).map((a) => `${lock}:${a}`)));

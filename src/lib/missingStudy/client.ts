@@ -4,7 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed } from './types';
+import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
@@ -19,6 +19,28 @@ export type MsResult = {
   answers: { nature: Nature; culprit: string | null; motive: string | null; place: string | null; drawer: string | null };
   script: Ending;
   bonus_script: Ending['bonus'] | null;
+  /** 20271215500000_missing_study_rewards.sql: older servers leave these out. */
+  grade?: MsGrade;
+  collection?: MsCollection;
+  /** this run is the first time this member reached its ending */
+  first_ending?: boolean;
+  /** the 퍼즐 크라임 icons (pc-true, pc-s) the member now holds */
+  icons?: string[];
+};
+export type Grade = 'S' | 'A' | 'B' | 'C';
+/** What a run lacked for the next grade, worded by the browser (see GRADE_NEED in Panels). */
+export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75';
+export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[] };
+/** The five ending slots; an unseen one carries only its END label. */
+export type EndingSlot = { id: EndingId | null; sub: string; title: string | null; seen: boolean; bonus: boolean };
+export type MsCollection = { seen: number; total: number; slots: EndingSlot[] };
+export type MsRecords = {
+  member: boolean;
+  collection: MsCollection | null;
+  runs: number;
+  best: { grade: Grade; score: number; time_ms: number; ending: EndingId } | null;
+  first: { grade: Grade; score: number; time_ms: number; rank: number } | null;
+  icons: string[];
 };
 export type MsState = {
   run: string;
@@ -39,12 +61,19 @@ export type MsState = {
   combinable?: string[];
   /** The sealed ??? cards whose area is open (study, phone, an app…), by number. */
   sealed?: Sealed[];
+  /** 진술 sheets as far as this run has got (lines said, broken ones with their reaction and card). */
+  statements?: StatementView[];
+  /** The culprit's moves that have started, and whether this run caught them. */
+  watch?: WatchView[];
+  /** Statement lines broken, and moves caught (ids): also what a result screen can count. */
+  broken?: string[];
+  events?: string[];
   finished: boolean;
   result: MsResult | null;
 };
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
-export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean };
+export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
 
 /** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
 export async function puzzleCrimeOpen(): Promise<boolean | null> {
@@ -76,10 +105,17 @@ export const msReport = (run: string, a: ReportAnswers, evidence: Evidence) =>
   call<MsResult>('ms_report', { p_run: run, p_nature: a.nature, p_culprit: a.culprit ?? null, p_motive: a.motive ?? null, p_place: a.place ?? null, p_drawer: a.drawer ?? null, p_evidence: evidence });
 export type CombineResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
 export const msCombine = (run: string, a: string, b: string) => call<CombineResult>('ms_combine', { p_run: run, p_a: a, p_b: b });
+/** 진술: present a held card against a statement line. ok → the reaction (and maybe a card); wrong → a brush-off, +10 s. */
+export type PresentResult = { ok: boolean; error?: string; again?: boolean; react?: import('./types').Reaction; gives?: Clue | null; brush?: string; penalty_ms?: number };
+export const msPresent = (run: string, line: string, card: string) => call<PresentResult>('ms_present', { p_run: run, p_line: line, p_card: card });
+/** The culprit's move: take its card. late = after the countdown ran out (+30 s). */
+export type EventResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
+export const msEvent = (run: string, event: string, late: boolean) => call<EventResult>('ms_event', { p_run: run, p_event: event, p_late: late });
 /** 타임라인: uncover a deduction's conclusion for one 돋보기 (1 피스 when out). clue null only reads what is uncovered. */
 export type PeekResult = { ok: boolean; error?: 'run' | 'done' | 'card' | 'tokens' | 'signin' | 'funds'; peeks: string[]; tokens: number; pieces?: number | null };
 export const msPeek = (run: string, clue: string | null, pay: 'token' | 'piece' = 'token') => call<PeekResult>('ms_peek', { p_run: run, p_clue: clue, p_pay: pay });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
+export const msRecords = (episode: string) => call<MsRecords>('ms_records', { p_episode: episode });
 
 // ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────
 

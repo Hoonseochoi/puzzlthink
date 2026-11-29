@@ -4,7 +4,7 @@
 // ending scenes with the result card.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
-import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed } from '@/lib/missingStudy/types';
+import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
@@ -15,6 +15,9 @@ import { Pic, SCENE } from './Art';
 import { PhotoArt } from './PhotoArt';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { CodeLock, type LockFeedback } from './Locks';
+import { EndingShelf, GRADE_NEED, GradeSeal, gradeLine } from './Records';
+import { Stone } from '@/components/StoneAvatar';
+import { checkNewIcons } from '@/components/IconUnlock';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -83,8 +86,10 @@ export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: 
 // 조합 by numbers: every card has a number; each deduction waits as a sealed ??? card numbered with the sum of the two
 // cards that open it. The combine bar adds the two picks up and only asks the server when the sum is an open ??? number,
 // so a wrong pair is caught here (no penalty, no guessing against the server). Deduction cards never combine again.
-export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek }: {
+export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; sealed?: Sealed[]; onOpen: (id: string) => void;
+  /** 진술 sheets reached so far; tapping a suspect on the board opens theirs. */
+  statements?: StatementView[]; onTalk?: (who: CharId) => void;
   /** 타임라인: which deduction conclusions are uncovered, and paying a hint to uncover one. */
   peek?: Peek;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
@@ -183,18 +188,22 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
           </div>
         ) : (
           <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
-            <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 사람에게 붙이면 여기 실로 이어져요.</p>
+            <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">사진을 누르면 그 사람의 <b className="text-[#b8292c]">진술</b>을 들을 수 있어요. 단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 붙이면 여기 실로 이어져요.</p>
             <div className="grid grid-cols-2 gap-x-3 gap-y-5">
               {suspects.map((s, i) => {
                 const mine = clues.filter((c) => pins[c.id] === s.id);
+                const sheet = statements.find((x) => x.who === s.id);
+                const left = sheet ? sheet.lines.filter((l) => !l.broken).length : 0;
                 return <div key={s.id} className="relative">
                   {/* the red thread from the photo down through every pinned card */}
                   {mine.length > 0 && <span className="absolute left-1/2 top-16 w-[2px] -translate-x-1/2 bg-[#b8292c] shadow-[0_1px_1px_rgba(0,0,0,.4)]" style={{ height: `${mine.length * 34 + 52}px` }} />}
-                  <div className="relative mx-auto w-[118px] bg-[#fdfaf3] p-1.5 pb-5 shadow-[0_6px_12px_rgba(0,0,0,.35)]" style={{ transform: `rotate(${[-3, 2.5, -1.5, 3][i % 4]}deg)` }}>
+                  <button type="button" disabled={!sheet} onClick={() => sheet && onTalk?.(s.id)} aria-label={sheet ? `${s.name} 진술 듣기` : `${s.name} · 아직 진술 없음`}
+                    className="ms-press relative mx-auto block w-[118px] bg-[#fdfaf3] p-1.5 pb-5 text-left shadow-[0_6px_12px_rgba(0,0,0,.35)] disabled:cursor-default" style={{ transform: `rotate(${[-3, 2.5, -1.5, 3][i % 4]}deg)` }}>
                     <span className="absolute left-1/2 top-[-5px] h-3 w-3 -translate-x-1/2 rounded-full bg-[#c0392b] shadow-[0_2px_2px_rgba(0,0,0,.5)] ring-1 ring-[#7a1f17]" />
                     <div className="overflow-hidden bg-[#d9d2c4]" style={{ background: `linear-gradient(160deg, ${s.color}55, #2a2520)` }}><Portrait id={s.id} size={106} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></div>
                     <p className="mt-1 text-center font-mono text-[11px] font-black text-[#2b2118]">{s.name}</p>
-                  </div>
+                    {sheet && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#b8292c] px-2 py-0.5 text-[10px] font-black text-white shadow">진술{left ? ` ${left}` : ' ✓'}</span>}
+                  </button>
                   <p className="relative mx-auto mt-1.5 w-fit rounded-sm bg-[#fbf6ec] px-1.5 text-center text-[10.5px] font-bold leading-snug text-[#2b2118]/80 shadow-sm">{s.role}{s.age ? ` · ${s.age}` : ''}</p>
                   <div className="relative mt-2 space-y-1.5">
                     {mine.map((c, j) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press relative block w-full bg-[#fbf6ec] px-2 py-1.5 text-left text-[11px] font-black leading-tight text-[#2b2118] shadow-[0_3px_6px_rgba(0,0,0,.3)]" style={{ transform: `rotate(${j % 2 ? 1.2 : -1}deg)` }}>
@@ -288,7 +297,7 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', testimony: '진술 · 모순', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;
@@ -511,11 +520,19 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
 
 export function ResultCard({ result, member, onReplay, onRanking }: { result: MsResult; member: boolean; onReplay: () => void; onRanking: () => void }) {
   const tone = result.ending === 'true' ? '#ffd98a' : result.ending === 'normal' ? '#9fc4ff' : '#ff9a9a';
+  const g = result.grade;
+  const col = result.collection;
+  const unseen = col ? col.total - col.seen : null;
+  // the 명탐정 icons this run earned (granted on the server as it finished): pc-true on the first TRUE END, pc-s on an S
+  // in the ranked first run. Shown here, then the site's "새 아이콘" popup.
+  const earned = (result.icons ?? []).filter((i) => (i === 'pc-true' && result.ending === 'true' && result.first_ending) || (i === 'pc-s' && result.ranked && g?.grade === 'S'));
+  useEffect(() => { if (member && earned.length) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
       <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
         <div className="relative h-40 overflow-hidden"><Pic src={SCENE['seaside-banner']} fallback={<SeasideArt dim={result.ending !== 'true'} />} eager className="absolute inset-0 h-full w-full object-cover" style={result.ending !== 'true' ? { filter: 'brightness(.6) saturate(.6)' } : undefined} />
           <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', color: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'true' || result.ending === 'normal' ? '사건 종결' : '미제'}</span>
+          {g && <span className="absolute bottom-3 left-4 flex items-end gap-2"><GradeSeal grade={g.grade} size={62} stamp /><span className="mb-1 rounded-full bg-[#140f0b]/75 px-2 py-0.5 text-[10px] font-black tracking-[0.2em] text-[#ffd98a]">탐정 등급</span></span>}
         </div>
         <div className="p-5">
           <p className="text-[11px] font-black tracking-[0.3em]" style={{ color: result.ending === 'true' ? '#b07a12' : result.ending === 'normal' ? '#2f62d8' : '#c0483e' }}>{result.script.sub}</p>
@@ -525,6 +542,11 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
             <Stat icon={<Clock size={15} />} label="시간" value={clock(result.time_ms)} />
             <Stat icon={<Search size={15} />} label="남은 돋보기" value={String(result.tokens)} />
           </div>
+          {g && <div className="mt-3 rounded-2xl bg-white p-3 ring-1 ring-black/5">
+            <p className="flex items-center gap-2 text-[13px] font-black"><GradeSeal grade={g.grade} size={22} />{g.grade}등급 <span className="font-mono text-[12px] font-bold text-[#2b2118]/55">{gradeLine(g)}</span></p>
+            {g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => GRADE_NEED[n]).join(' · ')}</p>}
+            {!g.next && <p className="mt-1.5 text-[12px] font-black text-[#8a5c12]">최고 등급이에요. 완벽한 수사!</p>}
+          </div>}
           <ul className="mt-4 space-y-1 text-[13px] font-bold">
             <Row ok={!!result.checks?.nature} label="사건의 성격 (근거 2장)" />
             <Row ok={!!result.checks?.culprit} label="범인 (결정적 증거)" />
@@ -532,16 +554,30 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
             <Row ok={!!result.checks?.place} label="장소" />
             <Row ok={!!result.checks?.drawer} label="보너스: 서랍" />
           </ul>
+          {col && <div className="mt-4">
+            <p className="mb-1.5 flex items-baseline justify-between text-[12px] font-black text-[#2b2118]/70"><span>엔딩 컬렉션{!member && <span className="ml-1 font-bold text-[#2b2118]/45">(이번 플레이)</span>}</span><span className="font-mono text-[14px] text-[#2b2118]">{col.seen}<span className="text-[#2b2118]/40"> / {col.total}</span></span></p>
+            <EndingShelf collection={col} current={result.ending} fresh={result.first_ending} light />
+          </div>}
+          {earned.length > 0 && <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#2b2118] p-3 text-[#f3e7d0]">
+            <span className="flex -space-x-2">{earned.map((i) => <Stone key={i} name="" size={44} icon={i} />)}</span>
+            <p className="min-w-0 text-[12.5px] font-black leading-snug"><span className="text-[#ffd98a]">{earned.includes('pc-s') ? '명탐정 · S' : '명탐정'}</span> 아이콘을 얻었어요<br /><span className="text-[11px] font-bold text-[#f3e7d0]/55">프로필 아이콘으로 쓸 수 있어요</span></p>
+          </div>}
           {result.ranked && result.rank && <p className="mt-3 rounded-2xl bg-[#e0a43a]/20 p-3 text-center text-[14px] font-black text-[#8a5c12]">랭킹 {result.rank}위에 올랐어요</p>}
-          {!member && <p className="mt-3 rounded-2xl bg-black/5 p-3 text-center text-[12px] font-bold text-[#2b2118]/60">로그인하고 처음 푼 기록이 랭킹에 올라가요.</p>}
+          {!member && <p className="mt-3 rounded-2xl bg-black/5 p-3 text-center text-[12px] font-bold text-[#2b2118]/60">로그인하고 처음 푼 기록이 랭킹에 올라가요. 엔딩 컬렉션과 명탐정 아이콘도 로그인해야 쌓여요.</p>}
           {member && !result.ranked && <p className="mt-3 text-center text-[12px] font-bold text-[#2b2118]/55">랭킹에는 처음 푼 기록만 올라가요.</p>}
         </div>
       </div>
+      {/* 한 번 더: a nudge toward the endings not seen yet */}
+      {result.ending !== 'true' && <div className="mt-4 w-full max-w-[400px] rounded-[22px] bg-[#231a14] p-4 text-center ring-1 ring-[#e0a43a]/40">
+        <p className="text-[15px] font-black">{member && unseen ? <>아직 못 본 엔딩 <span className="text-[#ffd98a]">{unseen}개</span></> : '다른 결말도 있어요'}</p>
+        <p className="mt-1 break-keep text-[12px] font-bold leading-relaxed text-[#f3e7d0]/60">처음부터 다시 하며 아무도 눈여겨보지 않은 사람을 떠올려 보세요.{member ? ' 다시 해도 본 엔딩과 등급 기록은 남아요.' : ''}</p>
+        <button type="button" onClick={onReplay} className="ms-press mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[15px] font-black text-[#2b2118]"><RotateCcw size={16} />한 번 더 수사하기</button>
+      </div>}
+      {result.ending === 'true' && member && !!unseen && <p className="mt-4 max-w-[360px] text-center text-[12.5px] font-bold text-[#f3e7d0]/55">진실에 닿았어요. 아직 못 본 엔딩이 {unseen}개 남았어요.</p>}
       <div className="mt-4 flex w-full max-w-[400px] gap-2">
         <button type="button" onClick={onRanking} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3.5 text-[14px] font-black"><Trophy size={16} style={{ color: tone }} />랭킹</button>
-        <button type="button" onClick={onReplay} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[14px] font-black text-[#2b2118]"><RotateCcw size={16} />처음부터</button>
+        {result.ending === 'true' && <button type="button" onClick={onReplay} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[14px] font-black text-[#2b2118]"><RotateCcw size={16} />처음부터</button>}
       </div>
-      {result.ending !== 'true' && <p className="mt-4 max-w-[360px] text-center text-[12.5px] font-bold text-[#f3e7d0]/55">다른 결말도 있어요. 처음부터 다시 하며 아무도 눈여겨보지 않은 사람을 떠올려 보세요.</p>}
     </div>
   );
 }
@@ -560,21 +596,42 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
 function RankingFrame({ children, onClose }: { children: ReactNode; onClose: () => void }) {
   return <div className="fixed inset-0 z-[97] flex items-end justify-center bg-black/70" onClick={onClose}>
     <div className="ms-sheet max-h-[80dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0]" onClick={(e) => e.stopPropagation()}>
-      <p className="mb-3 flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />랭킹 · 점수 높은 순, 같으면 빠른 순</p>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div>
+          <p className="flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />명탐정 랭킹</p>
+          <p className="mt-0.5 text-[11.5px] font-bold text-[#f3e7d0]/50">회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순</p>
+        </div>
+        <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={17} /></button>
+      </div>
       {children}
     </div>
   </div>;
 }
+const MEDAL = ['#f2c53d', '#c9d2dc', '#d39a62'];
+const ENDING_CHIP = (e: string) => e === 'true' ? { bg: '#ffd98a', label: 'TRUE' } : e === 'normal' ? { bg: '#9fc4ff', label: 'NORMAL' } : { bg: '#ff9a9a', label: 'BAD' };
 export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: boolean }) {
   if (!rows) return <p className="py-6 text-center text-[13px] opacity-60">불러오는 중…</p>;
   if (!rows.length) return <p className="py-6 text-center text-[13px] opacity-60">아직 기록이 없어요. 첫 번째 탐정이 되어 보세요.</p>;
-  return <ol className="space-y-1.5">{rows.map((r) => <li key={`${r.rank}-${r.nickname}`} className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 ${r.is_me ? 'bg-[#e0a43a]/25 ring-1 ring-[#e0a43a]' : light ? 'bg-black/[0.04]' : 'bg-white/5'}`}>
-    <span className="w-7 text-center font-mono text-[15px] font-black">{r.rank}</span>
-    <span className="min-w-0 flex-1 truncate text-[14px] font-black">{r.nickname}</span>
-    <span className="rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: r.ending === 'true' ? '#ffd98a' : r.ending === 'normal' ? '#9fc4ff' : '#ff9a9a', color: '#2b2118' }}>{r.ending === 'true' ? 'TRUE' : r.ending === 'normal' ? 'NORMAL' : 'BAD'}</span>
-    <span className="w-14 text-right font-mono text-[14px] font-black">{r.score}</span>
-    <span className="w-12 text-right font-mono text-[12px] opacity-60">{clock(r.time_ms)}</span>
-  </li>)}</ol>;
+  return <ol className="space-y-1.5">{rows.map((r, i) => {
+    const chip = ENDING_CHIP(r.ending);
+    const gap = i > 0 && r.rank > rows[i - 1].rank + 1;
+    return <li key={`${r.rank}-${r.nickname}`}>
+      {gap && <p className="py-1 text-center text-[13px] font-black leading-none opacity-40" aria-hidden>⋮</p>}
+      <div className={`flex items-center gap-2 rounded-2xl px-2.5 py-2.5 ${r.is_me ? 'bg-[#e0a43a]/25 ring-2 ring-[#e0a43a]' : light ? 'bg-black/[0.04]' : 'bg-white/5'}`}>
+        <span className="flex w-7 shrink-0 justify-center font-mono text-[15px] font-black">{r.rank <= 3 ? <span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px] text-[#2b2118]" style={{ background: MEDAL[r.rank - 1] }}>{r.rank}</span> : r.rank}</span>
+        {r.grade ? <GradeSeal grade={r.grade} size={26} /> : <span className="h-[26px] w-[26px] shrink-0" />}
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+          <span className="truncate text-[14px] font-black">{r.nickname}</span>
+          {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">나</span>}
+        </span>
+        <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-black" style={{ background: chip.bg, color: '#2b2118' }}>{chip.label}</span>
+        <span className="flex w-[52px] shrink-0 flex-col items-end leading-tight">
+          <span className="font-mono text-[14px] font-black">{r.score}</span>
+          <span className="font-mono text-[10.5px] opacity-60">{clock(r.time_ms)}</span>
+        </span>
+      </div>
+    </li>;
+  })}</ol>;
 }
 
 export const LOCK_TITLE = (l: LockId) => LOCK[l].title;
