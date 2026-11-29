@@ -33,6 +33,17 @@ result or 피스 (`hwl_finish` marks them gone; their next beat brings them back
 hand from waiting. Every beat checks its own room; the minute cron checks all rooms. A page that never beat
 (`seen_at` null, an older client) is always waited for.
 
+## 오픈 테이블 (walk-in tables, 20271215000000_hwl_walk_in.sql)
+「오픈방 참가」 calls `hwl_q_go`: the fullest open table with a free seat (a walk-in table in its lobby, a 공개방 between
+games, a table that pressed 알리기), else a new walk-in table (`hwl_rooms.walk_in`); either way every queued player gets a
+`seat` push (kind `join`, 30 s popup, at most one per waiter every 45 s). A walk-in lobby starts by itself: 4 on the
+page → 20 s (`tableStart`), 10 → at once, under 4 → the clock stops (`hwl_table_sync`, run on join / leave / beat /
+cron). Greyed 3 minutes (`tableGone`) frees the seat; a table nobody sits at goes after 2 minutes. Every 공개방 game end
+sets `open_until` (listed, queue pinged with kind `again`); the table waits while 2+ are there for 3 minutes
+(`tableAgain`), then turns back into a walk-in lobby. Over 10 new tables an hour per account → the old queue.
+The queue (`hwl_q_join`) stays for 「다른 게임 하면서 기다리기」. Test: `scripts/hidden-word-liar/test_walk_in.sql`
+(12 checks, run inside `begin … rollback` after the migration).
+
 ## Numbers (hwl_cfg)
 🔥 cap 85 (a clue at or above shows as 85+, from the play log: players' own-word hints have median 80, and a liar's
 strong decoy hints score median 68 on the real answer, so the two overlap). Turn 20 s (no clue in time = a silent "⏰ 시간 초과" row that does not count as spoken), talk 45 s (60 s for 7+), vote

@@ -20,7 +20,9 @@ export type LiarView = {
   runoff: number[] | null; accused: number | null; liar: number | null; excluded: number[]; revotes: number;
   reveal: { at: number; until: number } | null;
   talkExt?: number;   // seconds this game's talk phases were extended in all (cap 90)
-  cfg: { hot: number; min: number; max: number; liarWin: number; citizenWin: number; dailyCap: number; again?: number; readyWait?: number };
+  walkIn?: boolean;   // 오픈 테이블: anyone may sit down; it starts on its own once 4 are on the page
+  open?: boolean;     // listed on the home card as 지금 바로 참가 right now
+  cfg: { hot: number; min: number; max: number; liarWin: number; citizenWin: number; dailyCap: number; again?: number; readyWait?: number; tableStart?: number; tableAgain?: number };
   me: { seat: number; playing: boolean; talkExtended?: boolean; liar: boolean; maskUsed: boolean; extended: boolean; talk: 'accuse' | 'more' | null; decide: 'arrest' | 'revote' | null; ready: boolean; word: string | null; voted: number | null; piecesToday: number | null } | null;
   members: LiarMember[];
   talk: { accuse: number; more: number };
@@ -79,15 +81,24 @@ export const beatLiar = (code: string) => rpc<{ ok?: boolean } & Err>('hwl_beat'
 
 export type LiarRankRow = { rank: number; nickname: string; avatar_url: string | null; liar_wins: number; citizen_wins: number; games: number; points: number; is_me: boolean };
 export const liarRanking = (limit = 20) => rpc<LiarRankRow[]>('hwl_ranking', { p_limit: limit });
-/** 공개방 queue size and 공개방 games being played now (home card). */
-export type LiarOpenRoom = { code: string; kind: 'friend' | 'house'; players: number; seats: number };
+/** 공개방 queue size (plus people sitting at 오픈 테이블), games being played now, and the tables anyone may sit down at
+ *  now (home card): 오픈 테이블 waiting for players (lobby), 공개방 between games (done), tables that pressed 알리기. */
+export type LiarOpenRoom = { code: string; kind: 'friend' | 'house'; phase?: 'lobby' | 'done'; players: number; seats: number };
 export const liarLobbyStats = () => rpc<{ waiting: number; rooms: number; open?: LiarOpenRoom[] }>('hwl_lobby_stats', {});
 /** 초대하기: open the empty seats for 5 minutes, list the table on the home card, ping the 공개방 queue (once a minute). */
 export const inviteLiar = (code: string) => rpc<{ ok?: boolean; sent?: number; seats?: number; wait?: number } & Err>('hwl_invite', { p_code: code, p_key: seatKey(code) });
 export const liarMyStats = () => rpc<{ liarWins: number; citizenWins: number; points?: number; games: number; friendGames: number; piecesToday: number; dailyCap: number }>('hwl_my_stats', {});
 
 // ── matchmaking queue ──
-export type QueueState = { queued: boolean; ticket: string | null; now: number; waiting: number; offer: { id: string; deadline: number; accept: boolean | null } | null; room: string | null } & Err;
+export type QueueState = {
+  queued: boolean; ticket: string | null; now: number; waiting: number; offer: { id: string; deadline: number; accept: boolean | null } | null; room: string | null;
+  table?: string;   // hwl_q_go: the table to go to now (made: a new 오픈 테이블; sent: queued players popped up)
+  made?: boolean; sent?: number;
+} & Err;
+/** 「오픈방 참가」: a seat at an open table now (the fullest one with room, else a new 오픈 테이블), and a popup to everyone
+ *  waiting in the queue. Over 10 new tables an hour it queues instead (`queued`, no `table`). */
+export const queueGo = (name: string) => rpc<QueueState>('hwl_q_go', { p_name: name });
+/** Wait in the queue instead (play anything meanwhile; a popup calls you when someone presses 참가 or a table opens). */
 export const queueJoin = (name: string) => rpc<QueueState>('hwl_q_join', { p_name: name });
 export const queuePing = () => rpc<QueueState>('hwl_q_ping', {});
 export const queueState = () => rpc<QueueState>('hwl_q_state', {});
@@ -115,6 +126,7 @@ export const phaseSecs = (view: LiarView) => {
     case 'decide': return 15;
     case 'guess': return 30;
     case 'cards': return 8;
+    case 'lobby': return view.walkIn ? view.cfg.tableStart ?? 20 : null;   // 오픈 테이블: the start countdown
     default: return null;
   }
 };

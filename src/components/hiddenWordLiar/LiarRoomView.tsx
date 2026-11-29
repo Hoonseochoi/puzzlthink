@@ -18,6 +18,7 @@ import LiarTutorial, { TipBubble, openLiarTutorial, resetLiarTips, useTip } from
 import { LiarStone } from './LiarArt';
 import { liarCopy } from './copy';
 import LiarShare from './LiarShare';
+import { useLiarQueue } from './LiarQueue';
 import { type LiarChat, useLiarRoom } from './useLiarRoom';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
@@ -201,6 +202,20 @@ export default function LiarRoomView({ code }: { code: string }) {
     return () => window.clearTimeout(id);
   }, [voteN]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // between games and at an 오픈 테이블: someone sat down → a line in the chat and a pop (the table fills up)
+  const seatsSeen = useRef<{ game: number; seats: Set<number> } | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const seats = new Set(view.members.map((m) => m.seat));
+    const was = seatsSeen.current;
+    seatsSeen.current = { game: view.game, seats };
+    if (!was || was.game !== view.game || !['lobby', 'done'].includes(view.phase)) return;
+    const fresh = view.members.filter((m) => !was.seats.has(m.seat) && m.seat !== view.me?.seat);
+    if (!fresh.length) return;
+    const id = window.setTimeout(() => { fresh.forEach((m) => pushSystem(t.ev.joined(m.name), -1, 'event')); sfx.mark(); buzz(20); }, 0);
+    return () => window.clearTimeout(id);
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // 다시 하기: a pop when someone readies, a fanfare when the next game starts
   const readyN = view && (view.phase === 'done' || view.phase === 'closed') ? view.members.filter((m) => m.ready && !m.gone).length : 0;
   const lastReady = useRef(0);
@@ -282,7 +297,7 @@ export default function LiarRoomView({ code }: { code: string }) {
         <div className={`min-h-0 flex-1 flex-col ${chatMode ? 'hidden' : 'flex'}`}>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 [scrollbar-color:rgba(255,255,255,.18)_transparent] lg:px-6">
           <MyWord view={view} t={t} />
-          {view.phase === 'lobby' && <Actions view={view} t={t} en={en} code={code} refresh={refresh} show={show} />}
+          {view.phase === 'lobby' && <Actions view={view} t={t} en={en} code={code} refresh={refresh} show={show} left={left} name={name} />}
           <Table view={view} t={t} marks={marks} typing={typing} now={now} frac={frac} left={left} show={show} toast={extToast}
             onTap={(seat) => onSeatTap(view, seat, mark, marks, refresh)}>
             <Center key={`${view.game}-${view.phase}-${view.turn ?? ''}-${view.accused ?? ''}`} view={view} t={t} left={left} frac={frac} marks={marks} mark={mark}
@@ -626,7 +641,7 @@ function Table({ view, t, marks, typing, now, frac, left, show, toast, onTap, ch
   const banner = useBanner(view, t);
   const seats = view.phase === 'lobby' ? view.members : view.members.filter((m) => m.playing || RUNNING.includes(view.phase) === false);
   const order = view.order.length && view.phase !== 'lobby' ? view.order.map((s) => seats.find((m) => m.seat === s)).filter(Boolean) as LiarMember[] : seats;
-  const empty = view.phase === 'lobby' && view.kind === 'friend' ? Math.max(0, Math.max(view.cfg.min, Math.min(6, order.length + 1)) - order.length) : 0;
+  const empty = view.phase === 'lobby' && (view.kind === 'friend' || view.walkIn) ? Math.max(0, Math.max(view.cfg.min, Math.min(6, order.length + 1)) - order.length) : 0;
   const n = order.length + empty;
   const big = n <= 6;
   const size = big ? 52 : 42;
@@ -914,7 +929,8 @@ function Center({ view, t, left, frac, marks, mark, refresh, submitClue, typingN
   );
 
   let body: React.ReactNode = null;
-  if (view.phase === 'lobby') body = <><p className="text-[13px] font-black">{view.kind === 'house' ? t.houseLobby : t.lobbyTitle}</p><p className="mt-1 text-[11px] text-white/55">{view.members.length}/10</p></>;
+  if (view.phase === 'lobby' && view.walkIn) body = <><p className="text-[13px] font-black">{left != null ? <span className="text-[#ffd36e]">⏱ {t.againSoon(left)}</span> : t.walkInCenter}</p><p className="mt-1 text-[11px] text-white/55">{view.members.filter((m) => !m.gone).length}/{view.cfg.max}</p></>;
+  else if (view.phase === 'lobby') body = <><p className="text-[13px] font-black">{view.kind === 'house' ? t.houseLobby : t.lobbyTitle}</p><p className="mt-1 text-[11px] text-white/55">{view.members.length}/10</p></>;
   else if (view.phase === 'cards') body = me?.liar
     ? <><p className="text-[17px] font-black text-[#ff8a6d]">🎭 {t.cardLiar}</p><p className="mt-1 break-keep text-[11px] text-white/60">{t.cardLiarNote}</p></>
     : <><p className="text-[15px] font-black">{t.cards}</p><p className="mt-1 break-keep text-[11px] text-white/55">{t.wordNote}</p></>;
@@ -1070,7 +1086,7 @@ function Center({ view, t, left, frac, marks, mark, refresh, submitClue, typingN
   return <div className={`flex w-full flex-col items-center justify-center text-center ${pop ? 'hwl-pop' : ''}`}>{body}</div>;
 }
 
-function Actions({ view, t, en, code, refresh }: { view: LiarView; t: T; en: boolean; code: string; refresh: () => Promise<void>; show?: Show | null }) {
+function Actions({ view, t, en, code, refresh, left = null, name = '' }: { view: LiarView; t: T; en: boolean; code: string; refresh: () => Promise<void>; show?: Show | null; left?: number | null; name?: string }) {
   const me = view.me;
   const [busy, setBusy] = useState(false);
   const [url, setUrl] = useState('');
@@ -1103,7 +1119,8 @@ function Actions({ view, t, en, code, refresh }: { view: LiarView; t: T; en: boo
             </div>
           )}
         </>}
-        {view.kind === 'house' && <p className="text-center text-[12px] text-white/70">{t.houseLobby}</p>}
+        {view.kind === 'house' && view.walkIn && <WalkInLobby view={view} t={t} en={en} code={code} url={url} left={left} name={name} />}
+        {view.kind === 'house' && !view.walkIn && <p className="text-center text-[12px] text-white/70">{t.houseLobby}</p>}
       </div>
     );
   }
@@ -1118,6 +1135,7 @@ function Actions({ view, t, en, code, refresh }: { view: LiarView; t: T; en: boo
           <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.share}</p>
           <LiarShare compact url={`${url.replace(/\/room\/.*$/, '')}`} title={t.title} text={`${t.shareResult(iWasLiar, r.outcome)} · ${t.answer} ${r.answer}`} button={en ? 'Play' : '플레이하기'} en={en} />
         </>}
+        {view.kind === 'house' && view.open && <p className="mt-3 break-keep text-center text-[11px] font-black text-[#7fe3a0]">{t.openAfter}</p>}
         <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
         <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
         <CallIn code={code} t={t} />
@@ -1125,6 +1143,42 @@ function Actions({ view, t, en, code, refresh }: { view: LiarView; t: T; en: boo
     );
   }
   return null;
+}
+
+/**
+ * 오픈 테이블 (a walk-in 공개방): who is here, when it starts (4 on the page → a 20 s countdown, 10 → at once), that it is
+ * listed on home, a friend invite, and 「다른 게임 하면서 기다리기」 (leave the table for the queue: a popup calls you back).
+ */
+function WalkInLobby({ view, t, en, code, url, left, name }: { view: LiarView; t: T; en: boolean; code: string; url: string; left: number | null; name: string }) {
+  const router = useRouter();
+  const q = useLiarQueue();
+  const [busy, setBusy] = useState(false);
+  const min = view.cfg.min, max = view.cfg.max;
+  const here = view.members.filter((m) => m.here && !m.gone).length;
+  const seats = max - view.members.filter((m) => !m.gone).length;
+  const waitElsewhere = async () => {
+    if (busy) return; setBusy(true);
+    await leaveLiar(code);
+    await q.join(name);
+    router.push('/');
+  };
+  return (
+    <div className="text-center">
+      <p className="text-[14px] font-black text-[#ffd36e]">{t.walkInTitle} <span className="text-white/70">· {here}/{max}</span></p>
+      <div className="mx-auto mt-2 flex w-fit gap-1.5" aria-hidden>
+        {Array.from({ length: min }, (_, i) => (
+          <span key={i} className={`h-2.5 w-7 rounded-full ${i < here ? 'bg-[#3fd67a] shadow-[0_0_8px_rgba(63,214,122,.6)]' : 'bg-white/15'}`} />
+        ))}
+      </div>
+      <p className="mt-2 break-keep text-[13px] font-black">{left != null && here >= min ? <span className="text-[#ffd36e]">⏱ {t.walkInSoon(left)}</span> : t.walkInNeed(Math.max(1, min - here), view.cfg.tableStart ?? 20)}</p>
+      {seats > 0 && <p className="mt-1 break-keep text-[10.5px] font-bold text-white/55">{t.walkInListed(seats)}</p>}
+      <p className="mt-3 mb-1.5 text-left text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
+      <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
+      <button type="button" disabled={busy || q.busy} onClick={() => { void waitElsewhere(); }}
+        className="mt-3 w-full rounded-xl bg-white/10 py-2.5 text-[13px] font-black text-white/85 ring-1 ring-white/20 disabled:opacity-50">{t.waitElsewhere}</button>
+      <p className="mt-1 break-keep text-[10.5px] font-bold text-white/45">{t.waitElsewhereNote}</p>
+    </div>
+  );
 }
 
 /**
