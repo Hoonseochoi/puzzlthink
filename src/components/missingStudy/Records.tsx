@@ -9,7 +9,7 @@ import { ArrowRight, LogIn, MessageSquareQuote, Search, Sparkles, Trophy, X } fr
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
-import { DETECTIVE_TIERS } from '@/components/DetectiveIcons';
+import { DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from '@/components/DetectiveIcons';
 import { EPISODE } from '@/lib/missingStudy/episode1';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { ReviewSheet } from './Reviews';
@@ -132,13 +132,17 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
         </div>
       )}
       <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/[.06] p-2.5">
-        {DETECTIVE_TIERS.map((tier) => {
-          const icon = `pc-${tier}`, mine = !!rec?.icons.includes(icon);
-          return <span key={tier} className={`flex items-center gap-1.5 ${mine ? '' : 'opacity-35 grayscale'}`} title={ti(tier === 's' ? 'detectiveS' : 'detectiveTrue')}>
-            <Stone name="" size={36} icon={icon} />
-            <span className="text-[11px] font-black leading-tight">{ti(tier === 's' ? 'detectiveS' : 'detectiveTrue')}<br /><span className="text-[10px] text-white/50">{mine ? t('owned') : t(tier === 's' ? 'needS' : 'needTrue')}</span></span>
-          </span>;
-        })}
+        {/* the clear and TRUE END icons, the grade icon (one, from the first run) and the ranking place held now */}
+        <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
+          {([['clear', 'needClear'], ['true', 'needTrue'], [DETECTIVE_GRADES.find((g) => rec?.icons.includes(`pc-${g}`)) ?? 's', 'needGrade'],
+            [DETECTIVE_RANKS.find((g) => rec?.icons.includes(`pc-${g}`)) ?? 'r1', 'needRank']] as const).map(([tier, need]) => {
+            const icon = `pc-${tier}`, mine = !!rec?.icons.includes(icon), name = ti(detectiveNameKey(tier));
+            return <span key={need} className={`flex min-w-0 flex-col items-center gap-0.5 text-center ${mine ? '' : 'opacity-35 grayscale'}`} title={name}>
+              <Stone name="" size={36} icon={icon} />
+              <span className="line-clamp-2 break-keep text-[10px] font-black leading-tight">{mine ? name : need === 'needTrue' ? 'TRUE END' : t(need)}</span>
+            </span>;
+          })}
+        </div>
         <Link href="/icons" className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label={t('allIcons')}><ArrowRight size={15} /></Link>
       </div>
       {rec?.member && rec.runs > 0 && <div className="mt-2 flex items-center justify-between gap-2">
