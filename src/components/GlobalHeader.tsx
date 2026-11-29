@@ -17,6 +17,8 @@ const HIDE_ON = ['/hidden-word', '/hidden-word-plus', '/equation-signal', '/equa
 const NAV_LINK = 'whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-black/55 transition hover:bg-white/70 hover:text-black';
 const MOBILE_LINK = 'rounded-xl px-4 py-3 text-sm font-extrabold hover:bg-white';
 /** '매우 어려움 하러가기' (AI 헬모드), shown once a hell AI is live. */
+/** PUZZLTHINK ORIGINAL (/originals, with 퍼즐 크라임): a dark violet chip with a gold wordmark, first in the nav. */
+const ORIGINAL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#1a0f3a,#2c1470)] px-3.5 py-2 text-xs font-black tracking-[0.08em] text-[#ffe29a] ring-1 ring-[#c9b6ff]/60 transition hover:shadow-[0_0_16px_rgba(155,123,255,.5)]';
 const HELL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#07060a] px-3.5 py-2 text-xs font-black text-[#ff3355] shadow-[0_0_12px_rgba(255,51,85,.35)] ring-1 ring-[#ff3355]/50 transition hover:shadow-[0_0_20px_rgba(255,51,85,.6)]';
 
 export default function GlobalHeader() {
@@ -50,6 +52,7 @@ export default function GlobalHeader() {
 
         {/* No 게임 dropdown here: 바로 플레이 on the right already lists every game. */}
         <nav className="hidden items-center gap-1 lg:flex">
+          <Link href="/originals" className={ORIGINAL_LINK}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
           {HELL_LIVE.length > 0 && <Link href="/hell" className={HELL_LINK}><Skull size={13} />{t('hellMode')}</Link>}
           {/* 게임소개 only once there is room (it stays in the phone menu and the footer). */}
           {links.map((item) => <Link key={item.href} href={item.href} className={`${NAV_LINK} ${'wide' in item ? 'hidden xl:block' : ''}`}>{item.label}</Link>)}
@@ -84,6 +87,7 @@ export default function GlobalHeader() {
                 ))}
               </ul>
             )}
+            <Link href="/originals" onClick={closeMenu} className={`${ORIGINAL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
             {HELL_LIVE.length > 0 && <Link href="/hell" onClick={closeMenu} className={`${HELL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><Skull size={15} />{t('hellModeGo')}</Link>}
             {links.map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
             <div className="mt-2 flex flex-col gap-2 border-t border-black/[0.07] pt-3">{tester && <HeaderTesterButton full />}<HeaderSupportButton full /><AuthButton full source="header_menu" /><LanguageSwitcher /></div>

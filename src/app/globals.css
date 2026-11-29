@@ -370,3 +370,18 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes focus-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 .focus-pop { animation: focus-pop .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { html[data-focus] body > *, .focus-bar, .focus-pop { animation: none; } }
+
+/* Mobile tab bar: the ORIGINAL tab's holo bar and the glint that crosses its card every few seconds. */
+.tab-holo { background: linear-gradient(90deg, #e8c77a, #ff9ed8, #8fd0ff, #9b7bff); }
+@keyframes tab-glint { 0%, 70% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(56px) skewX(-20deg); } }
+.tab-glint { animation: tab-glint 3.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tab-glint { animation: none; opacity: 0; } }
+
+/* 퍼즐 크라임: evidence tape drifts slowly, the hero photo breathes (ken burns), the window light flickers. */
+@keyframes pc-tape { from { transform: translateX(0); } to { transform: translateX(-33.333%); } }
+.pc-tape { display: inline-block; animation: pc-tape 40s linear infinite; }
+@keyframes pc-kenburns { from { transform: scale(1.04) translateY(0); } to { transform: scale(1.12) translateY(-2%); } }
+.pc-kenburns { animation: pc-kenburns 24s ease-in-out infinite alternate; }
+@keyframes pc-flicker { 0%, 100% { opacity: .55; } 45% { opacity: .75; } 48% { opacity: .4; } 52% { opacity: .72; } }
+.pc-flicker { animation: pc-flicker 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pc-tape, .pc-kenburns, .pc-flicker { animation: none; } }
