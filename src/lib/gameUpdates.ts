@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/29', icon: History,
+        ko: { title: '시작할 때 이어하기 · 처음부터 다시 하기', desc: '저장된 수사 기록이 있으면 시작할 때 이어서 할지, 처음부터 다시 할지 고를 수 있어요. 처음부터 다시 하면 이전 진행 내용은 삭제돼요.' },
+        en: { title: 'Continue or start over when you start', desc: 'With a saved case in progress, starting asks whether to continue or start over. Starting over deletes the previous progress.' },
+      },
+      {
         date: '11/29', icon: Sparkles,
         ko: { title: '용의자마다 동기가 생기고, 결정적 증거 단계가 추가됐어요', desc: '네 용의자 모두에게 의심할 만한 동기와 흔들리는 알리바이가 생겼어요. 이제 정황만으로는 범인을 못 박아요. 후반의 결정적 증거를 찾아 신고에 내야 진짜 결말에 닿아요.' },
         en: { title: 'Every suspect has a motive now, plus a decisive-evidence stage', desc: 'All four suspects now have a motive and an alibi that looks shaky. Circumstantial cards are no longer enough: find the decisive evidence late in the case and present it in your report to reach the true ending.' },
