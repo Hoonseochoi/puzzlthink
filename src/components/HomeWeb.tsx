@@ -42,6 +42,9 @@ import LiarHero from './hiddenWordLiar/LiarHero';
 // Home description keys that do not follow `${id}Description`.
 const DESC_KEY: Partial<Record<GameId, string>> = { russianJanggi: 'rjanggiDescription', russianRoulette: 'rouletteDescription' };
 const RATE_TONE = { easy: 'bg-[#18b26b] text-white', medium: 'bg-[#ffb52e] text-[#3a2400]', hard: 'bg-[#e0283a] text-white' } as const;
+type HomeEvent = ReturnType<typeof useHomeEvents>[number];
+/** The event banners shown big beside today's pick (the originals); the rest sit in a row under it. */
+const FEATURED_EVENTS = new Set(['puzzlecrime', 'propgo']);
 const CARD = 'rounded-[24px] border border-black/[0.07] bg-white/70 shadow-[0_10px_30px_rgba(30,38,36,.05)]';
 
 /** The news list in the desktop rail: the latest of each kind, with how long ago. */
@@ -90,6 +93,20 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
   const me = useMe(user?.id ?? null);
   const races = useRaces(user?.id ?? null);
   const events = useHomeEvents(races);
+  // One event banner. big: the originals beside today's pick (bigger title, the call to action); otherwise a race card.
+  const eventCard = (e: HomeEvent, big: boolean) => (
+    <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key === 'puzzlecrime') countPromo('banner_click', 'home-web'); }}
+      className={`group relative flex items-center justify-between gap-3 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6 ${big ? 'min-h-[150px] flex-1 lg:py-5' : 'min-h-[104px]'}`} style={{ background: e.bg }}>
+      <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
+      <span className="relative min-w-0 flex-1">
+        <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.16em] lg:text-[10.5px]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
+        <b className={`mt-1 flex items-center gap-1.5 break-keep font-black leading-[1.1] tracking-[-0.04em] ${big ? 'text-[19px] lg:text-[25px]' : 'text-[17px] lg:text-[21px]'}`}>{e.title}<ArrowRight size={15} className="shrink-0 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" style={{ color: e.accent }} /></b>
+        <span className="mt-1 line-clamp-2 block break-keep text-[10.5px] font-bold leading-[14px] text-white/60 lg:text-[12px] lg:leading-4">{e.sub}</span>
+        {big && <span className="mt-2.5 inline-block w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black text-[#17201e] lg:mt-3 lg:text-[13px]" style={{ background: e.accent }}>{e.cta}</span>}
+      </span>
+      <span className="relative flex shrink-0 items-center [zoom:.78] lg:[zoom:1]">{e.side}</span>
+    </Link>
+  );
   const podiums = useHallPodiums();
   const rates = useChallengeRates();
   const playApp = usePlayApp();
@@ -195,22 +212,20 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
           </Link>
           )}
 
+          {/* beside the pick: the two originals (퍼즐 크라임, 명제 바둑) as big cards */}
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
-            {events.map((e) => (
-              <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key === 'puzzlecrime') countPromo('banner_click', 'home-web'); }} className="group relative flex min-h-[98px] flex-1 items-center justify-between gap-2 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6" style={{ background: e.bg }}>
-                <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
-                <span className="relative min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.16em] lg:text-[10.5px]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
-                  <b className="mt-1 flex items-center gap-1.5 break-keep text-[17px] font-black leading-[1.1] tracking-[-0.04em] lg:text-[22px]">{e.title}<ArrowRight size={15} className="shrink-0 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" style={{ color: e.accent }} /></b>
-                  <span className="mt-1 line-clamp-2 block break-keep text-[10.5px] font-bold leading-[14px] text-white/60 lg:text-[12px] lg:leading-4">{e.sub}</span>
-                </span>
-                <span className="relative flex shrink-0 items-center [zoom:.78] lg:[zoom:1]">{e.side}</span>
-              </Link>
-            ))}
+            {events.filter((e) => FEATURED_EVENTS.has(e.key)).map((e) => eventCard(e, true))}
+          </div>
+          {/* under both: the races (헬모드, 피스 경쟁전) side by side */}
+          <div className="col-span-2 grid grid-cols-2 gap-3 lg:gap-4">
+            {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => eventCard(e, false))}
           </div>
         </section>
-        <OpenBar className="mt-3 lg:mt-4" />
-        <LiarBar className="mt-2" />
+        {/* 오픈 대전 and 라이어 신청: the two thin bars share one row on the web */}
+        <div className="mt-3 grid grid-cols-2 gap-3 lg:mt-4 lg:gap-4">
+          <OpenBar className="!h-12" />
+          <LiarBar />
+        </div>
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
 
         <div className="mt-6 grid gap-6 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_316px] lg:gap-7">
