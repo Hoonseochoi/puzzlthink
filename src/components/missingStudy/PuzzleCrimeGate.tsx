@@ -1,14 +1,13 @@
 "use client";
 
-// 퍼즐 크라임 is supporters-first until the owner opens it to everyone (puzzle_crime_open() in the migration). The entry
-// page stays readable for everyone and for search engines; a player who may not play yet gets a notice and the site's
-// usual 후원 flow (CTEE + 후원 확인 요청) in place of the start buttons. The server refuses their runs either way.
+// 퍼즐 크라임 is open to every signed-in member since 11/29 (puzzle_crime_open(), open_to_members). The entry page stays
+// readable for everyone and for search engines; a signed-out visitor gets a sign-in notice in place of the start buttons.
+// The server refuses their runs either way.
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Heart, Lock, LogIn } from 'lucide-react';
+import { LogIn, Unlock } from 'lucide-react';
 import GameGate from '@/components/GameGate';
 import { useAuth } from '@/components/AuthProvider';
-import { SupporterCoverCard } from '@/components/SupporterCover';
 import { puzzleCrimeOpen } from '@/lib/missingStudy/client';
 
 export default function PuzzleCrimeGate({ hero, guide, children }: { hero: ReactNode; guide: ReactNode; children: ReactNode }) {
@@ -30,7 +29,7 @@ export default function PuzzleCrimeGate({ hero, guide, children }: { hero: React
   const lock = open === false ? {
     card: (
       <section className="rounded-2xl border border-[#e0a43a]/30 bg-[#121217]/85 p-4 sm:p-5">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-[#d0473f] px-3 py-1 text-[11px] font-black tracking-widest text-white"><Lock size={12} />{t('badge')}</p>
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-[#1f7a4d] px-3 py-1 text-[11px] font-black tracking-widest text-white"><Unlock size={12} />{t('badge')}</p>
         <h3 className="mt-3 break-keep text-lg font-black text-white">{t('title')}</h3>
         <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{t('body')}</p>
         {!user && (
@@ -39,13 +38,12 @@ export default function PuzzleCrimeGate({ hero, guide, children }: { hero: React
             <button type="button" onClick={() => signIn()} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[12.5px] font-black text-[#17201e]"><LogIn size={14} />{t('signIn')}</button>
           </div>
         )}
-        <div className="mt-4"><SupporterCoverCard signedIn={!!user} place="puzzle_crime" tone="dark" /></div>
       </section>
     ),
     bar: (
-      <a href="#play-modes" className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#d0473f] px-5 py-2.5 text-sm font-extrabold text-white sm:flex-none">
-        <Heart size={15} fill="currentColor" />{t('bar')}
-      </a>
+      <button type="button" onClick={() => signIn()} className="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-[#e0a43a] px-5 py-2.5 text-sm font-extrabold text-[#2b2118] sm:flex-none">
+        <LogIn size={15} />{t('bar')}
+      </button>
     ),
   } : null;
 

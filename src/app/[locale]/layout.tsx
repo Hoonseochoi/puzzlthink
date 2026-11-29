@@ -12,6 +12,7 @@ import HellClearCelebration from '@/components/hell/HellClearCelebration';
 import IconUnlock from '@/components/IconUnlock';
 import PieceNews from '@/components/PieceNews';
 import SupporterThanks from '@/components/SupporterThanks';
+import PuzzleCrimeLaunchPopup from '@/components/puzzleCrime/LaunchPopup';
 import CrownLost from '@/components/CrownLost';
 import PlayTimeTracker from '@/components/PlayTimeTracker';
 import OpenResultCelebration from '@/components/OpenResultCelebration';
@@ -124,6 +125,7 @@ export default async function LocaleLayout({
           <IconUnlock />
           <PieceNews />
           <SupporterThanks />
+          <PuzzleCrimeLaunchPopup />
           <CrownLost />
           <PlayTimeTracker />
           <OpenResultCelebration />

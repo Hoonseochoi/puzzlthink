@@ -460,8 +460,8 @@ export default function MissingStudyGame() {
 
       <main className="relative z-10 min-h-0 flex-1">
         {locked ? <Center><div className="flex max-w-[300px] flex-col items-center gap-3 text-center">
-            <span className="rounded-full bg-[#d0473f] px-3 py-1 text-[11px] font-black tracking-widest text-white">후원자 먼저 공개</span>
-            <p className="break-keep text-[14px] font-bold leading-relaxed">퍼즐 크라임 EP.1은 지금 후원자와 제작자만 먼저 플레이할 수 있어요. 곧 모두에게 열려요.</p>
+            <span className="rounded-full bg-[#1f7a4d] px-3 py-1 text-[11px] font-black tracking-widest text-white">회원 무료 공개</span>
+            <p className="break-keep text-[14px] font-bold leading-relaxed">퍼즐 크라임 EP.1은 로그인한 회원이면 누구나 무료로 플레이할 수 있어요.</p>
             <GameBackLink href="/missing-study" className="rounded-full bg-[#e0a43a] px-5 py-3 text-[14px] font-black text-[#2b2118]">안내 보기</GameBackLink>
           </div></Center>
           : error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
