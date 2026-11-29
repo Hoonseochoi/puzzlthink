@@ -35,16 +35,18 @@ import LiarHero from './hiddenWordLiar/LiarHero';
 import { CHANGED_TAG } from './changedTags';
 
 // Games still marked NEW on the home (kept in step with the `new` flags of the classic home cards).
-export const NEW: GameId[] = ['missingStudy', 'hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
-const PUZZLE: GameId[] = ['missingStudy', 'propositionGo', 'slitherlink', 'hiddenWordPlus', 'hiddenWord', 'equationSignal', 'equationTower', 'magicswap', 'colorlink', 'merge2048', 'onestroke', 'starbattle', 'nonogram', 'binairo', 'masyu', 'sudoku', 'nemoCount', 'gyulhap', 'hexagon'];
+export const NEW: GameId[] = ['hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
+const PUZZLE: GameId[] = ['propositionGo', 'slitherlink', 'hiddenWordPlus', 'hiddenWord', 'equationSignal', 'equationTower', 'magicswap', 'colorlink', 'merge2048', 'onestroke', 'starbattle', 'nonogram', 'binairo', 'masyu', 'sudoku', 'nemoCount', 'gyulhap', 'hexagon'];
 /** 오늘의 추천 on the phone home: set by the site owner. */
 /** 슬리더링크's card while its Christmas theme is the default: candy-cane stripes instead of the game's tint. */
 export const XMAS_CARD = { background: 'repeating-linear-gradient(135deg, #e23b4e 0 9px, #fff7f2 9px 18px)', boxShadow: 'inset 0 0 0 1px rgba(226,59,78,.45)' };
 export const TODAY_PICK: GameId = 'hiddenWordLiar'; // 히든 워드: 라이어 (owner 11/28: takes 확장판's place); was 'hiddenWordPlus'
 export const CATS = ['all', 'new', 'original', 'versus', 'puzzle', 'hell'] as const;
 export type Cat = (typeof CATS)[number];
-export const inCat = (g: CatalogGame, cat: Cat) =>
-  cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && !!g.hell?.live);
+/** Kept off the home game grid (owner 11/29): 퍼즐 크라임 episodes are reached through the ORIGINAL tab and the 퍼즐 크라임 strip. */
+const HOME_HIDDEN: GameId[] = ['missingStudy'];
+export const inCat = (g: CatalogGame, cat: Cat) => !HOME_HIDDEN.includes(g.id) && (
+  cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && !!g.hell?.live));
 
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 export const tint = (hex: string, a: number) => `rgba(${rgb(hex).join(', ')}, ${a})`;
