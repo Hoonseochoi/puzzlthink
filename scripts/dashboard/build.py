@@ -128,6 +128,9 @@ def build_data(raw):
     sh = db.get("shares", [])
     m["kakao_shares"] = zeros_from([r[0] for r in sh], series([(r[0], r[3]) for r in sh if r[1] == "kakao"], 0))
     m["kakao_invites"] = zeros_from([r[0] for r in sh], series([(r[0], r[3]) for r in sh if r[1] == "kakao" and r[2] == "invite"], 0))
+    pr = db.get("promo", [])
+    for ev, key in (("banner_click", "pc_banner"), ("trailer_play", "pc_trailer"), ("trailer_end", "pc_trailer_end")):
+        m[key] = zeros_from([r[0] for r in pr], series([(r[0], r[2]) for r in pr if r[1] == ev], 0))
     pd = db.get("pieces_daily", [])
     m["hard_wins"] = zeros_from([r[0] for r in pd], series([(r[0], r[1]) for r in pd]))
     m["piece_spent"] = zeros_from([r[0] for r in pd], series([(r[0], r[3] + r[5]) for r in pd]))
@@ -240,6 +243,7 @@ METRICS = {  # key: (label, unit, higher_is_better, kind) — kind "sum" metrics
     "online_peak": ("최대 동시 접속", "명", True, "level"),
     "challenge_runs": ("도전 맵 도전", "회", True, "sum"),
     "kakao_shares": ("카카오톡 공유", "회", True, "sum"),
+    "pc_trailer": ("퍼즐 크라임 트레일러 재생", "회", True, "sum"),
 }
 KPI_KEYS = ["visits", "ga_users", "plays", "signups", "dau", "gsc_clicks", "gsc_pos", "online_peak"]
 

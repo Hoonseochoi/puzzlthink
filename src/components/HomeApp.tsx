@@ -6,6 +6,7 @@
  * swaps every few seconds → category chips → today's pick → every game as a picture tile, three across, with the
  * game's #1 under it and "[nickname] N위" on it. Wider screens keep the classic home (HomeClient).
  */
+import { countPromo } from '@/lib/promoEvents';
 import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Crown, Flame, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, Lock } from 'lucide-react';
@@ -361,7 +362,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none]"
           onScroll={(e) => { const el = e.currentTarget; setEv(Math.round(el.scrollLeft / (el.clientWidth - 22))); }}>
           {events.map((e) => (
-            <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} className="relative flex h-[150px] w-[calc(100%-22px)] shrink-0 snap-center items-stretch justify-between gap-2 overflow-hidden rounded-[22px] p-4 text-white active:scale-[.985]" style={{ background: e.bg }}>
+            <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key === 'puzzlecrime') countPromo('banner_click', 'home'); }} className="relative flex h-[150px] w-[calc(100%-22px)] shrink-0 snap-center items-stretch justify-between gap-2 overflow-hidden rounded-[22px] p-4 text-white active:scale-[.985]" style={{ background: e.bg }}>
               <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
               <span className="relative flex min-w-0 flex-1 flex-col justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.16em]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>

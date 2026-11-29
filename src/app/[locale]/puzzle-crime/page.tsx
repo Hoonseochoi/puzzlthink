@@ -148,7 +148,7 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
       ] }} />
 
       {/* the trailer first (owner 11/29), then the hero */}
-      <Trailer locale={locale} />
+      <Trailer locale={locale} source="puzzle-crime" />
 
       {/* hero: the house on the night it happened, evidence tape, the series mark and the play button */}
       <section className="relative isolate overflow-hidden">

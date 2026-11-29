@@ -27,7 +27,7 @@ export default async function MissingStudyPage({ params }: { params: Promise<{ l
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('metaTitle').split(' — ')[0], path: '/missing-study' }]),
     ] }} />
     {/* 퍼즐 크라임 is supporters-first for now: the page is public, the start buttons depend on puzzle_crime_open() */}
-    <PuzzleCrimeGate hero={<><Trailer locale={locale} className="-mx-4 mb-4 rounded-b-[24px] sm:mx-0 sm:rounded-[24px]" /><GameIntroHero locale={locale} id="missingStudy" /></>} guide={<GameArticle locale={locale} game="missingStudy" />}>
+    <PuzzleCrimeGate hero={<><Trailer locale={locale} source="missing-study" className="-mx-4 mb-4 rounded-b-[24px] sm:mx-0 sm:rounded-[24px]" /><GameIntroHero locale={locale} id="missingStudy" /></>} guide={<GameArticle locale={locale} game="missingStudy" />}>
       <MissingStudyGame />
     </PuzzleCrimeGate>
   </>;

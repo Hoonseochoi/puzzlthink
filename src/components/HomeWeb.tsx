@@ -10,6 +10,7 @@
  * Ad units (`home` under the game grid, `rail` in the rail) draw nothing until their slot ids are set.
  * Phones keep the app home (HomeApp), which this shares its data hooks with.
  */
+import { countPromo } from '@/lib/promoEvents';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowRight, ChevronRight, Flame, Play, Skull, Sparkles } from 'lucide-react';
@@ -196,7 +197,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
 
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
             {events.map((e) => (
-              <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} className="group relative flex min-h-[98px] flex-1 items-center justify-between gap-2 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6" style={{ background: e.bg }}>
+              <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key === 'puzzlecrime') countPromo('banner_click', 'home-web'); }} className="group relative flex min-h-[98px] flex-1 items-center justify-between gap-2 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6" style={{ background: e.bg }}>
                 <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
                 <span className="relative min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.16em] lg:text-[10.5px]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
