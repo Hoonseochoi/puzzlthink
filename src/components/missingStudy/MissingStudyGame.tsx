@@ -1,9 +1,10 @@
 "use client";
 
 // 「사라진 퍼즐 작가의 서재」 — PUZZLTHINK ORIGINAL, a single-player mystery / escape episode.
-// Flow: the letter → the study door (code) → look around the study → the book safe → the phone (pattern = 슬리더링크)
-// → apps, the hidden album (노노그램), the secure folder (컬러 잇기), parking and map (codes from evidence) → 신고 →
-// one of three endings. The server (ms_* RPCs) checks every code and sends what each lock reveals; the browser
+// Flow: the letter → the study door (code) → look around the study (side puzzles: the laptop, page 99, the floor safe
+// under the rug) → the book safe → the phone (pattern = 슬리더링크) → apps, the hidden album (노노그램), the secure
+// folder (컬러 잇기), the scrap folder (스타배틀), parking and map (codes from evidence), the sea house's door (비나이로)
+// → 유서 감정 → 결정적 증거 → 신고 → one of five endings. The server (ms_* RPCs) checks every code and sends what each lock reveals; the browser
 // keeps what the player looked at and pinned (localStorage) and the run id, so a reload resumes.
 import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -16,7 +17,7 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import { useWallet, walletChanged } from '@/lib/pieceWallet';
 import type { CharId, Clue, HintTarget, LockId, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msFound, msHint, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msFound, msHint, msPeek, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
 import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
@@ -28,7 +29,7 @@ type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
 /** The 결정적 증거 deduction (its id only: the card itself comes from the server). */
 const DECISIVE = 'd-ghostwriter';
 type Layer = 'zoom' | 'clue' | 'hint' | 'app' | 'menu' | 'ranking' | 'report';
-const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault'];
+const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault', 'puzzlthink:missing-study:seadoor', 'puzzlthink:missing-study:stars'];
 
 /** A run worth asking about: something solved, found or combined, or more than a minute played. */
 const hasProgress = (s: MsState) => s.solved.length > 0 || s.found.length > 0 || (s.deductions?.length ?? 0) > 0 || s.active_ms > 60_000;
@@ -252,7 +253,7 @@ export default function MissingStudyGame() {
       window.setTimeout(() => { toast({ text: `${data.reveal?.toast ?? `${LOCK[lock].title} 열림`} · 돋보기 +1` }); play('token'); }, 500);
       if (data.reveal?.grant?.length) window.setTimeout(() => collect(data.reveal!.grant!), 1300);
       // side puzzles in the study and the 유서 감정 hand their card over at once (the phone's apps collect when a screen is shown)
-      if (lock === 'laptop' || lock === 'proof99' || lock === 'forgery') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
+      if (lock === 'laptop' || lock === 'proof99' || lock === 'forgery' || lock === 'floor') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
       if (lock === 'lockbox') window.setTimeout(() => { closeLayer('zoom'); setTab('phone'); }, 1500);
     }
     return 'open';
@@ -277,6 +278,27 @@ export default function MissingStudyGame() {
     play('clue');
     setSt((p) => (p ? { ...p, tokens: data.tokens, hints: { ...p.hints, [hintFor]: data.texts ?? [] } } : p));
     if (pay === 'piece') walletChanged();
+  };
+
+  // ── 타임라인 conclusions: covered until the player pays a hint (server: ms_peek) ──────────────────────────────────
+  const [peeks, setPeeks] = useState<string[]>([]);
+  const peekRun = st?.run;
+  useEffect(() => {
+    if (!peekRun) return;
+    let live = true;
+    void msPeek(peekRun, null).then(({ data }) => { if (live && data?.ok) setPeeks(data.peeks); });
+    return () => { live = false; };
+  }, [peekRun]);
+  const buyPeek = async (id: string, pay: 'token' | 'piece'): Promise<string | null> => {
+    if (!st) return '다시 시도해 주세요';
+    const { data } = await msPeek(st.run, id, pay);
+    if (!data) return '다시 시도해 주세요';
+    if (Array.isArray(data.peeks)) setPeeks(data.peeks);
+    setSt((p) => (p ? { ...p, tokens: data.tokens ?? p.tokens } : p));
+    if (!data.ok) return ({ tokens: '돋보기가 모자라요', funds: '피스가 모자라요', signin: '로그인하면 피스로 볼 수 있어요', done: '이미 끝난 사건이에요' } as Record<string, string>)[data.error as string] ?? '다시 시도해 주세요';
+    play('clue');
+    if (pay === 'piece') walletChanged();
+    return null;
   };
 
   // ── Report and ending ────────────────────────────────────────────────────────────────────────────────────────
@@ -308,7 +330,7 @@ export default function MissingStudyGame() {
 
   // ── Where the player is and what to do next ────────────────────────────────────────────────────────────────
   const stage: 'loading' | 'intro' | 'door' | 'play' = !st ? 'loading' : !save.letter && !solved.has('door') ? 'intro' : !solved.has('door') ? 'door' : 'play';
-  const phoneLocks: LockId[] = ['album', 'vault', 'parking', 'map'];
+  const phoneLocks: LockId[] = ['album', 'vault', 'parking', 'map', 'scrap'];
   const goal = (() => {
     if (!st) return '';
     if (st.finished) return '사건 종결';
@@ -316,7 +338,7 @@ export default function MissingStudyGame() {
     if (!solved.has('lockbox')) return '작가의 휴대폰을 찾으세요';
     if (!solved.has('phone')) return '휴대폰 잠금 패턴을 푸세요';
     const left = phoneLocks.filter((l) => !solved.has(l));
-    if (left.length) return `휴대폰 속 잠긴 곳을 여세요 (${4 - left.length}/4)`;
+    if (left.length) return `휴대폰 속 잠긴 곳을 여세요 (${phoneLocks.length - left.length}/${phoneLocks.length})`;
     if (!solved.has('forgery')) return '결정적 증거를 찾으세요 · 그 유서, 정말 작가가 썼을까';
     if (!decisive) return '결정적 증거를 찾으세요 · 유서를 쓴 손은 누구의 것인가';
     return '범인을 밝혀 신고하세요';
@@ -387,7 +409,8 @@ export default function MissingStudyGame() {
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine}
+              peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
           : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />

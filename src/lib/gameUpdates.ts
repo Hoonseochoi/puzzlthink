@@ -1,4 +1,4 @@
-import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -28,6 +28,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   missing_study: {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
+      {
+        date: '11/30', icon: History,
+        ko: { title: '사건 노트에 「타임라인」 탭', desc: '모은 단서에 적힌 시각을 날짜별로 한 줄에 모아 보여 줘요. 같은 시각의 기록은 나란히 묶이고, 사람을 고르면 그 사람의 움직임만 따라갈 수 있어요. 추리의 결론은 가려 두니 직접 맞혀 보세요. 돋보기 1개(힌트 1회)로 열어 볼 수 있어요.' },
+        en: { title: 'A Timeline tab in the case notebook', desc: 'The times written on your clues line up by day. Records from the same minute sit together, and picking a person shows only their movements. Deduction conclusions stay covered for you to work out; one magnifier (one hint) uncovers one.' },
+      },
+      {
+        date: '11/29', icon: Sparkles,
+        ko: { title: '새 이야기 · 새 단서 · 새 퍼즐', desc: '사건의 뒷이야기가 훨씬 깊어졌어요. 서재에 살펴볼 곳 두 곳, 휴대폰에 새 앱 네 개, 별 놓기와 흑백 타일 퍼즐이 생겼고 모든 단서에 시각이 붙어요. 헷갈리게 하는 단서도 많아졌으니, 다 모으지 않아도 돼요. 이야기가 바뀌어서 진행 기록은 처음부터 다시 시작해요.' },
+        en: { title: 'A new story, new clues, new puzzles', desc: 'The case runs much deeper now: two new spots in the study, four new phone apps, star and black-and-white tile puzzles, and a time on every clue. More clues mislead you, so you need not collect them all. The story changed, so play starts again from the beginning.' },
+      },
       {
         date: '11/29', icon: History,
         ko: { title: '다른 기기에서 이어 해도 단서가 돌아와요', desc: '다른 폰이나 브라우저에서 이어 하면 조합 단서만 남던 문제를 고쳤어요. 이제 자물쇠로 얻은 단서와 보너스 단서도 다시 채워져요. 서재에서 살펴 얻은 단서는 다시 한 번 살펴보면 돌아와요.' },
@@ -453,6 +463,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '11/29', icon: Wrench,
+        ko: { title: '앱을 내렸다 와도 기록이 인정돼요', desc: '폰에서 챌린지 도중 다른 앱으로 갔다 오면, 서버 시계가 멈추지 않아 풀고 나서 「기록 미인정」이 뜨는 경우가 있었어요. 이제 나가는 순간 서버 시계도 확실히 멈춰요.' },
+        en: { title: 'Breaks on your phone no longer void a clear', desc: "Leaving for another app mid-challenge on a phone could leave the server's clock running, so the clear was not counted. The server's clock now stops the moment you leave." },
+      },
+      {
+        date: '11/29', icon: Save,
+        ko: { title: '챌린지를 저장하고 이어서 풀 수 있어요', desc: '풀던 중에 다른 앱으로 가거나 화면을 끄면 시간이 멈추고 판이 저장돼요. 다시 들어와 「이어하기」를 누르면 멈춘 시간부터 계속돼요. 화면을 벗어났다고 기록이 인정되지 않는 규칙은 없앴어요.' },
+        en: { title: 'Save a challenge and pick it up later', desc: 'Leave for another app or turn the screen off mid-board and the clock stops with your board saved. Come back and tap Resume to carry on from where the clock stopped. Leaving the board no longer voids a record.' },
+      },
       {
         date: '11/29', icon: ShieldCheck,
         ko: { title: '챌린지 기록 검사가 더 꼼꼼해졌어요', desc: '새로운 맵·맵 뺏기 기록은 이제 수를 둔 간격까지 확인해요. 직접 푼 판은 전처럼 그대로 인정돼요. 잘못 걸렸다면 결과 화면의 「오류 제보하기」로 알려 주세요.' },

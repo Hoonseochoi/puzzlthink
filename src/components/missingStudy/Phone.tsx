@@ -2,20 +2,21 @@
 
 // The author's phone: a made-up OS ("고래 OS") with its own lock screen, home screen and apps. Nothing here copies
 // a real phone or app: 톡톡 is a teal messenger, 피드 an orange photo journal with stamp-shaped stories, 바로주차 a
-// blue parking pass. Apps open with a zoom from their icon; the back chevron (and the system back) returns home.
+// blue parking pass, 소리함 a voice recorder, 물때표 a tide table, 스크랩 a saved-pages folder, 바다문 a door-lock app.
+// Apps open with a zoom from their icon; the back chevron (and the system back) returns home.
 import { Pic, SCENE } from './Art';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BatteryFull, Car, CarTaxiFront, ChevronLeft, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, NotebookPen, Pin, Play, Signal, Wifi } from 'lucide-react';
+import { BatteryFull, Car, CarTaxiFront, ChevronLeft, DoorClosed, DoorOpen, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Pin, Play, Signal, Waves, Wifi } from 'lucide-react';
 import type { CharId, ChatRoom, FeedPost, HintTarget, LockId, PhoneData, Reveal } from '@/lib/missingStudy/types';
 import { CHAR, LOCK } from '@/lib/missingStudy/episode1';
 import { Portrait } from './Characters';
 import { PhotoArt } from './PhotoArt';
 import { Bubble, MiniMap } from './ClueCard';
 import { CodeLock, type LockFeedback } from './Locks';
-import { ColorLinkVault, NonogramMemo, SlitherLock } from './Puzzles';
+import { BinairoDoor, ColorLinkVault, NonogramMemo, SlitherLock, StarScrap } from './Puzzles';
 import { play } from '@/lib/missingStudy/sfx';
 
-export type AppId = 'talk' | 'feed' | 'sms' | 'photos' | 'memo' | 'map' | 'health' | 'parking' | 'taxi' | 'vault';
+export type AppId = 'talk' | 'feed' | 'sms' | 'photos' | 'memo' | 'map' | 'health' | 'parking' | 'taxi' | 'vault' | 'voice' | 'tide' | 'scrap' | 'seadoor';
 type Ctx = {
   phone: PhoneData;
   reveals: Partial<Record<LockId, Reveal>>;
@@ -37,6 +38,10 @@ const APPS: { id: AppId; name: string; color: string; icon: ReactNode; lock?: Lo
   { id: 'parking', name: '바로주차', color: 'linear-gradient(140deg,#5aa2ff,#2f62d8)', icon: <span className="text-[24px] font-black">P</span>, lock: 'parking' },
   { id: 'taxi', name: '택시', color: 'linear-gradient(140deg,#ffd75a,#f0a91a)', icon: <CarTaxiFront size={25} className="text-[#3a2a06]" strokeWidth={2.4} /> },
   { id: 'vault', name: '보안 폴더', color: 'linear-gradient(140deg,#4a4f66,#23263a)', icon: <FolderLock size={24} strokeWidth={2.2} />, lock: 'vault' },
+  { id: 'voice', name: '소리함', color: 'linear-gradient(140deg,#8f74ff,#5639c9)', icon: <Mic size={24} strokeWidth={2.4} /> },
+  { id: 'tide', name: '물때표', color: 'linear-gradient(140deg,#5fd0e6,#2a7fb0)', icon: <Waves size={25} strokeWidth={2.4} /> },
+  { id: 'scrap', name: '스크랩', color: 'linear-gradient(140deg,#f2ede2,#cfc6b4)', icon: <Newspaper size={24} className="text-[#3a3228]" strokeWidth={2.4} />, lock: 'scrap' },
+  { id: 'seadoor', name: '바다문', color: 'linear-gradient(140deg,#2b4a63,#0f2436)', icon: <DoorClosed size={24} className="text-[#ffd98a]" strokeWidth={2.3} />, lock: 'seadoor' },
 ];
 
 function StatusBar({ dark = true }: { dark?: boolean }) {
@@ -87,7 +92,7 @@ function LockScreen({ onCode }: { onCode: (code: string) => void }) {
       <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto">
         <StatusBar />
         <div className="mt-3 text-center text-white">
-          <p className="text-[13px] font-bold text-white/70">11월 16일 일요일</p>
+          <p className="text-[13px] font-bold text-white/70">11월 16일 월요일</p>
           <p className="font-mono text-[52px] font-black leading-none tracking-tight">16:42</p>
         </div>
         <div className="mx-4 mt-3 space-y-1.5">
@@ -115,7 +120,7 @@ function Home({ ctx, open }: { ctx: Ctx; open: (a: AppId) => void }) {
       <div className="relative z-10 flex min-h-0 flex-1 flex-col">
         <StatusBar />
         <div className="mx-4 mt-2 rounded-3xl bg-white/12 p-3 text-white backdrop-blur-md">
-          <p className="text-[11px] font-bold text-white/65">11월 16일 일요일 · 솔밭동 🌧 9°</p>
+          <p className="text-[11px] font-bold text-white/65">11월 16일 월요일 · 솔밭동 🌧 9°</p>
           <p className="mt-0.5 text-[14px] font-black">『마지막 퍼즐』 출간까지 D-1</p>
         </div>
         <div className="grid grid-cols-4 gap-x-2 gap-y-4 px-4 pt-5">
@@ -146,7 +151,7 @@ function AppFrame({ app, ctx, onHome }: { app: AppId; ctx: Ctx; onHome: () => vo
   const meta = APPS.find((a) => a.id === app)!;
   const [sub, setSub] = useState<string | null>(null); // AppFrame is keyed by app, so a new app starts at its list
   const lock = meta.lock && !ctx.solved.has(meta.lock) ? meta.lock : null;
-  const light = app !== 'vault';
+  const light = app !== 'vault' && app !== 'voice';
   const back = () => { if (sub) { setSub(null); play('tap'); } else onHome(); };
   return (
     <div className={`ms-app-in relative flex min-h-0 flex-1 flex-col ${light ? 'bg-[#f6f3ee] text-[#1d1d22]' : 'bg-[#151826] text-white'}`}>
@@ -158,7 +163,7 @@ function AppFrame({ app, ctx, onHome }: { app: AppId; ctx: Ctx; onHome: () => vo
           className={`mr-1 flex h-9 items-center gap-1 rounded-full px-3 text-[12px] font-black ${light ? 'bg-[#e0a43a]/20 text-[#8a5c12]' : 'bg-white/10 text-[#ffd56a]'}`}><Lightbulb size={14} />힌트</button>}
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        {lock && lock !== 'vault' ? <LockedApp lock={lock} ctx={ctx} dark={false} /> : <AppBody app={app} ctx={ctx} sub={sub} setSub={setSub} />}
+        {lock && lock !== 'vault' && lock !== 'scrap' && lock !== 'seadoor' ? <LockedApp lock={lock} ctx={ctx} dark={false} /> : <AppBody app={app} ctx={ctx} sub={sub} setSub={setSub} />}
       </div>
     </div>
   );
@@ -170,6 +175,8 @@ function subTitle(app: AppId, sub: string, phone: PhoneData) {
   if (app === 'memo') return phone.memos.find((m) => m.id === sub)?.title ?? '';
   if (app === 'photos') return sub === 'hidden' ? '숨긴 앨범' : '사진';
   if (app === 'feed') return '게시물';
+  if (app === 'voice') return phone.voice?.find((v) => v.id === sub)?.title ?? '';
+  if (app === 'scrap') return '저장한 글';
   return '';
 }
 
@@ -238,7 +245,7 @@ function AppBody({ app, ctx, sub, setSub }: { app: AppId; ctx: Ctx; sub: string 
             <span className="text-[11px] font-bold text-black/50">{d.d}</span></div>)}</div>
         </div>
         <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-          <p className="text-[13px] font-black">11/14 (금) 시간대별</p>
+          <p className="text-[13px] font-black">11/14 (토) 시간대별</p>
           <div className="mt-2 flex h-16 items-end gap-[3px]">{h.hours.slice(0, 12).map((v, i) => <div key={i} className="flex-1 rounded-t-sm" style={{ height: `${Math.max(2, v * 6)}px`, background: i >= 6 && i <= 8 ? '#d0473f' : '#ffc0cc' }} />)}</div>
           <div className="mt-1 flex justify-between text-[10px] font-bold text-black/40"><span>0시</span><span>6시</span><span>12시</span></div>
           <ul className="mt-3 space-y-1.5">{h.notes.map((n) => <li key={n.t} className={`flex gap-2 text-[12.5px] ${n.clue ? 'font-black text-[#d0473f]' : 'text-black/70'}`}><span className="w-[104px] shrink-0 font-mono text-[11px]">{n.t}</span>{n.text}</li>)}</ul>
@@ -269,6 +276,10 @@ function AppBody({ app, ctx, sub, setSub }: { app: AppId; ctx: Ctx; sub: string 
       </div>)}
     </div></Seen>;
     case 'vault': return <Vault ctx={ctx} />;
+    case 'voice': return <Voice ctx={ctx} sub={sub} setSub={setSub} />;
+    case 'tide': return <Tide ctx={ctx} />;
+    case 'scrap': return <ScrapApp ctx={ctx} sub={sub} setSub={setSub} />;
+    case 'seadoor': return <SeaDoor ctx={ctx} />;
   }
 }
 
@@ -432,6 +443,102 @@ function Vault({ ctx }: { ctx: Ctx }) {
       </div>
     </div>
   );
+}
+
+/** 소리함: recordings as transcripts. A [bracket] line is a sound, not a word. */
+function Voice({ ctx, sub, setSub }: { ctx: Ctx; sub: string | null; setSub: (s: string | null) => void }) {
+  const memos = ctx.phone.voice ?? [];
+  const m = memos.find((x) => x.id === sub);
+  if (m) return <Seen ids={[m.clue]} collect={ctx.collect}><div className="min-h-full bg-[#171326] px-4 pb-6 pt-2 text-white">
+    <div className="rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
+      <p className="font-mono text-[11px] font-black text-[#a993ff]">{m.t} · {m.len}</p>
+      <svg viewBox="0 0 120 22" className="mt-2 h-9 w-full" aria-hidden>{Array.from({ length: 60 }, (_, i) => { const h = 2 + ((i * 53 + m.id.length * 7) % 17); return <rect key={i} x={i * 2} y={11 - h / 2} width="1.1" height={h} rx=".5" fill="#a993ff" className="ms-blink" style={{ animationDelay: `${(i % 12) * 0.08}s` }} opacity={0.4 + ((i * 7) % 6) / 10} />; })}</svg>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/15"><div className="h-full w-full origin-left rounded-full bg-[#a993ff] ms-fade-up" /></div>
+    </div>
+    <p className="mt-4 px-1 text-[11px] font-black tracking-widest text-white/40">받아쓰기</p>
+    <ol className="mt-2 space-y-2">{m.lines.map((l, i) => <li key={i} className="ms-fade-up flex gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/5" style={{ animationDelay: `${i * 0.12}s` }}>
+      <span className="w-12 shrink-0 font-mono text-[11.5px] font-black text-[#a993ff]">{l.t}</span>
+      <span className={`text-[13.5px] leading-snug ${l.text.startsWith('[') && !l.text.includes('"') ? 'italic text-white/55' : 'font-bold'}`}>{l.text}</span>
+    </li>)}</ol>
+  </div></Seen>;
+  return <div className="min-h-full bg-[#171326] p-3 text-white">
+    <p className="px-1 pb-2 text-[12px] font-bold text-white/45">녹음 {memos.length}개</p>
+    <ul className="space-y-2">{memos.map((x) => <li key={x.id}><button type="button" onClick={() => { setSub(x.id); play('tap'); }} className="ms-press flex w-full items-center gap-3 rounded-2xl bg-white/5 p-3.5 text-left ring-1 ring-white/10">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#5639c9]"><Play size={16} fill="#fff" /></span>
+      <span className="min-w-0 flex-1"><b className="block truncate text-[14.5px]">{x.title}</b><span className="text-[11.5px] text-white/50">{x.t} · {x.len}</span></span>
+    </button></li>)}</ul>
+  </div>;
+}
+
+/** 물때표: high tides of one shore, with the line where the rock path goes under. */
+function Tide({ ctx }: { ctx: Ctx }) {
+  const d = ctx.phone.tide;
+  if (!d) return null;
+  const max = Math.max(...d.rows.map((r) => r.cm)), min = Math.min(...d.rows.map((r) => r.cm)) - 40;
+  const line = 690;
+  return <Seen ids={[d.clue]} collect={ctx.collect}><div className="min-h-full bg-[#eaf6fb] p-3">
+    <div className="rounded-3xl bg-gradient-to-b from-[#2a7fb0] to-[#1d5f86] p-4 text-white shadow-lg">
+      <p className="text-[11px] font-black tracking-widest text-white/70">물때표 · {d.place}</p>
+      <p className="mt-0.5 text-[18px] font-black">만조 시각과 높이</p>
+      <div className="relative mt-3 flex h-28 items-end gap-1.5">
+        <span className="absolute inset-x-0 z-10 border-t-2 border-dashed border-[#ffd98a]" style={{ bottom: `${((line - min) / (max - min)) * 100}%` }}><span className="absolute -top-[9px] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1d5f86] px-2 text-[9.5px] font-black text-[#ffd98a] ring-1 ring-[#ffd98a]/60">갯바위 길 690cm</span></span>
+        {d.rows.map((r) => <div key={r.d} className="flex h-full flex-1 flex-col items-center justify-end">
+          <div className={`w-full rounded-t-md ${r.cm >= line ? 'bg-[#ffd98a]' : 'bg-white/55'}`} style={{ height: `${Math.max(6, ((r.cm - min) / (max - min)) * 100)}%` }} />
+        </div>)}
+      </div>
+    </div>
+    <ul className="mt-3 space-y-1.5">{d.rows.map((r) => <li key={r.d} className={`flex items-center gap-3 rounded-2xl p-3 ${r.hi ? 'bg-white ring-2 ring-[#2a7fb0]/50' : 'bg-white/70 ring-1 ring-black/5'}`}>
+      <span className="w-[78px] shrink-0 font-mono text-[12px] font-black text-[#2a7fb0]">{r.d}</span>
+      <span className="font-mono text-[14px] font-black">{r.t}</span>
+      <span className={`ml-auto text-right text-[12.5px] font-black ${r.cm >= line ? 'text-[#b8292c]' : 'text-black/55'}`}>{r.cm}cm{r.note && <span className="block text-[10.5px] font-bold text-black/45">{r.note}</span>}</span>
+    </li>)}</ul>
+    {d.notes.map((n) => <p key={n} className="mt-2 rounded-2xl bg-[#fff7e0] p-3 text-[12px] font-bold leading-relaxed text-[#6a4c10] ring-1 ring-[#e0a43a]/30">{n}</p>)}
+  </div></Seen>;
+}
+
+/** 스크랩: locked with a star battle until solved; then the saved pages. */
+function ScrapApp({ ctx, sub, setSub }: { ctx: Ctx; sub: string | null; setSub: (s: string | null) => void }) {
+  const items = ctx.reveals.scrap?.scraps;
+  if (!ctx.solved.has('scrap') || !items) return <div className="flex min-h-full flex-col gap-3 bg-[#20243a] px-4 py-5 text-white">
+    <p className="text-center text-[15px] font-black">스크랩 · 잠김</p>
+    <p className="text-center text-[12px] font-bold text-white/60">{LOCK.scrap.prompt}</p>
+    <StarScrap onSolved={(code) => { void ctx.tryLock('scrap', code); }} />
+  </div>;
+  const page = items.find((x) => x.id === sub);
+  if (page) return <Seen ids={[page.clue]} collect={ctx.collect}><article className="min-h-full bg-[#f3efe6] px-5 pb-8 pt-4 font-serif text-[#2b2620]">
+    <p className="font-sans text-[11px] font-black tracking-wide text-black/45">{page.src} · {page.t}</p>
+    <h3 className="mt-2 border-b-2 border-[#2b2620] pb-2 text-[20px] font-black leading-snug">{page.title}</h3>
+    {page.body.map((b, i) => <p key={i} className={`mt-3 text-[14.5px] leading-7 ${b.startsWith('[') || b.startsWith('(') ? 'font-sans text-[12.5px] font-bold text-black/50' : ''}`}>{b}</p>)}
+  </article></Seen>;
+  return <ul className="divide-y divide-black/5 bg-[#f6f3ee]">{items.map((x) => <li key={x.id}><button type="button" onClick={() => { setSub(x.id); play('flip'); }} className="flex w-full items-start gap-3 px-4 py-3.5 text-left active:bg-black/5">
+    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e9e3d6] text-[#3a3228]"><Newspaper size={18} /></span>
+    <span className="min-w-0 flex-1"><b className="line-clamp-2 text-[14px] leading-snug">{x.title}</b><span className="text-[11.5px] text-black/45">{x.src} · {x.t}</span></span>
+  </button></li>)}</ul>;
+}
+
+/** 바다문: the sea house's door lock. Locked behind a binairo; then the slots and the entry log. */
+function SeaDoor({ ctx }: { ctx: Ctx }) {
+  const door = ctx.reveals.seadoor?.door;
+  if (!ctx.solved.has('seadoor') || !door) return <div className="flex min-h-full flex-col gap-3 bg-[#0f2436] px-4 py-5 text-white">
+    <p className="text-center text-[15px] font-black">바다문 · 해송리 바다 집</p>
+    <p className="text-center text-[12px] font-bold text-white/60">{LOCK.seadoor.prompt}</p>
+    <BinairoDoor onSolved={(code) => { void ctx.tryLock('seadoor', code); }} />
+  </div>;
+  return <Seen ids={[door.clue]} collect={ctx.collect}><div className="min-h-full bg-[#eef3f7] p-3">
+    <div className="rounded-3xl bg-[#0f2436] p-4 text-white shadow-lg">
+      <p className="text-[11px] font-black tracking-widest text-[#ffd98a]">바다문 · 도어락</p>
+      <p className="mt-0.5 text-[19px] font-black">{door.house}</p>
+      <ul className="mt-2 space-y-0.5">{door.slots.map((x) => <li key={x} className="text-[12px] font-bold text-white/70">{x}</li>)}</ul>
+    </div>
+    <ol className="relative mt-4 space-y-2 pl-6 before:absolute before:bottom-3 before:left-[9px] before:top-3 before:w-0.5 before:bg-[#0f2436]/20">
+      {door.events.map((e) => <li key={e.t + e.kind} className={`relative flex items-center gap-2 rounded-2xl p-3 shadow-sm ring-1 ring-black/5 ${e.kind === 'now' ? 'bg-[#fff0ec] ring-2 ring-[#d0473f]/40' : 'bg-white'}`}>
+        <span className={`absolute -left-[22px] top-4 h-3.5 w-3.5 rounded-full ring-4 ring-[#eef3f7] ${e.kind === 'open' ? 'bg-[#35c46a]' : e.kind === 'lock' ? 'bg-[#2b4a63]' : 'bg-[#d0473f] ms-blink'}`} />
+        {e.kind === 'open' ? <DoorOpen size={17} className="shrink-0 text-[#2f9e6a]" /> : <DoorClosed size={17} className="shrink-0 text-[#2b4a63]" />}
+        <span className="w-[92px] shrink-0 whitespace-nowrap font-mono text-[12px] font-black text-[#2b4a63]">{e.t}</span>
+        <span className="text-[13.5px] font-black">{e.kind === 'open' ? '열림' : e.kind === 'lock' ? '잠김' : ''} <span className="font-bold text-black/55">· {e.who}</span></span>
+      </li>)}
+    </ol>
+  </div></Seen>;
 }
 
 export type PhoneCtx = Ctx;

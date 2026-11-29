@@ -9,6 +9,7 @@ import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
 import { ClueFace, ClueTile } from './ClueCard';
+import { type Peek, Timeline } from './Timeline';
 import { SeasideArt, SceneBg } from './Scenes';
 import { Pic, SCENE } from './Art';
 import { PhotoArt } from './PhotoArt';
@@ -28,7 +29,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
         <span className="absolute right-3 top-3 rotate-[8deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[11px] font-black text-[#b8292c]">실종</span>
         <p className="font-mono text-[11px] font-black tracking-[0.18em] text-[#3a2a14]/70">사건 파일 No.01</p>
         <p className="mt-0.5 text-[19px] font-black">사라진 퍼즐 작가</p>
-        <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14 06:00 · 신고자: 관리인</p>
+        <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14(토) 06:00 · 신고자: 관리인</p>
       </div>
       <p className="relative text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80 [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
       {!open ? (
@@ -79,12 +80,14 @@ export function DoorScene({ children }: { children: ReactNode }) {
 // ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
-export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombine, canReport, onReport }: {
+export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombine, canReport, onReport, peek }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; combinable?: string[]; onOpen: (id: string) => void;
+  /** 타임라인: which deduction conclusions are uncovered, and paying a hint to uncover one. */
+  peek?: Peek;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
-  const [tab, setTab] = useState<'cards' | 'combo' | 'board'>('cards');
+  const [tab, setTab] = useState<'cards' | 'time' | 'combo' | 'board'>('cards');
   const [linking, setLinking] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -111,11 +114,12 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
     <ClueTile clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} combinable={combinable.includes(c.id)} onOpen={tap} />
     {picking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
   </div>;
-  const TABS = { cards: `단서 ${clues.length}`, combo: `조합 ${made.length}`, board: '용의자 보드' } as const;
+  // four tabs on a 360px phone: short labels (the board reads 용의자), 타임라인 right after the cards it is built from
+  const TABS = { cards: `단서 ${clues.length}`, time: '타임라인', combo: `조합 ${made.length}`, board: '용의자' } as const;
   return (
     <div className="flex h-full flex-col">
       <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
-        {(['cards', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); } play('tap'); }} className={`flex flex-1 items-center justify-center gap-1 rounded-xl py-2.5 text-[13.5px] font-black transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} />}{TABS[t]}</button>)}
+        {(['cards', 'time', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); } play('tap'); }} aria-pressed={tab === t} className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-0.5 py-2.5 text-[13px] font-black tracking-tight transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'time' && <Clock size={13} strokeWidth={2.8} className="shrink-0" />}{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} className="shrink-0" />}{TABS[t]}</button>)}
       </div>
       <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${bar ? 'pb-[260px]' : 'pb-28'}`}>
         {tab === 'cards' ? (
@@ -127,6 +131,8 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
             <div className="grid grid-cols-2 gap-2.5">{clues.map((c) => tile(c, () => (linking ? pick(c.id) : onOpen(c.id))))}</div>
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
+        ) : tab === 'time' ? (
+          <Timeline clues={clues} fresh={fresh} onOpen={onOpen} peek={peek} />
         ) : tab === 'combo' ? (
           <div className="space-y-5">
             <section>
@@ -250,7 +256,7 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', laptop: '노트북 ☆', proof99: '99번 ◇', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;

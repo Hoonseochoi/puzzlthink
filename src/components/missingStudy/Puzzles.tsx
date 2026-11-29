@@ -1,13 +1,16 @@
 "use client";
 
-// The three puzzle locks, built on the site's engines (slitherlink, nonogram, colorlink) with boards sized for a
-// thumb: 슬리더링크 on the phone's lock-screen dots (drag dot to dot like an unlock pattern, or tap an edge),
-// 노노그램 8×8 in a memo, 컬러 잇기 6×6 in the secure folder (drag from a stone).
+// The puzzle locks, built on the site's engines with boards sized for a thumb: 슬리더링크 on the phone's lock-screen
+// dots (drag dot to dot like an unlock pattern, or tap an edge), 노노그램 8×8 in a memo, 컬러 잇기 6×6 in the secure
+// folder (drag from a stone), 비나이로 6×6 on the sea house's door-lock app and 스타배틀 6×6 on the scrap folder
+// (tap a cell to cycle it). The last two send the filled board as their code; the server keeps the answer.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { geometry as sGeometry, cellCount, edgeAt } from '@/lib/slitherlink';
 import { doneLines, isSolved as nonoSolved } from '@/lib/nonogram';
 import { edgeBetween, geometry as cGeometry, isSolved as clSolved } from '@/lib/colorlink';
-import { ALBUM_NONOGRAM, PHONE_SLITHER, VAULT_COLORLINK, VAULT_COLORS } from '@/lib/missingStudy/puzzles';
+import { conflicts as binConflicts, isSolved as binSolved } from '@/lib/binairo';
+import { STAR_TINTS, conflicts as starConflicts, doneSets as starDone, isSolved as starSolved } from '@/lib/starbattle';
+import { ALBUM_NONOGRAM, PHONE_SLITHER, SCRAP_STARS, SEADOOR_BINAIRO, VAULT_COLORLINK, VAULT_COLORS } from '@/lib/missingStudy/puzzles';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 
 // ── 휴대폰 잠금: slitherlink ─────────────────────────────────────────────────────────────────────────────────────
@@ -311,6 +314,94 @@ export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Re
         </svg>
       </div>
       <p className="mt-2 text-center text-[11px] text-white/55">{solved ? '모든 선이 이어졌다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</p>
+    </div>
+  );
+}
+
+// ── 바다문: binairo 6×6 ─────────────────────────────────────────────────────────────────────────────────────────
+
+/** Cells kept in this browser (a reload or another visit keeps the work), started from the board's givens. */
+function useCells(key: string, start: number[]) {
+  const [cells, setCells] = useState<number[]>(() => {
+    try { const s = JSON.parse(localStorage.getItem(key) ?? 'null'); if (Array.isArray(s) && s.length === start.length) return s; } catch { /* fresh */ }
+    return [...start];
+  });
+  const save = (next: number[]) => { setCells(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ignore */ } };
+  return [cells, save] as const;
+}
+
+export function BinairoDoor({ onSolved }: { onSolved: (code: string) => void }) {
+  const { size: n, givens, signs } = SEADOOR_BINAIRO;
+  const p = { size: n, givens, signs };
+  const [cells, save] = useCells('puzzlthink:missing-study:seadoor', givens);
+  const bad = useMemo(() => binConflicts(p, cells), [cells]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [done, setDone] = useState(false);
+  const tap = (i: number) => {
+    if (done || givens[i]) return;
+    const next = [...cells]; next[i] = (next[i] + 1) % 3;
+    play(next[i] ? 'type' : 'tap'); buzz(6);
+    save(next);
+    if (binSolved(p, next)) { setDone(true); play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(next.join('')), 650); }
+  };
+  const filled = cells.filter(Boolean).length;
+  return (
+    <div className="select-none">
+      <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-2xl bg-[#3a3f52] p-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,.5)] ring-1 ring-white/15">
+        <div className="relative grid h-full w-full gap-1" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, gridTemplateRows: `repeat(${n}, 1fr)` }}>
+          {cells.map((v, i) => <button key={i} type="button" onClick={() => tap(i)} aria-label={`${Math.floor(i / n) + 1}행 ${(i % n) + 1}열 ${v === 1 ? '검은색' : v === 2 ? '흰색' : '빈칸'}`}
+            className={`relative flex items-center justify-center rounded-lg transition active:scale-95 ${givens[i] ? '' : 'ring-1 ring-white/10'} ${done ? 'ms-pop' : ''}`}
+            style={{ background: v === 1 ? 'linear-gradient(150deg,#3b3b44,#111116)' : v === 2 ? 'linear-gradient(150deg,#ffffff,#d9d6cf)' : '#2a2e3d' }}>
+            {givens[i] ? <span className={`h-1.5 w-1.5 rounded-full ${v === 1 ? 'bg-white/45' : 'bg-black/30'}`} /> : null}
+            {bad.has(i) && <span className="absolute inset-0 rounded-lg ring-2 ring-[#ff6b6b]" />}
+          </button>)}
+          {signs.map((sg, k) => {
+            const r = Math.floor(sg.a / n), c = sg.a % n, across = sg.b === sg.a + 1;
+            const x = across ? ((c + 1) / n) * 100 : ((c + 0.5) / n) * 100, y = across ? ((r + 0.5) / n) * 100 : ((r + 1) / n) * 100;
+            return <span key={k} className="pointer-events-none absolute flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#e0a43a] text-[12px] font-black leading-none text-[#2b2118] shadow ring-1 ring-black/30" style={{ left: `${x}%`, top: `${y}%` }}>{sg.same ? '=' : '×'}</span>;
+          })}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-center gap-2 text-[11px] font-bold text-white/60">
+        <span>{done ? '문이 풀렸다.' : `칸을 누를 때마다 ● → ○ → 빈칸 · ${filled}/${n * n}`}</span>
+        {!done && <button type="button" onClick={() => { save([...givens]); play('whoosh'); }} className="rounded-full border border-white/20 px-2.5 py-1 font-black text-white/75 active:scale-95">지우기</button>}
+      </div>
+    </div>
+  );
+}
+
+// ── 스크랩: star battle 6×6 ─────────────────────────────────────────────────────────────────────────────────────
+
+export function StarScrap({ onSolved }: { onSolved: (code: string) => void }) {
+  const { size: n, regions } = SCRAP_STARS;
+  const p = { id: 0, size: n, regions };
+  const [cells, save] = useCells('puzzlthink:missing-study:stars', new Array<number>(n * n).fill(0));
+  const bad = useMemo(() => starConflicts(p, cells), [cells]); // eslint-disable-line react-hooks/exhaustive-deps
+  const sets = useMemo(() => starDone(p, cells), [cells]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [done, setDone] = useState(false);
+  const tap = (i: number) => {
+    if (done) return;
+    const next = [...cells]; next[i] = (next[i] + 1) % 3;
+    play(next[i] === 1 ? 'clue' : 'tap'); buzz(6);
+    save(next);
+    if (starSolved(p, next)) { setDone(true); play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(next.map((v) => (v === 1 ? '1' : '0')).join('')), 650); }
+  };
+  const edge = (i: number, j: number) => j < 0 || j >= n * n || regions[i] !== regions[j];
+  return (
+    <div className="select-none">
+      <div className="mx-auto grid aspect-square w-full max-w-[300px] overflow-hidden rounded-2xl bg-[#0d1530] p-[3px] ring-2 ring-[#0d1530]" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, gridTemplateRows: `repeat(${n}, 1fr)` }}>
+        {cells.map((v, i) => {
+          const r = Math.floor(i / n), c = i % n;
+          const b = (side: boolean) => (side ? '2.5px solid #0d1530' : '0.5px solid rgba(13,21,48,.25)');
+          return <button key={i} type="button" onClick={() => tap(i)} aria-label={`${r + 1}행 ${c + 1}열 ${v === 1 ? '별' : v === 2 ? '표시' : '빈칸'}`}
+            className="relative flex items-center justify-center transition active:brightness-90"
+            style={{ background: STAR_TINTS[regions[i]], filter: sets.regions[regions[i]] && v !== 1 ? 'saturate(.55) brightness(1.08)' : undefined,
+              borderTop: b(r === 0 || edge(i, i - n)), borderBottom: b(r === n - 1 || edge(i, i + n)), borderLeft: b(c === 0 || edge(i, i - 1)), borderRight: b(c === n - 1 || edge(i, i + 1)) }}>
+            {v === 1 && <span className={`text-[24px] leading-none drop-shadow ${bad.has(i) ? 'text-[#d0473f]' : 'text-[#1d2a5a]'} ${done ? 'ms-pop' : ''}`}>★</span>}
+            {v === 2 && <span className="text-[14px] font-black text-[#1d2a5a]/45">✕</span>}
+          </button>;
+        })}
+      </div>
+      <p className="mt-2 text-center text-[11px] font-bold text-white/60">{done ? '별자리가 맞았다.' : '한 번 누르면 ★, 두 번 누르면 ✕. 줄·칸·색 구역마다 별 하나, 서로 닿지 않게.'}</p>
     </div>
   );
 }
