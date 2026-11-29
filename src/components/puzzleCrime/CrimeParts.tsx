@@ -21,8 +21,14 @@ export function CrimeTape({ locale, className = '', rotate = -4 }: { locale: str
 /** "후원자 먼저 공개": gold-edged label shown on every gated episode until the owner opens the series. */
 export function SupporterFirstBadge({ locale, className = '' }: { locale: string; className?: string }) {
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur ${className}`}>
-      <Lock size={11} />{locale === 'en' ? 'Supporters first' : '후원자 먼저 공개'}
+    // While the maker playtests the episode: "플레이 디버깅 중" above the supporters-first pill.
+    <span className={`inline-flex shrink-0 flex-col items-end gap-1 ${className}`}>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#3a0d0d]/85 px-2.5 py-1 text-[10.5px] font-black tracking-[0.02em] text-[#ffb4a8] ring-1 ring-[#ff6b5e]/60 backdrop-blur">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#ff6b5e] motion-reduce:animate-none" />{locale === 'en' ? 'Playtest in progress' : '플레이 디버깅 중'}
+      </span>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur">
+        <Lock size={11} />{locale === 'en' ? 'Supporters first' : '후원자 먼저 공개'}
+      </span>
     </span>
   );
 }

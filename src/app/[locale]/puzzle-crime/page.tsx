@@ -35,9 +35,9 @@ const COPY = {
     ],
     casesTitle: '사건 파일',
     casesLead: '에피소드마다 다른 사건, 다른 용의자. 한 편씩 따로 즐길 수 있어요.',
-    gateTitle: '지금은 후원자 먼저 공개 중',
+    gateTitle: '플레이 디버깅 중 · 후원자 먼저 공개',
     support: '후원하고 먼저 플레이',
-    gateBody: '첫 사건은 PUZZLTHINK 후원자에게 먼저 열려 있어요. 제작자가 직접 끝까지 풀어 보고 다듬은 뒤 모두에게 무료로 공개할게요. 사건 소개와 공략은 지금도 누구나 볼 수 있어요.',
+    gateBody: '지금은 제작자가 직접 플레이하며 디버깅하는 테스트 기간이라, 첫 사건은 PUZZLTHINK 후원자에게 먼저 열려 있어요. 제작자가 직접 끝까지 풀어 보고 다듬은 뒤 모두에게 무료로 공개할게요. 사건 소개와 공략은 지금도 누구나 볼 수 있어요.',
     likeTitle: '이런 분께 잘 맞아요',
     like: [
       '크라임씬을 보며 "나도 해보고 싶다" 했던 분: 혼자서 크라임씬 해보기',
@@ -81,9 +81,9 @@ const COPY = {
     ],
     casesTitle: 'Case files',
     casesLead: 'Each episode is its own case with its own suspects. Play them in any order.',
-    gateTitle: 'Supporters play first',
+    gateTitle: 'Playtest in progress · supporters first',
     support: 'Support and play first',
-    gateBody: 'The first case opens to PUZZLTHINK supporters first. Once the maker has played it through and polished it, it opens to everyone for free. The story and the guide are open to all already.',
+    gateBody: 'The maker is still playtesting and debugging it, so the first case opens to PUZZLTHINK supporters first. Once the maker has played it through and polished it, it opens to everyone for free. The story and the guide are open to all already.',
     likeTitle: 'You will like it if',
     like: [
       'you watched Crime Scene and wanted to solve one yourself',
