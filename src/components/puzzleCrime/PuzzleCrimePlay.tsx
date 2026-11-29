@@ -37,13 +37,13 @@ export function usePuzzleCrimeOpen(): Gate {
 const COPY = {
   ko: {
     play: (n: number) => `EP.${n} 사건 파일 열기`, checking: '확인 중…',
-    locked: '후원자 먼저 공개 중', lockedNote: '지금은 후원자에게 먼저 열려 있어요. 다듬는 대로 모두에게 공개할게요.',
+    locked: '테스트 중 · 후원자 먼저 공개', lockedNote: '지금은 플레이 디버깅 중이라 후원자에게 먼저 열려 있어요. 다듬는 대로 모두에게 공개할게요.',
     support: '후원하고 먼저 플레이', signIn: '이미 후원했다면 로그인', supporterWait: '후원하셨다면, 확인이 끝나는 대로 이 버튼이 열려요 (보통 하루 안).', why: '후원자 먼저 공개란?',
     soon: '준비 중',
   },
   en: {
     play: (n: number) => `Open case file EP.${n}`, checking: 'Checking…',
-    locked: 'Supporters first', lockedNote: 'Supporters get to play first. It opens to everyone once it is polished.',
+    locked: 'Testing · supporters first', lockedNote: 'It is still being playtested, so supporters get to play first. It opens to everyone once it is polished.',
     support: 'Support and play first', signIn: 'Already a supporter? Sign in', supporterWait: 'Supported already? This button unlocks once that is confirmed (usually within a day).', why: 'What is supporters first?',
     soon: 'Coming soon',
   },
