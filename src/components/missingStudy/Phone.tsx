@@ -3,6 +3,7 @@
 // The author's phone: a made-up OS ("고래 OS") with its own lock screen, home screen and apps. Nothing here copies
 // a real phone or app: 톡톡 is a teal messenger, 피드 an orange photo journal with stamp-shaped stories, 바로주차 a
 // blue parking pass. Apps open with a zoom from their icon; the back chevron (and the system back) returns home.
+import { Pic, SCENE } from './Art';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BatteryFull, Car, CarTaxiFront, ChevronLeft, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, NotebookPen, Pin, Play, Signal, Wifi } from 'lucide-react';
 import type { CharId, ChatRoom, FeedPost, HintTarget, LockId, PhoneData, Reveal } from '@/lib/missingStudy/types';
@@ -48,6 +49,10 @@ function StatusBar({ dark = true }: { dark?: boolean }) {
 }
 
 function Wallpaper() {
+  return <Pic src={SCENE.wallpaper} fallback={<WallpaperSvg />} className="absolute inset-0 h-full w-full object-cover" />;
+}
+
+function WallpaperSvg() {
   return (
     <svg viewBox="0 0 100 200" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden>
       <defs><linearGradient id="ms-wp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#173a5a" /><stop offset=".55" stopColor="#1f5d7a" /><stop offset="1" stopColor="#0f2436" /></linearGradient></defs>

@@ -6,6 +6,7 @@
 // the genre are borrowed, no character from any existing work.
 //
 // Everything is drawn in one 200 × 340 half-body space; <Portrait> crops the head and shoulders out of it.
+import { Pic, portraitSrc, fullSrc, FULL_RATIO } from './Art';
 import { useId } from 'react';
 import type { CharId, Expr } from '@/lib/missingStudy/types';
 
@@ -541,6 +542,13 @@ function Body({ id, expr, young, pose: forced }: { id: CharId; expr: Expr; young
 
 /** A face portrait (head and shoulders, square). Hands show only when the expression needs them. */
 export function Portrait({ id, expr = 'neutral', size = 64, young, className, title }: { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string }) {
+  const svg = <PortraitSvg id={id} expr={expr} size={size} young={young} className={className} title={title} />;
+  if (young) return svg;
+  return <Pic src={portraitSrc(id, expr)} fallback={svg} alt={title} className={`block shrink-0 ${className ?? ''}`} style={{ width: size, height: size }} eager={size >= 120} />;
+}
+
+/** The code-drawn portrait (the image's fallback, and the young faces in old photos). */
+function PortraitSvg({ id, expr = 'neutral', size = 64, young, className, title }: { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string }) {
   return (
     <svg viewBox="22 24 156 156" width={size} height={size} className={className} role="img" aria-label={title}>
       <Body id={id} expr={expr} young={young} pose={expr === 'shock' || expr === 'think' || expr === 'nervous' ? undefined : 'down'} />
@@ -550,11 +558,15 @@ export function Portrait({ id, expr = 'neutral', size = 64, young, className, ti
 
 /** A half body for scenes. */
 export function HalfBody({ id, expr = 'neutral', height = 220, young, className, pose }: { id: CharId; expr?: Expr; height?: number; young?: boolean; className?: string; pose?: Pose }) {
-  return (
+  const svg = (
     <svg viewBox="0 10 200 330" height={height} width={(height * 200) / 330} className={className} aria-hidden>
       <Body id={id} expr={expr} young={young} pose={pose} />
     </svg>
   );
+  if (young) return svg;
+  // the drawn figure is head to toe on a little floor patch: show it down to the shins, which also hides the patch
+  const full = height / 0.86;
+  return <span className={`block overflow-hidden ${className ?? ''}`} style={{ height, width: full * FULL_RATIO[id] }}><Pic src={fullSrc(id)} fallback={svg} className="block max-w-none" style={{ height: full, width: full * FULL_RATIO[id] }} /></span>;
 }
 
 /** A half body as an SVG group inside a bigger SVG: (x, y) = top-left, s = scale of a 100 × 170 box. */

@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from 'react';
 import type { ArtId } from '@/lib/missingStudy/types';
 import { Figure } from './Characters';
+import { PhotoPic } from './Art';
 
 const INK = '#2b2118';
 
@@ -244,6 +245,7 @@ const ART: Record<ArtId, () => ReactNode> = {
   </Frame>,
 };
 
+/** A story photo: the illustration with its live text, or the code-drawn scene (bank scan, chat capture, or a failed load). */
 export function PhotoArt({ art, className }: { art: ArtId; className?: string }) {
-  return <div className={className}>{ART[art]?.() ?? null}</div>;
+  return <PhotoPic art={art} className={className} fallback={ART[art]?.() ?? null} />;
 }

@@ -10,6 +10,7 @@ import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, 
 import { HalfBody, Portrait } from './Characters';
 import { ClueFace, ClueTile } from './ClueCard';
 import { SeasideArt, SceneBg } from './Scenes';
+import { Pic, SCENE } from './Art';
 import { PhotoArt } from './PhotoArt';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 
@@ -19,7 +20,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const [open, setOpen] = useState(false);
   const L = EPISODE.letter;
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6">
+    <div className="relative flex h-full flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6">
+      <div className="pointer-events-none absolute inset-0"><Pic src={SCENE.intro} eager className="h-full w-full object-cover opacity-60" /><div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,15,11,.55),rgba(20,15,11,.35)_40%,rgba(20,15,11,.9))]" /></div>
       <div className="relative w-full max-w-[340px] rounded-[6px] bg-[#d9c08c] px-4 pb-3 pt-5 text-[#3a2a14] shadow-[0_14px_30px_rgba(0,0,0,.5)] [transform:rotate(-1deg)]">
         <span className="absolute -top-3 left-4 rounded-t-md bg-[#d9c08c] px-3 pt-1 font-mono text-[10px] font-black tracking-[0.2em]">CASE FILE</span>
         <span className="absolute right-3 top-3 rotate-[8deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[11px] font-black text-[#b8292c]">실종</span>
@@ -27,9 +29,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
         <p className="mt-0.5 text-[19px] font-black">사라진 퍼즐 작가</p>
         <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14 06:00 · 신고자: 관리인</p>
       </div>
-      <p className="text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/70">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
+      <p className="relative text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80 [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
       {!open ? (
         <button type="button" onClick={() => { setOpen(true); play('open'); buzz(15); }} className="ms-press ms-float relative w-full max-w-[320px]" aria-label="편지 뜯기">
+          <span className="relative block w-full drop-shadow-[0_20px_30px_rgba(0,0,0,.5)]">
+            <Pic src="evidence/prop-envelope.webp" eager className="block w-full" fallback={<>
           <svg viewBox="0 0 160 104" className="w-full drop-shadow-[0_20px_30px_rgba(0,0,0,.5)]" aria-hidden>
             <rect x="2" y="2" width="156" height="100" rx="6" fill="#efe2c6" stroke="#c9b38a" />
             <path d="M2 8 L80 58 L158 8" fill="none" stroke="#c9b38a" strokeWidth="1.4" />
@@ -41,6 +45,10 @@ export function Intro({ onDone }: { onDone: () => void }) {
             <text x="20" y="80" fontSize="8" fontWeight="800" fill="#5a4030">오래된 독자님께</text>
             <text x="20" y="92" fontSize="5.5" fill="#7a6a54">보낸 사람 · 윤도하</text>
           </svg>
+            </>} />
+            <span className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 -rotate-12 flex-col items-center text-center font-black leading-none text-[#c0483e]/85" style={{ left: '70%', top: '42%' }}><span className="text-[10px]">솔밭</span><span className="text-[12px]">11.12</span></span>
+            <span className="pointer-events-none absolute text-left" style={{ left: '13%', top: '58%', width: '52%' }}><b className="block font-serif text-[15px] text-[#5a4030]">오래된 독자님께</b><span className="text-[11px] text-[#7a6a54]">보낸 사람 · 윤도하</span></span>
+          </span>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0a43a] px-5 py-3 text-[15px] font-black text-[#2b2118] shadow-[0_8px_24px_rgba(224,164,58,.4)]">편지 뜯기</span>
         </button>
       ) : (
@@ -52,22 +60,17 @@ export function Intro({ onDone }: { onDone: () => void }) {
           <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
         </div>
       )}
-      {open && <button type="button" onClick={onDone} className="ms-press ms-fade-up flex items-center gap-2 rounded-full bg-[#e0a43a] px-6 py-3.5 text-[15px] font-black text-[#2b2118]">서재 문 앞으로 <ArrowRight size={18} /></button>}
+      {open && <button type="button" onClick={onDone} className="ms-press ms-fade-up relative flex items-center gap-2 rounded-full bg-[#e0a43a] px-6 py-3.5 text-[15px] font-black text-[#2b2118]">서재 문 앞으로 <ArrowRight size={18} /></button>}
     </div>
   );
 }
 
 export function DoorScene({ children }: { children: ReactNode }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-5 py-4">
-      <svg viewBox="0 0 120 120" className="h-36 w-auto" aria-hidden>
-        <rect x="20" y="4" width="80" height="116" rx="3" fill="#5c3922" stroke="#2b2118" strokeWidth="2" />
-        <rect x="28" y="12" width="64" height="44" rx="2" fill="none" stroke="#3a2414" strokeWidth="2" />
-        <rect x="28" y="64" width="64" height="48" rx="2" fill="none" stroke="#3a2414" strokeWidth="2" />
-        <rect x="44" y="26" width="32" height="12" rx="2" fill="#f4ead6" /><text x="60" y="34.6" fontSize="6.4" fontWeight="900" textAnchor="middle" fill="#2b2118">서재</text>
-        <circle cx="86" cy="66" r="4" fill="#e0a43a" stroke="#2b2118" />
-      </svg>
-      {children}
+    <div className="relative flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-5 py-4">
+      <div className="pointer-events-none absolute inset-0"><Pic src={SCENE.door} eager className="h-full w-full object-cover opacity-70" /><div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,15,11,.2),rgba(20,15,11,.75)_55%,rgba(20,15,11,.95))]" /></div>
+      <div className="h-28 shrink-0" />
+      <div className="relative flex w-full flex-col items-center gap-3">{children}</div>
     </div>
   );
 }
@@ -286,13 +289,13 @@ export function Report({ clues, draft, setDraft, onSubmit, onBack, busy, onHint 
           <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">신고 · {QUESTIONS[step].label}</p>
           <h2 className="mt-1 text-[21px] font-black leading-snug text-[#f3e7d0]">{QUESTIONS[step].q}</h2>
           {step === 'culprit' && draft.culprit && REACT[draft.culprit] && <div key={draft.culprit} className="ms-fade-up mt-3 flex items-end gap-2 rounded-3xl bg-black/30 p-2 pr-3 ring-1 ring-white/10">
-            <span className="ms-shake shrink-0"><HalfBody id={draft.culprit as CharId} expr={REACT[draft.culprit].expr} height={96} /></span>
+            <span className="ms-shake shrink-0"><Portrait id={draft.culprit as CharId} expr={REACT[draft.culprit].expr} size={88} /></span>
             <p className="mb-2 rounded-2xl rounded-bl-md bg-[#f9f2e4] px-3 py-2 text-[13px] font-bold leading-snug text-[#2b2118]">{REACT[draft.culprit].line}</p>
           </div>}
           {(step === 'culprit' || step === 'drawer') ? (
             <div className="mt-4 grid grid-cols-2 gap-3">{opts.map((o) => { const on = answer === o.id; return (
               <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press relative overflow-hidden rounded-3xl p-2 pb-3 text-center ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'} ${o.who ? '' : 'col-span-2 py-4'}`}>
-                {o.who && <span className="mx-auto block w-fit rounded-2xl" style={{ background: `${CHAR[o.who].color}2a` }}><HalfBody id={o.who} expr={on ? 'nervous' : 'neutral'} height={110} /></span>}
+                {o.who && <span className="mx-auto block w-fit rounded-2xl" style={{ background: `${CHAR[o.who].color}2a` }}><Portrait id={o.who} expr={on ? 'nervous' : 'neutral'} size={104} /></span>}
                 <span className="mt-1 block text-[14px] font-black">{o.label}</span>
                 {on && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#d0473f] text-white"><Check size={16} strokeWidth={3} /></span>}
               </button>); })}</div>
@@ -398,10 +401,10 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
         <p className="mt-1 text-[34px] font-black text-white drop-shadow-[0_4px_12px_rgba(0,0,0,.6)]">「{result.script.title}」</p>
       </div>}
       <div className="relative z-10 mt-auto flex items-end justify-center gap-2 px-4">
-        {sc.cast?.map((c) => <span key={c.id} className={`transition duration-300 ${speaker && speaker !== c.id ? 'opacity-60 saturate-50' : 'ms-bob'}`}><HalfBody id={c.id} expr={c.expr as Expr} height={210} /></span>)}
+        {sc.cast?.map((c) => <span key={c.id} className={`transition duration-300 ${speaker && speaker !== c.id ? 'opacity-60 saturate-50' : 'ms-bob'}`}><HalfBody id={c.id} expr={c.expr as Expr} height={330} /></span>)}
       </div>
       <div className="relative z-20 mx-3 mb-[max(env(safe-area-inset-bottom),14px)] rounded-3xl bg-[#140f0b]/92 p-4 ring-1 ring-white/10 backdrop-blur">
-        {speaker && <p className="mb-1 inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: CHAR[speaker].color }}>{CHAR[speaker].name}</p>}
+        {speaker && <p className="mb-1 flex items-center gap-2"><Portrait id={speaker} expr={(sc.cast?.find((c) => c.id === speaker)?.expr ?? 'neutral') as Expr} size={40} /><span className="inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: CHAR[speaker].color }}>{CHAR[speaker].name}</span></p>}
         <p key={`${i}-${line}`} className={`ms-type text-[16px] font-bold leading-relaxed ${speaker ? 'text-white' : 'text-[#f3e7d0]/90 italic'}`}>{ln?.text}</p>
         <p className="mt-2 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
       </div>
@@ -414,7 +417,7 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
       <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
-        <div className="relative h-40 overflow-hidden"><SeasideArt dim={result.ending !== 'true'} />
+        <div className="relative h-40 overflow-hidden"><Pic src={SCENE['seaside-banner']} fallback={<SeasideArt dim={result.ending !== 'true'} />} eager className="absolute inset-0 h-full w-full object-cover" style={result.ending !== 'true' ? { filter: 'brightness(.6) saturate(.6)' } : undefined} />
           <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', color: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'true' || result.ending === 'normal' ? '사건 종결' : '미제'}</span>
         </div>
         <div className="p-5">
@@ -489,7 +492,7 @@ export function DeductionCutIn({ who }: { who: CharId }) {
       </svg>
       <div className="ms-cutin-strip relative w-full overflow-hidden border-y-4 border-[#f3e7d0] bg-[#1a0a08]" style={{ height: 120 }}>
         {/* 420 px portrait: the eyes sit at about (210, 200); centre them in the 120 px strip */}
-        <div className="absolute" style={{ left: 'calc(50% - 210px)', top: -142 }}><Portrait id={who} expr="angry" size={420} /></div>
+        <div className="absolute" style={{ left: 'calc(50% - 210px)', top: -128 }}><Portrait id={who} expr="angry" size={420} /></div>
         <div className="absolute inset-0 bg-[linear-gradient(90deg,#1a0a08,transparent_25%,transparent_75%,#1a0a08)]" />
       </div>
       <p className="ms-cutin-line relative mt-6 text-center text-[30px] font-black leading-tight text-[#fff6e6] drop-shadow-[0_4px_0_#b8292c]">범인은 —<br />바로 당신이야.</p>

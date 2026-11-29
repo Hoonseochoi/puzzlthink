@@ -1,6 +1,7 @@
 // Ending backgrounds: the seaside house at dawn (해송리), the night coast road, the police desk, the study.
 // Portrait 100 × 170, cropped to fill.
 import { StudyArt } from './StudyArt';
+import { Pic, SCENE } from './Art';
 
 const INK = '#2b2118';
 
@@ -34,7 +35,14 @@ export function SeasideArt({ dim, night, fit }: { dim?: boolean; night?: boolean
   );
 }
 
-export function SceneBg({ bg }: { bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' }) {
+type Bg = 'seaside' | 'study' | 'night' | 'police' | 'dawn';
+
+/** An ending background: the illustration (the study dimmed), or the code-drawn scene if it fails to load. */
+export function SceneBg({ bg }: { bg: Bg }) {
+  return <div className="h-full w-full bg-[#140f0b]"><Pic src={SCENE[bg]} eager fallback={<SceneBgSvg bg={bg} />} className="h-full w-full object-cover" style={bg === 'study' ? { filter: 'brightness(.55)' } : undefined} /></div>;
+}
+
+function SceneBgSvg({ bg }: { bg: Bg }) {
   if (bg === 'study') return <div className="h-full w-full bg-[#2a1f18]"><div className="mx-auto h-full max-w-[560px] opacity-70"><StudyArt lampOn={false} /></div></div>;
   if (bg === 'seaside' || bg === 'dawn') return (
     <div className="relative h-full w-full" style={{ background: bg === 'dawn' ? 'linear-gradient(180deg,#ffd6a8,#ffe9c8 55%,#ffe3b8)' : 'linear-gradient(180deg,#ff9f7a,#ffb98a 45%,#ffe3b8)' }}>

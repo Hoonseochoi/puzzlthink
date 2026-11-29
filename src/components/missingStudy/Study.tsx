@@ -8,13 +8,16 @@ import type { LockId, Reveal, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { StudyArt } from './StudyArt';
 import { PhotoArt } from './PhotoArt';
+import { Pic, SCENE, ZoomPic } from './Art';
 import { CodeLock, type LockFeedback } from './Locks';
 import { play } from '@/lib/missingStudy/sfx';
 
 export function StudyScene({ seen, onOpen, boxOpen, idle }: { seen: string[]; onOpen: (z: ZoomId, origin: string) => void; boxOpen: boolean; idle: boolean }) {
+  // the room is drawn at exactly 2:3 and the hotspots are % of it, so the box keeps that shape at any screen size
   return (
-    <div className="relative mx-auto aspect-[2/3] h-full max-h-full max-w-full">
-      <StudyArt boxOpen={boxOpen} />
+    <div className="flex h-full w-full items-center justify-center" style={{ containerType: 'size' }}>
+    <div className="relative aspect-[2/3] overflow-hidden rounded-[18px]" style={{ width: 'min(100cqw, calc(100cqh * 2 / 3))' }}>
+      <Pic src={SCENE.study} eager fallback={<StudyArt boxOpen={boxOpen} />} className="absolute inset-0 h-full w-full object-cover" />
       {EPISODE.hotspots.map((h) => {
         const [x, y, w, hh] = h.box;
         const style: CSSProperties = { left: `${x}%`, top: `${(y / 150) * 100}%`, width: `${w}%`, height: `${(hh / 150) * 100}%` };
@@ -29,6 +32,7 @@ export function StudyScene({ seen, onOpen, boxOpen, idle }: { seen: string[]; on
           </button>
         );
       })}
+    </div>
     </div>
   );
 }
@@ -86,6 +90,7 @@ const Say = ({ children }: { children: ReactNode }) => <p className="mt-3 rounde
 function ZoomBody(p: ZoomProps) {
   switch (p.id) {
     case 'window': return <>
+      <ZoomPic spot="window" fallback={<>
       <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
         <svg viewBox="0 0 120 80" className="block w-full" aria-hidden>
           <rect width="120" height="80" fill="#14223a" /><circle cx="96" cy="16" r="7" fill="#f4ecd0" opacity=".85" />
@@ -96,6 +101,9 @@ function ZoomBody(p: ZoomProps) {
           {Array.from({ length: 24 }, (_, i) => <path key={i} d={`M${(i * 13) % 120} ${(i * 7) % 60} l-2 6`} stroke="#9fc4ff" strokeWidth=".5" opacity=".5" />)}
         </svg>
       </div>
+      </>}>
+        <span className="absolute right-[6%] top-[58%] rounded bg-black/45 px-2 py-0.5 text-[12px] font-black text-[#9fc4ff]">바다 쪽 →</span>
+      </ZoomPic>
       <Say>차고가 비어 있다. 젖은 바닥의 바퀴 자국이 바다 쪽 길로 이어진다.</Say>
     </>;
     case 'photo': return <>
@@ -108,6 +116,7 @@ function ZoomBody(p: ZoomProps) {
     case 'calendar': return <Calendar onJune={() => p.collect(['calendar-june'])} />;
     case 'coat': return <Coat {...p} />;
     case 'log': return <>
+      <ZoomPic spot="log" className="mb-3 aspect-[2/1]" />
       <Paper className="font-serif [background-image:repeating-linear-gradient(#f9f2e4_0_25px,#e7dcc6_25px_26px)]">
         <p className="mb-1 text-center text-[14px] font-black">관리 일지 · 노 씨</p>
         {[['11/12 18:00', '선생님 저녁. 생선 준비.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
@@ -121,6 +130,7 @@ function ZoomBody(p: ZoomProps) {
     case 'drawer': {
       const got = p.foundIds.includes('torn-page');
       return <>
+        <ZoomPic spot="drawer" className="mb-3 aspect-[16/9]" />
         <Paper className="bg-[#5c3922] text-[#f4ead6]">
           <div className="relative rounded-xl bg-[#3a2414] p-4">
             <div className="mx-auto w-[70%] rotate-[-4deg] rounded bg-[#f4ead6] p-2 text-center text-[13px] font-black text-[#2b2118]">비상금 <span className="text-[#d0473f]">(비어 있음)</span></div>
@@ -137,6 +147,7 @@ function ZoomBody(p: ZoomProps) {
     case 'bin': {
       const got = p.foundIds.includes('receipt');
       return <>
+        <ZoomPic spot="bin" className="mb-3 aspect-[16/9]" />
         <div className="flex flex-col items-center rounded-2xl bg-[#3a2c22] p-5">
           <button type="button" onClick={() => { if (!got) { play('flip'); p.found('receipt'); } }} className={`ms-press relative flex h-28 w-28 items-center justify-center rounded-full ${got ? 'bg-white' : 'bg-[#f4ead6]'} shadow-lg ${got ? 'ms-unfold' : 'ms-wiggle'}`}>
             {got ? <span className="font-mono text-[10px] font-bold leading-4 text-[#333]">하루편의점<br />솔밭점<br />22:52<br />윤재*</span> : <span className="text-[12px] font-black text-[#2b2118]/70">구겨진<br />종이</span>}
@@ -180,6 +191,7 @@ function Shelf(p: ZoomProps) {
   const solved = p.solved.has('lockbox');
   const [pulled, setPulled] = useState(solved);
   return <>
+    <ZoomPic spot="shelf" fallback={<>
     <div className="rounded-2xl bg-[#3a2516] p-3 ring-1 ring-black/30">
       {[0, 1].map((row) => <div key={row} className="mb-2 flex h-28 items-end gap-[3px] border-b-4 border-[#6e4a2e] px-1">
         {Array.from({ length: 13 }, (_, i) => {
@@ -193,10 +205,15 @@ function Shelf(p: ZoomProps) {
         })}
       </div>)}
     </div>
+    </>}>
+      <button type="button" onClick={() => { setPulled(true); play('whoosh'); }} aria-label="파란 고래 책"
+        className={`ms-press absolute left-[46%] top-[40%] h-[44%] w-[13%] rounded-sm transition-transform duration-500 ${pulled ? '-translate-y-[8%] rotate-[-6deg] ring-2 ring-[#ffd98a]/80' : 'ring-2 ring-[#cfe8ff]/0 active:ring-[#cfe8ff]/70'}`} />
+    </ZoomPic>
     {!pulled ? <Say>퍼즐집과 소설책이 빼곡하다.</Say> : solved ? (
       <Say>책 속 금고는 비어 있다. 휴대폰과 쪽지는 챙겼다.</Say>
     ) : (
       <div className="ms-fade-up mt-3 rounded-3xl bg-black/30 p-4 ring-1 ring-[#e0a43a]/30">
+        <Pic src="evidence/prop-hollow-book.webp" className="mx-auto -mt-2 mb-1 block w-[62%] drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
         <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">책 속이 파여 있고, 작은 금고가 들어 있다.<br />뚜껑에 작은 각인: <b className="text-[#ffd98a]">♥</b></p>
         <CodeLock spec={LOCK.lockbox} wrongs={p.wrongs('lockbox')} onSubmit={(code) => p.tryLock('lockbox', code)} />
         <button type="button" onClick={() => p.onHint('lockbox')} className="mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
@@ -208,8 +225,7 @@ function Shelf(p: ZoomProps) {
 /** The author's winter coat, left behind; a sealed envelope in the inside pocket. */
 function Coat(p: ZoomProps) {
   const [open, setOpen] = useState(false);
-  return <>
-    <Paper className="bg-[#7a5233] text-[#f4ead6]">
+  const paper = <Paper className="bg-[#7a5233] text-[#f4ead6]">
       <div className="grid grid-cols-3 gap-3 text-center">
         {[['현관', true], ['창고', true], ['차', false]].map(([n, has]) => <div key={n as string} className="rounded-xl bg-black/20 p-2">
           <div className="mx-auto h-8 w-1 rounded bg-[#d8cbb0]" />
@@ -218,17 +234,13 @@ function Coat(p: ZoomProps) {
           {!has && <p className="text-[10.5px] font-bold text-[#ffd98a]">노 씨 보관</p>}
         </div>)}
       </div>
-    </Paper>
+    </Paper>;
+  return <>
+    <ZoomPic spot="coat" fallback={paper}>
+      {([[20, 61.5, 14, 6.5, '현관'], [37, 61.5, 18, 6.5, '창고'], [64.5, 61.5, 20, 6.5, '차 · 노 씨']] as const).map(([x, y, w, h, t]) => <span key={t} className="absolute flex items-center justify-center whitespace-nowrap text-center font-serif text-[10px] font-black leading-none tracking-tight text-[#3a2c22]" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>{t}</span>)}
+    </ZoomPic>
     <div className="mt-3 rounded-2xl bg-[#2a1f18] p-3 ring-1 ring-white/10">
-      <svg viewBox="0 0 200 120" className="w-full" aria-hidden>
-        <path d="M 70 10 C 60 14 40 30 34 60 L 26 118 L 174 118 L 166 60 C 160 30 140 14 130 10 C 120 18 80 18 70 10 Z" fill="#4a3a2a" stroke="#1f150f" strokeWidth="1.6" />
-        <path d="M 70 10 L 100 70 L 130 10" fill="none" stroke="#1f150f" strokeWidth="1.4" />
-        <path d="M 100 70 L 100 118" stroke="#1f150f" strokeWidth="1.2" />
-        {[80, 96, 112].map((y) => <circle key={y} cx="106" cy={y} r="2.4" fill="#c9a24a" />)}
-        <path d="M 40 30 C 60 40 70 60 64 90" fill="none" stroke="#6a5038" strokeWidth="3" />
-        <path d="M 84 22 C 100 30 116 30 120 22 C 130 40 110 60 100 66 C 90 60 76 40 84 22 Z" fill="#8a3a2a" opacity=".85" />
-        <rect x="120" y="70" width="34" height="20" rx="2" fill="#3a2c20" stroke="#1f150f" />
-      </svg>
+      <p className="px-1 pb-2 text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80">걸이 옆에 작가의 두꺼운 겨울 코트. 안주머니가 불룩하다.</p>
       {!open ? <button type="button" onClick={() => { setOpen(true); play('flip'); p.collect(['fake-note']); }} className="ms-press mt-1 w-full rounded-xl border border-dashed border-[#e8c89a]/50 py-3 text-[13px] font-black text-[#e8c89a]">불룩한 안주머니를 살펴본다</button>
         : <div className="ms-fade-up mt-1 rounded-lg bg-[#fbf6ec] p-3 font-serif text-[13.5px] leading-7 text-[#3a2c22] shadow-inner">
           <p className="mb-1 text-center font-sans text-[11px] font-black tracking-widest text-[#b8292c]">봉인된 봉투 · 「유서」</p>
@@ -288,6 +300,7 @@ function Desk(p: ZoomProps) {
   const history = p.reveals.laptop?.clues?.[0]?.id, clock = p.reveals.proof99?.clues?.[0]?.id;
   useEffect(() => { if (open === 'laptop' && history) p.collect([history]); if (open === 'proof' && clock) p.collect([clock]); }, [open, history, clock]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
+    <ZoomPic spot="desk" className="mb-3 aspect-[2/1]" />
     <Paper>
       <p className="text-[12px] font-black text-[#d0473f]">『마지막 퍼즐』 교정지</p>
       <div className="mt-2 grid grid-cols-5 gap-1">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" disabled={i !== 8} onClick={() => setOpen(open === 'proof' ? 'none' : 'proof')}
