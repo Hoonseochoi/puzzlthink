@@ -1,0 +1,118 @@
+"use client";
+
+// Browser side of 「사라진 퍼즐 작가의 서재」: the ms_* calls (20271213000000_missing_study.sql) and the local save.
+// The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
+// player looked at, pinned and read, so a reload or another day resumes where they left off.
+import { getSupabase } from '@/lib/supabase';
+import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal } from './types';
+
+export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
+export type MsResult = {
+  ending: EndingId;
+  checks: Checks | null;
+  bonus: boolean;
+  score: number;
+  time_ms: number;
+  tokens: number;
+  ranked: boolean;
+  rank: number | null;
+  answers: { nature: Nature; culprit: string | null; motive: string | null; place: string | null; drawer: string | null };
+  script: Ending;
+  bonus_script: Ending['bonus'] | null;
+};
+export type MsState = {
+  run: string;
+  episode: string;
+  member: boolean;
+  tokens: number;
+  solved: LockId[];
+  found: string[];
+  hints: Partial<Record<HintTarget, string[]>>;
+  tiers: Partial<Record<HintTarget, number>>;
+  wrongs: Partial<Record<LockId, number>>;
+  active_ms: number;
+  penalty_ms: number;
+  reveals: Partial<Record<LockId, Reveal>>;
+  /** Deduction cards this run has made (ms_combine). */
+  deductions: Clue[];
+  finished: boolean;
+  result: MsResult | null;
+};
+export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
+export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
+export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean };
+
+/** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
+export async function puzzleCrimeOpen(): Promise<boolean | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('puzzle_crime_open');
+  return error ? null : data === true;
+}
+
+async function call<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
+  const supabase = getSupabase();
+  if (!supabase) return { data: null, error: 'offline' };
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) return { data: null, error: error.message };
+  const d = data as { error?: string } | null;
+  if (d && typeof d === 'object' && !Array.isArray(d) && typeof d.error === 'string' && !('ok' in d)) return { data: null, error: d.error };
+  return { data: data as T, error: null };
+}
+
+export const msStart = (episode: string, fresh: boolean) => call<MsState>('ms_start', { p_episode: episode, p_fresh: fresh });
+export const msState = (run: string) => call<MsState>('ms_state', { p_run: run });
+export const msPing = (run: string) => call<{ active_ms: number; penalty_ms: number }>('ms_ping', { p_run: run });
+export const msTry = (run: string, lock: LockId, code: string) => call<TryResult>('ms_try', { p_run: run, p_lock: lock, p_code: code });
+export const msFound = (run: string, clue: string) => call<{ ok: boolean; again?: boolean; tokens: number }>('ms_found', { p_run: run, p_clue: clue });
+export const msHint = (run: string, target: HintTarget, tier: number, pay: 'token' | 'piece') => call<HintResult>('ms_hint', { p_run: run, p_target: target, p_tier: tier, p_pay: pay });
+export type Evidence = { nature?: string[]; culprit?: string; motive?: string; place?: string; drawer?: string };
+export type ReportAnswers = { nature: Nature; culprit?: string; motive?: string; place?: string; drawer?: string };
+export const msReport = (run: string, a: ReportAnswers, evidence: Evidence) =>
+  call<MsResult>('ms_report', { p_run: run, p_nature: a.nature, p_culprit: a.culprit ?? null, p_motive: a.motive ?? null, p_place: a.place ?? null, p_drawer: a.drawer ?? null, p_evidence: evidence });
+export type CombineResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
+export const msCombine = (run: string, a: string, b: string) => call<CombineResult>('ms_combine', { p_run: run, p_a: a, p_b: b });
+export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
+
+// ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+export type LocalSave = {
+  v: 1;
+  run: string | null;
+  /** Clue cards collected (shown in the notebook), in order found. */
+  clues: string[];
+  /** Cards not opened in the notebook yet (the red dot). */
+  fresh: string[];
+  /** Pins on the suspect board: clue → suspect. */
+  pins: Record<string, CharId>;
+  /** Study spots looked at (unvisited ones glow after a while). */
+  seen: string[];
+  /** Intro letter read. */
+  letter: boolean;
+  /** Tutorial bubbles already shown. */
+  tips: string[];
+  /** Where the player was (서재 · 휴대폰 · 사건 노트), so a reload lands there again. */
+  tab?: 'study' | 'phone' | 'notebook';
+  /** The report's picks (and the evidence attached) while the player is still choosing. */
+  draft?: Partial<ReportAnswers> & { evidence?: Evidence };
+};
+
+const KEY = 'puzzlthink:missing-study:ep1';
+export const emptySave = (): LocalSave => ({ v: 1, run: null, clues: [], fresh: [], pins: {}, seen: [], letter: false, tips: [] });
+export function loadSave(): LocalSave {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return emptySave();
+    const s = JSON.parse(raw) as LocalSave;
+    return s && s.v === 1 ? { ...emptySave(), ...s } : emptySave();
+  } catch { return emptySave(); }
+}
+export function writeSave(s: LocalSave) {
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or blocked: play goes on */ }
+}
+
+export const clock = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60), sec = s % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+};

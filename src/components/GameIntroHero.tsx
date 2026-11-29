@@ -39,6 +39,7 @@ export default async function GameIntroHero({ locale, id, tone = 'dark', Title =
   return (
     <div className="@container">
       {isOriginal(id) ? <OriginalMark size="sm" /> : <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">PUZZLTHINK · GAME</p>}
+      {t.has(`${key}.series`) && <p className="mt-2 inline-block rounded-full border border-(--accent)/50 px-2.5 py-0.5 text-[11px] font-black tracking-[0.08em] text-(--accent)">{t(`${key}.series`)}</p>}
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
         <Title className="whitespace-nowrap text-[2.6rem] font-black leading-[1.05] tracking-[-0.05em] sm:text-6xl">{tc(id)}</Title>
         {(guide || REPLAY[id]) && <div className="flex shrink-0 flex-wrap justify-end gap-2">

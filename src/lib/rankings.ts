@@ -2,7 +2,7 @@
 import { CERT_GAMES } from './hardClear';
 import type { GameId } from './stats';
 import type { GameId as CatalogId } from './gameCatalog';
-import { STATS_ID } from './openRooms';
+import { statsId } from './openRooms';
 import { serverJson } from './serverFetch';
 
 export type HallRow = { game: GameId; rank: number; nickname: string; avatar_url: string | null; wins: number; games: number; prev_rank?: number | null };
@@ -75,4 +75,4 @@ export function podium(r: GameRanking): { name: string; stat: string }[] {
 }
 
 /** Whether a game (catalog id) has a ranking page, so its entry screen shows the ranking card. */
-export const hasRankCard = (game: CatalogId) => { const id = STATS_ID[game]; return !!id && gameFromSlug(rankSlug(id)) === id; };
+export const hasRankCard = (game: CatalogId) => { const id = statsId(game); return !!id && gameFromSlug(rankSlug(id)) === id; };

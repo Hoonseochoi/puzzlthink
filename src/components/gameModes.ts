@@ -75,6 +75,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 히든 워드: 라이어 runs entirely on the server (hwl_*, src/lib/hiddenWordLiar.ts) with its own lobby, rooms and
   // matchmaking queue, so it offers nothing through the shared AI/room panels.
   hiddenWordLiar: { path: '/hidden-word-liar', ai: [], rooms: [] },
+  // 「사라진 퍼즐 작가의 서재」: one solo episode; the run lives on the server (ms_*, src/lib/missingStudy/client.ts).
+  missingStudy: { path: '/missing-study', solo: true, ai: [{ label: 'msPlay' }], rooms: [] },
   propositionGo: {
     path: '/proposition-go', solo: true,
     ai: [{ label: 'pgDaily', query: 'mode=daily' }, { label: 'pgPractice', query: 'mode=practice' }, { label: 'pgTutorial', query: 'mode=tutorial' }],

@@ -181,7 +181,7 @@ export function useMyCover(signedIn: boolean) {
  * `name`/`stone` preview on the player's own icon; without them (signed out) a plain stone is shown.
  */
 export function SupporterCoverCard({ name, stone, signedIn, place, tone = 'light' }: {
-  name?: string; stone?: string | null; signedIn: boolean; place: 'cover_records' | 'cover_icons'; tone?: 'light' | 'dark';
+  name?: string; stone?: string | null; signedIn: boolean; place: 'cover_records' | 'cover_icons' | 'puzzle_crime'; tone?: 'light' | 'dark';
 }) {
   const t = useTranslations('SupporterCover');
   const { mine, toggle } = useMyCover(signedIn);

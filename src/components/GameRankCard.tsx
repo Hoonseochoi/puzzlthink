@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl';
 import { ChevronRight, Trophy } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId as CatalogId } from '@/lib/gameCatalog';
-import { STATS_ID } from '@/lib/openRooms';
+import { statsId } from '@/lib/openRooms';
 import { type GameRanking, fetchGameRanking, hasRankCard, rankSlug } from '@/lib/rankings';
 import { getSupabase } from '@/lib/supabase';
 import { useAuth } from './AuthProvider';
@@ -35,7 +35,7 @@ function topThree(r: GameRanking, en: boolean): { kind: string; rows: Row[] } {
 export default function GameRankCard({ game, tone = 'dark' }: { game: CatalogId; tone?: 'dark' | 'light' }) {
   const en = useLocale() === 'en';
   const { user } = useAuth();
-  const id = STATS_ID[game];
+  const id = statsId(game)!; // only shown where hasRankCard(game)
   const ranked = hasRankCard(game);
   const [top, setTop] = useState<{ kind: string; rows: Row[] } | null>(null);
   const [mine, setMine] = useState<number | null>(null);
