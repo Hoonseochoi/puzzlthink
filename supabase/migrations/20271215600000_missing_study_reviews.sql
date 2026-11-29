@@ -20,6 +20,13 @@
 --                              then:  select public.ms_review_hide(<id>);         -- hide
 --                                     select public.ms_review_hide(<id>, false);  -- show again
 --
+-- EP.2 early access (owner, 11/29: 「후기를 남겨 주시면 EP.2 얼리 액세스를 얻을 수 있어요!」): every member with a review
+-- that is not hidden is a candidate. Nothing extra is stored; list them when EP.2 opens (as postgres):
+--   select r.user_id, p.nickname, r.stars, r.created_at
+--     from public.ms_reviews r left join public.profiles p on p.id = r.user_id
+--    where r.episode = 'ep1' and not r.hidden order by r.created_at;
+-- (ms_reviews_list_idx covers episode + not hidden.)
+--
 -- Not applied automatically: run by hand on supabase-db (see selfhost notes). Needs 20271212500000_rate_limits_and_names
 -- (rate_ok, name_problem) and 20271123020000_lounge_chat (lounge_check, lounge_bans).
 

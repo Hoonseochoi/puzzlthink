@@ -6156,6 +6156,13 @@
     "review": "Your review"
   },
   "PuzzleCrimeReviews": {
+    "early": "Leave a review to get early access to EP.2!",
+    "earlyDone": "We'll open EP.2 to you first when it's out",
+    "share": "Share with a friend",
+    "shareTitleTrue": "I reached the TRUE END in Puzzle Crime EP.1!",
+    "shareTitle": "I took on the case in Puzzle Crime EP.1",
+    "shareGrade": "Grade {grade}",
+    "shareBody": "Unlock the phone with puzzles, name the culprit with evidence. Can you solve it? Free in your phone browser.",
     "askTitle": "Leave a review",
     "askLead": "How was the case? Your stars and a line or two help shape the next one.",
     "inlineAsk": "Tap a star to rate this case",

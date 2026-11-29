@@ -6247,6 +6247,13 @@
     "review": "후기 남기기 · 고치기"
   },
   "PuzzleCrimeReviews": {
+    "early": "후기를 남겨 주시면 EP.2 얼리 액세스를 얻을 수 있어요!",
+    "earlyDone": "EP.2가 나오면 먼저 열어 드릴게요",
+    "share": "친구에게 공유하기",
+    "shareTitleTrue": "퍼즐 크라임 EP.1 TRUE END 달성!",
+    "shareTitle": "퍼즐 크라임 EP.1 사건에 도전했어요",
+    "shareGrade": "{grade}등급",
+    "shareBody": "휴대폰 잠금은 퍼즐로, 범인은 증거로. 너도 이 사건 풀 수 있을까? 휴대폰 브라우저에서 무료!",
     "askTitle": "후기를 남겨 주세요",
     "askLead": "어떤 사건이었나요? 별점과 한 줄 후기가 다음 사건을 만드는 데 큰 힘이 돼요.",
     "inlineAsk": "별을 눌러 이 사건을 평가해 주세요",

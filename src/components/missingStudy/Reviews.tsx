@@ -6,11 +6,13 @@
 // a site's own reviews of its own game as self-serving.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Coffee, Eye, LogIn, MessageSquareQuote, PenLine, Star, TriangleAlert, X } from 'lucide-react';
+import { ChevronRight, Coffee, Eye, Gift, LogIn, MessageSquareQuote, PenLine, Star, TriangleAlert, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { SUPPORT_URL, trackSupportClick } from '@/components/SupportLink';
+import KakaoShareButton from '@/components/ui/KakaoShareButton';
+import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
 import { EPISODE } from '@/lib/missingStudy/episode1';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { type MyReview, type ReviewItem, type ReviewPage, REVIEW_MAX, myReview, onReviewSaved, reviewList, reviewSaved, saveReview } from '@/lib/missingStudy/reviews';
@@ -62,6 +64,19 @@ export function CoffeeButton({ className = '' }: { className?: string }) {
   );
 }
 
+/**
+ * 「후기를 남겨 주시면 EP.2 얼리 액세스를 얻을 수 있어요!」 (owner, 11/29). Everyone with a review that is not hidden is
+ * an EP.2 early-access candidate; the query is in 20271215600000_missing_study_reviews.sql. `done`: the thank-you line.
+ */
+export function EarlyAccess({ done = false, className = '' }: { done?: boolean; className?: string }) {
+  const t = useTranslations('PuzzleCrimeReviews');
+  return (
+    <p className={`rounded-xl bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] px-2.5 py-2 text-center break-keep text-[12px] tracking-[-0.02em] font-black leading-5 text-[#1b1206] shadow-[0_6px_20px_rgba(232,176,74,.25)] ${className}`}>
+      <Gift size={15} className="mr-1 inline-block align-[-3px]" />{t(done ? 'earlyDone' : 'early')}
+    </p>
+  );
+}
+
 // ── Writing ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?: () => void }) {
@@ -99,7 +114,8 @@ function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?
       <div className="mt-2 flex justify-center"><Stars n={mine.review.stars} size={22} label={(n) => t('starsLabel', { n })} /></div>
       {mine.review.body && <p className="mt-2 whitespace-pre-line break-words text-[13px] leading-6 text-white/75">{mine.review.body}</p>}
       <p className="mt-2 break-keep text-[11.5px] font-bold leading-5 text-white/45">{t('thanksBody')}</p>
-      {mine.review.hidden && <p className="mt-2 rounded-xl bg-[#d0473f]/20 px-3 py-2 text-[11.5px] font-bold text-[#ffb3a8]">{t('hiddenNote')}</p>}
+      {mine.review.hidden ? <p className="mt-2 rounded-xl bg-[#d0473f]/20 px-3 py-2 text-[11.5px] font-bold text-[#ffb3a8]">{t('hiddenNote')}</p>
+        : <EarlyAccess done className="mt-3" />}
       <button type="button" onClick={() => { setEditing(true); setErr(null); }} className="ms-press mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-[13px] font-black text-white"><PenLine size={14} />{t('edit')}</button>
     </div>
   );
@@ -165,6 +181,7 @@ export function ReviewSheet({ onClose, initialStars }: { onClose: () => void; in
           </div>
           <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label={t('close')}><X size={17} /></button>
         </div>
+        {!saved && <EarlyAccess className="mb-3" />}
         <ReviewForm initialStars={initialStars} onSaved={() => setSaved(true)} />
         <CoffeeButton className="mt-4" />
         <button type="button" onClick={onClose} className="mt-2 w-full rounded-2xl py-3 text-[13.5px] font-black text-white/55 active:bg-white/5">{saved ? t('close') : t('later')}</button>
@@ -178,8 +195,9 @@ export function ReviewSheet({ onClose, initialStars }: { onClose: () => void; in
  * The sheet opens once by itself a moment after the result, for members who may write and have not; 「나중에」 keeps it
  * closed for the rest of this tab's visit. The result card never waits for it.
  */
-export function ResultReview() {
+export function ResultReview({ ending, grade }: { ending?: string | null; grade?: string | null }) {
   const t = useTranslations('PuzzleCrimeReviews');
+  const en = useLocale() === 'en';
   const { signIn } = useAuth();
   const mine = useMyReview();
   const [sheet, setSheet] = useState<{ stars?: number } | null>(null);
@@ -203,8 +221,10 @@ export function ResultReview() {
           <Stars n={mine.review.stars} size={20} label={(n) => t('starsLabel', { n })} />
           <button type="button" onClick={() => setSheet({})} className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11.5px] font-black text-white/80"><PenLine size={12} />{t('edit')}</button>
         </div>
+        {!mine.review.hidden && <EarlyAccess done className="mt-2.5" />}
       </> : <>
         <p className="flex items-center justify-center gap-1.5 text-[15px] font-black text-white"><MessageSquareQuote size={17} style={{ color: GOLD }} />{t('askTitle')}</p>
+        <EarlyAccess className="mt-2" />
         {mine === undefined ? <p className="mt-2 text-[12px] font-bold text-white/45">{t('loading')}</p>
           : !mine?.member ? <div className="mt-2">
               <p className="break-keep text-[12px] font-bold leading-5 text-white/60">{t('guest')}</p>
@@ -217,6 +237,18 @@ export function ResultReview() {
             </>}
       </>}
       <CoffeeButton className="mt-3.5" />
+      {/* 친구에게 공유하기: no spoilers on the card, only the ending type (TRUE / NORMAL / BAD END) and the grade */}
+      <KakaoShareButton className="mt-2 w-full !rounded-2xl !py-3 !text-[13.5px]" label={t('share')} get={() => {
+        const base = t(ending === 'true' ? 'shareTitleTrue' : 'shareTitle');
+        return {
+          title: grade ? `${base} (${t('shareGrade', { grade })})` : base,
+          description: t('shareBody'),
+          url: '/missing-study',
+          imageUrl: `${PUZZLE_CRIME_ART}/trailer-ep1-poster.jpg`,
+          buttonTitle: en ? 'Play' : '플레이하기',
+          kind: 'invite',
+        };
+      }} />
       {sheet && <ReviewSheet initialStars={sheet.stars} onClose={closeSheet} />}
     </div>
   );

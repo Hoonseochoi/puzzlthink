@@ -568,8 +568,8 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
           {member && !result.ranked && <p className="mt-3 text-center text-[12px] font-bold text-[#2b2118]/55">랭킹에는 처음 푼 기록만 올라가요.</p>}
         </div>
       </div>
-      {/* 후기: stars and a short review (the sheet opens once by itself), with the coffee button; never blocks the card */}
-      <ResultReview />
+      {/* 후기: stars and a short review (the sheet opens once by itself), the coffee and KakaoTalk share buttons; never blocks the card */}
+      <ResultReview ending={result.ending} grade={g?.grade} />
       {/* 한 번 더: a nudge toward the endings not seen yet */}
       {result.ending !== 'true' && <div className="mt-4 w-full max-w-[400px] rounded-[22px] bg-[#231a14] p-4 text-center ring-1 ring-[#e0a43a]/40">
         <p className="text-[15px] font-black">{member && unseen ? <>아직 못 본 엔딩 <span className="text-[#ffd98a]">{unseen}개</span></> : '다른 결말도 있어요'}</p>
