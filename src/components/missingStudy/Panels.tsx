@@ -3,7 +3,7 @@
 // The intro letter, the 사건 노트 (cards + suspect board with pins), the hint sheet, the 신고 (accusation) and the
 // ending scenes with the result card.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Pin, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
@@ -84,13 +84,17 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
-  const [tab, setTab] = useState<'cards' | 'board'>('cards');
+  const [tab, setTab] = useState<'cards' | 'combo' | 'board'>('cards');
   const [linking, setLinking] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const titleOf = (id: string) => clues.find((c) => c.id === id)?.title ?? id;
   const pick = (id: string) => { play('tap'); setNote(null); setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p.slice(-1), id])); };
+  // the 조합 tab is a workbench: its cards are always picked, never opened, so the combine bar is always up there
+  const picking = linking || tab === 'combo';
+  // the combine bar: always up while linking on the 단서 tab; on the 조합 tab only once a card is picked, so it never hides the list
+  const bar = linking || (tab === 'combo' && picks.length > 0);
   const run = async () => {
     if (picks.length !== 2 || busy) return;
     setBusy(true);
@@ -100,24 +104,49 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
     setNote(r.status === 'slow' ? { text: '잠깐, 천천히 다시.' } : { text: '두 단서는 이어지지 않는다 · +10초', bad: true });
   };
   const suspects = EPISODE.characters.filter((c) => c.suspect);
+  const made = clues.filter((c) => c.from);
+  const open = clues.filter((c) => combinable.includes(c.id));
+  const noOf = (id: string) => clues.findIndex((c) => c.id === id) + 1;
+  const tile = (c: Clue, tap: () => void) => <div key={c.id} className={`relative rounded-2xl ${picking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
+    <ClueTile clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} combinable={combinable.includes(c.id)} onOpen={tap} />
+    {picking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
+  </div>;
+  const TABS = { cards: `단서 ${clues.length}`, combo: `조합 ${made.length}`, board: '용의자 보드' } as const;
   return (
     <div className="flex h-full flex-col">
       <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
-        {(['cards', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { setTab(t); play('tap'); }} className={`flex-1 rounded-xl py-2.5 text-[13.5px] font-black transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'cards' ? `단서 ${clues.length}` : '용의자 보드'}</button>)}
+        {(['cards', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); } play('tap'); }} className={`flex flex-1 items-center justify-center gap-1 rounded-xl py-2.5 text-[13.5px] font-black transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} />}{TABS[t]}</button>)}
       </div>
-      <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${linking && tab === 'cards' ? 'pb-[260px]' : 'pb-28'}`}>
+      <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${bar ? 'pb-[260px]' : 'pb-28'}`}>
         {tab === 'cards' ? (
           clues.length ? <>
             <button type="button" onClick={() => { setLinking(!linking); setPicks([]); setNote(null); play('tap'); }}
               className={`ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[14px] font-black ${linking ? 'bg-[#b8292c] text-white' : 'bg-white/8 text-[#f3e7d0] ring-1 ring-[#b8292c]/60'}`}>
               🔗 {linking ? '조합할 단서 두 장을 고르세요' : '증거 조합 — 두 단서를 맞대어 추리하기'}
             </button>
-            <div className="grid grid-cols-2 gap-2.5">{clues.map((c, i) => <div key={c.id} className={`relative rounded-2xl ${linking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
-              <ClueTile clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} combinable={combinable.includes(c.id)} onOpen={() => (linking ? pick(c.id) : onOpen(c.id))} />
-              {linking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
-            </div>)}</div>
+            <div className="grid grid-cols-2 gap-2.5">{clues.map((c) => tile(c, () => (linking ? pick(c.id) : onOpen(c.id))))}</div>
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
+        ) : tab === 'combo' ? (
+          <div className="space-y-5">
+            <section>
+              <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Puzzle size={14} strokeWidth={2.8} />조합할 수 있는 단서 <span className="text-[#f3e7d0]/45">{open.length}장</span></h3>
+              <p className="mb-2.5 text-[11.5px] font-bold leading-relaxed text-[#f3e7d0]/55">아직 짝이 남은 단서만 모았어요. 어느 것끼리 맞는지는 직접 찾아보세요. 두 장을 골라 조합하기를 누르세요.</p>
+              {open.length
+                ? <div className="grid grid-cols-2 gap-2.5">{open.map((c) => tile(c, () => pick(c.id)))}</div>
+                : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">지금은 조합할 단서가 없어요.<br />새 단서를 모으면 다시 생겨요.</p>}
+            </section>
+            <section>
+              <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Sparkles size={14} />조합으로 밝혀낸 것 <span className="text-[#f3e7d0]/45">{made.length}개</span></h3>
+              {made.length ? <div className="space-y-2">{made.map((c) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press block w-full rounded-2xl bg-[#f9f2e4] p-3 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)]">
+                <span className="flex flex-wrap items-center gap-1 text-[11px] font-black text-[#b8292c]">
+                  <span className="max-w-[45%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(c.from![0])}</span>+<span className="max-w-[45%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(c.from![1])}</span>
+                </span>
+                <span className="mt-1.5 flex items-start gap-1.5"><ArrowRight size={15} className="mt-0.5 shrink-0 text-[#b8292c]" /><span><b className="block text-[13.5px] leading-snug">{c.title}</b><span className="mt-0.5 block text-[11px] font-bold leading-snug text-[#2b2118]/55">{c.summary}</span></span></span>
+              </button>)}</div>
+                : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">아직 조합에 성공한 단서가 없어요.</p>}
+            </section>
+          </div>
         ) : (
           <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
             <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 사람에게 붙이면 여기 실로 이어져요.</p>
@@ -145,7 +174,7 @@ export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombin
           </div>
         )}
       </div>
-      {linking && <div className="fixed inset-x-0 bottom-[150px] z-[76] flex justify-center px-4">
+      {bar && <div className="fixed inset-x-0 bottom-[150px] z-[76] flex justify-center px-4">
         <div className={`w-full max-w-[420px] rounded-2xl bg-[#140f0b]/95 p-3 ring-1 ring-[#b8292c]/60 backdrop-blur ${note?.bad ? 'ms-shake' : ''}`}>
           <p className="flex items-center justify-center gap-2 text-center text-[13px] font-black text-[#f3e7d0]">
             <span className="max-w-[40%] truncate rounded bg-white/10 px-2 py-1">{picks[0] ? titleOf(picks[0]) : '단서 1'}</span>+<span className="max-w-[40%] truncate rounded bg-white/10 px-2 py-1">{picks[1] ? titleOf(picks[1]) : '단서 2'}</span>
