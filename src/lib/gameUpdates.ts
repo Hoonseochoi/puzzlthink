@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '나간 사람 때문에 기다리지 않아요', desc: '앱을 닫거나 연결이 25초 넘게 끊긴 사람은 토론·투표·검거 결정에서 기다리지 않아요. 남은 사람이 모두 고르면 바로 넘어가요. 그 사람 차례는 평소처럼 시간 초과로 넘어가고, 끝까지 돌아오지 않으면 그 판 결과·피스는 없어요. 한 판 더도 자리에 있는 사람만 세요.' },
+        en: { title: 'No more waiting for players who left', desc: 'A player who closed the app or has been disconnected for over 25 s is no longer waited for in talk, votes or the arrest decision: once everyone still here has chosen, the game moves on. Their turn times out as usual, and if they never come back they get no result or pieces. Play again counts only the players who are here.' },
+      },
+      {
         date: '11/29', icon: Trophy,
         ko: { title: '공개방 랭킹이 승점으로 바뀌었어요', desc: '라이어로 이기면 +3, 플레이어로 이기면 +1, 라이어로 지면 −1점(플레이어 패는 0점). 랭킹엔 승점이 크게, 그 아래 라이어 ○승 · 플레이어 ○승이 함께 나와요.' },
         en: { title: 'Matchmaking ranking now uses points', desc: 'Liar win +3, player win +1, liar loss −1 (a player loss is 0). The board shows points, with liar and player wins underneath.' },
@@ -148,6 +153,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hidden_word_plus: {
     name: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '파티 방: 봉투 고르기에서 나간 사람을 기다리지 않아요', desc: '봉투를 고르는 중에 20초 넘게 연결이 끊긴 사람은 기다리지 않고 바로 시작해요. 그 사람 차례는 다른 차례처럼 시간 초과로 넘어가요.' },
+        en: { title: 'Party rooms: the envelope pick no longer waits for leavers', desc: 'Someone disconnected for over 20 s while picking envelopes is no longer waited for, so the match starts. Their turns time out like any other.' },
+      },
       {
         date: '11/28', icon: Users,
         ko: { title: '파티 방 6명까지 · 오픈 파티 방', desc: '파티 방에 6명까지 앉을 수 있고, 모두가 한 번씩만 출제해요(6명이면 6턴, 2라운드·2배 없음). 누구나 들어오는 오픈 파티 방도 앱에서 열 수 있고, 힌트와 답의 유사도는 서버가 계산해요.' },

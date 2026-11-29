@@ -143,6 +143,22 @@ export default function LiarRoomView({ code }: { code: string }) {
     return () => { window.clearTimeout(s); window.clearTimeout(h); };
   }, [talkExtKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // someone left (나가기 mid-game; or still silent when the game ended, which costs them its result): say so
+  // (compared with the last view this browser saw, so "it was their turn" is the turn just before the change)
+  const goneSeen = useRef<{ key: string; turn: number | null } | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const goneKey = `${view.game}:${view.members.filter((m) => m.playing && m.gone).map((m) => m.seat).join(',')}`;
+    const was = goneSeen.current;
+    goneSeen.current = { key: goneKey, turn: view.turn };
+    if (!was || was.key === goneKey || was.key.split(':')[0] !== goneKey.split(':')[0] || view.phase === 'lobby') return;
+    const before = new Set(was.key.split(':')[1].split(',').filter(Boolean).map(Number));
+    const fresh = view.members.filter((m) => m.playing && m.gone && !before.has(m.seat));
+    if (!fresh.length) return;
+    const lines = fresh.map((m) => (m.seat === view.me?.seat ? t.ev.meOut : m.seat === was.turn ? t.ev.leftTurn(m.name) : t.ev.left(m.name)));
+    window.setTimeout(() => lines.forEach((line) => pushSystem(line, -1, 'event')), 0);   // not cleared: the next view must not drop it
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // the play-by-play in the chat: phases, rounds, my turn, 👁 marks, votes coming in
   const evKey = view ? `${view.game}:${view.phase}:${view.round}:${view.accused ?? ''}:${view.phase === 'clue' && view.turn === view.me?.seat ? 'me' : ''}` : null;
   const evSeen = useRef<string | null>(null);
