@@ -125,6 +125,9 @@ def build_data(raw):
     m["friend_plays"] = zeros_from([r[0] for r in rooms], series([(r[0], r[2]) for r in rooms]))
     on = db.get("online", [])
     m["online_peak"] = series([(r[0], r[1]) for r in on])
+    sh = db.get("shares", [])
+    m["kakao_shares"] = zeros_from([r[0] for r in sh], series([(r[0], r[3]) for r in sh if r[1] == "kakao"], 0))
+    m["kakao_invites"] = zeros_from([r[0] for r in sh], series([(r[0], r[3]) for r in sh if r[1] == "kakao" and r[2] == "invite"], 0))
     pd = db.get("pieces_daily", [])
     m["hard_wins"] = zeros_from([r[0] for r in pd], series([(r[0], r[1]) for r in pd]))
     m["piece_spent"] = zeros_from([r[0] for r in pd], series([(r[0], r[3] + r[5]) for r in pd]))
@@ -236,6 +239,7 @@ METRICS = {  # key: (label, unit, higher_is_better, kind) — kind "sum" metrics
     "gsc_pos": ("평균 검색 순위", "위", False, "level"),
     "online_peak": ("최대 동시 접속", "명", True, "level"),
     "challenge_runs": ("도전 맵 도전", "회", True, "sum"),
+    "kakao_shares": ("카카오톡 공유", "회", True, "sum"),
 }
 KPI_KEYS = ["visits", "ga_users", "plays", "signups", "dau", "gsc_clicks", "gsc_pos", "online_peak"]
 

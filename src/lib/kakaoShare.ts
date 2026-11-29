@@ -12,6 +12,7 @@
  *  - Google Play app (TWA): KAKAO_IN_PLAY_APP decides. Off until a real-device check; the app then uses the Android
  *    share sheet, which lists KakaoTalk and still shows the page's link preview.
  */
+import { getSupabase } from '@/lib/supabase';
 import { isPlayApp } from './playApp';
 
 /** Kakao JS SDK, pinned. Hash from developers.kakao.com/docs/latest/ko/javascript/download (re-checked against the file). */
@@ -98,6 +99,28 @@ export interface KakaoShareInput {
   url: string;
   /** Card button text: 참가하기 for invites, 플레이하기 for game/result shares. */
   buttonTitle: string;
+  /** For the share counts and the link's utm_campaign; defaults from the button (참가하기 / Join → invite). */
+  kind?: 'invite' | 'play';
+}
+
+/** The KakaoTalk card's link carries utm tags, so KakaoTalk visits show as their own source (the in-app browser sends no referrer). */
+function tagged(url: string, kind: 'invite' | 'play'): string {
+  const u = new URL(url, window.location.origin);
+  if (u.origin !== window.location.origin) return u.href;
+  u.searchParams.set('utm_source', 'kakao'); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', kind);
+  return u.href;
+}
+
+const kindOf = (input: KakaoShareInput): 'invite' | 'play' => input.kind ?? (/참가|join/i.test(input.buttonTitle) ? 'invite' : 'play');
+
+/** Counts a share that went out (count_share: per day, channel, invite/play, game). No user, no IP kept. Never blocks. */
+function countShare(outcome: ShareOutcome, input: KakaoShareInput) {
+  if (outcome === 'none') return;
+  try {
+    const seg = new URL(input.url, window.location.origin).pathname.split('/').filter(Boolean);
+    const game = (seg[0] === 'ko' || seg[0] === 'en' ? seg[1] : seg[0]) ?? '';
+    getSupabase()?.rpc('count_share', { p_channel: outcome, p_kind: kindOf(input), p_game: game }).then(() => {}, () => {});
+  } catch { /* counting is optional */ }
 }
 
 export type ShareOutcome = 'kakao' | 'native' | 'copied' | 'none';
@@ -130,11 +153,18 @@ export async function shareFallback({ title, description, url }: { title: string
  * (offline, blocked, unregistered domain errors that throw) and in the Play app (see KAKAO_IN_PLAY_APP).
  */
 export async function shareKakao(input: KakaoShareInput): Promise<ShareOutcome> {
+  const outcome = await sendKakao(input);
+  countShare(outcome, input);
+  return outcome;
+}
+
+async function sendKakao(input: KakaoShareInput): Promise<ShareOutcome> {
   const url = new URL(input.url, window.location.origin).href;
   if (!kakaoUsable()) return shareFallback({ ...input, url });
   try {
     const kakao = await loadKakao();
-    const link = { mobileWebUrl: url, webUrl: url };
+    const card = tagged(url, kindOf(input));
+    const link = { mobileWebUrl: card, webUrl: card };
     kakao.Share.sendDefault({
       objectType: 'feed',
       content: {
