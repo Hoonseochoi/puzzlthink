@@ -33,7 +33,7 @@ result or 피스 (`hwl_finish` marks them gone; their next beat brings them back
 hand from waiting. Every beat checks its own room; the minute cron checks all rooms. A page that never beat
 (`seen_at` null, an older client) is always waited for.
 
-## 오픈 테이블 (walk-in tables, 20271215000000_hwl_walk_in.sql)
+## 오픈 테이블 (walk-in tables, 20271215100000_hwl_walk_in.sql)
 「오픈방 참가」 calls `hwl_q_go`: the fullest open table with a free seat (a walk-in table in its lobby, a 공개방 between
 games, a table that pressed 알리기), else a new walk-in table (`hwl_rooms.walk_in`); either way every queued player gets a
 `seat` push (kind `join`, 30 s popup, at most one per waiter every 45 s). A walk-in lobby starts by itself: 4 on the

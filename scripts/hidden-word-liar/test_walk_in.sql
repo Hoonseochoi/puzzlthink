@@ -1,4 +1,4 @@
--- 오픈 테이블 (supabase/migrations/20271215000000_hwl_walk_in.sql): the join / start / reopen flows, by hand.
+-- 오픈 테이블 (supabase/migrations/20271215100000_hwl_walk_in.sql): the join / start / reopen flows, by hand.
 -- Run it inside begin … rollback on a database that has the migration (it makes made-up accounts p1…p12 and rooms):
 --   begin; \i scripts/hidden-word-liar/test_walk_in.sql  rollback;
 -- Each block raises on a wrong answer and prints 'ok …' notices. now() is one moment per transaction, so "later" is
