@@ -87,8 +87,11 @@ export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: 
 // 조합 by numbers: every card has a number; each deduction waits as a sealed ??? card numbered with the sum of the two
 // cards that open it. The combine bar adds the two picks up and only asks the server when the sum is an open ??? number,
 // so a wrong pair is caught here (no penalty, no guessing against the server). Deduction cards never combine again.
-export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk, heard = [] }: {
+export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk, heard = [] }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; sealed?: Sealed[]; onOpen: (id: string) => void;
+  /** Held cards still in an unmade combination (from the server). The 조합 picker shows only these, so a card whose
+   *  combinations are all made drops out and the player can work by elimination. Unknown yet: show every card. */
+  combinable?: string[];
   /** 진술 sheets reached so far; tapping a suspect on the board opens theirs. */
   statements?: StatementView[]; onTalk?: (who: CharId) => void;
   /** Statement lines already seen: a sheet with others gets a "새 진술" badge. */
@@ -127,7 +130,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
   };
   const suspects = EPISODE.characters.filter((c) => c.suspect);
   const made = clues.filter((c) => c.from);
-  const pickable = [...clues.filter((c) => !c.from)].sort((p, q) => (p.num ?? 0) - (q.num ?? 0));
+  const pickable = [...clues.filter((c) => !c.from && (!combinable || combinable.includes(c.id)))].sort((p, q) => (p.num ?? 0) - (q.num ?? 0));
   const shut = sealed.filter((x) => !x.made).length;
   const noOf = (id: string) => clues.findIndex((c) => c.id === id) + 1;
   const tile = (c: Clue, tap: () => void) => <div key={c.id} className={`relative h-full rounded-2xl ${picking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
@@ -178,7 +181,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
             {target !== null && <section ref={pickerRef} className="ms-fade-up scroll-mt-2">
               <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Puzzle size={14} strokeWidth={2.8} /><span className="font-mono">{target}</span> = ? + ? <span className="text-[#f3e7d0]/45">· 번호순</span></h3>
               {pickable.length ? <div className="grid grid-cols-2 gap-2.5">{pickable.map((c) => tile(c, () => pick(c.id)))}</div>
-                : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요.</p>}
+                : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold leading-relaxed text-[#f3e7d0]/55">아직 모으지 못한 단서가 있어요.<br />서재와 휴대폰을 더 살펴보세요.</p>}
             </section>}
             <section>
               <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Sparkles size={14} />조합으로 밝혀낸 것 <span className="text-[#f3e7d0]/45">{made.length}개</span></h3>

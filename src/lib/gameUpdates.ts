@@ -30,8 +30,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/30', icon: Lightbulb,
-        ko: { title: '막혔을 때 길잡이', desc: '서재 문 앞에서 오래 멈추면 봉투가 살짝 빛나고, 서재 문 힌트 ①은 무료예요. 금고 뚜껑의 표시가 잘 보이고, 벽걸이 달력은 모서리를 넘겨 다른 달을 볼 수 있다고 알려 줘요. 편지 카드에 편지 전문이 실리고, 잠긴 메모에서 바로 편지를 펼쳐 볼 수 있어요. 새 진술이 생기면 용의자 사진에 표시가 붙어요. 사건 노트에서 첫 편지 카드가 빠져 있던 문제도 고쳤어요.' },
-        en: { title: 'Signposts when you are stuck', desc: 'Linger at the study door and the envelope glows; the door\'s first hint is free. The safe lid\'s mark stands out, and the wall calendar shows its corner can be turned. The letter card holds the whole letter, and the locked memo can open it right there. New statements put a mark on the suspect\'s photo. The opening letter card no longer goes missing from the notebook.' },
+        ko: { title: '막혔을 때 길잡이', desc: '서재 문 앞에서 오래 멈추면 봉투가 살짝 빛나고, 서재 문 힌트 ①은 무료예요. 금고 뚜껑의 표시가 잘 보이고, 벽걸이 달력은 모서리를 넘겨 다른 달을 볼 수 있다고 알려 줘요. 편지 카드에 편지 전문이 실리고, 잠긴 메모에서 바로 편지를 펼쳐 볼 수 있어요. 새 진술이 생기면 용의자 사진에 표시가 붙어요. 사건 노트에서 첫 편지 카드가 빠져 있던 문제도 고쳤어요. 「조합」에서 고를 카드 목록에는 아직 쓸 데가 남은 단서만 보여요.' },
+        en: { title: 'Signposts when you are stuck', desc: 'Linger at the study door and the envelope glows; the door\'s first hint is free. The safe lid\'s mark stands out, and the wall calendar shows its corner can be turned. The letter card holds the whole letter, and the locked memo can open it right there. New statements put a mark on the suspect\'s photo. The opening letter card no longer goes missing from the notebook. The Combine picker lists only clues that still have a combination left.' },
       },
       {
         date: '11/30', icon: MessageCircle,

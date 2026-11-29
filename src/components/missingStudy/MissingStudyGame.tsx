@@ -266,6 +266,9 @@ export default function MissingStudyGame() {
     setSt((p) => (p ? { ...p, deductions: p.deductions.some((x) => x.id === card.id) ? p.deductions : [...p.deductions, card],
       sealed: p.sealed?.map((x) => (x.n === card.num ? { ...x, made: true } : x)) } : p));
     setSave((p) => (p.clues.includes(card.id) ? p : { ...p, clues: [...p.clues, card.id], fresh: [...p.fresh, card.id] }));
+    // which cards still take part in an unmade combination: ask again now, so used-up cards leave the 조합 picker at once
+    const run = st.run;
+    void msState(run).then(({ data: v }) => { if (v) setSt((p) => (p && p.run === v.run ? { ...p, combinable: v.combinable, sealed: v.sealed } : p)); });
     if (data.again) return { status: 'again', id: card.id };
     play('unlock'); buzz([20, 40, 80]);
     if (card.moment) window.setTimeout(() => { setMoment(card.moment!); play('stamp'); }, 700);
@@ -499,7 +502,7 @@ export default function MissingStudyGame() {
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
               {solved.has('phone') && !app && save.tips.includes('phone') && !!st?.statements?.length && tip('talk', '용의자를 대질해 보세요 — 진술에 모순되는 증거를 내밀어요. 「사건 노트」 › 「용의자」에서 사진을 누르면 돼요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} onCombine={combine} statements={st?.statements} heard={save.heard} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); markHeard(who); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} combinable={st?.combinable} onCombine={combine} statements={st?.statements} heard={save.heard} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); markHeard(who); }}
               peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
