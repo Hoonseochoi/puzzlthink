@@ -13,6 +13,7 @@ import { BTN, BTN_ACCENT, KICKER, PANEL, PANEL_TITLE, accentVars } from '../ui/g
 import CldBoard from './CldBoard';
 import { BoardChip } from './CldBoardPicker';
 import { CLD_ACCENT, CLD_INK, type CldCopy, cldColor } from './copy';
+import { useChatStatus } from '@/hooks/useChatStatus';
 
 /** Ticks every quarter second (for the clocks). */
 function useNow(active: boolean) {
@@ -146,6 +147,8 @@ export default function CldTable({ room, mySeat, dispatch, names, t, thinking = 
   const seconds = (room.deadline - now) / 1000;
   const clockSeat: CldSeat | null = room.phase === 'place' ? room.turn : room.phase === 'proof' ? room.proof!.prover : room.phase === 'choose' ? room.chooser : null;
   const nameOf = (seat: CldSeat) => names[seat];
+  // The room chat's status line (my move / whose move); the turn clock comes from the room.
+  useChatStatus(clockSeat !== null ? { mine: mySeat !== null && clockSeat === mySeat, who: clockSeat === mySeat ? null : nameOf(clockSeat) } : null);
 
   let status: ReactNode;
   if (room.phase === 'place') {
@@ -187,7 +190,7 @@ export default function CldTable({ room, mySeat, dispatch, names, t, thinking = 
       <Layer>
         <AnimatePresence>{coinShowing && <CoinToss key="coin" opener={nameOf(room.first)} t={t} />}</AnimatePresence>
         {dockOpen && (
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0b10]/94 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5 backdrop-blur-md">
+          <div data-focus-dock className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0b10]/94 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5 backdrop-blur-md">
             <div className="mx-auto w-full max-w-[600px]">
               {room.phase === 'place' && myTurn && !coinShowing && (confirm === turnKey ? (
                 <div className="flex flex-col gap-2">
