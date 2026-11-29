@@ -236,6 +236,36 @@ const ART: Record<ArtId, () => ReactNode> = {
     <text x="30" y="52" fontSize="3.6" fill="#7a6a54" textAnchor="end">20:30</text>
     <text x="60" y="80" fontSize="4.4" fill="#7a6a54" textAnchor="middle">스크린샷 · 11/13 20:31</text>
   </Frame>,
+  // 윤희's ledger, last page: ruled columns, one row water-stained where the name was (a photo in the hidden album)
+  ledger: () => <Frame bg="#d9c9a6">
+    <rect x="16" y="6" width="88" height="80" rx="1" fill="#f4ead2" stroke="#b49a6a" strokeWidth=".6" transform="rotate(-2 60 46)" />
+    <g transform="rotate(-2 60 46)">
+      <rect x="16" y="6" width="88" height="9" fill="#e7d7b2" />
+      <text x="60" y="12.6" fontSize="4.6" fontWeight="800" fill="#6a5434" textAnchor="middle">가계부 · 2023</text>
+      {Array.from({ length: 9 }, (_, i) => <path key={i} d={`M18 ${22 + i * 7} L102 ${22 + i * 7}`} stroke="#cdb88c" strokeWidth=".4" />)}
+      <path d="M38 15 L38 84 M82 15 L82 84" stroke="#d08a7a" strokeWidth=".4" />
+      {[['10.25', '관리비', '300,000'], ['10.30', '관리비 ?', '300,000'], ['11.01', '장보기', '42,800'], ['11.02', '— 내일 새벽', '']].map(([d, w, v], i) => <g key={d}>
+        <text x="20" y={27 + i * 7} fontSize="3.8" fill="#4a3a24" fontFamily="serif">{d}</text>
+        <text x="41" y={27 + i * 7} fontSize="3.8" fill="#4a3a24" fontFamily="serif">{w}</text>
+        <text x="100" y={27 + i * 7} fontSize="3.8" fill="#4a3a24" fontFamily="serif" textAnchor="end">{v}</text>
+      </g>)}
+      <ellipse cx="62" cy="60" rx="26" ry="9" fill="#9a8a66" opacity=".28" />
+      <ellipse cx="58" cy="62" rx="16" ry="6" fill="#7a6a4a" opacity=".22" />
+      <path d="M40 66 C 52 62 70 70 84 64" stroke="#5a7aa0" strokeWidth=".8" fill="none" opacity=".5" />
+    </g>
+  </Frame>,
+  // a sheet of the same signature written over and over, shaky, the lines of the note below (no readable text)
+  practice: () => <Frame bg="#cfc4ae">
+    <rect x="12" y="5" width="96" height="82" fill="#fbf7ee" stroke="#c9bda4" strokeWidth=".5" transform="rotate(1.5 60 46)" />
+    <g transform="rotate(1.5 60 46)" stroke={INK} fill="none" strokeLinecap="round">
+      {Array.from({ length: 5 }, (_, r) => Array.from({ length: 4 }, (_, k) => <path key={`${r}-${k}`} strokeWidth={0.55 + ((r + k) % 3) * 0.12} opacity={0.55 + ((r * 3 + k) % 4) * 0.1}
+        d={`M${18 + k * 22} ${16 + r * 9} c 2 -4 4 4 6 0 s 3 -5 5 -1 c 1 2 3 2 5 -2 m -12 4 l 9 -1`} />))}
+      <path d="M20 64 C 40 62 60 66 98 63" strokeWidth=".5" opacity=".7" />
+      <path d="M20 72 C 44 70 66 74 92 71" strokeWidth=".5" opacity=".7" />
+      <path d="M22 80 C 40 79 52 81 70 79" strokeWidth=".5" opacity=".7" />
+      <path d="M86 18 l 6 -6 M84 30 l 8 -7" stroke="#b8292c" strokeWidth=".6" opacity=".6" />
+    </g>
+  </Frame>,
   'puzzle-cover': () => <Frame bg="#2f74b5">
     <rect width="120" height="90" fill="#24588e" />
     <rect x="36" y="6" width="48" height="78" rx="2" fill="#2f74b5" stroke={INK} strokeWidth=".8" />

@@ -4,7 +4,7 @@
 // player has been idle a while), and the close-up of each spot, which zooms up from where it was tapped.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Search, Sparkles } from 'lucide-react';
-import type { LockId, Reveal, ZoomId } from '@/lib/missingStudy/types';
+import type { LockId, Postcard, Reveal, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { StudyArt } from './StudyArt';
 import { PhotoArt } from './PhotoArt';
@@ -65,7 +65,7 @@ type ZoomProps = {
 /** A close-up card. Clues it shows are collected when it opens. */
 export function Zoom(p: ZoomProps) {
   const label = EPISODE.hotspots.find((h) => h.id === p.id)?.label ?? '';
-  const auto: Partial<Record<ZoomId, string[]>> = { window: ['garage-empty'], photo: ['wedding-photo'], calendar: ['calendar'], coat: ['coat-left', 'key-hook'], log: ['caretaker-log'], desk: ['proof'], drawer: ['forced-drawer'] };
+  const auto: Partial<Record<ZoomId, string[]>> = { window: ['garage-empty'], photo: ['wedding-photo'], calendar: ['calendar'], coat: ['coat-left', 'key-hook'], log: ['caretaker-log'], desk: ['proof'], drawer: ['forced-drawer'], bin: ['c-pill-bag'], postcards: ['c-postcards'] };
   useEffect(() => { const c = auto[p.id]; if (c) p.collect(c); }, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 sm:items-center" onClick={p.onClose}>
@@ -121,10 +121,10 @@ function ZoomBody(p: ZoomProps) {
         <p className="mb-1 text-center text-[14px] font-black">관리 일지 · 노 씨</p>
         {[['11/12 18:00', '선생님 저녁. 생선 준비.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
         <Rubbing done={p.foundIds.includes('c-log-rubbing')} onReveal={() => p.found('c-log-rubbing')} />
-        {[['11/13 22:00', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심.'], ['11/14 08:30', '돌아오지 않으셔서 신고.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
+        {[['11/13 22:40', '선생님께 유자차.'], ['11/13 22:50', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심 (뒷산 쪽).'], ['11/14 08:30', '돌아오지 않으셔서 신고.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
         <div className="mt-2 h-3 [background:linear-gradient(135deg,transparent_33%,#231a14_33%,#231a14_66%,transparent_66%)_0_0/10px_10px]" />
       </Paper>
-      <Say>11/13과 11/14 사이, 한 장이 뜯겨 나갔다. 11/12 칸 아래에는 지우개 자국.</Say>
+      <Say>11/13과 11/14 사이, 한 장이 뜯겨 나갔다. 11/12 칸 아래 빈자리는 반들반들 눌려 있다.</Say>
     </>;
     case 'desk': return <Desk {...p} />;
     case 'drawer': {
@@ -154,16 +154,106 @@ function ZoomBody(p: ZoomProps) {
           </button>
           <p className="mt-3 text-[12.5px] font-bold text-[#f3e7d0]/70">{got ? '편의점 영수증이다. 그날 밤 22:52.' : '구겨진 종이를 펴 본다'}</p>
         </div>
+        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#f9f2e4] p-3 text-[#2b2118]">
+          <span className="relative flex h-16 w-12 shrink-0 flex-col items-center justify-center rounded-sm bg-white text-[9px] font-black leading-tight shadow ring-1 ring-black/10 [transform:rotate(-6deg)]"><span className="absolute inset-x-0 top-0 h-2 bg-[#3aa6a0]" />솔밭<br />약국</span>
+          <span><b className="block text-[14px]">빈 약봉투</b><span className="text-[12px] font-bold text-[#2b2118]/65">윤재민 님 · 11/09 조제 · 취침 전 1정 · 7일분. 속이 비어 있다.</span></span>
+        </div>
       </>;
     }
     case 'shelf': return <Shelf {...p} />;
+    case 'postcards': return <Postcards {...p} />;
+    case 'rug': return <Rug {...p} />;
   }
+}
+
+// ── 엽서 벽: six postcards from 윤희, each turns over to its back ──────────────────────────────────────────────
+
+/** A postcard's picture side, drawn small (no text in the picture). */
+function CardFront({ scene }: { scene: Postcard['scene'] }) {
+  const sky = { cliff: '#9fd3ea', church: '#bcd6ef', peaks: '#cfe6f2', sunflower: '#a9d8f5', street: '#f2d6a8', lake: '#d6ecf4' }[scene];
+  return <svg viewBox="0 0 60 40" className="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    <rect width="60" height="40" fill={sky} />
+    {scene === 'cliff' && <><path d="M0 26 C14 22 30 30 60 24 L60 40 L0 40Z" fill="#3e8fb0" /><path d="M0 40 L0 16 L12 14 L20 22 L26 40Z" fill="#8a7a5a" /><rect x="5" y="10" width="7" height="6" fill="#f6efe0" /><path d="M4 10 L8.5 6 L13 10Z" fill="#c0483e" /><path d="M30 20 c2 -2 5 -2 7 0" stroke="#fff" strokeWidth=".8" fill="none" /></>}
+    {scene === 'church' && <><rect y="30" width="60" height="10" fill="#7a9a5a" /><rect x="22" y="14" width="16" height="17" fill="#d9c09a" /><path d="M20 15 L30 6 L40 15Z" fill="#8a4a3a" /><rect x="28" y="2" width="4" height="8" fill="#d9c09a" /><rect x="27" y="23" width="6" height="8" fill="#5a3a2a" /></>}
+    {scene === 'peaks' && <><path d="M0 30 L14 10 L24 24 L36 6 L60 30Z" fill="#6f8aa8" /><path d="M32 11 L36 6 L40 11 L37 10Z" fill="#fff" /><rect y="28" width="60" height="12" fill="#4fa3b8" /><path d="M0 40 L8 26 L16 40Z" fill="#2f5a3a" /><path d="M48 40 L54 28 L60 40Z" fill="#2f5a3a" /></>}
+    {scene === 'sunflower' && <><rect y="22" width="60" height="18" fill="#6f9a3a" />{Array.from({ length: 9 }, (_, i) => <g key={i}><circle cx={4 + i * 7} cy={22 + (i % 2) * 5} r="2.6" fill="#ffc83d" /><circle cx={4 + i * 7} cy={22 + (i % 2) * 5} r="1" fill="#6a3a1a" /></g>)}</>}
+    {scene === 'street' && <><rect x="0" y="0" width="16" height="40" fill="#e7a36a" /><rect x="44" y="0" width="16" height="40" fill="#d98a6a" /><path d="M16 40 L26 14 L34 14 L44 40Z" fill="#c9b49a" /><rect x="25" y="22" width="10" height="6" rx="1" fill="#ffd23a" /><circle cx="27" cy="29" r="1" fill="#333" /><circle cx="33" cy="29" r="1" fill="#333" /></>}
+    {scene === 'lake' && <><path d="M0 22 L16 8 L28 20 L40 10 L60 22Z" fill="#7d9a8a" /><rect y="22" width="60" height="18" fill="#7fc0d6" /><path d="M8 30 h16 M30 34 h20" stroke="#fff" strokeWidth=".6" opacity=".7" /></>}
+  </svg>;
+}
+
+function Postcards(p: ZoomProps) {
+  const [flipped, setFlipped] = useState<string[]>([]);
+  const turn = (c: Postcard) => {
+    play('flip');
+    setFlipped((f) => (f.includes(c.id) ? f.filter((x) => x !== c.id) : [...f, c.id]));
+    if (c.clue && !flipped.includes(c.id)) p.collect([c.clue]);
+  };
+  return <>
+    <div className="rounded-2xl bg-[#5d6b4f] p-3 shadow-inner ring-1 ring-black/30 [background-image:radial-gradient(circle_at_30%_20%,rgba(255,255,255,.08),transparent_60%)]">
+      <div className="grid grid-cols-2 gap-3">
+        {EPISODE.postcards.map((c, i) => {
+          const back = flipped.includes(c.id);
+          return <button key={c.id} type="button" onClick={() => turn(c)} aria-label={`${c.place} 엽서 ${back ? '앞면 보기' : '뒤집어 보기'}`}
+            className="ms-press relative aspect-[3/2] w-full" style={{ transform: `rotate(${[-2, 1.5, -1, 2, -1.5, 1][i % 6]}deg)` }}>
+            <span className="absolute left-1/2 top-[-4px] z-10 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[#c99a12] shadow ring-1 ring-black/30" />
+            {!back ? <span key="f" className="ms-flip block h-full w-full overflow-hidden rounded-[3px] bg-white p-[3px] shadow-[0_4px_10px_rgba(0,0,0,.35)]"><CardFront scene={c.scene} /></span>
+              : <span key="b" className="ms-flip relative flex h-full w-full flex-col overflow-hidden rounded-[3px] bg-[#fbf3e3] p-1.5 text-left font-serif text-[#3a2c22] shadow-[0_4px_10px_rgba(0,0,0,.35)]">
+                <span className="absolute right-1 top-1 flex h-[30%] w-[22%] items-center justify-center border border-dashed border-[#c0663a]/70 bg-[#fff8ec] text-center font-sans text-[9px] font-black leading-none text-[#c0663a]">{/^\d$/.test(c.stamp) ? <span className="text-[15px]">{c.stamp}</span> : c.stamp.includes('고래') ? '🐋' : '—'}</span>
+                <b className="pr-[26%] font-sans text-[10.5px] leading-tight">{c.place}</b>
+                <span className="font-sans text-[9.5px] font-bold text-[#7a5a3a]">{c.date}</span>
+                <span className="mt-0.5 line-clamp-3 text-[9.5px] leading-[1.3]">{c.text}</span>
+              </span>}
+          </button>;
+        })}
+      </div>
+    </div>
+    <Say>윤희가 여행지마다 서재로 부친 엽서들. 눌러서 뒤집어 볼 수 있다. 우표가 제각각이다.</Say>
+  </>;
+}
+
+// ── 러그 아래: a floor safe under the rug ─────────────────────────────────────────────────────────────────────
+
+function Rug(p: ZoomProps) {
+  const solved = p.solved.has('floor');
+  const [lifted, setLifted] = useState(solved);
+  const inside = p.reveals.floor?.clues ?? [];
+  useEffect(() => { if (solved && inside.length) p.collect(inside.map((c) => c.id)); }, [solved, inside.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <>
+    <div className="relative overflow-hidden rounded-2xl bg-[#6a4428] ring-1 ring-black/30" style={{ backgroundImage: 'repeating-linear-gradient(90deg,#6a4428 0 46px,#5a3820 46px 48px)' }}>
+      <div className="relative h-40">
+        {/* the floor hatch */}
+        <div className="absolute left-1/2 top-1/2 flex h-24 w-36 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md bg-[#4a2e18] shadow-[inset_0_3px_10px_rgba(0,0,0,.6)] ring-2 ring-[#2b1a0c]">
+          <span className="absolute left-2 top-2 h-2 w-2 rounded-full bg-[#c9a24a]" /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#c9a24a]" />
+          <span className="rounded bg-[#2b1a0c] px-2 py-1 font-mono text-[11px] font-black text-[#e8c89a]">{solved ? '열림' : '□□□□'}</span>
+        </div>
+        {/* the rug, rolled back once lifted */}
+        <div className={`absolute inset-0 transition-transform duration-700 ${lifted ? '-translate-x-[86%]' : ''}`}
+          style={{ background: 'repeating-radial-gradient(circle at 50% 50%,#9a3a2a 0 10px,#b8892a 10px 13px,#7a2a1e 13px 22px)', boxShadow: '6px 0 14px rgba(0,0,0,.5)' }}>
+          <div className="absolute inset-2 rounded border-2 border-dashed border-[#f0d39a]/40" />
+        </div>
+      </div>
+    </div>
+    {!lifted ? <button type="button" onClick={() => { setLifted(true); play('whoosh'); }} className="ms-press mt-3 w-full rounded-xl border border-dashed border-[#e8c89a]/50 py-3 text-[13px] font-black text-[#e8c89a]">러그 한쪽이 들떠 있다 · 걷어 본다</button>
+      : solved ? <div className="ms-fade-up mt-3 space-y-2">
+          <Say>바닥 금고 안에 작가가 넣어 둔 종이 두 장.</Say>
+          {inside.map((c) => <Paper key={c.id} className="font-serif">
+            <p className="text-[12px] font-black text-[#b8292c]">{c.title}</p>
+            {c.lines?.map((l, i) => <p key={i} className="text-[13.5px] leading-6">{l}</p>)}
+          </Paper>)}
+        </div>
+      : <div className="ms-fade-up mt-3 rounded-3xl bg-black/30 p-4 ring-1 ring-[#e0a43a]/30">
+          <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">바닥판에 작은 번호 금고. 뚜껑에 새긴 글씨:<br /><b className="text-[#ffd98a]">“윤희가 부친 순서대로”</b></p>
+          <CodeLock spec={LOCK.floor} wrongs={p.wrongs('floor')} onSubmit={(code) => p.tryLock('floor', code)} />
+          <button type="button" onClick={() => p.onHint('floor')} className="mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
+        </div>}
+  </>;
 }
 
 function Calendar({ onJune }: { onJune: () => void }) {
   const [m, setM] = useState(11);
   useEffect(() => { if (m === 6) onJune(); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
-  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
+  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시 · 해경 2시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
   const first = new Date(2026, m - 1, 1).getDay(), days = new Date(2026, m, 0).getDate();
   const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); play('flip'); };
   return <>
@@ -282,13 +372,13 @@ function Rubbing({ done, onReveal }: { done: boolean; onReveal: () => void }) {
         onPointerDown={(e) => { on.current = true; last.current = null; e.currentTarget.setPointerCapture(e.pointerId); add(e); }}
         onPointerMove={(e) => { if (on.current) add(e); }} onPointerUp={() => { on.current = false; }} onPointerCancel={() => { on.current = false; }}>
         {/* under: graphite with the pressed-in letters showing light; over: clean paper, holed where rubbed */}
-        <div className="absolute inset-0 flex items-center justify-center bg-[#6a6a70] font-serif text-[15px] font-bold tracking-wide text-[#f4ead6]">11/14 06:00 선생님 산책 나가심.</div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#6a6a70] font-serif text-[12.5px] font-bold leading-[17px] tracking-wide text-[#f4ead6]"><span>나를 찾지 마라. 윤희의 바다로 간다.</span><span>몇일을 생각했다.</span></div>
         {!done && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           <defs><mask id="ms-rub"><rect width="100" height="100" fill="#fff" />{pts.map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="5" ry="26" fill="#000" />)}</mask></defs>
           <rect width="100" height="100" fill="#efe6d2" mask="url(#ms-rub)" />
           <path d="M 4 40 L 96 36 M 6 62 L 92 66" stroke="#d9cdb4" strokeWidth="6" opacity=".7" mask="url(#ms-rub)" />
         </svg>}
-        {!done && pts.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11.5px] font-bold text-[#7a6a54]">✎ 지우개 자국 · 연필로 살살 문질러 본다</span>}
+        {!done && pts.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[11.5px] font-bold text-[#7a6a54]">✎ 눌린 자국 · 연필로 살살 문질러 본다</span>}
       </div>
     </div>
   );

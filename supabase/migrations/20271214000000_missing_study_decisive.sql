@@ -11,6 +11,7 @@
 -- Runs in progress keep their solved locks, found cards and deductions; they see the new phone content on their next
 -- call and can finish the new stage. Finished runs keep their result.
 --
+-- The seed itself is private (it holds the answers): build-sql.ts writes it outside git (scripts/missing-study/secret.ts).
 -- Order: after 20271213000000_missing_study.sql. Idempotent (upserts). Do not re-run 20271213000000 after this one:
 -- its seed is the first release's and would undo this.
 
