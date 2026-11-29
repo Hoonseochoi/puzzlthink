@@ -1,0 +1,172 @@
+"use client";
+
+// Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
+// a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
+import type { ReactNode } from 'react';
+import { BookOpen, Car, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone } from 'lucide-react';
+import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
+import { CHAR } from '@/lib/missingStudy/episode1';
+import { Portrait } from './Characters';
+import { PhotoArt } from './PhotoArt';
+
+const KIND: Record<ClueKind, { label: string; icon: typeof Mail; tint: string }> = {
+  letter: { label: '편지', icon: Mail, tint: '#c9884a' },
+  photo: { label: '사진', icon: ImageIcon, tint: '#4aa3c8' },
+  receipt: { label: '영수증', icon: Receipt, tint: '#8a8a8a' },
+  sms: { label: '문자', icon: MessageSquareText, tint: '#3aa6a0' },
+  chat: { label: '톡톡', icon: MessageCircle, tint: '#e0a43a' },
+  health: { label: '헬스', icon: Footprints, tint: '#ff6b8a' },
+  parking: { label: '주차', icon: Car, tint: '#3f8cff' },
+  map: { label: '지도', icon: MapPin, tint: '#35c46a' },
+  memo: { label: '메모', icon: NotebookPen, tint: '#d8b13a' },
+  log: { label: '일지', icon: BookOpen, tint: '#9a8f7c' },
+  object: { label: '물건', icon: Search, tint: '#b07a45' },
+  feed: { label: '피드', icon: Smartphone, tint: '#a46bff' },
+  taxi: { label: '택시', icon: CarTaxiFront, tint: '#f0b93b' },
+  calendar: { label: '달력', icon: CalendarDays, tint: '#d0473f' },
+};
+
+export const kindOf = (k: ClueKind) => KIND[k];
+
+function Who({ ids }: { ids: CharId[] }) {
+  return <div className="flex -space-x-2">{ids.slice(0, 3).map((id) => <span key={id} className="rounded-full bg-[#f3e7d0] ring-2 ring-[#f9f2e4]"><Portrait id={id} size={22} title={CHAR[id]?.name} /></span>)}</div>;
+}
+
+/** The big face, for the notebook viewer and the "새 단서" reveal. */
+export function ClueFace({ clue }: { clue: Clue }) {
+  const k = KIND[clue.kind];
+  return (
+    <div className="relative overflow-hidden rounded-[18px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_18px_40px_rgba(0,0,0,.45)] ring-1 ring-black/10">
+      <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-3" style={{ background: `linear-gradient(180deg, ${k.tint}33, transparent)` }}>
+        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-black text-white" style={{ background: k.tint }}><k.icon size={12} />{k.label}{clue.bonus && <><Sparkles size={11} />보너스</>}</span>
+        <Who ids={clue.about} />
+      </div>
+      <div className="px-4 pb-4">
+        <h3 className="text-[18px] font-black leading-snug tracking-tight">{clue.title}</h3>
+        {clue.meta && <p className="mt-0.5 text-[11.5px] font-bold text-[#2b2118]/50">{clue.meta}</p>}
+        <div className="mt-3"><Body clue={clue} /></div>
+        <p className="mt-3 border-t border-dashed border-[#2b2118]/20 pt-2.5 text-[13px] font-bold leading-relaxed text-[#2b2118]/80">{clue.summary}</p>
+      </div>
+    </div>
+  );
+}
+
+function Body({ clue }: { clue: Clue }) {
+  switch (clue.kind) {
+    case 'letter': return <div className="relative rounded-lg bg-[#fffaf0] p-3 pr-16 font-serif text-[14px] leading-7 text-[#3a2c22] shadow-inner ring-1 ring-[#e3d3b4]">
+      {clue.stamp && <Postmark text={clue.stamp} />}
+      {clue.lines?.map((l, i) => <p key={i}>{l}</p>)}
+    </div>;
+    case 'photo': case 'feed': return <>
+      {clue.art && <div className="overflow-hidden rounded-md bg-white p-1.5 pb-5 shadow ring-1 ring-black/10 [transform:rotate(-1.2deg)]"><PhotoArt art={clue.art} className="aspect-[4/3] w-full overflow-hidden rounded-sm" /></div>}
+      <Lines lines={clue.lines} />
+    </>;
+    case 'receipt': return <div className="mx-auto max-w-[240px] bg-white px-4 py-3 font-mono text-[12px] leading-6 text-[#333] shadow ring-1 ring-black/5 [clip-path:polygon(0_0,100%_0,100%_96%,92%_100%,84%_96%,76%_100%,68%_96%,60%_100%,52%_96%,44%_100%,36%_96%,28%_100%,20%_96%,12%_100%,4%_96%,0_100%)]">
+      {clue.lines?.map((l, i) => <p key={i} className={i === 0 ? 'text-center font-black' : 'text-center text-[11px]'}>{l}</p>)}
+      <div className="my-1 border-t border-dashed border-[#999]" />
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex justify-between"><span>{a}</span><span>{b}</span></p>)}
+    </div>;
+    case 'sms': return <div className="space-y-1.5">
+      {clue.rows?.map(([a, b]) => <div key={a + b} className="rounded-2xl rounded-bl-md bg-[#e8f3f2] px-3 py-2 text-[12.5px] font-bold leading-snug ring-1 ring-[#3aa6a0]/20"><span className="mr-1.5 font-mono text-[11px] text-[#3aa6a0]">{a}</span>{b}</div>)}
+      <Lines lines={clue.lines} />
+    </div>;
+    case 'chat': return <div className="space-y-2 rounded-xl bg-[#efe6d6] p-3">
+      {clue.chat?.map((m, i) => <Bubble key={i} m={m} />)}
+      <Lines lines={clue.lines} />
+    </div>;
+    case 'health': return <>
+      {clue.bars && <div className="rounded-xl bg-[#fff0f3] p-3 ring-1 ring-[#ff6b8a]/25">
+        <div className="flex h-24 items-end gap-1">
+          {clue.bars.map((v, i) => <div key={i} className="flex flex-1 flex-col items-center gap-1">
+            <div className="w-full rounded-t-[4px]" style={{ height: `${Math.max(3, (v / Math.max(...clue.bars!, 8)) * 76)}px`, background: i === clue.mark ? '#d0473f' : '#ff9fb2' }} />
+            <span className="text-[8.5px] font-bold text-[#2b2118]/50">{clue.barLabels?.[i]}</span>
+          </div>)}
+        </div>
+        {clue.mark !== undefined && <p className="mt-1 text-center text-[11px] font-black text-[#d0473f]">06:00 ~ 09:00 걸음 0</p>}
+      </div>}
+      <Lines lines={clue.lines} />
+    </>;
+    case 'parking': return <div className="relative rounded-lg bg-[#eaf2ff] p-3 font-mono text-[12.5px] ring-1 ring-[#3f8cff]/30">
+      <p className="mb-1 text-[11px] font-black tracking-widest text-[#3f8cff]">바로주차 · PARKING TICKET</p>
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-2 border-b border-dashed border-[#3f8cff]/25 py-1"><span className="w-[84px] shrink-0 font-black">{a}</span><span className="font-sans font-bold">{b}</span></p>)}
+      {clue.stamp && <span className="absolute -right-1 top-6 rotate-12 rounded-md border-[3px] border-[#d0473f] px-2 py-0.5 font-sans text-[18px] font-black text-[#d0473f]/80">{clue.stamp}</span>}
+    </div>;
+    case 'map': return <>
+      <MiniMap />
+      {clue.rows?.map(([a, b]) => <p key={a} className="mt-1 flex gap-2 text-[12.5px]"><span className="w-12 shrink-0 font-mono font-black text-[#35c46a]">{a}</span><span className="font-bold">{b}</span></p>)}
+      <Lines lines={clue.lines} />
+    </>;
+    case 'log': return <div className="rounded-lg bg-[#fbf6ec] p-3 font-serif ring-1 ring-[#d8c8a8] [background-image:repeating-linear-gradient(#fbf6ec_0_23px,#e7dcc6_23px_24px)]">
+      {clue.rows?.map(([a, b], i) => <p key={i} className="flex gap-2 text-[13px] leading-6"><span className="w-[84px] shrink-0 font-mono text-[11.5px] font-black text-[#7a6a54]">{a}</span><span className={b.startsWith('(') ? 'italic text-[#2b2118]/45' : 'font-bold'}>{b}</span></p>)}
+      <Lines lines={clue.lines} />
+    </div>;
+    case 'calendar': return <div className="overflow-hidden rounded-lg ring-1 ring-black/10">
+      <div className="bg-[#d0473f] py-1 text-center text-[12px] font-black text-white">11월</div>
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-3 border-b border-black/5 bg-white px-3 py-1.5 text-[13px]"><span className="font-mono font-black text-[#d0473f]">{a}</span><span className="font-bold">{b}</span></p>)}
+    </div>;
+    case 'taxi': return <div className="space-y-1.5">
+      {clue.rows?.map(([a, b]) => <div key={a} className="rounded-xl bg-[#fff6dc] px-3 py-2 ring-1 ring-[#f0b93b]/40"><p className="font-mono text-[11.5px] font-black text-[#a07818]">{a}</p><p className="text-[12.5px] font-bold">{b}</p></div>)}
+    </div>;
+    case 'memo': return <div className="rounded-md bg-[#fff3b8] p-3 text-[14px] font-bold leading-7 text-[#4a3a14] shadow-[2px_3px_0_rgba(0,0,0,.08)] [transform:rotate(.6deg)]">{clue.lines?.map((l, i) => <p key={i}>{l}</p>)}</div>;
+    default: return <Lines lines={clue.lines} />;
+  }
+}
+
+function Lines({ lines }: { lines?: string[] }) {
+  if (!lines?.length) return null;
+  return <ul className="mt-2 space-y-1">{lines.map((l, i) => <li key={i} className="flex gap-2 text-[13px] leading-snug"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#2b2118]/40" />{l}</li>)}</ul>;
+}
+
+export function Bubble({ m }: { m: NonNullable<Clue['chat']>[number] }) {
+  if (m.from === 'sys') return <p className="text-center text-[10.5px] font-bold text-[#2b2118]/45">{m.text}</p>;
+  const me = m.from === 'me';
+  return (
+    <div className={`flex items-end gap-1.5 ${me ? 'flex-row-reverse' : ''}`}>
+      {!me && <Portrait id={m.from as CharId} size={28} />}
+      <div className={`max-w-[78%] rounded-2xl px-3 py-2 text-[13px] font-bold leading-snug ${m.deleted ? 'bg-white/60 italic text-[#2b2118]/45 ring-1 ring-dashed ring-[#2b2118]/20' : me ? 'rounded-br-md bg-[#c6f1df]' : 'rounded-bl-md bg-white'}`}>
+        {m.deleted ? '삭제된 메시지입니다.' : m.text}
+      </div>
+      <div className={`flex flex-col text-[9.5px] font-bold text-[#2b2118]/45 ${me ? 'items-end' : ''}`}>
+        {m.unread && <span className="font-black text-[#2f9e8f]">1</span>}
+        <span>{m.t}</span>
+      </div>
+    </div>
+  );
+}
+
+function Postmark({ text }: { text: string }) {
+  return <svg viewBox="0 0 60 60" className="absolute right-2 top-2 h-14 w-14 -rotate-12 opacity-80" aria-hidden>
+    <circle cx="30" cy="30" r="25" fill="none" stroke="#c0483e" strokeWidth="2.4" />
+    <circle cx="30" cy="30" r="18" fill="none" stroke="#c0483e" strokeWidth="1" />
+    <text x="30" y="27" fontSize="7" fontWeight="900" fill="#c0483e" textAnchor="middle">솔밭</text>
+    <text x="30" y="37" fontSize="9" fontWeight="900" fill="#c0483e" textAnchor="middle">{text}</text>
+    {[0, 1, 2].map((i) => <path key={i} d={`M58 ${22 + i * 8} Q64 ${20 + i * 8} 70 ${22 + i * 8}`} stroke="#c0483e" strokeWidth="1.4" fill="none" />)}
+  </svg>;
+}
+
+export function MiniMap({ children, pin = true }: { children?: ReactNode; pin?: boolean }) {
+  return <svg viewBox="0 0 100 70" className="w-full rounded-lg ring-1 ring-black/10" aria-hidden>
+    <rect width="100" height="70" fill="#e6efdc" />
+    <path d="M70 0 C66 20 74 40 64 70 L100 70 L100 0Z" fill="#9fd3ea" />
+    <path d="M0 40 C20 36 40 46 60 40 C70 38 74 50 82 54" fill="none" stroke="#fff" strokeWidth="2.6" />
+    <path d="M30 0 L28 70" stroke="#fff" strokeWidth="1.8" />
+    <circle cx="26" cy="44" r="2" fill="#2b2118" /><text x="26" y="40" fontSize="4" fontWeight="800" textAnchor="middle" fill="#2b2118">솔밭동</text>
+    {pin && <><path d="M82 46 C78 46 78 50 82 56 C86 50 86 46 82 46Z" fill="#d0473f" /><circle cx="82" cy="49" r="1.2" fill="#fff" /></>}
+    <text x="82" y="62" fontSize="4" fontWeight="900" textAnchor="middle" fill="#1e5a74">해송리</text>
+    {children}
+  </svg>;
+}
+
+/** A small tile for the notebook grid. */
+export function ClueTile({ clue, fresh, pinned, onOpen }: { clue: Clue; fresh?: boolean; pinned?: CharId; onOpen: () => void }) {
+  const k = KIND[clue.kind];
+  return (
+    <button type="button" onClick={onOpen} className="ms-press group relative flex min-h-[88px] flex-col rounded-2xl bg-[#f9f2e4] p-3 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)] ring-1 ring-black/5">
+      <span className="inline-flex items-center gap-1 self-start rounded-full px-2 py-0.5 text-[10px] font-black text-white" style={{ background: k.tint }}><k.icon size={10} />{k.label}{clue.bonus && ' ✦'}</span>
+      <span className="mt-1.5 line-clamp-2 text-[13px] font-black leading-snug">{clue.title}</span>
+      <span className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-snug text-[#2b2118]/55">{clue.summary}</span>
+      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-[#f9f2e4]" />}
+      {pinned && <span className="absolute -right-1.5 -top-1.5 rounded-full bg-[#d0473f] p-0.5 shadow"><Portrait id={pinned} size={22} /></span>}
+    </button>
+  );
+}

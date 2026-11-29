@@ -1,0 +1,372 @@
+"use client";
+
+// The intro letter, the 사건 노트 (cards + suspect board with pins), the hint sheet, the 신고 (accusation) and the
+// ending scenes with the result card.
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronLeft, Clock, Lightbulb, Pin, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
+import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId } from '@/lib/missingStudy/types';
+import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
+import { clock, type MsResult, type RankRow, msRanking } from '@/lib/missingStudy/client';
+import { HalfBody, Portrait } from './Characters';
+import { ClueFace, ClueTile } from './ClueCard';
+import { SeasideArt, SceneBg } from './Scenes';
+import { PhotoArt } from './PhotoArt';
+import { buzz, play } from '@/lib/missingStudy/sfx';
+
+// ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export function Intro({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const L = EPISODE.letter;
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6">
+      <p className="text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/70">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
+      {!open ? (
+        <button type="button" onClick={() => { setOpen(true); play('open'); buzz(15); }} className="ms-press ms-float relative w-full max-w-[320px]" aria-label="편지 뜯기">
+          <svg viewBox="0 0 160 104" className="w-full drop-shadow-[0_20px_30px_rgba(0,0,0,.5)]" aria-hidden>
+            <rect x="2" y="2" width="156" height="100" rx="6" fill="#efe2c6" stroke="#c9b38a" />
+            <path d="M2 8 L80 58 L158 8" fill="none" stroke="#c9b38a" strokeWidth="1.4" />
+            <rect x="118" y="12" width="28" height="32" rx="2" fill="#4aa3c8" stroke="#fff" strokeWidth="2" strokeDasharray="2 1.4" />
+            <path d="M124 34 C126 26 138 25 141 30 C138 36 128 37 124 34Z" fill="#fff" opacity=".8" />
+            <circle cx="112" cy="40" r="15" fill="none" stroke="#c0483e" strokeWidth="1.6" opacity=".8" />
+            <text x="112" y="38" fontSize="5" fontWeight="900" fill="#c0483e" textAnchor="middle" opacity=".85">솔밭</text>
+            <text x="112" y="45" fontSize="6" fontWeight="900" fill="#c0483e" textAnchor="middle" opacity=".85">11.12</text>
+            <text x="20" y="80" fontSize="8" fontWeight="800" fill="#5a4030">오래된 독자님께</text>
+            <text x="20" y="92" fontSize="5.5" fill="#7a6a54">보낸 사람 · 윤도하</text>
+          </svg>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0a43a] px-5 py-3 text-[15px] font-black text-[#2b2118] shadow-[0_8px_24px_rgba(224,164,58,.4)]">편지 뜯기</span>
+        </button>
+      ) : (
+        <div className="ms-letter w-full max-w-[360px] rounded-[6px] bg-[#fbf4e4] p-5 pr-16 font-serif text-[#3a2c22] shadow-[0_20px_50px_rgba(0,0,0,.5)] [background-image:repeating-linear-gradient(#fbf4e4_0_27px,#eadfc8_27px_28px)] relative">
+          <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#c0483e]/70 px-2 py-2 text-center text-[10px] font-black leading-tight text-[#c0483e]/80">솔밭<br />11.12</span>
+          {L.body.map((l, i) => <p key={i} className="text-[15px] leading-[28px]">{l}</p>)}
+          <p className="mt-1 text-right text-[15px] leading-[28px]">— {L.from}</p>
+          <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#8a3a2a]">추신. {L.ps}</p>
+          <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
+        </div>
+      )}
+      {open && <button type="button" onClick={onDone} className="ms-press ms-fade-up flex items-center gap-2 rounded-full bg-[#e0a43a] px-6 py-3.5 text-[15px] font-black text-[#2b2118]">서재 문 앞으로 <ArrowRight size={18} /></button>}
+    </div>
+  );
+}
+
+export function DoorScene({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-5 py-4">
+      <svg viewBox="0 0 120 120" className="h-36 w-auto" aria-hidden>
+        <rect x="20" y="4" width="80" height="116" rx="3" fill="#5c3922" stroke="#2b2118" strokeWidth="2" />
+        <rect x="28" y="12" width="64" height="44" rx="2" fill="none" stroke="#3a2414" strokeWidth="2" />
+        <rect x="28" y="64" width="64" height="48" rx="2" fill="none" stroke="#3a2414" strokeWidth="2" />
+        <rect x="44" y="26" width="32" height="12" rx="2" fill="#f4ead6" /><text x="60" y="34.6" fontSize="6.4" fontWeight="900" textAnchor="middle" fill="#2b2118">서재</text>
+        <circle cx="86" cy="66" r="4" fill="#e0a43a" stroke="#2b2118" />
+      </svg>
+      {children}
+    </div>
+  );
+}
+
+// ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
+  clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; onOpen: (id: string) => void;
+  canReport: boolean; onReport: () => void;
+}) {
+  const [tab, setTab] = useState<'cards' | 'board'>('cards');
+  const suspects = EPISODE.characters.filter((c) => c.suspect);
+  return (
+    <div className="flex h-full flex-col">
+      <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
+        {(['cards', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { setTab(t); play('tap'); }} className={`flex-1 rounded-xl py-2.5 text-[13.5px] font-black transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'cards' ? `단서 ${clues.length}` : '용의자 보드'}</button>)}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-28 pt-3">
+        {tab === 'cards' ? (
+          clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c) => <ClueTile key={c.id} clue={c} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
+            : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
+        ) : (
+          <div className="space-y-3">
+            <p className="text-[12px] font-bold text-[#f3e7d0]/55">단서 카드를 열고 <Pin size={11} className="inline" /> 핀으로 사람에게 붙여 보세요. 알리바이와 동기를 한눈에 볼 수 있어요.</p>
+            {suspects.map((s) => {
+              const mine = clues.filter((c) => pins[c.id] === s.id);
+              return <div key={s.id} className="rounded-3xl bg-[#f9f2e4] p-3 text-[#2b2118] shadow-lg">
+                <div className="flex items-center gap-3">
+                  <span className="overflow-hidden rounded-2xl" style={{ background: `${s.color}33` }}><Portrait id={s.id} size={64} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></span>
+                  <div className="min-w-0 flex-1"><p className="text-[16px] font-black">{s.name} <span className="text-[12px] font-bold text-[#2b2118]/50">{s.role}{s.age ? ` · ${s.age}` : ''}</span></p><p className="text-[12px] font-bold leading-snug text-[#2b2118]/65">{s.blurb}</p></div>
+                </div>
+                {mine.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{mine.map((c) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press rounded-full bg-white px-2.5 py-1 text-[11.5px] font-black ring-1 ring-black/10"><Pin size={10} className="mr-0.5 inline text-[#d0473f]" />{c.title}</button>)}</div>}
+              </div>;
+            })}
+            <div className="rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
+              <p className="mb-2 text-[12px] font-black text-[#f3e7d0]/60">그 밖의 인물</p>
+              <div className="flex gap-3">{EPISODE.characters.filter((c) => !c.suspect).map((c) => <div key={c.id} className="flex items-center gap-2"><span className="overflow-hidden rounded-xl" style={{ background: `${c.color}33` }}><Portrait id={c.id} size={44} expr="smile" /></span><span><b className="block text-[13px] text-[#f3e7d0]">{c.name}</b><span className="text-[11px] text-[#f3e7d0]/55">{c.role}</span></span></div>)}</div>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-[75] flex justify-center px-4">
+        <button type="button" disabled={!canReport} onClick={onReport} className="ms-press pointer-events-auto flex w-full max-w-[420px] items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[16px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:bg-[#5a4a40] disabled:text-white/50 disabled:shadow-none">
+          <Siren size={19} />{canReport ? '신고하기 — 범인을 지목한다' : '휴대폰을 열면 신고할 수 있어요'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** The big card, flipped in, with pin buttons. */
+export function ClueViewer({ clue, pinned, onPin, onClose }: { clue: Clue; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void }) {
+  const suspects = EPISODE.characters.filter((c) => c.suspect);
+  const order = [...suspects].sort((a, b) => Number(clue.about.includes(b.id)) - Number(clue.about.includes(a.id)));
+  return (
+    <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="ms-card-flip w-full max-w-[400px]" onClick={(e) => e.stopPropagation()}>
+        <div className="max-h-[66dvh] overflow-y-auto rounded-[18px]"><ClueFace clue={clue} /></div>
+        <div className="mt-3 rounded-2xl bg-[#231a14] p-3 ring-1 ring-white/10">
+          <p className="mb-2 flex items-center gap-1 text-[12px] font-black text-[#f3e7d0]/70"><Pin size={12} />누구에 관한 단서일까? 핀으로 붙이기</p>
+          <div className="grid grid-cols-4 gap-2">{order.map((s) => <button key={s.id} type="button" onClick={() => { onPin(pinned === s.id ? null : s.id); play('tap'); buzz(8); }}
+            className={`ms-press flex flex-col items-center rounded-2xl p-1.5 ${pinned === s.id ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/5 text-[#f3e7d0]'}`}>
+            <Portrait id={s.id} size={40} expr={pinned === s.id ? 'nervous' : 'neutral'} /><span className="mt-0.5 text-[10.5px] font-black">{s.name}</span></button>)}</div>
+        </div>
+        <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl bg-white/10 py-3.5 text-[14px] font-black text-white">닫기</button>
+      </div>
+    </div>
+  );
+}
+
+/** "새 단서" toast: a small card that slides in at the top and flies to the notebook. */
+export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
+  return (
+    <div className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[110] flex justify-center px-4">
+      <div className="flex w-full max-w-[380px] items-center gap-3 rounded-2xl bg-[#f9f2e4] p-3 text-[#2b2118] shadow-[0_14px_40px_rgba(0,0,0,.5)] ring-2 ring-[#e0a43a]">
+        <span className="ms-card-spin flex h-11 w-9 shrink-0 items-center justify-center rounded-md bg-[#e0a43a] text-white shadow"><Search size={16} /></span>
+        <div className="min-w-0"><p className="text-[11px] font-black text-[#d0473f]">{bonus ? '숨은 단서 발견 · 돋보기 +1' : '새 단서'}</p><p className="truncate text-[14px] font-black">{clue.title}</p></div>
+        {bonus && <Sparkles className="ml-auto shrink-0 text-[#e0a43a]" size={20} />}
+      </div>
+    </div>
+  );
+}
+
+// ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', report: '신고 (추리)' };
+
+export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
+  target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;
+  busy: boolean; error: string | null; onBuy: (tier: number, pay: 'token' | 'piece') => void; onClose: () => void;
+}) {
+  const next = texts.length + 1;
+  const cost = next;
+  const short = Math.max(0, cost - tokens);
+  return (
+    <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/70" onClick={onClose}>
+      <div className="ms-sheet w-full max-w-[460px] rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" />
+        <div className="flex items-center justify-between">
+          <p className="flex items-center gap-1.5 text-[17px] font-black"><Lightbulb size={18} className="text-[#ffd56a]" />힌트</p>
+          <Magnifiers n={tokens} />
+        </div>
+        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">{open.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-black ${t === target ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/8 text-[#f3e7d0]/70 ring-1 ring-white/10'}`}>{TARGET_NAME[t]}</button>)}</div>
+        <ol className="mt-3 space-y-2">
+          {[1, 2, 3].map((tier) => {
+            const got = texts[tier - 1];
+            return <li key={tier} className={`rounded-2xl p-3.5 ${got ? 'bg-[#f9f2e4] text-[#2b2118]' : 'bg-white/5 ring-1 ring-white/10'}`}>
+              <p className={`flex items-center justify-between text-[12px] font-black ${got ? 'text-[#8a5c12]' : 'text-[#f3e7d0]/60'}`}>
+                <span>{['①', '②', '③'][tier - 1]} {['어디를 볼까', '무엇을 할까', '정답'][tier - 1]}</span><span>돋보기 {tier}개</span>
+              </p>
+              {got ? <p className="ms-fade-up mt-1 text-[14px] font-bold leading-relaxed">{got}</p> : tier === next ? (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button type="button" disabled={busy || short > 0} onClick={() => onBuy(tier, 'token')} className="ms-press flex-1 rounded-xl bg-[#e0a43a] py-3 text-[13.5px] font-black text-[#2b2118] disabled:opacity-35">돋보기 {cost}개로 보기</button>
+                  {short > 0 && (member ? <button type="button" disabled={busy || (pieces !== null && pieces < short)} onClick={() => onBuy(tier, 'piece')} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[13px] font-black text-white ring-1 ring-white/20 disabled:opacity-35">모자란 {short}개를 피스 {short}개로{pieces !== null ? ` (보유 ${pieces})` : ''}</button>
+                    : <p className="w-full text-[11.5px] font-bold text-[#f3e7d0]/55">돋보기가 모자라요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 살 수 있어요)</p>)}
+                </div>
+              ) : <p className="mt-1 text-[12px] text-[#f3e7d0]/35">앞 단계를 먼저 보세요</p>}
+            </li>;
+          })}
+        </ol>
+        {error && <p className="mt-2 text-center text-[12px] font-black text-[#ff9a9a]">{error}</p>}
+        <p className="mt-3 text-center text-[11px] font-bold text-[#f3e7d0]/45">남은 돋보기는 하나에 50점. 힌트 없이 풀수록 점수가 높아요.</p>
+      </div>
+    </div>
+  );
+}
+
+export function Magnifiers({ n }: { n: number }) {
+  return <span className="inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[13px] font-black text-[#ffd98a] ring-1 ring-[#ffd98a]/30"><Search size={14} strokeWidth={3} />{n}</span>;
+}
+
+// ── Report (신고) ────────────────────────────────────────────────────────────────────────────────────────────────
+
+type Draft = { culprit?: string; motive?: string; place?: string; drawer?: string };
+export function Report({ draft, setDraft, onSubmit, onBack, busy, onHint }: { draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
+  const [step, setStep] = useState(0);
+  const R = EPISODE.report;
+  const steps: { key: keyof Draft; q: string; opts: typeof R.culprit; faces?: boolean }[] = [
+    { key: 'culprit', q: '작가를 데려간 사람은 누구인가?', opts: R.culprit, faces: true },
+    { key: 'motive', q: '왜 그랬는가?', opts: R.motive },
+    { key: 'place', q: '작가는 지금 어디에 있는가?', opts: R.place },
+    { key: 'drawer', q: '보너스: 서재 서랍을 억지로 연 사람은?', opts: R.drawer, faces: true },
+  ];
+  const s = steps[step];
+  const pick = (id: string) => { setDraft({ ...draft, [s.key]: id }); play('tap'); buzz(10); };
+  const last = step === steps.length;
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
+        <button type="button" onClick={() => (step ? setStep(step - 1) : onBack())} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10" aria-label="뒤로"><ChevronLeft /></button>
+        <div className="flex flex-1 gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? 'bg-[#d0473f]' : 'bg-white/15'}`} />)}</div>
+        <button type="button" onClick={onHint} className="flex h-11 items-center gap-1 rounded-full bg-white/10 px-3 text-[12px] font-black text-[#ffd98a]"><Lightbulb size={14} />힌트</button>
+      </div>
+      {!last ? (
+        <div key={step} className="ms-fade-up min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4">
+          <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">신고 {step + 1} / 4</p>
+          <h2 className="mt-1 text-[22px] font-black leading-snug text-[#f3e7d0]">{s.q}</h2>
+          {s.key === 'culprit' && draft.culprit && REACT[draft.culprit] && <div key={draft.culprit} className="ms-fade-up mt-3 flex items-end gap-2 rounded-3xl bg-black/30 p-2 pr-3 ring-1 ring-white/10">
+            <span className="ms-shake shrink-0"><HalfBody id={draft.culprit as CharId} expr={REACT[draft.culprit].expr} height={96} /></span>
+            <p className="mb-2 rounded-2xl rounded-bl-md bg-[#f9f2e4] px-3 py-2 text-[13px] font-bold leading-snug text-[#2b2118]">{REACT[draft.culprit].line}</p>
+          </div>}
+          {s.faces ? (
+            <div className="mt-4 grid grid-cols-2 gap-3">{s.opts.map((o) => { const on = draft[s.key] === o.id; return (
+              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press relative overflow-hidden rounded-3xl p-2 pb-3 text-center transition ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'} ${o.who ? '' : 'col-span-2 py-4'}`}>
+                {o.who && <span className="mx-auto block w-fit rounded-2xl" style={{ background: `${CHAR[o.who].color}2a` }}><HalfBody id={o.who} expr={on ? (s.key === 'culprit' ? 'nervous' : 'shock') : 'neutral'} height={120} /></span>}
+                <span className="mt-1 block text-[14px] font-black">{o.label}</span>
+                {on && <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#d0473f] text-white"><Check size={16} strokeWidth={3} /></span>}
+              </button>); })}</div>
+          ) : (
+            <div className="mt-4 space-y-2.5">{s.opts.map((o) => { const on = draft[s.key] === o.id; return (
+              <button key={o.id} type="button" onClick={() => pick(o.id)} className={`ms-press flex w-full items-center gap-3 rounded-2xl p-4 text-left ${on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#d0473f]' : 'bg-white/5 text-[#f3e7d0] ring-1 ring-white/10'}`}>
+                {s.key === 'place' && <span className="h-14 w-20 shrink-0 overflow-hidden rounded-xl"><PlaceThumb id={o.id} /></span>}
+                <span className="min-w-0 flex-1"><b className="block text-[15px] leading-snug">{o.label}</b>{o.sub && <span className={`text-[12px] font-bold ${on ? 'text-[#2b2118]/55' : 'text-[#f3e7d0]/50'}`}>{o.sub}</span>}</span>
+                {on && <Check className="shrink-0 text-[#d0473f]" strokeWidth={3} />}
+              </button>); })}</div>
+          )}
+        </div>
+      ) : (
+        <div className="ms-fade-up min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4 text-[#f3e7d0]">
+          <p className="text-[11px] font-black tracking-[0.2em] text-[#d0473f]">최종 확인</p>
+          <h2 className="mt-1 text-[22px] font-black">이대로 신고할까요?</h2>
+          <div className="mt-4 space-y-2">{steps.map((x, i) => <button key={x.key} type="button" onClick={() => setStep(i)} className="flex w-full items-center justify-between rounded-2xl bg-white/5 p-3.5 text-left ring-1 ring-white/10">
+            <span className="text-[12px] font-bold text-[#f3e7d0]/55">{['범인', '동기', '장소', '보너스 · 서랍'][i]}</span>
+            <span className="flex items-center gap-2 text-[14px] font-black">{x.opts.find((o) => o.id === draft[x.key])?.who && <Portrait id={x.opts.find((o) => o.id === draft[x.key])!.who!} size={28} />}{x.opts.find((o) => o.id === draft[x.key])?.label ?? '—'}</span>
+          </button>)}</div>
+          <p className="mt-3 text-[12px] font-bold text-[#f3e7d0]/50">신고는 한 번뿐이에요. 결과에 따라 결말이 달라집니다.</p>
+        </div>
+      )}
+      <div className="shrink-0 px-4 pb-[max(env(safe-area-inset-bottom),14px)] pt-2">
+        {!last ? <button type="button" disabled={!draft[s.key]} onClick={() => { setStep(step + 1); play('flip'); }} className="ms-press w-full rounded-2xl bg-[#e0a43a] py-4 text-[16px] font-black text-[#2b2118] disabled:opacity-35">다음</button>
+          : <button type="button" disabled={busy || !draft.culprit || !draft.motive || !draft.place || !draft.drawer} onClick={() => { play('stamp'); buzz([40, 30, 120]); onSubmit(); }} className="ms-press flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[17px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:opacity-40"><Siren size={20} />바로 이 사람이에요! 신고</button>}
+      </div>
+    </div>
+  );
+}
+
+function PlaceThumb({ id }: { id: string }) {
+  const art: Record<string, ArtId> = { airport: 'lounge', store: 'convenience', seaside: 'seaside-house' };
+  if (art[id]) return <PhotoArt art={art[id]} className="h-full w-full" />;
+  return <svg viewBox="0 0 80 56" className="h-full w-full" aria-hidden><rect width="80" height="56" fill="#cfe8c0" /><path d="M0 44 C20 36 40 50 80 40 L80 56 L0 56Z" fill="#8fbf6a" /><path d="M10 56 C24 44 44 44 60 30 C66 26 72 26 80 24" fill="none" stroke="#e8d6aa" strokeWidth="5" />{[[8, 8], [28, 4], [52, 10], [66, 2]].map(([x, y]) => <path key={x} d={`M${x + 6} ${y} L${x} ${y + 20} L${x + 12} ${y + 20}Z`} fill="#2f6b4a" />)}</svg>;
+}
+
+/** What each suspect blurts out when pointed at (no answers in it). */
+const REACT: Record<string, { expr: Expr; line: string }> = {
+  jaemin: { expr: 'shock', line: '저요? 삼촌을요? 저… 그날 밤엔 택시 타고 집에 갔다고요!' },
+  mikyung: { expr: 'angry', line: '전 그 시간에 공항에 있었어요. 원고 때문에 사람을 데려가요?' },
+  haneul: { expr: 'sad', line: '새벽 내내 라이브 중이었는데요… 312명이 봤어요.' },
+  no: { expr: 'nervous', line: '…제가요? 저는 그냥 관리인일 뿐인데요.' },
+};
+
+// ── Ending ──────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () => void }) {
+  const scenes: EndingScene[] = useMemo(() => [...result.script.scenes, ...(result.bonus_script ? [result.bonus_script] : [])], [result]);
+  const [i, setI] = useState(0);
+  const [line, setLine] = useState(0);
+  const sc = scenes[i];
+  const advance = () => {
+    play('tap');
+    if (line + 1 < sc.lines.length) setLine(line + 1);
+    else if (i + 1 < scenes.length) { setI(i + 1); setLine(0); play('whoosh'); }
+    else onDone();
+  };
+  const ln = sc.lines[line];
+  const speaker = ln?.who;
+  return (
+    <button type="button" onClick={advance} className="relative flex h-full w-full flex-col overflow-hidden text-left" aria-label="다음">
+      <div key={i} className="ms-fade absolute inset-0"><SceneBg bg={sc.bg} /></div>
+      {i === 0 && line === 0 && <div className="ms-title-card pointer-events-none absolute inset-x-0 top-[18%] z-20 text-center">
+        <p className="text-[11px] font-black tracking-[0.4em] text-[#ffd98a]">{result.script.sub}</p>
+        <p className="mt-1 text-[34px] font-black text-white drop-shadow-[0_4px_12px_rgba(0,0,0,.6)]">「{result.script.title}」</p>
+      </div>}
+      <div className="relative z-10 mt-auto flex items-end justify-center gap-2 px-4">
+        {sc.cast?.map((c) => <span key={c.id} className={`transition duration-300 ${speaker && speaker !== c.id ? 'opacity-60 saturate-50' : 'ms-bob'}`}><HalfBody id={c.id} expr={c.expr as Expr} height={210} /></span>)}
+      </div>
+      <div className="relative z-20 mx-3 mb-[max(env(safe-area-inset-bottom),14px)] rounded-3xl bg-[#140f0b]/92 p-4 ring-1 ring-white/10 backdrop-blur">
+        {speaker && <p className="mb-1 inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: CHAR[speaker].color }}>{CHAR[speaker].name}</p>}
+        <p key={`${i}-${line}`} className={`ms-type text-[16px] font-bold leading-relaxed ${speaker ? 'text-white' : 'text-[#f3e7d0]/90 italic'}`}>{ln?.text}</p>
+        <p className="mt-2 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
+      </div>
+    </button>
+  );
+}
+
+export function ResultCard({ result, member, onReplay, onRanking }: { result: MsResult; member: boolean; onReplay: () => void; onRanking: () => void }) {
+  const tone = result.ending === 'true' ? '#ffd98a' : result.ending === 'normal' ? '#9fc4ff' : '#ff9a9a';
+  return (
+    <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
+      <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
+        <div className="relative h-40 overflow-hidden"><SeasideArt dim={result.ending !== 'true'} /></div>
+        <div className="p-5">
+          <p className="text-[11px] font-black tracking-[0.3em]" style={{ color: result.ending === 'true' ? '#b07a12' : result.ending === 'normal' ? '#2f62d8' : '#c0483e' }}>{result.script.sub}</p>
+          <p className="text-[26px] font-black">「{result.script.title}」</p>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+            <Stat icon={<Trophy size={15} />} label="점수" value={String(result.score)} />
+            <Stat icon={<Clock size={15} />} label="시간" value={clock(result.time_ms)} />
+            <Stat icon={<Search size={15} />} label="남은 돋보기" value={String(result.tokens)} />
+          </div>
+          <ul className="mt-4 space-y-1 text-[13px] font-bold">
+            <Row ok={result.ending !== 'bad'} label="범인" />
+            <Row ok={result.ending === 'true'} label="동기 · 장소" />
+            <Row ok={result.bonus} label="보너스: 서랍" />
+          </ul>
+          {result.ranked && result.rank && <p className="mt-3 rounded-2xl bg-[#e0a43a]/20 p-3 text-center text-[14px] font-black text-[#8a5c12]">랭킹 {result.rank}위에 올랐어요</p>}
+          {!member && <p className="mt-3 rounded-2xl bg-black/5 p-3 text-center text-[12px] font-bold text-[#2b2118]/60">로그인하고 처음 푼 기록이 랭킹에 올라가요.</p>}
+          {member && !result.ranked && <p className="mt-3 text-center text-[12px] font-bold text-[#2b2118]/55">랭킹에는 처음 푼 기록만 올라가요.</p>}
+        </div>
+      </div>
+      <div className="mt-4 flex w-full max-w-[400px] gap-2">
+        <button type="button" onClick={onRanking} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3.5 text-[14px] font-black"><Trophy size={16} style={{ color: tone }} />랭킹</button>
+        <button type="button" onClick={onReplay} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[14px] font-black text-[#2b2118]"><RotateCcw size={16} />처음부터</button>
+      </div>
+      {result.ending !== 'true' && <p className="mt-4 max-w-[360px] text-center text-[12.5px] font-bold text-[#f3e7d0]/55">다른 결말도 있어요. 처음부터 다시 하며 아무도 눈여겨보지 않은 사람을 떠올려 보세요.</p>}
+    </div>
+  );
+}
+function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+  return <div className="rounded-2xl bg-white p-2.5 ring-1 ring-black/5"><p className="flex items-center justify-center gap-1 text-[10.5px] font-black text-[#2b2118]/50">{icon}{label}</p><p className="font-mono text-[20px] font-black">{value}</p></div>;
+}
+function Row({ ok, label }: { ok: boolean; label: string }) {
+  return <li className="flex items-center gap-2">{ok ? <Check size={16} className="text-[#2f9e6a]" strokeWidth={3} /> : <X size={16} className="text-[#c0483e]" strokeWidth={3} />}{label}</li>;
+}
+
+export function RankingSheet({ onClose }: { onClose: () => void }) {
+  const [rows, setRows] = useState<RankRow[] | null>(null);
+  useEffect(() => { msRanking(EPISODE.id, 30).then(({ data }) => setRows(data ?? [])); }, []);
+  return <RankingFrame onClose={onClose}><RankingList rows={rows} /></RankingFrame>;
+}
+function RankingFrame({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return <div className="fixed inset-0 z-[97] flex items-end justify-center bg-black/70" onClick={onClose}>
+    <div className="ms-sheet max-h-[80dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0]" onClick={(e) => e.stopPropagation()}>
+      <p className="mb-3 flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />랭킹 · 점수 높은 순, 같으면 빠른 순</p>
+      {children}
+    </div>
+  </div>;
+}
+export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: boolean }) {
+  if (!rows) return <p className="py-6 text-center text-[13px] opacity-60">불러오는 중…</p>;
+  if (!rows.length) return <p className="py-6 text-center text-[13px] opacity-60">아직 기록이 없어요. 첫 번째 탐정이 되어 보세요.</p>;
+  return <ol className="space-y-1.5">{rows.map((r) => <li key={`${r.rank}-${r.nickname}`} className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 ${r.is_me ? 'bg-[#e0a43a]/25 ring-1 ring-[#e0a43a]' : light ? 'bg-black/[0.04]' : 'bg-white/5'}`}>
+    <span className="w-7 text-center font-mono text-[15px] font-black">{r.rank}</span>
+    <span className="min-w-0 flex-1 truncate text-[14px] font-black">{r.nickname}</span>
+    <span className="rounded-full px-2 py-0.5 text-[10px] font-black" style={{ background: r.ending === 'true' ? '#ffd98a' : r.ending === 'normal' ? '#9fc4ff' : '#ff9a9a', color: '#2b2118' }}>{r.ending === 'true' ? 'TRUE' : r.ending === 'normal' ? 'NORMAL' : 'BAD'}</span>
+    <span className="w-14 text-right font-mono text-[14px] font-black">{r.score}</span>
+    <span className="w-12 text-right font-mono text-[12px] opacity-60">{clock(r.time_ms)}</span>
+  </li>)}</ol>;
+}
+
+export const LOCK_TITLE = (l: LockId) => LOCK[l].title;

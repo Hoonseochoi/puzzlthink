@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  missing_study: {
+    name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
+    items: [
+      {
+        date: '11/29', icon: Sparkles,
+        ko: { title: '에피소드 1 「사라진 퍼즐 작가의 서재」 공개', desc: '사라진 퍼즐 작가의 서재와 휴대폰을 뒤져 진실을 밝히는 25분 미스터리. 슬리더링크·노노그램·컬러 잇기 잠금, 돋보기 힌트 3단계, 결말 3개, 자동 저장과 랭킹.' },
+        en: { title: 'Episode 1 "The Missing Puzzle Maker\'s Study" is out', desc: "A 25-minute mystery in a vanished puzzle maker's study and phone: Slitherlink, Nonogram and Color Link locks, three-tier magnifier hints, three endings, auto-save and a ranking." },
+      },
+    ],
+  },
   hidden_word_liar: {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [

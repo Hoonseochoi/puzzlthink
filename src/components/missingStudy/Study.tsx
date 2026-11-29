@@ -1,0 +1,210 @@
+"use client";
+
+// The study: the drawn room with tappable hotspots (press state, a soft glow on spots not looked at yet once the
+// player has been idle a while), and the close-up of each spot, which zooms up from where it was tapped.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight, Search, Sparkles } from 'lucide-react';
+import type { ZoomId } from '@/lib/missingStudy/types';
+import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
+import { StudyArt } from './StudyArt';
+import { PhotoArt } from './PhotoArt';
+import { CodeLock, type LockFeedback } from './Locks';
+import { play } from '@/lib/missingStudy/sfx';
+
+export function StudyScene({ seen, onOpen, boxOpen, idle }: { seen: string[]; onOpen: (z: ZoomId, origin: string) => void; boxOpen: boolean; idle: boolean }) {
+  return (
+    <div className="relative mx-auto aspect-[2/3] h-full max-h-full max-w-full">
+      <StudyArt boxOpen={boxOpen} />
+      {EPISODE.hotspots.map((h) => {
+        const [x, y, w, hh] = h.box;
+        const style: CSSProperties = { left: `${x}%`, top: `${(y / 150) * 100}%`, width: `${w}%`, height: `${(hh / 150) * 100}%` };
+        const fresh = !seen.includes(h.id);
+        return (
+          <button key={h.id} type="button" aria-label={h.label} style={style}
+            onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onOpen(h.id, `${r.left + r.width / 2}px ${r.top + r.height / 2}px`); }}
+            className={`ms-hot group absolute rounded-xl ${fresh && idle ? 'ms-hot-glow' : ''}`}>
+            <span className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-[#ffd98a]/0 transition group-active:bg-[#ffd98a]/15 group-active:ring-[#ffd98a]/70" />
+            {fresh && idle && <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-[#ffd98a] ring-1 ring-[#ffd98a]/60"><Search size={14} /></span>}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+type ZoomProps = {
+  id: ZoomId;
+  origin: string;
+  onClose: () => void;
+  collect: (ids: string[]) => void;
+  found: (id: string) => void;
+  foundIds: string[];
+  solved: Set<string>;
+  tryLock: (lock: 'lockbox', code: string) => Promise<LockFeedback>;
+  wrongs: number;
+  onHint: () => void;
+};
+
+/** A close-up card. Clues it shows are collected when it opens. */
+export function Zoom(p: ZoomProps) {
+  const label = EPISODE.hotspots.find((h) => h.id === p.id)?.label ?? '';
+  const auto: Partial<Record<ZoomId, string>> = { window: 'garage-empty', photo: 'wedding-photo', calendar: 'calendar', coat: 'key-hook', log: 'caretaker-log', desk: 'proof', drawer: 'forced-drawer' };
+  useEffect(() => { const c = auto[p.id]; if (c) p.collect([c]); }, [p.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70 sm:items-center" onClick={p.onClose}>
+      <div className="ms-zoom max-h-[94dvh] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0] shadow-[0_-20px_60px_rgba(0,0,0,.6)] ring-1 ring-white/10 sm:rounded-[28px]"
+        style={{ transformOrigin: p.origin }} onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20 sm:hidden" />
+        <div className="mb-3 flex items-center justify-between">
+          <p className="flex items-center gap-1.5 text-[16px] font-black"><Search size={16} className="text-[#e0a43a]" />{label}</p>
+          <button type="button" onClick={p.onClose} className="h-11 rounded-full bg-white/10 px-5 text-[13px] font-black active:scale-95">닫기</button>
+        </div>
+        <ZoomBody {...p} />
+      </div>
+    </div>
+  );
+}
+
+function Paper({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`rounded-2xl bg-[#f9f2e4] p-4 text-[#2b2118] shadow-inner ${className}`}>{children}</div>;
+}
+const Say = ({ children }: { children: ReactNode }) => <p className="mt-3 rounded-xl bg-white/5 px-3.5 py-2.5 text-[13.5px] font-bold leading-relaxed text-[#f3e7d0]/85">{children}</p>;
+
+function ZoomBody(p: ZoomProps) {
+  switch (p.id) {
+    case 'window': return <>
+      <div className="overflow-hidden rounded-2xl ring-1 ring-white/10">
+        <svg viewBox="0 0 120 80" className="block w-full" aria-hidden>
+          <rect width="120" height="80" fill="#14223a" /><circle cx="96" cy="16" r="7" fill="#f4ecd0" opacity=".85" />
+          <path d="M0 50 L40 44 L80 48 L120 42 L120 80 L0 80Z" fill="#1c2b42" />
+          <path d="M30 80 L30 48 L80 48 L80 80" fill="#25364f" stroke="#3d5677" strokeWidth="1" /><path d="M36 80 L36 54 L74 54 L74 80Z" fill="#0b1322" />
+          <path d="M50 80 C52 70 60 66 84 62 L120 58" fill="none" stroke="#5c7a9a" strokeWidth="1.4" strokeDasharray="3 2" /><path d="M58 80 C60 72 66 70 88 66 L120 62" fill="none" stroke="#5c7a9a" strokeWidth="1.4" strokeDasharray="3 2" />
+          <text x="104" y="54" fontSize="5" fontWeight="800" fill="#9fc4ff" textAnchor="middle">바다 쪽 →</text>
+          {Array.from({ length: 24 }, (_, i) => <path key={i} d={`M${(i * 13) % 120} ${(i * 7) % 60} l-2 6`} stroke="#9fc4ff" strokeWidth=".5" opacity=".5" />)}
+        </svg>
+      </div>
+      <Say>차고가 비어 있다. 젖은 바닥의 바퀴 자국이 바다 쪽 길로 이어진다. 산책 나간 사람이 차를 가져갔을까?</Say>
+    </>;
+    case 'photo': return <>
+      <div className="mx-auto max-w-[320px] rounded-md bg-[#c99a4a] p-3 shadow-lg ring-2 ring-[#7a5a2a]">
+        <PhotoArt art="wedding" className="aspect-[4/3] w-full overflow-hidden" />
+        <p className="mt-2 rounded bg-[#f4ead6] py-1 text-center font-serif text-[13px] font-bold text-[#5a4030]">윤희와 — 1981년 여름</p>
+      </div>
+      <Say>아내 윤희가 파란 표지의 책을 꼭 안고 있다. 책등에 고래 그림. 그녀가 가장 아끼던 『고래의 노래』다.</Say>
+    </>;
+    case 'calendar': return <Calendar />;
+    case 'coat': return <>
+      <Paper className="bg-[#7a5233] text-[#f4ead6]">
+        <div className="grid grid-cols-3 gap-3 text-center">
+          {[['현관', true], ['창고', true], ['차', false]].map(([n, has]) => <div key={n as string} className="rounded-xl bg-black/20 p-2">
+            <div className="mx-auto h-10 w-1 rounded bg-[#d8cbb0]" />
+            {has ? <div className="mx-auto -mt-1 h-8 w-3 rounded-sm bg-[#e0c25a]" /> : <div className="mx-auto -mt-1 h-8 w-3 rounded-sm border border-dashed border-[#d8cbb0]/60" />}
+            <p className="mt-1 text-[12px] font-black">{n as string}</p>
+            {!has && <p className="text-[10.5px] font-bold text-[#ffd98a]">노 씨 보관</p>}
+          </div>)}
+        </div>
+      </Paper>
+      <Say>차 키 고리만 비어 있다. 작가의 글씨로 “노 씨 보관”. 고래 모양 나무 열쇠고리 자국이 남아 있다.</Say>
+    </>;
+    case 'log': return <>
+      <Paper className="font-serif [background-image:repeating-linear-gradient(#f9f2e4_0_25px,#e7dcc6_25px_26px)]">
+        <p className="mb-1 text-center text-[14px] font-black">관리 일지 · 노 씨</p>
+        {[['11/12 18:00', '선생님 저녁. 생선 준비.'], ['11/13 22:00', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심.'], ['11/14 08:30', '돌아오지 않으셔서 신고.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
+        <div className="mt-2 h-3 [background:linear-gradient(135deg,transparent_33%,#231a14_33%,#231a14_66%,transparent_66%)_0_0/10px_10px]" />
+      </Paper>
+      <Say>11/13과 11/14 사이, 한 장이 깨끗이 뜯겨 나갔다. 그 장은 어디로 갔을까?</Say>
+    </>;
+    case 'desk': return <>
+      <Paper>
+        <p className="text-[12px] font-black text-[#d0473f]">『마지막 퍼즐』 교정지</p>
+        <div className="mt-2 grid grid-cols-5 gap-1">{Array.from({ length: 10 }, (_, i) => <div key={i} className={`flex aspect-square items-center justify-center rounded text-[11px] font-black ${i === 9 ? 'border-2 border-dashed border-[#d0473f] text-[#d0473f]' : 'bg-[#e9dcc0] text-[#2b2118]/60'}`}>{91 + i}</div>)}</div>
+        <p className="mt-3 text-[13px] font-bold">100번 자리에 작가의 메모: <i>“마지막 문제는 아직 비워 둠.”</i></p>
+        <p className="mt-1 text-[13px] font-bold text-[#d0473f]">여백의 빨간 펜: “선생님, 이번 주까지! — 서”</p>
+        <p className="mt-1 text-[13px] font-bold text-[#2b2118]/60">구석의 연필: “하늘이 아이디어 (37, 52, 88)”</p>
+      </Paper>
+    </>;
+    case 'drawer': {
+      const got = p.foundIds.includes('torn-page');
+      return <>
+        <Paper className="bg-[#5c3922] text-[#f4ead6]">
+          <div className="relative rounded-xl bg-[#3a2414] p-4">
+            <div className="mx-auto w-[70%] rotate-[-4deg] rounded bg-[#f4ead6] p-2 text-center text-[13px] font-black text-[#2b2118]">비상금 <span className="text-[#d0473f]">(비어 있음)</span></div>
+            <div className="mt-3 flex items-center justify-center gap-2 text-[12px] font-bold text-[#e8c89a]"><span className="h-3 w-6 rotate-[-18deg] rounded bg-[#c9a24a]" />비틀려 열린 자물쇠 · 새 긁힘</div>
+            <button type="button" onClick={() => { if (!got) { play('flip'); p.found('torn-page'); } }}
+              className={`ms-press mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed py-3 text-[13px] font-black ${got ? 'border-[#8ff0c0]/50 text-[#8ff0c0]' : 'border-[#e8c89a]/40 text-[#e8c89a]/80'}`}>
+              {got ? <><Sparkles size={14} />뜯긴 일지 한 장을 찾았다</> : '서랍 밑, 어두운 틈을 살펴본다'}
+            </button>
+          </div>
+        </Paper>
+        <Say>누군가 서랍을 억지로 열었다. 돈 봉투만 비었고 서류는 그대로다. 돈만 찾던 사람이다.</Say>
+      </>;
+    }
+    case 'bin': {
+      const got = p.foundIds.includes('receipt');
+      return <>
+        <div className="flex flex-col items-center rounded-2xl bg-[#3a2c22] p-5">
+          <button type="button" onClick={() => { if (!got) { play('flip'); p.found('receipt'); } }} className={`ms-press relative flex h-28 w-28 items-center justify-center rounded-full ${got ? 'bg-white' : 'bg-[#f4ead6]'} shadow-lg ${got ? 'ms-unfold' : 'ms-wiggle'}`}>
+            {got ? <span className="font-mono text-[10px] font-bold leading-4 text-[#333]">하루편의점<br />솔밭점<br />22:52<br />윤재*</span> : <span className="text-[12px] font-black text-[#2b2118]/70">구겨진<br />종이</span>}
+          </button>
+          <p className="mt-3 text-[12.5px] font-bold text-[#f3e7d0]/70">{got ? '편의점 영수증이다. 그날 밤 22:52.' : '구겨진 종이를 펴 본다'}</p>
+        </div>
+      </>;
+    }
+    case 'shelf': return <Shelf {...p} />;
+  }
+}
+
+function Calendar() {
+  const [m, setM] = useState(11);
+  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 윤희와 결혼한 날' }, 11: { 3: '윤희 기일', 14: '은행 10시 — 노 씨와', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
+  const first = new Date(2026, m - 1, 1).getDay(), days = new Date(2026, m, 0).getDate();
+  const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); play('flip'); };
+  return <>
+    <div className="overflow-hidden rounded-2xl bg-[#f6efe2] text-[#2b2118] shadow-inner">
+      <div className="flex items-center justify-between bg-[#d0473f] px-2 py-1.5 text-white">
+        <button type="button" onClick={() => flip(-1)} className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/20" aria-label="이전 달"><ChevronLeft /></button>
+        <p key={m} className="ms-flip text-[18px] font-black">{m}월</p>
+        <button type="button" onClick={() => flip(1)} className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/20" aria-label="다음 달"><ChevronRight /></button>
+      </div>
+      <div className="grid grid-cols-7 gap-px bg-[#e3d7c3] p-px text-center">
+        {['일', '월', '화', '수', '목', '금', '토'].map((d) => <span key={d} className="bg-[#f6efe2] py-1 text-[10px] font-black text-[#2b2118]/50">{d}</span>)}
+        {Array.from({ length: first }, (_, i) => <span key={`e${i}`} className="bg-[#f6efe2]" />)}
+        {Array.from({ length: days }, (_, i) => { const note = marks[m]?.[i + 1];
+          return <span key={i} className={`relative min-h-[38px] bg-[#f6efe2] pt-1 text-[12px] font-black ${note ? 'text-[#d0473f]' : ''}`}>
+            {note && <span className="absolute inset-1 rounded-full border-2 border-[#d0473f]/70" />}{i + 1}</span>; })}
+        {Array.from({ length: 42 - first - days }, (_, i) => <span key={`t${i}`} className="min-h-[38px] bg-[#f6efe2]" />)}
+      </div>
+      <div className="min-h-[52px] space-y-0.5 px-3 py-2">{Object.entries(marks[m] ?? {}).map(([d, t]) => <p key={d} className="text-[13px] font-bold"><b className="mr-2 font-mono text-[#d0473f]">{m}/{d}</b>{t}</p>)}</div>
+    </div>
+    <Say>‹ › 로 달을 넘길 수 있다. 작가는 중요한 날마다 동그라미를 쳐 두었다.</Say>
+  </>;
+}
+
+function Shelf(p: ZoomProps) {
+  const solved = p.solved.has('lockbox');
+  const [pulled, setPulled] = useState(solved);
+  return <>
+    <div className="rounded-2xl bg-[#3a2516] p-3 ring-1 ring-black/30">
+      {[0, 1].map((row) => <div key={row} className="mb-2 flex h-28 items-end gap-[3px] border-b-4 border-[#6e4a2e] px-1">
+        {Array.from({ length: 13 }, (_, i) => {
+          const whale = row === 1 && i === 7;
+          const c = ['#b5473a', '#d8a63c', '#3e6f5a', '#7a4e8a', '#c9c0ad', '#8c5a32', '#4c5f8a', '#a83a5a', '#d1814a', '#5d7a3a'][(i + row * 3) % 10];
+          if (whale) return <button key={i} type="button" onClick={() => { setPulled(true); play('whoosh'); }} aria-label="파란 고래 책"
+            className={`ms-press relative h-[100px] w-7 shrink-0 rounded-sm bg-[#2f74b5] ring-2 ring-[#cfe8ff]/50 transition-transform duration-500 ${pulled ? '-translate-y-3 rotate-[-10deg]' : ''}`}>
+            <svg viewBox="0 0 22 12" className="absolute left-0.5 top-8 w-6" aria-hidden><path d="M0 6 C2 0 12 -1 16 4 C18 2 21 1 22 0 C22 3 21 5 19 6 C21 7 22 9 22 12 C20 10 18 9 16 8 C12 12 2 12 0 6Z" fill="#cfe8ff" /></svg>
+          </button>;
+          return <span key={i} className="block shrink-0 rounded-sm" style={{ background: c, width: `${16 + ((i * 7) % 5) * 3}px`, height: `${78 + ((i * 5) % 4) * 7}px` }} />;
+        })}
+      </div>)}
+    </div>
+    {!pulled ? <Say>작가의 퍼즐집과 소설책이 빼곡하다. 편지에는 “아내가 제일 아끼던 책 뒤에”라고 했다.</Say> : solved ? (
+      <Say>책 속 금고는 비어 있다. 휴대폰과 쪽지는 챙겼다.</Say>
+    ) : (
+      <div className="ms-fade-up mt-3 rounded-3xl bg-black/30 p-4 ring-1 ring-[#e0a43a]/30">
+        <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">『고래의 노래』 속이 파여 있고, 작은 금고가 들어 있다.<br />뚜껑에 작가의 글씨: <b className="text-[#ffd98a]">“우리가 결혼한 날”</b></p>
+        <CodeLock spec={LOCK.lockbox} wrongs={p.wrongs} onSubmit={(code) => p.tryLock('lockbox', code)} />
+        <button type="button" onClick={p.onHint} className="mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
+      </div>
+    )}
+  </>;
+}

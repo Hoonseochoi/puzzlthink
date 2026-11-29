@@ -12,12 +12,16 @@ import { PLAY_APP_VALUE, isPlayApp } from './playApp';
  * Friend rooms are not affected.
  */
 export const APP_ONLY_OPEN: readonly CatalogId[] = ['hiddenWord', 'hiddenWordPlus'];
+/** The records id of a catalog game, or undefined for a game outside the shared records. */
+export const statsId = (game: CatalogId): StatsId | undefined => (STATS_ID as Partial<Record<CatalogId, StatsId>>)[game];
 export const isAppOnlyOpen = (game: string) => (APP_ONLY_OPEN as readonly string[]).includes(game);
 /** The marker the Play app's client adds (spoofable: it keeps the website out, not a hand-written client). */
 const appArg = (): { p_app?: string } => (isPlayApp() ? { p_app: PLAY_APP_VALUE } : {});
 
+/** Catalog games that keep results in game_results (「사라진 퍼즐 작가의 서재」 keeps its own runs and ranking, ms_*). */
+export type RecordedGame = Exclude<CatalogId, 'missingStudy'>;
 /** Records name each game differently from the catalog. */
-export const STATS_ID: Record<CatalogId, StatsId> = {
+export const STATS_ID: Record<RecordedGame, StatsId> = {
   hiddenWordLiar: 'hidden_word_liar', propositionGo: 'proposition_go', sniperHoldem: 'sniper_holdem', hiddenWord: 'hidden_word', hiddenWordPlus: 'hidden_word_plus', equationSignal: 'equation_signal', equationTower: 'equation_tower', gradation: 'gradation', cardJanggi: 'card_janggi', colorLinkDuel: 'color_link_duel', hitStay: 'hit_stay', pointOmok: 'point_omok', merge2048: 'merge2048', magicswap: 'magicswap', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', masyu: 'masyu', nonogram: 'nonogram', twoSidedPoker: 'two_sided_poker', monorail: 'monorail',
   fourThree: 'four_three', flipOmok: 'flip_omok', nineMensMorris: 'nine_mens_morris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indianPoker: 'indian_poker',
   hexagon: 'hexagon', piggyBank: 'piggy_bank', nemoCount: 'nemo_count', blackWhite: 'black_white', blackWhite2: 'black_white_2', laserJanggi: 'laser_janggi', blindGomoku: 'blind_gomoku',

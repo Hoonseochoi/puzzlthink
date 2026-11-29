@@ -1,0 +1,386 @@
+"use client";
+
+// 「사라진 퍼즐 작가의 서재」 — PUZZLTHINK ORIGINAL, a single-player mystery / escape episode.
+// Flow: the letter → the study door (code) → look around the study → the book safe → the phone (pattern = 슬리더링크)
+// → apps, the hidden album (노노그램), the secure folder (컬러 잇기), parking and map (codes from evidence) → 신고 →
+// one of three endings. The server (ms_* RPCs) checks every code and sends what each lock reveals; the browser
+// keeps what the player looked at and pinned (localStorage) and the run id, so a reload resumes.
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, BookOpen, Clock, House, Lightbulb, Menu, RotateCcw, Smartphone, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { useAuth } from '@/components/AuthProvider';
+import AuthButton from '@/components/AuthButton';
+import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
+import GameBackLink from '@/components/ui/GameBackLink';
+import { useWallet, walletChanged } from '@/lib/pieceWallet';
+import type { CharId, Clue, HintTarget, LockId, ZoomId } from '@/lib/missingStudy/types';
+import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msFound, msHint, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
+import { StudyScene, Zoom } from './Study';
+import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
+import { CodeLock, type LockFeedback } from './Locks';
+import { ClueViewer, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
+import { MS_CSS } from './motion';
+
+type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
+type Layer = 'zoom' | 'clue' | 'hint' | 'app' | 'menu' | 'ranking' | 'report';
+const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault'];
+
+export default function MissingStudyGame() {
+  const { user, ready } = useAuth();
+  const [save, setSaveState] = useState<LocalSave>(() => (typeof window === 'undefined' ? emptySave() : loadSave()));
+  const [st, setSt] = useState<MsState | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTabState] = useState<Tab>(() => (typeof window === 'undefined' ? 'study' : loadSave().tab ?? 'study'));
+  const setTab = useCallback((t: Tab) => {
+    setTabState(t);
+    if (t === 'study' || t === 'phone' || t === 'notebook') setSaveState((p) => { const next = { ...p, tab: t }; writeSave(next); return next; });
+  }, []);
+  const [zoom, setZoom] = useState<{ id: ZoomId; origin: string } | null>(null);
+  const [clueOpen, setClueOpen] = useState<string | null>(null);
+  const [hintFor, setHintFor] = useState<HintTarget | null>(null);
+  const [hintBusy, setHintBusy] = useState(false);
+  const [hintError, setHintError] = useState<string | null>(null);
+  const [app, setAppState] = useState<AppId | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [ranking, setRanking] = useState(false);
+  const [toasts, setToasts] = useState<{ key: number; clue?: Clue; text?: string; bonus?: boolean }[]>([]);
+  const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
+  const [idle, setIdle] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [confirmRestart, setConfirmRestart] = useState(false);
+  const lastTouch = useRef(0);
+  const syncedAt = useRef(0);
+  const [clockMs, setClockMs] = useState(0); // the clock on screen (ticks locally between server syncs)
+
+  const setSave = useCallback((f: (s: LocalSave) => LocalSave) => setSaveState((prev) => { const next = f(prev); writeSave(next); return next; }), []);
+
+  const stRef = useRef<MsState | null>(null);
+  useEffect(() => { stRef.current = st; }, [st]);
+  useEffect(() => { lastTouch.current = Date.now(); }, []);
+
+  // ── The run: resume the saved one (the server hands back every reveal), or start one. ───────────────────────────
+  const take = useCallback((s: MsState) => { setSt(s); syncedAt.current = Date.now(); setSave((p) => (p.run === s.run ? p : { ...p, run: s.run })); }, [setSave]);
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true;
+    (async () => {
+      const saved = loadSave();
+      if (saved.run) {
+        const { data } = await msState(saved.run);
+        if (!alive) return;
+        if (data) { take(data); if (data.finished) setTab('result'); return; }
+      }
+      const { data, error: e } = await msStart(EPISODE.id, false);
+      if (!alive) return;
+      if (data) { take(data); if (data.finished) setTab('result'); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
+      else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
+    })();
+    return () => { alive = false; };
+  }, [ready, user?.id, take, setSave, setTab]);
+
+  // Active time: a ping every 45 s while the page is in front (the server counts gaps of at most 2 minutes).
+  useEffect(() => {
+    if (!st || st.finished) return;
+    const t = window.setInterval(() => {
+      const base = stRef.current ? stRef.current.active_ms + stRef.current.penalty_ms : 0;
+      setClockMs((prev) => Math.max(prev, base + Math.min(Date.now() - syncedAt.current, 120_000)));
+      if (document.visibilityState === 'visible' && Date.now() - syncedAt.current > 45_000) {
+        msPing(st.run).then(({ data }) => { if (data) { setSt((p) => (p ? { ...p, ...data } : p)); syncedAt.current = Date.now(); } });
+      }
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [st?.run, st?.finished]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A saved tab that is not open yet in this run (a fresh run after a replay) falls back to the study.
+
+  // Spots not looked at glow after 20 s without a tap (no pixel hunting).
+  useEffect(() => {
+    const t = window.setInterval(() => setIdle(Date.now() - lastTouch.current > 20_000), 2000);
+    const touch = () => { lastTouch.current = Date.now(); setIdle(false); };
+    window.addEventListener('pointerdown', touch);
+    return () => { window.clearInterval(t); window.removeEventListener('pointerdown', touch); };
+  }, []);
+
+  const solved = useMemo(() => new Set<LockId>(st?.solved ?? []), [st?.solved]);
+  const registry = useMemo(() => {
+    const m = new Map<string, Clue>();
+    for (const c of EPISODE.clues) m.set(c.id, c);
+    for (const r of Object.values(st?.reveals ?? {})) for (const c of r?.clues ?? []) m.set(c.id, c);
+    return m;
+  }, [st?.reveals]);
+  const clues = useMemo(() => save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c), [save.clues, registry]);
+
+  // ── Back gesture: one guard entry in the history while any layer is open; system back closes the top one. ─────
+  const stack = useRef<Layer[]>([]);
+  const guard = useRef(false);
+  const ignorePop = useRef(0);
+  const closers = useRef<Record<Layer, () => void>>({
+    zoom: () => setZoom(null), clue: () => setClueOpen(null), hint: () => setHintFor(null), app: () => setAppState(null),
+    menu: () => setMenu(false), ranking: () => setRanking(false), report: () => setTab('notebook'),
+  });
+  const openLayer = useCallback((l: Layer) => {
+    stack.current = [...stack.current.filter((x) => x !== l), l];
+    if (!guard.current) { window.history.pushState({ ...(window.history.state ?? {}), msGuard: true }, ''); guard.current = true; }
+  }, []);
+  const closeLayer = useCallback((l: Layer) => {
+    closers.current[l]();
+    stack.current = stack.current.filter((x) => x !== l);
+    if (!stack.current.length && guard.current) { guard.current = false; ignorePop.current++; window.history.back(); }
+  }, []);
+  useEffect(() => {
+    const pop = () => {
+      if (ignorePop.current > 0) { ignorePop.current--; return; }
+      if (!guard.current) return;
+      guard.current = false;
+      const top = stack.current.pop();
+      if (top) closers.current[top]();
+      if (stack.current.length) { window.history.pushState({ ...(window.history.state ?? {}), msGuard: true }, ''); guard.current = true; }
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
+  const setApp = useCallback((a: AppId | null) => { if (a) { setAppState(a); openLayer('app'); } else closeLayer('app'); }, [openLayer, closeLayer]);
+
+  // ── Toasts and clue collection ────────────────────────────────────────────────────────────────────────────────
+  const toast = useCallback((t: { clue?: Clue; text?: string; bonus?: boolean }) => {
+    const key = Date.now() + Math.random();
+    setToasts((q) => [...q, { key, ...t }]);
+    window.setTimeout(() => setToasts((q) => q.filter((x) => x.key !== key)), 2300);
+  }, []);
+  const collect = useCallback((ids: (string | undefined)[]) => {
+    const fresh = ids.filter((id): id is string => !!id && registry.has(id) && !registry.get(id)!.bonus);
+    if (!fresh.length) return;
+    setSave((p) => {
+      const add = fresh.filter((id, i) => !p.clues.includes(id) && fresh.indexOf(id) === i);
+      if (!add.length) return p;
+      add.forEach((id, i) => window.setTimeout(() => { toast({ clue: registry.get(id) }); play('clue'); buzz(12); }, i * 450));
+      return { ...p, clues: [...p.clues, ...add], fresh: [...p.fresh, ...add] };
+    });
+  }, [registry, setSave, toast]);
+  const found = useCallback(async (id: string) => {
+    if (!st) return;
+    const { data } = await msFound(st.run, id);
+    if (!data?.ok) return;
+    setSt((p) => (p ? { ...p, tokens: data.tokens, found: p.found.includes(id) ? p.found : [...p.found, id] } : p));
+    setSave((p) => (p.clues.includes(id) ? p : { ...p, clues: [...p.clues, id], fresh: [...p.fresh, id] }));
+    if (!data.again) { toast({ clue: registry.get(id), bonus: true }); play('token'); buzz([15, 30, 15]); }
+  }, [st, registry, setSave, toast]);
+
+  // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────
+  const tryLock = useCallback(async (lock: LockId, code: string): Promise<LockFeedback> => {
+    if (!st) return 'idle';
+    const { data, error: e } = await msTry(st.run, lock, code);
+    if (!data) { toast({ text: e === 'offline' ? '연결이 끊겼어요' : '다시 시도해 주세요' }); return 'idle'; }
+    syncedAt.current = Date.now();
+    if (data.error === 'slow') return 'slow';
+    if (data.error) { toast({ text: data.error === 'locked' ? '아직 열 수 없어요' : '다시 시도해 주세요' }); return 'idle'; }
+    if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return 'wrong'; }
+    setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: data.reveal ?? {} } } : p));
+    if (!data.again) {
+      window.setTimeout(() => { toast({ text: `${data.reveal?.toast ?? `${LOCK[lock].title} 열림`} · 돋보기 +1` }); play('token'); }, 500);
+      if (data.reveal?.grant?.length) window.setTimeout(() => collect(data.reveal!.grant!), 1300);
+      if (lock === 'lockbox') window.setTimeout(() => { closeLayer('zoom'); setTab('phone'); }, 1500);
+    }
+    return 'open';
+  }, [st, toast, collect, closeLayer, setTab]);
+
+  // ── Hints ────────────────────────────────────────────────────────────────────────────────────────────────────
+  const wallet = useWallet(!!user && !!st?.member);
+  const hintTargets = useMemo<HintTarget[]>(() => {
+    const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r))).map((l) => l.id as HintTarget);
+    return solved.has('phone') ? [...open, 'report'] : open;
+  }, [solved]);
+  const openHint = useCallback((t?: HintTarget) => { setHintError(null); setHintFor(t ?? hintTargets[0] ?? 'report'); openLayer('hint'); }, [hintTargets, openLayer]);
+  const buyHint = async (tier: number, pay: 'token' | 'piece') => {
+    if (!st || !hintFor) return;
+    setHintBusy(true); setHintError(null);
+    const { data } = await msHint(st.run, hintFor, tier, pay);
+    setHintBusy(false);
+    if (!data) { setHintError('다시 시도해 주세요'); return; }
+    if (!data.ok) { setHintError({ tokens: '돋보기가 모자라요', funds: '피스가 모자라요', signin: '로그인하면 피스로 살 수 있어요', order: '앞 단계를 먼저 보세요' }[data.error as string] ?? '다시 시도해 주세요'); return; }
+    play('clue');
+    setSt((p) => (p ? { ...p, tokens: data.tokens, hints: { ...p.hints, [hintFor]: data.texts ?? [] } } : p));
+    if (pay === 'piece') walletChanged();
+  };
+
+  // ── Report and ending ────────────────────────────────────────────────────────────────────────────────────────
+  const submitReport = async () => {
+    if (!st) return;
+    const d = save.draft ?? {};
+    if (!d.culprit || !d.motive || !d.place || !d.drawer) return;
+    setReportBusy(true);
+    const { data } = await msReport(st.run, { culprit: d.culprit, motive: d.motive, place: d.place, drawer: d.drawer });
+    setReportBusy(false);
+    if (!data) { toast({ text: '신고를 보내지 못했어요. 다시 눌러 주세요.' }); return; }
+    stack.current = stack.current.filter((x) => x !== 'report');
+    setSt((p) => (p ? { ...p, finished: true, result: data, tokens: data.tokens } : p));
+    setTab('ending');
+  };
+  const restart = async () => {
+    setConfirmRestart(false); closeLayer('menu');
+    const { data } = await msStart(EPISODE.id, true);
+    if (!data) { toast({ text: '다시 시작하지 못했어요' }); return; }
+    PUZZLE_KEYS.forEach((k) => { try { localStorage.removeItem(k); } catch { /* ignore */ } });
+    setSave((p) => ({ ...emptySave(), run: data.run, tips: p.tips }));
+    take(data); setTab('study'); setAppState(null); play('whoosh');
+  };
+
+  // ── Where the player is and what to do next ────────────────────────────────────────────────────────────────
+  const stage: 'loading' | 'intro' | 'door' | 'play' = !st ? 'loading' : !save.letter && !solved.has('door') ? 'intro' : !solved.has('door') ? 'door' : 'play';
+  const phoneLocks: LockId[] = ['album', 'vault', 'parking', 'map'];
+  const goal = (() => {
+    if (!st) return '';
+    if (st.finished) return '사건 종결';
+    if (!solved.has('door')) return '편지 봉투의 소인을 보고 서재 문을 여세요';
+    if (!solved.has('lockbox')) return save.clues.includes('wedding-photo') ? '책장에서 아내가 아끼던 책을 찾으세요' : '서재를 둘러보며 휴대폰을 찾으세요';
+    if (!solved.has('phone')) return '휴대폰 잠금 패턴을 푸세요';
+    const left = phoneLocks.filter((l) => !solved.has(l));
+    if (left.length) return `휴대폰 속 잠긴 곳 ${4 - left.length}/4 · 다음: ${LOCK[left[0]].title}`;
+    return '단서를 모았다면, 사건 노트에서 신고하세요';
+  })();
+  // The clock on screen: the server's active time + penalties, ticking locally between syncs; never runs backwards.
+  const elapsed = st?.finished ? (st.result?.time_ms ?? clockMs) : Math.max(clockMs, st ? st.active_ms + st.penalty_ms : 0);
+
+  const phoneCtx: PhoneCtx | null = st?.reveals.phone?.phone ? {
+    phone: st.reveals.phone.phone, reveals: st.reveals, solved, wrongs: st.wrongs, collect, tryLock, hint: (t) => openHint(t),
+  } : null;
+
+  const openZoom = (id: ZoomId, origin: string) => {
+    play('open'); buzz(8);
+    setZoom({ id, origin }); openLayer('zoom');
+    setSave((p) => (p.seen.includes(id) ? p : { ...p, seen: [...p.seen, id] }));
+  };
+  const goTab = (t: Tab) => {
+    if (t === tab) return;
+    play('tap');
+    if (app) closeLayer('app');
+    if (t === 'report') { openLayer('report'); setTab('report'); return; }
+    if (tab === 'report') stack.current = stack.current.filter((x) => x !== 'report');
+    setTab(t);
+  };
+  const tip = (id: string, text: string) => (!save.tips.includes(id) ? <Tip text={text} onClose={() => setSave((p) => ({ ...p, tips: [...p.tips, id] }))} /> : null);
+
+  const viewer = clueOpen ? registry.get(clueOpen) : null;
+  // A saved 휴대폰 tab in a run where the phone is not found yet (a replay) shows the study.
+  const view: Tab = tab === 'phone' && !solved.has('lockbox') ? 'study' : tab;
+  const playing = stage === 'play' && (view === 'study' || view === 'phone' || view === 'notebook');
+
+  return (
+    <div className="ms-root fixed inset-0 z-[70] flex flex-col overflow-hidden bg-[#1a1410] text-[#f3e7d0]" style={{ backgroundImage: 'radial-gradient(120% 70% at 50% 0%, #3a2a1c 0%, #1a1410 60%)' }}>
+      <style>{MS_CSS}</style>
+      {/* top bar: back · title + goal · magnifiers · clock · menu */}
+      {tab !== 'ending' && <header className="relative z-20 flex shrink-0 items-center gap-2 px-2 pb-1.5 pt-[max(env(safe-area-inset-top),8px)]">
+        <GameBackLink href="/missing-study" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/8 text-[#f3e7d0]/80 active:scale-95"><ArrowLeft size={20} /></GameBackLink>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[10.5px] font-black tracking-[0.18em] text-[#e0a43a]">사라진 퍼즐 작가의 서재</p>
+          <p key={goal} className="ms-fade-up line-clamp-2 text-[12.5px] font-black leading-[1.25]"><span className="mr-1 rounded bg-[#e0a43a] px-1 text-[10px] text-[#2b2118]">목표</span>{goal || '불러오는 중…'}</p>
+        </div>
+        {st && <Magnifiers n={st.tokens} />}
+        {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-black text-[#f3e7d0]/60 min-[380px]:flex"><Clock size={12} />{clock(elapsed)}</span>}
+        <button type="button" onClick={() => { setMenu(true); openLayer('menu'); play('tap'); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/8 active:scale-95" aria-label="메뉴"><Menu size={20} /></button>
+      </header>}
+
+      <main className="relative z-10 min-h-0 flex-1">
+        {error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
+          : stage === 'loading' ? <Center><p className="ms-blink text-[13px] font-bold text-[#f3e7d0]/60">서재 불을 켜는 중…</p></Center>
+          : stage === 'intro' ? <Intro onDone={() => { setSave((p) => ({ ...p, letter: true })); collect(['letter']); play('whoosh'); }} />
+          : stage === 'door' ? <DoorScene>
+              <CodeLock spec={LOCK.door} wrongs={st?.wrongs.door ?? 0} onSubmit={(c) => tryLock('door', c)} />
+              <div className="flex gap-2">
+                <button type="button" onClick={() => setClueOpen('letter')} className="rounded-full bg-white/10 px-4 py-2.5 text-[12.5px] font-black">편지 다시 보기</button>
+                <button type="button" onClick={() => openHint('door')} className="rounded-full bg-white/10 px-4 py-2.5 text-[12.5px] font-black text-[#ffd98a]"><Lightbulb size={13} className="mr-1 inline" />힌트</button>
+              </div>
+            </DoorScene>
+          : view === 'study' ? <div className="flex h-full flex-col items-center justify-center px-2 pb-[84px]">
+              <StudyScene seen={save.seen} onOpen={openZoom} boxOpen={solved.has('lockbox')} idle={idle} />
+              {tip('study', '물건을 눌러 살펴보세요. 모은 단서는 아래 「사건 노트」에 쌓여요. 막히면 「힌트」.')}
+            </div>
+          : view === 'phone' ? <div className="h-full px-2 pb-[84px] pt-1">
+              <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
+              {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
+            </div>
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
+              canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
+          : tab === 'report' ? <Report draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
+          : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
+          : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }} />
+          : null}
+      </main>
+
+      {/* bottom dock, in thumb reach */}
+      {playing && <nav className="fixed inset-x-0 bottom-0 z-[76] flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),10px)]">
+        <div className="grid w-full max-w-[460px] grid-cols-4 gap-1 rounded-[22px] bg-[#0f0b08]/90 p-1.5 shadow-[0_-8px_30px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur">
+          <DockBtn on={view === 'study'} onClick={() => goTab('study')} icon={<House size={20} />} label="서재" />
+          <DockBtn on={view === 'phone'} onClick={() => goTab('phone')} icon={<Smartphone size={20} />} label="휴대폰" disabled={!solved.has('lockbox')} />
+          <DockBtn on={view === 'notebook'} onClick={() => goTab('notebook')} icon={<BookOpen size={20} />} label="사건 노트" badge={save.fresh.length} />
+          <DockBtn on={false} onClick={() => openHint()} icon={<Lightbulb size={20} />} label="힌트" />
+        </div>
+      </nav>}
+
+      {zoom && st && <Zoom id={zoom.id} origin={zoom.origin} onClose={() => closeLayer('zoom')} collect={collect} found={found} foundIds={st.found} solved={solved as Set<string>}
+        tryLock={(l, c) => tryLock(l, c)} wrongs={st.wrongs.lockbox ?? 0} onHint={() => openHint('lockbox')} />}
+      {viewer && <ClueViewer clue={viewer} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
+        onPin={(who: CharId | null) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
+      {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={hintTargets.includes(hintFor) ? hintTargets : [hintFor, ...hintTargets]} texts={st.hints[hintFor] ?? []}
+        tokens={st.tokens} member={!!user && st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => closeLayer('hint')} />}
+      {ranking && <RankingSheet onClose={() => closeLayer('ranking')} />}
+      {menu && <Sheet onClose={() => closeLayer('menu')}>
+        <div className="space-y-2">
+          <MenuRow onClick={() => { const m = !muted; setMute(m); setMuted(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? '소리 · 진동 꺼짐' : '소리 · 진동 켜짐'} />
+          <MenuRow onClick={() => { closeLayer('menu'); window.setTimeout(() => { setRanking(true); openLayer('ranking'); }, 0); }} icon={<Trophy size={18} />} label="랭킹" />
+          <MenuRow onClick={() => setConfirmRestart(true)} icon={<RotateCcw size={18} />} label="처음부터 다시 하기" />
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/5 p-3"><GameUpdates game="missing_study" /><BugReport /><span className="ml-auto"><AuthButton /></span></div>
+          <p className="px-1 text-[11px] font-bold text-[#f3e7d0]/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 하고 랭킹에 올라가요.'}</p>
+        </div>
+      </Sheet>}
+      {confirmRestart && <div className="fixed inset-0 z-[99] flex items-center justify-center bg-black/75 p-6" onClick={() => setConfirmRestart(false)}>
+        <div className="w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+          <p className="text-[17px] font-black">처음부터 다시 할까요?</p>
+          <p className="mt-1 text-[13px] font-bold text-[#f3e7d0]/60">지금 진행은 사라져요. 랭킹에는 처음 푼 기록만 남아요.</p>
+          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRestart(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={restart} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">다시 하기</button></div>
+        </div>
+      </div>}
+      {toasts.slice(0, 1).map((t) => t.clue ? <NewClueToast key={t.key} clue={t.clue} bonus={t.bonus} /> : (
+        <div key={t.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[110] flex justify-center px-4">
+          <p className="rounded-2xl bg-[#f9f2e4] px-4 py-3 text-[14px] font-black text-[#2b2118] shadow-xl ring-2 ring-[#8ff0c0]">{t.text}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Center({ children }: { children: ReactNode }) { return <div className="flex h-full items-center justify-center p-6">{children}</div>; }
+
+function DockBtn({ on, onClick, icon, label, badge, disabled }: { on: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number; disabled?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} aria-current={on}
+      className={`relative flex h-[58px] flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-black transition active:scale-95 disabled:opacity-30 ${on ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/75'}`}>
+      {icon}{label}
+      {!!badge && <span className="absolute right-3 top-1.5 min-w-[18px] rounded-full bg-[#d0473f] px-1 text-[10px] leading-[18px] text-white">{badge}</span>}
+    </button>
+  );
+}
+
+function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+  return <div className="fixed inset-0 z-[98] flex items-end justify-center bg-black/70" onClick={onClose}>
+    <div className="ms-sheet w-full max-w-[460px] rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+      <div className="mb-3 flex items-center justify-between"><p className="text-[16px] font-black">메뉴</p><button type="button" onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={18} /></button></div>
+      {children}
+    </div>
+  </div>;
+}
+function MenuRow({ onClick, icon, label }: { onClick: () => void; icon: ReactNode; label: string }) {
+  return <button type="button" onClick={onClick} className="ms-press flex w-full items-center gap-3 rounded-2xl bg-white/5 px-4 py-3.5 text-left text-[14.5px] font-black ring-1 ring-white/10">{icon}{label}</button>;
+}
+
+function Tip({ text, onClose }: { text: string; onClose: () => void }) {
+  return (
+    <div className="ms-fade-up fixed inset-x-0 top-[calc(max(env(safe-area-inset-top),8px)+64px)] z-[77] flex justify-center px-4">
+      <button type="button" onClick={onClose} className="flex max-w-[420px] items-start gap-2 rounded-2xl bg-[#f9f2e4] p-3 text-left text-[13px] font-bold leading-snug text-[#2b2118] shadow-2xl ring-2 ring-[#e0a43a]">
+        <Lightbulb size={16} className="mt-0.5 shrink-0 text-[#e0a43a]" />{text}<X size={15} className="ml-1 mt-0.5 shrink-0 opacity-50" />
+      </button>
+    </div>
+  );
+}

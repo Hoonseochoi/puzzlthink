@@ -1,0 +1,322 @@
+"use client";
+
+// The three puzzle locks, built on the site's engines (slitherlink, nonogram, colorlink) with boards sized for a
+// thumb: 슬리더링크 on the phone's lock-screen dots (drag dot to dot like an unlock pattern, or tap an edge),
+// 노노그램 8×8 in a memo, 컬러 잇기 6×6 in the secure folder (drag from a stone).
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { geometry as sGeometry, cellCount, edgeAt } from '@/lib/slitherlink';
+import { doneLines, isSolved as nonoSolved } from '@/lib/nonogram';
+import { edgeBetween, geometry as cGeometry, isSolved as clSolved } from '@/lib/colorlink';
+import { ALBUM_NONOGRAM, PHONE_SLITHER, VAULT_COLORLINK, VAULT_COLORS } from '@/lib/missingStudy/puzzles';
+import { buzz, play } from '@/lib/missingStudy/sfx';
+
+// ── 휴대폰 잠금: slitherlink ─────────────────────────────────────────────────────────────────────────────────────
+
+/** A valid loop by the rules alone (every number met, one closed loop): with a unique board that is the answer. */
+function slitherValid(marks: number[]) {
+  const { rows, cols, clues } = PHONE_SLITHER;
+  const g = sGeometry(rows, cols);
+  for (let c = 0; c < clues.length; c++) if (clues[c] >= 0 && cellCount(g, marks, c) !== clues[c]) return false;
+  const deg = g.dotEdges.map((es) => es.filter((e) => marks[e] === 1).length);
+  if (deg.some((d) => d !== 0 && d !== 2)) return false;
+  const lines = marks.reduce((s, v) => s + (v === 1 ? 1 : 0), 0);
+  if (!lines) return false;
+  // walk the loop from one line
+  const first = marks.indexOf(1);
+  let at = g.ends[first][1], prev = first, n = 1;
+  while (at !== g.ends[first][0]) {
+    const next = g.dotEdges[at].find((e) => e !== prev && marks[e] === 1);
+    if (next === undefined) return false;
+    const [a, b] = g.ends[next];
+    at = a === at ? b : a; prev = next; n++;
+    if (n > lines) return false;
+  }
+  return n === lines;
+}
+
+export function SlitherLock({ onSolved, solved }: { onSolved: (code: string) => void; solved: boolean }) {
+  const { rows, cols, clues } = PHONE_SLITHER;
+  const g = sGeometry(rows, cols);
+  const [marks, setMarks] = useState<number[]>(() => new Array(g.edgeCount).fill(0));
+  const [done, setDone] = useState(false);
+  const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ dot: number; mode: 0 | 1 | null; moved: boolean; x: number; y: number } | null>(null);
+  const U = 10, M = 6, W = cols * U + M * 2, H = rows * U + M * 2;
+  const dotXY = (d: number) => ({ x: M + (d % (cols + 1)) * U, y: M + Math.floor(d / (cols + 1)) * U });
+  const toLocal = (e: RPointerEvent) => {
+    const r = svg.current!.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+  };
+  const nearestDot = (p: { x: number; y: number }) => {
+    const c = Math.round((p.x - M) / U), r = Math.round((p.y - M) / U);
+    if (r < 0 || r > rows || c < 0 || c > cols) return null;
+    const d = r * (cols + 1) + c, q = dotXY(d);
+    return Math.hypot(q.x - p.x, q.y - p.y) < U * 0.34 ? d : null;
+  };
+  const nearestEdge = (p: { x: number; y: number }) => {
+    let best = -1, bd = Infinity;
+    for (let e = 0; e < g.edgeCount; e++) {
+      const [a, b] = g.ends[e], A = dotXY(a), B = dotXY(b);
+      const dd = Math.hypot((A.x + B.x) / 2 - p.x, (A.y + B.y) / 2 - p.y);
+      if (dd < bd) { bd = dd; best = e; }
+    }
+    return bd < U * 0.55 ? best : -1;
+  };
+  const commit = (next: number[]) => {
+    setMarks(next);
+    if (slitherValid(next)) { setDone(true); play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(next.map((v) => (v === 1 ? '1' : '0')).join('')), 650); }
+  };
+  const down = (e: RPointerEvent<SVGSVGElement>) => {
+    if (done || solved) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const p = toLocal(e);
+    const d = nearestDot(p);
+    drag.current = d === null ? null : { dot: d, mode: null, moved: false, x: p.x, y: p.y };
+    if (d === null) {
+      const edge = nearestEdge(p);
+      if (edge < 0) return;
+      const next = [...marks]; next[edge] = (next[edge] + 1) % 3;
+      play(next[edge] === 1 ? 'line' : 'tap'); buzz(8);
+      commit(next);
+    }
+  };
+  const move = (e: RPointerEvent<SVGSVGElement>) => {
+    const st = drag.current;
+    if (!st || done) return;
+    const p = toLocal(e);
+    const d = nearestDot(p);
+    if (d === null || d === st.dot) return;
+    const W1 = cols + 1, ar = Math.floor(st.dot / W1), ac = st.dot % W1, br = Math.floor(d / W1), bc = d % W1;
+    if (ar !== br && ac !== bc) return; // only straight runs along the dots
+    // A fast drag can skip dots: draw every edge between the last dot and this one.
+    const next = [...marks];
+    let at = st.dot, changed = false;
+    while (at !== d) {
+      const to = ar === br ? at + Math.sign(bc - ac) : at + Math.sign(br - ar) * W1;
+      const edge = g.dotEdges[at].find((x) => g.ends[x].includes(to));
+      if (edge === undefined) break;
+      const mode = st.mode ?? (next[edge] === 1 ? 0 : 1);
+      st.mode = mode;
+      if (next[edge] !== mode) { next[edge] = mode; changed = true; }
+      at = to;
+    }
+    st.moved = true; st.dot = d;
+    if (!changed) return;
+    play(st.mode ? 'line' : 'tap'); buzz(6);
+    commit(next);
+  };
+  const up = (e: RPointerEvent<SVGSVGElement>) => {
+    const st = drag.current;
+    drag.current = null;
+    // a tap on a dot without dragging: treat it as a tap on the closest edge
+    if (st && !st.moved && !done) {
+      const p = toLocal(e);
+      const edge = nearestEdge(p);
+      if (edge >= 0 && Math.hypot(p.x - st.x, p.y - st.y) < 2) {
+        const next = [...marks]; next[edge] = (next[edge] + 1) % 3; play('tap'); commit(next);
+      }
+    }
+  };
+  const lit = solved || done;
+  return (
+    <div className="select-none">
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className={`mx-auto block w-full max-w-[340px] touch-none ${lit ? 'ms-loop-win' : ''}`}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="application" aria-label="잠금 패턴 퍼즐">
+        {clues.map((v, c) => {
+          if (v < 0) return null;
+          const r = Math.floor(c / cols), cc = c % cols, n = cellCount(g, marks, c);
+          const tone = n === v ? '#8ff0c0' : n > v ? '#ff7a7a' : '#f3ead6';
+          return <text key={c} x={M + cc * U + U / 2} y={M + r * U + U / 2 + 2.3} fontSize="6.2" fontWeight="800" fill={tone} opacity={n === v ? 0.75 : 0.95} textAnchor="middle">{v}</text>;
+        })}
+        {marks.map((m, e) => {
+          if (!m) return null;
+          const [a, b] = g.ends[e], A = dotXY(a), B = dotXY(b);
+          if (m === 2) { const x = (A.x + B.x) / 2, y = (A.y + B.y) / 2; return <path key={e} d={`M${x - 1.2} ${y - 1.2} l2.4 2.4 M${x + 1.2} ${y - 1.2} l-2.4 2.4`} stroke="#ff9a8a" strokeWidth=".7" opacity=".8" />; }
+          return <line key={e} x1={A.x} y1={A.y} x2={B.x} y2={B.y} stroke={lit ? '#ffd56a' : '#ffc24a'} strokeWidth="2.2" strokeLinecap="round" className="ms-line-in" style={{ filter: 'drop-shadow(0 0 1.6px rgba(255,190,80,.9))' }} />;
+        })}
+        {Array.from({ length: (rows + 1) * (cols + 1) }, (_, d) => { const q = dotXY(d); return <circle key={d} cx={q.x} cy={q.y} r="1.35" fill="#fff" opacity=".9" />; })}
+        {/* fat invisible targets so edges are easy to hit */}
+        {Array.from({ length: g.edgeCount }, (_, e) => { const { horizontal, r, c } = edgeAt(g, e); return <rect key={e} x={horizontal ? M + c * U + 2 : M + c * U - 3} y={horizontal ? M + r * U - 3 : M + r * U + 2} width={horizontal ? U - 4 : 6} height={horizontal ? 6 : U - 4} fill="transparent" />; })}
+      </svg>
+      <div className="mt-2 flex items-center justify-center gap-2 text-[11px] text-white/60">
+        <span>점에서 점으로 끌어 선을 긋고, 선을 누르면 ✕ 표시</span>
+        <button type="button" onClick={() => { setMarks(new Array(g.edgeCount).fill(0)); play('whoosh'); }} className="rounded-full border border-white/20 px-2.5 py-1 font-bold text-white/75 active:scale-95">지우기</button>
+      </div>
+    </div>
+  );
+}
+
+// ── 앨범 비번: nonogram 8×8 ──────────────────────────────────────────────────────────────────────────────────────
+
+export function NonogramMemo({ onSolved, solvedBefore }: { onSolved: () => void; solvedBefore: boolean }) {
+  const { size, clues } = ALBUM_NONOGRAM;
+  const KEY = 'puzzlthink:missing-study:nono';
+  const [cells, setCells] = useState<number[]>(() => {
+    try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (Array.isArray(s) && s.length === size * size) return s; } catch { /* fresh */ }
+    return new Array(size * size).fill(0);
+  });
+  const [mode, setMode] = useState<1 | 2>(1);
+  const paint = useRef<number | null>(null);
+  const p = { id: 0, size, clues };
+  const done = useMemo(() => doneLines(p, cells), [cells]); // eslint-disable-line react-hooks/exhaustive-deps
+  const solved = solvedBefore || nonoSolved(p, cells);
+  // Solved on an earlier visit (cells kept in localStorage): let the memo show what comes next.
+  useEffect(() => { if (!solvedBefore && nonoSolved(p, cells)) onSolved(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const set = (i: number, v: number) => {
+    setCells((prev) => {
+      if (prev[i] === v) return prev;
+      const next = [...prev]; next[i] = v;
+      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      if (nonoSolved(p, next)) { play('unlock'); buzz([20, 40, 60]); window.setTimeout(onSolved, 300); }
+      return next;
+    });
+  };
+  const start = (i: number) => {
+    if (solved) return;
+    const v = cells[i] === mode ? 0 : mode;
+    paint.current = v; set(i, v); play(v === 1 ? 'type' : 'tap'); buzz(6);
+  };
+  const enter = (i: number) => { if (paint.current !== null) set(i, paint.current); };
+  const fromPoint = (e: RPointerEvent) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+    const i = el?.dataset.cell;
+    if (i !== undefined) enter(Number(i));
+  };
+  const show = solved ? digitsGrid() : cells;
+  return (
+    <div className="select-none">
+      <div className="mx-auto grid w-full max-w-[330px] touch-none" style={{ gridTemplateColumns: `52px repeat(${size}, 1fr)` }}
+        onPointerMove={fromPoint} onPointerUp={() => { paint.current = null; }} onPointerCancel={() => { paint.current = null; }}>
+        <div />
+        {clues.cols.map((cl, c) => <div key={c} className={`flex flex-col items-center justify-end pb-1 text-[11px] font-black leading-[1.15] ${done.cols[c] ? 'text-[#3aa6a0]/50' : 'text-[#2b2118]'}`}>{cl.length ? cl.map((n, k) => <span key={k}>{n}</span>) : <span>0</span>}</div>)}
+        {Array.from({ length: size }, (_, r) => <div key={`r${r}`} className="contents">
+          <div className={`flex items-center justify-end gap-1 pr-1.5 text-[11px] font-black ${done.rows[r] ? 'text-[#3aa6a0]/50' : 'text-[#2b2118]'}`}>{clues.rows[r].map((n, k) => <span key={k}>{n}</span>)}</div>
+          {Array.from({ length: size }, (_, c) => {
+            const i = r * size + c, v = show[i];
+            return <button key={i} type="button" data-cell={i} onPointerDown={(e) => { (e.target as HTMLElement).releasePointerCapture?.(e.pointerId); start(i); }}
+              aria-label={`${r + 1}행 ${c + 1}열`}
+              className={`aspect-square border border-[#b9a988]/70 transition-colors duration-150 ${c === 3 ? 'border-r-[#8a7a62]' : ''} ${r === 3 ? 'border-b-[#8a7a62]' : ''} ${v === 1 ? (solved ? 'bg-[#2f74b5] ms-pop' : 'bg-[#2b2118]') : 'bg-[#fbf6ec]'}`}>
+              {v === 2 && !solved && <span className="text-[13px] font-black text-[#d0473f]/70">✕</span>}
+            </button>;
+          })}
+        </div>)}
+      </div>
+      {!solved && <div className="mt-3 flex justify-center gap-2">
+        {([1, 2] as const).map((m) => <button key={m} type="button" onClick={() => setMode(m)} className={`min-w-[88px] rounded-full px-4 py-2 text-[13px] font-black transition active:scale-95 ${mode === m ? 'bg-[#2b2118] text-[#fbf6ec]' : 'bg-[#e9dcc0] text-[#2b2118]/70'}`}>{m === 1 ? '■ 칠하기' : '✕ 표시'}</button>)}
+      </div>}
+      {solved && <p className="ms-fade-up mt-3 text-center text-[14px] font-black text-[#2f74b5]">숫자 네 개가 나타났다. 위 두 개, 아래 두 개.</p>}
+    </div>
+  );
+}
+function digitsGrid() {
+  const pic = ['##...##.', '.#....#.', '.#....#.', '.#....#.', '###..###', '#.#...##', '#.#....#', '###..###'];
+  return pic.join('').split('').map((ch) => (ch === '#' ? 1 : 0));
+}
+
+// ── 보안 폴더: colour link 6×6 ───────────────────────────────────────────────────────────────────────────────────
+
+export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Record<number, number>) => void; solvedBefore: boolean }) {
+  const { size: n, ends } = VAULT_COLORLINK;
+  const KEY = 'puzzlthink:missing-study:vault';
+  const [paths, setPaths] = useState<Record<number, number[]>>(() => {
+    try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s && typeof s === 'object') return s; } catch { /* fresh */ }
+    return {};
+  });
+  const active = useRef<number | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const owner = useMemo(() => {
+    const o = new Array<number>(n * n).fill(0);
+    for (const [k, p] of Object.entries(paths)) for (const c of p) o[c] = Number(k);
+    return o;
+  }, [paths, n]);
+  const toMarks = (ps: Record<number, number[]>) => {
+    const m = new Array<number>(cGeometry(n).edgeCount).fill(0);
+    for (const p of Object.values(ps)) for (let i = 0; i + 1 < p.length; i++) { const e = edgeBetween(n, p[i], p[i + 1]); if (e >= 0) m[e] = 1; }
+    return m;
+  };
+  const solved = solvedBefore || clSolved({ size: n, ends }, toMarks(paths));
+  const lens = useMemo(() => Object.fromEntries(Object.entries(paths).map(([k, p]) => [Number(k), p.length])), [paths]);
+  const save = (ps: Record<number, number[]>) => {
+    setPaths(ps);
+    try { localStorage.setItem(KEY, JSON.stringify(ps)); } catch { /* ignore */ }
+    if (clSolved({ size: n, ends }, toMarks(ps))) { play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(Object.fromEntries(Object.entries(ps).map(([k, p]) => [Number(k), p.length]))), 400); }
+  };
+  const cellAt = (e: RPointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    const c = Math.floor(((e.clientX - r.left) / r.width) * n), rr = Math.floor(((e.clientY - r.top) / r.height) * n);
+    return c < 0 || c >= n || rr < 0 || rr >= n ? -1 : rr * n + c;
+  };
+  const down = (e: RPointerEvent<HTMLDivElement>) => {
+    if (solved) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const cell = cellAt(e);
+    if (cell < 0) return;
+    const k = ends[cell] || owner[cell];
+    if (!k) return;
+    const ps = { ...paths };
+    if (ends[cell]) ps[k] = [cell];                     // from a stone: start that colour again
+    else ps[k] = ps[k].slice(0, ps[k].indexOf(cell) + 1); // from the middle of a line: cut it there
+    active.current = k; play('tap'); buzz(6); save(ps);
+  };
+  /** One step of the active line into `cell` (an orthogonal neighbour of its head), or null when it cannot go there. */
+  const step = (ps: Record<number, number[]>, k: number, cell: number): Record<number, number[]> | null => {
+    const p = ps[k];
+    if (!p?.length) return null;
+    const head = p[p.length - 1];
+    if (cell === head || !cGeometry(n).nbr[head].includes(cell)) return null;
+    const next = { ...ps };
+    if (p.length > 1 && p[p.length - 2] === cell) { next[k] = p.slice(0, -1); return next; } // step back
+    if (p.length > 1 && ends[head] === k && head !== p[0]) return null;                         // already joined
+    if (ends[cell] && ends[cell] !== k) return null;                                             // another colour's stone
+    const mine = p.indexOf(cell);
+    if (mine >= 0) { next[k] = p.slice(0, mine + 1); return next; }
+    const other = Object.entries(next).find(([kk, q]) => Number(kk) !== k && q.includes(cell));
+    if (other) { const q = other[1]; next[Number(other[0])] = q.slice(0, q.indexOf(cell)); }
+    next[k] = [...p, cell];
+    return next;
+  };
+  const move = (e: RPointerEvent<HTMLDivElement>) => {
+    const k = active.current;
+    if (!k) return;
+    const target = cellAt(e);
+    if (target < 0) return;
+    // A fast swipe can skip cells: walk there one cell at a time (row first, then column).
+    let ps: Record<number, number[]> = paths, moved = false, joined = false;
+    for (let guard = 0; guard < 12; guard++) {
+      const head: number | undefined = ps[k]?.[ps[k].length - 1];
+      if (head === undefined || head === target) break;
+      const hr: number = Math.floor(head / n), hc: number = head % n, tr: number = Math.floor(target / n), tc: number = target % n;
+      const nextCell: number = hc !== tc ? head + Math.sign(tc - hc) : head + Math.sign(tr - hr) * n;
+      const r = step(ps, k, nextCell);
+      if (!r) break;
+      ps = r; moved = true;
+      if (ends[nextCell] === k) { joined = true; break; }
+    }
+    if (!moved) return;
+    play(joined ? 'clue' : 'line'); buzz(joined ? 18 : 5);
+    save(ps);
+  };
+  const up = () => { active.current = null; };
+  const hex = (k: number) => VAULT_COLORS[k - 1]?.hex ?? '#888';
+  return (
+    <div className="select-none">
+      <div ref={box} className="relative mx-auto aspect-square w-full max-w-[320px] touch-none overflow-hidden rounded-2xl bg-[#1b1f2a] ring-1 ring-white/10"
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="application" aria-label="컬러 잇기 퍼즐">
+        <svg viewBox={`0 0 ${n * 10} ${n * 10}`} className="absolute inset-0 h-full w-full">
+          {Array.from({ length: n * n }, (_, i) => <rect key={i} x={(i % n) * 10 + 0.4} y={Math.floor(i / n) * 10 + 0.4} width="9.2" height="9.2" rx="1.6" fill={owner[i] ? hex(owner[i]) : '#262b38'} opacity={owner[i] ? 0.22 : 1} />)}
+          {Object.entries(paths).map(([k, p]) => p.length > 1 && <polyline key={k} points={p.map((c) => `${(c % n) * 10 + 5},${Math.floor(c / n) * 10 + 5}`).join(' ')}
+            fill="none" stroke={hex(Number(k))} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" style={{ filter: solved ? `drop-shadow(0 0 2px ${hex(Number(k))})` : undefined }} />)}
+          {ends.map((k, i) => k ? <g key={i}>
+            <circle cx={(i % n) * 10 + 5} cy={Math.floor(i / n) * 10 + 5} r="3.8" fill={hex(k)} stroke="#fff" strokeWidth=".7" />
+            <text x={(i % n) * 10 + 5} y={Math.floor(i / n) * 10 + 6.6} fontSize="4.2" fill="#fff" textAnchor="middle" fontWeight="900">{VAULT_COLORS[k - 1].shape}</text>
+          </g> : null)}
+          {solved && Object.entries(lens).map(([k, len]) => { const c = paths[Number(k)]?.[0] ?? 0; const bx = Math.min((c % n) * 10 + 5.4, n * 10 - 5.6); return <g key={`b${k}`} className="ms-pop">
+            <rect x={bx} y={Math.floor(c / n) * 10 + 0.2} width="5.4" height="4.4" rx="1.2" fill="#fff" />
+            <text x={bx + 2.7} y={Math.floor(c / n) * 10 + 3.6} fontSize="3.4" fontWeight="900" fill="#1b1f2a" textAnchor="middle">{len}</text>
+          </g>; })}
+        </svg>
+      </div>
+      <p className="mt-2 text-center text-[11px] text-white/55">{solved ? '선마다 지나는 칸 수가 표시됐다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</p>
+    </div>
+  );
+}

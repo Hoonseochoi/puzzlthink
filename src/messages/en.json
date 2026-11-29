@@ -123,7 +123,8 @@
     "patchTag": "PATCHED",
     "duelModeTag": "1:1 MODE",
     "originalTag": "ORIGINAL",
-    "magicswap": "Magic Square Swap"
+    "magicswap": "Magic Square Swap",
+    "missingStudy": "Missing Puzzler"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -421,6 +422,7 @@
     "tag_devOriginal": "Dev's original",
     "flipOmokDescription": "Omok meets Othello: sandwich enemy stones to flip them — only 3 times a game, and flipped stones lock. Exactly five wins.",
     "propositionGoDescription": "Place coloured stones so every proposition is true. The same three puzzles for everyone each day; one card lies.",
+    "missingStudyDescription": "Open a vanished puzzle maker's phone and study. Unlock it with Slitherlink, Nonogram and Color Link, then name the culprit. A 25-minute mystery.",
     "originalsAll": "All originals",
     "originalsLead": "Not from a TV show or a classic: games PUZZLTHINK made from scratch. Only here.",
     "flipOmokMeta": "AI · friend 1:1 · original",
@@ -2471,6 +2473,21 @@
         ],
         "origin": "The follow-up to Wallgo from The Devil's Plan 3 prison match, episode 10. Both round 1 (3 players) and round 2 (1:1) are here."
       },
+      "missingStudy": {
+        "tagline": "Puzzle maker Yun Doha vanished three days before his last puzzle book came out. Take the letter he left you into his study, find and unlock his hidden phone, and work out what happened that night. A single-player mystery escape game.",
+        "players": "1 player (save and resume)",
+        "pace": "25–30 minutes · auto-save",
+        "level": "Easy · 3 puzzles + 4 clue locks",
+        "solo": "Episode 1 \"The Missing Puzzle Maker's Study\"",
+        "rules": [
+          "Tap things in the study to look closer. Every clue you find goes into the case notebook as a card.",
+          "Every lock code is in the clues: dates, names, a number plate, digits in a picture…",
+          "The phone opens with Slitherlink, the hidden album with Nonogram, the secure folder with Color Link. All easy.",
+          "Stuck? Magnifier hints: ① where to look 1 · ② what to do 2 · ③ the answer 3. Solving locks and finding hidden clues earns magnifiers.",
+          "At the end, report the culprit, the motive and where the author is. Three endings. A wrong code adds 30 s. The story is in Korean for now."
+        ],
+        "origin": "A PUZZLTHINK ORIGINAL: the story and art were made for PUZZLTHINK, not taken from a TV show or another game. It borrows one old trick from classic detective fiction."
+      },
       "propositionGo": {
         "tagline": "A PUZZLTHINK original logic puzzle. Place coloured go stones on a 4×4 board and find the one placement that makes every proposition true.",
         "players": "1 player (everyone races the same three puzzles each day)",
@@ -2624,6 +2641,7 @@
     "inviteCodeHint": "Friends can enter this number under \"Join with an invite code\" on the game's start screen.",
     "howToPlayTitle": "How to play",
     "nemoChallenge": "30-minute challenge (ranked)",
+    "msPlay": "Enter the study (resume)",
     "pgDaily": "Today's three (ranked)",
     "pgPractice": "Practice (unlimited)",
     "pgTutorial": "Tutorial",
@@ -6070,6 +6088,11 @@
     "rule": "1 hard-AI win in any game = 1 piece · up to 5 per game",
     "cta": "Go for the podium",
     "emptySpot": "Open spot"
+  },
+  "MissingStudy": {
+    "metaTitle": "The Missing Puzzle Maker's Study — a free phone-clue mystery escape game | PUZZLTHINK ORIGINAL",
+    "metaDescription": "A free mobile mystery escape game: search a vanished puzzle maker's study and phone, collect clues from his messenger, photo feed, texts, health and parking apps, unlock them with Slitherlink, Nonogram and Color Link, and name the culprit. 25 minutes, three endings.",
+    "keywords": ["mystery game", "escape room game", "detective game", "phone mystery game", "free escape game", "The Missing Puzzle Maker's Study", "PUZZLTHINK ORIGINAL"]
   },
   "PropositionGo": {
     "podiumRuleYesterday": "Yesterday's top three got {n} pieces each.",

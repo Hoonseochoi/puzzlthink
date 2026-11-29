@@ -1,0 +1,140 @@
+// 「사라진 퍼즐 작가의 서재」 episode 1 — the public part (see ./types.ts). Holds no answer: every lock is checked and
+// every phone app is sent by the server (ms_* functions, supabase/migrations/20271211000000_missing_study.sql).
+import type { Episode } from './types';
+
+export const EPISODE_ID = 'ep1';
+
+export const EPISODE: Episode = {
+  id: EPISODE_ID,
+  title: '사라진 퍼즐 작가의 서재',
+  startTokens: 2,
+  characters: [
+    { id: 'doha', name: '윤도하', role: '퍼즐 작가', age: 68, color: '#e0a43a', suspect: false, blurb: '『마지막 퍼즐』 출간 사흘 전에 사라졌다. 뭐든 적어 두는 사람.' },
+    { id: 'yunhee', name: '한윤희', role: '작가의 아내 (작고)', color: '#4aa3c8', suspect: false, blurb: '3년 전 세상을 떠났다. 바다와 고래 이야기를 좋아했다.' },
+    { id: 'jaemin', name: '윤재민', role: '조카', age: 34, color: '#8a9a3e', suspect: true, blurb: '빚이 있다. 그날 밤 23시에 서재에 왔다가 택시로 돌아갔다.' },
+    { id: 'mikyung', name: '서미경', role: '편집장', age: 52, color: '#d0473f', suspect: true, blurb: '원고에 집착한다. 계약 문제로 작가와 다퉜다.' },
+    { id: 'haneul', name: '강하늘', role: '제자', age: 29, color: '#5b9bf0', suspect: true, blurb: '퍼즐을 함께 만들었지만 이름이 실린 적은 없다.' },
+    { id: 'no', name: '노 씨', role: '관리인', age: 61, color: '#9a8f7c', suspect: true, blurb: '6년째 집을 돌본다. "6시에 산책 나가시는 걸 봤다"고 처음 신고했다.' },
+  ],
+  letter: {
+    postmark: '2026.11.12 솔밭우체국',
+    from: '윤도하',
+    body: [
+      '오래된 독자님께.',
+      '당신이 보내 준 엽서들은 하나도 빠짐없이 서재에 붙여 두었습니다.',
+      '혹시 내가 사라지면, 내 휴대폰을 찾으세요. 당신이라면 열 수 있을 겁니다.',
+      '휴대폰은 아내가 제일 아끼던 책 뒤에 두겠습니다.',
+    ],
+    ps: '서재 문 비밀번호는 이 편지를 부친 날입니다. (월일 네 자리)',
+  },
+  hotspots: [
+    { id: 'window', label: '창문', box: [6, 6, 34, 32] },
+    { id: 'photo', label: '액자', box: [44, 9, 22, 24] },
+    { id: 'calendar', label: '벽걸이 달력', box: [70, 8, 24, 27] },
+    { id: 'coat', label: '열쇠 걸이', box: [5, 44, 21, 25] },
+    { id: 'log', label: '관리 일지', box: [28, 44, 15, 22] },
+    { id: 'shelf', label: '책장', box: [54, 39, 43, 76] },
+    { id: 'desk', label: '책상', box: [3, 70, 50, 19] },
+    { id: 'drawer', label: '서랍', box: [24, 89, 27, 14] },
+    { id: 'bin', label: '휴지통', box: [36, 114, 18, 20] },
+  ],
+  locks: [
+    { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [] },
+    { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '"우리가 결혼한 날" · 네 자리', requires: ['door'] },
+    { id: 'phone', kind: 'slither', title: '휴대폰 잠금', prompt: '패턴을 그려 잠금을 푸세요', requires: ['lockbox'], puzzle: true },
+    { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '본인 확인: 내가 가장 사랑한 사람의 이름은?', placeholder: '이름', requires: ['phone'] },
+    { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '등록 차량 번호 뒤 네 자리', requires: ['phone'] },
+    { id: 'album', kind: 'digits', length: 4, title: '숨긴 앨범', prompt: '앨범 암호 · 네 자리', requires: ['phone'], puzzle: true },
+    { id: 'vault', kind: 'colors', length: 5, title: '보안 폴더', prompt: '색 암호 · 다섯 칸', requires: ['phone'], puzzle: true },
+  ],
+  clues: [
+    {
+      id: 'letter', kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
+      summary: '사라지기 이틀 전에 부친 편지. "휴대폰을 찾으세요."',
+      lines: ['혹시 내가 사라지면, 내 휴대폰을 찾으세요.', '당신이라면 열 수 있을 겁니다.', '휴대폰은 아내가 제일 아끼던 책 뒤에.'],
+      stamp: '11.12',
+    },
+    {
+      id: 'wedding-photo', kind: 'photo', title: '액자 속 사진', about: ['doha', 'yunhee'], art: 'wedding', meta: '서재 벽',
+      summary: '젊은 작가와 아내. 아내가 파란 고래 책을 안고 있다.',
+      lines: ['액자 아래 글씨: "윤희와 — 1981년 여름"', '그녀가 가장 아끼던 책, 『고래의 노래』.'],
+    },
+    {
+      id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha', 'no'], meta: '서재 벽',
+      summary: '11/14에 "은행 10시 — 노 씨와". 11/17은 출간일.',
+      rows: [['11/03', '윤희 기일'], ['11/14', '은행 10시 — 노 씨와'], ['11/17', '『마지막 퍼즐』 출간']],
+    },
+    {
+      id: 'key-hook', kind: 'object', title: '빈 열쇠 고리', about: ['no'], meta: '서재 문 옆',
+      summary: '"차 키 — 노 씨 보관" 고리만 비어 있다.',
+      lines: ['현관 · 창고 · 차.', '차 키 자리에는 작가의 글씨로 "노 씨 보관".', '고래 모양 나무 열쇠고리를 걸던 자국이 남아 있다.'],
+    },
+    {
+      id: 'caretaker-log', kind: 'log', title: '관리 일지', about: ['no', 'doha'], meta: '노 씨 작성',
+      summary: '"11/14 06:00 선생님 산책 나가심." 한 장이 뜯겨 있다.',
+      rows: [['11/13 22:00', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심.'], ['11/14 08:30', '돌아오지 않으셔서 신고.'], ['', '(바로 앞 장이 뜯겨 나갔다)']],
+    },
+    {
+      id: 'proof', kind: 'object', title: '『마지막 퍼즐』 교정지', about: ['doha', 'mikyung', 'haneul'], meta: '책상 위',
+      summary: '마지막 문제 칸이 비어 있다. "마지막 문제는 아직."',
+      lines: ['100번 문제 자리에 작가의 메모: "마지막 문제는 아직 비워 둠."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
+    },
+    {
+      id: 'forced-drawer', kind: 'object', title: '부서진 서랍', about: ['jaemin'], meta: '책상 서랍',
+      summary: '자물쇠가 억지로 비틀려 열렸다. "비상금" 봉투가 비어 있다.',
+      lines: ['나무 결이 새로 긁혔다. 최근 일이다.', '"비상금" 봉투는 비어 있고, 서류는 그대로다.', '돈만 찾은 사람이다.'],
+    },
+    {
+      id: 'garage-empty', kind: 'object', title: '빈 차고', about: ['doha', 'no'], meta: '서재 창밖',
+      summary: '작가의 차가 없다. 사흘째 비어 있다고 한다.',
+      lines: ['창밖으로 보이는 차고가 비어 있다.', '젖은 바닥에 바퀴 자국이 바다 쪽 길로 나 있다.', '산책 나간 사람이 차를 가져갔을까?'],
+    },
+    {
+      id: 'torn-page', kind: 'log', title: '뜯겨 나간 일지 한 장', about: ['no', 'jaemin'], bonus: true, meta: '서랍 밑',
+      summary: '노 씨는 그날 밤 "일찍 잠"이 아니었다.',
+      rows: [['11/13 23:00', '재민 씨 방문. 서재에서 서랍 소리.'], ['11/14 00:20', '재민 씨 택시로 감.'], ['01:30', '선생님 방 불 꺼짐 확인.']],
+      lines: ['깨끗이 찢어 서랍 밑으로 밀어 넣은 종이.'],
+    },
+    {
+      id: 'receipt', kind: 'receipt', title: '구겨진 영수증', about: ['jaemin'], bonus: true, meta: '휴지통',
+      summary: '하루편의점 솔밭점 22:52 · 회원 윤재*',
+      rows: [['바나나우유', '1,800'], ['삼각김밥 참치', '1,500'], ['합계', '3,300']],
+      lines: ['하루편의점 솔밭점', '11/13 22:52 · 회원 윤재*'],
+    },
+    {
+      id: 'pattern-note', kind: 'memo', title: '금고 속 쪽지', about: ['doha'], meta: '책 속 금고',
+      summary: '"패턴은 내 퍼즐로. 숫자는 그 칸을 두르는 선의 수."',
+      lines: ['패턴은 내 퍼즐로 그렸다.', '숫자는 그 칸을 두르는 선의 수.', '한 바퀴 이어진 고리 하나.'],
+    },
+  ],
+  report: {
+    culprit: [
+      { id: 'jaemin', label: '조카 윤재민', who: 'jaemin' },
+      { id: 'mikyung', label: '편집장 서미경', who: 'mikyung' },
+      { id: 'haneul', label: '제자 강하늘', who: 'haneul' },
+      { id: 'no', label: '관리인 노 씨', who: 'no' },
+    ],
+    motive: [
+      { id: 'debt', label: '빚을 갚을 돈이 필요했다' },
+      { id: 'manuscript', label: '원고와 계약을 손에 넣으려 했다' },
+      { id: 'credit', label: '공동 출제자로 이름을 올리지 못했다' },
+      { id: 'royalty', label: '인세 통장에서 빼돌린 돈이 들통날 참이었다' },
+    ],
+    place: [
+      { id: 'trail', label: '뒷산 산책로', sub: '산책 중 길을 잃었다는 소문' },
+      { id: 'airport', label: '공항', sub: '새벽 비행기' },
+      { id: 'store', label: '하루편의점 솔밭점', sub: '집 앞 편의점' },
+      { id: 'seaside', label: '해송리 바다 집', sub: '아내와 살던 집' },
+    ],
+    drawer: [
+      { id: 'jaemin', label: '윤재민', who: 'jaemin' },
+      { id: 'mikyung', label: '서미경', who: 'mikyung' },
+      { id: 'haneul', label: '강하늘', who: 'haneul' },
+      { id: 'no', label: '노 씨', who: 'no' },
+      { id: 'none', label: '아무도 아니다' },
+    ],
+  },
+};
+
+export const LOCK = Object.fromEntries(EPISODE.locks.map((l) => [l.id, l])) as Record<string, Episode['locks'][number]>;
+export const CHAR = Object.fromEntries(EPISODE.characters.map((c) => [c.id, c])) as Record<string, Episode['characters'][number]>;

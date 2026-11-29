@@ -1,0 +1,222 @@
+// 「사라진 퍼즐 작가의 서재」 — the data shapes of one mystery episode.
+//
+// An episode is split in two typed files that share these shapes:
+//   - src/lib/missingStudy/episode1.ts            the public part the browser ships: characters, the study and its
+//                                                 hotspots, the locks' prompts and puzzle boards, the study's clues,
+//                                                 the report's options. No answers.
+//   - scripts/missing-study/episode1.secret.ts    what only the server holds: every lock's answer, what a lock reveals
+//                                                 (the phone's apps, the hidden album, the secure folder…), the three
+//                                                 hint tiers, the report's key and the endings. build-sql.ts turns it
+//                                                 into the seed section of the migration.
+// A later episode is two new files of the same shapes; the engine (components/missingStudy) does not change.
+
+export type CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
+export type Expr = 'neutral' | 'smile' | 'nervous' | 'shock' | 'sad' | 'angry' | 'think';
+
+export type Character = {
+  id: CharId;
+  name: string;
+  role: string;
+  age?: number;
+  /** One line on the suspect board. */
+  blurb: string;
+  color: string;
+  suspect: boolean;
+};
+
+/** Hand-drawn photo scenes (components/missingStudy/PhotoArt.tsx). */
+export type ArtId =
+  | 'wedding' | 'seaside-house' | 'seaside-couple' | 'seaside-memorial'
+  | 'launch-2019' | 'signing-2022' | 'contest-2024'
+  | 'lounge' | 'convenience' | 'live' | 'manuscript' | 'cat' | 'desk-note' | 'bank-scan' | 'chat-capture' | 'puzzle-cover';
+
+export type ClueKind =
+  | 'letter' | 'photo' | 'receipt' | 'sms' | 'chat' | 'health' | 'parking' | 'map' | 'memo' | 'log' | 'object' | 'feed' | 'taxi' | 'calendar';
+
+/** One evidence card in the 사건 노트. The card face is drawn by kind (components/missingStudy/ClueCard.tsx). */
+export type Clue = {
+  id: string;
+  kind: ClueKind;
+  title: string;
+  /** One line under the title in the notebook list. */
+  summary: string;
+  /** Who it is about: the suspect board offers these first when pinning. */
+  about: CharId[];
+  /** A hidden bonus clue: finding it earns a 돋보기 token. */
+  bonus?: boolean;
+  /** When / where it is from ("11/14 06:00", "서재 책상"). */
+  meta?: string;
+  /** Kind-specific face. */
+  lines?: string[];
+  rows?: [string, string][];
+  art?: ArtId;
+  /** Health: steps per hour 0–23 (or a few days), the bar to highlight. */
+  bars?: number[];
+  barLabels?: string[];
+  mark?: number;
+  /** Chat: a few bubbles. */
+  chat?: ChatMsg[];
+  stamp?: string;
+};
+
+// ── Phone content (sent by the server when the phone opens) ──────────────────────────────────────────────────────
+
+export type ChatMsg = {
+  from: CharId | 'me' | 'sys';
+  t: string;
+  text?: string;
+  /** "삭제된 메시지입니다." */
+  deleted?: boolean;
+  /** The little "1" next to a message nobody has read yet. */
+  unread?: boolean;
+  art?: ArtId;
+  clue?: string;
+};
+export type ChatRoom = {
+  id: string;
+  title: string;
+  /** Faces on the chat list (the group shows two). */
+  faces: CharId[];
+  group?: boolean;
+  last: string;
+  lastT: string;
+  badge?: number;
+  msgs: ChatMsg[];
+};
+export type FeedPost = {
+  id: string;
+  who: CharId;
+  t: string;
+  art: ArtId;
+  caption: string;
+  likes: number;
+  /** 'live' = a replay of a live stream (with a play bar from..to). */
+  kind?: 'post' | 'live';
+  live?: { from: string; to: string; viewers: number };
+  place?: string;
+  clue?: string;
+};
+export type FeedStory = { id: string; who: CharId; t: string; art: ArtId; text: string; clue?: string };
+export type SmsMsg = { t: string; text: string; clue?: string };
+export type SmsThread = { id: string; from: string; preview: string; t: string; msgs: SmsMsg[] };
+export type Photo = { id: string; art: ArtId; caption: string; t: string; clue?: string };
+export type Memo = {
+  id: string;
+  title: string;
+  t: string;
+  body: string[];
+  /** A memo that holds a puzzle (the hidden album's 8×8 nonogram). */
+  puzzle?: 'nonogram';
+  pinned?: boolean;
+  clue?: string;
+};
+export type HealthData = {
+  /** Steps on the last days (labels + values), the day the band stops. */
+  days: { d: string; steps: number }[];
+  /** 11/14 by hour, 0–23. */
+  hours: number[];
+  notes: { t: string; text: string; clue?: string }[];
+};
+export type TaxiTrip = { t: string; rider: string; from: string; to: string; fare: string; clue?: string };
+
+export type PhoneData = {
+  owner: string;
+  chats: ChatRoom[];
+  feed: { me: { name: string; bio: string }; stories: FeedStory[]; posts: FeedPost[] };
+  sms: SmsThread[];
+  photos: Photo[];
+  memos: Memo[];
+  health: HealthData;
+  taxi: TaxiTrip[];
+};
+export type ParkingData = { car: string; events: { t: string; kind: 'out' | 'in' | 'now'; lot: string; note?: string }[]; clue?: string };
+export type MapData = { points: { t: string; place: string; note: string; x: number; y: number; last?: boolean }[]; clue?: string };
+export type VaultItem = { id: string; title: string; t: string; art: ArtId; text?: string[]; clue?: string };
+
+/** What a solved lock hands the browser (kept in the run, sent again on resume). */
+export type Reveal = {
+  /** New cards this lock makes available (found as soon as they are shown). */
+  clues?: Clue[];
+  /** Cards collected the moment the lock opens. */
+  grant?: string[];
+  phone?: PhoneData;
+  album?: Photo[];
+  vault?: VaultItem[];
+  parking?: ParkingData;
+  map?: MapData;
+  /** A line shown with the unlock animation. */
+  toast?: string;
+};
+
+// ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault';
+export type HintTarget = LockId | 'report';
+
+export type LockSpec = {
+  id: LockId;
+  kind: 'digits' | 'word' | 'colors' | 'slither';
+  title: string;
+  /** The line on the lock itself. */
+  prompt: string;
+  /** digits: how many; colors: how many slots. */
+  length?: number;
+  /** word: input placeholder. */
+  placeholder?: string;
+  /** Locks that must be open first (the server checks the same). */
+  requires: LockId[];
+  /** Puzzle locks give a 돋보기 like any lock; shown on the lock as "퍼즐 잠금". */
+  puzzle?: boolean;
+};
+
+// ── The study ────────────────────────────────────────────────────────────────────────────────────────────────────
+
+export type ZoomId = 'desk' | 'drawer' | 'photo' | 'calendar' | 'log' | 'shelf' | 'coat' | 'bin' | 'window';
+export type Hotspot = {
+  id: ZoomId;
+  label: string;
+  /** Box in the study scene's 0–100 coordinates (left, top, width, height). */
+  box: [number, number, number, number];
+  /** Shown once a lock is open (e.g. the shelf's secret box). */
+  after?: LockId;
+};
+
+export type ReportOption = { id: string; label: string; sub?: string; who?: CharId };
+export type ReportSpec = {
+  culprit: ReportOption[];
+  motive: ReportOption[];
+  place: ReportOption[];
+  drawer: ReportOption[];
+};
+
+export type EndingId = 'true' | 'normal' | 'bad';
+export type EndingScene = {
+  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn';
+  cast?: { id: CharId; expr: Expr }[];
+  lines: { who?: CharId; text: string }[];
+};
+export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene };
+
+export type Episode = {
+  id: string;
+  title: string;
+  characters: Character[];
+  letter: { postmark: string; from: string; body: string[]; ps: string };
+  hotspots: Hotspot[];
+  locks: LockSpec[];
+  /** Study clues (public): the cards found by looking around the study. */
+  clues: Clue[];
+  report: ReportSpec;
+  startTokens: number;
+};
+
+/** The server's part of an episode (scripts/missing-study/*.secret.ts → SQL). */
+export type EpisodeSecret = {
+  id: string;
+  answers: Record<LockId, string[]>;
+  reveals: Record<LockId, Reveal>;
+  hints: Record<HintTarget, [string, string, string]>;
+  key: { culprit: string; motive: string; place: string; drawer: string };
+  endings: Record<EndingId, Ending>;
+  bonusClues: string[];
+};
