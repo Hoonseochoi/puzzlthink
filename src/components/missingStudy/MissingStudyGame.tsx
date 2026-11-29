@@ -104,12 +104,12 @@ export default function MissingStudyGame() {
     return () => { alive = false; };
   }, [ready, user?.id, take, setSave, setTab]);
 
-  // The puzzle-piece marks follow the cards: after any new card (found, revealed or combined), ask the server again.
+  // The sealed ??? list follows the cards: after any new card (found, revealed or combined), ask the server again.
   const runId = st?.run; const cardCount = save.clues.length;
   useEffect(() => {
     if (!runId) return;
     const t = window.setTimeout(() => {
-      msState(runId).then(({ data }) => { if (data) setSt((p) => (p && p.run === data.run ? { ...p, combinable: data.combinable } : p)); });
+      msState(runId).then(({ data }) => { if (data) setSt((p) => (p && p.run === data.run ? { ...p, combinable: data.combinable, sealed: data.sealed } : p)); });
     }, 400);
     return () => window.clearTimeout(t);
   }, [runId, cardCount]);
@@ -231,7 +231,8 @@ export default function MissingStudyGame() {
       play('wrong'); buzz([50, 30, 50]); return { status: 'none' };
     }
     const card = data.card;
-    setSt((p) => (p ? { ...p, deductions: p.deductions.some((x) => x.id === card.id) ? p.deductions : [...p.deductions, card] } : p));
+    setSt((p) => (p ? { ...p, deductions: p.deductions.some((x) => x.id === card.id) ? p.deductions : [...p.deductions, card],
+      sealed: p.sealed?.map((x) => (x.n === card.num ? { ...x, made: true } : x)) } : p));
     setSave((p) => (p.clues.includes(card.id) ? p : { ...p, clues: [...p.clues, card.id], fresh: [...p.fresh, card.id] }));
     if (data.again) return { status: 'again', id: card.id };
     play('unlock'); buzz([20, 40, 80]);
@@ -409,7 +410,7 @@ export default function MissingStudyGame() {
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} onCombine={combine}
               peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />

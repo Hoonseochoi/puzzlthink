@@ -7,7 +7,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { EpisodeSecret } from '../../src/lib/missingStudy/types';
+import type { Clue, Episode, EpisodeSecret } from '../../src/lib/missingStudy/types';
 
 export function secretDir(): string {
   if (process.env.MS_SECRET_DIR) return path.resolve(process.env.MS_SECRET_DIR);
@@ -25,4 +25,27 @@ export async function loadSecret(): Promise<{ SECRET: EpisodeSecret; dir: string
   }
   const mod = (await import(pathToFileURL(file).href)) as { SECRET: EpisodeSecret };
   return { SECRET: mod.SECRET, dir };
+}
+
+/** Every card's number and the lock that hands it out ('door' for the study's cards, bonus ones included). */
+export function cardIndex(episode: Episode, secret: EpisodeSecret) {
+  const num = new Map<string, number>(), gate = new Map<string, string>(), cards = new Map<string, Clue>();
+  for (const c of episode.clues) { cards.set(c.id, c); if (c.num) num.set(c.id, c.num); gate.set(c.id, 'door'); }
+  for (const [lock, r] of Object.entries(secret.reveals)) {
+    for (const c of r.clues ?? []) { cards.set(c.id, c); if (c.num) num.set(c.id, c.num); gate.set(c.id, lock); }
+    for (const g of r.grant ?? []) gate.set(g, lock);
+  }
+  return { num, gate, cards };
+}
+
+/** The combinations as the server stores them: n = the two card numbers added up (the sealed ??? number), after = the
+ *  locks that must be open before the sealed card shows, and the deduction card numbered n. */
+export function sealedCombos(episode: Episode, secret: EpisodeSecret) {
+  const { num, gate } = cardIndex(episode, secret);
+  return secret.combos.map((cb) => {
+    const a = num.get(cb.a), b = num.get(cb.b);
+    if (!a || !b) throw new Error(`combo ${cb.out.id}: ${!a ? cb.a : cb.b} has no number`);
+    const n = a + b;
+    return { ...cb, n, after: [...new Set([gate.get(cb.a)!, gate.get(cb.b)!])], out: { ...cb.out, num: n } };
+  });
 }

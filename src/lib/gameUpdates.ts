@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Sparkles,
+        ko: { title: '조합은 이제 번호 더하기로', desc: '모든 단서에 번호가 붙고, 「조합」 탭에는 번호만 보이는 ??? 카드가 기다려요. 두 단서의 번호를 더해 ??? 카드의 번호가 되면 열려요. 합이 맞지 않으면 시도되지 않으니 아무렇게나 맞춰 볼 필요가 없어요. 진행 중인 기록은 그대로 이어져요.' },
+        en: { title: 'Combining now adds card numbers', desc: 'Every clue has a number, and the Combine tab shows sealed ??? cards with only a number on them. Two clues whose numbers add up to that number open it. A pair that does not add up is never tried, so there is no random matching. Runs in progress carry on.' },
+      },
+      {
         date: '11/30', icon: History,
         ko: { title: '사건 노트에 「타임라인」 탭', desc: '모은 단서에 적힌 시각을 날짜별로 한 줄에 모아 보여 줘요. 같은 시각의 기록은 나란히 묶이고, 사람을 고르면 그 사람의 움직임만 따라갈 수 있어요. 추리의 결론은 가려 두니 직접 맞혀 보세요. 돋보기 1개(힌트 1회)로 열어 볼 수 있어요.' },
         en: { title: 'A Timeline tab in the case notebook', desc: 'The times written on your clues line up by day. Records from the same minute sit together, and picking a person shows only their movements. Deduction conclusions stay covered for you to work out; one magnifier (one hint) uncovers one.' },

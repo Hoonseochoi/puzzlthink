@@ -49,6 +49,9 @@ export type TimelineEvent = {
 /** One evidence card in the 사건 노트. The card face is drawn by kind (components/missingStudy/ClueCard.tsx). */
 export type Clue = {
   id: string;
+  /** The card's fixed number (shown as its evidence No.). Two cards whose numbers add up to a sealed ??? card open it.
+   *  A deduction card's number is the sealed number it came from. */
+  num?: number;
   kind: ClueKind;
   title: string;
   /** One line under the title in the notebook list. */
@@ -253,6 +256,10 @@ export type Episode = {
 /** One postcard on the study wall: the picture side, and the back (where, when, a line, the stamp). */
 export type Postcard = { id: string; scene: 'sunflower' | 'church' | 'lake' | 'street' | 'peaks' | 'cliff'; place: string; date: string; text: string; stamp: string; clue?: string };
 
+/** A sealed ??? card in the 조합 tab: its number (the sum of the two cards that open it), a one-word topic, and whether
+ *  this run has opened it. The pair behind it stays on the server. */
+export type Sealed = { n: number; topic: string; made: boolean };
+
 /** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
 export type EpisodeSecret = {
   id: string;
@@ -262,8 +269,9 @@ export type EpisodeSecret = {
   key: { nature: Nature; culprit: string; motive: string; place: string; drawer: string };
   /** Evidence the report accepts for each right answer (nature needs one card from each of its two lists). */
   evidence: { nature: { notSuicide: string[]; plan: string[] }; culprit: string[]; motive: string[]; place: string[]; drawer: string[] };
-  /** Two cards that together make a deduction card (order does not matter). */
-  combos: { a: string; b: string; out: Clue }[];
+  /** Two cards that together make a deduction card (order does not matter). The card numbers of a and b add up to the
+   *  sealed ??? number (build-sql derives it, with the locks that must be open before the sealed card shows). */
+  combos: { a: string; b: string; topic: string; out: Clue }[];
   endings: Record<EndingId, Ending>;
   bonusClues: string[];
 };
