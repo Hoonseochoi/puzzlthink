@@ -12,7 +12,7 @@ import OpenMatchCard from './OpenMatchCard';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
 import type { GameId } from '@/lib/gameCatalog';
 import TwoSidedPokerPreview from './twoSidedPoker/TwoSidedPokerPreview';
-import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview } from './logic/LogicPreview';
+import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, ViewStackPreview } from './logic/LogicPreview';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
 import { MonorailBoard } from './monorail/MonorailParts';
 import { FtBoard } from './fourThree/FourThreeParts';
@@ -262,6 +262,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'mineOblivion': return <MineOblivionTile />;
     case 'pointOmok': return <PointOmokPreview />;
     case 'magicswap': return <MagicSwapPreview />;
+    case 'viewstack': return <ViewStackPreview />;
     case 'fourThree': return <FourThreePreview />;
     case 'binairo': return <BinairoPreview />;
     case 'onestroke': return <OneStrokePreview />;
@@ -304,7 +305,7 @@ export default function HomeClient() {
     return () => mq.removeEventListener('change', on);
   }, []);
   const openCard = <OpenMatchCard previews={{
-      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountPreview />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Preview />, laserJanggi: <LaserJanggiPreview />,
+      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, viewstack: <ViewStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountPreview />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Preview />, laserJanggi: <LaserJanggiPreview />,
       blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoPreview />, wallgo2: <WallGo2Preview />, russianRoulette: <RussianRoulettePreview />, heavy13: <Heavy13Art />,
       janggi: <JanggiPreview />, russianJanggi: <RussianJanggiPreview />,
       timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />,

@@ -124,7 +124,8 @@
     "duelModeTag": "1:1 MODE",
     "originalTag": "ORIGINAL",
     "magicswap": "Magic Square Swap",
-    "missingStudy": "Missing Puzzler"
+    "missingStudy": "Missing Puzzler",
+    "viewstack": "View Stack"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -434,7 +435,9 @@
     "podiumScore": "{n} pts",
     "podiumCorrect": "{n} solved",
     "magicswapDescription": "In a magic square every row, column and diagonal adds up the same, but a few tiles got swapped! Use the + and − on each line to find the culprits and swap them back. Claim new maps and steal others'.",
-    "magicswapMeta": "Challenge · steal maps · 2–6 friends"
+    "magicswapMeta": "Challenge · steal maps · 2–6 friends",
+    "viewstackDescription": "Five drawings: from above, the front, the back, the left and the right. Stack colourful cubes until every drawing matches. The cube count makes the answer unique; glass cubes and a hidden side keep you thinking.",
+    "viewstackMeta": "Challenge · Steal maps · 2–4 friends"
   },
   "WallGo": {
     "metaTitle": "Wall Go online — The Devil's Plan 3 territory game vs AI or friends",
@@ -1821,7 +1824,8 @@
     "competitionNotYet": "No pieces yet. Beat the hard AI in any game to join the ranking.",
     "piecesOf": "{name}: {n} pieces",
     "me": "me",
-    "chMagicswap": "Magic Square maps"
+    "chMagicswap": "Magic Square maps",
+    "chViewstack": "View Stack maps"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi online — The Society Game 2 stacking tic-tac-toe",
@@ -2535,6 +2539,17 @@
           "The + and − at each line's end show how far it is off."
         ],
         "origin": "Magic squares go back to the Lo Shu legend and appear in Joseon mathematician Choi Seok-jeong's Gusuryak. PUZZLTHINK turned them into a puzzle of swapping scrambled tiles back."
+      },
+      "viewstack": {
+        "tagline": "Five drawings — top, front, back, left and right — and a pile of coloured cubes. Match every view with the right number of cubes and there is exactly one answer. Read through glass cubes and a hidden side, claim new maps and steal others.",
+        "players": "1, or 2–4 friends",
+        "pace": "1–6 minutes a board",
+        "level": "3×3 · 4×4 (glass) · 5×5 (glass + hidden side)",
+        "solo": "New 5×5 map (ranked) · steal a map · practice by size",
+        "friend": "2–4 race on the same map · first to finish wins",
+        "ai": "New 5×5 map (ranked) · steal a map · practice by size",
+        "rules": ["Each drawing shows, per cell, the colour of the first cube seen from that side.", "Tap a cell to put the chosen colour on top of its stack. Long-press to take the top cube off.", "Every view matches and the cube count (glass included) is right: solved."],
+        "origin": "Picturing a solid from its front, side and top drawings is an old spatial puzzle. PUZZLTHINK added colours, a cube count, glass cubes and a hidden side to make puzzles with exactly one answer."
       }
     },
     "listLink": "Pick from pictures and play",
@@ -2712,7 +2727,8 @@
     "short_eqDuel": "1:1 duel",
     "magicswapPractice": "Practice (5×5 · 6×6 · 7×7)",
     "openAppBadge": "App only",
-    "openCreateLocked": "Hosting is for app testers"
+    "openCreateLocked": "Hosting is for app testers",
+    "viewstackPractice": "Practice (3×3 · 4×4 · 5×5)"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -6942,7 +6958,34 @@
     "magicReset": "Start over",
     "magicFixed": "fixed",
     "magicTutorial": "How to play",
-    "magicReplayTip": "Stuck? Watch a one-minute replay of how a board is actually solved."
+    "magicReplayTip": "Stuck? Watch a one-minute replay of how a board is actually solved.",
+    "rules_viewstack": ["The top, front, right, back and left drawings show, per cell, the colour of the first cube seen from that side. Nothing there: an empty cell.", "Cubes stack from the floor up. Each tap puts the chosen colour on top of that cell.", "All five views ✓ and the right number of cubes (glass included): solved. There is one answer.", "Glass cubes (4×4 and up) show in no view: you see what is behind or under them. Glass never goes on top.", "Hidden side (5×5): one side view is covered with ?. The other views and the count still give one answer."],
+    "help_viewstack_fill": "Pick a colour below and tap a cell to put a cube on top. Long-press to take the top cube off. Drag the preview to turn it, or tap a view above to look from that side.",
+    "help_viewstack_cross": "Eraser: tap a cell to take its top cube off. Pick a colour to go back to stacking.",
+    "toolStack": "Stack",
+    "toolErase": "Eraser",
+    "vs_face_top": "Top",
+    "vs_face_front": "Front",
+    "vs_face_right": "Right",
+    "vs_face_back": "Back",
+    "vs_face_left": "Left",
+    "vs_hidden": "Hidden",
+    "vs_lookAt": "Look from the {face}",
+    "vs_preview": "Drag to turn",
+    "vs_turnLeft": "Turn 90° left",
+    "vs_turnRight": "Turn 90° right",
+    "vs_turnHome": "Back to the start angle",
+    "vs_blocks": "Cubes {n}/{total}",
+    "vs_glass": "Glass {n}/{total}",
+    "vs_maxHeight": "Up to {h} high",
+    "vs_countsLeft": "Every view matches! Now get the cube count right.",
+    "vs_glassTop": "Glass cannot go on top (red cells).",
+    "vs_cellLabel": "Row {r}, column {c}, {h} high",
+    "vs_noGlass": "No glass",
+    "vs_palette": "Cube colour",
+    "vs_glassName": "Glass cube",
+    "vs_colourN": "Colour {n}",
+    "vs_glassShort": "Glass"
   },
   "LogicOnline": {
     "metaTitle": "Solve {game} together? You are invited",
@@ -6990,7 +7033,8 @@
     "youWinForfeit": "Everyone else gave up: you win!",
     "winnerForfeit": "{name} stayed to the end and won",
     "sumsN": "{n} lines right",
-    "roomFull": "The room is full ({max} max)."
+    "roomFull": "The room is full ({max} max).",
+    "cubesN": "{n} cubes"
   },
   "MasyuGuide": {
     "metaTitle": "Masyu Online Free — Pearl Loop Puzzle with Map Ranking",
@@ -9343,5 +9387,11 @@
     "body_puzzle": "If you leave, the puzzle you are solving is not saved. Leave anyway?",
     "stay": "Keep playing",
     "leave": "Leave"
+  },
+  "ViewStackGuide": {
+    "metaTitle": "View Stack free online — stack cubes to match the views | map ranking",
+    "metaDescription": "A spatial logic puzzle: stack coloured cubes to match the drawings from the top, front, back, left and right. Random 3×3, 4×4 and 5×5 boards with one answer, glass cubes and a hidden side, map challenge ranking and friend races, free.",
+    "keywords": ["View Stack", "cube stacking puzzle", "orthographic views puzzle", "front side top view puzzle", "spatial reasoning puzzle", "block puzzle online", "logic puzzle online"],
+    "alternateNames": ["View Stack", "시점 쌓기", "Cube views puzzle"]
   }
 }

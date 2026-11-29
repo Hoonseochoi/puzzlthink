@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronDown, Clock3, Crown, Eye, Flag, Loader2, PaintBucket, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
+import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -25,6 +25,7 @@ import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
 import MagicSwapBoard from './MagicSwapBoard';
+import ViewStackBoard from './ViewStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import MagicReplayTip from './MagicReplayTip';
 import LogicRulesTip from './LogicRulesTip';
@@ -288,7 +289,9 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
             ? <OneStrokeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
             : board.kind === 'magicswap'
               ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
-              : <ColorLinkBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
+              : board.kind === 'viewstack'
+                ? <ViewStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+                : <ColorLinkBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
 
   const rankingPanel = (
     <section className={PANEL}>
@@ -312,7 +315,8 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
   );
 
   return (
-    <div className={SHELL} style={{ ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
+    // 시점 쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
+    <div className={game === 'viewstack' ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={{ ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
@@ -406,11 +410,15 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
               {awayWarn !== null && <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-[#ff8f8f]/50 bg-black/85 px-4 py-2 text-xs font-black text-[#ffb3b3] shadow-2xl">{awayWarn >= AWAY_LIMIT ? t('awayVoid') : t('awayWarn', { n: awayWarn, max: AWAY_LIMIT })}</div>}
 
               {game === 'magicswap' && mode === 'practice' && phase === 'play' && <MagicReplayTip />}
-              <div data-focus-board style={{ '--focus-reserve': '300px' } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>{boardView}</div>
+              <div data-focus-board style={{ '--focus-reserve': '300px', ...(game === 'viewstack' ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>{boardView}</div>
 
               {phase === 'play' ? (
                 <div className="mx-auto mt-3 max-w-[560px] space-y-2">
-                  <div className={`grid gap-1.5 ${game === 'nonogram' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                  <div className={`grid gap-1.5 ${game === 'nonogram' || game === 'viewstack' ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                    {game === 'viewstack' && <>
+                      <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><Boxes size={17} />{t('toolStack')}</button>
+                      <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><Eraser size={17} />{t('toolErase')}</button>
+                    </>}
                     {game === 'nonogram' && <>
                       <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><PaintBucket size={17} />{t('toolFill')}</button>
                       <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><X size={17} />{t('toolCross')}</button>
@@ -419,7 +427,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
                     <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirmClear ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirmClear ? t('clearConfirm') : t(game === 'magicswap' ? 'magicReset' : 'toolClear')}</button>
                   </div>
                   <button type="button" onClick={giveUp} className={`w-full py-2.5 ${BTN}`}><Flag size={14} />{mode === 'practice' ? t('giveUpPractice') : t('giveUpChallenge')}</button>
-                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' ? `_${tool}` : ''}`)}</p>
+                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' || game === 'viewstack' ? `_${tool}` : ''}`)}</p>
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">

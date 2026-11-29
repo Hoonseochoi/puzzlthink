@@ -9,7 +9,7 @@ export type HardClearDetail = { game: GameId; id?: string; no?: number; delayMs:
 /** tier 'hell' = 매우 어려움 certificate (its own numbering, id starts with 'h'). */
 export type Cert = { game: GameId; clear_no: number; nickname: string; cleared_at: string; total: number; tier: 'hard' | 'hell' };
 
-type Href = '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/point-omok' | '/2048' | '/magic-square' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
+type Href = '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/point-omok' | '/2048' | '/magic-square' | '/view-stack' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
 export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; color: string }> = {
   hidden_word_liar: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar', href: '/hidden-word-liar', color: '#a98bff' },
   proposition_go: { ko: '명제 바둑', en: 'Proposition Go', href: '/proposition-go', color: '#9b7bff' },
@@ -27,6 +27,7 @@ export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; co
   point_omok: { ko: '포인트 오목', en: 'Point Omok', href: '/point-omok', color: '#ff5d8f' },
   merge2048: { ko: '2048', en: '2048', href: '/2048', color: '#ff8fa3' },
   magicswap: { ko: '마방진 스왑', en: 'Magic Square Swap', href: '/magic-square', color: '#e45bd6' },
+  viewstack: { ko: '시점 쌓기', en: 'View Stack', href: '/view-stack', color: '#8b6cff' },
   binairo: { ko: '비나이로', en: 'Binairo', href: '/binairo', color: '#3f8cff' },
   onestroke: { ko: '한붓길', en: 'One Stroke', href: '/one-stroke', color: '#ff8a2b' },
   colorlink: { ko: '컬러 잇기', en: 'Color Link', href: '/color-link', color: '#21c2b5' },

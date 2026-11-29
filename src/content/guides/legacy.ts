@@ -2,8 +2,7 @@
 // (src/app/[locale]/<game>/guide/page.tsx) and its copy in src/lib/logicGuide.ts / slitherGuide.ts.
 // Listed here so the /guides hub, the sitemap and the "자세한 공략" links include them.
 import type { GameId } from '@/lib/gameCatalog';
-import { GUIDE_COPY as LOGIC_COPY } from '@/lib/logicGuide';
-import type { LogicGameId } from '@/lib/logicPuzzles';
+import { GUIDE_COPY as LOGIC_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { GUIDE_COPY as SLITHER_COPY } from '@/lib/slitherGuide';
 import type { GuideLocale } from './types';
 
@@ -14,7 +13,7 @@ export type LegacyGuide = {
   copy: (locale: GuideLocale) => { title: string; summary: string };
 };
 
-const logic = (game: LogicGameId, path: string, inlineNamespace: string): LegacyGuide => ({
+const logic = (game: LegacyLogicId, path: string, inlineNamespace: string): LegacyGuide => ({
   game, path, inlineNamespace,
   copy: (locale) => ({ title: LOGIC_COPY[game][locale].title, summary: LOGIC_COPY[game][locale].lead }),
 });

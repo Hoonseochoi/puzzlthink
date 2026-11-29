@@ -89,6 +89,8 @@ button:disabled { cursor: default; }
 @keyframes lj-fade-out { to { opacity: 0; } }
 @keyframes nemoHighlight { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
 @keyframes logic-pop { 0% { transform: scale(1); } 35% { transform: scale(1.035); } 100% { transform: scale(1); } }
+/* 시점 쌓기: a cell that cannot take another cube (full stack, no glass left). */
+@keyframes vs-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .nemo-highlight { animation: nemoHighlight .22s ease-out both; }
 /* 흑과 백: a tile laid face down, a number turned over in the replay, the round result. */
 @keyframes bwLay { 0% { opacity: 0; transform: translateY(-26px) rotate(-6deg) scale(1.08); } 70% { opacity: 1; transform: translateY(2px) rotate(1deg); } 100% { transform: none; } }

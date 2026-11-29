@@ -3,7 +3,7 @@ import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
-import { FIGURES, GUIDE_COPY } from '@/lib/logicGuide';
+import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { type LogicGameId, LOGIC, buildBoard } from '@/lib/logicPuzzles';
 import LogicDiagram, { type Figure, type Seg } from './LogicDiagram';
 import MagicGuideFigure, { type MagicFigureId } from './MagicGuideFigure';
@@ -58,7 +58,7 @@ function exampleOf(game: 'binairo' | 'onestroke' | 'colorlink' | 'magicswap'): F
 }
 
 /** 마슈 / 노노그램 / 스타배틀 / 비나이로 / 한붓길 / 컬러 잇기 공략: rules, techniques with pictures, mistakes, tips and FAQ. */
-export default function LogicGuidePage({ game, locale }: { game: LogicGameId; locale: string }) {
+export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; locale: string }) {
   const spec = LOGIC[game];
   const c = GUIDE_COPY[game][locale === 'en' ? 'en' : 'ko'];
   const path = `${spec.path}/guide`;

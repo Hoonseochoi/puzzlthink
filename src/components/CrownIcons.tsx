@@ -187,6 +187,25 @@ const LOOKS: Record<GameId, Look> = {
       return <><path d={grid(20, 27, 80, 87, 3)} stroke="#ffffff" strokeOpacity=".45" strokeWidth="1.4" /><g opacity=".5">{n.map((v, i) => <g key={i}>{T(30 + (i % 3) * 20, 42 + Math.floor(i / 3) * 20, String(v), 11, '#ffffff')}</g>)}</g><path d="M28 81 Q50 64 72 81" fill="none" stroke="#ffd66b" strokeWidth="2.6" strokeLinecap="round" /><path d="M72 81l-6.5 -.6 3.6 -4.6z M28 81l6.5 -.6 -3.6 -4.6z" fill="#ffd66b" /></>;
     },
   },
+  // View stack: a little stepped tower of coloured cubes, one of them glass.
+  viewstack: {
+    body: ['#d6caff', '#8b6cff', '#22124f'], metal: 'platinum', gem: '#ffd84d', glow: '#a48bff',
+    pat: () => {
+      // Iso cube at grid (x, y) and height z: top, left and right faces.
+      const s = 10, cube = (x: number, y: number, z: number, c: [string, string, string], glass = false) => {
+        const ox = 50 + (x - y) * s * 0.87, oy = 70 + (x + y) * s * 0.5 - z * s;
+        const top = `M${f1(ox)} ${f1(oy - s)}L${f1(ox + s * 0.87)} ${f1(oy - s * 0.5)}L${f1(ox)} ${f1(oy)}L${f1(ox - s * 0.87)} ${f1(oy - s * 0.5)}Z`;
+        const left = `M${f1(ox - s * 0.87)} ${f1(oy - s * 0.5)}L${f1(ox)} ${f1(oy)}L${f1(ox)} ${f1(oy + s)}L${f1(ox - s * 0.87)} ${f1(oy + s * 0.5)}Z`;
+        const right = `M${f1(ox + s * 0.87)} ${f1(oy - s * 0.5)}L${f1(ox)} ${f1(oy)}L${f1(ox)} ${f1(oy + s)}L${f1(ox + s * 0.87)} ${f1(oy + s * 0.5)}Z`;
+        const o = glass ? 0.35 : 1;
+        return <g key={`${x}${y}${z}`} stroke={glass ? '#ffffff' : '#1a0f3d'} strokeWidth=".8" strokeLinejoin="round"><path d={left} fill={c[1]} fillOpacity={o} /><path d={right} fill={c[2]} fillOpacity={o} /><path d={top} fill={c[0]} fillOpacity={o} /></g>;
+      };
+      const R: [string, string, string] = ['#ff8a9b', '#ff5d73', '#c8344b'], Y: [string, string, string] = ['#ffe58a', '#ffd84d', '#c9a21f'];
+      const G: [string, string, string] = ['#7ee8a8', '#3fd47e', '#22924f'], B: [string, string, string] = ['#7fdaf6', '#36c5f0', '#1b85a8'];
+      const C: [string, string, string] = ['#e9f8ff', '#cdefff', '#9fd2e8'];
+      return <>{cube(-1, -1, 0, B)}{cube(-1, -1, 1, C, true)}{cube(-1, -1, 2, Y)}{cube(0, -1, 0, G)}{cube(-1, 0, 0, R)}{cube(0, 0, 0, Y)}{cube(0, 0, 1, R)}{cube(1, 0, 0, B)}{cube(0, 1, 0, G)}</>;
+    },
+  },
   // Binairo: a grid of 0 and 1 discs.
   binairo: {
     body: ['#b2d0ff', '#3f8cff', '#0b2f78'], metal: 'platinum', gem: '#3f8cff', glow: '#5b9dff',

@@ -1,6 +1,6 @@
 // Builds the logic-puzzle challenge pool: seeds with their one answer, as SQL for the logic_pool table.
 // Usage: node scripts/logic-pool.ts batch=4 binairo=3000 onestroke=3000 colorlink=3000 > pool.sql
-//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap (a new batch number = new seeds)
+//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap, viewstack (a new batch number = new seeds)
 //        then apply pool.sql to the database (rows already there are kept: on conflict do nothing).
 // The old positional form still works: [masyu] [nonogram] [batch] [starbattle].
 // Uses the same engines the browser uses, so a seed builds the same board on both sides.
@@ -11,8 +11,9 @@ import * as binairo from '../src/lib/binairo.ts';
 import * as onestroke from '../src/lib/onestroke.ts';
 import * as colorlink from '../src/lib/colorlink.ts';
 import * as magicswap from '../src/lib/magicswap.ts';
+import * as viewstack from '../src/lib/viewstack.ts';
 
-type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap';
+type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'viewstack';
 const args = process.argv.slice(2);
 const counts: Partial<Record<Game, number>> = {};
 let batch = 1;
@@ -43,6 +44,8 @@ const BUILD: Record<Game, { size: number; answer: (seed: number) => string }> = 
   onestroke: { size: onestroke.ONESTROKE_CHALLENGE_SIZE, answer: (seed) => onestroke.encodeEdges(onestroke.generate(onestroke.ONESTROKE_CHALLENGE_SIZE, seed).answer) },
   colorlink: { size: colorlink.COLORLINK_CHALLENGE_SIZE, answer: (seed) => colorlink.encodeEdges(colorlink.generate(colorlink.COLORLINK_CHALLENGE_SIZE, seed).answer) },
   magicswap: { size: magicswap.MAGIC_CHALLENGE_SIZE, answer: (seed) => magicswap.encodePool(magicswap.generate(magicswap.MAGIC_CHALLENGE_SIZE, seed)) },
+  // 시점 쌓기: the answer build as digits, '|', the hidden face (any build with the same views and counts wins).
+  viewstack: { size: viewstack.VIEWSTACK_CHALLENGE_SIZE, answer: (seed) => viewstack.encodePool(viewstack.generate(viewstack.VIEWSTACK_CHALLENGE_SIZE, seed)) },
 };
 
 const out: string[] = ['begin;'];
