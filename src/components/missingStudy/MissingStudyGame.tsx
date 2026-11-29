@@ -30,11 +30,15 @@ const DECISIVE = 'd-ghostwriter';
 type Layer = 'zoom' | 'clue' | 'hint' | 'app' | 'menu' | 'ranking' | 'report';
 const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault'];
 
+/** A run worth asking about: something solved, found or combined, or more than a minute played. */
+const hasProgress = (s: MsState) => s.solved.length > 0 || s.found.length > 0 || (s.deductions?.length ?? 0) > 0 || s.active_ms > 60_000;
+
 export default function MissingStudyGame() {
   const { user, ready } = useAuth();
   const [save, setSaveState] = useState<LocalSave>(() => (typeof window === 'undefined' ? emptySave() : loadSave()));
   const [st, setSt] = useState<MsState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [askResume, setAskResume] = useState(false); // 시작하기 with a run in progress: 이어하기 or 처음부터
   const [locked, setLocked] = useState(false); // 퍼즐 크라임 is supporters-first: the server refused this player
   const [tab, setTabState] = useState<Tab>(() => (typeof window === 'undefined' ? 'study' : loadSave().tab ?? 'study'));
   const setTab = useCallback((t: Tab) => {
@@ -83,11 +87,11 @@ export default function MissingStudyGame() {
       if (saved.run) {
         const { data } = await msState(saved.run);
         if (!alive) return;
-        if (data) { take(data); if (data.finished) setTab('result'); return; }
+        if (data) { take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true); return; }
       }
       const { data, error: e } = await msStart(EPISODE.id, false);
       if (!alive) return;
-      if (data) { take(data); if (data.finished) setTab('result'); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
+      if (data) { take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
       else if (e === 'puzzle_crime_locked') setLocked(true);
       else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
     })();
@@ -403,11 +407,20 @@ export default function MissingStudyGame() {
           <p className="px-1 text-[11px] font-bold text-[#f3e7d0]/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 하고 랭킹에 올라가요.'}</p>
         </div>
       </Sheet>}
+      {askResume && st && !st.finished && <div className="fixed inset-0 z-[99] flex items-center justify-center bg-black/75 p-6">
+        <div role="dialog" aria-modal="true" className="ms-fade-up w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+          <p className="text-[17px] font-black">이어서 할까요?</p>
+          <p className="mt-1 break-keep text-[13px] font-bold leading-relaxed text-[#f3e7d0]/60">저장된 수사 기록이 있어요 · 푼 잠금 {st.solved.length}개 · 단서 {save.clues.length}장 · {clock(st.active_ms)}</p>
+          <button type="button" onClick={() => setAskResume(false)} className="ms-press mt-4 w-full rounded-2xl bg-[#e0a43a] py-3.5 text-[15px] font-black text-[#231a14]">이어하기</button>
+          <button type="button" onClick={() => { setAskResume(false); setConfirmRestart(true); }} className="ms-press mt-2 w-full rounded-2xl bg-white/10 py-3 text-[14px] font-black text-[#f3e7d0]/85">처음부터 다시 하기</button>
+          <p className="mt-2 break-keep text-[11px] font-bold text-[#f3e7d0]/45">처음부터 다시 하면 이전 진행 내용은 삭제돼요.</p>
+        </div>
+      </div>}
       {confirmRestart && <div className="fixed inset-0 z-[99] flex items-center justify-center bg-black/75 p-6" onClick={() => setConfirmRestart(false)}>
         <div className="w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
           <p className="text-[17px] font-black">처음부터 다시 할까요?</p>
-          <p className="mt-1 text-[13px] font-bold text-[#f3e7d0]/60">지금 진행은 사라져요. 랭킹에는 처음 푼 기록만 남아요.</p>
-          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRestart(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={restart} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">다시 하기</button></div>
+          <p className="mt-1 text-[13px] font-bold text-[#f3e7d0]/60">처음부터 다시 하면 이전 진행 내용은 삭제돼요. 랭킹에는 처음 푼 기록만 남아요.</p>
+          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRestart(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={restart} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">삭제하고 다시 시작</button></div>
         </div>
       </div>}
       {cutIn && <DeductionCutIn who={cutIn} />}
