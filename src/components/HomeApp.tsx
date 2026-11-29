@@ -9,7 +9,7 @@
 import { countPromo } from '@/lib/promoEvents';
 import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Crown, Flame, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
+import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { GAMES, type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
@@ -253,10 +253,17 @@ export function MyRank({ rank, name }: { rank?: number; name: string }) {
   );
 }
 
+/** 명제 바둑's day number: day 1 was 2026-11-28 (KST); each KST midnight opens the next day's set. */
+const PROP_DAY1 = Date.UTC(2026, 10, 28);
+const propDayOf = () => Math.max(1, Math.floor((Date.now() + 9 * 3600_000 - PROP_DAY1) / 86_400_000) + 1);
+/** The banner's little board: a few coloured stones on a 3×3 grid. */
+const PROP_MINI = ['#ff5c77', null, '#5ff0ff', null, '#ffd36e', null, '#9b7bff', '#5ff0ff', null];
+
 /** The home's event banners: AI 헬모드 and 피스 경쟁전. 오픈 대전 has its own thin bar under them (OpenBar). */
 export function useHomeEvents(races: Races) {
   const th = useTranslations('HomeApp');
   const [week] = useState(() => piecePeriodOf()); // 피스 경쟁전 runs every week now
+  const [propDay] = useState(propDayOf);
 
   const events = [
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Open to every member since 11/29.
@@ -266,6 +273,15 @@ export function useHomeEvents(races: Races) {
         <img src="/puzzle-crime/trailer-ep1-poster.jpg" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/25"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Play size={14} strokeWidth={2.6} className="ml-0.5 fill-current" /></span></span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#3fd67a] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#06251a]">NOW OPEN</span>
+      </span> },
+    // 명제 바둑 (owner 11/30): right after 퍼즐 크라임 — "N일차 오픈! 바로 해보기". A new daily set opens at KST midnight.
+    { key: 'propgo', icon: <Lightbulb size={15} />, eyebrow: `PROPOSITION GO · DAY ${propDay}`, title: th('evPropTitle', { n: propDay }), sub: th('evPropSub'), cta: th('evPropCta'), bg: 'linear-gradient(135deg, #2a1670 0%, #0d0a1c 72%)', accent: '#c9b6ff', href: '/proposition-go' as const, hash: undefined,
+      side: <span className="relative block h-[118px] w-[86px] overflow-hidden rounded-xl bg-[#1b1240] p-2 ring-1 ring-[#c9b6ff]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
+        <span className="grid grid-cols-3 gap-1">
+          {PROP_MINI.map((c, i) => <span key={i} className="flex aspect-square items-center justify-center rounded-[5px] bg-white/[.07]">{c && <span className="h-[72%] w-[72%] rounded-full shadow-[inset_0_-2px_0_rgba(0,0,0,.25)]" style={{ background: c }} />}</span>)}
+        </span>
+        <span className="mt-1.5 block truncate rounded-md bg-white/10 px-1 py-[3px] text-center text-[8.5px] font-black text-[#e3d8ff]">{th('evPropCard')}</span>
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-[#9b7bff] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#140a33]">DAY {propDay} OPEN</span>
       </span> },
     { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle'), sub: th('evHellSub'), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined, side: <RacePodium rows={races.black} icon={(p) => `h1-${p}`} accent="#ff8ea0" /> },
     { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition', side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },
