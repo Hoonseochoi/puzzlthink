@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: History,
+        ko: { title: '사건 노트에 「타임라인」 탭', desc: '모은 단서에 적힌 시각을 날짜별로 한 줄에 모아 보여 줘요. 같은 시각의 기록은 나란히 묶이고, 사람을 고르면 그 사람의 움직임만 따라갈 수 있어요. 기록을 누르면 그 단서가 열려요.' },
+        en: { title: 'A Timeline tab in the case notebook', desc: 'The times written on your clues line up by day. Records from the same minute sit together, and picking a person shows only their movements. Tap a record to open its clue.' },
+      },
+      {
         date: '11/29', icon: History,
         ko: { title: '다른 기기에서 이어 해도 단서가 돌아와요', desc: '다른 폰이나 브라우저에서 이어 하면 조합 단서만 남던 문제를 고쳤어요. 이제 자물쇠로 얻은 단서와 보너스 단서도 다시 채워져요. 서재에서 살펴 얻은 단서는 다시 한 번 살펴보면 돌아와요.' },
         en: { title: 'Clues come back when you continue elsewhere', desc: 'Continuing on another phone or browser used to keep only the combined cards. Cards from locks and bonus cards now come back too; cards from looking around the study return when you look again.' },

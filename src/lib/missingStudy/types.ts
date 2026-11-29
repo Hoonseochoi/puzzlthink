@@ -34,6 +34,16 @@ export type ClueKind =
   | 'letter' | 'photo' | 'receipt' | 'sms' | 'chat' | 'health' | 'parking' | 'map' | 'memo' | 'log' | 'object' | 'feed' | 'taxi' | 'calendar'
   | 'web' | 'deduction';
 
+/** One moment on the 타임라인 tab. A card can hold several (a log page with three entries). */
+export type TimelineEvent = {
+  /** KST, 'YYYY-MM-DD HH:mm', or 'YYYY-MM-DD' when only the day is known. */
+  at: string;
+  /** One short Korean line, as the player would note it ("재민, 택시로 서재를 떠남"). */
+  text: string;
+  /** Who the moment is about (the tab filters by person). */
+  who?: CharId[];
+};
+
 /** One evidence card in the 사건 노트. The card face is drawn by kind (components/missingStudy/ClueCard.tsx). */
 export type Clue = {
   id: string;
@@ -62,6 +72,8 @@ export type Clue = {
   moment?: string;
   /** For a deduction card: the two cards it was made from. */
   from?: [string, string];
+  /** Moments this card puts on the 타임라인 tab. */
+  timeline?: TimelineEvent[];
 };
 
 // ── Phone content (sent by the server when the phone opens) ──────────────────────────────────────────────────────
