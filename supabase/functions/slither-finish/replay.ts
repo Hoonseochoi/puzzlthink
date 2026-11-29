@@ -4,7 +4,19 @@ import { generatePuzzle, hintEdges, isSolved } from './slitherlink.ts';
 /** The rule that voids a clear (under TRUSTED_MS only). */
 export const AWAY_LIMIT = 3; // left the board (another tab or app) this many times, each for AWAY_MIN_MS or longer
 export const AWAY_MIN_MS = 2_000;
-export const TRUSTED_MS = 20 * 60_000; // a run this long is never voided
+export const TRUSTED_MS = 20 * 60_000; // a run this long is never voided for leaving the board
+// Challenge run validation: a clear whose moves were not played out over the run the way a person plays is not counted
+// (flag 'fast' or 'pace', shown with the 치팅 감시 notice and its appeal). Measured on the 3,000 clears since 11/21:
+export const FLOOR_MS = 50_000; // 'fast': fastest clear on record 70.8 s
+export const PACE_END_GAP_MS = 180_000; // 'pace' end_gap: last move this long before the finish (players: at most 58 s)
+export const PACE_MAX_PER_SEC = 40; // 'pace' rate: more inputs than this inside one second (players: at most 31)
+export const PACE_EVEN_CV = 0.15; // 'pace' even: 20+ taps whose gaps vary less than this (players: 0.67 or more)
+export const PACE_EVEN_TAPS = 20;
+export const PACE_TAP_MS = 150; // a gap this long or longer is a separate tap (shorter: the same drag or double tap)
+export const PACE_MIN_INPUTS = 20; // 'pace' few: fewer inputs for the whole board (players: 79 or more)
+export const PACE_BURST = 10; // 'pace' burst: one unbroken run of this many inputs or more under PACE_TAP_MS apart …
+export const PACE_BURST_SHARE = 0.5; // … that is more than this share of all inputs (players: at most 15 %)
+export const PACE_T_SLACK_MS = 10_000; // a move time past the server's run time by more than this is not believed
 // Suspicion signals: recorded with the run for review, they don't block the record.
 export const MAX_FEW_ERASES = 10; // 10 or fewer lines taken back (15 of the first 97 clears, 4 of 41 players): may have worked it out first
 export const MIN_MARK_MOVES = 1; // no ✕ at all …
@@ -27,7 +39,32 @@ export type Signals = {
   lastWipeMs: number | null; endMs: number | null;
   suspects: ('few_erases' | 'no_marks' | 'too_fast' | 'mark_burst' | 'wipe_clean' | 'clean_streak')[];
 };
-export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: 'left_board' | null; signals: Signals };
+export type Pace = { inputs: number; endGap: number; perSec: number; taps: number; cv: number | null; burst: number; why: 'no_time' | 'late_time' | 'end_gap' | 'few' | 'rate' | 'burst' | 'even' | null };
+export type Flag = 'left_board' | 'fast' | 'pace';
+export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: Flag | null; signals: Signals & { pace: Pace } };
+
+/** How a run's moves are spread over it (the same measure as logic_pace in the database). `times`: ms since the start, one per step, null if missing. */
+export function paceOf(times: (number | null)[], tookMs: number): Pace {
+  const known = times.filter((t): t is number => t !== null);
+  const ts = [...new Set(known.filter((t) => t > 0))].sort((a, b) => a - b);
+  const last = ts.length ? ts[ts.length - 1] : 0;
+  let perSec = 0;
+  for (let i = 0, j = 0; i < ts.length; i++) { while (ts[i] - ts[j] > 999) j++; perSec = Math.max(perSec, i - j + 1); }
+  const gaps = ts.slice(1).map((t, i) => t - ts[i]).filter((g) => g >= PACE_TAP_MS);
+  const mean = gaps.length ? gaps.reduce((a, b) => a + b, 0) / gaps.length : 0;
+  const cv = gaps.length && mean ? Math.round((Math.sqrt(gaps.reduce((a, g) => a + (g - mean) ** 2, 0) / gaps.length) / mean) * 100) / 100 : null;
+  let burst = 0;
+  for (let i = 0, run = 0; i < ts.length; i++) { run = i > 0 && ts[i] - ts[i - 1] < PACE_TAP_MS ? run + 1 : 1; burst = Math.max(burst, run); }
+  const endGap = tookMs - last;
+  const why: Pace['why'] = known.length < times.length ? 'no_time'
+    : last > tookMs + PACE_T_SLACK_MS ? 'late_time'
+    : !ts.length || endGap > PACE_END_GAP_MS ? 'end_gap'
+    : ts.length < PACE_MIN_INPUTS ? 'few'
+    : perSec > PACE_MAX_PER_SEC ? 'rate'
+    : burst >= PACE_BURST && burst > ts.length * PACE_BURST_SHARE ? 'burst'
+    : gaps.length >= PACE_EVEN_TAPS && cv !== null && cv < PACE_EVEN_CV ? 'even' : null;
+  return { inputs: ts.length, endGap, perSec, taps: gaps.length, cv, burst, why };
+}
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 
 /**
@@ -43,9 +80,11 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   let lineAdds = 0, wrongLines = 0, wipes = 0, lastWipeMs: number | null = null, endMs: number | null = null;
   let burst = 0, burstStart: number | null = null, lastMarkT: number | null = null, markBurst = 0, markBurstMs: number | null = null;
   let clean = 0, bestClean = 0, bestAfterWipe = 0;
+  const times: (number | null)[] = [];
   for (const raw of valid ? steps : []) {
     const step = (raw ?? {}) as { c?: unknown; h?: unknown; t?: unknown };
     const t = typeof step.t === 'number' && Number.isFinite(step.t) ? step.t : null;
+    times.push(t);
     if (t !== null) endMs = t;
     if (Array.isArray(step.h)) {
       const [r, c] = step.h as unknown[];
@@ -85,7 +124,11 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
     if (wipes) bestAfterWipe = Math.max(bestAfterWipe, clean);
   }
   const cleared = valid && isSolved(puzzle, marks);
-  const flag = !cleared || tookMs >= TRUSTED_MS ? null : awayCount >= AWAY_LIMIT ? 'left_board' : null;
+  const pace = paceOf(times, tookMs);
+  const flag: Flag | null = !cleared ? null
+    : tookMs < FLOOR_MS ? 'fast'
+    : pace.why ? 'pace'
+    : tookMs < TRUSTED_MS && awayCount >= AWAY_LIMIT ? 'left_board' : null;
   const share = (n: number) => Math.round((n / Math.max(1, loopLen)) * 100) / 100;
   const cleanShare = share(bestClean), cleanAfterWipe = wipes ? share(bestAfterWipe) : null;
   const suspects: Signals['suspects'] = [];
@@ -95,6 +138,6 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   if (markBurst >= BURST_MARKS) suspects.push('mark_burst');
   if (cleanAfterWipe !== null && cleanAfterWipe >= CLEAN_SHARE) suspects.push('wipe_clean');
   if (cleanShare >= CLEAN_SHARE) suspects.push('clean_streak');
-  const signals: Signals = { steps: steps.length, lineAdds, wrongLines, wipes, markBurst, markBurstMs, cleanShare, cleanAfterWipe, lastWipeMs, endMs, suspects };
+  const signals = { steps: steps.length, lineAdds, wrongLines, wipes, markBurst, markBurstMs, cleanShare, cleanAfterWipe, lastWipeMs, endMs, suspects, pace };
   return { cleared, hints, markMoves, eraseMoves, flag, signals };
 }

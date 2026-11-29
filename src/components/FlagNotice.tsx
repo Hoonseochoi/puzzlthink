@@ -5,8 +5,11 @@ import { useTranslations } from 'next-intl';
 import { CheckCircle2, Send, ShieldAlert } from 'lucide-react';
 import { BugReportDialog } from './BugReport';
 
-/** Why the anti-cheat checks did not count a run: too fast, left the board 3+ times, or not confirmed as played on the board. */
-export type FlagReason = 'fast' | 'away' | 'board';
+/**
+ * Why the anti-cheat checks did not count a run: too fast, left the board 3+ times, not confirmed as played on the
+ * board, or moves whose timing did not look like a person playing them (challenge run validation: flag 'pace').
+ */
+export type FlagReason = 'fast' | 'away' | 'board' | 'pace';
 
 /** What the review needs to find and check the run; empty values are left out. `ms` is shown as m:ss.s and in ms. */
 export type FlagFacts = { mode?: string | null; run?: string | null; board?: string | null; ms?: number | null; score?: number | string | null; flag?: string | null; [key: string]: string | number | null | undefined };

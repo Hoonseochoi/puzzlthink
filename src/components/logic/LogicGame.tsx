@@ -257,10 +257,10 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
 
   // 맵 뺏기: the holder's time runs out.
   const limitMs = mode === 'beat' ? run?.limit_ms ?? null : null;
-  // A clear the server did not count: flagged (too fast / left the board), or its replay of the moves did not reach
+  // A clear the server did not count: flagged (too fast / move timing / left the board), or its replay of the moves did not reach
   // the answer while inside the time limit. The result offers an appeal. No `flagged` = the offline fallback.
   const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
-    : result.flagged ? (result.flag === 'away' ? 'away' : 'fast')
+    : result.flagged ? (result.flag === 'away' ? 'away' : result.flag === 'pace' ? 'pace' : 'fast')
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;

@@ -99,6 +99,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '명제 바둑', en: 'Proposition Go' },
     items: [
       {
+        date: '11/29', icon: ShieldCheck,
+        ko: { title: '오답은 +20초, 5번이면 그날 도전 끝', desc: '서버의 정답과 다른 배치를 보내면 랭킹 시간에 20초가 더해지고, 한 판에 오답이 5번이면 그날 도전이 끝나요. 게임판은 카드가 모두 맞는 배치만 보내니, 직접 풀면 오답이 나올 일은 없어요.' },
+        en: { title: 'Wrong answers add 20 s; 5 end the day\'s run', desc: 'A placement that doesn\'t match the server\'s answer adds 20 s to your ranked time, and a 5th wrong answer ends the day\'s run. The board only sends a placement that fits every card, so solving it yourself never sends a wrong one.' },
+      },
+      {
         date: '11/28', icon: Trophy,
         ko: { title: '주간 랭킹과 주간 1위', desc: '매일 1위 20점, 2위 19점 … 20위 1점을 받아 수요일부터 일주일 동안 더해요. 게임 화면과 입장 화면에 주간 1위와 지난주 1위가 보이고, 랭킹은 오늘 / 이번 주 탭으로 볼 수 있어요.' },
         en: { title: 'Weekly ranking and the weekly #1', desc: 'Each day #1 gets 20 points, #2 19 … #20 1, added up over the week from Wednesday. The game and entry screens show the weekly #1 and last week\'s #1, and the ranking has Today / This week tabs.' },
@@ -403,6 +408,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '11/29', icon: ShieldCheck,
+        ko: { title: '챌린지 기록 검사가 더 꼼꼼해졌어요', desc: '새로운 맵·맵 뺏기 기록은 이제 수를 둔 간격까지 확인해요. 직접 푼 판은 전처럼 그대로 인정돼요. 잘못 걸렸다면 결과 화면의 「오류 제보하기」로 알려 주세요.' },
+        en: { title: 'Challenge runs are checked more closely', desc: 'New-map and take-over clears are now also checked for the timing of their moves. Boards you solve yourself count as before. If yours was caught by mistake, use "Report an error" on the result screen.' },
+      },
       {
         date: '11/28', icon: Wrench,
         ko: { title: '기록 도전: 시작할 때 본 기록 안에 깨면 성공이에요', desc: '도전하는 사이 다른 사람이 더 빠른 기록으로 맵을 가져가면 실패로 처리되던 문제를 고쳤어요. 이제 시작할 때 보인 기록 안에 깨면 성공으로 남고, 맵은 더 빠른 기록을 가진 사람에게 그대로 있어요. 그동안 이렇게 실패 처리된 판도 성공으로 되돌렸어요.' },

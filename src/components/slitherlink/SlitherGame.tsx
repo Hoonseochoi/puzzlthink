@@ -321,7 +321,7 @@ export default function SlitherGame() {
   // the time limit, so not a plain "too slow"). The result offers an appeal. A result without `flagged` is the
   // offline fallback, not the server's answer.
   const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
-    : result.flagged ? (result.flag === 'left_board' ? 'away' : 'board')
+    : result.flagged ? (result.flag === 'left_board' ? 'away' : result.flag === 'fast' ? 'fast' : result.flag === 'pace' ? 'pace' : 'board')
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
