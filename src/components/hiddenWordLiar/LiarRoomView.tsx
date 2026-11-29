@@ -19,6 +19,7 @@ import { LiarStone } from './LiarArt';
 import { liarCopy } from './copy';
 import LiarShare from './LiarShare';
 import { type LiarChat, useLiarRoom } from './useLiarRoom';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 const RUNNING = ['cards', 'clue', 'talk', 'vote', 'runoff', 'last', 'decide', 'guess'];
 type T = ReturnType<typeof liarCopy>;
@@ -75,6 +76,9 @@ export default function LiarRoomView({ code }: { code: string }) {
   const [guest] = useState(() => `${en ? 'Guest' : '손님'} ${Math.floor(1000 + Math.random() * 9000)}`);
   const name = (nickname || myName(guest)).slice(0, 16);
   const { view, status, chat, marks, skew, typing, refresh, say, mark, pushSystem, typingNow, clearTyping } = useLiarRoom(code, name);
+  // 전체 모드 while a game is on; a seat in it is lost by leaving (src/components/focus).
+  const liarOn = !!view && !['lobby', 'done', 'closed'].includes(view.phase);
+  useFocusPlay(liarOn, liarOn && !!view?.me ? 'room' : false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 200); return () => window.clearInterval(id); }, []);
   const [skippedGame, setSkippedGame] = useState<number | null>(null);
@@ -138,6 +142,22 @@ export default function LiarRoomView({ code }: { code: string }) {
     const h = window.setTimeout(() => setExtToast((x) => (x?.key === talkExtKey ? null : x)), 2600);
     return () => { window.clearTimeout(s); window.clearTimeout(h); };
   }, [talkExtKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // someone left (나가기 mid-game; or still silent when the game ended, which costs them its result): say so
+  // (compared with the last view this browser saw, so "it was their turn" is the turn just before the change)
+  const goneSeen = useRef<{ key: string; turn: number | null } | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const goneKey = `${view.game}:${view.members.filter((m) => m.playing && m.gone).map((m) => m.seat).join(',')}`;
+    const was = goneSeen.current;
+    goneSeen.current = { key: goneKey, turn: view.turn };
+    if (!was || was.key === goneKey || was.key.split(':')[0] !== goneKey.split(':')[0] || view.phase === 'lobby') return;
+    const before = new Set(was.key.split(':')[1].split(',').filter(Boolean).map(Number));
+    const fresh = view.members.filter((m) => m.playing && m.gone && !before.has(m.seat));
+    if (!fresh.length) return;
+    const lines = fresh.map((m) => (m.seat === view.me?.seat ? t.ev.meOut : m.seat === was.turn ? t.ev.leftTurn(m.name) : t.ev.left(m.name)));
+    window.setTimeout(() => lines.forEach((line) => pushSystem(line, -1, 'event')), 0);   // not cleared: the next view must not drop it
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the play-by-play in the chat: phases, rounds, my turn, 👁 marks, votes coming in
   const evKey = view ? `${view.game}:${view.phase}:${view.round}:${view.accused ?? ''}:${view.phase === 'clue' && view.turn === view.me?.seat ? 'me' : ''}` : null;

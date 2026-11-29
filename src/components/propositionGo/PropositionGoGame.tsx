@@ -11,6 +11,7 @@ import { CalendarDays, Check, ChevronRight, Crown, Flag, Flame, GraduationCap, L
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
+import FlagNotice from '@/components/FlagNotice';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { Piece } from '@/components/CompetitionBoard';
@@ -30,6 +31,7 @@ import PropPlayfield, { type Finish, type TraceInput } from './PropPlayfield';
 import { OriginalMark, PG_ACCENT, PG_INK, PgDefs, PgStone } from './PropParts';
 import { KakaoPlayButton } from '@/components/ui/KakaoShareButton';
 import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRankedTick, useWeek, useWeekRows } from './PropWeekly';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 type Mode = 'daily' | 'practice' | 'tutorial';
 const readMode = (): Mode => {
@@ -45,6 +47,8 @@ export default function PropositionGoGame() {
   // The game mounts only once the player starts it (GameGate), on the client: the URL can be read at once.
   const [mode, setModeState] = useState<Mode>(readMode);
   const [running, setRunning] = useState(false); // a daily run on the clock: the mode tabs step aside
+  // 전체 모드 during a daily run and in practice. No exit guard: a run picks up where it was (its clock never stops).
+  useFocusPlay(running || mode === 'practice', false);
   const setMode = (m: Mode) => {
     setModeState(m);
     const url = new URL(window.location.href); url.searchParams.set('mode', m); window.history.replaceState(window.history.state, '', url);
@@ -381,6 +385,7 @@ function RunBar({ stage, splits, hints, elapsed, left }: { stage: number; splits
 
 function DailyResult({ result, today, week, onPractice, rankTick }: { result: PgResult; today: PgToday | null; week: PgWeek | null | undefined; onPractice: () => void; rankTick: number }) {
   const t = useTranslations('PropositionGo');
+  const tc = useTranslations('Common');
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
   const [left, setLeft] = useState(() => msToNextDay());
@@ -437,7 +442,6 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
           {result.rank && <span className="flex items-center gap-1 text-[#ffd36e]"><Trophy size={13} />{t('rankLine', { n: result.rank, total: result.players })}</span>}
           {result.crown && <span className="flex items-center gap-1 text-[#ffd36e]"><Crown size={13} />{t('crownLine')}</span>}
           {result.streak > 0 && <span className="flex items-center gap-1 text-[#ffb37a]"><Flame size={13} />{t('streakN', { n: result.streak })}</span>}
-          {result.flag && <span className="text-[11px] font-bold text-white/45">{t('flagged')}</span>}
         </div>
         {clear && !result.flag && (
           <p data-pg-reward className={`relative mt-2.5 flex items-center gap-1.5 rounded-[10px] px-2.5 py-1.5 text-[11.5px] font-black ${result.reward ? 'bg-[#ffd36e]/15 text-[#ffe7a8]' : 'bg-white/[0.06] text-white/55'}`}>
@@ -445,6 +449,8 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
           </p>
         )}
       </div>
+      {result.flag && <FlagNotice game="proposition_go" name={tc('propositionGo')} reason="fast" reasonText={t('flagged')}
+        facts={{ mode: 'daily', run: result.run, board: result.day, ms: result.ms, splits: result.splits.join(','), flag: result.flag }} />}
       <WeekTopBlock week={week} />
       <PropPodium day={result.day} />
       <div className="grid grid-cols-2 gap-2">

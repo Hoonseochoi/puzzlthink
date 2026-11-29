@@ -9,11 +9,12 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } from '@/components/ui/gameUi';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { CHALLENGE_MS, type Mark, generateEquation, glyph, keyMarks, markGuess, solved } from '@/lib/equationSignal';
 import { reportGame } from '@/lib/stats';
 import { SignalKeypad, SignalLegend, SignalRow, useDraft, useSignalKeys } from './SignalParts';
 import { EQS_ROOT_STYLE, eqsCopy } from './copy';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 type Mode = 'practice' | 'challenge';
 type Phase = 'intro' | 'play' | 'done' | 'summary';
@@ -35,6 +36,8 @@ export default function EquationSignalGame() {
   const [played, setPlayed] = useState<Played[]>([]);
   const [challengeEnd, setChallengeEnd] = useState(0);
   const [voided, setVoided] = useState(false);
+  // 전체 모드 while a round or the 10-minute challenge is on; leaving the challenge drops it unrecorded (src/components/focus).
+  useFocusPlay(phase === 'play' || challengeEnd > 0, challengeEnd > 0 ? 'run' : false);
   const [best, setBest] = useState(readBest);
   const [now, setNow] = useState(() => Date.now());
   const draft = useDraft();
@@ -148,7 +151,7 @@ export default function EquationSignalGame() {
 
           {phase === 'summary' && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="equation_signal" nameKey="equationSignal" facts={{ mode: 'challenge', score }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{c.timeUp}</p><h1 className="mt-1 text-3xl font-black">{c.summary(score)}</h1></div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[c.statSolved, String(score)], [c.statGuesses, String(totals.guesses)], [c.statSkipped, String(totals.skipped)]].map(([label, value]) => (
@@ -213,7 +216,7 @@ export default function EquationSignalGame() {
               ))}</ul>
             )}
           </section>
-          <section className="rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">
+          <section data-focus-hide className="rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">
             <p className={PANEL_TITLE}>{c.quickTitle}</p>
             <ol className="mt-3 space-y-2.5 text-xs leading-5 text-white/60">{c.quick.map((line, i) => <li key={line} className="flex gap-2.5"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{line}</span></li>)}</ol>
           </section>

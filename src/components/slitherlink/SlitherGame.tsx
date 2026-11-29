@@ -8,6 +8,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { Piece } from '@/components/CompetitionBoard';
 import { SageToken } from '@/components/SageToken';
 import BugReport from '@/components/BugReport';
+import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import ShareButtons from '@/components/ShareButtons';
 import RankMove from '@/components/RankMove';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -23,6 +24,7 @@ import { reportGame } from '@/lib/stats';
 import SlitherHistory from './SlitherHistory';
 import ClearRate from '../ClearRate';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from './SlitherBoard';
+import { useFocusPlay } from '@/components/focus/focusStore';
 import SlitherThemePicker from './SlitherThemePicker';
 import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
@@ -64,6 +66,7 @@ const readMode = (): Mode => {
  */
 export default function SlitherGame() {
   const t = useTranslations('Slitherlink');
+  const tc = useTranslations('Common');
   const locale = useLocale();
   const { user, ready, configured, nickname } = useAuth();
   const { theme, motion } = useSlitherPrefs();
@@ -109,6 +112,8 @@ export default function SlitherGame() {
   const [undoCount, setUndoCount] = useState(0);
   const setBoard = (next: Mark[]) => { marksRef.current = next; setMarks(next); };
   const setPhaseNow = (next: Phase) => { phaseRef.current = next; setPhase(next); };
+  // 전체 모드 from the first move of a board; leaving a 기록 도전 run counts as given up, practice loses nothing.
+  useFocusPlay(phase === 'play', phase === 'play' && !!run ? 'challenge' : false);
 
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
@@ -312,6 +317,12 @@ export default function SlitherGame() {
 
   // 기존 챌린지: the holder's time runs out.
   const limitMs = mode === 'beat' ? run?.limit_ms ?? null : null;
+  // A clear the server did not count: flagged by the anti-cheat checks, or its replay of the moves disagreed (not over
+  // the time limit, so not a plain "too slow"). The result offers an appeal. A result without `flagged` is the
+  // offline fallback, not the server's answer.
+  const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
+    : result.flagged ? (result.flag === 'left_board' ? 'away' : 'board')
+    : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
   useEffect(() => {
@@ -360,7 +371,7 @@ export default function SlitherGame() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          <div className="mb-4 grid grid-cols-3 gap-1.5">
+          <div className="mb-4 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
             {MODES.map((m) => {
               const Icon = m === 'challenge' ? Timer : m === 'beat' ? Swords : InfinityIcon;
               return <button key={m} type="button" onClick={() => switchMode(m)} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}><Icon size={14} />{t(`mode_${m}`)}</button>;
@@ -456,6 +467,7 @@ export default function SlitherGame() {
               {awayWarn !== null && <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-[#ff8f8f]/50 bg-black/85 px-4 py-2 text-xs font-black text-[#ffb3b3] shadow-2xl">
                 {awayWarn >= AWAY_LIMIT ? t('awayVoid') : t('awayWarn', { n: awayWarn, max: AWAY_LIMIT })}
               </div>}
+              <div data-focus-board style={{ '--focus-reserve': '330px' } as React.CSSProperties}>
               <SlitherBoard
                 puzzle={puzzle}
                 marks={frame ? frame.marks : marks}
@@ -470,6 +482,7 @@ export default function SlitherGame() {
                 answerTrack={replaying && answerKnown && replayAnswer}
                 theme={theme} motion={motion} celebrate={phase === 'solved' && !replaying}
               />
+              </div>
 
               {replaying ? <ReplayControls player={player} onShowResult={() => setReplaying(false)} /> : phase === 'play' ? (
                 <div className="mx-auto mt-3 max-w-[560px] space-y-2">
@@ -495,15 +508,17 @@ export default function SlitherGame() {
                     <SlitherShareCard puzzle={puzzle} theme={theme} ms={endMs} detail={`${dots}×${dots} · ${t('mode_practice')}`} extra={t('shareHints', { n: hints })} path={`/${locale}/slitherlink`} shareText={t('shareCardText', { size: `${dots}×${dots}`, time: formatClock(endMs) })} />
                   </>}
                   {phase === 'solved' && mode !== 'practice' && (!result ? <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={14} className="animate-spin" />{t('saving')}</p> : <>
-                    <p className="flex items-center justify-center gap-2 text-2xl font-black">{result.ok ? <Check size={24} className="text-[#7ee2ae]" /> : <X size={24} className="text-[#ff8f8f]" />}
-                      {result.ok ? (mode === 'beat' ? t('beatWin') : t('solvedTitle', { time: time(result.ms) })) : result.flagged ? t('flaggedTitle') : t('tooSlow')}</p>
+                    {flagReason ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} className="mt-1"
+                      facts={{ mode: mode === 'beat' ? 'beat' : 'challenge', run: run?.run, board: run?.challenge, size: `${dots}x${dots}`, ms: result.ms, hints, limit_ms: run?.limit_ms, flag: result.flag }} />
+                    : <p className="flex items-center justify-center gap-2 text-2xl font-black">{result.ok ? <Check size={24} className="text-[#7ee2ae]" /> : <X size={24} className="text-[#ff8f8f]" />}
+                      {result.ok ? (mode === 'beat' ? t('beatWin') : t('solvedTitle', { time: time(result.ms) })) : t('tooSlow')}</p>}
                     {result.ok && result.rank && <p className="mt-2 inline-block rounded-full bg-(--accent)/15 px-4 py-1.5 text-sm font-black text-(--accent)">{t('rankNow', { rank: result.rank, total: result.total ?? result.rank, n: result.maps ?? 1 })}</p>}
                     {result.ok && <p className="mt-3 flex items-center justify-center gap-1.5 text-base font-black text-[#ffcf3f]"><Crown size={17} />{t('ownerNow', { name: myName })}</p>}
                     {result.ok && result.rival && result.took_n ? (
                       <p className="mt-2 inline-flex flex-wrap items-center justify-center gap-x-1.5 rounded-full bg-[#ff6b5a]/15 px-4 py-1.5 text-sm font-black text-[#ff9a8c]"><Swords size={15} />
                         {t('rivalTook', { name: result.rival, n: result.took_n })}{result.lost_n ? <span className="font-bold text-white/55">· {t('rivalLost', { name: result.rival, n: result.lost_n })}</span> : null}</p>
                     ) : null}
-                    <p className="mt-2 break-keep text-xs text-white/50">{result.ok ? (mode === 'beat' ? t('beatWinDesc', { time: time(result.ms) }) : t('publishedDesc')) : result.flagged ? (result.flag === 'left_board' ? t('flaggedAway') : t('flaggedDesc')) : t('tooSlowDesc', { time: time(result.ms) })}</p>
+                    {!flagReason && <p className="mt-2 break-keep text-xs text-white/50">{result.ok ? (mode === 'beat' ? t('beatWinDesc', { time: time(result.ms) }) : t('publishedDesc')) : t('tooSlowDesc', { time: time(result.ms) })}</p>}
                     {result.ok && run && (
                       <div className="mt-4 rounded-[14px] border border-(--accent)/30 bg-(--accent)/[.06] p-3">
                         <p className="text-xs font-black">{t('shareBoardTitle')}</p>
@@ -533,7 +548,8 @@ export default function SlitherGame() {
           )}
         </section>
 
-        <aside className="flex flex-col gap-4">
+        {/* Rankings, rivals and rules: off in 전체 모드 while a board is being solved. */}
+        <aside className="flex flex-col gap-4" data-focus-hide={phase === 'play' ? '' : undefined}>
           {mode !== 'practice' && rankingPanel}
           {mode !== 'practice' && rivals.length > 0 && (
             <section className={PANEL}>

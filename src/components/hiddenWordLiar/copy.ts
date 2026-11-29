@@ -2,7 +2,7 @@
 const ko = {
   title: '히든 워드: 라이어', back: '게임 목록', code: '방 코드',
   connecting: '방에 들어가는 중…', missing: '방을 찾을 수 없어요. 링크를 다시 확인해 주세요.', full: '자리가 다 찼어요.',
-  started: '이미 게임이 진행 중이에요. 이번 판이 끝나면 다시 들어와 주세요.', login: '공개방은 로그인한 회원만 들어갈 수 있어요.', error: '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.',
+  started: '이미 게임이 진행 중이에요. 이번 판이 끝나면 다시 들어와 주세요.', login: '공개방은 로그인한 회원만 들어갈 수 있어요.', error: '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.', rate: '방을 너무 자주 만들었어요. 잠시 후 다시 만들어 주세요.',
   unconfigured: '온라인 기능이 꺼져 있어요.', closed: '방이 닫혔어요.',
   lobbyTitle: '친구를 기다리는 중', lobbyHint: (n: number, min: number) => n >= min ? `${n}명 모였어요. 방장이 시작하면 바로 카드가 나가요.` : `${min}명부터 시작할 수 있어요. ${min - n}명 더 초대해 주세요.`,
   start: '게임 시작', waitHost: '방장이 시작하기를 기다리는 중', kick: '내보내기', host: '방장', me: '나', gone: '나감', away: '접속 대기',
@@ -42,7 +42,8 @@ const ko = {
   skip: '탭해서 건너뛰기', showing: '결과 공개 중…', hiddenLine: '🤐 제시어가 들어간 말이라 가려졌어요', lastChat: '⚖️ 최후의 발언 중: 지목된 사람의 말이 강조돼요',
 
   talkExtend: '⏱ 토론 +30초', talkExtendUsed: '⏱ 연장함', talkExtendCap: '⏱ 연장 끝', talkExtendHint: '더 얘기하고 싶으면 연장!', talkExtendToast: (n: string) => `⏱ ${n}님이 토론 시간을 늘렸어요 (+30초)`, talkExtendTip: '토론 시간은 한 판에 한 사람당 한 번, +30초 (모두 합쳐 최대 +90초)',
-  ev: { talk: '💬 토론 시간', vote: '🗳 지목 투표 시작', runoff: '⚖️ 동점! 결선 투표', last: (n: string) => `🎤 최후의 발언: ${n}`, decide: (n: string) => `🚔 ${n}님을 검거할까?`, guess: (n: string) => `🎭 라이어 검거! ${n}님이 정답을 맞히는 중`, round: (r: number) => `🔁 ${r}바퀴 시작`, mark: (a: string, b: string) => `👁 ${a} → ${b} 의심`, votes: (n: number, all: number) => `🗳 투표 ${n}/${all}`, myTurn: '🔔 내 차례!' },
+  ev: { talk: '💬 토론 시간', vote: '🗳 지목 투표 시작', runoff: '⚖️ 동점! 결선 투표', last: (n: string) => `🎤 최후의 발언: ${n}`, decide: (n: string) => `🚔 ${n}님을 검거할까?`, guess: (n: string) => `🎭 라이어 검거! ${n}님이 정답을 맞히는 중`, round: (r: number) => `🔁 ${r}바퀴 시작`, mark: (a: string, b: string) => `👁 ${a} → ${b} 의심`, votes: (n: number, all: number) => `🗳 투표 ${n}/${all}`, myTurn: '🔔 내 차례!',
+    left: (n: string) => `🚪 ${n}님이 나갔어요`, leftTurn: (n: string) => `🚪 ${n}님이 나가서 다음 차례로 넘어가요`, meOut: '🚪 연결이 끊겨 있어서 이번 판 결과에서 빠졌어요. 다음 판(한 판 더)엔 함께해요' },
   hud: { clue: (n: string) => `🗣 ${n} 차례`, mine: '🔔 내 차례!', talk: '💬 토론 중', vote: '🗳 투표 중', runoff: '⚖️ 결선 투표', last: (n: string) => `🎤 최후의 발언: ${n}`, decide: '🚔 검거 결정', guess: '🎭 라이어가 정답 맞히는 중', cards: '🃏 제시어 확인', done: '🏁 결과', lobby: '⏳ 대기 중', closed: '방이 닫혔어요' },
   alert: { clue: '🔔 내 차례! 탭해서 제시어 쓰기', vote: '🗳 투표할 차례! 탭해서 테이블로', last: '🎤 최후의 발언! 탭해서 테이블로', decide: '🚔 검거할까요? 탭해서 고르기', guess: '🎭 정답을 맞힐 차례! 탭해서 쓰기', again: '🔁 다시 하기 준비하기' } as Record<string, string>,
   extend: '⏱ +30초', extendUsed: '⏱ 사용함', extendHint: '생각이 안 나면 연장!', extendToast: (n: string) => `⏱ ${n}님이 시간을 연장했어요 (+30초)`, extendTip: '시간 연장은 한 판에 한 번, 내 차례에 +30초',
@@ -68,7 +69,7 @@ const en: LiarCopy = {
   ...ko,
   title: 'Hidden Word: Liar', back: 'Games', code: 'Room code',
   connecting: 'Joining the room…', missing: 'Room not found. Check the link.', full: 'The room is full.',
-  started: 'A game is in progress. Come back when it ends.', login: 'Sign in to join matchmaking rooms.', error: 'Connection problem. Try again shortly.',
+  started: 'A game is in progress. Come back when it ends.', login: 'Sign in to join matchmaking rooms.', error: 'Connection problem. Try again shortly.', rate: 'You have made a lot of rooms. Try again in a little while.',
   unconfigured: 'Online play is off.', closed: 'The room is closed.',
   lobbyTitle: 'Waiting for friends', lobbyHint: (n, min) => n >= min ? `${n} here. The host can start.` : `Needs ${min} to start: invite ${min - n} more.`,
   start: 'Start', waitHost: 'Waiting for the host', kick: 'Remove', host: 'Host', me: 'Me', gone: 'Left', away: 'Not here yet',
@@ -108,7 +109,8 @@ const en: LiarCopy = {
   skip: 'Tap to skip', showing: 'Revealing…', hiddenLine: '🤐 Hidden: it had a game word in it', lastChat: '⚖️ Last words: the accused\'s lines are highlighted',
 
   talkExtend: '⏱ Talk +30 s', talkExtendUsed: '⏱ Extended', talkExtendCap: '⏱ No more', talkExtendHint: 'Need more time? Extend!', talkExtendToast: (n) => `⏱ ${n} added 30 s to the talk`, talkExtendTip: 'Once a game each: +30 s talk (+90 s at most in all)',
-  ev: { talk: '💬 Discussion', vote: '🗳 The vote begins', runoff: '⚖️ Tie! Runoff', last: (n) => `🎤 Last words: ${n}`, decide: (n) => `🚔 Arrest ${n}?`, guess: (n) => `🎭 Liar caught! ${n} is guessing`, round: (r) => `🔁 Round ${r}`, mark: (a, b) => `👁 ${a} suspects ${b}`, votes: (n, all) => `🗳 Votes ${n}/${all}`, myTurn: '🔔 Your turn!' },
+  ev: { talk: '💬 Discussion', vote: '🗳 The vote begins', runoff: '⚖️ Tie! Runoff', last: (n) => `🎤 Last words: ${n}`, decide: (n) => `🚔 Arrest ${n}?`, guess: (n) => `🎭 Liar caught! ${n} is guessing`, round: (r) => `🔁 Round ${r}`, mark: (a, b) => `👁 ${a} suspects ${b}`, votes: (n, all) => `🗳 Votes ${n}/${all}`, myTurn: '🔔 Your turn!',
+    left: (n) => `🚪 ${n} left the game`, leftTurn: (n) => `🚪 ${n} left, so the turn moves on`, meOut: '🚪 You were disconnected, so this game has no result for you. Join the next one (Play again)' },
   hud: { clue: (n) => `🗣 ${n}'s turn`, mine: '🔔 Your turn!', talk: '💬 Discussion', vote: '🗳 Voting', runoff: '⚖️ Runoff', last: (n) => `🎤 Last words: ${n}`, decide: '🚔 Arrest?', guess: '🎭 The liar is guessing', cards: '🃏 Check your word', done: '🏁 Result', lobby: '⏳ Waiting', closed: 'Room closed' },
   alert: { clue: '🔔 Your turn! Tap to write your clue', vote: '🗳 Time to vote! Tap for the table', last: '🎤 Your last words! Tap for the table', decide: '🚔 Arrest? Tap to choose', guess: '🎭 Your guess! Tap to write it', again: '🔁 Get ready for the next game' },
   extend: '⏱ +30 s', extendUsed: '⏱ Used', extendHint: 'Stuck? Extend!', extendToast: (n) => `⏱ ${n} took 30 more seconds`, extendTip: 'Once a game, on your turn: +30 s',

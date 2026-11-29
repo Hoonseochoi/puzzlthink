@@ -2565,12 +2565,27 @@
     "sending": "Sending…",
     "sent": "Thanks! Your report was received.",
     "failed": "Couldn't send it. Please try again shortly or email contact@puzzlthink.com.",
+    "limited": "You have sent a lot of reports. Please try again in about an hour.",
     "tooShort": "Please write at least 5 characters.",
     "close": "Close",
     "attached": "Sent along: the game, page address, browser and screen size",
     "withAccount": "Your nickname and sign-in email are sent with the report",
     "withAccountHint": "Only used to check the problem and reply.",
-    "signInFirst": "Please sign in to send a bug report. Your nickname and sign-in email go with the report so we can check it and reply."
+    "signInFirst": "Please sign in to send a bug report. Your nickname and sign-in email go with the report so we can check it and reply.",
+    "cat_flag": "Appeal a record that wasn't counted (anti-cheat)",
+    "flagDesc": "If your {game} record was wrongly not counted, just send this. We'll check it and give the record back.",
+    "flagPlaceholder": "Anything to add? (You can leave this empty.)",
+    "factsLabel": "Run details sent with it",
+    "sentFlag": "Report received. We'll check it and give your record back."
+  },
+  "FlagNotice": {
+    "title": "Caught by the anti-cheat check",
+    "body": "If you solved it yourself, send us an error report. We'll check it and give the record back.",
+    "reason_fast": "Reason: the solve was implausibly fast.",
+    "reason_away": "Reason: you left for another tab or app 3 or more times during the game.",
+    "reason_board": "Reason: it couldn't be confirmed as a solve played on the board.",
+    "button": "Report an error",
+    "sent": "Report received. We'll check it and give your record back."
   },
   "GameGate": {
     "cjAi": "AI 1:1 · Hard",
@@ -3420,6 +3435,9 @@
     "duelMetaTitle": "{name}'s Nemo Count challenge — {correct}/{n} in {time}. Can you beat it?",
     "duelMetaDesc": "{level}, {n} boards, the same for everyone. More right or faster wins! {total} players so far.",
     "duelNotFound": "Challenge not found",
+    "duelLimited": "You have made a lot of challenges. Please try again in a little while.",
+    "duelNameRefused": "That name can't be used on a challenge. Please pick another one.",
+    "duelFailed": "Couldn't make the challenge. Please try again shortly.",
     "runDone": "FINISHED"
   },
   "NemoOnline": {
@@ -4204,7 +4222,7 @@
     "title": "Chat",
     "notSaved": "Only visible in this room, never saved",
     "open": "Open chat",
-    "close": "Close",
+    "close": "Close and see the game",
     "turnOff": "Turn off",
     "turnOn": "Turn on",
     "offDesc": "Chat is off. You won't see anyone's messages.",
@@ -4217,7 +4235,11 @@
     "unmuteAll": "Unmute all",
     "block_fast": "Too fast. Wait a moment before sending.",
     "block_burst": "Too many messages. Try again in a few seconds.",
-    "block_repeat": "You can't send the same message again and again."
+    "block_repeat": "You can't send the same message again and again.",
+    "myTurn": "Your turn — back to the game",
+    "theirTurn": "{name}'s turn",
+    "playing": "Game on",
+    "newBelow": "New messages"
   },
   "Lounge": {
     "title": "Lounge",
@@ -4304,6 +4326,8 @@
     "recordAll": "Versus {r}",
     "recordVs": "vs me {r}",
     "defaultTitle": "{name}'s room",
+    "titleRefused": "That title has words that aren't allowed, so the default title is used.",
+    "roomLimit": "You have opened a lot of rooms. Close one or try again in a little while.",
     "revenge": "Revenge",
     "editTitle": "Edit room title"
   },
@@ -5453,12 +5477,9 @@
     "rivalTookShort": "took {n}",
     "rivalLostShort": "lost {n}",
     "beatWin": "Board taken!",
-    "flaggedTitle": "Not counted",
-    "flaggedDesc": "This run didn't look like a solve played out on the board, so it wasn't recorded.",
     "awayRule": "Leaving for another tab or app {n} or more times during a challenge voids the record, unless the run takes 20 minutes or more.",
     "awayWarn": "You left the board ({n}/{max}). {max} times and the run won’t count.",
     "awayVoid": "You’ve left the board 3 or more times. If you finish within 20 minutes, this run won’t count.",
-    "flaggedAway": "You left for another tab or app 3 or more times while solving, so this run wasn’t recorded.",
     "tooSlow": "Not counted",
     "rankNow": "You own {n} · now #{rank} of {total}",
     "beatWinDesc": "Cleared in {time}. The board has a new owner!",
@@ -6053,6 +6074,7 @@
     "crownCardDesc": "Given to this game's #1. When #1 changes, the icon moves to the new #1.",
     "won2048": "{n} icon unlocked!",
     "won2048SignIn": "Sign in to get the 2048 icon",
+    "won2048Later": "The 2048 icon comes when this game is saved (no moves left)",
     "collectionLink": "Icon collection",
     "openLabel": "Open match #{place}",
     "collectionLinkSub": "See every icon you can earn",
@@ -6737,8 +6759,6 @@
     "rankLine": "{maps} maps · #{rank} of {total}",
     "beatFail": "Not this time",
     "failTitle": "Map failed",
-    "flagAway": "You left the board too often, so this clear does not count.",
-    "flagFast": "That solve was implausibly fast, so it does not count.",
     "gaveUpDesc": "A map you give up cannot be retried. Try a new one!",
     "failDesc": "Time ran out. Try another map!",
     "newAgain": "New map",
@@ -9180,5 +9200,19 @@
     "line_dev": "PUZZLTHINK developer",
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW"
+  },
+  "FocusMode": {
+    "shrink": "Shrink",
+    "shrinkLabel": "Leave full mode (back to the page)",
+    "full": "Full mode",
+    "fullLabel": "Show only the game (full mode)",
+    "title": "Leave the game?",
+    "body_game": "If you leave, this game is not saved. Leave anyway?",
+    "body_challenge": "If you leave, this challenge counts as failed. Leave anyway?",
+    "body_room": "If you leave, you drop out of this match. Leave anyway?",
+    "body_run": "If you leave, this run is not recorded. Leave anyway?",
+    "body_puzzle": "If you leave, the puzzle you are solving is not saved. Leave anyway?",
+    "stay": "Keep playing",
+    "leave": "Leave"
   }
 }

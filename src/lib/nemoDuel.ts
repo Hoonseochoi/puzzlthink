@@ -18,11 +18,16 @@ const validId = (id: string) => /^[0-9a-f]{10}$/.test(id);
 /** Better run first: more correct, then faster. */
 export const beats = (a: { correct: number; ms: number }, b: { correct: number; ms: number }) => a.correct > b.correct || (a.correct === b.correct && a.ms < b.ms);
 
-export async function createDuel(seed: number, difficulty: NemoDifficulty, count: number, name: string, correct: number, ms: number): Promise<string | null> {
+/** Why a challenge could not be made: made too many in a short time, or a name the word filter refuses. */
+export type DuelRefusal = 'rate' | 'name' | 'failed';
+
+export async function createDuel(seed: number, difficulty: NemoDifficulty, count: number, name: string, correct: number, ms: number): Promise<{ id: string } | { error: DuelRefusal }> {
   const supabase = getSupabase();
-  if (!supabase) return null;
+  if (!supabase) return { error: 'failed' };
   const { data, error } = await supabase.rpc('nemo_duel_create', { p_seed: seed, p_difficulty: difficulty, p_count: count, p_name: name, p_correct: correct, p_ms: Math.round(ms) });
-  return error || typeof data !== 'string' ? null : data;
+  if (error?.message?.includes('rate_limited')) return { error: 'rate' };
+  if (error?.message?.includes('name_not_allowed')) return { error: 'name' };
+  return error || typeof data !== 'string' ? { error: 'failed' } : { id: data };
 }
 
 export async function getDuel(id: string): Promise<Duel | null> {

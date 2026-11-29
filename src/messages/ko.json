@@ -2625,12 +2625,27 @@
     "sending": "보내는 중…",
     "sent": "제보가 접수됐어요. 고마워요!",
     "failed": "전송하지 못했어요. 잠시 후 다시 시도하거나 contact@puzzlthink.com으로 보내주세요.",
+    "limited": "제보를 너무 자주 보냈어요. 한 시간쯤 뒤에 다시 보내 주세요.",
     "tooShort": "내용을 5자 이상 적어주세요.",
     "close": "닫기",
     "attached": "함께 전달되는 정보: 게임, 페이지 주소, 브라우저·화면 크기",
     "withAccount": "닉네임과 로그인 이메일이 함께 전달돼요",
     "withAccountHint": "오류 확인과 답변에만 써요.",
-    "signInFirst": "오류 제보는 로그인한 뒤에 보낼 수 있어요. 제보하면 닉네임과 로그인 이메일이 함께 전달돼서 확인하고 답변드릴 수 있어요."
+    "signInFirst": "오류 제보는 로그인한 뒤에 보낼 수 있어요. 제보하면 닉네임과 로그인 이메일이 함께 전달돼서 확인하고 답변드릴 수 있어요.",
+    "cat_flag": "기록 미인정 이의 (치팅 감시)",
+    "flagDesc": "{game} 기록이 잘못 미인정됐다면 그대로 보내 주세요. 확인 후 기록을 돌려드려요.",
+    "flagPlaceholder": "덧붙일 말이 있으면 적어 주세요 (비워 둬도 돼요).",
+    "factsLabel": "함께 보내는 기록 정보",
+    "sentFlag": "제보가 접수됐어요. 확인 후 기록을 돌려드릴게요."
+  },
+  "FlagNotice": {
+    "title": "치팅 감시 시스템에 걸렸어요",
+    "body": "직접 푸셨다면 오류 제보를 보내 주세요. 확인 후 기록을 돌려드려요.",
+    "reason_fast": "사유: 풀이가 비정상적으로 빨랐어요.",
+    "reason_away": "사유: 게임 중 다른 탭이나 앱으로 3번 이상 넘어갔어요.",
+    "reason_board": "사유: 게임판에서 직접 푼 풀이로 확인되지 않았어요.",
+    "button": "오류 제보하기",
+    "sent": "제보가 접수됐어요. 확인 후 기록을 돌려드릴게요."
   },
   "GameGate": {
     "cjAi": "AI 1:1 · 어려움",
@@ -3491,6 +3506,9 @@
     "duelMetaTitle": "{name}님의 네모 세기 도전장 — {correct}/{n} · {time}, 이길 수 있어?",
     "duelMetaDesc": "{level} {n}문제, 똑같은 문제로 붙어요. 더 많이, 더 빨리 맞히면 승리! 지금까지 {total}명 도전.",
     "duelNotFound": "도전장을 찾을 수 없어요",
+    "duelLimited": "도전장을 너무 많이 만들었어요. 잠시 후 다시 만들어 주세요.",
+    "duelNameRefused": "이 이름으로는 도전장을 만들 수 없어요. 다른 이름을 적어 주세요.",
+    "duelFailed": "도전장을 만들지 못했어요. 잠시 후 다시 시도해 주세요.",
     "runDone": "FINISHED"
   },
   "NemoOnline": {
@@ -4280,7 +4298,7 @@
     "title": "채팅",
     "notSaved": "이 방에서만 보이고 어디에도 저장되지 않아요",
     "open": "채팅 열기",
-    "close": "닫기",
+    "close": "닫고 게임 보기",
     "turnOff": "채팅 끄기",
     "turnOn": "채팅 켜기",
     "offDesc": "채팅을 껐어요. 다른 사람의 메시지가 보이지 않아요.",
@@ -4293,7 +4311,11 @@
     "unmuteAll": "모두 해제",
     "block_fast": "너무 빨라요. 잠깐 쉬었다 보내 주세요.",
     "block_burst": "메시지를 너무 많이 보냈어요. 몇 초 뒤에 다시 보내 주세요.",
-    "block_repeat": "같은 말을 계속 보낼 수 없어요."
+    "block_repeat": "같은 말을 계속 보낼 수 없어요.",
+    "myTurn": "내 차례 — 게임으로",
+    "theirTurn": "{name} 차례",
+    "playing": "게임 진행 중",
+    "newBelow": "새 메시지"
   },
   "Lounge": {
     "title": "라운지",
@@ -4380,6 +4402,8 @@
     "recordAll": "대전 {r}",
     "recordVs": "나와 {r}",
     "defaultTitle": "{name}님의 방",
+    "titleRefused": "쓸 수 없는 말이 들어 있어서 기본 제목으로 바꿨어요.",
+    "roomLimit": "공개방을 너무 많이 열었어요. 열어 둔 방을 닫거나 잠시 후 다시 열어 주세요.",
     "revenge": "리벤지",
     "editTitle": "방 제목 바꾸기"
   },
@@ -5541,12 +5565,9 @@
     "rivalTookShort": "뺏음 {n}",
     "rivalLostShort": "뺏김 {n}",
     "beatWin": "도장깨기 성공!",
-    "flaggedTitle": "기록 미인정",
-    "flaggedDesc": "이번 판은 직접 푼 풀이로 확인되지 않아 기록에 남지 않았어요.",
     "awayRule": "챌린지 중 다른 탭이나 앱으로 {n}번 이상 넘어가면 기록이 인정되지 않아요. 20분 이상 걸린 판은 괜찮아요.",
     "awayWarn": "보드를 벗어났어요 ({n}/{max}). {max}번이면 기록이 인정되지 않아요.",
     "awayVoid": "보드를 3번 이상 벗어났어요. 20분 안에 풀면 이번 판은 기록이 인정되지 않아요.",
-    "flaggedAway": "풀이 중 다른 탭이나 앱으로 3번 이상 넘어가 기록에 남지 않았어요.",
     "tooSlow": "아깝게 기록 인정 실패",
     "rankNow": "보유 맵 {n}개 · 현재 #{rank} / {total}명",
     "beatWinDesc": "{time} 만에 깼어요. 이 맵의 주인이 바뀌었어요!",
@@ -6144,6 +6165,7 @@
     "crownCardDesc": "이 게임 랭킹 1위에게 지급돼요. 1위가 바뀌면 아이콘도 새 1위에게 넘어가요.",
     "won2048": "{n} 아이콘 획득!",
     "won2048SignIn": "로그인하면 2048 아이콘을 받아요",
+    "won2048Later": "이 판이 끝나 기록되면 2048 아이콘을 받아요",
     "collectionLink": "아이콘 컬렉션",
     "openLabel": "오픈대전 {place}위",
     "collectionLinkSub": "얻을 수 있는 아이콘 모두 보기",
@@ -6875,8 +6897,6 @@
     "rankLine": "{maps}맵 보유 · {rank}위 / {total}명",
     "beatFail": "아쉽게 못 뺏었어요",
     "failTitle": "이번 맵은 실패",
-    "flagAway": "풀이 중 보드를 너무 자주 벗어나 기록이 인정되지 않았어요.",
-    "flagFast": "풀이가 비정상적으로 빨라 기록이 인정되지 않았어요.",
     "gaveUpDesc": "포기한 맵은 다시 할 수 없어요. 새 맵에 도전해 보세요!",
     "failDesc": "시간 안에 풀지 못했어요. 다른 맵에 다시 도전해 보세요!",
     "newAgain": "새 맵 도전",
@@ -9361,5 +9381,19 @@
     "line_dev": "PUZZLTHINK 개발자",
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW"
+  },
+  "FocusMode": {
+    "shrink": "축소",
+    "shrinkLabel": "전체 모드 끄기 (일반 화면으로)",
+    "full": "전체 모드",
+    "fullLabel": "게임만 크게 보기 (전체 모드)",
+    "title": "게임을 나갈까요?",
+    "body_game": "게임을 나가면 저장되지 않아요. 나갈까요?",
+    "body_challenge": "나가면 이번 도전은 실패로 처리돼요. 나갈까요?",
+    "body_room": "나가면 이번 판에서 빠져요. 나갈까요?",
+    "body_run": "나가면 이번 도전은 기록되지 않아요. 나갈까요?",
+    "body_puzzle": "나가면 지금 풀던 퍼즐은 저장되지 않아요. 나갈까요?",
+    "stay": "계속하기",
+    "leave": "나가기"
   }
 }

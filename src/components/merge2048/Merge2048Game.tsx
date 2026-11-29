@@ -14,18 +14,20 @@ import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { mergeSoundOn, setMergeSound, unlockGameAudio } from '@/lib/gameAudio';
 import { type Dir, type M2State, isState, maxTile, newGame, randomSeed } from '@/lib/merge2048';
-import { reportGame } from '@/lib/stats';
+import { reportGame, resumeGame, startGame } from '@/lib/stats';
 import { BlockCollection, BlockFace, M2Board, M2_ACCENT, M2_INK, StatBox, legendKey, useM2Input } from './M2Parts';
 import EndlessTop from './EndlessTop';
 import Merge2048Result, { type M2Place } from './Merge2048Result';
 import { getSupabase } from '@/lib/supabase';
 import { useM2Game } from './useM2Game';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 type Mode = 'free' | 'endless';
 const SAVE_KEY = 'puzzlthink_2048_free'; // the free game in progress
 const BEST_KEY = 'puzzlthink_2048_best'; // best free score
 const RUN_KEY = 'puzzlthink_2048_endless'; // the 챌린지 도전 run in progress
 const RUN_START_KEY = 'puzzlthink_2048_endless_start';
+const RUN_TICKET_KEY = 'puzzlthink_2048_endless_ticket'; // the server's result ticket for that run (src/lib/stats.ts)
 const RUN_BEST_KEY = 'puzzlthink_2048_endless_best';
 const TOP_KEY = 'puzzlthink_2048_top'; // biggest block ever made (for the collection)
 
@@ -38,10 +40,11 @@ const readMode = (): Mode => {
   const m = new URLSearchParams(window.location.search).get('mode');
   return m === 'endless' || m === 'challenge' ? 'endless' : 'free';
 };
-/** A new 챌린지 도전 board, saved at once so a reload continues it. */
+/** A new 챌린지 도전 board, saved at once so a reload continues it, with the result ticket it will be saved with. */
 function freshRun(at: number): M2State {
   const fresh = newGame(randomSeed());
-  write(RUN_KEY, JSON.stringify(fresh)); write(RUN_START_KEY, String(at));
+  write(RUN_KEY, JSON.stringify(fresh)); write(RUN_START_KEY, String(at)); write(RUN_TICKET_KEY, '');
+  startGame('merge2048', 'solo').then((ticket) => { if (ticket && read(RUN_START_KEY) === String(at)) write(RUN_TICKET_KEY, ticket); });
   return fresh;
 }
 const loadSaved = (key: string): M2State | null => {
@@ -64,12 +67,15 @@ export default function Merge2048Game() {
   const [hasRun, setHasRun] = useState(false); // a 챌린지 도전 run is waiting to be continued
   const [top, setTop] = useState(0);
   const [undo, setUndo] = useState<M2State | null>(null);
+  // 전체 모드 while a board is in play. No exit guard: both boards are saved in this browser and pick up again.
+  useFocusPlay(phase === 'playing', false);
   const [toast, setToast] = useState<{ v: number; at: number } | null>(null);
   const [won, setWon] = useState(false); // 2048 made this game: the celebration card
   const ti = useTranslations('Icons');
-  // The block icons (m2048, m4096 …): 'new' shows the 2048 one on the card, 'signin' asks signed-out players to sign in.
-  const [icon2048, setIcon2048] = useState<'new' | 'signin' | null>(null);
-  const claimed = useRef(0); // the biggest block already claimed this visit
+  // The block icons (m2048, m4096 …) come with the saved game that made the block (the server checks the run):
+  // 'later' says so on the card, 'signin' asks signed-out players to sign in.
+  const [icon2048, setIcon2048] = useState<'later' | 'signin' | null>(null);
+  const shown2048 = useRef(false); // the icon line was set for this visit
   const [sound, setSound] = useState(true);
   const boardRef = useRef<HTMLDivElement>(null);
   const reported = useRef('');
@@ -129,9 +135,11 @@ export default function Merge2048Game() {
       setResult({ ...base, newBest, place: 'loading' });
       const runStart = readNum(RUN_START_KEY) || startedAt.current;
       // Save first (signed in), then ask where the score lands, so my own rank already counts this run.
+      write(RUN_TICKET_KEY, '');
       reportGame(`m2-endless-${runStart}-${final.moves}`, 'merge2048', 'solo', max >= 2048 ? 'win' : 'loss', {
         mode: 'endless', score: final.score, max, moves: final.moves, durationMs: Date.now() - runStart,
       }).catch(() => {}).then(async () => {
+        if (max >= 2048) checkNewIcons(900); // the saved run may have brought block icons
         const supabase = getSupabase();
         const { data, error } = supabase ? await supabase.rpc('challenge_place', { p_board: 'merge2048', p_score: final.score }) : { data: null, error: true };
         const row = !error && Array.isArray(data) ? (data[0] as M2Place | undefined) : undefined;
@@ -141,7 +149,8 @@ export default function Merge2048Game() {
     } else {
       setResult({ ...base, newBest: final.score > 0 && final.score > freeBestBefore.current, place: null });
       write(SAVE_KEY, '');
-      reportGame(`m2-free-${startedAt.current}-${final.moves}`, 'merge2048', 'solo', max >= 2048 ? 'win' : 'loss', { mode: 'free', score: final.score, max, moves: final.moves });
+      reportGame(`m2-free-${startedAt.current}-${final.moves}`, 'merge2048', 'solo', max >= 2048 ? 'win' : 'loss', { mode: 'free', score: final.score, max, moves: final.moves })
+        .then(() => { if (max >= 2048) checkNewIcons(900); }).catch(() => {});
     }
     setResultOpen(true);
   }, [mode]);
@@ -163,6 +172,8 @@ export default function Merge2048Game() {
     if (!saved) { startRun(); return; }
     unlockGameAudio();
     startedAt.current = readNum(RUN_START_KEY) || Date.now();
+    const ticket = read(RUN_TICKET_KEY);
+    if (ticket) resumeGame('merge2048', ticket);
     setGame(saved); setWon(false); setToast(null); setPhase('playing');
   };
   // Starting over gives up the run in progress (it is not recorded), so it asks first.
@@ -181,21 +192,16 @@ export default function Merge2048Game() {
   useEffect(() => { if (mode === 'free' && phase === 'playing' && !startedAt.current) startedAt.current = Date.now(); }, [mode, phase]);
 
   const max = game ? maxTile(game) : 0;
-  // Every block from 2048 up is a profile icon: claimed the moment it appears (or when a saved board that has one
-  // is opened), and the server gives every tier up to it. A new one pops the "new icon" notice.
+  // Every block from 2048 up is a profile icon. The server gives it (every tier up to the block) when the game that
+  // made it is saved at its end, and the "new icon" notice pops then (finish). Until then the card says so.
   useEffect(() => {
-    if (max < 2048 || max <= claimed.current) return;
+    if (max < 2048 || shown2048.current) return;
+    shown2048.current = true;
     (async () => {
       const supabase = getSupabase();
       if (!supabase) return;
       const { data } = await supabase.auth.getSession();
-      if (!data.session) { setIcon2048('signin'); return; }
-      if (max <= claimed.current) return;
-      claimed.current = max;
-      const first = await supabase.rpc('claim_icon_2048', { p_max: max });
-      // Before the tiered function is live the server only knows the plain 2048 claim.
-      const fresh = first.error ? (await supabase.rpc('claim_icon_2048')).data : first.data;
-      if (fresh === true) { setIcon2048('new'); checkNewIcons(900); }
+      setIcon2048(data.session ? 'later' : 'signin');
     })();
   }, [max]);
   const toastOn = toast && now - toast.at < 2400;
@@ -254,8 +260,8 @@ export default function Merge2048Game() {
                     <p className="mt-3 text-2xl font-black">{t('won')}</p>
                     <p className="mt-1 break-keep text-xs text-black/55">{t('wonDesc')}</p>
                     {icon2048 && (
-                      <p className={`mt-3 flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-black ${icon2048 === 'new' ? 'bg-[#17201e] text-[#ffd36e]' : 'border border-black/10 bg-white text-black/60'}`}>
-                        <Stone name="2048" size={26} icon="m2048" />{icon2048 === 'new' ? ti('won2048', { n: 2048 }) : ti('won2048SignIn')}
+                      <p className="mt-3 flex items-center gap-2 rounded-full border border-black/10 bg-white py-1 pl-1 pr-3 text-xs font-black text-black/60">
+                        <Stone name="2048" size={26} icon="m2048" />{icon2048 === 'later' ? ti('won2048Later') : ti('won2048SignIn')}
                       </p>
                     )}
                     <button type="button" onClick={() => setWon(false)} className="mt-4 rounded-md bg-[#17201e] px-5 py-2.5 text-sm font-black text-white">{t('keepGoing')}</button>
@@ -287,7 +293,7 @@ export default function Merge2048Game() {
           </div>
         </section>
 
-        <aside className="flex flex-col gap-4">
+        <aside data-focus-hide={phase === 'playing' ? '' : undefined} className="flex flex-col gap-4">
           {mode === 'endless' && <EndlessTop refresh={topKey} />}
           <BlockCollection best={Math.max(top, max)} title={t('collection')} hint={t('collectionHint')} />
           <section className="rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">

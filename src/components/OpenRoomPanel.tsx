@@ -120,6 +120,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const [title, setTitle] = useState(() => savedTitle(code));
   const [editing, setEditing] = useState(false);
   const [listedTitle, setListedTitle] = useState('');
+  const [refused, setRefused] = useState<'title' | 'limit' | null>(null); // why the server would not list the room
 
   useEffect(() => {
     const tick = window.setInterval(() => setNow(Date.now()), 500);
@@ -137,7 +138,11 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   useEffect(() => {
     if (!isHost || hostLocked || state?.phase !== 'lobby' || !me) return;
     // A guest who took over as host keeps the title the room was listed under.
-    const put = () => putOpenRoom(game, code, { variant, host: me.name, players: humans, capacity, title: title.trim() || listedTitle || t('defaultTitle', { name: me.name }) });
+    const put = () => putOpenRoom(game, code, { variant, host: me.name, players: humans, capacity, title: title.trim() || listedTitle || t('defaultTitle', { name: me.name }) })
+      .then((why) => {
+        setRefused(why);
+        if (why === 'title' && title.trim()) { setTitle(''); saveTitle(code, ''); } // listed again under the default title
+      });
     put();
     const timer = window.setInterval(put, 20_000);
     return () => window.clearInterval(timer);
@@ -191,6 +196,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
               {isHost && <Pencil size={12} className="shrink-0 text-white/40" />}
             </button>
           )}
+          {isHost && refused && <p className="mt-0.5 break-keep text-[11px] font-bold text-[#ff9b7a]">{t(refused === 'title' ? 'titleRefused' : 'roomLimit')}</p>}
           <p className="mt-0.5 truncate text-[11px] font-bold text-white/55">{tc(game)}{openVariants(game).length > 1 ? ` · ${tg(`short_${option.label}`)}` : ''}</p>
           <p className="mt-0.5 flex items-center gap-1 text-[11px] font-bold text-white/45"><Users size={12} />{t('players', { n: humans, cap: capacity || '–' })}</p>
         </div>

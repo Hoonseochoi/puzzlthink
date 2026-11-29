@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
 import { CHAT_KEEP, cleanChat, floodCheck, setRoomPlaying } from '@/lib/roomChat';
-import { type LiarView, chatLiar, chatSince, joinLiar, tickLiar, viewLiar } from '@/lib/hiddenWordLiar';
+import { type LiarView, beatLiar, chatLiar, chatSince, joinLiar, tickLiar, viewLiar } from '@/lib/hiddenWordLiar';
 import { liarCopy } from './copy';
 
 export type LiarChat = { key: string; seat: number; name: string; text: string; at: number; mine: boolean; kind: 'chat' | 'emote' | 'system' | 'hidden' | 'event' };
@@ -125,6 +125,19 @@ export function useLiarRoom(code: string, name: string) {
     document.addEventListener('visibilitychange', onVisible);
     return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', onVisible); };
   }, [refresh, pullChat]);
+
+  // heartbeat: "I am still here" every 5 s, visible or not (a phone that closes the app, locks or loses signal stops
+  // beating). After 25 s of silence the talk / vote / decide steps stop waiting for that player (their clue turn still
+  // just times out). Each beat also lets the server check this room for anyone who has gone quiet.
+  useEffect(() => {
+    if (status !== 'online') return;
+    const beat = () => { void beatLiar(code); };
+    beat();
+    const t = window.setInterval(beat, 5000);
+    const onVisible = () => { if (document.visibilityState === 'visible') beat(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(t); document.removeEventListener('visibilitychange', onVisible); };
+  }, [status, code]);
 
   // a new game clears the marks
   const game = view?.game;

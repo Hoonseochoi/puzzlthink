@@ -24,10 +24,14 @@
 // room state carries a lock id, never a hidden word. Hints, the closest word and answers are scored by the server only
 // for the browser that holds the right secret (the setter for hints, another player of the deal for answers), so a lock
 // id is no way to probe the word; the setter's browser shows the word to everyone when the turn ends.
+// A player who leaves (owner 11/29) is a normal 시간 초과: their turns run out on the clocks above. The one step with no
+// clock, the envelope pick, stops waiting for a player off the room for 20 s (roomLeave.ts): they play without an envelope
+// (-1), so their setting turn later runs out like any unpicked word.
 // Seats are human only (no AI filling). Open party rooms are listed like every 히든 워드 open room (hosted only in the
 // Play app, joined by anyone signed in).
 import { getSupabase } from './supabase';
 import { type BaseRoom, type Peer, type Seat, bump, newSid, syncSeats } from './room';
+import { type OffFields, dueOff, trackOff } from './roomLeave';
 import { isHwWord } from './hiddenWord';
 
 export const HWP_MAX = 6;
@@ -42,11 +46,11 @@ export type HwpTurn = {
   /** stage the word was found at, 0 = held to the end, -1 = turn lost (no word picked) */
   solved?: number; word?: string;
 };
-export type HwpRoom = BaseRoom & {
+export type HwpRoom = BaseRoom & OffFields & {
   phase: 'lobby' | 'envelope' | 'pick' | 'hint' | 'reveal' | 'answer' | 'turnEnd' | 'finished';
   /** seats open in the lobby (2–6) */
   capacity: number;
-  deal: string; picks: (number | null)[]; players: number[]; order: number[];
+  deal: string; picks: (number | null)[]; players: number[]; order: number[]; // picks: -1 = left before picking
   round: number; turnIdx: number; t: HwpTurn | null; history: HwpTurn[]; scores: number[];
 };
 export type HwpAction =
@@ -59,6 +63,7 @@ export type HwpAction =
   | { t: 'answer'; words: string[]; s: number[] }
   | { t: 'word'; word: string }
   | { t: 'next' }
+  | { t: 'noEnvelope'; seat: number } // host: stop waiting for a player off the room 20 s in the envelope pick
   | { t: 'timeout' };
 
 const zeros = () => Array(HWP_MAX).fill(0) as number[];
@@ -70,7 +75,8 @@ export function createHwpRoom(host: Peer): HwpRoom {
 }
 /** Lobby seats follow who is here, up to the seat count the host chose. */
 export function syncHwpSeats(state: HwpRoom, peers: Peer[]): HwpRoom {
-  const next = syncSeats(state, peers);
+  const waiting = state.phase === 'envelope' ? state.players.filter((p) => state.picks[p] === null) : null;
+  const next = trackOff(syncSeats(state, peers), peers, waiting);
   if (next.phase !== 'lobby' || next.seats.every((s, i) => i < next.capacity || !s)) return next;
   return bump({ ...next, seats: next.seats.map((s, i) => (i < next.capacity ? s : null)) });
 }
@@ -131,7 +137,7 @@ export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | 
       if (players.length < 2) break;
       const order = [...players].sort(() => Math.random() - 0.5);
       next = { ...state, sid: newSid(), phase: 'envelope', deadline: 0, deal: action.deal, picks: Array(HWP_MAX).fill(null), players, order,
-        round: 1, turnIdx: 0, t: null, history: [], scores: zeros() };
+        round: 1, turnIdx: 0, t: null, history: [], scores: zeros(), offSince: [] };
       break;
     }
     case 'envelope': {
@@ -189,6 +195,13 @@ export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | 
       next = nextTurn(state);
       break;
     }
+    case 'noEnvelope': {
+      if (!isHost || state.phase !== 'envelope' || !state.players.includes(action.seat) || state.picks[action.seat] !== null || dueOff(state) !== action.seat) break;
+      const picks = state.picks.map((p, s) => (s === action.seat ? -1 : p));
+      const offSince = (state.offSince ?? []).map((v, s) => (s === action.seat ? null : v));
+      next = state.players.every((p) => picks[p] !== null) ? beginTurn({ ...state, picks, offSince: [] }, 1, 0) : { ...state, picks, offSince };
+      break;
+    }
     case 'timeout': {
       if (!isHost || !t || now < state.deadline) break;
       if (state.phase === 'pick') next = toEnd(state, { ...t, solved: -1 });
@@ -200,6 +213,13 @@ export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | 
     }
   }
   return next ? bump(next) : null;
+}
+
+/** Host clock: the envelope pick stops waiting for a player off the room for 20 s (it has no clock of its own). */
+export function hwpAutoAction(state: HwpRoom): HwpAction | null {
+  if (state.phase !== 'envelope') return null;
+  const seat = dueOff(state);
+  return seat !== null && state.players.includes(seat) && state.picks[seat] === null ? { t: 'noEnvelope', seat } : null;
 }
 
 // ---- server calls (words stay on the server) ----

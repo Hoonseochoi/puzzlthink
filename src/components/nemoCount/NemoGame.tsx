@@ -6,16 +6,18 @@ import { Check, Clock3, Flag, GraduationCap, Infinity as InfinityIcon, ListCheck
 import { useAuth } from '@/components/AuthProvider';
 import ShareButtons from '@/components/ShareButtons';
 import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import HomeButton from '@/components/ui/HomeButton';
 import { CHALLENGE_MS, NEMO_DIFFICULTIES, type NemoDifficulty, type NemoProblem, formatMs, generateProblem, rng, tutorialProblems } from '@/lib/nemoCount';
-import { type Duel, QUICK_DUEL_COUNT, beats, createDuel, duelImagePath, duelPath, duelTime, getDuel, newSeed, submitDuel } from '@/lib/nemoDuel';
+import { type Duel, type DuelRefusal, QUICK_DUEL_COUNT, beats, createDuel, duelImagePath, duelPath, duelTime, getDuel, newSeed, submitDuel } from '@/lib/nemoDuel';
 import { reportGame } from '@/lib/stats';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { AnswerInput, NEMO_ACCENT, NEMO_INK, NemoBoardView, SolutionReplay, TargetPlate } from './NemoParts';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 type Mode = 'challenge' | 'practice' | 'tutorial';
 type Attempt = { problem: NemoProblem; given: number | null; correct: boolean; ms: number };
@@ -45,6 +47,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
   const [guestName, setGuestName] = useState('');
   const [shareId, setShareId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [duelError, setDuelError] = useState<DuelRefusal | null>(null);
   const [place, setPlace] = useState<{ rank: number; board: Duel } | null>(null);
   const playerName = (nickname || guestName).trim().slice(0, 16);
   const [problem, setProblem] = useState<NemoProblem | null>(null);
@@ -59,6 +62,8 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
   const [showSolution, setShowSolution] = useState(false);
   const [flash, setFlash] = useState<'right' | 'wrong' | null>(null);
   const [summary, setSummary] = useState<Attempt[] | null>(null);
+  // 전체 모드 while the clock runs (and in practice); leaving the challenge drops it unrecorded (src/components/focus).
+  useFocusPlay(challengeEnd > 0 || (mode === 'practice' && !summary), challengeEnd > 0 ? 'run' : false);
   const [best, setBest] = useState(readBest);
   const [now, setNow] = useState(() => Date.now());
   const runRef = useRef(0); // bumps on every restart so stale timers do nothing
@@ -179,8 +184,10 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     if (!summary?.length || !playerName || creating) return;
     const list = summary.slice(0, 30);
     setCreating(true);
-    const id = await createDuel(seed, difficulty, list.length, playerName, list.filter((a) => a.correct).length, Math.max(totalMs(list), list.length * 1000));
-    setCreating(false); setShareId(id);
+    setDuelError(null);
+    const made = await createDuel(seed, difficulty, list.length, playerName, list.filter((a) => a.correct).length, Math.max(totalMs(list), list.length * 1000));
+    setCreating(false);
+    if ('id' in made) setShareId(made.id); else setDuelError(made.error);
   };
   const nameField = !nickname && (
     <label className="block text-left">
@@ -202,7 +209,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     <div className={SHELL} style={{ ...accentVars(NEMO_ACCENT, NEMO_INK), backgroundImage: fog('120, 130, 160') }}>
       <Shards tint="#2a2f45" />
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} titleClass="font-black" subtitle={t('subtitle')}>
-        <BugReport /><LanguageSwitcher compact dark />
+        <GameUpdates game="nemo_count" /><BugReport /><LanguageSwitcher compact dark />
         <button type="button" onClick={() => restart(mode, difficulty)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('restart')}</span></button>
       </GameHeader>
 
@@ -252,7 +259,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
 
           {summary && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="nemo_count" nameKey="nemoCount" facts={{ mode: 'challenge', difficulty, score: summary.filter((a) => a.correct).length, attempted: summary.length }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{limit ? t('runDone') : t('timeUp')}</p><h1 className="mt-1 text-3xl font-black">{limit ? t('summaryOf', { n: summary.filter((a) => a.correct).length, total: summary.length }) : t('summaryScore', { n: summary.filter((a) => a.correct).length })}</h1>{limit && <p className="mt-1 font-mono text-sm text-white/55">{duelTime(totalMs(summary))}</p>}</div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[t('statAttempted'), String(summary.length)], [t('statAccuracy'), summary.length ? `${Math.round((summary.filter((a) => a.correct).length / summary.length) * 100)}%` : '—'], [t('statAvg'), summary.some((a) => a.correct) ? formatMs(summary.filter((a) => a.correct).reduce((s, a) => s + a.ms, 0) / summary.filter((a) => a.correct).length) : '—']].map(([label, value]) => (
@@ -295,6 +302,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
                   ) : (
                     <div className="mt-3 space-y-2">{nameField}
                       <button type="button" onClick={sendDuel} disabled={!playerName || creating} className={`${BTN_ACCENT} w-full py-3 disabled:opacity-40`}><Swords size={15} />{creating ? t('creating') : t('makeDuel')}</button>
+                      {duelError && <p className="break-keep text-xs font-bold text-[#ff9b7a]">{t(duelError === 'rate' ? 'duelLimited' : duelError === 'name' ? 'duelNameRefused' : 'duelFailed')}</p>}
                     </div>
                   )}
                 </section>

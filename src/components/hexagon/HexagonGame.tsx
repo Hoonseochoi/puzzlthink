@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Eye, Flag, Hexagon, RotateCcw, SkipForward, Timer, Trophy, Tv, Shuffle, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -11,8 +12,9 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accent
 import HomeButton from '@/components/ui/HomeButton';
 import { CHALLENGE_MS, IDLE_MS, MEMORIZE_MS, ROUNDS, type HexRound, broadcastRounds, generateRound, lineOf } from '@/lib/hexagon';
 import { reportGame } from '@/lib/stats';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { HEX_ACCENT, HEX_INK, HexBoardView, type TileMark, TargetPlate, TimeBar, revealMarks, togglePick, useLetterKeys } from './HexParts';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 type Mode = 'solo' | 'challenge';
 type Source = 'random' | 'broadcast';
@@ -39,6 +41,9 @@ export default function HexagonGame() {
   const [pick, setPick] = useState('');
   const [played, setPlayed] = useState<Played[]>([]);
   const [challengeEnd, setChallengeEnd] = useState(0);
+  // 전체 모드 from the first board to the summary; leaving a game drops it unrecorded (src/components/focus).
+  const hexOn = phase !== 'intro' && phase !== 'summary';
+  useFocusPlay(hexOn, hexOn ? 'run' : false);
   const [voided, setVoided] = useState(false); // left the board too often: this challenge isn't ranked
   const { exits: exitCount, warn: exitWarn } = useBoardExits(mode === 'challenge' && challengeEnd > 0);
   const [flash, setFlash] = useState<Flash>(null);
@@ -150,7 +155,7 @@ export default function HexagonGame() {
       <Shards tint="#3a2f1a" />
       <BoardExitToast warn={exitWarn} />
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} titleClass="font-black" subtitle={t('subtitle')}>
-        <BugReport /><LanguageSwitcher compact dark />
+        <GameUpdates game="hexagon" /><BugReport /><LanguageSwitcher compact dark />
         {phase !== 'intro' && <button type="button" onClick={() => switchMode(mode)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('restart')}</span></button>}
       </GameHeader>
 
@@ -181,7 +186,7 @@ export default function HexagonGame() {
 
           {phase === 'summary' && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="hexagon" nameKey="hexagon" facts={{ mode, score }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{mode === 'challenge' ? t('timeUp') : t('gameOver')}</p><h1 className="mt-1 text-3xl font-black">{t('summaryScore', { n: score })}</h1></div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[t('statFound'), `${totals.found}/${totals.answers}`], [t('statWrong'), String(totals.wrong)], [t('statRounds'), String(played.length)]].map(([label, value]) => (
@@ -273,7 +278,7 @@ export default function HexagonGame() {
               ))}</ul>
             )}
           </section>
-          <section className="rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">
+          <section data-focus-hide className="rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">
             <p className={PANEL_TITLE}>{t('quickRules')}</p>
             <ol className="mt-3 space-y-2.5 text-xs leading-5 text-white/60">{(['quick1', 'quick2', 'quick3', 'quick4'] as const).map((key, i) => <li key={key} className="flex gap-2.5"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{t(key)}</span></li>)}</ol>
           </section>

@@ -74,6 +74,8 @@ export const chatLiar = (code: string, text: string) => rpc<{ ok?: boolean; id?:
 export const chatSince = (code: string, after: number) => rpc<LiarLine[]>('hwl_chat_since', { p_code: code, p_key: seatKey(code), p_after: after });
 export const readyLiar = (code: string, ready: boolean) => rpc('hwl_ready', { p_code: code, p_key: seatKey(code), p_ready: ready });
 export const tickLiar = (code: string) => rpc('hwl_tick', { p_code: code });
+/** Heartbeat, every 5 s while the room page is open. Silent 25 s = talk / vote / decide stop waiting for you (the server checks). */
+export const beatLiar = (code: string) => rpc<{ ok?: boolean } & Err>('hwl_beat', { p_code: code, p_key: seatKey(code) });
 
 export type LiarRankRow = { rank: number; nickname: string; avatar_url: string | null; liar_wins: number; citizen_wins: number; games: number; points: number; is_me: boolean };
 export const liarRanking = (limit = 20) => rpc<LiarRankRow[]>('hwl_ranking', { p_limit: limit });
@@ -82,7 +84,7 @@ export type LiarOpenRoom = { code: string; kind: 'friend' | 'house'; players: nu
 export const liarLobbyStats = () => rpc<{ waiting: number; rooms: number; open?: LiarOpenRoom[] }>('hwl_lobby_stats', {});
 /** 초대하기: open the empty seats for 5 minutes, list the table on the home card, ping the 공개방 queue (once a minute). */
 export const inviteLiar = (code: string) => rpc<{ ok?: boolean; sent?: number; seats?: number; wait?: number } & Err>('hwl_invite', { p_code: code, p_key: seatKey(code) });
-export const liarMyStats = () => rpc<{ liarWins: number; citizenWins: number; games: number; friendGames: number; piecesToday: number; dailyCap: number }>('hwl_my_stats', {});
+export const liarMyStats = () => rpc<{ liarWins: number; citizenWins: number; points?: number; games: number; friendGames: number; piecesToday: number; dailyCap: number }>('hwl_my_stats', {});
 
 // ── matchmaking queue ──
 export type QueueState = { queued: boolean; ticket: string | null; now: number; waiting: number; offer: { id: string; deadline: number; accept: boolean | null } | null; room: string | null } & Err;

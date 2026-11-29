@@ -66,3 +66,9 @@ next-env.d.ts
 
 # Google Play tester emails written by scripts/play/testers.sh (personal data, never in git).
 /scripts/play/out/
+
+# metrics dashboard (scripts/dashboard): data and builds live in ~/.local/share/puzzlthink-dashboard; never commit them
+/dashboard/data.json
+/dashboard/site/
+raw.json
+history.json

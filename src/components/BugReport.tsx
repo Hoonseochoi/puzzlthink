@@ -53,10 +53,20 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/play', id: 'sudoku', label: 'sudoku' },
 ];
 const CATEGORIES = ['bug', 'rule', 'display', 'online', 'other'] as const;
+/** `flag`: an appeal from a result the anti-cheat checks did not count (opened from FlagNotice, never offered in the list otherwise). */
+export type BugCategory = (typeof CATEGORIES)[number] | 'flag';
 // Web3Forms relays the report to the address the key was created for (contact@puzzlthink.com).
 const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '';
 
-type Status = 'idle' | 'sending' | 'sent' | 'failed';
+type Status = 'idle' | 'sending' | 'sent' | 'failed' | 'limited';
+
+/** The game a report is about: its bug-report id and its name as shown to the player. */
+export type BugReportGame = { id: string; name: string };
+/**
+ * Fields filled in before the dialog opens. `facts`: lines about the run (ids, time, reason) sent below the player's
+ * comment; with facts the comment may be left empty.
+ */
+export type BugReportPrefill = { category?: BugCategory; facts?: string };
 
 /**
  * "오류 제보" button for a game's top bar (solo games and friend rooms). Reports are stored in
@@ -71,21 +81,46 @@ export default function BugReport({ dark = true }: { dark?: boolean }) {
 function BugReportButton({ game, dark }: { game: (typeof GAMES)[number]; dark: boolean }) {
   const t = useTranslations('BugReport');
   const tc = useTranslations('Common');
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" data-focus-hide onClick={() => setOpen(true)} aria-label={t('button')} title={t('button')}
+        className={dark
+          ? 'inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-extrabold text-white/80 transition hover:bg-white/10'
+          : 'inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/70 px-3 py-2 text-xs font-extrabold text-black/70 transition hover:bg-white'}>
+        <Bug size={14} /><span className="hidden sm:inline">{t('button')}</span>
+      </button>
+      <BugReportDialog open={open} game={{ id: game.id, name: tc(game.label) }} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+/**
+ * The report form, as a dialog. Stays mounted while closed so a half-written report survives closing it; after a
+ * report is sent, closing it resets the form. `onSent` runs once the report is stored or mailed.
+ */
+export function BugReportDialog({ open, game, prefill, onClose, onSent }: {
+  open: boolean; game: BugReportGame; prefill?: BugReportPrefill; onClose: () => void; onSent?: () => void;
+}) {
+  const t = useTranslations('BugReport');
   const locale = useLocale();
   const { user, nickname } = useAuth();
-  const [open, setOpen] = useState(false);
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('bug');
+  const initial: BugCategory = prefill?.category ?? 'bug';
+  const facts = prefill?.facts?.trim() || '';
+  const appeal = initial === 'flag';
+  const [category, setCategory] = useState<BugCategory>(initial);
   const [message, setMessage] = useState('');
   const [trap, setTrap] = useState(''); // honeypot: bots fill every field
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
-  const gameName = tc(game.label);
+  const gameName = game.name;
 
-  const close = () => { setOpen(false); if (status === 'sent') { setStatus('idle'); setMessage(''); setCategory('bug'); } };
+  const close = () => { onClose(); if (status === 'sent') { setStatus('idle'); setMessage(''); setCategory(initial); } };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (message.trim().length < 5) { setError(t('tooShort')); return; }
+    // With the run's facts attached the comment is optional; otherwise it needs a few words.
+    if (!facts && message.trim().length < 5) { setError(t('tooShort')); return; }
     setError('');
     if (trap) { setStatus('sent'); return; }
     setStatus('sending');
@@ -96,11 +131,14 @@ function BugReportButton({ game, dark }: { game: (typeof GAMES)[number]; dark: b
     if (!user) return;
     const account = { nickname: nickname?.trim() || '', email: user.email || '' };
     const contact = account.email;
+    const body = [message.trim(), facts && `---\n${facts}`].filter(Boolean).join('\n\n');
 
-    const stored = getSupabase()?.rpc('submit_bug_report', {
-      p_game: game.id, p_category: category, p_message: message.trim(), p_contact_email: contact || null,
+    // Stored first: over the per-member limit (rate_limited) nothing is sent, not even the mail copy.
+    const stored = await (getSupabase()?.rpc('submit_bug_report', {
+      p_game: game.id, p_category: category, p_message: body, p_contact_email: contact || null,
       p_page_url: page, p_user_agent: ua, p_screen: screen, p_locale: locale,
-    }).then(({ data, error: e2 }) => !e2 && data === true, () => false) ?? Promise.resolve(false);
+    }).then(({ data, error: e2 }) => (e2?.message?.includes('rate_limited') ? 'limited' : !e2 && data === true), () => false) ?? Promise.resolve(false));
+    if (stored === 'limited') { setStatus('limited'); return; }
 
     const mailed = WEB3FORMS_KEY
       ? fetch('https://api.web3forms.com/submit', {
@@ -108,12 +146,13 @@ function BugReportButton({ game, dark }: { game: (typeof GAMES)[number]; dark: b
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject: `[PUZZLTHINK 오류 제보] ${gameName} · ${t(`cat_${category}`)}`,
+          subject: category === 'flag' ? `[PUZZLTHINK 기록 미인정 이의] ${gameName}` : `[PUZZLTHINK 오류 제보] ${gameName} · ${t(`cat_${category}`)}`,
           from_name: 'PUZZLTHINK 오류 제보',
           ...(contact ? { email: contact } : {}),
           게임: `${gameName} (${game.id})`,
           분류: t(`cat_${category}`),
-          내용: message.trim(),
+          내용: message.trim() || '(없음)',
+          ...(facts ? { '기록 정보': facts } : {}),
           페이지: page,
           브라우저: ua,
           화면: screen,
@@ -125,75 +164,77 @@ function BugReportButton({ game, dark }: { game: (typeof GAMES)[number]; dark: b
       }).then((r) => r.json()).then((r) => Boolean(r?.success), () => false)
       : Promise.resolve(false);
 
-    const [ok1, ok2] = await Promise.all([stored, mailed]);
-    setStatus(ok1 || ok2 ? 'sent' : 'failed');
+    const ok2 = await mailed;
+    setStatus(stored || ok2 ? 'sent' : 'failed');
+    if (stored || ok2) onSent?.();
   };
 
-  return (
-    <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={t('button')} title={t('button')}
-        className={dark
-          ? 'inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-extrabold text-white/80 transition hover:bg-white/10'
-          : 'inline-flex items-center gap-1.5 rounded-full border border-black/10 bg-white/70 px-3 py-2 text-xs font-extrabold text-black/70 transition hover:bg-white'}>
-        <Bug size={14} /><span className="hidden sm:inline">{t('button')}</span>
-      </button>
-      {open && createPortal(
-        <div className="fixed inset-0 z-[95] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="bug-report-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
-          <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-[22px] border border-black/10 bg-[#f9f7f1] p-5 text-[#17201e] shadow-2xl sm:p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="bug-report-title" className="flex items-center gap-2 text-lg font-black"><Bug size={18} className="text-[#ff6b4a]" />{t('title')}</h2>
-                <p className="mt-1 text-xs text-black/55">{t('desc', { game: gameName })}</p>
-              </div>
-              <button type="button" onClick={close} aria-label={t('close')} className="text-black/40 hover:text-black"><X size={18} /></button>
-            </div>
-
-            {!user ? (
-              <div className="mt-5 space-y-3">
-                <p className="break-keep text-sm font-bold leading-6 text-black/70">{t('signInFirst')}</p>
-                <AuthButton full source="other" />
-              </div>
-            ) : status === 'sent' ? (
-              <div className="mt-6 flex flex-col items-center gap-3 py-6 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#12a594] text-white"><Check size={22} /></span>
-                <p className="text-sm font-bold">{t('sent')}</p>
-                <button type="button" onClick={close} className="mt-2 rounded-full bg-[#17201e] px-5 py-2.5 text-xs font-bold text-white">{t('close')}</button>
-              </div>
-            ) : (
-              <form onSubmit={submit} className="mt-4 space-y-4">
-                <fieldset>
-                  <legend className="text-xs font-bold text-black/60">{t('category')}</legend>
-                  <div className="mt-2 grid gap-1.5">
-                    {CATEGORIES.map((c) => (
-                      <label key={c} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${category === c ? 'border-[#17201e] bg-white' : 'border-black/10 text-black/60 hover:bg-white/60'}`}>
-                        <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} className="accent-[#17201e]" />
-                        {t(`cat_${c}`)}
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="block">
-                  <span className="text-xs font-bold text-black/60">{t('message')}</span>
-                  <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={4000} rows={4} required placeholder={t('messagePlaceholder')}
-                    className="mt-2 w-full resize-y rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#17201e]" />
-                </label>
-                <p className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-bold leading-5 text-black/70">
-                  {t('withAccount')}
-                  <span className="block break-all text-[11px] font-normal text-black/45">{[nickname?.trim(), user?.email].filter(Boolean).join(' · ')}</span>
-                  <span className="block text-[11px] font-normal text-black/45">{t('withAccountHint')}</span>
-                </p>
-                <input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} className="hidden" aria-hidden />
-                <p className="text-[11px] text-black/40">{t('attached')}</p>
-                {(error || status === 'failed') && <p className="rounded-xl bg-[#fff0eb] px-3 py-2 text-xs font-bold text-[#c2410c]">{error || t('failed')}</p>}
-                <button type="submit" disabled={status === 'sending'} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#17201e] py-3 text-sm font-black text-white disabled:opacity-60">
-                  {status === 'sending' ? <><Loader2 size={15} className="animate-spin" />{t('sending')}</> : t('send')}
-                </button>
-              </form>
-            )}
+  if (!open) return null;
+  return createPortal(
+    <div className="fixed inset-0 z-[95] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="bug-report-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-[22px] border border-black/10 bg-[#f9f7f1] p-5 text-[#17201e] shadow-2xl sm:p-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 id="bug-report-title" className="flex items-center gap-2 text-lg font-black"><Bug size={18} className="text-[#ff6b4a]" />{t('title')}</h2>
+            <p className="mt-1 break-keep text-xs text-black/55">{t(appeal ? 'flagDesc' : 'desc', { game: gameName })}</p>
           </div>
-        </div>,
-        document.body,
-      )}
-    </>
+          <button type="button" onClick={close} aria-label={t('close')} className="text-black/40 hover:text-black"><X size={18} /></button>
+        </div>
+
+        {!user ? (
+          <div className="mt-5 space-y-3">
+            <p className="break-keep text-sm font-bold leading-6 text-black/70">{t('signInFirst')}</p>
+            <AuthButton full source="other" />
+          </div>
+        ) : status === 'sent' ? (
+          <div className="mt-6 flex flex-col items-center gap-3 py-6 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#12a594] text-white"><Check size={22} /></span>
+            <p className="break-keep text-sm font-bold" data-testid="bug-report-sent">{t(category === 'flag' ? 'sentFlag' : 'sent')}</p>
+            <button type="button" onClick={close} className="mt-2 rounded-full bg-[#17201e] px-5 py-2.5 text-xs font-bold text-white">{t('close')}</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mt-4 space-y-4">
+            {appeal ? (
+              <p className="flex items-center gap-2 rounded-xl border border-[#17201e] bg-white px-3 py-2 text-xs font-bold">
+                <input type="radio" checked readOnly className="accent-[#17201e]" aria-hidden />{t('cat_flag')}
+              </p>
+            ) : <fieldset>
+              <legend className="text-xs font-bold text-black/60">{t('category')}</legend>
+              <div className="mt-2 grid gap-1.5">
+                {CATEGORIES.map((c) => (
+                  <label key={c} className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-bold ${category === c ? 'border-[#17201e] bg-white' : 'border-black/10 text-black/60 hover:bg-white/60'}`}>
+                    <input type="radio" name="category" value={c} checked={category === c} onChange={() => setCategory(c)} className="accent-[#17201e]" />
+                    {t(`cat_${c}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>}
+            <label className="block">
+              <span className="text-xs font-bold text-black/60">{t('message')}</span>
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={facts ? 3000 : 4000} rows={facts ? 3 : 4} required={!facts} placeholder={t(facts ? 'flagPlaceholder' : 'messagePlaceholder')}
+                className="mt-2 w-full resize-y rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#17201e]" />
+            </label>
+            {facts && (
+              <div>
+                <p className="text-xs font-bold text-black/60">{t('factsLabel')}</p>
+                <pre className="mt-2 whitespace-pre-wrap break-all rounded-xl border border-black/10 bg-[#efece3] px-3 py-2.5 font-mono text-[11px] leading-5 text-black/65" data-testid="bug-report-facts">{facts}</pre>
+              </div>
+            )}
+            <p className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-xs font-bold leading-5 text-black/70">
+              {t('withAccount')}
+              <span className="block break-all text-[11px] font-normal text-black/45">{[nickname?.trim(), user?.email].filter(Boolean).join(' · ')}</span>
+              <span className="block text-[11px] font-normal text-black/45">{t('withAccountHint')}</span>
+            </p>
+            <input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} className="hidden" aria-hidden />
+            <p className="text-[11px] text-black/40">{t('attached')}</p>
+            {(error || status === 'failed' || status === 'limited') && <p className="rounded-xl bg-[#fff0eb] px-3 py-2 text-xs font-bold text-[#c2410c]">{error || t(status === 'limited' ? 'limited' : 'failed')}</p>}
+            <button type="submit" disabled={status === 'sending'} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#17201e] py-3 text-sm font-black text-white disabled:opacity-60">
+              {status === 'sending' ? <><Loader2 size={15} className="animate-spin" />{t('sending')}</> : t('send')}
+            </button>
+          </form>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }

@@ -4,14 +4,16 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3, Eye, Flag, Info, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, HEADING, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, timer } from '@/components/ui/gameUi';
 import HomeButton from '@/components/ui/HomeButton';
 import { type GyulCard, type Hap, allHaps, dealGyulCards, hapKey, isHap, remainingHaps } from '@/lib/gyulhap';
 import { reportGame } from '@/lib/stats';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { GyulBoard, GyulFound, GyulScore } from './GyulhapParts';
+import { useFocusPlay } from '@/components/focus/focusStore';
 
 const ACCENT = '#ffcf3f';
 type Mode = 'challenge10' | 'challenge5' | 'practice';
@@ -39,6 +41,8 @@ export default function GyulhapGame() {
   const [startedAt, setStartedAt] = useState(() => Date.now());
   const [endsAt, setEndsAt] = useState(() => DURATION[readMode()] ? Date.now() + DURATION[readMode()] : 0);
   const [finished, setFinished] = useState(false);
+  // 전체 모드 while a game is on; leaving a timed challenge drops it unrecorded (src/components/focus).
+  useFocusPlay(!finished, !finished && mode !== 'practice' ? 'run' : false);
   const [now, setNow] = useState(() => Date.now());
   const reported = useRef(false);
   const [voided, setVoided] = useState(false); // left the board too often: this run isn't ranked
@@ -103,7 +107,7 @@ export default function GyulhapGame() {
     <div className={SHELL} style={{ ...accentVars(ACCENT, '#17120a'), backgroundImage: fog('255, 207, 63') }}>
       <BoardExitToast warn={exitWarn} />
       <GameHeader backHref="/gyulhap" backLabel="PUZZLTHINK" title={t('title')} titleClass="font-black" subtitle={t('subtitle')}>
-        <BugReport /><LanguageSwitcher compact dark />
+        <GameUpdates game="gyulhap" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
       <main className={MAIN}>
         <section className={STAGE}>
@@ -126,14 +130,14 @@ export default function GyulhapGame() {
               <button type="button" title={t('tooltips.gyeol')} onClick={callGyeol} className={`${BTN} py-3 text-sm`}>{t('gyeol')}</button>
               {mode === 'practice' ? <button type="button" onClick={() => revealAnswers(false)} className={`${BTN} py-3 text-sm`}><Eye size={14} />{t('answerCheck')}</button> : <button type="button" onClick={() => revealAnswers(true)} className={`${BTN} py-3 text-sm text-[#ffb2aa]`}><Flag size={14} />{t('giveUp')}</button>}
             </div> : finished ? <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={restart} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('again')}</button></div> : null}
-            {mode !== 'practice' && (finished ? voided && <BoardExitRule voided /> : <BoardExitRule />)}
+            {mode !== 'practice' && (finished ? voided && <VoidedNotice game="gyulhap" nameKey="gyulhap" facts={{ mode, score, rounds: round }} /> : <BoardExitRule />)}
           </div>
         </section>
         <aside className="flex flex-col gap-4">
           {!finished && <GyulFound cards={cards} found={found} title={t('foundTitle')} empty={t('foundEmpty')} className="hidden lg:block" />}
           <section className={PANEL}><p className={PANEL_TITLE}>{t('session')}</p><div className="mt-3 grid grid-cols-3 gap-2 text-center"><div><p className="text-[10px] text-white/40">{t('score')}</p><b className="font-mono text-xl text-(--accent)">{score}</b></div><div><p className="text-[10px] text-white/40">{t('boards')}</p><b className="font-mono text-xl">{round}</b></div><div><p className="text-[10px] text-white/40">{t('foundLabel')}</p><b className="font-mono text-xl">{found.length}</b></div></div></section>
           <section className={PANEL}><p className="flex items-center gap-1.5 text-[10px] font-black tracking-[.16em] text-white/35"><Info size={12} />{t('tooltipsTitle')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(t.raw('tips') as string[]).map((tip) => <li key={tip} className="flex gap-2"><Sparkles size={12} className="mt-1 shrink-0 text-(--accent)" /><span>{tip}</span></li>)}</ul></section>
-          <section className={NOTE}><p className={PANEL_TITLE}>{t('quickRules')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(t.raw('quickSolo') as string[]).map((rule) => <li key={rule}>· {rule}</li>)}</ul></section>
+          <section data-focus-hide className={NOTE}><p className={PANEL_TITLE}>{t('quickRules')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(t.raw('quickSolo') as string[]).map((rule) => <li key={rule}>· {rule}</li>)}</ul></section>
         </aside>
       </main>
     </div>

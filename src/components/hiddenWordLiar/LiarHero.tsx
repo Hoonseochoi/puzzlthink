@@ -43,6 +43,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
   const q = useLiarQueue();
   const [rows, setRows] = useState<LiarRankRow[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [limited, setLimited] = useState(false); // made too many friend rooms this hour
   useEffect(() => { void liarRanking(3).then((r) => setRows(r ?? [])); }, []);
   // 공개방: people waiting in the queue and games being played now, refreshed while the page is visible.
   const [stats, setStats] = useState<{ waiting: number; rooms: number; open?: LiarOpenRoom[] } | null>(null);
@@ -64,6 +65,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
     setBusy(true);
     const res = await createLiarRoom(name);
     setBusy(false);
+    setLimited(res?.error === 'rate');
     if (!res?.code) return;
     onOpen?.();
     router.push(`/hidden-word-liar/room/${res.code}`);
@@ -111,7 +113,8 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
                 <span className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full text-[9px] text-black/70" style={{ background: MEDAL[i] }}>{i + 1}</span>
                 <StoneAvatar name={e.nickname} size={16} />
                 <span className="min-w-0 max-w-[110px] truncate">{e.nickname}</span>
-                <span className="shrink-0 font-bold text-white/70">{en ? `${e.liar_wins} liar · ${e.citizen_wins} player` : `라이어 ${e.liar_wins}승 · 플레이어 ${e.citizen_wins}승`}</span>
+                <span className="shrink-0 text-[#ffd36e]">{en ? `${e.points} pts` : `${e.points}점`}</span>
+                <span className="min-w-0 truncate font-bold text-white/60">{en ? `${e.liar_wins} liar · ${e.citizen_wins} player` : `라이어 ${e.liar_wins}승 · 플레이어 ${e.citizen_wins}승`}</span>
               </span>
             ))}
           </div>
@@ -127,6 +130,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
             {busy ? <Loader2 size={14} className="animate-spin" /> : KAKAO_ICON}<span className="truncate">{en ? 'Play with friends' : '친구랑 하기'}</span>
           </button>
         </div>
+        {limited && <p className="mt-1.5 break-keep text-[10.5px] font-black leading-[14px] text-[#ffe0d6]">{t.rate}</p>}
         {queued && (
           <p className="mt-1.5 break-keep text-[10.5px] font-bold leading-[14px] text-white/80">
             {en ? 'Play anything meanwhile: a popup calls you when enough players gather. ' : '다른 게임 하고 있어도 돼요. 인원이 모이면 팝업으로 알려 드려요. '}

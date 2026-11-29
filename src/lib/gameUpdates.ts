@@ -1,4 +1,4 @@
-import { BellRing, Bot, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -38,6 +38,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hidden_word_liar: {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '나간 사람 때문에 기다리지 않아요', desc: '앱을 닫거나 연결이 25초 넘게 끊긴 사람은 토론·투표·검거 결정에서 기다리지 않아요. 남은 사람이 모두 고르면 바로 넘어가요. 그 사람 차례는 평소처럼 시간 초과로 넘어가고, 끝까지 돌아오지 않으면 그 판 결과·피스는 없어요. 한 판 더도 자리에 있는 사람만 세요.' },
+        en: { title: 'No more waiting for players who left', desc: 'A player who closed the app or has been disconnected for over 25 s is no longer waited for in talk, votes or the arrest decision: once everyone still here has chosen, the game moves on. Their turn times out as usual, and if they never come back they get no result or pieces. Play again counts only the players who are here.' },
+      },
+      {
+        date: '11/29', icon: Trophy,
+        ko: { title: '공개방 랭킹이 승점으로 바뀌었어요', desc: '라이어로 이기면 +3, 플레이어로 이기면 +1, 라이어로 지면 −1점(플레이어 패는 0점). 랭킹엔 승점이 크게, 그 아래 라이어 ○승 · 플레이어 ○승이 함께 나와요.' },
+        en: { title: 'Matchmaking ranking now uses points', desc: 'Liar win +3, player win +1, liar loss −1 (a player loss is 0). The board shows points, with liar and player wins underneath.' },
+      },
       {
         date: '11/28', icon: Wrench,
         ko: { title: '채팅이 항상 최신 메시지에 머물러요', desc: '새 메시지가 오거나, 내가 보내거나, 키보드를 열거나, 단계가 바뀌어도 채팅이 맨 아래 최신 메시지를 보여줘요. 위로 올려 지난 말을 읽는 중엔 그대로 두고 「새 메시지 ↓」를 누르면 바로 내려가요.' },
@@ -153,6 +163,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hidden_word_plus: {
     name: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '파티 방: 봉투 고르기에서 나간 사람을 기다리지 않아요', desc: '봉투를 고르는 중에 20초 넘게 연결이 끊긴 사람은 기다리지 않고 바로 시작해요. 그 사람 차례는 다른 차례처럼 시간 초과로 넘어가요.' },
+        en: { title: 'Party rooms: the envelope pick no longer waits for leavers', desc: 'Someone disconnected for over 20 s while picking envelopes is no longer waited for, so the match starts. Their turns time out like any other.' },
+      },
       {
         date: '11/28', icon: Users,
         ko: { title: '파티 방 6명까지 · 오픈 파티 방', desc: '파티 방에 6명까지 앉을 수 있고, 모두가 한 번씩만 출제해요(6명이면 6턴, 2라운드·2배 없음). 누구나 들어오는 오픈 파티 방도 앱에서 열 수 있고, 힌트와 답의 유사도는 서버가 계산해요.' },
@@ -448,6 +463,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   merge2048: {
     name: { ko: '2048', en: '2048' },
     items: [
+      {
+        date: '11/29', icon: Trophy,
+        ko: { title: '블록 아이콘은 판이 끝나 기록될 때 받아요', desc: '2048 이상 블록 아이콘은 블록을 만든 순간이 아니라, 그 판이 끝나(더 밀 곳이 없을 때) 기록되면 함께 들어와요. 챌린지 도전은 이어 하기를 해도 같은 판으로 기록돼요.' },
+        en: { title: 'Block icons arrive when the game is saved', desc: 'Icons for 2048 and up now come when the game that made the block ends (no moves left) and is saved, not the moment the block appears. A continued 챌린지 run still saves as one game.' },
+      },
+      {
+        date: '11/29', icon: Scale,
+        ko: { title: '공정한 랭킹: 너무 빠른 판은 빠져요', desc: '1초에 8번 넘게 미는 판처럼 사람이 할 수 없는 기록은 랭킹에서 빠져요. 4096 이상 블럭 아이콘은 그 블럭을 만든 판이 저장될 때 받아요.' },
+        en: { title: 'Fair ranking: runs too fast to be human are left out', desc: 'Runs no person could play (over 8 moves a second) no longer count. Block icons from 4096 up arrive when the run that made the block is saved.' },
+      },
       {
         date: '11/27', icon: Crown,
         ko: { title: '블록 아이콘이 단계마다 더 화려해지고, 1위 아이콘이 새로 바뀌었어요', desc: '큰 블록일수록 왕관·보석·빛살·테두리가 하나씩 더해져요. 랭킹 1위 아이콘은 모든 블록 색이 담긴 프리즘 왕관으로 사다리 맨 위에 섭니다.' },
@@ -794,7 +819,15 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
 
 // ---------------------------------------------------------------------------------------------
 // Notes for every game with friend and open rooms (changes to the shared room code). Newest first.
+// The room chat (src/components/RoomChat.tsx) is shared by every friend/open room, 히든 워드 and its expansion included.
+const ROOM_CHAT_NOTE: GameUpdate = {
+  date: '11/29', icon: MessageCircle,
+  ko: { title: '친구·오픈 대전: 채팅을 열어도 게임이 보여요', desc: '채팅이 화면 아래쪽 반만 차지하고, 키보드를 올리면 키보드 바로 위로 작아져 게임판이 위에 그대로 보여요. 맨 위 한 줄에 누구 차례·남은 시간·점수·마지막 수가 뜨고, 내 차례가 오면 「내 차례 — 게임으로」 버튼(진동 한 번)으로 바로 돌아가요. 치던 글은 그대로 남아요. PC·가로 화면에선 게임 옆에 붙어요.' },
+  en: { title: 'Friend and open matches: the game stays in view while you chat', desc: 'The chat takes only the lower part of the screen, and with the keyboard up it shrinks to sit right on the keyboard, so the board stays visible above it. A line at the top shows whose turn it is, the clock, the score and the last move; when your turn comes, "Your turn — back to the game" (one buzz) takes you straight back, keeping what you were typing. On PCs and phones on their side the chat sits beside the game.' },
+};
+
 const ROOM_NOTES: GameUpdate[] = [
+  ROOM_CHAT_NOTE,
   {
     date: '11/28', icon: BellRing,
     ko: { title: '오픈 대전: AI전 중인 사람에게 초대 보내기', desc: '오픈 대전 방장은 대기실에서 지금 그 게임 AI전을 하고 있는 사람들에게 초대를 보낼 수 있어요(1분에 한 번, 방마다 5번까지). 초대받은 사람 화면 위쪽에 작은 알림이 뜨고 「참가」로 바로 들어와요. 1분이 지나거나 방이 차면 사라지고, 「오늘은 초대 받지 않기」로 끌 수 있어요.' },
@@ -843,10 +876,36 @@ for (const [key, name] of Object.entries(ROOM_GAMES)) {
   // 'MM/DD' sorts by date; the sort is stable, so a game's own notes keep their order within a day.
   log.items = [...ROOM_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
+// 히든 워드 and its expansion keep their own logs (not in ROOM_GAMES); the room chat change reaches them too.
+for (const key of ['hidden_word', 'hidden_word_plus']) GAME_UPDATES[key]?.items.unshift(ROOM_CHAT_NOTE);
 for (const key of STONE_ICON_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...STONE_ICON_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
+
+// Games whose results the anti-cheat checks can leave uncounted (src/components/FlagNotice.tsx): the result now offers an appeal.
+const FLAG_APPEAL_NOTES: GameUpdate[] = [
+  {
+    date: '11/29', icon: ShieldCheck,
+    ko: { title: '기록 미인정이 오류라면 결과창에서 바로 제보할 수 있어요', desc: '치팅 감시 시스템에 걸려 기록이 인정되지 않았는데 직접 푸셨다면, 결과창의 「오류 제보하기」를 눌러 그대로 보내 주세요. 확인 후 기록을 돌려드려요.' },
+    en: { title: 'Record not counted by mistake? Report it right from the result', desc: 'If the anti-cheat check left your run uncounted but you played it yourself, tap "Report an error" on the result and send it. We\'ll check it and give the record back.' },
+  },
+];
+const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'starbattle', 'masyu', 'nonogram', 'proposition_go', 'gyulhap', 'hexagon', 'nemo_count', 'equation_signal', 'equation_tower'];
+for (const key of FLAG_APPEAL_GAMES) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.
+const FOCUS_NOTES: GameUpdate[] = [
+  {
+    date: '11/29', icon: Maximize2,
+    ko: { title: '게임을 시작하면 전체 모드 · 실수로 나가기 방지', desc: '게임이 시작되면 게임판만 크게 보이는 전체 모드가 돼요(아래 「축소」로 일반 화면, 왼쪽 「전체 모드」로 다시). 뒤로 가기는 먼저 전체 모드를 끄고, 진행 중인 게임은 나가기 전에 한 번 물어봐요.' },
+    en: { title: 'Full mode when a game starts · no accidental exits', desc: 'A game now opens in full mode with just the board (Shrink at the bottom for the normal page, Full mode on the left edge to go back). Back leaves full mode first, and leaving a game in progress asks first.' },
+  },
+];
+for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.
 const LOG_KEY: Record<string, string> = { blackWhite2: 'black_white_2', nineMensMorris: 'nine_mens_morris' };
