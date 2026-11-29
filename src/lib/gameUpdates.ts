@@ -1,4 +1,4 @@
-import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -448,6 +448,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '11/29', icon: Save,
+        ko: { title: '챌린지를 저장하고 이어서 풀 수 있어요', desc: '풀던 중에 다른 앱으로 가거나 화면을 끄면 시간이 멈추고 판이 저장돼요. 다시 들어와 「이어하기」를 누르면 멈춘 시간부터 계속돼요. 화면을 벗어났다고 기록이 인정되지 않는 규칙은 없앴어요.' },
+        en: { title: 'Save a challenge and pick it up later', desc: 'Leave for another app or turn the screen off mid-board and the clock stops with your board saved. Come back and tap Resume to carry on from where the clock stopped. Leaving the board no longer voids a record.' },
+      },
       {
         date: '11/29', icon: ShieldCheck,
         ko: { title: '챌린지 기록 검사가 더 꼼꼼해졌어요', desc: '새로운 맵·맵 뺏기 기록은 이제 수를 둔 간격까지 확인해요. 직접 푼 판은 전처럼 그대로 인정돼요. 잘못 걸렸다면 결과 화면의 「오류 제보하기」로 알려 주세요.' },

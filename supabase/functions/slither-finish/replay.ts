@@ -1,10 +1,7 @@
 // Server replay of a 슬리더링크 challenge run: rebuilds the board from its seed and plays the browser's moves on it.
 import { generatePuzzle, hintEdges, isSolved } from './slitherlink.ts';
 
-/** The rule that voids a clear (under TRUSTED_MS only). */
-export const AWAY_LIMIT = 3; // left the board (another tab or app) this many times, each for AWAY_MIN_MS or longer
-export const AWAY_MIN_MS = 2_000;
-export const TRUSTED_MS = 20 * 60_000; // a run this long is never voided for leaving the board
+// Leaving the board no longer voids a clear (11/29): leaving pauses the run and its clock, and the player can resume it.
 // Challenge run validation: a clear whose moves were not played out over the run the way a person plays is not counted
 // (flag 'fast' or 'pace', shown with the 치팅 감시 notice and its appeal). Measured on the 3,000 clears since 11/21:
 export const FLOOR_MS = 50_000; // 'fast': fastest clear on record 70.8 s
@@ -40,6 +37,7 @@ export type Signals = {
   suspects: ('few_erases' | 'no_marks' | 'too_fast' | 'mark_burst' | 'wipe_clean' | 'clean_streak')[];
 };
 export type Pace = { inputs: number; endGap: number; perSec: number; taps: number; cv: number | null; burst: number; why: 'no_time' | 'late_time' | 'end_gap' | 'few' | 'rate' | 'burst' | 'even' | null };
+/** 'left_board' is only on runs before 12/15 (the away rule). */
 export type Flag = 'left_board' | 'fast' | 'pace';
 export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: Flag | null; signals: Signals & { pace: Pace } };
 
@@ -69,9 +67,9 @@ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInt
 
 /**
  * `steps`: `{ c: [[edge, 0|1|2], …] }` for a move, `{ h: [r, c] }` for a hint, each with an optional `t` (ms since the start, client clock).
- * `tookMs`: run time measured on the server. `awayCount`: times the player left the board for AWAY_MIN_MS or longer.
+ * `tookMs`: run time measured on the server (the time the board was open; pauses are left out, as in each step's `t`).
  */
-export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number, awayCount = 0): Check {
+export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number): Check {
   const puzzle = generatePuzzle(dots, seed);
   const marks = new Array<number>(puzzle.solution.length).fill(0);
   const locked = new Set<number>();
@@ -127,8 +125,7 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   const pace = paceOf(times, tookMs);
   const flag: Flag | null = !cleared ? null
     : tookMs < FLOOR_MS ? 'fast'
-    : pace.why ? 'pace'
-    : tookMs < TRUSTED_MS && awayCount >= AWAY_LIMIT ? 'left_board' : null;
+    : pace.why ? 'pace' : null;
   const share = (n: number) => Math.round((n / Math.max(1, loopLen)) * 100) / 100;
   const cleanShare = share(bestClean), cleanAfterWipe = wipes ? share(bestAfterWipe) : null;
   const suspects: Signals['suspects'] = [];
