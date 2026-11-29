@@ -5,13 +5,14 @@
 // out every grade and slot; an unseen ending comes without its id or title, so nothing here can spoil one.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, LogIn, Search, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowRight, LogIn, MessageSquareQuote, Search, Sparkles, Trophy, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { DETECTIVE_TIERS } from '@/components/DetectiveIcons';
 import { EPISODE } from '@/lib/missingStudy/episode1';
 import { dropLayer, pushLayer } from '@/lib/backStack';
+import { ReviewSheet } from './Reviews';
 import { type EndingSlot, type Grade, type GradeNeed, type MsCollection, type MsGrade, type MsRecords, clock, msRecords } from '@/lib/missingStudy/client';
 
 export const GRADE_LOOK: Record<Grade, { fill: string; ring: string; ink: string; glow: string }> = {
@@ -98,6 +99,7 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
   const ti = useTranslations('Icons');
   const { signIn } = useAuth();
   const col = rec?.collection ?? EMPTY;
+  const [review, setReview] = useState(false);
   return (
     <div className="text-[#f3e7d0]">
       <div className="flex items-baseline justify-between">
@@ -139,7 +141,12 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
         })}
         <Link href="/icons" className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label={t('allIcons')}><ArrowRight size={15} /></Link>
       </div>
-      {rec?.member && rec.runs > 0 && <p className="mt-2 text-right text-[10.5px] font-bold text-white/40">{t('runs', { n: rec.runs })}</p>}
+      {rec?.member && rec.runs > 0 && <div className="mt-2 flex items-center justify-between gap-2">
+        {/* the review asked for at the ending, reachable again */}
+        <button type="button" onClick={() => setReview(true)} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[11.5px] font-black text-[#ffd98a]"><MessageSquareQuote size={13} />{t('review')}</button>
+        <p className="text-[10.5px] font-bold text-white/40">{t('runs', { n: rec.runs })}</p>
+      </div>}
+      {review && <ReviewSheet onClose={() => setReview(false)} />}
     </div>
   );
 }

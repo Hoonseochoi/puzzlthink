@@ -15,7 +15,7 @@ export function useSupportUrl() {
   return useLocale() === 'en' ? SUPPORT_URL_EN : SUPPORT_URL;
 }
 
-type SupportPlace = 'footer' | 'result' | 'hall' | 'open_rank' | 'hard_clear' | 'banner' | 'header' | 'cover_records' | 'cover_icons' | 'puzzle_crime';
+type SupportPlace = 'footer' | 'result' | 'hall' | 'open_rank' | 'hard_clear' | 'banner' | 'header' | 'cover_records' | 'cover_icons' | 'puzzle_crime' | 'puzzle_crime_review';
 /** Counts clicks by place and page so we can measure whether each quiet link is useful. */
 export function trackSupportClick(place: SupportPlace = 'footer') {
   try {

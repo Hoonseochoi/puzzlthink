@@ -18,6 +18,7 @@ import { CodeLock, type LockFeedback } from './Locks';
 import { EndingShelf, GRADE_NEED, GradeSeal, gradeLine } from './Records';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
+import { ResultReview } from './Reviews';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -529,7 +530,7 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
   useEffect(() => { if (member && earned.length) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
-      <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
+      <div className="w-full max-w-[400px] shrink-0 overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
         <div className="relative h-40 overflow-hidden"><Pic src={SCENE['seaside-banner']} fallback={<SeasideArt dim={result.ending !== 'true'} />} eager className="absolute inset-0 h-full w-full object-cover" style={result.ending !== 'true' ? { filter: 'brightness(.6) saturate(.6)' } : undefined} />
           <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', color: result.ending === 'true' || result.ending === 'normal' ? '#b8292c' : '#4a2a26', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'true' || result.ending === 'normal' ? '사건 종결' : '미제'}</span>
           {g && <span className="absolute bottom-3 left-4 flex items-end gap-2"><GradeSeal grade={g.grade} size={62} stamp /><span className="mb-1 rounded-full bg-[#140f0b]/75 px-2 py-0.5 text-[10px] font-black tracking-[0.2em] text-[#ffd98a]">탐정 등급</span></span>}
@@ -567,6 +568,8 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
           {member && !result.ranked && <p className="mt-3 text-center text-[12px] font-bold text-[#2b2118]/55">랭킹에는 처음 푼 기록만 올라가요.</p>}
         </div>
       </div>
+      {/* 후기: stars and a short review (the sheet opens once by itself), with the coffee button; never blocks the card */}
+      <ResultReview />
       {/* 한 번 더: a nudge toward the endings not seen yet */}
       {result.ending !== 'true' && <div className="mt-4 w-full max-w-[400px] rounded-[22px] bg-[#231a14] p-4 text-center ring-1 ring-[#e0a43a]/40">
         <p className="text-[15px] font-black">{member && unseen ? <>아직 못 본 엔딩 <span className="text-[#ffd98a]">{unseen}개</span></> : '다른 결말도 있어요'}</p>
