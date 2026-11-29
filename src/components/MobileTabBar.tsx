@@ -52,7 +52,7 @@ export default function MobileTabBar() {
 }
 
 /**
- * The ORIGINAL tab: a small dark holo card (a gold-to-violet "O" with a spark) that a glint crosses every few seconds, and a condensed
+ * The ORIGINAL tab: a small dark holo card (the PUZZLTHINK mark in gold-to-violet holo) that a glint crosses every few seconds, and a condensed
  * ORIGINAL wordmark under it in deep violet (readable on the cream bar). Selected, the card lifts and glows and a holo bar sits on top.
  * The glint stops under prefers-reduced-motion (globals.css).
  */
@@ -65,8 +65,10 @@ function OriginalTab({ on, label, aria }: { on: boolean; label: string; aria: st
           <defs>
             <linearGradient id="tab-orig-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe29a" /><stop offset=".45" stopColor="#ffb3dc" /><stop offset=".75" stopColor="#a9d8ff" /><stop offset="1" stopColor="#b49cff" /></linearGradient>
           </defs>
-          <circle cx="15" cy="10.5" r="5.6" fill="none" stroke="url(#tab-orig-g)" strokeWidth="2.6" />
-          <path d="M24.2 3.2 L25 5.2 L27 6 L25 6.8 L24.2 8.8 L23.4 6.8 L21.4 6 L23.4 5.2 Z" fill="#ffe29a" />
+          {/* the PUZZLTHINK mark (a round face with two tilted eyes, as in /icons/icon-192.png) in the holo colours */}
+          <circle cx="15" cy="10.5" r="7.4" fill="url(#tab-orig-g)" />
+          <rect x="14.6" y="6.4" width="2.1" height="4.1" rx="1.05" transform="rotate(-24 15.65 8.45)" fill="#1a0f3a" />
+          <rect x="18.35" y="5.95" width="2.1" height="4.1" rx="1.05" transform="rotate(-24 19.4 8)" fill="#1a0f3a" />
         </svg>
         <i className="tab-glint pointer-events-none absolute inset-y-0 -left-4 w-3 bg-white/70 blur-[1px]" />
       </span>
