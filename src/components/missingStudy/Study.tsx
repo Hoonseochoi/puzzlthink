@@ -250,18 +250,23 @@ function Rug(p: ZoomProps) {
   </>;
 }
 
+const CAL_TIP = 'puzzlthink:missing-study:cal-tip';
 function Calendar({ onJune }: { onJune: () => void }) {
   const [m, setM] = useState(11);
+  // the first time the calendar is opened, its corner curls and says it can be turned
+  const [firstVisit] = useState(() => { try { return !localStorage.getItem(CAL_TIP); } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem(CAL_TIP, '1'); } catch { /* no storage */ } }, []);
+  const [turned, setTurned] = useState(false);
   useEffect(() => { if (m === 6) onJune(); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
   const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시 · 해경 2시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
   const first = new Date(2026, m - 1, 1).getDay(), days = new Date(2026, m, 0).getDate();
-  const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); play('flip'); };
+  const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); setTurned(true); play('flip'); };
   return <>
     <div className="overflow-hidden rounded-2xl bg-[#f6efe2] text-[#2b2118] shadow-inner">
       <div className="flex items-center justify-between bg-[#d0473f] px-2 py-1.5 text-white">
-        <button type="button" onClick={() => flip(-1)} className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/20" aria-label="이전 달"><ChevronLeft /></button>
+        <button type="button" onClick={() => flip(-1)} className="flex h-10 items-center gap-0.5 rounded-full pl-1 pr-2.5 text-[11.5px] font-black active:bg-white/20" aria-label="지난달"><ChevronLeft size={20} />지난달</button>
         <p key={m} className="ms-flip text-[18px] font-black">{m}월</p>
-        <button type="button" onClick={() => flip(1)} className="flex h-10 w-10 items-center justify-center rounded-full active:bg-white/20" aria-label="다음 달"><ChevronRight /></button>
+        <button type="button" onClick={() => flip(1)} className="flex h-10 items-center gap-0.5 rounded-full pl-2.5 pr-1 text-[11.5px] font-black active:bg-white/20" aria-label="다음 달">다음 달<ChevronRight size={20} /></button>
       </div>
       <div className="grid grid-cols-7 gap-px bg-[#e3d7c3] p-px text-center">
         {['일', '월', '화', '수', '목', '금', '토'].map((d) => <span key={d} className="bg-[#f6efe2] py-1 text-[10px] font-black text-[#2b2118]/50">{d}</span>)}
@@ -271,9 +276,16 @@ function Calendar({ onJune }: { onJune: () => void }) {
             {note && <span className="absolute inset-1 rounded-full border-2 border-[#d0473f]/70" />}{i + 1}</span>; })}
         {Array.from({ length: 42 - first - days }, (_, i) => <span key={`t${i}`} className="min-h-[38px] bg-[#f6efe2]" />)}
       </div>
-      <div className="min-h-[52px] space-y-0.5 px-3 py-2">{Object.entries(marks[m] ?? {}).map(([d, t]) => <p key={d} className="text-[13px] font-bold"><b className="mr-2 font-mono text-[#d0473f]">{m}/{d}</b>{t}</p>)}</div>
+      <div className="relative min-h-[52px] space-y-0.5 px-3 py-2 pr-24">{Object.entries(marks[m] ?? {}).map(([d, t]) => <p key={d} className="text-[13px] font-bold"><b className="mr-2 font-mono text-[#d0473f]">{m}/{d}</b>{t}</p>)}
+        {/* a page corner to lift: turns back a month */}
+        <button type="button" onClick={() => flip(-1)} aria-label="달력 넘겨 보기 (지난달)" className={`absolute bottom-0 right-0 h-16 w-24 ${firstVisit && !turned ? 'ms-curl' : ''}`}>
+          <span className="absolute bottom-0 right-0 h-0 w-0 border-b-[46px] border-l-[46px] border-b-[#d9ccb2] border-l-transparent drop-shadow-[-3px_-3px_3px_rgba(0,0,0,.18)]" />
+          <span className="absolute bottom-[5px] right-[50px] whitespace-nowrap rounded-full bg-[#d0473f] px-2 py-0.5 text-[10.5px] font-black text-white shadow">넘겨 보기</span>
+        </button>
+      </div>
     </div>
-    <Say>‹ › 로 달을 넘길 수 있다.</Say>
+    {firstVisit && !turned ? <p className="ms-fade-up mt-3 rounded-xl bg-[#f9f2e4] px-3.5 py-2.5 text-[13px] font-black text-[#2b2118] ring-2 ring-[#e0a43a]">달력은 넘겨 볼 수 있어요. 다른 달에도 표시가 있을지 몰라요.</p>
+      : <Say>‹ 지난달 · 다음 달 › 로, 또는 아래 모서리를 넘겨 달을 바꿀 수 있다.</Say>}
   </>;
 }
 
@@ -304,9 +316,14 @@ function Shelf(p: ZoomProps) {
     ) : (
       <div className="ms-fade-up mt-3 rounded-3xl bg-black/30 p-4 ring-1 ring-[#e0a43a]/30">
         <Pic src="evidence/prop-hollow-book.webp" className="mx-auto -mt-2 mb-1 block w-[62%] drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
-        <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">책 속이 파여 있고, 작은 금고가 들어 있다.<br />뚜껑에 작은 각인: <b className="text-[#ffd98a]">♥</b></p>
+        <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">책 속이 파여 있고, 작은 금고가 들어 있다.</p>
+        {/* the lid's engraving, large: the same mark is somewhere in the study */}
+        <div className="mx-auto mb-3 flex w-fit items-center gap-3 rounded-2xl bg-[linear-gradient(160deg,#c9a24a,#8a6a2a)] px-4 py-2.5 shadow-[inset_0_2px_0_rgba(255,255,255,.35),0_6px_14px_rgba(0,0,0,.4)] ring-1 ring-[#5a4416]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f6efe2] text-[30px] leading-none text-[#d0473f] shadow-[inset_0_2px_6px_rgba(0,0,0,.35)] [text-shadow:0_1px_0_rgba(255,255,255,.6)]">♥</span>
+          <span className="text-left text-[12px] font-black leading-snug text-[#2b2118]">뚜껑의 각인<br /><span className="font-bold text-[#2b2118]/70">이 표시를 어디서 봤더라?</span></span>
+        </div>
         <CodeLock spec={LOCK.lockbox} wrongs={p.wrongs('lockbox')} onSubmit={(code) => p.tryLock('lockbox', code)} />
-        <button type="button" onClick={() => p.onHint('lockbox')} className="mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
+        <button type="button" onClick={() => p.onHint('lockbox')} className={`mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a] ${p.wrongs('lockbox') >= 3 ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}>힌트 보기</button>
       </div>
     )}
   </>;

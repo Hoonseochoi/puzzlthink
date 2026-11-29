@@ -138,6 +138,8 @@ export type LocalSave = {
   tab?: 'study' | 'phone' | 'notebook';
   /** The report's picks (and the evidence attached) while the player is still choosing. */
   draft?: Partial<ReportAnswers> & { evidence?: Evidence };
+  /** Statement lines the player has seen on a 진술 screen (new ones get a badge on the suspect board). */
+  heard?: string[];
 };
 
 const KEY = 'puzzlthink:missing-study:ep1';

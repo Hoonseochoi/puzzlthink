@@ -19,12 +19,12 @@ const serverKind = (k: LockSpec['kind']) => (k === 'binairo' ? 'digits' : k === 
 // Sealed ??? cards: the sum of each pair's card numbers, the locks that open its listing, the numbered deduction card.
 const combos = sealedCombos(EPISODE, SECRET);
 
-const rows = EPISODE.locks.map((l) => `  (${q(SECRET.id)}, ${q(l.id)}, ${q(serverKind(l.kind))}, ${arr(SECRET.answers[l.id])}, ${arr(l.requires)}, ${j(SECRET.reveals[l.id])}, ${j(SECRET.hints[l.id])})`);
-rows.push(`  (${q(SECRET.id)}, 'report', 'report', array[]::text[], array['phone']::text[], '{}'::jsonb, ${j(SECRET.hints.report)})`);
+const rows = EPISODE.locks.map((l) => `  (${q(SECRET.id)}, ${q(l.id)}, ${q(serverKind(l.kind))}, ${arr(SECRET.answers[l.id])}, ${arr(l.requires)}, ${j(SECRET.reveals[l.id])}, ${j(SECRET.hints[l.id])}, ${l.freeHints ?? 0})`);
+rows.push(`  (${q(SECRET.id)}, 'report', 'report', array[]::text[], array['phone']::text[], '{}'::jsonb, ${j(SECRET.hints.report)}, 0)`);
 // hint-only row for the 결정적 증거 deduction (kind 'report': ms_try never takes a code for it)
-rows.push(`  (${q(SECRET.id)}, 'decisive', 'report', array[]::text[], array['forgery']::text[], '{}'::jsonb, ${j(SECRET.hints.decisive)})`);
+rows.push(`  (${q(SECRET.id)}, 'decisive', 'report', array[]::text[], array['forgery']::text[], '{}'::jsonb, ${j(SECRET.hints.decisive)}, 0)`);
 // hint-only row for the 진술 (statements)
-rows.push(`  (${q(SECRET.id)}, 'testimony', 'report', array[]::text[], array['door']::text[], '{}'::jsonb, ${j(SECRET.hints.testimony)})`);
+rows.push(`  (${q(SECRET.id)}, 'testimony', 'report', array[]::text[], array['door']::text[], '{}'::jsonb, ${j(SECRET.hints.testimony)}, 0)`);
 const ids = [...EPISODE.locks.map((l) => l.id), 'report', 'decisive', 'testimony'];
 
 const sql = [
@@ -34,9 +34,9 @@ const sql = [
   `insert into public.ms_episodes (id, start_tokens, key, endings, bonus_clues, public_clues, evidence, combos, statements, watch) values`,
   `  (${q(SECRET.id)}, ${EPISODE.startTokens}, ${j(SECRET.key)}, ${j(SECRET.endings)}, ${arr(SECRET.bonusClues)}, ${arr(EPISODE.clues.filter((c) => !c.bonus).map((c) => c.id))}, ${j(SECRET.evidence)}, ${j(combos)}, ${j(SECRET.statements)}, ${j(SECRET.watch)})`,
   `on conflict (id) do update set start_tokens = excluded.start_tokens, key = excluded.key, endings = excluded.endings, bonus_clues = excluded.bonus_clues, public_clues = excluded.public_clues, evidence = excluded.evidence, combos = excluded.combos, statements = excluded.statements, watch = excluded.watch;`,
-  `insert into public.ms_locks (episode, id, kind, answers, requires, reveal, hints) values`,
+  `insert into public.ms_locks (episode, id, kind, answers, requires, reveal, hints, free_tiers) values`,
   rows.join(',\n'),
-  `on conflict (episode, id) do update set kind = excluded.kind, answers = excluded.answers, requires = excluded.requires, reveal = excluded.reveal, hints = excluded.hints;`,
+  `on conflict (episode, id) do update set kind = excluded.kind, answers = excluded.answers, requires = excluded.requires, reveal = excluded.reveal, hints = excluded.hints, free_tiers = excluded.free_tiers;`,
   `-- rows for locks the episode no longer has`,
   `delete from public.ms_locks where episode = ${q(SECRET.id)} and not (id = any (${arr(ids)}));`,
   `commit;`,

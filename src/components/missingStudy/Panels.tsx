@@ -8,7 +8,7 @@ import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
-import { ClueFace, ClueTile } from './ClueCard';
+import { ClueFace, ClueTile, LetterLine } from './ClueCard';
 import { type Peek, Timeline } from './Timeline';
 import { SeasideArt, SceneBg } from './Scenes';
 import { Pic, SCENE } from './Art';
@@ -60,7 +60,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
       ) : (
         <div className="ms-letter w-full max-w-[360px] rounded-[6px] bg-[#fbf4e4] p-5 pr-16 font-serif text-[#3a2c22] shadow-[0_20px_50px_rgba(0,0,0,.5)] [background-image:repeating-linear-gradient(#fbf4e4_0_27px,#eadfc8_27px_28px)] relative">
           <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#c0483e]/70 px-2 py-2 text-center text-[10px] font-black leading-tight text-[#c0483e]/80">솔밭<br />11.12</span>
-          {L.body.map((l, i) => <p key={i} className="text-[15px] leading-[28px]">{l}</p>)}
+          {L.body.map((l, i) => <p key={i} className="text-[15px] leading-[28px]"><LetterLine text={l} /></p>)}
           <p className="mt-1 text-right text-[15px] leading-[28px]">— {L.from}</p>
           {L.ps && <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#8a3a2a]">추신. {L.ps}</p>}
           <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
@@ -75,7 +75,7 @@ export function DoorScene({ children }: { children: ReactNode }) {
   return (
     <div className="relative flex h-full flex-col items-center justify-center gap-3 overflow-y-auto px-5 py-4">
       <div className="pointer-events-none absolute inset-0"><Pic src={SCENE.door} eager className="h-full w-full object-cover opacity-70" /><div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,15,11,.2),rgba(20,15,11,.75)_55%,rgba(20,15,11,.95))]" /></div>
-      <div className="h-28 shrink-0" />
+      <div className="h-6 shrink-0 min-[700px]:h-28" />
       <div className="relative flex w-full flex-col items-center gap-3">{children}</div>
     </div>
   );
@@ -87,10 +87,12 @@ export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: 
 // 조합 by numbers: every card has a number; each deduction waits as a sealed ??? card numbered with the sum of the two
 // cards that open it. The combine bar adds the two picks up and only asks the server when the sum is an open ??? number,
 // so a wrong pair is caught here (no penalty, no guessing against the server). Deduction cards never combine again.
-export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk }: {
+export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk, heard = [] }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; sealed?: Sealed[]; onOpen: (id: string) => void;
   /** 진술 sheets reached so far; tapping a suspect on the board opens theirs. */
   statements?: StatementView[]; onTalk?: (who: CharId) => void;
+  /** Statement lines already seen: a sheet with others gets a "새 진술" badge. */
+  heard?: string[];
   /** 타임라인: which deduction conclusions are uncovered, and paying a hint to uncover one. */
   peek?: Peek;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
@@ -133,11 +135,13 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
     {picking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
   </div>;
   // four tabs on a 360px phone: short labels (the board reads 용의자), 타임라인 right after the cards it is built from
+  const unheard = (who: CharId) => statements.find((x) => x.who === who)?.lines.some((l) => !l.broken && !heard.includes(l.id)) ?? false;
+  const boardNew = statements.some((x) => unheard(x.who));
   const TABS = { cards: `단서 ${clues.length}`, time: '타임라인', combo: `조합 ${made.length}/${sealed.length}`, board: '용의자' } as const;
   return (
     <div className="flex h-full flex-col">
       <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
-        {(['cards', 'time', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); setTarget(null); } play('tap'); }} aria-pressed={tab === t} className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-0.5 py-2.5 text-[13px] font-black tracking-tight transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'time' && <Clock size={13} strokeWidth={2.8} className="shrink-0" />}{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} className="shrink-0" />}{TABS[t]}</button>)}
+        {(['cards', 'time', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); setTarget(null); } play('tap'); }} aria-pressed={tab === t} className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-0.5 py-2.5 text-[13px] font-black tracking-tight transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'time' && <Clock size={13} strokeWidth={2.8} className="shrink-0" />}{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} className="shrink-0" />}{TABS[t]}{t === 'board' && boardNew && <span className="ml-0.5 h-2 w-2 shrink-0 rounded-full bg-[#ff5a5a] ring-2 ring-[#1a1410]" aria-label="새 진술" />}</button>)}
       </div>
       <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${bar ? 'pb-[260px]' : 'pb-28'}`}>
         {tab === 'cards' ? (
@@ -204,6 +208,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
                     <div className="overflow-hidden bg-[#d9d2c4]" style={{ background: `linear-gradient(160deg, ${s.color}55, #2a2520)` }}><Portrait id={s.id} size={106} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></div>
                     <p className="mt-1 text-center font-mono text-[11px] font-black text-[#2b2118]">{s.name}</p>
                     {sheet && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#b8292c] px-2 py-0.5 text-[10px] font-black text-white shadow">진술{left ? ` ${left}` : ' ✓'}</span>}
+                    {sheet && unheard(s.id) && <span className="ms-pop absolute -right-2 -top-2 rounded-full bg-[#ff5a5a] px-1.5 py-0.5 text-[10px] font-black text-white shadow ring-2 ring-[#fdfaf3]">새 진술</span>}
                   </button>
                   <p className="relative mx-auto mt-1.5 w-fit rounded-sm bg-[#fbf6ec] px-1.5 text-center text-[10.5px] font-bold leading-snug text-[#2b2118]/80 shadow-sm">{s.role}{s.age ? ` · ${s.age}` : ''}</p>
                   <div className="relative mt-2 space-y-1.5">
@@ -305,7 +310,9 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
   busy: boolean; error: string | null; onBuy: (tier: number, pay: 'token' | 'piece') => void; onClose: () => void;
 }) {
   const next = texts.length + 1;
-  const cost = next;
+  const free = (target in LOCK ? LOCK[target].freeHints : 0) ?? 0;
+  const costOf = (tier: number) => (tier <= free ? 0 : tier);
+  const cost = costOf(next);
   const short = Math.max(0, cost - tokens);
   return (
     <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/70" onClick={onClose}>
@@ -321,11 +328,11 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
             const got = texts[tier - 1];
             return <li key={tier} className={`rounded-2xl p-3.5 ${got ? 'bg-[#f9f2e4] text-[#2b2118]' : 'bg-white/5 ring-1 ring-white/10'}`}>
               <p className={`flex items-center justify-between text-[12px] font-black ${got ? 'text-[#8a5c12]' : 'text-[#f3e7d0]/60'}`}>
-                <span>{['①', '②', '③'][tier - 1]} {['어디를 볼까', '무엇을 할까', '정답'][tier - 1]}</span><span>돋보기 {tier}개</span>
+                <span>{['①', '②', '③'][tier - 1]} {['어디를 볼까', '무엇을 할까', '정답'][tier - 1]}</span><span>{costOf(tier) ? `돋보기 ${tier}개` : '무료'}</span>
               </p>
               {got ? <p className="ms-fade-up mt-1 text-[14px] font-bold leading-relaxed">{got}</p> : tier === next ? (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" disabled={busy || short > 0} onClick={() => onBuy(tier, 'token')} className="ms-press flex-1 rounded-xl bg-[#e0a43a] py-3 text-[13.5px] font-black text-[#2b2118] disabled:opacity-35">돋보기 {cost}개로 보기</button>
+                  <button type="button" disabled={busy || short > 0} onClick={() => onBuy(tier, 'token')} className="ms-press flex-1 rounded-xl bg-[#e0a43a] py-3 text-[13.5px] font-black text-[#2b2118] disabled:opacity-35">{cost ? `돋보기 ${cost}개로 보기` : '무료로 보기'}</button>
                   {short > 0 && (member ? <button type="button" disabled={busy || (pieces !== null && pieces < short)} onClick={() => onBuy(tier, 'piece')} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[13px] font-black text-white ring-1 ring-white/20 disabled:opacity-35">모자란 {short}개를 피스 {short}개로{pieces !== null ? ` (보유 ${pieces})` : ''}</button>
                     : <p className="w-full text-[11.5px] font-bold text-[#f3e7d0]/55">돋보기가 모자라요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 살 수 있어요)</p>)}
                 </div>

@@ -119,6 +119,9 @@ for (const x of extraCards) cards.set(x.id, x);
   const dia = (x: number, y: number) => (x + y) % 12;
   ok(dia(9, 5) === 2 && dia(8, 7) === 3 && dia(10, 10) === 8, '◇ examples on page 99 fit (a+b) mod 12');
   ok(`${String(dia(7, 7)).padStart(2, '0')}${String(dia(1, 2)).padStart(2, '0')}` === SECRET.answers.proof99[0], 'page 99 = (7◇7)(1◇2) = 0203');
+  ok(EPISODE.locks.filter((l) => l.freeHints).map((l) => `${l.id}:${l.freeHints}`).join() === 'door:1', 'only the door gives a free hint (tier ①)');
+  const letterCard = EPISODE.clues.find((x) => x.id === 'letter')!;
+  ok(EPISODE.letter.body.every((l) => letterCard.lines?.includes(l)), 'the letter card carries the whole letter (the cipher can be read from it)');
   const acro = EPISODE.letter.body.map((l) => l[0]).join('');
   ok(acro === SECRET.answers.warning[0], `letter acrostic reads ${acro}`);
   // 바닥 금고: the postcards with a number on the stamp, in the order 윤희 sent them. "결혼 10주년 여름" needs the

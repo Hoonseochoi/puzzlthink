@@ -5,6 +5,15 @@ import type { Episode } from './types';
 
 export const EPISODE_ID = 'ep1';
 
+// The letter the reader gets (the intro and its card show it whole). Each line's first syllable is set a little larger.
+const LETTER_BODY = [
+      '산 너머 노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
+      '책을 끝낼 때마다 당신에게 퍼즐 하나를 먼저 보내곤 했지요.',
+      '은밀한 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
+      '거창한 자물쇠는 아니니, 당신이라면 열 수 있을 겁니다.',
+      '짓궂게도 해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
+];
+
 export const EPISODE: Episode = {
   id: EPISODE_ID,
   title: '사라진 퍼즐 작가의 서재',
@@ -21,13 +30,7 @@ export const EPISODE: Episode = {
     postmark: '2026.11.12 솔밭우체국',
     from: '윤도하',
     // The first syllables of the lines spell the answer to the optional cipher lock 'warning' (kept in the secret file).
-    body: [
-      '산 너머 노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
-      '책을 끝낼 때마다 당신에게 퍼즐 하나를 먼저 보내곤 했지요.',
-      '은밀한 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
-      '거창한 자물쇠는 아니니, 당신이라면 열 수 있을 겁니다.',
-      '짓궂게도 해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
-    ],
+    body: LETTER_BODY,
     ps: '',
   },
   hotspots: [
@@ -44,7 +47,7 @@ export const EPISODE: Episode = {
     { id: 'rug', label: '러그', box: [8, 127, 84, 21] },
   ],
   locks: [
-    { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [] },
+    { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [], freeHints: 1 },
     { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '작은 금고 · 네 자리', requires: ['door'] },
     { id: 'phone', kind: 'slither', title: '휴대폰 잠금', prompt: '패턴을 그려 잠금을 푸세요', requires: ['lockbox'], puzzle: true },
     { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '보안 질문 · 나의 바다', placeholder: '답', requires: ['phone'] },
@@ -75,7 +78,7 @@ export const EPISODE: Episode = {
     {
       id: 'letter', num: 212, kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
       summary: '사라지기 이틀 전에 부친 편지. "휴대폰을 찾으세요."',
-      lines: ['혹시 내가 사라지면, 내 휴대폰을 찾으세요.', '당신이라면 열 수 있을 겁니다.', '휴대폰은 윤희가 가장 아끼던 이야기 속에.'],
+      lines: [...LETTER_BODY, '— 윤도하'],
       stamp: '11.12',
       timeline: [{ at: '2026-11-12', text: '작가, 독자에게 편지를 부침 (솔밭우체국)', who: ['doha'] }],
     },
