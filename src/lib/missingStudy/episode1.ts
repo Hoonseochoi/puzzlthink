@@ -1,5 +1,5 @@
 // 「사라진 퍼즐 작가의 서재」 episode 1 — the public part (see ./types.ts). Holds no answer: every lock is checked and
-// every phone app is sent by the server (ms_* functions, supabase/migrations/20271211000000_missing_study.sql).
+// every phone app is sent by the server (ms_* functions, supabase/migrations/20271213000000_missing_study.sql).
 import type { Episode } from './types';
 
 export const EPISODE_ID = 'ep1';

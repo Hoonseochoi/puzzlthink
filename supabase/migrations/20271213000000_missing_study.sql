@@ -24,6 +24,8 @@
 --                                         deduction it made); the server judges answers and evidence → one of five
 --                                         endings, score, time; once per run
 --   ms_ranking(episode, limit)            members' first finished run each: score ↓, time ↑
+--   puzzle_crime_open()                   may the caller play? (open_to_all flag, a supporter, or the maker); every
+--                                         run RPC above raises 'puzzle_crime_locked' when it is false
 --
 -- Endings: nature 'lost' → lost · 'suicide' → suicide · wrong culprit → bad · nature 'plan' + culprit + motive +
 -- place all proven → true · otherwise normal.
@@ -31,7 +33,8 @@
 -- proven answer (nature counts twice) + 50 per unused token. Time = active time + penalties. Only a member's first
 -- finished run is ranked.
 --
--- Order: after 20271202000000_item_spends.sql (spend_currency). Idempotent: re-running re-seeds the episode rows and
+-- Order: after 20271202000000_item_spends.sql (spend_currency), 20271126090000_supporter_cover.sql (supporter_covers)
+-- and 20271125060000_profile_icons.sql (profile_icons, for dev-founder). Idempotent: re-running re-seeds the episode rows and
 -- keeps every run. Rollback at the end.
 
 -- 1. Tables ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -90,6 +93,32 @@ create index if not exists ms_runs_user_idx on public.ms_runs (user_id, episode,
 create index if not exists ms_runs_rank_idx on public.ms_runs (episode, score desc, (active_ms + penalty_ms)) where ranked;
 alter table public.ms_runs enable row level security;
 
+-- 1b. 퍼즐 크라임: supporters first ─────────────────────────────────────────────────────────────────────────────────
+-- Until the owner opens the series to everyone, only supporters (a row in supporter_covers) and the site's maker
+-- (the dev-founder profile icon) can play. The entry page stays public; every run RPC refuses everyone else with
+-- the error 'puzzle_crime_locked' (ms_ranking stays public). Open it to all later with one statement:
+--   update public.puzzle_crime_cfg set open_to_all = true, updated_at = now();
+create table if not exists public.puzzle_crime_cfg (
+  id boolean primary key default true check (id),
+  open_to_all boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+insert into public.puzzle_crime_cfg (id) values (true) on conflict (id) do nothing;
+alter table public.puzzle_crime_cfg enable row level security;
+revoke all on public.puzzle_crime_cfg from public, anon, authenticated;
+
+-- May the caller play 퍼즐 크라임? Also called by the /originals and /puzzle-crime pages: keep the name and signature.
+create or replace function public.puzzle_crime_open()
+returns boolean language sql stable security definer set search_path to 'public'
+as $$
+  select coalesce((select c.open_to_all from public.puzzle_crime_cfg c where c.id), false)
+      or (auth.uid() is not null and (
+            exists (select 1 from public.supporter_covers s where s.user_id = auth.uid())
+         or exists (select 1 from public.profile_icons i where i.user_id = auth.uid() and i.icon = 'dev-founder' and i.revoked_at is null)));
+$$;
+revoke all on function public.puzzle_crime_open() from public;
+grant execute on function public.puzzle_crime_open() to anon, authenticated;
+
 -- 2. Helpers (internal) ─────────────────────────────────────────────────────────────────────────────────────────────
 create or replace function public.ms_norm(p_kind text, p_code text)
 returns text language sql immutable as $$
@@ -108,6 +137,7 @@ returns public.ms_runs language plpgsql security definer set search_path to 'pub
 as $$
 declare r public.ms_runs; uid uuid := auth.uid();
 begin
+  if not public.puzzle_crime_open() then raise exception 'puzzle_crime_locked' using errcode = 'P0001'; end if;
   select * into r from public.ms_runs where id = p_run for update;
   if not found then return null; end if;
   if r.user_id is not null and r.user_id is distinct from uid then return null; end if;
@@ -186,6 +216,7 @@ returns jsonb language plpgsql security definer set search_path to 'public'
 as $$
 declare uid uuid := auth.uid(); r public.ms_runs; e public.ms_episodes;
 begin
+  if not public.puzzle_crime_open() then raise exception 'puzzle_crime_locked' using errcode = 'P0001'; end if;
   select * into e from public.ms_episodes where id = p_episode;
   if not found then return jsonb_build_object('error', 'episode'); end if;
   if uid is not null and not p_fresh then
@@ -409,6 +440,9 @@ insert into public.ms_locks (episode, id, kind, answers, requires, reveal, hints
 on conflict (episode, id) do update set kind = excluded.kind, answers = excluded.answers, requires = excluded.requires, reveal = excluded.reveal, hints = excluded.hints;
 -- END SEED
 
+revoke all on function public.ms_norm(text, text) from public, anon, authenticated;
+revoke all on function public.ms_in(jsonb, text) from public, anon, authenticated;
+
 notify pgrst, 'reload schema';
 
 -- Rollback:
@@ -416,6 +450,7 @@ notify pgrst, 'reload schema';
 --     public.ms_held(public.ms_runs, text), public.ms_in(jsonb, text),
 --     public.ms_hint(uuid, text, integer, text), public.ms_found(uuid, text), public.ms_try(uuid, text, text),
 --     public.ms_ping(uuid), public.ms_state(uuid), public.ms_start(text, boolean), public.ms_result(public.ms_runs),
---     public.ms_view(public.ms_runs), public.ms_hint_texts(public.ms_runs), public.ms_get(uuid), public.ms_norm(text, text);
---   drop table if exists public.ms_runs, public.ms_locks, public.ms_episodes;
+--     public.ms_view(public.ms_runs), public.ms_hint_texts(public.ms_runs), public.ms_get(uuid), public.ms_norm(text, text),
+--     public.puzzle_crime_open();   -- only if /originals and /puzzle-crime no longer call it
+--   drop table if exists public.ms_runs, public.ms_locks, public.ms_episodes, public.puzzle_crime_cfg;
 --   (piece_spends rows with reason 'missing_study:hint:%' stay: they are real spends.)

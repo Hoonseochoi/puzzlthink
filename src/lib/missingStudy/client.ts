@@ -1,6 +1,6 @@
 "use client";
 
-// Browser side of 「사라진 퍼즐 작가의 서재」: the ms_* calls (20271211000000_missing_study.sql) and the local save.
+// Browser side of 「사라진 퍼즐 작가의 서재」: the ms_* calls (20271213000000_missing_study.sql) and the local save.
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
@@ -41,6 +41,14 @@ export type MsState = {
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
 export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean };
+
+/** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
+export async function puzzleCrimeOpen(): Promise<boolean | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('puzzle_crime_open');
+  return error ? null : data === true;
+}
 
 async function call<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();

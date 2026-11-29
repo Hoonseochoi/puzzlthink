@@ -1,5 +1,5 @@
 // 「사라진 퍼즐 작가의 서재」 episode 1 — the server's part. NEVER import this from src/: it holds every answer.
-// build-sql.ts writes it into the seed section of supabase/migrations/20271211000000_missing_study.sql.
+// build-sql.ts writes it into the seed section of supabase/migrations/20271213000000_missing_study.sql.
 import type { EpisodeSecret, Clue } from '../../src/lib/missingStudy/types';
 
 const c = (x: Clue) => x;

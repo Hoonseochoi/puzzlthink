@@ -422,7 +422,7 @@
     "tag_devOriginal": "Dev's original",
     "flipOmokDescription": "Omok meets Othello: sandwich enemy stones to flip them — only 3 times a game, and flipped stones lock. Exactly five wins.",
     "propositionGoDescription": "Place coloured stones so every proposition is true. The same three puzzles for everyone each day; one card lies.",
-    "missingStudyDescription": "Open a vanished puzzle maker's phone and study. Unlock it with Slitherlink, Nonogram and Color Link, then prove what really happened. A 30-minute suspense story.",
+    "missingStudyDescription": "Puzzle Crime EP.1 · Open a vanished puzzle maker's phone and study. Unlock it with Slitherlink, Nonogram and Color Link, then prove what really happened. A 30-minute suspense story.",
     "originalsAll": "All originals",
     "originalsLead": "Not from a TV show or a classic: games PUZZLTHINK made from scratch. Only here.",
     "flipOmokMeta": "AI · friend 1:1 · original",
@@ -2478,7 +2478,8 @@
         "players": "1 player (save and resume)",
         "pace": "30–40 minutes · auto-save",
         "level": "Medium · 3 puzzles + 4 clue locks + 3 side puzzles",
-        "solo": "Episode 1 \"The Missing Puzzle Maker's Study\"",
+        "series": "Puzzle Crime EP.1",
+        "solo": "Puzzle Crime EP.1 \"The Missing Puzzle Maker's Study\"",
         "rules": [
           "Tap things in the study to look closer. Every clue you find goes into the case notebook as a card.",
           "Every lock code is in the clues: dates, names, a number plate, digits in a picture…",
@@ -6111,9 +6112,17 @@
     "cta": "Go for the podium",
     "emptySpot": "Open spot"
   },
+  "PuzzleCrime": {
+    "badge": "Supporters first",
+    "title": "Puzzle Crime EP.1 opens to supporters first",
+    "body": "For now only supporters and the maker can play. It opens to everyone soon. Support the server costs (₩3,000) and leave a support confirmation below; once it is checked, the game opens for you within a day.",
+    "signedOut": "Already a supporter? Sign in with that nickname.",
+    "signIn": "Sign in",
+    "bar": "Supporters first · details"
+  },
   "MissingStudy": {
-    "metaTitle": "The Missing Puzzle Maker's Study — a free phone-clue mystery escape game | PUZZLTHINK ORIGINAL",
-    "metaDescription": "A free mobile mystery escape game: search a vanished puzzle maker's study and phone, collect clues from his messenger, photo feed, texts, health and parking apps, unlock them with Slitherlink, Nonogram and Color Link, and prove with evidence whether it was a disappearance, a suicide or a murder. 30 minutes, five endings.",
+    "metaTitle": "The Missing Puzzle Maker's Study · Puzzle Crime EP.1 — a free phone-clue mystery escape game | PUZZLTHINK ORIGINAL",
+    "metaDescription": "Puzzle Crime EP.1. A free mobile mystery escape game: search a vanished puzzle maker's study and phone, collect clues from his messenger, photo feed, texts, health and parking apps, unlock them with Slitherlink, Nonogram and Color Link, and prove with evidence whether it was a disappearance, a suicide or a murder. 30 minutes, five endings.",
     "keywords": ["mystery game", "escape room game", "detective game", "phone mystery game", "free escape game", "The Missing Puzzle Maker's Study", "PUZZLTHINK ORIGINAL"]
   },
   "PropositionGo": {

@@ -32,6 +32,7 @@ export default function MissingStudyGame() {
   const [save, setSaveState] = useState<LocalSave>(() => (typeof window === 'undefined' ? emptySave() : loadSave()));
   const [st, setSt] = useState<MsState | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState(false); // 퍼즐 크라임 is supporters-first: the server refused this player
   const [tab, setTabState] = useState<Tab>(() => (typeof window === 'undefined' ? 'study' : loadSave().tab ?? 'study'));
   const setTab = useCallback((t: Tab) => {
     setTabState(t);
@@ -84,6 +85,7 @@ export default function MissingStudyGame() {
       const { data, error: e } = await msStart(EPISODE.id, false);
       if (!alive) return;
       if (data) { take(data); if (data.finished) setTab('result'); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
+      else if (e === 'puzzle_crime_locked') setLocked(true);
       else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
     })();
     return () => { alive = false; };
@@ -335,7 +337,12 @@ export default function MissingStudyGame() {
       </header>}
 
       <main className="relative z-10 min-h-0 flex-1">
-        {error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
+        {locked ? <Center><div className="flex max-w-[300px] flex-col items-center gap-3 text-center">
+            <span className="rounded-full bg-[#d0473f] px-3 py-1 text-[11px] font-black tracking-widest text-white">후원자 먼저 공개</span>
+            <p className="break-keep text-[14px] font-bold leading-relaxed">퍼즐 크라임 EP.1은 지금 후원자와 제작자만 먼저 플레이할 수 있어요. 곧 모두에게 열려요.</p>
+            <GameBackLink href="/missing-study" className="rounded-full bg-[#e0a43a] px-5 py-3 text-[14px] font-black text-[#2b2118]">안내 보기</GameBackLink>
+          </div></Center>
+          : error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
           : stage === 'loading' ? <Center><p className="ms-blink text-[13px] font-bold text-[#f3e7d0]/60">서재 불을 켜는 중…</p></Center>
           : stage === 'intro' ? <Intro onDone={() => { setSave((p) => ({ ...p, letter: true })); collect(['letter']); play('whoosh'); }} />
           : stage === 'door' ? <DoorScene>

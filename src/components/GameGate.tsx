@@ -28,7 +28,7 @@ const PLAY_HASH = '#play';
  * Starting adds #play to the URL, so the back button returns here and a reload keeps you in the game.
  * The guide stays in the server HTML for search engines.
  */
-export default function GameGate({ game, hero, tutorial, guide, children, accent, ink = '#ffffff', tone = 'dark', tutorialKey }: {
+export default function GameGate({ game, hero, tutorial, guide, children, accent, ink = '#ffffff', tone = 'dark', tutorialKey, lock }: {
   game: GameId;
   hero: ReactNode; // name, tagline, key facts and rules (server-rendered)
   tutorial?: ReactNode; // the game's tutorial steps, laid out on the page
@@ -38,6 +38,9 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   ink?: string;
   tone?: 'dark' | 'light';
   tutorialKey?: string; // localStorage key the game uses to auto-open its tutorial popup
+  /** Not open to this player yet (퍼즐 크라임's supporters-first release): `card` replaces the ways to start, `bar` the
+   *  start button, and #play does not open the game. The page itself stays readable. */
+  lock?: { card: ReactNode; bar: ReactNode } | null;
 }) {
   const t = useTranslations('GameGate');
   const tc = useTranslations('Common');
@@ -113,7 +116,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   // it was started: a 기록 도전 run, a puzzle, a match against the AI; nothing while practising in an open room's wait.
   const [focusQuery, setFocusQuery] = useState('');
   useEffect(() => { if (started) setFocusQuery(window.location.search); }, [started]); // eslint-disable-line react-hooks/set-state-in-effect -- read from the URL once the game opens
-  useFocusSession(game, started, openRoom ? false : focusKindFor(game, focusQuery), focusFullscreen(game));
+  useFocusSession(game, started && !lock, openRoom ? false : focusKindFor(game, focusQuery), focusFullscreen(game));
 
   /** Solo play query for an open room's variant (e.g. WallGo 1:1 vs 1:1:1). */
   const playQuery = (variant: number) => modes.rooms[variant]?.play ?? modes.ai[0]?.query;
@@ -167,7 +170,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [menuOpen]);
 
-  if (started) {
+  if (started && !lock) {
     if (!openRoom) return <GameExitContext.Provider value={exit}>{children}</GameExitContext.Provider>;
     return <GameExitContext.Provider value={exit}><div style={accentVars(accent, ink)}><div className="lg:pl-[272px]"><OpenPracticeShell game={game}>{children}</OpenPracticeShell></div><OpenRoomPanel game={game} code={openRoom.code} variant={openRoom.variant} /></div></GameExitContext.Provider>;
   }
@@ -195,6 +198,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           {hero}
 
           {/* How to start: AI (or solo) and, for multiplayer games, friends by link or 4-digit code. */}
+          {lock ? <div id="play-modes" className="mt-6 scroll-mt-20">{lock.card}</div> : <>
           <div id="play-modes" className={`mt-6 grid scroll-mt-20 gap-3 ${hasRooms ? 'md:grid-cols-2' : ''}`}>
             <section className={card}>
               <h3 className="flex items-center gap-2 text-base font-black">{modes.solo ? <UserRound size={17} className="text-(--accent)" /> : <Bot size={17} className="text-(--accent)" />}{t(modes.solo ? 'soloTitle' : 'aiTitle')}</h3>
@@ -234,6 +238,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
               </section>
             )}
           </div>
+          </>}
 
           {/* Open rooms: anyone can join; play solo while it fills, the host starts whenever ready. */}
           {modes.useRoom && (
@@ -320,6 +325,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <p className={`hidden text-xs font-bold sm:block ${muted}`}>{t('startHint')}</p>
           <div className="flex w-full gap-2 sm:w-auto">
+            {lock ? lock.bar : <>
             {hasRooms && <a href="#play-modes" className={`flex-1 sm:flex-none ${secondary} !py-2.5`}><UsersRound size={15} />{t('friendTitle')}</a>}
             {/* Every way to start, in one menu (a game with a single way just starts). */}
             {modes.ai.length + modes.rooms.length <= 1 ? (
@@ -355,6 +361,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
                 )}
               </div>
             )}
+            </>}
           </div>
         </div>
       </div>
