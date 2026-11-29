@@ -454,6 +454,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '2048', en: '2048' },
     items: [
       {
+        date: '11/29', icon: Trophy,
+        ko: { title: '블록 아이콘은 판이 끝나 기록될 때 받아요', desc: '2048 이상 블록 아이콘은 블록을 만든 순간이 아니라, 그 판이 끝나(더 밀 곳이 없을 때) 기록되면 함께 들어와요. 챌린지 도전은 이어 하기를 해도 같은 판으로 기록돼요.' },
+        en: { title: 'Block icons arrive when the game is saved', desc: 'Icons for 2048 and up now come when the game that made the block ends (no moves left) and is saved, not the moment the block appears. A continued 챌린지 run still saves as one game.' },
+      },
+      {
         date: '11/29', icon: Scale,
         ko: { title: '공정한 랭킹: 너무 빠른 판은 빠져요', desc: '1초에 8번 넘게 미는 판처럼 사람이 할 수 없는 기록은 랭킹에서 빠져요. 4096 이상 블럭 아이콘은 그 블럭을 만든 판이 저장될 때 받아요.' },
         en: { title: 'Fair ranking: runs too fast to be human are left out', desc: 'Runs no person could play (over 8 moves a second) no longer count. Block icons from 4096 up arrive when the run that made the block is saved.' },

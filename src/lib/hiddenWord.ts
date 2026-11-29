@@ -1,5 +1,6 @@
 // 히든 워드 AI match: the server (hw_* functions) runs the game, the browser only shows it.
 import { getSupabase } from './supabase';
+import { clientKey } from './stats';
 
 export type HwHint = { w: string; s: number; stage: number; by: 'me' | 'ai' | 'reveal' };
 export type HwGuess = { w: string[]; s: number[]; stage: number; by: 'me' | 'ai'; ok: boolean };
@@ -42,14 +43,17 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T | 
   const supabase = getSupabase();
   if (!supabase) return null;
   try {
-    const { data, error } = await supabase.rpc(name, args);
+    let { data, error } = await supabase.rpc(name, args);
+    // A server from before game keys (PGRST202: no such signature): the same call without the key.
+    if (error?.code === 'PGRST202' && 'p_key' in args) { const { p_key: _key, ...rest } = args; void _key; ({ data, error } = await supabase.rpc(name, rest)); }
     return error ? null : (data as T);
   } catch { return null; }
 }
 
-export const hwStart = (level: HwLevel = 'basic') => rpc<HwView>('hw_start', level === 'basic' ? {} : { p_level: level });
-export const hwState = (game: string) => rpc<HwView | null>('hw_state', { p_game: game });
-export const hwAct = (game: string, action: HwAction) => rpc<HwView>('hw_act', { p_game: game, p_action: action });
+// A match started signed out stays with this browser: its key (clientKey) goes with every call.
+export const hwStart = (level: HwLevel = 'basic') => rpc<HwView>('hw_start', level === 'basic' ? { p_key: clientKey() } : { p_level: level, p_key: clientKey() });
+export const hwState = (game: string) => rpc<HwView | null>('hw_state', { p_game: game, p_key: clientKey() });
+export const hwAct = (game: string, action: HwAction) => rpc<HwView>('hw_act', { p_game: game, p_action: action, p_key: clientKey() });
 export const hwRanking = (limit = 20, level: HwLevel = 'basic') => rpc<HwRankRow[]>('hw_ranking', level === 'basic' ? { p_limit: limit } : { p_limit: limit, p_level: level });
 
 /** Everything shown on the clue board, in the order it happened: each stage's hints, then its answer. */
