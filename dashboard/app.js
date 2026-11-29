@@ -115,6 +115,7 @@
     trendCard(g, '활동 회원 (로그인 DAU)', 'dau', { unit: '명' });
     trendCard(g, '대전 기록을 남긴 회원', 'players', { unit: '명' });
     trendCard(g, '가입', 'signups', { unit: '명' });
+    trendCard(g, '카카오톡 공유 (초대 포함)', 'kakao_shares', { unit: '회' });
     trendCard(g, '최대 동시 접속', 'online_peak', { unit: '명', level: true, sub: '하루 중 최고' });
     trendCard(g, '회원 1인당 활동 시간', 'play_minutes', { unit: '분', level: true, digits: 1, sub: '분 / 활동 회원' });
   }
