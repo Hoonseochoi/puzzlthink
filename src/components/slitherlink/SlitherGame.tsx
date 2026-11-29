@@ -19,7 +19,7 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } 
 import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
 import { SLITHER_SIZES, type Mark, type SlitherSize, type Puzzle, formatClock, generatePuzzle, hintEdges, isSolved, loopOrder, newSeed } from '@/lib/slitherlink';
-import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew } from '@/lib/slitherChallenge';
+import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew, watchToken } from '@/lib/slitherChallenge';
 import { reportGame } from '@/lib/stats';
 import SlitherHistory from './SlitherHistory';
 import ClearRate from '../ClearRate';
@@ -94,6 +94,8 @@ export default function SlitherGame() {
   const startRef = useRef(0);
   const [pausedAt, setPausedAt] = useState<number | null>(null);
   const pausedRef = useRef<number | null>(null);
+  // The last pause request: a resume waits for it, so a pause a frozen page sends late never lands after the resume.
+  const pauseSent = useRef<Promise<unknown> | null>(null);
   const seedRef = useRef(0);
   const puzzleRef = useRef<Puzzle | null>(null);
   const modeRef = useRef<Mode>('challenge');
@@ -168,7 +170,7 @@ export default function SlitherGame() {
     pausedRef.current = at; setPausedAt(at);
     keepLocal();
     const r = runRef.current;
-    if (r) pauseRun(r.run, toReplay(stepsRef.current));
+    if (r) pauseSent.current = pauseRun(r.run, toReplay(stepsRef.current));
   };
   /** Back on the board: the clock carries on from where it stopped. */
   const unpause = () => {
@@ -177,7 +179,7 @@ export default function SlitherGame() {
     pausedRef.current = null; setPausedAt(null);
     startRef.current += clockNow() - since; setStartedAt(startRef.current);
     const r = runRef.current;
-    if (r && phaseRef.current === 'play') resumeRun(r.run).then(({ error: err }) => { if (err?.includes('not_found') && runRef.current === r) { runRef.current = null; setRun(null); setPhaseNow('lobby'); setPuzzle(null); dropSave('run'); setListTick((n) => n + 1); } });
+    if (r && phaseRef.current === 'play') (pauseSent.current ?? Promise.resolve()).then(() => resumeRun(r.run)).then(({ error: err }) => { if (err?.includes('not_found') && runRef.current === r) { runRef.current = null; setRun(null); setPhaseNow('lobby'); setPuzzle(null); dropSave('run'); setListTick((n) => n + 1); } });
   };
 
   const startPractice = (s: SlitherSize) => {
@@ -229,6 +231,7 @@ export default function SlitherGame() {
   useEffect(() => () => clearTimers(), []);
   // Leaving the board (tab hidden, another app, the page closed) pauses the clock; coming back carries on.
   useEffect(() => {
+    watchToken();
     const onVisibility = () => (document.hidden ? pause() : unpause());
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', pause);
