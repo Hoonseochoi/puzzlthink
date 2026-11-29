@@ -444,6 +444,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '2048', en: '2048' },
     items: [
       {
+        date: '11/29', icon: Scale,
+        ko: { title: '공정한 랭킹: 너무 빠른 판은 빠져요', desc: '1초에 8번 넘게 미는 판처럼 사람이 할 수 없는 기록은 랭킹에서 빠져요. 4096 이상 블럭 아이콘은 그 블럭을 만든 판이 저장될 때 받아요.' },
+        en: { title: 'Fair ranking: runs too fast to be human are left out', desc: 'Runs no person could play (over 8 moves a second) no longer count. Block icons from 4096 up arrive when the run that made the block is saved.' },
+      },
+      {
         date: '11/27', icon: Crown,
         ko: { title: '블록 아이콘이 단계마다 더 화려해지고, 1위 아이콘이 새로 바뀌었어요', desc: '큰 블록일수록 왕관·보석·빛살·테두리가 하나씩 더해져요. 랭킹 1위 아이콘은 모든 블록 색이 담긴 프리즘 왕관으로 사다리 맨 위에 섭니다.' },
         en: { title: 'Block icons grow grander each tier, and a new #1 icon', desc: 'Each bigger block adds a crown, jewel, sunburst or frame. The ranking #1 icon is now a prism-crowned stone in every tier colour, above the whole ladder.' },
