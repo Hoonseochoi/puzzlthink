@@ -1,4 +1,4 @@
-// The three fixed puzzle boards of episode 1 (found by scripts/missing-study/find-boards.ts and re-checked by
+// The fixed puzzle boards of episode 1 (found by scripts/missing-study/find-boards.ts and re-checked by
 // scripts/missing-study/check.ts: each has exactly one answer and is easy). Only the boards are here; the answers
 // that open the locks are on the server.
 import type { Clues } from '@/lib/nonogram';
@@ -32,3 +32,16 @@ export const VAULT_COLORS = [
   { id: 4, name: '초록', en: 'Green', hex: '#35c46a', shape: '◆' },
   { id: 5, name: '보라', en: 'Purple', hex: '#a46bff', shape: '★' },
 ] as const;
+
+/** 바다문 (the sea house's door lock app): a 6×6 비나이로. Cells 0 empty · 1 black · 2 white; signs between two cells. */
+export const SEADOOR_BINAIRO = {
+  size: 6,
+  givens: [2, 0, 1, 0, 1, 0, 2, 0, 1, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2],
+  signs: [{ a: 1, b: 7, same: true }, { a: 26, b: 27, same: true }, { a: 4, b: 5, same: true }, { a: 22, b: 23, same: false }],
+};
+
+/** 스크랩 (the scrap folder): a 6×6 스타배틀, one star per row, column and region; no two stars touch. */
+export const SCRAP_STARS = {
+  size: 6,
+  regions: [1, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 3, 1, 1, 2, 2, 0, 3, 4, 4, 4, 2, 0, 3, 4, 4, 4, 2, 0, 5, 5, 5, 4, 4, 4],
+};

@@ -31,13 +31,20 @@ export const fetchWallet = () => call<{ pieces: number; tokens: number }>('my_wa
 /** Ends a run without a clear (give up, time up, leaving). */
 export const finishRun = (run: string, cleared: boolean, hints: number) => call<FinishResult>('slither_finish', { p_run: run, p_cleared: cleared, p_hints: hints });
 /** A clear: the server replays every move on its own copy of the board before it counts. */
-/** `away`: [from, to] ms since the start for each time the player left the board (another tab or app). */
-export async function finishCleared(run: string, steps: ReplayStep[], away: [number, number][] = []): Promise<{ data: FinishResult | null; error: string | null }> {
+export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{ data: FinishResult | null; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase) return { data: null, error: 'offline' };
-  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps, away } });
+  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps } });
   return { data: error ? null : (data as FinishResult), error: error ? error.message : null };
 }
+/** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
+export type SavedRun = SlitherRun & { kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
+/** Leaving the board: the run's clock stops on the server and the moves so far are kept with it. */
+export const pauseRun = (run: string, steps: ReplayStep[] | null) => call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps });
+/** Back on the board: the clock runs again. Returns the run with its saved moves. */
+export const resumeRun = (run: string) => call<SavedRun>('slither_resume', { p_run: run });
+/** My paused run, if any (not resumed by this). */
+export const fetchSaved = () => call<SavedRun | null>('slither_current');
 export const fetchRanking = (limit = 10) => call<RankRow[]>('slither_ranking', { p_limit: limit });
 export const fetchRivals = (limit = 5) => call<RivalRow[]>('slither_rivals', { p_limit: limit });
 export const fetchMe = () => call<{ rank: number; maps: number; total: number }[]>('slither_me');

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, ChevronDown, Clock3, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { Check, ChevronDown, Clock3, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { Piece } from '@/components/CompetitionBoard';
@@ -19,7 +19,7 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } 
 import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
 import { SLITHER_SIZES, type Mark, type SlitherSize, type Puzzle, formatClock, generatePuzzle, hintEdges, isSolved, loopOrder, newSeed } from '@/lib/slitherlink';
-import { type BoardRow, type FinishResult, type RankRow, type RivalRow, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchWallet, fetchRivals, finishCleared, finishRun, payHint, startBeat, startNew } from '@/lib/slitherChallenge';
+import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew } from '@/lib/slitherChallenge';
 import { reportGame } from '@/lib/stats';
 import SlitherHistory from './SlitherHistory';
 import ClearRate from '../ClearRate';
@@ -38,9 +38,20 @@ const MODES: Mode[] = ['challenge', 'beat', 'practice'];
 const SIZE_KEY = 'puzzlthink_slither_size';
 const REVEAL_MS = 2600;
 const CHALLENGE_HINTS = 1;
-// Leaving the board (another tab or app) for this long counts as an exit; AWAY_LIMIT exits void a challenge clear under 20 minutes.
-const AWAY_MIN_MS = 2000;
-const AWAY_LIMIT = 3;
+// The board in play, kept in this browser after every move: a closed page carries on from here (practice boards only
+// live here; a challenge run is also kept on the server at each pause, for other devices).
+type SaveKind = 'practice' | 'run';
+const saveKey = (kind: SaveKind) => `puzzlthink_slither_save_${kind}`;
+type LocalSave = { mode: Mode; run: string | null; dots: number; seed: number; steps: ReplayStep[]; elapsed: number };
+const readSave = (kind: SaveKind): LocalSave | null => { try { const v = JSON.parse(localStorage.getItem(saveKey(kind)) ?? 'null'); return v && Array.isArray(v.steps) ? v : null; } catch { return null; } };
+const dropSave = (kind: SaveKind) => { try { localStorage.removeItem(saveKey(kind)); } catch { /* optional */ } };
+const toReplay = (steps: Step[]): ReplayStep[] => steps.map((st) => (st.hint && st.at ? { h: st.at, t: st.t } : { c: st.changes, t: st.t }));
+/** Saved moves back to steps on the board `p` (a hint is redrawn from its cell). */
+const fromReplay = (p: Puzzle, saved: ReplayStep[]): Step[] => saved.flatMap((st): Step[] => {
+  if ('h' in st) { const [r, c] = st.h; return [{ changes: hintEdges(p, r, c).map((e) => [e, p.solution[e] ? 1 : 2] as [number, Mark]), hint: true, at: [r, c], t: st.t }]; }
+  const changes = (st.c ?? []).filter(([e, v]) => Number.isInteger(e) && e >= 0 && e < p.solution.length && (v === 0 || v === 1 || v === 2)) as [number, Mark][];
+  return changes.length ? [{ changes, t: st.t }] : [];
+});
 
 /** Replays the steps up to `at`: the marks then, and which edges hints had fixed. */
 function frameAt(edgeCount: number, steps: Step[], at: number) {
@@ -79,6 +90,15 @@ export default function SlitherGame() {
   const [tool, setTool] = useState<Tool>('pen');
   const [phase, setPhase] = useState<Phase>('lobby');
   const [startedAt, setStartedAt] = useState(0);
+  // The clock: elapsed = now - start, with the start moved forward by every pause (leaving the board stops it).
+  const startRef = useRef(0);
+  const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const pausedRef = useRef<number | null>(null);
+  const seedRef = useRef(0);
+  const puzzleRef = useRef<Puzzle | null>(null);
+  const modeRef = useRef<Mode>('challenge');
+  const [saved, setSaved] = useState<SavedRun | null>(null); // my paused challenge run, offered in the lobby
+  const [resuming, setResuming] = useState(false);
   const [endMs, setEndMs] = useState(0);
   const [now, setNow] = useState(0);
   const [hints, setHints] = useState(0);
@@ -103,51 +123,91 @@ export default function SlitherGame() {
   const phaseRef = useRef<Phase>('lobby');
   const hintsRef = useRef(0);
   const runRef = useRef<SlitherRun | null>(null);
-  // Time spent away from the board during a run (another tab or app), sent with a clear for review.
-  const awayRef = useRef<{ spans: [number, number][]; since: number | null }>({ spans: [], since: null });
-  const [awayWarn, setAwayWarn] = useState<number | null>(null); // "보드를 벗어났어요 (n/3)" after each counted exit
   const stepsRef = useRef<Step[]>([]); // every move this run, for the server's replay
   // 되돌리기: for each of the player's moves, the changes that undo it (an undo is itself a new step in the replay).
   const undoRef = useRef<[number, Mark][][]>([]);
   const [undoCount, setUndoCount] = useState(0);
   const setBoard = (next: Mark[]) => { marksRef.current = next; setMarks(next); };
   const setPhaseNow = (next: Phase) => { phaseRef.current = next; setPhase(next); };
-  // 전체 모드 from the first move of a board; leaving a 기록 도전 run counts as given up, practice loses nothing.
-  useFocusPlay(phase === 'play', phase === 'play' && !!run ? 'challenge' : false);
+  // 전체 모드 from the first move of a board; leaving loses nothing (the run pauses and can be resumed).
+  useFocusPlay(phase === 'play', false);
 
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
-  /** Lays out a new board and starts the clock. */
-  const begin = (dots: number, seed: number) => {
+  /** Lays out a board and starts the clock: a new one, or a saved one (`restore`: its moves and time so far). */
+  const begin = (dots: number, seed: number, restore?: { steps: ReplayStep[]; elapsed: number }) => {
     clearTimers();
     const p = generatePuzzle(dots, seed);
+    seedRef.current = seed; puzzleRef.current = p;
     setPuzzle(p);
-    setBoard(new Array<Mark>(p.solution.length).fill(0)); setLocked(new Set()); setSteps([]); stepsRef.current = []; undoRef.current = []; setUndoCount(0);
-    setTool('pen'); setPhaseNow('play'); const at = clockNow(); setStartedAt(at); setNow(at); setEndMs(0);
-    awayRef.current = { spans: [], since: null };
-    hintsRef.current = 0; setHints(0); setFlashArea(null); setRevealed(0); setReplaying(false); setConfirmClear(false); setResult(null); setError(null);
+    const back = restore ? fromReplay(p, restore.steps) : [];
+    const board = new Array<Mark>(p.solution.length).fill(0);
+    const fixed = new Set<number>();
+    for (const st of back) for (const [e, v] of st.changes) { board[e] = v; if (st.hint) fixed.add(e); }
+    const lastT = back.reduce((m, st) => Math.max(m, st.t ?? 0), 0);
+    setBoard(board); setLocked(fixed); setSteps(back); stepsRef.current = back; undoRef.current = []; setUndoCount(0);
+    const at = clockNow();
+    startRef.current = at - (restore ? Math.max(restore.elapsed, lastT) : 0); pausedRef.current = null; setPausedAt(null);
+    setTool('pen'); setPhaseNow('play'); setStartedAt(startRef.current); setNow(at); setEndMs(0);
+    hintsRef.current = back.filter((st) => st.hint).length; setHints(hintsRef.current);
+    setFlashArea(null); setRevealed(0); setReplaying(false); setConfirmClear(false); setResult(null); setError(null);
+  };
+
+  /** Keeps the board in this browser (after every move and at each pause). */
+  const keepLocal = () => {
+    const p = puzzleRef.current;
+    if (!p || phaseRef.current !== 'play') return;
+    const at = pausedRef.current ?? clockNow();
+    const save: LocalSave = { mode: modeRef.current, run: runRef.current?.run ?? null, dots: p.dots, seed: seedRef.current, steps: toReplay(stepsRef.current), elapsed: at - startRef.current };
+    try { localStorage.setItem(saveKey(save.run ? 'run' : 'practice'), JSON.stringify(save)); } catch { /* optional */ }
+  };
+  /** Leaving the board: the clock stops, and a challenge run is paused on the server with its moves so far. */
+  const pause = () => {
+    if (phaseRef.current !== 'play' || pausedRef.current !== null || !puzzleRef.current) return;
+    const at = clockNow();
+    pausedRef.current = at; setPausedAt(at);
+    keepLocal();
+    const r = runRef.current;
+    if (r) pauseRun(r.run, toReplay(stepsRef.current));
+  };
+  /** Back on the board: the clock carries on from where it stopped. */
+  const unpause = () => {
+    const since = pausedRef.current;
+    if (since === null) return;
+    pausedRef.current = null; setPausedAt(null);
+    startRef.current += clockNow() - since; setStartedAt(startRef.current);
+    const r = runRef.current;
+    if (r && phaseRef.current === 'play') resumeRun(r.run).then(({ error: err }) => { if (err?.includes('not_found') && runRef.current === r) { runRef.current = null; setRun(null); setPhaseNow('lobby'); setPuzzle(null); dropSave('run'); setListTick((n) => n + 1); } });
   };
 
   const startPractice = (s: SlitherSize) => {
     setSize(s); setRun(null); runRef.current = null;
+    dropSave('practice');
     begin(s, newSeed());
     try { localStorage.setItem(SIZE_KEY, String(s)); } catch { /* optional */ }
   };
 
-  /** Leaving a running challenge counts as giving up (the server keeps the time it started). */
+  /** Leaving a running challenge (another mode, another page) pauses it: the lobby offers to carry on. */
   const abandon = () => {
     const r = runRef.current;
-    if (r && phaseRef.current === 'play') finishRun(r.run, false, hintsRef.current);
-    runRef.current = null; setRun(null);
+    if (r && phaseRef.current === 'play') pause();
+    runRef.current = null; setRun(null); pausedRef.current = null; setPausedAt(null);
   };
 
   const switchMode = (m: Mode) => {
     abandon(); clearTimers();
-    setMode(m); setReplaying(false); setResult(null); setError(null); setFocus(null);
+    setMode(m); modeRef.current = m; setReplaying(false); setResult(null); setError(null); setFocus(null);
     const url = new URL(window.location.href); url.searchParams.set('mode', m); window.history.replaceState(null, '', url);
     if (m === 'practice') {
+      // A practice board left unfinished carries on where it was.
+      const kept = readSave('practice');
+      if (kept && (SLITHER_SIZES as readonly number[]).includes(kept.dots)) {
+        setSize(kept.dots as SlitherSize); setRun(null); runRef.current = null;
+        begin(kept.dots, kept.seed, { steps: kept.steps, elapsed: kept.elapsed });
+        return;
+      }
       let s: SlitherSize = 9;
-      try { const saved = Number(localStorage.getItem(SIZE_KEY)); if ((SLITHER_SIZES as readonly number[]).includes(saved)) s = saved as SlitherSize; } catch { /* optional */ }
+      try { const size = Number(localStorage.getItem(SIZE_KEY)); if ((SLITHER_SIZES as readonly number[]).includes(size)) s = size as SlitherSize; } catch { /* optional */ }
       startPractice(s);
     } else { setPuzzle(null); setPhaseNow('lobby'); setListTick((n) => n + 1); }
   };
@@ -167,34 +227,13 @@ export default function SlitherGame() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
   useEffect(() => () => clearTimers(), []);
-  // Away from the board (tab hidden, or the window lost focus to another app) while a challenge run is on.
+  // Leaving the board (tab hidden, another app, the page closed) pauses the clock; coming back carries on.
   useEffect(() => {
-    const away = () => { if (runRef.current && phaseRef.current === 'play' && awayRef.current.since === null) awayRef.current.since = Date.now(); };
-    const back = () => {
-      const a = awayRef.current;
-      if (a.since === null) return;
-      if (runRef.current) {
-        a.spans.push([a.since, Date.now()]);
-        const n = a.spans.filter(([from, to]) => to - from >= AWAY_MIN_MS).length;
-        if (Date.now() - a.since >= AWAY_MIN_MS) {
-          setAwayWarn(n);
-          timers.current.push(window.setTimeout(() => setAwayWarn(null), 4000));
-        }
-      }
-      a.since = null;
-    };
-    const onVisibility = () => (document.hidden ? away() : back());
+    const onVisibility = () => (document.hidden ? pause() : unpause());
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('blur', away);
-    window.addEventListener('focus', back);
-    return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('blur', away); window.removeEventListener('focus', back); };
-  }, []);
-  // Leaving the page mid-challenge ends the run as given up.
-  useEffect(() => {
-    const onLeave = () => { const r = runRef.current; if (r && phaseRef.current === 'play') finishRun(r.run, false, hintsRef.current); };
-    window.addEventListener('pagehide', onLeave);
-    return () => window.removeEventListener('pagehide', onLeave);
-  }, []);
+    window.addEventListener('pagehide', pause);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', pause); pause(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- handlers read refs only
 
   // Lobby lists: the time ranking and the published boards.
   useEffect(() => {
@@ -204,14 +243,42 @@ export default function SlitherGame() {
     if (mode === 'beat') fetchBoards(40).then(({ data }) => { if (alive) setBoards(data ?? []); });
     if (user) fetchMe().then(({ data }) => { if (alive) setMe(data?.[0] ?? null); });
     if (user) fetchRivals(5).then(({ data }) => { if (alive) setRivals(data ?? []); });
+    if (user) fetchSaved().then(({ data }) => { if (alive) setSaved(data ?? null); });
     return () => { alive = false; };
   }, [mode, user, listTick]);
+
+  /** 이어하기: the saved run back on the board, its clock running again from where it stopped. */
+  const resumeSaved = async () => {
+    if (!saved || resuming) return;
+    setResuming(true); setError(null);
+    const { data } = await resumeRun(saved.run);
+    setResuming(false);
+    if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
+    const m: Mode = data.kind === 'beat' ? 'beat' : 'challenge';
+    setMode(m); modeRef.current = m;
+    const url = new URL(window.location.href); url.searchParams.set('mode', m); window.history.replaceState(null, '', url);
+    // This browser may hold moves made after the last pause reached the server.
+    const kept = readSave('run');
+    const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
+    const r: SlitherRun = { run: data.run, challenge: data.challenge, seed: data.seed, dots: data.dots, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
+    runRef.current = r; setRun(r); setSaved(null); setFocus(null);
+    begin(data.dots, data.seed, { steps, elapsed: data.elapsed });
+  };
+  /** Gives up the saved run (the board counts as tried). */
+  const dropSaved = async () => {
+    if (!saved) return;
+    const id = saved.run;
+    setSaved(null);
+    if (readSave('run')?.run === id) dropSave('run');
+    await finishRun(id, false, 0);
+    setListTick((n) => n + 1);
+  };
 
   const startRun = async (kind: 'challenge' | 'beat', id?: string) => {
     setPhaseNow('starting'); setError(null);
     const { data, error: err } = kind === 'challenge' ? await startNew() : await startBeat(id!);
     if (!data) { setPhaseNow('lobby'); setError(err?.includes('tried') ? t('errTried') : err?.includes('sign_in') ? t('needSignIn') : t('errStart')); setListTick((n) => n + 1); return; }
-    runRef.current = data; setRun(data);
+    runRef.current = data; setRun(data); setSaved(null); dropSave('run');
     // The try is spent the moment the board is handed out: drop its 해보기 everywhere at once, so leaving
     // (give up, back, reload) never shows it again, even before the lists refresh from the server.
     if (kind === 'beat' && id) {
@@ -226,10 +293,11 @@ export default function SlitherGame() {
     const r = runRef.current;
     if (!r) return;
     const { data } = cleared
-      ? await finishCleared(r.run, stepsRef.current.map((st) => (st.hint && st.at ? { h: st.at, t: st.t } : { c: st.changes, t: st.t })), awayRef.current.spans.map(([a, b]) => [a - startedAt, b - startedAt]))
+      ? await finishCleared(r.run, toReplay(stepsRef.current))
       : await finishRun(r.run, false, hintsRef.current);
     runRef.current = null;
-    setResult(data ?? { ok: false, ms: Date.now() - startedAt, rank: null, total: null });
+    dropSave('run');
+    setResult(data ?? { ok: false, ms: Date.now() - startRef.current, rank: null, total: null });
     if (data) reportGame(`slitherlink-${r.run}`, 'slitherlink', 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms, hints: hintsRef.current });
     setListTick((n) => n + 1);
   };
@@ -240,13 +308,13 @@ export default function SlitherGame() {
     const next = [...marksRef.current];
     for (const [e, v] of changes) next[e] = v;
     setBoard(next);
-    const step: Step = { changes, hint, at, t: Date.now() - startedAt };
+    const step: Step = { changes, hint, at, t: Date.now() - startRef.current };
     stepsRef.current = [...stepsRef.current, step];
     setSteps(stepsRef.current);
     if (isSolved(puzzle, next)) {
-      setPhaseNow('solved'); setEndMs(Date.now() - startedAt);
-      if (mode === 'practice') countPractice(); else endRun(true);
-    }
+      setPhaseNow('solved'); setEndMs(Date.now() - startRef.current);
+      if (mode === 'practice') { dropSave('practice'); countPractice(); } else endRun(true);
+    } else keepLocal();
   };
 
   /** Steps back one move; edges a hint has fixed since then stay as they are. */
@@ -306,7 +374,8 @@ export default function SlitherGame() {
   const order = useMemo(() => (puzzle ? loopOrder(puzzle) : []), [puzzle]);
   const giveUp = () => {
     if (!puzzle || phaseRef.current !== 'play') return;
-    setEndMs(Date.now() - startedAt);
+    setEndMs(Date.now() - startRef.current);
+    dropSave(runRef.current ? 'run' : 'practice');
     if (mode !== 'practice') endRun(false);
     if (mode === 'beat') { setPhaseNow('failed'); return; }
     setPhaseNow('reveal'); setRevealed(0);
@@ -323,7 +392,7 @@ export default function SlitherGame() {
   const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
     : result.flagged ? (result.flag === 'left_board' ? 'away' : result.flag === 'fast' ? 'fast' : result.flag === 'pace' ? 'pace' : 'board')
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
-  const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
+  const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
   useEffect(() => {
     if (!timeUp) return;
@@ -385,7 +454,18 @@ export default function SlitherGame() {
               <h1 className="mt-3 text-2xl font-black">{t(mode === 'challenge' ? 'newTitle' : 'beatTitle')}</h1>
               <p className="mt-2 break-keep text-sm leading-6 text-white/55">{t(mode === 'challenge' ? 'newDesc' : 'beatDesc')}</p>
               {error && <p className="mt-3 text-xs font-bold text-[#ff8f8f]">{error}</p>}
-              <p className="mt-3 break-keep text-[11px] leading-5 text-white/40">{t('awayRule', { n: AWAY_LIMIT })}</p>
+              {saved && (
+                <div className="mt-5 rounded-[14px] border border-(--accent)/40 bg-(--accent)/[.08] p-4 text-left" data-testid="slither-saved">
+                  <p className="text-sm font-black">{saved.kind === 'beat' ? t('savedBeat', { name: saved.holder ?? '' }) : t('savedNew')}</p>
+                  <p className="mt-1 font-mono text-xs text-white/55">{t('savedMeta', { time: formatClock(saved.elapsed), n: saved.moves ?? 0 })}{saved.kind === 'beat' && saved.limit_ms ? ` · ${t('savedLeft', { time: formatClock(Math.max(0, saved.limit_ms - saved.elapsed)) })}` : ''}</p>
+                  <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                    <button type="button" disabled={resuming} onClick={resumeSaved} className={`${BTN_ACCENT} py-3 text-sm`}>{resuming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}{t('savedResume')}</button>
+                    <button type="button" disabled={resuming} onClick={dropSaved} className={`${BTN} px-4 py-3`}><Flag size={14} />{t('savedDrop')}</button>
+                  </div>
+                  <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('savedNote')}</p>
+                </div>
+              )}
+              <p className="mt-3 break-keep text-[11px] leading-5 text-white/40">{t('saveRule')}</p>
               {ready && configured && !signedIn ? (
                 <div className="mt-5 rounded-[14px] border border-(--accent)/30 bg-(--accent)/[.06] p-4">
                   <p className="break-keep text-xs font-bold leading-5 text-white/65">{t('needSignIn')}</p>
@@ -464,9 +544,6 @@ export default function SlitherGame() {
                 </div>
               )}
 
-              {awayWarn !== null && <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-[#ff8f8f]/50 bg-black/85 px-4 py-2 text-xs font-black text-[#ffb3b3] shadow-2xl">
-                {awayWarn >= AWAY_LIMIT ? t('awayVoid') : t('awayWarn', { n: awayWarn, max: AWAY_LIMIT })}
-              </div>}
               <div data-focus-board style={{ '--focus-reserve': '330px' } as React.CSSProperties}>
               <SlitherBoard
                 puzzle={puzzle}

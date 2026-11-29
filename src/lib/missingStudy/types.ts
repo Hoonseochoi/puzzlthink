@@ -4,10 +4,11 @@
 //   - src/lib/missingStudy/episode1.ts            the public part the browser ships: characters, the study and its
 //                                                 hotspots, the locks' prompts and puzzle boards, the study's clues,
 //                                                 the report's options. No answers.
-//   - scripts/missing-study/episode1.secret.ts    what only the server holds: every lock's answer, what a lock reveals
+//   - episode1.secret.ts (private, outside git)   what only the server holds: every lock's answer, what a lock reveals
 //                                                 (the phone's apps, the hidden album, the secure folder…), the three
-//                                                 hint tiers, the report's key and the endings. build-sql.ts turns it
-//                                                 into the seed section of the migration.
+//                                                 hint tiers, the report's key and the endings. It lives in the
+//                                                 maker's private folder (scripts/missing-study/secret.ts);
+//                                                 build-sql.ts turns it into a seed SQL file there, never into git.
 // A later episode is two new files of the same shapes; the engine (components/missingStudy) does not change.
 
 export type CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
@@ -28,11 +29,12 @@ export type Character = {
 export type ArtId =
   | 'wedding' | 'seaside-house' | 'seaside-couple' | 'seaside-memorial'
   | 'launch-2019' | 'signing-2022' | 'contest-2024'
-  | 'lounge' | 'convenience' | 'live' | 'manuscript' | 'cat' | 'desk-note' | 'bank-scan' | 'chat-capture' | 'puzzle-cover';
+  | 'lounge' | 'convenience' | 'live' | 'manuscript' | 'cat' | 'desk-note' | 'bank-scan' | 'chat-capture' | 'puzzle-cover'
+  | 'ledger' | 'practice';
 
 export type ClueKind =
   | 'letter' | 'photo' | 'receipt' | 'sms' | 'chat' | 'health' | 'parking' | 'map' | 'memo' | 'log' | 'object' | 'feed' | 'taxi' | 'calendar'
-  | 'web' | 'deduction';
+  | 'web' | 'voice' | 'news' | 'postcard' | 'tide' | 'deduction';
 
 /** One moment on the 타임라인 tab. A card can hold several (a log page with three entries). */
 export type TimelineEvent = {
@@ -135,6 +137,10 @@ export type HealthData = {
   notes: { t: string; text: string; clue?: string }[];
 };
 export type TaxiTrip = { t: string; rider: string; from: string; to: string; fare: string; clue?: string };
+/** 소리함: a voice memo, shown as a transcript (marks like [발소리] are sounds, not words). */
+export type VoiceMemo = { id: string; t: string; title: string; len: string; lines: { t: string; text: string }[]; clue?: string };
+/** 물때표: the tide table of one shore. `hi` marks a row worth a second look. */
+export type TideData = { place: string; rows: { d: string; t: string; cm: number; note?: string; hi?: boolean }[]; notes: string[]; clue?: string };
 
 export type PhoneData = {
   owner: string;
@@ -145,10 +151,16 @@ export type PhoneData = {
   memos: Memo[];
   health: HealthData;
   taxi: TaxiTrip[];
+  voice?: VoiceMemo[];
+  tide?: TideData;
 };
 export type ParkingData = { car: string; events: { t: string; kind: 'out' | 'in' | 'now'; lot: string; note?: string }[]; clue?: string };
 export type MapData = { points: { t: string; place: string; note: string; x: number; y: number; last?: boolean }[]; clue?: string };
 export type VaultItem = { id: string; title: string; t: string; art: ArtId; text?: string[]; clue?: string };
+/** 바다문: a door lock's entry log. `who` is the slot number (1, 2, …) or a word ('밖에서'). */
+export type DoorLog = { house: string; slots: string[]; events: { t: string; kind: 'open' | 'lock' | 'now'; who: string }[]; clue?: string };
+/** 스크랩: a saved article (or page) in the scrap folder. */
+export type Scrap = { id: string; title: string; src: string; t: string; body: string[]; clue?: string };
 
 /** What a solved lock hands the browser (kept in the run, sent again on resume). */
 export type Reveal = {
@@ -161,19 +173,23 @@ export type Reveal = {
   vault?: VaultItem[];
   parking?: ParkingData;
   map?: MapData;
+  door?: DoorLog;
+  scraps?: Scrap[];
   /** A line shown with the unlock animation. */
   toast?: string;
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery';
+export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery'
+  | 'floor' | 'scrap' | 'seadoor';
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive';
 
 export type LockSpec = {
   id: LockId;
-  kind: 'digits' | 'word' | 'colors' | 'slither';
+  /** binairo / stars: solving the board is the code (the server stores the filled board, like 'slither'). */
+  kind: 'digits' | 'word' | 'colors' | 'slither' | 'binairo' | 'stars';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
@@ -191,7 +207,7 @@ export type LockSpec = {
 
 // ── The study ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type ZoomId = 'desk' | 'drawer' | 'photo' | 'calendar' | 'log' | 'shelf' | 'coat' | 'bin' | 'window';
+export type ZoomId = 'desk' | 'drawer' | 'photo' | 'calendar' | 'log' | 'shelf' | 'coat' | 'bin' | 'window' | 'postcards' | 'rug';
 export type Hotspot = {
   id: ZoomId;
   label: string;
@@ -228,11 +244,16 @@ export type Episode = {
   locks: LockSpec[];
   /** Study clues (public): the cards found by looking around the study. */
   clues: Clue[];
+  /** The postcards on the study wall (their backs are public: the floor safe's code is worked out from them). */
+  postcards: Postcard[];
   report: ReportSpec;
   startTokens: number;
 };
 
-/** The server's part of an episode (scripts/missing-study/*.secret.ts → SQL). */
+/** One postcard on the study wall: the picture side, and the back (where, when, a line, the stamp). */
+export type Postcard = { id: string; scene: 'sunflower' | 'church' | 'lake' | 'street' | 'peaks' | 'cliff'; place: string; date: string; text: string; stamp: string; clue?: string };
+
+/** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
 export type EpisodeSecret = {
   id: string;
   answers: Record<LockId, string[]>;

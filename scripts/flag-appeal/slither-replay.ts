@@ -3,8 +3,8 @@
 //
 //   npx tsx scripts/flag-appeal/slither-replay.ts <run id>
 //
-// `cleared` false = the moves kept with the run do not solve the board (the edge function's verdict). `flag` = the
-// away rule (3+ exits of 2 s+ under 20 minutes). `suspects` are review signals only; they never block a record.
+// `cleared` false = the moves kept with the run do not solve the board (the edge function's verdict). `flag` = 'fast' or
+// 'pace' (the away rule, 'left_board', was dropped on 11/29: older runs with it are restored on review). `suspects` are review signals only; they never block a record.
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -25,11 +25,11 @@ const row = JSON.parse(out) as { dots: number; seed: number; ms: number | null; 
 
 // The edge function's own code (Deno-style .ts imports), loaded at run time so the type check of scripts/ skips it.
 const replay = pathToFileURL(path.resolve('supabase/functions/slither-finish/replay.ts')).href;
-const { checkRun } = (await import(replay)) as { checkRun: (dots: number, seed: number, steps: unknown, tookMs: number, exits: number) => Record<string, unknown> };
+const { checkRun } = (await import(replay)) as { checkRun: (dots: number, seed: number, steps: unknown, tookMs: number) => Record<string, unknown> };
 
 const { steps: _steps, ...stored } = row;
 void _steps;
 console.log('stored :', JSON.stringify(stored));
 if (!Array.isArray(row.steps)) { console.log('replay : no move log kept with this run (older run or the edge function failed before saving it)'); process.exit(0); }
-const check = checkRun(row.dots, Number(row.seed), row.steps, row.ms ?? 0, row.exits);
+const check = checkRun(row.dots, Number(row.seed), row.steps, row.ms ?? 0);
 console.log('replay :', JSON.stringify(check, null, 1));
