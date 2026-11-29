@@ -30,6 +30,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/29', icon: Sparkles,
+        ko: { title: '사건 노트에 「조합」 탭', desc: '단서 · 용의자 보드 옆 「조합」 탭에서 아직 조합할 수 있는 단서만 모아 보고 바로 두 장을 골라 조합할 수 있어요. 조합으로 밝혀낸 추리도 어떤 두 단서에서 나왔는지 함께 정리돼요.' },
+        en: { title: 'A Combine tab in the case notebook', desc: 'Next to Clues and the suspect board, the Combine tab gathers the cards that can still combine so you can pick two right there, and lists each deduction with the two cards it came from.' },
+      },
+      {
+        date: '11/29', icon: Sparkles,
         ko: { title: '조합할 수 있는 단서에 🧩 조합 표시', desc: '아직 다른 단서와 조합할 수 있는 카드에는 「조합」 퍼즐 표시가 붙어요. 어떤 카드끼리 맞는지는 직접 찾아야 해요. 조합을 마치면 표시가 사라져요.' },
         en: { title: 'Cards that still combine show a 🧩 mark', desc: 'A card that can still be combined with another shows a puzzle mark. Which partner is up to you; the mark goes once the combination is made.' },
       },
