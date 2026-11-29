@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/29', icon: Sparkles,
+        ko: { title: '조합할 수 있는 단서에 🧩 조합 표시', desc: '아직 다른 단서와 조합할 수 있는 카드에는 「조합」 퍼즐 표시가 붙어요. 어떤 카드끼리 맞는지는 직접 찾아야 해요. 조합을 마치면 표시가 사라져요.' },
+        en: { title: 'Cards that still combine show a 🧩 mark', desc: 'A card that can still be combined with another shows a puzzle mark. Which partner is up to you; the mark goes once the combination is made.' },
+      },
+      {
         date: '11/29', icon: History,
         ko: { title: '시작할 때 이어하기 · 처음부터 다시 하기', desc: '저장된 수사 기록이 있으면 시작할 때 이어서 할지, 처음부터 다시 할지 고를 수 있어요. 처음부터 다시 하면 이전 진행 내용은 삭제돼요.' },
         en: { title: 'Continue or start over when you start', desc: 'With a saved case in progress, starting asks whether to continue or start over. Starting over deletes the previous progress.' },

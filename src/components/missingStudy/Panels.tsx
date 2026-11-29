@@ -79,8 +79,8 @@ export function DoorScene({ children }: { children: ReactNode }) {
 // ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
-export function Notebook({ clues, fresh, pins, onOpen, onCombine, canReport, onReport }: {
-  clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; onOpen: (id: string) => void;
+export function Notebook({ clues, fresh, pins, combinable = [], onOpen, onCombine, canReport, onReport }: {
+  clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; combinable?: string[]; onOpen: (id: string) => void;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
@@ -113,7 +113,7 @@ export function Notebook({ clues, fresh, pins, onOpen, onCombine, canReport, onR
               🔗 {linking ? '조합할 단서 두 장을 고르세요' : '증거 조합 — 두 단서를 맞대어 추리하기'}
             </button>
             <div className="grid grid-cols-2 gap-2.5">{clues.map((c, i) => <div key={c.id} className={`relative rounded-2xl ${linking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
-              <ClueTile clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => (linking ? pick(c.id) : onOpen(c.id))} />
+              <ClueTile clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} combinable={combinable.includes(c.id)} onOpen={() => (linking ? pick(c.id) : onOpen(c.id))} />
               {linking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
             </div>)}</div>
           </>
