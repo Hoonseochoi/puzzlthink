@@ -83,7 +83,14 @@ export default function MissingStudyGame() {
   const syncedAt = useRef(0);
   const [clockMs, setClockMs] = useState(0); // the clock on screen (ticks locally between server syncs)
 
-  const setSave = useCallback((f: (s: LocalSave) => LocalSave) => setSaveState((prev) => { const next = f(prev); writeSave(next); return next; }), []);
+  // Every write keeps the opening letter in the notebook once it was read (a notebook reset for a new run, or restored
+  // on another device, could lose it: it is not on the server). Put back silently, as the first card.
+  const setSave = useCallback((f: (s: LocalSave) => LocalSave) => setSaveState((prev) => {
+    let next = f(prev);
+    if (next.letter && !next.clues.includes('letter')) next = { ...next, clues: ['letter', ...next.clues] };
+    if (next !== prev) writeSave(next);
+    return next;
+  }), []);
 
   const stRef = useRef<MsState | null>(null);
   useEffect(() => { stRef.current = st; }, [st]);
@@ -100,7 +107,9 @@ export default function MissingStudyGame() {
       const lost = p.run !== s.run || (revealed.length > 0 && !revealed.some((id) => p.clues.includes(id)));
       const known = [...(lost ? [...(s.found ?? []), ...revealed] : []), ...(s.deductions ?? []).map((c) => c.id)];
       const add = known.filter((id, i) => !p.clues.includes(id) && known.indexOf(id) === i);
-      return p.run === s.run && !add.length ? p : { ...p, run: s.run, clues: [...p.clues, ...add] };
+      // the opening letter is the first card of any run past the door (it is not on the server)
+      const letter = lost && s.solved.includes('door') && !p.clues.includes('letter');
+      return p.run === s.run && !add.length && !letter ? p : { ...p, run: s.run, letter: p.letter || letter, clues: [...(letter ? ['letter'] : []), ...p.clues, ...add] };
     });
   }, [setSave]);
   useEffect(() => {
@@ -115,7 +124,11 @@ export default function MissingStudyGame() {
       }
       const { data, error: e } = await msStart(EPISODE.id, false);
       if (!alive) return;
-      if (data) { take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true); if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run })); }
+      if (data) {
+        // a new run for this browser (reset, another device): start its notebook clean first, then take what the server has
+        if (saved.run && saved.run !== data.run) setSave((p) => ({ ...emptySave(), letter: p.letter, tips: p.tips, run: data.run }));
+        take(data); if (data.finished) setTab('result'); else if (hasProgress(data)) setAskResume(true);
+      }
       else if (e === 'puzzle_crime_locked') setLocked(true);
       else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
     })();
@@ -472,7 +485,7 @@ export default function MissingStudyGame() {
           </div></Center>
           : error ? <Center><p className="max-w-[300px] text-center text-[14px] font-bold">{error}</p></Center>
           : stage === 'loading' ? <Center><p className="ms-blink text-[13px] font-bold text-[#f3e7d0]/60">서재 불을 켜는 중…</p></Center>
-          : stage === 'intro' ? <Intro onDone={() => { setSave((p) => ({ ...p, letter: true })); collect(['letter']); play('whoosh'); }} />
+          : stage === 'intro' ? <Intro onDone={() => { collect(['letter']); setSave((p) => ({ ...p, letter: true })); play('whoosh'); }} />
           : stage === 'door' ? <DoorScene>
               <CodeLock spec={LOCK.door} wrongs={st?.wrongs.door ?? 0} onSubmit={(c) => tryLock('door', c)} />
               <DoorEnvelope nudge={idleLong || (st?.wrongs.door ?? 0) >= 2} onOpen={() => { setClueOpen('letter'); openLayer('clue'); play('flip'); }} onHint={() => openHint('door')} />
