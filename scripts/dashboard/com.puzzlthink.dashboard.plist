@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  PUZZLTHINK 지표 대시보드 — daily refresh at 07:00 (this Mac runs on KST).
+  Template: paths assume the main checkout at /Users/hoons/wallgo. Install (after review):
+    cp scripts/dashboard/com.puzzlthink.dashboard.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.puzzlthink.dashboard.plist
+  Run once now:   launchctl kickstart -k gui/$(id -u)/com.puzzlthink.dashboard
+  Remove:         launchctl bootout gui/$(id -u)/com.puzzlthink.dashboard
+  launchd never starts a second copy of a running job; if the Mac sleeps through 07:00 it runs once on wake.
+  publish.sh also keeps a lock and a once-per-KST-day stamp, so manual runs and wake-ups cannot double-publish.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.puzzlthink.dashboard</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/hoons/wallgo/scripts/dashboard/publish.sh</string>
+	</array>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>7</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>TZ</key>
+		<string>Asia/Seoul</string>
+	</dict>
+	<key>StandardOutPath</key>
+	<string>/Users/hoons/Library/Logs/puzzlthink/dashboard.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/hoons/Library/Logs/puzzlthink/dashboard.log</string>
+</dict>
+</plist>
