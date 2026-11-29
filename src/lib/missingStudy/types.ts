@@ -187,7 +187,7 @@ export type Reveal = {
 export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery'
   | 'floor' | 'scrap' | 'seadoor';
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
-export type HintTarget = LockId | 'report' | 'decisive';
+export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
 
 export type LockSpec = {
   id: LockId;
@@ -260,6 +260,34 @@ export type Postcard = { id: string; scene: 'sunflower' | 'church' | 'lake' | 's
  *  this run has opened it. The pair behind it stays on the server. */
 export type Sealed = { n: number; topic: string; made: boolean };
 
+// ── 진술 (statements) and the culprit's moves: private data, seen by the browser only as far as the run has got ──────
+
+/** One line of a statement. `cards` are the held cards that contradict it; the reaction and the card it yields stay on
+ *  the server until the run breaks the line. A line with no `cards` is true: nothing breaks it. */
+export type StatementLine = {
+  id: string;
+  text: string;
+  expr?: Expr;
+  /** Locks that must be open before the line is said (the sheet's own `after` comes first). */
+  after?: LockId[];
+  /** Lines that must be broken first (a follow-up after the witness changes their story). */
+  requires?: string[];
+  cards?: string[];
+  react?: Reaction;
+  gives?: Clue;
+};
+export type Reaction = { expr: Expr; lines: string[] };
+export type Statement = { who: CharId; after: LockId[]; brush: string; lines: StatementLine[] };
+/** The browser's view of a statement: lines said so far, and for broken ones the reaction and the card it gave. */
+export type StatementView = { who: CharId; brush: string; lines: { id: string; text: string; expr?: Expr; broken: boolean; react?: Reaction; gives?: Clue }[] };
+
+/** A moment when the culprit acts on the phone the player holds. Shown once its locks are open (and lines broken);
+ *  catching it in time is free, catching it late costs 30 s, and the card is always there to take. */
+export type WatchKind = 'text' | 'delete' | 'lock' | 'call';
+export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string };
+export type WatchEvent = { id: string; kind: WatchKind; after: LockId[]; requires?: string[]; show: WatchShow; card: Clue };
+export type WatchView = { id: string; kind: WatchKind; done: boolean; show: WatchShow; card?: Clue };
+
 /** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
 export type EpisodeSecret = {
   id: string;
@@ -274,4 +302,8 @@ export type EpisodeSecret = {
   combos: { a: string; b: string; topic: string; out: Clue }[];
   endings: Record<EndingId, Ending>;
   bonusClues: string[];
+  /** 진술: one sheet per suspect (contradictions included). */
+  statements: Statement[];
+  /** The culprit's moves on the phone. */
+  watch: WatchEvent[];
 };

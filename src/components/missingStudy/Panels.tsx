@@ -4,7 +4,7 @@
 // ending scenes with the result card.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
-import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed } from '@/lib/missingStudy/types';
+import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Characters';
@@ -83,8 +83,10 @@ export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: 
 // 조합 by numbers: every card has a number; each deduction waits as a sealed ??? card numbered with the sum of the two
 // cards that open it. The combine bar adds the two picks up and only asks the server when the sum is an open ??? number,
 // so a wrong pair is caught here (no penalty, no guessing against the server). Deduction cards never combine again.
-export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek }: {
+export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, canReport, onReport, peek, statements = [], onTalk }: {
   clues: Clue[]; fresh: string[]; pins: Record<string, CharId>; sealed?: Sealed[]; onOpen: (id: string) => void;
+  /** 진술 sheets reached so far; tapping a suspect on the board opens theirs. */
+  statements?: StatementView[]; onTalk?: (who: CharId) => void;
   /** 타임라인: which deduction conclusions are uncovered, and paying a hint to uncover one. */
   peek?: Peek;
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
@@ -183,18 +185,22 @@ export function Notebook({ clues, fresh, pins, sealed = [], onOpen, onCombine, c
           </div>
         ) : (
           <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
-            <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 사람에게 붙이면 여기 실로 이어져요.</p>
+            <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">사진을 누르면 그 사람의 <b className="text-[#b8292c]">진술</b>을 들을 수 있어요. 단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 붙이면 여기 실로 이어져요.</p>
             <div className="grid grid-cols-2 gap-x-3 gap-y-5">
               {suspects.map((s, i) => {
                 const mine = clues.filter((c) => pins[c.id] === s.id);
+                const sheet = statements.find((x) => x.who === s.id);
+                const left = sheet ? sheet.lines.filter((l) => !l.broken).length : 0;
                 return <div key={s.id} className="relative">
                   {/* the red thread from the photo down through every pinned card */}
                   {mine.length > 0 && <span className="absolute left-1/2 top-16 w-[2px] -translate-x-1/2 bg-[#b8292c] shadow-[0_1px_1px_rgba(0,0,0,.4)]" style={{ height: `${mine.length * 34 + 52}px` }} />}
-                  <div className="relative mx-auto w-[118px] bg-[#fdfaf3] p-1.5 pb-5 shadow-[0_6px_12px_rgba(0,0,0,.35)]" style={{ transform: `rotate(${[-3, 2.5, -1.5, 3][i % 4]}deg)` }}>
+                  <button type="button" disabled={!sheet} onClick={() => sheet && onTalk?.(s.id)} aria-label={sheet ? `${s.name} 진술 듣기` : `${s.name} · 아직 진술 없음`}
+                    className="ms-press relative mx-auto block w-[118px] bg-[#fdfaf3] p-1.5 pb-5 text-left shadow-[0_6px_12px_rgba(0,0,0,.35)] disabled:cursor-default" style={{ transform: `rotate(${[-3, 2.5, -1.5, 3][i % 4]}deg)` }}>
                     <span className="absolute left-1/2 top-[-5px] h-3 w-3 -translate-x-1/2 rounded-full bg-[#c0392b] shadow-[0_2px_2px_rgba(0,0,0,.5)] ring-1 ring-[#7a1f17]" />
                     <div className="overflow-hidden bg-[#d9d2c4]" style={{ background: `linear-gradient(160deg, ${s.color}55, #2a2520)` }}><Portrait id={s.id} size={106} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></div>
                     <p className="mt-1 text-center font-mono text-[11px] font-black text-[#2b2118]">{s.name}</p>
-                  </div>
+                    {sheet && <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#b8292c] px-2 py-0.5 text-[10px] font-black text-white shadow">진술{left ? ` ${left}` : ' ✓'}</span>}
+                  </button>
                   <p className="relative mx-auto mt-1.5 w-fit rounded-sm bg-[#fbf6ec] px-1.5 text-center text-[10.5px] font-bold leading-snug text-[#2b2118]/80 shadow-sm">{s.role}{s.age ? ` · ${s.age}` : ''}</p>
                   <div className="relative mt-2 space-y-1.5">
                     {mine.map((c, j) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press relative block w-full bg-[#fbf6ec] px-2 py-1.5 text-left text-[11px] font-black leading-tight text-[#2b2118] shadow-[0_3px_6px_rgba(0,0,0,.3)]" style={{ transform: `rotate(${j % 2 ? 1.2 : -1}deg)` }}>
@@ -288,7 +294,7 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', testimony: '진술 · 모순', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;

@@ -30,6 +30,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/30', icon: Sparkles,
+        ko: { title: '진술과 대질 · 지켜보는 누군가', desc: '용의자 보드에서 사진을 누르면 그 사람의 진술을 들을 수 있어요. 말과 어긋나는 단서를 내밀면 이야기가 바뀌어요(틀리면 +10초). 그리고 수사가 깊어질수록 누군가 이 휴대폰에 손을 뻗어요. 제때 잡으면 그대로, 늦으면 +30초예요. 만조까지 남은 시간도 화면 위에 보여요. 진행 중인 기록은 그대로 이어져요.' },
+        en: { title: 'Statements to break, and someone watching', desc: 'Tap a suspect on the board to hear their statement. Hold up a clue that contradicts it and the story changes (a wrong one costs 10 s). As the case deepens, someone reaches for this phone: catch it in time for free, late for 30 s. The time left until high tide sits at the top. Runs in progress carry on.' },
+      },
+      {
+        date: '11/30', icon: Sparkles,
         ko: { title: '조합은 이제 번호 더하기로', desc: '모든 단서에 번호가 붙고, 「조합」 탭에는 번호만 보이는 ??? 카드가 기다려요. 두 단서의 번호를 더해 ??? 카드의 번호가 되면 열려요. 합이 맞지 않으면 시도되지 않으니 아무렇게나 맞춰 볼 필요가 없어요. 진행 중인 기록은 그대로 이어져요.' },
         en: { title: 'Combining now adds card numbers', desc: 'Every clue has a number, and the Combine tab shows sealed ??? cards with only a number on them. Two clues whose numbers add up to that number open it. A pair that does not add up is never tried, so there is no random matching. Runs in progress carry on.' },
       },
