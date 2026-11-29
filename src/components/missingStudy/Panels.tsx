@@ -20,6 +20,13 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const L = EPISODE.letter;
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5 overflow-y-auto px-5 py-6">
+      <div className="relative w-full max-w-[340px] rounded-[6px] bg-[#d9c08c] px-4 pb-3 pt-5 text-[#3a2a14] shadow-[0_14px_30px_rgba(0,0,0,.5)] [transform:rotate(-1deg)]">
+        <span className="absolute -top-3 left-4 rounded-t-md bg-[#d9c08c] px-3 pt-1 font-mono text-[10px] font-black tracking-[0.2em]">CASE FILE</span>
+        <span className="absolute right-3 top-3 rotate-[8deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[11px] font-black text-[#b8292c]">실종</span>
+        <p className="font-mono text-[11px] font-black tracking-[0.18em] text-[#3a2a14]/70">사건 파일 No.01</p>
+        <p className="mt-0.5 text-[19px] font-black">사라진 퍼즐 작가</p>
+        <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14 06:00 · 신고자: 관리인</p>
+      </div>
       <p className="text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/70">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
       {!open ? (
         <button type="button" onClick={() => { setOpen(true); play('open'); buzz(15); }} className="ms-press ms-float relative w-full max-w-[320px]" aria-label="편지 뜯기">
@@ -41,7 +48,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
           <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#c0483e]/70 px-2 py-2 text-center text-[10px] font-black leading-tight text-[#c0483e]/80">솔밭<br />11.12</span>
           {L.body.map((l, i) => <p key={i} className="text-[15px] leading-[28px]">{l}</p>)}
           <p className="mt-1 text-right text-[15px] leading-[28px]">— {L.from}</p>
-          <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#8a3a2a]">추신. {L.ps}</p>
+          {L.ps && <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#8a3a2a]">추신. {L.ps}</p>}
           <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
         </div>
       )}
@@ -80,25 +87,32 @@ export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-28 pt-3">
         {tab === 'cards' ? (
-          clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c) => <ClueTile key={c.id} clue={c} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
+          clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
         ) : (
-          <div className="space-y-3">
-            <p className="text-[12px] font-bold text-[#f3e7d0]/55">단서 카드를 열고 <Pin size={11} className="inline" /> 핀으로 사람에게 붙여 보세요. 알리바이와 동기를 한눈에 볼 수 있어요.</p>
-            {suspects.map((s) => {
-              const mine = clues.filter((c) => pins[c.id] === s.id);
-              return <div key={s.id} className="rounded-3xl bg-[#f9f2e4] p-3 text-[#2b2118] shadow-lg">
-                <div className="flex items-center gap-3">
-                  <span className="overflow-hidden rounded-2xl" style={{ background: `${s.color}33` }}><Portrait id={s.id} size={64} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></span>
-                  <div className="min-w-0 flex-1"><p className="text-[16px] font-black">{s.name} <span className="text-[12px] font-bold text-[#2b2118]/50">{s.role}{s.age ? ` · ${s.age}` : ''}</span></p><p className="text-[12px] font-bold leading-snug text-[#2b2118]/65">{s.blurb}</p></div>
-                </div>
-                {mine.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{mine.map((c) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press rounded-full bg-white px-2.5 py-1 text-[11.5px] font-black ring-1 ring-black/10"><Pin size={10} className="mr-0.5 inline text-[#d0473f]" />{c.title}</button>)}</div>}
-              </div>;
-            })}
-            <div className="rounded-3xl bg-white/5 p-3 ring-1 ring-white/10">
-              <p className="mb-2 text-[12px] font-black text-[#f3e7d0]/60">그 밖의 인물</p>
-              <div className="flex gap-3">{EPISODE.characters.filter((c) => !c.suspect).map((c) => <div key={c.id} className="flex items-center gap-2"><span className="overflow-hidden rounded-xl" style={{ background: `${c.color}33` }}><Portrait id={c.id} size={44} expr="smile" /></span><span><b className="block text-[13px] text-[#f3e7d0]">{c.name}</b><span className="text-[11px] text-[#f3e7d0]/55">{c.role}</span></span></div>)}</div>
+          <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
+            <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 사람에게 붙이면 여기 실로 이어져요.</p>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5">
+              {suspects.map((s, i) => {
+                const mine = clues.filter((c) => pins[c.id] === s.id);
+                return <div key={s.id} className="relative">
+                  {/* the red thread from the photo down through every pinned card */}
+                  {mine.length > 0 && <span className="absolute left-1/2 top-16 w-[2px] -translate-x-1/2 bg-[#b8292c] shadow-[0_1px_1px_rgba(0,0,0,.4)]" style={{ height: `${mine.length * 34 + 52}px` }} />}
+                  <div className="relative mx-auto w-[118px] bg-[#fdfaf3] p-1.5 pb-5 shadow-[0_6px_12px_rgba(0,0,0,.35)]" style={{ transform: `rotate(${[-3, 2.5, -1.5, 3][i % 4]}deg)` }}>
+                    <span className="absolute left-1/2 top-[-5px] h-3 w-3 -translate-x-1/2 rounded-full bg-[#c0392b] shadow-[0_2px_2px_rgba(0,0,0,.5)] ring-1 ring-[#7a1f17]" />
+                    <div className="overflow-hidden bg-[#d9d2c4]" style={{ background: `linear-gradient(160deg, ${s.color}55, #2a2520)` }}><Portrait id={s.id} size={106} expr={mine.length >= 3 ? 'nervous' : 'neutral'} /></div>
+                    <p className="mt-1 text-center font-mono text-[11px] font-black text-[#2b2118]">{s.name}</p>
+                  </div>
+                  <p className="relative mx-auto mt-1.5 w-fit rounded-sm bg-[#fbf6ec] px-1.5 text-center text-[10.5px] font-bold leading-snug text-[#2b2118]/80 shadow-sm">{s.role}{s.age ? ` · ${s.age}` : ''}</p>
+                  <div className="relative mt-2 space-y-1.5">
+                    {mine.map((c, j) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press relative block w-full bg-[#fbf6ec] px-2 py-1.5 text-left text-[11px] font-black leading-tight text-[#2b2118] shadow-[0_3px_6px_rgba(0,0,0,.3)]" style={{ transform: `rotate(${j % 2 ? 1.2 : -1}deg)` }}>
+                      <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#2f74b5] ring-1 ring-black/30" />{c.title}
+                    </button>)}
+                  </div>
+                </div>;
+              })}
             </div>
+            <div className="mt-5 flex justify-center gap-4 rounded-md bg-[#fbf6ec]/90 p-2 shadow">{EPISODE.characters.filter((c) => !c.suspect).map((c) => <div key={c.id} className="flex items-center gap-2"><span className="overflow-hidden rounded-md" style={{ background: `${c.color}44` }}><Portrait id={c.id} size={44} expr="smile" /></span><span><b className="block text-[12.5px] text-[#2b2118]">{c.name}</b><span className="text-[10.5px] text-[#2b2118]/60">{c.role}</span></span></div>)}</div>
           </div>
         )}
       </div>
@@ -112,13 +126,13 @@ export function Notebook({ clues, fresh, pins, onOpen, canReport, onReport }: {
 }
 
 /** The big card, flipped in, with pin buttons. */
-export function ClueViewer({ clue, pinned, onPin, onClose }: { clue: Clue; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void }) {
+export function ClueViewer({ clue, no, pinned, onPin, onClose }: { clue: Clue; no?: number; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void }) {
   const suspects = EPISODE.characters.filter((c) => c.suspect);
   const order = [...suspects].sort((a, b) => Number(clue.about.includes(b.id)) - Number(clue.about.includes(a.id)));
   return (
     <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
       <div className="ms-card-flip w-full max-w-[400px]" onClick={(e) => e.stopPropagation()}>
-        <div className="max-h-[66dvh] overflow-y-auto rounded-[18px]"><ClueFace clue={clue} /></div>
+        <div className="max-h-[66dvh] overflow-y-auto rounded-[18px]"><ClueFace clue={clue} no={no} /></div>
         <div className="mt-3 rounded-2xl bg-[#231a14] p-3 ring-1 ring-white/10">
           <p className="mb-2 flex items-center gap-1 text-[12px] font-black text-[#f3e7d0]/70"><Pin size={12} />누구에 관한 단서일까? 핀으로 붙이기</p>
           <div className="grid grid-cols-4 gap-2">{order.map((s) => <button key={s.id} type="button" onClick={() => { onPin(pinned === s.id ? null : s.id); play('tap'); buzz(8); }}
@@ -310,7 +324,9 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
       <div className="w-full max-w-[400px] overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
-        <div className="relative h-40 overflow-hidden"><SeasideArt dim={result.ending !== 'true'} /></div>
+        <div className="relative h-40 overflow-hidden"><SeasideArt dim={result.ending !== 'true'} />
+          <span className="ms-stamp absolute right-4 top-4 rotate-[-12deg] rounded-md border-[3px] px-2 py-0.5 text-[20px] font-black tracking-wider" style={{ borderColor: result.ending === 'bad' ? '#7a2a26' : '#b8292c', color: result.ending === 'bad' ? '#7a2a26' : '#b8292c', background: 'rgba(255,250,240,.75)' }}>{result.ending === 'bad' ? '미제' : '사건 종결'}</span>
+        </div>
         <div className="p-5">
           <p className="text-[11px] font-black tracking-[0.3em]" style={{ color: result.ending === 'true' ? '#b07a12' : result.ending === 'normal' ? '#2f62d8' : '#c0483e' }}>{result.script.sub}</p>
           <p className="text-[26px] font-black">「{result.script.title}」</p>
@@ -370,3 +386,21 @@ export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: b
 }
 
 export const LOCK_TITLE = (l: LockId) => LOCK[l].title;
+
+/** The deduction cut-in (detective-anime style): speed lines, the accused's eyes in a strip, the line. */
+export function DeductionCutIn({ who }: { who: CharId }) {
+  const rays = Array.from({ length: 36 }, (_, i) => i);
+  return (
+    <div className="ms-cutin fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[#0c0806]">
+      <svg viewBox="-50 -50 100 100" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+        {rays.map((i) => { const a = (i / rays.length) * Math.PI * 2, b = a + 0.05; return <path key={i} d={`M ${Math.cos(a) * 14} ${Math.sin(a) * 14} L ${Math.cos(a) * 90} ${Math.sin(a) * 90} L ${Math.cos(b) * 90} ${Math.sin(b) * 90} Z`} fill={i % 2 ? '#3a1210' : '#1a0a08'} />; })}
+      </svg>
+      <div className="ms-cutin-strip relative w-full overflow-hidden border-y-4 border-[#f3e7d0] bg-[#1a0a08]" style={{ height: 120 }}>
+        {/* 420 px portrait: the eyes sit at about (210, 200); centre them in the 120 px strip */}
+        <div className="absolute" style={{ left: 'calc(50% - 210px)', top: -142 }}><Portrait id={who} expr="angry" size={420} /></div>
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#1a0a08,transparent_25%,transparent_75%,#1a0a08)]" />
+      </div>
+      <p className="ms-cutin-line relative mt-6 text-center text-[30px] font-black leading-tight text-[#fff6e6] drop-shadow-[0_4px_0_#b8292c]">범인은 —<br />바로 당신이야.</p>
+    </div>
+  );
+}

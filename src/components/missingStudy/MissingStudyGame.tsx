@@ -20,7 +20,7 @@ import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
 import { CodeLock, type LockFeedback } from './Locks';
-import { ClueViewer, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
+import { ClueViewer, DeductionCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
 import { MS_CSS } from './motion';
 
 type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
@@ -49,6 +49,7 @@ export default function MissingStudyGame() {
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [idle, setIdle] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
+  const [cutIn, setCutIn] = useState<CharId | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const lastTouch = useRef(0);
   const syncedAt = useRef(0);
@@ -211,9 +212,14 @@ export default function MissingStudyGame() {
     const d = save.draft ?? {};
     if (!d.culprit || !d.motive || !d.place || !d.drawer) return;
     setReportBusy(true);
+    setCutIn(d.culprit as CharId);
+    const started = Date.now();
     const { data } = await msReport(st.run, { culprit: d.culprit, motive: d.motive, place: d.place, drawer: d.drawer });
     setReportBusy(false);
-    if (!data) { toast({ text: '신고를 보내지 못했어요. 다시 눌러 주세요.' }); return; }
+    if (!data) { setCutIn(null); toast({ text: '신고를 보내지 못했어요. 다시 눌러 주세요.' }); return; }
+    // let the cut-in play out before the ending
+    await new Promise((r) => window.setTimeout(r, Math.max(0, 2600 - (Date.now() - started))));
+    setCutIn(null);
     stack.current = stack.current.filter((x) => x !== 'report');
     setSt((p) => (p ? { ...p, finished: true, result: data, tokens: data.tokens } : p));
     setTab('ending');
@@ -233,12 +239,12 @@ export default function MissingStudyGame() {
   const goal = (() => {
     if (!st) return '';
     if (st.finished) return '사건 종결';
-    if (!solved.has('door')) return '편지 봉투의 소인을 보고 서재 문을 여세요';
-    if (!solved.has('lockbox')) return save.clues.includes('wedding-photo') ? '책장에서 아내가 아끼던 책을 찾으세요' : '서재를 둘러보며 휴대폰을 찾으세요';
+    if (!solved.has('door')) return '서재 문을 여세요';
+    if (!solved.has('lockbox')) return '작가의 휴대폰을 찾으세요';
     if (!solved.has('phone')) return '휴대폰 잠금 패턴을 푸세요';
     const left = phoneLocks.filter((l) => !solved.has(l));
-    if (left.length) return `휴대폰 속 잠긴 곳 ${4 - left.length}/4 · 다음: ${LOCK[left[0]].title}`;
-    return '단서를 모았다면, 사건 노트에서 신고하세요';
+    if (left.length) return `휴대폰 속 잠긴 곳을 여세요 (${4 - left.length}/4)`;
+    return '범인을 밝혀 신고하세요';
   })();
   // The clock on screen: the server's active time + penalties, ticking locally between syncs; never runs backwards.
   const elapsed = st?.finished ? (st.result?.time_ms ?? clockMs) : Math.max(clockMs, st ? st.active_ms + st.penalty_ms : 0);
@@ -321,7 +327,7 @@ export default function MissingStudyGame() {
 
       {zoom && st && <Zoom id={zoom.id} origin={zoom.origin} onClose={() => closeLayer('zoom')} collect={collect} found={found} foundIds={st.found} solved={solved as Set<string>}
         tryLock={(l, c) => tryLock(l, c)} wrongs={st.wrongs.lockbox ?? 0} onHint={() => openHint('lockbox')} />}
-      {viewer && <ClueViewer clue={viewer} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
+      {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
         onPin={(who: CharId | null) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={hintTargets.includes(hintFor) ? hintTargets : [hintFor, ...hintTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={!!user && st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => closeLayer('hint')} />}
@@ -342,6 +348,7 @@ export default function MissingStudyGame() {
           <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRestart(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={restart} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">다시 하기</button></div>
         </div>
       </div>}
+      {cutIn && <DeductionCutIn who={cutIn} />}
       {toasts.slice(0, 1).map((t) => t.clue ? <NewClueToast key={t.key} clue={t.clue} bonus={t.bonus} /> : (
         <div key={t.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[110] flex justify-center px-4">
           <p className="rounded-2xl bg-[#f9f2e4] px-4 py-3 text-[14px] font-black text-[#2b2118] shadow-xl ring-2 ring-[#8ff0c0]">{t.text}</p>

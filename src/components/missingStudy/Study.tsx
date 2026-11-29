@@ -25,10 +25,22 @@ export function StudyScene({ seen, onOpen, boxOpen, idle }: { seen: string[]; on
             className={`ms-hot group absolute rounded-xl ${fresh && idle ? 'ms-hot-glow' : ''}`}>
             <span className="pointer-events-none absolute inset-0 rounded-xl ring-2 ring-[#ffd98a]/0 transition group-active:bg-[#ffd98a]/15 group-active:ring-[#ffd98a]/70" />
             {fresh && idle && <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-[#ffd98a] ring-1 ring-[#ffd98a]/60"><Search size={14} /></span>}
+            {!fresh && <Marker n={seen.indexOf(h.id) + 1} top={hh > 40} />}
           </button>
         );
       })}
     </div>
+  );
+}
+
+/** A numbered yellow evidence tent, as at a crime scene: set on every spot already examined. */
+function Marker({ n, top }: { n: number; top?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 22" className={`ms-pop pointer-events-none absolute left-0.5 h-[22px] w-6 drop-shadow-[0_2px_2px_rgba(0,0,0,.6)] ${top ? 'top-1' : '-bottom-1'}`} aria-hidden>
+      <path d="M 3 21 L 9 3 L 21 3 L 23 21 Z" fill="#c99a12" />
+      <path d="M 1 21 L 7 3 L 17 3 L 19 21 Z" fill="#ffd23a" stroke="#1a1208" strokeWidth=".8" strokeLinejoin="round" />
+      <text x="10" y="17" fontSize="11" fontWeight="900" textAnchor="middle" fill="#1a1208" fontFamily="ui-monospace, monospace">{n}</text>
+    </svg>
   );
 }
 
@@ -83,14 +95,14 @@ function ZoomBody(p: ZoomProps) {
           {Array.from({ length: 24 }, (_, i) => <path key={i} d={`M${(i * 13) % 120} ${(i * 7) % 60} l-2 6`} stroke="#9fc4ff" strokeWidth=".5" opacity=".5" />)}
         </svg>
       </div>
-      <Say>차고가 비어 있다. 젖은 바닥의 바퀴 자국이 바다 쪽 길로 이어진다. 산책 나간 사람이 차를 가져갔을까?</Say>
+      <Say>차고가 비어 있다. 젖은 바닥의 바퀴 자국이 바다 쪽 길로 이어진다.</Say>
     </>;
     case 'photo': return <>
       <div className="mx-auto max-w-[320px] rounded-md bg-[#c99a4a] p-3 shadow-lg ring-2 ring-[#7a5a2a]">
         <PhotoArt art="wedding" className="aspect-[4/3] w-full overflow-hidden" />
         <p className="mt-2 rounded bg-[#f4ead6] py-1 text-center font-serif text-[13px] font-bold text-[#5a4030]">윤희와 — 1981년 여름</p>
       </div>
-      <Say>아내 윤희가 파란 표지의 책을 꼭 안고 있다. 책등에 고래 그림. 그녀가 가장 아끼던 『고래의 노래』다.</Say>
+      <Say>바닷가의 젊은 두 사람. 그녀는 고래가 그려진 파란 책을 꼭 안고 있다.</Say>
     </>;
     case 'calendar': return <Calendar />;
     case 'coat': return <>
@@ -104,7 +116,7 @@ function ZoomBody(p: ZoomProps) {
           </div>)}
         </div>
       </Paper>
-      <Say>차 키 고리만 비어 있다. 작가의 글씨로 “노 씨 보관”. 고래 모양 나무 열쇠고리 자국이 남아 있다.</Say>
+      <Say>고리 하나가 비어 있다. 이름표에 작가의 글씨: “차 — 노 씨 보관”.</Say>
     </>;
     case 'log': return <>
       <Paper className="font-serif [background-image:repeating-linear-gradient(#f9f2e4_0_25px,#e7dcc6_25px_26px)]">
@@ -112,7 +124,7 @@ function ZoomBody(p: ZoomProps) {
         {[['11/12 18:00', '선생님 저녁. 생선 준비.'], ['11/13 22:00', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심.'], ['11/14 08:30', '돌아오지 않으셔서 신고.']].map(([a, b]) => <p key={a} className="flex gap-3 text-[14px] leading-[26px]"><span className="w-[88px] shrink-0 font-mono text-[12px] font-black text-[#7a6a54]">{a}</span><b>{b}</b></p>)}
         <div className="mt-2 h-3 [background:linear-gradient(135deg,transparent_33%,#231a14_33%,#231a14_66%,transparent_66%)_0_0/10px_10px]" />
       </Paper>
-      <Say>11/13과 11/14 사이, 한 장이 깨끗이 뜯겨 나갔다. 그 장은 어디로 갔을까?</Say>
+      <Say>11/13과 11/14 사이, 한 장이 뜯겨 나갔다.</Say>
     </>;
     case 'desk': return <>
       <Paper>
@@ -136,7 +148,7 @@ function ZoomBody(p: ZoomProps) {
             </button>
           </div>
         </Paper>
-        <Say>누군가 서랍을 억지로 열었다. 돈 봉투만 비었고 서류는 그대로다. 돈만 찾던 사람이다.</Say>
+        <Say>자물쇠가 비틀려 있다. 봉투는 비었고 서류는 그대로다.</Say>
       </>;
     }
     case 'bin': {
@@ -176,7 +188,7 @@ function Calendar() {
       </div>
       <div className="min-h-[52px] space-y-0.5 px-3 py-2">{Object.entries(marks[m] ?? {}).map(([d, t]) => <p key={d} className="text-[13px] font-bold"><b className="mr-2 font-mono text-[#d0473f]">{m}/{d}</b>{t}</p>)}</div>
     </div>
-    <Say>‹ › 로 달을 넘길 수 있다. 작가는 중요한 날마다 동그라미를 쳐 두었다.</Say>
+    <Say>‹ › 로 달을 넘길 수 있다.</Say>
   </>;
 }
 
@@ -197,11 +209,11 @@ function Shelf(p: ZoomProps) {
         })}
       </div>)}
     </div>
-    {!pulled ? <Say>작가의 퍼즐집과 소설책이 빼곡하다. 편지에는 “아내가 제일 아끼던 책 뒤에”라고 했다.</Say> : solved ? (
+    {!pulled ? <Say>퍼즐집과 소설책이 빼곡하다.</Say> : solved ? (
       <Say>책 속 금고는 비어 있다. 휴대폰과 쪽지는 챙겼다.</Say>
     ) : (
       <div className="ms-fade-up mt-3 rounded-3xl bg-black/30 p-4 ring-1 ring-[#e0a43a]/30">
-        <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">『고래의 노래』 속이 파여 있고, 작은 금고가 들어 있다.<br />뚜껑에 작가의 글씨: <b className="text-[#ffd98a]">“우리가 결혼한 날”</b></p>
+        <p className="mb-2 text-center text-[13px] font-bold text-[#f3e7d0]/80">책 속이 파여 있고, 작은 금고가 들어 있다.<br />뚜껑에 작은 각인: <b className="text-[#ffd98a]">♥</b></p>
         <CodeLock spec={LOCK.lockbox} wrongs={p.wrongs} onSubmit={(code) => p.tryLock('lockbox', code)} />
         <button type="button" onClick={p.onHint} className="mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
       </div>

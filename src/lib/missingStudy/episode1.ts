@@ -23,9 +23,9 @@ export const EPISODE: Episode = {
       '오래된 독자님께.',
       '당신이 보내 준 엽서들은 하나도 빠짐없이 서재에 붙여 두었습니다.',
       '혹시 내가 사라지면, 내 휴대폰을 찾으세요. 당신이라면 열 수 있을 겁니다.',
-      '휴대폰은 아내가 제일 아끼던 책 뒤에 두겠습니다.',
+      '휴대폰은 윤희가 가장 아끼던 이야기 속에 잠들어 있습니다.',
     ],
-    ps: '서재 문 비밀번호는 이 편지를 부친 날입니다. (월일 네 자리)',
+    ps: '',
   },
   hotspots: [
     { id: 'window', label: '창문', box: [6, 6, 34, 32] },
@@ -40,24 +40,24 @@ export const EPISODE: Episode = {
   ],
   locks: [
     { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [] },
-    { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '"우리가 결혼한 날" · 네 자리', requires: ['door'] },
+    { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '작은 금고 · 네 자리', requires: ['door'] },
     { id: 'phone', kind: 'slither', title: '휴대폰 잠금', prompt: '패턴을 그려 잠금을 푸세요', requires: ['lockbox'], puzzle: true },
-    { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '본인 확인: 내가 가장 사랑한 사람의 이름은?', placeholder: '이름', requires: ['phone'] },
-    { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '등록 차량 번호 뒤 네 자리', requires: ['phone'] },
-    { id: 'album', kind: 'digits', length: 4, title: '숨긴 앨범', prompt: '앨범 암호 · 네 자리', requires: ['phone'], puzzle: true },
-    { id: 'vault', kind: 'colors', length: 5, title: '보안 폴더', prompt: '색 암호 · 다섯 칸', requires: ['phone'], puzzle: true },
+    { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '보안 질문 · 나의 바다', placeholder: '답', requires: ['phone'] },
+    { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '로그인 · 차량 번호 뒤 네 자리', requires: ['phone'] },
+    { id: 'album', kind: 'digits', length: 4, title: '숨긴 앨범', prompt: '숨긴 앨범 · 네 자리', requires: ['phone'], puzzle: true },
+    { id: 'vault', kind: 'colors', length: 5, title: '보안 폴더', prompt: '보안 폴더 · 다섯 칸', requires: ['phone'], puzzle: true },
   ],
   clues: [
     {
       id: 'letter', kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
       summary: '사라지기 이틀 전에 부친 편지. "휴대폰을 찾으세요."',
-      lines: ['혹시 내가 사라지면, 내 휴대폰을 찾으세요.', '당신이라면 열 수 있을 겁니다.', '휴대폰은 아내가 제일 아끼던 책 뒤에.'],
+      lines: ['혹시 내가 사라지면, 내 휴대폰을 찾으세요.', '당신이라면 열 수 있을 겁니다.', '휴대폰은 윤희가 가장 아끼던 이야기 속에.'],
       stamp: '11.12',
     },
     {
       id: 'wedding-photo', kind: 'photo', title: '액자 속 사진', about: ['doha', 'yunhee'], art: 'wedding', meta: '서재 벽',
-      summary: '젊은 작가와 아내. 아내가 파란 고래 책을 안고 있다.',
-      lines: ['액자 아래 글씨: "윤희와 — 1981년 여름"', '그녀가 가장 아끼던 책, 『고래의 노래』.'],
+      summary: '바닷가의 젊은 두 사람. 그녀는 파란 책을 안고 있다.',
+      lines: ['액자 아래 글씨: "윤희와 — 1981년 여름"', '책 표지에 고래 그림.'],
     },
     {
       id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha', 'no'], meta: '서재 벽',
@@ -71,7 +71,7 @@ export const EPISODE: Episode = {
     },
     {
       id: 'caretaker-log', kind: 'log', title: '관리 일지', about: ['no', 'doha'], meta: '노 씨 작성',
-      summary: '"11/14 06:00 선생님 산책 나가심." 한 장이 뜯겨 있다.',
+      summary: '11/13 ~ 11/14 기록. 한 장이 뜯겨 있다.',
       rows: [['11/13 22:00', '선생님 취침. 저도 일찍 잠.'], ['11/14 06:00', '선생님 산책 나가심.'], ['11/14 08:30', '돌아오지 않으셔서 신고.'], ['', '(바로 앞 장이 뜯겨 나갔다)']],
     },
     {
@@ -82,16 +82,16 @@ export const EPISODE: Episode = {
     {
       id: 'forced-drawer', kind: 'object', title: '부서진 서랍', about: ['jaemin'], meta: '책상 서랍',
       summary: '자물쇠가 억지로 비틀려 열렸다. "비상금" 봉투가 비어 있다.',
-      lines: ['나무 결이 새로 긁혔다. 최근 일이다.', '"비상금" 봉투는 비어 있고, 서류는 그대로다.', '돈만 찾은 사람이다.'],
+      lines: ['나무 결이 새로 긁혔다.', '"비상금" 봉투는 비어 있고, 서류는 그대로다.'],
     },
     {
       id: 'garage-empty', kind: 'object', title: '빈 차고', about: ['doha', 'no'], meta: '서재 창밖',
-      summary: '작가의 차가 없다. 사흘째 비어 있다고 한다.',
-      lines: ['창밖으로 보이는 차고가 비어 있다.', '젖은 바닥에 바퀴 자국이 바다 쪽 길로 나 있다.', '산책 나간 사람이 차를 가져갔을까?'],
+      summary: '차고가 비어 있다.',
+      lines: ['창밖으로 보이는 차고가 비어 있다.', '젖은 바닥에 바퀴 자국이 바다 쪽 길로 나 있다.'],
     },
     {
       id: 'torn-page', kind: 'log', title: '뜯겨 나간 일지 한 장', about: ['no', 'jaemin'], bonus: true, meta: '서랍 밑',
-      summary: '노 씨는 그날 밤 "일찍 잠"이 아니었다.',
+      summary: '11/13 밤의 기록. 23:00 ~ 01:30.',
       rows: [['11/13 23:00', '재민 씨 방문. 서재에서 서랍 소리.'], ['11/14 00:20', '재민 씨 택시로 감.'], ['01:30', '선생님 방 불 꺼짐 확인.']],
       lines: ['깨끗이 찢어 서랍 밑으로 밀어 넣은 종이.'],
     },
@@ -103,8 +103,8 @@ export const EPISODE: Episode = {
     },
     {
       id: 'pattern-note', kind: 'memo', title: '금고 속 쪽지', about: ['doha'], meta: '책 속 금고',
-      summary: '"패턴은 내 퍼즐로. 숫자는 그 칸을 두르는 선의 수."',
-      lines: ['패턴은 내 퍼즐로 그렸다.', '숫자는 그 칸을 두르는 선의 수.', '한 바퀴 이어진 고리 하나.'],
+      summary: '작가의 퍼즐 규칙 메모.',
+      lines: ['숫자 = 그 칸을 두르는 선의 수.', '고리는 하나.'],
     },
   ],
   report: {

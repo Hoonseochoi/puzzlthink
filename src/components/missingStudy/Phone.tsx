@@ -360,14 +360,10 @@ function PostView({ p, big }: { p: FeedPost; big?: boolean }) {
   );
 }
 
-/** The album memo: the nonogram, and once its picture shows, the album's lock right under it (no app switching). */
+/** The drawing memo: an 8×8 nonogram. What its picture opens is for the player to work out. */
 function AlbumMemo({ ctx }: { ctx: Ctx }) {
-  const [drawn, setDrawn] = useState(ctx.solved.has('album'));
   return <>
-    <div className="mt-4 rounded-2xl bg-[#fbf6ec] p-3 ring-1 ring-[#e3d3b4]"><NonogramMemo solvedBefore={ctx.solved.has('album')} onSolved={() => setDrawn(true)} /></div>
-    {drawn && !ctx.solved.has('album') && <div className="ms-fade-up mt-4 rounded-3xl bg-[#20243a] p-4 text-white"><p className="mb-2 text-center text-[14px] font-black">숨긴 앨범 열기</p>
-      <CodeLock spec={LOCK.album} wrongs={ctx.wrongs.album ?? 0} onSubmit={(code) => ctx.tryLock('album', code)} /></div>}
-    {ctx.solved.has('album') && <p className="mt-3 text-center text-[13px] font-black text-[#2f74b5]">숨긴 앨범이 열렸다. 사진첩에서 볼 수 있다.</p>}
+    <div className="mt-4 rounded-2xl bg-[#fbf6ec] p-3 ring-1 ring-[#e3d3b4]"><NonogramMemo solvedBefore={ctx.solved.has('album')} onSolved={() => { /* the picture is the clue */ }} /></div>
   </>;
 }
 
@@ -387,7 +383,7 @@ function Photos({ ctx, sub, setSub }: { ctx: Ctx; sub: string | null; setSub: (s
       </div>
       <button type="button" onClick={() => { setSub('hidden'); play('tap'); }} className="ms-press mt-3 flex w-full items-center gap-3 rounded-2xl bg-white p-3.5 text-left shadow-sm ring-1 ring-black/5">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2b2118] text-white">{open ? <Images size={22} /> : <Lock size={20} />}</span>
-        <span><b className="block text-[14.5px]">숨긴 앨범</b><span className="text-[12px] text-black/50">{open ? `사진 ${hidden?.length ?? 0}장` : '암호 네 자리 · 메모 「앨범 비번」'}</span></span>
+        <span><b className="block text-[14.5px]">숨긴 앨범</b><span className="text-[12px] text-black/50">{open ? `사진 ${hidden?.length ?? 0}장` : '잠김'}</span></span>
       </button>
       {shot && <PhotoZoom photo={shot} onClose={() => setView(null)} />}
     </div>
@@ -411,7 +407,6 @@ function Vault({ ctx }: { ctx: Ctx }) {
   </div></Seen>;
   return (
     <div className="space-y-4 px-4 py-4">
-      <p className="text-center text-[12.5px] font-bold text-white/65">선 퍼즐을 풀고, 색 암호 다섯 칸을 넣으세요.</p>
       <ColorLinkVault solvedBefore={false} onSolved={() => setBoardDone(true)} />
       <div className={`rounded-3xl bg-white/5 p-4 ring-1 ring-white/10 transition ${boardDone ? '' : 'opacity-70'}`}>
         <CodeLock spec={spec} wrongs={ctx.wrongs.vault ?? 0} onSubmit={(code) => ctx.tryLock('vault', code)} />

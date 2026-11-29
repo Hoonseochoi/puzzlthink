@@ -55,6 +55,13 @@ export const MS_CSS = `
 @keyframes ms-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 .ms-title-card { animation: ms-title 3.2s ease-out both; }
 @keyframes ms-title { 0% { opacity: 0; transform: scale(1.3); letter-spacing: .4em; } 20%,70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.ms-cutin { animation: ms-fade .25s ease-out both; }
+.ms-cutin-strip { animation: ms-strip .5s cubic-bezier(.2,.9,.3,1.1) .25s both; }
+@keyframes ms-strip { from { transform: scaleY(0) translateX(-30%); } to { transform: none; } }
+.ms-cutin-line { animation: ms-line-in .45s cubic-bezier(.3,1.6,.5,1) .85s both; }
+@keyframes ms-line-in { from { opacity: 0; transform: scale(1.8) rotate(-4deg); } to { opacity: 1; transform: none; } }
+.ms-stamp { animation: ms-stamp .45s cubic-bezier(.3,1.7,.5,1) .4s both; }
+@keyframes ms-stamp { from { opacity: 0; transform: rotate(-12deg) scale(2.2); } to { opacity: 1; transform: rotate(-12deg); } }
 @media (prefers-reduced-motion: reduce) {
   .ms-root *, .ms-root *::before, .ms-root *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .ms-toast { animation: none !important; }

@@ -1,18 +1,40 @@
 // Photos inside the story (feed posts, the album, the framed photo, the secure folder), drawn as small scenes with
 // the cast. 120 × 90 (4:3). The caretaker stands somewhere in the back of every event photo.
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import type { ArtId } from '@/lib/missingStudy/types';
 import { Figure } from './Characters';
 
 const INK = '#2b2118';
 
-function Frame({ children, bg }: { children: ReactNode; bg: string }) {
+/** A photo: the scene, then a camera's look over it (film grain, vignette, a warm grade, a light leak). */
+function Frame({ children, bg, tone = 'warm', flash }: { children: ReactNode; bg: string; tone?: 'warm' | 'cool' | 'night'; flash?: boolean }) {
+  const u = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const grade = tone === 'cool' ? '#7fb2ff' : tone === 'night' ? '#3a5a9a' : '#ffb36b';
   return (
     <svg viewBox="0 0 120 90" className="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <radialGradient id={`v${u}`} cx=".5" cy=".5" r=".72"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".55" /></radialGradient>
+        <radialGradient id={`l${u}`} cx="1" cy="0" r=".7"><stop offset="0" stopColor="#ffcf8a" stopOpacity=".55" /><stop offset="1" stopColor="#ff8a4a" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`f${u}`} cx=".5" cy=".45" r=".5"><stop offset="0" stopColor="#fff" stopOpacity=".28" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <filter id={`g${u}`} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0" /></filter>
+      </defs>
       <rect width="120" height="90" fill={bg} />
       {children}
+      {flash && <rect width="120" height="90" fill={`url(#f${u})`} />}
+      <rect width="120" height="90" fill={grade} opacity=".14" style={{ mixBlendMode: 'soft-light' }} />
+      {tone !== 'night' && <rect width="120" height="90" fill={`url(#l${u})`} />}
+      <rect width="120" height="90" fill={`url(#v${u})`} />
+      <rect width="120" height="90" filter={`url(#g${u})`} opacity=".22" />
     </svg>
   );
+}
+
+/** A blurred crowd of heads and shoulders in the back of an event photo. */
+function Crowd({ y, n = 9, c = '#2a2530', seed = 1 }: { y: number; n?: number; c?: string; seed?: number }) {
+  return <g opacity=".75">{Array.from({ length: n }, (_, i) => { const x = 4 + ((i * 37 + seed * 11) % 112), h = 3 + ((i * 7 + seed) % 3); return <g key={i}><circle cx={x} cy={y - h} r="3.4" fill={c} /><path d={`M ${x - 6} ${y + 8} C ${x - 6} ${y} ${x + 6} ${y} ${x + 6} ${y + 8} Z`} fill={c} /></g>; })}</g>;
+}
+function Bokeh({ n = 10, c = '#ffe2a8', seed = 1, ymax = 40 }: { n?: number; c?: string; seed?: number; ymax?: number }) {
+  return <g>{Array.from({ length: n }, (_, i) => <circle key={i} cx={(i * 29 + seed * 13) % 120} cy={(i * 17 + seed * 5) % ymax} r={1.5 + (i % 3)} fill={c} opacity={0.18 + (i % 3) * 0.08} />)}</g>;
 }
 
 const Stamp = ({ text }: { text: string }) => <text x="116" y="86" fontSize="5.5" fontFamily="ui-monospace, monospace" fontWeight="700" fill="#ffb347" textAnchor="end" opacity=".9">{text}</text>;
@@ -91,8 +113,10 @@ const ART: Record<ArtId, () => ReactNode> = {
     <Whale x={92} y={32} s={0.5} c="#b07a45" />
     <Stamp text="11/03" />
   </Frame>,
-  'launch-2019': () => <Frame bg="#f3e9d6">
-    <rect width="120" height="90" fill="#efe2c6" />
+  'launch-2019': () => <Frame bg="#f3e9d6" flash>
+    <rect width="120" height="90" fill="#e9d9b8" />
+    <Bokeh n={12} seed={2} ymax={30} />
+    <Crowd y={52} n={8} c="#5a4a3a" seed={3} />
     <Banner text="『도하의 퍼즐 8』 출간 기념회" />
     <rect x="0" y="70" width="120" height="20" fill="#c9a77a" />
     <rect x="96" y="26" width="18" height="48" fill="#8a5a35" stroke={INK} strokeWidth=".6" />
@@ -102,7 +126,7 @@ const ART: Record<ArtId, () => ReactNode> = {
     <path d="M86 70 L86 56 C80 54 82 46 88 48 C92 44 98 50 92 54 L92 70Z" fill="#5f9a4a" stroke={INK} strokeWidth=".6" />
     <Stamp text="2019.03" />
   </Frame>,
-  'signing-2022': () => <Frame bg="#bfe0f0">
+  'signing-2022': () => <Frame bg="#bfe0f0" tone="cool">
     <rect width="120" height="56" fill="#bfe0f0" />
     <rect y="56" width="120" height="34" fill="#c9c2b2" />
     {/* the car "고래" with its plate */}
@@ -121,8 +145,10 @@ const ART: Record<ArtId, () => ReactNode> = {
     <Whale x={70} y={65} s={0.4} c="#b07a45" />
     <Stamp text="2022.09" />
   </Frame>,
-  'contest-2024': () => <Frame bg="#2a2d4a">
+  'contest-2024': () => <Frame bg="#2a2d4a" tone="cool" flash>
     <rect width="120" height="90" fill="#2c3156" />
+    <Bokeh n={14} c="#9fc4ff" seed={4} ymax={34} />
+    <Crowd y={66} n={10} c="#14162a" seed={5} />
     <Banner text="전국 퍼즐 대회 시상식" y={6} />
     <rect x="0" y="64" width="120" height="26" fill="#7a4e2e" />
     <path d="M30 0 L20 64 M90 0 L100 64" stroke="#fff4c4" strokeWidth="8" opacity=".08" />
@@ -132,7 +158,7 @@ const ART: Record<ArtId, () => ReactNode> = {
     <Figure id="no" expr="neutral" x={100} y={36} s={0.19} />
     <Stamp text="2024.05" />
   </Frame>,
-  lounge: () => <Frame bg="#16233a">
+  lounge: () => <Frame bg="#16233a" tone="night">
     <rect width="120" height="56" fill="#22385a" />
     {[0, 30, 60, 90].map((x) => <path key={x} d={`M${x} 0 L${x} 56`} stroke="#0f1a2c" strokeWidth="2" />)}
     <path d="M70 26 L96 22 L100 24 L88 27 L90 32 L86 32 L82 28 L70 30Z" fill="#dfe8f2" />
@@ -147,7 +173,7 @@ const ART: Record<ArtId, () => ReactNode> = {
     <text x="104" y="12" fontSize="5" fontWeight="800" fill="#9fc4ff" textAnchor="middle">GATE 7</text>
     <Stamp text="00:40" />
   </Frame>,
-  convenience: () => <Frame bg="#101418">
+  convenience: () => <Frame bg="#101418" tone="night" flash>
     <rect width="120" height="90" fill="#151b22" />
     <rect x="8" y="6" width="104" height="14" rx="2" fill="#1f8a6a" />
     <text x="60" y="16" fontSize="7" fontWeight="900" fill="#eafff6" textAnchor="middle">하루편의점 24</text>
@@ -158,7 +184,7 @@ const ART: Record<ArtId, () => ReactNode> = {
     <path d="M76 64 C74 60 78 59 76 55" fill="none" stroke="#fff" strokeWidth=".6" opacity=".6" />
     <Stamp text="00:05" />
   </Frame>,
-  live: () => <Frame bg="#141824">
+  live: () => <Frame bg="#141824" tone="cool">
     <rect width="120" height="90" fill="#1c2232" />
     <rect x="70" y="10" width="40" height="28" rx="2" fill="#2b3550" stroke="#4b5a80" strokeWidth=".6" />
     {Array.from({ length: 16 }, (_, i) => <rect key={i} x={73 + (i % 4) * 9} y={13 + Math.floor(i / 4) * 6} width="8" height="5" fill={i % 5 === 0 ? '#5b9bf0' : '#e9eefc'} opacity=".8" />)}

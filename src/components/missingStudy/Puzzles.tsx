@@ -204,7 +204,6 @@ export function NonogramMemo({ onSolved, solvedBefore }: { onSolved: () => void;
       {!solved && <div className="mt-3 flex justify-center gap-2">
         {([1, 2] as const).map((m) => <button key={m} type="button" onClick={() => setMode(m)} className={`min-w-[88px] rounded-full px-4 py-2 text-[13px] font-black transition active:scale-95 ${mode === m ? 'bg-[#2b2118] text-[#fbf6ec]' : 'bg-[#e9dcc0] text-[#2b2118]/70'}`}>{m === 1 ? '■ 칠하기' : '✕ 표시'}</button>)}
       </div>}
-      {solved && <p className="ms-fade-up mt-3 text-center text-[14px] font-black text-[#2f74b5]">숫자 네 개가 나타났다. 위 두 개, 아래 두 개.</p>}
     </div>
   );
 }
@@ -235,7 +234,6 @@ export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Re
     return m;
   };
   const solved = solvedBefore || clSolved({ size: n, ends }, toMarks(paths));
-  const lens = useMemo(() => Object.fromEntries(Object.entries(paths).map(([k, p]) => [Number(k), p.length])), [paths]);
   const save = (ps: Record<number, number[]>) => {
     setPaths(ps);
     try { localStorage.setItem(KEY, JSON.stringify(ps)); } catch { /* ignore */ }
@@ -310,13 +308,9 @@ export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Re
             <circle cx={(i % n) * 10 + 5} cy={Math.floor(i / n) * 10 + 5} r="3.8" fill={hex(k)} stroke="#fff" strokeWidth=".7" />
             <text x={(i % n) * 10 + 5} y={Math.floor(i / n) * 10 + 6.6} fontSize="4.2" fill="#fff" textAnchor="middle" fontWeight="900">{VAULT_COLORS[k - 1].shape}</text>
           </g> : null)}
-          {solved && Object.entries(lens).map(([k, len]) => { const c = paths[Number(k)]?.[0] ?? 0; const bx = Math.min((c % n) * 10 + 5.4, n * 10 - 5.6); return <g key={`b${k}`} className="ms-pop">
-            <rect x={bx} y={Math.floor(c / n) * 10 + 0.2} width="5.4" height="4.4" rx="1.2" fill="#fff" />
-            <text x={bx + 2.7} y={Math.floor(c / n) * 10 + 3.6} fontSize="3.4" fontWeight="900" fill="#1b1f2a" textAnchor="middle">{len}</text>
-          </g>; })}
         </svg>
       </div>
-      <p className="mt-2 text-center text-[11px] text-white/55">{solved ? '선마다 지나는 칸 수가 표시됐다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</p>
+      <p className="mt-2 text-center text-[11px] text-white/55">{solved ? '모든 선이 이어졌다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</p>
     </div>
   );
 }
