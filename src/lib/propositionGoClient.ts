@@ -5,6 +5,8 @@ import type { Prop, PublicPuzzle, Tier } from './propositionGo';
 export type PgResult = {
   done: true; run: string; day: string; result: 'clear' | 'giveup' | 'timeout'; ms: number | null; penalty: number; total: number | null;
   splits: number[]; hints: number[]; stoneHints?: number[]; solved: number; flag: string | null; rank: number | null; players: number; streak: number; crown: boolean;
+  /** Wrong answers in the run (each adds wrongMs to the ranked time; flag 'guesses' = the run ended on too many). */
+  wrongs?: number; wrongMs?: number;
   /** The day's 5-minute reward (피스 +1), once paid; fastMs is the limit (ranked time: raw + hint penalties). */
   reward?: { id: number; amount: number; seen: boolean } | null; fastMs?: number;
 };
@@ -12,6 +14,9 @@ export type PgView = {
   done: false; run: string; day: string; stage: number; elapsed: number; limit: number; splits: number[]; hints: number[];
   puzzle: PublicPuzzle; hint: Prop | null; pieces: number; tokens?: number; wrong?: boolean; error?: string;
   stoneHints?: number[]; givens?: [number, number][]; hintsLeft?: number; blackPieces?: number;
+  /** Wrong answers so far (per puzzle), how many more end the run, and what one adds. `error: 'wait'`: sent again
+   *  within a second of the last answer, so not checked; send it again after `waitMs`. */
+  wrongs?: number[]; wrongLeft?: number; wrongMs?: number; waitMs?: number;
 };
 export type PgToday = {
   day: string; players: number; ready: boolean; top: { nickname: string; total: number } | null;

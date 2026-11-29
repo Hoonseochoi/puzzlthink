@@ -170,9 +170,17 @@ function Daily({ onPractice, onTutorial, onRunning }: { onPractice: () => void; 
     recorder.current = null;
     const send = solveStage(v.run, v.stage, encodeCells(cells), trace);
     window.setTimeout(async () => {
-      const { data, error: e } = await send;
+      let { data, error: e } = await send;
+      // The server checks one answer a second: a board solved again right after a wrong one waits that out.
+      if (data && !data.done && data.error === 'wait') {
+        await new Promise((ok) => window.setTimeout(ok, (data && !data.done ? data.waitMs ?? 1000 : 1000) + 150));
+        ({ data, error: e } = await solveStage(v.run, v.stage, encodeCells(cells), null));
+      }
       if (e || !data) { setError(t('netError')); setFinish(null); return; }
-      if (!data.done && data.wrong) { setError(t('wrongServer')); setFinish(null); return; }
+      if (!data.done && data.wrong) {
+        setError(typeof data.wrongLeft === 'number' ? t('wrongServerLeft', { s: (data.wrongMs ?? 20_000) / 1000, n: data.wrongLeft }) : t('wrongServer'));
+        setFinish(null); return;
+      }
       take(data);
     }, SOLVE_PAUSE_MS + (lie >= 0 ? 500 : 0));
   }, [view, take, t]);
@@ -383,6 +391,13 @@ function RunBar({ stage, splits, hints, elapsed, left }: { stage: number; splits
   );
 }
 
+/** "풀이 1:20.0 + 힌트 30초 + 오답 20초": the ranked time's parts (wrong answers add `wrongMs` each). */
+function penaltyText(result: PgResult, t: ReturnType<typeof useTranslations<'PropositionGo'>>) {
+  const raw = clock(result.ms ?? 0, true);
+  const w = ((result.wrongs ?? 0) * (result.wrongMs ?? 20_000)) / 1000, s = result.penalty / 1000 - w;
+  return !w ? t('penaltyLine', { raw, s }) : s > 0 ? t('penaltyLineBoth', { raw, s, w }) : t('penaltyLineWrong', { raw, w });
+}
+
 function DailyResult({ result, today, week, onPractice, rankTick }: { result: PgResult; today: PgToday | null; week: PgWeek | null | undefined; onPractice: () => void; rankTick: number }) {
   const t = useTranslations('PropositionGo');
   const tc = useTranslations('Common');
@@ -426,7 +441,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
           <div>
             <p className="text-[11px] font-black tracking-[0.12em] text-[#c9b6ff]">{clear ? t('resultClear') : result.result === 'timeout' ? t('resultTimeout') : t('resultGiveup')}</p>
             <p className="font-mono text-[40px] font-black leading-none tracking-[-0.03em]">{clear ? clock(result.total ?? 0, true) : `${result.solved}/3`}</p>
-            {clear && result.penalty > 0 && <p className="mt-1 text-[11px] font-bold text-[#ffe7a8]/80">{t('penaltyLine', { raw: clock(result.ms ?? 0, true), s: result.penalty / 1000 })}</p>}
+            {clear && result.penalty > 0 && <p className="mt-1 text-[11px] font-bold text-[#ffe7a8]/80">{penaltyText(result, t)}</p>}
           </div>
           <div className="flex -space-x-2">{[0, 1, 2, 3, 4].map((c) => <PgStone key={c} colour={c} size={30} mood={clear ? 'proud' : c % 2 ? 'worried' : 'look'} className={clear ? 'pg-hop' : ''} />)}</div>
         </div>
@@ -449,7 +464,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
           </p>
         )}
       </div>
-      {result.flag && <FlagNotice game="proposition_go" name={tc('propositionGo')} reason="fast" reasonText={t('flagged')}
+      {result.flag && <FlagNotice game="proposition_go" name={tc('propositionGo')} reason="fast" reasonText={result.flag === 'guesses' ? t('flaggedGuesses') : t('flagged')}
         facts={{ mode: 'daily', run: result.run, board: result.day, ms: result.ms, splits: result.splits.join(','), flag: result.flag }} />}
       <WeekTopBlock week={week} />
       <PropPodium day={result.day} />
