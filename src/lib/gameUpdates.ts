@@ -79,6 +79,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
+        date: '11/29', icon: Users,
+        ko: { title: '오픈방 참가 = 바로 테이블로', desc: '「오픈방 참가」를 누르면 기다릴 것 없이 열린 테이블에 바로 앉아요. 4명이 모이면 20초 뒤 시작하고, 그사이 홈에 「지금 바로 참가 · N자리 남음」으로 떠요. 대기 중인 사람에게는 "같이 시작할까요?" 팝업이 가요. 공개방 한 판이 끝나면 테이블이 자동으로 다시 열려 새로 온 사람도 다음 판에 함께해요.' },
+        en: { title: 'Join open room = straight to a table', desc: 'Join open room now seats you at an open table at once. It starts 20 s after 4 are there, and meanwhile it shows on home as "Join now · N seats left"; players waiting in the queue get a "Start together?" popup. After every open game the table reopens by itself, so newcomers join the next game.' },
+      },
+      {
         date: '11/29', icon: DoorOpen,
         ko: { title: '나간 사람 때문에 기다리지 않아요', desc: '앱을 닫거나 연결이 25초 넘게 끊긴 사람은 토론·투표·검거 결정에서 기다리지 않아요. 남은 사람이 모두 고르면 바로 넘어가요. 그 사람 차례는 평소처럼 시간 초과로 넘어가고, 끝까지 돌아오지 않으면 그 판 결과·피스는 없어요. 한 판 더도 자리에 있는 사람만 세요.' },
         en: { title: 'No more waiting for players who left', desc: 'A player who closed the app or has been disconnected for over 25 s is no longer waited for in talk, votes or the arrest decision: once everyone still here has chosen, the game moves on. Their turn times out as usual, and if they never come back they get no result or pieces. Play again counts only the players who are here.' },
