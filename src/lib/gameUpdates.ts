@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: History,
+        ko: { title: '사건 노트에 「타임라인」 탭', desc: '모은 단서에 적힌 시각을 날짜별로 한 줄에 모아 보여 줘요. 같은 시각의 기록은 나란히 묶이고, 사람을 고르면 그 사람의 움직임만 따라갈 수 있어요. 추리의 결론은 가려 두니 직접 맞혀 보세요. 돋보기 1개(힌트 1회)로 열어 볼 수 있어요.' },
+        en: { title: 'A Timeline tab in the case notebook', desc: 'The times written on your clues line up by day. Records from the same minute sit together, and picking a person shows only their movements. Deduction conclusions stay covered for you to work out; one magnifier (one hint) uncovers one.' },
+      },
+      {
         date: '11/29', icon: Sparkles,
         ko: { title: '새 이야기 · 새 단서 · 새 퍼즐', desc: '사건의 뒷이야기가 훨씬 깊어졌어요. 서재에 살펴볼 곳 두 곳, 휴대폰에 새 앱 네 개, 별 놓기와 흑백 타일 퍼즐이 생겼고 모든 단서에 시각이 붙어요. 헷갈리게 하는 단서도 많아졌으니, 다 모으지 않아도 돼요. 이야기가 바뀌어서 진행 기록은 처음부터 다시 시작해요.' },
         en: { title: 'A new story, new clues, new puzzles', desc: 'The case runs much deeper now: two new spots in the study, four new phone apps, star and black-and-white tile puzzles, and a time on every clue. More clues mislead you, so you need not collect them all. The story changed, so play starts again from the beginning.' },
