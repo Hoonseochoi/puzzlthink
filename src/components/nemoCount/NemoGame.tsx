@@ -6,6 +6,7 @@ import { Check, Clock3, Flag, GraduationCap, Infinity as InfinityIcon, ListCheck
 import { useAuth } from '@/components/AuthProvider';
 import ShareButtons from '@/components/ShareButtons';
 import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -14,7 +15,7 @@ import HomeButton from '@/components/ui/HomeButton';
 import { CHALLENGE_MS, NEMO_DIFFICULTIES, type NemoDifficulty, type NemoProblem, formatMs, generateProblem, rng, tutorialProblems } from '@/lib/nemoCount';
 import { type Duel, QUICK_DUEL_COUNT, beats, createDuel, duelImagePath, duelPath, duelTime, getDuel, newSeed, submitDuel } from '@/lib/nemoDuel';
 import { reportGame } from '@/lib/stats';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { AnswerInput, NEMO_ACCENT, NEMO_INK, NemoBoardView, SolutionReplay, TargetPlate } from './NemoParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
@@ -205,7 +206,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     <div className={SHELL} style={{ ...accentVars(NEMO_ACCENT, NEMO_INK), backgroundImage: fog('120, 130, 160') }}>
       <Shards tint="#2a2f45" />
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} titleClass="font-black" subtitle={t('subtitle')}>
-        <BugReport /><LanguageSwitcher compact dark />
+        <GameUpdates game="nemo_count" /><BugReport /><LanguageSwitcher compact dark />
         <button type="button" onClick={() => restart(mode, difficulty)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('restart')}</span></button>
       </GameHeader>
 
@@ -255,7 +256,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
 
           {summary && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="nemo_count" nameKey="nemoCount" facts={{ mode: 'challenge', difficulty, score: summary.filter((a) => a.correct).length, attempted: summary.length }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{limit ? t('runDone') : t('timeUp')}</p><h1 className="mt-1 text-3xl font-black">{limit ? t('summaryOf', { n: summary.filter((a) => a.correct).length, total: summary.length }) : t('summaryScore', { n: summary.filter((a) => a.correct).length })}</h1>{limit && <p className="mt-1 font-mono text-sm text-white/55">{duelTime(totalMs(summary))}</p>}</div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[t('statAttempted'), String(summary.length)], [t('statAccuracy'), summary.length ? `${Math.round((summary.filter((a) => a.correct).length / summary.length) * 100)}%` : '—'], [t('statAvg'), summary.some((a) => a.correct) ? formatMs(summary.filter((a) => a.correct).reduce((s, a) => s + a.ms, 0) / summary.filter((a) => a.correct).length) : '—']].map(([label, value]) => (

@@ -9,7 +9,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } from '@/components/ui/gameUi';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { CHALLENGE_MS, type Mark, generateEquation, glyph, keyMarks, markGuess, solved } from '@/lib/equationSignal';
 import { reportGame } from '@/lib/stats';
 import { SignalKeypad, SignalLegend, SignalRow, useDraft, useSignalKeys } from './SignalParts';
@@ -151,7 +151,7 @@ export default function EquationSignalGame() {
 
           {phase === 'summary' && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="equation_signal" nameKey="equationSignal" facts={{ mode: 'challenge', score }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{c.timeUp}</p><h1 className="mt-1 text-3xl font-black">{c.summary(score)}</h1></div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[c.statSolved, String(score)], [c.statGuesses, String(totals.guesses)], [c.statSkipped, String(totals.skipped)]].map(([label, value]) => (
