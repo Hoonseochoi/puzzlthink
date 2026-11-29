@@ -66,7 +66,7 @@ if [ -f "$HOME/.config/puzzlthink/dashboard.env" ]; then
   set -a; . "$HOME/.config/puzzlthink/dashboard.env"; set +a
 fi
 log "deploy to Cloudflare Pages project $PROJECT"
-cd "$DASH"  # not the repo: wrangler must not pick up the repo's wrangler config
+cd "$DASH"  # not the repo: run outside the repo so wrangler picks up no project config
 if ! npx --yes wrangler@4 pages deploy "$DASH/site" --project-name "$PROJECT" --branch main --commit-dirty=true >"$DASH/deploy.out" 2>&1; then
   cat "$DASH/deploy.out"; log "deploy failed"; exit 1
 fi
