@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, ChevronDown, Heart, Loader2, Send } from 'lucide-react';
 import { useAuth } from './AuthProvider';
 import { getSupabase } from '@/lib/supabase';
-import { SUPPORT_URL, trackSupportClick } from './SupportLink';
+import { trackSupportClick, useSupportUrl } from './SupportLink';
 import { Stone } from './StoneAvatar';
 
 /**
@@ -184,6 +184,7 @@ export function SupporterCoverCard({ name, stone, signedIn, place, tone = 'light
   name?: string; stone?: string | null; signedIn: boolean; place: 'cover_records' | 'cover_icons' | 'puzzle_crime'; tone?: 'light' | 'dark';
 }) {
   const t = useTranslations('SupporterCover');
+  const supportUrl = useSupportUrl();
   const { mine, toggle } = useMyCover(signedIn);
   const dark = tone === 'dark';
   const has = !!mine?.has;
@@ -218,7 +219,7 @@ export function SupporterCoverCard({ name, stone, signedIn, place, tone = 'light
             <li className="flex gap-2"><span className="font-mono text-[#ff6b4a]">02</span><span className="break-keep">{t('step2')}</span></li>
             <li className="flex gap-2"><span className="font-mono text-[#ff6b4a]">03</span><span className="break-keep">{t('step3')}</span></li>
           </ol>
-          <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick(place)}
+          <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick(place)}
             className="relative mt-4 flex items-center justify-center gap-1.5 rounded-2xl bg-[#ff6b4a] py-3 text-sm font-black text-white transition hover:bg-[#ff5530]">
             <Heart size={15} fill="currentColor" />{t('cta')}
           </a>

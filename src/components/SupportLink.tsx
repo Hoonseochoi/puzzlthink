@@ -1,12 +1,19 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
 import { Coffee, Heart, X } from 'lucide-react';
 
 /** Voluntary support goes through CTEE: supporters see only "PUZZLTHINK", never the developer's name or account. */
 export const SUPPORT_URL = 'https://ctee.kr/place/puzzlthink/donation';
+/** CTEE's English page, for the English site. */
+export const SUPPORT_URL_EN = 'https://ctee.kr/place/puzzlthink?language=en';
+
+/** The support link for the current site language. */
+export function useSupportUrl() {
+  return useLocale() === 'en' ? SUPPORT_URL_EN : SUPPORT_URL;
+}
 
 type SupportPlace = 'footer' | 'result' | 'hall' | 'open_rank' | 'hard_clear' | 'banner' | 'header' | 'cover_records' | 'cover_icons' | 'puzzle_crime';
 /** Counts clicks by place and page so we can measure whether each quiet link is useful. */
@@ -20,8 +27,9 @@ export function trackSupportClick(place: SupportPlace = 'footer') {
 /** A single, unobtrusive voluntary-support link in the global footer. */
 export default function SupportLink() {
   const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
   return (
-    <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('footer')} className="inline-flex items-center gap-1 text-black/35 transition hover:text-black/60">
+    <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('footer')} className="inline-flex items-center gap-1 text-black/35 transition hover:text-black/60">
       <Heart size={10} />{t('supportShort')}
     </a>
   );
@@ -30,12 +38,13 @@ export default function SupportLink() {
 /** After a game: support keeps the free games running (server costs), with a clear button. Never replaces "play again". */
 export function CoffeeNudge({ tone = 'dark', className = '' }: { tone?: 'light' | 'dark'; className?: string }) {
   const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
   const dark = tone === 'dark';
   return (
     <div data-play-hide="support" className={`rounded-[18px] border p-4 text-left ${dark ? 'border-[#ff8a65]/25 bg-[#ff6b4a]/[0.08]' : 'border-[#e8590c]/20 bg-[#fff4ec]'} ${className}`}>
       <p className={`flex items-center gap-1.5 text-[13px] font-black ${dark ? 'text-[#ffb199]' : 'text-[#c2410c]'}`}><Heart size={15} className="shrink-0" />{t('supportBannerTitle')}</p>
       <p className={`mt-1.5 break-keep text-[12px] leading-5 ${dark ? 'text-white/65' : 'text-black/60'}`}>{t('supportBannerBody')}</p>
-      <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('result')}
+      <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('result')}
         className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white transition hover:bg-[#ff5530]">
         <Heart size={14} fill="currentColor" />{t('supportCta')}
       </a>
@@ -47,8 +56,9 @@ export function CoffeeNudge({ tone = 'dark', className = '' }: { tone?: 'light' 
 /** Heart button in the global header (desktop row and phones). */
 export function HeaderSupportButton({ full = false }: { full?: boolean }) {
   const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
   return (
-    <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('header')}
+    <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('header')}
       className={full
         ? 'flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#ff6b4a] px-4 py-3 text-sm font-extrabold text-white transition hover:bg-[#ff5530]'
         : 'group relative flex h-10 shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-xl bg-[#0a0a0f] pl-2.5 pr-3 text-white shadow-[0_0_14px_rgba(255,61,129,.45),inset_0_0_10px_rgba(255,61,129,.18)] ring-1 ring-[#ff3d81]/70 transition hover:shadow-[0_0_22px_rgba(255,61,129,.75),inset_0_0_12px_rgba(255,61,129,.3)]'}>
@@ -70,6 +80,7 @@ const BANNER_DAY_KEY = 'puzzlthink_support_banner_day';
 /** Slim notice above the header: the games are free, support covers the servers. Hidden for the rest of the day once closed. */
 export function SupportBanner() {
   const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
   const [hidden, setHidden] = useState(true);
   useEffect(() => {
     let off = false;
@@ -82,7 +93,7 @@ export function SupportBanner() {
   return (
     <div data-play-hide="support" className="bg-[#17201e] text-white">
       <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-        <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('banner')} className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px] font-bold">
+        <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('banner')} className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px] font-bold">
           <Heart size={14} className="shrink-0 text-[#ff8a65]" />
           <span className="min-w-0 truncate">{t('supportBannerShort')}</span>
           <span className="shrink-0 rounded-full bg-[#ff6b4a] px-2.5 py-0.5 text-[11px] font-black">{t('supportCta')} →</span>
@@ -99,11 +110,12 @@ const todayKst = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0
 /** One warm line inside a ranking/clear celebration, under its share buttons. At most once a day per browser. */
 export function CelebrationSupport({ place }: { place: 'hall' | 'open_rank' | 'hard_clear' }) {
   const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
   const [show] = useState(() => { try { return localStorage.getItem(CHEER_DAY_KEY) !== todayKst(); } catch { return false; } });
   useEffect(() => { if (show) try { localStorage.setItem(CHEER_DAY_KEY, todayKst()); } catch { /* optional */ } }, [show]);
   if (!show) return null;
   return (
-    <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick(place)}
+    <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick(place)}
       className="mt-3 flex items-center justify-center gap-1.5 rounded-[12px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-bold leading-4 text-white/60 transition hover:bg-white/[0.08] hover:text-white/80">
       <Coffee size={13} className="shrink-0" /><span className="break-keep">{t('celebrationSupport')}</span>
     </a>
