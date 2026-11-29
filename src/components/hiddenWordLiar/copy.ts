@@ -2,7 +2,7 @@
 const ko = {
   title: '히든 워드: 라이어', back: '게임 목록', code: '방 코드',
   connecting: '방에 들어가는 중…', missing: '방을 찾을 수 없어요. 링크를 다시 확인해 주세요.', full: '자리가 다 찼어요.',
-  started: '이미 게임이 진행 중이에요. 이번 판이 끝나면 다시 들어와 주세요.', login: '공개방은 로그인한 회원만 들어갈 수 있어요.', error: '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.',
+  started: '이미 게임이 진행 중이에요. 이번 판이 끝나면 다시 들어와 주세요.', login: '공개방은 로그인한 회원만 들어갈 수 있어요.', error: '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.', rate: '방을 너무 자주 만들었어요. 잠시 후 다시 만들어 주세요.',
   unconfigured: '온라인 기능이 꺼져 있어요.', closed: '방이 닫혔어요.',
   lobbyTitle: '친구를 기다리는 중', lobbyHint: (n: number, min: number) => n >= min ? `${n}명 모였어요. 방장이 시작하면 바로 카드가 나가요.` : `${min}명부터 시작할 수 있어요. ${min - n}명 더 초대해 주세요.`,
   start: '게임 시작', waitHost: '방장이 시작하기를 기다리는 중', kick: '내보내기', host: '방장', me: '나', gone: '나감', away: '접속 대기',
@@ -69,7 +69,7 @@ const en: LiarCopy = {
   ...ko,
   title: 'Hidden Word: Liar', back: 'Games', code: 'Room code',
   connecting: 'Joining the room…', missing: 'Room not found. Check the link.', full: 'The room is full.',
-  started: 'A game is in progress. Come back when it ends.', login: 'Sign in to join matchmaking rooms.', error: 'Connection problem. Try again shortly.',
+  started: 'A game is in progress. Come back when it ends.', login: 'Sign in to join matchmaking rooms.', error: 'Connection problem. Try again shortly.', rate: 'You have made a lot of rooms. Try again in a little while.',
   unconfigured: 'Online play is off.', closed: 'The room is closed.',
   lobbyTitle: 'Waiting for friends', lobbyHint: (n, min) => n >= min ? `${n} here. The host can start.` : `Needs ${min} to start: invite ${min - n} more.`,
   start: 'Start', waitHost: 'Waiting for the host', kick: 'Remove', host: 'Host', me: 'Me', gone: 'Left', away: 'Not here yet',

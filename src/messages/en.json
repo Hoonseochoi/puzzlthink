@@ -2548,6 +2548,7 @@
     "sending": "Sending…",
     "sent": "Thanks! Your report was received.",
     "failed": "Couldn't send it. Please try again shortly or email contact@puzzlthink.com.",
+    "limited": "You have sent a lot of reports. Please try again in about an hour.",
     "tooShort": "Please write at least 5 characters.",
     "close": "Close",
     "attached": "Sent along: the game, page address, browser and screen size",
@@ -3416,6 +3417,9 @@
     "duelMetaTitle": "{name}'s Nemo Count challenge — {correct}/{n} in {time}. Can you beat it?",
     "duelMetaDesc": "{level}, {n} boards, the same for everyone. More right or faster wins! {total} players so far.",
     "duelNotFound": "Challenge not found",
+    "duelLimited": "You have made a lot of challenges. Please try again in a little while.",
+    "duelNameRefused": "That name can't be used on a challenge. Please pick another one.",
+    "duelFailed": "Couldn't make the challenge. Please try again shortly.",
     "runDone": "FINISHED"
   },
   "NemoOnline": {
@@ -4304,6 +4308,8 @@
     "recordAll": "Versus {r}",
     "recordVs": "vs me {r}",
     "defaultTitle": "{name}'s room",
+    "titleRefused": "That title has words that aren't allowed, so the default title is used.",
+    "roomLimit": "You have opened a lot of rooms. Close one or try again in a little while.",
     "revenge": "Revenge",
     "editTitle": "Edit room title"
   },
