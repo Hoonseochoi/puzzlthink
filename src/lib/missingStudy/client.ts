@@ -4,7 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed } from './types';
+import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
@@ -39,6 +39,13 @@ export type MsState = {
   combinable?: string[];
   /** The sealed ??? cards whose area is open (study, phone, an app…), by number. */
   sealed?: Sealed[];
+  /** 진술 sheets as far as this run has got (lines said, broken ones with their reaction and card). */
+  statements?: StatementView[];
+  /** The culprit's moves that have started, and whether this run caught them. */
+  watch?: WatchView[];
+  /** Statement lines broken, and moves caught (ids): also what a result screen can count. */
+  broken?: string[];
+  events?: string[];
   finished: boolean;
   result: MsResult | null;
 };
@@ -76,6 +83,12 @@ export const msReport = (run: string, a: ReportAnswers, evidence: Evidence) =>
   call<MsResult>('ms_report', { p_run: run, p_nature: a.nature, p_culprit: a.culprit ?? null, p_motive: a.motive ?? null, p_place: a.place ?? null, p_drawer: a.drawer ?? null, p_evidence: evidence });
 export type CombineResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
 export const msCombine = (run: string, a: string, b: string) => call<CombineResult>('ms_combine', { p_run: run, p_a: a, p_b: b });
+/** 진술: present a held card against a statement line. ok → the reaction (and maybe a card); wrong → a brush-off, +10 s. */
+export type PresentResult = { ok: boolean; error?: string; again?: boolean; react?: import('./types').Reaction; gives?: Clue | null; brush?: string; penalty_ms?: number };
+export const msPresent = (run: string, line: string, card: string) => call<PresentResult>('ms_present', { p_run: run, p_line: line, p_card: card });
+/** The culprit's move: take its card. late = after the countdown ran out (+30 s). */
+export type EventResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
+export const msEvent = (run: string, event: string, late: boolean) => call<EventResult>('ms_event', { p_run: run, p_event: event, p_late: late });
 /** 타임라인: uncover a deduction's conclusion for one 돋보기 (1 피스 when out). clue null only reads what is uncovered. */
 export type PeekResult = { ok: boolean; error?: 'run' | 'done' | 'card' | 'tokens' | 'signin' | 'funds'; peeks: string[]; tokens: number; pieces?: number | null };
 export const msPeek = (run: string, clue: string | null, pay: 'token' | 'piece' = 'token') => call<PeekResult>('ms_peek', { p_run: run, p_clue: clue, p_pay: pay });

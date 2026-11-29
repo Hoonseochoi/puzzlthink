@@ -35,6 +35,9 @@ export function cardIndex(episode: Episode, secret: EpisodeSecret) {
     for (const c of r.clues ?? []) { cards.set(c.id, c); if (c.num) num.set(c.id, c.num); gate.set(c.id, lock); }
     for (const g of r.grant ?? []) gate.set(g, lock);
   }
+  // cards a broken statement or a caught move hands out (never combination inputs: no gate needed)
+  const extra = [...(secret.statements ?? []).flatMap((st) => st.lines.flatMap((l) => (l.gives ? [l.gives] : []))), ...(secret.watch ?? []).map((w) => w.card)];
+  for (const c of extra) { cards.set(c.id, c); if (c.num) num.set(c.id, c.num); }
   return { num, gate, cards };
 }
 

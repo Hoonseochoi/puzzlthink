@@ -5,7 +5,7 @@
 // blue parking pass, 소리함 a voice recorder, 물때표 a tide table, 스크랩 a saved-pages folder, 바다문 a door-lock app.
 // Apps open with a zoom from their icon; the back chevron (and the system back) returns home.
 import { Pic, SCENE } from './Art';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BatteryFull, Car, CarTaxiFront, ChevronLeft, DoorClosed, DoorOpen, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Pin, Play, Signal, Waves, Wifi } from 'lucide-react';
 import type { CharId, ChatRoom, FeedPost, HintTarget, LockId, PhoneData, Reveal } from '@/lib/missingStudy/types';
 import { CHAR, LOCK } from '@/lib/missingStudy/episode1';
@@ -44,10 +44,14 @@ const APPS: { id: AppId; name: string; color: string; icon: ReactNode; lock?: Lo
   { id: 'seadoor', name: '바다문', color: 'linear-gradient(140deg,#2b4a63,#0f2436)', icon: <DoorClosed size={24} className="text-[#ffd98a]" strokeWidth={2.3} />, lock: 'seadoor' },
 ];
 
+/** The phone's clock: the story's time once the phone is open (it moves with the investigation). */
+const PhoneNow = createContext('16:42');
+
 function StatusBar({ dark = true }: { dark?: boolean }) {
+  const now = useContext(PhoneNow);
   return (
     <div className={`flex h-7 shrink-0 items-center justify-between px-5 text-[11px] font-black ${dark ? 'text-white' : 'text-[#1d1d22]'}`}>
-      <span>16:42</span>
+      <span>{now}</span>
       <span className="flex items-center gap-1"><Signal size={12} /><Wifi size={12} /><BatteryFull size={14} /><span className="text-[10px]">34%</span></span>
     </div>
   );
@@ -72,16 +76,18 @@ function WallpaperSvg() {
 }
 
 /** The whole phone screen. `onLocked` shows the lock screen (pattern puzzle) until the phone lock is solved. */
-export function PhoneScreen({ ctx, app, setApp, locked, onUnlockCode }: {
-  ctx: Ctx | null; app: AppId | null; setApp: (a: AppId | null) => void; locked: boolean; onUnlockCode: (code: string) => void;
+export function PhoneScreen({ ctx, app, setApp, locked, onUnlockCode, now }: {
+  ctx: Ctx | null; app: AppId | null; setApp: (a: AppId | null) => void; locked: boolean; onUnlockCode: (code: string) => void; now?: string;
 }) {
   return (
+    <PhoneNow.Provider value={now ?? '16:42'}>
     <div className="relative mx-auto flex h-full w-full max-w-[430px] flex-col overflow-hidden rounded-[34px] bg-black p-[7px] shadow-[0_30px_80px_rgba(0,0,0,.7)] ring-1 ring-white/15">
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[28px] bg-[#0f2436]">
         <div className="pointer-events-none absolute left-1/2 top-1.5 z-30 h-[18px] w-[86px] -translate-x-1/2 rounded-full bg-black" />
         {locked || !ctx ? <LockScreen onCode={onUnlockCode} /> : app ? <AppFrame key={app} app={app} ctx={ctx} onHome={() => { setApp(null); play('whoosh'); }} /> : <Home ctx={ctx} open={(a) => { setApp(a); play('open'); }} />}
       </div>
     </div>
+    </PhoneNow.Provider>
   );
 }
 
