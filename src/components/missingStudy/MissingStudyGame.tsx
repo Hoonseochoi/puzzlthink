@@ -17,7 +17,7 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import { useWallet, walletChanged } from '@/lib/pieceWallet';
 import type { CharId, Clue, HintTarget, LockId, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msFound, msHint, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msFound, msHint, msPeek, msPing, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
 import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
@@ -280,6 +280,27 @@ export default function MissingStudyGame() {
     if (pay === 'piece') walletChanged();
   };
 
+  // ── 타임라인 conclusions: covered until the player pays a hint (server: ms_peek) ──────────────────────────────────
+  const [peeks, setPeeks] = useState<string[]>([]);
+  const peekRun = st?.run;
+  useEffect(() => {
+    if (!peekRun) return;
+    let live = true;
+    void msPeek(peekRun, null).then(({ data }) => { if (live && data?.ok) setPeeks(data.peeks); });
+    return () => { live = false; };
+  }, [peekRun]);
+  const buyPeek = async (id: string, pay: 'token' | 'piece'): Promise<string | null> => {
+    if (!st) return '다시 시도해 주세요';
+    const { data } = await msPeek(st.run, id, pay);
+    if (!data) return '다시 시도해 주세요';
+    if (Array.isArray(data.peeks)) setPeeks(data.peeks);
+    setSt((p) => (p ? { ...p, tokens: data.tokens ?? p.tokens } : p));
+    if (!data.ok) return ({ tokens: '돋보기가 모자라요', funds: '피스가 모자라요', signin: '로그인하면 피스로 볼 수 있어요', done: '이미 끝난 사건이에요' } as Record<string, string>)[data.error as string] ?? '다시 시도해 주세요';
+    play('clue');
+    if (pay === 'piece') walletChanged();
+    return null;
+  };
+
   // ── Report and ending ────────────────────────────────────────────────────────────────────────────────────────
   const submitReport = async () => {
     if (!st) return;
@@ -388,7 +409,8 @@ export default function MissingStudyGame() {
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine}
+              peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
           : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
