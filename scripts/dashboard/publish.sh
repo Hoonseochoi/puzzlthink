@@ -1,5 +1,5 @@
 #!/bin/bash
-# PUZZLTHINK 지표 대시보드: collect → build → deploy to Cloudflare Pages (behind Cloudflare Access).
+# PUZZLTHINK 지표 대시보드: collect → build → deploy to a Cloudflare Worker at stats.puzzlthink.com (behind Cloudflare Access).
 #
 #   scripts/dashboard/publish.sh               # once per KST day (a second run that day exits quietly)
 #   scripts/dashboard/publish.sh --force       # run again today anyway
@@ -65,9 +65,21 @@ if [ "$DEPLOY" != 1 ]; then log "built $DASH/site (not deployed)"; exit 0; fi
 if [ -f "$HOME/.config/puzzlthink/dashboard.env" ]; then
   set -a; . "$HOME/.config/puzzlthink/dashboard.env"; set +a
 fi
-log "deploy to Cloudflare Pages project $PROJECT"
-cd "$DASH"  # not the repo: run outside the repo so wrangler picks up no project config
-if ! npx --yes wrangler@4 pages deploy "$DASH/site" --project-name "$PROJECT" --branch main --commit-dirty=true >"$DASH/deploy.out" 2>&1; then
+log "deploy worker $PROJECT (static assets, stats.puzzlthink.com only, no workers.dev)"
+# Cloudflare folded Pages into Workers: deploy the site as a Worker with static assets. The config is written fresh
+# every run so a stray wrangler file in $DASH can never turn the public workers.dev address back on.
+cat > "$DASH/wrangler.jsonc" <<JSON
+{
+  "name": "$PROJECT",
+  "compatibility_date": "2026-11-27",
+  "assets": { "directory": "./site" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "stats.puzzlthink.com", "custom_domain": true }]
+}
+JSON
+cd "$DASH"
+if ! npx --yes wrangler@4 deploy --config "$DASH/wrangler.jsonc" >"$DASH/deploy.out" 2>&1; then
   cat "$DASH/deploy.out"; log "deploy failed"; exit 1
 fi
 cat "$DASH/deploy.out"
