@@ -50,7 +50,10 @@ type Hub = {
   players: number; tracked: boolean; counts: Set<(n: number) => void>; drop: number;
 };
 const hubs = new Map<GameId, Hub>();
-const tabKey = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random()).slice(2);
+// Made on first use, never at module load: Cloudflare Workers refuse random values in global scope, and this module is
+// also loaded while pages render on the server (2026-11-30: every ranking and certificate page answered 500).
+let tabKeyMade: string | null = null;
+const tabKey = () => (tabKeyMade ??= typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : String(Math.random()).slice(2));
 const seen = new Map<string, { n: number; last: number }>(); // per room code: invites shown here
 let lastCheck = 0;
 
@@ -66,7 +69,7 @@ function hub(game: GameId): Hub | null {
   if (!supabase) return null;
   let h = hubs.get(game);
   if (!h) {
-    const channel = supabase.channel(lobbyTopic(game), { config: { presence: { key: tabKey } } });
+    const channel = supabase.channel(lobbyTopic(game), { config: { presence: { key: tabKey() } } });
     const made: Hub = { game, channel, refs: 0, subscribed: false, players: 0, tracked: false, counts: new Set(), drop: 0 };
     channel.on('presence', { event: 'sync' }, () => { const n = Object.keys(channel.presenceState()).length; made.counts.forEach((fn) => fn(n)); });
     channel.on('broadcast', { event: 'invite' }, ({ payload }) => { if (made.tracked) void receive(game, payload); });
