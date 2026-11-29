@@ -73,9 +73,14 @@ export default function MissingStudyGame() {
   // ── The run: resume the saved one (the server hands back every reveal), or start one. ───────────────────────────
   const take = useCallback((s: MsState) => {
     setSt(s); syncedAt.current = Date.now();
-    // deductions live on the server: a resume on another device brings them back into the notebook
+    // The notebook is kept in this browser. Deductions always come back from the server. When this browser has no
+    // notebook for the run (another device, another browser, storage cleared), the cards the server knows of come back
+    // too: bonus cards found and every card the opened locks hold. Study cards are not on the server: look again.
     setSave((p) => {
-      const add = (s.deductions ?? []).map((c) => c.id).filter((id) => !p.clues.includes(id));
+      const revealed = Object.values(s.reveals ?? {}).flatMap((r) => [...(r?.grant ?? []), ...(r?.clues ?? []).map((c) => c.id)]);
+      const lost = p.run !== s.run || (revealed.length > 0 && !revealed.some((id) => p.clues.includes(id)));
+      const known = [...(lost ? [...(s.found ?? []), ...revealed] : []), ...(s.deductions ?? []).map((c) => c.id)];
+      const add = known.filter((id, i) => !p.clues.includes(id) && known.indexOf(id) === i);
       return p.run === s.run && !add.length ? p : { ...p, run: s.run, clues: [...p.clues, ...add] };
     });
   }, [setSave]);
