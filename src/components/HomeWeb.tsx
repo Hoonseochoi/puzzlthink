@@ -233,7 +233,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
               {list.map((g) => {
                 const rate = rates?.get(g.href);
                 return (
-                  <li key={g.id}>
+                  // Below desktop width (foldables, tablets) a card off screen skips painting: the big hi-dpi screen
+                  // painting all 40-odd animated cards at once left some blank (Galaxy Fold, 11/29).
+                  <li key={g.id} className="max-lg:[contain-intrinsic-size:auto_260px] max-lg:[content-visibility:auto]">
                     <Link href={g.href} onClick={() => pushRecent(g.href)} className={`group block h-full p-2 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_44px_rgba(30,38,36,.13)] active:scale-[.98] md:p-2.5 ${CARD}`}>
                       <span className="relative block aspect-square overflow-hidden rounded-[18px]" style={g.id === 'slitherlink' ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.32)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                         <span className="absolute inset-[9%] overflow-hidden rounded-[13px] bg-[#17201e]/90 transition duration-300 group-hover:scale-[1.05]"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>

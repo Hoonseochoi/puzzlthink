@@ -34,8 +34,13 @@ export function FitTile({ title, children, className = 'rounded-lg bg-white/[.06
       setScale(Math.min((o.clientWidth * 0.9) / art.offsetWidth, (o.clientHeight * 0.9) / art.offsetHeight));
     };
     fit();
+    // Re-fit when the card or the art changes size: art that lays out late (a card painted only once it scrolls into
+    // view, fonts, images) would otherwise keep scale 0 and stay invisible.
     const ro = new ResizeObserver(fit);
     ro.observe(o);
+    ro.observe(i);
+    const art = i.firstElementChild;
+    if (art) ro.observe(art);
     return () => ro.disconnect();
   }, []);
   return (

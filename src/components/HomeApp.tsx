@@ -428,7 +428,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         {/* every other game: picture tiles, three across */}
         <ul className="mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-3">
           {rest.map((g) => (
-            <li key={g.id}>
+            // an off-screen card skips painting (big hi-dpi phones and foldables left some blank)
+            <li key={g.id} className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
               <Link href={g.href} onClick={() => pushRecent(g.href)} className="block active:scale-95">
                 <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={g.id === 'slitherlink' ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                   <span className="absolute inset-[9%] overflow-hidden rounded-[14px] bg-[#17201e]/90"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
