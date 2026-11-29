@@ -35,18 +35,6 @@ export function trackPresence<S extends Room>(state: S, peers: Peer[]): S {
   return next.every((v, i) => v === prev[i]) ? state : { ...state, offlineSince: next, v: state.v + 1 };
 }
 
-/**
- * 나가기 inside the site (useRealtimeRoom's 'bye'): the AI takes the seat within a few seconds instead of after
- * AWAY_AFTER_MS, unless the same browser is back on presence first (a page change within the room flow clears it).
- */
-export function byeAway<S extends Room>(state: S, seat: number): S | null {
-  if (state.phase !== 'playing' || !state.seats[seat] || state.ai[seat]) return null;
-  const n = state.seats.length;
-  const at = Date.now() - AWAY_AFTER_MS + 3_000;
-  const offlineSince = listOf(state.offlineSince, n, null).map((v, i) => (i === seat ? Math.min(at, v ?? at) : v));
-  return { ...state, offlineSince, v: state.v + 1 };
-}
-
 /** A human seat that has been offline long enough to hand to the AI, if any. */
 export function seatDueForAway(state: Room): number | null {
   if (state.phase !== 'playing' || !state.offlineSince) return null;

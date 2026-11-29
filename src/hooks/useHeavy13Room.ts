@@ -1,6 +1,5 @@
 "use client";
 
-import { byeAway } from '@/lib/roomAway';
 import { type H13Action, type H13Room, createH13Room, h13AutoAction, reduceH13Room, redactH13, resumeH13Room, syncH13Seats } from '@/lib/heavy13Room';
 import { type RoomEngine, prepareRoom, useRealtimeRoom } from './useRealtimeRoom';
 
@@ -10,7 +9,7 @@ export const H13_ROOM: RoomEngine<H13Room, H13Action> = {
   create: (value, host) => (value === 'heavy13' ? createH13Room(host) : null),
   restorable: (saved) => Array.isArray(saved?.seats) && saved.seats.length === 7 && !!saved.game,
   reduce: reduceH13Room,
-  syncSeats: syncH13Seats, left: byeAway,
+  syncSeats: syncH13Seats,
   running: (state) => state.phase === 'playing',
   timeoutAction: { t: 'timeout' },
   autoAction: h13AutoAction,

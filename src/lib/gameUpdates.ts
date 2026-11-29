@@ -25,23 +25,13 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
-  gyulhap: {
-    name: { ko: '결합', en: 'Gyul! Hap!' },
-    items: [
-      {
-        date: '11/29', icon: DoorOpen,
-        ko: { title: '나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 판에서 빠지고, 차례가 그 사람을 건너뛰어요. 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
-        en: { title: 'A leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and you are out of that game: turns skip you. A leaver cannot win; the last player in wins.' },
-      },
-    ],
-  },
   hidden_word_liar: {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
         date: '11/29', icon: DoorOpen,
-        ko: { title: '나간 사람은 기다리지 않아요', desc: '게임 중에 나가거나 앱을 닫고 25초 넘게 연결이 끊기면 그 판에서 빠지고, 차례·토론·투표·결정이 그 사람을 기다리지 않아요(「○○님이 나가서 다음 차례로 넘어가요」). 라이어가 나가면 시민 승리, 3명 미만이 남으면 무효예요. 나간 사람은 결과·피스가 없고, 다음 판(한 판 더)엔 다시 함께할 수 있어요.' },
-        en: { title: 'No more waiting for players who left', desc: 'Leave mid-game, or stay disconnected for over 25 s, and you are out of that game: turns, talk, votes and decisions no longer wait for you ("○○ left, so the turn moves on"). If the liar leaves the citizens win; under 3 players the game is void. Leavers get no result or pieces and can join the next game (Play again).' },
+        ko: { title: '나간 사람 때문에 기다리지 않아요', desc: '앱을 닫거나 연결이 25초 넘게 끊긴 사람은 토론·투표·검거 결정에서 기다리지 않아요. 남은 사람이 모두 고르면 바로 넘어가요. 그 사람 차례는 평소처럼 시간 초과로 넘어가고, 끝까지 돌아오지 않으면 그 판 결과·피스는 없어요. 한 판 더도 자리에 있는 사람만 세요.' },
+        en: { title: 'No more waiting for players who left', desc: 'A player who closed the app or has been disconnected for over 25 s is no longer waited for in talk, votes or the arrest decision: once everyone still here has chosen, the game moves on. Their turn times out as usual, and if they never come back they get no result or pieces. Play again counts only the players who are here.' },
       },
       {
         date: '11/28', icon: Wrench,
@@ -160,8 +150,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/29', icon: DoorOpen,
-        ko: { title: '파티 방: 나간 사람은 건너뛰어요', desc: '파티 대전 중 20초 넘게 연결이 끊기거나 나가면 그 판에서 빠져요. 봉투 고르기·답 기다리기가 그 사람을 기다리지 않고, 출제 차례면 바로 다음 사람에게 넘어가요. 혼자 남으면 대전이 끝나요. 20초 안에 돌아오면 자리는 그대로예요.' },
-        en: { title: 'Party rooms: players who leave are skipped', desc: 'Drop out for over 20 s, or leave, during a party match and you are out of it. Envelope picks and answers stop waiting for you, and your setting turn passes on at once. With one player left the match ends. Back within 20 s, you keep your seat.' },
+        ko: { title: '파티 방: 봉투 고르기에서 나간 사람을 기다리지 않아요', desc: '봉투를 고르는 중에 20초 넘게 연결이 끊긴 사람은 기다리지 않고 바로 시작해요. 그 사람 차례는 다른 차례처럼 시간 초과로 넘어가요.' },
+        en: { title: 'Party rooms: the envelope pick no longer waits for leavers', desc: 'Someone disconnected for over 20 s while picking envelopes is no longer waited for, so the match starts. Their turns time out like any other.' },
       },
       {
         date: '11/28', icon: Users,
@@ -709,11 +699,6 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wallgo' },
     items: [
       {
-        date: '11/29', icon: DoorOpen,
-        ko: { title: '친구 대전: 나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 사람 차례는 90초를 기다리지 않고 건너뛰어요(말은 판에 남아요). 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
-        en: { title: 'Friend games: a leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and your turns are skipped instead of waiting 90 s each (your pieces stay on the board). A leaver cannot win; the last player in wins.' },
-      },
-      {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
         en: { title: 'See the final board before the result', desc: 'When the game ends the board with its last walls stays up for a moment before the result. Wait a moment or tap anywhere to open the result.' },
@@ -733,11 +718,6 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wallgo II' },
     items: [
-      {
-        date: '11/29', icon: DoorOpen,
-        ko: { title: '친구 대전: 나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 사람 차례는 90초를 기다리지 않고 건너뛰어요(말은 판에 남아요). 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
-        en: { title: 'Friend games: a leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and your turns are skipped instead of waiting 90 s each (your pieces stay on the board). A leaver cannot win; the last player in wins.' },
-      },
       {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
@@ -840,15 +820,6 @@ const STONE_ICON_NOTES: GameUpdate[] = [
     en: { title: '"Icons off": plain stones on the board', desc: 'Turn it off with the icon button at the top (or in Records › profile icon) and both sides\' pieces on the board are drawn as plain stones. Only on this device; your opponent sees no change.' },
   },
 ];
-// Notes for the games where the AI plays a seat whose player dropped out (src/lib/roomAway.ts).
-const AWAY_NOTES: GameUpdate[] = [
-  {
-    date: '11/29', icon: DoorOpen,
-    ko: { title: '나가기를 누르면 AI가 바로 이어받아요', desc: '대전 중에 나가기로 방을 나가면 20초를 기다리지 않고 몇 초 안에 AI가 그 자리를 이어서 둬요. 앱을 닫거나 연결이 끊긴 경우는 지금처럼 20초 뒤에 이어받아요.' },
-    en: { title: 'Leave, and the AI takes over right away', desc: 'Leave the room mid-game and the AI plays your seat within a few seconds instead of after 20 s. A closed app or lost signal is handed over after 20 s, as before.' },
-  },
-];
-const AWAY_GAMES = ['heavy13', 'four_three', 'hit_stay', 'mine_oblivion', 'russian_roulette', 'sniper_holdem', 'time_auction'];
 const STONE_ICON_GAMES = ['wallgo', 'wallgo2', 'flip_omok', 'blind_gomoku', 'nine_mens_morris', 'four_three', 'point_omok'];
 
 /** Every game with rooms, by update-log id (the name is used if the game has no notes of its own yet). */
@@ -871,10 +842,6 @@ for (const [key, name] of Object.entries(ROOM_GAMES)) {
   const log = (GAME_UPDATES[key] ??= { name, items: [] });
   // 'MM/DD' sorts by date; the sort is stable, so a game's own notes keep their order within a day.
   log.items = [...ROOM_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
-}
-for (const key of AWAY_GAMES) {
-  const log = GAME_UPDATES[key];
-  if (log) log.items = [...AWAY_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 for (const key of STONE_ICON_GAMES) {
   const log = GAME_UPDATES[key];

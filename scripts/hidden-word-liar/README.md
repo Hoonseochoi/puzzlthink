@@ -25,11 +25,13 @@ Leavers (20271211000000_hwl_leavers.sql): `scripts/hidden-word-liar/test_leavers
 transaction and rolls back (it `\i`s the migration from `/work`, so copy both files into the throwaway container first).
 
 ## Leaving mid-game
-Browsers call `hwl_beat` every 5 s. No beat for 25 s during a game (`awaySecs`), or 나가기, = out of that game
-(`hwl_drop`): their turn passes at once, talk/vote/decide stop waiting for them, votes by or for them drop, the liar
-leaving = citizens win (reason `left`), under 3 left = void, no result or 피스 for them. Between games the limit is
-45 s (`lobbyAwaySecs`): greyed, not counted for 한 판 더. Any beat sweeps its room; the minute cron sweeps all rooms.
-A page that never beat (`seen_at` null, an older client) is never timed out.
+A player who leaves is a normal 시간 초과 (owner 11/29): their clue turn runs out on its 20 s clock. Browsers call
+`hwl_beat` every 5 s; a player silent for 25 s (`awaySecs`) is no longer waited for in talk / vote / runoff / decide
+(`hwl_waits`: the step resolves once everyone still here chose), and a player still silent when the game ends gets no
+result or 피스 (`hwl_finish` marks them gone; their next beat brings them back). Between games the limit is 45 s
+(`lobbyAwaySecs`): greyed, not counted for 한 판 더. 나가기 mid-game sets `gone` as before and also stops the step in
+hand from waiting. Every beat checks its own room; the minute cron checks all rooms. A page that never beat
+(`seen_at` null, an older client) is always waited for.
 
 ## Numbers (hwl_cfg)
 🔥 cap 85 (a clue at or above shows as 85+, from the play log: players' own-word hints have median 80, and a liar's

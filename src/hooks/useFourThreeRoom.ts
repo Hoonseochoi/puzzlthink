@@ -1,6 +1,5 @@
 "use client";
 
-import { byeAway } from '@/lib/roomAway';
 import { type FtAction, type FtRoom, createFtRoom, ftAutoAction, reduceFtRoom, syncFtSeats } from '@/lib/fourThreeRoom';
 import { type RoomEngine, prepareRoom, useRealtimeRoom } from './useRealtimeRoom';
 
@@ -10,7 +9,7 @@ export const FT_ROOM: RoomEngine<FtRoom, FtAction> = {
   create: (value, host) => (value === 'ko' || value === 'en' ? createFtRoom(host, { lang: value }) : null),
   restorable: (saved) => Array.isArray(saved?.seats) && Array.isArray(saved?.game?.board) && Array.isArray(saved.results),
   reduce: reduceFtRoom,
-  syncSeats: syncFtSeats, left: byeAway,
+  syncSeats: syncFtSeats,
   running: (state) => state.phase === 'playing',
   timeoutAction: { t: 'timeout' },
   autoAction: ftAutoAction,

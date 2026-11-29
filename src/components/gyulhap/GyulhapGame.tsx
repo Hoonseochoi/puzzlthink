@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3, Eye, Flag, Info, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
 import BugReport from '@/components/BugReport';
-import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, HEADING, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, timer } from '@/components/ui/gameUi';
@@ -104,7 +103,7 @@ export default function GyulhapGame() {
     <div className={SHELL} style={{ ...accentVars(ACCENT, '#17120a'), backgroundImage: fog('255, 207, 63') }}>
       <BoardExitToast warn={exitWarn} />
       <GameHeader backHref="/gyulhap" backLabel="PUZZLTHINK" title={t('title')} titleClass="font-black" subtitle={t('subtitle')}>
-        <GameUpdates game="gyulhap" /><BugReport /><LanguageSwitcher compact dark />
+        <BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
       <main className={MAIN}>
         <section className={STAGE}>

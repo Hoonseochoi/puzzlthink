@@ -953,8 +953,6 @@
     "onLogWall": "{player} built a wall on the {direction} side of {cell}.",
     "onLogTimeout": "{player}'s time ran out; a move was played automatically.",
     "onLogSkipped": "{player} has no legal move and passes.",
-    "onLogLeft": "{player} left the game; their turns are skipped.",
-    "onLogLeftWin": "Everyone else left, so {player} wins!",
     "onLogWinner": "{player} has the largest territory. Game over!",
     "panelTitle": "Play with friends",
     "panelDesc": "Create a room and send the link to play live on the same board.",

@@ -116,8 +116,7 @@ const ko = {
     turnLost: (name: string) => `${name} 님이 시간 안에 단어를 고르지 않아 차례가 넘어가요`,
     found: (stage: number, names: string) => `${stage}차 정답! ${names}`, noPoints: '이번 차례에는 아무도 점수를 얻지 못했어요',
     answerHelp: '모두 답하면 한꺼번에 공개돼요. 맞히면 +1.',
-    winner: (names: string) => `${names} 승리!`, skipped: '넘어감', out: '나감',
-    outTurn: (n: string) => `${n}님이 나가서 다음 차례로 넘어가요`, outGone: (n: string) => `${n}님이 나가서 이번 판에서 빠졌어요`, outMe: '연결이 끊겨 이번 판에서 빠졌어요. 다음 판에 다시 함께해요',
+    winner: (names: string) => `${names} 승리!`, skipped: '넘어감',
     rulesTitle: '파티 규칙 (방송 메인매치 방식)',
     rules: [
       '2~6명이 각자 봉투를 골라 명사 5개를 받아요. 내 봉투 단어는 나만 봐요.',
@@ -228,8 +227,7 @@ const en: typeof ko = {
     turnLost: (name: string) => `${name} did not pick a word in time; the turn moves on`,
     found: (stage: number, names: string) => `Found in stage ${stage}! ${names}`, noPoints: 'Nobody scored this turn',
     answerHelp: 'Answers show once everyone has answered. A right one scores +1.',
-    winner: (names: string) => `${names} win${names.includes(',') ? '' : 's'}!`, skipped: 'Skipped', out: 'Left',
-    outTurn: (n: string) => `${n} left, so the turn moves on`, outGone: (n: string) => `${n} left and is out of this game`, outMe: 'You were disconnected and are out of this game. Join the next one',
+    winner: (names: string) => `${names} win${names.includes(',') ? '' : 's'}!`, skipped: 'Skipped',
     rulesTitle: 'Party rules (the show\'s main match)',
     rules: [
       'Two to six players each pick an envelope of five nouns. Only you see the words in yours.',

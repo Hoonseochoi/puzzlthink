@@ -139,7 +139,7 @@ export default function LiarRoomView({ code }: { code: string }) {
     return () => { window.clearTimeout(s); window.clearTimeout(h); };
   }, [talkExtKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // someone left the running game (나가기, or no heartbeat for 25 s — the server drops them): say so, and that the turn moved on
+  // someone left (나가기 mid-game; or still silent when the game ended, which costs them its result): say so
   // (compared with the last view this browser saw, so "it was their turn" is the turn just before the change)
   const goneSeen = useRef<{ key: string; turn: number | null } | null>(null);
   useEffect(() => {
@@ -1044,7 +1044,7 @@ function Center({ view, t, left, frac, marks, mark, refresh, submitClue, typingN
       );
     }
     else {
-      const verdict = r.reason === 'left' ? t.verdictFled : r.outcome === 'citizens' ? t.verdictCaught : r.reason === 'guessed' ? t.verdictLiar : t.verdictFailed;
+      const verdict = r.outcome === 'citizens' ? t.verdictCaught : r.reason === 'guessed' ? t.verdictLiar : t.verdictFailed;
       body = r.outcome === 'void'
         ? <><p className="text-[30px] leading-none">·</p><p className="mt-1 text-[16px] font-black text-white/70">{t.resultVoid}</p></>
         : (

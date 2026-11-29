@@ -10,7 +10,6 @@ import { type GameResult, type Tally, fetchHeadToHeadAll, fetchVersusRecord, las
 import AuthButton from './AuthButton';
 import { useAuth } from './AuthProvider';
 import type { Peer } from '@/lib/room';
-import { markRoomHandoff } from '@/lib/roomLeave';
 import { AiInviteButton } from './OpenInvite';
 import { GAME_MODES, type RoomHook, openVariants, roomHref } from './gameModes';
 import { usePlayApp } from './playApp/usePlayApp';
@@ -160,7 +159,6 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
     if (!state || state.phase === 'lobby' || leaving.current) return;
     leaving.current = true;
     if (isHost) closeOpenRoom(game, code);
-    markRoomHandoff(code); // the room page takes over this room: not a 나가기
     router.push(roomHref(game, variant, code));
   }, [state, isHost, game, code, variant, router]);
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { byeAway } from '@/lib/roomAway';
 import { type MoRoom, type MoRoomAction, createMoRoom, moAutoAction, redactMoRoom, reduceMoRoom, syncMoSeats } from '@/lib/mineOblivionRoom';
 import { type RoomEngine, prepareRoom, useRealtimeRoom } from './useRealtimeRoom';
 
@@ -8,7 +7,7 @@ export const MINE_OBLIVION_ROOM: RoomEngine<MoRoom, MoRoomAction> = {
   channel: 'mine-oblivion-room', storage: 'puzzlthink_mine_oblivion',
   create: (value, host) => (value === 'mine-oblivion' ? createMoRoom(host) : null),
   restorable: (saved) => Array.isArray(saved?.seats) && saved.seats.length === 2 && !!saved.game && Array.isArray(saved.game.buried) && Array.isArray(saved.game.log),
-  reduce: reduceMoRoom, syncSeats: syncMoSeats, left: byeAway,
+  reduce: reduceMoRoom, syncSeats: syncMoSeats,
   running: (state) => state.phase === 'playing' && !state.solo, timeoutAction: { t: 'timeout' }, autoAction: moAutoAction, autoDelay: 0,
   redact: redactMoRoom,
   // A guest's burial is read by the host only.

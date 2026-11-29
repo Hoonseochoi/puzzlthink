@@ -1,4 +1,5 @@
--- THROWAWAY DATABASE ONLY: players who leave mid-game (20271211000000_hwl_leavers.sql). Inserts fake auth.users /
+-- THROWAWAY DATABASE ONLY: players who leave mid-game (20271211000000_hwl_leavers.sql): their turns time out as
+-- usual; talk / vote / decide and 한 판 더 stop waiting for them. Inserts fake auth.users /
 -- profiles. Runs in one transaction and rolls back, so time stands still: "silent for 30 s" is set by moving seen_at.
 --   docker exec -i <throwaway-pg> psql -U postgres -d postgres -v ON_ERROR_STOP=1 -q < scripts/hidden-word-liar/test_leavers.sql
 \set ON_ERROR_STOP 1
@@ -55,117 +56,92 @@ create or replace function pg_temp.citizens(c text) returns int[] language sql a
   select array_agg(seat order by seat) from public.hwl_members m where m.code = c and m.playing and not m.gone and m.seat <> (select liar from public.hwl_rooms where code = c) $$;
 
 do $$
-declare c text; s int; s2 int; r public.hwl_rooms; cit int[]; v jsonb; n int; before_pos int;
+declare c text; s int; r public.hwl_rooms; cit int[]; v jsonb; n int; dl timestamptz;
 begin
-  ------------------------------------------------------------------ 1. silent on their own turn → passes, others go on
+  ------------------------------------------------------------------ 1. silent on their clue turn: the turn runs out on its clock, as any timeout
   c := pg_temp.room(6);
-  s := pg_temp.speaker(c); before_pos := (pg_temp.r(c)).pos;
-  perform pg_temp.silence(c, s, 24);
-  perform pg_temp.me((s + 1) % 6); perform public.hwl_beat(c, pg_temp.k((s + 1) % 6));
-  if pg_temp.gone(c, s) then raise exception '1: dropped inside the grace (24 s)'; end if;
-  perform pg_temp.silence(c, s, 30);
+  s := pg_temp.speaker(c); dl := (pg_temp.r(c)).deadline;
+  perform pg_temp.silence(c, s, 40);
   perform pg_temp.me((s + 1) % 6); perform public.hwl_beat(c, pg_temp.k((s + 1) % 6));
   r := pg_temp.r(c);
-  if s = r.liar then
-    if r.phase <> 'done' or r.reason <> 'left' or r.outcome <> 'citizens' then raise exception '1: liar left on turn, %/%', r.phase, r.reason; end if;
-  else
-    if not pg_temp.gone(c, s) or r.pos <> before_pos + 1 or r.phase <> 'clue' then raise exception '1: turn did not pass (gone % pos %→%)', pg_temp.gone(c, s), before_pos, r.pos; end if;
-    if not exists (select 1 from public.hwl_clues where code = c and seat = s and word is null) then raise exception '1: no silent row'; end if;
-    -- back within the game: stays out (watches), told so
-    perform pg_temp.me(s);
-    perform public.hwl_join(c, pg_temp.k(s), 'x');
-    v := public.hwl_beat(c, pg_temp.k(s));
-    if not pg_temp.gone(c, s) or not (v ->> 'out')::boolean then raise exception '1: came back into the running game %', v; end if;
-    -- skipped in later rounds: to_talk never waits for them
-    perform pg_temp.to_talk(c);
-    if (pg_temp.r(c)).phase <> 'talk' then raise exception '1: no talk'; end if;
-    if exists (select 1 from public.hwl_clues where code = c and seat = s and word is not null) then raise exception '1: a clue from someone out'; end if;
-  end if;
-  raise notice '1 ok: silent 24 s keeps the seat; 30 s → out, turn passed at once, stays out on return';
+  if r.phase <> 'clue' or pg_temp.speaker(c) <> s or r.deadline <> dl or pg_temp.gone(c, s) then raise exception '1: silent turn was cut short'; end if;
+  update public.hwl_rooms set deadline = now() - interval '1 second' where code = c;
+  perform public.hwl_step(c);
+  if pg_temp.speaker(c) = s or not exists (select 1 from public.hwl_clues where code = c and seat = s and word is null) then raise exception '1: timeout did not pass'; end if;
+  raise notice '1 ok: a silent speaker keeps the turn until its 20 s clock, then the usual 시간 초과 row; not removed (gone %)', pg_temp.gone(c, s);
 
-  ------------------------------------------------------------------ 2. explicit 나가기 during talk: the last undecided one
-  c := pg_temp.room(5);
-  perform pg_temp.to_talk(c);
+  ------------------------------------------------------------------ 2. talk: everyone still here chose → resolves; a short silence (<25 s) is still waited for
+  perform pg_temp.to_talk(c);   -- the silent one's later turns are given clues by to_talk (as if back); fine for the talk test
   cit := pg_temp.citizens(c);
-  s := cit[1];
-  for i in 0..4 loop if i <> s then perform pg_temp.me(i); perform public.hwl_talk(c, pg_temp.k(i), 'more'); end if; end loop;
-  if (pg_temp.r(c)).phase <> 'talk' or (pg_temp.r(c)).round <> 1 then raise exception '2: talk resolved too early'; end if;
-  perform pg_temp.me(s); perform public.hwl_leave(c, pg_temp.k(s));
+  for i in 0..5 loop if i <> cit[1] then perform pg_temp.me(i); perform public.hwl_talk(c, pg_temp.k(i), 'more'); end if; end loop;
+  if (pg_temp.r(c)).phase <> 'talk' then raise exception '2: resolved while one was still here'; end if;
+  perform pg_temp.silence(c, cit[1], 20);
+  perform pg_temp.me(cit[2]); perform public.hwl_beat(c, pg_temp.k(cit[2]));
+  if (pg_temp.r(c)).phase <> 'talk' then raise exception '2: 20 s silence not waited for'; end if;
+  perform pg_temp.silence(c, cit[1], 30);
+  perform pg_temp.me(cit[2]); perform public.hwl_beat(c, pg_temp.k(cit[2]));
   r := pg_temp.r(c);
-  if not (r.phase = 'clue' and r.round = 2) then raise exception '2: talk still waits for the leaver (% r%)', r.phase, r.round; end if;
-  raise notice '2 ok: 나가기 = out at once; talk resolved without them';
+  if not (r.phase = 'clue' and r.round = 2) then raise exception '2: talk still waits for a silent player (% r%)', r.phase, r.round; end if;
+  if pg_temp.speaker(c) is null then raise exception '2: no speaker'; end if;
+  raise notice '2 ok: talk resolved once everyone still here chose (silent 30 s not waited for, 20 s still waited for)';
 
-  ------------------------------------------------------------------ 3. vote: their votes and votes for them drop; no vote for them
-  c := pg_temp.room(6);
-  perform pg_temp.to_talk(c);
+  ------------------------------------------------------------------ 3. vote: everyone here voted → resolves; the silent one may still be voted for
+  update public.hwl_members set seen_at = now() where code = c;
   update public.hwl_rooms set phase = 'vote', deadline = now() + interval '20 seconds' where code = c;
-  cit := pg_temp.citizens(c);
-  s := cit[1]; s2 := cit[2];
-  perform pg_temp.me(s2); perform public.hwl_vote(c, pg_temp.k(s2), s);        -- s2 votes s
-  perform pg_temp.me(s); perform public.hwl_vote(c, pg_temp.k(s), s2);         -- s votes s2
-  perform pg_temp.me(s); perform public.hwl_leave(c, pg_temp.k(s));
+  r := pg_temp.r(c); cit := pg_temp.citizens(c);
+  for i in 0..5 loop if i <> cit[1] and i <> r.liar then perform pg_temp.me(i); perform public.hwl_vote(c, pg_temp.k(i), r.liar); end if; end loop;
+  perform pg_temp.me(r.liar); perform public.hwl_vote(c, pg_temp.k(r.liar), cit[1]);
+  if (pg_temp.r(c)).phase <> 'vote' then raise exception '3: resolved early'; end if;
+  perform pg_temp.silence(c, cit[1], 30);
+  perform pg_temp.me(cit[2]); perform public.hwl_beat(c, pg_temp.k(cit[2]));
   r := pg_temp.r(c);
-  if exists (select 1 from public.hwl_votes where code = c and game_no = r.game_no and (seat = s or target = s)) then raise exception '3: votes kept'; end if;
-  perform pg_temp.me(s2);
-  if public.hwl_vote(c, pg_temp.k(s2), s) then raise exception '3: vote for a leaver accepted'; end if;
-  -- everyone left votes for the liar → last words for the liar (5 players still in)
-  for i in 0..5 loop if i <> s and i <> r.liar then perform pg_temp.me(i); perform public.hwl_vote(c, pg_temp.k(i), r.liar); end if; end loop;
-  if (pg_temp.r(c)).phase <> 'vote' then raise exception '3: resolved before the liar voted'; end if;
-  perform pg_temp.me(r.liar); perform public.hwl_vote(c, pg_temp.k(r.liar), cit[3]);
+  if r.phase <> 'last' or r.accused <> r.liar then raise exception '3: vote still waits (% %)', r.phase, r.accused; end if;
+  -- 4. decide: everyone here chose → resolves
+  update public.hwl_rooms set phase = 'decide', deadline = now() + interval '15 seconds' where code = c;
+  for i in 0..5 loop if i <> cit[1] and i <> r.liar then perform pg_temp.me(i); perform public.hwl_decide(c, pg_temp.k(i), 'arrest'); end if; end loop;
   r := pg_temp.r(c);
-  if r.phase <> 'last' or r.accused <> r.liar then raise exception '3: vote did not resolve (% %)', r.phase, r.accused; end if;
-  -- 4. the accused liar leaves during last words: citizens win 'left'; nothing for the liar
-  perform pg_temp.me(r.liar); perform public.hwl_leave(c, pg_temp.k(r.liar));
+  if r.phase <> 'guess' then raise exception '4: decide still waits (%)', r.phase; end if;
+  -- 5. the game ends: the player still silent gets nothing; their next beat brings them back for 한 판 더
+  perform pg_temp.me(r.liar); perform public.hwl_guess(c, pg_temp.k(r.liar), '없는단어');
   r := pg_temp.r(c);
-  if r.phase <> 'done' or r.outcome <> 'citizens' or r.reason <> 'left' then raise exception '4: % % %', r.phase, r.outcome, r.reason; end if;
-  if exists (select 1 from public.game_results g join public.hwl_members m on m.uid = g.user_id
-              where m.code = c and m.gone and g.game = 'hidden_word_liar' and g.played_at >= now()) then raise exception '4: a leaver got a result'; end if;
-  select count(*) into n from public.game_results g join public.hwl_members m on m.uid = g.user_id
-   where m.code = c and not m.gone and g.game = 'hidden_word_liar' and g.played_at >= now();
-  raise notice '3 ok: leaver''s vote and votes for them dropped, no new votes for them; 4 ok: liar left → citizens win (%), % results, valid %', r.reason, n, r.valid;
+  if r.phase <> 'done' or not pg_temp.gone(c, cit[1]) then raise exception '5: silent player not set aside at the end'; end if;
+  if exists (select 1 from public.game_results g where g.user_id = pg_temp.uid(cit[1] + 1) and g.game = 'hidden_word_liar' and g.played_at >= now()) then raise exception '5: silent player got a result'; end if;
+  select count(*) into n from public.game_results g join public.hwl_members m on m.uid = g.user_id and m.code = c where g.game = 'hidden_word_liar' and g.played_at >= now();
+  perform pg_temp.me(cit[1]); perform public.hwl_beat(c, pg_temp.k(cit[1]));
+  if pg_temp.gone(c, cit[1]) then raise exception '5: not back after the game'; end if;
+  raise notice '3 ok: vote resolved without the silent one; 4 ok: decide too; 5 ok: % results (valid %), none for the silent player, back for 한 판 더', n, r.valid;
 
-  ------------------------------------------------------------------ 5. runoff without one of the tied: the other is accused
-  c := pg_temp.room(6);
+  ------------------------------------------------------------------ 6. 나가기 by the last one a step waited for → resolves; void under 3 (as before)
+  c := pg_temp.room(5);
   perform pg_temp.to_talk(c);
   cit := pg_temp.citizens(c);
-  update public.hwl_rooms set phase = 'runoff', runoff = array[cit[1], cit[2]]::smallint[], deadline = now() + interval '15 seconds' where code = c;
+  for i in 0..4 loop if i <> cit[1] then perform pg_temp.me(i); perform public.hwl_talk(c, pg_temp.k(i), 'accuse'); end if; end loop;
   perform pg_temp.me(cit[1]); perform public.hwl_leave(c, pg_temp.k(cit[1]));
-  r := pg_temp.r(c);
-  if r.phase <> 'last' or r.accused <> cit[2] then raise exception '5: runoff % %', r.phase, r.accused; end if;
-  -- 6. the accused (a citizen) leaves during last words → decide at once; the last undecided one leaves → resolves
-  perform pg_temp.me(cit[2]); perform public.hwl_leave(c, pg_temp.k(cit[2]));
-  r := pg_temp.r(c);
-  if r.phase <> 'decide' then raise exception '6: last words not skipped (%)', r.phase; end if;
-  for i in 0..5 loop if i not in (cit[1], cit[2], cit[3]) then perform pg_temp.me(i); perform public.hwl_decide(c, pg_temp.k(i), 'revote'); end if; end loop;
-  if (pg_temp.r(c)).phase <> 'decide' then raise exception '6: decided without cit3'; end if;
-  perform pg_temp.silence(c, cit[3], 40);
-  perform pg_temp.me(cit[4]); perform public.hwl_beat(c, pg_temp.k(cit[4]));
-  r := pg_temp.r(c);
-  if r.phase <> 'vote' or r.revotes <> 1 then raise exception '6: decide still waits (% %)', r.phase, r.revotes; end if;
-  raise notice '5 ok: runoff → the one left is accused; 6 ok: accused left → decide now; silent last decider → resolved (revote)';
+  if (pg_temp.r(c)).phase <> 'vote' then raise exception '6: talk waits for a 나가기 (%)', (pg_temp.r(c)).phase; end if;
+  raise notice '6 ok: 나가기 → the talk resolved at once';
 
-  ------------------------------------------------------------------ 7. fewer than 3 left → void
-  c := pg_temp.room(4);
-  cit := pg_temp.citizens(c);
-  perform pg_temp.me(cit[1]); perform public.hwl_leave(c, pg_temp.k(cit[1]));
-  if (pg_temp.r(c)).phase = 'done' then raise exception '7: ended with 3 left'; end if;
-  perform pg_temp.silence(c, cit[2], 60);
-  perform pg_temp.me(cit[3]); perform public.hwl_beat(c, pg_temp.k(cit[3]));
-  r := pg_temp.r(c);
-  if r.phase <> 'done' or r.outcome <> 'void' then raise exception '7: % %', r.phase, r.outcome; end if;
-  raise notice '7 ok: 2 left → void';
-
-  ------------------------------------------------------------------ 8. a page from before this client (never beat) is never timed out
+  ------------------------------------------------------------------ 7. pages that never beat are always waited for; 8. nobody here → the clock decides
   c := pg_temp.room(5);
-  update public.hwl_members set seen_at = null where code = c;
+  perform pg_temp.to_talk(c);
+  update public.hwl_members set seen_at = null where code = c and seat = 1;
+  for i in 0..4 loop if i <> 1 then perform pg_temp.me(i); perform public.hwl_talk(c, pg_temp.k(i), 'more'); end if; end loop;
   perform public.hwl_cron();
-  if exists (select 1 from public.hwl_members where code = c and gone) then raise exception '8: legacy page dropped'; end if;
-  -- 9. the minute tick drops a silent player with nobody else beating (everyone vanished): the game ends void
+  if (pg_temp.r(c)).phase <> 'talk' then raise exception '7: a never-beat page was not waited for'; end if;
+  update public.hwl_members set talk = null where code = c;
   update public.hwl_members set seen_at = now() - interval '2 minutes' where code = c;
   perform public.hwl_cron();
+  if (pg_temp.r(c)).phase <> 'talk' then raise exception '8: resolved with nobody here'; end if;
+  raise notice '7 ok: never-beat page waited for; 8 ok: everyone silent → the talk clock decides';
+
+  ------------------------------------------------------------------ 9. the minute cron resolves a vote when no beats come
+  update public.hwl_members set seen_at = now() where code = c;
+  update public.hwl_rooms set phase = 'vote', deadline = now() + interval '20 seconds' where code = c;
   r := pg_temp.r(c);
-  if r.phase <> 'done' then raise exception '9: cron did not move a deserted table (%)', r.phase; end if;
-  raise notice '8 ok: never-beat pages kept; 9 ok: cron sweep ends a deserted game (% / %)', r.outcome, r.reason;
+  for i in 0..4 loop if i <> 2 then perform pg_temp.me(i); perform public.hwl_vote(c, pg_temp.k(i), case when i = r.liar then 2 else r.liar end); end if; end loop;
+  perform pg_temp.silence(c, 2, 60);
+  perform public.hwl_cron();
+  if (pg_temp.r(c)).phase = 'vote' then raise exception '9: cron did not resolve'; end if;
+  raise notice '9 ok: cron → %', (pg_temp.r(c)).phase;
 
   ------------------------------------------------------------------ 10. between games: silent → greyed, not counted for 한 판 더; back on the next beat
   c := pg_temp.room(5);
@@ -177,18 +153,9 @@ begin
   if not pg_temp.gone(c, 4) then raise exception '10: silent seat not greyed after the game'; end if;
   for i in 0..3 loop perform pg_temp.me(i); perform public.hwl_ready(c, pg_temp.k(i), true); end loop;
   r := pg_temp.r(c);
-  -- 4 ready of the 4 here → starts at once (the silent fifth is not waited for)
   if r.phase <> 'cards' then raise exception '10: 한 판 더 waited for the silent seat (% %)', r.phase, r.deadline; end if;
-  if (select playing from public.hwl_members where code = c and seat = 4) then raise exception '10: silent seat dealt in'; end if;
-  perform pg_temp.me(4); v := public.hwl_beat(c, pg_temp.k(4));
-  if pg_temp.gone(c, 4) or (v ->> 'out')::boolean then raise exception '10: watcher not back %', v; end if;
+  perform pg_temp.me(4); perform public.hwl_beat(c, pg_temp.k(4));
+  if pg_temp.gone(c, 4) then raise exception '10: watcher not back'; end if;
   raise notice '10 ok: silent seat greyed after a game, 한 판 더 starts with the 4 here, the fifth watches on return';
-
-  ------------------------------------------------------------------ 11. the friend-room host leaves mid-game: host moves on
-  c := pg_temp.room(5);
-  perform pg_temp.me(0); perform public.hwl_leave(c, pg_temp.k(0));
-  r := pg_temp.r(c);
-  if r.host_seat is null or r.host_seat = 0 then raise exception '11: host stayed %', r.host_seat; end if;
-  raise notice '11 ok: host moved to seat % (game %: %)', r.host_seat, r.phase, coalesce(r.reason, '-');
 end $$;
 rollback;

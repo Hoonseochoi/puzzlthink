@@ -127,8 +127,8 @@ export function useLiarRoom(code: string, name: string) {
   }, [refresh, pullChat]);
 
   // heartbeat: "I am still here" every 5 s, visible or not (a phone that closes the app, locks or loses signal stops
-  // beating, and after 25 s mid-game the server takes the seat out of that game). Each beat also lets the server drop
-  // anyone in this room who has gone quiet, so the table never waits on them.
+  // beating). After 25 s of silence the talk / vote / decide steps stop waiting for that player (their clue turn still
+  // just times out). Each beat also lets the server check this room for anyone who has gone quiet.
   useEffect(() => {
     if (status !== 'online') return;
     const beat = () => { void beatLiar(code); };
