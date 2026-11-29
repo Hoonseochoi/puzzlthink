@@ -28,7 +28,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
         <span className="absolute right-3 top-3 rotate-[8deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[11px] font-black text-[#b8292c]">실종</span>
         <p className="font-mono text-[11px] font-black tracking-[0.18em] text-[#3a2a14]/70">사건 파일 No.01</p>
         <p className="mt-0.5 text-[19px] font-black">사라진 퍼즐 작가</p>
-        <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14 06:00 · 신고자: 관리인</p>
+        <p className="mt-1 text-[11.5px] font-bold text-[#3a2a14]/70">실종자: 윤도하 (68) · 마지막 목격: 11/14(토) 06:00 · 신고자: 관리인</p>
       </div>
       <p className="relative text-center text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80 [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">퍼즐 작가 <b className="text-[#ffd98a]">윤도하</b>가 마지막 퍼즐집 출간 사흘 전에 사라졌다.<br />사람들은 말한다. “요즘 깜빡깜빡하셨으니, 산책하다 길을 잃으셨겠지.”</p>
       {!open ? (
@@ -250,7 +250,7 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', laptop: '노트북 ☆', proof99: '99번 ◇', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
+const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;

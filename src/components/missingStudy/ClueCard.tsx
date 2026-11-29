@@ -3,7 +3,7 @@
 // Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
 // a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
 import type { ReactNode } from 'react';
-import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Puzzle } from 'lucide-react';
+import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Puzzle, Stamp, Waves } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
 import { CHAR } from '@/lib/missingStudy/episode1';
 import { Portrait } from './Characters';
@@ -25,6 +25,10 @@ const KIND: Record<ClueKind, { label: string; icon: typeof Mail; tint: string }>
   taxi: { label: '택시', icon: CarTaxiFront, tint: '#f0b93b' },
   calendar: { label: '달력', icon: CalendarDays, tint: '#d0473f' },
   web: { label: '검색 기록', icon: Globe, tint: '#5a6b8a' },
+  voice: { label: '녹음', icon: Mic, tint: '#7a5cc8' },
+  news: { label: '기사', icon: Newspaper, tint: '#5c5650' },
+  postcard: { label: '엽서', icon: Stamp, tint: '#c0663a' },
+  tide: { label: '물때', icon: Waves, tint: '#2f7fa8' },
   deduction: { label: '추리', icon: Link2, tint: '#b8292c' },
 };
 
@@ -115,6 +119,24 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
     case 'web': return <div className="overflow-hidden rounded-lg bg-white ring-1 ring-black/10">
       <div className="flex items-center gap-1.5 bg-[#e9edf3] px-3 py-1.5 text-[11px] font-bold text-[#5a6b8a]"><span className="h-2 w-2 rounded-full bg-[#ff5f57]" /><span className="h-2 w-2 rounded-full bg-[#febc2e]" /><span className="h-2 w-2 rounded-full bg-[#28c840]" /><span className="ml-1">방문 기록</span></div>
       {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-2 border-b border-black/5 px-3 py-1.5 text-[12.5px]"><span className="w-11 shrink-0 font-mono font-black text-[#5a6b8a]">{a}</span><span className="font-bold">{b}</span></p>)}
+      <Lines lines={clue.lines} />
+    </div>;
+    case 'voice': return <div className="rounded-xl bg-[#211b2e] p-3 text-[#efe9ff]">
+      <svg viewBox="0 0 120 16" className="mb-2 h-5 w-full" aria-hidden>{Array.from({ length: 40 }, (_, i) => { const h = 2 + ((i * 37) % 11); return <rect key={i} x={i * 3} y={8 - h / 2} width="1.6" height={h} rx=".8" fill="#a993ff" opacity={0.45 + ((i * 7) % 5) / 10} />; })}</svg>
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-2 border-t border-white/10 py-1.5 text-[12.5px] leading-snug"><span className="w-11 shrink-0 font-mono text-[11px] font-black text-[#a993ff]">{a}</span><span className={b.startsWith('[') && !b.includes('"') ? 'italic text-white/60' : 'font-bold'}>{b}</span></p>)}
+      {clue.lines?.map((l, i) => <p key={i} className={`py-0.5 text-[13px] leading-snug ${l.startsWith('[') && !l.includes('"') ? 'italic text-white/55' : 'font-bold'}`}>{l}</p>)}
+    </div>;
+    case 'news': return <div className="rounded-sm bg-[#f3efe6] p-3 font-serif text-[#2b2620] shadow-inner ring-1 ring-black/10">
+      {clue.lines?.map((l, i) => <p key={i} className={i === 0 ? 'mb-1.5 border-b-2 border-[#2b2620] pb-1 text-[15px] font-black leading-snug' : 'mt-1 text-[12.5px] leading-relaxed'}>{l}</p>)}
+    </div>;
+    case 'postcard': return <div className="relative rounded-md bg-[#fbf3e3] p-3 pr-14 font-serif text-[#3a2c22] shadow ring-1 ring-[#e0cfa8] [background-image:linear-gradient(90deg,transparent_62%,#e7d6b5_62%,#e7d6b5_62.6%,transparent_62.6%)]">
+      <span className="absolute right-2 top-2 flex h-11 w-9 items-center justify-center border-2 border-dashed border-[#c0663a]/60 font-sans text-[10px] font-black text-[#c0663a]">우표</span>
+      {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-2 text-[12.5px] leading-6"><b className="w-12 shrink-0 font-sans text-[11.5px]">{a}</b><span>{b}</span></p>)}
+      {clue.lines?.map((l, i) => <p key={i} className="text-[14px] leading-7">{l}</p>)}
+    </div>;
+    case 'tide': return <div className="overflow-hidden rounded-lg bg-[#eaf6fb] ring-1 ring-[#2f7fa8]/30">
+      <svg viewBox="0 0 120 18" className="block h-6 w-full" preserveAspectRatio="none" aria-hidden><path d="M0 12 C 15 4 30 4 45 10 S 75 16 90 8 S 110 4 120 8 L120 18 L0 18Z" fill="#2f7fa8" opacity=".35" /><path d="M0 14 C 20 8 35 9 55 13 S 90 16 120 11 L120 18 L0 18Z" fill="#2f7fa8" opacity=".5" /></svg>
+      {clue.rows?.map(([a, b]) => <p key={a} className={`flex gap-2 border-t border-[#2f7fa8]/15 px-3 py-1.5 text-[12.5px] ${/최고|705|712/.test(b) ? 'bg-[#2f7fa8]/10 font-black' : 'font-bold'}`}><span className="w-[72px] shrink-0 font-mono text-[11px] font-black text-[#2f7fa8]">{a}</span><span>{b}</span></p>)}
       <Lines lines={clue.lines} />
     </div>;
     case 'deduction': return <div className="rounded-xl bg-[#fff6f2] p-3 ring-1 ring-[#b8292c]/25">

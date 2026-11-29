@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/29', icon: Sparkles,
+        ko: { title: '새 이야기 · 새 단서 · 새 퍼즐', desc: '사건의 뒷이야기가 훨씬 깊어졌어요. 서재에 살펴볼 곳 두 곳, 휴대폰에 새 앱 네 개, 별 놓기와 흑백 타일 퍼즐이 생겼고 모든 단서에 시각이 붙어요. 헷갈리게 하는 단서도 많아졌으니, 다 모으지 않아도 돼요. 이야기가 바뀌어서 진행 기록은 처음부터 다시 시작해요.' },
+        en: { title: 'A new story, new clues, new puzzles', desc: 'The case runs much deeper now: two new spots in the study, four new phone apps, star and black-and-white tile puzzles, and a time on every clue. More clues mislead you, so you need not collect them all. The story changed, so play starts again from the beginning.' },
+      },
+      {
         date: '11/29', icon: History,
         ko: { title: '다른 기기에서 이어 해도 단서가 돌아와요', desc: '다른 폰이나 브라우저에서 이어 하면 조합 단서만 남던 문제를 고쳤어요. 이제 자물쇠로 얻은 단서와 보너스 단서도 다시 채워져요. 서재에서 살펴 얻은 단서는 다시 한 번 살펴보면 돌아와요.' },
         en: { title: 'Clues come back when you continue elsewhere', desc: 'Continuing on another phone or browser used to keep only the combined cards. Cards from locks and bonus cards now come back too; cards from looking around the study return when you look again.' },

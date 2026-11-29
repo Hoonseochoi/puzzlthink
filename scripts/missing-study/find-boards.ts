@@ -1,5 +1,7 @@
-// One-off search for the three fixed boards of 「사라진 퍼즐 작가의 서재」 (run once, results pasted into
-// src/lib/missingStudy/puzzles.ts and the answers into scripts/missing-study/episode1.secret.ts).
+// One-off search for the fixed boards of 「사라진 퍼즐 작가의 서재」 (run once, results pasted into
+// src/lib/missingStudy/puzzles.ts and the answers into the private episode1.secret.ts, see ./secret.ts).
+// The 비나이로 (바다문) and 스타배틀 (스크랩) boards came from the site's engines: binairo generate(6, 8) with givens
+// added back from its answer (rng 77) until 12 show, and starbattle generate(6, 4); check.ts re-proves both.
 // node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/find-boards.ts
 import { generatePuzzle, countSolutions as slitherCount, geometry as sg, cellCount } from '../../src/lib/slitherlink';
 import { countSolutions as clCount, geometry as cg, edgeBetween, rng } from '../../src/lib/colorlink';
