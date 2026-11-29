@@ -163,7 +163,7 @@ function ZoomBody(p: ZoomProps) {
 function Calendar({ onJune }: { onJune: () => void }) {
   const [m, setM] = useState(11);
   useEffect(() => { if (m === 6) onJune(); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
-  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시 — 노 씨와', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
+  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
   const first = new Date(2026, m - 1, 1).getDay(), days = new Date(2026, m, 0).getDate();
   const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); play('flip'); };
   return <>
@@ -231,21 +231,21 @@ function Coat(p: ZoomProps) {
           <div className="mx-auto h-8 w-1 rounded bg-[#d8cbb0]" />
           {has ? <div className="mx-auto -mt-1 h-7 w-3 rounded-sm bg-[#e0c25a]" /> : <div className="mx-auto -mt-1 h-7 w-3 rounded-sm border border-dashed border-[#d8cbb0]/60" />}
           <p className="mt-1 text-[12px] font-black">{n as string}</p>
-          {!has && <p className="text-[10.5px] font-bold text-[#ffd98a]">노 씨 보관</p>}
+          {!has && <p className="text-[10.5px] font-bold text-[#ffd98a]">비어 있음</p>}
         </div>)}
       </div>
     </Paper>;
   return <>
     <ZoomPic spot="coat" fallback={paper}>
       {/* the three paper tags in zoom-coat.webp (measured on the picture, in % of its box) */}
-      {([[20.4, 59.4, 13.2, 9.3, '현관'], [42.8, 59.4, 13.2, 9.3, '창고'], [65.1, 59.4, 13.2, 9.3, '차·노 씨']] as const).map(([x, y, w, h, t]) => <span key={t} className="absolute flex items-center justify-center whitespace-nowrap pt-[0.6%] text-center font-serif font-black leading-none tracking-tighter text-[#3a2c22]" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, fontSize: t.length > 3 ? 'min(9px, 2.3vw)' : 'min(10.5px, 2.8vw)' }}>{t}</span>)}
+      {([[20.4, 59.4, 13.2, 9.3, '현관'], [42.8, 59.4, 13.2, 9.3, '창고'], [65.1, 59.4, 13.2, 9.3, '차']] as const).map(([x, y, w, h, t]) => <span key={t} className="absolute flex items-center justify-center whitespace-nowrap pt-[0.6%] text-center font-serif font-black leading-none tracking-tighter text-[#3a2c22]" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, fontSize: t.length > 3 ? 'min(9px, 2.3vw)' : 'min(10.5px, 2.8vw)' }}>{t}</span>)}
     </ZoomPic>
     <div className="mt-3 rounded-2xl bg-[#2a1f18] p-3 ring-1 ring-white/10">
       <p className="px-1 pb-2 text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80">걸이 옆에 작가의 두꺼운 겨울 코트. 안주머니가 불룩하다.</p>
       {!open ? <button type="button" onClick={() => { setOpen(true); play('flip'); p.collect(['fake-note']); }} className="ms-press mt-1 w-full rounded-xl border border-dashed border-[#e8c89a]/50 py-3 text-[13px] font-black text-[#e8c89a]">불룩한 안주머니를 살펴본다</button>
         : <div className="ms-fade-up mt-1 rounded-lg bg-[#fbf6ec] p-3 font-serif text-[13.5px] leading-7 text-[#3a2c22] shadow-inner">
           <p className="mb-1 text-center font-sans text-[11px] font-black tracking-widest text-[#b8292c]">봉인된 봉투 · 「유서」</p>
-          <p>재민에게, 그리고 나를 기억하는 모든 이에게.</p><p>윤희와 결혼한 지 40년.</p><p>그녀 없는 바다를 더는 견딜 수 없다.</p><p>나를 찾지 마라. 윤희의 바다로 간다.</p><p className="text-right">— 도하, 11월 14일 새벽</p>
+          <p>재민에게, 그리고 나를 기억하는 모든 이에게.</p><p>윤희와 결혼한 지 40년.</p><p>몇일을 생각했다. 그녀 없는 바다를 더는 견딜 수 없게 됬다.</p><p>나를 찾지 마라. 윤희의 바다로 간다.</p><p className="text-right">— 도하, 11월 14일 새벽</p>
         </div>}
     </div>
     <Say>11월 비 오는 새벽. 작가의 두꺼운 겨울 코트가 그대로 걸려 있다.</Say>
@@ -306,7 +306,7 @@ function Desk(p: ZoomProps) {
       <p className="text-[12px] font-black text-[#d0473f]">『마지막 퍼즐』 교정지</p>
       <div className="mt-2 grid grid-cols-5 gap-1">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" disabled={i !== 8} onClick={() => setOpen(open === 'proof' ? 'none' : 'proof')}
         className={`flex aspect-square items-center justify-center rounded text-[11px] font-black ${i === 9 ? 'border-2 border-dashed border-[#d0473f] text-[#d0473f]' : i === 8 ? 'ms-press bg-[#ffe27a] text-[#2b2118] ring-2 ring-[#e0a43a]' : 'bg-[#e9dcc0] text-[#2b2118]/60'}`}>{91 + i}</button>)}</div>
-      <p className="mt-3 text-[13px] font-bold">100번 자리에 작가의 메모: <i>“마지막 문제는 아직 비워 둠.”</i></p>
+      <p className="mt-3 text-[13px] font-bold">100번 자리에 작가의 메모: <i>“99번까지 다 됐다. 마지막 문제는 며칠 더 비워 둠.”</i></p>
       <p className="mt-1 text-[13px] font-bold text-[#d0473f]">여백의 빨간 펜: “선생님, 이번 주까지! — 서”</p>
     </Paper>
     {open === 'proof' && <div className="ms-fade-up mt-3 rounded-2xl bg-[#fbf6ec] p-4 text-[#2b2118]">
