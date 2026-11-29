@@ -459,6 +459,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '11/29', icon: Wrench,
+        ko: { title: '앱을 내렸다 와도 기록이 인정돼요', desc: '폰에서 챌린지 도중 다른 앱으로 갔다 오면, 서버 시계가 멈추지 않아 풀고 나서 「기록 미인정」이 뜨는 경우가 있었어요. 이제 나가는 순간 서버 시계도 확실히 멈춰요.' },
+        en: { title: 'Breaks on your phone no longer void a clear', desc: "Leaving for another app mid-challenge on a phone could leave the server's clock running, so the clear was not counted. The server's clock now stops the moment you leave." },
+      },
+      {
         date: '11/29', icon: Save,
         ko: { title: '챌린지를 저장하고 이어서 풀 수 있어요', desc: '풀던 중에 다른 앱으로 가거나 화면을 끄면 시간이 멈추고 판이 저장돼요. 다시 들어와 「이어하기」를 누르면 멈춘 시간부터 계속돼요. 화면을 벗어났다고 기록이 인정되지 않는 규칙은 없앴어요.' },
         en: { title: 'Save a challenge and pick it up later', desc: 'Leave for another app or turn the screen off mid-board and the clock stops with your board saved. Come back and tap Resume to carry on from where the clock stopped. Leaving the board no longer voids a record.' },

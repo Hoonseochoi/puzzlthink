@@ -39,8 +39,43 @@ export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{
 }
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type SavedRun = SlitherRun & { kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
-/** Leaving the board: the run's clock stops on the server and the moves so far are kept with it. */
-export const pauseRun = (run: string, steps: ReplayStep[] | null) => call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps });
+// The signed-in token, kept at hand: leaving the page must send the pause at once, with no await before the request.
+let token: string | null = null;
+let watching = false;
+/** Starts keeping the token (call when a challenge board opens). */
+export function watchToken() {
+  const supabase = getSupabase();
+  if (!supabase || watching) return;
+  watching = true;
+  supabase.auth.getSession().then(({ data }) => { token = data.session?.access_token ?? null; }, () => {});
+  supabase.auth.onAuthStateChange((_e, session) => { token = session?.access_token ?? null; });
+}
+const KEEPALIVE_MAX = 60_000; // browsers cap a keepalive body at 64 KB
+
+/**
+ * Leaving the board: the run's clock stops on the server and the moves so far are kept with it.
+ * Sent as a keepalive request the moment the page hides: a phone freezes or drops a normal request when the app goes to
+ * the background, and then the server kept counting the time away (the clock on the board had stopped), so a clear
+ * after a break looked like a long gap before the last move and was flagged (11/29). The normal request goes too (some
+ * browsers refuse a keepalive request that needs a CORS preflight); slither_pause is idempotent, so two are harmless.
+ * A save too big for keepalive stops the clock that way and leaves the moves to the normal request.
+ */
+export function pauseRun(run: string, steps: ReplayStep[] | null) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (url && key && token && typeof fetch === 'function') {
+    const body = JSON.stringify({ p_run: run, p_steps: steps });
+    const small = body.length <= KEEPALIVE_MAX;
+    try {
+      fetch(`${url}/rest/v1/rpc/slither_pause`, {
+        method: 'POST', keepalive: true,
+        headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: small ? body : JSON.stringify({ p_run: run, p_steps: null }),
+      }).catch(() => {});
+    } catch { /* the normal request below still goes */ }
+  }
+  return call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps });
+}
 /** Back on the board: the clock runs again. Returns the run with its saved moves. */
 export const resumeRun = (run: string) => call<SavedRun>('slither_resume', { p_run: run });
 /** My paused run, if any (not resumed by this). */
