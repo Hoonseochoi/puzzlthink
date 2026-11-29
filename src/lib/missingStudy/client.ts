@@ -35,6 +35,8 @@ export type MsState = {
   reveals: Partial<Record<LockId, Reveal>>;
   /** Deduction cards this run has made (ms_combine). */
   deductions: Clue[];
+  /** The player's cards that still combine with something (never which partner): a puzzle-piece mark. */
+  combinable?: string[];
   finished: boolean;
   result: MsResult | null;
 };

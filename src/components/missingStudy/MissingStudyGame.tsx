@@ -98,6 +98,16 @@ export default function MissingStudyGame() {
     return () => { alive = false; };
   }, [ready, user?.id, take, setSave, setTab]);
 
+  // The puzzle-piece marks follow the cards: after any new card (found, revealed or combined), ask the server again.
+  const runId = st?.run; const cardCount = save.clues.length;
+  useEffect(() => {
+    if (!runId) return;
+    const t = window.setTimeout(() => {
+      msState(runId).then(({ data }) => { if (data) setSt((p) => (p && p.run === data.run ? { ...p, combinable: data.combinable } : p)); });
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [runId, cardCount]);
+
   // Active time: a ping every 45 s while the page is in front (the server counts gaps of at most 2 minutes).
   useEffect(() => {
     if (!st || st.finished) return;
@@ -372,7 +382,7 @@ export default function MissingStudyGame() {
               <PhoneScreen ctx={phoneCtx} app={app} setApp={setApp} locked={!solved.has('phone')} onUnlockCode={(code) => { void tryLock('phone', code); }} />
               {solved.has('phone') && !app && tip('phone', '앱을 열어 그날 밤의 일을 알아내세요. 잠긴 앱은 서재와 휴대폰 속 단서로 열려요.')}
             </div>
-          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} onCombine={combine} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
+          : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} combinable={st?.combinable} onCombine={combine} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
           : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
           : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
