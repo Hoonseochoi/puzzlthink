@@ -5,6 +5,7 @@
 // → apps, the hidden album (노노그램), the secure folder (컬러 잇기), parking and map (codes from evidence) → 신고 →
 // one of three endings. The server (ms_* RPCs) checks every code and sends what each lock reveals; the browser
 // keeps what the player looked at and pinned (localStorage) and the run id, so a reload resumes.
+import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, BookOpen, Clock, House, Lightbulb, Menu, RotateCcw, Smartphone, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
@@ -124,35 +125,36 @@ export default function MissingStudyGame() {
   }, [st?.reveals, st?.deductions]);
   const clues = useMemo(() => save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c), [save.clues, registry]);
 
-  // ── Back gesture: one guard entry in the history while any layer is open; system back closes the top one. ─────
+  // ── Back gesture: one history entry while any layer is open; system back closes the top one. ─────────────────────
+  // The entry lives on the shared back stack (src/lib/backStack.ts) with the game's 전체 모드 / exit guard, so closing
+  // a layer pops only this entry and never reaches the exit guard underneath.
   const stack = useRef<Layer[]>([]);
-  const guard = useRef(false);
-  const ignorePop = useRef(0);
+  const guardId = useRef<number | null>(null);
   const closers = useRef<Record<Layer, () => void>>({
     zoom: () => setZoom(null), clue: () => setClueOpen(null), hint: () => setHintFor(null), app: () => setAppState(null),
     menu: () => setMenu(false), ranking: () => setRanking(false), report: () => setTab('notebook'),
   });
+  const armGuard = useCallback(() => {
+    if (guardId.current !== null && hasLayer(guardId.current)) return;
+    const onPop = () => {
+      // System back: close the top layer; keep an entry while more are open.
+      guardId.current = null;
+      const top = stack.current.pop();
+      if (top) closers.current[top]();
+      if (stack.current.length) guardId.current = pushLayer(onPop);
+    };
+    guardId.current = pushLayer(onPop);
+  }, []);
   const openLayer = useCallback((l: Layer) => {
     stack.current = [...stack.current.filter((x) => x !== l), l];
-    if (!guard.current) { window.history.pushState({ ...(window.history.state ?? {}), msGuard: true }, ''); guard.current = true; }
-  }, []);
+    armGuard();
+  }, [armGuard]);
   const closeLayer = useCallback((l: Layer) => {
     closers.current[l]();
     stack.current = stack.current.filter((x) => x !== l);
-    if (!stack.current.length && guard.current) { guard.current = false; ignorePop.current++; window.history.back(); }
+    if (!stack.current.length && guardId.current !== null) { dropLayer(guardId.current); guardId.current = null; }
   }, []);
-  useEffect(() => {
-    const pop = () => {
-      if (ignorePop.current > 0) { ignorePop.current--; return; }
-      if (!guard.current) return;
-      guard.current = false;
-      const top = stack.current.pop();
-      if (top) closers.current[top]();
-      if (stack.current.length) { window.history.pushState({ ...(window.history.state ?? {}), msGuard: true }, ''); guard.current = true; }
-    };
-    window.addEventListener('popstate', pop);
-    return () => window.removeEventListener('popstate', pop);
-  }, []);
+  useEffect(() => () => { forgetLayer(guardId.current); guardId.current = null; }, []);
   const setApp = useCallback((a: AppId | null) => { if (a) { setAppState(a); openLayer('app'); } else closeLayer('app'); }, [openLayer, closeLayer]);
 
   // ── Toasts and clue collection ────────────────────────────────────────────────────────────────────────────────
