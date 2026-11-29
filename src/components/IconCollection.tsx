@@ -20,7 +20,7 @@ import { M2048_TIERS } from './ProfileIcons';
 import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
 import { TESTER_TIERS, type TesterTier } from './TesterIcons';
-import { DETECTIVE_TIERS } from './DetectiveIcons';
+import { DETECTIVE_CASE, DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from './DetectiveIcons';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -204,29 +204,37 @@ export default function IconCollection() {
           <AppTesterStrip className="relative mt-4" />
         </section>
 
-        {/* 퍼즐 크라임: granted when a run finishes (20271215500000_missing_study_rewards.sql) */}
+        {/* 퍼즐 크라임 EP.1: clear and grades granted as a run finishes, the ranking places by refresh_ms_tops
+            (20271215500000_missing_study_rewards.sql, 20271215800000_missing_study_icon_set.sql) */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#e0a43a]/40 bg-[radial-gradient(ellipse_at_50%_0%,#3a2716,#140f0b_72%)] p-5 text-[#f3e7d0] sm:p-6">
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e0a43a]/20 blur-3xl" />
           <h2 className="relative flex items-center gap-2 text-lg font-black"><Search size={18} className="text-[#ffd98a]" />{t('crimeTitle')}</h2>
           <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffd98a]">{t('crimeRule')}</p>
-          <ul className="relative mt-5 grid gap-3 sm:grid-cols-2">
-            {DETECTIVE_TIERS.map((tier) => {
-              const icon = `pc-${tier}`;
-              const mine = owned.has(icon);
-              const name = ti(tier === 's' ? 'detectiveS' : 'detectiveTrue');
-              const open = () => setDetail({ key: icon, icon, name, href: '/missing-study', dark: true });
-              return (
-                <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
-                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/30 ${mine ? 'border-[#ffd98a]/70 bg-[#ffd98a]/10' : 'border-white/10 bg-white/[0.04]'}`}>
-                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffd98a] text-[#2b2118]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
-                  <Stone name={name} size={96} icon={icon} />
-                  <span className="mt-3 text-sm font-black text-[#ffd98a]">{name}</span>
-                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(tier === 's' ? 'crimeSDesc' : 'crimeTrueDesc')}</span>
-                  {holderLine(icon) && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffd98a]"><Users size={10} />{holderLine(icon)}</span>}
-                </li>
-              );
-            })}
-          </ul>
+          {([['crimeCase', 'crimeCaseNote', DETECTIVE_CASE, 'grid-cols-2'], ['crimeGrade', 'crimeGradeNote', DETECTIVE_GRADES, 'grid-cols-2 sm:grid-cols-4'],
+            ['crimeRank', 'crimeRankNote', DETECTIVE_RANKS, 'grid-cols-2 sm:grid-cols-4']] as const).map(([title, note, tiers, cols]) => (
+            <div key={title} className="relative mt-5">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-black text-[#ffd98a]">{t(title)}<span className="text-[11px] font-bold text-white/45">{t(note)}</span></p>
+              <ul className={`mt-2.5 grid gap-2.5 ${cols}`}>
+                {tiers.map((tier) => {
+                  const icon = `pc-${tier}`;
+                  const mine = owned.has(icon);
+                  const name = ti(detectiveNameKey(tier));
+                  const open = () => setDetail({ key: icon, icon, name, href: '/missing-study', dark: true });
+                  const who = holderLine(icon);
+                  return (
+                    <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                      className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#ffd98a]/70 bg-[#ffd98a]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+                      {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffd98a] text-[#2b2118]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                      <Stone name={name} size={tiers === DETECTIVE_CASE ? 88 : 76} icon={icon} />
+                      <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffd98a]">{name}</span>
+                      <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`crimeDesc_${tier}`)}</span>
+                      {(who || tiers === DETECTIVE_RANKS) && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffd98a]"><Users size={10} className="shrink-0" /><span className="truncate">{who ?? t('noHolder')}</span></span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </section>
 
         {section('colors', <Palette size={18} className="text-[#3f8cff]" />, t('colorsTitle'), t('colorsRule'),

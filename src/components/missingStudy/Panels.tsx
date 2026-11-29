@@ -18,6 +18,7 @@ import { CodeLock, type LockFeedback } from './Locks';
 import { EndingShelf, GRADE_NEED, GradeSeal, gradeLine } from './Records';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
+import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -534,9 +535,12 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
   const g = result.grade;
   const col = result.collection;
   const unseen = col ? col.total - col.seen : null;
-  // the 명탐정 icons this run earned (granted on the server as it finished): pc-true on the first TRUE END, pc-s on an S
-  // in the ranked first run. Shown here, then the site's "새 아이콘" popup.
-  const earned = (result.icons ?? []).filter((i) => (i === 'pc-true' && result.ending === 'true' && result.first_ending) || (i === 'pc-s' && result.ranked && g?.grade === 'S'));
+  // the detective icons this run earned (granted on the server as it finished): pc-clear and the grade icon on the
+  // ranked first run, pc-true on the first TRUE END. Shown here, then the site's "새 아이콘" popup. The ranking icons
+  // follow within 5 minutes (refresh_ms_tops), so the popup brings those.
+  const earned = (result.icons ?? []).filter((i) => (result.ranked && (i === 'pc-clear' || i === `pc-${g?.grade.toLowerCase()}`))
+    || (i === 'pc-true' && result.ending === 'true' && result.first_ending));
+  const iconLabel = useIconLabel();
   useEffect(() => { if (member && earned.length) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
@@ -571,7 +575,7 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
           </div>}
           {earned.length > 0 && <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#2b2118] p-3 text-[#f3e7d0]">
             <span className="flex -space-x-2">{earned.map((i) => <Stone key={i} name="" size={44} icon={i} />)}</span>
-            <p className="min-w-0 text-[12.5px] font-black leading-snug"><span className="text-[#ffd98a]">{earned.includes('pc-s') ? '명탐정 · S' : '명탐정'}</span> 아이콘을 얻었어요<br /><span className="text-[11px] font-bold text-[#f3e7d0]/55">프로필 아이콘으로 쓸 수 있어요</span></p>
+            <p className="min-w-0 text-[12.5px] font-black leading-snug"><span className="text-[#ffd98a]">{earned.map(iconLabel).join(' · ')}</span> 아이콘을 얻었어요<br /><span className="text-[11px] font-bold text-[#f3e7d0]/55">프로필 아이콘으로 쓸 수 있어요</span></p>
           </div>}
           {result.ranked && result.rank && <p className="mt-3 rounded-2xl bg-[#e0a43a]/20 p-3 text-center text-[14px] font-black text-[#8a5c12]">랭킹 {result.rank}위에 올랐어요</p>}
           {!member && <p className="mt-3 rounded-2xl bg-black/5 p-3 text-center text-[12px] font-bold text-[#2b2118]/60">로그인하고 처음 푼 기록이 랭킹에 올라가요. 엔딩 컬렉션과 명탐정 아이콘도 로그인해야 쌓여요.</p>}

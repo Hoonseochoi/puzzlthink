@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { parseIcon } from './ProfileIcons';
 import { championEdition } from './StoneAvatar';
+import { detectiveNameKey } from './DetectiveIcons';
 
 /** A 피스 경쟁전 champion stone's name ('다이아몬드', '루비'…): 1W and 2W have their own, later weeks their edition's. */
 export function useChampName() {
@@ -34,7 +35,7 @@ export function useIconLabel() {
     if (ref.kind === 'mission') return t(`mission_${ref.mission}`);
     if (ref.kind === 'tester') return t(`tester_${ref.tier}`);
     if (ref.kind === 'liar') return t('liarWin');
-    if (ref.kind === 'detective') return t(ref.tier === 's' ? 'detectiveS' : 'detectiveTrue');
+    if (ref.kind === 'detective') return t(detectiveNameKey(ref.tier));
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });
     return t('crown', { game: CERT_GAMES[ref.game][locale === 'en' ? 'en' : 'ko'] });

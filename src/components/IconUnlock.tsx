@@ -11,10 +11,14 @@ import { Stone, refreshStoneChoices } from './StoneAvatar';
 import { type IconRef, parseIcon } from './ProfileIcons';
 import { MY_ICON_ANCHOR } from './StonePicker';
 import { useIconLabel } from './useIconLabel';
+import type { DetectiveTier } from './DetectiveIcons';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
 export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEvent<{ delayMs: number }>(ICONS_CHECK_EVENT, { detail: { delayMs } }));
+
+/** 퍼즐 크라임: a ranking place sits with the #1 crowns, the S grade above the other grades, the clear last. */
+const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {
@@ -26,7 +30,7 @@ function weight(ref: IconRef | null): number {
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
     case 'crown': return 850;
     case 'liar': return 800;
-    case 'detective': return ref.tier === 's' ? 820 : 790;
+    case 'detective': return DETECTIVE_WEIGHT[ref.tier];
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
     case 'hellClear': return 400;
