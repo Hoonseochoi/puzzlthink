@@ -8,6 +8,7 @@ import { ChevronRight, Fingerprint, Heart, Puzzle, Search, Smartphone, Target } 
 import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { CaseFileCard, CrimeTape, PuzzleCrimeWordmark, SealedFile, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
+import PlayPreview from '@/components/puzzleCrime/PlayPreview';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
@@ -179,6 +180,9 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           <h2 className="break-keep text-[24px] font-black leading-tight tracking-[-0.04em] sm:text-[28px]">{c.introTitle}</h2>
           <div className="mt-3 space-y-3">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-7 text-white/70">{p}</p>)}</div>
         </section>
+
+        {/* play preview: real screens (puzzles mid-solve) and a short muted gameplay loop */}
+        <PlayPreview locale={locale} />
 
         {/* how it plays: five steps as numbered evidence tags */}
         <section className="mt-12">
