@@ -8,12 +8,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'LogicOnline' });
   const tc = await getTranslations({ locale, namespace: 'Common' });
-  return { title: t('metaTitle', { game: tc('viewstack') }), description: t('metaDescription', { game: tc('viewstack') }), robots: { index: false, follow: false } };
+  return { title: t('metaTitle', { game: tc('blockglass') }), description: t('metaDescription', { game: tc('blockglass') }), robots: { index: false, follow: false } };
 }
 
 export default async function Page({ params }: { params: Promise<{ locale: string; code: string }> }) {
   const { locale, code } = await params;
   if (!isRoomCode(code)) notFound();
   setRequestLocale(locale);
-  return <LogicRoomView game="viewstack" code={code} />;
+  return <LogicRoomView game="blockglass" code={code} />;
 }

@@ -16,7 +16,7 @@ import NonogramBoard from './NonogramBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import StarBoard from './StarBoard';
 import MagicSwapBoard from './MagicSwapBoard';
-import ViewStackBoard from './ViewStackBoard';
+import BlockStackBoard from './BlockStackBoard';
 
 /** How long a move stays on screen: notes get time to be read, plain moves go quickly. */
 const HOLD_NOTE = 2600, HOLD_CELL = 420, HOLD_EDGE = 260;
@@ -35,7 +35,7 @@ function ReplayBoard({ board, marks, done, focus }: { board: ReplayBoardData; ma
     case 'binairo': return <BinairoBoard board={board} marks={marks} readOnly solved={done} />;
     case 'onestroke': return <OneStrokeBoard board={board} marks={marks} readOnly solved={done} />;
     case 'magicswap': return <MagicSwapBoard board={board} marks={marks} readOnly solved={done} focus={done ? undefined : focus ?? {}} />;
-    case 'viewstack': return <ViewStackBoard board={board} marks={marks} readOnly solved={done} />;
+    case 'blockstack': return <BlockStackBoard board={board} marks={marks} readOnly solved={done} />;
     default: return <ColorLinkBoard board={board} marks={marks} readOnly solved={done} />;
   }
 }
@@ -58,11 +58,11 @@ function cellFraction(board: ReplayBoardData, svg: SVGSVGElement, cell: number) 
  * 풀이 복기 player: the demo board of a game solved move by move, with speech bubbles on the moves worth explaining.
  * Opens playing; pause, step back and forth, restart, or play at double speed.
  */
-function ReplayDialog({ game, onClose }: { game: ReplayGame; onClose: () => void }) {
+function ReplayDialog({ game, onClose, own }: { game: ReplayGame; onClose: () => void; /** The player's own run instead of the demo. */ own?: Replay }) {
   const t = useTranslations('Logic');
   const tc = useTranslations('Common');
   const locale = useLocale();
-  const replay: Replay = useMemo(() => buildReplay(game), [game]);
+  const replay: Replay = useMemo(() => own ?? buildReplay(game), [game, own]);
   const { board, frames } = replay;
   const [step, setStep] = useState(0); // frames applied
   const [playing, setPlaying] = useState(true);
@@ -178,7 +178,7 @@ function ReplayDialog({ game, onClose }: { game: ReplayGame; onClose: () => void
  * Button that opens the replay. `variant`: a full-width card button, a small chip, or `learn` — the
  * "플레이 영상으로 배우기" box beside the game page's "처음이라면?" guide button.
  */
-export default function LogicReplayButton({ game, variant = 'card', onOpen }: { game: ReplayGame; variant?: 'card' | 'chip' | 'learn'; onOpen?: () => void }) {
+export default function LogicReplayButton({ game, variant = 'card', onOpen, own, label }: { game: ReplayGame; variant?: 'card' | 'chip' | 'learn'; onOpen?: () => void; /** Replay this run (the player's own) instead of the demo. */ own?: Replay; label?: string }) {
   const t = useTranslations('Logic');
   const [open, setOpenState] = useState(false);
   const setOpen = (v: boolean) => { setOpenState(v); if (v) onOpen?.(); };
@@ -187,10 +187,10 @@ export default function LogicReplayButton({ game, variant = 'card', onOpen }: { 
       {variant === 'learn'
         ? <button type="button" onClick={() => setOpen(true)} className="group mt-1 flex shrink-0 flex-col items-end rounded-[14px] border border-white/15 bg-white/[0.06] px-3.5 py-2 text-right transition hover:bg-white/[0.12]"><span className="text-[11px] font-bold text-white/60">{t('learnKicker')}</span><span className="flex items-center gap-1 text-sm font-black text-white"><Play size={12} fill="currentColor" className="text-(--accent)" />{t('learnButton')}</span></button>
         : variant === 'chip'
-        ? <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-(--accent)/50 bg-(--accent)/10 px-3.5 py-1.5 text-xs font-black text-(--accent) hover:bg-(--accent)/20"><Play size={12} fill="currentColor" />{t('replayButton')}</button>
+        ? <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-full border border-(--accent)/50 bg-(--accent)/10 px-3.5 py-1.5 text-xs font-black text-(--accent) hover:bg-(--accent)/20"><Play size={12} fill="currentColor" />{label ?? t('replayButton')}</button>
         : <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-3 text-sm font-black text-white/85 hover:bg-white/[0.08]"><Clapperboard size={15} className="text-(--accent)" />{t('replayButton')}<span className="text-[11px] font-bold text-white/40">· {t('replaySub')}</span></button>}
       {/* On <body>: a transformed ancestor would otherwise trap the fixed overlay inside it. */}
-      {open && createPortal(<ReplayDialog game={game} onClose={() => setOpen(false)} />, document.body)}
+      {open && createPortal(<ReplayDialog game={game} own={own} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }

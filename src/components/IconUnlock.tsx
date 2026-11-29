@@ -26,6 +26,7 @@ function weight(ref: IconRef | null): number {
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
     case 'crown': return 850;
     case 'liar': return 800;
+    case 'tower': return 320 + ref.tier;
     case 'detective': return ref.tier === 's' ? 820 : 790;
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;

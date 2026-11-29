@@ -37,6 +37,9 @@ export const fetchLogicMe = async (game: LogicGameId) => {
   const res = await call<{ rank: number; maps: number; total: number }[]>('logic_me', { p_game: game });
   return { data: res.data?.[0] ?? null, error: res.error };
 };
+/** 블록쌓기: fastest counted clear per player for one mode (기본 'blockstack' = two boards, 유리 'blockglass'). */
+export type BlockTimeRow = { rank: number; nickname: string; ms: number; is_me: boolean; played_at: string };
+export const fetchBlockTimes = (game: LogicGameId, limit = 10) => call<BlockTimeRow[]>('blockstack_times', { p_game: game, p_limit: limit });
 export const fetchLogicBoards = (game: LogicGameId, limit = 40) => call<LogicBoardRow[]>('logic_boards_list', { p_game: game, p_limit: limit });
 export const fetchLogicBoard = async (game: LogicGameId, id: string) => {
   const res = await call<LogicBoardRow[]>('logic_boards_list', { p_game: game, p_limit: 1, p_board: id });

@@ -34,6 +34,7 @@ export function useIconLabel() {
     if (ref.kind === 'mission') return t(`mission_${ref.mission}`);
     if (ref.kind === 'tester') return t(`tester_${ref.tier}`);
     if (ref.kind === 'liar') return t('liarWin');
+    if (ref.kind === 'tower') return t('towerN', { n: ref.tier });
     if (ref.kind === 'detective') return t(ref.tier === 's' ? 'detectiveS' : 'detectiveTrue');
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });

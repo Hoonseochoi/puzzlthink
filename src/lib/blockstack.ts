@@ -1,20 +1,27 @@
-// 시점 쌓기 (View Stack): stack coloured cubes on an n×n base so the build matches the views drawn from above,
+// 블록쌓기 (Block Stack): stack coloured cubes on an n×n base so the build matches the views drawn from above,
 // the front, the back, the left and the right. Each view shows, per cell, the colour of the first cube seen from
 // that side, or nothing.
 //
-// House rules on top of the plain views:
+// Rules on top of the plain views:
 // - 블록 수: the board says how many cubes the build has (and how many of them are glass). With the views this
 //   leaves exactly one build; the generator keeps a board only when the solver below finds that one and no other.
-// - 유리 블록 (4×4 and up): clear cubes that no view shows: you see what is behind (or under) them. A glass cube
-//   may never be the top of its stack, so it always holds something up — a cube floating in a view gives it away.
-// - 숨은 면 (5×5): one side view is hidden (?). The other views and the counts still pin the build down.
+// - Two modes. 기본: coloured cubes only, and a challenge map is two boards solved back to back (one clock).
+//   유리 블록: one board with 1–2 clear cubes that no view shows (you see what is behind or under them). A glass cube
+//   is never the top of its stack, so it always holds something up — a cube floating in a view gives it away.
+// - The solver and the views also handle a hidden side view (`hidden`), unused for now; a board with no build at all
+//   (a future 「불가능」 call) fits the same model, since `countSolutions` simply returns 0.
 //
 // A build is a flat array: index z·n² + r·n + c (z = 0 on the ground; r = 0 the back row, r = n-1 the front row;
 // c = 0 the left column). Values: 0 empty, 1…8 a colour, 9 glass.
-// Self-contained (no imports) so `scripts/logic-pool.ts` and `scripts/viewstack/check.ts` can run it in Node.
+// Self-contained (no imports) so `scripts/logic-pool.ts` and `scripts/blockstack/check.ts` can run it in Node.
 
-export const VIEWSTACK_SIZES = [3, 4, 5] as const;
-export const VIEWSTACK_CHALLENGE_SIZE = 5;
+/** The board size of the challenge (one line to change: 6 works too, with taller stacks). */
+export const BLOCK_SIZE = 5;
+export const BLOCKSTACK_SIZES = [3, 4, BLOCK_SIZE] as const;
+export const BLOCKSTACK_CHALLENGE_SIZE = BLOCK_SIZE;
+export type BlockMode = 'base' | 'glass';
+/** Boards per map: 기본 two in a row, 유리 블록 one. */
+export const PARTS: Record<BlockMode, number> = { base: 2, glass: 1 };
 export const GLASS = 9;
 
 export const SIDE_FACES = ['front', 'right', 'back', 'left'] as const;
@@ -22,21 +29,16 @@ export type SideFace = (typeof SIDE_FACES)[number];
 export type Face = 'top' | SideFace;
 export const FACES: Face[] = ['top', 'front', 'right', 'back', 'left'];
 
-/** Per size: base n×n, highest stack, colours used, glass cubes, whether one side view is hidden. */
-export type Preset = { n: number; height: number; colours: number; glass: number; hide: boolean };
-export const PRESETS: Record<number, Preset> = {
-  3: { n: 3, height: 3, colours: 4, glass: 0, hide: false },
-  4: { n: 4, height: 3, colours: 5, glass: 1, hide: false },
-  5: { n: 5, height: 4, colours: 6, glass: 2, hide: true },
-};
-export const presetOf = (size: number): Preset => PRESETS[size] ?? PRESETS[4];
+/** Per size: base n×n, highest stack, colours used. Glass comes from the mode (see generateSet). */
+export type Preset = { n: number; height: number; colours: number };
+export const presetOf = (size: number): Preset => ({ n: size, height: size >= 5 ? 4 : 3, colours: size >= 5 ? 6 : size + 1 });
 
 /**
  * Views. `top[r·n + c]`; side views `[z·n + j]` with z = 0 at the bottom and j = 0 at the viewer's left:
  * front j = c, back j = n-1-c, left j = r, right j = n-1-r.
  */
 export type Views = Record<Face, number[]>;
-export type ViewStackPuzzle = { size: number; height: number; colours: number; views: Views; hidden: SideFace | null; blocks: number; glass: number };
+export type BlockStackPuzzle = { size: number; height: number; colours: number; views: Views; hidden: SideFace | null; blocks: number; glass: number };
 
 export function rng(seed: number) {
   let a = seed >>> 0;
@@ -96,7 +98,7 @@ export function buildFaults(n: number, height: number, build: ArrayLike<number>)
 const sameView = (a: number[], b: number[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 /** Which shown views the build already matches. The hidden face counts as matched. */
-export function faceMatches(p: ViewStackPuzzle, build: ArrayLike<number>): Record<Face, boolean> {
+export function faceMatches(p: BlockStackPuzzle, build: ArrayLike<number>): Record<Face, boolean> {
   const mine = viewsOf(p.size, p.height, build);
   const out = {} as Record<Face, boolean>;
   for (const f of FACES) out[f] = f === p.hidden || sameView(mine[f], p.views[f]);
@@ -104,7 +106,7 @@ export function faceMatches(p: ViewStackPuzzle, build: ArrayLike<number>): Recor
 }
 
 /** Solved: every shown view matches, the cube and glass counts are right, nothing floats and no glass is on top. */
-export function isSolved(p: ViewStackPuzzle, build: ArrayLike<number>): boolean {
+export function isSolved(p: BlockStackPuzzle, build: ArrayLike<number>): boolean {
   if (build.length !== p.size * p.size * p.height) return false;
   const { blocks, glass } = countBlocks(build);
   if (blocks !== p.blocks || glass !== p.glass) return false;
@@ -120,7 +122,7 @@ export function isSolved(p: ViewStackPuzzle, build: ArrayLike<number>): boolean 
  * `budget`: most search steps before giving up, answering `limit` (= "not unique"); a step count, so the result is the
  * same on every machine. The generator uses it to skip boards that would take long to check.
  */
-export function countSolutions(p: ViewStackPuzzle, limit = 2, onFound?: (build: number[]) => void, budget = Infinity): number {
+export function countSolutions(p: BlockStackPuzzle, limit = 2, onFound?: (build: number[]) => void, budget = Infinity): number {
   const n = p.size, H = p.height, nn = n * n, K = p.colours;
   const { top: T, front: F, back: B, left: L, right: R } = p.views;
   const showF = p.hidden !== 'front', showB = p.hidden !== 'back', showL = p.hidden !== 'left', showR = p.hidden !== 'right';
@@ -248,17 +250,17 @@ export function hiddenCubes(n: number, height: number, build: ArrayLike<number>,
 }
 
 /** The one build of a board (null if it has none, or more than one). */
-export function solveOne(p: ViewStackPuzzle): number[] | null {
+export function solveOne(p: BlockStackPuzzle): number[] | null {
   let found: number[] | null = null;
   return countSolutions(p, 2, (b) => { found = b; }) === 1 ? found : null;
 }
 
-export type Generated = { puzzle: ViewStackPuzzle; answer: number[] };
+export type Generated = { puzzle: BlockStackPuzzle; answer: number[] };
 /** Search steps the generator allows for its one-answer check (boards needing more are skipped). */
 const GEN_BUDGET = 60_000;
 
-/** A board for (size, seed): random stacks, then kept only if the views and counts allow exactly one build. */
-export function generate(size: number, seed: number): Generated {
+/** A board for (size, seed, glass cubes): random stacks, kept only if the views and counts allow exactly one build. */
+export function generate(size: number, seed: number, glassCount = 0): Generated {
   const pre = presetOf(size);
   const n = pre.n, H = pre.height, nn = n * n;
   const rand = rng((seed ^ (size * 0x9e3779b1)) >>> 0);
@@ -276,26 +278,35 @@ export function generate(size: number, seed: number): Generated {
     // Glass under something, in place of a coloured cube.
     const spots: number[] = [];
     for (let i = 0; i < nn; i++) for (let z = 0; z < heights[i] - 1; z++) spots.push(z * nn + i);
-    if (spots.length < pre.glass) continue;
-    for (let g = 0; g < pre.glass; g++) {
+    if (spots.length < glassCount) continue;
+    for (let g = 0; g < glassCount; g++) {
       const k = pickInt(0, spots.length - 1);
       build[spots[k]] = GLASS;
       spots.splice(k, 1);
     }
-    const hidden: SideFace | null = pre.hide ? SIDE_FACES[pickInt(0, 3)] : null;
+    const hidden: SideFace | null = null;
     if (hiddenCubes(n, H, build, hidden).length) continue;
     const used = new Set(build.filter(solid));
     if (used.size < Math.min(pre.colours, 4)) continue;
     const { blocks, glass } = countBlocks(build);
-    const puzzle: ViewStackPuzzle = { size: n, height: H, colours: pre.colours, views: viewsOf(n, H, build), hidden, blocks, glass };
+    const puzzle: BlockStackPuzzle = { size: n, height: H, colours: pre.colours, views: viewsOf(n, H, build), hidden, blocks, glass };
     if (countSolutions(puzzle, 2, undefined, GEN_BUDGET) !== 1) continue;
     best = { puzzle, answer: build };
     break;
   }
-  if (!best) throw new Error(`viewstack: no board for ${size}/${seed}`);
+  if (!best) throw new Error(`blockstack: no board for ${size}/${seed}`);
   return best;
 }
 
-/** Pool / server form: the answer build as digits, then `|` and the hidden face (`-` for none). */
-export const encodePool = (g: Generated) => `${g.answer.join('')}|${g.puzzle.hidden ?? '-'}`;
+/** Glass cubes on a 유리 블록 board: 1 or 2 on 5×5 (by seed), 1 on smaller boards. */
+export const glassFor = (mode: BlockMode, size: number, seed: number) => (mode === 'base' ? 0 : size >= 5 ? 1 + (rng(seed ^ 0x51a55)() < 0.5 ? 1 : 0) : 1);
+
+/** A map: its boards, solved in order. Each part has its own seed drawn from the map's. */
+export function generateSet(mode: BlockMode, size: number, seed: number): Generated[] {
+  const glass = glassFor(mode, size, seed);
+  return Array.from({ length: PARTS[mode] }, (_, k) => generate(size, k ? (Math.imul(seed, 0x2c1b3c6d) + k * 0x9e37) >>> 0 : seed, glass));
+}
+
+/** Pool / server form: per board the answer build as digits, `|`, the hidden face (`-` for none); boards joined by `;`. */
+export const encodePool = (set: Generated[]) => set.map((g) => `${g.answer.join('')}|${g.puzzle.hidden ?? '-'}`).join(';');
 export const encodeBuild = (build: ArrayLike<number>) => Array.from(build, (v) => String(v)).join('');

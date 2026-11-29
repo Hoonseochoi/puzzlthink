@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
-import { isoScene } from '@/lib/viewstackIso';
+import { type FaceMood, paintFace } from '@/lib/blockFaces';
+import { isoScene } from '@/lib/blockstackIso';
 
 /**
- * 시점 쌓기's live preview: the build drawn on a canvas from (theta, phi). Drag with one finger to turn it
+ * 블록쌓기's live preview: the build drawn on a canvas from (theta, phi). Drag with one finger to turn it
  * (sideways = around, up and down = eye height); `onTurn` gets the drag in pixels. No 3D library: flat polygons
  * from isoScene, painted back to front.
  */
-export default function ViewStackIso({ n, height, build, theta, phi, highlight = null, labels, onTurn, onGrab, className = '' }: {
+export default function BlockStackIso({ n, height, build, theta, phi, highlight = null, labels, onTurn, onGrab, mood = 'idle', className = '' }: {
   n: number; height: number; build: ArrayLike<number>; theta: number; phi: number; highlight?: number | null;
+  /** Every block character's expression (happy when a view matches, cheering when solved). */
+  mood?: FaceMood;
   /** Side names written on the floor (front, right, back, left). */
   labels: Record<'front' | 'right' | 'back' | 'left', string>;
   onTurn?: (dx: number, dy: number) => void;
@@ -20,7 +23,7 @@ export default function ViewStackIso({ n, height, build, theta, phi, highlight =
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const size = useRef({ w: 0, h: 0 });
-  const props = useRef({ n, height, build, theta, phi, highlight, labels });
+  const props = useRef({ n, height, build, theta, phi, highlight, labels, mood });
 
   const draw = () => {
     const cv = canvas.current;
@@ -49,6 +52,13 @@ export default function ViewStackIso({ n, height, build, theta, phi, highlight =
       ctx.fill();
       ctx.globalAlpha = 1;
       if (poly.stroke !== 'none') { ctx.strokeStyle = poly.stroke; ctx.lineWidth = poly.glass ? 1.1 : 0.8; ctx.stroke(); }
+      if (poly.face) {
+        // Map the unit square onto this side: origin at corner 3, x toward corner 2, y toward corner 0.
+        const [x0, y0, , , x2, y2, x3, y3] = poly.pts;
+        ctx.setTransform(dpr * (x2 - x3) * s, dpr * (y2 - y3) * s, dpr * (x0 - x3) * s, dpr * (y0 - y3) * s, dpr * (ox + x3 * s), dpr * (oy + y3 * s));
+        paintFace(ctx, poly.face, p.mood, s > 14);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     }
     ctx.font = `800 ${Math.max(9, Math.round(s * 0.34))}px system-ui, sans-serif`;
     ctx.textAlign = 'center';
@@ -62,7 +72,7 @@ export default function ViewStackIso({ n, height, build, theta, phi, highlight =
   };
 
   useEffect(() => {
-    props.current = { n, height, build, theta, phi, highlight, labels };
+    props.current = { n, height, build, theta, phi, highlight, labels, mood };
     const id = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(id);
   }); // redraw after every render

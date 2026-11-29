@@ -2,7 +2,7 @@ import type { GameId } from '@/lib/gameCatalog';
 import type { StakeKind } from './focusStore';
 
 /** Solo logic puzzles: leaving loses the board being solved ('puzzle'); their 기록 도전 runs count as failed ('challenge'). */
-const PUZZLES = new Set<GameId>(['slitherlink', 'binairo', 'onestroke', 'magicswap', 'viewstack', 'colorlink', 'starbattle', 'masyu', 'nonogram', 'sudoku']);
+const PUZZLES = new Set<GameId>(['slitherlink', 'binairo', 'onestroke', 'magicswap', 'blockstack', 'colorlink', 'starbattle', 'masyu', 'nonogram', 'sudoku']);
 /** Games played with the on-screen keyboard: no real fullscreen on Android (the keyboard and the resize fight it). */
 const TYPING = new Set<GameId>(['hiddenWord', 'hiddenWordPlus', 'hiddenWordLiar', 'equationSignal', 'equationTower', 'propositionGo']);
 

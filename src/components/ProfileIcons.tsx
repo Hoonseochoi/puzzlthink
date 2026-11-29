@@ -26,6 +26,7 @@ export type IconRef =
   | { kind: 'mission'; mission: 'hard' | 'hell' | 'rank' } // hm-*: HIDDEN MISSION
   | { kind: 'tester'; tier: 'tester' | '14d' | 'founder' } // pt-*: Google Play app testers
   | { kind: 'liar' } // lw: won 히든 워드: 라이어 as the liar
+  | { kind: 'tower'; tier: 1 | 3 | 5 } // bt-1 / bt-3 / bt-5: 블록쌓기 「내 블록 탑」 (1, 5, 20 clears)
   | { kind: 'detective'; tier: 'true' | 's' } // pc-true / pc-s: 퍼즐 크라임 TRUE END / first-run S grade (DetectiveIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
@@ -47,6 +48,8 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone === 'ow') return { kind: 'openWin' };
   if (stone === 'hc') return { kind: 'hellClear' };
   if (stone === 'lw') return { kind: 'liar' };
+  const bt = /^bt-([135])$/.exec(stone);
+  if (bt) return { kind: 'tower', tier: Number(bt[1]) as 1 | 3 | 5 };
   if (stone === 'pc-true' || stone === 'pc-s') return { kind: 'detective', tier: stone === 'pc-s' ? 's' : 'true' };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
@@ -270,7 +273,8 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   point_omok: (c) => <><circle cx="8" cy="13" r="5.5" fill={K} /><circle cx="16" cy="13" r="5.5" fill={W} stroke={K} strokeWidth="1.4" /><circle cx="19" cy="5" r="4" fill={c} />{txt(19, 7.2, 'P', 6, W)}</>,
   merge2048: () => <><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#edc22e" stroke={K} strokeWidth="1.5" />{txt(12, 15.6, '2048', 6.6, W)}</>,
   magicswap: (c) => <><rect x="3" y="3" width="18" height="18" rx="2" fill={W} stroke={K} strokeWidth="1.5" /><path d="M9 3 V21 M15 3 V21 M3 9 H21 M3 15 H21" stroke={K} strokeWidth="1" /><rect x="3.8" y="3.8" width="4.4" height="4.4" fill={c} /><rect x="15.8" y="15.8" width="4.4" height="4.4" fill={c} /><path d="M7 12 Q12 7 17 12" fill="none" stroke={c} strokeWidth="1.6" /></>,
-  viewstack: (c) => <><path d="M12 2.5 L20.5 7 L12 11.5 L3.5 7 Z" fill={c} stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M3.5 7 L12 11.5 V21.5 L3.5 17 Z" fill="#ffd84d" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M20.5 7 L12 11.5 V21.5 L20.5 17 Z" fill="#36c5f0" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /></>,
+  blockstack: (c) => <><path d="M12 2.5 L20.5 7 L12 11.5 L3.5 7 Z" fill={c} stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M3.5 7 L12 11.5 V21.5 L3.5 17 Z" fill="#ffd84d" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M20.5 7 L12 11.5 V21.5 L20.5 17 Z" fill="#36c5f0" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /></>,
+  blockglass: (c) => <><path d="M12 2.5 L20.5 7 L12 11.5 L3.5 7 Z" fill={c} stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M3.5 7 L12 11.5 V21.5 L3.5 17 Z" fill="#cdefff" fillOpacity=".7" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /><path d="M20.5 7 L12 11.5 V21.5 L20.5 17 Z" fill="#36c5f0" stroke={K} strokeWidth="1.4" strokeLinejoin="round" /></>,
   binairo: (c) => <><rect x="2" y="6" width="9.5" height="12" rx="2" fill={K} />{txt(6.75, 15.5, '0', 8, W)}<rect x="12.5" y="6" width="9.5" height="12" rx="2" fill={c} stroke={K} strokeWidth="1.2" />{txt(17.25, 15.5, '1', 8, W)}</>,
   onestroke: (c) => <><path d="M4 19 V5 H12 V19 H20 V5" fill="none" stroke={c} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" /><circle cx="4" cy="19" r="2.6" fill={K} /><path d="M20 5 l-2.5 3.5 h5z" fill={K} /></>,
   colorlink: (c) => <><path d="M4 6 H12 V18 H20" fill="none" stroke={c} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d="M4 18 H8" stroke="#ff8a2b" strokeWidth="4" strokeLinecap="round" /><circle cx="4" cy="6" r="2.8" fill={K} /><circle cx="20" cy="18" r="2.8" fill={K} /></>,

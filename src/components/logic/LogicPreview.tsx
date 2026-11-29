@@ -4,9 +4,9 @@ import { STAR_TINTS } from '@/lib/starbattle';
 import { ColorStone, LINK_COLORS } from './ColorStone';
 import { edgeCells } from './edgeGeometry';
 import { StoneDefs, StoneFace } from './StoneFace';
-import { GLASS, viewsOf } from '@/lib/viewstack';
-import { cubeColor } from '@/lib/viewstackIso';
-import ViewStackPicture from './ViewStackPicture';
+import { GLASS, viewsOf } from '@/lib/blockstack';
+import { cubeColor } from '@/lib/blockstackIso';
+import BlockStackPicture from './BlockStackPicture';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -164,7 +164,7 @@ export function MagicSwapPreview() {
   </div>;
 }
 
-/** 시점 쌓기's home art: a stepped rainbow tower (one glass cube in it) and three of its views, all ✓. */
+/** 블록쌓기's home art: a stepped rainbow tower (one glass cube in it) and three of its views, all ✓. */
 const VS_TILE = (() => {
   const n = 4, H = 4, nn = n * n;
   const heights = [4, 3, 2, 1, 3, 2, 1, 0, 2, 1, 0, 1, 1, 0, 1, 2];
@@ -174,7 +174,7 @@ const VS_TILE = (() => {
   build[1 * nn + 4] = GLASS; // glass in the second tower, under its top
   return { n, H, build, views: viewsOf(n, H, build) };
 })();
-export function ViewStackPreview() {
+export function BlockStackPreview() {
   const { n, H, build, views } = VS_TILE;
   const mini = (cells: number[], w: number, h: number, top: boolean) => (
     <svg viewBox={`0 0 ${w} ${h}`} className="block w-full">
@@ -186,7 +186,7 @@ export function ViewStackPreview() {
   );
   return <div className="w-full rotate-[-2deg] rounded-xl bg-gradient-to-br from-[#b9a6ff] to-[#5b3fd6] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
     <div className="rounded-[6px] bg-[radial-gradient(ellipse_at_50%_30%,#2a2550,#110f1f_75%)] p-1 sm:rounded-[14px] sm:p-2">
-      <ViewStackPicture n={n} height={H} build={build} theta={38} phi={30} className="block w-full" />
+      <BlockStackPicture n={n} height={H} build={build} theta={38} phi={30} className="block w-full" />
       <div className="mt-0.5 grid grid-cols-3 gap-1 sm:gap-1.5">
         {([['top', n], ['front', H], ['right', H]] as const).map(([f, h]) => (
           <div key={f} className="relative rounded-[4px] bg-black/45 p-0.5 ring-1 ring-[#3fd47e]/50 sm:rounded-md sm:p-1">

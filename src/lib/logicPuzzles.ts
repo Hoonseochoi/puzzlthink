@@ -1,6 +1,6 @@
-// 마슈 · 노노그램 · 스타배틀 · 비나이로 · 한붓길 · 컬러 잇기 · 마방진 스왑 · 시점 쌓기: one interface over the engines, so the solo game, the challenge and the rooms share their code.
+// 마슈 · 노노그램 · 스타배틀 · 비나이로 · 한붓길 · 컬러 잇기 · 마방진 스왑 · 블록쌓기: one interface over the engines, so the solo game, the challenge and the rooms share their code.
 // A board is built from (size, seed); the player's work is a flat array of marks
-// (edges for 마슈 / 한붓길 / 컬러 잇기, cells for the others, cubes for 시점 쌓기).
+// (edges for 마슈 / 한붓길 / 컬러 잇기, cells for the others, cubes for 블록쌓기).
 import * as masyu from './masyu';
 import * as nonogram from './nonogram';
 import * as starbattle from './starbattle';
@@ -8,9 +8,9 @@ import * as binairo from './binairo';
 import * as onestroke from './onestroke';
 import * as colorlink from './colorlink';
 import * as magicswap from './magicswap';
-import * as viewstack from './viewstack';
+import * as blockstack from './blockstack';
 
-export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'viewstack';
+export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass';
 export type MasyuBoard = { kind: 'masyu'; size: number; seed: number; pearls: masyu.Pearl[]; answer: number[] };
 export type NonoBoard = { kind: 'nonogram'; size: number; seed: number; clues: nonogram.Clues; answer: number[] };
 export type StarBoard = { kind: 'starbattle'; size: number; seed: number; regions: number[]; answer: number[] };
@@ -19,15 +19,21 @@ export type OneStrokeBoard = { kind: 'onestroke'; size: number; seed: number; nu
 export type ColorLinkBoard = { kind: 'colorlink'; size: number; seed: number; ends: number[]; answer: number[] };
 /** 마방진 스왑: marks are the numbers in the cells (1…n²), starting from `start`; `swaps` undo the scramble (for the replay). */
 export type MagicSwapBoard = { kind: 'magicswap'; size: number; seed: number; start: number[]; answer: number[]; swaps: [number, number][]; fixed: number[] };
-/** 시점 쌓기: marks are the cubes, index z·n² + r·n + c (0 empty, 1…8 a colour, 9 glass); `answer` is the one build. */
-export type ViewStackBoard = { kind: 'viewstack'; size: number; seed: number; puzzle: viewstack.ViewStackPuzzle; answer: number[] };
-export type LogicBoard = MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | ViewStackBoard;
+/** 블록쌓기: marks are the cubes, index z·n² + r·n + c (0 empty, 1…8 a colour, 9 glass); `answer` is the one build. */
+/**
+ * 블록쌓기 (기본 'blockstack' and 유리 블록 'blockglass'): a map is one or more boards solved in order. Marks are the
+ * cubes of every board one after another: board k, cube z·n² + r·n + c at k·n²·h + … (0 empty, 1…8 a colour, 9 glass).
+ */
+export type BlockStackBoard = { kind: 'blockstack'; mode: blockstack.BlockMode; size: number; seed: number; parts: blockstack.BlockStackPuzzle[]; answers: number[][]; answer: number[] };
+/** Cubes in one board of a 블록쌓기 map. */
+export const partLength = (b: BlockStackBoard) => b.size * b.size * b.parts[0].height;
+export type LogicBoard = MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
 
 export type LogicSpec = {
   id: LogicGameId;
   /** Catalog id, route and accent. */
   catalog: LogicGameId;
-  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/view-stack';
+  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass';
   /** Header subtitle. */
   latin: string;
   accent: string;
@@ -52,7 +58,8 @@ export const LOGIC: Record<LogicGameId, LogicSpec> = {
   onestroke: { id: 'onestroke', catalog: 'onestroke', path: '/one-stroke', latin: 'ONE STROKE', accent: '#ff8a2b', ink: '#2a1400', fog: '255, 138, 43', shard: '#3a2412', progress: 'linesN', sizes: onestroke.ONESTROKE_SIZES, challengeSize: onestroke.ONESTROKE_CHALLENGE_SIZE, roomSizes: [5, 6, 7] },
   colorlink: { id: 'colorlink', catalog: 'colorlink', path: '/color-link', latin: 'COLOR LINK', accent: '#21c2b5', ink: '#04211e', fog: '33, 194, 181', shard: '#12302d', progress: 'linesN', sizes: colorlink.COLORLINK_SIZES, challengeSize: colorlink.COLORLINK_CHALLENGE_SIZE, roomSizes: [5, 6, 7] },
   magicswap: { id: 'magicswap', catalog: 'magicswap', path: '/magic-square', latin: 'MAGIC SQUARE', accent: '#e45bd6', ink: '#ffffff', fog: '228, 91, 214', shard: '#341b33', progress: 'sumsN', sizes: magicswap.MAGIC_SIZES, challengeSize: magicswap.MAGIC_CHALLENGE_SIZE, roomSizes: [5, 6, 7], maxPlayers: 6 },
-  viewstack: { id: 'viewstack', catalog: 'viewstack', path: '/view-stack', latin: 'VIEW STACK', accent: '#8b6cff', ink: '#ffffff', fog: '139, 108, 255', shard: '#241d3d', progress: 'cubesN', sizes: viewstack.VIEWSTACK_SIZES, challengeSize: viewstack.VIEWSTACK_CHALLENGE_SIZE, roomSizes: [3, 4, 5] },
+  blockstack: { id: 'blockstack', catalog: 'blockstack', path: '/block-stack', latin: 'BLOCK STACK', accent: '#8b6cff', ink: '#ffffff', fog: '139, 108, 255', shard: '#241d3d', progress: 'cubesN', sizes: blockstack.BLOCKSTACK_SIZES, challengeSize: blockstack.BLOCKSTACK_CHALLENGE_SIZE, roomSizes: [3, 4, 5] },
+  blockglass: { id: 'blockglass', catalog: 'blockglass', path: '/block-stack-glass', latin: 'BLOCK STACK · GLASS', accent: '#5fd0ff', ink: '#06202b', fog: '95, 208, 255', shard: '#13283a', progress: 'cubesN', sizes: blockstack.BLOCKSTACK_SIZES, challengeSize: blockstack.BLOCKSTACK_CHALLENGE_SIZE, roomSizes: [3, 4, 5] },
   starbattle: { id: 'starbattle', catalog: 'starbattle', path: '/star-battle', latin: 'STAR BATTLE', accent: '#ffc23d', ink: '#2a1d00', fog: '255, 194, 61', shard: '#33280f', progress: 'stonesN', sizes: starbattle.STAR_SIZES, challengeSize: starbattle.STAR_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
 };
 
@@ -81,9 +88,10 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
   } else if (game === 'magicswap') {
     const { start, answer, swaps, fixed } = magicswap.generate(size, seed);
     board = { kind: 'magicswap', size, seed, start, answer, swaps, fixed };
-  } else if (game === 'viewstack') {
-    const { puzzle, answer } = viewstack.generate(size, seed);
-    board = { kind: 'viewstack', size, seed, puzzle, answer };
+  } else if (game === 'blockstack' || game === 'blockglass') {
+    const mode = game === 'blockglass' ? 'glass' : 'base';
+    const set = blockstack.generateSet(mode, size, seed);
+    board = { kind: 'blockstack', mode, size, seed, parts: set.map((g) => g.puzzle), answers: set.map((g) => g.answer), answer: set.flatMap((g) => g.answer) };
   } else {
     const { ends, answer } = colorlink.generate(size, seed);
     board = { kind: 'colorlink', size, seed, ends, answer };
@@ -97,7 +105,7 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
 export const markCount = (b: LogicBoard) =>
   b.kind === 'masyu' ? masyu.geometry(b.size).edgeCount
     : b.kind === 'onestroke' || b.kind === 'colorlink' ? onestroke.geometry(b.size).edgeCount
-      : b.kind === 'viewstack' ? b.size * b.size * b.puzzle.height
+      : b.kind === 'blockstack' ? b.parts.length * partLength(b)
         : b.size * b.size;
 /** A fresh board's marks: empty, except 비나이로's starting stones. */
 export const emptyMarks = (b: LogicBoard) => (b.kind === 'binairo' ? b.givens.slice() : b.kind === 'magicswap' ? b.start.slice() : new Array<number>(markCount(b)).fill(0));
@@ -114,20 +122,20 @@ export function solved(b: LogicBoard, marks: ArrayLike<number>): boolean {
   if (b.kind === 'binairo') return binairo.isSolved({ size: b.size, givens: b.givens, signs: b.signs }, marks);
   if (b.kind === 'onestroke') return onestroke.isSolved({ size: b.size, numbers: b.numbers }, marks);
   if (b.kind === 'magicswap') return magicswap.isSolvedWith(b.size, marks, b.start, b.fixed);
-  if (b.kind === 'viewstack') return viewstack.isSolved(b.puzzle, marks);
+  if (b.kind === 'blockstack') return b.parts.every((p, k) => blockstack.isSolved(p, Array.prototype.slice.call(marks, k * partLength(b), (k + 1) * partLength(b))));
   return colorlink.isSolved({ size: b.size, ends: b.ends }, marks);
 }
 
 /** The work as the "0/1" string the server compares with its stored answer. */
 // 비나이로 keeps both colours ('1' black, '2' white); elsewhere a ✕ (2) is not part of the answer.
-// 마방진 스왑 sends its numbers, comma-separated; 시점 쌓기 one digit per cube (0–9).
-export const encodeMarks = (b: LogicBoard, marks: ArrayLike<number>) => b.kind === 'magicswap' ? magicswap.encodeCells(marks) : b.kind === 'viewstack' ? viewstack.encodeBuild(marks) :
+// 마방진 스왑 sends its numbers, comma-separated; 블록쌓기 one digit per cube (0–9).
+export const encodeMarks = (b: LogicBoard, marks: ArrayLike<number>) => b.kind === 'magicswap' ? magicswap.encodeCells(marks) : b.kind === 'blockstack' ? blockstack.encodeBuild(marks) :
   Array.from({ length: markCount(b) }, (_, i) => (marks[i] === 1 ? '1' : marks[i] === 2 && b.kind === 'binairo' ? '2' : '0')).join('');
 export const decodeMarks = (s: string) => (s.includes(',') ? magicswap.decodeCells(s) : [...s].map((ch) => (ch >= '0' && ch <= '9' ? Number(ch) : 0)));
 
 /** Progress for the room's player list: lines drawn, cells filled or stones placed (비나이로 counts both colours). */
 export const progressOf = (marks: ArrayLike<number>, b?: LogicBoard) => b?.kind === 'magicswap' ? magicswap.linesRight(b.size, marks)
-  : b?.kind === 'viewstack' ? Array.prototype.filter.call(marks, (m: number) => m !== 0).length
+  : b?.kind === 'blockstack' ? Array.prototype.filter.call(marks, (m: number) => m !== 0).length
   : Array.prototype.filter.call(marks, (m: number) => m === 1 || (m === 2 && b?.kind === 'binairo')).length;
 
 export const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);

@@ -1,6 +1,6 @@
-import { type Face, FACES, type SideFace, viewsOf } from '@/lib/viewstack';
-import { cubeColor } from '@/lib/viewstackIso';
-import ViewStackPicture from './ViewStackPicture';
+import { type Face, FACES, type SideFace, viewsOf } from '@/lib/blockstack';
+import { cubeColor } from '@/lib/blockstackIso';
+import BlockStackPicture from './BlockStackPicture';
 
 const NAMES: Record<'ko' | 'en', Record<Face, string>> = {
   ko: { top: '위', front: '앞', right: '오른쪽', back: '뒤', left: '왼쪽' },
@@ -27,14 +27,14 @@ export function ViewDrawing({ cells, n, h, top, hidden = false }: { cells: numbe
  * A guide picture: a build in 3D (optional) and its views in a row, labelled. `faces` picks which views to show;
  * `hidden` draws that one as ?.
  */
-export default function ViewStackFigure({ n, height, build, locale, faces = FACES, hidden = null, picture = true, theta = 35 }: {
+export default function BlockStackFigure({ n, height, build, locale, faces = FACES, hidden = null, picture = true, theta = 35 }: {
   n: number; height: number; build: number[]; locale: string; faces?: Face[]; hidden?: SideFace | null; picture?: boolean; theta?: number;
 }) {
   const views = viewsOf(n, height, build);
   const names = NAMES[locale === 'en' ? 'en' : 'ko'];
   return (
     <div className="rounded-[16px] bg-[radial-gradient(ellipse_at_50%_25%,#24203d,#0e0e15_75%)] p-3">
-      {picture && <ViewStackPicture n={n} height={height} build={build} theta={theta} phi={30} className="mx-auto block w-full max-w-[260px]" />}
+      {picture && <BlockStackPicture n={n} height={height} build={build} theta={theta} phi={30} className="mx-auto block w-full max-w-[260px]" />}
       <div className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${faces.length}, minmax(0, 1fr))` }}>
         {faces.map((f) => (
           <div key={f} className="rounded-lg border border-white/10 bg-white/[0.03] p-1">

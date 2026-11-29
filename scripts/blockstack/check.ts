@@ -1,11 +1,11 @@
-// 시점 쌓기 checks: the solver against a brute force on small boards, then generated boards are unique and solvable.
-// Usage: node scripts/viewstack/check.ts [boards per size = 200] [pool.sql to verify]
+// 블록쌓기 checks: the solver against a brute force on small boards, then generated maps (both modes) are unique and solvable.
+// Usage: node scripts/blockstack/check.ts [boards per size = 200] [pool.sql to verify]
 // 1. Brute force: every height map and glass placement on 3×3 boards (with and without glass and a hidden face),
 //    counted independently of countSolutions, including boards with many answers.
 // 2. Generator: for each size, `boards` seeds → exactly one build, the answer is solved, the pool string round-trips.
 // 3. With a pool file: every row's answer rebuilds the board for its seed.
 import { readFileSync } from 'node:fs';
-import * as vs from '../../src/lib/viewstack.ts';
+import * as vs from '../../src/lib/blockstack.ts';
 
 const boardsPerSize = Number(process.argv[2] ?? 200);
 const poolFile = process.argv[3];
@@ -13,7 +13,7 @@ let failures = 0;
 const fail = (msg: string) => { failures++; console.error('FAIL', msg); };
 
 /** Independent count: enumerate heights and glass, then colours from whichever views see each cube. */
-function brute(p: vs.ViewStackPuzzle, limit = 1e9): number {
+function brute(p: vs.BlockStackPuzzle, limit = 1e9): number {
   const n = p.size, H = p.height, nn = n * n;
   const shown = (f: vs.Face) => f !== p.hidden;
   let total = 0;
@@ -102,7 +102,7 @@ function brute(p: vs.ViewStackPuzzle, limit = 1e9): number {
     for (let g = 0; g < cfg.glass; g++) { const k = Math.floor(rand() * spots.length); build[spots[k]] = vs.GLASS; spots.splice(k, 1); }
     const hidden = cfg.hide ? vs.SIDE_FACES[Math.floor(rand() * 4)] : null;
     const { blocks, glass } = vs.countBlocks(build);
-    const p: vs.ViewStackPuzzle = { size: n, height: H, colours: cfg.colours, views: vs.viewsOf(n, H, build), hidden, blocks, glass };
+    const p: vs.BlockStackPuzzle = { size: n, height: H, colours: cfg.colours, views: vs.viewsOf(n, H, build), hidden, blocks, glass };
     const want = brute(p);
     const got = vs.countSolutions(p, 1e9);
     if (want !== got) fail(`solver ${got} ≠ brute ${want} on ${vs.encodeBuild(build)} ${JSON.stringify(cfg)} hidden=${hidden}`);
@@ -113,34 +113,46 @@ function brute(p: vs.ViewStackPuzzle, limit = 1e9): number {
   console.log(`solver = brute force on ${compared} boards (${multi} with more than one build)`);
 }
 
-// 2. Generated boards.
-for (const size of vs.VIEWSTACK_SIZES) {
-  const rand = vs.rng(1000 + size);
-  let ms = 0, slowest = 0, blocks = 0, glassBoards = 0;
+// 2. Generated maps, both modes: every board unique (full search, no step budget), the solver's build is the
+//    answer, the answer is solved, maps are deterministic; 기본 maps have two boards and no glass, 유리 maps one board
+//    with 1–2 glass cubes.
+for (const mode of ['base', 'glass'] as const) for (const size of vs.BLOCKSTACK_SIZES) {
+  const rand = vs.rng(1000 + size + (mode === 'glass' ? 77 : 0));
+  let ms = 0, slowest = 0, blocks = 0, boards = 0;
+  const glassCounts = new Map<number, number>();
   for (let k = 0; k < boardsPerSize; k++) {
     const seed = 1 + Math.floor(rand() * 2_000_000_000);
     const t0 = performance.now();
-    const g = vs.generate(size, seed);
+    const set = vs.generateSet(mode, size, seed);
     const dt = performance.now() - t0;
-    ms += dt; slowest = Math.max(slowest, dt); blocks += g.puzzle.blocks; if (g.puzzle.glass) glassBoards++;
-    if (vs.countSolutions(g.puzzle, 3) !== 1) fail(`${size}/${seed} not unique`);
-    const solved = vs.solveOne(g.puzzle);
-    if (!solved || vs.encodeBuild(solved) !== vs.encodeBuild(g.answer)) fail(`${size}/${seed} solver's build is not the answer`);
-    if (!vs.isSolved(g.puzzle, g.answer)) fail(`${size}/${seed} answer not solved`);
-    const again = vs.generate(size, seed);
-    if (vs.encodePool(again) !== vs.encodePool(g)) fail(`${size}/${seed} not deterministic`);
-    if (size <= 3 && brute(g.puzzle, 2) !== 1) fail(`${size}/${seed} brute force disagrees`);
+    ms += dt; slowest = Math.max(slowest, dt);
+    if (set.length !== vs.PARTS[mode]) fail(`${mode} ${size}/${seed}: ${set.length} boards`);
+    for (const g of set) {
+      boards++; blocks += g.puzzle.blocks;
+      glassCounts.set(g.puzzle.glass, (glassCounts.get(g.puzzle.glass) ?? 0) + 1);
+      if (mode === 'base' && g.puzzle.glass) fail(`${mode} ${size}/${seed}: glass on a base board`);
+      if (mode === 'glass' && (g.puzzle.glass < 1 || g.puzzle.glass > 2)) fail(`${mode} ${size}/${seed}: ${g.puzzle.glass} glass`);
+      if (g.puzzle.hidden) fail(`${mode} ${size}/${seed}: a hidden side`);
+      if (vs.countSolutions(g.puzzle, 3) !== 1) fail(`${mode} ${size}/${seed} not unique`);
+      const solved = vs.solveOne(g.puzzle);
+      if (!solved || vs.encodeBuild(solved) !== vs.encodeBuild(g.answer)) fail(`${mode} ${size}/${seed} solver's build is not the answer`);
+      if (!vs.isSolved(g.puzzle, g.answer)) fail(`${mode} ${size}/${seed} answer not solved`);
+      if (size <= 3 && brute(g.puzzle, 2) !== 1) fail(`${mode} ${size}/${seed} brute force disagrees`);
+    }
+    if (set.length > 1 && vs.encodeBuild(set[0].answer) === vs.encodeBuild(set[1].answer)) fail(`${mode} ${size}/${seed}: the two boards are the same`);
+    if (vs.encodePool(vs.generateSet(mode, size, seed)) !== vs.encodePool(set)) fail(`${mode} ${size}/${seed} not deterministic`);
   }
-  console.log(`${size}×${size}: ${boardsPerSize} boards unique · avg ${(ms / boardsPerSize).toFixed(1)} ms, slowest ${slowest.toFixed(0)} ms · avg ${(blocks / boardsPerSize).toFixed(1)} cubes · ${glassBoards} with glass`);
+  const glassLine = [...glassCounts].sort((a, b) => a[0] - b[0]).map(([g, c]) => `${g} glass ×${c}`).join(', ');
+  console.log(`${mode} ${size}×${size}: ${boardsPerSize} maps (${boards} boards) unique · avg ${(ms / boardsPerSize).toFixed(1)} ms a map, slowest ${slowest.toFixed(0)} ms · avg ${(blocks / boards).toFixed(1)} cubes a board · ${glassLine}`);
 }
 
-// 3. A pool file: insert rows ('viewstack', seed, size, 'answer|face').
+// 3. A pool file: insert rows ('blockstack' | 'blockglass', seed, size, 'answer|face;answer|face').
 if (poolFile) {
   const sql = readFileSync(poolFile, 'utf8');
-  const rows = [...sql.matchAll(/\('viewstack', (\d+), (\d+), '([0-9]+\|[a-z-]+)'\)/g)];
-  for (const [, seed, size, answer] of rows) {
-    const g = vs.generate(Number(size), Number(seed));
-    if (vs.encodePool(g) !== answer) fail(`pool row ${seed} does not match its board`);
+  const rows = [...sql.matchAll(/\('(blockstack|blockglass)', (\d+), (\d+), '([0-9|;a-z-]+)'\)/g)];
+  for (const [, game, seed, size, answer] of rows) {
+    const set = vs.generateSet(game === 'blockglass' ? 'glass' : 'base', Number(size), Number(seed));
+    if (vs.encodePool(set) !== answer) fail(`pool row ${game} ${seed} does not match its map`);
   }
   console.log(`pool: ${rows.length} rows checked`);
 }

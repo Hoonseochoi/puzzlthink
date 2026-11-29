@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Check, Clock, Eye, Crown, Gamepad2, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
@@ -267,6 +267,9 @@ export default function IconCollection() {
             )}
             <ul className={grid}>{PLAY_HOURS.map((h) => cell(`t${h}`, ti('playHours', { n: h })))}</ul>
           </>)}
+
+        {section('tower', <Boxes size={18} className="text-[#8b6cff]" />, t('towerTitle'), t('towerRule'),
+          <ul className={grid}>{([1, 3, 5] as const).map((n) => cell(`bt-${n}`, ti('towerN', { n }), t(`towerNeed${n}`), `bt-${n}`, '/block-stack'))}</ul>)}
 
         {section('badges', <Trophy size={18} className="text-[#ff8a5c]" />, t('badgeTitle'), t('badgeRule'),
           <ul className={grid}>{cell('fw', ti('friendWin'))}{cell('ow', ti('openWin'))}{cell('hc', ti('hellClear'))}</ul>)}

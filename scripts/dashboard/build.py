@@ -26,7 +26,7 @@ GAME_KO = {
     "nine_mens_morris": "나인 멘스 모리스", "flip_omok": "뒤집기 오목", "four_three": "4인 3목", "point_omok": "포인트 오목",
     "hit_stay": "Hit,Stay", "sudoku": "스도쿠", "slitherlink": "슬리더링크", "gyulhap": "결합", "indian_poker": "인디언 포커",
     "two_sided_poker": "양면포커", "monorail": "모노레일", "masyu": "마슈", "nonogram": "노노그램", "starbattle": "스타배틀",
-    "binairo": "비나이로", "onestroke": "한붓길", "colorlink": "컬러 잇기", "color_link_duel": "컬러 잇기 대결", "magicswap": "마방진 스왑", "viewstack": "시점 쌓기",
+    "binairo": "비나이로", "onestroke": "한붓길", "colorlink": "컬러 잇기", "color_link_duel": "컬러 잇기 대결", "magicswap": "마방진 스왑", "blockstack": "블록쌓기",
     "hidden_word": "히든 워드", "hidden_word_plus": "히든 워드+", "hidden_word_liar": "히든 워드 라이어", "proposition_go": "명제 바둑",
     "mine_oblivion": "망각의 지뢰", "equation_signal": "등식 시그널", "equation_tower": "등식 타워", "sniper_holdem": "스나이퍼 홀덤",
     "time_auction": "시간 경매", "card_janggi": "카드 장기", "gradation": "그라데이션",

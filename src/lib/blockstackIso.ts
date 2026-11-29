@@ -1,6 +1,6 @@
-// 시점 쌓기: an orthographic picture of a build from any angle, as flat polygons drawn back to front.
+// 블록쌓기: an orthographic picture of a build from any angle, as flat polygons drawn back to front.
 // The same polygons feed the live canvas preview and the static SVG pictures (home tile, guide).
-import { GLASS } from './viewstack';
+import { GLASS } from './blockstack';
 
 /** Cube colours 1…8 and glass (9). Chosen to stay apart on a dark board. */
 export const VS_COLORS = ['#ff5d73', '#ffa23a', '#ffd84d', '#3fd47e', '#36c5f0', '#6c7bff', '#c56cff', '#ff7ac8'];
@@ -16,7 +16,8 @@ export function shade(c: string, amt: number) {
   return `#${f(r)}${f(g)}${f(b)}`;
 }
 
-export type IsoPoly = { pts: number[]; fill: string; stroke: string; opacity: number; glass: boolean; cell: number };
+/** `face`: this side carries the cube's character face (its colour); the unit square maps to corners 3 → 2 (x) and 3 → 0 (y). */
+export type IsoPoly = { pts: number[]; fill: string; stroke: string; opacity: number; glass: boolean; cell: number; face?: number; z?: number };
 export type IsoScene = {
   polys: IsoPoly[];
   /** Box the picture fits in (scale-free units); the same for every turn (theta), so turning never zooms. */
@@ -79,6 +80,7 @@ export function isoScene(n: number, H: number, build: ArrayLike<number>, theta: 
     const X = cube.c, Y = n - 1 - cube.r, Z = cube.z;
     const glass = cube.val === GLASS;
     const base = cubeColor(cube.val);
+    const mine: { poly: IsoPoly; facing: number; top: boolean }[] = [];
     for (const f of faces) {
       const facing = f.n[0] * d[0] + f.n[1] * d[1] + f.n[2] * d[2];
       if (facing <= 1e-6) continue;
@@ -86,10 +88,18 @@ export function isoScene(n: number, H: number, build: ArrayLike<number>, theta: 
       if (solidAt(cube.c + f.nb[0], cube.r + f.nb[1], cube.z + f.nb[2])) continue;
       const side = f.n[0] * u[0] + f.n[1] * u[1]; // -1 faces the screen's left, +1 its right
       const fill = glass ? VS_GLASS : f.n[2] ? shade(base, 0.16) : side < 0 ? shade(base, -0.04 + side * 0.06) : shade(base, -0.12 - side * 0.14);
-      polys.push({
+      const poly: IsoPoly = {
         pts: f.corners(X, Y, Z).map(([a, b, c]) => P(a, b, c)).flat(),
-        fill, stroke: glass ? 'rgba(235,250,255,0.9)' : 'rgba(10,10,20,0.35)', opacity: glass ? 0.2 : 1, glass, cell: cube.r * n + cube.c,
-      });
+        fill, stroke: glass ? 'rgba(235,250,255,0.9)' : 'rgba(10,10,20,0.35)', opacity: glass ? 0.2 : 1, glass, cell: cube.r * n + cube.c, z: cube.z,
+      };
+      polys.push(poly);
+      mine.push({ poly, facing, top: !!f.n[2] });
+    }
+    // The face goes on the side that looks at you most (the top when looking down from high up).
+    if (!glass) {
+      const sides = mine.filter((m) => !m.top).sort((a, b) => b.facing - a.facing);
+      const pick = sides[0] && sides[0].facing > 0.3 ? sides[0] : mine.find((m) => m.top) ?? sides[0];
+      if (pick) pick.poly.face = cube.val;
     }
   }
   const lab = (face: 'front' | 'right' | 'back' | 'left', X: number, Y: number, nx: number, ny: number) => {
@@ -103,3 +113,29 @@ export function isoScene(n: number, H: number, build: ArrayLike<number>, theta: 
 
 /** The camera turn that looks straight at a side (front 0°, right 90°, back 180°, left 270°). */
 export const FACE_THETA = { front: 0, right: 90, back: 180, left: 270 } as const;
+
+/**
+ * The same picture as a standalone SVG string (for OG images, where React SVG is not available): cubes, floor and the
+ * block characters' faces, in a box of `px` pixels wide.
+ */
+export function isoSvgString(n: number, H: number, build: ArrayLike<number>, theta: number, phi: number, px: number, faceParts?: (v: number) => { k: string; x?: number; y?: number; r?: number; fill?: string; pts?: [number, number][]; w?: number }[]): string {
+  const sc = isoScene(n, H, build, theta, phi);
+  const s = px / sc.width, f = (v: number) => (v * s).toFixed(1);
+  const out: string[] = [`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${Math.round(sc.height * s)}" viewBox="0 0 ${px} ${Math.round(sc.height * s)}">`];
+  for (const p of sc.polys) {
+    const pts = [0, 2, 4, 6].map((k) => `${f(p.pts[k])},${f(p.pts[k + 1])}`).join(' ');
+    out.push(`<polygon points="${pts}" fill="${p.fill}" fill-opacity="${p.opacity}"${p.stroke === 'none' ? '' : ` stroke="${p.stroke}" stroke-width="${p.glass ? 1.6 : 1.1}" stroke-linejoin="round"`}/>`);
+    if (p.face && faceParts) {
+      const [x0, y0, , , x2, y2, x3, y3] = p.pts;
+      const map = (u: number, v: number) => [x3 + (x2 - x3) * u + (x0 - x3) * v, y3 + (y2 - y3) * u + (y0 - y3) * v];
+      const side = Math.hypot(x2 - x3, y2 - y3) * s;
+      for (const part of faceParts(p.face)) {
+        if (part.k === 'dot') { const [x, y] = map(part.x!, part.y!); out.push(`<circle cx="${f(x)}" cy="${f(y)}" r="${(part.r! * side).toFixed(1)}" fill="${part.fill}"/>`); continue; }
+        const d = part.pts!.map(([u, v], i) => { const [x, y] = map(u, v); return `${i ? 'L' : 'M'}${f(x)} ${f(y)}`; }).join('');
+        out.push(part.k === 'fill' ? `<path d="${d}Z" fill="${part.fill}"/>` : `<path d="${d}" fill="none" stroke="#24152e" stroke-width="${(part.w! * side).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+      }
+    }
+  }
+  out.push('</svg>');
+  return out.join('');
+}

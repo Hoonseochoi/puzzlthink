@@ -805,8 +805,8 @@ const MAGIC_EN: GuideCopy = {
   ],
 };
 
-/** 시점 쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
-export type LegacyLogicId = Exclude<LogicGameId, 'viewstack'>;
+/** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
+export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
   masyu: { ko: MASYU_KO, en: MASYU_EN },
   nonogram: { ko: NONO_KO, en: NONO_EN },

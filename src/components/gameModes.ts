@@ -29,7 +29,7 @@ import { prepareLaserJanggiRoom } from '@/hooks/useLaserJanggiRoom';
 import { prepareBlackWhiteRoom } from '@/hooks/useBlackWhiteRoom';
 import { prepareBlackWhite2Room } from '@/hooks/useBlackWhite2Room';
 import { prepareMonorailRoom, useMonorailRoom } from '@/hooks/useMonorailRoom';
-import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useViewStackRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
+import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
 import { prepareFourThreeRoom, useFourThreeRoom } from '@/hooks/useFourThreeRoom';
 import { prepareMerge2048Room, useMerge2048Room } from '@/hooks/useMerge2048Room';
 import { preparePointOmokRoom, usePointOmokRoom } from '@/hooks/usePointOmokRoom';
@@ -142,9 +142,9 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     path: '/magic-square', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'magicswapPractice', query: 'mode=practice' }],
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('magicswap'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useMagicSwapRoom,
   },
-  viewstack: {
-    path: '/view-stack', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'viewstackPractice', query: 'mode=practice' }],
-    rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('viewstack'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useViewStackRoom,
+  blockstack: {
+    path: '/block-stack', solo: true, ai: [{ label: 'blockNew', query: 'mode=challenge' }, { label: 'blockGlassNew', query: 'mode=challenge&v=glass' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'blockstackPractice', query: 'mode=practice' }],
+    rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('blockstack'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useBlockStackRoom,
   },
   colorlink: {
     path: '/color-link', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'colorlinkPractice', query: 'mode=practice' }],

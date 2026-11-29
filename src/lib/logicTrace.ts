@@ -59,8 +59,8 @@ const cvOf = (xs: number[]) => {
 export function startLogicTrace(board: LogicBoard | { kind: string; answer?: number[] | null }, startedAt: number) {
   // 마방진 스왑 has many magic squares, so a move cannot be called wrong; 비나이로 answers keep both colours.
   const answer = board.kind === 'magicswap' ? null : board.answer ?? null;
-  // 시점 쌓기 marks are colours 0–9: compared as they are, like 비나이로's two colours.
-  const twoColours = !!answer && (board.kind === 'viewstack' || answer.includes(2));
+  // 블록쌓기 marks are colours 0–9: compared as they are, like 비나이로's two colours.
+  const twoColours = !!answer && (board.kind === 'blockstack' || answer.includes(2));
   const steps: LogicTraceStep[] = [];
   let total = 0, changes = 0, inputs = 0, adds = 0, wrong = 0, erases = 0, undos = 0, wipes = 0, noEvent = 0;
   let lastGesture: number | null = null;
