@@ -91,5 +91,35 @@ const ok = (cond: boolean, what: string) => { console.log(`${cond ? 'ok ' : 'BAD
   ok(SECRET.combos.every((cb) => cb.out.kind === 'deduction' && cb.out.from?.includes(cb.a) && cb.out.from?.includes(cb.b)), 'combo cards are deductions naming their inputs');
   ok(deductions.size === SECRET.combos.length, 'combo outputs are unique');
 }
+// 6. 결정적 증거: the 유서's two habits (몇일 · 됬), checked against everything each person writes in the phone
+{
+  const note = EPISODE.clues.find((x) => x.id === 'fake-note')!.lines!.join(' ');
+  ok(note.includes('몇일') && note.includes('됬'), '유서 has both habits');
+  const habits = (t: string) => `${t.includes('몇일') ? 'A' : ''}${t.includes('됬') ? 'B' : ''}`;
+  const by = new Map<string, Set<string>>();
+  const add = (who: string, t?: string) => { if (!t) return; const h = habits(t); if (!by.has(who)) by.set(who, new Set()); for (const k of h) by.get(who)!.add(k); };
+  const ph = SECRET.reveals.phone.phone!;
+  for (const r of ph.chats) for (const m of r.msgs) add(m.from, m.text);
+  for (const r of Object.values(SECRET.reveals)) for (const x of r.clues ?? []) for (const m of x.chat ?? []) add(m.from, m.text);
+  for (const m of ph.memos) add('me', m.body.join(' '));
+  add('me', EPISODE.clues.find((x) => x.id === 'proof')!.lines!.join(' '));
+  const h = (who: string) => [...(by.get(who) ?? [])].sort().join('');
+  ok(h('no') === 'AB', `노 씨 writes both habits (${h('no')})`);
+  ok(h('jaemin') === 'A' && h('haneul') === 'B' && h('mikyung') === '', `the others have at most one (재민 ${h('jaemin')}, 하늘 ${h('haneul')}, 미경 ${h('mikyung') || '-'})`);
+  ok(h('me') === '', 'the author never writes either habit');
+  const all = JSON.stringify([EPISODE, ph]);
+  ok(all.includes('며칠') && all.includes('됐'), 'the author writes the right forms somewhere a player can see');
+  const forged = SECRET.answers.forgery.map((x) => x.replace(/\s/g, ''));
+  ok(forged.includes('몇일됬다') && forged.includes('됬다몇일'), 'forgery accepts the two words in either order');
+  ok(JSON.stringify(SECRET.evidence.culprit) === JSON.stringify(['d-ghostwriter']), '범인 needs the decisive deduction, nothing else');
+  const gw = SECRET.combos.find((cb) => cb.out.id === 'd-ghostwriter')!;
+  ok(gw.a === 'c-forensic' && SECRET.reveals.forgery.clues?.some((x) => x.id === 'c-forensic') === true, 'the decisive deduction starts from the 감정 card (behind the forgery lock)');
+  ok(EPISODE.locks.find((l) => l.id === 'forgery')?.requires.includes('phone') === true, 'forgery opens after the phone (a late stage)');
+  ok(SECRET.hints.decisive.length === 3, 'decisive has three hint tiers');
+  // every suspect has a motive card and a card that makes them look guilty, and the wrong three each have a clearing deduction
+  const cardIds = new Set([...EPISODE.clues.map((x) => x.id), ...Object.values(SECRET.reveals).flatMap((r) => (r.clues ?? []).map((x) => x.id))]);
+  const motive: Record<string, string[]> = { jaemin: ['c-jaemin-debt', 'c-insurance'], mikyung: ['c-contract', 'c-mikyung-visit'], haneul: ['c-haneul-credit', 'c-haneul-angry', 'c-haneul-key'], no: ['c-bank-sms', 'c-vault-bank'] };
+  ok(Object.values(motive).every((ids) => ids.every((id) => cardIds.has(id))), 'each suspect has motive / suspicion cards');
+}
 console.log(bad ? `\n${bad} problem(s)` : '\nall good');
 process.exit(bad ? 1 : 0);

@@ -21,10 +21,12 @@ import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
 import { CodeLock, type LockFeedback } from './Locks';
-import { type CombineOutcome, ClueViewer, DeductionCutIn, MomentCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
+import { type CombineOutcome, ClueViewer, DeductionCutIn, ForgeryPanel, MomentCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
 import { MS_CSS } from './motion';
 
 type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
+/** The 결정적 증거 deduction (its id only: the card itself comes from the server). */
+const DECISIVE = 'd-ghostwriter';
 type Layer = 'zoom' | 'clue' | 'hint' | 'app' | 'menu' | 'ranking' | 'report';
 const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault'];
 
@@ -230,8 +232,8 @@ export default function MissingStudyGame() {
     if (!data.again) {
       window.setTimeout(() => { toast({ text: `${data.reveal?.toast ?? `${LOCK[lock].title} 열림`} · 돋보기 +1` }); play('token'); }, 500);
       if (data.reveal?.grant?.length) window.setTimeout(() => collect(data.reveal!.grant!), 1300);
-      // side puzzles in the study hand their card over at once (the phone's apps collect when a screen is shown)
-      if (lock === 'laptop' || lock === 'proof99') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
+      // side puzzles in the study and the 유서 감정 hand their card over at once (the phone's apps collect when a screen is shown)
+      if (lock === 'laptop' || lock === 'proof99' || lock === 'forgery') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
       if (lock === 'lockbox') window.setTimeout(() => { closeLayer('zoom'); setTab('phone'); }, 1500);
     }
     return 'open';
@@ -239,10 +241,12 @@ export default function MissingStudyGame() {
 
   // ── Hints ────────────────────────────────────────────────────────────────────────────────────────────────────
   const wallet = useWallet(!!user && !!st?.member);
+  const decisive = !!st?.deductions.some((c) => c.id === DECISIVE);
   const hintTargets = useMemo<HintTarget[]>(() => {
     const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r))).sort((a, b) => Number(!!a.optional) - Number(!!b.optional)).map((l) => l.id as HintTarget);
+    if (solved.has('forgery') && !decisive) open.unshift('decisive');
     return solved.has('phone') ? [...open, 'report'] : open;
-  }, [solved]);
+  }, [solved, decisive]);
   const openHint = useCallback((t?: HintTarget) => { setHintError(null); setHintFor(t ?? hintTargets[0] ?? 'report'); openLayer('hint'); }, [hintTargets, openLayer]);
   const buyHint = async (tier: number, pay: 'token' | 'piece') => {
     if (!st || !hintFor) return;
@@ -294,6 +298,8 @@ export default function MissingStudyGame() {
     if (!solved.has('phone')) return '휴대폰 잠금 패턴을 푸세요';
     const left = phoneLocks.filter((l) => !solved.has(l));
     if (left.length) return `휴대폰 속 잠긴 곳을 여세요 (${4 - left.length}/4)`;
+    if (!solved.has('forgery')) return '결정적 증거를 찾으세요 · 그 유서, 정말 작가가 썼을까';
+    if (!decisive) return '결정적 증거를 찾으세요 · 유서를 쓴 손은 누구의 것인가';
     return '범인을 밝혀 신고하세요';
   })();
   // The clock on screen: the server's active time + penalties, ticking locally between syncs; never runs backwards.
@@ -383,6 +389,7 @@ export default function MissingStudyGame() {
       {zoom && st && <Zoom id={zoom.id} origin={zoom.origin} onClose={() => closeLayer('zoom')} collect={collect} found={found} foundIds={st.found} solved={solved as Set<string>}
         tryLock={(l, c) => tryLock(l, c)} wrongs={(l) => st.wrongs[l] ?? 0} onHint={(t) => openHint(t)} reveals={st.reveals} />}
       {viewer && <ClueViewer clue={viewer} titleOf={(id) => registry.get(id)?.title ?? id} no={save.clues.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => closeLayer('clue')}
+        extra={viewer.id === 'fake-note' && solved.has('phone') && st && !st.finished ? <ForgeryPanel solved={solved.has('forgery')} wrongs={st.wrongs.forgery ?? 0} onSubmit={(c) => tryLock('forgery', c)} onHint={() => openHint('forgery')} /> : undefined}
         onPin={(who: CharId | null) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={hintTargets.includes(hintFor) ? hintTargets : [hintFor, ...hintTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={!!user && st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => closeLayer('hint')} />}

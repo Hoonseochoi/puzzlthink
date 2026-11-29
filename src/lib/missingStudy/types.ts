@@ -155,8 +155,9 @@ export type Reveal = {
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99';
-export type HintTarget = LockId | 'report';
+export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery';
+/** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
+export type HintTarget = LockId | 'report' | 'decisive';
 
 export type LockSpec = {
   id: LockId;

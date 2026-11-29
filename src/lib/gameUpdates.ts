@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/29', icon: Sparkles,
+        ko: { title: '용의자마다 동기가 생기고, 결정적 증거 단계가 추가됐어요', desc: '네 용의자 모두에게 의심할 만한 동기와 흔들리는 알리바이가 생겼어요. 이제 정황만으로는 범인을 못 박아요. 후반의 결정적 증거를 찾아 신고에 내야 진짜 결말에 닿아요.' },
+        en: { title: 'Every suspect has a motive now, plus a decisive-evidence stage', desc: 'All four suspects now have a motive and an alibi that looks shaky. Circumstantial cards are no longer enough: find the decisive evidence late in the case and present it in your report to reach the true ending.' },
+      },
+      {
         date: '11/29', icon: Wrench,
         ko: { title: '단서·증거를 닫아도 「나가시겠어요?」가 뜨지 않아요', desc: '증거 카드, 단서, 확대 화면, 앱을 닫기 버튼으로 닫으면 게임에서 나가려는 것으로 잘못 알아듣던 문제를 고쳤어요. 뒤로 가기는 지금처럼 맨 위 창부터 닫아요.' },
         en: { title: 'Closing clues no longer asks if you want to leave', desc: 'Closing an evidence card, clue, close-up or app with its close button was mistaken for leaving the game. Fixed; system back still closes the top window first.' },

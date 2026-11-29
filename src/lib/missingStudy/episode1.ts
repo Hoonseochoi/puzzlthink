@@ -11,9 +11,9 @@ export const EPISODE: Episode = {
   characters: [
     { id: 'doha', name: '윤도하', role: '퍼즐 작가', age: 68, color: '#e0a43a', suspect: false, blurb: '『마지막 퍼즐』 출간 사흘 전에 사라졌다. 뭐든 적어 두는 사람.' },
     { id: 'yunhee', name: '한윤희', role: '작가의 아내 (작고)', color: '#4aa3c8', suspect: false, blurb: '3년 전 세상을 떠났다. 바다와 고래 이야기를 좋아했다.' },
-    { id: 'jaemin', name: '윤재민', role: '조카', age: 34, color: '#8a9a3e', suspect: true, blurb: '빚이 있다. 그날 밤 23시에 서재에 왔다가 택시로 돌아갔다.' },
+    { id: 'jaemin', name: '윤재민', role: '조카', age: 34, color: '#8a9a3e', suspect: true, blurb: '빚에 쫓긴다. 그날 밤 23시에 서재에 왔다가 택시로 돌아갔다.' },
     { id: 'mikyung', name: '서미경', role: '편집장', age: 52, color: '#d0473f', suspect: true, blurb: '원고에 집착한다. 계약 문제로 작가와 다퉜다.' },
-    { id: 'haneul', name: '강하늘', role: '제자', age: 29, color: '#5b9bf0', suspect: true, blurb: '퍼즐을 함께 만들었지만 이름이 실린 적은 없다.' },
+    { id: 'haneul', name: '강하늘', role: '제자', age: 29, color: '#5b9bf0', suspect: true, blurb: '퍼즐을 함께 만들었지만 이름이 실린 적은 없다. 서재 여벌 열쇠를 가졌다.' },
     { id: 'no', name: '노 씨', role: '관리인', age: 61, color: '#9a8f7c', suspect: true, blurb: '6년째 집을 돌본다. "6시에 산책 나가시는 걸 봤다"고 처음 신고했다.' },
   ],
   letter: {
@@ -21,11 +21,11 @@ export const EPISODE: Episode = {
     from: '윤도하',
     // The first syllables of the lines spell the answer to the optional cipher lock 'warning' (kept in the secret file).
     body: [
-      '노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
-      '씨앗처럼 작은 퍼즐 하나가 당신에게 닿기를 바랍니다.',
-      '조용히 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
-      '심심풀이로 시작한 우리 퍼즐처럼, 당신이라면 열 수 있을 겁니다.',
-      '해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
+      '산 너머 노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
+      '책을 끝낼 때마다 당신에게 퍼즐 하나를 먼저 보내곤 했지요.',
+      '은밀한 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
+      '거창한 자물쇠는 아니니, 당신이라면 열 수 있을 겁니다.',
+      '짓궂게도 해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
     ],
     ps: '',
   },
@@ -51,6 +51,8 @@ export const EPISODE: Episode = {
     { id: 'laptop', kind: 'digits', length: 4, title: '작가의 노트북', prompt: '노트북 암호 · 네 자리', requires: ['door'], puzzle: true, optional: true },
     { id: 'proof99', kind: 'digits', length: 4, title: '교정지 99번', prompt: '답 · 네 자리', requires: ['door'], puzzle: true, optional: true },
     { id: 'warning', kind: 'word', title: '잠긴 메모 「독자에게」', prompt: '암호 · 다섯 글자', placeholder: '암호', requires: ['phone'], optional: true },
+    // 결정적 증거, step 1 (on the 유서 card once the phone is open). Step 2 is a deduction; the report's 범인 needs it.
+    { id: 'forgery', kind: 'word', title: '유서 감정', prompt: '작가라면 틀리지 않았을 두 낱말 · 유서에 적힌 그대로', placeholder: '두 낱말', requires: ['phone'] },
   ],
   clues: [
     {
@@ -65,9 +67,9 @@ export const EPISODE: Episode = {
       lines: ['액자 아래 글씨: "윤희와 — 1981년 여름"', '책 표지에 고래 그림.'],
     },
     {
-      id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha', 'no'], meta: '서재 벽',
-      summary: '11/14에 "은행 10시 — 노 씨와". 11/17은 출간일.',
-      rows: [['11/03', '윤희 기일'], ['11/14', '은행 10시 — 노 씨와'], ['11/17', '『마지막 퍼즐』 출간']],
+      id: 'calendar', kind: 'calendar', title: '벽걸이 달력 (11월)', about: ['doha'], meta: '서재 벽',
+      summary: '11/14에 "은행 10시". 11/17은 출간일.',
+      rows: [['11/03', '윤희 기일'], ['11/14', '은행 10시'], ['11/17', '『마지막 퍼즐』 출간']],
     },
     {
       id: 'coat-left', kind: 'object', title: '두고 간 겨울 코트', about: ['doha'], meta: '서재 문 옆',
@@ -77,7 +79,7 @@ export const EPISODE: Episode = {
     {
       id: 'fake-note', kind: 'letter', title: '봉인된 유서', about: ['doha', 'jaemin'], meta: '코트 안주머니 · 봉투',
       summary: '"윤희의 바다로 간다." 11월 14일 새벽의 날짜.',
-      lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '그녀 없는 바다를 더는 견딜 수 없다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
+      lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '몇일을 생각했다. 그녀 없는 바다를 더는 견딜 수 없게 됬다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
       moment: '유서…? 그는 스스로 떠난 것일까.',
     },
     {
@@ -86,9 +88,9 @@ export const EPISODE: Episode = {
       rows: [['6/11', '♥ 결혼 45주년']],
     },
     {
-      id: 'key-hook', kind: 'object', title: '빈 열쇠 고리', about: ['no'], meta: '서재 문 옆',
-      summary: '"차 키 — 노 씨 보관" 고리만 비어 있다.',
-      lines: ['현관 · 창고 · 차.', '차 키 자리에는 작가의 글씨로 "노 씨 보관".', '고래 모양 나무 열쇠고리를 걸던 자국이 남아 있다.'],
+      id: 'key-hook', kind: 'object', title: '빈 열쇠 고리', about: ['doha'], meta: '서재 문 옆',
+      summary: '차 키 고리만 비어 있다.',
+      lines: ['현관 · 창고 · 차.', '차 키 고리만 비어 있다. 그날 밤 서재에 들어온 사람이라면 누구든 집어 갈 수 있었다.', '고래 모양 나무 열쇠고리를 걸던 자국이 남아 있다.'],
     },
     {
       id: 'caretaker-log', kind: 'log', title: '관리 일지', about: ['no', 'doha'], meta: '노 씨 작성',
@@ -98,7 +100,7 @@ export const EPISODE: Episode = {
     {
       id: 'proof', kind: 'object', title: '『마지막 퍼즐』 교정지', about: ['doha', 'mikyung', 'haneul'], meta: '책상 위',
       summary: '마지막 문제 칸이 비어 있다. "마지막 문제는 아직."',
-      lines: ['100번 문제 자리에 작가의 메모: "마지막 문제는 아직 비워 둠."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
+      lines: ['100번 문제 자리에 작가의 메모: "99번까지 다 됐다. 마지막 문제는 며칠 더 비워 둠."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
     },
     {
       id: 'forced-drawer', kind: 'object', title: '부서진 서랍', about: ['jaemin'], meta: '책상 서랍',
