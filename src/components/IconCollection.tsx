@@ -205,7 +205,7 @@ export default function IconCollection() {
         </section>
 
         {/* 퍼즐 크라임 EP.1: clear and grades granted as a run finishes, the ranking places by refresh_ms_tops
-            (20271215500000_missing_study_rewards.sql, 20271215800000_missing_study_icon_set.sql) */}
+            (20271215500000_missing_study_rewards.sql, 20271215900000_missing_study_icon_set.sql) */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#e0a43a]/40 bg-[radial-gradient(ellipse_at_50%_0%,#3a2716,#140f0b_72%)] p-5 text-[#f3e7d0] sm:p-6">
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e0a43a]/20 blur-3xl" />
           <h2 className="relative flex items-center gap-2 text-lg font-black"><Search size={18} className="text-[#ffd98a]" />{t('crimeTitle')}</h2>

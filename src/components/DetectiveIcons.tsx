@@ -1,6 +1,6 @@
 /**
  * 퍼즐 크라임 EP.1 profile icons, all granted on the server (20271215500000_missing_study_rewards.sql,
- * 20271215800000_missing_study_icon_set.sql). One visual language: the detective stone (a PieceStone body with eyes)
+ * 20271215900000_missing_study_icon_set.sql). One visual language: the detective stone (a PieceStone body with eyes)
  * in noir sepia, red string and evidence-file props, its finery and metal rising with the tier.
  *
  * 사건 (any run, replays count)

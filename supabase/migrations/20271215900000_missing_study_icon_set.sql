@@ -30,7 +30,7 @@
 -- Order: after 20271215500000_missing_study_rewards.sql. Deploy the browser code first or together: older pages draw
 -- the new ids as a plain stone. Idempotent. Backfills members whose finished runs already qualify. Rollback at the end.
 -- Apply by hand:
---   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20271215800000_missing_study_icon_set.sql
+--   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20271215900000_missing_study_icon_set.sql
 
 begin;
 
