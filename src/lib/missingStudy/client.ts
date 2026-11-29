@@ -19,6 +19,28 @@ export type MsResult = {
   answers: { nature: Nature; culprit: string | null; motive: string | null; place: string | null; drawer: string | null };
   script: Ending;
   bonus_script: Ending['bonus'] | null;
+  /** 20271215500000_missing_study_rewards.sql: older servers leave these out. */
+  grade?: MsGrade;
+  collection?: MsCollection;
+  /** this run is the first time this member reached its ending */
+  first_ending?: boolean;
+  /** the 퍼즐 크라임 icons (pc-true, pc-s) the member now holds */
+  icons?: string[];
+};
+export type Grade = 'S' | 'A' | 'B' | 'C';
+/** What a run lacked for the next grade, worded by the browser (see GRADE_NEED in Panels). */
+export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75';
+export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[] };
+/** The five ending slots; an unseen one carries only its END label. */
+export type EndingSlot = { id: EndingId | null; sub: string; title: string | null; seen: boolean; bonus: boolean };
+export type MsCollection = { seen: number; total: number; slots: EndingSlot[] };
+export type MsRecords = {
+  member: boolean;
+  collection: MsCollection | null;
+  runs: number;
+  best: { grade: Grade; score: number; time_ms: number; ending: EndingId } | null;
+  first: { grade: Grade; score: number; time_ms: number; rank: number } | null;
+  icons: string[];
 };
 export type MsState = {
   run: string;
@@ -51,7 +73,7 @@ export type MsState = {
 };
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
-export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean };
+export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
 
 /** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
 export async function puzzleCrimeOpen(): Promise<boolean | null> {
@@ -93,6 +115,7 @@ export const msEvent = (run: string, event: string, late: boolean) => call<Event
 export type PeekResult = { ok: boolean; error?: 'run' | 'done' | 'card' | 'tokens' | 'signin' | 'funds'; peeks: string[]; tokens: number; pieces?: number | null };
 export const msPeek = (run: string, clue: string | null, pay: 'token' | 'piece' = 'token') => call<PeekResult>('ms_peek', { p_run: run, p_clue: clue, p_pay: pay });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
+export const msRecords = (episode: string) => call<MsRecords>('ms_records', { p_episode: episode });
 
 // ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────
 
