@@ -263,7 +263,7 @@ declare me uuid := auth.uid();
 begin
   if length(btrim(coalesce(p_message, ''))) < 5 then return false; end if;
   if me is not null then
-    if not public.rate_ok('bug:u:' || me, 5, interval '1 hour') or not public.rate_ok('bug_day:u:' || me, 20, interval '1 day') then
+    if not public.rate_ok('bug:u:' || me, 10, interval '1 hour') or not public.rate_ok('bug_day:u:' || me, 30, interval '1 day') then
       raise exception 'rate_limited';
     end if;
     if (select count(*) from public.bug_reports where created_at > now() - interval '1 minute' and user_id is not null) >= 20 then return false; end if;
