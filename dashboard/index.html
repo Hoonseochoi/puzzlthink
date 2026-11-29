@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0f1112">
+<title>PUZZLTHINK 지표</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="top">
+    <p class="kicker">PUZZLTHINK STATS</p>
+    <h1>지표 대시보드</h1>
+    <p class="sub" id="asof">불러오는 중…</p>
+  </header>
+
+  <nav class="filters" aria-label="기간">
+    <div class="seg" role="radiogroup" aria-label="기간 선택">
+      <button type="button" role="radio" data-range="30" aria-checked="true">30일</button>
+      <button type="button" role="radio" data-range="90" aria-checked="false">90일</button>
+      <button type="button" role="radio" data-range="all" aria-checked="false">전체</button>
+    </div>
+    <span class="range-note" id="range-note"></span>
+  </nav>
+
+  <main id="app">
+    <section class="card insights" id="insights" aria-labelledby="h-ins">
+      <h2 id="h-ins">인사이트</h2>
+      <p class="desc">어제(마지막으로 끝난 날) 기준 자동 분석이에요. 지난 28일 대비 이상치, 주간 변화, 크게 움직인 게임·유입·검색어.</p>
+      <ul id="insight-list"></ul>
+    </section>
+
+    <div class="tiles" id="tiles"></div>
+
+    <h2 class="group">방문과 활동</h2>
+    <div class="grid" id="trends"></div>
+
+    <h2 class="group">유입</h2>
+    <section class="card"><h3>유입 채널 (GA 세션)</h3><p class="desc">날짜별 세션을 채널로 나눠 쌓았어요.</p><div id="channels"></div></section>
+    <section class="card"><h3>소스 / 매체 TOP 10</h3><p class="desc">선택한 기간 세션 합계. 변화는 바로 앞의 같은 길이 기간 대비.</p><div id="sources"></div></section>
+    <section class="card"><h3>방문을 시작한 페이지 (랜딩)</h3><p class="desc">세션 기준. 방 번호는 <code>:id</code>로 묶었어요.</p><div id="landing"></div></section>
+    <div class="grid two">
+      <section class="card"><h3>국가 (GA 사용자)</h3><div id="countries"></div></section>
+      <section class="card"><h3>기기 (GA 사용자)</h3><div id="devices"></div></section>
+    </div>
+
+    <h2 class="group">구글 검색</h2>
+    <p class="group-desc">서치 콘솔은 2–3일 늦게 확정돼요. 최근 이틀은 아직 채워지는 중이라 흐리게 표시해요.</p>
+    <div class="grid" id="search-trends"></div>
+    <section class="card"><h3>검색어 TOP 20</h3><p class="desc" id="q-desc"></p><div id="queries"></div></section>
+    <section class="card"><h3>검색으로 들어온 페이지 TOP 10</h3><div id="pages"></div></section>
+
+    <h2 class="group">게임</h2>
+    <section class="card"><h3>게임별 플레이</h3><p class="desc">선택한 기간 판 수 (AI·사람·혼자 합계). 변화는 앞의 같은 길이 기간 대비.</p><div id="games"></div></section>
+    <section class="card"><h3>AI 대전 · 사람 대전 · 혼자</h3><p class="desc">날짜별 판 수. 사람 대전 = 친구 방 + 오픈 대전.</p><div id="modes"></div></section>
+    <section class="card"><h3>오픈 대전 · 친구 방</h3><p class="desc">로그인한 플레이어의 사람 대전 기록 (게임 결과 기준).</p><div id="rooms"></div></section>
+
+    <h2 class="group">가입과 리텐션</h2>
+    <section class="card"><h3>가입 퍼널</h3><p class="desc">선택한 기간에 가입한 회원이 어디까지 갔는지. 방문자는 같은 기간 일별 방문자 합계예요.</p><div id="funnel"></div></section>
+    <section class="card"><h3>가입 경로</h3><p class="desc">어느 로그인 버튼으로 가입했는지 (추적을 시작한 뒤 가입자만).</p><div id="signup-sources"></div></section>
+    <section class="card"><h3>리텐션 코호트</h3><p class="desc">가입한 날(행)별로 며칠 뒤(열)에 다시 활동한 비율. 아직 오지 않은 날은 비워 뒀어요.</p><div id="cohorts"></div></section>
+
+    <h2 class="group">언제 오나</h2>
+    <section class="card"><h3>요일 × 시간</h3><p class="desc" id="hours-desc"></p><div id="hours"></div></section>
+
+    <h2 class="group">피스 경제 · 도전 맵 · 커뮤니티</h2>
+    <section class="card"><h3>피스 경쟁전 (주별)</h3><p class="desc">주 = 수요일 00시(KST)부터. 획득 = 하드 AI 승리(게임당 상한) + 보상, 순 = 획득 − 이번 주 피스로 쓴 양.</p><div id="piece-weeks"></div></section>
+    <div class="grid" id="piece-trends"></div>
+    <section class="card"><h3>도전 맵 도전 (게임별)</h3><p class="desc">슬리더링크·논리 퍼즐 도전 맵과 명제 바둑 일일 도전. 새 맵 + 기록 깨기 합계.</p><div id="challenge"></div></section>
+    <div class="grid" id="community"></div>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+  <div id="tip" role="tooltip"></div>
+</div>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
