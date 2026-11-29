@@ -1,6 +1,5 @@
 // 퍼즐 크라임 EP.1 trailer: the 21 s vertical ad, at the top of /puzzle-crime and the EP.1 page. Plays on tap (with
 // controls), loads only its poster and metadata until then. Silent: the cut has no sound.
-import { Lock } from 'lucide-react';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
 import TrailerVideo from './TrailerVideo';
 import { SITE_URL } from '@/lib/seo';
@@ -37,10 +36,10 @@ export default function Trailer({ locale, source, className = '' }: { locale: st
           <span className="rounded-[5px] bg-[#d0473f] px-1.5 py-[3px] font-mono text-[9.5px] font-black tracking-[0.16em] text-white">TRAILER</span>
           {en ? 'Puzzle Crime EP.1' : '퍼즐 크라임 EP.1 트레일러'}
         </h2>
-        {/* the game itself is still locked (supporters-first playtest): the trailer is for everyone */}
-        <span className="flex items-center gap-1 rounded-full bg-[#ffb547]/15 px-2 py-[3px] font-mono text-[9.5px] font-black tracking-[0.1em] text-[#ffb547] ring-1 ring-[#ffb547]/40"><Lock size={10} strokeWidth={2.8} />OPEN SOON</span>
+        {/* open to every member since 11/29 */}
+        <span className="flex items-center gap-1 rounded-full bg-[#3fd67a]/15 px-2 py-[3px] font-mono text-[9.5px] font-black tracking-[0.1em] text-[#7dffc0] ring-1 ring-[#3fd67a]/40"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3fd67a] motion-reduce:animate-none" />NOW OPEN</span>
       </div>
-      <p className="mx-auto mt-1 max-w-[420px] text-[11px] font-bold text-white/45">{en ? '22 s · no sound · the game opens to everyone soon' : '22초 · 소리 없음 · 게임은 곧 모두에게 열려요'}</p>
+      <p className="mx-auto mt-1 max-w-[420px] text-[11px] font-bold text-white/45">{en ? '22 s · no sound · free for every member' : '22초 · 소리 없음 · 회원이면 누구나 무료로 플레이'}</p>
       <div className="mx-auto mt-3 w-full max-w-[340px] overflow-hidden rounded-[22px] bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] ring-1 ring-white/10">
         <TrailerVideo src={TRAILER.src} poster={TRAILER.poster} source={source} label={en ? 'Puzzle Crime EP.1 trailer' : '퍼즐 크라임 EP.1 트레일러 영상'} />
       </div>

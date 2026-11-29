@@ -6155,12 +6155,12 @@
     "ruleC": "Any other ending"
   },
   "PuzzleCrime": {
-    "badge": "Supporters first",
-    "title": "Puzzle Crime EP.1 is in testing: supporters play first",
-    "body": "It is still being playtested, so for now only supporters and the maker can play. It opens to everyone soon. Support the server costs (₩3,000) and leave a support confirmation below; once it is checked, the game opens for you within a day.",
-    "signedOut": "Already a supporter? Sign in with that nickname.",
-    "signIn": "Sign in",
-    "bar": "Testing · supporters first · details"
+    "badge": "Free for members",
+    "title": "Sign in to play Puzzle Crime EP.1",
+    "body": "Sign in with Google once and any member plays for free. Your progress, detective grade, endings and the detective icon stay with your account.",
+    "signedOut": "Start with your Google account.",
+    "signIn": "Sign in and play",
+    "bar": "Sign in and play free"
   },
   "MissingStudy": {
     "metaTitle": "The Missing Puzzle Maker's Study · Puzzle Crime EP.1 — a free phone-clue mystery escape game | PUZZLTHINK ORIGINAL",
@@ -9131,8 +9131,8 @@
       "agoHour": "{n}h ago",
       "agoDay": "{n}d ago",
       "evCrimeTitle": "Puzzle Crime: a new kind of mystery puzzle",
-    "evCrimeSub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 trailer out now!",
-    "evCrimeCta": "Watch the trailer »",
+    "evCrimeSub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 is now free for members!",
+    "evCrimeCta": "Play now »",
     "evHellTitle": "AI Hell Mode",
       "evHellSub": "1 very-hard win = 1 black piece",
       "evHellCta": "Try it",

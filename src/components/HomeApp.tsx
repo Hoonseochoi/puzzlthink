@@ -9,7 +9,7 @@
 import { countPromo } from '@/lib/promoEvents';
 import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Crown, Flame, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, Lock } from 'lucide-react';
+import { ChevronRight, Crown, Flame, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { GAMES, type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
@@ -259,13 +259,13 @@ export function useHomeEvents(races: Races) {
   const [week] = useState(() => piecePeriodOf()); // 피스 경쟁전 runs every week now
 
   const events = [
-    // 퍼즐 크라임 teaser (owner 11/29): first, ahead of 헬모드, while EP.1 is in its supporters-first playtest.
-    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · OPEN SOON', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: 'trailer',
+    // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Open to every member since 11/29.
+    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
         <img src="/puzzle-crime/trailer-ep1-poster.jpg" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-        <span className="absolute inset-0 flex items-center justify-center bg-black/35"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Lock size={15} strokeWidth={2.6} /></span></span>
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#ffb547] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#17201e]"><Lock size={8} strokeWidth={3} />OPEN SOON</span>
+        <span className="absolute inset-0 flex items-center justify-center bg-black/25"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Play size={14} strokeWidth={2.6} className="ml-0.5 fill-current" /></span></span>
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#3fd67a] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#06251a]">NOW OPEN</span>
       </span> },
     { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle'), sub: th('evHellSub'), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined, side: <RacePodium rows={races.black} icon={(p) => `h1-${p}`} accent="#ff8ea0" /> },
     { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition', side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },

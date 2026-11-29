@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Sparkles,
+        ko: { title: '회원 무료 공개!', desc: '후원자 먼저 공개를 마치고, 이제 로그인한 회원이면 누구나 무료로 플레이할 수 있어요. 친구에게 카카오톡으로 공유해 함께 도전해 보세요.' },
+        en: { title: 'Now free for every member!', desc: 'The supporters-first playtest is over: any signed-in member can play for free now. Share it with friends on KakaoTalk and take the case together.' },
+      },
+      {
         date: '11/30', icon: Trophy,
         ko: { title: '탐정 등급 · 엔딩 컬렉션 · 명탐정 아이콘', desc: '사건을 마치면 S·A·B·C 탐정 등급이 매겨져요. 결말, 힌트와 엿보기, 오답, 걸린 시간으로 정해지고 다음 등급까지 무엇이 모자랐는지도 알려 줘요. 다섯 가지 엔딩 중 본 엔딩은 컬렉션에 모이고, 처음부터 다시 해도 남아요. TRUE END를 보면 「명탐정」 프로필 아이콘을, 첫 플레이에서 S등급이면 금빛 「명탐정 · S」를 받아요. 랭킹에도 등급과 시간이 함께 보여요.' },
         en: { title: 'Detective grades, an ending collection and a detective icon', desc: 'Every finished case now gets a detective grade from S to C, set by the ending, hints and peeks, wrong codes and time, with what you lacked for the next grade. The five endings you have seen gather in a collection that stays when you start over. Reaching the TRUE END earns the Great Detective profile icon, and an S on your first run earns the gold one. The ranking shows grades and times too.' },

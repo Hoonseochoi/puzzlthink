@@ -59,7 +59,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: '사라진 퍼즐 작가의 서재는 얼마나 걸리나요?', a: '한 편 30~40분이에요. 중간에 나가도 자동 저장되어 이어 할 수 있어요.' },
-      { q: '로그인해야 하나요?', a: '지금은 후원자 먼저 공개 중이라 후원자 계정으로 로그인해야 플레이할 수 있어요. 모두에게 열리면 로그인 없이도 끝까지 할 수 있고, 진행은 이 기기에 저장돼요. 로그인하면 다른 기기에서 이어 하고 랭킹에 올라가요.' },
+      { q: '로그인해야 하나요?', a: '네, 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록과 탐정 등급, 엔딩 수집이 계정에 남아 다른 기기에서도 이어 할 수 있어요.' },
       { q: '퍼즐이 어렵나요?', a: '슬리더링크 7×7 점, 노노그램 8×8, 컬러 잇기 6×6으로 모두 쉬운 크기예요. 막히면 돋보기 힌트로 단계별 도움을 받을 수 있어요.' },
       { q: '결말은 몇 개인가요?', a: '다섯 가지예요. 진짜 결말 「마지막 퍼즐」과 「늦은 구조」, 그리고 잘못된 추리가 부르는 세 가지 결말. 보너스 질문을 증거와 함께 맞히면 진짜 결말에 장면이 하나 더 있어요.' },
     ],
@@ -101,7 +101,7 @@ const guide: GameGuide = {
     ],
     faq: [
       { q: 'How long is it?', a: '30–40 minutes. It saves itself, so you can stop and come back.' },
-      { q: 'Do I need an account?', a: 'For now, yes: Puzzle Crime opens to supporters first, so you sign in with a supporter account. Once it opens to everyone you can play to the end without one; progress is kept on this device. Sign in to resume elsewhere and join the ranking.' },
+      { q: 'Do I need an account?', a: 'Yes: sign in with Google once and any member plays for free. Your progress, detective grade and endings stay with your account, so you can carry on from another device.' },
       { q: 'How many endings are there?', a: 'Five: the true ending "The Last Puzzle", "A Late Rescue", and three that a wrong deduction leads to.' },
     ],
     cta: { title: 'A letter is waiting at the study door', body: 'Open it and step inside.', button: "Start The Missing Puzzle Maker's Study" },

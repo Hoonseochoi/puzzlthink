@@ -1,7 +1,7 @@
 // /puzzle-crime: the series page of 퍼즐 크라임, PUZZLTHINK ORIGINAL's mobile-web escape / deduction games.
 // The page is for search ("크라임씬 게임", "크라임씬 해보기", "방탈출 게임", "추리 게임", "모바일 방탈출", "언록 같은 게임"):
 // it says plainly that the series is inspired by shows and games like 크라임씬 and Unlock!, and that it is an unofficial, original game.
-// All text is server HTML; only the play button asks the database whether this visitor may play yet (후원자 먼저 공개).
+// All text is server HTML; only the play button asks the database whether this visitor may play (members, since 11/29).
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { ChevronRight, Fingerprint, Heart, Puzzle, Search, Smartphone, Target } from 'lucide-react';
@@ -37,9 +37,9 @@ const COPY = {
     ],
     casesTitle: '사건 파일',
     casesLead: '에피소드마다 다른 사건, 다른 용의자. 한 편씩 따로 즐길 수 있어요.',
-    gateTitle: '플레이 디버깅 중 · 후원자 먼저 공개',
-    support: '후원하고 먼저 플레이',
-    gateBody: '지금은 제작자가 직접 플레이하며 디버깅하는 테스트 기간이라, 첫 사건은 PUZZLTHINK 후원자에게 먼저 열려 있어요. 제작자가 직접 끝까지 풀어 보고 다듬은 뒤 모두에게 무료로 공개할게요. 사건 소개와 공략은 지금도 누구나 볼 수 있어요.',
+    gateTitle: '지금 회원 무료 공개',
+    support: '개발자 응원하기',
+    gateBody: '제작자가 끝까지 풀어 보고 다듬어서 이제 모두에게 열었어요. 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있고, 진행 기록과 탐정 등급, 엔딩 수집이 계정에 남아요. 재밌게 하셨다면 개발자를 응원해 주세요.',
     likeTitle: '이런 분께 잘 맞아요',
     like: [
       '크라임씬을 보며 "나도 해보고 싶다" 했던 분: 혼자서 크라임씬 해보기',
@@ -54,7 +54,7 @@ const COPY = {
       { q: '언록(Unlock!) 같은 방탈출 게임인가요?', a: '단서를 조합해 자물쇠와 비밀번호를 푸는 흐름은 언록 같은 방탈출 카드게임에서 영감을 받았어요. 카드 대신 휴대폰 화면 속 서재와 휴대폰을 직접 눌러 조사해요.' },
       { q: '얼마나 걸리고, 돈이 드나요?', a: '한 편에 30~40분이고 무료예요. 진행은 자동으로 저장돼서 중간에 나갔다가 이어 할 수 있어요.' },
       { q: '앱을 설치해야 하나요?', a: '아니요. 휴대폰·태블릿·PC 브라우저에서 바로 열려요. 화면은 휴대폰 세로에 맞춰 만들었어요.' },
-      { q: '왜 후원자에게 먼저 공개하나요?', a: '새 에피소드는 후원자에게 먼저 열어 함께 다듬은 뒤 모두에게 무료로 공개해요. 후원은 1인 개발자의 서버비에 쓰여요.' },
+      { q: '로그인해야 하나요?', a: '네, 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록, 탐정 등급, 엔딩 수집과 명탐정 아이콘이 계정에 남아요. 새 에피소드는 후원자에게 먼저 열릴 수 있어요.' },
       { q: '막히면 힌트가 있나요?', a: '돋보기 힌트로 다음에 볼 곳을 짚어 줘요. 답을 바로 알려 주지는 않아서, 스스로 풀었다는 손맛은 남아요.' },
     ],
     more: '다른 PUZZLTHINK ORIGINAL 게임', allGames: '모든 게임 설명 보기',
@@ -83,9 +83,9 @@ const COPY = {
     ],
     casesTitle: 'Case files',
     casesLead: 'Each episode is its own case with its own suspects. Play them in any order.',
-    gateTitle: 'Playtest in progress · supporters first',
-    support: 'Support and play first',
-    gateBody: 'The maker is still playtesting and debugging it, so the first case opens to PUZZLTHINK supporters first. Once the maker has played it through and polished it, it opens to everyone for free. The story and the guide are open to all already.',
+    gateTitle: 'Now free for members',
+    support: 'Cheer the dev',
+    gateBody: 'The maker has played it through and polished it, and it is now open to everyone. Sign in with Google once and any member plays for free; your progress, detective grade and endings stay with your account. If you enjoyed it, cheer the dev on.',
     likeTitle: 'You will like it if',
     like: [
       'you watched Crime Scene and wanted to solve one yourself',
@@ -100,7 +100,7 @@ const COPY = {
       { q: 'Is it an escape game like Unlock!?', a: 'Combining clues to open locks and passcodes is inspired by escape card games like Unlock!. Instead of cards, you tap through a study and a phone on your screen.' },
       { q: 'How long does it take, and is it free?', a: '30–40 minutes per episode, and free. Progress saves itself, so you can leave and come back.' },
       { q: 'Do I need to install anything?', a: 'No. It opens in any phone, tablet or PC browser, and is designed for a phone held upright.' },
-      { q: 'Why supporters first?', a: 'New episodes open to supporters first, get polished, then open to everyone for free. Support pays a solo developer’s server bill.' },
+      { q: 'Do I need to sign in?', a: 'Yes, sign in with Google once and any member plays for free. Your progress, detective grade, endings and the detective icon stay with your account. New episodes may open to supporters first.' },
       { q: 'Are there hints?', a: 'The magnifier points you to where to look next. It never gives the answer away, so the solve is still yours.' },
     ],
     more: 'More PUZZLTHINK ORIGINAL games', allGames: 'Every game explained',
@@ -219,7 +219,7 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           </div>
         </section>
 
-        {/* supporters first: why the button is locked */}
+        {/* open to members (11/29): how to play, and the support link */}
         <section id="supporters-first" className="relative mt-12 scroll-mt-20 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1b1206,#2a1a08)] p-5 ring-1 ring-[#e8c77a]/35">
           <SupporterFirstBadge locale={locale} />
           <h2 className="mt-3 text-[20px] font-black tracking-[-0.04em] text-[#ffe29a]">{c.gateTitle}</h2>

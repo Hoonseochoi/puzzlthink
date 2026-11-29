@@ -2,11 +2,11 @@
 
 // The one gated thing on the 퍼즐 크라임 pages: the play button. Everything else (story, how to play, FAQ) is plain server HTML,
 // so search engines and every visitor see the whole page.
-// 후원자 먼저 공개: the database decides with puzzle_crime_open() — true once the series is open to everyone, or when the caller is a
-// supporter (supporter_covers) or the site maker. Until that RPC exists (PGRST202) or on any error, the episode stays locked.
+// Who may play: the database decides with puzzle_crime_open(). Since 11/29 every signed-in member (open_to_members), and
+// supporters and the maker as before. Until that RPC exists (PGRST202) or on any error, the episode stays locked.
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { Heart, Lock, LogIn, Play } from 'lucide-react';
+import { LogIn, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { getSupabase } from '@/lib/supabase';
@@ -37,14 +37,14 @@ export function usePuzzleCrimeOpen(): Gate {
 const COPY = {
   ko: {
     play: (n: number) => `EP.${n} 사건 파일 열기`, checking: '확인 중…',
-    locked: '테스트 중 · 후원자 먼저 공개', lockedNote: '지금은 플레이 디버깅 중이라 후원자에게 먼저 열려 있어요. 다듬는 대로 모두에게 공개할게요.',
-    support: '후원하고 먼저 플레이', signIn: '이미 후원했다면 로그인', supporterWait: '후원하셨다면, 확인이 끝나는 대로 이 버튼이 열려요 (보통 하루 안).', why: '후원자 먼저 공개란?',
+    locked: '로그인하고 무료로 플레이', lockedNote: '구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록과 탐정 등급이 계정에 남아요.',
+    waitNote: '잠시 후 다시 열어 주세요. 계속 잠겨 있으면 게임 속 제보로 알려 주세요.',
     soon: '준비 중',
   },
   en: {
     play: (n: number) => `Open case file EP.${n}`, checking: 'Checking…',
-    locked: 'Testing · supporters first', lockedNote: 'It is still being playtested, so supporters get to play first. It opens to everyone once it is polished.',
-    support: 'Support and play first', signIn: 'Already a supporter? Sign in', supporterWait: 'Supported already? This button unlocks once that is confirmed (usually within a day).', why: 'What is supporters first?',
+    locked: 'Sign in and play free', lockedNote: 'Sign in with Google once and any member plays for free. Your progress and detective grade stay with your account.',
+    waitNote: 'Please try again in a moment. If it stays locked, tell us with the in-game report.',
     soon: 'Coming soon',
   },
 } as const;
@@ -67,30 +67,13 @@ export default function PuzzleCrimePlay({ episode, tone = 'hero' }: { episode: P
       </Link>
     );
   }
-  // a case-file card on the series page: the lock and a pointer to the explanation (the hero above carries the support flow)
-  if (!big) {
-    return (
-      <div>
-        <span className={`${btn} cursor-not-allowed bg-black/40 text-[#e8c77a] ring-1 ring-[#e8c77a]/45`} role="status"><Lock size={15} />{c.locked}</span>
-        <a href="#supporters-first" className="mt-2 block text-center text-[12px] font-bold text-white/50 underline-offset-2 hover:text-white/80 hover:underline">{c.why}</a>
-      </div>
-    );
-  }
+  // open to every signed-in member (11/29): a signed-out visitor signs in here, on the card or the hero
   return (
     <div>
-      <span className={`${btn} cursor-not-allowed bg-black/40 text-[#e8c77a] ring-1 ring-[#e8c77a]/45`} role="status"><Lock size={big ? 17 : 15} />{c.locked}</span>
-      <p className="mt-2 break-keep text-center text-[12px] font-bold leading-5 text-white/60">{user ? c.supporterWait : c.lockedNote}</p>
-      <div className={`mt-3 grid gap-2 ${user ? '' : 'sm:grid-cols-2'}`}>
-        {/* the site's own support flow (CTEE + 후원 확인 요청) lives on the icons page; hidden in the Play app like every support CTA */}
-        <Link data-play-hide="support" href={{ pathname: '/icons', hash: 'supporter' }} className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#ff6b4a] text-[13px] font-black text-white transition hover:bg-[#ff5530]">
-          <Heart size={14} fill="currentColor" />{c.support}
-        </Link>
-        {!user && (
-          <button type="button" onClick={signIn} className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-white/10 text-[13px] font-black text-white/85 ring-1 ring-white/15 transition hover:bg-white/15">
-            <LogIn size={14} />{c.signIn}
-          </button>
-        )}
-      </div>
+      <button type="button" onClick={() => signIn()} className={`${btn} bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] text-[#1b1206] shadow-[0_10px_30px_rgba(232,176,74,.35)] hover:brightness-105`}>
+        <LogIn size={big ? 18 : 15} />{c.locked}
+      </button>
+      {big && <p className="mt-2 break-keep text-center text-[12px] font-bold leading-5 text-white/60">{user ? c.waitNote : c.lockedNote}</p>}
     </div>
   );
 }
