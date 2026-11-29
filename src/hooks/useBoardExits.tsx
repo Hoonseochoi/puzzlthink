@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import FlagNotice, { type FlagFacts } from '@/components/FlagNotice';
 
 /** Leaving the board (another tab or app) for this long counts as an exit; EXIT_LIMIT exits void a timed challenge's record. */
 export const EXIT_MIN_MS = 2000;
@@ -60,8 +61,18 @@ export function BoardExitToast({ warn }: { warn: number | null }) {
   );
 }
 
-/** The rule, for a challenge's start screen; and the reason under a voided result. */
-export function BoardExitRule({ voided = false }: { voided?: boolean }) {
+/** The rule, for a challenge's start screen (a voided result shows VoidedNotice). */
+export function BoardExitRule() {
   const t = useTranslations('BoardExit');
-  return <p className={`mt-3 break-keep text-[11px] leading-5 ${voided ? 'font-bold text-[#ff8f8f]' : 'text-white/40'}`}>{voided ? t('voided', { n: EXIT_LIMIT }) : t('rule', { n: EXIT_LIMIT })}</p>;
+  return <p className="mt-3 break-keep text-[11px] leading-5 text-white/40">{t('rule', { n: EXIT_LIMIT })}</p>;
+}
+
+/**
+ * Under a result voided for leaving the board: the reason, with an appeal (a prefilled error report) in case it was a
+ * mistake. `game`: the bug-report id; `nameKey`: the game's name in Common; `facts`: what finds the run (mode, score).
+ */
+export function VoidedNotice({ game, nameKey, facts }: { game: string; nameKey: string; facts: FlagFacts }) {
+  const t = useTranslations('BoardExit');
+  const tc = useTranslations('Common');
+  return <FlagNotice game={game} name={tc(nameKey)} reason="away" reasonText={t('voided', { n: EXIT_LIMIT })} facts={{ ...facts, flag: 'left_board' }} className="mb-4" />;
 }

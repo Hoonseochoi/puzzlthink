@@ -9,7 +9,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } from '@/components/ui/gameUi';
-import { BoardExitRule, BoardExitToast, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
+import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { CHALLENGE_MS, LEVELS, type Level, asLevel, type Block, type Stacks, type TowerRound, applyMove, createBlocks, dealStacks, generateRound, legalMove, roundPoints, solvedStack } from '@/lib/equationTower';
 import { reportGame } from '@/lib/stats';
 import { type Held, TargetCard, TowerStacks, moveOf } from './TowerParts';
@@ -167,7 +167,7 @@ export default function EquationTowerGame() {
 
           {phase === 'summary' && (
             <div className="mx-auto max-w-lg py-6">
-              {voided && <BoardExitRule voided />}
+              {voided && <VoidedNotice game="equation_tower" nameKey="equationTower" facts={{ mode: 'challenge', score }} />}
               <div className="text-center"><Trophy size={34} className="mx-auto text-[#ffcf3f]" /><p className={`${KICKER} mt-3`}>{c.timeUp}</p><h1 className="mt-1 text-3xl font-black">{c.summary(score)}</h1></div>
               <div className="mt-5 grid grid-cols-3 gap-2 text-center">
                 {[[c.statRounds, played.filter((p) => p.points > 0).length], [c.statPerfect, played.filter((p) => p.points === 3).length], [c.statSkipped, played.filter((p) => p.points === 0).length]].map(([label, value]) => (

@@ -1,4 +1,4 @@
-import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { BellRing, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -866,6 +866,20 @@ for (const key of ['hidden_word', 'hidden_word_plus']) GAME_UPDATES[key]?.items.
 for (const key of STONE_ICON_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...STONE_ICON_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// Games whose results the anti-cheat checks can leave uncounted (src/components/FlagNotice.tsx): the result now offers an appeal.
+const FLAG_APPEAL_NOTES: GameUpdate[] = [
+  {
+    date: '11/29', icon: ShieldCheck,
+    ko: { title: '기록 미인정이 오류라면 결과창에서 바로 제보할 수 있어요', desc: '치팅 감시 시스템에 걸려 기록이 인정되지 않았는데 직접 푸셨다면, 결과창의 「오류 제보하기」를 눌러 그대로 보내 주세요. 확인 후 기록을 돌려드려요.' },
+    en: { title: 'Record not counted by mistake? Report it right from the result', desc: 'If the anti-cheat check left your run uncounted but you played it yourself, tap "Report an error" on the result and send it. We\'ll check it and give the record back.' },
+  },
+];
+const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'starbattle', 'masyu', 'nonogram', 'proposition_go', 'gyulhap', 'hexagon', 'nemo_count', 'equation_signal', 'equation_tower'];
+for (const key of FLAG_APPEAL_GAMES) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.

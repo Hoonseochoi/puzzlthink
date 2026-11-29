@@ -6,6 +6,8 @@ import { Check, ChevronDown, Clock3, Crown, Eye, Flag, Loader2, PaintBucket, Rot
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
+import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
+import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RankMove from '@/components/RankMove';
 import Shards from '@/components/WallGoShards';
@@ -255,6 +257,11 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
 
   // 맵 뺏기: the holder's time runs out.
   const limitMs = mode === 'beat' ? run?.limit_ms ?? null : null;
+  // A clear the server did not count: flagged (too fast / left the board), or its replay of the moves did not reach
+  // the answer while inside the time limit. The result offers an appeal. No `flagged` = the offline fallback.
+  const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
+    : result.flagged ? (result.flag === 'away' ? 'away' : 'fast')
+    : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
   useEffect(() => {
@@ -309,7 +316,7 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
-        <BugReport /><LanguageSwitcher compact dark />
+        <GameUpdates game={game} /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>
 
@@ -425,9 +432,11 @@ export default function LogicGame({ game }: { game: LogicGameId }) {
                       <p className="flex items-center justify-center gap-2 text-2xl font-black"><Crown size={24} className="text-[#f2c14e]" />{mode === 'beat' ? t('tookTitle') : t('claimTitle')}</p>
                       <p className="mt-1 text-sm text-white/70">{t('clearLine', { time: formatClock(result.ms) })}{result.rival ? ` · ${t('tookFrom', { name: result.rival })}` : ''}</p>
                       {result.rank && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-(--accent)/15 px-3 py-1 text-xs font-black text-(--accent)"><Trophy size={12} />{t('rankLine', { rank: result.rank, total: result.total ?? 0, maps: result.maps ?? 0 })}</p>}
-                    </> : <>
+                    </> : flagReason ? <FlagNotice game={game} name={name} reason={flagReason}
+                      facts={{ mode: mode === 'beat' ? 'beat' : 'challenge', run: run?.run, board: run?.board ?? result.board, size: board ? `${board.size}x${board.size}` : null, ms: result.ms, limit_ms: run?.limit_ms, flag: result.flag }} />
+                    : <>
                       <p className="text-xl font-black text-white/85">{phase === 'failed' && mode === 'beat' ? t('beatFail') : t('failTitle')}</p>
-                      <p className="mt-1 text-xs text-white/50">{result.flagged ? t(result.flag === 'away' ? 'flagAway' : 'flagFast') : phase === 'gaveUp' ? t('gaveUpDesc') : t('failDesc')}</p>
+                      <p className="mt-1 text-xs text-white/50">{phase === 'gaveUp' ? t('gaveUpDesc') : t('failDesc')}</p>
                     </>}
                   <div className="mt-4 grid grid-cols-2 gap-2">
                     {mode === 'practice' ? <>
