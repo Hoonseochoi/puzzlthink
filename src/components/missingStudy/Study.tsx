@@ -237,7 +237,8 @@ function Coat(p: ZoomProps) {
     </Paper>;
   return <>
     <ZoomPic spot="coat" fallback={paper}>
-      {([[20, 61.5, 14, 6.5, '현관'], [37, 61.5, 18, 6.5, '창고'], [64.5, 61.5, 20, 6.5, '차 · 노 씨']] as const).map(([x, y, w, h, t]) => <span key={t} className="absolute flex items-center justify-center whitespace-nowrap text-center font-serif text-[10px] font-black leading-none tracking-tight text-[#3a2c22]" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` }}>{t}</span>)}
+      {/* the three paper tags in zoom-coat.webp (measured on the picture, in % of its box) */}
+      {([[20.4, 59.4, 13.2, 9.3, '현관'], [42.8, 59.4, 13.2, 9.3, '창고'], [65.1, 59.4, 13.2, 9.3, '차·노 씨']] as const).map(([x, y, w, h, t]) => <span key={t} className="absolute flex items-center justify-center whitespace-nowrap pt-[0.6%] text-center font-serif font-black leading-none tracking-tighter text-[#3a2c22]" style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%`, fontSize: t.length > 3 ? 'min(9px, 2.3vw)' : 'min(10.5px, 2.8vw)' }}>{t}</span>)}
     </ZoomPic>
     <div className="mt-3 rounded-2xl bg-[#2a1f18] p-3 ring-1 ring-white/10">
       <p className="px-1 pb-2 text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80">걸이 옆에 작가의 두꺼운 겨울 코트. 안주머니가 불룩하다.</p>
