@@ -2,7 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { ArrowRight, BookOpen, Check, Copy, Crown, KeyRound, Loader2, Lock, RotateCcw, Send, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Copy, Crown, KeyRound, Loader2, Lock, LogOut, RotateCcw, Send, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -17,7 +17,8 @@ import { startPartyMatch, useHiddenWordParty } from '@/hooks/useHiddenWordParty'
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { Link } from '@/i18n/routing';
 import { hwClean, isHwWord } from '@/lib/hiddenWord';
-import { HWP_CFG, HWP_MAX, type HwpRoom, type HwpTurn, hwpAnswer, hwpAnswered, hwpClaim, hwpGuessers, hwpHint, hwpHintsThisStage, hwpLock, hwpMine, hwpReveal, hwpSaveMine, hwpTaken, hwpUsed } from '@/lib/hiddenWordParty';
+import { HWP_CFG, HWP_MAX, type HwpRoom, type HwpTurn, hwpAnswer, hwpAnswered, hwpClaim, hwpGuessers, hwpHint, hwpHintsThisStage, hwpLive, hwpLock, hwpMine, hwpReveal, hwpSaveMine, hwpTaken, hwpUsed } from '@/lib/hiddenWordParty';
+import { OUT_NOTICE_MS, isOut } from '@/lib/roomLeave';
 import { reportGame } from '@/lib/stats';
 import { HWP_ACCENT, HWP_GOLD, type HwCopy, hwCopy, hwRootStyle } from './copy';
 import { EditionMark, Envelope, SimRow, WordCard } from './HiddenWordParts';
@@ -73,9 +74,11 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
 
   // Each player records the finished match once (friend matches are not ranked).
   useEffect(() => {
-    if (!state || state.phase !== 'finished' || mySeat === null || !state.players.includes(mySeat)) return;
-    const mine = state.scores[mySeat]; const best = Math.max(...state.players.map((s) => state.scores[s]));
-    const tops = state.players.filter((s) => state.scores[s] === best).length;
+    // a player who left mid-match records nothing (roomLeave)
+    if (!state || state.phase !== 'finished' || mySeat === null || !state.players.includes(mySeat) || isOut(state, mySeat)) return;
+    const live = hwpLive(state);
+    const mine = state.scores[mySeat]; const best = Math.max(...live.map((s) => state.scores[s]));
+    const tops = live.filter((s) => state.scores[s] === best).length;
     reportGame(`hidden_word_plus-party-${state.sid}`, 'hidden_word_plus', 'friend', mine < best ? 'loss' : tops > 1 ? 'draw' : 'win',
       { mode: 'party', score: mine, players: state.players.length });
   }, [state, mySeat]);
@@ -90,6 +93,9 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
   const copyLink = async () => { try { await navigator.clipboard.writeText(shareUrl); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } };
   const shareLink = async () => { if (navigator.share) { try { await navigator.share({ title: t.title, text: p.shareText, url: shareUrl }); return; } catch { /* cancelled */ } } void copyLink(); };
 
+  // someone left the match: one line for a few seconds (the presence "나갔어요" toast says who dropped; this says what happens)
+  const outEv = state?.outEvent && now - state.outEvent.at < OUT_NOTICE_MS ? state.outEvent : null;
+  const outLine = !outEv ? null : outEv.seat === mySeat ? p.outMe : outEv.turn ? p.outTurn(name(outEv.seat)) : p.outGone(name(outEv.seat));
   const notice = status === 'unconfigured' ? t.room.unconfigured : status === 'error' ? t.room.connectionError : !state && waitedLong ? t.room.roomNotFound : state && !me?.isHost && !hostOnline ? t.room.hostOffline : null;
   const seatedNow = state ? state.seats.filter((s, i) => s && i < state.capacity).length : 0;
 
@@ -101,6 +107,7 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
         <span className="hidden sm:contents"><GameUpdates game="hidden_word_plus" /><BugReport /><LanguageSwitcher compact dark /></span>
       </GameHeader>
       {notice && <div className="relative z-10 mx-auto mt-3 flex max-w-[640px] items-center gap-2 px-4 text-xs text-[#ffc2b5]"><WifiOff size={14} />{notice}</div>}
+      {outLine && <div role="status" className="relative z-10 mx-auto mt-3 flex max-w-[640px] items-center gap-2 px-4 text-xs font-bold text-[#ffd66b]"><LogOut size={14} />{outLine}</div>}
 
       <main className="relative z-10 mx-auto w-full max-w-[640px] px-3 pb-10 pt-3 sm:px-4 sm:pt-5">
         {!state ? (
@@ -188,8 +195,8 @@ function Scoreboard({ state, mySeat, name, p }: { state: HwpRoom; mySeat: number
       </div>
       <ul className={`mt-2 grid gap-1.5 ${state.players.length > 4 ? 'grid-cols-3' : 'grid-cols-2 min-[420px]:grid-cols-3'}`}>
         {state.players.map((seat) => (
-          <li key={seat} className={`flex items-center justify-between gap-1.5 rounded-[9px] border px-2 py-1.5 ${turn?.setter === seat ? 'border-[#ffd66b]/60 bg-[#ffd66b]/10' : seat === mySeat ? 'border-(--accent)/50 bg-(--accent)/10' : 'border-white/10 bg-black/25'}`}>
-            <span className="flex min-w-0 items-center gap-1 text-[12px] font-black">{turn?.setter === seat && <KeyRound size={11} className="shrink-0 text-[#ffd66b]" />}<span className="truncate">{name(seat)}</span>{answered.includes(seat) && <Check size={11} className="shrink-0 text-(--accent)" />}</span>
+          <li key={seat} className={`flex items-center justify-between gap-1.5 rounded-[9px] border px-2 py-1.5 ${isOut(state, seat) ? 'border-white/5 bg-black/20 opacity-45' : turn?.setter === seat ? 'border-[#ffd66b]/60 bg-[#ffd66b]/10' : seat === mySeat ? 'border-(--accent)/50 bg-(--accent)/10' : 'border-white/10 bg-black/25'}`}>
+            <span className="flex min-w-0 items-center gap-1 text-[12px] font-black">{turn?.setter === seat && <KeyRound size={11} className="shrink-0 text-[#ffd66b]" />}<span className="truncate">{name(seat)}</span>{answered.includes(seat) && <Check size={11} className="shrink-0 text-(--accent)" />}{isOut(state, seat) && <span className="shrink-0 text-[10px] text-white/60">{p.out}</span>}</span>
             <span className="font-mono text-sm font-black tabular-nums text-(--accent)">{state.scores[seat]}</span>
           </li>
         ))}
@@ -383,15 +390,16 @@ function AnswerDock({ deal, turn, mySeat, t, p, onAnswer }: { deal: string; turn
 }
 
 function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { state: HwpRoom; mySeat: number | null; name: (s: number) => string; t: HwCopy; p: Party; isHost: boolean; starting: boolean; onAgain: () => void }) {
-  const ranked = [...state.players].sort((a, b) => state.scores[b] - state.scores[a]);
+  // players who left are listed last and cannot win
+  const ranked = [...state.players].sort((a, b) => Number(isOut(state, a)) - Number(isOut(state, b)) || state.scores[b] - state.scores[a]);
   return (
     <section className={`${STAGE} !p-5 text-center sm:!p-7`}>
       <Trophy size={34} className="mx-auto text-[#ffcf3f]" />
-      <h2 className="mt-3 text-2xl font-black tracking-[-0.03em]">{p.winner(ranked.filter((s) => state.scores[s] === state.scores[ranked[0]]).map(name).join(', '))}</h2>
+      <h2 className="mt-3 text-2xl font-black tracking-[-0.03em]">{p.winner(ranked.filter((s) => !isOut(state, s) && state.scores[s] === state.scores[ranked[0]]).map(name).join(', '))}</h2>
       <ol className="mt-4 space-y-1.5 text-left">
         {ranked.map((seat, i) => (
           <li key={seat} className={`flex items-center gap-3 rounded-[10px] border px-3 py-2 ${seat === mySeat ? 'border-(--accent)/50 bg-(--accent)/10' : 'border-white/10 bg-black/30'}`}>
-            <span className="w-5 font-mono text-sm font-black text-white/45">{i + 1}</span><b className="min-w-0 flex-1 truncate text-sm">{name(seat)}</b><span className="font-mono text-lg font-black text-(--accent)">{state.scores[seat]}</span>
+            <span className="w-5 font-mono text-sm font-black text-white/45">{isOut(state, seat) ? '–' : i + 1}</span><b className={`min-w-0 flex-1 truncate text-sm ${isOut(state, seat) ? 'text-white/40' : ''}`}>{name(seat)}{isOut(state, seat) && <span className="ml-1.5 text-[11px] font-bold text-white/45">{p.out}</span>}</b><span className="font-mono text-lg font-black text-(--accent)">{state.scores[seat]}</span>
           </li>
         ))}
       </ol>

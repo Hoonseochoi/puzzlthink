@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useMemo } from 'react';
-import { type HwpAction, type HwpRoom, createHwpRoom, hwpDeal, reduceHwpRoom, syncHwpSeats } from '@/lib/hiddenWordParty';
+import { type HwpAction, type HwpRoom, createHwpRoom, hwpAutoAction, hwpDeal, reduceHwpRoom, syncHwpSeats } from '@/lib/hiddenWordParty';
+import { byeOff } from '@/lib/roomLeave';
 import { type RoomEngine, prepareRoom, useRealtimeRoom } from './useRealtimeRoom';
 
 /** 히든 워드 확장판 party room (2–6 players): its own channel, so a 1:1 link never opens it and the other way round. */
@@ -14,6 +15,8 @@ const HWP_ROOM: RoomEngine<HwpRoom, HwpAction> = {
   syncSeats: syncHwpSeats,
   running: (state) => ['pick', 'hint', 'reveal', 'answer', 'turnEnd'].includes(state.phase),
   timeoutAction: { t: 'timeout' },
+  autoAction: hwpAutoAction, // a player off the room 20 s is out (roomLeave)
+  left: (state, seat) => (state.phase !== 'lobby' && state.phase !== 'finished' && state.players.includes(seat) ? byeOff(state, seat) : null),
 };
 export const HWP_CHANNEL = HWP_ROOM.channel;
 

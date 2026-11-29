@@ -1,5 +1,6 @@
 "use client";
 
+import { byeAway } from '@/lib/roomAway';
 import {
   type TaRoom, type TaRoomAction,
   createTaRoom, redactTaRoom, reduceTaRoom, syncTaSeats, taAutoAction, taQuiet, taRoomSecret, withTaRoomSecret,
@@ -11,7 +12,7 @@ export const TIME_AUCTION_ROOM: RoomEngine<TaRoom, TaRoomAction> = {
   channel: 'time-auction-room', storage: 'puzzlthink_time_auction',
   create: (value, host) => (value === 'time-auction' ? createTaRoom(host) : null),
   restorable: (saved) => Array.isArray(saved?.seats) && saved.seats.length === TA_MAX_PLAYERS && !!saved.game && Array.isArray(saved.game.bank) && Array.isArray(saved.game.minus) && Array.isArray(saved.game.points) && !!saved.hidden,
-  reduce: reduceTaRoom, syncSeats: syncTaSeats,
+  reduce: reduceTaRoom, syncSeats: syncTaSeats, left: byeAway,
   running: () => false, timeoutAction: { t: 'tick' }, autoAction: taAutoAction, autoDelay: 0,
   redact: redactTaRoom, privateFor: taRoomSecret, withPrivate: withTaRoomSecret,
   // The hidden times leave with a host who goes away: the room goes back to the lobby.

@@ -2,7 +2,8 @@
 
 import type { ModeId, Variant } from '@/lib/wallgo';
 import { type PlayerId } from '@/lib/wallgo';
-import { type RoomAction, type RoomState, createRoom, reduceRoom, syncSeats } from '@/lib/wallgoRoom';
+import { type RoomAction, type RoomState, createRoom, reduceRoom, syncSeats, wallgoAutoAction } from '@/lib/wallgoRoom';
+import { byeOff } from '@/lib/roomLeave';
 import { type RoomEngine, prepareRoom, useRealtimeRoom } from './useRealtimeRoom';
 
 const isMode = (value: string): value is ModeId => value === 'two' || value === 'three';
@@ -16,6 +17,8 @@ const engine = (variant: Variant): RoomEngine<RoomState, RoomAction> => ({
   syncSeats,
   running: (state) => state.phase === 'placement' || state.phase === 'playing',
   timeoutAction: { t: 'timeout' },
+  autoAction: wallgoAutoAction, // a player off the room 20 s is out (roomLeave)
+  left: (state, seat) => (state.phase === 'placement' || state.phase === 'playing' ? byeOff(state, seat) : null),
 });
 
 const WALLGO_ROOM = engine(1);

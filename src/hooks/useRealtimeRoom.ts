@@ -10,6 +10,7 @@ import { isOpenRoom, pingLiveRoom } from '@/lib/openRooms';
 import { gameOfChannel, setMatch } from '@/lib/matchStore';
 import { type ChatBlock, cleanChat, closeChat, floodCheck, openChat, pushChat, setChatPeers, setRoomPlaying } from '@/lib/roomChat';
 import { pushHostNotice } from '@/lib/roomHost';
+import { takeRoomHandoff } from '@/lib/roomLeave';
 
 /**
  * Host-authoritative room over Supabase Realtime (broadcast + presence).
@@ -49,6 +50,11 @@ export type RoomEngine<S extends BaseRoom, A> = {
    * must not reach other browsers. The next ordinary change carries it.
    */
   quiet?: (prev: S, next: S) => boolean;
+  /**
+   * Host: a seated guest pressed 나가기 (their room page went away inside the site, so it sent 'bye'). Return the state
+   * that starts their leave (roomLeave.byeOff / roomAway.byeAway), or null to wait for presence as usual.
+   */
+  left?: (state: S, seat: number) => S | null;
 };
 
 /** How long the host may be missing from presence (a refresh takes a few seconds) before a guest takes over. */
@@ -349,6 +355,14 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       if (!pub) return;
       keyFor(pub).then((key) => open<A>(key, payload)).then((action) => apply(action, payload.from)).catch(() => { /* not readable */ });
     });
+    channel.on('broadcast', { event: 'bye' }, ({ payload }) => {
+      const current = stateRef.current;
+      if (!meRef.current?.isHost || !engine.left || !current || typeof payload?.from !== 'string' || payload.from === meRef.current.id) return;
+      const seat = seatOf(current, payload.from);
+      if (seat === null) return;
+      const next = engine.left(current, seat);
+      if (next) commit(next);
+    });
     channel.on('broadcast', { event: 'hello' }, () => {
       if (meRef.current?.isHost && stateRef.current) { channel.send({ type: 'broadcast', event: 'state', payload: engine.redact ? engine.redact(stateRef.current) : stateRef.current }); sendSecrets(stateRef.current); }
     });
@@ -393,7 +407,16 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       } else if (result === 'CHANNEL_ERROR' || result === 'TIMED_OUT') setStatus('error');
     });
 
-    return () => { channelRef.current = null; takeOverRef.current = null; closeChat(chatToken); supabase.removeChannel(channel); };
+    return () => {
+      // 나가기 inside the site: a seated guest tells the host, so a running game need not wait out the presence limit.
+      // (A closed tab or app never gets here; the host sees it drop off presence instead.)
+      const self = meRef.current, current = stateRef.current;
+      const handoff = takeRoomHandoff(code); // moving on to the room page is not leaving
+      if (engine.left && !handoff && self && !self.isHost && current && current.phase !== 'lobby' && seatOf(current, self.id) !== null) {
+        channel.send({ type: 'broadcast', event: 'bye', payload: { from: self.id } });
+      }
+      channelRef.current = null; takeOverRef.current = null; closeChat(chatToken); supabase.removeChannel(channel);
+    };
   }, [engine, code, defaultName, apply, commit, sendSecrets, showGuestView, keyFor, presenceMeta]);
 
   // Guests: if the host has been gone long enough, the guest who joined first (seated players first) takes over.

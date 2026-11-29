@@ -17,11 +17,13 @@ import {
   getMoveOptions,
   getTerritory,
   getWallOptions,
+  getWinners,
   sameMove,
   isOccupied,
   nextPlayerOf,
 } from './wallgo';
 import { type Peer, type Seat, bump, seatOf as genericSeatOf, syncSeats as genericSyncSeats } from './room';
+import { type LeaveFields, dueOut, isOut, markOut, resetLeave, trackOff } from './roomLeave';
 
 export type { Peer, Seat };
 
@@ -30,7 +32,7 @@ export const TURN_MS = 90_000;
 export type LogEntry = { k: string; s?: PlayerId; cell?: string; dir?: Direction };
 export type RoomPhase = 'lobby' | 'placement' | 'playing' | 'finished';
 
-export type RoomState = {
+export type RoomState = LeaveFields & {
   sid: string; // host session id; guests accept any state from a new session
   v: number;
   mode: ModeId;
@@ -60,6 +62,7 @@ export type RoomAction =
   | { t: 'move'; pieceId: string; row: number; col: number; breakWall?: string }
   | { t: 'wall'; direction: Direction }
   | { t: 'undo' }
+  | { t: 'out'; seat: PlayerId } // host: a player left (off presence 20 s, or 나가기): their turns are skipped
   | { t: 'timeout' };
 
 
@@ -81,7 +84,19 @@ export function seatOf(state: RoomState, clientId: string): PlayerId | null {
   return genericSeatOf(state, clientId) as PlayerId | null;
 }
 
-export const syncSeats = (state: RoomState, peers: Peer[]) => genericSyncSeats(state, peers);
+const running = (state: RoomState) => state.phase === 'placement' || state.phase === 'playing';
+/** Players still in the game. */
+const livePlayers = (state: RoomState) => modeOf(state).players.filter((p) => !isOut(state, p));
+export const syncSeats = (state: RoomState, peers: Peer[]) =>
+  trackOff(genericSyncSeats(state, peers), peers, running(state) ? livePlayers(state) : null);
+/** Host clock: a player off the room long enough is out. */
+export function wallgoAutoAction(state: RoomState): RoomAction | null {
+  const seat = running(state) ? dueOut(state) : null;
+  return seat !== null ? { t: 'out', seat: seat as PlayerId } : null;
+}
+/** Winners among the players still in (someone who left cannot win). */
+const winnersOf = (state: RoomState, territory: ReturnType<typeof getTerritory>) =>
+  state.out?.length ? getWinners(territory, livePlayers(state), modeOf(state).variant === 2) : modeWinners(territory, modeOf(state));
 
 function withLog(state: RoomState, ...entries: LogEntry[]): RoomState {
   return { ...state, log: [...entries.reverse(), ...state.log].slice(0, 12) };
@@ -102,6 +117,7 @@ function startGame(state: RoomState): RoomState | null {
   return withLog({
     ...state, phase: 'placement', order, placementIndex: 0, pieces: mode.fixedPieces, walls: [], current: order[0],
     step: 'move', moved: null, breaks: mode.players.map(() => true), deadline: Date.now() + TURN_MS, winner: null, winners: [], turn: 1, log: [],
+    ...resetLeave(),
   }, { k: 'onLogDraw', s: order[0] });
 }
 
@@ -117,23 +133,33 @@ function place(state: RoomState, player: PlayerId, position: Position, wanted?: 
   let next: RoomState = { ...state, pieces, placementIndex, deadline: Date.now() + TURN_MS };
   next = withLog(next, { k: 'onLogPlaced', s: player, cell: cellName(position) });
   if (done) return giveTurn(withLog({ ...next, phase: 'playing' }, { k: 'onLogPlacementDone', s: state.order[0] }), state.order[0]);
-  return { ...next, current: state.order[placementIndex] };
+  return placeForLeavers({ ...next, current: state.order[placementIndex] });
+}
+
+/** A player who left still has pieces to place: they go down at random right away (the board needs them). */
+function placeForLeavers(state: RoomState): RoomState {
+  if (state.phase !== 'placement' || !isOut(state, state.current)) return state;
+  const player = state.current;
+  const empty: Position[] = [];
+  for (let row = 0; row < BOARD_SIZE; row += 1) for (let col = 0; col < BOARD_SIZE; col += 1) if (!isOccupied(state.pieces, { row, col })) empty.push({ row, col });
+  return place(state, player, pick(empty), chooseBotKind(modeOf(state), state.pieces, player)) ?? state;
 }
 
 /** Gives the turn to `candidate`, skipping players who have no legal move. */
 function giveTurn(state: RoomState, candidate: PlayerId): RoomState {
   const mode = modeOf(state);
   const walls = new Set(state.walls);
-  const canMove = (player: PlayerId) => getMoveOptions(state.pieces, walls, player, mode.wallBreak && state.breaks[player], mode.variant).length > 0;
+  // a player who left is skipped like one with no move
+  const canMove = (player: PlayerId) => !isOut(state, player) && getMoveOptions(state.pieces, walls, player, mode.wallBreak && state.breaks[player], mode.variant).length > 0;
   if (!mode.players.some(canMove)) {
     // Nobody can move but spaces are not fully separated: score the board as it stands.
-    const winners = modeWinners(getTerritory(state.pieces, walls, mode.totalPieces), mode);
+    const winners = winnersOf(state, getTerritory(state.pieces, walls, mode.totalPieces));
     return withLog({ ...state, phase: 'finished', winner: winners[0], winners }, { k: 'onLogStalemate' }, ...winners.map((s) => ({ k: 'onLogWinner', s })));
   }
   let next = candidate;
   let result = state;
   while (!canMove(next)) {
-    result = withLog(result, { k: 'onLogSkipped', s: next });
+    if (!isOut(state, next)) result = withLog(result, { k: 'onLogSkipped', s: next });
     next = nextPlayerOf(mode, next);
   }
   return { ...result, current: next };
@@ -144,7 +170,7 @@ function endTurn(state: RoomState, actor: PlayerId): RoomState {
   const territory = getTerritory(state.pieces, new Set(state.walls), mode.totalPieces);
   const base = { ...state, step: 'move' as const, moved: null, undo: null, deadline: Date.now() + TURN_MS };
   if (territory.separated) {
-    const winners = modeWinners(territory, mode);
+    const winners = winnersOf(state, territory);
     return withLog({ ...base, phase: 'finished', winner: winners[0], winners }, ...winners.map((s) => ({ k: 'onLogWinner', s })));
   }
   const result = giveTurn(base, nextPlayerOf(mode, actor));
@@ -204,17 +230,38 @@ function timeout(state: RoomState): RoomState | null {
   return wall(next, player, pick(wallOptions).direction);
 }
 
+/** `seat` left: the last one in wins; otherwise their pieces stay as they are and their turns are skipped. */
+function leave(state: RoomState, seat: PlayerId): RoomState {
+  const mode = modeOf(state);
+  let next = withLog(markOut(state, seat, state.current === seat), { k: 'onLogLeft', s: seat });
+  const live = livePlayers(next);
+  if (live.length <= 1) {
+    return withLog({ ...next, phase: 'finished', winner: live[0] ?? null, winners: live, undo: null }, ...live.map((s) => ({ k: 'onLogLeftWin', s })));
+  }
+  if (next.phase === 'placement') return placeForLeavers(next);
+  if (next.current !== seat) return next;
+  // it was their turn: take back a move without its wall, then the next player goes
+  if (next.step === 'wall' && next.undo) next = { ...next, ...next.undo, step: 'move', moved: null, undo: null };
+  const base = { ...next, step: 'move' as const, moved: null, undo: null, deadline: Date.now() + TURN_MS };
+  const result = giveTurn(base, nextPlayerOf(mode, seat));
+  return { ...result, turn: result.current === state.order[0] ? state.turn + 1 : state.turn };
+}
+
 /** Applies an action from `player` (or the host, for start/timeout). Returns null when it is not allowed. */
 export function reduceRoom(state: RoomState, action: RoomAction, player: PlayerId | null, isHost: boolean): RoomState | null {
   let next: RoomState | null = null;
   if (action.t === 'start') {
     if (!isHost || (state.phase !== 'lobby' && state.phase !== 'finished')) return null;
     next = startGame(state);
+  } else if (action.t === 'out') {
+    const seat = action.seat;
+    if (!isHost || !running(state) || isOut(state, seat) || dueOut(state) !== seat || !modeOf(state).players.includes(seat)) return null;
+    next = leave(state, seat);
   } else if (action.t === 'timeout') {
     if (!isHost || Date.now() < state.deadline) return null;
     next = timeout(state);
   } else {
-    if (player === null || player !== state.current) return null;
+    if (player === null || player !== state.current || isOut(state, player)) return null;
     if (action.t === 'place' && state.phase === 'placement') next = place(state, player, { row: action.row, col: action.col }, action.kind);
     if (action.t === 'move' && state.phase === 'playing' && state.step === 'move') next = move(state, player, action.pieceId, { row: action.row, col: action.col }, action.breakWall);
     if (action.t === 'wall' && state.phase === 'playing' && state.step === 'wall') next = wall(state, player, action.direction);

@@ -25,9 +25,24 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  gyulhap: {
+    name: { ko: '결합', en: 'Gyul! Hap!' },
+    items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 판에서 빠지고, 차례가 그 사람을 건너뛰어요. 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
+        en: { title: 'A leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and you are out of that game: turns skip you. A leaver cannot win; the last player in wins.' },
+      },
+    ],
+  },
   hidden_word_liar: {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '나간 사람은 기다리지 않아요', desc: '게임 중에 나가거나 앱을 닫고 25초 넘게 연결이 끊기면 그 판에서 빠지고, 차례·토론·투표·결정이 그 사람을 기다리지 않아요(「○○님이 나가서 다음 차례로 넘어가요」). 라이어가 나가면 시민 승리, 3명 미만이 남으면 무효예요. 나간 사람은 결과·피스가 없고, 다음 판(한 판 더)엔 다시 함께할 수 있어요.' },
+        en: { title: 'No more waiting for players who left', desc: 'Leave mid-game, or stay disconnected for over 25 s, and you are out of that game: turns, talk, votes and decisions no longer wait for you ("○○ left, so the turn moves on"). If the liar leaves the citizens win; under 3 players the game is void. Leavers get no result or pieces and can join the next game (Play again).' },
+      },
       {
         date: '11/28', icon: Wrench,
         ko: { title: '채팅이 항상 최신 메시지에 머물러요', desc: '새 메시지가 오거나, 내가 보내거나, 키보드를 열거나, 단계가 바뀌어도 채팅이 맨 아래 최신 메시지를 보여줘요. 위로 올려 지난 말을 읽는 중엔 그대로 두고 「새 메시지 ↓」를 누르면 바로 내려가요.' },
@@ -143,6 +158,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hidden_word_plus: {
     name: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '파티 방: 나간 사람은 건너뛰어요', desc: '파티 대전 중 20초 넘게 연결이 끊기거나 나가면 그 판에서 빠져요. 봉투 고르기·답 기다리기가 그 사람을 기다리지 않고, 출제 차례면 바로 다음 사람에게 넘어가요. 혼자 남으면 대전이 끝나요. 20초 안에 돌아오면 자리는 그대로예요.' },
+        en: { title: 'Party rooms: players who leave are skipped', desc: 'Drop out for over 20 s, or leave, during a party match and you are out of it. Envelope picks and answers stop waiting for you, and your setting turn passes on at once. With one player left the match ends. Back within 20 s, you keep your seat.' },
+      },
       {
         date: '11/28', icon: Users,
         ko: { title: '파티 방 6명까지 · 오픈 파티 방', desc: '파티 방에 6명까지 앉을 수 있고, 모두가 한 번씩만 출제해요(6명이면 6턴, 2라운드·2배 없음). 누구나 들어오는 오픈 파티 방도 앱에서 열 수 있고, 힌트와 답의 유사도는 서버가 계산해요.' },
@@ -689,6 +709,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wallgo' },
     items: [
       {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '친구 대전: 나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 사람 차례는 90초를 기다리지 않고 건너뛰어요(말은 판에 남아요). 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
+        en: { title: 'Friend games: a leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and your turns are skipped instead of waiting 90 s each (your pieces stay on the board). A leaver cannot win; the last player in wins.' },
+      },
+      {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
         en: { title: 'See the final board before the result', desc: 'When the game ends the board with its last walls stays up for a moment before the result. Wait a moment or tap anywhere to open the result.' },
@@ -708,6 +733,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wallgo II' },
     items: [
+      {
+        date: '11/29', icon: DoorOpen,
+        ko: { title: '친구 대전: 나간 사람 차례는 건너뛰어요', desc: '대전 중 20초 넘게 연결이 끊기거나 나가면 그 사람 차례는 90초를 기다리지 않고 건너뛰어요(말은 판에 남아요). 나간 사람은 이길 수 없고, 혼자 남으면 그 사람이 이겨요.' },
+        en: { title: 'Friend games: a leaver\'s turns are skipped', desc: 'Drop out for over 20 s, or leave, and your turns are skipped instead of waiting 90 s each (your pieces stay on the board). A leaver cannot win; the last player in wins.' },
+      },
       {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
@@ -810,6 +840,15 @@ const STONE_ICON_NOTES: GameUpdate[] = [
     en: { title: '"Icons off": plain stones on the board', desc: 'Turn it off with the icon button at the top (or in Records › profile icon) and both sides\' pieces on the board are drawn as plain stones. Only on this device; your opponent sees no change.' },
   },
 ];
+// Notes for the games where the AI plays a seat whose player dropped out (src/lib/roomAway.ts).
+const AWAY_NOTES: GameUpdate[] = [
+  {
+    date: '11/29', icon: DoorOpen,
+    ko: { title: '나가기를 누르면 AI가 바로 이어받아요', desc: '대전 중에 나가기로 방을 나가면 20초를 기다리지 않고 몇 초 안에 AI가 그 자리를 이어서 둬요. 앱을 닫거나 연결이 끊긴 경우는 지금처럼 20초 뒤에 이어받아요.' },
+    en: { title: 'Leave, and the AI takes over right away', desc: 'Leave the room mid-game and the AI plays your seat within a few seconds instead of after 20 s. A closed app or lost signal is handed over after 20 s, as before.' },
+  },
+];
+const AWAY_GAMES = ['heavy13', 'four_three', 'hit_stay', 'mine_oblivion', 'russian_roulette', 'sniper_holdem', 'time_auction'];
 const STONE_ICON_GAMES = ['wallgo', 'wallgo2', 'flip_omok', 'blind_gomoku', 'nine_mens_morris', 'four_three', 'point_omok'];
 
 /** Every game with rooms, by update-log id (the name is used if the game has no notes of its own yet). */
@@ -832,6 +871,10 @@ for (const [key, name] of Object.entries(ROOM_GAMES)) {
   const log = (GAME_UPDATES[key] ??= { name, items: [] });
   // 'MM/DD' sorts by date; the sort is stable, so a game's own notes keep their order within a day.
   log.items = [...ROOM_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+for (const key of AWAY_GAMES) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [...AWAY_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 for (const key of STONE_ICON_GAMES) {
   const log = GAME_UPDATES[key];

@@ -139,6 +139,22 @@ export default function LiarRoomView({ code }: { code: string }) {
     return () => { window.clearTimeout(s); window.clearTimeout(h); };
   }, [talkExtKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // someone left the running game (나가기, or no heartbeat for 25 s — the server drops them): say so, and that the turn moved on
+  // (compared with the last view this browser saw, so "it was their turn" is the turn just before the change)
+  const goneSeen = useRef<{ key: string; turn: number | null } | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const goneKey = `${view.game}:${view.members.filter((m) => m.playing && m.gone).map((m) => m.seat).join(',')}`;
+    const was = goneSeen.current;
+    goneSeen.current = { key: goneKey, turn: view.turn };
+    if (!was || was.key === goneKey || was.key.split(':')[0] !== goneKey.split(':')[0] || view.phase === 'lobby') return;
+    const before = new Set(was.key.split(':')[1].split(',').filter(Boolean).map(Number));
+    const fresh = view.members.filter((m) => m.playing && m.gone && !before.has(m.seat));
+    if (!fresh.length) return;
+    const lines = fresh.map((m) => (m.seat === view.me?.seat ? t.ev.meOut : m.seat === was.turn ? t.ev.leftTurn(m.name) : t.ev.left(m.name)));
+    window.setTimeout(() => lines.forEach((line) => pushSystem(line, -1, 'event')), 0);   // not cleared: the next view must not drop it
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // the play-by-play in the chat: phases, rounds, my turn, 👁 marks, votes coming in
   const evKey = view ? `${view.game}:${view.phase}:${view.round}:${view.accused ?? ''}:${view.phase === 'clue' && view.turn === view.me?.seat ? 'me' : ''}` : null;
   const evSeen = useRef<string | null>(null);
@@ -1028,7 +1044,7 @@ function Center({ view, t, left, frac, marks, mark, refresh, submitClue, typingN
       );
     }
     else {
-      const verdict = r.outcome === 'citizens' ? t.verdictCaught : r.reason === 'guessed' ? t.verdictLiar : t.verdictFailed;
+      const verdict = r.reason === 'left' ? t.verdictFled : r.outcome === 'citizens' ? t.verdictCaught : r.reason === 'guessed' ? t.verdictLiar : t.verdictFailed;
       body = r.outcome === 'void'
         ? <><p className="text-[30px] leading-none">·</p><p className="mt-1 text-[16px] font-black text-white/70">{t.resultVoid}</p></>
         : (

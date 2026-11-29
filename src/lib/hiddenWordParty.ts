@@ -24,10 +24,14 @@
 // room state carries a lock id, never a hidden word. Hints, the closest word and answers are scored by the server only
 // for the browser that holds the right secret (the setter for hints, another player of the deal for answers), so a lock
 // id is no way to probe the word; the setter's browser shows the word to everyone when the turn ends.
+// Leaving (owner 11/29, roomLeave.ts): a player off the room for 20 s, or who pressed 나가기, is out of the match — their
+// turn as setter is skipped (or ends at once if it was running), nobody waits for their envelope or answer, and with
+// fewer than 2 left the match ends. Their points so far stay on the board; they get no result.
 // Seats are human only (no AI filling). Open party rooms are listed like every 히든 워드 open room (hosted only in the
 // Play app, joined by anyone signed in).
 import { getSupabase } from './supabase';
 import { type BaseRoom, type Peer, type Seat, bump, newSid, syncSeats } from './room';
+import { type LeaveFields, dueOut, isOut, markOut, resetLeave, trackOff } from './roomLeave';
 import { isHwWord } from './hiddenWord';
 
 export const HWP_MAX = 6;
@@ -42,7 +46,7 @@ export type HwpTurn = {
   /** stage the word was found at, 0 = held to the end, -1 = turn lost (no word picked) */
   solved?: number; word?: string;
 };
-export type HwpRoom = BaseRoom & {
+export type HwpRoom = BaseRoom & LeaveFields & {
   phase: 'lobby' | 'envelope' | 'pick' | 'hint' | 'reveal' | 'answer' | 'turnEnd' | 'finished';
   /** seats open in the lobby (2–6) */
   capacity: number;
@@ -59,6 +63,7 @@ export type HwpAction =
   | { t: 'answer'; words: string[]; s: number[] }
   | { t: 'word'; word: string }
   | { t: 'next' }
+  | { t: 'out'; seat: number } // host: a player left (off presence 20 s, or 나가기)
   | { t: 'timeout' };
 
 const zeros = () => Array(HWP_MAX).fill(0) as number[];
@@ -68,19 +73,22 @@ export function createHwpRoom(host: Peer): HwpRoom {
     capacity: HWP_MAX, deal: '', picks: Array(HWP_MAX).fill(null), players: [], order: [], round: 1, turnIdx: 0, t: null, history: [], scores: zeros(),
   };
 }
-/** Lobby seats follow who is here, up to the seat count the host chose. */
+const inMatch = (state: HwpRoom) => state.phase !== 'lobby' && state.phase !== 'finished';
+/** Lobby seats follow who is here, up to the seat count the host chose; in a match, note who dropped off. */
 export function syncHwpSeats(state: HwpRoom, peers: Peer[]): HwpRoom {
-  const next = syncSeats(state, peers);
+  const next = trackOff(syncSeats(state, peers), peers, inMatch(state) ? state.players : null);
   if (next.phase !== 'lobby' || next.seats.every((s, i) => i < next.capacity || !s)) return next;
   return bump({ ...next, seats: next.seats.map((s, i) => (i < next.capacity ? s : null)) });
 }
+/** Players still in the match (not out). */
+export const hwpLive = (state: HwpRoom) => state.players.filter((p) => !isOut(state, p));
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100 ? Math.round(v * 10) / 10 : null);
 export const hwpUsed = (t: HwpTurn) => [...t.hints.map((h) => h.w), ...t.answers.flatMap((a) => a.w)];
 /** Words an answer may not use: the hints, and answers of earlier stages (answers of this stage are sent blind, so two players may say the same word). */
 export const hwpTaken = (t: HwpTurn) => [...t.hints.map((h) => h.w), ...t.answers.filter((a) => a.stage < t.stage).flatMap((a) => a.w)];
 export const hwpHintsThisStage = (t: HwpTurn) => t.hints.filter((h) => h.stage === t.stage && h.by === 'set').length;
-export const hwpGuessers = (state: HwpRoom, t: HwpTurn) => state.players.filter((p) => p !== t.setter);
+export const hwpGuessers = (state: HwpRoom, t: HwpTurn) => hwpLive(state).filter((p) => p !== t.setter);
 export const hwpAnswered = (t: HwpTurn) => t.answers.filter((a) => a.stage === t.stage).map((a) => a.seat);
 
 function beginTurn(state: HwpRoom, round: number, turnIdx: number): HwpRoom {
@@ -101,6 +109,7 @@ function resolve(state: HwpRoom): HwpRoom {
     const scores = state.scores.map((x, i) => (found.includes(i) ? x + HWP_CFG.guessPoints[t.stage - 1] : x));
     return toEnd({ ...state, scores }, { ...t, gained, solved: t.stage });
   }
+  if (isOut(state, t.setter)) return toEnd(state, { ...t, solved: 0 }); // a setter who left holds nothing more
   const n = HWP_CFG.setPoints[t.stage - 1];
   const gained = t.gained.map((g, i) => (i === t.setter ? g + n : g));
   const scores = state.scores.map((x, i) => (i === t.setter ? x + n : x));
@@ -108,17 +117,49 @@ function resolve(state: HwpRoom): HwpRoom {
   return toHint({ ...state, scores }, { ...t, gained, stage: t.stage + 1 });
 }
 
+/** The next setter who is still in (from turn index `from`), or the end of the match. */
+function turnFrom(state: HwpRoom, from: number): HwpRoom {
+  let i = from;
+  while (i < state.order.length && isOut(state, state.order[i])) i += 1;
+  if (i < state.order.length && hwpLive(state).length >= 2) return beginTurn(state, state.round, i);
+  return { ...state, phase: 'finished', deadline: 0, t: null };
+}
 function nextTurn(state: HwpRoom): HwpRoom {
-  const done = { ...state, history: [...state.history, state.t!] };
-  if (state.turnIdx + 1 < state.order.length) return beginTurn(done, state.round, state.turnIdx + 1);
-  return { ...done, phase: 'finished', deadline: 0, t: null };
+  return turnFrom({ ...state, history: [...state.history, state.t!] }, state.turnIdx + 1);
+}
+
+/** Someone just left: end the match if fewer than 2 are in, otherwise stop waiting for them where the match was. */
+function afterOut(state: HwpRoom, seat: number): HwpRoom {
+  const t = state.t;
+  if (hwpLive(state).length < 2) {
+    return { ...state, phase: 'finished', deadline: 0, t: null, history: t ? [...state.history, { ...t, solved: t.solved ?? -1 }] : state.history };
+  }
+  switch (state.phase) {
+    case 'envelope':
+      return hwpLive(state).every((p) => state.picks[p] !== null) ? turnFrom(state, 0) : state;
+    case 'pick': case 'hint': case 'reveal':
+      // the setter left: their word ends with them (only their browser holds it); points so far stay
+      return t && t.setter === seat ? toEnd(state, { ...t, solved: t.hints.length ? 0 : -1 }) : state;
+    case 'answer':
+      // answers are scored on the server, so they still count if the setter left; nobody waits for the leaver's answer
+      return t && hwpGuessers(state, t).every((g) => hwpAnswered(t).includes(g)) ? resolve(state) : state;
+    default:
+      return state;
+  }
+}
+
+/** Host clock: someone off the room long enough is out. */
+export function hwpAutoAction(state: HwpRoom): HwpAction | null {
+  if (!inMatch(state)) return null;
+  const seat = dueOut(state);
+  return seat !== null && state.players.includes(seat) ? { t: 'out', seat } : null;
 }
 
 export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | null, isHost: boolean): HwpRoom | null {
   let next: HwpRoom | null = null;
   const t = state.t;
   const now = Date.now();
-  const playing = seat !== null && state.players.includes(seat);
+  const playing = seat !== null && state.players.includes(seat) && !isOut(state, seat);
   switch (action.t) {
     case 'capacity': {
       if (!isHost || state.phase !== 'lobby' || !Number.isInteger(action.n) || action.n < 2 || action.n > HWP_MAX) break;
@@ -131,14 +172,14 @@ export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | 
       if (players.length < 2) break;
       const order = [...players].sort(() => Math.random() - 0.5);
       next = { ...state, sid: newSid(), phase: 'envelope', deadline: 0, deal: action.deal, picks: Array(HWP_MAX).fill(null), players, order,
-        round: 1, turnIdx: 0, t: null, history: [], scores: zeros() };
+        round: 1, turnIdx: 0, t: null, history: [], scores: zeros(), ...resetLeave() };
       break;
     }
     case 'envelope': {
       const i = action.i;
       if (state.phase !== 'envelope' || !playing || state.picks[seat!] !== null || !Number.isInteger(i) || i < 0 || i >= HWP_CFG.envelopes || state.picks.includes(i)) break;
       const picks = state.picks.map((p, s) => (s === seat ? i : p));
-      next = state.players.every((p) => picks[p] !== null) ? beginTurn({ ...state, picks }, 1, 0) : { ...state, picks };
+      next = hwpLive(state).every((p) => picks[p] !== null) ? turnFrom({ ...state, picks }, 0) : { ...state, picks };
       break;
     }
     case 'pick': {
@@ -187,6 +228,12 @@ export function reduceHwpRoom(state: HwpRoom, action: HwpAction, seat: number | 
     case 'next': {
       if (state.phase !== 'turnEnd' || !t || !playing) break;
       next = nextTurn(state);
+      break;
+    }
+    case 'out': {
+      if (!isHost || !inMatch(state) || !state.players.includes(action.seat) || isOut(state, action.seat) || dueOut(state) !== action.seat) break;
+      const setting = !!t && t.setter === action.seat && ['pick', 'hint', 'reveal', 'answer'].includes(state.phase);
+      next = afterOut(markOut(state, action.seat, setting), action.seat);
       break;
     }
     case 'timeout': {

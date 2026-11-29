@@ -984,6 +984,8 @@
     "onLogWall": "{player}가 {cell}의 {direction}에 벽을 세웠습니다.",
     "onLogTimeout": "{player}의 시간이 끝나 자동으로 진행됩니다.",
     "onLogSkipped": "{player}가 움직일 수 없어 차례를 넘깁니다.",
+    "onLogLeft": "{player}가 나가서 다음 차례로 넘어갑니다.",
+    "onLogLeftWin": "다른 사람이 모두 나가서 {player}의 승리!",
     "onLogWinner": "{player}의 영역이 가장 넓습니다. 게임 종료!",
     "panelTitle": "친구와 하기",
     "panelDesc": "방을 만들고 링크를 보내면 같은 판에서 실시간으로 둘 수 있어요.",

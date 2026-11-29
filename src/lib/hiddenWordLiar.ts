@@ -74,6 +74,8 @@ export const chatLiar = (code: string, text: string) => rpc<{ ok?: boolean; id?:
 export const chatSince = (code: string, after: number) => rpc<LiarLine[]>('hwl_chat_since', { p_code: code, p_key: seatKey(code), p_after: after });
 export const readyLiar = (code: string, ready: boolean) => rpc('hwl_ready', { p_code: code, p_key: seatKey(code), p_ready: ready });
 export const tickLiar = (code: string) => rpc('hwl_tick', { p_code: code });
+/** Heartbeat, every 5 s while the room page is open. No beat for 25 s mid-game = out of that game (the server sweeps). */
+export const beatLiar = (code: string) => rpc<{ ok?: boolean; out?: boolean } & Err>('hwl_beat', { p_code: code, p_key: seatKey(code) });
 
 export type LiarRankRow = { rank: number; nickname: string; avatar_url: string | null; liar_wins: number; citizen_wins: number; games: number; points: number; is_me: boolean };
 export const liarRanking = (limit = 20) => rpc<LiarRankRow[]>('hwl_ranking', { p_limit: limit });

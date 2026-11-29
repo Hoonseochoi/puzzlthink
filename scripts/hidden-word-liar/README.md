@@ -21,6 +21,15 @@ docker exec -i supabase-db psql -U postgres -d hwl_dev -q < scripts/hidden-word-
 docker exec -i supabase-db psql -U postgres -d hwl_dev -q < scripts/hidden-word-liar/test_queue.sql
 docker exec -i supabase-db psql -U postgres -d hwl_dev -q < scripts/hidden-word-liar/test_last_words.sql   # 최후의 발언, 다시 투표, chat filter
 ```
+Leavers (20271211000000_hwl_leavers.sql): `scripts/hidden-word-liar/test_leavers.sql` applies the migration inside one
+transaction and rolls back (it `\i`s the migration from `/work`, so copy both files into the throwaway container first).
+
+## Leaving mid-game
+Browsers call `hwl_beat` every 5 s. No beat for 25 s during a game (`awaySecs`), or 나가기, = out of that game
+(`hwl_drop`): their turn passes at once, talk/vote/decide stop waiting for them, votes by or for them drop, the liar
+leaving = citizens win (reason `left`), under 3 left = void, no result or 피스 for them. Between games the limit is
+45 s (`lobbyAwaySecs`): greyed, not counted for 한 판 더. Any beat sweeps its room; the minute cron sweeps all rooms.
+A page that never beat (`seen_at` null, an older client) is never timed out.
 
 ## Numbers (hwl_cfg)
 🔥 cap 85 (a clue at or above shows as 85+, from the play log: players' own-word hints have median 80, and a liar's

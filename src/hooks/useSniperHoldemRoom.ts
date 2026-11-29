@@ -1,5 +1,6 @@
 "use client";
 
+import { byeAway } from '@/lib/roomAway';
 import {
   type SniperHoldemRoom, type SniperHoldemRoomAction,
   createSniperHoldemRoom, reduceSniperHoldemRoom, redactSniperHoldemRoom, resumeSniperHoldemRoom, sniperHoldemAutoAction,
@@ -12,7 +13,7 @@ export const SNIPER_HOLDEM_ROOM: RoomEngine<SniperHoldemRoom, SniperHoldemRoomAc
   channel: 'sniper-holdem-room', storage: 'puzzlthink_sniper_holdem',
   create: (value, host) => (value === 'sniper-holdem' ? createSniperHoldemRoom(host) : null),
   restorable: (saved) => Array.isArray(saved?.seats) && saved.seats.length === SH_SEATS && !!saved.game && Array.isArray(saved.game.hands) && Array.isArray(saved.game.board),
-  reduce: reduceSniperHoldemRoom, syncSeats: syncSniperHoldemSeats,
+  reduce: reduceSniperHoldemRoom, syncSeats: syncSniperHoldemSeats, left: byeAway,
   running: (state) => state.phase === 'playing', timeoutAction: { t: 'timeout' }, autoAction: sniperHoldemAutoAction, autoDelay: 300,
   redact: redactSniperHoldemRoom, privateFor: sniperHoldemRoomSecret, withPrivate: withSniperHoldemRoomSecret, resume: resumeSniperHoldemRoom,
 };

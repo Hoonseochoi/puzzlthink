@@ -1,11 +1,12 @@
 import { type GyulCard, type Hap, GYUL_ROUNDS, dealGyulCards, hapKey, isHap, remainingHaps } from './gyulhap';
 import { type BaseRoom, type Peer, type Seat, bump, newSid, syncSeats } from './room';
+import { type LeaveFields, dueOut, isOut, markOut, resetLeave, trackOff } from './roomLeave';
 
 export const GYUL_TURN_OPTIONS = [10, 15, 20] as const;
 export type GyulTurnSeconds = (typeof GYUL_TURN_OPTIONS)[number];
 
 export type GyulLast = { seat: number; kind: 'hap' | 'gyeol' | 'pass'; ok: boolean; picks?: Hap; round: number } | null;
-export type GyulhapRoom = BaseRoom & {
+export type GyulhapRoom = BaseRoom & LeaveFields & {
   phase: 'lobby' | 'playing' | 'finished';
   /** Capacity while waiting, actual participant count after the host starts. */
   playerCount: number;
@@ -18,7 +19,7 @@ export type GyulhapRoom = BaseRoom & {
   scores: number[];
   turn: number;
   winners: number[];
-  reason: 'score' | 'resign' | null;
+  reason: 'score' | 'resign' | 'left' | null; // left: everyone else left, the last one in wins
   timeouts: number[];
   last: GyulLast;
 };
@@ -30,10 +31,16 @@ export type GyulhapAction =
   | { t: 'gyeol' }
   | { t: 'pass' }
   | { t: 'resign' }
+  | { t: 'out'; seat: number } // host: a player left (off presence 20 s, or 나가기) and is skipped from now on
   | { t: 'timeout' };
 
 const clock = (state: Pick<GyulhapRoom, 'turnSec'>) => Date.now() + state.turnSec * 1000;
-const nextSeat = (state: Pick<GyulhapRoom, 'playerCount'>, seat: number) => (seat + 1) % state.playerCount;
+/** The next player in turn order who has not left. */
+const nextSeat = (state: Pick<GyulhapRoom, 'playerCount' | 'out'>, seat: number) => {
+  for (let k = 1; k <= state.playerCount; k += 1) { const s = (seat + k) % state.playerCount; if (!isOut(state, s)) return s; }
+  return seat;
+};
+const liveSeats = (state: Pick<GyulhapRoom, 'playerCount' | 'out'>) => Array.from({ length: state.playerCount }, (_, i) => i).filter((i) => !isOut(state, i));
 
 export function createGyulhapRoom(host: Peer): GyulhapRoom {
   const seats: Seat[] = [{ id: host.id, name: host.name }, null, null, null];
@@ -43,7 +50,13 @@ export function createGyulhapRoom(host: Peer): GyulhapRoom {
   };
 }
 
-export const syncGyulhapSeats = (state: GyulhapRoom, peers: Peer[]) => syncSeats(state, peers);
+export const syncGyulhapSeats = (state: GyulhapRoom, peers: Peer[]) =>
+  trackOff(syncSeats(state, peers), peers, state.phase === 'playing' ? liveSeats(state) : null);
+/** Host clock: a player off the room long enough is out. */
+export function gyulhapAutoAction(state: GyulhapRoom): GyulhapAction | null {
+  const seat = state.phase === 'playing' ? dueOut(state) : null;
+  return seat !== null && seat < state.playerCount ? { t: 'out', seat } : null;
+}
 
 function startRoom(state: GyulhapRoom): GyulhapRoom | null {
   const occupied = state.seats.filter((seat): seat is NonNullable<Seat> => !!seat);
@@ -52,15 +65,16 @@ function startRoom(state: GyulhapRoom): GyulhapRoom | null {
   const next = {
     ...state, sid: newSid(), seats: occupied, phase: 'playing' as const, playerCount, round: 1, cards: dealGyulCards(), found: [],
     scores: Array(playerCount).fill(0), turn: Math.floor(Math.random() * playerCount), winners: [], reason: null,
-    timeouts: Array(playerCount).fill(0), last: null,
+    timeouts: Array(playerCount).fill(0), last: null, ...resetLeave(),
   };
   return { ...next, deadline: clock(next) };
 }
 
 function finishRound(state: GyulhapRoom, scores: number[], last: GyulLast): GyulhapRoom {
   if (state.round >= GYUL_ROUNDS) {
-    const high = Math.max(...scores.slice(0, state.playerCount));
-    const winners = scores.slice(0, state.playerCount).flatMap((score, seat) => score === high ? [seat] : []);
+    const live = liveSeats(state); // a player who left cannot win
+    const high = Math.max(...live.map((seat) => scores[seat]));
+    const winners = live.filter((seat) => scores[seat] === high);
     return { ...state, scores, last, phase: 'finished', winners, reason: 'score', deadline: 0 };
   }
   const turn = nextSeat(state, state.turn);
@@ -107,13 +121,22 @@ export function reduceGyulhapRoom(state: GyulhapRoom, action: GyulhapAction, sea
       next = startRoom(state);
       break;
     case 'hap': case 'gyeol': case 'pass':
-      if (state.phase !== 'playing' || seat === null || seat < 0 || seat >= state.playerCount || state.turn !== seat) break;
+      if (state.phase !== 'playing' || seat === null || seat < 0 || seat >= state.playerCount || state.turn !== seat || isOut(state, seat)) break;
       next = act(state, action, seat);
       break;
     case 'resign':
       if (state.phase !== 'playing' || seat === null || seat < 0 || seat >= state.playerCount) break;
       next = { ...state, phase: 'finished', winners: Array.from({ length: state.playerCount }, (_, i) => i).filter((i) => i !== seat), reason: 'resign', deadline: 0 };
       break;
+    case 'out': {
+      const s = action.seat;
+      if (!isHost || state.phase !== 'playing' || s < 0 || s >= state.playerCount || isOut(state, s) || dueOut(state) !== s) break;
+      const gone = markOut(state, s, state.turn === s);
+      const live = liveSeats(gone);
+      if (live.length < 2) { next = { ...gone, phase: 'finished', winners: live, reason: 'left', deadline: 0 }; break; } // the last one in wins
+      next = state.turn === s ? (() => { const passed = { ...gone, turn: nextSeat(gone, s) }; return { ...passed, deadline: clock(passed) }; })() : gone;
+      break;
+    }
     case 'timeout': {
       if (!isHost || state.phase !== 'playing' || Date.now() < state.deadline) break;
       const late = state.turn;
