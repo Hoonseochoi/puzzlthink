@@ -38,13 +38,13 @@ const COPY = {
   ko: {
     play: (n: number) => `EP.${n} 사건 파일 열기`, checking: '확인 중…',
     locked: '후원자 먼저 공개 중', lockedNote: '지금은 후원자에게 먼저 열려 있어요. 다듬는 대로 모두에게 공개할게요.',
-    support: '후원하고 먼저 플레이', signIn: '이미 후원했다면 로그인', supporterWait: '후원 확인이 끝나면 이 버튼이 열려요 (보통 하루 안).',
+    support: '후원하고 먼저 플레이', signIn: '이미 후원했다면 로그인', supporterWait: '후원하셨다면, 확인이 끝나는 대로 이 버튼이 열려요 (보통 하루 안).', why: '후원자 먼저 공개란?',
     soon: '준비 중',
   },
   en: {
     play: (n: number) => `Open case file EP.${n}`, checking: 'Checking…',
     locked: 'Supporters first', lockedNote: 'Supporters get to play first. It opens to everyone once it is polished.',
-    support: 'Support and play first', signIn: 'Already a supporter? Sign in', supporterWait: 'This button unlocks once your support is confirmed (usually within a day).',
+    support: 'Support and play first', signIn: 'Already a supporter? Sign in', supporterWait: 'Supported already? This button unlocks once that is confirmed (usually within a day).', why: 'What is supporters first?',
     soon: 'Coming soon',
   },
 } as const;
@@ -65,6 +65,15 @@ export default function PuzzleCrimePlay({ episode, tone = 'hero' }: { episode: P
       <Link href={episode.href} className={`${btn} bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] text-[#1b1206] shadow-[0_10px_30px_rgba(232,176,74,.35)] hover:brightness-105`}>
         <Play size={big ? 18 : 15} className="fill-current" />{c.play(episode.no)}
       </Link>
+    );
+  }
+  // a case-file card on the series page: the lock and a pointer to the explanation (the hero above carries the support flow)
+  if (!big) {
+    return (
+      <div>
+        <span className={`${btn} cursor-not-allowed bg-black/40 text-[#e8c77a] ring-1 ring-[#e8c77a]/45`} role="status"><Lock size={15} />{c.locked}</span>
+        <a href="#supporters-first" className="mt-2 block text-center text-[12px] font-bold text-white/50 underline-offset-2 hover:text-white/80 hover:underline">{c.why}</a>
+      </div>
     );
   }
   return (

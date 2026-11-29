@@ -34,7 +34,7 @@ export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = [
     },
     minutes: '30–40',
     cast: [
-      { id: 'doha', ko: '윤도하', en: 'Yun Doha', roleKo: '퍼즐 작가 · 실종', roleEn: 'Puzzle author · missing' },
+      { id: 'doha', ko: '윤도하', en: 'Yun Doha', roleKo: '퍼즐 작가', roleEn: 'Puzzle author' },
       { id: 'jaemin', ko: '윤재민', en: 'Yun Jaemin', roleKo: '조카', roleEn: 'Nephew' },
       { id: 'mikyung', ko: '서미경', en: 'Seo Mikyung', roleKo: '편집장', roleEn: 'Editor-in-chief' },
       { id: 'haneul', ko: '강하늘', en: 'Kang Haneul', roleKo: '제자', roleEn: 'Protégée' },

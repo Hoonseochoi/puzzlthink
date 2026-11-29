@@ -21,7 +21,7 @@ export function CrimeTape({ locale, className = '', rotate = -4 }: { locale: str
 /** "후원자 먼저 공개": gold-edged label shown on every gated episode until the owner opens the series. */
 export function SupporterFirstBadge({ locale, className = '' }: { locale: string; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur ${className}`}>
       <Lock size={11} />{locale === 'en' ? 'Supporters first' : '후원자 먼저 공개'}
     </span>
   );
@@ -64,13 +64,16 @@ export function CaseFileCard({ locale, episode, art = true, headingLevel = 'h3' 
         <p className="font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7a5a2a]">EP.{episode.no}</p>
         <H className="mt-1 break-keep pr-16 text-[21px] font-black leading-[1.2] tracking-[-0.04em] sm:text-[24px]">{en ? e.title : `「${e.title}」`}</H>
         <p className="mt-2 break-keep text-[13px] font-bold leading-[1.65] text-[#2b2118]/75">{e.logline}</p>
-        <ul className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label={en ? 'People in the case' : '사건 관계자'}>
+        <ul className="mt-3 grid grid-cols-5 gap-1" aria-label={en ? 'People in the case' : '사건 관계자'}>
           {episode.cast.map((p, i) => (
-            <li key={p.id} className="flex w-[58px] shrink-0 flex-col items-center text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
-              <img src={castArt(p.id)} alt="" width={52} height={52} loading="lazy" decoding="async" className={`h-[52px] w-[52px] rounded-full ${i === 0 ? 'ring-2 ring-[#b3261e]/70' : 'ring-1 ring-[#2b2118]/20'}`} />
-              <span className="mt-1 text-[11px] font-black leading-tight">{en ? p.en : p.ko}</span>
-              <span className="text-[9.5px] font-bold leading-tight text-[#2b2118]/55">{en ? p.roleEn : p.roleKo}</span>
+            <li key={p.id} className="flex min-w-0 flex-col items-center text-center">
+              <span className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
+                <img src={castArt(p.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className={`h-12 w-12 rounded-full ${i === 0 ? 'ring-2 ring-[#b3261e]/75' : 'ring-1 ring-[#2b2118]/20'}`} />
+                {i === 0 && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-[#b3261e] px-1 font-mono text-[8px] font-black leading-[12px] tracking-[0.08em] text-white">{en ? 'MISSING' : '실종'}</span>}
+              </span>
+              <span className="mt-1.5 w-full truncate text-[11px] font-black leading-tight">{en ? p.en : p.ko}</span>
+              <span className="w-full truncate text-[9.5px] font-bold leading-tight text-[#2b2118]/55">{en ? p.roleEn : p.roleKo}</span>
             </li>
           ))}
         </ul>

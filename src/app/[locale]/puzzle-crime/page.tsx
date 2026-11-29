@@ -4,7 +4,7 @@
 // All text is server HTML; only the play button asks the database whether this visitor may play yet (후원자 먼저 공개).
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { ChevronRight, Fingerprint, Puzzle, Search, Smartphone, Target } from 'lucide-react';
+import { ChevronRight, Fingerprint, Heart, Puzzle, Search, Smartphone, Target } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { CaseFileCard, CrimeTape, PuzzleCrimeWordmark, SealedFile, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
@@ -36,10 +36,11 @@ const COPY = {
     casesTitle: '사건 파일',
     casesLead: '에피소드마다 다른 사건, 다른 용의자. 한 편씩 따로 즐길 수 있어요.',
     gateTitle: '지금은 후원자 먼저 공개 중',
+    support: '후원하고 먼저 플레이',
     gateBody: '첫 사건은 PUZZLTHINK 후원자에게 먼저 열려 있어요. 제작자가 직접 끝까지 풀어 보고 다듬은 뒤 모두에게 무료로 공개할게요. 사건 소개와 공략은 지금도 누구나 볼 수 있어요.',
     likeTitle: '이런 분께 잘 맞아요',
     like: [
-      '크라임씬을 보고 직접 추리해 보고 싶었던 분 (크라임씬 해보기)',
+      '크라임씬을 보며 "나도 해보고 싶다" 했던 분: 혼자서 크라임씬 해보기',
       '언록·이그짓(EXIT) 같은 방탈출 보드게임, 방탈출 카페를 좋아하는 분',
       '휴대폰 하나로 혼자 하는 추리 게임, 웹 방탈출을 찾는 분',
       '논리 퍼즐(슬리더링크·노노그램)을 이미 즐기는 분',
@@ -81,6 +82,7 @@ const COPY = {
     casesTitle: 'Case files',
     casesLead: 'Each episode is its own case with its own suspects. Play them in any order.',
     gateTitle: 'Supporters play first',
+    support: 'Support and play first',
     gateBody: 'The first case opens to PUZZLTHINK supporters first. Once the maker has played it through and polished it, it opens to everyone for free. The story and the guide are open to all already.',
     likeTitle: 'You will like it if',
     like: [
@@ -150,12 +152,12 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           <span className="pc-flicker absolute left-[58%] top-[24%] h-24 w-28 rounded-full bg-[#ffb648]/40 blur-3xl" />
           <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,10,14,.55)_0%,rgba(11,10,14,.2)_30%,rgba(11,10,14,.85)_68%,#0b0a0e_100%)]" />
         </div>
-        <CrimeTape locale={locale} className="top-[92px]" rotate={-5} />
-        <div className="mx-auto flex min-h-[640px] max-w-3xl flex-col justify-end px-5 pb-8 pt-40 sm:min-h-[700px]">
+        <CrimeTape locale={locale} className="top-[78px]" rotate={-5} />
+        <div className="mx-auto flex min-h-[600px] max-w-3xl flex-col justify-end px-5 pb-8 pt-36 sm:min-h-[680px]">
           <nav aria-label="breadcrumb" className="absolute left-5 top-5 text-[11px] font-bold text-white/55 sm:left-[max(20px,calc(50%-364px))]">
             <Link href="/originals" className="hover:text-white">PUZZLTHINK ORIGINAL</Link> <span className="text-white/30">/</span> {c.breadcrumb}
           </nav>
-          <p className="font-mono text-[10.5px] font-black tracking-[0.16em] text-white/70">{c.kicker}</p>
+          <p className="text-[11.5px] font-black tracking-[0.06em] text-white/75">{c.kicker}</p>
           <div className="mt-3"><PuzzleCrimeWordmark locale={locale} as="h1" /></div>
           <p className="mt-3 break-keep text-[17px] font-black leading-snug text-white/90 sm:text-[19px]">{c.tagline}</p>
           <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -209,10 +211,12 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
         </section>
 
         {/* supporters first: why the button is locked */}
-        <section className="relative mt-12 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1b1206,#2a1a08)] p-5 ring-1 ring-[#e8c77a]/35">
+        <section id="supporters-first" className="relative mt-12 scroll-mt-20 overflow-hidden rounded-[22px] bg-[linear-gradient(135deg,#1b1206,#2a1a08)] p-5 ring-1 ring-[#e8c77a]/35">
           <SupporterFirstBadge locale={locale} />
           <h2 className="mt-3 text-[20px] font-black tracking-[-0.04em] text-[#ffe29a]">{c.gateTitle}</h2>
           <p className="mt-2 break-keep text-[13.5px] leading-6 text-white/70">{c.gateBody}</p>
+          {/* the site's support flow (CTEE + 후원 확인 요청) is on the icons page; hidden in the Play app like every support CTA */}
+          <Link data-play-hide="support" href={{ pathname: '/icons', hash: 'supporter' }} className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white transition hover:bg-[#ff5530]"><Heart size={14} fill="currentColor" />{c.support}</Link>
         </section>
 
         <section className="mt-12">

@@ -87,8 +87,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
 
       <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-5 sm:pt-10">
         <header className="flex flex-col items-start">
-          <OriginalMark size="md" />
-          <h1 className="mt-3 bg-[linear-gradient(100deg,#fff_10%,#ffe29a_40%,#c9b6ff_70%,#fff_95%)] bg-clip-text text-[34px] font-black leading-none tracking-[-0.05em] text-transparent sm:text-5xl">{c.title}</h1>
+          <h1 className="bg-[linear-gradient(100deg,#fff_10%,#ffe29a_40%,#c9b6ff_70%,#fff_95%)] bg-clip-text text-[34px] font-black leading-none tracking-[-0.05em] text-transparent sm:text-5xl">{c.title}</h1>
           <p className="mt-2 break-keep text-[15px] font-black text-white/75">{c.lead}</p>
         </header>
 
@@ -106,7 +105,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
               <span className="font-mono text-[10px] font-black tracking-[0.3em] text-white/60">{c.featured}</span>
               <SupporterFirstBadge locale={locale} />
             </div>
-            <p className="mt-3 font-mono text-[10.5px] font-black tracking-[0.14em] text-white/70">{c.crimeKicker}</p>
+            <p className="mt-3 text-[11.5px] font-black tracking-[0.06em] text-white/75">{c.crimeKicker}</p>
             <div id="pc-title" className="mt-2"><PuzzleCrimeWordmark locale={locale} as="h2" size="md" /></div>
             <p className="mt-2.5 break-keep text-[14px] font-bold leading-6 text-white/80">{c.crimeTagline}</p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -132,6 +131,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
         <section className="mt-12">
           <div className="flex items-end justify-between gap-3">
             <div>
+              <OriginalMark size="sm" className="mb-2" />
               <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.gamesTitle}</h2>
               <p className="mt-0.5 break-keep text-[13px] font-bold text-white/50">{c.gamesLead}</p>
             </div>
