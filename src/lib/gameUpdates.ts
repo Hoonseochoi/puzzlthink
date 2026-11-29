@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/29', icon: Wrench,
+        ko: { title: '단서·증거를 닫아도 「나가시겠어요?」가 뜨지 않아요', desc: '증거 카드, 단서, 확대 화면, 앱을 닫기 버튼으로 닫으면 게임에서 나가려는 것으로 잘못 알아듣던 문제를 고쳤어요. 뒤로 가기는 지금처럼 맨 위 창부터 닫아요.' },
+        en: { title: 'Closing clues no longer asks if you want to leave', desc: 'Closing an evidence card, clue, close-up or app with its close button was mistaken for leaving the game. Fixed; system back still closes the top window first.' },
+      },
+      {
         date: '11/29', icon: Sparkles,
         ko: { title: '퍼즐 크라임 EP.1 「사라진 퍼즐 작가의 서재」 후원자 먼저 공개', desc: '실종인가, 자살인가, 살인인가. 서재와 휴대폰의 단서를 조합해 진실을 밝히는 30분 서스펜스. 후원자분들께 먼저 열고, 곧 모두에게 공개해요.' },
         en: { title: 'Puzzle Crime EP.1 "The Missing Puzzle Maker\'s Study": supporters first', desc: "Missing, suicide or murder? A 30-minute suspense story: combine clues from a study and a phone and back every answer with evidence. Open to supporters first, to everyone soon." },
