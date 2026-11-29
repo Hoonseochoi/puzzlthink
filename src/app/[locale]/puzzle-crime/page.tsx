@@ -11,6 +11,7 @@ import { CaseFileCard, CrimeTape, PuzzleCrimeWordmark, SealedFile, SupporterFirs
 import PlayPreview from '@/components/puzzleCrime/PlayPreview';
 import Trailer, { trailerJsonLd } from '@/components/puzzleCrime/Trailer';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
+import { CrimeReviews } from '@/components/missingStudy/Reviews';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
 
@@ -37,6 +38,8 @@ const COPY = {
     ],
     casesTitle: '사건 파일',
     casesLead: '에피소드마다 다른 사건, 다른 용의자. 한 편씩 따로 즐길 수 있어요.',
+    reviewsTitle: '플레이 후기',
+    reviewsLead: 'EP.1 「사라진 퍼즐 작가의 서재」를 끝까지 푼 탐정들의 한마디',
     gateTitle: '지금 회원 무료 공개',
     support: '개발자 응원하기',
     gateBody: '제작자가 끝까지 풀어 보고 다듬어서 이제 모두에게 열었어요. 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있고, 진행 기록과 탐정 등급, 엔딩 수집이 계정에 남아요. 재밌게 하셨다면 개발자를 응원해 주세요.',
@@ -83,6 +86,8 @@ const COPY = {
     ],
     casesTitle: 'Case files',
     casesLead: 'Each episode is its own case with its own suspects. Play them in any order.',
+    reviewsTitle: 'Player reviews',
+    reviewsLead: "From detectives who solved EP.1, The Missing Puzzle Maker's Study",
     gateTitle: 'Now free for members',
     support: 'Cheer the dev',
     gateBody: 'The maker has played it through and polished it, and it is now open to everyone. Sign in with Google once and any member plays for free; your progress, detective grade and endings stay with your account. If you enjoyed it, cheer the dev on.',
@@ -217,6 +222,13 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
             {PUZZLE_CRIME_EPISODES.map((e) => <CaseFileCard key={e.no} locale={locale} episode={e} />)}
             <SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} />
           </div>
+        </section>
+
+        {/* player reviews of EP.1 (a compact list; the full one is on the episode page). Plain HTML, no Review markup. */}
+        <section className="mt-12 scroll-mt-20" id="reviews">
+          <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.reviewsTitle}</h2>
+          <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.reviewsLead}</p>
+          <div className="mt-4"><CrimeReviews compact /></div>
         </section>
 
         {/* open to members (11/29): how to play, and the support link */}

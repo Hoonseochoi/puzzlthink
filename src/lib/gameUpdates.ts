@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: MessageCircle,
+        ko: { title: '플레이 후기', desc: '사건을 마치면 별점(1~5)과 200자까지의 후기를 남길 수 있어요. 회원 한 명당 하나이고 언제든 고칠 수 있어요. 남긴 후기는 게임 소개의 「플레이 후기」에서 누구나 볼 수 있고, 「스포일러 있음」을 체크한 후기는 눌러야 보여요. 기록 화면에서도 다시 쓸 수 있어요. 후기를 남긴 분께는 EP.2를 먼저 열어 드려요. 엔딩 화면에서 친구에게 카카오톡으로 공유할 수도 있어요.' },
+        en: { title: 'Player reviews', desc: 'Finish the case to leave a star rating (1 to 5) and up to 200 characters. One review per member, editable any time. Reviews appear under Player reviews on the game page for everyone, and those marked as containing spoilers stay hidden until tapped. You can also write one from the records screen. Everyone who leaves a review gets early access to EP.2, and the ending screen now has a KakaoTalk button to share the game with friends.' },
+      },
+      {
         date: '11/30', icon: Sparkles,
         ko: { title: '회원 무료 공개!', desc: '후원자 먼저 공개를 마치고, 이제 로그인한 회원이면 누구나 무료로 플레이할 수 있어요. 친구에게 카카오톡으로 공유해 함께 도전해 보세요.' },
         en: { title: 'Now free for every member!', desc: 'The supporters-first playtest is over: any signed-in member can play for free now. Share it with friends on KakaoTalk and take the case together.' },
