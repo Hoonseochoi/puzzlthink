@@ -9,6 +9,7 @@ import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { CaseFileCard, CrimeTape, PuzzleCrimeWordmark, SealedFile, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
 import PlayPreview from '@/components/puzzleCrime/PlayPreview';
+import Trailer, { trailerJsonLd } from '@/components/puzzleCrime/Trailer';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
@@ -142,8 +143,12 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL }, creator: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
           hasPart: episodes },
         faqJsonLd([...c.faq]),
+        trailerJsonLd(locale),
         breadcrumbJsonLd(locale, [{ name: SITE_NAME, path: '' }, { name: 'PUZZLTHINK ORIGINAL', path: '/originals' }, { name: c.breadcrumb, path: PUZZLE_CRIME_PATH }]),
       ] }} />
+
+      {/* the trailer first (owner 11/29), then the hero */}
+      <Trailer locale={locale} />
 
       {/* hero: the house on the night it happened, evidence tape, the series mark and the play button */}
       <section className="relative isolate overflow-hidden">
