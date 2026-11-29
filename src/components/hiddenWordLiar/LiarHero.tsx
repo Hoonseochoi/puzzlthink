@@ -112,12 +112,12 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
 
   const top = (rows ?? []).filter((r) => r.rank <= 3);
   return (
-    <div className={`relative overflow-hidden text-white ${web ? 'flex min-h-[318px] items-center gap-6 rounded-[28px] p-6 lg:min-h-[384px] lg:rounded-[32px] lg:p-9' : 'rounded-[26px] p-4'}`}
+    <div className={`relative overflow-hidden text-white ${web ? 'flex flex-col justify-center rounded-[26px] p-4 sm:p-5 lg:min-h-[384px] lg:flex-row lg:items-center lg:gap-6 lg:rounded-[32px] lg:p-9' : 'rounded-[26px] p-4'}`}
       style={{ background: 'radial-gradient(120% 90% at 0% 0%, #d9c8ff 0%, transparent 50%), radial-gradient(90% 80% at 100% 100%, #241457 0%, transparent 60%), linear-gradient(135deg, #8d6cf0 0%, #2a1a5e 100%)' }}>
       <span className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,.55)_1px,transparent_1.4px)] [background-size:14px_14px] [mask-image:linear-gradient(115deg,transparent_25%,#000_95%)]" />
       <span className="home-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
       {stats && (
-        <div className={`absolute z-[1] flex flex-col items-end gap-1 ${web ? 'right-5 top-5 lg:right-7 lg:top-7' : 'right-3 top-3'}`}>
+        <div className={`absolute z-[1] flex flex-col items-end gap-1 ${web ? 'right-3 top-3 sm:right-4 sm:top-4 lg:right-7 lg:top-7' : 'right-3 top-3'}`}>
           <span className="flex items-center gap-1 rounded-full bg-black/35 px-2 py-1 text-[10px] font-black backdrop-blur-sm">
             <Users size={11} className="text-[#d9c8ff]" />{en ? `${stats.waiting} waiting` : `대기 ${stats.waiting}명`}
           </span>
@@ -127,20 +127,22 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
           </span>
         </div>
       )}
-      <div className="relative min-w-0 flex-1">
-        <div className={`flex flex-wrap items-center gap-1.5 ${web ? '' : 'pr-[92px]'}`}>
+      <div className={`relative min-w-0 ${web ? 'lg:flex-1' : 'flex-1'}`}>
+        <div className={`flex flex-wrap items-center gap-1.5 ${web ? 'pr-[92px] lg:pr-0' : 'pr-[92px]'}`}>
           <span className="rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-black tracking-[0.12em]">🔥 {todayLabel}</span>
           <span className="rounded-full bg-[#ff4d5e] px-2 py-1 text-[10px] font-black tracking-[0.08em]">NEW</span>
           <span className="rounded-full bg-[#17201e] px-2 py-1 text-[9.5px] font-black tracking-[0.14em] text-[#ffd36e]">PUZZLTHINK ORIGINAL</span>
         </div>
-        <div className={`mt-2 flex items-center gap-3 ${web ? '' : ''}`}>
-          {!web && <span className="home-float -my-2 shrink-0"><LiarStone id="hero-app" name="" size={92} /></span>}
+        <div className="mt-2 flex items-center gap-3">
+          {/* the small stone beside the title: phones, and the wider home below desktop width (a foldable's inner
+              screen, a tablet), where the card is only half the page */}
+          <span className={`home-float -my-2 shrink-0 ${web ? 'lg:hidden' : ''}`}><LiarStone id="hero-app" name="" size={web ? 104 : 92} /></span>
           <div className="min-w-0">
             <Link href="/hidden-word-liar" onClick={onOpen} className="flex items-center gap-1">
-              <b className={`block break-keep font-black leading-[1.05] tracking-[-0.05em] drop-shadow-sm ${web ? 'text-[34px] lg:text-[46px]' : 'text-[25px]'}`}>{t.title}</b>
+              <b className={`block break-keep font-black leading-[1.05] tracking-[-0.05em] drop-shadow-sm ${web ? 'text-[27px] lg:text-[46px]' : 'text-[25px]'}`}>{t.title}</b>
               <ChevronRight size={web ? 26 : 20} className="shrink-0 opacity-70" />
             </Link>
-            <span className={`mt-1 block break-keep font-bold text-white/85 ${web ? 'text-[13px] lg:text-[15px]' : 'text-[11.5px] leading-[15px]'}`}>
+            <span className={`mt-1 block break-keep font-bold text-white/85 ${web ? 'text-[12px] leading-[16px] lg:text-[15px] lg:leading-normal' : 'text-[11.5px] leading-[15px]'}`}>
               {en ? 'One liar with no word. Read the numbers and bluff. 4–10 players.' : '라이어만 제시어가 없어요. 숫자를 보고 속여 보세요. 4~10명 파티 게임.'}
             </span>
           </div>
@@ -180,7 +182,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
         <OpenTables open={stats?.open} en={en} onPick={pick} className={`mt-2 ${web ? 'max-w-[440px]' : ''}`} />
         {!user && <p className="mt-1.5 text-[10px] font-bold text-white/60">{en ? 'Sign in with Google to play.' : '구글 로그인 후 바로 시작해요.'}</p>}
       </div>
-      {web && <span className="home-float relative shrink-0 rotate-[4deg]"><LiarStone id="hero-web" name="" size={230} /></span>}
+      {web && <span className="home-float relative hidden shrink-0 rotate-[4deg] lg:block"><LiarStone id="hero-web" name="" size={230} /></span>}
     </div>
   );
 }
