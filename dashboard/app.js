@@ -116,6 +116,9 @@
     trendCard(g, '대전 기록을 남긴 회원', 'players', { unit: '명' });
     trendCard(g, '가입', 'signups', { unit: '명' });
     trendCard(g, '카카오톡 공유 (초대 포함)', 'kakao_shares', { unit: '회' });
+    trendCard(g, '퍼즐 크라임 배너 클릭', 'pc_banner', { unit: '회' });
+    trendCard(g, '트레일러 재생 (끝까지 본 수는 아래)', 'pc_trailer', { unit: '회' });
+    trendCard(g, '트레일러 끝까지 봄', 'pc_trailer_end', { unit: '회' });
     trendCard(g, '최대 동시 접속', 'online_peak', { unit: '명', level: true, sub: '하루 중 최고' });
     trendCard(g, '회원 1인당 활동 시간', 'play_minutes', { unit: '분', level: true, digits: 1, sub: '분 / 활동 회원' });
   }

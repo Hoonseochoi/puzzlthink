@@ -53,6 +53,8 @@ hard as (  -- the 피스 rule in piece_period_pieces(): hard-AI wins without ite
 select json_build_object(
   'now_kst', to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI'),
   'members_total', (select count(*) from public.profiles),
+  'promo', (select coalesce(json_agg(json_build_array(day, event, n) order by day), '[]')
+                from (select day, event, sum(count)::int n from public.promo_events_daily group by 1, 2) t),
   'shares', (select coalesce(json_agg(json_build_array(day, channel, kind, n) order by day), '[]')
                 from (select day, channel, kind, sum(count)::int n from public.share_events_daily group by 1, 2, 3) t),
   'visits', (select coalesce(json_agg(json_build_array(day, count) order by day), '[]') from public.daily_visits),

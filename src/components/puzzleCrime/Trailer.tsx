@@ -2,6 +2,7 @@
 // controls), loads only its poster and metadata until then. Silent: the cut has no sound.
 import { Lock } from 'lucide-react';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
+import TrailerVideo from './TrailerVideo';
 import { SITE_URL } from '@/lib/seo';
 
 export const TRAILER = {
@@ -27,7 +28,7 @@ export function trailerJsonLd(locale: string) {
   };
 }
 
-export default function Trailer({ locale, className = '' }: { locale: string; className?: string }) {
+export default function Trailer({ locale, source, className = '' }: { locale: string; /** where it plays, for the counts */ source: string; className?: string }) {
   const en = locale === 'en';
   return (
     <section id="trailer" aria-labelledby="pc-trailer" className={`relative scroll-mt-32 overflow-hidden bg-[radial-gradient(90%_70%_at_50%_0%,#3a1410_0%,#0b0a0e_70%)] px-4 pb-6 pt-5 text-[#eceae4] ${className}`}>
@@ -41,12 +42,7 @@ export default function Trailer({ locale, className = '' }: { locale: string; cl
       </div>
       <p className="mx-auto mt-1 max-w-[420px] text-[11px] font-bold text-white/45">{en ? '22 s · no sound · the game opens to everyone soon' : '22초 · 소리 없음 · 게임은 곧 모두에게 열려요'}</p>
       <div className="mx-auto mt-3 w-full max-w-[340px] overflow-hidden rounded-[22px] bg-black shadow-[0_18px_50px_rgba(0,0,0,.6)] ring-1 ring-white/10">
-        <video
-          className="block aspect-[9/16] w-full bg-black object-cover"
-          src={TRAILER.src} poster={TRAILER.poster}
-          controls playsInline muted preload="metadata"
-          aria-label={en ? 'Puzzle Crime EP.1 trailer' : '퍼즐 크라임 EP.1 트레일러 영상'}
-        />
+        <TrailerVideo src={TRAILER.src} poster={TRAILER.poster} source={source} label={en ? 'Puzzle Crime EP.1 trailer' : '퍼즐 크라임 EP.1 트레일러 영상'} />
       </div>
     </section>
   );
