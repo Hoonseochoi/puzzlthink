@@ -26,7 +26,7 @@ import {
  *  - <AppTesterStrip />    the home page.
  *  - <AppTesterSettings /> the records page: the joined state and the withdraw control.
  * Once the closed test is open (PLAY_TESTER_OPT_IN_URL set), members who joined are pushed to install the app:
- *  - <HeaderTesterButton /> takes the header's 자율 후원 place (GlobalHeader; 후원 stays in the phone menu and footer).
+ *  - <HeaderTesterButton full /> sits in the phone menu (GlobalHeader); the header itself always shows 개발자 응원하기.
  *  - <AppTesterInstallPopup /> on every visit until "이미 설치했어요" (Android), or a one-line note elsewhere.
  * Members who already joined see none of the invitations, and inside the Play app nothing is shown but the
  * records row of a member who joined (so they can still withdraw).
@@ -322,7 +322,7 @@ export function useTesterInstall() {
   return !!PLAY_TESTER_OPT_IN_URL && !app && status.kind === 'joined' && status.listed;
 }
 
-/** The header's "테스트 앱 설치" place: listed testers, but never on iPhone/iPad (no app to install there). */
+/** Whether the phone menu offers "테스트 앱 설치": listed testers, but never on iPhone/iPad (no app to install there). */
 export function useTesterHeader() {
   const ready = useTesterInstall();
   const [ios] = useState(isIOS);
@@ -332,7 +332,7 @@ export function useTesterHeader() {
 const openInstall = () => window.dispatchEvent(new Event(TESTER_INSTALL_OPEN_EVENT));
 
 /**
- * The header's 자율 후원 place for testers: "테스트 앱 설치". On Android it opens the Play opt-in page; elsewhere it
+ * "테스트 앱 설치" for testers (the phone menu's wide button; the header keeps 개발자 응원하기). On Android it opens the Play opt-in page; elsewhere it
  * explains that the test app is for Android phones. `full` is the phone menu's wide button.
  */
 export function HeaderTesterButton({ full = false }: { full?: boolean }) {

@@ -26,10 +26,10 @@ export default function GlobalHeader() {
   const t = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const [gamesOpen, setGamesOpen] = useState(true);
-  // Members who joined the Play closed test (once it is open) get "테스트 앱 설치" in 자율 후원's place; 후원 stays in
-  // the phone menu and the footer for them.
+  // 개발자 응원하기 sits in the header for everyone, Play testers included (owner, 11/29); testers find
+  // "테스트 앱 설치" in the phone menu.
   const tester = useTesterHeader();
-  const headerCta = tester ? <HeaderTesterButton /> : <HeaderSupportButton />;
+  const headerCta = <HeaderSupportButton />;
   if (HIDE_ON.some((segment) => pathname.includes(segment))) return null;
 
   const links = [
@@ -65,7 +65,7 @@ export default function GlobalHeader() {
           <GamesMenu variant="cta" align="right" />
         </div>
 
-        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 자율 후원 beside the menu button. */}
+        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발자 응원하기 beside the menu button. */}
         <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>
         <button type="button" aria-label={t('menu')} aria-expanded={open} onClick={() => setOpen((value) => !value)} className="rounded-xl p-2 transition hover:bg-white lg:hidden">{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
