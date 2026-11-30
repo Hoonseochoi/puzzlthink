@@ -74,8 +74,8 @@ export type MsState = {
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
 export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
-/** 추리 랭킹 (ms_true_ranking): TRUE END runs by grade. 'first' = members' 1st finished run (the ranked one), 'second' = their 2nd;
- * a 3rd+ run counts on no board. finished_at in ms; first_play = the 'first' board. */
+/** 추리 랭킹 (ms_true_ranking): TRUE END runs by grade. 'first' = members' 1st finished run (the ranked one), 'second' = their best TRUE END
+ * among later runs. finished_at in ms; first_play = the 'first' board. */
 export type TrueBoard = 'first' | 'second';
 export type TrueRankRow = { rank: number; nickname: string; stone: string | null; grade: Grade; time_ms: number; hints: number; peeks: number; wrongs: number; finished_at: number; first_play: boolean; is_me: boolean };
 

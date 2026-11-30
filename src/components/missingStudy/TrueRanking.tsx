@@ -1,7 +1,7 @@
 "use client";
 
 // 「추리 랭킹 · TRUE END」 (20271216100000_missing_study_run_boards.sql): grade boards of TRUE END runs only, in two parts:
-// 첫 플레이 (a member's 1st finished run) and 재도전 (their 2nd); a 3rd+ run counts on neither. Shown as a tab of the
+// 첫 플레이 (a member's 1st finished run) and 재도전 (their best TRUE END among later runs). Shown as a tab of the
 // in-game ranking sheet and as a compact top-5 card on /puzzle-crime and the /missing-study intro, each with a
 // [첫 플레이 | 재도전] switch. The server sends no user id and nothing about the case
 // beyond the fact that the run reached the TRUE END.
