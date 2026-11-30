@@ -59,7 +59,7 @@ export function WatchMoment({ ev, onCatch }: { ev: WatchView; onCatch: (late: bo
       <p className="text-[12px] font-black tracking-[0.3em] text-white/55">{phase === 'live' ? '수신 전화' : phase === 'late' ? '부재중 전화' : '통화 중'}</p>
       <span className={`mt-6 overflow-hidden rounded-full bg-white/10 ring-4 ring-white/15 ${phase === 'live' ? 'ms-wiggle' : ''}`}>{who && <Portrait id={who} size={120} expr={phase === 'talk' ? 'nervous' : 'neutral'} />}</span>
       <p className="mt-4 text-[26px] font-black">{ev.show.title}</p>
-      <p className="text-[13px] font-bold text-white/55">휴대전화{phase === 'live' ? ` · ${left}초` : ''}</p>
+      <p className="text-[13px] font-bold text-white/55">{ev.show.sub ?? '휴대전화'}{phase === 'live' ? ` · ${left}초` : ''}</p>
       <div className="mt-8 min-h-[120px] w-full max-w-[340px] text-center">
         {phase === 'talk' && ev.show.lines.slice(0, line + 1).map((l, i) => <p key={i} className={`ms-fade-up text-[15px] font-bold leading-relaxed ${l.startsWith('(') ? 'italic text-white/60' : 'text-white'}`}>{l}</p>)}
         {phase === 'late' && <p className="ms-fade-up text-[13.5px] font-bold leading-relaxed text-[#ffd98a]">{ev.show.late}</p>}
@@ -86,7 +86,7 @@ export function WatchMoment({ ev, onCatch }: { ev: WatchView; onCatch: (late: bo
         </div>
         {phase === 'live' && bar}
         {phase === 'live' && <button type="button" onClick={() => { play('unlock'); buzz([20, 40, 80]); take(false); }} className={`ms-press mt-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-white ${lock ? 'bg-[#e0383a]' : 'bg-[#2f9e8f]'}`}>
-          {lock ? <><FolderLock size={17} />지금 백업</> : <><Camera size={17} />지우기 전에 캡처</>}
+          {ev.show.action ? ev.show.action : lock ? <><FolderLock size={17} />지금 백업</> : <><Camera size={17} />지우기 전에 캡처</>}
         </button>}
         {phase === 'late' && <>
           <p className={`mt-3 text-[13px] font-bold leading-relaxed ${lock ? 'text-[#ffd98a]' : 'text-[#6a4c10]'}`}>{ev.show.late}</p>

@@ -27,12 +27,16 @@ import { Timeline } from '../missingStudy/Timeline';
 import { Portrait } from '../missingStudy/Cast';
 import { MS_CSS } from '../missingStudy/motion';
 import { MANSION_ART } from './Cast';
-import { OwnersLock, PatternLock, StarPicture, TimeFix } from './Locks2';
+import { CipherLock, OwnersLock, PatternLock, SafeLock, StarPicture, TimeFix, pencilOf } from './Locks2';
+import { PARK_SAFE } from '@/lib/missingStudy/puzzles2';
 
 const INK = '#15110d', GOLD = '#d4b06a';
 const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-type Sheet = { kind: 'lock'; id: LockId } | { kind: 'phones' } | { kind: 'phone'; who: 'son' | 'ahn' } | { kind: 'rules'; page?: number } | null;
+type Phone = 'son' | 'ahn' | 'park';
+type Sheet = { kind: 'lock'; id: LockId } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
+const PHONE_LOCK: Record<Phone, LockId | null> = { son: 'son-phone', ahn: null, park: 'park-phone' };
+const PHONE_NAME: Record<Phone, string> = { son: '도련님 폰', ahn: '가정부 폴더폰', park: '박비서 폰' };
 
 export default function MansionGame({ onExit }: { onExit: () => void }) {
   return <EpisodeProvider episode={EPISODE2}><Mansion onExit={onExit} /></EpisodeProvider>;
@@ -117,7 +121,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const tryLock = async (lock: LockId, code: string): Promise<LockFeedback> => {
     const r = await run.tryLock(lock, code);
     if (r.error) toast(r.error);
-    if (r.fb === 'open' && LOCK2[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? (lock === 'phonebox' ? { kind: 'phones' } : lock === 'son-phone' ? { kind: 'phone', who: 'son' } : null) : s)), 1200);
+    const phone = (Object.entries(PHONE_LOCK).find(([, l]) => l === lock)?.[0] ?? null) as Phone | null;
+    if (r.fb === 'open' && LOCK2[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? (lock === 'phonebox' ? { kind: 'phones' } : phone ? { kind: 'phone', who: phone } : null) : s)), 1200);
     return r.fb;
   };
   const look = async (lock: LockId) => {
@@ -230,7 +235,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">저택으로 가는 길…</p>
           : !inside && !save.letter ? <Invitation onRead={readLetter} />
           : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(EPISODE2.clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
-          : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} />
+          : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} onDoor={(id) => { play('tap'); setSheet({ kind: 'lock', id }); }} />
           : <HouseMap act={act.no} held={held} onRoom={enterRoom} />}
       </main>
 
@@ -246,23 +251,27 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid"><RotateCcw size={17} /></button>
       </nav>}
 
-      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? (sheet.who === 'son' ? '도련님 폰' : '가정부 폴더폰') : '회장의 퍼즐 수첩'}>
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && (() => {
           const spec = LOCK2[sheet.id];
           const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(sheet.id))?.page;
           const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
           if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
           if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'sudoku') return <SafeLock spec={spec} givens={PARK_SAFE.givens} pencil={held('scribble') ? pencilOf(registry.get('scribble')?.rows) : undefined} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={sheet.id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
           if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
           return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
         })()}
-        {sheet.kind === 'phones' && <PhoneBox solved={solved} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
-        {sheet.kind === 'phone' && <PhoneScreen cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)} fresh={save.fresh} onCard={openCard} />}
-        {sheet.kind === 'rules' && <Rulebook focus={sheet.page} />}
+        {sheet.kind === 'phones' && <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
+        {sheet.kind === 'phone' && <PhoneScreen
+          cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'park' ? [...(st.reveals['park-phone']?.clues ?? []), ...(st.reveals['park-phone']?.trash ?? []).flatMap((x) => st.reveals[x.lock as LockId]?.clues ?? [])] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)}
+          trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard} />}
+        {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
       </SheetFrame>}
 
       {box && <EvidenceBox cards={boxCards} fresh={save.fresh} people={EPISODE2.characters.filter((c) => c.id !== 'lee')} files={save.pins} stars={save.stars ?? []} tried={save.tried ?? []} sealed={st?.sealed ?? []} words={words}
-        rules={<Rulebook />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
+        rules={<Rulebook act={act.no} />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
         onOpen={openCard} onStar={(id) => setSave((p) => ({ ...p, stars: (p.stars ?? []).includes(id) ? (p.stars ?? []).filter((x) => x !== id) : [...(p.stars ?? []), id] }))}
         onCombine={combine} onReport={() => { setBox(false); setReport(true); }} onClose={() => setBox(false)} />}
 
@@ -426,9 +435,11 @@ function HouseMap({ act, held, onRoom }: { act: number; held: (id: string) => bo
   );
 }
 
-function RoomView({ room, held, solved, onSpot }: { room: Room; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void }) {
+function RoomView({ room, held, solved, onSpot, onDoor }: { room: Room; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void; onDoor: (lock: LockId) => void }) {
   const locked = !!room.key && !held(room.key);
-  const spots = (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
+  // a door that is itself a code lock (박비서 방's door lock), not a key
+  const doorLock = locked && room.key && LOCK2[room.key] ? (room.key as LockId) : null;
+  const spots = locked ? (room.spots ?? []).filter((s) => !s.needs?.length && room.peek) : (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
       <div className="ms-fade relative overflow-hidden rounded-[22px] ring-1 ring-white/10">
@@ -437,8 +448,9 @@ function RoomView({ room, held, solved, onSpot }: { room: Room; held: (id: strin
         <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(21,17,13,0)_45%,#15110d)]" />
         <p className="absolute bottom-3 left-4 text-[20px] font-black">{room.name}</p>
       </div>
-      <p className="mt-3 text-[13px] font-bold leading-6 text-white/70">{locked ? '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.' : room.line ?? ''}</p>
+      <p className="mt-3 text-[13px] font-bold leading-6 text-white/70">{doorLock ? '문에 숫자 도어락이 달려 있다.' : locked ? '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.' : room.line ?? ''}</p>
       <div className="mt-3 grid gap-2">
+        {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.08] p-3.5 text-left ring-1 ring-[#d4b06a]/35"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/20 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{LOCK2[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/50">{LOCK2[doorLock].prompt}</span></span><ChevronRight size={16} className="text-white/35" /></button>}
         {spots.map((s) => {
           const done = solved.has(s.lock);
           const code = LOCK2[s.lock]?.kind !== 'look';
@@ -455,7 +467,8 @@ function RoomView({ room, held, solved, onSpot }: { room: Room; held: (id: strin
 }
 
 // ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
-function PhoneBox({ solved, cards, onPhone, onLock, onCard }: { solved: Set<string>; cards: Map<string, Clue>; onPhone: (who: 'son' | 'ahn') => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
+function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
+  const parkReady = (LOCK2['park-phone']?.requires ?? []).every(held);
   const doors = EPISODE2.phonebox;
   const row = (slot: number, title: string, sub: string, onTap: (() => void) | null, icon: React.ReactNode) => (
     <button key={slot} type="button" disabled={!onTap} onClick={() => onTap?.()} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-3 text-left ring-1 ring-white/10 disabled:opacity-60">
@@ -468,26 +481,35 @@ function PhoneBox({ solved, cards, onPhone, onLock, onCard }: { solved: Set<stri
   return <div className="grid gap-2">
     {row(1, '회장 폰', '잠금 화면에 카드 아홉 장이 깔려 있다 · 아직 풀 수 없다', null, doors[0].icon)}
     {row(2, '비어 있다', '안가정부: "변호사님이 아침에 신고하신다고 꺼내 가셨어요."', null, doors[1].icon)}
-    {row(3, '박비서 폰', '여섯 자리 잠금 · 아직 단서가 없다', null, doors[2].icon)}
+    {row(3, '박비서 폰', solved.has('park-phone') ? '열림' : parkReady ? '여섯 자리 잠금' : '여섯 자리 잠금 · 아직 단서가 없다', solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => onLock('park-phone') : null, doors[2].icon)}
     {row(4, '도련님 폰', solved.has('son-phone') ? '열림' : '패턴 잠금', () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), <StarPicture path={EPISODE2.starPattern} size={30} />)}
     {row(5, '가정부 폴더폰', '잠금 없음', () => onPhone('ahn'), doors[4].icon)}
     {row(6, '손님 칸', tour ? tour.title : '', tour ? () => onCard(tour) : null, doors[5].icon)}
   </div>;
 }
 
-function PhoneScreen({ cards, fresh, onCard }: { cards: Clue[]; fresh: string[]; onCard: (c: Clue) => void }) {
+function PhoneScreen({ cards, trash = [], onRecover, fresh, onCard }: { cards: Clue[]; trash?: { lock: string; label: string; t: string; done: boolean }[]; onRecover?: (lock: string) => void; fresh: string[]; onCard: (c: Clue) => void }) {
+  const press = useRef<number | null>(null);
   return <div className="rounded-[26px] bg-[#0f1216] p-3 ring-1 ring-white/10">
     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-black text-white/50"><Smartphone size={12} />09:00</p>
     <div className="grid grid-cols-2 gap-2">{cards.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} onOpen={() => onCard(c)} />)}</div>
+    {trash.length > 0 && <section className="mt-3 rounded-2xl bg-white/[.04] p-2.5 ring-1 ring-white/10">
+      <p className="text-[11.5px] font-black text-white/60">휴지통 · 30일 보관함 <span className="font-bold text-white/40">· 길게 눌러 복구</span></p>
+      <div className="mt-2 grid gap-1.5">{trash.map((x) => <button key={x.lock} type="button" disabled={x.done}
+        onPointerDown={() => { press.current = window.setTimeout(() => { press.current = null; buzz(30); onRecover?.(x.lock); }, 550); }}
+        onPointerUp={() => { if (press.current) { window.clearTimeout(press.current); press.current = null; } }} onPointerLeave={() => { if (press.current) { window.clearTimeout(press.current); press.current = null; } }}
+        onContextMenu={(e) => e.preventDefault()}
+        className="flex items-center justify-between rounded-xl bg-black/30 px-3 py-2.5 text-left text-[12.5px] font-bold text-white/70 select-none disabled:opacity-45"><span className="truncate">{x.label}</span><span className="ml-2 shrink-0 font-mono text-[11px] text-white/40">{x.done ? '복구됨' : x.t}</span></button>)}</div>
+    </section>}
   </div>;
 }
 
 // ── 「회장의 퍼즐 수첩」 ──────────────────────────────────────────────────────────────────────────────────────────────
-function Rulebook({ focus }: { focus?: number }) {
+function Rulebook({ focus, act = 1 }: { focus?: number; act?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (focus) ref.current?.querySelector(`[data-page="${focus}"]`)?.scrollIntoView({ block: 'start' }); }, [focus]);
   return <div ref={ref} className="space-y-2">
-    {EPISODE2.rulebook.map((p) => (
+    {EPISODE2.rulebook.filter((p) => (p.act ?? 1) <= act || p.page === focus).map((p) => (
       <section key={p.page} data-page={p.page} className={`rounded-2xl bg-[#f6eedd] p-3.5 font-serif text-[#33271d] ${focus === p.page ? 'ring-2 ring-[#d4b06a]' : ''}`}>
         <p className="flex items-baseline justify-between"><b className="text-[15px]">{p.title}</b><span className="font-mono text-[11px] font-bold text-[#7a6a54]">{p.page}쪽</span></p>
         <p className="mt-1 text-[13px] font-bold">{p.goal}</p>
