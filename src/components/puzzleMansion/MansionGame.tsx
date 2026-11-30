@@ -232,8 +232,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
       const lock = spots.map((x) => open(x.lock)).find(Boolean);
       if (lock) return lock;
     }
-    const step = GOALS.find((g) => !held(g.done) && !st?.broken?.includes(g.done) && (g.after ?? []).every((a) => held(a) || !!st?.broken?.includes(a)));
-    return open(step?.done) ?? openTargets[0];
+    const step = GOALS.find((g) => g.show.every(goalMet) && !g.done.some(goalMet));
+    return step?.done.map(open).find(Boolean) ?? openTargets[0];
   };
   const buyHint = async (tier: number, pay: 'token' | 'piece') => {
     if (!hintFor) return;
@@ -269,11 +269,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const newRooms = EPISODE2.rooms.filter((r) => r.act <= act.no && (!r.hidden || (!!r.key && held(r.key)))
     && ((!!r.key && !held(r.key) && !!LOCK2[r.key] && !solved.has(r.key as LockId)) || visibleSpots(r, held).some((x) => !solved.has(x.lock)))).length;
   // 목표: the next step, as EP.1's goal line (places and actions only, never an answer)
+  const goalMet = (id: string) => (id === 'report' ? !!st?.finished : held(id) || !!st?.broken?.includes(id) || !!st?.events?.includes(id));
+  const goalSub = !st || st.finished ? null : GOALS_SUB.find((g) => g.show.every(goalMet) && !g.done.some(goalMet))?.text ?? null;
   const goal = (() => {
     if (!st) return '';
     if (st.finished) return '사건 종결';
-    const met = (id: string) => held(id) || !!st.broken?.includes(id) || !!st.events?.includes(id);
-    const step = GOALS.find((g) => !met(g.done) && (g.after ?? []).every(met));
+    const step = GOALS.find((g) => g.show.every(goalMet) && !g.done.some(goalMet));
     if (step) return step.text;
     return newRooms ? `새로 볼 것이 있는 방 ${newRooms}곳을 살피고, 진술의 거짓을 깨자` : '증거를 맞춰 보고, 준비되면 신고하자';
   })();
@@ -316,6 +317,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막${act.title ? ` ${act.title}` : ''}` : 'PUZZLE CRIME · EP.2'}</p>
           {!inside ? <p className="truncate text-[14px] font-black">퍼즐 저택 살인사건</p>
             : <p key={goal} className="ms-fade-up line-clamp-2 text-[12.5px] font-black leading-[1.25]"><span className="mr-1 rounded px-1 text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>}
+          {inside && goalSub && <p className="truncate text-[10.5px] font-bold text-white/50">{goalSub}</p>}
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
         {st && <Magnifiers n={st.tokens} />}
@@ -500,31 +502,39 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
 }
 
 // ── The house and its rooms ───────────────────────────────────────────────────────────────────────────────────────
-/** The 목표 line's steps, in story order: the first one not yet done (whose `after` are) is shown. Places and actions,
- *  never an answer. Ids are locks, cards or broken lines (anything the run can hold). */
-export const GOALS: { done: string; after?: string[]; text: string }[] = [
-  { done: 'door', text: '현관 자물쇠를 열자 · 초대장을 다시 읽어 보자' },
-  { done: 'phonebox', text: '거실의 휴대폰 보관함을 열자' },
-  { done: 'son-phone', text: '보관함 속 도련님 휴대폰을 열자' },
-  { done: 'skibag', text: '2층 도련님 방을 살피자' },
-  { done: 'd-fast-clock', text: '복도 시계와 내 휴대폰 시각을 맞대어 보자 (증거함 · 조합)' },
-  { done: 'look-garage', text: '차고에 나가 기록 패널을 살피자' },
-  { done: 'timefix', after: ['look-garage', 'd-fast-clock'], text: '거실에서 가정부의 시각을 맞춰 보자' },
-  { done: 's-room', text: '도련님의 진술 가운데 증거와 어긋나는 말을 깨자' },
-  { done: 'look-wound', text: '2층 회장 침실에 들어가 회장의 몸을 살피자' },
-  { done: 'send-photo', text: '침실에서 이형사에게 사진을 보내자' },
-  { done: 'look-mailbox', after: ['study-key'], text: '2층 회장 서재에 들어가 둘러보자' },
-  { done: 'mailbox2', after: ['look-mailbox'], text: '서재의 암호 쪽지를 끝까지 읽자' },
-  { done: 'park-door', text: '1층 박비서 방에 들어갈 번호를 찾자' },
-  { done: 'park-safe', after: ['park-door'], text: '박비서 방의 금고를 열자' },
-  { done: 'park-phone', after: ['park-safe'], text: '박비서의 휴대폰을 열자 (휴대폰 보관함)' },
-  { done: 'master-key', text: '다용도실을 다시 살피고, 박비서의 진술을 깨자' },
-  { done: 'choi-phone', after: ['master-key'], text: '보관함 속 회장 폰을 열자' },
-  { done: 'toolbox', after: ['master-key'], text: '서재의 퍼즐 도구함을 열자' },
-  { done: 'briefcase', after: ['look-kim-office'], text: '김변호사 집무실의 가죽 서류 가방을 열자' },
-  { done: 'kim-phone', after: ['kim-phone-grab'], text: '김변호사의 휴대폰을 열자 (휴대폰 보관함)' },
-  { done: 'propgo', after: ['look-goboard'], text: '서재 바둑판으로 그 시각의 자리를 맞춰 보자' },
-  { done: 'blockstack', after: ['uv-note'], text: '서재 책장의 블록 받침을 맞추자' },
+/** The 목표 line (the story session's goals.md, 12/01): the first row whose `show` ids are all held and none of whose
+ *  `done` ids is. Ids are seed locks, cards, lines or moves; 'report' = the case is filed. This list ships in the page,
+ *  so every line is safe to read whatever the run has: places and actions, never an answer, a culprit or a turn. */
+export const GOALS: { show: string[]; done: string[]; text: string }[] = [
+  { show: [], done: ['door'], text: '초대장의 굵은 숫자로 현관 자물쇠를 열자.' },
+  { show: ['door'], done: ['phonebox'], text: '거실의 휴대폰 보관함을 열자. 칸 그림이 주인을 알려 준다.' },
+  { show: ['phonebox'], done: ['d-fast-clock'], text: '2층 복도의 괘종시계를 내 휴대폰 시각과 맞대 보자.' },
+  { show: ['d-fast-clock'], done: ['d-real-time'], text: '차고 문 기록에 맞춰 가정부가 말한 시각을 바로잡자.' },
+  { show: ['door'], done: ['knife'], text: '도련님 방을 살펴보자. 스키 가방이 잠겨 있다.' },
+  { show: ['knife'], done: ['son-confess'], text: '도련님의 진술에 맞서는 증거를 내밀어 보자.' },
+  { show: ['son-confess'], done: ['bedroom-key'], text: '유선전화가 울린다. 놓치지 말자.' },
+  { show: ['bedroom-key'], done: ['wound'], text: '회장 침실에 들어가 회장의 몸을 살펴보자.' },
+  { show: ['wound'], done: ['coroner'], text: '이형사에게 현장 사진을 보내자.' },
+  { show: ['coroner'], done: ['look-mailbox'], text: '도련님이 건넨 열쇠로 2층 서재에 들어가 보자.' },
+  { show: ['look-mailbox'], done: ['mailbox1'], text: '우체통 상자의 쪽지를 뚜껑 안쪽 표로 읽어 보자.' },
+  { show: ['mailbox1'], done: ['park-door'], text: '박비서 방에 들어갈 여섯 자리를 찾자.' },
+  { show: ['park-door'], done: ['park-safe'], text: '박비서 방의 금고를 열자. 어디선가 본 낙서가 같은 판이다.' },
+  { show: ['park-safe'], done: ['park-phone'], text: '보관함의 박비서 휴대폰을 열자.' },
+  { show: ['park-phone'], done: ['cyanide-search'], text: '박비서 휴대폰의 휴지통을 뒤져 보자.' },
+  { show: ['cyanide-search'], done: ['vial-sealed'], text: '다용도실 앰플 서랍을 다시 살펴보자.' },
+  { show: ['vial-sealed'], done: ['d-poison-left'], text: '다용도실에서 찾은 것들을 증거함에서 맞춰 보자.' },
+  { show: ['d-poison-left', 'park-call'], done: ['master-key'], text: '유선전화가 울린다. 놓치지 말자.' },
+  { show: ['master-key'], done: ['capsules'], text: '마스터키로 1층 김변호사 집무실을 살펴보자.' },
+  { show: ['capsules'], done: ['d-capsule'], text: '집무실에서 찾은 것을 증거함에서 맞춰 보자.' },
+  { show: ['d-capsule'], done: ['d-hidden', 'd-light', 'd-watch', 'd-cuff-lost'], text: '그 밤 2층에 누가 있었는지 증거를 찾자. 회장 폰과 서재 도구함이 아직 잠겨 있다.' },
+  { show: ['d-capsule'], done: ['d-motive', 'd-burned', 'd-old-debt', 'd-play'], text: '왜 그 일이 일어났는지 밝히자. 유언장과 가방을 다시 보자.' },
+  { show: ['d-capsule'], done: ['report'], text: '정오 전에 신고하자. 사인·진범·동기마다 증거를 붙이자.' },
+];
+/** A smaller second line under the 목표 (goals.md, optional rows). */
+export const GOALS_SUB: { show: string[]; done: string[]; text: string }[] = [
+  { show: ['master-key'], done: ['tour-7'], text: '보너스: 서재 어딘가에 숨은 방이 있다.' },
+  { show: ['tour-7', 'look-starbox-out'], done: ['starbox'], text: '보너스: 별 상자에 넣을 한 단어를 찾자.' },
+  { show: ['coroner'], done: ['report'], text: '언제든 신고할 수 있다. 신고하면 사건이 끝난다.' },
 ];
 
 function DockBtn({ on, onClick, icon, label, badge, red }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; red?: boolean }) {
@@ -623,6 +633,16 @@ function ObjectView({ room, obj, held, solved, onSpot, lockUI }: { room: Room; o
   return <div className="grid gap-3">
     <ObjectArt room={room} obj={o} held={held} onTap={first ? () => onSpot(first.lock) : undefined}
       label={first ? (solved.has(first.lock) ? '다시 보기' : '눌러서 살펴보기') : o.label} />
+    {/* a look that still waits on clues (the 명제 바둑 board): how many of them the player has, as lamps */}
+    {looks.filter((x) => !solved.has(x.lock)).map((x) => {
+      const need = (LOCK2[x.lock]?.requires ?? []).filter((r) => !(x.needs ?? []).includes(r));
+      const have = need.filter(held).length;
+      if (!need.length || have === need.length) return null;
+      return <p key={`dark-${x.id}`} className="flex items-center gap-2 rounded-2xl bg-white/[.05] px-3 py-2.5 text-[12.5px] font-bold text-white/70 ring-1 ring-white/10">
+        <span className="flex gap-1" aria-hidden>{need.map((r, i) => <span key={r} className={`h-2.5 w-2.5 rounded-full ${i < have ? 'bg-[#ffd86b] shadow-[0_0_6px_#ffd86b]' : 'bg-white/15'}`} />)}</span>
+        <span>{x.label} · 아직 단서가 모자라다 {have}/{need.length}</span>
+      </p>;
+    })}
     {more.length > 0 && <div className="flex flex-wrap gap-1.5">{more.map((x) => {
       const done = solved.has(x.lock);
       return <button key={x.id} type="button" onClick={() => onSpot(x.lock)} className={`ms-press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-black ring-1 ${done ? 'bg-white/[.05] text-white/60 ring-white/10' : 'bg-[#d4b06a]/15 text-[#ffe29a] ring-[#d4b06a]/50'}`}>
