@@ -4,7 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed, StatementView, WatchView } from './types';
+import type { CaseLink, CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
@@ -29,7 +29,7 @@ export type MsResult = {
 };
 export type Grade = 'S' | 'A' | 'B' | 'C';
 /** What a run lacked for the next grade, worded by the browser (see GRADE_NEED in Panels). */
-export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75';
+export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75' | 'map80';
 export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[] };
 /** The five ending slots; an unseen one carries only its END label. */
 export type EndingSlot = { id: EndingId | null; sub: string; title: string | null; seen: boolean; bonus: boolean };
@@ -68,10 +68,15 @@ export type MsState = {
   /** Statement lines broken, and moves caught (ids): also what a result screen can count. */
   broken?: string[];
   events?: string[];
+  /** EP.2's 관계도: the lines this run has met (20271216700000_puzzle_crime_starbox_map.sql). */
+  links?: CaseLink[];
   finished: boolean;
   result: MsResult | null;
 };
-export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
+export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>>;
+  /** EP.2's star box: how close a wrong word was (%), its rank among the near ones, whether the chairman crossed it out. */
+  score?: WordScore };
+export type WordScore = { p: number; r?: number; x?: boolean };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
 export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
 /** 추리 랭킹 (ms_true_ranking): TRUE END runs by grade. 'first' = members' 1st finished run (the ranked one), 'second' = their best TRUE END

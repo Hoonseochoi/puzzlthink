@@ -39,7 +39,7 @@ export function gradeLine(g: MsGrade) {
 }
 export const GRADE_NEED: Record<GradeNeed, string> = {
   true: 'TRUE END', bonus: '보너스(서랍)까지 증명', culprit: '진범 지목', help0: '힌트·엿보기 0',
-  help3: '힌트·엿보기 3개 이하', help5: '힌트·엿보기 5개 이하', wrongs3: '오답 3번 이하', time45: '45분 이내', time75: '75분 이내',
+  help3: '힌트·엿보기 3개 이하', help5: '힌트·엿보기 5개 이하', wrongs3: '오답 3번 이하', time45: '45분 이내', time75: '75분 이내', map80: '관계도 80%',
 };
 /** The grade letters, top first; their rules are the PuzzleCrimeRecords rule{S,A,B,C} messages (= ms_grade in the migration). */
 export const GRADES: Grade[] = ['S', 'A', 'B', 'C'];

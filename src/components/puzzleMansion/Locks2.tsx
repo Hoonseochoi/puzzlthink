@@ -619,3 +619,101 @@ export function PropMapLock({ spec, data, onSubmit, onRules }: { spec: LockSpec;
     </div>
   );
 }
+
+// ── 별 상자: one word in the lid's slot (히든 워드, bible 17-4 v2) ───────────────────────────────────────────────────
+// Each wrong word comes back with how close it was (the server keeps the table); the first five cost nothing, then
+// +30 s each. The 「회장의 말 n/7」 badge re-reads the fragments the player has gathered. The guesses stay on this device.
+export type WordGuess = { w: string; p: number; r?: number; x?: boolean };
+export function HiddenWordLock({ spec, run, words, wrongs, onTry, onRules }: {
+  spec: LockSpec; run: string; words: { id: string; title: string; text: string }[]; wrongs: number;
+  onTry: (code: string) => Promise<{ fb: LockFeedback; score?: { p: number; r?: number; x?: boolean } }>; onRules?: () => void;
+}) {
+  const key = `puzzlthink:crime-words:${run}`;
+  const [guesses, setGuesses] = useState<WordGuess[]>(() => { try { return JSON.parse(localStorage.getItem(key) ?? '[]') as WordGuess[]; } catch { return []; } });
+  const [word, setWord] = useState('');
+  const [state, setState] = useState<LockFeedback>('idle');
+  const [open, setOpen] = useState(false);
+  const free = spec.freeWrongs ?? 0;
+  const left = Math.max(0, free - wrongs);
+  const send = async () => {
+    const w = word.trim().normalize('NFC');
+    if (!/^[가-힣]{1,8}$/.test(w) || state !== 'idle') return;
+    if (guesses.some((g) => g.w === w)) { setWord(''); return; }
+    setState('busy');
+    const r = await onTry(w);
+    setState(r.fb);
+    if (r.fb === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r.fb === 'wrong') {
+      play('wrong'); buzz(30); setWord('');
+      const next = [...guesses, { w, p: r.score?.p ?? 0, ...(r.score?.r ? { r: r.score.r } : {}), ...(r.score?.x ? { x: true } : {}) }];
+      setGuesses(next); try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* full */ }
+    }
+    window.setTimeout(() => setState('idle'), r.fb === 'slow' ? 1200 : 600);
+  };
+  const sorted = [...guesses].sort((a, b) => b.p - a.p);
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="grid h-24 w-24 place-items-center rounded-2xl bg-[#3b2716] ring-2 ring-[#6b4a2a]"><svg viewBox="0 0 24 24" width="56" height="56" aria-hidden><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="#d4b06a" /></svg></div>
+      <p className="text-center text-[13.5px] font-black text-white/80">“{spec.prompt}”</p>
+      <button type="button" onClick={() => { play('tap'); setOpen((v) => !v); }} className="ms-press rounded-full bg-white/10 px-3.5 py-1.5 text-[12px] font-black ring-1 ring-[#d4b06a]/40">회장의 말 {words.length}/7</button>
+      {open && <div className="w-full space-y-1.5 rounded-2xl bg-[#f6eedd] p-3 font-serif text-[12.5px] leading-6 text-[#33271d]">
+        {words.map((x) => <p key={x.id}><b className="mr-1 font-sans text-[11px] text-[#7a6a54]">{x.title}</b>{x.text}</p>)}
+        {words.length >= 7 && <p className="font-sans text-[12px] font-black text-[#8a3a2a]">일곱 마디가 모두 같은 단어를 가리키고 있다.</p>}
+      </div>}
+      <div className="flex items-center gap-1.5" aria-label={`벌칙 없는 기회 ${left}번`}>
+        {Array.from({ length: free }, (_, i) => <span key={i} className={`h-2.5 w-2.5 rounded-full ${i < left ? 'bg-[#d4b06a]' : 'bg-white/15'}`} />)}
+        <span className="ml-1 text-[11px] font-bold text-white/50">{left > 0 ? `벌칙 없이 ${left}번` : '이제 한 번에 +30초'}</span>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex w-full max-w-[320px] gap-2">
+        <input value={word} onChange={(e) => setWord(e.target.value)} maxLength={8} placeholder="한 단어" aria-label="단어"
+          className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2.5 text-center text-[16px] font-black text-[#1d160f] outline-none ring-2 ring-[#d4b06a]/60" />
+        <button type="submit" disabled={!word.trim() || state !== 'idle'} className="ms-press rounded-xl px-4 text-[14px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}>넣기</button>
+      </form>
+      {wrongs >= 4 && words.length >= 4 && <p className="text-[11.5px] font-bold italic text-[#ffd98a]">회장의 말을 다시 읽어 보게.</p>}
+      <Note state={state} wrong="상자는 열리지 않는다" />
+      {sorted.length > 0 && <ol className="w-full max-w-[320px] space-y-1">{sorted.map((g) => (
+        <li key={g.w} className="rounded-xl bg-white/[.06] px-3 py-2 ring-1 ring-white/10">
+          <div className="flex items-center gap-2 text-[13px] font-black">
+            <span className="flex-1">{g.w}</span>
+            {g.r && <span className="font-mono text-[11px] text-white/45">{g.r}위</span>}
+            <span className="w-12 text-right font-mono">{g.p}%</span>
+          </div>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4b06a]" style={{ width: `${Math.max(3, g.p)}%` }} /></div>
+          {g.x && <p className="mt-1 text-[11px] font-bold text-[#ff9a9a]">회장이 지운 말이다</p>}
+        </li>))}</ol>}
+      <RulesButton onRules={onRules} />
+    </div>
+  );
+}
+
+// ── 문지르기: pencil over the notepad's top sheet; the pressed-in lines come up where it has been rubbed ──────────────
+export function RubbingPad({ lines, onDone }: { lines: NonNullable<Reveal['rubbing']>; onDone: () => void }) {
+  const COLS = 10, ROWS = lines.length * 2;
+  const [rubbed, setRubbed] = useState<Set<number>>(() => new Set());
+  const down = useRef(false);
+  const rub = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!down.current && e.pointerType === 'mouse' && e.buttons === 0) return;
+    const b = e.currentTarget.getBoundingClientRect();
+    const c = Math.floor(((e.clientX - b.left) / b.width) * COLS), r = Math.floor(((e.clientY - b.top) / b.height) * ROWS);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return;
+    setRubbed((s) => { if (s.has(r * COLS + c)) return s; const n = new Set(s); for (const d of [0, 1, -1]) n.add(r * COLS + Math.min(COLS - 1, Math.max(0, c + d))); return n; });
+  };
+  const done = rubbed.size >= COLS * ROWS * 0.55;
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-[12.5px] font-bold text-white/60">맨 위 장을 연필로 살살 문질러 보세요</p>
+      <div className="relative w-full max-w-[320px] touch-none select-none overflow-hidden rounded-xl bg-[#f3ecdc] px-4 py-3 font-serif"
+        onPointerDown={(e) => { down.current = true; rub(e); }} onPointerUp={() => { down.current = false; }} onPointerLeave={() => { down.current = false; }} onPointerMove={rub}>
+        {/* graphite where the pencil has been, under the letters; the letters are the paper's colour, so they only show
+            against the graphite (pressed-in lines take no lead) */}
+        <div className="pointer-events-none absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}>
+          {Array.from({ length: COLS * ROWS }, (_, i) => <span key={i} className={rubbed.has(i) ? 'bg-[#4a4640]/80' : ''} />)}
+        </div>
+        <div className="pointer-events-none relative">
+          {lines.map((l, i) => <p key={i} className={`py-1 text-center text-[15px] font-black leading-7 text-[#f3ecdc] ${l.struck ? 'line-through decoration-2' : ''}`}>{l.text}</p>)}
+        </div>
+      </div>
+      <button type="button" disabled={!done} onClick={onDone} className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}>다 문질렀다</button>
+    </div>
+  );
+}
