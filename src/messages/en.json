@@ -6104,7 +6104,25 @@
     "crimeDesc_r1": "#1 in the EP.1 ranking",
     "crimeDesc_r2": "#2 in the EP.1 ranking",
     "crimeDesc_r3": "#3 in the EP.1 ranking",
-    "crimeDesc_r10": "#4–#10 in the EP.1 ranking"
+    "crimeDesc_r10": "#4–#10 in the EP.1 ranking",
+    "mansionTitle": "Puzzle Crime EP.2 · The Puzzle Mansion",
+    "mansionRule": "The mansion's own icons, earned investigating EP.2",
+    "mansionGrade": "Mansion grade",
+    "mansionBadge": "Bonus",
+    "mansionBadgeNote": "Kept for good once earned",
+    "mansionDesc_clear": "Finish EP.2, any ending",
+    "mansionDesc_true": "Reach the TRUE END of EP.2",
+    "mansionDesc_c": "Grade C on your first, ranked run",
+    "mansionDesc_b": "Grade B on your first, ranked run",
+    "mansionDesc_a": "Grade A on your first, ranked run",
+    "mansionDesc_s": "Grade S on your first, ranked run",
+    "mansionDesc_r1": "While #1 on the EP.2 ranking",
+    "mansionDesc_r2": "While #2 on the EP.2 ranking",
+    "mansionDesc_r3": "While #3 on the EP.2 ranking",
+    "mansionDesc_r10": "While 4th–10th on the EP.2 ranking",
+    "mansionDesc_star": "Open the mansion's star box",
+    "mansionDesc_ends": "See all seven endings of EP.2",
+    "mansionDesc_map": "Connect every side line of the map in one run"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -6158,6 +6176,7 @@
     "tester_founder": "PLAY TESTER · FOUNDER",
     "liarWin": "Won as the liar",
     "popupTitleTester": "A testers-only icon!",
+    "popupTitleMansion": "A Puzzle Mansion icon!",
     "dev_founder": "PUZZLTHINK DEVELOPER",
     "popupTitleDev": "The developer’s own icon!",
     "towerN": "My Block Tower {n}",
@@ -6170,7 +6189,20 @@
     "detective_r1": "Puzzle Crime #1",
     "detective_r2": "Puzzle Crime #2",
     "detective_r3": "Puzzle Crime #3",
-    "detective_r10": "Puzzle Crime top 10"
+    "detective_r10": "Puzzle Crime top 10",
+    "mansion_clear": "The Invitation",
+    "mansion_true": "Key of Truth",
+    "mansion_c": "Invited Guest · C",
+    "mansion_b": "Mansion Detective · B",
+    "mansion_a": "Puzzle Appraiser · A",
+    "mansion_s": "The Chairman's Heir · S",
+    "mansion_r1": "Gold Key · #1",
+    "mansion_r2": "Silver Key · #2",
+    "mansion_r3": "Bronze Key · #3",
+    "mansion_r10": "Key Ring · TOP 10",
+    "mansion_star": "The Star Box",
+    "mansion_ends": "Every Ending",
+    "mansion_map": "The Full Map"
   },
   "PieceRace": {
     "shortTitle": "Piece race · Week 2",
@@ -9463,7 +9495,9 @@
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW",
     "line_tower": "Cleared 20 Block Stack maps: a master tower builder",
-    "line_detective_rank": "Puzzle Crime top ranker"
+    "line_detective_rank": "Puzzle Crime top ranker",
+    "line_mansion": "Puzzle Mansion investigator",
+    "line_mansion_rank": "Puzzle Mansion ranker"
   },
   "FocusMode": {
     "shrink": "Shrink",

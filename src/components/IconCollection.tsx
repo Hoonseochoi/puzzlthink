@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, KeyRound, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
@@ -22,6 +22,7 @@ import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
 import { TESTER_TIERS, type TesterTier } from './TesterIcons';
 import { DETECTIVE_CASE, DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from './DetectiveIcons';
+import { MANSION_BADGES, MANSION_CASE, MANSION_GRADES, MANSION_RANKS, mansionNameKey } from './MansionIcons';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -232,6 +233,38 @@ export default function IconCollection() {
                       <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffd98a]">{name}</span>
                       <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`crimeDesc_${tier}`)}</span>
                       {(who || tiers === DETECTIVE_RANKS) && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffd98a]"><Users size={10} className="shrink-0" /><span className="truncate">{who ?? t('noHolder')}</span></span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+
+        {/* 퍼즐 크라임 EP.2 「퍼즐 저택」: its own set (20271217000000_puzzle_crime_ep2_icons.sql) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#e9c46a]/40 bg-[radial-gradient(ellipse_at_50%_0%,#24503d,#0c1a13_72%)] p-5 text-[#f3ece0] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#e9c46a]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><KeyRound size={18} className="text-[#e9c46a]" />{t('mansionTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#f6e3b0]">{t('mansionRule')}</p>
+          {([['crimeCase', 'crimeCaseNote', MANSION_CASE, 'grid-cols-2'], ['mansionGrade', 'crimeGradeNote', MANSION_GRADES, 'grid-cols-2 sm:grid-cols-4'],
+            ['crimeRank', 'crimeRankNote', MANSION_RANKS, 'grid-cols-2 sm:grid-cols-4'], ['mansionBadge', 'mansionBadgeNote', MANSION_BADGES, 'grid-cols-3']] as const).map(([title, note, tiers, cols]) => (
+            <div key={title} className="relative mt-5">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-black text-[#f6e3b0]">{t(title)}<span className="text-[11px] font-bold text-white/45">{t(note)}</span></p>
+              <ul className={`mt-2.5 grid gap-2.5 ${cols}`}>
+                {tiers.map((tier) => {
+                  const icon = `pm-${tier}`;
+                  const mine = owned.has(icon);
+                  const name = ti(mansionNameKey(tier));
+                  const open = () => setDetail({ key: icon, icon, name, href: '/puzzle-mansion', dark: true });
+                  const who = holderLine(icon);
+                  return (
+                    <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                      className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#e9c46a]/70 bg-[#e9c46a]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+                      {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#e9c46a] text-[#1a1208]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                      <Stone name={name} size={tiers === MANSION_CASE ? 88 : 76} icon={icon} />
+                      <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#f6e3b0]">{name}</span>
+                      <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`mansionDesc_${tier}`)}</span>
+                      {(who || tiers === MANSION_RANKS) && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#f6e3b0]"><Users size={10} className="shrink-0" /><span className="truncate">{who ?? t('noHolder')}</span></span>}
                     </li>
                   );
                 })}

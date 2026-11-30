@@ -9,6 +9,7 @@ import { parseIcon } from '../ProfileIcons';
  * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
  * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
  * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END, A and B grades
+ *   (EP.2 「퍼즐 저택」 pm-* the same way, its star box / all endings / full map badges rare too)
  * - null:   colours and the common badges (friend/open win, play time, 퍼즐 크라임 clear and C grade)
  */
 export type Rarity = 'creator' | 'mythic' | 'crystal' | 'legend' | 'epic' | 'rare';
@@ -25,6 +26,8 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'true' || ref.tier === 'a' || ref.tier === 'b' ? 'rare' : null;
+    case 'mansion': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
+      : ref.tier === 'clear' || ref.tier === 'c' ? null : 'rare';
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     case 'tower': return ref.tier === 5 ? 'epic' : ref.tier === 3 ? 'rare' : null;
     default: return null;
@@ -47,6 +50,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'liar': return 'line_liar';
     case 'tower': return ref.tier === 5 ? 'line_tower' : null;
     case 'detective': return ref.tier.startsWith('r') ? 'line_detective_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_detective';
+    case 'mansion': return ref.tier.startsWith('r') ? 'line_mansion_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_mansion';
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
     default: return null;

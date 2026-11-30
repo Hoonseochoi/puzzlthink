@@ -24,7 +24,7 @@ export type MsResult = {
   collection?: MsCollection;
   /** this run is the first time this member reached its ending */
   first_ending?: boolean;
-  /** the 퍼즐 크라임 icons (pc-*: clear, true, c/b/a/s, r1/r2/r3/r10) the member now holds */
+  /** the episode's 퍼즐 크라임 icons the member now holds (EP.1 pc-*, EP.2 pm-*: clear, true, grades, places, EP.2's badges) */
   icons?: string[];
 };
 export type Grade = 'S' | 'A' | 'B' | 'C';

@@ -12,6 +12,7 @@ import { type IconRef, parseIcon } from './ProfileIcons';
 import { MY_ICON_ANCHOR } from './StonePicker';
 import { useIconLabel } from './useIconLabel';
 import type { DetectiveTier } from './DetectiveIcons';
+import type { MansionTier } from './MansionIcons';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -19,6 +20,8 @@ export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEve
 
 /** 퍼즐 크라임: a ranking place sits with the #1 crowns, the S grade above the other grades, the clear last. */
 const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
+/** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
+const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {
@@ -32,6 +35,7 @@ function weight(ref: IconRef | null): number {
     case 'liar': return 800;
     case 'tower': return 320 + ref.tier;
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
+    case 'mansion': return MANSION_WEIGHT[ref.tier];
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
     case 'hellClear': return 400;
@@ -51,6 +55,13 @@ const MISSION: Theme = {
   kicker: 'HIDDEN MISSION CLEAR', card: 'from-[#2a1670] via-[#150b44] to-[#08041f]', glow: 'rgba(169,139,255,.45)',
   rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(124,243,255,.5) 10deg 13deg, transparent 15deg 22deg, rgba(255,107,196,.45) 24deg 27deg, transparent 29deg 36deg)',
   ring: '#a98bff', accent: '#ffd36b', ink: '#1a0a4a', label: '#ffe08a',
+};
+
+/** 퍼즐 크라임 EP.2 「퍼즐 저택」: the mansion's green wallpaper and brass, key-gold rays. */
+const MANSION: Theme = {
+  kicker: 'PUZZLE MANSION', card: 'from-[#1f4a37] via-[#10261c] to-[#0a140f]', glow: 'rgba(233,196,106,.42)',
+  rays: 'conic-gradient(from 0deg, transparent 0 9deg, rgba(233,196,106,.5) 11deg 14deg, transparent 16deg 30deg)',
+  ring: '#e9c46a', accent: '#e9c46a', ink: '#1a1208', label: '#f6e3b0',
 };
 
 /** 블록쌓기 유리 블록's #1: the crystal crown gets an icy stage with spectrum rays. */
@@ -117,7 +128,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const [hero, ...rest] = icons;
   const heroRef = parseIcon(hero);
   const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : crystal ? CRYSTAL : GOLD;
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : crystal ? CRYSTAL : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -129,7 +140,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">
