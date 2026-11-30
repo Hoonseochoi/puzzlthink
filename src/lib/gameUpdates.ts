@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Trophy,
+        ko: { title: '추리 랭킹 · TRUE END', desc: 'TRUE END에 도달한 기록만 모은 등급 랭킹이 생겼어요. 재도전 기록도 들어가고, 회원마다 가장 좋은 기록 하나로 S·A·B 등급 → 힌트·엿보기 적은 순 → 빠른 순으로 줄을 세워요. 게임 속 랭킹에서 「종합 랭킹」 옆 탭으로 보고, 퍼즐 크라임 소개 화면에서는 TOP 5를 볼 수 있어요.' },
+        en: { title: 'Deduction ranking · TRUE END', desc: 'A new grade board counts only runs that reached the TRUE END, replays included. Each member\'s best run is ranked by grade (S, A, B), then fewest hints and peeks, then time. Open it as a tab next to Overall in the in-game ranking; the Puzzle Crime pages show the top 5.' },
+      },
+      {
         date: '11/30', icon: Crown,
         ko: { title: '탐정 아이콘 세트', desc: 'EP.1을 끝까지 수사하면 「수사 종결」, TRUE END를 보면 「진실의 탐정」 아이콘을 받아요. 첫 플레이 등급에 따라 「수습 탐정 · C」부터 금빛 「명탐정 · S」까지 등급 아이콘도 하나 받고, 랭킹 1·2·3위와 TOP 10에는 그 자리에 있는 동안 탐정 배지 아이콘이 붙어요(5분마다 갱신). 이미 플레이한 기록에도 그대로 드려요. 전체 목록은 아이콘 컬렉션에서 볼 수 있어요.' },
         en: { title: 'A detective icon set', desc: 'Investigate EP.1 to the end for Case Closed, and reach the TRUE END for Detective of Truth. Your first run also earns one grade icon, from Rookie Detective · C up to the gold Great Detective · S, and the ranking\'s #1, #2, #3 and top 10 wear a detective badge while they hold the place (updated every 5 minutes). Runs you already finished count too. See them all in the icon collection.' },

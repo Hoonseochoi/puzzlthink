@@ -4,6 +4,7 @@
 // ending scenes with the result card.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
@@ -20,6 +21,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
+import { TrueRankingList, useTrueRanking } from './TrueRanking';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -606,17 +608,32 @@ function Row({ ok, label }: { ok: boolean; label: string }) {
 }
 
 export function RankingSheet({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('PuzzleCrimeRanking');
+  const [tab, setTab] = useState<'all' | 'true'>('all');
   const [rows, setRows] = useState<RankRow[] | null>(null);
+  const trueRows = useTrueRanking(50);
   useEffect(() => { msRanking(EPISODE.id, 30).then(({ data }) => setRows(data ?? [])); }, []);
-  return <RankingFrame onClose={onClose}><RankingList rows={rows} /></RankingFrame>;
+  return <RankingFrame onClose={onClose} title={tab === 'all' ? '명탐정 랭킹' : t('title')}
+    sub={tab === 'all' ? '회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순' : t('rule')}>
+    {/* 종합 랭킹 (ms_ranking, first runs) | 추리 랭킹 (ms_true_ranking, TRUE END only) */}
+    <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-black/30 p-1" role="tablist">
+      {(['all', 'true'] as const).map((k) => (
+        <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+          className={`rounded-xl px-2 py-2 text-[12.5px] font-black transition ${tab === k ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/60'}`}>
+          {k === 'all' ? t('tabAll') : t('tabTrue')}
+        </button>
+      ))}
+    </div>
+    {tab === 'all' ? <RankingList rows={rows} /> : <TrueRankingList rows={trueRows} />}
+  </RankingFrame>;
 }
-function RankingFrame({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+function RankingFrame({ children, onClose, title, sub }: { children: ReactNode; onClose: () => void; title: string; sub: string }) {
   return <div className="fixed inset-0 z-[97] flex items-end justify-center bg-black/70" onClick={onClose}>
     <div className="ms-sheet max-h-[80dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0]" onClick={(e) => e.stopPropagation()}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <p className="flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />명탐정 랭킹</p>
-          <p className="mt-0.5 text-[11.5px] font-bold text-[#f3e7d0]/50">회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순</p>
+          <p className="flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />{title}</p>
+          <p className="mt-0.5 break-keep text-[11.5px] font-bold text-[#f3e7d0]/50">{sub}</p>
         </div>
         <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={17} /></button>
       </div>

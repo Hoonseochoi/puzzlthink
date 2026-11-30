@@ -7,6 +7,7 @@ import MissingStudyGame from '@/components/missingStudy/MissingStudyGame';
 import PuzzleCrimeGate from '@/components/missingStudy/PuzzleCrimeGate';
 import { CrimeRecordsCard } from '@/components/missingStudy/Records';
 import { CrimeReviews } from '@/components/missingStudy/Reviews';
+import { TrueRankingCard } from '@/components/missingStudy/TrueRanking';
 import Trailer, { trailerJsonLd } from '@/components/puzzleCrime/Trailer';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
@@ -30,7 +31,7 @@ export default async function MissingStudyPage({ params }: { params: Promise<{ l
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('metaTitle').split(' — ')[0], path: '/missing-study' }]),
     ] }} />
     {/* 퍼즐 크라임 is supporters-first for now: the page is public, the start buttons depend on puzzle_crime_open() */}
-    <PuzzleCrimeGate hero={<><Trailer locale={locale} source="missing-study" className="-mx-4 mb-4 rounded-b-[24px] sm:mx-0 sm:rounded-[24px]" /><GameIntroHero locale={locale} id="missingStudy" /><CrimeRecordsCard /></>} guide={<>
+    <PuzzleCrimeGate hero={<><Trailer locale={locale} source="missing-study" className="-mx-4 mb-4 rounded-b-[24px] sm:mx-0 sm:rounded-[24px]" /><GameIntroHero locale={locale} id="missingStudy" /><CrimeRecordsCard /><TrueRankingCard className="mt-3" /></>} guide={<>
       {/* 플레이 후기: public to everyone, signed in or not. Plain HTML only, no Review / aggregateRating markup
           (Google treats a site's own reviews of its own game as self-serving). */}
       <section id="reviews" className="scroll-mt-20 border-t border-white/10 px-4 py-12 sm:px-5">
