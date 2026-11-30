@@ -51,19 +51,19 @@ export function Intro({ onDone }: { onDone: () => void }) {
             <path d="M124 34 C126 26 138 25 141 30 C138 36 128 37 124 34Z" fill="#fff" opacity=".8" />
             <circle cx="112" cy="40" r="15" fill="none" stroke="#c0483e" strokeWidth="1.6" opacity=".8" />
             <text x="112" y="38" fontSize="5" fontWeight="900" fill="#c0483e" textAnchor="middle" opacity=".85">솔밭</text>
-            <text x="112" y="45" fontSize="6" fontWeight="900" fill="#c0483e" textAnchor="middle" opacity=".85">11.12</text>
+            <text x="112" y="45" fontSize="6" fontWeight="900" fill="#c0483e" textAnchor="middle" opacity=".85">11.13</text>
             <text x="20" y="80" fontSize="8" fontWeight="800" fill="#5a4030">오래된 독자님께</text>
             <text x="20" y="92" fontSize="5.5" fill="#7a6a54">보낸 사람 · 윤도하</text>
           </svg>
             </>} />
-            <span className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 -rotate-12 flex-col items-center text-center font-black leading-none text-[#c0483e]/85" style={{ left: '70%', top: '42%' }}><span className="text-[10px]">솔밭</span><span className="text-[12px]">11.12</span></span>
+            <span className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 -rotate-12 flex-col items-center text-center font-black leading-none text-[#c0483e]/85" style={{ left: '70%', top: '42%' }}><span className="text-[10px]">솔밭</span><span className="text-[12px]">11.13</span></span>
             <span className="pointer-events-none absolute text-left" style={{ left: '13%', top: '58%', width: '52%' }}><b className="block font-serif text-[15px] text-[#5a4030]">오래된 독자님께</b><span className="text-[11px] text-[#7a6a54]">보낸 사람 · 윤도하</span></span>
           </span>
           <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#e0a43a] px-5 py-3 text-[15px] font-black text-[#2b2118] shadow-[0_8px_24px_rgba(224,164,58,.4)]">편지 뜯기</span>
         </button>
       ) : (
         <div className="ms-letter w-full max-w-[360px] rounded-[6px] bg-[#fbf4e4] p-5 pr-16 font-serif text-[#3a2c22] shadow-[0_20px_50px_rgba(0,0,0,.5)] [background-image:repeating-linear-gradient(#fbf4e4_0_27px,#eadfc8_27px_28px)] relative">
-          <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#c0483e]/70 px-2 py-2 text-center text-[10px] font-black leading-tight text-[#c0483e]/80">솔밭<br />11.12</span>
+          <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#c0483e]/70 px-2 py-2 text-center text-[10px] font-black leading-tight text-[#c0483e]/80">솔밭<br />11.13</span>
           {L.body.map((l, i) => <p key={i} className="text-[15px] leading-[28px]"><LetterLine text={l} /></p>)}
           <p className="mt-1 text-right text-[15px] leading-[28px]">— {L.from}</p>
           {L.ps && <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#8a3a2a]">추신. {L.ps}</p>}

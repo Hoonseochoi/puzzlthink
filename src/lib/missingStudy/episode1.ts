@@ -7,11 +7,11 @@ export const EPISODE_ID = 'ep1';
 
 // The letter the reader gets (the intro and its card show it whole). Each line's first syllable is set a little larger.
 const LETTER_BODY = [
-      '산 너머 노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
-      '책을 끝낼 때마다 당신에게 퍼즐 하나를 먼저 보내곤 했지요.',
-      '은밀한 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
-      '거창한 자물쇠는 아니니, 당신이라면 열 수 있을 겁니다.',
-      '짓궂게도 해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
+      '가을 노을이 고운 계절에, 오래된 독자님께 편지를 씁니다.',
+      '짜임새 있는 책 한 권을 끝낼 때마다, 당신에게 퍼즐 하나를 먼저 보내곤 했지요.',
+      '유난스러운 부탁 하나만 하겠습니다. 혹시 내가 사라지면, 내 휴대폰을 찾으세요.',
+      '서두르지 않아도 됩니다. 거창한 자물쇠는 아니니, 당신이라면 열 수 있을 겁니다.',
+      '다만 해답은 언제나 윤희가 가장 아끼던 이야기 속에 있습니다.',
 ];
 
 export const EPISODE: Episode = {
@@ -27,7 +27,7 @@ export const EPISODE: Episode = {
     { id: 'no', name: '노 씨', role: '관리인', age: 61, color: '#9a8f7c', suspect: true, blurb: '7년째 집을 돌본다. "6시에 산책 나가시는 걸 봤다"고 처음 신고했다.' },
   ],
   letter: {
-    postmark: '2026.11.12 솔밭우체국',
+    postmark: '2026.11.13 솔밭우체국',
     from: '윤도하',
     // The first syllables of the lines spell the answer to the optional cipher lock 'warning' (kept in the secret file).
     body: LETTER_BODY,
@@ -50,7 +50,7 @@ export const EPISODE: Episode = {
     { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [], freeHints: 1 },
     { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '작은 금고 · 네 자리', requires: ['door'] },
     { id: 'phone', kind: 'slither', title: '휴대폰 잠금', prompt: '패턴을 그려 잠금을 푸세요', requires: ['lockbox'], puzzle: true },
-    { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '보안 질문 · 나의 바다', placeholder: '답', requires: ['phone'] },
+    { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '보안 질문 · 우리가 결혼한 해', placeholder: '답', requires: ['phone'] },
     { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '로그인 · 차량 번호 뒤 네 자리', requires: ['phone'] },
     { id: 'album', kind: 'digits', length: 4, title: '숨긴 앨범', prompt: '숨긴 앨범 · 네 자리', requires: ['phone'], puzzle: true },
     { id: 'vault', kind: 'colors', length: 5, title: '보안 폴더', prompt: '보안 폴더 · 다섯 칸', requires: ['phone'], puzzle: true },
@@ -76,11 +76,11 @@ export const EPISODE: Episode = {
   ],
   clues: [
     {
-      id: 'letter', num: 212, kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/12 소인 · 솔밭우체국',
-      summary: '사라지기 이틀 전에 부친 편지. "휴대폰을 찾으세요."',
+      id: 'letter', num: 212, kind: 'letter', title: '작가의 편지', about: ['doha'], meta: '11/13 소인 · 솔밭우체국',
+      summary: '사라지기 전날 부친 편지. "휴대폰을 찾으세요."',
       lines: [...LETTER_BODY, '— 윤도하'],
-      stamp: '11.12',
-      timeline: [{ at: '2026-11-12', text: '작가, 독자에게 편지를 부침 (솔밭우체국)', who: ['doha'] }],
+      stamp: '11.13',
+      timeline: [{ at: '2026-11-13', text: '작가, 독자에게 편지를 부침 (솔밭우체국)', who: ['doha'] }],
     },
     {
       id: 'wedding-photo', num: 285, kind: 'photo', title: '액자 속 사진', about: ['doha', 'yunhee'], art: 'wedding', meta: '서재 벽',
@@ -108,15 +108,15 @@ export const EPISODE: Episode = {
     {
       id: 'fake-note', num: 152, kind: 'letter', title: '봉인된 유서', about: ['doha', 'jaemin'], meta: '코트 안주머니 · 봉투',
       summary: '"윤희의 바다로 간다." 11월 14일 새벽의 날짜.',
-      lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '몇일을 생각했다. 그녀 없는 바다를 더는 견딜 수 없게 됬다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
+      lines: ['재민에게, 그리고 나를 기억하는 모든 이에게.', '윤희와 결혼한 지 40년.', '오랫만에 마음이 편하다. 그녀 곁으로 가는 것이 나의 마지막 바램이다.', '나를 찾지 마라. 윤희의 바다로 간다.', '— 도하, 11월 14일 새벽'],
       moment: '유서…? 그는 스스로 떠난 것일까.',
       timeline: [{ at: '2026-11-14', text: '유서에 적힌 날짜: "11월 14일 새벽"', who: ['doha'] }],
     },
     {
       id: 'calendar-june', num: 102, kind: 'calendar', title: '6월의 동그라미', about: ['doha', 'yunhee'], meta: '벽걸이 달력 · 6월',
-      summary: '6/11에 ♥. 결혼기념일.',
-      rows: [['6/11', '♥ 결혼 45주년']],
-      timeline: [{ at: '1981-06-11', text: '도하와 윤희 결혼 (올해 45주년)', who: ['doha', 'yunhee'] }],
+      summary: '6/27에 ♥. 결혼기념일.',
+      rows: [['6/27', '♥ 결혼 45주년']],
+      timeline: [{ at: '1981-06-27', text: '도하와 윤희 결혼 (올해 45주년)', who: ['doha', 'yunhee'] }],
     },
     {
       id: 'key-hook', num: 161, kind: 'object', title: '빈 열쇠 고리', about: ['doha'], meta: '서재 문 옆',
@@ -138,7 +138,7 @@ export const EPISODE: Episode = {
     {
       id: 'proof', num: 246, kind: 'object', title: '『마지막 퍼즐』 교정지', about: ['doha', 'mikyung', 'haneul'], meta: '책상 위',
       summary: '마지막 문제 칸이 비어 있다. "마지막 문제는 아직."',
-      lines: ['100번 문제 자리에 작가의 메모: "99번까지 다 됐다. 마지막 문제는 며칠 더 비워 둠."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
+      lines: ['100번 문제 자리에 작가의 메모: "99번까지 다 됐다. 오랜만에 마음에 드는 원고. 마지막 문제는 독자가 채워 주는 것이 내 바람."', '여백에 빨간 펜: "선생님, 이번 주까지! — 서"', '구석의 연필 글씨: "하늘이 아이디어 (37, 52, 88)"'],
       timeline: [{ at: '2026-11-10', text: '교정지 99번까지 완성, 100번은 비워 둠', who: ['doha'] }],
     },
     {
@@ -194,7 +194,7 @@ export const EPISODE: Episode = {
     {
       id: 'c-log-rubbing', num: 136, kind: 'log', title: '일지에 눌린 글씨', about: ['no', 'doha'], bonus: true, meta: '관리 일지 · 11/12 칸 아래',
       summary: '11/12 칸 아래, 누군가 이 일지를 받침 삼아 쓴 글씨가 떠올랐다.',
-      rows: [['11/12 칸 아래', '"나를 찾지 마라."'], ['', '"윤희의 바다로 간다."'], ['', '"몇일을 생각했다."'], ['', '(위에 종이를 대고 꾹꾹 눌러 쓴 자국)']],
+      rows: [['11/12 칸 아래', '"나를 찾지 마라."'], ['', '"윤희의 바다로 간다."'], ['', '"오랫만에 마음이 편하다."'], ['', '(위에 종이를 대고 꾹꾹 눌러 쓴 자국)']],
       moment: '유서의 문장이… 11/12의 일지 위에 눌려 있다.',
       timeline: [{ at: '2026-11-12', text: '누군가 관리 일지를 받침 삼아 유서 문장을 씀', who: ['no'] }],
     },

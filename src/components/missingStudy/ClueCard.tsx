@@ -68,7 +68,7 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
       {clue.lines?.map((l, i) => <p key={i}><LetterLine text={l} /></p>)}
     </div>;
     case 'photo': case 'feed': return <>
-      {clue.art && <div className="overflow-hidden rounded-md bg-white p-1.5 pb-5 shadow ring-1 ring-black/10 [transform:rotate(-1.2deg)]"><PhotoArt art={clue.art} className="aspect-[4/3] w-full overflow-hidden rounded-sm" /></div>}
+      {clue.art && <div className="overflow-hidden rounded-md bg-white p-1.5 pb-5 shadow ring-1 ring-black/10 [transform:rotate(-1.2deg)]"><PhotoArt art={clue.art} text={clue.artText} className="aspect-[4/3] w-full overflow-hidden rounded-sm" /></div>}
       <Lines lines={clue.lines} />
     </>;
     case 'receipt': return <div className="mx-auto max-w-[240px] bg-white px-4 py-3 font-mono text-[12px] leading-6 text-[#333] shadow ring-1 ring-black/5 [clip-path:polygon(0_0,100%_0,100%_96%,92%_100%,84%_96%,76%_100%,68%_96%,60%_100%,52%_96%,44%_100%,36%_96%,28%_100%,20%_96%,12%_100%,4%_96%,0_100%)]">

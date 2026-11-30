@@ -77,6 +77,8 @@ export type Clue = {
   lines?: string[];
   rows?: [string, string][];
   art?: ArtId;
+  /** Text the server writes onto the photo (a car's plate…), keyed by the label (components/missingStudy/Art.tsx). */
+  artText?: Record<string, string>;
   /** Health: steps per hour 0–23 (or a few days), the bar to highlight. */
   bars?: number[];
   barLabels?: string[];
@@ -121,6 +123,8 @@ export type FeedPost = {
   who: CharId;
   t: string;
   art: ArtId;
+  /** Text the server writes onto the photo, as on a Clue. */
+  artText?: Record<string, string>;
   caption: string;
   likes: number;
   /** 'live' = a replay of a live stream (with a play bar from..to). */

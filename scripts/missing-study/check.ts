@@ -1,12 +1,16 @@
 // Re-checks episode 1 from scratch: every board has exactly one answer, the answers the server stores are those
 // answers, the colour code reads the solved lines shortest first, every clue a reveal points at exists, every card
 // carries timeline moments, and no answer leaks into the public files. Reads the private episode1.secret.ts
-// (see ./secret.ts) and fails clearly when this machine does not have it.
+// (see ./secret.ts) and fails clearly when this machine does not have it. This file is public too: it names no
+// answer. What a check needs to know beyond the public boards comes from the secret file (its SECRET and CHECK), and
+// its messages never print a code.
 // node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/check.ts
 import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { countSolutions as slitherCount, geometry as sg, cellCount } from '../../src/lib/slitherlink';
 import { cluesOf, solveByLines } from '../../src/lib/nonogram';
-import { countSolutions as clCount, isSolved as clSolved, paint } from '../../src/lib/colorlink';
+import { countSolutions as clCount, edgeBetween, geometry as cg, isSolved as clSolved, paint } from '../../src/lib/colorlink';
 import { countSolutions as binCount, isSolved as binSolved } from '../../src/lib/binairo';
 import { countSolutions as starCount, isSolved as starSolved } from '../../src/lib/starbattle';
 import { ALBUM_NONOGRAM, PHONE_SLITHER, SCRAP_STARS, SEADOOR_BINAIRO, VAULT_COLORLINK } from '../../src/lib/missingStudy/puzzles';
@@ -14,7 +18,9 @@ import { EPISODE } from '../../src/lib/missingStudy/episode1';
 import type { CharId, Clue, Ep1LockId, EpisodeSecret } from '../../src/lib/missingStudy/types';
 import { cardIndex, loadSecret, sealedCombos } from './secret';
 
-const { SECRET } = await loadSecret<EpisodeSecret>('ep1'); // this file checks EP.1 (EP.2: check-ep2.ts)
+const { SECRET, dir } = await loadSecret<EpisodeSecret>('ep1'); // this file checks EP.1 (EP.2: check-ep2.ts)
+// The 유서's two habits and the author's right forms of them (the 결정적 증거), kept beside the answers.
+const { CHECK } = (await import(pathToFileURL(path.join(dir, 'episode1.secret.ts')).href)) as { CHECK: { habits: [string, string]; right: [string, string] } };
 let bad = 0;
 const ok = (cond: boolean, what: string) => { console.log(`${cond ? 'ok ' : 'BAD'}  ${what}`); if (!cond) bad++; };
 const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
@@ -29,29 +35,46 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
   ok(slitherCount(rows, cols, clues, 60) === 1, 'slither: exactly one loop, found within 60 search nodes (easy)');
   ok(clues.filter((v) => v >= 0).length >= 22, `slither shows ${clues.filter((v) => v >= 0).length}/36 numbers`);
 }
-// 2. Album (nonogram 8×8 → the four digits)
+// 2. Album (nonogram 8×8 → the four digits, two on top, two below, each in its 4×4 quarter)
 {
-  const pic = ['##...##.', '.#....#.', '.#....#.', '.#....#.', '###..###', '#.#...##', '#.#....#', '###..###'];
-  const grid = pic.join('').split('').map((ch) => (ch === '#' ? 1 : 0));
-  ok(JSON.stringify(cluesOf(8, grid)) === JSON.stringify(ALBUM_NONOGRAM.clues), 'nonogram clues are the picture 11/03');
+  // 3-wide × 4-tall digits (a few shapes each); a quarter's filled cells, cropped, must be one of them.
+  const FONT: Record<string, string[][]> = {
+    0: [['###', '#.#', '#.#', '###']], 1: [['##.', '.#.', '.#.', '.#.'], ['.#.', '##.', '.#.', '###'], ['.#.', '##.', '.#.', '.#.'], ['#', '#', '#', '#']],
+    2: [['##.', '..#', '.#.', '###'], ['###', '..#', '#..', '###']], 3: [['###', '.##', '..#', '###'], ['###', '..#', '.##', '###']],
+    4: [['#.#', '#.#', '###', '..#']], 5: [['###', '##.', '..#', '##.'], ['###', '#..', '..#', '##.']], 6: [['#..', '###', '#.#', '###']],
+    7: [['###', '..#', '.#.', '.#.']], 8: [['.##', '###', '#.#', '###'], ['###', '###', '#.#', '###']], 9: [['###', '#.#', '###', '..#']],
+  };
+  const crop = (rows: string[]) => {
+    const on = rows.flatMap((r, y) => [...r].flatMap((ch, x) => (ch === '#' ? [[x, y]] : [])));
+    if (!on.length) return '';
+    const xs = on.map(([x]) => x), ys = on.map(([, y]) => y);
+    return rows.slice(Math.min(...ys), Math.max(...ys) + 1).map((r) => r.slice(Math.min(...xs), Math.max(...xs) + 1)).join('/');
+  };
   const s = solveByLines(8, ALBUM_NONOGRAM.clues);
-  ok(!!s && Array.from(s).every((v, i) => v === grid[i]), 'nonogram: line logic alone finds the whole picture (unique, no guessing)');
-  ok(SECRET.answers.album[0] === '1103', 'album code = the digits drawn (1 1 / 0 3)');
+  ok(!!s && JSON.stringify(cluesOf(8, Array.from(s))) === JSON.stringify(ALBUM_NONOGRAM.clues), 'nonogram: line logic alone finds the whole picture (unique, no guessing)');
+  const rows = s ? Array.from({ length: 8 }, (_, r) => Array.from(s.slice(r * 8, r * 8 + 8), (v) => (v === 1 ? '#' : '.')).join('')) : [];
+  const read = [0, 1, 2, 3].map((q) => {
+    const part = rows.slice(q < 2 ? 0 : 4, q < 2 ? 4 : 8).map((r) => r.slice((q % 2) * 4, (q % 2) * 4 + 4));
+    return Object.entries(FONT).find(([, shapes]) => shapes.some((g) => crop(g) === crop(part)))?.[0] ?? '?';
+  }).join('');
+  ok(read === SECRET.answers.album[0], 'album code = the four digits the picture draws (top two, then bottom two)');
 }
 // 3. Vault (colour link 6×6 → colours by line length)
 {
   const { size, ends } = VAULT_COLORLINK;
-  const { count } = clCount(size, ends, 2);
+  const { count, sol } = clCount(size, ends, 2);
   ok(count === 1, 'colour link: exactly one filling');
-  const marks = '111110101100000000000111011111100000101100111111110011000001'.split('').map(Number);
-  ok(clSolved({ size, ends }, marks), 'colour link: the stored filling follows the rules');
+  // the solver gives each cell's successor on its line; as edge marks:
+  const marks = new Array<number>(cg(size).edgeCount).fill(0);
+  (sol ?? []).forEach((j, i) => { if (j >= 0) marks[edgeBetween(size, i, j)] = 1; });
+  ok(clSolved({ size, ends }, marks), 'colour link: the solver\'s filling follows the rules');
   const { color } = paint({ size, ends }, marks);
   const len = new Map<number, number>();
   color.forEach((k) => len.set(k, (len.get(k) ?? 0) + 1));
   const order = [...len.entries()].sort((a, b) => a[1] - b[1]).map(([k]) => k).join('');
   const lens = [...len.values()];
-  ok(new Set(lens).size === lens.length, `line lengths all differ (${[...len.entries()].map(([k, n]) => `${k}:${n}`).join(' ')})`);
-  ok(order === SECRET.answers.vault[0], `vault code ${order} = shortest first`);
+  ok(new Set(lens).size === lens.length, 'line lengths all differ');
+  ok(order === SECRET.answers.vault[0], 'vault code = the colours, shortest line first');
 }
 // 4. 바다문 (비나이로 6×6) and 스크랩 (스타배틀 6×6): unique, logic-only for the binairo, stored answers solve them
 {
@@ -108,22 +131,31 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(none.length === 0, `every card has timeline moments${list(none)}`);
   ok(wrong.length === 0, `every moment is 'YYYY-MM-DD[ HH:mm]' with text and known people${list(wrong)}`);
   // the timeline must not hand out a code: no moment on a public card falls on the lockbox's day
-  const leak = EPISODE.clues.filter((x) => x.id !== 'calendar-june' && x.timeline?.some((e) => e.at.slice(5, 10) === '06-11'));
-  ok(leak.length === 0, `no public card but the June page dates a moment 06-11${list(leak.map((x) => x.id))}`);
+  const box = SECRET.answers.lockbox[0], boxDay = `${box.slice(0, 2)}-${box.slice(2, 4)}`;
+  const leak = EPISODE.clues.filter((x) => x.id !== 'calendar-june' && x.timeline?.some((e) => e.at.slice(5, 10) === boxDay));
+  ok(leak.length === 0, `no public card but the June page dates a moment on the lockbox's day${list(leak.map((x) => x.id))}`);
 }
 // 7. The side puzzles and the case logic
 {
+  // the laptop note and page 99 as the desk shows them (components/missingStudy/Study.tsx)
+  const desk = fs.readFileSync('src/components/missingStudy/Study.tsx', 'utf8');
   const star = (x: number, y: number) => x * y - (x + y);
-  ok(star(2, 3) === 1 && star(3, 4) === 5 && star(4, 5) === 11, '☆ examples on the laptop note fit a×b − (a+b)');
-  ok(`${star(7, 8)}${star(3, 9)}` === SECRET.answers.laptop[0], `laptop = (7☆8)(3☆9) = ${star(7, 8)}${star(3, 9)}`);
+  const starEx = [...desk.matchAll(/<p>(\d+) ☆ (\d+) = (\d+)<\/p>/g)].map((m) => m.slice(1).map(Number));
+  const starQ = desk.match(/비번 = \((\d+)☆(\d+)\)\((\d+)☆(\d+)\)/)?.slice(1).map(Number);
+  ok(starEx.length === 3 && starEx.every(([a, b, r]) => star(a, b) === r), '☆ examples on the laptop note fit a×b − (a+b)');
+  ok(!!starQ && `${star(starQ[0], starQ[1])}${star(starQ[2], starQ[3])}` === SECRET.answers.laptop[0], "laptop = the note's question under ☆");
   const dia = (x: number, y: number) => (x + y) % 12;
-  ok(dia(9, 5) === 2 && dia(8, 7) === 3 && dia(10, 10) === 8, '◇ examples on page 99 fit (a+b) mod 12');
-  ok(`${String(dia(7, 7)).padStart(2, '0')}${String(dia(1, 2)).padStart(2, '0')}` === SECRET.answers.proof99[0], 'page 99 = (7◇7)(1◇2) = 0203');
+  const two = (v: number) => String(v).padStart(2, '0');
+  const diaEx = [...desk.matchAll(/'(\d+) ◇ (\d+) = (\d+)'/g)].map((m) => m.slice(1).map(Number));
+  const diaQ = desk.match(/\( (\d+) ◇ (\d+) \) \( (\d+) ◇ (\d+) \) = \?/)?.slice(1).map(Number);
+  ok(diaEx.length >= 3 && diaEx.every(([a, b, r]) => dia(a, b) === r), '◇ examples on page 99 fit (a+b) mod 12');
+  ok(!!diaQ && `${two(dia(diaQ[0], diaQ[1]))}${two(dia(diaQ[2], diaQ[3]))}` === SECRET.answers.proof99[0], "page 99 = its question under ◇, two digits each");
+  ok(SECRET.reveals.proof99.clues?.[0]?.title === `${SECRET.answers.proof99[0].slice(0, 2)}:${SECRET.answers.proof99[0].slice(2)}`, "page 99's card is titled with its answer (the desk shows it once solved)");
   ok(EPISODE.locks.filter((l) => l.freeHints).map((l) => `${l.id}:${l.freeHints}`).join() === 'door:1', 'only the door gives a free hint (tier ①)');
   const letterCard = EPISODE.clues.find((x) => x.id === 'letter')!;
   ok(EPISODE.letter.body.every((l) => letterCard.lines?.includes(l)), 'the letter card carries the whole letter (the cipher can be read from it)');
   const acro = EPISODE.letter.body.map((l) => l[0]).join('');
-  ok(acro === SECRET.answers.warning[0], `letter acrostic reads ${acro}`);
+  ok(acro === SECRET.answers.warning[0], 'the letter\'s first syllables spell the cipher');
   // 바닥 금고: the postcards with a number on the stamp, in the order 윤희 sent them. "결혼 10주년 여름" needs the
   // wedding year: the June page says 45주년 this year (2026).
   const wedding = 2026 - Number(EPISODE.clues.find((x) => x.id === 'calendar-june')!.rows![0][1].match(/(\d+)주년/)![1]);
@@ -131,7 +163,7 @@ for (const x of extraCards) cards.set(x.id, x);
   const numbered = EPISODE.postcards.filter((p) => /^\d$/.test(p.stamp));
   const code = [...numbered].sort((a, b) => year(a.date) - year(b.date)).map((p) => p.stamp).join('');
   ok(numbered.length === 4 && new Set(numbered.map((p) => year(p.date))).size === 4, 'four numbered postcards, four different years');
-  ok(code === SECRET.answers.floor[0], `floor safe = numbered stamps by year sent = ${code}`);
+  ok(code === SECRET.answers.floor[0], 'floor safe = the numbered stamps in the order 윤희 sent them');
   const wall = EPISODE.postcards.filter((p) => /^\d$/.test(p.stamp)).map((p) => p.stamp).join('');
   ok(wall !== code, 'the wall order is not already the code');
   // every id the combos and evidence lists name exists somewhere a run can get it
@@ -169,11 +201,12 @@ for (const x of extraCards) cards.set(x.id, x);
   const absent = [...Object.values(motive), ...Object.values(means)].flat().filter((id) => !held.has(id));
   ok(absent.length === 0, `each suspect has motive and means cards${list(absent)}`);
 }
-// 8. 결정적 증거: the 유서's two habits (몇일 · 됬), checked against everything each person writes in the phone
+// 8. 결정적 증거: the 유서's two habits (CHECK.habits), checked against everything each person writes in the phone
 {
+  const [hA, hB] = CHECK.habits;
   const note = EPISODE.clues.find((x) => x.id === 'fake-note')!.lines!.join(' ');
-  ok(note.includes('몇일') && note.includes('됬'), '유서 has both habits');
-  const habits = (txt: string) => `${txt.includes('몇일') ? 'A' : ''}${txt.includes('됬') ? 'B' : ''}`;
+  ok(note.includes(hA) && note.includes(hB), '유서 has both habits');
+  const habits = (txt: string) => `${txt.includes(hA) ? 'A' : ''}${txt.includes(hB) ? 'B' : ''}`;
   const by = new Map<string, Set<string>>();
   const add = (who: string, txt?: string) => { if (!txt) return; if (!by.has(who)) by.set(who, new Set()); for (const k of habits(txt)) by.get(who)!.add(k); };
   const ph = SECRET.reveals.phone.phone!;
@@ -187,9 +220,9 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(h('jaemin') === 'A' && h('haneul') === 'B' && h('mikyung') === '', `the others have at most one (재민 ${h('jaemin')}, 하늘 ${h('haneul')}, 미경 ${h('mikyung') || '-'})`);
   ok(h('me') === '', 'the author never writes either habit');
   const all = JSON.stringify([EPISODE, ph]);
-  ok(all.includes('며칠') && all.includes('됐'), 'the author writes the right forms somewhere a player can see');
+  ok(CHECK.right.every((w) => all.includes(w)), 'the author writes the right forms somewhere a player can see');
   const forged = SECRET.answers.forgery.map((x) => x.replace(/\s/g, ''));
-  ok(forged.includes('몇일됬다') && forged.includes('됬다몇일'), 'forgery accepts the two words in either order');
+  ok(forged.includes(hA + hB) && forged.includes(hB + hA), 'forgery accepts the two words in either order');
   ok(JSON.stringify(SECRET.evidence.culprit) === JSON.stringify(['d-ghostwriter']), '범인 needs the decisive deduction, nothing else');
   const gw = SECRET.combos.find((cb) => cb.out.id === 'd-ghostwriter')!;
   ok(gw.a === 'c-forensic' && SECRET.reveals.forgery.clues?.some((x) => x.id === 'c-forensic') === true, 'the decisive deduction starts from the 감정 card (behind the forgery lock)');
@@ -273,9 +306,13 @@ for (const x of extraCards) cards.set(x.id, x);
 }
 // 11. The public files hold no answer (the repo is public)
 {
-  const pub = ['src/lib/missingStudy/episode1.ts', 'src/lib/missingStudy/puzzles.ts', 'src/lib/missingStudy/types.ts'].map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\s/g, '');
-  const leaks = Object.entries(SECRET.answers).flatMap(([lock, as]) => (lock === 'map' ? [] : as.filter((a) => a.replace(/\s/g, '').length >= 4 && pub.includes(a.replace(/\s/g, ''))).map((a) => `${lock}:${a}`)));
-  ok(leaks.length === 0, `no answer is written in the public episode files${list(leaks)}`);
+  const dirs = ['src/lib/missingStudy', 'src/components/missingStudy', 'scripts/missing-study'];
+  const files = [...dirs.flatMap((d) => fs.readdirSync(d).filter((f) => /\.(ts|tsx|mjs)$/.test(f)).map((f) => `${d}/${f}`)), 'src/content/guides/missing-study.ts'];
+  const pub = files.map((f) => fs.readFileSync(f, 'utf8')).join('\n').replace(/\s/g, '');
+  // a digit code counts only as a whole number (an SVG path is full of digits)
+  const found = (a: string) => (/^\d+$/.test(a) ? new RegExp(`(?<!\\d)${a}(?!\\d)`).test(pub) : pub.includes(a));
+  const leaks = Object.entries(SECRET.answers).flatMap(([lock, as]) => (lock === 'map' ? [] : as.filter((a) => a.replace(/\s/g, '').length >= 4 && found(a.replace(/\s/g, ''))).map((a) => `${lock}:${a}`)));
+  ok(leaks.length === 0, `no answer is written in the public EP.1 files${list(leaks.map((x) => x.split(':')[0]))}`);
   const tracked = fs.existsSync('scripts/missing-study/episode1.secret.ts');
   ok(!tracked, 'no secret file inside the repo');
 }

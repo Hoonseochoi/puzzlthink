@@ -32,7 +32,8 @@ export const FULL_RATIO: Record<Ep1CharId, number> = { doha: 268 / 768, yunhee: 
 
 // ── Photos (4:3) with their live text ────────────────────────────────────────────────────────────────────────────
 type Box = [number, number, number, number];
-type Label = { box: Box; text: string; cls: string };
+/** `live`: the text comes from the server (a card's or a post's artText), so no code sits in the shipped bundle. */
+type Label = { box: Box; text: string; cls: string; live?: string };
 const stamp = (text: string): Label => ({ box: [62, 88, 35, 9], text, cls: 'justify-end font-mono font-bold text-[#ffb347] [text-shadow:0_0_3px_rgba(0,0,0,.95),0_1px_2px_rgba(0,0,0,.8)] text-[4.4cqw]' });
 export const PHOTO: Partial<Record<ArtId, { src: string; labels?: Label[] }>> = {
   wedding: { src: 'evidence/photo-wedding.webp', labels: [stamp('1981')] },
@@ -42,7 +43,7 @@ export const PHOTO: Partial<Record<ArtId, { src: string; labels?: Label[] }>> = 
   'launch-2019': { src: 'evidence/photo-launch-2019.webp', labels: [
     { box: [18, 1, 62, 8], text: '『도하의 퍼즐 8』 출간 기념회', cls: 'justify-center font-black text-white text-[4.2cqw] [text-shadow:0_1px_1px_rgba(0,0,0,.5)]' }, stamp('2019.03')] },
   'signing-2022': { src: 'evidence/photo-signing-2022.webp', labels: [
-    { box: [21.5, 82, 13, 9], text: '37가 3478', cls: 'justify-center whitespace-nowrap font-black text-[#1d1d22] text-[2.7cqw] tracking-[-0.04em]' }, stamp('2022.09')] },
+    { box: [21.5, 82, 13, 9], text: '', live: 'plate', cls: 'justify-center whitespace-nowrap font-black text-[#1d1d22] text-[2.7cqw] tracking-[-0.04em]' }, stamp('2022.09')] },
   'contest-2024': { src: 'evidence/photo-contest-2024.webp', labels: [
     { box: [4, 1, 50, 9], text: '전국 퍼즐 대회 시상식', cls: 'justify-center font-black text-[#2b2118] text-[4.2cqw]' }, stamp('2024.05')] },
   lounge: { src: 'evidence/photo-lounge.webp', labels: [
@@ -65,7 +66,7 @@ export const PHOTO: Partial<Record<ArtId, { src: string; labels?: Label[] }>> = 
  * A 4:3 photo that covers its box (like object-fit: cover), with its labels kept on the picture whatever the box's
  * shape (the feed's 4:3, the story's 3:4, the album's squares).
  */
-export function PhotoPic({ art, fallback, className }: { art: ArtId; fallback: ReactNode; className?: string }) {
+export function PhotoPic({ art, fallback, className, text }: { art: ArtId; fallback: ReactNode; className?: string; text?: Record<string, string> }) {
   const p = PHOTO[art];
   const [bad, setBad] = useState(false);
   if (!p || bad) return <div className={className}>{fallback}</div>;
@@ -74,7 +75,7 @@ export function PhotoPic({ art, fallback, className }: { art: ArtId; fallback: R
       <div className="absolute left-1/2 top-1/2 aspect-[4/3] -translate-x-1/2 -translate-y-1/2" style={{ width: 'max(100cqw, calc(100cqh * 4 / 3))', containerType: 'inline-size' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- static webp under public/ */}
         <img src={`${ART_BASE}/${p.src}`} alt="" draggable={false} loading="lazy" decoding="async" onError={() => setBad(true)} className="absolute inset-0 h-full w-full object-cover" />
-        {p.labels?.map((l, i) => <span key={i} className={`absolute flex items-center ${l.cls}`} style={{ left: `${l.box[0]}%`, top: `${l.box[1]}%`, width: `${l.box[2]}%`, height: `${l.box[3]}%` }}>{l.text}</span>)}
+        {p.labels?.map((l, i) => <span key={i} className={`absolute flex items-center ${l.cls}`} style={{ left: `${l.box[0]}%`, top: `${l.box[1]}%`, width: `${l.box[2]}%`, height: `${l.box[3]}%` }}>{l.live ? text?.[l.live] ?? '' : l.text}</span>)}
       </div>
     </div>
   );

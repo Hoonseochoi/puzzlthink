@@ -6,22 +6,22 @@ import type { Clues } from '@/lib/nonogram';
 /** 휴대폰 잠금: 슬리더링크 on the lock screen's 7×7 dots (6×6 cells). Row by row, −1 = no number. */
 export const PHONE_SLITHER = {
   rows: 6, cols: 6,
-  clues: [-1, 2, 2, -1, 3, -1, 3, -1, -1, 2, -1, 0, -1, 1, -1, 3, 3, 2, 3, 0, 1, 1, 0, 2, 2, -1, 3, 2, -1, 2, 0, -1, 0, -1, -1, 2],
+  clues: [1, -1, -1, -1, 1, 0, 3, -1, 2, 1, -1, 1, -1, -1, 3, 2, -1, 2, 3, 1, 3, 1, -1, -1, -1, 1, 2, 3, 1, 1, -1, 1, -1, 2, 1, 2],
 };
 
 /** 메모 「앨범 비번」: an 8×8 nonogram whose picture is the album's four digits. */
 export const ALBUM_NONOGRAM: { size: number; clues: Clues } = {
   size: 8,
   clues: {
-    rows: [[2, 2], [1, 1], [1, 1], [1, 1], [3, 3], [1, 1, 2], [1, 1, 1], [3, 3]],
-    cols: [[1, 4], [5, 1], [4], [], [], [1, 1, 1], [6, 1], [4]],
+    rows: [[2,  3],  [1,  1,  1],  [1,  1,  1],  [1,  3],  [3,  3],  [2,  1,  1],  [1,  1,  1],  [3,  3]],
+    cols: [[1,  1,  1],  [6,  1],  [4],  [],  [8],  [1,  2,  1],  [8],  []],
   },
 };
 
 /** 보안 폴더: a 6×6 colour link. `ends[cell]` = colour 1…5 on a pair's two stones. */
 export const VAULT_COLORLINK = {
   size: 6,
-  ends: [0, 0, 0, 0, 0, 4, 0, 1, 0, 0, 0, 5, 0, 2, 0, 0, 2, 3, 0, 0, 1, 5, 0, 0, 4, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0],
+  ends: [0, 0, 5, 0, 0, 0, 0, 0, 3, 4, 0, 0, 0, 0, 1, 2, 0, 0, 2, 3, 0, 0, 0, 0, 0, 1, 0, 0, 4, 0, 0, 0, 0, 0, 5, 0],
 };
 
 /** The secure folder's five colours (keypad and board share them). Shapes help colour-blind players. */

@@ -102,7 +102,7 @@ function LockScreen({ onCode }: { onCode: (code: string) => void }) {
           <p className="font-mono text-[52px] font-black leading-none tracking-tight">16:42</p>
         </div>
         <div className="mx-4 mt-3 space-y-1.5">
-          {[['톡톡', '출간팀 · 선생님 연락 되시는 분…', '#2f9e8f'], ['바로주차', '37가 34** 입차가 확인되었습니다.', '#2f62d8']].map(([a, b, c]) => (
+          {[['톡톡', '출간팀 · 선생님 연락 되시는 분…', '#2f9e8f'], ['바로주차', '등록 차량 입차가 확인되었습니다.', '#2f62d8']].map(([a, b, c]) => (
             <div key={a} className="flex items-center gap-2 rounded-2xl bg-white/12 px-3 py-2 text-white backdrop-blur-md">
               <span className="h-5 w-5 shrink-0 rounded-md" style={{ background: c }} />
               <p className="min-w-0 flex-1 truncate text-[11.5px]"><b className="font-black">{a}</b> · {b}</p>
@@ -368,7 +368,7 @@ function PostView({ p, big }: { p: FeedPost; big?: boolean }) {
         <span className="text-[11px] text-black/40">{p.t}</span>
       </header>
       <div className="relative">
-        <PhotoArt art={p.art} className="aspect-[4/3] w-full" />
+        <PhotoArt art={p.art} text={p.artText} className="aspect-[4/3] w-full" />
         {p.kind === 'live' && p.live && <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">
           <div className="flex items-center gap-2 text-[11px] font-black"><Play size={14} fill="#fff" />다시보기 {p.live.from} ~ {p.live.to}<span className="ml-auto">👁 {p.live.viewers}</span></div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/25"><div className="h-full w-1/3 rounded-full bg-[#ff3b4e]" /></div>
