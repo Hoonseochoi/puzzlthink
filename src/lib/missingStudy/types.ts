@@ -192,6 +192,9 @@ export type DoorLog = { house: string; slots: string[]; events: { t: string; kin
 /** 스크랩: a saved article (or page) in the scrap folder. */
 export type Scrap = { id: string; title: string; src: string; t: string; body: string[]; clue?: string };
 
+/** A thing in a code-drawn picture (spot the difference): where it is (0–100) and how it looks. */
+export type SceneThing = { id: string; kind: 'person' | 'cufflink' | 'clock' | 'key' | 'vase' | 'candle' | 'plate' | 'frame' | 'glass' | 'lamp'; x: number; y: number; v?: string; label?: string };
+
 /** What a solved lock hands the browser (kept in the run, sent again on resume). */
 export type Reveal = {
   /** New cards this lock makes available (found as soon as they are shown). */
@@ -216,6 +219,17 @@ export type Reveal = {
   trash?: { lock: string; label: string; t: string }[];
   /** EP.2: what a cipher screen shows (the coded lines and the table or the key's hint). */
   cipher?: { notes: { id: string; date: string; coded: string; stage: 0 | 1 | 2 }[]; key?: string };
+  /** EP.2: a recording to count bells in: its start ("23:00:12"), length in seconds, and the sounds on it (seconds from
+   *  the start; a bell is a big peak). */
+  recording?: { start: string; length: number; sounds: { at: number; kind: 'bell' | 'door' | 'metal' | 'voice'; text?: string }[] };
+  /** EP.2: two pictures of one place to compare (an old photo and now): the things in each, drawn in code. */
+  spotdiff?: { a: SceneThing[]; b: SceneThing[]; aTitle: string; bTitle: string };
+  /** EP.2: the 명제 바둑 map: the board's cell names, the people (stones) and the cards (props and what they say). */
+  propgo?: { cells: string[]; stones: CharId[]; props: import('@/lib/propositionGo').Prop[]; texts: string[] };
+  /** EP.2: the magic-square box's start (3×3, row by row). */
+  magic?: number[];
+  /** EP.2: the pressed-in lines a pencil rubbing brings up (struck = the chairman crossed it out). */
+  rubbing?: { text: string; struck?: boolean }[];
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -226,8 +240,7 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
  *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
 export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
-  | 'choi-phone' | 'recorder' | 'spotdiff' | 'briefcase' | 'propgo' | 'floorplan' | 'toolbox' | 'blockstack' | 'kim-phone'
-  | 'starbox';
+  | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox';
 export type LockId = Ep1LockId | Ep2LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -240,7 +253,12 @@ export type LockSpec = {
      *  phone box's owners, the 시간 보정 slider. The server stores look as 'look', pattern as digits, the others as word. */
     | 'look' | 'pattern' | 'owners' | 'timefix'
     /** EP.2: the chairman's 4×4 number safe (the gold diagonal is sent, as digits) and the cipher notes (a word). */
-    | 'sudoku' | 'cipher';
+    | 'sudoku' | 'cipher'
+    /** EP.2 act 3: the 결합 lock screen (the 합 found, as a word), the bell count (digits), spot the difference (word),
+     *  the 명제 바둑 map (digits: each person's cell), the magic-square box (digits), the block stack (digits). */
+    | 'gyulhap' | 'bells' | 'spotdiff' | 'propgo' | 'magic' | 'blocks'
+    /** EP.2: the star box's one-word slot (a word; the server answers each wrong word with how close it is). */
+    | 'hidden';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
@@ -259,6 +277,10 @@ export type LockSpec = {
   freeHints?: number;
   /** What a wrong code costs, in ms (the server's ms_locks.wrong_ms; left out = 30 s). EP.2's number locks cost nothing. */
   wrongMs?: number;
+  /** Wrong codes that cost nothing before wrongMs starts (the server's ms_locks.free_wrongs; the star box: 5). */
+  freeWrongs?: number;
+  /** EP.2: the lock whose reveal carries this screen's board (the recording, the two pictures, the map, the box's start). */
+  from?: string;
   /** A date lock: the shape the code takes ("연도 4자리 / 월일 4자리 / 6자리"), shown over the keypad. */
   shape?: 'year' | 'mmdd' | 'yymmdd';
 };
@@ -294,7 +316,21 @@ export type EndingScene = {
   cast?: { id: CharId; expr: Expr }[];
   lines: { who?: CharId; text: string }[];
 };
-export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene };
+export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene;
+  /** EP.2: where the bonus scene goes among the scenes (before 「그 후」), and the scene that takes its place when the
+   *  bonus was not earned. Left out: the bonus plays last (EP.1). */
+  bonusAt?: number; nobonus?: EndingScene;
+  /** EP.2: the 사건 해설 after the ending, page by page (the same for every ending but the last page's last line). */
+  explain?: { bg: EndingScene['bg']; title: string; lines: string[] }[] };
+
+/** EP.2's 관계도: a line between two people (or a person and someone outside the case) as far as this run has got.
+ *  Case lines (solid) are renamed as the case goes on; side lines (dotted) are the side stories, 7 of 9 for S. */
+export type CaseLink = { id: string; a: string; b: string; name: string; side: boolean; step: number; steps: number;
+  /** Names of the ones who are not in the cast (김씨, 사모님 …), sent with the line that brings them in. */
+  names?: Record<string, string> };
+/** A line in the private secret: its steps in order, each with what must be met (and, for "two of these", any + k). */
+export type LinkSecret = { id: string; a: string; b: string; side?: boolean; names?: Record<string, string>;
+  steps: { name: string; needs?: string[]; any?: string[]; k?: number }[] };
 
 /** What every episode has: what the shared pieces, the scripts and the seed need. */
 export type EpisodeBase = {
@@ -319,10 +355,12 @@ export type Episode = EpisodeBase & {
 // ── EP.2 「퍼즐 저택 살인사건」: a house of rooms, opened act by act ────────────────────────────────────────────────
 
 export type RoomId = 'porch' | 'hall' | 'kitchen' | 'utility' | 'maid' | 'kim-office' | 'park-room'
-  | 'stairs' | 'bedroom' | 'dressroom' | 'study' | 'son-room' | 'garage';
+  | 'stairs' | 'bedroom' | 'dressroom' | 'study' | 'son-room' | 'garage' | 'library';
 /** A room on the house map. `act` = the act it first shows in; `key` = the key that opens it (granted by the story, the
  *  server checks it); `peek` = it can be looked into before it opens (the bedroom through the door gap). */
 export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3; key?: string; peek?: boolean; note?: string;
+  /** Not on the map at all until its key is held (the secret library, behind the bookshelf). */
+  hidden?: boolean;
   /** Its picture (public/puzzle-mansion/bg/<bg>.webp) and one line on entering. */
   bg?: string; line?: string;
   /** What can be looked at: a 'look' lock, or a code lock with its own screen. `needs` = card ids (a key, a new card)
@@ -386,7 +424,7 @@ export type StatementView = { who: CharId; brush: string; lines: { id: string; t
 
 /** A moment when the culprit acts on the phone the player holds. Shown once its locks are open (and lines broken);
  *  catching it in time is free, catching it late costs 30 s, and the card is always there to take. */
-export type WatchKind = 'text' | 'delete' | 'lock' | 'call';
+export type WatchKind = 'text' | 'delete' | 'lock' | 'call' | 'scene';
 export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string;
   /** The button that catches it (EP.1: "지금 백업" / "지우기 전에 캡처"), and the line under a call's name ("휴대전화"). */
   action?: string; sub?: string };

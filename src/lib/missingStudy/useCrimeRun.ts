@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { walletChanged } from '@/lib/pieceWallet';
 import type { HintTarget, LockId, Reveal } from './types';
-import { type LocalSave, type MsState, emptySave, loadSave, msHint, msPing, msStart, msState, msTry, writeSave } from './client';
+import { type LocalSave, type MsState, type WordScore, emptySave, loadSave, msHint, msPing, msStart, msState, msTry, writeSave } from './client';
 
 export type LockFeedback = 'idle' | 'busy' | 'wrong' | 'open' | 'slow';
 
@@ -101,7 +101,7 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     if (data) { setSt(data); syncedAt.current = Date.now(); }
   }, []);
 
-  const tryLock = useCallback(async (lock: LockId, code: string): Promise<{ fb: LockFeedback; error?: string }> => {
+  const tryLock = useCallback(async (lock: LockId, code: string): Promise<{ fb: LockFeedback; error?: string; score?: WordScore }> => {
     const cur = stRef.current;
     if (!cur) return { fb: 'idle' };
     const { data, error: e } = await msTry(cur.run, lock, code);
@@ -109,7 +109,7 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     syncedAt.current = Date.now();
     if (data.error === 'slow') return { fb: 'slow' };
     if (data.error) return { fb: 'idle', error: data.error === 'locked' ? '아직 열 수 없어요' : '다시 시도해 주세요' };
-    if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return { fb: 'wrong' }; }
+    if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return { fb: 'wrong', score: data.score }; }
     const reveal = data.reveal ?? {};
     setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
     if (!data.again) { collect(reveal.grant ?? []); onReveal.current?.(lock, reveal); }

@@ -9,7 +9,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
-import type { CharId, Clue, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
+import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
+import { SceneBg } from '../missingStudy/Scenes';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { EPISODE2, LOCK2 } from '@/lib/missingStudy/episode2';
 import { type MsResult, clock, msCombine, msEvent, msPresent, msReport2 } from '@/lib/missingStudy/client';
@@ -27,16 +29,17 @@ import { Timeline } from '../missingStudy/Timeline';
 import { Portrait } from '../missingStudy/Cast';
 import { MS_CSS } from '../missingStudy/motion';
 import { MANSION_ART } from './Cast';
-import { CipherLock, OwnersLock, PatternLock, SafeLock, StarPicture, TimeFix, pencilOf } from './Locks2';
-import { PARK_SAFE } from '@/lib/missingStudy/puzzles2';
+import { RelationMap } from './RelationMap';
+import { BellsLock, BlocksLock, CipherLock, GyulhapLock, HiddenWordLock, MagicLock, OwnersLock, PatternLock, PropMapLock, RubbingPad, SafeLock, SpotDiffLock, StarPicture, TimeFix, pencilOf } from './Locks2';
+import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
 
 const INK = '#15110d', GOLD = '#d4b06a';
 const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-type Phone = 'son' | 'ahn' | 'park';
-type Sheet = { kind: 'lock'; id: LockId } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
-const PHONE_LOCK: Record<Phone, LockId | null> = { son: 'son-phone', ahn: null, park: 'park-phone' };
-const PHONE_NAME: Record<Phone, string> = { son: '도련님 폰', ahn: '가정부 폴더폰', park: '박비서 폰' };
+type Phone = 'son' | 'ahn' | 'park' | 'choi' | 'kim';
+type Sheet = { kind: 'lock'; id: LockId } | { kind: 'rub' } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
+const PHONE_LOCK: Record<Phone, LockId | null> = { son: 'son-phone', ahn: null, park: 'park-phone', choi: 'choi-phone', kim: 'kim-phone' };
+const PHONE_NAME: Record<Phone, string> = { son: '도련님 폰', ahn: '가정부 폴더폰', park: '박비서 폰', choi: '회장 폰', kim: '김변호사 폰' };
 
 export default function MansionGame({ onExit }: { onExit: () => void }) {
   return <EpisodeProvider episode={EPISODE2}><Mansion onExit={onExit} /></EpisodeProvider>;
@@ -53,6 +56,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
       if (r.toast) window.setTimeout(() => { toast(look ? r.toast! : `${r.toast} · 돋보기 +1`); play(look ? 'clue' : 'token'); }, look ? 0 : 500);
       if (r.act?.title) window.setTimeout(() => setMoment(`${r.act!.no}막 · ${r.act!.title}`), 900);
       const first = r.clues?.[0];
+      // the notepad: rub it first, the card after
+      if (r.rubbing) { window.setTimeout(() => setSheet({ kind: 'rub' }), 300); return; }
       if (first) pendingOpen.current = first.id;
     },
   });
@@ -71,7 +76,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [report, setReport] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
-  const [ending, setEnding] = useState<'play' | 'result' | null>(null);
+  const [ending, setEnding] = useState<'play' | 'explain' | 'result' | null>(null);
   const [shownWatch, setShownWatch] = useState<string | null>(null);
 
   const solved = useMemo(() => new Set<string>(st?.solved ?? []), [st?.solved]);
@@ -118,12 +123,13 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const storyMin = 9 * 60 + Math.min(175, 2 * (st?.solved.length ?? 0) + 6 * (st?.broken?.length ?? 0) + 5 * (st?.deductions.length ?? 0) + 6 * (st?.events?.length ?? 0));
 
   const readLetter = () => { play('flip'); setSave((p) => ({ ...p, letter: true })); };
-  const tryLock = async (lock: LockId, code: string): Promise<LockFeedback> => {
+  const tryLock = async (lock: LockId, code: string): Promise<LockFeedback> => (await tryLockFull(lock, code)).fb;
+  const tryLockFull = async (lock: LockId, code: string) => {
     const r = await run.tryLock(lock, code);
     if (r.error) toast(r.error);
     const phone = (Object.entries(PHONE_LOCK).find(([, l]) => l === lock)?.[0] ?? null) as Phone | null;
     if (r.fb === 'open' && LOCK2[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? (lock === 'phonebox' ? { kind: 'phones' } : phone ? { kind: 'phone', who: phone } : null) : s)), 1200);
-    return r.fb;
+    return r;
   };
   const look = async (lock: LockId) => {
     if (solved.has(lock)) { const c = st?.reveals[lock]?.clues?.[0]; if (c) openCard(registry.get(c.id) ?? c); else play('tap'); return; }
@@ -207,7 +213,10 @@ function Mansion({ onExit }: { onExit: () => void }) {
 
   const cards: Clue[] = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
   const boxCards: BoxCard[] = cards.map((c, i) => ({ clue: c, no: i + 1, act: save.acts?.[c.id] ?? 1 }));
-  const words = cards.filter((c) => c.id.startsWith('words-'));
+  // 회장의 말: the invitation's postscript is the first of seven (bible 17-4), the rest are words-2 … words-7
+  const invite = registry.get('invite');
+  const words = [...(invite && heldIds.has('invite') ? [{ ...invite, title: '회장의 말 ① · 초대장 추신', summary: `"${EPISODE2.letter.ps}"` }] : []),
+    ...cards.filter((c) => c.id.startsWith('words-')).sort((a, b) => a.id.localeCompare(b.id))];
   const sheets = (st?.statements ?? []) as StatementView[];
   const heard = save.heard ?? [];
   const newLines = (s: StatementView) => s.lines.filter((l) => !heard.includes(l.id)).length;
@@ -251,13 +260,22 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid"><RotateCcw size={17} /></button>
       </nav>}
 
-      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && (() => {
           const spec = LOCK2[sheet.id];
           const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(sheet.id))?.page;
           const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
           if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
           if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          const src = spec.from ? st.reveals[spec.from as LockId] : undefined;
+          const notYet = <p className="text-center text-[13px] font-bold text-white/55">아직 풀 수 있는 단서가 모자라다.</p>;
+          if (spec.kind === 'hidden') return <HiddenWordLock spec={spec} run={st.run} words={words.map((w) => ({ id: w.id, title: w.title, text: w.summary }))} wrongs={st.wrongs?.[sheet.id] ?? 0} onTry={(c) => tryLockFull(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'gyulhap') return <GyulhapLock spec={spec} cards={CHOI_PHONE_GYULHAP} need={CHOI_PHONE_HAPS} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'bells') return src?.recording ? <BellsLock spec={spec} rec={src.recording} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'spotdiff') return src?.spotdiff ? <SpotDiffLock spec={spec} data={src.spotdiff} need={3} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'propgo') return src?.propgo ? <PropMapLock spec={spec} data={src.propgo} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'magic') return src?.magic ? <MagicLock spec={spec} start={src.magic} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'blocks') return <BlocksLock spec={spec} puzzle={STUDY_BLOCKSTACK} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
           if (spec.kind === 'sudoku') return <SafeLock spec={spec} givens={PARK_SAFE.givens} pencil={held('scribble') ? pencilOf(registry.get('scribble')?.rows) : undefined} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
           if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={sheet.id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
           if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
@@ -265,13 +283,16 @@ function Mansion({ onExit }: { onExit: () => void }) {
         })()}
         {sheet.kind === 'phones' && <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
         {sheet.kind === 'phone' && <PhoneScreen
-          cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'park' ? [...(st.reveals['park-phone']?.clues ?? []), ...(st.reveals['park-phone']?.trash ?? []).flatMap((x) => st.reveals[x.lock as LockId]?.clues ?? [])] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)}
-          trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard} />}
+          cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'choi' ? [...(st.reveals['choi-phone']?.clues ?? []), ...(st.reveals.spotdiff?.clues ?? [])]
+            : sheet.who === 'kim' ? st.reveals['kim-phone']?.clues ?? [] : sheet.who === 'park' ? [...(st.reveals['park-phone']?.clues ?? []), ...(st.reveals['park-phone']?.trash ?? []).flatMap((x) => st.reveals[x.lock as LockId]?.clues ?? [])] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)}
+          trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
+          album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
+        {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
       {box && <EvidenceBox cards={boxCards} fresh={save.fresh} people={EPISODE2.characters.filter((c) => c.id !== 'lee')} files={save.pins} stars={save.stars ?? []} tried={save.tried ?? []} sealed={st?.sealed ?? []} words={words}
-        rules={<Rulebook act={act.no} />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
+        rules={<Rulebook act={act.no} />} map={<RelationMap links={st?.links ?? []} people={EPISODE2.characters} />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
         onOpen={openCard} onStar={(id) => setSave((p) => ({ ...p, stars: (p.stars ?? []).includes(id) ? (p.stars ?? []).filter((x) => x !== id) : [...(p.stars ?? []), id] }))}
         onCombine={combine} onReport={() => { setBox(false); setReport(true); }} onClose={() => setBox(false)} />}
 
@@ -294,8 +315,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
       {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
-      {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding('result')} />}
-      {endingNow === 'result' && result && <ResultView result={result} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={onExit} />}
+      {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding(result.script?.explain?.length ? 'explain' : 'result')} />}
+      {endingNow === 'explain' && result?.script?.explain && <ExplainViewer pages={result.script.explain} onDone={() => setEnding('result')} />}
+      {endingNow === 'result' && result && <ResultView result={result} onExplain={result.script?.explain?.length ? () => setEnding('explain') : undefined} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={onExit} />}
 
       {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={viewer.file ?? save.pins[viewer.id]} titleOf={(id) => registry.get(id)?.title ?? id}
         onPin={(who) => { if (viewer.file) return; setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; }); }} onClose={() => setViewer(null)} />}
@@ -413,7 +435,7 @@ function HouseMap({ act, held, onRoom }: { act: number; held: (id: string) => bo
         <section key={floor} className="mt-4">
           <p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">{label}</p>
           <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
-            {EPISODE2.rooms.filter((r) => r.floor === floor).map((r) => {
+            {EPISODE2.rooms.filter((r) => r.floor === floor && (!r.hidden || (!!r.key && held(r.key)))).map((r) => {
               const later = r.act > act;
               const locked = !!r.key && !held(r.key);
               return (
@@ -469,6 +491,8 @@ function RoomView({ room, held, solved, onSpot, onDoor }: { room: Room; held: (i
 // ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
 function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
   const parkReady = (LOCK2['park-phone']?.requires ?? []).every(held);
+  const choiReady = (LOCK2['choi-phone']?.requires ?? []).every(held);
+  const kimInHand = held('kim-phone-grab');
   const doors = EPISODE2.phonebox;
   const row = (slot: number, title: string, sub: string, onTap: (() => void) | null, icon: React.ReactNode) => (
     <button key={slot} type="button" disabled={!onTap} onClick={() => onTap?.()} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-3 text-left ring-1 ring-white/10 disabled:opacity-60">
@@ -479,8 +503,10 @@ function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Se
   );
   const tour = cards.get('tour-2');
   return <div className="grid gap-2">
-    {row(1, '회장 폰', '잠금 화면에 카드 아홉 장이 깔려 있다 · 아직 풀 수 없다', null, doors[0].icon)}
-    {row(2, '비어 있다', '안가정부: "변호사님이 아침에 신고하신다고 꺼내 가셨어요."', null, doors[1].icon)}
+    {row(1, '회장 폰', solved.has('choi-phone') ? '열림' : choiReady ? '결합 잠금 · 합을 모두 찾고 결!' : '잠금 화면에 카드 아홉 장이 깔려 있다 · 아직 풀 수 없다',
+      solved.has('choi-phone') ? () => onPhone('choi') : choiReady ? () => onLock('choi-phone') : null, doors[0].icon)}
+    {kimInHand ? row(2, '김변호사 폰', solved.has('kim-phone') ? '열림 · 거실 탁자에서 집어 왔다' : '네 자리 잠금 · 거실 탁자에서 집어 왔다', () => (solved.has('kim-phone') ? onPhone('kim') : onLock('kim-phone')), doors[1].icon)
+      : row(2, '비어 있다', '안가정부: "변호사님이 아침에 신고하신다고 꺼내 가셨어요."', null, doors[1].icon)}
     {row(3, '박비서 폰', solved.has('park-phone') ? '열림' : parkReady ? '여섯 자리 잠금' : '여섯 자리 잠금 · 아직 단서가 없다', solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => onLock('park-phone') : null, doors[2].icon)}
     {row(4, '도련님 폰', solved.has('son-phone') ? '열림' : '패턴 잠금', () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), <StarPicture path={EPISODE2.starPattern} size={30} />)}
     {row(5, '가정부 폴더폰', '잠금 없음', () => onPhone('ahn'), doors[4].icon)}
@@ -488,11 +514,15 @@ function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Se
   </div>;
 }
 
-function PhoneScreen({ cards, trash = [], onRecover, fresh, onCard }: { cards: Clue[]; trash?: { lock: string; label: string; t: string; done: boolean }[]; onRecover?: (lock: string) => void; fresh: string[]; onCard: (c: Clue) => void }) {
+function PhoneScreen({ cards, trash = [], onRecover, fresh, onCard, album }: { cards: Clue[]; trash?: { lock: string; label: string; t: string; done: boolean }[]; onRecover?: (lock: string) => void; fresh: string[]; onCard: (c: Clue) => void;
+  /** The chairman's shared album: the dinner photo to compare with the hall now (틀린 그림 찾기). */
+  album?: { label: string; done: boolean; onOpen: () => void } }) {
   const press = useRef<number | null>(null);
   return <div className="rounded-[26px] bg-[#0f1216] p-3 ring-1 ring-white/10">
     <p className="mb-2 flex items-center gap-1.5 text-[11px] font-black text-white/50"><Smartphone size={12} />09:00</p>
     <div className="grid grid-cols-2 gap-2">{cards.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} onOpen={() => onCard(c)} />)}</div>
+    {album && !album.done && <button type="button" onClick={() => { play('tap'); album.onOpen(); }} className="ms-press mt-3 flex w-full items-center justify-between rounded-2xl bg-white/[.06] px-3 py-3 text-left text-[13px] font-black ring-1 ring-white/10">
+      <span className="truncate">{album.label}</span><ChevronRight size={16} className="text-white/40" /></button>}
     {trash.length > 0 && <section className="mt-3 rounded-2xl bg-white/[.04] p-2.5 ring-1 ring-white/10">
       <p className="text-[11.5px] font-black text-white/60">휴지통 · 30일 보관함 <span className="font-bold text-white/40">· 길게 눌러 복구</span></p>
       <div className="mt-2 grid gap-1.5">{trash.map((x) => <button key={x.lock} type="button" disabled={x.done}
@@ -521,18 +551,44 @@ function Rulebook({ focus, act = 1 }: { focus?: number; act?: number }) {
   </div>;
 }
 
-// ── The result after the ending ───────────────────────────────────────────────────────────────────────────────────
-function ResultView({ result, onReplay, onExit }: { result: MsResult; onReplay: () => void; onExit: () => void }) {
-  return <div className="fixed inset-0 z-[93] grid place-items-center bg-[#15110d]/95 p-6">
-    <div className="ms-zoom-in w-full max-w-[360px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+// ── 사건 해설: the whole case, page by page, after every ending (and again from the result) ─────────────────────
+function ExplainViewer({ pages, onDone }: { pages: NonNullable<Ending['explain']>; onDone: () => void }) {
+  const [i, setI] = useState(0);
+  const p = pages[i];
+  const next = () => { play('flip'); if (i + 1 < pages.length) setI(i + 1); else onDone(); };
+  return <div className="fixed inset-0 z-[94] flex flex-col bg-[#15110d] text-[#f3ece0]">
+    <div key={i} className="ms-fade absolute inset-0"><SceneBg bg={p.bg} /></div>
+    <div className="relative z-10 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
+      <p className="text-[11px] font-black tracking-[0.3em] text-[#ffd98a]">사건 해설 · {i + 1} / {pages.length}</p>
+      <button type="button" onClick={onDone} className="ms-press rounded-full bg-black/40 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/20">건너뛰기</button>
+    </div>
+    <button type="button" onClick={next} className="relative z-10 mt-auto w-full p-4 pb-[max(env(safe-area-inset-bottom),18px)] text-left" aria-label="다음 쪽">
+      <div key={i} className="ms-fade-up mx-auto max-w-[560px] rounded-3xl bg-[#1b1510]/92 p-5 ring-1 ring-[#d4b06a]/30">
+        <p className="text-[20px] font-black leading-snug">{p.title}</p>
+        <div className="mt-2.5 space-y-2">{p.lines.map((l, k) => <p key={k} className={`break-keep text-[14.5px] font-bold leading-7 ${i === pages.length - 1 && k === p.lines.length - 1 ? 'mt-3 text-[13px] text-[#ffd98a]' : 'text-white/85'}`}>{l}</p>)}</div>
+        <p className="mt-3 text-right text-[11.5px] font-bold text-white/45">{i + 1 < pages.length ? '눌러서 다음 쪽' : '눌러서 마치기'} ▸</p>
+      </div>
+    </button>
+  </div>;
+}
+
+// ── The result after the ending: score, time, grade, the ending shelf ────────────────────────────────────────
+function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult; onReplay: () => void; onExit: () => void; onExplain?: () => void }) {
+  const g = result.grade;
+  return <div className="fixed inset-0 z-[93] grid place-items-center overflow-y-auto bg-[#15110d]/95 p-6">
+    <div className="ms-zoom-in w-full max-w-[380px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
       <p className="text-[11px] font-black tracking-[0.24em] text-[#d4b06a]">{result.script?.sub}</p>
       <p className="mt-1 text-[24px] font-black">「{result.script?.title}」</p>
-      <div className="mt-4 grid grid-cols-2 gap-2 text-left">
+      <div className="mt-4 grid grid-cols-3 gap-2 text-left">
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">등급</p><p className="font-mono text-[22px] font-black text-[#ffd98a]">{g?.grade ?? '-'}</p></div>
         <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">점수</p><p className="font-mono text-[22px] font-black">{result.score}</p></div>
         <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">기록</p><p className="font-mono text-[22px] font-black">{clock(result.time_ms)}</p></div>
       </div>
-      <p className="mt-3 text-[12.5px] font-bold leading-6 text-white/55">사건 해설과 엔딩 수집은 곧 열려요. 다른 결말도 있어요.</p>
-      <div className="mt-4 flex gap-2">
+      {g?.next && g.need.length > 0 && <p className="mt-2 text-[11.5px] font-bold text-white/55">{g.next}등급까지: {g.need.map((n) => (n === 'bonus' ? '별 상자 열기' : GRADE_NEED[n])).join(' · ')}</p>}
+      {result.collection && <div className="mt-4 text-left"><p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">엔딩 {result.collection.seen} / {result.collection.total}</p>
+        <EndingShelf collection={result.collection} current={result.ending} fresh={result.first_ending} /></div>}
+      {onExplain && <button type="button" onClick={onExplain} className="ms-press mt-4 w-full rounded-2xl bg-white/[.08] py-3 text-[13.5px] font-black ring-1 ring-[#d4b06a]/40">사건 해설 다시 보기</button>}
+      <div className="mt-3 flex gap-2">
         <button type="button" onClick={onExit} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">나가기</button>
         <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 수사하기</button>
       </div>
