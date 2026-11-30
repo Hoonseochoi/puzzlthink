@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Lightbulb,
+        ko: { title: '교정지 99번 · 노트북 쪽지 예시', desc: '교정지 99번과 노트북 쪽지의 예시 식을 두 자리로 적었어요 (예: 8 ◇ 8 = 04). 식 하나가 두 자리씩, 답이 네 자리라는 게 바로 보여요.' },
+        en: { title: 'Page 99 and the laptop note: clearer examples', desc: 'The worked examples on page 99 and on the laptop note are now written as two digits (e.g. 8 ◇ 8 = 04), so it is clear each part gives two digits and the answer has four.' },
+      },
+      {
         date: '11/30', icon: Trophy,
         ko: { title: '추리 랭킹 · 첫 플레이와 재도전', desc: 'TRUE END에 도달한 기록만 모은 등급 랭킹이 생겼어요. 처음 끝까지 푼 판이 TRUE END인 탐정은 「첫 플레이」, 다시 플레이한 판에서 TRUE END를 본 탐정은 그중 가장 좋은 기록으로 「재도전」 랭킹에 올라요. 3회차는 +3분, 4회차는 +5분처럼 회차마다 2분씩 시간이 더해지고, 기록에 「n회차 클리어」가 표시돼요. 끝까지 풀지 않은 판은 회차로 세지 않아요. 등급 → 힌트·엿보기 적은 순 → 빠른 순이에요. 게임 속 랭킹의 「추리 랭킹」 탭에서 보고, 퍼즐 크라임 소개 화면에서는 TOP 5를 볼 수 있어요.' },
         en: { title: 'Deduction ranking · first run and replay', desc: 'A new grade board counts only runs that reached the TRUE END. If your first finished run reached it, you are on the First run board; if a later run did, your best replay is on the Replay board, with its run number shown; run 3 adds 3 minutes, run 4 adds 5, and so on (+2 min a run). Runs you never finished do not count as a run. Order: grade, then fewest hints and peeks, then time. Open the Deduction tab of the in-game ranking; the Puzzle Crime pages show the top 5.' },
