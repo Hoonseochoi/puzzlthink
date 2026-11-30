@@ -379,7 +379,14 @@ export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3;
   /** The things in the room's picture that can be tapped: where each sits (% of the picture) and its name. Tapping one
    *  opens its close-up with the spots that belong to it. Never placed so as to point at an answer. */
   scene?: RoomObject[] };
-export type RoomObject = { id: string; label: string; x: number; y: number };
+export type RoomObject = { id: string; label: string; x: number; y: number;
+  /** Its close-up: a picture the server sends once this card is held (ms_art), else a public close-up
+   *  (public/puzzle-mansion/ev/<pic>.webp, with hands drawn on a clock face), else a drawing in code. Left out: the
+   *  room's picture zoomed in on it. */
+  art?: { held?: string; pic?: string; hands?: { x: number; y: number; r: number; at: string }; draw?: DrawnThing } };
+/** The things EP.2 draws in code for a close-up (components/puzzleMansion/ObjectArt.tsx). */
+export type DrawnThing = 'stone' | 'snow' | 'lockers' | 'hooks' | 'table' | 'ampoules' | 'floorplan' | 'door' | 'bed' | 'under-bed' | 'rug'
+  | 'nightstand' | 'coat' | 'bin' | 'skibag' | 'panel';
 /** An act of the story. Its title is sent by the server with the reveal that opens the act (titles give away the
  *  turn of each act, so the public file leaves them out). */
 export type Act = { no: 1 | 2 | 3; title?: string };
