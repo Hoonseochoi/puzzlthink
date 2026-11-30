@@ -174,7 +174,7 @@ export const EPISODE2: Episode2 = {
     { id: 'toolbox', kind: 'magic', title: '퍼즐 도구함', prompt: '가로·세로·대각선이 모두 15가 되게', requires: ['look-toolbox'], puzzle: true, from: 'look-toolbox' },
     { id: 'propgo', kind: 'propgo', title: '23시 25분, 저택의 지도', prompt: '네 사람을 그 시각의 자리에 놓으세요 · 카드 한 장은 거짓', requires: ['look-goboard'], puzzle: true, from: 'look-goboard' },
     { id: 'blockstack', kind: 'blocks', title: '책장의 블록 받침', prompt: '다섯 그림대로 블록을 쌓으면 책장이 돈다', requires: ['uv-note'], puzzle: true },
-    { id: 'kim-phone', kind: 'digits', length: 4, title: '김변호사 폰', prompt: '잠금 · 아버지가 떠난 해', requires: ['kim-phone-grab'], wrongMs: 0, shape: 'year' },
+    { id: 'kim-phone', kind: 'digits', length: 4, title: '김변호사 폰', prompt: '잠금 · 아버지가 세상을 떠난 해', requires: ['kim-phone-grab'], wrongMs: 0, shape: 'year' },
     ...(['look-kim-office', 'look-kim-card'] as const).map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['master-key'] })),
     { id: 'look-dressroom', kind: 'look', title: '살펴보기', prompt: '', requires: ['key-ring'] },
     { id: 'look-library', kind: 'look', title: '살펴보기', prompt: '', requires: ['blockstack'] },
