@@ -1,0 +1,187 @@
+"use client";
+
+// EP.2's lock screens beyond the number lock: the phone box (match each door to its owner), a 3×3 pattern phone, and
+// the 시간 보정 slider. Each only sends what the player chose; the server checks it (ms_try). Pictures are drawn here
+// in code (no image holds an answer).
+import { useRef, useState } from 'react';
+import { BookOpen, Check, RotateCcw } from 'lucide-react';
+import type { Episode2, LockSpec, Reveal } from '@/lib/missingStudy/types';
+import { buzz, play } from '@/lib/missingStudy/sfx';
+import { Padlock, type LockFeedback } from '../missingStudy/Locks';
+
+const GOLD = '#d4b06a';
+
+function RulesButton({ onRules }: { onRules?: () => void }) {
+  if (!onRules) return null;
+  return <button type="button" onClick={() => { play('tap'); onRules(); }} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><BookOpen size={13} />규칙</button>;
+}
+
+function Note({ state, wrong }: { state: LockFeedback; wrong: string }) {
+  return <p className={`min-h-[18px] text-center text-[12px] font-black ${state === 'wrong' ? 'text-[#ff9a9a]' : state === 'open' ? 'text-[#8ff0c0]' : 'text-white/50'}`}>
+    {state === 'wrong' ? wrong : state === 'open' ? '열렸다' : state === 'slow' ? '잠깐, 천천히 다시' : state === 'busy' ? '확인 중…' : ''}</p>;
+}
+
+// ── The phone box ───────────────────────────────────────────────────────────────────────────────────────────────────
+export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep: Episode2; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [pick, setPick] = useState<Record<number, string>>({});
+  const [open, setOpen] = useState<number | null>(null);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const full = ep.phonebox.every((d) => pick[d.slot]);
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(ep.phonebox.map((d) => pick[d.slot]).join(' '));
+    setState(r);
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); window.setTimeout(() => setState('idle'), 1100); }
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); }
+    if (r === 'slow') window.setTimeout(() => setState('idle'), 900);
+  };
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Padlock state={state} small />
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className={`grid w-full max-w-[360px] grid-cols-3 gap-2 ${state === 'wrong' ? 'ms-shake' : ''}`}>
+        {ep.phonebox.map((d) => {
+          const who = ep.owners.find((o) => o.id === pick[d.slot]);
+          return (
+            <button key={d.slot} type="button" onClick={() => { play('tap'); setOpen(d.slot); }}
+              className={`ms-press flex aspect-[3/4] flex-col items-center justify-between rounded-xl border-2 p-2 text-center ${open === d.slot ? 'border-[#d4b06a]' : 'border-[#6b4a2a]'}`} style={{ background: 'linear-gradient(180deg,#5a3d24,#3b2716)' }}>
+              <span className="font-mono text-[10px] font-black text-white/50">{d.slot}</span>
+              {d.slot === 4 ? <StarPicture path={ep.starPattern} size={46} /> : <span className="text-[30px] leading-none" aria-hidden>{d.icon}</span>}
+              <span className="text-[10px] font-bold leading-tight text-white/70">{d.picture}</span>
+              <span className={`w-full truncate rounded-md px-1 py-0.5 text-[11px] font-black ${who ? 'bg-[#d4b06a] text-[#1d160f]' : 'bg-black/30 text-white/35'}`}>{who?.label ?? '주인?'}</span>
+            </button>
+          );
+        })}
+      </div>
+      {open !== null && <div className="ms-fade-up w-full max-w-[360px] rounded-2xl bg-white/[.06] p-3 ring-1 ring-white/10">
+        <p className="text-[12px] font-black text-white/60">{open}번 칸의 주인은?</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">{ep.owners.map((o) => {
+          const used = Object.entries(pick).some(([k, v]) => v === o.id && Number(k) !== open);
+          return <button key={o.id} type="button" onClick={() => { play('tap'); setPick((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== o.id)), [open]: o.id })); setOpen(null); }}
+            className={`rounded-full px-3 py-1.5 text-[12.5px] font-black ring-1 ${pick[open] === o.id ? 'bg-[#d4b06a] text-[#1d160f] ring-[#d4b06a]' : used ? 'bg-white/5 text-white/35 ring-white/10' : 'bg-white/10 text-white ring-white/15'}`}>{o.label}</button>;
+        })}</div>
+      </div>}
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" onClick={() => setPick({})} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />다시</button>
+        <button type="button" disabled={!full || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />열기</button>
+      </div>
+      <Note state={state} wrong="딸깍… 열리지 않는다. 주인이 틀린 칸이 있다." />
+    </div>
+  );
+}
+
+// ── The star (the phone box's 4th door, the star box's lid) ─────────────────────────────────────────────────────────
+const DOT = (n: number) => ({ x: ((n - 1) % 3) * 40 + 20, y: Math.floor((n - 1) / 3) * 40 + 20 });
+export function StarPicture({ path, size = 64 }: { path: number[]; size?: number }) {
+  const pts = path.map(DOT);
+  return (
+    <svg viewBox="0 0 120 120" width={size} height={size} aria-label="별 무늬">
+      <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#f3d9a8" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={pts[0].x} cy={pts[0].y} r="7" fill="#f3d9a8" />
+      <circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r="9" fill="none" stroke="#f3d9a8" strokeWidth="3.5" />
+    </svg>
+  );
+}
+
+// ── A 3×3 pattern phone ────────────────────────────────────────────────────────────────────────────────────────────
+/** The dot between two dots on a line (1–3 → 2, 1–9 → 5…), or 0. */
+const between = (a: number, b: number) => {
+  const A = DOT(a), B = DOT(b);
+  const m = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+  const n = [1, 2, 3, 4, 5, 6, 7, 8, 9].find((k) => { const p = DOT(k); return p.x === m.x && p.y === m.y; });
+  return n && n !== a && n !== b ? n : 0;
+};
+
+export function PatternLock({ spec, owner, onSubmit, onRules, hint }: { spec: LockSpec; owner: string; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void; hint?: number[] }) {
+  const [path, setPath] = useState<number[]>([]);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const [showHint, setShowHint] = useState(false);
+  const box = useRef<SVGSVGElement>(null);
+  const drawing = useRef(false);
+  const add = (n: number) => setPath((p) => {
+    if (p.includes(n)) return p;
+    const mid = p.length ? between(p[p.length - 1], n) : 0;
+    buzz(6);
+    return mid && !p.includes(mid) ? [...p, mid, n] : [...p, n];
+  });
+  const at = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 120, y = ((e.clientY - r.top) / r.height) * 120;
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9].find((k) => { const p = DOT(k); return Math.hypot(p.x - x, p.y - y) < 15; }) ?? 0;
+  };
+  const finish = async () => {
+    drawing.current = false;
+    if (path.length < 4) { setPath([]); return; }
+    setState('busy');
+    const r = await onSubmit(path.join(''));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => { setState('idle'); setPath([]); }, 900);
+  };
+  const pts = path.map(DOT);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <p className="text-[12px] font-black tracking-[0.18em] text-white/50">{owner}</p>
+      <p className="font-mono text-[44px] font-black leading-none text-white/90">09:00</p>
+      <p className="text-[12.5px] font-bold text-white/60">{spec.prompt}</p>
+      <svg ref={box} viewBox="0 0 120 120" className={`w-[240px] touch-none select-none ${state === 'wrong' ? 'ms-shake' : ''}`}
+        onPointerDown={(e) => { if (state !== 'idle') return; drawing.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); setPath([]); const n = at(e); if (n) add(n); }}
+        onPointerMove={(e) => { if (drawing.current) { const n = at(e); if (n) add(n); } }}
+        onPointerUp={() => { if (drawing.current) void finish(); }}>
+        {pts.length > 1 && <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={state === 'wrong' ? '#ff7a7a' : state === 'open' ? '#8ff0c0' : '#ffffff'} strokeOpacity=".85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const p = DOT(k); const on = path.includes(k);
+          return <g key={k}><circle cx={p.x} cy={p.y} r="13" fill="transparent" /><circle cx={p.x} cy={p.y} r={on ? 6 : 4.5} fill={on ? '#fff' : 'rgba(255,255,255,.55)'} /></g>; })}
+      </svg>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        {hint && <button type="button" onClick={() => setShowHint((v) => !v)} className="ms-press rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15">보관함 칸 그림</button>}
+      </div>
+      {showHint && hint && <div className="ms-fade-up rounded-2xl bg-[#3b2716] p-2 ring-1 ring-[#6b4a2a]"><StarPicture path={hint} size={88} /></div>}
+      <Note state={state} wrong="패턴이 맞지 않아요" />
+    </div>
+  );
+}
+
+// ── 시간 보정: slide the housekeeper's times onto the machine's ─────────────────────────────────────────────────────
+const hm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(((m % 60) + 60) % 60).padStart(2, '0')}`;
+
+export function TimeFix({ spec, rows, onSubmit, onRules }: { spec: LockSpec; rows: NonNullable<Reveal['timefix']>; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const ROWS = rows.said, MACHINE = rows.machine;
+  const anchor = MACHINE[0]?.at ?? 0;
+  const [shift, setShift] = useState(0);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const lo = 22 * 60 + 30, hi = 24 * 60 + 30;
+  const pos = (m: number) => `${((m - lo) / (hi - lo)) * 100}%`;
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(shift < 0 ? `m${-shift}` : shift > 0 ? `p${shift}` : 'z0');
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex w-full max-w-[400px] flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className={`relative w-full rounded-2xl bg-white/[.05] p-3 ring-1 ring-white/10 ${state === 'wrong' ? 'ms-shake' : ''}`}>
+        <div className="relative h-5 font-mono text-[10px] font-bold text-white/40">{[22 * 60 + 30, 23 * 60, 23 * 60 + 30, 24 * 60, 24 * 60 + 30].map((m) => <span key={m} className="absolute -translate-x-1/2" style={{ left: pos(m) }}>{hm(m)}</span>)}</div>
+        <p className="mt-2 text-[10.5px] font-black tracking-[0.14em] text-[#8fd1ff]">기계 기록 · 틀리지 않는다</p>
+        {MACHINE.map((x) => <div key={x.text} className="relative mt-1 h-8 rounded-lg bg-[#8fd1ff]/10"><span className="absolute top-1/2 h-6 w-1 -translate-y-1/2 rounded bg-[#8fd1ff]" style={{ left: pos(x.at) }} /><span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11.5px] font-bold text-[#cfe9ff]">{hm(x.at)} {x.text}</span></div>)}
+        <p className="mt-3 text-[10.5px] font-black tracking-[0.14em] text-[#ffd98a]">안가정부의 진술 · 그녀가 본 시계로</p>
+        {ROWS.map((x) => { const m = x.at + shift; const on = shift !== 0 && !!x.anchor && Math.abs(m - anchor) <= 3;
+          return <div key={x.text} className="relative mt-1 h-8 rounded-lg bg-[#ffd98a]/8"><span className={`absolute top-1/2 h-6 w-1 -translate-y-1/2 rounded transition-all ${on ? 'bg-[#8ff0c0]' : 'bg-[#ffd98a]'}`} style={{ left: pos(m) }} /><span className="absolute left-2 top-1/2 -translate-y-1/2 truncate pr-2 text-[11.5px] font-bold text-white/80">{hm(m)} {x.text}</span></div>; })}
+      </div>
+      <div className="w-full">
+        <input type="range" min={-60} max={60} step={5} value={shift} onChange={(e) => { setShift(Number(e.target.value)); buzz(3); }} aria-label="진술 시각 옮기기" className="w-full accent-[#d4b06a]" />
+        <p className="text-center font-mono text-[13px] font-black text-white/80">{shift === 0 ? '그대로' : `${shift > 0 ? '+' : '−'}${Math.abs(shift)}분`}</p>
+      </div>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이대로 맞추기</button>
+      </div>
+      <Note state={state} wrong="기록과 겹치지 않는다 · +30초" />
+    </div>
+  );
+}

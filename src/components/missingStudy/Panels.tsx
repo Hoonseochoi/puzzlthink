@@ -500,14 +500,15 @@ const REACT: Record<string, { expr: Expr; line: string }> = {
 // ── Ending ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () => void }) {
-  const { CHAR: people } = useEpisode();
+  const { id: episode, CHAR: people } = useEpisode();
   const scenes: EndingScene[] = useMemo(() => {
     const all = [...result.script.scenes, ...(result.bonus_script ? [result.bonus_script] : [])];
-    // BAD END opens on whoever was wrongly accused
+    // EP.1's BAD END opens on whoever was wrongly accused (its one scene is written for any of them; later episodes
+    // write each wrong ending for its own person)
     const who = result.answers?.culprit as CharId | null | undefined;
-    if (result.ending !== 'bad' || !who || !people[who]?.suspect || !all[0]?.cast?.length) return all;
+    if (result.ending !== 'bad' || !who || !people[who]?.suspect || !all[0]?.cast?.length || episode !== 'ep1') return all;
     return [{ ...all[0], cast: all[0].cast.map((c) => ({ ...c, id: who })) }, ...all.slice(1)];
-  }, [result, people]);
+  }, [result, people, episode]);
   const [i, setI] = useState(0);
   const [line, setLine] = useState(0);
   const sc = scenes[i];
@@ -530,7 +531,7 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
         {sc.cast?.map((c) => <span key={c.id} className={`transition duration-300 ${speaker && speaker !== c.id ? 'opacity-60 saturate-50' : 'ms-bob'}`}><HalfBody id={c.id} expr={c.expr as Expr} height={330} /></span>)}
       </div>
       <div className="relative z-20 mx-3 mb-[max(env(safe-area-inset-bottom),14px)] rounded-3xl bg-[#140f0b]/92 p-4 ring-1 ring-white/10 backdrop-blur">
-        {speaker && <p className="mb-1 flex items-center gap-2"><Portrait id={speaker} expr={(sc.cast?.find((c) => c.id === speaker)?.expr ?? 'neutral') as Expr} size={40} /><span className="inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: CHAR[speaker].color }}>{CHAR[speaker].name}</span></p>}
+        {speaker && <p className="mb-1 flex items-center gap-2"><Portrait id={speaker} expr={(sc.cast?.find((c) => c.id === speaker)?.expr ?? 'neutral') as Expr} size={40} /><span className="inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: people[speaker]?.color ?? "#d4b06a" }}>{people[speaker]?.name ?? ""}</span></p>}
         <p key={`${i}-${line}`} className={`ms-type text-[16px] font-bold leading-relaxed ${speaker ? 'text-white' : 'text-[#f3e7d0]/90 italic'}`}>{ln?.text}</p>
         <p className="mt-2 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
       </div>
