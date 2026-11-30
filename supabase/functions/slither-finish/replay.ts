@@ -13,7 +13,8 @@ export const PACE_TAP_MS = 150; // a gap this long or longer is a separate tap (
 export const PACE_MIN_INPUTS = 20; // 'pace' few: fewer inputs for the whole board (players: 79 or more)
 export const PACE_BURST = 10; // 'pace' burst: one unbroken run of this many inputs or more under PACE_TAP_MS apart …
 export const PACE_BURST_SHARE = 0.5; // … that is more than this share of all inputs (players: at most 15 %)
-export const PACE_T_SLACK_MS = 10_000; // a move time past the server's run time by more than this is not believed
+export const PACE_T_SLACK_MS = 10_000; // a move time past the real time since the start (pauses included) by more than this is not believed
+// (11/30: compared with the paused-out run time it flagged two honest clears whose pause bookkeeping differed by 60–86 s)
 // Suspicion signals: recorded with the run for review, they don't block the record.
 export const MAX_FEW_ERASES = 10; // 10 or fewer lines taken back (15 of the first 97 clears, 4 of 41 players): may have worked it out first
 export const MIN_MARK_MOVES = 1; // no ✕ at all …
@@ -42,7 +43,7 @@ export type Flag = 'left_board' | 'fast' | 'pace';
 export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: Flag | null; signals: Signals & { pace: Pace } };
 
 /** How a run's moves are spread over it (the same measure as logic_pace in the database). `times`: ms since the start, one per step, null if missing. */
-export function paceOf(times: (number | null)[], tookMs: number): Pace {
+export function paceOf(times: (number | null)[], tookMs: number, wallMs: number = tookMs): Pace {
   const known = times.filter((t): t is number => t !== null);
   const ts = [...new Set(known.filter((t) => t > 0))].sort((a, b) => a - b);
   const last = ts.length ? ts[ts.length - 1] : 0;
@@ -55,7 +56,7 @@ export function paceOf(times: (number | null)[], tookMs: number): Pace {
   for (let i = 0, run = 0; i < ts.length; i++) { run = i > 0 && ts[i] - ts[i - 1] < PACE_TAP_MS ? run + 1 : 1; burst = Math.max(burst, run); }
   const endGap = tookMs - last;
   const why: Pace['why'] = known.length < times.length ? 'no_time'
-    : last > tookMs + PACE_T_SLACK_MS ? 'late_time'
+    : last > Math.max(tookMs, wallMs) + PACE_T_SLACK_MS ? 'late_time'
     : !ts.length || endGap > PACE_END_GAP_MS ? 'end_gap'
     : ts.length < PACE_MIN_INPUTS ? 'few'
     : perSec > PACE_MAX_PER_SEC ? 'rate'
@@ -69,7 +70,7 @@ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInt
  * `steps`: `{ c: [[edge, 0|1|2], …] }` for a move, `{ h: [r, c] }` for a hint, each with an optional `t` (ms since the start, client clock).
  * `tookMs`: run time measured on the server (the time the board was open; pauses are left out, as in each step's `t`).
  */
-export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number): Check {
+export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number, wallMs: number = tookMs): Check {
   const puzzle = generatePuzzle(dots, seed);
   const marks = new Array<number>(puzzle.solution.length).fill(0);
   const locked = new Set<number>();
@@ -122,7 +123,7 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
     if (wipes) bestAfterWipe = Math.max(bestAfterWipe, clean);
   }
   const cleared = valid && isSolved(puzzle, marks);
-  const pace = paceOf(times, tookMs);
+  const pace = paceOf(times, tookMs, wallMs);
   const flag: Flag | null = !cleared ? null
     : tookMs < FLOOR_MS ? 'fast'
     : pace.why ? 'pace' : null;
