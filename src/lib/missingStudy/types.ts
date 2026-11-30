@@ -110,6 +110,8 @@ export type Clue = {
   side?: boolean;
   /** A second look at the same object: shown stacked on that card ("재조사 +1"). */
   stack?: string;
+  /** What the button on a card with others stacked on it says (default 재조사, as in "재조사 +1"). */
+  stackLabel?: string;
   /** A key: it opens a room (Room.key). */
   key?: boolean;
 };

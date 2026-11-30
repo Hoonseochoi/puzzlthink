@@ -122,7 +122,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => onStar(y.clue.id)} aria-label="핵심 표시" aria-pressed={stars.includes(y.clue.id)} className={`grid h-7 w-7 place-items-center rounded-lg ${stars.includes(y.clue.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[.06] text-white/60'}`}><Star size={13} className={stars.includes(y.clue.id) ? 'fill-current' : ''} /></button>
                       {y.clue.kind !== 'deduction' && <button type="button" onClick={() => put(y.clue.id)} aria-label={`${y.clue.title} 조합 칸에 넣기`} className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[11px] font-black ${inSlot ? 'bg-[#b8292c] text-white' : 'bg-white/[.06] text-white/70'}`}>{inSlot ? <Link2 size={12} /> : <Plus size={12} />}조합</button>}
-                      {!k && more.length > 0 && <button type="button" onClick={() => setOpened((p) => (open ? p.filter((id) => id !== x.clue.id) : [...p, x.clue.id]))} className="ml-auto h-7 rounded-lg bg-[#d4b06a] px-2 text-[10.5px] font-black text-[#1d160f]">재조사 +{more.length}</button>}
+                      {!k && more.length > 0 && <button type="button" onClick={() => setOpened((p) => (open ? p.filter((id) => id !== x.clue.id) : [...p, x.clue.id]))} className="ml-auto h-7 rounded-lg bg-[#d4b06a] px-2 text-[10.5px] font-black text-[#1d160f]">{x.clue.stackLabel ?? '재조사'} +{more.length}</button>}
                     </div>
                   </div>;
                 });
