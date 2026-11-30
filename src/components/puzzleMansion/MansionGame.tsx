@@ -7,6 +7,7 @@
 // held up and every combination, and sends what each opens; this file draws the screens on top of the shared run
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
 import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
 import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
@@ -82,6 +83,27 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [reportBusy, setReportBusy] = useState(false);
   const [ending, setEnding] = useState<'play' | 'explain' | 'result' | null>(null);
   const [shownWatch, setShownWatch] = useState<string | null>(null);
+
+  // ── System back (Android back, browser back): one step back inside the game, never out of it while anything is
+  // open. Card → hint → lock or phone → statements → evidence box / report → room → the house map; only on the map
+  // does back reach the game's own exit (focus mode's guard underneath). One history entry is kept on the shared back
+  // stack (src/lib/backStack.ts) while any layer is open, as EP.1 does; a back press closes the top layer and the
+  // entry comes back if more are still open.
+  const layers: [boolean, () => void][] = [
+    [!!viewer, () => setViewer(null)], [!!hintFor, () => setHintFor(null)], [!!sheet, () => setSheet(null)],
+    [!!talk, () => setTalk(null)], [people, () => setPeople(false)], [report, () => setReport(false)], [box, () => setBox(false)],
+    [confirmRestart, () => setConfirmRestart(false)], [!!room, () => setRoom(null)],
+  ];
+  const layersRef = useRef(layers);
+  useEffect(() => { layersRef.current = layers; });
+  const backId = useRef<number | null>(null);
+  const openCount = layers.filter(([open]) => open).length;
+  useEffect(() => {
+    if (openCount > 0 && !hasLayer(backId.current)) {
+      backId.current = pushLayer(() => { backId.current = null; layersRef.current.find(([open]) => open)?.[1](); play('tap'); });
+    } else if (openCount === 0 && backId.current !== null) { dropLayer(backId.current); backId.current = null; }
+  }, [openCount]);
+  useEffect(() => () => { forgetLayer(backId.current); backId.current = null; }, []);
 
   const solved = useMemo(() => new Set<string>(st?.solved ?? []), [st?.solved]);
   const inside = solved.has('door');
