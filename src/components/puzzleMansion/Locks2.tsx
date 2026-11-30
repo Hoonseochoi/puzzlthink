@@ -3,12 +3,19 @@
 // EP.2's lock screens beyond the number lock: the phone box (match each door to its owner), a 3×3 pattern phone, and
 // the 시간 보정 slider. Each only sends what the player chose; the server checks it (ms_try). Pictures are drawn here
 // in code (no image holds an answer).
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { BookOpen, Check, RotateCcw } from 'lucide-react';
-import type { Episode2, LockSpec, Reveal } from '@/lib/missingStudy/types';
+import type { Episode2, LockSpec, Reveal, SceneThing } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { Padlock, type LockFeedback } from '../missingStudy/Locks';
 import { type CipherSetting, decodeHangul, settingCode } from '@/lib/missingStudy/hangulCipher';
+import { type GyulCard, isHap } from '@/lib/gyulhap';
+import { GyulCardView } from '../gyulhap/GyulhapParts';
+import { type BlockStackPuzzle, isSolved as blockSolved } from '@/lib/blockstack';
+import { isMagic } from '@/lib/magicswap';
+import { liveTruth } from '@/lib/propositionGo';
+import { Portrait } from '../missingStudy/Cast';
+import BlockStackBoard from '../logic/BlockStackBoard';
 
 const GOLD = '#d4b06a';
 
@@ -288,6 +295,327 @@ export function CipherLock({ spec, data, stage, onSubmit, onRules }: { spec: Loc
         <button type="button" disabled={state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이렇게 읽힌다</button>
       </div>
       <Note state={state} wrong="뜻이 통하지 않는다" />
+    </div>
+  );
+}
+
+// ── 회장 폰: the 결합 lock screen (bible 18-3) — find every 합 in a row, then 「결!」 ─────────────────────────────────
+// Three cards whose shape, colour and background are each all the same or all different make a 합. A found 합 rings
+// its cards (a card in two 합 gets two rings); a wrong three clears every ring and the count starts again. With all
+// of them found, 「결!」 sends the 합 (slots 1–9) to the server.
+const HAP_RING = ['#ffd56a', '#8fd1ff', '#ff8fb1', '#8ff0c0'];
+export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: LockSpec; cards: GyulCard[]; need: number; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [found, setFound] = useState<number[][]>([]);
+  const [picks, setPicks] = useState<number[]>([]);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const [flash, setFlash] = useState<'hap' | 'miss' | null>(null);
+  const tapCard = (i: number) => {
+    if (state !== 'idle') return;
+    play('tap');
+    const next = picks.includes(i) ? picks.filter((x) => x !== i) : [...picks, i];
+    if (next.length < 3) { setPicks(next); return; }
+    const hap = [...next].sort((a, b) => a - b);
+    setPicks([]);
+    if (found.some((h) => h.join() === hap.join())) return; // a 합 already found: ignored
+    if (isHap(hap.map((k) => cards[k]))) { setFound((f) => [...f, hap]); setFlash('hap'); play('clue'); buzz(15); }
+    else { setFound([]); setFlash('miss'); play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setFlash(null), 700);
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(found.map((h) => h.map((k) => k + 1).join('')).sort().join(''));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); setFound([]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex flex-col items-center gap-3" style={{ ['--accent' as string]: GOLD, ['--accent-ink' as string]: '#1d160f' }}>
+      <p className="text-[12px] font-black tracking-[0.18em] text-white/50">최회장</p>
+      <p className="font-mono text-[44px] font-black leading-none text-white/90">09:00</p>
+      <p className="text-[12.5px] font-bold text-white/60">{spec.prompt}</p>
+      <div className={`flex gap-2 ${flash === 'miss' ? 'ms-shake' : ''}`} aria-label={`찾은 합 ${found.length}/${need}`}>
+        {Array.from({ length: need }, (_, i) => <span key={i} className="h-4 w-4 rounded-full ring-2" style={{ background: i < found.length ? HAP_RING[i] : 'transparent', boxShadow: `0 0 0 2px ${i < found.length ? HAP_RING[i] : 'rgba(255,255,255,.35)'}` }} />)}
+      </div>
+      <div className="grid w-[264px] grid-cols-3 gap-2.5">
+        {cards.map((c, i) => {
+          const rings = found.map((h, k) => (h.includes(i) ? HAP_RING[k] : null)).filter(Boolean) as string[];
+          return <div key={i} className="rounded-[16px] p-[3px]" style={{ boxShadow: rings.map((col, k) => `0 0 0 ${3 + k * 3}px ${col}`).join(', ') || undefined }}>
+            <GyulCardView card={c} selected={picks.includes(i)} onClick={() => tapCard(i)} />
+          </div>;
+        })}
+      </div>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={found.length < need || state !== 'idle'} onClick={send} className="ms-press rounded-full px-6 py-2.5 text-[16px] font-black text-[#1d160f] disabled:opacity-35" style={{ background: GOLD }}>결!</button>
+      </div>
+      <Note state={state} wrong="잠금이 풀리지 않는다" />
+      {flash === 'miss' && state === 'idle' && <p className="text-[12px] font-black text-[#ff9a9a]">합이 아니다 · 처음부터</p>}
+    </div>
+  );
+}
+
+// ── 서재 책장의 블록 받침: the site's 블록쌓기 board, one 4×4 build with a glass block ──────────────────────────────
+export function BlocksLock({ spec, puzzle, onSubmit, onRules }: { spec: LockSpec; puzzle: BlockStackPuzzle; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const len = puzzle.size * puzzle.size * puzzle.height;
+  const [marks, setMarks] = useState<number[]>(() => new Array<number>(len).fill(0));
+  const [state, setState] = useState<LockFeedback>('idle');
+  const board = { kind: 'blockstack' as const, mode: 'glass' as const, size: puzzle.size, seed: 0, parts: [puzzle], answers: [], answer: [] };
+  const solved = blockSolved(puzzle, marks);
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(marks.join(''));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className="w-full rounded-2xl bg-[#f6eedd] p-2 text-[#1d160f]">
+        <BlockStackBoard board={board} marks={marks} solved={state === 'open'} onMarks={(changes) => setMarks((m) => { const n = [...m]; for (const [i, v] of changes) n[i] = v; return n; })} />
+      </div>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={!solved || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />책장에 올린다</button>
+      </div>
+      <Note state={state} wrong="아무 일도 일어나지 않는다" />
+    </div>
+  );
+}
+
+// ── 서재 퍼즐 도구함: a 3×3 magic square, two cells swapped at a time ──────────────────────────────────────────────
+export function MagicLock({ spec, start, onSubmit, onRules }: { spec: LockSpec; start: number[]; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [cells, setCells] = useState<number[]>(() => [...start]);
+  const [pick, setPick] = useState<number | null>(null);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const sum = (ix: number[]) => ix.reduce((a, i) => a + cells[i], 0);
+  const lines = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const done = isMagic(3, cells);
+  const tapCell = (i: number) => {
+    if (state !== 'idle') return;
+    play('tap');
+    if (pick === null) { setPick(i); return; }
+    if (pick !== i) setCells((c) => { const n = [...c]; [n[pick], n[i]] = [n[i], n[pick]]; return n; });
+    setPick(null);
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(cells.join(''));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Padlock state={state} small />
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className="relative grid grid-cols-[repeat(3,64px)_auto] items-center gap-1.5">
+        {[0, 1, 2].map((r) => <Fragment key={r}>
+          {[0, 1, 2].map((c) => { const i = r * 3 + c; return <button key={i} type="button" onClick={() => tapCell(i)} className={`grid h-16 w-16 place-items-center rounded-xl font-mono text-[26px] font-black ring-2 ${pick === i ? 'bg-[#d4b06a] text-[#1d160f] ring-[#d4b06a]' : 'bg-[#3b2716] text-[#ffe29a] ring-[#6b4a2a]'}`}>{cells[i]}</button>; })}
+          <span className={`pl-1 font-mono text-[12px] font-black ${sum(lines[r]) === 15 ? 'text-[#8ff0c0]' : 'text-white/45'}`}>{sum(lines[r])}</span>
+        </Fragment>)}
+        {[3, 4, 5].map((k) => <span key={k} className={`text-center font-mono text-[12px] font-black ${sum(lines[k]) === 15 ? 'text-[#8ff0c0]' : 'text-white/45'}`}>{sum(lines[k])}</span>)}
+        <span className={`pl-1 font-mono text-[11px] font-black ${sum(lines[6]) === 15 && sum(lines[7]) === 15 ? 'text-[#8ff0c0]' : 'text-white/45'}`}>╲{sum(lines[6])} ╱{sum(lines[7])}</span>
+      </div>
+      <p className="text-center text-[11.5px] font-bold text-white/50">두 칸을 차례로 누르면 자리를 바꾼다. 가로·세로·대각선 모두 15.</p>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" onClick={() => setCells([...start])} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />처음으로</button>
+        <button type="button" disabled={!done || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />뚜껑 열기</button>
+      </div>
+      <Note state={state} wrong="뚜껑이 열리지 않는다" />
+    </div>
+  );
+}
+
+// ── 보이스레코더 · 종소리 세기: the end of the chairman's recording, drawn as a waveform ────────────────────────────
+// Big peaks are bells; a replay rings them (Web Audio, made on tap, never at load). The player counts and gives the number.
+export function BellsLock({ spec, rec, onSubmit, onRules }: { spec: LockSpec; rec: NonNullable<Reveal['recording']>; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [count, setCount] = useState(0);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const [playing, setPlaying] = useState(false);
+  // the end of the recording, zoomed so the bells stand apart: from two seconds before the first bell (90 s if none)
+  const firstBell = Math.min(...rec.sounds.filter((x) => x.kind === 'bell').map((x) => x.at));
+  const span = Number.isFinite(firstBell) ? Math.max(8, Math.ceil(rec.length - firstBell + 2)) : 90;
+  const from = rec.length - span;
+  const shown = rec.sounds.filter((x) => x.at >= from);
+  const ring = () => {
+    if (playing) return;
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ac = new Ctx(); setPlaying(true);
+    const bells = shown.filter((x) => x.kind === 'bell');
+    const t0 = ac.currentTime + 0.2;
+    bells.forEach((b, i) => {
+      const at = t0 + i * 1.1;
+      for (const [f, g] of [[523.25, 0.32], [1046.5, 0.12], [1567.98, 0.06]] as const) {
+        const o = ac.createOscillator(), v = ac.createGain();
+        o.frequency.value = f; v.gain.setValueAtTime(0, at); v.gain.linearRampToValueAtTime(g, at + 0.02); v.gain.exponentialRampToValueAtTime(0.0001, at + 2.4);
+        o.connect(v).connect(ac.destination); o.start(at); o.stop(at + 2.5);
+      }
+    });
+    window.setTimeout(() => { setPlaying(false); void ac.close(); }, (bells.length * 1.1 + 2.8) * 1000);
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(String(count));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  const W = 320, H = 96;
+  const x = (at: number) => ((at - from) / span) * W;
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className="w-full rounded-2xl bg-[#0f1216] p-3 ring-1 ring-white/10">
+        <p className="mb-1 flex justify-between font-mono text-[10.5px] font-bold text-white/45"><span>녹음 · {rec.start} 시작</span><span>마지막 {span}초</span></p>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
+          {Array.from({ length: 80 }, (_, i) => { const h = 4 + ((i * 37) % 11); return <rect key={i} x={i * 4} y={H / 2 - h / 2} width="2" height={h} rx="1" fill="rgba(255,255,255,.18)" />; })}
+          {shown.map((s, i) => { const h = s.kind === 'bell' ? 80 : s.kind === 'door' ? 34 : s.kind === 'metal' ? 22 : 28;
+            return <rect key={i} x={x(s.at)} y={H / 2 - h / 2} width={s.kind === 'bell' ? 3 : 2} height={h} rx="1.5" fill={s.kind === 'bell' ? '#ffd56a' : '#8fd1ff'} />; })}
+        </svg>
+        {shown.filter((s) => s.text).map((s, i) => <p key={i} className="mt-1 text-[11.5px] font-bold text-white/60">{s.text}</p>)}
+      </div>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={ring} disabled={playing} className="ms-press rounded-full bg-white/10 px-4 py-2 text-[12.5px] font-black ring-1 ring-white/15 disabled:opacity-50">{playing ? '듣는 중…' : '다시 듣기'}</button>
+        <span className="inline-flex items-center gap-1 rounded-xl bg-white/[.06] px-1 ring-1 ring-white/15">
+          <button type="button" onClick={() => setCount((v) => Math.max(0, v - 1))} aria-label="하나 덜" className="h-9 w-9 text-[18px] font-black">−</button>
+          <span className="w-14 text-center font-mono text-[16px] font-black">{count}번</span>
+          <button type="button" onClick={() => setCount((v) => Math.min(24, v + 1))} aria-label="하나 더" className="h-9 w-9 text-[18px] font-black">+</button>
+        </span>
+      </div>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={!count || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이만큼 울렸다</button>
+      </div>
+      <Note state={state} wrong="다시 들어 보자" />
+    </div>
+  );
+}
+
+// ── 틀린 그림 찾기: an old photo and the room now, drawn from the server's lists; ring three differences ──────────────
+function Thing({ t }: { t: SceneThing }) {
+  const { x, y } = t;
+  switch (t.kind) {
+    case 'person': return <g><circle cx={x} cy={y - 7} r="4.2" fill="#e8c9a8" /><rect x={x - 5} y={y - 3} width="10" height="13" rx="3" fill={t.v ?? '#3d5a8a'} />{t.label && <text x={x} y={y + 15} fontSize="3.4" textAnchor="middle" fill="#f3ece0" fontWeight="800">{t.label}</text>}</g>;
+    case 'cufflink': return <g>{Array.from({ length: Number(t.v ?? 1) }, (_, i) => <circle key={i} cx={x + i * 2.4} cy={y} r="0.9" fill="#e6e8ec" stroke="#888" strokeWidth=".2" />)}</g>;
+    case 'clock': { const [h, m] = (t.v ?? '12:00').split(':').map(Number); const ha = ((h % 12) + m / 60) * 30 - 90, ma = m * 6 - 90, r = (d: number) => (d * Math.PI) / 180;
+      return <g><rect x={x - 5} y={y - 9} width="10" height="22" rx="2" fill="#5a3d24" /><circle cx={x} cy={y - 3} r="3.8" fill="#f3ece0" /><line x1={x} y1={y - 3} x2={x + 2 * Math.cos(r(ha))} y2={y - 3 + 2 * Math.sin(r(ha))} stroke="#1d160f" strokeWidth=".7" /><line x1={x} y1={y - 3} x2={x + 3.2 * Math.cos(r(ma))} y2={y - 3 + 3.2 * Math.sin(r(ma))} stroke="#1d160f" strokeWidth=".45" /></g>; }
+    case 'key': return <g><circle cx={x} cy={y} r="1.3" fill="none" stroke="#ffd56a" strokeWidth=".6" /><line x1={x + 1.3} y1={y} x2={x + 4} y2={y} stroke="#ffd56a" strokeWidth=".6" /></g>;
+    case 'vase': return <path d={`M${x - 2} ${y + 3} Q${x - 3} ${y} ${x - 1} ${y - 3} L${x + 1} ${y - 3} Q${x + 3} ${y} ${x + 2} ${y + 3} Z`} fill={t.v ?? '#b3364a'} />;
+    case 'candle': return <g><rect x={x - .8} y={y - 4} width="1.6" height="5" fill="#f3ece0" /><circle cx={x} cy={y - 4.8} r=".8" fill="#ffb347" /></g>;
+    case 'plate': return <ellipse cx={x} cy={y} rx="3.4" ry="1.3" fill="#f6eedd" stroke="#c9b48a" strokeWidth=".3" />;
+    case 'glass': return <path d={`M${x - 1.2} ${y - 2.5} L${x + 1.2} ${y - 2.5} L${x + .5} ${y + 1} L${x - .5} ${y + 1} Z`} fill="rgba(200,230,255,.6)" />;
+    case 'frame': return <rect x={x - 5} y={y - 4} width="10" height="8" fill={t.v ?? '#2b3340'} stroke="#c9a35a" strokeWidth=".6" />;
+    case 'lamp': return <g><path d={`M${x - 3} ${y - 2} L${x + 3} ${y - 2} L${x + 2} ${y - 5} L${x - 2} ${y - 5} Z`} fill="#ffe29a" /><line x1={x} y1={y - 2} x2={x} y2={y + 4} stroke="#5a3d24" strokeWidth=".6" /></g>;
+    default: return null;
+  }
+}
+function Scene({ things, title, marks, spots = things, onTap }: { things: SceneThing[]; title: string; marks?: string[]; spots?: SceneThing[]; onTap?: (x: number, y: number) => void }) {
+  return (
+    <figure className="w-full">
+      <figcaption className="mb-1 text-[11px] font-black text-white/55">{title}</figcaption>
+      <svg viewBox="0 0 100 60" className={`w-full rounded-xl ${onTap ? 'cursor-crosshair' : ''}`} onClick={onTap ? (e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); onTap(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 60); } : undefined}>
+        <rect width="100" height="60" fill="#2a1f17" /><rect y="40" width="100" height="20" fill="#3b2a1d" /><rect x="10" y="36" width="80" height="6" rx="1.5" fill="#5a3d24" />
+        {things.map((t) => <Thing key={t.id} t={t} />)}
+        {marks?.map((id) => { const t = spots.find((x) => x.id === id); return t ? <circle key={id} cx={t.x} cy={t.y} r="5.5" fill="none" stroke="#ff5a5f" strokeWidth=".9" /> : null; })}
+      </svg>
+    </figure>
+  );
+}
+export function SpotDiffLock({ spec, data, need, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['spotdiff']>; need: number; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [marks, setMarks] = useState<string[]>([]);
+  const [state, setState] = useState<LockFeedback>('idle');
+  // what can be ringed in the picture of now: everything in either picture, at its place (a missing thing leaves its spot)
+  const targets = [...data.b, ...data.a.filter((t) => !data.b.some((u) => u.id === t.id)).map((t) => ({ ...t, kind: 'frame' as const, v: 'transparent' }))];
+  const tap = (x: number, y: number) => {
+    const near = targets.map((t) => ({ t, d: Math.hypot(t.x - x, t.y - y) })).sort((p, q) => p.d - q.d)[0];
+    if (!near || near.d > 7) return;
+    play('tap');
+    setMarks((m) => (m.includes(near.t.id) ? m.filter((x) => x !== near.t.id) : m.length < need ? [...m, near.t.id] : m));
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit([...marks].sort().join(' '));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); setMarks([]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <Scene things={data.a} title={data.aTitle} />
+      <Scene things={data.b} title={`${data.bTitle} · 다른 곳을 누르세요 (${marks.length}/${need})`} marks={marks} spots={targets} onTap={tap} />
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={marks.length < need || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />다른 곳 {need}개</button>
+      </div>
+      <Note state={state} wrong="다시 비교해 보자" />
+    </div>
+  );
+}
+
+// ── 명제 바둑 「23시 25분, 저택의 지도」: put the people on the house map; exactly one card is a lie ─────────────
+/** The code a placement sends: each person's cell as two digits, in tray order (the server keeps digits only). */
+export const propCode = (cells: number[]) => cells.map((c) => String(c).padStart(2, '0')).join('');
+export function PropMapLock({ spec, data, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['propgo']>; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [cells, setCells] = useState<number[]>(() => data.stones.map(() => -1));
+  const [sel, setSel] = useState<number | null>(0);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const truth = data.props.map((p) => liveTruth(p, cells));
+  const full = cells.every((c) => c >= 0);
+  const lies = full ? truth.filter((t) => t === 'false').length : -1;
+  const place = (cell: number) => {
+    if (state !== 'idle') return;
+    const at = cells.indexOf(cell);
+    if (at >= 0) { play('tap'); setCells((c) => c.map((v, i) => (i === at ? -1 : v))); setSel(at); return; }
+    if (sel === null) return;
+    play('type'); buzz(5);
+    const next = cells.map((v, i) => (i === sel ? cell : v));
+    setCells(next);
+    const free = next.findIndex((v) => v < 0);
+    setSel(free >= 0 ? free : null);
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(propCode(cells));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className="flex gap-1.5">{data.stones.map((who, i) => (
+        <button key={who} type="button" onClick={() => { play('tap'); setSel(i); }} className={`rounded-full p-0.5 ${sel === i ? 'ring-2 ring-[#d4b06a]' : cells[i] >= 0 ? 'opacity-40' : ''}`}><Portrait id={who} size={40} /></button>
+      ))}</div>
+      <div className="grid w-full max-w-[340px] grid-cols-4 gap-1">
+        {data.cells.map((name, c) => {
+          const who = cells.indexOf(c);
+          return <button key={c} type="button" onClick={() => place(c)} className={`relative flex aspect-square flex-col items-center justify-center rounded-lg p-0.5 text-center ring-1 ${c < 8 ? 'bg-[#2b3340] ring-white/10' : 'bg-[#3b2716] ring-[#6b4a2a]'}`}>
+            {who >= 0 ? <Portrait id={data.stones[who]} size={36} /> : <span className="text-[9.5px] font-bold leading-tight text-white/55">{name}</span>}
+          </button>;
+        })}
+      </div>
+      <p className="text-[11px] font-bold text-white/45">위 두 줄 2층 · 아래 두 줄 1층</p>
+      <ol className="w-full space-y-1">{data.texts.map((t, i) => (
+        <li key={i} className={`relative flex items-start gap-2 rounded-xl px-3 py-2 text-[12.5px] font-bold ring-1 ${truth[i] === 'true' ? 'bg-[#1f7a4d]/25 ring-[#8ff0c0]/30' : truth[i] === 'false' ? 'bg-[#b8292c]/25 ring-[#ff9a9a]/40' : 'bg-white/[.05] ring-white/10'}`}>
+          <span className="font-mono text-white/45">{i + 1}</span><span className="flex-1">{t}</span>
+          {full && lies === 1 && truth[i] === 'false' && <span className="absolute -right-1 -top-2 rotate-12 rounded-md border-2 border-[#ff5a5f] px-1.5 text-[11px] font-black text-[#ff5a5f]">거짓</span>}
+        </li>))}</ol>
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" onClick={() => { setCells(data.stones.map(() => -1)); setSel(0); }} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />다시</button>
+        <button type="button" disabled={lies !== 1 || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이 지도가 맞다</button>
+      </div>
+      <Note state={state} wrong="지도가 맞지 않는다" />
     </div>
   );
 }
