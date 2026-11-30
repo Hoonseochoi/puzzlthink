@@ -12,6 +12,7 @@ import PlayPreview from '@/components/puzzleCrime/PlayPreview';
 import Trailer, { trailerJsonLd } from '@/components/puzzleCrime/Trailer';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import { CrimeReviews } from '@/components/missingStudy/Reviews';
+import { TrueRankingCard } from '@/components/missingStudy/TrueRanking';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
 
@@ -38,6 +39,8 @@ const COPY = {
     ],
     casesTitle: '사건 파일',
     casesLead: '에피소드마다 다른 사건, 다른 용의자. 한 편씩 따로 즐길 수 있어요.',
+    rankingTitle: '추리 랭킹',
+    rankingLead: 'EP.1에서 TRUE END에 도달한 탐정만 · 등급 높은 순',
     reviewsTitle: '플레이 후기',
     reviewsLead: 'EP.1 「사라진 퍼즐 작가의 서재」를 끝까지 푼 탐정들의 한마디',
     gateTitle: '지금 회원 무료 공개',
@@ -86,6 +89,8 @@ const COPY = {
     ],
     casesTitle: 'Case files',
     casesLead: 'Each episode is its own case with its own suspects. Play them in any order.',
+    rankingTitle: 'Deduction ranking',
+    rankingLead: 'Only detectives who reached the TRUE END of EP.1 · highest grade first',
     reviewsTitle: 'Player reviews',
     reviewsLead: "From detectives who solved EP.1, The Missing Puzzle Maker's Study",
     gateTitle: 'Now free for members',
@@ -222,6 +227,13 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
             {PUZZLE_CRIME_EPISODES.map((e) => <CaseFileCard key={e.no} locale={locale} episode={e} />)}
             <SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} />
           </div>
+        </section>
+
+        {/* 추리 랭킹: TRUE END runs only, by grade (top 5 and my place; the full board is in the game's ranking sheet) */}
+        <section className="mt-12 scroll-mt-20" id="ranking">
+          <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.rankingTitle}</h2>
+          <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.rankingLead}</p>
+          <TrueRankingCard className="mt-4" />
         </section>
 
         {/* player reviews of EP.1 (a compact list; the full one is on the episode page). Plain HTML, no Review markup. */}

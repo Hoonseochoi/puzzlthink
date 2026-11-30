@@ -6181,6 +6181,21 @@
     "cta": "Go for the podium",
     "emptySpot": "Open spot"
   },
+  "PuzzleCrimeRanking": {
+    "title": "Deduction ranking",
+    "tabAll": "Overall",
+    "tabTrue": "Deduction · TRUE END",
+    "rule": "TRUE END runs only · each member's best run (replays count) · grade, then fewest hints and peeks, then fastest",
+    "empty": "No detective has reached the TRUE END yet. Be the first great detective!",
+    "loading": "Loading…",
+    "me": "Me",
+    "first": "First run",
+    "replay": "Replay",
+    "hints": "Hints",
+    "peeks": "Peeks",
+    "wrongs": "Wrong codes",
+    "helpShort": "Help {n}"
+  },
   "PuzzleCrimeRecords": {
     "title": "My case records",
     "endings": "Ending collection",
