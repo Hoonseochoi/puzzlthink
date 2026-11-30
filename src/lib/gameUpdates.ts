@@ -468,6 +468,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '새 게임이에요. 의견은 언제든 버그 제보로 보내주세요!', en: 'A brand-new game. Send us your thoughts any time with the bug report button!' },
     items: [
       {
+        date: '11/30', icon: Settings2,
+        ko: { title: '기본 / 유리 모드를 토글로 나눴어요', desc: '게임 화면 제목 아래 토글에서 기본과 유리를 고르면 그 모드의 설명, 보유 맵 랭킹, 시간 랭킹만 보여요. 아래 「게임 시작」은 고른 모드의 새 맵으로 바로 시작해요.' },
+        en: { title: 'Base and glass modes have their own switch', desc: 'Pick base or glass with the switch under the title: you see only that mode\'s description, map ranking and fastest times, and "Start" at the bottom opens a new map in that mode.' },
+      },
+      {
         date: '11/30', icon: Sparkles,
         ko: { title: '블록쌓기가 열렸어요', desc: '위·앞·오른쪽·뒤·왼쪽 그림 다섯 장에 맞게 표정 있는 색 블록을 쌓는 퍼즐이에요. 기본은 5×5 두 판 기록전, 유리 블록 모드는 투명 블록이 섞인 한 판 기록전(랭킹 따로). 클리어할수록 「내 블록 탑」 아이콘이 자라요.' },
         en: { title: 'Block Stack is open', desc: 'Stack cheerful coloured block characters to match five drawings. Base mode is two 5×5 boards on one clock; glass mode is one board with see-through cubes (its own ranking). Your "My Block Tower" icon grows as you clear maps.' },

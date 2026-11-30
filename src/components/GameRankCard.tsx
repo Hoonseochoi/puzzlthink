@@ -7,6 +7,7 @@ import { Link } from '@/i18n/routing';
 import type { GameId as CatalogId } from '@/lib/gameCatalog';
 import { statsId } from '@/lib/openRooms';
 import { type GameRanking, fetchGameRanking, hasRankCard, rankSlug } from '@/lib/rankings';
+import type { GameId as StatsId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
 import { useAuth } from './AuthProvider';
 import StoneAvatar from './StoneAvatar';
@@ -31,11 +32,12 @@ function topThree(r: GameRanking, en: boolean): { kind: string; rows: Row[] } {
 /**
  * Ranking at the top of a game's entry screen (GameIntroHero): the top three with their profile icons and wins (or
  * score), the signed-in player's own place, and a link to the full ranking page. Nothing for a game without a ranking.
+ * `board`: a mode with a ranking of its own (블록쌓기's 유리 블록, 'blockglass'), in place of the game's.
  */
-export default function GameRankCard({ game, tone = 'dark' }: { game: CatalogId; tone?: 'dark' | 'light' }) {
+export default function GameRankCard({ game, board, tone = 'dark' }: { game: CatalogId; board?: StatsId; tone?: 'dark' | 'light' }) {
   const en = useLocale() === 'en';
   const { user } = useAuth();
-  const id = statsId(game)!; // only shown where hasRankCard(game)
+  const id = board ?? statsId(game)!; // only shown where hasRankCard(game)
   const ranked = hasRankCard(game);
   const [top, setTop] = useState<{ kind: string; rows: Row[] } | null>(null);
   const [mine, setMine] = useState<number | null>(null);
@@ -43,12 +45,14 @@ export default function GameRankCard({ game, tone = 'dark' }: { game: CatalogId;
   useEffect(() => {
     if (!ranked) return;
     let alive = true;
+    setTop(null); // eslint-disable-line react-hooks/set-state-in-effect -- a switched board shows '…' until it loads
     fetchGameRanking(id).then((r) => { if (alive) setTop(topThree(r, en)); });
     return () => { alive = false; };
   }, [id, ranked, en]);
   useEffect(() => {
     if (!ranked || !user) return;
     let alive = true;
+    setMine(null); // eslint-disable-line react-hooks/set-state-in-effect -- a switched board has its own place
     getSupabase()?.rpc('my_game_ranks').then(({ data }) => {
       const row = (data as { game: string; rank: number }[] | null)?.find((x) => x.game === id);
       if (alive) setMine(row && row.rank > 0 ? row.rank : null);

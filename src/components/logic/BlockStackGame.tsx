@@ -5,28 +5,23 @@ import { useTranslations } from 'next-intl';
 import { Boxes, Gem } from 'lucide-react';
 import type { LogicGameId } from '@/lib/logicPuzzles';
 import LogicGame from './LogicGame';
-
-/** ?v=glass picks 유리 블록 mode; anything else is 기본. */
-const readVariant = (): LogicGameId => (new URLSearchParams(window.location.search).get('v') === 'glass' ? 'blockglass' : 'blockstack');
+import { type BlockMode, readBlockMode, setBlockMode } from './blockStackMode';
 
 /**
  * 블록쌓기's page: 기본 (two boards a map, coloured cubes only) and 유리 블록 (one board with glass), each with its own
- * maps, holders and ranking. The switch sits on top of the shared logic game; switching keeps the mode (challenge /
- * steal / practice) in the URL.
+ * maps, holders and ranking. The entry screen's switch (BlockStackModeIntro) picks the mode the game opens in, from
+ * ?v=glass; the same switch sits on top of the shared logic game, and switching there carries back to the entry screen.
  */
 export default function BlockStackGame() {
   const t = useTranslations('Logic');
   const [game, setGame] = useState<LogicGameId | null>(null); // known after reading the URL, so the game reads ?board= once
-  useEffect(() => { setGame(readVariant()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
-  const pick = (g: LogicGameId) => {
+  useEffect(() => { setGame(readBlockMode()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
+  const pick = (g: BlockMode) => {
     if (g === game) return;
-    const url = new URL(window.location.href);
-    if (g === 'blockglass') url.searchParams.set('v', 'glass'); else url.searchParams.delete('v');
-    url.searchParams.delete('board');
-    window.history.replaceState(window.history.state, '', url);
+    setBlockMode(g, true);
     setGame(g);
   };
-  const tab = (g: LogicGameId, icon: React.ReactNode, title: string, sub: string) => (
+  const tab = (g: BlockMode, icon: React.ReactNode, title: string, sub: string) => (
     <button type="button" onClick={() => pick(g)} aria-pressed={game === g}
       className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 py-2 text-left transition ${game === g ? 'bg-white/10 text-white ring-1 ring-(--accent)' : 'text-white/45 hover:text-white/80'}`}>
       {icon}
