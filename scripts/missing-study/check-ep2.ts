@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { countSolutions as blockCount, isSolved as blockSolved } from '../../src/lib/blockstack';
 import { allHaps } from '../../src/lib/gyulhap';
+import { oneLieSolutions, unpack } from '../../src/lib/propositionGo';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import type { Clue } from '../../src/lib/missingStudy/types';
@@ -62,6 +63,54 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
     ok(answers.mailbox1?.includes(settingCode({ mode: 'mirror' })) === true && answers.mailbox2?.some((a) => a.replace(/\s/g, '') === settingCode({ mode: 'shift', n: 6 })) === true, '암호 쪽지: the stored codes are the two settings');
     const wrong = data.notes.filter((n) => n.stage === 2).some((n) => decodeHangul(n.coded, { mode: 'mirror' }) === decodeHangul(n.coded, set(2)));
     ok(!wrong, '암호 쪽지: stage 2 does not read with the stage 1 table');
+  }
+}
+
+// 1b. Act 3's boards (their data rides in the reveals)
+{
+  const rv = SECRET.reveals as Record<string, import('../../src/lib/missingStudy/types').Reveal | undefined>;
+  // 마방진: the start is 1–9 once each; every stored code is a 3×3 magic square, and all eight are stored
+  const start = rv['look-toolbox']?.magic;
+  if (start) {
+    const magic = (q: number[]) => [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]].every((l) => l.reduce((a, i) => a + q[i], 0) === 15);
+    ok([...start].sort().join('') === '123456789' && !magic(start), '마방진: the start uses 1–9 once and is not solved');
+    const perms: number[][] = [];
+    const go = (pre: number[], rest: number[]) => { if (!rest.length) { if (magic(pre)) perms.push(pre); return; } rest.forEach((x, i) => go([...pre, x], rest.filter((_, j) => j !== i))); };
+    go([], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    const codes = answers.toolbox ?? [];
+    ok(perms.length === 8 && perms.every((p) => codes.includes(p.join(''))) && codes.length === 8, '마방진: the eight magic squares are the stored codes');
+    // fewest swaps from the start (cycle count) and how many squares are that close
+    const swaps = (p: number[]) => { const pos = new Map(p.map((v, i) => [v, i])); const seen = new Set<number>(); let n = 0;
+      for (let i = 0; i < 9; i++) { if (seen.has(i)) continue; let j = i, len = 0; while (!seen.has(j)) { seen.add(j); j = pos.get(start[j])!; len++; } n += len - 1; } return n; };
+    const best = Math.min(...perms.map(swaps));
+    ok(best === 3 && perms.filter((p) => swaps(p) === 3).length === 1, `마방진: three swaps at least, and one square only is three swaps away (best ${best})`);
+  }
+  // 명제 바둑: exactly one placement where exactly one card lies, and it is the stored code
+  const pg = rv['look-goboard']?.propgo;
+  if (pg) {
+    const sol = oneLieSolutions(pg.props, pg.stones.length);
+    const cells = sol.length === 1 ? unpack(sol[0].packed, pg.stones.length) : [];
+    ok(sol.length === 1, `명제 바둑: one placement with exactly one lie (${sol.length})`);
+    ok(pg.cells.length === 16 && pg.texts.length === pg.props.length, '명제 바둑: sixteen named cells, a text for every card');
+    if (sol.length === 1) ok(answers.propgo?.includes(Array.from(cells, (c) => String(c).padStart(2, '0')).join('')) === true, `명제 바둑: the stored code is that placement (lie: card ${sol[0].lie + 1})`);
+  }
+  // 틀린 그림: the stored code is the things that differ (gone, or changed), leaving people out
+  const sd = rv['choi-phone']?.spotdiff;
+  if (sd) {
+    const diff = [...new Set([...sd.a, ...sd.b].map((x) => x.id))].filter((id) => {
+      const a = sd.a.find((x) => x.id === id), b = sd.b.find((x) => x.id === id);
+      if ((a ?? b)!.kind === 'person') return false;
+      return !a || !b || a.v !== b.v || a.x !== b.x || a.y !== b.y;
+    }).sort();
+    ok(answers.spotdiff?.includes(diff.join(' ')) === true, `틀린 그림: the stored code is the ${diff.length} differences (${diff.join(', ')})`);
+    const ids = sd.b.map((x) => x.id);
+    ok(new Set(ids).size === ids.length && new Set(sd.a.map((x) => x.id)).size === sd.a.length, '틀린 그림: ids are unique in each picture');
+  }
+  // 종소리: the stored count is the bells on the recording, all in its last seconds
+  const rec = rv['look-recorder']?.recording;
+  if (rec) {
+    const bells = rec.sounds.filter((x) => x.kind === 'bell');
+    ok(answers.bells?.includes(String(bells.length)) === true && bells.every((b) => b.at >= rec.length - 12 && b.at <= rec.length), `종소리: ${bells.length} bells, all in the last 12 s`);
   }
 }
 

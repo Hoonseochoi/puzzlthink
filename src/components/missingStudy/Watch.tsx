@@ -6,8 +6,10 @@
 //   delete  a message arrives and is deleted after a few seconds: capture it, or read it later in the notification log
 //   lock    a remote lock of an app is requested: back it up before the countdown ends, or find the request record later
 //   call    an incoming call: answer it, or play the voicemail later
+//   scene   something happens in the room (EP.2: the lawyer by the fireplace, his phone left on a table): act before the
+//           countdown ends, or pick it up later
 import { useEffect, useRef, useState } from 'react';
-import { BellRing, Camera, FolderLock, Phone, PhoneOff, ShieldAlert } from 'lucide-react';
+import { BellRing, Camera, Eye, FolderLock, Hand, Phone, PhoneOff, ShieldAlert } from 'lucide-react';
 import type { WatchView } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { Portrait } from './Cast';
@@ -70,6 +72,26 @@ export function WatchMoment({ ev, onCatch }: { ev: WatchView; onCatch: (late: bo
           <button type="button" onClick={() => listen(false)} className="flex flex-col items-center gap-2 text-[12px] font-black"><span className="ms-blink flex h-16 w-16 items-center justify-center rounded-full bg-[#35c46a]"><Phone size={26} /></span>받기</button>
         </>}
         {phase === 'late' && <button type="button" onClick={() => listen(true)} className="ms-press w-full rounded-2xl bg-white/12 py-3.5 text-[14px] font-black ring-1 ring-white/20">음성 사서함 듣기 · +30초</button>}
+      </div>
+    </div>
+  );
+
+  // scene: a moment in the room, told as narration and what someone says, with a countdown and one thing to do
+  if (ev.kind === 'scene') return (
+    <div className="fixed inset-0 z-[112] flex items-center justify-center bg-black/70 p-5 backdrop-blur-[2px]">
+      <div className="ms-zoom-in w-full max-w-[360px] rounded-3xl bg-[#231a14] p-4 text-[#f3ece0] shadow-[0_20px_60px_rgba(0,0,0,.6)] ring-2 ring-[#d4b06a]/70">
+        <p className="flex items-center gap-1.5 text-[12px] font-black text-[#ffd98a]"><Eye size={15} />{ev.show.title}{phase === 'live' && total ? <span className="ml-auto font-mono">{left}초</span> : null}</p>
+        <div className="mt-2.5 space-y-2">{ev.show.lines.map((l) => l.startsWith('(')
+          ? <p key={l} className="text-[13px] font-bold italic leading-snug text-white/60">{l}</p>
+          : <div key={l} className="flex items-end gap-1.5">{who && <Portrait id={who} size={28} />}<p className="max-w-[82%] rounded-2xl rounded-bl-md bg-white/10 px-3 py-2 text-[13.5px] font-bold leading-snug">{l}</p></div>)}
+        </div>
+        {phase === 'live' && bar}
+        {phase === 'live' && <button type="button" onClick={() => { play('unlock'); buzz([20, 40, 80]); take(false); }} className="ms-press mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#d4b06a] py-3.5 text-[15px] font-black text-[#1d160f]">
+          <Hand size={17} />{ev.show.action ?? '지금'}</button>}
+        {phase === 'late' && <>
+          <p className="mt-3 text-[13px] font-bold leading-relaxed text-[#ffd98a]">{ev.show.late}</p>
+          <button type="button" onClick={() => { play('flip'); take(true); }} className="ms-press mt-3 w-full rounded-2xl bg-white/12 py-3.5 text-[14px] font-black ring-1 ring-white/20">뒤늦게 챙긴다 · +30초</button>
+        </>}
       </div>
     </div>
   );

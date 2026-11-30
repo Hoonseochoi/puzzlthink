@@ -20,7 +20,7 @@ const arr = (a: string[]) => `array[${a.map(q).join(', ')}]::text[]`;
 // 스타배틀 board is a 0/1 string like the phone's slither loop. EP.2: a 3×3 pattern is digits (the dots in order), the
 // phone box's owners and the 시간 보정 slider are words, and a place to look is 'look' (no code). The browser's kind only
 // picks the UI.
-const serverKind = (k: LockSpec['kind']) => (k === 'binairo' || k === 'pattern' || k === 'sudoku' ? 'digits' : k === 'stars' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' ? 'word' : k);
+const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' ? 'word' : k);
 const answers = SECRET.answers as Record<string, string[]>;
 const reveals = SECRET.reveals as Record<string, unknown>;
 const hints = SECRET.hints as Record<string, [string, string, string] | undefined>;

@@ -46,10 +46,12 @@ export const GRADES: Grade[] = ['S', 'A', 'B', 'C'];
 
 const SLOT_TONE = (s: EndingSlot) => s.sub.startsWith('TRUE') ? '#ffd98a' : s.sub.startsWith('NORMAL') ? '#9fc4ff' : '#ff9a9a';
 
-/** The five endings: seen ones with their title, unseen ones as silhouettes. `current` marks this run's ending. */
+/** The episode's endings (EP.1 five, EP.2 seven): seen ones with their title, unseen ones as silhouettes. `current`
+ *  marks this run's ending. Up to five sit in one row; more go in two rows. */
 export function EndingShelf({ collection, current, fresh, light }: { collection: MsCollection; current?: string | null; fresh?: boolean; light?: boolean }) {
+  const n = collection.slots.length;
   return (
-    <ol className="grid grid-cols-5 gap-1.5">
+    <ol className={`grid gap-1.5 ${n > 5 ? 'grid-cols-4' : 'grid-cols-5'}`}>
       {collection.slots.map((s, i) => {
         const tone = SLOT_TONE(s);
         const here = !!current && s.id === current;
