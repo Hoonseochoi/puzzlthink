@@ -8,6 +8,7 @@ import { TesterStone } from './TesterIcons';
 import { LiarStone } from './hiddenWordLiar/LiarArt';
 import { TowerStone } from './logic/TowerStone';
 import { DetectiveStone } from './DetectiveIcons';
+import { MansionStone } from './MansionIcons';
 import { DevStone } from './DevIcons';
 import { FriendWinStone, HardClearStone, HellClearStone, OpenWinStone, PlayTimeStone } from './BadgeIcons';
 import { COVER_INNER, CoverRing, useSupporter } from './SupporterCover';
@@ -243,6 +244,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'liar') return <LiarStone id={id} name={name} size={size} />;
   if (ref?.kind === 'tower') return <TowerStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'detective') return <DetectiveStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'mansion') return <MansionStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'dev') return <DevStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'tester') return <TesterStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'play') return <PlayTimeStone id={id} name={name} size={size} hours={ref.hours} />;

@@ -13,6 +13,7 @@ import { useWallet } from '@/lib/pieceWallet';
 import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
 import { SceneBg } from '../missingStudy/Scenes';
+import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { EPISODE2, LOCK2 } from '@/lib/missingStudy/episode2';
@@ -658,6 +659,9 @@ function ExplainViewer({ pages, onDone }: { pages: NonNullable<Ending['explain']
 // ── The result after the ending: score, time, grade, the ending shelf ────────────────────────────────────────
 function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult; onReplay: () => void; onExit: () => void; onExplain?: () => void }) {
   const g = result.grade;
+  // the 퍼즐 저택 icons (pm-*) are granted on the server as the run finishes: the site's "새 아이콘" popup brings them
+  // (the ranking keys follow within 5 minutes)
+  useEffect(() => { if ((result.icons ?? []).some((i) => i.startsWith('pm-'))) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="fixed inset-0 z-[93] grid place-items-center overflow-y-auto bg-[#15110d]/95 p-6">
     <div className="ms-zoom-in w-full max-w-[380px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
       <p className="text-[11px] font-black tracking-[0.24em] text-[#d4b06a]">{result.script?.sub}</p>

@@ -6195,7 +6195,25 @@
     "crimeDesc_r1": "EP.1 랭킹 1위",
     "crimeDesc_r2": "EP.1 랭킹 2위",
     "crimeDesc_r3": "EP.1 랭킹 3위",
-    "crimeDesc_r10": "EP.1 랭킹 4~10위"
+    "crimeDesc_r10": "EP.1 랭킹 4~10위",
+    "mansionTitle": "퍼즐 크라임 EP.2 · 퍼즐 저택",
+    "mansionRule": "퍼즐 저택을 수사하면 받는 저택만의 아이콘",
+    "mansionGrade": "저택 등급",
+    "mansionBadge": "보너스",
+    "mansionBadgeNote": "한 번 얻으면 영구 보유",
+    "mansionDesc_clear": "EP.2를 끝까지 수사하기 (어떤 결말이든)",
+    "mansionDesc_true": "EP.2에서 TRUE END 보기",
+    "mansionDesc_c": "랭킹에 오르는 첫 플레이에서 C 등급",
+    "mansionDesc_b": "랭킹에 오르는 첫 플레이에서 B 등급",
+    "mansionDesc_a": "랭킹에 오르는 첫 플레이에서 A 등급",
+    "mansionDesc_s": "랭킹에 오르는 첫 플레이에서 S 등급",
+    "mansionDesc_r1": "EP.2 랭킹 1위인 동안",
+    "mansionDesc_r2": "EP.2 랭킹 2위인 동안",
+    "mansionDesc_r3": "EP.2 랭킹 3위인 동안",
+    "mansionDesc_r10": "EP.2 랭킹 4~10위인 동안",
+    "mansionDesc_star": "저택의 별 상자를 열기",
+    "mansionDesc_ends": "EP.2의 결말 일곱 개를 모두 보기",
+    "mansionDesc_map": "한 번의 수사에서 관계도의 곁가지 선을 모두 잇기"
   },
   "Icons": {
     "crownLostTitle": "{game} 1위를 {name}님께 빼앗겼어요",
@@ -6249,6 +6267,7 @@
     "tester_founder": "PLAY TESTER · FOUNDER",
     "liarWin": "라이어로 승리",
     "popupTitleTester": "테스터 전용 아이콘이에요!",
+    "popupTitleMansion": "퍼즐 저택의 아이콘을 얻었어요!",
     "dev_founder": "PUZZLTHINK DEVELOPER",
     "popupTitleDev": "개발자 전용 아이콘이에요!",
     "towerN": "내 블록 탑 {n}",
@@ -6261,7 +6280,20 @@
     "detective_r1": "퍼즐 크라임 1위",
     "detective_r2": "퍼즐 크라임 2위",
     "detective_r3": "퍼즐 크라임 3위",
-    "detective_r10": "퍼즐 크라임 TOP 10"
+    "detective_r10": "퍼즐 크라임 TOP 10",
+    "mansion_clear": "저택의 초대장",
+    "mansion_true": "진실의 열쇠",
+    "mansion_c": "초대받은 손님 · C",
+    "mansion_b": "저택 탐정 · B",
+    "mansion_a": "퍼즐 감정사 · A",
+    "mansion_s": "회장의 후계자 · S",
+    "mansion_r1": "황금 열쇠 · 1위",
+    "mansion_r2": "은 열쇠 · 2위",
+    "mansion_r3": "청동 열쇠 · 3위",
+    "mansion_r10": "열쇠 꾸러미 · TOP 10",
+    "mansion_star": "별 상자",
+    "mansion_ends": "모든 결말",
+    "mansion_map": "관계도 완성"
   },
   "PieceRace": {
     "shortTitle": "피스 경쟁전 2W",
@@ -9644,7 +9676,9 @@
     "winnerKicker": "WINNER",
     "drawKicker": "DRAW",
     "line_tower": "블록쌓기 맵 20개를 클리어한 탑쌓기 장인",
-    "line_detective_rank": "퍼즐 크라임 랭커"
+    "line_detective_rank": "퍼즐 크라임 랭커",
+    "line_mansion": "퍼즐 저택 수사관",
+    "line_mansion_rank": "퍼즐 저택 랭커"
   },
   "FocusMode": {
     "shrink": "축소",
