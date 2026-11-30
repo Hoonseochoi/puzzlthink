@@ -215,6 +215,271 @@
       { '오픈 대전': SERIES[0], '친구 방': SERIES[1] }, { bars: true, unit: '판' });
   }
 
+  /* ---------------- per game, per day: game × day table, detail charts */
+  const GD_METRICS = [['plays', '판 수', '판'], ['players', '플레이어', '명'], ['views', 'GA 조회', '회'], ['first', '신규 첫 판', '명']];
+  let GD_METRIC = localStorage.getItem('pt-gd-metric') || 'plays';
+  let GD_SORT = { col: 'sum', dir: -1 };
+  let GD_GAME = localStorage.getItem('pt-gd-game') || '';
+  const pctTxt = p => (p === null || p === undefined || !isFinite(p)) ? '—' : (p > 0 ? '+' : p < 0 ? '−' : '±') + Math.abs(p * 100).toFixed(Math.abs(p) < 0.1 ? 1 : 0) + '%';
+  const avgFmt = v => (v === null || v === undefined) ? '—' : fmt(v, v < 10 && v % 1 ? 1 : 0);
+
+  function segButtons(el, opts, cur, onPick) {
+    el.replaceChildren();
+    opts.forEach(([val, label]) => {
+      const b = h('button', '', label);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(val === cur));
+      b.addEventListener('click', () => onPick(val));
+      el.appendChild(b);
+    });
+  }
+
+  function weekChange(full) { // last 7 finished days vs the 7 before; null unless all 14 days exist
+    const n = full.length;
+    if (n < 14) return null;
+    const a = full.slice(n - 7), b = full.slice(n - 14, n - 7);
+    if (a.some(v => v === null) || b.some(v => v === null)) return null;
+    const sa = sum(a), sb = sum(b);
+    return sb ? sa / sb - 1 : null;
+  }
+
+  function gameTable() {
+    segButtons($('gd-metric'), GD_METRICS.map(m => [m[0], m[1]]), GD_METRIC, v => { GD_METRIC = v; localStorage.setItem('pt-gd-metric', v); gameTable(); });
+    const el = $('game-table');
+    el.replaceChildren();
+    const rows = DATA.game_daily || [];
+    if (!rows.length) return C.empty(el);
+    const a = rangeIdx(), days = DATA.days.slice(a);
+    const unit = (GD_METRICS.find(m => m[0] === GD_METRIC) || [])[2] || '';
+    const list = rows.map(r => {
+      const full = r.s[GD_METRIC] || DATA.days.map(() => null);
+      const v = full.slice(a), vals = v.filter(x => x !== null && x !== undefined);
+      const tot = vals.length ? sum(vals) : null;
+      return { r, v, tot, avg: vals.length ? tot / vals.length : null, chg: weekChange(full), max: Math.max(1, ...vals) };
+    }).filter(x => x.tot !== null);
+    const key = x => {
+      const c = GD_SORT.col;
+      if (c === 'name') return x.r.name;
+      if (c === 'sum') return x.tot;
+      if (c === 'avg') return x.avg;
+      if (c === 'chg') return x.chg;
+      return x.v[+c.slice(2)];
+    };
+    list.sort((p, q) => {
+      const kp = key(p), kq = key(q);
+      if (kp === null || kp === undefined) return 1;
+      if (kq === null || kq === undefined) return -1;
+      if (typeof kp === 'string') return GD_SORT.dir * kp.localeCompare(kq, 'ko');
+      return GD_SORT.dir < 0 ? kq - kp : kp - kq;
+    });
+    const wrap = h('div', 'scroll-x gt-wrap');
+    const t = h('table', 'gt');
+    const hr = h('tr');
+    const cols = [['name', '게임'], ['sum', '합계'], ['avg', '일평균'], ['chg', '7일 변화']].concat(days.map((d, i) => ['d:' + i, md(d)]).reverse());
+    cols.forEach(([c, label], ci) => {
+      const th = h('th', (ci ? 'n' : 'g') + (GD_SORT.col === c ? ' on' : ''));
+      const b = h('button', '', label + (GD_SORT.col === c ? (GD_SORT.dir < 0 ? ' ▾' : ' ▴') : ''));
+      b.type = 'button';
+      b.addEventListener('click', () => { GD_SORT = GD_SORT.col === c ? { col: c, dir: -GD_SORT.dir } : { col: c, dir: c === 'name' ? 1 : -1 }; gameTable(); });
+      th.appendChild(b);
+      hr.appendChild(th);
+    });
+    t.appendChild(hr);
+    list.forEach(x => {
+      const tr = h('tr', x.r.key === GD_GAME ? 'sel' : '');
+      tr.tabIndex = 0;
+      const pick = () => { GD_GAME = x.r.key; localStorage.setItem('pt-gd-game', GD_GAME); gameTable(); gameDetail(); $('gd-detail-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      tr.addEventListener('click', pick);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter') pick(); });
+      const td0 = h('td', 'g');
+      td0.appendChild(h('span', 'gname', x.r.name));
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'gspark');
+      svg.setAttribute('aria-hidden', 'true');
+      td0.appendChild(svg);
+      tr.appendChild(td0);
+      C.spark(svg, x.v, SERIES[0]);
+      tr.appendChild(h('td', 'n', fmt(x.tot)));
+      tr.appendChild(h('td', 'n', avgFmt(x.avg)));
+      const tc = h('td', 'n');
+      if (x.chg !== null) tc.appendChild(h('span', 'chg ' + (Math.abs(x.chg) < 0.03 ? 'flat' : x.chg > 0 ? 'good' : 'bad'), pctTxt(x.chg)));
+      else tc.textContent = '—';
+      tr.appendChild(tc);
+      x.v.slice().reverse().forEach(v => {
+        const td = h('td', 'n hc', v === null || v === undefined ? '·' : fmt(v));
+        if (v) td.style.background = `rgba(57,135,229,${(0.06 + 0.42 * v / x.max).toFixed(3)})`; // CSSOM, allowed by the CSP
+        tr.appendChild(td);
+      });
+      t.appendChild(tr);
+    });
+    wrap.appendChild(t);
+    el.appendChild(wrap);
+    const note = { plays: '판 수 = 끝난 판(비회원 포함, 2인 대전은 2). 퍼즐 크라임은 끝낸 수사 수.', players: '플레이어 = 그날 그 게임을 시작하거나 끝낸 회원 수(비회원 제외).', views: 'GA 조회 = 그 게임 페이지(방·가이드 포함) 페이지뷰.', first: '신규 첫 판 = 그날·전날 가입한 회원 중 처음 기록한 판이 이 게임인 수.' }[GD_METRIC];
+    $('gd-desc').textContent = `게임마다 날짜별 숫자(${unit})예요. 제목을 누르면 그 열로 정렬하고, 게임을 누르면 아래에 자세히 보여요. ${note} 7일 변화 = 최근 7일 vs 그 전 7일.`;
+  }
+
+  function impactFor(game) { return ((DATA.impact || {}).events || []).filter(e => e.game === game); }
+
+  function detailChart(parent, title, defs, markers, unit, sub) {
+    const card = h('section', 'card mini');
+    const hd = h('h3', '', title);
+    if (sub) hd.appendChild(h('span', 'now', sub));
+    card.appendChild(hd);
+    const body = h('div');
+    card.appendChild(body);
+    parent.appendChild(card);
+    C.line(body, sl(DATA.days), defs, { height: 130, unit, markers, fmtEnd: v => fmt(v) });
+  }
+
+  function gameDetail() {
+    const rows = DATA.game_daily || [];
+    const sel = $('gd-game');
+    if (!rows.length) return;
+    if (!rows.some(r => r.key === GD_GAME)) GD_GAME = rows[0].key;
+    if (sel.options.length !== rows.length) {
+      sel.replaceChildren();
+      rows.forEach(r => { const o = h('option', '', r.name); o.value = r.key; sel.appendChild(o); });
+      sel.onchange = () => { GD_GAME = sel.value; localStorage.setItem('pt-gd-game', GD_GAME); gameTable(); gameDetail(); };
+    }
+    sel.value = GD_GAME;
+    const r = rows.find(x => x.key === GD_GAME);
+    const days = sl(DATA.days);
+    const evs = impactFor(r.key);
+    let markers = evs.map(e => ({ i: days.indexOf(e.date), label: md(e.date) })).filter(m => m.i >= 0);
+    markers = markers.filter((m, k) => markers.findIndex(x => x.i === m.i) === k);
+    if (markers.length > 1) markers = markers.map(m => ({ i: m.i })); // the dates are listed above; labels would collide
+    const g = $('gd-detail');
+    g.replaceChildren();
+    const s = r.s, v = k => sl(s[k] || DATA.days.map(() => null));
+    const tot = k => fmt(sum(v(k).filter(x => x !== null)));
+    detailChart(g, '판 수', [{ name: r.plays_from_runs ? '끝낸 수사' : '끝난 판 (전체)', values: v('plays'), color: SERIES[0] }].concat(s.results ? [{ name: '회원 기록', values: v('results'), color: SERIES[2] }] : []), markers, '판', `기간 합계 ${tot('plays')}`);
+    detailChart(g, '플레이어 (회원)', [{ name: '플레이어', values: v('players'), color: SERIES[0] }], markers, '명');
+    if (s.started) detailChart(g, '시작 · 끝냄 · 클리어', [{ name: '시작', values: v('started'), color: SERIES[0] }, { name: '끝냄', values: v('finished'), color: SERIES[1] }, { name: '클리어', values: v('cleared'), color: SERIES[2] }], markers, '회');
+    detailChart(g, 'GA 페이지 조회', [{ name: '페이지뷰', values: v('views'), color: SERIES[0] }, { name: '사용자(경로 합)', values: v('users'), color: SERIES[3] }], markers, '');
+    detailChart(g, '신규 회원의 첫 판', [{ name: '신규 첫 판', values: v('first'), color: SERIES[0] }], markers, '명', `기간 합계 ${tot('first')}`);
+    const ups = evs.filter(e => e.kind === 'game').map(e => `${md(e.date)} ${e.titles[0]}${e.titles.length > 1 ? ` 외 ${e.titles.length - 1}` : ''}`);
+    $('gd-detail-desc').textContent = `${r.first_day ? md(r.first_day) + '부터 기록이 있어요. ' : ''}세로선 = 업데이트 날짜.${ups.length ? ' ' + ups.slice(0, 4).join(' · ') + (ups.length > 4 ? ` 외 ${ups.length - 4}개` : '') : ''}`;
+  }
+
+  /* ---------------- update impact */
+  let IMP_WIN = localStorage.getItem('pt-imp-win') || '3';
+  let IMP_SORT = 'date', IMP_GAME = '', IMP_STRONG = false, IMP_LIMIT = 12;
+  const IMP_METRICS = [['plays', '판 수'], ['players', '플레이어'], ['views', 'GA 조회']];
+
+  function addDays(d, k) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + k); return x.toISOString().slice(0, 10); }
+
+  const cellOf = p => ({ node: h('span', 'chg ' + (p === null || p === undefined ? '' : Math.abs(p) < 0.03 ? 'flat' : p > 0 ? 'good' : 'bad'), pctTxt(p)) });
+
+  function impactCard(e) {
+    const w = e.w[IMP_WIN];
+    const card = h('article', 'imp' + (w && w.weak ? ' weak' : ''));
+    const hd = h('div', 'imp-h');
+    hd.appendChild(h('b', '', e.name));
+    hd.appendChild(h('span', 'when', mdw(e.date)));
+    card.appendChild(hd);
+    const ul = h('ul', 'imp-t');
+    e.titles.slice(0, 3).forEach(t => ul.appendChild(h('li', '', t)));
+    if (e.titles.length > 3) ul.appendChild(h('li', 'more', `외 ${e.titles.length - 3}개`));
+    card.appendChild(ul);
+    if (!w) { card.appendChild(h('p', 'desc', '비교할 수 없어요 (데이터 범위 밖).')); return card; }
+    const m = w.m.plays || {};
+    const unitP = '판';
+    const line = h('p', 'imp-s');
+    if (!m.na) {
+      line.textContent = `이후 데이터가 아직 없어요 — ${md(addDays(e.date, 2))} 아침부터 계산돼요.`;
+    } else if (m.chg === null || m.chg === undefined) {
+      line.textContent = `${e.plays_label || '판 수'} 하루 평균 ${avgFmt(m.before)} → ${avgFmt(m.after)}${unitP} (이전 기준이 없어 % 없음)`;
+    } else {
+      line.appendChild(document.createTextNode(`${e.plays_label || '판 수'} 하루 평균 ${avgFmt(m.before)} → ${avgFmt(m.after)}${unitP} `));
+      line.appendChild(h('b', 'chg ' + (m.chg > 0.03 ? 'good' : m.chg < -0.03 ? 'bad' : 'flat'), pctTxt(m.chg)));
+      if (m.site_chg !== null && m.site_chg !== undefined) {
+        line.appendChild(document.createTextNode(` · 다른 기존 게임 ${pctTxt(m.site_chg)} 대비 `));
+        line.appendChild(h('b', 'chg ' + (m.rel > 0.03 ? 'good' : m.rel < -0.03 ? 'bad' : 'flat'), pctTxt(m.rel)));
+      }
+    }
+    card.appendChild(line);
+    const chips = h('div', 'chips');
+    if (w.weak) chips.appendChild(h('span', 'chip weak', '약한 근거'));
+    const seen = new Set();
+    w.flags.forEach(f => { if (!seen.has(f[1])) { seen.add(f[1]); chips.appendChild(h('span', 'chip ' + f[0], f[1])); } });
+    w.info.forEach(t => chips.appendChild(h('span', 'chip info', t)));
+    if (chips.childNodes.length) card.appendChild(chips);
+    if (m.na) {
+      const rows = IMP_METRICS.filter(([k]) => w.m[k]).map(([k, label]) => {
+        const x = w.m[k];
+        return [k === 'plays' && e.plays_label ? '대전 판 수' : label, avgFmt(x.before), avgFmt(x.after), cellOf(x.chg), cellOf(x.site_chg), cellOf(x.rel)];
+      });
+      const tw = h('div', 'imp-tab');
+      if (w.visits) rows.push([{ node: h('span', 'muted', '사이트 방문자') }, avgFmt(w.visits.before), avgFmt(w.visits.after), cellOf(w.visits.chg), '', '']);
+      C.table(tw, ['일평균', '전', '후', '변화', '기준', '대비'], rows, { num: [1, 2, 3, 4, 5] });
+      const span = ds => ds.length ? (ds[0] === ds[ds.length - 1] ? md(ds[0]) : `${md(ds[0])}–${md(ds[ds.length - 1])}`) : '없음';
+      tw.appendChild(h('p', 'imp-note', `전 ${span(w.before_days)} · 후 ${span(w.after_days)} · 기준 = 같은 날들, 그 전부터 있던 다른 게임 ${fmt(w.yard_games)}개 합계의 변화 · 대비 = 기준 대비`));
+      card.appendChild(tw);
+    }
+    // the daily series around the date: update day = vertical line, the compared windows shaded
+    const ch = e.chart || {};
+    if (ch.plays && ch.plays.some(x => x !== null)) {
+      const i0 = DATA.days.indexOf(ch.from);
+      const days = DATA.days.slice(i0, i0 + ch.plays.length);
+      const di = days.indexOf(e.date);
+      const k = +IMP_WIN;
+      const box = h('div', 'imp-c');
+      card.appendChild(box);
+      const ui = di >= 0 ? di : days.length + Math.round((Date.parse(e.date) - Date.parse(days[days.length - 1])) / 864e5) - 1;
+      C.line(box, days, [{ name: e.plays_label || '판 수', values: ch.plays, color: SERIES[0] }], {
+        height: 92, unit: '판', endLabel: false, legend: false,
+        markers: di >= 0 ? [{ i: di, label: '업데이트' }] : [],
+        bands: [{ from: ui - k, to: ui - 1, opacity: 0.05 }, { from: ui + 1, to: ui + k, fill: '#3987e5', opacity: 0.1 }],
+      });
+    }
+    return card;
+  }
+
+  function impactList() {
+    const imp = DATA.impact || { events: [] };
+    segButtons($('imp-win'), (imp.windows || [3, 7]).map(k => [String(k), `전후 ${k}일`]), IMP_WIN, v => { IMP_WIN = v; localStorage.setItem('pt-imp-win', v); impactList(); });
+    segButtons($('imp-sort'), [['date', '최신 순'], ['score', '영향 큰 순']], IMP_SORT, v => { IMP_SORT = v; IMP_LIMIT = 12; impactList(); });
+    const sel = $('imp-game');
+    if (!sel.options.length) {
+      const o = h('option', '', '모든 게임'); o.value = ''; sel.appendChild(o);
+      const seen = {};
+      imp.events.forEach(e => { if (!seen[e.game]) { seen[e.game] = 1; const x = h('option', '', e.name); x.value = e.game; sel.appendChild(x); } });
+      sel.onchange = () => { IMP_GAME = sel.value; IMP_LIMIT = 12; impactList(); };
+      $('imp-strong').onchange = ev => { IMP_STRONG = ev.target.checked; IMP_LIMIT = 12; impactList(); };
+    }
+    const el = $('impact');
+    el.replaceChildren();
+    let evs = imp.events.filter(e => (!IMP_GAME || e.game === IMP_GAME) && (!IMP_STRONG || (e.w[IMP_WIN] && !e.w[IMP_WIN].weak)));
+    const relOf = e => { const w = e.w[IMP_WIN]; const r = w && w.m.plays ? w.m.plays.rel : null; return r === null || r === undefined ? null : r; };
+    const byScore = (a, b) => { const ra = relOf(a), rb = relOf(b); if (ra === null && rb === null) return 0; if (ra === null) return 1; if (rb === null) return -1; return Math.abs(rb) - Math.abs(ra); };
+    // newest first; within a day, the updates that can be compared come first
+    evs = evs.slice().sort(IMP_SORT === 'score' ? byScore : (a, b) => b.date.localeCompare(a.date) || byScore(a, b));
+    const done = imp.events.filter(e => e.w[IMP_WIN] && (e.w[IMP_WIN].m.plays || {}).na).length;
+    const strong = imp.events.filter(e => e.w[IMP_WIN] && !e.w[IMP_WIN].weak).length;
+    const sev = (imp.site_events || []).map(x => `${x.label}`).join(' · ');
+    $('imp-desc').textContent = `업데이트 ${fmt(imp.events.length)}건(같은 게임·같은 날은 하나로) 중 ${fmt(done)}건은 이후 데이터가 있고, 근거가 약하지 않은 건 ${fmt(strong)}건이에요. 기준은 같은 날들의 ‘다른 기존 게임’(비교 시작 전부터 있던 다른 게임) 합계예요. 새 게임 출시(예: 히든 워드 11/26)가 사이트 전체 판 수를 끌어올려서, 사이트 전체로 비교하면 모든 게임이 떨어진 것처럼 보이거든요. ‘대비’ = (1+게임 변화) ÷ (1+기준 변화) − 1. 사이트 방문자 변화도 함께 적었어요. 플레이어는 회원만, GA 조회는 그 게임 페이지 합계.` + (sev ? ` 사이트 전체에 영향을 준 일: ${sev}.` : '') + (imp.skipped_old ? ` 데이터 시작(${md(DATA.days[0])}) 전 노트 ${imp.skipped_old}개는 뺐어요.` : '');
+    const ready = e => e.w[IMP_WIN] && (e.w[IMP_WIN].m.plays || {}).na;
+    const waiting = evs.filter(e => !ready(e));
+    evs = evs.filter(ready);
+    if (!evs.length && !waiting.length) return C.empty(el, '조건에 맞는 업데이트가 없어요');
+    evs.slice(0, IMP_LIMIT).forEach(e => el.appendChild(impactCard(e)));
+    if (evs.length > IMP_LIMIT) {
+      const b = h('button', 'more-btn', `더 보기 (${fmt(evs.length - IMP_LIMIT)}건 남음)`);
+      b.type = 'button';
+      b.addEventListener('click', () => { IMP_LIMIT += 20; impactList(); });
+      el.appendChild(b);
+    }
+    if (waiting.length) { // too recent: nothing after the update day has finished yet
+      const d = h('details', 'imp-wait');
+      d.appendChild(h('summary', '', `이후 데이터를 기다리는 업데이트 ${fmt(waiting.length)}건`));
+      const ul = h('ul');
+      waiting.forEach(e => ul.appendChild(h('li', '', `${md(e.date)} ${e.name} — ${e.titles[0]}${e.titles.length > 1 ? ` 외 ${e.titles.length - 1}` : ''} (${md(addDays(e.date, 2))} 아침부터)`)));
+      d.appendChild(ul);
+      el.appendChild(d);
+    }
+  }
+
   /* ---------------- signup & retention */
   function funnel() {
     const el = $('funnel');
@@ -348,6 +613,9 @@
     hbarStack('games', 'games', 15, '판', { labelWidth: 110, change: true });
     modes();
     rooms();
+    gameTable();
+    gameDetail();
+    impactList();
     funnel();
     hbarStack('signup-sources', 'signup_sources', 9, '명', { labelWidth: 130 });
     cohorts();
