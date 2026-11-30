@@ -32,6 +32,7 @@ import { Portrait } from '../missingStudy/Cast';
 import { MS_CSS } from '../missingStudy/motion';
 import { MANSION_ART } from './Cast';
 import { RelationMap } from './RelationMap';
+import { ObjectArt } from './ObjectArt';
 import { BellsLock, BlocksLock, CipherLock, GyulhapLock, HiddenWordLock, MagicLock, OwnersLock, PatternLock, PropMapLock, RubbingPad, SafeLock, SpotDiffLock, StarPicture, TimeFix, pencilOf } from './Locks2';
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
 
@@ -138,7 +139,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
     play('flip'); setViewer(c);
     setSave((p) => (p.fresh.includes(c.id) ? { ...p, fresh: p.fresh.filter((x) => x !== c.id) } : p));
     if (c.moment && !(save.heard ?? []).includes(`m:${c.id}`)) { setSave((p) => ({ ...p, heard: [...(p.heard ?? []), `m:${c.id}`] })); window.setTimeout(() => setMoment(c.moment!), 600); }
-  }, [setSave, save.heard]);
+  }, [setSave, save.heard, setViewer]);
   // the act each new card came in (막별 view), and the card a look just revealed
   useEffect(() => {
     const missing = save.clues.filter((id) => !save.acts?.[id]);
@@ -253,6 +254,29 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const current = room ? EPISODE2.rooms.find((r) => r.id === room)! : null;
   const result = (st?.result ?? null) as MsResult | null;
 
+  // A lock's own screen, by kind: in its sheet, or inside the close-up of the thing it is on
+  const renderLock = (id: LockId) => {
+    if (!st) return null;
+          const spec = LOCK2[id];
+          const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(id))?.page;
+          const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
+          if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          const src = spec.from ? st.reveals[spec.from as LockId] : undefined;
+          const notYet = <p className="text-center text-[13px] font-bold text-white/55">아직 풀 수 있는 단서가 모자라다.</p>;
+          if (spec.kind === 'hidden') return <HiddenWordLock spec={spec} run={st.run} words={words.map((w) => ({ id: w.id, title: w.title, text: w.summary }))} wrongs={st.wrongs?.[id] ?? 0} onTry={(c) => tryLockFull(id, c)} onRules={onRules} />;
+          if (spec.kind === 'gyulhap') return <GyulhapLock spec={spec} cards={CHOI_PHONE_GYULHAP} need={CHOI_PHONE_HAPS} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'bells') return src?.recording ? <BellsLock spec={spec} rec={src.recording} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'spotdiff') return src?.spotdiff ? <SpotDiffLock spec={spec} data={src.spotdiff} need={3} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'propgo') return src?.propgo ? <PropMapLock spec={spec} data={src.propgo} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'magic') return src?.magic ? <MagicLock spec={spec} start={src.magic} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
+          if (spec.kind === 'blocks') return <BlocksLock spec={spec} puzzle={STUDY_BLOCKSTACK} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'sudoku') return <SafeLock spec={spec} givens={PARK_SAFE.givens} pencil={held('scribble') ? pencilOf(registry.get('scribble')?.rows) : undefined} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
+          if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
+          return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+  };
+
   return (
     <CardArtContext.Provider value={artLoader}>
     <Shell bg={current?.bg ?? (inside ? 'hall' : 'intro')}>
@@ -288,26 +312,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
       </nav>}
 
       {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
-        {sheet.kind === 'lock' && (() => {
-          const spec = LOCK2[sheet.id];
-          const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(sheet.id))?.page;
-          const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
-          if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-          if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-          const src = spec.from ? st.reveals[spec.from as LockId] : undefined;
-          const notYet = <p className="text-center text-[13px] font-bold text-white/55">아직 풀 수 있는 단서가 모자라다.</p>;
-          if (spec.kind === 'hidden') return <HiddenWordLock spec={spec} run={st.run} words={words.map((w) => ({ id: w.id, title: w.title, text: w.summary }))} wrongs={st.wrongs?.[sheet.id] ?? 0} onTry={(c) => tryLockFull(sheet.id, c)} onRules={onRules} />;
-          if (spec.kind === 'gyulhap') return <GyulhapLock spec={spec} cards={CHOI_PHONE_GYULHAP} need={CHOI_PHONE_HAPS} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-          if (spec.kind === 'bells') return src?.recording ? <BellsLock spec={spec} rec={src.recording} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
-          if (spec.kind === 'spotdiff') return src?.spotdiff ? <SpotDiffLock spec={spec} data={src.spotdiff} need={3} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
-          if (spec.kind === 'propgo') return src?.propgo ? <PropMapLock spec={spec} data={src.propgo} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
-          if (spec.kind === 'magic') return src?.magic ? <MagicLock spec={spec} start={src.magic} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : notYet;
-          if (spec.kind === 'blocks') return <BlocksLock spec={spec} puzzle={STUDY_BLOCKSTACK} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-          if (spec.kind === 'sudoku') return <SafeLock spec={spec} givens={PARK_SAFE.givens} pencil={held('scribble') ? pencilOf(registry.get('scribble')?.rows) : undefined} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-          if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={sheet.id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
-          if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
-          return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
-        })()}
+        {sheet.kind === 'lock' && renderLock(sheet.id)}
         {sheet.kind === 'phones' && <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
         {sheet.kind === 'phone' && <PhoneScreen
           cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'choi' ? [...(st.reveals['choi-phone']?.clues ?? []), ...(st.reveals.spotdiff?.clues ?? [])]
@@ -315,7 +320,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
           album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
-        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} solved={solved} onSpot={spotTap} />}
+        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} solved={solved} onSpot={spotTap} lockUI={renderLock} />}
         {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
@@ -538,15 +543,30 @@ function SpotRow({ spot, done, onTap }: { spot: NonNullable<Room['spots']>[numbe
   </button>;
 }
 
-// ── A thing in a room, up close: the picture zoomed in on it, and what can be done with it ─────────────────────────
-function ObjectView({ room, obj, held, solved, onSpot }: { room: Room; obj: string; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void }) {
+// ── A thing in a room, up close, as EP.1's desk: its own picture or drawing (tap it to look), and its lock or puzzle
+// right there under it. A second look (once something new is known) is a small button under the picture.
+function ObjectView({ room, obj, held, solved, onSpot, lockUI }: { room: Room; obj: string; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void; lockUI: (id: LockId) => React.ReactNode }) {
   const o = room.scene?.find((x) => x.id === obj);
   const spots = visibleSpots(room, held).filter((s) => s.at === obj);
   if (!o) return null;
+  const looks = spots.filter((x) => LOCK2[x.lock]?.kind === 'look');
+  const codes = spots.filter((x) => LOCK2[x.lock]?.kind !== 'look');
+  const first = looks.find((x) => !solved.has(x.lock)) ?? looks[0];
+  const more = looks.filter((x) => x !== looks[0]);
   return <div className="grid gap-3">
-    <div className="ms-zoom-in aspect-[4/3] w-full rounded-2xl bg-black ring-1 ring-white/10" role="img" aria-label={o.label}
-      style={{ backgroundImage: `url(${MANSION_ART}/bg/${room.bg}.webp)`, backgroundSize: '300%', backgroundPosition: `${o.x}% ${o.y}%`, backgroundRepeat: 'no-repeat' }} />
-    <div className="grid gap-2">{spots.map((x) => <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} onTap={() => onSpot(x.lock)} />)}</div>
+    <ObjectArt room={room} obj={o} held={held} onTap={first ? () => onSpot(first.lock) : undefined}
+      label={first ? (solved.has(first.lock) ? '다시 보기' : '눌러서 살펴보기') : o.label} />
+    {more.length > 0 && <div className="flex flex-wrap gap-1.5">{more.map((x) => {
+      const done = solved.has(x.lock);
+      return <button key={x.id} type="button" onClick={() => onSpot(x.lock)} className={`ms-press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-black ring-1 ${done ? 'bg-white/[.05] text-white/60 ring-white/10' : 'bg-[#d4b06a]/15 text-[#ffe29a] ring-[#d4b06a]/50'}`}>
+        {done ? <Check size={12} /> : <Search size={12} />}{x.label}</button>;
+    })}</div>}
+    {codes.map((x) => solved.has(x.lock)
+      ? <SpotRow key={x.id} spot={x} done onTap={() => onSpot(x.lock)} />
+      : <section key={x.id} className="rounded-2xl bg-white/[.04] p-3 ring-1 ring-[#d4b06a]/25">
+        <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#ffe29a]"><Lock size={13} />{x.label}</p>
+        {lockUI(x.lock)}
+      </section>)}
     {!spots.length && <p className="text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 것이 없다.</p>}
   </div>;
 }
