@@ -12,6 +12,7 @@ import { useWallet } from '@/lib/pieceWallet';
 import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
 import { SceneBg } from '../missingStudy/Scenes';
+import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { EPISODE2, LOCK2 } from '@/lib/missingStudy/episode2';
 import { type MsResult, clock, msCombine, msEvent, msPresent, msReport2 } from '@/lib/missingStudy/client';
@@ -62,6 +63,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
     },
   });
   const { st, save, setSave } = run;
+  // pictures the server keeps for some cards, asked for once per run
+  const runId = st?.run;
+  const artLoader = useMemo(() => (runId ? cardArtLoader(runId) : null), [runId]);
   const wallet = useWallet(run.member && !!st?.member);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [room, setRoom] = useState<Room['id'] | null>(null);
@@ -228,6 +232,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const result = (st?.result ?? null) as MsResult | null;
 
   return (
+    <CardArtContext.Provider value={artLoader}>
     <Shell bg={current?.bg ?? (inside ? 'hall' : 'intro')}>
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
         <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else onExit(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
@@ -330,6 +335,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <p className="rounded-full bg-[#f6efe2] px-4 py-2.5 text-[13px] font-black text-[#1d160f] shadow-[0_10px_30px_rgba(0,0,0,.5)]">{toastText.text}</p>
       </div>}
     </Shell>
+    </CardArtContext.Provider>
   );
 }
 

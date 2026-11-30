@@ -2,7 +2,8 @@
 
 // Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
 // a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext, useEffect, useState } from 'react';
+import { CardArtContext } from '@/lib/missingStudy/cardArt';
 import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Stamp, Waves } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -56,6 +57,7 @@ export function ClueFace({ clue, no, titleOf }: { clue: Clue; no?: number; title
         {clue.meta && <p className="mt-0.5 text-[11.5px] font-bold text-[#2b2118]/50">{clue.meta}</p>}
         {/* a close-up picture: above the card's text, or under it for a letter (its words come first) */}
         {clue.pic && clue.kind !== 'letter' && <CardPic pic={clue.pic} hands={clue.picHands} />}
+        {!clue.pic && clue.heldPic && <HeldPic card={clue.id} />}
         <div className="mt-3"><Body clue={clue} titleOf={titleOf} /></div>
         {clue.pic && clue.kind === 'letter' && <CardPic pic={clue.pic} />}
         <p className="mt-3 border-t border-dashed border-[#2b2118]/20 pt-2.5 text-[13px] font-bold leading-relaxed text-[#2b2118]/80">{clue.summary}</p>
@@ -159,6 +161,16 @@ export function LetterLine({ text }: { text: string }) {
   if (text.includes('**')) return <>{text.split('**').map((part, i) => (i % 2 ? <b key={i} className="text-[1.15em] font-black text-[#7a1d12]">{part}</b> : <span key={i}>{part}</span>))}</>;
   if (!/^[가-힣]/.test(text)) return <>{text}</>;
   return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
+}
+
+/** A picture the server keeps for this card (EP.2): asked for when the card is opened in a game that can ask. */
+function HeldPic({ card }: { card: string }) {
+  const load = useContext(CardArtContext);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => { let alive = true; if (load) void load(card).then((u) => { if (alive) setSrc(u); }); return () => { alive = false; }; }, [load, card]);
+  if (!load) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- a data URL from the server
+  return src ? <img src={src} alt="" className="mt-3 aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" /> : <div className="mt-3 aspect-[4/3] w-full animate-pulse rounded-lg bg-black/5" />;
 }
 
 function CardPic({ pic, hands }: { pic: string; hands?: Clue['picHands'] }) {
