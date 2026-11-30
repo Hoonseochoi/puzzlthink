@@ -143,4 +143,58 @@ const DRAW: Record<DrawnThing, () => React.ReactNode> = {
     <rect x="130" y="60" width="140" height="130" rx="8" fill="#d9dde2" stroke="#8a929c" strokeWidth="4" />
     <rect x="148" y="78" width="104" height="46" rx="3" fill="#1a2a1e" /><text x="200" y="107" fontSize="16" fontWeight="900" textAnchor="middle" fill="#8ff0a0" fontFamily="monospace">LOG ▸</text>
     {[0, 1, 2].map((i) => <circle key={i} cx={166 + i * 34} cy="152" r="9" fill="#a8b0ba" stroke="#6a727c" strokeWidth="2" />)}</>,
+  fireplace: () => <><Wall tone="#2e2418" />
+    <rect x="80" y="60" width="240" height="190" fill="#cfc4ae" stroke="#8a7f6a" strokeWidth="4" /><rect x="70" y="52" width="260" height="18" fill="#bdb29b" />
+    <rect x="120" y="110" width="160" height="140" fill="#1a1410" /><path d="M140 250 Q170 214 200 236 Q226 206 262 250Z" fill="#5a4a3e" />
+    {[[170, 232], [204, 226], [236, 236]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" fill="#ff8a3a" opacity=".75" />)}</>,
+  'kim-desk': () => <><Wall />
+    <rect x="30" y="140" width="340" height="24" fill={WOOD} stroke={DARK} strokeWidth="3" /><rect x="50" y="164" width="40" height="100" fill={WOOD} /><rect x="310" y="164" width="40" height="100" fill={WOOD} />
+    {[0, 1, 2].map((i) => <rect key={i} x={110 + i * 12} y={96 - i * 6} width="110" height="44" fill={PAPER} stroke="#b9ad96" strokeWidth="2" />)}
+    <rect x="270" y="112" width="44" height="28" rx="3" fill="#3a2a1c" /><rect x="276" y="98" width="32" height="22" fill="#f6f2ea" stroke="#b9ad96" /></>,
+  briefcase: () => <><Wall />
+    <rect x="90" y="110" width="220" height="140" rx="10" fill="#5a3418" stroke="#2a180a" strokeWidth="4" /><path d="M170 110 v-22 h60 v22" fill="none" stroke="#2a180a" strokeWidth="8" />
+    <rect x="170" y="150" width="60" height="28" rx="4" fill={BRASS} stroke="#8a6a2a" strokeWidth="2" />
+    {[0, 1, 2].map((i) => <rect key={i} x={178 + i * 15} y="156" width="12" height="16" rx="2" fill={DARK} />)}</>,
+  safe: () => <><Wall tone="#2a2a2e" />
+    <rect x="100" y="50" width="200" height="200" rx="8" fill="#4a4a50" stroke="#2a2a2e" strokeWidth="5" /><rect x="118" y="68" width="164" height="164" rx="4" fill="#5a5a62" />
+    {Array.from({ length: 16 }, (_, i) => <rect key={i} x={132 + (i % 4) * 36} y={82 + Math.floor(i / 4) * 36} width="30" height="30" rx="3" fill="#d9d2c2" stroke="#8a8478" />)}
+    <path d="M200 82 V226 M132 154 H274" stroke={BRASS} strokeWidth="2" opacity=".7" /></>,
+  'desk-drawer': () => <><Wall />
+    <rect x="50" y="90" width="300" height="24" fill={WOOD} stroke={DARK} strokeWidth="3" /><rect x="70" y="114" width="260" height="110" fill="#6b4a2c" stroke={DARK} strokeWidth="3" />
+    <rect x="110" y="140" width="180" height="56" rx="4" fill="#7a5634" stroke={DARK} strokeWidth="2" /><rect x="176" y="156" width="48" height="24" rx="3" fill="#1a2a1e" />
+    <text x="200" y="173" fontSize="12" fontWeight="900" textAnchor="middle" fill="#8ff0a0" fontFamily="monospace">● ● ●</text></>,
+  vanity: () => <><Wall tone="#3a2426" />
+    <rect x="60" y="150" width="280" height="20" fill={WOOD} /><rect x="120" y="30" width="160" height="116" rx="60" fill="#c9d4dc" stroke={BRASS} strokeWidth="6" opacity=".85" />
+    <rect x="96" y="120" width="22" height="30" rx="4" fill="#d9a0a8" /><rect x="100" y="110" width="14" height="12" fill={BRASS} />
+    <g transform="rotate(-72 250 148)"><rect x="236" y="120" width="28" height="36" rx="6" fill="#e8d6b8" opacity=".9" /><rect x="243" y="110" width="14" height="12" fill={BRASS} /></g>
+    <rect x="150" y="130" width="40" height="16" rx="3" fill="#7a2a2a" /></>,
+  'closet-floor': () => <><rect width="400" height="300" fill="#2a1c12" />
+    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={20 + i * 42} y="20" width="30" height="140" rx="10" fill={i % 2 ? '#2b2f38' : '#3a3530'} />)}
+    <rect x="0" y="170" width="400" height="130" fill="#4a3220" />{Array.from({ length: 6 }, (_, i) => <line key={i} x1="0" y1={186 + i * 20} x2="400" y2={186 + i * 20} stroke="#3a2616" strokeWidth="2" />)}
+    {Array.from({ length: 6 }, (_, i) => <rect key={i} x={300} y={176 + i * 20} width="100" height="6" fill="#ffd98a" opacity=".22" />)}</>,
+  archive: () => <><rect width="400" height="300" fill="#1e1610" />
+    {[0, 1, 2].map((r) => <g key={r}><rect x="20" y={40 + r * 80} width="150" height="8" fill={WOOD} />
+      {[0, 1, 2].map((c) => <rect key={c} x={26 + c * 48} y={8 + r * 80} width="42" height="32" fill="#b9a27a" stroke="#6b5230" strokeWidth="2" />)}</g>)}
+    <rect x="240" y="170" width="100" height="90" fill="#5a3d24" stroke={DARK} strokeWidth="3" /><rect x="226" y="160" width="128" height="14" fill="#6b4a2c" />
+    <ellipse cx="290" cy="160" rx="34" ry="5" fill="#ffd98a" opacity=".25" /><circle cx="300" cy="40" r="10" fill="#ffd98a" opacity=".6" /></>,
+  'study-desk': () => <><Wall />
+    <rect x="30" y="150" width="340" height="22" fill={WOOD} stroke={DARK} strokeWidth="3" /><rect x="60" y="172" width="70" height="90" fill={WOOD} /><rect x="270" y="172" width="70" height="90" fill={WOOD} />
+    <rect x="70" y="112" width="90" height="38" rx="3" fill="#4a2a1a" stroke="#2a180a" strokeWidth="2" /><rect x="174" y="118" width="70" height="32" fill={PAPER} stroke="#b9ad96" />
+    <path d="M300 150 V100 M282 100 h36 l-8 -30 h-20Z" fill="#2e7a4a" stroke="#1d4a2e" strokeWidth="3" /><path d="M300 150 h-20 h40" stroke={BRASS} strokeWidth="4" /></>,
+  frame: () => <><Wall tone="#3a3424" />
+    <rect x="110" y="40" width="180" height="220" fill="#2a2018" stroke={BRASS} strokeWidth="10" /><rect x="130" y="60" width="140" height="180" fill="#8a7f6a" />
+    <circle cx="175" cy="120" r="18" fill="#6a5f4a" /><circle cx="225" cy="120" r="18" fill="#6a5f4a" /><rect x="152" y="140" width="46" height="80" fill="#5a4f3a" /><rect x="202" y="140" width="46" height="80" fill="#5a4f3a" /></>,
+  toolbox: () => <><Wall />
+    <rect x="90" y="120" width="220" height="120" rx="6" fill="#7a5634" stroke={DARK} strokeWidth="4" /><rect x="84" y="104" width="232" height="26" rx="5" fill="#8a6440" stroke={DARK} strokeWidth="3" />
+    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={168 + (i % 3) * 22} y={150 + Math.floor(i / 3) * 22} width="18" height="18" rx="2" fill="#e8dcc0" stroke="#8a7a5a" />)}
+    <rect x="186" y="96" width="28" height="10" rx="3" fill={BRASS} /></>,
+  goboard: () => <><Wall />
+    <rect x="80" y="110" width="240" height="150" rx="6" fill="#c9974e" stroke="#7a5a2a" strokeWidth="5" />
+    {[0, 1, 2, 3, 4].map((i) => <g key={i}><line x1={110 + i * 45} y1="130" x2={110 + i * 45} y2="240" stroke="#5a3d1a" strokeWidth="2" /><line x1="110" y1={130 + i * 27.5} x2="290" y2={130 + i * 27.5} stroke="#5a3d1a" strokeWidth="2" /></g>)}
+    <rect x="160" y="262" width="80" height="18" rx="3" fill="#a87a3e" stroke="#7a5a2a" strokeWidth="2" /><circle cx="200" cy="271" r="3" fill={BRASS} /></>,
+  bookshelf: () => <><rect width="400" height="300" fill={DARK} />
+    {[0, 1, 2, 3].map((r) => <g key={r}><rect x="40" y={60 + r * 62} width="320" height="10" fill={WOOD} />
+      {Array.from({ length: 14 }, (_, i) => <rect key={i} x={46 + i * 22} y={16 + r * 62} width="18" height="44" fill={['#6a2a2a', '#2a3a5a', '#3a5a3a', '#7a6a3a'][(i + r) % 4]} />)}</g>)}
+    <rect x="150" y="200" width="100" height="56" fill="#3a2616" stroke={BRASS} strokeWidth="3" />
+    {Array.from({ length: 16 }, (_, i) => <rect key={i} x={158 + (i % 4) * 22} y={206 + Math.floor(i / 4) * 12} width="20" height="10" fill="#5a3d24" stroke="#2a1c12" />)}</>,
 };
