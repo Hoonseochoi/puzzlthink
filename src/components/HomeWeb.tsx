@@ -101,6 +101,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
       <span className="relative min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.16em] lg:text-[10.5px]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
         <b className={`mt-1 flex items-center gap-1.5 break-keep font-black leading-[1.1] tracking-[-0.04em] ${big ? 'text-[19px] lg:text-[25px]' : 'text-[17px] lg:text-[21px]'}`}>{e.title}<ArrowRight size={15} className="shrink-0 opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100" style={{ color: e.accent }} /></b>
+        {'leader' in e && e.leader && <span className="mt-1.5 flex">{e.leader}</span>}
         <span className="mt-1 line-clamp-2 block break-keep text-[10.5px] font-bold leading-[14px] text-white/60 lg:text-[12px] lg:leading-4">{e.sub}</span>
         {big && <span className="mt-2.5 inline-block w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black text-[#17201e] lg:mt-3 lg:text-[13px]" style={{ background: e.accent }}>{e.cta}</span>}
       </span>

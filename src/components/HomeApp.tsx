@@ -34,6 +34,7 @@ import OpenBar from './OpenBar';
 import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { CHANGED_TAG } from './changedTags';
+import { clock as propClock } from '@/lib/propositionGoClient';
 
 // Games still marked NEW on the home (kept in step with the `new` flags of the classic home cards).
 export const NEW: GameId[] = ['blockstack', 'hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
@@ -259,11 +260,28 @@ const propDayOf = () => Math.max(1, Math.floor((Date.now() + 9 * 3600_000 - PROP
 /** The banner's little board: a few coloured stones on a 3×3 grid. */
 const PROP_MINI = ['#ff5c77', null, '#5ff0ff', null, '#ffd36e', null, '#9b7bff', '#5ff0ff', null];
 
+/** Today's 명제 바둑 #1 (name and ranked time); null until someone clears today's set. */
+function usePropLeader() {
+  const [top, setTop] = useState<{ nickname: string; total: number } | null>(null);
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    let alive = true;
+    supabase.rpc('prop_ranking', { p_limit: 1 }).then(({ data }) => {
+      const r = Array.isArray(data) ? (data as { rank: number; nickname: string; total: number }[]).find((x) => x.rank === 1) : undefined;
+      if (alive) setTop(r ? { nickname: r.nickname, total: Number(r.total) } : null);
+    }, () => {});
+    return () => { alive = false; };
+  }, []);
+  return top;
+}
+
 /** The home's event banners: AI 헬모드 and 피스 경쟁전. 오픈 대전 has its own thin bar under them (OpenBar). */
 export function useHomeEvents(races: Races) {
   const th = useTranslations('HomeApp');
   const [week] = useState(() => piecePeriodOf()); // 피스 경쟁전 runs every week now
   const [propDay] = useState(propDayOf);
+  const propTop = usePropLeader();
 
   const events = [
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Open to every member since 11/29.
@@ -276,6 +294,11 @@ export function useHomeEvents(races: Races) {
       </span> },
     // 명제 바둑 (owner 11/30): right after 퍼즐 크라임 — "N일차 오픈! 바로 해보기". A new daily set opens at KST midnight.
     { key: 'propgo', icon: <Lightbulb size={15} />, eyebrow: `PROPOSITION GO · DAY ${propDay}`, title: th('evPropTitle', { n: propDay }), sub: th('evPropSub'), cta: th('evPropCta'), bg: 'linear-gradient(135deg, #2a1670 0%, #0d0a1c 72%)', accent: '#c9b6ff', href: '/proposition-go' as const, hash: undefined,
+      // owner 11/30: today's #1 and their time on the banner
+      leader: <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[#ffd36e]/15 px-2 py-[3px] text-[10.5px] font-black leading-none text-[#ffe29a] ring-1 ring-[#ffd36e]/35">
+        <Crown size={11} className="shrink-0 fill-[#ffd36e] text-[#ffd36e]" />
+        {propTop ? <><span className="shrink-0">{th('evPropTop')}</span><span className="min-w-0 truncate text-white">{propTop.nickname}</span><span className="shrink-0 font-mono">{propClock(propTop.total, true)}</span></> : <span className="truncate">{th('evPropNoTop')}</span>}
+      </span>,
       side: <span className="relative block h-[118px] w-[86px] overflow-hidden rounded-xl bg-[#1b1240] p-2 ring-1 ring-[#c9b6ff]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         <span className="grid grid-cols-3 gap-1">
           {PROP_MINI.map((c, i) => <span key={i} className="flex aspect-square items-center justify-center rounded-[5px] bg-white/[.07]">{c && <span className="h-[72%] w-[72%] rounded-full shadow-[inset_0_-2px_0_rgba(0,0,0,.25)]" style={{ background: c }} />}</span>)}
@@ -382,7 +405,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
               <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
               <span className="relative flex min-w-0 flex-1 flex-col justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.16em]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
-                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b><span className="mt-1 line-clamp-2 block break-keep text-[11px] font-bold leading-[14px] text-white/60">{e.sub}</span></span>
+                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b>{'leader' in e && e.leader && <span className="mt-1 flex">{e.leader}</span>}<span className={`mt-1 block break-keep text-[11px] font-bold leading-[14px] text-white/60 ${'leader' in e && e.leader ? 'truncate' : 'line-clamp-2'}`}>{e.sub}</span></span>
                 <span className="w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black text-[#17201e]" style={{ background: e.accent }}>{e.cta}</span>
               </span>
               <span className="relative flex shrink-0 items-center">{e.side}</span>
