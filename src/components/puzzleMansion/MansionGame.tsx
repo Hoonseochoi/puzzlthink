@@ -221,6 +221,20 @@ function Mansion({ onExit }: { onExit: () => void }) {
     const codes = EPISODE2.locks.filter((l) => l.kind !== 'look' && !solved.has(l.id) && l.requires.every((r) => held(r))).map((l) => l.id as HintTarget);
     return [...codes, ...(st?.statements?.length ? ['testimony' as HintTarget] : []), 'report'];
   }, [inside, solved, st?.statements, held]);
+  // the hint for what is in front of the player, as EP.1 does: the lock on screen, then a code lock of the thing or
+  // room open, then the 목표 step's lock, then the first open one
+  const hintHere = (): HintTarget => {
+    const open = (id: string | undefined) => id && openTargets.includes(id as HintTarget) ? (id as HintTarget) : null;
+    if (sheet?.kind === 'lock' && open(sheet.id)) return sheet.id as HintTarget;
+    const here = sheet?.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room) : current;
+    if (here) {
+      const spots = visibleSpots(here, held).filter((x) => (sheet?.kind !== 'obj' || x.at === sheet.obj) && !solved.has(x.lock));
+      const lock = spots.map((x) => open(x.lock)).find(Boolean);
+      if (lock) return lock;
+    }
+    const step = GOALS.find((g) => !held(g.done) && !st?.broken?.includes(g.done) && (g.after ?? []).every((a) => held(a) || !!st?.broken?.includes(a)));
+    return open(step?.done) ?? openTargets[0];
+  };
   const buyHint = async (tier: number, pay: 'token' | 'piece') => {
     if (!hintFor) return;
     setHintBusy(true); setHintError(null);
@@ -323,7 +337,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label="지도" badge={newRooms} />
           <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label="증거함" badge={save.fresh.length} />
           <DockBtn on={false} onClick={() => { play('tap'); setPeople(true); }} icon={<MessageCircle size={20} />} label="진술" badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
-          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(openTargets[0]); }} icon={<Lightbulb size={20} />} label="힌트" />
+          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(hintHere()); }} icon={<Lightbulb size={20} />} label="힌트" />
           <DockBtn on={false} red onClick={() => { play('tap'); setReport(true); }} icon={<Gavel size={19} />} label="신고" />
         </div>
       </nav>}
@@ -336,7 +350,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         </div>
       </SheetFrame>}
 
-      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} onHint={(sheet.kind === 'lock' || sheet.kind === 'obj') && hintHere() !== openTargets[openTargets.length - 1] ? () => { setHintError(null); setHintFor(hintHere()); } : undefined} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && renderLock(sheet.id)}
         {sheet.kind === 'phones' && <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
         {sheet.kind === 'phone' && <PhoneScreen
@@ -431,10 +445,10 @@ function Confirm({ title, body, no, yes, onNo, onYes }: { title: string; body: s
   </div>;
 }
 
-function SheetFrame({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+function SheetFrame({ title, children, onClose, onHint }: { title: string; children: React.ReactNode; onClose: () => void; onHint?: () => void }) {
   return <div className="fixed inset-0 z-[88] flex items-end justify-center bg-black/70" onClick={onClose}>
     <div className="ms-sheet max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-      <div className="mb-3 flex items-center justify-between"><p className="text-[16px] font-black">{title}</p><button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button></div>
+      <div className="mb-3 flex items-center justify-between gap-2"><p className="min-w-0 flex-1 truncate text-[16px] font-black">{title}</p>{onHint && <button type="button" onClick={onHint} className="ms-press inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 text-[12px] font-black"><Lightbulb size={13} className="text-[#ffd56a]" />힌트</button>}<button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button></div>
       {children}
     </div>
   </div>;
@@ -539,7 +553,6 @@ function HouseMap({ act, held, solved, seen, floor, onRoom }: { act: number; hel
   const rooms = EPISODE2.rooms.filter((r) => !r.hidden || (!!r.key && held(r.key)));
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
-      <p className="ms-fade mb-2.5 text-[12.5px] font-bold leading-6 text-white/65">정오에 경찰이 온다. 그 전에 이 집에서 무슨 일이 있었는지 밝혀야 한다. 방을 눌러 들어가자.</p>
       <FloorPlan key={floor} rooms={rooms} stateOf={stateOf} visited={(r) => seen.includes(`room:${r.id}`)} floor={floor} onRoom={onRoom} />
     </div>
   );
