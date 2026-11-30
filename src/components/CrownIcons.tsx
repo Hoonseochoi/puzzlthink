@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/stats';
 import { LiarMask } from './hiddenWordLiar/LiarArt';
 import BlockTower from './logic/BlockTower';
+import CrystalCrown from './CrystalCrown';
 
 const CX = 50, CY = 57, R = 36;
 
@@ -193,7 +194,7 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#d6caff', '#8b6cff', '#22124f'], metal: 'platinum', gem: '#ffd84d', glow: '#a48bff',
     pat: () => <BlockTower idPrefix="cbs" s={11} cx={50} cy={70} mood="happy" cubes={[{ x: -1, y: 0, z: 0, v: 5 }, { x: 0, y: -1, z: 0, v: 4 }, { x: 0, y: 0, z: 0, v: 1 }, { x: -0.5, y: -0.5, z: 1, v: 3 }]} />,
   },
-  // Block stack, glass mode: the same tower holding up a clear cube.
+  // Block stack, glass mode: drawn by CrystalCrown (a crystal crown, a step above the others); kept for the type.
   blockglass: {
     body: ['#d4f4ff', '#5fd0ff', '#0d3550'], metal: 'azure', gem: '#cdefff', glow: '#7fdcff',
     pat: () => <BlockTower idPrefix="cbg" s={11} cx={50} cy={70} mood="happy" cubes={[{ x: -1, y: 0, z: 0, v: 6 }, { x: 0, y: -1, z: 0, v: 9 }, { x: 0, y: -1, z: 1, v: 2 }, { x: 0, y: 0, z: 0, v: 5 }]} />,
@@ -414,6 +415,7 @@ function metalStops(m: MetalKey) {
 }
 
 export function CrownStone({ id, name, size, game }: { id: string; name: string; size: number; game: GameId }) {
+  if (game === 'blockglass') return <CrystalCrown id={id} name={name} size={size} />;
   const k = LOOKS[game];
   const line = k.metal === 'prism' ? '#3a1a6a' : METALS[k.metal].line;
   const eye = k.eye ?? '#ffffff', eyeLine = k.eyeLine ?? 'rgba(0,0,0,.4)';

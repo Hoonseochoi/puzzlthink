@@ -468,6 +468,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '새 게임이에요. 의견은 언제든 버그 제보로 보내주세요!', en: 'A brand-new game. Send us your thoughts any time with the bug report button!' },
     items: [
       {
+        date: '11/30', icon: Crown,
+        ko: { title: '유리 블록 1위는 크리스털 왕관', desc: '유리 블록 랭킹 1위의 아이콘이 크리스털 왕관으로 바뀌었어요. 얼음 보석 안에 유리 블록 캐릭터가 있고, 다른 1위 아이콘보다 한 단계 높은 등급이라 대전에서도 무지갯빛 테두리로 빛나요. 1위를 내주면 왕관도 새 1위에게 넘어가요.' },
+        en: { title: 'A Crystal Crown for glass #1', desc: 'The glass-mode #1 icon is now a Crystal Crown: a glass block character inside an ice jewel, one grade above the other #1 icons, with a rainbow rim in matches. Lose #1 and the crown moves to the new #1.' },
+      },
+      {
         date: '11/30', icon: Settings2,
         ko: { title: '기본 / 유리 모드를 토글로 나눴어요', desc: '게임 화면 제목 아래 토글에서 기본과 유리를 고르면 그 모드의 설명, 보유 맵 랭킹, 시간 랭킹만 보여요. 아래 「게임 시작」은 고른 모드의 새 맵으로 바로 시작해요.' },
         en: { title: 'Base and glass modes have their own switch', desc: 'Pick base or glass with the switch under the title: you see only that mode\'s description, map ranking and fastest times, and "Start" at the bottom opens a new map in that mode.' },

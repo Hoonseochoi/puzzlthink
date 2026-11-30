@@ -5,12 +5,13 @@ import { parseIcon } from '../ProfileIcons';
  * a short line ("히든 미션 달성자"), so an opponent's icon reads as "this one knows how to play".
  * - creator: the developer's own icon (dev-founder) — brand red and gold, above everything
  * - mythic: HIDDEN MISSION (hm-*)
+ * - crystal: 블록쌓기 유리 블록's #1 (c-blockglass, the crystal crown), above the other #1 crowns
  * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
  * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
  * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END, A and B grades
  * - null:   colours and the common badges (friend/open win, play time, 퍼즐 크라임 clear and C grade)
  */
-export type Rarity = 'creator' | 'mythic' | 'legend' | 'epic' | 'rare';
+export type Rarity = 'creator' | 'mythic' | 'crystal' | 'legend' | 'epic' | 'rare';
 
 export function rarityOf(stone: string | null | undefined): Rarity | null {
   const ref = parseIcon(stone);
@@ -18,7 +19,8 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
   switch (ref.kind) {
     case 'dev': return 'creator';
     case 'mission': return 'mythic';
-    case 'crown': case 'piece': case 'hell': case 'open': return 'legend';
+    case 'crown': return ref.game === 'blockglass' ? 'crystal' : 'legend';
+    case 'piece': case 'hell': case 'open': return 'legend';
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
@@ -36,7 +38,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
   switch (ref.kind) {
     case 'dev': return 'line_dev';
     case 'mission': return `line_mission_${ref.mission}`;
-    case 'crown': return 'line_crown';
+    case 'crown': return ref.game === 'blockglass' ? 'line_crystal' : 'line_crown';
     case 'piece': return 'line_piece';
     case 'hell': return 'line_hell';
     case 'open': return 'line_open';
@@ -55,6 +57,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
 export const RARITY_LOOK: Record<Rarity, { rim: string; glow: string; chip: string; ink: string }> = {
   creator: { rim: 'conic-gradient(#ff6b4a, #ffd86b, #fffbe6, #f2c14e, #d31f33, #6fb6ff, #ff6b4a)', glow: 'rgba(255,110,74,.7)', chip: 'linear-gradient(90deg,#d31f33,#ff6b4a 40%,#ffd86b)', ink: '#ffffff' },
   mythic: { rim: 'conic-gradient(#ff9ad5, #ffe680, #8ff5d2, #8ec5ff, #c9a2ff, #ff9ad5)', glow: 'rgba(201,162,255,.6)', chip: 'linear-gradient(90deg,#ff9ad5,#ffe680,#8ff5d2,#8ec5ff)', ink: '#1a1030' },
+  crystal: { rim: 'conic-gradient(#ffffff, #9ad8ff, #c9a2ff, #ffd6f2, #7cf3ff, #ffffff, #8ec5ff, #ffffff)', glow: 'rgba(124,220,255,.7)', chip: 'linear-gradient(90deg,#effcff,#9ad8ff 45%,#c9a2ff)', ink: '#0a2442' },
   legend: { rim: 'conic-gradient(#fff3b8, #f2c53d, #a8740c, #f2c53d, #fff3b8)', glow: 'rgba(255,211,110,.55)', chip: 'linear-gradient(90deg,#fff3b8,#f2c53d)', ink: '#2a2118' },
   epic: { rim: 'conic-gradient(#e6d6ff, #8b5cf6, #3f1c8c, #8b5cf6, #e6d6ff)', glow: 'rgba(139,92,246,.5)', chip: 'linear-gradient(90deg,#c9b0ff,#8b5cf6)', ink: '#ffffff' },
   rare: { rim: 'conic-gradient(#c9fff6, #21c2b5, #0d7d74, #21c2b5, #c9fff6)', glow: 'rgba(33,194,181,.45)', chip: 'linear-gradient(90deg,#9cf2ea,#21c2b5)', ink: '#06302c' },
