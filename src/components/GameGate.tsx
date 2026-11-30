@@ -14,13 +14,14 @@ import OpenRoomPanel from './OpenRoomPanel';
 import OpenPracticeShell from './OpenPractice';
 import AuthButton from './AuthButton';
 import { useAuth } from './AuthProvider';
-import { GAME_MODES, openVariants } from './gameModes';
+import { GAME_MODES, openVariants, type StartHook } from './gameModes';
 import { accentVars } from './ui/gameUi';
 import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 
 const PLAY_HASH = '#play';
+const noStart = (): ReturnType<StartHook> | null => null; // games without a mode switch on the entry screen
 
 /**
  * A game's entry screen: how to start (against the AI, or with friends by room link or 4-digit code)
@@ -46,6 +47,10 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const tc = useTranslations('Common');
   const router = useRouter();
   const modes = GAME_MODES[game];
+  // A game with a mode switch (블록쌓기): the picked mode's ways to start, and one start button in the bottom bar.
+  const useStart = modes.useStart ?? noStart;
+  const picked = useStart();
+  const ai = picked?.ai ?? modes.ai;
   const [started, setStarted] = useState(false);
   const [creating, setCreating] = useState<string | null>(null); // label of the room being created
   const [code, setCode] = useState('');
@@ -105,7 +110,8 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const exit = useCallback(() => leaveGame(() => {
     if (pushed.current) { window.history.back(); return; }
     const params = new URLSearchParams(window.location.search);
-    params.delete('open'); params.delete('v');
+    if (params.has('open')) params.delete('v'); // an open room's variant (블록쌓기 keeps ?v=glass, its mode)
+    params.delete('open');
     const query = params.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
     setStarted(false); setOpenRoom(null);
@@ -119,7 +125,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   useFocusSession(game, started && !lock, openRoom ? false : focusKindFor(game, focusQuery), focusFullscreen(game));
 
   /** Solo play query for an open room's variant (e.g. WallGo 1:1 vs 1:1:1). */
-  const playQuery = (variant: number) => modes.rooms[variant]?.play ?? modes.ai[0]?.query;
+  const playQuery = (variant: number) => modes.rooms[variant]?.play ?? ai[0]?.query;
   const enterOpenRoom = (code: string, variant: number) => {
     const base = playQuery(variant);
     start(`${base ? `${base}&` : ''}open=${code}&v=${variant}`);
@@ -204,7 +210,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
               <h3 className="flex items-center gap-2 text-base font-black">{modes.solo ? <UserRound size={17} className="text-(--accent)" /> : <Bot size={17} className="text-(--accent)" />}{t(modes.solo ? 'soloTitle' : 'aiTitle')}</h3>
               <p className={`mt-1 text-xs leading-5 ${muted}`}>{t(modes.solo ? 'soloDesc' : 'aiDesc')}</p>
               <div className="mt-4 flex flex-col gap-2">
-                {modes.ai.map((option, i) => (
+                {ai.map((option, i) => (
                   <button key={option.label} type="button" onClick={() => start(option.query)} className={i === 0 ? primary : secondary}>
                     <Play size={15} fill="currentColor" />{t(option.label)}
                   </button>
@@ -327,9 +333,12 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           <div className="flex w-full gap-2 sm:w-auto">
             {lock ? lock.bar : <>
             {hasRooms && <a href="#play-modes" className={`flex-1 sm:flex-none ${secondary} !py-2.5`}><UsersRound size={15} />{t('friendTitle')}</a>}
-            {/* Every way to start, in one menu (a game with a single way just starts). */}
-            {modes.ai.length + modes.rooms.length <= 1 ? (
-              <button type="button" onClick={() => start(modes.ai[0].query)} className={`flex-1 sm:flex-none ${primary} !py-2.5`}><Play size={15} fill="currentColor" />{t(modes.solo ? 'soloPlay' : 'aiPlay')}</button>
+            {/* Every way to start, in one menu (a game with a single way just starts; a game with a mode switch starts the
+                picked mode's new map, the other ways sit in the cards above). */}
+            {picked ? (
+              <button type="button" onClick={() => start(ai[0].query)} className={`flex-1 sm:flex-none ${primary} !py-2.5`}><Play size={15} fill="currentColor" />{t(picked.bar)}</button>
+            ) : ai.length + modes.rooms.length <= 1 ? (
+              <button type="button" onClick={() => start(ai[0].query)} className={`flex-1 sm:flex-none ${primary} !py-2.5`}><Play size={15} fill="currentColor" />{t(modes.solo ? 'soloPlay' : 'aiPlay')}</button>
             ) : (
               <div ref={menuRef} className="relative flex flex-1 sm:flex-none">
                 <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} className={`w-full ${primary} !py-2.5`}>
@@ -338,7 +347,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
                 {menuOpen && (
                   <div role="menu" className={`absolute bottom-full right-0 mb-2 w-[min(320px,calc(100vw-2rem))] overflow-hidden rounded-[14px] border p-2 shadow-[0_18px_50px_rgba(0,0,0,.45)] ${dark ? 'border-white/12 bg-[#16161c]' : 'border-black/10 bg-white'}`}>
                     <p className={`flex items-center gap-1.5 px-2 pb-1 pt-1 text-[10px] font-black tracking-[0.14em] ${muted}`}>{modes.solo ? <UserRound size={12} /> : <Bot size={12} />}{t(modes.solo ? 'soloTitle' : 'aiTitle')}</p>
-                    {modes.ai.map((option, i) => (
+                    {ai.map((option, i) => (
                       <button key={option.label} type="button" role="menuitem" onClick={() => { setMenuOpen(false); start(option.query); }}
                         className={`flex w-full items-center gap-2 rounded-[10px] px-3 py-3 text-left text-sm font-black transition ${i === 0 ? 'bg-(--accent) text-(--accent-ink)' : dark ? 'text-white/85 hover:bg-white/8' : 'text-black/75 hover:bg-black/5'}`}>
                         <Play size={14} fill="currentColor" className="shrink-0" />{t(option.label)}

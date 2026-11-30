@@ -30,6 +30,7 @@ import { prepareBlackWhiteRoom } from '@/hooks/useBlackWhiteRoom';
 import { prepareBlackWhite2Room } from '@/hooks/useBlackWhite2Room';
 import { prepareMonorailRoom, useMonorailRoom } from '@/hooks/useMonorailRoom';
 import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
+import { BLOCK_BASE_START, useBlockStackStart } from './logic/blockStackMode';
 import { prepareFourThreeRoom, useFourThreeRoom } from '@/hooks/useFourThreeRoom';
 import { prepareMerge2048Room, useMerge2048Room } from '@/hooks/useMerge2048Room';
 import { preparePointOmokRoom, usePointOmokRoom } from '@/hooks/usePointOmokRoom';
@@ -71,7 +72,10 @@ export type RoomView = {
 export type RoomHook = (code: string, defaultName: string) => RoomView;
 
 /** What each game's entry screen offers. Rooms live at `${path}/room/${code}`. */
-export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: PlayOption[]; rooms: RoomOption[]; useRoom?: RoomHook }> = {
+/** `useStart`: a game whose entry screen switches modes (블록쌓기's 기본 / 유리 블록) gives the picked mode's ways to start
+ *  (in place of `ai`), and the bottom bar starts the first of them at once under the `bar` label (no menu). */
+export type StartHook = () => { ai: PlayOption[]; bar: string };
+export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: PlayOption[]; rooms: RoomOption[]; useRoom?: RoomHook; useStart?: StartHook }> = {
   // 히든 워드: 라이어 runs entirely on the server (hwl_*, src/lib/hiddenWordLiar.ts) with its own lobby, rooms and
   // matchmaking queue, so it offers nothing through the shared AI/room panels.
   hiddenWordLiar: { path: '/hidden-word-liar', ai: [], rooms: [] },
@@ -143,7 +147,7 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('magicswap'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useMagicSwapRoom,
   },
   blockstack: {
-    path: '/block-stack', solo: true, ai: [{ label: 'blockNew', query: 'mode=challenge' }, { label: 'blockGlassNew', query: 'mode=challenge&v=glass' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'blockstackPractice', query: 'mode=practice' }],
+    path: '/block-stack', solo: true, ai: BLOCK_BASE_START, useStart: useBlockStackStart,
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('blockstack'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useBlockStackRoom,
   },
   colorlink: {

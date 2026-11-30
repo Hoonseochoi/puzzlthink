@@ -5,6 +5,7 @@ import { Link } from '@/i18n/routing';
 import type { ReplayGame } from '@/lib/logicReplay';
 import LogicReplayButton from '@/components/logic/LogicReplay';
 import GameRankCard from '@/components/GameRankCard';
+import BlockStackModeIntro from '@/components/logic/BlockStackModeIntro';
 import PropRankCard from '@/components/propositionGo/PropRankCard';
 import { GameUpdatesSection } from '@/components/GameUpdates';
 import { hasGameUpdates } from '@/lib/gameUpdates';
@@ -52,10 +53,13 @@ export default async function GameIntroHero({ locale, id, tone = 'dark', Title =
         )}
         </div>}
       </div>
+      {/* 블록쌓기: a 기본 / 유리 블록 switch under the title; the description and ranking are the picked mode's. */}
+      {id === 'blockstack' ? <BlockStackModeIntro /> : <>
       <p className={`mt-3.5 max-w-2xl break-keep text-[15px] leading-[1.75] sm:text-[17px] ${dark ? 'text-white/70' : 'text-black/65'}`}>{t(`${key}.tagline`)}</p>
 
       {/* Who is on top: first thing under the title. */}
       {hasRankCard(id) && <div className="mt-5"><GameRankCard game={id} tone={tone} /></div>}
+      </>}
       {id === 'propositionGo' && <div className="mt-5"><PropRankCard /></div>}
 
       {/* Key facts: one card, a row each when the column is narrow and three columns from 560px (container width). */}
