@@ -15,7 +15,7 @@ export type EpisodeView = {
   CHAR: Record<string, Character>;
   /** Locks by id (title, prompt, free hint tiers). */
   LOCK: Record<string, LockSpec>;
-  /** The town on the episode's postmarks ("2026.11.12 솔밭우체국" → 솔밭). */
+  /** The town on the episode's postmarks ("2026.11.13 솔밭우체국" → 솔밭). */
   town: string;
 };
 type EpisodeLike = Pick<EpisodeBase, 'id' | 'title' | 'characters' | 'locks' | 'letter'>;

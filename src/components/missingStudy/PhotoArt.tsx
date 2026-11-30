@@ -77,7 +77,8 @@ function Banner({ text, y = 8 }: { text: string; y?: number }) {
   return <g><rect x="14" y={y} width="92" height="11" rx="1.5" fill="#d0473f" stroke={INK} strokeWidth=".7" /><text x="60" y={y + 7.6} fontSize="5.6" fontWeight="900" fill="#fff" textAnchor="middle">{text}</text></g>;
 }
 
-const ART: Record<ArtId, () => ReactNode> = {
+/** `text`: what the server writes onto the photo (artText on a card or a post), e.g. the plate. */
+const ART: Record<ArtId, (text?: Record<string, string>) => ReactNode> = {
   wedding: () => <Frame bg="#e9dcc0">
     <Seaside dusk={false} />
     <Figure id="doha" young expr="smile" x={22} y={20} s={0.44} />
@@ -127,7 +128,7 @@ const ART: Record<ArtId, () => ReactNode> = {
     <path d="M86 70 L86 56 C80 54 82 46 88 48 C92 44 98 50 92 54 L92 70Z" fill="#5f9a4a" stroke={INK} strokeWidth=".6" />
     <Stamp text="2019.03" />
   </Frame>,
-  'signing-2022': () => <Frame bg="#bfe0f0" tone="cool">
+  'signing-2022': (text) => <Frame bg="#bfe0f0" tone="cool">
     <rect width="120" height="56" fill="#bfe0f0" />
     <rect y="56" width="120" height="34" fill="#c9c2b2" />
     {/* the car "고래" with its plate */}
@@ -136,7 +137,7 @@ const ART: Record<ArtId, () => ReactNode> = {
       <path d="M10 6 L16 6 L16 12 L6 12Z M19 6 L34 6 C38 6 41 9 43 12 L19 12Z" fill="#d6ecf6" stroke={INK} strokeWidth=".5" />
       <circle cx="12" cy="23" r="5" fill="#2b2b30" stroke={INK} strokeWidth=".6" /><circle cx="44" cy="23" r="5" fill="#2b2b30" stroke={INK} strokeWidth=".6" />
       <rect x="20" y="16" width="16" height="5.4" rx=".8" fill="#fff" stroke={INK} strokeWidth=".5" />
-      <text x="28" y="20.2" fontSize="3.6" fontWeight="900" fill={INK} textAnchor="middle">37가 3478</text>
+      <text x="28" y="20.2" fontSize="3.6" fontWeight="900" fill={INK} textAnchor="middle">{text?.plate ?? ''}</text>
     </g>
     <rect x="6" y="54" width="44" height="6" fill="#d0473f" stroke={INK} strokeWidth=".6" />
     <Figure id="doha" expr="smile" x={12} y={22} s={0.3} />
@@ -276,6 +277,6 @@ const ART: Record<ArtId, () => ReactNode> = {
 };
 
 /** A story photo: the illustration with its live text, or the code-drawn scene (bank scan, chat capture, or a failed load). */
-export function PhotoArt({ art, className }: { art: ArtId; className?: string }) {
-  return <PhotoPic art={art} className={className} fallback={ART[art]?.() ?? null} />;
+export function PhotoArt({ art, className, text }: { art: ArtId; className?: string; text?: Record<string, string> }) {
+  return <PhotoPic art={art} className={className} text={text} fallback={ART[art]?.(text) ?? null} />;
 }

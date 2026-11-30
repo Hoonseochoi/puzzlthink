@@ -258,7 +258,7 @@ function Calendar({ onJune }: { onJune: () => void }) {
   useEffect(() => { try { localStorage.setItem(CAL_TIP, '1'); } catch { /* no storage */ } }, []);
   const [turned, setTurned] = useState(false);
   useEffect(() => { if (m === 6) onJune(); }, [m]); // eslint-disable-line react-hooks/exhaustive-deps
-  const marks: Record<number, Record<number, string>> = { 6: { 11: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시 · 해경 2시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
+  const marks: Record<number, Record<number, string>> = { 6: { 27: '♥ 결혼 45주년' }, 11: { 3: '윤희 기일', 14: '은행 10시 · 해경 2시', 17: '『마지막 퍼즐』 출간' }, 9: { 1: '아침 산책 06:30 시작' }, 10: { 20: '표지 회의' } };
   const first = new Date(2026, m - 1, 1).getDay(), days = new Date(2026, m, 0).getDate();
   const flip = (d: number) => { setM((x) => Math.min(12, Math.max(1, x + d))); setTurned(true); play('flip'); };
   return <>
@@ -352,7 +352,7 @@ function Coat(p: ZoomProps) {
       {!open ? <button type="button" onClick={() => { setOpen(true); play('flip'); p.collect(['fake-note']); }} className="ms-press mt-1 w-full rounded-xl border border-dashed border-[#e8c89a]/50 py-3 text-[13px] font-black text-[#e8c89a]">불룩한 안주머니를 살펴본다</button>
         : <div className="ms-fade-up mt-1 rounded-lg bg-[#fbf6ec] p-3 font-serif text-[13.5px] leading-7 text-[#3a2c22] shadow-inner">
           <p className="mb-1 text-center font-sans text-[11px] font-black tracking-widest text-[#b8292c]">봉인된 봉투 · 「유서」</p>
-          <p>재민에게, 그리고 나를 기억하는 모든 이에게.</p><p>윤희와 결혼한 지 40년.</p><p>몇일을 생각했다. 그녀 없는 바다를 더는 견딜 수 없게 됬다.</p><p>나를 찾지 마라. 윤희의 바다로 간다.</p><p className="text-right">— 도하, 11월 14일 새벽</p>
+          <p>재민에게, 그리고 나를 기억하는 모든 이에게.</p><p>윤희와 결혼한 지 40년.</p><p>오랫만에 마음이 편하다. 그녀 곁으로 가는 것이 나의 마지막 바램이다.</p><p>나를 찾지 마라. 윤희의 바다로 간다.</p><p className="text-right">— 도하, 11월 14일 새벽</p>
         </div>}
     </div>
     <Say>11월 비 오는 새벽. 작가의 두꺼운 겨울 코트가 그대로 걸려 있다.</Say>
@@ -389,7 +389,7 @@ function Rubbing({ done, onReveal }: { done: boolean; onReveal: () => void }) {
         onPointerDown={(e) => { on.current = true; last.current = null; e.currentTarget.setPointerCapture(e.pointerId); add(e); }}
         onPointerMove={(e) => { if (on.current) add(e); }} onPointerUp={() => { on.current = false; }} onPointerCancel={() => { on.current = false; }}>
         {/* under: graphite with the pressed-in letters showing light; over: clean paper, holed where rubbed */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#6a6a70] font-serif text-[12.5px] font-bold leading-[17px] tracking-wide text-[#f4ead6]"><span>나를 찾지 마라. 윤희의 바다로 간다.</span><span>몇일을 생각했다.</span></div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#6a6a70] font-serif text-[12.5px] font-bold leading-[17px] tracking-wide text-[#f4ead6]"><span>나를 찾지 마라. 윤희의 바다로 간다.</span><span>오랫만에 마음이 편하다.</span></div>
         {!done && <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
           <defs><mask id="ms-rub"><rect width="100" height="100" fill="#fff" />{pts.map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="5" ry="26" fill="#000" />)}</mask></defs>
           <rect width="100" height="100" fill="#efe6d2" mask="url(#ms-rub)" />
@@ -419,8 +419,8 @@ function Desk(p: ZoomProps) {
     {open === 'proof' && <div className="ms-fade-up mt-3 rounded-2xl bg-[#fbf6ec] p-4 text-[#2b2118]">
       <p className="text-[12px] font-black text-[#7a6a54]">99번 · 시계 셈</p>
       <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[17px] font-black">{['9 ◇ 5 = 2', '8 ◇ 7 = 3', '10 ◇ 10 = 8', '11 ◇ 3 = 2'].map((l) => <span key={l}>{l}</span>)}</div>
-      <p className="mt-2 font-mono text-[17px] font-black text-[#b8292c]">( 7 ◇ 7 ) ( 1 ◇ 2 ) = ?</p>
-      {p.solved.has('proof99') ? <p className="mt-2 text-[13px] font-black text-[#2f9e6a]">풀었다. 02:03.</p>
+      <p className="mt-2 font-mono text-[17px] font-black text-[#b8292c]">( 8 ◇ 6 ) ( 7 ◇ 6 ) = ?</p>
+      {p.solved.has('proof99') ? <p className="mt-2 text-[13px] font-black text-[#2f9e6a]">풀었다.{p.reveals.proof99?.clues?.[0]?.title ? ` ${p.reveals.proof99.clues[0].title}.` : ''}</p>
         : <div className="mt-3 rounded-2xl bg-[#231a14] p-3"><CodeLock spec={LOCK.proof99} wrongs={p.wrongs('proof99')} onSubmit={(c) => p.tryLock('proof99', c)} />
           <button type="button" onClick={() => p.onHint('proof99')} className="mx-auto block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button></div>}
     </div>}
@@ -430,7 +430,7 @@ function Desk(p: ZoomProps) {
     </button>
     {open === 'laptop' && <div className="ms-fade-up mt-3 rounded-2xl bg-[#1d2028] p-4 text-white">
       <div className="mx-auto w-fit rotate-[-2deg] bg-[#ffe27a] px-4 py-3 font-mono text-[16px] font-black text-[#3a2c0c] shadow-lg">
-        <p>2 ☆ 3 = 1</p><p>3 ☆ 4 = 5</p><p>4 ☆ 5 = 11</p><p className="mt-1 text-[#b8292c]">비번 = (7☆8)(3☆9)</p>
+        <p>2 ☆ 3 = 1</p><p>3 ☆ 4 = 5</p><p>4 ☆ 5 = 11</p><p className="mt-1 text-[#b8292c]">비번 = (6☆9)(4☆6)</p>
       </div>
       {p.solved.has('laptop') ? <div className="ms-fade-up mt-3 overflow-hidden rounded-xl bg-white text-[#1d1d22]">
           <p className="flex items-center gap-1.5 bg-[#e9edf3] px-3 py-1.5 text-[11px] font-bold text-[#5a6b8a]"><span className="h-2 w-2 rounded-full bg-[#ff5f57]" /><span className="h-2 w-2 rounded-full bg-[#febc2e]" /><span className="h-2 w-2 rounded-full bg-[#28c840]" />방문 기록 · 11/12</p>

@@ -629,7 +629,7 @@ function DoorEnvelope({ nudge, onOpen, onHint }: { nudge: boolean; onOpen: () =>
       <div className="flex w-full items-stretch gap-2">
         <button type="button" onClick={onOpen} aria-label="받은 편지와 봉투 보기" className={`ms-press relative flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-[#efe2c6] px-3 py-2.5 text-left text-[#5a4030] shadow-[0_8px_20px_rgba(0,0,0,.4)] ${nudge ? 'ms-hot-glow' : ''}`}>
           <span className="min-w-0 flex-1"><b className="block font-serif text-[13.5px]">오래된 독자님께</b><span className="text-[11px] font-bold text-[#7a6a54]">보낸 사람 · 윤도하 · 눌러서 보기</span></span>
-          <span className={`flex h-12 w-12 shrink-0 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#c0483e]/80 text-center font-black leading-none text-[#c0483e] ${nudge ? 'ms-pulse-ring' : ''}`}><span className="text-[9px]">솔밭</span><span className="text-[11px]">11.12</span></span>
+          <span className={`flex h-12 w-12 shrink-0 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#c0483e]/80 text-center font-black leading-none text-[#c0483e] ${nudge ? 'ms-pulse-ring' : ''}`}><span className="text-[9px]">솔밭</span><span className="text-[11px]">11.13</span></span>
         </button>
         <button type="button" onClick={onHint} className={`ms-press flex shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 px-3 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-white/10 ${nudge ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}><Lightbulb size={16} />힌트<span className="text-[9.5px] text-[#8ff0c0]">① 무료</span></button>
       </div>
