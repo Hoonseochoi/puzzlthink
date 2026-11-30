@@ -413,13 +413,13 @@ function Desk(p: ZoomProps) {
       <p className="text-[12px] font-black text-[#d0473f]">『마지막 퍼즐』 교정지</p>
       <div className="mt-2 grid grid-cols-5 gap-1">{Array.from({ length: 10 }, (_, i) => <button key={i} type="button" disabled={i !== 8} onClick={() => setOpen(open === 'proof' ? 'none' : 'proof')}
         className={`flex aspect-square items-center justify-center rounded text-[11px] font-black ${i === 9 ? 'border-2 border-dashed border-[#d0473f] text-[#d0473f]' : i === 8 ? 'ms-press bg-[#ffe27a] text-[#2b2118] ring-2 ring-[#e0a43a]' : 'bg-[#e9dcc0] text-[#2b2118]/60'}`}>{91 + i}</button>)}</div>
-      <p className="mt-3 text-[13px] font-bold">100번 자리에 작가의 메모: <i>“99번까지 다 됐다. 마지막 문제는 며칠 더 비워 둠.”</i></p>
+      <p className="mt-3 text-[13px] font-bold">100번 자리에 작가의 메모: <i>“99번까지 다 됐다. 오랜만에 마음에 드는 원고. 마지막 문제는 독자가 채워 주는 것이 내 바람.”</i></p>
       <p className="mt-1 text-[13px] font-bold text-[#d0473f]">여백의 빨간 펜: “선생님, 이번 주까지! — 서”</p>
     </Paper>
     {open === 'proof' && <div className="ms-fade-up mt-3 rounded-2xl bg-[#fbf6ec] p-4 text-[#2b2118]">
       <p className="text-[12px] font-black text-[#7a6a54]">99번 · 시계 셈</p>
-      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[17px] font-black">{['9 ◇ 5 = 2', '8 ◇ 7 = 3', '10 ◇ 10 = 8', '11 ◇ 3 = 2'].map((l) => <span key={l}>{l}</span>)}</div>
-      <p className="mt-2 font-mono text-[17px] font-black text-[#b8292c]">( 8 ◇ 6 ) ( 7 ◇ 6 ) = ?</p>
+      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[17px] font-black">{['9 ◇ 5 = 02', '8 ◇ 8 = 04', '10 ◇ 10 = 08', '6 ◇ 6 = 00'].map((l) => <span key={l}>{l}</span>)}</div>
+      <p className="mt-2 font-mono text-[17px] font-black text-[#b8292c]">( 8 ◇ 6 ) ( 7 ◇ 6 ) = □□□□</p>
       {p.solved.has('proof99') ? <p className="mt-2 text-[13px] font-black text-[#2f9e6a]">풀었다.{p.reveals.proof99?.clues?.[0]?.title ? ` ${p.reveals.proof99.clues[0].title}.` : ''}</p>
         : <div className="mt-3 rounded-2xl bg-[#231a14] p-3"><CodeLock spec={LOCK.proof99} wrongs={p.wrongs('proof99')} onSubmit={(c) => p.tryLock('proof99', c)} />
           <button type="button" onClick={() => p.onHint('proof99')} className="mx-auto block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button></div>}
@@ -430,7 +430,7 @@ function Desk(p: ZoomProps) {
     </button>
     {open === 'laptop' && <div className="ms-fade-up mt-3 rounded-2xl bg-[#1d2028] p-4 text-white">
       <div className="mx-auto w-fit rotate-[-2deg] bg-[#ffe27a] px-4 py-3 font-mono text-[16px] font-black text-[#3a2c0c] shadow-lg">
-        <p>2 ☆ 3 = 1</p><p>3 ☆ 4 = 5</p><p>4 ☆ 5 = 11</p><p className="mt-1 text-[#b8292c]">비번 = (6☆9)(4☆6)</p>
+        <p>2 ☆ 3 = 01</p><p>3 ☆ 4 = 05</p><p>4 ☆ 5 = 11</p><p className="mt-1 text-[#b8292c]">비번 = (6☆9)(4☆6)</p>
       </div>
       {p.solved.has('laptop') ? <div className="ms-fade-up mt-3 overflow-hidden rounded-xl bg-white text-[#1d1d22]">
           <p className="flex items-center gap-1.5 bg-[#e9edf3] px-3 py-1.5 text-[11px] font-bold text-[#5a6b8a]"><span className="h-2 w-2 rounded-full bg-[#ff5f57]" /><span className="h-2 w-2 rounded-full bg-[#febc2e]" /><span className="h-2 w-2 rounded-full bg-[#28c840]" />방문 기록 · 11/12</p>
