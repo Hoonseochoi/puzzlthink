@@ -48,6 +48,39 @@ KPI tiles compare the last finished day (yesterday, KST) with the average of the
 use the latest day at least two days old, because its newest days are still filling in. Trend charts show the daily
 value (faint) with its 7-day moving average (bold). The 30 / 90 / 전체 toggle scopes every chart and table below it.
 
+## 게임별 일간 · 업데이트 영향
+
+**게임별 일간** — one row per game, one value per KST day (game × day table, sortable by any column, a sparkline per game,
+and a detail card with every series and the update dates as vertical lines):
+
+| Metric | Definition | Source |
+|---|---|---|
+| 판 수 | finished games, guests included (a 2-player game counts 2); 퍼즐 크라임 = finished cases | `game_plays_daily`; `ms_runs` |
+| 회원 기록 | finished games saved by members | `game_results` |
+| 플레이어 | distinct members who started or finished something in the game | `game_results` ∪ `logic_runs`, `slither_runs`, `prop_runs`, `ms_runs` |
+| 시작 · 끝냄 · 클리어 | run tables only (challenge maps, logic puzzles, 명제 바둑, 퍼즐 크라임) | the run tables |
+| 신규 첫 판 | members who joined that day or the day before whose first recorded play was this game | same union + `profiles.created_at` |
+| GA 조회 / 사용자 | page views and users of `/ko|en/<slug>` and everything under it; users are summed over paths (upper bound) | GA4 `date × pagePath`, slugs from `gameCatalog.ts` |
+
+**업데이트 영향** — every entry of `src/lib/gameUpdates.ts`, read from `origin/main` at collect time (the job's worktree
+is pinned to one merge; falls back to the local file). Notes of one game on one day are one event; the shared lists
+(ROOM_NOTES, STONE_ICON_NOTES, FLAG_APPEAL_NOTES, FOCUS_NOTES) are events of their own over the games they reach.
+
+- Windows: the 3 and 7 days before the update day vs the 3 and 7 after it; the update day itself is left out of both.
+  Per-day averages over the days that exist (a game that opened mid-window uses fewer days).
+- Yardstick (기준): the same metric summed over the *other* games that already existed when the compared days began.
+  The whole site is the wrong yardstick here: a launch (히든 워드 on 11/26) roughly doubled the site's plays and would
+  make every other game look like it fell. Site visitors (`daily_visits`) over the same days are shown as context.
+- 대비 = (1 + game change) ÷ (1 + yardstick change) − 1. "영향 큰 순" sorts by |대비| of 판 수.
+- No % when the before average is below 5 plays, 3 players or 20 GA views.
+- 약한 근거: fewer days than the window on either side (or none after yet), no data before (a launch), a tiny base, or
+  another update to the same game inside the window. Shared updates and site events are listed as context chips.
+- Site-wide events (ads, outages) live in `$PUZZLTHINK_DASH_DIR/events.json`, outside the repo:
+  `[{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "label": "…"}]`; one is listed on an update only when it starts or
+  ends inside that update's windows.
+
+This is correlation, not cause: the section says so on the page.
+
 ## 인사이트 rules (build.py)
 
 1. **Anomaly** — the last finished day vs the trailing 28 days (needs 7+): |z| ≥ 2 gives a sentence; a value above
@@ -70,3 +103,5 @@ Sorted by strength, at most nine.
 - GA4 holds data from 2026-02-23 but only a handful of test visits before 11/16; the charts start at the first day
   with real traffic, while the search tables' "all" window keeps everything.
 - `game_plays_daily` and `daily_visits` start 2026-11-16, `online_snapshots` 2026-11-20.
+- `ms_runs` (퍼즐 크라임) restarted with the new story on 11/29, so its days before that are empty.
+- Opens and starts of matches (as opposed to finished games) are not stored for most games; only the run tables have them.

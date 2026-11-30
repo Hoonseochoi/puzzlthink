@@ -49,7 +49,21 @@ hard as (  -- the 피스 rule in piece_period_pieces(): hard-AI wins without ite
    where r.mode = 'ai' and r.result = 'win'
      and coalesce(r.detail ->> 'difficulty', r.detail ->> 'level', '') = 'hard' and not (r.detail ? 'items')
      and r.game not in ('russian_roulette', 'indian_poker', 'two_sided_poker')
-   group by 1)
+   group by 1),
+-- Per game: every member who started or finished something in a game (results + the run tables of the
+-- challenge maps, logic puzzles, 명제 바둑 and 퍼즐 크라임). Used for unique players and first plays only.
+u as (
+  select played_at at time zone 'Asia/Seoul' t, game, user_id from public.game_results
+  union all select started_at at time zone 'Asia/Seoul', game, user_id from public.logic_runs
+  union all select started_at at time zone 'Asia/Seoul', 'slitherlink', user_id from public.slither_runs
+  union all select started_at at time zone 'Asia/Seoul', 'proposition_go', user_id from public.prop_runs
+  union all select started_at at time zone 'Asia/Seoul', 'missing_study', user_id from public.ms_runs),
+runs as (
+  select started_at s, finished_at f, result = 'clear' cl, game from public.logic_runs
+  union all select started_at, finished_at, result = 'clear', 'slitherlink' from public.slither_runs
+  union all select started_at, finished_at, result = 'clear', 'proposition_go' from public.prop_runs
+  union all select started_at, finished_at, finished_at is not null, 'missing_study' from public.ms_runs),
+firsts as (select distinct on (user_id) user_id, t, game from u order by user_id, t)
 select json_build_object(
   'now_kst', to_char(now() at time zone 'Asia/Seoul', 'YYYY-MM-DD HH24:MI'),
   'members_total', (select count(*) from public.profiles),
@@ -130,6 +144,23 @@ select json_build_object(
       'total', (select count(*) from public.supporter_covers),
       'daily', (select coalesce(json_agg(json_build_array(d, n) order by d), '[]')
                   from (select (granted_at at time zone 'Asia/Seoul')::date d, count(*) n from public.supporter_covers group by 1) t)),
+  'game_results_daily', (select coalesce(json_agg(json_build_array(d, game, n) order by d), '[]')
+                from (select (played_at at time zone 'Asia/Seoul')::date d, game, count(*) n from public.game_results group by 1, 2) t),
+  'game_players_daily', (select coalesce(json_agg(json_build_array(d, game, n) order by d), '[]')
+                from (select t::date d, game, count(distinct user_id) n from u group by 1, 2) t),
+  'players_all_daily', (select coalesce(json_agg(json_build_array(d, n) order by d), '[]')
+                from (select t::date d, count(distinct user_id) n from u group by 1) t),
+  'runs_daily', (select coalesce(json_agg(json_build_array(d, game, started, finished, cleared) order by d), '[]')
+                from (select d, game, sum(st) started, sum(fin) finished, sum(cl) cleared
+                        from (select (s at time zone 'Asia/Seoul')::date d, game, 1 st, 0 fin, 0 cl from runs
+                              union all
+                              select (f at time zone 'Asia/Seoul')::date, game, 0, 1, cl::int from runs where f is not null) x
+                       group by 1, 2) t),
+  -- new members (joined that day or the day before) by the game of their first recorded play
+  'first_game_daily', (select coalesce(json_agg(json_build_array(d, game, n) order by d), '[]')
+                from (select f.t::date d, f.game, count(*) n
+                        from firsts f join public.profiles p on p.id = f.user_id
+                       where f.t::date <= (p.created_at at time zone 'Asia/Seoul')::date + 1 group by 1, 2) t),
   'hard_clears', (select coalesce(json_agg(json_build_array(d, n) order by d), '[]')
                 from (select (cleared_at at time zone 'Asia/Seoul')::date d, count(*) n from public.hard_clears group by 1) t)
 );
@@ -158,7 +189,7 @@ def clean_path(p):
     return "/".join(out)[:80] or "/"
 
 
-def ga_data():
+def ga_data(slugs=None):
     from google.analytics.data_v1beta import BetaAnalyticsDataClient
     from google.analytics.data_v1beta.types import DateRange, Dimension, Metric, OrderBy, RunReportRequest
     c = BetaAnalyticsDataClient()
@@ -198,7 +229,21 @@ def ga_data():
         if d >= dt.datetime.now(KST).date() - dt.timedelta(days=28):
             k = (d.isoweekday(), int(dh[8:10]))
             hours[k] = hours.get(k, 0) + s
-    return {
+    # Views and users of each game's pages (/ko|/en/<slug> and everything under it: rooms, guides), by day.
+    # Users are summed over the paths, so one person on two of a game's pages counts twice (an upper bound).
+    pages = {}
+    for d, path, views, users in run(["date", "pagePath"], ["screenPageViews", "activeUsers"]):
+        segs = [x for x in path.split("?")[0].split("/") if x]
+        if segs and segs[0] in ("ko", "en"):
+            segs = segs[1:]
+        game = (slugs or {}).get(segs[0]) if segs else None
+        if game:
+            k = (iso(d), game)
+            a = pages.setdefault(k, [0, 0])
+            a[0] += views
+            a[1] += users
+    out = {
+        "game_pages": [[d, g, int(v[0]), int(v[1])] for (d, g), v in sorted(pages.items())],  # date, game, views, users (summed)
         "daily": daily,  # date, activeUsers, newUsers, sessions, views, engagedSessions, engagementSeconds
         "channels": per_day(run(["date", "sessionDefaultChannelGroup"], ["sessions"]), 8),
         "sources": per_day(run(["date", "sessionSourceMedium"], ["sessions"]), 25),
@@ -207,6 +252,7 @@ def ga_data():
         "devices": per_day(run(["date", "deviceCategory"], ["activeUsers"]), 5),
         "hours": [[k[0], k[1], int(v)] for k, v in sorted(hours.items())],  # isodow, hour, sessions (last 28 days)
     }
+    return out
 
 
 # ---------------------------------------------------------------- Search Console
@@ -242,6 +288,79 @@ def gsc_data():
     return {"daily": daily, "windows": windows}  # daily: date, clicks, impressions, ctr, position
 
 
+# ---------------------------------------------------------------- game update notes + catalog (from the repo)
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+GIT = shutil.which("git") or "/usr/bin/git"
+
+
+def repo_text(rel):
+    """The file as it is on origin/main (the job's worktree is pinned to one merge, while the update notes change
+    every day), else the local copy. Returns (text, source)."""
+    try:
+        subprocess.run([GIT, "-C", REPO, "fetch", "-q", "origin", "main"], capture_output=True, timeout=90, check=True)
+        p = subprocess.run([GIT, "-C", REPO, "show", f"origin/main:{rel}"], capture_output=True, text=True, timeout=30)
+        if p.returncode == 0 and p.stdout:
+            return p.stdout, "origin/main"
+    except Exception:
+        pass
+    with open(os.path.join(REPO, rel), encoding="utf-8") as f:
+        return f.read(), "local"
+
+
+def snake(catalog_id):
+    """Catalog ids are camelCase, records and update logs snake_case (same rule as updateLogKey in gameUpdates.ts)."""
+    return {"blackWhite2": "black_white_2"}.get(catalog_id) or re.sub(r"[A-Z]", lambda m: "_" + m.group(0).lower(), catalog_id)
+
+
+def catalog_slugs():
+    """URL slug → game id, from src/lib/gameCatalog.ts ({ id: 'hitStay', href: '/hit-stay', … })."""
+    text, _ = repo_text("src/lib/gameCatalog.ts")
+    return {href.strip("/"): snake(cid) for cid, href in re.findall(r"\{\s*id:\s*'([A-Za-z0-9]+)',\s*href:\s*'(/[^']*)'", text)}
+
+
+NOTE = re.compile(r"date:\s*'(\d{2})/(\d{2})'.*?ko:\s*\{\s*title:\s*'((?:[^'\\]|\\.)*)'", re.S)
+# Shared note lists in gameUpdates.ts → the game list they are added to ('*' = every game with a log).
+SHARED = [("ROOM_CHAT_NOTE", "친구·오픈 대전 (공통)", "ROOM_GAMES+hidden_word,hidden_word_plus"),
+          ("ROOM_NOTES", "친구·오픈 대전 (공통)", "ROOM_GAMES"),
+          ("STONE_ICON_NOTES", "아이콘 돌 게임 (공통)", "STONE_ICON_GAMES"),
+          ("FLAG_APPEAL_NOTES", "퍼즐 게임 (공통)", "FLAG_APPEAL_GAMES"),
+          ("FOCUS_NOTES", "모든 게임 (공통)", "*")]
+
+
+def update_notes():
+    """Every entry of src/lib/gameUpdates.ts: per game [MM/DD, title], and the shared lists with the games they reach."""
+    text, src = repo_text("src/lib/gameUpdates.ts")
+    unq = lambda t: re.sub(r"\\(.)", r"\1", t)
+    m = re.search(r"export const GAME_UPDATES[^=]*= \{\n(.*?)^\};", text, re.S | re.M)
+    games = []
+    if m:
+        parts = re.split(r"^  ([a-z0-9_]+): \{\n", m.group(1), flags=re.M)
+        for key, body in zip(parts[1::2], parts[2::2]):
+            name = re.search(r"name:\s*\{\s*ko:\s*'((?:[^'\\]|\\.)*)'", body)
+            games.append({"game": key, "name": unq(name.group(1)) if name else key,
+                          "items": [[f"{a}/{b}", unq(t)] for a, b, t in NOTE.findall(body)]})
+    lists = {}
+    for lname in ("STONE_ICON_GAMES", "FLAG_APPEAL_GAMES"):
+        g = re.search(rf"const {lname}\s*=\s*\[(.*?)\]", text, re.S)
+        lists[lname] = re.findall(r"'([a-z0-9_]+)'", g.group(1)) if g else []
+    rg = re.search(r"const ROOM_GAMES[^=]*= \{\n(.*?)^\};", text, re.S | re.M)
+    lists["ROOM_GAMES"] = re.findall(r"^\s*([a-z0-9_]+):\s*\{", rg.group(1), re.M) if rg else []
+    shared = []
+    for const, label, scope in SHARED:
+        b = re.search(rf"const {const}: GameUpdate(?:\[\])? = (.*?)^[\]}}];", text, re.S | re.M)
+        if not b:
+            continue
+        if scope == "*":
+            reach = "*"
+        else:
+            base, _, extra = scope.partition("+")
+            reach = lists.get(base, []) + [x for x in extra.split(",") if x]
+        shared.append({"id": const, "label": label, "games": reach,
+                       "items": [[f"{a}/{b2}", unq(t)] for a, b2, t in NOTE.findall(b.group(1))]})
+    return {"source": src, "games": games, "shared": shared}
+
+
 # ---------------------------------------------------------------- snapshots (point-in-time counters, aggregate only)
 
 def update_history(db):
@@ -273,11 +392,13 @@ if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
     errors = {}
     db = safe("db", db_data, errors)
-    ga = safe("ga", ga_data, errors)
+    slugs = safe("catalog", catalog_slugs, errors) or {}
+    notes = safe("updates", update_notes, errors)
+    ga = safe("ga", lambda: ga_data(slugs), errors)
     gsc = safe("gsc", gsc_data, errors)
     hist = safe("history", lambda: update_history(db), errors) if db else None
     raw = {"generated_at": dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M"), "today": dt.datetime.now(KST).date().isoformat(),
-           "db": db, "ga": ga, "gsc": gsc, "history": hist, "errors": errors}
+           "db": db, "ga": ga, "gsc": gsc, "updates": notes, "history": hist, "errors": errors}
     path = os.path.join(OUT_DIR, "raw.json")
     with open(path + ".tmp", "w") as f:
         json.dump(raw, f, ensure_ascii=False, separators=(",", ":"))

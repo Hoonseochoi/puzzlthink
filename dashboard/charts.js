@@ -136,6 +136,17 @@
       const x0 = X(Math.max(0, opts.partialFrom - 0.5));
       svgEl('rect', { x: x0, y: padT, width: W - padR - x0, height: H - padT - padB, fill: '#ffffff', opacity: 0.035 }, g);
     }
+    // shaded windows ({from, to} indices, inclusive) and vertical markers ({i, label}) — e.g. an update date
+    (opts.bands || []).forEach(b => {
+      if (b.to < 0 || b.from > n - 1) return;
+      const x0 = X(Math.max(0, b.from - 0.5)), x1 = X(Math.min(n - 1, b.to + 0.5));
+      svgEl('rect', { x: x0, y: padT, width: Math.max(0, x1 - x0), height: H - padT - padB, fill: b.fill || '#ffffff', opacity: b.opacity || 0.05 }, g);
+    });
+    (opts.markers || []).forEach(m => {
+      if (m.i < 0 || m.i > n - 1) return;
+      svgEl('line', { x1: X(m.i), x2: X(m.i), y1: padT, y2: H - padB, class: 'marker' }, g);
+      if (m.label) { const right = X(m.i) + 52 > W - padR; text(g, right ? X(m.i) - 3 : X(m.i) + 3, padT + 9, m.label, 'mklab', right ? 'end' : 'start'); }
+    });
     series.forEach(s => {
       let d = '', pen = false;
       s.values.forEach((v, i) => {

@@ -115,6 +115,8 @@ def build_data(raw):
     m["play_minutes"] = zeros_from([r[0] for r in dau], series([(r[0], round(r[2] / 60 / max(r[1], 1), 1)) for r in dau]))
     pl = db.get("players", [])
     m["players"] = zeros_from([r[0] for r in pl], series([(r[0], r[1]) for r in pl]))
+    pa = db.get("players_all_daily", [])
+    m["players_all"] = zeros_from([r[0] for r in pa], series(pa))
     plays = db.get("plays", [])
     pdays = [r[0] for r in plays]
     m["plays"] = zeros_from(pdays, series([(r[0], r[3]) for r in plays], 0))
@@ -211,10 +213,282 @@ def build_data(raw):
                    "challenge_runs": sum(r[3] for r in ch), "hard_clears": sum(r[1] for r in hc)},
         "errors": raw.get("errors", {}),
     }
+    data["game_daily"] = game_daily(data, raw)
+    data["impact"] = impact(data, raw)
     data["gsc_ref_day"] = gsc_ref_day(data)
     data["kpis"] = kpis(data)
     data["insights"] = insights(data, raw)
     return data
+
+
+# ---------------------------------------------------------------- per game, per day
+
+GAME_KO.update({"missing_study": "퍼즐 크라임 EP.1", "hidden_word_liar": "히든 워드: 라이어", "blockglass": "블록쌓기 유리"})
+
+
+def game_daily(data, raw):
+    """One row per game: daily series on the shared axis. A game's days before its first row in any source are null.
+      plays    — finished games (game_plays_daily: every finished game a player sees, guests included);
+                 퍼즐 크라임 has no such counter, so its finished runs stand in
+      results  — finished games saved by signed-in members (game_results)
+      players  — distinct members who started or finished something in the game that day
+      started / finished / cleared — run tables (challenge maps, logic puzzles, 명제 바둑, 퍼즐 크라임) only
+      first    — members who joined that day or the day before and whose first recorded play was this game
+      views / users — GA page views and users of the game's pages (users summed over paths: an upper bound)"""
+    db, ga = raw.get("db") or {}, raw.get("ga") or {}
+    days = data["days"]
+    idx = {d: i for i, d in enumerate(days)}
+    n = len(days)
+    g = {}
+
+    def put(game, key, day, v):
+        if day in idx and v:
+            row = g.setdefault(game, {})
+            arr = row.setdefault(key, [0] * n)
+            arr[idx[day]] += v
+
+    for d, game, mode, c in db.get("plays", []):
+        put(game, "plays", d, c)
+        if mode == "friend":
+            put(game, "friend", d, c)
+    for d, game, c in db.get("game_results_daily", []):
+        put(game, "results", d, c)
+    for d, game, c in db.get("game_players_daily", []):
+        put(game, "players", d, c)
+    for d, game, st, fin, cl in db.get("runs_daily", []):
+        put(game, "started", d, st)
+        put(game, "finished", d, fin)
+        put(game, "cleared", d, cl)
+    for d, game, c in db.get("first_game_daily", []):
+        put(game, "first", d, c)
+    for d, game, v, u in ga.get("game_pages", []):
+        put(game, "views", d, v)
+        put(game, "users", d, u)
+    # first day each source exists at all (before that a game's value is unknown, not 0)
+    src_first = {}
+    for key, rows in (("plays", db.get("plays", [])), ("results", db.get("game_results_daily", [])),
+                      ("views", ga.get("game_pages", []))):
+        if rows:
+            src_first[key] = min(r[0] for r in rows)
+    out = []
+    for game, row in g.items():
+        if game not in GAME_KO and sum(row.get("plays", [0])) + sum(row.get("players", [0])) < 5:
+            continue
+        if "plays" not in row and "finished" in row:
+            row["plays"] = list(row["finished"])
+            row["plays_from_runs"] = True
+        active = [i for i in range(n) if any(isinstance(v, list) and v[i] for k, v in row.items() if k not in ("views", "users"))]
+        first_i = active[0] if active else n
+        series = {}
+        for key in ("plays", "results", "players", "started", "finished", "cleared", "first", "friend", "views", "users"):
+            if key not in row and key in ("started", "finished", "cleared", "friend"):
+                continue
+            arr = row.get(key, [0] * n)
+            lo = first_i if key not in ("views", "users") else next((i for i, d in enumerate(days) if d >= src_first.get("views", "9")), n)
+            series[key] = [None if i < lo else arr[i] for i in range(n)]
+        out.append({"key": game, "name": GAME_KO.get(game, game), "first_day": days[first_i] if first_i < n else None,
+                    "plays_from_runs": bool(row.get("plays_from_runs")), "s": series})
+    out.sort(key=lambda r: -sum(v or 0 for v in r["s"]["plays"][-7:]))
+    return out
+
+
+# ---------------------------------------------------------------- update impact
+
+IMPACT_WINDOWS = (3, 7)
+IMPACT_METRICS = (("plays", "plays", "판 수"), ("players", "players_all", "플레이어"), ("views", "ga_views", "GA 조회"))  # game key, site key, label
+IMPACT_FLOOR = {"plays": 5, "players": 3, "views": 20}  # per-day average below which a change in % means nothing
+
+
+def note_day(mmdd, today):
+    """'MM/DD' (KST) → a date: this year's, or last year's if that would be in the future."""
+    mo, dd = (int(x) for x in mmdd.split("/"))
+    d = dt.date(today.year, mo, dd)
+    return d if d <= today else dt.date(today.year - 1, mo, dd)
+
+
+def load_events():
+    """Site-wide events that move every game (ads, launches, outages): $PUZZLTHINK_DASH_DIR/events.json, outside the
+    repo — [{"start": "YYYY-MM-DD", "end": "YYYY-MM-DD", "label": "…"}]. Optional."""
+    path = os.path.join(DASH_DIR, "events.json")
+    try:
+        return [e for e in json.load(open(path)) if e.get("start") and e.get("label")]
+    except (OSError, ValueError):
+        return []
+
+
+def impact(data, raw):
+    """Every update date in gameUpdates.ts (one event per game and day; same-day notes are one change), compared over
+    k days before vs k days after (k = 3, 7; the update day itself is left out of both: it is half and half).
+    Values are per-day averages over the days that exist; the site-wide change over the same days is the yardstick.
+    Correlation only: flags mark the weak cases."""
+    notes = raw.get("updates") or {}
+    today, ref = D(data["today"]), D(data["ref_day"])
+    days = data["days"]
+    idx = {d: i for i, d in enumerate(days)}
+    games = {r["key"]: r for r in data.get("game_daily", [])}
+    site = data["metrics"]
+    events_ext = load_events()
+
+    def by_date(items):
+        out = {}
+        for mmdd, title in items:
+            out.setdefault(note_day(mmdd, today).isoformat(), []).append(title)
+        return out
+
+    own = {}  # game → {date: [titles]}
+    names = {}
+    for gl in notes.get("games", []):
+        own[gl["game"]] = by_date(gl["items"])
+        names[gl["game"]] = gl["name"]
+    shared = []  # (date, label, games or '*', titles)
+    for sl_ in notes.get("shared", []):
+        for d, titles in by_date(sl_["items"]).items():
+            shared.append((d, sl_["label"], sl_["games"], titles, sl_["id"]))
+
+    def avg(arr, lo, hi):
+        """Mean over days lo..hi (inclusive indices) that have a value; (mean, n days)."""
+        vals = [arr[i] for i in range(max(lo, 0), min(hi, len(arr) - 1) + 1) if arr[i] is not None]
+        return (sum(vals) / len(vals), len(vals)) if vals else (None, 0)
+
+    def chg(a, b):
+        return None if a is None or b is None or b == 0 else a / b - 1
+
+    n = len(days)
+
+    def same_store(exclude, start_i, metric):
+        """The yardstick: the same metric summed over the OTHER games that already existed when the compared days
+        began (a launch inside the window would otherwise swamp it: 히든 워드 doubled the site's plays on 11/26)."""
+        arr = [None] * n
+        for key, r in games.items():
+            fi = idx.get(r["first_day"]) if r["first_day"] else None
+            if key in exclude or fi is None or fi > start_i:
+                continue
+            for j, v in enumerate(r["s"].get(metric) or []):
+                if v is not None:
+                    arr[j] = (arr[j] or 0) + v
+        return arr if any(v for v in arr if v) else None
+
+    def compare(series, d, k, exclude):
+        """series: {metric: array}. Before = d-k..d-1, after = d+1..d+k (only finished days)."""
+        i = idx.get(d)
+        if i is None:
+            # an update day outside the axis: before the data or after the last finished day
+            if d > data["ref_day"]:
+                i = len(days) + (D(d) - ref).days - 1
+            else:
+                return None
+        out = {"before_days": [], "after_days": [], "m": {}, "yard_games": 0}
+        p = series.get("plays")
+        _, nb_p = avg(p, i - k, i - 1) if p else (None, 0)
+        start_i = max(0, i - (nb_p or k))
+        out["yard_games"] = sum(1 for key, r in games.items() if key not in exclude and r["first_day"] and idx.get(r["first_day"], n) <= start_i)
+        for gk, _sk, _ in IMPACT_METRICS:
+            arr = series.get(gk)
+            if arr is None:
+                continue
+            b, nb = avg(arr, i - k, i - 1)
+            a, na = avg(arr, i + 1, i + k)
+            yard = same_store(exclude, start_i, gk)
+            sb = sa = None
+            if nb and na and yard:  # the yardstick over exactly the days the game has
+                sb, _ = avg(yard, i - nb, i - 1)
+                sa, _ = avg(yard, i + 1, i + na)
+            g_, s_ = chg(a, b), chg(sa, sb)
+            if b is not None and b < IMPACT_FLOOR[gk]:  # a near-empty base (test hits before a launch) gives no %
+                g_ = None
+            rel = None if g_ is None or s_ is None else (1 + g_) / (1 + s_) - 1
+            out["m"][gk] = {"before": b, "after": a, "nb": nb, "na": na, "chg": g_, "site_chg": s_, "rel": rel}
+        pm = out["m"].get("plays")
+        if pm:  # the days the comparison really used (a game that opened mid-window has fewer)
+            out["before_days"] = [days[j] for j in (i - pm["nb"], i - 1)] if pm["nb"] else []
+            out["after_days"] = [days[j] for j in (i + 1, i + pm["na"])] if pm["na"] else []
+            if pm["nb"] and pm["na"]:  # whole-site traffic over the same days, for context
+                vb, _ = avg(site.get("visits", []), i - pm["nb"], i - 1)
+                va, _ = avg(site.get("visits", []), i + 1, i + pm["na"])
+                out["visits"] = {"before": vb, "after": va, "chg": chg(va, vb)}
+        return out
+
+    events = []
+    for game, dates in own.items():
+        row = games.get(game)
+        for d, titles in sorted(dates.items()):
+            if d < days[0]:
+                continue
+            events.append({"game": game, "name": names.get(game) or GAME_KO.get(game, game), "date": d, "titles": titles,
+                           "kind": "game", "series": row["s"] if row else {}, "first_day": row["first_day"] if row else None,
+                           "others": sorted(x for x in dates if x != d)})
+    for d, label, reach, titles, sid in shared:
+        if d < days[0]:
+            continue
+        rows = [r for k, r in games.items() if reach == "*" or k in reach]
+        key = "friend" if sid.startswith("ROOM") else "plays"
+        n = len(days)
+
+        def total(metric, rows=rows):
+            arr = [None] * n
+            for r in rows:
+                for i, v in enumerate(r["s"].get(metric) or []):
+                    if v is not None:
+                        arr[i] = (arr[i] or 0) + v
+            return arr
+        events.append({"game": "_" + sid.lower(), "name": label, "date": d, "titles": titles, "kind": "shared",
+                       "series": {"plays": total(key), "players": total("players"), "views": total("views")},
+                       "first_day": days[0], "others": [], "reach": len(rows), "exclude": set(games) if reach == "*" else set(reach), "plays_label": "친구·오픈 대전 판 수" if key == "friend" else None})
+
+    out = []
+    for e in events:
+        res = {"game": e["game"], "name": e["name"], "date": e["date"], "titles": e["titles"], "kind": e["kind"],
+               "reach": e.get("reach"), "plays_label": e.get("plays_label"), "w": {}}
+        for k in IMPACT_WINDOWS:
+            c = compare(e["series"], e["date"], k, {e["game"]} if e["kind"] == "game" else e["exclude"])
+            if c is None:
+                continue
+            flags = []
+            m = c["m"].get("plays") or {}
+            if m.get("na", 0) == 0:
+                flags.append(["wait", "아직 이후 데이터가 없어요"])
+            elif m.get("na", 0) < k:
+                flags.append(["short", f"이후 {m['na']}일뿐이에요"])
+            if m.get("nb", 0) == 0:
+                flags.append(["new", "이전 데이터가 없어요 (새 게임)"])
+            elif m.get("nb", 0) < k:
+                flags.append(["short", f"이전 {m['nb']}일뿐이에요 (출시 직후)"])
+            if m.get("before") is not None and (m["before"] < 10 or (c["m"].get("players", {}).get("before") or 0) < 3):
+                flags.append(["tiny", "기준이 작아요 (하루 10판 미만)"])
+            lo, hi = D(e["date"]) - dt.timedelta(days=k), D(e["date"]) + dt.timedelta(days=k)
+            near = [x for x in e["others"] if lo <= D(x) <= hi]
+            if near:
+                flags.append(["overlap", "같은 게임 업데이트 " + ", ".join(f"{D(x).month}/{D(x).day}" for x in near)])
+            info = []
+            if e["kind"] == "game":
+                for d2, label, reach, titles, sid in shared:
+                    if (reach == "*" or e["game"] in reach) and lo <= D(d2) <= hi and d2 != e["date"]:
+                        info.append(f"{label.replace(' (공통)', '')} 공통 {D(d2).month}/{D(d2).day}")
+                    elif (reach == "*" or e["game"] in reach) and d2 == e["date"]:
+                        info.append(f"같은 날 공통 업데이트")
+            for ev in events_ext:  # only when it starts or ends inside the windows: a constant backdrop moves both sides
+                s0, s1 = D(ev["start"]), D(ev.get("end") or ev["start"]) + dt.timedelta(days=1)
+                if lo <= s0 <= hi or lo <= s1 <= hi:
+                    info.append(ev["label"])
+            weak = any(f[0] in ("wait", "short", "new", "tiny", "overlap") for f in flags)
+            res["w"][str(k)] = {"before_days": c["before_days"], "after_days": c["after_days"], "m": c["m"],
+                                "visits": c.get("visits"), "yard_games": c["yard_games"],
+                                "flags": flags, "info": sorted(set(info)), "weak": weak}
+        # the daily series around the date for the small chart: 10 days either side
+        i = idx.get(e["date"])
+        if i is None and e["date"] > data["ref_day"]:
+            i = len(days) - 1 + (D(e["date"]) - ref).days
+        lo_i, hi_i = max(0, (i or 0) - 10), min(len(days) - 1, (i or 0) + 10)
+        res["chart"] = {"from": days[lo_i], "plays": (e["series"].get("plays") or [])[lo_i:hi_i + 1],
+                        "site": site.get("plays", [])[lo_i:hi_i + 1]}
+        w = res["w"].get("7") if res["w"].get("7") and (res["w"]["7"]["m"].get("plays") or {}).get("na", 0) >= 3 else res["w"].get("3")
+        r = ((w or {}).get("m", {}).get("plays") or {}).get("rel")
+        res["score"] = None if r is None else round(abs(r), 4)
+        out.append(res)
+    out.sort(key=lambda r: (r["date"], r["kind"] == "game"), reverse=True)
+    return {"events": out, "source": notes.get("source"), "windows": list(IMPACT_WINDOWS),
+            "skipped_old": sum(1 for gl in notes.get("games", []) for mmdd, _ in gl["items"] if note_day(mmdd, today).isoformat() < days[0]),
+            "site_events": events_ext}
 
 
 def gsc_ref_day(data):
