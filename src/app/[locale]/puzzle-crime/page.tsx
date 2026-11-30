@@ -19,15 +19,15 @@ import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '
 const COPY = {
   ko: {
     metaTitle: '퍼즐 크라임 — 크라임씬·언록 같은 무료 모바일 방탈출 추리 게임',
-    metaDescription: '크라임씬처럼 현장을 뒤지고, 언록처럼 단서를 조합해 잠금을 여는 PUZZLTHINK 오리지널 퍼즐 방탈출. 설치 없이 모바일 브라우저에서 무료로, 혼자 30~40분. 크라임씬 게임을 직접 해보고 싶었다면 EP.1 「사라진 퍼즐 작가의 서재」부터.',
+    metaDescription: '크라임씬처럼 현장을 뒤지고, 언록처럼 단서를 조합해 잠금을 여는 PUZZLTHINK 오리지널 퍼즐 방탈출. 설치 없이 모바일 브라우저에서 무료로, 혼자 60~80분. 크라임씬 게임을 직접 해보고 싶었다면 EP.1 「사라진 퍼즐 작가의 서재」부터.',
     keywords: ['퍼즐 크라임', '크라임씬 게임', '크라임씬게임', '크라임씬 해보기', '방탈출 게임', '추리 게임', '모바일 방탈출', '웹 방탈출', '온라인 방탈출', '무료 방탈출 게임', '언록 같은 게임', '혼자 하는 추리 게임', '사라진 퍼즐 작가의 서재', 'PUZZLTHINK 오리지널'],
     kicker: 'PUZZLTHINK ORIGINAL · 모바일 웹 방탈출 · 추리',
     tagline: '현장을 뒤지고, 휴대폰을 열고, 범인을 지목하라.',
-    chips: ['무료', '설치 없음', '한 편 30~40분', '1인 플레이', '자동 저장'],
+    chips: ['무료', '설치 없음', '한 편 60~80분', '1인 플레이', '자동 저장'],
     introTitle: '크라임씬과 언록에서 영감받은 퍼즐 방탈출',
     intro: [
       '퍼즐 크라임은 PUZZLTHINK가 직접 만든 추리 방탈출 시리즈예요. 크라임씬처럼 사건 현장을 샅샅이 뒤져 용의자들의 거짓말을 가려내고, 언록(Unlock!) 같은 방탈출 카드게임처럼 찾은 단서를 서로 맞춰 자물쇠와 비밀번호를 풀어요.',
-      '방송을 보면서 "나도 크라임씬 한번 해보고 싶다" 생각했다면, 여기선 친구를 모을 필요도 방탈출 카페를 예약할 필요도 없어요. 휴대폰 브라우저로 들어와 혼자 30~40분, 한 사건을 끝까지 풀 수 있어요.',
+      '방송을 보면서 "나도 크라임씬 한번 해보고 싶다" 생각했다면, 여기선 친구를 모을 필요도 방탈출 카페를 예약할 필요도 없어요. 휴대폰 브라우저로 들어와 혼자 60~80분, 한 사건을 끝까지 풀 수 있어요.',
     ],
     stepsTitle: '이렇게 풀어요',
     steps: [
@@ -58,7 +58,7 @@ const COPY = {
       { q: '퍼즐 크라임은 어떤 게임인가요?', a: '사건 현장과 휴대폰 속 단서를 모으고, 퍼즐로 잠금을 풀고, 증거를 조합해 범인을 지목하는 모바일 웹 방탈출·추리 게임이에요. PUZZLTHINK가 직접 만든 오리지널 시리즈예요.' },
       { q: '크라임씬 게임처럼 혼자서도 할 수 있나요?', a: '네. 크라임씬게임은 보통 여럿이 역할을 나눠 하지만, 퍼즐 크라임은 혼자 탐정이 되어 현장과 휴대폰을 뒤지는 1인용이에요. 크라임씬에서 영감을 받았을 뿐 방송과는 관계없는 별개의 게임이에요.' },
       { q: '언록(Unlock!) 같은 방탈출 게임인가요?', a: '단서를 조합해 자물쇠와 비밀번호를 푸는 흐름은 언록 같은 방탈출 카드게임에서 영감을 받았어요. 카드 대신 휴대폰 화면 속 서재와 휴대폰을 직접 눌러 조사해요.' },
-      { q: '얼마나 걸리고, 돈이 드나요?', a: '한 편에 30~40분이고 무료예요. 진행은 자동으로 저장돼서 중간에 나갔다가 이어 할 수 있어요.' },
+      { q: '얼마나 걸리고, 돈이 드나요?', a: '한 편에 60~80분이고 무료예요. 진행은 자동으로 저장돼서 중간에 나갔다가 이어 할 수 있어요.' },
       { q: '앱을 설치해야 하나요?', a: '아니요. 휴대폰·태블릿·PC 브라우저에서 바로 열려요. 화면은 휴대폰 세로에 맞춰 만들었어요.' },
       { q: '로그인해야 하나요?', a: '네, 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록, 탐정 등급, 엔딩 수집과 명탐정 아이콘이 계정에 남아요. 새 에피소드는 후원자에게 먼저 열릴 수 있어요.' },
       { q: '막히면 힌트가 있나요?', a: '돋보기 힌트로 다음에 볼 곳을 짚어 줘요. 답을 바로 알려 주지는 않아서, 스스로 풀었다는 손맛은 남아요.' },
@@ -69,15 +69,15 @@ const COPY = {
   },
   en: {
     metaTitle: 'Puzzle Crime — a free mobile escape room & detective game inspired by Crime Scene and Unlock!',
-    metaDescription: 'Search the scene like in Crime Scene, combine clues and crack locks like in Unlock!: a PUZZLTHINK original puzzle escape game. Free in your mobile browser, no install, 30–40 minutes solo. Start with EP.1 “The Missing Puzzle Maker’s Study”.',
+    metaDescription: 'Search the scene like in Crime Scene, combine clues and crack locks like in Unlock!: a PUZZLTHINK original puzzle escape game. Free in your mobile browser, no install, 60–80 minutes solo. Start with EP.1 “The Missing Puzzle Maker’s Study”.',
     keywords: ['Puzzle Crime', 'crime scene game', 'escape room game', 'online escape room', 'mobile escape room', 'detective game', 'mystery game', 'games like Unlock', 'browser escape game', 'PUZZLTHINK original'],
     kicker: 'PUZZLTHINK ORIGINAL · mobile escape room · deduction',
     tagline: 'Search the scene. Unlock the phone. Name the culprit.',
-    chips: ['Free', 'No install', '30–40 min', 'Single player', 'Autosave'],
+    chips: ['Free', 'No install', '60–80 min', 'Single player', 'Autosave'],
     introTitle: 'A puzzle escape game inspired by Crime Scene and Unlock!',
     intro: [
       'Puzzle Crime is PUZZLTHINK’s own detective escape series. Like the show Crime Scene, you search a scene and catch the suspects’ lies; like escape card games such as Unlock!, you put clues together to open locks and passcodes.',
-      'No friends to gather, no escape room to book: open it in your phone’s browser and solve a whole case on your own in 30–40 minutes.',
+      'No friends to gather, no escape room to book: open it in your phone’s browser and solve a whole case on your own in 60–80 minutes.',
     ],
     stepsTitle: 'How it plays',
     steps: [
@@ -108,7 +108,7 @@ const COPY = {
       { q: 'What is Puzzle Crime?', a: 'A mobile-web escape and detective game: gather clues from a crime scene and a phone, solve puzzles to open locks, combine evidence and name the culprit. It is an original series made by PUZZLTHINK.' },
       { q: 'Can I play it alone, like a Crime Scene game?', a: 'Yes. Crime Scene style games are usually played in a group, but Puzzle Crime is single-player: you are the detective. It is inspired by the show and not connected to it.' },
       { q: 'Is it an escape game like Unlock!?', a: 'Combining clues to open locks and passcodes is inspired by escape card games like Unlock!. Instead of cards, you tap through a study and a phone on your screen.' },
-      { q: 'How long does it take, and is it free?', a: '30–40 minutes per episode, and free. Progress saves itself, so you can leave and come back.' },
+      { q: 'How long does it take, and is it free?', a: '60–80 minutes per episode, and free. Progress saves itself, so you can leave and come back.' },
       { q: 'Do I need to install anything?', a: 'No. It opens in any phone, tablet or PC browser, and is designed for a phone held upright.' },
       { q: 'Do I need to sign in?', a: 'Yes, sign in with Google once and any member plays for free. Your progress, detective grade, endings and the detective icon stay with your account. New episodes may open to supporters first.' },
       { q: 'Are there hints?', a: 'The magnifier points you to where to look next. It never gives the answer away, so the solve is still yours.' },

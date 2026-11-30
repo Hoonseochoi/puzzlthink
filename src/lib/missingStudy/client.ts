@@ -77,7 +77,9 @@ export type RankRow = { rank: number; nickname: string; avatar_url: string | nul
 /** 추리 랭킹 (ms_true_ranking): TRUE END runs by grade. 'first' = members' 1st finished run (the ranked one), 'second' = their best TRUE END
  * among later runs. finished_at in ms; first_play = the 'first' board. */
 export type TrueBoard = 'first' | 'second';
-export type TrueRankRow = { rank: number; nickname: string; stone: string | null; grade: Grade; time_ms: number; hints: number; peeks: number; wrongs: number; finished_at: number; first_play: boolean; is_me: boolean };
+export type TrueRankRow = { rank: number; nickname: string; stone: string | null; grade: Grade; time_ms: number; hints: number; peeks: number; wrongs: number; finished_at: number; first_play: boolean; is_me: boolean;
+  /** The member's run number (1 = 첫 플레이) and the replay time penalty already in time_ms (3회차 +3분, then +2분 a run). */
+  run_no?: number; penalty_ms?: number };
 
 /** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
 export async function puzzleCrimeOpen(): Promise<boolean | null> {

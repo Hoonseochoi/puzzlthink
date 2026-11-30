@@ -32,7 +32,7 @@ export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = [
       title: "The Missing Puzzle Maker's Study",
       logline: 'On a rainy night, puzzle author Yun Doha vanished from his house by the sea. All that is left is a locked study and a locked phone. Did he leave, fall, or did someone make him disappear?',
     },
-    minutes: '30–40',
+    minutes: '60–80',
     cast: [
       { id: 'doha', ko: '윤도하', en: 'Yun Doha', roleKo: '퍼즐 작가', roleEn: 'Puzzle author' },
       { id: 'jaemin', ko: '윤재민', en: 'Yun Jaemin', roleKo: '조카', roleEn: 'Nephew' },

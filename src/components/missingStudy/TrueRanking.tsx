@@ -74,6 +74,7 @@ export function TrueRankingList({ rows, compact, board = 'first' }: { rows: True
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[14px] font-black">{r.nickname}</span>
             {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">{t('me')}</span>}
+            {board === 'second' && r.run_no ? <span className="shrink-0 rounded-full bg-[#f3e7d0]/12 px-1.5 py-px text-[9.5px] font-black text-[#f3e7d0]/80 ring-1 ring-[#f3e7d0]/25">{t('runClear', { n: r.run_no })}</span> : null}
           </span>
           {!compact && <span className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[10.5px] font-bold text-[#f3e7d0]/55">
             <span className="inline-flex items-center gap-0.5" title={t('hints')}><Lightbulb size={10} />{r.hints}</span>
@@ -84,6 +85,7 @@ export function TrueRankingList({ rows, compact, board = 'first' }: { rows: True
         </span>
         <span className="flex shrink-0 flex-col items-end leading-tight">
           <span className="font-mono text-[13px] font-black">{clock(r.time_ms)}</span>
+          {r.penalty_ms ? <span className="font-mono text-[10px] font-bold text-[#ff9a7a]">{t('penalty', { m: Math.round(r.penalty_ms / 60000) })}</span> : null}
           {compact && <span className="font-mono text-[10px] text-[#f3e7d0]/50">{t('helpShort', { n: r.hints + r.peeks })}</span>}
         </span>
         <GradeSeal grade={r.grade} size={compact ? 26 : 30} />

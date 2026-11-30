@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, Medal, Skull, Swords, Trophy } from 'lucide-react';
+import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type GameId, type HallEntry, type Profile, type ResultRow, fetchHallOfFame, fetchMyRecords, isNicknameRefused, isNicknameTaken, NICKNAME_REFUSED, saveProfile } from '@/lib/stats';
 import { clearLabel } from '@/lib/hardClear';
@@ -73,7 +73,8 @@ function Avatar({ name, size = 40 }: { src?: string | null; name: string; size?:
 export default function RecordsClient() {
   const t = useTranslations('Records');
   const tc = useTranslations('Common');
-  const { user, ready, saveNickname } = useAuth();
+  const { user, ready, saveNickname, signOut } = useAuth();
+  const ta = useTranslations('Auth');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [results, setResults] = useState<ResultRow[]>([]);
   const [hall, setHall] = useState<HallEntry[]>([]);
@@ -239,6 +240,11 @@ export default function RecordsClient() {
                   </div>
                 ) : <p className="mt-2 text-xs text-black/50">{tc('myCertsEmpty')}</p>}
               </section>
+              {/* 로그아웃 (owner 11/30: the phone had no way out) and 회원탈퇴, under the account. */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" onClick={() => { signOut(); }} className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-2 text-xs font-bold text-black/70 hover:bg-black/[0.04]"><LogOut size={14} />{ta('signOut')}</button>
+                <Link href="/account-deletion" className="flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-bold text-black/40 hover:text-black/60"><UserX size={14} />{locale === 'en' ? 'Delete account' : '회원탈퇴'}</Link>
+              </div>
             </>
           )}
         </section>
