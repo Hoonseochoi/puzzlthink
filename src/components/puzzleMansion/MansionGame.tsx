@@ -33,12 +33,12 @@ import { Portrait } from '../missingStudy/Cast';
 import { MS_CSS } from '../missingStudy/motion';
 import { MANSION_ART } from './Cast';
 import { RelationMap } from './RelationMap';
+import { FloorPlan, type RoomState } from './FloorPlan';
 import { ObjectArt } from './ObjectArt';
 import { BellsLock, BlocksLock, CipherLock, GyulhapLock, HiddenWordLock, MagicLock, OwnersLock, PatternLock, PropMapLock, RubbingPad, SafeLock, SpotDiffLock, StarPicture, TimeFix, pencilOf } from './Locks2';
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
 
 const INK = '#15110d', GOLD = '#d4b06a';
-const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 type Phone = 'son' | 'ahn' | 'park' | 'choi' | 'kim';
 type Sheet = { kind: 'lock'; id: LockId } | { kind: 'obj'; room: Room['id']; obj: string } | { kind: 'rub' } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
@@ -72,6 +72,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const wallet = useWallet(run.member && !!st?.member);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [room, setRoom] = useState<Room['id'] | null>(null);
+  const [lastFloor, setLastFloor] = useState<1 | 2>(1);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [box, setBox] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
@@ -165,7 +166,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (fb !== 'open') toast('아직 볼 수 없다');
   };
   const enterRoom = (r: Room) => {
-    play('whoosh'); setRoom(r.id);
+    play('whoosh'); setRoom(r.id); setLastFloor(r.floor === 2 ? 2 : 1);
+    if (!save.seen.includes(`room:${r.id}`)) setSave((p) => ({ ...p, seen: [...p.seen, `room:${r.id}`] }));
     if (r.id === 'stairs' && !solved.has('look-stairs')) void run.tryLock('look-stairs', '');
   };
   const spotTap = (lock: LockId) => {
@@ -297,7 +299,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           : !inside && !save.letter ? <Invitation onRead={readLetter} />
           : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(EPISODE2.clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
           : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} onObject={(obj) => { play('tap'); setSheet({ kind: 'obj', room: current.id, obj }); }} onDoor={(id) => { play('tap'); setSheet({ kind: 'lock', id }); }} />
-          : <HouseMap act={act.no} held={held} onRoom={enterRoom} />}
+          : <HouseMap act={act.no} held={held} solved={solved} seen={save.seen} floor={lastFloor} onRoom={enterRoom} />}
       </main>
 
       {st && inside && <nav className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-[linear-gradient(180deg,transparent,rgba(10,8,6,.92)_40%)] px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-6">
@@ -462,32 +464,21 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
 }
 
 // ── The house and its rooms ───────────────────────────────────────────────────────────────────────────────────────
-function HouseMap({ act, held, onRoom }: { act: number; held: (id: string) => boolean; onRoom: (r: Room) => void }) {
+function HouseMap({ act, held, solved, seen, floor, onRoom }: { act: number; held: (id: string) => boolean; solved: Set<string>; seen: string[]; floor: 1 | 2; onRoom: (r: Room) => void }) {
+  const stateOf = (r: Room): RoomState => {
+    if (r.act > act) return 'later';
+    const locked = !!r.key && !held(r.key);
+    if (locked && r.key && LOCK2[r.key] && !solved.has(r.key)) return 'door';
+    const spots = visibleSpots(r, held);
+    if (spots.some((x) => !solved.has(x.lock))) return 'new';
+    if (locked) return 'locked';
+    return spots.length ? 'done' : 'empty';
+  };
+  const rooms = EPISODE2.rooms.filter((r) => !r.hidden || (!!r.key && held(r.key)));
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
-      <p className="ms-fade text-[12.5px] font-bold leading-6 text-white/65">정오에 제설차와 함께 경찰이 온다. 그 전에, 이 집에서 무슨 일이 있었는지 밝혀야 한다.</p>
-      {FLOORS.map(({ floor, label }) => (
-        <section key={floor} className="mt-4">
-          <p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">{label}</p>
-          <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
-            {EPISODE2.rooms.filter((r) => r.floor === floor && (!r.hidden || (!!r.key && held(r.key)))).map((r) => {
-              const later = r.act > act;
-              const locked = !!r.key && !held(r.key);
-              return (
-                <button key={r.id} type="button" disabled={later} onClick={() => onRoom(r)}
-                  className={`ms-press relative flex min-h-[74px] flex-col justify-between overflow-hidden rounded-2xl p-3 text-left ring-1 ${later ? 'bg-white/[.03] text-white/30 ring-white/8' : 'bg-white/[.07] ring-white/15'}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
-                  {!later && r.bg && <img src={`${MANSION_ART}/bg/${r.bg}.webp`} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20" />}
-                  <span className="relative text-[13.5px] font-black leading-tight">{later ? '???' : r.name}</span>
-                  <span className="relative flex items-center gap-1 text-[10.5px] font-bold text-white/55">
-                    {later ? <><Lock size={11} />{r.act}막</> : locked ? <><KeyRound size={11} style={{ color: GOLD }} />{r.peek ? '문틈으로만' : '잠김'}</> : '살펴보기'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+      <p className="ms-fade mb-2.5 text-[12.5px] font-bold leading-6 text-white/65">정오에 경찰이 온다. 그 전에 이 집에서 무슨 일이 있었는지 밝혀야 한다. 방을 눌러 들어가자.</p>
+      <FloorPlan key={floor} rooms={rooms} stateOf={stateOf} visited={(r) => seen.includes(`room:${r.id}`)} floor={floor} onRoom={onRoom} />
     </div>
   );
 }
