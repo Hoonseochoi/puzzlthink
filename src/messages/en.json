@@ -9315,6 +9315,8 @@
     "evPropSub": "Everyone plays the same 3 puzzles each day, one ranked try. Solve in 5 minutes for a piece; the top three get 5 more!",
     "evPropCta": "Play now »",
     "evPropCard": "All true",
+    "evPropTop": "Today's #1",
+    "evPropNoTop": "No #1 yet today. Be the first!",
     "evHellTitle": "AI Hell Mode",
       "evHellSub": "1 very-hard win = 1 black piece",
       "evHellCta": "Try it",
