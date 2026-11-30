@@ -32,24 +32,92 @@ export const EPISODE2: Episode2 = {
   // act titles name each act's suspicion, so none is in this public file: each comes from the server with the reveal
   // that opens its act (phase 2); until then the band shows only the act's number
   acts: [{ no: 1 }, { no: 2 }, { no: 3 }],
-  // The house (1층, 2층, 밖). Keys are handed out by the story; the server checks them like any lock.
+  // The house (1층, 2층, 밖). Keys are cards the story hands over; the server checks them like any lock. Each spot is a
+  // place to look ('look' lock: no code, the server opens it once its needs are met) or a code lock with its own screen.
   rooms: [
-    { id: 'porch', name: '현관', floor: 1, act: 1 },
-    { id: 'hall', name: '거실', floor: 1, act: 1 },
-    { id: 'kitchen', name: '주방', floor: 1, act: 1 },
-    { id: 'utility', name: '다용도실', floor: 1, act: 1 },
-    { id: 'maid', name: '가정부방 · 세탁실', floor: 1, act: 1 },
-    { id: 'kim-office', name: '김변호사 집무실', floor: 1, act: 3, key: 'master-key' },
-    { id: 'park-room', name: '박비서 방', floor: 1, act: 2, key: 'park-door' },
-    { id: 'stairs', name: '계단 홀 · 복도', floor: 2, act: 1 },
-    { id: 'bedroom', name: '회장 침실', floor: 2, act: 1, key: 'bedroom-key', peek: true },
-    { id: 'dressroom', name: '드레스룸', floor: 2, act: 3, key: 'key-ring' },
-    { id: 'study', name: '회장 서재 · 퍼즐 진열실', floor: 2, act: 2, key: 'study-key' },
-    { id: 'son-room', name: '도련님 방', floor: 2, act: 1 },
-    { id: 'garage', name: '차고', floor: 0, act: 1 },
+    { id: 'porch', name: '현관', floor: 1, act: 1, bg: 'intro', line: '참나무 문 옆 머릿돌에 눈이 소복하다. 계단 아래 눈 위에 무언가 떨어져 있다.',
+      spots: [{ id: 'stone', label: '머릿돌', lock: 'look-stone' }, { id: 'butts', label: '현관 앞 눈 위', lock: 'look-butts-door' }] },
+    { id: 'hall', name: '거실', floor: 1, act: 1, bg: 'hall', line: '높은 천장, 2층 난간이 내려다보이는 거실. 벽에 나무 보관함과 열쇠 걸이가 있다.',
+      spots: [
+        { id: 'phonebox', label: '휴대폰 보관함', lock: 'phonebox' },
+        { id: 'hooks', label: '차 키 걸이', lock: 'look-hooks' },
+        { id: 'timefix', label: '가정부의 시각 맞추기', lock: 'timefix', needs: ['d-fast-clock', 'garage-log'] },
+      ] },
+    { id: 'kitchen', name: '주방', floor: 1, act: 1, bg: 'hall', line: '말끔히 정리된 주방. 지금은 눈여겨볼 것이 없다.' },
+    { id: 'utility', name: '다용도실', floor: 1, act: 1, bg: 'utility', line: '선반에 요일 약통과 앰플 서랍이 놓여 있다. 회장의 영양제가 여기서 쟁반에 오른다.',
+      spots: [{ id: 'pillbox', label: '요일 약통', lock: 'look-pillbox' }, { id: 'vial', label: '앰플 서랍', lock: 'look-vial' }] },
+    { id: 'maid', name: '가정부방 · 세탁실', floor: 1, act: 1, bg: 'hall', line: '세탁기가 돌아가는 소리. 안가정부의 방은 정갈하다.' },
+    { id: 'kim-office', name: '김변호사 집무실', floor: 1, act: 3, key: 'master-key', bg: 'kim-office' },
+    { id: 'park-room', name: '박비서 방', floor: 1, act: 2, key: 'park-door', bg: 'park-room' },
+    { id: 'stairs', name: '계단 홀 · 복도', floor: 2, act: 1, bg: 'hall', line: '2층 난간에 큰 괘종시계가 걸려 있다. 복도 끝, 서재 모퉁이 너머가 회장 침실이다.',
+      spots: [{ id: 'clock', label: '괘종시계', lock: 'look-clock' }, { id: 'clock-door', label: '시계 유리문 안', lock: 'look-clock-door', needs: ['clock'] }] },
+    { id: 'bedroom', name: '회장 침실', floor: 2, act: 1, key: 'bedroom-key', peek: true, bg: 'bedroom', line: '회장의 침실. 침대 위에 회장이 반듯이 누워 있다.',
+      spots: [
+        { id: 'gap', label: '문틈으로 보기', lock: 'look-door-gap' },
+        { id: 'wound', label: '회장의 몸', lock: 'look-wound', needs: ['bedroom-key'] },
+        { id: 'photo', label: '이형사에게 사진 보내기', lock: 'send-photo', needs: ['wound'] },
+      ] },
+    { id: 'dressroom', name: '드레스룸', floor: 2, act: 3, key: 'key-ring', bg: 'dressroom' },
+    { id: 'study', name: '회장 서재 · 퍼즐 진열실', floor: 2, act: 2, key: 'study-key', bg: 'study' },
+    { id: 'son-room', name: '도련님 방', floor: 2, act: 1, bg: 'son-room', line: '옷가지가 흩어진 방. 책상 위 액자, 의자에 걸친 외투, 구석의 스키 가방.',
+      spots: [
+        { id: 'family', label: '책상 위 액자', lock: 'look-family' },
+        { id: 'coat', label: '의자에 걸친 외투', lock: 'look-coat' },
+        { id: 'bin', label: '휴지통', lock: 'look-bin' },
+        { id: 'skibag', label: '스키 가방', lock: 'skibag' },
+      ] },
+    { id: 'garage', name: '차고', floor: 0, act: 1, bg: 'garage', line: '차고 문이 열려 있고 한 칸이 비어 있다. 문 옆에 작은 기록 패널.',
+      spots: [{ id: 'panel', label: '차고 문 패널', lock: 'look-garage' }] },
   ],
+  phonebox: [
+    { slot: 1, picture: '결합 카드 한 장 (빨간 동그라미)', icon: '🃏' },
+    { slot: 2, picture: '작은 저울', icon: '⚖️' },
+    { slot: 3, picture: '만년필과 서류철', icon: '🖋️' },
+    { slot: 4, picture: '별 무늬', icon: '★' },
+    { slot: 5, picture: '찻잔', icon: '☕' },
+    { slot: 6, picture: '돋보기', icon: '🔍' },
+  ],
+  owners: [
+    { id: 'choi', label: '최회장' }, { id: 'kim', label: '김변호사' }, { id: 'park', label: '박비서' },
+    { id: 'son', label: '최도련님' }, { id: 'ahn', label: '안가정부' }, { id: 'me', label: '손님 (탐정님)' },
+  ],
+  // the star on the phone box's 4th door (and on the star box's lid): dots 1–9 row by row, start first
+  starPattern: [2, 7, 6, 5, 4, 9],
   locks: [
-    { id: 'door', kind: 'digits', length: 4, title: '현관 자물쇠', prompt: '퍼즐 자물쇠 · 네 자리', requires: [], freeHints: 1 },
+    { id: 'door', kind: 'digits', length: 4, title: '현관 자물쇠', prompt: '퍼즐 자물쇠 · 네 자리', requires: [], freeHints: 1, wrongMs: 0 },
+    { id: 'phonebox', kind: 'owners', title: '휴대폰 보관함', prompt: '칸 그림을 보고 주인을 맞히세요', requires: ['door'], puzzle: true },
+    { id: 'son-phone', kind: 'pattern', title: '도련님 폰', prompt: '패턴을 그려 잠금을 푸세요', requires: ['phonebox'], puzzle: true },
+    { id: 'skibag', kind: 'digits', length: 4, title: '스키 가방', prompt: '번호 자물쇠 · 네 자리 (월일)', requires: ['door'], wrongMs: 0, shape: 'mmdd' },
+    { id: 'timefix', kind: 'timefix', title: '시간 보정', prompt: '가정부가 말한 시각을 기계 기록에 맞추세요', requires: ['d-fast-clock', 'garage-log'], puzzle: true },
+    ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-family', 'look-coat', 'look-bin', 'look-garage'] as const)
+      .map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
+    { id: 'look-clock-door', kind: 'look', title: '살펴보기', prompt: '', requires: ['look-clock'] },
+    { id: 'look-wound', kind: 'look', title: '살펴보기', prompt: '', requires: ['bedroom-key'] },
+    { id: 'send-photo', kind: 'look', title: '이형사에게 사진 보내기', prompt: '', requires: ['wound'] },
+  ],
+  rulebook: [
+    { page: 1, title: '회장의 퍼즐 수첩', goal: '초대장과 함께 온 가죽 수첩. 이 집의 모든 퍼즐 규칙이 적혀 있다.', rules: ['쪽마다 퍼즐 한 가지: 목표 한 줄, 규칙, 자주 하는 실수.', '자물쇠·퍼즐 화면의 「규칙」 버튼은 그 쪽을 바로 편다.'], note: '내 퍼즐은 늘 답이 하나뿐이네.' },
+    { page: 2, title: '수사의 기본', goal: '단서를 모아 정오 전에 신고한다.', rules: ['방에 들어가 살필 곳을 누르면 증거 카드가 나온다.', '카드 두 장을 조합 칸에 겹치면 추리 카드가 된다. 틀리면 10초.', '사람의 진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다.'], mistake: '조합은 두 장씩만. 이미 해 본 조합은 흐리게 보인다.' },
+    { page: 3, title: '숫자 자물쇠', goal: '맞는 숫자를 넣는다.', rules: ['숫자는 늘 주변 물건 어딘가에 있다.', '틀려도 시간 벌칙은 없다. 같은 번호를 다시 넣으면 알려 준다.'], mistake: '날짜는 연도 4자리인지, 월일 4자리인지 칸 모양을 먼저 본다.', locks: ['door', 'skibag'] },
+    { page: 4, title: '보관함 주인 맞히기', goal: '칸마다 주인을 찾는다.', rules: ['칸 문에 붙은 그림 = 주인의 물건.', '여섯 칸을 모두 고르면 열린다.'], locks: ['phonebox'] },
+    { page: 5, title: '패턴 잠금', goal: '점을 이어 그어 휴대폰을 연다.', rules: ['힌트 그림을 그대로 따라 긋는다.', '두 점 사이의 점은 지나가며 저절로 이어진다.'], mistake: '시작점: 작은 점에서 시작해 작은 원에서 끝난다.', locks: ['son-phone'] },
+    { page: 6, title: '시간 보정', goal: '사람이 말한 시각을 실제 시각에 맞춘다.', rules: ['진술 줄을 밀어 기계 기록과 겹치게 한다.', '딱 맞으면 진술들이 기록 위에 잠긴다.'], mistake: '기계 기록(차고 문 같은 것)은 틀리지 않는다. 틀린 건 사람의 시계다.', locks: ['timefix'] },
+    { page: 7, title: '재조사', goal: '새 카드를 갖고 같은 물건을 다시 본다.', rules: ['아는 것이 늘면 같은 물건도 달라 보인다.', '반짝이는 테두리 = 다시 볼 것이 있다.'] },
+    { page: 8, title: '범인이 움직인다', goal: '제때 잡는다.', rules: ['전화나 알림이 오면 시간 안에 누른다.', '늦어도 카드는 남는다. 대신 30초.'] },
+    { page: 9, title: '신고', goal: '사인 · 진범 · 동기를 고르고 증거를 붙인다.', rules: ['칸마다 증거 카드를 하나 이상 붙인다 (사인은 둘).', '언제든 신고할 수 있다. 신고하면 사건이 끝난다.'], mistake: '증거가 없는 칸은 맞혀도 인정되지 않는다.' },
+  ],
+  // the 신고 at noon (bible 12): the server judges answers and evidence (ms_report2)
+  report: [
+    { id: 'cause', label: '사인', q: '최회장은 무엇 때문에 숨졌는가?', slots: 2, options: [
+      { id: 'stab', label: '칼에 찔려서 (자상)' }, { id: 'cyanide', label: '청산가리' }, { id: 'nicotine', label: '니코틴 중독' }, { id: 'heart', label: '심장마비 (자연사)' }] },
+    { id: 'culprit', label: '진범', q: '최회장을 죽인 사람은 누구인가?', slots: 1, options: [
+      { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },
+    { id: 'motive', label: '동기', q: '왜 그랬는가?', slots: 1, options: [
+      { id: 'embezzle', label: '횡령을 덮으려고' }, { id: 'debt', label: '빚 때문에' }, { id: 'foundation', label: '재단 유언장으로 전 재산을' }, { id: 'revenge', label: '복수' }] },
+    { id: 'clock', label: '보너스 · 시계', q: '보너스: 복도 괘종시계를 돌린 사람은?', slots: 1, bonus: true, options: [
+      { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },
+    { id: 'rigger', label: '보너스 · 판', q: '보너스: 도련님을 도박판에 데려가고 판을 짠 사람은?', slots: 1, bonus: true, options: [
+      { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },
   ],
   clues: [
     {
@@ -59,8 +127,16 @@ export const EPISODE2: Episode2 = {
       stamp: '12.21',
       timeline: [{ at: '2026-12-21', text: '최회장, 탐정에게 초대장과 퍼즐 수첩을 부침', who: ['choi'] }, { at: '2026-12-23 09:00', text: '초대장의 약속: 문 앞에서 기다리겠다', who: ['choi'] }],
     },
+    {
+      id: 'my-phone', num: 118, kind: 'object', title: '내 휴대폰', about: [], meta: '탐정님 휴대폰',
+      summary: '지금 09:00. 고개에서 걸어 올라와 08:40에 대문에 닿았다.',
+      lines: ['화면의 시각: 12/23(수) 09:00', '08:40 대문 도착 (지도 앱 기록)', '산 아래는 폭설 경보. 제설차는 정오쯤.'],
+      timeline: [{ at: '2026-12-23 08:40', text: '탐정, 고개에서 걸어 올라와 대문에 도착' }, { at: '2026-12-23 09:00', text: '내 휴대폰 09:00 · 수사 시작' }],
+    },
   ],
 };
 
 export const ROOM2 = Object.fromEntries(EPISODE2.rooms.map((r) => [r.id, r]));
 export const LOCK2 = Object.fromEntries(EPISODE2.locks.map((l) => [l.id, l]));
+/** The cards anyone inside the house holds (the invitation, the detective's phone). */
+export const PUBLIC2 = EPISODE2.clues.map((c) => c.id);

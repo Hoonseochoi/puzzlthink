@@ -92,6 +92,18 @@ export type Clue = {
   from?: [string, string];
   /** Moments this card puts on the 타임라인 tab. */
   timeline?: TimelineEvent[];
+  // ── EP.2's evidence box (bible 18-5) ──
+  /** Filed under this person on its own (their phone, their statement, their things). Left out = 미분류: the player
+   *  files it (a card whose owner would give the case away, like a cufflink, is never filed on its own). */
+  file?: CharId;
+  /** Holding this card opens an act: the act's number and title (titles are sent with the card, never public). */
+  act?: Act;
+  /** A side story (✦): it goes to the 관계도 tab, not the evidence box. */
+  side?: boolean;
+  /** A second look at the same object: shown stacked on that card ("재조사 +1"). */
+  stack?: string;
+  /** A key: it opens a room (Room.key). */
+  key?: boolean;
 };
 
 // ── Phone content (sent by the server when the phone opens) ──────────────────────────────────────────────────────
@@ -195,6 +207,11 @@ export type Reveal = {
   scraps?: Scrap[];
   /** A line shown with the unlock animation. */
   toast?: string;
+  /** EP.2: opening this lock starts an act (its number and title, sent only now). */
+  act?: Act;
+  /** EP.2's 시간 보정 rows (minutes from midnight; past 24:00 for after midnight): the machine's records and what a
+   *  witness said, by the clock she saw. Sent with the record that anchors them (the garage panel). */
+  timefix?: { machine: { text: string; at: number }[]; said: { who: string; text: string; at: number; anchor?: boolean }[] };
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -203,7 +220,7 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
   | 'floor' | 'scrap' | 'seadoor';
 /** EP.2's locks and puzzle devices (the ids say where, never what opens them). 'door' is the front door: the first lock
  *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
-export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag'
+export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'recorder' | 'spotdiff' | 'briefcase' | 'propgo' | 'floorplan' | 'toolbox' | 'blockstack' | 'kim-phone'
   | 'starbox';
@@ -214,7 +231,10 @@ export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
 export type LockSpec = {
   id: LockId;
   /** binairo / stars: solving the board is the code (the server stores the filled board, like 'slither'). */
-  kind: 'digits' | 'word' | 'colors' | 'slither' | 'binairo' | 'stars';
+  kind: 'digits' | 'word' | 'colors' | 'slither' | 'binairo' | 'stars'
+    /** EP.2: a place to look (no code, the server opens it once its requires are met), the 3×3 pattern of a phone, the
+     *  phone box's owners, the 시간 보정 slider. The server stores look as 'look', pattern as digits, the others as word. */
+    | 'look' | 'pattern' | 'owners' | 'timefix';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
@@ -222,14 +242,19 @@ export type LockSpec = {
   length?: number;
   /** word: input placeholder. */
   placeholder?: string;
-  /** Locks that must be open first (the server checks the same). */
-  requires: LockId[];
+  /** What must be open first (the server checks the same). EP.1: lock ids. Later episodes: any id the server's ms_met
+   *  knows (a lock solved, a card held, a line broken, a move caught). */
+  requires: string[];
   /** Puzzle locks give a 돋보기 like any lock; shown on the lock as "퍼즐 잠금". */
   puzzle?: boolean;
   /** Not needed to finish: a side puzzle whose evidence helps (or is just for fun). */
   optional?: boolean;
   /** The first hint tiers that cost nothing (the server's ms_locks.free_tiers). */
   freeHints?: number;
+  /** What a wrong code costs, in ms (the server's ms_locks.wrong_ms; left out = 30 s). EP.2's number locks cost nothing. */
+  wrongMs?: number;
+  /** A date lock: the shape the code takes ("연도 4자리 / 월일 4자리 / 6자리"), shown over the keypad. */
+  shape?: 'year' | 'mmdd' | 'yymmdd';
 };
 
 // ── The study ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -258,7 +283,8 @@ export type Ep1EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
 /** EP.2 has seven endings; their ids say nothing of the story (the CHECK on ms_runs.ending lists them). */
 export type EndingId = Ep1EndingId | 'normal2' | 'bad2' | 'bad3' | 'bad4';
 export type EndingScene = {
-  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn';
+  /** EP.1's drawn scenes, or `m-<picture>` for EP.2's (public/puzzle-mansion/bg/<picture>.webp). */
+  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' | `m-${string}`;
   cast?: { id: CharId; expr: Expr }[];
   lines: { who?: CharId; text: string }[];
 };
@@ -290,17 +316,37 @@ export type RoomId = 'porch' | 'hall' | 'kitchen' | 'utility' | 'maid' | 'kim-of
   | 'stairs' | 'bedroom' | 'dressroom' | 'study' | 'son-room' | 'garage';
 /** A room on the house map. `act` = the act it first shows in; `key` = the key that opens it (granted by the story, the
  *  server checks it); `peek` = it can be looked into before it opens (the bedroom through the door gap). */
-export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3; key?: string; peek?: boolean; note?: string };
+export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3; key?: string; peek?: boolean; note?: string;
+  /** Its picture (public/puzzle-mansion/bg/<bg>.webp) and one line on entering. */
+  bg?: string; line?: string;
+  /** What can be looked at: a 'look' lock, or a code lock with its own screen. `needs` = card ids (a key, a new card)
+   *  that must be held before the spot shows. */
+  spots?: { id: string; label: string; lock: Ep2LockId; needs?: string[] }[] };
 /** An act of the story. Its title is sent by the server with the reveal that opens the act (titles give away the
  *  turn of each act, so the public file leaves them out). */
 export type Act = { no: 1 | 2 | 3; title?: string };
+
+/** EP.2's report: each field is a question with options; evidence slots per field (bible 12). */
+export type ReportField2 = { id: string; q: string; label: string; options: ReportOption[]; slots: number; bonus?: boolean; need?: string };
 
 export type Episode2 = EpisodeBase & {
   rooms: Room[];
   acts: Act[];
   /** The story clock: 09:00 when the player arrives, the police at 12:00. */
   clock: { start: string; end: string };
+  report: ReportField2[];
+  /** The phone box's six doors: the picture on each (the owner is the puzzle). */
+  phonebox: { slot: number; picture: string; icon: string }[];
+  /** People the box's doors can be matched to (the player picks one per door). */
+  owners: { id: string; label: string }[];
+  /** The son's phone: the star the lock screen shows (dots 1–9, row by row): start dot, then the path to follow. */
+  starPattern: number[];
+  /** 「회장의 퍼즐 수첩」 (bible 20): one page per kind of puzzle, page 3 = 숫자 자물쇠 (the invitation points there). */
+  rulebook: RulePage[];
 };
+/** One page of the rulebook: a goal, three rules at most, a common mistake, the chairman's note. `locks` = the screens
+ *  whose 「규칙」 button opens it. */
+export type RulePage = { page: number; title: string; goal: string; rules: string[]; mistake?: string; note?: string; locks?: string[] };
 
 /** One postcard on the study wall: the picture side, and the back (where, when, a line, the stamp). */
 export type Postcard = { id: string; scene: 'sunflower' | 'church' | 'lake' | 'street' | 'peaks' | 'cliff'; place: string; date: string; text: string; stamp: string; clue?: string };
@@ -318,7 +364,7 @@ export type StatementLine = {
   text: string;
   expr?: Expr;
   /** Locks that must be open before the line is said (the sheet's own `after` comes first). */
-  after?: LockId[];
+  after?: string[];
   /** Lines that must be broken first (a follow-up after the witness changes their story). */
   requires?: string[];
   cards?: string[];
@@ -326,7 +372,7 @@ export type StatementLine = {
   gives?: Clue;
 };
 export type Reaction = { expr: Expr; lines: string[] };
-export type Statement = { who: CharId; after: LockId[]; brush: string; lines: StatementLine[] };
+export type Statement = { who: CharId; after: string[]; brush: string; lines: StatementLine[] };
 /** The browser's view of a statement: lines said so far, and for broken ones the reaction and the card it gave. */
 export type StatementView = { who: CharId; brush: string; lines: { id: string; text: string; expr?: Expr; broken: boolean; react?: Reaction; gives?: Clue }[] };
 
@@ -334,7 +380,7 @@ export type StatementView = { who: CharId; brush: string; lines: { id: string; t
  *  catching it in time is free, catching it late costs 30 s, and the card is always there to take. */
 export type WatchKind = 'text' | 'delete' | 'lock' | 'call';
 export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string };
-export type WatchEvent = { id: string; kind: WatchKind; after: LockId[]; requires?: string[]; show: WatchShow; card: Clue };
+export type WatchEvent = { id: string; kind: WatchKind; after: string[]; requires?: string[]; show: WatchShow; card: Clue };
 export type WatchView = { id: string; kind: WatchKind; done: boolean; show: WatchShow; card?: Clue };
 
 /** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
@@ -359,7 +405,7 @@ export type EpisodeSecret<L extends string = Ep1LockId, R extends { key: unknown
   answers: Record<L, string[]>;
   reveals: Record<L, Reveal>;
   /** Three tiers per lock, plus hint-only rows ('report', 'testimony', EP.1's 'decisive'). */
-  hints: Record<L | 'report' | 'testimony', [string, string, string]> & Partial<Record<string, [string, string, string]>>;
+  hints: Partial<Record<L, [string, string, string]>> & Record<'report' | 'testimony', [string, string, string]> & Partial<Record<string, [string, string, string]>>;
   /** Hint-only rows: the locks that must be open before each shows (EP.1 leaves it out: report → phone, decisive →
    *  forgery, testimony → door). */
   hintGates?: Record<string, string[]>;

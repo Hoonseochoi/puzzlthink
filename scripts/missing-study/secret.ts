@@ -68,6 +68,7 @@ export function sealedCombos(episode: EpisodeBase, secret: AnySecret) {
     const a = num.get(cb.a), b = num.get(cb.b);
     if (!a || !b) throw new Error(`combo ${cb.out.id}: ${!a ? cb.a : cb.b} has no number`);
     const n = a + b;
-    return { ...cb, n, after: [...new Set([gate.get(cb.a)!, gate.get(cb.b)!])], out: { ...cb.out, num: n } };
+    // a card a statement or a move hands out has no lock: its own id is its gate (the server's ms_met: held)
+    return { ...cb, n, after: [...new Set([gate.get(cb.a) ?? cb.a, gate.get(cb.b) ?? cb.b])], out: { ...cb.out, num: n } };
   });
 }

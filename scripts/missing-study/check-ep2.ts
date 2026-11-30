@@ -10,7 +10,7 @@ import { allHaps } from '../../src/lib/gyulhap';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, STUDY_BLOCKSTACK } from '../../src/lib/missingStudy/puzzles2';
 import type { Clue } from '../../src/lib/missingStudy/types';
-import { cardIndex, loadSecret, secretDir } from './secret';
+import { cardIndex, loadSecret, sealedCombos, secretDir } from './secret';
 
 const { SECRET, dir } = await loadSecret('ep2');
 const answers = SECRET.answers as Record<string, string[] | undefined>;
@@ -41,20 +41,26 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
 }
 
 // 2. Locks, hints, reveals
-const { cards } = cardIndex(EPISODE2, SECRET);
+const { cards, num, gate } = cardIndex(EPISODE2, SECRET);
 for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
+const pending = new Set<string>((SECRET as { pending?: string[] }).pending ?? []);
+const lineIds = new Set(SECRET.statements.flatMap((st) => st.lines.map((l) => l.id)));
+const eventIds = new Set(SECRET.watch.map((w) => w.id));
+/** An id a run can meet now (a lock, a card, a line, a move) or one a later phase adds. */
+const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.has(id) || lineIds.has(id) || eventIds.has(id) || pending.has(id);
 {
   ok(SECRET.id === EPISODE2.id, 'secret and public file are the same episode');
   ok(EPISODE2.locks[0]?.id === 'door' && EPISODE2.locks[0].requires.length === 0, "the first lock is 'door' (the server's inside rule)");
   const noAns = EPISODE2.locks.filter((l) => !answers[l.id]?.length).map((l) => l.id);
   ok(noAns.length === 0, `every lock has answers${list(noAns)}`);
-  const noHint = EPISODE2.locks.filter((l) => hints[l.id]?.length !== 3).map((l) => l.id);
-  ok(noHint.length === 0, `every lock has three hint tiers${list(noHint)}`);
+  const noHint = EPISODE2.locks.filter((l) => l.kind !== 'look' && hints[l.id]?.length !== 3).map((l) => l.id);
+  ok(noHint.length === 0, `every code lock has three hint tiers${list(noHint)}`);
   const stray = Object.keys(answers).filter((id) => !EPISODE2.locks.some((l) => l.id === id));
   ok(stray.length === 0, `every answer belongs to a lock in the episode${list(stray)}`);
   const lockIds = new Set(EPISODE2.locks.map((l) => l.id as string));
-  const badReq = EPISODE2.locks.filter((l) => l.requires.some((r) => !lockIds.has(r))).map((l) => l.id);
-  ok(badReq.length === 0, `locks need only real locks${list(badReq)}`);
+  // a lock may need a lock, a card, a statement line or a move (the server's ms_met)
+  const badReq = EPISODE2.locks.filter((l) => l.requires.some((r) => !known(r))).map((l) => l.id);
+  ok(badReq.length === 0, `locks need only things a run can meet${list(badReq)}`);
   const gates = Object.entries(SECRET.hintGates ?? {});
   ok(gates.every(([id, after]) => hints[id]?.length === 3 && after.every((x) => lockIds.has(x))), 'hint-only rows have three tiers and open behind real locks');
   const refs: string[] = [];
@@ -72,6 +78,60 @@ for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
   const cast = new Set(EPISODE2.characters.map((c) => c.id as string));
   const people = [...cards.values()].filter((x) => x.about.some((w) => !cast.has(w))).map((x) => x.id);
   ok(people.length === 0, `cards are about people of this episode${list(people)}`);
+}
+
+// 2b. Statements, the culprit's moves, the combinations, the report's judge and its endings
+{
+  const exprs = new Set(['neutral', 'smile', 'nervous', 'shock', 'sad', 'angry', 'think', 'stern', 'cold', 'worried']);
+  const lines = SECRET.statements.flatMap((st) => st.lines.map((l) => ({ ...l, who: st.who, sheetAfter: st.after })));
+  ok(lineIds.size === lines.length, 'statement line ids are unique');
+  const ids = [...EPISODE2.locks.map((l) => l.id as string), ...cards.keys(), ...lineIds, ...eventIds];
+  const clash = ids.filter((id, i) => ids.indexOf(id) !== i);
+  ok(clash.length === 0, `no id is two things at once (a lock, a card, a line, a move)${list([...new Set(clash)])}`);
+  ok(SECRET.statements.every((st) => st.brush.trim() && st.lines.length >= 2 && st.after.every(known)), 'every sheet has 2+ lines, a brush-off, and opens on something a run can meet');
+  const badGate = lines.filter((l) => [...(l.after ?? []), ...(l.requires ?? [])].some((x) => !known(x))).map((l) => l.id);
+  ok(badGate.length === 0, `line gates are known${list(badGate)}`);
+  const badCard = lines.filter((l) => (l.cards ?? []).some((x) => !cards.has(x) && !pending.has(x))).map((l) => l.id);
+  ok(badCard.length === 0, `every contradicting card exists or comes in a later phase${list(badCard)}`);
+  const badReact = lines.filter((l) => l.cards?.length && (!l.react?.lines.length || !exprs.has(l.react.expr))).map((l) => l.id);
+  ok(badReact.length === 0, `every breakable line has a reaction${list(badReact)}`);
+  const nowBreakable = lines.filter((l) => l.cards?.some((x) => cards.has(x))).length;
+  ok(nowBreakable >= 1, `${nowBreakable} line(s) can be broken with cards this phase has`);
+  ok(SECRET.watch.every((w) => w.after.every(known) && (w.requires ?? []).every(known) && (w.kind === 'text' || (w.show.seconds ?? 0) >= 5) && w.show.late), 'moves open on known things, timed ones give 5 s+, each says what is left when late');
+  // combinations: deductions naming their inputs, unique pairs; sealed numbers reachable by their own pair only
+  ok(SECRET.combos.every((cb) => cb.out.kind === 'deduction' && cb.out.from?.includes(cb.a) && cb.out.from?.includes(cb.b) && cards.has(cb.a) && cards.has(cb.b)), 'combos are deductions of two cards that exist');
+  const sealed = sealedCombos(EPISODE2, SECRET);
+  const base = [...cards.values()].filter((x) => x.kind !== 'deduction');
+  const values = base.map((x) => num.get(x.id)!);
+  const badSum: string[] = [];
+  for (const x of sealed) {
+    const pairs: string[] = [];
+    for (let i = 0; i < base.length; i++) for (let k = i + 1; k < base.length; k++) if (num.get(base[i].id)! + num.get(base[k].id)! === x.n) pairs.push(`${base[i].id}+${base[k].id}`);
+    if (pairs.length !== 1 || pairs[0].split('+').sort().join('+') !== [x.a, x.b].sort().join('+')) badSum.push(`${x.n} (${x.out.id}): ${pairs.join(' | ')}`);
+  }
+  ok(badSum.length === 0, `each sealed number is reachable by its own pair only${list(badSum)}`);
+  ok(sealed.every((x) => !values.includes(x.n)) && new Set(sealed.map((x) => x.n)).size === sealed.length, 'sealed numbers are unique and never a card number');
+  ok(sealed.every((x) => x.after.every(known)), 'sealed cards open on known things');
+  void gate;
+  // the report: fields of the public form, ids that exist (or come later), an ending for every rule
+  const judge = (SECRET as { judge?: { after: string[]; fields: Record<string, { key: string[]; alt?: { answer: string; needs: string[] }[]; all?: string[]; any?: string[] }>; rules: { ending: string; answer?: Record<string, string> }[]; default: string; bonus?: string[] } }).judge!;
+  ok(!!judge, 'the report has a judge');
+  const form = new Map(EPISODE2.report.map((f) => [f.id, f]));
+  ok(Object.keys(judge.fields).every((f) => form.has(f)) && EPISODE2.report.every((f) => judge.fields[f.id]), 'judge fields = the report form');
+  const badKey = Object.entries(judge.fields).filter(([f, x]) => ![...x.key, ...(x.alt ?? []).map((a) => a.answer)].every((k) => form.get(f)!.options.some((o) => o.id === k))).map(([f]) => f);
+  ok(badKey.length === 0, `every key is among its field's options${list(badKey)}`);
+  const evIds = Object.values(judge.fields).flatMap((x) => [...(x.all ?? []), ...(x.any ?? []), ...(x.alt ?? []).flatMap((a) => a.needs)]);
+  const badEv = evIds.filter((id) => !cards.has(id) && !pending.has(id));
+  ok(badEv.length === 0, `every proof card exists or comes in a later phase${list(badEv)}`);
+  const badAns = judge.rules.filter((r) => Object.entries(r.answer ?? {}).some(([f, v]) => !form.get(f)?.options.some((o) => o.id === v))).map((r) => r.ending);
+  ok(badAns.length === 0, `rule answers are real options${list(badAns)}`);
+  const endings = SECRET.endings as Record<string, { scenes: unknown[] } | undefined>;
+  const noEnd = [...new Set([...judge.rules.map((r) => r.ending), judge.default])].filter((e) => !endings[e]?.scenes.length);
+  ok(noEnd.length === 0, `every ending a rule can give is written${list(noEnd)}`);
+  ok(['true', 'normal', 'normal2', 'bad', 'bad2', 'bad3', 'bad4'].every((e) => endings[e]), 'all seven endings are there');
+  ok(judge.after.every(known) && (judge.bonus ?? []).every(known), 'the report opens and its bonus is earned on known things');
+  // act 1 can be played to its end now: the son's confession, the key, the wound and the coroner are all reachable
+  ok(['son-confess', 'bedroom-key', 'wound', 'coroner', 'd-after-death', 'd-stabber'].every((id) => cards.has(id)), 'act 1 plays to the coroner (confession → key → wound → photo)');
 }
 
 // 3. Timeline: every card puts a moment on the 타임라인 tab, in the agreed shape

@@ -37,8 +37,17 @@ export function SeasideArt({ dim, night, fit }: { dim?: boolean; night?: boolean
 
 type Bg = 'seaside' | 'study' | 'night' | 'police' | 'dawn';
 
-/** An ending background: the illustration (the study dimmed), or the code-drawn scene if it fails to load. */
-export function SceneBg({ bg }: { bg: Bg }) {
+/** An ending background: the illustration (the study dimmed), or the code-drawn scene if it fails to load. EP.2's scenes
+ *  are `m-<picture>`: its room pictures under public/puzzle-mansion/bg. */
+export function SceneBg({ bg }: { bg: Bg | `m-${string}` }) {
+  if (bg.startsWith('m-')) {
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
+    return <div className="h-full w-full bg-[#15110d]"><img src={`/puzzle-mansion/bg/${bg.slice(2)}.webp`} alt="" className="h-full w-full object-cover" style={{ filter: 'brightness(.62)' }} /></div>;
+  }
+  return <Ep1SceneBg bg={bg as Bg} />;
+}
+
+function Ep1SceneBg({ bg }: { bg: Bg }) {
   return <div className="h-full w-full bg-[#140f0b]"><Pic src={SCENE[bg]} eager fallback={<SceneBgSvg bg={bg} />} className="h-full w-full object-cover" style={bg === 'study' ? { filter: 'brightness(.55)' } : undefined} /></div>;
 }
 

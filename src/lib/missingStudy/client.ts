@@ -129,6 +129,9 @@ export const msEvent = (run: string, event: string, late: boolean) => call<Event
 /** 타임라인: uncover a deduction's conclusion for one 돋보기 (1 피스 when out). clue null only reads what is uncovered. */
 export type PeekResult = { ok: boolean; error?: 'run' | 'done' | 'card' | 'tokens' | 'signin' | 'funds'; peeks: string[]; tokens: number; pieces?: number | null };
 export const msPeek = (run: string, clue: string | null, pay: 'token' | 'piece' = 'token') => call<PeekResult>('ms_peek', { p_run: run, p_clue: clue, p_pay: pay });
+/** The 신고 of a later episode (EP.2): answers and evidence per field; the server judges them by rules (ms_report2). */
+export const msReport2 = (run: string, answers: Record<string, string>, evidence: Record<string, string[]>) =>
+  call<MsResult>('ms_report2', { p_run: run, p_answers: answers, p_evidence: evidence });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
 export const msTrueRanking = (episode: string, limit = 50, board: TrueBoard = 'first') => call<TrueRankRow[]>('ms_true_ranking', { p_episode: episode, p_limit: limit, p_board: board });
 export const msRecords = (episode: string) => call<MsRecords>('ms_records', { p_episode: episode });
@@ -156,6 +159,15 @@ export type LocalSave = {
   draft?: Partial<ReportAnswers> & { evidence?: Evidence };
   /** Statement lines the player has seen on a 진술 screen (new ones get a badge on the suspect board). */
   heard?: string[];
+  // ── EP.2's evidence box ──
+  /** ★ 핵심 cards. */
+  stars?: string[];
+  /** Card pairs already tried in the combine slots ("a+b", sorted). */
+  tried?: string[];
+  /** The act each card was collected in (막별 view). */
+  acts?: Record<string, number>;
+  /** The report's picks while the player is still choosing (field → option, field → cards). */
+  draft2?: { answers: Record<string, string>; evidence: Record<string, string[]> };
 };
 
 /** One save per episode (EP.1's key is the one it always had). */

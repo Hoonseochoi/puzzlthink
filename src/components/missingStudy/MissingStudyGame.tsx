@@ -356,7 +356,7 @@ export default function MissingStudyGame() {
   const wallet = useWallet(!!user && !!st?.member);
   const decisive = !!st?.deductions.some((c) => c.id === DECISIVE);
   const hintTargets = useMemo<HintTarget[]>(() => {
-    const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r))).sort((a, b) => Number(!!a.optional) - Number(!!b.optional)).map((l) => l.id as HintTarget);
+    const open = EPISODE.locks.filter((l) => !solved.has(l.id) && l.requires.every((r) => solved.has(r as LockId))).sort((a, b) => Number(!!a.optional) - Number(!!b.optional)).map((l) => l.id as HintTarget);
     if (solved.has('forgery') && !decisive) open.unshift('decisive');
     if (st?.statements?.length) open.push('testimony');
     return solved.has('phone') ? [...open, 'report'] : open;

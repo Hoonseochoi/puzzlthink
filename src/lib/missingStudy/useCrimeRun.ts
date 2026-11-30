@@ -93,6 +93,14 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     return () => window.clearInterval(t);
   }, [st?.run, st?.finished]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  /** Read the run again (after a move the screen did not apply itself). */
+  const refresh = useCallback(async () => {
+    const cur = stRef.current;
+    if (!cur) return;
+    const { data } = await msState(cur.run);
+    if (data) { setSt(data); syncedAt.current = Date.now(); }
+  }, []);
+
   const tryLock = useCallback(async (lock: LockId, code: string): Promise<{ fb: LockFeedback; error?: string }> => {
     const cur = stRef.current;
     if (!cur) return { fb: 'idle' };
@@ -105,8 +113,10 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     const reveal = data.reveal ?? {};
     setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
     if (!data.again) { collect(reveal.grant ?? []); onReveal.current?.(lock, reveal); }
+    // a solved lock can open statements, sealed cards and the culprit's moves: read the run again
+    void refresh();
     return { fb: 'open' };
-  }, [collect]);
+  }, [collect, refresh]);
 
   const buyHint = useCallback(async (target: HintTarget, tier: number, pay: 'token' | 'piece'): Promise<string | null> => {
     const cur = stRef.current;
@@ -128,5 +138,5 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     return true;
   }, [episode, setSave, take]);
 
-  return { st, save, setSave, error, locked, askResume, setAskResume, clockMs, collect, tryLock, buyHint, restart, member: !!user };
+  return { st, patch: setSt, refresh, save, setSave, error, locked, askResume, setAskResume, clockMs, collect, tryLock, buyHint, restart, member: !!user };
 }

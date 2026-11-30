@@ -1,28 +1,38 @@
 "use client";
 
 // 「퍼즐 저택 살인사건」 — 퍼즐 크라임 EP.2, PUZZLTHINK ORIGINAL. The house of puzzles: the invitation → the front door
-// (code) → the house, opened act by act (three acts; their titles come from the server), the evidence box, the
-// report at noon. The server (ms_* RPCs, episode 'ep2') checks every code and sends what each lock reveals; this file
-// draws the screens on top of the shared run (lib/missingStudy/useCrimeRun) and the shared pieces of
-// components/missingStudy (cards, hints, locks), inside <EpisodeProvider episode={EPISODE2}>.
-// Built in phases behind its own door (ms_episode_cfg 'ep2'): phase 1 is the invitation, the front door and the map.
-import { useCallback, useMemo, useState } from 'react';
-import { ArrowLeft, Archive, Clock, KeyRound, Lightbulb, Lock, Mail, RotateCcw, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
+// (code) → the house, room by room and act by act (three acts; their titles come with the cards that open them), the
+// evidence box (증거함 · 관계도 · 수첩), the people's statements, the culprit's moves, the report at noon → one of seven
+// endings and its 「그 후」. The server (ms_* RPCs, episode 'ep2') checks every code, every place looked at, every card
+// held up and every combination, and sends what each opens; this file draws the screens on top of the shared run
+// (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
-import type { Clue, HintTarget, Room } from '@/lib/missingStudy/types';
+import type { CharId, Clue, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { EPISODE2, LOCK2 } from '@/lib/missingStudy/episode2';
-import { clock } from '@/lib/missingStudy/client';
+import { type MsResult, clock, msCombine, msEvent, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
-import { isMuted, play, setMuted } from '@/lib/missingStudy/sfx';
-import { CodeLock, type LockFeedback } from '../missingStudy/Locks';
-import { LetterLine, ClueTile } from '../missingStudy/ClueCard';
-import { ClueViewer, HintSheet, Magnifiers } from '../missingStudy/Panels';
+import { buzz, isMuted, play, setMuted } from '@/lib/missingStudy/sfx';
+import { type LockFeedback } from '../missingStudy/Locks';
+import { NumberLock } from '../missingStudy/NumberLock';
+import { ClueTile, LetterLine } from '../missingStudy/ClueCard';
+import { ClueViewer, EndingPlayer, HintSheet, Magnifiers, MomentCutIn } from '../missingStudy/Panels';
+import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
+import { WatchMoment } from '../missingStudy/Watch';
+import { EvidenceBox, type BoxCard } from '../missingStudy/EvidenceBox';
+import { Report2, type Draft2 } from '../missingStudy/Report2';
+import { Timeline } from '../missingStudy/Timeline';
+import { Portrait } from '../missingStudy/Cast';
 import { MS_CSS } from '../missingStudy/motion';
 import { MANSION_ART } from './Cast';
+import { OwnersLock, PatternLock, StarPicture, TimeFix } from './Locks2';
 
 const INK = '#15110d', GOLD = '#d4b06a';
-type Screen = 'intro' | 'porch' | 'house';
+const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
+const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+type Sheet = { kind: 'lock'; id: LockId } | { kind: 'phones' } | { kind: 'phone'; who: 'son' | 'ahn' } | { kind: 'rules'; page?: number } | null;
 
 export default function MansionGame({ onExit }: { onExit: () => void }) {
   return <EpisodeProvider episode={EPISODE2}><Mansion onExit={onExit} /></EpisodeProvider>;
@@ -31,37 +41,144 @@ export default function MansionGame({ onExit }: { onExit: () => void }) {
 function Mansion({ onExit }: { onExit: () => void }) {
   const [toastText, setToast] = useState<{ key: number; text: string } | null>(null);
   const toast = useCallback((text: string) => setToast({ key: Date.now(), text }), []);
-  const run = useCrimeRun(EPISODE2.id, { onReveal: (_lock, r) => { if (r.toast) window.setTimeout(() => { toast(`${r.toast} · 돋보기 +1`); play('token'); }, 500); } });
+  const [moment, setMoment] = useState<string | null>(null);
+  const pendingOpen = useRef<string | null>(null);
+  const run = useCrimeRun(EPISODE2.id, {
+    onReveal: (lock, r) => {
+      const look = LOCK2[lock]?.kind === 'look';
+      if (r.toast) window.setTimeout(() => { toast(look ? r.toast! : `${r.toast} · 돋보기 +1`); play(look ? 'clue' : 'token'); }, look ? 0 : 500);
+      if (r.act?.title) window.setTimeout(() => setMoment(`${r.act!.no}막 · ${r.act!.title}`), 900);
+      const first = r.clues?.[0];
+      if (first) pendingOpen.current = first.id;
+    },
+  });
   const { st, save, setSave } = run;
   const wallet = useWallet(run.member && !!st?.member);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
+  const [room, setRoom] = useState<Room['id'] | null>(null);
+  const [sheet, setSheet] = useState<Sheet>(null);
   const [box, setBox] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
+  const [talk, setTalk] = useState<CharId | null>(null);
+  const [people, setPeople] = useState(false);
   const [hintFor, setHintFor] = useState<HintTarget | null>(null);
   const [hintBusy, setHintBusy] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  const [report, setReport] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [ending, setEnding] = useState<'play' | 'result' | null>(null);
+  const [shownWatch, setShownWatch] = useState<string | null>(null);
 
-  const inside = !!st?.solved.includes('door');
-  const screen: Screen = inside ? 'house' : save.letter ? 'porch' : 'intro';
-  // the cards this run can show: the public ones and whatever the server revealed
+  const solved = useMemo(() => new Set<string>(st?.solved ?? []), [st?.solved]);
+  const inside = solved.has('door');
+  // every card this run can show: public, revealed by a lock, a broken line, a caught move, or made by combining
   const registry = useMemo(() => {
     const m = new Map<string, Clue>();
     for (const c of EPISODE2.clues) m.set(c.id, c);
     for (const r of Object.values(st?.reveals ?? {})) for (const c of r?.clues ?? []) m.set(c.id, c);
+    for (const s of st?.statements ?? []) for (const l of s.lines) if (l.gives) m.set(l.gives.id, l.gives);
+    for (const w of st?.watch ?? []) if (w.card) m.set(w.card.id, w.card);
     for (const c of st?.deductions ?? []) m.set(c.id, c);
     return m;
-  }, [st?.reveals, st?.deductions]);
-  const cards = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
-  const act = EPISODE2.acts[0];
+  }, [st?.reveals, st?.statements, st?.watch, st?.deductions]);
+  const heldIds = useMemo(() => new Set(save.clues), [save.clues]);
+  const held = useCallback((id: string) => heldIds.has(id) || solved.has(id), [heldIds, solved]);
+  // the act: the highest act a held card or a solved lock opened
+  const act = useMemo(() => {
+    let best: { no: number; title?: string } = { no: 1 };
+    for (const r of Object.values(st?.reveals ?? {})) if (r?.act && r.act.no >= best.no) best = { no: r.act.no, title: r.act.title };
+    for (const id of save.clues) { const a = registry.get(id)?.act; if (a && a.no >= best.no) best = { no: a.no, title: a.title }; }
+    return best;
+  }, [st?.reveals, save.clues, registry]);
+  const { collect } = run;
+  // collect what the server has that this notebook does not (deductions, a broken line's card, a caught move's card)
+  useEffect(() => {
+    if (!st) return;
+    const got = [...(st.deductions ?? []).map((c) => c.id), ...(st.statements ?? []).flatMap((s) => s.lines.flatMap((l) => (l.broken && l.gives ? [l.gives.id] : []))), ...(st.watch ?? []).flatMap((w) => (w.done && w.card ? [w.card.id] : []))];
+    const add = got.filter((id) => !save.clues.includes(id));
+    if (add.length) collect(add);
+  }, [st, save.clues, collect]);
+  const openCard = useCallback((c: Clue) => {
+    play('flip'); setViewer(c);
+    setSave((p) => (p.fresh.includes(c.id) ? { ...p, fresh: p.fresh.filter((x) => x !== c.id) } : p));
+    if (c.moment && !(save.heard ?? []).includes(`m:${c.id}`)) { setSave((p) => ({ ...p, heard: [...(p.heard ?? []), `m:${c.id}`] })); window.setTimeout(() => setMoment(c.moment!), 600); }
+  }, [setSave, save.heard]);
+  // the act each new card came in (막별 view), and the card a look just revealed
+  useEffect(() => {
+    const missing = save.clues.filter((id) => !save.acts?.[id]);
+    if (missing.length) setSave((p) => ({ ...p, acts: { ...(p.acts ?? {}), ...Object.fromEntries(missing.map((id) => [id, act.no])) } }));
+    if (pendingOpen.current && save.clues.includes(pendingOpen.current)) { const c = registry.get(pendingOpen.current); pendingOpen.current = null; if (c) window.setTimeout(() => openCard(c), 350); }
+  }, [save.clues]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the story clock: 09:00 → noon with the investigation (never a fail)
+  const storyMin = 9 * 60 + Math.min(175, 2 * (st?.solved.length ?? 0) + 6 * (st?.broken?.length ?? 0) + 5 * (st?.deductions.length ?? 0) + 6 * (st?.events?.length ?? 0));
 
-  const readLetter = () => { play('flip'); setSave((p) => ({ ...p, letter: true, clues: p.clues.includes('invite') ? p.clues : ['invite', ...p.clues], fresh: p.clues.includes('invite') ? p.fresh : [...p.fresh, 'invite'] })); };
-  const tryDoor = async (code: string): Promise<LockFeedback> => {
-    const r = await run.tryLock('door', code);
+  const readLetter = () => { play('flip'); setSave((p) => ({ ...p, letter: true })); };
+  const tryLock = async (lock: LockId, code: string): Promise<LockFeedback> => {
+    const r = await run.tryLock(lock, code);
     if (r.error) toast(r.error);
+    if (r.fb === 'open' && LOCK2[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? (lock === 'phonebox' ? { kind: 'phones' } : lock === 'son-phone' ? { kind: 'phone', who: 'son' } : null) : s)), 1200);
     return r.fb;
   };
-  const openCard = (c: Clue) => { play('flip'); setViewer(c); setSave((p) => (p.fresh.includes(c.id) ? { ...p, fresh: p.fresh.filter((x) => x !== c.id) } : p)); };
+  const look = async (lock: LockId) => {
+    if (solved.has(lock)) { const c = st?.reveals[lock]?.clues?.[0]; if (c) openCard(registry.get(c.id) ?? c); else play('tap'); return; }
+    const fb = await tryLock(lock, '');
+    if (fb !== 'open') toast('아직 볼 수 없다');
+  };
+  const enterRoom = (r: Room) => {
+    play('whoosh'); setRoom(r.id);
+    if (r.id === 'stairs' && !solved.has('look-stairs')) void run.tryLock('look-stairs', '');
+  };
+  const spotTap = (lock: LockId) => {
+    const spec = LOCK2[lock];
+    if (!spec) return;
+    if (spec.kind === 'look') { void look(lock); return; }
+    play('tap');
+    if (lock === 'phonebox' && solved.has('phonebox')) setSheet({ kind: 'phones' });
+    else if (solved.has(lock)) { const c = st?.reveals[lock]?.clues?.[0]; if (c) openCard(registry.get(c.id) ?? c); }
+    else setSheet({ kind: 'lock', id: lock });
+  };
+
+  // ── statements: a held card against a line (server-checked) ──────────────────────────────────────────────────────
+  const present = async (line: string, card: string): Promise<PresentOutcome> => {
+    if (!st) return { status: 'none' };
+    const { data } = await msPresent(st.run, line, card);
+    if (!data) return { status: 'none' };
+    if (data.error === 'slow') return { status: 'slow' };
+    if (!data.ok) { run.patch((p) => (p ? { ...p, penalty_ms: data.penalty_ms ?? p.penalty_ms } : p)); return { status: 'wrong', brush: data.brush ?? '…' }; }
+    if (data.gives) collect([data.gives.id]);
+    void run.refresh();
+    return { status: 'broken', react: data.react!, gives: data.gives ?? null };
+  };
+  // ── the culprit's moves ─────────────────────────────────────────────────────────────────────────────────────────
+  const watchNow: WatchView | undefined = (st?.watch ?? []).find((w) => !w.done);
+  useEffect(() => {
+    if (watchNow && !shownWatch && !sheet && !report && !talk && inside) { const t = window.setTimeout(() => setShownWatch(watchNow.id), 900); return () => window.clearTimeout(t); }
+  }, [watchNow?.id, shownWatch, sheet, report, talk, inside]); // eslint-disable-line react-hooks/exhaustive-deps
+  const catchMove = async (late: boolean) => {
+    if (!st || !shownWatch) return;
+    const { data } = await msEvent(st.run, shownWatch, late);
+    setShownWatch(null);
+    if (data?.card) { collect([data.card.id]); pendingOpen.current = data.card.id; }
+    void run.refresh();
+  };
+  // ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────
+  const combine = async (a: string, b: string): Promise<'made' | 'again' | 'none' | 'slow'> => {
+    if (!st) return 'none';
+    const { data } = await msCombine(st.run, a, b);
+    const key = [a, b].sort().join('+');
+    if (!data || data.error === 'slow') return 'slow';
+    if (!data.ok) { setSave((p) => ({ ...p, tried: [...new Set([...(p.tried ?? []), key])] })); play('wrong'); buzz([40, 30, 40]); void run.refresh(); return 'none'; }
+    if (data.card) { const card = data.card; collect([card.id]); play('stamp'); window.setTimeout(() => { setBox(false); openCard(card); }, 400); }
+    void run.refresh();
+    return data.again ? 'again' : 'made';
+  };
+  // ── hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
+  const openTargets: HintTarget[] = useMemo(() => {
+    if (!inside) return ['door'];
+    const codes = EPISODE2.locks.filter((l) => l.kind !== 'look' && !solved.has(l.id) && l.requires.every((r) => held(r))).map((l) => l.id as HintTarget);
+    return [...codes, ...(st?.statements?.length ? ['testimony' as HintTarget] : []), 'report'];
+  }, [inside, solved, st?.statements, held]);
   const buyHint = async (tier: number, pay: 'token' | 'piece') => {
     if (!hintFor) return;
     setHintBusy(true); setHintError(null);
@@ -69,68 +186,115 @@ function Mansion({ onExit }: { onExit: () => void }) {
     setHintBusy(false);
     if (err) setHintError(err); else play('clue');
   };
-  const openTargets: HintTarget[] = inside ? [] : ['door'];
+  // ── the report ──────────────────────────────────────────────────────────────────────────────────────────────────
+  const draft: Draft2 = save.draft2 ?? { answers: {}, evidence: {} };
+  const submitReport = async () => {
+    if (!st) return;
+    setReportBusy(true);
+    const { data, error } = await msReport2(st.run, draft.answers, draft.evidence);
+    setReportBusy(false);
+    if (!data || (data as unknown as { error?: string }).error) { toast(error === 'locked' ? '아직 신고할 수 없어요' : '다시 시도해 주세요'); return; }
+    run.patch((p) => (p ? { ...p, finished: true, result: data } : p));
+    setReport(false); setEnding('play'); play('stamp');
+  };
+  // a run already finished (a reload): straight to its result
+  const endingNow = ending ?? (st?.finished ? 'result' : null);
 
-  if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 준비 중이에요. 문이 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
+  const cards: Clue[] = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
+  const boxCards: BoxCard[] = cards.map((c, i) => ({ clue: c, no: i + 1, act: save.acts?.[c.id] ?? 1 }));
+  const words = cards.filter((c) => c.id.startsWith('words-'));
+  const sheets = (st?.statements ?? []) as StatementView[];
+  const heard = save.heard ?? [];
+  const newLines = (s: StatementView) => s.lines.filter((l) => !heard.includes(l.id)).length;
+
+  if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 지금 후원자에게 먼저 열려 있어요. 모두에게 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
 
+  const current = room ? EPISODE2.rooms.find((r) => r.id === room)! : null;
+  const result = (st?.result ?? null) as MsResult | null;
+
   return (
-    <Shell bg={screen === 'house' ? 'hall' : 'intro'}>
-      {/* top bar: the act, the story clock, magnifiers, play time */}
+    <Shell bg={current?.bg ?? (inside ? 'hall' : 'intro')}>
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" onClick={onExit} aria-label="나가기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
+        <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else onExit(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>PUZZLE CRIME · EP.2</p>
-          <p className="truncate text-[14px] font-black">{inside ? (act.title ? `${act.no}막 · ${act.title}` : `${act.no}막`) : '퍼즐 저택 살인사건'}</p>
+          <p className="truncate text-[14px] font-black">{!inside ? '퍼즐 저택 살인사건' : act.title ? `${act.no}막 · ${act.title}` : `${act.no}막`}</p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{EPISODE2.clock.start}</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
         {st && <Magnifiers n={st.tokens} />}
-        {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[380px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
+        {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[400px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
       </header>
 
       <main className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-28">
         {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">저택으로 가는 길…</p>
-          : screen === 'intro' ? <Invitation onRead={readLetter} />
-          : screen === 'porch' ? <Porch onSubmit={tryDoor} wrongs={st.wrongs.door ?? 0} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(registry.get('invite')!)} />
-          : <HouseMap act={act.no} onRoom={(r) => { play('tap'); toast(r.key ? `${r.name} · 잠겨 있다` : `${r.name} · 조사는 곧 열려요`); }} />}
+          : !inside && !save.letter ? <Invitation onRead={readLetter} />
+          : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(EPISODE2.clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
+          : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} />
+          : <HouseMap act={act.no} held={held} onRoom={enterRoom} />}
       </main>
 
-      {/* bottom: the evidence box, a hint, the menu */}
-      {st && <nav className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-[linear-gradient(180deg,transparent,rgba(10,8,6,.92)_40%)] px-4 pb-[max(env(safe-area-inset-bottom),12px)] pt-6">
-        <button type="button" onClick={() => { play('tap'); setBox(true); }} className="ms-press relative inline-flex flex-1 items-center justify-center gap-2 rounded-2xl py-3.5 text-[14px] font-black text-[#1d160f] sm:flex-none sm:px-8" style={{ background: GOLD }}>
+      {st && inside && <nav className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-[linear-gradient(180deg,transparent,rgba(10,8,6,.92)_40%)] px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-6">
+        <button type="button" onClick={() => { play('tap'); setBox(true); }} className="ms-press relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3.5 text-[14px] font-black text-[#1d160f] sm:flex-none sm:px-7" style={{ background: GOLD }}>
           <Archive size={17} />증거함 <span className="rounded-full bg-black/15 px-2 text-[12px]">{cards.length}</span>
           {save.fresh.length > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#e5483e] ring-2 ring-[#15110d]" />}
         </button>
-        <button type="button" onClick={() => { setHintError(null); setHintFor(openTargets[0] ?? 'door'); }} disabled={!openTargets.length} aria-label="힌트" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 disabled:opacity-35"><Lightbulb size={19} className="text-[#ffd56a]" /></button>
-        <button type="button" onClick={() => { const m = !muted; setMuted(m); setMute(m); }} aria-label={muted ? '소리 켜기' : '소리 끄기'} className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
-        <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12"><RotateCcw size={17} /></button>
+        <button type="button" onClick={() => { play('tap'); setPeople(true); }} aria-label="사람들" className="ms-press relative grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12"><MessageCircle size={19} />{sheets.some((s) => newLines(s) > 0) && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#e5483e] ring-2 ring-[#15110d]" />}</button>
+        <button type="button" onClick={() => { setHintError(null); setHintFor(openTargets[0]); }} aria-label="힌트" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12"><Lightbulb size={19} className="text-[#ffd56a]" /></button>
+        <button type="button" onClick={() => { play('tap'); setReport(true); }} aria-label="신고" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-[#b8292c] ring-1 ring-white/12"><Gavel size={18} /></button>
+        <button type="button" onClick={() => { const m = !muted; setMuted(m); setMute(m); }} aria-label={muted ? '소리 켜기' : '소리 끄기'} className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
+        <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid"><RotateCcw size={17} /></button>
       </nav>}
 
-      {box && <EvidenceBox cards={cards} fresh={save.fresh} onOpen={openCard} onClose={() => setBox(false)} />}
-      {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} titleOf={(id) => registry.get(id)?.title ?? id}
-        onPin={(who) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} onClose={() => setViewer(null)} />}
-      {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={openTargets.length ? openTargets : [hintFor]} texts={st.hints[hintFor] ?? []}
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? (sheet.who === 'son' ? '도련님 폰' : '가정부 폴더폰') : '회장의 퍼즐 수첩'}>
+        {sheet.kind === 'lock' && (() => {
+          const spec = LOCK2[sheet.id];
+          const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(sheet.id))?.page;
+          const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
+          if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+          if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
+          return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(sheet.id, c)} onRules={onRules} />;
+        })()}
+        {sheet.kind === 'phones' && <PhoneBox solved={solved} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
+        {sheet.kind === 'phone' && <PhoneScreen cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)} fresh={save.fresh} onCard={openCard} />}
+        {sheet.kind === 'rules' && <Rulebook focus={sheet.page} />}
+      </SheetFrame>}
+
+      {box && <EvidenceBox cards={boxCards} fresh={save.fresh} people={EPISODE2.characters.filter((c) => c.id !== 'lee')} files={save.pins} stars={save.stars ?? []} tried={save.tried ?? []} sealed={st?.sealed ?? []} words={words}
+        rules={<Rulebook />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
+        onOpen={openCard} onStar={(id) => setSave((p) => ({ ...p, stars: (p.stars ?? []).includes(id) ? (p.stars ?? []).filter((x) => x !== id) : [...(p.stars ?? []), id] }))}
+        onCombine={combine} onReport={() => { setBox(false); setReport(true); }} onClose={() => setBox(false)} />}
+
+      {people && <div className="fixed inset-0 z-[91] flex items-end justify-center bg-black/70" onClick={() => setPeople(false)}>
+        <div className="ms-sheet w-full max-w-[520px] rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+          <p className="text-[16px] font-black">사람들의 진술</p>
+          <p className="mt-0.5 text-[12px] font-bold text-white/55">진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다. 틀리면 10초.</p>
+          <div className="mt-3 grid gap-2">{EPISODE2.characters.filter((c) => c.suspect).map((c) => {
+            const s = sheets.find((x) => x.who === c.id);
+            return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setPeople(false); setTalk(c.id); }} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-2.5 text-left ring-1 ring-white/10 disabled:opacity-40">
+              <span className="overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${c.color}` }}><Portrait id={c.id} size={44} /></span>
+              <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}</span></span>
+              {s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">새 진술</span>}
+              {s && <ChevronRight size={16} className="text-white/40" />}
+            </button>;
+          })}</div>
+        </div>
+      </div>}
+      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} /> : null; })()}
+
+      {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
+      {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
+      {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding('result')} />}
+      {endingNow === 'result' && result && <ResultView result={result} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={onExit} />}
+
+      {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={viewer.file ?? save.pins[viewer.id]} titleOf={(id) => registry.get(id)?.title ?? id}
+        onPin={(who) => { if (viewer.file) return; setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; }); }} onClose={() => setViewer(null)} />}
+      {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={openTargets.includes(hintFor) ? openTargets : [hintFor, ...openTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => setHintFor(null)} />}
-      {confirmRestart && <div className="fixed inset-0 z-[97] grid place-items-center bg-black/70 p-6" onClick={() => setConfirmRestart(false)}>
-        <div className="ms-zoom-in w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-          <p className="text-[16px] font-black">처음부터 다시 할까요?</p>
-          <p className="mt-1.5 text-[12.5px] font-bold text-white/55">지금까지 연 자물쇠와 모은 카드가 사라져요.</p>
-          <div className="mt-4 flex gap-2">
-            <button type="button" onClick={() => setConfirmRestart(false)} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">계속하기</button>
-            <button type="button" onClick={async () => { setConfirmRestart(false); if (await run.restart()) { play('whoosh'); toast('새 수사를 시작했어요'); } }} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>처음부터</button>
-          </div>
-        </div>
-      </div>}
-      {run.askResume && st && <div className="fixed inset-0 z-[97] grid place-items-center bg-black/70 p-6">
-        <div className="ms-zoom-in w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
-          <p className="text-[16px] font-black">이어서 수사할까요?</p>
-          <p className="mt-1.5 text-[12.5px] font-bold text-white/55">자물쇠 {st.solved.length}개 · 카드 {cards.length}장 · {clock(st.active_ms + st.penalty_ms)}</p>
-          <div className="mt-4 flex gap-2">
-            <button type="button" onClick={async () => { if (await run.restart()) play('whoosh'); }} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">처음부터</button>
-            <button type="button" onClick={() => { run.setAskResume(false); play('tap'); }} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>이어하기</button>
-          </div>
-        </div>
-      </div>}
+      {moment && <MomentCutIn text={moment} onClose={() => setMoment(null)} />}
+      {confirmRestart && <Confirm title="처음부터 다시 할까요?" body="지금까지 연 자물쇠와 모은 카드가 사라져요." no="계속하기" yes="처음부터" onNo={() => setConfirmRestart(false)} onYes={async () => { setConfirmRestart(false); if (await run.restart()) { setRoom(null); play('whoosh'); toast('새 수사를 시작했어요'); } }} />}
+      {run.askResume && st && !st.finished && <Confirm title="이어서 수사할까요?" body={`자물쇠 ${st.solved.length}개 · 카드 ${cards.length}장 · ${clock(st.active_ms + st.penalty_ms)}`} no="처음부터" yes="이어하기" onNo={async () => { if (await run.restart()) play('whoosh'); }} onYes={() => { run.setAskResume(false); play('tap'); }} />}
       {toastText && <div key={toastText.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),64px)] z-[120] flex justify-center px-4" onAnimationEnd={() => setToast(null)}>
         <p className="rounded-full bg-[#f6efe2] px-4 py-2.5 text-[13px] font-black text-[#1d160f] shadow-[0_10px_30px_rgba(0,0,0,.5)]">{toastText.text}</p>
       </div>}
@@ -164,7 +328,29 @@ function Notice({ title, body }: { title: string; body: string }) {
   return <div className="m-auto max-w-[340px] p-6 text-center"><Lock className="mx-auto" style={{ color: GOLD }} /><p className="mt-3 text-[17px] font-black">{title}</p><p className="mt-2 text-[13px] font-bold leading-6 text-white/60">{body}</p></div>;
 }
 
-// ── 1. The invitation ──────────────────────────────────────────────────────────────────────────────────────────────
+function Confirm({ title, body, no, yes, onNo, onYes }: { title: string; body: string; no: string; yes: string; onNo: () => void; onYes: () => void }) {
+  return <div className="fixed inset-0 z-[97] grid place-items-center bg-black/70 p-6">
+    <div className="ms-zoom-in w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+      <p className="text-[16px] font-black">{title}</p>
+      <p className="mt-1.5 text-[12.5px] font-bold text-white/55">{body}</p>
+      <div className="mt-4 flex gap-2">
+        <button type="button" onClick={onNo} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">{no}</button>
+        <button type="button" onClick={onYes} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>{yes}</button>
+      </div>
+    </div>
+  </div>;
+}
+
+function SheetFrame({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+  return <div className="fixed inset-0 z-[88] flex items-end justify-center bg-black/70" onClick={onClose}>
+    <div className="ms-sheet max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+      <div className="mb-3 flex items-center justify-between"><p className="text-[16px] font-black">{title}</p><button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button></div>
+      {children}
+    </div>
+  </div>;
+}
+
+// ── The invitation and the front door ──────────────────────────────────────────────────────────────────────────────
 function Invitation({ onRead }: { onRead: () => void }) {
   const [open, setOpen] = useState(false);
   const L = EPISODE2.letter;
@@ -193,42 +379,42 @@ function Invitation({ onRead }: { onRead: () => void }) {
   );
 }
 
-// ── 2. The front door ──────────────────────────────────────────────────────────────────────────────────────────────
-function Porch({ onSubmit, wrongs, onHint, onLetter }: { onSubmit: (code: string) => Promise<LockFeedback>; wrongs: number; onHint: () => void; onLetter: () => void }) {
+function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: string) => Promise<LockFeedback>; run: string; onHint: () => void; onLetter: () => void; onRules: () => void }) {
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 py-6">
       <div className="ms-fade relative w-full max-w-[380px] overflow-hidden rounded-[22px] p-4 ring-1 ring-white/10" style={{ background: 'linear-gradient(180deg,#3a2c20,#1e1712)' }}>
         <p className="text-[11px] font-black tracking-[0.2em]" style={{ color: GOLD }}>현관 · 퍼즐 자물쇠</p>
         <p className="mt-1.5 text-[13px] font-bold leading-6 text-white/70">묵직한 참나무 문에 회장이 만든 네 칸짜리 퍼즐 자물쇠가 달려 있다. 문 옆 머릿돌에는 눈이 소복이 쌓였다.</p>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           <button type="button" onClick={onLetter} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Mail size={13} />초대장 다시 보기</button>
           <button type="button" onClick={onHint} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Lightbulb size={13} className="text-[#ffd56a]" />힌트 ① 무료</button>
         </div>
       </div>
-      <div className="w-full max-w-[380px]"><CodeLock spec={LOCK2.door} wrongs={wrongs} onSubmit={onSubmit} /></div>
+      <div className="w-full max-w-[380px]"><NumberLock spec={LOCK2.door} run={run} onSubmit={onSubmit} onRules={onRules} /></div>
     </div>
   );
 }
 
-// ── 3. The house ───────────────────────────────────────────────────────────────────────────────────────────────────
-const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
-
-function HouseMap({ act, onRoom }: { act: number; onRoom: (r: Room) => void }) {
+// ── The house and its rooms ───────────────────────────────────────────────────────────────────────────────────────
+function HouseMap({ act, held, onRoom }: { act: number; held: (id: string) => boolean; onRoom: (r: Room) => void }) {
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
-      <p className="ms-fade text-[12.5px] font-bold leading-6 text-white/65">현관 너머로 괘종시계 소리가 들린다. 정오에 제설차와 함께 경찰이 온다. 그 전에, 이 집에서 무슨 일이 있었는지 밝혀야 한다.</p>
+      <p className="ms-fade text-[12.5px] font-bold leading-6 text-white/65">정오에 제설차와 함께 경찰이 온다. 그 전에, 이 집에서 무슨 일이 있었는지 밝혀야 한다.</p>
       {FLOORS.map(({ floor, label }) => (
         <section key={floor} className="mt-4">
           <p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">{label}</p>
           <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
             {EPISODE2.rooms.filter((r) => r.floor === floor).map((r) => {
               const later = r.act > act;
+              const locked = !!r.key && !held(r.key);
               return (
                 <button key={r.id} type="button" disabled={later} onClick={() => onRoom(r)}
-                  className={`ms-press relative flex min-h-[74px] flex-col justify-between rounded-2xl p-3 text-left ring-1 ${later ? 'bg-white/[.03] text-white/30 ring-white/8' : 'bg-white/[.07] ring-white/15'}`}>
-                  <span className="text-[13.5px] font-black leading-tight">{later ? '???' : r.name}</span>
-                  <span className="flex items-center gap-1 text-[10.5px] font-bold text-white/45">
-                    {later ? <><Lock size={11} />{r.act}막</> : r.key ? <><KeyRound size={11} style={{ color: GOLD }} />{r.peek ? '문틈으로만' : '잠김'}</> : '살펴보기'}
+                  className={`ms-press relative flex min-h-[74px] flex-col justify-between overflow-hidden rounded-2xl p-3 text-left ring-1 ${later ? 'bg-white/[.03] text-white/30 ring-white/8' : 'bg-white/[.07] ring-white/15'}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
+                  {!later && r.bg && <img src={`${MANSION_ART}/bg/${r.bg}.webp`} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20" />}
+                  <span className="relative text-[13.5px] font-black leading-tight">{later ? '???' : r.name}</span>
+                  <span className="relative flex items-center gap-1 text-[10.5px] font-bold text-white/55">
+                    {later ? <><Lock size={11} />{r.act}막</> : locked ? <><KeyRound size={11} style={{ color: GOLD }} />{r.peek ? '문틈으로만' : '잠김'}</> : '살펴보기'}
                   </span>
                 </button>
               );
@@ -240,19 +426,94 @@ function HouseMap({ act, onRoom }: { act: number; onRoom: (r: Room) => void }) {
   );
 }
 
-// ── The evidence box (phase 1: one list; the three tabs and the filing come in phase 2) ─────────────────────────────
-function EvidenceBox({ cards, fresh, onOpen, onClose }: { cards: Clue[]; fresh: string[]; onOpen: (c: Clue) => void; onClose: () => void }) {
+function RoomView({ room, held, solved, onSpot }: { room: Room; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void }) {
+  const locked = !!room.key && !held(room.key);
+  const spots = (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70" onClick={onClose}>
-      <div className="ms-sheet max-h-[86dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between">
-          <p className="flex items-center gap-1.5 text-[17px] font-black"><Archive size={18} style={{ color: GOLD }} />증거함</p>
-          <button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button>
-        </div>
-        {cards.length ? <div className="mt-3 grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">{cards.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} onOpen={() => onOpen(c)} />)}</div>
-          : <p className="mt-8 text-center text-[13px] font-bold text-white/45">아직 모은 증거가 없어요.</p>}
+    <div className="mx-auto w-full max-w-[520px] py-3">
+      <div className="ms-fade relative overflow-hidden rounded-[22px] ring-1 ring-white/10">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
+        {room.bg && <img src={`${MANSION_ART}/bg/${room.bg}.webp`} alt="" className="h-[220px] w-full object-cover sm:h-[280px]" />}
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(21,17,13,0)_45%,#15110d)]" />
+        <p className="absolute bottom-3 left-4 text-[20px] font-black">{room.name}</p>
+      </div>
+      <p className="mt-3 text-[13px] font-bold leading-6 text-white/70">{locked ? '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.' : room.line ?? ''}</p>
+      <div className="mt-3 grid gap-2">
+        {spots.map((s) => {
+          const done = solved.has(s.lock);
+          const code = LOCK2[s.lock]?.kind !== 'look';
+          return <button key={s.id} type="button" onClick={() => onSpot(s.lock)} className={`ms-press flex items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ${done ? 'bg-white/[.04] ring-white/10' : 'bg-white/[.08] ring-[#d4b06a]/35'}`}>
+            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${done ? 'bg-[#1f7a4d]/40 text-[#8ff0c0]' : code ? 'bg-[#d4b06a]/20 text-[#ffe29a]' : 'bg-white/10 text-white/80'}`}>{done ? <Check size={16} /> : code ? <Lock size={15} /> : <span className="text-[15px]">?</span>}</span>
+            <span className="min-w-0 flex-1"><b className="block text-[14px]">{s.label}</b><span className="block text-[11.5px] font-bold text-white/50">{done ? '살펴봤다 · 다시 보기' : code ? LOCK2[s.lock]?.prompt : '살펴보기'}</span></span>
+            <ChevronRight size={16} className="text-white/35" />
+          </button>;
+        })}
+        {!locked && !spots.length && <p className="rounded-2xl bg-white/[.04] p-3.5 text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 곳이 없다.</p>}
       </div>
     </div>
   );
 }
 
+// ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
+function PhoneBox({ solved, cards, onPhone, onLock, onCard }: { solved: Set<string>; cards: Map<string, Clue>; onPhone: (who: 'son' | 'ahn') => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
+  const doors = EPISODE2.phonebox;
+  const row = (slot: number, title: string, sub: string, onTap: (() => void) | null, icon: React.ReactNode) => (
+    <button key={slot} type="button" disabled={!onTap} onClick={() => onTap?.()} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-3 text-left ring-1 ring-white/10 disabled:opacity-60">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#3b2716] text-[20px] ring-1 ring-[#6b4a2a]">{icon}</span>
+      <span className="min-w-0 flex-1"><b className="block text-[13.5px]">{slot}번 칸 · {title}</b><span className="block truncate text-[11.5px] font-bold text-white/50">{sub}</span></span>
+      {onTap && <ChevronRight size={16} className="text-white/35" />}
+    </button>
+  );
+  const tour = cards.get('tour-2');
+  return <div className="grid gap-2">
+    {row(1, '회장 폰', '잠금 화면에 카드 아홉 장이 깔려 있다 · 아직 풀 수 없다', null, doors[0].icon)}
+    {row(2, '비어 있다', '안가정부: "변호사님이 아침에 신고하신다고 꺼내 가셨어요."', null, doors[1].icon)}
+    {row(3, '박비서 폰', '여섯 자리 잠금 · 아직 단서가 없다', null, doors[2].icon)}
+    {row(4, '도련님 폰', solved.has('son-phone') ? '열림' : '패턴 잠금', () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), <StarPicture path={EPISODE2.starPattern} size={30} />)}
+    {row(5, '가정부 폴더폰', '잠금 없음', () => onPhone('ahn'), doors[4].icon)}
+    {row(6, '손님 칸', tour ? tour.title : '', tour ? () => onCard(tour) : null, doors[5].icon)}
+  </div>;
+}
+
+function PhoneScreen({ cards, fresh, onCard }: { cards: Clue[]; fresh: string[]; onCard: (c: Clue) => void }) {
+  return <div className="rounded-[26px] bg-[#0f1216] p-3 ring-1 ring-white/10">
+    <p className="mb-2 flex items-center gap-1.5 text-[11px] font-black text-white/50"><Smartphone size={12} />09:00</p>
+    <div className="grid grid-cols-2 gap-2">{cards.map((c, i) => <ClueTile key={c.id} clue={c} no={i + 1} fresh={fresh.includes(c.id)} onOpen={() => onCard(c)} />)}</div>
+  </div>;
+}
+
+// ── 「회장의 퍼즐 수첩」 ──────────────────────────────────────────────────────────────────────────────────────────────
+function Rulebook({ focus }: { focus?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (focus) ref.current?.querySelector(`[data-page="${focus}"]`)?.scrollIntoView({ block: 'start' }); }, [focus]);
+  return <div ref={ref} className="space-y-2">
+    {EPISODE2.rulebook.map((p) => (
+      <section key={p.page} data-page={p.page} className={`rounded-2xl bg-[#f6eedd] p-3.5 font-serif text-[#33271d] ${focus === p.page ? 'ring-2 ring-[#d4b06a]' : ''}`}>
+        <p className="flex items-baseline justify-between"><b className="text-[15px]">{p.title}</b><span className="font-mono text-[11px] font-bold text-[#7a6a54]">{p.page}쪽</span></p>
+        <p className="mt-1 text-[13px] font-bold">{p.goal}</p>
+        <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[12.5px] leading-6">{p.rules.map((r) => <li key={r}>{r}</li>)}</ul>
+        {p.mistake && <p className="mt-1.5 text-[12px] font-bold text-[#8a3a2a]">자주 하는 실수 · {p.mistake}</p>}
+        {p.note && <p className="mt-1.5 text-right text-[12px] italic text-[#5a4030]">— {p.note}</p>}
+      </section>
+    ))}
+  </div>;
+}
+
+// ── The result after the ending ───────────────────────────────────────────────────────────────────────────────────
+function ResultView({ result, onReplay, onExit }: { result: MsResult; onReplay: () => void; onExit: () => void }) {
+  return <div className="fixed inset-0 z-[93] grid place-items-center bg-[#15110d]/95 p-6">
+    <div className="ms-zoom-in w-full max-w-[360px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+      <p className="text-[11px] font-black tracking-[0.24em] text-[#d4b06a]">{result.script?.sub}</p>
+      <p className="mt-1 text-[24px] font-black">「{result.script?.title}」</p>
+      <div className="mt-4 grid grid-cols-2 gap-2 text-left">
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">점수</p><p className="font-mono text-[22px] font-black">{result.score}</p></div>
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">기록</p><p className="font-mono text-[22px] font-black">{clock(result.time_ms)}</p></div>
+      </div>
+      <p className="mt-3 text-[12.5px] font-bold leading-6 text-white/55">사건 해설과 엔딩 수집은 곧 열려요. 다른 결말도 있어요.</p>
+      <div className="mt-4 flex gap-2">
+        <button type="button" onClick={onExit} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">나가기</button>
+        <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 수사하기</button>
+      </div>
+    </div>
+  </div>;
+}
