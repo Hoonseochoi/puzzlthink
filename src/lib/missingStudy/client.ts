@@ -30,7 +30,8 @@ export type MsResult = {
 export type Grade = 'S' | 'A' | 'B' | 'C';
 /** What a run lacked for the next grade, worded by the browser (see GRADE_NEED in Panels). */
 export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75' | 'map80';
-export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[] };
+/** capped: the run used 증거 수사 건너뛰기, so its grade stops at B and there is no next grade (20271216900000). */
+export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[]; capped?: boolean };
 /** The five ending slots; an unseen one carries only its END label. */
 export type EndingSlot = { id: EndingId | null; sub: string; title: string | null; seen: boolean; bonus: boolean };
 export type MsCollection = { seen: number; total: number; slots: EndingSlot[] };

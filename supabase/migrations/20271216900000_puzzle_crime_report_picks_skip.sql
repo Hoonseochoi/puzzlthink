@@ -15,7 +15,8 @@
 --                           finished run ('done') and a member with no finished run of the episode yet ('first': the
 --                           첫 플레이 board stays clean). Idempotent: a second call adds nothing ('again'). dry = only
 --                           ask whether the skip is open (nothing changes). Tokens, hints, peeks and pieces untouched.
---   grade                   a skipped run is graded B at best (ms_runs_grade_trg): nothing was investigated.
+--   grade                   a skipped run is graded B at best inside ms_grade, so the stored grade, every board, the
+--                           result and the records agree; ms_grade says 'capped': true for it.
 --   icons                   a skipped TRUE END does not earn 「진실의 탐정」 (pc-true); nothing else changes
 --                           (grade icons only ever come from the member's first run, which cannot be skipped).
 -- How a skipped run counts: it is a replay (회차 numbering and its replay penalty as usual) and shows on the 재도전
@@ -89,15 +90,86 @@ end $$;
 revoke all on function public.ms_skip(uuid, boolean) from public;
 grant execute on function public.ms_skip(uuid, boolean) to authenticated;
 
--- 3. Grade: B at best for a skipped run (the rest as live) ─────────────────────────────────────────────────────────
-create or replace function public.ms_runs_grade_trg()
-returns trigger language plpgsql security definer set search_path to 'public'
-as $$
+-- 3. Grade: B at best for a skipped run, in ms_grade itself (the stored grade, every board, the result and the records
+--    all read it), with 'capped': true so the result can say why and offers no next grade. Patched from the live
+--    definition (EP.2's map branch included); a run that did not skip grades exactly as before.
+create or replace function public.ms_grade(r public.ms_runs)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $$
+declare
+  v_hints integer; v_peeks integer; v_wrongs integer; v_help integer; v_t bigint; v_bonus boolean;
+  v_grade text; v_next text; v_need text[] := '{}';
+  v_links jsonb; v_side integer := 0; v_side_met integer := 0; v_map boolean := true;
+  v_capped boolean := coalesce(r.skipped, false); -- 증거 수사를 건너뛴 판: B at best
 begin
-  new.grade := null;
-  new.grade := public.ms_grade(new) ->> 'grade';
-  if coalesce(new.skipped, false) and new.grade in ('S', 'A') then new.grade := 'B'; end if;
-  return new;
+  select coalesce(sum(case when jsonb_typeof(v) = 'number' then (v #>> '{}')::numeric::int else 0 end), 0)::int into v_hints
+    from jsonb_each(coalesce(r.hints, '{}'::jsonb)) x(k, v);
+  select coalesce(sum(case when jsonb_typeof(v) = 'number'
+                           then greatest(0, (v #>> '{}')::numeric::int - coalesce((select l.free_wrongs from public.ms_locks l
+                                                                                     where l.episode = r.episode and l.id = k), 0))
+                           else 0 end), 0)::int into v_wrongs
+    from jsonb_each(coalesce(r.wrongs, '{}'::jsonb)) x(k, v);
+  v_peeks := coalesce(cardinality(r.peeks), 0);
+  v_help := v_hints + v_peeks;
+  v_t := coalesce(r.active_ms, 0) + coalesce(r.penalty_ms, 0);
+  v_bonus := coalesce(r.bonus, false);
+  select e.links into v_links from public.ms_episodes e where e.id = r.episode;
+
+  if v_links is not null and jsonb_array_length(v_links) > 0 then
+    -- a later episode with a relationship map (EP.2, bible 14)
+    select count(*), count(*) filter (where exists (select 1 from jsonb_array_elements(k.l -> 'steps') s(x) where public.ms_link_step(r, s.x)))
+      into v_side, v_side_met
+      from jsonb_array_elements(v_links) k(l) where coalesce((k.l ->> 'side')::boolean, false);
+    v_map := v_side = 0 or v_side_met >= round(v_side * 0.8);
+    v_grade := coalesce(r.grade, case
+      when r.ending = 'true' and v_bonus and v_map and v_help <= 3 then 'S'
+      when r.ending = 'true' and v_help <= 5 then 'A'
+      when r.ending = 'true' or r.ending like 'normal%' then 'B'
+      else 'C' end);
+    if v_capped and v_grade in ('S', 'A') then v_grade := 'B'; end if;
+    v_next := case v_grade when 'C' then 'B' when 'B' then 'A' when 'A' then 'S' end;
+    if v_capped and v_next in ('A', 'S') then v_next := null; end if;
+    if v_next in ('S', 'A') and r.ending is distinct from 'true' then v_need := array_append(v_need, 'true'); end if;
+    if v_next = 'S' then
+      if not v_bonus then v_need := array_append(v_need, 'bonus'); end if;
+      if not v_map then v_need := array_append(v_need, 'map80'); end if;
+      if v_help > 3 then v_need := array_append(v_need, 'help3'); end if;
+    elsif v_next = 'A' then
+      if v_help > 5 then v_need := array_append(v_need, 'help5'); end if;
+    elsif v_next = 'B' then
+      v_need := array_append(v_need, 'culprit');
+    end if;
+    return jsonb_build_object('grade', v_grade, 'hints', v_hints, 'peeks', v_peeks, 'help', v_help, 'wrongs', v_wrongs,
+      'time_ms', v_t, 'next', v_next, 'capped', v_capped, 'need', to_jsonb(v_need), 'map', jsonb_build_object('side', v_side, 'met', v_side_met));
+  end if;
+
+  v_grade := coalesce(r.grade, case
+    when r.ending = 'true' and v_bonus and v_help = 0 and v_wrongs <= 3 and v_t <= 45 * 60000 then 'S'
+    when r.ending = 'true' and v_help <= 3 and v_t <= 75 * 60000 then 'A'
+    when r.ending = 'true' or (r.ending = 'normal' and v_help <= 5) then 'B'
+    else 'C' end);
+  if v_capped and v_grade in ('S', 'A') then v_grade := 'B'; end if;
+  v_next := case v_grade when 'C' then 'B' when 'B' then 'A' when 'A' then 'S' end;
+  if v_capped and v_next in ('A', 'S') then v_next := null; end if;
+  if v_next = 'S' then
+    if r.ending is distinct from 'true' then v_need := array_append(v_need, 'true'); end if;
+    if not v_bonus then v_need := array_append(v_need, 'bonus'); end if;
+    if v_help > 0 then v_need := array_append(v_need, 'help0'); end if;
+    if v_wrongs > 3 then v_need := array_append(v_need, 'wrongs3'); end if;
+    if v_t > 45 * 60000 then v_need := array_append(v_need, 'time45'); end if;
+  elsif v_next = 'A' then
+    if r.ending is distinct from 'true' then v_need := array_append(v_need, 'true'); end if;
+    if v_help > 3 then v_need := array_append(v_need, 'help3'); end if;
+    if v_t > 75 * 60000 then v_need := array_append(v_need, 'time75'); end if;
+  elsif v_next = 'B' then
+    if r.ending is distinct from 'normal' and r.ending is distinct from 'true' then v_need := array_append(v_need, 'culprit'); end if;
+    if v_help > 5 then v_need := array_append(v_need, 'help5'); end if;
+  end if;
+  return jsonb_build_object('grade', v_grade, 'hints', v_hints, 'peeks', v_peeks, 'help', v_help, 'wrongs', v_wrongs,
+    'time_ms', v_t, 'next', v_next, 'capped', v_capped, 'need', to_jsonb(v_need));
 end $$;
 
 -- 4. Icons: a skipped TRUE END does not earn pc-true (the rest as live) ─────────────────────────────────────────────
@@ -130,7 +202,7 @@ notify pgrst, 'reload schema';
 
 -- Rollback:
 --   drop function if exists public.ms_skip(uuid, boolean), public.ms_picks(uuid);
---   ms_runs_grade_trg: re-run its definition from 20271215500000_missing_study_rewards.sql; ms_grant_icons: from
---   20271215900000_missing_study_icon_set.sql
+--   ms_grade: re-create the live definition from before this file (the same text without the v_capped lines and
+--   without 'capped'); ms_grant_icons: from 20271215900000_missing_study_icon_set.sql
 --   alter table public.ms_runs drop column if exists skipped;
 --   alter table public.ms_episodes drop column if exists skippable, drop column if exists picks;
