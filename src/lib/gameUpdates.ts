@@ -29,6 +29,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '11/30', icon: Timer,
+        ko: { title: '재도전: 증거 수사 건너뛰기', desc: '한 번 끝까지 푼 탐정은 새 판의 서재 문 앞에서 「증거 수사 건너뛰기」를 고를 수 있어요. 모든 증거가 풀린 채 바로 신고로 가고, 시간에 +30분이 더해지며 등급은 B까지예요.' },
+        en: { title: 'Replays: skip the investigation', desc: 'If you have finished the case once, a new run offers Skip the investigation at the study door. You go straight to the report with every clue unlocked; 30 minutes are added to your time and the grade tops out at B.' },
+      },
+      {
+        date: '11/30', icon: Scale,
+        ko: { title: '신고: 주제별로 모은 증거', desc: '신고 단계에서 근거를 고를 때, 사건 노트 전체 대신 그 질문(동기, 장소 등)에 관련된 증거만 모아서 보여 줘요. 맞는 증거와 그럴듯한 오답이 섞여 있어요.' },
+        en: { title: 'Report: evidence grouped by question', desc: 'When you attach evidence in the report, each question (motive, place and so on) now lists only the clues on its topic instead of the whole notebook: the right ones mixed with a few plausible wrong ones.' },
+      },
+      {
         date: '11/30', icon: Lightbulb,
         ko: { title: '교정지 99번 · 노트북 쪽지 예시', desc: '교정지 99번과 노트북 쪽지의 예시 식을 두 자리로 적었어요 (예: 8 ◇ 8 = 04). 식 하나가 두 자리씩, 답이 네 자리라는 게 바로 보여요.' },
         en: { title: 'Page 99 and the laptop note: clearer examples', desc: 'The worked examples on page 99 and on the laptop note are now written as two digits (e.g. 8 ◇ 8 = 04), so it is clear each part gives two digits and the answer has four.' },

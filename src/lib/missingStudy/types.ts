@@ -448,7 +448,12 @@ export type Ep1Report = {
   /** Evidence the report accepts for each right answer (nature needs one card from each of its two lists). */
   evidence: { nature: { notSuicide: string[]; plan: string[] }; culprit: string[]; motive: string[]; place: string[]; drawer: string[] };
   endings: Record<Ep1EndingId, Ending>;
+  /** The 신고 screen's choices per field: the cards each field accepts (from `evidence`) plus these plausible wrong ones.
+   *  Private like the rest; build-sql stores the union as ms_episodes.picks and ms_picks sends a run only the held ones. */
+  decoys?: Record<ReportField, string[]>;
 };
+/** The fields of EP.1's 신고 that take evidence. */
+export type ReportField = 'nature' | 'culprit' | 'motive' | 'place' | 'drawer';
 /** EP.2's report (cause · culprit · motive, plus bonus answers): judged on the server by ordered rules, phase 2. */
 export type Ep2Report = {
   key: Record<string, string>;

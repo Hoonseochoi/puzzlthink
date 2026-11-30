@@ -376,7 +376,8 @@ const QUESTIONS: Record<Exclude<Step, 'confirm'>, { q: string; slots: number; la
   drawer: { q: '보너스: 서재 서랍을 억지로 연 사람은?', slots: 1, label: '보너스 · 서랍' },
 };
 
-export function Report({ clues, draft, setDraft, onSubmit, onBack, busy, onHint }: { clues: Clue[]; draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
+/** picks: per field, the held cards the server offers for it (ms_picks); a field without a list offers every card. */
+export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, onHint }: { clues: Clue[]; picks?: Partial<Record<Exclude<Step, 'confirm'>, string[]>> | null; draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
   const R = EPISODE.report;
   const short = draft.nature === 'lost' || draft.nature === 'suicide';
   const order: Step[] = short ? ['nature', 'confirm'] : ['nature', 'culprit', 'motive', 'place', 'drawer', 'confirm'];
@@ -396,6 +397,8 @@ export function Report({ clues, draft, setDraft, onSubmit, onBack, busy, onHint 
   const filled = step === 'confirm' || slotIds(step).every(Boolean);
   const canNext = step === 'confirm' || (!!answer && filled);
   const pick = (id: string) => { setDraft({ ...draft, [step]: id }); play('tap'); buzz(10); };
+  const offered = (k: Exclude<Step, 'confirm'>) => { const ids = picks?.[k]; return ids ? clues.filter((c) => ids.includes(c.id)) : clues; };
+  const pickerClues = picker ? offered(picker.key) : [];
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center gap-2 px-3 pt-2">
@@ -462,9 +465,10 @@ export function Report({ clues, draft, setDraft, onSubmit, onBack, busy, onHint 
       </div>
       {picker && <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/75" onClick={() => setPicker(null)}>
         <div className="ms-sheet max-h-[78dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>
-          <p className="mb-3 text-[16px] font-black text-[#f3e7d0]">📎 근거로 낼 증거물 · {QUESTIONS[picker.key].label} {picker.slot + 1}</p>
-          {clues.length ? <div className="grid grid-cols-2 gap-2.5">{clues.map((c, n) => <ClueTile key={c.id} clue={c} no={n + 1} onOpen={() => { setEvidence(picker.key, picker.slot, c.id); setPicker(null); play('tap'); }} />)}</div>
-            : <p className="py-10 text-center text-[13px] text-[#f3e7d0]/55">모은 단서가 없어요.</p>}
+          <p className="mb-1 text-[16px] font-black text-[#f3e7d0]">📎 근거로 낼 증거물 · {QUESTIONS[picker.key].label} {picker.slot + 1}</p>
+          {picks?.[picker.key] && <p className="mb-3 text-[12px] font-bold text-[#f3e7d0]/55">{QUESTIONS[picker.key].label}에 관련된 증거만 모았어요. 모두 맞는 증거는 아니에요.</p>}
+          {pickerClues.length ? <div className="grid grid-cols-2 gap-2.5">{pickerClues.map((c, n) => <ClueTile key={c.id} clue={c} no={n + 1} onOpen={() => { setEvidence(picker.key, picker.slot, c.id); setPicker(null); play('tap'); }} />)}</div>
+            : <p className="py-10 text-center text-[13px] text-[#f3e7d0]/55">{picks?.[picker.key] ? '이 주제의 증거를 아직 모으지 못했어요.' : '모은 단서가 없어요.'}</p>}
           {slotIds(picker.key)[picker.slot] && <button type="button" onClick={() => { setEvidence(picker.key, picker.slot, undefined); setPicker(null); }} className="mt-3 w-full rounded-2xl bg-white/10 py-3 text-[13px] font-black text-[#f3e7d0]">이 칸 비우기</button>}
         </div>
       </div>}
@@ -544,7 +548,7 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
   );
 }
 
-export function ResultCard({ result, member, onReplay, onRanking }: { result: MsResult; member: boolean; onReplay: () => void; onRanking: () => void }) {
+export function ResultCard({ result, member, skipped, onReplay, onRanking }: { result: MsResult; member: boolean; skipped?: boolean; onReplay: () => void; onRanking: () => void }) {
   const tone = result.ending === 'true' ? '#ffd98a' : result.ending === 'normal' ? '#9fc4ff' : '#ff9a9a';
   const g = result.grade;
   const col = result.collection;
@@ -573,7 +577,8 @@ export function ResultCard({ result, member, onReplay, onRanking }: { result: Ms
           </div>
           {g && <div className="mt-3 rounded-2xl bg-white p-3 ring-1 ring-black/5">
             <p className="flex items-center gap-2 text-[13px] font-black"><GradeSeal grade={g.grade} size={22} />{g.grade}등급 <span className="font-mono text-[12px] font-bold text-[#2b2118]/55">{gradeLine(g)}</span></p>
-            {g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => GRADE_NEED[n]).join(' · ')}</p>}
+            {skipped && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60">증거 수사를 건너뛴 판이에요. 등급은 B까지, 시간에 +30분이 더해졌어요.</p>}
+            {!skipped && g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => GRADE_NEED[n]).join(' · ')}</p>}
             {!g.next && <p className="mt-1.5 text-[12px] font-black text-[#8a5c12]">최고 등급이에요. 완벽한 수사!</p>}
           </div>}
           <ul className="mt-4 space-y-1 text-[13px] font-bold">
