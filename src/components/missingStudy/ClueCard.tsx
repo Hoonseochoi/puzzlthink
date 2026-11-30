@@ -152,14 +152,20 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
 /** A handwritten line whose first syllable is written a little larger (as a pen starts a line). Text between ** is
  *  pressed hard and bold (EP.2's invitation: the front door reads those). */
 export function LetterLine({ text }: { text: string }) {
+  if (text.includes('~~')) return <Struck text={text} />;
   if (text.includes('**')) return <>{text.split('**').map((part, i) => (i % 2 ? <b key={i} className="text-[1.15em] font-black text-[#7a1d12]">{part}</b> : <span key={i}>{part}</span>))}</>;
   if (!/^[가-힣]/.test(text)) return <>{text}</>;
   return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
 }
 
+/** Text between ~~ is crossed out (EP.2's notepad rubbing: the words the chairman struck through). */
+function Struck({ text }: { text: string }) {
+  return <>{text.split('~~').map((part, i) => (i % 2 ? <s key={i} className="decoration-2">{part}</s> : <span key={i}>{part}</span>))}</>;
+}
+
 function Lines({ lines }: { lines?: string[] }) {
   if (!lines?.length) return null;
-  return <ul className="mt-2 space-y-1">{lines.map((l, i) => <li key={i} className="flex gap-2 text-[13px] leading-snug"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#2b2118]/40" />{l}</li>)}</ul>;
+  return <ul className="mt-2 space-y-1">{lines.map((l, i) => <li key={i} className="flex gap-2 text-[13px] leading-snug"><span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-[#2b2118]/40" />{l.includes('~~') ? <span><Struck text={l} /></span> : l}</li>)}</ul>;
 }
 
 export function Bubble({ m }: { m: NonNullable<Clue['chat']>[number] }) {
