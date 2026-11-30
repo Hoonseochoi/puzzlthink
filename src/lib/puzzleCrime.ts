@@ -1,6 +1,7 @@
 // 퍼즐 크라임 (Puzzle Crime): PUZZLTHINK ORIGINAL's mobile-web escape / deduction series. One place for the series name, its
 // episodes and the art under public/puzzle-crime, used by /puzzle-crime, the /originals hero and the home originals row.
-// Who may play is not decided here: the play button asks the database (puzzle_crime_open(), see PuzzleCrimePlay).
+// Who may play is not decided here: the play button asks the database (puzzle_crime_open() for EP.1, ms_episode_open()
+// for an episode with its own door, see PuzzleCrimePlay). `stage` only picks how an episode is shown.
 
 export const PUZZLE_CRIME_PATH = '/puzzle-crime';
 export const PUZZLE_CRIME_ART = '/puzzle-crime';
@@ -13,13 +14,22 @@ export interface PuzzleCrimeEpisode {
   no: number;
   /** Route of the playable page, or null while the episode is still being written. */
   href: '/missing-study' | '/puzzle-mansion' | null;
-  /** Shown in the series lists, the originals row and the case files. False while the episode is released dark (its
-   *  page is reachable for early access but kept out of every list and of search). */
-  listed: boolean;
+  /** How the episode is shown, next to its server door (ms_episode_cfg):
+   *  'dark'    in no list; its page is reachable but kept out of search
+   *  'testing' listed with the 「테스트중」 and 「후원자 우선」 tags; its page stays out of search (owner 11/30: EP.2
+   *            opens to its supporters and the owner first)
+   *  'open'    listed like any episode */
+  stage: 'dark' | 'testing' | 'open';
+  /** Its own door on the server (ms_episode_open(id)); without one it follows the series door (puzzle_crime_open()). */
+  door?: string;
+  /** The case-file picture (public/, no text in it). */
+  cover: { src: string; w: number; h: number; ko: string; en: string; /** object-position of the crop */ focus?: string };
+  /** The tag on the first person of the cast (the missing person, the victim). */
+  firstTag: { ko: string; en: string };
   ko: { title: string; logline: string };
   en: { title: string; logline: string };
   minutes: string;
-  /** People in the case file (the missing person first). */
+  /** People in the case file (the missing person or the victim first). */
   cast: PuzzleCrimeSuspect[];
 }
 
@@ -27,7 +37,9 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   {
     no: 1,
     href: '/missing-study',
-    listed: true,
+    stage: 'open',
+    cover: { src: '/puzzle-crime/study.webp', w: 720, h: 1080, ko: '불이 켜진 채 남겨진 퍼즐 작가의 서재', en: 'The puzzle author’s study, lamp still on' },
+    firstTag: { ko: '실종', en: 'MISSING' },
     ko: {
       title: '사라진 퍼즐 작가의 서재',
       logline: '비 오는 밤, 바닷가 집에서 퍼즐 작가 윤도하가 사라졌다. 남은 건 잠긴 서재와 잠긴 휴대폰. 실종일까, 사고일까, 누군가의 짓일까.',
@@ -48,8 +60,12 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   {
     no: 2,
     href: '/puzzle-mansion',
-    // dark until the owner opens it to every member: then true, plus a gameUpdates note
-    listed: false,
+    // supporters and the owner first (ms_episode_cfg 'ep2' = 'supporters'); 'open' once every member may play, with a
+    // gameUpdates note
+    stage: 'testing',
+    door: 'ep2',
+    cover: { src: '/puzzle-mansion/bg/intro.webp', w: 720, h: 1280, ko: '눈 덮인 산중턱의 퍼즐 저택', en: 'The puzzle mansion on a snowy mountainside', focus: '50% 30%' },
+    firstTag: { ko: '피해자', en: 'VICTIM' },
     ko: {
       title: '퍼즐 저택 살인사건',
       logline: '폭설로 길이 끊긴 산중턱의 퍼즐 저택에서 퍼즐그룹 최회장이 숨진 채 발견됐다. 경찰은 정오에야 온다. 방마다 퍼즐 자물쇠, 저택 사람 모두의 휴대폰, 그리고 세 시간.',
@@ -69,9 +85,10 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   },
 ];
 
-/** The episodes the series shows (an episode released dark is left out until it is listed). */
-export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.listed);
+/** The episodes the series shows (an episode released dark is left out). */
+export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.stage !== 'dark');
 /** Every episode, listed or not (its own page reads its entry here). */
 export const puzzleCrimeEpisode = (no: number) => ALL_EPISODES.find((e) => e.no === no);
 
-export const castArt = (id: PuzzleCrimeSuspect['id']) => `${PUZZLE_CRIME_ART}/${id}.webp`;
+const EP2_CAST = new Set<PuzzleCrimeSuspect['id']>(['choi', 'kim', 'park', 'son', 'ahn']);
+export const castArt = (id: PuzzleCrimeSuspect['id']) => (EP2_CAST.has(id) ? `/puzzle-mansion/characters/${id}/neutral.webp` : `${PUZZLE_CRIME_ART}/${id}.webp`);

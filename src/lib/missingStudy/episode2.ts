@@ -7,23 +7,27 @@ import { CHARACTERS2 } from './cast2';
 
 export const EPISODE2_ID = 'ep2';
 
-/** The invitation the player arrives with. Words between ** are set bold (the front door reads them). */
+/** The invitation the player arrives with (story session's final copy, 11/30). Words between ** are set bold: the
+ *  front door reads them. 「3쪽」 is a page of the 회장의 퍼즐 수첩 that comes with it (the rulebook, phase 2). */
 const INVITATION = [
-  '탐정께.',
-  '바닷가 서재의 사건을 풀었다는 그 탐정이 당신이라 들었소.',
-  '1**2**월 23일 아침 9시, 이 집 사람들 모두에게 마지막 퍼즐을 내려 하오.',
-  '이 집에 내가 모르는 퍼즐이 하나 생겼소. 증인이 되어 주시오.',
-  '산길은 1**0**시면 눈에 묻히니, 아침 첫 버스를 타시오. 고개에서 2**0**분 걸으면 대문이오.',
-  '현관 자물쇠는 늘 하던 대로 굵은 글씨만 읽으면 열리오. 내 퍼즐은 늘 답이 하나뿐이네.',
+  '탐정님께.',
+  '바닷가 서재의 사건을 풀었다는 탐정이 당신이라 들었소.',
+  '1**2**월 23일 아침, 안개봉 퍼즐 저택으로 와 주시오.',
+  '고개에서 저택까지는 눈길을 걸어 2**0**분이오. 아침 **0**9시 정각에 문 앞에서 기다리겠소.',
+  '이 집 사람들 모두에게 마지막 퍼즐을 내려 하오.',
+  '그런데 이 집에 내가 모르는 퍼즐이 하나 생겼소. 증인이 되어 주시오.',
+  '편지와 함께 수첩 한 권을 보내오. 내 퍼즐의 규칙은 모두 거기 적어 두었으니 **3**쪽부터 읽으시오.',
+  '현관 자물쇠는 내가 내는 첫 문제요. 이 편지의 굵은 숫자를 순서대로 읽으면 열리오.',
 ];
-const INVITATION_PS = '화를 낸 만큼, 풀어 줄 생각이오. 이 집 사람 모두 **3**일 전부터 내게 혼이 났거든.';
+const INVITATION_DATE = '2026년 12월 21일';
+const INVITATION_PS = '화를 낸 만큼, 풀어 줄 생각이오.';
 
 export const EPISODE2: Episode2 = {
   id: EPISODE2_ID,
   title: '퍼즐 저택 살인사건',
   startTokens: 2,
   characters: CHARACTERS2,
-  letter: { postmark: '2026.12.19 안개봉우체국', from: '최', body: INVITATION, ps: INVITATION_PS },
+  letter: { postmark: '2026.12.21 안개봉우체국', from: '퍼즐그룹 최회장', body: [...INVITATION, INVITATION_DATE], ps: INVITATION_PS },
   clock: { start: '09:00', end: '12:00' },
   // act titles name each act's suspicion, so none is in this public file: each comes from the server with the reveal
   // that opens its act (phase 2); until then the band shows only the act's number
@@ -49,11 +53,11 @@ export const EPISODE2: Episode2 = {
   ],
   clues: [
     {
-      id: 'invite', num: 201, kind: 'letter', title: '회장의 초대장', about: ['choi'], meta: '12/19 소인 · 안개봉우체국',
-      summary: '"23일 아침 9시, 이 집 사람들 모두에게 마지막 퍼즐을 내려 하오."',
-      lines: [...INVITATION, `추신. ${INVITATION_PS}`, '— 최'],
-      stamp: '12.19',
-      timeline: [{ at: '2026-12-19', text: '최회장, 탐정에게 초대장을 부침', who: ['choi'] }, { at: '2026-12-23 09:00', text: '초대장의 약속: "마지막 퍼즐"', who: ['choi'] }],
+      id: 'invite', num: 201, kind: 'letter', title: '회장의 초대장', about: ['choi'], meta: '12/21 소인 · 안개봉우체국',
+      summary: '"이 집 사람들 모두에게 마지막 퍼즐을 내려 하오."',
+      lines: [...INVITATION, INVITATION_DATE, '퍼즐그룹 최회장 (도장)', `추신. ${INVITATION_PS}`],
+      stamp: '12.21',
+      timeline: [{ at: '2026-12-21', text: '최회장, 탐정에게 초대장과 퍼즐 수첩을 부침', who: ['choi'] }, { at: '2026-12-23 09:00', text: '초대장의 약속: 문 앞에서 기다리겠다', who: ['choi'] }],
     },
   ],
 };

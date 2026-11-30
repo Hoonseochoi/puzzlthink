@@ -136,7 +136,8 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
   const c = COPY[en ? 'en' : 'ko'];
   const ep1 = PUZZLE_CRIME_EPISODES[0];
   const url = `${SITE_URL}/${locale}${PUZZLE_CRIME_PATH}`;
-  const episodes = PUZZLE_CRIME_EPISODES.filter((e) => e.href).map((e) => ({
+  // structured data: only episodes open to everyone (one in testing keeps its page out of search)
+  const episodes = PUZZLE_CRIME_EPISODES.filter((e) => e.href && e.stage === 'open').map((e) => ({
     '@type': 'VideoGame', name: (en ? e.en : e.ko).title, description: (en ? e.en : e.ko).logline, url: `${SITE_URL}/${locale}${e.href}`,
     episodeNumber: e.no, inLanguage: locale, genre: ['Mystery', 'Escape room', 'Puzzle', 'Detective'], gamePlatform: ['Web browser', 'Mobile'],
     playMode: 'SinglePlayer', numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 1 }, timeRequired: 'PT40M',
@@ -223,9 +224,10 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
         <section className="mt-12" id="episodes">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.casesTitle}</h2>
           <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.casesLead}</p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_.72fr]">
+          {/* one episode: its file and the sealed next one side by side; two: the files side by side, the sealed one below */}
+          <div className={`mt-4 grid gap-4 ${PUZZLE_CRIME_EPISODES.length % 2 ? 'sm:grid-cols-[1fr_.72fr]' : 'sm:grid-cols-2'}`}>
             {PUZZLE_CRIME_EPISODES.map((e) => <CaseFileCard key={e.no} locale={locale} episode={e} />)}
-            <SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} />
+            <div className={PUZZLE_CRIME_EPISODES.length % 2 ? '' : 'sm:col-span-2'}><SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} /></div>
           </div>
         </section>
 

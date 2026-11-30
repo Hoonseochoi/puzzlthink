@@ -1,6 +1,6 @@
 // 퍼즐 크라임 look: evidence tape, the case-file card of an episode and the "후원자 먼저 공개" badge. Server components (no state),
 // shared by /puzzle-crime, the /originals hero and the home originals row.
-import { Unlock } from 'lucide-react';
+import { FlaskConical, Heart, Unlock } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { castArt, PUZZLE_CRIME_ART, PUZZLE_CRIME_NAME, type PuzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import PuzzleCrimePlay from './PuzzleCrimePlay';
@@ -15,6 +15,22 @@ export function CrimeTape({ locale, className = '', rotate = -4 }: { locale: str
     <div aria-hidden="true" className={`pointer-events-none absolute -inset-x-10 flex h-[26px] items-center overflow-hidden whitespace-nowrap bg-[#f5c400] shadow-[0_6px_18px_rgba(0,0,0,.45)] ${className}`} style={{ transform: `rotate(${rotate}deg)` }}>
       <span className="pc-tape font-mono text-[11px] font-black tracking-[0.28em] text-[#111]">{text}</span>
     </div>
+  );
+}
+
+/** An episode still being tested (stage 'testing', owner 11/30): 「테스트중」 and 「후원자 우선」. Its door lets in its
+ *  supporters and the owner first (ms_episode_cfg), everyone else sees it locked. */
+export function TestingBadge({ locale, className = '' }: { locale: string; className?: string }) {
+  const en = locale === 'en';
+  return (
+    <span className={`inline-flex shrink-0 flex-col items-end gap-1 ${className}`}>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#2a1a05]/85 px-2.5 py-1 text-[10.5px] font-black tracking-[0.12em] text-[#ffcf6e] ring-1 ring-[#f0a531]/60 backdrop-blur-sm">
+        <FlaskConical size={11} />{en ? 'TESTING' : '테스트중'}
+      </span>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur-sm">
+        <Heart size={11} className="fill-current" />{en ? 'Supporters first' : '후원자 우선'}
+      </span>
+    </span>
   );
 }
 
@@ -56,10 +72,10 @@ export function CaseFileCard({ locale, episode, art = true, headingLevel = 'h3' 
       {art && (
         <div className="relative aspect-[16/10] overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
-          <img src={`${PUZZLE_CRIME_ART}/study.webp`} alt={en ? 'The puzzle author’s study, lamp still on' : '불이 켜진 채 남겨진 퍼즐 작가의 서재'} width={720} height={1080} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_42%]" />
+          <img src={episode.cover.src} alt={en ? episode.cover.en : episode.cover.ko} width={episode.cover.w} height={episode.cover.h} loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: episode.cover.focus ?? '50% 42%' }} />
           <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,17,12,0)_40%,#16110c_100%)]" />
           <span className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 font-mono text-[10px] font-black tracking-[0.2em] text-[#e8c77a] ring-1 ring-[#e8c77a]/40">EVIDENCE #{String(episode.no).padStart(3, '0')}</span>
-          <SupporterFirstBadge locale={locale} className="absolute right-3 top-3" />
+          {episode.stage === 'testing' ? <TestingBadge locale={locale} className="absolute right-3 top-3" /> : <SupporterFirstBadge locale={locale} className="absolute right-3 top-3" />}
         </div>
       )}
       {/* the file: manila paper, a clip tab and a stamp */}
@@ -75,7 +91,7 @@ export function CaseFileCard({ locale, episode, art = true, headingLevel = 'h3' 
               <span className="relative">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
                 <img src={castArt(p.id)} alt="" width={48} height={48} loading="lazy" decoding="async" className={`h-12 w-12 rounded-full ${i === 0 ? 'ring-2 ring-[#b3261e]/75' : 'ring-1 ring-[#2b2118]/20'}`} />
-                {i === 0 && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-sm bg-[#b3261e] px-1 font-mono text-[8px] font-black leading-[12px] tracking-[0.08em] text-white">{en ? 'MISSING' : '실종'}</span>}
+                {i === 0 && <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-[#b3261e] px-1 font-mono text-[8px] font-black leading-[12px] tracking-[0.08em] text-white">{en ? episode.firstTag.en : episode.firstTag.ko}</span>}
               </span>
               <span className="mt-1.5 w-full truncate text-[11px] font-black leading-tight">{en ? p.en : p.ko}</span>
               <span className="w-full truncate text-[9.5px] font-bold leading-tight text-[#2b2118]/55">{en ? p.roleEn : p.roleKo}</span>

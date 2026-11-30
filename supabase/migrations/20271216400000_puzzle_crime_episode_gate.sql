@@ -1,22 +1,26 @@
--- 퍼즐 크라임: one door per episode, so a new episode can be merged and deployed dark and then opened in steps,
--- without a deploy: off (the maker only) → early (an early-access list) → series (the same door as EP.1).
+-- 퍼즐 크라임: one door per episode, so a new episode can ship while it is being tested and then open in steps,
+-- without a deploy. Owner, 11/30: "배포시엔 테스트중으로 후원자우선 태그 달고 후원자랑 나만 열어" — EP.2 starts with
+-- its supporters and the owner only; EP.1 reviewers and then every member come later, when the owner decides.
 --
 --   ms_episode_cfg            one row per episode that has its own door. No row = the series door, puzzle_crime_open()
---                             (so EP.1 keeps exactly the door it has today). EP.2 ('ep2') starts 'off'.
+--                             (so EP.1 keeps exactly the door it has today). EP.2 ('ep2') starts at 'supporters'.
 --   ms_early_access           extra early-access members, by hand (testers): (episode, user_id).
---   ms_episode_open(episode)  may the caller play this episode?
---                               off    the maker (dev-founder icon)
---                               early  the maker, a row in ms_early_access, or a visible EP.1 review
---                                      (select user_id from ms_reviews where episode = 'ep1' and not hidden: read live,
---                                      so nothing has to be copied; a review hidden later stops counting)
---                               series puzzle_crime_open() (today: every signed-in member)
+--   ms_episode_open(episode)  may the caller play this episode? Each stage lets in everyone of the stages before it.
+--                               off         the maker (dev-founder icon) only
+--                               supporters  + supporters (a row in supporter_covers), EP.1's first door
+--                               early       + a row in ms_early_access, or a visible EP.1 review
+--                                           (select user_id from ms_reviews where episode = 'ep1' and not hidden: read
+--                                           live, so nothing has to be copied; a review hidden later stops counting)
+--                               series      puzzle_crime_open() (today: every signed-in member)
+--   Nobody can start a run before the episode's private seed is in (ms_start answers 'episode').
 --   ms_get / ms_start         ask ms_episode_open(the run's episode) instead of puzzle_crime_open(); patched from their
 --                             LIVE definitions, nothing else changes. Refusal is the same 'puzzle_crime_locked' error.
 --   ms_runs.ending CHECK      + normal2 · bad2 · bad3 · bad4 (EP.2 has seven endings; the ids say nothing of the story).
 --
--- Open EP.2 later with one statement each:
---   update public.ms_episode_cfg set access = 'early',  updated_at = now() where episode = 'ep2';
---   update public.ms_episode_cfg set access = 'series', updated_at = now() where episode = 'ep2';
+-- Move EP.2 along with one statement each (and the episode's `stage` in src/lib/puzzleCrime.ts for its tags):
+--   update public.ms_episode_cfg set access = 'early',  updated_at = now() where episode = 'ep2';   -- + EP.1 reviewers
+--   update public.ms_episode_cfg set access = 'series', updated_at = now() where episode = 'ep2';   -- every member
+--   update public.ms_episode_cfg set access = 'off',    updated_at = now() where episode = 'ep2';   -- back to the maker
 -- Add a tester:
 --   insert into public.ms_early_access (episode, user_id, note) values ('ep2', '<uuid>', 'tester') on conflict do nothing;
 --
@@ -26,12 +30,15 @@
 -- 1. Tables ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 create table if not exists public.ms_episode_cfg (
   episode text primary key,
-  access text not null default 'off' check (access in ('off', 'early', 'series')),
+  access text not null default 'off' check (access in ('off', 'supporters', 'early', 'series')),
   updated_at timestamptz not null default now()
 );
 alter table public.ms_episode_cfg enable row level security;   -- definer functions only
 revoke all on public.ms_episode_cfg from public, anon, authenticated;
-insert into public.ms_episode_cfg (episode, access) values ('ep2', 'off') on conflict (episode) do nothing;
+insert into public.ms_episode_cfg (episode, access) values ('ep2', 'supporters') on conflict (episode) do nothing;
+-- (a cfg table made by an earlier draft of this file: widen its CHECK)
+alter table public.ms_episode_cfg drop constraint if exists ms_episode_cfg_access_check;
+alter table public.ms_episode_cfg add constraint ms_episode_cfg_access_check check (access in ('off', 'supporters', 'early', 'series'));
 
 create table if not exists public.ms_early_access (
   episode text not null,
@@ -51,6 +58,8 @@ as $$
     when 'series' then public.puzzle_crime_open()
     else auth.uid() is not null and (
            exists (select 1 from public.profile_icons i where i.user_id = auth.uid() and i.icon = 'dev-founder' and i.revoked_at is null)
+        or ((select c.access from public.ms_episode_cfg c where c.episode = p_episode) in ('supporters', 'early')
+            and exists (select 1 from public.supporter_covers s where s.user_id = auth.uid()))
         or ((select c.access from public.ms_episode_cfg c where c.episode = p_episode) = 'early' and (
                exists (select 1 from public.ms_early_access a where a.episode = p_episode and a.user_id = auth.uid())
             or exists (select 1 from public.ms_reviews v where v.episode = 'ep1' and v.user_id = auth.uid() and not v.hidden))))

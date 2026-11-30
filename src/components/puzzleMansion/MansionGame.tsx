@@ -19,6 +19,7 @@ import { CodeLock, type LockFeedback } from '../missingStudy/Locks';
 import { LetterLine, ClueTile } from '../missingStudy/ClueCard';
 import { ClueViewer, HintSheet, Magnifiers } from '../missingStudy/Panels';
 import { MS_CSS } from '../missingStudy/motion';
+import { MANSION_ART } from './Cast';
 
 const INK = '#15110d', GOLD = '#d4b06a';
 type Screen = 'intro' | 'porch' | 'house';
@@ -74,7 +75,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
 
   return (
-    <Shell>
+    <Shell bg={screen === 'house' ? 'hall' : 'intro'}>
       {/* top bar: the act, the story clock, magnifiers, play time */}
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
         <button type="button" onClick={onExit} aria-label="나가기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
@@ -137,10 +138,15 @@ function Mansion({ onExit }: { onExit: () => void }) {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+/** The frame of every screen: the night-blue gradient, a room picture behind it (public/puzzle-mansion/bg, no text in
+ *  any of them) and the snow. */
+function Shell({ children, bg }: { children: React.ReactNode; bg?: string }) {
   return (
     <div className="ms-root fixed inset-0 z-[70] flex flex-col overflow-hidden break-keep text-[#f3ece0]" style={{ background: `radial-gradient(120% 70% at 50% 0%, #2b3340 0%, ${INK} 62%)` }}>
       <style>{MS_CSS}</style>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
+      {bg && <img key={bg} src={`${MANSION_ART}/bg/${bg}.webp`} alt="" aria-hidden className="ms-fade pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30" />}
+      {bg && <span aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(21,17,13,.55),rgba(21,17,13,.82)_55%,#15110d)]" />}
       <Snow />
       {children}
     </div>
@@ -164,21 +170,21 @@ function Invitation({ onRead }: { onRead: () => void }) {
   const L = EPISODE2.letter;
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-5 py-6">
-      <p className="ms-fade text-center text-[12.5px] font-bold leading-6 text-white/65">12월 23일 아침, 폭설이 그친 안개봉 중턱.<br />초대장 한 장을 들고 퍼즐 저택 앞에 섰다.</p>
+      <p className="ms-fade text-center text-[12.5px] font-bold leading-6 text-white/65">12월 23일 아침, 밤새 내린 눈으로 길이 끊긴 안개봉 중턱.<br />초대장 한 장을 들고 고개에서 눈길을 걸어 올라왔다.</p>
       {!open ? (
         <button type="button" onClick={() => { play('flip'); setOpen(true); }} className="ms-press ms-zoom group relative flex flex-col items-center">
           <span className="relative block h-[200px] w-[300px] max-w-[86vw] rounded-[6px] bg-[#efe4cf] shadow-[0_24px_60px_rgba(0,0,0,.55)] [background-image:linear-gradient(155deg,transparent_49.5%,#d9c9ab_50%,transparent_50.5%),linear-gradient(25deg,transparent_49.5%,#d9c9ab_50%,transparent_50.5%)]">
-            <span className="absolute left-1/2 top-[46%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#8a1f1a] text-[18px] font-black text-[#f3d9a8] shadow-[inset_0_-3px_6px_rgba(0,0,0,.35)]">崔</span>
-            <span className="absolute bottom-3 left-4 font-serif text-[13px] font-bold text-[#5a4030]">탐정께</span>
-            <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#3d5a8a]/60 px-2 py-2 text-center text-[9.5px] font-black leading-tight text-[#3d5a8a]/75">안개봉<br />12.19</span>
+            <span className="absolute left-1/2 top-[46%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#8a1f1a] text-[20px] font-black text-[#f3d9a8] shadow-[inset_0_-3px_6px_rgba(0,0,0,.35)]">★</span>
+            <span className="absolute bottom-3 left-4 font-serif text-[13px] font-bold text-[#5a4030]">탐정님께</span>
+            <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#3d5a8a]/60 px-2 py-2 text-center text-[9.5px] font-black leading-tight text-[#3d5a8a]/75">안개봉<br />12.21</span>
           </span>
           <span className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Mail size={16} />초대장 뜯기</span>
         </button>
       ) : (
         <div className="ms-letter ms-fade-up w-full max-w-[380px] rounded-[6px] bg-[#f6eedd] p-5 font-serif text-[#33271d] shadow-[0_20px_50px_rgba(0,0,0,.5)] [background-image:repeating-linear-gradient(#f6eedd_0_27px,#e6d9bf_27px_28px)]">
-          {L.body.map((l, i) => <p key={i} className="text-[14.5px] leading-[28px]"><LetterLine text={l} /></p>)}
+          {L.body.map((l, i) => <p key={i} className={`text-[14.5px] leading-[28px] ${i === L.body.length - 1 ? 'mt-2 text-right' : ''}`}><LetterLine text={l} /></p>)}
+          <p className="text-right text-[14.5px] leading-[28px]">{L.from} <span className="ml-1 inline-grid h-6 w-6 -rotate-6 place-items-center rounded-[4px] border-2 border-[#b3261e]/75 align-middle font-sans text-[9px] font-black text-[#b3261e]/80">崔</span></p>
           <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#7a2a1e]"><LetterLine text={`추신. ${L.ps}`} /></p>
-          <p className="text-right text-[14.5px] leading-[28px]">— {L.from}</p>
           <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
         </div>
       )}
@@ -210,7 +216,7 @@ const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2
 function HouseMap({ act, onRoom }: { act: number; onRoom: (r: Room) => void }) {
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
-      <p className="ms-fade text-[12.5px] font-bold leading-6 text-white/65">거실 괘종시계가 9시 10분을 가리킨다. 정오에 제설차와 함께 경찰이 온다. 그 전에, 이 집에서 무슨 일이 있었는지 밝혀야 한다.</p>
+      <p className="ms-fade text-[12.5px] font-bold leading-6 text-white/65">현관 너머로 괘종시계 소리가 들린다. 정오에 제설차와 함께 경찰이 온다. 그 전에, 이 집에서 무슨 일이 있었는지 밝혀야 한다.</p>
       {FLOORS.map(({ floor, label }) => (
         <section key={floor} className="mt-4">
           <p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">{label}</p>
