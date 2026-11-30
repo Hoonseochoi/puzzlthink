@@ -22,3 +22,30 @@ export const STUDY_BLOCKSTACK: BlockStackPuzzle = {
     right: [5, 5, 2, 2, 4, 4, 1, 0, 1, 0, 4, 0],
   },
 };
+
+/** 박비서 방 금고 (회장의 숫자 금고, 2막): a 4×4 mini sudoku — 1–4 once in every row, column and bold 2×2 box. Cells
+ *  row by row, 0 = empty. The code is the four gold cells of the diagonal (top-left → bottom-right) once it is solved. */
+export const PARK_SAFE = {
+  size: 4,
+  givens: [0, 0, 0, 3, 3, 0, 4, 0, 2, 0, 0, 0, 0, 0, 2, 4],
+};
+
+/** Every filling of a 4×4 mini sudoku with these givens (at most `limit`). */
+export function sudoku4Solutions(givens: number[], limit = 2): number[][] {
+  const out: number[][] = [];
+  const g = [...givens];
+  const ok = (i: number, v: number) => {
+    const r = Math.floor(i / 4), c = i % 4, br = r - (r % 2), bc = c - (c % 2);
+    for (let k = 0; k < 4; k++) if (g[r * 4 + k] === v || g[k * 4 + c] === v) return false;
+    for (let y = br; y < br + 2; y++) for (let x = bc; x < bc + 2; x++) if (g[y * 4 + x] === v) return false;
+    return true;
+  };
+  const go = (i: number) => {
+    if (out.length >= limit) return;
+    if (i === 16) { out.push([...g]); return; }
+    if (g[i]) { go(i + 1); return; }
+    for (let v = 1; v <= 4; v++) if (ok(i, v)) { g[i] = v; go(i + 1); g[i] = 0; }
+  };
+  go(0);
+  return out;
+}

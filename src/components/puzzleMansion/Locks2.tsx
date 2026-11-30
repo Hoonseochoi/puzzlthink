@@ -8,6 +8,7 @@ import { BookOpen, Check, RotateCcw } from 'lucide-react';
 import type { Episode2, LockSpec, Reveal } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { Padlock, type LockFeedback } from '../missingStudy/Locks';
+import { type CipherSetting, decodeHangul, settingCode } from '@/lib/missingStudy/hangulCipher';
 
 const GOLD = '#d4b06a';
 
@@ -182,6 +183,111 @@ export function TimeFix({ spec, rows, onSubmit, onRules }: { spec: LockSpec; row
         <button type="button" disabled={state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이대로 맞추기</button>
       </div>
       <Note state={state} wrong="기록과 겹치지 않는다 · +30초" />
+    </div>
+  );
+}
+
+// ── 회장의 숫자 금고: a 4×4 mini sudoku; the gold diagonal is the code ──────────────────────────────────────────────
+/** A scribble card's rows ("4 2 · 3") as pencil marks over the board (0 = none). */
+export const pencilOf = (rows?: [string, string][]) => (rows ?? []).slice(0, 4).flatMap(([, r]) => r.split(/\s+/).slice(0, 4).map((x) => (/^[1-4]$/.test(x) ? Number(x) : 0)));
+
+export function SafeLock({ spec, givens, pencil, onSubmit, onRules }: { spec: LockSpec; givens: number[]; pencil?: number[]; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [cells, setCells] = useState<number[]>(() => [...givens]);
+  const [usePencil, setUsePencil] = useState(false);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const full = cells.every((v) => v > 0);
+  const clash = (i: number) => {
+    const v = cells[i]; if (!v) return false;
+    const r = Math.floor(i / 4), c = i % 4, br = r - (r % 2), bc = c - (c % 2);
+    for (let k = 0; k < 16; k++) {
+      if (k === i || cells[k] !== v) continue;
+      const kr = Math.floor(k / 4), kc = k % 4;
+      if (kr === r || kc === c || (kr - (kr % 2) === br && kc - (kc % 2) === bc)) return true;
+    }
+    return false;
+  };
+  const good = full && cells.every((_, i) => !clash(i));
+  const tapCell = (i: number) => {
+    if (givens[i] || state === 'busy' || state === 'open') return;
+    play('type'); buzz(4);
+    setCells((p) => { const n = [...p]; n[i] = (n[i] % 4) + 1; return n; });
+  };
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit([0, 5, 10, 15].map((i) => cells[i]).join(''));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Padlock state={state} small />
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className={`grid grid-cols-4 overflow-hidden rounded-xl border-2 border-[#6b4a2a] bg-[#2b1d12] ${state === 'wrong' ? 'ms-shake' : ''}`}>
+        {cells.map((v, i) => {
+          const r = Math.floor(i / 4), c = i % 4, diag = r === c;
+          const p = usePencil && !v ? pencil?.[i] : 0;
+          return <button key={i} type="button" onClick={() => tapCell(i)} aria-label={`${r + 1}줄 ${c + 1}칸`}
+            className={`grid h-16 w-16 place-items-center font-mono text-[26px] font-black ${c === 1 ? 'border-r-2 border-r-[#6b4a2a]' : 'border-r border-r-white/10'} ${r === 1 ? 'border-b-2 border-b-[#6b4a2a]' : 'border-b border-b-white/10'} ${diag ? 'bg-[#d4b06a]/15 shadow-[inset_0_0_0_2px_rgba(212,176,106,.55)]' : ''} ${givens[i] ? 'text-[#ffe29a]' : clash(i) ? 'text-[#ff9a9a]' : 'text-white'}`}>
+            {v || (p ? <span className="font-serif text-[20px] font-bold text-white/35">{p}</span> : '')}
+          </button>;
+        })}
+      </div>
+      <p className="text-center text-[11.5px] font-bold text-white/50">칸을 누를 때마다 1 → 2 → 3 → 4. 가로·세로·굵은 칸에 같은 숫자 없이. 금빛 대각선이 번호다.</p>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <RulesButton onRules={onRules} />
+        {pencil?.some(Boolean) && <button type="button" onClick={() => setUsePencil((v) => !v)} aria-pressed={usePencil} className={`ms-press rounded-full px-3 py-1.5 text-[12px] font-black ring-1 ${usePencil ? 'bg-white/20 ring-white/40' : 'bg-white/10 ring-white/15'}`}>낙서 대어 보기</button>}
+        <button type="button" onClick={() => setCells([...givens])} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />처음으로</button>
+        <button type="button" disabled={!good || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />금고 열기</button>
+      </div>
+      <Note state={state} wrong="딸깍… 열리지 않는다" />
+    </div>
+  );
+}
+
+// ── 암호 쪽지 (우체통 상자): two dials, the table (거울 / 밀기) and the steps; the notes read themselves ──────────────
+// The coded lines come from the server with the mailbox. A wrong setting only shows scrambled text (no penalty); the
+// setting that reads the notes is what opens the lock.
+export function CipherLock({ spec, data, stage, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['cipher']>; stage: 1 | 2; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+  const [mode, setMode] = useState<'mirror' | 'shift'>('shift');
+  const [n, setN] = useState(0);
+  const [state, setState] = useState<LockFeedback>('idle');
+  const setting: CipherSetting = mode === 'mirror' ? { mode } : { mode, n };
+  const notes = data.notes.filter((x) => x.stage === stage || (stage === 1 && x.stage === 0));
+  const send = async () => {
+    setState('busy');
+    const r = await onSubmit(settingCode(setting));
+    setState(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); }
+    window.setTimeout(() => setState('idle'), 1000);
+  };
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <div className="flex w-full items-center justify-center gap-2">
+        <span className="inline-flex overflow-hidden rounded-xl ring-1 ring-white/15">{(['mirror', 'shift'] as const).map((m) => (
+          <button key={m} type="button" onClick={() => { play('tap'); setMode(m); }} className={`px-4 py-2 text-[13px] font-black ${mode === m ? 'bg-[#d4b06a] text-[#1d160f]' : 'text-white/70'}`}>{m === 'mirror' ? '거울' : '밀기'}</button>))}</span>
+        {mode === 'shift' && <span className="inline-flex items-center gap-1 rounded-xl bg-white/[.06] px-1 ring-1 ring-white/15">
+          <button type="button" onClick={() => { play('tap'); setN((v) => (v + 13) % 14); }} aria-label="한 칸 덜" className="h-9 w-9 text-[18px] font-black">−</button>
+          <span className="w-12 text-center font-mono text-[15px] font-black">{n}칸</span>
+          <button type="button" onClick={() => { play('tap'); setN((v) => (v + 1) % 14); }} aria-label="한 칸 더" className="h-9 w-9 text-[18px] font-black">+</button>
+        </span>}
+      </div>
+      <div className="w-full space-y-1.5">{notes.map((x) => (
+        <div key={x.id} className="rounded-xl bg-[#f6eedd] px-3 py-2 font-serif text-[#33271d]">
+          <p className="font-mono text-[10.5px] font-bold text-[#7a6a54]">{x.date}</p>
+          <p className="text-[12.5px] tracking-[0.08em] text-[#33271d]/55">{x.coded}</p>
+          <p className="mt-0.5 text-[15px] font-bold">{decodeHangul(x.coded, setting)}</p>
+        </div>
+      ))}</div>
+      {data.key && <p className="rounded-xl bg-white/[.05] px-3 py-2 text-[12.5px] font-bold text-white/70 ring-1 ring-white/10">{data.key}</p>}
+      <div className="flex items-center gap-2">
+        <RulesButton onRules={onRules} />
+        <button type="button" disabled={state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />이렇게 읽힌다</button>
+      </div>
+      <Note state={state} wrong="뜻이 통하지 않는다" />
     </div>
   );
 }

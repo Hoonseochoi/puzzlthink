@@ -212,6 +212,10 @@ export type Reveal = {
   /** EP.2's 시간 보정 rows (minutes from midnight; past 24:00 for after midnight): the machine's records and what a
    *  witness said, by the clock she saw. Sent with the record that anchors them (the garage panel). */
   timefix?: { machine: { text: string; at: number }[]; said: { who: string; text: string; at: number; anchor?: boolean }[] };
+  /** EP.2: a phone's 30-day trash: each deleted item is a 'look' lock that brings it back (long press). */
+  trash?: { lock: string; label: string; t: string }[];
+  /** EP.2: what a cipher screen shows (the coded lines and the table or the key's hint). */
+  cipher?: { notes: { id: string; date: string; coded: string; stage: 0 | 1 | 2 }[]; key?: string };
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -221,7 +225,7 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
 /** EP.2's locks and puzzle devices (the ids say where, never what opens them). 'door' is the front door: the first lock
  *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
 export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | `look-${string}`
-  | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'mailbox2' | 'recover'
+  | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'recorder' | 'spotdiff' | 'briefcase' | 'propgo' | 'floorplan' | 'toolbox' | 'blockstack' | 'kim-phone'
   | 'starbox';
 export type LockId = Ep1LockId | Ep2LockId;
@@ -234,7 +238,9 @@ export type LockSpec = {
   kind: 'digits' | 'word' | 'colors' | 'slither' | 'binairo' | 'stars'
     /** EP.2: a place to look (no code, the server opens it once its requires are met), the 3×3 pattern of a phone, the
      *  phone box's owners, the 시간 보정 slider. The server stores look as 'look', pattern as digits, the others as word. */
-    | 'look' | 'pattern' | 'owners' | 'timefix';
+    | 'look' | 'pattern' | 'owners' | 'timefix'
+    /** EP.2: the chairman's 4×4 number safe (the gold diagonal is sent, as digits) and the cipher notes (a word). */
+    | 'sudoku' | 'cipher';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
@@ -346,7 +352,9 @@ export type Episode2 = EpisodeBase & {
 };
 /** One page of the rulebook: a goal, three rules at most, a common mistake, the chairman's note. `locks` = the screens
  *  whose 「규칙」 button opens it. */
-export type RulePage = { page: number; title: string; goal: string; rules: string[]; mistake?: string; note?: string; locks?: string[] };
+export type RulePage = { page: number; title: string; goal: string; rules: string[]; mistake?: string; note?: string; locks?: string[];
+  /** The act it first shows in (pages open as their puzzles come; left out = act 1). */
+  act?: number };
 
 /** One postcard on the study wall: the picture side, and the back (where, when, a line, the stamp). */
 export type Postcard = { id: string; scene: 'sunflower' | 'church' | 'lake' | 'street' | 'peaks' | 'cliff'; place: string; date: string; text: string; stamp: string; clue?: string };
@@ -379,7 +387,9 @@ export type StatementView = { who: CharId; brush: string; lines: { id: string; t
 /** A moment when the culprit acts on the phone the player holds. Shown once its locks are open (and lines broken);
  *  catching it in time is free, catching it late costs 30 s, and the card is always there to take. */
 export type WatchKind = 'text' | 'delete' | 'lock' | 'call';
-export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string };
+export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string;
+  /** The button that catches it (EP.1: "지금 백업" / "지우기 전에 캡처"), and the line under a call's name ("휴대전화"). */
+  action?: string; sub?: string };
 export type WatchEvent = { id: string; kind: WatchKind; after: string[]; requires?: string[]; show: WatchShow; card: Clue };
 export type WatchView = { id: string; kind: WatchKind; done: boolean; show: WatchShow; card?: Clue };
 

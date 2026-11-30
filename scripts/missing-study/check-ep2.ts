@@ -8,8 +8,9 @@ import path from 'node:path';
 import { countSolutions as blockCount, isSolved as blockSolved } from '../../src/lib/blockstack';
 import { allHaps } from '../../src/lib/gyulhap';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
-import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, STUDY_BLOCKSTACK } from '../../src/lib/missingStudy/puzzles2';
+import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import type { Clue } from '../../src/lib/missingStudy/types';
+import { type CipherSetting, decodeHangul, encodeHangul, settingCode } from '../../src/lib/missingStudy/hangulCipher';
 import { cardIndex, loadSecret, sealedCombos, secretDir } from './secret';
 
 const { SECRET, dir } = await loadSecret('ep2');
@@ -40,8 +41,32 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
   } else ok(false, `블록쌓기: ${file} is there`);
 }
 
+// 1b. 박비서 방 금고: one filling only; the code is its diagonal
+{
+  const sol = sudoku4Solutions(PARK_SAFE.givens, 3);
+  ok(sol.length === 1, `금고: exactly one filling (${sol.length})`);
+  ok(PARK_SAFE.givens.filter(Boolean).length === 6, '금고: six numbers given');
+  const diag = sol[0] ? [0, 5, 10, 15].map((i) => sol[0][i]).join('') : '';
+  if (answers['park-safe']) ok(answers['park-safe'].includes(diag), '금고: the stored code is the diagonal of the solved board');
+}
+
+// 1c. 암호 쪽지: every coded note reads as its card with the setting that opens its stage
+{
+  const data = (SECRET.reveals as Record<string, { cipher?: { notes: { id: string; coded: string; stage: number }[] }; clues?: Clue[] } | undefined>)['look-mailbox']?.cipher;
+  if (data) {
+    const all = Object.values(SECRET.reveals).flatMap((r) => r?.clues ?? []);
+    const set = (st: number): CipherSetting => (st === 2 ? { mode: 'shift', n: 6 } : { mode: 'mirror' });
+    const bad = data.notes.filter((n) => { const card = all.find((x) => x.id === n.id); return !card || !card.lines?.some((l) => l.replace(/^"|"$/g, '') === decodeHangul(n.coded, set(n.stage))); }).map((n) => n.id);
+    ok(bad.length === 0, `암호 쪽지: every note decodes to its card${list(bad)}`);
+    ok(data.notes.every((n) => encodeHangul(decodeHangul(n.coded, set(n.stage)), set(n.stage)) === n.coded), '암호 쪽지: decoding and coding again gives the same note');
+    ok(answers.mailbox1?.includes(settingCode({ mode: 'mirror' })) === true && answers.mailbox2?.some((a) => a.replace(/\s/g, '') === settingCode({ mode: 'shift', n: 6 })) === true, '암호 쪽지: the stored codes are the two settings');
+    const wrong = data.notes.filter((n) => n.stage === 2).some((n) => decodeHangul(n.coded, { mode: 'mirror' }) === decodeHangul(n.coded, set(2)));
+    ok(!wrong, '암호 쪽지: stage 2 does not read with the stage 1 table');
+  }
+}
+
 // 2. Locks, hints, reveals
-const { cards, num, gate } = cardIndex(EPISODE2, SECRET);
+const { cards, gate } = cardIndex(EPISODE2, SECRET);
 for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
 const pending = new Set<string>((SECRET as { pending?: string[] }).pending ?? []);
 const lineIds = new Set(SECRET.statements.flatMap((st) => st.lines.map((l) => l.id)));
@@ -100,17 +125,11 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(SECRET.watch.every((w) => w.after.every(known) && (w.requires ?? []).every(known) && (w.kind === 'text' || (w.show.seconds ?? 0) >= 5) && w.show.late), 'moves open on known things, timed ones give 5 s+, each says what is left when late');
   // combinations: deductions naming their inputs, unique pairs; sealed numbers reachable by their own pair only
   ok(SECRET.combos.every((cb) => cb.out.kind === 'deduction' && cb.out.from?.includes(cb.a) && cb.out.from?.includes(cb.b) && cards.has(cb.a) && cards.has(cb.b)), 'combos are deductions of two cards that exist');
+  // EP.2 combines in two slots (bible 18-5), not by sealed numbers: sums need not be unique, only the pairs
   const sealed = sealedCombos(EPISODE2, SECRET);
-  const base = [...cards.values()].filter((x) => x.kind !== 'deduction');
-  const values = base.map((x) => num.get(x.id)!);
-  const badSum: string[] = [];
-  for (const x of sealed) {
-    const pairs: string[] = [];
-    for (let i = 0; i < base.length; i++) for (let k = i + 1; k < base.length; k++) if (num.get(base[i].id)! + num.get(base[k].id)! === x.n) pairs.push(`${base[i].id}+${base[k].id}`);
-    if (pairs.length !== 1 || pairs[0].split('+').sort().join('+') !== [x.a, x.b].sort().join('+')) badSum.push(`${x.n} (${x.out.id}): ${pairs.join(' | ')}`);
-  }
-  ok(badSum.length === 0, `each sealed number is reachable by its own pair only${list(badSum)}`);
-  ok(sealed.every((x) => !values.includes(x.n)) && new Set(sealed.map((x) => x.n)).size === sealed.length, 'sealed numbers are unique and never a card number');
+  const pairs = SECRET.combos.map((cb) => [cb.a, cb.b].sort().join('+'));
+  ok(new Set(pairs).size === pairs.length && new Set(SECRET.combos.map((cb) => cb.out.id)).size === SECRET.combos.length, 'no pair makes two deductions, deductions are unique');
+  ok(SECRET.combos.every((cb) => ![...SECRET.combos].some((x) => x.a === cb.out.id || x.b === cb.out.id)), 'deduction cards never combine again');
   ok(sealed.every((x) => x.after.every(known)), 'sealed cards open on known things');
   void gate;
   // the report: fields of the public form, ids that exist (or come later), an ending for every rule
