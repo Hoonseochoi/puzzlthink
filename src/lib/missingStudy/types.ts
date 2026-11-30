@@ -385,7 +385,7 @@ export type RoomObject = { id: string; label: string; x: number; y: number;
    *  room's picture zoomed in on it. */
   art?: { held?: string; pic?: string; hands?: { x: number; y: number; r: number; at: string }; draw?: DrawnThing } };
 /** The things EP.2 draws in code for a close-up (components/puzzleMansion/ObjectArt.tsx). */
-export type DrawnThing = 'snow' | 'hooks' | 'table' | 'ampoules' | 'floorplan' | 'door' | 'bed' | 'under-bed' | 'rug' | 'coat' | 'fireplace' | 'kim-desk' | 'briefcase' | 'desk-drawer' | 'vanity' | 'closet-floor' | 'archive' | 'study-desk' | 'frame';
+export type DrawnThing = 'ampoules' | 'fireplace' | 'briefcase' | 'closet-floor' | 'frame';
 /** An act of the story. Its title is sent by the server with the reveal that opens the act (titles give away the
  *  turn of each act, so the public file leaves them out). */
 export type Act = { no: 1 | 2 | 3; title?: string };
