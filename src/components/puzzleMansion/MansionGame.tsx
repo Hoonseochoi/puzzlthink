@@ -232,8 +232,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
       const lock = spots.map((x) => open(x.lock)).find(Boolean);
       if (lock) return lock;
     }
-    const step = GOALS.find((g) => g.show.every(goalMet) && !g.done.some(goalMet));
-    return step?.done.map(open).find(Boolean) ?? openTargets[0];
+    return st?.goal?.done.map(open).find(Boolean) ?? openTargets[0];
   };
   const buyHint = async (tier: number, pay: 'token' | 'piece') => {
     if (!hintFor) return;
@@ -269,13 +268,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const newRooms = EPISODE2.rooms.filter((r) => r.act <= act.no && (!r.hidden || (!!r.key && held(r.key)))
     && ((!!r.key && !held(r.key) && !!LOCK2[r.key] && !solved.has(r.key as LockId)) || visibleSpots(r, held).some((x) => !solved.has(x.lock)))).length;
   // 목표: the next step, as EP.1's goal line (places and actions only, never an answer)
-  const goalMet = (id: string) => (id === 'report' ? !!st?.finished : held(id) || !!st?.broken?.includes(id) || !!st?.events?.includes(id));
-  const goalSub = !st || st.finished ? null : GOALS_SUB.find((g) => g.show.every(goalMet) && !g.done.some(goalMet))?.text ?? null;
+  // the server sends only the step the run is on (its steps follow the solution order, so they stay in the seed)
+  const goalSub = !st || st.finished ? null : st.goal_sub?.text ?? null;
   const goal = (() => {
     if (!st) return '';
     if (st.finished) return '사건 종결';
-    const step = GOALS.find((g) => g.show.every(goalMet) && !g.done.some(goalMet));
-    if (step) return step.text;
+    if (st.goal?.text) return st.goal.text;
     return newRooms ? `새로 볼 것이 있는 방 ${newRooms}곳을 살피고, 진술의 거짓을 깨자` : '증거를 맞춰 보고, 준비되면 신고하자';
   })();
 
@@ -502,41 +500,6 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
 }
 
 // ── The house and its rooms ───────────────────────────────────────────────────────────────────────────────────────
-/** The 목표 line (the story session's goals.md, 12/01): the first row whose `show` ids are all held and none of whose
- *  `done` ids is. Ids are seed locks, cards, lines or moves; 'report' = the case is filed. This list ships in the page,
- *  so every line is safe to read whatever the run has: places and actions, never an answer, a culprit or a turn. */
-export const GOALS: { show: string[]; done: string[]; text: string }[] = [
-  { show: [], done: ['door'], text: '초대장의 굵은 숫자로 현관 자물쇠를 열자.' },
-  { show: ['door'], done: ['phonebox'], text: '거실의 휴대폰 보관함을 열자. 칸 그림이 주인을 알려 준다.' },
-  { show: ['phonebox'], done: ['d-fast-clock'], text: '2층 복도의 괘종시계를 내 휴대폰 시각과 맞대 보자.' },
-  { show: ['d-fast-clock'], done: ['d-real-time'], text: '차고 문 기록에 맞춰 가정부가 말한 시각을 바로잡자.' },
-  { show: ['door'], done: ['knife'], text: '도련님 방을 살펴보자. 스키 가방이 잠겨 있다.' },
-  { show: ['knife'], done: ['son-confess'], text: '도련님의 진술에 맞서는 증거를 내밀어 보자.' },
-  { show: ['son-confess'], done: ['bedroom-key'], text: '유선전화가 울린다. 놓치지 말자.' },
-  { show: ['bedroom-key'], done: ['wound'], text: '회장 침실에 들어가 회장의 몸을 살펴보자.' },
-  { show: ['wound'], done: ['coroner'], text: '이형사에게 현장 사진을 보내자.' },
-  { show: ['coroner'], done: ['look-mailbox'], text: '도련님이 건넨 열쇠로 2층 서재에 들어가 보자.' },
-  { show: ['look-mailbox'], done: ['mailbox1'], text: '우체통 상자의 쪽지를 뚜껑 안쪽 표로 읽어 보자.' },
-  { show: ['mailbox1'], done: ['park-door'], text: '박비서 방에 들어갈 여섯 자리를 찾자.' },
-  { show: ['park-door'], done: ['park-safe'], text: '박비서 방의 금고를 열자. 어디선가 본 낙서가 같은 판이다.' },
-  { show: ['park-safe'], done: ['park-phone'], text: '보관함의 박비서 휴대폰을 열자.' },
-  { show: ['park-phone'], done: ['cyanide-search'], text: '박비서 휴대폰의 휴지통을 뒤져 보자.' },
-  { show: ['cyanide-search'], done: ['vial-sealed'], text: '다용도실 앰플 서랍을 다시 살펴보자.' },
-  { show: ['vial-sealed'], done: ['d-poison-left'], text: '다용도실에서 찾은 것들을 증거함에서 맞춰 보자.' },
-  { show: ['d-poison-left', 'park-call'], done: ['master-key'], text: '유선전화가 울린다. 놓치지 말자.' },
-  { show: ['master-key'], done: ['capsules'], text: '마스터키로 1층 김변호사 집무실을 살펴보자.' },
-  { show: ['capsules'], done: ['d-capsule'], text: '집무실에서 찾은 것을 증거함에서 맞춰 보자.' },
-  { show: ['d-capsule'], done: ['d-hidden', 'd-light', 'd-watch', 'd-cuff-lost'], text: '그 밤 2층에 누가 있었는지 증거를 찾자. 회장 폰과 서재 도구함이 아직 잠겨 있다.' },
-  { show: ['d-capsule'], done: ['d-motive', 'd-burned', 'd-old-debt', 'd-play'], text: '왜 그 일이 일어났는지 밝히자. 유언장과 가방을 다시 보자.' },
-  { show: ['d-capsule'], done: ['report'], text: '정오 전에 신고하자. 사인·진범·동기마다 증거를 붙이자.' },
-];
-/** A smaller second line under the 목표 (goals.md, optional rows). */
-export const GOALS_SUB: { show: string[]; done: string[]; text: string }[] = [
-  { show: ['master-key'], done: ['tour-7'], text: '보너스: 서재 어딘가에 숨은 방이 있다.' },
-  { show: ['tour-7', 'look-starbox-out'], done: ['starbox'], text: '보너스: 별 상자에 넣을 한 단어를 찾자.' },
-  { show: ['coroner'], done: ['report'], text: '언제든 신고할 수 있다. 신고하면 사건이 끝난다.' },
-];
-
 function DockBtn({ on, onClick, icon, label, badge, red }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; red?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-current={on} aria-label={badge ? `${label} · 새것 ${badge}` : label}

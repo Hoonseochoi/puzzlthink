@@ -208,6 +208,13 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(JSON.stringify(flagged) === JSON.stringify(Object.keys(art).sort()), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
   const badArt = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)) || fs.statSync(path.join(dir, f)).size > 400000).map(([c]) => c);
   ok(badArt.length === 0, `held pictures: every file exists and is under 400 KB${list(badArt)}`);
+  // the 목표 line's steps (sent per run by ms_goal): every id is something a run can meet, every step has a line
+  const goalSteps = (SECRET as { goals?: { main: { show: string[]; done: string[]; text: string }[]; sub: { show: string[]; done: string[]; text: string }[] } }).goals;
+  if (goalSteps) {
+    const all = [...goalSteps.main, ...goalSteps.sub];
+    const badGoal = [...new Set(all.flatMap((g) => [...g.show, ...g.done]).filter((id) => id !== 'report' && !known(id)))];
+    ok(goalSteps.main.length > 0 && all.every((g) => g.text && g.done.length > 0) && badGoal.length === 0, `목표: every step has a line and needs only things a run can meet${list(badGoal)}`);
+  }
   // the star box and the 관계도 (phase 5)
   const box = EPISODE2.locks.find((l) => l.id === 'starbox');
   ok(box?.kind === 'hidden' && box.freeWrongs === 5 && (SECRET.answers as Record<string, string[]>).starbox?.length > 0, '별 상자: a word slot with five free tries');
