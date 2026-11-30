@@ -321,16 +321,19 @@ function Mansion({ onExit }: { onExit: () => void }) {
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
         <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else onExit(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막${act.title ? ` ${act.title}` : ''}` : 'PUZZLE CRIME · EP.2'}</p>
-          {!inside ? <p className="truncate text-[14px] font-black">퍼즐 저택 살인사건</p>
-            : <p key={goal} className="ms-fade-up line-clamp-2 text-[12.5px] font-black leading-[1.25]"><span className="mr-1 rounded px-1 text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>}
-          {inside && goalSub && <p className="truncate text-[10.5px] font-bold text-white/50">{goalSub}</p>}
+          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막` : 'PUZZLE CRIME · EP.2'}</p>
+          <p className="truncate text-[14px] font-black">{inside && act.title ? act.title : '퍼즐 저택 살인사건'}</p>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
         {st && <Magnifiers n={st.tokens} />}
         {st && inside && <button type="button" onClick={() => { play('tap'); setMenu(true); }} aria-label="메뉴" className="ms-press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><Menu size={18} /></button>}
         {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[400px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
       </header>
+      {/* 목표: the whole width under the top bar, up to two lines, and the bonus line under it */}
+      {inside && <div className="relative z-10 mx-auto -mt-0.5 w-full max-w-[560px] px-4 pb-2">
+        <p key={goal} className="ms-fade-up line-clamp-2 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>
+        {goalSub && <p className="mt-0.5 line-clamp-1 text-[11px] font-bold text-white/55">{goalSub}</p>}
+      </div>}
 
       <main className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-28">
         {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">저택으로 가는 길…</p>
