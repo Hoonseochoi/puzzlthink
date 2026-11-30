@@ -39,6 +39,7 @@ export function useIconLabel() {
     if (ref.kind === 'detective') return t(detectiveNameKey(ref.tier));
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });
+    if (ref.game === 'blockglass') return t('crownCrystal');
     return t('crown', { game: CERT_GAMES[ref.game][locale === 'en' ? 'en' : 'ko'] });
   };
 }

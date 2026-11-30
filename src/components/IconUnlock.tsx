@@ -28,7 +28,7 @@ function weight(ref: IconRef | null): number {
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
-    case 'crown': return 850;
+    case 'crown': return ref.game === 'blockglass' ? 880 : 850; // the crystal crown above the other #1 crowns
     case 'liar': return 800;
     case 'tower': return 320 + ref.tier;
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
@@ -51,6 +51,13 @@ const MISSION: Theme = {
   kicker: 'HIDDEN MISSION CLEAR', card: 'from-[#2a1670] via-[#150b44] to-[#08041f]', glow: 'rgba(169,139,255,.45)',
   rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(124,243,255,.5) 10deg 13deg, transparent 15deg 22deg, rgba(255,107,196,.45) 24deg 27deg, transparent 29deg 36deg)',
   ring: '#a98bff', accent: '#ffd36b', ink: '#1a0a4a', label: '#ffe08a',
+};
+
+/** 블록쌓기 유리 블록's #1: the crystal crown gets an icy stage with spectrum rays. */
+const CRYSTAL: Theme = {
+  kicker: 'CRYSTAL CROWN', card: 'from-[#0d3a5c] via-[#0a1f3a] to-[#140a33]', glow: 'rgba(124,220,255,.5)',
+  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(124,243,255,.55) 10deg 13deg, transparent 15deg 20deg, rgba(255,214,242,.5) 22deg 25deg, transparent 27deg 32deg, rgba(201,162,255,.5) 34deg 36deg, transparent 38deg 45deg)',
+  ring: '#9ad8ff', accent: '#bdf1ff', ink: '#0a2442', label: '#dff6ff',
 };
 
 const DEV: Theme = {
@@ -109,7 +116,8 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const label = useIconLabel();
   const [hero, ...rest] = icons;
   const heroRef = parseIcon(hero);
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : GOLD;
+  const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : crystal ? CRYSTAL : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -121,7 +129,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">

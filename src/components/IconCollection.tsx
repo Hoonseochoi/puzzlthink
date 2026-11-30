@@ -16,6 +16,7 @@ import { STONE_COLORS, Stone } from './StoneAvatar';
 import { useChampName } from './useIconLabel';
 import { piecePeriodOf } from '@/lib/pieceWallet';
 import { MY_ICON_ANCHOR } from './StonePicker';
+import { RARITY_LOOK, rarityOf } from './match/rarity';
 import { M2048_TIERS } from './ProfileIcons';
 import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
@@ -110,15 +111,17 @@ export default function IconCollection() {
     const free = ownKey === '__free__';
     const who = free ? null : holderLine(icon);
     const line = sub && who && sub !== who ? <>{sub} · {who}</> : sub ?? who;
+    const crystal = rarityOf(icon) === 'crystal'; // 유리 블록's #1 crown: an icy card and a CRYSTAL tag
     const body = (
       <>
+        {crystal && <span className="absolute left-1.5 top-1.5 rounded-full px-1.5 font-mono text-[8px] font-black leading-[14px] tracking-[0.08em] text-[#0a2442]" style={{ background: RARITY_LOOK.crystal.chip }}>CRYSTAL</span>}
         {mine && <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#ff6b4a] text-white" title={t('owned')}><Check size={10} strokeWidth={3} /></span>}
         <Stone name={name} size={56} icon={icon} />
         <span className="mt-1.5 line-clamp-2 break-keep text-center text-[11px] font-black leading-tight">{name}</span>
         {line && <span className="mt-0.5 line-clamp-1 w-full break-all text-center text-[10px] font-bold text-black/45">{line}</span>}
       </>
     );
-    const cls = `relative flex flex-col items-center rounded-2xl border px-1.5 pb-2.5 pt-3 ${mine ? 'border-[#ff6b4a]/60 bg-[#fff0eb]' : 'border-black/10 bg-white'}`;
+    const cls = `relative flex flex-col items-center rounded-2xl border px-1.5 pb-2.5 pt-3 ${mine ? 'border-[#ff6b4a]/60 bg-[#fff0eb]' : crystal ? 'border-[#7fcdf5] bg-[linear-gradient(160deg,#f2fcff,#e4f1ff_55%,#efe6ff)] shadow-[0_0_18px_rgba(124,220,255,.35)]' : 'border-black/10 bg-white'}`;
     return <li key={icon} data-play-game={href ? hiddenGameOfPath(href, GAMES) : undefined}>{free ? <div className={cls}>{body}</div> : <button type="button" onClick={() => setDetail({ key: icon, icon, name, href })} className={`${cls} w-full transition hover:border-black/25`}>{body}</button>}</li>;
   };
 
