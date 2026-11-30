@@ -8,7 +8,7 @@
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
-import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
 import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
@@ -72,6 +72,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const wallet = useWallet(run.member && !!st?.member);
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [room, setRoom] = useState<Room['id'] | null>(null);
+  const [menu, setMenu] = useState(false);
   const [lastFloor, setLastFloor] = useState<1 | 2>(1);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [box, setBox] = useState(false);
@@ -95,7 +96,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const layers: [boolean, () => void][] = [
     [!!viewer, () => setViewer(null)], [!!hintFor, () => setHintFor(null)], [!!sheet, () => setSheet(null)],
     [!!talk, () => setTalk(null)], [people, () => setPeople(false)], [report, () => setReport(false)], [box, () => setBox(false)],
-    [confirmRestart, () => setConfirmRestart(false)], [!!room, () => setRoom(null)],
+    [confirmRestart, () => setConfirmRestart(false)], [menu, () => setMenu(false)], [!!room, () => setRoom(null)],
   ];
   const layersRef = useRef(layers);
   useEffect(() => { layersRef.current = layers; });
@@ -250,6 +251,18 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const sheets = (st?.statements ?? []) as StatementView[];
   const heard = save.heard ?? [];
   const newLines = (s: StatementView) => s.lines.filter((l) => !heard.includes(l.id)).length;
+  // rooms that still have something to look at or open (the map's gold glow): the dock's map badge
+  const newRooms = EPISODE2.rooms.filter((r) => r.act <= act.no && (!r.hidden || (!!r.key && held(r.key)))
+    && ((!!r.key && !held(r.key) && !!LOCK2[r.key] && !solved.has(r.key as LockId)) || visibleSpots(r, held).some((x) => !solved.has(x.lock)))).length;
+  // 목표: the next step, as EP.1's goal line (places and actions only, never an answer)
+  const goal = (() => {
+    if (!st) return '';
+    if (st.finished) return '사건 종결';
+    const met = (id: string) => held(id) || !!st.broken?.includes(id) || !!st.events?.includes(id);
+    const step = GOALS.find((g) => !met(g.done) && (g.after ?? []).every(met));
+    if (step) return step.text;
+    return newRooms ? `새로 볼 것이 있는 방 ${newRooms}곳을 살피고, 진술의 거짓을 깨자` : '증거를 맞춰 보고, 준비되면 신고하자';
+  })();
 
   if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 지금 후원자에게 먼저 열려 있어요. 모두에게 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
@@ -286,11 +299,13 @@ function Mansion({ onExit }: { onExit: () => void }) {
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
         <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else onExit(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>PUZZLE CRIME · EP.2</p>
-          <p className="truncate text-[14px] font-black">{!inside ? '퍼즐 저택 살인사건' : act.title ? `${act.no}막 · ${act.title}` : `${act.no}막`}</p>
+          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막${act.title ? ` ${act.title}` : ''}` : 'PUZZLE CRIME · EP.2'}</p>
+          {!inside ? <p className="truncate text-[14px] font-black">퍼즐 저택 살인사건</p>
+            : <p key={goal} className="ms-fade-up line-clamp-2 text-[12.5px] font-black leading-[1.25]"><span className="mr-1 rounded px-1 text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>}
         </div>
         <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
         {st && <Magnifiers n={st.tokens} />}
+        {st && inside && <button type="button" onClick={() => { play('tap'); setMenu(true); }} aria-label="메뉴" className="ms-press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><Menu size={18} /></button>}
         {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[400px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
       </header>
 
@@ -302,17 +317,24 @@ function Mansion({ onExit }: { onExit: () => void }) {
           : <HouseMap act={act.no} held={held} solved={solved} seen={save.seen} floor={lastFloor} onRoom={enterRoom} />}
       </main>
 
-      {st && inside && <nav className="absolute inset-x-0 bottom-0 z-10 flex items-center justify-center gap-2 bg-[linear-gradient(180deg,transparent,rgba(10,8,6,.92)_40%)] px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-6">
-        <button type="button" onClick={() => { play('tap'); setBox(true); }} className="ms-press relative inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3.5 text-[14px] font-black text-[#1d160f] sm:flex-none sm:px-7" style={{ background: GOLD }}>
-          <Archive size={17} />증거함 <span className="rounded-full bg-black/15 px-2 text-[12px]">{cards.length}</span>
-          {save.fresh.length > 0 && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#e5483e] ring-2 ring-[#15110d]" />}
-        </button>
-        <button type="button" onClick={() => { play('tap'); setPeople(true); }} aria-label="사람들" className="ms-press relative grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12"><MessageCircle size={19} />{sheets.some((s) => newLines(s) > 0) && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#e5483e] ring-2 ring-[#15110d]" />}</button>
-        <button type="button" onClick={() => { setHintError(null); setHintFor(openTargets[0]); }} aria-label="힌트" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12"><Lightbulb size={19} className="text-[#ffd56a]" /></button>
-        <button type="button" onClick={() => { play('tap'); setReport(true); }} aria-label="신고" className="ms-press grid h-[50px] w-[50px] place-items-center rounded-2xl bg-[#b8292c] ring-1 ring-white/12"><Gavel size={18} /></button>
-        <button type="button" onClick={() => { const m = !muted; setMuted(m); setMute(m); }} aria-label={muted ? '소리 켜기' : '소리 끄기'} className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid">{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
-        <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid"><RotateCcw size={17} /></button>
+      {/* the dock, in thumb reach, as EP.1's: map · evidence · statements · hint · report */}
+      {st && inside && <nav className="absolute inset-x-0 bottom-0 z-10 flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-3">
+        <div className="grid w-full max-w-[520px] grid-cols-5 gap-1 rounded-[22px] bg-[#0f0b08]/90 p-1.5 shadow-[0_-8px_30px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur">
+          <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label="지도" badge={newRooms} />
+          <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label="증거함" badge={save.fresh.length} />
+          <DockBtn on={false} onClick={() => { play('tap'); setPeople(true); }} icon={<MessageCircle size={20} />} label="진술" badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
+          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(openTargets[0]); }} icon={<Lightbulb size={20} />} label="힌트" />
+          <DockBtn on={false} red onClick={() => { play('tap'); setReport(true); }} icon={<Gavel size={19} />} label="신고" />
+        </div>
       </nav>}
+      {menu && <SheetFrame onClose={() => setMenu(false)} title="메뉴">
+        <div className="grid gap-2">
+          <MenuRow onClick={() => { const m = !muted; setMuted(m); setMute(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? '소리 · 진동 꺼짐' : '소리 · 진동 켜짐'} />
+          <MenuRow onClick={() => { setMenu(false); setSheet({ kind: 'rules' }); }} icon={<BookOpen size={18} />} label="회장의 퍼즐 수첩 (규칙)" />
+          <MenuRow onClick={() => { setMenu(false); setConfirmRestart(true); }} icon={<RotateCcw size={18} />} label="처음부터 다시 하기" />
+          <p className="px-1 text-[11px] font-bold text-white/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 해요.'}</p>
+        </div>
+      </SheetFrame>}
 
       {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && renderLock(sheet.id)}
@@ -464,6 +486,46 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
 }
 
 // ── The house and its rooms ───────────────────────────────────────────────────────────────────────────────────────
+/** The 목표 line's steps, in story order: the first one not yet done (whose `after` are) is shown. Places and actions,
+ *  never an answer. Ids are locks, cards or broken lines (anything the run can hold). */
+export const GOALS: { done: string; after?: string[]; text: string }[] = [
+  { done: 'door', text: '현관 자물쇠를 열자 · 초대장을 다시 읽어 보자' },
+  { done: 'phonebox', text: '거실의 휴대폰 보관함을 열자' },
+  { done: 'son-phone', text: '보관함 속 도련님 휴대폰을 열자' },
+  { done: 'skibag', text: '2층 도련님 방을 살피자' },
+  { done: 'd-fast-clock', text: '복도 시계와 내 휴대폰 시각을 맞대어 보자 (증거함 · 조합)' },
+  { done: 'look-garage', text: '차고에 나가 기록 패널을 살피자' },
+  { done: 'timefix', after: ['look-garage', 'd-fast-clock'], text: '거실에서 가정부의 시각을 맞춰 보자' },
+  { done: 's-room', text: '도련님의 진술 가운데 증거와 어긋나는 말을 깨자' },
+  { done: 'look-wound', text: '2층 회장 침실에 들어가 회장의 몸을 살피자' },
+  { done: 'send-photo', text: '침실에서 이형사에게 사진을 보내자' },
+  { done: 'look-mailbox', after: ['study-key'], text: '2층 회장 서재에 들어가 둘러보자' },
+  { done: 'mailbox2', after: ['look-mailbox'], text: '서재의 암호 쪽지를 끝까지 읽자' },
+  { done: 'park-door', text: '1층 박비서 방에 들어갈 번호를 찾자' },
+  { done: 'park-safe', after: ['park-door'], text: '박비서 방의 금고를 열자' },
+  { done: 'park-phone', after: ['park-safe'], text: '박비서의 휴대폰을 열자 (휴대폰 보관함)' },
+  { done: 'master-key', text: '다용도실을 다시 살피고, 박비서의 진술을 깨자' },
+  { done: 'choi-phone', after: ['master-key'], text: '보관함 속 회장 폰을 열자' },
+  { done: 'toolbox', after: ['master-key'], text: '서재의 퍼즐 도구함을 열자' },
+  { done: 'briefcase', after: ['look-kim-office'], text: '김변호사 집무실의 가죽 서류 가방을 열자' },
+  { done: 'kim-phone', after: ['kim-phone-grab'], text: '김변호사의 휴대폰을 열자 (휴대폰 보관함)' },
+  { done: 'propgo', after: ['look-goboard'], text: '서재 바둑판으로 그 시각의 자리를 맞춰 보자' },
+  { done: 'blockstack', after: ['uv-note'], text: '서재 책장의 블록 받침을 맞추자' },
+];
+
+function DockBtn({ on, onClick, icon, label, badge, red }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; red?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} aria-current={on} aria-label={badge ? `${label} · 새것 ${badge}` : label}
+      className={`relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-black transition active:scale-95 ${on ? 'text-[#1d160f]' : red ? 'bg-[#b8292c] text-white' : 'text-[#f3ece0]/80'}`} style={on ? { background: GOLD } : undefined}>
+      {icon}{label}
+      {!!badge && <span className="absolute right-2 top-1 min-w-[18px] rounded-full bg-[#e5483e] px-1 text-[10px] leading-[18px] text-white">{badge}</span>}
+    </button>
+  );
+}
+function MenuRow({ onClick, icon, label }: { onClick: () => void; icon: React.ReactNode; label: string }) {
+  return <button type="button" onClick={onClick} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-3.5 text-left text-[14px] font-black ring-1 ring-white/10">{icon}{label}</button>;
+}
+
 function HouseMap({ act, held, solved, seen, floor, onRoom }: { act: number; held: (id: string) => boolean; solved: Set<string>; seen: string[]; floor: 1 | 2; onRoom: (r: Room) => void }) {
   const stateOf = (r: Room): RoomState => {
     if (r.act > act) return 'later';
