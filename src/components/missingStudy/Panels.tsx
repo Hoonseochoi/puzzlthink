@@ -502,7 +502,12 @@ const REACT: Record<string, { expr: Expr; line: string }> = {
 export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () => void }) {
   const { id: episode, CHAR: people } = useEpisode();
   const scenes: EndingScene[] = useMemo(() => {
-    const all = [...result.script.scenes, ...(result.bonus_script ? [result.bonus_script] : [])];
+    // EP.2 puts the bonus scene (or the scene for a bonus missed) among the scenes, before 「그 후」; EP.1 plays it last
+    const at = result.script.bonusAt;
+    const extra = result.bonus_script ?? (at !== undefined ? result.script.nobonus : undefined);
+    const all = at !== undefined
+      ? [...result.script.scenes.slice(0, at), ...(extra ? [extra] : []), ...result.script.scenes.slice(at)]
+      : [...result.script.scenes, ...(result.bonus_script ? [result.bonus_script] : [])];
     // EP.1's BAD END opens on whoever was wrongly accused (its one scene is written for any of them; later episodes
     // write each wrong ending for its own person)
     const who = result.answers?.culprit as CharId | null | undefined;

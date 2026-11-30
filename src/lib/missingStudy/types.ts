@@ -228,6 +228,8 @@ export type Reveal = {
   propgo?: { cells: string[]; stones: CharId[]; props: import('@/lib/propositionGo').Prop[]; texts: string[] };
   /** EP.2: the magic-square box's start (3×3, row by row). */
   magic?: number[];
+  /** EP.2: the pressed-in lines a pencil rubbing brings up (struck = the chairman crossed it out). */
+  rubbing?: { text: string; struck?: boolean }[];
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -254,7 +256,9 @@ export type LockSpec = {
     | 'sudoku' | 'cipher'
     /** EP.2 act 3: the 결합 lock screen (the 합 found, as a word), the bell count (digits), spot the difference (word),
      *  the 명제 바둑 map (digits: each person's cell), the magic-square box (digits), the block stack (digits). */
-    | 'gyulhap' | 'bells' | 'spotdiff' | 'propgo' | 'magic' | 'blocks';
+    | 'gyulhap' | 'bells' | 'spotdiff' | 'propgo' | 'magic' | 'blocks'
+    /** EP.2: the star box's one-word slot (a word; the server answers each wrong word with how close it is). */
+    | 'hidden';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
@@ -273,6 +277,8 @@ export type LockSpec = {
   freeHints?: number;
   /** What a wrong code costs, in ms (the server's ms_locks.wrong_ms; left out = 30 s). EP.2's number locks cost nothing. */
   wrongMs?: number;
+  /** Wrong codes that cost nothing before wrongMs starts (the server's ms_locks.free_wrongs; the star box: 5). */
+  freeWrongs?: number;
   /** EP.2: the lock whose reveal carries this screen's board (the recording, the two pictures, the map, the box's start). */
   from?: string;
   /** A date lock: the shape the code takes ("연도 4자리 / 월일 4자리 / 6자리"), shown over the keypad. */
@@ -310,7 +316,21 @@ export type EndingScene = {
   cast?: { id: CharId; expr: Expr }[];
   lines: { who?: CharId; text: string }[];
 };
-export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene };
+export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene;
+  /** EP.2: where the bonus scene goes among the scenes (before 「그 후」), and the scene that takes its place when the
+   *  bonus was not earned. Left out: the bonus plays last (EP.1). */
+  bonusAt?: number; nobonus?: EndingScene;
+  /** EP.2: the 사건 해설 after the ending, page by page (the same for every ending but the last page's last line). */
+  explain?: { bg: EndingScene['bg']; title: string; lines: string[] }[] };
+
+/** EP.2's 관계도: a line between two people (or a person and someone outside the case) as far as this run has got.
+ *  Case lines (solid) are renamed as the case goes on; side lines (dotted) are the side stories, 7 of 9 for S. */
+export type CaseLink = { id: string; a: string; b: string; name: string; side: boolean; step: number; steps: number;
+  /** Names of the ones who are not in the cast (김씨, 사모님 …), sent with the line that brings them in. */
+  names?: Record<string, string> };
+/** A line in the private secret: its steps in order, each with what must be met (and, for "two of these", any + k). */
+export type LinkSecret = { id: string; a: string; b: string; side?: boolean; names?: Record<string, string>;
+  steps: { name: string; needs?: string[]; any?: string[]; k?: number }[] };
 
 /** What every episode has: what the shared pieces, the scripts and the seed need. */
 export type EpisodeBase = {

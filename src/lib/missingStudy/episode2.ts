@@ -95,6 +95,9 @@ export const EPISODE2: Episode2 = {
         { id: 'goboard-lock', label: '명제 바둑', lock: 'propgo', needs: ['look-goboard'] },
         { id: 'uv', label: '투어 카드 5를 손전등으로', lock: 'look-uv', needs: ['uv-light', 'tour-5'] },
         { id: 'bookshelf', label: '책장의 블록 받침', lock: 'blockstack', needs: ['uv-note'] },
+        { id: 'notepad', label: '책상 메모장 · 연필로 문지르기', lock: 'look-rubbing', needs: ['master-key'] },
+        { id: 'trophy', label: '진열장 구석의 트로피 사진', lock: 'look-trophy', needs: ['coroner'] },
+        { id: 'starbox-lock', label: '별 상자 · 뚜껑의 단어 칸', lock: 'starbox', needs: ['look-starbox-out', 'tour-7'] },
       ] },
     { id: 'son-room', name: '도련님 방', floor: 2, act: 1, bg: 'son-room', line: '옷가지가 흩어진 방. 책상 위 액자, 의자에 걸친 외투, 구석의 스키 가방.',
       spots: [
@@ -147,6 +150,10 @@ export const EPISODE2: Episode2 = {
     { id: 'look-rug', kind: 'look', title: '살펴보기', prompt: '', requires: ['coroner'] },
     { id: 'look-butts-garage', kind: 'look', title: '살펴보기', prompt: '', requires: ['coroner'] },
     { id: 'look-goboard-drawer', kind: 'look', title: '살펴보기', prompt: '', requires: ['study-key'] },
+    // ── the star box (bonus) and its two side looks ──
+    { id: 'starbox', kind: 'hidden', title: '별 상자', prompt: '이 집 사람들에게 남기고 싶은 한 단어', requires: ['look-starbox-out', 'tour-7'], puzzle: true, optional: true, freeWrongs: 5 },
+    { id: 'look-rubbing', kind: 'look', title: '문지르기', prompt: '', requires: ['master-key'] },
+    { id: 'look-trophy', kind: 'look', title: '살펴보기', prompt: '', requires: ['coroner'] },
     // ── act 3 ──
     { id: 'choi-phone', kind: 'gyulhap', title: '회장 폰', prompt: '합을 모두 찾고 결을 외치게', requires: ['phonebox', 'master-key'], puzzle: true },
     { id: 'spotdiff', kind: 'spotdiff', title: '틀린 그림 찾기', prompt: '어젯밤 저녁 사진과 지금 거실 · 다른 곳 세 개 (사람이 빠진 자리는 세지 않는다)', requires: ['choi-phone'], puzzle: true, from: 'choi-phone' },
@@ -189,6 +196,8 @@ export const EPISODE2: Episode2 = {
     { page: 19, act: 3, title: '마방진', goal: '가로·세로·대각선 합을 같게 한다.', rules: ['두 칸을 골라 맞바꾼다.', '모든 줄이 15가 되면 열린다.'], mistake: '대각선 두 줄도 센다.', locks: ['toolbox'] },
     { page: 20, act: 3, title: '자외선 손전등', goal: '숨은 글씨를 비춘다.', rules: ['손전등을 켜고 카드 뒷면을 훑는다.'] },
     { page: 21, act: 3, title: '블록쌓기', goal: '다섯 방향 그림대로 블록을 쌓는다.', rules: ['위·앞·뒤·왼·오 그림 = 그쪽에서 처음 보이는 블록 색.', '블록 수가 맞아야 한다. 유리 블록은 어느 그림에도 안 보인다.'], mistake: '앞 블록에 가린 칸은 옆 그림으로 찾는다.', locks: ['blockstack'] },
+    { page: 22, act: 3, title: '히든 워드', goal: '숨은 한 단어를 맞힌다.', rules: ['단어를 넣을 때마다 얼마나 가까운지 %로 알려 준다. 가까운 말은 순위도.', '처음 다섯 번은 벌칙이 없다. 여섯 번째부터 한 번에 30초.'], mistake: '뜻이 비슷한 쪽으로 좁혀 간다. 조각들이 공통으로 가리키는 말을 찾는다.', locks: ['starbox'] },
+    { page: 23, act: 3, title: '회장의 말', goal: '회장이 남긴 일곱 마디를 모은다.', rules: ['초대장 추신부터 막마다 하나둘씩 손에 들어온다.', '별 상자 옆 배지를 누르면 모은 조각을 다시 읽는다.'], note: '내가 한 말들 속에 답이 있네.' },
   ],
   // the 신고 at noon (bible 12): the server judges answers and evidence (ms_report2)
   report: [

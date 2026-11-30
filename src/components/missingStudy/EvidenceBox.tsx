@@ -29,11 +29,13 @@ export function kindOf(c: Clue): Kind {
 const firstAt = (c: Clue) => [...(c.timeline ?? [])].map((e) => e.at).sort()[0] ?? '9999';
 const pairKey = (a: string, b: string) => [a, b].sort().join('+');
 
-export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], words = [], rules, timeline, onOpen, onStar, onCombine, onReport, onClose, tab: tab0 = 'box' }: {
+export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, onClose, tab: tab0 = 'box' }: {
   cards: BoxCard[]; fresh: string[]; people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
   /** The chairman's words (회장의 말) collected so far, and how many there are. */
   words?: Clue[];
   rules: ReactNode; timeline: ReactNode;
+  /** EP.2: the relationship map drawn above the side stories (in place of the row of faces). */
+  map?: ReactNode;
   onOpen: (c: Clue) => void; onStar: (id: string) => void;
   onCombine: (a: string, b: string) => Promise<'made' | 'again' | 'none' | 'slow'>;
   onReport: () => void; onClose: () => void; tab?: 'box' | 'map' | 'note';
@@ -142,7 +144,9 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
 
         {tab === 'map' && <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-[max(env(safe-area-inset-bottom),16px)]">
           <p className="text-[12.5px] font-bold leading-6 text-white/60">사건과 상관없는 곁가지 이야기는 여기에 모인다. 사람 사이의 선은 단서가 모일수록 이름이 바뀐다.</p>
+          {map ? <div className="mt-3">{map}</div> : <>
           <div className="mt-3 grid grid-cols-5 gap-2">{people.map((p) => <div key={p.id} className="flex flex-col items-center gap-1"><span className="overflow-hidden rounded-full ring-2" style={{ boxShadow: `0 0 0 2px ${p.color}` }}><Portrait id={p.id} size={48} /></span><span className="text-[11px] font-black">{p.name}</span></div>)}</div>
+          </>}
           <p className="mb-1.5 mt-4 text-[11px] font-black tracking-[0.2em] text-white/45">곁가지 {sides.length}</p>
           {sides.length ? <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">{sides.map((x) => <ClueTile key={x.clue.id} clue={x.clue} no={x.no} fresh={fresh.includes(x.clue.id)} onOpen={() => onOpen(x.clue)} />)}</div>
             : <p className="text-[12.5px] font-bold text-white/40">아직 찾은 곁가지가 없어요.</p>}

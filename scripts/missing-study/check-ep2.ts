@@ -197,6 +197,29 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   const noEnd = [...new Set([...judge.rules.map((r) => r.ending), judge.default])].filter((e) => !endings[e]?.scenes.length);
   ok(noEnd.length === 0, `every ending a rule can give is written${list(noEnd)}`);
   ok(['true', 'normal', 'normal2', 'bad', 'bad2', 'bad3', 'bad4'].every((e) => endings[e]), 'all seven endings are there');
+  // the 사건 해설 after every ending (twelve pages), and TRUE's star box scene before 「그 후」 (or the closed-box line)
+  const ends = Object.values(endings) as import('../../src/lib/missingStudy/types').Ending[];
+  ok(ends.every((e) => e.explain?.length === 12 && e.explain.every((p) => p.title && p.lines.length >= 2)), 'every ending has the twelve 해설 pages');
+  const tr = endings.true as import('../../src/lib/missingStudy/types').Ending | undefined;
+  ok(!!tr?.bonus && !!tr.nobonus && tr.bonusAt !== undefined && tr.bonusAt > 0 && tr.bonusAt < tr.scenes.length, 'TRUE plays the star box (or the closed box) between the noon scene and 「그 후」');
+  // the star box and the 관계도 (phase 5)
+  const box = EPISODE2.locks.find((l) => l.id === 'starbox');
+  ok(box?.kind === 'hidden' && box.freeWrongs === 5 && (SECRET.answers as Record<string, string[]>).starbox?.length > 0, '별 상자: a word slot with five free tries');
+  const sc = ((SECRET as { scores?: Record<string, Record<string, { p: number; r?: number }>> }).scores ?? {}).starbox ?? {};
+  const norm = (w: string) => w.toLowerCase().replace(/[\s\p{P}·~]/gu, '');
+  const ans = new Set(((SECRET.answers as Record<string, string[]>).starbox ?? []).map(norm));
+  ok(Object.keys(sc).length >= 30 && Object.entries(sc).every(([w, v]) => w === norm(w) && !ans.has(w) && v.p >= 0 && v.p < 100), '별 상자: the score table holds plain words (no answer), each under 100 %');
+  const ranked = Object.values(sc).filter((v) => v.r).sort((x, y) => x.r! - y.r!);
+  ok(ranked.every((v, i) => i === 0 || v.p <= ranked[i - 1].p), '별 상자: a higher rank never has a lower %');
+  const links = (SECRET as { links?: import('../../src/lib/missingStudy/types').LinkSecret[] }).links ?? [];
+  const cast = new Set(EPISODE2.characters.map((c) => c.id as string));
+  const badEnd = links.filter((k) => ![k.a, k.b].every((x) => cast.has(x) || k.names?.[x])).map((k) => k.id);
+  ok(links.length > 0 && badEnd.length === 0, `관계도: every line ends on a person of the cast or one it names${list(badEnd)}`);
+  const badNeed = links.filter((k) => k.steps.some((st) => [...(st.needs ?? []), ...(st.any ?? [])].some((id) => id !== 'ending:true' && !known(id)))).map((k) => k.id);
+  ok(badNeed.length === 0, `관계도: every step needs only things a run can meet${list(badNeed)}`);
+  ok(new Set(links.map((k) => k.id)).size === links.length && links.every((k) => k.steps.length > 0 && k.steps.every((st) => st.name)), '관계도: ids are unique, every step has a name');
+  const side = links.filter((k) => k.side);
+  ok(side.length === 9 && side.every((k) => k.steps.length === 1), `관계도: nine side lines of one step (S needs ${Math.round(side.length * 0.8)})`);
   ok(judge.after.every(known) && (judge.bonus ?? []).every(known), 'the report opens and its bonus is earned on known things');
   // act 1 can be played to its end now: the son's confession, the key, the wound and the coroner are all reachable
   ok(['son-confess', 'bedroom-key', 'wound', 'coroner', 'd-after-death', 'd-stabber'].every((id) => cards.has(id)), 'act 1 plays to the coroner (confession → key → wound → photo)');
