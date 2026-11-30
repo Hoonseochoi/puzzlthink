@@ -7,8 +7,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, FileSearch, MessageSquareQuote, X } from 'lucide-react';
 import type { Clue, Expr, Reaction, StatementView } from '@/lib/missingStudy/types';
-import { CHAR } from '@/lib/missingStudy/episode1';
-import { HalfBody, Portrait } from './Characters';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
+import { HalfBody, Portrait } from './Cast';
 import { SceneBg } from './Scenes';
 import { ClueTile } from './ClueCard';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -22,6 +22,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard }: 
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
 }) {
+  const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
   const [sel, setSel] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);

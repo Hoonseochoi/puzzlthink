@@ -89,6 +89,15 @@ export async function puzzleCrimeOpen(): Promise<boolean | null> {
   return error ? null : data === true;
 }
 
+/** May this player start a run of this episode? Each new episode has its own door (ms_episode_cfg: off → early access →
+ *  the series door), 20271216400000_puzzle_crime_episode_gate.sql. Null when it cannot be asked (an older server too). */
+export async function episodeOpen(episode: string): Promise<boolean | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('ms_episode_open', { p_episode: episode });
+  return error ? null : data === true;
+}
+
 async function call<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase) return { data: null, error: 'offline' };
@@ -149,18 +158,19 @@ export type LocalSave = {
   heard?: string[];
 };
 
-const KEY = 'puzzlthink:missing-study:ep1';
+/** One save per episode (EP.1's key is the one it always had). */
+export const saveKey = (episode = 'ep1') => `puzzlthink:missing-study:${episode}`;
 export const emptySave = (): LocalSave => ({ v: 1, run: null, clues: [], fresh: [], pins: {}, seen: [], letter: false, tips: [] });
-export function loadSave(): LocalSave {
+export function loadSave(episode = 'ep1'): LocalSave {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(saveKey(episode));
     if (!raw) return emptySave();
     const s = JSON.parse(raw) as LocalSave;
     return s && s.v === 1 ? { ...emptySave(), ...s } : emptySave();
   } catch { return emptySave(); }
 }
-export function writeSave(s: LocalSave) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* storage full or blocked: play goes on */ }
+export function writeSave(s: LocalSave, episode = 'ep1') {
+  try { localStorage.setItem(saveKey(episode), JSON.stringify(s)); } catch { /* storage full or blocked: play goes on */ }
 }
 
 export const clock = (ms: number) => {

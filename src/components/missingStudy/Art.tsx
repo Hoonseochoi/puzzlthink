@@ -4,7 +4,7 @@
 // them). Every name, number, time and sign is live text laid over the picture here. If an image fails to load, the
 // code-drawn SVG it replaced is shown instead (the `fallback`).
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import type { ArtId, CharId, Expr } from '@/lib/missingStudy/types';
+import type { ArtId, Ep1CharId, Ep1Expr } from '@/lib/missingStudy/types';
 
 export const ART_BASE = '/missing-study';
 
@@ -17,7 +17,7 @@ export function Pic({ src, fallback, className, style, eager, alt = '' }: { src:
 }
 
 // ── Characters: 4 drawn expressions each; the game's 7 map onto them ─────────────────────────────────────────────
-const EXPR: Record<CharId, Record<Expr, string>> = {
+const EXPR: Record<Ep1CharId, Record<Ep1Expr, string>> = {
   doha: { neutral: 'neutral', smile: 'smile', sad: 'sad', nervous: 'sad', shock: 'sad', angry: 'neutral', think: 'think' },
   yunhee: { neutral: 'neutral', smile: 'smile', sad: 'sad', nervous: 'sad', shock: 'sad', angry: 'neutral', think: 'neutral' },
   jaemin: { neutral: 'neutral', smile: 'neutral', sad: 'sad', nervous: 'nervous', shock: 'shock', angry: 'nervous', think: 'neutral' },
@@ -25,10 +25,10 @@ const EXPR: Record<CharId, Record<Expr, string>> = {
   haneul: { neutral: 'neutral', smile: 'neutral', sad: 'sad', nervous: 'nervous', shock: 'shock', angry: 'nervous', think: 'neutral' },
   no: { neutral: 'neutral', smile: 'smile', sad: 'nervous', nervous: 'nervous', shock: 'shock', angry: 'nervous', think: 'neutral' },
 };
-export const portraitSrc = (id: CharId, expr: Expr = 'neutral') => `characters/${id}/${EXPR[id]?.[expr] ?? 'neutral'}.webp`;
-export const fullSrc = (id: CharId) => `characters/${id}/full.webp`;
+export const portraitSrc = (id: Ep1CharId, expr: Ep1Expr = 'neutral') => `characters/${id}/${EXPR[id]?.[expr] ?? 'neutral'}.webp`;
+export const fullSrc = (id: Ep1CharId) => `characters/${id}/full.webp`;
 /** Full-body images are 768 tall; their widths, so a figure can be laid out before it loads. */
-export const FULL_RATIO: Record<CharId, number> = { doha: 268 / 768, yunhee: 244 / 768, jaemin: 256 / 768, mikyung: 257 / 768, haneul: 260 / 768, no: 285 / 768 };
+export const FULL_RATIO: Record<Ep1CharId, number> = { doha: 268 / 768, yunhee: 244 / 768, jaemin: 256 / 768, mikyung: 257 / 768, haneul: 260 / 768, no: 285 / 768 };
 
 // ── Photos (4:3) with their live text ────────────────────────────────────────────────────────────────────────────
 type Box = [number, number, number, number];

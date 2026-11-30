@@ -1,5 +1,5 @@
 // Home / catalog tile for 「사라진 퍼즐 작가의 서재」: the lamp-lit study with the author's phone glowing on the desk.
-import { Portrait } from './Characters';
+import { Portrait } from './Cast';
 import { StudyArt } from './StudyArt';
 import { Pic, SCENE } from './Art';
 

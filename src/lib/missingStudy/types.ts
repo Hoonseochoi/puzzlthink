@@ -9,10 +9,19 @@
 //                                                 hint tiers, the report's key and the endings. It lives in the
 //                                                 maker's private folder (scripts/missing-study/secret.ts);
 //                                                 build-sql.ts turns it into a seed SQL file there, never into git.
-// A later episode is two new files of the same shapes; the engine (components/missingStudy) does not change.
+// A later episode is two new files of the same shapes (episode2.ts · episode2.secret.ts for 「퍼즐 저택 살인사건」):
+// the shared pieces of components/missingStudy read the episode from <EpisodeProvider> (./episodeContext), and faces
+// are drawn by the episode that owns the character id (components/missingStudy/Cast).
 
-export type CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
-export type Expr = 'neutral' | 'smile' | 'nervous' | 'shock' | 'sad' | 'angry' | 'think';
+/** EP.1 「사라진 퍼즐 작가의 서재」 (drawn in code, components/missingStudy/Characters). */
+export type Ep1CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
+/** EP.2 「퍼즐 저택 살인사건」 (illustrated sheets, components/puzzleMansion). */
+export type Ep2CharId = 'choi' | 'kim' | 'park' | 'son' | 'ahn' | 'lee';
+/** Character ids are unique across episodes, so a card or a statement names its person without its episode. */
+export type CharId = Ep1CharId | Ep2CharId;
+/** EP.1's seven expressions; EP.2's sheets add stern (최회장), cold (김변호사) and worried (안가정부). */
+export type Ep1Expr = 'neutral' | 'smile' | 'nervous' | 'shock' | 'sad' | 'angry' | 'think';
+export type Expr = Ep1Expr | 'stern' | 'cold' | 'worried';
 
 export type Character = {
   id: CharId;
@@ -23,6 +32,8 @@ export type Character = {
   blurb: string;
   color: string;
   suspect: boolean;
+  /** The syllable on a plain medallion when two names start alike (최회장 · 최도련님). */
+  initial?: string;
 };
 
 /** Hand-drawn photo scenes (components/missingStudy/PhotoArt.tsx). */
@@ -184,8 +195,15 @@ export type Reveal = {
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery'
+export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'album' | 'vault' | 'laptop' | 'warning' | 'proof99' | 'forgery'
   | 'floor' | 'scrap' | 'seadoor';
+/** EP.2's locks and puzzle devices (the ids say where, never what opens them). 'door' is the front door: the first lock
+ *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
+export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag'
+  | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'mailbox2' | 'recover'
+  | 'choi-phone' | 'recorder' | 'spotdiff' | 'briefcase' | 'propgo' | 'floorplan' | 'toolbox' | 'blockstack' | 'kim-phone'
+  | 'starbox';
+export type LockId = Ep1LockId | Ep2LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
 
@@ -232,7 +250,9 @@ export type ReportSpec = {
   drawer: ReportOption[];
 };
 
-export type EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
+export type Ep1EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
+/** EP.2 has seven endings; their ids say nothing of the story (the CHECK on ms_runs.ending lists them). */
+export type EndingId = Ep1EndingId | 'normal2' | 'bad2' | 'bad3' | 'bad4';
 export type EndingScene = {
   bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn';
   cast?: { id: CharId; expr: Expr }[];
@@ -240,19 +260,42 @@ export type EndingScene = {
 };
 export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingScene[]; bonus?: EndingScene };
 
-export type Episode = {
+/** What every episode has: what the shared pieces, the scripts and the seed need. */
+export type EpisodeBase = {
   id: string;
   title: string;
   characters: Character[];
+  /** The letter (EP.1) or invitation (EP.2) the player arrives with. */
   letter: { postmark: string; from: string; body: string[]; ps: string };
-  hotspots: Hotspot[];
   locks: LockSpec[];
-  /** Study clues (public): the cards found by looking around the study. */
+  /** Public cards: found by looking around once the first lock ('door') is open. */
   clues: Clue[];
+  startTokens: number;
+};
+
+export type Episode = EpisodeBase & {
+  hotspots: Hotspot[];
   /** The postcards on the study wall (their backs are public: the floor safe's code is worked out from them). */
   postcards: Postcard[];
   report: ReportSpec;
-  startTokens: number;
+};
+
+// ── EP.2 「퍼즐 저택 살인사건」: a house of rooms, opened act by act ────────────────────────────────────────────────
+
+export type RoomId = 'porch' | 'hall' | 'kitchen' | 'utility' | 'maid' | 'kim-office' | 'park-room'
+  | 'stairs' | 'bedroom' | 'dressroom' | 'study' | 'son-room' | 'garage';
+/** A room on the house map. `act` = the act it first shows in; `key` = the key that opens it (granted by the story, the
+ *  server checks it); `peek` = it can be looked into before it opens (the bedroom through the door gap). */
+export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3; key?: string; peek?: boolean; note?: string };
+/** An act of the story. Its title is sent by the server with the reveal that opens the act (titles give away the
+ *  turn of each act, so the public file leaves them out). */
+export type Act = { no: 1 | 2 | 3; title?: string };
+
+export type Episode2 = EpisodeBase & {
+  rooms: Room[];
+  acts: Act[];
+  /** The story clock: 09:00 when the player arrives, the police at 12:00. */
+  clock: { start: string; end: string };
 };
 
 /** One postcard on the study wall: the picture side, and the back (where, when, a line, the stamp). */
@@ -291,18 +334,34 @@ export type WatchEvent = { id: string; kind: WatchKind; after: LockId[]; require
 export type WatchView = { id: string; kind: WatchKind; done: boolean; show: WatchShow; card?: Clue };
 
 /** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
-export type EpisodeSecret = {
-  id: string;
-  answers: Record<LockId, string[]>;
-  reveals: Record<LockId, Reveal>;
-  hints: Record<HintTarget, [string, string, string]>;
+/** The report part of an episode's secret: the key, the evidence each right answer accepts, and the endings. */
+export type ReportSecret = { key: unknown; evidence: unknown; endings: Record<string, Ending> };
+/** EP.1's report: five answers (nature, culprit, motive, place, drawer) → five endings. */
+export type Ep1Report = {
   key: { nature: Nature; culprit: string; motive: string; place: string; drawer: string };
   /** Evidence the report accepts for each right answer (nature needs one card from each of its two lists). */
   evidence: { nature: { notSuicide: string[]; plan: string[] }; culprit: string[]; motive: string[]; place: string[]; drawer: string[] };
+  endings: Record<Ep1EndingId, Ending>;
+};
+/** EP.2's report (cause · culprit · motive, plus bonus answers): judged on the server by ordered rules, phase 2. */
+export type Ep2Report = {
+  key: Record<string, string>;
+  evidence: Record<string, string[]>;
+  endings: Partial<Record<EndingId, Ending>>;
+};
+
+export type EpisodeSecret<L extends string = Ep1LockId, R extends { key: unknown; evidence: unknown; endings: unknown } = Ep1Report> = R & {
+  id: string;
+  answers: Record<L, string[]>;
+  reveals: Record<L, Reveal>;
+  /** Three tiers per lock, plus hint-only rows ('report', 'testimony', EP.1's 'decisive'). */
+  hints: Record<L | 'report' | 'testimony', [string, string, string]> & Partial<Record<string, [string, string, string]>>;
+  /** Hint-only rows: the locks that must be open before each shows (EP.1 leaves it out: report → phone, decisive →
+   *  forgery, testimony → door). */
+  hintGates?: Record<string, string[]>;
   /** Two cards that together make a deduction card (order does not matter). The card numbers of a and b add up to the
    *  sealed ??? number (build-sql derives it, with the locks that must be open before the sealed card shows). */
   combos: { a: string; b: string; topic: string; out: Clue }[];
-  endings: Record<EndingId, Ending>;
   bonusClues: string[];
   /** 진술: one sheet per suspect (contradictions included). */
   statements: Statement[];

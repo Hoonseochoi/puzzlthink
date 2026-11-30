@@ -9,11 +9,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { BellRing, Camera, FolderLock, Phone, PhoneOff, ShieldAlert } from 'lucide-react';
 import type { WatchView } from '@/lib/missingStudy/types';
-import { CHAR } from '@/lib/missingStudy/episode1';
-import { Portrait } from './Characters';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
+import { Portrait } from './Cast';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 
 export function WatchMoment({ ev, onCatch }: { ev: WatchView; onCatch: (late: boolean) => void }) {
+  const { CHAR } = useEpisode();
   const total = ev.show.seconds ?? 0;
   const [left, setLeft] = useState(total);
   const [phase, setPhase] = useState<'live' | 'late' | 'talk' | 'done'>('live');
@@ -91,7 +92,7 @@ export function WatchMoment({ ev, onCatch }: { ev: WatchView; onCatch: (late: bo
           <p className={`mt-3 text-[13px] font-bold leading-relaxed ${lock ? 'text-[#ffd98a]' : 'text-[#6a4c10]'}`}>{ev.show.late}</p>
           <button type="button" onClick={() => { play('flip'); take(true); }} className={`ms-press mt-3 w-full rounded-2xl py-3.5 text-[14px] font-black ${lock ? 'bg-white/12 text-white ring-1 ring-white/20' : 'bg-white text-[#1d1d22] ring-1 ring-black/10'}`}>{lock ? '요청 기록 확인' : '알림 기록 보기'} · +30초</button>
         </>}
-        {who && <p className={`mt-3 text-center text-[10.5px] font-bold ${lock ? 'text-white/35' : 'text-black/35'}`}>누군가 이 휴대폰을 지켜보고 있다 · {CHAR[who].name}</p>}
+        {who && <p className={`mt-3 text-center text-[10.5px] font-bold ${lock ? 'text-white/35' : 'text-black/35'}`}>누군가 이 휴대폰을 지켜보고 있다 · {CHAR[who]?.name}</p>}
       </div>
     </div>
   );
