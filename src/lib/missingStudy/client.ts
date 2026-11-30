@@ -4,7 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
-import type { CaseLink, CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, Reveal, Sealed, StatementView, WatchView } from './types';
+import type { CaseLink, CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, ReportField, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
 export type MsResult = {
@@ -30,7 +30,8 @@ export type MsResult = {
 export type Grade = 'S' | 'A' | 'B' | 'C';
 /** What a run lacked for the next grade, worded by the browser (see GRADE_NEED in Panels). */
 export type GradeNeed = 'true' | 'bonus' | 'culprit' | 'help0' | 'help3' | 'help5' | 'wrongs3' | 'time45' | 'time75' | 'map80';
-export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[] };
+/** capped: the run used 증거 수사 건너뛰기, so its grade stops at B and there is no next grade (20271216900000). */
+export type MsGrade = { grade: Grade; hints: number; peeks: number; help: number; wrongs: number; time_ms: number; next: Grade | null; need: GradeNeed[]; capped?: boolean };
 /** The five ending slots; an unseen one carries only its END label. */
 export type EndingSlot = { id: EndingId | null; sub: string; title: string | null; seen: boolean; bonus: boolean };
 export type MsCollection = { seen: number; total: number; slots: EndingSlot[] };
@@ -119,6 +120,12 @@ export const msPing = (run: string) => call<{ active_ms: number; penalty_ms: num
 export const msTry = (run: string, lock: LockId, code: string) => call<TryResult>('ms_try', { p_run: run, p_lock: lock, p_code: code });
 /** A picture the server keeps for a card (20271216800000_puzzle_crime_card_art.sql): sent once the run holds the card. */
 export const msArt = (run: string, card: string) => call<{ ok: boolean; mime?: string; data?: string; error?: string }>('ms_art', { p_run: run, p_card: card });
+/** 신고: per field, the held cards that field offers (20271216900000_puzzle_crime_report_picks_skip.sql). ok false (an
+ *  older server, an episode without picks): the screen offers every card, as before. */
+export const msPicks = (run: string) => call<{ ok: boolean; picks?: Partial<Record<ReportField, string[]>> }>('ms_picks', { p_run: run });
+/** 증거 수사 건너뛰기, a member's replay only (same migration). dry: only ask whether it is open, nothing changes. */
+export type SkipResult = { ok: boolean; error?: string; again?: boolean; skipped?: boolean; state?: MsState };
+export const msSkip = (run: string, dry = false) => call<SkipResult>('ms_skip', { p_run: run, p_dry: dry });
 export const msFound = (run: string, clue: string) => call<{ ok: boolean; again?: boolean; tokens: number }>('ms_found', { p_run: run, p_clue: clue });
 export const msHint = (run: string, target: HintTarget, tier: number, pay: 'token' | 'piece') => call<HintResult>('ms_hint', { p_run: run, p_target: target, p_tier: tier, p_pay: pay });
 export type Evidence = { nature?: string[]; culprit?: string; motive?: string; place?: string; drawer?: string };
@@ -166,6 +173,8 @@ export type LocalSave = {
   draft?: Partial<ReportAnswers> & { evidence?: Evidence };
   /** Statement lines the player has seen on a 진술 screen (new ones get a badge on the suspect board). */
   heard?: string[];
+  /** EP.1: this run used 증거 수사 건너뛰기 (the result says why its grade stops at B). */
+  skipped?: boolean;
   // ── EP.2's evidence box ──
   /** ★ 핵심 cards. */
   stars?: string[];

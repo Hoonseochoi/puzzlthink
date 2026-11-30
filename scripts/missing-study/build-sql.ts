@@ -50,6 +50,14 @@ const links = (SECRET as { links?: unknown[] }).links;
 const lcol = links ? ', links' : '', lval = links ? `, ${j(links)}` : '', lset = links ? ', links = excluded.links' : '';
 // pictures shown only once their card is held (20271216800000): card id → a file in the private folder
 const art = (SECRET as { art?: Record<string, string> }).art;
+// the 신고 screen's per-field choices (20271216900000): accepted evidence + decoys, only for an episode that has decoys.
+// A guarded update, so this seed still applies on a database without the column (it is filled once the column exists).
+const decoys = (SECRET as { decoys?: Record<string, string[]> }).decoys;
+const ev = SECRET.evidence as Record<string, string[] | Record<string, string[]>>;
+const picks = decoys ? Object.fromEntries(Object.entries(decoys).map(([f, d]) => {
+  const accepted = Array.isArray(ev[f]) ? (ev[f] as string[]) : Object.values((ev[f] ?? {}) as Record<string, string[]>).flat();
+  return [f, [...new Set([...accepted, ...d])].sort()];
+})) : null;
 const artRows = art ? Object.entries(art).map(([card, file]) => {
   const data = fs.readFileSync(path.join(dir, file));
   return `  (${q(SECRET.id)}, ${q(card)}, 'image/${path.extname(file).slice(1) === 'jpg' ? 'jpeg' : path.extname(file).slice(1)}', decode('${data.toString('base64')}', 'base64'))`;
@@ -73,6 +81,11 @@ const sql = [
     artRows.join(',\n'),
     `on conflict (episode, card) do update set mime = excluded.mime, data = excluded.data;`,
     `delete from public.ms_art where episode = ${q(SECRET.id)} and not (card = any (${arr(Object.keys(art))}));`,
+  ] : []),
+  ...(picks ? [
+    `-- the 신고 screen's choices per field (ms_episodes.picks, once 20271216900000 is in)`,
+    `do $do$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'ms_episodes' and column_name = 'picks') then`,
+    `  execute 'update public.ms_episodes set picks = $1 where id = $2' using ${j(picks)}, ${q(SECRET.id)}; end if; end $do$;`,
   ] : []),
   `commit;`,
   `notify pgrst, 'reload schema';`,

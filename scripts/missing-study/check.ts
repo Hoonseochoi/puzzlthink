@@ -200,6 +200,13 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(new Set(SECRET.combos.map((cb) => cb.out.id)).size === SECRET.combos.length, 'combo outputs are unique');
   const pairs = SECRET.combos.map((cb) => [cb.a, cb.b].sort().join('+'));
   ok(new Set(pairs).size === pairs.length, 'no pair of cards makes two deductions');
+  // 신고 screen: each field offers its accepted cards (build-sql adds them) and at least five plausible wrong ones
+  const D = SECRET.decoys;
+  ok(!!D && (['nature', 'culprit', 'motive', 'place', 'drawer'] as const).every((f) => (D[f]?.length ?? 0) >= 5), 'every report field has five or more decoys');
+  const accepted: Record<string, string[]> = { nature: [...ev.nature.notSuicide, ...ev.nature.plan], culprit: ev.culprit, motive: ev.motive, place: ev.place, drawer: ev.drawer };
+  const badDecoy = Object.entries(D ?? {}).flatMap(([f, ids]) => ids.filter((id) => !held.has(id) || accepted[f].includes(id)).map((id) => `${f}:${id}`));
+  ok(badDecoy.length === 0, `decoys are real cards a run can hold, never an accepted one${list(badDecoy)}`);
+  ok(Object.entries(D ?? {}).every(([f, ids]) => ids.length + accepted[f].length >= 2 * Math.min(accepted[f].length, 3) + 3), 'each field offers more cards than it accepts');
   // each suspect: a motive card, a means / suspicion card
   const motive: Record<string, string[]> = { jaemin: ['c-jaemin-debt', 'c-insurance'], mikyung: ['c-contract', 'c-mikyung-visit'], haneul: ['c-haneul-credit', 'c-haneul-angry', 'c-manjo-draft'], no: ['c-vault-bank', 'c-yunhee-ledger'] };
   const means: Record<string, string[]> = { jaemin: ['c-pill-bag'], mikyung: ['c-mikyung-gift', 'c-mikyung-airport'], haneul: ['c-haneul-key', 'c-haneul-hand'], no: ['caretaker-log', 'c-feed-key'] };

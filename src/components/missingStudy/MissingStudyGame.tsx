@@ -15,9 +15,9 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import GameBackLink from '@/components/ui/GameBackLink';
 import { useWallet, walletChanged } from '@/lib/pieceWallet';
-import type { CharId, Clue, HintTarget, LockId, WatchView, ZoomId } from '@/lib/missingStudy/types';
+import type { CharId, Clue, HintTarget, LockId, ReportField, WatchView, ZoomId } from '@/lib/missingStudy/types';
 import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msEvent, msFound, msHint, msPeek, msPing, msPresent, msReport, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msEvent, msFound, msHint, msPeek, msPing, msPresent, msPicks, msReport, msSkip, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
 import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
@@ -77,6 +77,11 @@ export default function MissingStudyGame() {
   const [cutIn, setCutIn] = useState<CharId | null>(null);
   const [moment, setMoment] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  // 증거 수사 건너뛰기: open on a member's fresh replay (the server decides), and the confirm sheet
+  const [skipRun, setSkipRun] = useState<string | null>(null); // the run the server said may skip
+  const [confirmSkip, setConfirmSkip] = useState(false);
+  // the 신고 screen's choices per field (ms_picks), fetched each time the report opens
+  const [picks, setPicks] = useState<Partial<Record<ReportField, string[]>> | null>(null);
   const [talk, setTalk] = useState<CharId | null>(null); // the 진술 screen open for this suspect
   const [shownWatch, setShownWatch] = useState<string | null>(null); // the culprit's move playing now
   const lastTouch = useRef(0);
@@ -413,6 +418,38 @@ export default function MissingStudyGame() {
     setSt((p) => (p ? { ...p, finished: true, result: data, tokens: data.tokens } : p));
     setTab('ending');
   };
+  // 증거 수사 건너뛰기: offered on a fresh run (nothing solved) of a member who already finished the episode once.
+  const fresh = !!st && !st.finished && st.solved.length === 0;
+  useEffect(() => {
+    if (!user || !fresh || !st) return;
+    let alive = true;
+    const run = st.run;
+    void msSkip(run, true).then(({ data }) => { if (alive) setSkipRun(data?.ok && !data.skipped ? run : null); });
+    return () => { alive = false; };
+  }, [user, fresh, st?.run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const canSkip = !!user && fresh && !!st && skipRun === st.run;
+  const skip = async () => {
+    setConfirmSkip(false);
+    if (!st) return;
+    const { data } = await msSkip(st.run);
+    if (!data?.ok || !data.state) { toast({ text: '건너뛰지 못했어요. 다시 눌러 주세요.' }); return; }
+    const s = data.state;
+    take(s);
+    // the whole case in the notebook: the study's cards, every lock's, every deduction, statement and caught move
+    const all = [...EPISODE.clues.map((c) => c.id), ...Object.values(s.reveals ?? {}).flatMap((r) => [...(r?.grant ?? []), ...(r?.clues ?? []).map((c) => c.id)]),
+      ...(s.deductions ?? []).map((c) => c.id), ...extraCards(s).map((c) => c.id)];
+    setSave((p) => {
+      const add = all.filter((id, i) => !p.clues.includes(id) && all.indexOf(id) === i);
+      return { ...p, letter: true, skipped: true, clues: [...p.clues, ...add], tips: [...new Set([...p.tips, 'study', 'phone', 'talk'])] };
+    });
+    setSkipRun(null); openLayer('report'); setTab('report'); play('whoosh');
+  };
+  useEffect(() => {
+    if (tab !== 'report' || !st) return;
+    let alive = true;
+    void msPicks(st.run).then(({ data }) => { if (alive) setPicks(data?.ok && data.picks ? data.picks : null); });
+    return () => { alive = false; };
+  }, [tab, st?.run, st?.deductions.length, st?.solved.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const restart = async () => {
     setConfirmRestart(false); closeLayer('menu');
     const { data } = await msStart(EPISODE.id, true);
@@ -492,6 +529,7 @@ export default function MissingStudyGame() {
           : stage === 'door' ? <DoorScene>
               <CodeLock spec={LOCK.door} wrongs={st?.wrongs.door ?? 0} onSubmit={(c) => tryLock('door', c)} />
               <DoorEnvelope nudge={idleLong || (st?.wrongs.door ?? 0) >= 2} onOpen={() => { setClueOpen('letter'); openLayer('clue'); play('flip'); }} onHint={() => openHint('door')} />
+              {canSkip && <SkipButton onClick={() => setConfirmSkip(true)} />}
             </DoorScene>
           : view === 'study' ? <div className="flex h-full flex-col items-center justify-center px-2 pb-[84px]">
               <StudyScene seen={save.seen} onOpen={openZoom} boxOpen={solved.has('lockbox')} idle={idle} />
@@ -505,9 +543,9 @@ export default function MissingStudyGame() {
           : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} combinable={st?.combinable} onCombine={combine} statements={st?.statements} heard={save.heard} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); markHeard(who); }}
               peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
-          : tab === 'report' ? <Report clues={clues} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
+          : tab === 'report' ? <Report clues={clues} picks={picks} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
           : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
-          : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }} />
+          : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} skipped={!!save.skipped && save.run === st.run} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }} />
           : null}
       </main>
 
@@ -554,6 +592,15 @@ export default function MissingStudyGame() {
           <p className="text-[17px] font-black">처음부터 다시 할까요?</p>
           <p className="mt-1 text-[13px] font-bold text-[#f3e7d0]/60">처음부터 다시 하면 이전 진행 내용은 삭제돼요. 랭킹에는 처음 푼 기록만 남아요.</p>
           <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRestart(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={restart} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">삭제하고 다시 시작</button></div>
+        </div>
+      </div>}
+      {confirmSkip && <div className="fixed inset-0 z-[99] flex items-center justify-center bg-black/75 p-6" onClick={() => setConfirmSkip(false)}>
+        <div className="w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+          <p className="text-[17px] font-black">증거 수사를 건너뛸까요?</p>
+          <p className="mt-1 break-keep text-[13px] font-bold text-[#f3e7d0]/60">모든 자물쇠가 열리고 모든 증거·진술·추리가 풀린 채로 바로 신고 단계로 가요.</p>
+          <p className="mt-2 rounded-xl bg-[#d0473f]/20 py-2 text-[14px] font-black text-[#ff9a8a]">+30분이 추가됩니다</p>
+          <p className="mt-2 break-keep text-[11.5px] font-bold text-[#f3e7d0]/45">재도전 기록으로 남고, 등급은 B까지예요. 되돌릴 수 없어요.</p>
+          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmSkip(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={() => { void skip(); }} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">건너뛰기</button></div>
         </div>
       </div>}
       {talkSheet && <Interrogation sheet={talkSheet} cards={clues} onPresent={present} onClose={closeTalk} onOpenCard={openFromTalk} />}
@@ -634,5 +681,15 @@ function DoorEnvelope({ nudge, onOpen, onHint }: { nudge: boolean; onOpen: () =>
         <button type="button" onClick={onHint} className={`ms-press flex shrink-0 flex-col items-center justify-center rounded-2xl bg-white/10 px-3 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-white/10 ${nudge ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}><Lightbulb size={16} />힌트<span className="text-[9.5px] text-[#8ff0c0]">① 무료</span></button>
       </div>
     </div>
+  );
+}
+
+/** 증거 수사 건너뛰기: under the door on a member's replay. The +30분 is said on the button itself. */
+function SkipButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="ms-press flex w-full max-w-[320px] items-center justify-between gap-2 rounded-2xl bg-white/[.06] px-4 py-3 text-left ring-1 ring-white/15">
+      <span><b className="block text-[14px] text-[#f3e7d0]">증거 수사 건너뛰기</b><span className="text-[11.5px] font-bold text-[#f3e7d0]/55">재도전 · 바로 신고 단계로</span></span>
+      <span className="shrink-0 rounded-full bg-[#d0473f]/25 px-2.5 py-1 text-[12px] font-black text-[#ff9a8a]">+30분이 추가됩니다</span>
+    </button>
   );
 }
