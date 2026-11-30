@@ -17,7 +17,7 @@ const guide: GameGuide = {
     lead: '정답 없이, 막혔을 때 어디서부터 다시 보면 되는지만 알려 드려요.',
     intro: [
       '퍼즐 크라임 EP.1. 퍼즐 작가 윤도하가 마지막 퍼즐집 출간 사흘 전에 사라졌어요. 당신에게 온 편지 한 통을 들고 그의 서재에 들어가, 숨겨진 휴대폰을 찾아 열고, 그날 밤 무슨 일이 있었는지 밝히는 1인용 미스터리 게임이에요.',
-      '한 편은 30~40분, 진행은 자동으로 저장돼요. 로그인하면 다른 기기에서도 이어 하고, 처음 끝낸 기록이 랭킹에 올라가요.',
+      '한 편은 60~80분, 진행은 자동으로 저장돼요. 로그인하면 다른 기기에서도 이어 하고, 처음 끝낸 기록이 랭킹에 올라가요.',
     ],
     summary: '서재와 휴대폰 속 단서를 조합해 실종·자살·살인을 가려내는 30분 미스터리. 스포일러 없는 안내.',
     sections: [
@@ -58,7 +58,7 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: '사라진 퍼즐 작가의 서재는 얼마나 걸리나요?', a: '한 편 30~40분이에요. 중간에 나가도 자동 저장되어 이어 할 수 있어요.' },
+      { q: '사라진 퍼즐 작가의 서재는 얼마나 걸리나요?', a: '한 편 60~80분이에요. 중간에 나가도 자동 저장되어 이어 할 수 있어요.' },
       { q: '로그인해야 하나요?', a: '네, 구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록과 탐정 등급, 엔딩 수집이 계정에 남아 다른 기기에서도 이어 할 수 있어요.' },
       { q: '퍼즐이 어렵나요?', a: '슬리더링크 7×7 점, 노노그램 8×8, 컬러 잇기 6×6으로 모두 쉬운 크기예요. 막히면 돋보기 힌트로 단계별 도움을 받을 수 있어요.' },
       { q: '결말은 몇 개인가요?', a: '다섯 가지예요. 진짜 결말 「마지막 퍼즐」과 「늦은 구조」, 그리고 잘못된 추리가 부르는 세 가지 결말. 보너스 질문을 증거와 함께 맞히면 진짜 결말에 장면이 하나 더 있어요.' },
@@ -75,7 +75,7 @@ const guide: GameGuide = {
     lead: 'No answers here: only where to look again when you are stuck.',
     intro: [
       "Puzzle Crime EP.1. Puzzle maker Yun Doha vanished three days before his last book came out. Take the letter he sent you into his study, find and unlock his hidden phone, and work out what happened that night. The story text is in Korean for now.",
-      'One episode takes 30–40 minutes and saves itself. Sign in to resume on another device and put your first finish on the ranking.',
+      'One episode takes 60–80 minutes and saves itself. Sign in to resume on another device and put your first finish on the ranking.',
     ],
     summary: 'A 30-minute mystery: combine clues from a study and a phone to tell missing, suicide and murder apart. Spoiler-free.',
     sections: [
@@ -100,7 +100,7 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: 'How long is it?', a: '30–40 minutes. It saves itself, so you can stop and come back.' },
+      { q: 'How long is it?', a: '60–80 minutes. It saves itself, so you can stop and come back.' },
       { q: 'Do I need an account?', a: 'Yes: sign in with Google once and any member plays for free. Your progress, detective grade and endings stay with your account, so you can carry on from another device.' },
       { q: 'How many endings are there?', a: 'Five: the true ending "The Last Puzzle", "A Late Rescue", and three that a wrong deduction leads to.' },
     ],
