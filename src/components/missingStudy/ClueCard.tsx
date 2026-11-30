@@ -54,7 +54,10 @@ export function ClueFace({ clue, no, titleOf }: { clue: Clue; no?: number; title
       <div className="px-4 pb-4">
         <h3 className="text-[18px] font-black leading-snug tracking-tight">{clue.title}</h3>
         {clue.meta && <p className="mt-0.5 text-[11.5px] font-bold text-[#2b2118]/50">{clue.meta}</p>}
+        {/* a close-up picture: above the card's text, or under it for a letter (its words come first) */}
+        {clue.pic && clue.kind !== 'letter' && <CardPic pic={clue.pic} />}
         <div className="mt-3"><Body clue={clue} titleOf={titleOf} /></div>
+        {clue.pic && clue.kind === 'letter' && <CardPic pic={clue.pic} />}
         <p className="mt-3 border-t border-dashed border-[#2b2118]/20 pt-2.5 text-[13px] font-bold leading-relaxed text-[#2b2118]/80">{clue.summary}</p>
       </div>
     </div>
@@ -156,6 +159,11 @@ export function LetterLine({ text }: { text: string }) {
   if (text.includes('**')) return <>{text.split('**').map((part, i) => (i % 2 ? <b key={i} className="text-[1.15em] font-black text-[#7a1d12]">{part}</b> : <span key={i}>{part}</span>))}</>;
   if (!/^[가-힣]/.test(text)) return <>{text}</>;
   return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
+}
+
+function CardPic({ pic }: { pic: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
+  return <img src={`/puzzle-mansion/ev/${pic}.webp`} alt="" className="mt-3 aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" />;
 }
 
 /** Text between ~~ is crossed out (EP.2's notepad rubbing: the words the chairman struck through). */
