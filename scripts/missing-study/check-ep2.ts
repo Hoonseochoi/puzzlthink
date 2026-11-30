@@ -202,6 +202,12 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(ends.every((e) => e.explain?.length === 12 && e.explain.every((p) => p.title && p.lines.length >= 2)), 'every ending has the twelve 해설 pages');
   const tr = endings.true as import('../../src/lib/missingStudy/types').Ending | undefined;
   ok(!!tr?.bonus && !!tr.nobonus && tr.bonusAt !== undefined && tr.bonusAt > 0 && tr.bonusAt < tr.scenes.length, 'TRUE plays the star box (or the closed box) between the noon scene and 「그 후」');
+  // pictures kept on the server (ms_art): each belongs to a card that says so, and its file is there and small
+  const art = (SECRET as { art?: Record<string, string> }).art ?? {};
+  const flagged = [...cards.values()].filter((x) => x.heldPic).map((x) => x.id).sort();
+  ok(JSON.stringify(flagged) === JSON.stringify(Object.keys(art).sort()), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
+  const badArt = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)) || fs.statSync(path.join(dir, f)).size > 400000).map(([c]) => c);
+  ok(badArt.length === 0, `held pictures: every file exists and is under 400 KB${list(badArt)}`);
   // the star box and the 관계도 (phase 5)
   const box = EPISODE2.locks.find((l) => l.id === 'starbox');
   ok(box?.kind === 'hidden' && box.freeWrongs === 5 && (SECRET.answers as Record<string, string[]>).starbox?.length > 0, '별 상자: a word slot with five free tries');

@@ -2,7 +2,8 @@
 
 // Evidence cards. Each kind has its own face so a card reads at a glance: a letter with a postmark, a photo print,
 // a thermal receipt, a bank SMS, chat bubbles, a step graph, a parking ticket, a map pin, a log page.
-import type { ReactNode } from 'react';
+import { type ReactNode, useContext, useEffect, useState } from 'react';
+import { CardArtContext } from '@/lib/missingStudy/cardArt';
 import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Stamp, Waves } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -55,7 +56,8 @@ export function ClueFace({ clue, no, titleOf }: { clue: Clue; no?: number; title
         <h3 className="text-[18px] font-black leading-snug tracking-tight">{clue.title}</h3>
         {clue.meta && <p className="mt-0.5 text-[11.5px] font-bold text-[#2b2118]/50">{clue.meta}</p>}
         {/* a close-up picture: above the card's text, or under it for a letter (its words come first) */}
-        {clue.pic && clue.kind !== 'letter' && <CardPic pic={clue.pic} />}
+        {clue.pic && clue.kind !== 'letter' && <CardPic pic={clue.pic} hands={clue.picHands} />}
+        {!clue.pic && clue.heldPic && <HeldPic card={clue.id} />}
         <div className="mt-3"><Body clue={clue} titleOf={titleOf} /></div>
         {clue.pic && clue.kind === 'letter' && <CardPic pic={clue.pic} />}
         <p className="mt-3 border-t border-dashed border-[#2b2118]/20 pt-2.5 text-[13px] font-bold leading-relaxed text-[#2b2118]/80">{clue.summary}</p>
@@ -161,9 +163,31 @@ export function LetterLine({ text }: { text: string }) {
   return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
 }
 
-function CardPic({ pic }: { pic: string }) {
-  // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
-  return <img src={`/puzzle-mansion/ev/${pic}.webp`} alt="" className="mt-3 aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" />;
+/** A picture the server keeps for this card (EP.2): asked for when the card is opened in a game that can ask. */
+function HeldPic({ card }: { card: string }) {
+  const load = useContext(CardArtContext);
+  const [src, setSrc] = useState<string | null>(null);
+  useEffect(() => { let alive = true; if (load) void load(card).then((u) => { if (alive) setSrc(u); }); return () => { alive = false; }; }, [load, card]);
+  if (!load) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- a data URL from the server
+  return src ? <img src={src} alt="" className="mt-3 aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" /> : <div className="mt-3 aspect-[4/3] w-full animate-pulse rounded-lg bg-black/5" />;
+}
+
+function CardPic({ pic, hands }: { pic: string; hands?: Clue['picHands'] }) {
+  // a clock painted without hands gets them here, so the time it shows always matches the story
+  const [h, m] = (hands?.at ?? '0:0').split(':').map(Number);
+  const deg = (turn: number) => (turn * 360 - 90) * (Math.PI / 180);
+  const hourA = deg(((h % 12) + m / 60) / 12), minA = deg(m / 60);
+  const cy = hands?.y ?? 0;
+  return <div className="relative mt-3">
+    {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
+    <img src={`/puzzle-mansion/ev/${pic}.webp`} alt="" className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-black/10" />
+    {hands && <svg viewBox="0 0 100 75" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+      <line x1={hands.x} y1={cy} x2={hands.x + hands.r * 0.52 * Math.cos(hourA)} y2={cy + hands.r * 0.52 * Math.sin(hourA)} stroke="#1d160f" strokeWidth={hands.r * 0.075} strokeLinecap="round" />
+      <line x1={hands.x} y1={cy} x2={hands.x + hands.r * 0.8 * Math.cos(minA)} y2={cy + hands.r * 0.8 * Math.sin(minA)} stroke="#1d160f" strokeWidth={hands.r * 0.045} strokeLinecap="round" />
+      <circle cx={hands.x} cy={cy} r={hands.r * 0.06} fill="#7a5a2a" />
+    </svg>}
+  </div>;
 }
 
 /** Text between ~~ is crossed out (EP.2's notepad rubbing: the words the chairman struck through). */

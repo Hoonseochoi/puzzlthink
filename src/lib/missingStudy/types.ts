@@ -80,6 +80,11 @@ export type Clue = {
   /** EP.2: a close-up picture of the thing (public/puzzle-mansion/ev/<pic>.webp), shown at the top of the card. Only
    *  pictures that give nothing away are public files. */
   pic?: string;
+  /** Hands drawn over the picture (a clock face painted without them): the face's centre and radius in the picture's
+   *  100 × 75 frame (4:3), and the time they show ("9:30"). */
+  picHands?: { x: number; y: number; r: number; at: string };
+  /** EP.2: this card has a picture the server keeps (ms_art), sent to a run that holds the card. */
+  heldPic?: boolean;
   /** Text the server writes onto the photo (a car's plate…), keyed by the label (components/missingStudy/Art.tsx). */
   artText?: Record<string, string>;
   /** Health: steps per hour 0–23 (or a few days), the bar to highlight. */

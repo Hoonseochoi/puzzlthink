@@ -117,6 +117,8 @@ export const msStart = (episode: string, fresh: boolean) => call<MsState>('ms_st
 export const msState = (run: string) => call<MsState>('ms_state', { p_run: run });
 export const msPing = (run: string) => call<{ active_ms: number; penalty_ms: number }>('ms_ping', { p_run: run });
 export const msTry = (run: string, lock: LockId, code: string) => call<TryResult>('ms_try', { p_run: run, p_lock: lock, p_code: code });
+/** A picture the server keeps for a card (20271216800000_puzzle_crime_card_art.sql): sent once the run holds the card. */
+export const msArt = (run: string, card: string) => call<{ ok: boolean; mime?: string; data?: string; error?: string }>('ms_art', { p_run: run, p_card: card });
 export const msFound = (run: string, clue: string) => call<{ ok: boolean; again?: boolean; tokens: number }>('ms_found', { p_run: run, p_clue: clue });
 export const msHint = (run: string, target: HintTarget, tier: number, pay: 'token' | 'piece') => call<HintResult>('ms_hint', { p_run: run, p_target: target, p_tier: tier, p_pay: pay });
 export type Evidence = { nature?: string[]; culprit?: string; motive?: string; place?: string; drawer?: string };
