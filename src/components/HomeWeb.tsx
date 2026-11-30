@@ -267,7 +267,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                       </span>
                       <span className="mt-2 block truncate px-0.5 text-[13px] font-black tracking-[-0.03em] lg:text-[15px]">{tc(g.id)}</span>
                       <span className="mt-0.5 line-clamp-2 min-h-[30px] break-keep px-0.5 text-[11px] leading-[15px] text-black/45 max-lg:hidden">{desc(g)}</span>
-                      <span className="mt-1 block border-t border-black/[0.06] pt-1.5 [&>span]:justify-start"><TopOne podium={podiums?.get(g.href)} /></span>
+                      <span className="mt-1 block border-t border-black/[0.06] pt-1.5 [&>span]:justify-start"><TopOne podium={podiums?.get(g.href)} also={g.href === '/block-stack' ? podiums?.get('/block-stack-glass') : undefined} /></span>
                     </Link>
                   </li>
                 );

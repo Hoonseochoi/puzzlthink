@@ -43,7 +43,9 @@ Deno.serve(async (req) => {
   // The time the board was open (as slither_active_ms): pauses are left out, like the moves' `t`.
   const now = Date.now();
   const tookMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime() - (run.paused_ms ?? 0);
-  const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs));
+  // Real time since the start, pauses included: no honest move can be stamped later than this.
+  const wallMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime();
+  const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs), Math.max(0, wallMs));
   const { data, error } = await admin.rpc('slither_finish_checked', {
     p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: check.flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
   });

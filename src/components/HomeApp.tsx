@@ -227,9 +227,24 @@ export const MEDAL = ['#f2c53d', '#b8bfca', '#c98a55'];
 export const PODIUM_STAT = { wins: 'podiumWins', maps: 'podiumMaps', score: 'podiumScore', correct: 'podiumCorrect', time: 'podiumScore' } as const; // time entries carry their own label
 
 /** Under a tile: the game's #1 (one stone and the name). */
-export function TopOne({ podium }: { podium?: GamePodium }) {
+/** `also`: a second board of the same game (블록쌓기's 유리 블록): its #1 sits on the same line, "1위 ⓐ 기본 · ⓑ 유리". */
+export function TopOne({ podium, also }: { podium?: GamePodium; also?: GamePodium }) {
   const th = useTranslations('HomeApp');
   const top = podium?.entries[0];
+  const second = also?.entries[0];
+  if (second) {
+    const who = (e: NonNullable<typeof top>) => (
+      <span className="flex min-w-0 max-w-fit flex-1 basis-0 items-center gap-0.5"><span className="shrink-0"><StoneAvatar name={e.nickname} size={13} /></span><span className="min-w-0 truncate text-[10px] font-black text-black/55">{e.nickname}</span></span>
+    );
+    return (
+      <span className="mt-0.5 flex items-center justify-center gap-1 px-0.5">
+        <span className="flex h-[13px] shrink-0 items-center rounded-full bg-[#f2c53d] px-1 text-[8.5px] font-black leading-none text-[#3b2604]">{th('first')}</span>
+        {top ? who(top) : <span className="text-[10px] font-bold text-black/30">—</span>}
+        <span className="-mx-0.5 shrink-0 text-[10px] font-black text-black/25">,</span>
+        {who(second)}
+      </span>
+    );
+  }
   if (!top) return <span className="mt-0.5 block text-center text-[10px] font-bold text-black/30">{th('noTop')}</span>;
   return (
     <span className="mt-0.5 flex items-center justify-center gap-1 px-0.5">
@@ -482,7 +497,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
                   {name && <MyRank rank={me.ranks.get(g.href)} name={name} />}
                 </span>
                 <span className="mt-1.5 block truncate text-center text-[12px] font-black tracking-[-0.02em]">{tc(g.id)}</span>
-                <TopOne podium={podiums?.get(g.href)} />
+                <TopOne podium={podiums?.get(g.href)} also={g.href === '/block-stack' ? podiums?.get('/block-stack-glass') : undefined} />
               </Link>
             </li>
           ))}
