@@ -70,7 +70,7 @@ export const EPISODE2: Episode2 = {
       spots: [{ id: 'clock', label: '괘종시계', lock: 'look-clock', at: 'clock' }, { id: 'clock-door', label: '시계 유리문 안', lock: 'look-clock-door', at: 'clock', needs: ['clock'] },
         { id: 'floorplan', label: '평면도 조각 일곱 장 맞추기', lock: 'look-floorplan', at: 'rail', needs: ['tour-1', 'tour-2', 'tour-3', 'tour-4', 'tour-5', 'tour-6', 'tour-7'] }] },
     { id: 'bedroom', name: '회장 침실', floor: 2, act: 1, key: 'bedroom-key', peek: true, bg: 'bedroom', line: '회장의 침실. 침대 위에 회장이 반듯이 누워 있다.',
-      scene: [{ id: 'door', label: '방문 틈', x: 70, y: 45, art: { pic: 'obj-bedroom-door' } }, { id: 'bed', label: '침대', x: 25, y: 52, art: { pic: 'obj-bed' } }, { id: 'under', label: '침대 밑', x: 30, y: 74, art: { held: 'glasses', pic: 'obj-under-bed' } }, { id: 'rug', label: '러그', x: 55, y: 80, art: { pic: 'obj-rug' } }, { id: 'stand', label: '협탁', x: 44, y: 47, art: { pic: 'obj-nightstand' } }],
+      scene: [{ id: 'door', label: '방문 틈', x: 70, y: 45, art: { pic: 'obj-bedroom-door' } }, { id: 'bed', label: '침대', x: 25, y: 52, art: { pic: 'obj-bed' } }, { id: 'under', label: '침대 밑', x: 30, y: 74, art: { held: 'glasses', pic: 'obj-under-bed' } }, { id: 'rug', label: '러그', x: 55, y: 80, art: { held: 'rug-stain', pic: 'obj-rug' } }, { id: 'stand', label: '협탁', x: 44, y: 47, art: { pic: 'obj-nightstand' } }],
       spots: [
         { id: 'gap', label: '문틈으로 보기', lock: 'look-door-gap', at: 'door' },
         { id: 'wound', label: '회장의 몸', lock: 'look-wound', at: 'bed', needs: ['bedroom-key'] },
