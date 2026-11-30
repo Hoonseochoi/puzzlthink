@@ -8,7 +8,7 @@
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
-import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Archive, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
 import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
@@ -39,7 +39,7 @@ const INK = '#15110d', GOLD = '#d4b06a';
 const FLOORS: { floor: Room['floor']; label: string }[] = [{ floor: 2, label: '2층' }, { floor: 1, label: '1층' }, { floor: 0, label: '밖' }];
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 type Phone = 'son' | 'ahn' | 'park' | 'choi' | 'kim';
-type Sheet = { kind: 'lock'; id: LockId } | { kind: 'rub' } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
+type Sheet = { kind: 'lock'; id: LockId } | { kind: 'obj'; room: Room['id']; obj: string } | { kind: 'rub' } | { kind: 'phones' } | { kind: 'phone'; who: Phone } | { kind: 'rules'; page?: number } | null;
 const PHONE_LOCK: Record<Phone, LockId | null> = { son: 'son-phone', ahn: null, park: 'park-phone', choi: 'choi-phone', kim: 'kim-phone' };
 const PHONE_NAME: Record<Phone, string> = { son: '도련님 폰', ahn: '가정부 폴더폰', park: '박비서 폰', choi: '회장 폰', kim: '김변호사 폰' };
 
@@ -271,7 +271,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">저택으로 가는 길…</p>
           : !inside && !save.letter ? <Invitation onRead={readLetter} />
           : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(EPISODE2.clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
-          : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} onDoor={(id) => { play('tap'); setSheet({ kind: 'lock', id }); }} />
+          : current ? <RoomView room={current} held={held} solved={solved} onSpot={spotTap} onObject={(obj) => { play('tap'); setSheet({ kind: 'obj', room: current.id, obj }); }} onDoor={(id) => { play('tap'); setSheet({ kind: 'lock', id }); }} />
           : <HouseMap act={act.no} held={held} onRoom={enterRoom} />}
       </main>
 
@@ -287,7 +287,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <button type="button" onClick={() => setConfirmRestart(true)} aria-label="처음부터" className="ms-press hidden h-[50px] w-[50px] place-items-center rounded-2xl bg-white/8 ring-1 ring-white/12 min-[400px]:grid"><RotateCcw size={17} /></button>
       </nav>}
 
-      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && (() => {
           const spec = LOCK2[sheet.id];
           const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(sheet.id))?.page;
@@ -315,6 +315,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
           album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
+        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} solved={solved} onSpot={spotTap} />}
         {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
@@ -485,35 +486,69 @@ function HouseMap({ act, held, onRoom }: { act: number; held: (id: string) => bo
   );
 }
 
-function RoomView({ room, held, solved, onSpot, onDoor }: { room: Room; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void; onDoor: (lock: LockId) => void }) {
+/** The spots of a room the player can see now (a locked room shows only what can be seen through its door). */
+function visibleSpots(room: Room, held: (id: string) => boolean) {
+  const locked = !!room.key && !held(room.key);
+  return locked ? (room.spots ?? []).filter((s) => !s.needs?.length && room.peek) : (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
+}
+
+// ── A room: its picture with the things in it to tap (each marked once looked at), like EP.1's study ──────────────
+function RoomView({ room, held, solved, onSpot, onObject, onDoor }: { room: Room; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void; onObject: (obj: string) => void; onDoor: (lock: LockId) => void }) {
   const locked = !!room.key && !held(room.key);
   // a door that is itself a code lock (박비서 방's door lock), not a key
   const doorLock = locked && room.key && LOCK2[room.key] ? (room.key as LockId) : null;
-  const spots = locked ? (room.spots ?? []).filter((s) => !s.needs?.length && room.peek) : (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
+  const spots = visibleSpots(room, held);
+  const objects = (room.scene ?? []).map((o) => ({ o, spots: spots.filter((s) => s.at === o.id) })).filter((x) => x.spots.length);
+  const loose = spots.filter((s) => !s.at || !(room.scene ?? []).some((o) => o.id === s.at));
+  const tall = room.bg === 'intro' || room.bg === 'ending';
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
-      <div className="ms-fade relative overflow-hidden rounded-[22px] ring-1 ring-white/10">
+      <div className="flex items-baseline justify-between gap-2 px-1"><p className="text-[19px] font-black">{room.name}</p></div>
+      <p className="mt-1 px-1 text-[12.5px] font-bold leading-6 text-white/65">{doorLock ? '문에 숫자 도어락이 달려 있다.' : locked ? (room.peek ? '문이 잠겨 있다. 틈으로 안이 조금 보인다.' : '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.') : room.line ?? ''}</p>
+      <div className="ms-fade relative mt-2.5 w-full overflow-hidden rounded-[22px] bg-black ring-1 ring-white/10" style={{ aspectRatio: tall ? '9 / 16' : '2 / 3' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
-        {room.bg && <img src={`${MANSION_ART}/bg/${room.bg}.webp`} alt="" className="h-[220px] w-full object-cover sm:h-[280px]" />}
-        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(21,17,13,0)_45%,#15110d)]" />
-        <p className="absolute bottom-3 left-4 text-[20px] font-black">{room.name}</p>
-      </div>
-      <p className="mt-3 text-[13px] font-bold leading-6 text-white/70">{doorLock ? '문에 숫자 도어락이 달려 있다.' : locked ? '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.' : room.line ?? ''}</p>
-      <div className="mt-3 grid gap-2">
-        {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.08] p-3.5 text-left ring-1 ring-[#d4b06a]/35"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/20 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{LOCK2[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/50">{LOCK2[doorLock].prompt}</span></span><ChevronRight size={16} className="text-white/35" /></button>}
-        {spots.map((s) => {
-          const done = solved.has(s.lock);
-          const code = LOCK2[s.lock]?.kind !== 'look';
-          return <button key={s.id} type="button" onClick={() => onSpot(s.lock)} className={`ms-press flex items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ${done ? 'bg-white/[.04] ring-white/10' : 'bg-white/[.08] ring-[#d4b06a]/35'}`}>
-            <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${done ? 'bg-[#1f7a4d]/40 text-[#8ff0c0]' : code ? 'bg-[#d4b06a]/20 text-[#ffe29a]' : 'bg-white/10 text-white/80'}`}>{done ? <Check size={16} /> : code ? <Lock size={15} /> : <span className="text-[15px]">?</span>}</span>
-            <span className="min-w-0 flex-1"><b className="block text-[14px]">{s.label}</b><span className="block text-[11.5px] font-bold text-white/50">{done ? '살펴봤다 · 다시 보기' : code ? LOCK2[s.lock]?.prompt : '살펴보기'}</span></span>
-            <ChevronRight size={16} className="text-white/35" />
+        {room.bg && <img src={`${MANSION_ART}/bg/${room.bg}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover ${locked && !room.peek ? 'opacity-40 blur-[2px]' : ''}`} />}
+        {objects.map(({ o, spots: ss }) => {
+          const done = ss.every((x) => solved.has(x.lock));
+          const lock = ss.some((x) => LOCK2[x.lock]?.kind !== 'look' && !solved.has(x.lock));
+          return <button key={o.id} type="button" onClick={() => onObject(o.id)} aria-label={`${o.label}${done ? ' · 살펴봤다' : ''}`}
+            className="ms-press absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${o.x}%`, top: `${o.y}%` }}>
+            <span className={`grid h-8 w-8 place-items-center rounded-full ring-[1.5px] ${done ? 'bg-[#1f7a4d]/60 ring-[#8ff0c0]/70' : 'bg-black/15 ring-[#ffe29a] shadow-[0_0_14px_rgba(255,226,154,.6)]'}`}>
+              {done ? <Check size={14} className="text-[#d9ffe9]" /> : lock ? <Lock size={12} className="text-[#ffe29a]" /> : <span className="h-2 w-2 animate-pulse rounded-full bg-[#ffe29a]" />}
+            </span>
+            <span className={`mt-0.5 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-black shadow ${done ? 'bg-black/55 text-white/65' : 'bg-[#1d160f]/80 text-[#ffe29a]'}`}>{o.label}</span>
           </button>;
         })}
-        {!locked && !spots.length && <p className="rounded-2xl bg-white/[.04] p-3.5 text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 곳이 없다.</p>}
       </div>
+      {(doorLock || loose.length > 0) && <div className="mt-3 grid gap-2">
+        {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.08] p-3.5 text-left ring-1 ring-[#d4b06a]/35"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/20 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{LOCK2[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/50">{LOCK2[doorLock].prompt}</span></span><ChevronRight size={16} className="text-white/35" /></button>}
+        {loose.map((x) => <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} onTap={() => onSpot(x.lock)} />)}
+      </div>}
+      {!locked && !spots.length && <p className="mt-3 rounded-2xl bg-white/[.04] p-3.5 text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 곳이 없다.</p>}
     </div>
   );
+}
+
+function SpotRow({ spot, done, onTap }: { spot: NonNullable<Room['spots']>[number]; done: boolean; onTap: () => void }) {
+  const code = LOCK2[spot.lock]?.kind !== 'look';
+  return <button type="button" onClick={onTap} className={`ms-press flex items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ${done ? 'bg-white/[.04] ring-white/10' : 'bg-white/[.08] ring-[#d4b06a]/35'}`}>
+    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${done ? 'bg-[#1f7a4d]/40 text-[#8ff0c0]' : code ? 'bg-[#d4b06a]/20 text-[#ffe29a]' : 'bg-white/10 text-white/80'}`}>{done ? <Check size={16} /> : code ? <Lock size={15} /> : <Search size={15} />}</span>
+    <span className="min-w-0 flex-1"><b className="block text-[14px]">{spot.label}</b><span className="block text-[11.5px] font-bold text-white/50">{done ? (code ? '열었다 · 다시 보기' : '살펴봤다 · 다시 보기') : code ? LOCK2[spot.lock]?.prompt : '살펴보기'}</span></span>
+    <ChevronRight size={16} className="text-white/35" />
+  </button>;
+}
+
+// ── A thing in a room, up close: the picture zoomed in on it, and what can be done with it ─────────────────────────
+function ObjectView({ room, obj, held, solved, onSpot }: { room: Room; obj: string; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void }) {
+  const o = room.scene?.find((x) => x.id === obj);
+  const spots = visibleSpots(room, held).filter((s) => s.at === obj);
+  if (!o) return null;
+  return <div className="grid gap-3">
+    <div className="ms-zoom-in aspect-[4/3] w-full rounded-2xl bg-black ring-1 ring-white/10" role="img" aria-label={o.label}
+      style={{ backgroundImage: `url(${MANSION_ART}/bg/${room.bg}.webp)`, backgroundSize: '300%', backgroundPosition: `${o.x}% ${o.y}%`, backgroundRepeat: 'no-repeat' }} />
+    <div className="grid gap-2">{spots.map((x) => <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} onTap={() => onSpot(x.lock)} />)}</div>
+    {!spots.length && <p className="text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 것이 없다.</p>}
+  </div>;
 }
 
 // ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
