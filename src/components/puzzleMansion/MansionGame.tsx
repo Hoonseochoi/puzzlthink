@@ -256,7 +256,16 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const endingNow = ending ?? (st?.finished ? 'result' : null);
 
   const cards: Clue[] = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
-  const boxCards: BoxCard[] = cards.map((c, i) => ({ clue: c, no: i + 1, act: save.acts?.[c.id] ?? 1 }));
+  // the evidence box: the chairman's quotes (words-*) live in the notebook and the star box, not here; the tour cards
+  // stack as one 「평면도 조각 n/7」, under the first one held
+  const tours = cards.filter((c) => /^tour-\d$/.test(c.id)).sort((a, b) => a.id.localeCompare(b.id));
+  const boxCards: BoxCard[] = cards.flatMap((c, i) => {
+    if (c.id.startsWith('words-')) return [];
+    const box = { clue: c, no: i + 1, act: save.acts?.[c.id] ?? 1 };
+    if (!tours.length || !tours.includes(c)) return [box];
+    if (c === tours[0]) return [{ ...box, clue: { ...c, title: `평면도 조각 ${tours.length}/7`, summary: `${c.title} · ${c.summary}`, stackLabel: '조각' } }];
+    return [{ ...box, clue: { ...c, stack: tours[0].id } }];
+  });
   // 회장의 말: the invitation's postscript is the first of seven (bible 17-4), the rest are words-2 … words-7
   const invite = registry.get('invite');
   const words = [...(invite && heldIds.has('invite') ? [{ ...invite, title: '회장의 말 ① · 초대장 추신', summary: `"${EPISODE2.letter.ps}"` }] : []),

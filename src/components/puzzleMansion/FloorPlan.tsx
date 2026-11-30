@@ -1,10 +1,10 @@
 "use client";
 
-// EP.2's house map as a floor plan: 1층 (with the porch and the garage outside) and 2층, drawn in code like an old
+// EP.2's house map as a floor plan: 1층 (with 밖, the front yard and the garage) and 2층, drawn in code like an old
 // architect's plan on the mansion's dark wood. Each room is a tap target showing its own picture faintly, its name and
 // its state: a lock when its key is still missing, a glowing dot while something in it is still unlooked at or
-// unopened, a check once everything there is done. A room of a later act is a dark "???"; a hidden room is not drawn
-// until its key is held (it is then cut out of the wall).
+// unopened, a check once everything there is done. A room of a later act is a dark "???"; one with nothing to look
+// at stays plain. Nine places: the dressing room is in the bedroom, the secret library in the study.
 import { useState } from 'react';
 import type { Room } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -14,13 +14,13 @@ type Box = { x: number; y: number; w: number; h: number; outside?: boolean };
 /** Where each room sits on its floor's plan (viewBox 400 × 320). */
 const PLAN: Record<1 | 2, Record<string, Box>> = {
   1: {
-    maid: { x: 14, y: 28, w: 96, h: 86 }, 'park-room': { x: 110, y: 28, w: 106, h: 86 }, kitchen: { x: 216, y: 28, w: 104, h: 86 },
-    'kim-office': { x: 14, y: 114, w: 96, h: 128 }, hall: { x: 110, y: 114, w: 106, h: 128 }, utility: { x: 216, y: 114, w: 104, h: 128 },
-    porch: { x: 126, y: 250, w: 74, h: 58, outside: true }, garage: { x: 330, y: 114, w: 60, h: 128, outside: true },
+    'park-room': { x: 14, y: 28, w: 106, h: 107 }, 'kim-office': { x: 14, y: 135, w: 106, h: 107 },
+    hall: { x: 120, y: 28, w: 120, h: 214 }, utility: { x: 240, y: 28, w: 80, h: 214 },
+    porch: { x: 14, y: 254, w: 306, h: 54, outside: true },
   },
   2: {
-    study: { x: 14, y: 28, w: 106, h: 118 }, 'son-room': { x: 120, y: 28, w: 96, h: 86 }, bedroom: { x: 216, y: 28, w: 104, h: 118 },
-    library: { x: 14, y: 146, w: 106, h: 96 }, stairs: { x: 120, y: 114, w: 96, h: 128 }, dressroom: { x: 216, y: 146, w: 104, h: 96 },
+    study: { x: 14, y: 28, w: 106, h: 214 }, 'son-room': { x: 120, y: 28, w: 96, h: 96 },
+    stairs: { x: 120, y: 124, w: 96, h: 118 }, bedroom: { x: 216, y: 28, w: 104, h: 214 },
   },
 };
 const floorOf = (r: Room): 1 | 2 => (r.floor === 2 ? 2 : 1);
@@ -48,7 +48,7 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
           <span className="flex items-center gap-1"><span className="text-[#8ff0c0]">✓</span>다 봄</span>
         </span>
       </div>
-      <svg viewBox={floor === 1 ? '0 0 400 318' : '-33 4 400 252'} className="mt-2 w-full select-none rounded-[22px] bg-[#1c140e] ring-1 ring-white/10" role="group" aria-label={`${floor}층 평면도`}>
+      <svg viewBox={floor === 1 ? '-33 4 400 314' : '-33 4 400 252'} className="mt-2 w-full select-none rounded-[22px] bg-[#1c140e] ring-1 ring-white/10" role="group" aria-label={`${floor}층 평면도`}>
         <defs>
           <pattern id="fp-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e9c46a" strokeOpacity=".06" strokeWidth=".6" /></pattern>
           <filter id="fp-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
@@ -56,11 +56,11 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
         </defs>
         <rect x="-40" width="480" height="320" fill="url(#fp-grid)" />
         {/* the outside: snow round the porch and the garage on 1층 */}
-        {floor === 1 && <path d="M0 246 H122 V314 H204 V246 H326 V250 H400 V320 H0Z" fill="#dfe7f1" opacity=".08" />}
+        {floor === 1 && <rect x="-40" y="246" width="480" height="74" fill="#dfe7f1" opacity=".08" />}
         {/* the house's outer wall */}
         <rect x="14" y="28" width="306" height="214" fill="#2a1f16" stroke="#c9a35a" strokeWidth="3" rx="2" />
-        <text x="16" y="20" fontSize="11" fontWeight="900" fill="#e9c46a" opacity=".75" letterSpacing="2">{floor === 1 ? '1F · 현관 · 차고' : '2F'}</text>
-        {floor === 1 && <path d="M150 242 h26" stroke="#1c140e" strokeWidth="4" />}
+        <text x="16" y="20" fontSize="11" fontWeight="900" fill="#e9c46a" opacity=".75" letterSpacing="2">{floor === 1 ? '1F' : '2F'}</text>
+        {floor === 1 && <path d="M168 242 h26" stroke="#1c140e" strokeWidth="4" />}
         {shown.map((r) => {
           const b = PLAN[floor][r.id];
           const s = stateOf(r);
@@ -93,10 +93,8 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
             </g>
           );
         })}
-        {/* a hidden room is a wall until it is found */}
-        {floor === 2 && !shown.some((r) => r.id === 'library') && <rect x="14" y="146" width="106" height="96" fill="#2a1f16" stroke="#c9a35a" strokeOpacity=".35" strokeWidth="1.2" />}
         {/* the stairs between floors */}
-        <g opacity=".55" stroke="#e9c46a" strokeWidth="1">{Array.from({ length: 5 }, (_, i) => <line key={i} x1={floor === 1 ? 192 : 196} y1={floor === 1 ? 214 + i * 5 : 214 + i * 5} x2={floor === 1 ? 212 : 214} y2={floor === 1 ? 214 + i * 5 : 214 + i * 5} />)}</g>
+        <g opacity=".55" stroke="#e9c46a" strokeWidth="1">{Array.from({ length: 5 }, (_, i) => <line key={i} x1={floor === 1 ? 214 : 192} y1={214 + i * 5} x2={floor === 1 ? 234 : 212} y2={214 + i * 5} />)}</g>
       </svg>
     </div>
   );
