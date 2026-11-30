@@ -373,7 +373,13 @@ export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3;
   bg?: string; line?: string;
   /** What can be looked at: a 'look' lock, or a code lock with its own screen. `needs` = card ids (a key, a new card)
    *  that must be held before the spot shows. */
-  spots?: { id: string; label: string; lock: Ep2LockId; needs?: string[] }[] };
+  spots?: { id: string; label: string; lock: Ep2LockId; needs?: string[];
+    /** The object in the scene this spot belongs to (scene[].id); left out = listed under the scene. */
+    at?: string }[];
+  /** The things in the room's picture that can be tapped: where each sits (% of the picture) and its name. Tapping one
+   *  opens its close-up with the spots that belong to it. Never placed so as to point at an answer. */
+  scene?: RoomObject[] };
+export type RoomObject = { id: string; label: string; x: number; y: number };
 /** An act of the story. Its title is sent by the server with the reveal that opens the act (titles give away the
  *  turn of each act, so the public file leaves them out). */
 export type Act = { no: 1 | 2 | 3; title?: string };
