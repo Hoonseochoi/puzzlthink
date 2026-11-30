@@ -5,10 +5,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, LockId, Sealed, StatementView } from '@/lib/missingStudy/types';
+import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
-import { HalfBody, Portrait } from './Characters';
+import { HalfBody, Portrait } from './Cast';
 import { ClueFace, ClueTile, LetterLine } from './ClueCard';
 import { type Peek, Timeline } from './Timeline';
 import { SeasideArt, SceneBg } from './Scenes';
@@ -104,6 +105,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
   onCombine: (a: string, b: string) => Promise<CombineOutcome>;
   canReport: boolean; onReport: () => void;
 }) {
+  const ep = useEpisode();
   const [tab, setTab] = useState<'cards' | 'time' | 'combo' | 'board'>('cards');
   const [linking, setLinking] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
@@ -131,7 +133,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
     if (r.status === 'made' || r.status === 'again') { setPicks([]); setLinking(false); setTarget(null); if (r.id) onOpen(r.id); return; }
     setNote(r.status === 'slow' ? { text: '잠깐, 천천히 다시.' } : { text: '두 단서는 이어지지 않는다 · +10초', bad: true });
   };
-  const suspects = EPISODE.characters.filter((c) => c.suspect);
+  const suspects = ep.characters.filter((c) => c.suspect);
   const made = clues.filter((c) => c.from);
   const pickable = [...clues.filter((c) => !c.from && (!combinable || combinable.includes(c.id)))].sort((p, q) => (p.num ?? 0) - (q.num ?? 0));
   const shut = sealed.filter((x) => !x.made).length;
@@ -225,7 +227,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
                 </div>;
               })}
             </div>
-            <div className="mt-5 flex justify-center gap-4 rounded-md bg-[#fbf6ec]/90 p-2 shadow">{EPISODE.characters.filter((c) => !c.suspect).map((c) => <div key={c.id} className="flex items-center gap-2"><span className="overflow-hidden rounded-md" style={{ background: `${c.color}44` }}><Portrait id={c.id} size={44} expr="smile" /></span><span><b className="block text-[12.5px] text-[#2b2118]">{c.name}</b><span className="text-[10.5px] text-[#2b2118]/60">{c.role}</span></span></div>)}</div>
+            <div className="mt-5 flex justify-center gap-4 rounded-md bg-[#fbf6ec]/90 p-2 shadow">{ep.characters.filter((c) => !c.suspect).map((c) => <div key={c.id} className="flex items-center gap-2"><span className="overflow-hidden rounded-md" style={{ background: `${c.color}44` }}><Portrait id={c.id} size={44} expr="smile" /></span><span><b className="block text-[12.5px] text-[#2b2118]">{c.name}</b><span className="text-[10.5px] text-[#2b2118]/60">{c.role}</span></span></div>)}</div>
           </div>
         )}
       </div>
@@ -253,7 +255,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
 
 /** The big card, flipped in, with pin buttons. */
 export function ClueViewer({ clue, no, pinned, onPin, onClose, titleOf, extra }: { clue: Clue; no?: number; pinned?: CharId; onPin: (who: CharId | null) => void; onClose: () => void; titleOf?: (id: string) => string; extra?: ReactNode }) {
-  const suspects = EPISODE.characters.filter((c) => c.suspect);
+  const suspects = useEpisode().characters.filter((c) => c.suspect);
   const order = [...suspects].sort((a, b) => Number(clue.about.includes(b.id)) - Number(clue.about.includes(a.id)));
   return (
     <div className="fixed inset-0 z-[95] flex flex-col items-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm" onClick={onClose}>
@@ -309,14 +311,17 @@ export function NewClueToast({ clue, bonus }: { clue: Clue; bonus?: boolean }) {
 
 // ── Hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const TARGET_NAME: Record<HintTarget, string> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', testimony: '진술 · 모순', report: '신고 (추리)' };
+const TARGET_NAME: Partial<Record<HintTarget, string>> = { door: '서재 문', lockbox: '책 속 금고', phone: '휴대폰 패턴', map: '지도', parking: '바로주차', album: '숨긴 앨범', vault: '보안 폴더', scrap: '스크랩 ★', seadoor: '바다문 ●○', laptop: '노트북 ☆', proof99: '99번 ◇', floor: '바닥 금고', warning: '잠긴 메모', forgery: '유서 감정', decisive: '결정적 증거', testimony: '진술 · 모순', report: '신고 (추리)' };
 
 export function HintSheet({ target, setTarget, open, texts, tokens, member, pieces, busy, error, onBuy, onClose }: {
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;
   busy: boolean; error: string | null; onBuy: (tier: number, pay: 'token' | 'piece') => void; onClose: () => void;
 }) {
+  const { id: episode, LOCK: locks } = useEpisode();
+  // EP.1's chips have their own short names; a later episode names a target by its lock's title
+  const nameOf = (t: HintTarget) => (episode === 'ep1' ? TARGET_NAME[t] : locks[t]?.title ?? (t === 'report' ? '신고' : t === 'testimony' ? '진술' : t));
   const next = texts.length + 1;
-  const free = (target in LOCK ? LOCK[target].freeHints : 0) ?? 0;
+  const free = locks[target]?.freeHints ?? 0;
   const costOf = (tier: number) => (tier <= free ? 0 : tier);
   const cost = costOf(next);
   const short = Math.max(0, cost - tokens);
@@ -328,7 +333,7 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
           <p className="flex items-center gap-1.5 text-[17px] font-black"><Lightbulb size={18} className="text-[#ffd56a]" />힌트</p>
           <Magnifiers n={tokens} />
         </div>
-        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">{open.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-black ${t === target ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/8 text-[#f3e7d0]/70 ring-1 ring-white/10'}`}>{TARGET_NAME[t]}</button>)}</div>
+        <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">{open.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-black ${t === target ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/8 text-[#f3e7d0]/70 ring-1 ring-white/10'}`}>{nameOf(t)}</button>)}</div>
         <ol className="mt-3 space-y-2">
           {[1, 2, 3].map((tier) => {
             const got = texts[tier - 1];
@@ -495,13 +500,14 @@ const REACT: Record<string, { expr: Expr; line: string }> = {
 // ── Ending ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
 export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () => void }) {
+  const { CHAR: people } = useEpisode();
   const scenes: EndingScene[] = useMemo(() => {
     const all = [...result.script.scenes, ...(result.bonus_script ? [result.bonus_script] : [])];
     // BAD END opens on whoever was wrongly accused
     const who = result.answers?.culprit as CharId | null | undefined;
-    if (result.ending !== 'bad' || !who || !CHAR[who]?.suspect || !all[0]?.cast?.length) return all;
+    if (result.ending !== 'bad' || !who || !people[who]?.suspect || !all[0]?.cast?.length) return all;
     return [{ ...all[0], cast: all[0].cast.map((c) => ({ ...c, id: who })) }, ...all.slice(1)];
-  }, [result]);
+  }, [result, people]);
   const [i, setI] = useState(0);
   const [line, setLine] = useState(0);
   const sc = scenes[i];
@@ -611,7 +617,8 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
   const t = useTranslations('PuzzleCrimeRanking');
   const [tab, setTab] = useState<'all' | 'true'>('all');
   const [rows, setRows] = useState<RankRow[] | null>(null);
-  useEffect(() => { msRanking(EPISODE.id, 30).then(({ data }) => setRows(data ?? [])); }, []);
+  const { id: episode } = useEpisode();
+  useEffect(() => { msRanking(episode, 30).then(({ data }) => setRows(data ?? [])); }, [episode]);
   return <RankingFrame onClose={onClose} title={tab === 'all' ? '명탐정 랭킹' : t('title')}
     sub={tab === 'all' ? '회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순' : t('rule')}>
     {/* 종합 랭킹 (ms_ranking, first runs) | 추리 랭킹 (ms_true_ranking: TRUE END only, 첫 플레이 | 재도전) */}
@@ -667,7 +674,6 @@ export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: b
   })}</ol>;
 }
 
-export const LOCK_TITLE = (l: LockId) => LOCK[l].title;
 
 /** The deduction cut-in (detective-anime style): speed lines, the accused's eyes in a strip, the line. */
 export function DeductionCutIn({ who }: { who: CharId }) {

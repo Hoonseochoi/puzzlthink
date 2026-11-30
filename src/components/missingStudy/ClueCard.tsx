@@ -5,8 +5,8 @@
 import type { ReactNode } from 'react';
 import { BookOpen, Car, Globe, Link2, Footprints, Image as ImageIcon, Mail, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Receipt, Search, Sparkles, CarTaxiFront, CalendarDays, Smartphone, Stamp, Waves } from 'lucide-react';
 import type { CharId, Clue, ClueKind } from '@/lib/missingStudy/types';
-import { CHAR } from '@/lib/missingStudy/episode1';
-import { Portrait } from './Characters';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
+import { Portrait } from './Cast';
 import { PhotoArt } from './PhotoArt';
 
 const KIND: Record<ClueKind, { label: string; icon: typeof Mail; tint: string }> = {
@@ -35,6 +35,7 @@ const KIND: Record<ClueKind, { label: string; icon: typeof Mail; tint: string }>
 export const kindOf = (k: ClueKind) => KIND[k];
 
 function Who({ ids }: { ids: CharId[] }) {
+  const { CHAR } = useEpisode();
   return <div className="flex -space-x-2">{ids.slice(0, 3).map((id) => <span key={id} className="rounded-full bg-[#f3e7d0] ring-2 ring-[#f9f2e4]"><Portrait id={id} size={22} title={CHAR[id]?.name} /></span>)}</div>;
 }
 
@@ -148,8 +149,10 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
   }
 }
 
-/** A handwritten line whose first syllable is written a little larger (as a pen starts a line). */
+/** A handwritten line whose first syllable is written a little larger (as a pen starts a line). Text between ** is
+ *  pressed hard and bold (EP.2's invitation: the front door reads those). */
 export function LetterLine({ text }: { text: string }) {
+  if (text.includes('**')) return <>{text.split('**').map((part, i) => (i % 2 ? <b key={i} className="text-[1.15em] font-black text-[#7a1d12]">{part}</b> : <span key={i}>{part}</span>))}</>;
   if (!/^[가-힣]/.test(text)) return <>{text}</>;
   return <><span className="text-[1.2em] font-bold leading-none">{text[0]}</span>{text.slice(1)}</>;
 }
@@ -177,10 +180,11 @@ export function Bubble({ m }: { m: NonNullable<Clue['chat']>[number] }) {
 }
 
 function Postmark({ text }: { text: string }) {
+  const { town } = useEpisode();
   return <svg viewBox="0 0 60 60" className="absolute right-2 top-2 h-14 w-14 -rotate-12 opacity-80" aria-hidden>
     <circle cx="30" cy="30" r="25" fill="none" stroke="#c0483e" strokeWidth="2.4" />
     <circle cx="30" cy="30" r="18" fill="none" stroke="#c0483e" strokeWidth="1" />
-    <text x="30" y="27" fontSize="7" fontWeight="900" fill="#c0483e" textAnchor="middle">솔밭</text>
+    <text x="30" y="27" fontSize="7" fontWeight="900" fill="#c0483e" textAnchor="middle">{town}</text>
     <text x="30" y="37" fontSize="9" fontWeight="900" fill="#c0483e" textAnchor="middle">{text}</text>
     {[0, 1, 2].map((i) => <path key={i} d={`M58 ${22 + i * 8} Q64 ${20 + i * 8} 70 ${22 + i * 8}`} stroke="#c0483e" strokeWidth="1.4" fill="none" />)}
   </svg>;

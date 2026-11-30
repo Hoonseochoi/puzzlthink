@@ -8,7 +8,7 @@
 // Everything is drawn in one 200 × 340 half-body space; <Portrait> crops the head and shoulders out of it.
 import { Pic, portraitSrc, fullSrc, FULL_RATIO } from './Art';
 import { useId } from 'react';
-import type { CharId, Expr } from '@/lib/missingStudy/types';
+import type { Ep1CharId, Ep1Expr } from '@/lib/missingStudy/types';
 
 export type Pose = 'down' | 'crossed' | 'chin' | 'raised' | 'nape' | 'hold';
 
@@ -30,7 +30,7 @@ type Spec = { pal: Pal; face: Face; pose: Pose; hold?: Hold };
 
 const C = 100; // head centre x
 
-function spec(id: CharId, young?: boolean): Spec {
+function spec(id: Ep1CharId, young?: boolean): Spec {
   switch (id) {
     case 'doha': return {
       pal: { skin: '#f3d2b6', skinSh: '#d9a587', skinHi: '#fff0e4', blush: '#ec8f7e', lip: '#b86a5c',
@@ -78,8 +78,8 @@ function spec(id: CharId, young?: boolean): Spec {
 }
 
 /** Expression → pose (the character's own resting pose otherwise). */
-const POSE_OF: Partial<Record<Expr, Pose>> = { shock: 'raised', think: 'chin', nervous: 'nape', angry: 'crossed' };
-const TILT: Record<Expr, number> = { neutral: 0, smile: -2, nervous: 3, shock: 0, sad: 5, angry: -1.5, think: -5 };
+const POSE_OF: Partial<Record<Ep1Expr, Pose>> = { shock: 'raised', think: 'chin', nervous: 'nape', angry: 'crossed' };
+const TILT: Record<Ep1Expr, number> = { neutral: 0, smile: -2, nervous: 3, shock: 0, sad: 5, angry: -1.5, think: -5 };
 
 // ── face geometry (anime: narrow V jaw, pointed chin, hard cel shadows) ─────────────────────────────────────────
 
@@ -94,10 +94,10 @@ function faceShade(F: Face) {
   return `M ${f(C + cw - 1)} 84 C ${f(C + cw)} 98 ${f(C + jw + 1)} 112 ${f(C + jw)} 118 L ${f(C + chw)} ${chin - 2} L ${f(C + chw - 3)} ${chin - 4} L ${f(C + jw - 5)} 118 C ${f(C + jw - 3)} 108 ${f(C + cw - 4)} 100 ${f(C + cw - 7)} 92 Z`;
 }
 
-const OPEN: Record<Expr, number> = { neutral: 1, smile: 0.5, nervous: 1, shock: 1.3, sad: 0.78, angry: 0.7, think: 0.85 };
+const OPEN: Record<Ep1Expr, number> = { neutral: 1, smile: 0.5, nervous: 1, shock: 1.3, sad: 0.78, angry: 0.7, think: 0.85 };
 
 /** Anime eye: heavy lash line with an outer flick, tall glossy iris, short lower lash line. */
-function Eye({ F, P, e, cx, side, gaze }: { F: Face; P: Pal; e: Expr; cx: number; side: 1 | -1; gaze: number }) {
+function Eye({ F, P, e, cx, side, gaze }: { F: Face; P: Pal; e: Ep1Expr; cx: number; side: 1 | -1; gaze: number }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
   const o = OPEN[e];
   const y = 98, ew = F.ew, eh = F.eh;
@@ -138,11 +138,11 @@ function Eye({ F, P, e, cx, side, gaze }: { F: Face; P: Pal; e: Expr; cx: number
   );
 }
 
-const BROW: Record<Expr, [number, number]> = {
+const BROW: Record<Ep1Expr, [number, number]> = {
   // [inner end dy, outer end dy] — anime brows are thin and angular
   neutral: [0, 0], smile: [-2, -1.5], nervous: [-5, 2], shock: [-8, -6], sad: [-6, 3], angry: [5, -3], think: [0, 0],
 };
-function Brow({ F, P, e, cx, side, raise }: { F: Face; P: Pal; e: Expr; cx: number; side: 1 | -1; raise: number }) {
+function Brow({ F, P, e, cx, side, raise }: { F: Face; P: Pal; e: Ep1Expr; cx: number; side: 1 | -1; raise: number }) {
   const [a0, c0] = BROW[e];
   const a = a0 + raise, c = c0 + raise;
   const y = 84, t = F.brow;
@@ -160,7 +160,7 @@ function Nose({ F, P }: { F: Face; P: Pal }) {
   </g>;
 }
 
-function Mouth({ F, P, e }: { F: Face; P: Pal; e: Expr }) {
+function Mouth({ F, P, e }: { F: Face; P: Pal; e: Ep1Expr }) {
   const w = F.mouthW, y = F.chin - 10.5;
   const ink = P.ink;
   switch (e) {
@@ -190,7 +190,7 @@ function Mouth({ F, P, e }: { F: Face; P: Pal; e: Expr }) {
 // ── hair: pointed locks, a hard shadow mass and a highlight band ───────────────────────────────────────────────
 
 type HairDef = { back?: string; front: string; shade?: string; hi?: string; locks?: string; cast: string; side?: string };
-function hairDef(id: CharId, young?: boolean): HairDef {
+function hairDef(id: Ep1CharId, young?: boolean): HairDef {
   switch (id) {
     case 'doha': return young ? {
       back: 'M 66 98 C 58 70 66 40 100 34 C 136 40 144 70 134 98 Z',
@@ -255,7 +255,7 @@ function Shards({ P, y }: { P: Pal; y: number }) {
   </g>;
 }
 
-function Hair({ id, P, layer, young }: { id: CharId; P: Pal; layer: 'back' | 'front'; young?: boolean }) {
+function Hair({ id, P, layer, young }: { id: Ep1CharId; P: Pal; layer: 'back' | 'front'; young?: boolean }) {
   const H = hairDef(id, young);
   if (layer === 'back') return H.back ? <g>
     <path d={H.back} fill={P.hairSh} stroke={P.ink} strokeWidth="1.3" strokeLinejoin="round" />
@@ -284,7 +284,7 @@ function Hair({ id, P, layer, young }: { id: CharId; P: Pal; layer: 'back' | 'fr
 }
 
 /** Glasses, moustache, stubble, earring, age lines… over the face. */
-function FaceExtras({ id, F, P, young }: { id: CharId; F: Face; P: Pal; young?: boolean }) {
+function FaceExtras({ id, F, P, young }: { id: Ep1CharId; F: Face; P: Pal; young?: boolean }) {
   const lines = F.age >= 2 ? <g fill="none" stroke={P.skinSh} strokeLinecap="round">
     <path d={`M ${C - 13} 114 C ${C - 15} 119 ${C - 14} 124 ${C - 12} 128 M ${C + 13} 114 C ${C + 15} 119 ${C + 14} 124 ${C + 12} 128`} strokeWidth="1.2" />
     {F.age >= 3 && <path d={`M ${C - 14} 66 Q ${C} 63 ${C + 14} 66`} strokeWidth=".9" strokeOpacity=".8" />}
@@ -320,7 +320,7 @@ function FaceExtras({ id, F, P, young }: { id: CharId; F: Face; P: Pal; young?: 
   }
 }
 
-function Head({ id, e, young }: { id: CharId; e: Expr; young?: boolean }) {
+function Head({ id, e, young }: { id: Ep1CharId; e: Ep1Expr; young?: boolean }) {
   const { pal: P, face: F } = spec(id, young);
   const fid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const H = hairDef(id, young);
@@ -386,7 +386,7 @@ function Sleeve({ x1, y1, x2, y2, w, fill, sh, ink }: { x1: number; y1: number; 
   </g>;
 }
 
-function Torso({ id, P, young }: { id: CharId; P: Pal; young?: boolean }) {
+function Torso({ id, P, young }: { id: Ep1CharId; P: Pal; young?: boolean }) {
   const ink = P.ink;
   const body = 'M 20 340 L 24 222 C 26 192 50 176 80 168 L 120 168 C 150 176 174 192 176 222 L 180 340 Z';
   const shade = 'M 150 176 C 168 186 178 200 180 216 L 184 340 L 150 340 C 156 300 158 240 150 176 Z';
@@ -518,7 +518,7 @@ function Arms({ pose, P, S, layer }: { pose: Pose; P: Pal; S: Spec; layer: 'behi
   }
 }
 
-function Body({ id, expr, young, pose: forced }: { id: CharId; expr: Expr; young?: boolean; pose?: Pose }) {
+function Body({ id, expr, young, pose: forced }: { id: Ep1CharId; expr: Ep1Expr; young?: boolean; pose?: Pose }) {
   const S = spec(id, young);
   const P = S.pal;
   const pose = forced ?? POSE_OF[expr] ?? S.pose;
@@ -541,14 +541,14 @@ function Body({ id, expr, young, pose: forced }: { id: CharId; expr: Expr; young
 }
 
 /** A face portrait (head and shoulders, square). Hands show only when the expression needs them. */
-export function Portrait({ id, expr = 'neutral', size = 64, young, className, title }: { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string }) {
+export function Portrait({ id, expr = 'neutral', size = 64, young, className, title }: { id: Ep1CharId; expr?: Ep1Expr; size?: number; young?: boolean; className?: string; title?: string }) {
   const svg = <PortraitSvg id={id} expr={expr} size={size} young={young} className={className} title={title} />;
   if (young) return svg;
   return <Pic src={portraitSrc(id, expr)} fallback={svg} alt={title} className={`block shrink-0 ${className ?? ''}`} style={{ width: size, height: size }} eager={size >= 120} />;
 }
 
 /** The code-drawn portrait (the image's fallback, and the young faces in old photos). */
-function PortraitSvg({ id, expr = 'neutral', size = 64, young, className, title }: { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string }) {
+function PortraitSvg({ id, expr = 'neutral', size = 64, young, className, title }: { id: Ep1CharId; expr?: Ep1Expr; size?: number; young?: boolean; className?: string; title?: string }) {
   return (
     <svg viewBox="22 24 156 156" width={size} height={size} className={className} role="img" aria-label={title}>
       <Body id={id} expr={expr} young={young} pose={expr === 'shock' || expr === 'think' || expr === 'nervous' ? undefined : 'down'} />
@@ -557,7 +557,7 @@ function PortraitSvg({ id, expr = 'neutral', size = 64, young, className, title 
 }
 
 /** A half body for scenes. */
-export function HalfBody({ id, expr = 'neutral', height = 220, young, className, pose }: { id: CharId; expr?: Expr; height?: number; young?: boolean; className?: string; pose?: Pose }) {
+export function HalfBody({ id, expr = 'neutral', height = 220, young, className, pose }: { id: Ep1CharId; expr?: Ep1Expr; height?: number; young?: boolean; className?: string; pose?: Pose }) {
   const svg = (
     <svg viewBox="0 10 200 330" height={height} width={(height * 200) / 330} className={className} aria-hidden>
       <Body id={id} expr={expr} young={young} pose={pose} />
@@ -570,7 +570,7 @@ export function HalfBody({ id, expr = 'neutral', height = 220, young, className,
 }
 
 /** A half body as an SVG group inside a bigger SVG: (x, y) = top-left, s = scale of a 100 × 170 box. */
-export function Figure({ id, expr = 'neutral', x, y, s, young, flip, pose }: { id: CharId; expr?: Expr; x: number; y: number; s: number; young?: boolean; flip?: boolean; pose?: Pose }) {
+export function Figure({ id, expr = 'neutral', x, y, s, young, flip, pose }: { id: Ep1CharId; expr?: Ep1Expr; x: number; y: number; s: number; young?: boolean; flip?: boolean; pose?: Pose }) {
   const k = s * 0.5;
   const t = flip ? `translate(${x + 100 * s} ${y}) scale(${-k} ${k})` : `translate(${x} ${y}) scale(${k})`;
   return <g transform={t}><Body id={id} expr={expr} young={young} pose={pose} /></g>;

@@ -9,9 +9,9 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Clock, Link2, Lock, Moon, Search, Users } from 'lucide-react';
 import type { CharId, Clue, TimelineEvent } from '@/lib/missingStudy/types';
-import { CHAR, EPISODE } from '@/lib/missingStudy/episode1';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
-import { Portrait } from './Characters';
+import { Portrait } from './Cast';
 import { kindOf } from './ClueCard';
 
 /** Which conclusions are uncovered (ms_peek), and paying to uncover one. buy answers an error line, or null. */
@@ -73,6 +73,7 @@ const gapLabel = (min: number) => {
 const dayId = (day: string) => `ms-tl-${day || 'unknown'}`;
 
 export function Timeline({ clues, fresh, onOpen, peek }: { clues: Clue[]; fresh: string[]; onOpen: (id: string) => void; peek?: Peek }) {
+  const { CHAR, characters } = useEpisode();
   const [who, setWho] = useState<CharId | null>(null);
   const ctx = useMemo<Ctx>(() => ({ peek, onOpen, byId: new Map(clues.map((clue, i) => [clue.id, { clue, no: i + 1 }])) }), [peek, onOpen, clues]);
 
@@ -130,7 +131,7 @@ export function Timeline({ clues, fresh, onOpen, peek }: { clues: Clue[]; fresh:
           <Chip on={!who} onClick={() => { setWho(null); play('tap'); }} count={all.length}>
             <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/15"><Users size={13} /></span>전체
           </Chip>
-          {EPISODE.characters.map((c) => <Chip key={c.id} on={who === c.id} dim={!counts.get(c.id)} count={counts.get(c.id) ?? 0}
+          {characters.map((c) => <Chip key={c.id} on={who === c.id} dim={!counts.get(c.id)} count={counts.get(c.id) ?? 0}
             onClick={() => { setWho(who === c.id ? null : c.id); play('tap'); }}>
             <span className="overflow-hidden rounded-full" style={{ background: `${c.color}55` }}><Portrait id={c.id} size={22} /></span>{c.name}
           </Chip>)}
@@ -244,6 +245,7 @@ function SlotRow({ s, first, last, fresh, who, onOpen }: { s: Slot; first: boole
 
 function Entry({ m, fresh, who, onOpen }: { m: Moment; fresh: boolean; who: CharId | null; onOpen: (id: string) => void }) {
   const { peek } = useContext(TimelineCtx);
+  const { CHAR } = useEpisode();
   const ded = m.clue.kind === 'deduction';
   if (ded && peek && !peek.all && !peek.ids.includes(m.clue.id)) return <Covered m={m} fresh={fresh} peek={peek} />;
   // the filtered person is already in the header; show the others who share the moment

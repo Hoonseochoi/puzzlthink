@@ -10,7 +10,7 @@ import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from '@/components/DetectiveIcons';
-import { EPISODE } from '@/lib/missingStudy/episode1';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { ReviewSheet } from './Reviews';
 import { type EndingSlot, type Grade, type GradeNeed, type MsCollection, type MsGrade, type MsRecords, clock, msRecords } from '@/lib/missingStudy/client';
@@ -84,12 +84,13 @@ const EMPTY: MsCollection = { seen: 0, total: 5, slots: ['TRUE END', 'NORMAL END
 function useRecords() {
   const { user, ready } = useAuth();
   const [rec, setRec] = useState<MsRecords | null>(null);
+  const { id: episode } = useEpisode();
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    msRecords(EPISODE.id).then(({ data }) => { if (alive) setRec(data ?? { member: !!user, collection: null, runs: 0, best: null, first: null, icons: [] }); });
+    msRecords(episode).then(({ data }) => { if (alive) setRec(data ?? { member: !!user, collection: null, runs: 0, best: null, first: null, icons: [] }); });
     return () => { alive = false; };
-  }, [ready, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, user?.id, episode]); // eslint-disable-line react-hooks/exhaustive-deps
   return rec;
 }
 

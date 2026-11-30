@@ -11,10 +11,10 @@ import { countSolutions as binCount, isSolved as binSolved } from '../../src/lib
 import { countSolutions as starCount, isSolved as starSolved } from '../../src/lib/starbattle';
 import { ALBUM_NONOGRAM, PHONE_SLITHER, SCRAP_STARS, SEADOOR_BINAIRO, VAULT_COLORLINK } from '../../src/lib/missingStudy/puzzles';
 import { EPISODE } from '../../src/lib/missingStudy/episode1';
-import type { CharId, Clue } from '../../src/lib/missingStudy/types';
+import type { CharId, Clue, Ep1LockId, EpisodeSecret } from '../../src/lib/missingStudy/types';
 import { cardIndex, loadSecret, sealedCombos } from './secret';
 
-const { SECRET } = await loadSecret();
+const { SECRET } = await loadSecret<EpisodeSecret>('ep1'); // this file checks EP.1 (EP.2: check-ep2.ts)
 let bad = 0;
 const ok = (cond: boolean, what: string) => { console.log(`${cond ? 'ok ' : 'BAD'}  ${what}`); if (!cond) bad++; };
 const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
@@ -84,7 +84,7 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(missing.length === 0, `every clue a reveal or postcard points at exists${list(missing)}`);
   ok(SECRET.bonusClues.every((id) => EPISODE.clues.some((x) => x.id === id && x.bonus)), 'bonus clues are marked bonus in the study');
   ok(EPISODE.clues.filter((x) => x.bonus).every((x) => SECRET.bonusClues.includes(x.id)), 'every bonus card in the study is a bonus clue on the server');
-  ok(EPISODE.locks.every((l) => SECRET.answers[l.id]?.length && SECRET.hints[l.id]?.length === 3), 'every lock has answers and three hints');
+  ok(EPISODE.locks.every((l) => SECRET.answers[l.id as Ep1LockId]?.length && SECRET.hints[l.id as Ep1LockId]?.length === 3), 'every lock has answers and three hints');
   ok(Object.keys(SECRET.answers).every((id) => EPISODE.locks.some((l) => l.id === id)), 'every answer belongs to a lock in the episode');
   ok(SECRET.hints.report?.length === 3 && SECRET.hints.decisive?.length === 3, 'report and decisive have three hint tiers');
   const opt = (k: keyof typeof EPISODE.report, id: string) => EPISODE.report[k].some((o) => o.id === id);

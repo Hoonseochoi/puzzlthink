@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl';
 import { Eye, Lightbulb, Search, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
-import { EPISODE } from '@/lib/missingStudy/episode1';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { type TrueBoard, type TrueRankRow, clock, msTrueRanking } from '@/lib/missingStudy/client';
 import { GradeSeal } from './Records';
 
@@ -20,13 +20,14 @@ const MEDAL = ['#f2c53d', '#c9d2dc', '#d39a62'];
 export function useTrueRanking(limit: number, board: TrueBoard) {
   const { user, ready } = useAuth();
   const [got, setGot] = useState<{ key: string; rows: TrueRankRow[] } | null>(null);
-  const key = `${board}:${limit}:${user?.id ?? ''}`;
+  const { id: episode } = useEpisode();
+  const key = `${episode}:${board}:${limit}:${user?.id ?? ''}`;
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    msTrueRanking(EPISODE.id, limit, board).then(({ data }) => { if (alive) setGot({ key, rows: data ?? [] }); });
+    msTrueRanking(episode, limit, board).then(({ data }) => { if (alive) setGot({ key, rows: data ?? [] }); });
     return () => { alive = false; };
-  }, [ready, key, limit, board]);
+  }, [ready, key, limit, board, episode]);
   return got?.key === key ? got.rows : null;
 }
 

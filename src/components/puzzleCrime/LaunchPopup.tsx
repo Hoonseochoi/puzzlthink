@@ -13,7 +13,7 @@ import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
 const SEEN_KEY = 'pc_open_popup_v1';
-const SKIP = ['/missing-study', '/puzzle-crime'];
+const SKIP = ['/missing-study', '/puzzle-crime', '/puzzle-mansion'];
 
 export default function PuzzleCrimeLaunchPopup() {
   const pathname = usePathname();

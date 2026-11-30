@@ -9,7 +9,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { BatteryFull, Car, CarTaxiFront, ChevronLeft, DoorClosed, DoorOpen, FolderLock, Footprints, Heart, Images, Lightbulb, Lock, Mail, Map as MapIcon, MapPin, MessageCircle, MessageSquareText, Mic, Newspaper, NotebookPen, Pin, Play, Signal, Waves, Wifi } from 'lucide-react';
 import type { CharId, ChatRoom, FeedPost, HintTarget, LockId, PhoneData, Reveal } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { Portrait } from './Characters';
+import { Portrait } from './Cast';
 import { PhotoArt } from './PhotoArt';
 import { Bubble, LetterLine, MiniMap } from './ClueCard';
 import { CodeLock, type LockFeedback } from './Locks';

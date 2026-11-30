@@ -13,7 +13,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { SUPPORT_URL, trackSupportClick } from '@/components/SupportLink';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
-import { EPISODE } from '@/lib/missingStudy/episode1';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { type MyReview, type ReviewItem, type ReviewPage, REVIEW_MAX, myReview, onReviewSaved, reviewList, reviewSaved, saveReview } from '@/lib/missingStudy/reviews';
 
@@ -39,11 +39,12 @@ export function Stars({ n, size = 14, onPick, label }: { n: number; size?: numbe
 function useMyReview() {
   const { user, ready } = useAuth();
   const [mine, setMine] = useState<MyReview | null | undefined>(undefined);
-  const load = useCallback(() => myReview(EPISODE.id).then((m) => setMine(m ?? { member: false, eligible: false, review: null })), []);
+  const { id: episode } = useEpisode();
+  const load = useCallback(() => myReview(episode).then((m) => setMine(m ?? { member: false, eligible: false, review: null })), [episode]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    myReview(EPISODE.id).then((m) => { if (alive) setMine(m ?? { member: !!user, eligible: false, review: null }); });
+    myReview(episode).then((m) => { if (alive) setMine(m ?? { member: !!user, eligible: false, review: null }); });
     const off = onReviewSaved(() => { void load(); });
     return () => { alive = false; off(); };
   }, [ready, user?.id, load]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -83,6 +84,7 @@ function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?
   const t = useTranslations('PuzzleCrimeReviews');
   const { signIn } = useAuth();
   const mine = useMyReview();
+  const { id: episode } = useEpisode();
   const [editing, setEditing] = useState(false);
   const [stars, setStars] = useState(initialStars ?? 0);
   const [body, setBody] = useState('');
@@ -123,7 +125,7 @@ function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?
   const submit = async () => {
     if (!stars) { setErr(t('err.stars')); return; }
     setBusy(true); setErr(null);
-    const r = await saveReview(EPISODE.id, stars, body.trim(), spoiler);
+    const r = await saveReview(episode, stars, body.trim(), spoiler);
     setBusy(false);
     if (!r.ok) { setErr(t.has(`err.${r.reason}`) ? t(`err.${r.reason}`) : t('err.error')); return; }
     setEditing(false);
@@ -304,22 +306,23 @@ export function CrimeReviews({ compact = false }: { compact?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState(false);
   const mine = useMyReview();
+  const { id: episode } = useEpisode();
 
   const load = useCallback(async () => {
-    const p = await reviewList(EPISODE.id, per, 0);
+    const p = await reviewList(episode, per, 0);
     if (p) setPage(p); else setFailed(true);
-  }, [per]);
+  }, [per, episode]);
   useEffect(() => {
     let alive = true;
-    reviewList(EPISODE.id, per, 0).then((p) => { if (!alive) return; if (p) setPage(p); else setFailed(true); });
+    reviewList(episode, per, 0).then((p) => { if (!alive) return; if (p) setPage(p); else setFailed(true); });
     const off = onReviewSaved(() => { void load(); });
     return () => { alive = false; off(); };
-  }, [per, load]);
+  }, [per, load, episode]);
 
   const more = async () => {
     if (!page || busy) return;
     setBusy(true);
-    const p = await reviewList(EPISODE.id, 10, page.items.length);
+    const p = await reviewList(episode, 10, page.items.length);
     setBusy(false);
     if (p) setPage({ ...p, items: [...page.items, ...p.items] });
   };
