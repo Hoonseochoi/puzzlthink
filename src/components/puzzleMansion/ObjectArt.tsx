@@ -68,21 +68,10 @@ function Drawn({ thing }: { thing: DrawnThing }) {
 }
 
 const DRAW: Record<DrawnThing, () => React.ReactNode> = {
-  stone: () => <><Night />
-    <rect x="110" y="96" width="180" height="120" rx="6" fill="#8d877b" stroke="#5d584f" strokeWidth="3" />
-    <rect x="126" y="112" width="148" height="88" rx="3" fill="none" stroke="#6f695f" strokeWidth="2" />
-    <path d="M104 100 Q150 78 200 92 T296 98 L296 108 Q200 96 104 110Z" fill={SNOW} />
-    <path d="M140 150 h120 M150 170 h100" stroke="#6f695f" strokeWidth="3" strokeLinecap="round" opacity=".55" />
-    <rect x="96" y="214" width="208" height="14" fill="#6f695f" /></>,
   snow: () => <><Night />
     {[[90, 250], [130, 232], [168, 246], [205, 228], [246, 240], [285, 222], [320, 236]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="9" ry="5" fill="#b9c6d8" />)}
     <rect x="186" y="208" width="16" height="4" rx="2" fill="#d9d2c2" transform="rotate(-18 194 210)" /><circle cx="186" cy="212" r="2.2" fill="#6a5a48" />
     <rect x="40" y="120" width="320" height="40" fill="#7a6a5a" /><rect x="40" y="110" width="320" height="12" fill={SNOW} /></>,
-  lockers: () => <><Wall />
-    <rect x="70" y="40" width="260" height="190" rx="6" fill={WOOD} stroke={DARK} strokeWidth="4" />
-    {[0, 1, 2].flatMap((c) => [0, 1].map((r) => <g key={`${c}${r}`}><rect x={84 + c * 80} y={54 + r * 86} width="72" height="76" rx="4" fill="#6b4a2c" stroke={DARK} strokeWidth="2" />
-      <rect x={110 + c * 80} y={64 + r * 86} width="20" height="12" rx="2" fill={BRASS} /><text x={120 + c * 80} y={74 + r * 86} fontSize="9" fontWeight="900" textAnchor="middle" fill={DARK}>{r * 3 + c + 1}</text>
-      <circle cx={146 + c * 80} cy={96 + r * 86} r="3.5" fill={BRASS} /></g>))}</>,
   hooks: () => <><Wall />
     <rect x="70" y="80" width="260" height="46" rx="6" fill={WOOD} stroke={DARK} strokeWidth="3" />
     {[110, 170, 230, 290].map((x, i) => <g key={x}><path d={`M${x} 112 v16 q0 10 10 10`} fill="none" stroke={BRASS} strokeWidth="4" strokeLinecap="round" />
@@ -121,28 +110,10 @@ const DRAW: Record<DrawnThing, () => React.ReactNode> = {
     <rect x="72" y="52" width="256" height="196" fill="none" stroke="#e2c9a0" strokeWidth="3" strokeDasharray="10 6" />
     <path d="M200 90 L250 150 L200 210 L150 150Z" fill="#a5432a" stroke="#e2c9a0" strokeWidth="3" /><circle cx="200" cy="150" r="14" fill="#e2c9a0" />
     {[[110, 90], [290, 90], [110, 210], [290, 210]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="10" fill="#a5432a" stroke="#e2c9a0" strokeWidth="2" />)}</>,
-  nightstand: () => <><Wall tone="#30241a" />
-    <rect x="120" y="120" width="160" height="130" rx="6" fill={WOOD} stroke={DARK} strokeWidth="4" />
-    <rect x="136" y="136" width="128" height="44" rx="3" fill="#6b4a2c" stroke={DARK} strokeWidth="2" /><circle cx="200" cy="158" r="5" fill={BRASS} /><rect x="198" y="164" width="4" height="7" fill={DARK} />
-    <rect x="136" y="190" width="128" height="44" rx="3" fill="#6b4a2c" stroke={DARK} strokeWidth="2" /><circle cx="200" cy="212" r="5" fill={BRASS} />
-    <path d="M150 120 V80 M135 80 h30 l-6 -40 h-18Z" fill="#f3d79a" stroke="#c9a35a" strokeWidth="3" /><rect x="236" y="96" width="22" height="24" rx="3" fill="#cfe3ea" opacity=".7" /></>,
   coat: () => <><Wall />
     <rect x="130" y="60" width="140" height="18" rx="6" fill={WOOD} /><rect x="150" y="78" width="12" height="190" fill={WOOD} /><rect x="238" y="78" width="12" height="190" fill={WOOD} />
     <path d="M140 70 Q200 50 260 70 L280 250 Q200 266 120 250Z" fill="#2b2f38" />
     <path d="M200 66 L186 140 M200 66 L214 140" stroke="#1d2026" strokeWidth="4" /><rect x="222" y="170" width="44" height="12" rx="3" fill="#1d2026" /><path d="M222 182 h44" stroke="#3a3f4a" strokeWidth="2" /></>,
-  bin: () => <><Wall />
-    <path d="M130 120 L150 270 H250 L270 120Z" fill="#a8844e" stroke="#6b5230" strokeWidth="4" />
-    {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M${134 + i * 2} ${140 + i * 22} H${266 - i * 2}`} stroke="#6b5230" strokeWidth="2" />)}
-    {[[160, 110], [200, 100], [236, 112], [184, 118]].map(([x, y], i) => <path key={i} d={`M${x - 18} ${y} l8 -14 14 6 12 -8 6 16 -10 12 -16 -2Z`} fill={PAPER} stroke="#b9ad96" strokeWidth="2" />)}</>,
-  skibag: () => <><Wall />
-    <rect x="70" y="120" width="280" height="64" rx="30" fill="#1f2a36" stroke="#0e141a" strokeWidth="4" transform="rotate(-8 210 152)" />
-    <path d="M90 150 L330 118" stroke="#c9c2b2" strokeWidth="3" strokeDasharray="5 4" />
-    <rect x="300" y="138" width="34" height="40" rx="5" fill={BRASS} stroke="#8a6a2a" strokeWidth="3" /><path d="M306 138 v-12 a11 11 0 0 1 22 0 v12" fill="none" stroke="#8a8a8a" strokeWidth="5" />
-    {[0, 1, 2, 3].map((i) => <rect key={i} x={303 + i * 7.5} y="152" width="6" height="12" rx="1" fill={DARK} />)}</>,
-  panel: () => <><rect width="400" height="300" fill="#2c3440" /><rect y="210" width="400" height="90" fill={SNOW} />
-    <rect x="130" y="60" width="140" height="130" rx="8" fill="#d9dde2" stroke="#8a929c" strokeWidth="4" />
-    <rect x="148" y="78" width="104" height="46" rx="3" fill="#1a2a1e" /><text x="200" y="107" fontSize="16" fontWeight="900" textAnchor="middle" fill="#8ff0a0" fontFamily="monospace">LOG ▸</text>
-    {[0, 1, 2].map((i) => <circle key={i} cx={166 + i * 34} cy="152" r="9" fill="#a8b0ba" stroke="#6a727c" strokeWidth="2" />)}</>,
   fireplace: () => <><Wall tone="#2e2418" />
     <rect x="80" y="60" width="240" height="190" fill="#cfc4ae" stroke="#8a7f6a" strokeWidth="4" /><rect x="70" y="52" width="260" height="18" fill="#bdb29b" />
     <rect x="120" y="110" width="160" height="140" fill="#1a1410" /><path d="M140 250 Q170 214 200 236 Q226 206 262 250Z" fill="#5a4a3e" />
@@ -155,10 +126,6 @@ const DRAW: Record<DrawnThing, () => React.ReactNode> = {
     <rect x="90" y="110" width="220" height="140" rx="10" fill="#5a3418" stroke="#2a180a" strokeWidth="4" /><path d="M170 110 v-22 h60 v22" fill="none" stroke="#2a180a" strokeWidth="8" />
     <rect x="170" y="150" width="60" height="28" rx="4" fill={BRASS} stroke="#8a6a2a" strokeWidth="2" />
     {[0, 1, 2].map((i) => <rect key={i} x={178 + i * 15} y="156" width="12" height="16" rx="2" fill={DARK} />)}</>,
-  safe: () => <><Wall tone="#2a2a2e" />
-    <rect x="100" y="50" width="200" height="200" rx="8" fill="#4a4a50" stroke="#2a2a2e" strokeWidth="5" /><rect x="118" y="68" width="164" height="164" rx="4" fill="#5a5a62" />
-    {Array.from({ length: 16 }, (_, i) => <rect key={i} x={132 + (i % 4) * 36} y={82 + Math.floor(i / 4) * 36} width="30" height="30" rx="3" fill="#d9d2c2" stroke="#8a8478" />)}
-    <path d="M200 82 V226 M132 154 H274" stroke={BRASS} strokeWidth="2" opacity=".7" /></>,
   'desk-drawer': () => <><Wall />
     <rect x="50" y="90" width="300" height="24" fill={WOOD} stroke={DARK} strokeWidth="3" /><rect x="70" y="114" width="260" height="110" fill="#6b4a2c" stroke={DARK} strokeWidth="3" />
     <rect x="110" y="140" width="180" height="56" rx="4" fill="#7a5634" stroke={DARK} strokeWidth="2" /><rect x="176" y="156" width="48" height="24" rx="3" fill="#1a2a1e" />
@@ -184,17 +151,4 @@ const DRAW: Record<DrawnThing, () => React.ReactNode> = {
   frame: () => <><Wall tone="#3a3424" />
     <rect x="110" y="40" width="180" height="220" fill="#2a2018" stroke={BRASS} strokeWidth="10" /><rect x="130" y="60" width="140" height="180" fill="#8a7f6a" />
     <circle cx="175" cy="120" r="18" fill="#6a5f4a" /><circle cx="225" cy="120" r="18" fill="#6a5f4a" /><rect x="152" y="140" width="46" height="80" fill="#5a4f3a" /><rect x="202" y="140" width="46" height="80" fill="#5a4f3a" /></>,
-  toolbox: () => <><Wall />
-    <rect x="90" y="120" width="220" height="120" rx="6" fill="#7a5634" stroke={DARK} strokeWidth="4" /><rect x="84" y="104" width="232" height="26" rx="5" fill="#8a6440" stroke={DARK} strokeWidth="3" />
-    {Array.from({ length: 9 }, (_, i) => <rect key={i} x={168 + (i % 3) * 22} y={150 + Math.floor(i / 3) * 22} width="18" height="18" rx="2" fill="#e8dcc0" stroke="#8a7a5a" />)}
-    <rect x="186" y="96" width="28" height="10" rx="3" fill={BRASS} /></>,
-  goboard: () => <><Wall />
-    <rect x="80" y="110" width="240" height="150" rx="6" fill="#c9974e" stroke="#7a5a2a" strokeWidth="5" />
-    {[0, 1, 2, 3, 4].map((i) => <g key={i}><line x1={110 + i * 45} y1="130" x2={110 + i * 45} y2="240" stroke="#5a3d1a" strokeWidth="2" /><line x1="110" y1={130 + i * 27.5} x2="290" y2={130 + i * 27.5} stroke="#5a3d1a" strokeWidth="2" /></g>)}
-    <rect x="160" y="262" width="80" height="18" rx="3" fill="#a87a3e" stroke="#7a5a2a" strokeWidth="2" /><circle cx="200" cy="271" r="3" fill={BRASS} /></>,
-  bookshelf: () => <><rect width="400" height="300" fill={DARK} />
-    {[0, 1, 2, 3].map((r) => <g key={r}><rect x="40" y={60 + r * 62} width="320" height="10" fill={WOOD} />
-      {Array.from({ length: 14 }, (_, i) => <rect key={i} x={46 + i * 22} y={16 + r * 62} width="18" height="44" fill={['#6a2a2a', '#2a3a5a', '#3a5a3a', '#7a6a3a'][(i + r) % 4]} />)}</g>)}
-    <rect x="150" y="200" width="100" height="56" fill="#3a2616" stroke={BRASS} strokeWidth="3" />
-    {Array.from({ length: 16 }, (_, i) => <rect key={i} x={158 + (i % 4) * 22} y={206 + Math.floor(i / 4) * 12} width="20" height="10" fill="#5a3d24" stroke="#2a1c12" />)}</>,
 };

@@ -36,10 +36,10 @@ export const EPISODE2: Episode2 = {
   // place to look ('look' lock: no code, the server opens it once its needs are met) or a code lock with its own screen.
   rooms: [
     { id: 'porch', name: '현관', floor: 1, act: 1, bg: 'intro', line: '참나무 문 옆 머릿돌에 눈이 소복하다. 계단 아래 눈 위에 무언가 떨어져 있다.',
-      scene: [{ id: 'stone', label: '머릿돌', x: 28, y: 47, art: { draw: 'stone' } }, { id: 'snow', label: '계단 아래 눈', x: 46, y: 56, art: { draw: 'snow' } }],
+      scene: [{ id: 'stone', label: '머릿돌', x: 28, y: 47, art: { pic: 'obj-cornerstone' } }, { id: 'snow', label: '계단 아래 눈', x: 46, y: 56, art: { draw: 'snow' } }],
       spots: [{ id: 'stone', label: '머릿돌', lock: 'look-stone', at: 'stone' }, { id: 'butts', label: '현관 앞 눈 위', lock: 'look-butts-door', at: 'snow' }] },
     { id: 'hall', name: '거실', floor: 1, act: 1, bg: 'hall', line: '높은 천장, 2층 난간이 내려다보이는 거실. 벽에 나무 보관함과 열쇠 걸이가 있다.',
-      scene: [{ id: 'lockers', label: '나무 보관함', x: 37, y: 47, art: { draw: 'lockers' } }, { id: 'hooks', label: '열쇠 걸이', x: 54, y: 45, art: { draw: 'hooks' } }, { id: 'table', label: '거실 탁자', x: 38, y: 77, art: { draw: 'table' } }],
+      scene: [{ id: 'lockers', label: '나무 보관함', x: 37, y: 47, art: { pic: 'obj-locker' } }, { id: 'hooks', label: '열쇠 걸이', x: 54, y: 45, art: { draw: 'hooks' } }, { id: 'table', label: '거실 탁자', x: 38, y: 77, art: { draw: 'table' } }],
       spots: [
         { id: 'phonebox', label: '휴대폰 보관함', lock: 'phonebox', at: 'lockers' },
         { id: 'hooks', label: '차 키 걸이', lock: 'look-hooks', at: 'hooks' },
@@ -59,7 +59,7 @@ export const EPISODE2: Episode2 = {
         { id: 'briefcase', label: '가죽 서류 가방', lock: 'briefcase', at: 'bag', needs: ['kim-card'] },
       ] },
     { id: 'park-room', name: '박비서 방', floor: 1, act: 2, key: 'park-door', bg: 'park-room', line: '단정한 방에 머스크 향이 남아 있다. 벽장 속 금고와 잠긴 책상 서랍.',
-      scene: [{ id: 'safe', label: '벽장 속 금고', x: 50, y: 37, art: { draw: 'safe' } }, { id: 'desk', label: '책상', x: 33, y: 62, art: { draw: 'desk-drawer' } }, { id: 'vanity', label: '화장대', x: 10, y: 58, art: { draw: 'vanity' } }],
+      scene: [{ id: 'safe', label: '벽장 속 금고', x: 50, y: 37, art: { pic: 'obj-wall-safe' } }, { id: 'desk', label: '책상', x: 33, y: 62, art: { draw: 'desk-drawer' } }, { id: 'vanity', label: '화장대', x: 10, y: 58, art: { draw: 'vanity' } }],
       spots: [
         { id: 'safe', label: '벽장 속 금고', lock: 'park-safe', at: 'safe' },
         { id: 'drawer', label: '책상 서랍', lock: 'park-drawer', at: 'desk' },
@@ -70,7 +70,7 @@ export const EPISODE2: Episode2 = {
       spots: [{ id: 'clock', label: '괘종시계', lock: 'look-clock', at: 'clock' }, { id: 'clock-door', label: '시계 유리문 안', lock: 'look-clock-door', at: 'clock', needs: ['clock'] },
         { id: 'floorplan', label: '평면도 조각 일곱 장 맞추기', lock: 'look-floorplan', at: 'rail', needs: ['tour-1', 'tour-2', 'tour-3', 'tour-4', 'tour-5', 'tour-6', 'tour-7'] }] },
     { id: 'bedroom', name: '회장 침실', floor: 2, act: 1, key: 'bedroom-key', peek: true, bg: 'bedroom', line: '회장의 침실. 침대 위에 회장이 반듯이 누워 있다.',
-      scene: [{ id: 'door', label: '방문 틈', x: 70, y: 45, art: { draw: 'door' } }, { id: 'bed', label: '침대', x: 25, y: 52, art: { draw: 'bed' } }, { id: 'under', label: '침대 밑', x: 30, y: 74, art: { held: 'glasses', draw: 'under-bed' } }, { id: 'rug', label: '러그', x: 55, y: 80, art: { draw: 'rug' } }, { id: 'stand', label: '협탁', x: 44, y: 47, art: { draw: 'nightstand' } }],
+      scene: [{ id: 'door', label: '방문 틈', x: 70, y: 45, art: { draw: 'door' } }, { id: 'bed', label: '침대', x: 25, y: 52, art: { draw: 'bed' } }, { id: 'under', label: '침대 밑', x: 30, y: 74, art: { held: 'glasses', draw: 'under-bed' } }, { id: 'rug', label: '러그', x: 55, y: 80, art: { draw: 'rug' } }, { id: 'stand', label: '협탁', x: 44, y: 47, art: { pic: 'obj-nightstand' } }],
       spots: [
         { id: 'gap', label: '문틈으로 보기', lock: 'look-door-gap', at: 'door' },
         { id: 'wound', label: '회장의 몸', lock: 'look-wound', at: 'bed', needs: ['bedroom-key'] },
@@ -87,7 +87,7 @@ export const EPISODE2: Episode2 = {
       scene: [{ id: 'shelves', label: '서류 상자와 받침대', x: 85, y: 45, art: { draw: 'archive' } }],
       spots: [{ id: 'shelves', label: '서류 상자와 받침대', lock: 'look-library', at: 'shelves' }] },
     { id: 'study', name: '회장 서재 · 퍼즐 진열실', floor: 2, act: 2, key: 'study-key', bg: 'study', line: '사방이 퍼즐로 가득한 방. 책상 위 일기장, 진열장의 작은 우체통 모양 상자, 벽의 사진들.',
-      scene: [{ id: 'cabinet', label: '퍼즐 진열장', x: 55, y: 38, art: { pic: 'mailbox' } }, { id: 'desk', label: '책상', x: 15, y: 57, art: { draw: 'study-desk' } }, { id: 'family', label: '가족 사진 액자', x: 62, y: 18, art: { pic: 'family' } }, { id: 'founders', label: '창업 사진', x: 44, y: 10, art: { held: 'founders', draw: 'frame' } }, { id: 'starbox', label: '별 무늬 나무 상자', x: 33, y: 53, art: { pic: 'starbox' } }, { id: 'toolbox', label: '퍼즐 도구함', x: 85, y: 30, art: { draw: 'toolbox' } }, { id: 'goboard', label: '바둑판 탁자', x: 85, y: 62, art: { draw: 'goboard' } }, { id: 'bookshelf', label: '책장', x: 88, y: 82, art: { draw: 'bookshelf' } }],
+      scene: [{ id: 'cabinet', label: '퍼즐 진열장', x: 55, y: 38, art: { pic: 'mailbox' } }, { id: 'desk', label: '책상', x: 15, y: 57, art: { draw: 'study-desk' } }, { id: 'family', label: '가족 사진 액자', x: 62, y: 18, art: { pic: 'family' } }, { id: 'founders', label: '창업 사진', x: 44, y: 10, art: { held: 'founders', draw: 'frame' } }, { id: 'starbox', label: '별 무늬 나무 상자', x: 33, y: 53, art: { pic: 'starbox' } }, { id: 'toolbox', label: '퍼즐 도구함', x: 85, y: 30, art: { pic: 'obj-toolbox' } }, { id: 'goboard', label: '바둑판 탁자', x: 85, y: 62, art: { pic: 'obj-goboard' } }, { id: 'bookshelf', label: '책장', x: 88, y: 82, art: { pic: 'obj-bookshelf-block' } }],
       spots: [
         { id: 'mailbox', label: '우체통 모양 상자', lock: 'look-mailbox', at: 'cabinet' },
         { id: 'cipher1', label: '암호 쪽지 · 앞의 세 장', lock: 'mailbox1', at: 'cabinet', needs: ['look-mailbox'] },
@@ -110,7 +110,7 @@ export const EPISODE2: Episode2 = {
         { id: 'starbox-lock', label: '별 상자 · 뚜껑의 단어 칸', lock: 'starbox', at: 'starbox', needs: ['look-starbox-out', 'tour-7'] },
       ] },
     { id: 'son-room', name: '도련님 방', floor: 2, act: 1, bg: 'son-room', line: '옷가지가 흩어진 방. 책상 위 액자, 의자에 걸친 외투, 구석의 스키 가방.',
-      scene: [{ id: 'frame', label: '책상 위 액자', x: 28, y: 46, art: { pic: 'family' } }, { id: 'coat', label: '의자의 외투', x: 42, y: 58, art: { held: 'winding-key', draw: 'coat' } }, { id: 'bin', label: '휴지통', x: 86, y: 85, art: { draw: 'bin' } }, { id: 'skibag', label: '스키 가방', x: 63, y: 33, art: { held: 'knife', draw: 'skibag' } }],
+      scene: [{ id: 'frame', label: '책상 위 액자', x: 28, y: 46, art: { pic: 'family' } }, { id: 'coat', label: '의자의 외투', x: 42, y: 58, art: { held: 'winding-key', draw: 'coat' } }, { id: 'bin', label: '휴지통', x: 86, y: 85, art: { pic: 'obj-bin' } }, { id: 'skibag', label: '스키 가방', x: 63, y: 33, art: { held: 'knife', pic: 'obj-skibag-closed' } }],
       spots: [
         { id: 'family', label: '책상 위 액자', lock: 'look-family', at: 'frame' },
         { id: 'coat', label: '의자에 걸친 외투', lock: 'look-coat', at: 'coat' },
@@ -118,7 +118,7 @@ export const EPISODE2: Episode2 = {
         { id: 'skibag', label: '스키 가방', lock: 'skibag', at: 'skibag' },
       ] },
     { id: 'garage', name: '차고', floor: 0, act: 1, bg: 'garage', line: '차고 문이 열려 있고 한 칸이 비어 있다. 문 옆에 작은 기록 패널.',
-      scene: [{ id: 'panel', label: '차고 문 패널', x: 62, y: 30, art: { draw: 'panel' } }, { id: 'behind', label: '차고 뒤 눈밭', x: 78, y: 88, art: { pic: 'butts' } }],
+      scene: [{ id: 'panel', label: '차고 문 패널', x: 62, y: 30, art: { pic: 'obj-garage-panel' } }, { id: 'behind', label: '차고 뒤 눈밭', x: 78, y: 88, art: { pic: 'butts' } }],
       spots: [{ id: 'panel', label: '차고 문 패널', lock: 'look-garage', at: 'panel' }, { id: 'behind', label: '차고 뒤 눈밭', lock: 'look-butts-garage', at: 'behind', needs: ['coroner'] }] },
   ],
   phonebox: [
