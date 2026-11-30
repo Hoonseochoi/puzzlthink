@@ -69,6 +69,10 @@ export type MsState = {
   /** Statement lines broken, and moves caught (ids): also what a result screen can count. */
   broken?: string[];
   events?: string[];
+  /** EP.2's 목표 line, only the step the run is on (20271217100000_puzzle_crime_goal_line.sql): its text and the ids
+   *  that finish it; a smaller second line. Absent for an episode without goals. */
+  goal?: { text: string; done: string[] };
+  goal_sub?: { text: string };
   /** EP.2's 관계도: the lines this run has met (20271216700000_puzzle_crime_starbox_map.sql). */
   links?: CaseLink[];
   finished: boolean;
