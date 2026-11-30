@@ -214,7 +214,7 @@ export const EPISODE2: Episode2 = {
   ],
   clues: [
     {
-      id: 'invite', num: 201, kind: 'letter', title: '회장의 초대장', about: ['choi'], meta: '12/21 소인 · 안개봉우체국',
+      id: 'invite', num: 201, pic: 'invite', kind: 'letter', title: '회장의 초대장', about: ['choi'], meta: '12/21 소인 · 안개봉우체국',
       summary: '"이 집 사람들 모두에게 마지막 퍼즐을 내려 하오."',
       lines: [...INVITATION, INVITATION_DATE, '퍼즐그룹 최회장 (도장)', `추신. ${INVITATION_PS}`],
       stamp: '12.21',

@@ -77,6 +77,9 @@ export type Clue = {
   lines?: string[];
   rows?: [string, string][];
   art?: ArtId;
+  /** EP.2: a close-up picture of the thing (public/puzzle-mansion/ev/<pic>.webp), shown at the top of the card. Only
+   *  pictures that give nothing away are public files. */
+  pic?: string;
   /** Text the server writes onto the photo (a car's plate…), keyed by the label (components/missingStudy/Art.tsx). */
   artText?: Record<string, string>;
   /** Health: steps per hour 0–23 (or a few days), the bar to highlight. */
