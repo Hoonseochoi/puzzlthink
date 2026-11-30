@@ -30,8 +30,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '11/30', icon: Trophy,
-        ko: { title: '추리 랭킹 · TRUE END', desc: 'TRUE END에 도달한 기록만 모은 등급 랭킹이 생겼어요. 재도전 기록도 들어가고, 회원마다 가장 좋은 기록 하나로 S·A·B 등급 → 힌트·엿보기 적은 순 → 빠른 순으로 줄을 세워요. 게임 속 랭킹에서 「종합 랭킹」 옆 탭으로 보고, 퍼즐 크라임 소개 화면에서는 TOP 5를 볼 수 있어요.' },
-        en: { title: 'Deduction ranking · TRUE END', desc: 'A new grade board counts only runs that reached the TRUE END, replays included. Each member\'s best run is ranked by grade (S, A, B), then fewest hints and peeks, then time. Open it as a tab next to Overall in the in-game ranking; the Puzzle Crime pages show the top 5.' },
+        ko: { title: '추리 랭킹 · 첫 플레이와 재도전', desc: 'TRUE END에 도달한 기록만 모은 등급 랭킹이 생겼어요. 처음 끝까지 푼 판이 TRUE END인 탐정은 「첫 플레이」, 두 번째로 끝까지 푼 판이 TRUE END인 탐정은 「재도전」 랭킹에 올라요. 3회차부터는 랭킹에 기록되지 않고, 끝까지 풀지 않은 판은 회차로 세지 않아요. 등급 → 힌트·엿보기 적은 순 → 빠른 순이에요. 게임 속 랭킹의 「추리 랭킹」 탭에서 보고, 퍼즐 크라임 소개 화면에서는 TOP 5를 볼 수 있어요.' },
+        en: { title: 'Deduction ranking · first run and replay', desc: 'A new grade board counts only runs that reached the TRUE END. If your first finished run reached it, you are on the First run board; if your second did, you are on the Replay board. Runs from the third on are not ranked, and runs you never finished do not count as a run. Order: grade, then fewest hints and peeks, then time. Open the Deduction tab of the in-game ranking; the Puzzle Crime pages show the top 5.' },
       },
       {
         date: '11/30', icon: Crown,

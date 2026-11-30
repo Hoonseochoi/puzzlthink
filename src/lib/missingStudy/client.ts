@@ -74,7 +74,9 @@ export type MsState = {
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>> };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
 export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
-/** 추리 랭킹 (ms_true_ranking): each member's best TRUE END run, replays included. finished_at in ms; first_play = the ranked run. */
+/** 추리 랭킹 (ms_true_ranking): TRUE END runs by grade. 'first' = members' 1st finished run (the ranked one), 'second' = their 2nd;
+ * a 3rd+ run counts on no board. finished_at in ms; first_play = the 'first' board. */
+export type TrueBoard = 'first' | 'second';
 export type TrueRankRow = { rank: number; nickname: string; stone: string | null; grade: Grade; time_ms: number; hints: number; peeks: number; wrongs: number; finished_at: number; first_play: boolean; is_me: boolean };
 
 /** 퍼즐 크라임 is supporters-first until the owner opens it: may this player start a run? Null when it cannot be asked. */
@@ -117,7 +119,7 @@ export const msEvent = (run: string, event: string, late: boolean) => call<Event
 export type PeekResult = { ok: boolean; error?: 'run' | 'done' | 'card' | 'tokens' | 'signin' | 'funds'; peeks: string[]; tokens: number; pieces?: number | null };
 export const msPeek = (run: string, clue: string | null, pay: 'token' | 'piece' = 'token') => call<PeekResult>('ms_peek', { p_run: run, p_clue: clue, p_pay: pay });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
-export const msTrueRanking = (episode: string, limit = 50) => call<TrueRankRow[]>('ms_true_ranking', { p_episode: episode, p_limit: limit });
+export const msTrueRanking = (episode: string, limit = 50, board: TrueBoard = 'first') => call<TrueRankRow[]>('ms_true_ranking', { p_episode: episode, p_limit: limit, p_board: board });
 export const msRecords = (episode: string) => call<MsRecords>('ms_records', { p_episode: episode });
 
 // ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────

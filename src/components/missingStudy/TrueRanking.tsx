@@ -1,8 +1,9 @@
 "use client";
 
-// 「추리 랭킹 · TRUE END」 (20271216000000_missing_study_true_ranking.sql): a grade board of TRUE END runs only, one row
-// per member (their best TRUE END run, replays included). Shown as a tab of the in-game ranking sheet and as a compact
-// top-5 card on /puzzle-crime and the /missing-study intro. The server sends no user id and nothing about the case
+// 「추리 랭킹 · TRUE END」 (20271216100000_missing_study_run_boards.sql): grade boards of TRUE END runs only, in two parts:
+// 첫 플레이 (a member's 1st finished run) and 재도전 (their 2nd); a 3rd+ run counts on neither. Shown as a tab of the
+// in-game ranking sheet and as a compact top-5 card on /puzzle-crime and the /missing-study intro, each with a
+// [첫 플레이 | 재도전] switch. The server sends no user id and nothing about the case
 // beyond the fact that the run reached the TRUE END.
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
@@ -10,22 +11,38 @@ import { Eye, Lightbulb, Search, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { EPISODE } from '@/lib/missingStudy/episode1';
-import { type TrueRankRow, clock, msTrueRanking } from '@/lib/missingStudy/client';
+import { type TrueBoard, type TrueRankRow, clock, msTrueRanking } from '@/lib/missingStudy/client';
 import { GradeSeal } from './Records';
 
 const MEDAL = ['#f2c53d', '#c9d2dc', '#d39a62'];
 
-/** The board's rows (null while loading); reloads when the signed-in member changes, so "my row" follows. */
-export function useTrueRanking(limit: number) {
+/** A board's rows (null while loading); reloads when the board or the signed-in member changes, so "my row" follows. */
+export function useTrueRanking(limit: number, board: TrueBoard) {
   const { user, ready } = useAuth();
-  const [rows, setRows] = useState<TrueRankRow[] | null>(null);
+  const [got, setGot] = useState<{ key: string; rows: TrueRankRow[] } | null>(null);
+  const key = `${board}:${limit}:${user?.id ?? ''}`;
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    msTrueRanking(EPISODE.id, limit).then(({ data }) => { if (alive) setRows(data ?? []); });
+    msTrueRanking(EPISODE.id, limit, board).then(({ data }) => { if (alive) setGot({ key, rows: data ?? [] }); });
     return () => { alive = false; };
-  }, [ready, user?.id, limit]);
-  return rows;
+  }, [ready, key, limit, board]);
+  return got?.key === key ? got.rows : null;
+}
+
+/** [첫 플레이 | 재도전] */
+export function BoardSwitch({ board, onChange, small }: { board: TrueBoard; onChange: (b: TrueBoard) => void; small?: boolean }) {
+  const t = useTranslations('PuzzleCrimeRanking');
+  return (
+    <div className={`inline-grid grid-cols-2 gap-0.5 rounded-full bg-black/35 p-0.5 ring-1 ring-[#e0a43a]/25 ${small ? '' : 'w-full'}`} role="tablist" aria-label={t('title')}>
+      {(['first', 'second'] as const).map((b) => (
+        <button key={b} type="button" role="tab" aria-selected={board === b} onClick={() => onChange(b)}
+          className={`rounded-full font-black transition ${small ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-[12px]'} ${board === b ? 'bg-[#f3e7d0] text-[#2b2118]' : 'text-[#f3e7d0]/55'}`}>
+          {b === 'first' ? t('boardFirst') : t('boardSecond')}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /** "11/29", in KST like the rest of the site. */
@@ -35,13 +52,13 @@ function day(ms: number) {
 }
 
 /** The rows. `compact`: one line each (the top-5 cards); otherwise the counts and the date sit under the name. */
-export function TrueRankingList({ rows, compact }: { rows: TrueRankRow[] | null; compact?: boolean }) {
+export function TrueRankingList({ rows, compact, board = 'first' }: { rows: TrueRankRow[] | null; compact?: boolean; board?: TrueBoard }) {
   const t = useTranslations('PuzzleCrimeRanking');
   if (!rows) return <p className="py-6 text-center text-[13px] text-[#f3e7d0]/60">{t('loading')}</p>;
   if (!rows.length) return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#e0a43a]/35 bg-black/20 px-4 py-6 text-center">
       <Search size={22} className="text-[#ffd98a]/70" />
-      <p className="break-keep text-[13px] font-bold leading-relaxed text-[#f3e7d0]/75">{t('empty')}</p>
+      <p className="break-keep text-[13px] font-bold leading-relaxed text-[#f3e7d0]/75">{board === 'second' ? t('emptySecond') : t('empty')}</p>
     </div>
   );
   return <ol className="space-y-1.5">{rows.map((r, i) => {
@@ -57,7 +74,6 @@ export function TrueRankingList({ rows, compact }: { rows: TrueRankRow[] | null;
           <span className="flex min-w-0 items-center gap-1.5">
             <span className="truncate text-[14px] font-black">{r.nickname}</span>
             {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">{t('me')}</span>}
-            <span className={`shrink-0 rounded-full px-1.5 py-px text-[9px] font-black ${r.first_play ? 'bg-[#ffd98a]/20 text-[#ffd98a]' : 'bg-white/10 text-[#f3e7d0]/60'}`}>{r.first_play ? t('first') : t('replay')}</span>
           </span>
           {!compact && <span className="mt-0.5 flex flex-wrap items-center gap-x-2 font-mono text-[10.5px] font-bold text-[#f3e7d0]/55">
             <span className="inline-flex items-center gap-0.5" title={t('hints')}><Lightbulb size={10} />{r.hints}</span>
@@ -76,16 +92,28 @@ export function TrueRankingList({ rows, compact }: { rows: TrueRankRow[] | null;
   })}</ol>;
 }
 
-/** The order, in one line under the title. */
-export function TrueRankingRule() {
+/** Which runs a board counts, and the order. */
+export function TrueRankingRule({ board }: { board: TrueBoard }) {
   const t = useTranslations('PuzzleCrimeRanking');
-  return <p className="break-keep text-[11.5px] font-bold text-[#f3e7d0]/50">{t('rule')}</p>;
+  return <p className="break-keep text-[11.5px] font-bold text-[#f3e7d0]/50">{board === 'second' ? t('ruleSecond') : t('ruleFirst')} · {t('order')}</p>;
 }
 
-/** The compact top-5 card (and my place below it when I am further down). */
+/** The in-game sheet's 추리 랭킹 tab: the switch, the board (top 50 and my place) and its rule. */
+export function TrueRankingBoard() {
+  const [board, setBoard] = useState<TrueBoard>('first');
+  const rows = useTrueRanking(50, board);
+  return <>
+    <div className="mb-2.5"><BoardSwitch board={board} onChange={setBoard} /></div>
+    <div className="mb-2.5"><TrueRankingRule board={board} /></div>
+    <TrueRankingList rows={rows} board={board} />
+  </>;
+}
+
+/** The compact top-5 card (and my place below it when I am further down), 첫 플레이 first. */
 export function TrueRankingCard({ className = '' }: { className?: string }) {
   const t = useTranslations('PuzzleCrimeRanking');
-  const rows = useTrueRanking(5);
+  const [board, setBoard] = useState<TrueBoard>('first');
+  const rows = useTrueRanking(5, board);
   return (
     <section className={`rounded-2xl border border-[#e0a43a]/30 bg-[#140f0b]/85 p-4 sm:p-5 ${className}`} aria-label={t('title')}>
       <div className="mb-3 flex items-start justify-between gap-2">
@@ -95,8 +123,9 @@ export function TrueRankingCard({ className = '' }: { className?: string }) {
         </div>
         <span className="shrink-0 rotate-[6deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[10px] font-black text-[#ff8a7a]">TOP 5</span>
       </div>
-      <TrueRankingList rows={rows} compact />
-      <div className="mt-2.5"><TrueRankingRule /></div>
+      <div className="mb-2.5"><BoardSwitch board={board} onChange={setBoard} small /></div>
+      <TrueRankingList rows={rows} compact board={board} />
+      <div className="mt-2.5"><TrueRankingRule board={board} /></div>
     </section>
   );
 }

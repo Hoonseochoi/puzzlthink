@@ -21,7 +21,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
-import { TrueRankingList, useTrueRanking } from './TrueRanking';
+import { TrueRankingBoard } from './TrueRanking';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -611,11 +611,10 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
   const t = useTranslations('PuzzleCrimeRanking');
   const [tab, setTab] = useState<'all' | 'true'>('all');
   const [rows, setRows] = useState<RankRow[] | null>(null);
-  const trueRows = useTrueRanking(50);
   useEffect(() => { msRanking(EPISODE.id, 30).then(({ data }) => setRows(data ?? [])); }, []);
   return <RankingFrame onClose={onClose} title={tab === 'all' ? '명탐정 랭킹' : t('title')}
     sub={tab === 'all' ? '회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순' : t('rule')}>
-    {/* 종합 랭킹 (ms_ranking, first runs) | 추리 랭킹 (ms_true_ranking, TRUE END only) */}
+    {/* 종합 랭킹 (ms_ranking, first runs) | 추리 랭킹 (ms_true_ranking: TRUE END only, 첫 플레이 | 재도전) */}
     <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-black/30 p-1" role="tablist">
       {(['all', 'true'] as const).map((k) => (
         <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
@@ -624,7 +623,7 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
         </button>
       ))}
     </div>
-    {tab === 'all' ? <RankingList rows={rows} /> : <TrueRankingList rows={trueRows} />}
+    {tab === 'all' ? <RankingList rows={rows} /> : <TrueRankingBoard />}
   </RankingFrame>;
 }
 function RankingFrame({ children, onClose, title, sub }: { children: ReactNode; onClose: () => void; title: string; sub: string }) {
