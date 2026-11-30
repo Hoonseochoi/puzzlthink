@@ -151,6 +151,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         </div>
 
         <p className="icon-chip relative mt-1 break-keep text-lg font-black leading-tight" style={{ color: theme.label, animationDelay: '.45s' }}>{label(hero)}</p>
+        {heroRef?.kind === 'mansion' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`mansionLine_${heroRef.tier}`)}</p>}
         {equipped === hero && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80" style={{ animationDelay: '.6s' }}><Check size={12} strokeWidth={3} />{t('popupEquipped')}</p>}
 
         {rest.length > 0 && (
