@@ -13,6 +13,7 @@ import { type DetectiveTier, isDetectiveTier } from './DetectiveIcons';
 import { type MansionTier, isMansionTier } from './MansionIcons';
 import { type RegionTier, isRegionTier } from './SlitherRegionIcons';
 import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
+import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
 
 export { CrownStone } from './CrownIcons';
 
@@ -35,6 +36,7 @@ export type IconRef =
   | { kind: 'mansion'; tier: MansionTier } // pm-*: 퍼즐 크라임 EP.2 「퍼즐 저택」 clear, TRUE END, grades, ranking, bonus badges (MansionIcons)
   | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 대항전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
   | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
+  | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -61,6 +63,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('pm-') && isMansionTier(stone.slice(3))) return { kind: 'mansion', tier: stone.slice(3) as MansionTier };
   if (stone.startsWith('rw-') && isRegionTier(stone.slice(3))) return { kind: 'region', tier: stone.slice(3) as RegionTier };
   if (stone.startsWith('gs-') && isGsbTier(stone.slice(3))) return { kind: 'gsb', tier: stone.slice(3) as GsbTier };
+  if (stone.startsWith('ch-') && isChTier(stone.slice(3))) return { kind: 'choice', tier: stone.slice(3) as ChTier };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);
