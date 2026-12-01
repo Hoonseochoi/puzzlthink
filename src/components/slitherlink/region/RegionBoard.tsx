@@ -1,22 +1,28 @@
 "use client";
 
 import { useId, useMemo } from 'react';
-import { type Cell, type TeamId, SIZE, THRONE, cellLabel, isPicture, pictureLoops, rowCol, teamName, teamOf } from '@/lib/regionWar';
+import { type Cell, type TeamId, SIZE, THRONE, MARK, cellLabel, isPicture, rowCol, teamName, teamOf } from '@/lib/regionWar';
 
 const U = 10; // one cell, in board units
 const M = 3; // the margin round the cells
 const W = SIZE * U + M * 2;
 const IN = 0.85; // territory lines sit this far inside a cell, so two regions' lines on one border both show
 const at = (i: number) => M + i * U;
-/** The hidden picture's outline along the dots (it never changes, so it is worked out once). */
-const LOGO = pictureLoops().map((loop) => `M${loop.map(([x, y]) => `${at(x)} ${at(y)}`).join('L')}Z`);
-const ANIM = `.rb-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:rb-draw 2.4s cubic-bezier(.45,0,.25,1) forwards}
+/** The PUZZLTHINK mark in board units, drawn smoothly over the finished board (MARK is in cell units). */
+const MX = M + MARK.cx * U, MY = M + MARK.cy * U, MR = MARK.r * U;
+/** The circle as one path from its top, clockwise, so its stroke can be drawn round. */
+const RING = `M${MX} ${MY - MR}A${MR} ${MR} 0 1 1 ${MX} ${MY + MR}A${MR} ${MR} 0 1 1 ${MX} ${MY - MR}`;
+const ANIM = `.rb-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:rb-draw 2.2s cubic-bezier(.45,0,.25,1) forwards}
 @keyframes rb-draw{to{stroke-dashoffset:0}}
-.rb-rise{opacity:0;transform:translateY(8px);animation:rb-rise .7s ease-out 2.3s forwards}
+.rb-eye{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.4);animation:rb-eye .55s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes rb-eye{to{opacity:1;transform:none}}
+.rb-fade{opacity:0;animation:rb-fade .8s ease-out 1.9s forwards}
+@keyframes rb-fade{to{opacity:1}}
+.rb-rise{opacity:0;transform:translateY(8px);animation:rb-rise .7s ease-out 2.6s forwards}
 @keyframes rb-rise{to{opacity:1;transform:none}}
-.rb-glow{animation:rb-pulse 2.6s ease-in-out 2.4s infinite alternate}
-@keyframes rb-pulse{from{opacity:.75}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.rb-draw{animation:none;stroke-dashoffset:0}.rb-rise{animation:none;opacity:1;transform:none}.rb-glow{animation:none}}`;
+.rb-glow{animation:rb-pulse 2.6s ease-in-out 2.8s infinite alternate}
+@keyframes rb-pulse{from{opacity:.8}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rb-draw{animation:none;stroke-dashoffset:0}.rb-eye,.rb-fade,.rb-rise{animation:none;opacity:1;transform:none}.rb-glow{animation:none}}`;
 
 /** The crown on the throne, centred on (x, y). */
 const crown = (x: number, y: number, s: number) =>
@@ -26,9 +32,11 @@ const crown = (x: number, y: number, s: number) =>
  * The 대항전 map drawn as one giant 슬리더링크 board: a dot at every cell corner, and empty cells are just the dark board.
  * A taken cell fills with its region's neon colour (colour only, no letters on the board); each region's land is ringed by a glowing line, like a
  * 슬리더링크 loop, wherever it meets another region or the empty board. The throne in the middle has its own gold frame.
- * A hidden picture runs under it all (PICTURE: the PUZZLTHINK mark): its cells fill bright and the others dim, whoever
- * takes them, so the mark shows through as the board fills. When all 121 cells are taken, its outline is drawn round
- * along the dots like a 슬리더링크 answer and the PUZZLTHINK wordmark rises under the board (no motion with reduced motion).
+ * A hidden picture runs under it all (PICTURE: the PUZZLTHINK mark sampled at the cell centres): its cells fill bright and
+ * the others dark, whoever takes them, so the face shows through as the board fills; no outline is drawn before it is
+ * finished. When all 121 cells are taken, the board's markers step aside, the real mark is drawn over the mosaic (its
+ * circle glowing round from the top, then its two eyes) and the PUZZLTHINK wordmark rises under the board (no motion
+ * with reduced motion).
  * Taps land on a grid of buttons laid over the drawing (one per cell, with its name for screen readers).
  */
 export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine }: {
@@ -80,8 +88,8 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         <rect x="0" y="0" width={W} height={W} rx="3.2" fill={`url(#rb-bg-${id})`} />
         <rect x="0.4" y="0.4" width={W - 0.8} height={W - 0.8} rx="2.9" fill="none" stroke="#8f7cff" strokeOpacity=".25" strokeWidth=".5" />
 
-        {/* the throne: a gold frame and its crown, glowing faintly even when empty */}
-        <rect x={at(tc) + 0.4} y={at(tr) + 0.4} width={U - 0.8} height={U - 0.8} rx="1" fill="#ffd36b" fillOpacity={throneTeam ? 0 : 0.07} stroke="#ffd36b" strokeOpacity=".55" strokeWidth=".45" strokeDasharray="1.2 .8" />
+        {/* the throne: a gold frame and its crown, glowing faintly even when empty (stepping aside on the finished board) */}
+        {!complete && <rect x={at(tc) + 0.4} y={at(tr) + 0.4} width={U - 0.8} height={U - 0.8} rx="1" fill="#ffd36b" fillOpacity={throneTeam ? 0 : 0.07} stroke="#ffd36b" strokeOpacity=".55" strokeWidth=".45" strokeDasharray="1.2 .8" />}
 
         {/* taken cells, colour only: a picture cell bright with a soft glow under it, any other cell dark (darker still
             on the finished board), so the hidden mark reads whatever the colours */}
@@ -94,7 +102,7 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           const [r, c] = rowCol(cell.idx);
           return <rect key={cell.idx} x={at(c)} y={at(r)} width={U} height={U} fill={t.color} fillOpacity={isPicture(cell.idx) ? 0.8 : complete ? 0.05 : 0.11} />;
         })}
-        <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke="#ffd36b" strokeWidth=".55" strokeLinejoin="round" opacity=".95" />
+        {!complete && <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke="#ffd36b" strokeWidth=".55" strokeLinejoin="round" opacity=".95" />}
 
         {/* the dots, at every corner of the board */}
         <g fill="#ffffff" fillOpacity=".34">
@@ -102,13 +110,13 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         </g>
 
         {/* each region's land, ringed like a 슬리더링크 loop; my region's ring brighter */}
-        <g filter={`url(#rb-glow-${id})`} strokeLinecap="round" fill="none" opacity={complete ? 0.18 : 1}>
+        <g filter={`url(#rb-glow-${id})`} strokeLinecap="round" fill="none" opacity={complete ? 0.12 : 1}>
           {loops.map(([team, d]) => <path key={team} d={d.join('')} stroke={teamOf(team)?.color} strokeWidth={team === myTeam ? 1.25 : 0.9} />)}
         </g>
         {myTeam && !complete && loops.filter(([team]) => team === myTeam).map(([team, d]) => <path key={`core-${team}`} d={d.join('')} stroke="#ffffff" strokeOpacity=".85" strokeWidth=".38" strokeLinecap="round" fill="none" />)}
 
-        {/* other regions' cells I may attack now, my records, my tries */}
-        {cells.map((cell) => {
+        {/* other regions' cells I may attack now, my records, my tries (none on the finished board) */}
+        {!complete && cells.map((cell) => {
           const [r, c] = rowCol(cell.idx);
           const x = at(c), y = at(r);
           return <g key={`m-${cell.idx}`}>
@@ -119,10 +127,23 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         })}
 
         {sel !== null && (() => { const [r, c] = rowCol(sel); return <rect x={at(c) - 0.3} y={at(r) - 0.3} width={U + 0.6} height={U + 0.6} rx=".8" fill="none" stroke="#ffffff" strokeWidth=".7" filter={`url(#rb-glow-${id})`} />; })()}
-        {/* the finished board: the picture's outline drawn round along the dots, glowing */}
-        {complete && <g className="rb-glow" filter={`url(#rb-glow-${id})`} fill="none" strokeLinejoin="round" strokeLinecap="round">
-          {LOGO.map((d, i) => <path key={i} d={d} pathLength={1} className="rb-draw" style={{ animationDelay: `${i * 0.5}s` }} stroke="#fff6d6" strokeWidth="1.1" />)}
-        </g>}
+        {/* the finished board: the real mark over the mosaic — a gloss on the face, its circle drawn round, then its eyes */}
+        {complete && <>
+          <clipPath id={`rb-face-${id}`}><circle cx={MX} cy={MY} r={MR} /></clipPath>
+          <g clipPath={`url(#rb-face-${id})`} className="rb-fade">
+            <ellipse cx={MX - MR * 0.32} cy={MY - MR * 0.52} rx={MR * 0.42} ry={MR * 0.17} fill="#ffffff" opacity=".16" transform={`rotate(-30 ${MX - MR * 0.32} ${MY - MR * 0.52})`} />
+          </g>
+          <g className="rb-glow" filter={`url(#rb-glow-${id})`}>
+            <path d={RING} pathLength={1} className="rb-draw" fill="none" stroke="#fff6d6" strokeWidth="1.6" strokeLinecap="round" />
+            {MARK.eyes.map((e, i) => {
+              const ex = M + e.x * U, ey = M + e.y * U, w = e.w * U, h = e.h * U;
+              return <g key={i} transform={`rotate(${MARK.turn} ${ex} ${ey})`}>
+                <rect x={ex - w / 2} y={ey - h / 2} width={w} height={h} rx={w / 2} className="rb-eye" style={{ animationDelay: `${2.05 + i * 0.15}s` }}
+                  fill="#120a24" stroke="#fff6d6" strokeWidth="1.2" />
+              </g>;
+            })}
+          </g>
+        </>}
         {complete && <rect x="0.4" y="0.4" width={W - 0.8} height={W - 0.8} rx="2.9" fill="none" stroke="#ffd36b" strokeWidth=".7" className="rb-rise" filter={`url(#rb-glow-${id})`} />}
       </svg>
 

@@ -85,63 +85,36 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
 /**
- * The hidden picture: the PUZZLTHINK mark (a round face with its two eyes up and to the right, leaning like the logo's)
- * in 11×11 cells, '#' = a picture cell. Whoever takes a cell, a picture cell is filled bright in their colour and any
- * other cell dark, so the mark shows through the regions' colours as the board fills. Public on purpose: it is
- * decoration, never an answer.
+ * The PUZZLTHINK mark on the board, in cell units (the board is 11 × 11, its centre at 5.5): the tab bar's mark (a circle,
+ * and two rounded eyes up and to the right turned −24°), scaled so the circle nearly fills the board. The finished board
+ * draws it smoothly over the cells; PICTURE below is the same shape sampled at the cell centres.
  */
-export const PICTURE = [
-  '...#####...',
-  '..#######..',
-  '.#########.',
-  '#####.##.##',
-  '#####.##.##',
-  '######.##.#',
-  '######.##.#',
-  '###########',
-  '.#########.',
-  '..#######..',
-  '...#####...',
-];
-export const isPicture = (idx: number) => PICTURE[Math.floor(idx / SIZE)]?.[idx % SIZE] === '#';
+export const MARK = {
+  cx: 5.5, cy: 5.5, r: 5.35,
+  eyes: [{ x: 5.97, y: 4.02, w: 1.52, h: 2.96 }, { x: 8.68, y: 3.69, w: 1.52, h: 2.96 }],
+  turn: -24,
+} as const;
+
+/** Whether a point (cell units) is in one of the mark's eyes, the capsule grown by `grow`. */
+function inEye(px: number, py: number, grow: number) {
+  const a = (-MARK.turn * Math.PI) / 180;
+  return MARK.eyes.some((e) => {
+    const dx = px - e.x, dy = py - e.y;
+    const u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a);
+    return Math.hypot(u, Math.max(0, Math.abs(v) - (e.h - e.w) / 2)) <= e.w / 2 + grow;
+  });
+}
 
 /**
- * The picture's outline as closed loops along the board's dots (cell corners as [x, y]), in drawing order — the way a
- * 슬리더링크 answer runs. Edges run with the picture on their right; where two picture cells touch only at a corner (the
- * eyes' lean) the walk turns right, so the loops stay apart there.
+ * The hidden picture: '#' = a picture cell (its centre inside the mark's circle and outside its eyes). Whoever takes a
+ * cell, a picture cell is filled bright in their colour and any other cell dark, so the face shows through the regions'
+ * colours as the board fills. Public on purpose: it is decoration, never an answer.
  */
-export function pictureLoops(): [number, number][][] {
-  const pic = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE && PICTURE[r][c] === '#';
-  const out = new Map<string, [number, number][]>();
-  const add = (a: [number, number], b: [number, number]) => { const k = a.join(','); out.set(k, [...(out.get(k) ?? []), b]); };
-  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-    if (!pic(r, c)) continue;
-    if (!pic(r - 1, c)) add([c, r], [c + 1, r]);
-    if (!pic(r, c + 1)) add([c + 1, r], [c + 1, r + 1]);
-    if (!pic(r + 1, c)) add([c + 1, r + 1], [c, r + 1]);
-    if (!pic(r, c - 1)) add([c, r + 1], [c, r]);
-  }
-  const used = new Set<string>(), loops: [number, number][][] = [];
-  const edge = (x: number, y: number, p: [number, number]) => `${x},${y}>${p[0]},${p[1]}`;
-  for (const [start, tos] of out) for (const first of tos) {
-    const [sx, sy] = start.split(',').map(Number);
-    if (used.has(edge(sx, sy, first))) continue;
-    used.add(edge(sx, sy, first));
-    const loop: [number, number][] = [[sx, sy]];
-    let ax = sx, ay = sy, [bx, by] = first;
-    while (bx !== sx || by !== sy) {
-      loop.push([bx, by]);
-      const dx = bx - ax, dy = by - ay;
-      const free = (out.get(`${bx},${by}`) ?? []).filter((p) => !used.has(edge(bx, by, p)));
-      const next = ([[-dy, dx], [dx, dy], [dy, -dx]] as const).map(([px, py]) => free.find((p) => p[0] - bx === px && p[1] - by === py)).find(Boolean);
-      if (!next) break;
-      used.add(edge(bx, by, next));
-      ax = bx; ay = by; [bx, by] = next;
-    }
-    loops.push(loop);
-  }
-  return loops.sort((a, b) => b.length - a.length); // the face first, then the eyes
-}
+export const PICTURE: string[] = Array.from({ length: SIZE }, (_, r) => Array.from({ length: SIZE }, (_, c) => {
+  const px = c + 0.5, py = r + 0.5;
+  return Math.hypot(px - MARK.cx, py - MARK.cy) <= MARK.r + 0.05 && !inEye(px, py, 0.2) ? '#' : '.';
+}).join(''));
+export const isPicture = (idx: number) => PICTURE[Math.floor(idx / SIZE)]?.[idx % SIZE] === '#';
 
 /** The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land. */
 export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
