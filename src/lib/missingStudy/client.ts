@@ -73,6 +73,9 @@ export type MsState = {
    *  that finish it; a smaller second line. Absent for an episode without goals. */
   goal?: { text: string; done: string[] };
   goal_sub?: { text: string };
+  /** EP.2: whether the 신고 is open yet (20271217300000_puzzle_crime_report_gate.sql). It opens once the episode's
+   *  evidence has pointed at someone; absent for EP.1 (always open). */
+  report_open?: boolean;
   /** EP.2's 관계도: the lines this run has met (20271216700000_puzzle_crime_starbox_map.sql). */
   links?: CaseLink[];
   finished: boolean;

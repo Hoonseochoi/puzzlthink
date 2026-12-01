@@ -4,8 +4,9 @@
 // them. Pick a line, then hold up one of your cards against it. The server says whether the card contradicts the line
 // (ms_present): if it does, the witness reacts (new face, new words) and the line is broken, sometimes handing over a
 // card or a follow-up line; if not, a brush-off and +10 s. EP.2 adds a guide: a three-step walkthrough the first time,
-// a question under the picked line, a line on why a card missed, and a hint button.
-import { useEffect, useMemo, useState } from 'react';
+// a question under the picked line, a line on why a card missed, and a hint button; and when a broken line brings out
+// a new one (the witness changes their story), that new line is picked and marked, so the questioning presses on.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, FileSearch, Lightbulb, MessageSquareQuote, X } from 'lucide-react';
 import type { Clue, Expr, Reaction, StatementView } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -16,14 +17,19 @@ import { buzz, play } from '@/lib/missingStudy/sfx';
 
 export type PresentOutcome = { status: 'broken'; react: Reaction; gives?: Clue | null } | { status: 'wrong'; brush: string } | { status: 'slow' | 'none' };
 
+/** EP.2's lines carry their own quote marks; the sheet adds its own, so drop one pair. */
+const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
+
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
   /** EP.2's guide: the walkthrough (shown until seen), and the hint button. */
   guide?: { first: boolean; onSeen: () => void; onHint: () => void };
+  /** EP.2: the lines the player has already seen (marked 「새 진술」 until then). */
+  heard?: string[];
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -35,6 +41,11 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   const [stamp, setStamp] = useState(false);
   const [shake, setShake] = useState(false);
   const [coach, setCoach] = useState(!!guide?.first);
+  // the lines there were when a card was held up: a line that appears after the break is the witness's new story
+  const before = useRef<string[]>(sheet.lines.map((l) => l.id));
+  const [turned, setTurned] = useState<string | null>(null);
+  // (on a first visit every line is new, so nothing is marked)
+  const isNew = (id: string) => turned === id || (!!heard && sheet.lines.some((l) => heard.includes(l.id)) && !heard.includes(id));
   const line = sheet.lines.find((l) => l.id === sel);
   // the face: a playing reaction's, else the selected line's, else the first unbroken line's
   const face: Expr = play_?.kind === 'react' ? play_.expr : play_?.kind === 'brush' ? 'smile' : (line?.broken ? line.react?.expr : line?.expr) ?? sheet.lines.find((l) => !l.broken)?.expr ?? 'neutral';
@@ -46,6 +57,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   const present = async (card: string) => {
     if (!line || busy) return;
     setBusy(true); setPicking(false);
+    before.current = sheet.lines.map((l) => l.id);
     const r = await onPresent(line.id, card);
     setBusy(false);
     if (r.status === 'broken') { setStamp(true); play('stamp'); buzz([30, 60, 30]); setPlay({ kind: 'react', lines: r.react.lines, expr: r.react.expr, gives: r.gives }); setAt(0); return; }
@@ -57,6 +69,11 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
     if (at + 1 < play_.lines.length) { setAt(at + 1); return; }
     const done = play_;
     setPlay(null); setAt(0);
+    if (done.kind === 'react' && guide) {
+      // the story changed: pick the new line, ready for the next card
+      const next = sheet.lines.find((l) => !l.broken && !before.current.includes(l.id));
+      if (next) { setSel(next.id); setTurned(next.id); } else setSel(null);
+    }
     if (done.kind === 'react' && done.gives) onOpenCard(done.gives.id);
   };
 
@@ -97,7 +114,8 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
               const on = sel === l.id;
               return <li key={l.id}><button type="button" onClick={() => { play('tap'); if (l.broken && l.react) { setPlay({ kind: 'react', lines: l.react.lines, expr: l.react.expr }); setAt(0); return; } setSel(on ? null : l.id); }}
                 className={`ms-press relative w-full rounded-2xl px-3.5 py-2.5 text-left text-[14px] font-bold leading-snug transition ${l.broken ? 'bg-white/5 text-[#f3e7d0]/45' : on ? 'bg-[#f9f2e4] text-[#2b2118] ring-4 ring-[#e0a43a]' : 'bg-white/10 text-white'}`}>
-                <span className={l.broken ? 'line-through decoration-[#e0383a] decoration-2' : ''}>“{l.text}”</span>
+                {!l.broken && guide && isNew(l.id) && <span className={`mb-0.5 block text-[10.5px] font-black tracking-wide ${on ? 'text-[#b8292c]' : 'text-[#ffd98a]'}`}>{turned === l.id ? '말을 바꿨다 · 새 진술' : '새 진술'}</span>}
+                <span className={l.broken ? 'line-through decoration-[#e0383a] decoration-2' : ''}>“{unquote(l.text)}”</span>
                 {l.broken && <span className="ml-2 inline-block -rotate-6 rounded border-2 border-[#e0383a]/80 px-1 text-[10px] font-black text-[#ff7a7a] no-underline">뒤집힘</span>}
               </button></li>;
             })}
@@ -126,7 +144,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
       {picking && line && <div className="fixed inset-0 z-[95] flex flex-col bg-black/85 backdrop-blur-sm" onClick={() => setPicking(false)}>
         <div className="ms-sheet mt-auto max-h-[82dvh] w-full overflow-y-auto rounded-t-[28px] bg-[#231a14] p-3 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>
           <div className="mb-2 flex items-start gap-2 px-1">
-            <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#f3e7d0]/80"><b className="text-[#ffd98a]">{ch.name}</b> “{line.text}”</p>
+            <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#f3e7d0]/80"><b className="text-[#ffd98a]">{ch.name}</b> “{unquote(line.text)}”</p>
             <button type="button" onClick={() => setPicking(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={16} /></button>
           </div>
           <p className="mb-2 px-1 text-[11.5px] font-bold text-[#f3e7d0]/50">이 말과 어긋나는 단서 한 장 · 틀리면 +10초</p>
