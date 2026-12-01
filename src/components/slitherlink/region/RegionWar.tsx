@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -10,6 +10,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { refreshRegionTags } from '@/components/RegionTag';
+import { Stone } from '@/components/StoneAvatar';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
@@ -36,6 +37,13 @@ function Swatch({ team, size, throne = false, ring = false, className = '' }: { 
     {tm ? teamMark(tm.id, locale) : throne ? <Crown size={Math.round(size * 0.5)} className="text-[#ffd36b]" /> : null}
   </span>;
 }
+
+// The board's look, kept in this browser: holders' stones on the tiles ('icons', the default) or colour only.
+const VIEW_KEY = 'puzzlthink_rw_view';
+const viewListeners = new Set<() => void>();
+const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'color' ? 'color' : 'icons'; } catch { return 'icons'; } };
+const subscribeView = (fn: () => void) => { viewListeners.add(fn); return () => { viewListeners.delete(fn); }; };
+const setView = (v: 'icons' | 'color') => { try { localStorage.setItem(VIEW_KEY, v); } catch { /* optional */ } viewListeners.forEach((fn) => fn()); };
 
 /** "3분 전" style, from the server's clock. */
 function ago(at: string, now: string, t: ReturnType<typeof useTranslations>) {
@@ -104,6 +112,7 @@ export default function RegionWar() {
     return () => { alive = false; };
   }, [sel, tick]);
 
+  const view = useSyncExternalStore(subscribeView, readView, () => 'icons' as const);
   const myTeam = state?.me.team ?? state?.me.region ?? null;
   const canTry = useMemo(() => attackable(state?.cells ?? [], myTeam), [state, myTeam]);
   const cell: Cell | null = state && sel !== null ? state.cells[sel] ?? null : null;
@@ -246,8 +255,18 @@ export default function RegionWar() {
                     {loadError ? t('loadError') : <><Loader2 size={14} className="mr-2 animate-spin" />{t('loading')}</>}
                   </div>
                 ) : (
-                  <RegionBoard cells={state.cells} myTeam={myTeam} open={user ? canTry : new Set()} sel={sel} onPick={(idx) => setSel(idx === sel ? null : idx)}
-                    locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} completeTitle={t('completeTitle')} completeLine={t('completeLine')} />
+                  <>
+                    <div className="mb-1.5 flex justify-end">
+                      <div className="inline-flex rounded-full bg-black/40 p-0.5 ring-1 ring-white/10" role="group" aria-label={t('viewLabel')}>
+                        {(['icons', 'color'] as const).map((v) => (
+                          <button key={v} type="button" onClick={() => setView(v)} aria-pressed={view === v}
+                            className={`rounded-full px-2.5 py-1 text-[10.5px] font-black transition ${view === v ? 'bg-white/90 text-[#15121f]' : 'text-white/55 hover:text-white'}`}>{t(v === 'icons' ? 'viewIcons' : 'viewColor')}</button>
+                        ))}
+                      </div>
+                    </div>
+                    <RegionBoard cells={state.cells} myTeam={myTeam} open={user ? canTry : new Set()} sel={sel} onPick={(idx) => setSel(idx === sel ? null : idx)}
+                      locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} completeTitle={t('completeTitle')} completeLine={t('completeLine')} icons={view === 'icons'} />
+                  </>
                 )}
                 <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-white/45">
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-[1.5px] ring-white shadow-[0_0_6px_rgba(255,255,255,.8)]" />{t('legendMine')}</span>
@@ -268,9 +287,25 @@ export default function RegionWar() {
                         <p className="text-sm font-black">{cell.idx === THRONE ? t('throneName') : t('cellName', { cell: cellLabel(cell.idx) })}
                           {<span className="ml-1.5 text-[11px] font-bold text-white/45">{cell.dots - 1}×{cell.dots - 1} · {t(tierKey(cell.dots))}{cell.score > 1 ? ` · ${t('points', { n: cell.score })}` : ''}</span>}</p>
                         <p className="mt-0.5 text-xs font-bold" style={{ color: team?.color ?? 'rgba(255,255,255,.55)' }}>{team ? teamName(team.id, locale) : t('empty')}</p>
-                        {<p className="mt-0.5 text-[11.5px] text-white/60">{cell.ms !== null ? t('record', { time: formatClock(cell.ms), name: cell.holder ?? t('hiddenName') }) : t('noRecord')}</p>}
+                        {cell.ms === null && <p className="mt-0.5 text-[11.5px] text-white/60">{t('noRecord')}</p>}
                       </div>
                     </div>
+                    {/* who holds it now: their stone, the record to beat, and when they took it */}
+                    {cell.owner && cell.ms !== null && (() => {
+                      const last = log?.idx === cell.idx ? log.rows[0] : undefined;
+                      return <div className="mt-3 flex items-center gap-3 rounded-[10px] px-3 py-2.5" style={{ background: `${team?.color ?? '#ffffff'}1f`, boxShadow: `inset 0 0 0 1px ${team?.color ?? '#ffffff'}55` }} data-testid="rw-holder">
+                        <Stone name={cell.holder ?? '·'} size={46} stone={cell.holder ? undefined : 'white'} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] font-black tracking-[0.14em] text-white/45">{t('holderLabel')}</p>
+                          <p className="truncate text-[15px] font-black leading-tight">{cell.holder ?? t('hiddenName')}</p>
+                          <p className="mt-0.5 text-[11.5px] text-white/60">{last ? `${ago(last.at, state.now, t)} · ${t(`kind_${last.kind}`)}` : '\u00a0'}</p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-[10px] font-black tracking-[0.14em] text-white/45">{t('recordLabel')}</p>
+                          <p className="font-mono text-[22px] font-black leading-none">{formatClock(cell.ms)}</p>
+                        </div>
+                      </div>;
+                    })()}
                     {why.ok ? (
                       <button type="button" disabled={starting} onClick={() => start(cell.idx)} className={`${BTN_ACCENT} mt-3 w-full py-3 text-sm`}>
                         {starting ? <Loader2 size={15} className="animate-spin" /> : <Swords size={15} />}{why.text}

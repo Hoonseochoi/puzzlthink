@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useMemo } from 'react';
+import { memo, useId, useMemo } from 'react';
+import { Stone, useStoneChoiceMap } from '@/components/StoneAvatar';
 import { type Cell, type TeamId, SIZE, THRONE, cellLabel, rowCol, teamName, teamOf } from '@/lib/regionWar';
 
 const U = 10; // one cell, in board units
@@ -14,17 +15,31 @@ const crown = (x: number, y: number, s: number) =>
   `M${x - 2.6 * s} ${y + 1.4 * s}L${x - 3 * s} ${y - 1.8 * s}L${x - 1.3 * s} ${y - 0.2 * s}L${x} ${y - 2.4 * s}L${x + 1.3 * s} ${y - 0.2 * s}L${x + 3 * s} ${y - 1.8 * s}L${x + 2.6 * s} ${y + 1.4 * s}Z`;
 
 /**
+ * One holder's stone on a tile (their profile icon, as everywhere on the site). Drawn from the shared stone map with no
+ * lookups of its own (`stone` given, no supporter cover), and memoised, so 121 of them cost nothing on a map refresh.
+ * A hidden holder (or none known) gets a plain grey stone.
+ */
+const TileStone = memo(function TileStone({ name, stone }: { name: string | null; stone: string | null }) {
+  return <span className="block aspect-square w-[60%] drop-shadow-[0_1px_1.5px_rgba(0,0,0,.6)] [&_svg]:h-full [&_svg]:w-full">
+    <Stone name={name ?? '·'} size={24} stone={name ? stone : 'white'} cover={false} />
+  </span>;
+});
+
+/**
  * The 대항전 map drawn as one giant 슬리더링크 board: a dot at every cell corner, and empty cells are just the dark board.
  * Regions take cells anywhere, so a real board is a mosaic: each taken cell is a tile in its region's neon colour (colour
  * only, no letters), with a dark gap round it, so two neighbouring regions always meet at a clear line and the dots sit in
  * the gaps. Only my region's land is ringed, by a glowing line along the dots like a 슬리더링크 loop. The throne in the
- * middle keeps its gold frame and crown. When all 121 cells are taken a small 「판 완성!」 note shows under the board.
+ * middle keeps its gold frame and crown. With `icons`, each taken tile carries its holder's stone, a little smaller than the
+ * tile so the region's colour rings it and still reads first ("neon board, go stones"). When all 121 cells are taken a
+ * small 「판 완성!」 note shows under the board.
  * Taps land on a grid of buttons laid over the drawing (one per cell, with its name for screen readers).
  */
-export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine }: {
+export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons }: {
   cells: Cell[]; myTeam: TeamId | null; open: Set<number>; sel: number | null; onPick: (idx: number) => void; locale: string; label: string; emptyLabel: string;
-  completeTitle: string; completeLine: string;
+  completeTitle: string; completeLine: string; icons: boolean;
 }) {
+  const stones = useStoneChoiceMap();
   const complete = cells.length === SIZE * SIZE && cells.every((c) => c.owner);
   const id = useId().replace(/:/g, '');
 
@@ -80,7 +95,10 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
 
         {/* the throne: a gold frame and its crown */}
         <rect x={at(tc) + 0.4} y={at(tr) + 0.4} width={U - 0.8} height={U - 0.8} rx="1.6" fill="#ffd36b" fillOpacity={throneTeam ? 0 : 0.07} stroke="#ffd36b" strokeOpacity={throneTeam ? 0.95 : 0.55} strokeWidth={throneTeam ? 0.7 : 0.45} strokeDasharray={throneTeam ? undefined : '1.2 .8'} />
-        <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke={throneTeam ? '#3a2600' : '#ffd36b'} strokeWidth=".55" strokeLinejoin="round" />
+        {/* with a stone on the throne, its crown sits on the tile's top edge */}
+        {icons && throneTeam
+          ? <path d={crown(at(tc) + U / 2, at(tr) + 1.7, 0.42)} fill="#ffd36b" stroke="#3a2600" strokeWidth=".35" strokeLinejoin="round" />
+          : <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke={throneTeam ? '#3a2600' : '#ffd36b'} strokeWidth=".55" strokeLinejoin="round" />}
 
         {/* the dots, at every corner of the board, in the gaps between the tiles */}
         <g fill="#ffffff" fillOpacity=".34">
@@ -98,7 +116,7 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           const [r, c] = rowCol(cell.idx);
           const x = at(c), y = at(r);
           return <g key={`m-${cell.idx}`}>
-            {open.has(cell.idx) && cell.owner && cell.owner !== myTeam && !cell.tried && <rect x={x + 2.3} y={y + 2.3} width={U - 4.6} height={U - 4.6} rx=".6" fill="none" stroke="#0b0b12" strokeOpacity=".7" strokeWidth=".55" strokeDasharray="1 .7" />}
+            {open.has(cell.idx) && cell.owner && cell.owner !== myTeam && !cell.tried && <rect x={x + 1.45} y={y + 1.45} width={U - 2.9} height={U - 2.9} rx="1" fill="none" stroke="#0b0b12" strokeOpacity=".75" strokeWidth=".55" strokeDasharray="1 .7" />}
             {cell.mine && <path d={`M${x + U - 2.4} ${y + 1.5}l.45 1 1 .45 -1 .45 -.45 1 -.45 -1 -1 -.45 1 -.45z`} fill="#ffffff" stroke="#0b0b12" strokeWidth=".25" />}
             {cell.tried && !cell.mine && <path d={`M${x + U - 3} ${y + U - 3}l1.2 1.2m0 -1.2l-1.2 1.2`} stroke="#0b0b12" strokeOpacity=".65" strokeWidth=".45" strokeLinecap="round" />}
           </g>;
@@ -106,6 +124,13 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
 
         {sel !== null && (() => { const [r, c] = rowCol(sel); return <rect x={at(c) - 0.3} y={at(r) - 0.3} width={U + 0.6} height={U + 0.6} rx="1.6" fill="none" stroke="#ffffff" strokeWidth=".7" filter={`url(#rb-glow-${id})`} />; })()}
       </svg>
+
+      {/* the holders' stones (not tappable: the grid of buttons below takes the taps) */}
+      {icons && <div className="pointer-events-none absolute grid" style={{ inset: `${(M / W) * 100}%`, gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }} aria-hidden>
+        {cells.map((cell) => <span key={cell.idx} className="flex aspect-square items-center justify-center">
+          {cell.owner ? <TileStone name={cell.holder} stone={cell.holder ? stones.get(cell.holder) ?? null : null} /> : null}
+        </span>)}
+      </div>}
 
       <div role="grid" aria-label={label} className="absolute grid" style={{ inset: `${(M / W) * 100}%`, gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }}>
         {cells.map((cell) => {
