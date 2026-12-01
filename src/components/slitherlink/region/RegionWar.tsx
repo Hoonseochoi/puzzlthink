@@ -247,13 +247,14 @@ export default function RegionWar() {
                   </div>
                 ) : (
                   <RegionBoard cells={state.cells} myTeam={myTeam} open={user ? canTry : new Set()} sel={sel} onPick={(idx) => setSel(idx === sel ? null : idx)}
-                    locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} />
+                    locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} completeTitle={t('completeTitle')} completeLine={t('completeLine')} />
                 )}
                 <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-white/45">
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-[1.5px] ring-white shadow-[0_0_6px_rgba(255,255,255,.8)]" />{t('legendMine')}</span>
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/70" />{t('legendOpen')}</span>
                   <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone')}</span>
                 </p>
+                <p className="mt-1 break-keep text-center text-[10.5px] font-bold text-[#ffd36b]/75">{t('pictureHint')}</p>
               </div>
 
               {/* the picked cell */}

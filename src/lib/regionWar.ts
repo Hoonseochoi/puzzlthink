@@ -82,6 +82,61 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 /** My unfinished run of this season (paused or not), to carry on. */
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
+/**
+ * The hidden picture: the PUZZLTHINK mark (a round face with its two eyes up and to the right) in 11×11 cells, '#' = a
+ * picture cell. Whoever takes a cell, a picture cell is filled bright in their colour and any other cell dim, so the mark
+ * shows through the regions' colours as the board fills. Public on purpose: it is decoration, never an answer.
+ */
+export const PICTURE = [
+  '...#####...',
+  '..#######..',
+  '.#########.',
+  '######.#.##',
+  '######.#.##',
+  '######.#.##',
+  '###########',
+  '###########',
+  '.#########.',
+  '..#######..',
+  '...#####...',
+];
+export const isPicture = (idx: number) => PICTURE[Math.floor(idx / SIZE)]?.[idx % SIZE] === '#';
+
+/**
+ * The picture's outline as closed loops along the board's dots (cell corners as [x, y]), in drawing order — the way a
+ * 슬리더링크 answer runs. The picture has no cells touching only at a corner, so every dot on it has two edges.
+ */
+export function pictureLoops(): [number, number][][] {
+  const pic = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE && PICTURE[r][c] === '#';
+  const next = new Map<string, string[]>();
+  const link = (a: [number, number], b: [number, number]) => {
+    const ka = a.join(','), kb = b.join(',');
+    next.set(ka, [...(next.get(ka) ?? []), kb]); next.set(kb, [...(next.get(kb) ?? []), ka]);
+  };
+  for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+    if (!pic(r, c)) continue;
+    if (!pic(r - 1, c)) link([c, r], [c + 1, r]);
+    if (!pic(r + 1, c)) link([c, r + 1], [c + 1, r + 1]);
+    if (!pic(r, c - 1)) link([c, r], [c, r + 1]);
+    if (!pic(r, c + 1)) link([c + 1, r], [c + 1, r + 1]);
+  }
+  const seen = new Set<string>(), loops: [number, number][][] = [];
+  for (const start of next.keys()) {
+    if (seen.has(start)) continue;
+    const loop: [number, number][] = [];
+    let at = start, from = '';
+    while (!seen.has(at)) {
+      seen.add(at);
+      loop.push(at.split(',').map(Number) as [number, number]);
+      const step = (next.get(at) ?? []).find((k) => k !== from && !seen.has(k)) ?? '';
+      if (!step) break;
+      from = at; at = step;
+    }
+    loops.push(loop);
+  }
+  return loops.sort((a, b) => b.length - a.length); // the face first, then the eyes
+}
+
 /** The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land. */
 export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   const out = new Set<number>();
