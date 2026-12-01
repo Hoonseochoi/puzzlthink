@@ -13,6 +13,8 @@ import { Stone } from './StoneAvatar';
 import { SageToken } from './SageToken';
 import { useChampName } from './useIconLabel';
 import { kstMonthDay, piecePeriodBounds, piecePeriodCap, piecePeriodOf, tokensBegun } from '@/lib/pieceWallet';
+import { useNow } from '@/lib/useNow';
+import DeadlineLeft from './DeadlineLeft';
 
 type Row = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null };
 
@@ -60,7 +62,7 @@ function RankChange({ row, className = '' }: { row: Row; className?: string }) {
  * frozen, its top three keep that week's stone, and everyone's unspent pieces of it became 현자의 징표.
  */
 type Week = number;
-export const pieceWeekLive = (week: Week) => week === piecePeriodOf();
+export const pieceWeekLive = (week: Week, at?: number) => week === piecePeriodOf(at);
 
 /** Wins per game behind a player's pieces, most first. */
 function GameWins({ row, cap }: { row: Row; cap: number }) {
@@ -97,12 +99,15 @@ export default function CompetitionBoard() {
   const t = useTranslations('Records');
   const champ = useChampName();
   const { user } = useAuth();
-  const current = piecePeriodOf();
+  const now = useNow() || undefined;
+  const current = piecePeriodOf(now); // moves on to the next week at its deadline, without a reload
   const weeks = Array.from({ length: current }, (_, i) => current - i); // newest first: the live week, then the finished ones
-  const [week, setWeek] = useState<Week>(current);
+  const [picked, setPicked] = useState<Week | null>(null); // null = the running week
+  const week = picked ?? current;
+  const setWeek = (w: Week) => setPicked(w === current ? null : w);
   const [loaded, setLoaded] = useState<{ week: Week; rows: Row[] } | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const live = pieceWeekLive(week);
+  const live = pieceWeekLive(week, now);
   const cap = piecePeriodCap(week);
   const { starts, ends } = piecePeriodBounds(week);
   const rows = loaded?.week === week ? loaded.rows : null;
@@ -132,7 +137,7 @@ export default function CompetitionBoard() {
           {weeks.map((w) => (
             <button key={w} type="button" role="tab" aria-selected={week === w} onClick={() => { setWeek(w); setOpen(null); }}
               className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${week === w ? 'bg-[#17201e] text-white shadow' : 'text-black/50 hover:text-black'}`}>
-              {!pieceWeekLive(w) && <Crown size={11} className={week === w ? 'text-[#ffd36b]' : ''} />}{pieceWeekLive(w) ? t('pieceWeekLive', { n: w }) : w === 1 ? t('pieceWeekHall', { n: w }) : t('pieceWeekEnded', { n: w })}
+              {!pieceWeekLive(w, now) && <Crown size={11} className={week === w ? 'text-[#ffd36b]' : ''} />}{pieceWeekLive(w, now) ? t('pieceWeekLive', { n: w }) : w === 1 ? t('pieceWeekHall', { n: w }) : t('pieceWeekEnded', { n: w })}
             </button>
           ))}
         </div>
@@ -141,10 +146,11 @@ export default function CompetitionBoard() {
         <p className="mt-1 break-keep text-xs leading-5 text-black/45">{t('competitionDesc')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-[#17201e] px-3 py-1 text-[11px] font-black text-[#ffe08a]"><CalendarDays size={12} />{t('piecePeriodLive', { start: kstMonthDay(starts), end: kstMonthDay(ends - 1) })}</p>
+          <DeadlineLeft ends={ends} className="rounded-full border border-[#17201e]/25 bg-white px-3 py-1 text-[11px] font-black text-[#c2410c]" />
           <p className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a33c]/40 bg-[#fff6e2] px-3 py-1 text-[11px] font-bold text-[#8a5a12]"><Piece size={12} />{t('pieceRule')}</p>
         </div>
         <p className="mt-1.5 text-[10px] font-bold text-black/35">{t('rankChangeHint')}</p>
-        <p className="mt-2 flex items-start gap-1.5 break-keep rounded-2xl border border-[#8b5cf6]/25 bg-[#f4efff] px-3 py-2 text-[11px] font-bold leading-4 text-[#4a2a99]"><SageToken size={16} className="mt-px" />{tokensBegun() ? t('pieceTokenNote') : t('pieceTokenSoon')}</p>
+        <p className="mt-2 flex items-start gap-1.5 break-keep rounded-2xl border border-[#8b5cf6]/25 bg-[#f4efff] px-3 py-2 text-[11px] font-bold leading-4 text-[#4a2a99]"><SageToken size={16} className="mt-px" />{tokensBegun(now) ? t('pieceTokenNote') : t('pieceTokenSoon')}</p>
         <WeekReward week={week} />
       </> : <>
         <p className="mt-1 break-keep text-xs leading-5 text-black/45">{week === 1 ? t('pieceHallDesc1') : t('piecePeriodEnded', { end: kstMonthDay(ends - 1) })}</p>

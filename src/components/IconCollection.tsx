@@ -6,7 +6,7 @@ import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, KeyRound, Map as
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
-import { HELL_GAMES } from '@/lib/hell';
+import { hellGames } from '@/lib/hell';
 import { gameFromSlug, rankSlug } from '@/lib/rankings';
 import { getSupabase } from '@/lib/supabase';
 import { GAMES } from '@/lib/gameCatalog';
@@ -99,7 +99,7 @@ export default function IconCollection() {
       const ranks = Array.isArray(r.data) ? (r.data as { game: string; rank: number }[]) : [];
       setMission({
         hard: HARD_GAMES.filter((g) => hard.has(g) || hell.has(g)).length,
-        hell: HELL_GAMES.filter((g) => hell.has(g.stat)).length,
+        hell: hellGames().filter((g) => hell.has(g.stat)).length, // the games in hell mode now (러시아장기 left at 2W)
         ranked: new Set(ranks.map((x) => x.game)).size,
         avg: ranks.length ? ranks.reduce((a, x) => a + x.rank, 0) / ranks.length : null,
       });
@@ -160,7 +160,7 @@ export default function IconCollection() {
             {MISSIONS.map((m: Mission) => {
               const icon = `hm-${m}`;
               const mine = owned.has(icon);
-              const total = m === 'hard' ? HARD_MISSION_NEED : m === 'hell' ? HELL_GAMES.length : CROWN_GAMES.length;
+              const total = m === 'hard' ? HARD_MISSION_NEED : m === 'hell' ? hellGames().length : CROWN_GAMES.length;
               const done = m === 'hard' ? (mission ? Math.min(mission.hard, HARD_MISSION_NEED) : undefined) : m === 'hell' ? mission?.hell : mission?.ranked;
               const key = m === 'hard' ? 'Hard' : m === 'hell' ? 'Hell' : 'Rank';
               return (

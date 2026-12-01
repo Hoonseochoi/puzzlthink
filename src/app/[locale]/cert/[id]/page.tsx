@@ -5,7 +5,7 @@ import { Skull, Swords } from 'lucide-react';
 import CertShare from '@/components/CertShare';
 import { Link } from '@/i18n/routing';
 import { CERT_GAMES, certImagePath, clearLabel, fetchCert, formatClearDate } from '@/lib/hardClear';
-import { HELL_GAMES, hellHref, hellLabel } from '@/lib/hell';
+import { HELL_GAMES, hellHref, hellLabel, isHellNow } from '@/lib/hell';
 import { pageMetadata } from '@/lib/seo';
 
 type Params = { params: Promise<{ locale: string; id: string }> };
@@ -44,7 +44,7 @@ export default async function CertPage({ params }: Params) {
           {/* eslint-disable-next-line @next/next/no-img-element -- generated PNG, already sized */}
           <img src={certImagePath(id, locale)} alt={t('imageAlt', { label, n: cert.clear_no })} width={1200} height={630} className="mt-6 w-full rounded-[16px] shadow-[0_0_60px_rgba(255,36,72,.35)] ring-1 ring-[#ff3355]/40" />
           <div className="mx-auto mt-6 max-w-sm space-y-3">
-            {hellGame?.hell.live
+            {hellGame && isHellNow(hellGame.id)
               ? <a href={`/${locale}${hellHref(hellGame)}`} className="hell-btn flex items-center justify-center gap-2 rounded-[12px] py-3.5 text-sm font-black text-white"><Swords size={16} />{t('certChallenge')}</a>
               : <Link href="/hell" className="hell-btn flex items-center justify-center gap-2 rounded-[12px] py-3.5 text-sm font-black text-white"><Skull size={16} />{t('bannerCta')}</Link>}
             <CertShare id={id} text={t('shareText', { n: cert.clear_no, label })} />

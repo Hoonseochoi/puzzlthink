@@ -21,6 +21,7 @@ import TurnClock from './TurnClock';
 import { describeAction } from './describe';
 import { RJ_PANEL, RJ_ROOT, RJ_SHARD, RJ_TITLE, SIDE_COLORS } from './theme';
 import { HELL_HINT, hellSeg } from '../janggi/hellStyle';
+import { isHellNow } from '@/lib/hell';
 import GameUpdates from '@/components/GameUpdates';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
@@ -32,7 +33,7 @@ type FirstChoice = 'me' | 'ai' | 'random';
 const linkedDifficulty = (): Difficulty | null => {
   try {
     const level = new URLSearchParams(window.location.search).get('difficulty');
-    return level === 'hell' || (DIFFICULTIES as string[]).includes(level ?? '') ? (level as Difficulty) : null;
+    return (level === 'hell' && isHellNow('russianJanggi')) || (DIFFICULTIES as string[]).includes(level ?? '') ? (level as Difficulty) : null;
   } catch { return null; }
 };
 type MatchRecord = { won: boolean; draw: boolean; difficulty: Difficulty; date: string };
@@ -169,7 +170,8 @@ export default function RJGame() {
           <section data-focus-hide={!over && game.ply > 0 ? '' : undefined} className={RJ_PANEL}>
             <h2 className={RJ_TITLE}>{t('difficulty')}</h2>
             <div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => newGame(firstChoice, level)} className={`p-2.5 ${seg(difficulty === level)}`}>{t(`difficulty_${level}`)}</button>)}
-              <button onClick={() => newGame(firstChoice, 'hell')} className={`col-span-3 p-2.5 ${hellSeg(difficulty === 'hell')}`}><Flame size={13} />{t('difficulty_hell')}</button>
+              {/* 매우 어려움 left hell mode at 2W (owner 12/01: a line that always won); the button goes with it. */}
+              {(difficulty === 'hell' || isHellNow('russianJanggi')) && <button onClick={() => newGame(firstChoice, 'hell')} className={`col-span-3 p-2.5 ${hellSeg(difficulty === 'hell')}`}><Flame size={13} />{t('difficulty_hell')}</button>}
             </div>
             {difficulty === 'hell' && <p className={HELL_HINT}>{t('hellHint')}</p>}
             <h2 className={`${RJ_TITLE} mt-4`}>{t('firstPlayer')}</h2>

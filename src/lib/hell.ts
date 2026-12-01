@@ -11,14 +11,28 @@ export type HellClearDetail = { game: GameId; id?: string; no?: number; delayMs:
 const STAT_ID: Partial<Record<CatalogId, GameId>> = { wallgo2: 'wallgo2', wallgo: 'wallgo', janggi: 'janggi', russianJanggi: 'russian_janggi', blindGomoku: 'blind_gomoku', colorLinkDuel: 'color_link_duel' };
 /** Page order: 벽바둑 II, 벽바둑, 십이장기, 러시아장기, 블라인드 오목, 컬러 링크 (added 11/26: its former only AI). */
 const ORDER: CatalogId[] = ['wallgo2', 'wallgo', 'janggi', 'russianJanggi', 'blindGomoku', 'colorLinkDuel'];
+/**
+ * The last 블랙피스 week a game was in hell mode. From the next week it leaves the hell list, the black-piece board and
+ * the ALL HELL mission (same rule as the SQL hell_game_on); its certificates, records and icons stay.
+ * 러시아장기: out from 2W (owner 12/01: it had a line that always won, 432 wins by 60 players in 1W).
+ */
+const HELL_LAST_WEEK: Partial<Record<CatalogId, number>> = { russianJanggi: 1 };
 
 export type HellGame = CatalogGame & { hell: NonNullable<CatalogGame['hell']>; stat: GameId };
+/** Every game that has ever had a hell AI (for certificates and labels). For the games in hell mode now, use hellGames(). */
 export const HELL_GAMES: HellGame[] = ORDER
   .map((id) => GAMES.find((g) => g.id === id))
   .filter((g): g is CatalogGame & { hell: NonNullable<CatalogGame['hell']> } => !!g?.hell)
   .map((g) => ({ ...g, stat: STAT_ID[g.id]! }));
 /** Games whose hell AI is on main (the only ones any link may point at). */
 export const HELL_LIVE = HELL_GAMES.filter((g) => g.hell.live);
+/** The games in hell mode at a moment (the hell page, the board, the mission, the home tags): HELL_GAMES without the retired ones. */
+export const hellGames = (at = Date.now()) => HELL_GAMES.filter((g) => (HELL_LAST_WEEK[g.id] ?? Infinity) >= hellWeekOf(at));
+/** "벽바둑 II·벽바둑·…" / "Wallgo II, Wallgo and …": the hell games' names in one line. */
+export const hellGameList = (names: string[], locale: string) =>
+  locale === 'en' && names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join(locale === 'en' ? ', ' : '·');
+/** Is this catalog game in hell mode (and live) at a moment? */
+export const isHellNow = (id: CatalogId, at = Date.now()) => hellGames(at).some((g) => g.id === id && g.hell.live);
 
 /**
  * Start link for a hell game: `?difficulty=hell` (after the game's own query, e.g. `mode=two`) plus `#play`,
@@ -36,7 +50,7 @@ export function hellLabel(game: GameId, locale: string) {
 export function isHellClear(game: GameId, mode: string, result: string, detail: Record<string, unknown>) {
   if (result !== 'win' || mode !== 'ai') return false;
   if ((detail.difficulty ?? detail.level) !== 'hell') return false;
-  if (!HELL_GAMES.some((g) => g.stat === game)) return false;
+  if (!hellGames().some((g) => g.stat === game)) return false;
   return (game !== 'wallgo' && game !== 'wallgo2') || Number(detail.players) === 2;
 }
 
@@ -57,6 +71,8 @@ export const hellWeekDays = (week: number) => ({
   first: week <= 1 ? Date.parse('2026-11-24T00:00:00+09:00') : HELL_WEEK2_START + (week - 2) * 7 * DAY,
   last: HELL_WEEK2_START + (week - 1) * 7 * DAY - DAY,
 });
+/** When a hell week ends (ms): the next week's first moment, 00:00 KST on a Wednesday. */
+export const hellWeekEnds = (week: number) => HELL_WEEK2_START + (Math.max(week, 1) - 1) * 7 * DAY;
 /** "12/1(화)" / "Tue 12/1", in KST. */
 export function kstDay(ms: number, locale: string) {
   const d = new Date(ms + 9 * 3_600_000);

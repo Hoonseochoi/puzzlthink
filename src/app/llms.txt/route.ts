@@ -40,7 +40,7 @@ export function GET() {
     `- [기록실·랭킹 (Records and rankings)](${SITE_URL}/ko/records)`,
     `- [게임 공략 모음 (All game guides)](${SITE_URL}/ko/guides)`,
     `- [두뇌 서바이벌 게임 정리 (Brain-survival show games, newest show first)](${SITE_URL}/ko/survival-games)`,
-    ...(HELL_LIVE.length ? [`- [AI 헬모드 · 매우 어려움 AI (AI Hell Mode: the hardest AI in Wallgo II, Wallgo 1:1, 12 Janggi, Russian Janggi, Blind Gomoku and Color Link Duel; each win is a black piece on the 블랙피스 경쟁전 board)](${SITE_URL}/ko/hell)`] : []),
+    ...(HELL_LIVE.length ? [`- [AI 헬모드 · 매우 어려움 AI (AI Hell Mode: the hardest AI in Wallgo II, Wallgo 1:1, 12 Janggi, Blind Gomoku and Color Link Duel; each win is a black piece on the 블랙피스 경쟁전 board)](${SITE_URL}/ko/hell)`] : []),
     '',
     '## Guides',
     ...GUIDES.map(([path, name]) => `- [${name}](${SITE_URL}/ko${path})`),

@@ -18,6 +18,7 @@ import { Link } from '@/i18n/routing';
 import { GAMES, type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
 import { hiddenGameOfPath } from '@/lib/playApp';
+import { isHellNow } from '@/lib/hell';
 import { useChallengeRates } from '@/lib/challengeRates';
 import AdSlot from './AdSlot';
 import { useAuth } from './AuthProvider';
@@ -263,7 +264,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                           : NEW.includes(g.id) && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[9px] font-black tracking-[0.08em] text-white">NEW</span>}
                         {g.id === 'hiddenWordPlus' && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-[#7c5cff] px-1.5 py-0.5 text-[9px] font-black tracking-[0.02em] text-white shadow-[0_0_10px_rgba(124,92,255,.55)]">{t('partyOpenTag')}</span>}
                         {g.original && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[linear-gradient(135deg,#2c1470,#5b37c9)] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.1em] text-white ring-1 ring-[#c9b6ff]/60">{tc('originalTag')}</span>}
-                        {g.hell?.live && <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60" title={t('hellTag')}><Skull size={11} /></span>}
+                        {isHellNow(g.id) && <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60" title={t('hellTag')}><Skull size={11} /></span>}
                         {rate && <span title={t('clearRateTitle', { c: rate.clears, n: rate.attempts })} className={`absolute bottom-1.5 right-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-black max-md:hidden ${RATE_TONE[rate.level]}`}>{rate.pct}%</span>}
                         {name && <MyRank rank={me.ranks.get(g.href)} name={name} />}
                       </span>

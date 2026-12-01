@@ -5,7 +5,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, ChevronDown, Crown, Skull } from 'lucide-react';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES } from '@/lib/hardClear';
-import { type BlackPieceRow, hellWeekDays, hellWeekOf, kstDay } from '@/lib/hell';
+import { type BlackPieceRow, hellGames, hellWeekDays, hellWeekEnds, hellWeekOf, kstDay } from '@/lib/hell';
+import { useNow } from '@/lib/useNow';
+import DeadlineLeft from '../DeadlineLeft';
 import { getSupabase } from '@/lib/supabase';
 import { GAME_LABEL } from '../HallCelebration';
 import { useAuth } from '../AuthProvider';
@@ -19,7 +21,7 @@ import { BlackPiece, BlackPieceCount } from './BlackPiece';
  */
 export function useBlackPieceRanking(limit: number, week?: number) {
   const { user } = useAuth();
-  const current = hellWeekOf();
+  const current = hellWeekOf(useNow() || undefined); // moves on to the next week at its deadline, without a reload
   const w = week ?? current;
   const [loaded, setLoaded] = useState<{ week: number; rows: BlackPieceRow[] } | null>(null);
   useEffect(() => {
@@ -97,8 +99,11 @@ function GameWins({ row }: { row: BlackPieceRow }) {
 export default function BlackPieceBoard({ limit = 50, heading = true }: { limit?: number; heading?: boolean }) {
   const t = useTranslations('Hell');
   const { user } = useAuth();
-  const current = hellWeekOf();
-  const [week, setWeek] = useState(current);
+  const now = useNow();
+  const current = hellWeekOf(now || undefined);
+  const [picked, setPicked] = useState<number | null>(null); // null = the running week (follows it over at the deadline)
+  const week = picked ?? current;
+  const setWeek = (w: number) => setPicked(w === current ? null : w);
   const live = week === current;
   const rows = useBlackPieceRanking(limit, week);
   const period = useHellPeriod();
@@ -132,10 +137,11 @@ export default function BlackPieceBoard({ limit = 50, heading = true }: { limit?
           <p className="mt-1 break-keep text-xs leading-5 text-white/55">{live ? t('boardDesc') : t('hallDesc', { n: week })}</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[#ff2448] px-3 py-1 text-[11px] font-black text-white"><CalendarDays size={12} />{period(week)}</p>
+            {live && <DeadlineLeft ends={hellWeekEnds(week)} className="rounded-full border border-[#ff3355]/60 bg-black/60 px-3 py-1 text-[11px] font-black text-[#ff8ea0] shadow-[0_0_10px_rgba(255,36,72,.25)]" />}
             {live && <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ff3355]/45 bg-[#ff3355]/10 px-3 py-1 text-[11px] font-bold text-[#ff8ea0]"><BlackPiece size={12} />{t('rule1')} · {t('rule2')}</p>}
           </div>
           {live && <p className="mt-1.5 text-[10px] font-bold text-white/35">{t('rankChangeHint')}</p>}
-          {live && <p className="mt-1 break-keep text-[10px] font-bold text-white/35">{t('capHint')}</p>}
+          {live && hellGames(now || undefined).some((g) => g.id === 'russianJanggi') && <p className="mt-1 break-keep text-[10px] font-bold text-white/35">{t('capHint')}</p>}
           {live && <HellReward week={week} />}
         </>
       )}

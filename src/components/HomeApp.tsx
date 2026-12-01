@@ -21,6 +21,9 @@ import { useAuth } from './AuthProvider';
 import { Piece } from './CompetitionBoard';
 import { SageToken } from './SageToken';
 import { kstMonthDay, piecePeriodBounds, piecePeriodOf, useWallet } from '@/lib/pieceWallet';
+import { hellWeekEnds, hellWeekOf, isHellNow } from '@/lib/hell';
+import { useNow } from '@/lib/useNow';
+import DeadlineLeft from './DeadlineLeft';
 import { BlackPiece } from './hell/BlackPiece';
 import { GAME_LABEL } from './HallCelebration';
 import { type GamePodium, useHallPodiums } from './HallPodium';
@@ -49,7 +52,7 @@ export type Cat = (typeof CATS)[number];
 /** Kept off the home game grid (owner 11/29): 퍼즐 크라임 episodes are reached through the ORIGINAL tab and the 퍼즐 크라임 strip. */
 const HOME_HIDDEN: GameId[] = ['missingStudy'];
 export const inCat = (g: CatalogGame, cat: Cat) => !HOME_HIDDEN.includes(g.id) && (
-  cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && !!g.hell?.live));
+  cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && isHellNow(g.id)));
 
 const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 export const tint = (hex: string, a: number) => `rgba(${rgb(hex).join(', ')}, ${a})`;
@@ -93,6 +96,16 @@ export type Races = { piece: RaceRow[]; black: RaceRow[]; open: RaceRow[] };
 /** This week's 피스 and 블랙피스 boards and the 오픈 대전 total-wins board: the top three, plus my own row when signed in. */
 export function useRaces(userId: string | null): Races {
   const [races, setRaces] = useState<Races>({ piece: [], black: [], open: [] });
+  // Reload when either race moves on to a new week (the boards then start empty), and once more 6 minutes later,
+  // after the 5-minute icon-tick has frozen the finished week.
+  const now = useNow() || undefined;
+  const weekKey = `${piecePeriodOf(now)}-${hellWeekOf(now)}`;
+  const [settled, setSettled] = useState(weekKey);
+  useEffect(() => {
+    if (settled === weekKey) return;
+    const timer = window.setTimeout(() => setSettled(weekKey), 6 * 60_000);
+    return () => window.clearTimeout(timer);
+  }, [settled, weekKey]);
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase) return;
@@ -105,7 +118,7 @@ export function useRaces(userId: string | null): Races {
         setRaces({ piece: rows(piece.data), black: rows(black.data), open: wins });
       }).catch(() => {});
     return () => { alive = false; };
-  }, [userId]);
+  }, [userId, weekKey, settled]);
   return races;
 }
 
@@ -292,10 +305,14 @@ function usePropLeader() {
   return top;
 }
 
+const DEADLINE_CHIP = 'max-w-full rounded-full px-2 py-[3px] text-[10.5px] font-black leading-none ring-1';
+
 /** The home's event banners: AI 헬모드 and 피스 경쟁전. 오픈 대전 has its own thin bar under them (OpenBar). */
 export function useHomeEvents(races: Races) {
   const th = useTranslations('HomeApp');
-  const [week] = useState(() => piecePeriodOf()); // 피스 경쟁전 runs every week now
+  const now = useNow() || undefined;
+  const week = piecePeriodOf(now); // 피스 경쟁전 runs every week; both cards follow the week over at its deadline
+  const hellWeek = hellWeekOf(now);
   const [propDay] = useState(propDayOf);
   const propTop = usePropLeader();
 
@@ -322,8 +339,12 @@ export function useHomeEvents(races: Races) {
         <span className="mt-1.5 block truncate rounded-md bg-white/10 px-1 py-[3px] text-center text-[8.5px] font-black text-[#e3d8ff]">{th('evPropCard')}</span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-[#9b7bff] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#140a33]">DAY {propDay} OPEN</span>
       </span> },
-    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle'), sub: th('evHellSub'), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined, side: <RacePodium rows={races.black} icon={(p) => `h1-${p}`} accent="#ff8ea0" /> },
-    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition', side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },
+    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle'), sub: th('evHellSub'), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined,
+      leader: <DeadlineLeft ends={hellWeekEnds(hellWeek)} className={`${DEADLINE_CHIP} bg-[#ff3355]/15 text-[#ffb3c0] ring-[#ff3355]/40`} />,
+      side: <RacePodium rows={races.black} icon={(p) => `h${hellWeek}-${p}`} accent="#ff8ea0" /> },
+    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition',
+      leader: <DeadlineLeft ends={piecePeriodBounds(week).ends} className={`${DEADLINE_CHIP} bg-[#ffd36e]/15 text-[#ffe29a] ring-[#ffd36e]/35`} />,
+      side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },
   ];
   return events;
 }
@@ -496,7 +517,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
                           : NEW.includes(g.id) && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.08em] text-white">NEW</span>}
                   {g.id === 'hiddenWordPlus' && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-[#7c5cff] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.02em] text-white shadow-[0_0_10px_rgba(124,92,255,.55)]">{t('partyOpenTag')}</span>}
                   {g.original && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[linear-gradient(135deg,#2c1470,#5b37c9)] px-1.5 py-0.5 text-[8px] font-black tracking-[0.1em] text-white ring-1 ring-[#c9b6ff]/60">{tc('originalTag')}</span>}
-                  {g.hell?.live && <span className="absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60"><Skull size={10} /></span>}
+                  {isHellNow(g.id) && <span className="absolute right-1.5 top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#07060a] text-[#ff3355] ring-1 ring-[#ff3355]/60"><Skull size={10} /></span>}
                   {name && <MyRank rank={me.ranks.get(g.href)} name={name} />}
                 </span>
                 <span className="mt-1.5 block truncate text-center text-[12px] font-black tracking-[-0.02em]">{tc(g.id)}</span>
