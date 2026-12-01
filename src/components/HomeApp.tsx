@@ -347,7 +347,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
   const list = games.filter((g) => inCat(g, cat));
   // Today's pick is chosen by hand (TODAY_PICK); a category shows the first game of its list instead.
   const hero = cat === 'all' ? GAMES.find((g) => g.id === TODAY_PICK) ?? list[0] : list[0];
-  const rest = list.filter((g) => g !== hero);
+  // The grid skips the game shown big above it, except 슬리더링크 under the 지역대항전 hero (the event, not the game's own card).
+  const rest = list.filter((g) => g !== hero || (cat === 'all' && hero.id === 'slitherlink'));
   const name = nickname?.trim() || '';
   const recent = me.recent.map((href) => games.find((g) => g.href === href)).filter((g): g is CatalogGame => !!g).slice(0, 6);
   const heroPodium = hero ? podiums?.get(hero.href) : undefined;
