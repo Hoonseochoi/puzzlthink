@@ -33,6 +33,7 @@ import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
 import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
+import RegionHero from './slitherlink/region/RegionHero';
 import { CHANGED_TAG } from './changedTags';
 import { clock as propClock } from '@/lib/propositionGoClient';
 
@@ -42,7 +43,7 @@ const PUZZLE: GameId[] = ['propositionGo', 'slitherlink', 'blockstack', 'hiddenW
 /** 오늘의 추천 on the phone home: set by the site owner. */
 /** 슬리더링크's card while its Christmas theme is the default: candy-cane stripes instead of the game's tint. */
 export const XMAS_CARD = { background: 'repeating-linear-gradient(135deg, #e23b4e 0 9px, #fff7f2 9px 18px)', boxShadow: 'inset 0 0 0 1px rgba(226,59,78,.45)' };
-export const TODAY_PICK: GameId = 'hiddenWordLiar'; // 히든 워드: 라이어 (owner 11/28: takes 확장판's place); was 'hiddenWordPlus'
+export const TODAY_PICK: GameId = 'slitherlink'; // 슬리더링크 지역대항전 (owner 12/01: takes 히든 워드: 라이어's place; the liar keeps its other entries); was 'hiddenWordLiar'
 export const CATS = ['all', 'new', 'original', 'versus', 'puzzle', 'hell'] as const;
 export type Cat = (typeof CATS)[number];
 /** Kept off the home game grid (owner 11/29): 퍼즐 크라임 episodes are reached through the ORIGINAL tab and the 퍼즐 크라임 strip. */
@@ -346,7 +347,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
   const list = games.filter((g) => inCat(g, cat));
   // Today's pick is chosen by hand (TODAY_PICK); a category shows the first game of its list instead.
   const hero = cat === 'all' ? GAMES.find((g) => g.id === TODAY_PICK) ?? list[0] : list[0];
-  const rest = list.filter((g) => g !== hero);
+  // The grid skips the game shown big above it, except 슬리더링크 under the 지역대항전 hero (the event, not the game's own card).
+  const rest = list.filter((g) => g !== hero || (cat === 'all' && hero.id === 'slitherlink'));
   const name = nickname?.trim() || '';
   const recent = me.recent.map((href) => games.find((g) => g.href === href)).filter((g): g is CatalogGame => !!g).slice(0, 6);
   const heroPodium = hero ? podiums?.get(hero.href) : undefined;
@@ -444,7 +446,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
 
       <section className="px-4">
         {/* today's pick */}
-        {hero && (hero.id === 'hiddenWordLiar' ? <LiarHero todayLabel={th('todayPick')} onOpen={() => pushRecent(hero.href)} /> : (
+        {hero && (cat === 'all' && hero.id === 'slitherlink' ? <RegionHero todayLabel={th('todayPick')} onOpen={() => pushRecent('/slitherlink')} />
+          : hero.id === 'hiddenWordLiar' ? <LiarHero todayLabel={th('todayPick')} onOpen={() => pushRecent(hero.href)} /> : (
           <Link href={hero.href} onClick={() => pushRecent(hero.href)} className="relative flex min-h-[232px] items-center gap-3 overflow-hidden rounded-[26px] p-4 active:scale-[.985]"
             style={{ background: `radial-gradient(120% 90% at 0% 0%, ${shade(hero.color, 0.28, '#ffffff')} 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, ${shade(hero.color, 0.55, '#12062e')} 0%, transparent 60%), linear-gradient(135deg, ${hero.color} 0%, ${shade(hero.color, 0.35, '#12062e')} 100%)` }}>
             <span className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(255,255,255,.55)_1px,transparent_1.4px)] [background-size:14px_14px] [mask-image:linear-gradient(115deg,transparent_25%,#000_95%)]" />

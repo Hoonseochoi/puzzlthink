@@ -12,6 +12,7 @@ import { LOUNGE_KEEP, LOUNGE_MAX_LEN, LOUNGE_TTL_MS, type LoungeBan, type Lounge
 import { useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
 import { Stone } from './StoneAvatar';
+import RegionTag from './RegionTag';
 
 type Notice = { reason: LoungeReason | 'reported'; wait: number; n: number };
 let noticeSeq = 0;
@@ -250,6 +251,7 @@ export default function LoungeChat() {
                       {m.staff ? <span className="mr-1 rounded bg-[#5ec8ff] px-1 py-px align-[1px] text-[9.5px] font-black text-[#04121c]">{t('staffBadge')}</span>
                         : <span className="mr-1.5 inline-block align-[-5px]"><Stone name={m.name} size={20} /></span>}
                       <b className={`text-[12px] ${m.staff ? 'text-[#7fd6ff]' : mine ? 'text-(--accent,#e8b04a)' : 'text-white/70'}`}>{m.name}</b>
+                      {!m.staff && <RegionTag name={m.name} className="ml-1 align-[1px]" />}
                       {label && <span className="text-[11px] text-white/35">({label})</span>}
                       <span className="mx-1 text-white/30">:</span>
                       <span className={m.staff ? 'font-bold text-[#dff4ff]' : 'text-white/90'}>{m.text}</span>

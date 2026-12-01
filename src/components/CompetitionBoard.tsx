@@ -8,6 +8,7 @@ import { CERT_GAMES } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
 import { GAME_LABEL } from './HallCelebration';
 import { useAuth } from './AuthProvider';
+import RegionTag from './RegionTag';
 import { Stone } from './StoneAvatar';
 import { SageToken } from './SageToken';
 import { useChampName } from './useIconLabel';
@@ -232,7 +233,7 @@ function RankRow({ row, open, onToggle, live, cap }: { row: Row; open: boolean; 
       <button type="button" onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-white/60">
         <span className="flex w-8 shrink-0 flex-col items-center gap-0.5"><span className="font-mono text-sm font-black leading-none text-black/45">{row.rank}</span>{live && <RankChange row={row} />}</span>
         <Stone name={row.nickname} pieceRank={row.rank} size={30} />
-        <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{row.nickname}{row.is_me && <span className="ml-1.5 rounded-full bg-[#ff6b4a] px-1.5 py-0.5 text-[9px] font-black text-white">{t('me')}</span>}</span>
+        <span className="min-w-0 flex-1 truncate text-sm font-extrabold">{row.nickname}<RegionTag name={row.nickname} light className="ml-1.5" />{row.is_me && <span className="ml-1.5 rounded-full bg-[#ff6b4a] px-1.5 py-0.5 text-[9px] font-black text-white">{t('me')}</span>}</span>
         <PieceCount n={row.pieces} size={13} className="text-sm" />
         <ChevronDown size={15} className={`shrink-0 text-black/35 transition ${open ? 'rotate-180' : ''}`} />
       </button>

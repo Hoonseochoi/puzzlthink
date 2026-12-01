@@ -12,6 +12,7 @@ import { pageMetadata } from '@/lib/seo';
 import type { GameId } from '@/lib/stats';
 import RankMove from '@/components/RankMove';
 import StoneAvatar from '@/components/StoneAvatar';
+import RegionTag from '@/components/RegionTag';
 import CrownCard from '@/components/CrownCard';
 import RankBlock from '@/components/merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
@@ -43,7 +44,7 @@ function Board({ title, desc, icon, empty, rows }: { title: string; desc: string
             <li key={r.rank} className={`flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm ${r.rank <= 3 ? 'bg-white font-black shadow-sm' : 'bg-white/50'}`}>
               <span className="w-7 text-center font-mono">{MEDAL[r.rank - 1] ?? r.rank}</span>
               {r.pic}
-              <span className="min-w-0 flex-1 truncate">{r.name}</span>
+              <span className="flex min-w-0 flex-1 items-center gap-1.5"><span className="truncate">{r.name}</span><RegionTag name={r.name} light /></span>
               <span className="font-mono text-xs text-black/60">{r.stat}</span>
               <RankMove rank={r.rank} prev={r.prev} />
             </li>
