@@ -274,7 +274,7 @@ export default function IconCollection() {
           ))}
         </section>
 
-        {/* 슬리더링크 지역전: its own set (20271217500000_slither_region_war.sql) */}
+        {/* 슬리더링크 대항전: its own set (20271217500000_slither_region_war.sql) */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#8f7cff]/40 bg-[radial-gradient(ellipse_at_50%_0%,#2c2170,#0d0a24_72%)] p-5 text-[#ecebff] sm:p-6">
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#8f7cff]/25 blur-3xl" />
           <h2 className="relative flex items-center gap-2 text-lg font-black"><MapIcon size={18} className="text-[#b3a6ff]" />{t('regionTitle')}</h2>

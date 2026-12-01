@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Castle, ChevronRight, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
+import { ChevronRight, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -16,13 +16,26 @@ import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fo
 import { formatClock } from '@/lib/slitherlink';
 import { type ReplayStep, resumeRun } from '@/lib/slitherChallenge';
 import {
-  type Cell, type CellLog, type News, type RegionRun, type RegionState, type TeamId, SIZE, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyRun,
-  fetchState, gapText, seasonLabel, setTeam, startCell, teamName, teamOf, tierKey,
+  type Cell, type CellLog, type News, type RegionRun, type RegionState, type TeamId, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyRun,
+  fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
 } from '@/lib/regionWar';
+import RegionBoard from './RegionBoard';
 import RegionPlay from './RegionPlay';
 
 const ACCENT = '#8f7cff';
 type MyRun = RegionRun & { elapsed: number; paused: boolean; moves: number };
+
+/** A region's colour chip with its mark on it (colour is never the only cue); an empty cell's chip is the dark board. */
+function Swatch({ team, size, throne = false, ring = false, className = '' }: { team: TeamId | null; size: number; throne?: boolean; ring?: boolean; className?: string }) {
+  const locale = useLocale();
+  const tm = teamOf(team);
+  return <span className={`inline-flex shrink-0 items-center justify-center rounded-[5px] font-black leading-none ${className}`}
+    style={{ width: size, height: size, fontSize: Math.round(size * (locale === 'en' ? 0.42 : 0.55)), color: '#fff',
+      background: tm ? `${tm.color}55` : '#16141f', boxShadow: `inset 0 0 0 ${size > 24 ? 2 : 1.5}px ${tm ? tm.color : throne ? '#ffd36b' : 'rgba(255,255,255,.18)'}, 0 0 ${size / 3}px ${tm ? `${tm.color}88` : 'transparent'}${ring ? ', 0 0 0 2px rgba(255,255,255,.85)' : ''}`,
+      textShadow: tm ? `0 0 6px ${tm.color}` : undefined }}>
+    {tm ? teamMark(tm.id, locale) : throne ? <Crown size={Math.round(size * 0.5)} className="text-[#ffd36b]" /> : null}
+  </span>;
+}
 
 /** "3분 전" style, from the server's clock. */
 function ago(at: string, now: string, t: ReturnType<typeof useTranslations>) {
@@ -31,8 +44,8 @@ function ago(at: string, now: string, t: ReturnType<typeof useTranslations>) {
 }
 
 /**
- * 슬리더링크 「지역전」: an 11×11 map, each cell a fixed board for the week. Solve a cell next to your region's land faster
- * than its record and it becomes your region's. The server decides every capture (20271217500000_slither_region_war.sql).
+ * 슬리더링크 「대항전」 (Region Clash): an 11×11 board, each cell a fixed puzzle for the week, empty when the season starts.
+ * Solve an empty cell first, or another region's cell next to your land faster than its record, and it is your region's. The server decides every capture (20271217500000_slither_region_war.sql).
  */
 export default function RegionWar() {
   const t = useTranslations('RegionWar');
@@ -111,7 +124,7 @@ export default function RegionWar() {
     const { data, error: err } = await startCell(idx);
     setStarting(false);
     if (!data) {
-      const key = ['tried', 'not_adjacent', 'home', 'season_over', 'no_team', 'sign_in'].find((k) => err?.includes(k));
+      const key = ['tried', 'not_adjacent', 'season_over', 'no_team', 'sign_in'].find((k) => err?.includes(k));
       setError(t(key ? `err_${key}` : 'errGeneric')); setTick((n) => n + 1); return;
     }
     setRestore(undefined); setRun(data); setMyRun(null);
@@ -140,7 +153,6 @@ export default function RegionWar() {
   const headline = news.length ? news[newsAt % Math.min(news.length, 5)] : null;
 
   const reason = (c: Cell): { ok: boolean; text: string } => {
-    if (c.home) return { ok: false, text: t('whyHome', { team: teamName(c.home, locale) }) };
     if (!user) return { ok: false, text: t('whyGuest') };
     if (!myTeam) return { ok: false, text: t('whyNoTeam') };
     if (c.tried) return { ok: false, text: t('whyTried') };
@@ -152,7 +164,7 @@ export default function RegionWar() {
   return (
     <div className={SHELL} style={{ ...accentVars(ACCENT), backgroundImage: fog('143, 124, 255') }}>
       <Shards tint="#2a2450" />
-      <GameHeader backHref="/slitherlink" backLabel={t('back')} title={t('title')} subtitle={t('subtitle')}>
+      <GameHeader backHref="/slitherlink" backLabel={t('back')} title={<><span className="sm:hidden">{t('headerTitle')}</span><span className="hidden sm:inline">{t('title')}</span></>} subtitle={t('subtitle')}>
         <GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
 
@@ -162,6 +174,9 @@ export default function RegionWar() {
             <RegionPlay key={run.run} run={run} restore={restore} onExit={() => { setRun(null); setRestore(undefined); setTick((n) => n + 1); }} />
           ) : (
             <>
+              <h1 className="mb-2 flex items-baseline gap-2 text-[22px] font-black leading-tight tracking-tight">
+                <span className="bg-gradient-to-r from-[#ff2e97] via-[#b05cff] to-[#14e1ff] bg-clip-text text-transparent">{t('title')}</span>
+              </h1>
               {/* season + the news line */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/55">
                 <span className="font-mono">{state ? t('season', { from: seasonLabel(state.season.id), left: leftMs > 86_400_000 ? t('leftDays', { d: Math.floor(leftMs / 86_400_000), h: Math.floor((leftMs % 86_400_000) / 3_600_000) }) : t('leftHours', { h: Math.max(0, Math.floor(leftMs / 3_600_000)), m: Math.max(0, Math.floor((leftMs % 3_600_000) / 60_000)) }) }) : '…'}</span>
@@ -170,7 +185,7 @@ export default function RegionWar() {
               <div className="mt-2 flex min-h-9 items-center gap-2 overflow-hidden rounded-lg border border-white/10 bg-black/35 px-2.5 py-1.5" aria-live="polite">
                 <Megaphone size={14} className="shrink-0 text-(--accent)" />
                 {headline ? <p key={`${headline.at}-${headline.idx}`} className="rw-news min-w-0 flex-1 truncate text-[12px] font-bold" title={newsLine(headline)}>
-                  <i className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: teamOf(headline.team)?.color }} />{newsLine(headline)}
+                  <Swatch team={headline.team} size={16} className="mr-1.5 inline-flex align-[-3px]" />{newsLine(headline)}
                   <span className="ml-1.5 font-mono text-[10px] font-normal text-white/35">{state && ago(headline.at, state.now, t)}</span></p>
                   : <p className="text-[12px] text-white/40">{t('newsEmpty')}</p>}
               </div>
@@ -191,7 +206,7 @@ export default function RegionWar() {
                         <button key={tm.id} type="button" onClick={() => setPick(tm.id)} aria-pressed={pick === tm.id}
                           className={`relative flex min-h-11 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[11.5px] font-black leading-tight ring-1 transition ${pick === tm.id ? 'bg-white/12 ring-2' : 'bg-black/30 ring-white/10 hover:bg-white/5'}`}
                           style={pick === tm.id ? { boxShadow: `inset 0 0 0 2px ${tm.color}` } : undefined}>
-                          <i className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: tm.color }} />
+                          <Swatch team={tm.id} size={18} />
                           <span className="break-keep">{locale === 'en' ? tm.en : tm.ko}</span>
                           {suggest === tm.id && <span className="absolute -right-1 -top-1.5 rounded-full bg-(--accent) px-1.5 text-[9px] font-black text-white">{t('suggested')}</span>}
                         </button>
@@ -205,7 +220,7 @@ export default function RegionWar() {
                   </div>
                 ) : user && state && myTeam ? (
                   <div className="flex items-center gap-2.5 rounded-[12px] border border-white/10 bg-black/30 px-3 py-2.5">
-                    <i className="h-7 w-7 shrink-0 rounded-md ring-2 ring-white/80" style={{ background: teamOf(myTeam)?.color }} />
+                    <Swatch team={myTeam} size={30} ring />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-black">{t('myTeam', { team: teamName(myTeam, locale) })}</p>
                       <p className="text-[11px] text-white/50">{state.me.team ? t('myCaptures', { n: state.me.captures }) : t('nextSeasonSame')}</p>
@@ -231,34 +246,12 @@ export default function RegionWar() {
                     {loadError ? t('loadError') : <><Loader2 size={14} className="mr-2 animate-spin" />{t('loading')}</>}
                   </div>
                 ) : (
-                  <div className="grid gap-[3px] rounded-xl bg-black/45 p-[5px] ring-1 ring-white/10" style={{ gridTemplateColumns: `repeat(${SIZE}, minmax(0, 1fr))` }} role="grid" aria-label={t('mapLabel')}>
-                    {state.cells.map((c) => {
-                      const team = teamOf(c.owner);
-                      const mine = !!myTeam && c.owner === myTeam;
-                      const open = canTry.has(c.idx) && !c.tried && !!user;
-                      const bg = team ? (c.home ? team.color : `${team.color}c4`) : c.idx === THRONE ? '#3b3016' : c.dots >= 12 ? '#262238' : '#1b1b26';
-                      return (
-                        <button key={c.idx} type="button" onClick={() => setSel(c.idx === sel ? null : c.idx)} aria-pressed={sel === c.idx}
-                          aria-label={`${cellLabel(c.idx)} ${team ? teamName(team.id, locale) : t('empty')}`}
-                          className={`relative flex aspect-square items-center justify-center rounded-[4px] transition ${sel === c.idx ? 'z-10 scale-110 shadow-[0_0_0_2px_#fff,0_0_16px_rgba(255,255,255,.5)]' : ''}`}
-                          style={{
-                            background: bg,
-                            boxShadow: sel === c.idx ? undefined : mine ? 'inset 0 0 0 2px rgba(255,255,255,.9)' : c.idx === THRONE ? 'inset 0 0 0 1.5px #ffd36b' : undefined,
-                            outline: open && !mine && sel !== c.idx ? '1.5px dashed rgba(255,255,255,.55)' : undefined, outlineOffset: -3,
-                          }}>
-                          {c.home ? <Castle size={13} className="text-black/70" strokeWidth={2.6} />
-                            : c.idx === THRONE ? <Crown size={14} className={team ? 'text-white drop-shadow' : 'text-[#ffd36b]'} strokeWidth={2.4} />
-                              : c.mine ? <i className="h-1.5 w-1.5 rounded-full bg-white shadow" /> : null}
-                          {c.tried && !c.mine && !c.home && <i className="absolute bottom-[2px] right-[2px] h-1 w-1 rounded-full bg-black/60" />}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <RegionBoard cells={state.cells} myTeam={myTeam} open={user ? canTry : new Set()} sel={sel} onPick={(idx) => setSel(idx === sel ? null : idx)}
+                    locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} />
                 )}
                 <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-white/45">
-                  <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-2 ring-white/90" />{t('legendMine')}</span>
-                  <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/60" />{t('legendOpen')}</span>
-                  <span className="flex items-center gap-1"><Castle size={10} />{t('legendHome')}</span>
+                  <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-[1.5px] ring-white shadow-[0_0_6px_rgba(255,255,255,.8)]" />{t('legendMine')}</span>
+                  <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/70" />{t('legendOpen')}</span>
                   <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone')}</span>
                 </p>
               </div>
@@ -270,12 +263,12 @@ export default function RegionWar() {
                 return (
                   <div className="mx-auto mt-3 max-w-[520px] rounded-[12px] border border-white/12 bg-[#17161f] p-3" data-testid="rw-cell">
                     <div className="flex items-start gap-2.5">
-                      <i className="mt-0.5 h-9 w-9 shrink-0 rounded-md" style={{ background: team?.color ?? '#2a2838', boxShadow: cell.idx === THRONE ? 'inset 0 0 0 2px #ffd36b' : undefined }} />
+                      <Swatch team={cell.owner} size={36} throne={cell.idx === THRONE} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-black">{cell.idx === THRONE ? t('throneName') : t('cellName', { cell: cellLabel(cell.idx) })}
-                          {!cell.home && <span className="ml-1.5 text-[11px] font-bold text-white/45">{cell.dots - 1}×{cell.dots - 1} · {t(tierKey(cell.dots))}{cell.score > 1 ? ` · ${t('points', { n: cell.score })}` : ''}</span>}</p>
-                        <p className="mt-0.5 text-xs font-bold" style={{ color: team?.color ?? 'rgba(255,255,255,.55)' }}>{cell.home ? t('homeOf', { team: teamName(cell.home, locale) }) : team ? teamName(team.id, locale) : t('empty')}</p>
-                        {!cell.home && <p className="mt-0.5 text-[11.5px] text-white/60">{cell.ms !== null ? t('record', { time: formatClock(cell.ms), name: cell.holder ?? t('hiddenName') }) : t('noRecord')}</p>}
+                          {<span className="ml-1.5 text-[11px] font-bold text-white/45">{cell.dots - 1}×{cell.dots - 1} · {t(tierKey(cell.dots))}{cell.score > 1 ? ` · ${t('points', { n: cell.score })}` : ''}</span>}</p>
+                        <p className="mt-0.5 text-xs font-bold" style={{ color: team?.color ?? 'rgba(255,255,255,.55)' }}>{team ? teamName(team.id, locale) : t('empty')}</p>
+                        {<p className="mt-0.5 text-[11.5px] text-white/60">{cell.ms !== null ? t('record', { time: formatClock(cell.ms), name: cell.holder ?? t('hiddenName') }) : t('noRecord')}</p>}
                       </div>
                     </div>
                     {why.ok ? (
@@ -283,12 +276,12 @@ export default function RegionWar() {
                         {starting ? <Loader2 size={15} className="animate-spin" /> : <Swords size={15} />}{why.text}
                       </button>
                     ) : <p className="mt-2.5 break-keep rounded-md bg-black/30 px-2.5 py-2 text-center text-[11.5px] font-bold text-white/55">{why.text}</p>}
-                    {!cell.home && <p className="mt-1.5 text-center text-[10.5px] text-white/35">{t('oneTry')}</p>}
+                    {<p className="mt-1.5 text-center text-[10.5px] text-white/35">{t('oneTry')}</p>}
                     {log?.idx === cell.idx && log.rows.length > 0 && (
                       <ol className="mt-2.5 space-y-1 border-t border-white/10 pt-2">
                         {log.rows.map((row, i) => (
                           <li key={i} className="flex items-center gap-1.5 text-[11px]">
-                            <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: teamOf(row.team)?.color }} />
+                            <Swatch team={row.team} size={15} />
                             <span className="min-w-0 flex-1 truncate"><b>{row.name ?? t('hiddenName')}</b> <span className="text-white/45">{t(`kind_${row.kind}`)}</span></span>
                             <span className="font-mono text-white/70">{formatClock(row.ms)}</span>
                             <span className="w-12 text-right font-mono text-[10px] text-white/35">{ago(row.at, state.now, t)}</span>
@@ -313,7 +306,7 @@ export default function RegionWar() {
                 return (
                   <li key={s.team} className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs ${s.team === myTeam ? 'bg-(--accent)/20 font-black' : 'bg-black/25'}`}>
                     <span className="w-4 font-mono text-white/45">{i + 1}</span>
-                    <i className="h-3 w-3 shrink-0 rounded-[3px]" style={{ background: tm?.color }} />
+                    <Swatch team={tm?.id ?? null} size={18} />
                     <span className="min-w-0 flex-1 truncate">{teamName(s.team, locale)}</span>
                     <span className="flex items-center gap-0.5 text-[10px] text-white/40"><Users size={10} />{s.members}</span>
                     <span className="w-12 text-right font-mono font-black">{t('points', { n: s.score })}</span>
@@ -358,7 +351,7 @@ export default function RegionWar() {
               </p>
               {state.last.throne && <p className="mt-1 text-xs text-white/60">{t('lastThrone', { name: state.last.throne, team: teamName(state.last.throne_team, locale) })}</p>}
               {state.last.kings.length > 0 && <ul className="mt-2 grid grid-cols-2 gap-1">{state.last.kings.map((k) => (
-                <li key={k.team} className="flex min-w-0 items-center gap-1.5 rounded bg-black/25 px-2 py-1 text-[11px]"><i className="h-2 w-2 shrink-0 rounded-full" style={{ background: teamOf(k.team)?.color }} /><span className="truncate font-bold">{k.name ?? t('hiddenName')}</span></li>
+                <li key={k.team} className="flex min-w-0 items-center gap-1.5 rounded bg-black/25 px-2 py-1 text-[11px]"><Swatch team={k.team} size={15} /><span className="truncate font-bold">{k.name ?? t('hiddenName')}</span></li>
               ))}</ul>}
             </section>
           )}

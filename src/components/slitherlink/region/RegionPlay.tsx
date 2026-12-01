@@ -25,7 +25,7 @@ const LOCAL_KEY = 'puzzlthink_region_run';
 type LocalSave = { run: string; steps: ReplayStep[] };
 
 /**
- * One cell's board in 지역전: a challenge run like 새로운 맵 (the server times it and replays every move through the
+ * One cell's board in 대항전: a challenge run like 새로운 맵 (the server times it and replays every move through the
  * slither-finish Edge Function), with no hints and no answer at the end (others still play the same board).
  * Leaving the page pauses the run on the server; it can be carried on from the map.
  */

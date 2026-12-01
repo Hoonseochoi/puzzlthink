@@ -1,4 +1,4 @@
--- 슬리더링크 지역전: checks for 20271217500000_slither_region_war.sql on a throwaway database (never the live one).
+-- 슬리더링크 대항전: checks for 20271217500000_slither_region_war.sql on a throwaway database (never the live one).
 -- Made-up users; everything is rolled back.   psql -v ON_ERROR_STOP=1 -f scripts/region-war/test_region_war.sql
 -- Needs auth.uid() reading request.jwt.claim.sub (as the Supabase stack has it).
 begin;
@@ -35,12 +35,9 @@ exception when others then
 end $$;
 
 do $$
-declare v_season int := public.rw_ensure_season(); hs int; hb int; n int; r jsonb; far int; nb int; c public.rw_cells;
+declare v_season int := public.rw_ensure_season(); n int := 12; nb int := 13; r jsonb; c public.rw_cells;
 begin
-  select (homes ->> 'seoul')::int, (homes ->> 'busan')::int into hs, hb from public.rw_seasons where id = v_season;
-  -- the cell next to 서울's home, toward the middle
-  n := case when hs < 11 then hs + 11 when hs > 109 then hs - 11 when hs % 11 = 0 then hs + 1 else hs - 1 end;
-  far := 60;
+  if exists (select 1 from public.rw_cells where season = v_season and owner is not null) then raise exception 'a new season is not empty'; end if;
 
   -- picking a region: once a season
   perform pg_temp.as_user('a');
@@ -53,10 +50,10 @@ begin
   perform pg_temp.expect_error($q$select public.rw_set_team('seoul')$q$, 'sign_in');
   insert into t_ok (what) values ('team pick, lock, sign-in, no team');
 
-  -- attack rules
+  -- attack rules: an empty cell anywhere; another region's cell only next to my land
+  update public.rw_cells set owner = 'busan' where season = v_season and idx = 100;
   perform pg_temp.as_user('a');
-  perform pg_temp.expect_error(format('select public.rw_start(%s)', far), 'not_adjacent');
-  perform pg_temp.expect_error(format('select public.rw_start(%s)', hs), 'home');
+  perform pg_temp.expect_error('select public.rw_start(100)', 'not_adjacent');
   r := pg_temp.play('a', n, interval '5 minutes');
   if r -> 'region' ->> 'result' <> 'claim' or not (r ->> 'ok')::boolean then raise exception 'claim: %', r; end if;
   select * into c from public.rw_cells where season = v_season and idx = n;
@@ -64,11 +61,9 @@ begin
   perform pg_temp.expect_error(format('select public.rw_start(%s)', n), 'tried');
   if not exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'a') and icon = 'rw-badge') then raise exception 'no rw-badge'; end if;
   if (select stone from public.stone_choices where user_id = (select id from t_users where k = 'a')) <> 'rw-badge' then raise exception 'badge not equipped over no choice'; end if;
-  insert into t_ok (what) values ('not adjacent, home, claim, one try, badge');
+  insert into t_ok (what) values ('empty cell anywhere, not adjacent, claim, one try, badge');
 
   -- 부산 next to it (set by hand), a slower clear, then a faster one
-  select x.idx into nb from public.rw_cells x where x.season = v_season and x.home is null and x.owner is null
-     and (x.idx = n + 11 or x.idx = n - 11 or (x.idx = n - 1 and n % 11 > 0) or (x.idx = n + 1 and n % 11 < 10)) limit 1;
   update public.rw_cells set owner = 'busan' where season = v_season and idx = nb;
   perform pg_temp.as_user('b'); perform public.rw_set_team('busan');
   perform pg_temp.as_user('e'); perform public.rw_set_team('busan');
@@ -79,15 +74,17 @@ begin
   if (select owner from public.rw_cells where season = v_season and idx = n) <> 'busan' then raise exception 'not taken'; end if;
   insert into t_ok (what) values ('too slow, capture');
 
-  -- back to 서울 (next to its home), then a 서울 member's faster record on its own cell, a slower one
+  -- back to 서울 (next to its land, set by hand), then a 서울 member's faster record on its own cell, a slower one
   perform pg_temp.as_user('c'); perform public.rw_set_team('seoul');
+  perform pg_temp.expect_error(format('select public.rw_start(%s)', n), 'not_adjacent');
+  update public.rw_cells set owner = 'seoul' where season = v_season and idx = n + 11;
   r := pg_temp.play('c', n, interval '90 seconds');
   if r -> 'region' ->> 'result' <> 'capture' then raise exception 'recapture: %', r; end if;
   perform pg_temp.as_user('f'); perform public.rw_set_team('seoul');
   r := pg_temp.play('f', n, interval '80 seconds');
   if r -> 'region' ->> 'result' <> 'defend' then raise exception 'defend: %', r; end if;
   if exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'f') and icon = 'rw-badge') then raise exception 'defend gave a badge'; end if;
-  insert into t_ok (what) values ('recapture, defend (no badge)');
+  insert into t_ok (what) values ('recapture needs adjacency, defend (no badge)');
 
   -- flagged clear, a hint
   perform pg_temp.as_user('g'); perform public.rw_set_team('busan');
@@ -101,8 +98,7 @@ begin
   if r -> 'region' ->> 'result' <> 'hint' then raise exception 'hinted clear counted: %', r; end if;
   insert into t_ok (what) values ('flag, hint refused, hinted clear not counted');
 
-  -- the throne: 서울 next to it (by hand)
-  update public.rw_cells set owner = 'seoul' where season = v_season and idx = 59;
+  -- the throne: empty, so anyone may claim it
   r := pg_temp.play('a', 60, interval '20 minutes');
   if r -> 'region' ->> 'result' <> 'claim' or (r -> 'region' ->> 'score')::int <> 3 then raise exception 'throne: %', r; end if;
   insert into t_ok (what) values ('throne claim (3 points)');
@@ -164,17 +160,17 @@ begin
   insert into t_ok (what) values ('season end: results, kings, win, throne, icons, once, history, no more starts');
 end $$;
 
--- a new season: 121 cells, a board for each of the 112 playable ones, pool seeds for 12 and 13 dots
+-- a new season: 121 empty cells, each with a board, pool seeds for 12 and 13 dots
 do $$
 declare v int := 20991228;
 begin
   perform public.rw_create_season(v, now(), now() + interval '7 days');
-  if (select count(*) from public.rw_cells where season = v) <> 121 or (select count(*) from public.rw_cells where season = v and challenge_id is not null) <> 112 then raise exception 'cells'; end if;
-  if (select count(*) from public.rw_cells c join public.slither_challenges ch on ch.id = c.challenge_id where c.season = v and c.dots = ch.dots) <> 112 then raise exception 'dots'; end if;
+  if (select count(*) from public.rw_cells where season = v) <> 121 or (select count(*) from public.rw_cells where season = v and challenge_id is not null) <> 121 then raise exception 'cells'; end if;
+  if (select count(*) from public.rw_cells c join public.slither_challenges ch on ch.id = c.challenge_id where c.season = v and c.dots = ch.dots) <> 121 then raise exception 'dots'; end if;
   if (select count(distinct ch.seed) from public.rw_cells c join public.slither_challenges ch on ch.id = c.challenge_id where c.season = v and c.dots >= 12) <> 25
      or (select count(*) from public.rw_seed_pool where used_season = v) <> 25 then raise exception 'pool seeds'; end if;
-  if (select count(*) from public.rw_cells where season = v and home is not null) <> 9 or (select count(distinct home) from public.rw_cells where season = v) <> 9 then raise exception 'homes'; end if;
-  insert into t_ok (what) values ('season creation: cells, boards, pool seeds, homes');
+  if exists (select 1 from public.rw_cells where season = v and owner is not null) or (select cardinality(teams) from public.rw_seasons where id = v) <> 9 then raise exception 'empty start'; end if;
+  insert into t_ok (what) values ('season creation: 121 empty cells, boards, pool seeds, teams');
 end $$;
 
 -- who may call what

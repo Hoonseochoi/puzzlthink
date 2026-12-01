@@ -225,7 +225,7 @@ export default function SlitherGame() {
 
   // Mode (and a shared board) from the URL once mounted (practice boards are random, so they are made in the browser).
   useEffect(() => {
-    // 지역전 from the start menu (?mode=region): it has its own page.
+    // 대항전 from the start menu (?mode=region): it has its own page.
     if (new URLSearchParams(window.location.search).get('mode') === 'region') { window.location.replace(`/${locale}/slitherlink/region`); return; }
     switchMode(readMode()); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
     const board = new URLSearchParams(window.location.search).get('board');
@@ -454,10 +454,10 @@ export default function SlitherGame() {
             })}
           </div>
 
-          {/* 지역전: the weekly region map (its own page) */}
+          {/* 대항전: the weekly region map (its own page) */}
           {mode !== 'practice' && !playing && (
             <Link href="/slitherlink/region" className="mb-3 flex items-center gap-3 rounded-[14px] border border-(--accent)/45 bg-[linear-gradient(120deg,rgba(143,124,255,.22),rgba(255,91,110,.12)_55%,rgba(63,140,255,.12))] px-3.5 py-3 transition hover:brightness-110" data-testid="slither-region-entry">
-              <span className="grid h-10 w-10 shrink-0 grid-cols-3 gap-[2px] rounded-md bg-black/40 p-[3px]">{['#ff5b6e', '#3f8cff', '#21c2b5', '#ff8a2b', '#ffd36b', '#f05aa8', '#3fcf6a', '#a77bff', '#cfd8e3'].map((c, i) => <i key={i} className="rounded-[2px]" style={{ background: c, boxShadow: i === 4 ? 'inset 0 0 0 1px #fff' : undefined }} />)}</span>
+              <span className="grid h-10 w-10 shrink-0 grid-cols-3 gap-[2px] rounded-md bg-black/40 p-[3px]">{['#ff2e97', '#3d7dff', '#14e1ff', '#ff8414', '#ffd36b', '#b05cff', '#9dff1f', '#3dffb4', '#e8edff'].map((c, i) => <i key={i} className="rounded-[2px]" style={{ background: c, boxShadow: i === 4 ? 'inset 0 0 0 1px #fff' : undefined }} />)}</span>
               <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-black">{t('regionEntry')}</span><span className="block break-keep text-[11px] leading-4 text-white/55">{t('regionEntryDesc')}</span></span>
               <ChevronRight size={18} className="shrink-0 text-(--accent)" />
             </Link>

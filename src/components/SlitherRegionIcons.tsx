@@ -1,11 +1,11 @@
 /**
- * 슬리더링크 「지역전」 profile icons (rw-*), granted on the server (20271217500000_slither_region_war.sql).
+ * 슬리더링크 「대항전」 profile icons (rw-*), granted on the server (20271217500000_slither_region_war.sql).
  * The site's stone family, like the #1 crowns (CrownIcons) and the 퍼즐 크라임 sets: a round glossy stone with its eyes,
  * the trait planted in its body or in front of it, and for the top tiers a metal bezel and a small crown. The war's
  * identity is in the traits: the dotted 슬리더링크 grid with its loop, a pennant planted on taken land, the nine regions'
  * colours as a patchwork map, and the throne at the centre.
  *
- * rw-badge   「지역전 깃발」 a violet stone with the dotted grid and a gold loop in it, a coral pennant planted in front
+ * rw-badge   「대항전 깃발」 a violet stone with the dotted grid and a gold loop in it, a coral pennant planted in front
  * rw-win     「우승 지역」 a teal stone holding the 3×3 patchwork of the nine regions' colours, silver bezel, a gold-star pennant
  * rw-king    「지역왕」 a gold stone in a gold bezel with a small crown, a violet banner with a gold tile
  * rw-throne  「왕좌의 주인」 a royal violet stone, the map's centre tile glowing gold in it, gold bezel, crown, a sweep of
@@ -31,7 +31,7 @@ const star5 = (cx: number, cy: number, r: number) => {
 };
 
 /** The nine regions' colours (regionWar.ts TEAMS order), for the patchwork. */
-const NINE = ['#ff5b6e', '#3f8cff', '#21c2b5', '#ff8a2b', '#f05aa8', '#ffd23f', '#3fcf6a', '#a77bff', '#cfd8e3'];
+const NINE = ['#ff2e97', '#3d7dff', '#14e1ff', '#ff8414', '#b05cff', '#fff03a', '#9dff1f', '#3dffb4', '#e8edff'];
 const GOLD = '#f6cd45', GOLD_LINE = '#5e3d04';
 
 type MetalKey = 'gold' | 'silver';

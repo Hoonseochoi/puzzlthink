@@ -23,7 +23,7 @@ export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEve
 const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
 /** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
-/** 슬리더링크 지역전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
+/** 슬리더링크 대항전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
 const REGION_WEIGHT: Record<RegionTier, number> = { throne: 850, king: 830, win: 795, badge: 762 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
@@ -68,9 +68,9 @@ const MANSION: Theme = {
   ring: '#e9c46a', accent: '#e9c46a', ink: '#1a1208', label: '#f6e3b0',
 };
 
-/** 슬리더링크 지역전: the map's violet night and the nine regions' colours turning round the stage. */
+/** 슬리더링크 대항전: the map's violet night and the nine regions' colours turning round the stage. */
 const REGION: Theme = {
-  kicker: 'REGION WAR', card: 'from-[#2c2170] via-[#151040] to-[#08061c]', glow: 'rgba(143,124,255,.5)',
+  kicker: 'REGION CLASH', card: 'from-[#2c2170] via-[#151040] to-[#08061c]', glow: 'rgba(143,124,255,.5)',
   rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,91,110,.45) 10deg 13deg, transparent 15deg 22deg, rgba(63,140,255,.45) 24deg 27deg, transparent 29deg 36deg, rgba(255,210,63,.5) 38deg 41deg, transparent 43deg 50deg, rgba(63,207,106,.45) 52deg 55deg, transparent 57deg 64deg)',
   ring: '#8f7cff', accent: '#ffd36b', ink: '#1a0a4a', label: '#e2dcff',
 };

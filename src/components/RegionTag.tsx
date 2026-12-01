@@ -5,7 +5,7 @@ import { useLocale } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
 import { type TeamId, teamName, teamOf, teamShort } from '@/lib/regionWar';
 
-// 슬리더링크 지역전: the region a member picked, shown as a small tag by their nickname (lounge, rankings, the war's own
+// 슬리더링크 대항전: the region a member picked, shown as a small tag by their nickname (lounge, rankings, the war's own
 // screens). Everyone's tag by nickname, fetched once per page load and shared by every tag (region_tags_public: only
 // members who picked a region and show in the hall).
 let tagsPromise: Promise<Map<string, TeamId>> | null = null;

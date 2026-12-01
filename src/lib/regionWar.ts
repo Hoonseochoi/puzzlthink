@@ -1,24 +1,29 @@
-// 슬리더링크 「지역전」: the client side of 20271217500000_slither_region_war.sql. The server decides every capture (rw_on_finish,
+// 슬리더링크 「대항전」 (Region Clash; ids say region war): the client side of 20271217500000_slither_region_war.sql. The server decides every capture (rw_on_finish,
 // after the slither-finish Edge Function's replay); this file only reads the map and starts runs.
 import { getSupabase } from './supabase';
 import type { SlitherRun } from './slitherChallenge';
 
-/** The nine teams, in the order the server sorts them (rw_teams.sort). Colours: one per team on the dark map. */
+/**
+ * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board, spread round the
+ * hue circle and in brightness; never the only cue — every cell, tag and row also carries the team's mark (initial).
+ */
 export const TEAMS = [
-  { id: 'seoul', ko: '서울', en: 'Seoul', short: { ko: '서울', en: 'SEL' }, color: '#ff5b6e' },
-  { id: 'gyeonggi', ko: '경기', en: 'Gyeonggi', short: { ko: '경기', en: 'GG' }, color: '#3f8cff' },
-  { id: 'incheon', ko: '인천', en: 'Incheon', short: { ko: '인천', en: 'ICN' }, color: '#21c2b5' },
-  { id: 'busan', ko: '부산·울산·경남', en: 'Busan·Ulsan·Gyeongnam', short: { ko: '부울경', en: 'BUG' }, color: '#ff8a2b' },
-  { id: 'daegu', ko: '대구·경북', en: 'Daegu·Gyeongbuk', short: { ko: '대경', en: 'DGB' }, color: '#f05aa8' },
-  { id: 'chungcheong', ko: '대전·세종·충청', en: 'Daejeon·Sejong·Chungcheong', short: { ko: '충청', en: 'CC' }, color: '#ffd23f' },
-  { id: 'honam', ko: '광주·전라', en: 'Gwangju·Jeolla', short: { ko: '호남', en: 'HN' }, color: '#3fcf6a' },
-  { id: 'gangwon_jeju', ko: '강원·제주', en: 'Gangwon·Jeju', short: { ko: '강원제주', en: 'GWJ' }, color: '#a77bff' },
-  { id: 'overseas', ko: '해외', en: 'Overseas', short: { ko: '해외', en: 'INTL' }, color: '#cfd8e3' },
+  { id: 'seoul', ko: '서울', en: 'Seoul', short: { ko: '서울', en: 'SEL' }, mark: { ko: '서', en: 'SE' }, color: '#ff2e97' }, // neon pink
+  { id: 'gyeonggi', ko: '경기', en: 'Gyeonggi', short: { ko: '경기', en: 'GG' }, mark: { ko: '경', en: 'GG' }, color: '#3d7dff' }, // cyber blue
+  { id: 'incheon', ko: '인천', en: 'Incheon', short: { ko: '인천', en: 'ICN' }, mark: { ko: '인', en: 'IC' }, color: '#14e1ff' }, // cyan
+  { id: 'busan', ko: '부산·울산·경남', en: 'Busan·Ulsan·Gyeongnam', short: { ko: '부울경', en: 'BUG' }, mark: { ko: '부', en: 'BU' }, color: '#ff8414' }, // orange
+  { id: 'daegu', ko: '대구·경북', en: 'Daegu·Gyeongbuk', short: { ko: '대경', en: 'DGB' }, mark: { ko: '대', en: 'DG' }, color: '#b05cff' }, // purple
+  { id: 'chungcheong', ko: '대전·세종·충청', en: 'Daejeon·Sejong·Chungcheong', short: { ko: '충청', en: 'CC' }, mark: { ko: '충', en: 'CC' }, color: '#fff03a' }, // yellow
+  { id: 'honam', ko: '광주·전라', en: 'Gwangju·Jeolla', short: { ko: '호남', en: 'HN' }, mark: { ko: '호', en: 'HN' }, color: '#9dff1f' }, // lime
+  { id: 'gangwon_jeju', ko: '강원·제주', en: 'Gangwon·Jeju', short: { ko: '강원제주', en: 'GWJ' }, mark: { ko: '강', en: 'GJ' }, color: '#3dffb4' }, // mint
+  { id: 'overseas', ko: '해외', en: 'Overseas', short: { ko: '해외', en: 'INTL' }, mark: { ko: '해', en: 'OS' }, color: '#e8edff' }, // white silver
 ] as const;
 export type TeamId = (typeof TEAMS)[number]['id'];
 export const teamOf = (id: string | null | undefined) => TEAMS.find((t) => t.id === id) ?? null;
 export const teamName = (id: string | null | undefined, locale: string) => { const t = teamOf(id); return t ? (locale === 'en' ? t.en : t.ko) : ''; };
 export const teamShort = (id: string | null | undefined, locale: string) => { const t = teamOf(id); return t ? t.short[locale === 'en' ? 'en' : 'ko'] : ''; };
+/** The team's mark on the map (one letter in Korean, two in English): the cue that doesn't rely on colour. */
+export const teamMark = (id: string | null | undefined, locale: string) => { const t = teamOf(id); return t ? t.mark[locale === 'en' ? 'en' : 'ko'] : ''; };
 
 /** The map: SIZE × SIZE cells, idx = r * SIZE + c; the throne in the middle (rw_settings on the server). */
 export const SIZE = 11;
@@ -32,8 +37,8 @@ export const neighbours = (idx: number) => {
 };
 
 /** One cell as rw_state sends it. */
-export type Cell = { idx: number; owner: TeamId | null; home: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean };
-type CellRow = [number, TeamId | null, TeamId | null, number, number, number | null, string | null, boolean, boolean];
+export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean };
+type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean];
 export type Standing = { team: TeamId; score: number; cells: number; captures: number; members: number };
 export type Mvp = { team: TeamId; name: string | null; n: number; me: boolean };
 export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null };
@@ -67,7 +72,7 @@ async function call<T>(name: string, args: Record<string, unknown> = {}): Promis
 export async function fetchState(): Promise<{ data: RegionState | null; error: string | null }> {
   const { data, error } = await call<Omit<RegionState, 'cells'> & { cells: CellRow[] }>('rw_state');
   if (!data) return { data: null, error };
-  const cells = (data.cells ?? []).map(([idx, owner, home, dots, score, ms, holder, tried, mine]) => ({ idx, owner, home, dots, score, ms, holder, tried, mine }));
+  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine]) => ({ idx, owner, dots, score, ms, holder, tried, mine }));
   return { data: { ...data, cells, teams: data.teams ?? [], mvp: data.mvp ?? [], news: data.news ?? [] }, error: null };
 }
 export const fetchCell = (idx: number) => call<CellLog[]>('rw_cell', { p_idx: idx });
@@ -77,13 +82,12 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 /** My unfinished run of this season (paused or not), to carry on. */
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
-/** The cells my team may try now: its own (a faster record) and those next to its land. Homes have no board. */
+/** The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land. */
 export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   const out = new Set<number>();
   if (!team) return out;
   for (const c of cells) {
-    if (c.home) continue;
-    if (c.owner === team || neighbours(c.idx).some((n) => cells[n]?.owner === team)) out.add(c.idx);
+    if (!c.owner || c.owner === team || neighbours(c.idx).some((n) => cells[n]?.owner === team)) out.add(c.idx);
   }
   return out;
 }

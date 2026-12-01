@@ -1,4 +1,4 @@
--- 슬리더링크 「지역전」 (region war): an 11×11 map of 121 cells, each with its own fixed 슬리더링크 board for the season.
+-- 슬리더링크 「대항전」 (Region Clash; ids rw_* = region war): an 11×11 map of 121 cells, each with its own fixed 슬리더링크 board for the season.
 -- Members pick a region (one of 9 teams); a member's clear of a cell's board, faster than the record that holds it,
 -- takes the cell for their region. A record race, not a head count (87 % of players are in Korea, 82 % in the capital
 -- area), so a small region with fast solvers can hold its ground.
@@ -8,15 +8,14 @@
 --                (the page suggests one from Cloudflare's request.cf; nothing about where they are is stored). Members
 --                only; guests watch. A region can't be changed during a season (from the first pick or the first
 --                attempt of the season); between seasons it can.
---   · board      cell idx = r*11 + c. 본진 (home) cells: one per team on the edge (rw_settings.home_cells), teams
---                shuffled onto them each season. A home is never lost and has no board: it is where a team starts.
+--   · board      cell idx = r*11 + c. Every season starts with all 121 cells empty (no home cells).
 --                The centre (idx 60) is the 왕좌 (throne): the biggest board, worth rw_settings.throne_score (3).
 --                Board size by ring (distance from the centre): rw_settings.ring_dots = 13 (throne), 12, 12 (rings 1-2),
 --                11, 11, 11 (rings 3-5, the edge: the usual 새로운 맵 size). Seeds for 12 and 13 dots come from
 --                rw_seed_pool (seeds that build quickly, scripts/region-war/seed-pool.mjs); 11 dots: random, as today.
---   · attack     only a cell next (up, down, left, right) to one my region holds, or one my region holds (to set a
---                faster record on it). Empty cell: any clear takes it. Held cell: a clear strictly faster than its
---                record takes it (or, on my region's own cell, becomes its record).
+--   · attack     an empty cell: anywhere, the first clear takes it. Another region's cell: only next (up, down, left,
+--                right) to one my region holds, and a clear strictly faster than its record takes it. My region's own
+--                cell: a faster clear becomes its record.
 --   · one try    one run per member per cell per season (the boards are fixed, so a second try is memory, not
 --                solving): the unique index slither_runs (challenge_id, user_id) already holds this. This stands in
 --                for a re-try cooldown.
@@ -30,7 +29,7 @@
 --                (rw_log), results (rw_results) and kings (rw_kings) are kept.
 --   · pieces     none move between players: the rewards are icons.
 -- Icons (go-stone set rw-*, SlitherRegionIcons.tsx):
---   rw-badge   지역전 배지: took (or first claimed) a cell, any season            (granted at the take)
+--   rw-badge   대항전 깃발: took (or first claimed) a cell, any season            (granted at the take)
 --   rw-win     우승 지역 기여자: took a cell for the season's winning region     (at the season's end)
 --   rw-king    지역왕: most cells taken in their region that season               (at the season's end)
 --   rw-throne  왕좌의 주인: held the throne when the season ended                (at the season's end)
@@ -78,8 +77,6 @@ create table if not exists public.rw_settings (
   throne_score smallint not null default 3 check (throne_score between 1 and 20),
   -- board size (dots per side) by ring, from the centre out: [throne, ring 1, ring 2, ring 3, ring 4, ring 5 = edge]
   ring_dots smallint[] not null default '{13,12,12,11,11,11}',
-  -- 본진 cells (r*11 + c), as many as active teams; teams are shuffled onto them each season
-  home_cells smallint[] not null default '{1,5,9,54,98,117,113,88,44}',
   -- sizes whose seeds come from rw_seed_pool (the others get a random seed)
   pool_dots smallint[] not null default '{12,13}'
 );
@@ -99,7 +96,7 @@ create table if not exists public.rw_seasons (
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   created_at timestamptz not null default now(),
-  homes jsonb not null default '{}'::jsonb,   -- team → home cell
+  teams text[] not null default '{}',          -- the season's teams (active rw_teams when it opened)
   finalized_at timestamptz,
   winner text references public.rw_teams(id),
   throne_user uuid references auth.users(id) on delete set null,
@@ -112,7 +109,6 @@ create table if not exists public.rw_cells (
   ring smallint not null,
   dots smallint not null,
   score smallint not null default 1,
-  home text references public.rw_teams(id),   -- a team's 본진: held for good, no board
   challenge_id text unique references public.slither_challenges(id) on delete set null,
   owner text references public.rw_teams(id),
   holder uuid references auth.users(id) on delete set null,
@@ -260,24 +256,18 @@ begin
   return true;
 end $$;
 
-/** Opens a season: cells, homes (teams shuffled onto the home slots) and a board for each playable cell. */
+/** Opens a season: 121 empty cells, each with its own board. */
 create or replace function public.rw_create_season(p_id integer, p_start timestamptz, p_end timestamptz)
 returns void language plpgsql security definer set search_path = public as $$
-declare s public.rw_settings; v_teams text[]; c record; v_seed bigint; v_cid text;
+declare s public.rw_settings; c record; v_seed bigint; v_cid text;
 begin
   select * into s from public.rw_settings where id;
-  select array_agg(t.id order by random()) into v_teams from public.rw_teams t where t.active;
-  if coalesce(array_length(v_teams, 1), 0) <> coalesce(array_length(s.home_cells, 1), 0) then
-    raise exception 'rw_settings.home_cells (%) must have one cell per active team (%)', array_length(s.home_cells, 1), array_length(v_teams, 1);
-  end if;
-  insert into public.rw_seasons (id, starts_at, ends_at, homes)
-  values (p_id, p_start, p_end, (select jsonb_object_agg(v_teams[k], s.home_cells[k]) from generate_subscripts(v_teams, 1) k));
-  insert into public.rw_cells (season, idx, ring, dots, score, home, owner, owned_at)
-  select p_id, g.i, g.ring, s.ring_dots[g.ring + 1], case when g.i = 60 then s.throne_score else 1 end,
-         v_teams[array_position(s.home_cells, g.i::smallint)], v_teams[array_position(s.home_cells, g.i::smallint)],
-         case when array_position(s.home_cells, g.i::smallint) is not null then p_start end
+  insert into public.rw_seasons (id, starts_at, ends_at, teams)
+  values (p_id, p_start, p_end, (select coalesce(array_agg(t.id order by t.sort), '{}') from public.rw_teams t where t.active));
+  insert into public.rw_cells (season, idx, ring, dots, score)
+  select p_id, g.i, g.ring, s.ring_dots[g.ring + 1], case when g.i = 60 then s.throne_score else 1 end
     from (select i, greatest(abs(i / 11 - 5), abs(i % 11 - 5)) as ring from generate_series(0, 120) i) g;
-  for c in select x.idx, x.dots from public.rw_cells x where x.season = p_id and x.home is null order by x.idx loop
+  for c in select x.idx, x.dots from public.rw_cells x where x.season = p_id order by x.idx loop
     v_seed := null;
     if c.dots = any (s.pool_dots) then
       select p.seed into v_seed from public.rw_seed_pool p
@@ -303,13 +293,13 @@ begin
   select p_season, x.team, (row_number() over (order by x.score desc, x.cells desc, x.captures desc, x.last_gain nulls last, x.sort))::int,
          x.score, x.cells, x.captures, x.members
     from (select t.id as team, t.sort,
-                 coalesce((select sum(c.score) from public.rw_cells c where c.season = p_season and c.owner = t.id and c.home is null), 0)::int as score,
-                 (select count(*) from public.rw_cells c where c.season = p_season and c.owner = t.id and c.home is null)::int as cells,
+                 coalesce((select sum(c.score) from public.rw_cells c where c.season = p_season and c.owner = t.id), 0)::int as score,
+                 (select count(*) from public.rw_cells c where c.season = p_season and c.owner = t.id)::int as cells,
                  (select count(*) from public.rw_log l where l.season = p_season and l.team = t.id and l.kind in ('claim', 'capture'))::int as captures,
                  (select max(l.at) from public.rw_log l where l.season = p_season and l.team = t.id and l.kind in ('claim', 'capture')) as last_gain,
                  (select count(*) from public.rw_members m where m.season = p_season and m.team = t.id)::int as members
             from public.rw_teams t
-           where t.id in (select jsonb_object_keys(s.homes))) x
+           where t.id = any (s.teams)) x
   on conflict (season, team) do nothing;
   select r.team into v_winner from public.rw_results r where r.season = p_season and r.place = 1 and r.score > 0;
 
@@ -397,7 +387,7 @@ begin
   return jsonb_build_object('team', p_team, 'season', v_season);
 end $$;
 
-/** Start my one try on a cell: next to my region's land (or my region's own cell), not tried before this season. */
+/** Start my one try on a cell (not tried before this season): an empty cell anywhere, my region's own cell, or another region's cell next to my region's land. */
 create or replace function public.rw_start(p_idx integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_season integer; v_team text; c public.rw_cells; ch public.slither_challenges; s public.rw_seasons; rid uuid;
@@ -409,8 +399,8 @@ begin
   v_team := public.rw_join(auth.uid(), v_season);
   select * into c from public.rw_cells where season = v_season and idx = p_idx for update;
   if not found then raise exception 'not_found'; end if;
-  if c.home is not null or c.challenge_id is null then raise exception 'home'; end if;
-  if c.owner is distinct from v_team and not exists (
+  if c.challenge_id is null then raise exception 'not_found'; end if;
+  if c.owner is not null and c.owner <> v_team and not exists (
        select 1 from public.rw_cells n
         where n.season = v_season and n.owner = v_team
           and (n.idx = c.idx - 11 or n.idx = c.idx + 11 or (n.idx = c.idx - 1 and c.idx % 11 > 0) or (n.idx = c.idx + 1 and c.idx % 11 < 10))) then
@@ -474,19 +464,19 @@ begin
   return jsonb_build_object(
     'season', jsonb_build_object('id', s.id, 'starts_at', s.starts_at, 'ends_at', s.ends_at),
     'now', now(),
-    -- [idx, owner, home, dots, score, holder_ms, holder name, tried by me, held by me]
-    'cells', (select jsonb_agg(jsonb_build_array(c.idx, c.owner, c.home, c.dots, c.score, c.holder_ms, public.rw_name(c.holder),
+    -- [idx, owner, dots, score, holder_ms, holder name, tried by me, held by me]
+    'cells', (select jsonb_agg(jsonb_build_array(c.idx, c.owner, c.dots, c.score, c.holder_ms, public.rw_name(c.holder),
                 v_uid is not null and c.challenge_id is not null and exists (select 1 from public.slither_runs r where r.challenge_id = c.challenge_id and r.user_id = v_uid),
                 v_uid is not null and c.holder = v_uid) order by c.idx)
                 from public.rw_cells c where c.season = v_season),
     'teams', (select jsonb_agg(jsonb_build_object('team', x.id, 'score', x.score, 'cells', x.cells, 'captures', x.captures, 'members', x.members)
                 order by x.score desc, x.cells desc, x.captures desc, x.sort)
                 from (select t.id, t.sort,
-                             coalesce((select sum(c.score) from public.rw_cells c where c.season = v_season and c.owner = t.id and c.home is null), 0)::int as score,
-                             (select count(*) from public.rw_cells c where c.season = v_season and c.owner = t.id and c.home is null)::int as cells,
+                             coalesce((select sum(c.score) from public.rw_cells c where c.season = v_season and c.owner = t.id), 0)::int as score,
+                             (select count(*) from public.rw_cells c where c.season = v_season and c.owner = t.id)::int as cells,
                              (select count(*) from public.rw_log l where l.season = v_season and l.team = t.id and l.kind in ('claim', 'capture'))::int as captures,
                              (select count(*) from public.rw_members m where m.season = v_season and m.team = t.id)::int as members
-                        from public.rw_teams t where t.id in (select jsonb_object_keys(s.homes))) x),
+                        from public.rw_teams t where t.id = any (s.teams)) x),
     -- each region's top three takers this season
     'mvp', (select coalesce(jsonb_agg(jsonb_build_object('team', z.team, 'name', public.rw_name(z.user_id), 'n', z.n, 'me', z.user_id = v_uid) order by z.team, z.rn), '[]'::jsonb)
               from (select y.*, row_number() over (partition by y.team order by y.n desc, y.last_at) as rn
@@ -555,7 +545,7 @@ begin
     if position('  if ok and r.kind = ''new'' and c.published_at is null then' in d) = 0 then raise exception 'unexpected slither_finish_checked (publish): %', d; end if;
     d := replace(d, '(r.kind = ''new'' or took <=', '(r.kind in (''new'', ''region'') or took <=');
     d := replace(d, '  if ok and r.kind = ''new'' and c.published_at is null then',
-      '  -- 지역전: the cell is decided by rw_on_finish (20271217500000_slither_region_war.sql)
+      '  -- 대항전: the cell is decided by rw_on_finish (20271217500000_slither_region_war.sql)
   if r.kind = ''region'' then
     return jsonb_build_object(''ok'', ok, ''ms'', took, ''rank'', null, ''total'', null, ''maps'', null,
       ''flagged'', p_cleared and p_flag is not null, ''flag'', case when p_cleared then p_flag end,

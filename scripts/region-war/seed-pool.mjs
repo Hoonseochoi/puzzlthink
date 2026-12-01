@@ -1,4 +1,4 @@
-// 슬리더링크 지역전: picks the seeds for the big boards (12 and 13 dots) from the same engine the slither-finish Edge
+// 슬리더링크 대항전: picks the seeds for the big boards (12 and 13 dots) from the same engine the slither-finish Edge
 // Function runs, keeping only seeds whose board builds quickly (the browser and the Edge Function both build the board
 // from its seed; a few seeds take seconds at these sizes). Prints SQL values for rw_seed_pool.
 //   node --experimental-strip-types scripts/region-war/seed-pool.mjs 12 400 13 80 > /tmp/pool.sql

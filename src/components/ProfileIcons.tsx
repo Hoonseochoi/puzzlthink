@@ -32,7 +32,7 @@ export type IconRef =
   | { kind: 'tower'; tier: 1 | 3 | 5 } // bt-1 / bt-3 / bt-5: 블록쌓기 「내 블록 탑」 (1, 5, 20 clears)
   | { kind: 'detective'; tier: DetectiveTier } // pc-*: 퍼즐 크라임 EP.1 clear, TRUE END, grades C–S, ranking (DetectiveIcons)
   | { kind: 'mansion'; tier: MansionTier } // pm-*: 퍼즐 크라임 EP.2 「퍼즐 저택」 clear, TRUE END, grades, ranking, bonus badges (MansionIcons)
-  | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 지역전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
+  | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 대항전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
