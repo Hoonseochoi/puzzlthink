@@ -235,7 +235,7 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(side.length === 9 && side.every((k) => k.steps.length === 1), `관계도: nine side lines of one step (S needs ${Math.round(side.length * 0.8)})`);
   ok(judge.after.every(known) && (judge.bonus ?? []).every(known), 'the report opens and its bonus is earned on known things');
   // act 1 can be played to its end: the wound, the evidence that names the stabber, the confession, the call, the coroner
-  ok(['wound', 'son-confess', 'lee-call', 'coroner', 'd-after-death', 'd-stabber'].every((id) => cards.has(id)), 'act 1 plays to the coroner');
+  ok(['wound', 'son-confess', 'lee-call', 'coroner', 'd-two-knives', 'd-glove-pair'].every((id) => cards.has(id)), 'act 1 plays to the coroner');
   // the report stays shut until the evidence has pointed at someone (not open from the front door)
   ok(!judge.after.includes('door') && judge.after.length > 0, 'the report opens only once act 1 evidence points at someone');
 }
