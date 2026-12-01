@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo } from 'react';
-import { type Cell, type TeamId, SIZE, THRONE, cellLabel, isPicture, pictureLoops, rowCol, teamMark, teamName, teamOf } from '@/lib/regionWar';
+import { type Cell, type TeamId, SIZE, THRONE, cellLabel, isPicture, pictureLoops, rowCol, teamName, teamOf } from '@/lib/regionWar';
 
 const U = 10; // one cell, in board units
 const M = 3; // the margin round the cells
@@ -24,7 +24,7 @@ const crown = (x: number, y: number, s: number) =>
 
 /**
  * The 대항전 map drawn as one giant 슬리더링크 board: a dot at every cell corner, and empty cells are just the dark board.
- * A taken cell fills with its region's neon colour and mark; each region's land is ringed by a glowing line, like a
+ * A taken cell fills with its region's neon colour (colour only, no letters on the board); each region's land is ringed by a glowing line, like a
  * 슬리더링크 loop, wherever it meets another region or the empty board. The throne in the middle has its own gold frame.
  * A hidden picture runs under it all (PICTURE: the PUZZLTHINK mark): its cells fill bright and the others dim, whoever
  * takes them, so the mark shows through as the board fills. When all 121 cells are taken, its outline is drawn round
@@ -83,21 +83,18 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         {/* the throne: a gold frame and its crown, glowing faintly even when empty */}
         <rect x={at(tc) + 0.4} y={at(tr) + 0.4} width={U - 0.8} height={U - 0.8} rx="1" fill="#ffd36b" fillOpacity={throneTeam ? 0 : 0.07} stroke="#ffd36b" strokeOpacity=".55" strokeWidth=".45" strokeDasharray="1.2 .8" />
 
-        {/* taken cells: the region's colour, a soft glow under it, and its mark */}
-        <g filter={`url(#rb-soft-${id})`} opacity=".55">
+        {/* taken cells, colour only: a picture cell bright with a soft glow under it, any other cell dark (darker still
+            on the finished board), so the hidden mark reads whatever the colours */}
+        <g filter={`url(#rb-soft-${id})`} opacity=".7">
           {cells.map((cell) => { const t = teamOf(cell.owner); if (!t || !isPicture(cell.idx)) return null; const [r, c] = rowCol(cell.idx); return <rect key={cell.idx} x={at(c) + 1.5} y={at(r) + 1.5} width={U - 3} height={U - 3} fill={t.color} />; })}
         </g>
         {cells.map((cell) => {
           const t = teamOf(cell.owner);
           if (!t) return null;
           const [r, c] = rowCol(cell.idx);
-          return <g key={cell.idx}>
-            <rect x={at(c)} y={at(r)} width={U} height={U} fill={t.color} fillOpacity={isPicture(cell.idx) ? 0.58 : 0.14} />
-            <text x={at(c) + U / 2} y={at(r) + U / 2 + (cell.idx === THRONE ? 2.4 : 1.25)} textAnchor="middle" fontSize={locale === 'en' ? 3 : 3.6} fontWeight="900" fill="#ffffff" fillOpacity={isPicture(cell.idx) ? 0.95 : 0.5}
-              style={{ fontFamily: 'ui-rounded, system-ui, sans-serif' }}>{teamMark(t.id, locale)}</text>
-          </g>;
+          return <rect key={cell.idx} x={at(c)} y={at(r)} width={U} height={U} fill={t.color} fillOpacity={isPicture(cell.idx) ? 0.8 : complete ? 0.05 : 0.11} />;
         })}
-        <path d={crown(at(tc) + U / 2, at(tr) + (throneTeam ? 2.9 : U / 2), throneTeam ? 0.62 : 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke="#ffd36b" strokeWidth=".55" strokeLinejoin="round" opacity=".95" />
+        <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke="#ffd36b" strokeWidth=".55" strokeLinejoin="round" opacity=".95" />
 
         {/* the dots, at every corner of the board */}
         <g fill="#ffffff" fillOpacity=".34">
@@ -105,7 +102,7 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         </g>
 
         {/* each region's land, ringed like a 슬리더링크 loop; my region's ring brighter */}
-        <g filter={`url(#rb-glow-${id})`} strokeLinecap="round" fill="none" opacity={complete ? 0.35 : 1}>
+        <g filter={`url(#rb-glow-${id})`} strokeLinecap="round" fill="none" opacity={complete ? 0.18 : 1}>
           {loops.map(([team, d]) => <path key={team} d={d.join('')} stroke={teamOf(team)?.color} strokeWidth={team === myTeam ? 1.25 : 0.9} />)}
         </g>
         {myTeam && !complete && loops.filter(([team]) => team === myTeam).map(([team, d]) => <path key={`core-${team}`} d={d.join('')} stroke="#ffffff" strokeOpacity=".85" strokeWidth=".38" strokeLinecap="round" fill="none" />)}

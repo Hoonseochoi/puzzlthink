@@ -4,18 +4,20 @@ import { getSupabase } from './supabase';
 import type { SlitherRun } from './slitherChallenge';
 
 /**
- * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board, spread round the
- * hue circle and in brightness; never the only cue — every cell, tag and row also carries the team's mark (initial).
+ * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board; the board shows
+ * colour only, so they were picked within each family (pink, blue, cyan, orange, purple, yellow, lime, mint, silver) for
+ * the widest spread: every pair ≥ 26 CIEDE2000 apart, ≥ 6 under simulated deutan/protan vision (was 18 and 0.8).
+ * Tags, chips and rows elsewhere also carry the team's mark.
  */
 export const TEAMS = [
-  { id: 'seoul', ko: '서울', en: 'Seoul', short: { ko: '서울', en: 'SEL' }, mark: { ko: '서', en: 'SE' }, color: '#ff2e97' }, // neon pink
-  { id: 'gyeonggi', ko: '경기', en: 'Gyeonggi', short: { ko: '경기', en: 'GG' }, mark: { ko: '경', en: 'GG' }, color: '#3d7dff' }, // cyber blue
-  { id: 'incheon', ko: '인천', en: 'Incheon', short: { ko: '인천', en: 'ICN' }, mark: { ko: '인', en: 'IC' }, color: '#14e1ff' }, // cyan
-  { id: 'busan', ko: '부산·울산·경남', en: 'Busan·Ulsan·Gyeongnam', short: { ko: '부울경', en: 'BUG' }, mark: { ko: '부', en: 'BU' }, color: '#ff8414' }, // orange
-  { id: 'daegu', ko: '대구·경북', en: 'Daegu·Gyeongbuk', short: { ko: '대경', en: 'DGB' }, mark: { ko: '대', en: 'DG' }, color: '#b05cff' }, // purple
-  { id: 'chungcheong', ko: '대전·세종·충청', en: 'Daejeon·Sejong·Chungcheong', short: { ko: '충청', en: 'CC' }, mark: { ko: '충', en: 'CC' }, color: '#fff03a' }, // yellow
-  { id: 'honam', ko: '광주·전라', en: 'Gwangju·Jeolla', short: { ko: '호남', en: 'HN' }, mark: { ko: '호', en: 'HN' }, color: '#9dff1f' }, // lime
-  { id: 'gangwon_jeju', ko: '강원·제주', en: 'Gangwon·Jeju', short: { ko: '강원제주', en: 'GWJ' }, mark: { ko: '강', en: 'GJ' }, color: '#3dffb4' }, // mint
+  { id: 'seoul', ko: '서울', en: 'Seoul', short: { ko: '서울', en: 'SEL' }, mark: { ko: '서', en: 'SE' }, color: '#ff1f6b' }, // hot pink
+  { id: 'gyeonggi', ko: '경기', en: 'Gyeonggi', short: { ko: '경기', en: 'GG' }, mark: { ko: '경', en: 'GG' }, color: '#2482ff' }, // cyber blue
+  { id: 'incheon', ko: '인천', en: 'Incheon', short: { ko: '인천', en: 'ICN' }, mark: { ko: '인', en: 'IC' }, color: '#00cdfd' }, // cyan
+  { id: 'busan', ko: '부산·울산·경남', en: 'Busan·Ulsan·Gyeongnam', short: { ko: '부울경', en: 'BUG' }, mark: { ko: '부', en: 'BU' }, color: '#ff7a1f' }, // orange
+  { id: 'daegu', ko: '대구·경북', en: 'Daegu·Gyeongbuk', short: { ko: '대경', en: 'DGB' }, mark: { ko: '대', en: 'DG' }, color: '#e228ff' }, // violet magenta
+  { id: 'chungcheong', ko: '대전·세종·충청', en: 'Daejeon·Sejong·Chungcheong', short: { ko: '충청', en: 'CC' }, mark: { ko: '충', en: 'CC' }, color: '#e6bf00' }, // neon gold
+  { id: 'honam', ko: '광주·전라', en: 'Gwangju·Jeolla', short: { ko: '호남', en: 'HN' }, mark: { ko: '호', en: 'HN' }, color: '#95ff0a' }, // lime
+  { id: 'gangwon_jeju', ko: '강원·제주', en: 'Gangwon·Jeju', short: { ko: '강원제주', en: 'GWJ' }, mark: { ko: '강', en: 'GJ' }, color: '#05e6c3' }, // mint
   { id: 'overseas', ko: '해외', en: 'Overseas', short: { ko: '해외', en: 'INTL' }, mark: { ko: '해', en: 'OS' }, color: '#e8edff' }, // white silver
 ] as const;
 export type TeamId = (typeof TEAMS)[number]['id'];
@@ -83,18 +85,19 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
 /**
- * The hidden picture: the PUZZLTHINK mark (a round face with its two eyes up and to the right) in 11×11 cells, '#' = a
- * picture cell. Whoever takes a cell, a picture cell is filled bright in their colour and any other cell dim, so the mark
- * shows through the regions' colours as the board fills. Public on purpose: it is decoration, never an answer.
+ * The hidden picture: the PUZZLTHINK mark (a round face with its two eyes up and to the right, leaning like the logo's)
+ * in 11×11 cells, '#' = a picture cell. Whoever takes a cell, a picture cell is filled bright in their colour and any
+ * other cell dark, so the mark shows through the regions' colours as the board fills. Public on purpose: it is
+ * decoration, never an answer.
  */
 export const PICTURE = [
   '...#####...',
   '..#######..',
   '.#########.',
-  '######.#.##',
-  '######.#.##',
-  '######.#.##',
-  '###########',
+  '#####.##.##',
+  '#####.##.##',
+  '######.##.#',
+  '######.##.#',
   '###########',
   '.#########.',
   '..#######..',
@@ -104,33 +107,36 @@ export const isPicture = (idx: number) => PICTURE[Math.floor(idx / SIZE)]?.[idx 
 
 /**
  * The picture's outline as closed loops along the board's dots (cell corners as [x, y]), in drawing order — the way a
- * 슬리더링크 answer runs. The picture has no cells touching only at a corner, so every dot on it has two edges.
+ * 슬리더링크 answer runs. Edges run with the picture on their right; where two picture cells touch only at a corner (the
+ * eyes' lean) the walk turns right, so the loops stay apart there.
  */
 export function pictureLoops(): [number, number][][] {
   const pic = (r: number, c: number) => r >= 0 && r < SIZE && c >= 0 && c < SIZE && PICTURE[r][c] === '#';
-  const next = new Map<string, string[]>();
-  const link = (a: [number, number], b: [number, number]) => {
-    const ka = a.join(','), kb = b.join(',');
-    next.set(ka, [...(next.get(ka) ?? []), kb]); next.set(kb, [...(next.get(kb) ?? []), ka]);
-  };
+  const out = new Map<string, [number, number][]>();
+  const add = (a: [number, number], b: [number, number]) => { const k = a.join(','); out.set(k, [...(out.get(k) ?? []), b]); };
   for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
     if (!pic(r, c)) continue;
-    if (!pic(r - 1, c)) link([c, r], [c + 1, r]);
-    if (!pic(r + 1, c)) link([c, r + 1], [c + 1, r + 1]);
-    if (!pic(r, c - 1)) link([c, r], [c, r + 1]);
-    if (!pic(r, c + 1)) link([c + 1, r], [c + 1, r + 1]);
+    if (!pic(r - 1, c)) add([c, r], [c + 1, r]);
+    if (!pic(r, c + 1)) add([c + 1, r], [c + 1, r + 1]);
+    if (!pic(r + 1, c)) add([c + 1, r + 1], [c, r + 1]);
+    if (!pic(r, c - 1)) add([c, r + 1], [c, r]);
   }
-  const seen = new Set<string>(), loops: [number, number][][] = [];
-  for (const start of next.keys()) {
-    if (seen.has(start)) continue;
-    const loop: [number, number][] = [];
-    let at = start, from = '';
-    while (!seen.has(at)) {
-      seen.add(at);
-      loop.push(at.split(',').map(Number) as [number, number]);
-      const step = (next.get(at) ?? []).find((k) => k !== from && !seen.has(k)) ?? '';
-      if (!step) break;
-      from = at; at = step;
+  const used = new Set<string>(), loops: [number, number][][] = [];
+  const edge = (x: number, y: number, p: [number, number]) => `${x},${y}>${p[0]},${p[1]}`;
+  for (const [start, tos] of out) for (const first of tos) {
+    const [sx, sy] = start.split(',').map(Number);
+    if (used.has(edge(sx, sy, first))) continue;
+    used.add(edge(sx, sy, first));
+    const loop: [number, number][] = [[sx, sy]];
+    let ax = sx, ay = sy, [bx, by] = first;
+    while (bx !== sx || by !== sy) {
+      loop.push([bx, by]);
+      const dx = bx - ax, dy = by - ay;
+      const free = (out.get(`${bx},${by}`) ?? []).filter((p) => !used.has(edge(bx, by, p)));
+      const next = ([[-dy, dx], [dx, dy], [dy, -dx]] as const).map(([px, py]) => free.find((p) => p[0] - bx === px && p[1] - by === py)).find(Boolean);
+      if (!next) break;
+      used.add(edge(bx, by, next));
+      ax = bx; ay = by; [bx, by] = next;
     }
     loops.push(loop);
   }

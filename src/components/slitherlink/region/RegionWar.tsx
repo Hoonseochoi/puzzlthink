@@ -175,7 +175,7 @@ export default function RegionWar() {
           ) : (
             <>
               <h1 className="mb-2 flex items-baseline gap-2 text-[22px] font-black leading-tight tracking-tight">
-                <span className="bg-gradient-to-r from-[#ff2e97] via-[#b05cff] to-[#14e1ff] bg-clip-text text-transparent">{t('title')}</span>
+                <span className="bg-gradient-to-r from-[#ff1f6b] via-[#e228ff] to-[#00cdfd] bg-clip-text text-transparent">{t('title')}</span>
               </h1>
               {/* season + the news line */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/55">

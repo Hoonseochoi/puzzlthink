@@ -31,7 +31,7 @@ const star5 = (cx: number, cy: number, r: number) => {
 };
 
 /** The nine regions' colours (regionWar.ts TEAMS order), for the patchwork. */
-const NINE = ['#ff2e97', '#3d7dff', '#14e1ff', '#ff8414', '#b05cff', '#fff03a', '#9dff1f', '#3dffb4', '#e8edff'];
+const NINE = ['#ff1f6b', '#2482ff', '#00cdfd', '#ff7a1f', '#e228ff', '#e6bf00', '#95ff0a', '#05e6c3', '#e8edff'];
 const GOLD = '#f6cd45', GOLD_LINE = '#5e3d04';
 
 type MetalKey = 'gold' | 'silver';
