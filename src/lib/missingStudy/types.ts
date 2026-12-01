@@ -248,7 +248,7 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
   | 'floor' | 'scrap' | 'seadoor';
 /** EP.2's locks and puzzle devices (the ids say where, never what opens them). 'door' is the front door: the first lock
  *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
-export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | 'kitchen-tablet' | 'park-vanity' | `look-${string}`
+export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | 'kitchen-tablet' | 'park-vanity' | 'park-laptop' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox';
 export type LockId = Ep1LockId | Ep2LockId;
