@@ -3,9 +3,10 @@
 // 진술: a suspect's statement sheet, visual-novel style. The witness stands in the room; their lines are listed under
 // them. Pick a line, then hold up one of your cards against it. The server says whether the card contradicts the line
 // (ms_present): if it does, the witness reacts (new face, new words) and the line is broken, sometimes handing over a
-// card or a follow-up line; if not, a brush-off and +10 s.
+// card or a follow-up line; if not, a brush-off and +10 s. EP.2 adds a guide: a three-step walkthrough the first time,
+// a question under the picked line, a line on why a card missed, and a hint button.
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, FileSearch, MessageSquareQuote, X } from 'lucide-react';
+import { ChevronLeft, FileSearch, Lightbulb, MessageSquareQuote, X } from 'lucide-react';
 import type { Clue, Expr, Reaction, StatementView } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { HalfBody, Portrait } from './Cast';
@@ -17,10 +18,12 @@ export type PresentOutcome = { status: 'broken'; react: Reaction; gives?: Clue |
 
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
+  /** EP.2's guide: the walkthrough (shown until seen), and the hint button. */
+  guide?: { first: boolean; onSeen: () => void; onHint: () => void };
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -31,6 +34,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard }: 
   const [at, setAt] = useState(0);
   const [stamp, setStamp] = useState(false);
   const [shake, setShake] = useState(false);
+  const [coach, setCoach] = useState(!!guide?.first);
   const line = sheet.lines.find((l) => l.id === sel);
   // the face: a playing reaction's, else the selected line's, else the first unbroken line's
   const face: Expr = play_?.kind === 'react' ? play_.expr : play_?.kind === 'brush' ? 'smile' : (line?.broken ? line.react?.expr : line?.expr) ?? sheet.lines.find((l) => !l.broken)?.expr ?? 'neutral';
@@ -82,10 +86,12 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard }: 
             <p className="mb-1.5 flex items-center gap-2"><Portrait id={who} expr={face} size={36} /><span className="rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: ch.color }}>{ch.name}</span>
               {play_.kind === 'brush' && <span className="ml-auto text-[11.5px] font-black text-[#ff9a9a]">+10초</span>}</p>
             <p key={at} className={`ms-type min-h-[3.2em] text-[15.5px] font-bold leading-relaxed ${play_.lines[at].startsWith('(') ? 'italic text-[#f3e7d0]/70' : 'text-white'}`}>{play_.lines[at]}</p>
+            {guide && play_.kind === 'brush' && <p className="mt-1.5 rounded-xl bg-[#e0383a]/15 px-2.5 py-1.5 text-[12px] font-bold leading-snug text-[#ffc4c4]">그 카드는 이 말과 부딪치지 않아요. 말 속의 <b>시각 · 장소 · 물건</b> 중 하나가 거짓임을 보여 주는 카드를 찾아보세요.</p>}
             <p className="mt-1 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
           </button>
         ) : <>
-          <p className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-black text-[#f3e7d0]/60"><MessageSquareQuote size={14} />말과 어긋나는 단서를 내밀어 보세요</p>
+          <p className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-black text-[#f3e7d0]/60"><MessageSquareQuote size={14} />말과 어긋나는 단서를 내밀어 보세요
+            {guide && <button type="button" onClick={() => { play('tap'); guide.onHint(); }} className="ms-press ml-auto inline-flex items-center gap-1 rounded-full bg-[#ffe29a]/12 px-2.5 py-1 text-[11.5px] font-black text-[#ffe29a] ring-1 ring-[#ffe29a]/35"><Lightbulb size={12} />힌트</button>}</p>
           <ul className="max-h-[34dvh] space-y-1.5 overflow-y-auto overscroll-contain">
             {sheet.lines.map((l) => {
               const on = sel === l.id;
@@ -96,12 +102,26 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard }: 
               </button></li>;
             })}
           </ul>
+          {guide && line && !line.broken && <p className="ms-fade-up mt-2 px-1 text-center text-[12.5px] font-black text-[#ffd98a]">이 말이 거짓이라면, 무엇이 그걸 증명할까?</p>}
           <button type="button" disabled={!line || line.broken || busy} onClick={() => { setPicking(true); play('open'); }}
             className="ms-press mt-2.5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#b8292c] py-3.5 text-[15px] font-black text-white disabled:opacity-35">
             <FileSearch size={17} />{line && !line.broken ? '이 말에 단서 내밀기' : '진술 한 줄을 고르세요'}
           </button>
         </>}
       </div>
+
+      {coach && guide && <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/75 p-5 backdrop-blur-sm">
+        <div className="ms-zoom-in w-full max-w-[360px] rounded-3xl bg-[#231a14] p-5 ring-1 ring-[#e0a43a]/40">
+          <p className="text-[11px] font-black tracking-[0.24em] text-[#e0a43a]">진술 · 대질 하는 법</p>
+          <ol className="mt-3 space-y-2.5">
+            {[['진술 한 줄을 고른다', '의심스러운 말을 누르세요.'], ['이 말이 거짓이라면?', '시각 · 장소 · 물건 중 무엇이 그 말과 어긋나는지 떠올려요.'], ['증거 카드를 내민다', '맞으면 「모순」! 말이 뒤집히고 새 이야기가 나와요. 틀리면 +10초.']].map(([t, d], i) => (
+              <li key={t} className="flex gap-2.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#e0a43a] text-[12px] font-black text-[#2b2118]">{i + 1}</span>
+                <span><b className="block text-[14px] font-black text-white">{t}</b><span className="text-[12.5px] font-bold leading-snug text-[#f3e7d0]/70">{d}</span></span></li>))}
+          </ol>
+          <p className="mt-3 rounded-xl bg-white/[.06] px-3 py-2 text-[12px] font-bold leading-snug text-[#f3e7d0]/70">맞설 카드가 아직 없으면 방을 더 살펴보세요. 목표 줄과 💡 힌트가 어디를 볼지 알려 줘요.</p>
+          <button type="button" onClick={() => { play('tap'); setCoach(false); guide.onSeen(); }} className="ms-press mt-4 w-full rounded-2xl bg-[#e0a43a] py-3 text-[14.5px] font-black text-[#2b2118]">알겠어요</button>
+        </div>
+      </div>}
 
       {picking && line && <div className="fixed inset-0 z-[95] flex flex-col bg-black/85 backdrop-blur-sm" onClick={() => setPicking(false)}>
         <div className="ms-sheet mt-auto max-h-[82dvh] w-full overflow-y-auto rounded-t-[28px] bg-[#231a14] p-3 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>

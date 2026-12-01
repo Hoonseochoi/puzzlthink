@@ -331,7 +331,10 @@ export type Ending = { id: EndingId; title: string; sub: string; scenes: EndingS
    *  bonus was not earned. Left out: the bonus plays last (EP.1). */
   bonusAt?: number; nobonus?: EndingScene;
   /** EP.2: the 사건 해설 after the ending, page by page (the same for every ending but the last page's last line). */
-  explain?: { bg: EndingScene['bg']; title: string; lines: string[] }[] };
+  explain?: { bg: EndingScene['bg']; title: string; lines: string[] }[];
+  /** EP.2: for an ending short of TRUE, a line on what the report missed (a direction, never a name or the answer).
+   *  The explain pages come only with TRUE, or once the member has reached TRUE. */
+  missed?: string };
 
 /** EP.2's 관계도: a line between two people (or a person and someone outside the case) as far as this run has got.
  *  Case lines (solid) are renamed as the case goes on; side lines (dotted) are the side stories, 7 of 9 for S. */

@@ -7,6 +7,7 @@ import { Fragment, useRef, useState } from 'react';
 import { BookOpen, Check, RotateCcw } from 'lucide-react';
 import type { Episode2, LockSpec, Reveal, SceneThing } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
+import { CAST2 } from '@/lib/missingStudy/cast2';
 import { Padlock, type LockFeedback } from '../missingStudy/Locks';
 import { type CipherSetting, decodeHangul, settingCode } from '@/lib/missingStudy/hangulCipher';
 import { type GyulCard, isHap } from '@/lib/gyulhap';
@@ -30,16 +31,23 @@ function Note({ state, wrong }: { state: LockFeedback; wrong: string }) {
 }
 
 // ── The phone box ───────────────────────────────────────────────────────────────────────────────────────────────────
+// Meant to be worked out, not guessed: each door's picture is its owner's thing, and every owner's job is on the chip
+// (from the cast), so act 1 settles it. A wrong try costs time on the server; after two, the hint is pointed to.
+const OWNER_ROLE: Record<string, string> = { me: '탐정 (나)' };
+const roleOf = (id: string) => OWNER_ROLE[id] ?? (CAST2 as Record<string, { role: string } | undefined>)[id]?.role ?? '';
+
 export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep: Episode2; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
   const [pick, setPick] = useState<Record<number, string>>({});
   const [open, setOpen] = useState<number | null>(null);
   const [state, setState] = useState<LockFeedback>('idle');
+  const [misses, setMisses] = useState(0);
   const full = ep.phonebox.every((d) => pick[d.slot]);
+  const penalty = Math.round((spec.wrongMs ?? 30000) / 1000);
   const send = async () => {
     setState('busy');
     const r = await onSubmit(ep.phonebox.map((d) => pick[d.slot]).join(' '));
     setState(r);
-    if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); window.setTimeout(() => setState('idle'), 1100); }
+    if (r === 'wrong') { setMisses((n) => n + 1); play('wrong'); buzz([60, 40, 60]); window.setTimeout(() => setState('idle'), 1100); }
     if (r === 'open') { play('unlock'); buzz([20, 40, 80]); }
     if (r === 'slow') window.setTimeout(() => setState('idle'), 900);
   };
@@ -47,6 +55,8 @@ export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep
     <div className="flex flex-col items-center gap-3">
       <Padlock state={state} small />
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <p className="w-full max-w-[360px] rounded-xl bg-white/[.06] px-3 py-2 text-center text-[11.5px] font-bold leading-snug text-white/65 ring-1 ring-white/10">
+        칸 문의 그림은 <b className="text-white">그 칸 주인의 물건</b>이에요. 사람마다 하는 일을 보고 짝지어 보세요.<br />찍지 않아도 지금 알 수 있어요 · 틀리면 <b className="text-[#ff9a9a]">+{penalty}초</b></p>
       <div className={`grid w-full max-w-[360px] grid-cols-3 gap-2 ${state === 'wrong' ? 'ms-shake' : ''}`}>
         {ep.phonebox.map((d) => {
           const who = ep.owners.find((o) => o.id === pick[d.slot]);
@@ -66,7 +76,8 @@ export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep
         <div className="mt-2 flex flex-wrap gap-1.5">{ep.owners.map((o) => {
           const used = Object.entries(pick).some(([k, v]) => v === o.id && Number(k) !== open);
           return <button key={o.id} type="button" onClick={() => { play('tap'); setPick((p) => ({ ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== o.id)), [open]: o.id })); setOpen(null); }}
-            className={`rounded-full px-3 py-1.5 text-[12.5px] font-black ring-1 ${pick[open] === o.id ? 'bg-[#d4b06a] text-[#1d160f] ring-[#d4b06a]' : used ? 'bg-white/5 text-white/35 ring-white/10' : 'bg-white/10 text-white ring-white/15'}`}>{o.label}</button>;
+            className={`flex flex-col items-start rounded-xl px-3 py-1.5 text-left ring-1 ${pick[open] === o.id ? 'bg-[#d4b06a] text-[#1d160f] ring-[#d4b06a]' : used ? 'bg-white/5 text-white/35 ring-white/10' : 'bg-white/10 text-white ring-white/15'}`}>
+            <span className="text-[12.5px] font-black leading-tight">{o.label}</span>{roleOf(o.id) && <span className="text-[10px] font-bold leading-tight opacity-70">{roleOf(o.id)}</span>}</button>;
         })}</div>
       </div>}
       <div className="flex items-center gap-2">
@@ -74,7 +85,8 @@ export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep
         <button type="button" onClick={() => setPick({})} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />다시</button>
         <button type="button" disabled={!full || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />열기</button>
       </div>
-      <Note state={state} wrong="딸깍… 열리지 않는다. 주인이 틀린 칸이 있다." />
+      <Note state={state} wrong={`딸깍… 열리지 않는다. 주인이 틀린 칸이 있다. (+${penalty}초)`} />
+      {misses >= 2 && state === 'idle' && <p className="ms-fade-up max-w-[360px] text-center text-[11.5px] font-bold leading-snug text-[#ffe29a]/85">막혔다면 위의 💡 힌트를 열어 보세요. 1단계는 어떻게 보는지만 알려 줘요.</p>}
     </div>
   );
 }
