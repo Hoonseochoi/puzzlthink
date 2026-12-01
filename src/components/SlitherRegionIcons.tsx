@@ -5,8 +5,10 @@
  * identity is in the traits: the dotted 슬리더링크 grid with its loop, a pennant planted on taken land, the nine regions'
  * colours as a patchwork map, and the throne at the centre.
  *
+ * rw-join    「대항전 참가」 a slate-blue stone with the dotted grid in it, a small piece of the neon board (four tiles) in front
  * rw-badge   「대항전 깃발」 a violet stone with the dotted grid and a gold loop in it, a coral pennant planted in front
- * rw-win     「우승 지역」 a teal stone holding the 3×3 patchwork of the nine regions' colours, silver bezel, a gold-star pennant
+ * rw-win     「우승 지역」 a night-violet stone with the nine regions' neon mosaic in it, framed below by a gold laurel (two
+ *            branches, no ribbon, no disc), and a big neon victory banner with a gold star planted on top, gold glow
  * rw-king    「지역왕」 a gold stone in a gold bezel with a small crown, a violet banner with a gold tile
  * rw-throne  「왕좌의 주인」 a royal violet stone, the map's centre tile glowing gold in it, gold bezel, crown, a sweep of
  *            light and a small gold throne in front
@@ -14,8 +16,8 @@
  */
 import type { ReactNode } from 'react';
 
-export type RegionTier = 'badge' | 'win' | 'king' | 'throne';
-export const REGION_TIERS: RegionTier[] = ['badge', 'win', 'king', 'throne'];
+export type RegionTier = 'join' | 'badge' | 'win' | 'king' | 'throne';
+export const REGION_TIERS: RegionTier[] = ['join', 'badge', 'win', 'king', 'throne'];
 export const isRegionTier = (s: string): s is RegionTier => (REGION_TIERS as string[]).includes(s);
 /** The Icons message key of a tier's name. */
 export const regionNameKey = (tier: RegionTier) => `region_${tier}`;
@@ -40,7 +42,7 @@ const METALS: Record<MetalKey, { c: [string, string, string, string]; line: stri
   silver: { c: ['#ffffff', '#d5dce8', '#6d788b', '#f1f5fb'], line: '#353d4c' },
 };
 
-type Look = { body: [string, string, string]; glow?: string; metal?: MetalKey; crown?: boolean; sweep?: boolean; pat?: () => ReactNode; prop?: () => ReactNode };
+type Look = { body: [string, string, string]; glow?: string; metal?: MetalKey; crown?: boolean; sweep?: boolean; pat?: () => ReactNode; prop?: (id: string) => ReactNode };
 
 /** A pennant planted in the ground: pole, a swallow-tail flag, a ball on top. */
 function Pennant({ x, y, h = 30, fill, line, mark }: { x: number; y: number; h?: number; fill: string; line: string; mark?: ReactNode }) {
@@ -58,7 +60,31 @@ function Pennant({ x, y, h = 30, fill, line, mark }: { x: number; y: number; h?:
 /** The 슬리더링크 grid: its dots, and a closed loop along them. */
 const DOTS = () => <g fill="#ffffff" opacity=".55">{Array.from({ length: 64 }, (_, i) => <circle key={i} cx={17 + (i % 8) * 9.5} cy={24 + Math.floor(i / 8) * 9.5} r="1.1" />)}</g>;
 
+/** Two laurel branches round the lower body (the winners' frame: leaves only, never a ribbon or a disc). */
+function Laurel() {
+  const leaves: ReactNode[] = [];
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 7; k++) {
+      const deg = 90 + side * (26 + k * 15); // from the bottom up each side
+      const [x, y] = pol(deg, 40);
+      const rot = deg + side * 62;
+      leaves.push(<ellipse key={`${side}-${k}`} cx={x} cy={y} rx="4.2" ry="1.9" transform={`rotate(${f1(rot)} ${x} ${y})`} fill={k % 2 ? '#ffe58a' : GOLD} stroke={GOLD_LINE} strokeWidth=".8" />);
+    }
+    const [sx, sy] = pol(90 + side * 18, 40), [ex, ey] = pol(90 + side * 122, 40);
+    leaves.unshift(<path key={`stem${side}`} d={`M${sx} ${sy}A40 40 0 0 ${side > 0 ? 0 : 1} ${ex} ${ey}`} fill="none" stroke={GOLD_LINE} strokeWidth="1.3" />);
+  }
+  return <g>{leaves}</g>;
+}
+
 const LOOKS: Record<RegionTier, Look> = {
+  join: {
+    body: ['#d6deff', '#5a68b8', '#1b2150'],
+    pat: () => <DOTS />,
+    prop: () => <g transform="translate(64 68) rotate(-10)">
+      <rect x="-1.5" y="-1.5" width="25" height="25" rx="3.5" fill="#0d0b1c" stroke="#8f7cff" strokeWidth="1.2" />
+      {['#ff1f6b', '#00cdfd', '#95ff0a', '#e6bf00'].map((c, i) => <rect key={i} x={1 + (i % 2) * 10.5} y={1 + Math.floor(i / 2) * 10.5} width="9" height="9" rx="1.8" fill={c} />)}
+    </g>,
+  },
   badge: {
     body: ['#d2c9ff', '#6a56d8', '#211862'], glow: '#9a8cff',
     pat: () => <g>
@@ -68,11 +94,19 @@ const LOOKS: Record<RegionTier, Look> = {
     prop: () => <Pennant x={72} y={92} h={30} fill="#ff6b5a" line="#5a1810" />,
   },
   win: {
-    body: ['#c4f5ea', '#1f9c8a', '#093c36'], glow: '#7ff0d6', metal: 'silver',
-    pat: () => <g opacity=".62">
+    body: ['#dccfff', '#4b2fa8', '#150a3a'], glow: '#ffd36b',
+    pat: () => <g opacity=".55">
       {NINE.map((c, i) => <rect key={i} x={24 + (i % 3) * 17.5} y={30 + Math.floor(i / 3) * 17.5} width="16" height="16" rx="2.6" fill={c} />)}
     </g>,
-    prop: () => <Pennant x={73} y={93} h={31} fill="#2b3b8f" line="#0e1640" mark={<path d={star5(81.5, 70.8, 4.4)} fill={GOLD} stroke={GOLD_LINE} strokeWidth=".6" />} />,
+    prop: (id) => <g>
+      <Laurel />
+      {/* the victory banner, planted on top of the stone */}
+      <rect x="66" y="6" width="2.6" height="30" rx="1.1" fill={GOLD} stroke={GOLD_LINE} strokeWidth=".9" />
+      <circle cx="67.3" cy="5.2" r="2.6" fill="#fff6d6" stroke={GOLD_LINE} strokeWidth=".9" />
+      <defs><linearGradient id={`rwf-${id}`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#ff1f6b" /><stop offset=".5" stopColor="#e228ff" /><stop offset="1" stopColor="#00cdfd" /></linearGradient></defs>
+      <path d="M68.6 8 Q78 5 86 9 Q92 12 96 10 L92 18 L96 26 Q90 28 84 25 Q76 21 68.6 24Z" fill={`url(#rwf-${id})`} stroke="#2a0d3d" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d={star5(80, 16.4, 4.6)} fill={GOLD} stroke={GOLD_LINE} strokeWidth=".7" />
+    </g>,
   },
   king: {
     body: ['#fff3c0', '#f2c53d', '#9c6a08'], glow: '#ffd36b', metal: 'gold', crown: true,
@@ -150,8 +184,9 @@ export function RegionStone({ id, name, size, tier }: { id: string; name: string
         <path d={CROWN} fill={m} stroke={metal.line} strokeWidth="1.4" strokeLinejoin="round" />
         {[pol(-114, 47), pol(-90, 50), pol(-66, 47)].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i === 1 ? 2.4 : 1.8} fill={i === 1 ? (tier === 'throne' ? '#9fe6ff' : '#b8292c') : m} stroke={metal.line} strokeWidth=".9" />)}
       </>}
-      {k.prop?.()}
+      {k.prop?.(id)}
       {(tier === 'throne' || tier === 'king') && <><path d={spark(88, 24, 5)} fill="#ffffff" /><path d={spark(12, 36, 3.4)} fill="#ffffff" opacity=".9" /></>}
+      {tier === 'win' && <><path d={spark(14, 30, 4.2)} fill="#ffffff" /><path d={spark(24, 14, 2.8)} fill="#ffffff" opacity=".85" /></>}
     </svg>
   );
 }

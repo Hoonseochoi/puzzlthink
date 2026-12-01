@@ -153,7 +153,7 @@ export default function RegionPlay({ run, restore, onExit }: {
     <div>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className={KICKER}>{t('playKicker', { cell: cellLabel(run.idx), size: `${run.dots - 1}×${run.dots - 1}` })}</p>
+          <p className={KICKER}>{t(run.retry ? 'playKickerRetake' : 'playKicker', { cell: cellLabel(run.idx), size: `${run.dots - 1}×${run.dots - 1}` })}</p>
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-white/65">
             <span className="flex items-center gap-1"><Clock3 size={13} />{formatClock(elapsed)}</span>
             {target !== null

@@ -279,7 +279,7 @@ export default function IconCollection() {
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#8f7cff]/25 blur-3xl" />
           <h2 className="relative flex items-center gap-2 text-lg font-black"><MapIcon size={18} className="text-[#b3a6ff]" />{t('regionTitle')}</h2>
           <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#e2dcff]">{t('regionRule')}</p>
-          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
             {REGION_TIERS.map((tier) => {
               const icon = `rw-${tier}`;
               const mine = owned.has(icon);

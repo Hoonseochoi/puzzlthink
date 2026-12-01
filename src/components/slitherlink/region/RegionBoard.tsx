@@ -32,7 +32,7 @@ const TileStone = memo(function TileStone({ name, stone }: { name: string | null
  * the gaps. Only my region's land is ringed, by a glowing line along the dots like a 슬리더링크 loop. The throne in the
  * middle keeps its gold frame and crown. With `icons`, each taken tile carries its holder's stone, a little smaller than the
  * tile so the region's colour rings it and still reads first ("neon board, go stones"). When all 121 cells are taken a
- * small 「판 완성!」 note shows under the board.
+ * small 「판 완성!」 note shows under the board. A cell I lost and may retake on a new board has a gold dashed rim.
  * Taps land on a grid of buttons laid over the drawing (one per cell, with its name for screen readers).
  */
 export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons }: {
@@ -116,9 +116,10 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           const [r, c] = rowCol(cell.idx);
           const x = at(c), y = at(r);
           return <g key={`m-${cell.idx}`}>
+            {cell.retry && <rect x={x + 1.2} y={y + 1.2} width={U - 2.4} height={U - 2.4} rx="1.2" fill="none" stroke="#ffd36b" strokeWidth=".75" strokeDasharray="1.3 .6" filter={`url(#rb-glow-${id})`} />}
             {open.has(cell.idx) && cell.owner && cell.owner !== myTeam && !cell.tried && <rect x={x + 1.45} y={y + 1.45} width={U - 2.9} height={U - 2.9} rx="1" fill="none" stroke="#0b0b12" strokeOpacity=".75" strokeWidth=".55" strokeDasharray="1 .7" />}
             {cell.mine && <path d={`M${x + U - 2.4} ${y + 1.5}l.45 1 1 .45 -1 .45 -.45 1 -.45 -1 -1 -.45 1 -.45z`} fill="#ffffff" stroke="#0b0b12" strokeWidth=".25" />}
-            {cell.tried && !cell.mine && <path d={`M${x + U - 3} ${y + U - 3}l1.2 1.2m0 -1.2l-1.2 1.2`} stroke="#0b0b12" strokeOpacity=".65" strokeWidth=".45" strokeLinecap="round" />}
+            {cell.tried && !cell.mine && !cell.retry && <path d={`M${x + U - 3} ${y + U - 3}l1.2 1.2m0 -1.2l-1.2 1.2`} stroke="#0b0b12" strokeOpacity=".65" strokeWidth=".45" strokeLinecap="round" />}
           </g>;
         })}
 
@@ -136,7 +137,7 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         {cells.map((cell) => {
           const t = teamOf(cell.owner);
           return <button key={cell.idx} type="button" onClick={() => onPick(cell.idx)} aria-pressed={sel === cell.idx}
-            data-open={open.has(cell.idx) && !cell.tried ? '' : undefined}
+            data-open={open.has(cell.idx) && (!cell.tried || cell.retry) ? '' : undefined}
             aria-label={`${cellLabel(cell.idx)} ${t ? teamName(t.id, locale) : emptyLabel}`}
             className="aspect-square rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-white/80" />;
         })}

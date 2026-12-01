@@ -63,7 +63,7 @@ begin
   if (select stone from public.stone_choices where user_id = (select id from t_users where k = 'a')) <> 'rw-badge' then raise exception 'badge not equipped over no choice'; end if;
   insert into t_ok (what) values ('empty cell anywhere, not adjacent, claim, one try, badge');
 
-  -- 부산 next to it (set by hand), a slower clear, then a faster one
+  -- 부산 next to it (set by hand), a slower clear, then a faster one: 'a' loses the cell and earns a retake
   update public.rw_cells set owner = 'busan' where season = v_season and idx = nb;
   perform pg_temp.as_user('b'); perform public.rw_set_team('busan');
   perform pg_temp.as_user('e'); perform public.rw_set_team('busan');
@@ -72,19 +72,53 @@ begin
   r := pg_temp.play('e', n, interval '2 minutes');
   if r -> 'region' ->> 'result' <> 'capture' or r -> 'region' ->> 'prev_team' <> 'seoul' then raise exception 'capture: %', r; end if;
   if (select owner from public.rw_cells where season = v_season and idx = n) <> 'busan' then raise exception 'not taken'; end if;
-  insert into t_ok (what) values ('too slow, capture');
+  if (select count(*) from public.rw_retries where user_id = (select id from t_users where k = 'a') and idx = n and used_at is null) <> 1 then raise exception 'no retake for the loser'; end if;
+  if exists (select 1 from public.rw_retries where user_id = (select id from t_users where k = 'b')) then raise exception 'a slow try earned a retake'; end if;
+  insert into t_ok (what) values ('too slow, capture, the loser earns one retake');
 
-  -- back to 서울 (next to its land, set by hand), then a 서울 member's faster record on its own cell, a slower one
+  -- back to 서울 (next to its land, set by hand): 'e' loses it and earns a retake
   perform pg_temp.as_user('c'); perform public.rw_set_team('seoul');
   perform pg_temp.expect_error(format('select public.rw_start(%s)', n), 'not_adjacent');
   update public.rw_cells set owner = 'seoul' where season = v_season and idx = n + 11;
   r := pg_temp.play('c', n, interval '90 seconds');
   if r -> 'region' ->> 'result' <> 'capture' then raise exception 'recapture: %', r; end if;
+  insert into t_ok (what) values ('recapture needs adjacency');
+
+  -- e's retake: a new board of the same size, its own; 70 s takes the cell back; then e has no retake left
+  perform pg_temp.as_user('e');
+  if not ((public.rw_state() -> 'cells' -> n ->> 8)::boolean) then raise exception 'state: no retake shown'; end if;
+  if not exists (select 1 from jsonb_array_elements(public.rw_state() -> 'news') x where (x ->> 'prev_me')::boolean and (x ->> 'idx')::int = n) then raise exception 'news: no prev_me'; end if;
+  r := public.rw_start(n);
+  if not (r ->> 'retry')::boolean or r ->> 'challenge' = (select challenge_id from public.rw_cells where season = v_season and idx = n)
+     or (r ->> 'dots')::int <> (select dots from public.rw_cells where season = v_season and idx = n) then raise exception 'retake start: %', r; end if;
+  if (public.rw_my_run() ->> 'idx')::int <> n or not (public.rw_my_run() ->> 'retry')::boolean then raise exception 'retake my run: %', public.rw_my_run(); end if;
+  update public.slither_runs set started_at = now() - interval '70 seconds' where id = (r ->> 'run')::uuid;
+  r := public.slither_finish_checked((r ->> 'run')::uuid, (select id from t_users where k = 'e'), true, 0, null, 3, 20);
+  if r -> 'region' ->> 'result' <> 'capture' or not (r -> 'region' ->> 'retry')::boolean then raise exception 'retake capture: %', r; end if;
+  if not (select holder_retry from public.rw_cells where season = v_season and idx = n) or not (select retry from public.rw_log order by id desc limit 1) then raise exception 'retake not noted'; end if;
+  perform pg_temp.expect_error(format('select public.rw_start(%s)', n), 'tried');
+  -- a's retake (from e's first take): slower than the record, so nothing changes; then a has none left
+  perform pg_temp.as_user('a');
+  r := public.rw_start(n);
+  if not (r ->> 'retry')::boolean then raise exception 'a retake: %', r; end if;
+  update public.slither_runs set started_at = now() - interval '10 minutes' where id = (r ->> 'run')::uuid;
+  r := public.slither_finish_checked((r ->> 'run')::uuid, (select id from t_users where k = 'a'), true, 0, null, 3, 20);
+  if r -> 'region' ->> 'result' <> 'too_slow' or (select owner from public.rw_cells where season = v_season and idx = n) <> 'busan' then raise exception 'slow retake: %', r; end if;
+  perform pg_temp.expect_error(format('select public.rw_start(%s)', n), 'tried');
+  insert into t_ok (what) values ('retake: own board, no adjacency, takes it back, noted, once; a slow retake changes nothing');
+
+  -- f (서울) takes it from e again: e earns another retake; then c's retake while 서울 holds it is a record (no retake for f)
   perform pg_temp.as_user('f'); perform public.rw_set_team('seoul');
-  r := pg_temp.play('f', n, interval '80 seconds');
-  if r -> 'region' ->> 'result' <> 'defend' then raise exception 'defend: %', r; end if;
-  if exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'f') and icon = 'rw-badge') then raise exception 'defend gave a badge'; end if;
-  insert into t_ok (what) values ('recapture needs adjacency, defend (no badge)');
+  r := pg_temp.play('f', n, interval '60 seconds');
+  if r -> 'region' ->> 'result' <> 'capture' then raise exception 'f capture: %', r; end if;
+  if (select count(*) from public.rw_retries where user_id = (select id from t_users where k = 'e') and idx = n and used_at is null) <> 1 then raise exception 'second loss, no new retake'; end if;
+  perform pg_temp.as_user('c');
+  r := public.rw_start(n);
+  update public.slither_runs set started_at = now() - interval '50 seconds' where id = (r ->> 'run')::uuid;
+  r := public.slither_finish_checked((r ->> 'run')::uuid, (select id from t_users where k = 'c'), true, 0, null, 3, 20);
+  if r -> 'region' ->> 'result' <> 'defend' or not (r -> 'region' ->> 'retry')::boolean then raise exception 'retake defend: %', r; end if;
+  if exists (select 1 from public.rw_retries where user_id = (select id from t_users where k = 'f')) then raise exception 'a teammate''s record gave a retake'; end if;
+  insert into t_ok (what) values ('another loss, another retake; a retake on our own cell is a record');
 
   -- flagged clear, a hint
   perform pg_temp.as_user('g'); perform public.rw_set_team('busan');
@@ -111,8 +145,8 @@ begin
   if jsonb_array_length(r -> 'cells') <> 121 or jsonb_array_length(r -> 'teams') <> 9 or r -> 'me' ->> 'team' <> 'seoul' then raise exception 'state: %', r -> 'me'; end if;
   if (r -> 'teams' -> 0 ->> 'team') <> 'seoul' or (r -> 'teams' -> 0 ->> 'score')::int <> 5 then raise exception 'standings: %', r -> 'teams'; end if;
   if jsonb_array_length(r -> 'news') < 5 then raise exception 'news: %', r -> 'news'; end if;
-  if (select count(*) from jsonb_array_elements(r -> 'mvp') x where x ->> 'team' = 'seoul') <> 2 then raise exception 'mvp: %', r -> 'mvp'; end if;
-  if jsonb_array_length(public.rw_cell(n)) <> 4 then raise exception 'cell log: %', public.rw_cell(n); end if;
+  if (select count(*) from jsonb_array_elements(r -> 'mvp') x where x ->> 'team' = 'seoul') <> 3 then raise exception 'mvp: %', r -> 'mvp'; end if;
+  if jsonb_array_length(public.rw_cell(n)) <> 6 then raise exception 'cell log: %', public.rw_cell(n); end if;
   perform pg_temp.as_user('');
   r := public.rw_state();
   if (r -> 'me' ->> 'signed_in')::boolean then raise exception 'guest state'; end if;
@@ -147,17 +181,20 @@ begin
     raise exception 'results: %', (select json_agg(r) from public.rw_results r where r.season = v_season); end if;
   if (select user_id from public.rw_kings where season = v_season and team = 'seoul') <> a
      or (select user_id from public.rw_kings where season = v_season and team = 'busan') <> (select id from t_users where k = 'e') then raise exception 'kings'; end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = a) <> array['rw-badge', 'rw-king', 'rw-throne', 'rw-win'] then raise exception 'a icons: %', (select array_agg(icon) from public.profile_icons where user_id = a); end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = a) <> array['rw-badge', 'rw-join', 'rw-king', 'rw-throne', 'rw-win'] then raise exception 'a icons: %', (select array_agg(icon) from public.profile_icons where user_id = a); end if;
   if public.effective_stone(a) <> 'rw-throne' then raise exception 'a wears %', public.effective_stone(a); end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'c')) <> array['rw-badge', 'rw-win'] then raise exception 'c icons'; end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'e')) <> array['rw-badge', 'rw-king'] then raise exception 'e icons'; end if;
-  if exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'f')) then raise exception 'f (defend only) got an icon'; end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'c')) <> array['rw-badge', 'rw-join', 'rw-win'] then raise exception 'c icons'; end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'e')) <> array['rw-badge', 'rw-join', 'rw-king'] then raise exception 'e icons'; end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'f')) <> array['rw-badge', 'rw-join', 'rw-win'] then raise exception 'f icons'; end if;
+  -- played but never took a cell: the join icon; in the winning region that also earns rw-win
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'b')) <> array['rw-join'] then raise exception 'b icons'; end if;
+  if exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'h') and icon in ('rw-join', 'rw-win')) then raise exception 'h (never played) got a player icon'; end if;
   perform public.rw_finalize(v_season);
   if (select count(*) from public.rw_kings where season = v_season) <> 2 then raise exception 'finalize twice'; end if;
   if jsonb_array_length(public.rw_history(5)) <> 1 then raise exception 'history: %', public.rw_history(5); end if;
   perform pg_temp.as_user('a');
   perform pg_temp.expect_error('select public.rw_start(61)', 'season_over');
-  insert into t_ok (what) values ('season end: results, kings, win, throne, icons, once, history, no more starts');
+  insert into t_ok (what) values ('season end: results, kings, win (every player of the winning region), join, throne, icons, once, history, no more starts');
 end $$;
 
 -- a new season: 121 empty cells, each with a board, pool seeds for 12 and 13 dots
@@ -179,6 +216,8 @@ begin
   if has_function_privilege('anon', 'public.rw_on_finish(uuid,text,uuid,boolean,integer,integer)', 'execute')
      or has_function_privilege('authenticated', 'public.rw_finalize(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.rw_grant(uuid,text)', 'execute')
+     or has_function_privilege('authenticated', 'public.rw_new_seed(smallint,integer)', 'execute')
+     or has_table_privilege('authenticated', 'public.rw_retries', 'select')
      or has_function_privilege('anon', 'public.rw_start(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.slither_finish_checked(uuid,uuid,boolean,integer,text,integer,integer)', 'execute')
      or not has_function_privilege('anon', 'public.rw_state()', 'execute')

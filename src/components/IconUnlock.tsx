@@ -24,7 +24,7 @@ const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 
 /** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
 /** 슬리더링크 대항전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
-const REGION_WEIGHT: Record<RegionTier, number> = { throne: 850, king: 830, win: 795, badge: 762 };
+const REGION_WEIGHT: Record<RegionTier, number> = { throne: 850, king: 830, win: 795, badge: 762, join: 758 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {

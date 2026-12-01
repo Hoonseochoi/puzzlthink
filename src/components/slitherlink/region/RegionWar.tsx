@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
+import { ChevronRight, RotateCcw, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -154,8 +154,9 @@ export default function RegionWar() {
   const newsLine = (n: News) => {
     const name = n.name ?? t('hiddenName');
     const team = teamName(n.team, locale);
-    if (n.kind === 'capture') return t('newsCapture', { team, name, cell: cellLabel(n.idx), prev: teamName(n.prev_team, locale), gap: gapText((n.prev_ms ?? n.ms) - n.ms, locale) });
-    if (n.kind === 'defend') return t('newsDefend', { team, name, cell: cellLabel(n.idx), gap: gapText((n.prev_ms ?? n.ms) - n.ms, locale) });
+    const retake = n.retry ? ` (${t('retakeTag')})` : '';
+    if (n.kind === 'capture') return t('newsCapture', { team, name, cell: cellLabel(n.idx), prev: teamName(n.prev_team, locale), gap: gapText((n.prev_ms ?? n.ms) - n.ms, locale) }) + retake + (n.prev_me ? ` · ${t('newsRetakeMine')}` : '');
+    if (n.kind === 'defend') return t('newsDefend', { team, name, cell: cellLabel(n.idx), gap: gapText((n.prev_ms ?? n.ms) - n.ms, locale) }) + retake;
     return t('newsClaim', { team, name, cell: cellLabel(n.idx), time: formatClock(n.ms) });
   };
   const news = state?.news ?? [];
@@ -164,6 +165,8 @@ export default function RegionWar() {
   const reason = (c: Cell): { ok: boolean; text: string } => {
     if (!user) return { ok: false, text: t('whyGuest') };
     if (!myTeam) return { ok: false, text: t('whyNoTeam') };
+    // a cell I lost: one retake on a new board of my own, wherever it is
+    if (c.tried && c.retry) return { ok: true, text: c.ms === null ? t('goClaim') : c.owner === myTeam ? t('goRetryOwn', { time: formatClock(c.ms) }) : t('goRetry', { time: formatClock(c.ms) }) };
     if (c.tried) return { ok: false, text: t('whyTried') };
     if (!canTry.has(c.idx)) return { ok: false, text: t('whyFar') };
     if (c.owner === myTeam) return { ok: true, text: c.ms !== null ? t('goDefend', { time: formatClock(c.ms) }) : t('goClaim') };
@@ -272,6 +275,7 @@ export default function RegionWar() {
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-[1.5px] ring-white shadow-[0_0_6px_rgba(255,255,255,.8)]" />{t('legendMine')}</span>
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/70" />{t('legendOpen')}</span>
                   <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone')}</span>
+                  <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-[#ffd36b]" />{t('legendRetake')}</span>
                 </p>
               </div>
 
@@ -298,7 +302,8 @@ export default function RegionWar() {
                         <div className="min-w-0 flex-1">
                           <p className="text-[10px] font-black tracking-[0.14em] text-white/45">{t('holderLabel')}</p>
                           <p className="truncate text-[15px] font-black leading-tight">{cell.holder ?? t('hiddenName')}</p>
-                          <p className="mt-0.5 text-[11.5px] text-white/60">{last ? `${ago(last.at, state.now, t)} · ${t(`kind_${last.kind}`)}` : '\u00a0'}</p>
+                          <p className="mt-0.5 text-[11.5px] text-white/60">{last ? `${ago(last.at, state.now, t)} · ${t(`kind_${last.kind}`)}` : '\u00a0'}
+                            {cell.holderRetry && <span className="ml-1.5 rounded-full bg-[#ffd36b]/20 px-1.5 py-px text-[10px] font-black text-[#ffd36b]">{t('retakeTag')}</span>}</p>
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-[10px] font-black tracking-[0.14em] text-white/45">{t('recordLabel')}</p>
@@ -306,6 +311,7 @@ export default function RegionWar() {
                         </div>
                       </div>;
                     })()}
+                    {cell.retry && <p className="mt-2.5 flex items-center gap-1.5 rounded-md bg-[#ffd36b]/12 px-2.5 py-2 text-[11.5px] font-bold text-[#ffd36b] ring-1 ring-[#ffd36b]/35" data-testid="rw-retake"><RotateCcw size={13} className="shrink-0" />{t('retakeNote')}</p>}
                     {why.ok ? (
                       <button type="button" disabled={starting} onClick={() => start(cell.idx)} className={`${BTN_ACCENT} mt-3 w-full py-3 text-sm`}>
                         {starting ? <Loader2 size={15} className="animate-spin" /> : <Swords size={15} />}{why.text}
@@ -317,7 +323,7 @@ export default function RegionWar() {
                         {log.rows.map((row, i) => (
                           <li key={i} className="flex items-center gap-1.5 text-[11px]">
                             <Swatch team={row.team} size={15} />
-                            <span className="min-w-0 flex-1 truncate"><b>{row.name ?? t('hiddenName')}</b> <span className="text-white/45">{t(`kind_${row.kind}`)}</span></span>
+                            <span className="min-w-0 flex-1 truncate"><b>{row.name ?? t('hiddenName')}</b> <span className="text-white/45">{t(`kind_${row.kind}`)}</span>{row.retry && <span className="ml-1 text-[10px] font-black text-[#ffd36b]">{t('retakeTag')}</span>}</span>
                             <span className="font-mono text-white/70">{formatClock(row.ms)}</span>
                             <span className="w-12 text-right font-mono text-[10px] text-white/35">{ago(row.at, state.now, t)}</span>
                           </li>

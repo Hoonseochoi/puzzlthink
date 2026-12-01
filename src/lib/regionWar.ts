@@ -39,11 +39,13 @@ export const neighbours = (idx: number) => {
 };
 
 /** One cell as rw_state sends it. */
-export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean };
-type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean];
+/** `retry`: I lost this cell and may retake it once on a new board of my own; `holderRetry`: its record was set on one. */
+export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean; retry: boolean; holderRetry: boolean };
+type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean, boolean, boolean];
 export type Standing = { team: TeamId; score: number; cells: number; captures: number; members: number };
 export type Mvp = { team: TeamId; name: string | null; n: number; me: boolean };
-export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null };
+/** `retry`: set on a retake's own board; `prev_me`: I held the record this took (so I may retake it). */
+export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null; retry?: boolean; prev_me?: boolean };
 export type RegionState = {
   season: { id: number; starts_at: string; ends_at: string };
   now: string;
@@ -54,14 +56,14 @@ export type RegionState = {
   me: { signed_in: boolean; team: TeamId | null; region: TeamId | null; captures: number };
   last: { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; kings: { team: TeamId; name: string | null; n: number }[] } | null;
 };
-export type CellLog = { at: string; kind: News['kind']; team: TeamId; prev_team: TeamId | null; name: string | null; ms: number; prev_ms: number | null };
+export type CellLog = { at: string; kind: News['kind']; team: TeamId; prev_team: TeamId | null; name: string | null; ms: number; prev_ms: number | null; retry?: boolean };
 export type SeasonResult = { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; results: { team: TeamId; place: number; score: number; cells: number }[] | null; kings: { team: TeamId; name: string | null; n: number }[] };
 /** A started run: the board plus the cell it is for and the record to beat (null: an empty cell). */
-export type RegionRun = SlitherRun & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null };
+export type RegionRun = SlitherRun & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null; retry?: boolean };
 /** What the server decided after a clear (rw_on_finish), inside the slither-finish answer as `region`. */
 export type RegionOutcome = {
   result: 'claim' | 'capture' | 'defend' | 'too_slow' | 'slower_own' | 'no_clear' | 'hint' | 'no_team' | 'season_over' | 'no_cell';
-  idx: number; team: TeamId | null; score: number; ms: number; prev_team: TeamId | null; prev_ms: number | null; prev_name: string | null;
+  idx: number; team: TeamId | null; score: number; ms: number; prev_team: TeamId | null; prev_ms: number | null; prev_name: string | null; retry?: boolean;
 };
 
 async function call<T>(name: string, args: Record<string, unknown> = {}): Promise<{ data: T | null; error: string | null }> {
@@ -74,7 +76,7 @@ async function call<T>(name: string, args: Record<string, unknown> = {}): Promis
 export async function fetchState(): Promise<{ data: RegionState | null; error: string | null }> {
   const { data, error } = await call<Omit<RegionState, 'cells'> & { cells: CellRow[] }>('rw_state');
   if (!data) return { data: null, error };
-  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine]) => ({ idx, owner, dots, score, ms, holder, tried, mine }));
+  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine, retry, holderRetry]) => ({ idx, owner, dots, score, ms, holder, tried, mine, retry: !!retry, holderRetry: !!holderRetry }));
   return { data: { ...data, cells, teams: data.teams ?? [], mvp: data.mvp ?? [], news: data.news ?? [] }, error: null };
 }
 export const fetchCell = (idx: number) => call<CellLog[]>('rw_cell', { p_idx: idx });
@@ -84,12 +86,15 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 /** My unfinished run of this season (paused or not), to carry on. */
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
-/** The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land. */
+/**
+ * The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land;
+ * and any cell I lost and may retake (a retake needs no land next to it).
+ */
 export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   const out = new Set<number>();
   if (!team) return out;
   for (const c of cells) {
-    if (!c.owner || c.owner === team || neighbours(c.idx).some((n) => cells[n]?.owner === team)) out.add(c.idx);
+    if (c.retry || !c.owner || c.owner === team || neighbours(c.idx).some((n) => cells[n]?.owner === team)) out.add(c.idx);
   }
   return out;
 }

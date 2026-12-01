@@ -16,9 +16,13 @@
 --   · attack     an empty cell: anywhere, the first clear takes it. Another region's cell: only next (up, down, left,
 --                right) to one my region holds, and a clear strictly faster than its record takes it. My region's own
 --                cell: a faster clear becomes its record.
---   · one try    one run per member per cell per season (the boards are fixed, so a second try is memory, not
---                solving): the unique index slither_runs (challenge_id, user_id) already holds this. This stands in
---                for a re-try cooldown.
+--   · one try    one run per member per cell per season on the cell's own board (the boards are fixed, so a second
+--                try would be memory, not solving): the unique index slither_runs (challenge_id, user_id) holds this.
+--   · retake     whoever held a cell's record and lost the cell to another region gets one retake of it (rw_retries):
+--                a new board of the same size, theirs alone (a new slither_challenges row tied to the cell), so no
+--                shared or remembered answer helps. A clear faster than the cell's record takes it back (or, if their
+--                region holds it again by then, becomes its record). Each loss gives one more retake. A retake needs no
+--                land next to the cell. The record and the take log note a retake (holder_retry, rw_log.retry).
 --   · checked    the run is an ordinary slither_runs row (kind 'region') finished through the slither-finish Edge
 --                Function: the server replay of every move and its pace checks. Only a clear with no flag, no hint and
 --                within 3 hours counts; the capture is decided here, in SQL (rw_on_finish), never in the browser.
@@ -29,8 +33,9 @@
 --                (rw_log), results (rw_results) and kings (rw_kings) are kept.
 --   · pieces     none move between players: the rewards are icons.
 -- Icons (go-stone set rw-*, SlitherRegionIcons.tsx):
+--   rw-join    대항전 참가: played a cell (cleared or not), any season             (granted at the first attempt)
 --   rw-badge   대항전 깃발: took (or first claimed) a cell, any season            (granted at the take)
---   rw-win     우승 지역 기여자: took a cell for the season's winning region     (at the season's end)
+--   rw-win     우승 지역: a member of the season's winning region who played a cell that season (at the season's end)
 --   rw-king    지역왕: most cells taken in their region that season               (at the season's end)
 --   rw-throne  왕좌의 주인: held the throne when the season ended                (at the season's end)
 --   Kept for good. Equipped only over a plain colour / no choice / a lower rw-* icon (as ms_grant does for pc-*).
@@ -41,7 +46,7 @@
 --                                        decided by rw_on_finish (returned as 'region')
 --   slither_hint                         refuses a region run ('region')
 --   profiles                             + region (the member's team; shown as a tag by their nickname)
---   CHECK profile_icons_icon_check / stone_choices_stone_check   + rw-(badge|win|king|throne)
+--   CHECK profile_icons_icon_check / stone_choices_stone_check   + rw-(join|badge|win|king|throne)
 -- New: rw_* tables and functions, region_tags_public(), cron job 'rw-tick' (every 5 minutes: finishes a season that
 -- ended and opens the next). Browser-callable: rw_state, rw_cell, rw_history, rw_set_team, rw_start, rw_my_run,
 -- region_tags_public.
@@ -116,6 +121,7 @@ create table if not exists public.rw_cells (
   holder_run uuid,
   owned_at timestamptz,                       -- when the owner last changed
   record_at timestamptz,                      -- when the record last changed
+  holder_retry boolean not null default false, -- the record was set on a retake's own board
   primary key (season, idx)
 );
 
@@ -124,6 +130,7 @@ create table if not exists public.rw_members (
   user_id uuid not null references auth.users(id) on delete cascade,
   team text not null references public.rw_teams(id),
   joined_at timestamptz not null default now(),
+  tries integer not null default 0,           -- runs started this season (the winning region's rw-win needs one)
   primary key (season, user_id)
 );
 create index if not exists rw_members_team on public.rw_members (season, team);
@@ -139,11 +146,25 @@ create table if not exists public.rw_log (
   run_id uuid,
   ms integer not null,
   prev_ms integer,
+  prev_user uuid references auth.users(id) on delete set null, -- the record holder who lost it
+  retry boolean not null default false,       -- set on a retake's own board
   at timestamptz not null default now()
 );
 create index if not exists rw_log_season on public.rw_log (season, id desc);
 create index if not exists rw_log_cell on public.rw_log (season, idx, id desc);
 create index if not exists rw_log_user on public.rw_log (season, user_id);
+
+-- A retake earned by losing a cell (see the header): one row per loss; used when its run starts, on its own board.
+create table if not exists public.rw_retries (
+  id bigserial primary key,
+  season integer not null references public.rw_seasons(id) on delete cascade,
+  idx smallint not null,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  granted_at timestamptz not null default now(),
+  used_at timestamptz,
+  challenge_id text unique references public.slither_challenges(id) on delete set null
+);
+create index if not exists rw_retries_open on public.rw_retries (season, user_id, idx) where used_at is null;
 
 create table if not exists public.rw_results (
   season integer not null references public.rw_seasons(id) on delete cascade,
@@ -173,9 +194,10 @@ alter table public.rw_members enable row level security;
 alter table public.rw_log enable row level security;
 alter table public.rw_results enable row level security;
 alter table public.rw_kings enable row level security;
+alter table public.rw_retries enable row level security;
 revoke all on public.rw_teams, public.rw_settings, public.rw_seed_pool, public.rw_seasons, public.rw_cells, public.rw_members,
-  public.rw_log, public.rw_results, public.rw_kings from public, anon, authenticated;
-revoke all on sequence public.rw_log_id_seq from public, anon, authenticated;
+  public.rw_log, public.rw_results, public.rw_kings, public.rw_retries from public, anon, authenticated;
+revoke all on sequence public.rw_log_id_seq, public.rw_retries_id_seq from public, anon, authenticated;
 
 -- The member's region (their team; the tag by their nickname). Set only through rw_set_team.
 alter table public.profiles add column if not exists region text references public.rw_teams(id) on delete set null;
@@ -207,14 +229,14 @@ begin
             where c.conname in ('profile_icons_icon_check', 'stone_choices_stone_check')
               and c.connamespace = 'public'::regnamespace
   loop
-    if position('|rw-(badge|win|king|throne)' in r.def) > 0 then continue; end if;
+    if position('|rw-(join|badge|win|king|throne)' in r.def) > 0 then continue; end if;
     if position(')$''::text' in r.def) = 0 then raise exception 'unexpected definition of %: %', r.conname, r.def; end if;
-    v_new := replace(r.def, ')$''::text', '|rw-(badge|win|king|throne))$''::text');
+    v_new := replace(r.def, ')$''::text', '|rw-(join|badge|win|king|throne))$''::text');
     execute format('alter table %s drop constraint %I', r.tbl, r.conname);
     execute format('alter table %s add constraint %I %s', r.tbl, r.conname, v_new);
   end loop;
   if (select count(*) from pg_constraint where conname in ('profile_icons_icon_check', 'stone_choices_stone_check')
-        and connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) like '%|rw-(badge|win|king|throne))$%') <> 2 then
+        and connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) like '%|rw-(join|badge|win|king|throne))$%') <> 2 then
     raise exception 'icon id constraints were not extended';
   end if;
 end $$;
@@ -229,7 +251,7 @@ $$;
 /** rw-* prestige, low to high (a new one is equipped only over a lower one). */
 create or replace function public.rw_icon_rank(p_icon text)
 returns integer language sql immutable set search_path = public as $$
-  select array_position(array['rw-badge', 'rw-win', 'rw-king', 'rw-throne'], p_icon);
+  select array_position(array['rw-join', 'rw-badge', 'rw-win', 'rw-king', 'rw-throne'], p_icon);
 $$;
 
 /**
@@ -256,10 +278,25 @@ begin
   return true;
 end $$;
 
+/** A seed for a new board of `p_dots`: from rw_seed_pool for the big sizes (least recently used), else random. */
+create or replace function public.rw_new_seed(p_dots smallint, p_season integer)
+returns bigint language plpgsql security definer set search_path = public as $$
+declare s public.rw_settings; v_seed bigint;
+begin
+  select * into s from public.rw_settings where id;
+  if p_dots = any (s.pool_dots) then
+    select p.seed into v_seed from public.rw_seed_pool p
+     where p.dots = p_dots and p.used_season is distinct from p_season
+     order by p.used_season nulls first, random() limit 1;
+    if v_seed is not null then update public.rw_seed_pool set used_season = p_season where dots = p_dots and seed = v_seed; return v_seed; end if;
+  end if;
+  return floor(random() * 2000000000)::bigint;
+end $$;
+
 /** Opens a season: 121 empty cells, each with its own board. */
 create or replace function public.rw_create_season(p_id integer, p_start timestamptz, p_end timestamptz)
 returns void language plpgsql security definer set search_path = public as $$
-declare s public.rw_settings; c record; v_seed bigint; v_cid text;
+declare s public.rw_settings; c record; v_cid text;
 begin
   select * into s from public.rw_settings where id;
   insert into public.rw_seasons (id, starts_at, ends_at, teams)
@@ -268,16 +305,8 @@ begin
   select p_id, g.i, g.ring, s.ring_dots[g.ring + 1], case when g.i = 60 then s.throne_score else 1 end
     from (select i, greatest(abs(i / 11 - 5), abs(i % 11 - 5)) as ring from generate_series(0, 120) i) g;
   for c in select x.idx, x.dots from public.rw_cells x where x.season = p_id order by x.idx loop
-    v_seed := null;
-    if c.dots = any (s.pool_dots) then
-      select p.seed into v_seed from public.rw_seed_pool p
-       where p.dots = c.dots and p.used_season is distinct from p_id
-       order by p.used_season nulls first, random() limit 1;
-      if v_seed is not null then update public.rw_seed_pool set used_season = p_id where dots = c.dots and seed = v_seed; end if;
-    end if;
-    v_seed := coalesce(v_seed, floor(random() * 2000000000)::bigint);
     v_cid := 'rw' || p_id || '-' || lpad(c.idx::text, 3, '0');
-    insert into public.slither_challenges (id, seed, dots) values (v_cid, v_seed, c.dots);
+    insert into public.slither_challenges (id, seed, dots) values (v_cid, public.rw_new_seed(c.dots, p_id), c.dots);
     update public.rw_cells set challenge_id = v_cid where season = p_id and idx = c.idx;
   end loop;
 end $$;
@@ -315,11 +344,9 @@ begin
     perform public.rw_grant(k.user_id, 'rw-king');
   end loop;
 
-  -- the winning region's members who took a cell for it
+  -- every member of the winning region who played a cell that season
   if v_winner is not null then
-    perform public.rw_grant(u.user_id, 'rw-win')
-       from (select distinct l.user_id from public.rw_log l
-              where l.season = p_season and l.team = v_winner and l.kind in ('claim', 'capture') and l.user_id is not null) u;
+    perform public.rw_grant(m.user_id, 'rw-win') from public.rw_members m where m.season = p_season and m.team = v_winner and m.tries > 0;
   end if;
 
   -- whoever held the throne when the season ended
@@ -387,10 +414,14 @@ begin
   return jsonb_build_object('team', p_team, 'season', v_season);
 end $$;
 
-/** Start my one try on a cell (not tried before this season): an empty cell anywhere, my region's own cell, or another region's cell next to my region's land. */
+/**
+ * Start a run on a cell. My one try on its own board (not tried before this season): an empty cell anywhere, my region's
+ * own cell, or another region's cell next to my region's land. Or, once I have tried it, a retake I earned by losing it:
+ * a new board of the same size, mine alone, anywhere on the map.
+ */
 create or replace function public.rw_start(p_idx integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare v_season integer; v_team text; c public.rw_cells; ch public.slither_challenges; s public.rw_seasons; rid uuid;
+declare v_season integer; v_team text; c public.rw_cells; ch public.slither_challenges; s public.rw_seasons; rid uuid; g public.rw_retries; v_cid text;
 begin
   if auth.uid() is null then raise exception 'sign_in'; end if;
   v_season := public.rw_ensure_season();
@@ -400,18 +431,33 @@ begin
   select * into c from public.rw_cells where season = v_season and idx = p_idx for update;
   if not found then raise exception 'not_found'; end if;
   if c.challenge_id is null then raise exception 'not_found'; end if;
+  if exists (select 1 from public.slither_runs r where r.challenge_id = c.challenge_id and r.user_id = auth.uid()) then
+    -- tried: only a retake earned by losing this cell, on a new board of its own
+    select * into g from public.rw_retries x where x.season = v_season and x.idx = c.idx and x.user_id = auth.uid() and x.used_at is null
+     order by x.granted_at limit 1 for update;
+    if not found then raise exception 'tried'; end if;
+    perform public.slither_drop_saved(auth.uid());
+    v_cid := 'rw' || v_season || '-' || lpad(c.idx::text, 3, '0') || '-r' || g.id;
+    insert into public.slither_challenges (id, seed, dots, attempts) values (v_cid, public.rw_new_seed(c.dots, v_season), c.dots, 1) returning * into ch;
+    update public.rw_retries set used_at = now(), challenge_id = v_cid where id = g.id;
+    update public.rw_members set tries = tries + 1 where season = v_season and user_id = auth.uid();
+    insert into public.slither_runs (challenge_id, user_id, kind) values (v_cid, auth.uid(), 'region') returning id into rid;
+    return jsonb_build_object('run', rid, 'challenge', ch.id, 'seed', ch.seed, 'dots', ch.dots, 'idx', c.idx, 'season', v_season,
+      'team', v_team, 'owner', c.owner, 'target_ms', c.holder_ms, 'holder', public.rw_name(c.holder), 'retry', true);
+  end if;
   if c.owner is not null and c.owner <> v_team and not exists (
        select 1 from public.rw_cells n
         where n.season = v_season and n.owner = v_team
           and (n.idx = c.idx - 11 or n.idx = c.idx + 11 or (n.idx = c.idx - 1 and c.idx % 11 > 0) or (n.idx = c.idx + 1 and c.idx % 11 < 10))) then
     raise exception 'not_adjacent';
   end if;
-  if exists (select 1 from public.slither_runs r where r.challenge_id = c.challenge_id and r.user_id = auth.uid()) then raise exception 'tried'; end if;
   perform public.slither_drop_saved(auth.uid());
   update public.slither_challenges set attempts = attempts + 1 where id = c.challenge_id returning * into ch;
+  update public.rw_members set tries = tries + 1 where season = v_season and user_id = auth.uid();
+  perform public.rw_grant(auth.uid(), 'rw-join');
   insert into public.slither_runs (challenge_id, user_id, kind) values (c.challenge_id, auth.uid(), 'region') returning id into rid;
   return jsonb_build_object('run', rid, 'challenge', ch.id, 'seed', ch.seed, 'dots', ch.dots, 'idx', c.idx, 'season', v_season,
-    'team', v_team, 'owner', c.owner, 'target_ms', c.holder_ms, 'holder', public.rw_name(c.holder));
+    'team', v_team, 'owner', c.owner, 'target_ms', c.holder_ms, 'holder', public.rw_name(c.holder), 'retry', false);
 end $$;
 
 /**
@@ -420,14 +466,19 @@ end $$;
  */
 create or replace function public.rw_on_finish(p_user uuid, p_challenge text, p_run uuid, p_ok boolean, p_took integer, p_hints integer)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare c public.rw_cells; s public.rw_seasons; v_team text; v_kind text; v_base jsonb;
+declare c public.rw_cells; s public.rw_seasons; v_team text; v_kind text; v_base jsonb; v_retry boolean := false;
 begin
   select * into c from public.rw_cells where challenge_id = p_challenge for update;
-  if not found then return jsonb_build_object('result', 'no_cell'); end if;
+  if not found then
+    -- a retake's own board
+    select x.* into c from public.rw_retries g join public.rw_cells x on x.season = g.season and x.idx = g.idx where g.challenge_id = p_challenge for update of x;
+    if not found then return jsonb_build_object('result', 'no_cell'); end if;
+    v_retry := true;
+  end if;
   select * into s from public.rw_seasons where id = c.season;
   select m.team into v_team from public.rw_members m where m.season = c.season and m.user_id = p_user;
   v_base := jsonb_build_object('idx', c.idx, 'season', c.season, 'team', v_team, 'score', c.score, 'ms', p_took,
-    'prev_team', c.owner, 'prev_ms', c.holder_ms, 'prev_name', public.rw_name(c.holder));
+    'prev_team', c.owner, 'prev_ms', c.holder_ms, 'prev_name', public.rw_name(c.holder), 'retry', v_retry);
   if not p_ok then return v_base || jsonb_build_object('result', 'no_clear'); end if;
   if coalesce(p_hints, 0) > 0 then return v_base || jsonb_build_object('result', 'hint'); end if;
   if v_team is null then return v_base || jsonb_build_object('result', 'no_team'); end if;
@@ -440,12 +491,16 @@ begin
   else return v_base || jsonb_build_object('result', 'too_slow');
   end if;
   update public.rw_cells
-     set owner = v_team, holder = p_user, holder_ms = p_took, holder_run = p_run, record_at = now(),
+     set owner = v_team, holder = p_user, holder_ms = p_took, holder_run = p_run, record_at = now(), holder_retry = v_retry,
          owned_at = case when v_kind = 'defend' then owned_at else now() end
    where season = c.season and idx = c.idx;
-  insert into public.rw_log (season, idx, kind, team, prev_team, user_id, run_id, ms, prev_ms)
-  values (c.season, c.idx, v_kind, v_team, c.owner, p_user, p_run, p_took, c.holder_ms);
+  insert into public.rw_log (season, idx, kind, team, prev_team, user_id, run_id, ms, prev_ms, prev_user, retry)
+  values (c.season, c.idx, v_kind, v_team, c.owner, p_user, p_run, p_took, c.holder_ms, c.holder, v_retry);
   if v_kind in ('claim', 'capture') then perform public.rw_grant(p_user, 'rw-badge'); end if;
+  -- the holder who lost the cell to another region may retake it once, on a new board
+  if v_kind = 'capture' and c.holder is not null and c.holder <> p_user then
+    insert into public.rw_retries (season, idx, user_id) values (c.season, c.idx, c.holder);
+  end if;
   return v_base || jsonb_build_object('result', v_kind);
 end $$;
 
@@ -464,10 +519,12 @@ begin
   return jsonb_build_object(
     'season', jsonb_build_object('id', s.id, 'starts_at', s.starts_at, 'ends_at', s.ends_at),
     'now', now(),
-    -- [idx, owner, dots, score, holder_ms, holder name, tried by me, held by me]
+    -- [idx, owner, dots, score, holder_ms, holder name, tried by me, held by me, a retake of mine waiting, record set on a retake]
     'cells', (select jsonb_agg(jsonb_build_array(c.idx, c.owner, c.dots, c.score, c.holder_ms, public.rw_name(c.holder),
                 v_uid is not null and c.challenge_id is not null and exists (select 1 from public.slither_runs r where r.challenge_id = c.challenge_id and r.user_id = v_uid),
-                v_uid is not null and c.holder = v_uid) order by c.idx)
+                v_uid is not null and c.holder = v_uid,
+                v_uid is not null and exists (select 1 from public.rw_retries g where g.season = c.season and g.idx = c.idx and g.user_id = v_uid and g.used_at is null),
+                c.holder_retry) order by c.idx)
                 from public.rw_cells c where c.season = v_season),
     'teams', (select jsonb_agg(jsonb_build_object('team', x.id, 'score', x.score, 'cells', x.cells, 'captures', x.captures, 'members', x.members)
                 order by x.score desc, x.cells desc, x.captures desc, x.sort)
@@ -484,7 +541,7 @@ begin
                              where l.season = v_season and l.kind in ('claim', 'capture') and l.user_id is not null group by l.team, l.user_id) y) z
              where z.rn <= 3),
     'news', (select coalesce(jsonb_agg(jsonb_build_object('at', n.at, 'kind', n.kind, 'team', n.team, 'prev_team', n.prev_team, 'name', public.rw_name(n.user_id),
-               'idx', n.idx, 'ms', n.ms, 'prev_ms', n.prev_ms) order by n.id desc), '[]'::jsonb)
+               'idx', n.idx, 'ms', n.ms, 'prev_ms', n.prev_ms, 'retry', n.retry, 'prev_me', v_uid is not null and n.prev_user = v_uid) order by n.id desc), '[]'::jsonb)
                from (select * from public.rw_log l where l.season = v_season order by l.id desc limit 15) n),
     'me', jsonb_build_object('signed_in', v_uid is not null, 'team', v_member, 'region', v_region,
             'captures', (select count(*) from public.rw_log l where l.season = v_season and l.user_id = v_uid and l.kind in ('claim', 'capture'))),
@@ -501,7 +558,7 @@ declare v_season integer;
 begin
   v_season := public.rw_ensure_season();
   return (select coalesce(jsonb_agg(jsonb_build_object('at', l.at, 'kind', l.kind, 'team', l.team, 'prev_team', l.prev_team,
-            'name', public.rw_name(l.user_id), 'ms', l.ms, 'prev_ms', l.prev_ms) order by l.id desc), '[]'::jsonb)
+            'name', public.rw_name(l.user_id), 'ms', l.ms, 'prev_ms', l.prev_ms, 'retry', l.retry) order by l.id desc), '[]'::jsonb)
             from (select * from public.rw_log x where x.season = v_season and x.idx = p_idx order by x.id desc limit 10) l);
 end $$;
 
@@ -520,9 +577,12 @@ $$;
 create or replace function public.rw_my_run()
 returns jsonb language sql stable security definer set search_path = public as $$
   select public.slither_run_state(r) - 'steps' || jsonb_build_object('moves', jsonb_array_length(coalesce(r.saved, '[]'::jsonb)), 'idx', c.idx,
-           'target_ms', c.holder_ms, 'owner', c.owner)
+           'target_ms', c.holder_ms, 'owner', c.owner, 'retry', k.retry)
     from public.slither_runs r
-    join public.rw_cells c on c.challenge_id = r.challenge_id
+    -- the cell's own board, or a retake's board tied to the cell
+    join lateral (select x.season, x.idx, false as retry from public.rw_cells x where x.challenge_id = r.challenge_id
+                  union all select g.season, g.idx, true from public.rw_retries g where g.challenge_id = r.challenge_id limit 1) k on true
+    join public.rw_cells c on c.season = k.season and c.idx = k.idx
     join public.rw_seasons s on s.id = c.season and s.finalized_at is null and s.ends_at > now()
    where r.user_id = auth.uid() and r.kind = 'region' and r.finished_at is null
    order by r.started_at desc limit 1;
@@ -654,7 +714,7 @@ insert into public.rw_seed_pool (dots, seed) values
 on conflict do nothing;
 
 -- ─── 9. who may call what ─────────────────────────────────────────────────────────────────────────────────────────
-revoke all on function public.rw_name(uuid), public.rw_icon_rank(text), public.rw_grant(uuid, text),
+revoke all on function public.rw_name(uuid), public.rw_icon_rank(text), public.rw_grant(uuid, text), public.rw_new_seed(smallint, integer),
   public.rw_create_season(integer, timestamptz, timestamptz), public.rw_finalize(integer), public.rw_ensure_season(), public.rw_tick(),
   public.rw_join(uuid, integer), public.rw_on_finish(uuid, text, uuid, boolean, integer, integer) from public, anon, authenticated;
 revoke all on function public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.region_tags_public(),
@@ -685,9 +745,10 @@ notify pgrst, 'reload schema';
 --   drop function public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.rw_my_run(), public.region_tags_public(),
 --     public.rw_set_team(text), public.rw_start(integer), public.rw_on_finish(uuid, text, uuid, boolean, integer, integer),
 --     public.rw_join(uuid, integer), public.rw_tick(), public.rw_ensure_season(), public.rw_finalize(integer),
---     public.rw_create_season(integer, timestamptz, timestamptz), public.rw_grant(uuid, text), public.rw_icon_rank(text), public.rw_name(uuid);
+--     public.rw_create_season(integer, timestamptz, timestamptz), public.rw_new_seed(smallint, integer), public.rw_grant(uuid, text),
+--     public.rw_icon_rank(text), public.rw_name(uuid);
 --   alter table public.rw_cells drop constraint rw_cells_challenge_id_fkey;
---   drop table public.rw_kings, public.rw_results, public.rw_log, public.rw_members, public.rw_cells, public.rw_seasons,
+--   drop table public.rw_retries, public.rw_kings, public.rw_results, public.rw_log, public.rw_members, public.rw_cells, public.rw_seasons,
 --     public.rw_seed_pool, public.rw_settings;
 --   alter table public.profiles drop column region; drop table public.rw_teams;
 --   (the slither_runs kind check and the rw-(…) icon CHECK alternatives can stay: they allow, never require;
