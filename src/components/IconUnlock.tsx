@@ -13,6 +13,7 @@ import { MY_ICON_ANCHOR } from './StonePicker';
 import { useIconLabel } from './useIconLabel';
 import type { DetectiveTier } from './DetectiveIcons';
 import type { MansionTier } from './MansionIcons';
+import type { RegionTier } from './SlitherRegionIcons';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -22,6 +23,8 @@ export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEve
 const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
 /** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
+/** 슬리더링크 지역전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
+const REGION_WEIGHT: Record<RegionTier, number> = { throne: 850, king: 830, win: 795, badge: 762 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {
@@ -36,6 +39,7 @@ function weight(ref: IconRef | null): number {
     case 'tower': return 320 + ref.tier;
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
     case 'mansion': return MANSION_WEIGHT[ref.tier];
+    case 'region': return REGION_WEIGHT[ref.tier];
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
     case 'hellClear': return 400;
@@ -62,6 +66,13 @@ const MANSION: Theme = {
   kicker: 'PUZZLE MANSION', card: 'from-[#1f4a37] via-[#10261c] to-[#0a140f]', glow: 'rgba(233,196,106,.42)',
   rays: 'conic-gradient(from 0deg, transparent 0 9deg, rgba(233,196,106,.5) 11deg 14deg, transparent 16deg 30deg)',
   ring: '#e9c46a', accent: '#e9c46a', ink: '#1a1208', label: '#f6e3b0',
+};
+
+/** 슬리더링크 지역전: the map's violet night and the nine regions' colours turning round the stage. */
+const REGION: Theme = {
+  kicker: 'REGION WAR', card: 'from-[#2c2170] via-[#151040] to-[#08061c]', glow: 'rgba(143,124,255,.5)',
+  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,91,110,.45) 10deg 13deg, transparent 15deg 22deg, rgba(63,140,255,.45) 24deg 27deg, transparent 29deg 36deg, rgba(255,210,63,.5) 38deg 41deg, transparent 43deg 50deg, rgba(63,207,106,.45) 52deg 55deg, transparent 57deg 64deg)',
+  ring: '#8f7cff', accent: '#ffd36b', ink: '#1a0a4a', label: '#e2dcff',
 };
 
 /** 블록쌓기 유리 블록's #1: the crystal crown gets an icy stage with spectrum rays. */
@@ -128,7 +139,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const [hero, ...rest] = icons;
   const heroRef = parseIcon(hero);
   const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : crystal ? CRYSTAL : GOLD;
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -140,7 +151,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">
@@ -152,6 +163,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
 
         <p className="icon-chip relative mt-1 break-keep text-lg font-black leading-tight" style={{ color: theme.label, animationDelay: '.45s' }}>{label(hero)}</p>
         {heroRef?.kind === 'mansion' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`mansionLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'region' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`regionLine_${heroRef.tier}`)}</p>}
         {equipped === hero && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80" style={{ animationDelay: '.6s' }}><Check size={12} strokeWidth={3} />{t('popupEquipped')}</p>}
 
         {rest.length > 0 && (

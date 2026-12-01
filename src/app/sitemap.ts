@@ -24,6 +24,8 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
   // AI 헬모드: listed once a hell AI is live.
   ...(HELL_LIVE.length ? [{ path: '/hell', priority: 0.8, changeFrequency: 'daily' as const }] : []),
   { path: '/logic-puzzles', priority: 0.8, changeFrequency: 'weekly' },
+  // 슬리더링크 지역전: the weekly region map.
+  { path: '/slitherlink/region', priority: 0.7, changeFrequency: 'daily' },
   // Guide pages: the hub, then every guide (the 8 logic-puzzle pages and each one registered in src/content/guides).
   { path: '/guides', priority: 0.8, changeFrequency: 'weekly' },
   ...[...LEGACY_GUIDES.map((g) => g.path), ...GUIDES.map((g) => guidePath(g.game))].map((path) => ({ path, priority: 0.7, changeFrequency: 'monthly' as const })),

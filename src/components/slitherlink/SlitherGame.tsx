@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, ChevronDown, Clock3, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Map as MapIcon, Clock3, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { Piece } from '@/components/CompetitionBoard';
@@ -30,6 +30,8 @@ import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import GameUpdates from '@/components/GameUpdates';
+import { Link } from '@/i18n/routing';
+import RegionTag from '@/components/RegionTag';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Step = { changes: [number, Mark][]; hint?: boolean; at?: [number, number]; t?: number };
@@ -223,6 +225,8 @@ export default function SlitherGame() {
 
   // Mode (and a shared board) from the URL once mounted (practice boards are random, so they are made in the browser).
   useEffect(() => {
+    // 지역전 from the start menu (?mode=region): it has its own page.
+    if (new URLSearchParams(window.location.search).get('mode') === 'region') { window.location.replace(`/${locale}/slitherlink/region`); return; }
     switchMode(readMode()); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
     const board = new URLSearchParams(window.location.search).get('board');
     if (board && /^[0-9a-f]{10}$/.test(board)) fetchBoard(board).then(({ data }) => setFocus(data?.[0] ?? null));
@@ -425,7 +429,7 @@ export default function SlitherGame() {
         : ranking.length === 0 ? <p className="mt-3 text-xs text-white/45">{t('rankingEmpty')}</p>
           : <ol className="mt-3 space-y-1">{ranking.map((row) => (
             <li key={`${row.rank}-${row.nickname}`} className={`flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs ${row.is_me ? 'bg-(--accent)/20 font-black' : 'bg-black/25'}`}>
-              <span className="w-7 font-mono text-white/50">#{row.rank}</span><span className="min-w-0 flex-1 truncate">{row.nickname}</span><span className="font-mono">{t('mapsCount', { n: row.maps })}</span><RankMove rank={row.rank} prev={row.prev_rank} dark />
+              <span className="w-7 font-mono text-white/50">#{row.rank}</span><span className="flex min-w-0 flex-1 items-center gap-1"><span className="truncate">{row.nickname}</span><RegionTag name={row.nickname} /></span><span className="font-mono">{t('mapsCount', { n: row.maps })}</span><RankMove rank={row.rank} prev={row.prev_rank} dark />
               {row.board && !row.is_me && <button type="button" disabled={row.tried} onClick={() => openBoard(row.board!)} title={t('tryBoard', { name: row.nickname })} className="ml-1 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-black text-(--accent) ring-1 ring-(--accent)/40 hover:bg-(--accent)/15 disabled:opacity-30">{row.tried ? t('boardTried') : t('rankTry')}</button>}
             </li>
           ))}</ol>}
@@ -450,6 +454,15 @@ export default function SlitherGame() {
             })}
           </div>
 
+          {/* 지역전: the weekly region map (its own page) */}
+          {mode !== 'practice' && !playing && (
+            <Link href="/slitherlink/region" className="mb-3 flex items-center gap-3 rounded-[14px] border border-(--accent)/45 bg-[linear-gradient(120deg,rgba(143,124,255,.22),rgba(255,91,110,.12)_55%,rgba(63,140,255,.12))] px-3.5 py-3 transition hover:brightness-110" data-testid="slither-region-entry">
+              <span className="grid h-10 w-10 shrink-0 grid-cols-3 gap-[2px] rounded-md bg-black/40 p-[3px]">{['#ff5b6e', '#3f8cff', '#21c2b5', '#ff8a2b', '#ffd36b', '#f05aa8', '#3fcf6a', '#a77bff', '#cfd8e3'].map((c, i) => <i key={i} className="rounded-[2px]" style={{ background: c, boxShadow: i === 4 ? 'inset 0 0 0 1px #fff' : undefined }} />)}</span>
+              <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-black">{t('regionEntry')}</span><span className="block break-keep text-[11px] leading-4 text-white/55">{t('regionEntryDesc')}</span></span>
+              <ChevronRight size={18} className="shrink-0 text-(--accent)" />
+            </Link>
+          )}
+
           {/* Lobbies */}
           {mode !== 'practice' && !playing && (
             <div className="mx-auto max-w-lg py-4 text-center">
@@ -459,12 +472,12 @@ export default function SlitherGame() {
               {error && <p className="mt-3 text-xs font-bold text-[#ff8f8f]">{error}</p>}
               {saved && (
                 <div className="mt-5 rounded-[14px] border border-(--accent)/40 bg-(--accent)/[.08] p-4 text-left" data-testid="slither-saved">
-                  <p className="text-sm font-black">{saved.kind === 'beat' ? t('savedBeat', { name: saved.holder ?? '' }) : t('savedNew')}</p>
+                  <p className="text-sm font-black">{saved.kind === 'region' ? t('savedRegion') : saved.kind === 'beat' ? t('savedBeat', { name: saved.holder ?? '' }) : t('savedNew')}</p>
                   <p className="mt-1 font-mono text-xs text-white/55">{t('savedMeta', { time: formatClock(saved.elapsed), n: saved.moves ?? 0 })}{saved.kind === 'beat' && saved.limit_ms ? ` · ${t('savedLeft', { time: formatClock(Math.max(0, saved.limit_ms - saved.elapsed)) })}` : ''}</p>
-                  <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                  {saved.kind === 'region' ? <Link href="/slitherlink/region" className={`${BTN_ACCENT} mt-3 w-full py-3 text-sm`}><MapIcon size={15} />{t('savedRegionGo')}</Link> : <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
                     <button type="button" disabled={resuming} onClick={resumeSaved} className={`${BTN_ACCENT} py-3 text-sm`}>{resuming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}{t('savedResume')}</button>
                     <button type="button" disabled={resuming} onClick={dropSaved} className={`${BTN} px-4 py-3`}><Flag size={14} />{t('savedDrop')}</button>
-                  </div>
+                  </div>}
                   <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('savedNote')}</p>
                 </div>
               )}

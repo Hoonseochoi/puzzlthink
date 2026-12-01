@@ -540,6 +540,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/01', icon: Swords,
+        ko: { title: '새 모드 「지역전」: 우리 지역 땅따먹기', desc: '11×11 지도의 칸마다 맵이 하나씩 있어요. 내 지역(서울·경기·부산 등 9곳)을 고르고, 우리 땅과 붙은 칸을 그 칸 기록보다 빨리 풀면 우리 지역 땅이 돼요. 칸마다 한 번씩, 힌트 없이 도전하고, 매주 월요일에 새 시즌이 시작돼요. 닉네임 옆에 지역이 표시되고, 지역전 깃발·지역왕·왕좌의 주인 아이콘을 받을 수 있어요.' },
+        en: { title: 'New mode: Region War', desc: "Each cell of an 11×11 map has its own board. Pick your region (one of nine), then solve a cell next to your region's land faster than its record to take it. One try per cell, no hints, and a new season every Monday. Your region shows next to your nickname, and there are icons to earn: Region War Flag, Region King and Lord of the Throne." },
+      },
+      {
         date: '11/29', icon: Wrench,
         ko: { title: '앱을 내렸다 와도 기록이 인정돼요', desc: '폰에서 챌린지 도중 다른 앱으로 갔다 오면, 서버 시계가 멈추지 않아 풀고 나서 「기록 미인정」이 뜨는 경우가 있었어요. 이제 나가는 순간 서버 시계도 확실히 멈춰요.' },
         en: { title: 'Breaks on your phone no longer void a clear', desc: "Leaving for another app mid-challenge on a phone could leave the server's clock running, so the clear was not counted. The server's clock now stops the moment you leave." },

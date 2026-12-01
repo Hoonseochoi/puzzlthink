@@ -38,7 +38,7 @@ export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{
   return { data: error ? null : (data as FinishResult), error: error ? error.message : null };
 }
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
-export type SavedRun = SlitherRun & { kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
+export type SavedRun = SlitherRun & { kind: 'new' | 'beat' | 'region'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
 // The signed-in token, kept at hand: leaving the page must send the pause at once, with no await before the request.
 let token: string | null = null;
 let watching = false;
