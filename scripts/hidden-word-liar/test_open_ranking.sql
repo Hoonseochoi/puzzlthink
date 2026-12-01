@@ -1,4 +1,4 @@
--- 공개방 랭킹 (supabase/migrations/20271218000000_hwl_open_ranking.sql): what counts, the same-lineup cap, the 승점,
+-- 공개방 랭킹 (supabase/migrations/20271218100000_hwl_open_ranking.sql): what counts, the same-lineup cap, the 승점,
 -- the 오픈 대전 rows and the crown. Run inside begin … rollback after the migration (made-up accounts u1…u6):
 --   begin; \i scripts/hidden-word-liar/test_open_ranking.sql  rollback;
 create temp table t_u (n int primary key, id uuid);

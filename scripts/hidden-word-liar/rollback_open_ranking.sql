@@ -1,4 +1,4 @@
--- Undo 20271218000000_hwl_open_ranking.sql: the 히든 워드: 라이어 ranking as it was before (승점 over every 공개방 game,
+-- Undo 20271218100000_hwl_open_ranking.sql: the 히든 워드: 라이어 ranking as it was before (승점 over every 공개방 game,
 -- no same-lineup cap; the 오픈 대전 board by plain wins). Result rows written meanwhile keep their extra detail.code /
 -- detail.game keys (harmless). Run: docker exec -i supabase-db psql -U postgres -d postgres -1 -v ON_ERROR_STOP=1 < this file
 
