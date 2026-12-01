@@ -29,6 +29,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'region': return ref.tier === 'throne' || ref.tier.startsWith('champ') ? 'legend' : ref.tier === 'king' ? 'epic' : ref.tier === 'win' ? 'rare' : null;
     case 'mansion': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'clear' || ref.tier === 'c' ? null : 'rare';
+    case 'gsb': return ref.tier === 'trio' ? 'epic' : ref.tier === 'kill' || ref.tier === 'open' ? 'rare' : null;
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     case 'tower': return ref.tier === 5 ? 'epic' : ref.tier === 3 ? 'rare' : null;
     default: return null;
@@ -52,6 +53,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'tower': return ref.tier === 5 ? 'line_tower' : null;
     case 'detective': return ref.tier.startsWith('r') ? 'line_detective_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_detective';
     case 'region': return ref.tier === 'badge' || ref.tier === 'join' ? null : 'line_region';
+    case 'gsb': return ref.tier === 'win' ? null : 'line_gsb';
     case 'mansion': return ref.tier.startsWith('r') ? 'line_mansion_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_mansion';
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;

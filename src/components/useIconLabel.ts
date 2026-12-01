@@ -7,6 +7,7 @@ import { championEdition } from './StoneAvatar';
 import { detectiveNameKey } from './DetectiveIcons';
 import { mansionNameKey } from './MansionIcons';
 import { regionNameKey } from './SlitherRegionIcons';
+import { gsbNameKey } from './goldSilverBronze/GsbIcons';
 
 /** A 피스 경쟁전 champion stone's name ('다이아몬드', '루비'…): 1W and 2W have their own, later weeks their edition's. */
 export function useChampName() {
@@ -41,6 +42,7 @@ export function useIconLabel() {
     if (ref.kind === 'detective') return t(detectiveNameKey(ref.tier));
     if (ref.kind === 'mansion') return t(mansionNameKey(ref.tier));
     if (ref.kind === 'region') return t(regionNameKey(ref.tier));
+    if (ref.kind === 'gsb') return t(gsbNameKey(ref.tier));
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });
     if (ref.game === 'blockglass') return t('crownCrystal');

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
@@ -24,6 +24,7 @@ import { TESTER_TIERS, type TesterTier } from './TesterIcons';
 import { DETECTIVE_CASE, DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from './DetectiveIcons';
 import { MANSION_BADGES, MANSION_CASE, MANSION_GRADES, MANSION_RANKS, mansionNameKey } from './MansionIcons';
 import { REGION_TIERS, regionKey, regionNameKey } from './SlitherRegionIcons';
+import { GSB_TIERS, gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -294,6 +295,32 @@ export default function IconCollection() {
                   <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#e2dcff]">{name}</span>
                   <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`regionDesc_${regionKey(tier)}`)}</span>
                   {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#e2dcff]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* 금은동: its own set (20271218300000_gold_silver_bronze_icons.sql) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#f2c14e]/40 bg-[radial-gradient(ellipse_at_50%_0%,#3a2a10,#0a1820_72%)] p-5 text-[#fff4d6] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#f2c14e]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><Scale size={18} className="text-[#f2c14e]" />{t('gsbTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffe9b0]">{t('gsbRule')}</p>
+          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {GSB_TIERS.map((tier) => {
+              const icon = `gs-${tier}`;
+              const mine = owned.has(icon);
+              const name = ti(gsbNameKey(tier));
+              const open = () => setDetail({ key: icon, icon, name, href: '/gold-silver-bronze', dark: true });
+              const who = holderLine(icon);
+              return (
+                <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#f2c14e]/70 bg-[#f2c14e]/12' : 'border-white/10 bg-white/[0.04]'}`}>
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#f2c14e] text-[#1b1405]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <Stone name={name} size={80} icon={icon} />
+                  <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffe9b0]">{name}</span>
+                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`gsbDesc_${tier}`)}</span>
+                  {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffe9b0]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
                 </li>
               );
             })}

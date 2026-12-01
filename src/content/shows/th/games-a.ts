@@ -229,7 +229,7 @@ export const coinRigging = thGame('coin-rigging', 'kairos', { ko: '2일차', en:
   ],
 });
 
-export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '2·5일차, 파이널 2라운드', en: 'Days 2 and 5, final round 2' }, ['2', '5', '8'], ['indianPoker', 'twoSidedPoker', 'hitStay'], {
+export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '2·5일차, 파이널 2라운드', en: 'Days 2 and 5, final round 2' }, ['2', '5', '8'], ['goldSilverBronze', 'indianPoker', 'hitStay'], {
   meta: {
     title: '금·은·동 게임 규칙 — 더 타임 호텔 체크아웃 게임, 토끼 무게로 거는 베팅',
     description: '더 타임 호텔 체크아웃 게임이자 파이널 2라운드인 금·은·동 게임의 규칙을 정리했어요. 금토끼 3g·은토끼 2g·동토끼 1g, 12g 한도와 2g 차이, 기본 베팅 3칩, 레이즈·콜·폴드, 금>은>동 족보, 남은 토끼의 칩 환산, 파이널 3인전 변경점까지.',
@@ -281,6 +281,15 @@ export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '
   similar: [
     { name: '라이어스 다이스 (Perudo)', players: '2–6명', alike: '숨긴 자원(주사위)을 두고 내기를 올리며, 상대의 말과 행동에서 패를 읽어요.', differs: '페루도는 모두의 주사위 합에 대한 주장을 이어 가고, 칩 대신 주사위를 잃어요.' },
     { name: '헤일 투 더 킹 / 하겐 (Hol’s der Geier)', players: '2–5명', alike: '한정된 숫자 카드를 한 번씩만 쓰며, 센 카드를 언제 쓸지 정하는 자원 관리가 핵심이에요.', differs: '하겐은 동시에 카드를 내 점수 카드를 가져가고, 베팅이나 무게 정보가 없어요.' },
+  ],
+  siteDiff: [
+    { type: 'list', items: [
+      'PUZZLTHINK 금은동은 **파이널(3인) 규칙**을 따라요: 금 3·은 10·동 20개(49g), 칩 40개, 기본 베팅 3칩, 선 기준 ±2g, 금>은>동 족보, 남은 알은 칩으로 바꾸지 않음. 1:1과 4인전도 열었어요.',
+      '**토끼 대신 바둑알**: 금·은·동 금속 바둑알이에요. 무게와 개수는 방송과 같아요. 체크아웃 게임의 아이템(시간으로 토끼 사기)은 없어요.',
+      '**사이트에서 정한 것**: 선은 3~12g(1g 판으로 시간 끌기 방지), 베팅은 힛 +3·+6·올인(라운드당 2회)·스테이·다이, 아무도 못 받는 만큼은 못 걸어요. 선은 라운드마다 옆자리로 넘어가요.',
+      '방송에 없던 경우: 금·은·동이 모두 같으면 판돈이 다음 라운드로 넘어가고, 게임이 끝날 때 남은 이월 판돈은 똑같이 나눠 돌려줘요. 후가 범위를 못 맞추면 그 라운드는 무효예요(킬 웨이트).',
+      'AI 보통·어려움, 코치 추추의 튜토리얼, 친구 방 2~4인(30초 제한, 빈자리 AI), 한 기기 모드가 있어요.',
+    ] },
   ],
 }, {
   meta: {
@@ -334,6 +343,15 @@ export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '
   similar: [
     { name: 'Liar’s Dice (Perudo)', players: '2–6', alike: 'You bet over hidden resources and read others’ claims and behaviour.', differs: 'Players bid on the total of everyone’s dice and lose dice, not chips.' },
     { name: 'Raj (Hol’s der Geier)', players: '2–5', alike: 'Each number card is used once, so when to play strong cards is the core.', differs: 'Cards are played simultaneously for point cards; there is no betting or weight clue.' },
+  ],
+  siteDiff: [
+    { type: 'list', items: [
+      'PUZZLTHINK’s Gold Silver Bronze follows the **three-player final**: 3 gold, 10 silver and 20 bronze (49 g), 40 chips, a 3-chip ante, ±2 g around the opener, gold > silver > bronze, no chips for leftover stones; 1:1 and four-player tables too.',
+      '**Go stones instead of rabbits**, with the show’s weights and counts. The checkout game’s item (buying rabbits with time) is left out.',
+      '**Set by the site**: the opener puts 3–12 g (no stalling with 1 g), bets are Hit +3 / +6 / all in (two a round), Stay or Die, never more than the others can call; the opener moves one seat each round.',
+      'Cases the show did not cover: a full tie carries the pot to the next round, a pot still carried at the end is shared back, and a round where a follower cannot make the range is void (kill weight).',
+      'Normal and hard AI, a tutorial with coach Chuchu, friend rooms for 2–4 (30 s a move, AI in empty seats) and a one-phone mode.',
+    ] },
   ],
 });
 

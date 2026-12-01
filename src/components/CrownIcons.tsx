@@ -386,6 +386,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#ffaaa2', '#ff3b30', '#6a0703'], metal: 'gold', gem: '#ffffff', glow: '#ff5a4a',
     pat: () => <><path d={`M${CX} ${CY}L${CX} ${CY - 33}A33 33 0 0 1 ${f1(CX + 33 * Math.sin(2.2))} ${f1(CY - 33 * Math.cos(2.2))}Z`} fill="#ffd66b" opacity=".35" />{Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6, r0 = i % 3 ? 30 : 27; return <path key={i} d={`M${f1(CX + r0 * Math.sin(a))} ${f1(CY - r0 * Math.cos(a))}L${f1(CX + 33 * Math.sin(a))} ${f1(CY - 33 * Math.cos(a))}`} stroke="#ffffff" strokeOpacity=".75" strokeWidth={i % 3 ? 1.2 : 2.4} strokeLinecap="round" />; })}<path d={`M${CX} ${CY}L${f1(CX + 24 * Math.sin(2.2))} ${f1(CY - 24 * Math.cos(2.2))}`} stroke="#ffd66b" strokeWidth="2.4" strokeLinecap="round" /><circle cx={CX} cy={CY} r="2.6" fill="#ffd66b" /></>,
   },
+  // 금은동: a midnight-teal stone holding a brass scale, gold-silver-bronze on one pan and a lid on the other.
+  gold_silver_bronze: {
+    body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
+    pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
+  },
   // Mine of oblivion: a studded mine stone on warning tape, its number lit.
   mine_oblivion: {
     body: ['#ffe2a3', '#ffb020', '#6a3d00'], metal: 'gold', gem: '#ff3b30', glow: '#ffc04a',
