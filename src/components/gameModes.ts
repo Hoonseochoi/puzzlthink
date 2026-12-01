@@ -46,6 +46,7 @@ import { prepareHiddenWordPlusRoom, prepareHiddenWordRoom, useHiddenWordOpenRoom
 import { prepareHiddenWordPartyRoom, useHiddenWordPartyOpenRoom } from '@/hooks/useHiddenWordParty';
 import { prepareTimeAuctionRoom, useTimeAuctionRoom } from '@/hooks/useTimeAuctionRoom';
 import { prepareMineOblivionRoom, useMineOblivionRoom } from '@/hooks/useMineOblivionRoom';
+import { prepareChoiceHoldemRoom, useChoiceHoldemRoom } from '@/hooks/useChoiceHoldemRoom';
 import { prepareGoldSilverBronzeRoom, useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
 
 /** One way to start against the AI (or alone). `label` is a GameGate message key; `query` goes on the URL. */
@@ -129,8 +130,12 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
     rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
   },
-  // 초이스 홀덤: against the AI only (7 regulars: 어려움 5, 중간 2).
-  choiceHoldem: { path: '/choice-holdem', ai: [{ label: 'chHard', query: 'difficulty=hard' }, { label: 'chNormal', query: 'difficulty=normal' }], rooms: [] },
+  // 초이스 홀덤: the AI match is 1:1 (7 regulars: 어려움 5, 중간 2); friend and open rooms seat 2–4 people, the cards on the
+  // server (src/lib/choiceHoldemRoom.ts).
+  choiceHoldem: {
+    path: '/choice-holdem', ai: [{ label: 'chHard', query: 'difficulty=hard' }, { label: 'chNormal', query: 'difficulty=normal' }],
+    rooms: [{ label: 'chRoom', create: prepareChoiceHoldemRoom, openMin: 2 }], useRoom: useChoiceHoldemRoom,
+  },
   timeAuction: {
     path: '/time-auction',
     ai: [{ label: 'taStandard', query: 'format=standard&difficulty=hard' }, { label: 'taStandardNormal', query: 'format=standard&difficulty=normal' }, { label: 'taQuick', query: 'format=quick&difficulty=hard' }, { label: 'taBroadcast', query: 'format=broadcast&difficulty=hard' }],

@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [
       {
+        date: '12/02', icon: Users,
+        ko: { title: '친구 방 · 오픈 대전 (2~4명)', desc: '링크나 4자리 코드로 2~4명이 함께해요. 카드는 서버가 섞고 지켜서, 방장도 다른 사람의 카드나 뒷면 카드를 볼 수 없어요. 3~4명이면 선이 남은 인원 수만큼 카드를 나누고 차례로 가져가요.' },
+        en: { title: 'Friend rooms and open matches (2–4)', desc: 'Play with 2–4 people by link or 4-digit code. The server shuffles and keeps the cards, so not even the host sees anyone else’s card or a face-down card. With 3–4, the first player splits one card per player still in and the others take in turn.' },
+      },
+      {
         date: '12/02', icon: Sparkles,
         ko: { title: '새 게임: 초이스 홀덤', desc: '1–5 카드 20장으로 하는 1:1 홀덤이에요. 선이 카드 두 장을 앞면·뒷면으로 나누면 상대가 골라 가져가요. 보이는 카드로 정확히 센 확률 패널과, 어려움 5명·중간 2명의 단골 AI가 기다려요.' },
         en: { title: "New game: Choice Hold'em", desc: 'A 1:1 hold\'em with twenty cards of 1–5. The first player splits two cards face up and face down, and the other chooses. Exact odds from the cards you can see, and seven AI regulars (5 Hard, 2 Medium).' },

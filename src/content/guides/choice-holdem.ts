@@ -149,6 +149,20 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'rooms',
+        title: '친구 방과 오픈 대전 — 2~4명',
+        blocks: [
+          { type: 'p', text: '친구 방과 오픈 대전은 2~4명이 함께해요. 카드는 **서버가 섞고 나누고 지켜요**. 내 개인 카드는 내 기기에서만 보이고, 카드 선택의 뒷면 카드는 나눈 사람만 알아요. 쇼다운에서는 각자 자기 카드를 직접 공개하고, 폴드한 사람의 카드는 끝까지 아무에게도 보이지 않아요.' },
+          { type: 'list', items: [
+            '**3~4명의 카드 선택**: 선이 남은 인원 수만큼 카드를 받아 최소 한 장은 앞면, 한 장은 뒷면으로 내놓아요. 선의 왼쪽부터 한 장씩 가져가고, 선은 마지막 남은 카드를 가져가요.',
+            '**베팅 상한**: 한 라운드에 거는 칩은 남은 사람 중 가장 적게 가진 사람의 칩까지예요(사이드 팟 없음).',
+            '**탈락**: 기본 베팅을 못 내면 탈락하고, 마지막 1명이 우승이에요. 오픈 대전 랭킹에는 1위만 승리로 들어가요.',
+            '**시간**: 베팅·카드 나누기 30초, 가져가기 20초. 넘기면 체크(낼 칩이 있으면 폴드), 카드는 서버가 대신 정해요.',
+          ] },
+          { type: 'callout', tone: 'note', title: '3~4명은 재미있을까?', text: 'AI끼리 수천 판을 돌려 봤어요. 인원이 늘수록 카드 선택이 승부를 가르는 비율이 오히려 올라가고(2명 52% → 4명 58%), 실력 차이도 그대로 드러나요. 대신 4명이면 그 판의 선이 판돈을 자주 가져가요(선이 돌아가서 공평해요).' },
+        ],
+      },
+      {
         id: 'site',
         title: 'PUZZLTHINK에서 정한 것',
         blocks: [
@@ -170,7 +184,8 @@ const guide: GameGuide = {
       { q: '카드 선택에서 선이 유리한가요, 후가 유리한가요?', a: '선은 두 장을 다 보고 나누며 상대가 가져간 카드를 알아요. 후는 고를 권리가 있고, 뒷면을 가져가면 선의 카드를 알아요. 어느 쪽이 유리한지는 공유 카드와 개인 카드에 따라 달라서, 선후가 라운드마다 번갈아 바뀌어요.' },
       { q: '동점이면 판돈은 어떻게 되나요?', a: '족보, 족보의 숫자, 족보에 쓰이지 않은 개인 카드까지 모두 같으면 판돈이 그대로 다음 라운드로 넘어가요. 이때는 선이 바뀌지 않고 기본 베팅도 내지 않아요.' },
       { q: '확률 패널은 반칙 아닌가요?', a: '패널은 내가 본 카드만으로 셀 수 있는 확률만 보여 줘요. 덱이 20장뿐이라 테이블에서 직접 셀 수 있는 숫자예요. 상대의 베팅이나 선택은 반영하지 않으니, 읽기는 여전히 플레이어의 몫이에요. 끌 수도 있어요.' },
-      { q: '친구와 할 수 있나요?', a: '지금은 AI전만 있어요. 어려움 5명, 중간 2명 중에서 상대를 골라요.' },
+      { q: '친구와 할 수 있나요?', a: '네. 친구 방(링크·4자리 코드)과 오픈 대전에서 2~4명이 함께할 수 있어요. 카드는 서버가 섞고 지켜서 방장도 다른 사람의 카드를 볼 수 없어요. AI전은 1:1이에요.' },
+      { q: '3~4명이면 카드 선택은 어떻게 하나요?', a: '선이 남은 인원 수만큼 카드를 받아 일부는 앞면, 일부는 뒷면으로 내놓아요(최소 한 장씩). 선의 왼쪽부터 한 장씩 가져가고, 선은 마지막 남은 카드를 가져가요. 2명일 때는 원래 규칙과 똑같아요.' },
     ],
     cta: { title: '나눌 것인가, 고를 것인가', body: '어려움 5명, 중간 2명의 단골이 기다려요. 확률 패널을 켜고 카드를 세 보세요.', button: '초이스 홀덤 하러 가기' },
     disclaimer: 'PUZZLTHINK는 피의 게임X 및 웨이브, 제작사와 무관한 비공식 팬 제작 프로젝트예요. 프로그램 이름은 게임의 출처를 밝히기 위해서만 사용했어요.',
@@ -279,6 +294,19 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'rooms', title: 'Friend rooms and open matches — 2 to 4 players',
+        blocks: [
+          { type: 'p', text: 'Friend rooms and open matches seat 2–4 people. **The server shuffles, deals and keeps the cards**: your private card shows only on your device, only the splitter knows a face-down split card, each player shows their own cards at a showdown, and a folded hand is never shown to anyone.' },
+          { type: 'list', items: [
+            '**The split with 3–4**: the first player gets one card per player still in and lays at least one face up and one face down; from their left each takes one; the first player keeps the last.',
+            '**Bet cap**: bets in a round are capped at the smallest stack still in (no side pots).',
+            '**Elimination**: miss the ante and you are out; the last one in wins. Only 1st place counts as a win on the open-match board.',
+            '**Clock**: 30 s to bet or split, 20 s to take; late means a check (a fold when you owe chips), and the server lays or takes for you.',
+          ] },
+          { type: 'callout', tone: 'note', title: 'Is it fun with 3–4?', text: 'We ran thousands of AI hands. With more players the split decides more showdowns (52% with two, 58% with four) and skill still shows. With four, the first player of the round takes the pot more often — the role rotates, so it evens out.' },
+        ],
+      },
+      {
         id: 'site', title: 'Choices on PUZZLTHINK',
         blocks: [
           { type: 'p', text: 'Where the show’s rules leave details open:' },
@@ -299,7 +327,8 @@ const guide: GameGuide = {
       { q: 'Is it better to split or to choose?', a: 'The splitter sees both cards and knows what the chooser took; the chooser picks, and learns the splitter’s card by taking the face-down one. Which is better depends on the cards, which is why the roles alternate every round.' },
       { q: 'What happens on a tie?', a: 'If the hand, its numbers and the unused private cards are all equal, the pot carries to the next round, the first player stays and nobody antes.' },
       { q: 'Is the odds panel cheating?', a: 'It only shows odds you could count from the cards you have seen — with twenty cards that is doable at the table. It ignores bets and choices, so the reading is still yours. You can turn it off.' },
-      { q: 'Can I play with friends?', a: 'For now it is AI matches only: pick one of five Hard or two Medium regulars.' },
+      { q: 'Can I play with friends?', a: 'Yes: friend rooms (link or 4-digit code) and open matches seat 2–4 people. The server shuffles and keeps the cards, so not even the host sees anyone else’s. AI matches are 1:1.' },
+      { q: 'How does the split work with 3–4 players?', a: 'The first player gets one card per player still in and lays some face up, some face down (at least one of each). From the first player’s left each takes one; the first player keeps the last. With two players it is the original rule.' },
     ],
     cta: { title: 'Split or choose?', body: 'Five Hard and two Medium regulars are waiting. Turn on the odds panel and count.', button: "Play Choice Hold'em" },
     disclaimer: 'PUZZLTHINK is an unofficial fan project, not affiliated with The Bloody Game X, Wavve or its producers. The programme is named only to credit where the game comes from.',

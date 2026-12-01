@@ -53,7 +53,7 @@ export type OpenRoomAnyRow = OpenRoomRow & { game: string };
 
 /** Room channel prefix → game. */
 export const CHANNEL_GAME: Record<string, CatalogId> = {
-  'time-auction-room': 'timeAuction', 'mine-oblivion-room': 'mineOblivion', 'gold-silver-bronze-room': 'goldSilverBronze',
+  'time-auction-room': 'timeAuction', 'mine-oblivion-room': 'mineOblivion', 'gold-silver-bronze-room': 'goldSilverBronze', 'choice-holdem-room': 'choiceHoldem',
   'binairo-room': 'binairo', 'onestroke-room': 'onestroke', 'colorlink-room': 'colorlink', 'magicswap-room': 'magicswap', 'blockstack-room': 'blockstack', 'merge2048-room': 'merge2048', 'starbattle-room': 'starbattle', 'masyu-room': 'masyu', 'nonogram-room': 'nonogram', 'two-sided-poker-room': 'twoSidedPoker', 'monorail-room': 'monorail',
   'wallgo-room': 'wallgo', 'wallgo2-room': 'wallgo2', 'slither-room': 'slitherlink', 'gyulhap-room': 'gyulhap', 'indian-poker-room': 'indianPoker',
   'hexagon-room': 'hexagon', 'piggy-bank-room': 'piggyBank', 'nemo-count-room': 'nemoCount', 'black-white-room': 'blackWhite', 'black-white-2-room': 'blackWhite2',
