@@ -22,7 +22,7 @@ $$;
 create or replace function pg_temp.uid(n int) returns uuid language sql as $$ select id from t_u where t_u.n = $1 $$;
 
 do $$
-declare r record; s jsonb; i int; day1 timestamptz := '2026-11-20 20:00+09';
+declare r record; s jsonb; i int; day1 timestamptz := '2026-12-03 20:00+09';
 begin
   -- day 1: the same four play 10 games, 1 is the liar and wins every one → only 8 count
   for i in 1..10 loop perform pg_temp.game(array[1,2,3,4], 1, true, day1 + make_interval(mins => i * 7)); end loop;

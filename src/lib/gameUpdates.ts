@@ -135,8 +135,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/01', icon: Trophy,
-        ko: { title: '랭킹은 공개방 승점 하나로', desc: '랭킹 페이지·기록실·홈의 1위가 모두 공개방 승점 랭킹을 보여 줘요 (라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1). 보상이 나가는 판만 세고, 같은 멤버끼리는 하루 8판까지만 세요.' },
-        en: { title: 'One ranking: open room points', desc: 'The ranking page, Records and the home card\'s #1 now all show the open room points ranking (liar win +3 · player win +1 · liar loss −1). Only games that pay rewards count, and the same lineup counts 8 games a day at most.' },
+        ko: { title: '랭킹은 공개방 승점 하나로', desc: '랭킹 페이지·기록실·홈의 1위가 모두 공개방 승점 랭킹을 보여 줘요 (라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1). 보상이 나가는 판만 세고, 12/2부터는 같은 멤버끼리 하루 8판까지만 세요.' },
+        en: { title: 'One ranking: open room points', desc: 'The ranking page, Records and the home card\'s #1 now all show the open room points ranking (liar win +3 · player win +1 · liar loss −1). Only games that pay rewards count, and from 12/2 the same lineup counts 8 games a day at most.' },
       },
       {
         date: '11/29', icon: Users,

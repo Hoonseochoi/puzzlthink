@@ -9,7 +9,8 @@
 --   · 공개방 games only (kind 'house': matched tables and 오픈 테이블), and only valid ones. hwl_settle writes a result
 --     row only for a valid game (4+ signed-in players, spoken clues from at least half the seats), so a short-handed
 --     or abandoned game was never in game_results; a player who had left by the end has no row either.
---   · the same lineup (exactly the same accounts in the game) counts at most 8 games a KST day; later games with that
+--   · from 12/02 00:00 KST on, the same lineup (exactly the same accounts in the game) counts at most 8 games a KST day
+--     (every game played before that counts: owner chose not to apply it retroactively); later games with that
 --     lineup that day still pay 피스 and stay in 내 기록, but give no 승점. Stops friends farming a table together.
 --   · 승점 as before: 라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1 · 플레이어 패 0. Ties: win rate, then who got
 --     there first. Listed from the first win, profiles with 명예의 전당 표시 on.
@@ -32,9 +33,10 @@ as $$
   ), games as (
     select gk, min(played_at) as at, md5(string_agg(user_id::text, ',' order by user_id)) as lineup from g group by gk
   ), n as (
-    select gk, row_number() over (partition by (at at time zone 'Asia/Seoul')::date, lineup order by at, gk) as nth from games
+    select gk, at, row_number() over (partition by (at at time zone 'Asia/Seoul')::date, lineup order by at, gk) as nth from games
   )
-  select g.user_id, g.result, g.role, g.played_at, n.nth <= 8   -- the same lineup: 8 games a KST day count
+  -- the same lineup: 8 games a KST day count, from 12/02 00:00 KST on; every game already played counts (owner 12/01: not retroactive)
+  select g.user_id, g.result, g.role, g.played_at, n.nth <= 8 or n.at < timestamptz '2026-12-02 00:00:00+09'
     from g join n on n.gk = g.gk;
 $$;
 
