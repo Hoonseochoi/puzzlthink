@@ -332,7 +332,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {/* 목표: the whole width under the top bar, up to two lines, and the bonus line under it */}
       {inside && <div className="relative z-10 mx-auto -mt-0.5 w-full max-w-[560px] px-4 pb-2">
         <p key={goal} className="ms-fade-up line-clamp-2 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>
-        {goalSub && <p className="mt-0.5 line-clamp-1 text-[11px] font-bold text-white/55">{goalSub}</p>}
+        {goalSub && <p className="mt-0.5 line-clamp-2 text-[11px] font-bold text-white/55">{goalSub}</p>}
       </div>}
 
       <main className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-28">
@@ -395,7 +395,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
           })}</div>
         </div>
       </div>}
-      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} /> : null; })()}
+      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }}
+        guide={{ first: !save.seen.includes('guide:talk'), onSeen: () => setSave((p) => ({ ...p, seen: [...new Set([...p.seen, 'guide:talk'])] })), onHint: () => { setHintError(null); setHintFor(openTargets.includes('testimony') ? 'testimony' : hintHere()); } }} /> : null; })()}
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
       {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
@@ -736,6 +737,12 @@ function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult;
       {result.collection && <div className="mt-4 text-left"><p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">엔딩 {result.collection.seen} / {result.collection.total}</p>
         <EndingShelf collection={result.collection} current={result.ending} fresh={result.first_ending} /></div>}
       {onExplain && <button type="button" onClick={onExplain} className="ms-press mt-4 w-full rounded-2xl bg-white/[.08] py-3 text-[13.5px] font-black ring-1 ring-[#d4b06a]/40">사건 해설 다시 보기</button>}
+      {/* short of TRUE: what the report missed, as a direction; the solution stays shut until TRUE */}
+      {!onExplain && result.ending !== 'true' && <div className="mt-4 rounded-2xl bg-white/[.06] p-3.5 text-left ring-1 ring-white/10">
+        {result.script?.missed && <><p className="text-[11px] font-black tracking-[0.2em] text-[#ffd98a]">놓친 것</p>
+          <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-white/85">{result.script.missed}</p></>}
+        <p className={`${result.script?.missed ? 'mt-2' : ''} text-[11.5px] font-bold text-white/50`}>사건 해설은 TRUE END를 보면 열려요. 다시 수사해서 진실에 닿아 보세요.</p>
+      </div>}
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={onExit} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">나가기</button>
         <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 수사하기</button>
