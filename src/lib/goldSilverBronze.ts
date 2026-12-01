@@ -17,6 +17,11 @@
 //          round, or a follower cannot make any weight in the ±2 g range (that round does not count; the first
 //          player takes the stones back). Leftover stones are not turned into chips (the 3-player final).
 //   [site] the first player moves one seat on every round (knocked-out seats are skipped).
+//
+// Blind mode (rooms, `newGame(..., blind = true)`): the stones live on the server (gold_silver_bronze_rooms.sql) and this
+// state never holds anyone's pouch or hand. A placement is just its public weight ('placeW', with the follower the server
+// found stuck, for kill weight); when betting ends with two or more still in, the round waits in 'reveal' until the
+// owners' reveals come back from the server ('reveal'); a seat that does not reveal is mucked (counts as folded).
 
 export type GsbColor = 'gold' | 'silver' | 'bronze';
 export const GSB_COLORS: readonly GsbColor[] = ['gold', 'silver', 'bronze'];
@@ -91,7 +96,7 @@ export const GSB_HIT_SIZES: readonly (number | 'all')[] = [3, 6, 'all'];
 export const GSB_MIN_PLAYERS = 2;
 export const GSB_MAX_PLAYERS = 4;
 
-export type Phase = 'place' | 'betting' | 'roundEnd' | 'gameOver';
+export type Phase = 'place' | 'betting' | 'reveal' | 'roundEnd' | 'gameOver';
 export type PlayerState = {
   name: string;
   chips: number;
@@ -162,6 +167,8 @@ export type GameState = {
   handLog: (Stones | null)[][];
   /** The seat that could not make the weight when the game ended on weight. */
   stuck: number | null;
+  /** Blind mode: the stones are on the server; only weights and revealed hands are here. */
+  blind?: boolean;
 };
 
 export type GsbAction =
@@ -172,18 +179,24 @@ export type GsbAction =
   | { type: 'call'; player: number }
   | { type: 'fold'; player: number }
   | { type: 'next' }
-  | { type: 'forfeit'; player: number };
+  | { type: 'forfeit'; player: number }
+  /** Blind mode: a placement's public weight; `stuck` = the follower who cannot make the range (the server checked). */
+  | { type: 'placeW'; player: number; weight: number; stuck: number | null }
+  /** Blind mode: the hands their owners revealed at a showdown, and the seats that did not reveal in time. */
+  | { type: 'reveal'; hands: Record<number, Stones>; muck: number[] };
 
 export class RuleError extends Error {}
 
-export function newGame(names: string[], rules: Rules = GSB_RULES, firstLeader = 0): GameState {
+export function newGame(names: string[], rules: Rules = GSB_RULES, firstLeader = 0, blind = false): GameState {
   if (names.length < GSB_MIN_PLAYERS || names.length > GSB_MAX_PLAYERS) throw new RuleError('2~4명이 필요합니다');
   const s: GameState = {
     rules,
     players: names.map((name) => ({ name, chips: rules.startChips, stones: { ...rules.startStones }, placed: null, placedWeight: null, out: false, folded: false })),
     round: 1, leader: firstLeader, phase: 'place', order: [], placeIdx: 0, pot: 0, carry: 0, bet: null, betLog: [], history: [],
     winners: null, endReason: null, finalScore: null, usedWeight: names.map(() => 0), handLog: [], stuck: null,
+    ...(blind ? { blind: true } : {}),
   };
+  if (blind) s.players.forEach((p) => { p.stones = { ...ZERO }; });
   startRound(s);
   return s;
 }
@@ -201,7 +214,7 @@ function seatsFrom(s: GameState, from: number, includeFrom: boolean) {
 
 /** Weight left in a seat's pouch, from public information only (works on a room's redacted state too). */
 export const publicRemaining = (s: GameState, p: number) =>
-  weightOf(s.rules.startStones) - s.usedWeight[p] - (s.phase === 'place' || s.phase === 'betting' ? s.players[p].placedWeight ?? 0 : 0);
+  weightOf(s.rules.startStones) - s.usedWeight[p] - (s.phase === 'place' || s.phase === 'betting' || s.phase === 'reveal' ? s.players[p].placedWeight ?? 0 : 0);
 export const leaderWeight = (s: GameState) => s.players[s.leader].placedWeight;
 /** The weights a follower may put, given the first player's weight. */
 export const followerRange = (s: GameState, lw: number): [number, number] => [Math.max(1, lw - s.rules.tolerance), lw + s.rules.tolerance];
@@ -249,6 +262,7 @@ export function apply(prev: GameState, a: GsbAction): GameState {
   if (a.type === 'forfeit') { forfeit(s, a.player); return s; }
   switch (s.phase) {
     case 'place': {
+      if (s.blind) return placeBlind(s, a);
       if (a.type !== 'place' || a.player !== actor(s)) throw new RuleError('바둑알을 올릴 차례가 아닙니다');
       const p = s.players[a.player];
       const w = weightOf(a.hand);
@@ -282,7 +296,7 @@ export function apply(prev: GameState, a: GsbAction): GameState {
       return s;
     }
     case 'betting': {
-      if (a.type === 'next' || a.type === 'place') throw new RuleError('베팅 중입니다');
+      if (a.type !== 'check' && a.type !== 'bet' && a.type !== 'raise' && a.type !== 'call' && a.type !== 'fold') throw new RuleError('베팅 중입니다');
       const lb = legalBet(s, a.player);
       const b = s.bet;
       if (!lb || !b) throw new RuleError('당신의 차례가 아닙니다');
@@ -328,6 +342,11 @@ export function apply(prev: GameState, a: GsbAction): GameState {
       advanceBetting(s, a.player);
       return s;
     }
+    case 'reveal': {
+      if (a.type !== 'reveal') throw new RuleError('공개를 기다리는 중입니다');
+      revealBlind(s, a.hands, a.muck);
+      return s;
+    }
     case 'roundEnd': {
       if (a.type !== 'next') throw new RuleError('다음 라운드로 넘어가야 합니다');
       s.round++;
@@ -350,7 +369,8 @@ function startRound(s: GameState) {
   while (s.players[s.leader].out) s.leader = (s.leader + 1) % seatCount(s);
   s.order = seatsFrom(s, s.leader, true).filter((p) => !s.players[p].out);
   s.phase = 'place';
-  if (weightOf(s.players[s.leader].stones) < s.rules.leaderMin) { s.stuck = s.leader; endGame(s, 'leaderWeight'); }
+  const left = s.blind ? weightOf(s.rules.startStones) - s.usedWeight[s.leader] : weightOf(s.players[s.leader].stones);
+  if (left < s.rules.leaderMin) { s.stuck = s.leader; endGame(s, 'leaderWeight'); }
 }
 
 function startBetting(s: GameState) {
@@ -373,7 +393,7 @@ function advanceBetting(s: GameState, last: number | null) {
   b.pending = b.pending.filter((p) => live.includes(p) && !(s.players[p].chips === 0 && b.put[p] === cur));
   // Nobody can bet any more (everyone else is all in): straight to the showdown.
   if (b.pending.length === 1 && b.put[b.pending[0]] === cur && live.filter((p) => s.players[p].chips > 0).length <= 1) b.pending = [];
-  if (b.pending.length === 0) { showdown(s); return; }
+  if (b.pending.length === 0) { if (s.blind) s.phase = 'reveal'; else showdown(s); return; }
   const ring = seatsFrom(s, last === null ? s.leader : last, last === null);
   b.toAct = ring.find((p) => b.pending.includes(p)) ?? b.pending[0];
 }
@@ -395,6 +415,56 @@ export function bestOf(seats: number[], handOf: (seat: number) => Stones): numbe
     else if (c === 0) best.push(p);
   }
   return best;
+}
+
+/** Blind mode: a weight goes up (the server already checked the stones and, for the first player, every follower). */
+function placeBlind(s: GameState, a: GsbAction): GameState {
+  if (a.type !== 'placeW' || a.player !== actor(s)) throw new RuleError('바둑알을 올릴 차례가 아닙니다');
+  const w = Math.floor(a.weight);
+  const [lo, hi] = placeRange(s) ?? [1, 0];
+  if (!(w >= lo && w <= hi)) throw new RuleError(`${lo}~${hi}g 사이로 올려야 합니다`);
+  const p = s.players[a.player];
+  if (a.player === s.leader && a.stuck !== null) {
+    if (!s.order.slice(1).includes(a.stuck)) throw new RuleError('범위를 못 맞추는 사람이 이번 라운드에 없습니다');
+    const weights = s.players.map(() => 0);
+    weights[s.leader] = w;
+    s.history.push({ round: s.round, leader: s.leader, weights, seats: s.order.slice(), hands: s.players.map(() => null), outcome: 'void', winner: null, folders: [], pot: 0, carried: s.carry, bets: [] });
+    s.handLog.push(s.players.map(() => null));
+    s.stuck = a.stuck;
+    endGame(s, 'followerWeight');
+    return s;
+  }
+  p.placedWeight = w;
+  s.placeIdx++;
+  if (s.placeIdx >= s.order.length) startBetting(s);
+  return s;
+}
+
+/** Blind mode: the owners' reveals are in; anyone who did not reveal is mucked, the rest go to the showdown. */
+function revealBlind(s: GameState, hands: Record<number, Stones>, muck: number[]) {
+  const live = inHand(s);
+  for (const seat of live) {
+    const hand = hands[seat];
+    if (hand) {
+      if (!fits(hand, s.rules.startStones) || weightOf(hand) !== s.players[seat].placedWeight) throw new RuleError('공개한 알의 무게가 올린 무게와 다릅니다');
+      s.players[seat].placed = { ...hand };
+    } else if (muck.includes(seat)) s.players[seat].folded = true;
+    else throw new RuleError('공개를 기다리는 사람이 있습니다');
+  }
+  const still = inHand(s);
+  if (still.length === 1) { finishFold(s, still[0]); return; }
+  if (still.length === 0) {
+    // Nobody showed: the pot waits for the next round's winner, like a tie.
+    const pot = s.pot;
+    const carried = s.bet?.carried ?? 0;
+    s.carry = pot;
+    recordRound(s, { hands: s.players.map(() => null), outcome: 'showdown', winner: null, pot }, carried);
+    s.pot = 0;
+    s.bet = null;
+    s.phase = 'roundEnd';
+    return;
+  }
+  showdown(s);
 }
 
 function showdown(s: GameState) {

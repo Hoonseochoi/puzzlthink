@@ -31,9 +31,9 @@ export function SeatCard({ g, info, t, en, leader, turn, status, say, compact, o
   const p = g.players[info.seat];
   const chips = useCountUp(p.chips);
   const left = publicRemaining(g, info.seat);
-  const range = useMemo(() => oppRemainingRange(g, info.seat, g.phase === 'place' || g.phase === 'betting' ? p.placedWeight : null), [g, info.seat, p.placedWeight]);
+  const range = useMemo(() => oppRemainingRange(g, info.seat, g.phase === 'place' || g.phase === 'betting' || g.phase === 'reveal' ? p.placedWeight : null), [g, info.seat, p.placedWeight]);
   const name = info.ai && info.persona ? personaName(info.persona, en) : info.name;
-  const folded = p.folded && (g.phase === 'betting' || g.phase === 'roundEnd');
+  const folded = p.folded && (g.phase === 'betting' || g.phase === 'reveal' || g.phase === 'roundEnd');
   return (
     <button type="button" onClick={onNotes} data-gsb-seat={info.seat}
       className={`relative min-w-0 flex-1 rounded-[12px] border px-2 py-1.5 text-left transition ${turn ? 'border-(--accent)/70 bg-(--accent)/[0.09] shadow-[0_0_22px_var(--accent-glow)]' : 'border-white/10 bg-black/35'} ${p.out ? 'opacity-40 grayscale' : folded ? 'opacity-60' : ''}`}>
@@ -364,7 +364,7 @@ export function NotesSheet({ g, seats, viewer, focus, t, onClose }: { g: GameSta
         <p className="mt-1 break-keep text-[11.5px] leading-4 text-white/50">{t.notesLead}</p>
         {list.map((info) => {
           const p = g.players[info.seat];
-          const live = g.phase === 'place' || g.phase === 'betting';
+          const live = g.phase === 'place' || g.phase === 'betting' || g.phase === 'reveal';
           const range = oppRemainingRange(g, info.seat, live ? p.placedWeight : null);
           const name = info.ai && info.persona ? personaName(info.persona, en) : info.name;
           return (

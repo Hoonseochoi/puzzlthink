@@ -96,7 +96,8 @@ export default function GsbResult({ room, mySeat, t, locale, onAgain, onClose, w
                 </div>
                 <div className="mt-1.5 flex items-center gap-2 pl-9 text-[10.5px] text-white/45">
                   <span>{t.leftover}</span>
-                  {GSB_COLORS.map((c) => <span key={c} className="flex items-center gap-0.5 font-mono font-black" style={{ color: METAL[c].text }}><GsbStone color={c} size={12} pips={false} />{p.stones[c]}</span>)}
+                  {g.blind && s !== mySeat ? <span className="font-mono font-black text-white/40">?</span>
+                    : GSB_COLORS.map((c) => <span key={c} className="flex items-center gap-0.5 font-mono font-black" style={{ color: METAL[c].text }}><GsbStone color={c} size={12} pips={false} />{p.stones[c]}</span>)}
                 </div>
                 {persona && <p className="mt-1 break-keep pl-9 text-[10.5px] leading-4 text-white/45">{en ? GSB_TELLS[persona].en : GSB_TELLS[persona].ko}</p>}
               </motion.li>

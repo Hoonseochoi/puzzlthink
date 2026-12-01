@@ -122,12 +122,12 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     path: '/mine-of-oblivion', ai: [{ label: 'moNormal', query: 'difficulty=normal' }, { label: 'moHard', query: 'difficulty=hard' }],
     rooms: [{ label: 'roomTwo', create: prepareMineOblivionRoom }], useRoom: useMineOblivionRoom,
   },
-  // 금은동: 1:1 or 3-player vs AI, the coach tutorial and one phone passed around; rooms for 2–4 (AI fills seats if the host wants).
+  // 금은동: 1:1 or 3-player vs AI, the coach tutorial and one phone passed around. Rooms (friends and 오픈 대전) are 2–4
+  // people with the stones on the server (src/lib/goldSilverBronzeRoom.ts), so no AI seats there.
   goldSilverBronze: {
     path: '/gold-silver-bronze',
     ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
-    // Friend rooms only for now: 오픈 대전 (strangers) comes with the server-dealt rooms.
-    rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, open: false }], useRoom: useGoldSilverBronzeRoom,
+    rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
   },
   timeAuction: {
     path: '/time-auction',

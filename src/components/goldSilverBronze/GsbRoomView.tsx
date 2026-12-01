@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { BookOpen, Bot, Check, Copy, Crown, Loader2, Scale, Share2, Trophy, UserRound, WifiOff } from 'lucide-react';
+import { BookOpen, Check, Copy, Crown, Loader2, Scale, Share2, Trophy, UserRound, WifiOff } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -13,19 +13,19 @@ import { GSB_MAX_PLAYERS } from '@/lib/goldSilverBronze';
 import { type GsbRoom, type GsbRoomAction, gsbPeople } from '@/lib/goldSilverBronzeRoom';
 import LanguageSwitcher from '../LanguageSwitcher';
 import RoomAlerts from '../RoomAlerts';
-import AwayBanner from '../ui/AwayBanner';
 import GameHeader from '../ui/GameHeader';
 import { EndRevealBanner } from '../ui/EndReveal';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import { Stone } from '@/components/StoneAvatar';
-import { BTN, BTN_ACCENT, INPUT, KICKER, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, WELL, seg } from '../ui/gameUi';
+import { BTN, BTN_ACCENT, INPUT, KICKER, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, WELL } from '../ui/gameUi';
 import { GSB_ACCENT, GSB_ROOT_STYLE, type GsbCopy, gsbCopy } from './copy';
 import { GsbRules } from './GsbGame';
 import GsbTable from './GsbTable';
 import GsbResult, { gsbRevealText, useGsbReport } from './GsbResult';
+import { useGsbHostRelay, useGsbSeat, useRoomWithMine } from './useGsbServer';
 
-/** A 금은동 room with friends (2–4 people, empty seats AI if the host wants), or an open room. */
+/** A 금은동 room with friends (2–4 people), or an open room. The stones are on the server (useGsbServer). */
 export default function GsbRoomView({ code }: { code: string }) {
   const locale = useLocale();
   const t = gsbCopy(locale);
@@ -38,7 +38,12 @@ export default function GsbRoomView({ code }: { code: string }) {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [closedKey, setClosedKey] = useState<string | null>(null);
   const alerts = usePresenceAlerts(peers, me?.id, status === 'online');
-  const onAction = useCallback((a: GsbRoomAction) => dispatch(a), [dispatch]);
+  // The stones live on the server: the host relays what it says, my seat places and shows with its own key.
+  useGsbHostRelay(state, !!me?.isHost, dispatch);
+  const seat = useGsbSeat(state, mySeat);
+  const view = useRoomWithMine(state, mySeat, seat.mine);
+  const { place } = seat;
+  const onAction = useCallback((a: GsbRoomAction) => { if (a.t === 'place') void place(a.hand); else dispatch(a); }, [dispatch, place]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setShareUrl(`${window.location.origin}/${locale}/gold-silver-bronze/room/${code}`), 0);
@@ -63,7 +68,7 @@ export default function GsbRoomView({ code }: { code: string }) {
         <GameUpdates game="gold_silver_bronze" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
       {notice && <p className="relative z-10 mx-auto mt-3 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ff948d]"><WifiOff size={14} />{notice}</p>}
-      {state?.phase === 'playing' && <AwayBanner seats={state.seats} away={state.away} mySeat={mySeat} onRejoin={() => dispatch({ t: 'rejoin' })} />}
+      {state?.phase === 'playing' && seat.problem && <p className="relative z-10 mx-auto mt-3 flex max-w-[560px] items-center gap-2 px-4 text-xs font-bold text-[#ff948d]"><WifiOff size={14} />{t.seatProblem[seat.problem]}</p>}
 
       {!state ? (
         <main className="relative z-10 flex min-h-[65vh] items-center justify-center px-4">
@@ -75,7 +80,8 @@ export default function GsbRoomView({ code }: { code: string }) {
           onRename={() => { rename(nameDraft); setNameDraft(''); }} dispatch={dispatch} />
       ) : (
         <main className="relative z-10 px-2.5 py-2.5 sm:px-5 sm:py-5">
-          <GsbTable room={state} mySeat={mySeat} onAction={onAction} t={t} locale={locale} rooms />
+          {view?.game ? <GsbTable room={view} mySeat={mySeat} onAction={onAction} t={t} locale={locale} rooms pending={seat.pending} />
+            : <p className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-white/45"><Loader2 size={16} className="animate-spin" />{t.dealing}</p>}
           {finished && reveal.showResult && closedKey === resultKey && (
             <div className="mx-auto mt-3 max-w-[560px]">
               <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} w-full py-3`}><Trophy size={14} />{t.showResult}</button>
@@ -85,7 +91,7 @@ export default function GsbRoomView({ code }: { code: string }) {
       )}
       {state && finished && <EndRevealBanner show={reveal.revealing} text={gsbRevealText(state, mySeat, t, locale === 'en')} color={GSB_ACCENT} onSkip={reveal.skip} />}
       {finished && state && reveal.showResult && closedKey !== resultKey && (
-        <GsbResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />
+        <GsbResult room={view ?? state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />
       )}
       {rulesOpen && <GsbRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
@@ -99,7 +105,7 @@ function Lobby({ state, code, me, mySeat, online, t, copied, onCopy, onShare, na
 }) {
   const host = !!me?.isHost;
   const people = gsbPeople(state);
-  const canStart = state.fillAi || people >= 2;
+  const canStart = people >= 2;
   return (
     <main className="relative z-10 mx-auto grid w-full max-w-[960px] gap-4 px-3 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_320px] lg:py-8">
       <section className={STAGE}>
@@ -115,25 +121,14 @@ function Lobby({ state, code, me, mySeat, online, t, copied, onCopy, onShare, na
         <ul className="mt-4 grid grid-cols-2 gap-2">
           {state.seats.slice(0, GSB_MAX_PLAYERS).map((seat, i) => (
             <li key={i} data-chat-seat={seat?.id} className={`flex min-w-0 items-center gap-2 rounded-[10px] border px-3 py-2.5 ${seat ? 'border-white/15 bg-white/[.04]' : 'border-dashed border-white/10 text-white/30'}`}>
-              {seat ? <Stone name={seat.name} size={22} /> : state.fillAi && i < state.size ? <Bot size={14} className="opacity-50" /> : <UserRound size={13} className="opacity-40" />}
-              <span className="min-w-0 flex-1 truncate text-[12px] font-bold">{seat ? (seat.id === me?.id ? `${seat.name} (${t.you})` : seat.name) : state.fillAi && i < state.size ? 'AI' : t.emptySeat}</span>
+              {seat ? <Stone name={seat.name} size={22} /> : <UserRound size={13} className="opacity-40" />}
+              <span className="min-w-0 flex-1 truncate text-[12px] font-bold">{seat ? (seat.id === me?.id ? `${seat.name} (${t.you})` : seat.name) : t.emptySeat}</span>
               {i === 0 && <Crown size={11} className="text-[#ffd36b]" />}
               {seat && <i className={`h-1.5 w-1.5 rounded-full ${online.has(seat.id) ? 'bg-[#3ddc97]' : 'bg-white/20'}`} />}
             </li>
           ))}
         </ul>
-        {host && (
-          <div className="mt-4 space-y-3">
-            <div>
-              <p className={PANEL_TITLE}>{t.tableSize}</p>
-              <div className="mt-1.5 grid grid-cols-3 gap-2">{[2, 3, 4].map((n) => <button key={n} type="button" onClick={() => dispatch({ t: 'size', n })} className={`py-2.5 ${seg(state.size === n)}`}>{t.sizeN(n)}</button>)}</div>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => dispatch({ t: 'fillAi', on: !state.fillAi })} className={`py-2.5 ${seg(state.fillAi)}`}><Bot size={13} className="mr-1 inline" />{t.fillAi}</button>
-              <div className="grid grid-cols-2 gap-1">{(['normal', 'hard'] as const).map((l) => <button key={l} type="button" disabled={!state.fillAi} onClick={() => dispatch({ t: 'level', level: l })} className={`py-2.5 disabled:opacity-30 ${seg(state.level === l)}`}>{t.levelName[l]}</button>)}</div>
-            </div>
-          </div>
-        )}
+        <p className="mt-4 break-keep rounded-[10px] border border-(--accent)/30 bg-(--accent)/[0.06] px-3 py-2 text-[12px] font-bold leading-5 text-white/75">{t.peopleOnly}</p>
         <form onSubmit={(event) => { event.preventDefault(); onRename(); }} className="mt-4 flex gap-2"><input value={nameDraft} onChange={(event) => setNameDraft(event.target.value)} maxLength={16} placeholder={me?.name ?? ''} aria-label={t.nickname} className={INPUT} /><button className={`px-4 ${BTN}`}>{t.rename}</button></form>
         {host
           ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={!canStart} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{canStart ? t.start : t.needTwo}</button>

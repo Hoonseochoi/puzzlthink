@@ -249,6 +249,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '금은동', en: 'Gold Silver Bronze' },
     items: [
       {
+        date: '12/02', icon: ShieldCheck,
+        ko: { title: '오픈 대전이 열렸고, 알은 서버가 지켜요', desc: '친구 방과 오픈 대전에서 내 주머니와 저울 위 알은 서버에만 있어요. 방장 화면에도 무게만 가고, 알은 쇼다운에서 내가 공개할 때만 보여요. 시간을 넘기면 서버가 가장 가벼운 알을 올려 주고, 방은 사람끼리 2~4명이에요.' },
+        en: { title: 'Open matches, with the stones kept on the server', desc: "In friend rooms and open matches your pouch and the stones on the scale live on the server only; even the host's screen gets the weight. A hand shows only when its owner reveals it at a showdown. A late turn gets your lightest legal hand from the server; rooms are 2–4 people." },
+      },
+      {
         date: '12/02', icon: Sparkles,
         ko: { title: '금은동이 열렸어요', desc: '『더 타임 호텔』의 금·은·동 게임을 바둑알로 옮겼어요. 무게만 공개하고 금·은·동 바둑알을 저울에 올린 뒤 힛·스테이·다이로 겨뤄요. AI 보통·어려움(1:1·3인), 코치 추추의 튜토리얼, 친구 방 2~4인, 한 기기 모드.' },
         en: { title: 'Gold Silver Bronze is here', desc: "The Time Hotel's gold, silver and bronze game, played with go stones: put stones on the scale showing only the weight, then hit, stay or die. Normal and hard AI (1:1 or three players), a tutorial with coach Chuchu, friend rooms for 2–4 and a one-phone mode." },

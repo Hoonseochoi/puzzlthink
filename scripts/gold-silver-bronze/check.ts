@@ -335,4 +335,84 @@ it('무작위 2~4인전 1,500판', () => {
   for (let i = 0; i < 1500; i++) randomGame(2 + (i % 3), i + 1);
 });
 
+// ── Blind mode (rooms): a full game stands in for the server; the blind one sees only weights and reveals ──
+function mirrored(n: number, seed: number) {
+  let x = seed;
+  const rand = () => { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; };
+  const names = Array.from({ length: n }, (_, i) => `P${i}`);
+  let full = newGame(names, undefined, seed % n);
+  let blind = newGame(names, undefined, seed % n, true);
+  assert.ok(blind.players.every((p) => weightOf(p.stones) === 0), 'a blind game holds no stones');
+  for (let step = 0; step < 3000 && full.phase !== 'gameOver'; step++) {
+    if (full.phase === 'roundEnd' && blind.phase === 'reveal') {
+      const rec = full.history[full.history.length - 1];
+      const hands: Record<number, ReturnType<typeof stones>> = {};
+      rec.seats.forEach((st) => { if (rec.hands[st]) hands[st] = rec.hands[st]!; });
+      blind = apply(blind, { type: 'reveal', hands, muck: [] });
+    }
+    if (full.phase === 'roundEnd') { full = apply(full, { type: 'next' }); blind = apply(blind, { type: 'next' }); }
+    else if (full.phase === 'place') {
+      const who = full.order[full.placeIdx];
+      const lw = full.players[full.leader].placedWeight;
+      const [lo, hi] = who === full.leader ? [3, 12] : [Math.max(1, (lw ?? 0) - 2), (lw ?? 0) + 2];
+      const opts: ReturnType<typeof stones>[] = [];
+      for (let w = lo; w <= hi; w++) opts.push(...combosOfWeight(w, full.players[who].stones));
+      const hand = opts[Math.floor(rand() * opts.length)];
+      full = apply(full, { type: 'place', player: who, hand });
+      const stuck = full.phase === 'gameOver' && full.endReason === 'followerWeight' ? full.stuck : null;
+      blind = apply(blind, { type: 'placeW', player: who, weight: weightOf(hand), stuck });
+    } else {
+      const who = full.bet!.toAct;
+      const lb = legalBet(full, who)!;
+      const r = rand();
+      const act: GsbAction = lb.canRaise && r < 0.25 ? { type: 'raise', player: who, amount: 1 + Math.floor(rand() * lb.maxAmount) }
+        : lb.canBet && r < 0.35 ? { type: 'bet', player: who, amount: 1 + Math.floor(rand() * lb.maxAmount) }
+          : lb.canFold && r < 0.5 ? { type: 'fold', player: who } : lb.canCheck ? { type: 'check', player: who } : { type: 'call', player: who };
+      full = apply(full, act);
+      blind = apply(blind, act);
+    }
+    if (blind.phase === 'reveal') continue;
+    assert.deepEqual(blind.players.map((p) => p.chips), full.players.map((p) => p.chips), 'blind chips follow the real game');
+    assert.equal(blind.phase, full.phase, 'blind phase follows the real game');
+  }
+  assert.equal(blind.endReason, full.endReason);
+  assert.deepEqual(blind.winners, full.winners);
+}
+it('블라인드 모드 = 실제 게임 (무작위 1,200판)', () => { for (let i = 0; i < 1200; i++) mirrored(2 + (i % 3), i + 7); });
+
+it('블라인드: 범위 밖 무게, 거짓 킬, 다른 무게의 공개는 거절', () => {
+  const b = newGame(['A', 'B'], undefined, 0, true);
+  throwsRule(() => apply(b, { type: 'placeW', player: 0, weight: 13, stuck: null }));
+  throwsRule(() => apply(b, { type: 'placeW', player: 0, weight: 5, stuck: 0 }));
+  let s = apply(b, { type: 'placeW', player: 0, weight: 5, stuck: null });
+  throwsRule(() => apply(s, { type: 'placeW', player: 1, weight: 8, stuck: null }));
+  s = run(s, { type: 'placeW', player: 1, weight: 6, stuck: null }, { type: 'check', player: 0 }, { type: 'check', player: 1 });
+  assert.equal(s.phase, 'reveal');
+  throwsRule(() => apply(s, { type: 'reveal', hands: { 0: stones(1, 1, 0), 1: stones(0, 0, 5) }, muck: [] }));
+  throwsRule(() => apply(s, { type: 'reveal', hands: { 0: stones(1, 1, 0) }, muck: [] }));
+});
+
+it('블라인드: 공개하지 않은 사람은 다이 처리, 패는 끝까지 비공개', () => {
+  let s = newGame(['A', 'B', 'C'], undefined, 0, true);
+  s = run(s, { type: 'placeW', player: 0, weight: 5, stuck: null }, { type: 'placeW', player: 1, weight: 5, stuck: null }, { type: 'placeW', player: 2, weight: 4, stuck: null },
+    { type: 'check', player: 0 }, { type: 'check', player: 1 }, { type: 'check', player: 2 });
+  s = apply(s, { type: 'reveal', hands: { 0: stones(1, 1, 0), 2: stones(0, 2, 0) }, muck: [1] });
+  assert.equal(s.history[0].winner, 0);
+  assert.equal(s.history[0].hands[1], null, 'the mucked hand is never shown');
+  assert.deepEqual(s.history[0].folders, [1]);
+  assert.equal(s.players[0].chips, 40 - 3 + 9);
+});
+
+it('블라인드: 킬 웨이트와 선 최소 무게', () => {
+  let s = newGame(['A', 'B'], undefined, 0, true);
+  s = apply(s, { type: 'placeW', player: 0, weight: 9, stuck: 1 });
+  assert.equal(s.endReason, 'followerWeight');
+  assert.equal(s.stuck, 1);
+  let t = newGame(['A', 'B'], undefined, 0, true);
+  t.usedWeight[1] = 47;
+  t = run(t, { type: 'placeW', player: 0, weight: 3, stuck: null }, { type: 'placeW', player: 1, weight: 1, stuck: null }, { type: 'check', player: 0 }, { type: 'check', player: 1 },
+    { type: 'reveal', hands: { 0: stones(1, 0, 0), 1: stones(0, 0, 1) }, muck: [] }, { type: 'next' });
+  assert.equal(t.endReason, 'leaderWeight', 'the next opener has 1 g left');
+});
+
 console.log(`금은동 checks passed: ${checks}`);
