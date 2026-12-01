@@ -14,6 +14,7 @@ import { useIconLabel } from './useIconLabel';
 import type { DetectiveTier } from './DetectiveIcons';
 import type { MansionTier } from './MansionIcons';
 import { type RegionTier, regionKey } from './SlitherRegionIcons';
+import type { GsbTier } from './goldSilverBronze/GsbIcons';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -25,6 +26,8 @@ const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
 /** 슬리더링크 대항전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
 const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
+/** 금은동: the 3-player final with the region winners, kill weight above the clears, the two wins with friend/open wins. */
+const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, win: 372 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {
@@ -40,6 +43,7 @@ function weight(ref: IconRef | null): number {
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
     case 'mansion': return MANSION_WEIGHT[ref.tier];
     case 'region': return REGION_WEIGHT[ref.tier];
+    case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
     case 'hellClear': return 400;
@@ -164,6 +168,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <p className="icon-chip relative mt-1 break-keep text-lg font-black leading-tight" style={{ color: theme.label, animationDelay: '.45s' }}>{label(hero)}</p>
         {heroRef?.kind === 'mansion' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`mansionLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'region' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`regionLine_${regionKey(heroRef.tier)}`)}</p>}
+        {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {equipped === hero && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80" style={{ animationDelay: '.6s' }}><Check size={12} strokeWidth={3} />{t('popupEquipped')}</p>}
 
         {rest.length > 0 && (

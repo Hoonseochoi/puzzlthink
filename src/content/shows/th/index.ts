@@ -9,6 +9,7 @@ import { arithmeticLotto, blindEquation, drugLord, jewelAuction, karmaNine, onAn
 const show: Show = {
   slug: 'the-time-hotel',
   series: 'time-hotel',
+  seo: 'th',
   short: { ko: '더 타임 호텔', en: 'The Time Hotel' },
   aired: { start: '2023-04-12', end: '2023-05-17' },
   network: { ko: '티빙', en: 'TVING' },

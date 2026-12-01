@@ -12,6 +12,7 @@ import { liarEmblem } from './hiddenWordLiar/LiarArt';
 import { type DetectiveTier, isDetectiveTier } from './DetectiveIcons';
 import { type MansionTier, isMansionTier } from './MansionIcons';
 import { type RegionTier, isRegionTier } from './SlitherRegionIcons';
+import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 
 export { CrownStone } from './CrownIcons';
 
@@ -33,6 +34,7 @@ export type IconRef =
   | { kind: 'detective'; tier: DetectiveTier } // pc-*: 퍼즐 크라임 EP.1 clear, TRUE END, grades C–S, ranking (DetectiveIcons)
   | { kind: 'mansion'; tier: MansionTier } // pm-*: 퍼즐 크라임 EP.2 「퍼즐 저택」 clear, TRUE END, grades, ranking, bonus badges (MansionIcons)
   | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 대항전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
+  | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -58,6 +60,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('pc-') && isDetectiveTier(stone.slice(3))) return { kind: 'detective', tier: stone.slice(3) as DetectiveTier };
   if (stone.startsWith('pm-') && isMansionTier(stone.slice(3))) return { kind: 'mansion', tier: stone.slice(3) as MansionTier };
   if (stone.startsWith('rw-') && isRegionTier(stone.slice(3))) return { kind: 'region', tier: stone.slice(3) as RegionTier };
+  if (stone.startsWith('gs-') && isGsbTier(stone.slice(3))) return { kind: 'gsb', tier: stone.slice(3) as GsbTier };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);
@@ -277,6 +280,8 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   hit_stay: (c) => <><rect x="3" y="5" width="11" height="15" rx="2" fill={W} stroke={K} strokeWidth="1.5" transform="rotate(-12 8 12)" /><rect x="10" y="4" width="11" height="15" rx="2" fill={c} stroke={K} strokeWidth="1.5" transform="rotate(10 15 11)" />{txt(15.5, 15, 'H', 8, W)}</>,
   time_auction: (c) => <><circle cx="12" cy="13" r="8.5" fill={W} stroke={K} strokeWidth="1.6" /><rect x="10" y="1.8" width="4" height="3" rx="1" fill={K} /><path d="M12 13 L12 7.5 A5.5 5.5 0 0 1 17.2 11.3 Z" fill={c} stroke={K} strokeWidth="1.1" /><circle cx="12" cy="13" r="1.3" fill={K} /></>,
   mine_oblivion: (c) => <><g stroke={K} strokeWidth="2.4" strokeLinecap="round"><path d="M12 14 L4.8 14 M12 14 L19.2 14 M12 14 L6.6 19.4 M12 14 L17.4 19.4 M12 14 L12 21.6 M12 14 L6.8 8.8 M12 14 L17.2 8.8" /></g><rect x="10" y="4.2" width="4" height="3" rx=".8" fill={K} /><path d="M10.2 4.6 a1.8 1.8 0 0 1 3.6 0z" fill={c} /><circle cx="12" cy="14" r="5.6" fill={K} /><rect x="9.6" y="12" width="1.5" height="2.8" rx=".75" fill={W} /><rect x="12.9" y="12" width="1.5" height="2.8" rx=".75" fill={W} /></>,
+  // 금은동: a brass scale, three stones on one pan, a lid on the other.
+  gold_silver_bronze: (c) => <><path d="M5 10.6 L19 9.4" stroke={K} strokeWidth="2.4" strokeLinecap="round" /><path d="M12 10 V20 M8.4 20.6 H15.6" stroke={K} strokeWidth="2.2" strokeLinecap="round" /><path d="M1.6 14.6 Q5 17.8 8.4 14.6Z M15.6 13.4 Q19 16.6 22.4 13.4Z" fill={c} stroke={K} strokeWidth="1.3" /><circle cx="3.6" cy="13.4" r="1.25" fill="#f6cd45" stroke={K} strokeWidth=".6" /><circle cx="5.8" cy="13.2" r="1.1" fill="#dfe6f0" stroke={K} strokeWidth=".6" /><circle cx="7.6" cy="13.5" r="1" fill="#c97a3d" stroke={K} strokeWidth=".6" /><path d="M16.4 13.5 Q19 9.6 21.6 13.5Z" fill={W} stroke={K} strokeWidth="1.1" /></>,
   point_omok: (c) => <><circle cx="8" cy="13" r="5.5" fill={K} /><circle cx="16" cy="13" r="5.5" fill={W} stroke={K} strokeWidth="1.4" /><circle cx="19" cy="5" r="4" fill={c} />{txt(19, 7.2, 'P', 6, W)}</>,
   merge2048: () => <><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#edc22e" stroke={K} strokeWidth="1.5" />{txt(12, 15.6, '2048', 6.6, W)}</>,
   magicswap: (c) => <><rect x="3" y="3" width="18" height="18" rx="2" fill={W} stroke={K} strokeWidth="1.5" /><path d="M9 3 V21 M15 3 V21 M3 9 H21 M3 15 H21" stroke={K} strokeWidth="1" /><rect x="3.8" y="3.8" width="4.4" height="4.4" fill={c} /><rect x="15.8" y="15.8" width="4.4" height="4.4" fill={c} /><path d="M7 12 Q12 7 17 12" fill="none" stroke={c} strokeWidth="1.6" /></>,

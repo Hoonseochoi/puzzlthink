@@ -46,6 +46,7 @@ import { prepareHiddenWordPlusRoom, prepareHiddenWordRoom, useHiddenWordOpenRoom
 import { prepareHiddenWordPartyRoom, useHiddenWordPartyOpenRoom } from '@/hooks/useHiddenWordParty';
 import { prepareTimeAuctionRoom, useTimeAuctionRoom } from '@/hooks/useTimeAuctionRoom';
 import { prepareMineOblivionRoom, useMineOblivionRoom } from '@/hooks/useMineOblivionRoom';
+import { prepareGoldSilverBronzeRoom, useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
 
 /** One way to start against the AI (or alone). `label` is a GameGate message key; `query` goes on the URL. */
 export type PlayOption = { label: string; query?: string };
@@ -120,6 +121,13 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   mineOblivion: {
     path: '/mine-of-oblivion', ai: [{ label: 'moNormal', query: 'difficulty=normal' }, { label: 'moHard', query: 'difficulty=hard' }],
     rooms: [{ label: 'roomTwo', create: prepareMineOblivionRoom }], useRoom: useMineOblivionRoom,
+  },
+  // 금은동: 1:1 or 3-player vs AI, the coach tutorial and one phone passed around; rooms for 2–4 (AI fills seats if the host wants).
+  goldSilverBronze: {
+    path: '/gold-silver-bronze',
+    ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
+    // Friend rooms only for now: 오픈 대전 (strangers) comes with the server-dealt rooms.
+    rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, open: false }], useRoom: useGoldSilverBronzeRoom,
   },
   timeAuction: {
     path: '/time-auction',

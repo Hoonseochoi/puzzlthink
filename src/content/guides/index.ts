@@ -26,6 +26,7 @@ import hiddenWordLiar from './hidden-word-liar';
 import hitStay from './hit-stay';
 import timeAuction from './time-auction';
 import mineOblivion from './mine-of-oblivion';
+import goldSilverBronze from './gold-silver-bronze';
 import missingStudy from './missing-study';
 import indianPoker from './indian-poker';
 import janggi from './janggi';
@@ -83,6 +84,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   wallgo2,
   timeAuction,
   mineOblivion,
+  goldSilverBronze,
   missingStudy,
 };
 

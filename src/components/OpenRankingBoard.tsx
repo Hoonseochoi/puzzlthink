@@ -17,6 +17,7 @@ const GAMES: { id: GameId; color: string }[] = [
   { id: 'laser_janggi', color: '#28b9d7' }, { id: 'russian_janggi', color: '#e2283c' }, { id: 'blind_gomoku', color: '#d39b2f' }, { id: 'janggi', color: '#e8a33c' },
   { id: 'time_auction', color: '#ff3b30' },
   { id: 'mine_oblivion', color: '#ffb020' },
+  { id: 'gold_silver_bronze', color: '#f2c14e' },
 ];
 const MEDALS = ['🥇', '🥈', '🥉'];
 type Ranking = { top: TopRow[]; near: RankRow[] };

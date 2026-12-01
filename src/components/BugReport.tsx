@@ -47,6 +47,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/hit-stay', id: 'hit_stay', label: 'hitStay' },
   { path: '/time-auction', id: 'time_auction', label: 'timeAuction' },
   { path: '/mine-of-oblivion', id: 'mine_oblivion', label: 'mineOblivion' },
+  { path: '/gold-silver-bronze', id: 'gold_silver_bronze', label: 'goldSilverBronze' },
   { path: '/color-link-duel', id: 'color_link_duel', label: 'colorLinkDuel' },
   { path: '/star-battle', id: 'starbattle', label: 'starbattle' },
   { path: '/masyu', id: 'masyu', label: 'masyu' },

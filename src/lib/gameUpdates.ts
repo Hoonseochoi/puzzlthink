@@ -245,6 +245,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  gold_silver_bronze: {
+    name: { ko: '금은동', en: 'Gold Silver Bronze' },
+    items: [
+      {
+        date: '12/02', icon: Sparkles,
+        ko: { title: '금은동이 열렸어요', desc: '『더 타임 호텔』의 금·은·동 게임을 바둑알로 옮겼어요. 무게만 공개하고 금·은·동 바둑알을 저울에 올린 뒤 힛·스테이·다이로 겨뤄요. AI 보통·어려움(1:1·3인), 코치 추추의 튜토리얼, 친구 방 2~4인, 한 기기 모드.' },
+        en: { title: 'Gold Silver Bronze is here', desc: "The Time Hotel's gold, silver and bronze game, played with go stones: put stones on the scale showing only the weight, then hit, stay or die. Normal and hard AI (1:1 or three players), a tutorial with coach Chuchu, friend rooms for 2–4 and a one-phone mode." },
+      },
+    ],
+  },
   mine_oblivion: {
     name: { ko: '망각의 지뢰', en: 'Mine of Oblivion' },
     items: [
@@ -1025,7 +1035,7 @@ const ROOM_GAMES: Record<string, { ko: string; en: string }> = {
   onestroke: { ko: '한붓길', en: 'One Stroke' }, piggy_bank: { ko: '돼지 저금통', en: 'Piggy Bank' }, point_omok: { ko: '포인트 오목', en: 'Point Omok' },
   russian_janggi: { ko: '러시아장기', en: 'Russian Janggi' }, russian_roulette: { ko: '러시안 룰렛', en: 'Russian Roulette' }, slitherlink: { ko: '슬리더링크', en: 'Slitherlink' },
   starbattle: { ko: '스타배틀', en: 'Star Battle' }, two_sided_poker: { ko: '양면포커', en: 'Two-Sided Poker' }, wallgo: { ko: '벽바둑', en: 'Wallgo' }, wallgo2: { ko: '벽바둑 II', en: 'Wallgo II' },
-  time_auction: { ko: '시간 경매', en: 'Time Auction' }, mine_oblivion: { ko: '망각의 지뢰', en: 'Mine of Oblivion' },
+  time_auction: { ko: '시간 경매', en: 'Time Auction' }, mine_oblivion: { ko: '망각의 지뢰', en: 'Mine of Oblivion' }, gold_silver_bronze: { ko: '금은동', en: 'Gold Silver Bronze' },
 };
 
 for (const [key, name] of Object.entries(ROOM_GAMES)) {
