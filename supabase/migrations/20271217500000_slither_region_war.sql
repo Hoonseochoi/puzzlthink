@@ -6,8 +6,7 @@
 -- Rules (constants: rw_settings and rw_teams, editable without code; they apply from the next season)
 --   · teams      9: 서울, 경기, 인천, 부산·울산·경남, 대구·경북, 대전·세종·충청, 광주·전라, 강원·제주, 해외. Picked by the member
 --                (the page suggests one from Cloudflare's request.cf; nothing about where they are is stored). Members
---                only; guests watch. A region can't be changed during a season (from the first pick or the first
---                attempt of the season); between seasons it can.
+--                only; guests watch. A region is picked once, for good: it can't be changed later, this season or the next.
 --   · board      cell idx = r*11 + c. Every season starts with all 121 cells empty (no home cells).
 --                The centre (idx 60) is the 왕좌 (throne): the biggest board, worth rw_settings.throne_score (3).
 --                Board size by ring (distance from the centre): rw_settings.ring_dots = 13 (throne), 12, 12 (rings 1-2),
@@ -52,7 +51,7 @@
 --   profiles                             + region (the member's team; shown as a tag by their nickname)
 --   CHECK profile_icons_icon_check / stone_choices_stone_check   + rw-(join|badge|win|king|throne)
 -- New: rw_* tables and functions, region_tags_public(), cron job 'rw-tick' (every 5 minutes: finishes a season that
--- ended and opens the next). Browser-callable: rw_state, rw_cell, rw_history, rw_set_team, rw_start, rw_my_run,
+-- ended and opens the next). Browser-callable: rw_state, rw_glance, rw_cell, rw_history, rw_set_team, rw_start, rw_my_run,
 -- region_tags_public.
 --
 -- Order: after 20271217200000_puzzle_crime_explain_true_only.sql. No Edge Function change, no redeploy of it.
@@ -429,7 +428,7 @@ begin
 end $$;
 
 -- ─── 6. what the page calls ───────────────────────────────────────────────────────────────────────────────────────
-/** Pick my region. Locked for the season once picked (or once I made an attempt this season). */
+/** Pick my region, once and for good: a member who has one can't pick another (this season or any later one). */
 create or replace function public.rw_set_team(p_team text)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare v_season integer; v_cur text;
@@ -439,6 +438,7 @@ begin
   v_season := public.rw_ensure_season();
   select m.team into v_cur from public.rw_members m where m.season = v_season and m.user_id = auth.uid();
   if v_cur is not null and v_cur <> p_team then raise exception 'locked'; end if;
+  if exists (select 1 from public.profiles p where p.id = auth.uid() and p.region is not null and p.region <> p_team) then raise exception 'locked'; end if;
   update public.profiles set region = p_team where id = auth.uid();
   if not found then raise exception 'no_profile'; end if;
   insert into public.rw_members (season, user_id, team) values (v_season, auth.uid(), p_team) on conflict do nothing;
@@ -582,6 +582,19 @@ begin
                'champs', (select coalesce(jsonb_agg(jsonb_build_object('place', ch.place, 'name', public.rw_name(ch.user_id), 'n', ch.takes) order by ch.place), '[]'::jsonb)
                             from public.rw_champs ch where ch.season = x.id))
                from public.rw_seasons x where x.id = v_prev));
+end $$;
+
+/** The home page's glance at the running season (anyone): when it ends, every cell's owner, and the leading region. */
+create or replace function public.rw_glance()
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_season integer; s public.rw_seasons;
+begin
+  v_season := public.rw_ensure_season();
+  select * into s from public.rw_seasons where id = v_season;
+  return jsonb_build_object('season', s.id, 'ends_at', s.ends_at,
+    'owners', (select jsonb_agg(c.owner order by c.idx) from public.rw_cells c where c.season = v_season),
+    'leader', (select jsonb_build_object('team', x.owner, 'score', x.score) from (select c.owner, sum(c.score)::int as score from public.rw_cells c
+                where c.season = v_season and c.owner is not null group by c.owner order by 2 desc, min(c.owned_at) limit 1) x));
 end $$;
 
 /** One cell's story this season: who took it, when, how fast (newest first). */
@@ -752,9 +765,9 @@ on conflict do nothing;
 revoke all on function public.rw_name(uuid), public.rw_icon_rank(text), public.rw_grant(uuid, text), public.rw_new_seed(smallint, integer),
   public.rw_create_season(integer, timestamptz, timestamptz), public.rw_finalize(integer), public.rw_ensure_season(), public.rw_tick(),
   public.rw_join(uuid, integer), public.rw_on_finish(uuid, text, uuid, boolean, integer, integer) from public, anon, authenticated;
-revoke all on function public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.region_tags_public(),
+revoke all on function public.rw_state(), public.rw_glance(), public.rw_cell(integer), public.rw_history(integer), public.region_tags_public(),
   public.rw_set_team(text), public.rw_start(integer), public.rw_my_run() from public;
-grant execute on function public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.region_tags_public() to anon, authenticated;
+grant execute on function public.rw_state(), public.rw_glance(), public.rw_cell(integer), public.rw_history(integer), public.region_tags_public() to anon, authenticated;
 grant execute on function public.rw_set_team(text), public.rw_start(integer), public.rw_my_run() to authenticated;
 
 -- ─── 10. the first season, and the tick ───────────────────────────────────────────────────────────────────────────
@@ -777,7 +790,7 @@ notify pgrst, 'reload schema';
 --   update public.slither_runs set finished_at = coalesce(finished_at, now()), result = coalesce(result, 'fail') where kind = 'region';
 --   (region runs stay as rows; to drop them too: delete from public.slither_runs where kind = 'region';
 --    delete from public.slither_challenges where id like 'rw%';)
---   drop function public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.rw_my_run(), public.region_tags_public(),
+--   drop function public.rw_glance(), public.rw_state(), public.rw_cell(integer), public.rw_history(integer), public.rw_my_run(), public.region_tags_public(),
 --     public.rw_set_team(text), public.rw_start(integer), public.rw_on_finish(uuid, text, uuid, boolean, integer, integer),
 --     public.rw_join(uuid, integer), public.rw_tick(), public.rw_ensure_season(), public.rw_finalize(integer),
 --     public.rw_create_season(integer, timestamptz, timestamptz), public.rw_new_seed(smallint, integer), public.rw_grant(uuid, text),

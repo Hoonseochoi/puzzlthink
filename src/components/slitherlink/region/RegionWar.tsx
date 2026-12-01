@@ -69,7 +69,7 @@ export default function RegionWar() {
   const [myRun, setMyRun] = useState<MyRun | null>(null);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [picking, setPicking] = useState(false);
+  const [confirming, setConfirming] = useState(false); // the 「한 번 고르면 바꿀 수 없어요」 sheet
   const [pick, setPick] = useState<TeamId | null>(null);
   const [suggest, setSuggest] = useState<TeamId | null>(null);
   const [saving, setSaving] = useState(false);
@@ -99,11 +99,11 @@ export default function RegionWar() {
   // A suggestion for the region picker, from the connection (nothing is stored).
   const needPick = !!user && !!state && !state.me.region;
   useEffect(() => {
-    if (!needPick && !picking) return;
+    if (!needPick) return;
     let alive = true;
     fetch('/api/region-hint').then((r) => r.json()).then((j: { team: TeamId | null }) => { if (alive && j.team) { setSuggest(j.team); setPick((p) => p ?? j.team); } }).catch(() => {});
     return () => { alive = false; };
-  }, [needPick, picking]);
+  }, [needPick]);
   // One cell's story when it is picked.
   useEffect(() => {
     if (sel === null) return;
@@ -125,7 +125,7 @@ export default function RegionWar() {
     const { error: err } = await setTeam(pick);
     setSaving(false);
     if (err) { setError(err.includes('locked') ? t('errLocked') : t('errGeneric')); return; }
-    setPicking(false); refreshRegionTags(); setTick((n) => n + 1);
+    setConfirming(false); refreshRegionTags(); setTick((n) => n + 1);
   };
 
   const start = async (idx: number) => {
@@ -209,7 +209,7 @@ export default function RegionWar() {
                     <p className="break-keep text-xs font-bold leading-5 text-white/70">{t('guestNote')}</p>
                     <div className="mt-2 flex justify-center"><AuthButton source="slitherlink" /></div>
                   </div>
-                ) : user && state && (!state.me.region || picking) ? (
+                ) : user && state && !state.me.region ? (
                   <div className="rounded-[12px] border border-(--accent)/40 bg-(--accent)/[.07] p-3" data-testid="rw-picker">
                     <p className="text-sm font-black">{t('pickTitle')}</p>
                     <p className="mt-0.5 break-keep text-[11px] leading-4 text-white/55">{t('pickDesc')}</p>
@@ -224,11 +224,10 @@ export default function RegionWar() {
                         </button>
                       ))}
                     </div>
-                    <button type="button" disabled={!pick || saving} onClick={chooseTeam} className={`${BTN_ACCENT} mt-2.5 w-full py-3 text-sm`}>
+                    <button type="button" disabled={!pick || saving} onClick={() => setConfirming(true)} className={`${BTN_ACCENT} mt-2.5 w-full py-3 text-sm`}>
                       {saving ? <Loader2 size={15} className="animate-spin" /> : <Flag size={15} />}{pick ? t('pickGo', { team: teamName(pick, locale) }) : t('pickNone')}
                     </button>
                     <p className="mt-1.5 break-keep text-[10.5px] leading-4 text-white/40">{t('pickNote')}</p>
-                    {picking && <button type="button" onClick={() => setPicking(false)} className="mt-1 text-[11px] font-bold text-white/45 underline">{t('pickCancel')}</button>}
                   </div>
                 ) : user && state && myTeam ? (
                   <div className="flex items-center gap-2.5 rounded-[12px] border border-white/10 bg-black/30 px-3 py-2.5">
@@ -237,7 +236,6 @@ export default function RegionWar() {
                       <p className="truncate text-sm font-black">{t('myTeam', { team: teamName(myTeam, locale) })}</p>
                       <p className="text-[11px] text-white/50">{state.me.team ? t('myCaptures', { n: state.me.captures }) : t('nextSeasonSame')}</p>
                     </div>
-                    {!state.me.team && <button type="button" onClick={() => { setPick(myTeam); setPicking(true); }} className={`${BTN} shrink-0 !px-2 !py-1.5 text-[11px]`}>{t('change')}</button>}
                   </div>
                 ) : null}
               </div>
@@ -406,6 +404,24 @@ export default function RegionWar() {
           </section>
         </aside>
       </main>
+      {/* the pick is for good: one confirm, in the page (not the browser's) */}
+      {confirming && pick && (() => {
+        const tm = teamOf(pick);
+        return <div className="fixed inset-0 z-[95] flex items-end justify-center bg-black/65 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-labelledby="rw-confirm-title" onClick={() => !saving && setConfirming(false)} data-testid="rw-confirm">
+          <div className="w-full max-w-md rounded-t-[22px] border border-white/12 bg-[#16141f] p-5 pb-7 text-center sm:rounded-[22px]" onClick={(e) => e.stopPropagation()}>
+            <span className="mx-auto block h-1 w-10 rounded-full bg-white/20 sm:hidden" />
+            <span className="mx-auto mt-4 flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: `${tm?.color}44`, boxShadow: `inset 0 0 0 2px ${tm?.color}, 0 0 22px ${tm?.color}88` }}><Flag size={24} style={{ color: tm?.color }} /></span>
+            <h2 id="rw-confirm-title" className="mt-3 break-keep text-lg font-black">{t('confirmTitle', { team: teamName(pick, locale) })}</h2>
+            <p className="mx-auto mt-1.5 max-w-[300px] break-keep text-[12.5px] font-bold leading-5 text-[#ffd36b]">{t('confirmLock')}</p>
+            <p className="mx-auto mt-1 max-w-[300px] break-keep text-[11.5px] leading-5 text-white/55">{t('confirmBody')}</p>
+            {error && <p className="mt-2 text-xs font-bold text-[#ff8f8f]">{error}</p>}
+            <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
+              <button type="button" disabled={saving} onClick={() => setConfirming(false)} className={`${BTN} px-4 py-3`}>{t('confirmBack')}</button>
+              <button type="button" disabled={saving} onClick={chooseTeam} className={`${BTN_ACCENT} py-3 text-sm`}>{saving ? <Loader2 size={15} className="animate-spin" /> : <Flag size={15} />}{t('confirmOk', { team: teamName(pick, locale) })}</button>
+            </div>
+          </div>
+        </div>;
+      })()}
       <style>{`.rw-news{animation:rw-news .45s ease-out}@keyframes rw-news{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.rw-news{animation:none}}`}</style>
     </div>
   );

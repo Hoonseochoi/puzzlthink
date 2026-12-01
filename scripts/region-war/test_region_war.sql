@@ -48,7 +48,13 @@ begin
   perform pg_temp.expect_error($q$select public.rw_start(0)$q$, 'no_team');
   perform pg_temp.as_user('');
   perform pg_temp.expect_error($q$select public.rw_set_team('seoul')$q$, 'sign_in');
-  insert into t_ok (what) values ('team pick, lock, sign-in, no team');
+  -- a region picked before (an earlier season) is for good too
+  update public.profiles set region = 'busan' where id = (select id from t_users where k = 'h');
+  perform pg_temp.as_user('h');
+  perform pg_temp.expect_error($q$select public.rw_set_team('seoul')$q$, 'locked');
+  update public.profiles set region = null where id = (select id from t_users where k = 'h');
+  if jsonb_typeof(public.rw_glance() -> 'leader') <> 'null' or jsonb_array_length(public.rw_glance() -> 'owners') <> 121 then raise exception 'glance: %', public.rw_glance(); end if;
+  insert into t_ok (what) values ('team pick, lock for good, sign-in, no team, glance');
 
   -- attack rules: an empty cell anywhere; another region's cell only next to my land
   update public.rw_cells set owner = 'busan' where season = v_season and idx = 100;
@@ -250,6 +256,7 @@ begin
      or has_function_privilege('anon', 'public.rw_start(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.slither_finish_checked(uuid,uuid,boolean,integer,text,integer,integer)', 'execute')
      or not has_function_privilege('anon', 'public.rw_state()', 'execute')
+     or not has_function_privilege('anon', 'public.rw_glance()', 'execute')
      or not has_function_privilege('authenticated', 'public.rw_start(integer)', 'execute')
      or not has_function_privilege('anon', 'public.region_tags_public()', 'execute')
      or has_table_privilege('authenticated', 'public.rw_cells', 'update') then
