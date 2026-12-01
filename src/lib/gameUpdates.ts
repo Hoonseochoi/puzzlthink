@@ -770,6 +770,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '러시아장기', en: 'Russian Janggi' },
     items: [
       {
+        date: '12/02', icon: Scale,
+        ko: { title: '매우 어려움이 헬모드에서 빠졌어요', desc: '늘 이기는 수순이 발견돼서, 블랙피스 경쟁전 2W(12/2)부터 러시아장기는 헬모드 목록과 블랙피스 집계에서 빠져요. 1W 기록과 인증서, 아이콘은 그대로 남아요.' },
+        en: { title: 'Very Hard leaves Hell Mode', desc: 'A line that always beats it was found, so from black piece week 2 (12/2) Russian Janggi is off the Hell Mode list and the black piece count. Week 1 records, certificates and icons stay.' },
+      },
+      {
         date: '11/27', icon: Trophy,
         ko: { title: '이긴 세 줄에 선이 그어진 뒤 결과가 떠요', desc: '대국이 끝나면 이긴 한 줄에 그 색의 선이 그어진 판이 잠깐 보여요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
         en: { title: 'The winning three are lined through before the result', desc: 'When the game ends the winning row gets a line in the winner\'s colour for a moment. Wait a moment or tap anywhere to open the result.' },

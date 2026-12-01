@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Award, Lock, Skull, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { HELL_GAMES, hellHref, hellLabel } from '@/lib/hell';
+import { hellGameList, hellGames, hellHref, hellLabel } from '@/lib/hell';
+import { useNow } from '@/lib/useNow';
 import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
 import { GamePreview } from '../HomeClient';
@@ -28,6 +29,7 @@ export default function HellPageClient() {
   const [aiRecord, setAiRecord] = useState<Map<GameId, { w: number; l: number; d: number }> | null>(null);
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const ranking = useBlackPieceRanking(10);
+  const games = hellGames(useNow() || undefined); // 러시아장기 leaves at 2W (12/02 00:00 KST)
   const me = ranking?.find((r) => r.is_me) ?? null;
 
   useEffect(() => {
@@ -57,7 +59,7 @@ export default function HellPageClient() {
             <span className="hell-glitch hell-neon" data-text={t('title')}>{t('title')}</span>
           </h1>
           <p className="relative mx-auto mt-4 max-w-xl break-keep text-base font-black text-white/90 sm:text-xl">{t('subtitle')}</p>
-          <p className="relative mx-auto mt-3 max-w-xl break-keep text-[13px] leading-6 text-white/55 sm:text-sm">{t('intro')}</p>
+          <p className="relative mx-auto mt-3 max-w-xl break-keep text-[13px] leading-6 text-white/55 sm:text-sm">{t('intro', { games: hellGameList(games.map((g) => tc(g.id)), locale) })}</p>
           <p className="relative mx-auto mt-5 w-fit rounded-md border border-[#ff3355]/40 bg-black/50 px-3 py-1.5 font-mono text-[11px] font-black tracking-[0.12em] text-[#ff3355]">{t('warn')}</p>
         </section>
 
@@ -77,7 +79,7 @@ export default function HellPageClient() {
         {/* Games */}
         <h2 className="mt-10 flex items-center gap-2 text-lg font-black"><Swords size={18} className="text-[#ff3355]" />{t('gamesTitle')}</h2>
         <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3">
-          {HELL_GAMES.map((game) => {
+          {games.map((game) => {
             const n = clears?.get(game.stat);
             const rec = aiRecord ? (aiRecord.get(game.stat) ?? { w: 0, l: 0, d: 0 }) : null;
             const body = (

@@ -8475,11 +8475,11 @@
     "aiRecord": "{w}W {l}L",
     "aiRecordDraw": "{w}W {l}L {d}D",
     "metaTitle": "AI Hell Mode · Take on the Very Hard AI",
-    "metaDescription": "Take on the strongest AI in Wallgo II, Wallgo, 12 Janggi, Russian Janggi, Blind Gomoku and Color Link Duel. Every win is a black piece, and your first win in a game earns a numbered clear certificate.",
+    "metaDescription": "Take on the strongest AI in {games}. Every win is a black piece, and your first win in a game earns a numbered clear certificate.",
     "eyebrow": "AI HELL MODE",
     "title": "AI Hell Mode",
     "subtitle": "Very Hard. Come in only if you think you can win.",
-    "intro": "Wallgo II, Wallgo, 12 Janggi, Russian Janggi, Blind Gomoku and Color Link Duel now have our strongest AI yet. Each win adds one black piece, and your first win in each game earns a Very Hard clear certificate.",
+    "intro": "{games} now have our strongest AI yet. Each win adds one black piece, and your first win in each game earns a Very Hard clear certificate.",
     "warn": "WARNING · THIS AI SHOWS NO MERCY",
     "ruleTitle": "Black piece race rules",
     "rule1": "1 win against the Very Hard AI = 1 black piece",
@@ -9692,5 +9692,10 @@
     "metaDescription": "A spatial logic puzzle: stack coloured block characters to match the top, front, back, left and right drawings. 5×5 boards with one answer, a 2-board base mode and a glass mode, map ranking and friend races, free. Inspired by Brick Build from The Bloody Game 3.",
     "keywords": ["Block Stack", "cube stacking puzzle", "Brick Build puzzle", "orthographic views puzzle", "spatial reasoning puzzle", "block puzzle online", "logic puzzle online"],
     "alternateNames": ["Block Stack", "블록쌓기", "Brick Build puzzle"]
+  },
+  "Deadline": {
+    "days": "Ends in {d}d {h}h",
+    "hours": "Ends in {h}h {m}m",
+    "minutes": "Ends in {m}m"
   }
 }
