@@ -47,8 +47,10 @@ function killWeightFor(g: GameState, me: number, inv: Stones) {
   return null;
 }
 
-export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = false }: {
+export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = false, pending = false }: {
   room: GsbRoom; mySeat: number | null; onAction: (a: GsbRoomAction) => void; t: GsbCopy; locale: string; rooms?: boolean;
+  /** Rooms: my stones are on their way to the server. */
+  pending?: boolean;
 }) {
   const reduce = useReducedMotion();
   const en = locale === 'en';
@@ -178,6 +180,7 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
     if (!g) return '';
     if (g.phase === 'gameOver') return g.endReason ? t.ending[g.endReason](nameOf(g.stuck ?? g.leader)) : '';
     if (g.phase === 'roundEnd') return thisRound?.outcome === 'fold' ? t.foldWin(nameOf(thisRound.winner ?? 0)) : '';
+    if (g.phase === 'reveal') return t.revealWait;
     if (g.phase === 'place') {
       if (turn === leader) return turn === viewer ? t.leadYou : t.leadOpp(nameOf(leader));
       return turn === viewer && range ? t.followYou(range[0], range[1]) : t.followOpp(nameOf(turn ?? 0));
@@ -242,7 +245,9 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
       {viewer !== null && <MyStrip g={g} seat={viewer} info={seats[viewer]} t={t} en={en} leader={viewer === leader} turn={myTurn} status={statusOf(viewer)} hidden={false} />}
 
       <div className="rounded-[16px] border border-white/10 bg-[#0e0f14]/95 p-2.5 shadow-[0_-10px_40px_rgba(0,0,0,.5)]">
-        {placing && viewer !== null ? (
+        {placing && viewer !== null && pending ? (
+          <p className="flex h-[52px] items-center justify-center gap-2 text-[12.5px] font-bold text-(--accent)">{t.sending}</p>
+        ) : placing && viewer !== null ? (
           <StonePicker inv={myInv} range={myRange} value={pick} onChange={(s) => { setPick(s); const added = (['gold', 'silver', 'bronze'] as const).find((c) => s[c] > pick[c]); if (added) playStone(added); }}
             onPlace={() => onAction({ t: 'place', hand: pick })} t={t} hint={killHint ? t.killHint(nameOf(killHint.victim), killHint.w) : null} />
         ) : lb ? (

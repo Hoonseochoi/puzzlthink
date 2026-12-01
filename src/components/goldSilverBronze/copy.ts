@@ -72,7 +72,10 @@ const ko = {
   nickname: '닉네임', rename: '변경', connecting: '연결 중…', unconfigured: '온라인 기능이 설정되지 않았어요.', connectionError: '연결에 문제가 있어요.', roomNotFound: '방을 찾지 못했어요.', hostOffline: '방장이 잠시 나갔어요.', backToEntry: '처음으로',
   joined: (n: string) => `${n} 님이 들어왔어요`, left2: (n: string) => `${n} 님이 나갔어요`, shareText: '금은동 한 판 해요! 무게는 보여 주고, 색은 숨기는 게임', rematchWait: '방장이 다시 시작하길 기다려요', emptySeat: '빈 자리',
   tableSize: '인원', fillAi: '빈자리 AI로 채우기', aiLevel: 'AI 실력', sizeN: (n: number) => `${n}명`,
-  fairTitle: '공정하게', fair: ['내 주머니와 저울 위 알은 내 화면과 방장 브라우저에만 있어요. 다른 사람에게는 무게만 가요.', '공개는 쇼다운에서만. 다이한 판의 알은 게임이 끝날 때까지 아무도 몰라요.', '한 번에 30초. 시간을 넘기면 그 차례는 AI가 대신하고, 돌아오면 다시 넘겨받아요.'],
+  fairTitle: '공정하게', fair: ['내 주머니와 저울 위 알은 서버에만 있어요. 방장을 포함해 다른 사람의 화면에는 무게만 가요.', '알은 쇼다운에서 주인이 직접 공개할 때만 보여요. 다이한 알은 영원히 아무도 몰라요.', '한 번에 30초. 시간을 넘기면 서버가 가장 가벼운 알을 대신 올리고, 베팅은 스테이(따라갈 칩이 있으면 다이)로 처리돼요. 쇼다운에서 15초 안에 공개하지 않으면 다이예요.'],
+  peopleOnly: '친구 방과 오픈 대전은 사람끼리 2~4명이에요. AI 자리를 두면 그 알이 방장 화면에 남기 때문에, AI와는 AI 대전에서 겨뤄요.',
+  dealing: '서버에서 바둑알을 나눠 주는 중…', revealWait: '쇼다운 — 각자 알을 공개하는 중…', sending: '저울에 올리는 중…',
+  seatProblem: { taken: '내 자리 열쇠를 받지 못했어요. 이 기기에서 처음 들어온 자리가 아니라면 차례마다 서버가 대신 둬요.', offline: '서버에 연결하지 못했어요. 잠시 뒤 다시 해 보세요.', refused: '서버가 그 알을 받지 않았어요. 무게와 남은 알을 확인해 주세요.' } as Record<'taken' | 'offline' | 'refused', string>,
   clock: (s: number) => `${s}초`,
   // Rules sheet
   quick: [
@@ -156,7 +159,10 @@ const en: GsbCopy = {
   nickname: 'Nickname', rename: 'Rename', connecting: 'Connecting…', unconfigured: 'Online play is not set up.', connectionError: 'Connection problem.', roomNotFound: 'Room not found.', hostOffline: 'The host stepped away.', backToEntry: 'Back',
   joined: (n) => `${n} joined`, left2: (n) => `${n} left`, shareText: 'A game of Gold Silver Bronze? The weight is shown, the colours are not.', rematchWait: 'Waiting for the host to restart', emptySeat: 'Empty seat',
   tableSize: 'Players', fillAi: 'Fill empty seats with AI', aiLevel: 'AI level', sizeN: (n) => `${n}`,
-  fairTitle: 'Fair play', fair: ['Your pouch and your stones on the scale live on your screen and the host’s browser only; others get the weight.', 'Hands are shown at showdowns only. A folded hand stays secret until the game is over.', '30 seconds a move. Run out and the AI plays that turn; come back and the seat is yours again.'],
+  fairTitle: 'Fair play', fair: ['Your pouch and your stones on the scale live on the server only; everyone else, the host included, gets the weight.', 'A hand is seen only when its owner shows it at a showdown. A folded hand stays secret for good.', '30 seconds a move. Run out and the server puts your lightest legal hand, and a bet becomes a stay (a die when there is something to call). Not shown within 15 s at a showdown counts as a die.'],
+  peopleOnly: 'Friend rooms and open matches are 2–4 people. An AI seat would leave its stones on the host’s screen, so play the AI in the AI match.',
+  dealing: 'Dealing the stones on the server…', revealWait: 'Showdown — everyone is showing their stones…', sending: 'Putting your stones on the scale…',
+  seatProblem: { taken: 'Could not get your seat key. Unless you joined on this device, the server plays your turns.', offline: 'Could not reach the server. Try again in a moment.', refused: 'The server did not take those stones. Check the weight and your pouch.' },
   clock: (s) => `${s}s`,
   quick: [
     'Each player has 3 gold (3 g), 10 silver (2 g) and 20 bronze (1 g) stones — 49 g — and 40 chips.',
