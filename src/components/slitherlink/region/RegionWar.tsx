@@ -254,7 +254,6 @@ export default function RegionWar() {
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/70" />{t('legendOpen')}</span>
                   <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone')}</span>
                 </p>
-                <p className="mt-1 break-keep text-center text-[10.5px] font-bold text-[#ffd36b]/75">{t('pictureHint')}</p>
               </div>
 
               {/* the picked cell */}

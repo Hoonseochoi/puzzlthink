@@ -84,38 +84,6 @@ export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: i
 /** My unfinished run of this season (paused or not), to carry on. */
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
-/**
- * The PUZZLTHINK mark on the board, in cell units (the board is 11 × 11, its centre at 5.5): the tab bar's mark (a circle,
- * and two rounded eyes up and to the right turned −24°), scaled so the circle nearly fills the board. The finished board
- * draws it smoothly over the cells; PICTURE below is the same shape sampled at the cell centres.
- */
-export const MARK = {
-  cx: 5.5, cy: 5.5, r: 5.35,
-  eyes: [{ x: 5.97, y: 4.02, w: 1.52, h: 2.96 }, { x: 8.68, y: 3.69, w: 1.52, h: 2.96 }],
-  turn: -24,
-} as const;
-
-/** Whether a point (cell units) is in one of the mark's eyes, the capsule grown by `grow`. */
-function inEye(px: number, py: number, grow: number) {
-  const a = (-MARK.turn * Math.PI) / 180;
-  return MARK.eyes.some((e) => {
-    const dx = px - e.x, dy = py - e.y;
-    const u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a);
-    return Math.hypot(u, Math.max(0, Math.abs(v) - (e.h - e.w) / 2)) <= e.w / 2 + grow;
-  });
-}
-
-/**
- * The hidden picture: '#' = a picture cell (its centre inside the mark's circle and outside its eyes). Whoever takes a
- * cell, a picture cell is filled bright in their colour and any other cell dark, so the face shows through the regions'
- * colours as the board fills. Public on purpose: it is decoration, never an answer.
- */
-export const PICTURE: string[] = Array.from({ length: SIZE }, (_, r) => Array.from({ length: SIZE }, (_, c) => {
-  const px = c + 0.5, py = r + 0.5;
-  return Math.hypot(px - MARK.cx, py - MARK.cy) <= MARK.r + 0.05 && !inEye(px, py, 0.2) ? '#' : '.';
-}).join(''));
-export const isPicture = (idx: number) => PICTURE[Math.floor(idx / SIZE)]?.[idx % SIZE] === '#';
-
 /** The cells my team may try now: any empty cell, its own (a faster record), and other regions' cells next to its land. */
 export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   const out = new Set<number>();
