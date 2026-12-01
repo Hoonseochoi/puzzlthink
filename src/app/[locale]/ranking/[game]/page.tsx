@@ -105,6 +105,7 @@ export default async function RankingPage({ params }: Params) {
   const nemoTop = r.nemo && (r.nemo.hard.length ? r.nemo.hard : r.nemo.normal.length ? r.nemo.normal : r.nemo.easy);
   const top: { title: string; rows: PodiumRow[] } = r.maps
     ? { title: t('mapsTitle'), rows: r.maps.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('maps', { n: x.score }) })) }
+    : r.liar ? { title: t('liarTitle'), rows: r.liar.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('points', { n: x.points }) })) }
     : r.scores ? { title: t(game === 'hidden_word' ? 'pointsTitle' : game === 'hidden_word_plus' ? 'pointsTitlePlus' : 'scoresTitle'), rows: r.scores.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('points', { n: x.score.toLocaleString() }), block: blockOfSub(x.sub) })) }
     : hasHall(game) && r.hall.length ? { title: t('hallTitle'), rows: r.hall.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('wins', { w: x.wins, g: x.games }) })) }
     : nemoTop ? { title: t('nemoTitle', { level: t(`level_${nemoTop === r.nemo!.hard ? 'hard' : nemoTop === r.nemo!.normal ? 'normal' : 'easy'}`) }), rows: nemoTop.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: `${x.correct}` })) }
@@ -146,7 +147,11 @@ export default async function RankingPage({ params }: Params) {
             <Board key={d} title={t('nemoTitle', { level: t(`level_${d}`) })} desc={t('nemoDesc')} icon={<Timer size={18} className="text-[#5b6b9a]" />} empty={t('empty')}
               rows={r.nemo![d].map((x) => ({ rank: x.rank, name: x.nickname, stat: x.avg_ms ? t('nemoStat', { n: x.correct, avg: formatMs(x.avg_ms) }) : `${x.correct}` }))} />
           ))}
-          {hasOpen(game) && (
+          {r.liar && (
+            <Board title={t('liarTitle')} desc={t('liarDesc')} icon={<DoorOpen size={18} style={{ color: CERT_GAMES[game].color }} />} empty={t('emptyLiar')}
+              rows={r.liar.map((x) => ({ rank: x.rank, name: x.nickname, stat: t('liarStat', { n: x.points, l: x.liar_wins }) }))} />
+          )}
+          {hasOpen(game) && !r.liar && (
             <Board title={t('openTitle')} desc={t('openDesc')} icon={<DoorOpen size={18} className="text-[#ff4d5e]" />} empty={t('emptyOpen')}
               rows={r.open.map((x) => ({ rank: x.rank, name: x.nickname ?? 'Player', stat: t('wld', { w: x.wins, l: x.losses, d: x.draws }), prev: x.prev_rank }))} />
           )}

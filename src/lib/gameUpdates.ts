@@ -134,6 +134,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
+        date: '12/01', icon: Trophy,
+        ko: { title: '랭킹은 공개방 승점 하나로', desc: '랭킹 페이지·기록실·홈의 1위가 모두 공개방 승점 랭킹을 보여 줘요 (라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1). 보상이 나가는 판만 세고, 12/2부터는 같은 멤버끼리 하루 8판까지만 세요.' },
+        en: { title: 'One ranking: open room points', desc: 'The ranking page, Records and the home card\'s #1 now all show the open room points ranking (liar win +3 · player win +1 · liar loss −1). Only games that pay rewards count, and from 12/2 the same lineup counts 8 games a day at most.' },
+      },
+      {
         date: '11/29', icon: Users,
         ko: { title: '오픈방 참가 = 바로 테이블로', desc: '「오픈방 참가」를 누르면 기다릴 것 없이 열린 테이블에 바로 앉아요. 4명이 모이면 20초 뒤 시작하고, 그사이 홈에 「지금 바로 참가 · N자리 남음」으로 떠요. 대기 중인 사람에게는 "같이 시작할까요?" 팝업이 가요. 공개방 한 판이 끝나면 테이블이 자동으로 다시 열려 새로 온 사람도 다음 판에 함께해요.' },
         en: { title: 'Join open room = straight to a table', desc: 'Join open room now seats you at an open table at once. It starts 20 s after 4 are there, and meanwhile it shows on home as "Join now · N seats left"; players waiting in the queue get a "Start together?" popup. After every open game the table reopens by itself, so newcomers join the next game.' },

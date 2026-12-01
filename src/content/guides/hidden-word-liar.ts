@@ -124,7 +124,7 @@ const guide: GameGuide = {
             ['라이어 아이콘 (라이어로 첫 승)', '○', '○'],
             ['랭킹 "라이어로 N승 · 플레이어로 N승"과 1위 왕관', '○', '×'],
           ] },
-          { type: 'p', text: '보상은 로그인 회원 4명 이상이 하고, 절반 이상이 단서를 말한 판에만 나가요. 랭킹은 승점 순서예요: 라이어로 이기면 +3, 플레이어로 이기면 +1, 라이어로 지면 −1, 플레이어로 지면 0점.' },
+          { type: 'p', text: '보상은 로그인 회원 4명 이상이 하고, 절반 이상이 단서를 말한 판에만 나가요. 랭킹은 공개방 판의 승점 순서예요: 라이어로 이기면 +3, 플레이어로 이기면 +1, 라이어로 지면 −1, 플레이어로 지면 0점. 보상이 나가는 판만 세고, 같은 멤버끼리는 하루 8판까지만 세요.' },
         ],
       },
       {
@@ -234,7 +234,7 @@ const guide: GameGuide = {
             ['Liar icon (first liar win)', 'yes', 'yes'],
             ['Ranking and #1 crown', 'yes', 'no'],
           ] },
-          { type: 'p', text: 'Rewards need 4+ signed-in players and clues from at least half the table. The ranking orders by points: +3 for a liar win, +1 for a player win, −1 for a liar loss, 0 for a player loss.' },
+          { type: 'p', text: 'Rewards need 4+ signed-in players and clues from at least half the table. The ranking orders open room games by points: +3 for a liar win, +1 for a player win, −1 for a liar loss, 0 for a player loss. Only games that pay rewards count, and the same lineup counts 8 games a day at most.' },
         ],
       },
     ],

@@ -10,6 +10,7 @@ import RankMove from './RankMove';
 import { byGameOrder } from './recordOrder';
 
 const GAMES: { id: GameId; color: string }[] = [
+  { id: 'hidden_word_liar', color: '#a98bff' },   // 공개방 승점 order (open_ranking_rows → hwl_rank_rows)
   { id: 'slitherlink', color: '#8f7cff' }, { id: 'gyulhap', color: '#ffcf3f' }, { id: 'indian_poker', color: '#e6b94f' },
   { id: 'equation_signal', color: '#b6e33a' }, { id: 'equation_tower', color: '#f08c5a' }, { id: 'gradation', color: '#3fd67a' }, { id: 'card_janggi', color: '#b07cff' }, { id: 'color_link_duel', color: '#7c6cff' }, { id: 'sniper_holdem', color: '#ff4f5e' }, { id: 'hit_stay', color: '#6f7dff' }, { id: 'point_omok', color: '#ff5d8f' }, { id: 'merge2048', color: '#ff8fa3' }, { id: 'hexagon', color: '#e8b04a' }, { id: 'piggy_bank', color: '#e0a91c' }, { id: 'heavy13', color: '#c9a061' }, { id: 'russian_roulette', color: '#238ca8' }, { id: 'nemo_count', color: '#7d86a8' },
   { id: 'wallgo', color: '#ff6b4a' }, { id: 'wallgo2', color: '#e0283a' }, { id: 'nine_mens_morris', color: '#3ec9d6' }, { id: 'flip_omok', color: '#3fb8ff' }, { id: 'four_three', color: '#ffb52e' }, { id: 'black_white', color: '#2b2b31' }, { id: 'black_white_2', color: '#ef3340' },
@@ -56,7 +57,7 @@ export default function OpenRankingBoard() {
                 <h3 className="truncate text-sm font-black">{tc(GAME_LABEL[game.id])}</h3>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: game.color }} />
               </div>
-              <p className="mt-3 text-[10px] font-black tracking-[0.16em] text-black/40">TOP 5</p>
+              <p className="mt-3 text-[10px] font-black tracking-[0.16em] text-black/40">TOP 5{game.id === 'hidden_word_liar' && ` · ${t('liarOrder')}`}</p>
               <ol className="mt-2 space-y-1.5">
                 {!ranking ? <li className="py-2 text-xs text-black/35">…</li> : [0, 1, 2, 3, 4].map((index) => {
                   const row = ranking.top[index];
@@ -73,7 +74,7 @@ export default function OpenRankingBoard() {
                 <p className="text-[10px] font-black tracking-[0.14em] text-black/40">{t('myPlace')}</p>
                 {!user ? <p className="mt-1.5 text-[11px] leading-4 text-black/45">{t('loginToSee')}</p>
                   : !ranking ? <p className="mt-1.5 text-xs text-black/35">…</p>
-                    : !me || me.rank === null ? <p className="mt-1.5 break-keep text-[11px] leading-4 text-black/50">{t('notRanked', { n: Math.max(1, 3 - (me?.wins ?? 0)), w: me?.wins ?? 0, l: me?.losses ?? 0 })}</p>
+                    : !me || me.rank === null ? <p className="mt-1.5 break-keep text-[11px] leading-4 text-black/50">{game.id === 'hidden_word_liar' ? t('notRankedLiar') : t('notRanked', { n: Math.max(1, 3 - (me?.wins ?? 0)), w: me?.wins ?? 0, l: me?.losses ?? 0 })}</p>
                       : <div className="mt-1.5 flex items-center gap-2 rounded-xl px-2.5 py-2 text-white" style={{ background: game.color }}><span className="font-mono text-sm font-black">#{me.rank}</span><span className="min-w-0 flex-1 truncate text-xs font-extrabold">{me.nickname ?? t('me')}</span><span className="shrink-0 font-mono text-[10px] font-black">{wl(me)}</span></div>}
               </div>
             </section>
