@@ -26,7 +26,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'true' || ref.tier === 'a' || ref.tier === 'b' ? 'rare' : null;
-    case 'region': return ref.tier === 'throne' ? 'legend' : ref.tier === 'king' ? 'epic' : ref.tier === 'win' ? 'rare' : null;
+    case 'region': return ref.tier === 'throne' || ref.tier.startsWith('champ') ? 'legend' : ref.tier === 'king' ? 'epic' : ref.tier === 'win' ? 'rare' : null;
     case 'mansion': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'clear' || ref.tier === 'c' ? null : 'rare';
     case 'hard': case 'hellClear': case 'liar': return 'rare';

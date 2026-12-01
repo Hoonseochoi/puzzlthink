@@ -181,11 +181,15 @@ begin
     raise exception 'results: %', (select json_agg(r) from public.rw_results r where r.season = v_season); end if;
   if (select user_id from public.rw_kings where season = v_season and team = 'seoul') <> a
      or (select user_id from public.rw_kings where season = v_season and team = 'busan') <> (select id from t_users where k = 'e') then raise exception 'kings'; end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = a) <> array['rw-badge', 'rw-join', 'rw-king', 'rw-throne', 'rw-win'] then raise exception 'a icons: %', (select array_agg(icon) from public.profile_icons where user_id = a); end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = a) <> array['rw-badge', 'rw-champ-1', 'rw-join', 'rw-king', 'rw-throne', 'rw-win'] then raise exception 'a icons: %', (select array_agg(icon) from public.profile_icons where user_id = a); end if;
   if public.effective_stone(a) <> 'rw-throne' then raise exception 'a wears %', public.effective_stone(a); end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'c')) <> array['rw-badge', 'rw-join', 'rw-win'] then raise exception 'c icons'; end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'c')) <> array['rw-badge', 'rw-champ-2', 'rw-join', 'rw-win'] then raise exception 'c icons'; end if;
   if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'e')) <> array['rw-badge', 'rw-join', 'rw-king'] then raise exception 'e icons'; end if;
-  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'f')) <> array['rw-badge', 'rw-join', 'rw-win'] then raise exception 'f icons'; end if;
+  if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'f')) <> array['rw-badge', 'rw-champ-3', 'rw-join', 'rw-win'] then raise exception 'f icons'; end if;
+  -- the winning region's top three: a (2 takes), then c and f (1 each): c still holds a record at the end, f doesn't
+  if (select array_agg(user_id order by place) from public.rw_champs where season = v_season)
+     <> array[a, (select id from t_users where k = 'c'), (select id from t_users where k = 'f')] then raise exception 'champs: %', (select json_agg(c) from public.rw_champs c where c.season = v_season); end if;
+  if jsonb_array_length(public.rw_history(5) -> 0 -> 'champs') <> 3 then raise exception 'history champs'; end if;
   -- played but never took a cell: the join icon; in the winning region that also earns rw-win
   if (select array_agg(icon order by icon) from public.profile_icons where user_id = (select id from t_users where k = 'b')) <> array['rw-join'] then raise exception 'b icons'; end if;
   if exists (select 1 from public.profile_icons where user_id = (select id from t_users where k = 'h') and icon in ('rw-join', 'rw-win')) then raise exception 'h (never played) got a player icon'; end if;
@@ -210,6 +214,30 @@ begin
   insert into t_ok (what) values ('season creation: 121 empty cells, boards, pool seeds, teams');
 end $$;
 
+-- the top contributors' tie-breaks, on a season of its own: equal takes → points held at the end → the earlier last take
+do $$
+declare v int := 20991214; t0 timestamptz := now() - interval '1 day';
+  b uuid := (select id from t_users where k = 'b'); g uuid := (select id from t_users where k = 'g');
+  h uuid := (select id from t_users where k = 'h'); e uuid := (select id from t_users where k = 'e');
+begin
+  perform public.rw_create_season(v, t0 - interval '6 days', t0);
+  insert into public.rw_members (season, user_id, team, tries) values (v, b, 'seoul', 3), (v, g, 'seoul', 1), (v, h, 'seoul', 1), (v, e, 'seoul', 1);
+  -- b: 2 takes; g and h: 1 take each, neither holds a record, g took earlier; e: 1 take, holds one cell (1 point)
+  insert into public.rw_log (season, idx, kind, team, user_id, ms, at) values
+    (v, 1, 'claim', 'seoul', b, 300000, t0 - interval '5 days'), (v, 2, 'claim', 'seoul', b, 300000, t0 - interval '4 days'),
+    (v, 3, 'claim', 'seoul', g, 300000, t0 - interval '3 days'), (v, 4, 'claim', 'seoul', h, 300000, t0 - interval '2 days'),
+    (v, 5, 'claim', 'seoul', e, 300000, t0 - interval '1 day');
+  update public.rw_cells set owner = 'seoul' where season = v and idx in (1, 2, 3, 4, 5);
+  update public.rw_cells set holder = e where season = v and idx = 5;
+  perform public.rw_finalize(v);
+  if (select winner from public.rw_seasons where id = v) <> 'seoul' then raise exception 'tie season winner'; end if;
+  if (select array_agg(user_id order by place) from public.rw_champs where season = v) <> array[b, e, g] then
+    raise exception 'tie-breaks: %', (select json_agg(c order by c.place) from public.rw_champs c where c.season = v); end if;
+  if exists (select 1 from public.profile_icons where user_id = h and icon like 'rw-champ-%') then raise exception 'h is fourth, got a champ icon'; end if;
+  if not exists (select 1 from public.profile_icons where user_id = g and icon = 'rw-champ-3') then raise exception 'g has no champ-3'; end if;
+  insert into t_ok (what) values ('top three: takes, then points held, then the earlier last take; the fourth gets none');
+end $$;
+
 -- who may call what
 do $$
 begin
@@ -218,6 +246,7 @@ begin
      or has_function_privilege('authenticated', 'public.rw_grant(uuid,text)', 'execute')
      or has_function_privilege('authenticated', 'public.rw_new_seed(smallint,integer)', 'execute')
      or has_table_privilege('authenticated', 'public.rw_retries', 'select')
+     or has_table_privilege('anon', 'public.rw_champs', 'select')
      or has_function_privilege('anon', 'public.rw_start(integer)', 'execute')
      or has_function_privilege('authenticated', 'public.slither_finish_checked(uuid,uuid,boolean,integer,text,integer,integer)', 'execute')
      or not has_function_privilege('anon', 'public.rw_state()', 'execute')

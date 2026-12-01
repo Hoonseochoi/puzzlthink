@@ -391,6 +391,7 @@ export default function RegionWar() {
                 <Trophy size={15} className="text-[#ffcf3f]" />{state.last.winner ? t('lastWinner', { team: teamName(state.last.winner, locale) }) : t('lastNoWinner')}
               </p>
               {state.last.throne && <p className="mt-1 text-xs text-white/60">{t('lastThrone', { name: state.last.throne, team: teamName(state.last.throne_team, locale) })}</p>}
+              {state.last.winner && (state.last.champs ?? []).length > 0 && <p className="mt-1 text-xs text-white/60">{t('lastChamps', { names: (state.last.champs ?? []).map((c) => `${c.place}. ${c.name ?? t('hiddenName')}`).join(' · ') })}</p>}
               {state.last.kings.length > 0 && <ul className="mt-2 grid grid-cols-2 gap-1">{state.last.kings.map((k) => (
                 <li key={k.team} className="flex min-w-0 items-center gap-1.5 rounded bg-black/25 px-2 py-1 text-[11px]"><Swatch team={k.team} size={15} /><span className="truncate font-bold">{k.name ?? t('hiddenName')}</span></li>
               ))}</ul>}

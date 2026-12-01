@@ -36,8 +36,12 @@
 --   rw-join    대항전 참가: played a cell (cleared or not), any season             (granted at the first attempt)
 --   rw-badge   대항전 깃발: took (or first claimed) a cell, any season            (granted at the take)
 --   rw-win     우승 지역: a member of the season's winning region who played a cell that season (at the season's end)
+--   rw-champ-1/2/3  우승 지역 기여 1·2·3위: the winning region's top contributors (rw_settings.champ_count, 3): most takes
+--              for it that season (empty-cell claims, takes, retakes that took a cell back), then the most points of
+--              cells whose record they hold at the end (the throne 3), then the earlier last take. Kept in rw_champs.
 --   rw-king    지역왕: most cells taken in their region that season               (at the season's end)
 --   rw-throne  왕좌의 주인: held the throne when the season ended                (at the season's end)
+--   Prestige (low → high): join, badge, king, win, champ-3, champ-2, champ-1, throne.
 --   Kept for good. Equipped only over a plain colour / no choice / a lower rw-* icon (as ms_grant does for pc-*).
 --
 -- Changes to existing objects (patched from their LIVE definitions; each raises if the text it expects is missing):
@@ -83,7 +87,9 @@ create table if not exists public.rw_settings (
   -- board size (dots per side) by ring, from the centre out: [throne, ring 1, ring 2, ring 3, ring 4, ring 5 = edge]
   ring_dots smallint[] not null default '{13,12,12,11,11,11}',
   -- sizes whose seeds come from rw_seed_pool (the others get a random seed)
-  pool_dots smallint[] not null default '{12,13}'
+  pool_dots smallint[] not null default '{12,13}',
+  -- how many of the winning region's top contributors get a rw-champ-N icon (at most 3: there are three designs)
+  champ_count smallint not null default 3 check (champ_count between 0 and 3)
 );
 insert into public.rw_settings (id) values (true) on conflict (id) do nothing;
 
@@ -177,6 +183,18 @@ create table if not exists public.rw_results (
   primary key (season, team)
 );
 
+-- The winning region's top contributors of a season (rw-champ-1/2/3), with what ranked them.
+create table if not exists public.rw_champs (
+  season integer not null references public.rw_seasons(id) on delete cascade,
+  place smallint not null check (place between 1 and 3),
+  team text not null references public.rw_teams(id),
+  user_id uuid references auth.users(id) on delete set null,
+  takes integer not null,       -- claims + takes (retakes included) for the region that season
+  held integer not null,        -- points of the cells whose record they held at the end (the throne counts its score)
+  last_take timestamptz,
+  primary key (season, place)
+);
+
 create table if not exists public.rw_kings (
   season integer not null references public.rw_seasons(id) on delete cascade,
   team text not null references public.rw_teams(id),
@@ -195,8 +213,9 @@ alter table public.rw_log enable row level security;
 alter table public.rw_results enable row level security;
 alter table public.rw_kings enable row level security;
 alter table public.rw_retries enable row level security;
+alter table public.rw_champs enable row level security;
 revoke all on public.rw_teams, public.rw_settings, public.rw_seed_pool, public.rw_seasons, public.rw_cells, public.rw_members,
-  public.rw_log, public.rw_results, public.rw_kings, public.rw_retries from public, anon, authenticated;
+  public.rw_log, public.rw_results, public.rw_kings, public.rw_retries, public.rw_champs from public, anon, authenticated;
 revoke all on sequence public.rw_log_id_seq, public.rw_retries_id_seq from public, anon, authenticated;
 
 -- The member's region (their team; the tag by their nickname). Set only through rw_set_team.
@@ -229,14 +248,14 @@ begin
             where c.conname in ('profile_icons_icon_check', 'stone_choices_stone_check')
               and c.connamespace = 'public'::regnamespace
   loop
-    if position('|rw-(join|badge|win|king|throne)' in r.def) > 0 then continue; end if;
+    if position('|rw-(join|badge|win|champ-[123]|king|throne)' in r.def) > 0 then continue; end if;
     if position(')$''::text' in r.def) = 0 then raise exception 'unexpected definition of %: %', r.conname, r.def; end if;
-    v_new := replace(r.def, ')$''::text', '|rw-(join|badge|win|king|throne))$''::text');
+    v_new := replace(r.def, ')$''::text', '|rw-(join|badge|win|champ-[123]|king|throne))$''::text');
     execute format('alter table %s drop constraint %I', r.tbl, r.conname);
     execute format('alter table %s add constraint %I %s', r.tbl, r.conname, v_new);
   end loop;
   if (select count(*) from pg_constraint where conname in ('profile_icons_icon_check', 'stone_choices_stone_check')
-        and connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) like '%|rw-(join|badge|win|king|throne))$%') <> 2 then
+        and connamespace = 'public'::regnamespace and pg_get_constraintdef(oid) like '%|rw-(join|badge|win|champ-[123]|king|throne))$%') <> 2 then
     raise exception 'icon id constraints were not extended';
   end if;
 end $$;
@@ -251,7 +270,7 @@ $$;
 /** rw-* prestige, low to high (a new one is equipped only over a lower one). */
 create or replace function public.rw_icon_rank(p_icon text)
 returns integer language sql immutable set search_path = public as $$
-  select array_position(array['rw-join', 'rw-badge', 'rw-win', 'rw-king', 'rw-throne'], p_icon);
+  select array_position(array['rw-join', 'rw-badge', 'rw-king', 'rw-win', 'rw-champ-3', 'rw-champ-2', 'rw-champ-1', 'rw-throne'], p_icon);
 $$;
 
 /**
@@ -347,6 +366,18 @@ begin
   -- every member of the winning region who played a cell that season
   if v_winner is not null then
     perform public.rw_grant(m.user_id, 'rw-win') from public.rw_members m where m.season = p_season and m.team = v_winner and m.tries > 0;
+    -- its top contributors: most takes for it, then the most points of records held at the end, then the earlier last take
+    insert into public.rw_champs (season, place, team, user_id, takes, held, last_take)
+    select p_season, x.place, v_winner, x.user_id, x.takes, x.held, x.last_take
+      from (select y.*, (row_number() over (order by y.takes desc, y.held desc, y.last_take, y.user_id))::smallint as place
+              from (select l.user_id, count(*)::int as takes, max(l.at) as last_take,
+                           coalesce((select sum(c.score) from public.rw_cells c where c.season = p_season and c.owner = v_winner and c.holder = l.user_id), 0)::int as held
+                      from public.rw_log l
+                     where l.season = p_season and l.team = v_winner and l.kind in ('claim', 'capture') and l.user_id is not null
+                     group by l.user_id) y) x
+     where x.place <= (select champ_count from public.rw_settings where id)
+    on conflict do nothing;
+    perform public.rw_grant(ch.user_id, 'rw-champ-' || ch.place) from public.rw_champs ch where ch.season = p_season;
   end if;
 
   -- whoever held the throne when the season ended
@@ -547,7 +578,9 @@ begin
             'captures', (select count(*) from public.rw_log l where l.season = v_season and l.user_id = v_uid and l.kind in ('claim', 'capture'))),
     'last', (select jsonb_build_object('season', x.id, 'winner', x.winner, 'throne', public.rw_name(x.throne_user), 'throne_team', x.throne_team,
                'kings', (select coalesce(jsonb_agg(jsonb_build_object('team', k.team, 'name', public.rw_name(k.user_id), 'n', k.captures)), '[]'::jsonb)
-                           from public.rw_kings k where k.season = x.id))
+                           from public.rw_kings k where k.season = x.id),
+               'champs', (select coalesce(jsonb_agg(jsonb_build_object('place', ch.place, 'name', public.rw_name(ch.user_id), 'n', ch.takes) order by ch.place), '[]'::jsonb)
+                            from public.rw_champs ch where ch.season = x.id))
                from public.rw_seasons x where x.id = v_prev));
 end $$;
 
@@ -569,7 +602,9 @@ returns jsonb language sql stable security definer set search_path = public as $
            'results', (select jsonb_agg(jsonb_build_object('team', r.team, 'place', r.place, 'score', r.score, 'cells', r.cells) order by r.place)
                          from public.rw_results r where r.season = s.id),
            'kings', (select coalesce(jsonb_agg(jsonb_build_object('team', k.team, 'name', public.rw_name(k.user_id), 'n', k.captures)), '[]'::jsonb)
-                       from public.rw_kings k where k.season = s.id)) order by s.id desc), '[]'::jsonb)
+                       from public.rw_kings k where k.season = s.id),
+           'champs', (select coalesce(jsonb_agg(jsonb_build_object('place', ch.place, 'name', public.rw_name(ch.user_id), 'n', ch.takes) order by ch.place), '[]'::jsonb)
+                        from public.rw_champs ch where ch.season = s.id)) order by s.id desc), '[]'::jsonb)
     from (select * from public.rw_seasons x where x.finalized_at is not null order by x.id desc limit least(greatest(coalesce(p_limit, 8), 1), 30)) s;
 $$;
 
@@ -748,7 +783,7 @@ notify pgrst, 'reload schema';
 --     public.rw_create_season(integer, timestamptz, timestamptz), public.rw_new_seed(smallint, integer), public.rw_grant(uuid, text),
 --     public.rw_icon_rank(text), public.rw_name(uuid);
 --   alter table public.rw_cells drop constraint rw_cells_challenge_id_fkey;
---   drop table public.rw_retries, public.rw_kings, public.rw_results, public.rw_log, public.rw_members, public.rw_cells, public.rw_seasons,
+--   drop table public.rw_champs, public.rw_retries, public.rw_kings, public.rw_results, public.rw_log, public.rw_members, public.rw_cells, public.rw_seasons,
 --     public.rw_seed_pool, public.rw_settings;
 --   alter table public.profiles drop column region; drop table public.rw_teams;
 --   (the slither_runs kind check and the rw-(…) icon CHECK alternatives can stay: they allow, never require;
