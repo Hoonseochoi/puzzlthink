@@ -29,7 +29,7 @@ export function kindOf(c: Clue): Kind {
 const firstAt = (c: Clue) => [...(c.timeline ?? [])].map((e) => e.at).sort()[0] ?? '9999';
 const pairKey = (a: string, b: string) => [a, b].sort().join('+');
 
-export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, onClose, tab: tab0 = 'box' }: {
+export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, reportOpen = true, onClose, tab: tab0 = 'box' }: {
   cards: BoxCard[]; fresh: string[]; people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
   /** The chairman's words (회장의 말) collected so far, and how many there are. */
   words?: Clue[];
@@ -39,6 +39,8 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
   onOpen: (c: Clue) => void; onStar: (id: string) => void;
   onCombine: (a: string, b: string) => Promise<'made' | 'again' | 'none' | 'slow'>;
   onReport: () => void; onClose: () => void; tab?: 'box' | 'map' | 'note';
+  /** false until the 신고 opens (EP.2): the button shows as shut. */
+  reportOpen?: boolean;
 }) {
   const [tab, setTab] = useState(tab0);
   const [who, setWho] = useState<CharId | 'all' | 'none'>('all');
@@ -137,7 +139,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
             </div>
             <div className="mt-2 flex items-center justify-between gap-2">
               <p className={`min-h-[16px] text-[11.5px] font-black ${note?.bad ? 'text-[#ff9a9a]' : 'text-[#8ff0c0]'}`}>{note?.text ?? (sealed.length ? `봉인된 추리 ${sealed.filter((x) => !x.made).length}장이 남아 있다` : '')}</p>
-              <button type="button" onClick={onReport} className="ms-press shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-black text-[#1d160f]">신고하기</button>
+              <button type="button" onClick={onReport} aria-disabled={!reportOpen} className={`ms-press shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-black ${reportOpen ? 'bg-white text-[#1d160f]' : 'bg-white/10 text-white/45'}`}>{reportOpen ? '신고하기' : '신고 · 아직'}</button>
             </div>
           </div>
         </>}

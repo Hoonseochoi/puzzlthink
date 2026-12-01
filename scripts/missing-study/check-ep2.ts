@@ -208,6 +208,13 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(JSON.stringify(flagged) === JSON.stringify(Object.keys(art).sort()), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
   const badArt = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)) || fs.statSync(path.join(dir, f)).size > 400000).map(([c]) => c);
   ok(badArt.length === 0, `held pictures: every file exists and is under 400 KB${list(badArt)}`);
+  // a room close-up names its held picture by an opaque code (the repo is public): no code is a card id, and each code
+  // belongs to exactly one card that has a picture (Clue.artAt)
+  const codes = EPISODE2.rooms.flatMap((r) => (r.scene ?? []).flatMap((o) => (o.art?.held ? [`${r.id}/${o.id}:${o.art.held}`] : [])));
+  const asCard = codes.filter((x) => cards.has(x.split(':')[1]));
+  ok(asCard.length === 0, `held pictures: no room close-up names a card${list(asCard)}`);
+  const badCode = codes.filter((x) => { const k = x.split(':')[1]; const owners = [...cards.values()].filter((c) => c.artAt === k); return owners.length !== 1 || !owners[0].heldPic; });
+  ok(badCode.length === 0, `held pictures: every close-up code belongs to one card with a picture${list(badCode)}`);
   // the 목표 line's steps (sent per run by ms_goal): every id is something a run can meet, every step has a line
   const goalSteps = (SECRET as { goals?: { main: { show: string[]; done: string[]; text: string }[]; sub: { show: string[]; done: string[]; text: string }[] } }).goals;
   if (goalSteps) {
@@ -234,8 +241,10 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   const side = links.filter((k) => k.side);
   ok(side.length === 9 && side.every((k) => k.steps.length === 1), `관계도: nine side lines of one step (S needs ${Math.round(side.length * 0.8)})`);
   ok(judge.after.every(known) && (judge.bonus ?? []).every(known), 'the report opens and its bonus is earned on known things');
-  // act 1 can be played to its end now: the son's confession, the key, the wound and the coroner are all reachable
-  ok(['son-confess', 'bedroom-key', 'wound', 'coroner', 'd-after-death', 'd-stabber'].every((id) => cards.has(id)), 'act 1 plays to the coroner (confession → key → wound → photo)');
+  // act 1 can be played to its end: the wound, the evidence that names the stabber, the confession, the call, the coroner
+  ok(['wound', 'son-confess', 'lee-call', 'coroner', 'd-two-knives', 'd-glove-pair'].every((id) => cards.has(id)), 'act 1 plays to the coroner');
+  // the report stays shut until the evidence has pointed at someone (not open from the front door)
+  ok(!judge.after.includes('door') && judge.after.length > 0, 'the report opens only once act 1 evidence points at someone');
 }
 
 // 3. Timeline: every card puts a moment on the 타임라인 tab, in the agreed shape
