@@ -57,7 +57,7 @@ export default function OpenRankingBoard() {
                 <h3 className="truncate text-sm font-black">{tc(GAME_LABEL[game.id])}</h3>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: game.color }} />
               </div>
-              <p className="mt-3 text-[10px] font-black tracking-[0.16em] text-black/40">TOP 5</p>
+              <p className="mt-3 text-[10px] font-black tracking-[0.16em] text-black/40">TOP 5{game.id === 'hidden_word_liar' && ` · ${t('liarOrder')}`}</p>
               <ol className="mt-2 space-y-1.5">
                 {!ranking ? <li className="py-2 text-xs text-black/35">…</li> : [0, 1, 2, 3, 4].map((index) => {
                   const row = ranking.top[index];
@@ -74,7 +74,7 @@ export default function OpenRankingBoard() {
                 <p className="text-[10px] font-black tracking-[0.14em] text-black/40">{t('myPlace')}</p>
                 {!user ? <p className="mt-1.5 text-[11px] leading-4 text-black/45">{t('loginToSee')}</p>
                   : !ranking ? <p className="mt-1.5 text-xs text-black/35">…</p>
-                    : !me || me.rank === null ? <p className="mt-1.5 break-keep text-[11px] leading-4 text-black/50">{t('notRanked', { n: Math.max(1, 3 - (me?.wins ?? 0)), w: me?.wins ?? 0, l: me?.losses ?? 0 })}</p>
+                    : !me || me.rank === null ? <p className="mt-1.5 break-keep text-[11px] leading-4 text-black/50">{game.id === 'hidden_word_liar' ? t('notRankedLiar') : t('notRanked', { n: Math.max(1, 3 - (me?.wins ?? 0)), w: me?.wins ?? 0, l: me?.losses ?? 0 })}</p>
                       : <div className="mt-1.5 flex items-center gap-2 rounded-xl px-2.5 py-2 text-white" style={{ background: game.color }}><span className="font-mono text-sm font-black">#{me.rank}</span><span className="min-w-0 flex-1 truncate text-xs font-extrabold">{me.nickname ?? t('me')}</span><span className="shrink-0 font-mono text-[10px] font-black">{wl(me)}</span></div>}
               </div>
             </section>

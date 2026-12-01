@@ -149,7 +149,7 @@ export default async function RankingPage({ params }: Params) {
           ))}
           {r.liar && (
             <Board title={t('liarTitle')} desc={t('liarDesc')} icon={<DoorOpen size={18} style={{ color: CERT_GAMES[game].color }} />} empty={t('emptyLiar')}
-              rows={r.liar.map((x) => ({ rank: x.rank, name: x.nickname, stat: t('liarStat', { n: x.points, l: x.liar_wins, c: x.citizen_wins }) }))} />
+              rows={r.liar.map((x) => ({ rank: x.rank, name: x.nickname, stat: t('liarStat', { n: x.points, l: x.liar_wins }) }))} />
           )}
           {hasOpen(game) && !r.liar && (
             <Board title={t('openTitle')} desc={t('openDesc')} icon={<DoorOpen size={18} className="text-[#ff4d5e]" />} empty={t('emptyOpen')}

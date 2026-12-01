@@ -4424,6 +4424,8 @@
     "myPlace": "My place",
     "loginToSee": "Sign in to see your place.",
     "notRanked": "Not ranked yet ({w}W {l}L). {n} more open-match wins to get on the board!",
+    "liarOrder": "by points",
+    "notRankedLiar": "Not ranked yet. Win an open room game to get on the board with points!",
     "me": "Me"
   },
   "Nickname": {
@@ -5343,7 +5345,7 @@
   "Ranking": {
     "liarTitle": "Open room ranking (points)",
     "liarDesc": "Open room games between people only. Liar win +3 · player win +1 · liar loss −1 · player loss 0. Short-handed or quiet games don't count, and the same lineup counts 8 games a day at most. #1 takes the crown icon.",
-    "liarStat": "{n} pts · liar {l}W · player {c}W",
+    "liarStat": "{n} pts · liar {l}W",
     "emptyLiar": "Nobody yet. One open room win puts you on the board!",
     "hellChallenge": "Take on Very Hard",
     "scoresTitle": "Challenge-run score ranking",
