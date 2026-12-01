@@ -9,9 +9,10 @@ import { CardArtContext } from '@/lib/missingStudy/cardArt';
 
 const ART = '/puzzle-mansion';
 
-export function ObjectArt({ room, obj, held, onTap, label }: { room: Room; obj: RoomObject; held: (id: string) => boolean; onTap?: () => void; label: string }) {
+export function ObjectArt({ room, obj, heldArt, onTap, label }: { room: Room; obj: RoomObject; heldArt: (code: string) => string | null; onTap?: () => void; label: string }) {
   const load = useContext(CardArtContext);
-  const heldCard = obj.art?.held && held(obj.art.held) ? obj.art.held : null;
+  // obj.art.held is an opaque code; the held card that carries it (artAt) names the picture to ask for
+  const heldCard = obj.art?.held ? heldArt(obj.art.held) : null;
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => { let alive = true; if (heldCard && load) void load(heldCard).then((u) => { if (alive) setSrc(u); }); return () => { alive = false; }; }, [heldCard, load]);
   const frame = 'relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10';

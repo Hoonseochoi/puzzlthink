@@ -85,6 +85,8 @@ export type Clue = {
   picHands?: { x: number; y: number; r: number; at: string };
   /** EP.2: this card has a picture the server keeps (ms_art), sent to a run that holds the card. */
   heldPic?: boolean;
+  /** EP.2: the room close-up this card's picture replaces once held (an opaque code, RoomObject.art.held). */
+  artAt?: string;
   /** Text the server writes onto the photo (a car's plate…), keyed by the label (components/missingStudy/Art.tsx). */
   artText?: Record<string, string>;
   /** Health: steps per hour 0–23 (or a few days), the bar to highlight. */
@@ -385,7 +387,8 @@ export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3;
    *  opens its close-up with the spots that belong to it. Never placed so as to point at an answer. */
   scene?: RoomObject[] };
 export type RoomObject = { id: string; label: string; x: number; y: number;
-  /** Its close-up: a picture the server sends once this card is held (ms_art), else a public close-up
+  /** Its close-up: the picture of the held card whose `artAt` is `held` (an opaque code, so the public file names no
+   *  card; the server sends the picture, ms_art), else a public close-up
    *  (public/puzzle-mansion/ev/<pic>.webp, with hands drawn on a clock face). Left out: the room's picture zoomed in
    *  on it. */
   art?: { held?: string; pic?: string; hands?: { x: number; y: number; r: number; at: string } } };

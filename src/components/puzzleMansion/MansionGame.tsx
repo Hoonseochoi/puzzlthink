@@ -123,6 +123,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
   }, [st?.reveals, st?.statements, st?.watch, st?.deductions]);
   const heldIds = useMemo(() => new Set(save.clues), [save.clues]);
   const held = useCallback((id: string) => heldIds.has(id) || solved.has(id), [heldIds, solved]);
+  // a close-up's code (RoomObject.art.held) → the held card that carries it (Clue.artAt), whose picture replaces it
+  const heldArt = useCallback((code: string) => { for (const c of registry.values()) if (c.artAt === code && held(c.id)) return c.id; return null; }, [registry, held]);
   // the act: the highest act a held card or a solved lock opened
   const act = useMemo(() => {
     let best: { no: number; title?: string } = { no: 1 };
@@ -380,7 +382,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
           album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
-        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} solved={solved} onSpot={spotTap} lockUI={renderLock} />}
+        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} heldArt={heldArt} solved={solved} onSpot={spotTap} lockUI={renderLock} />}
         {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
@@ -609,7 +611,7 @@ function SpotRow({ spot, done, onTap }: { spot: NonNullable<Room['spots']>[numbe
 
 // ── A thing in a room, up close, as EP.1's desk: its own picture or drawing (tap it to look), and its lock or puzzle
 // right there under it. A second look (once something new is known) is a small button under the picture.
-function ObjectView({ room, obj, held, solved, onSpot, lockUI }: { room: Room; obj: string; held: (id: string) => boolean; solved: Set<string>; onSpot: (lock: LockId) => void; lockUI: (id: LockId) => React.ReactNode }) {
+function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI }: { room: Room; obj: string; held: (id: string) => boolean; heldArt: (code: string) => string | null; solved: Set<string>; onSpot: (lock: LockId) => void; lockUI: (id: LockId) => React.ReactNode }) {
   const o = room.scene?.find((x) => x.id === obj);
   const spots = visibleSpots(room, held).filter((s) => s.at === obj);
   if (!o) return null;
@@ -618,7 +620,7 @@ function ObjectView({ room, obj, held, solved, onSpot, lockUI }: { room: Room; o
   const first = looks.find((x) => !solved.has(x.lock)) ?? looks[0];
   const more = looks.filter((x) => x !== looks[0]);
   return <div className="grid gap-3">
-    <ObjectArt room={room} obj={o} held={held} onTap={first ? () => onSpot(first.lock) : undefined}
+    <ObjectArt room={room} obj={o} heldArt={heldArt} onTap={first ? () => onSpot(first.lock) : undefined}
       label={first ? (solved.has(first.lock) ? '다시 보기' : '눌러서 살펴보기') : o.label} />
     {/* a look that still waits on clues (the 명제 바둑 board): how many of them the player has, as lamps */}
     {looks.filter((x) => !solved.has(x.lock)).map((x) => {

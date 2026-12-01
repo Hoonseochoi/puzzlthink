@@ -208,6 +208,13 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(JSON.stringify(flagged) === JSON.stringify(Object.keys(art).sort()), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
   const badArt = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)) || fs.statSync(path.join(dir, f)).size > 400000).map(([c]) => c);
   ok(badArt.length === 0, `held pictures: every file exists and is under 400 KB${list(badArt)}`);
+  // a room close-up names its held picture by an opaque code (the repo is public): no code is a card id, and each code
+  // belongs to exactly one card that has a picture (Clue.artAt)
+  const codes = EPISODE2.rooms.flatMap((r) => (r.scene ?? []).flatMap((o) => (o.art?.held ? [`${r.id}/${o.id}:${o.art.held}`] : [])));
+  const asCard = codes.filter((x) => cards.has(x.split(':')[1]));
+  ok(asCard.length === 0, `held pictures: no room close-up names a card${list(asCard)}`);
+  const badCode = codes.filter((x) => { const k = x.split(':')[1]; const owners = [...cards.values()].filter((c) => c.artAt === k); return owners.length !== 1 || !owners[0].heldPic; });
+  ok(badCode.length === 0, `held pictures: every close-up code belongs to one card with a picture${list(badCode)}`);
   // the 목표 line's steps (sent per run by ms_goal): every id is something a run can meet, every step has a line
   const goalSteps = (SECRET as { goals?: { main: { show: string[]; done: string[]; text: string }[]; sub: { show: string[]; done: string[]; text: string }[] } }).goals;
   if (goalSteps) {
