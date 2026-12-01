@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Eraser, Hand, Minus, NotebookPen, Timer } from 'lucide-react';
+import { Eraser, Hand, LockKeyhole, Minus, NotebookPen, Timer } from 'lucide-react';
 import { type PersonaId, personaName } from '@/lib/aiPersona';
 import {
   type GameState, type GsbColor, type LegalBet, type RoundRecord, type Stones, GSB_COLORS, GSB_START_WEIGHT, ZERO, countOf, fits, maxGoldIn,
@@ -24,14 +24,17 @@ export function SeatFace({ info, size = 30 }: { info: SeatInfo; size?: number })
 
 export type SeatStatus = { stamp?: string; amount?: number; thinking?: boolean; clock?: number | null };
 
-/** An opponent at the table: face, chips, weight left, the gold they may still hold, and what they just did. */
-export function SeatCard({ g, info, t, en, leader, turn, status, say, compact, onNotes }: {
-  g: GameState; info: SeatInfo; t: GsbCopy; en: boolean; leader: boolean; turn: boolean; status: SeatStatus; say: PersonaSay; compact: boolean; onNotes: () => void;
+/**
+ * An opponent at the table: face, chips, weight left, the gold they may still hold, and what they just did.
+ * `covered` (어려움, not opened): the weight left and the ranges are not computed at all, only a locked placeholder.
+ */
+export function SeatCard({ g, info, t, en, leader, turn, status, say, compact, onNotes, covered = false }: {
+  g: GameState; info: SeatInfo; t: GsbCopy; en: boolean; leader: boolean; turn: boolean; status: SeatStatus; say: PersonaSay; compact: boolean; onNotes: () => void; covered?: boolean;
 }) {
   const p = g.players[info.seat];
   const chips = useCountUp(p.chips);
-  const left = publicRemaining(g, info.seat);
-  const range = useMemo(() => oppRemainingRange(g, info.seat, g.phase === 'place' || g.phase === 'betting' || g.phase === 'reveal' ? p.placedWeight : null), [g, info.seat, p.placedWeight]);
+  const left = covered ? 0 : publicRemaining(g, info.seat);
+  const range = useMemo(() => (covered ? null : oppRemainingRange(g, info.seat, g.phase === 'place' || g.phase === 'betting' || g.phase === 'reveal' ? p.placedWeight : null)), [covered, g, info.seat, p.placedWeight]);
   const name = info.ai && info.persona ? personaName(info.persona, en) : info.name;
   const folded = p.folded && (g.phase === 'betting' || g.phase === 'reveal' || g.phase === 'roundEnd');
   return (
@@ -46,15 +49,31 @@ export function SeatCard({ g, info, t, en, leader, turn, status, say, compact, o
           </span>
           <span className="flex items-center gap-1 font-mono text-[11px] font-bold text-[#ffe3a0]"><GsbChip size={11} />{chips}</span>
         </span>
-        <NotebookPen size={12} className="shrink-0 text-white/30" />
+        {covered ? <LockKeyhole size={12} className="shrink-0 text-(--accent)/70" /> : <NotebookPen size={12} className="shrink-0 text-white/30" />}
       </div>
+      {covered ? (
+        <div className="mt-1 flex items-center gap-1.5" aria-label={t.peek.tag} data-testid="gsb-seat-covered">
+          <div className="h-1.5 min-w-0 flex-1 rounded-full bg-[repeating-linear-gradient(135deg,rgba(242,193,78,.35)_0_4px,rgba(255,255,255,.06)_4px_8px)] blur-[1px]" />
+          <span className="shrink-0 font-mono text-[10px] font-black text-white/45">{t.peek.hiddenLeft}</span>
+        </div>
+      ) : (
       <div className="mt-1 flex items-center gap-1.5">
         <div className="relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/10" aria-label={`${t.remaining} ${left}g`}>
           <motion.div className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#8a5a0c] via-[#f2c14e] to-[#fff0b8]" animate={{ width: `${(100 * left) / GSB_START_WEIGHT}%` }} transition={{ type: 'spring', stiffness: 120, damping: 18 }} />
         </div>
         <span className="shrink-0 font-mono text-[10px] font-black text-white/70">{left}g</span>
       </div>
-      {!compact && (
+      )}
+      {!compact && covered && (
+        <div className="mt-1 flex gap-1" aria-hidden>
+          {GSB_COLORS.map((c) => (
+            <span key={c} className="flex items-center gap-0.5 rounded-[5px] bg-black/40 px-1 py-px font-mono text-[9.5px] font-bold text-white/35">
+              <GsbStone color={c} size={10} pips={false} /><span className="blur-[2px]">{t.peek.hiddenRange}~{t.peek.hiddenRange}</span>
+            </span>
+          ))}
+        </div>
+      )}
+      {!compact && range && (
         <div className="mt-1 flex gap-1">
           {GSB_COLORS.map((c) => (
             <span key={c} className="flex items-center gap-0.5 rounded-[5px] bg-black/40 px-1 py-px font-mono text-[9.5px] font-bold" style={{ color: METAL[c].text }}>
@@ -353,7 +372,11 @@ export function ShowdownPanel({ rec, names, me, t, onRow }: { rec: RoundRecord; 
 // ── Notes ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** 추리 노트: per opponent, the weight left, what each colour can still be, and every round they played. */
-export function NotesSheet({ g, seats, viewer, focus, t, onClose }: { g: GameState; seats: SeatInfo[]; viewer: number | null; focus: number | null; t: GsbCopy; onClose: () => void }) {
+export function NotesSheet({ g, seats, viewer, focus, t, onClose, cover }: {
+  g: GameState; seats: SeatInfo[]; viewer: number | null; focus: number | null; t: GsbCopy; onClose: () => void;
+  /** 어려움, not opened: this panel instead of the notes, over a blurred stand-in that holds no real number. */
+  cover?: ReactNode;
+}) {
   const en = t.you === 'You';
   const list = seats.filter((s) => s.seat !== viewer).sort((a, b) => (a.seat === focus ? -1 : b.seat === focus ? 1 : a.seat - b.seat));
   return (
@@ -361,8 +384,22 @@ export function NotesSheet({ g, seats, viewer, focus, t, onClose }: { g: GameSta
       <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-t-[18px] border border-white/10 bg-[#111117] p-4 text-white sm:rounded-[18px]" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20 sm:hidden" />
         <p className="flex items-center gap-1.5 text-[10px] font-black tracking-[.18em] text-white/40"><NotebookPen size={12} />{t.notesTitle}</p>
-        <p className="mt-1 break-keep text-[11.5px] leading-4 text-white/50">{t.notesLead}</p>
-        {list.map((info) => {
+        {cover ? (
+          <div className="relative mt-3">
+            {cover}
+            <div className="pointer-events-none mt-2 select-none space-y-2 blur-[5px]" aria-hidden>
+              {list.map((info) => (
+                <section key={info.seat} className="rounded-[12px] border border-white/10 bg-black/30 p-3">
+                  <div className="flex items-center gap-2"><SeatFace info={info} size={26} /><b className="text-sm">{info.ai && info.persona ? personaName(info.persona, en) : info.name}</b><span className="ml-auto font-mono text-[12px] font-black text-white/80">{t.peek.hiddenLeft}</span></div>
+                  <div className="mt-2 grid grid-cols-3 gap-1.5">
+                    {GSB_COLORS.map((c) => <div key={c} className="flex items-center gap-1.5 rounded-md bg-white/[0.04] px-2 py-1"><GsbStone color={c} size={18} pips={false} /><span className="font-mono text-[14px] font-black" style={{ color: METAL[c].text }}>?</span></div>)}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </div>
+        ) : <p className="mt-1 break-keep text-[11.5px] leading-4 text-white/50">{t.notesLead}</p>}
+        {!cover && list.map((info) => {
           const p = g.players[info.seat];
           const live = g.phase === 'place' || g.phase === 'betting' || g.phase === 'reveal';
           const range = oppRemainingRange(g, info.seat, live ? p.placedWeight : null);

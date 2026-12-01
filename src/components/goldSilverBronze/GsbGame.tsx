@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { BookOpen, Minus, Plus, RotateCcw, Smartphone, Trophy, X } from 'lucide-react';
+import { BookOpen, LockKeyhole, Minus, Plus, RotateCcw, Smartphone, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import { GOLD_SILVER_BRONZE_ROOM } from '@/hooks/useGoldSilverBronzeRoom';
 import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { useEndReveal } from '@/hooks/useEndReveal';
 import type { GsbLevel } from '@/lib/goldSilverBronzeAi';
+import { gsbCovers } from '@/lib/goldSilverBronzePeek';
 import { createGsbRoom } from '@/lib/goldSilverBronzeRoom';
 import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
@@ -19,6 +20,7 @@ import { PersonaRoster } from '@/components/ui/AiPersona';
 import { BTN, BTN_ACCENT, INPUT, MODAL, MODAL_BACKDROP, MODAL_CLOSE, PANEL_TITLE, SHELL } from '../ui/gameUi';
 import { GSB_ACCENT, GSB_ROOT_STYLE, type GsbCopy, gsbCopy } from './copy';
 import { GsbStone } from './GsbArt';
+import { useGsbPeek } from './GsbPeek';
 import GsbTable from './GsbTable';
 import GsbResult, { gsbRevealText, useGsbReport } from './GsbResult';
 import GsbTutorial from './GsbTutorial';
@@ -83,7 +85,9 @@ function Match({ opts, names, t, locale, header }: { opts: Opts; names: string[]
   const finished = state?.phase === 'finished';
   const resultKey = state && finished ? `gsb-${state.gid}` : null;
   const reveal = useEndReveal(resultKey, 2400, state?.holdUntil ?? 0);
-  useGsbReport(local ? null : state, 0, 'ai');
+  // 어려움: the opponents' counting is covered; opening it makes this an item game (no certificate, no pieces).
+  const peek = useGsbPeek(state, gsbCovers(opts.mode, opts.level), opts.level);
+  useGsbReport(local ? null : state, 0, 'ai', { items: !!peek?.opened });
   const again = () => { setClosedKey(null); reset(); };
   const subtitle = local ? `${t.localTitle} · ${opts.size}` : `AI ${opts.size - 1} · ${t.levelName[opts.level]}`;
   const en = locale === 'en';
@@ -92,7 +96,7 @@ function Match({ opts, names, t, locale, header }: { opts: Opts; names: string[]
       {/* One phone: no 나 vs AI strip (every seat is a person here). */}
       {header(subtitle, again, local ? undefined : roomPlayers(state, true))}
       <main className="relative z-10 px-2.5 py-2.5 sm:px-5 sm:py-5">
-        {state && <GsbTable room={state} mySeat={local ? null : 0} onAction={dispatch} t={t} locale={locale} />}
+        {state && <GsbTable room={state} mySeat={local ? null : 0} onAction={dispatch} t={t} locale={locale} peek={peek} />}
         {finished && reveal.showResult && closedKey === resultKey && (
           <div className="mx-auto mt-3 grid max-w-[560px] grid-cols-2 gap-2">
             <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} py-3`}><Trophy size={14} />{t.showResult}</button>
@@ -102,7 +106,7 @@ function Match({ opts, names, t, locale, header }: { opts: Opts; names: string[]
       </main>
       {state && finished && <EndRevealBanner show={reveal.revealing} text={gsbRevealText(state, local ? null : 0, t, en)} color={GSB_ACCENT} onSkip={reveal.skip} />}
       {state && finished && reveal.showResult && closedKey !== resultKey && (
-        <GsbResult room={state} mySeat={local ? null : 0} t={t} locale={locale} onAgain={again} onClose={() => setClosedKey(resultKey)} />
+        <GsbResult room={state} mySeat={local ? null : 0} t={t} locale={locale} onAgain={again} onClose={() => setClosedKey(resultKey)} items={!!peek?.opened} />
       )}
     </>
   );
@@ -145,6 +149,7 @@ export function GsbRules({ t, locale, onClose }: { t: GsbCopy; locale: string; o
         </div>
         <ol className="mt-4 space-y-2.5 text-[13px] leading-relaxed text-white/75">{t.quick.map((line, i) => <li key={i} className="flex gap-3"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{line}</span></li>)}</ol>
         <ul className="mt-3 space-y-1.5 rounded-[10px] border border-(--accent)/45 bg-(--accent)/10 px-3 py-2 text-[12.5px] font-bold leading-snug text-white">{t.tips.map((line) => <li key={line} className="break-keep">★ {line}</li>)}</ul>
+        <p className="mt-2 flex gap-1.5 break-keep rounded-[10px] border border-white/12 bg-black/30 px-3 py-2 text-[12px] leading-snug text-white/75"><LockKeyhole size={13} className="mt-0.5 shrink-0 text-(--accent)" />{t.hardNote}</p>
         <p className={`${PANEL_TITLE} mt-5`}>{t.siteDiff}</p>
         <ul className="mt-2 space-y-1.5 text-[12px] leading-relaxed text-white/60">{t.siteDiffs.map((line) => <li key={line} className="break-keep">· {line}</li>)}</ul>
         <p className={`${PANEL_TITLE} mt-5`}>{t.aiPersonas}</p>

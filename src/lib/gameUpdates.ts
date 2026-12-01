@@ -249,6 +249,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '금은동', en: 'Gold Silver Bronze' },
     items: [
       {
+        date: '12/02', icon: Crosshair,
+        ko: { title: '어려움: 상대 카운팅은 직접 세요', desc: 'AI 어려움에서는 상대의 남은 무게, 금·은·동 범위, 추리 노트를 가려요. 저울에 오른 무게로 직접 세거나, 징표·피스 2개로 그 판이 끝날 때까지 열 수 있어요(연 판은 인증서·피스 제외).' },
+        en: { title: 'Hard: count the opponents yourself', desc: 'Against the Hard AI the opponents’ weight left, gold/silver/bronze ranges and notes are covered. Count from the scale, or open them until the match ends for 2 tokens or pieces (that match earns no certificate or pieces).' },
+      },
+      {
         date: '12/02', icon: ShieldCheck,
         ko: { title: '오픈 대전이 열렸고, 알은 서버가 지켜요', desc: '친구 방과 오픈 대전에서 내 주머니와 저울 위 알은 서버에만 있어요. 방장 화면에도 무게만 가고, 알은 쇼다운에서 내가 공개할 때만 보여요. 시간을 넘기면 서버가 가장 가벼운 알을 올려 주고, 방은 사람끼리 2~4명이에요.' },
         en: { title: 'Open matches, with the stones kept on the server', desc: "In friend rooms and open matches your pouch and the stones on the scale live on the server only; even the host's screen gets the weight. A hand shows only when its owner reveals it at a showdown. A late turn gets your lightest legal hand from the server; rooms are 2–4 people." },

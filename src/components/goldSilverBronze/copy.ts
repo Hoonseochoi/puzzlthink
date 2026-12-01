@@ -103,6 +103,23 @@ const ko = {
   aiNote: 'AI는 내 화면에 보이는 정보만으로 둬요. 어려움은 다이한 판까지 무게로 계산해 남은 알을 추적하고, 보통은 추적하지 않아요.',
   aiPersonas: '오늘의 상대들', personaNote: '성향은 매 판 무작위. 무엇이었는지는 게임이 끝나면 공개돼요.',
   tellNote: '생각하는 시간도 버릇이에요. 성향마다 강할 때 빨라지기도, 느려지기도 해요.',
+  hardNote: '어려움 AI 대전에서는 상대의 남은 무게·금은동 범위·추리 노트를 가려요. 저울에 오른 무게를 직접 세거나, 회원은 징표·피스 2개로 그 판이 끝날 때까지 열 수 있어요(연 판은 인증서·피스·명예의 전당 승수 제외).',
+  // 어려움: the opponents' counting is covered until opened (src/lib/goldSilverBronzePeek.ts).
+  peek: {
+    tag: '카운팅 가림', opened: '카운팅 열림', hiddenLeft: '?g', hiddenRange: '?',
+    title: '상대 카운팅을 가렸어요',
+    lead: '어려움에서는 상대의 남은 무게, 금·은·동 범위, 추리 노트가 보이지 않아요. 저울에 오른 무게를 49g에서 직접 빼 가며 세어 보세요.',
+    cta: '징표·피스 2개로 보기',
+    cost: (tokens: number, pieces: number) => (tokens && pieces ? `징표 ${tokens}개 + 피스 ${pieces}개` : tokens ? `징표 ${tokens}개` : `피스 ${pieces}개`),
+    costLine: (cost: string) => `이번 판이 끝날 때까지 열려요 · ${cost}가 빠져요 (징표 먼저)`,
+    held: '보유', token: '징표', piece: '피스',
+    confirmQ: (cost: string) => `${cost}를 쓰고 이번 판 동안 상대 카운팅을 볼까요?`,
+    confirm: '확인 · 2개 쓰기', cancel: '취소', busy: '여는 중…',
+    excluded: '연 판은 아이템 판이에요. 어려움 인증서·피스 획득·명예의 전당 승수에 들어가지 않고, 승패 기록만 남아요.',
+    signin: '로그인하면 볼 수 있어요', signInBtn: '로그인',
+    funds: '징표·피스가 모자라요. AI 어려움에서 이기면 피스가 쌓여요.',
+    errors: { signin: '로그인이 필요해요.', item: '지금은 열 수 없어요.', level: '어려움 AI 대전에서만 열 수 있어요.', match: '지금은 열 수 없어요.', funds: '징표·피스가 모자라요. 차감되지 않았어요.', network: '연결 문제로 열지 못했어요. 차감되지 않았어요.' } as Record<'signin' | 'item' | 'level' | 'match' | 'funds' | 'network', string>,
+  },
 };
 
 export type GsbCopy = typeof ko;
@@ -189,6 +206,22 @@ const en: GsbCopy = {
   aiNote: 'The AI sees only what your screen shows. Hard tracks the stones left, folded rounds included, from their weights; Normal does not.',
   aiPersonas: 'Tonight’s opponents', personaNote: 'Each match draws its personalities; they are revealed at the end.',
   tellNote: 'Think time is a habit too: some get quicker when strong, some slower.',
+  hardNote: 'Against the Hard AI, the opponents’ weight left, their gold/silver/bronze ranges and the notes are covered. Count from the scale yourself, or, signed in, open them until the match ends for 2 tokens or pieces (that match then earns no certificate, pieces or Hall of Fame win).',
+  peek: {
+    tag: 'Counting covered', opened: 'Counting open', hiddenLeft: '? g', hiddenRange: '?',
+    title: 'Opponent counting is covered',
+    lead: 'On Hard you do not see the opponents’ weight left, their gold/silver/bronze ranges or the notes. Count it yourself: take every weight that goes on the scale away from 49 g.',
+    cta: 'Show for 2 tokens or pieces',
+    cost: (tokens, pieces) => (tokens && pieces ? `${tokens} Sage’s Token + ${pieces} piece` : tokens ? `${tokens} Sage’s Tokens` : `${pieces} pieces`),
+    costLine: (cost) => `Open until this match ends · costs ${cost} (tokens first)`,
+    held: 'You have', token: 'Tokens', piece: 'Pieces',
+    confirmQ: (cost) => `Spend ${cost} to see the opponents’ counting for this match?`,
+    confirm: 'Yes · spend 2', cancel: 'Cancel', busy: 'Opening…',
+    excluded: 'A match where you open it is an item game: no Hard certificate, no pieces and no Hall of Fame win. The result is still recorded.',
+    signin: 'Sign in to see it', signInBtn: 'Sign in',
+    funds: 'Not enough tokens or pieces. Wins against the Hard AI earn pieces.',
+    errors: { signin: 'Please sign in.', item: 'It cannot be opened now.', level: 'Only in a Hard AI match.', match: 'It cannot be opened now.', funds: 'Not enough tokens or pieces. Nothing was taken.', network: 'Connection problem — not opened, nothing was taken.' },
+  },
 };
 
 export const gsbCopy = (locale: string): GsbCopy => (locale === 'en' ? en : ko);
