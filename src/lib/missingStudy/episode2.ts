@@ -124,7 +124,7 @@ export const EPISODE2: Episode2 = {
         { id: 'library-boxes', label: '비밀 서고 · 서류 상자와 받침대', lock: 'look-library', at: 'library', needs: ['blockstack'] },
       ] },
     { id: 'son-room', name: '도련님 방', floor: 2, act: 1, bg: 'son-room', line: '옷가지가 흩어진 방. 책상 위 액자, 의자에 걸친 외투, 구석의 스키 가방.',
-      scene: [{ id: 'frame', label: '책상 위 액자', x: 28, y: 46, art: { pic: 'family' } }, { id: 'coat', label: '의자의 외투', x: 42, y: 58, art: { held: 'winding-key', pic: 'obj-coat' } }, { id: 'bin', label: '휴지통', x: 86, y: 85, art: { pic: 'obj-bin' } }, { id: 'skibag', label: '스키 가방', x: 63, y: 33, art: { pic: 'obj-skibag-closed' } }, { id: 'table', label: '창가 탁자', x: 40, y: 72, art: { held: 'whisky', pic: 'obj-whisky-table' } }, { id: 'bedside', label: '침대 머리맡', x: 86, y: 47 }],
+      scene: [{ id: 'frame', label: '책상 위 액자', x: 28, y: 46, art: { pic: 'family' } }, { id: 'coat', label: '의자의 외투', x: 42, y: 58, art: { held: 'winding-key', pic: 'obj-coat' } }, { id: 'bin', label: '휴지통', x: 86, y: 85, art: { pic: 'obj-bin' } }, { id: 'skibag', label: '스키 가방', x: 63, y: 33, art: { pic: 'obj-skibag-closed' } }, { id: 'table', label: '창가 탁자', x: 40, y: 72, art: { held: 'whisky', pic: 'obj-whisky-table' } }, { id: 'bedside', label: '침대 머리맡', x: 86, y: 47, art: { pic: 'obj-bedside' } }],
       spots: [
         { id: 'family', label: '책상 위 액자', lock: 'look-family', at: 'frame' },
         { id: 'coat', label: '의자에 걸친 외투', lock: 'look-coat', at: 'coat' },
