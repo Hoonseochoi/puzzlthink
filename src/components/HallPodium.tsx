@@ -70,6 +70,16 @@ async function propositionPodium(): Promise<[string, GamePodium][]> {
   return entries.length ? [['/proposition-go', { kind: 'time', entries }]] : [];
 }
 
+/** 히든 워드: 라이어 (no AI games): its 공개방 승점 top three stand in for the Hall of Fame. */
+async function liarPodium(): Promise<[string, GamePodium][]> {
+  const supabase = getSupabase();
+  if (!supabase) return [];
+  const { data } = await supabase.rpc('hwl_ranking', { p_limit: 3 });
+  const entries = ((data as { rank: number; nickname: string; points: number }[] | null) ?? []).filter((r) => r.rank <= 3)
+    .map((r) => ({ rank: r.rank, nickname: r.nickname, n: r.points }));
+  return entries.length ? [[CERT_GAMES.hidden_word_liar.href, { kind: 'score', entries }]] : [];
+}
+
 let cache: Promise<Podium> | null = null;
 /** The top three of every game (AI Hall of Fame, or the solo challenge), keyed by the game's page, loaded once per visit. */
 function loadPodiums(): Promise<Podium> {
@@ -77,8 +87,9 @@ function loadPodiums(): Promise<Podium> {
     fetchHallOfFame().then(({ entries }) => entries).catch(() => []),
     challengePodiums().catch(() => []),
     propositionPodium().catch(() => []),
-  ]).then(([hall, challenges, proposition]) => {
-    const map: Podium = new Map([...challenges, ...proposition]);
+    liarPodium().catch(() => []),
+  ]).then(([hall, challenges, proposition, liar]) => {
+    const map: Podium = new Map([...challenges, ...proposition, ...liar]);
     for (const e of hall) {
       const href = CERT_GAMES[e.game as GameId]?.href;
       const cur = href ? map.get(href) : undefined;

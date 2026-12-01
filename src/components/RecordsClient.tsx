@@ -266,7 +266,7 @@ export default function RecordsClient() {
               <h2 className="flex items-center gap-2 text-xl font-black"><Trophy size={20} className="text-[#e8a33c]" />{t('hallTitle')}</h2>
               <p className="mt-1 text-xs text-black/45">{t('hallDesc')}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {byGameOrder(GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id)), (g) => g.id, (g) => hall.some((e) => e.game === g.id)).map((game) => {
+                {byGameOrder(GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id) && g.id !== 'hidden_word_liar'), (g) => g.id, (g) => hall.some((e) => e.game === g.id)).map((game) => {
                   const top = hall.filter((entry) => entry.game === game.id).sort((a, b) => a.rank - b.rank);
                   return (
                     <section key={game.id} data-play-game={game.id} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">

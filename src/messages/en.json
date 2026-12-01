@@ -5341,6 +5341,10 @@
     "disclaimer": "An unofficial fan-made web game, not affiliated with any broadcaster or production company."
   },
   "Ranking": {
+    "liarTitle": "Open room ranking (points)",
+    "liarDesc": "Open room games between people only. Liar win +3 · player win +1 · liar loss −1 · player loss 0. Short-handed or quiet games don't count, and the same lineup counts 8 games a day at most. #1 takes the crown icon.",
+    "liarStat": "{n} pts · liar {l}W · player {c}W",
+    "emptyLiar": "Nobody yet. One open room win puts you on the board!",
     "hellChallenge": "Take on Very Hard",
     "scoresTitle": "Challenge-run score ranking",
     "scoresDescSolo": "Best score of one solo challenge run. The #1 holds this game's #1 icon.",
