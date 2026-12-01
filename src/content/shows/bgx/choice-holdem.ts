@@ -5,6 +5,7 @@ const game: ShowGame = {
   slug: 'choice-holdem',
   kind: 'final',
   when: { ko: '9일차 파이널', en: 'Day 9, final' },
+  site: 'choiceHoldem',
   related: ['indianPoker', 'twoSidedPoker', 'hitStay'],
   updated: '2026-11-26',
   sources: [namuDay('9'), broadcast],

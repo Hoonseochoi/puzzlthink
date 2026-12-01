@@ -41,6 +41,7 @@ import pointOmok from './point-omok';
 import russianJanggi from './russian-janggi';
 import russianRoulette from './russian-roulette';
 import sniperHoldem from './sniper-holdem';
+import choiceHoldem from './choice-holdem';
 import twoSidedPoker from './two-sided-poker';
 import blockStack from './block-stack';
 import wallgo from './wallgo';
@@ -67,6 +68,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   hitStay,
   blockstack: blockStack,
   sniperHoldem,
+  choiceHoldem,
   indianPoker,
   janggi,
   laserJanggi,

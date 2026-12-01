@@ -25,6 +25,7 @@ import cardChess from './card-chess';
 const show: Show = {
   slug: 'bloody-game-x',
   series: 'bloody-game',
+  seo: 'bgx',
   short: { ko: '피의 게임X', en: 'Bloody Game X' },
   aired: { start: '2026-07-03', end: '2026-08-28' },
   network: { ko: '웨이브', en: 'Wavve' },

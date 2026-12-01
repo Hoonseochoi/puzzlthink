@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  choice_holdem: {
+    name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
+    items: [
+      {
+        date: '12/02', icon: Sparkles,
+        ko: { title: '새 게임: 초이스 홀덤', desc: '1–5 카드 20장으로 하는 1:1 홀덤이에요. 선이 카드 두 장을 앞면·뒷면으로 나누면 상대가 골라 가져가요. 보이는 카드로 정확히 센 확률 패널과, 어려움 5명·중간 2명의 단골 AI가 기다려요.' },
+        en: { title: "New game: Choice Hold'em", desc: 'A 1:1 hold\'em with twenty cards of 1–5. The first player splits two cards face up and face down, and the other chooses. Exact odds from the cards you can see, and seven AI regulars (5 Hard, 2 Medium).' },
+      },
+    ],
+  },
   missing_study: {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [

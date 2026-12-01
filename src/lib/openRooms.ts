@@ -26,7 +26,7 @@ export const STATS_ID: Record<RecordedGame, StatsId> = {
   fourThree: 'four_three', flipOmok: 'flip_omok', nineMensMorris: 'nine_mens_morris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indianPoker: 'indian_poker',
   hexagon: 'hexagon', piggyBank: 'piggy_bank', nemoCount: 'nemo_count', blackWhite: 'black_white', blackWhite2: 'black_white_2', laserJanggi: 'laser_janggi', blindGomoku: 'blind_gomoku',
   wallgo: 'wallgo', russianRoulette: 'russian_roulette', heavy13: 'heavy13', janggi: 'janggi', russianJanggi: 'russian_janggi', sudoku: 'sudoku',
-  timeAuction: 'time_auction', mineOblivion: 'mine_oblivion', goldSilverBronze: 'gold_silver_bronze',
+  timeAuction: 'time_auction', mineOblivion: 'mine_oblivion', goldSilverBronze: 'gold_silver_bronze', choiceHoldem: 'choice_holdem',
 };
 
 export type OpenRoomRow = { code: string; variant: number; host: string; players: number; capacity: number; title?: string };

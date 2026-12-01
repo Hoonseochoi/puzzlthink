@@ -129,6 +129,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
     rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
   },
+  // 초이스 홀덤: against the AI only (7 regulars: 어려움 5, 중간 2).
+  choiceHoldem: { path: '/choice-holdem', ai: [{ label: 'chHard', query: 'difficulty=hard' }, { label: 'chNormal', query: 'difficulty=normal' }], rooms: [] },
   timeAuction: {
     path: '/time-auction',
     ai: [{ label: 'taStandard', query: 'format=standard&difficulty=hard' }, { label: 'taStandardNormal', query: 'format=standard&difficulty=normal' }, { label: 'taQuick', query: 'format=quick&difficulty=hard' }, { label: 'taBroadcast', query: 'format=broadcast&difficulty=hard' }],
