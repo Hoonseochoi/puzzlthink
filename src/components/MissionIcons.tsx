@@ -1,6 +1,6 @@
 /**
  * HIDDEN MISSION icons — the rarest on the site, above the #1 crowns:
- * - hm-hard  ALL HARD:  any 24 games with a 어려움 AI cleared on 어려움 or above (HARD_MISSION_NEED) — a platinum-ice
+ * - hm-hard  ALL HARD:  every game with a 어려움 AI cleared on 어려움 or above (HARD_MISSION_NEED) — a platinum-ice
  *                       stone bevelled like a cut diamond, a ring of 24 chrome blades (one per clear), crossed
  *                       greatswords, a spiked platinum crown with a brilliant diamond, a light sweep and a glint.
  * - hm-hell  ALL HELL:  every 매우 어려움 game cleared — an obsidian stone cracked with lava, great horns, an iron

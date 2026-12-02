@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Boxes, Check, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Check, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
@@ -48,7 +48,9 @@ export default function IconCollection() {
   const [holders, setHolders] = useState<Map<string, string>>(new Map());
   const [openTop, setOpenTop] = useState<Map<number, string>>(new Map());
   const [playSec, setPlaySec] = useState<number | null>(null);
-  const [mission, setMission] = useState<{ hard: number; hell: number; ranked: number; avg: number | null } | null>(null);
+  const [mission, setMission] = useState<{ hard: number; hardDone: Set<GameId>; hell: number; ranked: number; avg: number | null } | null>(null);
+  // ALL HARD: the gauge opens the list of the games cleared and the ones left.
+  const [hardOpen, setHardOpen] = useState(false);
   // Holders per icon key (every 블랙피스 week under h-1…h-3), with the name when there is exactly one.
   const [counts, setCounts] = useState<Map<string, { n: number; nickname: string | null }>>(new Map());
   const [detail, setDetail] = useState<{ key: string; icon: string; name: string; href?: string; dark?: boolean } | null>(null);
@@ -99,8 +101,10 @@ export default function IconCollection() {
       const games = (d: unknown) => new Set((Array.isArray(d) ? (d as { game: string }[]) : []).map((x) => x.game));
       const hard = games(h.data), hell = games(l.data);
       const ranks = Array.isArray(r.data) ? (r.data as { game: string; rank: number }[]) : [];
+      const hardDone = new Set(HARD_GAMES.filter((g) => hard.has(g) || hell.has(g)));
       setMission({
-        hard: HARD_GAMES.filter((g) => hard.has(g) || hell.has(g)).length,
+        hard: hardDone.size,
+        hardDone,
         hell: hellGames().filter((g) => hell.has(g.stat)).length, // the games in hell mode now (러시아장기 left at 2W)
         ranked: new Set(ranks.map((x) => x.game)).size,
         avg: ranks.length ? ranks.reduce((a, x) => a + x.rank, 0) / ranks.length : null,
@@ -173,12 +177,48 @@ export default function IconCollection() {
                   <span className="mt-3 font-mono text-sm font-black tracking-[0.12em] text-[#ffe08a]">{t(`mission${key}`)}</span>
                   <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`mission${key}Desc`)}</span>
                   {holderLine(icon) && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffe08a]"><Users size={10} />{holderLine(icon)}</span>}
-                  {user ? (mission && done !== undefined && (
+                  {user ? (mission && done !== undefined && (m === 'hard' ? (
+                    // ALL HARD: the gauge is a button that lists the games cleared and the ones left (links to play them).
+                    <div className="mt-3 w-full" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                      <button type="button" aria-expanded={hardOpen} onClick={() => setHardOpen((o) => !o)} className="block w-full rounded-xl px-1 py-1 transition hover:bg-white/[0.06]">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#7cf3ff,#a98bff,#ff6bc4,#ffd36b)]" style={{ width: `${Math.min(100, (done / total) * 100)}%` }} /></div>
+                        <p className="mt-1.5 flex items-center justify-center gap-1 font-mono text-[10px] font-black text-white/55">
+                          {mine ? t('missionDone') : t('missionCount', { n: done, total })}
+                          <span className="font-sans text-[#7cf3ff]">· {t(hardOpen ? 'missionHardClose' : 'missionHardOpen')}</span>
+                          <ChevronDown size={11} className={`text-[#7cf3ff] transition ${hardOpen ? 'rotate-180' : ''}`} />
+                        </p>
+                      </button>
+                      {hardOpen && (() => {
+                        const left = HARD_GAMES.filter((g) => !mission.hardDone.has(g));
+                        const cleared = HARD_GAMES.filter((g) => mission.hardDone.has(g));
+                        return (
+                          <div className="mt-2 space-y-2.5 text-left">
+                            <div>
+                              <p className="text-[10.5px] font-black text-[#ff8ea0]">{t('missionHardLeft', { n: left.length })}</p>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {left.length ? left.map((g) => (
+                                  <Link key={g} href={CERT_GAMES[g].href} className="rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-bold text-white/85 transition hover:border-white/40">{gameName(g)}</Link>
+                                )) : <span className="text-[10.5px] font-bold text-white/40">{t('missionHardNone')}</span>}
+                              </div>
+                            </div>
+                            <div>
+                              <p className="text-[10.5px] font-black text-[#7cf3ff]">{t('missionHardCleared', { n: cleared.length })}</p>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {cleared.length ? cleared.map((g) => (
+                                  <span key={g} className="flex items-center gap-0.5 rounded-full bg-[#7cf3ff]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#c9f8ff]"><Check size={10} strokeWidth={3} />{gameName(g)}</span>
+                                )) : <span className="text-[10.5px] font-bold text-white/40">{t('missionHardNone')}</span>}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  ) : (
                     <div className="mt-3 w-full">
                       <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#7cf3ff,#a98bff,#ff6bc4,#ffd36b)]" style={{ width: `${Math.min(100, (done / total) * 100)}%` }} /></div>
                       <p className="mt-1.5 font-mono text-[10px] font-black text-white/55">{mine ? t('missionDone') : m === 'rank' && mission.avg !== null ? t('missionAvg', { n: done, total, avg: mission.avg.toFixed(1) }) : t('missionCount', { n: done, total })}</p>
                     </div>
-                  )) : <p className="mt-3 text-[10px] font-bold text-white/40">{t('missionLocked')}</p>}
+                  ))) : <p className="mt-3 text-[10px] font-bold text-white/40">{t('missionLocked')}</p>}
                 </li>
               );
             })}

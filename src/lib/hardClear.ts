@@ -76,8 +76,8 @@ export const HARD_GAMES: GameId[] = [
   'time_auction', 'mine_oblivion', 'gold_silver_bronze', 'choice_holdem',
 ];
 
-/** HIDDEN MISSION · ALL HARD: clears needed, out of HARD_GAMES (SQL mission_hard_need). */
-export const HARD_MISSION_NEED = 24;
+/** HIDDEN MISSION · ALL HARD: clears needed, out of HARD_GAMES (SQL mission_hard_need): all of them since 12/02. */
+export const HARD_MISSION_NEED = 26;
 
 export function isHardClear(game: GameId, mode: string, result: string, detail: Record<string, unknown>) {
   // A game won with paid items (망각의 지뢰) certifies nothing (the SQL is_hard_clear says the same).
