@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Skull } from 'lucide-react';
 import { GAMES } from '@/lib/gameCatalog';
-import { hellGames, isHellNow } from '@/lib/hell';
+import { hellGames, hellUpdated, isHellNow } from '@/lib/hell';
+import { useNow } from '@/lib/useNow';
 import { GamePreview } from './HomeClient';
 import { FitTile } from './OpenMatchCard';
 
@@ -12,6 +13,7 @@ import { FitTile } from './OpenMatchCard';
 export default function GameListClient() {
   const tc = useTranslations('Common');
   const th = useTranslations('Hell');
+  const now = useNow();
   return (
     <>
     {/* 게임 카테고리: only the games with a 매우 어려움 AI, on the hell page. */}
@@ -29,7 +31,8 @@ export default function GameListClient() {
             </FitTile>
             <p className="mt-2 flex items-center gap-1.5 truncate px-1 pb-0.5 text-[13px] font-black tracking-[-0.02em] sm:text-sm">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: game.color }} />{tc(game.id)}
-              {isHellNow(game.id) && <span className="ml-auto shrink-0 rounded-full bg-[#07060a] px-1.5 py-0.5 text-[9px] font-black text-[#ff3355] ring-1 ring-[#ff3355]/50">HELL</span>}
+              {hellUpdated(game.id, now) ? <span title={th('updateNote')} className="ml-auto shrink-0 rounded-full bg-[#ff3355] px-1.5 py-0.5 text-[9px] font-black text-white ring-1 ring-[#ff3355]/50">{th('updateTag')}</span>
+                : isHellNow(game.id) && <span className="ml-auto shrink-0 rounded-full bg-[#07060a] px-1.5 py-0.5 text-[9px] font-black text-[#ff3355] ring-1 ring-[#ff3355]/50">HELL</span>}
             </p>
           </Link>
         </li>
