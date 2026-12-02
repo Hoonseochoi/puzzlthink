@@ -181,7 +181,7 @@ export default function ChoiceHoldemGame() {
       </GameHeader>
       <main className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
         {loaded && !match && <OpponentPicker level={level} t={t} locale={locale} onStart={start} />}
-        {s && <ChoiceHoldemTable s={s} me={ME} persona={persona} t={t} locale={locale} onAction={onAction} say={say} mood={mood} thinking={thinking} oddsOn={oddsOn} onOdds={toggleOdds} />}
+        {s && <ChoiceHoldemTable s={s} me={ME} persona={persona} t={t} locale={locale} onAction={onAction} say={say} mood={mood} thinking={thinking} oddsOn={oddsOn} onOdds={toggleOdds} hold={rulesOpen || handsOpen || tutorial.open} />}
         {over && resultReady && resultClosed && (
           <div className="mx-auto mt-3 grid max-w-[480px] grid-cols-2 gap-2">
             <button type="button" onClick={() => setResultClosed(false)} className={`${BTN} py-3`}>{t.won} / {t.lost}</button>

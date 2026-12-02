@@ -370,14 +370,37 @@ export type ChView = {
   log: ChRoundLog[];
 };
 
+/** Every card `seat` has seen this round, by id → number: shared, its own, the face-up split card, both split cards as the 선. */
+function seenBy(s: ChState, seat: ChSeat): Map<number, number> {
+  const sp = s.split;
+  const seen = new Map<number, number>();
+  for (const c of [...s.shared, ...s.priv[seat]]) seen.set(c.id, c.v);
+  if (sp && s.first === seat) for (const c of sp.cards) seen.set(c.id, c.v);
+  if (sp && sp.up !== null) seen.set(sp.cards[sp.up].id, sp.cards[sp.up].v);
+  return seen;
+}
+
+/** Who sees a private card: 'me' only, 'both' players, or 'them' only (an opponent's card I do not know). */
+export type ChSight = 'me' | 'both' | 'them';
+
+/**
+ * Who can see each private card, for the table's markers: my cards are 'me' or 'both' (the 선 saw the split card I
+ * took; a face-up one everyone saw), the opponent's are 'both' (I know it) or 'them'.
+ */
+export function chSight(s: ChState, seat: ChSeat): { mine: ChSight[]; opp: ChSight[] } {
+  const opp = other(seat);
+  const mineSeen = seenBy(s, seat), theirSeen = seenBy(s, opp);
+  return {
+    mine: s.priv[seat].map((c) => (theirSeen.has(c.id) ? 'both' : 'me')),
+    opp: s.priv[opp].map((c) => (mineSeen.has(c.id) ? 'both' : 'them')),
+  };
+}
+
 export function chView(s: ChState, seat: ChSeat): ChView {
   const opp = other(seat);
   const amFirst = s.first === seat;
   const sp = s.split;
-  const seen = new Map<number, number>(); // id → value
-  for (const c of [...s.shared, ...s.priv[seat]]) seen.set(c.id, c.v);
-  if (sp && amFirst) for (const c of sp.cards) seen.set(c.id, c.v);
-  if (sp && sp.up !== null) seen.set(sp.cards[sp.up].id, sp.cards[sp.up].v);
+  const seen = seenBy(s, seat); // id → value
   const oppCards = s.priv[opp];
   const oppKnown = oppCards.filter((c) => seen.has(c.id)).map((c) => c.v);
   return {

@@ -1,4 +1,4 @@
-import { BellRing, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, type LucideIcon } from 'lucide-react';
+import { BellRing, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -28,6 +28,26 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   choice_holdem: {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [
+      {
+        date: '12/02', icon: Percent,
+        ko: { title: '확률은 보이는 카드로만 세요', desc: '카드를 나눠 주는 동안 아직 뒷면인 공유 카드까지 센 승률이 먼저 보이던 문제를 고쳤어요. 이제 공유 카드가 다 펼쳐진 뒤에 확률과 족보 이름이 나와요. 친구 방도 같아요.' },
+        en: { title: 'Odds count only the cards you can see', desc: 'Fixed: during the deal the win chance already counted shared cards that were still face down. Odds and your hand’s name now appear once all three are turned up. Rooms too.' },
+      },
+      {
+        date: '12/02', icon: Eye,
+        ko: { title: '내 패 · 상대 패, 누가 보는 카드인지 한눈에', desc: '내 카드는 청록 테두리, 상대 카드는 보라 테두리 안에 있어요. 카드마다 "나만 봄 · 상대도 봄 · 나도 봄 · 안 보임" 표시가 붙고, 상대의 모르는 카드는 뒷면으로만 보여요.' },
+        en: { title: 'Your hand, their hand, and who sees each card', desc: 'Your cards sit in a teal frame, theirs in violet. Every card is marked "Only you", "They see it", "You know it" or "Hidden", and their unknown cards always show the back.' },
+      },
+      {
+        date: '12/02', icon: FastForward,
+        ko: { title: '다음 판이 저절로 시작돼요', desc: '판이 끝나면 결과를 2초쯤 보여 준 뒤 바로 다음 판을 나눠요. 기다리기 싫으면 "바로 시작"을 누르세요. 친구 방도 방장이 자동으로 이어 가요. 경기 결과 화면은 그대로 기다려요.' },
+        en: { title: 'The next round starts by itself', desc: 'After a round, the result stays up for about two seconds, then the next round is dealt. Tap "Go now" to skip the wait. Rooms move on by themselves too. The match result still waits for you.' },
+      },
+      {
+        date: '12/02', icon: Hand,
+        ko: { title: '카드 고르기에 움직임', desc: '고를 카드가 살짝 들썩이고, 누르면 들려요. 고른 카드는 내 패로, 남은 카드는 상대 패로 미끄러져 가고, 뒷면으로 받은 카드는 손에서 뒤집혀요. 동작 줄이기 설정이면 움직이지 않아요.' },
+        en: { title: 'Card choice with motion', desc: 'Cards you can pick bob gently and lift when pressed. The chosen card slides to your hand and the other to theirs; a card you took face down turns over in your hand. Reduced-motion settings keep it still.' },
+      },
       {
         date: '12/02', icon: Bot,
         ko: { title: 'AI 상대는 무작위로 정해져요', desc: '상대를 고르는 단계 없이 시작을 누르면 이 난이도의 단골 중 한 명이 무작위로 앉아요. 다시 하기도 매번 새로 뽑아요.' },

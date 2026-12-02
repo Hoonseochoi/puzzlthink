@@ -3,57 +3,28 @@
 // The 초이스 홀덤 room table for 2–4 people, phone first: opponents across the top, the felt with the pot, the shared
 // cards and the split in the middle, my cards and the controls at the bottom. Only what I may see is drawn: my own
 // cards (from the server, with my key), face-up split cards, and — when I cut — the split cards I dealt.
+// My cards sit in a teal frame, the others' in violet; a pill under each private card says who can see it. A taken
+// split card slides from the split to its new holder. The odds count only what is face up on my screen (cmMyOdds).
+// The host moves to the next round by itself after a short beat (CH_ROOM_HOLD); the bar below shows it.
 import { useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Eye, Minus, Plus, Timer } from 'lucide-react';
 import { CH_CATS, anteFor, chHand, nextAnteRound } from '@/lib/choiceHoldem';
 import { type CmState, cmInHand, cmPot, cmRaiseRange, cmToCall } from '@/lib/choiceHoldemMulti';
-import { forEachDraw, unseenCounts } from '@/lib/choiceHoldemOdds';
-import type { ChRoom, ChRoomAction } from '@/lib/choiceHoldemRoom';
+import { cmKnownSecond, cmMyOdds } from '@/lib/choiceHoldemOdds';
+import { CH_ROOM_HOLD, type ChRoom, type ChRoomAction } from '@/lib/choiceHoldemRoom';
 import { Stone } from '../StoneAvatar';
-import { ChCard, Chip, ChipStack } from './ChArt';
+import { ChCard, Chip, ChipStack, SightTag } from './ChArt';
 import type { ChCopy } from './copy';
 import type { ChRoomCopy } from './roomCopy';
 
-type Odds = { win: number; tie: number; lose: number; mine: number[]; exact: boolean };
+const FLY = { type: 'spring', stiffness: 300, damping: 22, mass: 0.8 } as const;
 
-/** My chances against everyone still in: exact when at most five cards are unknown, else a fixed-seed sample. */
-function fieldOdds(shared: number[], mine: number[], opps: { known: number[]; unknown: number }[], seen: number[]): Odds | null {
-  if (shared.length !== 3 || !mine.length || !opps.length) return null;
-  const mineMore = 2 - mine.length;
-  const unknown = mineMore + opps.reduce((x, o) => x + o.unknown, 0);
-  const counts = unseenCounts(seen);
-  const out: Odds = { win: 0, tie: 0, lose: 0, mine: CH_CATS.map(() => 0), exact: unknown <= 5 };
-  let total = 0;
-  const score = (seq: number[], w: number) => {
-    let k = mineMore;
-    const my = chHand([...mine, ...seq.slice(0, mineMore)], shared);
-    out.mine[CH_CATS.indexOf(my.cat)] += w;
-    let best = -1, beat = false, tie = false;
-    for (const o of opps) {
-      const sc = chHand([...o.known, ...seq.slice(k, k + o.unknown)], shared).score;
-      k += o.unknown;
-      if (sc > my.score) beat = true; else if (sc === my.score) tie = true;
-      best = Math.max(best, sc);
-    }
-    if (beat) out.lose += w; else if (tie) out.tie += w; else out.win += w;
-    total += w;
-  };
-  if (out.exact) forEachDraw(counts, unknown, score);
-  else {
-    let s = 1234567;
-    const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
-    const pool: number[] = [];
-    for (let v = 1; v <= 5; v += 1) for (let c = 0; c < counts[v]; c += 1) pool.push(v);
-    for (let t = 0; t < 1500; t += 1) {
-      const p = [...pool];
-      const seq: number[] = [];
-      for (let i = 0; i < unknown; i += 1) seq.push(p.splice(Math.floor(rnd() * p.length), 1)[0]);
-      score(seq, 1);
-    }
-  }
-  if (!total) return null;
-  return { win: out.win / total, tie: out.tie / total, lose: out.lose / total, mine: out.mine.map((x) => x / total), exact: out.exact };
+/** True once `ms` have passed since `key` last changed (the shared cards have dropped in on this screen). */
+function useShownAfter(key: string, ms: number) {
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => { const id = window.setTimeout(() => setShown(key), ms); return () => window.clearTimeout(id); }, [key, ms]);
+  return shown === key;
 }
 
 function useNow(active: boolean) {
@@ -70,6 +41,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
   const g = room.game as CmState;
   const n = g.n;
   void locale;
+  const reduce = useReducedMotion();
   const me = mySeat;
   const sp = g.split;
   const nameOf = (s: number) => room.seats[s]?.name ?? `P${s + 1}`;
@@ -84,25 +56,28 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
   const shown = ended && last ? last.shown : {};
 
   // What I know of each player's second card: a face-up one they took; all of them when I cut.
-  const knownSecond = (seat: number): number | null => {
-    if (!sp?.up) return null;
-    const idx = sp.took.findIndex((s) => s === seat);
-    if (idx < 0) return null;
-    if (sp.up[idx] !== null) return sp.up[idx];
-    if (amCutter && splitCards) return splitCards[idx] ?? null;
-    return null;
-  };
+  const knownSecond = (seat: number): number | null => cmKnownSecond(g, me, seat, splitCards);
+  const lid = (idx: number) => (reduce ? undefined : `cm-${g.round}-s${idx}`);
+  const tookIdx = (seat: number) => (sp?.up ? sp.took.findIndex((x) => x === seat) : -1);
 
-  // Odds for me now.
-  const odds = useMemo(() => {
-    if (me === null || !g.shared || !cards.length || g.players[me].folded || g.players[me].out || ended) return null;
-    const seen = [...g.shared, ...cards];
-    if (sp?.up) sp.up.forEach((v, i) => { if (v !== null && sp.took[i] !== me) seen.push(v); });
-    if (amCutter && splitCards) splitCards.forEach((v, i) => { if (sp?.took[i] !== me && !(sp?.up && sp.up[i] !== null)) seen.push(v); });
-    const list = cmInHand(g).filter((i) => i !== me).map((i) => { const k = knownSecond(i); return { known: k !== null ? [k] : [], unknown: k !== null ? 1 : 2 }; });
-    return fieldOdds(g.shared, cards, list, seen);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g, cards, splitCards, me, ended]);
+  // Odds for me now: only once the shared cards have dropped in on my screen.
+  const sharedShown = useShownAfter(`${g.round}-${g.shared ? g.shared.join('') : '-'}`, 900);
+  const odds = useMemo(() => cmMyOdds(g, me, cards, splitCards, sharedShown), [g, me, cards, splitCards, sharedShown]);
+
+  // My second card: the split card I took, as soon as the take is in (its number once the server has it, or once
+  // it is face up / I dealt it).
+  const myIdx = me !== null ? tookIdx(me) : -1;
+  const mySecond = myIdx >= 0 ? (cards[1] ?? sp?.up?.[myIdx] ?? (amCutter ? splitCards?.[myIdx] ?? null : null)) : null;
+  const myCards: (number | null)[] = myIdx >= 0 ? [cards[0] ?? null, mySecond] : cards.slice(0, 1);
+  const mySight = (c: number) => {
+    if (ended && last?.shown[me ?? -1]) return { kind: 'shared' as const, text: t.sight.all };
+    if (c === 0) return { kind: 'mine' as const, text: t.sight.me };
+    if (sp?.up?.[myIdx] != null) return { kind: 'shared' as const, text: t.sight.all };
+    if (amCutter) return { kind: 'mine' as const, text: t.sight.me };
+    return { kind: 'shared' as const, text: n === 2 ? t.sight.both : t.sight.cutter };
+  };
+  // The beat before the host deals the next round.
+  const holdMs = last?.end === 'fold' ? CH_ROOM_HOLD.fold : CH_ROOM_HOLD.show;
 
   // The cutter's layout.
   const [mask, setMask] = useState<boolean[]>([]);
@@ -129,6 +104,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
   return (
     <div className="mx-auto flex w-full max-w-[520px] flex-col gap-2 pb-[calc(env(safe-area-inset-bottom)+160px)]">
       {/* opponents */}
+      <p className="-mb-1 px-1 text-[9.5px] font-black tracking-[0.12em] text-[#d9c6ff]">{t.zoneOpp}</p>
       <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${opps.length}, minmax(0, 1fr))` }}>
         {opps.map((i) => {
           const p = g.players[i];
@@ -138,7 +114,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
           const theirShown = shown[i];
           const hand = ended && last?.hands[i];
           return (
-            <div key={i} className={`relative rounded-[14px] border p-2 ${turn ? 'border-(--accent)/70 bg-(--accent)/10 shadow-[0_0_18px_var(--accent-glow)]' : 'border-white/10 bg-white/[0.03]'} ${p.out ? 'opacity-40' : ''}`}>
+            <div key={i} data-zone="opp" className={`relative rounded-[14px] border p-2 ${turn ? 'border-(--accent)/70 bg-(--accent)/10 shadow-[0_0_18px_var(--accent-glow)]' : 'border-[#b48cff]/35 bg-[#b48cff]/[0.07]'} ${p.out ? 'opacity-40' : ''}`}>
               <div className="flex items-center gap-1.5">
                 <Stone name={nameOf(i)} size={opps.length > 2 ? 22 : 28} />
                 <span className="min-w-0 flex-1">
@@ -147,12 +123,23 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
                 </span>
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-1">
-                <span className="flex gap-0.5">
+                <span className="flex gap-1">
                   {[0, 1].map((c) => {
                     const v = theirShown ? theirShown[c] : c === 1 ? k2 : null;
-                    const has = c === 0 || (sp?.took.includes(i) ?? false) || !!theirShown;
-                    if (!has || p.out) return <span key={c} className="h-[37px] w-[26px] rounded-[5px] border border-dashed border-white/10" />;
-                    return <span key={c} className="relative"><ChCard v={v} up={v !== null} size="xs" dim={!!(v !== null && !theirShown)} glow={theirShown && last?.winner === i ? '#ffd36b' : undefined} />{v !== null && !theirShown && <Eye size={9} className="absolute -right-1 -top-1 rounded-full bg-black/80 text-(--accent)" />}</span>;
+                    const idx = tookIdx(i);
+                    const has = c === 0 || idx >= 0 || !!theirShown;
+                    const size = opps.length > 1 ? 'xs' : 'sm';
+                    const box = size === 'xs' ? 'h-[37px] w-[26px]' : 'h-[51px] w-[36px]';
+                    if (!has || p.out) return <span key={c} className={`${box} rounded-[5px] border border-dashed border-[#b48cff]/25`} />;
+                    const tag = theirShown ? <SightTag kind="shared" text={t.sight.all} compact={size === 'xs'} /> : v !== null ? <SightTag kind="shared" text={t.sight.known} compact={size === 'xs'} /> : <SightTag kind="hidden" text={t.sight.them} compact={size === 'xs'} />;
+                    return (
+                      <span key={c} className="flex flex-col items-center gap-0.5">
+                        <motion.span layoutId={c === 1 && idx >= 0 ? lid(idx) : undefined} transition={FLY} className="block">
+                          <ChCard v={v} up={v !== null} size={size} enter={c === 1 ? 'none' : 'drop'} glow={theirShown && last?.winner === i ? '#ffd36b' : undefined} />
+                        </motion.span>
+                        {tag}
+                      </span>
+                    );
                   })}
                 </span>
                 <span className="text-right">
@@ -181,6 +168,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
         <div className="mt-2 flex justify-center gap-2">
           {(g.shared ?? [null, null, null]).map((v, i) => <ChCard key={`${g.round}-${i}`} v={v} up={v !== null} size="lg" delay={i * 0.25} />)}
         </div>
+        <p className="mt-1 flex items-center justify-center gap-1 text-[9px] font-black tracking-[0.1em] text-white/40"><Eye size={10} />{t.zoneShared}</p>
 
         {/* the split */}
         <AnimatePresence>
@@ -196,15 +184,28 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
                   const faceUp = mineToLay ? true : upV !== null || (amCutter && v !== null);
                   const takenBy = sp.took[i];
                   const canPick = g.phase === 'take' && myTurn && takenBy === null && !pending;
+                  const tappable = mineToLay || canPick;
+                  const goesUp = laid ? upV !== null : mineToLay ? !!mask[i] : null;
                   return (
-                    <button key={i} type="button" disabled={!(mineToLay || canPick)} onClick={() => { if (mineToLay) setMask((m) => m.map((x, j) => (j === i ? !x : x))); else if (canPick) onPick(i); }} className="flex flex-col items-center gap-1 disabled:cursor-default">
-                      <motion.span animate={{ y: mineToLay && mask[i] ? -6 : 0, opacity: takenBy !== null ? 0.45 : 1 }}>
-                        <ChCard v={v} up={faceUp && v !== null} size="md" dim={amCutter && laid && upV === null} glow={canPick ? 'rgba(79,227,193,.6)' : mineToLay && mask[i] ? '#4fe3c1' : undefined} />
-                      </motion.span>
+                    <motion.button key={i} type="button" disabled={!tappable} onClick={() => { if (mineToLay) setMask((m) => m.map((x, j) => (j === i ? !x : x))); else if (canPick) onPick(i); }}
+                      whileHover={tappable && !reduce ? { y: -6, scale: 1.04 } : undefined} whileTap={tappable && !reduce ? { scale: 0.92 } : undefined}
+                      className="flex flex-col items-center gap-1 disabled:cursor-default">
+                      {takenBy !== null ? (
+                        // Taken: the card has slid to its new holder; its place stays, marked.
+                        <span className="block h-[71px] w-[50px] rounded-[8px] border border-dashed border-white/15" />
+                      ) : (
+                        <motion.span animate={canPick && !reduce ? { y: [0, -3, 0] } : { y: mineToLay && mask[i] ? -8 : 0 }}
+                          transition={canPick && !reduce ? { repeat: Infinity, duration: 1.6, ease: 'easeInOut', delay: i * 0.2 } : { type: 'spring', stiffness: 420, damping: 18 }}>
+                          <motion.span layoutId={lid(i)} transition={FLY} className="block">
+                            <ChCard v={v} up={faceUp && v !== null} size="md" enter="none" dim={amCutter && laid && upV === null} glow={canPick ? 'rgba(79,227,193,.6)' : mineToLay && mask[i] ? '#4fe3c1' : undefined} />
+                          </motion.span>
+                        </motion.span>
+                      )}
                       <span className={`max-w-[64px] truncate rounded-full px-1.5 py-0.5 text-[9.5px] font-black ${takenBy !== null ? 'bg-white/10 text-white/70' : mineToLay ? (mask[i] ? 'bg-(--accent) text-(--accent-ink)' : 'bg-white/10 text-white/60') : laid ? (upV !== null ? 'bg-(--accent)/80 text-(--accent-ink)' : 'bg-white/10 text-white/55') : 'text-white/30'}`}>
                         {takenBy !== null ? (takenBy === me ? t.you : rt.tookBy(nameOf(takenBy))) : mineToLay ? (mask[i] ? t.faceUp : t.faceDown) : laid ? (upV !== null ? t.faceUp : t.faceDown) : '·'}
                       </span>
-                    </button>
+                      {takenBy === null && goesUp !== null && <SightTag kind={goesUp ? 'shared' : amCutter ? 'mine' : 'hidden'} text={goesUp ? t.sight.all : amCutter ? t.sight.me : t.sight.cutterOnly} />}
+                    </motion.button>
                   );
                 })}
               </div>
@@ -228,12 +229,24 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
 
       {/* me */}
       {me !== null && (
-        <div className="flex items-end gap-3 px-1">
+        <div data-zone="mine" className="rounded-[18px] border border-(--accent)/45 bg-(--accent)/[0.07] px-2 pb-2 pt-1">
+        <p className="px-0.5 text-[9.5px] font-black tracking-[0.12em] text-(--accent)">{t.zoneMine}</p>
+        <div className="mt-1 flex items-end gap-3">
           <div className="flex shrink-0 gap-1.5">
-            {cards.map((v, i) => <ChCard key={`${g.round}-${i}`} v={v} size="lg" delay={i ? 0.1 : 0} glow={ended && last?.winner === me ? '#ffd36b' : undefined} />)}
-            {cards.length < 2 && !g.players[me].out && <span className="grid h-[88px] w-[62px] place-items-center rounded-[10px] border border-dashed border-white/15 text-[10px] font-bold text-white/30">{cards.length ? '+1' : '…'}</span>}
+            {myCards.map((v, i) => {
+              const tag = mySight(i);
+              return (
+                <span key={`${g.round}-${i}`} className="flex w-[62px] flex-col items-center gap-1">
+                  <motion.span layoutId={i === 1 && myIdx >= 0 ? lid(myIdx) : undefined} transition={FLY} className="block">
+                    <ChCard v={v} up={v !== null} size="lg" delay={i ? 0.1 : 0} enter={i === 0 ? 'drop' : 'none'} glow={ended && last?.winner === me ? '#ffd36b' : undefined} />
+                  </motion.span>
+                  <SightTag kind={tag.kind} text={tag.text} />
+                </span>
+              );
+            })}
+            {myCards.length < 2 && !g.players[me].out && <span className="flex w-[62px] flex-col items-center gap-1"><span className="grid h-[88px] w-[62px] place-items-center rounded-[10px] border border-dashed border-(--accent)/30 text-[10px] font-bold text-(--accent)/50">{myCards.length ? '+1' : '…'}</span><span className="h-[12px]" /></span>}
           </div>
-          <div className="min-w-0 flex-1 pb-1">
+          <div className="min-w-0 flex-1 pb-4">
             <p className="truncate text-[13px] font-black text-white">{myHand ? t.handName(myHand.cat, myHand.nums) : ''}</p>
             <div className="mt-1.5 flex items-center gap-2">
               <Stone name={nameOf(me)} size={30} />
@@ -243,6 +256,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
             </div>
             {g.players[me].bet > 0 && !ended && <p className="mt-1 font-mono text-[11px] font-bold text-white/60">BET {g.players[me].bet}</p>}
           </div>
+        </div>
         </div>
       )}
 
@@ -265,7 +279,7 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
           <div className="mx-auto max-w-[520px]">
             {secLeft !== null && myTurn && <p className="mb-1 flex items-center justify-center gap-1 font-mono text-[11px] font-black text-(--accent)"><Timer size={12} />{rt.turn} · {secLeft}</p>}
             {me === null || ended ? (
-              <div className="flex h-12 items-center justify-center text-sm font-bold text-white/45">{g.phase === 'roundEnd' ? '…' : ''}</div>
+              g.phase === 'roundEnd' ? <RoundBeat key={`beat-${g.round}`} ms={holdMs} label={t.nextIn} /> : <div className="flex h-12 items-center justify-center text-sm font-bold text-white/45" />
             ) : g.phase === 'lay' && amCutter ? (
               <div>
                 <p className="text-center text-[12px] font-black text-white">{rt.layPrompt}</p>
@@ -298,6 +312,23 @@ export default function ChMultiTable({ room, mySeat, cards, splitCards, onAction
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The host deals the next round after this beat: a bar that fills, and the seconds left (this screen's clock). */
+function RoundBeat({ ms, label }: { ms: number; label: (sec: number) => string }) {
+  const reduce = useReducedMotion();
+  const [left, setLeft] = useState(Math.ceil(ms / 1000));
+  useEffect(() => {
+    const t0 = Date.now();
+    const id = window.setInterval(() => setLeft(Math.max(0, Math.ceil((ms - (Date.now() - t0)) / 1000))), 200);
+    return () => window.clearInterval(id);
+  }, [ms]);
+  return (
+    <div className="relative flex h-12 items-center justify-center overflow-hidden rounded-[12px] border border-(--accent)/40 bg-(--accent)/10 text-sm font-black">
+      <motion.span className="absolute inset-y-0 left-0 bg-(--accent)/30" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: reduce ? 0 : ms / 1000, ease: 'linear' }} />
+      <span className="relative font-mono tabular-nums text-(--accent)">{left > 0 ? label(left) : '…'}</span>
     </div>
   );
 }

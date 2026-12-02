@@ -5,6 +5,7 @@
 // their traits, and chips.
 import { useId, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Eye, EyeOff, Lock } from 'lucide-react';
 import type { ChPersonaId } from '@/lib/choiceHoldemAi';
 import { CH_PERSONAS } from '@/lib/choiceHoldemAi';
 import { NUMBER_TONE } from './copy';
@@ -85,15 +86,17 @@ export function CardBack() {
  * A card that turns over: `v` null = we do not know it (always the back). `up` false shows the back even when the
  * number is known (a card lying face down). Flipping is a quick rotate unless the player prefers reduced motion.
  */
-export function ChCard({ v, up = true, size = 'md', delay = 0, glow, dim = false, lift = false, label, className = '' }: {
+export function ChCard({ v, up = true, size = 'md', delay = 0, glow, dim = false, lift = false, label, className = '', enter = 'drop' }: {
   v: number | null; up?: boolean; size?: CardSize; delay?: number; glow?: string; dim?: boolean; lift?: boolean; label?: string; className?: string;
+  /** How it arrives: dropping in (a deal), turning over from its back (a face-down card that reaches its holder), or as is (it slid here). */
+  enter?: 'drop' | 'flip' | 'none';
 }) {
   const reduce = useReducedMotion();
   const w = WIDTH[size];
   const showFace = up && v !== null;
   return (
     <motion.span
-      initial={reduce ? false : { y: -14, opacity: 0, scale: 0.9 }}
+      initial={reduce || enter !== 'drop' ? false : { y: -14, opacity: 0, scale: 0.9 }}
       animate={{ y: lift ? -8 : 0, opacity: dim ? 0.45 : 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 380, damping: 28, delay }}
       className={`relative inline-block shrink-0 select-none ${className}`} style={{ width: w, height: w * (100 / 70), perspective: 600 }}
@@ -101,7 +104,7 @@ export function ChCard({ v, up = true, size = 'md', delay = 0, glow, dim = false
     >
       <motion.span
         className="absolute inset-0 block [transform-style:preserve-3d]"
-        initial={false}
+        initial={!reduce && enter === 'flip' && showFace ? { rotateY: 180 } : false}
         animate={{ rotateY: showFace ? 0 : 180 }}
         transition={reduce ? { duration: 0 } : { duration: 0.5, delay: showFace ? delay : 0, ease: [0.3, 0.7, 0.2, 1] }}
       >
@@ -113,6 +116,20 @@ export function ChCard({ v, up = true, size = 'md', delay = 0, glow, dim = false
         </span>
       </motion.span>
     </motion.span>
+  );
+}
+
+/**
+ * Who can see a card, as a small pill under it: an open eye when the other side sees it too, a closed eye when only
+ * its holder does, a lock on an opponent's card I cannot see.
+ */
+export function SightTag({ kind, text, compact = false }: { kind: 'shared' | 'mine' | 'hidden'; text: string; compact?: boolean }) {
+  const tone = kind === 'shared' ? 'border-[#ffd36b]/40 bg-[#ffd36b]/12 text-[#ffe39a]' : kind === 'mine' ? 'border-(--accent)/45 bg-(--accent)/12 text-(--accent)' : 'border-[#b48cff]/40 bg-[#b48cff]/12 text-[#d9c6ff]';
+  return (
+    <span title={text} aria-label={text} className={`inline-flex max-w-full items-center gap-0.5 whitespace-nowrap rounded-full border px-1 py-[1px] text-[8.5px] font-black leading-none ${tone}`}>
+      {kind === 'shared' ? <Eye size={9} strokeWidth={2.6} /> : kind === 'mine' ? <EyeOff size={9} strokeWidth={2.6} /> : <Lock size={8} strokeWidth={2.8} />}
+      {!compact && text}
+    </span>
   );
 }
 
