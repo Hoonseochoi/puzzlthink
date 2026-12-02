@@ -69,6 +69,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '12/02', icon: MousePointerClick,
+        ko: { title: '조합은 「조합」 탭에서', desc: '단서 조합은 사건 노트의 「조합」 탭 한곳에서 해요. 조합할 수 있는 단서만 번호순으로 모여 있고, 두 장을 고르면 번호를 더해 맞는 ??? 카드를 바로 알려 줘요. 단서 탭은 카드를 보는 곳이 됐어요.' },
+        en: { title: 'Combine in the Combine tab', desc: 'Combining now happens in one place, the notebook’s Combine tab. It lists only the cards that can still be combined, by number; pick two and it adds them up and tells you if they match a ??? card. The Clues tab is now just for reading cards.' },
+      },
+      {
         date: '12/02', icon: Scale,
         ko: { title: '신고 결과: 칸마다 이유를 알려 줘요', desc: '결말 뒤 결과 카드에서 신고 칸마다 인정됐는지, 답은 맞았지만 증거가 약했는지, 다른 답일 수 있는지 보여 줘요. 어떤 카드가 맞는지는 알려 주지 않아요. 신고 중에도 범인 칸에 결정적 증거가 없거나 같은 증거를 두 칸에 내면 미리 알려 줘요.' },
         en: { title: 'Report results: a reason for each field', desc: 'After the ending, the result card says for each field whether it was accepted, whether your answer was right but the evidence too weak, or whether another answer may fit. It never says which card was right. While you report, it also warns you if the culprit field lacks the decisive evidence or one card fills both slots.' },

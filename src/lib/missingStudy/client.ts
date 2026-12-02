@@ -68,6 +68,9 @@ export type MsState = {
   combinable?: string[];
   /** The sealed ??? cards whose area is open (study, phone, an app…), by number. */
   sealed?: Sealed[];
+  /** EP.2: per held card, the topics of the combinations it can still take part in (the 조합 tab), for an episode that
+   *  shows them (20271219500000_puzzle_crime_combine_topics.sql). EP.1 never gets them. */
+  card_topics?: Record<string, string[]>;
   /** 진술 sheets as far as this run has got (lines said, broken ones with their reaction and card). */
   statements?: StatementView[];
   /** The culprit's moves that have started, and whether this run caught them. */
