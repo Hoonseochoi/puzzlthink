@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [
       {
+        date: '12/02', icon: Bot,
+        ko: { title: 'AI 상대는 무작위로 정해져요', desc: '상대를 고르는 단계 없이 시작을 누르면 이 난이도의 단골 중 한 명이 무작위로 앉아요. 다시 하기도 매번 새로 뽑아요.' },
+        en: { title: 'Your AI opponent is drawn at random', desc: 'No more picking an opponent: press start and one of the level’s regulars sits down at random. Every rematch draws again.' },
+      },
+      {
         date: '12/02', icon: Users,
         ko: { title: '친구 방 · 오픈 대전 (2~4명)', desc: '링크나 4자리 코드로 2~4명이 함께해요. 카드는 서버가 섞고 지켜서, 방장도 다른 사람의 카드나 뒷면 카드를 볼 수 없어요. 3~4명이면 선이 남은 인원 수만큼 카드를 나누고 차례로 가져가요.' },
         en: { title: 'Friend rooms and open matches (2–4)', desc: 'Play with 2–4 people by link or 4-digit code. The server shuffles and keeps the cards, so not even the host sees anyone else’s card or a face-down card. With 3–4, the first player splits one card per player still in and the others take in turn.' },
