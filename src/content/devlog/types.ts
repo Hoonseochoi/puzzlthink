@@ -4,13 +4,14 @@
 //
 // Truth rule: everything in these articles comes from the code, the git history or aggregate numbers from the
 // database (always with the date they were taken). No invented anecdotes, dates, people or numbers.
+// Articles with figures (charts, replays) are .tsx; client components may be used as figure nodes.
 import type { GameId } from '@/lib/gameCatalog';
 import type { GuideSection } from '@/content/guides/types';
 
 export type DevlogLocale = 'ko' | 'en';
 
-/** Hub grouping: game AIs, site systems, or the site's story (timeline). */
-export type DevlogCategory = 'ai' | 'systems' | 'story';
+/** Hub grouping: behind-the-scenes stories told from the data, game AIs, site systems, or the site's story (timeline). */
+export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story';
 
 export type DevlogCopy = {
   meta: { title: string; description: string; keywords: string[] };

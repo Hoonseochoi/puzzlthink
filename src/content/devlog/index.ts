@@ -18,8 +18,12 @@ import sysLoungeSupport from './sys-lounge-support';
 import sysInfra from './sys-infra';
 import sysLogicChallenges from './sys-logic-challenges';
 import storyTimeline from './story-timeline';
+import makingRegionWarTrace from './making-region-war-trace';
+import makingSlitherPatterns from './making-slitherlink-patterns';
 
 const ARTICLES: DevlogArticle[] = [
+  makingRegionWarTrace,
+  makingSlitherPatterns,
   aiWallgo,
   aiTwelveJanggi,
   aiRussianJanggi,
@@ -46,6 +50,7 @@ export const devlogPath = (slug: string) => `/devlog/${slug}`;
 export const devlogBySlug = (slug: string) => DEVLOG.find((a) => a.slug === slug);
 
 export const DEVLOG_CATEGORIES: { id: DevlogCategory; ko: string; en: string; koLead: string; enLead: string }[] = [
+  { id: 'making', ko: '개발 이야기', en: 'Making of', koLead: '게임을 만들고 운영하면서 생긴 일을 실제 플레이 기록으로 따라가 본 글. 조금 수학적이에요.', enLead: 'Stories from building and running the games, followed through real play data — with a little maths.' },
   { id: 'ai', ko: 'AI 상대 만들기', en: 'Building the AI opponents', koLead: '난이도마다 AI가 수를 고르는 방법, 매우 어려움(헬모드) AI의 탐색, 그리고 사람이 파고들 수 있는 틈.', enLead: 'How each difficulty picks a move, how the Very Hard (hell) AIs search, and the gaps a human can use.' },
   { id: 'systems', ko: '사이트의 장치들', en: 'Site systems', koLead: '아이콘과 배지, 명예의 전당, 오픈 대전, 라운지 같은 게임 밖의 장치가 만들어진 과정.', enLead: 'How the things around the games were built: icons and badges, the Hall of Fame, open matches, the lounge.' },
   { id: 'story', ko: '사이트 이야기', en: 'The site story', koLead: '커밋 기록으로 다시 짚어 본 PUZZLTHINK의 열흘.', enLead: "PUZZLTHINK's first days, retold from the commit history." },

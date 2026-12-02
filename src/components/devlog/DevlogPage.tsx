@@ -6,6 +6,7 @@ import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
+import DevlogComments from '@/components/devlog/DevlogComments';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
 import { DEVLOG_CATEGORIES, devlogLocale, devlogPath, relatedDevlog } from '@/content/devlog';
@@ -14,8 +15,8 @@ import type { DevlogArticle } from '@/content/devlog/types';
 export const DEVLOG_ACCENT = '#ffcc4d';
 
 const UI = {
-  ko: { hub: '개발 노트', toc: '목차', sources: '이 글의 근거', sourcesLead: '이 글은 아래 코드와 커밋 기록, 집계 숫자만으로 썼어요.', published: '처음 씀', updated: '마지막 수정', play: '바로 플레이', next: '다음에 읽을 글', all: '개발 노트 전체 보기' },
-  en: { hub: 'Dev notes', toc: 'Contents', sources: 'Where this comes from', sourcesLead: 'This note is written only from the code, the commit history and the aggregate numbers below.', published: 'Published', updated: 'Last updated', play: 'Play now', next: 'Read next', all: 'All dev notes' },
+  ko: { hub: '개발 노트', toc: '목차', sources: '이 글의 근거', sourcesLead: '이 글은 아래 코드와 커밋 기록, 집계 숫자만으로 썼어요.', comments: '댓글', published: '처음 씀', updated: '마지막 수정', play: '바로 플레이', next: '다음에 읽을 글', all: '개발 노트 전체 보기' },
+  en: { hub: 'Dev notes', toc: 'Contents', sources: 'Where this comes from', sourcesLead: 'This note is written only from the code, the commit history and the aggregate numbers below.', comments: 'Comments', published: 'Published', updated: 'Last updated', play: 'Play now', next: 'Read next', all: 'All dev notes' },
 } as const;
 
 export default async function DevlogPage({ article, locale }: { article: DevlogArticle; locale: string }) {
@@ -63,7 +64,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
           <p className="text-[11px] font-black tracking-[0.14em] text-white/40">{ui.toc}</p>
           <ol className="mt-3 space-y-1.5 text-sm font-bold">
-            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'sources', title: ui.sources }].map((item, i) => (
+            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'sources', title: ui.sources }, { id: 'comments', title: ui.comments }].map((item, i) => (
               <li key={item.id}><a href={`#${item.id}`} className="text-white/70 hover:text-(--accent)"><span className="mr-2 font-mono text-(--accent)">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>
             ))}
           </ol>
@@ -85,6 +86,8 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         </section>
 
         <AdSlot placement="inline" tone="dark" className="mt-12" />
+
+        <DevlogComments slug={article.slug} locale={locale} />
 
         {next.length > 0 && (
           <section className="mt-16">
