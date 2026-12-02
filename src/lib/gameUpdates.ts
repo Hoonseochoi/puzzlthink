@@ -69,6 +69,36 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '12/02', icon: Scale,
+        ko: { title: '신고 결과: 칸마다 이유를 알려 줘요', desc: '결말 뒤 결과 카드에서 신고 칸마다 인정됐는지, 답은 맞았지만 증거가 약했는지, 다른 답일 수 있는지 보여 줘요. 어떤 카드가 맞는지는 알려 주지 않아요. 신고 중에도 범인 칸에 결정적 증거가 없거나 같은 증거를 두 칸에 내면 미리 알려 줘요.' },
+        en: { title: 'Report results: a reason for each field', desc: 'After the ending, the result card says for each field whether it was accepted, whether your answer was right but the evidence too weak, or whether another answer may fit. It never says which card was right. While you report, it also warns you if the culprit field lacks the decisive evidence or one card fills both slots.' },
+      },
+      {
+        date: '12/02', icon: Undo2,
+        ko: { title: '수사만 다시 하기', desc: 'TRUE END가 아닌 결말을 본 회원은 결과 화면에서 「수사만 다시 하기」를 고를 수 있어요. 푼 잠금과 모은 단서, 추리와 진술이 그대로 남고 증거를 다시 맞춰 신고해요. 시간은 이어서 흐르고 +5분이 더해져요. 랭킹에는 처음 푼 기록만 남고, 추리 랭킹에서는 재도전으로 세요.' },
+        en: { title: 'Redo just the investigation', desc: 'If your ending was not the TRUE END, the result screen now offers Redo the investigation: your solved locks, cards, deductions and statements stay, and you file the report again. The clock carries on with 5 minutes added. Rankings keep only your first finished run; the deduction ranking counts it as a replay.' },
+      },
+      {
+        date: '12/02', icon: Wrench,
+        ko: { title: '결정적 증거로 가는 길', desc: '다른 기기에서 연 잠금이나 다시 넣은 번호의 카드가 사건 노트에 들어오지 않아, 유서 감정을 풀고도 필적 비교를 할 수 없던 문제를 고쳤어요. 휴대폰 대화방과 문자는 노트에 아직 없는 단서가 있으면 안 읽음 숫자가 떠요. 조합 탭은 노트의 단서로 합을 만들 수 없을 때 알려 주고, 유서 감정은 단계별로 안내해요.' },
+        en: { title: 'A clearer way to the decisive evidence', desc: 'Fixed: cards from a lock opened on another device, or from a code entered again, could miss the notebook, so the handwriting check never came after the will was examined. Chat rooms and texts now show an unread count while they hold clues you have not collected, the combine tab tells you when no two cards in your notebook add up, and the will examination walks you through its steps.' },
+      },
+      {
+        date: '12/02', icon: DoorOpen,
+        ko: { title: '첫걸음이 쉬워졌어요 · 힌트 ① 무료', desc: '서재 문 앞에서 받은 편지가 자물쇠 위에 먼저 보이고, 몇 초 뒤 어디를 볼지 알려 줘요. 책 속 금고는 두 번 틀리면 어디를 볼지 작게 알려 줘요. 책 속 금고, 유서 감정, 결정적 증거의 힌트 ①이 무료예요.' },
+        en: { title: 'Easier first steps · hint ① free', desc: 'At the study door the letter now sits above the lock, and after a few seconds the screen points at it. After two wrong codes the book safe gives a small nudge on where to look. Hint ① is free for the book safe, the will examination and the decisive evidence.' },
+      },
+      {
+        date: '12/02', icon: Eye,
+        ko: { title: '단서를 종류와 사람으로 거르기', desc: '사건 노트, 조합, 진술의 단서 목록을 종류(추리, 대화·문자, 글·문서, 사진·피드, 기록·물건)와 사람으로 거를 수 있어요. 진술에서 단서를 내밀 때는 그 사람에 관한 단서가 먼저 나와요.' },
+        en: { title: 'Filter clues by kind and person', desc: 'The notebook, the combine tab and the statement picker can now be filtered by kind (deductions, chats and texts, documents, photos, records and objects) and by person. When you hold up a card in a statement, cards about that person come first.' },
+      },
+      {
+        date: '12/02', icon: Sparkles,
+        ko: { title: '사건 해설 · 숨긴 앨범 읽는 법', desc: 'TRUE END 뒤에 사건 전체를 이야기 순서대로 풀어 주는 해설이 나오고, 결과 화면에서 다시 볼 수 있어요. 숨긴 앨범을 열면 그림이 어떻게 비밀번호가 되는지 한 줄로 보여 줘요.' },
+        en: { title: 'Case explanation · reading the hidden album', desc: 'After the TRUE END, a case explanation tells the whole story in order, and you can open it again from the result screen. Once the hidden album is open, one line explains how its picture reads as the code.' },
+      },
+      {
         date: '11/30', icon: Timer,
         ko: { title: '재도전: 증거 수사 건너뛰기', desc: '한 번 끝까지 푼 탐정은 새 판의 서재 문 앞에서 「증거 수사 건너뛰기」를 고를 수 있어요. 모든 증거가 풀린 채 바로 신고로 가고, 시간에 +30분이 더해지며 등급은 B까지예요.' },
         en: { title: 'Replays: skip the investigation', desc: 'If you have finished the case once, a new run offers Skip the investigation at the study door. You go straight to the report with every clue unlocked; 30 minutes are added to your time and the grade tops out at B.' },

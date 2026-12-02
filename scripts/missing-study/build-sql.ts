@@ -36,10 +36,11 @@ const fcol = EPISODE.locks.some((l) => l.freeWrongs !== undefined) || Object.key
 const rows = EPISODE.locks.map((l) => `  (${q(SECRET.id)}, ${q(l.id)}, ${q(serverKind(l.kind))}, ${arr(answers[l.id])}, ${arr(l.requires)}, ${j(reveals[l.id])}, ${j(hints[l.id] ?? [])}, ${l.freeHints ?? 0}${wcol ? `, ${l.wrongMs ?? 30000}` : ''}${fcol ? `, ${l.freeWrongs ?? 0}, ${scores[l.id] ? j(scores[l.id]) : 'null'}` : ''})`);
 // Hint-only rows (kind 'report': ms_try never takes a code for them), each shown once its locks are open. EP.1's:
 // the report (after the phone), the 결정적 증거 deduction (after the forgery stage) and the 진술 (after the door).
+// Their free first tiers come from the public episode's hintFree (a lock's from its LockSpec.freeHints).
 const gates: Record<string, string[]> = SECRET.hintGates ?? { report: ['phone'], decisive: ['forgery'], testimony: ['door'] };
 for (const [id, after] of Object.entries(gates)) {
   if (!hints[id]) { console.error(`hint row ${id} has no hints`); process.exit(2); }
-  rows.push(`  (${q(SECRET.id)}, ${q(id)}, 'report', array[]::text[], ${arr(after)}, '{}'::jsonb, ${j(hints[id])}, 0${wcol ? ', 30000' : ''}${fcol ? ', 0, null' : ''})`);
+  rows.push(`  (${q(SECRET.id)}, ${q(id)}, 'report', array[]::text[], ${arr(after)}, '{}'::jsonb, ${j(hints[id])}, ${EPISODE.hintFree?.[id] ?? 0}${wcol ? ', 30000' : ''}${fcol ? ', 0, null' : ''})`);
 }
 const ids = [...EPISODE.locks.map((l) => l.id), ...Object.keys(gates)];
 // a later episode's report is judged by rules (ms_report2): only its seed carries the column

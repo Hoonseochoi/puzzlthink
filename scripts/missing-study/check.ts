@@ -156,7 +156,10 @@ for (const x of extraCards) cards.set(x.id, x);
   const proofMemo = EPISODE.clues.find((x) => x.id === 'proof')!.lines![0].match(/"(.+)"/)?.[1] ?? '';
   ok(!!proofMemo && desk.includes(proofMemo), "the desk shows the proof card's memo word for word");
   ok(SECRET.reveals.proof99.clues?.[0]?.title === `${SECRET.answers.proof99[0].slice(0, 2)}:${SECRET.answers.proof99[0].slice(2)}`, "page 99's card is titled with its answer (the desk shows it once solved)");
-  ok(EPISODE.locks.filter((l) => l.freeHints).map((l) => `${l.id}:${l.freeHints}`).join() === 'door:1', 'only the door gives a free hint (tier ①)');
+  // the first wall (the door), the book safe that stops a third of runs, the 유서 감정 and the 결정적 증거 step give
+  // tier ① for free; nothing gives more than one free tier
+  ok(EPISODE.locks.filter((l) => l.freeHints).map((l) => `${l.id}:${l.freeHints}`).join() === 'door:1,lockbox:1,forgery:1', 'free hint ① only on the door, the book safe and the 유서 감정');
+  ok(JSON.stringify(EPISODE.hintFree ?? {}) === '{"decisive":1}', 'of the hint-only rows, only 결정적 증거 has a free ①');
   const letterCard = EPISODE.clues.find((x) => x.id === 'letter')!;
   ok(EPISODE.letter.body.every((l) => letterCard.lines?.includes(l)), 'the letter card carries the whole letter (the cipher can be read from it)');
   const acro = EPISODE.letter.body.map((l) => l[0]).join('');
@@ -315,6 +318,16 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(SECRET.watch.every((w) => w.show.lines.length > 0 && w.show.late.length > 0), 'every move says what is left when caught late');
   ok(SECRET.watch.every((w) => [...Object.values(SECRET.evidence.nature).flat(), ...Object.values(SECRET.evidence).filter(Array.isArray).flat()].includes(w.card.id) || w.kind === 'text'), 'every timed move gives evidence the report accepts');
   ok(SECRET.hints.testimony?.length === 3, 'statements have three hint tiers');
+}
+// 10b. What the server tells after a step, never before it (polish 12/02)
+{
+  const reading = SECRET.reveals.album.explain ?? '';
+  ok(reading.replace(/\D/g, '').includes(SECRET.answers.album[0]), "the album's reading line (sent once it is open) reads the picture as its code");
+  const pages = SECRET.endings.true.explain ?? [];
+  ok(pages.length >= 6 && pages.every((p) => p.title && p.lines.length >= 2 && p.lines.every((l) => l.length <= 220)), 'the TRUE END has a 사건 해설 of six pages or more, short lines');
+  ok(Object.entries(SECRET.endings).every(([id, e]) => id === 'true' || !e.explain), 'only the TRUE END carries the 사건 해설 (a wrong report never shows the solution)');
+  const given = EPISODE.characters.filter((c) => c.suspect).map((c) => c.name.replace(/\s*씨$/, '').slice(-2));
+  ok(given.every((n) => pages.some((p) => p.lines.some((l) => l.includes(n)))), 'the 사건 해설 speaks of every suspect');
 }
 // 11. The public files hold no answer (the repo is public)
 {

@@ -222,6 +222,9 @@ export type Reveal = {
   scraps?: Scrap[];
   /** A line shown with the unlock animation. */
   toast?: string;
+  /** EP.1: once solved, one line on how the puzzle read as its code (the hidden album's picture). Sent with the reveal
+   *  only, so it is never public. */
+  explain?: string;
   /** EP.2: opening this lock starts an act (its number and title, sent only now). */
   act?: Act;
   /** EP.2's 시간 보정 rows (minutes from midnight; past 24:00 for after midnight): the machine's records and what a
@@ -358,6 +361,8 @@ export type EpisodeBase = {
   /** Public cards: found by looking around once the first lock ('door') is open. */
   clues: Clue[];
   startTokens: number;
+  /** Free first tiers of the hint-only rows (EP.1's 결정적 증거); a lock's own are on its LockSpec (freeHints). */
+  hintFree?: Partial<Record<string, number>>;
 };
 
 export type Episode = EpisodeBase & {

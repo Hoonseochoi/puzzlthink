@@ -15,22 +15,21 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import GameBackLink from '@/components/ui/GameBackLink';
 import { useWallet, walletChanged } from '@/lib/pieceWallet';
-import type { CharId, Clue, HintTarget, LockId, ReportField, WatchView, ZoomId } from '@/lib/missingStudy/types';
-import { EPISODE, LOCK } from '@/lib/missingStudy/episode1';
-import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msEvent, msFound, msHint, msPeek, msPing, msPresent, msPicks, msReport, msSkip, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
+import type { CharId, Clue, HintTarget, LockId, ReportField, Reveal, WatchView, ZoomId } from '@/lib/missingStudy/types';
+import { DECISIVE, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
+import { type LocalSave, type MsState, clock, emptySave, loadSave, msCombine, msEvent, msFound, msHint, msPeek, msPing, msPresent, msPicks, msRedo, msReport, msSkip, msStart, msState, msTry, writeSave } from '@/lib/missingStudy/client';
 import { isMuted, play, setMuted, buzz } from '@/lib/missingStudy/sfx';
 import { StudyScene, Zoom } from './Study';
 import { PhoneScreen, type AppId, type PhoneCtx } from './Phone';
 import { CodeLock, type LockFeedback } from './Locks';
 import { RecordsIcon, RecordsSheet } from './Records';
 import { type CombineOutcome, ClueViewer, DeductionCutIn, ForgeryPanel, MomentCutIn, DoorScene, EndingPlayer, HintSheet, Intro, Magnifiers, NewClueToast, Notebook, RankingSheet, Report, ResultCard } from './Panels';
+import { CaseExplain } from './Explain';
 import { MS_CSS } from './motion';
 import { Interrogation, type PresentOutcome } from './Interrogation';
 import { WatchMoment } from './Watch';
 
-type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'result';
-/** The 결정적 증거 deduction (its id only: the card itself comes from the server). */
-const DECISIVE = 'd-ghostwriter';
+type Tab = 'study' | 'phone' | 'notebook' | 'report' | 'ending' | 'explain' | 'result';
 type Layer = 'zoom' | 'clue' | 'hint' | 'app' | 'menu' | 'ranking' | 'report' | 'talk';
 const PUZZLE_KEYS = ['puzzlthink:missing-study:nono', 'puzzlthink:missing-study:vault', 'puzzlthink:missing-study:seadoor', 'puzzlthink:missing-study:stars'];
 
@@ -39,6 +38,20 @@ const extraCards = (s: MsState | null | undefined): Clue[] => [
   ...(s?.statements ?? []).flatMap((x) => x.lines.flatMap((l) => (l.gives ? [l.gives] : []))),
   ...(s?.watch ?? []).flatMap((w) => (w.card ? [w.card] : [])),
 ];
+/** Cards a solved lock hands over the moment it opens, with no screen of their own to collect them later: its grants
+ *  and the cards no `clue` inside its reveal points at (the laptop's search history, the 유서 감정 card…). A phone
+ *  screen's cards are not here: they come into the notebook when the screen is shown. */
+function atOnceIds(r: Reveal | undefined): string[] {
+  if (!r) return [];
+  const shown = new Set<string>();
+  const walk = (o: unknown) => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) { o.forEach(walk); return; }
+    for (const [k, v] of Object.entries(o)) { if (k === 'clue' && typeof v === 'string') shown.add(v); else if (k !== 'clues') walk(v); }
+  };
+  walk(r);
+  return [...(r.grant ?? []), ...(r.clues ?? []).map((c) => c.id).filter((id) => !shown.has(id))];
+}
 /** The story's clock (11/16, minutes from midnight): it moves with the investigation, from 16:42 (the phone's time
  *  when the player arrives) to 23:40 at most, so the 05:12 high tide always stays ahead. Never a fail. */
 const START_MIN = 16 * 60 + 42, TIDE_MIN = 24 * 60 + 5 * 60 + 12, MAX_STEP = 23 * 60 + 40 - START_MIN;
@@ -80,6 +93,8 @@ export default function MissingStudyGame() {
   // 증거 수사 건너뛰기: open on a member's fresh replay (the server decides), and the confirm sheet
   const [skipRun, setSkipRun] = useState<string | null>(null); // the run the server said may skip
   const [confirmSkip, setConfirmSkip] = useState(false);
+  const [confirmRedo, setConfirmRedo] = useState(false); // 수사만 다시, from the result card
+  const [doorNudge, setDoorNudge] = useState(false); // a few seconds at the study door: point at the envelope
   // the 신고 screen's choices per field (ms_picks), fetched each time the report opens
   const [picks, setPicks] = useState<Partial<Record<ReportField, string[]>> | null>(null);
   const [talk, setTalk] = useState<CharId | null>(null); // the 진술 screen open for this suspect
@@ -107,14 +122,19 @@ export default function MissingStudyGame() {
     // The notebook is kept in this browser. Deductions always come back from the server. When this browser has no
     // notebook for the run (another device, another browser, storage cleared), the cards the server knows of come back
     // too: bonus cards found and every card the opened locks hold. Study cards are not on the server: look again.
+    // A notebook that is there still takes back what was handed over at once but never landed in it (a lock opened on
+    // another device, a tab closed right after a code): those cards have no screen to be collected from again, and
+    // without them a solved 유서 감정 left the 필적 combinations out of reach for good.
     setSave((p) => {
       const revealed = [...Object.values(s.reveals ?? {}).flatMap((r) => [...(r?.grant ?? []), ...(r?.clues ?? []).map((c) => c.id)]), ...extraCards(s).map((c) => c.id)];
       const lost = p.run !== s.run || (revealed.length > 0 && !revealed.some((id) => p.clues.includes(id)));
-      const known = [...(lost ? [...(s.found ?? []), ...revealed] : []), ...(s.deductions ?? []).map((c) => c.id)];
+      const handed = [...Object.values(s.reveals ?? {}).flatMap(atOnceIds), ...extraCards(s).map((c) => c.id)];
+      const known = [...(lost ? [...(s.found ?? []), ...revealed] : handed), ...(s.deductions ?? []).map((c) => c.id)];
       const add = known.filter((id, i) => !p.clues.includes(id) && known.indexOf(id) === i);
       // the opening letter is the first card of any run past the door (it is not on the server)
       const letter = lost && s.solved.includes('door') && !p.clues.includes('letter');
-      return p.run === s.run && !add.length && !letter ? p : { ...p, run: s.run, letter: p.letter || letter, clues: [...(letter ? ['letter'] : []), ...p.clues, ...add] };
+      return p.run === s.run && !add.length && !letter ? p : { ...p, run: s.run, letter: p.letter || letter, clues: [...(letter ? ['letter'] : []), ...p.clues, ...add],
+        fresh: lost ? p.fresh : [...p.fresh, ...add.filter((id) => !p.fresh.includes(id))] };
     });
   }, [setSave]);
   useEffect(() => {
@@ -294,8 +314,12 @@ export default function MissingStudyGame() {
       window.setTimeout(() => { toast({ text: `${data.reveal?.toast ?? `${LOCK[lock].title} 열림`} · 돋보기 +1` }); play('token'); }, 500);
       if (data.reveal?.grant?.length) window.setTimeout(() => collect(data.reveal!.grant!), 1300);
       // side puzzles in the study and the 유서 감정 hand their card over at once (the phone's apps collect when a screen is shown)
-      if (lock === 'laptop' || lock === 'proof99' || lock === 'forgery' || lock === 'floor') pending.current.push(...(data.reveal?.clues ?? []).map((c) => c.id));
+      const grants = new Set(data.reveal?.grant ?? []);
+      pending.current.push(...atOnceIds(data.reveal).filter((id) => !grants.has(id)));
       if (lock === 'lockbox') window.setTimeout(() => { closeLayer('zoom'); setTab('phone'); }, 1500);
+    } else {
+      // already open (another device or tab): still hand over what this notebook may be missing
+      pending.current.push(...atOnceIds(data.reveal));
     }
     return 'open';
   }, [st, toast, collect, closeLayer, setTab]);
@@ -450,6 +474,17 @@ export default function MissingStudyGame() {
     void msPicks(st.run).then(({ data }) => { if (alive) setPicks(data?.ok && data.picks ? data.picks : null); });
     return () => { alive = false; };
   }, [tab, st?.run, st?.deductions.length, st?.solved.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // 수사만 다시: the finished run goes on as a new run with everything it had (server: ms_redo); this notebook stays as it is
+  const redo = async () => {
+    setConfirmRedo(false);
+    if (!st) return;
+    const { data } = await msRedo(st.run);
+    if (!data?.ok || !data.state) { toast({ text: data?.error === 'used' ? '이 판은 이미 이어서 수사했어요' : '이어서 수사하지 못했어요. 다시 눌러 주세요.' }); return; }
+    const s = data.state;
+    setSave((p) => ({ ...p, run: s.run }));
+    setClockMs(s.active_ms + s.penalty_ms); take(s); setTab('notebook'); setAppState(null); play('whoosh');
+    window.setTimeout(() => toast({ text: '수사를 이어 가요 · 증거를 다시 맞춰 신고하세요' }), 400);
+  };
   const restart = async () => {
     setConfirmRestart(false); closeLayer('menu');
     const { data } = await msStart(EPISODE.id, true);
@@ -461,6 +496,13 @@ export default function MissingStudyGame() {
 
   // ── Where the player is and what to do next ────────────────────────────────────────────────────────────────
   const stage: 'loading' | 'intro' | 'door' | 'play' = !st ? 'loading' : !save.letter && !solved.has('door') ? 'intro' : !solved.has('door') ? 'door' : 'play';
+  // At the door, the first thing to do shows within seconds: the envelope glows and a line says to look at it (most who
+  // left the game never got past this screen, and they left within the first minute)
+  useEffect(() => {
+    if (stage !== 'door') return;
+    const t = window.setTimeout(() => setDoorNudge(true), 4000);
+    return () => window.clearTimeout(t);
+  }, [stage]);
   const phoneLocks: LockId[] = ['album', 'vault', 'parking', 'map', 'scrap'];
   const goal = (() => {
     if (!st) return '';
@@ -477,8 +519,9 @@ export default function MissingStudyGame() {
   // The clock on screen: the server's active time + penalties, ticking locally between syncs; never runs backwards.
   const elapsed = st?.finished ? (st.result?.time_ms ?? clockMs) : Math.max(clockMs, st ? st.active_ms + st.penalty_ms : 0);
 
+  const held = useMemo(() => new Set(save.clues), [save.clues]);
   const phoneCtx: PhoneCtx | null = st?.reveals.phone?.phone ? {
-    phone: st.reveals.phone.phone, reveals: st.reveals, solved, wrongs: st.wrongs, collect, tryLock, hint: (t) => openHint(t),
+    phone: st.reveals.phone.phone, reveals: st.reveals, solved, wrongs: st.wrongs, collect, tryLock, hint: (t) => openHint(t), held,
   } : null;
 
   const openZoom = (id: ZoomId, origin: string) => {
@@ -505,7 +548,7 @@ export default function MissingStudyGame() {
     <div className="ms-root fixed inset-0 z-[70] flex break-keep flex-col overflow-hidden bg-[#1a1410] text-[#f3e7d0]" style={{ backgroundImage: 'radial-gradient(120% 70% at 50% 0%, #3a2a1c 0%, #1a1410 60%)' }}>
       <style>{MS_CSS}</style>
       {/* top bar: back · title + goal · magnifiers · clock · menu */}
-      {tab !== 'ending' && <header className="relative z-20 flex shrink-0 items-center gap-2 px-2 pb-1.5 pt-[max(env(safe-area-inset-top),8px)]">
+      {tab !== 'ending' && tab !== 'explain' && <header className="relative z-20 flex shrink-0 items-center gap-2 px-2 pb-1.5 pt-[max(env(safe-area-inset-top),8px)]">
         <GameBackLink href="/missing-study" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/8 text-[#f3e7d0]/80 active:scale-95"><ArrowLeft size={20} /></GameBackLink>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10.5px] font-black tracking-[0.18em] text-[#e0a43a]">사라진 퍼즐 작가의 서재</p>
@@ -527,8 +570,9 @@ export default function MissingStudyGame() {
           : stage === 'loading' ? <Center><p className="ms-blink text-[13px] font-bold text-[#f3e7d0]/60">서재 불을 켜는 중…</p></Center>
           : stage === 'intro' ? <Intro onDone={() => { collect(['letter']); setSave((p) => ({ ...p, letter: true })); play('whoosh'); }} />
           : stage === 'door' ? <DoorScene>
+              {/* the envelope first: it holds the way in, the keypad comes after */}
+              <DoorEnvelope nudge={(doorNudge && stage === 'door') || idleLong || (st?.wrongs.door ?? 0) >= 2} onOpen={() => { setClueOpen('letter'); openLayer('clue'); play('flip'); }} onHint={() => openHint('door')} />
               <CodeLock spec={LOCK.door} wrongs={st?.wrongs.door ?? 0} onSubmit={(c) => tryLock('door', c)} />
-              <DoorEnvelope nudge={idleLong || (st?.wrongs.door ?? 0) >= 2} onOpen={() => { setClueOpen('letter'); openLayer('clue'); play('flip'); }} onHint={() => openHint('door')} />
               {canSkip && <SkipButton onClick={() => setConfirmSkip(true)} />}
             </DoorScene>
           : view === 'study' ? <div className="flex h-full flex-col items-center justify-center px-2 pb-[84px]">
@@ -543,9 +587,12 @@ export default function MissingStudyGame() {
           : view === 'notebook' ? <Notebook clues={clues} fresh={save.fresh} pins={save.pins} sealed={st?.sealed} combinable={st?.combinable} onCombine={combine} statements={st?.statements} heard={save.heard} onTalk={(who) => { setTalk(who); openLayer('talk'); play('open'); markHeard(who); }}
               peek={st ? { ids: peeks, all: st.finished, tokens: st.tokens, member: !!user && st.member, pieces: wallet?.pieces ?? null, buy: buyPeek } : undefined} onOpen={(id) => { setClueOpen(id); openLayer('clue'); play('flip'); setSave((p) => ({ ...p, fresh: p.fresh.filter((x) => x !== id) })); }}
               canReport={solved.has('phone') && !st?.finished} onReport={() => goTab('report')} />
-          : tab === 'report' ? <Report clues={clues} picks={picks} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
-          : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab('result'); play('unlock'); }} />
-          : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} skipped={!!save.skipped && save.run === st.run} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }} />
+          : tab === 'report' ? <Report clues={clues} picks={picks} decisive={DECISIVE} draft={save.draft ?? {}} setDraft={(d) => setSave((p) => ({ ...p, draft: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => closeLayer('report')} onHint={() => openHint('report')} />
+          : tab === 'ending' && st?.result ? <EndingPlayer result={st.result} onDone={() => { setTab(st.result?.script.explain?.length ? 'explain' : 'result'); play('unlock'); }} />
+          : tab === 'explain' && st?.result?.script.explain?.length ? <CaseExplain pages={st.result.script.explain} onDone={() => { setTab('result'); play('unlock'); }} />
+          : tab === 'result' && st?.result ? <ResultCard result={st.result} member={!!st.member} skipped={!!save.skipped && save.run === st.run} onReplay={() => setConfirmRestart(true)} onRanking={() => { setRanking(true); openLayer('ranking'); }}
+              onRedo={user && st.member && st.result.ending !== 'true' ? () => setConfirmRedo(true) : undefined}
+              onExplain={st.result.script.explain?.length ? () => setTab('explain') : undefined} />
           : null}
       </main>
 
@@ -601,6 +648,15 @@ export default function MissingStudyGame() {
           <p className="mt-2 rounded-xl bg-[#d0473f]/20 py-2 text-[14px] font-black text-[#ff9a8a]">+30분이 추가됩니다</p>
           <p className="mt-2 break-keep text-[11.5px] font-bold text-[#f3e7d0]/45">재도전 기록으로 남고, 등급은 B까지예요. 되돌릴 수 없어요.</p>
           <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmSkip(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={() => { void skip(); }} className="flex-1 rounded-2xl bg-[#d0473f] py-3 font-black text-white">건너뛰기</button></div>
+        </div>
+      </div>}
+      {confirmRedo && <div className="fixed inset-0 z-[99] flex items-center justify-center bg-black/75 p-6" onClick={() => setConfirmRedo(false)}>
+        <div role="dialog" aria-modal="true" className="w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+          <p className="text-[17px] font-black">수사만 다시 할까요?</p>
+          <p className="mt-1 break-keep text-[13px] font-bold leading-relaxed text-[#f3e7d0]/65">푼 잠금, 모은 단서, 추리와 진술은 그대로예요. 서재 문부터가 아니라 지금 수사에서 이어 가며, 증거를 다시 맞춰 신고할 수 있어요.</p>
+          <p className="mt-2 rounded-xl bg-[#d0473f]/20 py-2 text-[14px] font-black text-[#ff9a8a]">시간은 이어서 흐르고 +5분</p>
+          <p className="mt-2 break-keep text-[11.5px] font-bold text-[#f3e7d0]/45">새 판으로 기록돼요. 랭킹에는 처음 푼 기록만 남고, 추리 랭킹에서는 재도전으로 세요.</p>
+          <div className="mt-4 flex gap-2"><button type="button" onClick={() => setConfirmRedo(false)} className="flex-1 rounded-2xl bg-white/10 py-3 font-black">취소</button><button type="button" onClick={() => { void redo(); }} className="flex-1 rounded-2xl bg-[#e0a43a] py-3 font-black text-[#2b2118]">이어서 수사</button></div>
         </div>
       </div>}
       {talkSheet && <Interrogation sheet={talkSheet} cards={clues} onPresent={present} onClose={closeTalk} onOpenCard={openFromTalk} />}
@@ -667,12 +723,12 @@ function TideStrip({ now }: { now: number }) {
   );
 }
 
-/** The envelope in the reader's hand at the study door. Its postmark is the way in; after a while (or two wrong
- *  codes) it glows and a soft tip says to look at it again. The first hint for the door is free. */
+/** The envelope in the reader's hand at the study door. Its postmark is the way in; a few seconds in (or after two
+ *  wrong codes) it glows and a soft tip says to look at it. The first hint for the door is free. */
 function DoorEnvelope({ nudge, onOpen, onHint }: { nudge: boolean; onOpen: () => void; onHint: () => void }) {
   return (
     <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
-      {nudge && <p className="ms-fade-up rounded-full bg-[#f9f2e4] px-4 py-1.5 text-[12.5px] font-black text-[#2b2118] shadow-lg ring-2 ring-[#e0a43a]">봉투를 다시 살펴보세요</p>}
+      {nudge && <p className="ms-fade-up rounded-full bg-[#f9f2e4] px-4 py-1.5 text-center text-[12.5px] font-black text-[#2b2118] shadow-lg ring-2 ring-[#e0a43a]">문 번호는 받은 편지에 있어요 · 봉투를 눌러 보세요</p>}
       <div className="flex w-full items-stretch gap-2">
         <button type="button" onClick={onOpen} aria-label="받은 편지와 봉투 보기" className={`ms-press relative flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-[#efe2c6] px-3 py-2.5 text-left text-[#5a4030] shadow-[0_8px_20px_rgba(0,0,0,.4)] ${nudge ? 'ms-hot-glow' : ''}`}>
           <span className="min-w-0 flex-1"><b className="block font-serif text-[13.5px]">오래된 독자님께</b><span className="text-[11px] font-bold text-[#7a6a54]">보낸 사람 · 윤도하 · 눌러서 보기</span></span>

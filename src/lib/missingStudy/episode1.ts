@@ -18,6 +18,8 @@ export const EPISODE: Episode = {
   id: EPISODE_ID,
   title: '사라진 퍼즐 작가의 서재',
   startTokens: 2,
+  // the 결정적 증거 row's first hint is free, like the locks above with freeHints
+  hintFree: { decisive: 1 },
   characters: [
     { id: 'doha', name: '윤도하', role: '퍼즐 작가', age: 68, color: '#e0a43a', suspect: false, blurb: '『마지막 퍼즐』 출간 사흘 전에 사라졌다. 뭐든 적어 두는 사람.' },
     { id: 'yunhee', name: '한윤희', role: '작가의 아내 (작고)', color: '#4aa3c8', suspect: false, blurb: '3년 전 해송리 바다에서 세상을 떠났다. 바다와 고래 이야기를 좋아했다.' },
@@ -48,7 +50,7 @@ export const EPISODE: Episode = {
   ],
   locks: [
     { id: 'door', kind: 'digits', length: 4, title: '서재 문', prompt: '번호 자물쇠 · 네 자리', requires: [], freeHints: 1 },
-    { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '작은 금고 · 네 자리', requires: ['door'] },
+    { id: 'lockbox', kind: 'digits', length: 4, title: '책 속 금고', prompt: '작은 금고 · 네 자리', requires: ['door'], freeHints: 1 },
     { id: 'phone', kind: 'slither', title: '휴대폰 잠금', prompt: '패턴을 그려 잠금을 푸세요', requires: ['lockbox'], puzzle: true },
     { id: 'map', kind: 'word', title: '지도 · 위치 기록', prompt: '보안 질문 · 우리가 결혼한 해', placeholder: '답', requires: ['phone'] },
     { id: 'parking', kind: 'digits', length: 4, title: '주차 · 로그인', prompt: '로그인 · 차량 번호 뒤 네 자리', requires: ['phone'] },
@@ -63,7 +65,7 @@ export const EPISODE: Episode = {
     // 바다문: a 비나이로 board on the sea house's door-lock app; filling it is the code.
     { id: 'seadoor', kind: 'binairo', title: '바다문', prompt: '흑백 타일을 다 채우면 열려요', requires: ['phone'], puzzle: true, optional: true },
     // 결정적 증거, step 1 (on the 유서 card once the phone is open). Step 2 is a deduction; the report's 범인 needs it.
-    { id: 'forgery', kind: 'word', title: '유서 감정', prompt: '작가라면 틀리지 않았을 두 낱말 · 유서에 적힌 그대로', placeholder: '두 낱말', requires: ['phone'] },
+    { id: 'forgery', kind: 'word', title: '유서 감정', prompt: '작가라면 틀리지 않았을 두 낱말 · 유서에 적힌 그대로', placeholder: '두 낱말', requires: ['phone'], freeHints: 1 },
   ],
   postcards: [
     { id: 'pc-haesong', scene: 'cliff', place: '해송리', date: '2023.11.02', stamp: '고래 스티커', clue: 'c-last-postcard',
@@ -247,6 +249,9 @@ export const EPISODE: Episode = {
     ],
   },
 };
+
+/** The 결정적 증거 deduction's id (the card itself, title and all, comes from the server once made). */
+export const DECISIVE = 'd-ghostwriter';
 
 export const LOCK = Object.fromEntries(EPISODE.locks.map((l) => [l.id, l])) as Record<string, Episode['locks'][number]>;
 export const CHAR = Object.fromEntries(EPISODE.characters.map((c) => [c.id, c])) as Record<string, Episode['characters'][number]>;
