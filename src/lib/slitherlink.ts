@@ -257,6 +257,32 @@ export function isSolved(p: Puzzle, marks: ArrayLike<number>) {
   return true;
 }
 
+/**
+ * Solved without knowing the answer: every number is met and the lines make one closed loop. A generated board has
+ * exactly one answer (generatePuzzle), so this is the same as isSolved; 대항전 boards reach the browser as numbers only.
+ */
+export function meetsClues(p: Pick<Puzzle, 'rows' | 'cols' | 'clues'>, marks: ArrayLike<number>) {
+  const g = geometry(p.rows, p.cols);
+  for (let c = 0; c < p.clues.length; c++) if (p.clues[c] >= 0 && cellCount(g, marks, c) !== p.clues[c]) return false;
+  let lines = 0, start = -1;
+  for (let e = 0; e < g.edgeCount; e++) if (marks[e] === 1) { lines++; if (start < 0) start = e; }
+  if (!lines) return false;
+  for (const at of g.dotEdges) {
+    let n = 0;
+    for (const e of at) if (marks[e] === 1) n++;
+    if (n !== 0 && n !== 2) return false;
+  }
+  // Every dot on a line has two: walk the loop from one line and count it.
+  const home = g.ends[start][0];
+  let prev = start, at = g.ends[start][1], walked = 1;
+  while (at !== home) {
+    const next = g.dotEdges[at].find((e) => e !== prev && marks[e] === 1)!;
+    const [a, b] = g.ends[next];
+    prev = next; at = a === at ? b : a; walked++;
+  }
+  return walked === lines;
+}
+
 /** The answer's edges in drawing order around the loop (for the give-up animation). */
 export function loopOrder(p: Puzzle): number[] {
   const g = geometry(p.rows, p.cols);

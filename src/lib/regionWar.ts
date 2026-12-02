@@ -1,7 +1,7 @@
 // 슬리더링크 「대항전」 (Region Clash; ids say region war): the client side of 20271217500000_slither_region_war.sql. The server decides every capture (rw_on_finish,
 // after the slither-finish Edge Function's replay); this file only reads the map and starts runs.
 import { getSupabase } from './supabase';
-import type { SlitherRun } from './slitherChallenge';
+import type { ReplayStep, SlitherRun } from './slitherChallenge';
 
 /**
  * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board; the board shows
@@ -59,7 +59,8 @@ export type RegionState = {
 export type CellLog = { at: string; kind: News['kind']; team: TeamId; prev_team: TeamId | null; name: string | null; ms: number; prev_ms: number | null; retry?: boolean };
 export type SeasonResult = { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; results: { team: TeamId; place: number; score: number; cells: number }[] | null; kings: { team: TeamId; name: string | null; n: number }[]; champs?: { place: number; name: string | null; n: number }[] };
 /** A started run: the board plus the cell it is for and the record to beat (null: an empty cell). */
-export type RegionRun = SlitherRun & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null; retry?: boolean };
+/** A 대항전 run: no seed (the board comes as numbers only, fetchRunBoard). */
+export type RegionRun = Omit<SlitherRun, 'seed'> & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null; retry?: boolean };
 /** What the server decided after a clear (rw_on_finish), inside the slither-finish answer as `region`. */
 export type RegionOutcome = {
   result: 'claim' | 'capture' | 'defend' | 'too_slow' | 'slower_own' | 'no_clear' | 'hint' | 'no_team' | 'season_over' | 'no_cell';
@@ -86,7 +87,14 @@ export const fetchGlance = () => call<Glance>('rw_glance');
 export const fetchHistory = (limit = 6) => call<SeasonResult[]>('rw_history', { p_limit: limit });
 export const setTeam = (team: TeamId) => call<{ team: TeamId; season: number }>('rw_set_team', { p_team: team });
 export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: idx });
-/** My unfinished run of this season (paused or not), to carry on. */
+/** Leaving a run's board for this long or more voids it (rw_away, slither-finish). The clock does not stop meanwhile. */
+export const AWAY_LIMIT_MS = 5000;
+/**
+ * Back on the board after a leave (or carrying a run on from the map): `left` when it lasted AWAY_LIMIT_MS or more and the
+ * run is over, not counted; otherwise the run's state (moves saved at the leave, time so far).
+ */
+export const awayBack = (run: string) => call<{ ok: boolean; left: boolean; finished?: boolean; ms?: number; away_ms?: number; steps?: ReplayStep[]; elapsed?: number; dots?: number }>('rw_away', { p_run: run });
+/** My unfinished run of this season, to carry on. */
 export const fetchMyRun = () => call<(RegionRun & { elapsed: number; paused: boolean; moves: number }) | null>('rw_my_run');
 
 /**

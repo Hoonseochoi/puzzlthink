@@ -37,6 +37,19 @@ export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{
   const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps } });
   return { data: error ? null : (data as FinishResult), error: error ? error.message : null };
 }
+/**
+ * The board of my unfinished run as numbers only (`clues` row by row, -1 for none). 대항전 runs get no seed, so the answer
+ * never reaches the browser; the slither-finish Edge Function builds the board and sends this.
+ */
+export type RunBoard = { dots: number; clues: number[] };
+export async function fetchRunBoard(run: string): Promise<{ data: RunBoard | null; error: string | null }> {
+  const supabase = getSupabase();
+  if (!supabase) return { data: null, error: 'offline' };
+  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, board: true } });
+  const b = data as RunBoard | null;
+  const ok = !error && b && Number.isInteger(b.dots) && Array.isArray(b.clues) && b.clues.length === (b.dots - 1) ** 2;
+  return ok ? { data: b, error: null } : { data: null, error: error ? error.message : 'bad_board' };
+}
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type SavedRun = SlitherRun & { kind: 'new' | 'beat' | 'region'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
 // The signed-in token, kept at hand: leaving the page must send the pause at once, with no await before the request.
@@ -59,11 +72,13 @@ const KEEPALIVE_MAX = 60_000; // browsers cap a keepalive body at 64 KB
  * after a break looked like a long gap before the last move and was flagged (11/29). The normal request goes too (some
  * browsers refuse a keepalive request that needs a CORS preflight); slither_pause is idempotent, so two are harmless.
  * A save too big for keepalive stops the clock that way and leaves the moves to the normal request.
+ * `keepalive` false: the normal request only (the page stays open, and one request keeps the order with what follows).
+ * On a 대항전 run this reports a leave instead: the clock keeps running (rw_away).
  */
-export function pauseRun(run: string, steps: ReplayStep[] | null) {
+export function pauseRun(run: string, steps: ReplayStep[] | null, keepalive = true) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && key && token && typeof fetch === 'function') {
+  if (keepalive && url && key && token && typeof fetch === 'function') {
     const body = JSON.stringify({ p_run: run, p_steps: steps });
     const small = body.length <= KEEPALIVE_MAX;
     try {
