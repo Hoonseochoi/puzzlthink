@@ -45,6 +45,8 @@ export const EPISODE2: Episode2 = {
     { id: 'hall', name: '거실', floor: 1, act: 1, bg: 'hall', line: '높은 천장, 2층 난간이 내려다보이는 거실. 벽에 나무 보관함과 열쇠 걸이가 있다.',
       scene: [{ id: 'lockers', label: '나무 보관함', x: 37, y: 47, art: { pic: 'obj-locker' } }, { id: 'hooks', label: '열쇠 걸이', x: 54, y: 45, art: { pic: 'obj-keyrack' } }, { id: 'table', label: '거실 탁자', x: 38, y: 77, art: { pic: 'obj-coffee-table' } }],
       spots: [
+        // the chairman's note on the box says, picture by picture, whose compartment it is (read it before the lock)
+        { id: 'phonebox-note', label: '보관함 위 쪽지', lock: 'look-phonebox-note', at: 'lockers' },
         { id: 'phonebox', label: '휴대폰 보관함', lock: 'phonebox', at: 'lockers' },
         { id: 'hooks', label: '차 키 걸이', lock: 'look-hooks', at: 'hooks' },
         { id: 'timefix', label: '가정부의 시각 맞추기', lock: 'timefix', at: 'table', needs: ['d-fast-clock', 'garage-log'] },
@@ -151,11 +153,12 @@ export const EPISODE2: Episode2 = {
   starPattern: [2, 7, 6, 5, 4, 9],
   locks: [
     { id: 'door', kind: 'digits', length: 4, title: '현관 자물쇠', prompt: '퍼즐 자물쇠 · 네 자리', requires: [], freeHints: 1, wrongMs: 0 },
-    { id: 'phonebox', kind: 'owners', title: '휴대폰 보관함', prompt: '칸 그림을 보고 주인을 맞히세요', requires: ['door'], puzzle: true },
+    // owner's playtest 12/02: a wrong try costs 10 s (was 30) and says how many doors were right; hint ① is free
+    { id: 'phonebox', kind: 'owners', title: '휴대폰 보관함', prompt: '칸 그림을 보고 주인을 맞히세요', requires: ['door'], puzzle: true, wrongMs: 10000, freeHints: 1 },
     { id: 'son-phone', kind: 'pattern', title: '도련님 폰', prompt: '패턴을 그려 잠금을 푸세요', requires: ['phonebox'], puzzle: true },
     { id: 'skibag', kind: 'digits', length: 4, title: '스키 가방', prompt: '번호 자물쇠 · 네 자리 (월일)', requires: ['door'], wrongMs: 0, shape: 'mmdd' },
     { id: 'timefix', kind: 'timefix', title: '시간 보정', prompt: '가정부가 말한 시각을 기계 기록에 맞추세요', requires: ['d-fast-clock', 'garage-log'], puzzle: true },
-    ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-wound', 'look-family', 'look-coat', 'look-bin', 'look-garage'] as const)
+    ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-phonebox-note', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-wound', 'look-family', 'look-coat', 'look-bin', 'look-garage'] as const)
       .map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
     { id: 'look-clock-door', kind: 'look', title: '살펴보기', prompt: '', requires: ['look-clock'] },
     { id: 'look-knife', kind: 'look', title: '살펴보기', prompt: '', requires: ['wound'] },
@@ -216,7 +219,7 @@ export const EPISODE2: Episode2 = {
     { page: 1, title: '회장의 퍼즐 수첩', goal: '초대장과 함께 온 가죽 수첩. 이 집의 모든 퍼즐 규칙이 적혀 있다.', rules: ['쪽마다 퍼즐 한 가지: 목표 한 줄, 규칙, 자주 하는 실수.', '자물쇠·퍼즐 화면의 「규칙」 버튼은 그 쪽을 바로 편다.'], note: '내 퍼즐은 늘 답이 하나뿐이네.' },
     { page: 2, title: '수사의 기본', goal: '단서를 모아 정오 전에 신고한다.', rules: ['방에 들어가 살필 곳을 누르면 증거 카드가 나온다.', '카드 두 장을 조합 칸에 겹치면 추리 카드가 된다. 틀리면 10초.', '사람의 진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다.'], mistake: '조합은 두 장씩만. 이미 해 본 조합은 흐리게 보인다.' },
     { page: 3, title: '숫자 자물쇠', goal: '맞는 숫자를 넣는다.', rules: ['숫자는 늘 주변 물건 어딘가에 있다.', '틀려도 시간 벌칙은 없다. 같은 번호를 다시 넣으면 알려 준다.'], mistake: '날짜는 연도 4자리인지, 월일 4자리인지 칸 모양을 먼저 본다.', locks: ['door', 'skibag', 'kitchen-tablet', 'park-vanity', 'park-laptop'] },
-    { page: 4, title: '보관함 주인 맞히기', goal: '칸마다 주인을 찾는다.', rules: ['칸 문에 붙은 그림 = 주인의 물건.', '여섯 칸을 모두 고르면 열린다.'], locks: ['phonebox'] },
+    { page: 4, title: '보관함 주인 맞히기', goal: '칸마다 주인을 찾는다.', rules: ['칸 문에 붙은 그림 = 주인의 물건.', '보관함 위 회장의 쪽지가 그림마다 누구의 칸인지 알려 준다.', '여섯 칸을 모두 고르면 열린다. 틀리면 몇 칸이 맞았는지 알려 준다.'], mistake: '쪽지를 읽지 않고 찍기.', locks: ['phonebox'] },
     { page: 5, title: '패턴 잠금', goal: '점을 이어 그어 휴대폰을 연다.', rules: ['힌트 그림을 그대로 따라 긋는다.', '두 점 사이의 점은 지나가며 저절로 이어진다.'], mistake: '시작점: 작은 점에서 시작해 작은 원에서 끝난다.', locks: ['son-phone'] },
     { page: 6, title: '시간 보정', goal: '사람이 말한 시각을 실제 시각에 맞춘다.', rules: ['진술 줄을 밀어 기계 기록과 겹치게 한다.', '딱 맞으면 진술들이 기록 위에 잠긴다.'], mistake: '기계 기록(차고 문 같은 것)은 틀리지 않는다. 틀린 건 사람의 시계다.', locks: ['timefix'] },
     { page: 7, title: '재조사', goal: '새 카드를 갖고 같은 물건을 다시 본다.', rules: ['아는 것이 늘면 같은 물건도 달라 보인다.', '반짝이는 테두리 = 다시 볼 것이 있다.'] },
