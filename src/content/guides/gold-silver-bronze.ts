@@ -101,6 +101,7 @@ const guide: GameGuide = {
             { title: '남은 무게', body: '상대의 남은 무게가 5g이라면 금은 많아야 1개예요(3g + 2g). 무게가 줄수록 숨길 곳이 사라져요.' },
           ] },
           { type: 'p', text: '게임 화면의 **추리 노트**는 이 계산을 대신 해 줘요. 다이한 판까지 모든 가능한 조합을 따져 상대에게 남았을 금·은·동의 최소~최대를 보여 줘요. 어려움 AI도 정확히 같은 정보로 계산해요.' },
+          { type: 'callout', tone: 'warn', title: '어려움에서는 직접 세요', text: '**AI 어려움** 대전에서는 상대의 남은 무게, 금·은·동 범위, 추리 노트를 가려요. 저울에 오른 무게와 쇼다운에서 공개된 알을 보고 직접 49g에서 빼 나가야 해요. 로그인한 회원은 **현자의 징표·피스 2개**(징표가 먼저 빠져요)로 그 판이 끝날 때까지 열 수 있어요. 연 판은 아이템 판이라 어려움 인증서·피스 획득·명예의 전당 승수에 들어가지 않아요. 보통, 튜토리얼, 친구 방·오픈 대전, 한 기기 모드는 그대로 다 보여요.' },
         ],
       },
       {
@@ -114,7 +115,7 @@ const guide: GameGuide = {
             { title: '반대로 지키기', body: '칩이 뒤처져 있다면 남은 무게가 10g 아래로 내려가지 않게 아껴 쓰세요. 상대가 선일 때 12g을 올리면 남은 무게가 9g 이하인 사람은 범위(10~14g)를 못 맞춰요.' },
             { title: '선의 3g 규칙', body: '라운드가 시작될 때 선의 남은 무게가 3g 미만이어도 끝나요. 앞서 있는 사람이 일부러 무게를 다 써서 게임을 빨리 끝내는 길도 있어요.' },
           ] },
-          { type: 'callout', tone: 'warn', title: '화면이 먼저 알려 줘요', text: '내가 선이고 칩이 가장 많을 때 킬 웨이트가 가능하면 바둑알을 고르는 화면에 "킬 웨이트: ○g 이상" 안내가 떠요.' },
+          { type: 'callout', tone: 'warn', title: '화면이 먼저 알려 줘요', text: '내가 선이고 칩이 가장 많을 때 킬 웨이트가 가능하면 바둑알을 고르는 화면에 "킬 웨이트: ○g 이상" 안내가 떠요. 어려움에서는 상대 카운팅을 가리는 동안 이 안내도 나오지 않아요.' },
         ],
       },
       {
@@ -141,7 +142,7 @@ const guide: GameGuide = {
         title: '모드와 친구 방',
         blocks: [
           { type: 'list', items: [
-            '**AI 1:1**: 어려움·보통. 어려움 AI를 아이템 없이 혼자 이기면 어려움 클리어 인증서를 받고, 이번 주 피스 경쟁전에 피스가 쌓여요.',
+            '**AI 1:1**: 어려움·보통. 어려움에서는 상대 카운팅(남은 무게·금은동 범위·추리 노트)이 가려지고, 징표·피스 2개로 그 판 동안 열 수 있어요. 어려움 AI를 카운팅을 열지 않고 혼자 이기면 어려움 클리어 인증서를 받고, 이번 주 피스 경쟁전에 피스가 쌓여요.',
             '**3인전**: 방송 파이널처럼 AI 어려움 2명과. 1위만 승리로 기록돼요.',
             '**튜토리얼**: 코치 추추가 선으로 5g을 올리고, 직접 골라 걸어 보며 쇼다운까지 한 판 해 봐요.',
             '**친구 방·오픈 대전**: 링크나 4자리 코드로, 또는 오픈 대전에서 처음 만난 사람과 2~4명. 내 주머니와 저울 위 알은 **서버에만** 있고, 방장을 포함해 다른 사람에게는 무게만 가요. 알은 쇼다운에서 주인이 직접 공개할 때만 보이고, 다이한 알은 끝까지 아무도 몰라요. 한 차례는 30초: 시간을 넘기면 서버가 가장 가벼운 알을 대신 올리고, 베팅은 스테이(따라갈 칩이 있으면 다이)로 처리돼요. AI 자리는 없어요(AI의 알이 방장 화면에 남기 때문이에요).',
@@ -155,6 +156,7 @@ const guide: GameGuide = {
       { q: '금·은·동 바둑알은 몇 개씩 있나요?', a: '각자 금 3개(3g), 은 10개(2g), 동 20개(1g)로 모두 49g이에요. 칩은 40개로 시작하고 기본 베팅은 3칩이에요.' },
       { q: '무게가 무거운 쪽이 이기나요?', a: '아니요. 무게는 상관없고 금 개수, 같으면 은 개수, 같으면 동 개수로 정해요. 금 1개(3g)가 은 4개·동 2개(10g)를 이겨요.' },
       { q: '킬 웨이트가 뭔가요?', a: '선이 올린 무게의 −2g조차 만들 수 없는 사람이 있으면 그 자리에서 게임이 끝나는 규칙을 이용하는 수예요. 칩이 앞설 때 상대의 남은 무게 + 3g 이상을 올리면 게임을 끝낼 수 있어요.' },
+      { q: '어려움에서 상대의 남은 무게가 안 보여요.', a: 'AI 어려움에서는 상대의 남은 무게, 금·은·동 범위, 추리 노트를 일부러 가려요. 저울에 오른 무게로 직접 세 보세요. 로그인했다면 현자의 징표·피스 2개로 그 판이 끝날 때까지 열 수 있지만, 연 판은 어려움 인증서·피스·명예의 전당 승수에 들어가지 않아요.' },
       { q: '다이하면 내 바둑알은 어떻게 되나요?', a: '공개되지 않은 채 사라져요. 판돈은 잃지만 무엇을 올렸는지 숨길 수 있어서, 상대의 카운팅을 흐리는 데 쓰여요.' },
       { q: '방송 규칙과 다른 점이 있나요?', a: '더 타임 호텔 파이널의 3인 규칙(칩 40개, 남은 알 환산 없음)을 따르고, 선은 3g 이상 올려야 하며, 베팅은 힛 +3·+6·올인(라운드당 2회)·스테이·다이로 단순하게 했어요. 무승부 판돈은 다음 라운드로 넘어가요.' },
       { q: '친구와 할 수 있나요?', a: '네. 친구 방을 만들어 링크나 4자리 코드를 보내거나 오픈 대전에서 2~4명이 함께 할 수 있어요. 알은 서버가 지켜서 누구의 화면에도 남의 알이 가지 않아요. 폰 하나로 돌려 하는 한 기기 모드도 있어요.' },
@@ -245,6 +247,7 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: 'Everyone’s **remaining weight is public**: 49 g minus what they have put on the scale. Shown hands give the colours; folded rounds only the weight.' },
           { type: 'p', text: 'The in-game **notes** do this for you: every way the folded rounds could have been made up, giving the least and most gold, silver and bronze each opponent can still hold. The hard AI counts from exactly the same information.' },
+          { type: 'callout', tone: 'warn', title: 'On Hard, count it yourself', text: 'Against the **Hard AI** the opponents’ weight left, their gold/silver/bronze ranges and the notes are covered: count down from 49 g with the weights on the scale and the hands shown at showdowns. Signed in, you can open them until the match ends for **2 Sage’s Tokens or pieces** (tokens go first). That match then earns no Hard certificate, no pieces and no Hall of Fame win. Normal, the tutorial, friend rooms, open matches and one phone show everything as before.' },
         ],
       },
       {
@@ -253,7 +256,7 @@ const guide: GameGuide = {
         title: 'Kill weight — ending the game while ahead',
         blocks: [
           { type: 'p', text: 'If some follower cannot make even the opener’s weight − 2 g, the game ends on the spot. So when you are ahead on chips and open, put their remaining weight + 3 g or more (up to 12 g) and the game closes. Behind? Keep at least 10 g so a 12 g opening cannot end it.' },
-          { type: 'callout', tone: 'warn', title: 'The screen tells you', text: 'When you open with the most chips and kill weight is possible, the stone picker shows “Kill weight: put ○ g or more”.' },
+          { type: 'callout', tone: 'warn', title: 'The screen tells you', text: 'When you open with the most chips and kill weight is possible, the stone picker shows “Kill weight: put ○ g or more”. On Hard it stays quiet while the opponents’ counting is covered.' },
         ],
       },
       {
@@ -279,7 +282,7 @@ const guide: GameGuide = {
         title: 'Modes and friend rooms',
         blocks: [
           { type: 'list', items: [
-            '**AI 1:1**: hard or normal. A win against the hard AI without items earns the hard-clear certificate and this week’s pieces.',
+            '**AI 1:1**: hard or normal. On Hard the opponents’ counting (weight left, ranges, notes) is covered; 2 tokens or pieces open it for that match. A win against the hard AI without opening it earns the hard-clear certificate and this week’s pieces.',
             '**Three players**: two hard AIs, like the final. Only first place counts as a win.',
             '**Tutorial**: coach Chuchu opens 5 g; you place, bet and see the showdown.',
             '**Friend rooms and open matches**: 2–4 people by link, code or open match. Your pouch and hand live **on the server only**; everyone else, the host included, gets the weight. A hand is seen only when its owner shows it at a showdown, and a folded hand stays secret. 30 seconds a move: run out and the server puts your lightest legal hand, and a bet becomes a stay (a die when there is something to call). No AI seats (their stones would sit on the host’s screen).',
@@ -293,6 +296,7 @@ const guide: GameGuide = {
       { q: 'How many stones does each player have?', a: 'Three gold (3 g), ten silver (2 g) and twenty bronze (1 g): 49 g. Everyone starts with 40 chips and antes 3.' },
       { q: 'Does the heavier hand win?', a: 'No. Gold count decides, then silver, then bronze. One gold (3 g) beats four silver and two bronze (10 g).' },
       { q: 'What is kill weight?', a: 'Opening with a weight some follower cannot reach even at −2 g, which ends the game at once. Ahead on chips, open with their remaining weight + 3 g or more.' },
+      { q: 'Why can’t I see the opponents’ weight left on Hard?', a: 'Against the Hard AI the opponents’ weight left, their gold/silver/bronze ranges and the notes are covered on purpose: count from the scale. Signed in, you can open them until the match ends for 2 Sage’s Tokens or pieces, but that match earns no Hard certificate, pieces or Hall of Fame win.' },
       { q: 'Can I play with friends?', a: 'Yes: a friend room by link or code, or an open match, for 2–4 people. The server keeps the stones, so nobody’s screen ever gets another player’s. There is a one-phone mode too.' },
     ],
     cta: { title: 'The weighing room is open', body: 'Start 1:1 against the hard AI, or take the tutorial round with coach Chuchu first.', button: 'Play Gold Silver Bronze' },

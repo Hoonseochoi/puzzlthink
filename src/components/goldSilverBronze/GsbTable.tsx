@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Eye, EyeOff, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { personaName } from '@/lib/aiPersona';
 import { type GameState, type Stones, ZERO, actor, alive, canForm, legalBet, publicRemaining, weightOf } from '@/lib/goldSilverBronze';
 import { type GsbRoom, type GsbRoomAction, GSB_WARN_SEC } from '@/lib/goldSilverBronzeRoom';
@@ -11,6 +11,7 @@ import type { GsbCopy } from './copy';
 import { GsbChip } from './GsbArt';
 import GsbScale, { type PanSide, stoneList, useCountUp } from './GsbScale';
 import { BetPad, Burst, FlyingChips, type Flight, MyStrip, NotesSheet, SeatCard, type SeatInfo, type SeatStatus, ShowdownPanel, StonePicker } from './GsbParts';
+import { type GsbPeek, GsbPeekPanel } from './GsbPeek';
 import { gsbTalk } from './talk';
 import { gsbSoundOn, playChips, playKill, playLid, playLose, playScale, playStone, playTick, playTurn, playWin, setGsbSound } from './sound';
 
@@ -47,10 +48,12 @@ function killWeightFor(g: GameState, me: number, inv: Stones) {
   return null;
 }
 
-export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = false, pending = false }: {
+export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = false, pending = false, peek = null }: {
   room: GsbRoom; mySeat: number | null; onAction: (a: GsbRoomAction) => void; t: GsbCopy; locale: string; rooms?: boolean;
   /** Rooms: my stones are on their way to the server. */
   pending?: boolean;
+  /** 어려움 AI match: the opponents' counting is covered until opened (null everywhere else). */
+  peek?: GsbPeek | null;
 }) {
   const reduce = useReducedMotion();
   const en = locale === 'en';
@@ -164,7 +167,9 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
   const extras = followers.filter((s) => s !== focus);
   const kill = g.phase === 'gameOver' && g.endReason === 'followerWeight';
   const myInv = viewer !== null ? g.players[viewer].stones : ZERO;
-  const killHint = placing && viewer !== null ? killWeightFor(g, viewer, myInv) : null;
+  // Covered: no opponent counting at all, the kill-weight pointer included (it reads their weight left).
+  const covered = !!peek?.covered;
+  const killHint = placing && viewer !== null && !covered ? killWeightFor(g, viewer, myInv) : null;
   const myRange: [number, number] = viewer === leader ? [g.rules.leaderMin, g.rules.leaderMax] : range ?? [1, 1];
   const lb = myTurn && g.phase === 'betting' && viewer !== null ? legalBet(g, viewer) : null;
   const statusOf = (s: number): SeatStatus => ({
@@ -195,7 +200,7 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
       <div className="flex gap-1.5">
         {others.map((info) => (
           <SeatCard key={info.seat} g={g} info={info} t={t} en={en} leader={info.seat === leader} turn={turn === info.seat} status={statusOf(info.seat)} say={says[info.seat] ?? null}
-            compact={others.length > 2} onNotes={() => setNotesFor(info.seat)} />
+            compact={others.length > 2} onNotes={() => setNotesFor(info.seat)} covered={covered} />
         ))}
       </div>
 
@@ -204,7 +209,10 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
         <span className="font-mono text-[10px] font-black tracking-[.2em] text-(--accent)">{t.round(g.round)}</span>
         <Pot pot={g.phase === 'betting' ? g.pot : g.phase === 'place' ? g.carry : thisRound?.pot ?? 0} carried={g.phase === 'place' ? 0 : g.bet?.carried ?? thisRound?.carried ?? 0} t={t} />
         <span className="flex items-center gap-1">
-          <button type="button" onClick={() => setNotesFor('open')} className="rounded-md border border-white/15 bg-white/5 px-2 py-1 text-[10px] font-bold text-white/70">{t.notes}</button>
+          <button type="button" onClick={() => setNotesFor('open')} data-testid="gsb-notes-btn"
+            className={`flex items-center gap-1 rounded-md border px-2 py-1 text-[10px] font-bold ${covered ? 'border-(--accent)/45 bg-(--accent)/10 text-(--accent)' : 'border-white/15 bg-white/5 text-white/70'}`}>
+            {covered && <LockKeyhole size={10} />}{t.notes}{peek?.opened && <Eye size={10} className="text-(--accent)" aria-label={t.peek.opened} />}
+          </button>
           <button type="button" onClick={() => { setGsbSound(!sound); setSound(!sound); }} aria-label={t.sound} className="rounded-md border border-white/15 bg-white/5 p-1 text-white/60">{sound ? <Volume2 size={13} /> : <VolumeX size={13} />}</button>
         </span>
       </div>
@@ -272,7 +280,8 @@ export default function GsbTable({ room, mySeat, onAction, t, locale, rooms = fa
           <button type="button" onClick={() => setOpenFor(turn)} className="mt-2 flex h-14 items-center gap-2 rounded-[14px] bg-(--accent) px-8 text-base font-black text-(--accent-ink) shadow-[0_0_30px_var(--accent-glow)]"><Eye size={18} />{t.passReady}</button>
         </div>
       )}
-      {notesFor !== null && <NotesSheet g={g} seats={seats} viewer={viewer} focus={notesFor === 'open' ? null : notesFor} t={t} onClose={() => setNotesFor(null)} />}
+      {notesFor !== null && <NotesSheet g={g} seats={seats} viewer={viewer} focus={notesFor === 'open' ? null : notesFor} t={t} onClose={() => setNotesFor(null)}
+        cover={covered && peek ? <GsbPeekPanel peek={peek} t={t} /> : undefined} />}
     </div>
   );
 }

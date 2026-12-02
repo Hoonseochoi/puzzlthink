@@ -24,9 +24,12 @@ export function gsbMyResult(g: GameState | null, mySeat: number | null): 'win' |
 
 /**
  * Records my result when the game is over (not at the same-device table). Against the AI, `difficulty: 'hard'`
- * (the 어려움 certificate and the week's 피스) is set only for a sole first place at a hard table.
+ * (the 어려움 certificate and the week's 피스) is set only for a sole first place at a hard table. An AI match also
+ * sends its `gid`, and `items` when the opponents' counting was opened with 징표·피스: such a match certifies nothing
+ * and earns no 피스 (the server adds `items` from its own log too, gsb_items_on_result / report_game_result).
  */
-export function useGsbReport(room: GsbRoom | null, mySeat: number | null, mode: 'ai' | 'friend') {
+export function useGsbReport(room: GsbRoom | null, mySeat: number | null, mode: 'ai' | 'friend', opts: { items?: boolean } = {}) {
+  const items = !!opts.items;
   const g = room?.game ?? null;
   const result = gsbMyResult(g, mySeat);
   const gid = room?.gid;
@@ -43,9 +46,10 @@ export function useGsbReport(room: GsbRoom | null, mySeat: number | null, mode: 
   useEffect(() => {
     if (!result || !gid || mySeat === null || local) return;
     reportGame(`gold_silver_bronze-${mode}-${gid}-${mySeat}`, 'gold_silver_bronze', mode, result,
-      { place, players, rounds, chips, end: reason, ...(kill ? { kill: true } : {}), ...(mode === 'ai' ? { ai: level, ...(level === 'hard' && result === 'win' ? { difficulty: 'hard' } : {}) } : { humans }) },
+      { place, players, rounds, chips, end: reason, ...(kill ? { kill: true } : {}),
+        ...(mode === 'ai' ? { ai: level, gid, ...(level === 'hard' && result === 'win' ? { difficulty: 'hard' } : {}), ...(items ? { items: 1, itemUse: { peek: 1 } } : {}) } : { humans }) },
       { revealDelayMs: 1200 });
-  }, [result, gid, mySeat, local, mode, place, players, rounds, chips, reason, level, humans, kill]);
+  }, [result, gid, mySeat, local, mode, place, players, rounds, chips, reason, level, humans, kill, items]);
 }
 
 /** The headline of the end reveal. */
@@ -59,8 +63,10 @@ export function gsbRevealText(room: GsbRoom, mySeat: number | null, t: GsbCopy, 
 }
 
 /** Standings: places, chips, the stones nobody used, and who each AI really was. */
-export default function GsbResult({ room, mySeat, t, locale, onAgain, onClose, waitingLabel }: {
+export default function GsbResult({ room, mySeat, t, locale, onAgain, onClose, waitingLabel, items = false }: {
   room: GsbRoom; mySeat: number | null; t: GsbCopy; locale: string; onAgain?: () => void; onClose: () => void; waitingLabel?: string;
+  /** The opponents' counting was opened with 징표·피스 in this match. */
+  items?: boolean;
 }) {
   const en = locale === 'en';
   const g = room.game;
@@ -105,6 +111,7 @@ export default function GsbResult({ room, mySeat, t, locale, onAgain, onClose, w
           })}
         </ol>
         <p className="mt-2 text-[10.5px] text-white/35">{t.leftoverNote}</p>
+        {items && <p className="mt-1.5 break-keep rounded-md border border-(--accent)/30 bg-(--accent)/[0.07] px-2 py-1 text-[10.5px] leading-4 text-white/60" data-testid="gsb-result-items"><b className="text-(--accent)">{t.peek.opened}</b> · {t.peek.excluded}</p>}
         <ResultActions replay={
           <button type="button" onClick={onClose} className="mt-4 flex w-full items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 py-3 text-sm font-extrabold text-white/80 hover:bg-white/10"><Eye size={15} />{t.viewGame}</button>
         } won={r === null || r === 'draw' ? undefined : r === 'win'} onAgain={onAgain} waitingLabel={waitingLabel} gamePath="/gold-silver-bronze" primaryClass={RESULT_PRIMARY} />
