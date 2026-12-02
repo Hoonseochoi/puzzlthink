@@ -17,7 +17,7 @@ import GameHeader from '@/components/ui/GameHeader';
 import { ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } from '@/components/ui/gameUi';
 import { useReplayPlayer } from '@/hooks/useReplayFrames';
-import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
+import { ResultSupportCard } from '@/components/SupportLink';
 import { SLITHER_SIZES, type Mark, type SlitherSize, type Puzzle, formatClock, generatePuzzle, hintEdges, isSolved, loopOrder, newSeed } from '@/lib/slitherlink';
 import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew, watchToken } from '@/lib/slitherChallenge';
 import { reportGame } from '@/lib/stats';
@@ -634,7 +634,7 @@ export default function SlitherGame() {
                       </button>
                     </div>
                   )}
-                  {phase === 'solved' && (mode === 'practice' || result?.ok) && <ResultBannerSlot won className="mt-4" />}
+                  {phase === 'solved' && (mode === 'practice' || result?.ok) && <ResultSupportCard won className="mt-4" />}
                 </div>
               )}
             </>

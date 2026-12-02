@@ -8,7 +8,7 @@ import HomeButton from './ui/HomeButton';
 import { displayName, useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
 import { clearPendingGame } from '@/lib/stats';
-import { ResultBannerSlot } from './ads/HiddenLogAd';
+import { ResultSupportCard } from './SupportLink';
 import AdSlot from './AdSlot';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
@@ -99,7 +99,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
     <>
       {/* Friend / open matches: the winner's icon, big (nothing in AI and solo games). */}
       <MatchWinner />
-      <ResultBannerSlot won={won} className="mt-5" />
+      <ResultSupportCard won={won} className="mt-5" />
       {replay}
       <RecordPrompt />
       <div className="mt-4 space-y-2">

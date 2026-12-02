@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
-import { Coffee, Heart, X } from 'lucide-react';
+import { Coffee, Heart } from 'lucide-react';
 
 /** Voluntary support goes through CTEE: supporters see only "PUZZLTHINK", never the developer's name or account. */
 export const SUPPORT_URL = 'https://ctee.kr/place/puzzlthink/donation';
@@ -35,20 +35,43 @@ export default function SupportLink() {
   );
 }
 
-/** After a game: support keeps the free games running (server costs), with a clear button. Never replaces "play again". */
-export function CoffeeNudge({ tone = 'dark', className = '' }: { tone?: 'light' | 'dark'; className?: string }) {
+/** After a game: a warm card asking for support (server costs), under the result. Never replaces "play again". */
+export function ResultSupportCard({ won, className = '' }: { won?: boolean; className?: string }) {
   const t = useTranslations('Common');
   const supportUrl = useSupportUrl();
-  const dark = tone === 'dark';
+  const [shown, setShown] = useState(false);
+  useEffect(() => { const id = window.requestAnimationFrame(() => setShown(true)); return () => window.cancelAnimationFrame(id); }, []);
+  const title = won === true ? t('supportCardWon') : won === false ? t('supportCardLost') : t('supportCardTitle');
+  const chips = [t('supportChipFree'), t('supportChipServer'), t('supportChipCover')];
   return (
-    <div data-play-hide="support" className={`rounded-[18px] border p-4 text-left ${dark ? 'border-[#ff8a65]/25 bg-[#ff6b4a]/[0.08]' : 'border-[#e8590c]/20 bg-[#fff4ec]'} ${className}`}>
-      <p className={`flex items-center gap-1.5 text-[13px] font-black ${dark ? 'text-[#ffb199]' : 'text-[#c2410c]'}`}><Heart size={15} className="shrink-0" />{t('supportBannerTitle')}</p>
-      <p className={`mt-1.5 break-keep text-[12px] leading-5 ${dark ? 'text-white/65' : 'text-black/60'}`}>{t('supportBannerBody')}</p>
-      <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('result')}
-        className="mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white transition hover:bg-[#ff5530]">
-        <Heart size={14} fill="currentColor" />{t('supportCta')}
-      </a>
-      <p className={`mt-2 text-center text-[10px] leading-4 ${dark ? 'text-white/35' : 'text-black/35'}`}>{t('supportNote')}</p>
+    <div data-play-hide="support"
+      className={`rounded-[20px] bg-gradient-to-br from-[#ff3d81]/70 via-[#ff6b4a]/50 to-[#ffc46b]/40 p-px shadow-[0_10px_34px_-12px_rgba(255,61,129,.55)] transition duration-500 ease-out motion-reduce:transition-none ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'} ${className}`}>
+      <div className="relative overflow-hidden rounded-[19px] bg-[#140d14] px-4 pb-3.5 pt-4 text-left">
+        <span className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-[#ff3d81]/25 blur-3xl" />
+        <span className="pointer-events-none absolute -bottom-14 -left-10 h-32 w-32 rounded-full bg-[#ff9a4a]/15 blur-3xl" />
+        <div className="relative flex items-center gap-3">
+          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff4f8f] to-[#ff7a4a] shadow-[0_0_18px_rgba(255,61,129,.6)]">
+            <span className="absolute inset-0 rounded-full ring-2 ring-[#ff3d81]/40 motion-safe:animate-ping" />
+            <Heart size={18} fill="currentColor" className="relative text-white" />
+          </span>
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] tracking-[0.14em] text-[#ffb3cc]/70">{t('supportCardKicker')}</p>
+            <p className="mt-0.5 break-keep text-[15.5px] font-black leading-snug text-white">{title}</p>
+          </div>
+        </div>
+        <p className="relative mt-2.5 break-keep text-[12.5px] leading-[1.6] text-white/65">{t('supportBannerBody')}</p>
+        <div className="relative mt-2.5 flex flex-wrap gap-1.5">
+          {chips.map((c) => (
+            <span key={c} className="rounded-full border border-[#ff8fb8]/25 bg-[#ff3d81]/10 px-2 py-[3px] text-[10.5px] font-extrabold text-[#ffc2d6]">{c}</span>
+          ))}
+        </div>
+        <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('result')}
+          className="group relative mt-3.5 flex items-center justify-center gap-1.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#ff3d81] to-[#ff6b4a] px-4 py-3 text-[13.5px] font-black text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,.16),0_6px_20px_rgba(255,61,129,.4)] transition hover:brightness-110">
+          <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 skew-x-[-20deg] bg-white/20 opacity-0 transition-all duration-700 group-hover:left-[110%] group-hover:opacity-100" />
+          <Heart size={15} fill="currentColor" />{t('supportCta')} →
+        </a>
+        <p className="relative mt-2 text-center text-[10.5px] leading-4 text-white/35">{t('supportCardNote')}</p>
+      </div>
     </div>
   );
 }
@@ -69,35 +92,6 @@ export function HeaderSupportButton({ full = false }: { full?: boolean }) {
         <span className="text-[12.5px] font-black leading-none tracking-[-0.02em] [text-shadow:0_0_8px_rgba(255,61,129,.9)]">{t('supportShort')}</span>
       </>}
     </a>
-  );
-}
-
-const BANNER_DAY_KEY = 'puzzlthink_support_banner_day';
-
-/** Slim notice above the header: the games are free, support covers the servers. Hidden for the rest of the day once closed. */
-export function SupportBanner() {
-  const t = useTranslations('Common');
-  const supportUrl = useSupportUrl();
-  const [hidden, setHidden] = useState(true);
-  useEffect(() => {
-    let off = false;
-    try { off = localStorage.getItem(BANNER_DAY_KEY) === todayKst(); } catch { /* optional */ }
-    const id = window.setTimeout(() => setHidden(off), 0);
-    return () => window.clearTimeout(id);
-  }, []);
-  if (hidden) return null;
-  const close = () => { try { localStorage.setItem(BANNER_DAY_KEY, todayKst()); } catch { /* optional */ } setHidden(true); };
-  return (
-    <div data-play-hide="support" className="bg-[#17201e] text-white">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-        <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('banner')} className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px] font-bold">
-          <Heart size={14} className="shrink-0 text-[#ff8a65]" />
-          <span className="min-w-0 truncate">{t('supportBannerShort')}</span>
-          <span className="shrink-0 rounded-full bg-[#ff6b4a] px-2.5 py-0.5 text-[11px] font-black">{t('supportCta')} →</span>
-        </a>
-        <button type="button" onClick={close} aria-label={t('supportDismiss')} title={t('supportDismiss')} className="shrink-0 rounded-full p-1 text-white/45 transition hover:bg-white/10 hover:text-white"><X size={14} /></button>
-      </div>
-    </div>
   );
 }
 

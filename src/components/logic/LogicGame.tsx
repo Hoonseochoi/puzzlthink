@@ -11,7 +11,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RankMove from '@/components/RankMove';
 import Shards from '@/components/WallGoShards';
-import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
+import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, solved, startSteps } from '@/lib/logicPuzzles';
@@ -473,7 +473,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                         text={mode === 'practice' ? t('bs_sharePractice', { time: formatClock(endMs) }) : t('bs_shareMap', { time: formatClock(result?.ms ?? endMs) })} />
                     </div>
                   )}
-                  {phase === 'solved' && <ResultBannerSlot won className="mt-4" />}
+                  {phase === 'solved' && <ResultSupportCard won className="mt-4" />}
                 </div>
               )}
             </>

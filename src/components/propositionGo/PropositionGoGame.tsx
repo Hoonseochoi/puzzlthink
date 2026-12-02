@@ -19,7 +19,7 @@ import { BlackPiece } from '@/components/hell/BlackPiece';
 import StoneAvatar from '@/components/StoneAvatar';
 import PieceNews, { checkPieceNews } from '@/components/PieceNews';
 import { SageToken } from '@/components/SageToken';
-import { ResultBannerSlot } from '@/components/ads/HiddenLogAd';
+import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
 import { type Prop, type PublicPuzzle, type Tier, HINT_CAP, HINT_PENALTY_MS, STONE_HINT_PENALTY_MS, encodeCells, evalProp } from '@/lib/propositionGo';
@@ -478,7 +478,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
         <h2 className={`${PANEL_TITLE} mb-2 flex items-center gap-1.5`}><Trophy size={11} />{t('rankingBoard')} · {t('playersToday', { n: today?.players ?? result.players })}</h2>
         <Ranking tick={rankTick} />
       </div>
-      <ResultBannerSlot won={clear} />
+      <ResultSupportCard won={clear} />
     </div>
   );
 }
