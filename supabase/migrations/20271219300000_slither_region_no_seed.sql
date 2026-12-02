@@ -50,7 +50,7 @@ begin
     if position('  update public.slither_runs set paused_at = coalesce(paused_at, now()), saved = coalesce(p_steps, saved) where id = r.id
     returning * into r;' in d) = 0 then raise exception 'unexpected slither_pause: %', d; end if;
     d := replace(d, '  update public.slither_runs set paused_at = coalesce(paused_at, now()), saved = coalesce(p_steps, saved) where id = r.id
-    returning * into r;', '  -- 대항전 (20271219100000): no paused-out time; this is a leave, void unless rw_away hears the return within 5 s
+    returning * into r;', '  -- 대항전 (20271219300000): no paused-out time; this is a leave, void unless rw_away hears the return within 5 s
   if r.kind = ''region'' then
     update public.slither_runs set away_at = coalesce(away_at, now()), away_n = away_n + case when away_at is null then 1 else 0 end,
            saved = coalesce(p_steps, saved) where id = r.id
@@ -77,6 +77,11 @@ begin
   if not found then raise exception 'not_found'; end if;
   if r.finished_at is not null then
     return jsonb_build_object('ok', false, 'finished', true, 'left', r.flag = 'left_board', 'ms', r.ms);
+  end if;
+  -- A run paused under the old rule (before this file) carries on as slither_resume did: its pause is folded in once.
+  if r.paused_at is not null then
+    update public.slither_runs set paused_ms = paused_ms + (extract(epoch from now() - paused_at) * 1000)::int, paused_at = null
+     where id = r.id returning * into r;
   end if;
   if r.away_at is not null then
     d := (extract(epoch from now() - r.away_at) * 1000)::int;

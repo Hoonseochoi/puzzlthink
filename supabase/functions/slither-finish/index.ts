@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
   // Real time since the start, pauses included: no honest move can be stamped later than this.
   const wallMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime();
   const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs), Math.max(0, wallMs), { trace: run.kind === 'region' });
-  // 대항전: a leave of 5 s or more, or one whose return was never reported, voids the run (20271219100000; rw_away).
+  // 대항전: a leave of 5 s or more, or one whose return was never reported, voids the run (20271219300000; rw_away).
   const left = run.kind === 'region' && (run.away_at !== null || (run.away_max_ms ?? 0) >= AWAY_LIMIT_MS);
   const flag = left ? 'left_board' : check.flag;
   const signals = { ...check.signals, away: { n: run.away_n ?? 0, maxMs: run.away_max_ms ?? 0, open: run.away_at !== null }, pausedMs: run.paused_ms ?? 0 };

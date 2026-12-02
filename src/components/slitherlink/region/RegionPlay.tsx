@@ -63,6 +63,18 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   const backSent = useRef<Promise<boolean> | null>(null);
   const setPhaseNow = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   useFocusPlay(phase === 'play', false);
+  // Keep a phone's screen on while playing: a screen that locks itself while the player thinks would count as a leave.
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const wl = (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+    if (!wl) return;
+    let lock: { release: () => Promise<void> } | null = null, gone = false;
+    const take = () => { if (!document.hidden) wl.request('screen').then((l) => { if (gone) l.release().catch(() => {}); else lock = l; }, () => {}); };
+    const onVisible = () => { if (!document.hidden) take(); };
+    take();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { gone = true; document.removeEventListener('visibilitychange', onVisible); lock?.release().catch(() => {}); };
+  }, [phase]);
 
   // Lay out the board once: a fresh run, or a run carried on (its moves and time so far).
   useEffect(() => {
