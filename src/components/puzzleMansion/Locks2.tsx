@@ -36,17 +36,22 @@ function Note({ state, wrong }: { state: LockFeedback; wrong: string }) {
 const OWNER_ROLE: Record<string, string> = { me: '탐정 (나)' };
 const roleOf = (id: string) => OWNER_ROLE[id] ?? (CAST2 as Record<string, { role: string } | undefined>)[id]?.role ?? '';
 
-export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep: Episode2; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
+/** The phone box: a picture on each door, and its owner to pick. The chairman's note on the box (a card the player
+ *  reads first, `note`) says whose each picture is; a wrong try says how many doors were right (the server's score). */
+export function OwnersLock({ spec, ep, onSubmit, onRules, note, onNote }: { spec: LockSpec; ep: Episode2; onSubmit: (code: string) => Promise<{ fb: LockFeedback; score?: { p: number } }>; onRules?: () => void;
+  note?: { title: string; lines: string[] } | null; onNote?: () => void }) {
   const [pick, setPick] = useState<Record<number, string>>({});
   const [open, setOpen] = useState<number | null>(null);
   const [state, setState] = useState<LockFeedback>('idle');
   const [misses, setMisses] = useState(0);
+  const [right, setRight] = useState<number | null>(null);
   const full = ep.phonebox.every((d) => pick[d.slot]);
   const penalty = Math.round((spec.wrongMs ?? 30000) / 1000);
   const send = async () => {
     setState('busy');
-    const r = await onSubmit(ep.phonebox.map((d) => pick[d.slot]).join(' '));
+    const { fb: r, score } = await onSubmit(ep.phonebox.map((d) => pick[d.slot]).join(' '));
     setState(r);
+    setRight(r === 'wrong' && typeof score?.p === 'number' ? score.p : null);
     if (r === 'wrong') { setMisses((n) => n + 1); play('wrong'); buzz([60, 40, 60]); window.setTimeout(() => setState('idle'), 1100); }
     if (r === 'open') { play('unlock'); buzz([20, 40, 80]); }
     if (r === 'slow') window.setTimeout(() => setState('idle'), 900);
@@ -55,8 +60,14 @@ export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep
     <div className="flex flex-col items-center gap-3">
       <Padlock state={state} small />
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      {/* the note on the box: once read, it stays here, so every pair can be worked out on this screen */}
+      {note ? <div className="w-full max-w-[360px] rounded-xl bg-[#f6eedd] px-3.5 py-3 font-serif text-[#33271d] shadow-[0_6px_14px_rgba(0,0,0,.35)] [transform:rotate(-.6deg)]">
+          <p className="font-sans text-[10.5px] font-black tracking-[0.18em] text-[#8a5c12]">{note.title}</p>
+          <ul className="mt-1 space-y-0.5">{note.lines.map((l) => <li key={l} className="text-[13px] leading-6">{l}</li>)}</ul>
+        </div>
+        : <button type="button" onClick={onNote} className="ms-press ms-hot-glow w-full max-w-[360px] rounded-xl bg-[#f6eedd] px-3 py-2.5 text-center text-[13px] font-black text-[#33271d]">보관함 위에 쪽지가 붙어 있다 · 먼저 읽기</button>}
       <p className="w-full max-w-[360px] rounded-xl bg-white/[.06] px-3 py-2 text-center text-[11.5px] font-bold leading-snug text-white/65 ring-1 ring-white/10">
-        칸 문의 그림은 <b className="text-white">그 칸 주인의 물건</b>이에요. 사람마다 하는 일을 보고 짝지어 보세요.<br />찍지 않아도 지금 알 수 있어요 · 틀리면 <b className="text-[#ff9a9a]">+{penalty}초</b></p>
+        칸 문의 그림은 <b className="text-white">그 칸 주인의 물건</b>이에요. 쪽지를 보고 칸마다 주인을 고르세요.<br />틀리면 몇 칸이 맞았는지 알려 줘요 · <b className="text-[#ff9a9a]">+{penalty}초</b></p>
       <div className={`grid w-full max-w-[360px] grid-cols-3 gap-2 ${state === 'wrong' ? 'ms-shake' : ''}`}>
         {ep.phonebox.map((d) => {
           const who = ep.owners.find((o) => o.id === pick[d.slot]);
@@ -85,8 +96,9 @@ export function OwnersLock({ spec, ep, onSubmit, onRules }: { spec: LockSpec; ep
         <button type="button" onClick={() => setPick({})} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><RotateCcw size={12} />다시</button>
         <button type="button" disabled={!full || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />열기</button>
       </div>
-      <Note state={state} wrong={`딸깍… 열리지 않는다. 주인이 틀린 칸이 있다. (+${penalty}초)`} />
-      {misses >= 2 && state === 'idle' && <p className="ms-fade-up max-w-[360px] text-center text-[11.5px] font-bold leading-snug text-[#ffe29a]/85">막혔다면 위의 💡 힌트를 열어 보세요. 1단계는 어떻게 보는지만 알려 줘요.</p>}
+      <Note state={state} wrong={right !== null ? `딸깍… 열리지 않는다. 여섯 칸 중 ${right}칸이 맞다. (+${penalty}초)` : `딸깍… 열리지 않는다. 주인이 틀린 칸이 있다. (+${penalty}초)`} />
+      {right !== null && state === 'idle' && <p className="ms-fade-up text-center text-[12px] font-black text-[#ffe29a]">방금 고른 것 중 {right}칸이 맞았다</p>}
+      {misses >= 2 && state === 'idle' && <p className="ms-fade-up max-w-[360px] text-center text-[11.5px] font-bold leading-snug text-[#ffe29a]/85">막혔다면 위의 💡 힌트를 열어 보세요. 1단계는 무료예요.</p>}
     </div>
   );
 }

@@ -319,7 +319,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
           const spec = LOCK2[id];
           const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(id))?.page;
           const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
-          if (spec.kind === 'owners') return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'owners') { const n = held('phonebox-note') ? registry.get('phonebox-note') : undefined;
+            return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLockFull(id, c)} onRules={onRules}
+              note={n ? { title: n.meta ?? n.title, lines: n.lines ?? [] } : null} onNote={() => void look('look-phonebox-note')} />; }
           if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
           const src = spec.from ? st.reveals[spec.from as LockId] : undefined;
           const notYet = <p className="text-center text-[13px] font-bold text-white/55">아직 풀 수 있는 단서가 모자라다.</p>;
