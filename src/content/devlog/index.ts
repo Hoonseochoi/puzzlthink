@@ -20,10 +20,14 @@ import sysLogicChallenges from './sys-logic-challenges';
 import storyTimeline from './story-timeline';
 import makingRegionWarTrace from './making-region-war-trace';
 import makingSlitherPatterns from './making-slitherlink-patterns';
+import makingHiddenWordVectors from './making-hidden-word-vectors';
+import makingHellAi from './making-hell-ai';
 
 const ARTICLES: DevlogArticle[] = [
   makingRegionWarTrace,
   makingSlitherPatterns,
+  makingHiddenWordVectors,
+  makingHellAi,
   aiWallgo,
   aiTwelveJanggi,
   aiRussianJanggi,

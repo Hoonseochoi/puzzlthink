@@ -11,10 +11,10 @@ import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 const COPY = {
   ko: {
-    metaTitle: '개발 노트 — 게임 AI와 사이트를 만든 기록 | PUZZLTHINK',
-    metaDescription: 'PUZZLTHINK를 만들면서 남긴 개발 노트예요. 벽바둑·십이장기·블라인드 오목의 AI가 수를 고르는 방법, 매우 어려움(헬모드) AI의 탐색 구조, 아이콘·명예의 전당·오픈 대전 같은 장치가 생겨난 과정을 코드와 커밋 기록으로 풀어 썼어요.',
-    keywords: ['개발 노트', '게임 AI 만들기', '보드게임 AI', '벽바둑 AI', '십이장기 AI', '헬모드 AI', '알파베타 탐색', '웹 게임 개발기', 'PUZZLTHINK'],
-    title: '개발 노트',
+    metaTitle: '개발 blog — 게임 AI와 사이트를 만든 기록 | PUZZLTHINK',
+    metaDescription: 'PUZZLTHINK를 만들면서 남긴 개발 blog예요. 실제 플레이 기록으로 본 슬리더링크 공략과 지역대항전 이야기, 벽바둑·십이장기·블라인드 오목의 AI가 수를 고르는 방법, 매우 어려움(헬모드) AI의 탐색 구조, 아이콘·명예의 전당·오픈 대전 같은 장치가 생겨난 과정을 코드와 커밋 기록으로 풀어 썼어요.',
+    keywords: ['개발 blog', '개발 노트', '게임 AI 만들기', '보드게임 AI', '벽바둑 AI', '십이장기 AI', '헬모드 AI', '알파베타 탐색', '웹 게임 개발기', 'PUZZLTHINK'],
+    title: '개발 blog',
     lead: '게임과 AI, 그리고 사이트를 만들면서 생긴 일들을 적어 둔 곳이에요.',
     intro: [
       'PUZZLTHINK의 게임은 대부분 직접 짠 규칙 엔진과 AI 위에서 돌아가요. 이 노트는 그 안쪽 이야기예요. 처음엔 어떻게 만들었는지, 어떤 문제가 생겼는지, 그래서 무엇을 바꿨는지를 실제 코드와 커밋 기록을 따라가며 정리했어요.',
@@ -23,10 +23,10 @@ const COPY = {
     count: (n: number) => `글 ${n}개`, read: '읽기',
   },
   en: {
-    metaTitle: 'Dev notes — how the PUZZLTHINK games and their AIs were built',
+    metaTitle: 'Dev blog — how the PUZZLTHINK games and their AIs were built',
     metaDescription: "Developer notes from building PUZZLTHINK: how the Wallgo, 12 Janggi and Blind Gomoku AIs choose a move, how the Very Hard (hell mode) AIs search, and how icons, the Hall of Fame and open matches came to be — told from the code and the commit history.",
     keywords: ['dev notes', 'game AI', 'board game AI', 'Wallgo AI', 'alpha-beta search', 'hell mode AI', 'web game development', 'PUZZLTHINK'],
-    title: 'Dev notes',
+    title: 'Dev blog',
     lead: 'What happened while building the games, their AIs and the site.',
     intro: [
       'Most PUZZLTHINK games run on rule engines and AIs written for this site. These notes are the inside story: how something was first built, what went wrong, and what was changed — following the actual code and commit history.',
@@ -58,7 +58,7 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
       ] }} />
       <div className="mx-auto max-w-4xl">
         <Link href="/" className="text-xs font-bold text-white/45 hover:text-white">← PUZZLTHINK</Link>
-        <p className="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><NotebookPen size={12} />PUZZLTHINK DEV NOTES</p>
+        <p className="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><NotebookPen size={12} />PUZZLTHINK DEV BLOG</p>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80">{c.lead}</p>
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>

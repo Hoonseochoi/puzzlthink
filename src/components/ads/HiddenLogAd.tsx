@@ -93,8 +93,11 @@ function HiddenLogTopBanner() {
 /** Top strip above the header: the campaign while it runs (no close button, per the deal), otherwise the support banner. */
 export function TopBannerSlot() {
   const live = useCampaignLive();
+  const pathname = usePathname();
   // Google Play app (src/lib/playApp.ts): neither the campaign nor the support banner. CSS hides them before this runs.
   if (usePlayApp() && (live ? PLAY_APP_HIDE.hiddenlog : PLAY_APP_HIDE.support)) return null;
+  // The 개발 blog has its own support banner at the top (BlogSupportBanner), so no second one above the header there.
+  if (!live && pathname.startsWith('/devlog')) return null;
   return live ? <HiddenLogTopBanner /> : <SupportBanner />;
 }
 

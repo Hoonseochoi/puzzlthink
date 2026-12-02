@@ -15,8 +15,8 @@ import type { DevlogArticle } from '@/content/devlog/types';
 export const DEVLOG_ACCENT = '#ffcc4d';
 
 const UI = {
-  ko: { hub: '개발 노트', toc: '목차', sources: '이 글의 근거', sourcesLead: '이 글은 아래 코드와 커밋 기록, 집계 숫자만으로 썼어요.', comments: '댓글', published: '처음 씀', updated: '마지막 수정', play: '바로 플레이', next: '다음에 읽을 글', all: '개발 노트 전체 보기' },
-  en: { hub: 'Dev notes', toc: 'Contents', sources: 'Where this comes from', sourcesLead: 'This note is written only from the code, the commit history and the aggregate numbers below.', comments: 'Comments', published: 'Published', updated: 'Last updated', play: 'Play now', next: 'Read next', all: 'All dev notes' },
+  ko: { hub: '개발 blog', toc: '목차', sources: '이 글의 근거', sourcesLead: '이 글은 아래 코드와 커밋 기록, 집계 숫자만으로 썼어요.', comments: '댓글', published: '처음 씀', updated: '마지막 수정', play: '바로 플레이', next: '다음에 읽을 글', all: '개발 blog 전체 보기' },
+  en: { hub: 'Dev blog', toc: 'Contents', sources: 'Where this comes from', sourcesLead: 'This note is written only from the code, the commit history and the aggregate numbers below.', comments: 'Comments', published: 'Published', updated: 'Last updated', play: 'Play now', next: 'Read next', all: 'All posts' },
 } as const;
 
 export default async function DevlogPage({ article, locale }: { article: DevlogArticle; locale: string }) {
