@@ -3,12 +3,12 @@
 // The intro letter, the 사건 노트 (cards + suspect board with pins), the hint sheet, the 신고 (accusation) and the
 // ending scenes with the result card.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, Sealed, StatementView } from '@/lib/missingStudy/types';
+import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, ReportField, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
-import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, msRanking } from '@/lib/missingStudy/client';
+import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, type Why, msRanking } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Cast';
 import { ClueFace, ClueTile, LetterLine } from './ClueCard';
 import { type Peek, Timeline } from './Timeline';
@@ -22,6 +22,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
+import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { TrueRankingBoard } from './TrueRanking';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -113,6 +114,7 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
   const [busy, setBusy] = useState(false);
   const titleOf = (id: string) => clues.find((c) => c.id === id)?.title ?? id;
   const [target, setTarget] = useState<number | null>(null);
+  const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
   const pickerRef = useRef<HTMLElement>(null);
   // choosing a ??? card brings the cards to pick from into view (they sit under the sealed grid)
   useEffect(() => { if (target !== null) window.setTimeout(() => pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, [target]);
@@ -136,6 +138,10 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
   const suspects = ep.characters.filter((c) => c.suspect);
   const made = clues.filter((c) => c.from);
   const pickable = [...clues.filter((c) => !c.from && (!combinable || combinable.includes(c.id)))].sort((p, q) => (p.num ?? 0) - (q.num ?? 0));
+  // does the notebook hold two cards that add up to the ??? number at all? (only sums: never which pair is right)
+  const reachable = (n: number) => { const ns = pickable.map((c) => c.num ?? 0); for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) if (ns[a] + ns[b] === n) return true; return false; };
+  const shown = clues.filter(passes(filter));
+  const shownPickable = pickable.filter(passes(filter));
   const shut = sealed.filter((x) => !x.made).length;
   const noOf = (id: string) => clues.findIndex((c) => c.id === id) + 1;
   const tile = (c: Clue, tap: () => void) => <div key={c.id} className={`relative h-full rounded-2xl ${picking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
@@ -158,7 +164,9 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
               className={`ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[14px] font-black ${linking ? 'bg-[#b8292c] text-white' : 'bg-white/8 text-[#f3e7d0] ring-1 ring-[#b8292c]/60'}`}>
               🔗 {linking ? '번호를 더해 ??? 카드를 열 두 장을 고르세요' : '증거 조합 — 두 단서의 번호를 더해 ??? 카드 열기'}
             </button>
-            <div className="grid grid-cols-2 gap-2.5">{clues.map((c) => tile(c, () => (linking && !c.from ? pick(c.id) : onOpen(c.id))))}</div>
+            <CardFilter cards={clues} value={filter} onChange={setFilter} />
+            {shown.length ? <div className="grid grid-cols-2 gap-2.5">{shown.map((c) => tile(c, () => (linking && !c.from ? pick(c.id) : onOpen(c.id))))}</div>
+              : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>}
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
         ) : tab === 'time' ? (
@@ -185,7 +193,10 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
             </section>
             {target !== null && <section ref={pickerRef} className="ms-fade-up scroll-mt-2">
               <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Puzzle size={14} strokeWidth={2.8} /><span className="font-mono">{target}</span> = ? + ? <span className="text-[#f3e7d0]/45">· 번호순</span></h3>
-              {pickable.length ? <div className="grid grid-cols-2 gap-2.5">{pickable.map((c) => tile(c, () => pick(c.id)))}</div>
+              {pickable.length > 0 && !reachable(target) && <p className="mb-2.5 break-keep rounded-2xl bg-[#e0a43a]/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-[#ffd98a]">지금 노트의 단서로는 합이 {target}인 두 장을 만들 수 없어요. 아직 모으지 못한 단서가 있어요. 휴대폰 속 대화방이나 앱은 열어 본 화면의 단서만 노트에 들어와요.</p>}
+              {pickable.length > 0 && <CardFilter cards={pickable} value={filter} onChange={setFilter} />}
+              {shownPickable.length ? <div className="grid grid-cols-2 gap-2.5">{shownPickable.map((c) => tile(c, () => pick(c.id)))}</div>
+                : pickable.length ? <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>
                 : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold leading-relaxed text-[#f3e7d0]/55">아직 모으지 못한 단서가 있어요.<br />서재와 휴대폰을 더 살펴보세요.</p>}
             </section>}
             <section>
@@ -279,18 +290,31 @@ export function ClueViewer({ clue, no, pinned, onPin, onClose, titleOf, extra }:
  * have got wrong (checked on the server, lock 'forgery'). The 감정 card it opens is then matched against each suspect's
  * own writing in the notebook (step 2, a deduction).
  */
+/** The 유서 감정, step by step (what to do, never which words). */
+const FORGERY_STEPS = [
+  '유서를 작가가 직접 쓴 다른 글과 견주어, 작가라면 틀리지 않았을 낱말 두 개를 찾는다.',
+  '두 낱말을 유서에 적힌 그대로 넣으면 감정 카드가 나온다.',
+  '감정 카드를 용의자들이 직접 쓴 글과 조합해, 유서를 쓴 손을 찾는다.',
+];
 export function ForgeryPanel({ solved, wrongs, onSubmit, onHint }: { solved: boolean; wrongs: number; onSubmit: (code: string) => Promise<LockFeedback>; onHint: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="mt-3 rounded-2xl bg-[#1d1511] p-3 ring-1 ring-[#b8292c]/50">
       <p className="flex items-center gap-1.5 text-[12px] font-black tracking-wide text-[#ff9a8a]"><FileSearch size={14} />결정적 증거 · 유서 감정</p>
-      {solved ? <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-[#8ff0c0]">감정을 마쳤다. 이제 이 유서를 쓴 손을 찾을 차례. 감정 카드를 용의자의 글과 맞대 보세요.</p>
+      {solved ? <>
+          <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-[#8ff0c0]">감정을 마쳤다. 이제 이 유서를 쓴 손을 찾을 차례. 감정 카드를 용의자의 글과 맞대 보세요.</p>
+          <p className="mt-1.5 break-keep text-[12px] font-bold leading-relaxed text-[#f3e7d0]/65">용의자가 직접 쓴 글은 휴대폰 속 대화에 있어요. 대화방을 열어 본 글만 사건 노트에 들어오니, 아직 열지 않은 방이 있다면 열어 보세요. 그다음 「조합」 탭에서 감정 카드와 맞춰요.</p>
+        </>
         : !open ? <>
           <p className="mt-1.5 text-[13px] font-bold leading-relaxed text-[#f3e7d0]/80">정말 작가가 쓴 글일까? 작가라면 틀리지 않았을 낱말이 있다.</p>
-          <button type="button" onClick={() => { setOpen(true); play('flip'); }} className="ms-press mt-2 w-full rounded-xl bg-[#b8292c] py-3 text-[13.5px] font-black text-white">틀린 글자를 짚는다</button>
+          <ol className="mt-2 space-y-1">{FORGERY_STEPS.map((t, i) => <li key={t} className="flex gap-2 text-[12px] font-bold leading-snug text-[#f3e7d0]/70"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#b8292c]/60 text-[10.5px] font-black text-white">{i + 1}</span>{t}</li>)}</ol>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={() => { setOpen(true); play('flip'); }} className="ms-press flex-1 rounded-xl bg-[#b8292c] py-3 text-[13.5px] font-black text-white">틀린 글자를 짚는다</button>
+            <button type="button" onClick={onHint} className="ms-press shrink-0 rounded-xl bg-white/10 px-3 text-[12px] font-black text-[#ffd98a]">힌트 <span className="text-[#8ff0c0]">① 무료</span></button>
+          </div>
         </> : <div className="ms-fade-up mt-2">
           <CodeLock spec={LOCK.forgery} wrongs={wrongs} onSubmit={onSubmit} />
-          <button type="button" onClick={onHint} className="mx-auto block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a]">힌트 보기</button>
+          <button type="button" onClick={onHint} className={`mx-auto block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a] ${wrongs >= 2 ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}>힌트 보기 <span className="text-[#8ff0c0]">· ① 무료</span></button>
         </div>}
     </div>
   );
@@ -317,11 +341,11 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
   target: HintTarget; setTarget: (t: HintTarget) => void; open: HintTarget[]; texts: string[]; tokens: number; member: boolean; pieces: number | null;
   busy: boolean; error: string | null; onBuy: (tier: number, pay: 'token' | 'piece') => void; onClose: () => void;
 }) {
-  const { id: episode, LOCK: locks } = useEpisode();
+  const { id: episode, LOCK: locks, hintFree } = useEpisode();
   // EP.1's chips have their own short names; a later episode names a target by its lock's title
   const nameOf = (t: HintTarget) => (episode === 'ep1' ? TARGET_NAME[t] : locks[t]?.title ?? (t === 'report' ? '신고' : t === 'testimony' ? '진술' : t));
   const next = texts.length + 1;
-  const free = locks[target]?.freeHints ?? 0;
+  const free = locks[target]?.freeHints ?? hintFree[target] ?? 0;
   const costOf = (tier: number) => (tier <= free ? 0 : tier);
   const cost = costOf(next);
   const short = Math.max(0, cost - tokens);
@@ -376,8 +400,13 @@ const QUESTIONS: Record<Exclude<Step, 'confirm'>, { q: string; slots: number; la
   drawer: { q: '보너스: 서재 서랍을 억지로 연 사람은?', slots: 1, label: '보너스 · 서랍' },
 };
 
-/** picks: per field, the held cards the server offers for it (ms_picks); a field without a list offers every card. */
-export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, onHint }: { clues: Clue[]; picks?: Partial<Record<Exclude<Step, 'confirm'>, string[]>> | null; draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
+/** The two things the 계획 answer claims, one card for each (the order does not matter). */
+const NATURE_SLOTS = ['자살이 아니라는 근거', '미리 꾸민 계획이라는 근거'];
+
+/** picks: per field, the held cards the server offers for it (ms_picks); a field without a list offers every card.
+ *  decisive: the 결정적 증거 deduction's id. The soft warnings below use only what the screen already says (the culprit
+ *  needs the 결정적 증거; one card cannot fill both slots): never whether a card is right. */
+export function Report({ clues, picks, decisive, draft, setDraft, onSubmit, onBack, busy, onHint }: { clues: Clue[]; picks?: Partial<Record<Exclude<Step, 'confirm'>, string[]>> | null; decisive?: string; draft: Draft; setDraft: (d: Draft) => void; onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void }) {
   const R = EPISODE.report;
   const short = draft.nature === 'lost' || draft.nature === 'suicide';
   const order: Step[] = short ? ['nature', 'confirm'] : ['nature', 'culprit', 'motive', 'place', 'drawer', 'confirm'];
@@ -398,6 +427,16 @@ export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, 
   const canNext = step === 'confirm' || (!!answer && filled);
   const pick = (id: string) => { setDraft({ ...draft, [step]: id }); play('tap'); buzz(10); };
   const offered = (k: Exclude<Step, 'confirm'>) => { const ids = picks?.[k]; return ids ? clues.filter((c) => ids.includes(c.id)) : clues; };
+  const slotName = (k: Exclude<Step, 'confirm'>, slot: number) => (k === 'nature' && draft.nature === 'plan' ? NATURE_SLOTS[slot] : undefined);
+  const hasDecisive = !!decisive && clues.some((c) => c.id === decisive);
+  const warnOf = (k: Exclude<Step, 'confirm'>): string | null => {
+    if (k === 'culprit' && decisive && draft.culprit) {
+      if (!hasDecisive) return '아직 결정적 증거를 찾지 못했어요. 이 증거만으로는 부족할 수 있어요.';
+      if (ev.culprit && ev.culprit !== decisive) return '이 증거만으로는 부족할 수 있어요. 범인 칸에는 결정적 증거가 필요해요.';
+    }
+    if (k === 'nature' && ev.nature?.[0] && ev.nature[0] === ev.nature[1]) return '같은 증거를 두 칸에 낼 수는 없어요.';
+    return null;
+  };
   const pickerClues = picker ? offered(picker.key) : [];
   return (
     <div className="flex h-full flex-col">
@@ -436,8 +475,10 @@ export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, 
               <button key={k} type="button" onClick={() => { setPicker({ key: step, slot: k }); play('flip'); }}
                 className={`ms-press flex w-full items-center gap-2 rounded-2xl p-3 text-left text-[13.5px] font-black ${id ? 'bg-[#f9f2e4] text-[#2b2118]' : 'border border-dashed border-[#f3e7d0]/30 text-[#f3e7d0]/60'}`}>
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#b8292c] text-[11px] text-white">{k + 1}</span>
-                <span className="min-w-0 flex-1 truncate">{id ? titleOf(id) ?? id : '증거물을 고르세요'}</span>
+                <span className="min-w-0 flex-1 truncate">{slotName(step, k) && <span className={`block text-[10.5px] font-black ${id ? 'text-[#b8292c]' : 'text-[#ff9a8a]'}`}>{slotName(step, k)}</span>}{id ? titleOf(id) ?? id : '증거물을 고르세요'}</span>
               </button>))}</div>
+            {step === 'nature' && draft.nature === 'plan' && <p className="mt-2 break-keep text-[11.5px] font-bold leading-snug text-[#f3e7d0]/55">이 답은 두 가지를 말해요. 스스로 떠난 게 아니라는 것, 그리고 누군가 미리 꾸몄다는 것. 칸마다 그 하나를 보여 주는 증거를 내세요.</p>}
+            {warnOf(step) && <p key={warnOf(step)} className="ms-fade-up mt-2 flex items-start gap-1.5 rounded-xl bg-[#e0a43a]/15 px-3 py-2 text-[12px] font-bold leading-snug text-[#ffd98a]"><Lightbulb size={14} className="mt-0.5 shrink-0" />{warnOf(step)}</p>}
           </div>
         </div>
       ) : (
@@ -450,7 +491,8 @@ export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, 
             return <button key={k} type="button" onClick={() => setI(n)} className="w-full rounded-2xl bg-white/5 p-3 text-left ring-1 ring-white/10">
               <span className="text-[11.5px] font-bold text-[#f3e7d0]/55">{QUESTIONS[k].label}</span>
               <span className="block text-[14px] font-black">{label ?? (k === 'drawer' ? '건너뜀' : '—')}</span>
-              <span className="mt-1 flex flex-wrap gap-1">{slotIds(k).filter(Boolean).map((id) => <span key={id} className="rounded bg-[#b8292c]/25 px-1.5 py-0.5 text-[11px] font-black text-[#ffb3a8]">📎 {titleOf(id)}</span>)}</span>
+              <span className="mt-1 flex flex-wrap gap-1">{slotIds(k).filter(Boolean).map((id, j) => <span key={`${id}-${j}`} className="rounded bg-[#b8292c]/25 px-1.5 py-0.5 text-[11px] font-black text-[#ffb3a8]">📎 {titleOf(id)}</span>)}</span>
+              {warnOf(k) && <span className="mt-1.5 flex items-start gap-1 text-[11.5px] font-bold leading-snug text-[#ffd98a]"><Lightbulb size={12} className="mt-0.5 shrink-0" />{warnOf(k)}</span>}
             </button>;
           })}</div>
           <p className="mt-3 text-[12px] font-bold text-[#f3e7d0]/50">신고는 한 번뿐이에요. 고른 답과 근거에 따라 결말이 달라집니다.</p>
@@ -465,7 +507,7 @@ export function Report({ clues, picks, draft, setDraft, onSubmit, onBack, busy, 
       </div>
       {picker && <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/75" onClick={() => setPicker(null)}>
         <div className="ms-sheet max-h-[78dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>
-          <p className="mb-1 text-[16px] font-black text-[#f3e7d0]">📎 근거로 낼 증거물 · {QUESTIONS[picker.key].label} {picker.slot + 1}</p>
+          <p className="mb-1 text-[16px] font-black text-[#f3e7d0]">📎 근거로 낼 증거물 · {QUESTIONS[picker.key].label} {picker.slot + 1}{slotName(picker.key, picker.slot) ? <span className="block text-[12.5px] text-[#ff9a8a]">{slotName(picker.key, picker.slot)}</span> : null}</p>
           {picks?.[picker.key] && <p className="mb-3 text-[12px] font-bold text-[#f3e7d0]/55">{QUESTIONS[picker.key].label}에 관련된 증거만 모았어요. 모두 맞는 증거는 아니에요.</p>}
           {pickerClues.length ? <div className="grid grid-cols-2 gap-2.5">{pickerClues.map((c, n) => <ClueTile key={c.id} clue={c} no={n + 1} onOpen={() => { setEvidence(picker.key, picker.slot, c.id); setPicker(null); play('tap'); }} />)}</div>
             : <p className="py-10 text-center text-[13px] text-[#f3e7d0]/55">{picks?.[picker.key] ? '이 주제의 증거를 아직 모으지 못했어요.' : '모은 단서가 없어요.'}</p>}
@@ -548,7 +590,24 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
   );
 }
 
-export function ResultCard({ result, member, skipped, onReplay, onRanking }: { result: MsResult; member: boolean; skipped?: boolean; onReplay: () => void; onRanking: () => void }) {
+/** The result's five fields, and what each one's outcome says (the server's ms_why: never which card would count). */
+const FIELDS: { k: ReportField; label: string }[] = [
+  { k: 'nature', label: '사건의 성격 (근거 2장)' }, { k: 'culprit', label: '범인 (결정적 증거)' }, { k: 'motive', label: '동기' },
+  { k: 'place', label: '장소' }, { k: 'drawer', label: '보너스: 서랍' },
+];
+const WHY: Record<Why, { text: string; tone: string }> = {
+  ok: { text: '인정', tone: 'bg-[#2f9e6a]/15 text-[#1f7a4d]' },
+  weak: { text: '증거가 약했어요', tone: 'bg-[#e0a43a]/25 text-[#8a5c12]' },
+  none: { text: '증거를 내지 않았어요', tone: 'bg-[#e0a43a]/25 text-[#8a5c12]' },
+  answer: { text: '다른 답일 수 있어요', tone: 'bg-[#c0483e]/15 text-[#a3352d]' },
+  skip: { text: '건너뜀', tone: 'bg-black/5 text-[#2b2118]/45' },
+};
+
+export function ResultCard({ result, member, skipped, onReplay, onRanking, onRedo, onExplain }: { result: MsResult; member: boolean; skipped?: boolean; onReplay: () => void; onRanking: () => void;
+  /** 수사만 다시 (a member's run short of TRUE): go on from the investigation with everything kept. */
+  onRedo?: () => void;
+  /** TRUE END: the 사건 해설 again. */
+  onExplain?: () => void }) {
   const tone = result.ending === 'true' ? '#ffd98a' : result.ending === 'normal' ? '#9fc4ff' : '#ff9a9a';
   const g = result.grade;
   const capped = !!skipped || !!g?.capped; // 증거 수사를 건너뛴 판: B까지 (the server's flag; the browser's own note before it)
@@ -561,6 +620,8 @@ export function ResultCard({ result, member, skipped, onReplay, onRanking }: { r
     || (i === 'pc-true' && result.ending === 'true' && result.first_ending));
   const iconLabel = useIconLabel();
   useEffect(() => { if (member && earned.length) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const why = result.why ?? null;
+  const weak = why ? FIELDS.filter(({ k }) => why[k] === 'weak' || why[k] === 'none').length : 0;
   return (
     <div className="flex h-full flex-col items-center overflow-y-auto px-4 pb-10 pt-6 text-[#f3e7d0]">
       <div className="w-full max-w-[400px] shrink-0 overflow-hidden rounded-[28px] bg-[#f9f2e4] text-[#2b2118] shadow-[0_24px_60px_rgba(0,0,0,.55)]">
@@ -582,13 +643,19 @@ export function ResultCard({ result, member, skipped, onReplay, onRanking }: { r
             {!capped && g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => GRADE_NEED[n]).join(' · ')}</p>}
             {!g.next && !capped && <p className="mt-1.5 text-[12px] font-black text-[#8a5c12]">최고 등급이에요. 완벽한 수사!</p>}
           </div>}
-          <ul className="mt-4 space-y-1 text-[13px] font-bold">
-            <Row ok={!!result.checks?.nature} label="사건의 성격 (근거 2장)" />
-            <Row ok={!!result.checks?.culprit} label="범인 (결정적 증거)" />
-            <Row ok={!!result.checks?.motive} label="동기" />
-            <Row ok={!!result.checks?.place} label="장소" />
-            <Row ok={!!result.checks?.drawer} label="보너스: 서랍" />
-          </ul>
+          {why ? <div className="mt-4">
+            <ul className="space-y-1.5 text-[13px] font-bold">{FIELDS.map(({ k, label }) => {
+              const w: Why = why[k] ?? (result.checks?.[k] ? 'ok' : 'skip');
+              return <li key={k} className="flex items-center gap-2">
+                {w === 'ok' ? <Check size={16} className="shrink-0 text-[#2f9e6a]" strokeWidth={3} /> : w === 'skip' ? <span className="w-4 shrink-0 text-center text-[#2b2118]/35">–</span> : <X size={16} className="shrink-0 text-[#c0483e]" strokeWidth={3} />}
+                <span className="min-w-0 flex-1">{label}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black ${WHY[w].tone}`}>{WHY[w].text}</span>
+              </li>;
+            })}</ul>
+            {weak > 0 && <p className="mt-2.5 break-keep rounded-2xl bg-[#e0a43a]/15 p-3 text-[12px] font-bold leading-relaxed text-[#6b4a10]">답은 맞혔는데 증거가 약했던 칸이 <b>{weak}개</b> 있어요. 그 답을 더 확실하게 보여 줄 증거를 찾아보세요.</p>}
+          </div> : <ul className="mt-4 space-y-1 text-[13px] font-bold">
+            {FIELDS.map(({ k, label }) => <Row key={k} ok={!!result.checks?.[k]} label={label} />)}
+          </ul>}
           {col && <div className="mt-4">
             <p className="mb-1.5 flex items-baseline justify-between text-[12px] font-black text-[#2b2118]/70"><span>엔딩 컬렉션{!member && <span className="ml-1 font-bold text-[#2b2118]/45">(이번 플레이)</span>}</span><span className="font-mono text-[14px] text-[#2b2118]">{col.seen}<span className="text-[#2b2118]/40"> / {col.total}</span></span></p>
             <EndingShelf collection={col} current={result.ending} fresh={result.first_ending} light />
@@ -607,9 +674,20 @@ export function ResultCard({ result, member, skipped, onReplay, onRanking }: { r
       {/* 한 번 더: a nudge toward the endings not seen yet */}
       {result.ending !== 'true' && <div className="mt-4 w-full max-w-[400px] rounded-[22px] bg-[#231a14] p-4 text-center ring-1 ring-[#e0a43a]/40">
         <p className="text-[15px] font-black">{member && unseen ? <>아직 못 본 엔딩 <span className="text-[#ffd98a]">{unseen}개</span></> : '다른 결말도 있어요'}</p>
-        <p className="mt-1 break-keep text-[12px] font-bold leading-relaxed text-[#f3e7d0]/60">처음부터 다시 하며 아무도 눈여겨보지 않은 사람을 떠올려 보세요.{member ? ' 다시 해도 본 엔딩과 등급 기록은 남아요.' : ''}</p>
-        <button type="button" onClick={onReplay} className="ms-press mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[15px] font-black text-[#2b2118]"><RotateCcw size={16} />한 번 더 수사하기</button>
+        {onRedo ? <>
+          <p className="mt-1 break-keep text-[12px] font-bold leading-relaxed text-[#f3e7d0]/60">푼 잠금과 단서는 그대로 두고 수사만 다시 할 수 있어요. 증거를 다시 맞춰 신고해 보세요.</p>
+          <button type="button" onClick={onRedo} className="ms-press mt-3 flex w-full flex-col items-center justify-center rounded-2xl bg-[#e0a43a] py-3 text-[#2b2118]">
+            <span className="flex items-center gap-1.5 text-[15px] font-black"><Search size={16} />수사만 다시 하기</span>
+            <span className="text-[11px] font-black text-[#2b2118]/60">잠금 · 단서 · 추리 그대로 · 시간 이어서 +5분</span>
+          </button>
+          <button type="button" onClick={onReplay} className="ms-press mt-2 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3 text-[13.5px] font-black text-[#f3e7d0]"><RotateCcw size={15} />처음부터 다시 하기</button>
+          <p className="mt-2 break-keep text-[11px] font-bold text-[#f3e7d0]/45">다시 해도 본 엔딩과 등급 기록은 남아요. 랭킹에는 처음 푼 기록만 올라가요.</p>
+        </> : <>
+          <p className="mt-1 break-keep text-[12px] font-bold leading-relaxed text-[#f3e7d0]/60">처음부터 다시 하며 아무도 눈여겨보지 않은 사람을 떠올려 보세요.{member ? ' 다시 해도 본 엔딩과 등급 기록은 남아요.' : ''}</p>
+          <button type="button" onClick={onReplay} className="ms-press mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[15px] font-black text-[#2b2118]"><RotateCcw size={16} />한 번 더 수사하기</button>
+        </>}
       </div>}
+      {onExplain && <button type="button" onClick={onExplain} className="ms-press mt-4 flex w-full max-w-[400px] items-center justify-center gap-1.5 rounded-2xl bg-[#231a14] py-3.5 text-[14px] font-black text-[#ffd98a] ring-1 ring-[#e0a43a]/40"><BookOpen size={16} />사건 해설 다시 보기</button>}
       {result.ending === 'true' && member && !!unseen && <p className="mt-4 max-w-[360px] text-center text-[12.5px] font-bold text-[#f3e7d0]/55">진실에 닿았어요. 아직 못 본 엔딩이 {unseen}개 남았어요.</p>}
       <div className="mt-4 flex w-full max-w-[400px] gap-2">
         <button type="button" onClick={onRanking} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3.5 text-[14px] font-black"><Trophy size={16} style={{ color: tone }} />랭킹</button>

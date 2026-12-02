@@ -7,9 +7,15 @@ import { getSupabase } from '@/lib/supabase';
 import type { CaseLink, CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, ReportField, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
+/** Why a 신고 field was or was not proven (20271219400000_puzzle_crime_ep1_polish.sql): ok, weak (the answer was
+ *  right, the evidence not enough), none (right answer, no evidence), answer (another answer), skip (not asked). It
+ *  never says which card would have counted. */
+export type Why = 'ok' | 'weak' | 'none' | 'answer' | 'skip';
 export type MsResult = {
   ending: EndingId;
   checks: Checks | null;
+  /** Per field (EP.1); absent on an older server and null for an episode judged by rules. */
+  why?: Partial<Record<ReportField, Why>> | null;
   bonus: boolean;
   score: number;
   time_ms: number;
@@ -133,6 +139,9 @@ export const msPicks = (run: string) => call<{ ok: boolean; picks?: Partial<Reco
 /** 증거 수사 건너뛰기, a member's replay only (same migration). dry: only ask whether it is open, nothing changes. */
 export type SkipResult = { ok: boolean; error?: string; again?: boolean; skipped?: boolean; state?: MsState };
 export const msSkip = (run: string, dry = false) => call<SkipResult>('ms_skip', { p_run: run, p_dry: dry });
+/** 수사만 다시 (same migration): a member's finished run short of the TRUE END goes on as a new run that keeps every
+ *  lock, card, deduction, statement, hint and minute, plus 5 minutes, and starts at the investigation again. */
+export const msRedo = (run: string) => call<SkipResult>('ms_redo', { p_run: run });
 export const msFound = (run: string, clue: string) => call<{ ok: boolean; again?: boolean; tokens: number }>('ms_found', { p_run: run, p_clue: clue });
 export const msHint = (run: string, target: HintTarget, tier: number, pay: 'token' | 'piece') => call<HintResult>('ms_hint', { p_run: run, p_target: target, p_tier: tier, p_pay: pay });
 export type Evidence = { nature?: string[]; culprit?: string; motive?: string; place?: string; drawer?: string };

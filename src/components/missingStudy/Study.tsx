@@ -322,8 +322,10 @@ function Shelf(p: ZoomProps) {
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f6efe2] text-[30px] leading-none text-[#d0473f] shadow-[inset_0_2px_6px_rgba(0,0,0,.35)] [text-shadow:0_1px_0_rgba(255,255,255,.6)]">♥</span>
           <span className="text-left text-[12px] font-black leading-snug text-[#2b2118]">뚜껑의 각인<br /><span className="font-bold text-[#2b2118]/70">이 표시를 어디서 봤더라?</span></span>
         </div>
+        {/* two wrong codes: a nudge toward where to look (never the answer), and the first hint costs nothing */}
+        {p.wrongs('lockbox') >= 2 && <p className="ms-fade-up mb-3 break-keep rounded-xl bg-[#f9f2e4] px-3.5 py-2.5 text-[12.5px] font-black leading-snug text-[#2b2118] ring-2 ring-[#e0a43a]">같은 ♥ 표시를 서재 어딘가에서 또 볼 수 있어요. 날짜가 적힌 물건을 하나씩 다시 살펴보세요.</p>}
         <CodeLock spec={LOCK.lockbox} wrongs={p.wrongs('lockbox')} onSubmit={(code) => p.tryLock('lockbox', code)} />
-        <button type="button" onClick={() => p.onHint('lockbox')} className={`mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a] ${p.wrongs('lockbox') >= 3 ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}>힌트 보기</button>
+        <button type="button" onClick={() => p.onHint('lockbox')} className={`mx-auto mt-1 block rounded-full bg-white/10 px-4 py-2 text-[12px] font-black text-[#ffd98a] ${p.wrongs('lockbox') >= 2 ? 'animate-pulse ring-2 ring-[#ffd98a]' : ''}`}>힌트 보기 <span className="text-[#8ff0c0]">· ① 무료</span></button>
       </div>
     )}
   </>;

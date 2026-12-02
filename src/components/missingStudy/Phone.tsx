@@ -25,7 +25,12 @@ type Ctx = {
   collect: (ids: (string | undefined)[]) => void;
   tryLock: (lock: LockId, code: string) => Promise<LockFeedback>;
   hint: (t: HintTarget) => void;
+  /** Cards already in the notebook: a chat or a text thread with evidence still to read shows it as unread (a phone
+   *  screen's cards come into the notebook only when it is opened, in every run). */
+  held?: Set<string>;
 };
+/** Messages whose evidence is not in the notebook yet. */
+const unreadIn = (msgs: { clue?: string }[], held?: Set<string>) => (held ? msgs.filter((m) => m.clue && !held.has(m.clue)).length : 0);
 
 const APPS: { id: AppId; name: string; color: string; icon: ReactNode; lock?: LockId }[] = [
   { id: 'talk', name: '톡톡', color: 'linear-gradient(140deg,#43c1ae,#23877a)', icon: <MessageCircle size={26} strokeWidth={2.4} /> },
@@ -119,7 +124,9 @@ function LockScreen({ onCode }: { onCode: (code: string) => void }) {
 }
 
 function Home({ ctx, open }: { ctx: Ctx; open: (a: AppId) => void }) {
-  const unread = ctx.phone.chats.reduce((s, c) => s + (c.badge ?? 0), 0);
+  // unread: the rooms (and text threads) with evidence still to read; a notebook that is not known yet keeps the old badge
+  const unread = ctx.held ? ctx.phone.chats.filter((c) => unreadIn(c.msgs, ctx.held) > 0).length : ctx.phone.chats.reduce((s, c) => s + (c.badge ?? 0), 0);
+  const unreadSms = ctx.phone.sms.filter((t) => unreadIn(t.msgs, ctx.held) > 0).length;
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <Wallpaper />
@@ -133,7 +140,7 @@ function Home({ ctx, open }: { ctx: Ctx; open: (a: AppId) => void }) {
           {APPS.slice(4).map((a) => <Icon key={a.id} a={a} locked={!!a.lock && !ctx.solved.has(a.lock)} onOpen={() => open(a.id)} />)}
         </div>
         <div className="mx-3 mb-3 mt-auto grid grid-cols-4 gap-2 rounded-[26px] bg-white/15 px-3 py-3 backdrop-blur-md">
-          {APPS.slice(0, 4).map((a) => <Icon key={a.id} a={a} badge={a.id === 'talk' ? unread : undefined} onOpen={() => open(a.id)} label={false} />)}
+          {APPS.slice(0, 4).map((a) => <Icon key={a.id} a={a} badge={a.id === 'talk' ? unread : a.id === 'sms' ? unreadSms : undefined} onOpen={() => open(a.id)} label={false} />)}
         </div>
       </div>
     </div>
@@ -199,15 +206,15 @@ function LockedApp({ lock, ctx, dark }: { lock: LockId; ctx: Ctx; dark?: boolean
 function AppBody({ app, ctx, sub, setSub }: { app: AppId; ctx: Ctx; sub: string | null; setSub: (s: string | null) => void }) {
   const { phone } = ctx;
   switch (app) {
-    case 'talk': return sub ? <ChatView room={phone.chats.find((c) => c.id === sub)!} collect={ctx.collect} /> : <ChatList chats={phone.chats} open={(id) => { setSub(id); play('tap'); }} />;
+    case 'talk': return sub ? <ChatView room={phone.chats.find((c) => c.id === sub)!} collect={ctx.collect} /> : <ChatList chats={phone.chats} held={ctx.held} open={(id) => { setSub(id); play('tap'); }} />;
     case 'feed': return <Feed ctx={ctx} sub={sub} setSub={setSub} />;
     case 'sms': {
       const t = phone.sms.find((s) => s.id === sub);
       if (t) return <Seen ids={t.msgs.map((m) => m.clue)} collect={ctx.collect}><div className="space-y-2 p-4">{t.msgs.map((m, i) => <div key={i} className="max-w-[88%] rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[13.5px] font-semibold leading-snug shadow-sm ring-1 ring-black/5"><p className="mb-0.5 font-mono text-[10.5px] text-black/40">{m.t}</p>{m.text}</div>)}</div></Seen>;
-      return <ul className="divide-y divide-black/5">{phone.sms.map((s) => <li key={s.id}><button type="button" onClick={() => { setSub(s.id); play('tap'); }} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-black/5">
+      return <ul className="divide-y divide-black/5">{phone.sms.map((s) => { const n = unreadIn(s.msgs, ctx.held); return <li key={s.id}><button type="button" onClick={() => { setSub(s.id); play('tap'); }} className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-black/5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#36a85a] text-[15px] font-black text-white">{s.from[0]}</span>
-        <span className="min-w-0 flex-1"><span className="flex justify-between"><b className="text-[14.5px]">{s.from}</b><span className="text-[11px] text-black/40">{s.t}</span></span><span className="block truncate text-[12.5px] text-black/55">{s.preview}</span></span>
-      </button></li>)}</ul>;
+        <span className="min-w-0 flex-1"><span className="flex justify-between"><b className="text-[14.5px]">{s.from}</b><span className="text-[11px] text-black/40">{s.t}</span></span><span className="flex items-center justify-between gap-2"><span className="truncate text-[12.5px] text-black/55">{s.preview}</span>{n > 0 && <span className="shrink-0 rounded-full bg-[#36a85a] px-1.5 text-[11px] font-black leading-5 text-white">{n}</span>}</span></span>
+      </button></li>; })}</ul>;
     }
     case 'photos': return <Photos ctx={ctx} sub={sub} setSub={setSub} />;
     case 'memo': {
@@ -296,7 +303,7 @@ function Seen({ ids, collect, children }: { ids: (string | undefined)[]; collect
   return <>{children}</>;
 }
 
-function ChatList({ chats, open }: { chats: ChatRoom[]; open: (id: string) => void }) {
+function ChatList({ chats, open, held }: { chats: ChatRoom[]; open: (id: string) => void; held?: Set<string> }) {
   return (
     <ul className="pb-4">
       {chats.map((c) => <li key={c.id}><button type="button" onClick={() => open(c.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-black/5">
@@ -306,7 +313,7 @@ function ChatList({ chats, open }: { chats: ChatRoom[]; open: (id: string) => vo
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center justify-between gap-2"><b className="truncate text-[14.5px]">{c.title}{c.group && <span className="ml-1 text-[12px] font-bold text-black/35">5</span>}</b><span className="shrink-0 text-[11px] text-black/40">{c.lastT}</span></span>
-          <span className="flex items-center justify-between gap-2"><span className="truncate text-[12.5px] text-black/55">{c.last}</span>{!!c.badge && <span className="shrink-0 rounded-full bg-[#2f9e8f] px-1.5 text-[11px] font-black leading-5 text-white">{c.badge}</span>}</span>
+          <span className="flex items-center justify-between gap-2"><span className="truncate text-[12.5px] text-black/55">{c.last}</span>{(() => { const n = held ? unreadIn(c.msgs, held) : c.badge ?? 0; return n > 0 && <span className="shrink-0 rounded-full bg-[#2f9e8f] px-1.5 text-[11px] font-black leading-5 text-white">{n}</span>; })()}</span>
         </span>
       </button></li>)}
     </ul>
@@ -412,7 +419,15 @@ function LetterPeek() {
 function AlbumMemo({ ctx }: { ctx: Ctx }) {
   return <>
     <div className="mt-4 rounded-2xl bg-[#fbf6ec] p-3 ring-1 ring-[#e3d3b4]"><NonogramMemo solvedBefore={ctx.solved.has('album')} onSolved={() => { /* the picture is the clue */ }} /></div>
+    <AlbumReading ctx={ctx} />
   </>;
+}
+
+/** Once the hidden album is open: how the picture read as its code (one line from the server, with the reveal). */
+function AlbumReading({ ctx }: { ctx: Ctx }) {
+  const line = ctx.solved.has('album') ? ctx.reveals.album?.explain : undefined;
+  if (!line) return null;
+  return <p className="ms-fade-up mt-3 flex items-start gap-2 rounded-2xl bg-[#2b2118] px-3.5 py-3 text-[12.5px] font-bold leading-relaxed text-[#f3e7d0]"><Lightbulb size={15} className="mt-0.5 shrink-0 text-[#ffd98a]" /><span><b className="block text-[11px] tracking-wide text-[#ffd98a]">그림이 비밀번호가 되는 법</b>{line}</span></p>;
 }
 
 function Photos({ ctx, sub, setSub }: { ctx: Ctx; sub: string | null; setSub: (s: string | null) => void }) {
@@ -422,6 +437,7 @@ function Photos({ ctx, sub, setSub }: { ctx: Ctx; sub: string | null; setSub: (s
   const shot = [...ctx.phone.photos, ...(hidden ?? [])].find((x) => x.id === view);
   if (sub === 'hidden' && !open) return <LockedApp lock="album" ctx={ctx} />;
   if (sub === 'hidden' && hidden) return <Seen ids={hidden.map((h) => h.clue)} collect={ctx.collect}><div className="grid grid-cols-1 gap-3 p-3">
+    <AlbumReading ctx={ctx} />
     {hidden.map((h) => <button key={h.id} type="button" onClick={() => setView(h.id)} className="ms-press overflow-hidden rounded-2xl bg-white text-left shadow ring-1 ring-black/5"><PhotoArt art={h.art} className="aspect-[4/3] w-full" /><p className="p-3 text-[13px] font-bold">{h.caption}<span className="ml-1 text-black/40">· {h.t}</span></p></button>)}
   </div>{shot && <PhotoZoom photo={shot} onClose={() => setView(null)} />}</Seen>;
   return (

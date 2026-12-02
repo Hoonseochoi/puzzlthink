@@ -17,14 +17,17 @@ export type EpisodeView = {
   LOCK: Record<string, LockSpec>;
   /** The town on the episode's postmarks ("2026.11.13 솔밭우체국" → 솔밭). */
   town: string;
+  /** Free first tiers of hint-only rows (EP.1's 결정적 증거). */
+  hintFree: Partial<Record<string, number>>;
 };
-type EpisodeLike = Pick<EpisodeBase, 'id' | 'title' | 'characters' | 'locks' | 'letter'>;
+type EpisodeLike = Pick<EpisodeBase, 'id' | 'title' | 'characters' | 'locks' | 'letter' | 'hintFree'>;
 
 export function episodeView(e: EpisodeLike): EpisodeView {
   return {
     id: e.id, title: e.title, characters: e.characters, town: e.letter.postmark.match(/(\S+)우체국/)?.[1] ?? '',
     CHAR: Object.fromEntries(e.characters.map((c) => [c.id, c])),
     LOCK: Object.fromEntries(e.locks.map((l) => [l.id, l])),
+    hintFree: e.hintFree ?? {},
   };
 }
 

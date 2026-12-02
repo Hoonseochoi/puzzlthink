@@ -13,6 +13,7 @@ import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { HalfBody, Portrait } from './Cast';
 import { SceneBg } from './Scenes';
 import { ClueTile } from './ClueCard';
+import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 
 export type PresentOutcome = { status: 'broken'; react: Reaction; gives?: Clue | null } | { status: 'wrong'; brush: string } | { status: 'slow' | 'none' };
@@ -51,6 +52,11 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   const face: Expr = play_?.kind === 'react' ? play_.expr : play_?.kind === 'brush' ? 'smile' : (line?.broken ? line.react?.expr : line?.expr) ?? sheet.lines.find((l) => !l.broken)?.expr ?? 'neutral';
   const open = sheet.lines.filter((l) => !l.broken).length;
   const sorted = useMemo(() => [...cards].sort((a, b) => (a.num ?? 0) - (b.num ?? 0)), [cards]);
+  // the picker: the witness's own cards first, then the rest, under a kind / person filter (public card fields only)
+  const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
+  const shown = sorted.filter(passes(filter));
+  const theirs = filter.who ? [] : shown.filter((c) => (c.about ?? []).includes(who));
+  const others = filter.who ? shown : shown.filter((c) => !(c.about ?? []).includes(who));
   useEffect(() => { if (!stamp) return; const t = window.setTimeout(() => setStamp(false), 1100); return () => window.clearTimeout(t); }, [stamp]);
   useEffect(() => { if (!shake) return; const t = window.setTimeout(() => setShake(false), 500); return () => window.clearTimeout(t); }, [shake]);
 
@@ -148,8 +154,14 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
             <button type="button" onClick={() => setPicking(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={16} /></button>
           </div>
           <p className="mb-2 px-1 text-[11.5px] font-bold text-[#f3e7d0]/50">이 말과 어긋나는 단서 한 장 · 틀리면 +10초</p>
-          {sorted.length ? <div className="grid grid-cols-2 gap-2">{sorted.map((c) => <ClueTile key={c.id} clue={c} no={c.num ?? 0} onOpen={() => void present(c.id)} />)}</div>
-            : <p className="py-10 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요.</p>}
+          {sorted.length ? <>
+            <CardFilter cards={sorted} value={filter} onChange={setFilter} />
+            {theirs.length > 0 && <><p className="mb-1.5 mt-1 px-1 text-[12px] font-black text-[#ffd98a]">{ch.name}에 관한 단서 <span className="font-mono text-[#f3e7d0]/45">{theirs.length}</span></p>
+              <div className="grid grid-cols-2 gap-2">{theirs.map((c) => <ClueTile key={c.id} clue={c} no={c.num ?? 0} onOpen={() => void present(c.id)} />)}</div></>}
+            {others.length > 0 && <>{theirs.length > 0 && <p className="mb-1.5 mt-4 px-1 text-[12px] font-black text-[#f3e7d0]/60">그 밖의 단서 <span className="font-mono text-[#f3e7d0]/40">{others.length}</span></p>}
+              <div className="grid grid-cols-2 gap-2">{others.map((c) => <ClueTile key={c.id} clue={c} no={c.num ?? 0} onOpen={() => void present(c.id)} />)}</div></>}
+            {!shown.length && <p className="py-8 text-center text-[13px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>}
+          </> : <p className="py-10 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요.</p>}
         </div>
       </div>}
     </div>
