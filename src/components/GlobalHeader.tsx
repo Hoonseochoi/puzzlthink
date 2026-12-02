@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Menu, Skull, X } from 'lucide-react';
+import { ChevronDown, Menu, NotebookPen, Skull, X } from 'lucide-react';
 import { usePathname, Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
 import { HELL_LIVE } from '@/lib/hell';
@@ -21,15 +21,27 @@ const MOBILE_LINK = 'rounded-xl px-4 py-3 text-sm font-extrabold hover:bg-white'
 const ORIGINAL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#1a0f3a,#2c1470)] px-3.5 py-2 text-xs font-black tracking-[0.08em] text-[#ffe29a] ring-1 ring-[#c9b6ff]/60 transition hover:shadow-[0_0_16px_rgba(155,123,255,.5)]';
 const HELL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#07060a] px-3.5 py-2 text-xs font-black text-[#ff3355] shadow-[0_0_12px_rgba(255,51,85,.35)] ring-1 ring-[#ff3355]/50 transition hover:shadow-[0_0_20px_rgba(255,51,85,.6)]';
 
+/** 개발 blog: a dark chip with a gold glow, in the spot 개발자 응원하기 had (desktop row and phones). */
+function HeaderBlogButton({ label, onClick }: { label: string; onClick?: () => void }) {
+  return (
+    <Link href="/devlog" onClick={onClick}
+      className="group relative flex h-10 shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-xl bg-[#0a0a0f] pl-2.5 pr-3 text-white shadow-[0_0_14px_rgba(255,204,77,.35),inset_0_0_10px_rgba(255,204,77,.14)] ring-1 ring-[#ffcc4d]/60 transition hover:shadow-[0_0_22px_rgba(255,204,77,.6),inset_0_0_12px_rgba(255,204,77,.25)]">
+      <span className="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-[#ffe29a] to-transparent" />
+      <NotebookPen size={15} className="shrink-0 text-[#ffcc4d] drop-shadow-[0_0_6px_#ffcc4d] transition group-hover:scale-110" />
+      <span className="text-[12.5px] font-black leading-none tracking-[-0.02em] [text-shadow:0_0_8px_rgba(255,204,77,.7)]">{label}</span>
+    </Link>
+  );
+}
+
 export default function GlobalHeader() {
   const pathname = usePathname();
   const t = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const [gamesOpen, setGamesOpen] = useState(true);
-  // 개발자 응원하기 sits in the header for everyone, Play testers included (owner, 11/29); testers find
-  // "테스트 앱 설치" in the phone menu.
+  // The header's highlighted spot is the 개발 blog (owner, 12/02). 개발자 응원하기 moved to the top of the blog and
+  // stays in the phone menu and the footer. Testers find "테스트 앱 설치" in the phone menu.
   const tester = useTesterHeader();
-  const headerCta = <HeaderSupportButton />;
+  const headerCta = <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
   if (HIDE_ON.some((segment) => pathname.includes(segment))) return null;
 
   const links = [
@@ -65,7 +77,7 @@ export default function GlobalHeader() {
           <GamesMenu variant="cta" align="right" />
         </div>
 
-        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발자 응원하기 beside the menu button. */}
+        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발 blog beside the menu button. */}
         <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>
         <button type="button" aria-label={t('menu')} aria-expanded={open} onClick={() => setOpen((value) => !value)} className="rounded-xl p-2 transition hover:bg-white lg:hidden">{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>

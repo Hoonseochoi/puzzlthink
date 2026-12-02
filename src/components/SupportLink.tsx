@@ -15,7 +15,7 @@ export function useSupportUrl() {
   return useLocale() === 'en' ? SUPPORT_URL_EN : SUPPORT_URL;
 }
 
-type SupportPlace = 'footer' | 'result' | 'hall' | 'open_rank' | 'hard_clear' | 'banner' | 'header' | 'cover_records' | 'cover_icons' | 'puzzle_crime' | 'puzzle_crime_review';
+type SupportPlace = 'footer' | 'result' | 'hall' | 'open_rank' | 'hard_clear' | 'banner' | 'header' | 'cover_records' | 'cover_icons' | 'puzzle_crime' | 'puzzle_crime_review' | 'blog';
 /** Counts clicks by place and page so we can measure whether each quiet link is useful. */
 export function trackSupportClick(place: SupportPlace = 'footer') {
   try {
@@ -116,5 +116,25 @@ export function CelebrationSupport({ place }: { place: 'hall' | 'open_rank' | 'h
       className="mt-3 flex items-center justify-center gap-1.5 rounded-[12px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[11px] font-bold leading-4 text-white/60 transition hover:bg-white/[0.08] hover:text-white/80">
       <Coffee size={13} className="shrink-0" /><span className="break-keep">{t('celebrationSupport')}</span>
     </a>
+  );
+}
+
+/** The 개발 blog's top banner: the same CTEE support flow as the header button had, on the blog's dark page. */
+export function BlogSupportBanner() {
+  const t = useTranslations('Common');
+  const supportUrl = useSupportUrl();
+  return (
+    <div data-play-hide="support" className="border-b border-white/[0.07] bg-[linear-gradient(90deg,rgba(255,61,129,.12),rgba(255,107,74,.08)_60%,transparent)]">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 lg:px-8">
+        <p className="flex min-w-0 flex-1 items-start gap-2 text-[12.5px] leading-5 text-white/70">
+          <Heart size={15} fill="currentColor" className="mt-0.5 shrink-0 text-[#ff3d81] drop-shadow-[0_0_6px_#ff3d81]" />
+          <span className="break-keep"><b className="font-black text-white/90">{t('supportBannerTitle')}</b> <span className="hidden sm:inline">· {t('supportBannerShort')}</span></span>
+        </p>
+        <a href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackSupportClick('blog')}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ff6b4a] px-4 py-2 text-[12.5px] font-black text-white shadow-[0_0_14px_rgba(255,107,74,.35)] transition hover:bg-[#ff5530]">
+          <Heart size={13} fill="currentColor" />{t('supportCta')} →
+        </a>
+      </div>
+    </div>
   );
 }

@@ -4,13 +4,14 @@
 //
 // Truth rule: everything in these articles comes from the code, the git history or aggregate numbers from the
 // database (always with the date they were taken). No invented anecdotes, dates, people or numbers.
+// Articles with figures (charts, replays) are .tsx; client components may be used as figure nodes.
 import type { GameId } from '@/lib/gameCatalog';
 import type { GuideSection } from '@/content/guides/types';
 
 export type DevlogLocale = 'ko' | 'en';
 
-/** Hub grouping: game AIs, site systems, or the site's story (timeline). */
-export type DevlogCategory = 'ai' | 'systems' | 'story';
+/** Hub grouping: behind-the-scenes stories told from the data, game AIs, site systems, or the site's story (timeline). */
+export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story';
 
 export type DevlogCopy = {
   meta: { title: string; description: string; keywords: string[] };
@@ -33,6 +34,10 @@ export type DevlogArticle = {
   category: DevlogCategory;
   /** Games the article is about; the first one sets the accent colour and the "play" link. */
   games: GameId[];
+  /** The 「게임 해보러 가기」 block above the comments: these games (default: `games`), from the catalog. */
+  play?: GameId[];
+  /** Extra entries in that block: a page under a catalog game's route (e.g. slitherlink + '/region'). */
+  playExtras?: { game: GameId; sub: string; ko: string; en: string }[];
   /** First published, 'YYYY-MM-DD'. */
   published: string;
   /** Last substantive revision, 'YYYY-MM-DD'. */
