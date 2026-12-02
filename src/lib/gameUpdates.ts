@@ -675,6 +675,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '컬러 링크', en: 'Color Link Duel' },
     items: [
       {
+        date: '12/02', icon: Flame,
+        ko: { title: 'HELL UPDATE: 매우 어려움 AI가 모든 수를 읽어요', desc: '매우 어려움 AI가 이제 둘 수 있는 모든 배치를 읽고, 상대가 둘 곳이 가장 적게 남는 수를 골라요. 상대가 끝낼 수 있는 수는 미리 읽어서 피하니, 한 수 한 수 더 조심해서 두세요.' },
+        en: { title: 'HELL UPDATE: Very Hard now reads every move', desc: 'The Very Hard AI now reads every placement and picks the one that leaves you the fewest places to go. It reads ahead and steers clear of moves that would let you finish it, so every stone counts.' },
+      },
+      {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막으로 이은 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
         en: { title: 'See the final board before the result', desc: 'When the game ends the last links stay on screen for a moment before the result. Wait a moment or tap anywhere to open the result.' },

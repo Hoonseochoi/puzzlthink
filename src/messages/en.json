@@ -8541,6 +8541,8 @@
     "soon": "Coming soon",
     "soonDesc": "Opening soon",
     "duelOnly": "1:1",
+    "updateTag": "HELL UPDATE",
+    "updateNote": "The AI now reads every move (12/02)",
     "clears": "{n} cleared",
     "noClears": "Nobody has beaten it yet",
     "myTitle": "My record",

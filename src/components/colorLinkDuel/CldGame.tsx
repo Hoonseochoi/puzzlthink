@@ -6,7 +6,7 @@ import { BookOpen, Flag, RotateCcw, Trophy } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import { CLD_ROOM } from '@/hooks/useColorLinkDuelRoom';
 import { useLocalRoom } from '@/hooks/useRealtimeRoom';
-import { type CldAiAnswer, type CldAiRequest, type CldLevel, aiGoesFirst, cldAiAnswer, isCldLevel } from '@/lib/colorLinkDuelAi';
+import { CLD_HELL_THINK_MS, type CldAiAnswer, type CldAiRequest, type CldLevel, aiGoesFirst, cldAiAnswer, isCldLevel } from '@/lib/colorLinkDuelAi';
 import { type CldRoom, CLD_COIN_MS, createCldRoom, isPlaying, reduceCldRoom } from '@/lib/colorLinkDuelRoom';
 import type { CldTier } from '@/lib/colorLinkDuelBoards';
 import { setRoomPlaying } from '@/lib/roomChat';
@@ -84,7 +84,8 @@ export default function CldGame() {
       setThinking(true);
       const started = Date.now();
       if (aiTurn) {
-        const answer = await askAi({ kind: 'turn', board: room.board, opening: room.placements === 0, seed: Math.floor(Math.random() * 1e9), thinkMs: 900, level: room.level ?? 'hell' });
+        const level = room.level ?? 'hell';
+        const answer = await askAi({ kind: 'turn', board: room.board, opening: room.placements === 0, seed: Math.floor(Math.random() * 1e9), thinkMs: level === 'hell' ? CLD_HELL_THINK_MS : 900, level });
         await sleep(Math.max(0, 1300 - (Date.now() - started)));
         if (cancelled) return;
         setThinking(false);

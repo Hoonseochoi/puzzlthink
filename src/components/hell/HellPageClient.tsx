@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Award, Lock, Skull, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { hellGameList, hellGames, hellHref, hellLabel } from '@/lib/hell';
+import { hellGameList, hellGames, hellHref, hellLabel, hellUpdated } from '@/lib/hell';
 import { useNow } from '@/lib/useNow';
 import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
@@ -29,7 +29,8 @@ export default function HellPageClient() {
   const [aiRecord, setAiRecord] = useState<Map<GameId, { w: number; l: number; d: number }> | null>(null);
   const [certs, setCerts] = useState<{ id: string; game: GameId; clear_no: number }[]>([]);
   const ranking = useBlackPieceRanking(10);
-  const games = hellGames(useNow() || undefined); // 러시아장기 leaves at 2W (12/02 00:00 KST)
+  const now = useNow();
+  const games = hellGames(now || undefined); // 러시아장기 leaves at 2W (12/02 00:00 KST)
   const me = ranking?.find((r) => r.is_me) ?? null;
 
   useEffect(() => {
@@ -88,8 +89,10 @@ export default function HellPageClient() {
                   <FitTile title={tc(game.id)} className={`rounded-[14px] bg-black/50 ${game.hell.live ? '' : 'opacity-40 grayscale'}`}><GamePreview id={game.id} /></FitTile>
                   <span className="pointer-events-none absolute inset-0 rounded-[14px] bg-gradient-to-t from-[#ff2448]/25 to-transparent mix-blend-screen" />
                   {game.hell.query && <span className="absolute left-2 top-2 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-black text-[#ff8ea0] ring-1 ring-[#ff3355]/50">{t('duelOnly')}</span>}
+                  {hellUpdated(game.id, now) && <span title={t('updateNote')} className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-[#ff3355] px-2 py-0.5 text-[10px] font-black tracking-[0.06em] text-white shadow-[0_0_12px_rgba(255,51,85,.7)] ring-1 ring-[#ffb3c0]/60"><Skull size={10} />{t('updateTag')}</span>}
                 </div>
                 <p className="mt-2.5 truncate px-1 text-sm font-black sm:text-base">{tc(game.id)}</p>
+                {hellUpdated(game.id, now) && <p className="mt-0.5 line-clamp-2 break-keep px-1 text-[10.5px] font-bold leading-4 text-[#ff8ea0]">{t('updateNote')}</p>}
                 {game.hell.live && <p className="mt-0.5 flex items-center gap-1.5 px-1 font-mono text-[13px] font-black text-[#ff5a74] sm:text-sm"><span className="rounded bg-[#ff3355]/15 px-1.5 py-0.5 text-[10px] tracking-[0.1em] text-[#ff8ea0] ring-1 ring-[#ff3355]/40">AI</span>{rec ? (rec.d ? t('aiRecordDraw', { w: rec.w, l: rec.l, d: rec.d }) : t('aiRecord', { w: rec.w, l: rec.l })) : '—'}</p>}
                 <p className="mt-0.5 px-1 text-[11px] font-bold text-white/45">{!game.hell.live ? t('soonDesc') : n ? t('clears', { n }) : t('noClears')}</p>
                 {game.hell.live

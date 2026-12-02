@@ -35,6 +35,17 @@ export const hellGameList = (names: string[], locale: string) =>
 export const isHellNow = (id: CatalogId, at = Date.now()) => hellGames(at).some((g) => g.id === id && g.hell.live);
 
 /**
+ * "HELL UPDATE" tags: a game whose 매우 어려움 AI just got stronger, tagged on the hell page and the home game lists
+ * until `until` (ms), after which the tag drops off by itself.
+ * 컬러 링크 12/02: the AI reads every move (colorLinkDuelAi.ts hellPlace); tagged for a week.
+ */
+const HELL_UPDATES: Partial<Record<CatalogId, { until: number }>> = {
+  colorLinkDuel: { until: Date.parse('2026-12-09T00:00:00+09:00') },
+};
+/** Does this game carry the "HELL UPDATE" tag at a moment (pass a real time: 0 means not known yet, no tag)? */
+export const hellUpdated = (id: CatalogId, at: number) => at > 0 && at < (HELL_UPDATES[id]?.until ?? 0) && isHellNow(id, at);
+
+/**
  * Start link for a hell game: `?difficulty=hell` (after the game's own query, e.g. `mode=two`) plus `#play`,
  * which makes the game page skip its start screen. Each game reads `difficulty=hell` on load.
  */

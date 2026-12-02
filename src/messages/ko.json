@@ -8700,6 +8700,8 @@
     "soon": "준비 중",
     "soonDesc": "곧 열려요",
     "duelOnly": "1:1",
+    "updateTag": "HELL UPDATE",
+    "updateNote": "AI가 모든 수를 읽도록 더 강해졌어요 (12/02)",
     "clears": "{n}명 클리어",
     "noClears": "아직 아무도 못 깼어요",
     "myTitle": "내 기록",
