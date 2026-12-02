@@ -265,23 +265,23 @@ function opponentFinishes(board: CldBoard, end: number): boolean {
 
 /* ------------------------------------------------------------------ 매우 어려움: reading the moves (from 12/02) */
 
-// The space-race player above trusts one count of the open ground. From 12/02 매우 어려움 reads the moves instead.
-// What decides a game is the finishing move: a placement after which the opponent faces one lone colour and no
-// room left for a new colour's line (they are stuck). So it reads, with the time it has (hellPlace):
+// The space-race player above trusts one count of the open ground. From 12/02 매우 어려움 reads the moves on top
+// of it. What decides a game is the finishing move: a placement after which the opponent faces one lone colour and
+// no room left for a new colour's line (they are stuck). With the time it has (hellPlace):
 //
-// - Moves: every placement, built one stone at a time from a known way of joining the board drawn tight. A stone
-//   whose line fits beside the others needs no solver; a line that runs into another one (under the stone or in
-//   the way) has that one drawn again around it; at the root, a first stone that still does not fit goes to the
-//   solver.
-// - Finishing moves are looked for first: quickly among those, then with the solver's sweep, then (once the open
-//   ground is small) every placement that could finish, each with the full solver. One found is played.
-// - Otherwise it orders the placements by the room they leave the opponent (the open cells a new colour could
-//   still start on: fewer is better) with the space race on top, and reads deeper on each pass until the
-//   deadline (alpha-beta, positions remembered): pass 2 reads whether the opponent can finish after each of the
-//   best placements, pass 3 the opponent's answers and whether it can finish after them, and so on.
-// - Last, the chosen placement is checked in full with the solver: if the opponent could finish after it, the
-//   next best one is checked, while time lasts.
-// Every placement it plays comes with lines that join the board, so it never breaks the board while it can avoid it.
+// 1. It works out every placement, one stone at a time from a way of joining the board drawn tight: a stone whose
+//    line fits beside the others needs no solver; a line that runs into another one (under the stone or in the way)
+//    has that one drawn again around it; a first stone that still does not fit goes to the solver.
+// 2. It looks for a finishing move of its own: among those placements, with the solver's sweep, then (once the
+//    open ground is small) every placement that could finish, each with the full solver. One found is played.
+// 3. Otherwise it takes the space-race player's choice (the placement leaving the opponent the fewest new lines,
+//    on the winning side of the race) and reads the opponent's answers to it: a quick look, the sweep, then every
+//    finishing-type answer with the full solver. If none finishes, that choice is played.
+// 4. If one does, it reads the other placements, alpha-beta and one ply deeper each pass until the deadline
+//    (positions remembered), ordered by the room they leave the opponent (the open cells a new colour could
+//    still start on: fewer first) with the space race on top, and plays the best one that holds.
+// Every placement it works out comes with lines that join the board. Step 3 is the space-race player with its usual
+// 0.9 s whenever there is room for it, so on a slow phone it still plays at least that well in practice.
 
 /** A joined position: the board, one way of joining it, its open cells and the lone colours the mover faces. */
 type Pos = { board: CldBoard; paths: CldPaths; free: Uint8Array; s: number };
@@ -822,47 +822,82 @@ export function hellFindKill(board: CldBoard, ms = 2000): [number, number][] | n
  */
 export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), deadline = Date.now() + 2500, info?: HellInfo): [number, number][] {
   if (opening) return aiPlaceClassic(board, opening, seed, deadline, 'hell');
-  const rand = rng(seed);
+  const start = Date.now();
+  const think = Math.max(300, deadline - start);
+  const at = (share: number) => start + think * share;
   const base = solve(board, { cap: SURE_CAP });
   if (base.status !== 'ok') return aiPlaceClassic(board, opening, seed, deadline, 'hell');
-  const sr: Search = { end: deadline, solved: new Map(), stuck: new Map(), tt: new Map(), out: false, proof: FAST_CAP, wary: false };
+  const sr: Search = { end: at(0.3), solved: new Map(), stuck: new Map(), tt: new Map(), out: false, proof: FAST_CAP, wary: false };
   const paths = tighten(board, base.paths!);
   const root: Kid = { board, paths, free: freeCells(board, paths), s: loneColors(board).length, stones: [], key: board.join(','), room: 0 };
-  // The root's placements get a little longer than the deadline when needed: all of them are always looked at.
-  sr.end = deadline + 1500;
+  root.room = openRoom(root.free);
   const kids = expand(root, sr);
   // Out of time with nothing worked out (a very tangled board): the space-race player.
   if (sr.out && !kids.length) return aiPlaceClassic(board, opening, seed, deadline, 'hell');
   sr.out = false;
   // Stuck: every placement breaks the board. The space-race player picks the one hardest to see through, briefly.
   if (!kids.length) return aiPlaceClassic(board, opening, seed, Date.now() - 1200, 'hell');
-  const start = Date.now();
-  const think = Math.max(300, deadline - start);
-  sr.end = start + think / 6;
+
+  // 1. A finishing move: among the placements, with the sweep, then (on a small open ground) every one in full.
+  sr.end = at(0.15);
   let kill = findKill(root, sr, true, kids);
   sr.out = false;
-  // Then every finishing-type placement with the full solver (as many as a third of the time allows), once the
-  // open ground is small enough for one placement to close it.
-  root.room = openRoom(root.free);
   if (!kill && root.room <= SWEEP_ROOM) {
-    sr.end = start + think / 3;
+    sr.end = at(0.3);
     kill = scanKills(root, sr, true, true);
     sr.out = false;
   }
   if (info) Object.assign(info, { kids: kids.length, kill: !!kill, depth: 1, best: 0, searched: 0 });
   if (kill) return kill.stones;
-  // Reading ahead until 60% of the time; the rest checks the chosen placement in full.
-  sr.end = start + think * 0.6;
-  // Reading ahead: finishing moves are checked with less solver effort per cell (and the stuck verdicts kept apart).
-  sr.proof = READ_PROOF;
+
+  // 2. The space-race player's choice (with the time it had before, 0.9 s, when there is room for it), then read:
+  // can the opponent finish after it? If not, it is played.
+  const pick = aiPlaceClassic(board, false, seed, Date.now() + Math.max(300, Math.min(900, at(0.6) - Date.now())), 'hell');
+  const pickBoard = place(board, pick).join(',');
+  let pickKid = kids.find((k) => keyOf(k) === pickBoard);
+  if (!pickKid) {
+    const res = solve(place(board, pick), { cap: FAST_CAP });
+    if (res.status === 'ok') {
+      const next = place(board, pick);
+      const tight = tighten(next, res.paths!);
+      const free = freeCells(next, tight);
+      pickKid = { board: next, paths: tight, free, s: loneColors(next).length, stones: pick, room: openRoom(free) };
+    }
+  }
+  sr.wary = true;
   sr.stuck = new Map();
-  // Pass 1: the opponent's room and the space race. Ties broken at random.
+  const answered = (k: Kid, until: number): boolean => {
+    if (k.s !== 1 && k.s !== 3 && stonesToPlace(k.board, false) === 2) return false;
+    sr.proof = READ_PROOF;
+    sr.end = Math.min(until, Date.now() + think * 0.2);
+    if (findKill(k, sr, true)) return true;
+    sr.out = false;
+    if (k.room > SWEEP_ROOM) return false;
+    sr.proof = FAST_CAP;
+    sr.end = until;
+    const answer = scanKills(k, sr, true, true);
+    sr.out = false;
+    return !!answer;
+  };
+  if (pickKid && !answered(pickKid, at(0.85))) {
+    if (info) info.searched = -1;
+    return pick;
+  }
+
+  // 3. The space-race choice loses (or breaks the board): read the other placements for one that holds.
+  const rand = rng(seed);
+  sr.proof = READ_PROOF;
+  sr.wary = false;
+  sr.stuck = new Map();
+  sr.end = at(0.97);
   const value = new Map<Kid, number>();
   const noise = new Map<Kid, number>(kids.map((k) => [k, rand()]));
-  // A rough count of new lines first (pockets / CLD_MIN), the greedy count for the best few hundred.
+  // Pass 1: the room left to the opponent (fewer cells for a new colour first) and the space race. A rough count of
+  // new lines first (pockets / CLD_MIN), the greedy count for the best few hundred.
   for (const k of kids) value.set(k, -staticValue(k, true));
   kids.sort((a, b) => value.get(b)! - value.get(a)!);
   for (const k of kids.slice(0, 300)) value.set(k, -staticValue(k));
+  if (pickKid) value.set(kids.find((k) => keyOf(k) === keyOf(pickKid!)) ?? pickKid, -WIN_V);
   const order = () => kids.sort((a, b) => value.get(b)! - value.get(a)! || a.room - b.room || noise.get(a)! - noise.get(b)!);
   order();
   for (let depth = 2; depth < ROOT_BEAM.length; depth++) {
@@ -870,7 +905,8 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
     let held = false;
     for (let i = 0; i < kids.length; i++) {
       if (i >= ROOT_BEAM[depth] && held) break;
-      // The opponent's answers to each placement here are read in full (the solver's sweep included).
+      if (value.get(kids[i])! <= -WIN_V) break;
+      // The opponent's answers to each placement here are read with the solver's sweep too.
       const v = -negamax(kids[i], depth - 1, -WIN_V - 1, WIN_V + 1, sr, depth === 2, false);
       if (sr.out) break;
       passValue.set(kids[i], v);
@@ -881,24 +917,10 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
     // Once one of them holds, a placement read less deeply ranks below the best one read through.
     let top = -Infinity;
     for (const [k, v] of passValue) { value.set(k, v); top = Math.max(top, v); }
-    if (held) for (const k of kids) if (!passValue.has(k) && value.get(k)! >= top) value.set(k, top - 1);
+    if (held) for (const k of kids) if (!passValue.has(k) && value.get(k)! >= top && value.get(k)! > -WIN_V) value.set(k, top - 1);
     order();
     if (info && passValue.size) Object.assign(info, { depth: sr.out ? depth - 0.5 : depth, best: value.get(kids[0]), searched: passValue.size });
     if (sr.out || value.get(kids[0])! >= WIN_V - 100) break;
-  }
-  // Last check, in full: can the opponent finish after the chosen placement? Then the next best one, while time lasts.
-  sr.out = false;
-  sr.end = deadline + 400;
-  sr.proof = FAST_CAP;
-  sr.wary = true;
-  sr.stuck = new Map();
-  let netted = 0;
-  for (const k of kids) {
-    if (value.get(k)! <= -WIN_V + 100 || k.room > SWEEP_ROOM) break;
-    const answer = scanKills(k, sr, true, true);
-    if (sr.out) return k.stones;
-    if (!answer) { if (info) info.netted = netted; return k.stones; }
-    netted++;
   }
   return kids[0].stones;
 }
