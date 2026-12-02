@@ -2,12 +2,12 @@
 
 // The odds panel: exact chances of each final hand for me and for the opponent, and win / carry / lose, counted from
 // the cards I can see (choiceHoldemOdds). A strip above the controls; tap it for the full sheet with the unseen cards.
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronUp, Percent } from 'lucide-react';
 import { CH_CATS, type ChView } from '@/lib/choiceHoldem';
-import { type OddsScene, unseenCounts, viewScenes } from '@/lib/choiceHoldemOdds';
+import { type OddsScene, unseenCounts } from '@/lib/choiceHoldemOdds';
 import type { ChCopy } from './copy';
 import { CH_VARS, NUMBER_TONE } from './copy';
 import { ChCard } from './ChArt';
@@ -80,10 +80,14 @@ export function UnseenRow({ seen, t }: { seen: number[]; t: ChCopy }) {
   );
 }
 
-export default function ChOdds({ view, t, on, onToggle }: { view: ChView; t: ChCopy; on: boolean; onToggle: () => void }) {
+/**
+ * `view` and `scenes` are what I may count from right now (chCountableView / chShownScenes): null while a card they
+ * would use is still face down on my screen — then the strip waits instead of showing a number.
+ */
+export default function ChOdds({ view, scenes: given, t, on, onToggle }: { view: ChView | null; scenes: OddsScene[] | null; t: ChCopy; on: boolean; onToggle: () => void }) {
   const [open, setOpen] = useState(false);
-  const scenes = useMemo(() => (on ? viewScenes(view) : []), [view, on]);
-  const unseenTotal = 20 - view.seen.length;
+  const scenes = on && view && given ? given : [];
+  const unseenTotal = view ? 20 - view.seen.length : 0;
   if (!on) {
     return (
       <button type="button" onClick={onToggle} className="flex w-full items-center justify-center gap-1.5 rounded-[12px] border border-white/10 bg-white/[0.03] py-2 text-[11px] font-bold text-white/45">
@@ -91,7 +95,13 @@ export default function ChOdds({ view, t, on, onToggle }: { view: ChView; t: ChC
       </button>
     );
   }
-  if (!scenes.length) return null;
+  if (!view || !scenes.length) {
+    return (
+      <div className="flex h-[46px] w-full items-center justify-center gap-1.5 rounded-[12px] border border-white/10 bg-black/30 text-[11px] font-bold text-white/40">
+        <Percent size={12} />{t.oddsDealing}
+      </div>
+    );
+  }
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-expanded={open} className="group flex w-full items-center gap-2.5 rounded-[12px] border border-(--accent)/25 bg-black/40 px-3 py-2 text-left">
@@ -124,7 +134,7 @@ export default function ChOdds({ view, t, on, onToggle }: { view: ChView; t: ChC
                   <Ladder s={s} t={t} />
                 </div>
               ))}
-              <div className="mt-3 rounded-[14px] border border-white/10 bg-black/30 p-3"><UnseenRow seen={view.seen} t={t} /></div>
+              {view && <div className="mt-3 rounded-[14px] border border-white/10 bg-black/30 p-3"><UnseenRow seen={view.seen} t={t} /></div>}
               <p className="mt-3 break-keep text-[11px] leading-relaxed text-white/45">{t.oddsNote(unseenTotal)}</p>
             </motion.div>
           </motion.div>

@@ -4,15 +4,19 @@
 // the split in the middle, my cards near the thumb, the odds strip and the controls at the bottom.
 // Cards reveal on a timer: the three shared cards one by one, the split's face-down card when it changes hands,
 // and the opponent's cards at the showdown, the second one a beat after the first.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// My cards sit in a teal frame ("내 패"), the opponent's in a violet one ("상대 패"); a pill under every private card
+// says who can see it. Numbers (odds, hand names) are only counted from cards face up on this screen.
+// A finished round moves on by itself after a short beat (owner 12/02); the match-over screen still waits.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Eye, Minus, Plus } from 'lucide-react';
-import { type ChAction, type ChSeat, type ChState, anteFor, chHand, chPot, chView, nextAnteRound } from '@/lib/choiceHoldem';
+import { type ChAction, type ChSeat, type ChState, anteFor, chHand, chPot, chSight, chView, nextAnteRound } from '@/lib/choiceHoldem';
 import { CH_PERSONAS, type ChPersonaId } from '@/lib/choiceHoldemAi';
+import { chCountableView, chShownScenes } from '@/lib/choiceHoldemOdds';
 import { Stone } from '../StoneAvatar';
 import { useMyNickname } from '../PieceStone';
 import { PersonaBubble, type PersonaSay } from '../ui/AiPersona';
-import { ChCard, Chip, ChipStack, type Mood, PersonaStone } from './ChArt';
+import { ChCard, Chip, ChipStack, type Mood, PersonaStone, SightTag } from './ChArt';
 import ChOdds from './ChOdds';
 import type { ChCopy } from './copy';
 import { personaCopy } from './personas';
@@ -30,7 +34,14 @@ export type TableProps = {
   thinking: boolean;
   oddsOn: boolean;
   onOdds: () => void;
+  /** A sheet is open over the table (rules, 패보기, tutorial): the next round waits. */
+  hold?: boolean;
 };
+
+/** The beat after a round's result before the next deal (ms): a fold is read at once, a showdown after its reveal. */
+export const CH_NEXT_MS = { fold: 2000, show: 2300 } as const;
+/** How a card travels from the split to a hand: a spring with a little overshoot, so it settles. */
+const FLY = { type: 'spring', stiffness: 300, damping: 22, mass: 0.8 } as const;
 
 /** "1·2·3·4 — 5 for a straight" / "pair of 4s so far" for my four known cards before the split. */
 function partialName(cards: number[], t: ChCopy, en: boolean) {
@@ -46,26 +57,71 @@ function partialName(cards: number[], t: ChCopy, en: boolean) {
 }
 
 function useRevealClock(s: ChState) {
-  // 0 = nothing yet … 3 = everything of this moment shown. Keyed by round + phase.
-  const [step, setStep] = useState(3);
+  // 0 = nothing yet … 3 = everything of this moment shown. Keyed by round + phase. A restored match shows everything.
   const key = `${s.round}-${s.phase}`;
+  const isShow = s.phase === 'showdown';
+  const isDeal = s.phase === 'bet1' || (s.phase === 'split' && s.events.length <= 1);
+  const [clock, setClock] = useState({ key, step: 3 });
   const last = useRef(key);
   useEffect(() => {
     if (last.current === key) return;
     last.current = key;
-    const isShow = s.phase === 'showdown';
-    const isDeal = s.phase === 'bet1' || (s.phase === 'split' && s.events.length <= 1);
     if (!isShow && !isDeal) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new round / showdown restarts its reveal
-    setStep(0);
+    setClock({ key, step: 0 });
     const gaps = isShow ? [450, 1050, 1700] : [380, 760, 1140];
-    const ids = gaps.map((ms, i) => window.setTimeout(() => { setStep(i + 1); playCard(); }, ms));
+    const ids = gaps.map((ms, i) => window.setTimeout(() => { setClock({ key, step: i + 1 }); playCard(); }, ms));
     return () => ids.forEach((id) => window.clearTimeout(id));
-  }, [key, s.phase, s.events.length]);
-  return step;
+  }, [key, isShow, isDeal]);
+  // The first render of a new deal or showdown (before the clock restarts): nothing of it is turned over yet.
+  if (clock.key !== key) return isShow || isDeal ? 0 : 3;
+  return clock.step;
 }
 
-export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction, say, mood, thinking, oddsOn, onOdds }: TableProps) {
+/** Calls `go` once `active` has held for `ms`; the seconds left, for the countdown. Restarts if `active` drops. */
+function useAutoNext(active: boolean, ms: number, go: () => void) {
+  const goRef = useRef(go);
+  useEffect(() => { goRef.current = go; }, [go]);
+  const [left, setLeft] = useState(Math.ceil(ms / 1000));
+  useEffect(() => {
+    if (!active) return;
+    const t0 = Date.now();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the countdown restarts with the beat
+    setLeft(Math.ceil(ms / 1000));
+    const tick = window.setInterval(() => setLeft(Math.max(0, Math.ceil((ms - (Date.now() - t0)) / 1000))), 200);
+    const id = window.setTimeout(() => goRef.current(), ms);
+    return () => { window.clearTimeout(id); window.clearInterval(tick); };
+  }, [active, ms]);
+  return left;
+}
+
+/** The page is in front (a hidden tab does not deal on: the player would miss the result). */
+function usePageVisible() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const on = () => setVisible(document.visibilityState !== 'hidden');
+    on();
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, []);
+  return visible;
+}
+
+/** The bar under a finished round: it fills during the beat; a tap deals at once. */
+export function NextBar({ ms, ready, running, onGo, label, now }: { ms: number; ready: boolean; running: boolean; onGo: () => void; label: string; now: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <button type="button" disabled={!ready} onClick={onGo} className="relative h-14 w-full overflow-hidden rounded-[12px] border border-(--accent)/40 bg-(--accent)/10 text-sm font-black text-white disabled:opacity-50">
+      {ready && running && <motion.span className="absolute inset-y-0 left-0 bg-(--accent)/30" initial={{ width: '0%' }} animate={{ width: '100%' }} transition={{ duration: reduce ? 0 : ms / 1000, ease: 'linear' }} />}
+      <span className="relative flex items-center justify-center gap-2">
+        <span className="font-mono tabular-nums text-(--accent)">{ready ? label : '…'}</span>
+        {ready && <span className="rounded-full bg-(--accent) px-2 py-0.5 text-[11px] text-(--accent-ink)">{now}</span>}
+      </span>
+    </button>
+  );
+}
+
+export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction, say, mood, thinking, oddsOn, onOdds, hold = false }: TableProps) {
   const en = locale === 'en';
   const reduce = useReducedMotion();
   const opp: ChSeat = me === 0 ? 1 : 0;
@@ -73,7 +129,6 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
   const pc = personaCopy(persona, locale);
   const name = en ? p.nameEn : p.name;
   const myNick = useMyNickname();
-  const view = useMemo(() => chView(s, me), [s, me]);
   const step = useRevealClock(s);
   const showdown = s.phase === 'showdown';
   const ended = s.phase === 'showdown' || s.phase === 'folded';
@@ -82,6 +137,14 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
   const amFirst = s.first === me;
   const last = s.log[s.log.length - 1];
   const dealing = (s.phase === 'bet1' || s.phase === 'split') && step < 3 && s.events.length <= 1;
+  // What I may count from: only cards face up on this screen (the deal turns the shared cards over one by one).
+  const sharedShown = dealing ? step : s.shared.length;
+  const view = useMemo(() => chCountableView(s, me, sharedShown), [s, me, sharedShown]);
+  const scenes = useMemo(() => (oddsOn ? chShownScenes(s, me, sharedShown) : null), [s, me, sharedShown, oddsOn]);
+  const sight = useMemo(() => chSight(s, me), [s, me]);
+  // Bets and turns (public to me): what the controls work from.
+  const ctl = useMemo(() => chView(s, me), [s, me]);
+  const lid = (id: number) => (reduce ? undefined : `ch-${s.round}-${id}`);
 
   // Chip sounds when bets move.
   const potNow = chPot(s);
@@ -95,16 +158,18 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
   const bets: [number, number] = ended && last ? [0, 0] : [s.bet[0], s.bet[1]];
   const resultShown = !showdown || step >= 3;
 
-  // Opponent's cards as I see them: known ones face up (marked), the rest backs until the showdown reveals them.
+  // Opponent's cards as I see them: known ones face up, the rest backs (no number in the page) until the showdown.
   const oppCards = s.priv[opp];
-  const knownIds = new Set<number>();
-  if (sp && amFirst) sp.cards.forEach((c) => knownIds.add(c.id));
-  if (sp && sp.up !== null) knownIds.add(sp.cards[sp.up].id);
   const revealOpp = (i: number) => showdown && (i === 0 ? step >= 1 : step >= 2);
 
-  const myHand = s.priv[me].length === 2 ? chHand(s.priv[me].map((c) => c.v), s.shared.map((c) => c.v)) : null;
+  // My hand's name, from what is face up on my screen only (nothing while the deal is still turning over).
+  const mineNow = ended ? s.priv[me].map((c) => c.v) : view?.mine ?? [];
+  const sharedNow = ended ? s.shared.map((c) => c.v) : view?.shared ?? [];
+  const myHand = mineNow.length === 2 && sharedNow.length === 3 ? chHand(mineNow, sharedNow) : null;
   const oppHand = showdown && last?.hands ? last.hands[opp] : null;
-  const myLabel = myHand ? t.handName(myHand.cat, myHand.nums) : s.priv[me].length ? partialName([...s.priv[me], ...s.shared].map((c) => c.v), t, en) : '';
+  const myLabel = myHand ? t.handName(myHand.cat, myHand.nums) : mineNow.length && sharedNow.length === 3 ? partialName([...mineNow, ...sharedNow], t, en) : '';
+  // The split card that reached me face down turns over in my hand (I am the second player and took the back).
+  const flipped = sp?.took === 'down' && !amFirst ? sp.cards[sp.up === 0 ? 1 : 0]?.id : null;
   const winner = ended ? last?.winner ?? null : null;
   const carried = ended && last?.end === 'carry';
 
@@ -118,20 +183,32 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
 
   // Raise tray.
   const [raising, setRaising] = useState(false);
-  const range = view.raise;
+  const range = ctl.raise;
   const [raiseTo, setRaiseTo] = useState(0);
   const [preset, setPreset] = useState<string | null>(null);
   useEffect(() => { setRaising(false); }, [s.round, s.phase, s.toAct]); // eslint-disable-line react-hooks/set-state-in-effect -- the tray closes when the turn moves
   const presets = range ? [
     { label: t.minRaise, to: range[0] },
-    { label: t.halfPot, to: Math.min(range[1], Math.max(range[0], view.bet[1] + Math.round((view.pot + view.toCall) / 2))) },
-    { label: t.fullPot, to: Math.min(range[1], Math.max(range[0], view.bet[1] + view.pot + view.toCall)) },
+    { label: t.halfPot, to: Math.min(range[1], Math.max(range[0], ctl.bet[1] + Math.round((ctl.pot + ctl.toCall) / 2))) },
+    { label: t.fullPot, to: Math.min(range[1], Math.max(range[0], ctl.bet[1] + ctl.pot + ctl.toCall)) },
     { label: t.allIn, to: range[1] },
   ] : [];
   const openRaise = () => { if (!range) return; setRaiseTo(presets[1]?.to ?? range[0]); setPreset(presets[1]?.label ?? null); setRaising(true); };
 
   const phaseLabel = t.phase[s.phase] ?? '';
   const meStone = <Stone name={myNick || t.you} size={34} />;
+
+  // The next round deals itself after a beat once the result is on screen; a sheet over the table or a hidden tab waits.
+  const visible = usePageVisible();
+  const nextMs = last?.end === 'fold' ? CH_NEXT_MS.fold : CH_NEXT_MS.show;
+  const goNext = useCallback(() => onAction({ t: 'next' }), [onAction]);
+  const nextLeft = useAutoNext(ended && resultShown && !hold && visible, nextMs, goNext);
+  const sightTag = (who: 'mine' | 'opp', i: number) => {
+    if (showdown) return <SightTag kind="shared" text={t.sight.all} />;
+    const k = who === 'mine' ? sight.mine[i] : sight.opp[i];
+    if (who === 'mine') return <SightTag kind={k === 'both' ? 'shared' : 'mine'} text={k === 'both' ? t.sight.both : t.sight.me} />;
+    return <SightTag kind={k === 'both' ? 'shared' : 'hidden'} text={k === 'both' ? t.sight.known : t.sight.them} />;
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 pb-[calc(env(safe-area-inset-bottom)+150px)]">
@@ -155,17 +232,23 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
             {thinking && <span className="flex items-center gap-1 text-[10px] font-bold text-white/45">{[0, 1, 2].map((i) => <motion.span key={i} className="h-1 w-1 rounded-full bg-white/60" animate={{ opacity: [0.2, 1, 0.2] }} transition={{ repeat: Infinity, duration: 1, delay: i * 0.2 }} />)}</span>}
           </div>
         </div>
-        <div className="flex shrink-0 gap-1 pt-1">
-          {oppCards.map((c, i) => {
-            const known = knownIds.has(c.id);
-            const face = revealOpp(i) || (known && !showdown) || (known && showdown);
-            return (
-              <span key={c.id} className="relative">
-                <ChCard v={c.v} up={face && (revealOpp(i) || known)} size="sm" delay={0} dim={known && !showdown} glow={showdown && winner === opp && step >= 3 ? '#ffd36b' : undefined} />
-                {known && !showdown && <Eye size={11} className="absolute -right-1 -top-1 rounded-full bg-black/80 p-[1px] text-(--accent)" />}
-              </span>
-            );
-          })}
+        <div data-zone="opp" className="shrink-0 rounded-[14px] border border-[#b48cff]/40 bg-[#b48cff]/[0.08] px-1.5 pb-1.5 pt-1">
+          <p className="text-center text-[9.5px] font-black tracking-[0.12em] text-[#d9c6ff]">{t.zoneOpp}</p>
+          <div className="mt-1 flex gap-1.5">
+            {oppCards.map((c, i) => {
+              const known = sight.opp[i] === 'both';
+              const face = revealOpp(i) || known;
+              return (
+                <span key={c.id} className="flex w-[46px] flex-col items-center gap-1">
+                  <motion.span layoutId={lid(c.id)} transition={FLY} className="block">
+                    <ChCard v={face ? c.v : null} up={face} size="sm" enter={i ? 'none' : 'drop'} glow={showdown && winner === opp && step >= 3 ? '#ffd36b' : undefined} />
+                  </motion.span>
+                  {sightTag('opp', i)}
+                </span>
+              );
+            })}
+            {oppCards.length < 2 && <span className="flex w-[46px] flex-col items-center gap-1"><span className="grid h-[51px] w-[36px] place-items-center rounded-[6px] border border-dashed border-[#b48cff]/30 text-[10px] font-bold text-[#d9c6ff]/50">+1</span><span className="h-[12px]" /></span>}
+          </div>
         </div>
       </div>
       {oppHand && step >= 2 && <motion.p initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="-mt-1 pr-1 text-right text-[11px] font-black text-[#cdb6ff]">{t.handName(oppHand.cat, oppHand.nums)}</motion.p>}
@@ -190,13 +273,14 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
 
         {/* shared cards */}
         <div className="relative mt-2 flex justify-center gap-2">
-          {s.shared.map((c, i) => <ChCard key={`${s.round}-${c.id}`} v={c.v} up={!dealing || step > i} size="lg" delay={0} />)}
+          {s.shared.map((c, i) => <ChCard key={`${s.round}-${c.id}`} v={!dealing || step > i ? c.v : null} up={!dealing || step > i} size="lg" delay={0} />)}
         </div>
+        <p className="relative mt-1 flex items-center justify-center gap-1 text-[9px] font-black tracking-[0.1em] text-white/40"><Eye size={10} />{t.zoneShared}</p>
 
         {/* the split */}
         <AnimatePresence mode="popLayout">
           {sp && !sp.took && (
-            <motion.div key={`split-${s.round}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} className="relative mt-2 rounded-[16px] border border-dashed border-(--accent)/35 bg-black/25 px-3 py-1.5">
+            <motion.div key={`split-${s.round}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="relative mt-2 rounded-[16px] border border-dashed border-(--accent)/35 bg-black/25 px-3 py-1.5">
               <p className="text-center text-[10px] font-black tracking-[0.18em] text-(--accent)">{t.phase.split}</p>
               <div className="mt-1 flex items-end justify-center gap-5">
                 {[0, 1].map((i) => {
@@ -212,15 +296,26 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
                     if (mineToPick) setPickUp(i as 0 | 1);
                     else if (s.phase === 'choose' && myTurn) onAction({ t: 'take', which: isUp ? 'up' : 'down' });
                   };
+                  // Will this card lie face up (everyone sees it) or face down (only the 선 has seen it)?
+                  const goesUp = laid ? isUp : mineToPick && pickUp !== null ? pickUp === i : null;
+                  // Tappable cards bob gently until one is picked; a tap lifts and presses it.
+                  const lifted = mineToPick && pickUp === i;
+                  const bob = tappable && !lifted && !reduce;
                   return (
-                    <button key={card.id} type="button" disabled={!tappable} onClick={onTap} className="flex flex-col items-center gap-1 disabled:cursor-default">
-                      <motion.span animate={{ y: picked ? -6 : 0, rotate: laid && !isUp ? 4 : 0 }}>
-                        <ChCard v={visible ? card.v : null} up={visible && (laid ? isUp || amFirst : true)} size="md" glow={picked ? '#4fe3c1' : tappable ? 'rgba(255,255,255,.25)' : undefined} dim={amFirst && laid && !isUp} />
+                    <motion.button key={card.id} type="button" disabled={!tappable} onClick={onTap} aria-pressed={tappable ? picked : undefined}
+                      whileHover={tappable && !reduce ? { y: -6, scale: 1.04 } : undefined} whileTap={tappable && !reduce ? { scale: 0.92 } : undefined}
+                      className="flex flex-col items-center gap-1 disabled:cursor-default">
+                      <motion.span animate={bob ? { y: [0, -3, 0] } : { y: lifted ? -8 : 0, rotate: laid && !isUp ? 4 : 0 }}
+                        transition={bob ? { repeat: Infinity, duration: 1.6, ease: 'easeInOut', delay: i * 0.25 } : { type: 'spring', stiffness: 420, damping: 18 }}>
+                        <motion.span layoutId={lid(card.id)} transition={FLY} className="block">
+                          <ChCard v={visible ? card.v : null} up={visible && (laid ? isUp || amFirst : true)} size="md" enter="none" glow={picked ? '#4fe3c1' : tappable ? 'rgba(255,255,255,.25)' : undefined} dim={amFirst && laid && !isUp} />
+                        </motion.span>
                       </motion.span>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${laid || mineToPick ? (picked ? 'bg-(--accent) text-(--accent-ink)' : 'bg-white/10 text-white/60') : 'text-white/30'}`}>
                         {laid ? (isUp ? t.faceUp : t.faceDown) : mineToPick ? (pickUp === null ? '?' : picked ? t.faceUp : t.faceDown) : '·'}
                       </span>
-                    </button>
+                      {goesUp !== null && <SightTag kind={goesUp ? 'shared' : amFirst ? 'mine' : 'hidden'} text={goesUp ? t.sight.all : amFirst ? t.sight.me : t.sight.cutterOnly} />}
+                    </motion.button>
                   );
                 })}
               </div>
@@ -254,12 +349,21 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
       </div>
 
       {/* ── me ── */}
-      <div className="flex items-end gap-3 px-1">
+      <div data-zone="mine" className="rounded-[18px] border border-(--accent)/45 bg-(--accent)/[0.07] px-2 pb-2 pt-1 shadow-[0_0_18px_rgba(79,227,193,.08)]">
+      <p className="px-0.5 text-[9.5px] font-black tracking-[0.12em] text-(--accent)">{t.zoneMine}</p>
+      <div className="mt-1 flex items-end gap-3">
         <div className="flex shrink-0 gap-1.5">
-          {s.priv[me].map((c, i) => <ChCard key={c.id} v={c.v} size="lg" delay={i ? 0.1 : 0} glow={showdown && winner === me && step >= 3 ? '#ffd36b' : undefined} />)}
-          {s.priv[me].length < 2 && <span className="grid h-[88px] w-[62px] place-items-center rounded-[10px] border border-dashed border-white/15 text-[10px] font-bold text-white/30">+1</span>}
+          {s.priv[me].map((c, i) => (
+            <span key={c.id} className="flex w-[62px] flex-col items-center gap-1">
+              <motion.span layoutId={lid(c.id)} transition={FLY} className="block">
+                <ChCard v={c.v} size="lg" delay={i ? 0.1 : 0} enter={!i ? 'drop' : c.id === flipped ? 'flip' : 'none'} glow={showdown && winner === me && step >= 3 ? '#ffd36b' : undefined} />
+              </motion.span>
+              {sightTag('mine', i)}
+            </span>
+          ))}
+          {s.priv[me].length < 2 && <span className="flex w-[62px] flex-col items-center gap-1"><span className="grid h-[88px] w-[62px] place-items-center rounded-[10px] border border-dashed border-(--accent)/30 text-[10px] font-bold text-(--accent)/50">+1</span><span className="h-[12px]" /></span>}
         </div>
-        <div className="min-w-0 flex-1 pb-1">
+        <div className="min-w-0 flex-1 pb-4">
           <p className="truncate text-[13px] font-black text-white">{myLabel}</p>
           <div className="mt-1.5 flex items-center gap-2">
             {meStone}
@@ -269,15 +373,16 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
           {bets[me] > 0 && <p className="mt-1 flex items-center gap-1 font-mono text-[11px] font-bold text-white/60"><span className="text-[9px] font-black tracking-wider text-white/40">BET</span>{bets[me]}</p>}
         </div>
       </div>
+      </div>
 
       {/* ── odds ── */}
-      {!ended && s.phase !== 'over' && <ChOdds view={view} t={t} on={oddsOn} onToggle={onOdds} />}
+      {!ended && s.phase !== 'over' && <ChOdds view={view} scenes={scenes} t={t} on={oddsOn} onToggle={onOdds} />}
 
       {/* ── controls ── */}
       {s.phase !== 'over' && <div data-focus-dock className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e15]/92 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5 backdrop-blur-md">
       <div className="mx-auto max-w-[480px]">
         {ended ? (
-          <button type="button" disabled={!resultShown} onClick={() => onAction({ t: 'next' })} className="h-14 w-full rounded-[12px] bg-(--accent) text-base font-black text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] disabled:opacity-30">{t.next} ▸</button>
+          <NextBar key={`${s.round}-${hold}-${visible}`} ms={nextMs} ready={resultShown} running={!hold && visible} onGo={goNext} label={hold || !visible ? t.next : t.nextIn(nextLeft)} now={t.nextNow} />
         ) : !myTurn ? (
           <div className="flex h-14 items-center justify-center text-sm font-bold text-white/50">
             {s.phase === 'split' ? t.splitWait(name) : s.phase === 'choose' ? t.chooseWait(name) : t.thinking(name)}…
@@ -294,7 +399,7 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
           <div>
             <p className="pb-1.5 text-center text-[12px] font-black text-white">{t.choosePrompt}</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => onAction({ t: 'take', which: 'up' })} className="h-12 rounded-[12px] bg-(--accent) text-sm font-black text-(--accent-ink)">{t.takeUp(view.up!)}</button>
+              <button type="button" onClick={() => onAction({ t: 'take', which: 'up' })} className="h-12 rounded-[12px] bg-(--accent) text-sm font-black text-(--accent-ink)">{t.takeUp(ctl.up!)}</button>
               <button type="button" onClick={() => onAction({ t: 'take', which: 'down' })} className="h-12 rounded-[12px] border border-white/20 bg-white/[0.06] text-sm font-black text-white">{t.takeDown}</button>
             </div>
           </div>
@@ -311,9 +416,9 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
             <button type="button" onClick={() => setRaising(false)} className="mt-1.5 w-full py-1 text-[11px] font-bold text-white/45">{t.cancel}</button>
           </div>
         ) : (
-          <div className={`grid gap-2 ${view.toCall > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
-            {view.toCall > 0 && <button type="button" onClick={() => onAction({ t: 'fold' })} className="h-14 rounded-[12px] border border-[#ff6b7a]/40 bg-[#ff6b7a]/10 text-sm font-black text-[#ff9aa4]">{t.fold}</button>}
-            <button type="button" onClick={() => onAction({ t: 'call' })} className="h-14 rounded-[12px] border border-white/20 bg-white/[0.07] text-sm font-black text-white">{view.toCall > 0 ? t.call(view.toCall) : t.check}</button>
+          <div className={`grid gap-2 ${ctl.toCall > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            {ctl.toCall > 0 && <button type="button" onClick={() => onAction({ t: 'fold' })} className="h-14 rounded-[12px] border border-[#ff6b7a]/40 bg-[#ff6b7a]/10 text-sm font-black text-[#ff9aa4]">{t.fold}</button>}
+            <button type="button" onClick={() => onAction({ t: 'call' })} className="h-14 rounded-[12px] border border-white/20 bg-white/[0.07] text-sm font-black text-white">{ctl.toCall > 0 ? t.call(ctl.toCall) : t.check}</button>
             <button type="button" disabled={!range} onClick={openRaise} className="h-14 rounded-[12px] bg-(--accent) text-sm font-black text-(--accent-ink) shadow-[0_0_18px_var(--accent-glow)] disabled:opacity-30 disabled:shadow-none">{t.raise} ▴</button>
           </div>
         )}

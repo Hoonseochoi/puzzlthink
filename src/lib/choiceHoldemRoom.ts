@@ -12,8 +12,11 @@ import { type CmAction, type CmState, CM_MAX, CM_MIN, cmLateMove, cmStep, newCm 
 
 /** Seconds for a bet, for laying the split and for a take; then the late move. */
 export const CH_ROOM_SEC = { bet: 30, lay: 30, take: 20 } as const;
-/** Pauses so everyone can follow: after a round (fold / showdown) and at the end. */
-export const CH_ROOM_HOLD = { fold: 2600, show: 6500, end: 2600 } as const;
+/**
+ * Pauses so everyone can follow: after a round (fold / showdown), then the host deals the next one by itself; and at
+ * the end. A showdown's hands all appear at once, so it gets a little longer than a fold (owner 12/02: ~2 s beats).
+ */
+export const CH_ROOM_HOLD = { fold: 2000, show: 3000, end: 2600 } as const;
 
 export type ChRoomLast = { n: number; seat: number | null; kind: string; amount?: number };
 
