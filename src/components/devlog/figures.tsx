@@ -14,7 +14,7 @@ export function PairedBars({ title, bins, a, b, labels, colors = ['#2a78d6', '#e
       <Legend items={[[labels[0], colors[0]], [labels[1], colors[1]]]} className="mt-2" />
       <div className="mt-3 space-y-1.5">
         {bins.map((bin, i) => (
-          <div key={bin} className="grid grid-cols-[68px_1fr_74px] items-center gap-2 text-[12px] sm:grid-cols-[86px_1fr_86px]">
+          <div key={bin} className={`grid items-center gap-2 text-[12px] ${max >= 1000 ? 'grid-cols-[44px_1fr_100px] sm:grid-cols-[60px_1fr_120px]' : 'grid-cols-[68px_1fr_74px] sm:grid-cols-[86px_1fr_86px]'}`}>
             <span className="break-keep font-bold text-white/55">{bin}</span>
             <span className="flex flex-col gap-[3px]" aria-hidden>
               <span className="h-2 min-w-px rounded-r" style={{ width: `${(a[i] / max) * 100}%`, background: colors[0] }} />

@@ -22,12 +22,14 @@ import makingRegionWarTrace from './making-region-war-trace';
 import makingSlitherPatterns from './making-slitherlink-patterns';
 import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
+import makingPlayTogether from './making-play-together';
 
 const ARTICLES: DevlogArticle[] = [
   makingRegionWarTrace,
   makingSlitherPatterns,
   makingHiddenWordVectors,
   makingHellAi,
+  makingPlayTogether,
   aiWallgo,
   aiTwelveJanggi,
   aiRussianJanggi,

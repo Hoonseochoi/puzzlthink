@@ -34,6 +34,10 @@ export type DevlogArticle = {
   category: DevlogCategory;
   /** Games the article is about; the first one sets the accent colour and the "play" link. */
   games: GameId[];
+  /** The 「게임 해보러 가기」 block above the comments: these games (default: `games`), from the catalog. */
+  play?: GameId[];
+  /** Extra entries in that block: a page under a catalog game's route (e.g. slitherlink + '/region'). */
+  playExtras?: { game: GameId; sub: string; ko: string; en: string }[];
   /** First published, 'YYYY-MM-DD'. */
   published: string;
   /** Last substantive revision, 'YYYY-MM-DD'. */

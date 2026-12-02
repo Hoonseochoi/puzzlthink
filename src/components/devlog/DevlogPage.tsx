@@ -7,6 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
 import DevlogComments from '@/components/devlog/DevlogComments';
+import GamePlayLinks from '@/components/devlog/GamePlayLinks';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
 import { DEVLOG_CATEGORIES, devlogLocale, devlogPath, relatedDevlog } from '@/content/devlog';
@@ -64,7 +65,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
           <p className="text-[11px] font-black tracking-[0.14em] text-white/40">{ui.toc}</p>
           <ol className="mt-3 space-y-1.5 text-sm font-bold">
-            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'sources', title: ui.sources }, { id: 'comments', title: ui.comments }].map((item, i) => (
+            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'sources', title: ui.sources }, ...((article.play ?? article.games).length || article.playExtras?.length ? [{ id: 'play', title: loc === 'en' ? 'Play the games' : '게임 해보러 가기' }] : []), { id: 'comments', title: ui.comments }].map((item, i) => (
               <li key={item.id}><a href={`#${item.id}`} className="text-white/70 hover:text-(--accent)"><span className="mr-2 font-mono text-(--accent)">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>
             ))}
           </ol>
@@ -86,6 +87,8 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         </section>
 
         <AdSlot placement="inline" tone="dark" className="mt-12" />
+
+        <GamePlayLinks article={article} locale={locale} />
 
         <DevlogComments slug={article.slug} locale={locale} />
 

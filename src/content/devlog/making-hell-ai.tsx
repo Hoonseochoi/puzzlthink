@@ -29,6 +29,7 @@ const article: DevlogArticle = {
   slug: 'making-hell-ai',
   category: 'making',
   games: ['colorLinkDuel', 'janggi', 'wallgo', 'blindGomoku', 'indianPoker', 'hitStay'],
+  play: ['janggi', 'russianJanggi', 'wallgo', 'wallgo2', 'colorLinkDuel', 'blindGomoku', 'indianPoker', 'twoSidedPoker', 'pointOmok', 'hitStay', 'cardJanggi', 'sniperHoldem', 'hiddenWordLiar'],
   published: '2026-12-03',
   updated: '2026-12-03',
   ko: {

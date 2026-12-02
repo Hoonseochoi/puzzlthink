@@ -22,6 +22,7 @@ const article: DevlogArticle = {
   slug: 'making-region-war-trace',
   category: 'making',
   games: ['slitherlink'],
+  playExtras: [{ game: 'slitherlink', sub: '/region', ko: '슬리더링크 지역대항전', en: 'Slitherlink Region War' }],
   published: '2026-12-02',
   updated: '2026-12-02',
   ko: {
