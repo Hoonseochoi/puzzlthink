@@ -59,7 +59,8 @@ export type RegionState = {
 export type CellLog = { at: string; kind: News['kind']; team: TeamId; prev_team: TeamId | null; name: string | null; ms: number; prev_ms: number | null; retry?: boolean };
 export type SeasonResult = { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; results: { team: TeamId; place: number; score: number; cells: number }[] | null; kings: { team: TeamId; name: string | null; n: number }[]; champs?: { place: number; name: string | null; n: number }[] };
 /** A started run: the board plus the cell it is for and the record to beat (null: an empty cell). */
-export type RegionRun = SlitherRun & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null; retry?: boolean };
+/** A 대항전 run: no seed (the board comes as numbers only, fetchRunBoard). */
+export type RegionRun = Omit<SlitherRun, 'seed'> & { idx: number; owner: TeamId | null; target_ms: number | null; holder?: string | null; retry?: boolean };
 /** What the server decided after a clear (rw_on_finish), inside the slither-finish answer as `region`. */
 export type RegionOutcome = {
   result: 'claim' | 'capture' | 'defend' | 'too_slow' | 'slower_own' | 'no_clear' | 'hint' | 'no_team' | 'season_over' | 'no_cell';

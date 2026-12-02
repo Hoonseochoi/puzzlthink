@@ -585,6 +585,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/02', icon: ShieldCheck,
+        ko: { title: '지역대항전이 더 공정해졌어요', desc: '직접 풀지 않고 정답을 따라 그린 풀이는 이제 칸을 차지하지 못해요. 이미 그렇게 얻은 칸은 무효로 돌렸어요. 직접 푸셨는데 인정되지 않았다면 결과 화면의 버튼으로 알려 주세요.' },
+        en: { title: 'A fairer Region Clash', desc: "A clear that traces the answer instead of solving the board no longer takes a cell, and cells taken that way have been voided. If you solved it yourself and it wasn't counted, tell us with the button on the result screen." },
+      },
+      {
         date: '12/01', icon: Swords,
         ko: { title: '새 모드 「슬리더링크 지역대항전」: 지역 땅따먹기', desc: '11×11 거대한 슬리더링크 판의 칸마다 맵이 하나씩 있어요. 내 지역(서울·경기·부산 등 9곳)을 고르고, 빈 칸은 먼저 풀면, 다른 지역 칸은 우리 땅과 붙어 있을 때 기록보다 빨리 풀면 우리 지역 색으로 채워져요. 칸마다 한 번씩, 힌트 없이 도전하고(내 칸을 뺏기면 새 맵으로 한 번 더), 매주 월요일에 빈 판으로 새 시즌이 시작돼요. 닉네임 옆에 지역이 표시되고, 지역대항전 참가·깃발·우승 지역·지역왕·왕좌의 주인 아이콘을 받을 수 있어요.' },
         en: { title: 'New mode: Slitherlink Region Clash', desc: "Each cell of a giant 11×11 Slitherlink board has its own puzzle. Pick your region (one of nine): solve an empty cell first, or beat the record of another region's cell next to your land, and it fills with your region's colour. One try per cell, no hints (lose a cell you held and you get one retake on a new board), and a new season on an empty board every Monday. Your region shows next to your nickname, and there are icons to earn: Region Clash Entry, Flag, Winning Region, Region King and Lord of the Throne." },

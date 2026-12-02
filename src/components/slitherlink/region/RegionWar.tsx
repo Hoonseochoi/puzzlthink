@@ -15,7 +15,7 @@ import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
 import { formatClock } from '@/lib/slitherlink';
-import { type ReplayStep, resumeRun } from '@/lib/slitherChallenge';
+import { type ReplayStep, type RunBoard, fetchRunBoard, pauseRun, resumeRun } from '@/lib/slitherChallenge';
 import {
   type Cell, type CellLog, type News, type RegionRun, type RegionState, type TeamId, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyRun,
   fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
@@ -65,6 +65,7 @@ export default function RegionWar() {
   const [sel, setSel] = useState<number | null>(null);
   const [log, setLog] = useState<{ idx: number; rows: CellLog[] } | null>(null);
   const [run, setRun] = useState<RegionRun | null>(null);
+  const [board, setBoard] = useState<RunBoard | null>(null);
   const [restore, setRestore] = useState<{ steps: ReplayStep[]; elapsed: number } | undefined>(undefined);
   const [myRun, setMyRun] = useState<MyRun | null>(null);
   const [starting, setStarting] = useState(false);
@@ -131,22 +132,27 @@ export default function RegionWar() {
   const start = async (idx: number) => {
     setStarting(true); setError(null);
     const { data, error: err } = await startCell(idx);
-    setStarting(false);
     if (!data) {
+      setStarting(false);
       const key = ['tried', 'not_adjacent', 'season_over', 'no_team', 'sign_in'].find((k) => err?.includes(k));
       setError(t(key ? `err_${key}` : 'errGeneric')); setTick((n) => n + 1); return;
     }
-    setRestore(undefined); setRun(data); setMyRun(null);
+    // The board as numbers only (the answer stays on the server). If it can't be had, the run waits paused on the map.
+    const { data: b } = await fetchRunBoard(data.run);
+    setStarting(false);
+    if (!b) { await pauseRun(data.run, null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
+    setRestore(undefined); setBoard(b); setRun(data); setMyRun(null);
     window.scrollTo({ top: 0 });
   };
   const carryOn = async () => {
     if (!myRun) return;
     setStarting(true); setError(null);
-    const { data } = await resumeRun(myRun.run);
+    const { data: b } = await fetchRunBoard(myRun.run);
+    const { data } = b ? await resumeRun(myRun.run) : { data: null };
     setStarting(false);
-    if (!data) { setMyRun(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
+    if (!data || !b) { setMyRun(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
     setRestore({ steps: data.steps ?? [], elapsed: data.elapsed });
-    setRun({ ...myRun, seed: data.seed, dots: data.dots });
+    setBoard(b); setRun({ ...myRun, dots: data.dots });
     setSel(myRun.idx); setMyRun(null);
     window.scrollTo({ top: 0 });
   };
@@ -182,8 +188,8 @@ export default function RegionWar() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          {run ? (
-            <RegionPlay key={run.run} run={run} restore={restore} onExit={() => { setRun(null); setRestore(undefined); setTick((n) => n + 1); }} />
+          {run && board ? (
+            <RegionPlay key={run.run} run={run} board={board} restore={restore} onExit={() => { setRun(null); setBoard(null); setRestore(undefined); setTick((n) => n + 1); }} />
           ) : (
             <>
               <h1 className="mb-2 flex items-baseline gap-2 text-[22px] font-black leading-tight tracking-tight">

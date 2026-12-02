@@ -37,6 +37,19 @@ export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{
   const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps } });
   return { data: error ? null : (data as FinishResult), error: error ? error.message : null };
 }
+/**
+ * The board of my unfinished run as numbers only (`clues` row by row, -1 for none). 대항전 runs get no seed, so the answer
+ * never reaches the browser; the slither-finish Edge Function builds the board and sends this.
+ */
+export type RunBoard = { dots: number; clues: number[] };
+export async function fetchRunBoard(run: string): Promise<{ data: RunBoard | null; error: string | null }> {
+  const supabase = getSupabase();
+  if (!supabase) return { data: null, error: 'offline' };
+  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, board: true } });
+  const b = data as RunBoard | null;
+  const ok = !error && b && Number.isInteger(b.dots) && Array.isArray(b.clues) && b.clues.length === (b.dots - 1) ** 2;
+  return ok ? { data: b, error: null } : { data: null, error: error ? error.message : 'bad_board' };
+}
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type SavedRun = SlitherRun & { kind: 'new' | 'beat' | 'region'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
 // The signed-in token, kept at hand: leaving the page must send the pause at once, with no await before the request.

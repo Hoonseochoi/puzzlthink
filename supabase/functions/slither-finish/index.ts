@@ -2,11 +2,16 @@
 // the run's seed, replays the moves (replay.ts) and only then records the clear through slither_finish_checked (service role only).
 // A replay that does not end on the answer is not a clear. Leaving the board pauses the run (slither_pause), so it voids
 // nothing. A clear faster than any person (flag 'fast') or whose moves were not played out
-// over the run the way a person plays (flag 'pace': challenge run validation, see replay.ts). Suspicions (10 or fewer erases, no ✕, under 2 minutes, ✕ bursts, clean streaks)
+// over the run the way a person plays (flag 'pace': challenge run validation, see replay.ts), and a 대항전 clear whose
+// answer was drawn out rather than worked out (flag 'trace', replay.ts), are not counted. Suspicions (10 or fewer erases, no ✕, under 2 minutes, ✕ bursts, clean streaks)
 // only go into the run's signals for review: the clear counts.
 // Deployed with verify_jwt = false: the gateway check only knows the legacy keys, so the user is checked here (auth.getUser).
+//
+// `{ run, board: true }` (12/02): the board of my unfinished run, as numbers only (`dots`, `clues`). 대항전 runs get no seed
+// (rw_start, slither_run_state), so the answer never reaches the browser: it builds its board from this.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { checkRun } from './replay.ts';
+import { generatePuzzle } from './slitherlink.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -30,22 +35,28 @@ Deno.serve(async (req) => {
   const user = auth?.user;
   if (!user) return json({ error: 'sign_in' }, 401);
 
-  let body: { run?: unknown; steps?: unknown };
+  let body: { run?: unknown; steps?: unknown; board?: unknown };
   try { body = await req.json(); } catch { return json({ error: 'bad_body' }, 400); }
   const runId = typeof body.run === 'string' ? body.run : '';
-  if (!runId || !Array.isArray(body.steps)) return json({ error: 'bad_body' }, 400);
+  const wantsBoard = body.board === true;
+  if (!runId || (!wantsBoard && !Array.isArray(body.steps))) return json({ error: 'bad_body' }, 400);
 
-  const { data: run } = await admin.from('slither_runs').select('user_id, finished_at, started_at, challenge_id, paused_at, paused_ms').eq('id', runId).maybeSingle();
+  const { data: run } = await admin.from('slither_runs').select('user_id, finished_at, started_at, challenge_id, paused_at, paused_ms, kind').eq('id', runId).maybeSingle();
   if (!run || run.user_id !== user.id || run.finished_at) return json({ error: 'not_found' }, 404);
   const { data: board } = await admin.from('slither_challenges').select('seed, dots').eq('id', run.challenge_id).single();
   if (!board) return json({ error: 'not_found' }, 404);
+  if (wantsBoard) {
+    const puzzle = generatePuzzle(board.dots, Number(board.seed));
+    return json({ dots: puzzle.dots, clues: puzzle.clues });
+  }
+  if (!Array.isArray(body.steps)) return json({ error: 'bad_body' }, 400);
 
   // The time the board was open (as slither_active_ms): pauses are left out, like the moves' `t`.
   const now = Date.now();
   const tookMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime() - (run.paused_ms ?? 0);
   // Real time since the start, pauses included: no honest move can be stamped later than this.
   const wallMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime();
-  const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs), Math.max(0, wallMs));
+  const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs), Math.max(0, wallMs), { trace: run.kind === 'region' });
   const { data, error } = await admin.rpc('slither_finish_checked', {
     p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: check.flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
   });

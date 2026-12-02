@@ -1,5 +1,5 @@
 // Server replay of a 슬리더링크 challenge run: rebuilds the board from its seed and plays the browser's moves on it.
-import { generatePuzzle, hintEdges, isSolved } from './slitherlink.ts';
+import { generatePuzzle, geometry, hintEdges, isSolved } from './slitherlink.ts';
 
 // Leaving the board no longer voids a clear (11/29): leaving pauses the run and its clock, and the player can resume it.
 // Challenge run validation: a clear whose moves were not played out over the run the way a person plays is not counted
@@ -15,6 +15,14 @@ export const PACE_BURST = 10; // 'pace' burst: one unbroken run of this many inp
 export const PACE_BURST_SHARE = 0.5; // … that is more than this share of all inputs (players: at most 15 %)
 export const PACE_T_SLACK_MS = 10_000; // a move time past the real time since the start (pauses included) by more than this is not believed
 // (11/30: compared with the paused-out run time it flagged two honest clears whose pause bookkeeping differed by 60–86 s)
+// 'trace' (12/02, 대항전 runs only): the answer drawn out line after line instead of worked out. All four at once: no ✕ at
+// all, the first line within TRACE_FIRST_MS of the board opening, at least TRACE_ADJ of the correct lines touching the
+// correct line drawn just before, and the board done within TRACE_MS_PER_CELL per cell (11, 12, 13 dots: 2:00, 2:25, 2:53).
+// Calibrated on all 4,398 slitherlink clears on record (new, beat, region; 11–13 dots): it takes none of the runs of players
+// not under review and 73 of the 121 confirmed traced 대항전 clears (73 of the 105 with no ✕). Other kinds: signal only.
+export const TRACE_ADJ = 0.8; // players' runs: median 0.47, 99th percentile 0.75
+export const TRACE_FIRST_MS = 25_000;
+export const TRACE_MS_PER_CELL = 1_200;
 // Suspicion signals: recorded with the run for review, they don't block the record.
 export const MAX_FEW_ERASES = 10; // 10 or fewer lines taken back (15 of the first 97 clears, 4 of 41 players): may have worked it out first
 export const MIN_MARK_MOVES = 1; // no ✕ at all …
@@ -35,11 +43,17 @@ export type Signals = {
   cleanShare: number; cleanAfterWipe: number | null;
   /** Time of the last wipe and of the whole run (client clock), when step times are known. */
   lastWipeMs: number | null; endMs: number | null;
-  suspects: ('few_erases' | 'no_marks' | 'too_fast' | 'mark_burst' | 'wipe_clean' | 'clean_streak')[];
+  /**
+   * Trace measures. `adjShare`: of the correct lines drawn one after another, the share that touch the previous correct line
+   * (a wrong line starts over). `pathShare`: the longest such unbroken path, as a share of the loop. `maxGapMs`: the longest
+   * pause between two moves, and `firstLineMs` the time of the first line (client clock), when step times are known.
+   */
+  adjShare: number; pathShare: number; maxGapMs: number | null; firstLineMs: number | null;
+  suspects: ('few_erases' | 'no_marks' | 'too_fast' | 'mark_burst' | 'wipe_clean' | 'clean_streak' | 'trace')[];
 };
 export type Pace = { inputs: number; endGap: number; perSec: number; taps: number; cv: number | null; burst: number; why: 'no_time' | 'late_time' | 'end_gap' | 'few' | 'rate' | 'burst' | 'even' | null };
 /** 'left_board' is only on runs before 12/15 (the away rule). */
-export type Flag = 'left_board' | 'fast' | 'pace';
+export type Flag = 'left_board' | 'fast' | 'pace' | 'trace';
 export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: Flag | null; signals: Signals & { pace: Pace } };
 
 /** How a run's moves are spread over it (the same measure as logic_pace in the database). `times`: ms since the start, one per step, null if missing. */
@@ -69,8 +83,9 @@ const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInt
 /**
  * `steps`: `{ c: [[edge, 0|1|2], …] }` for a move, `{ h: [r, c] }` for a hint, each with an optional `t` (ms since the start, client clock).
  * `tookMs`: run time measured on the server (the time the board was open; pauses are left out, as in each step's `t`).
+ * `opts.trace`: a traced clear is not counted (flag 'trace'; 대항전 runs). Otherwise it is only a suspicion signal.
  */
-export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number, wallMs: number = tookMs): Check {
+export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: number, wallMs: number = tookMs, opts: { trace?: boolean } = {}): Check {
   const puzzle = generatePuzzle(dots, seed);
   const marks = new Array<number>(puzzle.solution.length).fill(0);
   const locked = new Set<number>();
@@ -79,12 +94,14 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   let lineAdds = 0, wrongLines = 0, wipes = 0, lastWipeMs: number | null = null, endMs: number | null = null;
   let burst = 0, burstStart: number | null = null, lastMarkT: number | null = null, markBurst = 0, markBurstMs: number | null = null;
   let clean = 0, bestClean = 0, bestAfterWipe = 0;
+  const ends = geometry(puzzle.rows, puzzle.cols).ends;
+  let prevGood = -1, goodAdds = 0, adjAdds = 0, path = 0, bestPath = 0, maxGapMs: number | null = null, lastT: number | null = null, firstLineMs: number | null = null;
   const times: (number | null)[] = [];
   for (const raw of valid ? steps : []) {
     const step = (raw ?? {}) as { c?: unknown; h?: unknown; t?: unknown };
     const t = typeof step.t === 'number' && Number.isFinite(step.t) ? step.t : null;
     times.push(t);
-    if (t !== null) endMs = t;
+    if (t !== null) { endMs = t; if (lastT !== null) maxGapMs = Math.max(maxGapMs ?? 0, t - lastT); lastT = t; }
     if (Array.isArray(step.h)) {
       const [r, c] = step.h as unknown[];
       if (!isInt(r) || !isInt(c) || ++hints > MAX_HINTS) { valid = false; break; }
@@ -99,7 +116,14 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
       if (!isInt(e) || e < 0 || e >= marks.length || (v !== 0 && v !== 1 && v !== 2) || locked.has(e)) { valid = false; break; }
       if (v === 2 && marks[e] !== 2) { marked = true; newMarks++; }
       if (v !== 1 && marks[e] === 1) erased = true;
-      if (v === 1 && marks[e] !== 1) { if (puzzle.solution[e]) good++; else bad++; }
+      if (v === 1 && marks[e] !== 1) {
+        if (puzzle.solution[e]) {
+          good++; goodAdds++;
+          const [a, b] = ends[e];
+          if (prevGood >= 0 && (ends[prevGood][0] === a || ends[prevGood][0] === b || ends[prevGood][1] === a || ends[prevGood][1] === b)) { adjAdds++; path++; } else path = 1;
+          bestPath = Math.max(bestPath, path); prevGood = e;
+        } else { bad++; prevGood = -1; path = 0; }
+      }
       if (v === 0 && marks[e] !== 0) cleared0++;
       marks[e] = v;
     }
@@ -107,6 +131,7 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
     if (marked) markMoves++;
     if (erased) eraseMoves++;
     lineAdds += good + bad; wrongLines += bad;
+    if (good + bad > 0 && firstLineMs === null) firstLineMs = t;
     if (cleared0 >= WIPE_EDGES) { wipes++; lastWipeMs = t; bestAfterWipe = 0; clean = 0; }
     // ✕ bursts: ✕-only steps back to back; a line move, an erase or a pause ends one.
     const markOnly = newMarks > 0 && good + bad === 0 && !erased;
@@ -124,10 +149,14 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   }
   const cleared = valid && isSolved(puzzle, marks);
   const pace = paceOf(times, tookMs, wallMs);
+  const share = (n: number) => Math.round((n / Math.max(1, loopLen)) * 100) / 100;
+  const adjShare = Math.round((adjAdds / Math.max(1, goodAdds - 1)) * 100) / 100, pathShare = share(bestPath);
+  const traced = cleared && markMoves === 0 && adjShare >= TRACE_ADJ && firstLineMs !== null && firstLineMs <= TRACE_FIRST_MS
+    && tookMs <= TRACE_MS_PER_CELL * puzzle.rows * puzzle.cols;
   const flag: Flag | null = !cleared ? null
     : tookMs < FLOOR_MS ? 'fast'
-    : pace.why ? 'pace' : null;
-  const share = (n: number) => Math.round((n / Math.max(1, loopLen)) * 100) / 100;
+    : pace.why ? 'pace'
+    : traced && opts.trace ? 'trace' : null;
   const cleanShare = share(bestClean), cleanAfterWipe = wipes ? share(bestAfterWipe) : null;
   const suspects: Signals['suspects'] = [];
   if (cleared && eraseMoves <= MAX_FEW_ERASES) suspects.push('few_erases');
@@ -136,6 +165,7 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   if (markBurst >= BURST_MARKS) suspects.push('mark_burst');
   if (cleanAfterWipe !== null && cleanAfterWipe >= CLEAN_SHARE) suspects.push('wipe_clean');
   if (cleanShare >= CLEAN_SHARE) suspects.push('clean_streak');
-  const signals = { steps: steps.length, lineAdds, wrongLines, wipes, markBurst, markBurstMs, cleanShare, cleanAfterWipe, lastWipeMs, endMs, suspects, pace };
+  if (traced) suspects.push('trace');
+  const signals = { steps: steps.length, lineAdds, wrongLines, wipes, markBurst, markBurstMs, cleanShare, cleanAfterWipe, lastWipeMs, endMs, adjShare, pathShare, maxGapMs, firstLineMs, suspects, pace };
   return { cleared, hints, markMoves, eraseMoves, flag, signals };
 }

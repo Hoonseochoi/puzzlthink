@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords, Trash2, Undo2, X } from 'lucide-react';
-import { type Mark, type Puzzle, formatClock, generatePuzzle, isSolved } from '@/lib/slitherlink';
-import { type ReplayStep, finishCleared, finishRun, pauseRun, resumeRun, watchToken } from '@/lib/slitherChallenge';
+import { type Mark, type Puzzle, formatClock, geometry, meetsClues } from '@/lib/slitherlink';
+import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, resumeRun, watchToken } from '@/lib/slitherChallenge';
 import { type RegionOutcome, type RegionRun, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -27,16 +27,21 @@ type LocalSave = { run: string; steps: ReplayStep[] };
 /**
  * One cell's board in 대항전: a challenge run like 새로운 맵 (the server times it and replays every move through the
  * slither-finish Edge Function), with no hints and no answer at the end (others still play the same board).
- * Leaving the page pauses the run on the server; it can be carried on from the map.
+ * The board arrives as numbers only (`board`, fetchRunBoard): the answer never reaches the browser, so the clear is
+ * spotted by the numbers and the loop (meetsClues). Leaving the page pauses the run on the server; it can be carried on from the map.
  */
-export default function RegionPlay({ run, restore, onExit }: {
-  run: RegionRun; restore?: { steps: ReplayStep[]; elapsed: number }; onExit: (changed: boolean) => void;
+export default function RegionPlay({ run, board, restore, onExit }: {
+  run: RegionRun; board: RunBoard; restore?: { steps: ReplayStep[]; elapsed: number }; onExit: (changed: boolean) => void;
 }) {
   const t = useTranslations('RegionWar');
   const tc = useTranslations('Common');
   const locale = useLocale();
   const { theme, motion } = useSlitherPrefs();
-  const [puzzle] = useState<Puzzle>(() => generatePuzzle(run.dots, run.seed));
+  // No answer here: `solution` stays empty until the loop is closed, then holds the drawn loop (for the clear effects).
+  const [puzzle, setPuzzle] = useState<Puzzle>(() => {
+    const n = board.dots - 1;
+    return { seed: 0, dots: board.dots, rows: n, cols: n, clues: board.clues, solution: new Array<number>(geometry(n, n).edgeCount).fill(0) };
+  });
   const [marks, setMarks] = useState<Mark[]>(() => new Array<Mark>(puzzle.solution.length).fill(0));
   const [tool, setTool] = useState<Tool>('pen');
   const [phase, setPhase] = useState<Phase>('play');
@@ -116,7 +121,7 @@ export default function RegionPlay({ run, restore, onExit }: {
     for (const [e, v] of changes) next[e] = v;
     marksRef.current = next; setMarks(next);
     stepsRef.current = [...stepsRef.current, { changes, t: Date.now() - startRef.current }];
-    if (isSolved(puzzle, next)) finish(); else keepLocal();
+    if (meetsClues(puzzle, next)) { setPuzzle((p) => ({ ...p, solution: next.map((m) => (m === 1 ? 1 : 0)) })); finish(); } else keepLocal();
   };
   const undo = () => {
     if (phaseRef.current !== 'play' || !undoRef.current.length) return;
@@ -146,6 +151,7 @@ export default function RegionPlay({ run, restore, onExit }: {
   const ahead = target !== null ? target - elapsed : null;
   const tools: [Tool, typeof PenLine, string][] = [['pen', PenLine, t('toolPen')], ['eraser', Eraser, t('toolEraser')], ['marker', X, t('toolMarker')]];
   const r = outcome?.region;
+  // 'trace' (the answer drawn out, replay.ts) and anything else: "not confirmed as solved on the board"; the report carries the flag.
   const flagReason: FlagReason | null = outcome && !outcome.ok && outcome.flagged ? (outcome.flag === 'fast' ? 'fast' : outcome.flag === 'pace' ? 'pace' : 'board') : null;
   const margin = r && r.prev_ms !== null ? Math.max(0, r.prev_ms - r.ms) : null;
 
