@@ -190,7 +190,7 @@ export default function ChoiceHoldemGame() {
         )}
       </main>
       {match && over && resultReady && !resultClosed && (
-        <ChoiceHoldemResult match={match} me={ME} t={t} locale={locale} onAgain={() => { const prev = match.persona; leave(); start(prev, Math.random() < 0.5 ? 0 : 1); }} onOther={leave} onHands={() => setHandsOpen(true)} onClose={() => setResultClosed(true)} />
+        <ChoiceHoldemResult match={match} me={ME} t={t} locale={locale} onAgain={() => { leave(); start(randomPersona(match.level), Math.random() < 0.5 ? 0 : 1); }} onOther={leave} onHands={() => setHandsOpen(true)} onClose={() => setResultClosed(true)} />
       )}
       {rulesOpen && <ChoiceHoldemRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
       {handsOpen && match && <HandsLog s={match.s} me={ME} persona={match.persona} t={t} locale={locale} onClose={() => setHandsOpen(false)} />}
@@ -199,37 +199,25 @@ export default function ChoiceHoldemGame() {
   );
 }
 
-/** Before a match: the regulars of this level, who starts as 선. */
+/** A random regular of this level (owner 12/02: no choosing the AI, every match draws one). */
+const randomPersona = (level: ChLevel) => { const list = personasOf(level); return list[randomIndex(list.length)]; };
+
+/** Before a match: who starts as 선, then start. The opponent is drawn at random from the level's regulars. */
 function OpponentPicker({ level, t, locale, onStart }: { level: ChLevel; t: ChCopy; locale: string; onStart: (p: ChPersonaId, first: ChSeat) => void }) {
   const en = locale === 'en';
-  const list = personasOf(level);
-  const [pick, setPick] = useState<ChPersonaId | 'random'>('random');
   const [first, setFirst] = useState<'random' | 'me' | 'ai'>('random');
   const [coin, setCoin] = useState<{ persona: ChPersonaId; first: ChSeat } | null>(null);
   const go = () => {
-    const persona = pick === 'random' ? list[randomIndex(list.length)] : pick;
+    const persona = randomPersona(level);
     const f: ChSeat = first === 'me' ? 0 : first === 'ai' ? 1 : (randomIndex(2) as ChSeat);
-    if (first === 'random' || pick === 'random') { setCoin({ persona, first: f }); window.setTimeout(() => onStart(persona, f), 1500); }
-    else onStart(persona, f);
+    setCoin({ persona, first: f }); window.setTimeout(() => onStart(persona, f), 1500);
   };
   return (
     <div className="mx-auto max-w-[480px]">
-      <p className={PANEL_TITLE}>{t.opponentPick} · {t.level[level]}</p>
-      <div className="mt-2 grid grid-cols-1 gap-2">
-        {list.map((id) => {
-          const p = CH_PERSONAS[id];
-          const on = pick === id;
-          return (
-            <button key={id} type="button" onClick={() => setPick(id)} className={`flex items-center gap-3 rounded-[14px] border p-2.5 text-left transition ${on ? 'border-(--accent)/70 bg-(--accent)/10' : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'}`}>
-              <PersonaStone id={id} size={44} mood={on ? 'happy' : 'idle'} />
-              <span className="min-w-0">
-                <b className="block text-sm font-black" style={{ color: p.color }}>{en ? p.nameEn : p.name}</b>
-                <span className="block break-keep text-[11.5px] leading-snug text-white/55">{personaCopy(id, locale).blurb}</span>
-              </span>
-            </button>
-          );
-        })}
-        <button type="button" onClick={() => setPick('random')} className={`flex items-center justify-center gap-2 rounded-[14px] border p-3 text-sm font-black transition ${pick === 'random' ? 'border-(--accent)/70 bg-(--accent)/10 text-(--accent)' : 'border-white/10 bg-white/[0.03] text-white/70'}`}><Shuffle size={15} />{t.random}</button>
+      <p className={PANEL_TITLE}>{t.level[level]}</p>
+      <div className="mt-2 flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.03] p-3">
+        <Shuffle size={18} className="shrink-0 text-(--accent)" />
+        <span className="break-keep text-[12.5px] font-bold leading-snug text-white/70">{t.randomOpponent}</span>
       </div>
       <p className={`${PANEL_TITLE} mt-4`}>{t.firstPick}</p>
       <div className="mt-2 grid grid-cols-3 gap-1.5">
