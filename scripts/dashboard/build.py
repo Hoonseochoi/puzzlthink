@@ -28,7 +28,7 @@ GAME_KO = {
     "two_sided_poker": "양면포커", "monorail": "모노레일", "masyu": "마슈", "nonogram": "노노그램", "starbattle": "스타배틀",
     "binairo": "비나이로", "onestroke": "한붓길", "colorlink": "컬러 잇기", "color_link_duel": "컬러 잇기 대결", "magicswap": "마방진 스왑", "blockstack": "블록쌓기",
     "hidden_word": "히든 워드", "hidden_word_plus": "히든 워드+", "hidden_word_liar": "히든 워드 라이어", "proposition_go": "명제 바둑",
-    "mine_oblivion": "망각의 지뢰", "gold_silver_bronze": "금은동", "equation_signal": "등식 시그널", "equation_tower": "등식 타워", "sniper_holdem": "스나이퍼 홀덤",
+    "mine_oblivion": "망각의 지뢰", "gold_silver_bronze": "금은동", "equation_signal": "등식 시그널", "equation_tower": "등식 타워", "sniper_holdem": "스나이퍼 홀덤", "choice_holdem": "초이스 홀덤",
     "time_auction": "시간 경매", "card_janggi": "카드 장기", "gradation": "그라데이션",
 }
 SOURCE_KO = {"header": "상단 헤더", "header_menu": "모바일 메뉴", "result": "게임 결과 화면", "open_room": "오픈 대전 대기방",

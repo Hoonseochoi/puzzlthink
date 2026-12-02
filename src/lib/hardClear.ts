@@ -9,7 +9,7 @@ export type HardClearDetail = { game: GameId; id?: string; no?: number; delayMs:
 /** tier 'hell' = 매우 어려움 certificate (its own numbering, id starts with 'h'). */
 export type Cert = { game: GameId; clear_no: number; nickname: string; cleared_at: string; total: number; tier: 'hard' | 'hell' };
 
-type Href = '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
+type Href = '/choice-holdem' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
 export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; color: string }> = {
   hidden_word_liar: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar', href: '/hidden-word-liar', color: '#a98bff' },
   proposition_go: { ko: '명제 바둑', en: 'Proposition Go', href: '/proposition-go', color: '#9b7bff' },
@@ -20,6 +20,7 @@ export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; co
   time_auction: { ko: '시간 경매', en: 'Time Auction', href: '/time-auction', color: '#ff3b30' },
   mine_oblivion: { ko: '망각의 지뢰', en: 'Mine of Oblivion', href: '/mine-of-oblivion', color: '#ffb020' },
   gold_silver_bronze: { ko: '금은동', en: 'Gold Silver Bronze', href: '/gold-silver-bronze', color: '#f2c14e' },
+  choice_holdem: { ko: '초이스 홀덤', en: "Choice Hold'em", href: '/choice-holdem', color: '#4fe3c1' },
   hidden_word: { ko: '히든 워드', en: 'Hidden Word', href: '/hidden-word', color: '#a8ef70' },
   hidden_word_plus: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion', href: '/hidden-word-plus', color: '#b79cff' },
   gradation: { ko: '그라데이션', en: 'Gradation', href: '/gradation', color: '#3fd67a' },
@@ -72,7 +73,7 @@ export function clearLabel(game: GameId, locale: string) {
 export const HARD_GAMES: GameId[] = [
   'sniper_holdem', 'card_janggi', 'color_link_duel', 'gradation', 'point_omok', 'two_sided_poker', 'monorail', 'flip_omok', 'nine_mens_morris', 'wallgo2', 'indian_poker',
   'piggy_bank', 'black_white', 'black_white_2', 'laser_janggi', 'blind_gomoku', 'wallgo', 'russian_roulette', 'heavy13', 'janggi', 'russian_janggi', 'sudoku',
-  'time_auction', 'mine_oblivion', 'gold_silver_bronze',
+  'time_auction', 'mine_oblivion', 'gold_silver_bronze', 'choice_holdem',
 ];
 
 /** HIDDEN MISSION · ALL HARD: clears needed, out of HARD_GAMES (SQL mission_hard_need). */

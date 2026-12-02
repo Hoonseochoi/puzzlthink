@@ -391,6 +391,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
+  // Choice hold'em: two cards on the felt, one face up (a stone pip), one face down (the split-stone back).
+  choice_holdem: {
+    body: ['#c8fff0', '#4fe3c1', '#0b5a47'], metal: 'platinum', gem: '#4fe3c1', glow: '#5ff0cf',
+    pat: () => <><path d="M10 52 Q50 70 90 52" fill="none" stroke="#ffffff" strokeOpacity=".25" strokeWidth="1.2" />{card(31, 64, 17, 24, -14, '#fffdf7', '#0b5a47', <><circle cx="39.5" cy="77" r="4.6" fill="#ffbe3d" stroke="#9a6400" strokeWidth=".9" /><rect x="37.6" y="75.4" width="1.2" height="2.6" rx=".6" fill={W} /><rect x="40.3" y="75.4" width="1.2" height="2.6" rx=".6" fill={W} /></>)}{card(52, 64, 17, 24, 14, '#1d2a4a', '#0b5a47', <><path d="M60.5 71.6 a5 5 0 0 0 0 10z" fill={W} /><path d="M61.5 71.6 a5 5 0 0 1 0 10z" fill={K} /></>)}</>,
+  },
   // Mine of oblivion: a studded mine stone on warning tape, its number lit.
   mine_oblivion: {
     body: ['#ffe2a3', '#ffb020', '#6a3d00'], metal: 'gold', gem: '#ff3b30', glow: '#ffc04a',

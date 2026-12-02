@@ -18,6 +18,7 @@ const GAMES: { id: GameId; color: string }[] = [
   { id: 'time_auction', color: '#ff3b30' },
   { id: 'mine_oblivion', color: '#ffb020' },
   { id: 'gold_silver_bronze', color: '#f2c14e' },
+  { id: 'choice_holdem', color: '#4fe3c1' },
 ];
 const MEDALS = ['🥇', '🥈', '🥉'];
 type Ranking = { top: TopRow[]; near: RankRow[] };
