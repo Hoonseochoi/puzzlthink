@@ -1,9 +1,10 @@
 // 슬리더링크 challenge clear check. The browser sends every move it made; this function rebuilds the board from
 // the run's seed, replays the moves (replay.ts) and only then records the clear through slither_finish_checked (service role only).
-// A replay that does not end on the answer is not a clear. Leaving the board pauses the run (slither_pause), so it voids
-// nothing. A clear faster than any person (flag 'fast') or whose moves were not played out
+// A replay that does not end on the answer is not a clear. Leaving a 새로운 맵 / 맵 뺏기 board pauses the run
+// (slither_pause), so it voids nothing. A clear faster than any person (flag 'fast') or whose moves were not played out
 // over the run the way a person plays (flag 'pace': challenge run validation, see replay.ts), and a 대항전 clear whose
-// answer was drawn out rather than worked out (flag 'trace', replay.ts), are not counted. Suspicions (10 or fewer erases, no ✕, under 2 minutes, ✕ bursts, clean streaks)
+// answer was drawn out rather than worked out (flag 'trace', replay.ts) or that left the board for 5 s or more
+// (flag 'left_board'), are not counted. Suspicions (10 or fewer erases, no ✕, under 2 minutes, ✕ bursts, clean streaks)
 // only go into the run's signals for review: the clear counts.
 // Deployed with verify_jwt = false: the gateway check only knows the legacy keys, so the user is checked here (auth.getUser).
 //
@@ -23,6 +24,8 @@ const secretKey = () => {
   try { const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}'); if (keys.default) return keys.default as string; } catch { /* fall back */ }
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 };
+/** 대항전: a leave this long voids the run (as rw_away). */
+const AWAY_LIMIT_MS = 5000;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req) => {
@@ -41,7 +44,7 @@ Deno.serve(async (req) => {
   const wantsBoard = body.board === true;
   if (!runId || (!wantsBoard && !Array.isArray(body.steps))) return json({ error: 'bad_body' }, 400);
 
-  const { data: run } = await admin.from('slither_runs').select('user_id, finished_at, started_at, challenge_id, paused_at, paused_ms, kind').eq('id', runId).maybeSingle();
+  const { data: run } = await admin.from('slither_runs').select('user_id, finished_at, started_at, challenge_id, paused_at, paused_ms, kind, away_at, away_n, away_max_ms').eq('id', runId).maybeSingle();
   if (!run || run.user_id !== user.id || run.finished_at) return json({ error: 'not_found' }, 404);
   const { data: board } = await admin.from('slither_challenges').select('seed, dots').eq('id', run.challenge_id).single();
   if (!board) return json({ error: 'not_found' }, 404);
@@ -57,11 +60,15 @@ Deno.serve(async (req) => {
   // Real time since the start, pauses included: no honest move can be stamped later than this.
   const wallMs = (run.paused_at ? new Date(run.paused_at).getTime() : now) - new Date(run.started_at).getTime();
   const check = checkRun(board.dots, Number(board.seed), body.steps, Math.max(0, tookMs), Math.max(0, wallMs), { trace: run.kind === 'region' });
+  // 대항전: a leave of 5 s or more, or one whose return was never reported, voids the run (20271219100000; rw_away).
+  const left = run.kind === 'region' && (run.away_at !== null || (run.away_max_ms ?? 0) >= AWAY_LIMIT_MS);
+  const flag = left ? 'left_board' : check.flag;
+  const signals = { ...check.signals, away: { n: run.away_n ?? 0, maxMs: run.away_max_ms ?? 0, open: run.away_at !== null }, pausedMs: run.paused_ms ?? 0 };
   const { data, error } = await admin.rpc('slither_finish_checked', {
-    p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: check.flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
+    p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
   });
   if (error) return json({ error: error.message }, 400);
   // Keep the moves and the suspicion signals with the run, for review (never fails the request).
-  await admin.from('slither_runs').update({ signals: check.signals, steps: body.steps }).eq('id', runId).then(() => {}, () => {});
+  await admin.from('slither_runs').update({ signals, steps: body.steps }).eq('id', runId).then(() => {}, () => {});
   return json(data);
 });

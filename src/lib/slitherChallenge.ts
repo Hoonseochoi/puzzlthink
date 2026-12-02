@@ -72,11 +72,13 @@ const KEEPALIVE_MAX = 60_000; // browsers cap a keepalive body at 64 KB
  * after a break looked like a long gap before the last move and was flagged (11/29). The normal request goes too (some
  * browsers refuse a keepalive request that needs a CORS preflight); slither_pause is idempotent, so two are harmless.
  * A save too big for keepalive stops the clock that way and leaves the moves to the normal request.
+ * `keepalive` false: the normal request only (the page stays open, and one request keeps the order with what follows).
+ * On a 대항전 run this reports a leave instead: the clock keeps running (rw_away).
  */
-export function pauseRun(run: string, steps: ReplayStep[] | null) {
+export function pauseRun(run: string, steps: ReplayStep[] | null, keepalive = true) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && key && token && typeof fetch === 'function') {
+  if (keepalive && url && key && token && typeof fetch === 'function') {
     const body = JSON.stringify({ p_run: run, p_steps: steps });
     const small = body.length <= KEEPALIVE_MAX;
     try {

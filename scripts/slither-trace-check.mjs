@@ -2,7 +2,7 @@
 //   node scripts/slither-trace-check.mjs
 // 1. meetsClues (numbers + one loop) agrees with isSolved (the answer) on every board state of many random plays.
 // 2. A clear drawn around the loop edge after edge, fast, with no ✕, is flagged 'trace' on a region run and only signalled elsewhere.
-// 3. The same lines drawn scattered over the board, or with ✕ placed, or after a long first look, are not flagged.
+// 3. The same lines drawn scattered over the board, or with ✕ placed, are not flagged; the whole loop in order is, at any pace.
 import { checkRun } from '../supabase/functions/slither-finish/replay.ts';
 import { generatePuzzle, isSolved, loopOrder, meetsClues } from '../supabase/functions/slither-finish/slitherlink.ts';
 
@@ -48,9 +48,11 @@ ok(checkRun(dots, seed, s1, took(s1), took(s1), { trace: true }).flag === null, 
 const s2 = run(loop, { marks: 5 });
 ok(checkRun(dots, seed, s2, took(s2), took(s2), { trace: true }).flag === null, 'with ✕ marks not flagged');
 const s3 = run(loop, { first: 40_000 });
-ok(checkRun(dots, seed, s3, took(s3), took(s3), { trace: true }).flag === null, 'long first look not flagged');
+ok(checkRun(dots, seed, s3, took(s3), took(s3), { trace: true }).flag === 'trace', 'whole loop in order after a long first look: still flagged (c)');
 const s4 = run(loop, { gap: 2500 });
-ok(checkRun(dots, seed, s4, took(s4), took(s4), { trace: true }).flag === null, 'slow for the size not flagged');
+ok(checkRun(dots, seed, s4, took(s4), took(s4), { trace: true }).flag === 'trace', 'whole loop in order, slowly: still flagged (c)');
+const s5 = run(scattered, { first: 40_000, gap: 2500 });
+ok(checkRun(dots, seed, s5, took(s5), took(s5), { trace: true }).flag === null, 'scattered, slow, long first look not flagged');
 
 console.log(`${states} board states compared; ${fails ? `${fails} FAILED` : 'all checks passed'}`);
 process.exit(fails ? 1 : 0);

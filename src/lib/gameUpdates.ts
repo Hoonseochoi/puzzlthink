@@ -585,6 +585,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/02', icon: DoorOpen,
+        ko: { title: '지역대항전: 5초 이상 떠나면 미인정', desc: '도전 중에 탭이나 창을 5초 이상 떠나면 이번 도전은 미인정되고, 떠난 판은 다시 도전할 수 없어요. 5초 안에 돌아오면 그대로 이어서 풀 수 있어요. 지역대항전은 이제 시계가 멈추지 않아요.' },
+        en: { title: 'Region Clash: leave for 5 seconds and it won\'t count', desc: "Leave the tab or window for 5 seconds or more during a try and it won't count, and that board can't be tried again. Come back within 5 seconds and you carry on as before. The Region Clash clock no longer stops." },
+      },
+      {
         date: '12/02', icon: ShieldCheck,
         ko: { title: '지역대항전이 더 공정해졌어요', desc: '직접 풀지 않고 정답을 따라 그린 풀이는 이제 칸을 차지하지 못해요. 이미 그렇게 얻은 칸은 무효로 돌렸어요. 직접 푸셨는데 인정되지 않았다면 결과 화면의 버튼으로 알려 주세요.' },
         en: { title: 'A fairer Region Clash', desc: "A clear that traces the answer instead of solving the board no longer takes a cell, and cells taken that way have been voided. If you solved it yourself and it wasn't counted, tell us with the button on the result screen." },

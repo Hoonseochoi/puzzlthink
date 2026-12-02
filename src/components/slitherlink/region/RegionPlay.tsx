@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords, Trash2, Undo2, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords, Trash2, TriangleAlert, Undo2, X } from 'lucide-react';
 import { type Mark, type Puzzle, formatClock, geometry, meetsClues } from '@/lib/slitherlink';
-import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, resumeRun, watchToken } from '@/lib/slitherChallenge';
-import { type RegionOutcome, type RegionRun, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, watchToken } from '@/lib/slitherChallenge';
+import { type RegionOutcome, type RegionRun, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { checkNewIcons } from '@/components/IconUnlock';
@@ -28,7 +28,9 @@ type LocalSave = { run: string; steps: ReplayStep[] };
  * One cell's board in 대항전: a challenge run like 새로운 맵 (the server times it and replays every move through the
  * slither-finish Edge Function), with no hints and no answer at the end (others still play the same board).
  * The board arrives as numbers only (`board`, fetchRunBoard): the answer never reaches the browser, so the clear is
- * spotted by the numbers and the loop (meetsClues). Leaving the page pauses the run on the server; it can be carried on from the map.
+ * spotted by the numbers and the loop (meetsClues).
+ * The clock never stops (owner, 12/02): leaving the tab or window is reported at once and timed by the server, and a leave
+ * of 5 s or more ends the run as not counted (rw_away, AWAY_LIMIT_MS). The board is covered while the player is away.
  */
 export default function RegionPlay({ run, board, restore, onExit }: {
   run: RegionRun; board: RunBoard; restore?: { steps: ReplayStep[]; elapsed: number }; onExit: (changed: boolean) => void;
@@ -50,14 +52,15 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   const [undoCount, setUndoCount] = useState(0);
   const [now, setNow] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
-  const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const [away, setAway] = useState(false);
   const marksRef = useRef<Mark[]>(marks);
   const stepsRef = useRef<Step[]>([]);
   const undoRef = useRef<[number, Mark][][]>([]);
   const startRef = useRef(0);
-  const pausedRef = useRef<number | null>(null);
+  const awayRef = useRef(false);
   const phaseRef = useRef<Phase>('play');
-  const pauseSent = useRef<Promise<unknown> | null>(null);
+  const leaveSent = useRef<Promise<unknown> | null>(null);
+  const backSent = useRef<Promise<boolean> | null>(null);
   const setPhaseNow = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   useFocusPlay(phase === 'play', false);
 
@@ -80,32 +83,56 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
 
   const keepLocal = () => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ run: run.run, steps: toReplay(stepsRef.current) } satisfies LocalSave)); } catch { /* optional */ } };
-  const pause = () => {
-    if (phaseRef.current !== 'play' || pausedRef.current !== null) return;
-    const at = Date.now();
-    pausedRef.current = at; setPausedAt(at);
-    keepLocal();
-    pauseSent.current = pauseRun(run.run, toReplay(stepsRef.current));
+  const voided = (ms: number) => {
+    setPhaseNow('done'); setAway(false);
+    try { localStorage.removeItem(LOCAL_KEY); } catch { /* optional */ }
+    setOutcome({ ok: false, ms, flagged: true, flag: 'left_board' });
   };
-  const unpause = () => {
-    const since = pausedRef.current;
-    if (since === null) return;
-    pausedRef.current = null; setPausedAt(null);
-    startRef.current += Date.now() - since; setStartedAt(startRef.current);
-    if (phaseRef.current === 'play') (pauseSent.current ?? Promise.resolve()).then(() => resumeRun(run.run)).then(() => {});
+  // A leave: reported at once (as keepalive when the page hides, so a phone sends it before it freezes the page; the
+  // normal request only on a window blur, so it stays in order with the return). Sent again as keepalive if the page
+  // then hides. The server keeps the earliest time (slither_pause on a region run).
+  const leave = (keepalive: boolean) => {
+    if (phaseRef.current !== 'play' || (awayRef.current && !keepalive)) return;
+    awayRef.current = true; setAway(true);
+    keepLocal();
+    const sent = pauseRun(run.run, toReplay(stepsRef.current), keepalive);
+    leaveSent.current = Promise.all([leaveSent.current, sent]);
+  };
+  // The return, after the leave has reached the server: it says whether the run is over (AWAY_LIMIT_MS or more).
+  const back = () => {
+    if (!awayRef.current || document.hidden) return;
+    awayRef.current = false; setAway(false);
+    if (phaseRef.current !== 'play') return;
+    backSent.current = (leaveSent.current ?? Promise.resolve()).then(() => awayBack(run.run)).then(({ data }) => {
+      if (data?.left) voided(data.ms ?? Date.now() - startRef.current);
+      return !!data;
+    });
   };
   useEffect(() => {
     watchToken();
-    // A cleanup that ran without the page leaving (React's double mount while developing) paused the run: carry on.
-    if (pausedRef.current !== null && !document.hidden) unpause();
-    const onVisibility = () => (document.hidden ? pause() : unpause());
+    // A cleanup that ran without the page leaving (React's double mount while developing) reported a leave: come back.
+    if (awayRef.current && !document.hidden) back();
+    const onVisibility = () => { if (document.hidden) leave(true); else if (document.hasFocus()) back(); };
+    const onHide = () => leave(true);
+    const onBlur = () => leave(false);
+    // A touch on the page means the player is here (some phones send no focus after a switch back).
+    const onFocus = () => back();
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', pause);
-    return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', pause); pause(); };
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('pointerdown', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', onHide);
+      window.removeEventListener('blur', onBlur); window.removeEventListener('focus', onFocus); window.removeEventListener('pointerdown', onFocus);
+      leave(true);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- handlers read refs only
 
   const finish = async () => {
     setPhaseNow('checking');
+    // The last return must reach the server first (a leave still open there voids the clear); a lost one is sent again.
+    if (backSent.current && !(await backSent.current)) await awayBack(run.run);
     const { data } = await finishCleared(run.run, toReplay(stepsRef.current));
     try { localStorage.removeItem(LOCAL_KEY); } catch { /* optional */ }
     const res = data as (typeof data & { region?: RegionOutcome }) | null;
@@ -145,14 +172,15 @@ export default function RegionPlay({ run, board, restore, onExit }: {
     finishRun(run.run, false, 0).then(() => {});
   });
 
-  const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : outcome?.ms ?? 0;
+  const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : outcome?.ms ?? 0;
   const target = run.target_ms;
   const owner = teamOf(run.owner);
   const ahead = target !== null ? target - elapsed : null;
   const tools: [Tool, typeof PenLine, string][] = [['pen', PenLine, t('toolPen')], ['eraser', Eraser, t('toolEraser')], ['marker', X, t('toolMarker')]];
   const r = outcome?.region;
   // 'trace' (the answer drawn out, replay.ts) and anything else: "not confirmed as solved on the board"; the report carries the flag.
-  const flagReason: FlagReason | null = outcome && !outcome.ok && outcome.flagged ? (outcome.flag === 'fast' ? 'fast' : outcome.flag === 'pace' ? 'pace' : 'board') : null;
+  const flagReason: FlagReason | null = outcome && !outcome.ok && outcome.flagged
+    ? (outcome.flag === 'fast' ? 'fast' : outcome.flag === 'pace' ? 'pace' : outcome.flag === 'left_board' ? 'away' : 'board') : null;
   const margin = r && r.prev_ms !== null ? Math.max(0, r.prev_ms - r.ms) : null;
 
   return (
@@ -167,11 +195,15 @@ export default function RegionPlay({ run, board, restore, onExit }: {
               : <span className="font-bold text-[#7ee2ae]">{t('playEmpty')}</span>}
           </p>
         </div>
-        {phase === 'play' && <button type="button" onClick={() => { pause(); onExit(false); }} className={`${BTN} shrink-0 !px-2.5`}><ArrowLeft size={14} />{t('playMap')}</button>}
       </div>
+      {phase === 'play' && <p className="mb-2 flex items-start gap-1.5 break-keep rounded-md bg-[#ffb35c]/10 px-2.5 py-2 text-[11.5px] font-bold leading-4 text-[#ffd29a] ring-1 ring-[#ffb35c]/35" data-testid="rw-leave-rule"><TriangleAlert size={13} className="mt-px shrink-0" />{t('playRule')}</p>}
 
-      <div data-focus-board style={{ '--focus-reserve': '260px' } as React.CSSProperties}>
-        <SlitherBoard puzzle={puzzle} marks={marks} tool={tool} readOnly={phase !== 'play'} onEdges={(changes) => apply(changes)} theme={theme} motion={motion} celebrate={phase === 'done' && !!r && ['claim', 'capture', 'defend'].includes(r.result)} />
+      <div data-focus-board className="relative" style={{ '--focus-reserve': '300px' } as React.CSSProperties}>
+        {/* Covered while away: a capture of the page then shows no board. */}
+        <div className={away && phase === 'play' ? 'invisible' : undefined}>
+          <SlitherBoard puzzle={puzzle} marks={marks} tool={tool} readOnly={phase !== 'play'} onEdges={(changes) => apply(changes)} theme={theme} motion={motion} celebrate={phase === 'done' && !!r && ['claim', 'capture', 'defend'].includes(r.result)} />
+        </div>
+        {away && phase === 'play' && <div className="absolute inset-0 grid place-items-center rounded-[10px] bg-[#0d0b1f] px-6 text-center" data-testid="rw-away-cover"><p className="break-keep text-sm font-black text-[#ffd29a]">{t('awayCover')}</p></div>}
       </div>
 
       {phase === 'play' ? (
@@ -182,14 +214,13 @@ export default function RegionPlay({ run, board, restore, onExit }: {
             <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirm === 'clear' ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirm === 'clear' ? t('confirm') : t('toolClear')}</button>
           </div>
           <button type="button" onClick={giveUp} className={`w-full py-2.5 ${confirm === 'giveUp' ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : BTN}`}><Flag size={14} />{confirm === 'giveUp' ? t('giveUpConfirm') : t('giveUp')}</button>
-          <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t('playRule')}</p>
         </div>
       ) : (
         <div className="mx-auto mt-4 max-w-[440px] text-center">
           {phase === 'checking' && <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={14} className="animate-spin" />{t('checking')}</p>}
           {phase === 'gaveUp' && <><p className="text-lg font-black">{t('gaveUpTitle')}</p><p className="mt-1 break-keep text-xs text-white/50">{t('gaveUpDesc')}</p></>}
           {phase === 'done' && outcome && (flagReason
-            ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} className="mt-1" facts={{ mode: 'region', run: run.run, board: run.challenge, size: `${run.dots}x${run.dots}`, ms: outcome.ms, cell: run.idx, flag: outcome.flag }} />
+            ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} reasonText={flagReason === 'away' ? t('leftReason') : undefined} className="mt-1" facts={{ mode: 'region', run: run.run, board: run.challenge, size: `${run.dots}x${run.dots}`, ms: outcome.ms, cell: run.idx, flag: outcome.flag }} />
             : result(r, outcome.ms, margin))}
           {(phase === 'done' || phase === 'gaveUp') && <button type="button" onClick={() => onExit(true)} className={`${BTN_ACCENT} mt-5 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>}
         </div>

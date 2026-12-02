@@ -15,10 +15,10 @@ import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
 import { formatClock } from '@/lib/slitherlink';
-import { type ReplayStep, type RunBoard, fetchRunBoard, pauseRun, resumeRun } from '@/lib/slitherChallenge';
+import { type ReplayStep, type RunBoard, fetchRunBoard } from '@/lib/slitherChallenge';
 import {
   type Cell, type CellLog, type News, type RegionRun, type RegionState, type TeamId, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyRun,
-  fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
+  awayBack, fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
 } from '@/lib/regionWar';
 import RegionBoard from './RegionBoard';
 import RegionPlay from './RegionPlay';
@@ -137,22 +137,24 @@ export default function RegionWar() {
       const key = ['tried', 'not_adjacent', 'season_over', 'no_team', 'sign_in'].find((k) => err?.includes(k));
       setError(t(key ? `err_${key}` : 'errGeneric')); setTick((n) => n + 1); return;
     }
-    // The board as numbers only (the answer stays on the server). If it can't be had, the run waits paused on the map.
+    // The board as numbers only (the answer stays on the server). If it can't be had, the run waits on the map (its clock runs).
     const { data: b } = await fetchRunBoard(data.run);
     setStarting(false);
-    if (!b) { await pauseRun(data.run, null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
+    if (!b) { setError(t('errGeneric')); setTick((n) => n + 1); return; }
     setRestore(undefined); setBoard(b); setRun(data); setMyRun(null);
     window.scrollTo({ top: 0 });
   };
   const carryOn = async () => {
     if (!myRun) return;
     setStarting(true); setError(null);
-    const { data: b } = await fetchRunBoard(myRun.run);
-    const { data } = b ? await resumeRun(myRun.run) : { data: null };
+    // Back on the board: a run left for 5 s or more is over (not counted, rw_away); otherwise its moves and time so far.
+    const { data } = await awayBack(myRun.run);
+    const { data: b } = data?.ok ? await fetchRunBoard(myRun.run) : { data: null };
     setStarting(false);
-    if (!data || !b) { setMyRun(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
-    setRestore({ steps: data.steps ?? [], elapsed: data.elapsed });
-    setBoard(b); setRun({ ...myRun, dots: data.dots });
+    if (data?.left) { setMyRun(null); setError(t('leftVoid')); setTick((n) => n + 1); return; }
+    if (!data?.ok || !b) { setMyRun(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
+    setRestore({ steps: data.steps ?? [], elapsed: data.elapsed ?? 0 });
+    setBoard(b); setRun({ ...myRun, dots: b.dots });
     setSel(myRun.idx); setMyRun(null);
     window.scrollTo({ top: 0 });
   };
@@ -322,6 +324,7 @@ export default function RegionWar() {
                       </button>
                     ) : <p className="mt-2.5 break-keep rounded-md bg-black/30 px-2.5 py-2 text-center text-[11.5px] font-bold text-white/55">{why.text}</p>}
                     {<p className="mt-1.5 text-center text-[10.5px] text-white/35">{t('oneTry')}</p>}
+                    {why.ok && <p className="mt-1.5 break-keep text-center text-[10.5px] font-bold text-[#ffd29a]/85" data-testid="rw-leave-rule-start">{t('playRule')}</p>}
                     {log?.idx === cell.idx && log.rows.length > 0 && (
                       <ol className="mt-2.5 space-y-1 border-t border-white/10 pt-2">
                         {log.rows.map((row, i) => (
