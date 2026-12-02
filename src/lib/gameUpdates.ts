@@ -606,8 +606,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/02', icon: DoorOpen,
-        ko: { title: '지역대항전: 5초 이상 떠나면 미인정', desc: '도전 중에 탭이나 창을 5초 이상 떠나면 이번 도전은 미인정되고, 떠난 판은 다시 도전할 수 없어요. 5초 안에 돌아오면 그대로 이어서 풀 수 있어요. 지역대항전은 이제 시계가 멈추지 않아요.' },
-        en: { title: 'Region Clash: leave for 5 seconds and it won\'t count', desc: "Leave the tab or window for 5 seconds or more during a try and it won't count, and that board can't be tried again. Come back within 5 seconds and you carry on as before. The Region Clash clock no longer stops." },
+        ko: { title: '지역대항전: 5초 이상 떠나면 미인정', desc: '도전 중에 탭이나 창을 5초 이상 떠나면 이번 도전은 미인정되고, 떠난 판은 다시 도전할 수 없어요. 5초 안에 돌아오면 그대로 이어서 풀 수 있어요. 지역대항전은 이제 시계가 멈추지 않고, 도전 중에 뒤로가기를 누르면 나갈지 한 번 더 물어요(나가면 그 맵은 다시 도전할 수 없어요).' },
+        en: { title: 'Region Clash: leave for 5 seconds and it won\'t count', desc: "Leave the tab or window for 5 seconds or more during a try and it won't count, and that board can't be tried again. Come back within 5 seconds and you carry on as before. The Region Clash clock no longer stops, and pressing back during a try asks before you leave (leave and that map can't be tried again)." },
       },
       {
         date: '12/02', icon: ShieldCheck,
