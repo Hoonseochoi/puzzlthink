@@ -8,6 +8,7 @@ import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, wat
 import { type RegionOutcome, type RegionRun, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { setGameBackGuard } from '@/components/ui/GameBackLink';
 import { checkNewIcons } from '@/components/IconUnlock';
 import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import { BTN, BTN_ACCENT, KICKER, seg } from '@/components/ui/gameUi';
@@ -49,6 +50,10 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   const [phase, setPhase] = useState<Phase>('play');
   const [outcome, setOutcome] = useState<{ ok: boolean; ms: number; flagged?: boolean; flag?: string | null; region?: RegionOutcome } | null>(null);
   const [confirm, setConfirm] = useState<'clear' | 'giveUp' | null>(null);
+  // 뒤로가기 while playing (the header's back arrow or the browser's / phone's back): confirm first, since leaving ends
+  // the run and the board can't be tried again. `leaveTo` is where to go if the player leaves anyway.
+  const [leaveTo, setLeaveTo] = useState<(() => void) | null>(null);
+  const leavingRef = useRef(false); // leaving through the popup: the history entry is handled there, not on cleanup
   const [undoCount, setUndoCount] = useState(0);
   const [now, setNow] = useState(0);
   const [startedAt, setStartedAt] = useState(0);
@@ -184,6 +189,36 @@ export default function RegionPlay({ run, board, restore, onExit }: {
     finishRun(run.run, false, 0).then(() => {});
   });
 
+  // Leaving through the popup: the run ends as given up (one try per board), then the navigation the player asked for.
+  const leaveNow = (go: () => void) => {
+    leavingRef.current = true;
+    setLeaveTo(null);
+    setPhaseNow('gaveUp');
+    try { localStorage.removeItem(LOCAL_KEY); } catch { /* optional */ }
+    finishRun(run.run, false, 0).then(() => {});
+    go();
+  };
+  useEffect(() => {
+    if (phase !== 'play') return;
+    setGameBackGuard((go) => setLeaveTo(() => go));
+    // The browser's back: an entry of our own to come back to, so the first back opens the popup instead of leaving.
+    const mark = () => ({ ...((window.history.state as object | null) ?? {}), rwGuard: run.run }); // keep the router's own state
+    window.history.pushState(mark(), '');
+    const onPop = () => {
+      if (phaseRef.current !== 'play') return;
+      window.history.pushState(mark(), '');
+      // Leaving from here: our extra entry is current again, so step off it first, then back to the map.
+      setLeaveTo(() => () => { window.history.back(); onExit(true); });
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      setGameBackGuard(null);
+      window.removeEventListener('popstate', onPop);
+      // Take our extra entry off again when the run ends on the board (cleared, given up, voided), so one back is enough later.
+      if (!leavingRef.current && (window.history.state as { rwGuard?: string } | null)?.rwGuard === run.run) window.history.back();
+    };
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps -- run and onExit are fixed for this board (keyed by run)
+
   const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : outcome?.ms ?? 0;
   const target = run.target_ms;
   const owner = teamOf(run.owner);
@@ -235,6 +270,18 @@ export default function RegionPlay({ run, board, restore, onExit }: {
             ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} reasonText={flagReason === 'away' ? t('leftReason') : undefined} className="mt-1" facts={{ mode: 'region', run: run.run, board: run.challenge, size: `${run.dots}x${run.dots}`, ms: outcome.ms, cell: run.idx, flag: outcome.flag }} />
             : result(r, outcome.ms, margin))}
           {(phase === 'done' || phase === 'gaveUp') && <button type="button" onClick={() => onExit(true)} className={`${BTN_ACCENT} mt-5 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>}
+        </div>
+      )}
+      {leaveTo && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 px-6" role="dialog" aria-modal="true" aria-labelledby="rw-leave-title" data-testid="rw-leave-popup">
+          <div className="w-full max-w-[320px] rounded-[14px] bg-[#16142c] p-5 text-center ring-1 ring-white/15">
+            <p id="rw-leave-title" className="break-keep text-base font-black">{t('leaveTitle')}</p>
+            <p className="mt-1.5 break-keep text-xs text-white/60">{t('leaveDesc')}</p>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => leaveNow(leaveTo)} className={`${BTN} py-2.5 text-sm`}>{t('leaveGo')}</button>
+              <button type="button" autoFocus onClick={() => setLeaveTo(null)} className={`${BTN_ACCENT} py-2.5 text-sm`}>{t('leaveStay')}</button>
+            </div>
+          </div>
         </div>
       )}
     </div>
