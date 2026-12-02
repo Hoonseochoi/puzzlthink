@@ -6,6 +6,10 @@ export const MS_CSS = `
 .ms-press:active { transform: scale(.96); filter: brightness(1.06); }
 .ms-hot { -webkit-tap-highlight-color: transparent; }
 .ms-hot-glow { animation: ms-glow 2.2s ease-in-out infinite; }
+.ms-twinkle { animation: ms-twinkle 1.8s ease-in-out infinite; }
+@keyframes ms-twinkle { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,226,154,.0), 0 0 14px rgba(255,226,154,.55); } 50% { transform: scale(1.12); box-shadow: 0 0 0 7px rgba(255,226,154,.18), 0 0 22px rgba(255,226,154,.9); } }
+.ms-ping { animation: ms-ping 1.4s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes ms-ping { 75%,100% { transform: scale(2.1); opacity: 0; } }
 .ms-pulse-ring { animation: ms-ring 1.6s ease-in-out infinite; }
 @keyframes ms-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(192,72,62,0); transform: rotate(-12deg) scale(1); } 50% { box-shadow: 0 0 0 4px rgba(192,72,62,.35), 0 0 16px 4px rgba(255,190,90,.5); transform: rotate(-12deg) scale(1.08); } }
 .ms-curl { animation: ms-curl 1.4s ease-in-out 3; transform-origin: 100% 100%; }

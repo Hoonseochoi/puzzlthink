@@ -2,8 +2,8 @@
 
 // The intro letter, the 사건 노트 (cards + suspect board with pins), the hint sheet, the 신고 (accusation) and the
 // ending scenes with the result card.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Lock, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArrowRight, BookOpen, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, ReportField, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
@@ -23,6 +23,7 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
 import { CardFilter, type CardFilterState, passes } from './CardFilter';
+import { CombineBench, type CombineOutcome } from './CombineBench';
 import { TrueRankingBoard } from './TrueRanking';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -88,7 +89,7 @@ export function DoorScene({ children }: { children: ReactNode }) {
 
 // ── Notebook ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
+export type { CombineOutcome } from './CombineBench';
 // 조합 by numbers: every card has a number; each deduction waits as a sealed ??? card numbered with the sum of the two
 // cards that open it. The combine bar adds the two picks up and only asks the server when the sum is an open ??? number,
 // so a wrong pair is caught here (no penalty, no guessing against the server). Deduction cards never combine again.
@@ -108,46 +109,11 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
 }) {
   const ep = useEpisode();
   const [tab, setTab] = useState<'cards' | 'time' | 'combo' | 'board'>('cards');
-  const [linking, setLinking] = useState(false);
-  const [picks, setPicks] = useState<string[]>([]);
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const titleOf = (id: string) => clues.find((c) => c.id === id)?.title ?? id;
-  const [target, setTarget] = useState<number | null>(null);
   const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
-  const pickerRef = useRef<HTMLElement>(null);
-  // choosing a ??? card brings the cards to pick from into view (they sit under the sealed grid)
-  useEffect(() => { if (target !== null) window.setTimeout(() => pickerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, [target]);
-  const pick = (id: string) => { play('tap'); setNote(null); setPicks((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p.slice(-1), id])); };
-  const numOf = (id: string) => clues.find((c) => c.id === id)?.num ?? 0;
-  const sum = picks.length === 2 ? numOf(picks[0]) + numOf(picks[1]) : null;
-  const hit = sum !== null ? sealed.find((x) => x.n === sum && !x.made) : undefined;
-  const madeNum = (n: number) => clues.find((c) => c.from && c.num === n);
-  // the 조합 tab is a workbench: its cards are always picked, never opened, so the combine bar is always up there
-  const picking = linking || tab === 'combo';
-  // the combine bar: always up while linking on the 단서 tab; on the 조합 tab only once a card is picked, so it never hides the list
-  const bar = linking || (tab === 'combo' && (picks.length > 0 || target !== null));
-  const run = async () => {
-    if (picks.length !== 2 || busy || !hit) return;
-    setBusy(true);
-    const r = await onCombine(picks[0], picks[1]);
-    setBusy(false);
-    if (r.status === 'made' || r.status === 'again') { setPicks([]); setLinking(false); setTarget(null); if (r.id) onOpen(r.id); return; }
-    setNote(r.status === 'slow' ? { text: '잠깐, 천천히 다시.' } : { text: '두 단서는 이어지지 않는다 · +10초', bad: true });
-  };
   const suspects = ep.characters.filter((c) => c.suspect);
   const made = clues.filter((c) => c.from);
-  const pickable = [...clues.filter((c) => !c.from && (!combinable || combinable.includes(c.id)))].sort((p, q) => (p.num ?? 0) - (q.num ?? 0));
-  // does the notebook hold two cards that add up to the ??? number at all? (only sums: never which pair is right)
-  const reachable = (n: number) => { const ns = pickable.map((c) => c.num ?? 0); for (let a = 0; a < ns.length; a++) for (let b = a + 1; b < ns.length; b++) if (ns[a] + ns[b] === n) return true; return false; };
   const shown = clues.filter(passes(filter));
-  const shownPickable = pickable.filter(passes(filter));
-  const shut = sealed.filter((x) => !x.made).length;
   const noOf = (id: string) => clues.findIndex((c) => c.id === id) + 1;
-  const tile = (c: Clue, tap: () => void) => <div key={c.id} className={`relative h-full rounded-2xl ${picking && picks.includes(c.id) ? 'ring-4 ring-[#b8292c]' : ''}`}>
-    <ClueTile clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} dim={linking && !!c.from} onOpen={tap} />
-    {picking && picks.includes(c.id) && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
-  </div>;
   // four tabs on a 360px phone: short labels (the board reads 용의자), 타임라인 right after the cards it is built from
   const unheard = (who: CharId) => statements.find((x) => x.who === who)?.lines.some((l) => !l.broken && !heard.includes(l.id)) ?? false;
   const boardNew = statements.some((x) => unheard(x.who));
@@ -155,61 +121,22 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
   return (
     <div className="flex h-full flex-col">
       <div className="mx-3 mt-2 flex shrink-0 gap-1 rounded-2xl bg-black/30 p-1">
-        {(['cards', 'time', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) { setTab(t); setLinking(false); setPicks([]); setNote(null); setTarget(null); } play('tap'); }} aria-pressed={tab === t} className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-0.5 py-2.5 text-[13px] font-black tracking-tight transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'time' && <Clock size={13} strokeWidth={2.8} className="shrink-0" />}{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} className="shrink-0" />}{TABS[t]}{t === 'board' && boardNew && <span className="ml-0.5 h-2 w-2 shrink-0 rounded-full bg-[#ff5a5a] ring-2 ring-[#1a1410]" aria-label="새 진술" />}</button>)}
+        {(['cards', 'time', 'combo', 'board'] as const).map((t) => <button key={t} type="button" onClick={() => { if (t !== tab) setTab(t); play('tap'); }} aria-pressed={tab === t} className={`flex min-w-0 flex-1 items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-0.5 py-2.5 text-[13px] font-black tracking-tight transition ${tab === t ? 'bg-[#e0a43a] text-[#2b2118]' : 'text-[#f3e7d0]/65'}`}>{t === 'time' && <Clock size={13} strokeWidth={2.8} className="shrink-0" />}{t === 'combo' && <Puzzle size={13} strokeWidth={2.8} className="shrink-0" />}{TABS[t]}{t === 'board' && boardNew && <span className="ml-0.5 h-2 w-2 shrink-0 rounded-full bg-[#ff5a5a] ring-2 ring-[#1a1410]" aria-label="새 진술" />}</button>)}
       </div>
-      <div className={`min-h-0 flex-1 overflow-y-auto px-3 pt-3 ${bar ? 'pb-[260px]' : 'pb-28'}`}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-28 pt-3">
         {tab === 'cards' ? (
           clues.length ? <>
-            <button type="button" onClick={() => { setLinking(!linking); setPicks([]); setNote(null); play('tap'); }}
-              className={`ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-[14px] font-black ${linking ? 'bg-[#b8292c] text-white' : 'bg-white/8 text-[#f3e7d0] ring-1 ring-[#b8292c]/60'}`}>
-              🔗 {linking ? '번호를 더해 ??? 카드를 열 두 장을 고르세요' : '증거 조합 — 두 단서의 번호를 더해 ??? 카드 열기'}
-            </button>
+            {/* combining lives in its own tab (조합): here a card is only opened */}
+            <button type="button" onClick={() => { setTab('combo'); play('tap'); }} className="ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/8 py-2.5 text-[13px] font-black text-[#f3e7d0]/85 ring-1 ring-[#b8292c]/40"><Puzzle size={14} />두 단서를 맞춰 보려면 「조합」 탭으로</button>
             <CardFilter cards={clues} value={filter} onChange={setFilter} />
-            {shown.length ? <div className="grid grid-cols-2 gap-2.5">{shown.map((c) => tile(c, () => (linking && !c.from ? pick(c.id) : onOpen(c.id))))}</div>
+            {shown.length ? <div className="grid grid-cols-2 gap-2.5">{shown.map((c) => <ClueTile key={c.id} clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
               : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>}
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
         ) : tab === 'time' ? (
           <Timeline clues={clues} fresh={fresh} onOpen={onOpen} peek={peek} />
         ) : tab === 'combo' ? (
-          <div className="space-y-5">
-            <section>
-              <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Lock size={14} strokeWidth={2.8} />봉인된 추리 <span className="text-[#f3e7d0]/45">남은 {shut}장</span></h3>
-              <p className="mb-2.5 text-[11.5px] font-bold leading-relaxed text-[#f3e7d0]/60">두 단서의 번호를 더하면 ??? 카드의 번호가 돼요. ??? 카드를 누른 뒤, 더해서 그 번호가 되는 두 장을 고르세요. 서재와 휴대폰이 열릴수록 ??? 카드가 늘어나요.</p>
-              {sealed.length ? <div className="grid grid-cols-4 gap-1.5">
-                {sealed.map((x) => {
-                  const card = x.made ? madeNum(x.n) : undefined;
-                  const on = target === x.n;
-                  return <button key={x.n} type="button" aria-pressed={on} aria-label={x.made ? `${x.n}번 · ${card?.title ?? '열림'}` : `${x.n}번 봉인된 추리 · ${x.topic}`}
-                    onClick={() => { if (x.made) { if (card) onOpen(card.id); return; } setTarget(on ? null : x.n); setPicks([]); setNote(null); play('flip'); }}
-                    className={`ms-press relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden rounded-xl p-1 text-center shadow-[0_6px_14px_rgba(0,0,0,.35)] transition ${x.made ? 'bg-[#f9f2e4] text-[#2b2118]' : on ? 'bg-[#b8292c] text-white ring-4 ring-[#ffd98a]' : 'bg-[#2a1f18] text-[#f3e7d0] ring-1 ring-[#b8292c]/50 [background-image:repeating-linear-gradient(135deg,rgba(184,41,44,.12)_0_6px,transparent_6px_12px)]'}`}>
-                    <span className={`font-mono text-[17px] font-black leading-none ${x.made ? 'text-[#b8292c]' : ''}`}>{x.n}</span>
-                    {x.made ? <span className="mt-1 line-clamp-2 text-[9.5px] font-black leading-tight">{card?.title ?? '열림'}</span>
-                      : <><span className="mt-0.5 text-[15px] font-black leading-none opacity-70">???</span><span className={`mt-1 max-w-full truncate rounded-full px-1.5 py-0.5 text-[9px] font-black ${on ? 'bg-white/20' : 'bg-white/10 text-[#ffd98a]'}`}>{x.topic}</span></>}
-                    {x.made && <Check size={12} className="absolute right-1 top-1 text-[#2f9e6a]" strokeWidth={3} />}
-                  </button>;
-                })}
-              </div> : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">서재 문을 열면 ??? 카드가 나타나요.</p>}
-            </section>
-            {target !== null && <section ref={pickerRef} className="ms-fade-up scroll-mt-2">
-              <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Puzzle size={14} strokeWidth={2.8} /><span className="font-mono">{target}</span> = ? + ? <span className="text-[#f3e7d0]/45">· 번호순</span></h3>
-              {pickable.length > 0 && !reachable(target) && <p className="mb-2.5 break-keep rounded-2xl bg-[#e0a43a]/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-[#ffd98a]">지금 노트의 단서로는 합이 {target}인 두 장을 만들 수 없어요. 아직 모으지 못한 단서가 있어요. 휴대폰 속 대화방이나 앱은 열어 본 화면의 단서만 노트에 들어와요.</p>}
-              {pickable.length > 0 && <CardFilter cards={pickable} value={filter} onChange={setFilter} />}
-              {shownPickable.length ? <div className="grid grid-cols-2 gap-2.5">{shownPickable.map((c) => tile(c, () => pick(c.id)))}</div>
-                : pickable.length ? <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>
-                : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold leading-relaxed text-[#f3e7d0]/55">아직 모으지 못한 단서가 있어요.<br />서재와 휴대폰을 더 살펴보세요.</p>}
-            </section>}
-            <section>
-              <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Sparkles size={14} />조합으로 밝혀낸 것 <span className="text-[#f3e7d0]/45">{made.length}개</span></h3>
-              {made.length ? <div className="space-y-2">{made.map((c) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press block w-full rounded-2xl bg-[#f9f2e4] p-3 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)]">
-                <span className="flex flex-wrap items-center gap-1 text-[11px] font-black text-[#b8292c]">
-                  <span className="max-w-[40%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{numOf(c.from![0]) || ''} {titleOf(c.from![0])}</span>+<span className="max-w-[40%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{numOf(c.from![1]) || ''} {titleOf(c.from![1])}</span>{c.num && <span className="font-mono">= {c.num}</span>}
-                </span>
-                <span className="mt-1.5 flex items-start gap-1.5"><ArrowRight size={15} className="mt-0.5 shrink-0 text-[#b8292c]" /><span><b className="block text-[13.5px] leading-snug">{c.title}</b><span className="mt-0.5 block text-[11px] font-bold leading-snug text-[#2b2118]/55">{c.summary}</span></span></span>
-              </button>)}</div>
-                : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">아직 연 ??? 카드가 없어요.</p>}
-            </section>
-          </div>
+          <CombineBench cards={clues} fresh={fresh} pins={pins} sealed={sealed} combinable={combinable} onCombine={onCombine} onOpen={onOpen} place="dock" />
         ) : (
           <div className="rounded-[22px] p-3 shadow-inner ring-4 ring-[#5a3a22] [background:radial-gradient(circle_at_20%_30%,#c79a62_0_1px,transparent_1.5px)_0_0/7px_7px,radial-gradient(circle_at_70%_60%,#a87a45_0_1px,transparent_1.5px)_0_0/9px_9px,#b9894f]">
             <p className="mb-3 rounded-md bg-[#fbf6ec] px-3 py-2 text-[12px] font-bold text-[#2b2118]/70 shadow [transform:rotate(-.6deg)]">사진을 누르면 그 사람의 <b className="text-[#b8292c]">진술</b>을 들을 수 있어요. 단서 카드를 열고 <Pin size={11} className="inline text-[#b8292c]" /> 핀으로 붙이면 여기 실로 이어져요.</p>
@@ -242,19 +169,6 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
           </div>
         )}
       </div>
-      {bar && <div className="fixed inset-x-0 bottom-[150px] z-[76] flex justify-center px-4">
-        <div className={`w-full max-w-[420px] rounded-2xl bg-[#140f0b]/95 p-3 ring-1 ring-[#b8292c]/60 backdrop-blur ${note?.bad ? 'ms-shake' : ''}`}>
-          <p className="flex items-center justify-center gap-1.5 text-center text-[13px] font-black text-[#f3e7d0]">
-            <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[0] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[0])}</b><span className="truncate">{titleOf(picks[0])}</span></> : '단서 1'}</span>+
-            <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[1] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[1])}</b><span className="truncate">{titleOf(picks[1])}</span></> : '단서 2'}</span>
-            =<b className="font-mono text-[15px] text-[#ffd98a]">{sum ?? (target ?? '?')}</b>
-          </p>
-          <p className={`mt-1 text-center text-[12px] font-black ${note?.bad || (sum !== null && !hit) ? 'text-[#ff9a9a]' : 'text-[#f3e7d0]/70'}`}>
-            {note ? note.text : sum === null ? (target !== null ? `더해서 ${target}이 되는 두 장을 고르세요` : '두 장을 고르면 번호를 더해 봐요') : hit ? `${hit.n}번 ??? 카드와 맞아요` : target !== null && sum !== target ? `${sum} — ${target}이 아니에요` : `${sum}번 ??? 카드는 없어요`}
-          </p>
-          <button type="button" disabled={!hit || busy} onClick={run} className="ms-press mt-2 w-full rounded-xl bg-[#b8292c] py-3 text-[14px] font-black text-white disabled:opacity-35">{hit ? `${hit.n}번 ??? 열기` : '조합하기'}</button>
-        </div>
-      </div>}
       <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-[75] flex justify-center px-4">
         <button type="button" disabled={!canReport} onClick={onReport} className="ms-press pointer-events-auto flex w-full max-w-[420px] items-center justify-center gap-2 rounded-2xl bg-[#d0473f] py-4 text-[16px] font-black text-white shadow-[0_12px_30px_rgba(208,71,63,.45)] disabled:bg-[#5a4a40] disabled:text-white/50 disabled:shadow-none">
           <Siren size={19} />{canReport ? '신고하기 — 범인을 지목한다' : '휴대폰을 열면 신고할 수 있어요'}

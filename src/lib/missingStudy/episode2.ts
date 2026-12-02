@@ -164,7 +164,7 @@ export const EPISODE2: Episode2 = {
     { id: 'look-hedge', kind: 'look', title: '살펴보기', prompt: '', requires: ['knife'] },
     { id: 'send-photo', kind: 'look', title: '이형사에게 사진 보내기', prompt: '', requires: ['wound', 'lee-call'] },
     // ── act 2 ──
-    { id: 'park-door', kind: 'digits', length: 6, title: '박비서 방 도어락', prompt: '숫자 도어락 · 여섯 자리', requires: ['study-key'], wrongMs: 0, shape: 'yymmdd' },
+    { id: 'park-door', kind: 'digits', length: 6, title: '박비서 방 도어락', prompt: '숫자 도어락 · 여섯 자리', requires: ['study-key'], wrongMs: 0, shape: 'yymmdd', freeHints: 1 },
     { id: 'park-phone', kind: 'digits', length: 6, title: '박비서 폰', prompt: '잠금 · 여섯 자리', requires: ['phonebox', 'study-key'], wrongMs: 0, shape: 'yymmdd' },
     { id: 'park-safe', kind: 'sudoku', title: '회장의 숫자 금고', prompt: '빈칸을 채우면 금빛 대각선이 번호가 된다', requires: ['park-door'], puzzle: true },
     { id: 'mailbox1', kind: 'cipher', title: '암호 쪽지 · 1단계', prompt: '바꿈표로 쪽지를 읽고, 숨은 말을 넣으세요', placeholder: '숨은 말', requires: ['look-mailbox'], puzzle: true, wrongMs: 0 },
