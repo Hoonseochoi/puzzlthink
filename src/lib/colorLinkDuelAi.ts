@@ -804,7 +804,7 @@ export function hellMoves(board: CldBoard, ms = 5000) {
 }
 
 /** What hellPlace saw (for the arena): placements, whether it found a finishing one, how deep it read, the value. */
-export type HellInfo = { kids?: number; kill?: boolean; depth?: number; best?: number; searched?: number; netted?: number };
+export type HellInfo = { kids?: number; kill?: boolean; depth?: number; best?: number; searched?: number; netted?: number; path?: string };
 
 /** For the scripts: a finishing placement for the player to move on `board` (quick scan, then the sweep), or null. */
 export function hellFindKill(board: CldBoard, ms = 2000): [number, number][] | null {
@@ -826,17 +826,29 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
   const think = Math.max(300, deadline - start);
   const at = (share: number) => start + think * share;
   const base = solve(board, { cap: SURE_CAP });
-  if (base.status !== 'ok') return aiPlaceClassic(board, opening, seed, deadline, 'hell');
+  if (base.status !== 'ok') { if (info) info.path = 'unsolved'; return aiPlaceClassic(board, opening, seed, deadline, 'hell'); }
   const sr: Search = { end: at(0.3), solved: new Map(), stuck: new Map(), tt: new Map(), out: false, proof: FAST_CAP, wary: false };
   const paths = tighten(board, base.paths!);
   const root: Kid = { board, paths, free: freeCells(board, paths), s: loneColors(board).length, stones: [], key: board.join(','), room: 0 };
   root.room = openRoom(root.free);
-  const kids = expand(root, sr);
-  // Out of time with nothing worked out (a very tangled board): the space-race player.
-  if (sr.out && !kids.length) return aiPlaceClassic(board, opening, seed, deadline, 'hell');
+  let kids = expand(root, sr);
+  if (sr.out && !kids.length) {
+    // Nothing worked out yet: a tangled board where most stones need the solver (and few placements keep it joined).
+    // Keep going for as long as the space-race player may overrun its deadline; the solver's answers are remembered.
+    sr.out = false;
+    sr.end = Math.max(deadline + 1500, Date.now() + 500);
+    kids = expand(root, sr);
+    if (!kids.length) { if (info) info.path = sr.out ? 'out' : 'stuck'; return rescue(board, seed, deadline, sr.out); }
+    if (Date.now() > deadline) {
+      // Out of time: the placement leaving the opponent the least, by the quick count.
+      if (info) info.path = 'late';
+      kids.sort((a, b) => staticValue(a, true) - staticValue(b, true));
+      return kids[0].stones;
+    }
+  }
   sr.out = false;
-  // Stuck: every placement breaks the board. The space-race player picks the one hardest to see through, briefly.
-  if (!kids.length) return aiPlaceClassic(board, opening, seed, Date.now() - 1200, 'hell');
+  // None drawn beside the lines: maybe every placement breaks the board, maybe only ones that move several lines fit.
+  if (!kids.length) { if (info) info.path = 'stuck'; return rescue(board, seed, deadline, false); }
 
   // 1. A finishing move: among the placements, with the sweep, then (on a small open ground) every one in full.
   sr.end = at(0.15);
@@ -848,6 +860,7 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
     sr.out = false;
   }
   if (info) Object.assign(info, { kids: kids.length, kill: !!kill, depth: 1, best: 0, searched: 0 });
+  if (info) info.path = kill ? 'kill' : 'pick';
   if (kill) return kill.stones;
 
   // 2. The space-race player's choice (with the time it had before, 0.9 s, when there is room for it), then read:
@@ -885,6 +898,7 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
   }
 
   // 3. The space-race choice loses (or breaks the board): read the other placements for one that holds.
+  if (info) info.path = pickKid ? 'search' : 'search-nopick';
   const rand = rng(seed);
   sr.proof = READ_PROOF;
   sr.wary = false;
@@ -923,6 +937,29 @@ export function hellPlace(board: CldBoard, opening: boolean, seed = Date.now(), 
     if (sr.out || value.get(kids[0])! >= WIN_V - 100) break;
   }
   return kids[0].stones;
+}
+
+/**
+ * hellPlace when its reader has no placement to offer (out of time before any was worked out, or none drawn beside
+ * the lines): a placement that keeps the board joined whenever there is one, since a broken board loses to 불가능.
+ * With `tryClassic`, the space-race player's choice first, checked with the solver; then every legal placement in
+ * turn with the solver, for as long as the space-race player may overrun its deadline (1.5 s, at least 0.5 s left).
+ * Only when none keeps the board joined: the space-race player's pick of the one hardest to see through.
+ */
+function rescue(board: CldBoard, seed: number, deadline: number, tryClassic: boolean): [number, number][] {
+  if (tryClassic) {
+    const pick = aiPlaceClassic(board, false, seed, deadline, 'hell');
+    if (pick.length && solve(place(board, pick), { cap: FAST_CAP }).status === 'ok') return pick;
+  }
+  const end = Math.max(deadline + 1500, Date.now() + 500);
+  const rand = rng(seed ^ 0x2545f491);
+  const all = placements(board, false);
+  for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  for (const stones of all) {
+    if (Date.now() > end) break;
+    if (solve(place(board, stones), { cap: FAST_CAP }).status === 'ok') return stones;
+  }
+  return aiPlaceClassic(board, false, seed, Date.now() - 1200, 'hell');
 }
 
 /** Whether the AI, as the round's loser, takes the first placement. */
