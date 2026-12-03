@@ -50,7 +50,7 @@ export const EPISODE2: Episode2 = {
         { id: 'phonebox', label: '휴대폰 보관함', lock: 'phonebox', at: 'lockers' },
         { id: 'park-case', label: '3번 칸 · 박비서 폰', lock: 'look-park-case', at: 'lockers', needs: ['phonebox', 'study-key'] },
         { id: 'hooks', label: '차 키 걸이', lock: 'look-hooks', at: 'hooks' },
-        { id: 'timefix', label: '가정부의 시각 맞추기', lock: 'timefix', at: 'table', needs: ['d-fast-clock', 'garage-log'] },
+        { id: 'timefix', label: '가정부의 시각 맞추기', lock: 'timefix', at: 'table', needs: ['garage-log', 'med-app'] },
       ] },
     { id: 'utility', name: '주방 · 다용도실', floor: 1, act: 1, bg: 'utility', line: '조리대의 칼꽂이와 냉장고, 공용 태블릿. 안쪽 선반에 요일 약통과 앰플 서랍. 회장의 영양제가 여기서 쟁반에 오른다.',
       scene: [{ id: 'pillbox', label: '요일 약통', x: 22, y: 47, art: { pic: 'pillbox' } }, { id: 'drawer', label: '앰플 서랍', x: 30, y: 62, art: { pic: 'obj-ampoule-drawer' } },
@@ -58,7 +58,7 @@ export const EPISODE2: Episode2 = {
       spots: [{ id: 'pillbox', label: '요일 약통', lock: 'look-pillbox', at: 'pillbox' }, { id: 'vial', label: '앰플 서랍', lock: 'look-vial', at: 'drawer' },
         { id: 'knife-block', label: '칼꽂이', lock: 'look-knife-block', at: 'counter' },
         { id: 'fridge', label: '냉장고 메모', lock: 'look-fridge', at: 'counter' }, { id: 'tablet', label: '주방 태블릿', lock: 'kitchen-tablet', at: 'counter' },
-        { id: 'pillbox2', label: '수요일 칸 · 다시 보기', lock: 'look-pillbox-2', at: 'pillbox', needs: ['coroner'] }, { id: 'apron', label: '앞치마 주머니', lock: 'look-apron', at: 'apron', needs: ['coroner'] }] },
+        { id: 'pillbox2', label: '요일 약통 · 다시 보기', lock: 'look-pillbox-2', at: 'pillbox', needs: ['coroner'] }, { id: 'apron', label: '앞치마 주머니', lock: 'look-apron', at: 'apron', needs: ['coroner'] }] },
     { id: 'kim-office', name: '김변호사 집무실', floor: 1, act: 3, key: 'master-key', bg: 'kim-office', line: '정돈된 책상, 서류 더미, 가죽 서류 가방. 벽난로엔 회색 재가 아직 따뜻하다.',
       scene: [{ id: 'fireplace', label: '벽난로', x: 52, y: 44, art: { held: 'h14', pic: 'obj-fireplace' } }, { id: 'desk', label: '책상 · 명함꽂이', x: 37, y: 51, art: { pic: 'obj-kim-desk' } }, { id: 'bag', label: '가죽 서류 가방', x: 13, y: 53, art: { held: 'h07', pic: 'obj-briefcase' } }, { id: 'coat', label: '옷걸이의 외투', x: 76, y: 40, art: { pic: 'obj-kim-coat' } }],
       spots: [
@@ -67,6 +67,7 @@ export const EPISODE2: Episode2 = {
         { id: 'briefcase', label: '가죽 서류 가방', lock: 'briefcase', at: 'bag', needs: ['kim-card'] },
         { id: 'cuffbox', label: '책상 위 가죽 상자', lock: 'look-cuffbox', at: 'desk' },
         { id: 'coat', label: '외투 주머니', lock: 'look-kim-coat', at: 'coat' },
+        { id: 'coat-inner', label: '외투 안주머니', lock: 'look-kim-coat-2', at: 'coat', needs: ['car-key'] },
       ] },
     { id: 'park-room', name: '박비서 방', floor: 1, act: 2, key: 'park-door', bg: 'park-room', line: '단정한 방에 머스크 향이 남아 있다. 벽장 속 금고와 잠긴 책상 서랍.',
       scene: [{ id: 'safe', label: '벽장 속 금고', x: 50, y: 37, art: { held: 'h06', pic: 'obj-wall-safe' } }, { id: 'desk', label: '책상', x: 33, y: 62, art: { pic: 'obj-park-drawer' } }, { id: 'vanity', label: '화장대', x: 10, y: 58, art: { held: 'h13', pic: 'obj-vanity' } }, { id: 'shelf', label: '책장', x: 88, y: 40, art: { held: 'h12', pic: 'obj-shelf' } }, { id: 'laptop', label: '책상 위 노트북', x: 30, y: 56, art: { pic: 'obj-laptop' } }],
@@ -74,6 +75,7 @@ export const EPISODE2: Episode2 = {
         { id: 'door-front', label: '방문 앞', lock: 'look-park-door', door: true, needs: ['study-key'] },
         { id: 'safe', label: '벽장 속 금고', lock: 'park-safe', at: 'safe' },
         { id: 'desk-plate', label: '서랍 위 황동 판', lock: 'look-park-desk', at: 'desk' },
+        { id: 'bin', label: '책상 밑 휴지통', lock: 'look-park-bin', at: 'desk' },
         { id: 'drawer', label: '책상 서랍', lock: 'park-drawer', at: 'desk' },
         { id: 'perfume', label: '화장대', lock: 'look-perfume', at: 'vanity' },
         { id: 'vanity-drawer', label: '화장대 서랍', lock: 'park-vanity', at: 'vanity', needs: ['look-perfume'] },
@@ -85,7 +87,7 @@ export const EPISODE2: Episode2 = {
         { id: 'musicbox-lock', label: '오르골의 다이얼', lock: 'park-musicbox', at: 'shelf', needs: ['look-musicbox'] },
       ] },
     { id: 'stairs', name: '2층 복도 · 계단', floor: 2, act: 1, bg: 'hall', line: '2층 난간에 큰 괘종시계가 걸려 있다. 복도 끝, 서재 모퉁이 너머가 회장 침실이다.',
-      scene: [{ id: 'clock', label: '괘종시계', x: 69, y: 8, art: { pic: 'clock', hands: { x: 46.68, y: 20.21, r: 9.08, at: '9:30' } } }, { id: 'rail', label: '계단 난간', x: 82, y: 50, art: { pic: 'obj-plan-pieces' } }],
+      scene: [{ id: 'clock', label: '괘종시계', x: 69, y: 8, art: { pic: 'clock', hands: { x: 46.68, y: 20.21, r: 9.08, at: '7:28' } } }, { id: 'rail', label: '계단 난간', x: 82, y: 50, art: { pic: 'obj-plan-pieces' } }],
       spots: [{ id: 'clock', label: '괘종시계', lock: 'look-clock', at: 'clock' }, { id: 'clock-door', label: '시계 유리문 안', lock: 'look-clock-door', at: 'clock', needs: ['clock'] },
         { id: 'floorplan', label: '평면도 조각 일곱 장 맞추기', lock: 'look-floorplan', at: 'rail', needs: ['tour-1', 'tour-2', 'tour-3', 'tour-4', 'tour-5', 'tour-6', 'tour-7'] }] },
     { id: 'bedroom', name: '회장 침실', floor: 2, act: 1, bg: 'bedroom', line: '회장의 침실. 문이 열려 있다. 침대 위에 회장이 반듯이 누워 있다.',
@@ -161,7 +163,7 @@ export const EPISODE2: Episode2 = {
     { id: 'phonebox', kind: 'owners', title: '휴대폰 보관함', prompt: '칸 그림을 보고 주인을 맞히세요', requires: ['door'], puzzle: true, wrongMs: 10000, freeHints: 1 },
     { id: 'son-phone', kind: 'pattern', title: '도련님 폰', prompt: '패턴을 그려 잠금을 푸세요', requires: ['phonebox'], puzzle: true },
     { id: 'skibag', kind: 'digits', length: 4, title: '스키 가방', prompt: '번호 자물쇠 · 네 자리 (월일)', requires: ['door'], wrongMs: 0, shape: 'mmdd' },
-    { id: 'timefix', kind: 'timefix', title: '시간 보정', prompt: '가정부가 말한 시각을 기계 기록에 맞추세요', requires: ['d-fast-clock', 'garage-log'], puzzle: true },
+    { id: 'timefix', kind: 'timefix', title: '시간 보정', prompt: '가정부가 말한 시각을 기계 기록에 맞추세요', requires: ['garage-log', 'med-app'], puzzle: true },
     ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-phonebox-note', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-wound', 'look-family', 'look-coat', 'look-bin', 'look-garage'] as const)
       .map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
     { id: 'look-clock-door', kind: 'look', title: '살펴보기', prompt: '', requires: ['look-clock'] },
@@ -183,6 +185,8 @@ export const EPISODE2: Episode2 = {
     { id: 'look-park-case', kind: 'look', title: '살펴보기', prompt: '', requires: ['phonebox', 'study-key'] },
     { id: 'look-skibag-tag', kind: 'look', title: '살펴보기', prompt: '', requires: ['door'] },
     { id: 'look-park-desk', kind: 'look', title: '살펴보기', prompt: '', requires: ['park-door'] },
+    { id: 'look-park-bin', kind: 'look', title: '살펴보기', prompt: '', requires: ['park-door'] },
+    { id: 'look-kim-coat-2', kind: 'look', title: '살펴보기', prompt: '', requires: ['car-key'] },
     { id: 'look-perfume', kind: 'look', title: '살펴보기', prompt: '', requires: ['park-door'] },
     { id: 'park-vanity', kind: 'digits', length: 4, title: '화장대 서랍', prompt: '번호 자물쇠 · 네 자리 (월일)', requires: ['park-door'], wrongMs: 0, shape: 'mmdd' },
     { id: 'look-recover-1', kind: 'look', title: '복구', prompt: '', requires: ['park-phone'] },
@@ -257,7 +261,7 @@ export const EPISODE2: Episode2 = {
       { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },
     { id: 'motive', label: '동기', q: '왜 그랬는가?', slots: 1, options: [
       { id: 'rage', label: '유산이 0원이라 분노해서' }, { id: 'debt', label: '빚 때문에' }, { id: 'association', label: '협회와 전 재산을 차지하려고' }, { id: 'revenge', label: '복수' }] },
-    { id: 'clock', label: '보너스 · 시계', q: '보너스: 복도 괘종시계를 돌린 사람은?', slots: 1, bonus: true, options: [
+    { id: 'clock', label: '보너스 · 시계', q: '보너스: 복도 괘종시계를 돌린 사람은?', slots: 1, bonus: true, after: 'd-real-time', options: [
       { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },
     { id: 'rigger', label: '보너스 · 판', q: '보너스: 도련님을 도박판에 데려가고 판을 짠 사람은?', slots: 1, bonus: true, options: [
       { id: 'kim', label: '김변호사', who: 'kim' }, { id: 'son', label: '최도련님', who: 'son' }, { id: 'park', label: '박비서', who: 'park' }, { id: 'ahn', label: '안가정부', who: 'ahn' }] },

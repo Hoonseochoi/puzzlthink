@@ -404,7 +404,9 @@ export type RoomObject = { id: string; label: string; x: number; y: number;
 export type Act = { no: 1 | 2 | 3; title?: string };
 
 /** EP.2's report: each field is a question with options; evidence slots per field (bible 12). */
-export type ReportField2 = { id: string; q: string; label: string; options: ReportOption[]; slots: number; bonus?: boolean; need?: string };
+export type ReportField2 = { id: string; q: string; label: string; options: ReportOption[]; slots: number; bonus?: boolean; need?: string;
+  /** A bonus question shown only once the player holds this card (its question would give a turn away before). */
+  after?: string };
 
 export type Episode2 = EpisodeBase & {
   rooms: Room[];
