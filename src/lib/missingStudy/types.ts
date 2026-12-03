@@ -458,8 +458,21 @@ export type StatementView = { who: CharId; brush: string; lines: { id: string; t
 export type WatchKind = 'text' | 'delete' | 'lock' | 'call' | 'scene';
 export type WatchShow = { title: string; from?: CharId; lines: string[]; seconds?: number; late: string;
   /** The button that catches it (EP.1: "지금 백업" / "지우기 전에 캡처"), and the line under a call's name ("휴대전화"). */
-  action?: string; sub?: string };
-export type WatchEvent = { id: string; kind: WatchKind; after: string[]; requires?: string[]; show: WatchShow; card: Clue };
+  action?: string; sub?: string;
+  /** A timed absence that starts once this move is caught (EP.2: someone steps out and their room and phone are
+   *  open for a while). Its countdown runs on the run clock (active play + penalties), so it pauses with the game.
+   *  When it ends, or as soon as the return move's `until` is met, the `back` move plays: never a dead end, nothing
+   *  becomes unobtainable; caught after the time ran out it costs the usual +30 s of a late move. */
+  away?: AwayShow;
+  /** The return move of an absence: the ids (locks, cards, lines, moves) that count as done in time. */
+  until?: string[];
+  /** The return move of an absence: the line said when the player was done in time (`late` when not). */
+  ok?: string };
+/** What an absence shows (all text from the server's data): the countdown's label, the cut-in's title and goal line,
+ *  the room it opens (a room id: a button to go there) and the id of the move that ends it. */
+export type AwayShow = { min: number; label: string; title: string; goal: string; room?: string; back: string };
+/** `card` is what catching it hands over; only an absence's return move (WatchShow.until) may have none. */
+export type WatchEvent = { id: string; kind: WatchKind; after: string[]; requires?: string[]; show: WatchShow; card?: Clue };
 export type WatchView = { id: string; kind: WatchKind; done: boolean; show: WatchShow; card?: Clue };
 
 /** The server's part of an episode (the private episode1.secret.ts → seed SQL). */
