@@ -9,13 +9,14 @@ import { CardArtContext } from '@/lib/missingStudy/cardArt';
 
 const ART = '/puzzle-mansion';
 
-export function ObjectArt({ room, obj, heldArt, onTap, label }: { room: Room; obj: RoomObject; heldArt: (code: string) => string | null; onTap?: () => void; label: string }) {
+/** compact: a short strip of the picture, when what was inside the thing (an opened box) is the focus below it. */
+export function ObjectArt({ room, obj, heldArt, onTap, label, compact }: { room: Room; obj: RoomObject; heldArt: (code: string) => string | null; onTap?: () => void; label: string; compact?: boolean }) {
   const load = useContext(CardArtContext);
   // obj.art.held is an opaque code; the held card that carries it (artAt) names the picture to ask for
   const heldCard = obj.art?.held ? heldArt(obj.art.held) : null;
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => { let alive = true; if (heldCard && load) void load(heldCard).then((u) => { if (alive) setSrc(u); }); return () => { alive = false; }; }, [heldCard, load]);
-  const frame = 'relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10';
+  const frame = `relative block ${compact ? 'aspect-[3/1]' : 'aspect-[4/3]'} w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/10`;
   let inner: React.ReactNode;
   if (heldCard && src) {
     // eslint-disable-next-line @next/next/no-img-element -- a data URL from the server

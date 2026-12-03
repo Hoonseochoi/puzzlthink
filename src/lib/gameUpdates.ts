@@ -1,4 +1,4 @@
-import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, type LucideIcon } from 'lucide-react';
+import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -62,6 +62,31 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
         date: '12/02', icon: Sparkles,
         ko: { title: '새 게임: 초이스 홀덤', desc: '1–5 카드 20장으로 하는 1:1 홀덤이에요. 선이 카드 두 장을 앞면·뒷면으로 나누면 상대가 골라 가져가요. 보이는 카드로 정확히 센 확률 패널과, 어려움 5명·중간 2명의 단골 AI가 기다려요.' },
         en: { title: "New game: Choice Hold'em", desc: 'A 1:1 hold\'em with twenty cards of 1–5. The first player splits two cards face up and face down, and the other chooses. Exact odds from the cards you can see, and seven AI regulars (5 Hard, 2 Medium).' },
+      },
+    ],
+  },
+  puzzle_mansion: {
+    name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
+    items: [
+      {
+        date: '12/03', icon: Sparkles,
+        ko: { title: '새로 열린 곳만 「NEW」로 반짝여요', desc: '자물쇠를 열거나 카드를 찾으면 새로 생긴 곳(방·물건)과 방금 찾은 카드에만 NEW 표시가 붙고, 어디인지 아래에 알려 주며 「가 보기」로 바로 가요. 아직 남은 곳은 작은 점으로 조용히 표시돼요.' },
+        en: { title: 'Only what just opened glows, marked NEW', desc: 'When you open a lock or find a card, only the new place (room or object) and the card you just found get a NEW mark, a banner names where it is, and "Go" takes you there. Things still left to do get a quiet small dot.' },
+      },
+      {
+        date: '12/03', icon: Users,
+        ko: { title: '열린 자물쇠 속 곁가지 카드가 관계도에 들어와요', desc: '자물쇠를 열고 찾은 곁가지 카드 몇 장이 관계도의 「곁가지」 목록에 들어오지 않던 것을 고쳤어요. 그 자물쇠를 이미 연 판에도 들어와요.' },
+        en: { title: 'Side-story cards from opened locks now reach the relationship map', desc: 'A few side-story cards found inside opened locks never showed up in the Side stories list of the relationship map. Now they do, also in games where those locks are already open.' },
+      },
+      {
+        date: '12/03', icon: Smartphone,
+        ko: { title: '휴대폰 보관함: 열면 모두의 휴대폰이 한눈에', desc: '거실 나무 보관함을 열면 칸마다 누구의 휴대폰인지 그림과 얼굴로 보이고, 잠김·열림이 표시돼요. 휴대폰을 누르면 바로 열려요.' },
+        en: { title: 'Phone locker: everyone\'s phone at a glance once it opens', desc: 'Open the wooden locker in the living room and each compartment shows whose phone it is, with a picture and a face, marked locked or open. Tap a phone to open it.' },
+      },
+      {
+        date: '12/03', icon: Wrench,
+        ko: { title: '증거함: 사람 칸이 눌려 겹치던 문제 바로잡음', desc: '작은 휴대폰 화면에서 증거함 위쪽 사람별 칸(전체 · 최회장 · …)이 반쯤 눌려 아래 줄과 겹치던 것을 고쳤어요.' },
+        en: { title: 'Evidence box: the person row no longer gets squashed', desc: 'On small phone screens, the row of people at the top of the evidence box (All, Chairman Choi, …) was squeezed to half its height and overlapped the row below. Fixed.' },
       },
     ],
   },
