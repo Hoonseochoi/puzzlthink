@@ -58,7 +58,7 @@ export const EPISODE2: Episode2 = {
       spots: [{ id: 'pillbox', label: '요일 약통', lock: 'look-pillbox', at: 'pillbox' }, { id: 'vial', label: '앰플 서랍', lock: 'look-vial', at: 'drawer' },
         { id: 'knife-block', label: '칼꽂이', lock: 'look-knife-block', at: 'counter' },
         { id: 'fridge', label: '냉장고 메모', lock: 'look-fridge', at: 'counter' }, { id: 'tablet', label: '주방 태블릿', lock: 'kitchen-tablet', at: 'counter' },
-        { id: 'pillbox2', label: '수요일 칸 · 다시 보기', lock: 'look-pillbox-2', at: 'pillbox', needs: ['coroner'] }, { id: 'apron', label: '앞치마 주머니', lock: 'look-apron', at: 'apron', needs: ['coroner'] }] },
+        { id: 'pillbox2', label: '요일 약통 · 다시 보기', lock: 'look-pillbox-2', at: 'pillbox', needs: ['coroner'] }, { id: 'apron', label: '앞치마 주머니', lock: 'look-apron', at: 'apron', needs: ['coroner'] }] },
     { id: 'kim-office', name: '김변호사 집무실', floor: 1, act: 3, key: 'master-key', bg: 'kim-office', line: '정돈된 책상, 서류 더미, 가죽 서류 가방. 벽난로엔 회색 재가 아직 따뜻하다.',
       scene: [{ id: 'fireplace', label: '벽난로', x: 52, y: 44, art: { held: 'h14', pic: 'obj-fireplace' } }, { id: 'desk', label: '책상 · 명함꽂이', x: 37, y: 51, art: { pic: 'obj-kim-desk' } }, { id: 'bag', label: '가죽 서류 가방', x: 13, y: 53, art: { held: 'h07', pic: 'obj-briefcase' } }, { id: 'coat', label: '옷걸이의 외투', x: 76, y: 40, art: { pic: 'obj-kim-coat' } }],
       spots: [
