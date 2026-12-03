@@ -207,6 +207,10 @@ export type Scrap = { id: string; title: string; src: string; t: string; body: s
 /** A thing in a code-drawn picture (spot the difference): where it is (0–100) and how it looks. */
 export type SceneThing = { id: string; kind: 'person' | 'cufflink' | 'clock' | 'key' | 'vase' | 'candle' | 'plate' | 'frame' | 'glass' | 'lamp'; x: number; y: number; v?: string; label?: string };
 
+/** A place to tap on a spot-the-difference picture: its centre (x, y in % of the picture's width and height) and its
+ *  radius (r, in % of the width). */
+export type SpotZone = { id: string; x: number; y: number; r: number };
+
 /** What a solved lock hands the browser (kept in the run, sent again on resume). */
 export type Reveal = {
   /** New cards this lock makes available (found as soon as they are shown). */
@@ -237,8 +241,9 @@ export type Reveal = {
   /** EP.2: a recording to count bells in: its start ("23:00:12"), length in seconds, and the sounds on it (seconds from
    *  the start; a bell is a big peak). */
   recording?: { start: string; length: number; sounds: { at: number; kind: 'bell' | 'door' | 'metal' | 'voice'; text?: string }[] };
-  /** EP.2: two pictures of one place to compare (an old photo and now): the things in each, drawn in code. */
-  spotdiff?: { a: SceneThing[]; b: SceneThing[]; aTitle: string; bTitle: string };
+  /** EP.2: two pictures of one place to compare (an old photo and now): the things in each, drawn in code. With
+   *  `aImg`/`bImg` and `zones` the lock shows those two pictures instead and a tap rings the zone it lands in. */
+  spotdiff?: { a: SceneThing[]; b: SceneThing[]; aTitle: string; bTitle: string; aImg?: string; bImg?: string; zones?: SpotZone[] };
   /** EP.2: the 명제 바둑 map: the board's cell names, the people (stones) and the cards (props and what they say). */
   propgo?: { cells: string[]; stones: CharId[]; props: import('@/lib/propositionGo').Prop[]; texts: string[] };
   /** EP.2: the magic-square box's start (3×3, row by row). */
