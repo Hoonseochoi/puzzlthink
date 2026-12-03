@@ -698,7 +698,7 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI, inside }
 // ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
 /** People whose phone picture is painted (public/puzzle-mansion/ev/phone-<id>.webp, square). Until a person's picture is
  *  there a phone drawn in their colour stands in: add the id here once its webp is in public/. */
-const PHONE_PICS: Phone[] = [];
+const PHONE_PICS: Phone[] = ['choi', 'kim', 'park', 'son', 'ahn'];
 type PhoneState = 'open' | 'locked' | 'shut' | 'free' | 'empty';
 const PHONE_STATE: Record<PhoneState, { label: string; cls: string }> = {
   open: { label: '열림', cls: 'bg-[#1f7a4d] text-[#d9ffe9]' }, free: { label: '잠금 없음', cls: 'bg-[#1f7a4d] text-[#d9ffe9]' },
