@@ -9,9 +9,9 @@ export type MasyuFigure = { kind: 'masyu'; rows: number; cols: number; pearls: [
 export type NonoFigure = { kind: 'nono'; clue: number[]; cells: string; fresh?: number[] };
 /**
  * A small 스타배틀 board: `regions` rows of letters (a = first tint), stones and ✕ as [row, col];
- * `fresh` ✕ marks are the ones this step decides (drawn in gold).
+ * `fresh` ✕ marks are the ones this step decides (drawn in gold). `star` draws ★ in place of stones (퍼즐 크라임's 밤하늘).
  */
-export type StarFigure = { kind: 'star'; regions: string[]; stones?: [number, number][]; crosses?: [number, number][]; fresh?: [number, number][]; plain?: boolean };
+export type StarFigure = { kind: 'star'; regions: string[]; stones?: [number, number][]; crosses?: [number, number][]; fresh?: [number, number][]; plain?: boolean; star?: boolean };
 /** 비나이로: rows of 'b' / 'w' / '.', `fresh` = cells this step decides, signs as [[r,c],[r,c],same]. */
 export type BinFigure = { kind: 'bin'; rows: string[]; fresh?: [number, number][]; signs?: [[number, number], [number, number], boolean][] };
 /** 한붓길: a small board with numbered stones, the line so far and the segments this step decides (gold). */
@@ -99,7 +99,9 @@ function StarDiagram({ fig, label, id }: { fig: StarFigure; label: string; id: s
       <path d={borders.join('')} stroke="#2a2620" strokeWidth={0.075} fill="none" strokeLinecap="square" />
       {fig.crosses?.map(([r, c], i) => x(r, c, 'rgba(42,38,32,.42)', `x${i}`))}
       {fig.fresh?.map(([r, c], i) => <g key={`f${i}`}><rect x={c + 0.06} y={r + 0.06} width={0.88} height={0.88} rx={0.14} fill="rgba(242,182,48,.35)" />{x(r, c, '#b7790a', `fx${i}`, 0.09)}</g>)}
-      {fig.stones?.map(([r, c]) => <StoneFace key={`s${r}-${c}`} prefix={prefix} kind="black" cx={c + 0.5} cy={r + 0.5} r={0.33} mood="happy" />)}
+      {fig.stones?.map(([r, c]) => fig.star
+        ? <text key={`s${r}-${c}`} x={c + 0.5} y={r + 0.78} textAnchor="middle" fontSize={0.8} fill="#1d2a5a">★</text>
+        : <StoneFace key={`s${r}-${c}`} prefix={prefix} kind="black" cx={c + 0.5} cy={r + 0.5} r={0.33} mood="happy" />)}
     </svg>
   );
 }
