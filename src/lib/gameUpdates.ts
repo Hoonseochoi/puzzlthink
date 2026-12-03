@@ -69,6 +69,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/03', icon: Users,
+        ko: { title: '열린 자물쇠 속 곁가지 카드가 관계도에 들어와요', desc: '자물쇠를 열고 찾은 곁가지 카드 몇 장이 관계도의 「곁가지」 목록에 들어오지 않던 것을 고쳤어요. 그 자물쇠를 이미 연 판에도 들어와요.' },
+        en: { title: 'Side-story cards from opened locks now reach the relationship map', desc: 'A few side-story cards found inside opened locks never showed up in the Side stories list of the relationship map. Now they do, also in games where those locks are already open.' },
+      },
+      {
         date: '12/03', icon: Smartphone,
         ko: { title: '휴대폰 보관함: 열면 모두의 휴대폰이 한눈에', desc: '거실 나무 보관함을 열면 칸마다 누구의 휴대폰인지 그림과 얼굴로 보이고, 잠김·열림이 표시돼요. 휴대폰을 누르면 바로 열려요.' },
         en: { title: 'Phone locker: everyone\'s phone at a glance once it opens', desc: 'Open the wooden locker in the living room and each compartment shows whose phone it is, with a picture and a face, marked locked or open. Tap a phone to open it.' },
