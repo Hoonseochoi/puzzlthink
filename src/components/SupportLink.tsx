@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
 import { Coffee, Heart } from 'lucide-react';
+import { AppReviewCard } from '@/components/playApp/AppReviewAsk';
 
 /** Voluntary support goes through CTEE: supporters see only "PUZZLTHINK", never the developer's name or account. */
 export const SUPPORT_URL = 'https://ctee.kr/place/puzzlthink/donation';
@@ -44,6 +45,9 @@ export function ResultSupportCard({ won, className = '' }: { won?: boolean; clas
   const title = won === true ? t('supportCardWon') : won === false ? t('supportCardLost') : t('supportCardTitle');
   const chips = [t('supportChipFree'), t('supportChipServer'), t('supportChipCover')];
   return (
+    <>
+    {/* Google Play app: support is hidden there, so the same spot asks testers for a Play Store review instead. */}
+    <AppReviewCard className={className} />
     <div data-play-hide="support"
       className={`rounded-[20px] bg-gradient-to-br from-[#ff3d81]/70 via-[#ff6b4a]/50 to-[#ffc46b]/40 p-px shadow-[0_10px_34px_-12px_rgba(255,61,129,.55)] transition duration-500 ease-out motion-reduce:transition-none ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'} ${className}`}>
       <div className="relative overflow-hidden rounded-[19px] bg-[#140d14] px-4 pb-3.5 pt-4 text-left">
@@ -73,6 +77,7 @@ export function ResultSupportCard({ won, className = '' }: { won?: boolean; clas
         <p className="relative mt-2 text-center text-[10.5px] leading-4 text-white/35">{t('supportCardNote')}</p>
       </div>
     </div>
+    </>
   );
 }
 

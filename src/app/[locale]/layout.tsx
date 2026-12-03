@@ -38,6 +38,7 @@ import { ADSENSE_CLIENT } from '@/lib/adsense';
 import { GAMES } from '@/lib/gameCatalog';
 import { hiddenGameRoutes, playAppCss, playAppHeadScript } from '@/lib/playApp';
 import PlayAppGuard from '@/components/playApp/PlayAppGuard';
+import { AppReviewPopup } from '@/components/playApp/AppReviewAsk';
 
 // Google Play app mode (src/lib/playApp.ts): decided before the first paint; the stylesheet is inert on the web.
 const PLAY_APP_SCRIPT = playAppHeadScript(ADSENSE_CLIENT);
@@ -143,6 +144,7 @@ export default async function LocaleLayout({
           <RoomHostNotice />
           <LiarQueueListener />
           <PlayAppGuard />
+          <AppReviewPopup />
           </AuthProvider>
         </NextIntlClientProvider>
       </body>
