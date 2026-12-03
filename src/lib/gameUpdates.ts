@@ -69,6 +69,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '12/03', icon: Wrench,
+        ko: { title: '그림 메모: 다 풀면 보이는 그림 바로잡음', desc: '노노그램을 다 칠하면 내가 칠한 그림 대신 예전 그림이 떠서, 열리지 않는 숫자로 보였어요. 이제 칠한 그대로의 그림이 보여요. 헷갈리게 해서 죄송해요.' },
+        en: { title: 'Drawing memo: the finished picture is fixed', desc: 'When the nonogram was finished, an old picture replaced the one you painted and showed numbers that do not open anything. It now shows the picture you painted. Sorry for the confusion.' },
+      },
+      {
         date: '12/02', icon: MousePointerClick,
         ko: { title: '조합은 「조합」 탭에서', desc: '단서 조합은 사건 노트의 「조합」 탭 한곳에서 해요. 조합할 수 있는 단서만 번호순으로 모여 있고, 두 장을 고르면 번호를 더해 맞는 ??? 카드를 바로 알려 줘요. 단서 탭은 카드를 보는 곳이 됐어요.' },
         en: { title: 'Combine in the Combine tab', desc: 'Combining now happens in one place, the notebook’s Combine tab. It lists only the cards that can still be combined, by number; pick two and it adds them up and tells you if they match a ??? card. The Clues tab is now just for reading cards.' },
