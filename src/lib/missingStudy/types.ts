@@ -386,6 +386,8 @@ export type Room = { id: RoomId; name: string; floor: 0 | 1 | 2; act: 1 | 2 | 3;
   /** What can be looked at: a 'look' lock, or a code lock with its own screen. `needs` = card ids (a key, a new card)
    *  that must be held before the spot shows. */
   spots?: { id: string; label: string; lock: Ep2LockId; needs?: string[];
+    /** On the outside of the room's door: seen while the room is still locked (its needs still apply). */
+    door?: boolean;
     /** The object in the scene this spot belongs to (scene[].id); left out = listed under the scene. */
     at?: string }[];
   /** The things in the room's picture that can be tapped: where each sits (% of the picture) and its name. Tapping one
