@@ -3,7 +3,7 @@
 // EP.2's lock screens beyond the number lock: the phone box (match each door to its owner), a 3×3 pattern phone, and
 // the 시간 보정 slider. Each only sends what the player chose; the server checks it (ms_try). Pictures are drawn here
 // in code (no image holds an answer).
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { BookOpen, Check, RotateCcw } from 'lucide-react';
 import type { Episode2, LockSpec, Reveal, SceneThing } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -17,6 +17,7 @@ import { isMagic } from '@/lib/magicswap';
 import { liveTruth } from '@/lib/propositionGo';
 import { Portrait } from '../missingStudy/Cast';
 import BlockStackBoard from '../logic/BlockStackBoard';
+import { CardArtContext } from '@/lib/missingStudy/cardArt';
 
 const GOLD = '#d4b06a';
 
@@ -540,21 +541,39 @@ function Thing({ t }: { t: SceneThing }) {
     default: return null;
   }
 }
-function Scene({ things, title, marks, spots = things, onTap }: { things: SceneThing[]; title: string; marks?: string[]; spots?: SceneThing[]; onTap?: (x: number, y: number) => void }) {
+function Scene({ things, title, marks, spots = things, onTap, photo }: { things: SceneThing[]; title: string; marks?: string[]; spots?: SceneThing[]; onTap?: (x: number, y: number) => void; photo?: string }) {
+  // a photo (5:3) under the same 100 × 60 frame, or the scene drawn in code; marks and taps work the same on both
   return (
     <figure className="w-full">
       <figcaption className="mb-1 text-[11px] font-black text-white/55">{title}</figcaption>
-      <svg viewBox="0 0 100 60" className={`w-full rounded-xl ${onTap ? 'cursor-crosshair' : ''}`} onClick={onTap ? (e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); onTap(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 60); } : undefined}>
-        <rect width="100" height="60" fill="#2a1f17" /><rect y="40" width="100" height="20" fill="#3b2a1d" /><rect x="10" y="36" width="80" height="6" rx="1.5" fill="#5a3d24" />
-        {things.map((t) => <Thing key={t.id} t={t} />)}
-        {marks?.map((id) => { const t = spots.find((x) => x.id === id); return t ? <circle key={id} cx={t.x} cy={t.y} r="5.5" fill="none" stroke="#ff5a5f" strokeWidth=".9" /> : null; })}
-      </svg>
+      <div className="relative w-full overflow-hidden rounded-xl" style={{ aspectRatio: '5 / 3' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from the server, not a static file */}
+        {photo && <img src={photo} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />}
+        <svg viewBox="0 0 100 60" className={`absolute inset-0 h-full w-full ${onTap ? 'cursor-crosshair' : ''}`} onClick={onTap ? (e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); onTap(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 60); } : undefined}>
+          {!photo && <><rect width="100" height="60" fill="#2a1f17" /><rect y="40" width="100" height="20" fill="#3b2a1d" /><rect x="10" y="36" width="80" height="6" rx="1.5" fill="#5a3d24" />
+            {things.map((t) => <Thing key={t.id} t={t} />)}</>}
+          {marks?.map((id) => { const t = spots.find((x) => x.id === id); return t ? <circle key={id} cx={t.x} cy={t.y} r="5.5" fill="none" stroke="#ff5a5f" strokeWidth=".9" /> : null; })}
+        </svg>
+      </div>
     </figure>
   );
+}
+/** The two photos of a spot-the-difference, once both are loaded (else null: the scenes drawn in code are shown). */
+function useScenePhotos(pics?: { a: string; b: string }) {
+  const art = useContext(CardArtContext);
+  const [photos, setPhotos] = useState<{ a: string; b: string } | null>(null);
+  useEffect(() => {
+    if (!pics || !art) return;
+    let live = true;
+    Promise.all([art(pics.a), art(pics.b)]).then(([a, b]) => { if (live && a && b) setPhotos({ a, b }); });
+    return () => { live = false; };
+  }, [art, pics]);
+  return photos;
 }
 export function SpotDiffLock({ spec, data, need, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['spotdiff']>; need: number; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
   const [marks, setMarks] = useState<string[]>([]);
   const [state, setState] = useState<LockFeedback>('idle');
+  const photos = useScenePhotos(data.pics);
   // what can be ringed in the picture of now: everything in either picture, at its place (a missing thing leaves its spot)
   const targets = [...data.b, ...data.a.filter((t) => !data.b.some((u) => u.id === t.id)).map((t) => ({ ...t, kind: 'frame' as const, v: 'transparent' }))];
   const tap = (x: number, y: number) => {
@@ -574,8 +593,8 @@ export function SpotDiffLock({ spec, data, need, onSubmit, onRules }: { spec: Lo
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
-      <Scene things={data.a} title={data.aTitle} />
-      <Scene things={data.b} title={`${data.bTitle} · 다른 곳을 누르세요 (${marks.length}/${need})`} marks={marks} spots={targets} onTap={tap} />
+      <Scene things={data.a} title={data.aTitle} photo={photos?.a} />
+      <Scene things={data.b} title={`${data.bTitle} · 다른 곳을 누르세요 (${marks.length}/${need})`} marks={marks} spots={targets} onTap={tap} photo={photos?.b} />
       <div className="flex items-center gap-2">
         <RulesButton onRules={onRules} />
         <button type="button" disabled={marks.length < need || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />다른 곳 {need}개</button>

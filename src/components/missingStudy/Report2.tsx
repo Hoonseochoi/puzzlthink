@@ -11,11 +11,13 @@ import { Portrait } from './Cast';
 
 export type Draft2 = { answers: Record<string, string>; evidence: Record<string, string[]> };
 
-export function Report2({ fields, cards, draft, setDraft, onSubmit, onBack, busy, onHint }: {
+export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack, busy, onHint }: {
   fields: ReportField2[]; cards: Clue[]; draft: Draft2; setDraft: (d: Draft2) => void;
   onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void;
 }) {
   const [step, setStep] = useState(0);
+  // a bonus question that would give a turn away waits until its card is held
+  const fields = all.filter((x) => !x.after || cards.some((c) => c.id === x.after));
   const [picking, setPicking] = useState<number | null>(null);
   const f = fields[step] as ReportField2 | undefined;
   const confirm = step >= fields.length;
