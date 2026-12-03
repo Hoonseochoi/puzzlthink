@@ -217,7 +217,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
     const key = [a, b].sort().join('+');
     if (!data || data.error === 'slow') return 'slow';
     if (!data.ok) { setSave((p) => ({ ...p, tried: [...new Set([...(p.tried ?? []), key])] })); play('wrong'); buzz([40, 30, 40]); void run.refresh(); return 'none'; }
-    if (data.card) { const card = data.card; collect([card.id]); play('stamp'); window.setTimeout(() => { setBox(false); openCard(card); }, 400); }
+    // the new card opens over the box; closing it lands back on the 조합 tab for the next combination
+    if (data.card) { const card = data.card; collect([card.id]); play('stamp'); window.setTimeout(() => openCard(card), 400); }
     void run.refresh();
     return data.again ? 'again' : 'made';
   };
