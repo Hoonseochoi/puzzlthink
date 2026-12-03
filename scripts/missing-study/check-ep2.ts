@@ -171,7 +171,13 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   ok(badReact.length === 0, `every breakable line has a reaction${list(badReact)}`);
   const nowBreakable = lines.filter((l) => l.cards?.some((x) => cards.has(x))).length;
   ok(nowBreakable >= 1, `${nowBreakable} line(s) can be broken with cards this phase has`);
-  ok(SECRET.watch.every((w) => w.after.every(known) && (w.requires ?? []).every(known) && (w.kind === 'text' || (w.show.seconds ?? 0) >= 5) && w.show.late), 'moves open on known things, timed ones give 5 s+, each says what is left when late');
+  // an absence's return move (WatchShow.away.back) runs on the absence's countdown, not its own seconds, and gives no card
+  const backs = new Set(SECRET.watch.flatMap((w) => (w.show.away ? [w.show.away.back] : [])));
+  ok(SECRET.watch.every((w) => w.after.every(known) && (w.requires ?? []).every(known) && (w.kind === 'text' || backs.has(w.id) || (w.show.seconds ?? 0) >= 5) && w.show.late), 'moves open on known things, timed ones give 5 s+, each says what is left when late');
+  ok(SECRET.watch.every((w) => !!w.card || backs.has(w.id)), 'every move but a return hands over a card');
+  const badAway = SECRET.watch.filter((w) => w.show.away && (!SECRET.watch.some((b) => b.id === w.show.away!.back && b.after.includes(w.id) && (b.show.until ?? []).length > 0 && (b.show.until ?? []).every(known))
+    || w.show.away.min <= 0 || (w.show.away.room && !EPISODE2.rooms.some((r) => r.id === w.show.away!.room)))).map((w) => w.id);
+  ok(badAway.length === 0, `an absence has minutes, a real room, and a return move after it with known until ids${list(badAway)}`);
   // combinations: deductions naming their inputs, unique pairs; sealed numbers reachable by their own pair only
   ok(SECRET.combos.every((cb) => cb.out.kind === 'deduction' && cb.out.from?.includes(cb.a) && cb.out.from?.includes(cb.b) && cards.has(cb.a) && cards.has(cb.b)), 'combos are deductions of two cards that exist');
   // EP.2 combines in two slots (bible 18-5), not by sealed numbers: sums need not be unique, only the pairs

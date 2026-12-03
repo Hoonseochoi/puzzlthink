@@ -8,15 +8,15 @@
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
-import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Gavel, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Eye, Gavel, Hourglass, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
-import type { CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
+import type { AwayShow, CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
 import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
 import { SceneBg } from '../missingStudy/Scenes';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
-import { EPISODE2, LOCK2 } from '@/lib/missingStudy/episode2';
+import { EPISODE2, LOCK2, ROOM2 } from '@/lib/missingStudy/episode2';
 import { type MsResult, clock, msCombine, msEvent, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, isMuted, play, setMuted } from '@/lib/missingStudy/sfx';
@@ -90,6 +90,11 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [reportBusy, setReportBusy] = useState(false);
   const [ending, setEnding] = useState<'play' | 'explain' | 'result' | null>(null);
   const [shownWatch, setShownWatch] = useState<string | null>(null);
+  /** A timed absence just began: its cut-in (the move's id), and its return move on screen. */
+  const [awayCut, setAwayCut] = useState<string | null>(null);
+  const [awayBack, setAwayBack] = useState(false);
+  /** The inner-monologue nudge towards a statement (the goal line's text), and who it points at. */
+  const [thought, setThought] = useState<{ text: string; who: CharId } | null>(null);
 
   // ── System back (Android back, browser back): one step back inside the game, never out of it while anything is
   // open. Card → hint → lock or phone → statements → evidence box / report → room → the house map; only on the map
@@ -199,15 +204,56 @@ function Mansion({ onExit }: { onExit: () => void }) {
     return { status: 'broken', react: data.react!, gives: data.gives ?? null };
   };
   // ── the culprit's moves ─────────────────────────────────────────────────────────────────────────────────────────
-  const watchNow: WatchView | undefined = (st?.watch ?? []).find((w) => !w.done);
+  // the return move of a timed absence is not shown as it comes due: it waits for the absence's countdown (below)
+  const backIds = useMemo(() => new Set((st?.watch ?? []).flatMap((w) => (w.show.away ? [w.show.away.back] : []))), [st?.watch]);
+  const watchNow: WatchView | undefined = (st?.watch ?? []).find((w) => !w.done && !backIds.has(w.id));
+  // one thing on screen at a time: a move waits until the card, the cut-in and any sheet in front of it are closed
+  const calm = !sheet && !report && !talk && !viewer && !moment && !awayCut && !awayBack && !run.askResume && inside;
   useEffect(() => {
-    if (watchNow && !shownWatch && !sheet && !report && !talk && inside) { const t = window.setTimeout(() => setShownWatch(watchNow.id), 900); return () => window.clearTimeout(t); }
-  }, [watchNow?.id, shownWatch, sheet, report, talk, inside]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (watchNow && !shownWatch && calm) { const t = window.setTimeout(() => setShownWatch(watchNow.id), 900); return () => window.clearTimeout(t); }
+  }, [watchNow?.id, shownWatch, calm]); // eslint-disable-line react-hooks/exhaustive-deps
   const catchMove = async (late: boolean) => {
     if (!st || !shownWatch) return;
+    const ev = st.watch?.find((w) => w.id === shownWatch);
     const { data } = await msEvent(st.run, shownWatch, late);
     setShownWatch(null);
-    if (data?.card) { collect([data.card.id]); pendingOpen.current = data.card.id; }
+    // an absence begins: its countdown starts now (a late catch's +30 s is already on the clock), and its cut-in says
+    // what is open and for how long instead of the card
+    if (ev?.show.away && data?.ok) {
+      const id = ev.id;
+      setSave((p) => (p.away?.[id] ? p : { ...p, away: { ...(p.away ?? {}), [id]: { at: run.clockMs + (late ? 30_000 : 0) } } }));
+      if (data.card) collect([data.card.id]);
+      window.setTimeout(() => { setAwayCut(id); play('whoosh'); }, 250);
+    } else if (data?.card) { collect([data.card.id]); pendingOpen.current = data.card.id; }
+    void run.refresh();
+  };
+  // ── a timed absence (WatchShow.away): someone steps out for a while, on the run clock ─────────────────────────────
+  const awayNow = (() => {
+    for (const w of st?.watch ?? []) {
+      const a = w.show.away;
+      const back = a && w.done ? (st?.watch ?? []).find((x) => x.id === a.back) : undefined;
+      if (a && back && !back.done) return { id: w.id, show: a, card: w.card, back };
+    }
+    return null;
+  })();
+  const awaySave = awayNow ? save.away?.[awayNow.id] : undefined;
+  // begun on another device (or this browser's notebook was cleared): the countdown starts here, in full
+  useEffect(() => { if (awayNow && !awaySave && st && !st.finished) setSave((p) => ({ ...p, away: { ...(p.away ?? {}), [awayNow.id]: { at: run.clockMs } } })); }, [awayNow?.id, !!awaySave]); // eslint-disable-line react-hooks/exhaustive-deps
+  const awayLeft = awayNow ? Math.max(0, awayNow.show.min * 60_000 - (run.clockMs - (awaySave?.at ?? run.clockMs))) : 0;
+  const met = useCallback((id: string) => held(id) || !!st?.broken?.includes(id) || !!st?.events?.includes(id), [held, st?.broken, st?.events]);
+  const awayDone = !!awayNow && (awayNow.back.show.until ?? []).length > 0 && (awayNow.back.show.until ?? []).every(met);
+  // done before the time ran out: remembered, so the return is in time even if it plays a moment later
+  useEffect(() => {
+    if (awayNow && awayDone && awayLeft > 0 && awaySave && !awaySave.ok) setSave((p) => ({ ...p, away: { ...(p.away ?? {}), [awayNow.id]: { ...awaySave, ok: true } } }));
+  }, [awayNow?.id, awayDone, awayLeft > 0, !!awaySave]); // eslint-disable-line react-hooks/exhaustive-deps
+  const awayDue = !!awayNow && !!awaySave && (awayLeft <= 0 || awayDone) && !st?.finished;
+  useEffect(() => {
+    if (awayDue && !awayBack && !shownWatch && !sheet && !report && !talk && !viewer && !moment && !awayCut && !run.askResume && inside) { const t = window.setTimeout(() => setAwayBack(true), 700); return () => window.clearTimeout(t); }
+  }, [awayDue, awayBack, shownWatch, sheet, report, talk, viewer, moment, awayCut, run.askResume, inside]);
+  const comeBack = async (late: boolean) => {
+    if (!st || !awayNow) { setAwayBack(false); return; }
+    await msEvent(st.run, awayNow.back.id, late);
+    setAwayBack(false); play(late ? 'wrong' : 'clue');
     void run.refresh();
   };
   // ── combinations ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -357,6 +403,25 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (st.goal?.text) return st.goal.text;
     return newRooms ? `새로 볼 것이 있는 방 ${newRooms}곳을 살피고, 진술의 거짓을 깨자` : '증거를 맞춰 보고, 준비되면 신고하자';
   })();
+  // a goal that is someone's statement (its done ids are lines on their sheet, not broken yet): the goal line gets a
+  // button to that person, and a player who stays on it a minute without talking to them hears the goal as a thought
+  const goalWho = (() => {
+    const d = st?.goal?.done ?? [];
+    return sheets.find((x) => x.lines.some((l) => !l.broken && d.includes(l.id)))?.who ?? null;
+  })();
+  const goalSince = useRef<{ key: string; at: number; talked: boolean } | null>(null);
+  useEffect(() => {
+    if (!goalWho || !st || st.finished) { goalSince.current = null; return; }
+    const key = `${goalWho}:${goal}`;
+    if (goalSince.current?.key !== key) goalSince.current = { key, at: run.clockMs, talked: false };
+    if (talk === goalWho) goalSince.current.talked = true;
+    const g = goalSince.current;
+    if (!g.talked && !thought && run.clockMs - g.at >= 60_000 && !save.seen.includes(`nudge:${key}`) && calm && !shownWatch) {
+      setSave((p) => ({ ...p, seen: [...new Set([...p.seen, `nudge:${key}`])] }));
+      setThought({ text: goal, who: goalWho }); play('tap'); buzz(15);
+    }
+  }, [goalWho, goal, talk, run.clockMs, calm, shownWatch]); // eslint-disable-line react-hooks/exhaustive-deps
+  const openTalk = (who: CharId) => { play('tap'); setThought(null); setTalk(who); };
 
   if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 지금 후원자에게 먼저 열려 있어요. 모두에게 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
@@ -412,9 +477,17 @@ function Mansion({ onExit }: { onExit: () => void }) {
         {st && inside && <button type="button" onClick={() => { play('tap'); setMenu(true); }} aria-label="메뉴" className="ms-press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><Menu size={18} /></button>}
         {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[400px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
       </header>
+      {/* a timed absence: its countdown under the top bar, or at the very top over an open sheet (a lock, the phones) */}
+      {inside && awayNow && awaySave && (sheet
+        ? <div className="pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),8px)] z-[89] flex justify-center px-4"><AwayClock show={awayNow.show} left={awayLeft} /></div>
+        : <div className="relative z-10 -mt-1 flex justify-center px-4 pb-1.5"><AwayClock show={awayNow.show} left={awayLeft} /></div>)}
       {/* 목표: the whole width under the top bar, up to two lines, and the bonus line under it */}
       {inside && <div className="relative z-10 mx-auto -mt-0.5 w-full max-w-[560px] px-4 pb-2">
-        <p key={goal} className="ms-fade-up line-clamp-2 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>
+        <div className="flex items-start gap-2">
+          <p key={goal} className="ms-fade-up line-clamp-2 min-w-0 flex-1 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>
+          {goalWho && <button type="button" onClick={() => openTalk(goalWho)} className="ms-press ms-fade-up inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 py-0.5 pl-0.5 pr-2 text-[11.5px] font-black ring-1 ring-[#d4b06a]/60">
+            <span className="overflow-hidden rounded-full"><Portrait id={goalWho} size={22} /></span>심문하기</button>}
+        </div>
         {goalSub && <p className="mt-0.5 line-clamp-2 text-[11px] font-bold text-white/55">{goalSub}</p>}
       </div>}
 
@@ -492,6 +565,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
         guide={{ first: !save.seen.includes('guide:talk'), onSeen: () => setSave((p) => ({ ...p, seen: [...new Set([...p.seen, 'guide:talk'])] })), onHint: () => { setHintError(null); setHintFor(openTargets.includes('testimony') ? 'testimony' : hintHere()); } }} /> : null; })()}
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
+      {awayCut && awayNow && awayNow.id === awayCut && <AwayCutIn show={awayNow.show} card={awayNow.card} left={awayLeft}
+        onPhones={() => { setAwayCut(null); play('tap'); setSheet({ kind: 'phones' }); }}
+        onRoom={awayNow.show.room && ROOM2[awayNow.show.room] ? () => { setAwayCut(null); setSheet(null); enterRoom(ROOM2[awayNow.show.room!]); } : undefined}
+        onCard={(c) => { setAwayCut(null); openCard(c); }} onClose={() => setAwayCut(null)} />}
+      {awayBack && awayNow && <AwayReturn ev={awayNow.back} late={!awaySave?.ok} onDone={comeBack} />}
+      {thought && !talk && <ThoughtNudge text={thought.text} who={thought.who} onTalk={() => openTalk(thought.who)} onClose={() => setThought(null)} />}
       {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
       {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding(result.script?.explain?.length ? 'explain' : 'result')} />}
       {endingNow === 'explain' && result?.script?.explain && <ExplainViewer pages={result.script.explain} onDone={() => setEnding('result')} />}
@@ -727,6 +806,69 @@ function StuckNudge({ wrongs, free, onHint }: { wrongs: number; free: boolean; o
     <Lightbulb size={16} className="shrink-0 text-[#b07a12]" />
     <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug">막혔나요? 화면 위 목표 줄을 다시 읽어 보세요. 번호가 어디서 오는지 힌트 ①이 알려 줘요.</p>
     <button type="button" onClick={onHint} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">힌트{free && <span className="ml-1 text-[#8ff0c0]">① 무료</span>}</button>
+  </div>;
+}
+
+// ── A timed absence (WatchShow.away): its countdown, the cut-in that opens it and the return that ends it. Every word
+// on them comes from the episode's data; only the buttons are the game's own. ──────────────────────────────────
+const mmss = (ms: number) => { const t = Math.ceil(ms / 1000); return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`; };
+
+/** The countdown, styled like the story clock: red in the last five minutes, beating in the last one. */
+function AwayClock({ show, left }: { show: AwayShow; left: number }) {
+  const hot = left <= 5 * 60_000, last = left <= 60_000;
+  return <span role="timer" aria-label={`${show.label} ${mmss(left)}`} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-black ring-1 shadow-[0_6px_18px_rgba(0,0,0,.35)] ${hot ? 'bg-[#4a1414]/90 text-[#ffb4a8] ring-[#ff6b5a]/60' : 'bg-[#15110d]/85 text-[#f3ece0] ring-white/15'} ${last && left > 0 ? 'ms-blink' : ''}`}>
+    <Hourglass size={13} className={hot ? 'text-[#ff8a7a]' : 'text-[#ffd98a]'} />{show.label}<b className="font-mono text-[13px] tabular-nums">{mmss(left)}</b>
+  </span>;
+}
+
+/** The moment an absence begins: what is open now, for how long, and where to go first. */
+function AwayCutIn({ show, card, left, onPhones, onRoom, onCard, onClose }: { show: AwayShow; card?: Clue; left: number; onPhones: () => void; onRoom?: () => void; onCard: (c: Clue) => void; onClose: () => void }) {
+  return <div className="ms-cutin fixed inset-0 z-[113] flex flex-col items-center justify-center overflow-y-auto bg-[#07050a]/95 px-6 py-8 text-center">
+    <span className="ms-cutin-strip mb-5 h-px w-40 bg-[#b8292c]" />
+    <p className="ms-cutin-line break-keep text-[25px] font-black leading-snug text-[#fff1e6] [text-shadow:0_0_24px_rgba(184,41,44,.6)]">{show.title}</p>
+    <p className="ms-fade-up mt-3 max-w-[340px] break-keep text-[14.5px] font-bold leading-relaxed text-white/80 [animation-delay:1.1s]">{show.goal}</p>
+    <div className="ms-fade-up mt-5 flex flex-col items-center [animation-delay:1.4s]">
+      <span className="text-[11px] font-black tracking-[0.2em] text-[#ffd98a]">{show.label}</span>
+      <span className="font-mono text-[40px] font-black tabular-nums leading-none text-white">{mmss(left)}</span>
+    </div>
+    {card && <div className="ms-fade-up mt-5 w-[150px] text-left [animation-delay:1.6s]"><ClueTile clue={card} no={0} fresh onOpen={() => onCard(card)} /></div>}
+    <div className="ms-fade-up mt-6 grid w-full max-w-[340px] gap-2 [animation-delay:1.8s]">
+      <button type="button" onClick={onPhones} className="ms-press flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Smartphone size={17} />휴대폰 보관함 보기</button>
+      {onRoom && <button type="button" onClick={onRoom} className="ms-press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 text-[14px] font-black ring-1 ring-white/20"><KeyRound size={15} />{show.room ? ROOM2[show.room]?.name : ''}</button>}
+      <button type="button" onClick={onClose} className="ms-press py-2 text-[12px] font-black text-white/45">닫고 둘러보기</button>
+    </div>
+  </div>;
+}
+
+/** The absence ends: the person comes back (in the scene style of the moves). Done in time it is free; after the
+ *  countdown the usual +30 s of a late move. */
+function AwayReturn({ ev, late, onDone }: { ev: WatchView; late: boolean; onDone: (late: boolean) => void }) {
+  const [busy, setBusy] = useState(false);
+  const who = ev.show.from;
+  useEffect(() => { play(late ? 'wrong' : 'open'); buzz(late ? [60, 40, 60] : 20); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="fixed inset-0 z-[112] flex items-center justify-center bg-black/70 p-5 backdrop-blur-[2px]">
+    <div className="ms-zoom-in w-full max-w-[360px] rounded-3xl bg-[#231a14] p-4 text-[#f3ece0] shadow-[0_20px_60px_rgba(0,0,0,.6)] ring-2 ring-[#d4b06a]/70">
+      <p className="flex items-center gap-1.5 text-[12px] font-black text-[#ffd98a]"><Eye size={15} />{ev.show.title}</p>
+      <div className="mt-2.5 space-y-2">{ev.show.lines.map((l) => l.startsWith('(')
+        ? <p key={l} className="ms-fade-up text-[13px] font-bold italic leading-snug text-white/60">{l}</p>
+        : <div key={l} className="ms-fade-up flex items-end gap-1.5">{who && <Portrait id={who} size={28} />}<p className="max-w-[82%] rounded-2xl rounded-bl-md bg-white/10 px-3 py-2 text-[13.5px] font-bold leading-snug">{l}</p></div>)}
+      </div>
+      {(late ? ev.show.late : ev.show.ok) && <p className={`mt-3 text-[13px] font-bold leading-relaxed ${late ? 'text-[#ffd98a]' : 'text-[#8ff0c0]'}`}>{late ? ev.show.late : ev.show.ok}</p>}
+      <button type="button" disabled={busy} onClick={() => { setBusy(true); onDone(late); }} className={`ms-press mt-3 w-full rounded-2xl py-3.5 text-[14px] font-black ${late ? 'bg-white/12 ring-1 ring-white/20' : 'text-[#1d160f]'}`} style={late ? undefined : { background: GOLD }}>{late ? '계속 · +30초' : '계속'}</button>
+    </div>
+  </div>;
+}
+
+/** The goal line heard as a thought: the player has stayed on a statement goal without talking to that person. */
+function ThoughtNudge({ text, who, onTalk, onClose }: { text: string; who: CharId; onTalk: () => void; onClose: () => void }) {
+  useEffect(() => { const t = window.setTimeout(onClose, 14_000); return () => window.clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div className="ms-fade-up fixed inset-x-0 bottom-[calc(max(env(safe-area-inset-bottom),10px)+80px)] z-[60] flex justify-center px-3">
+    <div className="flex w-full max-w-[460px] items-center gap-2.5 rounded-2xl bg-[#f9f2e4] p-2.5 text-[#2b2118] shadow-[0_14px_40px_rgba(0,0,0,.5)] ring-2 ring-[#e0a43a]">
+      <span className="shrink-0 overflow-hidden rounded-full ring-2 ring-[#e0a43a]/60"><Portrait id={who} size={40} /></span>
+      <p className="min-w-0 flex-1 text-[12.5px] font-black italic leading-snug">{text}</p>
+      <button type="button" onClick={onTalk} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">심문하기</button>
+      <button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#2b2118]/50"><X size={15} /></button>
+    </div>
   </div>;
 }
 

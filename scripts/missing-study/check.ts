@@ -95,7 +95,7 @@ for (const x of EPISODE.clues) cards.set(x.id, x);
 for (const r of Object.values(SECRET.reveals)) for (const x of r.clues ?? []) cards.set(x.id, x);
 for (const cb of SECRET.combos) cards.set(cb.out.id, cb.out);
 // cards a broken statement or a caught move of the culprit hands out
-const extraCards = [...SECRET.statements.flatMap((st) => st.lines.flatMap((l) => (l.gives ? [l.gives] : []))), ...SECRET.watch.map((w) => w.card)];
+const extraCards = [...SECRET.statements.flatMap((st) => st.lines.flatMap((l) => (l.gives ? [l.gives] : []))), ...SECRET.watch.flatMap((w) => (w.card ? [w.card] : []))];
 for (const x of extraCards) cards.set(x.id, x);
 {
   const refs: string[] = [];
@@ -316,7 +316,7 @@ for (const x of extraCards) cards.set(x.id, x);
   ok(SECRET.watch.every((w) => w.after.every((l) => lockIds.has(l)) && (w.requires ?? []).every((r) => breakable.has(r))), 'moves start behind real locks and breakable lines');
   ok(SECRET.watch.every((w) => w.kind === 'text' || (w.show.seconds ?? 0) >= 5), 'timed moves give at least 5 seconds');
   ok(SECRET.watch.every((w) => w.show.lines.length > 0 && w.show.late.length > 0), 'every move says what is left when caught late');
-  ok(SECRET.watch.every((w) => [...Object.values(SECRET.evidence.nature).flat(), ...Object.values(SECRET.evidence).filter(Array.isArray).flat()].includes(w.card.id) || w.kind === 'text'), 'every timed move gives evidence the report accepts');
+  ok(SECRET.watch.every((w) => [...Object.values(SECRET.evidence.nature).flat(), ...Object.values(SECRET.evidence).filter(Array.isArray).flat()].includes(w.card?.id ?? '') || w.kind === 'text'), 'every timed move gives evidence the report accepts');
   ok(SECRET.hints.testimony?.length === 3, 'statements have three hint tiers');
 }
 // 10b. What the server tells after a step, never before it (polish 12/02)

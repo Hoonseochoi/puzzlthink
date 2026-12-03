@@ -203,6 +203,9 @@ export type LocalSave = {
   acts?: Record<string, number>;
   /** The report's picks while the player is still choosing (field → option, field → cards). */
   draft2?: { answers: Record<string, string>; evidence: Record<string, string[]> };
+  /** EP.2: a timed absence (WatchShow.away) — the move that began it → the run clock (active + penalty ms) when it
+   *  began, and whether its goal (the return move's `until`) was met before the time ran out. */
+  away?: Record<string, { at: number; ok?: boolean }>;
 };
 
 /** One save per episode (EP.1's key is the one it always had). */
