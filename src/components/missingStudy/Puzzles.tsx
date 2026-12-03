@@ -12,6 +12,7 @@ import { conflicts as binConflicts, isSolved as binSolved } from '@/lib/binairo'
 import { STAR_TINTS, conflicts as starConflicts, doneSets as starDone, isSolved as starSolved } from '@/lib/starbattle';
 import { ALBUM_NONOGRAM, PHONE_SLITHER, SCRAP_STARS, SEADOOR_BINAIRO, VAULT_COLORLINK, VAULT_COLORS } from '@/lib/missingStudy/puzzles';
 import { buzz, play } from '@/lib/missingStudy/sfx';
+import { TutorialButton } from './PuzzleTutorial';
 
 // ── 휴대폰 잠금: slitherlink ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -123,6 +124,7 @@ export function SlitherLock({ onSolved, solved }: { onSolved: (code: string) => 
   const lit = solved || done;
   return (
     <div className="select-none">
+      <TutorialButton kind="slither" />
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className={`mx-auto block w-full max-w-[340px] touch-none ${lit ? 'ms-loop-win' : ''}`}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="application" aria-label="잠금 패턴 퍼즐">
         {clues.map((v, c) => {
@@ -188,6 +190,7 @@ export function NonogramMemo({ onSolved, solvedBefore }: { onSolved: () => void;
   const show = solved ? digitsGrid() : cells;
   return (
     <div className="select-none">
+      <TutorialButton kind="nonogram" />
       <div className="mx-auto grid w-full max-w-[330px] touch-none" style={{ gridTemplateColumns: `52px repeat(${size}, 1fr)` }}
         onPointerMove={fromPoint} onPointerUp={() => { paint.current = null; }} onPointerCancel={() => { paint.current = null; }}>
         <div />
@@ -303,6 +306,7 @@ export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Re
   const hex = (k: number) => VAULT_COLORS[k - 1]?.hex ?? '#888';
   return (
     <div className="select-none">
+      <TutorialButton kind="colorlink" />
       <div ref={box} className="relative mx-auto aspect-square w-full max-w-[320px] touch-none overflow-hidden rounded-2xl bg-[#1b1f2a] ring-1 ring-white/10"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="application" aria-label="컬러 잇기 퍼즐">
         <svg viewBox={`0 0 ${n * 10} ${n * 10}`} className="absolute inset-0 h-full w-full">
@@ -348,6 +352,7 @@ export function BinairoDoor({ onSolved }: { onSolved: (code: string) => void }) 
   const filled = cells.filter(Boolean).length;
   return (
     <div className="select-none">
+      <TutorialButton kind="binairo" />
       <div className="relative mx-auto aspect-square w-full max-w-[300px] rounded-2xl bg-[#3a3f52] p-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,.5)] ring-1 ring-white/15">
         <div className="relative grid h-full w-full gap-1" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, gridTemplateRows: `repeat(${n}, 1fr)` }}>
           {cells.map((v, i) => <button key={i} type="button" onClick={() => tap(i)} aria-label={`${Math.floor(i / n) + 1}행 ${(i % n) + 1}열 ${v === 1 ? '검은색' : v === 2 ? '흰색' : '빈칸'}`}
@@ -390,6 +395,7 @@ export function StarScrap({ onSolved }: { onSolved: (code: string) => void }) {
   const edge = (i: number, j: number) => j < 0 || j >= n * n || regions[i] !== regions[j];
   return (
     <div className="select-none">
+      <TutorialButton kind="stars" />
       <div className="mx-auto grid aspect-square w-full max-w-[300px] overflow-hidden rounded-2xl bg-[#0d1530] p-[3px] ring-2 ring-[#0d1530]" style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, gridTemplateRows: `repeat(${n}, 1fr)` }}>
         {cells.map((v, i) => {
           const r = Math.floor(i / n), c = i % n;

@@ -1,4 +1,4 @@
-import { BellRing, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, type LucideIcon } from 'lucide-react';
+import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -68,6 +68,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   missing_study: {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
+      {
+        date: '12/03', icon: GraduationCap,
+        ko: { title: '퍼즐마다 「튜토리얼」 버튼', desc: '휴대폰 속 다섯 퍼즐(잠금 패턴, 그림 메모, 보안 폴더, 밤하늘, 바다문) 위에 「튜토리얼」 버튼이 생겼어요. 누르면 작은 예시 판과 함께 규칙과 조작법을 몇 줄로 알려 줘요.' },
+        en: { title: 'A Tutorial button on every puzzle', desc: 'The five puzzles on the phone (lock pattern, drawing memo, secure folder, night sky and sea door) now have a Tutorial button on top. It shows the rules and controls in a few lines, each with a small example board.' },
+      },
       {
         date: '12/03', icon: Wrench,
         ko: { title: '그림 메모: 다 풀면 보이는 그림 바로잡음', desc: '노노그램을 다 칠하면 내가 칠한 그림 대신 예전 그림이 떠서, 열리지 않는 숫자로 보였어요. 이제 칠한 그대로의 그림이 보여요. 헷갈리게 해서 죄송해요.' },
