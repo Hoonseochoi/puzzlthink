@@ -2,9 +2,11 @@
 
 // EP.2's house map as a floor plan: 1층 (with 밖, the front yard and the garage) and 2층, drawn in code like an old
 // architect's plan on the mansion's dark wood. Each room is a tap target showing its own picture faintly, its name and
-// its state: a lock when its key is still missing, a glowing dot while something in it is still unlooked at or
-// unopened, a check once everything there is done. A room of a later act is a dark "???"; one with nothing to look
-// at stays plain. Nine places: the dressing room is in the bedroom, the secret library in the study.
+// its state: a lock when its key is still missing, a calm dot while something in it is still unlooked at or
+// unopened, a check once everything there is done. Only a room where something NEW has just turned up (or just
+// opened and not yet entered) glows, blinks and wears a NEW tag; the floor tabs count only those. A room of a later
+// act is a dark "???"; one with nothing to look at stays plain. Nine places: the dressing room is in the bedroom, the
+// secret library in the study.
 import { useState } from 'react';
 import type { Room } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -25,25 +27,26 @@ const PLAN: Record<1 | 2, Record<string, Box>> = {
 };
 const floorOf = (r: Room): 1 | 2 => (r.floor === 2 ? 2 : 1);
 
-export type RoomState = 'later' | 'locked' | 'door' | 'new' | 'done' | 'empty';
+export type RoomState = 'later' | 'locked' | 'door' | 'hot' | 'new' | 'done' | 'empty';
 
 export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
   rooms: Room[]; stateOf: (r: Room) => RoomState; visited: (r: Room) => boolean; onRoom: (r: Room) => void; floor?: 1 | 2;
 }) {
   const [floor, setFloor] = useState<1 | 2>(floor0 ?? 1);
   const shown = rooms.filter((r) => floorOf(r) === floor && PLAN[floor][r.id]);
-  const news = (f: 1 | 2) => rooms.filter((r) => floorOf(r) === f && PLAN[f][r.id] && (stateOf(r) === 'new' || stateOf(r) === 'door')).length;
+  const news = (f: 1 | 2) => rooms.filter((r) => floorOf(r) === f && PLAN[f][r.id] && stateOf(r) === 'hot').length;
   return (
     <div className="mx-auto w-full max-w-[520px]">
       <div className="flex items-center gap-1.5">
         {([1, 2] as const).map((f) => (
           <button key={f} type="button" onClick={() => { play('tap'); buzz(5); setFloor(f); }} aria-pressed={floor === f}
             className={`ms-press relative rounded-full px-4 py-1.5 text-[13px] font-black ring-1 ${floor === f ? 'bg-[#e9c46a] text-[#1a1208] ring-[#e9c46a]' : 'bg-white/8 text-white/75 ring-white/15'}`}>
-            {f}층{news(f) > 0 && <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff5a4e] px-1 text-[10px] text-white">{news(f)}</span>}
+            {f}층{news(f) > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 place-items-center rounded-full bg-[#ff5a4e] px-1 text-[9px] tracking-[0.06em] text-white">NEW</span>}
           </button>
         ))}
         <span className="ml-auto flex items-center gap-2.5 text-[10.5px] font-bold text-white/55">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ffd86b] shadow-[0_0_6px_#ffd86b]" />새로 볼 것</span>
+          <span className="flex items-center gap-1"><span className="rounded-full bg-[#ff5a4e] px-1 text-[8.5px] font-black leading-[13px] text-white">NEW</span>새로</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ffd86b]/70" />볼 것</span>
           <span className="flex items-center gap-1"><LockGlyph size={10} />잠김</span>
           <span className="flex items-center gap-1"><span className="text-[#8ff0c0]">✓</span>다 봄</span>
         </span>
@@ -72,20 +75,24 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
           const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
           const go = () => { if (later) { buzz(20); return; } onRoom(r); };
           return (
-            <g key={r.id} role="button" tabIndex={later ? -1 : 0} aria-label={`${name}${s === 'locked' ? ' · 잠김' : s === 'new' || s === 'door' ? ' · 새로 볼 것 있음' : s === 'done' ? ' · 다 봄' : ''}`}
+            <g key={r.id} role="button" tabIndex={later ? -1 : 0} aria-label={`${name}${s === 'locked' ? ' · 잠김' : s === 'hot' ? ' · 새로 볼 것' : s === 'new' || s === 'door' ? ' · 볼 것 남음' : s === 'done' ? ' · 다 봄' : ''}`}
               aria-disabled={later} onClick={go} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }}
               className={later ? 'cursor-not-allowed' : 'cursor-pointer'} style={{ outline: 'none' }}>
               <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={later ? '#120d09' : b.outside ? '#26303a' : '#3a2a1c'} stroke="#c9a35a" strokeOpacity={later ? 0.25 : 0.6} strokeWidth="1.6" strokeDasharray={b.outside ? '5 4' : undefined} />
               {!later && !plain && r.bg && <image href={`${ART}/bg/${r.bg}.webp`} x={b.x} y={b.y} width={b.w} height={b.h} preserveAspectRatio="xMidYMid slice" clipPath={`url(#fp-c-${r.id})`} opacity={s === 'locked' ? 0.16 : 0.42} />}
               {!later && !plain && <rect x={b.x} y={b.y} width={b.w} height={b.h} fill="#1c140e" opacity={s === 'locked' ? 0.45 : 0.25} />}
-              {/* new things inside: a soft gold glow round the room */}
-              {(s === 'new' || s === 'door') && <rect x={b.x + 3} y={b.y + 3} width={b.w - 6} height={b.h - 6} rx="4" fill="none" stroke="#ffd86b" strokeWidth="3" opacity=".75" filter="url(#fp-glow)" className="ms-blink" />}
+              {/* something just turned up inside: a glow round the room (only these rooms) */}
+              {s === 'hot' && <rect x={b.x + 3} y={b.y + 3} width={b.w - 6} height={b.h - 6} rx="4" fill="none" stroke="#ff8a5e" strokeWidth="3.5" opacity=".9" filter="url(#fp-glow)" className="ms-blink" />}
+              {s === 'hot' && <rect x={b.x + 1.5} y={b.y + 1.5} width={b.w - 3} height={b.h - 3} rx="3" fill="none" stroke="#ff8a5e" strokeWidth="1.6" />}
               <text x={cx} y={cy - (words.length - 1) * 7 + 2} textAnchor="middle" fontSize={later ? 14 : plain ? 11 : 12.5} fontWeight="900" fill={later ? '#6a5a4a' : plain ? '#a8987e' : '#fff4dc'} stroke="#1c140e" strokeWidth="3" paintOrder="stroke">
                 {words.map((w, i) => <tspan key={i} x={cx} dy={i ? 14 : 0}>{w}</tspan>)}
               </text>
               {/* the state, as a small badge under the name */}
               {s === 'locked' && <g transform={`translate(${cx} ${cy + 16 + (words.length - 1) * 7})`}><LockMark /></g>}
-              {(s === 'new' || s === 'door') && <circle cx={cx} cy={cy + 17 + (words.length - 1) * 7} r="4.5" fill="#ffd86b" stroke="#7a5a10" strokeWidth="1" />}
+              {(s === 'new' || s === 'door') && <circle cx={cx} cy={cy + 17 + (words.length - 1) * 7} r="3.6" fill="#ffd86b" fillOpacity=".7" stroke="#7a5a10" strokeWidth="1" />}
+              {s === 'hot' && <g transform={`translate(${cx} ${cy + 19 + (words.length - 1) * 7})`}>
+                <rect x="-15" y="-7" width="30" height="14" rx="7" fill="#ff5a4e" stroke="#1c140e" strokeWidth="1.2" />
+                <text y="3.6" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#fff" letterSpacing="0.6">NEW</text></g>}
               {s === 'done' && <text x={cx} y={cy + 22 + (words.length - 1) * 7} textAnchor="middle" fontSize="12" fontWeight="900" fill="#8ff0c0">✓</text>}
               {later && <text x={cx} y={cy + 20} textAnchor="middle" fontSize="10" fontWeight="800" fill="#6a5a4a">{r.act}막</text>}
               {/* footprints: rooms the player has stood in */}

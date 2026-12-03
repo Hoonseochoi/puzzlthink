@@ -10,7 +10,7 @@
 //   관계도   the side stories (card.side) and who they tie together.
 //   수첩     the rulebook, the chairman's words, the timeline (passed in).
 // Filing, stars and tried pairs are kept in this browser (the run's save); the server checks every combination.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Archive, BookOpen, Puzzle, Star, Users, X } from 'lucide-react';
 import type { Character, CharId, Clue, Sealed } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
@@ -31,8 +31,12 @@ export function kindOf(c: Clue): Kind {
 }
 const firstAt = (c: Clue) => [...(c.timeline ?? [])].map((e) => e.at).sort()[0] ?? '9999';
 
-export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], combinable, topics, words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, reportOpen = true, onClose, tab: tab0 = 'box' }: {
-  cards: BoxCard[]; fresh: string[]; people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
+export function EvidenceBox({ cards, fresh, recent = [], people, files, stars, tried, sealed = [], combinable, topics, words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, reportOpen = true, onClose, tab: tab0 = 'box' }: {
+  cards: BoxCard[]; fresh: string[];
+  /** The cards of the latest find: the only ones that glow, with a NEW tag, scrolled into view. Older unread cards
+   *  (fresh) keep just the calm red dot. */
+  recent?: string[];
+  people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
   /** Held cards still in an unmade combination, and each one's topics (the server's, for the 조합 tab). */
   combinable?: string[]; topics?: Record<string, string[]>;
   /** The chairman's words (회장의 말) collected so far, and how many there are. */
@@ -68,6 +72,9 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
     : [{ label: null, list: shown }];
 
   const sides = cards.filter((x) => x.clue.side);
+  const isRecent = (id: string) => recent.includes(id) || (stacks.get(id) ?? []).some((y) => recent.includes(y.clue.id));
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { listRef.current?.querySelector('[data-recent]')?.scrollIntoView({ block: 'center' }); }, []);
   const open = sealed.filter((x) => !x.made).length;
 
   return (
@@ -98,7 +105,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
               className={`rounded-lg px-2 py-1 text-[11.5px] font-black ring-1 ${kinds.includes(k.id) ? 'bg-[#d4b06a]/25 text-[#ffe29a] ring-[#d4b06a]/50' : 'text-white/55 ring-white/10'}`}>{k.label}</button>)}
             <button type="button" onClick={() => setStarOnly((v) => !v)} aria-pressed={starOnly} className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-1 text-[11.5px] font-black ring-1 ${starOnly ? 'bg-[#ffd56a]/20 text-[#ffd56a] ring-[#ffd56a]/50' : 'text-white/55 ring-white/10'}`}><Star size={11} className={starOnly ? 'fill-current' : ''} />핵심</button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1.5">
             {!shown.length && <p className="mt-8 text-center text-[13px] font-bold text-white/45">{top.length ? '여기에 맞는 카드가 없어요.' : '아직 모은 증거가 없어요.'}</p>}
             {groups.map((g) => <section key={g.label ?? 'all'}>
               {g.label && <p className="mb-1.5 mt-2 text-[11px] font-black tracking-[0.2em] text-white/45">{g.label}</p>}
@@ -106,7 +113,9 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
                 const more = stacks.get(x.clue.id) ?? [];
                 const open = opened.includes(x.clue.id);
                 return [x, ...(open ? more : [])].map((y, k) => {
-                  return <div key={y.clue.id} className={`flex flex-col gap-1 ${k ? 'rounded-2xl border-l-4 border-[#d4b06a] pl-1' : ''} ${fresh.includes(y.clue.id) ? 'ms-hot-glow rounded-2xl' : ''}`}>
+                  const isNew = k ? recent.includes(y.clue.id) : isRecent(y.clue.id);
+                  return <div key={y.clue.id} data-recent={isNew || undefined} className={`relative flex flex-col gap-1 ${k ? 'rounded-2xl border-l-4 border-[#d4b06a] pl-1' : ''} ${isNew ? 'ms-hot-glow rounded-2xl' : ''}`}>
+                    {isNew && <span className="absolute -top-1.5 left-2 z-10 rounded-full bg-[#ff5a4e] px-1.5 py-px text-[9.5px] font-black leading-[15px] tracking-[0.08em] text-white shadow-[0_2px_8px_rgba(255,90,78,.5)]">NEW</span>}
                     <ClueTile clue={y.clue} no={y.no} fresh={fresh.includes(y.clue.id)} onOpen={() => onOpen(y.clue)} />
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => onStar(y.clue.id)} aria-label="핵심 표시" aria-pressed={stars.includes(y.clue.id)} className={`grid h-7 w-7 place-items-center rounded-lg ${stars.includes(y.clue.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[.06] text-white/60'}`}><Star size={13} className={stars.includes(y.clue.id) ? 'fill-current' : ''} /></button>

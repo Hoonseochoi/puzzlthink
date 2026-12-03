@@ -69,6 +69,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/03', icon: Sparkles,
+        ko: { title: '새로 열린 곳만 「NEW」로 반짝여요', desc: '자물쇠를 열거나 카드를 찾으면 새로 생긴 곳(방·물건)과 방금 찾은 카드에만 NEW 표시가 붙고, 어디인지 아래에 알려 주며 「가 보기」로 바로 가요. 아직 남은 곳은 작은 점으로 조용히 표시돼요.' },
+        en: { title: 'Only what just opened glows, marked NEW', desc: 'When you open a lock or find a card, only the new place (room or object) and the card you just found get a NEW mark, a banner names where it is, and "Go" takes you there. Things still left to do get a quiet small dot.' },
+      },
+      {
         date: '12/03', icon: Users,
         ko: { title: '열린 자물쇠 속 곁가지 카드가 관계도에 들어와요', desc: '자물쇠를 열고 찾은 곁가지 카드 몇 장이 관계도의 「곁가지」 목록에 들어오지 않던 것을 고쳤어요. 그 자물쇠를 이미 연 판에도 들어와요.' },
         en: { title: 'Side-story cards from opened locks now reach the relationship map', desc: 'A few side-story cards found inside opened locks never showed up in the Side stories list of the relationship map. Now they do, also in games where those locks are already open.' },
