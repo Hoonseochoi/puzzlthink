@@ -573,7 +573,7 @@ function HouseMap({ act, held, solved, seen, floor, onRoom }: { act: number; hel
 /** The spots of a room the player can see now (a locked room shows only what can be seen through its door). */
 function visibleSpots(room: Room, held: (id: string) => boolean) {
   const locked = !!room.key && !held(room.key);
-  return locked ? (room.spots ?? []).filter((s) => !s.needs?.length && room.peek) : (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
+  return locked ? (room.spots ?? []).filter((s) => (s.door && (s.needs ?? []).every(held)) || (!s.needs?.length && room.peek)) : (room.spots ?? []).filter((s) => (s.needs ?? []).every(held));
 }
 
 // ── A room: its picture with the things in it to tap (each marked once looked at), like EP.1's study ──────────────
@@ -585,7 +585,9 @@ function RoomView({ room, held, solved, onSpot, onObject, onDoor, guide }: { roo
   const doorLock = locked && room.key && LOCK2[room.key] ? (room.key as LockId) : null;
   const spots = visibleSpots(room, held);
   const objects = (room.scene ?? []).map((o) => ({ o, spots: spots.filter((s) => s.at === o.id) })).filter((x) => x.spots.length);
-  const loose = spots.filter((s) => !s.at || !(room.scene ?? []).some((o) => o.id === s.at));
+  // the spots on the outside of a shut code-lock door sit with the lock, above the room's picture
+  const atDoor = doorLock ? spots.filter((s) => s.door) : [];
+  const loose = spots.filter((s) => !atDoor.includes(s) && (!s.at || !(room.scene ?? []).some((o) => o.id === s.at)));
   const tall = room.bg === 'intro' || room.bg === 'ending';
   // what there is to look at here, as far as the run has got: the things in the picture, and the loose spots
   const all = [...objects.map(({ spots: ss }) => ss.every((x) => solved.has(x.lock))), ...loose.map((x) => solved.has(x.lock))];
@@ -599,9 +601,10 @@ function RoomView({ room, held, solved, onSpot, onObject, onDoor, guide }: { roo
         <span className="flex shrink-0 items-center gap-1" aria-hidden>{all.map((d, i) => <span key={i} className={`h-2 w-2 rounded-full ${d ? 'bg-[#8ff0c0]' : 'bg-white/20'}`} />)}</span>
         <span className="shrink-0 font-mono text-[13px] font-black">{found}/{all.length}</span>
       </div>}
-      <p className="mt-1 px-1 text-[12.5px] font-bold leading-6 text-white/65">{doorLock ? `문에 숫자 도어락이 달려 있다. ${LOCK2[doorLock].prompt.replace(/^.*·\s*/, '')} 번호는 이 집 안 어딘가에 적혀 있을 것이다.` : locked ? (room.peek ? '문이 잠겨 있다. 틈으로 안이 조금 보인다.' : '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.') : room.line ?? ''}</p>
+      <p className="mt-1 px-1 text-[12.5px] font-bold leading-6 text-white/65">{doorLock ? `문에 숫자 도어락이 달려 있다. ${LOCK2[doorLock].prompt.replace(/^.*·\s*/, '')} 번호의 실마리는 이 집 안 어딘가에 있다.${atDoor.length ? ' 문 앞부터 살펴보자.' : ''}` : locked ? (room.peek ? '문이 잠겨 있다. 틈으로 안이 조금 보인다.' : '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.') : room.line ?? ''}</p>
       {/* a door with a code lock: the lock first, where it is seen, not under the shut room's picture */}
       {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press ms-hot-glow mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-white/[.1] p-3.5 text-left ring-1 ring-[#d4b06a]/60"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/25 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{LOCK2[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/55">{LOCK2[doorLock].prompt} · 눌러서 번호 넣기</span></span><ChevronRight size={16} className="text-white/45" /></button>}
+      {atDoor.length > 0 && <div className="mt-2 grid gap-2">{atDoor.map((x) => <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} onTap={() => onSpot(x.lock)} />)}</div>}
       <div className="ms-fade relative mt-2.5 w-full overflow-hidden rounded-[22px] bg-black ring-1 ring-white/10" style={{ aspectRatio: tall ? '9 / 16' : '2 / 3' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
         {room.bg && <img src={`${MANSION_ART}/bg/${room.bg}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover ${locked && !room.peek ? 'opacity-40 blur-[2px]' : ''}`} />}
