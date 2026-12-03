@@ -6,7 +6,7 @@
 // (tap a cell to cycle it). The last two send the filled board as their code; the server keeps the answer.
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { geometry as sGeometry, cellCount, edgeAt } from '@/lib/slitherlink';
-import { doneLines, isSolved as nonoSolved } from '@/lib/nonogram';
+import { doneLines, isSolved as nonoSolved, solveByLines } from '@/lib/nonogram';
 import { edgeBetween, geometry as cGeometry, isSolved as clSolved } from '@/lib/colorlink';
 import { conflicts as binConflicts, isSolved as binSolved } from '@/lib/binairo';
 import { STAR_TINTS, conflicts as starConflicts, doneSets as starDone, isSolved as starSolved } from '@/lib/starbattle';
@@ -210,9 +210,11 @@ export function NonogramMemo({ onSolved, solvedBefore }: { onSolved: () => void;
     </div>
   );
 }
+// The solved picture, worked out from the clues (the board has one answer), so it always matches them.
 function digitsGrid() {
-  const pic = ['##...##.', '.#....#.', '.#....#.', '.#....#.', '###..###', '#.#...##', '#.#....#', '###..###'];
-  return pic.join('').split('').map((ch) => (ch === '#' ? 1 : 0));
+  const { size, clues } = ALBUM_NONOGRAM;
+  const g = solveByLines(size, clues);
+  return Array.from({ length: size * size }, (_, i) => (g && g[i] === 1 ? 1 : 0));
 }
 
 // ── 보안 폴더: colour link 6×6 ───────────────────────────────────────────────────────────────────────────────────
