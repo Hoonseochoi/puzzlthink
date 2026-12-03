@@ -136,10 +136,11 @@ function Mansion({ onExit }: { onExit: () => void }) {
     return best;
   }, [st?.reveals, save.clues, registry]);
   const { collect } = run;
-  // collect what the server has that this notebook does not (deductions, a broken line's card, a caught move's card)
+  // collect what the server has that this notebook does not (deductions, a broken line's card, a caught move's card,
+  // and the 곁가지 cards an opened lock holds: they are not in its grant, so they would never reach the 관계도 list)
   useEffect(() => {
     if (!st) return;
-    const got = [...(st.deductions ?? []).map((c) => c.id), ...(st.statements ?? []).flatMap((s) => s.lines.flatMap((l) => (l.broken && l.gives ? [l.gives.id] : []))), ...(st.watch ?? []).flatMap((w) => (w.done && w.card ? [w.card.id] : []))];
+    const got = [...(st.deductions ?? []).map((c) => c.id), ...Object.values(st.reveals ?? {}).flatMap((r) => (r?.clues ?? []).filter((c) => c.side).map((c) => c.id)), ...(st.statements ?? []).flatMap((s) => s.lines.flatMap((l) => (l.broken && l.gives ? [l.gives.id] : []))), ...(st.watch ?? []).flatMap((w) => (w.done && w.card ? [w.card.id] : []))];
     const add = got.filter((id) => !save.clues.includes(id));
     if (add.length) collect(add);
   }, [st, save.clues, collect]);
@@ -216,7 +217,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
     const key = [a, b].sort().join('+');
     if (!data || data.error === 'slow') return 'slow';
     if (!data.ok) { setSave((p) => ({ ...p, tried: [...new Set([...(p.tried ?? []), key])] })); play('wrong'); buzz([40, 30, 40]); void run.refresh(); return 'none'; }
-    if (data.card) { const card = data.card; collect([card.id]); play('stamp'); window.setTimeout(() => { setBox(false); openCard(card); }, 400); }
+    // the new card opens over the box; closing it lands back on the 조합 tab for the next combination
+    if (data.card) { const card = data.card; collect([card.id]); play('stamp'); window.setTimeout(() => openCard(card), 400); }
     void run.refresh();
     return data.again ? 'again' : 'made';
   };
