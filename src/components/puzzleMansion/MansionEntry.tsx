@@ -13,6 +13,7 @@ import { episodeOpen } from '@/lib/missingStudy/client';
 import { EPISODE2_ID } from '@/lib/missingStudy/episode2';
 import { puzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import MansionGame from './MansionGame';
+import GameUpdates from '@/components/GameUpdates';
 
 const PLAY = '#play';
 const TESTING = puzzleCrimeEpisode(2)?.stage === 'testing';
@@ -70,7 +71,8 @@ export default function MansionEntry() {
     <section className="rounded-2xl border border-[#d4b06a]/30 bg-[#121217]/85 p-4 sm:p-5">
       {!asked ? <p className="animate-pulse text-[13px] font-bold text-white/50">{c.checking}</p>
         : open ? <>
-          {badge(<FlaskConical size={12} />, c.openBadge, 'bg-[#2a1a05] text-[#ffcf6e] ring-1 ring-[#f0a531]/50')}
+          {/* the update notes (lib/gameUpdates 'puzzle_mansion') live here: their dialog would open under the game's sheets */}
+          <div className="flex flex-wrap items-center gap-2">{badge(<FlaskConical size={12} />, c.openBadge, 'bg-[#2a1a05] text-[#ffcf6e] ring-1 ring-[#f0a531]/50')}<GameUpdates game="puzzle_mansion" /></div>
           <h3 className="mt-3 break-keep text-lg font-black text-white">{c.openTitle}</h3>
           <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.openBody}</p>
           <button type="button" onClick={start} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4b06a] px-5 py-3 text-[15px] font-black text-[#1d160f] sm:w-auto"><DoorOpen size={17} />{c.start}</button>
