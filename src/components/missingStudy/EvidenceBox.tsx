@@ -10,7 +10,7 @@
 //   관계도   the side stories (card.side) and who they tie together.
 //   수첩     the rulebook, the chairman's words, the timeline (passed in).
 // Filing, stars and tried pairs are kept in this browser (the run's save); the server checks every combination.
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Archive, BookOpen, Puzzle, Star, Users, X } from 'lucide-react';
 import type { Character, CharId, Clue, Sealed } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
@@ -31,8 +31,12 @@ export function kindOf(c: Clue): Kind {
 }
 const firstAt = (c: Clue) => [...(c.timeline ?? [])].map((e) => e.at).sort()[0] ?? '9999';
 
-export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed = [], combinable, topics, words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, reportOpen = true, onClose, tab: tab0 = 'box' }: {
-  cards: BoxCard[]; fresh: string[]; people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
+export function EvidenceBox({ cards, fresh, recent = [], people, files, stars, tried, sealed = [], combinable, topics, words = [], rules, timeline, map, onOpen, onStar, onCombine, onReport, reportOpen = true, onClose, tab: tab0 = 'box' }: {
+  cards: BoxCard[]; fresh: string[];
+  /** The cards of the latest find: the only ones that glow, with a NEW tag, scrolled into view. Older unread cards
+   *  (fresh) keep just the calm red dot. */
+  recent?: string[];
+  people: Character[]; files: Record<string, CharId>; stars: string[]; tried: string[]; sealed?: Sealed[];
   /** Held cards still in an unmade combination, and each one's topics (the server's, for the 조합 tab). */
   combinable?: string[]; topics?: Record<string, string[]>;
   /** The chairman's words (회장의 말) collected so far, and how many there are. */
@@ -68,12 +72,15 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
     : [{ label: null, list: shown }];
 
   const sides = cards.filter((x) => x.clue.side);
+  const isRecent = (id: string) => recent.includes(id) || (stacks.get(id) ?? []).some((y) => recent.includes(y.clue.id));
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { listRef.current?.querySelector('[data-recent]')?.scrollIntoView({ block: 'center' }); }, []);
   const open = sealed.filter((x) => !x.made).length;
 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70" onClick={onClose}>
       <div className="ms-sheet flex max-h-[92dvh] w-full max-w-[560px] flex-col rounded-t-[28px] bg-[#1f1914] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-1 p-3 pb-2">
+        <div className="flex shrink-0 items-center gap-1 p-3 pb-2">
           {([['box', '증거함', Archive], ['combo', '조합', Puzzle], ['map', '관계도', Users], ['note', '수첩', BookOpen]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" onClick={() => { play('tap'); setTab(id); }} className={`ms-press relative inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl py-2.5 text-[13px] font-black ${tab === id ? 'bg-[#d4b06a] text-[#1d160f]' : 'bg-white/[.06] text-white/70'}`}><Icon size={14} className="shrink-0" />{label}
               {id === 'combo' && open > 0 && <span className={`rounded-full px-1.5 font-mono text-[10px] ${tab === id ? 'bg-[#1d160f]/15' : 'bg-[#b8292c] text-white'}`}>{open}</span>}</button>
@@ -82,22 +89,23 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
         </div>
 
         {tab === 'box' && <>
-          {/* who: chips with counts */}
-          <div className="-mx-0 flex gap-1.5 overflow-x-auto px-3 pb-2">
+          {/* who: chips with counts. The header rows are shrink-0: a sideways-scrolling row has no minimum height in the
+              sheet's column, so on a short phone it was squeezed under the filter row (owner's Android, 12/03) */}
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto px-3 pb-2">
             {[{ id: 'all' as const, label: '전체', n: top.length }, ...people.map((p) => ({ id: p.id, label: p.name, n: counts.get(p.id) ?? 0 })), { id: 'none' as const, label: '미분류', n: counts.get('none') ?? 0 }].map((c) => (
               <button key={c.id} type="button" onClick={() => { play('tap'); setWho(c.id); }} className={`ms-press inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-black ring-1 ${who === c.id ? 'bg-white text-[#1d160f] ring-white' : 'bg-white/[.06] text-white/75 ring-white/10'}`}>
                 {c.id !== 'all' && c.id !== 'none' && <span className="overflow-hidden rounded-full"><Portrait id={c.id} size={18} /></span>}{c.label}<span className="opacity-60">{c.n}</span>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 px-3 pb-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pb-2">
             <span className="inline-flex overflow-hidden rounded-lg ring-1 ring-white/10">{([['got', '얻은 순'], ['time', '시간순'], ['act', '막별']] as const).map(([id, label]) => (
               <button key={id} type="button" onClick={() => setView(id)} className={`px-2.5 py-1 text-[11.5px] font-black ${view === id ? 'bg-white/15 text-white' : 'text-white/55'}`}>{label}</button>))}</span>
             {KINDS.map((k) => <button key={k.id} type="button" onClick={() => setKinds((p) => (p.includes(k.id) ? p.filter((x) => x !== k.id) : [...p, k.id]))}
               className={`rounded-lg px-2 py-1 text-[11.5px] font-black ring-1 ${kinds.includes(k.id) ? 'bg-[#d4b06a]/25 text-[#ffe29a] ring-[#d4b06a]/50' : 'text-white/55 ring-white/10'}`}>{k.label}</button>)}
             <button type="button" onClick={() => setStarOnly((v) => !v)} aria-pressed={starOnly} className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-1 text-[11.5px] font-black ring-1 ${starOnly ? 'bg-[#ffd56a]/20 text-[#ffd56a] ring-[#ffd56a]/50' : 'text-white/55 ring-white/10'}`}><Star size={11} className={starOnly ? 'fill-current' : ''} />핵심</button>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1.5">
             {!shown.length && <p className="mt-8 text-center text-[13px] font-bold text-white/45">{top.length ? '여기에 맞는 카드가 없어요.' : '아직 모은 증거가 없어요.'}</p>}
             {groups.map((g) => <section key={g.label ?? 'all'}>
               {g.label && <p className="mb-1.5 mt-2 text-[11px] font-black tracking-[0.2em] text-white/45">{g.label}</p>}
@@ -105,7 +113,9 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
                 const more = stacks.get(x.clue.id) ?? [];
                 const open = opened.includes(x.clue.id);
                 return [x, ...(open ? more : [])].map((y, k) => {
-                  return <div key={y.clue.id} className={`flex flex-col gap-1 ${k ? 'rounded-2xl border-l-4 border-[#d4b06a] pl-1' : ''} ${fresh.includes(y.clue.id) ? 'ms-hot-glow rounded-2xl' : ''}`}>
+                  const isNew = k ? recent.includes(y.clue.id) : isRecent(y.clue.id);
+                  return <div key={y.clue.id} data-recent={isNew || undefined} className={`relative flex flex-col gap-1 ${k ? 'rounded-2xl border-l-4 border-[#d4b06a] pl-1' : ''} ${isNew ? 'ms-hot-glow rounded-2xl' : ''}`}>
+                    {isNew && <span className="absolute -top-1.5 left-2 z-10 rounded-full bg-[#ff5a4e] px-1.5 py-px text-[9.5px] font-black leading-[15px] tracking-[0.08em] text-white shadow-[0_2px_8px_rgba(255,90,78,.5)]">NEW</span>}
                     <ClueTile clue={y.clue} no={y.no} fresh={fresh.includes(y.clue.id)} onOpen={() => onOpen(y.clue)} />
                     <div className="flex items-center gap-1">
                       <button type="button" onClick={() => onStar(y.clue.id)} aria-label="핵심 표시" aria-pressed={stars.includes(y.clue.id)} className={`grid h-7 w-7 place-items-center rounded-lg ${stars.includes(y.clue.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[.06] text-white/60'}`}><Star size={13} className={stars.includes(y.clue.id) ? 'fill-current' : ''} /></button>
@@ -117,7 +127,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
             </section>)}
           </div>
           {/* the report, and where combining now lives */}
-          <div className="flex items-center justify-between gap-2 border-t border-white/10 p-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 p-3 pb-[max(env(safe-area-inset-bottom),12px)]">
             <button type="button" onClick={() => { play('tap'); setTab('combo'); }} className="ms-press inline-flex min-w-0 items-center gap-1.5 truncate rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-black text-[#ffe29a] ring-1 ring-[#d4b06a]/35"><Puzzle size={13} />{open ? `봉인된 추리 ${open}장 · 조합 탭에서` : '조합 탭'}</button>
             <button type="button" onClick={onReport} aria-disabled={!reportOpen} className={`ms-press shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-black ${reportOpen ? 'bg-white text-[#1d160f]' : 'bg-white/10 text-white/45'}`}>{reportOpen ? '신고하기' : '신고 · 아직'}</button>
           </div>
