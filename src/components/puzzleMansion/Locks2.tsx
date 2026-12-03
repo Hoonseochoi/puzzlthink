@@ -2,11 +2,12 @@
 
 // EP.2's lock screens beyond the number lock: the phone box (match each door to its owner), a 3×3 pattern phone, and
 // the 시간 보정 slider. Each only sends what the player chose; the server checks it (ms_try). Pictures are drawn here
-// in code (no image holds an answer).
-import { Fragment, useRef, useState } from 'react';
-import { BookOpen, Check, RotateCcw } from 'lucide-react';
-import type { Episode2, LockSpec, Reveal, SceneThing } from '@/lib/missingStudy/types';
+// in code, except the spot-the-difference pair when the episode's data names two pictures.
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
+import { BookOpen, Check, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import type { Episode2, LockSpec, Reveal, SceneThing, SpotZone } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
+import { CardArtContext } from '@/lib/missingStudy/cardArt';
 import { CAST2 } from '@/lib/missingStudy/cast2';
 import { Padlock, type LockFeedback } from '../missingStudy/Locks';
 import { type CipherSetting, decodeHangul, settingCode } from '@/lib/missingStudy/hangulCipher';
@@ -552,16 +553,73 @@ function Scene({ things, title, marks, spots = things, onTap }: { things: SceneT
     </figure>
   );
 }
+/** One of the two pictures in image mode: rings on the marked zones, a brief ✕ where a tap missed. Zoomed, the picture
+ *  is twice as wide inside a box of the same shape, and the two boxes scroll together. */
+function Photo({ src, title, zones, marks, miss, zoom, ratio, boxRef, onScroll, onTap, onRatio }: {
+  src: string; title: string; zones: SpotZone[]; marks: string[]; miss?: { x: number; y: number; n: number } | null; zoom: boolean; ratio: number;
+  boxRef: React.RefObject<HTMLDivElement | null>; onScroll: () => void; onTap: (x: number, y: number, k: number) => void; onRatio: (r: number) => void;
+}) {
+  return (
+    <figure className="w-full">
+      <figcaption className="mb-1 text-[11px] font-black text-white/55">{title}</figcaption>
+      <div ref={boxRef} onScroll={onScroll} className={`relative w-full rounded-xl ring-1 ring-white/10 ${zoom ? 'overflow-auto overscroll-contain' : 'overflow-hidden'}`} style={zoom ? { aspectRatio: ratio } : undefined}>
+        <div className="relative cursor-crosshair select-none" style={{ width: zoom ? '200%' : '100%' }}
+          onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onTap(((e.clientX - r.left) / r.width) * 100, ((e.clientY - r.top) / r.height) * 100, r.height / r.width); }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
+          <img src={src} alt={title} draggable={false} className="block h-auto w-full" onLoad={(e) => { const i = e.currentTarget; if (i.naturalHeight) onRatio(i.naturalWidth / i.naturalHeight); }} />
+          {marks.map((id) => { const z = zones.find((q) => q.id === id); return z ? <span key={id} className="pointer-events-none absolute aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-[#ff5a5f] shadow-[0_0_0_2px_rgba(0,0,0,.35),inset_0_0_0_1px_rgba(0,0,0,.35)]" style={{ left: `${z.x}%`, top: `${z.y}%`, width: `${z.r * 2}%` }} /> : null; })}
+          {miss && <span key={miss.n} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 text-[18px] font-black text-white/80 [text-shadow:0_0_4px_#000]" style={{ left: `${miss.x}%`, top: `${miss.y}%` }}>✕</span>}
+        </div>
+      </div>
+    </figure>
+  );
+}
 export function SpotDiffLock({ spec, data, need, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['spotdiff']>; need: number; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
   const [marks, setMarks] = useState<string[]>([]);
   const [state, setState] = useState<LockFeedback>('idle');
+  const [zoom, setZoom] = useState(false);
+  const [ratio, setRatio] = useState(1.5);
+  const [miss, setMiss] = useState<{ pic: 'a' | 'b'; x: number; y: number; n: number } | null>(null);
+  const boxA = useRef<HTMLDivElement>(null), boxB = useRef<HTMLDivElement>(null), missTimer = useRef<number | undefined>(undefined);
+  // image mode: aImg/bImg are either paths under public/ or keys of pictures the server keeps for this run (ms_art,
+  // given once the lock that shows them is solved). Until both arrive the pictures are blank; if either is refused,
+  // the drawn version stands in.
+  const load = useContext(CardArtContext);
+  const wantPics = !!(data.aImg && data.bImg && data.zones?.length);
+  const [pics, setPics] = useState<{ a: string; b: string } | 'none' | null>(null);
+  useEffect(() => {
+    if (!data.aImg || !data.bImg) return;
+    const get = (k: string) => (k.startsWith('/') ? Promise.resolve(k) : load ? load(k) : Promise.resolve(null));
+    let alive = true;
+    void Promise.all([get(data.aImg), get(data.bImg)]).then(([a, b]) => { if (alive) setPics(a && b ? { a, b } : 'none'); });
+    return () => { alive = false; };
+  }, [data.aImg, data.bImg, load]);
+  const zones = wantPics && pics !== 'none' ? data.zones! : null;
+  const mark = (id: string) => {
+    play('tap');
+    setMarks((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < need ? [...m, id] : m));
+  };
   // what can be ringed in the picture of now: everything in either picture, at its place (a missing thing leaves its spot)
   const targets = [...data.b, ...data.a.filter((t) => !data.b.some((u) => u.id === t.id)).map((t) => ({ ...t, kind: 'frame' as const, v: 'transparent' }))];
   const tap = (x: number, y: number) => {
     const near = targets.map((t) => ({ t, d: Math.hypot(t.x - x, t.y - y) })).sort((p, q) => p.d - q.d)[0];
     if (!near || near.d > 7) return;
-    play('tap');
-    setMarks((m) => (m.includes(near.t.id) ? m.filter((x) => x !== near.t.id) : m.length < need ? [...m, near.t.id] : m));
+    mark(near.t.id);
+  };
+  // image mode: x, y in % of the picture; k = height / width, so distances are measured in % of the width
+  const tapPhoto = (pic: 'a' | 'b') => (x: number, y: number, k: number) => {
+    if (!zones || state !== 'idle') return;
+    const hit = zones.map((z) => ({ z, d: Math.hypot(z.x - x, (z.y - y) * k) / z.r })).filter((h) => h.d <= 1).sort((p, q) => p.d - q.d)[0];
+    if (hit) { mark(hit.z.id); return; }
+    buzz(8);
+    window.clearTimeout(missTimer.current);
+    setMiss((m) => ({ pic, x, y, n: (m?.n ?? 0) + 1 }));
+    missTimer.current = window.setTimeout(() => setMiss(null), 500);
+  };
+  const follow = (f: HTMLDivElement | null, t: HTMLDivElement | null) => {
+    if (!f || !t) return;
+    if (t.scrollLeft !== f.scrollLeft) t.scrollLeft = f.scrollLeft;
+    if (t.scrollTop !== f.scrollTop) t.scrollTop = f.scrollTop;
   };
   const send = async () => {
     setState('busy');
@@ -571,13 +629,22 @@ export function SpotDiffLock({ spec, data, need, onSubmit, onRules }: { spec: Lo
     if (r === 'wrong') { play('wrong'); buzz([60, 40, 60]); setMarks([]); }
     window.setTimeout(() => setState('idle'), 1000);
   };
+  const count = `다른 곳을 누르세요 (${marks.length}/${need})`;
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
-      <Scene things={data.a} title={data.aTitle} />
-      <Scene things={data.b} title={`${data.bTitle} · 다른 곳을 누르세요 (${marks.length}/${need})`} marks={marks} spots={targets} onTap={tap} />
+      {zones && !pics ? <>
+        {[data.aTitle, `${data.bTitle} · ${count}`].map((t) => <figure key={t} className="w-full"><figcaption className="mb-1 text-[11px] font-black text-white/55">{t}</figcaption><div className="grid w-full place-items-center rounded-xl bg-white/[.04] text-[12px] font-bold text-white/40 ring-1 ring-white/10" style={{ aspectRatio: ratio }}>사진을 불러오는 중…</div></figure>)}
+      </> : zones && pics && pics !== 'none' ? <>
+        <Photo src={pics.a} title={data.aTitle} zones={zones} marks={marks} miss={miss?.pic === 'a' ? miss : null} zoom={zoom} ratio={ratio} boxRef={boxA} onScroll={() => follow(boxA.current, boxB.current)} onTap={tapPhoto('a')} onRatio={setRatio} />
+        <Photo src={pics.b} title={`${data.bTitle} · ${count}`} zones={zones} marks={marks} miss={miss?.pic === 'b' ? miss : null} zoom={zoom} ratio={ratio} boxRef={boxB} onScroll={() => follow(boxB.current, boxA.current)} onTap={tapPhoto('b')} onRatio={setRatio} />
+      </> : <>
+        <Scene things={data.a} title={data.aTitle} />
+        <Scene things={data.b} title={`${data.bTitle} · ${count}`} marks={marks} spots={targets} onTap={tap} />
+      </>}
       <div className="flex items-center gap-2">
         <RulesButton onRules={onRules} />
+        {zones && <button type="button" onClick={() => { play('tap'); setZoom((z) => !z); }} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15">{zoom ? <ZoomOut size={13} /> : <ZoomIn size={13} />}{zoom ? '전체' : '확대'}</button>}
         <button type="button" disabled={marks.length < need || state !== 'idle'} onClick={send} className="ms-press inline-flex items-center gap-1 rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-40" style={{ background: GOLD }}><Check size={14} />다른 곳 {need}개</button>
       </div>
       <Note state={state} wrong="다시 비교해 보자" />

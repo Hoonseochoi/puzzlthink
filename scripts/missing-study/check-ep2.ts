@@ -205,7 +205,11 @@ const known = (id: string) => EPISODE2.locks.some((l) => l.id === id) || cards.h
   // pictures kept on the server (ms_art): each belongs to a card that says so, and its file is there and small
   const art = (SECRET as { art?: Record<string, string> }).art ?? {};
   const flagged = [...cards.values()].filter((x) => x.heldPic).map((x) => x.id).sort();
-  ok(JSON.stringify(flagged) === JSON.stringify(Object.keys(art).sort()), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
+  // a spot-the-difference pair is named by its lock's reveal (aImg / bImg): a key that is not a path, no card id
+  const spotKeys = Object.values(SECRET.reveals as Record<string, import('../../src/lib/missingStudy/types').Reveal | undefined>).flatMap((r) => (r?.spotdiff ? [r.spotdiff.aImg, r.spotdiff.bImg] : [])).filter((k): k is string => !!k && !k.startsWith('/'));
+  ok(spotKeys.every((k) => art[k] && !cards.has(k)), `held pictures: each spot-the-difference key has a picture and is no card id${list(spotKeys.filter((k) => !art[k] || cards.has(k)))}`);
+  const cardArt = Object.keys(art).filter((k) => !spotKeys.includes(k)).sort();
+  ok(JSON.stringify(flagged) === JSON.stringify(cardArt), `held pictures: the cards marked heldPic are the ones with a picture${list(flagged.filter((id) => !art[id]))}`);
   const badArt = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)) || fs.statSync(path.join(dir, f)).size > 400000).map(([c]) => c);
   ok(badArt.length === 0, `held pictures: every file exists and is under 400 KB${list(badArt)}`);
   // a room close-up names its held picture by an opaque code (the repo is public): no code is a card id, and each code
