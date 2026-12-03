@@ -73,7 +73,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
   return (
     <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/70" onClick={onClose}>
       <div className="ms-sheet flex max-h-[92dvh] w-full max-w-[560px] flex-col rounded-t-[28px] bg-[#1f1914] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center gap-1 p-3 pb-2">
+        <div className="flex shrink-0 items-center gap-1 p-3 pb-2">
           {([['box', '증거함', Archive], ['combo', '조합', Puzzle], ['map', '관계도', Users], ['note', '수첩', BookOpen]] as const).map(([id, label, Icon]) => (
             <button key={id} type="button" onClick={() => { play('tap'); setTab(id); }} className={`ms-press relative inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl py-2.5 text-[13px] font-black ${tab === id ? 'bg-[#d4b06a] text-[#1d160f]' : 'bg-white/[.06] text-white/70'}`}><Icon size={14} className="shrink-0" />{label}
               {id === 'combo' && open > 0 && <span className={`rounded-full px-1.5 font-mono text-[10px] ${tab === id ? 'bg-[#1d160f]/15' : 'bg-[#b8292c] text-white'}`}>{open}</span>}</button>
@@ -82,15 +82,16 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
         </div>
 
         {tab === 'box' && <>
-          {/* who: chips with counts */}
-          <div className="-mx-0 flex gap-1.5 overflow-x-auto px-3 pb-2">
+          {/* who: chips with counts. The header rows are shrink-0: a sideways-scrolling row has no minimum height in the
+              sheet's column, so on a short phone it was squeezed under the filter row (owner's Android, 12/03) */}
+          <div className="flex shrink-0 gap-1.5 overflow-x-auto px-3 pb-2">
             {[{ id: 'all' as const, label: '전체', n: top.length }, ...people.map((p) => ({ id: p.id, label: p.name, n: counts.get(p.id) ?? 0 })), { id: 'none' as const, label: '미분류', n: counts.get('none') ?? 0 }].map((c) => (
               <button key={c.id} type="button" onClick={() => { play('tap'); setWho(c.id); }} className={`ms-press inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-black ring-1 ${who === c.id ? 'bg-white text-[#1d160f] ring-white' : 'bg-white/[.06] text-white/75 ring-white/10'}`}>
                 {c.id !== 'all' && c.id !== 'none' && <span className="overflow-hidden rounded-full"><Portrait id={c.id} size={18} /></span>}{c.label}<span className="opacity-60">{c.n}</span>
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 px-3 pb-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-3 pb-2">
             <span className="inline-flex overflow-hidden rounded-lg ring-1 ring-white/10">{([['got', '얻은 순'], ['time', '시간순'], ['act', '막별']] as const).map(([id, label]) => (
               <button key={id} type="button" onClick={() => setView(id)} className={`px-2.5 py-1 text-[11.5px] font-black ${view === id ? 'bg-white/15 text-white' : 'text-white/55'}`}>{label}</button>))}</span>
             {KINDS.map((k) => <button key={k.id} type="button" onClick={() => setKinds((p) => (p.includes(k.id) ? p.filter((x) => x !== k.id) : [...p, k.id]))}
@@ -117,7 +118,7 @@ export function EvidenceBox({ cards, fresh, people, files, stars, tried, sealed 
             </section>)}
           </div>
           {/* the report, and where combining now lives */}
-          <div className="flex items-center justify-between gap-2 border-t border-white/10 p-3 pb-[max(env(safe-area-inset-bottom),12px)]">
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/10 p-3 pb-[max(env(safe-area-inset-bottom),12px)]">
             <button type="button" onClick={() => { play('tap'); setTab('combo'); }} className="ms-press inline-flex min-w-0 items-center gap-1.5 truncate rounded-full bg-white/[.06] px-3 py-1.5 text-[12px] font-black text-[#ffe29a] ring-1 ring-[#d4b06a]/35"><Puzzle size={13} />{open ? `봉인된 추리 ${open}장 · 조합 탭에서` : '조합 탭'}</button>
             <button type="button" onClick={onReport} aria-disabled={!reportOpen} className={`ms-press shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-black ${reportOpen ? 'bg-white text-[#1d160f]' : 'bg-white/10 text-white/45'}`}>{reportOpen ? '신고하기' : '신고 · 아직'}</button>
           </div>

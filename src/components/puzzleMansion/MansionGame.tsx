@@ -308,6 +308,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
 
   // A lock's own screen, by kind: in its sheet, or inside the close-up of the thing it is on. A code lock the player
   // seems stuck on (three wrong tries, or 40 seconds on it) gets a short line pointing at the goal line and the hint.
+  // the opened phone box: in the locker's close-up and in its own sheet
+  const phoneBox = <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />;
   const renderLock = (id: LockId) => {
     const el = renderLockBody(id);
     if (!el || !st || LOCK2[id]?.kind === 'look' || solved.has(id)) return el;
@@ -388,14 +390,14 @@ function Mansion({ onExit }: { onExit: () => void }) {
 
       {sheet && st && <SheetFrame onClose={() => setSheet(null)} onHint={(sheet.kind === 'lock' || sheet.kind === 'obj') && hintHere() !== openTargets[openTargets.length - 1] ? () => { setHintError(null); setHintFor(hintHere()); } : undefined} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
         {sheet.kind === 'lock' && renderLock(sheet.id)}
-        {sheet.kind === 'phones' && <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />}
+        {sheet.kind === 'phones' && phoneBox}
         {sheet.kind === 'phone' && <PhoneScreen
           cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'choi' ? [...(st.reveals['choi-phone']?.clues ?? []), ...(st.reveals.spotdiff?.clues ?? [])]
             : sheet.who === 'kim' ? st.reveals['kim-phone']?.clues ?? [] : sheet.who === 'park' ? [...(st.reveals['park-phone']?.clues ?? []), ...(st.reveals['park-phone']?.trash ?? []).flatMap((x) => st.reveals[x.lock as LockId]?.clues ?? [])] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)}
           trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
           album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
-        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} heldArt={heldArt} solved={solved} onSpot={spotTap} lockUI={renderLock} />}
+        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} heldArt={heldArt} solved={solved} onSpot={spotTap} lockUI={renderLock} inside={{ phonebox: phoneBox }} />}
         {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
@@ -649,8 +651,10 @@ function SpotRow({ spot, done, onTap }: { spot: NonNullable<Room['spots']>[numbe
 }
 
 // ── A thing in a room, up close, as EP.1's desk: its own picture or drawing (tap it to look), and its lock or puzzle
-// right there under it. A second look (once something new is known) is a small button under the picture.
-function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI }: { room: Room; obj: string; held: (id: string) => boolean; heldArt: (code: string) => string | null; solved: Set<string>; onSpot: (lock: LockId) => void; lockUI: (id: LockId) => React.ReactNode }) {
+// right there under it. A second look (once something new is known) is a small button under the picture. An opened
+// lock with something inside to show (the phone box: a tile per phone) shows it here, and the picture steps back.
+function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI, inside }: { room: Room; obj: string; held: (id: string) => boolean; heldArt: (code: string) => string | null; solved: Set<string>; onSpot: (lock: LockId) => void; lockUI: (id: LockId) => React.ReactNode;
+  inside?: Partial<Record<LockId, React.ReactNode>> }) {
   const o = room.scene?.find((x) => x.id === obj);
   const spots = visibleSpots(room, held).filter((s) => s.at === obj);
   if (!o) return null;
@@ -659,8 +663,9 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI }: { room
   const first = looks.find((x) => !solved.has(x.lock)) ?? looks[0];
   const more = looks.filter((x) => x !== looks[0]);
   const fresh = first && !solved.has(first.lock);
+  const shown = codes.some((x) => solved.has(x.lock) && inside?.[x.lock]);
   return <div className="grid gap-3">
-    <ObjectArt room={room} obj={o} heldArt={heldArt} onTap={first ? () => onSpot(first.lock) : undefined}
+    <ObjectArt room={room} obj={o} heldArt={heldArt} onTap={first ? () => onSpot(first.lock) : undefined} compact={shown}
       label={first ? (solved.has(first.lock) ? '다시 보기' : '눌러서 살펴보기') : o.label} />
     {fresh && <button type="button" onClick={() => onSpot(first.lock)} className="ms-press ms-hot-glow flex items-center justify-center gap-2 rounded-2xl bg-[#d4b06a] py-3.5 text-[15px] font-black text-[#1d160f]"><Search size={17} />{first.label && first.label !== '살펴보기' ? first.label : `${o.label} 살펴보기`}</button>}
     {spots.length > 1 && <p className="text-center text-[11.5px] font-black text-white/55">이 물건에서 살펴본 것 {spots.filter((x) => solved.has(x.lock)).length}/{spots.length}</p>}
@@ -680,7 +685,8 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI }: { room
         {done ? <Check size={12} /> : <Search size={12} />}{x.label}</button>;
     })}</div>}
     {codes.map((x) => solved.has(x.lock)
-      ? <SpotRow key={x.id} spot={x} done onTap={() => onSpot(x.lock)} />
+      ? inside?.[x.lock] ? <section key={x.id}><p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#8ff0c0]"><Check size={13} />{x.label} · 열었다</p>{inside[x.lock]}</section>
+        : <SpotRow key={x.id} spot={x} done onTap={() => onSpot(x.lock)} />
       : <section key={x.id} className="rounded-2xl bg-white/[.04] p-3 ring-1 ring-[#d4b06a]/25">
         <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#ffe29a]"><Lock size={13} />{x.label}</p>
         {lockUI(x.lock)}
@@ -690,28 +696,108 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI }: { room
 }
 
 // ── The phone box and the phones in it ───────────────────────────────────────────────────────────────────────────
+/** People whose phone picture is painted (public/puzzle-mansion/ev/phone-<id>.webp, square). Until a person's picture is
+ *  there a phone drawn in their colour stands in: add the id here once its webp is in public/. */
+const PHONE_PICS: Phone[] = [];
+type PhoneState = 'open' | 'locked' | 'shut' | 'free' | 'empty';
+const PHONE_STATE: Record<PhoneState, { label: string; cls: string }> = {
+  open: { label: '열림', cls: 'bg-[#1f7a4d] text-[#d9ffe9]' }, free: { label: '잠금 없음', cls: 'bg-[#1f7a4d] text-[#d9ffe9]' },
+  locked: { label: '잠김', cls: 'bg-[#d4b06a] text-[#1d160f]' }, shut: { label: '잠김', cls: 'bg-black/70 text-white/70 ring-1 ring-white/20' },
+  empty: { label: '빈 칸', cls: 'bg-black/70 text-white/60 ring-1 ring-white/20' },
+};
+
+/** A phone lying in its compartment: the painted picture, or a phone drawn in the owner's colour (the 가정부's is a
+ *  closed folder phone). Dark screen, no text. */
+function PhoneArt({ who, open }: { who: Phone | null; open?: boolean }) {
+  if (who && PHONE_PICS.includes(who)) {
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
+    return <img src={`${MANSION_ART}/ev/phone-${who}.webp`} alt="" draggable={false} className="h-full w-full object-cover" />;
+  }
+  const color = who ? EPISODE2.characters.find((c) => c.id === who)?.color ?? '#6b4a2a' : '#6b4a2a';
+  const tilt = who === 'son' ? -9 : who === 'park' ? 3 : who === 'kim' ? 0 : -3;
+  return <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
+    <defs>
+      <linearGradient id="pm-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4a301a" /><stop offset="1" stopColor="#1c120a" /></linearGradient>
+      <radialGradient id="pm-lamp" cx="0.2" cy="0.1" r="0.9"><stop offset="0" stopColor="#ffd98a" stopOpacity=".28" /><stop offset="1" stopColor="#ffd98a" stopOpacity="0" /></radialGradient>
+      <linearGradient id="pm-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a3340" /><stop offset=".45" stopColor="#0c0f13" /><stop offset="1" stopColor="#07090b" /></linearGradient>
+    </defs>
+    <rect width="100" height="100" fill="url(#pm-wood)" />
+    {[18, 41, 63, 84].map((y) => <path key={y} d={`M0 ${y} C 30 ${y - 3}, 60 ${y + 4}, 100 ${y - 1}`} stroke="#000" strokeOpacity=".18" strokeWidth=".8" fill="none" />)}
+    <rect width="100" height="100" fill="url(#pm-lamp)" />
+    {!who ? <rect x="31" y="14" width="38" height="72" rx="7" fill="none" stroke="#d4b06a" strokeOpacity=".25" strokeDasharray="3 3" />
+      : who === 'ahn' ? <g transform="rotate(-6 50 52)">
+        <ellipse cx="51" cy="86" rx="20" ry="4" fill="#000" opacity=".35" />
+        <rect x="27" y="62" width="30" height="16" rx="3" fill="#efe6d2" transform="rotate(8 42 70)" />
+        <rect x="35" y="20" width="30" height="62" rx="9" fill="#d8c7a4" stroke="#9c8a68" strokeWidth="1" />
+        <line x1="35.5" y1="50" x2="64.5" y2="50" stroke="#8d7b5a" strokeWidth="1.4" />
+        <rect x="43" y="28" width="14" height="10" rx="2.5" fill="#15181c" />
+        <circle cx="50" cy="44" r="1.6" fill="#8d7b5a" />
+        <path d="M37 76 q -6 8 -2 16" stroke={color} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+        <circle cx="35.5" cy="92" r="3.2" fill={color} />
+      </g>
+      : <g transform={`rotate(${tilt} 50 50)`}>
+        <ellipse cx="51" cy="88" rx="22" ry="4" fill="#000" opacity=".35" />
+        {who === 'choi' && <rect x="9" y="12" width="22" height="76" rx="5" fill={color} opacity=".85" stroke="#000" strokeOpacity=".3" />}
+        <rect x="30" y="11" width="40" height="78" rx="8" fill={color} stroke="#000" strokeOpacity=".35" strokeWidth="1" />
+        {who === 'kim' && <rect x="30.8" y="11.8" width="38.4" height="76.4" rx="7.4" fill="none" stroke="#d7dde4" strokeOpacity=".7" strokeWidth=".9" />}
+        <rect x="33.5" y="15" width="33" height="70" rx="5" fill="url(#pm-glass)" />
+        <path d="M36 20 L52 20 L38 46 Z" fill="#fff" opacity=".07" />
+        {open && <rect x="33.5" y="15" width="33" height="70" rx="5" fill="#ffd98a" opacity=".16" />}
+        {who === 'son' && <path d="M63 16 l3 0 l0 4 z" fill="#fff" opacity=".35" />}
+        {who === 'son' && <path d="M69 70 q 12 6 10 22" stroke="#111" strokeWidth="2.2" fill="none" strokeLinecap="round" />}
+      </g>}
+  </svg>;
+}
+
+/** The opened phone box: a picture tile per compartment, its owner and whether the phone is open. Shown in the locker's
+ *  close-up once it is open, and in the 「휴대폰 보관함」 sheet. */
 function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
   const parkReady = (LOCK2['park-phone']?.requires ?? []).every(held);
   const choiReady = (LOCK2['choi-phone']?.requires ?? []).every(held);
   const kimInHand = held('kim-phone-grab');
   const doors = EPISODE2.phonebox;
-  const row = (slot: number, title: string, sub: string, onTap: (() => void) | null, icon: React.ReactNode) => (
-    <button key={slot} type="button" disabled={!onTap} onClick={() => onTap?.()} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-3 text-left ring-1 ring-white/10 disabled:opacity-60">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#3b2716] text-[20px] ring-1 ring-[#6b4a2a]">{icon}</span>
-      <span className="min-w-0 flex-1"><b className="block text-[13.5px]">{slot}번 칸 · {title}</b><span className="block truncate text-[11.5px] font-bold text-white/50">{sub}</span></span>
-      {onTap && <ChevronRight size={16} className="text-white/35" />}
-    </button>
-  );
   const tour = cards.get('tour-2');
+  type Tile = { slot: number; who: Phone | null; owner: CharId; name: string; state: PhoneState; sub: string; onTap: (() => void) | null; mark: React.ReactNode };
+  const tiles: Tile[] = [
+    { slot: 1, who: 'choi', owner: 'choi', name: '최회장', state: solved.has('choi-phone') ? 'open' : choiReady ? 'locked' : 'shut',
+      sub: solved.has('choi-phone') ? '눌러서 보기' : choiReady ? '결합 잠금 · 합을 모두 찾고 결!' : '카드 아홉 장 잠금 · 아직 풀 수 없다',
+      onTap: solved.has('choi-phone') ? () => onPhone('choi') : choiReady ? () => onLock('choi-phone') : null, mark: doors[0].icon },
+    kimInHand
+      ? { slot: 2, who: 'kim', owner: 'kim', name: '김변호사', state: solved.has('kim-phone') ? 'open' : 'locked', sub: solved.has('kim-phone') ? '눌러서 보기 · 거실 탁자에서' : '네 자리 잠금 · 거실 탁자에서 집어 왔다',
+        onTap: () => (solved.has('kim-phone') ? onPhone('kim') : onLock('kim-phone')), mark: doors[1].icon }
+      : { slot: 2, who: null, owner: 'kim', name: '김변호사', state: 'empty', sub: '비어 있다', onTap: null, mark: doors[1].icon },
+    { slot: 3, who: 'park', owner: 'park', name: '박비서', state: solved.has('park-phone') ? 'open' : parkReady ? 'locked' : 'shut',
+      sub: solved.has('park-phone') ? '눌러서 보기' : parkReady ? '여섯 자리 잠금' : '여섯 자리 잠금 · 아직 단서가 없다',
+      onTap: solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => onLock('park-phone') : null, mark: doors[2].icon },
+    { slot: 4, who: 'son', owner: 'son', name: '최도련님', state: solved.has('son-phone') ? 'open' : 'locked', sub: solved.has('son-phone') ? '눌러서 보기' : '패턴 잠금',
+      onTap: () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), mark: <StarPicture path={EPISODE2.starPattern} size={16} /> },
+    { slot: 5, who: 'ahn', owner: 'ahn', name: '안가정부', state: 'free', sub: '폴더폰 · 눌러서 보기', onTap: () => onPhone('ahn'), mark: doors[4].icon },
+  ];
   return <div className="grid gap-2">
-    {row(1, '회장 폰', solved.has('choi-phone') ? '열림' : choiReady ? '결합 잠금 · 합을 모두 찾고 결!' : '잠금 화면에 카드 아홉 장이 깔려 있다 · 아직 풀 수 없다',
-      solved.has('choi-phone') ? () => onPhone('choi') : choiReady ? () => onLock('choi-phone') : null, doors[0].icon)}
-    {kimInHand ? row(2, '김변호사 폰', solved.has('kim-phone') ? '열림 · 거실 탁자에서 집어 왔다' : '네 자리 잠금 · 거실 탁자에서 집어 왔다', () => (solved.has('kim-phone') ? onPhone('kim') : onLock('kim-phone')), doors[1].icon)
-      : row(2, '비어 있다', '안가정부: "변호사님이 아침에 신고하신다고 꺼내 가셨어요."', null, doors[1].icon)}
-    {row(3, '박비서 폰', solved.has('park-phone') ? '열림' : parkReady ? '여섯 자리 잠금' : '여섯 자리 잠금 · 아직 단서가 없다', solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => onLock('park-phone') : null, doors[2].icon)}
-    {row(4, '도련님 폰', solved.has('son-phone') ? '열림' : '패턴 잠금', () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), <StarPicture path={EPISODE2.starPattern} size={30} />)}
-    {row(5, '가정부 폴더폰', '잠금 없음', () => onPhone('ahn'), doors[4].icon)}
-    {row(6, '손님 칸', tour ? tour.title : '', tour ? () => onCard(tour) : null, doors[5].icon)}
+    <div className="grid grid-cols-3 gap-2">
+      {tiles.map((t) => <button key={t.slot} type="button" disabled={!t.onTap} onClick={() => t.onTap?.()} aria-label={`${t.slot}번 칸 · ${t.name} · ${PHONE_STATE[t.state].label}`}
+        className={`ms-press flex min-w-0 flex-col overflow-hidden rounded-2xl text-left ring-1 disabled:cursor-default ${t.state === 'open' || t.state === 'free' ? 'bg-white/[.07] ring-[#8ff0c0]/25' : t.state === 'locked' ? 'bg-white/[.07] ring-[#d4b06a]/45' : 'bg-white/[.03] ring-white/10'}`}>
+        <span className={`relative block aspect-square w-full ${t.state === 'shut' || t.state === 'empty' ? 'opacity-70' : ''}`}>
+          <PhoneArt who={t.who} open={t.state === 'open' || t.state === 'free'} />
+          <span className="absolute left-1.5 top-1.5 inline-flex h-6 items-center gap-1 rounded-full bg-black/65 px-1.5 text-[11px] font-black text-white/85 ring-1 ring-white/15">{t.slot}<span className="grid h-4 place-items-center text-[12px] leading-none">{t.mark}</span></span>
+          <span className={`absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-black ${PHONE_STATE[t.state].cls}`}>
+            {t.state === 'open' || t.state === 'free' ? <Check size={10} strokeWidth={3} /> : t.state === 'empty' ? null : <Lock size={10} strokeWidth={3} />}{PHONE_STATE[t.state].label}</span>
+        </span>
+        <span className="flex min-w-0 items-center gap-1.5 px-2 pt-1.5"><span className="shrink-0 overflow-hidden rounded-full"><Portrait id={t.owner} size={20} /></span><b className="truncate text-[13px]">{t.name}</b></span>
+        <span className="line-clamp-2 px-2 pb-2 pt-0.5 text-[10.5px] font-bold leading-[1.35] text-white/55">{t.sub}</span>
+      </button>)}
+      {/* the 6th door: the guest's own compartment (the 「손님」 card in it) */}
+      <button type="button" disabled={!tour} onClick={() => { if (tour) onCard(tour); }} aria-label="6번 칸 · 손님 칸"
+        className="ms-press flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white/[.03] text-left ring-1 ring-white/10 disabled:cursor-default">
+        <span className="relative grid aspect-square w-full place-items-center" style={{ background: 'linear-gradient(135deg,#4a301a,#1c120a)' }}>
+          <span className="text-[34px] opacity-80">{doors[5].icon}</span>
+          <span className="absolute left-1.5 top-1.5 inline-flex h-6 items-center rounded-full bg-black/65 px-2 text-[11px] font-black text-white/85 ring-1 ring-white/15">6</span>
+        </span>
+        <span className="px-2 pt-1.5 text-[13px] font-black">손님 칸</span>
+        <span className="line-clamp-2 px-2 pb-2 pt-0.5 text-[10.5px] font-bold leading-[1.35] text-white/55">{tour ? tour.title : '비어 있다'}</span>
+      </button>
+    </div>
+    {!kimInHand && <p className="rounded-xl bg-white/[.04] px-3 py-2 text-[11.5px] font-bold leading-relaxed text-white/55">2번 칸이 비어 있다. 안가정부: &ldquo;변호사님이 아침에 신고하신다고 꺼내 가셨어요.&rdquo;</p>}
   </div>;
 }
 
