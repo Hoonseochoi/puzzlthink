@@ -237,10 +237,8 @@ export type Reveal = {
   /** EP.2: a recording to count bells in: its start ("23:00:12"), length in seconds, and the sounds on it (seconds from
    *  the start; a bell is a big peak). */
   recording?: { start: string; length: number; sounds: { at: number; kind: 'bell' | 'door' | 'metal' | 'voice'; text?: string }[] };
-  /** EP.2: two pictures of one place to compare (an old photo and now): the things in each, drawn in code. With
-   *  `pics`, the two pictures are photos the server keeps (ms_art, by the cards named here, held by then) and the
-   *  things are only where to tap: their x, y in the photo's 100 × 60 frame (5:3). */
-  spotdiff?: { a: SceneThing[]; b: SceneThing[]; aTitle: string; bTitle: string; pics?: { a: string; b: string } };
+  /** EP.2: two pictures of one place to compare (an old photo and now): the things in each, drawn in code. */
+  spotdiff?: { a: SceneThing[]; b: SceneThing[]; aTitle: string; bTitle: string };
   /** EP.2: the 명제 바둑 map: the board's cell names, the people (stones) and the cards (props and what they say). */
   propgo?: { cells: string[]; stones: CharId[]; props: import('@/lib/propositionGo').Prop[]; texts: string[] };
   /** EP.2: the magic-square box's start (3×3, row by row). */
