@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
+import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, Pause, Play, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -15,7 +15,7 @@ import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, solved, startSteps } from '@/lib/logicPuzzles';
-import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, finishMap, startBeatMap, startNewMap } from '@/lib/logicChallenge';
+import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken, beatMap, BEAT_MS } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
 import MasyuBoard from './MasyuBoard';
@@ -40,8 +40,13 @@ import { useFocusPlay } from '@/components/focus/focusStore';
 type Mode = 'challenge' | 'beat' | 'practice';
 type Phase = 'lobby' | 'starting' | 'play' | 'solved' | 'gaveUp' | 'failed';
 const MODES: Mode[] = ['challenge', 'beat', 'practice'];
-const AWAY_MIN_MS = 2000;
-const AWAY_LIMIT = 3;
+/** A break this long or longer gets the "your clock was stopped" note when the player comes back. */
+const BACK_NOTE_MS = 1000;
+// A challenge board kept in this browser at each pause: moves made after the last pause that reached the server.
+type LocalSave = { run: string; steps: LogicStep[]; elapsed: number };
+const saveKey = (game: LogicGameId) => `puzzlthink_logic_save_${game}`;
+const readSave = (game: LogicGameId): LocalSave | null => { try { const v = JSON.parse(localStorage.getItem(saveKey(game)) ?? 'null'); return v && typeof v.run === 'string' && Array.isArray(v.steps) ? v : null; } catch { return null; } };
+const dropSave = (game: LogicGameId) => { try { localStorage.removeItem(saveKey(game)); } catch { /* optional */ } };
 
 const readMode = (): Mode => {
   const m = new URLSearchParams(window.location.search).get('mode');
@@ -88,14 +93,21 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const [boards, setBoards] = useState<LogicBoardRow[] | null>(null);
   const [focus, setFocus] = useState<LogicBoardRow | null>(null);
   const [listTick, setListTick] = useState(0);
-  const [awayWarn, setAwayWarn] = useState<number | null>(null);
+  // The clock: elapsed = now - start, with the start moved forward by every pause (leaving the board stops it).
+  const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const [backNote, setBackNote] = useState(false); // "the clock was stopped while you were away"
+  const [saved, setSaved] = useState<LogicSaved | null>(null); // my paused challenge run, offered in the lobby
+  const [resuming, setResuming] = useState(false);
   const marksRef = useRef<number[]>([]);
   const phaseRef = useRef<Phase>('lobby');
   const runRef = useRef<LogicRun | null>(null);
   const startedRef = useRef(0);
   const stepsRef = useRef<LogicStep[]>([]);
   const movesRef = useRef<Move[]>([]);
-  const awayRef = useRef<{ spans: [number, number][]; since: number | null }>({ spans: [], since: null });
+  const pausedRef = useRef<number | null>(null);
+  const pausesRef = useRef<[number, number][]>([]); // this page's pauses ([from, to] on the run's clock), for the trace
+  // The last pause request: a resume waits for it, so a pause a frozen page sends late never lands after the resume.
+  const pauseSent = useRef<Promise<unknown> | null>(null);
   const timers = useRef<number[]>([]);
   const boardRef = useRef<LogicBoard | null>(null);
   const traceRef = useRef<LogicTraceRecorder | null>(null); // the input trace of a challenge run (not practice)
@@ -104,17 +116,61 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const setWork = (next: number[]) => { marksRef.current = next; setMarks(next); };
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
-  const begin = (b: LogicBoard) => {
+  /** The run's clock in ms: time on the board, pauses left out. */
+  const clock = () => (pausedRef.current ?? Date.now()) - startedRef.current;
+
+  /** Lays out a board and starts the clock: a new one, or a saved one (`restore`: its moves and time so far). */
+  const begin = (b: LogicBoard, restore?: { steps: LogicStep[]; elapsed: number }) => {
     clearTimers();
     boardRef.current = b; setBoard(b);
-    setWork(emptyMarks(b));
-    stepsRef.current = startSteps(b); movesRef.current = []; setUndoCount(0);
-    awayRef.current = { spans: [], since: null };
+    const marks0 = emptyMarks(b);
+    if (restore) for (const [i, v] of restore.steps) if (i >= 0 && i < marks0.length) marks0[i] = v;
+    setWork(marks0);
+    stepsRef.current = restore ? restore.steps.map(([i, v, t]) => [i, v, t] as LogicStep) : startSteps(b); movesRef.current = []; setUndoCount(0);
+    pausesRef.current = []; pausedRef.current = null; setPausedAt(null); setBackNote(false);
     setTool('fill'); setConfirmClear(false); setResult(null); setError(null);
-    const at = Date.now(); startedRef.current = at; setStartedAt(at); setNow(at); setEndMs(0);
+    const lastT = restore ? restore.steps.reduce((m, [, , t]) => Math.max(m, t), 0) : 0;
+    const at = Date.now(); startedRef.current = at - (restore ? Math.max(restore.elapsed, lastT) : 0); setStartedAt(startedRef.current); setNow(at); setEndMs(0);
     traceRef.current?.stop(); traceRef.current = null;
-    if (runRef.current) { try { traceRef.current = startLogicTrace(b, at); } catch { /* the run goes on without a trace */ } }
+    if (runRef.current) { try { traceRef.current = startLogicTrace(b, clock); } catch { /* the run goes on without a trace */ } }
     setPhaseNow('play');
+  };
+
+  /** Keeps a challenge board in this browser (at each pause), for a resume whose server save is behind. */
+  const keepLocal = () => {
+    const r = runRef.current;
+    if (!r || phaseRef.current !== 'play') return;
+    const save: LocalSave = { run: r.run, steps: stepsRef.current, elapsed: clock() };
+    try { localStorage.setItem(saveKey(game), JSON.stringify(save)); } catch { /* optional */ }
+  };
+  /** Leaving the board: the clock stops, and a challenge run is paused on the server with its moves so far. */
+  const pause = () => {
+    if (phaseRef.current !== 'play' || pausedRef.current !== null || !boardRef.current) return;
+    const at = Date.now();
+    pausedRef.current = at; setPausedAt(at);
+    keepLocal();
+    const r = runRef.current;
+    if (r) pauseSent.current = pauseMap(r.run, stepsRef.current, at - startedRef.current);
+  };
+  /** Back on the board: the clock carries on from where it stopped. */
+  const unpause = () => {
+    const since = pausedRef.current;
+    if (since === null) return;
+    const away = Date.now() - since;
+    const from = since - startedRef.current; // the board clock, stopped since the pause
+    pausedRef.current = null; setPausedAt(null);
+    startedRef.current += away; setStartedAt(startedRef.current);
+    pausesRef.current.push([from, from + away]);
+    const r = runRef.current;
+    if (!r || phaseRef.current !== 'play') return;
+    if (away >= BACK_NOTE_MS) { setBackNote(true); timers.current.push(window.setTimeout(() => setBackNote(false), 3500)); }
+    (pauseSent.current ?? Promise.resolve()).then(() => resumeMap(r.run, from)).then(({ error: err }) => {
+      // The run is gone (given up or replaced on another device): back to the lobby.
+      if (err?.includes('not_found') && runRef.current === r) {
+        traceRef.current?.stop(); traceRef.current = null;
+        runRef.current = null; setRun(null); boardRef.current = null; setBoard(null); setPhaseNow('lobby'); dropSave(game); setListTick((n) => n + 1);
+      }
+    });
   };
 
   const startPractice = (s: number) => {
@@ -122,12 +178,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     begin(buildBoard(game, s, newSeed()));
   };
 
-  /** Leaving a running challenge counts as giving up (the server keeps the time it started). */
+  /** Leaving a running challenge (another mode) pauses it: the lobby offers to carry on. */
   const abandon = () => {
     const r = runRef.current;
-    if (r && phaseRef.current === 'play') finishMap(r.run, null);
+    if (r && phaseRef.current === 'play') pause();
     traceRef.current?.stop(); traceRef.current = null;
-    runRef.current = null; setRun(null);
+    runRef.current = null; setRun(null); pausedRef.current = null; setPausedAt(null);
   };
 
   const switchMode = (m: Mode) => {
@@ -145,31 +201,23 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
   useEffect(() => () => { clearTimers(); traceRef.current?.stop(); }, []);
-  // Leaving the board (another tab or app) during a challenge is counted; 3 exits of 2 s+ before 20 minutes void a clear.
+  // Leaving the board (tab hidden, another app, the screen off, the page closed) pauses the clock; coming back carries
+  // on (12/04: it used to count exits and void a clear). A challenge run left this way waits in the lobby (이어하기).
   useEffect(() => {
-    const away = () => { if (runRef.current && phaseRef.current === 'play' && awayRef.current.since === null) awayRef.current.since = Date.now(); };
-    const back = () => {
-      const a = awayRef.current;
-      if (a.since === null) return;
-      if (runRef.current) {
-        a.spans.push([a.since - startedRef.current, Date.now() - startedRef.current]);
-        if (Date.now() - a.since >= AWAY_MIN_MS) {
-          setAwayWarn(a.spans.filter(([f, to]) => to - f >= AWAY_MIN_MS).length);
-          timers.current.push(window.setTimeout(() => setAwayWarn(null), 4000));
-        }
-      }
-      a.since = null;
-    };
-    const onVis = () => (document.hidden ? away() : back());
-    document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('blur', away);
-    window.addEventListener('focus', back);
-    return () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('blur', away); window.removeEventListener('focus', back); };
-  }, []);
+    watchToken();
+    const onVisibility = () => (document.hidden ? pause() : unpause());
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', pause);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', pause); pause(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- handlers read refs only
+  // Heartbeat while a challenge board is on screen: the server counts the time between beats as board time, and only a
+  // silence (the page hidden, asleep or closed) can be settled as time away (logic_contact).
   useEffect(() => {
-    const onLeave = () => { const r = runRef.current; if (r && phaseRef.current === 'play') finishMap(r.run, null); };
-    window.addEventListener('pagehide', onLeave);
-    return () => window.removeEventListener('pagehide', onLeave);
+    const id = window.setInterval(() => {
+      const r = runRef.current;
+      if (r && phaseRef.current === 'play' && pausedRef.current === null && !document.hidden) beatMap(r.run, clock());
+    }, BEAT_MS);
+    return () => window.clearInterval(id);
   }, []);
 
   // Lobby lists: the ranking (boards owned), my place and the published boards.
@@ -180,8 +228,42 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     if (isBlock) fetchBlockTimes(game, 10).then(({ data }) => { if (alive) setTimes(data ?? []); });
     if (mode === 'beat') fetchLogicBoards(game, 40).then(({ data }) => { if (alive) setBoards(data ?? []); });
     if (user) fetchLogicMe(game).then(({ data }) => { if (alive) setMe(data); });
+    if (user) fetchLogicSaved(game).then(({ data }) => {
+      if (!alive) return;
+      // A run whose pause never reached the server is not settled until it is resumed: show this browser's own clock.
+      const kept = readSave(game);
+      setSaved(data && kept?.run === data.run ? { ...data, elapsed: Math.min(data.elapsed, kept.elapsed) } : data ?? null);
+    });
     return () => { alive = false; };
   }, [mode, user, listTick, game, isBlock]);
+
+  /** 이어하기: the saved run back on the board, its clock running again from where it stopped. */
+  const resumeSaved = async () => {
+    if (!saved || resuming) return;
+    setResuming(true); setError(null);
+    // This browser's own clock for the run, if it kept one at its last pause (time away is settled with it).
+    const kept = readSave(game);
+    const { data } = await resumeMap(saved.run, kept?.run === saved.run ? kept.elapsed : undefined);
+    setResuming(false);
+    if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
+    const m: Mode = data.kind === 'beat' ? 'beat' : 'challenge';
+    setMode(m); setFocus(null);
+    const url = new URL(window.location.href); url.searchParams.set('mode', m); url.searchParams.delete('board'); window.history.replaceState(null, '', url);
+    // This browser may hold moves made after the last pause reached the server.
+    const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
+    const r: LogicRun = { run: data.run, board: data.board, seed: data.seed, size: data.size, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
+    runRef.current = r; setRun(r); setSaved(null);
+    begin(buildBoard(game, data.size, data.seed), { steps, elapsed: data.elapsed });
+  };
+  /** Gives up the saved run (the board counts as tried). */
+  const dropSaved = async () => {
+    if (!saved) return;
+    const id = saved.run;
+    setSaved(null);
+    if (readSave(game)?.run === id) dropSave(game);
+    await finishMap(id, null);
+    setListTick((n) => n + 1);
+  };
 
   const startRun = async (kind: 'challenge' | 'beat', id?: string) => {
     setPhaseNow('starting'); setError(null);
@@ -192,7 +274,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       setListTick((n) => n + 1);
       return;
     }
-    runRef.current = data; setRun(data);
+    runRef.current = data; setRun(data); setSaved(null); dropSave(game);
     if (kind === 'beat' && id) {
       setBoards((list) => list?.map((b) => (b.id === id ? { ...b, tried: true } : b)) ?? list);
       setFocus((f) => (f?.id === id ? { ...f, tried: true } : f));
@@ -204,19 +286,21 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const endRun = async (cleared: boolean) => {
     const r = runRef.current;
     if (!r) return;
+    const at = clock(); // the board clock at the clear (or give up): the server settles any time away with it
     runRef.current = null;
     let trace = null;
-    try { trace = traceRef.current?.finish(cleared, awayRef.current.spans) ?? null; } catch { trace = null; } // never in the way of finishing
+    try { trace = traceRef.current?.finish(cleared, pausesRef.current) ?? null; } catch { trace = null; } // never in the way of finishing
     traceRef.current = null;
-    const { data } = await finishMap(r.run, cleared ? stepsRef.current : null, awayRef.current.spans, trace);
-    setResult(data ?? { ok: false, ms: Date.now() - startedRef.current, rank: null, total: null, maps: null });
+    dropSave(game);
+    const { data } = await finishMap(r.run, cleared ? stepsRef.current : null, [], trace, at);
+    setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
     if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
     setListTick((n) => n + 1);
   };
 
   const apply = (changes: [number, number][], gesture: number, undoing = false) => {
     const b = boardRef.current;
-    if (!b || phaseRef.current !== 'play') return;
+    if (!b || phaseRef.current !== 'play' || pausedRef.current !== null) return;
     const prev = marksRef.current;
     const real = changes.filter(([i, v]) => prev[i] !== v);
     if (!real.length) return;
@@ -271,7 +355,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const flagReason: FlagReason | null = !result || result.ok || mode === 'practice' || phase !== 'solved' || !('flagged' in result) ? null
     : result.flagged ? (result.flag === 'away' ? 'away' : result.flag === 'pace' ? 'pace' : 'fast')
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
-  const elapsed = phase === 'play' ? Math.max(0, now - startedAt) : endMs;
+  const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
   useEffect(() => {
     if (!timeUp) return;
@@ -281,8 +365,8 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const signedIn = !!user;
   const playing = phase !== 'lobby' && phase !== 'starting';
   const done = phase === 'solved' || phase === 'gaveUp' || phase === 'failed';
-  // 전체 모드 from the first move of a board; leaving a 기록 도전 run counts as failed, practice loses nothing.
-  useFocusPlay(phase === 'play', phase === 'play' && mode !== 'practice' && !!run ? 'challenge' : false);
+  // 전체 모드 from the first move of a board; leaving loses nothing (a challenge run pauses and can be resumed).
+  useFocusPlay(phase === 'play', false);
   const answerLines = useMemo(() => (board?.kind === 'masyu' && phase === 'gaveUp' ? board.answer.flatMap((v, e) => (v ? [e] : [])) : null), [board, phase]);
 
   const boardView = board && (board.kind === 'masyu'
@@ -345,6 +429,17 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
           {!playing ? (
             <div className="mx-auto max-w-[560px] py-4">
+              {saved && mode !== 'practice' && (
+                <div className="mb-4 rounded-[14px] border border-(--accent)/40 bg-(--accent)/[.08] p-4 text-left" data-testid="logic-saved">
+                  <p className="text-sm font-black">{saved.kind === 'beat' ? t('savedBeat', { name: saved.holder ?? '' }) : t('savedNew')}</p>
+                  <p className="mt-1 font-mono text-xs text-white/55">{t('savedMeta', { time: formatClock(saved.elapsed), n: saved.moves ?? 0 })}{saved.kind === 'beat' && saved.limit_ms ? ` · ${t('savedLeft', { time: formatClock(Math.max(0, saved.limit_ms - saved.elapsed)) })}` : ''}</p>
+                  <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                    <button type="button" disabled={resuming || phase === 'starting'} onClick={resumeSaved} className={`${BTN_ACCENT} py-3 text-sm`}>{resuming ? <Loader2 size={15} className="animate-spin" /> : <Play size={15} />}{t('savedResume')}</button>
+                    <button type="button" disabled={resuming} onClick={dropSaved} className={`${BTN} px-4 py-3`}><Flag size={14} />{t('savedDrop')}</button>
+                  </div>
+                  <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('savedNote')}</p>
+                </div>
+              )}
               {mode === 'challenge' ? (
                 <div className="rounded-[18px] border border-white/10 bg-gradient-to-br from-(--accent)/15 via-white/[0.02] to-transparent p-6 text-center">
                   <p className={KICKER}>NEW MAP · {spec.challengeSize}×{spec.challengeSize}{game === 'blockstack' ? ` · ${t('bs_twoBoards')}` : ''}</p>
@@ -416,10 +511,19 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   </p>
                 </div>
               </div>
-              {awayWarn !== null && <div className="pointer-events-none fixed left-1/2 top-20 z-50 -translate-x-1/2 rounded-full border border-[#ff8f8f]/50 bg-black/85 px-4 py-2 text-xs font-black text-[#ffb3b3] shadow-2xl">{awayWarn >= AWAY_LIMIT ? t('awayVoid') : t('awayWarn', { n: awayWarn, max: AWAY_LIMIT })}</div>}
+              {backNote && phase === 'play' && <div role="status" className="pointer-events-none fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-(--accent)/50 bg-black/85 px-4 py-2 text-xs font-black text-white/90 shadow-2xl"><Play size={12} className="text-(--accent)" />{t('backNote')}</div>}
 
               {game === 'magicswap' && mode === 'practice' && phase === 'play' && <MagicReplayTip />}
-              <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>{boardView}</div>
+              <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>
+                {pausedAt !== null && phase === 'play' ? (
+                  // Paused: the board is not on the page at all until the player is back.
+                  <div data-testid="logic-paused" className="mx-auto flex aspect-square w-full max-w-[560px] flex-col items-center justify-center gap-3 rounded-[18px] border border-white/10 bg-black/60 p-6 text-center">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-(--accent)/15 text-(--accent)"><Pause size={22} /></span>
+                    <p className="text-lg font-black">{t('pausedTitle')}</p>
+                    <p className="break-keep text-xs leading-5 text-white/55">{t('pausedDesc')}</p>
+                  </div>
+                ) : boardView}
+              </div>
 
               {phase === 'play' ? (
                 <div className="mx-auto mt-3 max-w-[560px] space-y-2">

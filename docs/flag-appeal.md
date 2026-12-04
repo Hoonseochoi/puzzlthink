@@ -26,7 +26,7 @@ at: 2026-11-29 14:03:12 KST  ← when the result came back
 
 `reason`:
 - `fast`: faster than the floor (logic games: `logic_floor_ms`; 명제 바둑: under 4 s for a puzzle or 15 s in all).
-- `away`: left the board for 2 s or more, 3 or more times, under 20 minutes. Not for 슬리더링크 since 11/29: leaving pauses its run (slither_pause / slither_resume), so an older 슬리더링크 `left_board` run that replays clean can be restored.
+- `away`: left the board for 2 s or more, 3 or more times, under 20 minutes. Not for 슬리더링크 since 11/29: leaving pauses its run (slither_pause / slither_resume), so an older 슬리더링크 `left_board` run that replays clean can be restored. Not for the logic map challenges since 12/04 either (logic_pause / logic_resume): an older `away` run that replays clean can be restored the same way. A logic `pace` flag can now also come from coming back after a pause and entering most of the board at once (`signals.srv.rush`).
 - `board`: the server's replay of the moves didn't reach the answer, although the browser showed a solve inside the
   time limit. This is the reason behind this week's color-link alternate solutions and records that changed mid-run.
 

@@ -55,8 +55,10 @@ const cvOf = (xs: number[]) => {
 /**
  * Starts recording one run (call when the board appears; `stop` removes the listeners). `board`: a logic-challenge
  * board, or another game's { kind, answer? } (명제 바둑 keeps its answers on the server, so its `wrong` is null).
+ * `startedAt`: when the run started (Date.now()), or a function giving the run's own clock in ms (a game that pauses its
+ * clock while the player is away, so step times leave the pauses out as its moves do).
  */
-export function startLogicTrace(board: LogicBoard | { kind: string; answer?: number[] | null }, startedAt: number) {
+export function startLogicTrace(board: LogicBoard | { kind: string; answer?: number[] | null }, startedAt: number | (() => number)) {
   // 마방진 스왑 has many magic squares, so a move cannot be called wrong; 비나이로 answers keep both colours.
   const answer = board.kind === 'magicswap' ? null : board.answer ?? null;
   // 블록쌓기 marks are colours 0–9: compared as they are, like 비나이로's two colours.
@@ -115,7 +117,7 @@ export function startLogicTrace(board: LogicBoard | { kind: string; answer?: num
   const input = (real: [number, number][], gesture: number, kind: 'play' | 'undo' | 'wipe') => {
     if (!live || !real.length) return;
     const now = Date.now();
-    const t = now - startedAt;
+    const t = typeof startedAt === 'function' ? startedAt() : now - startedAt;
     const drag = kind === 'play' && gesture >= 0 && gesture === lastGesture;
     lastGesture = kind === 'play' ? gesture : null;
     total++;
@@ -141,7 +143,7 @@ export function startLogicTrace(board: LogicBoard | { kind: string; answer?: num
     }
   };
 
-  /** Ends the recording and returns the payload. `away`: [from, to] ms spans the game already keeps. */
+  /** Ends the recording and returns the payload. `away`: [from, to] ms spans the game kept of the player's time away (pauses). */
   const finish = (cleared: boolean, away: [number, number][]): LogicTrace => {
     stop();
     const gaps = starts.slice(1).map((s, k) => s - starts[k]);

@@ -19,7 +19,7 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, seg } 
 import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { ResultSupportCard } from '@/components/SupportLink';
 import { SLITHER_SIZES, type Mark, type SlitherSize, type Puzzle, formatClock, generatePuzzle, hintEdges, isSolved, loopOrder, newSeed } from '@/lib/slitherlink';
-import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew, watchToken } from '@/lib/slitherChallenge';
+import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew, watchToken, beatRun, BEAT_MS } from '@/lib/slitherChallenge';
 import { reportGame } from '@/lib/stats';
 import SlitherHistory from './SlitherHistory';
 import ClearRate from '../ClearRate';
@@ -172,16 +172,17 @@ export default function SlitherGame() {
     pausedRef.current = at; setPausedAt(at);
     keepLocal();
     const r = runRef.current;
-    if (r) pauseSent.current = pauseRun(r.run, toReplay(stepsRef.current));
+    if (r) pauseSent.current = pauseRun(r.run, toReplay(stepsRef.current), true, at - startRef.current);
   };
   /** Back on the board: the clock carries on from where it stopped. */
   const unpause = () => {
     const since = pausedRef.current;
     if (since === null) return;
+    const boardClock = since - startRef.current; // stopped since the pause; the server settles time away with it
     pausedRef.current = null; setPausedAt(null);
     startRef.current += clockNow() - since; setStartedAt(startRef.current);
     const r = runRef.current;
-    if (r && phaseRef.current === 'play') (pauseSent.current ?? Promise.resolve()).then(() => resumeRun(r.run)).then(({ error: err }) => { if (err?.includes('not_found') && runRef.current === r) { runRef.current = null; setRun(null); setPhaseNow('lobby'); setPuzzle(null); dropSave('run'); setListTick((n) => n + 1); } });
+    if (r && phaseRef.current === 'play') (pauseSent.current ?? Promise.resolve()).then(() => resumeRun(r.run, boardClock)).then(({ error: err }) => { if (err?.includes('not_found') && runRef.current === r) { runRef.current = null; setRun(null); setPhaseNow('lobby'); setPuzzle(null); dropSave('run'); setListTick((n) => n + 1); } });
   };
 
   const startPractice = (s: SlitherSize) => {
@@ -241,6 +242,15 @@ export default function SlitherGame() {
     window.addEventListener('pagehide', pause);
     return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', pause); pause(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- handlers read refs only
+  // Heartbeat while a challenge board is on screen: the server counts the time between beats as board time, and only a
+  // silence (the page hidden, asleep or closed) can be settled as time away (slither_contact).
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const r = runRef.current;
+      if (r && phaseRef.current === 'play' && pausedRef.current === null && !document.hidden) beatRun(r.run, clockNow() - startRef.current);
+    }, BEAT_MS);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Lobby lists: the time ranking and the published boards.
   useEffect(() => {
@@ -250,7 +260,12 @@ export default function SlitherGame() {
     if (mode === 'beat') fetchBoards(40).then(({ data }) => { if (alive) setBoards(data ?? []); });
     if (user) fetchMe().then(({ data }) => { if (alive) setMe(data?.[0] ?? null); });
     if (user) fetchRivals(5).then(({ data }) => { if (alive) setRivals(data ?? []); });
-    if (user) fetchSaved().then(({ data }) => { if (alive) setSaved(data ?? null); });
+    if (user) fetchSaved().then(({ data }) => {
+      if (!alive) return;
+      // A run whose pause never reached the server is not settled until it is resumed: show this browser's own clock.
+      const kept = readSave('run');
+      setSaved(data && kept?.run === data.run ? { ...data, elapsed: Math.min(data.elapsed, kept.elapsed) } : data ?? null);
+    });
     return () => { alive = false; };
   }, [mode, user, listTick]);
 
@@ -258,14 +273,14 @@ export default function SlitherGame() {
   const resumeSaved = async () => {
     if (!saved || resuming) return;
     setResuming(true); setError(null);
-    const { data } = await resumeRun(saved.run);
+    const kept = readSave('run'); // this browser's own clock for the run, if it kept one at its last pause
+    const { data } = await resumeRun(saved.run, kept?.run === saved.run ? kept.elapsed : undefined);
     setResuming(false);
     if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
     const m: Mode = data.kind === 'beat' ? 'beat' : 'challenge';
     setMode(m); modeRef.current = m;
     const url = new URL(window.location.href); url.searchParams.set('mode', m); window.history.replaceState(null, '', url);
     // This browser may hold moves made after the last pause reached the server.
-    const kept = readSave('run');
     const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
     const r: SlitherRun = { run: data.run, challenge: data.challenge, seed: data.seed, dots: data.dots, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
     runRef.current = r; setRun(r); setSaved(null); setFocus(null);
@@ -299,8 +314,9 @@ export default function SlitherGame() {
   const endRun = async (cleared: boolean) => {
     const r = runRef.current;
     if (!r) return;
+    const at = Date.now() - startRef.current; // the board clock at the clear: the server settles any time away with it
     const { data } = cleared
-      ? await finishCleared(r.run, toReplay(stepsRef.current))
+      ? await finishCleared(r.run, toReplay(stepsRef.current), at)
       : await finishRun(r.run, false, hintsRef.current);
     runRef.current = null;
     dropSave('run');
