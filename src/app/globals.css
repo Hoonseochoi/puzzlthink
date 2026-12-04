@@ -396,3 +396,24 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes pc-flicker { 0%, 100% { opacity: .55; } 45% { opacity: .75; } 48% { opacity: .4; } 52% { opacity: .72; } }
 .pc-flicker { animation: pc-flicker 5s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .pc-tape, .pc-kenburns, .pc-flicker { animation: none; } }
+
+/* 미스터리 사인: the neon sign (MysterySignMark) and the hint / answer effects */
+@keyframes msn-flicker { 0%, 100% { opacity: 1; } 3% { opacity: .35; } 4% { opacity: 1; } 6% { opacity: .55; } 7% { opacity: 1; } 61% { opacity: 1; } 62% { opacity: .4; } 63.5% { opacity: 1; } }
+@keyframes msn-zap { 0% { opacity: .15; } 10% { opacity: 1; filter: brightness(2.2); } 22% { opacity: .35; } 34% { opacity: 1; filter: brightness(1.6); } 100% { opacity: 1; filter: none; } }
+@keyframes msn-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes msn-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-9px); } 55% { transform: translateY(0); } 72% { transform: translateY(-3px); } }
+@keyframes msn-shake { 0%, 100% { transform: none; } 15% { transform: translateX(-6px) rotate(-2deg); } 35% { transform: translateX(5px) rotate(2deg); } 55% { transform: translateX(-4px); } 75% { transform: translateX(2px); } }
+@keyframes msn-row-in { 0% { opacity: 0; transform: translateY(-12px) scale(.97); filter: brightness(2.4); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes msn-neon-on { 0% { opacity: 0; } 8% { opacity: 1; } 14% { opacity: .2; } 22% { opacity: 1; } 30% { opacity: .5; } 40%, 100% { opacity: 1; } }
+@keyframes msn-stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-10deg); } 40% { opacity: 1; transform: scale(.94) rotate(-4deg); } 60% { transform: scale(1.05) rotate(-4deg); } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+@keyframes msn-buzz-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 90, 110, .55), 0 9px 0 #6d0f1f, 0 14px 30px rgba(0, 0, 0, .5); } 50% { box-shadow: 0 0 0 16px rgba(255, 90, 110, 0), 0 9px 0 #6d0f1f, 0 14px 30px rgba(0, 0, 0, .5); } }
+@keyframes msn-pip-out { 0% { transform: scale(1); filter: brightness(2); } 45% { transform: scale(1.7); } 100% { transform: scale(1); filter: none; } }
+@keyframes msn-spark { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+@keyframes msn-ring { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes msn-banner { 0% { opacity: 0; transform: translateY(-14px) scale(.96); } 18% { opacity: 1; transform: none; } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6px); } }
+.msn-mark .msn-mark__tube { animation: msn-flicker 7s linear infinite; }
+.msn-mark .msn-mark__eyes { transform-box: fill-box; transform-origin: center; animation: msn-blink 4.6s ease-in-out infinite; }
+.msn-mark--zap .msn-mark__tube { animation: msn-zap .75s ease-out both; }
+.msn-mark--right .msn-mark__stone { transform-box: fill-box; transform-origin: bottom; animation: msn-hop .9s ease-out both; }
+.msn-mark--wrong { animation: msn-shake .45s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .msn-mark, .msn-mark *, .msn-anim, .msn-anim * { animation: none !important; } }

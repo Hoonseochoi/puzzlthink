@@ -391,6 +391,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
+  // 미스터리 사인: a neon question mark tube across the stone, its dot a 네모 stone with two slanted eyes.
+  mystery_sign: {
+    body: ['#ffc6f1', '#ff5bd6', '#5a0a48'], metal: 'platinum', gem: '#62f3ff', glow: '#ff7ade',
+    pat: () => <><path d="M38 50 C38 37 45 31 51.5 31 C59.5 31 65 37 65 44.5 C65 52 59 55 55 58 C52 60 51 62.5 51 67 V70" fill="none" stroke="#2a0522" strokeWidth="9" strokeLinecap="round" /><path d="M38 50 C38 37 45 31 51.5 31 C59.5 31 65 37 65 44.5 C65 52 59 55 55 58 C52 60 51 62.5 51 67 V70" fill="none" stroke="#ffe3f8" strokeWidth="4.4" strokeLinecap="round" /><rect x="41.5" y="75" width="19" height="16" rx="4.6" fill="#1a0f24" stroke="#62f3ff" strokeWidth="2" /><rect x="47" y="79.4" width="2.8" height="5.8" rx="1.4" fill={W} transform="rotate(-18 48.4 82.3)" /><rect x="53.4" y="78.6" width="2.7" height="5.6" rx="1.35" fill={W} transform="rotate(-18 54.75 81.4)" /></>,
+  },
   // Choice hold'em: two cards on the felt, one face up (a stone pip), one face down (the split-stone back).
   choice_holdem: {
     body: ['#c8fff0', '#4fe3c1', '#0b5a47'], metal: 'platinum', gem: '#4fe3c1', glow: '#5ff0cf',

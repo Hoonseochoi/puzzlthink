@@ -25,6 +25,21 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  mystery_sign: {
+    name: { ko: '미스터리 사인', en: 'Mystery Sign' },
+    items: [
+      {
+        date: '12/05', icon: Sparkles,
+        ko: { title: '새 게임: 미스터리 사인', desc: '54 ✦ 76 = ? 가운데 기호의 숨은 규칙을 수를 넣어 보며 찾아요. 수 부르기 30번으로 몇 문제를 맞히는지 겨루는 챌린지(랭킹)와 2~6명 버저 대결이 있어요.' },
+        en: { title: 'New game: Mystery Sign', desc: 'Feed numbers to the sign in 54 ✦ 76 = ? and crack its hidden rule. A ranked challenge (how many can you solve with 30 calls) and 2–6 player buzzer matches.' },
+      },
+      {
+        date: '12/05', icon: Users,
+        ko: { title: '친구 방 · 오픈 대전 (2~6명)', desc: '짝끼리 수를 하나씩 내 힌트를 받고 버저로 답해요. 맞히면 +1, 틀리면 −1. DOUBLE · SECRET · 무감점 아이템은 게임마다 한 번씩 써요. 규칙과 정답은 서버만 알아요.' },
+        en: { title: 'Friend rooms and open matches (2–6)', desc: 'Pairs give a number each for a hint, then everyone buzzes to answer: right +1, wrong −1. DOUBLE, SECRET and NO PENALTY once each per game. Only the server knows the rules and answers.' },
+      },
+    ],
+  },
   choice_holdem: {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [

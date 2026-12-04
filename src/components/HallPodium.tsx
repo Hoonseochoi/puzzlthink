@@ -31,6 +31,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'hexagon', boards: ['hexagon'], kind: 'score' },
   { game: 'equation_signal', boards: ['eqsignal'], kind: 'score' },
   { game: 'equation_tower', boards: ['eqtower'], kind: 'score' },
+  { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
   { game: 'hidden_word_plus', boards: ['hidden_word_plus'], kind: 'score' },
   { game: 'hidden_word', boards: ['hidden_word'], kind: 'score' },

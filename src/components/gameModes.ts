@@ -48,6 +48,7 @@ import { prepareTimeAuctionRoom, useTimeAuctionRoom } from '@/hooks/useTimeAucti
 import { prepareMineOblivionRoom, useMineOblivionRoom } from '@/hooks/useMineOblivionRoom';
 import { prepareChoiceHoldemRoom, useChoiceHoldemRoom } from '@/hooks/useChoiceHoldemRoom';
 import { prepareGoldSilverBronzeRoom, useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
+import { prepareMysterySignRoom, useMysterySignRoom } from '@/hooks/useMysterySignRoom';
 
 /** One way to start against the AI (or alone). `label` is a GameGate message key; `query` goes on the URL. */
 export type PlayOption = { label: string; query?: string };
@@ -129,6 +130,12 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     path: '/gold-silver-bronze',
     ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
     rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
+  },
+  // 미스터리 사인: the challenge runs on the server (msn_*, src/lib/mysterySign.ts); rooms of 2–6 friends get their
+  // problems and hints from the server too (src/lib/mysterySignRoom.ts), so no AI seats.
+  mysterySign: {
+    path: '/mystery-sign', solo: true, ai: [{ label: 'msnChallenge', query: 'mode=challenge' }],
+    rooms: [{ label: 'msnRoom', create: prepareMysterySignRoom, openMin: 2, play: 'mode=challenge', fillAi: false }], useRoom: useMysterySignRoom,
   },
   // 초이스 홀덤: the AI match is 1:1 (7 regulars: 어려움 5, 중간 2); friend and open rooms seat 2–4 people, the cards on the
   // server (src/lib/choiceHoldemRoom.ts).

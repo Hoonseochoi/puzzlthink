@@ -127,7 +127,7 @@ export const numberJanggi = g4Game({ slug: 'number-janggi', kind: 'final', ep: 1
   ],
 });
 
-export const mysterySign = g4Game({ slug: 'mystery-sign', kind: 'final', ep: 12, when: { ko: '결승 2회전', en: 'Final, game 2' }, related: ['equationTower', 'equationSignal', 'hexagon'], check: 'one', extra: [wiki4] }, {
+export const mysterySign = g4Game({ slug: 'mystery-sign', kind: 'final', ep: 12, when: { ko: '결승 2회전', en: 'Final, game 2' }, related: ['equationSignal', 'equationTower', 'hexagon'], check: 'one', extra: [wiki4], site: { id: 'mysterySign', name: { ko: '미스터리 사인', en: 'Mystery Sign' }, file: 'src/lib/mysterySign.ts' } }, {
   note: '영문 위키백과에는 게임 이름과 결승 순서만 적혀 있어요. 방송에 나온 문제와 정답은 이 페이지에 옮기지 않았어요.',
   meta: {
     title: '미스터리 사인 규칙 — 더 지니어스 그랜드 파이널 결승 2회전, 숨은 연산 규칙을 찾아라',
