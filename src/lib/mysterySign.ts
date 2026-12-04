@@ -2,12 +2,13 @@
 // supabase/migrations/20271220000000_mystery_sign.sql). The rule set itself is private and is not in this repository:
 // until it is installed, msn_ready() is false and the page says the game is being prepared.
 //
-// Challenge: a run of 30 calls. A call gives one hint (the player's number in front or behind, a random 1–99 on the
-// other side); a wrong answer or a skip costs a call too. Score = problems solved (ties: fewer wrong answers, then time).
+// Challenge: a run of 50 calls. A call gives one hint (the player's number in front or behind, a random 1–99 on the
+// other side); a wrong answer or a skip costs a call too. Score = problems solved (ties: fewer wrong answers, then who
+// finished first). No time limit: a run waits on the server, and a signed-in player's run carries over to any device.
 // Rooms (src/lib/mysterySignRoom.ts) get their problems and hints from msn_match_*.
 import { getSupabase } from './supabase';
 
-export const MSN_CALLS = 30;
+export const MSN_CALLS = 50;
 export const MSN_MAX_NUMBER = 999_999;
 /** The random partner number in the challenge is 1..99. */
 export const MSN_PARTNER_MAX = 99;
@@ -25,7 +26,7 @@ export type MsnLast = { t: 'hint'; x: number; y: number; c: string } | { t: 'rig
 export type MsnRun = {
   id: string; over: boolean; calls: number; maxCalls: number; solved: number; wrong: number; skipped: number; no: number;
   startedAt: number; endedAt: number | null; cur: MsnCurrent | null; done: MsnDone[]; last: MsnLast; recorded: boolean;
-  error?: string;
+  error?: string; resumed?: boolean;
 };
 
 type Rpc<T> = { data: T | null; error: string | null };
@@ -67,6 +68,11 @@ const settle = (res: Rpc<MsnRun>): MsnRun | { error: string } => {
   return res.data;
 };
 
+/** The signed-in player's run in progress, on any device (null: none, or signed out). */
+export async function msnCurrent(): Promise<MsnRun | null> {
+  const { data } = await rpc<MsnRun | null>('msn_current');
+  return data && data.id ? data : null;
+}
 export const msnStart = async () => settle(await rpc<MsnRun>('msn_start', { p_key: browserKey() }));
 export const msnView = async (run: string) => settle(await rpc<MsnRun>('msn_view', { p_run: run, p_key: browserKey() }));
 export const msnCall = async (run: string, n: number, front: boolean) =>
@@ -93,3 +99,20 @@ export const validNumber = (text: string) => /^[1-9][0-9]{0,5}$/.test(text);
 export const validAnswer = (text: string) => /^[0-9]{1,24}$/.test(text);
 /** Whether x ★ y would be the problem itself (both of its numbers in one hint), which the rules forbid. */
 export const isProblemItself = (p: Pick<MsnProblem, 'a' | 'b'>, x: number, y: number) => (x === p.a && y === p.b) || (x === p.b && y === p.a);
+
+// ---------------------------------------------------------------- 랭커들의 풀이
+export type MsnTopProblem = { no: number; a: number; b: number; level: MsnLevel; answer: string; solved: boolean; open: boolean; hints: number; wrongs: number };
+export type MsnTopRun = { rank: number; run: string; score: number; wrong: number; at: number; nickname: string | null; problems: MsnTopProblem[] };
+export type MsnEvent = { seq: number; at: number; no: number; t: 'call' | 'right' | 'wrong' | 'skip' | 'end'; x: number | null; y: number | null; me: 'x' | 'y' | null; c: string | null; guess: string | null };
+export type MsnReplay = { run: string; rank: number; score: number; wrong: number; nickname: string | null; problems: Omit<MsnTopProblem, 'hints' | 'wrongs'>[]; events: MsnEvent[] };
+
+/** The top three runs of the challenge board with a per-puzzle summary (open to everyone, no rules). */
+export async function msnTopRuns(): Promise<MsnTopRun[] | null> {
+  const { data, error } = await rpc<MsnTopRun[]>('msn_top_runs', { p_limit: 3 });
+  return error ? null : data ?? [];
+}
+/** One top-three run, step by step (null: not a current top-three run). */
+export async function msnReplay(run: string): Promise<MsnReplay | null> {
+  const { data } = await rpc<MsnReplay | null>('msn_replay', { p_run: run });
+  return data && Array.isArray(data.events) ? data : null;
+}

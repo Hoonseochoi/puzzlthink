@@ -35,13 +35,13 @@ begin
   -- ---- signed-out run
   v := public.msn_start(key);
   run := (v ->> 'id')::uuid;
-  perform pg_temp.check('start: 30 calls, problem 1', (v ->> 'calls')::int = 30 and (v ->> 'no')::int = 1 and v -> 'cur' ? 'a');
+  perform pg_temp.check('start: 50 calls, problem 1', (v ->> 'calls')::int = 50 and (v ->> 'no')::int = 1 and v -> 'cur' ? 'a');
   perform pg_temp.check('view hides the rule and the answer', not (v -> 'cur' ? 'rule') and not (v -> 'cur' ? 'answer') and position('stand' in v::text) = 0);
   perform pg_temp.check('first problem is easy', (v -> 'cur' ->> 'level')::int = 1);
   perform pg_temp.check('another browser cannot act on it', public.msn_view(run, gen_random_uuid()) ->> 'error' = 'missing');
 
   v := public.msn_call(run, 7, true, key);
-  perform pg_temp.check('call: one hint, 29 calls', (v ->> 'calls')::int = 29 and jsonb_array_length(v -> 'cur' -> 'hints') = 1);
+  perform pg_temp.check('call: one hint, 49 calls', (v ->> 'calls')::int = 49 and jsonb_array_length(v -> 'cur' -> 'hints') = 1);
   perform pg_temp.check('call: my number in front', (v -> 'cur' -> 'hints' -> 0 ->> 'x')::int = 7 and v -> 'cur' -> 'hints' -> 0 ->> 'me' = 'x');
   perform pg_temp.check('call: partner 1..99', (v -> 'cur' -> 'hints' -> 0 ->> 'y')::int between 1 and 99);
   v := public.msn_call(run, 5, false, key);
@@ -52,14 +52,14 @@ begin
   -- the server-side answer, to drive the trial
   select (state -> 'cur' ->> 'answer'), (state -> 'cur' ->> 'rule') into ans, rule from public.msn_runs where id = run;
   v := public.msn_guess(run, '999999999', key);
-  perform pg_temp.check('wrong: costs a call', (v ->> 'calls')::int = 27 and (v ->> 'wrong')::int = 1 and v -> 'last' ->> 't' = 'wrong');
+  perform pg_temp.check('wrong: costs a call', (v ->> 'calls')::int = 47 and (v ->> 'wrong')::int = 1 and v -> 'last' ->> 't' = 'wrong');
   perform pg_temp.check('invalid answer refused', public.msn_guess(run, '12a', key) ->> 'error' = 'invalid');
   v := public.msn_guess(run, '000' || ans, key);
   perform pg_temp.check('right (leading zeros ignored): next problem', (v ->> 'solved')::int = 1 and (v ->> 'no')::int = 2 and v -> 'last' ->> 't' = 'right');
   perform pg_temp.check('solved problem shows its answer, not its rule', v -> 'done' -> 0 ->> 'answer' = ans and not (v -> 'done' -> 0 ? 'rule'));
   perform pg_temp.check('no rule id anywhere in the view', position('stand' in v::text) = 0);
   v := public.msn_skip(run, key);
-  perform pg_temp.check('skip: a call, next problem, answer shown', (v ->> 'calls')::int = 26 and (v ->> 'skipped')::int = 1 and (v ->> 'no')::int = 3 and v -> 'last' ? 'answer');
+  perform pg_temp.check('skip: a call, next problem, answer shown', (v ->> 'calls')::int = 46 and (v ->> 'skipped')::int = 1 and (v ->> 'no')::int = 3 and v -> 'last' ? 'answer');
   -- the hint may not be the problem itself
   select (state -> 'cur' ->> 'a')::bigint, (state -> 'cur' ->> 'b')::bigint into a, b from public.msn_runs where id = run;
   for k in 1..20 loop
@@ -74,10 +74,21 @@ begin
   perform pg_temp.check('signed out: nothing recorded', not exists (select 1 from public.game_results where id = run));
   perform pg_temp.check('over: no more calls', public.msn_call(run, 3, true, key) ->> 'error' = 'over');
 
-  -- ---- signed-in run, finished early
+  perform pg_temp.check('every step is logged (calls, answers, skips, end)', (select count(*) from public.msn_events e where e.run_id = run) = 48 + 2 + 1 + 1 + 1);
+  perform pg_temp.check('the log keeps sides and hints, times only go up', (select bool_and(e.at_ms >= 0) from public.msn_events e where e.run_id = run)
+    and exists (select 1 from public.msn_events e where e.run_id = run and e.t = 'call' and e.me = 'y' and e.y = 5 and e.c is not null)
+    and exists (select 1 from public.msn_events e where e.run_id = run and e.t = 'wrong' and e.guess = '999999999')
+    and exists (select 1 from public.msn_events e where e.run_id = run and e.t = 'end'));
+  perform pg_temp.check('a signed-out run is not a replay', public.msn_replay(run) is null);
+
+  -- ---- signed-in run, carried over, finished early
   perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
   v := public.msn_start(null);
   run := (v ->> 'id')::uuid;
+  perform pg_temp.check('no time limit: an old run still plays', true);
+  update public.msn_runs set created_at = now() - interval '3 days' where id = run;
+  perform pg_temp.check('the run in progress comes back on any device', (public.msn_start(null) ->> 'id')::uuid = run
+    and (public.msn_start(null) ->> 'resumed')::boolean and (public.msn_current() ->> 'id')::uuid = run and public.msn_view(run, null) ->> 'error' is null);
   for k in 1..3 loop
     select state -> 'cur' ->> 'answer' into ans from public.msn_runs where id = run;
     v := public.msn_call(run, 11, true, null);
@@ -90,6 +101,16 @@ begin
   perform pg_temp.check('result row', exists (select 1 from public.game_results r where r.id = run and r.game = 'mystery_sign' and r.mode = 'solo'
     and r.detail ->> 'mode' = 'challenge' and (r.detail ->> 'score')::int = 3 and (r.detail ->> 'wrong')::int = 1));
   perform pg_temp.check('ranking board', exists (select 1 from public.challenge_rows('mystery_sign') c where c.user_id = '00000000-0000-0000-0000-0000000000a1' and c.score = 3 and c.rnk = 1));
+  perform pg_temp.check('nothing in progress after finishing', public.msn_current() is null);
+  perform pg_temp.check('ranking ties: sub is the wrong answers', (select sub from public.challenge_rows('mystery_sign') c where c.user_id = '00000000-0000-0000-0000-0000000000a1') = 1);
+  -- 랭커들의 풀이
+  perform pg_temp.check('top runs: rank 1 with a per-puzzle summary, no rules', (public.msn_top_runs() -> 0 ->> 'rank')::int = 1
+    and (public.msn_top_runs() -> 0 ->> 'run')::uuid = run and (public.msn_top_runs() -> 0 -> 'problems' -> 0 ->> 'hints')::int = 1
+    and (public.msn_top_runs() -> 0 -> 'problems' -> 3 ->> 'wrongs')::int = 1 and position('stand' in public.msn_top_runs()::text) = 0);
+  perform pg_temp.check('replay: puzzles with answers and timed steps, no rules', jsonb_array_length(public.msn_replay(run) -> 'events') = 3 * 2 + 1 + 1
+    and public.msn_replay(run) -> 'problems' -> 0 ? 'answer' and position('stand' in public.msn_replay(run)::text) = 0
+    and public.msn_replay(run) -> 'events' -> 0 ->> 't' = 'call' and public.msn_replay(run) -> 'events' -> 0 ? 'at');
+  perform pg_temp.check('replay: nothing for a run outside the top 3', public.msn_replay(gen_random_uuid()) is null);
   perform pg_temp.check('finish twice records once', (public.msn_finish(run, null) ->> 'over')::boolean and (select count(*) from public.game_results where id = run) = 1);
   -- a hand-made result (not a server run) does not rank
   insert into public.game_results (id, user_id, game, mode, result, detail)
@@ -124,6 +145,37 @@ begin
   perform pg_temp.check('checks list: seats and hint counts, no answers', jsonb_array_length(public.msn_match_checks(run, 0)) = 2
     and public.msn_match_checks(run, 0) -> 1 ->> 'seat' = '2' and (public.msn_match_checks(run, 0) -> 1 ->> 'ok')::boolean and position('guess' in public.msn_match_checks(run, 0)::text) = 0);
 
+  -- ---- comments under 랭커들의 풀이
+  insert into auth.users (id) values ('00000000-0000-0000-0000-0000000000b2'), ('00000000-0000-0000-0000-0000000000b3'), ('00000000-0000-0000-0000-0000000000b4');
+  insert into public.profiles (id, nickname) values ('00000000-0000-0000-0000-0000000000b2', 'b2'), ('00000000-0000-0000-0000-0000000000b3', 'b3'), ('00000000-0000-0000-0000-0000000000b4', 'b4') on conflict do nothing;
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform pg_temp.check('signed out: cannot comment', public.msn_comment_post('hi') ->> 'reason' = 'login');
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+  v := public.msn_comment_post('  첫  번째 풀이 잘 봤어요  ');
+  perform pg_temp.check('member posts (spaces tidied)', (v ->> 'ok')::boolean and (select body from public.msn_comments where id = (v ->> 'id')::bigint) = '첫 번째 풀이 잘 봤어요');
+  k := (v ->> 'id')::int;
+  perform pg_temp.check('empty and too long refused', public.msn_comment_post('   ') ->> 'reason' = 'empty' and public.msn_comment_post(repeat('가', 501)) ->> 'reason' = 'long');
+  perform pg_temp.check('posting again at once is too fast', public.msn_comment_post('두 번째') ->> 'reason' = 'fast');
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform pg_temp.check('anyone reads', (public.msn_comment_list() ->> 'count')::int = 1 and not (public.msn_comment_list() -> 'items' -> 0 ->> 'mine')::boolean);
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+  perform pg_temp.check('someone else cannot delete it', public.msn_comment_delete(k) ->> 'reason' = 'forbidden');
+  perform pg_temp.check('report 1', (public.msn_comment_report(k) ->> 'ok')::boolean);
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3', true);
+  perform public.msn_comment_report(k);
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b4', true);
+  perform pg_temp.check('3 reporters hide it', (public.msn_comment_report(k) ->> 'hidden')::boolean);
+  perform pg_temp.check('a hidden comment is not listed', (public.msn_comment_list() ->> 'count')::int = 0);
+  insert into public.lounge_staff (user_id) values ('00000000-0000-0000-0000-0000000000b4') on conflict do nothing;
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b3', true);
+  v := public.msn_comment_post('운영자가 지울 댓글');
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b4', true);
+  perform pg_temp.check('staff delete any comment', (public.msn_comment_delete((v ->> 'id')::bigint) ->> 'ok')::boolean);
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b2', true);
+  v := public.msn_comment_post('내 댓글');
+  perform pg_temp.check('own comment: delete', (public.msn_comment_delete((v ->> 'id')::bigint) ->> 'ok')::boolean);
+  perform set_config('request.jwt.claim.sub', '', true);
+
   -- ---- shared lists
   perform pg_temp.check('count_play accepts the game', position('''mystery_sign''' in pg_get_functiondef('public.count_play(text, text)'::regprocedure)) > 0);
   perform pg_temp.check('crowns know the board', position('when ''mystery_sign'' then ''mystery_sign''' in pg_get_functiondef('public.refresh_game_crowns()'::regprocedure)) > 0);
@@ -132,6 +184,17 @@ begin
   perform public.refresh_game_crowns();
   perform pg_temp.check('crown to #1', exists (select 1 from public.game_crowns where game = 'mystery_sign' and user_id = '00000000-0000-0000-0000-0000000000a1'));
   perform public.rank_snapshot_ensure();
+  -- ---- leaving the site takes the runs, logs and comments along
+  perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
+  v := public.msn_start(null);
+  run := (v ->> 'id')::uuid;
+  perform public.msn_call(run, 3, true, null);
+  perform public.delete_account_data('00000000-0000-0000-0000-0000000000a1');
+  perform pg_temp.check('account deletion: runs, logs and comments gone',
+    not exists (select 1 from public.msn_runs where user_id = '00000000-0000-0000-0000-0000000000a1')
+    and not exists (select 1 from public.msn_events e where e.run_id = run)
+    and not exists (select 1 from public.game_results r where r.user_id = '00000000-0000-0000-0000-0000000000a1')
+    and not exists (select 1 from public.msn_comments where user_id = '00000000-0000-0000-0000-0000000000a1'));
 end $$;
 
 -- grants: the RPCs are callable, the tables and helpers are not
@@ -140,6 +203,10 @@ select pg_temp.check('anon cannot read matches', not has_table_privilege('anon',
 select pg_temp.check('anon can start', has_function_privilege('anon', 'public.msn_start(uuid)', 'execute'));
 select pg_temp.check('anon cannot pick', not has_function_privilege('anon', 'public.msn_pick(int, jsonb)', 'execute'));
 select pg_temp.check('anon cannot end', not has_function_privilege('anon', 'public.msn_end(public.msn_runs)', 'execute'));
+select pg_temp.check('anon reads top runs, replays and comments', has_function_privilege('anon', 'public.msn_top_runs(int)', 'execute')
+  and has_function_privilege('anon', 'public.msn_replay(uuid)', 'execute') and has_function_privilege('anon', 'public.msn_comment_list(int, bigint)', 'execute'));
+select pg_temp.check('anon cannot post comments', not has_function_privilege('anon', 'public.msn_comment_post(text)', 'execute'));
+select pg_temp.check('anon cannot read the log', not has_table_privilege('anon', 'public.msn_events', 'select'));
 
 select ok, name from t_out;
 select count(*) filter (where ok) || ' / ' || count(*) || ' checks passed' as summary from t_out;

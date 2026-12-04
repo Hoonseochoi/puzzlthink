@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { ArrowLeftRight, Check, ChevronDown, Flag, Loader2, Megaphone, RotateCcw, SkipForward, Target, Trophy, WifiOff, X } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, Flag, GraduationCap, Loader2, Megaphone, RotateCcw, SkipForward, Target, Trophy, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -12,10 +12,11 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE } from 
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { useAuth } from '@/components/AuthProvider';
 import {
-  MSN_CALLS, type MsnDone, type MsnRun, forgetRun, msnCall, msnFinish, msnGuess, msnReady, msnSkip, msnStart, msnView, savedRunId, validAnswer, validNumber,
+  MSN_CALLS, type MsnDone, type MsnRun, forgetRun, msnCall, msnFinish, msnGuess, msnReady, msnCurrent, msnSkip, msnStart, msnView, savedRunId, validAnswer, validNumber,
 } from '@/lib/mysterySign';
 import MysterySignMark, { type MarkMood } from './MysterySignMark';
-import { CallGauge, HintList, type HintRow, LevelPips, NumberPad, ProblemCard, Sparks, Stamp, clock, useDigitKeys } from './MsnParts';
+import MsnPracticeTutorial, { TUTORIAL_SEEN_KEY } from './MsnPracticeTutorial';
+import { CallGauge, HintList, type HintRow, LevelPips, NumberPad, ProblemCard, Sparks, Stamp, useDigitKeys } from './MsnParts';
 import { MSN_ROOT_STYLE, msnCopy } from './copy';
 
 type Phase = 'loading' | 'intro' | 'play' | 'over';
@@ -44,13 +45,17 @@ export default function MysterySignGame() {
   const [fx, setFx] = useState<Fx>(null);
   const [best, setBest] = useState(0);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  const [tutorial, setTutorial] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const [now, setNow] = useState(() => Date.now());
   const fxTimer = useRef(0);
-  useFocusPlay(phase === 'play', phase === 'play' ? 'run' : false);
+  // 전체 모드 while playing, but nothing is at stake on leaving: the run waits on the server (no time limit, no watching).
+  useFocusPlay(phase === 'play', false);
 
   // Is the rule set installed, and is there a run to carry on?
+  // A signed-in player's run in progress follows them to any device; a signed-out one lives in this browser.
+  const { ready: authReady } = useAuth();
   useEffect(() => {
+    if (!authReady) return;
     let live = true;
     (async () => {
       const ok = await msnReady();
@@ -58,17 +63,21 @@ export default function MysterySignGame() {
       setReady(ok);
       setBest(readBest());
       try { setFront(localStorage.getItem(FRONT_KEY) !== 'back'); } catch { /* optional */ }
+      let open: string | null = null;
+      if (ok && user) open = (await msnCurrent())?.id ?? null;
       const id = savedRunId();
-      if (ok && id) {
+      if (ok && !open && id) {
         const res = await msnView(id);
-        if (!live) return;
-        if ('id' in res && !res.over) setSaved(res.id); else forgetRun();
+        if ('id' in res && !res.over) open = res.id; else forgetRun();
       }
-      setPhase('intro');
+      if (!live) return;
+      setSaved(open);
+      setPhase((p) => (p === 'loading' ? 'intro' : p));
+      // the tutorial opens by itself the first time (and from the header any time)
+      try { if (!localStorage.getItem(TUTORIAL_SEEN_KEY) && !open) setTutorial(true); } catch { /* optional */ }
     })();
     return () => { live = false; };
-  }, []);
-  useEffect(() => { if (phase !== 'play') return; const t = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(t); }, [phase]);
+  }, [authReady, user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => window.clearTimeout(fxTimer.current), []);
 
   const land = useCallback((res: MsnRun | { error: string }, before?: MsnRun | null) => {
@@ -150,13 +159,13 @@ export default function MysterySignGame() {
   const mood: MarkMood = fx?.kind === 'right' ? 'right' : fx?.kind === 'wrong' ? 'wrong' : run?.last?.t === 'hint' ? 'zap' : 'idle';
   const rows = shown ? hintRows(shown.hints, `d${run?.done.length}`) : cur ? hintRows(cur.hints, `c${run?.no}`) : [];
   const freshKey = run?.last?.t === 'hint' && cur ? `c${run.no}-${cur.hints.length - 1}` : undefined;
-  const elapsed = run ? (run.endedAt ?? now) - run.startedAt : 0;
 
   return (
     <div className={SHELL} style={MSN_ROOT_STYLE}>
       <Shards tint="#2a1430" />
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={c.title} titleClass="font-black" subtitle={c.subtitle}>
         <GameUpdates game="mystery_sign" /><BugReport /><LanguageSwitcher compact dark />
+        <button type="button" onClick={() => setTutorial(true)} className={BTN} aria-label={c.tutorial}><GraduationCap size={14} /><span className="hidden sm:inline">{c.tutorial}</span></button>
         {phase === 'play' && <button type="button" onClick={() => setConfirmEnd(true)} className={BTN}><Flag size={14} /><span className="hidden sm:inline">{c.finish}</span></button>}
       </GameHeader>
 
@@ -198,7 +207,6 @@ export default function MysterySignGame() {
                 <div className="flex items-center gap-1.5 font-mono text-[11px] font-black">
                   <span className="rounded-md bg-[#5dffa8]/12 px-2 py-1 text-[#5dffa8]">{c.solvedCount(run.solved)}</span>
                   {run.wrong > 0 && <span className="rounded-md bg-[#ff5a6e]/12 px-2 py-1 text-[#ff8d9b]">{c.wrongCount(run.wrong)}</span>}
-                  <span className="rounded-md bg-white/[.06] px-2 py-1 text-white/55">{clock(elapsed)}</span>
                 </div>
               </div>
               <div className="mb-2.5"><CallGauge left={run.calls} max={run.maxCalls} label={c.callsLeft} /></div>
@@ -274,8 +282,8 @@ export default function MysterySignGame() {
                 <p className={`${KICKER} mt-3`}>{c.over}</p>
                 <h1 className="mt-1 text-3xl font-black">{c.summary(run.solved)}</h1>
               </div>
-              <div className="mt-5 grid grid-cols-4 gap-2 text-center">
-                {[[c.statSolved, String(run.solved), 'text-[#5dffa8]'], [c.statWrong, String(run.wrong), 'text-[#ff8d9b]'], [c.statSkipped, String(run.skipped), 'text-white/80'], [c.statTime, clock(elapsed), 'text-white/80']].map(([label, value, tone]) => (
+              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                {[[c.statSolved, String(run.solved), 'text-[#5dffa8]'], [c.statWrong, String(run.wrong), 'text-[#ff8d9b]'], [c.statSkipped, String(run.skipped), 'text-white/80']].map(([label, value, tone]) => (
                   <div key={label} className="rounded-[10px] border border-white/10 bg-black/40 p-2.5"><p className="text-[10px] font-black tracking-widest text-white/35">{label}</p><p className={`mt-1 font-mono text-lg font-black ${tone}`}>{value}</p></div>
                 ))}
               </div>
@@ -323,6 +331,7 @@ export default function MysterySignGame() {
         </aside>
       </main>
 
+      {tutorial && <MsnPracticeTutorial onClose={() => setTutorial(false)} onStart={phase === 'intro' && !saved ? start : undefined} />}
       {confirmEnd && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center" onClick={() => setConfirmEnd(false)}>
           <div className={`${PANEL} w-full max-w-sm`} onClick={(e) => e.stopPropagation()}>

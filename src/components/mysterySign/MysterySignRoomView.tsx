@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { Check, Copy, Crown, EyeOff, Loader2, Lock, Megaphone, RotateCcw, Share2, ShieldCheck, SkipForward, Swords, Timer, Trophy, Users, WifiOff, X, Zap } from 'lucide-react';
+import { Check, Copy, Crown, EyeOff, GraduationCap, Loader2, Lock, Megaphone, RotateCcw, Share2, ShieldCheck, SkipForward, Swords, Timer, Trophy, Users, WifiOff, X, Zap } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -22,6 +22,7 @@ import {
 } from '@/lib/mysterySignRoom';
 import { reportGame } from '@/lib/stats';
 import type { MarkMood } from './MysterySignMark';
+import MsnPracticeTutorial from './MsnPracticeTutorial';
 import { HintList, type HintRow, LevelPips, NumberPad, ProblemCard, Sparks, Stamp, useDigitKeys } from './MsnParts';
 import { MSN_ACCENT, MSN_ROOT_STYLE, type MsnCopy, msnCopy } from './copy';
 
@@ -48,6 +49,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
   const [sent, setSent] = useState<{ key: string; text: string; ok: boolean | null } | null>(null);
   // Numbers this browser picked, by round·step: guests do not get picks back, and SECRET hides them in the hints.
   const [myPicks, setMyPicks] = useState<Record<string, number>>({});
+  const [tutorial, setTutorial] = useState(false);
   const alerts = usePresenceAlerts(peers, me?.id, status === 'online');
 
   useEffect(() => {
@@ -190,7 +192,9 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
       <RoomAlerts alerts={alerts} accent={MSN_ACCENT} joinText={c.joined} leaveText={c.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/mystery-sign" backLabel={c.back} title={c.title} titleClass="font-black" subtitle={`ONLINE · ${seated}/${MSN_MAX_PLAYERS} · ${code.toUpperCase()}`}>
         <GameUpdates game="mystery_sign" /><BugReport /><LanguageSwitcher compact dark />
+        <button type="button" onClick={() => setTutorial(true)} className={BTN} aria-label={c.tutorial}><GraduationCap size={14} /><span className="hidden sm:inline">{c.tutorial}</span></button>
       </GameHeader>
+      {tutorial && <MsnPracticeTutorial onClose={() => setTutorial(false)} />}
       {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffc2b5]"><WifiOff size={14} />{notice}</div>}
 
       {!state ? (

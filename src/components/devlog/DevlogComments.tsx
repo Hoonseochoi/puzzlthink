@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, LogIn, MessageSquare, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { COMMENT_MAX, type CommentRefusal, type DevlogComment, type DevlogCommentPage, deleteComment, listComments, postComment, reportComment } from '@/lib/devlogComments';
+import { COMMENT_MAX, type CommentApi, type CommentRefusal, type DevlogComment, type DevlogCommentPage, devlogApi } from '@/lib/devlogComments';
 
 const UI = {
   ko: {
@@ -41,9 +41,11 @@ const UI = {
 const stamp = (ms: number, locale: 'ko' | 'en') =>
   new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
 
-export default function DevlogComments({ slug, locale: loc }: { slug: string; locale: string }) {
+/** `api` / `title` / `lead`: the same list on another page (미스터리 사인's 랭커들의 풀이 uses its own msn_comment_* RPCs). */
+export default function DevlogComments({ slug, locale: loc, api: given, title, lead, compact = false }: { slug: string; locale: string; api?: CommentApi; title?: string; lead?: string; compact?: boolean }) {
   const locale = loc === 'en' ? 'en' : 'ko';
   const ui = UI[locale];
+  const [api] = useState(() => given ?? devlogApi(slug));
   const { user, ready, signIn } = useAuth();
   const [page, setPage] = useState<DevlogCommentPage | null | undefined>(undefined);
   const [body, setBody] = useState('');
@@ -51,19 +53,19 @@ export default function DevlogComments({ slug, locale: loc }: { slug: string; lo
   const [err, setErr] = useState<string | null>(null);
   const [reported, setReported] = useState<Set<number>>(() => new Set());
 
-  const load = useCallback(async () => { setPage(await listComments(slug)); }, [slug]);
+  const load = useCallback(async () => { setPage(await api.list()); }, [api]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    listComments(slug).then((p) => { if (alive) setPage(p); });
+    api.list().then((p) => { if (alive) setPage(p); });
     return () => { alive = false; };
-  }, [ready, user?.id, slug]);
+  }, [ready, user?.id, api]);
 
   const submit = async () => {
     const text = body.trim();
     if (!text) { setErr(ui.err.empty); return; }
     setBusy(true); setErr(null);
-    const r = await postComment(slug, text);
+    const r = await api.post(text);
     setBusy(false);
     if (!r.ok) { setErr(ui.err[r.reason] ?? ui.err.error); return; }
     setBody('');
@@ -71,11 +73,11 @@ export default function DevlogComments({ slug, locale: loc }: { slug: string; lo
   };
   const remove = async (c: DevlogComment) => {
     if (!window.confirm(ui.delAsk)) return;
-    if (await deleteComment(c.id)) await load();
+    if (await api.remove(c.id)) await load();
   };
   const report = async (c: DevlogComment) => {
     if (!window.confirm(ui.reportAsk)) return;
-    const r = await reportComment(c.id);
+    const r = await api.report(c.id);
     if (r.ok) setReported((s) => new Set(s).add(c.id));
     if (r.hidden) await load();
   };
@@ -84,9 +86,9 @@ export default function DevlogComments({ slug, locale: loc }: { slug: string; lo
   const bannedUntil = page?.me.bannedUntil ?? null;
   const count = page?.count ?? 0;
   return (
-    <section id="comments" className="mt-16 scroll-mt-20" aria-labelledby="comments-title">
-      <h2 id="comments-title" className="flex items-center gap-2 text-2xl font-black tracking-[-0.03em]"><MessageSquare size={20} className="text-(--accent)" />{ui.title}{page ? <span className="font-mono text-base text-white/40">{count}</span> : null}</h2>
-      <p className="mt-3 break-keep text-[14px] leading-7 text-white/50">{ui.lead}</p>
+    <section id="comments" className={`${compact ? 'mt-8' : 'mt-16'} scroll-mt-20`} aria-labelledby="comments-title">
+      <h2 id="comments-title" className={`flex items-center gap-2 ${compact ? 'text-lg' : 'text-2xl'} font-black tracking-[-0.03em]`}><MessageSquare size={compact ? 17 : 20} className="text-(--accent)" />{title ?? ui.title}{page ? <span className="font-mono text-base text-white/40">{count}</span> : null}</h2>
+      <p className="mt-3 break-keep text-[14px] leading-7 text-white/50">{lead ?? ui.lead}</p>
 
       <div className="mt-5 rounded-[18px] border border-white/10 bg-white/[0.035] p-4 sm:p-5">
         {!ready ? <p className="text-[13px] font-bold text-white/45">{ui.loading}</p>
