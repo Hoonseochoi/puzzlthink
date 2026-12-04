@@ -97,8 +97,8 @@ export const msnMatchAnswers = (match: string) => rpc<(string | null)[]>('msn_ma
 export const validNumber = (text: string) => /^[1-9][0-9]{0,5}$/.test(text);
 /** A typed answer: digits only (0 allowed), up to 24. */
 export const validAnswer = (text: string) => /^[0-9]{1,24}$/.test(text);
-/** Whether x ★ y would be the problem itself (both of its numbers in one hint), which the rules forbid. */
-export const isProblemItself = (p: Pick<MsnProblem, 'a' | 'b'>, x: number, y: number) => (x === p.a && y === p.b) || (x === p.b && y === p.a);
+/** A number shown in the problem (a or b): nobody may call it, and no random partner is ever one. */
+export const isProblemNumber = (p: Pick<MsnProblem, 'a' | 'b'>, n: number) => n === p.a || n === p.b;
 
 // ---------------------------------------------------------------- 랭커들의 풀이
 export type MsnTopProblem = { no: number; a: number; b: number; level: MsnLevel; answer: string; solved: boolean; open: boolean; hints: number; wrongs: number };

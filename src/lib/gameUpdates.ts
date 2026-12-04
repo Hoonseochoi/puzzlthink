@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '미스터리 사인', en: 'Mystery Sign' },
     items: [
       {
+        date: '12/05', icon: Hand,
+        ko: { title: '문제에 나온 수는 부를 수 없어요', desc: '문제에 나온 두 수는 이제 내 수로 부를 수 없고, 랜덤 짝 수나 대결에서 대신 골라 주는 수로도 나오지 않아요. 문제 숫자를 그대로 넣어 답을 엿보는 길을 막았어요.' },
+        en: { title: 'The puzzle’s numbers are off limits', desc: 'You can no longer call either number shown in the puzzle, and neither the random partner nor the numbers filled in for you in duels will ever be one of them.' },
+      },
+      {
         date: '12/05', icon: Trophy,
         ko: { title: '랭커들의 풀이 · 댓글', desc: '랭킹 아래에서 챌린지 1~3등의 판을 문제마다 "힌트 몇 번 · 오답 몇 번"으로 보고, 부른 수와 힌트, 낸 답을 재생(1x·2x·4x)해 볼 수 있어요. 규칙은 공개하지 않아요. 그 아래 댓글은 로그인하면 쓸 수 있어요.' },
         en: { title: 'Top players’ replays and comments', desc: 'Under the ranking, see the top three challenge runs puzzle by puzzle (hints used, wrong answers) and replay their calls, hints and answers at 1x, 2x or 4x. The rules stay secret. Members can comment below.' },

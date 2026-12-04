@@ -15,7 +15,7 @@ import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, PANEL, PANEL_TITLE
 import { type MsnRoomHook, useMysterySignRoom } from '@/hooks/useMysterySignRoom';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { Link } from '@/i18n/routing';
-import { MSN_MAX_HINTS, msnMatchAnswers, msnMatchCheck, msnMatchChecks, msnMatchClose, msnMatchHint, msnMatchNew, validAnswer, validNumber } from '@/lib/mysterySign';
+import { MSN_MAX_HINTS, isProblemNumber, msnMatchAnswers, msnMatchCheck, msnMatchChecks, msnMatchClose, msnMatchHint, msnMatchNew, validAnswer, validNumber } from '@/lib/mysterySign';
 import {
   MSN_BUZZ_OPTIONS, MSN_ITEMS, MSN_MAX_PLAYERS, MSN_MIN_PLAYERS, MSN_ROUND_OPTIONS, type MsnItem, type MsnRoom, type MsnRoomHint,
   canBuzz, isCaller, msnRanking, pairOf, problemOf, stepRequests,
@@ -144,6 +144,8 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
   const onBack = useCallback(() => setTyped((t) => t.slice(0, -1)), []);
   const submitPick = useCallback(() => {
     if (!state || !picking || !validNumber(typed)) return;
+    const p = problemOf(state);
+    if (p && isProblemNumber(p, Number(typed))) return;
     setMyPicks((m) => ({ ...m, [`${state.sid}-${state.index}-${state.step}`]: Number(typed) }));
     dispatch({ t: 'pick', n: Number(typed) });
     setTyped('');
@@ -167,6 +169,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
   const inGame = !!state && mySeat !== null && state.players.includes(mySeat);
   const left = state ? Math.max(0, state.phaseEnd - now) : 0;
   const problem = state ? problemOf(state) : null;
+  const givenNum = picking && !!problem && validNumber(typed) && isProblemNumber(problem, Number(typed));
   const ranking = state ? msnRanking(state) : [];
 
   /** A room hint as a row: my own numbers glow (and come back from memory where SECRET hid them). */
@@ -297,7 +300,8 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
                           {pair.front ? <><span className={typed ? 'text-(--accent)' : 'text-white/25'}>{typed || '?'}</span><span className="text-white/30">✦</span><span className="text-base text-white/35">{name(pair.partner)}</span></>
                             : <><span className="text-base text-white/35">{name(pair.partner)}</span><span className="text-white/30">✦</span><span className={typed ? 'text-(--accent)' : 'text-white/25'}>{typed || '?'}</span></>}
                         </div>
-                        <NumberPad onDigit={onDigit} onBack={onBack} onEnter={submitPick} canEnter={validNumber(typed)} enterLabel={c.call} />
+                        {givenNum && <p className="mb-1.5 break-keep text-center text-[11px] font-bold text-[#ffb0ba]">{c.givenNumber}</p>}
+                        <NumberPad onDigit={onDigit} onBack={onBack} onEnter={submitPick} canEnter={validNumber(typed) && !givenNum} enterLabel={c.call} />
                       </div>
                     ) : (
                       <div className="py-3 text-center">

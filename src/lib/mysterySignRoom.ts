@@ -9,7 +9,7 @@
 // time (A·B → B·C → C·A); five are a pair and such a three. Front/back swap every step.
 // Buzz: first press answers. Right +1 (DOUBLE +2), round over. Wrong −1 (무감점: 0) and out until the next hint.
 import type { MsnLevel, MsnProblem } from './mysterySign';
-import { MSN_MAX_HINTS, isProblemItself, validNumber } from './mysterySign';
+import { MSN_MAX_HINTS, isProblemNumber, validNumber } from './mysterySign';
 import { type BaseRoom, type Peer, type Seat, bump, newSid, syncSeats } from './room';
 
 export const MSN_MAX_PLAYERS = 6;
@@ -169,10 +169,11 @@ function endRound(state: MsnRoom, solvedBy: number | null): MsnRoom {
 const endBuzz = (state: MsnRoom): MsnRoom =>
   state.hints.length >= MSN_MAX_HINTS ? endRound(state, null) : beginStep({ ...state, step: state.step + 1 });
 
-const randomPartner = (p: MsnProblem, other: number, front: boolean) => {
+/** A random 1–99 number for a seat that did not pick: never one of the problem's own numbers. */
+const randomPick = (p: MsnProblem) => {
   for (;;) {
     const n = 1 + Math.floor(Math.random() * 99);
-    if (!(front ? isProblemItself(p, n, other) : isProblemItself(p, other, n))) return n;
+    if (!isProblemNumber(p, n)) return n;
   }
 };
 
@@ -236,8 +237,7 @@ export function reduceMsnRoom(state: MsnRoom, action: MsnRoomAction, seat: numbe
       const p = problemOf(state);
       if (!playing || state.phase !== 'pick' || !pair || !p || state.picks[seat] !== null) break;
       const n = Math.floor(Number(action.n));
-      if (!validNumber(String(n))) break;
-      // two picks that make the problem itself are fixed by the host when it asks for the hint (stepRequests)
+      if (!validNumber(String(n)) || isProblemNumber(p, n)) break; // a number shown in the problem cannot be called
       const picks = state.picks.map((v, i) => (i === seat ? n : v));
       next = { ...state, picks };
       if (state.callers.every(([f, b]) => picks[f] !== null && picks[b] !== null)) next = timed(next, 'fetch', 15_000);
@@ -286,8 +286,8 @@ export function reduceMsnRoom(state: MsnRoom, action: MsnRoomAction, seat: numbe
         const p = problemOf(state)!;
         const picks = [...state.picks];
         for (const [f, b] of state.callers) {
-          if (picks[f] === null) picks[f] = picks[b] !== null ? randomPartner(p, picks[b]!, true) : 1 + Math.floor(Math.random() * 99);
-          if (picks[b] === null) picks[b] = randomPartner(p, picks[f]!, false);
+          if (picks[f] === null) picks[f] = randomPick(p);
+          if (picks[b] === null) picks[b] = randomPick(p);
         }
         next = timed({ ...state, picks }, 'fetch', 15_000);
       } else if (state.phase === 'buzz') next = endBuzz(state);
@@ -317,14 +317,10 @@ export function redactMsnRoom(state: MsnRoom): MsnRoom {
   };
 }
 
-/** What the server needs for this step's hints: [front number, back number] per calling pair. Two picks that would make
- *  the problem itself (both of its numbers) are not allowed: the back number is then replaced by a random one. */
+/** What the server needs for this step's hints: [front number, back number] per calling pair. A number shown in the
+ *  problem is never allowed (the server refuses it too): such a pick is replaced by a random one. */
 export function stepRequests(state: MsnRoom) {
   const p = problemOf(state);
-  return state.callers.map(([f, b]) => {
-    const x = state.picks[f] ?? 1;
-    let y = state.picks[b] ?? 1;
-    if (p && isProblemItself(p, x, y)) y = randomPartner(p, x, false);
-    return { by: [f, b] as [number, number], x, y };
-  });
+  const fix = (n: number | null) => (p && (n === null || isProblemNumber(p, n)) ? randomPick(p) : n ?? 1);
+  return state.callers.map(([f, b]) => ({ by: [f, b] as [number, number], x: fix(state.picks[f]), y: fix(state.picks[b]) }));
 }

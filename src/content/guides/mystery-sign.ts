@@ -45,7 +45,7 @@ const guide: GameGuide = {
           { type: 'list', items: [
             '한 판에 **수 부르기 50번**, **시간 제한 없음**. 수를 하나 부르면 1~99 중 랜덤한 수와 짝지어 힌트가 하나 나와요.',
             '내 수를 **앞**에 둘지 **뒤**에 둘지 골라요. 순서가 중요한 규칙도 있어요.',
-            '부를 수 있는 수는 1~999,999. 문제의 두 수를 한 힌트에 함께 쓸 수는 없어요 (하나는 괜찮아요).',
+            '부를 수 있는 수는 1~999,999. 문제에 나온 두 수는 부를 수 없고, 랜덤 짝 수로도 나오지 않아요.',
             '**오답**과 **넘기기**도 수 부르기 1번을 써요. 수 부르기를 다 쓰면 마지막으로 한 번 답할 수 있어요.',
             '판은 서버에 저장돼요. 창을 닫거나 다른 기기로 옮겨도(로그인) 이어서 할 수 있고, 진행 중인 판은 하나만 둘 수 있어요.',
             '점수는 맞힌 문제 수. 같으면 오답이 적은 쪽, 그다음 먼저 끝낸 쪽이 위예요. 앞 문제일수록 쉽고 갈수록 어려워져요.',
@@ -76,7 +76,7 @@ const guide: GameGuide = {
             { tag: '4', title: '앞/뒤 바꿔 보기', body: '같은 수를 한 번은 앞에, 한 번은 뒤에. 결과가 같으면 두 수를 똑같이 다루는 규칙이고, 다르면 **순서가 중요한 규칙**이에요. 이 한 번으로 후보가 반으로 줄어요.' },
             { tag: '5', title: '결과의 크기와 모양으로 계열 짐작하기', body: '결과가 늘 한두 자리면 무언가를 **세는** 규칙, 두 수보다 훨씬 크면 **곱하거나 이어 쓰는** 규칙, 같은 덩어리가 반복되면 **이어 쓰기**예요. 늘 짝수, 늘 10의 배수 같은 특징도 큰 단서예요.' },
           ] },
-          { type: 'callout', tone: 'tip', title: '문제의 수를 하나 빌리기', text: '문제의 두 수 중 하나를 내 수로 넣으면 문제와 반쯤 닮은 힌트를 얻어요. 두 수를 한꺼번에 쓸 수는 없지만, 하나만 써도 답에 꽤 가까워질 때가 많아요.' },
+          { type: 'callout', tone: 'tip', title: '문제의 수 바로 옆을 찔러 보기', text: '문제에 나온 수는 부를 수 없지만 바로 옆 수는 돼요. 54가 나왔다면 53이나 55를 불러 보세요. 결과가 조금씩만 바뀌는 규칙이라면 답이 어디쯤일지 감이 와요.' },
         ],
       },
       {
@@ -189,7 +189,7 @@ const guide: GameGuide = {
           { type: 'list', items: [
             '**50 calls** per run and **no time limit**. Each call pairs your number with a random 1–99 and gives one hint.',
             'Put your number **in front** or **behind**: some rules care about the order.',
-            'Numbers go from 1 to 999,999. A hint may not use both of the puzzle’s numbers (one is fine).',
+            'Numbers go from 1 to 999,999. The two numbers shown in the puzzle cannot be called, and the random partner is never one of them.',
             'A **wrong answer** or a **skip** costs one call too. With no calls left you still get one last answer.',
             'Your run is saved on the server: close the app or switch devices (signed in) and carry on. You have one run in progress at a time.',
             'Score: puzzles solved. Ties go to fewer wrong answers, then whoever finished first. Early puzzles are easy, later ones hard.',
@@ -220,7 +220,7 @@ const guide: GameGuide = {
             { tag: '4', title: 'Swap the sides', body: 'The same number once in front, once behind. Same result: both numbers are treated alike. Different: **order matters**. One call halves the candidates.' },
             { tag: '5', title: 'Read the size and shape of the result', body: 'Results that stay one or two digits suggest **counting** something; results far bigger than both numbers suggest **multiplying or gluing**; a repeated chunk means **gluing**. Always even, always a multiple of ten: big clues too.' },
           ] },
-          { type: 'callout', tone: 'tip', title: 'Borrow one of the puzzle’s numbers', text: 'Calling one of the puzzle’s two numbers gives a hint half like the puzzle itself. You cannot use both at once, but one often gets you close.' },
+          { type: 'callout', tone: 'tip', title: 'Probe right next to the puzzle’s numbers', text: 'You cannot call a number shown in the puzzle, but its neighbours are fine. If the puzzle shows 54, try 53 or 55. When a rule changes the result only a little, that tells you roughly where the answer lies.' },
         ],
       },
       {
