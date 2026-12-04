@@ -3,6 +3,8 @@
 // 1. meetsClues (numbers + one loop) agrees with isSolved (the answer) on every board state of many random plays.
 // 2. A clear drawn around the loop edge after edge, fast, with no ✕, is flagged 'trace' on a region run and only signalled elsewhere.
 // 3. The same lines drawn scattered over the board, or with ✕ placed, are not flagged; the whole loop in order is, at any pace.
+// 4. 'pace' end_gap: a long gap before the finish is not held against a run whose last move completes the loop (12/04),
+//    and still is when the board was already solved before the last move.
 import { checkRun } from '../supabase/functions/slither-finish/replay.ts';
 import { generatePuzzle, isSolved, loopOrder, meetsClues } from '../supabase/functions/slither-finish/slitherlink.ts';
 
@@ -53,6 +55,17 @@ const s4 = run(loop, { gap: 2500 });
 ok(checkRun(dots, seed, s4, took(s4), took(s4), { trace: true }).flag === 'trace', 'whole loop in order, slowly: still flagged (c)');
 const s5 = run(scattered, { first: 40_000, gap: 2500 });
 ok(checkRun(dots, seed, s5, took(s5), took(s5), { trace: true }).flag === null, 'scattered, slow, long first look not flagged');
+
+// 4. end_gap: the server's clock ran on 20 minutes past the last move (phone asleep, no pause reached it)
+const s6 = run(scattered, { marks: 40 });
+const late = s6[s6.length - 1].t + 20 * 60_000;
+const c6 = checkRun(dots, seed, s6, late, late);
+ok(c6.cleared && c6.flag === null && c6.signals.pace.endOk, `late finish, last move completes the loop: not flagged (flag ${c6.flag})`);
+const after = [...s6, { c: [[p.solution.indexOf(0), 2]], t: s6[s6.length - 1].t + 800 }];
+const c7 = checkRun(dots, seed, after, late, late);
+ok(c7.cleared && c7.flag === 'pace' && c7.signals.pace.why === 'end_gap' && !c7.signals.pace.endOk, `late finish after a move past the answer: still end_gap (flag ${c7.flag})`);
+const c8 = checkRun(dots, seed, s6, took(s6), took(s6));
+ok(c8.cleared && c8.flag === null && c8.signals.pace.endOk, 'on-time finish unchanged');
 
 console.log(`${states} board states compared; ${fails ? `${fails} FAILED` : 'all checks passed'}`);
 process.exit(fails ? 1 : 0);

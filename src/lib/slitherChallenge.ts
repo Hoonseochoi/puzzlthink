@@ -1,5 +1,8 @@
 // 슬리더링크 challenge: the server hands out the board (seed) and times the run, so records can't be typed in.
+import { keepaliveRpc } from './keepaliveRpc';
 import { getSupabase } from './supabase';
+
+export { watchToken } from './keepaliveRpc';
 
 export type SlitherRun = { run: string; challenge: string; seed: number; dots: number; limit_ms?: number; holder?: string };
 /** `rank`/`total`/`maps`: my place by boards owned after a clear. */
@@ -52,18 +55,6 @@ export async function fetchRunBoard(run: string): Promise<{ data: RunBoard | nul
 }
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type SavedRun = SlitherRun & { kind: 'new' | 'beat' | 'region'; elapsed: number; paused: boolean; steps?: ReplayStep[]; moves?: number };
-// The signed-in token, kept at hand: leaving the page must send the pause at once, with no await before the request.
-let token: string | null = null;
-let watching = false;
-/** Starts keeping the token (call when a challenge board opens). */
-export function watchToken() {
-  const supabase = getSupabase();
-  if (!supabase || watching) return;
-  watching = true;
-  supabase.auth.getSession().then(({ data }) => { token = data.session?.access_token ?? null; }, () => {});
-  supabase.auth.onAuthStateChange((_e, session) => { token = session?.access_token ?? null; });
-}
-const KEEPALIVE_MAX = 60_000; // browsers cap a keepalive body at 64 KB
 
 /**
  * Leaving the board: the run's clock stops on the server and the moves so far are kept with it.
@@ -76,19 +67,7 @@ const KEEPALIVE_MAX = 60_000; // browsers cap a keepalive body at 64 KB
  * On a 대항전 run this reports a leave instead: the clock keeps running (rw_away).
  */
 export function pauseRun(run: string, steps: ReplayStep[] | null, keepalive = true) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (keepalive && url && key && token && typeof fetch === 'function') {
-    const body = JSON.stringify({ p_run: run, p_steps: steps });
-    const small = body.length <= KEEPALIVE_MAX;
-    try {
-      fetch(`${url}/rest/v1/rpc/slither_pause`, {
-        method: 'POST', keepalive: true,
-        headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: small ? body : JSON.stringify({ p_run: run, p_steps: null }),
-      }).catch(() => {});
-    } catch { /* the normal request below still goes */ }
-  }
+  if (keepalive) keepaliveRpc('slither_pause', { p_run: run, p_steps: steps }, { p_run: run, p_steps: null });
   return call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps });
 }
 /** Back on the board: the clock runs again. Returns the run with its saved moves. */

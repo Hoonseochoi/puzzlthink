@@ -190,7 +190,7 @@ const guide: GameGuide = {
             { title: '연습', body: '두 모드 모두 3×3 · 4×4 · 5×5를 몇 판이든 풀 수 있어요(로그인 없이도). 막히면 포기하기로 정답 모양을 볼 수 있어요.' },
             { title: '친구 대결', body: '친구 방이나 공개방에서 2~4명이 같은 판을 동시에 풀고, 먼저 완성한 사람이 이겨요.' },
           ] },
-          { type: 'callout', tone: 'note', text: '챌린지 중에 다른 앱으로 2초 넘게 세 번 나가면(20분 안 기록) 그 기록은 인정되지 않아요. 너무 빠른 기록이나 사람 손으로 보기 어려운 입력 간격도 치팅 감시에 걸리고, 결과창에서 오류 제보를 할 수 있어요.' },
+          { type: 'callout', tone: 'note', text: '챌린지 중에 다른 앱으로 가거나 화면이 꺼지면 시계가 멈추고, 돌아오면 이어서 흘러요(로비에서 「이어하기」도 돼요). 너무 빠른 기록이나 사람 손으로 보기 어려운 입력 간격도 치팅 감시에 걸리고, 결과창에서 오류 제보를 할 수 있어요.' },
         ],
       },
       {
@@ -382,7 +382,7 @@ const guide: GameGuide = {
             { title: 'Practice', body: 'Both modes, 3×3, 4×4 and 5×5, as many as you like (no sign-in needed). Stuck? Give up to see the answer.' },
             { title: 'Friends', body: 'In a friend or open room 2–4 players race on the same board; the first to finish wins.' },
           ] },
-          { type: 'callout', tone: 'note', text: 'Leaving for another app for over 2 seconds three times (in a run under 20 minutes) voids a challenge record. Very fast times or input timing no hand would make are flagged too, and the result offers an appeal.' },
+          { type: 'callout', tone: 'note', text: 'Leave for another app or let the screen turn off mid-challenge and the clock stops; it carries on when you come back (or tap Resume in the lobby). Very fast times or input timing no hand would make are flagged too, and the result offers an appeal.' },
         ],
       },
       {

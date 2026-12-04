@@ -7156,7 +7156,7 @@
     "myPlace": "You: #{rank} · {maps} maps · {total} players",
     "newTitle": "Claim a new map",
     "newDesc": "You get a {game} board no one has seen. Solve it with no time limit and it is yours. The ranking counts the maps you own.",
-    "fairNote": "For fair records the server replays your solve. Leaving for another tab or app 3+ times (2 s or more) voids a clear under 20 minutes. Leaving the page counts as giving up.",
+    "fairNote": "For fair records the server replays your solve. Switch to another tab or app, or let the screen turn off, and the clock stops with the board hidden. It carries on when you come back.",
     "needSignIn": "Sign in to play the challenge (so your records and maps are kept).",
     "newStart": "Start a new map",
     "focusTitle": "Steal {name}'s map",
@@ -7182,8 +7182,17 @@
     "practiceKicker": "PRACTICE",
     "beatKicker": "{name}'s map",
     "newKicker": "NEW MAP",
-    "awayWarn": "You left the board ({n}/{max})",
-    "awayVoid": "Left 3 times: a clear under 20 minutes will not count",
+    "backNote": "Your clock was stopped while you were away",
+    "pausedTitle": "Paused",
+    "pausedDesc": "The clock stops while you are away from the board. It carries on when you come back.",
+    "savedNew": "You have a new map in progress",
+    "savedBeat": "You have {name}'s map in progress",
+    "savedMeta": "{time} played · {n} moves",
+    "savedLeft": "{time} left",
+    "savedResume": "Resume",
+    "savedDrop": "Give up",
+    "savedNote": "The clock carries on from where it stopped. Starting another map of this game gives this one up.",
+    "errResume": "Could not load the board to resume. It may already be over.",
     "toolFill": "Fill",
     "toolCross": "Mark ✕",
     "toolUndo": "Undo",
@@ -7478,7 +7487,7 @@
       },
       {
         "q": "How are challenge records protected?",
-        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board too often voids the record."
+        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board stops the clock until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Masyu is the name of a puzzle genre by Nikoli; this page is not affiliated with Nikoli."
@@ -7572,7 +7581,7 @@
       },
       {
         "q": "How are challenge records protected?",
-        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board too often voids the record."
+        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board stops the clock until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
@@ -7664,7 +7673,7 @@
       },
       {
         "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leaving the tab often during a run voids the record."
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Star Battle is the common name of a puzzle genre; this page is not affiliated with any company's game."
@@ -7753,7 +7762,7 @@
       },
       {
         "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leaving the tab often during a run voids the record."
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Numberlink and Arukone are common names of a puzzle genre; this page is not affiliated with any company's game."
@@ -7840,7 +7849,7 @@
       },
       {
         "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leaving the tab often during a run voids the record."
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Number path puzzles are a common genre; this page is not affiliated with any company's game."
@@ -7929,7 +7938,7 @@
       },
       {
         "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leaving the tab often during a run voids the record."
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Binairo and Takuzu are common names of a puzzle genre; this page is not affiliated with any company's game."
@@ -8315,7 +8324,7 @@
       },
       {
         "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server from the starting board, and each board can be tried once. Leaving the tab often during a run voids the clear."
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server from the starting board, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Magic squares are an old mathematical puzzle and not tied to any company's game."

@@ -6,6 +6,9 @@ import { edgeAt, generatePuzzle, geometry, hintEdges, isSolved, loopOrder } from
 // (flag 'fast' or 'pace', shown with the 치팅 감시 notice and its appeal). Measured on the 3,000 clears since 11/21:
 export const FLOOR_MS = 50_000; // 'fast': fastest clear on record 70.8 s
 export const PACE_END_GAP_MS = 180_000; // 'pace' end_gap: last move this long before the finish (players: at most 58 s)
+// (12/04: not when the last move is the one that completes the loop. The page sends the clear the moment the board is
+// solved, so a long gap there is the server's clock running while the phone slept with the request or a pause unsent;
+// the run's time is the server's, so the player only loses time. Flagged honest clears: last move 763 s, finish 2,040 s.)
 export const PACE_MAX_PER_SEC = 40; // 'pace' rate: more inputs than this inside one second (players: at most 31)
 export const PACE_EVEN_CV = 0.15; // 'pace' even: 20+ taps whose gaps vary less than this (players: 0.67 or more)
 export const PACE_EVEN_TAPS = 20;
@@ -59,13 +62,16 @@ export type Signals = {
   dirShare: number; firstInputMs: number | null; firstRowFrac: number | null;
   suspects: ('few_erases' | 'no_marks' | 'too_fast' | 'mark_burst' | 'wipe_clean' | 'clean_streak' | 'trace')[];
 };
-export type Pace = { inputs: number; endGap: number; perSec: number; taps: number; cv: number | null; burst: number; why: 'no_time' | 'late_time' | 'end_gap' | 'few' | 'rate' | 'burst' | 'even' | null };
+export type Pace = { inputs: number; endGap: number; endOk: boolean; perSec: number; taps: number; cv: number | null; burst: number; why: 'no_time' | 'late_time' | 'end_gap' | 'few' | 'rate' | 'burst' | 'even' | null };
 /** 'left_board' is only on runs before 12/15 (the away rule). */
 export type Flag = 'left_board' | 'fast' | 'pace' | 'trace';
 export type Check = { cleared: boolean; hints: number; markMoves: number; eraseMoves: number; flag: Flag | null; signals: Signals & { pace: Pace } };
 
-/** How a run's moves are spread over it (the same measure as logic_pace in the database). `times`: ms since the start, one per step, null if missing. */
-export function paceOf(times: (number | null)[], tookMs: number, wallMs: number = tookMs): Pace {
+/**
+ * How a run's moves are spread over it (the same measure as logic_pace in the database). `times`: ms since the start, one per step, null if missing.
+ * `endOk`: the last move completes the answer, so a long gap before the finish is not held against the run.
+ */
+export function paceOf(times: (number | null)[], tookMs: number, wallMs: number = tookMs, endOk = false): Pace {
   const known = times.filter((t): t is number => t !== null);
   const ts = [...new Set(known.filter((t) => t > 0))].sort((a, b) => a - b);
   const last = ts.length ? ts[ts.length - 1] : 0;
@@ -79,12 +85,12 @@ export function paceOf(times: (number | null)[], tookMs: number, wallMs: number 
   const endGap = tookMs - last;
   const why: Pace['why'] = known.length < times.length ? 'no_time'
     : last > Math.max(tookMs, wallMs) + PACE_T_SLACK_MS ? 'late_time'
-    : !ts.length || endGap > PACE_END_GAP_MS ? 'end_gap'
+    : !ts.length || (!endOk && endGap > PACE_END_GAP_MS) ? 'end_gap'
     : ts.length < PACE_MIN_INPUTS ? 'few'
     : perSec > PACE_MAX_PER_SEC ? 'rate'
     : burst >= PACE_BURST && burst > ts.length * PACE_BURST_SHARE ? 'burst'
     : gaps.length >= PACE_EVEN_TAPS && cv !== null && cv < PACE_EVEN_CV ? 'even' : null;
-  return { inputs: ts.length, endGap, perSec, taps: gaps.length, cv, burst, why };
+  return { inputs: ts.length, endGap, endOk, perSec, taps: gaps.length, cv, burst, why };
 }
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 
@@ -107,7 +113,10 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
   let fwd = 0, bwd = 0, firstInputMs: number | null = null, firstRowFrac: number | null = null;
   let prevGood = -1, goodAdds = 0, adjAdds = 0, path = 0, bestPath = 0, maxGapMs: number | null = null, lastT: number | null = null, firstLineMs: number | null = null;
   const times: (number | null)[] = [];
-  for (const raw of valid ? steps : []) {
+  let solvedBeforeLast = false; // the board was already the answer before the last move
+  for (let k = 0; valid && k < steps.length; k++) {
+    const raw = steps[k];
+    if (k === steps.length - 1) solvedBeforeLast = isSolved(puzzle, marks);
     const step = (raw ?? {}) as { c?: unknown; h?: unknown; t?: unknown };
     const t = typeof step.t === 'number' && Number.isFinite(step.t) ? step.t : null;
     times.push(t);
@@ -164,7 +173,7 @@ export function checkRun(dots: number, seed: number, steps: unknown[], tookMs: n
     if (wipes) bestAfterWipe = Math.max(bestAfterWipe, clean);
   }
   const cleared = valid && isSolved(puzzle, marks);
-  const pace = paceOf(times, tookMs, wallMs);
+  const pace = paceOf(times, tookMs, wallMs, cleared && !solvedBeforeLast);
   const share = (n: number) => Math.round((n / Math.max(1, loopLen)) * 100) / 100;
   const adjShare = Math.round((adjAdds / Math.max(1, goodAdds - 1)) * 100) / 100, pathShare = share(bestPath);
   const dirShare = Math.round((Math.max(fwd, bwd) / Math.max(1, goodAdds - 1)) * 100) / 100;

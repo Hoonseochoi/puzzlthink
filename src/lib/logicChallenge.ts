@@ -1,7 +1,10 @@
 // 마슈 · 노노그램 challenge, the 슬리더링크 way: 새로운 맵 (clear a fresh board to own it) and 맵 뺏기 (beat its holder's
 // time to take it over). The server hands out the board, times the run and replays the move log before a clear counts.
+import { keepaliveRpc } from './keepaliveRpc';
 import type { LogicGameId } from './logicPuzzles';
 import { getSupabase } from './supabase';
+
+export { watchToken } from './keepaliveRpc';
 import type { LogicTrace } from './logicTrace';
 
 export type LogicRun = { run: string; board: string; seed: number; size: number; limit_ms?: number; holder?: string };
@@ -21,7 +24,7 @@ async function call<T>(name: string, args: Record<string, unknown>): Promise<{ d
 export const startNewMap = (game: LogicGameId) => call<LogicRun>('logic_start_new', { p_game: game });
 export const startBeatMap = (board: string) => call<LogicRun>('logic_start_beat', { p_board: board });
 /**
- * `steps` null = gave up, time up or left. `away`: [from, to] ms for each time the player left the board.
+ * `steps` null = gave up or time up. `away`: no longer read by the server (leaving the board pauses the run, 12/04).
  * `trace`: the input trace kept with the run for review (see logicTrace.ts). If the call with it fails for any reason
  * but the run being gone (a server without the trace parameters yet, a payload refused), the run is sent again without it.
  */
@@ -32,6 +35,22 @@ export async function finishMap(run: string, steps: LogicStep[] | null, away: [n
   if (!res.error || res.error === 'offline' || res.error.includes('not_found')) return res;
   return call<LogicFinish>('logic_finish', base);
 }
+/** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
+export type LogicSaved = LogicRun & { game: LogicGameId; kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: LogicStep[]; moves?: number };
+/**
+ * Leaving the board: the run's clock stops on the server and the moves so far are kept with it, so the run can be
+ * carried on later (here or on another device). Sent as a keepalive request the moment the page hides, and as a normal
+ * request too (logic_pause is idempotent). A save too big for keepalive stops the clock that way and leaves the moves
+ * to the normal request.
+ */
+export function pauseMap(run: string, steps: LogicStep[] | null) {
+  keepaliveRpc('logic_pause', { p_run: run, p_steps: steps }, { p_run: run, p_steps: null });
+  return call<{ ok: boolean; elapsed: number }>('logic_pause', { p_run: run, p_steps: steps });
+}
+/** Back on the board: the clock runs again. Returns the run with its saved moves. */
+export const resumeMap = (run: string) => call<LogicSaved>('logic_resume', { p_run: run });
+/** My paused run of this game, if any (not resumed by this). */
+export const fetchLogicSaved = (game: LogicGameId) => call<LogicSaved | null>('logic_current', { p_game: game });
 export const fetchLogicRanking = (game: LogicGameId, limit = 10) => call<LogicRankRow[]>('logic_ranking', { p_game: game, p_limit: limit });
 export const fetchLogicMe = async (game: LogicGameId) => {
   const res = await call<{ rank: number; maps: number; total: number }[]>('logic_me', { p_game: game });

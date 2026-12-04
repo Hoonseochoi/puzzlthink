@@ -675,6 +675,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/04', icon: Wrench,
+        ko: { title: '다 풀고 화면이 꺼져도 기록 미인정이 뜨지 않아요', desc: '마지막 선을 긋자마자 폰 화면이 꺼지면, 서버 시계가 그동안 계속 흘러 「기록 미인정」이 뜨는 경우가 있었어요. 이제 마지막 수로 완성된 판은 그 때문에 미인정되지 않아요. 기록은 전처럼 서버가 잰 시간이에요.' },
+        en: { title: 'A screen that sleeps right after the last line no longer voids a clear', desc: "If your phone screen went off right after the last line, the server's clock kept running and the clear could be left uncounted. A board finished by its last move is no longer voided for that. The time is still the server's." },
+      },
+      {
         date: '12/02', icon: DoorOpen,
         ko: { title: '지역대항전: 5초 이상 떠나면 미인정', desc: '도전 중에 탭이나 창을 5초 이상 떠나면 이번 도전은 미인정되고, 떠난 판은 다시 도전할 수 없어요. 5초 안에 돌아오면 그대로 이어서 풀 수 있어요. 지역대항전은 이제 시계가 멈추지 않고, 도전 중에 뒤로가기를 누르면 나갈지 한 번 더 물어요(나가면 그 맵은 다시 도전할 수 없어요).' },
         en: { title: 'Region Clash: leave for 5 seconds and it won\'t count', desc: "Leave the tab or window for 5 seconds or more during a try and it won't count, and that board can't be tried again. Come back within 5 seconds and you carry on as before. The Region Clash clock no longer stops, and pressing back during a try asks before you leave (leave and that map can't be tried again)." },
@@ -1197,6 +1202,19 @@ const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', '
 for (const key of FLAG_APPEAL_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// The logic map challenges (src/components/logic/LogicGame.tsx): leaving the board pauses the run (12/04).
+const LOGIC_PAUSE_NOTES: GameUpdate[] = [
+  {
+    date: '12/04', icon: Timer,
+    ko: { title: '판을 떠나도 기록이 무효가 되지 않아요 — 시계만 멈춰요', desc: '새로운 맵·맵 뺏기 도중 다른 탭이나 앱으로 가거나 화면이 꺼지면, 이제 기록이 무효가 되지 않고 시계가 멈춰요(판은 가려져요). 돌아오면 이어서 흐르고, 창을 닫았다면 다음에 「이어하기」로 다른 기기에서도 계속 풀 수 있어요.' },
+    en: { title: 'Leaving the board no longer voids a run: the clock just stops', desc: 'Switch to another tab or app, or let the screen turn off, during a new map or a takeover and the clock now stops (the board is hidden) instead of voiding the record. It carries on when you come back; closed the page? Tap Resume later, even on another device.' },
+  },
+];
+for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [...LOGIC_PAUSE_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.
