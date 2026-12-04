@@ -34,10 +34,11 @@ export const fetchWallet = () => call<{ pieces: number; tokens: number }>('my_wa
 /** Ends a run without a clear (give up, time up, leaving). */
 export const finishRun = (run: string, cleared: boolean, hints: number) => call<FinishResult>('slither_finish', { p_run: run, p_cleared: cleared, p_hints: hints });
 /** A clear: the server replays every move on its own copy of the board before it counts. */
-export async function finishCleared(run: string, steps: ReplayStep[]): Promise<{ data: FinishResult | null; error: string | null }> {
+export async function finishCleared(run: string, steps: ReplayStep[], clock?: number): Promise<{ data: FinishResult | null; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase) return { data: null, error: 'offline' };
-  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps } });
+  // `clock`: the page's board clock at the clear; the server settles time away with it (slither_contact).
+  const { data, error } = await supabase.functions.invoke('slither-finish', { body: { run, steps, ...(clock !== undefined ? { clock: Math.round(clock) } : {}) } });
   return { data: error ? null : (data as FinishResult), error: error ? error.message : null };
 }
 /**
@@ -66,12 +67,19 @@ export type SavedRun = SlitherRun & { kind: 'new' | 'beat' | 'region'; elapsed: 
  * `keepalive` false: the normal request only (the page stays open, and one request keeps the order with what follows).
  * On a 대항전 run this reports a leave instead: the clock keeps running (rw_away).
  */
-export function pauseRun(run: string, steps: ReplayStep[] | null, keepalive = true) {
-  if (keepalive) keepaliveRpc('slither_pause', { p_run: run, p_steps: steps }, { p_run: run, p_steps: null });
-  return call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps });
+export function pauseRun(run: string, steps: ReplayStep[] | null, keepalive = true, clock?: number) {
+  const c = clock !== undefined ? { p_clock: Math.round(clock) } : {};
+  if (keepalive) keepaliveRpc('slither_pause', { p_run: run, p_steps: steps, ...c }, { p_run: run, p_steps: null, ...c });
+  return call<{ ok: boolean; elapsed: number }>('slither_pause', { p_run: run, p_steps: steps, ...c });
 }
-/** Back on the board: the clock runs again. Returns the run with its saved moves. */
-export const resumeRun = (run: string) => call<SavedRun>('slither_resume', { p_run: run });
+/**
+ * Back on the board: the clock runs again. Returns the run with its saved moves. `clock`: this page's board clock (the
+ * server settles time away whose pause never reached it with it, see slither_contact); none when the page has none.
+ */
+export const resumeRun = (run: string, clock?: number) => call<SavedRun>('slither_resume', { p_run: run, ...(clock !== undefined ? { p_clock: Math.round(clock) } : {}) });
+/** Heartbeat while the board is on screen (every BEAT_MS): keeps the server's time in step with the page's. */
+export const beatRun = (run: string, clock: number) => call<{ ok: boolean; elapsed: number }>('slither_beat', { p_run: run, p_clock: Math.round(clock) });
+export const BEAT_MS = 20_000;
 /** My paused run, if any (not resumed by this). */
 export const fetchSaved = () => call<SavedRun | null>('slither_current');
 export const fetchRanking = (limit = 10) => call<RankRow[]>('slither_ranking', { p_limit: limit });

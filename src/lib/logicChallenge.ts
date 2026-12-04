@@ -28,12 +28,12 @@ export const startBeatMap = (board: string) => call<LogicRun>('logic_start_beat'
  * `trace`: the input trace kept with the run for review (see logicTrace.ts). If the call with it fails for any reason
  * but the run being gone (a server without the trace parameters yet, a payload refused), the run is sent again without it.
  */
-export async function finishMap(run: string, steps: LogicStep[] | null, away: [number, number][] = [], trace?: LogicTrace | null) {
-  const base = { p_run: run, p_steps: steps, p_away: away };
-  if (!trace) return call<LogicFinish>('logic_finish', base);
-  const res = await call<LogicFinish>('logic_finish', { ...base, p_trace: trace.steps, p_signals: trace.signals });
+export async function finishMap(run: string, steps: LogicStep[] | null, away: [number, number][] = [], trace?: LogicTrace | null, clock?: number) {
+  const base = { p_run: run, p_steps: steps, p_away: away, ...(clock !== undefined ? { p_clock: Math.round(clock) } : {}) };
+  const res = await call<LogicFinish>('logic_finish', trace ? { ...base, p_trace: trace.steps, p_signals: trace.signals } : base);
   if (!res.error || res.error === 'offline' || res.error.includes('not_found')) return res;
-  return call<LogicFinish>('logic_finish', base);
+  // A server without the trace or clock parameters yet, or a payload refused: the run is sent again without them.
+  return call<LogicFinish>('logic_finish', { p_run: run, p_steps: steps, p_away: away });
 }
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type LogicSaved = LogicRun & { game: LogicGameId; kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: LogicStep[]; moves?: number };
@@ -43,12 +43,19 @@ export type LogicSaved = LogicRun & { game: LogicGameId; kind: 'new' | 'beat'; e
  * request too (logic_pause is idempotent). A save too big for keepalive stops the clock that way and leaves the moves
  * to the normal request.
  */
-export function pauseMap(run: string, steps: LogicStep[] | null) {
-  keepaliveRpc('logic_pause', { p_run: run, p_steps: steps }, { p_run: run, p_steps: null });
-  return call<{ ok: boolean; elapsed: number }>('logic_pause', { p_run: run, p_steps: steps });
+export function pauseMap(run: string, steps: LogicStep[] | null, clock: number) {
+  const c = Math.round(clock);
+  keepaliveRpc('logic_pause', { p_run: run, p_steps: steps, p_clock: c }, { p_run: run, p_steps: null, p_clock: c });
+  return call<{ ok: boolean; elapsed: number }>('logic_pause', { p_run: run, p_steps: steps, p_clock: c });
 }
-/** Back on the board: the clock runs again. Returns the run with its saved moves. */
-export const resumeMap = (run: string) => call<LogicSaved>('logic_resume', { p_run: run });
+/**
+ * Back on the board: the clock runs again. Returns the run with its saved moves. `clock`: this page's board clock
+ * (the server settles the time away with it, see logic_contact); none when the page has no clock for the run.
+ */
+export const resumeMap = (run: string, clock?: number) => call<LogicSaved>('logic_resume', { p_run: run, ...(clock !== undefined ? { p_clock: Math.round(clock) } : {}) });
+/** Heartbeat while the board is on screen (every BEAT_MS): keeps the server's time in step with the page's. */
+export const beatMap = (run: string, clock: number) => call<{ ok: boolean; elapsed: number }>('logic_beat', { p_run: run, p_clock: Math.round(clock) });
+export const BEAT_MS = 20_000;
 /** My paused run of this game, if any (not resumed by this). */
 export const fetchLogicSaved = (game: LogicGameId) => call<LogicSaved | null>('logic_current', { p_game: game });
 export const fetchLogicRanking = (game: LogicGameId, limit = 10) => call<LogicRankRow[]>('logic_ranking', { p_game: game, p_limit: limit });

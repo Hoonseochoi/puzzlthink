@@ -15,7 +15,7 @@ import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
 import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, solved, startSteps } from '@/lib/logicPuzzles';
-import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken } from '@/lib/logicChallenge';
+import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken, beatMap, BEAT_MS } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
 import MasyuBoard from './MasyuBoard';
@@ -150,21 +150,21 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     pausedRef.current = at; setPausedAt(at);
     keepLocal();
     const r = runRef.current;
-    if (r) pauseSent.current = pauseMap(r.run, stepsRef.current);
+    if (r) pauseSent.current = pauseMap(r.run, stepsRef.current, at - startedRef.current);
   };
   /** Back on the board: the clock carries on from where it stopped. */
   const unpause = () => {
     const since = pausedRef.current;
     if (since === null) return;
     const away = Date.now() - since;
-    const from = since - startedRef.current;
+    const from = since - startedRef.current; // the board clock, stopped since the pause
     pausedRef.current = null; setPausedAt(null);
     startedRef.current += away; setStartedAt(startedRef.current);
     pausesRef.current.push([from, from + away]);
     const r = runRef.current;
     if (!r || phaseRef.current !== 'play') return;
     if (away >= BACK_NOTE_MS) { setBackNote(true); timers.current.push(window.setTimeout(() => setBackNote(false), 3500)); }
-    (pauseSent.current ?? Promise.resolve()).then(() => resumeMap(r.run)).then(({ error: err }) => {
+    (pauseSent.current ?? Promise.resolve()).then(() => resumeMap(r.run, from)).then(({ error: err }) => {
       // The run is gone (given up or replaced on another device): back to the lobby.
       if (err?.includes('not_found') && runRef.current === r) {
         traceRef.current?.stop(); traceRef.current = null;
@@ -210,6 +210,15 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     window.addEventListener('pagehide', pause);
     return () => { document.removeEventListener('visibilitychange', onVisibility); window.removeEventListener('pagehide', pause); pause(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- handlers read refs only
+  // Heartbeat while a challenge board is on screen: the server counts the time between beats as board time, and only a
+  // silence (the page hidden, asleep or closed) can be settled as time away (logic_contact).
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const r = runRef.current;
+      if (r && phaseRef.current === 'play' && pausedRef.current === null && !document.hidden) beatMap(r.run, clock());
+    }, BEAT_MS);
+    return () => window.clearInterval(id);
+  }, []);
 
   // Lobby lists: the ranking (boards owned), my place and the published boards.
   useEffect(() => {
@@ -219,7 +228,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     if (isBlock) fetchBlockTimes(game, 10).then(({ data }) => { if (alive) setTimes(data ?? []); });
     if (mode === 'beat') fetchLogicBoards(game, 40).then(({ data }) => { if (alive) setBoards(data ?? []); });
     if (user) fetchLogicMe(game).then(({ data }) => { if (alive) setMe(data); });
-    if (user) fetchLogicSaved(game).then(({ data }) => { if (alive) setSaved(data ?? null); });
+    if (user) fetchLogicSaved(game).then(({ data }) => {
+      if (!alive) return;
+      // A run whose pause never reached the server is not settled until it is resumed: show this browser's own clock.
+      const kept = readSave(game);
+      setSaved(data && kept?.run === data.run ? { ...data, elapsed: Math.min(data.elapsed, kept.elapsed) } : data ?? null);
+    });
     return () => { alive = false; };
   }, [mode, user, listTick, game, isBlock]);
 
@@ -227,14 +241,15 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const resumeSaved = async () => {
     if (!saved || resuming) return;
     setResuming(true); setError(null);
-    const { data } = await resumeMap(saved.run);
+    // This browser's own clock for the run, if it kept one at its last pause (time away is settled with it).
+    const kept = readSave(game);
+    const { data } = await resumeMap(saved.run, kept?.run === saved.run ? kept.elapsed : undefined);
     setResuming(false);
     if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
     const m: Mode = data.kind === 'beat' ? 'beat' : 'challenge';
     setMode(m); setFocus(null);
     const url = new URL(window.location.href); url.searchParams.set('mode', m); url.searchParams.delete('board'); window.history.replaceState(null, '', url);
     // This browser may hold moves made after the last pause reached the server.
-    const kept = readSave(game);
     const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
     const r: LogicRun = { run: data.run, board: data.board, seed: data.seed, size: data.size, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
     runRef.current = r; setRun(r); setSaved(null);
@@ -271,14 +286,14 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const endRun = async (cleared: boolean) => {
     const r = runRef.current;
     if (!r) return;
+    const at = clock(); // the board clock at the clear (or give up): the server settles any time away with it
     runRef.current = null;
     let trace = null;
     try { trace = traceRef.current?.finish(cleared, pausesRef.current) ?? null; } catch { trace = null; } // never in the way of finishing
     traceRef.current = null;
     dropSave(game);
-    const fallbackMs = clock();
-    const { data } = await finishMap(r.run, cleared ? stepsRef.current : null, [], trace);
-    setResult(data ?? { ok: false, ms: fallbackMs, rank: null, total: null, maps: null });
+    const { data } = await finishMap(r.run, cleared ? stepsRef.current : null, [], trace, at);
+    setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
     if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
     setListTick((n) => n + 1);
   };

@@ -38,13 +38,14 @@ Deno.serve(async (req) => {
   const user = auth?.user;
   if (!user) return json({ error: 'sign_in' }, 401);
 
-  let body: { run?: unknown; steps?: unknown; board?: unknown };
+  let body: { run?: unknown; steps?: unknown; board?: unknown; clock?: unknown };
   try { body = await req.json(); } catch { return json({ error: 'bad_body' }, 400); }
   const runId = typeof body.run === 'string' ? body.run : '';
   const wantsBoard = body.board === true;
   if (!runId || (!wantsBoard && !Array.isArray(body.steps))) return json({ error: 'bad_body' }, 400);
 
   const { data: run } = await admin.from('slither_runs').select('user_id, finished_at, started_at, challenge_id, paused_at, paused_ms, kind, away_at, away_n, away_max_ms').eq('id', runId).maybeSingle();
+  let pauses: unknown = null;
   if (!run || run.user_id !== user.id || run.finished_at) return json({ error: 'not_found' }, 404);
   const { data: board } = await admin.from('slither_challenges').select('seed, dots').eq('id', run.challenge_id).single();
   if (!board) return json({ error: 'not_found' }, 404);
@@ -53,6 +54,20 @@ Deno.serve(async (req) => {
     return json({ dots: puzzle.dots, clues: puzzle.clues });
   }
   if (!Array.isArray(body.steps)) return json({ error: 'bad_body' }, 400);
+
+  // Settle the time with the page's board clock first (slither_contact, 20271219810000): a clear that reached us late
+  // (the phone slept right after the last line) or a pause that never arrived does not count time away from the board.
+  // The page's clock is never earlier than its own last move. Older pages send no clock: settled the old way.
+  if (typeof body.clock === 'number' && Number.isFinite(body.clock) && run.kind !== 'region') {
+    const lastT = body.steps.reduce((m: number, st) => { const t = (st as { t?: unknown })?.t; return typeof t === 'number' && Number.isFinite(t) ? Math.max(m, t) : m; }, 0);
+    const clock = Math.min(2_000_000_000, Math.max(Math.round(body.clock), Math.round(lastT)));
+    const { data: settled, error: settleErr } = await admin.rpc('slither_contact_as', { p_run: runId, p_user: user.id, p_clock: clock });
+    // Never in the way of a clear: without it (an older database) the time is the old one.
+    if (!settleErr && settled) {
+      Object.assign(run, { started_at: settled.started_at, paused_at: settled.paused_at, paused_ms: settled.paused_ms });
+      pauses = settled.pauses ?? null;
+    }
+  }
 
   // The time the board was open (as slither_active_ms): pauses are left out, like the moves' `t`.
   const now = Date.now();
@@ -63,7 +78,7 @@ Deno.serve(async (req) => {
   // 대항전: a leave of 5 s or more, or one whose return was never reported, voids the run (20271219300000; rw_away).
   const left = run.kind === 'region' && (run.away_at !== null || (run.away_max_ms ?? 0) >= AWAY_LIMIT_MS);
   const flag = left ? 'left_board' : check.flag;
-  const signals = { ...check.signals, away: { n: run.away_n ?? 0, maxMs: run.away_max_ms ?? 0, open: run.away_at !== null }, pausedMs: run.paused_ms ?? 0 };
+  const signals = { ...check.signals, away: { n: run.away_n ?? 0, maxMs: run.away_max_ms ?? 0, open: run.away_at !== null }, pausedMs: run.paused_ms ?? 0, pauses, clock: typeof body.clock === 'number' ? body.clock : null };
   const { data, error } = await admin.rpc('slither_finish_checked', {
     p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
   });

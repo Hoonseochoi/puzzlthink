@@ -4,12 +4,23 @@
 -- 1. Pause and resume. Leaving the board (another tab or app, the screen off, closing the page) calls logic_pause: the
 --    run's clock stops and the moves so far are kept with it, so it can be picked up later, here or on another device
 --    (logic_current, logic_resume). The run's time is the time the board was open: now - started_at - paused_ms.
---    The server keeps every pause it saw ([board time at the pause, length]) and only its own clock decides the time:
---    nothing the browser reports takes time off.
+--    The server keeps every pause it saw ([board time at the pause, length]).
+--    A pause request does not always arrive (a phone freezes the page when the screen goes off or the app goes to the
+--    background, and the request goes out late or never). Every call from the board (pause, resume, finish, and a
+--    heartbeat every 20 s while the board is on screen: logic_beat) therefore carries the page's own board clock
+--    (`p_clock`, ms), and the server settles the time since the last call (logic_contact):
+--      - a heartbeat counts all of it as board time (the board was on screen and the page was running);
+--      - a pause, resume or finish after a silence counts as board time only what the page says it spent on the board
+--        since its last call, plus CONTACT_SLACK_MS, and never more than the silence itself; the rest was time away
+--        (paused_ms grows, and it is kept in `pauses` like any other pause);
+--      - while the server has the run paused, a call ends the pause: board time since the pause is what the page says
+--        it played since then, never more than the time since the pause (a resume that never arrived).
+--    So the time can only drop for a span in which the server heard nothing from the page. A page that is on screen
+--    sends heartbeats; going offline while solving does not help, as the page's clock keeps running then.
+--    Calls without `p_clock` (older pages) are settled the old way.
 -- 2. The away rule is gone: logic_finish no longer flags 'away' (p_away is still accepted from older pages and ignored).
 --    Runs flagged 'away' before this keep their flag.
--- 3. A clear sent while the run is still paused on the server (a resume that never arrived) counts the open pause as
---    board time: a clear is only made on the board.
+-- 3. A clear sent while the run is still paused on the server (a resume that never arrived) ends the pause as above.
 -- 4. Move times are checked against the real time since the start (pauses included), as in slither-finish: board time
 --    on the two sides drifts a little with every pause, so the old check against board time could refuse honest clears.
 -- 5. 'pace' end_gap (last move long before the finish) no longer applies when the last input is the one that completes
@@ -28,7 +39,9 @@ alter table public.logic_runs
   add column if not exists paused_at timestamptz,
   add column if not exists paused_ms integer not null default 0,
   add column if not exists saved jsonb, -- the moves so far ([cell, value, ms]), as of the last pause
-  add column if not exists pauses jsonb not null default '[]'::jsonb; -- [board ms at the pause, pause length ms], one per resume
+  add column if not exists pauses jsonb not null default '[]'::jsonb, -- [board ms at the pause, time away ms], one per pause
+  add column if not exists seen_at timestamptz, -- the last call from the board …
+  add column if not exists seen_c integer;      -- … and the page's board clock then (logic_contact)
 
 -- Limits of server-side checks that are not published. Read only by security definer functions; no client role can see it.
 create table if not exists public.run_guard (
@@ -57,8 +70,50 @@ returns jsonb language sql stable security definer set search_path = public as $
   from public.logic_boards b where b.id = r.board_id;
 $$;
 
+/**
+ * Settles a run's time up to now with a call from its board (see the head of this file). `p_kind`: 'beat' (the board
+ * is on screen), or 'pause' / 'resume' / 'finish'. `p_clock`: the page's board clock in ms, or null (an older page).
+ * The caller holds the row lock. 'pause' leaves the run paused.
+ */
+create or replace function public.logic_contact(p_run uuid, p_clock integer, p_kind text)
+returns void language plpgsql security definer set search_path = public as $$
+declare r public.logic_runs; slack constant integer := 3000; real_ms integer; claimed integer; board integer; away integer; at_c integer;
+begin
+  select * into r from public.logic_runs where id = p_run;
+  if r.seen_at is null then
+    -- No call settled yet: from the start (no pause so far), from an open pause, or (a run paused before this file)
+    -- from now on.
+    if r.paused_at is not null then r.seen_at := r.paused_at; r.seen_c := public.logic_active_ms(r);
+    elsif r.paused_ms = 0 then r.seen_at := r.started_at; r.seen_c := 0;
+    else
+      update public.logic_runs set seen_at = now(), seen_c = coalesce(p_clock, public.logic_active_ms(r)),
+             paused_at = case when p_kind = 'pause' then coalesce(paused_at, now()) else null end,
+             paused_ms = paused_ms + case when p_kind <> 'pause' and paused_at is not null then greatest(0, (extract(epoch from now() - paused_at) * 1000)::int) else 0 end
+       where id = r.id;
+      return;
+    end if;
+  end if;
+  real_ms := greatest(0, (extract(epoch from now() - r.seen_at) * 1000)::int);
+  claimed := case when p_clock is null or r.seen_c is null then null else greatest(0, p_clock - r.seen_c) end;
+  if r.paused_at is not null then
+    -- Paused on the server since seen_at: board time is what the page played since (an older page: none).
+    board := least(real_ms, coalesce(claimed, 0));
+    at_c := r.seen_c;
+  else
+    board := case when claimed is null or p_kind = 'beat' then real_ms else least(real_ms, claimed + slack) end;
+    at_c := coalesce(p_clock, r.seen_c);
+  end if;
+  away := real_ms - board;
+  update public.logic_runs
+     set paused_ms = paused_ms + away,
+         pauses = case when away >= 1000 and jsonb_array_length(pauses) < 500 then pauses || jsonb_build_array(jsonb_build_array(coalesce(at_c, 0), away)) else pauses end,
+         paused_at = case when p_kind = 'pause' then now() end,
+         seen_at = now(), seen_c = coalesce(p_clock, r.seen_c + board)
+   where id = r.id;
+end; $$;
+
 /** Pause my run: the clock stops and `p_steps` (the moves so far) are kept. Calling it again only updates the moves. */
-create or replace function public.logic_pause(p_run uuid, p_steps jsonb default null)
+create or replace function public.logic_pause(p_run uuid, p_steps jsonb default null, p_clock integer default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare r public.logic_runs;
 begin
@@ -67,26 +122,34 @@ begin
   if p_steps is not null and (jsonb_typeof(p_steps) <> 'array' or jsonb_array_length(p_steps) > 6000 or pg_column_size(p_steps) > 1048576) then
     raise exception 'bad_steps';
   end if;
-  update public.logic_runs set paused_at = coalesce(paused_at, now()), saved = coalesce(p_steps, saved) where id = r.id
-    returning * into r;
+  -- A second copy of the same pause (keepalive and normal request) only updates the moves.
+  if r.paused_at is null or p_clock is distinct from r.seen_c then perform public.logic_contact(r.id, p_clock, 'pause'); end if;
+  update public.logic_runs set saved = coalesce(p_steps, saved) where id = r.id returning * into r;
   return jsonb_build_object('ok', true, 'elapsed', public.logic_active_ms(r));
 end; $$;
 
-/** Resume my run: the clock runs again from where it stopped, and the pause is kept. Returns the run's state. */
-create or replace function public.logic_resume(p_run uuid)
+/** Resume my run: the clock runs again from where it stopped. Returns the run's state. `p_clock`: the page's board clock (null from the lobby). */
+create or replace function public.logic_resume(p_run uuid, p_clock integer default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare r public.logic_runs; len integer;
+declare r public.logic_runs;
 begin
   select * into r from public.logic_runs where id = p_run and user_id = auth.uid() and finished_at is null for update;
   if not found then raise exception 'not_found'; end if;
-  if r.paused_at is not null then
-    len := greatest(0, (extract(epoch from now() - r.paused_at) * 1000)::int);
-    update public.logic_runs
-       set pauses = case when jsonb_array_length(pauses) < 500 then pauses || jsonb_build_array(jsonb_build_array(public.logic_active_ms(r), len)) else pauses end,
-           paused_ms = paused_ms + len, paused_at = null
-     where id = r.id returning * into r;
-  end if;
+  perform public.logic_contact(r.id, p_clock, 'resume');
+  select * into r from public.logic_runs where id = p_run;
   return public.logic_run_state(r);
+end; $$;
+
+/** Heartbeat while my board is on screen (every 20 s): keeps the server's time in step, and ends a pause whose resume never arrived. */
+create or replace function public.logic_beat(p_run uuid, p_clock integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare r public.logic_runs;
+begin
+  select * into r from public.logic_runs where id = p_run and user_id = auth.uid() and finished_at is null for update;
+  if not found then raise exception 'not_found'; end if;
+  perform public.logic_contact(r.id, p_clock, 'beat');
+  select * into r from public.logic_runs where id = p_run;
+  return jsonb_build_object('ok', true, 'elapsed', public.logic_active_ms(r));
 end; $$;
 
 /** My run of this game waiting to be resumed (paused or saved, not finished); null if none. Does not resume it. */
@@ -94,7 +157,8 @@ create or replace function public.logic_current(p_game text)
 returns jsonb language sql stable security definer set search_path = public as $$
   select public.logic_run_state(r) - 'steps' || jsonb_build_object('moves', (select count(distinct (e ->> 2)) from jsonb_array_elements(coalesce(r.saved, '[]'::jsonb)) e where (e ->> 2)::int > 0))
     from public.logic_runs r
-   where r.user_id = auth.uid() and r.game = p_game and r.finished_at is null and (r.paused_at is not null or r.saved is not null)
+   where r.user_id = auth.uid() and r.game = p_game and r.finished_at is null
+     and (r.paused_at is not null or r.saved is not null or r.seen_at < now() - interval '1 minute') -- left without a pause reaching us
    order by r.started_at desc limit 1;
 $$;
 
@@ -183,7 +247,9 @@ revoke all on function public.logic_marks_ok(text, integer, text, smallint[], sm
 
 -- ─── finish ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-CREATE OR REPLACE FUNCTION public.logic_finish(p_run uuid, p_steps jsonb, p_away jsonb DEFAULT '[]'::jsonb, p_trace jsonb DEFAULT NULL::jsonb, p_signals jsonb DEFAULT NULL::jsonb)
+-- `p_clock` (new): the page's board clock when the board was solved or given up (see logic_contact).
+drop function if exists public.logic_finish(uuid, jsonb, jsonb, jsonb, jsonb);
+CREATE OR REPLACE FUNCTION public.logic_finish(p_run uuid, p_steps jsonb, p_away jsonb DEFAULT '[]'::jsonb, p_trace jsonb DEFAULT NULL::jsonb, p_signals jsonb DEFAULT NULL::jsonb, p_clock integer DEFAULT NULL)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -195,9 +261,14 @@ declare r public.logic_runs; b public.logic_boards; want text; took integer; wal
 begin
   select * into r from public.logic_runs where id = p_run and user_id = auth.uid() and finished_at is null for update;
   if not found then raise exception 'not_found'; end if;
-  -- The board's open time. A clear sent while the run is still paused counts the open pause as board time.
+  -- Settle the time with the page's clock first (logic_contact): a clear that reached the server late (the phone slept
+  -- right after the last move) or a pause or resume that never arrived does not count time away from the board. The
+  -- page's clock can never be earlier than its own last move.
+  perform public.logic_contact(r.id, case when p_clock is null then null
+    else greatest(p_clock, coalesce((select max((e ->> 2)::int) from jsonb_array_elements(case when jsonb_typeof(p_steps) = 'array' then p_steps else '[]'::jsonb end) e where jsonb_typeof(e) = 'array'), 0)) end, 'finish');
+  select * into r from public.logic_runs where id = p_run;
   wall := (extract(epoch from now() - r.started_at) * 1000)::int;
-  took := case when p_steps is null then public.logic_active_ms(r) else greatest(0, wall - coalesce(r.paused_ms, 0)) end;
+  took := public.logic_active_ms(r);
   select * into b from public.logic_boards where id = r.board_id for update;
   select lp.answer into want from public.logic_pool lp where lp.game = b.game and lp.seed = b.seed;
   if p_steps is not null and jsonb_typeof(p_steps) = 'array' and jsonb_array_length(p_steps) between 1 and 6000 and want is not null then
@@ -253,7 +324,7 @@ begin
   end if;
   if v_pace is not null then
     v_signals := coalesce(v_signals, '{}'::jsonb) || jsonb_build_object('srv', v_pace || jsonb_build_object('rush', v_rush,
-      'paused', jsonb_build_object('n', jsonb_array_length(r.pauses), 'ms', r.paused_ms, 'open', r.paused_at is not null)));
+      'paused', jsonb_build_object('n', jsonb_array_length(r.pauses), 'ms', r.paused_ms, 'clock', p_clock)));
   end if;
   ok := good and v_flag is null and took <= 3 * 3600 * 1000 and (r.kind = 'new' or took <= coalesce(r.limit_ms, b.holder_ms) + 1500);
   update public.logic_runs set finished_at = now(), ms = took, result = case when ok then 'clear' else 'fail' end, flag = v_flag,
@@ -278,7 +349,11 @@ begin
 end; $function$;
 
 revoke execute on function public.logic_active_ms(public.logic_runs), public.logic_run_state(public.logic_runs) from public, anon, authenticated;
-revoke execute on function public.logic_pause(uuid, jsonb), public.logic_resume(uuid), public.logic_current(text) from public, anon;
-grant execute on function public.logic_pause(uuid, jsonb), public.logic_resume(uuid), public.logic_current(text) to authenticated;
+revoke execute on function public.logic_contact(uuid, integer, text) from public, anon, authenticated;
+revoke execute on function public.logic_pause(uuid, jsonb, integer), public.logic_resume(uuid, integer), public.logic_beat(uuid, integer), public.logic_current(text),
+  public.logic_finish(uuid, jsonb, jsonb, jsonb, jsonb, integer) from public, anon;
+grant execute on function public.logic_pause(uuid, jsonb, integer), public.logic_resume(uuid, integer), public.logic_beat(uuid, integer), public.logic_current(text),
+  public.logic_finish(uuid, jsonb, jsonb, jsonb, jsonb, integer) to authenticated;
+grant execute on function public.logic_finish(uuid, jsonb, jsonb, jsonb, jsonb, integer) to service_role;
 
 notify pgrst, 'reload schema';
