@@ -25,6 +25,31 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  mystery_sign: {
+    name: { ko: '미스터리 사인', en: 'Mystery Sign' },
+    items: [
+      {
+        date: '12/05', icon: Trophy,
+        ko: { title: '랭커들의 풀이 · 댓글', desc: '랭킹 아래에서 챌린지 1~3등의 판을 문제마다 "힌트 몇 번 · 오답 몇 번"으로 보고, 부른 수와 힌트, 낸 답을 재생(1x·2x·4x)해 볼 수 있어요. 규칙은 공개하지 않아요. 그 아래 댓글은 로그인하면 쓸 수 있어요.' },
+        en: { title: 'Top players’ replays and comments', desc: 'Under the ranking, see the top three challenge runs puzzle by puzzle (hints used, wrong answers) and replay their calls, hints and answers at 1x, 2x or 4x. The rules stay secret. Members can comment below.' },
+      },
+      {
+        date: '12/05', icon: GraduationCap,
+        ko: { title: '따라 하는 튜토리얼 · 공략 가이드', desc: '처음 들어오면 튜토리얼이 열려요. 연습 규칙으로 수를 불러 보고, 앞/뒤를 바꿔 보고, 정답을 넣어 봐요. 연습 문제 3개를 더 풀 수 있고, 공략 페이지에는 힌트 뽑는 요령과 풀이 예시가 있어요. 연습 규칙은 실제 게임에 나오지 않아요.' },
+        en: { title: 'Hands-on tutorial and a guide', desc: 'The tutorial opens on your first visit: call numbers, swap sides and answer on a practice rule, then try three more practice puzzles. The guide covers hint tricks with worked examples. Practice rules never appear in the real game.' },
+      },
+      {
+        date: '12/05', icon: Sparkles,
+        ko: { title: '새 게임: 미스터리 사인', desc: '54 ✦ 76 = ? 가운데 기호의 숨은 규칙을 수를 넣어 보며 찾아요. 챌린지는 수 부르기 50번, 시간 제한 없이 맞힌 문제 수로 겨루고, 판은 서버에 저장돼 다른 기기에서도 이어서 해요.' },
+        en: { title: 'New game: Mystery Sign', desc: 'Feed numbers to the sign in 54 ✦ 76 = ? and crack its hidden rule. The challenge gives you 50 calls and no time limit, and your run is saved on the server so you can carry on from any device.' },
+      },
+      {
+        date: '12/05', icon: Users,
+        ko: { title: '친구 방 · 오픈 대전 (2~6명)', desc: '짝끼리 수를 하나씩 내 힌트를 받고 버저로 답해요. 맞히면 +1, 틀리면 −1. DOUBLE · SECRET · 무감점 아이템은 대결에서만, 게임마다 한 번씩 써요. 규칙과 정답은 서버만 알아요.' },
+        en: { title: 'Friend rooms and open matches (2–6)', desc: 'Pairs give a number each for a hint, then everyone buzzes to answer: right +1, wrong −1. DOUBLE, SECRET and NO PENALTY are for matches only, once each per game. Only the server knows the rules and answers.' },
+      },
+    ],
+  },
   choice_holdem: {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [
