@@ -6,7 +6,7 @@ import {
   MSN_ITEMS, type MsnRoom, type MsnRoomAction, callersFor, canBuzz, createMsnRoom, groupsFor, msnRanking, pairOf, redactMsnRoom,
   reduceMsnRoom, stepRequests,
 } from '../../src/lib/mysterySignRoom';
-import { isProblemItself } from '../../src/lib/mysterySign';
+import { isProblemNumber } from '../../src/lib/mysterySign';
 
 let now = 1_000_000;
 Date.now = () => now;
@@ -61,7 +61,7 @@ const refused = (s: MsnRoom, a: MsnRoomAction, seat: number | null, host = false
 function fetchHints(s: MsnRoom): MsnRoom {
   eq(s.phase, 'fetch', 'all picks in → fetch');
   const list = stepRequests(s).map((r) => ({ ...r, c: practice(r.x, r.y) }));
-  for (const r of list) ok(!isProblemItself(s.problems[s.index], r.x, r.y), 'a hint is never the problem itself');
+  for (const r of list) ok(!isProblemNumber(s.problems[s.index], r.x) && !isProblemNumber(s.problems[s.index], r.y), 'a hint never holds a problem number');
   return act(s, { t: 'hints', list }, 0, true);
 }
 function pickAll(s: MsnRoom, n = 7): MsnRoom {
@@ -136,16 +136,28 @@ for (let n = 2; n <= 6; n += 1) {
   eq(s.log[0].hints.length, 16, '16 hints kept');
 }
 
-// ---------- the answer clock, picks that would make the problem itself ----------
+// ---------- the answer clock, problem numbers refused ----------
 {
   let s = act(act(act(seated(2), { t: 'config', rounds: 3 }, 0, true), { t: 'start' }, 0, true), { t: 'dealt', match: 'm', problems: deal(3) }, 0, true);
   s = skipItems(s);
   const p = s.problems[0];
   const [f, b] = s.callers[0];
-  s = act(s, { t: 'pick', n: p.a }, f);
-  s = act(s, { t: 'pick', n: p.b }, b);
-  const req = stepRequests(s)[0];
-  ok(!isProblemItself(p, req.x, req.y) && req.x === p.a, 'both problem numbers: the back one is replaced');
+  ok(refused(s, { t: 'pick', n: p.a }, f) && refused(s, { t: 'pick', n: p.b }, b), 'a problem number cannot be picked');
+  { // a stale pick of a problem number (old browser) is replaced before the server is asked
+    const req = stepRequests({ ...s, picks: s.picks.map((v, i) => (i === f ? p.a : i === b ? p.b : v)) })[0];
+    ok(!isProblemNumber(p, req.x) && !isProblemNumber(p, req.y), 'stale problem-number picks are replaced');
+  }
+  { // nobody picks: the random numbers the host fills in are never problem numbers
+    const was = now;
+    now = s.deadline + 1;
+    for (let k = 0; k < 40; k++) {
+      const u = reduceMsnRoom(s, { t: 'timeout' }, 0, true)!;
+      for (const [ff, bb] of u.callers) ok(!isProblemNumber(p, u.picks[ff]!) && !isProblemNumber(p, u.picks[bb]!), 'random picks avoid problem numbers');
+    }
+    now = was;
+  }
+  s = act(s, { t: 'pick', n: 7 }, f);
+  s = act(s, { t: 'pick', n: 8 }, b);
   s = fetchHints(s);
   s = act(s, { t: 'buzz' }, 1);
   now = s.deadline + 1;

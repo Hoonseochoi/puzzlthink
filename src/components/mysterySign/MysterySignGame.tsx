@@ -12,7 +12,7 @@ import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE } from 
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { useAuth } from '@/components/AuthProvider';
 import {
-  MSN_CALLS, type MsnDone, type MsnRun, forgetRun, msnCall, msnFinish, msnGuess, msnReady, msnCurrent, msnSkip, msnStart, msnView, savedRunId, validAnswer, validNumber,
+  MSN_CALLS, type MsnDone, type MsnRun, forgetRun, msnCall, msnFinish, msnGuess, msnReady, msnCurrent, msnSkip, msnStart, msnView, savedRunId, validAnswer, validNumber, isProblemNumber,
 } from '@/lib/mysterySign';
 import MysterySignMark, { type MarkMood } from './MysterySignMark';
 import MsnPracticeTutorial, { TUTORIAL_SEEN_KEY } from './MsnPracticeTutorial';
@@ -122,6 +122,7 @@ export default function MysterySignGame() {
   const call = useCallback(async () => {
     const n = numRef.current;
     if (!run || busyRef.current || !validNumber(n) || run.calls <= 0) return;
+    if (run.cur && isProblemNumber(run.cur, Number(n))) return;
     put('call', '');
     await work(async () => land(await msnCall(run.id, Number(n), front), run));
   }, [run, front, land, put]);
@@ -155,6 +156,7 @@ export default function MysterySignGame() {
   useDigitKeys(phase === 'play' && !busy, onDigit, onBack, onEnter);
 
   const cur = run?.cur ?? null;
+  const givenNum = !!cur && validNumber(num) && isProblemNumber(cur, Number(num));
   const shown = fx?.prev ?? null; // a just-finished puzzle stays up for a moment with its answer
   const mood: MarkMood = fx?.kind === 'right' ? 'right' : fx?.kind === 'wrong' ? 'wrong' : run?.last?.t === 'hint' ? 'zap' : 'idle';
   const rows = shown ? hintRows(shown.hints, `d${run?.done.length}`) : cur ? hintRows(cur.hints, `c${run?.no}`) : [];
@@ -258,9 +260,10 @@ export default function MysterySignGame() {
                   </div>
                 )}
 
+                {tab === 'call' && givenNum && <p className="-mt-1 mb-1.5 break-keep text-center text-[11px] font-bold text-[#ffb0ba]">{c.givenNumber}</p>}
                 <NumberPad
                   onDigit={onDigit} onBack={onBack} onEnter={onEnter} disabled={busy || !!fx}
-                  canEnter={tab === 'call' ? validNumber(num) && run.calls > 0 : validAnswer(ans)}
+                  canEnter={tab === 'call' ? validNumber(num) && !givenNum && run.calls > 0 : validAnswer(ans)}
                   enterLabel={busy ? <Loader2 size={15} className="animate-spin" /> : tab === 'call' ? <>{c.call}<span className="font-mono text-[10px] opacity-70">−1</span></> : c.answer}
                   tone={tab === 'call' ? 'accent' : 'cyan'}
                 />

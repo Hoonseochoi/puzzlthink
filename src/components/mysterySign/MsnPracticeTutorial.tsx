@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowLeftRight, Check, GraduationCap, Megaphone, Swords, Target, X } from 'lucide-react';
 import { type PracticeRule, PRACTICE_RULES, practiceProblem, practiceRule } from '@/lib/mysterySignPractice';
-import { validAnswer, validNumber } from '@/lib/mysterySign';
+import { isProblemNumber, validAnswer, validNumber } from '@/lib/mysterySign';
 import type { MarkMood } from './MysterySignMark';
 import { HintList, type HintRow, NumberPad, ProblemCard, Sparks, Stamp, useDigitKeys } from './MsnParts';
 
@@ -23,7 +23,7 @@ const T = {
       { title: '정답을 내 보세요', body: '1 → 5, 10 → 23: 앞 수가 9 늘자 결과가 18 늘었어요. 앞 수를 두 배 하고 뒤 수를 더하는 규칙! 54 ✦ 76은? 「정답 내기」에 답을 넣으세요.', expect: '184' },
       { title: '챌린지와 대결', body: '' },
     ],
-    rightTip: '정답! 54 × 2 + 76 = 184.', wrongTip: '다시 계산해 보세요: 앞 수 × 2 + 뒤 수.', wantNumber: (n: string) => `${n}을(를) 눌러 주세요`, wantSide: '먼저 「내 수를 앞에」를 눌러 뒤로 바꿔 주세요',
+    rightTip: '정답! 54 × 2 + 76 = 184.', wrongTip: '다시 계산해 보세요: 앞 수 × 2 + 뒤 수.', wantNumber: (n: string) => `${n}을(를) 눌러 주세요`, wantSide: '먼저 「내 수를 앞에」를 눌러 뒤로 바꿔 주세요', given: '문제에 나온 수는 부를 수 없어요',
     modes: [
       { icon: 'target', title: '챌린지 (혼자)', lines: ['수 부르기 50번, 시간 제한 없음. 맞힌 문제 수가 점수예요.', '짝 수는 1~99 랜덤. 오답과 넘기기도 1번씩 써요.', '판은 서버에 저장돼 언제든 이어서 해요.'] },
       { icon: 'swords', title: '대결 (친구 2~6명)', lines: ['짝끼리 수를 하나씩 내 힌트를 받아요: 한 사람은 앞, 한 사람은 뒤.', '규칙을 찾으면 버저! 맞히면 +1, 틀리면 −1.', '아이템 DOUBLE · SECRET · 무감점은 대결에서만, 게임마다 한 번씩.'] },
@@ -43,7 +43,7 @@ const T = {
       { title: 'Give the answer', body: '1 → 5, 10 → 23: the front went up 9 and the result up 18. Double the front, add the back! What is 54 ✦ 76? Type it under Answer.', expect: '184' },
       { title: 'Challenge and matches', body: '' },
     ],
-    rightTip: 'Correct! 54 × 2 + 76 = 184.', wrongTip: 'Try again: front × 2 + back.', wantNumber: (n: string) => `Type ${n}`, wantSide: 'First tap "Mine in front" to move yours behind',
+    rightTip: 'Correct! 54 × 2 + 76 = 184.', wrongTip: 'Try again: front × 2 + back.', wantNumber: (n: string) => `Type ${n}`, wantSide: 'First tap "Mine in front" to move yours behind', given: 'You cannot call a number shown in the puzzle',
     modes: [
       { icon: 'target', title: 'Challenge (solo)', lines: ['50 calls, no time limit. Your score is puzzles solved.', 'The partner number is a random 1–99. Wrong answers and skips cost a call.', 'Your run is saved on the server: carry on any time.'] },
       { icon: 'swords', title: 'Match (2–6 friends)', lines: ['Pairs each give a number for a hint: one in front, one behind.', 'Found the rule? Buzz! Right +1, wrong −1.', 'Items DOUBLE, SECRET and NO PENALTY: matches only, once each per game.'] },
@@ -191,12 +191,14 @@ function Practice({ ui, onDone }: { ui: typeof T.ko; onDone: () => void }) {
   const [mood, setMood] = useState<{ m: MarkMood; k: number }>({ m: 'idle', k: 0 });
   const [solved, setSolved] = useState(false);
   const rule: PracticeRule | undefined = list[idx];
+  const givenNum = validNumber(typed) && isProblemNumber(puzzle, Number(typed));
 
   const call = useCallback(() => {
     if (!rule || !validNumber(typed)) return;
     const n = Number(typed);
+    if (isProblemNumber(puzzle, n)) return;
     let p = 1 + Math.floor(Math.random() * 99);
-    while ((front ? [n, p] : [p, n]).join() === [puzzle.a, puzzle.b].join() || (front ? [n, p] : [p, n]).join() === [puzzle.b, puzzle.a].join()) p = 1 + Math.floor(Math.random() * 99);
+    while (isProblemNumber(puzzle, p)) p = 1 + Math.floor(Math.random() * 99);
     const x = front ? n : p; const y = front ? p : n;
     setHints((h) => [...h, { x, y, c: rule.fn(x, y), me: front ? 'x' : 'y' }]);
     setMood({ m: 'zap', k: Date.now() }); setTyped('');
@@ -258,7 +260,8 @@ function Practice({ ui, onDone }: { ui: typeof T.ko; onDone: () => void }) {
           ) : (
             <div className="mb-2 flex h-11 items-center justify-center rounded-md border border-[#62f3ff]/40 bg-black/50 font-mono text-2xl font-black text-[#62f3ff]">{typed || <span className="text-base text-white/25">?</span>}</div>
           )}
-          <NumberPad onDigit={onDigit} onBack={onBack} onEnter={tab === 'call' ? call : answer} canEnter={tab === 'call' ? validNumber(typed) : validAnswer(typed)}
+          {tab === 'call' && givenNum && <p className="mb-1.5 break-keep text-center text-[11px] font-bold text-[#ffb0ba]">{ui.given}</p>}
+          <NumberPad onDigit={onDigit} onBack={onBack} onEnter={tab === 'call' ? call : answer} canEnter={tab === 'call' ? validNumber(typed) && !givenNum : validAnswer(typed)}
             enterLabel={tab === 'call' ? ui.call : ui.answer} tone={tab === 'call' ? 'accent' : 'cyan'} />
         </div>
       )}
