@@ -59,6 +59,7 @@ const ko = {
   answerWas: (a: string) => `정답은 ${a}`,
   lastChance: '수 부르기를 다 썼어요. 마지막으로 답을 내거나 끝내세요.',
   givenNumber: '문제에 나온 수는 부를 수 없어요',
+  wrongCosts: '틀리면 수 부르기 1번이 줄어요',
   wrongCount: (n: number) => `오답 ${n}`,
   // summary
   over: 'GAME OVER',
@@ -214,6 +215,7 @@ const en: MsnCopy = {
   answerWas: (a: string) => `The answer was ${a}`,
   lastChance: 'No calls left. Give a last answer or end the run.',
   givenNumber: 'You cannot call a number shown in the puzzle',
+  wrongCosts: 'A wrong answer costs one call',
   wrongCount: (n: number) => `Wrong ${n}`,
   over: 'GAME OVER',
   summary: (n: number) => `${n} solved`,

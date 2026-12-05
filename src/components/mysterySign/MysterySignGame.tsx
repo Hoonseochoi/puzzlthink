@@ -253,7 +253,8 @@ export default function MysterySignGame() {
                   </div>
                 ) : (
                   <div className="mb-2">
-                    {run.calls <= 0 && <p className="mb-1.5 break-keep text-center text-[11px] font-bold text-[#ffb0ba]">{c.lastChance}</p>}
+                    {run.calls <= 0 ? <p className="mb-1.5 break-keep text-center text-[11px] font-bold text-[#ffb0ba]">{c.lastChance}</p>
+                      : <p className="mb-1.5 break-keep text-center text-[11px] font-bold text-white/45">{c.wrongCosts}</p>}
                     <div className="flex h-11 items-center justify-center rounded-md border border-[#62f3ff]/40 bg-black/50 font-mono text-2xl font-black">
                       <span className={ans ? 'text-[#62f3ff] [text-shadow:0_0_10px_rgba(98,243,255,.5)]' : 'text-base text-white/25'}>{ans || c.typeAnswer}</span>
                     </div>
