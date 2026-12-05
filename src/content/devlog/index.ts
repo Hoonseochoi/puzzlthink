@@ -21,11 +21,13 @@ import storyTimeline from './story-timeline';
 // making-region-war-trace is held until the 1st 대항전 season ends (2026-12-07 00:00 KST): its replay draws the
 // full answer of a cell still open in that season. Add it back (import + ARTICLES) after the season is finalized.
 import makingSlitherPatterns from './making-slitherlink-patterns';
+import provingSlitherPatterns from './proving-slitherlink-patterns';
 import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 
 const ARTICLES: DevlogArticle[] = [
+  provingSlitherPatterns,
   makingSlitherPatterns,
   makingHiddenWordVectors,
   makingHellAi,
