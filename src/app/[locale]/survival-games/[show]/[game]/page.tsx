@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = gameBySlugs(showSlug, gameSlug);
   if (!found) return {};
   const { meta } = found.game[showLocale(locale)];
-  return pageMetadata({ locale, path: gamePath(found.show, found.game), title: meta.title, description: meta.description, keywords: meta.keywords });
+  return pageMetadata({ locale, path: gamePath(found.show, found.game), title: meta.title, description: meta.description, keywords: meta.keywords, noIndex: 'follow' });
 }
 
 export default async function ShowGameRoute({ params }: Params) {

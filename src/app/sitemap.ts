@@ -1,12 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { GAMES } from '@/lib/gameCatalog';
-import { gameFromSlug } from '@/lib/rankings';
 import { HELL_LIVE } from '@/lib/hell';
 import { GUIDES, guidePath } from '@/content/guides';
 import { LEGACY_GUIDES } from '@/content/guides/legacy';
 import { DEVLOG, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
-import { SECTION_PATHS } from '@/content/shows';
+import { SECTION_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
 import { ARTICLES as GT_ARTICLES, GT_PATH, articlePath as gtArticlePath } from '@/content/game-theory';
 
 const BASE_URL = 'https://www.puzzlthink.com';
@@ -35,14 +34,16 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
   // 보드게임 백과: the hub, then every article in src/content/encyclopedia.
   { path: WIKI_BASE, priority: 0.8, changeFrequency: 'weekly' },
   ...ARTICLES.map((a) => ({ path: wikiPath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
-  // 두뇌 서바이벌 게임 정리: the hub, every show and every game page (src/content/shows).
-  ...SECTION_PATHS.map((path, i) => ({ path, priority: i === 0 ? 0.8 : 0.7, changeFrequency: 'monthly' as const })),
+  // 두뇌 서바이벌 게임 정리: the hub and every show overview (src/content/shows). The per-game rule pages stay on the
+  // site but are noindex,follow and left out here: they retell TV-show rules, so they are not original content for search.
+  { path: SECTION_PATH, priority: 0.8, changeFrequency: 'monthly' },
+  ...SHOWS_WRITTEN.map((show) => ({ path: showPath(show), priority: 0.7, changeFrequency: 'monthly' as const })),
   // 게임 이론 section: the hub, then every article in src/content/game-theory.
   { path: GT_PATH, priority: 0.7, changeFrequency: 'weekly' },
   ...GT_ARTICLES.map((a) => ({ path: gtArticlePath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
   { path: '/records', priority: 0.5, changeFrequency: 'daily' },
   { path: '/icons', priority: 0.4, changeFrequency: 'daily' },
-  ...GAME_PATHS.map((path) => (path === '/play' ? 'sudoku' : path.slice(1))).filter((slug) => gameFromSlug(slug)).map((slug) => ({ path: `/ranking/${slug}`, priority: 0.6, changeFrequency: 'daily' as const })),
+  // /ranking/<game> (nickname lists) is noindex,follow and not listed.
   { path: '/about', priority: 0.3, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/privacy-policy', priority: 0.2, changeFrequency: 'yearly' },

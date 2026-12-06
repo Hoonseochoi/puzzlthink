@@ -6,8 +6,12 @@ import type { Metadata } from 'next';
 export const SITE_URL = 'https://www.puzzlthink.com';
 export const SITE_NAME = 'PUZZLTHINK';
 
+/**
+ * `noIndex: true` hides a page from search entirely (noindex, nofollow); `noIndex: 'follow'` keeps it out of the index
+ * but lets crawlers follow its links (pages we keep on the site but not in search: TV-show game rules, nickname rankings).
+ */
 export function pageMetadata({ locale, path = '', title, description, keywords, noIndex = false }: {
-  locale: string; path?: string; title: string; description: string; keywords?: string[]; noIndex?: boolean;
+  locale: string; path?: string; title: string; description: string; keywords?: string[]; noIndex?: boolean | 'follow';
 }): Metadata {
   const url = `${SITE_URL}/${locale}${path}`;
   const ogTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
@@ -24,7 +28,7 @@ export function pageMetadata({ locale, path = '', title, description, keywords, 
       locale: locale === 'en' ? 'en_US' : 'ko_KR', alternateLocale: locale === 'en' ? ['ko_KR'] : ['en_US'],
     },
     twitter: { card: 'summary_large_image', title: ogTitle, description },
-    robots: noIndex ? { index: false, follow: false } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+    robots: noIndex ? { index: false, follow: noIndex === 'follow' } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   };
 }
 
