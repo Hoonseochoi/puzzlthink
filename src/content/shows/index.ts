@@ -19,8 +19,9 @@ import genius3 from './genius3';
 import theGenius2 from './genius2';
 import genius1 from './genius1';
 import geniusGameUk from './genius-uk';
+import noExitGameRoom from './noexit';
 
-const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, geniusGameUk];
+const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, geniusGameUk, noExitGameRoom];
 
 /** Written shows, most recently released first. */
 export const SHOWS_WRITTEN: Show[] = [...SHOW_LIST].sort((a, b) => b.aired.start.localeCompare(a.aired.start));
@@ -61,6 +62,7 @@ export const KIND_LABEL: Record<MatchKind, { ko: string; en: string }> = {
   kairos: { ko: '카이로스 게임', en: 'Kairos game' },
   checkout: { ko: '체크아웃 게임', en: 'Checkout game' },
   prize: { ko: '상금 매치', en: 'Prize match' },
+  winners: { ko: '위너스 매치', en: 'Winners’ match' },
 };
 
 /**
