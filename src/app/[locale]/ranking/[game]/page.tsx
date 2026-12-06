@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!game) return {};
   const t = await getTranslations({ locale, namespace: 'Ranking' });
   const name = CERT_GAMES[game][locale === 'en' ? 'en' : 'ko'];
-  const base = pageMetadata({ locale, path: `/ranking/${slug}`, title: t('metaTitle', { game: name }), description: t('metaDescription', { game: name }) });
+  const base = pageMetadata({ locale, path: `/ranking/${slug}`, title: t('metaTitle', { game: name }), description: t('metaDescription', { game: name }), noIndex: 'follow' });
   const image = { url: rankImagePath(game, locale), width: 1200, height: 630, alt: t('metaTitle', { game: name }) };
   return { ...base, openGraph: { ...base.openGraph, images: [image] }, twitter: { ...base.twitter, images: [image.url] } };
 }
