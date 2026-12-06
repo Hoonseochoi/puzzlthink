@@ -11,6 +11,7 @@ import AuthButton from './AuthButton';
 import GamesMenu from './GamesMenu';
 import { HeaderSupportButton } from './SupportLink';
 import { HeaderTesterButton, useTesterHeader } from './AppTesterInvite';
+import LabMark from './LabMark';
 
 const HIDE_ON = ['/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/binairo', '/one-stroke', '/color-link'];
 const NAV_LINK = 'whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-black/55 transition hover:bg-white/70 hover:text-black';
@@ -50,6 +51,13 @@ export default function GlobalHeader() {
     { href: '/games', label: t('gamesIntro'), wide: true },
   ] as const;
   const closeMenu = () => setOpen(false);
+  // 게임 연구소 (/lab): every article section in one place, after the record links (hidden in the Play app by its link rule).
+  // On the desktop row it takes the 아이콘 컬렉션 spot (the row has no room for both): the icons are a sub-tab of 기록실
+  // (RecordsNav), as in the phone tab bar. The phone menu keeps both.
+  // The flask shows from xl on the desktop row (at lg the row is full) and always in the phone menu.
+  const lab = (className: string, size: number, uid: string, markClass = '') => (
+    <Link href="/lab" onClick={closeMenu} className={`${className} flex items-center gap-1.5`}><LabMark size={size} uid={uid} still className={markClass} />{t('gameLab')}</Link>
+  );
 
   return (
     <header data-focus-hide className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#f3f0e8]/90 backdrop-blur-xl">
@@ -65,7 +73,9 @@ export default function GlobalHeader() {
           <Link href="/originals" className={ORIGINAL_LINK}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
           {HELL_LIVE.length > 0 && <Link href="/hell" className={HELL_LINK}><Skull size={13} />{t('hellMode')}</Link>}
           {/* 게임소개 only once there is room (it stays in the phone menu and the footer). */}
-          {links.map((item) => <Link key={item.href} href={item.href} className={`${NAV_LINK} ${'wide' in item ? 'hidden xl:block' : ''}`}>{item.label}</Link>)}
+          {links.slice(0, 2).map((item) => <Link key={item.href} href={item.href} className={NAV_LINK}>{item.label}</Link>)}
+          {lab(NAV_LINK, 16, 'lab-nav', 'hidden xl:block')}
+          {links.slice(3).map((item) => <Link key={item.href} href={item.href} className={`${NAV_LINK} hidden xl:block`}>{item.label}</Link>)}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -99,7 +109,9 @@ export default function GlobalHeader() {
             )}
             <Link href="/originals" onClick={closeMenu} className={`${ORIGINAL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
             {HELL_LIVE.length > 0 && <Link href="/hell" onClick={closeMenu} className={`${HELL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><Skull size={15} />{t('hellModeGo')}</Link>}
-            {links.map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
+            {links.slice(0, 3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
+            {lab(MOBILE_LINK, 20, 'lab-menu')}
+            {links.slice(3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
             <div className="mt-2 flex flex-col gap-2 border-t border-black/[0.07] pt-3">{tester && <HeaderTesterButton full />}<HeaderSupportButton full /><AuthButton full source="header_menu" /><LanguageSwitcher /></div>
           </nav>
         </div>

@@ -31,6 +31,7 @@ import {
   inCat, pushRecent, shade, tint, useFeed, useHomeEvents, useMe, useRaces,
 } from './HomeApp';
 import IconCollectionLink from './IconCollectionLink';
+import LabLink from './LabLink';
 import RankBlock from './merge2048/RankBlock';
 import { FitTile } from './OpenMatchCard';
 import StoneAvatar, { Stone } from './StoneAvatar';
@@ -291,6 +292,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
               {openMatch}
             </section>
             <IconCollectionLink className="mt-4 lg:hidden" />
+            <LabLink uid="lab-home-fold" className="mt-3 lg:hidden" />
           </div>
 
           {/* desktop rail */}
@@ -316,6 +318,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             )}
             <FeedList items={feed} />
             <IconCollectionLink />
+            <LabLink uid="lab-home-rail" />
             <div className="sticky top-24"><AdSlot placement="rail" /></div>
           </aside>
         </div>

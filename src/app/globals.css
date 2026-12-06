@@ -391,6 +391,17 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 .tab-glint { animation: tab-glint 3.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tab-glint { animation: none; opacity: 0; } }
 
+/* 게임 연구소 mark (LabMark): the liquid sways, the PUZZLTHINK mark bobs in it, bubbles rise and fade at the surface. */
+@keyframes lab-wave { from { transform: translateX(0); } to { transform: translateX(24px); } }
+.lab-wave { animation: lab-wave 3.2s linear infinite; }
+@keyframes lab-bob { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-1.4px) rotate(4deg); } }
+.lab-bob { transform-box: fill-box; transform-origin: center; animation: lab-bob 3.2s ease-in-out infinite; }
+@keyframes lab-bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 80% { opacity: .9; } 100% { transform: translateY(-15px); opacity: 0; } }
+.lab-bubble { animation: lab-bubble 2.6s ease-in infinite; }
+.lab-b2 { animation-delay: -.9s; animation-duration: 3.1s; }
+.lab-b3 { animation-delay: -1.7s; animation-duration: 2.2s; }
+@media (prefers-reduced-motion: reduce) { .lab-wave, .lab-bob, .lab-bubble { animation: none; } }
+
 /* 퍼즐 크라임: evidence tape drifts slowly, the hero photo breathes (ken burns), the window light flickers. */
 @keyframes pc-tape { from { transform: translateX(0); } to { transform: translateX(-33.333%); } }
 .pc-tape { display: inline-block; animation: pc-tape 40s linear infinite; }

@@ -64,6 +64,7 @@
     "hallCongratsClose": "Close",
     "gamesIntro": "About games",
     "iconCollection": "Icon collection",
+    "gameLab": "Game Lab",
     "gameList": "All games",
     "footerGames": "All games",
     "logicHub": "Logic puzzles",
@@ -9655,7 +9656,15 @@
       "lounge": "Lounge",
       "online": "{n} online",
       "records": "Records",
-      "icons": "Icons"
+      "icons": "Icons",
+      "lab": "Lab"
+  },
+  "Lab": {
+    "link": "Game Lab",
+    "linkSub": "Guides · game theory · wiki · dev notes",
+    "recordsTab": "Records",
+    "iconsTab": "Icon collection",
+    "recordsNav": "Records menu"
   },
   "AppTester": {
     "eyebrow": "GOOGLE PLAY APP TESTERS WANTED",

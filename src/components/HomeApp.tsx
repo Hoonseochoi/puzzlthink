@@ -28,6 +28,7 @@ import { BlackPiece } from './hell/BlackPiece';
 import { GAME_LABEL } from './HallCelebration';
 import { type GamePodium, useHallPodiums } from './HallPodium';
 import IconCollectionLink from './IconCollectionLink';
+import LabLink from './LabLink';
 import RankBlock from './merge2048/RankBlock';
 import { FitTile } from './OpenMatchCard';
 import StoneAvatar, { Stone } from './StoneAvatar';
@@ -536,6 +537,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
 
         <div id="open-match" className="mt-6 scroll-mt-16">{openMatch}</div>
         <IconCollectionLink className="mt-4" />
+        <LabLink uid="lab-home-app" className="mt-3" />
         <p className="mt-3 text-center text-[10.5px] font-bold text-black/30">{locale === 'en' ? 'Ranks update every few minutes' : th('rankNote')}</p>
       </section>
     </div>
