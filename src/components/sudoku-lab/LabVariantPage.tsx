@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GTSectionView, richText } from '@/components/game-theory/GTBlocks';
@@ -151,6 +152,8 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
         </section>
 
         <AdSlot placement="inline" tone="dark" className="mt-12" />
+
+        <ArticleEngage section="lab-sudoku" slug={variant.slug} locale={locale} title={c.title} path={path} />
 
         {related.length > 0 && (
           <section className="mt-14">

@@ -11,6 +11,7 @@ import { ARTICLES as WIKI_ARTICLES, CATEGORIES as WIKI_CATEGORIES, WIKI_BASE, wi
 import { SECTION_PATH as SHOWS_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
 import { GAMES } from '@/lib/gameCatalog';
 import { contentNow } from '@/lib/publishAt';
+import { SUDOKU_LAB_PATH, labVariants, variantPath } from '@/content/sudoku-lab';
 
 export const LAB_PATH = '/lab';
 
@@ -101,15 +102,13 @@ function newest(list: LabArticle[]): LabArticle[] {
   return ranked.sort((a, b) => (b.x.date ?? '').localeCompare(a.x.date ?? '') || a.r - b.r || a.i - b.i).map(({ x }) => x);
 }
 
-/**
- * 스도쿠 연구소 (/lab/sudoku) is built in another branch, with its registry at src/content/sudoku-lab/index.ts and its
- * pages under src/app/[locale]/lab/sudoku/ (owned by that branch; nothing here routes there).
- * TODO(sudoku-lab): once that registry is on main, import it here and return
- *   { id: 'sudoku', href: '/lab/sudoku', count: <published pages>, articles: <LabArticle[], category 'sudoku'> }
- * (respecting its publishAt, if it has one). Until then the row is left out of /lab: no dead link.
- */
-function sudokuCategory(): LabCategory | null {
-  return null;
+/** 스도쿠 연구소 (/lab/sudoku): one article per variant, from src/content/sudoku-lab (no scheduled publishing there). */
+function sudokuCategory(loc: Loc): LabCategory | null {
+  const articles = newest(labVariants().map((v): LabArticle => ({
+    key: `sudoku:${v.slug}`, category: 'sudoku', path: variantPath(v.slug), title: v[loc].title, lead: v[loc].summary, date: v.updated,
+    minutes: readingMinutes(`sudoku:${v.slug}`, loc, v[loc]), color: CATEGORY_ACCENT.sudoku,
+  })));
+  return { id: 'sudoku', href: SUDOKU_LAB_PATH, count: articles.length, articles };
 }
 
 /** Every category of the magazine with its articles, newest first. Categories with nothing published are left out. */
@@ -163,7 +162,7 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
     { id: 'devlog', href: '/devlog', count: devlog.length, articles: devlog },
     { id: 'boardGames', href: WIKI_BASE, count: wiki.length, articles: wiki },
     { id: 'shows', href: SHOWS_PATH, count: shows.length, sub: SHOWS_WRITTEN.reduce((n, s) => n + s.games.length, 0), articles: shows },
-    sudokuCategory(),
+    sudokuCategory(loc),
   ];
   return list.filter((c): c is LabCategory => !!c && c.count > 0);
 }
