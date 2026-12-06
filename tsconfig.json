@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", "supabase/functions", "scripts/logic-pool.ts", "scripts/blockstack/check.ts", "scripts/blind-gomoku-arena.ts", "scripts/wallgo-selfplay.ts", "scripts/devlog/slither-patterns.ts"]
+  "exclude": ["node_modules", "supabase/functions", "scripts/logic-pool.ts", "scripts/blockstack/check.ts", "scripts/blind-gomoku-arena.ts", "scripts/wallgo-selfplay.ts", "scripts/devlog/slither-patterns.ts", "scripts/gyulhap-odds/odds.ts", "scripts/binairo-count/count.ts", "scripts/nonogram-lines/lines.ts"]
 }
