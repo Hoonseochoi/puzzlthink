@@ -24,6 +24,10 @@ import hiddenWordSearch from './articles/hidden-word-search';
 import hiddenWordLiarSurvival from './articles/hidden-word-liar-survival';
 import choiceHoldemSplit from './articles/choice-holdem-split';
 import goldSilverBronzeBids from './articles/gold-silver-bronze-bids';
+import solvingBlackWhite from './articles/solving-black-white';
+import timeAuctionEquilibrium from './articles/time-auction-equilibrium';
+import indianPokerEquilibrium from './articles/indian-poker-equilibrium';
+import russianRouletteOdds from './articles/russian-roulette-odds';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
@@ -32,6 +36,8 @@ export const articlePath = (slug: string) => `${GT_PATH}/${slug}`;
 export const ARTICLES: GTArticle[] = [
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
+  // … and solved or approximated with a committed solver (CFR+, closed-form equilibria, engine simulations)
+  solvingBlackWhite, timeAuctionEquilibrium, indianPokerEquilibrium, russianRouletteOdds,
   nashEquilibrium, dominantStrategy, zeroSum, minimaxMixed,
   prisonersDilemma, titForTat, chicken, stagHunt, publicGoods, ultimatum,
   bluffing, signaling,
