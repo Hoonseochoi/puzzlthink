@@ -23,8 +23,13 @@ import synchroGame from './synchro';
 import universityWar1 from './uw/s1';
 import universityWar2 from './uw/s2';
 import universityWar3 from './uw/s3';
+import geniusGameUk from './genius-uk';
+import noExitGameRoom from './noexit';
+import fourWishes from './wishes';
+import lifesGame from './life';
+import hexagonGame from './hexagon-game';
 
-const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, bettingOnFact, synchroGame, universityWar1, universityWar2, universityWar3];
+const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, bettingOnFact, synchroGame, universityWar1, universityWar2, universityWar3, geniusGameUk, noExitGameRoom, fourWishes, lifesGame, hexagonGame];
 
 /** Written shows, most recently released first. */
 export const SHOWS_WRITTEN: Show[] = [...SHOW_LIST].sort((a, b) => b.aired.start.localeCompare(a.aired.start));
@@ -68,6 +73,7 @@ export const KIND_LABEL: Record<MatchKind, { ko: string; en: string }> = {
   selection: { ko: '에이스 선발전', en: 'Ace selection' },
   ace: { ko: '에이스 매치', en: 'Ace match' },
   benefit: { ko: '베네핏 매치', en: 'Benefit match' },
+  winners: { ko: '위너스 매치', en: 'Winners’ match' },
 };
 
 /**

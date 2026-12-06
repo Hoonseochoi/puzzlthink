@@ -11,7 +11,7 @@ export type ShowLocale = 'ko' | 'en';
 export type Bi = { ko: string; en: string };
 
 /** What part of a show a game was: main match, death/prison match, final, a side stage… */
-export type MatchKind = 'main' | 'prison' | 'final' | 'exile' | 'mini' | 'death' | 'hidden' | 'money' | 'opening' | 'casino' | 'semi' | 'revival' | 'tournament' | 'duel' | 'kairos' | 'checkout' | 'prize' | 'selection' | 'ace' | 'benefit';
+export type MatchKind = 'main' | 'prison' | 'final' | 'exile' | 'mini' | 'death' | 'hidden' | 'money' | 'opening' | 'casino' | 'semi' | 'revival' | 'tournament' | 'duel' | 'kairos' | 'checkout' | 'prize' | 'selection' | 'ace' | 'benefit' | 'winners';
 
 /** A reference at the bottom of a page. */
 export type Source = { label: Bi; url?: string };
@@ -58,6 +58,8 @@ export type ShowGame = {
   site?: GameId;
   /** Similar games on this site (catalog ids). */
   related: GameId[];
+  /** The same game's page on another show (a remake reusing it), linked near the top: { show slug, game slug }. */
+  original?: { show: string; game: string }[];
   updated: string;
   sources: Source[];
   ko: ShowGameCopy;
