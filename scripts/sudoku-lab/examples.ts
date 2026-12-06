@@ -25,11 +25,14 @@ const ACCEPT: Partial<Record<VariantId | 'mini4', (b: Built, givens: number[]) =
   inequality: (_b, g) => g.filter(Boolean).length <= 2,
 };
 
+/** A different random stream per variant (so no two pages share a solution grid). */
+const idHash = (id: string) => [...id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 17);
+
 type Example = { seed: number; givensCount: number; fig: Fig };
 
 function makeExample(id: VariantId | 'mini4', build: (r: ReturnType<typeof rng>) => Built | null): Example {
   for (let seed = 1; seed < 400; seed++) {
-    const r = rng(seed * 7919 + id.length);
+    const r = rng(seed * 7919 + idHash(id));
     const b = build(r);
     if (!b) continue;
     if (solve({ ...b.spec, givens: b.solution.map(() => 0) }, { limit: 1 }).count === 0) continue;

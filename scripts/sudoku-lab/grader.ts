@@ -16,7 +16,9 @@ export type Technique = (typeof TECHNIQUES)[number];
 
 export type Grade = { level: number; technique: Technique; uses: Record<Technique, number>; solved: boolean };
 
-export function grade(givens: number[], size: number, boxR: number, boxC: number): Grade {
+export type TraceStep = { technique: Technique; cell?: number; digit?: number };
+
+export function grade(givens: number[], size: number, boxR: number, boxC: number, trace?: TraceStep[]): Grade {
   const groups = classicGroups(size, boxR, boxC);
   const lines = groups.slice(0, 2 * size);
   const boxes = groups.slice(2 * size);
@@ -30,7 +32,9 @@ export function grade(givens: number[], size: number, boxR: number, boxC: number
   const uses = Object.fromEntries(TECHNIQUES.map((t) => [t, 0])) as Record<Technique, number>;
   let level = 0;
 
+  let current: Technique = 'naked-single';
   const place = (i: number, d: number) => {
+    trace?.push({ technique: current, cell: i, digit: d });
     val[i] = d; cand[i] = 0;
     for (const p of peers[i]) cand[p] &= ~(1 << d);
   };
@@ -120,7 +124,8 @@ export function grade(givens: number[], size: number, boxR: number, boxC: number
     if (val.every((v) => v)) return { level, technique: TECHNIQUES[Math.max(0, level - 1)], uses, solved: true };
     let progressed = false;
     for (const [lv, name, fn] of steps) {
-      if (fn()) { uses[name]++; level = Math.max(level, lv); progressed = true; break; }
+      current = name;
+      if (fn()) { if (lv > 2) trace?.push({ technique: name }); uses[name]++; level = Math.max(level, lv); progressed = true; break; }
     }
     if (!progressed) { uses.beyond++; return { level: 7, technique: 'beyond', uses, solved: false }; }
   }

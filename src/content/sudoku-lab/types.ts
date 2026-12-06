@@ -53,6 +53,10 @@ export type LabCopy = {
   lead: string;
   /** One line for the index card and the 게임 연구소 hub. */
   summary: string;
+  /** Comparison table: what the variant adds to classic sudoku, in a few words. */
+  adds: string;
+  /** Comparison table: grid size, e.g. 9×9. */
+  grid: string;
   intro: string[];
   /** The rules, one sentence each. */
   rules: string[];
