@@ -22,11 +22,17 @@ import storyTimeline from './story-timeline';
 // full answer of a cell still open in that season. Add it back (import + ARTICLES) after the season is finalized.
 import makingSlitherPatterns from './making-slitherlink-patterns';
 import provingSlitherPatterns from './proving-slitherlink-patterns';
+import whenToCallGyul from './when-to-call-gyul';
+import countingBinairoGrids from './counting-binairo-grids';
+import lineLogicNonograms from './line-logic-nonograms';
 import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 
 const ARTICLES: DevlogArticle[] = [
+  whenToCallGyul,
+  countingBinairoGrids,
+  lineLogicNonograms,
   provingSlitherPatterns,
   makingSlitherPatterns,
   makingHiddenWordVectors,
