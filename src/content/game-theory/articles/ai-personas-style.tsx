@@ -22,9 +22,10 @@ const tsp = (p: string) => TSP.personas.find((x) => x.persona === p)!;
 const minP = Math.min(...D.games.map((g) => g.p)), maxP = Math.max(...D.games.map((g) => g.p));
 const extremes = [...D.pooled].sort((a, b) => a.z - b.z);
 const low = extremes[0], high = extremes[extremes.length - 1];
-const cells: { z: number }[] = D.games.flatMap((g) => [...g.personas] as { z: number }[]);
+const cells: { z: number; n: number }[] = D.games.flatMap((g) => [...g.personas] as { z: number; n: number }[]);
 const beyond = cells.filter((c) => Math.abs(c.z) >= 1.96).length;
 const ec = (i: number) => D.expCurve[i];
+const nMin = Math.min(...cells.map((c) => c.n)), nMax = Math.max(...cells.map((c) => c.n));
 
 const spreadChart = (loc: Loc) => (
   <GTBarChart
@@ -90,7 +91,7 @@ const article: GTArticle = {
           { type: 'p', text: '단순히 성격별 승률을 늘어놓으면 함정이 있어요. 어려운 난이도에서 더 자주 나온 성격은 그것만으로 승률이 낮아 보이거든요. 그래서 판마다 "그 게임, 그 난이도의 평균 승률"을 기대값으로 두고, 성격마다 실제 승수가 기대 승수에서 얼마나 벗어났는지를 셌어요. 열 성격의 벗어난 정도를 모은 것이 카이제곱(χ²) 통계량이고, 자유도는 9예요. 비긴 판은 반 승으로 셌어요.' },
           { type: 'table', caption: '게임별 검정 (p가 0.05보다 작으면 "성격에 따라 다르다"는 증거)', head: ['게임', '판 수', '사람 승률', '성격 간 최대 차이', '우연의 차이 (중앙값 / 95%)', 'χ²', 'p'], rows: gameRows('ko') },
           { type: 'figure', node: spreadChart('ko'), caption: '실제 차이(노랑)가 우연만으로 생기는 차이의 95번째 백분위(파랑)를 넘지 않았어요.' },
-          { type: 'p', text: `네 게임 모두 **p가 ${minP}에서 ${maxP} 사이**로, 흔히 쓰는 기준 0.05에 한참 못 미쳐요. 성격 사이 승률 차이가 가장 컸던 건 흑과 백 II의 ${G('black_white_2').spread}%p였는데, 모든 성격이 똑같이 세다고 놓고 같은 판 수로 2,000번 흉내 내 보면 우연만으로도 중앙값 ${chance('black_white_2').medianSpread}%p, 95번째 백분위 ${chance('black_white_2').p95Spread}%p의 차이가 나요. 성격마다 65~150판이면 열 명 중 누군가는 10%p 넘게 운이 좋거나 나쁜 게 정상이에요.` },
+          { type: 'p', text: `네 게임 모두 **p가 ${minP}에서 ${maxP} 사이**로, 흔히 쓰는 기준 0.05보다 한참 커요. 성격 사이 승률 차이가 가장 컸던 건 흑과 백 II의 ${G('black_white_2').spread}%p였는데, 모든 성격이 똑같이 세다고 놓고 같은 판 수로 2,000번 흉내 내 보면 우연만으로도 중앙값 ${chance('black_white_2').medianSpread}%p, 95번째 백분위 ${chance('black_white_2').p95Spread}%p의 차이가 나요. 성격마다 ${nMin}~${nMax}판이면 열 명 중 누군가는 10%p 넘게 운이 좋거나 나쁜 게 정상이에요.` },
         ],
       },
       {
@@ -126,7 +127,7 @@ const article: GTArticle = {
             '**성격보다 판을 보세요.** 어느 성격이든 같은 계산 위에서 움직여요. 성격을 맞히는 데 쓸 힘을 카드 세기와 확률에 쓰는 편이 이득이에요.',
             `**운이 나쁜 열 판은 정상이에요.** 같은 세기의 상대 열 명과 백 판씩 두면, 우연만으로 승률 차이가 ${chance('indian_poker').medianSpread}%p쯤 나요. "이 성격만 만나면 진다"는 느낌의 상당 부분은 이 차이예요.`,
             '**섞는 쪽이 읽히지 않아요.** 균형에서는 어떤 비율로 섞어도 손해가 없지만, 상대가 균형에서 벗어나면 한쪽으로 치우친 사람이 읽혀요. 사람끼리의 게임에서 내 습관을 흐리게 하는 이유예요.',
-            '**판 수가 실력이에요.** 21번째 판부터 승률이 평균보다 7%p 넘게 올랐어요. 첫 몇 판의 결과로 게임을 판단하지 마세요.',
+            `**판 수가 실력이에요.** 21번째 판부터 승률이 평균보다 ${ec(3).diffPct}%p 높았어요. 첫 몇 판의 결과로 게임을 판단하지 마세요.`,
           ] },
           { type: 'p', text: '[흑과 백](/black-white)이나 [인디언 포커](/indian-poker)에서 성격 공개를 보기 전에, 상대가 누구였는지 맞혀 보세요. 이 글대로라면 생각보다 어려울 거예요.' },
         ],
@@ -185,7 +186,7 @@ const article: GTArticle = {
           { type: 'p', text: 'Simply listing win rates by persona has a trap: a persona that appeared more often at a hard difficulty looks stronger for that reason alone. So each match gets an expected value, the average human win rate for that game at that difficulty, and for each persona we measured how far the real wins strayed from the expected wins. The ten deviations combined form the chi-square (χ²) statistic, with 9 degrees of freedom. A draw counts as half a win.' },
           { type: 'table', caption: 'Test by game (p below 0.05 would be evidence that personas differ)', head: ['Game', 'Matches', 'Human win rate', 'Largest persona gap', 'Gap from chance (median / 95%)', 'χ²', 'p'], rows: gameRows('en') },
           { type: 'figure', node: spreadChart('en'), caption: 'The real gap (yellow) never exceeds the 95th percentile of the gap chance alone produces (blue).' },
-          { type: 'p', text: `In all four games **p lies between ${minP} and ${maxP}**, nowhere near the usual 0.05 threshold. The largest gap between personas was ${G('black_white_2').spread} points in Black & White II; but simulating the same matches 2,000 times with every persona equally strong gives a median gap of ${chance('black_white_2').medianSpread} points and a 95th percentile of ${chance('black_white_2').p95Spread} from luck alone. With 65–150 matches per persona, one of ten being 10 points lucky or unlucky is normal.` },
+          { type: 'p', text: `In all four games **p lies between ${minP} and ${maxP}**, nowhere near the usual 0.05 threshold. The largest gap between personas was ${G('black_white_2').spread} points in Black & White II; but simulating the same matches 2,000 times with every persona equally strong gives a median gap of ${chance('black_white_2').medianSpread} points and a 95th percentile of ${chance('black_white_2').p95Spread} from luck alone. With ${nMin}–${nMax} matches per persona, one of ten being 10 points lucky or unlucky is normal.` },
         ],
       },
       {
@@ -221,7 +222,7 @@ const article: GTArticle = {
             '**Read the board, not the persona.** Every persona runs on the same calculation. Effort spent guessing the persona is better spent counting cards and odds.',
             `**Ten bad games in a row is normal.** Play ten equally strong opponents a hundred times each and luck alone spreads their win rates by about ${chance('indian_poker').medianSpread} points. Much of the "I always lose to this one" feeling is that spread.`,
             '**Mixing keeps you unreadable.** At equilibrium any mix costs nothing, but once the other side leaves equilibrium, a player who leans one way gets read. That is why you blur your habits against humans.',
-            '**Games played is skill.** From the 21st match on, win rates rose more than 7 points above average. Do not judge a game by its first few matches.',
+            `**Games played is skill.** From the 21st match on, win rates were ${ec(3).diffPct} points above average. Do not judge a game by its first few matches.`,
           ] },
           { type: 'p', text: 'In [Black & White](/black-white) or [Indian Poker](/indian-poker), try to name your opponent before the reveal. If this article is right, it is harder than it sounds.' },
         ],

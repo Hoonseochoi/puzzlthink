@@ -20,7 +20,7 @@ export const PRACTICE_CURVES = {
         0.62
       ],
       "players": 449,
-      "clears": 2910,
+      "clears": 2914,
       "regulars": 69,
       "curve": [
         1.3,

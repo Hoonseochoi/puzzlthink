@@ -8,12 +8,12 @@ export const AI_PERSONAS = {
     "to": "2026-12-06"
   },
   "players": 426,
-  "matches": 4088,
+  "matches": 4094,
   "games": [
     {
       "game": "black_white",
-      "n": 1146,
-      "winPct": 57.3,
+      "n": 1150,
+      "winPct": 57.4,
       "byDiff": [
         {
           "diff": "easy",
@@ -27,8 +27,8 @@ export const AI_PERSONAS = {
         },
         {
           "diff": "normal",
-          "n": 524,
-          "winPct": 51.6
+          "n": 528,
+          "winPct": 52
         }
       ],
       "personas": [
@@ -40,8 +40,8 @@ export const AI_PERSONAS = {
             47.3,
             64.9
           ],
-          "expPct": 57,
-          "z": -0.25
+          "expPct": 57.2,
+          "z": -0.29
         },
         {
           "persona": "aggro",
@@ -51,8 +51,8 @@ export const AI_PERSONAS = {
             44.8,
             63.7
           ],
-          "expPct": 56.6,
-          "z": -0.45
+          "expPct": 56.8,
+          "z": -0.49
         },
         {
           "persona": "careful",
@@ -62,19 +62,19 @@ export const AI_PERSONAS = {
             51.3,
             67.8
           ],
-          "expPct": 57.4,
-          "z": 0.57
+          "expPct": 57.6,
+          "z": 0.53
         },
         {
           "persona": "bluffer",
-          "n": 118,
-          "winPct": 59.3,
+          "n": 120,
+          "winPct": 60,
           "ci": [
-            50.3,
-            67.8
+            51.1,
+            68.3
           ],
-          "expPct": 57.7,
-          "z": 0.35
+          "expPct": 57.8,
+          "z": 0.49
         },
         {
           "persona": "trap",
@@ -84,8 +84,8 @@ export const AI_PERSONAS = {
             48.8,
             66.8
           ],
-          "expPct": 57.6,
-          "z": 0.1
+          "expPct": 57.7,
+          "z": 0.07
         },
         {
           "persona": "chaser",
@@ -95,8 +95,8 @@ export const AI_PERSONAS = {
             52.1,
             70.1
           ],
-          "expPct": 57.4,
-          "z": 0.87
+          "expPct": 57.5,
+          "z": 0.84
         },
         {
           "persona": "whim",
@@ -106,8 +106,8 @@ export const AI_PERSONAS = {
             47.3,
             64.6
           ],
-          "expPct": 57.7,
-          "z": -0.45
+          "expPct": 57.8,
+          "z": -0.48
         },
         {
           "persona": "grinder",
@@ -117,36 +117,36 @@ export const AI_PERSONAS = {
             49,
             67.4
           ],
-          "expPct": 57.4,
-          "z": 0.12
+          "expPct": 57.6,
+          "z": 0.09
         },
         {
           "persona": "opener",
-          "n": 103,
-          "winPct": 51,
+          "n": 104,
+          "winPct": 51.4,
           "ci": [
-            41.9,
-            60.9
+            42.4,
+            61.3
           ],
-          "expPct": 56.5,
-          "z": -1.13
+          "expPct": 56.6,
+          "z": -1.07
         },
         {
           "persona": "closer",
-          "n": 121,
-          "winPct": 58.3,
+          "n": 122,
+          "winPct": 58.6,
           "ci": [
-            49.8,
-            67.1
+            50.1,
+            67.3
           ],
-          "expPct": 57.5,
-          "z": 0.18
+          "expPct": 57.6,
+          "z": 0.23
         }
       ],
-      "chi2": 3.02,
+      "chi2": 3,
       "df": 9,
       "p": 0.964,
-      "spread": 10.5
+      "spread": 10.1
     },
     {
       "game": "black_white_2",
@@ -421,8 +421,8 @@ export const AI_PERSONAS = {
     },
     {
       "game": "two_sided_poker",
-      "n": 929,
-      "winPct": 77.6,
+      "n": 931,
+      "winPct": 77.7,
       "byDiff": [
         {
           "diff": "hard",
@@ -431,8 +431,8 @@ export const AI_PERSONAS = {
         },
         {
           "diff": "normal",
-          "n": 765,
-          "winPct": 81.4
+          "n": 767,
+          "winPct": 81.5
         }
       ],
       "personas": [
@@ -444,8 +444,8 @@ export const AI_PERSONAS = {
             67.7,
             83.8
           ],
-          "expPct": 77.6,
-          "z": -0.24
+          "expPct": 77.7,
+          "z": -0.25
         },
         {
           "persona": "aggro",
@@ -455,7 +455,7 @@ export const AI_PERSONAS = {
             74,
             88.9
           ],
-          "expPct": 78.3,
+          "expPct": 78.4,
           "z": 1.05
         },
         {
@@ -467,7 +467,7 @@ export const AI_PERSONAS = {
             76.8
           ],
           "expPct": 76.2,
-          "z": -1.85
+          "z": -1.86
         },
         {
           "persona": "bluffer",
@@ -478,7 +478,7 @@ export const AI_PERSONAS = {
             76.9
           ],
           "expPct": 77.8,
-          "z": -2.24
+          "z": -2.25
         },
         {
           "persona": "trap",
@@ -488,19 +488,19 @@ export const AI_PERSONAS = {
             71.1,
             86.9
           ],
-          "expPct": 78.7,
-          "z": 0.36
+          "expPct": 78.8,
+          "z": 0.35
         },
         {
           "persona": "chaser",
-          "n": 80,
-          "winPct": 75,
+          "n": 81,
+          "winPct": 75.3,
           "ci": [
-            64.5,
-            83.2
+            64.9,
+            83.4
           ],
-          "expPct": 77.6,
-          "z": -0.58
+          "expPct": 77.7,
+          "z": -0.53
         },
         {
           "persona": "whim",
@@ -510,19 +510,19 @@ export const AI_PERSONAS = {
             68.3,
             85.8
           ],
-          "expPct": 76.7,
-          "z": 0.35
+          "expPct": 76.8,
+          "z": 0.34
         },
         {
           "persona": "grinder",
-          "n": 97,
-          "winPct": 82.5,
+          "n": 98,
+          "winPct": 82.7,
           "ci": [
-            73.7,
-            88.8
+            74,
+            88.9
           ],
-          "expPct": 76.3,
-          "z": 1.47
+          "expPct": 76.4,
+          "z": 1.5
         },
         {
           "persona": "opener",
@@ -532,8 +532,8 @@ export const AI_PERSONAS = {
             70.3,
             86.2
           ],
-          "expPct": 77.6,
-          "z": 0.42
+          "expPct": 77.7,
+          "z": 0.41
         },
         {
           "persona": "closer",
@@ -544,129 +544,129 @@ export const AI_PERSONAS = {
             90.4
           ],
           "expPct": 79,
-          "z": 1.24
+          "z": 1.23
         }
       ],
-      "chi2": 14.05,
+      "chi2": 14.12,
       "df": 9,
-      "p": 0.121,
+      "p": 0.118,
       "spread": 16.2
     }
   ],
   "chance": [
     {
       "game": "black_white",
-      "medianSpread": 14,
+      "medianSpread": 13.9,
       "p95Spread": 20.6
     },
     {
       "game": "black_white_2",
-      "medianSpread": 17.3,
-      "p95Spread": 25.5
+      "medianSpread": 17.2,
+      "p95Spread": 25.4
     },
     {
       "game": "indian_poker",
-      "medianSpread": 13.4,
-      "p95Spread": 19.8
+      "medianSpread": 13.3,
+      "p95Spread": 19.9
     },
     {
       "game": "two_sided_poker",
-      "medianSpread": 13.1,
-      "p95Spread": 19.4
+      "medianSpread": 12.9,
+      "p95Spread": 19.2
     }
   ],
   "pooled": [
     {
       "persona": "calc",
       "n": 402,
-      "z": -0.66,
+      "z": -0.69,
       "meanDiffPct": -1.6
     },
     {
       "persona": "aggro",
       "n": 392,
-      "z": 0.12,
-      "meanDiffPct": 0.2
+      "z": 0.09,
+      "meanDiffPct": 0.1
     },
     {
       "persona": "careful",
       "n": 433,
-      "z": -1.73,
-      "meanDiffPct": -3.3
+      "z": -1.76,
+      "meanDiffPct": -3.4
     },
     {
       "persona": "bluffer",
-      "n": 422,
-      "z": -0.2,
-      "meanDiffPct": 0.1
+      "n": 424,
+      "z": -0.13,
+      "meanDiffPct": 0.3
     },
     {
       "persona": "trap",
       "n": 407,
-      "z": 0.32,
-      "meanDiffPct": 0.5
+      "z": 0.3,
+      "meanDiffPct": 0.4
     },
     {
       "persona": "chaser",
-      "n": 414,
-      "z": -0.21,
+      "n": 415,
+      "z": -0.2,
       "meanDiffPct": -0.1
     },
     {
       "persona": "whim",
       "n": 407,
-      "z": 0.23,
-      "meanDiffPct": 0.2
+      "z": 0.21,
+      "meanDiffPct": 0.1
     },
     {
       "persona": "grinder",
-      "n": 394,
+      "n": 395,
       "z": 1.49,
       "meanDiffPct": 3
     },
     {
       "persona": "opener",
-      "n": 402,
-      "z": -0.69,
+      "n": 403,
+      "z": -0.67,
       "meanDiffPct": -1.4
     },
     {
       "persona": "closer",
-      "n": 415,
-      "z": 1.2,
-      "meanDiffPct": 2.5
+      "n": 416,
+      "z": 1.22,
+      "meanDiffPct": 2.6
     }
   ],
   "learning": {
     "first": {
-      "n": 477,
+      "n": 478,
       "winPct": 57.8,
-      "expPct": 56.9,
+      "expPct": 57,
       "diffPct": 0.8
     },
     "second": {
       "n": 527,
       "winPct": 55.8,
-      "expPct": 56.5,
+      "expPct": 56.6,
       "diffPct": -0.8
     },
     "thirdPlus": {
-      "n": 1283,
-      "winPct": 67.9,
-      "expPct": 62.2,
-      "diffPct": 5.7
+      "n": 1288,
+      "winPct": 68,
+      "expPct": 62.3,
+      "diffPct": 5.8
     },
     "mid": {
       "first": {
-        "n": 462,
-        "winPct": 56.6,
-        "expPct": 56.8,
+        "n": 463,
+        "winPct": 56.7,
+        "expPct": 56.9,
         "diffPct": -0.2
       },
       "thirdPlus": {
-        "n": 286,
-        "winPct": 58.9,
-        "expPct": 57.6,
+        "n": 287,
+        "winPct": 59.1,
+        "expPct": 57.7,
         "diffPct": 1.3
       }
     },
@@ -675,13 +675,13 @@ export const AI_PERSONAS = {
         "n": 15,
         "winPct": 93.3,
         "expPct": 60.3,
-        "diffPct": 33.1
+        "diffPct": 33
       },
       "thirdPlus": {
-        "n": 997,
-        "winPct": 70.5,
-        "expPct": 63.5,
-        "diffPct": 6.9
+        "n": 1001,
+        "winPct": 70.6,
+        "expPct": 63.6,
+        "diffPct": 7
       }
     }
   },
@@ -692,31 +692,31 @@ export const AI_PERSONAS = {
       "n": 653,
       "winPct": 57,
       "expPct": 61.3,
-      "diffPct": -4.2
+      "diffPct": -4.3
     },
     {
       "from": 2,
       "to": 5,
       "n": 1148,
       "winPct": 54.2,
-      "expPct": 58.1,
-      "diffPct": -3.9
+      "expPct": 58.2,
+      "diffPct": -4
     },
     {
       "from": 6,
       "to": 20,
-      "n": 1202,
-      "winPct": 56.4,
+      "n": 1204,
+      "winPct": 56.5,
       "expPct": 57,
       "diffPct": -0.6
     },
     {
       "from": 21,
       "to": null,
-      "n": 1085,
-      "winPct": 70.3,
+      "n": 1089,
+      "winPct": 70.4,
       "expPct": 63,
-      "diffPct": 7.3
+      "diffPct": 7.4
     }
   ]
 } as const;

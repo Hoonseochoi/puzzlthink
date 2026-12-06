@@ -7,10 +7,10 @@ export const SLITHER_CLOCK = {
     "from": "2026-11-19",
     "to": "2026-12-06"
   },
-  "runsAll": 24587,
-  "runsShort": 4859,
-  "attempts": 19728,
-  "clears": 2910,
+  "runsAll": 24621,
+  "runsShort": 4869,
+  "attempts": 19752,
+  "clears": 2914,
   "clearPct": 14.8,
   "solve": {
     "medianMin": 8,
@@ -28,13 +28,13 @@ export const SLITHER_CLOCK = {
       "hi": 3,
       "n": 82,
       "pct": 2.8,
-      "fitPct": 6.2
+      "fitPct": 6.3
     },
     {
       "lo": 3,
       "hi": 5,
-      "n": 548,
-      "pct": 18.8,
+      "n": 552,
+      "pct": 18.9,
       "fitPct": 14.6
     },
     {
@@ -55,7 +55,7 @@ export const SLITHER_CLOCK = {
       "lo": 10,
       "hi": 15,
       "n": 476,
-      "pct": 16.4,
+      "pct": 16.3,
       "fitPct": 20.4
     },
     {
@@ -70,7 +70,7 @@ export const SLITHER_CLOCK = {
       "hi": 30,
       "n": 209,
       "pct": 7.2,
-      "fitPct": 8.3
+      "fitPct": 8.2
     },
     {
       "lo": 30,
@@ -99,7 +99,7 @@ export const SLITHER_CLOCK = {
     {
       "h": 1,
       "attempts": 1036,
-      "share": 5.3,
+      "share": 5.2,
       "clears": 157,
       "clearPct": 15.2,
       "medianMin": 8
@@ -147,7 +147,7 @@ export const SLITHER_CLOCK = {
     {
       "h": 7,
       "attempts": 306,
-      "share": 1.6,
+      "share": 1.5,
       "clears": 66,
       "clearPct": 21.6,
       "medianMin": 6.5
@@ -226,7 +226,7 @@ export const SLITHER_CLOCK = {
     },
     {
       "h": 17,
-      "attempts": 1014,
+      "attempts": 1016,
       "share": 5.1,
       "clears": 135,
       "clearPct": 13.3,
@@ -234,19 +234,19 @@ export const SLITHER_CLOCK = {
     },
     {
       "h": 18,
-      "attempts": 833,
-      "share": 4.2,
-      "clears": 112,
-      "clearPct": 13.4,
+      "attempts": 847,
+      "share": 4.3,
+      "clears": 113,
+      "clearPct": 13.3,
       "medianMin": 6.6
     },
     {
       "h": 19,
-      "attempts": 728,
+      "attempts": 736,
       "share": 3.7,
-      "clears": 105,
-      "clearPct": 14.4,
-      "medianMin": 9.6
+      "clears": 108,
+      "clearPct": 14.7,
+      "medianMin": 9.5
     },
     {
       "h": 20,
@@ -267,7 +267,7 @@ export const SLITHER_CLOCK = {
     {
       "h": 22,
       "attempts": 1353,
-      "share": 6.9,
+      "share": 6.8,
       "clears": 186,
       "clearPct": 13.7,
       "medianMin": 7.6
@@ -285,7 +285,7 @@ export const SLITHER_CLOCK = {
     {
       "band": "0–3",
       "attempts": 3030,
-      "share": 15.4,
+      "share": 15.3,
       "clears": 456,
       "clearPct": 15,
       "clearCI": [
@@ -354,7 +354,7 @@ export const SLITHER_CLOCK = {
     },
     {
       "band": "15–18",
-      "attempts": 3312,
+      "attempts": 3314,
       "share": 16.8,
       "clears": 412,
       "clearPct": 12.4,
@@ -368,17 +368,17 @@ export const SLITHER_CLOCK = {
     },
     {
       "band": "18–21",
-      "attempts": 2489,
-      "share": 12.6,
-      "clears": 371,
+      "attempts": 2511,
+      "share": 12.7,
+      "clears": 375,
       "clearPct": 14.9,
       "clearCI": [
         13.6,
         16.4
       ],
-      "medianMin": 8.1,
+      "medianMin": 8,
       "p25Min": 5.3,
-      "p75Min": 16.2
+      "p75Min": 15.8
     },
     {
       "band": "21–24",
@@ -432,7 +432,7 @@ export const SLITHER_CLOCK = {
     {
       "d": 4,
       "attempts": 2616,
-      "share": 13.3,
+      "share": 13.2,
       "clearPct": 16.6,
       "clearCI": [
         15.2,
@@ -453,9 +453,9 @@ export const SLITHER_CLOCK = {
     },
     {
       "d": 6,
-      "attempts": 3263,
+      "attempts": 3264,
       "share": 16.5,
-      "clearPct": 13.9,
+      "clearPct": 13.8,
       "clearCI": [
         12.7,
         15.1
@@ -464,14 +464,14 @@ export const SLITHER_CLOCK = {
     },
     {
       "d": 7,
-      "attempts": 3317,
-      "share": 16.8,
+      "attempts": 3340,
+      "share": 16.9,
       "clearPct": 14.8,
       "clearCI": [
-        13.6,
+        13.7,
         16.1
       ],
-      "medianMin": 7.2
+      "medianMin": 7.1
     }
   ],
   "samePlayer": [
@@ -496,13 +496,13 @@ export const SLITHER_CLOCK = {
   ],
   "weekend": {
     "players": 52,
-    "medianRatio": 0.96,
+    "medianRatio": 0.95,
     "faster": 28
   },
   "concentration": {
     "players": 449,
     "top10pctPlayers": 45,
-    "top10pctShare": 57.6,
+    "top10pctShare": 57.7,
     "medianClearsPerPlayer": 2
   },
   "heavyByBand": [
@@ -532,7 +532,7 @@ export const SLITHER_CLOCK = {
     },
     {
       "band": "18–21",
-      "heavyPct": 55
+      "heavyPct": 55.5
     },
     {
       "band": "21–24",
@@ -548,12 +548,12 @@ export const SLITHER_CLOCK = {
   "erase": [
     {
       "label": "0–22",
-      "n": 745,
+      "n": 748,
       "medianMin": 5.2
     },
     {
       "label": "23–56",
-      "n": 701,
+      "n": 702,
       "medianMin": 6.2
     },
     {

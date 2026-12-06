@@ -9,15 +9,15 @@ export const M2_NATURE = {
       "to": "2026-12-06"
     },
     "players": 130,
-    "games": 1117,
-    "medianScore": 6124,
+    "games": 1119,
+    "medianScore": 6140,
     "medianMoves": 421,
     "reach": {
       "256": 84.5,
-      "512": 59.4,
+      "512": 59.5,
       "1024": 34.5,
       "2048": 15,
-      "4096": 3.2
+      "4096": 3.3
     },
     "maxDist": [
       {
@@ -30,23 +30,23 @@ export const M2_NATURE = {
       {
         "max": 128,
         "n": 138,
-        "pct": 12.4,
+        "pct": 12.3,
         "medianScore": 1438,
         "medianMoves": 148
       },
       {
         "max": 256,
         "n": 280,
-        "pct": 25.1,
+        "pct": 25,
         "medianScore": 3036,
         "medianMoves": 248
       },
       {
         "max": 512,
-        "n": 279,
+        "n": 280,
         "pct": 25,
-        "medianScore": 6680,
-        "medianMoves": 456
+        "medianScore": 6688,
+        "medianMoves": 458
       },
       {
         "max": 1024,
@@ -64,10 +64,10 @@ export const M2_NATURE = {
       },
       {
         "max": 4096,
-        "n": 36,
-        "pct": 3.2,
-        "medianScore": 60472,
-        "medianMoves": 2815
+        "n": 37,
+        "pct": 3.3,
+        "medianScore": 60316,
+        "medianMoves": 2803
       }
     ],
     "fit": [
@@ -92,7 +92,7 @@ export const M2_NATURE = {
       {
         "max": 512,
         "minScore": 4096,
-        "medianScore": 6680,
+        "medianScore": 6688,
         "ratio": 1.63
       },
       {
@@ -110,7 +110,7 @@ export const M2_NATURE = {
       {
         "max": 4096,
         "minScore": 45056,
-        "medianScore": 60472,
+        "medianScore": 60316,
         "ratio": 1.34
       }
     ]

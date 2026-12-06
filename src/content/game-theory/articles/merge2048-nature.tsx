@@ -18,11 +18,15 @@ const NAMES: Record<Loc, Record<string, string>> = {
   en: { random: 'random', corner: 'fixed corner order', greedy: 'one move ahead (greedy)', minimax: 'worst case (minimax)', expectimax: 'expected value (expectimax)', humans: 'people (challenge)' },
 };
 const ORDER = ['random', 'corner', 'greedy', 'minimax', 'expectimax'] as const;
+const SHORT: Record<Loc, Record<string, string>> = {
+  ko: { random: '무작위', corner: '구석\n순서', greedy: '한 수\n앞', minimax: '최악\n대비', expectimax: '기댓값', humans: '사람' },
+  en: { random: 'random', corner: 'corner', greedy: 'greedy', minimax: 'minimax', expectimax: 'expecti-\nmax', humans: 'people' },
+};
 
 const reachChart = (loc: Loc) => (
   <GTBarChart
     label={loc === 'ko' ? '1024와 2048 블럭에 닿은 판의 비율' : 'Share of games reaching 1024 and 2048'}
-    categories={[...ORDER.map((id) => NAMES[loc][id].replace(' (', '\n(')), NAMES[loc].humans.replace(' (', '\n(')]}
+    categories={[...ORDER.map((id) => SHORT[loc][id]), SHORT[loc].humans]}
     series={[
       { name: loc === 'ko' ? '1024 이상' : '1024 or more', values: [...ORDER.map((id) => sim(id).reach['1024']), H.reach['1024']] },
       { name: loc === 'ko' ? '2048 이상' : '2048 or more', values: [...ORDER.map((id) => sim(id).reach['2048']), H.reach['2048']] },

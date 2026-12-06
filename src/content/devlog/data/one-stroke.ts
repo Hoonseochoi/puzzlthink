@@ -77,29 +77,29 @@ export const ONE_STROKE = {
     },
     "players": 359,
     "boards": 3843,
-    "attempts": 6129,
-    "clears": 4013,
+    "attempts": 6152,
+    "clears": 4028,
     "clearPct": 65.5,
-    "allRuns": 6129,
-    "allClears": 4013,
-    "under60": 4131,
-    "clearsUnder60": 2839,
+    "allRuns": 6152,
+    "allClears": 4028,
+    "under60": 4154,
+    "clearsUnder60": 2854,
     "medianClearSec": 36,
     "p25ClearSec": 20,
     "p75ClearSec": 68,
-    "p90ClearSec": 120,
+    "p90ClearSec": 119,
     "medianFailSec": 29,
-    "logged": 2491,
+    "logged": 2506,
     "lines": 48,
     "addMedian": 58,
     "eraseMedian": 5,
-    "noErasePct": 26.9,
-    "crossUsersPct": 66.2,
+    "noErasePct": 27.1,
+    "crossUsersPct": 66.3,
     "extraDist": [
       {
         "from": 0,
         "to": 0,
-        "pct": 13.8
+        "pct": 13.9
       },
       {
         "from": 1,
@@ -114,7 +114,7 @@ export const ONE_STROKE = {
       {
         "from": 16,
         "to": null,
-        "pct": 39.5
+        "pct": 39.3
       }
     ]
   }
