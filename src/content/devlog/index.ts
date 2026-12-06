@@ -23,6 +23,11 @@ import storyTimeline from './story-timeline';
 // making-region-war-trace is held until the 1st 대항전 season ends (2026-12-07 00:00 KST): its replay draws the
 // full answer of a cell still open in that season. Add it back (import + ARTICLES) after the season is finalized.
 import makingSlitherPatterns from './making-slitherlink-patterns';
+// Scheduled (publishAt, 00:00 KST): hidden everywhere until their day.
+import slitherlinkClock from './slitherlink-clock';
+import magicSquareSwaps from './magic-square-swaps';
+import practiceCurves from './practice-curves';
+import oneStrokeHamiltonian from './one-stroke-hamiltonian';
 import provingSlitherPatterns from './proving-slitherlink-patterns';
 import whenToCallGyul from './when-to-call-gyul';
 import countingBinairoGrids from './counting-binairo-grids';
@@ -32,6 +37,10 @@ import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 
 const ARTICLES: DevlogArticle[] = [
+  oneStrokeHamiltonian, // 2026-12-18
+  practiceCurves, // 2026-12-16
+  magicSquareSwaps, // 2026-12-12
+  slitherlinkClock, // 2026-12-08
   whenToCallGyul,
   countingBinairoGrids,
   lineLogicNonograms,

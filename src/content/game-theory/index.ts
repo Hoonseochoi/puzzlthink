@@ -30,6 +30,9 @@ import solvingBlackWhite from './articles/solving-black-white';
 import timeAuctionEquilibrium from './articles/time-auction-equilibrium';
 import indianPokerEquilibrium from './articles/indian-poker-equilibrium';
 import russianRouletteOdds from './articles/russian-roulette-odds';
+// Scheduled (publishAt, 00:00 KST): hidden everywhere until their day.
+import merge2048Nature from './articles/merge2048-nature';
+import aiPersonasStyle from './articles/ai-personas-style';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
@@ -38,6 +41,8 @@ export const articlePath = (slug: string) => `${GT_PATH}/${slug}`;
 const ARTICLES: GTArticle[] = [
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
+  aiPersonasStyle, // 2026-12-14
+  merge2048Nature, // 2026-12-10
   // … and solved or approximated with a committed solver (CFR+, closed-form equilibria, engine simulations)
   solvingBlackWhite, timeAuctionEquilibrium, indianPokerEquilibrium, russianRouletteOdds,
   nashEquilibrium, dominantStrategy, zeroSum, minimaxMixed,
