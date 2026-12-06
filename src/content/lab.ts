@@ -86,8 +86,20 @@ export const CATEGORY_ACCENT: Record<LabCategoryId, string> = {
   guides: '#ff6b4a', gameTheory: '#7c5cff', devlog: '#d99a12', boardGames: '#3b82f6', shows: '#e0283a', sudoku: '#12a594',
 };
 
-const newest = (list: LabArticle[]) =>
-  list.map((x, i) => ({ x, i })).sort((a, b) => (b.x.date ?? '').localeCompare(a.x.date ?? '') || a.i - b.i).map(({ x }) => x);
+/**
+ * Newest first. Articles sharing a date are dealt out one series at a time (registry order inside each), so a row
+ * of same-day articles mixes its series instead of showing six from the first one.
+ */
+function newest(list: LabArticle[]): LabArticle[] {
+  const seen = new Map<string, number>();
+  const ranked = list.map((x, i) => {
+    const k = `${x.date ?? ''}|${x.series?.id ?? ''}`;
+    const r = seen.get(k) ?? 0;
+    seen.set(k, r + 1);
+    return { x, i, r };
+  });
+  return ranked.sort((a, b) => (b.x.date ?? '').localeCompare(a.x.date ?? '') || a.r - b.r || a.i - b.i).map(({ x }) => x);
+}
 
 /**
  * 스도쿠 연구소 (/lab/sudoku) is built in another branch, with its registry at src/content/sudoku-lab/index.ts and its
