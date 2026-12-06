@@ -41,11 +41,13 @@ export default function GlobalHeader() {
   // stays in the phone menu and the footer. Testers find "테스트 앱 설치" in the phone menu.
   const tester = useTesterHeader();
   const headerCta = <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
-  if (HIDE_ON.some((segment) => pathname.includes(segment))) return null;
+  // The /survival-games pages share slugs with games (…/hidden-word) but are articles, so they keep the header.
+  if (!pathname.startsWith('/survival-games') && HIDE_ON.some((segment) => pathname.includes(segment))) return null;
 
   const links = [
     { href: '/game-list', label: t('gameList') },
     { href: '/records', label: t('records') },
+    { href: '/survival-games', label: t('survivalShows') },
     { href: '/icons', label: t('iconCollection') },
     { href: '/games', label: t('gamesIntro'), wide: true },
   ] as const;
