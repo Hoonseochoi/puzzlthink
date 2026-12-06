@@ -18,8 +18,10 @@ import genius4 from './genius4';
 import genius3 from './genius3';
 import theGenius2 from './genius2';
 import genius1 from './genius1';
+import bettingOnFact from './bof';
+import synchroGame from './synchro';
 
-const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1];
+const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, bettingOnFact, synchroGame];
 
 /** Written shows, most recently released first. */
 export const SHOWS_WRITTEN: Show[] = [...SHOW_LIST].sort((a, b) => b.aired.start.localeCompare(a.aired.start));
@@ -67,3 +69,18 @@ export const KIND_LABEL: Record<MatchKind, { ko: string; en: string }> = {
  * a show moves to SHOW_LIST once its pages are written.
  */
 export const SHOWS_PLANNED: { name: { ko: string; en: string }; released: string; network: { ko: string; en: string } }[] = [];
+
+/** The year a show was first released, for the hub's year groups. */
+export const showYear = (show: Show) => Number(show.aired.start.slice(0, 4));
+
+/** Written shows grouped by the year they were first released, newest year first (shows inside stay newest first). */
+export const SHOWS_BY_YEAR: { year: number; shows: Show[] }[] = SHOWS_WRITTEN.reduce<{ year: number; shows: Show[] }[]>((groups, show) => {
+  const year = showYear(show);
+  const last = groups[groups.length - 1];
+  if (last?.year === year) last.shows.push(show);
+  else groups.push({ year, shows: [show] });
+  return groups;
+}, []);
+
+/** How many of a show's games can be played on PUZZLTHINK. */
+export const playableCount = (show: Show) => show.games.filter((g) => g.site).length;
