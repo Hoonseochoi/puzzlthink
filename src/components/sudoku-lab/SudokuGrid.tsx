@@ -12,10 +12,12 @@ type Props = { fig: GridFig; showSolution?: boolean; label: string; className?: 
 
 export default function SudokuGrid({ fig, showSolution = false, label, className }: Props) {
   const { rows, cols, regions } = fig;
-  const M = fig.sandwich ? S * 0.85 : 0; // margin for sandwich clues
+  // Margins for sandwich clues, only on the sides that have any.
+  const MT = fig.sandwich?.cols.some((v) => v !== null) ? S * 0.85 : 0;
+  const ML = fig.sandwich?.rows.some((v) => v !== null) ? S * 0.85 : 0;
   const P = 2; // outer padding so thick borders are not clipped
-  const W = cols * S + M + 2 * P, H = rows * S + M + 2 * P;
-  const x0 = M + P, y0 = M + P;
+  const W = cols * S + ML + 2 * P, H = rows * S + MT + 2 * P;
+  const x0 = ML + P, y0 = MT + P;
   const at = (i: number) => ({ r: Math.floor(i / cols), c: i % cols });
   const cx = (i: number) => x0 + (i % cols) * S + S / 2;
   const cy = (i: number) => y0 + Math.floor(i / cols) * S + S / 2;
@@ -138,7 +140,7 @@ export default function SudokuGrid({ fig, showSolution = false, label, className
       {fig.sandwich && (
         <g fontSize={15} fontWeight={800} fill="#eceff4" textAnchor="middle">
           {fig.sandwich.cols.map((v, c) => (v === null ? null : <text key={`sc${c}`} x={x0 + c * S + S / 2} y={y0 - 9}>{v}</text>))}
-          {fig.sandwich.rows.map((v, r) => (v === null ? null : <text key={`sr${r}`} x={x0 - M / 2} y={y0 + r * S + S / 2 + 5}>{v}</text>))}
+          {fig.sandwich.rows.map((v, r) => (v === null ? null : <text key={`sr${r}`} x={x0 - ML / 2} y={y0 + r * S + S / 2 + 5}>{v}</text>))}
         </g>
       )}
 
@@ -152,7 +154,7 @@ export default function SudokuGrid({ fig, showSolution = false, label, className
           const given = g && g !== '.' && g !== '#';
           return <text key={`n${i}`} x={cx(i)} y={cy(i) + 1} fontSize={S * 0.56} fontWeight={given ? 800 : 600} fill={given ? INK : BLUE}>{digit}</text>;
         })}
-        {(fig.notes ?? []).map((n) => <text key={`p${n.cell}`} x={cx(n.cell)} y={cy(n.cell) + (fig.givens[n.cell] === '.' && !placed.has(n.cell) ? 0 : S * 0.32)} fontSize={S * 0.26} fontWeight={700} fill="#6b6e78">{n.text}</text>)}
+        {(fig.notes ?? []).map((n) => <text key={`p${n.cell}`} x={cx(n.cell)} y={cy(n.cell) + (fig.givens[n.cell] === '.' && !placed.has(n.cell) ? 0 : S * 0.32)} fontSize={S * 0.3} fontWeight={800} fill="#5b5e68">{n.text}</text>)}
       </g>
     </svg>
   );

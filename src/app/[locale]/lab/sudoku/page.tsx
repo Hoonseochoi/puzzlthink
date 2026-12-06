@@ -170,7 +170,7 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
                   const g = givensOf(v);
                   return (
                     <tr key={v.slug} className="border-b border-white/[0.06] last:border-0">
-                      <td className="px-4 py-3 font-bold text-white/85"><Link href={variantPath(v.slug)} className="hover:text-(--accent)">{v[loc].name}</Link></td>
+                      <td className="whitespace-nowrap px-4 py-3 font-bold text-white/85"><Link href={variantPath(v.slug)} className="hover:text-(--accent)">{v[loc].name}</Link></td>
                       <td className="break-keep px-4 py-3 leading-6 text-white/60">{v[loc].adds}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-white/60">{v[loc].grid}</td>
                       <td className="whitespace-nowrap px-4 py-3 font-mono text-white/70">{g ? c.givensCell(g.mean, g.min, g.max) : '—'}</td>
