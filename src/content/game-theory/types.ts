@@ -8,7 +8,7 @@ import type { GameId } from '@/lib/gameCatalog';
 
 export type GTLocale = 'ko' | 'en';
 
-export type GTCategory = 'basics' | 'cooperation' | 'information' | 'allocation' | 'coalitions' | 'sequence';
+export type GTCategory = 'puzzles' | 'basics' | 'cooperation' | 'information' | 'allocation' | 'coalitions' | 'sequence';
 
 /** A payoff cell: [row player's payoff, column player's payoff]. Strings allow '−1', 'x', '3/2' etc. */
 export type GTPayoff = [number | string, number | string];
