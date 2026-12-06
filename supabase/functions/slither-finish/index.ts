@@ -58,9 +58,10 @@ Deno.serve(async (req) => {
   // Settle the time with the page's board clock first (slither_contact, 20271219810000): a clear that reached us late
   // (the phone slept right after the last line) or a pause that never arrived does not count time away from the board.
   // The page's clock is never earlier than its own last move. Older pages send no clock: settled the old way.
+  let clock: number | null = null;
   if (typeof body.clock === 'number' && Number.isFinite(body.clock) && run.kind !== 'region') {
     const lastT = body.steps.reduce((m: number, st) => { const t = (st as { t?: unknown })?.t; return typeof t === 'number' && Number.isFinite(t) ? Math.max(m, t) : m; }, 0);
-    const clock = Math.min(2_000_000_000, Math.max(Math.round(body.clock), Math.round(lastT)));
+    clock = Math.min(2_000_000_000, Math.max(Math.round(body.clock), Math.round(lastT)));
     const { data: settled, error: settleErr } = await admin.rpc('slither_contact_as', { p_run: runId, p_user: user.id, p_clock: clock });
     // Never in the way of a clear: without it (an older database) the time is the old one.
     if (!settleErr && settled) {
@@ -79,9 +80,11 @@ Deno.serve(async (req) => {
   const left = run.kind === 'region' && (run.away_at !== null || (run.away_max_ms ?? 0) >= AWAY_LIMIT_MS);
   const flag = left ? 'left_board' : check.flag;
   const signals = { ...check.signals, away: { n: run.away_n ?? 0, maxMs: run.away_max_ms ?? 0, open: run.away_at !== null }, pausedMs: run.paused_ms ?? 0, pauses, clock: typeof body.clock === 'number' ? body.clock : null };
-  const { data, error } = await admin.rpc('slither_finish_checked', {
-    p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: flag, p_marks: check.markMoves, p_erases: check.eraseMoves,
-  });
+  // `p_clock` (20271219900000): the run's time is the page's board clock when it is just below the server's measure (the
+  // clear's trip here), as in logic_finish. A database without it yet: sent again without the clock.
+  const args = { p_run: runId, p_user: user.id, p_cleared: check.cleared, p_hints: check.hints, p_flag: flag, p_marks: check.markMoves, p_erases: check.eraseMoves };
+  let { data, error } = await admin.rpc('slither_finish_checked', clock === null ? args : { ...args, p_clock: clock });
+  if (error && clock !== null && /p_clock|function|schema cache/i.test(error.message)) ({ data, error } = await admin.rpc('slither_finish_checked', args));
   if (error) return json({ error: error.message }, 400);
   // Keep the moves and the suspicion signals with the run, for review (never fails the request).
   await admin.from('slither_runs').update({ signals, steps: body.steps }).eq('id', runId).then(() => {}, () => {});

@@ -36,6 +36,7 @@ import ShareButtons from '@/components/ShareButtons';
 import type { Replay } from '@/lib/logicReplay';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { boardNow } from '@/lib/boardClock';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Phase = 'lobby' | 'starting' | 'play' | 'solved' | 'gaveUp' | 'failed';
@@ -116,11 +117,16 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const setWork = (next: number[]) => { marksRef.current = next; setMarks(next); };
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
-  /** The run's clock in ms: time on the board, pauses left out. */
-  const clock = () => (pausedRef.current ?? Date.now()) - startedRef.current;
+  /** The run's clock in ms: time on the board, pauses left out (boardNow never goes back, unlike Date.now()). */
+  const clock = () => (pausedRef.current ?? boardNow()) - startedRef.current;
 
-  /** Lays out a board and starts the clock: a new one, or a saved one (`restore`: its moves and time so far). */
-  const begin = (b: LogicBoard, restore?: { steps: LogicStep[]; elapsed: number }) => {
+  /**
+   * Lays out a board and starts the clock: a new one, or a saved one (`restore`: its moves and time so far).
+   * `asked`: when the page asked the server for the run (boardNow()). A challenge clock runs from then, as the server's
+   * does from the moment it hands out the run: the wait for the board and the time to build it (a second or more for a
+   * big 스타배틀 on a phone) count on both sides, so the countdown never shows more time than the server counts.
+   */
+  const begin = (b: LogicBoard, restore?: { steps: LogicStep[]; elapsed: number }, asked?: number) => {
     clearTimers();
     boardRef.current = b; setBoard(b);
     const marks0 = emptyMarks(b);
@@ -130,7 +136,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     pausesRef.current = []; pausedRef.current = null; setPausedAt(null); setBackNote(false);
     setTool('fill'); setConfirmClear(false); setResult(null); setError(null);
     const lastT = restore ? restore.steps.reduce((m, [, , t]) => Math.max(m, t), 0) : 0;
-    const at = Date.now(); startedRef.current = at - (restore ? Math.max(restore.elapsed, lastT) : 0); setStartedAt(startedRef.current); setNow(at); setEndMs(0);
+    const at = boardNow(); startedRef.current = Math.min(at, asked ?? at) - (restore ? Math.max(restore.elapsed, lastT) : 0); setStartedAt(startedRef.current); setNow(at); setEndMs(0);
     traceRef.current?.stop(); traceRef.current = null;
     if (runRef.current) { try { traceRef.current = startLogicTrace(b, clock); } catch { /* the run goes on without a trace */ } }
     setPhaseNow('play');
@@ -146,7 +152,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   /** Leaving the board: the clock stops, and a challenge run is paused on the server with its moves so far. */
   const pause = () => {
     if (phaseRef.current !== 'play' || pausedRef.current !== null || !boardRef.current) return;
-    const at = Date.now();
+    const at = boardNow();
     pausedRef.current = at; setPausedAt(at);
     keepLocal();
     const r = runRef.current;
@@ -156,7 +162,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const unpause = () => {
     const since = pausedRef.current;
     if (since === null) return;
-    const away = Date.now() - since;
+    const away = boardNow() - since;
     const from = since - startedRef.current; // the board clock, stopped since the pause
     pausedRef.current = null; setPausedAt(null);
     startedRef.current += away; setStartedAt(startedRef.current);
@@ -199,7 +205,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     switchMode(readMode()); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
     if (id && /^[0-9a-f]{10}$/.test(id)) fetchLogicBoard(game, id).then(({ data }) => setFocus(data));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
-  useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
+  useEffect(() => { const id = window.setInterval(() => setNow(boardNow()), 250); return () => window.clearInterval(id); }, []);
   useEffect(() => () => { clearTimers(); traceRef.current?.stop(); }, []);
   // Leaving the board (tab hidden, another app, the screen off, the page closed) pauses the clock; coming back carries
   // on (12/04: it used to count exits and void a clear). A challenge run left this way waits in the lobby (이어하기).
@@ -243,6 +249,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setResuming(true); setError(null);
     // This browser's own clock for the run, if it kept one at its last pause (time away is settled with it).
     const kept = readSave(game);
+    const asked = boardNow();
     const { data } = await resumeMap(saved.run, kept?.run === saved.run ? kept.elapsed : undefined);
     setResuming(false);
     if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
@@ -253,7 +260,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
     const r: LogicRun = { run: data.run, board: data.board, seed: data.seed, size: data.size, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
     runRef.current = r; setRun(r); setSaved(null);
-    begin(buildBoard(game, data.size, data.seed), { steps, elapsed: data.elapsed });
+    begin(buildBoard(game, data.size, data.seed), { steps, elapsed: data.elapsed }, asked);
   };
   /** Gives up the saved run (the board counts as tried). */
   const dropSaved = async () => {
@@ -267,6 +274,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
   const startRun = async (kind: 'challenge' | 'beat', id?: string) => {
     setPhaseNow('starting'); setError(null);
+    const asked = boardNow(); // the run's clock starts here, as the server's does (see begin)
     const { data, error: err } = kind === 'challenge' ? await startNewMap(game) : await startBeatMap(id!);
     if (!data) {
       setPhaseNow('lobby');
@@ -280,7 +288,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       setFocus((f) => (f?.id === id ? { ...f, tried: true } : f));
       setRanking((list) => list?.map((row) => (row.board === id ? { ...row, tried: true } : row)) ?? list);
     }
-    begin(buildBoard(game, data.size, data.seed));
+    begin(buildBoard(game, data.size, data.seed), undefined, asked);
   };
 
   const endRun = async (cleared: boolean) => {
@@ -305,7 +313,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     const real = changes.filter(([i, v]) => prev[i] !== v);
     if (!real.length) return;
     const next = [...prev];
-    const at = Date.now() - startedRef.current;
+    // Move times never go back: the clock is monotonic, and a step is never stamped before the one before it.
+    const prevT = stepsRef.current.length ? stepsRef.current[stepsRef.current.length - 1][2] : 0;
+    const at = Math.max(clock(), prevT);
     for (const [i, v] of real) { next[i] = v; stepsRef.current.push([i, v, at]); }
     try { traceRef.current?.input(real, gesture, undoing ? 'undo' : gesture === -2 ? 'wipe' : 'play'); } catch { /* recording only */ }
     if (!undoing) {
@@ -318,7 +328,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     }
     setWork(next);
     if (solved(b, next)) {
-      setEndMs(Date.now() - startedRef.current);
+      setEndMs(clock());
       if (b.kind === 'blockstack') setOwnRun({ board: b, frames: stepsRef.current.filter(([, , ms]) => ms > 0).map(([i, v]) => ({ changes: [[i, v]] as [number, number][] })) });
       setPhaseNow('solved');
       if (mode !== 'practice') endRun(true);
@@ -343,7 +353,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
   const giveUp = () => {
     if (!boardRef.current || phaseRef.current !== 'play') return;
-    setEndMs(Date.now() - startedRef.current);
+    setEndMs(clock());
     if (mode !== 'practice') endRun(false);
     setPhaseNow(mode === 'beat' ? 'failed' : 'gaveUp');
   };
