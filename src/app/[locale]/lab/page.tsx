@@ -93,7 +93,8 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
   const l = loc(locale);
   const c = COPY[l];
   const sections = labSections(locale);
-  const pages = sections.reduce((n, s) => n + s.count + (s.sub ?? 0), 0);
+  // Articles only: the show cards' per-game rule pages (noindex retellings) are shown on their card, not added here.
+  const pages = sections.reduce((n, s) => n + s.count, 0);
 
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-8 text-[#17201e] sm:px-5 sm:pt-12">

@@ -16,7 +16,7 @@ export default function LabLink({ tone = 'dark', uid = 'lab-card', className = '
   return (
     <Link href="/lab" data-play-hide="articles" className={`group relative flex items-center gap-3 overflow-hidden rounded-[22px] px-4 py-3.5 transition active:scale-[.985] ${dark ? 'bg-[#17201e] text-white' : 'border border-black/10 bg-white text-[#17201e] hover:border-black/25'} ${className}`}>
       {dark && <span className="pointer-events-none absolute -left-6 -top-10 h-28 w-40 rounded-full bg-[#5fe0c0]/20 blur-2xl" />}
-      <span className={`relative flex h-11 w-[72px] shrink-0 items-center justify-center rounded-2xl ${dark ? 'bg-white/[0.07]' : 'bg-[#f3f0e8]'}`}>
+      <span className={`relative flex h-11 w-16 shrink-0 items-center justify-center rounded-2xl ${dark ? 'bg-white/[0.07]' : 'bg-[#f3f0e8]'}`}>
         <LabMark size={42} uid={uid} tone={dark ? 'dark' : 'light'} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
       </span>
       <span className="relative min-w-0 flex-1">

@@ -15,8 +15,8 @@ export default function LabMark({ size = 24, uid = 'lab', tone = 'light', still 
   const a = (name: string) => (still ? undefined : name);
   // The flask body (an Erlenmeyer flask): neck 19–29, shoulders slope to a rounded base at y 44.
   const body = 'M19.2 5.5V17.4L8.3 37.4A4.6 4.6 0 0 0 12.4 44.2H35.6A4.6 4.6 0 0 0 39.7 37.4L28.8 17.4V5.5Z';
-  // The mark, centred at (24, 34.4) with radius 6.6; eyes placed as in the 192px icon (rotated -24°).
-  const cx = 24, cy = 34.4, r = 6.6;
+  // The mark, centred at (24, 34.3) with radius 7.1; eyes placed as in the 192px icon (rotated -24°).
+  const cx = 24, cy = 34.3, r = 7.1;
   const eye = (dx: number, dy: number) => {
     const ex = cx + dx * r, ey = cy + dy * r, w = 0.3 * r, h = 0.58 * r;
     return <rect x={ex - w / 2} y={ey - h / 2} width={w} height={h} rx={w / 2} transform={`rotate(-24 ${ex} ${ey})`} fill="#fff" />;

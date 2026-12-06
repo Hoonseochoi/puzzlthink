@@ -52,8 +52,11 @@ export default function GlobalHeader() {
   ] as const;
   const closeMenu = () => setOpen(false);
   // 게임 연구소 (/lab): every article section in one place, after the record links (hidden in the Play app by its link rule).
-  const lab = (className: string, size: number, uid: string) => (
-    <Link href="/lab" onClick={closeMenu} className={`${className} flex items-center gap-1.5`}><LabMark size={size} uid={uid} still />{t('gameLab')}</Link>
+  // On the desktop row it takes the 아이콘 컬렉션 spot (the row has no room for both): the icons are a sub-tab of 기록실
+  // (RecordsNav), as in the phone tab bar. The phone menu keeps both.
+  // The flask shows from xl on the desktop row (at lg the row is full) and always in the phone menu.
+  const lab = (className: string, size: number, uid: string, markClass = '') => (
+    <Link href="/lab" onClick={closeMenu} className={`${className} flex items-center gap-1.5`}><LabMark size={size} uid={uid} still className={markClass} />{t('gameLab')}</Link>
   );
 
   return (
@@ -70,8 +73,8 @@ export default function GlobalHeader() {
           <Link href="/originals" className={ORIGINAL_LINK}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
           {HELL_LIVE.length > 0 && <Link href="/hell" className={HELL_LINK}><Skull size={13} />{t('hellMode')}</Link>}
           {/* 게임소개 only once there is room (it stays in the phone menu and the footer). */}
-          {links.slice(0, 3).map((item) => <Link key={item.href} href={item.href} className={NAV_LINK}>{item.label}</Link>)}
-          {lab(NAV_LINK, 16, 'lab-nav')}
+          {links.slice(0, 2).map((item) => <Link key={item.href} href={item.href} className={NAV_LINK}>{item.label}</Link>)}
+          {lab(NAV_LINK, 16, 'lab-nav', 'hidden xl:block')}
           {links.slice(3).map((item) => <Link key={item.href} href={item.href} className={`${NAV_LINK} hidden xl:block`}>{item.label}</Link>)}
         </nav>
 
