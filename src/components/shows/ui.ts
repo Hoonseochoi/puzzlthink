@@ -12,6 +12,7 @@ export const SHOW_UI = {
     playable: '플레이 가능', episodes: (n: number) => `${n}부작`, gameCount: (n: number) => `게임 ${n}개`, playableCount: (n: number) => `플레이 가능 ${n}개`,
     planned: '다음으로 정리할 방송', plannedNote: '공개일은 보도 자료와 공개 당시 기사로 확인했어요. 정리가 끝나는 대로 이 목록에서 위로 올라가요.',
     playableAll: 'PUZZLTHINK에서 할 수 있는 방송 게임', aired: '공개',
+    originalTitle: '먼저 나온 방송의 규칙 페이지', originalBody: '이 게임은 앞선 방송에서 먼저 쓰였어요. 기본 규칙과 자세한 해설은 아래 페이지에 있고, 이 페이지는 달라진 점을 중심으로 적었어요.',
   },
   en: {
     section: 'Brain-survival show games', toc: 'Contents', spoilerTitle: 'Spoiler note',
@@ -25,5 +26,6 @@ export const SHOW_UI = {
     playable: 'Playable', episodes: (n: number) => `${n} episodes`, gameCount: (n: number) => `${n} games`, playableCount: (n: number) => `${n} playable`,
     planned: 'Shows coming next', plannedNote: 'Release dates were checked against press releases and news reports from the time. Shows move up this list as their pages are written.',
     playableAll: 'Show games you can play on PUZZLTHINK', aired: 'Released',
+    originalTitle: 'Where this game first appeared', originalBody: 'This game was used on an earlier show first. The full rules and analysis are on the page below; this page focuses on what changed.',
   },
 } as const;

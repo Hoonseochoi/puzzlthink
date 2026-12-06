@@ -11,7 +11,7 @@ import { anyGuidePath } from '@/content/guides';
 import { GAMES } from '@/lib/gameCatalog';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
 import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
-import { KIND_LABEL, SECTION_PATH, gamePath, showLocale, showPath } from '@/content/shows';
+import { KIND_LABEL, SECTION_PATH, gameBySlugs, gamePath, showLocale, showPath } from '@/content/shows';
 import type { Show, ShowGame } from '@/content/shows/types';
 import type { GuideSection } from '@/content/guides/types';
 import { SHOW_UI } from './ui';
@@ -30,6 +30,7 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
   const prev = index > 0 ? show.games[index - 1] : null;
   const next = index < show.games.length - 1 ? show.games[index + 1] : null;
   const related = game.related.map((id) => GAMES.find((g) => g.id === id)).filter((g) => g !== undefined);
+  const originals = (game.original ?? []).map((o) => gameBySlugs(o.show, o.game)).filter((o) => o !== null);
 
   const sections: GuideSection[] = [
     { id: 'setup', title: ui.setup, blocks: c.setup },
@@ -85,6 +86,18 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
               {siteGuide && <Link href={siteGuide} className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-sm font-black text-white hover:bg-white/10"><BookOpen size={15} />{ui.guide}</Link>}
             </div>
           </section>
+        )}
+
+        {originals.length > 0 && (
+          <aside className={`mt-6 p-5 ${card}`}>
+            <p className="text-xs font-black text-white/80">{ui.originalTitle}</p>
+            <p className="mt-1 break-keep text-[13px] leading-6 text-white/55">{ui.originalBody}</p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {originals.map((o) => (
+                <li key={gamePath(o.show, o.game)}><Link href={gamePath(o.show, o.game)} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-bold text-white/75 hover:border-white/40 hover:text-white">{o.show[loc].name} · {o.game[loc].name}</Link></li>
+              ))}
+            </ul>
+          </aside>
         )}
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
