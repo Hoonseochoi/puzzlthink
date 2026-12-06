@@ -2,7 +2,8 @@
 
 // 퍼즐 크라임 open to every member (owner, 11/29): a one-time announcement on the site, once per browser. Not on game pages
 // (never in the middle of a match) nor on the 퍼즐 크라임 pages themselves, and it waits while another dialog is up
-// (the supporter thank-you or early-access cards).
+// (the supporter thank-you or early-access cards). Never on reading pages either (devlog, guides, wikis, policies):
+// a full-screen card over an article is what an ad reviewer or a search visitor sees first.
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowRight, Sparkles, X } from 'lucide-react';
@@ -13,13 +14,14 @@ import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
 const SEEN_KEY = 'pc_open_popup_v1';
-const SKIP = ['/missing-study', '/puzzle-crime', '/puzzle-mansion'];
+const SKIP = ['/missing-study', '/puzzle-crime', '/puzzle-mansion',
+  '/devlog', '/guides', '/game-theory', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms'];
 
 export default function PuzzleCrimeLaunchPopup() {
   const pathname = usePathname();
   const en = useLocale() === 'en';
   const [show, setShow] = useState(false);
-  const skip = isGamePath(pathname) || SKIP.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const skip = isGamePath(pathname) || SKIP.some((p) => pathname === p || pathname.startsWith(`${p}/`)) || pathname.endsWith('/guide');
 
   useEffect(() => {
     if (skip) return;
