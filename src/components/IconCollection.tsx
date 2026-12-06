@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Boxes, Check, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import RecordsNav from './RecordsNav';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES, HARD_GAMES, HARD_MISSION_NEED } from '@/lib/hardClear';
 import { hellGames } from '@/lib/hell';
@@ -146,6 +147,7 @@ export default function IconCollection() {
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-10 text-[#17201e] sm:px-5 sm:pt-14">
       <div className="mx-auto max-w-4xl">
+        <RecordsNav current="icons" />
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">ICON COLLECTION</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title')}</h1>
         <p className="mt-3 max-w-2xl break-keep text-sm leading-6 text-black/55">{t('intro')}</p>

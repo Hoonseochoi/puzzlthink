@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import RecordsNav from './RecordsNav';
 import { type GameId, type HallEntry, type Profile, type ResultRow, fetchHallOfFame, fetchMyRecords, isNicknameRefused, isNicknameTaken, NICKNAME_REFUSED, saveProfile } from '@/lib/stats';
 import { clearLabel } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
@@ -175,6 +176,7 @@ export default function RecordsClient() {
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-10 text-[#17201e] sm:px-5 sm:pt-14">
       <div className="mx-auto max-w-5xl">
+        <RecordsNav current="records" />
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RECORDS</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-black/55">{t('intro')}</p>

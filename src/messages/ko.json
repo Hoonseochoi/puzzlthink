@@ -64,6 +64,7 @@
     "hallCongratsClose": "닫기",
     "gamesIntro": "게임소개",
     "iconCollection": "아이콘 컬렉션",
+    "gameLab": "게임 연구소",
     "gameList": "게임 리스트",
     "footerGames": "게임 바로가기",
     "logicHub": "논리 퍼즐",
@@ -9836,7 +9837,15 @@
       "lounge": "라운지",
       "online": "{n}명",
       "records": "기록실",
-      "icons": "아이콘"
+      "icons": "아이콘",
+      "lab": "연구소"
+  },
+  "Lab": {
+    "link": "게임 연구소",
+    "linkSub": "공략 · 게임 이론 · 보드게임 백과 · 개발 노트",
+    "recordsTab": "기록",
+    "iconsTab": "아이콘 컬렉션",
+    "recordsNav": "기록실 메뉴"
   },
   "AppTester": {
     "eyebrow": "GOOGLE PLAY 앱 테스터 모집",

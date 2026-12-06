@@ -88,14 +88,14 @@ export const PLAY_APP_HIDE = {
   install: true,
   /**
    * The long-form article sections: 게임 공략 (/guides and every /<game>/guide), 개발 노트, 보드게임 백과,
-   * 서바이벌 게임 정리 and 게임 이론. Links and hubs are hidden; opening one shows the neutral screen. The short
+   * 서바이벌 게임 정리, 게임 이론 and the 게임 연구소 hub that gathers them (/lab, with 스도쿠 연구소 under it). Links and hubs are hidden; opening one shows the neutral screen. The short
    * rules / FAQ on each game page stay.
    */
   articles: true,
 } as const;
 
 /** Article sections blocked while PLAY_APP_HIDE.articles (path prefixes without the locale). /<game>/guide too. */
-const ARTICLE_PREFIXES = ['/guides', '/devlog', '/board-games', '/survival-games', '/game-theory'];
+const ARTICLE_PREFIXES = ['/guides', '/devlog', '/board-games', '/survival-games', '/game-theory', '/lab'];
 
 /** Routes of hidden games the catalog does not know (yet); ids found in the catalog use their catalog href. */
 const FALLBACK_ROUTES: Record<string, string> = {};
