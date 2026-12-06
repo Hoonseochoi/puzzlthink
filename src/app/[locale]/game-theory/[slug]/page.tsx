@@ -3,15 +3,15 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import GTArticlePage from '@/components/game-theory/GTArticlePage';
-import { ARTICLES, articleBySlug, articlePath, gtLocale } from '@/content/game-theory';
+import { articleBySlug, articlePath, gtArticles, gtLocale } from '@/content/game-theory';
 import { pageMetadata } from '@/lib/seo';
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
 
-export const dynamicParams = false;
-
+// Prerender what is live at build time. A scheduled article (publishAt) has no prerendered copy: its URL renders per
+// request and 404s until it goes live (articleBySlug reads the clock). Unknown slugs 404 the same way.
 export function generateStaticParams() {
-  return ARTICLES.map((a) => ({ slug: a.slug }));
+  return gtArticles().map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

@@ -1,5 +1,7 @@
 // Registry of 개발 노트 articles. Order inside a category is the hub's display order.
 // Server-only: never import this from a client component.
+// Scheduled articles (publishAt) are in ARTICLES but every lookup below filters them by the clock, read per call.
+import { contentNow, isPublished } from '@/lib/publishAt';
 import type { DevlogArticle, DevlogCategory, DevlogLocale } from './types';
 import aiWallgo from './ai-wallgo';
 import aiTwelveJanggi from './ai-twelve-janggi';
@@ -21,6 +23,11 @@ import storyTimeline from './story-timeline';
 // making-region-war-trace is held until the 1st 대항전 season ends (2026-12-07 00:00 KST): its replay draws the
 // full answer of a cell still open in that season. Add it back (import + ARTICLES) after the season is finalized.
 import makingSlitherPatterns from './making-slitherlink-patterns';
+// Scheduled (publishAt, 00:00 KST): hidden everywhere until their day.
+import slitherlinkClock from './slitherlink-clock';
+import magicSquareSwaps from './magic-square-swaps';
+import practiceCurves from './practice-curves';
+import oneStrokeHamiltonian from './one-stroke-hamiltonian';
 import provingSlitherPatterns from './proving-slitherlink-patterns';
 import whenToCallGyul from './when-to-call-gyul';
 import countingBinairoGrids from './counting-binairo-grids';
@@ -30,6 +37,10 @@ import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 
 const ARTICLES: DevlogArticle[] = [
+  oneStrokeHamiltonian, // 2026-12-18
+  practiceCurves, // 2026-12-16
+  magicSquareSwaps, // 2026-12-12
+  slitherlinkClock, // 2026-12-08
   whenToCallGyul,
   countingBinairoGrids,
   lineLogicNonograms,
@@ -57,11 +68,12 @@ const ARTICLES: DevlogArticle[] = [
   storyTimeline,
 ];
 
-export const DEVLOG: readonly DevlogArticle[] = ARTICLES;
+/** Articles live at `now` (default: the current time, read per call — never cache the result at module level). */
+export const devlogArticles = (now: number = contentNow()): DevlogArticle[] => ARTICLES.filter((a) => isPublished(a, now));
 
 export const devlogLocale = (locale: string): DevlogLocale => (locale === 'en' ? 'en' : 'ko');
 export const devlogPath = (slug: string) => `/devlog/${slug}`;
-export const devlogBySlug = (slug: string) => DEVLOG.find((a) => a.slug === slug);
+export const devlogBySlug = (slug: string, now: number = contentNow()) => devlogArticles(now).find((a) => a.slug === slug);
 
 export const DEVLOG_CATEGORIES: { id: DevlogCategory; ko: string; en: string; koLead: string; enLead: string }[] = [
   { id: 'making', ko: '개발 이야기', en: 'Making of', koLead: '게임을 만들고 운영하면서 생긴 일을 실제 플레이 기록으로 따라가 본 글. 조금 수학적이에요.', enLead: 'Stories from building and running the games, followed through real play data — with a little maths.' },
@@ -71,15 +83,18 @@ export const DEVLOG_CATEGORIES: { id: DevlogCategory; ko: string; en: string; ko
 ];
 
 /** Every article of a category, in registry order. */
-export const devlogByCategory = (category: DevlogCategory) => DEVLOG.filter((a) => a.category === category);
+export const devlogByCategory = (category: DevlogCategory, now: number = contentNow()) => devlogArticles(now).filter((a) => a.category === category);
 
 /** Other articles about the same games (then the same category), for the "read next" list. */
-export function relatedDevlog(article: DevlogArticle, limit = 3) {
-  const sameGame = DEVLOG.filter((a) => a !== article && a.games.some((g) => article.games.includes(g)));
-  const sameCategory = DEVLOG.filter((a) => a !== article && a.category === article.category && !sameGame.includes(a));
+export function relatedDevlog(article: DevlogArticle, limit = 3, now: number = contentNow()) {
+  const live = devlogArticles(now);
+  const sameGame = live.filter((a) => a !== article && a.games.some((g) => article.games.includes(g)));
+  const sameCategory = live.filter((a) => a !== article && a.category === article.category && !sameGame.includes(a));
   return [...sameGame, ...sameCategory].slice(0, limit);
 }
 
 /** The dev note about one game, if there is one (AI articles first), for links from elsewhere. */
-export const devlogForGame = (game: DevlogArticle['games'][number]) =>
-  DEVLOG.find((a) => a.category === 'ai' && a.games.includes(game)) ?? DEVLOG.find((a) => a.games.includes(game));
+export const devlogForGame = (game: DevlogArticle['games'][number], now: number = contentNow()) => {
+  const live = devlogArticles(now);
+  return live.find((a) => a.category === 'ai' && a.games.includes(game)) ?? live.find((a) => a.games.includes(game));
+};

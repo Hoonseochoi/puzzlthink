@@ -56,6 +56,8 @@ export type GTArticle = {
   category: GTCategory;
   /** 'YYYY-MM-DD' (shown on the page and in Article JSON-LD). */
   updated: string;
+  /** Scheduled: hidden everywhere (hub, related links, sitemap, its URL 404s) until 00:00 KST of this 'YYYY-MM-DD' (src/lib/publishAt.ts). */
+  publishAt?: string;
   /** Site games the article discusses, linked at the bottom. */
   games: GameId[];
   /** Slugs of related articles. */
