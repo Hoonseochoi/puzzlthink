@@ -38,8 +38,10 @@ export type DevlogArticle = {
   play?: GameId[];
   /** Extra entries in that block: a page under a catalog game's route (e.g. slitherlink + '/region'). */
   playExtras?: { game: GameId; sub: string; ko: string; en: string }[];
-  /** First published, 'YYYY-MM-DD'. */
+  /** First published, 'YYYY-MM-DD'. For a scheduled article, the same day as publishAt. */
   published: string;
+  /** Scheduled: hidden everywhere (lists, sitemap, its URL 404s) until 00:00 KST of this 'YYYY-MM-DD' (src/lib/publishAt.ts). */
+  publishAt?: string;
   /** Last substantive revision, 'YYYY-MM-DD'. */
   updated: string;
   ko: DevlogCopy;

@@ -6,7 +6,7 @@ import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GT_ACCENT } from '@/components/game-theory/GTArticlePage';
-import { ARTICLES, CATEGORIES, GT_PATH, articlePath, gtLocale } from '@/content/game-theory';
+import { CATEGORIES, GT_PATH, articlePath, gtArticles, gtLocale } from '@/content/game-theory';
 import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
 const COPY = {
@@ -38,6 +38,10 @@ const COPY = {
   },
 } as const;
 
+// Rendered per request, not prerendered: scheduled articles (publishAt) appear here the moment they go live.
+// A plain list with no data fetches, so a render costs little CPU (src/lib/publishAt.ts).
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const c = COPY[gtLocale(locale)];
@@ -49,6 +53,7 @@ export default async function GameTheoryHub({ params }: { params: Promise<{ loca
   setRequestLocale(locale);
   const loc = gtLocale(locale);
   const c = COPY[loc];
+  const ARTICLES = gtArticles();
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: GT_ACCENT }}>

@@ -5,7 +5,8 @@ import { NotebookPen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { DEVLOG_ACCENT } from '@/components/devlog/DevlogPage';
-import { DEVLOG, DEVLOG_CATEGORIES, devlogByCategory, devlogLocale, devlogPath } from '@/content/devlog';
+import { DEVLOG_CATEGORIES, devlogArticles, devlogByCategory, devlogLocale, devlogPath } from '@/content/devlog';
+import { contentNow } from '@/lib/publishAt';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
 
@@ -36,6 +37,10 @@ const COPY = {
   },
 } as const;
 
+// Rendered per request, not prerendered: scheduled articles (publishAt) appear here the moment they go live.
+// A plain list with no data fetches, so a render costs little CPU (src/lib/publishAt.ts).
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const c = COPY[devlogLocale(locale)];
@@ -48,12 +53,14 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
   const loc = devlogLocale(locale);
   const c = COPY[loc];
   const tc = await getTranslations({ locale, namespace: 'Common' });
+  const now = contentNow();
+  const live = devlogArticles(now);
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: DEVLOG_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/devlog`,
-          mainEntity: { '@type': 'ItemList', itemListElement: DEVLOG.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a[loc].title, url: `${SITE_URL}/${locale}${devlogPath(a.slug)}` })) } },
+          mainEntity: { '@type': 'ItemList', itemListElement: live.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a[loc].title, url: `${SITE_URL}/${locale}${devlogPath(a.slug)}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: '/devlog' }]),
       ] }} />
       <div className="mx-auto max-w-4xl">
@@ -62,10 +69,10 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80">{c.lead}</p>
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>
-        <p className="mt-8 text-xs font-black tracking-[0.1em] text-white/40">{c.count(DEVLOG.length)}</p>
+        <p className="mt-8 text-xs font-black tracking-[0.1em] text-white/40">{c.count(live.length)}</p>
 
         {DEVLOG_CATEGORIES.map((cat) => {
-          const list = devlogByCategory(cat.id);
+          const list = devlogByCategory(cat.id, now);
           if (!list.length) return null;
           return (
             <section key={cat.id} id={cat.id} className="mt-12 scroll-mt-20">

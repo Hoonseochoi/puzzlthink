@@ -3,16 +3,18 @@ import { GAMES } from '@/lib/gameCatalog';
 import { HELL_LIVE } from '@/lib/hell';
 import { GUIDES, guidePath } from '@/content/guides';
 import { LEGACY_GUIDES } from '@/content/guides/legacy';
-import { DEVLOG, devlogPath } from '@/content/devlog';
+import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SECTION_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
-import { ARTICLES as GT_ARTICLES, GT_PATH, articlePath as gtArticlePath } from '@/content/game-theory';
+import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 
 const BASE_URL = 'https://www.puzzlthink.com';
 const locales = ['ko', 'en'] as const;
 // Game pages come from the catalog, so a new game is listed automatically.
 const GAME_PATHS: string[] = GAMES.map((game) => game.href);
-const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly' }[] = [
+type Page = { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly' };
+// Built per request (sitemap.xml is not prerendered on this stack), so scheduled articles join on their publishAt day.
+const pages = (): Page[] => [
   { path: '', priority: 1, changeFrequency: 'daily' },
   ...GAME_PATHS.map((path) => ({ path, priority: 0.9, changeFrequency: 'weekly' as const })),
   { path: '/games', priority: 0.8, changeFrequency: 'weekly' },
@@ -30,7 +32,7 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
   ...[...LEGACY_GUIDES.map((g) => g.path), ...GUIDES.map((g) => guidePath(g.game))].map((path) => ({ path, priority: 0.7, changeFrequency: 'monthly' as const })),
   // 개발 노트: the hub and every article in src/content/devlog.
   { path: '/devlog', priority: 0.6, changeFrequency: 'weekly' },
-  ...DEVLOG.map((a) => ({ path: devlogPath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
+  ...devlogArticles().map((a) => ({ path: devlogPath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
   // 보드게임 백과: the hub, then every article in src/content/encyclopedia.
   { path: WIKI_BASE, priority: 0.8, changeFrequency: 'weekly' },
   ...ARTICLES.map((a) => ({ path: wikiPath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
@@ -40,7 +42,7 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
   ...SHOWS_WRITTEN.map((show) => ({ path: showPath(show), priority: 0.7, changeFrequency: 'monthly' as const })),
   // 게임 이론 section: the hub, then every article in src/content/game-theory.
   { path: GT_PATH, priority: 0.7, changeFrequency: 'weekly' },
-  ...GT_ARTICLES.map((a) => ({ path: gtArticlePath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
+  ...gtArticles().map((a) => ({ path: gtArticlePath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
   { path: '/records', priority: 0.5, changeFrequency: 'daily' },
   { path: '/icons', priority: 0.4, changeFrequency: 'daily' },
   // /ranking/<game> (nickname lists) is noindex,follow and not listed.
@@ -52,7 +54,7 @@ const PAGES: { path: string; priority: number; changeFrequency: 'daily' | 'weekl
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(); // the site is rebuilt on every deploy
-  return PAGES.flatMap(({ path, priority, changeFrequency }) => locales.map((locale) => ({
+  return pages().flatMap(({ path, priority, changeFrequency }) => locales.map((locale) => ({
     url: `${BASE_URL}/${locale}${path}`,
     lastModified,
     changeFrequency,

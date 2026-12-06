@@ -1,6 +1,8 @@
 // Registry of the 게임 이론 (game theory) section: /[locale]/game-theory and /[locale]/game-theory/<slug>.
 // Add an article = one file in ./articles plus one line in ARTICLES (hub order within a category follows this list).
 // Server-only: never import from a client component.
+// Scheduled articles (publishAt) sit in the list but every lookup below filters them by the clock, read per call.
+import { contentNow, isPublished } from '@/lib/publishAt';
 import type { GTArticle, GTCategory, GTLocale } from './types';
 import nashEquilibrium from './articles/nash-equilibrium';
 import prisonersDilemma from './articles/prisoners-dilemma';
@@ -33,7 +35,7 @@ export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
 export const articlePath = (slug: string) => `${GT_PATH}/${slug}`;
 
-export const ARTICLES: GTArticle[] = [
+const ARTICLES: GTArticle[] = [
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
   // … and solved or approximated with a committed solver (CFR+, closed-form equilibria, engine simulations)
@@ -46,7 +48,10 @@ export const ARTICLES: GTArticle[] = [
   backward, commitment,
 ];
 
-export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug) ?? null;
+/** Articles live at `now` (default: the current time, read per call — never cache the result at module level). */
+export const gtArticles = (now: number = contentNow()): GTArticle[] => ARTICLES.filter((a) => isPublished(a, now));
+
+export const articleBySlug = (slug: string, now: number = contentNow()) => gtArticles(now).find((a) => a.slug === slug) ?? null;
 
 export const CATEGORIES: { id: GTCategory; ko: { title: string; lead: string }; en: { title: string; lead: string } }[] = [
   { id: 'puzzles',
