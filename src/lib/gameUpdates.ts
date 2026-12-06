@@ -705,6 +705,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/06', icon: Smartphone,
+        ko: { title: '폰에서 힌트는 한 번 더 눌러야 켜져요', desc: '펜·지우개·마커를 빠르게 바꾸다 바로 아래 힌트 버튼이 눌리고, 다음에 판을 누르면 힌트가 쓰이는 일이 있었어요. 폰에서는 힌트 줄을 도구 줄과 떨어뜨리고, 버튼을 한 번 더 눌러야 힌트를 고를 수 있게 했어요.' },
+        en: { title: 'On phones, the hint button needs a second tap', desc: 'Switching between pen, eraser and marker fast could hit the hint button just below, and the next tap on the board spent a hint. On phones the hint row now sits apart from the tools, and you tap it twice to pick a hint spot.' },
+      },
+      {
+        date: '12/06', icon: Timer,
+        ko: { title: '맵 뺏기: 화면에 보인 시간대로 판정해요', desc: '화면엔 시간이 남았는데 서버가 늦었다고 판정하는 일이 있었어요. 이제 시계는 판을 받으러 가는 순간부터 흐르고(서버와 같은 기준), 판정도 화면에 보인 시간에 맞춰요.' },
+        en: { title: 'Takeovers: judged by the time you saw', desc: 'A takeover could be judged too slow while the screen still showed time left. The clock now starts the moment the board is requested, as the server\'s does, and the result follows the time on your screen.' },
+      },
+      {
         date: '12/04', icon: Wrench,
         ko: { title: '다 풀고 화면이 꺼져도 기록 미인정이 뜨지 않아요', desc: '마지막 선을 긋자마자 폰 화면이 꺼지면, 서버 시계가 그동안 계속 흘러 「기록 미인정」이 뜨는 경우가 있었어요. 이제 마지막 수로 완성된 판은 그 때문에 미인정되지 않아요. 기록은 전처럼 서버가 잰 시간이에요.' },
         en: { title: 'A screen that sleeps right after the last line no longer voids a clear', desc: "If your phone screen went off right after the last line, the server's clock kept running and the clear could be left uncounted. A board finished by its last move is no longer voided for that. The time is still the server's." },
@@ -1245,6 +1255,24 @@ const LOGIC_PAUSE_NOTES: GameUpdate[] = [
 for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...LOGIC_PAUSE_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// The logic map challenges' clock (src/lib/boardClock.ts, 20271219900000_logic_timing_fix): players' reports, 12/06.
+const LOGIC_TIMING_NOTES: GameUpdate[] = [
+  {
+    date: '12/06', icon: Wrench,
+    ko: { title: '직접 푼 기록이 시간 오류로 무효가 되던 문제를 고쳤어요', desc: '기기 시계가 저절로 아주 조금 뒤로 맞춰지면, 다 푼 새로운 맵·맵 뺏기 기록이 무효가 되는 일이 있었어요. 이제 그런 일로 기록이 무효가 되지 않아요. 걸렸던 기록은 돌려드렸어요.' },
+    en: { title: 'Fixed real clears voided by a clock hiccup', desc: "When a device nudged its own clock back a little, a solved new map or takeover could be voided. That no longer voids a run, and the runs it hit have been given back." },
+  },
+  {
+    date: '12/06', icon: Timer,
+    ko: { title: '맵 뺏기: 화면에 보인 시간대로 판정해요', desc: '화면엔 시간이 남았는데 서버가 늦었다고 판정하는 일이 있었어요(특히 큰 스타배틀 판). 이제 시계는 판을 받으러 가는 순간부터 흐르고(서버와 같은 기준), 판정도 화면에 보인 시간에 맞춰요.' },
+    en: { title: 'Takeovers: judged by the time you saw', desc: "A takeover could be judged too slow while the screen still showed time left (big Star Battle boards most of all). The clock now starts the moment the board is requested, as the server's does, and the result follows the time on your screen." },
+  },
+];
+for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.

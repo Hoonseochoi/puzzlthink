@@ -5484,6 +5484,7 @@
     "help_pen": "Tap between two dots to draw a line; tap again to clear it. Drag to draw in one stroke. ✕ only comes from the ✕ button. (Ctrl/⌘+Z to undo)",
     "help_eraser": "Tap a line or ✕ to erase it.",
     "help_marker": "Tap between two dots to mark ✕ where the loop does not go.",
+    "hintConfirmHelp": "Tap again to pick a hint spot. This keeps a stray tap while switching tools from spending a hint.",
     "giveUp": "Give up and show the answer",
     "revealing": "Drawing the answer…",
     "gaveUpTitle": "This was the loop",

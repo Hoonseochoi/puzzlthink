@@ -32,6 +32,7 @@ import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import GameUpdates from '@/components/GameUpdates';
 import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
+import { boardNow } from '@/lib/boardClock';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Step = { changes: [number, Mark][]; hint?: boolean; at?: [number, number]; t?: number };
@@ -63,8 +64,8 @@ function frameAt(edgeCount: number, steps: Step[], at: number) {
   return { marks, locked };
 }
 
-/** Wall-clock time for the run timer (kept outside the component: it is only read in event handlers). */
-const clockNow = () => Date.now();
+/** Time for the run timer: a clock that never goes back (boardNow, unlike Date.now()). */
+const clockNow = boardNow;
 
 const readMode = (): Mode => {
   const m = new URLSearchParams(window.location.search).get('mode');
@@ -111,6 +112,7 @@ export default function SlitherGame() {
   const [replaying, setReplaying] = useState(false);
   const [replayAnswer, setReplayAnswer] = useState(true); // replay: show the answer path under my lines
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmHint, setConfirmHint] = useState(false); // phones: a paid hint button waits for a second tap
   const [run, setRun] = useState<SlitherRun | null>(null);
   const [result, setResult] = useState<FinishResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -139,7 +141,9 @@ export default function SlitherGame() {
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
   /** Lays out a board and starts the clock: a new one, or a saved one (`restore`: its moves and time so far). */
-  const begin = (dots: number, seed: number, restore?: { steps: ReplayStep[]; elapsed: number }) => {
+  // `asked`: when the page asked the server for the run (clockNow()). A challenge clock runs from then, as the server's does
+  // from the moment it hands out the run, so the countdown never shows more time than the server counts (12/06).
+  const begin = (dots: number, seed: number, restore?: { steps: ReplayStep[]; elapsed: number }, asked?: number) => {
     clearTimers();
     const p = generatePuzzle(dots, seed);
     seedRef.current = seed; puzzleRef.current = p;
@@ -151,7 +155,7 @@ export default function SlitherGame() {
     const lastT = back.reduce((m, st) => Math.max(m, st.t ?? 0), 0);
     setBoard(board); setLocked(fixed); setSteps(back); stepsRef.current = back; undoRef.current = []; setUndoCount(0);
     const at = clockNow();
-    startRef.current = at - (restore ? Math.max(restore.elapsed, lastT) : 0); pausedRef.current = null; setPausedAt(null);
+    startRef.current = Math.min(at, asked ?? at) - (restore ? Math.max(restore.elapsed, lastT) : 0); pausedRef.current = null; setPausedAt(null);
     setTool('pen'); setPhaseNow('play'); setStartedAt(startRef.current); setNow(at); setEndMs(0);
     hintsRef.current = back.filter((st) => st.hint).length; setHints(hintsRef.current);
     setFlashArea(null); setRevealed(0); setReplaying(false); setConfirmClear(false); setResult(null); setError(null);
@@ -232,7 +236,7 @@ export default function SlitherGame() {
     const board = new URLSearchParams(window.location.search).get('board');
     if (board && /^[0-9a-f]{10}$/.test(board)) fetchBoard(board).then(({ data }) => setFocus(data?.[0] ?? null));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
-  useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(id); }, []);
+  useEffect(() => { const id = window.setInterval(() => setNow(clockNow()), 250); return () => window.clearInterval(id); }, []);
   useEffect(() => () => clearTimers(), []);
   // Leaving the board (tab hidden, another app, the page closed) pauses the clock; coming back carries on.
   useEffect(() => {
@@ -274,6 +278,7 @@ export default function SlitherGame() {
     if (!saved || resuming) return;
     setResuming(true); setError(null);
     const kept = readSave('run'); // this browser's own clock for the run, if it kept one at its last pause
+    const asked = clockNow();
     const { data } = await resumeRun(saved.run, kept?.run === saved.run ? kept.elapsed : undefined);
     setResuming(false);
     if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
@@ -284,7 +289,7 @@ export default function SlitherGame() {
     const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
     const r: SlitherRun = { run: data.run, challenge: data.challenge, seed: data.seed, dots: data.dots, limit_ms: data.limit_ms ?? undefined, holder: data.holder ?? undefined };
     runRef.current = r; setRun(r); setSaved(null); setFocus(null);
-    begin(data.dots, data.seed, { steps, elapsed: data.elapsed });
+    begin(data.dots, data.seed, { steps, elapsed: data.elapsed }, asked);
   };
   /** Gives up the saved run (the board counts as tried). */
   const dropSaved = async () => {
@@ -298,6 +303,7 @@ export default function SlitherGame() {
 
   const startRun = async (kind: 'challenge' | 'beat', id?: string) => {
     setPhaseNow('starting'); setError(null);
+    const asked = clockNow(); // the run's clock starts here, as the server's does (see begin)
     const { data, error: err } = kind === 'challenge' ? await startNew() : await startBeat(id!);
     if (!data) { setPhaseNow('lobby'); setError(err?.includes('tried') ? t('errTried') : err?.includes('sign_in') ? t('needSignIn') : t('errStart')); setListTick((n) => n + 1); return; }
     runRef.current = data; setRun(data); setSaved(null); dropSave('run');
@@ -308,19 +314,19 @@ export default function SlitherGame() {
       setFocus((f) => (f?.id === id ? { ...f, tried: true } : f));
       setRanking((list) => list?.map((row) => (row.board === id ? { ...row, tried: true } : row)) ?? list);
     }
-    begin(data.dots, data.seed);
+    begin(data.dots, data.seed, undefined, asked);
   };
 
   const endRun = async (cleared: boolean) => {
     const r = runRef.current;
     if (!r) return;
-    const at = Date.now() - startRef.current; // the board clock at the clear: the server settles any time away with it
+    const at = clockNow() - startRef.current; // the board clock at the clear: the server settles any time away with it
     const { data } = cleared
       ? await finishCleared(r.run, toReplay(stepsRef.current), at)
       : await finishRun(r.run, false, hintsRef.current);
     runRef.current = null;
     dropSave('run');
-    setResult(data ?? { ok: false, ms: Date.now() - startRef.current, rank: null, total: null });
+    setResult(data ?? { ok: false, ms: clockNow() - startRef.current, rank: null, total: null });
     if (data) reportGame(`slitherlink-${r.run}`, 'slitherlink', 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms, hints: hintsRef.current });
     setListTick((n) => n + 1);
   };
@@ -331,11 +337,13 @@ export default function SlitherGame() {
     const next = [...marksRef.current];
     for (const [e, v] of changes) next[e] = v;
     setBoard(next);
-    const step: Step = { changes, hint, at, t: Date.now() - startRef.current };
+    // Move times never go back (a step is never stamped before the one before it).
+    const prev = stepsRef.current[stepsRef.current.length - 1];
+    const step: Step = { changes, hint, at, t: Math.max(clockNow() - startRef.current, prev?.t ?? 0) };
     stepsRef.current = [...stepsRef.current, step];
     setSteps(stepsRef.current);
     if (isSolved(puzzle, next)) {
-      setPhaseNow('solved'); setEndMs(Date.now() - startRef.current);
+      setPhaseNow('solved'); setEndMs(clockNow() - startRef.current);
       if (mode === 'practice') { dropSave('practice'); countPractice(); } else endRun(true);
     } else keepLocal();
   };
@@ -363,6 +371,19 @@ export default function SlitherGame() {
     fetchWallet().then(({ data }) => { if (alive) { setPieces(data?.pieces ?? 0); setTokens(data?.tokens ?? 0); setHintNote(null); } });
     return () => { alive = false; };
   }, [runId]);
+  /**
+   * The hint button. On a phone its row sits just below 펜 · 지우개 · 마커, so switching tools fast sometimes hit it, and the
+   * next tap on the board spent a piece (players' reports, 12/06). There a paid hint now asks for a second tap first.
+   */
+  const pressHint = () => {
+    if (tool === 'hint') { setTool('pen'); return; }
+    const narrow = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches;
+    if (mode !== 'practice' && narrow && !confirmHint) {
+      setConfirmHint(true); timers.current.push(window.setTimeout(() => setConfirmHint(false), 2500));
+      return;
+    }
+    setConfirmHint(false); setTool('hint');
+  };
   const takeHint = async (r: number, c: number) => {
     if (!puzzle || hintsRef.current >= hintLimit || paying.current) return;
     const paid = runRef.current;
@@ -397,7 +418,7 @@ export default function SlitherGame() {
   const order = useMemo(() => (puzzle ? loopOrder(puzzle) : []), [puzzle]);
   const giveUp = () => {
     if (!puzzle || phaseRef.current !== 'play') return;
-    setEndMs(Date.now() - startRef.current);
+    setEndMs(clockNow() - startRef.current);
     dropSave(runRef.current ? 'run' : 'practice');
     if (mode !== 'practice') endRun(false);
     if (mode === 'beat') { setPhaseNow('failed'); return; }
@@ -594,19 +615,20 @@ export default function SlitherGame() {
               </div>
 
               {replaying ? <ReplayControls player={player} onShowResult={() => setReplaying(false)} /> : phase === 'play' ? (
-                <div className="mx-auto mt-3 max-w-[560px] space-y-2">
+                <div className="mx-auto mt-3 flex max-w-[560px] flex-col gap-2">
                   <div className="grid grid-cols-5 gap-1.5">
                     {tools.map(([id, Icon, label]) => (
-                      <button key={id} type="button" onClick={() => setTool(id)} aria-pressed={tool === id} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === id)}`}><Icon size={17} />{label}</button>
+                      <button key={id} type="button" onClick={() => { setTool(id); setConfirmHint(false); }} aria-pressed={tool === id} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === id)}`}><Icon size={17} />{label}</button>
                     ))}
                     <button type="button" onClick={undo} disabled={!undoCount} title={t('undoKey')} className={`flex flex-col items-center gap-1 py-2.5 ${seg(false)} disabled:opacity-35`}><Undo2 size={17} />{t('toolUndo')}</button>
                     <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirmClear ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirmClear ? t('clearConfirm') : t('toolClear')}</button>
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <button type="button" disabled={hintsLeft <= 0 || (mode !== 'practice' && pieces !== null && pieces < 1)} onClick={() => setTool(tool === 'hint' ? 'pen' : 'hint')} className={`py-2.5 ${tool === 'hint' ? BTN_ACCENT : BTN} disabled:opacity-40`}><Lightbulb size={14} />{tool === 'hint' ? t('hintPick') : mode === 'practice' ? t('hint') : tokens > 0 ? <>{t('hintPaidToken')}<SageToken size={14} /></> : <>{t('hintPaid')}<Piece size={12} /></>}</button>
+                  {/* Phones: the help line goes between the tools and this row, and the row keeps a gap from the tools. */}
+                  <div className="order-3 mt-2 grid grid-cols-2 gap-1.5 sm:order-2 sm:mt-0">
+                    <button type="button" data-testid="slither-hint" disabled={hintsLeft <= 0 || (mode !== 'practice' && pieces !== null && pieces < 1)} onClick={pressHint} className={`py-2.5 ${tool === 'hint' || confirmHint ? BTN_ACCENT : BTN} disabled:opacity-40`}><Lightbulb size={14} />{tool === 'hint' ? t('hintPick') : confirmHint ? t('clearConfirm') : mode === 'practice' ? t('hint') : tokens > 0 ? <>{t('hintPaidToken')}<SageToken size={14} /></> : <>{t('hintPaid')}<Piece size={12} /></>}</button>
                     <button type="button" onClick={giveUp} className={`py-2.5 ${BTN}`}><Flag size={14} />{t(mode === 'practice' ? 'giveUp' : 'giveUpChallenge')}</button>
                   </div>
-                  <p className="text-center text-[11px] text-white/40">{hintNote ? <b className="text-[#ff8f8f]">{hintNote}</b> : tool === 'hint' ? (mode === 'practice' ? t('hintHelp') : (tokens > 0 ? t('hintHelpPaidToken', { t: tokens, n: Math.max(0, (pieces ?? 0) - tokens) }) : t('hintHelpPaid', { n: pieces ?? 0 }))) : mode !== 'practice' && hintsLeft > 0 && pieces !== null && pieces < 1 ? t('hintNoPiece') : t(`help_${tool}`)}</p>
+                  <p className="order-2 text-center text-[11px] text-white/40 sm:order-3">{hintNote ? <b className="text-[#ff8f8f]">{hintNote}</b> : confirmHint ? t('hintConfirmHelp') : tool === 'hint' ? (mode === 'practice' ? t('hintHelp') : (tokens > 0 ? t('hintHelpPaidToken', { t: tokens, n: Math.max(0, (pieces ?? 0) - tokens) }) : t('hintHelpPaid', { n: pieces ?? 0 }))) : mode !== 'practice' && hintsLeft > 0 && pieces !== null && pieces < 1 ? t('hintNoPiece') : t(`help_${tool}`)}</p>
                 </div>
               ) : (
                 <div className="mx-auto mt-4 max-w-[440px] text-center">

@@ -29,6 +29,12 @@ at: 2026-11-29 14:03:12 KST  ← when the result came back
 - `away`: left the board for 2 s or more, 3 or more times, under 20 minutes. Not for 슬리더링크 since 11/29: leaving pauses its run (slither_pause / slither_resume), so an older 슬리더링크 `left_board` run that replays clean can be restored. Not for the logic map challenges since 12/04 either (logic_pause / logic_resume): an older `away` run that replays clean can be restored the same way. A logic `pace` flag can now also come from coming back after a pause and entering most of the board at once (`signals.srv.rush`).
 - `board`: the server's replay of the moves didn't reach the answer, although the browser showed a solve inside the
   time limit. This is the reason behind this week's color-link alternate solutions and records that changed mid-run.
+  Logic runs since 20271219900000: a move stamped up to 2 s before the move before it is counted at that move's time
+  (`signals.srv.back` = how many, and the largest step back); a larger step back still fails the run, with
+  `signals.srv.bad = 'back'`. Before it, any step back failed a logic run with no `srv` signals at all.
+- Logic and 슬리더링크 times since 20271219900000: the run's `ms` is the page's board clock when it is just below the
+  server's own measure (a clear's trip to the server no longer counts against a 맵 뺏기). `signals.srv.paused.srvMs`
+  keeps the server's measure for logic runs.
 
 Open reports:
 
