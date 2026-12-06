@@ -6,7 +6,7 @@ import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
-import DevlogComments from '@/components/devlog/DevlogComments';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import GamePlayLinks from '@/components/devlog/GamePlayLinks';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
@@ -90,7 +90,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
 
         <GamePlayLinks article={article} locale={locale} />
 
-        <DevlogComments slug={article.slug} locale={locale} />
+        <ArticleEngage section="devlog" slug={article.slug} locale={locale} title={c.title} path={path} />
 
         {next.length > 0 && (
           <section className="mt-16">

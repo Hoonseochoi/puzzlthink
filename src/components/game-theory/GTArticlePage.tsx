@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
@@ -87,6 +88,8 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
         </section>
 
         <AdSlot placement="inline" tone="dark" className="mt-12" />
+
+        <ArticleEngage section="game-theory" slug={article.slug} locale={locale} title={c.title} path={path} />
 
         {games.length > 0 && (
           <section data-play-game={games.every((g) => isHiddenInPlayApp(g.id)) ? games[0].id : undefined} className="mt-16">

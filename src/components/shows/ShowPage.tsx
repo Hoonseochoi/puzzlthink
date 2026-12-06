@@ -3,6 +3,7 @@
 import { ExternalLink, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
@@ -104,6 +105,8 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
           </ul>
           <p className="mt-4 text-[11px] font-bold text-white/35">{ui.updated} · {show.updated}</p>
         </section>
+
+        <ArticleEngage section="show" slug={show.slug} locale={locale} title={s.title} path={path} />
 
         <Link href={SECTION_PATH} className="mt-12 inline-block text-sm font-black text-(--accent) hover:underline">← {ui.allShows}</Link>
         <p className="mt-14 text-[11px] leading-5 text-white/30">{s.disclaimer}</p>

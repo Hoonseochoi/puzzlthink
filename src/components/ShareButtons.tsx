@@ -3,15 +3,18 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Download, Link2, Share2 } from 'lucide-react';
-import { KakaoPlayButton } from './ui/KakaoShareButton';
+import KakaoShareButton, { KakaoPlayButton } from './ui/KakaoShareButton';
 
 /**
  * Share / save-image / copy-link buttons. `path` is a page on this site (its link preview is `imagePath`).
  * Phones get the system share sheet; elsewhere the link is copied. 「카카오톡」 sends a KakaoTalk card (button 플레이하기)
  * with `imagePath` (or the page's og:image) as its picture.
+ * `variant="row"`: one compact line (share · KakaoTalk · copy link, no image saving), as under articles.
+ * `card`: the KakaoTalk card's own title/description/button instead of the game-play card (an article: 「글 읽기」).
  */
-export default function ShareButtons({ path, text, imagePath, fileName = 'puzzlthink.png', label, dark = true }: {
+export default function ShareButtons({ path, text, imagePath, fileName = 'puzzlthink.png', label, dark = true, variant = 'stack', card }: {
   path: string; text: string; imagePath?: string; fileName?: string; label?: string; dark?: boolean;
+  variant?: 'stack' | 'row'; card?: { title: string; description?: string; buttonTitle: string };
 }) {
   const t = useTranslations('Cert');
   const tc = useTranslations('Common');
@@ -43,10 +46,23 @@ export default function ShareButtons({ path, text, imagePath, fileName = 'puzzlt
   };
 
   const secondary = dark ? 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10' : 'border-black/10 bg-white text-black/75 hover:bg-black/[0.04]';
+  const kakao = (className: string) => card
+    ? <KakaoShareButton className={className} get={() => ({ ...card, url: path, kind: 'play', ...(imagePath ? { imageUrl: imagePath } : {}) })} />
+    : <KakaoPlayButton url={path} text={text} imageUrl={imagePath} className={className} />;
+  if (variant === 'row') {
+    const pill = `flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-xs font-bold ${secondary}`;
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={share} className={pill}><Share2 size={14} />{label ?? tc('shareNow')}</button>
+        {kakao('')}
+        <button type="button" onClick={copy} className={pill} aria-live="polite">{copied ? <Check size={14} /> : <Link2 size={14} />}{copied ? t('copied') : t('copyLink')}</button>
+      </div>
+    );
+  }
   return (
     <div className="grid gap-2">
       <button type="button" onClick={share} className="flex items-center justify-center gap-2 rounded-[12px] bg-[#d9b25f] py-3 text-sm font-black text-[#1d1608] hover:bg-[#e8c477]"><Share2 size={15} />{label ?? tc('shareNow')}</button>
-      <KakaoPlayButton url={path} text={text} imageUrl={imagePath} className="w-full rounded-[12px] py-3 text-sm" />
+      {kakao('w-full rounded-[12px] py-3 text-sm')}
       <div className={`grid gap-2 ${imagePath ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {imagePath && <button type="button" onClick={save} disabled={saving} className={`flex items-center justify-center gap-1.5 rounded-[12px] border py-2.5 text-xs font-bold disabled:opacity-50 ${secondary}`}><Download size={14} />{saving ? t('saving') : t('saveImage')}</button>}
         <button type="button" onClick={copy} className={`flex items-center justify-center gap-1.5 rounded-[12px] border py-2.5 text-xs font-bold ${secondary}`}>{copied ? <Check size={14} /> : <Link2 size={14} />}{copied ? t('copied') : t('copyLink')}</button>
