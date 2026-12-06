@@ -17,6 +17,12 @@ export default function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
   const { pathname, searchParams } = request.nextUrl;
+  // Old addresses Google still crawls (Search Console 404s): send them to the page that replaced them.
+  const moved = pathname.match(/^(?:\/(ko|en))?\/(sudoku-print|sudoku-tip|guide)\/?$/);
+  if (moved) {
+    const to = { 'sudoku-print': '/play', 'sudoku-tip': '/play/guide', guide: '/guides' }[moved[2]];
+    return NextResponse.redirect(new URL(`/${moved[1] ?? routing.defaultLocale}${to}`, request.url), 308);
+  }
   if (!isPlayAppRequest(searchParams, request.headers.get('referer'), request.cookies.get(PLAY_APP_COOKIE)?.value)) {
     return intl(request);
   }
