@@ -20,12 +20,18 @@ import signaling from './articles/signaling-cheap-talk';
 import tournaments from './articles/tournament-incentives';
 import dominantStrategy from './articles/dominant-strategy';
 import zeroSum from './articles/zero-sum';
+import hiddenWordSearch from './articles/hidden-word-search';
+import hiddenWordLiarSurvival from './articles/hidden-word-liar-survival';
+import choiceHoldemSplit from './articles/choice-holdem-split';
+import goldSilverBronzeBids from './articles/gold-silver-bronze-bids';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
 export const articlePath = (slug: string) => `${GT_PATH}/${slug}`;
 
 export const ARTICLES: GTArticle[] = [
+  // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
+  hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
   nashEquilibrium, dominantStrategy, zeroSum, minimaxMixed,
   prisonersDilemma, titForTat, chicken, stagHunt, publicGoods, ultimatum,
   bluffing, signaling,
@@ -37,6 +43,9 @@ export const ARTICLES: GTArticle[] = [
 export const articleBySlug = (slug: string) => ARTICLES.find((a) => a.slug === slug) ?? null;
 
 export const CATEGORIES: { id: GTCategory; ko: { title: string; lead: string }; en: { title: string; lead: string } }[] = [
+  { id: 'puzzles',
+    ko: { title: '퍼즐의 게임이론', lead: 'PUZZLTHINK에서 실제로 둔 판을 세어, 이론이 예측한 것과 사람들이 한 것을 나란히 놓아 봤어요.' },
+    en: { title: 'Game theory in our puzzles', lead: 'We counted real games played on PUZZLTHINK and set what the theory predicts next to what people actually did.' } },
   { id: 'basics',
     ko: { title: '기초 개념', lead: '균형, 우월 전략, 제로섬, 혼합 전략. 나머지 글을 읽기 위한 공통 언어예요.' },
     en: { title: 'Foundations', lead: 'Equilibrium, dominance, zero-sum games and mixed strategies: the shared vocabulary for everything else.' } },
