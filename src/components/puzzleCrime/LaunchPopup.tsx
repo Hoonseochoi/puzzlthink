@@ -15,7 +15,7 @@ import KakaoShareButton from '@/components/ui/KakaoShareButton';
 
 const SEEN_KEY = 'pc_open_popup_v1';
 const SKIP = ['/missing-study', '/puzzle-crime', '/puzzle-mansion',
-  '/devlog', '/guides', '/game-theory', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms'];
+  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms'];
 
 export default function PuzzleCrimeLaunchPopup() {
   const pathname = usePathname();

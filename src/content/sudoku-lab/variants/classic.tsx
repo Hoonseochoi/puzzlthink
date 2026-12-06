@@ -11,7 +11,7 @@ const TECH = {
 };
 const techRows = (loc: 'ko' | 'en') => TECH[loc].map((name, i) => [name, `${S.hardest[i]} (${pct(S.hardest[i])})`, i < 6 ? `${S.used[i]} (${pct(S.used[i])})` : '—', S.meanCluesByLevel[i] === null ? '—' : String(S.meanCluesByLevel[i])]);
 const byClues = S.byClues.map((row) => {
-  const total = row.levels.reduce((s, x) => s + x, 0);
+  const total = (row.levels as readonly number[]).reduce((s, x) => s + x, 0);
   const easy = row.levels[0] + row.levels[1];
   const hard = row.levels[6];
   return { clues: row.clues, total, easy: Math.round((easy / total) * 100), hard: Math.round((hard / total) * 100) };

@@ -8,6 +8,7 @@ import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SHOWS_WRITTEN, gamePath, showPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
+import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 import type { GameId } from '@/lib/stats';
 
 export const dynamic = 'force-static';
@@ -56,6 +57,9 @@ export function GET() {
     '## Game theory',
     `- [게임 이론 (Game theory articles, with survival-show and PUZZLTHINK game examples)](${SITE_URL}/ko${GT_PATH})`,
     ...gtArticles().map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${gtArticlePath(a.slug)})`),
+    '## Sudoku Lab',
+    `- [스도쿠 연구소 (Sudoku Lab: 14 sudoku variants with original example puzzles and data)](${SITE_URL}/ko${SUDOKU_LAB_PATH})`,
+    ...labVariants().map((v) => `- [${v.ko.title} (${v.en.title})](${SITE_URL}/ko${labVariantPath(v.slug)})`),
     '',
     '## About',
     `- [소개 (About)](${SITE_URL}/ko/about)`,

@@ -7,6 +7,7 @@ import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SECTION_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
+import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 
 const BASE_URL = 'https://www.puzzlthink.com';
 const locales = ['ko', 'en'] as const;
@@ -43,6 +44,9 @@ const pages = (): Page[] => [
   // 게임 이론 section: the hub, then every article in src/content/game-theory.
   { path: GT_PATH, priority: 0.7, changeFrequency: 'weekly' },
   ...gtArticles().map((a) => ({ path: gtArticlePath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
+  // 스도쿠 연구소: the index and every variant page in src/content/sudoku-lab.
+  { path: SUDOKU_LAB_PATH, priority: 0.7, changeFrequency: 'monthly' },
+  ...labVariants().map((v) => ({ path: labVariantPath(v.slug), priority: 0.6, changeFrequency: 'monthly' as const })),
   { path: '/records', priority: 0.5, changeFrequency: 'daily' },
   { path: '/icons', priority: 0.4, changeFrequency: 'daily' },
   // /ranking/<game> (nickname lists) is noindex,follow and not listed.
