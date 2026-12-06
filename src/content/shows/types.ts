@@ -58,6 +58,8 @@ export type ShowGame = {
   site?: GameId;
   /** Similar games on this site (catalog ids). */
   related: GameId[];
+  /** The same game's page on another show (a remake reusing it), linked near the top: { show slug, game slug }. */
+  original?: { show: string; game: string }[];
   updated: string;
   sources: Source[];
   ko: ShowGameCopy;
