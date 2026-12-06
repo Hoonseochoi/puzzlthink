@@ -41,8 +41,11 @@ const UI = {
 const stamp = (ms: number, locale: 'ko' | 'en') =>
   new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(ms));
 
-/** `api` / `title` / `lead`: the same list on another page (미스터리 사인's 랭커들의 풀이 uses its own msn_comment_* RPCs). */
-export default function DevlogComments({ slug, locale: loc, api: given, title, lead, compact = false }: { slug: string; locale: string; api?: CommentApi; title?: string; lead?: string; compact?: boolean }) {
+/**
+ * `api` / `title` / `lead`: the same list on another page (미스터리 사인's 랭커들의 풀이 uses its own msn_comment_* RPCs;
+ * every article footer uses article_comment_* through ArticleEngage). `onCount` hears the comment count after each load.
+ */
+export default function DevlogComments({ slug, locale: loc, api: given, title, lead, compact = false, onCount }: { slug: string; locale: string; api?: CommentApi; title?: string; lead?: string; compact?: boolean; onCount?: (count: number) => void }) {
   const locale = loc === 'en' ? 'en' : 'ko';
   const ui = UI[locale];
   const [api] = useState(() => given ?? devlogApi(slug));
@@ -52,6 +55,7 @@ export default function DevlogComments({ slug, locale: loc, api: given, title, l
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [reported, setReported] = useState<Set<number>>(() => new Set());
+  useEffect(() => { if (page) onCount?.(page.count); }, [page, onCount]);
 
   const load = useCallback(async () => { setPage(await api.list()); }, [api]);
   useEffect(() => {

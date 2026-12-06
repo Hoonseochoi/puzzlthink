@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
 import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo';
@@ -109,6 +110,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
             ))}
           </div>
         </section>
+
+        <ArticleEngage section="guide" slug={href.slice(1)} locale={locale} title={c.title} path={path} />
 
         {related.length > 0 && (
           <section className="mt-16">

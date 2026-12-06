@@ -5,12 +5,14 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, ExternalLink, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { anyGuidePath } from '@/content/guides';
 import { GAMES } from '@/lib/gameCatalog';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
 import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { articleSlug } from '@/lib/articleEngage';
 import { KIND_LABEL, SECTION_PATH, gamePath, showLocale, showPath } from '@/content/shows';
 import type { Show, ShowGame } from '@/content/shows/types';
 import type { GuideSection } from '@/content/guides/types';
@@ -141,6 +143,8 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
           </ul>
           <p className="mt-4 text-[11px] font-bold text-white/35">{ui.updated} · {game.updated}</p>
         </section>
+
+        <ArticleEngage section="show-game" slug={articleSlug(show.slug, game.slug)} locale={locale} title={c.title} path={path} />
 
         <nav className="mt-14 grid gap-3 sm:grid-cols-2" aria-label={s.name}>
           {prev ? <Link data-play-game={prev.site} href={gamePath(show, prev)} className={`p-4 ${card} hover:border-white/25`}><p className="text-[11px] font-bold text-white/40">← {ui.prev}</p><p className="mt-1 font-black">{prev[loc].name}</p></Link> : <span />}

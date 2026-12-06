@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
 import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
@@ -154,6 +155,8 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
             {c.faq.map((f) => <details key={f.q} className={`group p-5 ${card}`}><summary className="cursor-pointer list-none font-black">{f.q}</summary><p className="mt-2 break-keep text-sm leading-7 text-white/60">{f.a}</p></details>)}
           </div>
         </section>
+
+        <ArticleEngage section="guide" slug={spec.path.slice(1)} locale={locale} title={c.title} path={path} />
       </article>
     </main>
   );

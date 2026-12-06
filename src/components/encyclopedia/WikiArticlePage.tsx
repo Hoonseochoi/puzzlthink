@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Library, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { anyGuidePath } from '@/content/guides';
@@ -132,6 +133,8 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
             ))}
           </ul>
         </section>
+
+        <ArticleEngage section="board-games" slug={article.slug} locale={locale} title={c.title} path={path} />
 
         <Link href={WIKI_BASE} className="mt-12 inline-flex items-center gap-2 text-sm font-black text-(--accent) hover:underline"><Library size={15} />{ui.all} →</Link>
       </article>
