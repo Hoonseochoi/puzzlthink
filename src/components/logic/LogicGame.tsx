@@ -315,7 +315,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     const next = [...prev];
     // Move times never go back: the clock is monotonic, and a step is never stamped before the one before it.
     const prevT = stepsRef.current.length ? stepsRef.current[stepsRef.current.length - 1][2] : 0;
-    const at = Math.max(clock(), prevT);
+    const at = Math.round(Math.max(clock(), prevT)); // whole ms: the server reads move times as integers
     for (const [i, v] of real) { next[i] = v; stepsRef.current.push([i, v, at]); }
     try { traceRef.current?.input(real, gesture, undoing ? 'undo' : gesture === -2 ? 'wipe' : 'play'); } catch { /* recording only */ }
     if (!undoing) {
