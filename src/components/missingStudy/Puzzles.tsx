@@ -319,7 +319,11 @@ export function ColorLinkVault({ onSolved, solvedBefore }: { onSolved: (lens: Re
           </g> : null)}
         </svg>
       </div>
-      <p className="mt-2 text-center text-[11px] text-white/55">{solved ? '모든 선이 이어졌다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</p>
+      <div className="mt-2 flex items-center justify-center gap-2 text-[11px] text-white/55">
+        <span>{solved ? '모든 선이 이어졌다.' : '같은 색 돌을 선으로 이으세요. 모든 칸을 채워야 해요.'}</span>
+        {/* Clears every line, also after the board was finished (to draw it again). */}
+        {!solvedBefore && Object.values(paths).some((p) => p.length > 1) && <button type="button" onClick={() => { active.current = null; save({}); play('whoosh'); }} className="shrink-0 rounded-full border border-white/20 px-2.5 py-1 font-bold text-white/75 active:scale-95">지우기</button>}
+      </div>
     </div>
   );
 }

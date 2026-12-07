@@ -124,6 +124,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '12/08', icon: Wrench,
+        ko: { title: '보안 폴더에 「지우기」 버튼', desc: '보안 폴더의 컬러 잇기 판에 「지우기」 버튼이 생겼어요. 그은 선을 한 번에 지우고 처음부터 다시 그릴 수 있어요. 선을 다 이은 뒤에도 지울 수 있어요.' },
+        en: { title: 'A Clear button on the secure folder', desc: 'The secure folder’s color-link board now has a Clear button. It removes every line at once so you can draw again, even after all the lines are joined.' },
+      },
+      {
         date: '12/03', icon: GraduationCap,
         ko: { title: '퍼즐마다 「튜토리얼」 버튼', desc: '휴대폰 속 다섯 퍼즐(잠금 패턴, 그림 메모, 보안 폴더, 밤하늘, 바다문) 위에 「튜토리얼」 버튼이 생겼어요. 누르면 작은 예시 판과 함께 규칙과 조작법을 몇 줄로 알려 줘요.' },
         en: { title: 'A Tutorial button on every puzzle', desc: 'The five puzzles on the phone (lock pattern, drawing memo, secure folder, night sky and sea door) now have a Tutorial button on top. It shows the rules and controls in a few lines, each with a small example board.' },
