@@ -674,6 +674,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
     items: [
       {
+        date: '12/09', icon: Bot,
+        ko: { title: 'AI끼리 레이즈를 끝없이 주고받지 않아요', desc: 'AI는 한 번의 베팅에서 많아야 두 번만 레이즈해요. AI끼리 1개씩 올리며 베팅이 길게 늘어지던 일이 줄었어요.' },
+        en: { title: 'AIs no longer raise back and forth for ages', desc: 'An AI now raises at most twice in one betting round, so AIs no longer drag a bet out by raising one chip at a time.' },
+      },
+      {
         date: '11/27', icon: Users,
         ko: { title: 'AI가 열 명이 됐어요', desc: '빈자리 넷에 열 명 중 서로 다른 AI가 무작위로 앉아요. 모두 같은 계산으로 최선을 찾고 위험을 대하는 성향만 달라요. 이번 판에서 누가 허세로 레이즈했는지도 기억하고, 결과 화면에서 각자의 성향이 공개돼요.' },
         en: { title: 'Ten AI players now', desc: 'The four empty seats get four different AIs out of ten. All find the best move with the same calculation and differ only in how they treat risk; they remember who raised on air this match, and the result screen reveals each style.' },

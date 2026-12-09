@@ -474,6 +474,19 @@ function raiseHonesty(g: HitStay, viewer: number): number {
  * `match`: this match's persona seed (rooms pass it). Without one the AI plays exactly as before personas
  * (no per-match tuning, no reading of raises).
  */
+/** How many times an AI may raise in one betting round. */
+export const HS_AI_RAISES = 2;
+
+/** Raises by `seat` in the betting round under way (bet 1 starts after the open cards, bet 2 after the draws). */
+function raisesThisBet(g: HitStay, seat: number): number {
+  let n = 0;
+  for (const e of g.log) { // newest first
+    if (e.k === 'round' || e.k === 'open' || e.k === 'hit' || e.k === 'stay') break;
+    if (e.k === 'raise' && e.seat === seat) n++;
+  }
+  return n;
+}
+
 export function chooseHsAction(g: HitStay, seat: number, style: HsStyle, match?: PersonaMatch): HsAction {
   const st = temperOf(style, g, seat, match);
   const hand = g.hands[seat] as number[];
@@ -520,10 +533,12 @@ export function chooseHsAction(g: HitStay, seat: number, style: HsStyle, match?:
     raises.push({ action: { kind: 'raise', to } as HsAction, value: pr * u(stack + pot + extra) + (1 - pr) * u(stack - (to - g.bets[seat])) });
   }
   const best = raises.reduce<{ action: HsAction; value: number } | null>((a, b) => (!a || b.value > a.value ? b : a), null);
+  // An AI raises at most HS_AI_RAISES times in one betting round, so two AIs never trade +1 raises up to the cap.
+  const mayRaise = raisesThisBet(g, seat) < HS_AI_RAISES;
 
-  if (best && best.value > call.value && !(Math.random() < st.slow)) return best.action;
+  if (mayRaise && best && best.value > call.value && !(Math.random() < st.slow)) return best.action;
   // A small bluff now and then keeps the table from reading every raise as strength.
-  if (g.level < g.cap && Math.random() < st.bluff && call.value >= fold.value * 0.97) return { kind: 'raise', to: Math.min(g.cap, g.level + Math.max(1, g.ante)) };
+  if (mayRaise && g.level < g.cap && Math.random() < st.bluff && call.value >= fold.value * 0.97) return { kind: 'raise', to: Math.min(g.cap, g.level + Math.max(1, g.ante)) };
   if (owe === 0 || call.value >= fold.value) return call.action;
   return fold.action;
 }
