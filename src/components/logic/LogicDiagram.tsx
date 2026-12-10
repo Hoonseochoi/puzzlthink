@@ -24,7 +24,12 @@ export type LinkFigure = { kind: 'link'; rows: number; cols: number; ends: [numb
  * `fresh` = cells this step decides (gold), `bad` = cells that break a rule (red ring).
  */
 export type NuriFigure = { kind: 'nuri'; rows: string[]; fresh?: [number, number][]; bad?: [number, number][] };
-export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure;
+/**
+ * 히토리: `nums` rows of digits; `marks` rows of '#' (stone), 'o' (ring, kept) and '.' (open), same shape.
+ * `fresh` = cells this step decides (gold), `bad` = cells that break a rule (red ring), `dup` = numbers still repeated.
+ */
+export type HitoriFigure = { kind: 'hitori'; nums: string[]; marks: string[]; fresh?: [number, number][]; bad?: [number, number][]; dup?: [number, number][] };
+export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure;
 
 const cross = (s: Seg, color: string, key: string) => {
   const cx = (s[1] + s[3]) / 2 + 0.5, cy = (s[0] + s[2]) / 2 + 0.5, d = 0.09;
@@ -52,6 +57,36 @@ function NuriDiagram({ fig, label, id }: { fig: NuriFigure; label: string; id: s
             {ch === '#' && <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.34} mood={bad.has(k) ? 'worried' : fresh.has(k) ? 'happy' : 'idle'} />}
             {ch === '.' && <circle cx={cx} cy={cy} r={0.1} fill="#6fae3a" />}
             {v > 0 && <NumberStone prefix={prefix} cx={cx} cy={cy} value={v} mood={bad.has(k) ? 'worried' : 'idle'} />}
+          </g>
+        );
+      }))}
+    </svg>
+  );
+}
+
+function HitoriDiagram({ fig, label, id }: { fig: HitoriFigure; label: string; id: string }) {
+  const rows = fig.nums.length, cols = fig.nums[0].length, prefix = `lgh-${id}`;
+  const set = (list?: [number, number][]) => new Set((list ?? []).map(([r, c]) => `${r}-${c}`));
+  const fresh = set(fig.fresh), bad = set(fig.bad), dup = set(fig.dup);
+  return (
+    <svg viewBox={`-0.05 -0.05 ${cols + 0.1} ${rows + 0.1}`} role="img" aria-label={label} className="block w-full rounded-[12px]" style={{ background: '#150f1b' }}>
+      <StoneDefs prefix={prefix} />
+      {fig.nums.flatMap((line, r) => [...line].map((ch, c) => {
+        const k = `${r}-${c}`, cx = c + 0.5, cy = r + 0.5, v = Number(ch), m = fig.marks[r][c];
+        return (
+          <g key={k}>
+            <rect x={c + 0.03} y={r + 0.03} width={0.94} height={0.94} rx={0.12} fill={fresh.has(k) ? '#f2c75a' : (r + c) % 2 ? '#261e2f' : '#2b2234'} />
+            {m === '#' ? (
+              <>
+                <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.36} mood={bad.has(k) ? 'worried' : fresh.has(k) ? 'happy' : 'idle'} />
+                <text x={cx} y={cy + 0.24} textAnchor="middle" fontSize={0.22} fontWeight={800} fill="#ffffff" opacity={0.4} fontFamily="ui-rounded, system-ui, sans-serif">{v}</text>
+              </>
+            ) : (
+              <>
+                <NumberStone prefix={prefix} cx={cx} cy={cy} value={v} ring="#d977ff" ink={dup.has(k) ? '#8a2fb8' : '#241a2c'} mood={bad.has(k) ? 'worried' : m === 'o' ? 'happy' : 'idle'} />
+                {dup.has(k) && !bad.has(k) && <rect x={cx - 0.16} y={cy + 0.4} width={0.32} height={0.055} rx={0.03} fill="#d977ff" />}
+              </>
+            )}
           </g>
         );
       }))}
@@ -140,6 +175,7 @@ export default function LogicDiagram({ fig, label, id }: { fig: Figure; label: s
   if (fig.kind === 'star') return <StarDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'bin') return <BinDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nuri') return <NuriDiagram fig={fig} label={label} id={id} />;
+  if (fig.kind === 'hitori') return <HitoriDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'path') return <PathDiagram fig={fig} label={label} />;
   if (fig.kind === 'link') return <LinkDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nono') {

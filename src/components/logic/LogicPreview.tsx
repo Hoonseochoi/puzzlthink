@@ -100,6 +100,21 @@ export function NurikabePreview() {
   </div>;
 }
 
+/** Home card art: a solved 6×6 히토리 in an orchid frame: white number stones ringed, repeats covered by smiling black stones. */
+export function HitoriPreview() {
+  const b = buildBoard('hitori', 6, 20271216);
+  if (b.kind !== 'hitori') return null;
+  const n = 6;
+  return <div className="w-full rotate-[-2deg] rounded-xl bg-gradient-to-br from-[#efc2ff] to-[#8a35c4] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <svg viewBox={`-0.05 -0.05 ${n + 0.1} ${n + 0.1}`} className="block w-full rounded-[6px] bg-[#150f1b] sm:rounded-[14px]">
+      <StoneDefs prefix="hpv" />
+      {b.grid.map((_, i) => <rect key={`c${i}`} x={(i % n) + 0.03} y={Math.floor(i / n) + 0.03} width={0.94} height={0.94} rx={0.12} fill={(i + Math.floor(i / n)) % 2 ? '#261e2f' : '#2b2234'} />)}
+      {b.grid.map((v, i) => (b.answer[i] ? <StoneFace key={`s${i}`} prefix="hpv" kind="black" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.38} mood="happy" />
+        : <NumberStone key={`n${i}`} prefix="hpv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} value={v} ring="#d977ff" ink="#241a2c" mood="idle" />))}
+    </svg>
+  </div>;
+}
+
 /** Home card art: a solved 6×6 비나이로, black and white stones smiling in a blue frame. */
 export function BinairoPreview() {
   const b = buildBoard('binairo', 6, 20270109);

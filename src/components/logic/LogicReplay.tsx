@@ -16,6 +16,7 @@ import NonogramBoard from './NonogramBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
+import HitoriBoard from './HitoriBoard';
 import MagicSwapBoard from './MagicSwapBoard';
 import BlockStackBoard from './BlockStackBoard';
 
@@ -34,6 +35,7 @@ function ReplayBoard({ board, marks, done, focus }: { board: ReplayBoardData; ma
     case 'nonogram': return <NonogramBoard board={board} marks={marks} tool="fill" readOnly solvedGlow={done} />;
     case 'starbattle': return <StarBoard board={board} marks={marks} readOnly solved={done} />;
     case 'nurikabe': return <NurikabeBoard board={board} marks={marks} readOnly solved={done} />;
+    case 'hitori': return <HitoriBoard board={board} marks={marks} readOnly solved={done} />;
     case 'binairo': return <BinairoBoard board={board} marks={marks} readOnly solved={done} />;
     case 'onestroke': return <OneStrokeBoard board={board} marks={marks} readOnly solved={done} />;
     case 'magicswap': return <MagicSwapBoard board={board} marks={marks} readOnly solved={done} focus={done ? undefined : focus ?? {}} />;

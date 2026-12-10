@@ -29,7 +29,7 @@ import { prepareLaserJanggiRoom } from '@/hooks/useLaserJanggiRoom';
 import { prepareBlackWhiteRoom } from '@/hooks/useBlackWhiteRoom';
 import { prepareBlackWhite2Room } from '@/hooks/useBlackWhite2Room';
 import { prepareMonorailRoom, useMonorailRoom } from '@/hooks/useMonorailRoom';
-import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useNurikabeRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
+import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useNurikabeRoom, useHitoriRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
 import { BLOCK_BASE_START, useBlockStackStart } from './logic/blockStackMode';
 import { prepareFourThreeRoom, useFourThreeRoom } from '@/hooks/useFourThreeRoom';
 import { prepareMerge2048Room, useMerge2048Room } from '@/hooks/useMerge2048Room';
@@ -184,6 +184,10 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   nurikabe: {
     path: '/nurikabe', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'nurikabePractice', query: 'mode=practice' }],
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('nurikabe'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useNurikabeRoom,
+  },
+  hitori: {
+    path: '/hitori', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'hitoriPractice', query: 'mode=practice' }],
+    rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('hitori'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useHitoriRoom,
   },
   starbattle: {
     path: '/star-battle', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'starbattlePractice', query: 'mode=practice' }],

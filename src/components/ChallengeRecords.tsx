@@ -13,13 +13,13 @@ import { byGameOrder } from './recordOrder';
 import RankBlock from './merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
 
-type Board = 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+type Board = 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
+const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
@@ -50,6 +50,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'blockglass', game: 'blockglass', boards: ['blockglass'], title: t('chBlockglass') },
     { key: 'starbattle', game: 'starbattle', boards: ['starbattle'], title: t('chStarbattle') },
     { key: 'nurikabe', game: 'nurikabe', boards: ['nurikabe'], title: t('chNurikabe') },
+    { key: 'hitori', game: 'hitori', boards: ['hitori'], title: t('chHitori') },
     { key: 'masyu', game: 'masyu', boards: ['masyu'], title: t('chMasyu') },
     { key: 'nonogram', game: 'nonogram', boards: ['nonogram'], title: t('chNonogram') },
     { key: 'gyulhap10', game: 'gyulhap', boards: ['gyulhap10'], title: t('chGyul10') },
@@ -63,7 +64,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
@@ -83,7 +84,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
       return { clears: wins.length, fastest: times.length ? Math.min(...times) : null };
     };
     return {
-      binairo: clearsOf('binairo'), onestroke: clearsOf('onestroke'), colorlink: clearsOf('colorlink'), magicswap: clearsOf('magicswap'), blockstack: clearsOf('blockstack'), blockglass: clearsOf('blockglass'), starbattle: clearsOf('starbattle'), nurikabe: clearsOf('nurikabe'), masyu: clearsOf('masyu'), nonogram: clearsOf('nonogram'),
+      binairo: clearsOf('binairo'), onestroke: clearsOf('onestroke'), colorlink: clearsOf('colorlink'), magicswap: clearsOf('magicswap'), blockstack: clearsOf('blockstack'), blockglass: clearsOf('blockglass'), starbattle: clearsOf('starbattle'), nurikabe: clearsOf('nurikabe'), hitori: clearsOf('hitori'), masyu: clearsOf('masyu'), nonogram: clearsOf('nonogram'),
       slither: { clears: slitherClears.length, fastest: fastest.length ? Math.min(...fastest) : null },
       gyulhap10: pick('gyulhap', (d) => d.mode === 'challenge10', 'score'),
       gyulhap5: pick('gyulhap', (d) => d.mode === 'challenge5', 'score'),
@@ -112,6 +113,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { game: 'blockglass' as GameId, title: t('chBlockglass'), line: mine.blockglass.clears ? t('mySlither', { n: mine.blockglass.clears, time: mine.blockglass.fastest ? clock(mine.blockglass.fastest) : '—' }) : null },
     { game: 'starbattle' as GameId, title: t('chStarbattle'), line: mine.starbattle.clears ? t('mySlither', { n: mine.starbattle.clears, time: mine.starbattle.fastest ? clock(mine.starbattle.fastest) : '—' }) : null },
     { game: 'nurikabe' as GameId, title: t('chNurikabe'), line: mine.nurikabe.clears ? t('mySlither', { n: mine.nurikabe.clears, time: mine.nurikabe.fastest ? clock(mine.nurikabe.fastest) : '—' }) : null },
+    { game: 'hitori' as GameId, title: t('chHitori'), line: mine.hitori.clears ? t('mySlither', { n: mine.hitori.clears, time: mine.hitori.fastest ? clock(mine.hitori.fastest) : '—' }) : null },
     { game: 'masyu' as GameId, title: t('chMasyu'), line: mine.masyu.clears ? t('mySlither', { n: mine.masyu.clears, time: mine.masyu.fastest ? clock(mine.masyu.fastest) : '—' }) : null },
     { game: 'nonogram' as GameId, title: t('chNonogram'), line: mine.nonogram.clears ? t('mySlither', { n: mine.nonogram.clears, time: mine.nonogram.fastest ? clock(mine.nonogram.fastest) : '—' }) : null },
     { game: 'gyulhap' as GameId, title: t('chGyul10'), line: mine.gyulhap10 !== null ? t('chScore', { n: mine.gyulhap10 }) : null },

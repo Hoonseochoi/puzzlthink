@@ -24,6 +24,7 @@ export const LEGACY_GUIDES: LegacyGuide[] = [
   logic('nonogram', '/nonogram/guide', 'NonogramGuide'),
   logic('starbattle', '/star-battle/guide', 'StarBattleGuide'),
   logic('nurikabe', '/nurikabe/guide', 'NurikabeGuide'),
+  logic('hitori', '/hitori/guide', 'HitoriGuide'),
   logic('binairo', '/binairo/guide', 'BinairoGuide'),
   logic('onestroke', '/one-stroke/guide', 'OneStrokeGuide'),
   logic('colorlink', '/color-link/guide', 'ColorLinkGuide'),
