@@ -5,6 +5,7 @@ import { solveLine } from './nonogram';
 import { geometry as masyuGeometry } from './masyu';
 import { linesRight, magicSum } from './magicswap';
 import { GLASS } from './blockstack';
+import { type NuriRule, solveSteps as nuriSteps } from './nurikabe';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -28,6 +29,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   magicswap: { size: 5, seed: 20271124 },
   blockstack: { size: 4, seed: 20271130 },
   blockglass: { size: 4, seed: 20271130 },
+  nurikabe: { size: 6, seed: 20271211 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -252,6 +254,36 @@ function starReplay(b: Extract<LogicBoard, { kind: 'starbattle' }>): ReplayFrame
     ...starSolve(b).steps,
     { changes: [], note: { ko: '완성! 모든 줄과 구역에 돌이 하나씩, 서로 닿지 않아요.', en: 'Done! One stone in every row, column and region, none touching.' } },
   ];
+}
+
+// ── 누리카베: the step solver's rules, one cell per move, a bubble the first two times each rule is used ──
+function nuriReplay(b: Extract<LogicBoard, { kind: 'nurikabe' }>): ReplayFrame[] {
+  const n = b.size;
+  const seen: Partial<Record<NuriRule, number>> = {};
+  const say = (rule: NuriRule, value: 1 | 2, at: number): ReplayNote | undefined => {
+    seen[rule] = (seen[rule] ?? 0) + 1;
+    if (seen[rule]! > 2) return undefined;
+    const land = value === 2;
+    const t: Record<NuriRule, [string, string]> = {
+      one: ['1은 한 칸짜리 섬이에요. 둘레는 모두 바다라서 돌을 놓아요.', 'A 1 is an island of one cell. Everything around it is sea: stones.'],
+      full: ['이 섬은 숫자만큼 칸이 다 찼어요. 둘레를 돌로 막아요.', 'This island already has as many cells as its number. Wall it in with stones.'],
+      between: ['두 숫자의 섬 사이 칸이에요. 땅이면 두 섬이 붙어 버리니 돌이에요.', 'This cell touches two numbered islands. As land it would join them, so it is sea.'],
+      far: ['어느 숫자에서도 닿을 수 없는 칸이에요. 섬이 될 수 없으니 돌이에요.', 'No number can reach this cell, so it can\'t be island. Stone.'],
+      exit: ['이 섬은 아직 덜 찼는데 나갈 길이 이 칸뿐이에요. 그래서 땅(점)이에요.', 'This island still needs cells and this is its only way out. Land (a dot).'],
+      square: ['여기에 돌을 놓으면 2×2 돌 덩어리가 생겨요. 그러니 땅(점)이에요.', 'A stone here would make a 2×2 block of sea. So it is land (a dot).'],
+      sea: ['이 바다 조각은 빠져나갈 길이 이 칸뿐이에요. 바다는 한 덩어리여야 하니 돌이에요.', 'This piece of sea has only this way out, and the sea must be one piece. Stone.'],
+      count: land ? ['돌을 놓을 칸 수가 다 찼어요. 남은 칸은 모두 섬이에요.', 'The sea has all its cells. Every cell left is island.'] : ['섬 칸 수가 다 찼어요. 남은 칸은 모두 바다예요.', 'The islands have all their cells. Every cell left is sea.'],
+      probe: land ? ['여기를 돌로 두면 뒤에서 막혀요. 그러니 땅이에요.', 'As a stone this cell leads to a dead end later. So it is land.'] : ['여기를 땅으로 두면 뒤에서 막혀요. 그러니 돌이에요.', 'As land this cell leads to a dead end later. So it is a stone.'],
+    };
+    return { ko: t[rule][0], en: t[rule][1], at };
+  };
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '숫자는 그 섬의 칸 수예요. 1의 둘레, 두 섬 사이처럼 확실한 곳부터 돌을 놓을게요.', en: 'Each number is the size of its island. Start where it is certain: around 1s and between two islands.' } }];
+  for (const s of nuriSteps(n, b.clues).steps) {
+    const note = say(s.rule, s.value, s.at);
+    s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
+  }
+  frames.push({ changes: [], note: { ko: '완성! 섬마다 숫자 하나, 바다는 한 덩어리, 2×2 돌 덩어리는 없어요.', en: 'Done! One number per island, one connected sea, and no 2×2 block of stones.' } });
+  return frames;
 }
 
 // ── Line games: trace the answer like a hand drawing it ──
@@ -582,6 +614,7 @@ export function buildReplay(game: ReplayGame): Replay {
   const board = buildBoard(game, d.size, game === 'starbattle' ? findStarSeed() : game === 'magicswap' ? findMagicSeed() : d.seed);
   const frames = board.kind === 'binairo' ? binairoReplay(board)
     : board.kind === 'nonogram' ? nonogramReplay(board)
+      : board.kind === 'nurikabe' ? nuriReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

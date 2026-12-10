@@ -12,7 +12,7 @@ import OpenMatchCard from './OpenMatchCard';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
 import type { GameId } from '@/lib/gameCatalog';
 import TwoSidedPokerPreview from './twoSidedPoker/TwoSidedPokerPreview';
-import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview } from './logic/LogicPreview';
+import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview } from './logic/LogicPreview';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
 import { MonorailBoard } from './monorail/MonorailParts';
 import { FtBoard } from './fourThree/FourThreeParts';
@@ -276,6 +276,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'onestroke': return <OneStrokePreview />;
     case 'colorlink': return <ColorLinkPreview />;
     case 'starbattle': return <StarBattlePreview />;
+    case 'nurikabe': return <NurikabePreview />;
     case 'masyu': return <MasyuPreview />;
     case 'nonogram': return <NonogramPreview />;
     case 'twoSidedPoker': return <TwoSidedPokerPreview />;

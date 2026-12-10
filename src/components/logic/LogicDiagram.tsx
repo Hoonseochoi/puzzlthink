@@ -1,6 +1,7 @@
 import { STAR_TINTS } from '@/lib/starbattle';
 import { ColorStone, LINK_COLORS } from './ColorStone';
 import { StoneDefs, StoneFace } from './StoneFace';
+import { NumberStone } from './NuriStone';
 
 /** [r1, c1, r2, c2]: a line between two neighbouring cell centers. */
 export type Seg = [number, number, number, number];
@@ -18,7 +19,12 @@ export type BinFigure = { kind: 'bin'; rows: string[]; fresh?: [number, number][
 export type PathFigure = { kind: 'path'; rows: number; cols: number; numbers: [number, number, number][]; lines?: Seg[]; fresh?: Seg[]; crosses?: Seg[] };
 /** 컬러 잇기: coloured stone pairs, coloured lines, and the segments this step decides. */
 export type LinkFigure = { kind: 'link'; rows: number; cols: number; ends: [number, number, number][]; lines?: [Seg, number][]; fresh?: [Seg, number][]; crosses?: Seg[] };
-export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure;
+/**
+ * 누리카베: rows of '#' (stone, sea), '.' (dot, land), '_' (open) and digits (a numbered island; 'a' = 10, 'b' = 11 …).
+ * `fresh` = cells this step decides (gold), `bad` = cells that break a rule (red ring).
+ */
+export type NuriFigure = { kind: 'nuri'; rows: string[]; fresh?: [number, number][]; bad?: [number, number][] };
+export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure;
 
 const cross = (s: Seg, color: string, key: string) => {
   const cx = (s[1] + s[3]) / 2 + 0.5, cy = (s[0] + s[2]) / 2 + 0.5, d = 0.09;
@@ -29,6 +35,29 @@ const paper = (rows: number, cols: number) => <>
   {Array.from({ length: cols - 1 }, (_, i) => <line key={`v${i}`} x1={i + 1} y1={0} x2={i + 1} y2={rows} stroke="#e6dccb" strokeWidth={0.02} />)}
   {Array.from({ length: rows - 1 }, (_, i) => <line key={`h${i}`} x1={0} y1={i + 1} x2={cols} y2={i + 1} stroke="#e6dccb" strokeWidth={0.02} />)}
 </>;
+
+function NuriDiagram({ fig, label, id }: { fig: NuriFigure; label: string; id: string }) {
+  const rows = fig.rows.length, cols = fig.rows[0].length, prefix = `lgn-${id}`;
+  const fresh = new Set((fig.fresh ?? []).map(([r, c]) => `${r}-${c}`));
+  const bad = new Set((fig.bad ?? []).map(([r, c]) => `${r}-${c}`));
+  const num = (ch: string) => (/[1-9]/.test(ch) ? Number(ch) : /[a-z]/.test(ch) ? ch.charCodeAt(0) - 87 : 0);
+  return (
+    <svg viewBox={`-0.05 -0.05 ${cols + 0.1} ${rows + 0.1}`} role="img" aria-label={label} className="block w-full rounded-[12px]" style={{ background: '#22301c' }}>
+      <StoneDefs prefix={prefix} />
+      {fig.rows.flatMap((line, r) => [...line].map((ch, c) => {
+        const k = `${r}-${c}`, cx = c + 0.5, cy = r + 0.5, v = num(ch);
+        return (
+          <g key={k}>
+            <rect x={c + 0.03} y={r + 0.03} width={0.94} height={0.94} rx={0.12} fill={fresh.has(k) ? '#f2c75a' : ch === '#' ? '#2f3f27' : (r + c) % 2 ? '#e6eed6' : '#eef3e2'} />
+            {ch === '#' && <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.34} mood={bad.has(k) ? 'worried' : fresh.has(k) ? 'happy' : 'idle'} />}
+            {ch === '.' && <circle cx={cx} cy={cy} r={0.1} fill="#6fae3a" />}
+            {v > 0 && <NumberStone prefix={prefix} cx={cx} cy={cy} value={v} mood={bad.has(k) ? 'worried' : 'idle'} />}
+          </g>
+        );
+      }))}
+    </svg>
+  );
+}
 
 function BinDiagram({ fig, label, id }: { fig: BinFigure; label: string; id: string }) {
   const rows = fig.rows.length, cols = fig.rows[0].length, prefix = `lgb-${id}`;
@@ -110,6 +139,7 @@ function StarDiagram({ fig, label, id }: { fig: StarFigure; label: string; id: s
 export default function LogicDiagram({ fig, label, id }: { fig: Figure; label: string; id: string }) {
   if (fig.kind === 'star') return <StarDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'bin') return <BinDiagram fig={fig} label={label} id={id} />;
+  if (fig.kind === 'nuri') return <NuriDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'path') return <PathDiagram fig={fig} label={label} />;
   if (fig.kind === 'link') return <LinkDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nono') {

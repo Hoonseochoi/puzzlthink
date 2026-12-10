@@ -7,6 +7,7 @@ import { StoneDefs, StoneFace } from './StoneFace';
 import { GLASS, viewsOf } from '@/lib/blockstack';
 import { cubeColor } from '@/lib/blockstackIso';
 import BlockStackPicture from './BlockStackPicture';
+import { NumberStone } from './NuriStone';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -79,6 +80,22 @@ export function StarBattlePreview() {
       {b.regions.map((g, i) => <rect key={i} x={i % n} y={Math.floor(i / n)} width={1} height={1} fill={STAR_TINTS[g % STAR_TINTS.length]} />)}
       <path d={borders.join('')} stroke="#2a2620" strokeWidth={0.08} fill="none" strokeLinecap="square" />
       {b.answer.map((v, i) => (v ? <StoneFace key={`s${i}`} prefix="spv" kind="black" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.34} mood="happy" /> : null))}
+    </svg>
+  </div>;
+}
+
+/** Home card art: a solved 6×6 누리카베 in a green frame: white number stones on sand islands, a sea of smiling black stones. */
+export function NurikabePreview() {
+  const b = buildBoard('nurikabe', 6, 20271211);
+  if (b.kind !== 'nurikabe') return null;
+  const n = 6;
+  return <div className="w-full rotate-[2deg] rounded-xl bg-gradient-to-br from-[#b4f07c] to-[#4f9e22] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <svg viewBox={`-0.05 -0.05 ${n + 0.1} ${n + 0.1}`} className="block w-full rounded-[6px] bg-[#22301c] sm:rounded-[14px]">
+      <StoneDefs prefix="npv" />
+      {b.answer.map((v, i) => <rect key={`c${i}`} x={(i % n) + 0.03} y={Math.floor(i / n) + 0.03} width={0.94} height={0.94} rx={0.12} fill={v ? '#2f3f27' : (i + Math.floor(i / n)) % 2 ? '#e6eed6' : '#eef3e2'} />)}
+      {b.answer.map((v, i) => (v ? <StoneFace key={`s${i}`} prefix="npv" kind="black" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.36} mood="happy" />
+        : b.clues[i] ? <NumberStone key={`n${i}`} prefix="npv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} value={b.clues[i]} mood="happy" />
+          : <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.09} fill="#6fae3a" />))}
     </svg>
   </div>;
 }

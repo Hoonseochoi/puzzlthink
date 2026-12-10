@@ -1,0 +1,138 @@
+"use client";
+
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { Volume2, VolumeX } from 'lucide-react';
+import { feedback, isSolved } from '@/lib/nurikabe';
+import type { NurikabeBoard as Board } from '@/lib/logicPuzzles';
+import { logicSoundOn, playLogicChime, playLogicTok, setLogicSound } from '@/lib/gameAudio';
+import { StoneDefs, StoneFace } from './StoneFace';
+import { NumberStone } from './NuriStone';
+
+const SAND = '#eef3e2';
+const SAND_ALT = '#e6eed6';
+const EDGE = '#22301c';
+const DOT = '#6fae3a';
+const SOLUTION = '#8fe05a';
+
+/**
+ * The 누리카베 board: numbers are white stone characters on sand; the player lays black stones as the sea.
+ * Tap a cell to cycle stone → dot (land) → empty; drag from it to paint the same across cells that were like it.
+ * Stones in a full 2×2 frown, a number frowns when its island is too big or touches another number, and smiles
+ * (with a green ring) when its island is the right size and walled in. Everything smiles once the board is solved.
+ * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ */
+export default function NurikabeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false }: {
+  board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
+}) {
+  const t = useTranslations('Logic');
+  const n = board.size;
+  const prefix = `nk${useId().replace(/[:«»]/g, '')}`;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const live = useRef(marks);
+  useEffect(() => { live.current = marks; }, [marks]);
+  const gestures = useRef(0);
+  const press = useRef<{ from: number; value: number; last: number; gesture: number } | null>(null);
+  const [sound, setSound] = useState(true);
+  useEffect(() => { setSound(logicSoundOn()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- read the saved choice once
+  const shown = showAnswer ? board.answer : marks;
+  const { bad, done } = useMemo(() => feedback({ size: n, clues: board.clues }, shown), [board, shown, n]);
+
+  // A chime when an island closes, and a bigger one when the board is solved (only for the player's own moves).
+  const doneCount = useRef(done.size);
+  useEffect(() => {
+    if (readOnly) { doneCount.current = done.size; return; }
+    if (done.size > doneCount.current) playLogicChime('ding');
+    doneCount.current = done.size;
+  }, [done, readOnly]);
+  const wasSolved = useRef(solved);
+  useEffect(() => { if (solved && !wasSolved.current && !showAnswer) playLogicChime('cheer'); wasSolved.current = solved; }, [solved, showAnswer]);
+
+  const cellAt = (e: React.PointerEvent) => {
+    const box = svgRef.current!.getBoundingClientRect();
+    const c = Math.floor(((e.clientX - box.left) / box.width) * n), r = Math.floor(((e.clientY - box.top) / box.height) * n);
+    return r >= 0 && r < n && c >= 0 && c < n ? r * n + c : -1;
+  };
+
+  const send = (out: [number, number][], gesture: number) => {
+    if (!out.length) return;
+    const v = out[0][1];
+    playLogicTok(v === 1 ? 0 : v === 2 ? 2 : 1, v === 0);
+    onMarks?.(out, gesture);
+  };
+
+  const onDown = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    const cell = cellAt(e);
+    if (cell < 0 || board.clues[cell]) return;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* not every pointer can be captured */ }
+    const from = live.current[cell];
+    const value = from === 0 ? 1 : from === 1 ? 2 : 0;
+    press.current = { from, value, last: cell, gesture: ++gestures.current };
+    send([[cell, value]], press.current.gesture);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = press.current;
+    if (!d || readOnly) return;
+    const cell = cellAt(e);
+    if (cell < 0 || cell === d.last) return;
+    d.last = cell;
+    if (board.clues[cell] || live.current[cell] !== d.from) return;
+    send([[cell, d.value]], d.gesture);
+  };
+  const onUp = () => { press.current = null; };
+
+  const allHappy = solved || showAnswer || (!readOnly && isSolved({ size: n, clues: board.clues }, marks));
+
+  return (
+    <div className="relative mx-auto w-full max-w-[min(100%,calc(100svh-300px))] lg:max-w-[min(100%,calc(100svh-250px))]">
+      <svg
+        ref={svgRef} viewBox={`-0.06 -0.06 ${n + 0.12} ${n + 0.12}`} role="img" aria-label="board" data-testid="nurikabe-board" data-size={n}
+        className={`block aspect-square w-full touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45)] ${readOnly ? '' : 'cursor-pointer'}`}
+        style={{ background: EDGE }}
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+      >
+        <StoneDefs prefix={prefix} />
+        {Array.from({ length: n * n }, (_, cell) => {
+          const r = Math.floor(cell / n), c = cell % n;
+          return <rect key={`c${cell}`} x={c} y={r} width={1} height={1} fill={(r + c) % 2 ? SAND_ALT : SAND} data-cell={cell} data-clue={board.clues[cell] || undefined} />;
+        })}
+        {Array.from({ length: n - 1 }, (_, i) => (
+          <g key={`g${i}`} stroke="rgba(34,48,28,.22)" strokeWidth={0.025}>
+            <line x1={i + 1} y1={0} x2={i + 1} y2={n} />
+            <line x1={0} y1={i + 1} x2={n} y2={i + 1} />
+          </g>
+        ))}
+        <rect x={0} y={0} width={n} height={n} fill="none" stroke={EDGE} strokeWidth={0.12} />
+        {/* Land dots. */}
+        {shown.map((m, cell) => {
+          if (m !== 2 || board.clues[cell]) return null;
+          return <circle key={`d${cell}`} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} r={0.11} fill={DOT} pointerEvents="none" />;
+        })}
+        {/* The sea: black stone characters. */}
+        {shown.map((m, cell) => {
+          if (m !== 1 || board.clues[cell]) return null;
+          const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
+          const missed = showAnswer && marks[cell] !== 1;
+          return (
+            <g key={`s${cell}`} pointerEvents="none">
+              {missed && <circle cx={cx} cy={cy} r={0.45} fill="none" stroke={SOLUTION} strokeWidth={0.06} />}
+              <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.38} mood={!showAnswer && bad.has(cell) ? 'worried' : allHappy ? 'happy' : 'idle'} />
+            </g>
+          );
+        })}
+        {board.clues.map((v, cell) => v ? (
+          <NumberStone key={`n${cell}`} prefix={prefix} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} value={v}
+            mood={!showAnswer && bad.has(cell) ? 'worried' : allHappy || done.has(cell) ? 'happy' : 'idle'} />
+        ) : null)}
+      </svg>
+      {!readOnly && (
+        <button type="button" onClick={() => { setLogicSound(!sound); setSound(!sound); }} aria-label={t(sound ? 'vs_soundOff' : 'vs_soundOn')} aria-pressed={sound}
+          className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white/60 ring-1 ring-white/15">
+          {sound ? <Volume2 size={13} /> : <VolumeX size={13} />}
+        </button>
+      )}
+    </div>
+  );
+}
