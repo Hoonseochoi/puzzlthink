@@ -46,6 +46,7 @@ import { prepareHiddenWordPlusRoom, prepareHiddenWordRoom, useHiddenWordOpenRoom
 import { prepareHiddenWordPartyRoom, useHiddenWordPartyOpenRoom } from '@/hooks/useHiddenWordParty';
 import { prepareTimeAuctionRoom, useTimeAuctionRoom } from '@/hooks/useTimeAuctionRoom';
 import { prepareMineOblivionRoom, useMineOblivionRoom } from '@/hooks/useMineOblivionRoom';
+import { prepareThreeStoryOmokRoom, useThreeStoryOmokRoom } from '@/hooks/useThreeStoryOmokRoom';
 import { prepareChoiceHoldemRoom, useChoiceHoldemRoom } from '@/hooks/useChoiceHoldemRoom';
 import { prepareGoldSilverBronzeRoom, useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
 import { prepareMysterySignRoom, useMysterySignRoom } from '@/hooks/useMysterySignRoom';
@@ -123,6 +124,10 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   mineOblivion: {
     path: '/mine-of-oblivion', ai: [{ label: 'moNormal', query: 'difficulty=normal' }, { label: 'moHard', query: 'difficulty=hard' }],
     rooms: [{ label: 'roomTwo', create: prepareMineOblivionRoom }], useRoom: useMineOblivionRoom,
+  },
+  threeStoryOmok: {
+    path: '/three-story-omok', ai: [{ label: 'tsoNormal', query: 'difficulty=normal' }, { label: 'tsoHard', query: 'difficulty=hard' }, { label: 'tsoEasy', query: 'difficulty=easy' }],
+    rooms: [{ label: 'roomTwo', create: prepareThreeStoryOmokRoom }], useRoom: useThreeStoryOmokRoom,
   },
   // 금은동: 1:1 or 3-player vs AI, the coach tutorial and one phone passed around. Rooms (friends and 오픈 대전) are 2–4
   // people with the stones on the server (src/lib/goldSilverBronzeRoom.ts), so no AI seats there.

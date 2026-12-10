@@ -25,6 +25,7 @@ import { HiddenWordTile } from './hiddenWord/HiddenWordPreview';
 import { TimeAuctionTile } from './timeAuction/TimeAuctionPreview';
 import { MineOblivionTile } from './mineOblivion/MineOblivionPreview';
 import { GsbTile } from './goldSilverBronze/GsbPreview';
+import { TsoTile } from './threeStoryOmok/TsoPreview';
 import { ChoiceHoldemTile } from './choiceHoldem/ChoiceHoldemPreview';
 import { MsnTile } from './mysterySign/MsnParts';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
@@ -264,6 +265,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'timeAuction': return <TimeAuctionTile />;
     case 'mineOblivion': return <MineOblivionTile />;
     case 'goldSilverBronze': return <GsbTile />;
+    case 'threeStoryOmok': return <TsoTile />;
     case 'choiceHoldem': return <ChoiceHoldemTile />;
     case 'mysterySign': return <MsnTile />;
     case 'pointOmok': return <PointOmokPreview />;
@@ -314,7 +316,7 @@ export default function HomeClient() {
       missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountPreview />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Preview />, laserJanggi: <LaserJanggiPreview />,
       blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoPreview />, wallgo2: <WallGo2Preview />, russianRoulette: <RussianRoulettePreview />, heavy13: <Heavy13Art />,
       janggi: <JanggiPreview />, russianJanggi: <RussianJanggiPreview />,
-      timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />,
+      timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />,
       hiddenWord: <HiddenWordTile />, hiddenWordPlus: <HiddenWordPlusTile />,
     }} />;
   // Phones get the app home, wider screens (foldables, tablets, desktop) the web home. Both are in the server HTML (CSS picks one);

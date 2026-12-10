@@ -27,6 +27,7 @@ import hitStay from './hit-stay';
 import timeAuction from './time-auction';
 import mineOblivion from './mine-of-oblivion';
 import goldSilverBronze from './gold-silver-bronze';
+import threeStoryOmok from './three-story-omok';
 import missingStudy from './missing-study';
 import indianPoker from './indian-poker';
 import janggi from './janggi';
@@ -89,6 +90,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   timeAuction,
   mineOblivion,
   goldSilverBronze,
+  threeStoryOmok,
   missingStudy,
 };
 

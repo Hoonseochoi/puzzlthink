@@ -48,6 +48,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/time-auction', id: 'time_auction', label: 'timeAuction' },
   { path: '/mine-of-oblivion', id: 'mine_oblivion', label: 'mineOblivion' },
   { path: '/gold-silver-bronze', id: 'gold_silver_bronze', label: 'goldSilverBronze' },
+  { path: '/three-story-omok', id: 'three_story_omok', label: 'threeStoryOmok' },
   { path: '/choice-holdem', id: 'choice_holdem', label: 'choiceHoldem' },
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },
   { path: '/color-link-duel', id: 'color_link_duel', label: 'colorLinkDuel' },
