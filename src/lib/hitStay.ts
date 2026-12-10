@@ -90,6 +90,7 @@ export type HsRoundLog = {
   folded?: boolean[]; // out of this round (folded, or already knocked out)
   payouts?: number[];
   raised?: boolean[]; // who raised this round (public): with the shown hands, how honest each player's raises are
+  shoved?: boolean[]; // who raised all the way to the cap this round (public)
 };
 
 export type HitStay = {
@@ -248,17 +249,17 @@ function showdown(g: HitStay): HitStay {
     ...g, phase: left.length <= 1 ? 'finished' : 'showdown', turn: -1, chips, out, place,
     showdown: { entries, winners, payouts, pot, byFold, out: busted },
     rounds: [...g.rounds, {
-      round: g.round, limit: g.limit, first: g.first, winners, pot, chips, payouts, folded: g.folded.slice(), raised: raisersThisRound(g),
+      round: g.round, limit: g.limit, first: g.first, winners, pot, chips, payouts, folded: g.folded.slice(), raised: raisersThisRound(g), shoved: raisersThisRound(g, g.cap),
       hands: g.hands.map((hand, s) => hand.map((c, i) => (i >= 3 || g.openIdx[s] === i || (!byFold && live.includes(s)) ? c : null))),
     }],
   };
   return { ...next, log: push(next, ...events) };
 }
 
-/** Seats that raised in the current round, from the log (newest first, back to this round's start). */
-function raisersThisRound(g: HitStay): boolean[] {
+/** Seats that raised in the current round (to at least `atLeast`), from the log (newest first, back to this round's start). */
+function raisersThisRound(g: HitStay, atLeast = 0): boolean[] {
   const out = Array(HS_PLAYERS).fill(false);
-  for (const e of g.log) { if (e.k === 'round') break; if (e.k === 'raise') out[e.seat] = true; }
+  for (const e of g.log) { if (e.k === 'round') break; if (e.k === 'raise' && e.to >= atLeast) out[e.seat] = true; }
   return out;
 }
 
@@ -453,21 +454,41 @@ function temperOf(style: HsStyle, g: HitStay, seat: number, m?: PersonaMatch): H
 }
 
 /**
- * How much the current bet's climb should be read as strength: by the habits of whoever raised last this round,
- * from the rounds shown down this match (did their raises come with winning hands?). 1 = the usual READ.
+ * How often a seat raises (and raises to the cap) in normal play: the share of the rounds it is in, from AI-only
+ * self-play (400 tables, 12/11: 21.0% and 1.7%). A raiser well above these rates is raising with ordinary hands too.
  */
-function raiseHonesty(g: HitStay, viewer: number): number {
+const BASE_RAISE = 0.21;
+const BASE_SHOVE = 0.02;
+
+/**
+ * How the current bet's climb should be read, by the habits of whoever raised last this round, from this match:
+ * - honesty: did their raises come with winning hands? Only rounds shown down count; a pot everyone folded to says
+ *   nothing about the hand (counting those as honest taught the table to fear a player who raises every round).
+ * - loose (0..1): how far above the usual rate they raise, or raise to the cap. 1 = every round.
+ * honesty 1 = the usual READ.
+ */
+function raiseRead(g: HitStay, viewer: number): { honesty: number; loose: number } {
   let raiser = -1;
   for (const e of g.log) { if (e.k === 'round') break; if (e.k === 'raise' && e.seat !== viewer) { raiser = e.seat; break; } }
-  if (raiser < 0) return 1;
-  let n = 0, won = 0;
+  if (raiser < 0) return { honesty: 1, loose: 0 };
+  let n = 0, won = 0, rounds = 0, raised = 0, shoved = 0;
+  let before = HS_START_CHIPS;
   for (const r of g.rounds) {
+    const inIt = before > 0;
+    before = r.chips[raiser];
+    if (!inIt) continue;
+    rounds += 1;
+    if (r.raised?.[raiser]) raised += 1;
+    if (r.shoved?.[raiser]) shoved += 1;
     if (!r.raised?.[raiser] || r.folded?.[raiser]) continue;
-    const shown = r.hands?.[raiser]?.every((c) => c !== null);
-    if (!shown && !r.winners.includes(raiser)) continue; // folded out by others: nothing learned
+    if (!r.hands?.[raiser]?.every((c) => c !== null)) continue; // not shown down: nothing learned about the hand
     n += 1; if (r.winners.includes(raiser)) won += 1;
   }
-  return Math.max(0.4, Math.min(1.6, 0.4 + 1.2 * smoothedShare(won, n, 0.5, 3)));
+  const above = (k: number, base: number) => Math.max(0, (smoothedShare(k, rounds, base, 4) - base) / (1 - base));
+  return {
+    honesty: Math.max(0.4, Math.min(1.6, 0.4 + 1.2 * smoothedShare(won, n, 0.5, 3))),
+    loose: Math.min(1, Math.max(above(raised, BASE_RAISE), above(shoved, BASE_SHOVE))),
+  };
 }
 
 /**
@@ -515,7 +536,9 @@ export function chooseHsAction(g: HitStay, seat: number, style: HsStyle, match?:
   // so the chance is marked down by how far the bet has climbed toward the cap.
   const raw = winChance(g, seat, HS_SIMS.n);
   const climbed = g.cap > g.ante ? (g.level - g.ante) / (g.cap - g.ante) : 0;
-  const read = match ? Math.min(0.6, READ * raiseHonesty(g, seat)) : READ;
+  // A raiser who raises far more often than usual is read for less (down to a quarter for one who raises every round).
+  const habit = match ? raiseRead(g, seat) : { honesty: 1, loose: 0 };
+  const read = match ? Math.min(0.6, READ * habit.honesty * (1 - 0.75 * habit.loose)) : READ;
   const p = raw * (1 - read * climbed);
   const stack = g.chips[seat]; // what is left after this round's bets so far
   const owe = g.level - g.bets[seat];
@@ -540,6 +563,14 @@ export function chooseHsAction(g: HitStay, seat: number, style: HsStyle, match?:
   // A small bluff now and then keeps the table from reading every raise as strength.
   if (mayRaise && g.level < g.cap && Math.random() < st.bluff && call.value >= fold.value * 0.97) return { kind: 'raise', to: Math.min(g.cap, g.level + Math.max(1, g.ante)) };
   if (owe === 0 || call.value >= fold.value) return call.action;
+  // Minimum defence against a loose raiser, one on one: call when the hand beats the pot odds by a margin (wider for
+  // the careful, and when the call puts all my chips in). Otherwise raising to the cap every round would win the
+  // antes for free, since a call that loses costs most of a stack and the stack utility above shies from that.
+  if (match && habit.loose > 0 && ring(0).filter((s) => s !== seat && hsLive(g, s)).length === 1) {
+    const need = owe / (pot + owe);
+    const margin = 0.5 * Math.max(0, 0.68 - st.risk) + (owe >= stack ? 0.02 : 0) + 0.06 * (1 - habit.loose);
+    if (p >= need + margin) return call.action;
+  }
   return fold.action;
 }
 
