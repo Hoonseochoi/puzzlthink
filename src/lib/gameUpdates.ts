@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  three_story_omok: {
+    name: { ko: '3층 오목', en: 'Three-Story Omok' },
+    items: [
+      {
+        date: '12/11', icon: Sparkles,
+        ko: { title: '새 게임: 3층 오목', desc: '피의 게임X 데스매치를 방송 규칙대로 옮겼어요. 돌을 놓거나 이웃 칸으로 옮겨 3층까지 쌓고, 위에서 본 정확히 5목이나 3층을 차지하면 이겨요. 3판 2선승, AI 쉬움·보통·어려움과 친구·공개방 1:1.' },
+        en: { title: 'New game: Three-Story Omok', desc: 'The Bloody Game X death match with the show’s rules: place stones or move them onto neighbours up to three high, and win with exactly five from above or by owning the third level. Best of three, easy, normal and hard AI, friend and open rooms.' },
+      },
+    ],
+  },
   mystery_sign: {
     name: { ko: '미스터리 사인', en: 'Mystery Sign' },
     items: [
@@ -1226,6 +1236,7 @@ const ROOM_GAMES: Record<string, { ko: string; en: string }> = {
   russian_janggi: { ko: '러시아장기', en: 'Russian Janggi' }, russian_roulette: { ko: '러시안 룰렛', en: 'Russian Roulette' }, slitherlink: { ko: '슬리더링크', en: 'Slitherlink' },
   starbattle: { ko: '스타배틀', en: 'Star Battle' }, two_sided_poker: { ko: '양면포커', en: 'Two-Sided Poker' }, wallgo: { ko: '벽바둑', en: 'Wallgo' }, wallgo2: { ko: '벽바둑 II', en: 'Wallgo II' },
   time_auction: { ko: '시간 경매', en: 'Time Auction' }, mine_oblivion: { ko: '망각의 지뢰', en: 'Mine of Oblivion' }, gold_silver_bronze: { ko: '금은동', en: 'Gold Silver Bronze' },
+  three_story_omok: { ko: '3층 오목', en: 'Three-Story Omok' },
 };
 
 for (const [key, name] of Object.entries(ROOM_GAMES)) {

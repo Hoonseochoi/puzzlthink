@@ -5,8 +5,9 @@ const game: ShowGame = {
   slug: 'three-story-omok',
   kind: 'death',
   when: { ko: '3일차', en: 'Day 3' },
+  site: 'threeStoryOmok',
   related: ['fourThree', 'russianJanggi', 'pointOmok'],
-  updated: '2026-11-26',
+  updated: '2026-12-11',
   sources: [namuDay('3'), broadcast],
   ko: {
     meta: {
@@ -64,6 +65,16 @@ const game: ShowGame = {
       { name: '고블렛 고블러스 (Gobblet Gobblers)', players: '2명', alike: '더 큰 말로 상대 말을 덮어 칸을 빼앗고, 덮인 말은 들어 올리면 다시 드러나요. 덮기로 줄을 끊는 점이 같아요.', differs: '고블렛은 3×3 판의 삼목이고, 말 크기로 덮을 수 있는지가 정해져요. PUZZLTHINK의 러시아장기가 이 방식이에요.' },
       { name: '오목 (고모쿠)', players: '2명', alike: '다섯을 한 줄로 만드는 바탕 규칙과 장목 불인정이 같아요.', differs: '돌을 옮기거나 쌓지 않아요.' },
       { name: '산토리니 (Santorini)', players: '2–4명', alike: '높이가 있는 판에서 높이 제한이 이동을 막고, 3층에 오르는 것이 승리 조건이에요.', differs: '산토리니는 건물을 짓고 일꾼을 올리는 게임이고, 한 번에 한 층만 오를 수 있어요.' },
+    ],
+    siteDiff: [
+      { type: 'list', items: [
+        'PUZZLTHINK 3층 오목은 방송 규칙(삼각형 격자, 돌 25개, 1-2-2-1 기본 배치와 금지 칸, 놓기·옮겨 쌓기, 최대 3층과 높이 규칙, 정확히 5목·3층 다섯·이웃한 3층 셋, 동시 충족은 둔 사람 승리, 3판 2선승)을 그대로 따라요.',
+        '**판 크기**: 방송에 나오지 않아 한 변 6칸 육각형(91칸)으로 정했어요. 돌 50개로는 판이 다 차지 않아, 옮기고 덮는 수가 꼭 나와요.',
+        '**순서**: 1라운드는 투표 대신 동전 던지기로 정한 사람이 선공·후공을 골라요. 그다음은 방송처럼 진 사람이 골라요.',
+        '**끝나지 않는 판**: 돌을 옮기기만 하면 판이 끝나지 않을 수 있어서, 한 라운드는 양쪽 합쳐 160수까지예요. 넘기면 무승부이고 승수에 들어가지 않아요(최대 5라운드).',
+        '**보이는 것**: 옆에서 보는 3D 판이라 더미 속 돌 색도 보여요. 맨 위 돌만 옮길 수 있고, 둘 곳이 없으면 차례를 넘겨요.',
+        '투표·탈락 같은 쇼 요소는 없어요. AI는 쉬움·보통·어려움, 친구 방과 공개방은 1:1이고 한 수 40초예요.',
+      ] },
     ],
     sourceNote: ONE_SOURCE_KO + ' 정리 자료의 "원래 있던 칸보다 더 높은 층으로 이동 불가"는, 지금 서 있는 더미보다 높은 더미 위로는 갈 수 없다는 뜻으로 해석했어요(그래야 3층을 만들 수 있어요).',
   },
@@ -123,6 +134,16 @@ const game: ShowGame = {
       { name: 'Gobblet Gobblers', players: '2', alike: 'Cover an opponent’s piece to take its cell; lifting a piece reveals what was under it. PUZZLTHINK’s Russian Janggi works this way.', differs: 'It is three in a row on 3×3, and piece size decides what can cover what.' },
       { name: 'Gomoku', players: '2', alike: 'Five in a row, overlines not counting.', differs: 'Stones never move or stack.' },
       { name: 'Santorini', players: '2–4', alike: 'Height limits movement and reaching the third level wins.', differs: 'You build towers and climb with workers, one level at a time.' },
+    ],
+    siteDiff: [
+      { type: 'list', items: [
+        'PUZZLTHINK’s Three-Story Omok follows the show’s rules: the triangular grid, 25 stones, the 1-2-2-1 opening and its forbidden cells, placing or moving and stacking, three levels and the height rule, exactly five, five on top or three adjacent on top, the mover winning a simultaneous finish, and best of three.',
+        '**Board size**: not given on the show, so a hexagon of side 6 (91 cells). Fifty stones never fill it, so moving and covering always come up.',
+        '**Order**: in round 1 a coin toss, not a vote, picks who chooses first or second; after that the loser chooses, as on the show.',
+        '**Endless rounds**: moving stones back and forth could go on forever, so a round has at most 160 actions in all; then it is a draw and counts for nobody (five rounds at most).',
+        '**What you see**: the 3D board shows every stone inside a stack from the side. Only the top stone moves, and with no legal action you pass.',
+        'No votes or eliminations. Easy, normal and hard AI; friend and open rooms are 1:1 with 40 seconds an action.',
+      ] },
     ],
     sourceNote: ONE_SOURCE_EN + ' The source’s "cannot move to a higher level than the original cell" is read as "cannot move onto a stack taller than the one it stands on", which is the reading under which a third level can be built.',
   },

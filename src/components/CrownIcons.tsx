@@ -401,6 +401,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#c8fff0', '#4fe3c1', '#0b5a47'], metal: 'platinum', gem: '#4fe3c1', glow: '#5ff0cf',
     pat: () => <><path d="M10 52 Q50 70 90 52" fill="none" stroke="#ffffff" strokeOpacity=".25" strokeWidth="1.2" />{card(31, 64, 17, 24, -14, '#fffdf7', '#0b5a47', <><circle cx="39.5" cy="77" r="4.6" fill="#ffbe3d" stroke="#9a6400" strokeWidth=".9" /><rect x="37.6" y="75.4" width="1.2" height="2.6" rx=".6" fill={W} /><rect x="40.3" y="75.4" width="1.2" height="2.6" rx=".6" fill={W} /></>)}{card(52, 64, 17, 24, 14, '#1d2a4a', '#0b5a47', <><path d="M60.5 71.6 a5 5 0 0 0 0 10z" fill={W} /><path d="M61.5 71.6 a5 5 0 0 1 0 10z" fill={K} /></>)}</>,
   },
+  // 3층 오목: a wooden stone with the triangular grid, a three-high tower (gold rim on top) beside a lone white stone.
+  three_story_omok: {
+    body: ['#ffe6bf', '#c99353', '#4d2c0e'], metal: 'gold', gem: '#f5b83d', glow: '#ffd27a',
+    pat: () => <><g stroke="#4a2c10" strokeOpacity=".45" strokeWidth="1.1"><path d="M18 78 H82 M24 88 H76 M30 68 L50 93 M50 68 L70 93 M70 68 L50 93 M50 68 L30 93" /></g>{([[0, W, K], [1, K, '#000'], [2, K, '#f5b83d']] as const).map(([k, face, rim]) => { const y = 84 - k * 6.5; return <g key={k}><path d={`M53 ${y}A12 5.4 0 0 0 77 ${y}V${y + 4.6}A12 5.4 0 0 1 53 ${y + 4.6}Z`} fill={face === W ? '#b9b3a6' : '#101115'} /><ellipse cx="65" cy={y} rx="12" ry="5.4" fill={face} stroke={rim} strokeWidth={k === 2 ? 2 : 0.8} /></g>; })}<path d="M24 84A10 4.6 0 0 0 44 84V88A10 4.6 0 0 1 24 88Z" fill="#b9b3a6" /><ellipse cx="34" cy="84" rx="10" ry="4.6" fill={W} stroke={K} strokeWidth=".8" /></>,
+  },
   // Mine of oblivion: a studded mine stone on warning tape, its number lit.
   mine_oblivion: {
     body: ['#ffe2a3', '#ffb020', '#6a3d00'], metal: 'gold', gem: '#ff3b30', glow: '#ffc04a',
