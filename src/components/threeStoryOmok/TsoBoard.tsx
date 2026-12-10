@@ -134,7 +134,7 @@ export default function TsoBoard({ view, onCell, className = '', label, crop }: 
         const topY = base - h * DZ - lift;
         const won = wset.has(c);
         return (
-          <g key={c} onClick={onCell ? () => onCell(c) : undefined} style={onCell ? { cursor: 'pointer' } : undefined} data-cell={c} data-h={h}>
+          <g key={c} onClick={onCell ? () => onCell(c) : undefined} style={onCell ? { cursor: 'pointer' } : undefined} data-cell={c} data-h={h} data-top={h ? st[h - 1] : undefined} data-target={tset.has(c) ? 1 : undefined}>
             <path d={cellHit(c)} fill="transparent" />
             {won && h > 0 && <ellipse cx={x} cy={topY} rx={RX + 6} ry={RY + 5} fill="#f5b83d" opacity={0.85} filter={`url(#${gid}-glow)`} />}
             {st.map((seat, k) => {

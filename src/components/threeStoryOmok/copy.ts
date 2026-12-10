@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { accentVars } from '../ui/gameUi';
+import { accentVars, fog } from '../ui/gameUi';
 import type { Ending, WinKind } from '@/lib/threeStoryOmok';
 import type { TsoLevel } from '@/lib/threeStoryOmokAi';
 
@@ -7,7 +7,7 @@ export const TSO_ACCENT = '#f5b83d';
 export const TSO_INK = '#1a1206';
 export const TSO_ROOT_STYLE: CSSProperties = {
   ...accentVars(TSO_ACCENT, TSO_INK),
-  background: 'radial-gradient(120% 60% at 50% -10%, #3a2c4f 0%, #1c1828 40%, #0c0b10 78%)',
+  backgroundImage: fog('245, 184, 61'), // the same dark shell and haze as four-three / point-omok
 };
 
 const ko = {
