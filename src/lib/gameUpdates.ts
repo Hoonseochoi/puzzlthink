@@ -674,6 +674,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
     items: [
       {
+        date: '12/11', icon: Bot,
+        ko: { title: 'AI가 올인에 무조건 포기하지 않아요', desc: '매번 끝까지 올리는 사람을 AI가 알아보고, 둘만 남으면 좋은 패로 받아요. 올인만 반복하는 전략은 이제 손해예요.' },
+        en: { title: 'AIs no longer fold to every all-in', desc: 'AIs notice a player who raises to the limit every time and call with good hands once it is one on one. Going all-in every round now loses chips.' },
+      },
+      {
         date: '12/09', icon: Bot,
         ko: { title: 'AI끼리 레이즈를 끝없이 주고받지 않아요', desc: 'AI는 한 번의 베팅에서 많아야 두 번만 레이즈해요. AI끼리 1개씩 올리며 베팅이 길게 늘어지던 일이 줄었어요.' },
         en: { title: 'AIs no longer raise back and forth for ages', desc: 'An AI now raises at most twice in one betting round, so AIs no longer drag a bet out by raising one chip at a time.' },

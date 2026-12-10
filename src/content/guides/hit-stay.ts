@@ -169,7 +169,7 @@ const guide: GameGuide = {
           ] },
         ],
       },
-      personaSection('ko', HS_TELLS, ['Hit,Stay의 AI는 원래 다섯 명이었고 11월 27일에 열 명이 됐어요. 빈자리 네 곳에 서로 다른 넷이 무작위로 앉아요. 남은 카드를 수백 번 시뮬레이션하는 계산은 모두 같고, **칩을 잃는 걸 얼마나 싫어하는지, 얼마나 자주 허세로 올리는지, 어떤 카드를 공개하는지**가 달라요. 추격자·초반 승부사·막판 승부사는 칩 순위와 라운드에 따라 성향이 바뀌어요.', '그리고 AI는 이번 판에서 **누가 레이즈를 정직하게 했는지** 기억해요. 레이즈한 뒤 쇼다운에서 진 적이 많은 사람의 레이즈는 덜 무섭게 보고, 레이즈할 때마다 이긴 사람의 레이즈는 더 무섭게 봐요. 허세가 잦으면 콜이 늘고, 정직하게만 올리면 AI가 잘 접어요.']),
+      personaSection('ko', HS_TELLS, ['Hit,Stay의 AI는 원래 다섯 명이었고 11월 27일에 열 명이 됐어요. 빈자리 네 곳에 서로 다른 넷이 무작위로 앉아요. 남은 카드를 수백 번 시뮬레이션하는 계산은 모두 같고, **칩을 잃는 걸 얼마나 싫어하는지, 얼마나 자주 허세로 올리는지, 어떤 카드를 공개하는지**가 달라요. 추격자·초반 승부사·막판 승부사는 칩 순위와 라운드에 따라 성향이 바뀌어요.', '그리고 AI는 이번 판에서 **누가 레이즈를 정직하게 했는지** 기억해요. 레이즈한 뒤 쇼다운에서 진 적이 많은 사람의 레이즈는 덜 무섭게 보고, 레이즈할 때마다 이긴 사람의 레이즈는 더 무섭게 봐요. 허세가 잦으면 콜이 늘고, 정직하게만 올리면 AI가 잘 접어요. 다들 접어서 패를 보이지 않고 이긴 판은 셈에 넣지 않아요. 또 남보다 훨씬 자주 올리는 사람, 특히 매번 상한까지 올리는 사람의 레이즈는 가볍게 보고, 둘만 남으면 좋은 패로 받아요.']),
       {
         id: 'glossary',
         title: '용어 정리',
@@ -355,7 +355,7 @@ const guide: GameGuide = {
           ] },
         ],
       },
-      personaSection('en', HS_TELLS, ['Hit,Stay started with five AIs and has ten since 27 November; the four empty seats get four different ones at random. The simulation of the unseen cards is the same for all of them; they differ in **how much they hate losing chips, how often they raise on air and which card they show**. The Chaser, the Fast Starter and the Closer change with their chip ranking and the round.', 'The AI also remembers **whose raises were honest** this match. A player whose raises often lost at the showdown gets called more; one whose raises always won gets respect (and folds).']),
+      personaSection('en', HS_TELLS, ['Hit,Stay started with five AIs and has ten since 27 November; the four empty seats get four different ones at random. The simulation of the unseen cards is the same for all of them; they differ in **how much they hate losing chips, how often they raise on air and which card they show**. The Chaser, the Fast Starter and the Closer change with their chip ranking and the round.', 'The AI also remembers **whose raises were honest** this match. A player whose raises often lost at the showdown gets called more; one whose raises always won gets respect (and folds). Pots everyone folded to do not count, since no hand was shown. A player who raises far more often than the rest, above all one who raises to the limit every time, is read for less, and called with good hands once it is one on one.']),
       {
         id: 'glossary',
         title: 'Glossary',
