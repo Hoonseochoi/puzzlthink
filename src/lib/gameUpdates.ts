@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  hitori: {
+    name: { ko: '히토리', en: 'Hitori' },
+    items: [
+      {
+        date: '12/11', icon: Sparkles,
+        ko: { title: '새 논리 퍼즐 히토리가 열렸어요', desc: '줄마다 겹치는 숫자를 바둑알로 덮어, 같은 숫자가 한 번씩만 남게 하는 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지, 6×6·8×8·10×10 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },
+        en: { title: 'New logic puzzle: Hitori', desc: 'Cover repeated numbers with stones until each number is left once per row and column. New maps and map steals for the ranking, 6×6 · 8×8 · 10×10 practice, friend races and a solve replay are all open.' },
+      },
+    ],
+  },
   three_story_omok: {
     name: { ko: '3층 오목', en: 'Three-Story Omok' },
     items: [

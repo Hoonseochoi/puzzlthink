@@ -6,6 +6,7 @@ import { geometry as masyuGeometry } from './masyu';
 import { linesRight, magicSum } from './magicswap';
 import { GLASS } from './blockstack';
 import { type NuriRule, solveSteps as nuriSteps } from './nurikabe';
+import { type HitoriRule, solveSteps as hitoriSteps } from './hitori';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -30,6 +31,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   blockstack: { size: 4, seed: 20271130 },
   blockglass: { size: 4, seed: 20271130 },
   nurikabe: { size: 6, seed: 20271211 },
+  hitori: { size: 6, seed: 20271216 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -283,6 +285,34 @@ function nuriReplay(b: Extract<LogicBoard, { kind: 'nurikabe' }>): ReplayFrame[]
     s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
   }
   frames.push({ changes: [], note: { ko: '완성! 섬마다 숫자 하나, 바다는 한 덩어리, 2×2 돌 덩어리는 없어요.', en: 'Done! One number per island, one connected sea, and no 2×2 block of stones.' } });
+  return frames;
+}
+
+// ── 히토리: the step solver's rules, one cell per move, a bubble the first two times each rule is used ──
+function hitoriReplay(b: Extract<LogicBoard, { kind: 'hitori' }>): ReplayFrame[] {
+  const n = b.size;
+  const seen: Partial<Record<HitoriRule, number>> = {};
+  const say = (rule: HitoriRule, value: 1 | 2, at: number): ReplayNote | undefined => {
+    seen[rule] = (seen[rule] ?? 0) + 1;
+    if (seen[rule]! > 2) return undefined;
+    const keep = value === 2;
+    const t: Record<HitoriRule, [string, string]> = {
+      alone: ['이 숫자는 가로·세로 어디에도 같은 숫자가 없어요. 덮을 이유가 없으니 남겨요(동그라미).', 'This number has no twin in its row or column. Nothing to cover: it stays (a ring).'],
+      sandwich: ['같은 숫자 둘 사이에 낀 칸이에요. 여기를 덮으면 양쪽이 다 남아 겹치니 남겨요.', 'This cell sits between two equal numbers. Covering it would leave both of them, so it stays.'],
+      pair: ['나란히 붙은 같은 숫자 둘 중 하나는 꼭 남아요. 그러니 같은 줄의 다른 같은 숫자는 덮어요.', 'One of two equal numbers side by side must stay. So the other copies in that line are covered.'],
+      beside: ['돌끼리는 붙을 수 없어요. 돌 옆 칸은 남겨요.', 'Stones never touch. The cells next to a stone stay.'],
+      twin: ['남긴 숫자와 같은 숫자가 같은 줄에 있으면 그 칸은 덮어요.', 'A kept number covers its twins in the same row and column.'],
+      cut: ['여기를 덮으면 남은 칸이 둘로 갈라져요. 남은 칸은 한 덩어리여야 하니 남겨요.', 'Covering this cell would cut the kept cells in two. They must stay one piece, so it stays.'],
+      probe: keep ? ['여기를 덮으면 뒤에서 막혀요. 그러니 남겨요.', 'Covering this cell leads to a dead end later. So it stays.'] : ['여기를 남기면 뒤에서 막혀요. 그러니 덮어요.', 'Keeping this cell leads to a dead end later. So it is covered.'],
+    };
+    return { ko: t[rule][0], en: t[rule][1], at };
+  };
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '줄마다 같은 숫자가 두 번 남지 않게 돌로 덮어요. 혼자인 숫자부터 동그라미로 남길게요.', en: 'Cover numbers with stones until no row or column repeats one. First, ring the numbers that have no twin.' } }];
+  for (const s of hitoriSteps(n, b.grid).steps) {
+    const note = say(s.rule, s.value, s.at);
+    s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
+  }
+  frames.push({ changes: [], note: { ko: '완성! 줄마다 숫자는 한 번씩, 돌은 서로 떨어져 있고, 남은 칸은 한 덩어리예요.', en: 'Done! Each number once per line, no two stones touching, and the kept cells in one piece.' } });
   return frames;
 }
 
@@ -615,6 +645,7 @@ export function buildReplay(game: ReplayGame): Replay {
   const frames = board.kind === 'binairo' ? binairoReplay(board)
     : board.kind === 'nonogram' ? nonogramReplay(board)
       : board.kind === 'nurikabe' ? nuriReplay(board)
+      : board.kind === 'hitori' ? hitoriReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

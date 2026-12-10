@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play, Trophy } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
-import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview } from '@/components/logic/LogicPreview';
+import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview } from '@/components/logic/LogicPreview';
 import { Link } from '@/i18n/routing';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL } from '@/lib/seo';
@@ -20,6 +20,7 @@ const PUZZLES: Puzzle[] = [
   { id: 'colorlink', common: 'colorlink', desc: 'colorlinkDescription', href: '/color-link', guide: '/color-link/guide', rank: '/ranking/color-link', art: <ColorLinkPreview /> },
   { id: 'starbattle', common: 'starbattle', desc: 'starbattleDescription', href: '/star-battle', guide: '/star-battle/guide', rank: '/ranking/star-battle', art: <StarBattlePreview /> },
   { id: 'nurikabe', common: 'nurikabe', desc: 'nurikabeDescription', href: '/nurikabe', guide: '/nurikabe/guide', rank: '/ranking/nurikabe', art: <NurikabePreview /> },
+  { id: 'hitori', common: 'hitori', desc: 'hitoriDescription', href: '/hitori', guide: '/hitori/guide', rank: '/ranking/hitori', art: <HitoriPreview /> },
   { id: 'nonogram', common: 'nonogram', desc: 'nonogramDescription', href: '/nonogram', guide: '/nonogram/guide', rank: '/ranking/nonogram', art: <NonogramPreview /> },
   { id: 'slitherlink', common: 'slitherlink', desc: 'slitherlinkDescription', href: '/slitherlink', guide: '/slitherlink/guide', rank: '/ranking/slitherlink' },
   { id: 'masyu', common: 'masyu', desc: 'masyuDescription', href: '/masyu', guide: '/masyu/guide', rank: '/ranking/masyu', art: <MasyuPreview /> },

@@ -4,13 +4,14 @@ import { STONE_TONES } from './StoneFace';
 export const NURI_GREEN = '#8fe05a';
 
 /** A numbered island: a white PUZZLTHINK stone with the number on its belly and two small eyes above it. */
-export function NumberStone({ prefix, cx, cy, value, mood }: { prefix: string; cx: number; cy: number; value: number; mood: 'idle' | 'happy' | 'worried' }) {
+/** `ring`: the happy ring's colour (누리카베 green by default; 히토리 uses its orchid). `ink`: the number's colour when not worried. */
+export function NumberStone({ prefix, cx, cy, value, mood, ring = NURI_GREEN, ink = '#22301c' }: { prefix: string; cx: number; cy: number; value: number; mood: 'idle' | 'happy' | 'worried'; ring?: string; ink?: string }) {
   const r = 0.4, tone = STONE_TONES.white;
   const ex = r * 0.3, ey = cy - r * 0.56, ew = r * 0.12, eh = r * 0.2;
   return (
     <g pointerEvents="none">
       {mood === 'worried' && <circle cx={cx} cy={cy} r={r * 1.16} fill="none" stroke="#ff4d5e" strokeWidth={0.055} opacity={0.9} />}
-      {mood === 'happy' && <circle cx={cx} cy={cy} r={r * 1.14} fill="none" stroke={NURI_GREEN} strokeWidth={0.05} opacity={0.95} />}
+      {mood === 'happy' && <circle cx={cx} cy={cy} r={r * 1.14} fill="none" stroke={ring} strokeWidth={0.05} opacity={0.95} />}
       <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(20,30,10,.18)" />
       <circle cx={cx} cy={cy} r={r} fill={`url(#${prefix}-white)`} stroke={tone.rim} strokeWidth={r * 0.05} />
       {mood === 'happy' ? (
@@ -24,7 +25,7 @@ export function NumberStone({ prefix, cx, cy, value, mood }: { prefix: string; c
           <rect x={cx + ex - ew / 2} y={ey - eh / 2} width={ew} height={eh} rx={ew / 2} transform={mood === 'worried' ? `rotate(-25 ${cx + ex} ${ey})` : undefined} />
         </g>
       )}
-      <text x={cx} y={cy + r * 0.62} textAnchor="middle" fontSize={value >= 10 ? 0.32 : 0.4} fontWeight={900} fill={mood === 'worried' ? '#d93848' : '#22301c'} fontFamily="ui-rounded, system-ui, sans-serif">{value}</text>
+      <text x={cx} y={cy + r * 0.62} textAnchor="middle" fontSize={value >= 10 ? 0.32 : 0.4} fontWeight={900} fill={mood === 'worried' ? '#d93848' : ink} fontFamily="ui-rounded, system-ui, sans-serif">{value}</text>
       <ellipse cx={cx - r * 0.64} cy={cy - r * 0.22} rx={r * 0.14} ry={r * 0.08} fill="#ffffff" opacity={0.9} transform={`rotate(-55 ${cx - r * 0.64} ${cy - r * 0.22})`} />
     </g>
   );

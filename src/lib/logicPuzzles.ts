@@ -10,8 +10,9 @@ import * as colorlink from './colorlink';
 import * as magicswap from './magicswap';
 import * as blockstack from './blockstack';
 import * as nurikabe from './nurikabe';
+import * as hitori from './hitori';
 
-export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe';
+export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori';
 export type MasyuBoard = { kind: 'masyu'; size: number; seed: number; pearls: masyu.Pearl[]; answer: number[] };
 export type NonoBoard = { kind: 'nonogram'; size: number; seed: number; clues: nonogram.Clues; answer: number[] };
 export type StarBoard = { kind: 'starbattle'; size: number; seed: number; regions: number[]; answer: number[] };
@@ -30,13 +31,15 @@ export type BlockStackBoard = { kind: 'blockstack'; mode: blockstack.BlockMode; 
 export const partLength = (b: BlockStackBoard) => b.size * b.size * b.parts[0].height;
 /** 누리카베: `clues` holds the island sizes (0 elsewhere); marks are 1 stone (sea), 2 dot (land). */
 export type NurikabeBoard = { kind: 'nurikabe'; size: number; seed: number; clues: number[]; answer: number[] };
-export type LogicBoard = NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
+/** 히토리: `grid` holds the numbers; marks are 1 stone (covered), 2 ring (kept). */
+export type HitoriBoard = { kind: 'hitori'; size: number; seed: number; grid: number[]; answer: number[] };
+export type LogicBoard = HitoriBoard | NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
 
 export type LogicSpec = {
   id: LogicGameId;
   /** Catalog id, route and accent. */
   catalog: LogicGameId;
-  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe';
+  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe' | '/hitori';
   /** Header subtitle. */
   latin: string;
   accent: string;
@@ -65,6 +68,7 @@ export const LOGIC: Record<LogicGameId, LogicSpec> = {
   blockglass: { id: 'blockglass', catalog: 'blockglass', path: '/block-stack-glass', latin: 'BLOCK STACK · GLASS', accent: '#5fd0ff', ink: '#06202b', fog: '95, 208, 255', shard: '#13283a', progress: 'cubesN', sizes: blockstack.BLOCKSTACK_SIZES, challengeSize: blockstack.BLOCKSTACK_CHALLENGE_SIZE, roomSizes: [3, 4, 5] },
   starbattle: { id: 'starbattle', catalog: 'starbattle', path: '/star-battle', latin: 'STAR BATTLE', accent: '#ffc23d', ink: '#2a1d00', fog: '255, 194, 61', shard: '#33280f', progress: 'stonesN', sizes: starbattle.STAR_SIZES, challengeSize: starbattle.STAR_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
   nurikabe: { id: 'nurikabe', catalog: 'nurikabe', path: '/nurikabe', latin: 'NURIKABE', accent: '#8fe05a', ink: '#132406', fog: '143, 224, 90', shard: '#1f3318', progress: 'stonesN', sizes: nurikabe.NURI_SIZES, challengeSize: nurikabe.NURI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
+  hitori: { id: 'hitori', catalog: 'hitori', path: '/hitori', latin: 'HITORI', accent: '#d977ff', ink: '#250b33', fog: '217, 119, 255', shard: '#2c1a36', progress: 'stonesN', sizes: hitori.HITORI_SIZES, challengeSize: hitori.HITORI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
 };
 
 const cache = new Map<string, LogicBoard>();
@@ -83,6 +87,9 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
   } else if (game === 'nurikabe') {
     const { clues, answer } = nurikabe.generate(size, seed);
     board = { kind: 'nurikabe', size, seed, clues, answer };
+  } else if (game === 'hitori') {
+    const { grid, answer } = hitori.generate(size, seed);
+    board = { kind: 'hitori', size, seed, grid, answer };
   } else if (game === 'starbattle') {
     const { regions, answer } = starbattle.generate(size, seed);
     board = { kind: 'starbattle', size, seed, regions, answer };
@@ -127,6 +134,7 @@ export function solved(b: LogicBoard, marks: ArrayLike<number>): boolean {
   if (b.kind === 'masyu') return masyu.isSolved({ id: b.seed, size: b.size, pearls: b.pearls }, marks);
   if (b.kind === 'nonogram') return nonogram.isSolved({ id: b.seed, size: b.size, clues: b.clues }, marks);
   if (b.kind === 'nurikabe') return nurikabe.isSolved({ size: b.size, clues: b.clues }, marks);
+  if (b.kind === 'hitori') return hitori.isSolved({ size: b.size, grid: b.grid }, marks);
   if (b.kind === 'starbattle') return starbattle.isSolved({ id: b.seed, size: b.size, regions: b.regions }, marks);
   if (b.kind === 'binairo') return binairo.isSolved({ size: b.size, givens: b.givens, signs: b.signs }, marks);
   if (b.kind === 'onestroke') return onestroke.isSolved({ size: b.size, numbers: b.numbers }, marks);

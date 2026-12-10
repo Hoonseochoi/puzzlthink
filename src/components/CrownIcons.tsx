@@ -239,6 +239,17 @@ const LOOKS: Record<GameId, Look> = {
       return <><path d={grid(14, 21, 86, 93, 6)} stroke="#2c5a0e" strokeOpacity=".25" strokeWidth=".7" /><g fill="#16200f">{sea.flatMap((row, y) => row.split('').map((v, x) => (v === '1' ? <rect key={`s${x}${y}`} x={14.6 + x * 12} y={21.6 + y * 12} width="10.8" height="10.8" rx="3" /> : null)))}</g>{nums.map(([x, y, v]) => <g key={`n${x}${y}`}><circle cx={20 + x * 12} cy={27 + y * 12} r="4.8" fill="#ffffff" stroke="#2c5a0e" strokeWidth=".9" />{T(20 + x * 12, 29.8 + y * 12, v, 7.4, '#22301c')}</g>)}</>;
     },
   },
+  // 히토리: the stone is a solved board: repeats covered by small black stones, the numbers left alone on white stones.
+  hitori: {
+    body: ['#f7e4ff', '#d977ff', '#5a1f7a'], metal: 'violet', gem: '#ffffff', glow: '#d977ff',
+    pat: () => {
+      const nums = ['153435', '445243', '243616', '522642', '664125', '622314'];
+      const cover = ['001001', '010010', '000100', '010001', '100000', '001010'];
+      return <><path d={grid(14, 21, 86, 93, 6)} stroke="#5a1f7a" strokeOpacity=".25" strokeWidth=".7" />{nums.flatMap((row, y) => row.split('').map((v, x) => (cover[y][x] === '1'
+        ? <circle key={`s${x}${y}`} cx={20 + x * 12} cy={27 + y * 12} r="4.9" fill="#1a1320" />
+        : <g key={`n${x}${y}`}><circle cx={20 + x * 12} cy={27 + y * 12} r="4.8" fill="#ffffff" stroke="#5a1f7a" strokeWidth=".9" />{T(20 + x * 12, 29.8 + y * 12, v, 7.4, '#241a2c')}</g>)))}</>;
+    },
+  },
   // Masyu: the loop drawn through black and white pearls.
   masyu: {
     body: ['#ffa3ad', '#ff4d5e', '#7a0714'], metal: 'platinum', gem: '#ffffff', glow: '#ff6b78',

@@ -1,6 +1,6 @@
 // Builds the logic-puzzle challenge pool: seeds with their one answer, as SQL for the logic_pool table.
 // Usage: node scripts/logic-pool.ts batch=4 binairo=3000 onestroke=3000 colorlink=3000 > pool.sql
-//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap, blockstack, blockglass, nurikabe (a new batch number = new seeds)
+//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap, blockstack, blockglass, nurikabe, hitori (a new batch number = new seeds)
 //        then apply pool.sql to the database (rows already there are kept: on conflict do nothing).
 // The old positional form still works: [masyu] [nonogram] [batch] [starbattle].
 // Uses the same engines the browser uses, so a seed builds the same board on both sides.
@@ -8,13 +8,14 @@ import * as masyu from '../src/lib/masyu.ts';
 import * as nonogram from '../src/lib/nonogram.ts';
 import * as starbattle from '../src/lib/starbattle.ts';
 import * as nurikabe from '../src/lib/nurikabe.ts';
+import * as hitori from '../src/lib/hitori.ts';
 import * as binairo from '../src/lib/binairo.ts';
 import * as onestroke from '../src/lib/onestroke.ts';
 import * as colorlink from '../src/lib/colorlink.ts';
 import * as magicswap from '../src/lib/magicswap.ts';
 import * as blockstack from '../src/lib/blockstack.ts';
 
-type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe';
+type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori';
 const args = process.argv.slice(2);
 const counts: Partial<Record<Game, number>> = {};
 let batch = 1;
@@ -49,6 +50,7 @@ const BUILD: Record<Game, { size: number; answer: (seed: number) => string }> = 
   blockstack: { size: blockstack.BLOCKSTACK_CHALLENGE_SIZE, answer: (seed) => blockstack.encodePool(blockstack.generateSet('base', blockstack.BLOCKSTACK_CHALLENGE_SIZE, seed)) },
   blockglass: { size: blockstack.BLOCKSTACK_CHALLENGE_SIZE, answer: (seed) => blockstack.encodePool(blockstack.generateSet('glass', blockstack.BLOCKSTACK_CHALLENGE_SIZE, seed)) },
   nurikabe: { size: nurikabe.NURI_CHALLENGE_SIZE, answer: (seed) => nurikabe.encodeCells(nurikabe.generate(nurikabe.NURI_CHALLENGE_SIZE, seed).answer) },
+  hitori: { size: hitori.HITORI_CHALLENGE_SIZE, answer: (seed) => hitori.encodeCells(hitori.generate(hitori.HITORI_CHALLENGE_SIZE, seed).answer) },
 };
 
 const out: string[] = ['begin;'];

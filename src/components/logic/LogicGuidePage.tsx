@@ -45,6 +45,18 @@ function exampleNuri(): Figure {
   return { kind: 'nuri', rows: Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => ch(r * n + c)).join('')) };
 }
 
+/** A solved 6×6 히토리 board for the rules section (the same board as the home card). */
+function exampleHitori(): Figure {
+  const b = buildBoard('hitori', 6, 20271216);
+  if (b.kind !== 'hitori') throw new Error('hitori');
+  const n = 6, rows = Array.from({ length: n }, (_, r) => r);
+  return {
+    kind: 'hitori',
+    nums: rows.map((r) => b.grid.slice(r * n, r * n + n).join('')),
+    marks: rows.map((r) => b.answer.slice(r * n, r * n + n).map((v) => (v ? '#' : 'o')).join('')),
+  };
+}
+
 /** A solved 6×6 board of the newer puzzles, for the rules section. */
 function exampleOf(game: 'binairo' | 'onestroke' | 'colorlink' | 'magicswap'): Figure {
   const b = buildBoard(game, 6, 20270109);
@@ -74,10 +86,10 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
   const path = `${spec.path}/guide`;
   const toc = [{ id: 'rules', title: c.rulesTitle }, ...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'mistakes', title: c.mistakesTitle }, { id: 'faq', title: c.faqTitle }];
   const magic = game === 'magicswap';
-  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
+  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'hitori' ? exampleHitori() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
   // Board-shaped pictures sit beside the text; nonogram lines are wide and go above it.
   const square = game !== 'nonogram';
-  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'] };
+  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'] };
   const accent = spec.accent;
 
   return (
@@ -152,7 +164,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
           </div>
         </section>
 
-        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c' } as const)[game]})` }}>
+        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c', hitori: '#7a2fa8' } as const)[game]})` }}>
           <h2 className="text-2xl font-black text-white">{c.ctaTitle}</h2>
           <p className="mx-auto mt-2 max-w-md break-keep text-sm leading-7 text-white/90">{c.ctaBody}</p>
           <Link href={spec.path} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#17201e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.ctaPlay}</Link>

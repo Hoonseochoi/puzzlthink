@@ -71,6 +71,15 @@ export const FIGURES: Record<string, Figure> = {
   nuriExit: { kind: 'nuri', rows: ['2.__', '#___', '____'], fresh: [[0, 1]] },
   nuriSquare: { kind: 'nuri', rows: ['##_', '#._', '___'], fresh: [[1, 1]] },
   nuriSeaExit: { kind: 'nuri', rows: ['#2__', '#___', '___#'], fresh: [[1, 0]] },
+  // 히토리
+  hitoriRepeat: { kind: 'hitori', nums: ['2132'], marks: ['#ooo'], fresh: [[0, 0]] },
+  hitoriTouch: { kind: 'hitori', nums: ['1132', '3211'], marks: ['##..', '....'], bad: [[0, 0], [0, 1]], dup: [[1, 2], [1, 3]] },
+  hitoriAlone: { kind: 'hitori', nums: ['212', '131', '323'], marks: ['...', '.o.', '...'], fresh: [[1, 1]] },
+  hitoriSandwich: { kind: 'hitori', nums: ['232'], marks: ['.o.'], fresh: [[0, 1]] },
+  hitoriPair: { kind: 'hitori', nums: ['3313'], marks: ['...#'], fresh: [[0, 3]] },
+  hitoriBeside: { kind: 'hitori', nums: ['121', '242', '131'], marks: ['.o.', 'o#o', '.o.'], fresh: [[0, 1], [1, 0], [1, 2], [2, 1]] },
+  hitoriTwin: { kind: 'hitori', nums: ['4124'], marks: ['o..#'], fresh: [[0, 3]] },
+  hitoriCut: { kind: 'hitori', nums: ['232', '313', '121'], marks: ['.o.', '#..', '...'], fresh: [[0, 1]] },
 };
 
 // ── Copy ──
@@ -929,6 +938,116 @@ const NURI_EN: GuideCopy = {
   ],
 };
 
+const HITORI_KO: GuideCopy = {
+  metaTitle: '히토리 공략 — 겹치는 숫자 덮기 규칙과 풀이 기술 총정리 | PUZZLTHINK',
+  metaDescription: '히토리 처음이라면? 줄마다 같은 숫자는 한 번만, 돌끼리는 붙지 않게, 남은 칸은 한 덩어리로. 혼자인 숫자, 사이에 낀 칸, 나란히 붙은 쌍, 끊기면 안 되는 칸 같은 실전 기술을 그림으로 정리했어요.',
+  keywords: ['히토리', 'Hitori', '히토리 공략', '히토리 푸는 법', '숫자 지우기 퍼즐', '니코리 퍼즐', '논리 퍼즐'],
+  back: '히토리로 돌아가기', eyebrow: 'HITORI GUIDE', title: '히토리 공략', lead: '겹치는 숫자는 덮고, 남은 칸은 하나로.',
+  intro: '히토리는 숫자가 가득한 판에서 겹치는 숫자를 바둑알로 덮어, 가로·세로 줄마다 같은 숫자가 한 번씩만 남게 하는 퍼즐이에요. 이름은 일본어로 "혼자"라는 뜻이에요. 잘 푸는 사람은 덮을 칸보다 남길 칸을 먼저 찾아요. 남길 칸이 정해지면 덮을 칸이 따라오거든요. 아래 기술 여섯 개면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
+  tocTitle: '목차', rulesTitle: '기본 규칙',
+  rules: [
+    '가로줄과 세로줄마다 같은 숫자가 두 번 남으면 안 돼요. 겹치는 숫자를 바둑알로 덮어요.',
+    '덮은 돌끼리는 가로·세로로 맞닿으면 안 돼요(대각선은 괜찮아요).',
+    '덮지 않은 칸은 가로·세로로 모두 한 덩어리로 이어져야 해요.',
+    '겹치는 숫자만 덮어요. 남길 게 확실한 숫자에는 동그라미를 쳐 두세요.',
+  ],
+  principleTitle: '그림으로 보는 두 규칙',
+  principles: [
+    { title: '줄마다 한 번씩', body: '이 줄에는 2가 두 번 있어요. 하나를 돌로 덮으면 남은 숫자는 모두 한 번씩이에요. 금색이 덮은 칸이에요.' },
+    { title: '돌끼리는 떨어져서', body: '나란히 붙은 두 돌은 규칙 위반이라 찡그려요. 아래 줄의 보라색 밑줄은 아직 겹치는 숫자라는 표시예요.' },
+  ],
+  sections: [
+    { id: 'basic', title: '기본 기술', intro: '판을 처음 볼 때 바로 정할 수 있는 칸이에요.', techs: [
+      { id: 'hitoriAlone', title: '혼자인 숫자', body: '가로줄에도 세로줄에도 같은 숫자가 없는 칸은 덮을 이유가 없어요. 동그라미로 남겨요. 판의 상당 부분이 이렇게 바로 정해져요.' },
+      { id: 'hitoriSandwich', title: '사이에 낀 칸', body: '같은 숫자 두 개 사이에 낀 칸(2 ? 2)은 남겨요. 가운데를 덮으면 양쪽 2를 둘 다 덮을 수 없으니(돌이 붙어요) 2가 두 번 남거든요.' },
+      { id: 'hitoriPair', title: '나란히 붙은 쌍', body: '같은 숫자 두 개가 나란히 붙어 있으면(3 3) 둘 중 하나는 꼭 남아요. 그러니 같은 줄에 있는 다른 3은 모두 덮어요.' },
+    ] },
+    { id: 'chain', title: '이어 가기 기술', intro: '한 칸을 정하면 둘레가 따라 정해져요.', techs: [
+      { id: 'hitoriBeside', title: '돌 옆은 남기기', body: '돌을 하나 놓으면 위·아래·왼쪽·오른쪽 네 칸은 모두 남겨요. 돌끼리는 붙을 수 없으니까요.' },
+      { id: 'hitoriTwin', title: '남긴 숫자의 짝 덮기', body: '동그라미 친 숫자와 같은 숫자가 같은 줄에 있으면 그 칸은 덮어요. 덮으면 그 옆은 남기고, 남기면 짝을 덮고… 이렇게 사슬처럼 풀려요.' },
+    ] },
+    { id: 'link', title: '연결 기술', intro: '남은 칸이 한 덩어리여야 한다는 규칙으로 칸을 정해요.', techs: [
+      { id: 'hitoriCut', title: '끊기면 안 되는 칸', body: '어떤 칸을 덮으면 남은 칸이 둘로 갈라진다면 그 칸은 남겨요. 구석 칸이 돌에 둘러싸이기 직전일 때, 마지막 출구를 지켜 주세요.' },
+    ] },
+  ],
+  mistakesTitle: '자주 하는 실수',
+  mistakes: [
+    '겹치지 않는 숫자 덮기 — 돌은 겹치는 숫자만 덮어요. 혼자인 숫자는 언제나 남아요.',
+    '돌을 나란히 놓기 — 대각선은 괜찮지만 가로·세로로 붙으면 안 돼요.',
+    '구석 가두기 — 구석이나 가장자리 칸 둘레를 덮다 보면 남은 칸이 따로 떨어지기 쉬워요.',
+    '세로줄 잊기 — 가로줄만 보고 덮으면 세로줄에 같은 숫자가 남아 있기 쉬워요. 보라색 밑줄이 남았는지 보세요.',
+  ],
+  tipsTitle: '빠르게 푸는 꿀팁',
+  tips: [
+    '2 ? 2 처럼 사이에 낀 칸과 3 3 처럼 붙은 쌍부터 찾으세요. 가장 빠른 첫 수예요.',
+    '돌을 놓을 때마다 둘레 네 칸에 동그라미를 쳐 두세요. 탭 한 번 더 하면 동그라미예요. 드래그하면 같은 표시를 여러 칸에 한 번에 칠해요.',
+    '보라색 밑줄이 있는 숫자는 아직 줄에서 겹치는 숫자예요. 밑줄이 모두 사라지면 거의 끝이에요.',
+    '막히면 "이 칸을 덮는다면?" 하고 한 칸만 가정해 보세요. 곧 돌이 붙거나 판이 갈라지면 반대가 답이에요.',
+  ],
+  ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '연습 6×6으로 감을 잡고, 10×10 챌린지에서 새 맵을 차지해 보세요. 남의 맵을 그 사람보다 빨리 풀면 뺏을 수도 있어요.', ctaPlay: '히토리 하러 가기',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '히토리는 어떤 퍼즐인가요?', a: '일본의 퍼즐 잡지에서 알려진 칠하기 논리 퍼즐이에요. "혼자(히토리)"라는 이름처럼 줄마다 숫자가 혼자 남게 만드는 게 목표예요. PUZZLTHINK에서는 칸을 칠하는 대신 바둑알로 덮어요.' },
+    { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 맵은 정답이 하나뿐인지 컴퓨터로 확인하고, 사람이 쓰는 규칙만으로 끝까지 풀리는지도 확인한 뒤에 나와요.' },
+    { q: '챌린지 기록은 어떻게 매겨지나요?', a: '새로운 맵을 풀어 성공하면 그 맵의 주인이 돼요. 다른 사람이 내 기록보다 빨리 풀면 맵을 뺏겨요. 랭킹은 지금 가진 맵 개수로 정해져요.' },
+  ],
+};
+
+const HITORI_EN: GuideCopy = {
+  metaTitle: 'Hitori Guide — Covering Repeated Numbers, Solving Techniques | PUZZLTHINK',
+  metaDescription: 'New to Hitori? Each number once per row and column, no two stones touching, the rest in one piece. Learn the real techniques with pictures: lone numbers, sandwiches, adjacent pairs and cells that must not be cut.',
+  keywords: ['Hitori', 'Hitori guide', 'how to solve Hitori', 'number puzzle', 'Nikoli puzzle', 'logic puzzle'],
+  back: 'Back to Hitori', eyebrow: 'HITORI GUIDE', title: 'Hitori Guide', lead: 'Cover the repeats, keep the rest in one piece.',
+  intro: 'Hitori starts with a board full of numbers. Cover repeated numbers with stones until every row and column has each number at most once. The name is Japanese for "alone". Good solvers look for the cells that stay before the cells to cover: once a cell stays, the cells to cover follow. These six techniques take you through a 10×10 challenge without a single guess.',
+  tocTitle: 'Contents', rulesTitle: 'The rules',
+  rules: [
+    'No number may be left twice in any row or column. Cover the repeats with stones.',
+    'Stones may not touch side by side (corners are fine).',
+    'The uncovered cells must all connect side by side into one piece.',
+    'Only repeated numbers are covered. Ring the numbers you know will stay.',
+  ],
+  principleTitle: 'The two rules in pictures',
+  principles: [
+    { title: 'Once per line', body: 'This row has two 2s. Cover one and every number left appears once. The gold cell is the covered one.' },
+    { title: 'Stones stay apart', body: 'Two stones side by side break the rule, and they frown. The orchid bars in the lower row mark numbers that still repeat.' },
+  ],
+  sections: [
+    { id: 'basic', title: 'Basic techniques', intro: 'Cells you can decide the moment you see the board.', techs: [
+      { id: 'hitoriAlone', title: 'A lone number', body: 'A number with no twin in its row or column has no reason to be covered. Ring it. A good part of the board is settled this way at once.' },
+      { id: 'hitoriSandwich', title: 'The sandwich', body: 'A cell between two equal numbers (2 ? 2) stays. Covering it would mean both 2s stay (the stones would touch otherwise), and the 2 would repeat.' },
+      { id: 'hitoriPair', title: 'An adjacent pair', body: 'When two equal numbers sit side by side (3 3), one of them must stay. So every other 3 in that line is covered.' },
+    ] },
+    { id: 'chain', title: 'Chain techniques', intro: 'Deciding one cell decides its neighbours.', techs: [
+      { id: 'hitoriBeside', title: 'Keep the cells beside a stone', body: 'Every stone keeps its four neighbours: stones can never touch.' },
+      { id: 'hitoriTwin', title: 'Cover a kept number\'s twins', body: 'If a ringed number has a twin in its row or column, cover the twin. Its neighbours then stay, their twins are covered, and the board unravels like a chain.' },
+    ] },
+    { id: 'link', title: 'Connection technique', intro: 'Use the one-piece rule to decide cells.', techs: [
+      { id: 'hitoriCut', title: 'A cell that must not be cut', body: 'If covering a cell would split the uncovered cells in two, it stays. Watch corner cells about to be walled in and keep their last way out.' },
+    ] },
+  ],
+  mistakesTitle: 'Common mistakes',
+  mistakes: [
+    'Covering a number that doesn\'t repeat — only repeats are covered. A lone number always stays.',
+    'Putting stones side by side — corners are fine, sides are not.',
+    'Walling in a corner — covering around corner and edge cells easily cuts them off.',
+    'Forgetting the columns — fixing rows alone often leaves a repeat in a column. Look for the orchid bars.',
+  ],
+  tipsTitle: 'Tips for speed',
+  tips: [
+    'Look for sandwiches (2 ? 2) and adjacent pairs (3 3) first. They are the fastest openings.',
+    'Ring the four cells around each stone as you go: tap once more for a ring. Drag to paint the same mark across cells.',
+    'Numbers with an orchid bar still repeat in a line. When the bars are gone you are nearly done.',
+    'When stuck, ask "what if I cover this cell?" for a single cell. If stones touch or the board splits, the answer is the other way.',
+  ],
+  ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a 6×6 practice board, then claim new maps in the 10×10 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play Hitori',
+  faqTitle: 'FAQ',
+  faq: [
+    { q: 'What is Hitori?', a: 'A shading logic puzzle made famous by Japanese puzzle magazines. True to its name ("alone"), the goal is to leave every number alone in its lines. On PUZZLTHINK you cover cells with stones instead of shading them.' },
+    { q: 'Will I ever have to guess?', a: 'No. Every map is checked by computer to have one answer, and to be solvable to the end with the rules a person uses.' },
+    { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
+  ],
+};
+
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
 export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
@@ -940,4 +1059,5 @@ export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> =
   colorlink: { ko: LINK_KO, en: LINK_EN },
   magicswap: { ko: MAGIC_KO, en: MAGIC_EN },
   nurikabe: { ko: NURI_KO, en: NURI_EN },
+  hitori: { ko: HITORI_KO, en: HITORI_EN },
 };
