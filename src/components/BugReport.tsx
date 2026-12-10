@@ -53,6 +53,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },
   { path: '/color-link-duel', id: 'color_link_duel', label: 'colorLinkDuel' },
   { path: '/star-battle', id: 'starbattle', label: 'starbattle' },
+  { path: '/nurikabe', id: 'nurikabe', label: 'nurikabe' },
   { path: '/masyu', id: 'masyu', label: 'masyu' },
   { path: '/nonogram', id: 'nonogram', label: 'nonogram' },
   { path: '/play', id: 'sudoku', label: 'sudoku' },

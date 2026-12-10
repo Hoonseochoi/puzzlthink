@@ -230,6 +230,15 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#4a4ab0', '#1a1b52', '#05051a'], metal: 'gold', gem: '#ffd23f', glow: '#ffc23d',
     pat: () => <><path d={grid(14, 21, 86, 93, 6)} stroke="#ffd66b" strokeOpacity=".18" strokeWidth=".8" /><path d="M14 45H38V69H62V93M62 21V45H86M38 21V45" fill="none" stroke="#ffd66b" strokeOpacity=".5" strokeWidth="1.8" />{[[26, 81], [74, 81], [56, 33], [20, 57], [80, 45]].map(([x, y]) => <path key={`${x}${y}`} d={star5(x, y, 5.2)} fill="#ffd23f" stroke="#7a5200" strokeWidth=".7" strokeLinejoin="round" />)}<path d={spark(44, 86, 2.2)} fill="#ffffff" /><path d={spark(68, 28, 1.6)} fill="#ffffff" /></>,
   },
+  // 누리카베: the stone is the board itself: a sea of black stones winding between sand islands, white number stones on them.
+  nurikabe: {
+    body: ['#e2fac6', '#8fe05a', '#2c5a0e'], metal: 'emerald', gem: '#ffffff', glow: '#8fe05a',
+    pat: () => {
+      const sea = ['110011', '011110', '010010', '110111', '010100', '011100'];
+      const nums: [number, number, string][] = [[3, 0, '2'], [0, 1, '2'], [5, 1, '2'], [0, 4, '2'], [2, 4, '4'], [4, 4, '4']];
+      return <><path d={grid(14, 21, 86, 93, 6)} stroke="#2c5a0e" strokeOpacity=".25" strokeWidth=".7" /><g fill="#16200f">{sea.flatMap((row, y) => row.split('').map((v, x) => (v === '1' ? <rect key={`s${x}${y}`} x={14.6 + x * 12} y={21.6 + y * 12} width="10.8" height="10.8" rx="3" /> : null)))}</g>{nums.map(([x, y, v]) => <g key={`n${x}${y}`}><circle cx={20 + x * 12} cy={27 + y * 12} r="4.8" fill="#ffffff" stroke="#2c5a0e" strokeWidth=".9" />{T(20 + x * 12, 29.8 + y * 12, v, 7.4, '#22301c')}</g>)}</>;
+    },
+  },
   // Masyu: the loop drawn through black and white pearls.
   masyu: {
     body: ['#ffa3ad', '#ff4d5e', '#7a0714'], metal: 'platinum', gem: '#ffffff', glow: '#ff6b78',

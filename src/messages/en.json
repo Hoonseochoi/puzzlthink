@@ -124,6 +124,7 @@
     "colorlink": "Color Link",
     "onestroke": "One Stroke",
     "binairo": "Binairo",
+    "nurikabe": "Nurikabe",
     "starbattle": "Star Battle",
     "nonogram": "Nonogram",
     "slitherlink": "Slitherlink",
@@ -420,7 +421,9 @@
     "onestrokeMeta": "Challenge · steal maps · 2–4 friends",
     "binairoDescription": "Fill the board with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
+    "nurikabeDescription": "Grow every number into an island of that size; the rest is a sea of stones, all in one piece, never a 2×2 block. One answer per board. Claim new maps, steal others'.",
     "starbattleDescription": "One stone per row, column and region, and no two may touch. A 1–5 minute placement puzzle you can't stop at one. Claim new maps, steal others'.",
+    "nurikabeMeta": "Challenge · steal maps · 2–4 friends",
     "starbattleMeta": "Challenge · steal maps · 2–4 friends",
     "nonogramDescription": "Fill cells from the numbers and a hidden picture lights up in colour. No guessing. Claim new maps and steal other players' maps.",
     "nonogramMeta": "Challenge · steal maps · 2–4 friends",
@@ -1787,6 +1790,7 @@
     "chColorlink": "Color Link board collection",
     "chOnestroke": "One Stroke board collection",
     "chBinairo": "Binairo board collection",
+    "chNurikabe": "Nurikabe board collection",
     "chStarbattle": "Star Battle board collection",
     "chNonogram": "Nonogram board collection",
     "chSlither": "Slitherlink board collection",
@@ -2445,6 +2449,21 @@
         ],
         "origin": "The black-and-white placement puzzle known as Binairo or Takuzu, drawn with PUZZLTHINK's stone characters. Every board is checked to be solvable by logic alone."
       },
+      "nurikabe": {
+        "tagline": "Every number is an island of that many cells; everything else is one connected sea, and no 2×2 block may be all sea. Tap to lay sea stones, dot the island cells. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "players": "1 player or 2–4 friends",
+        "pace": "2–8 min a board",
+        "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
+        "solo": "New map (ranked) · steal a map · practice by size",
+        "friend": "2–4 race on the same board · first to finish wins",
+        "ai": "New map (ranked) · steal a map · practice by size",
+        "rules": [
+          "Each number is part of an island with exactly that many cells, and each island has one number.",
+          "Every other cell is sea (a stone). The sea must be one piece, connected side by side.",
+          "No 2×2 block may be all sea, and different islands may not touch side by side."
+        ],
+        "origin": "Nurikabe, made famous by Japanese puzzle magazines, drawn here with PUZZLTHINK's stone characters. Every board is checked by computer to have exactly one answer, reachable by logic alone."
+      },
       "starbattle": {
         "tagline": "Place stones on a board cut into coloured regions: exactly one per row, column and region, and no two touching. 1–5 minutes a board, one rule, and you'll want another. Claim new maps, steal others' and race friends.",
         "players": "1 player or 2–4 friends",
@@ -2762,6 +2781,7 @@
     "colorlinkPractice": "Practice (5×5 · 6×6 · 7×7)",
     "onestrokePractice": "Practice (5×5 · 6×6 · 7×7)",
     "binairoPractice": "Practice (6×6 · 8×8 · 10×10)",
+    "nurikabePractice": "Practice (6×6 · 8×8 · 10×10)",
     "starbattlePractice": "Practice (6×6 · 8×8 · 10×10)",
     "nonogramPractice": "Practice (5×5 · 10×10 · 15×15)",
     "logicRoom": "Create a room (2–4)",
@@ -7243,6 +7263,7 @@
     "help_colorlink": "Drag from a stone, cell to cell, to draw its colour (starting on a line erases). Tap between two cells: line → ✕ → empty. Covered cells get a light tint.",
     "help_onestroke": "Drag from cell to cell to draw (starting on a line erases). Tap between two cells: line → ✕ → empty. Only the run unbroken from 1 is drawn bright.",
     "help_binairo": "Tap a cell: black → white → empty. Stones with a blue dot were there from the start. A worried stone is part of three in a row or an over-full line.",
+    "help_nurikabe": "Tap a cell: stone (sea) → dot (island) → empty. Drag to paint the same mark across cells. A number smiles in green when its island is done, and frowns when the island is too big or joins another number.",
     "help_starbattle": "Tap a cell: ✕ → stone → empty. Drag to lay ✕ marks. A worried stone shares a row, column or region, or touches another stone.",
     "help_nonogram_fill": "Tap a cell to fill, tap again to clear. Drag to fill a run. A line's numbers fade once it matches.",
     "help_nonogram_cross": "✕ mode: mark cells that stay empty. Drag to mark a run.",
@@ -7288,6 +7309,13 @@
       "Every row and column is half black, half white.",
       "= means same colour, × means different.",
       "Start beside pairs and between stones one cell apart.",
+      "One answer only: place what is certain."
+    ],
+    "rules_nurikabe": [
+      "Number = the island's size, counting itself. One number per island.",
+      "Every other cell is sea (stones), all in one piece.",
+      "No 2×2 sea, and islands never touch side by side.",
+      "Start around the 1s and between two numbers.",
       "One answer only: place what is certain."
     ],
     "rules_starbattle": [
@@ -7603,6 +7631,97 @@
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
+  },
+  "NurikabeGuide": {
+    "metaTitle": "Nurikabe Online Free — Island Logic Puzzle | Steal-the-Map Ranking",
+    "metaDescription": "Grow each number into its island and fill the rest with one connected sea, never a 2×2 pool. Random boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free Nurikabe.",
+    "keywords": [
+      "Nurikabe",
+      "Nurikabe puzzle",
+      "island puzzle",
+      "Nikoli puzzle",
+      "logic puzzle online",
+      "brain game"
+    ],
+    "alternateNames": [
+      "Nurikabe",
+      "Islands in the Stream",
+      "Island puzzle"
+    ],
+    "eyebrow": "NURIKABE GUIDE",
+    "title": "Nurikabe — islands as big as their numbers, one sea",
+    "intro": "Nurikabe is a logic puzzle where each number grows into an island of exactly that many cells and every other cell is sea. On PUZZLTHINK you lay the sea with stones. The sea must be one connected piece and may never form a 2×2 block. Three rules, and every stone or dot you place decides the next cell. Every board is checked to have exactly one answer.",
+    "rulesTitle": "Rules",
+    "rules": [
+      "A numbered cell belongs to an island; the number is the island's size, counting itself.",
+      "Each island holds exactly one number, and different islands never touch side by side.",
+      "Every other cell is sea (a stone), and the sea is one piece, connected side by side.",
+      "No 2×2 block may be all sea."
+    ],
+    "specialTitle": "Controls and markers",
+    "special": [
+      {
+        "title": "Tap to cycle",
+        "body": "Tap a cell: stone (sea) → dot (island) → empty. Drag to paint the first cell's new mark across every cell you pass."
+      },
+      {
+        "title": "Smiling and worried numbers",
+        "body": "When an island reaches its number and is walled in, its number stone smiles with a green ring. Too big an island or two joined numbers frown with a red ring, and so do sea stones in a 2×2 block."
+      },
+      {
+        "title": "Undo",
+        "body": "Undo as many steps as you like with the button or Ctrl/⌘+Z. A drag counts as one step."
+      },
+      {
+        "title": "Claim and steal maps",
+        "body": "Solve a new map and it is yours; solve someone else's faster than they did and you take it. The ranking counts the maps you own."
+      }
+    ],
+    "strategyTitle": "Key strategies",
+    "strategyIntro": "For the full illustrated guide, open the guide page from the \"New here?\" button above.",
+    "strategies": [
+      {
+        "tag": "Basic",
+        "title": "Sea around the 1s",
+        "body": "A 1 is an island on its own, so the cells beside it are all sea. Find the 1s first and surround them."
+      },
+      {
+        "tag": "Basic",
+        "title": "Between two islands",
+        "body": "A cell touching two numbered islands would join them as land, so it is sea. The cells between diagonal numbers are the classic case."
+      },
+      {
+        "tag": "Reach",
+        "title": "Unreachable cells",
+        "body": "A cell no number can reach is sea. Look for cells more than (number − 1) steps from every number."
+      },
+      {
+        "tag": "Sea",
+        "title": "Stop the 2×2",
+        "body": "Three stones in an L make the fourth cell island, since a stone there would complete a 2×2."
+      },
+      {
+        "tag": "Advanced",
+        "title": "Keep the sea connected",
+        "body": "If a trapped piece of sea has one way out, that cell is sea too: the sea must be one piece."
+      }
+    ],
+    "faqTitle": "FAQ",
+    "faq": [
+      {
+        "q": "What is Nurikabe?",
+        "a": "A shading logic puzzle made famous by Japanese puzzle magazines. Its name comes from a wall spirit that blocks travellers. On PUZZLTHINK you lay stones for the sea instead of shading cells."
+      },
+      {
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+      },
+      {
+        "q": "How are challenge records protected?",
+        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+      }
+    ],
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Nurikabe is the widely used name of a puzzle genre and is not linked to any company's game."
   },
   "StarBattleGuide": {
     "metaTitle": "Star Battle Online Free — Queens-Style Logic Puzzle",

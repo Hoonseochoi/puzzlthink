@@ -35,6 +35,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  nurikabe: {
+    name: { ko: '누리카베(섬 만들기)', en: 'Nurikabe' },
+    items: [
+      {
+        date: '12/11', icon: Sparkles,
+        ko: { title: '새 논리 퍼즐 누리카베(섬 만들기)가 열렸어요', desc: '숫자만큼 섬을 만들고 나머지를 한 덩어리 바둑알 바다로 채우는 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지, 6×6·8×8·10×10 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },
+        en: { title: 'New logic puzzle: Nurikabe', desc: 'Grow each number into its island and fill the rest with one connected sea of stones. New maps and map steals for the ranking, 6×6 · 8×8 · 10×10 practice, friend races and a solve replay are all open.' },
+      },
+    ],
+  },
   mystery_sign: {
     name: { ko: '미스터리 사인', en: 'Mystery Sign' },
     items: [

@@ -110,3 +110,26 @@ export function playBlockChime(kind: 'ding' | 'cheer') {
   const notes = kind === 'ding' ? [659, 880] : [523, 659, 784, 1047];
   notes.forEach((f, i) => tone(context, f, 0.22, 0.05, 'sine', i * 0.09));
 }
+
+// 누리카베 · 히토리 · 켄켄: the same soft "tok" and chimes as 블록쌓기, with their own mute switch (one for these puzzles).
+const LOGIC_MUTE_KEY = 'puzzlthink_logic_mute';
+export function logicSoundOn() { try { return localStorage.getItem(LOGIC_MUTE_KEY) !== '1'; } catch { return true; } }
+export function setLogicSound(on: boolean) { try { localStorage.setItem(LOGIC_MUTE_KEY, on ? '0' : '1'); } catch { /* Optional. */ } }
+/** A stone or mark lands (`step` raises the pitch a little; `off`: taken away, lower). */
+export function playLogicTok(step: number, off = false) {
+  if (!logicSoundOn()) return;
+  const context = getContext();
+  if (!context) return;
+  const steps = [0, 3, 5, 7, 10, 12];
+  const f = (off ? 262 : 330) * 2 ** (steps[Math.max(0, Math.min(steps.length - 1, step))] / 12);
+  tone(context, f, 0.09, 0.08, 'triangle');
+  tone(context, f * 2.01, 0.05, 0.02, 'sine');
+}
+/** A part done (ding) or the whole board solved (cheer). */
+export function playLogicChime(kind: 'ding' | 'cheer') {
+  if (!logicSoundOn()) return;
+  const context = getContext();
+  if (!context) return;
+  const notes = kind === 'ding' ? [659, 880] : [523, 659, 784, 1047];
+  notes.forEach((f, i) => tone(context, f, 0.22, 0.05, 'sine', i * 0.09));
+}

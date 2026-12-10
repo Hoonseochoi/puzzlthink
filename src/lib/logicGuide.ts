@@ -61,6 +61,16 @@ export const FIGURES: Record<string, Figure> = {
   linkEdge: { kind: 'link', rows: 3, cols: 4, ends: [[0, 0, 1], [0, 3, 1], [1, 1, 2], [2, 3, 2]], fresh: [[[0, 0, 0, 1], 1], [[0, 1, 0, 2], 1], [[0, 2, 0, 3], 1]] },
   linkCorner: { kind: 'link', rows: 3, cols: 4, ends: [[0, 1, 1], [2, 2, 1], [1, 0, 2], [2, 3, 2]], fresh: [[[1, 0, 2, 0], 2], [[2, 0, 2, 1], 2]] },
   linkFill: { kind: 'link', rows: 2, cols: 3, ends: [[0, 0, 1], [1, 0, 1]], fresh: [[[0, 0, 0, 1], 1], [[0, 1, 0, 2], 1], [[0, 2, 1, 2], 1], [[1, 2, 1, 1], 1], [[1, 1, 1, 0], 1]] },
+  // 누리카베
+  nuriIsland: { kind: 'nuri', rows: ['_###_', '#3..#', '_###_'], fresh: [[0, 1], [0, 2], [0, 3], [1, 0], [1, 4], [2, 1], [2, 2], [2, 3]] },
+  nuriBlock: { kind: 'nuri', rows: ['.___', '.##_', '.##_'], bad: [[1, 1], [1, 2], [2, 1], [2, 2]] },
+  nuriOne: { kind: 'nuri', rows: ['_#_', '#1#', '_#_'], fresh: [[0, 1], [1, 0], [1, 2], [2, 1]] },
+  nuriBetween: { kind: 'nuri', rows: ['2#__', '#3__', '____'], fresh: [[0, 1], [1, 0]] },
+  nuriFull: { kind: 'nuri', rows: ['_##_', '#2.#', '_##_'], fresh: [[0, 1], [0, 2], [1, 0], [1, 3], [2, 1], [2, 2]] },
+  nuriFar: { kind: 'nuri', rows: ['2_#_2'], fresh: [[0, 2]] },
+  nuriExit: { kind: 'nuri', rows: ['2.__', '#___', '____'], fresh: [[0, 1]] },
+  nuriSquare: { kind: 'nuri', rows: ['##_', '#._', '___'], fresh: [[1, 1]] },
+  nuriSeaExit: { kind: 'nuri', rows: ['#2__', '#___', '___#'], fresh: [[1, 0]] },
 };
 
 // ── Copy ──
@@ -805,6 +815,120 @@ const MAGIC_EN: GuideCopy = {
   ],
 };
 
+const NURI_KO: GuideCopy = {
+  metaTitle: '누리카베(섬 만들기) 공략 — 숫자 섬과 바다 규칙, 풀이 기술 총정리 | PUZZLTHINK',
+  metaDescription: '누리카베 처음이라면? 숫자마다 그 크기의 섬 하나, 바다는 한 덩어리, 2×2 돌 덩어리 금지. 1의 둘레, 두 섬 사이, 닿지 않는 칸, 나갈 길이 하나뿐인 섬 같은 실전 풀이 기술을 그림으로 정리했어요.',
+  keywords: ['누리카베', '섬 만들기', 'Nurikabe', '누리카베 공략', '누리카베 푸는 법', '섬 퍼즐', '니코리 퍼즐', '논리 퍼즐'],
+  back: '누리카베로 돌아가기', eyebrow: 'NURIKABE GUIDE', title: '누리카베(섬 만들기) 공략', lead: '섬은 숫자만큼, 바다는 한 덩어리로.',
+  intro: '누리카베는 숫자가 적힌 칸마다 그 숫자 크기의 섬을 만들고, 나머지 칸을 바둑알 바다로 채우는 퍼즐이에요. 잘 푸는 사람은 섬보다 바다를 먼저 봐요. 섬이 될 수 없는 칸을 돌로 채우다 보면 섬 모양이 저절로 드러나거든요. 아래 기술 일곱 개면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
+  tocTitle: '목차', rulesTitle: '기본 규칙',
+  rules: [
+    '숫자가 적힌 칸은 섬이에요. 숫자는 그 섬의 칸 수예요(숫자 칸 포함).',
+    '섬마다 숫자는 딱 하나. 서로 다른 섬은 가로·세로로 맞닿으면 안 돼요.',
+    '섬이 아닌 칸은 모두 바다(바둑알)예요. 바다는 가로·세로로 한 덩어리로 이어져야 해요.',
+    '바다 돌이 2×2로 뭉치면 안 돼요. 섬이 확실한 칸에는 점을 찍어 두세요.',
+  ],
+  principleTitle: '그림으로 보는 두 규칙',
+  principles: [
+    { title: '섬은 숫자만큼', body: '3이 적힌 섬은 숫자 칸까지 세 칸이에요. 다 차면 둘레를 모두 돌로 막아요. 금색이 섬을 닫는 돌이에요.' },
+    { title: '2×2 바다는 안 돼요', body: '바다 돌 네 개가 네모로 뭉치면 규칙 위반이라 돌이 찡그려요. 이 규칙 덕분에 큰 바다 한가운데에도 섬 칸이 생겨요.' },
+  ],
+  sections: [
+    { id: 'basic', title: '기본 기술', intro: '판을 처음 볼 때 바로 돌을 놓을 수 있는 곳이에요.', techs: [
+      { id: 'nuriOne', title: '1의 둘레', body: '1은 숫자 칸 하나가 섬 전부예요. 그래서 위·아래·왼쪽·오른쪽 네 칸은 모두 바다예요. 판에서 1부터 찾아 둘레를 돌로 채우세요.' },
+      { id: 'nuriBetween', title: '두 섬 사이 칸', body: '숫자가 있는 섬 두 개에 동시에 닿는 칸은 땅이 될 수 없어요. 땅이 되면 두 섬이 하나로 붙어 숫자가 둘인 섬이 되니까요. 대각선으로 놓인 두 숫자 사이의 두 칸이 대표적이에요.' },
+      { id: 'nuriFull', title: '다 찬 섬 닫기', body: '섬의 칸 수가 숫자와 같아지면 그 섬은 끝이에요. 둘레의 빈칸은 모두 돌. 섬을 하나 완성할 때마다 바로 닫아 두세요.' },
+    ] },
+    { id: 'reach', title: '닿는 거리 기술', intro: '숫자에서 몇 칸까지 뻗을 수 있는지 세는 기술이에요.', techs: [
+      { id: 'nuriFar', title: '어느 섬도 닿지 않는 칸', body: '숫자 2의 섬은 숫자 칸에서 한 칸까지만 뻗어요. 가운데 칸은 양쪽 2에서 두 칸씩 떨어져 있어 어느 섬도 닿지 못해요. 그런 칸은 바다예요.' },
+      { id: 'nuriExit', title: '나갈 길이 하나뿐인 섬', body: '아직 덜 찬 섬인데 뻗어 나갈 빈칸이 하나뿐이라면, 그 칸은 반드시 섬이에요. 구석의 숫자나 돌에 둘러싸인 섬에서 자주 나와요.' },
+    ] },
+    { id: 'sea', title: '바다 기술', intro: '바다의 두 규칙(한 덩어리, 2×2 금지)으로 칸을 정하는 기술이에요.', techs: [
+      { id: 'nuriSquare', title: '2×2 막기', body: '돌 세 개가 ㄱ자로 모여 있으면 남은 한 칸은 돌이 될 수 없어요. 돌이면 2×2가 되니까요. 그 칸은 섬(점)이에요. 이 칸은 어느 섬엔가 이어져야 하니 근처 숫자도 함께 보세요.' },
+      { id: 'nuriSeaExit', title: '바다 이어 주기', body: '바다 조각이 빠져나갈 빈칸이 하나뿐이라면 그 칸도 바다예요. 바다는 한 덩어리여야 하니, 갇힌 돌은 그 칸으로 다른 바다와 이어져야 해요.' },
+    ] },
+  ],
+  mistakesTitle: '자주 하는 실수',
+  mistakes: [
+    '숫자 칸을 빼고 세기 — 숫자는 숫자 칸까지 포함한 섬의 크기예요.',
+    '대각선을 붙은 것으로 보기 — 섬끼리, 바다끼리 이어짐은 가로·세로만 따져요. 대각선으로 닿은 두 섬은 괜찮아요.',
+    '숫자 없는 섬 만들기 — 점으로 둘러싸인 땅이 어느 숫자에도 이어지지 않으면 안 돼요.',
+    '바다 끊기 — 돌을 놓다 보면 바다 한 조각이 갇히기 쉬워요. 갇힌 조각의 출구를 먼저 확인하세요.',
+  ],
+  tipsTitle: '빠르게 푸는 꿀팁',
+  tips: [
+    '1부터 찾아 둘레를 돌로 채우세요. 가장 빠른 첫 수예요.',
+    '대각선으로 놓인 두 숫자 사이의 두 칸은 바로 돌이에요.',
+    '섬이 확실한 칸에는 점을 찍어 두세요. 탭 한 번 더 하면 점이 돼요. 드래그하면 같은 표시를 여러 칸에 한 번에 칠해요.',
+    '숫자가 초록 테두리로 웃으면 그 섬은 끝난 거예요. 둘레가 다 막혔는지 확인하세요.',
+    '막히면 "여기가 섬이라면?" 하고 한 칸만 가정해 보세요. 곧 바다가 끊기거나 2×2가 생기면 반대가 답이에요.',
+  ],
+  ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '연습 6×6으로 감을 잡고, 10×10 챌린지에서 새 맵을 차지해 보세요. 남의 맵을 그 사람보다 빨리 풀면 뺏을 수도 있어요.', ctaPlay: '누리카베 하러 가기',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '누리카베는 어떤 퍼즐인가요?', a: '일본의 퍼즐 잡지에서 알려진 칠하기 논리 퍼즐이에요. 이름은 길을 막는 벽 요괴에서 왔고, 우리말로는 "섬 만들기"라고 불러요. PUZZLTHINK에서는 칠하는 칸 대신 바둑알을 놓아 바다를 만들어요.' },
+    { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 맵은 정답이 하나뿐인지 컴퓨터로 확인하고, 사람이 쓰는 규칙만으로 끝까지 풀리는지도 확인한 뒤에 나와요.' },
+    { q: '챌린지 기록은 어떻게 매겨지나요?', a: '새로운 맵을 풀어 성공하면 그 맵의 주인이 돼요. 다른 사람이 내 기록보다 빨리 풀면 맵을 뺏겨요. 랭킹은 지금 가진 맵 개수로 정해져요.' },
+  ],
+};
+
+const NURI_EN: GuideCopy = {
+  metaTitle: 'Nurikabe Guide — Island and Sea Rules, Solving Techniques | PUZZLTHINK',
+  metaDescription: 'New to Nurikabe? One island per number, one connected sea, no 2×2 pools. Learn the real techniques with pictures: around the 1s, between two islands, unreachable cells, islands with one way out.',
+  keywords: ['Nurikabe', 'Nurikabe guide', 'how to solve Nurikabe', 'island puzzle', 'Nikoli puzzle', 'logic puzzle'],
+  back: 'Back to Nurikabe', eyebrow: 'NURIKABE GUIDE', title: 'Nurikabe Guide', lead: 'Islands as big as their numbers, one sea.',
+  intro: 'In Nurikabe every number grows an island of exactly that many cells, and every other cell is sea, laid with stones. Good solvers look at the sea first: fill the cells that can\'t be island and the islands appear by themselves. These seven techniques take you through a 10×10 challenge without a single guess.',
+  tocTitle: 'Contents', rulesTitle: 'The rules',
+  rules: [
+    'A numbered cell is part of an island. The number is the island\'s size, counting the numbered cell.',
+    'Each island holds exactly one number. Different islands may not touch side by side.',
+    'Every cell that isn\'t island is sea (a stone). The sea must be one piece, connected side by side.',
+    'No 2×2 block may be all sea. Mark cells you know are island with a dot.',
+  ],
+  principleTitle: 'The two rules in pictures',
+  principles: [
+    { title: 'Islands as big as their numbers', body: 'An island with a 3 has three cells, the 3 included. Once it is full, wall it in with stones. The gold cells are the stones that close it.' },
+    { title: 'No 2×2 sea', body: 'Four sea stones in a square break the rule, and they frown. This rule is why even a big sea has island cells inside it.' },
+  ],
+  sections: [
+    { id: 'basic', title: 'Basic techniques', intro: 'Places where you can lay stones the moment you see the board.', techs: [
+      { id: 'nuriOne', title: 'Around a 1', body: 'A 1 is an island of one cell, so the four cells beside it are sea. Find every 1 first and surround it with stones.' },
+      { id: 'nuriBetween', title: 'Between two islands', body: 'A cell touching two numbered islands can\'t be land: it would join them into one island with two numbers. The two cells between diagonal numbers are the classic case.' },
+      { id: 'nuriFull', title: 'Close a full island', body: 'When an island has as many cells as its number, it is done: every open cell around it is sea. Close each island the moment you finish it.' },
+    ] },
+    { id: 'reach', title: 'Reach techniques', intro: 'Count how far each number can spread.', techs: [
+      { id: 'nuriFar', title: 'A cell no island can reach', body: 'An island of 2 spreads at most one cell from its number. The middle cell is two steps from both 2s, so no island can reach it: it is sea.' },
+      { id: 'nuriExit', title: 'An island with one way out', body: 'If an island still needs cells and has only one open cell to grow into, that cell is island. Look at numbers in corners and islands hemmed in by stones.' },
+    ] },
+    { id: 'sea', title: 'Sea techniques', intro: 'Use the sea\'s two rules (one piece, no 2×2) to decide cells.', techs: [
+      { id: 'nuriSquare', title: 'Stop the 2×2', body: 'With three stones in an L, the fourth cell can\'t be a stone or it makes a 2×2. It is island (a dot), and it must join some island, so check the numbers nearby.' },
+      { id: 'nuriSeaExit', title: 'Keep the sea connected', body: 'If a piece of sea has only one open cell to escape through, that cell is sea too: the sea must be one piece, so the trapped stones have to connect through it.' },
+    ] },
+  ],
+  mistakesTitle: 'Common mistakes',
+  mistakes: [
+    'Not counting the numbered cell — the number is the island\'s size including itself.',
+    'Treating diagonals as touching — islands and sea connect only side by side. Two islands touching at a corner are fine.',
+    'Making an island with no number — land that doesn\'t reach any number is not allowed.',
+    'Cutting the sea — it\'s easy to trap a piece of sea. Check where each trapped piece can get out.',
+  ],
+  tipsTitle: 'Tips for speed',
+  tips: [
+    'Find the 1s first and surround them. It\'s the fastest opening.',
+    'The two cells between diagonal numbers are always sea.',
+    'Dot the cells you know are island: tap once more for a dot. Drag to paint the same mark across cells.',
+    'A number with a green ring is a finished island. Check that its border is all stone.',
+    'When stuck, ask "what if this cell were island?" for a single cell. If the sea is cut or a 2×2 appears, the answer is the other way.',
+  ],
+  ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a 6×6 practice board, then claim new maps in the 10×10 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play Nurikabe',
+  faqTitle: 'FAQ',
+  faq: [
+    { q: 'What is Nurikabe?', a: 'A shading logic puzzle made famous by Japanese puzzle magazines. The name comes from a wall spirit that blocks travellers\' way. On PUZZLTHINK you lay stones for the sea instead of shading cells.' },
+    { q: 'Will I ever have to guess?', a: 'No. Every map is checked by computer to have one answer, and to be solvable to the end with the rules a person uses.' },
+    { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
+  ],
+};
+
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
 export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
@@ -815,4 +939,5 @@ export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> =
   onestroke: { ko: PATH_KO, en: PATH_EN },
   colorlink: { ko: LINK_KO, en: LINK_EN },
   magicswap: { ko: MAGIC_KO, en: MAGIC_EN },
+  nurikabe: { ko: NURI_KO, en: NURI_EN },
 };
