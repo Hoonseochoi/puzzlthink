@@ -19,6 +19,7 @@ import NonogramBoard, { type NonoTool } from './NonogramBoard';
 import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
+import KenKenBoard from './KenKenBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
@@ -160,6 +161,8 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                 ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'hitori'
                 ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+              : board.kind === 'kenken'
+                ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'starbattle'
                 ? <StarBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
                 : board.kind === 'binairo'

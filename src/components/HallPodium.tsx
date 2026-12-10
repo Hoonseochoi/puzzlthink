@@ -26,6 +26,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'starbattle', boards: ['starbattle'], kind: 'maps' },
   { game: 'nurikabe', boards: ['nurikabe'], kind: 'maps' },
   { game: 'hitori', boards: ['hitori'], kind: 'maps' },
+  { game: 'kenken', boards: ['kenken'], kind: 'maps' },
   { game: 'masyu', boards: ['masyu'], kind: 'maps' },
   { game: 'nonogram', boards: ['nonogram'], kind: 'maps' },
   { game: 'gyulhap', boards: ['gyulhap10'], kind: 'score' },

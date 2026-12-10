@@ -80,6 +80,14 @@ export const FIGURES: Record<string, Figure> = {
   hitoriBeside: { kind: 'hitori', nums: ['121', '242', '131'], marks: ['.o.', 'o#o', '.o.'], fresh: [[0, 1], [1, 0], [1, 2], [2, 1]] },
   hitoriTwin: { kind: 'hitori', nums: ['4124'], marks: ['o..#'], fresh: [[0, 3]] },
   hitoriCut: { kind: 'hitori', nums: ['232', '313', '121'], marks: ['.o.', '#..', '...'], fresh: [[0, 1]] },
+  // 켄켄
+  kenLatin: { kind: 'ken', rows: 1, cols: 4, cages: [{ cells: [[0, 0], [0, 1]], label: '6+' }, { cells: [[0, 2], [0, 3]], label: '2−' }], values: ['2413'] },
+  kenCage: { kind: 'ken', rows: 2, cols: 2, cages: [{ cells: [[0, 0], [0, 1], [1, 0], [1, 1]], label: '24×' }], values: ['23', '41'], fresh: [[0, 0], [0, 1], [1, 0], [1, 1]] },
+  kenOne: { kind: 'ken', rows: 1, cols: 3, cages: [{ cells: [[0, 0]], label: '3' }, { cells: [[0, 1], [0, 2]], label: '1−' }], values: ['3..'], fresh: [[0, 0]] },
+  kenBig: { kind: 'ken', rows: 1, cols: 2, cages: [{ cells: [[0, 0], [0, 1]], label: '3−' }], notes: [[0, 0, '14'], [0, 1, '14']], fresh: [[0, 0], [0, 1]] },
+  kenProduct: { kind: 'ken', rows: 2, cols: 2, cages: [{ cells: [[0, 0], [0, 1], [1, 0]], label: '24×' }, { cells: [[1, 1]], label: '1' }], values: ['..', '.1'], notes: [[0, 0, '234'], [0, 1, '234'], [1, 0, '234']], fresh: [[0, 0], [0, 1], [1, 0]] },
+  kenLine: { kind: 'ken', rows: 2, cols: 4, cages: [{ cells: [[0, 0], [0, 1], [0, 2]], label: '7+' }, { cells: [[0, 3], [1, 3]], label: '1−' }, { cells: [[1, 0], [1, 1], [1, 2]], label: '8+' }], values: ['...3', '....'], fresh: [[0, 3]] },
+  kenHidden: { kind: 'ken', rows: 2, cols: 4, cages: [{ cells: [[0, 0], [0, 1]], label: '3+' }, { cells: [[0, 2], [1, 2]], label: '2÷' }, { cells: [[0, 3], [1, 3]], label: '1−' }, { cells: [[1, 0], [1, 1]], label: '7+' }], values: ['..43', '....'], notes: [[0, 0, '12'], [0, 1, '12']], fresh: [[0, 2]] },
 };
 
 // ── Copy ──
@@ -1048,6 +1056,110 @@ const HITORI_EN: GuideCopy = {
   ],
 };
 
+const KEN_KO: GuideCopy = {
+  metaTitle: '켄켄 공략 — 케이지 계산과 줄 규칙, 풀이 기술 총정리 | PUZZLTHINK',
+  metaDescription: '켄켄 처음이라면? 줄마다 1부터 N까지 한 번씩, 케이지는 적힌 덧셈·뺄셈·곱셈·나눗셈을 맞춰요. 칸 하나 케이지, 큰 차와 몫, 곱 쪼개기, 줄의 합, 한 자리뿐인 숫자 같은 실전 기술을 그림으로 정리했어요.',
+  keywords: ['켄켄', 'KenKen', '켄켄 공략', '켄켄 푸는 법', '계산 퍼즐', '숫자 퍼즐', '스도쿠 비슷한 퍼즐', '논리 퍼즐'],
+  back: '켄켄으로 돌아가기', eyebrow: 'KENKEN GUIDE', title: '켄켄 공략', lead: '줄은 스도쿠처럼, 케이지는 계산으로.',
+  intro: '켄켄은 가로·세로 줄마다 1부터 N까지 한 번씩 넣으면서, 굵은 선으로 묶인 칸(케이지)의 숫자가 적힌 계산을 맞추게 하는 퍼즐이에요. 스도쿠처럼 줄 규칙을 쓰지만, 처음 실마리는 케이지의 계산에서 나와요. 케이지마다 가능한 조합을 떠올려 후보를 메모하면 판이 차례로 풀려요. 아래 기술 다섯 개면 6×6 챌린지도 풀 수 있어요.',
+  tocTitle: '목차', rulesTitle: '기본 규칙',
+  rules: [
+    '가로줄과 세로줄마다 1부터 N까지의 숫자가 한 번씩 들어가요(N은 판의 크기).',
+    '굵은 선으로 묶인 칸이 케이지예요. 케이지의 숫자는 왼쪽 위에 적힌 계산을 맞춰야 해요.',
+    '+는 합, ×는 곱이에요. −와 ÷는 두 칸짜리 케이지에만 있고, 큰 수에서 작은 수를 빼거나 나눠요.',
+    '칸 하나짜리 케이지는 적힌 숫자가 곧 답이에요. 케이지 안에서도 같은 줄이면 같은 숫자가 겹칠 수 없어요.',
+  ],
+  principleTitle: '그림으로 보는 두 규칙',
+  principles: [
+    { title: '줄마다 한 번씩', body: '4×4라면 줄마다 1, 2, 3, 4가 한 번씩 들어가요. 이 줄의 6+(2+4)와 2−(3−1)도 모두 맞아요.' },
+    { title: '케이지는 계산으로', body: '24× 케이지의 네 숫자를 곱하면 24예요. 2×3×4×1 = 24. 같은 줄의 숫자는 겹치지 않아요.' },
+  ],
+  sections: [
+    { id: 'basic', title: '기본 기술', intro: '판을 처음 볼 때 바로 쓸 수 있는 기술이에요.', techs: [
+      { id: 'kenOne', title: '칸 하나짜리 케이지', body: '케이지가 칸 하나뿐이면 적힌 숫자가 그대로 답이에요. 가장 먼저 채우세요.' },
+      { id: 'kenBig', title: '큰 차와 몫', body: '4×4에서 3−는 1과 4뿐이에요(4−1). 차나 몫이 클수록 조합이 적어요. 6×6의 5−는 1과 6, 6÷는 1과 6이에요.' },
+      { id: 'kenProduct', title: '곱 쪼개기', body: '곱은 소인수로 쪼개 보세요. 4×4에서 칸 세 개의 24×는 2, 3, 4의 곱뿐이에요. 후보가 줄면 같은 줄의 다른 칸도 정해져요.' },
+    ] },
+    { id: 'line', title: '줄 기술', intro: '줄마다 1부터 N까지 한 번씩이라는 규칙을 계산에 써요.', techs: [
+      { id: 'kenLine', title: '줄의 합', body: '4×4의 한 줄 합은 1+2+3+4 = 10이에요. 같은 줄의 세 칸이 7+ 케이지라면 남은 한 칸은 10−7 = 3이에요. 6×6의 줄 합은 21이에요.' },
+      { id: 'kenHidden', title: '한 자리뿐인 숫자', body: '줄에서 어떤 숫자가 들어갈 수 있는 칸이 하나뿐이면 그 칸이 답이에요. 앞의 두 칸이 1, 2 중 하나씩이라면 4는 남은 칸에만 들어가요.' },
+    ] },
+  ],
+  mistakesTitle: '자주 하는 실수',
+  mistakes: [
+    '케이지 안에서 숫자 겹치기 금지로 생각하기 — 같은 줄이 아니라면 케이지 안에서도 같은 숫자가 나올 수 있어요(ㄱ자 케이지의 양 끝처럼).',
+    '−와 ÷의 순서 — 항상 큰 수에서 작은 수예요. 칸의 위치와는 상관없어요.',
+    '판 크기 잊기 — 5×5에는 6이 없어요. 조합을 셀 때 1부터 N까지만 써요.',
+    '메모 없이 머리로만 — 후보를 메모해 두면 줄 규칙과 케이지를 함께 보기 쉬워요.',
+  ],
+  tipsTitle: '빠르게 푸는 꿀팁',
+  tips: [
+    '칸을 누른 뒤 아래 숫자판이나 키보드 숫자로 넣어요. 화살표로 칸을 옮기고, Backspace로 지워요.',
+    '메모 버튼(키보드 M)을 켜면 숫자가 작은 후보로 적혀요. 메모는 기록에 남지 않아요.',
+    '케이지가 계산을 맞추면 숫자 돌이 노란 테두리로 웃어요. 틀리거나 줄에서 겹치면 찡그려요.',
+    '막히면 후보가 둘뿐인 칸에서 "이 수라면?" 하고 한 번만 가정해 보세요. 곧 어긋나면 반대가 답이에요.',
+  ],
+  ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '연습 4×4로 감을 잡고, 6×6 챌린지에서 새 맵을 차지해 보세요. 남의 맵을 그 사람보다 빨리 풀면 뺏을 수도 있어요.', ctaPlay: '켄켄 하러 가기',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '켄켄은 어떤 퍼즐인가요?', a: '일본의 수학 교사가 만든 계산 퍼즐로 알려져 있어요. 스도쿠처럼 줄마다 숫자를 한 번씩 넣고, 케이지마다 사칙연산을 맞춰요. PUZZLTHINK에서는 숫자를 바둑알 캐릭터에 담았어요.' },
+    { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 맵은 정답이 하나뿐인지 컴퓨터로 확인하고, 사람이 쓰는 규칙만으로 끝까지 풀리는지도 확인한 뒤에 나와요.' },
+    { q: '챌린지 기록은 어떻게 매겨지나요?', a: '새로운 맵을 풀어 성공하면 그 맵의 주인이 돼요. 다른 사람이 내 기록보다 빨리 풀면 맵을 뺏겨요. 랭킹은 지금 가진 맵 개수로 정해져요.' },
+  ],
+};
+
+const KEN_EN: GuideCopy = {
+  metaTitle: 'KenKen Guide — Cage Arithmetic and Line Rules, Solving Techniques | PUZZLTHINK',
+  metaDescription: 'New to KenKen? Every number once per row and column, and every cage makes its sum, difference, product or quotient. Learn the real techniques with pictures: one-cell cages, big differences, splitting products, line sums and hidden singles.',
+  keywords: ['KenKen', 'KenKen guide', 'how to solve KenKen', 'math puzzle', 'arithmetic puzzle', 'logic puzzle'],
+  back: 'Back to KenKen', eyebrow: 'KENKEN GUIDE', title: 'KenKen Guide', lead: 'Lines like sudoku, cages by arithmetic.',
+  intro: 'In KenKen every row and column holds the numbers 1 to N once, and the cells in each cage (the thick outlines) make the target in its corner. The line rule is sudoku\'s, but the first clues come from the arithmetic: think of the fillings each cage allows, note the candidates, and the board unravels. These five techniques take you through a 6×6 challenge.',
+  tocTitle: 'Contents', rulesTitle: 'The rules',
+  rules: [
+    'Every row and every column holds each number from 1 to N once (N is the board size).',
+    'A cage is a group of cells in a thick outline. Its numbers must make the target in its top-left corner.',
+    '+ is a sum, × a product. − and ÷ appear only in two-cell cages: the larger number minus or divided by the smaller.',
+    'A one-cell cage is simply its number. Inside a cage, numbers may repeat only if they are not in the same line.',
+  ],
+  principleTitle: 'The two rules in pictures',
+  principles: [
+    { title: 'Once per line', body: 'On a 4×4 board each line holds 1, 2, 3 and 4 once. This line\'s 6+ (2 + 4) and 2− (3 − 1) both hold too.' },
+    { title: 'Cages by arithmetic', body: 'The four numbers of the 24× cage multiply to 24: 2 × 3 × 4 × 1. No number repeats in a line.' },
+  ],
+  sections: [
+    { id: 'basic', title: 'Basic techniques', intro: 'What you can use the moment you see the board.', techs: [
+      { id: 'kenOne', title: 'One-cell cages', body: 'A cage of one cell is its own target. Fill these first.' },
+      { id: 'kenBig', title: 'Big differences and quotients', body: 'On a 4×4 board, 3− can only be 1 and 4. The bigger the difference or quotient, the fewer the fillings: on 6×6, 5− and 6÷ are both 1 and 6.' },
+      { id: 'kenProduct', title: 'Split the product', body: 'Break a product into primes. On a 4×4 board a three-cell 24× can only be 2, 3 and 4. Fewer candidates decide the rest of the line too.' },
+    ] },
+    { id: 'line', title: 'Line techniques', intro: 'Use "each number once per line" in your arithmetic.', techs: [
+      { id: 'kenLine', title: 'The line sum', body: 'A 4×4 line adds up to 1 + 2 + 3 + 4 = 10. If three cells of a line form a 7+ cage, the fourth is 10 − 7 = 3. A 6×6 line adds up to 21.' },
+      { id: 'kenHidden', title: 'A number with one place', body: 'If a number fits in only one cell of a line, it goes there. With the first two cells holding 1 and 2 between them, the 4 has only one place left.' },
+    ] },
+  ],
+  mistakesTitle: 'Common mistakes',
+  mistakes: [
+    'Thinking a cage can\'t repeat a number — it can, as long as the two cells are not in the same line (like the ends of an L).',
+    'Order in − and ÷ — always the larger number first, wherever the cells are.',
+    'Forgetting the board size — a 5×5 board has no 6. Count fillings from 1 to N only.',
+    'Keeping it all in your head — notes make it easy to see a cage and its lines together.',
+  ],
+  tipsTitle: 'Tips for speed',
+  tips: [
+    'Tap a cell, then a number on the pad or your keyboard. Arrows move between cells; Backspace clears.',
+    'Turn on notes (or press M) to write small candidates. Notes are not part of your record.',
+    'A cage that makes its target smiles with a lemon ring. A wrong cage or a repeat in a line frowns.',
+    'When stuck, take a cell with two candidates and ask "what if it were this one?" once. If it breaks soon, it is the other.',
+  ],
+  ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a 4×4 practice board, then claim new maps in the 6×6 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play KenKen',
+  faqTitle: 'FAQ',
+  faq: [
+    { q: 'What is KenKen?', a: 'An arithmetic logic puzzle created by a Japanese math teacher. Like sudoku, each line holds every number once; on top of that, each cage makes its target with +, −, × or ÷. On PUZZLTHINK the numbers sit on stone characters.' },
+    { q: 'Will I ever have to guess?', a: 'No. Every map is checked by computer to have one answer, and to be solvable to the end with the rules a person uses.' },
+    { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
+  ],
+};
+
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
 export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
@@ -1060,4 +1172,5 @@ export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> =
   magicswap: { ko: MAGIC_KO, en: MAGIC_EN },
   nurikabe: { ko: NURI_KO, en: NURI_EN },
   hitori: { ko: HITORI_KO, en: HITORI_EN },
+  kenken: { ko: KEN_KO, en: KEN_EN },
 };

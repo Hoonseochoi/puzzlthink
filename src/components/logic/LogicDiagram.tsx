@@ -29,7 +29,12 @@ export type NuriFigure = { kind: 'nuri'; rows: string[]; fresh?: [number, number
  * `fresh` = cells this step decides (gold), `bad` = cells that break a rule (red ring), `dup` = numbers still repeated.
  */
 export type HitoriFigure = { kind: 'hitori'; nums: string[]; marks: string[]; fresh?: [number, number][]; bad?: [number, number][]; dup?: [number, number][] };
-export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure;
+/**
+ * 켄켄: `cages` with their cells and label (the first cell gets the label); `values` rows of digits or '.' (empty);
+ * `notes` small candidates [r, c, digits]; `fresh` = cells this step decides (gold), `bad` = cells that break a rule.
+ */
+export type KenFigure = { kind: 'ken'; rows: number; cols: number; cages: { cells: [number, number][]; label: string }[]; values?: string[]; notes?: [number, number, string][]; fresh?: [number, number][]; bad?: [number, number][] };
+export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure | KenFigure;
 
 const cross = (s: Seg, color: string, key: string) => {
   const cx = (s[1] + s[3]) / 2 + 0.5, cy = (s[0] + s[2]) / 2 + 0.5, d = 0.09;
@@ -89,6 +94,44 @@ function HitoriDiagram({ fig, label, id }: { fig: HitoriFigure; label: string; i
             )}
           </g>
         );
+      }))}
+    </svg>
+  );
+}
+
+function KenDiagram({ fig, label, id }: { fig: KenFigure; label: string; id: string }) {
+  const { rows, cols } = fig, prefix = `lgk-${id}`;
+  const set = (list?: [number, number][]) => new Set((list ?? []).map(([r, c]) => `${r}-${c}`));
+  const fresh = set(fig.fresh), bad = set(fig.bad);
+  const of = new Map<string, number>();
+  fig.cages.forEach((cage, k) => cage.cells.forEach(([r, c]) => of.set(`${r}-${c}`, k)));
+  const walls: [number, number, number, number][] = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (c < cols - 1 && of.get(`${r}-${c}`) !== of.get(`${r}-${c + 1}`)) walls.push([c + 1, r, c + 1, r + 1]);
+    if (r < rows - 1 && of.get(`${r}-${c}`) !== of.get(`${r + 1}-${c}`)) walls.push([c, r + 1, c + 1, r + 1]);
+  }
+  return (
+    <svg viewBox={`-0.06 -0.06 ${cols + 0.12} ${rows + 0.12}`} role="img" aria-label={label} className="block w-full rounded-[12px]" style={{ background: '#14130c' }}>
+      <StoneDefs prefix={prefix} />
+      {Array.from({ length: rows * cols }, (_, i) => {
+        const r = Math.floor(i / cols), c = i % cols, k = `${r}-${c}`;
+        return <rect key={`c${k}`} x={c} y={r} width={1} height={1} fill={fresh.has(k) ? '#4d4719' : (r + c) % 2 ? '#26241a' : '#2a2819'} />;
+      })}
+      <g stroke="#d9cd62" strokeWidth={0.06} strokeLinecap="round" opacity={0.85}>
+        {walls.map(([x1, y1, x2, y2], k) => <line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+      </g>
+      <rect x={0} y={0} width={cols} height={rows} fill="none" stroke="#d9cd62" strokeWidth={0.1} opacity={0.9} />
+      {fig.cages.map((cage, k) => {
+        const [r, c] = cage.cells.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1])[0];
+        return <text key={`l${k}`} x={c + 0.07} y={r + 0.26} fontSize={0.22} fontWeight={900} fill="#f2e14a" fontFamily="ui-rounded, system-ui, sans-serif">{cage.label}</text>;
+      })}
+      {(fig.notes ?? []).flatMap(([r, c, digits]) => [...digits].map((d, j) => (
+        <text key={`n${r}-${c}-${d}`} x={c + 0.27 + (j % 3) * 0.23} y={r + 0.5 + Math.floor(j / 3) * 0.22} textAnchor="middle" fontSize={0.18} fontWeight={800} fill="rgba(255,255,255,.6)" fontFamily="ui-rounded, system-ui, sans-serif">{d}</text>
+      )))}
+      {(fig.values ?? []).flatMap((line, r) => [...line].map((ch, c) => {
+        if (!/[1-9]/.test(ch)) return null;
+        const k = `${r}-${c}`;
+        return <NumberStone key={`v${k}`} prefix={prefix} cx={c + 0.5} cy={r + 0.58} r={0.31} value={Number(ch)} ring="#f2e14a" ink="#2a2400" mood={bad.has(k) ? 'worried' : fresh.has(k) ? 'happy' : 'idle'} />;
       }))}
     </svg>
   );
@@ -176,6 +219,7 @@ export default function LogicDiagram({ fig, label, id }: { fig: Figure; label: s
   if (fig.kind === 'bin') return <BinDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nuri') return <NuriDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'hitori') return <HitoriDiagram fig={fig} label={label} id={id} />;
+  if (fig.kind === 'ken') return <KenDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'path') return <PathDiagram fig={fig} label={label} />;
   if (fig.kind === 'link') return <LinkDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nono') {

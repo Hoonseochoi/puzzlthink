@@ -9,7 +9,7 @@ export type HardClearDetail = { game: GameId; id?: string; no?: number; delayMs:
 /** tier 'hell' = 매우 어려움 certificate (its own numbering, id starts with 'h'). */
 export type Cert = { game: GameId; clear_no: number; nickname: string; cleared_at: string; total: number; tier: 'hard' | 'hell' };
 
-type Href = '/mystery-sign' | '/choice-holdem' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/three-story-omok' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/nurikabe' | '/hitori' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
+type Href = '/mystery-sign' | '/choice-holdem' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/three-story-omok' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/nurikabe' | '/hitori' | '/kenken' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
 export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; color: string }> = {
   hidden_word_liar: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar', href: '/hidden-word-liar', color: '#a98bff' },
   proposition_go: { ko: '명제 바둑', en: 'Proposition Go', href: '/proposition-go', color: '#9b7bff' },
@@ -39,6 +39,7 @@ export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; co
   starbattle: { ko: '스타배틀', en: 'Star Battle', href: '/star-battle', color: '#ffc23d' },
   nurikabe: { ko: '누리카베', en: 'Nurikabe', href: '/nurikabe', color: '#8fe05a' },
   hitori: { ko: '히토리', en: 'Hitori', href: '/hitori', color: '#d977ff' },
+  kenken: { ko: '켄켄', en: 'KenKen', href: '/kenken', color: '#f2e14a' },
   masyu: { ko: '마슈', en: 'Masyu', href: '/masyu', color: '#ff4d5e' },
   nonogram: { ko: '노노그램', en: 'Nonogram', href: '/nonogram', color: '#3fcf6a' },
   two_sided_poker: { ko: '양면포커', en: 'Two-Sided Poker', href: '/two-sided-poker', color: '#9b87ff' },

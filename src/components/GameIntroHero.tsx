@@ -15,7 +15,7 @@ import { isOriginal } from '@/lib/gameCatalog';
 import { OriginalMark } from '@/components/propositionGo/PropParts';
 
 /** Games with a solve replay: a "플레이 영상으로 배우기" button sits beside the guide button. */
-const REPLAY: Partial<Record<GameId, ReplayGame>> = { magicswap: 'magicswap', blockstack: 'blockstack', slitherlink: 'slitherlink', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', masyu: 'masyu', nonogram: 'nonogram' };
+const REPLAY: Partial<Record<GameId, ReplayGame>> = { magicswap: 'magicswap', blockstack: 'blockstack', slitherlink: 'slitherlink', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', masyu: 'masyu', nonogram: 'nonogram' };
 
 /** Top of a game's entry screen: name, tagline, ranking, key facts and update notes, then the core rules. */
 export default async function GameIntroHero({ locale, id, tone = 'dark', Title = 'h2' }: {

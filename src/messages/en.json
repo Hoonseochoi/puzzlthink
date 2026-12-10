@@ -124,6 +124,7 @@
     "colorlink": "Color Link",
     "onestroke": "One Stroke",
     "binairo": "Binairo",
+    "kenken": "KenKen",
     "hitori": "Hitori",
     "nurikabe": "Nurikabe",
     "starbattle": "Star Battle",
@@ -422,9 +423,11 @@
     "onestrokeMeta": "Challenge · steal maps · 2–4 friends",
     "binairoDescription": "Fill the board with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
+    "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic, one answer per board. Claim new maps, steal others'.",
     "hitoriDescription": "Cover repeated numbers with stones until each number is left once per row and column. Stones never touch, and the rest stays in one piece. One answer per board. Claim new maps, steal others'.",
     "nurikabeDescription": "Grow every number into an island of that size; the rest is a sea of stones, all in one piece, never a 2×2 block. One answer per board. Claim new maps, steal others'.",
     "starbattleDescription": "One stone per row, column and region, and no two may touch. A 1–5 minute placement puzzle you can't stop at one. Claim new maps, steal others'.",
+    "kenkenMeta": "Challenge · steal maps · 2–4 friends",
     "hitoriMeta": "Challenge · steal maps · 2–4 friends",
     "nurikabeMeta": "Challenge · steal maps · 2–4 friends",
     "starbattleMeta": "Challenge · steal maps · 2–4 friends",
@@ -1793,6 +1796,7 @@
     "chColorlink": "Color Link board collection",
     "chOnestroke": "One Stroke board collection",
     "chBinairo": "Binairo board collection",
+    "chKenken": "KenKen board collection",
     "chHitori": "Hitori board collection",
     "chNurikabe": "Nurikabe board collection",
     "chStarbattle": "Star Battle board collection",
@@ -2453,6 +2457,21 @@
         ],
         "origin": "The black-and-white placement puzzle known as Binairo or Takuzu, drawn with PUZZLTHINK's stone characters. Every board is checked to be solvable by logic alone."
       },
+      "kenken": {
+        "tagline": "Put 1 to N once in every row and column, and make each cage's target (+ − × ÷) in its corner. Tap a cell, enter a number, keep candidates as notes. 2–10 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "players": "1 player or 2–4 friends",
+        "pace": "2–10 min a board",
+        "level": "4×4 · 5×5 · 6×6 (random boards with one answer)",
+        "solo": "New map (ranked) · steal a map · practice by size",
+        "friend": "2–4 race on the same board · first to finish wins",
+        "ai": "New map (ranked) · steal a map · practice by size",
+        "rules": [
+          "Put each number from 1 to N once in every row and every column.",
+          "The numbers in each thick-outlined cage must make its target with its operation (+ sum, × product, − difference, ÷ quotient).",
+          "− and ÷ appear only in two-cell cages; a one-cell cage is simply its number."
+        ],
+        "origin": "KenKen, the arithmetic puzzle created by a Japanese math teacher, drawn here with PUZZLTHINK's stone characters. Every board is checked by computer to have exactly one answer, reachable by logic alone."
+      },
       "hitori": {
         "tagline": "A board full of numbers: cover the repeats with stones so each row and column shows every number at most once. Stones never touch side by side, and the uncovered cells stay in one piece. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "players": "1 player or 2–4 friends",
@@ -2800,6 +2819,7 @@
     "colorlinkPractice": "Practice (5×5 · 6×6 · 7×7)",
     "onestrokePractice": "Practice (5×5 · 6×6 · 7×7)",
     "binairoPractice": "Practice (6×6 · 8×8 · 10×10)",
+    "kenkenPractice": "Practice (4×4 · 5×5 · 6×6)",
     "hitoriPractice": "Practice (6×6 · 8×8 · 10×10)",
     "nurikabePractice": "Practice (6×6 · 8×8 · 10×10)",
     "starbattlePractice": "Practice (6×6 · 8×8 · 10×10)",
@@ -7283,6 +7303,7 @@
     "help_colorlink": "Drag from a stone, cell to cell, to draw its colour (starting on a line erases). Tap between two cells: line → ✕ → empty. Covered cells get a light tint.",
     "help_onestroke": "Drag from cell to cell to draw (starting on a line erases). Tap between two cells: line → ✕ → empty. Only the run unbroken from 1 is drawn bright.",
     "help_binairo": "Tap a cell: black → white → empty. Stones with a blue dot were there from the start. A worried stone is part of three in a row or an over-full line.",
+    "help_kenken": "Tap a cell, then a number on the pad (or your keyboard). Arrows move, Backspace clears, notes (M) keep candidates. A cage that makes its target smiles in lemon; a wrong cage or a repeat in a line frowns.",
     "help_hitori": "Tap a cell: stone (cover) → ring (keep) → empty. Drag to paint the same mark across cells. An orchid bar marks a number that still repeats in a line; a frowning stone touches another stone or cuts the board apart.",
     "help_nurikabe": "Tap a cell: stone (sea) → dot (island) → empty. Drag to paint the same mark across cells. A number smiles in green when its island is done, and frowns when the island is too big or joins another number.",
     "help_starbattle": "Tap a cell: ✕ → stone → empty. Drag to lay ✕ marks. A worried stone shares a row, column or region, or touches another stone.",
@@ -7330,6 +7351,13 @@
       "Every row and column is half black, half white.",
       "= means same colour, × means different.",
       "Start beside pairs and between stones one cell apart.",
+      "One answer only: place what is certain."
+    ],
+    "rules_kenken": [
+      "Each number from 1 to N once per line.",
+      "Cages make their target (+ sum, × product, − difference, ÷ quotient).",
+      "− and ÷ are two-cell cages, larger number first.",
+      "Start with one-cell cages and big differences (like 3− on 4×4).",
       "One answer only: place what is certain."
     ],
     "rules_hitori": [
@@ -7407,6 +7435,8 @@
     "vs_partN": "Board {n} of {total}",
     "vs_partDone": "Board {n} done! On to {next}",
     "vs_glassTip": "Glass cubes do not show in the views, but they take up space",
+    "kenkenErase": "Erase",
+    "kenkenMemo": "Notes",
     "vs_soundOn": "Sound on",
     "vs_soundOff": "Sound off",
     "bs_modeBase": "Base",
@@ -7659,6 +7689,98 @@
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
+  },
+  "KenKenGuide": {
+    "metaTitle": "KenKen Online Free — Arithmetic Number Puzzle | Steal-the-Map Ranking",
+    "metaDescription": "Every number once per row and column, and every cage makes its sum, difference, product or quotient. Random 4×4 · 5×5 · 6×6 boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free.",
+    "keywords": [
+      "KenKen",
+      "KenKen puzzle",
+      "Calcudoku",
+      "math puzzle",
+      "arithmetic puzzle",
+      "logic puzzle online",
+      "brain game"
+    ],
+    "alternateNames": [
+      "KenKen",
+      "Calcudoku",
+      "MathDoku"
+    ],
+    "eyebrow": "KENKEN GUIDE",
+    "title": "KenKen — lines like sudoku, cages by arithmetic",
+    "intro": "KenKen is a logic puzzle where every row and column holds the numbers 1 to N once, and the numbers in each cage make the target in its corner. On PUZZLTHINK the numbers sit on stone characters that smile when their cage holds and frown when it doesn't. Two rules, and every cage's possible fillings move the board forward. Every board is checked to have exactly one answer.",
+    "rulesTitle": "Rules",
+    "rules": [
+      "Every row and column holds each number from 1 to N once (N is the board size).",
+      "Cells in a thick outline form a cage; its numbers make the target in the corner with the operation shown.",
+      "− and ÷ appear only in two-cell cages: the larger number minus or divided by the smaller.",
+      "A one-cell cage is simply its number."
+    ],
+    "specialTitle": "Controls and markers",
+    "special": [
+      {
+        "title": "Pick a cell, enter a number",
+        "body": "Tap a cell to select it (lemon outline). Enter a number with the pad or your keyboard, move with the arrows, and clear with Backspace or the erase button."
+      },
+      {
+        "title": "Notes",
+        "body": "Turn on notes (or press M) to write small candidates in a cell. Notes stay on this screen only and are not part of your record."
+      },
+      {
+        "title": "Smiling and worried stones",
+        "body": "When a cage is full and makes its target, its number stones smile with a lemon ring. A wrong cage or a number repeated in a line frowns with a red ring."
+      },
+      {
+        "title": "Claim and steal maps",
+        "body": "Solve a new map and it is yours; solve someone else's faster than they did and you take it. The ranking counts the maps you own."
+      }
+    ],
+    "strategyTitle": "Key strategies",
+    "strategyIntro": "For the full illustrated guide, open the guide page from the \"New here?\" button above.",
+    "strategies": [
+      {
+        "tag": "Basic",
+        "title": "One-cell cages",
+        "body": "Its target is its number. Fill these first."
+      },
+      {
+        "tag": "Basic",
+        "title": "Big differences and quotients",
+        "body": "3− on 4×4 is only 1 and 4; 5− on 6×6 only 1 and 6. The bigger the gap, the fewer the fillings."
+      },
+      {
+        "tag": "Arithmetic",
+        "title": "Split the product",
+        "body": "Break products into primes: a three-cell 24× on 4×4 is only 2, 3 and 4."
+      },
+      {
+        "tag": "Lines",
+        "title": "The line sum",
+        "body": "A line adds up to 10 on 4×4, 15 on 5×5 and 21 on 6×6. Once the rest of a line is known, the last cell follows."
+      },
+      {
+        "tag": "Advanced",
+        "title": "What if, between two",
+        "body": "Try one candidate of a two-candidate cell; if it breaks soon, the other one is right."
+      }
+    ],
+    "faqTitle": "FAQ",
+    "faq": [
+      {
+        "q": "What is KenKen?",
+        "a": "An arithmetic logic puzzle created by a Japanese math teacher. Like sudoku, each line holds every number once; each cage makes its target with +, −, × or ÷. It is also known as Calcudoku."
+      },
+      {
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+      },
+      {
+        "q": "How are challenge records protected?",
+        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+      }
+    ],
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. KenKen® is a registered trademark of Nextoy, LLC; this game is not affiliated with Nextoy or the official KenKen games."
   },
   "HitoriGuide": {
     "metaTitle": "Hitori Online Free — Cover-the-Repeats Number Puzzle | Steal-the-Map Ranking",

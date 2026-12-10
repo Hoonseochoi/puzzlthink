@@ -250,6 +250,21 @@ const LOOKS: Record<GameId, Look> = {
         : <g key={`n${x}${y}`}><circle cx={20 + x * 12} cy={27 + y * 12} r="4.8" fill="#ffffff" stroke="#5a1f7a" strokeWidth=".9" />{T(20 + x * 12, 29.8 + y * 12, v, 7.4, '#241a2c')}</g>)))}</>;
     },
   },
+  // 켄켄: the stone is the solved 4×4 board: cage walls, targets in the corners, a white number stone in every cell.
+  kenken: {
+    body: ['#fffbd6', '#f2e14a', '#6b5c00'], metal: 'gold', gem: '#ffffff', glow: '#f2e14a',
+    pat: () => {
+      const vals = '3214214343211432', cage = '0122013453345664';
+      const labels: [number, string][] = [[0, '5+'], [1, '2÷'], [2, '3−'], [6, '24×'], [7, '6×'], [8, '3−'], [13, '1−']];
+      const walls: string[] = [];
+      for (let i = 0; i < 16; i++) {
+        const x = 14 + (i % 4) * 18, y = 21 + Math.floor(i / 4) * 18;
+        if (i % 4 < 3 && cage[i] !== cage[i + 1]) walls.push(`M${x + 18} ${y}V${y + 18}`);
+        if (i < 12 && cage[i] !== cage[i + 4]) walls.push(`M${x} ${y + 18}H${x + 18}`);
+      }
+      return <><path d={grid(14, 21, 86, 93, 4)} stroke="#6b5c00" strokeOpacity=".22" strokeWidth=".7" /><path d={walls.join('')} stroke="#4a3f00" strokeWidth="1.8" strokeLinecap="round" />{labels.map(([i, l]) => <g key={`l${i}`}>{T(17.5 + (i % 4) * 18, 26.6 + Math.floor(i / 4) * 18, l, 4.6, '#4a3f00', { textAnchor: 'start' })}</g>)}{[...vals].map((v, i) => <g key={`n${i}`}><circle cx={23 + (i % 4) * 18} cy={32 + Math.floor(i / 4) * 18} r="5.4" fill="#ffffff" stroke="#6b5c00" strokeWidth=".9" />{T(23 + (i % 4) * 18, 35 + Math.floor(i / 4) * 18, v, 8, '#2a2400')}</g>)}</>;
+    },
+  },
   // Masyu: the loop drawn through black and white pearls.
   masyu: {
     body: ['#ffa3ad', '#ff4d5e', '#7a0714'], metal: 'platinum', gem: '#ffffff', glow: '#ff6b78',

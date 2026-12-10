@@ -18,7 +18,7 @@ export const STARBATTLE_ROOM = engine('starbattle');
 const ENGINES: Record<LogicGameId, RoomEngine<LogicRoom, LogicAction>> = {
   masyu: MASYU_ROOM, nonogram: NONOGRAM_ROOM, starbattle: STARBATTLE_ROOM,
   binairo: engine('binairo'), onestroke: engine('onestroke'), colorlink: engine('colorlink'), magicswap: engine('magicswap'), blockstack: engine('blockstack'), blockglass: engine('blockglass'),
-  nurikabe: engine('nurikabe'), hitori: engine('hitori'),
+  nurikabe: engine('nurikabe'), hitori: engine('hitori'), kenken: engine('kenken'),
 };
 /** Room helpers for the games added later (one engine each, same as above). */
 export const prepareLogicRoom = (game: LogicGameId) => prepareRoom(ENGINES[game].channel, ENGINES[game].storage, game);
@@ -29,6 +29,7 @@ export const useMagicSwapRoom = (code: string, defaultName: string) => useRealti
 export const useBlockStackRoom = (code: string, defaultName: string) => useRealtimeRoom(ENGINES.blockstack, code, defaultName);
 export const useNurikabeRoom = (code: string, defaultName: string) => useRealtimeRoom(ENGINES.nurikabe, code, defaultName);
 export const useHitoriRoom = (code: string, defaultName: string) => useRealtimeRoom(ENGINES.hitori, code, defaultName);
+export const useKenKenRoom = (code: string, defaultName: string) => useRealtimeRoom(ENGINES.kenken, code, defaultName);
 
 export const prepareMasyuRoom = () => prepareRoom(MASYU_ROOM.channel, MASYU_ROOM.storage, 'masyu');
 export const prepareNonogramRoom = () => prepareRoom(NONOGRAM_ROOM.channel, NONOGRAM_ROOM.storage, 'nonogram');

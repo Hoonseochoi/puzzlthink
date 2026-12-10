@@ -8,6 +8,7 @@ import { GLASS, viewsOf } from '@/lib/blockstack';
 import { cubeColor } from '@/lib/blockstackIso';
 import BlockStackPicture from './BlockStackPicture';
 import { NumberStone } from './NuriStone';
+import { cageIndex, cageLabel } from '@/lib/kenken';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -111,6 +112,28 @@ export function HitoriPreview() {
       {b.grid.map((_, i) => <rect key={`c${i}`} x={(i % n) + 0.03} y={Math.floor(i / n) + 0.03} width={0.94} height={0.94} rx={0.12} fill={(i + Math.floor(i / n)) % 2 ? '#261e2f' : '#2b2234'} />)}
       {b.grid.map((v, i) => (b.answer[i] ? <StoneFace key={`s${i}`} prefix="hpv" kind="black" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.38} mood="happy" />
         : <NumberStone key={`n${i}`} prefix="hpv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} value={v} ring="#d977ff" ink="#241a2c" mood="idle" />))}
+    </svg>
+  </div>;
+}
+
+/** Home card art: a solved 4×4 켄켄 in a lemon frame: cages with their targets, a smiling number stone in every cell. */
+export function KenKenPreview() {
+  const b = buildBoard('kenken', 4, 20271221);
+  if (b.kind !== 'kenken') return null;
+  const n = 4, of = cageIndex({ size: n, cages: b.cages });
+  const walls: [number, number, number, number][] = [];
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const i = r * n + c;
+    if (c < n - 1 && of[i] !== of[i + 1]) walls.push([c + 1, r, c + 1, r + 1]);
+    if (r < n - 1 && of[i] !== of[i + n]) walls.push([c, r + 1, c + 1, r + 1]);
+  }
+  return <div className="w-full rotate-[2deg] rounded-xl bg-gradient-to-br from-[#fff3a6] to-[#b8a118] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <svg viewBox={`-0.05 -0.05 ${n + 0.1} ${n + 0.1}`} className="block w-full rounded-[6px] bg-[#14130c] sm:rounded-[14px]">
+      <StoneDefs prefix="kpv" />
+      {b.answer.map((_, i) => <rect key={`c${i}`} x={i % n} y={Math.floor(i / n)} width={1} height={1} fill={(i + Math.floor(i / n)) % 2 ? '#26241a' : '#2a2819'} />)}
+      <g stroke="#d9cd62" strokeWidth={0.06} strokeLinecap="round">{walls.map(([x1, y1, x2, y2], k) => <line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
+      {b.cages.map((cage, k) => <text key={`l${k}`} x={(cage.cells[0] % n) + 0.07} y={Math.floor(cage.cells[0] / n) + 0.26} fontSize={0.22} fontWeight={900} fill="#f2e14a" fontFamily="ui-rounded, system-ui, sans-serif">{cageLabel(cage)}</text>)}
+      {b.answer.map((v, i) => <NumberStone key={`n${i}`} prefix="kpv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.58} r={0.31} value={v} ring="#f2e14a" ink="#2a2400" mood="happy" />)}
     </svg>
   </div>;
 }

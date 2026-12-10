@@ -11,8 +11,9 @@ import * as magicswap from './magicswap';
 import * as blockstack from './blockstack';
 import * as nurikabe from './nurikabe';
 import * as hitori from './hitori';
+import * as kenken from './kenken';
 
-export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori';
+export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori' | 'kenken';
 export type MasyuBoard = { kind: 'masyu'; size: number; seed: number; pearls: masyu.Pearl[]; answer: number[] };
 export type NonoBoard = { kind: 'nonogram'; size: number; seed: number; clues: nonogram.Clues; answer: number[] };
 export type StarBoard = { kind: 'starbattle'; size: number; seed: number; regions: number[]; answer: number[] };
@@ -33,13 +34,15 @@ export const partLength = (b: BlockStackBoard) => b.size * b.size * b.parts[0].h
 export type NurikabeBoard = { kind: 'nurikabe'; size: number; seed: number; clues: number[]; answer: number[] };
 /** 히토리: `grid` holds the numbers; marks are 1 stone (covered), 2 ring (kept). */
 export type HitoriBoard = { kind: 'hitori'; size: number; seed: number; grid: number[]; answer: number[] };
-export type LogicBoard = HitoriBoard | NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
+/** 켄켄: `cages` with their operation and target; marks are the numbers 1…n (0 empty). */
+export type KenKenBoard = { kind: 'kenken'; size: number; seed: number; cages: kenken.Cage[]; answer: number[] };
+export type LogicBoard = KenKenBoard | HitoriBoard | NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
 
 export type LogicSpec = {
   id: LogicGameId;
   /** Catalog id, route and accent. */
   catalog: LogicGameId;
-  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe' | '/hitori';
+  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe' | '/hitori' | '/kenken';
   /** Header subtitle. */
   latin: string;
   accent: string;
@@ -69,6 +72,7 @@ export const LOGIC: Record<LogicGameId, LogicSpec> = {
   starbattle: { id: 'starbattle', catalog: 'starbattle', path: '/star-battle', latin: 'STAR BATTLE', accent: '#ffc23d', ink: '#2a1d00', fog: '255, 194, 61', shard: '#33280f', progress: 'stonesN', sizes: starbattle.STAR_SIZES, challengeSize: starbattle.STAR_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
   nurikabe: { id: 'nurikabe', catalog: 'nurikabe', path: '/nurikabe', latin: 'NURIKABE', accent: '#8fe05a', ink: '#132406', fog: '143, 224, 90', shard: '#1f3318', progress: 'stonesN', sizes: nurikabe.NURI_SIZES, challengeSize: nurikabe.NURI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
   hitori: { id: 'hitori', catalog: 'hitori', path: '/hitori', latin: 'HITORI', accent: '#d977ff', ink: '#250b33', fog: '217, 119, 255', shard: '#2c1a36', progress: 'stonesN', sizes: hitori.HITORI_SIZES, challengeSize: hitori.HITORI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
+  kenken: { id: 'kenken', catalog: 'kenken', path: '/kenken', latin: 'KENKEN', accent: '#f2e14a', ink: '#2a2400', fog: '242, 225, 74', shard: '#33301a', progress: 'cellsN', sizes: kenken.KENKEN_SIZES, challengeSize: kenken.KENKEN_CHALLENGE_SIZE, roomSizes: [4, 5, 6] },
 };
 
 const cache = new Map<string, LogicBoard>();
@@ -90,6 +94,9 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
   } else if (game === 'hitori') {
     const { grid, answer } = hitori.generate(size, seed);
     board = { kind: 'hitori', size, seed, grid, answer };
+  } else if (game === 'kenken') {
+    const { cages, answer } = kenken.generate(size, seed);
+    board = { kind: 'kenken', size, seed, cages, answer };
   } else if (game === 'starbattle') {
     const { regions, answer } = starbattle.generate(size, seed);
     board = { kind: 'starbattle', size, seed, regions, answer };
@@ -135,6 +142,7 @@ export function solved(b: LogicBoard, marks: ArrayLike<number>): boolean {
   if (b.kind === 'nonogram') return nonogram.isSolved({ id: b.seed, size: b.size, clues: b.clues }, marks);
   if (b.kind === 'nurikabe') return nurikabe.isSolved({ size: b.size, clues: b.clues }, marks);
   if (b.kind === 'hitori') return hitori.isSolved({ size: b.size, grid: b.grid }, marks);
+  if (b.kind === 'kenken') return kenken.isSolved({ size: b.size, cages: b.cages }, marks);
   if (b.kind === 'starbattle') return starbattle.isSolved({ id: b.seed, size: b.size, regions: b.regions }, marks);
   if (b.kind === 'binairo') return binairo.isSolved({ size: b.size, givens: b.givens, signs: b.signs }, marks);
   if (b.kind === 'onestroke') return onestroke.isSolved({ size: b.size, numbers: b.numbers }, marks);
@@ -146,13 +154,13 @@ export function solved(b: LogicBoard, marks: ArrayLike<number>): boolean {
 /** The work as the "0/1" string the server compares with its stored answer. */
 // 비나이로 keeps both colours ('1' black, '2' white); elsewhere a ✕ (2) is not part of the answer.
 // 마방진 스왑 sends its numbers, comma-separated; 블록쌓기 one digit per cube (0–9).
-export const encodeMarks = (b: LogicBoard, marks: ArrayLike<number>) => b.kind === 'magicswap' ? magicswap.encodeCells(marks) : b.kind === 'blockstack' ? blockstack.encodeBuild(marks) :
+export const encodeMarks = (b: LogicBoard, marks: ArrayLike<number>) => b.kind === 'magicswap' ? magicswap.encodeCells(marks) : b.kind === 'kenken' ? kenken.encodeCells(Array.from({ length: markCount(b) }, (_, i) => marks[i] ?? 0)) : b.kind === 'blockstack' ? blockstack.encodeBuild(marks) :
   Array.from({ length: markCount(b) }, (_, i) => (marks[i] === 1 ? '1' : marks[i] === 2 && b.kind === 'binairo' ? '2' : '0')).join('');
 export const decodeMarks = (s: string) => (s.includes(',') ? magicswap.decodeCells(s) : [...s].map((ch) => (ch >= '0' && ch <= '9' ? Number(ch) : 0)));
 
 /** Progress for the room's player list: lines drawn, cells filled or stones placed (비나이로 counts both colours). */
 export const progressOf = (marks: ArrayLike<number>, b?: LogicBoard) => b?.kind === 'magicswap' ? magicswap.linesRight(b.size, marks)
-  : b?.kind === 'blockstack' ? Array.prototype.filter.call(marks, (m: number) => m !== 0).length
+  : b?.kind === 'blockstack' || b?.kind === 'kenken' ? Array.prototype.filter.call(marks, (m: number) => m !== 0).length
   : Array.prototype.filter.call(marks, (m: number) => m === 1 || (m === 2 && b?.kind === 'binairo')).length;
 
 export const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);

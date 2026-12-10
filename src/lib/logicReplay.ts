@@ -7,6 +7,7 @@ import { linesRight, magicSum } from './magicswap';
 import { GLASS } from './blockstack';
 import { type NuriRule, solveSteps as nuriSteps } from './nurikabe';
 import { type HitoriRule, solveSteps as hitoriSteps } from './hitori';
+import { type KenRule, cageLabel, cageIndex, solveSteps as kenSteps } from './kenken';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -32,6 +33,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   blockglass: { size: 4, seed: 20271130 },
   nurikabe: { size: 6, seed: 20271211 },
   hitori: { size: 6, seed: 20271216 },
+  kenken: { size: 4, seed: 20271221 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -313,6 +315,29 @@ function hitoriReplay(b: Extract<LogicBoard, { kind: 'hitori' }>): ReplayFrame[]
     s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
   }
   frames.push({ changes: [], note: { ko: '완성! 줄마다 숫자는 한 번씩, 돌은 서로 떨어져 있고, 남은 칸은 한 덩어리예요.', en: 'Done! Each number once per line, no two stones touching, and the kept cells in one piece.' } });
+  return frames;
+}
+
+// ── 켄켄: the step solver's numbers, one cell per move, a bubble the first two times each rule is used ──
+function kenReplay(b: Extract<LogicBoard, { kind: 'kenken' }>): ReplayFrame[] {
+  const p = { size: b.size, cages: b.cages }, of = cageIndex(p);
+  const seen: Partial<Record<KenRule, number>> = {};
+  const say = (rule: KenRule, value: number, at: number): ReplayNote | undefined => {
+    seen[rule] = (seen[rule] ?? 0) + 1;
+    if (seen[rule]! > 2) return undefined;
+    const label = cageLabel(b.cages[of[at]]);
+    const t: Record<KenRule, [string, string]> = {
+      given: [`칸 하나짜리 케이지예요. ${label}이 곧 답이라 ${value}을 넣어요.`, `A one-cell cage is its own target: ${value}.`],
+      cage: [`${label} 케이지를 만들 수 있는 조합을 따져 보면, 같은 줄의 숫자를 빼고 이 칸에는 ${value}만 남아요.`, `Of the ways to make ${label}, leaving out the numbers already in this row and column, only ${value} fits here.`],
+      single: [`케이지와 같은 줄을 함께 보면 이 칸의 후보는 ${value} 하나뿐이에요.`, `With its cage and its lines together, this cell has one candidate left: ${value}.`],
+      hidden: [`이 줄에서 ${value}이 들어갈 수 있는 칸은 여기뿐이에요.`, `In this line, ${value} fits in only this cell.`],
+      probe: [`후보가 둘인 칸이에요. 다른 수를 넣어 보면 뒤에서 막혀서, ${value}이에요.`, `Two candidates here. The other one leads to a dead end later, so it is ${value}.`],
+    };
+    return { ko: t[rule][0], en: t[rule][1], at };
+  };
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '줄마다 1부터 4까지 한 번씩, 케이지는 적힌 계산을 맞춰요. 답이 정해지는 칸부터 채울게요.', en: 'Each row and column holds every number once, and each cage makes its target. Fill the cells that are certain first.' } }];
+  for (const s of kenSteps(p).steps) frames.push({ changes: [[s.cell, s.value]], note: say(s.rule, s.value, s.cell) });
+  frames.push({ changes: [], note: { ko: '완성! 줄마다 숫자가 한 번씩, 모든 케이지가 계산을 맞췄어요.', en: 'Done! Every number once per line, and every cage makes its target.' } });
   return frames;
 }
 
@@ -646,6 +671,7 @@ export function buildReplay(game: ReplayGame): Replay {
     : board.kind === 'nonogram' ? nonogramReplay(board)
       : board.kind === 'nurikabe' ? nuriReplay(board)
       : board.kind === 'hitori' ? hitoriReplay(board)
+      : board.kind === 'kenken' ? kenReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

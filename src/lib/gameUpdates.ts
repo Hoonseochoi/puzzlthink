@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  kenken: {
+    name: { ko: '켄켄', en: 'KenKen' },
+    items: [
+      {
+        date: '12/11', icon: Sparkles,
+        ko: { title: '새 논리 퍼즐 켄켄이 열렸어요', desc: '줄마다 1부터 N까지 한 번씩, 굵은 선으로 묶인 케이지는 적힌 덧셈·뺄셈·곱셈·나눗셈을 맞추는 숫자 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지(6×6), 4×4·5×5·6×6 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },
+        en: { title: 'New logic puzzle: KenKen', desc: 'Every number once per row and column, and every cage makes its sum, difference, product or quotient. New maps and map steals for the ranking (6×6), 4×4 · 5×5 · 6×6 practice, friend races and a solve replay are all open.' },
+      },
+    ],
+  },
   hitori: {
     name: { ko: '히토리', en: 'Hitori' },
     items: [
