@@ -1270,6 +1270,11 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
 // The logic map challenges' clock (src/lib/boardClock.ts, 20271219900000_logic_timing_fix): players' reports, 12/06.
 const LOGIC_TIMING_NOTES: GameUpdate[] = [
   {
+    date: '12/11', icon: Wrench,
+    ko: { title: '인터넷이 느릴 때 다 푼 판이 실패로 뜨던 문제를 고쳤어요', desc: '판을 시작할 때 연결이 느리면, 다 푼 새로운 맵·맵 뺏기가 실패로 기록되는 일이 있었어요. 이제 그런 일로 실패가 되지 않고, 걸렸던 기록은 돌려드렸어요.' },
+    en: { title: 'Fixed solved boards failing on a slow connection', desc: 'When a board started over a slow connection, a solved new map or takeover could be recorded as failed. That no longer happens, and the affected records were restored.' },
+  },
+  {
     date: '12/07', icon: Wrench,
     ko: { title: '다 풀었는데 실패로 뜨던 문제를 고쳤어요', desc: '12/06 밤 업데이트 뒤로, 다 푼 새로운 맵·맵 뺏기가 서버에서 오류가 나 실패로 보이는 일이 있었어요(12/07 오전 11시 35분에 고침). 제보해 주셔서 고맙습니다. 이제 다 푼 판은 정상으로 기록돼요.' },
     en: { title: 'Fixed solved boards showing as failed', desc: "After the 12/06 evening update, a solved new map or takeover could hit a server error and show as failed (fixed at 11:35 KST on 12/07). Thank you for the reports; solved boards count normally again." },
