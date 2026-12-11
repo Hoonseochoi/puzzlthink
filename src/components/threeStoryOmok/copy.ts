@@ -13,7 +13,7 @@ export const TSO_ROOT_STYLE: CSSProperties = {
 const ko = {
   title: '3층 오목', back: '3층 오목', you: '나', opp: '상대', ai: 'AI', guest: '손님',
   rules: '규칙', again: '다시 하기', close: '닫기', showResult: '결과 보기', resign: '기권', resignConfirm: '정말 기권할까요? 이번 매치 전체가 패배로 끝나요.', cancel: '취소',
-  levelName: { easy: '쉬움', normal: '보통', hard: '어려움' } as Record<TsoLevel, string>,
+  levelName: { easy: '쉬움', normal: '보통', hard: '어려움', hell: '매우 어려움' } as Record<TsoLevel, string>,
   black: '흑', white: '백',
   round: (n: number) => `${n}라운드`, bestOf: '3판 2선승', wins: '승',
   inHand: '남은 돌', firstIs: (n: string) => `선공 ${n}`, actions: '수', ofActions: (n: number, max: number) => `${n} / ${max}`,
@@ -76,7 +76,7 @@ const ko = {
     '맨 위 돌만 옮길 수 있어요. 둘 곳이 없으면 차례를 넘겨요.',
     '투표·탈락 같은 쇼 요소는 없어요.',
   ],
-  aiNote: 'AI는 판 위에 보이는 것만으로 둬요. 쉬움은 실수를 하고, 보통은 한 수 앞의 패배를 피하며, 어려움은 상대의 응수까지 읽어요.',
+  aiNote: 'AI는 판 위에 보이는 것만으로 둬요. 쉬움은 실수를 하고, 보통은 한 수 앞의 패배를 피하며, 어려움은 상대의 응수까지 읽어요. 매우 어려움은 이어지는 공격을 여러 수 앞까지 읽어서 한 수에 2초쯤 생각해요.',
 };
 
 export type TsoCopy = typeof ko;
@@ -84,7 +84,7 @@ export type TsoCopy = typeof ko;
 const en: TsoCopy = {
   title: 'Three-Story Omok', back: 'Three-Story Omok', you: 'You', opp: 'Opponent', ai: 'AI', guest: 'Guest',
   rules: 'Rules', again: 'Play again', close: 'Close', showResult: 'Result', resign: 'Resign', resignConfirm: 'Resign? You lose the whole match at once.', cancel: 'Cancel',
-  levelName: { easy: 'Easy', normal: 'Normal', hard: 'Hard' },
+  levelName: { easy: 'Easy', normal: 'Normal', hard: 'Hard', hell: 'Very Hard' },
   black: 'Black', white: 'White',
   round: (n) => `Round ${n}`, bestOf: 'Best of 3', wins: 'W',
   inHand: 'In hand', firstIs: (n) => `${n} first`, actions: 'Moves', ofActions: (n, max) => `${n} / ${max}`,
@@ -138,7 +138,7 @@ const en: TsoCopy = {
     'Only the top stone of a stack moves. With no legal action you pass.',
     'No votes or eliminations.',
   ],
-  aiNote: 'The AI sees only the board. Easy makes mistakes, Normal avoids losing on the next move, Hard reads your reply too.',
+  aiNote: 'The AI sees only the board. Easy makes mistakes, Normal avoids losing on the next move, Hard reads your reply too, and Very Hard reads whole chains of attack several moves deep, taking about 2 seconds a move.',
 };
 
 export const tsoCopy = (locale: string): TsoCopy => (locale === 'en' ? en : ko);

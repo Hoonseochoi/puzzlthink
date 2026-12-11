@@ -49,6 +49,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3층 오목', en: 'Three-Story Omok' },
     items: [
       {
+        date: '12/11', icon: Flame,
+        ko: { title: 'AI 매우 어려움이 생겼어요', desc: '이어지는 공격을 여러 수 앞까지 읽는 가장 센 AI예요. 한 수에 2초쯤 생각해요. 블랙피스 경쟁전에는 들어가지 않아요.' },
+        en: { title: 'Very Hard AI', desc: 'The strongest AI yet: it reads whole chains of attack several moves ahead and takes about 2 seconds a move. It does not count for the black-piece contest.' },
+      },
+      {
         date: '12/11', icon: Sparkles,
         ko: { title: '새 게임: 3층 오목', desc: '피의 게임X 데스매치를 방송 규칙대로 옮겼어요. 돌을 놓거나 이웃 칸으로 옮겨 3층까지 쌓고, 위에서 본 정확히 5목이나 3층을 차지하면 이겨요. 3판 2선승, AI 쉬움·보통·어려움과 친구·공개방 1:1.' },
         en: { title: 'New game: Three-Story Omok', desc: 'The Bloody Game X death match with the show’s rules: place stones or move them onto neighbours up to three high, and win with exactly five from above or by owning the third level. Best of three, easy, normal and hard AI, friend and open rooms.' },

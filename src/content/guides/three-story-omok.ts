@@ -2,7 +2,7 @@
 // cells, 25 stones each, the 1-2-2-1 opening, place or move the top stone onto a neighbour, three levels, no stack taller
 // than your own, exactly five / five on top / three adjacent on top, the mover wins ties, best of three, 160-action
 // limit) and src/lib/threeStoryOmokRoom.ts (40 s an action in rooms). AI levels: src/lib/threeStoryOmokAi.ts.
-// Broadcast facts: src/content/shows/bgx/three-story-omok.ts. Figures: scripts/three-story-omok/sim.ts (2026-12-11).
+// Broadcast facts: src/content/shows/bgx/three-story-omok.ts. Figures: scripts/three-story-omok/sim.ts and hell.ts (2026-12-11).
 import type { GameGuide } from './types';
 
 const guide: GameGuide = {
@@ -20,7 +20,7 @@ const guide: GameGuide = {
     lead: '오목인데 돌이 움직이고, 쌓여요. 위에서 본 색만 세니, 덮는 한 수가 막기이자 공격이에요.',
     intro: [
       '3층 오목은 삼각형 격자 위에서 하는 1:1 오목이에요. 차례마다 돌을 새로 놓거나, 판 위의 내 돌을 이웃 칸으로 옮겨요. 옮긴 칸에 돌이 있으면 그 위에 쌓이고, 판정은 **위에서 본 맨 위 돌 색**으로만 해요. 그래서 상대 줄 한가운데에 내 돌을 올리면 그 줄이 끊기고, 그 칸은 내 줄의 일부가 돼요.',
-      '이 공략은 헷갈리기 쉬운 판정(장목, 동시 승리, 높이 규칙)부터 덮기 싸움, 3층 승리를 준비하는 순서, AI 세 단계의 성격까지 정리했어요.',
+      '이 공략은 헷갈리기 쉬운 판정(장목, 동시 승리, 높이 규칙)부터 덮기 싸움, 3층 승리를 준비하는 순서, AI 네 단계의 성격까지 정리했어요.',
     ],
     gamePageTitle: '3층 오목 온라인 — 피의 게임X 데스매치 쌓는 오목을 웹에서',
     summary: '놓기와 옮겨 쌓기, 높이 규칙, 세 가지 승리, 덮기로 막고 공격하기, 3층 쌓는 순서.',
@@ -31,7 +31,7 @@ const guide: GameGuide = {
         title: '3층 오목은 어떤 게임인가요',
         blocks: [
           { type: 'p', text: '웨이브 「피의 게임X」(2026) 3일차 데스매치에 나온 게임이에요. 탈락 후보 두 사람이 3판 2선승으로 겨뤘어요. PUZZLTHINK 버전은 방송 규칙을 그대로 따르고, 방송에 나오지 않은 판 크기는 한 변 6칸 육각형(91칸)으로 정했어요.' },
-          { type: 'p', text: 'AI(**쉬움**·**보통**·**어려움**)와 1:1로 하거나, 친구 방·공개방에서 사람끼리 둘 수 있어요. 한 라운드는 보통 양쪽 합쳐 30~40수, 5~10분이에요.' },
+          { type: 'p', text: 'AI(**쉬움**·**보통**·**어려움**·**매우 어려움**)와 1:1로 하거나, 친구 방·공개방에서 사람끼리 둘 수 있어요. 한 라운드는 보통 양쪽 합쳐 30~40수, 5~10분이에요.' },
         ],
       },
       {
@@ -91,12 +91,13 @@ const guide: GameGuide = {
       },
       {
         id: 'ai',
-        title: 'AI 세 단계',
+        title: 'AI 네 단계',
         blocks: [
           { type: 'table', head: ['단계', '성격'], rows: [
             ['쉬움', '한 번에 이길 수 있으면 대개 이기지만, 막기를 자주 놓쳐요. 규칙을 익히기 좋아요.'],
             ['보통', '한 수 뒤에 지는 수를 피하고, 판을 점수로 읽어 가장 좋아 보이는 수를 둬요.'],
             ['어려움', '내 수마다 상대의 좋은 응수를 여러 개 읽고, 그 뒤에 생기는 위협까지 계산해요. AI끼리 120판에서 보통을 77% 이겼어요.'],
+            ['매우 어려움', '이어지는 공격과 막기를 여러 수 앞까지 읽어요. 한 수에 2초쯤 생각하고, AI끼리 96판에서 어려움을 모두 이겼어요.'],
           ] },
           { type: 'p', text: 'AI는 판에 보이는 것만으로 둬요. 어려움 AI를 이기면 **어려움 클리어**로 기록돼요.' },
         ],
@@ -122,7 +123,7 @@ const guide: GameGuide = {
     lead: 'Gomoku where stones move and stack. Only the top colour counts, so one covering move blocks and attacks.',
     intro: [
       'Three-Story Omok is a 1:1 gomoku on a triangular grid. Each turn you place a new stone or move one of yours to a neighbouring cell; if a stone is there, yours goes on top, and only **top stones count, seen from above**. Put your stone in the middle of their line and the line breaks while the cell joins yours.',
-      'This guide covers the easily-confused rulings (overlines, simultaneous wins, the height rule), covering fights, how to prepare a third-level win, and the three AI levels.',
+      'This guide covers the easily-confused rulings (overlines, simultaneous wins, the height rule), covering fights, how to prepare a third-level win, and the four AI levels.',
     ],
     gamePageTitle: 'Three-Story Omok online — the stacking gomoku from The Bloody Game X',
     summary: 'Place or stack, the height rule, three ways to win, covering, building the third level.',
@@ -133,7 +134,7 @@ const guide: GameGuide = {
         title: 'What Three-Story Omok is',
         blocks: [
           { type: 'p', text: 'The day-3 death match of Wavve’s The Bloody Game X (2026): two candidates for elimination played best of three. PUZZLTHINK follows the show’s rules; the board size, never given on the show, is a hexagon of side 6 (91 cells).' },
-          { type: 'p', text: 'Play 1:1 against the AI (**Easy**, **Normal**, **Hard**) or with people in friend and open rooms. A round usually takes 30–40 actions in all, 5–10 minutes.' },
+          { type: 'p', text: 'Play 1:1 against the AI (**Easy**, **Normal**, **Hard**, **Very Hard**) or with people in friend and open rooms. A round usually takes 30–40 actions in all, 5–10 minutes.' },
         ],
       },
       {
@@ -193,12 +194,13 @@ const guide: GameGuide = {
       },
       {
         id: 'ai',
-        title: 'The three AI levels',
+        title: 'The four AI levels',
         blocks: [
           { type: 'table', head: ['Level', 'Style'], rows: [
             ['Easy', 'Usually takes a win in one, often misses blocks. Good for learning the rules.'],
             ['Normal', 'Never walks into a loss on the next move and plays the best-looking action by its evaluation.'],
             ['Hard', 'Reads several good replies to each candidate and the threats after them. Beat Normal in 77% of 120 AI rounds.'],
+            ['Very Hard', 'Reads chains of attack and defence several moves ahead, about 2 seconds a move. Beat Hard in all 96 AI rounds.'],
           ] },
           { type: 'p', text: 'The AI sees only the board. A win against Hard counts as a **Hard clear**.' },
         ],

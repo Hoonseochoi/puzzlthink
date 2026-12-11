@@ -147,7 +147,9 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
   if (isOpenRoomPractice()) return;
   if (reported.has(key)) return;
   // 복기 (`detail.replay`) is kept only for a human win against the 매우 어려움 AI; every other result drops it.
-  if ('replay' in detail && !isHellClear(game, mode, result, detail)) { const { replay: _drop, ...rest } = detail; void _drop; detail = rest; }
+  // (3층 오목 has that level but is not in the black-piece contest, so isHellClear does not cover it.)
+  const tsoHellWin = game === 'three_story_omok' && mode === 'ai' && result === 'win' && detail.level === 'hell';
+  if ('replay' in detail && !tsoHellWin && !isHellClear(game, mode, result, detail)) { const { replay: _drop, ...rest } = detail; void _drop; detail = rest; }
   reported.add(key);
   if (mode === 'friend') setMatchResult(result);
   // The "install as app" card listens for this and comes up after a win (a solo clear or score counts as one).

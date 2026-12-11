@@ -6,7 +6,7 @@ import {
   type TsoRound, type TsoSeat, CENTER, N_CELLS, NEIGHBOURS, TRIANGLES, TSO_PLY_LIMIT, canMove, canPlace, cellAt, chooseOrder, fives, legalActions,
   newMatch, newRound, nextRound, play, playInMatch, resignMatch, turnOf, winFor, withRound,
 } from '../../src/lib/threeStoryOmok';
-import { createTsoRoom, reduceTsoRoom } from '../../src/lib/threeStoryOmokRoom';
+import { createTsoRoom, reduceTsoRoom, tsoAutoAction, tsoHellTurn } from '../../src/lib/threeStoryOmokRoom';
 
 let checks = 0;
 const ok = (cond: unknown, msg: string) => { assert.ok(cond, msg); checks += 1; };
@@ -204,6 +204,32 @@ eq(TRIANGLES.length, 150, 'side-6 hexagon has 6·5² = 150 small triangles');
     room = next;
   }
   eq(room.phase, 'finished', 'a solo room finishes');
+}
+
+// ── 매우 어려움: the AI's action comes from outside the reducer, only for the turn it was asked for ──
+{
+  let room = createTsoRoom({ id: 'me', name: 'me', at: 0 }, { solo: true, level: 'hell' });
+  let guard = 0;
+  while (room.phase !== 'finished' && guard++ < 5000) {
+    const m = room.match;
+    let next = null;
+    if (tsoHellTurn(room)) {
+      const a = legalActions(m.round).at(-1)!;
+      const now = { ...room, holdUntil: 0 };
+      if (tsoAutoAction(now) !== null) assert.fail('the host loop leaves a 매우 어려움 turn to the worker');
+      if (reduceTsoRoom(now, { t: 'hell', a, gid: m.gid, ply: m.round.ply - 1 }, 0, true)) assert.fail('a late answer is dropped');
+      if (reduceTsoRoom(now, { t: 'hell', a, gid: 'other', ply: m.round.ply }, 0, true)) assert.fail('an answer for another match is dropped');
+      next = reduceTsoRoom(room, { t: 'hell', a, gid: m.gid, ply: m.round.ply }, 0, true);
+    } else if (m.phase === 'choose' && m.chooser === 0) next = reduceTsoRoom(room, { t: 'order', first: true }, 0, true);
+    else if (m.phase === 'between') next = reduceTsoRoom({ ...room, holdUntil: 0 }, { t: 'next' }, 0, true);
+    else if (m.phase === 'play') next = reduceTsoRoom(room, { t: 'act', a: legalActions(m.round)[0] }, 0, true);
+    else next = reduceTsoRoom({ ...room, holdUntil: 0 }, { t: 'ai' }, null, true);
+    if (!next) assert.fail(`매우 어려움 room stuck in ${m.phase}`);
+    room = next;
+  }
+  eq(room.phase, 'finished', 'a 매우 어려움 match finishes');
+  eq(room.logs?.length, room.match.rounds.length, 'every round is logged');
+  ok(room.logs!.every((l) => l.moves.length > 5), 'logs hold the moves');
 }
 
 console.log(`3층 오목 checks: ${checks} passed`);

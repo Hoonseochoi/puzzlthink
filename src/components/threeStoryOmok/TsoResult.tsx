@@ -25,7 +25,7 @@ export function useTsoReport(room: TsoRoom | null, mySeat: number | null, mode: 
       wins: m.wins[me], losses: m.wins[other(me)], rounds: m.rounds.length,
       endings: m.rounds.map((r) => r.ending), firstIn: m.rounds.filter((r) => r.first === me).length,
       ...(m.resigned !== undefined ? { resigned: m.resigned === me ? 'me' : 'opp' } : {}),
-      ...(mode === 'ai' && room.ai.some(Boolean) ? { level: room.level, gid: m.gid } : {}),
+      ...(mode === 'ai' && room.ai.some(Boolean) ? { level: room.level, gid: m.gid, ...(room.logs ? { replay: room.logs } : {}) } : {}),
     }, { revealDelayMs: REVEAL_MS + 300 });
   }, [done, gid, mySeat, mode, room]);
 }
@@ -42,18 +42,20 @@ export default function TsoResult({ room, mySeat, t, onAgain, onClose, waitingLa
   const m = room.match;
   const me = mySeat === 0 || mySeat === 1 ? (mySeat as TsoSeat) : null;
   const view: TsoSeat = me ?? 0;
+  // Against the AI the level is in the kicker, so the rows have room for the result.
+  const name = (s: TsoSeat) => (room.solo && s !== me ? t.ai : tsoName(room, s, mySeat, t));
   return (
     <div className={MODAL_BACKDROP} onClick={onClose}>
       <div className={`${MODAL} max-w-md text-left text-white`} onClick={(e) => e.stopPropagation()} data-testid="tso-result">
         <button type="button" onClick={onClose} aria-label={t.close} className={MODAL_CLOSE}><X size={16} /></button>
-        <p className={KICKER}>{t.resultTitle}</p>
+        <p className={KICKER}>{t.resultTitle}{room.solo ? ` · ${t.ai} ${t.levelName[room.level]}` : ''}</p>
         <h2 className={`mt-1 text-3xl font-black ${STEEL_TEXT}`}>{matchHeadline(room, mySeat, t)}</h2>
         {m.resigned !== undefined && <p className="mt-1 text-[12px] text-white/55">{t.resigned(tsoName(room, m.resigned, mySeat, t))}</p>}
         <div className="mt-4 grid grid-cols-2 gap-2">
           {([view, other(view)] as TsoSeat[]).map((s) => (
             <div key={s} className={`flex items-center gap-2 rounded-[12px] border px-3 py-2 ${m.winner === s ? 'border-(--accent)/60 bg-(--accent)/10' : 'border-white/10 bg-white/[0.03]'}`}>
               <StoneIcon seat={s} size={34} glow={m.winner === s} />
-              <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{tsoName(room, s, mySeat, t)}</p></div>
+              <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{name(s)}</p></div>
               <b className="font-mono text-3xl font-black tabular-nums">{m.wins[s]}</b>
             </div>
           ))}
@@ -62,7 +64,7 @@ export default function TsoResult({ room, mySeat, t, onAgain, onClose, waitingLa
           {m.rounds.map((r, i) => (
             <li key={i} className="flex items-center gap-2 rounded-[10px] border border-white/10 bg-black/30 px-3 py-1.5 text-[12px]">
               <span className="font-mono text-white/45">{t.round(i + 1)}</span>
-              <span className="flex-1 truncate font-bold">{r.winner === null ? t.roundDraw : t.roundWin(tsoName(room, r.winner, mySeat, t))}</span>
+              <span className="flex-1 truncate font-bold">{r.winner === null ? t.roundDraw : t.roundWin(name(r.winner))}</span>
               <span className="text-(--accent)">{t.ending[r.ending]}</span>
               <span className="font-mono text-white/40">{r.plies}{t.actions}</span>
             </li>

@@ -14,8 +14,9 @@ import {
   type TsoAction, type TsoRound, type TsoSeat, LINES, N_CELLS, NEIGHBOURS, OPENING, TRIANGLES, CENTER, TSO_MAX_H, TSO_PLY_LIMIT, other, turnOf,
 } from './threeStoryOmok';
 
-export type TsoLevel = 'easy' | 'normal' | 'hard';
-export const TSO_LEVELS: TsoLevel[] = ['easy', 'normal', 'hard'];
+/** 'hell' (매우 어려움) is the deep search in threeStoryOmokHell.ts; here it plays as 'hard' (a stand-in that is never normally asked). */
+export type TsoLevel = 'easy' | 'normal' | 'hard' | 'hell';
+export const TSO_LEVELS: TsoLevel[] = ['easy', 'normal', 'hard', 'hell'];
 
 // 5-cell windows along every line.
 const WINDOWS: number[][] = [];
@@ -169,7 +170,7 @@ export function chooseTsoAction(g: TsoRound, level: TsoLevel, rng: Rng = Math.ra
   }
   const op = other(seat);
   const opening = g.ply < OPENING.length;
-  const K = level === 'hard' ? (opening ? 10 : 56) : 24;
+  const K = level === 'hard' || level === 'hell' ? (opening ? 10 : 56) : 24;
   const candidates = all.filter((x) => x.s > -WIN).slice(0, K);
   if (!candidates.length) return all[0].a;
   let best: TsoAction = candidates[0].a;

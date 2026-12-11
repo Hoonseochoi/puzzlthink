@@ -25,6 +25,8 @@ export type TsoRoom = BaseRoom & AwayFields & {
   match: TsoMatch;
   /** Host clock: no AI step (or round change) before this. */
   holdUntil: number;
+  /** AI match at 매우 어려움: each finished round's moves, for the record of a win ([cell] placed, [from, to] moved). */
+  logs?: { first: TsoSeat; moves: number[][] }[];
 };
 
 export type TsoRoomAction =
@@ -35,6 +37,8 @@ export type TsoRoomAction =
   | { t: 'next' }
   | { t: 'resign' }
   | { t: 'ai' }
+  /** The 매우 어려움 AI's action, worked out in a Web Worker for action `ply` of match `gid`. */
+  | { t: 'hell'; a: TsoAction; gid: string; ply: number }
   | { t: 'timeout' }
   | { t: 'away'; seat: number }
   | { t: 'rejoin' };
@@ -60,7 +64,7 @@ function startRoom(state: TsoRoom, shuffle = true): TsoRoom {
   if (shuffle && Math.random() < 0.5) { seats = [seats[1], seats[0]]; ai = [ai[1], ai[0]]; }
   // Round 1: a coin toss picks who chooses the order (the show used a vote).
   const chooser = (Math.random() < 0.5 ? 0 : 1) as TsoSeat;
-  const fresh: TsoRoom = { ...state, seats, ai, phase: 'playing', ...resetAway(SEATS), match: newMatch(chooser, newSid()), holdUntil: Date.now() + 900 };
+  const fresh: TsoRoom = { ...state, seats, ai, phase: 'playing', ...resetAway(SEATS), match: newMatch(chooser, newSid()), holdUntil: Date.now() + 900, logs: undefined };
   return withMatch(fresh, fresh.match);
 }
 
@@ -77,7 +81,10 @@ function withMatch(state: TsoRoom, match: TsoMatch, hold = TSO_AI_HOLD_MS): TsoR
   const done = match.phase === 'finished';
   const holdUntil = match.phase === 'between' ? now + TSO_BETWEEN_MS : Math.max(state.holdUntil, now + hold);
   const deadline = done || state.solo || match.phase === 'between' ? Number.MAX_SAFE_INTEGER : holdUntil + TSO_TURN_SEC * 1000;
-  return { ...state, match, phase: done ? 'finished' : 'playing', holdUntil, deadline };
+  const logs = state.solo && state.level === 'hell' && match.rounds.length > state.match.rounds.length
+    ? [...(state.logs ?? []), { first: match.round.first, moves: match.round.log.flatMap((s) => (s.k === 'pass' ? [] : [s.k === 'move' ? [s.from, s.to] : [s.to]])) }]
+    : state.logs;
+  return { ...state, ...(logs ? { logs } : {}), match, phase: done ? 'finished' : 'playing', holdUntil, deadline };
 }
 
 /** The AI (or the AI standing in for a seat) plays that seat's pending decision. */
@@ -142,6 +149,12 @@ export function reduceTsoRoom(state: TsoRoom, action: TsoRoomAction, seat: numbe
       if (match) next = withMatch(state, match);
       break;
     }
+    case 'hell': {
+      if (!isHost || !tsoHellTurn(state) || m.gid !== action.gid || m.round.ply !== action.ply) break;
+      const match = playInMatch(m, turnOf(m.round), action.a);
+      if (match) next = withMatch(state, match);
+      break;
+    }
     case 'timeout': {
       if (!isHost || state.phase !== 'playing' || state.solo || now < state.deadline) break;
       const s = tsoWaitingOn(m);
@@ -162,6 +175,10 @@ export function reduceTsoRoom(state: TsoRoom, action: TsoRoomAction, seat: numbe
   return next ? bump(next) : null;
 }
 
+/** The AI match at 매우 어려움, with the AI to place or move: its action comes from a Web Worker ('hell'), not from the reducer. */
+export const tsoHellTurn = (state: TsoRoom) =>
+  !!state.solo && state.level === 'hell' && state.phase === 'playing' && state.match.phase === 'play' && state.ai[turnOf(state.match.round)];
+
 /** Host-run steps: away seats to the AI, AI choices and actions, the next round. */
 export function tsoAutoAction(state: TsoRoom): TsoRoomAction | null {
   if (state.phase !== 'playing') return null;
@@ -169,6 +186,7 @@ export function tsoAutoAction(state: TsoRoom): TsoRoomAction | null {
   if (gone !== null) return { t: 'away', seat: gone };
   if (Date.now() < state.holdUntil) return null;
   if (state.match.phase === 'between') return { t: 'next' };
+  if (tsoHellTurn(state)) return null;
   const s = tsoWaitingOn(state.match);
   return s !== null && state.ai[s] ? { t: 'ai' } : null;
 }

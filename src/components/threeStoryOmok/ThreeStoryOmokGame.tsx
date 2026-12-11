@@ -9,7 +9,8 @@ import { THREE_STORY_OMOK_ROOM } from '@/hooks/useThreeStoryOmokRoom';
 import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { useEndReveal } from '@/hooks/useEndReveal';
 import { type TsoLevel } from '@/lib/threeStoryOmokAi';
-import { createTsoRoom } from '@/lib/threeStoryOmokRoom';
+import { createTsoRoom, tsoHellTurn } from '@/lib/threeStoryOmokRoom';
+import { requestTsoHell } from '@/lib/threeStoryOmokHellClient';
 import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
@@ -24,7 +25,7 @@ import { StoneIcon } from './TsoStones';
 function readLevel(): TsoLevel {
   if (typeof window === 'undefined') return 'normal';
   const v = new URLSearchParams(window.location.search).get('difficulty');
-  return v === 'easy' || v === 'hard' ? v : 'normal';
+  return v === 'easy' || v === 'hard' || v === 'hell' ? v : 'normal';
 }
 
 /** 3층 오목 against the AI, all in this browser. */
@@ -41,6 +42,20 @@ export default function ThreeStoryOmokGame() {
   const reveal = useEndReveal(resultKey);
   useTsoReport(state, 0, 'ai');
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
+  // 매우 어려움 thinks in a Web Worker: ask once per turn, and answer no sooner than the usual pause.
+  const hellKey = state && tsoHellTurn(state) ? `${state.match.gid}-${state.match.rounds.length}-${state.match.round.ply}` : null;
+  useEffect(() => {
+    if (!hellKey || !state) return;
+    let cancelled = false;
+    const { match, holdUntil } = state;
+    void requestTsoHell(match.round).then(async (a) => {
+      await new Promise((resolve) => { window.setTimeout(resolve, Math.max(0, holdUntil - Date.now())); });
+      if (!cancelled && a) dispatch({ t: 'hell', a, gid: match.gid, ply: match.round.ply });
+    });
+    return () => { cancelled = true; };
+    // Keyed by the turn; the state of that turn does not change until it is answered.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hellKey, dispatch]);
   const again = () => { setClosedKey(null); reset(); };
 
   return (

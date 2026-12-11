@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale, path: '/three-story-omok',
     title: korean ? '3층 오목 — 피의 게임X 데스매치, 룰 정리·온라인 무료 1:1' : 'Three-Story Omok — The Bloody Game X death match, play free online',
     description: korean
-      ? '피의 게임X 3일차 데스매치 3층 오목을 방송 규칙대로 무료로. 삼각형 격자와 돌 25개, 1-2-2-1 기본 배치, 놓기와 옮겨 쌓기, 최대 3층, 위에서 본 정확히 5목·3층 다섯·이웃한 3층 셋, 3판 2선승. AI 쉬움·보통·어려움, 친구·공개방 1:1.'
-      : 'Play Three-Story Omok from The Bloody Game X (day-3 death match) free, with the show’s rules: a triangular grid, 25 stones each, the 1-2-2-1 opening, place or move and stack up to three high, exactly five from above, five on the third level or three adjacent on top, best of three. Easy, normal and hard AI, friends or open rooms.',
+      ? '피의 게임X 3일차 데스매치 3층 오목을 방송 규칙대로 무료로. 삼각형 격자와 돌 25개, 1-2-2-1 기본 배치, 놓기와 옮겨 쌓기, 최대 3층, 위에서 본 정확히 5목·3층 다섯·이웃한 3층 셋, 3판 2선승. AI 쉬움부터 매우 어려움까지, 친구·공개방 1:1.'
+      : 'Play Three-Story Omok from The Bloody Game X (day-3 death match) free, with the show’s rules: a triangular grid, 25 stones each, the 1-2-2-1 opening, place or move and stack up to three high, exactly five from above, five on the third level or three adjacent on top, best of three. Easy to very hard AI, friends or open rooms.',
     keywords: korean
       ? ['3층 오목', '3층오목', '피의 게임X 3층 오목', '피의게임X 3층 오목', '피의 게임X 데스매치', '피의게임X', '쌓는 오목', '쌓기 오목', '오목 변형', '3층 오목 규칙', '3층 오목 룰', '1:1 두뇌 게임']
       : ['Three-Story Omok', 'Bloody Game X', 'stacking gomoku', 'gomoku variant online', 'three story omok rules', '3층 오목'],

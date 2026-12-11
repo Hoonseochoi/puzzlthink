@@ -126,7 +126,7 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     rooms: [{ label: 'roomTwo', create: prepareMineOblivionRoom }], useRoom: useMineOblivionRoom,
   },
   threeStoryOmok: {
-    path: '/three-story-omok', ai: [{ label: 'tsoNormal', query: 'difficulty=normal' }, { label: 'tsoHard', query: 'difficulty=hard' }, { label: 'tsoEasy', query: 'difficulty=easy' }],
+    path: '/three-story-omok', ai: [{ label: 'tsoNormal', query: 'difficulty=normal' }, { label: 'tsoHard', query: 'difficulty=hard' }, { label: 'tsoHell', query: 'difficulty=hell' }, { label: 'tsoEasy', query: 'difficulty=easy' }],
     rooms: [{ label: 'roomTwo', create: prepareThreeStoryOmokRoom }], useRoom: useThreeStoryOmokRoom,
   },
   // 금은동: 1:1 or 3-player vs AI, the coach tutorial and one phone passed around. Rooms (friends and 오픈 대전) are 2–4
