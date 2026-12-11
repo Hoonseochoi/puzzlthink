@@ -8,7 +8,8 @@ export const TRAILER = {
   src: `${PUZZLE_CRIME_ART}/trailer-ep1.mp4`,
   poster: `${PUZZLE_CRIME_ART}/trailer-ep1-poster.jpg`,
   seconds: 22,
-  uploaded: '2026-11-29',
+  /** ISO 8601 with the time zone: Google flags a bare date in VideoObject.uploadDate. */
+  uploaded: '2026-11-29T00:00:00+09:00',
 };
 
 /** schema.org VideoObject for the trailer (put it in the page's JSON-LD graph). */
