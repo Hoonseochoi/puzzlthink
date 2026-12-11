@@ -37,6 +37,7 @@ import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
 import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
+import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 import { CHANGED_TAG } from './changedTags';
 import { clock as propClock } from '@/lib/propositionGoClient';
@@ -351,6 +352,7 @@ export function useHomeEvents(races: Races) {
 }
 
 export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Preview: ComponentType<{ id: GameId }>; openMatch: ReactNode; /** 'p' while the desktop layout (with its own h1) is in the same HTML */ Heading?: 'h1' | 'p' }) {
+  const xmasCard = useXmasCards();
   const t = useTranslations('Home');
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
@@ -510,10 +512,10 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
             // an off-screen card skips painting (big hi-dpi phones and foldables left some blank)
             <li key={g.id} className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
               <Link href={g.href} onClick={() => pushRecent(g.href)} className="block active:scale-95">
-                <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={g.id === 'slitherlink' ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
+                <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={xmasCard(g.id) ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                   <span className="absolute inset-[9%] overflow-hidden rounded-[14px] bg-[#17201e]/90"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
                   {g.id === 'hiddenWordPlus' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-[#2a1a04]">NEW+</span>
-                    : g.id === 'slitherlink' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
+                    : xmasCard(g.id) ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
                           : CHANGED_TAG[g.id] ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#3fb8ff] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.02em] text-[#04263a] shadow-[0_0_10px_rgba(63,184,255,.5)]">{tc(CHANGED_TAG[g.id]!)}</span>
                           : NEW.includes(g.id) && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.08em] text-white">NEW</span>}
                   {g.id === 'hiddenWordPlus' && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-[#7c5cff] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.02em] text-white shadow-[0_0_10px_rgba(124,92,255,.55)]">{t('partyOpenTag')}</span>}

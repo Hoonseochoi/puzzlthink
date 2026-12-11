@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { doneLines } from '@/lib/nonogram';
 import type { NonoBoard as Board } from '@/lib/logicPuzzles';
+import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 
 export type NonoTool = 'fill' | 'cross';
 
@@ -13,18 +14,22 @@ const GRID = '#ded3c1';
 const GRID5 = '#b9ab93';
 /** The stone palette (PUZZLTHINK characters): a solved picture lights up in these, corner to corner. */
 const MOSAIC = ['#ff5b45', '#ff8a2b', '#ffd23f', '#3fcf6a', '#21c2b5', '#3f8cff', '#8b5cf6', '#f05aa8'];
+/** The Christmas picture: gift boxes in these papers. */
+const GIFTS = ['#d7263d', '#1e8a56', '#ffb52e', '#3f8cff', '#f05aa8', '#2fa869'];
 
 /**
  * The 노노그램 board: numbers on top and on the left, cells as dark glossy stones on cream paper.
  * Tap a cell to fill (or ✕ with the ✕ tool); drag to paint a straight run along one row or column.
  * A row / column whose numbers are met fades its numbers. When solved, the picture turns into a colour mosaic.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ * `festive` draws the Christmas look (looks only).
  */
-export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = false, solvedGlow = false, showAnswer = false }: {
+export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = false, solvedGlow = false, showAnswer = false, festive = false }: {
   board: Board; marks: number[]; tool: NonoTool; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solvedGlow?: boolean; showAnswer?: boolean;
+  readOnly?: boolean; solvedGlow?: boolean; showAnswer?: boolean; festive?: boolean;
 }) {
   const n = board.size;
+  const mosaic = festive ? GIFTS : MOSAIC;
   const { rows, cols } = board.clues;
   const R = Math.max(1, ...rows.map((r) => r.length || 1));
   const C = Math.max(1, ...cols.map((c) => c.length || 1));
@@ -92,7 +97,7 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
       ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="board"
       className={`mx-auto block w-full touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45),inset_0_0_0_1px_rgba(255,255,255,.6)] ${readOnly ? '' : 'cursor-pointer'}`}
       // Fits the screen height too (the board is a little taller than wide because of the numbers on top).
-      style={{ background: PAPER, aspectRatio: `${W} / ${H}`, maxWidth: `min(100%, calc((100svh - 270px) * ${(W / H).toFixed(3)}))` }}
+      style={{ ...(festive ? { background: XMAS.paper, boxShadow: XMAS_FRAME } : { background: PAPER }), aspectRatio: `${W} / ${H}`, maxWidth: `min(100%, calc((100svh - 270px) * ${(W / H).toFixed(3)}))` }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end} onPointerLeave={() => setHover(null)}
     >
       <defs>
@@ -101,6 +106,7 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
           <stop offset="55%" stopColor="#22242b" />
           <stop offset="100%" stopColor="#0b0b0e" />
         </linearGradient>
+        {festive && <linearGradient id="nono-gift" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#d7263d" /><stop offset="100%" stopColor="#a3152a" /></linearGradient>}
       </defs>
       {/* Clue strips (the hovered row / column glows) */}
       <rect x={left} y={0} width={n} height={top - 0.08} rx={0.2} fill={CLUE_BG} />
@@ -134,13 +140,22 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
         const x = left + c, y = top + r;
         const filled = showAnswer ? board.answer[cell] === 1 : marks[cell] === 1;
         if (filled) {
-          const color = solvedGlow ? MOSAIC[(r + c) % MOSAIC.length] : showAnswer && marks[cell] !== 1 ? '#f2b630' : undefined;
-          return <rect key={cell} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={0.2}
-            style={{ fill: color ?? 'url(#nono-stone)', transition: `fill .35s ease ${solvedGlow ? (r + c) * 35 : 0}ms` }} />;
+          const color = solvedGlow ? mosaic[(r + c) % mosaic.length] : showAnswer && marks[cell] !== 1 ? '#f2b630' : undefined;
+          const box = <rect key={cell} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={festive ? 0.12 : 0.2}
+            style={{ fill: color ?? (festive ? 'url(#nono-gift)' : 'url(#nono-stone)'), transition: `fill .35s ease ${solvedGlow ? (r + c) * 35 : 0}ms` }} />;
+          if (!festive) return box;
+          // A gift box: ribbon both ways and a bow.
+          return (
+            <g key={cell}>
+              {box}
+              <path d={`M${x + 0.5} ${y + 0.07}v.86M${x + 0.07} ${y + 0.5}h.86`} stroke="#ffe3a1" strokeWidth={0.11} />
+              <path d={`M${x + 0.5} ${y + 0.5}q-.26 -.24 -.24 .02q.02 .16 .24 -.02q.26 -.24 .24 .02q-.02 .16 -.24 -.02`} fill="#fff6da" stroke="#c98a00" strokeWidth={0.025} />
+            </g>
+          );
         }
         if (marks[cell] === 2 && !showAnswer) {
           const s = 0.18, cx = x + 0.5, cy = y + 0.5;
-          return <path key={cell} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke="#b0a48f" strokeWidth={0.07} strokeLinecap="round" />;
+          return <path key={cell} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={festive ? XMAS.cross : '#b0a48f'} strokeWidth={0.07} strokeLinecap="round" />;
         }
         return null;
       })}

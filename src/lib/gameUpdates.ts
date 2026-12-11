@@ -1,4 +1,4 @@
-import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
+import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -1339,6 +1339,24 @@ const LOGIC_TIMING_NOTES: GameUpdate[] = [
 for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// Christmas look for the logic puzzles (src/lib/xmasTheme.ts): on until the end of 12/31.
+const XMAS_LOOK: Record<string, { ko: string; en: string }> = {
+  masyu: { ko: '돌들이 산타 모자를 쓰고, 고리는 꼬마전구 줄이 됐어요.', en: 'The stones wear Santa hats and the loop is a string of fairy lights.' },
+  colorlink: { ko: '돌은 트리 장식 볼이 되고, 이은 선에는 꼬마전구가 달려요.', en: 'The stones are tree ornaments and the lines carry fairy lights.' },
+  onestroke: { ko: '산타 돌에서 별까지, 지나간 길이 사탕 지팡이가 돼요.', en: 'From the Santa stone to the star, your path becomes a candy cane.' },
+  starbattle: { ko: '놓는 돌마다 산타 모자를 써요.', en: 'Every stone you place wears a Santa hat.' },
+  binairo: { ko: '흑돌은 산타, 백돌은 눈사람이 됐어요.', en: 'Black stones are Santas and white stones are snowmen.' },
+  nonogram: { ko: '칠한 칸이 선물 상자가 되고, 다 풀면 알록달록한 선물 그림이 돼요.', en: 'Filled cells are gift boxes, and a solved picture turns into a pile of colourful presents.' },
+};
+for (const [key, look] of Object.entries(XMAS_LOOK)) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [{
+    date: '12/11', icon: TreePine,
+    ko: { title: '크리스마스 테마가 열렸어요', desc: `${look.ko} 12월 31일까지 볼 수 있고, 위쪽 나무 버튼으로 언제든 끄고 켤 수 있어요. 규칙과 기록은 그대로예요.` },
+    en: { title: 'The Christmas look is here', desc: `${look.en} It stays until December 31, and the tree button at the top turns it off or on. Rules and records are unchanged.` },
+  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.

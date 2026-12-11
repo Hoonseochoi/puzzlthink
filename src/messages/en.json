@@ -10163,5 +10163,11 @@
     "days": "Ends in {d}d {h}h",
     "hours": "Ends in {h}h {m}m",
     "minutes": "Ends in {m}m"
+  },
+  "Xmas": {
+    "name": "Christmas",
+    "turnOn": "Turn on the Christmas look",
+    "turnOff": "Turn off the Christmas look",
+    "clearCheer": "MERRY CHRISTMAS · Solved"
   }
 }

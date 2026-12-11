@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { brokenPearls, edgeAt, geometry, hEdge, vEdge } from '@/lib/masyu';
 import type { MasyuBoard as Board } from '@/lib/logicPuzzles';
+import { Bulb, SantaHat } from '@/components/xmas/XmasPieces';
+import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 const BG = '#f7f2e8';
@@ -18,12 +20,14 @@ type Point = { x: number; y: number };
  * (they smile once their rule is kept, frown when it is broken).
  * Tap between two cell centers to cycle line → ✕ → empty; or drag from cell to cell to draw (dragging over a line erases).
  * `onMarks` gets [edge, value] pairs with a gesture id (one undo step per tap or drag).
+ * `festive` draws the Christmas look (looks only), `motion` lets its lights move.
  */
-export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false }: {
+export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean;
+  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean; solved?: boolean; festive?: boolean; motion?: boolean;
 }) {
   const n = board.size;
+  const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.pine, cross: XMAS.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
   const g = geometry(n);
   const prefix = `ms${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -109,31 +113,42 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
   const cross = (edge: number) => {
     const { horizontal, r, c } = edgeAt(n, edge);
     const cx = horizontal ? c + 1 : c + 0.5, cy = horizontal ? r + 0.5 : r + 1, s = 0.08;
-    return <path key={`x${edge}`} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke="#a89d8a" strokeWidth={0.04} strokeLinecap="round" />;
+    return <path key={`x${edge}`} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={look.cross} strokeWidth={0.04} strokeLinecap="round" />;
   };
 
   return (
     <svg
       ref={svgRef} viewBox={`0 0 ${n} ${n}`} role="img" aria-label="board"
       className={`mx-auto block aspect-square w-full max-w-[min(100%,calc(100svh-300px))] touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45),inset_0_0_0_1px_rgba(255,255,255,.6)] lg:max-w-[min(100%,calc(100svh-250px))] ${readOnly ? '' : 'cursor-pointer'}`}
-      style={{ background: BG }}
+      style={{ background: look.bg, ...(festive ? { boxShadow: XMAS_FRAME } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
       {Array.from({ length: n - 1 }, (_, i) => (
-        <g key={`g${i}`} stroke={GRID} strokeWidth={0.02}>
+        <g key={`g${i}`} stroke={look.grid} strokeWidth={0.02}>
           <line x1={i + 1} y1={0} x2={i + 1} y2={n} />
           <line x1={0} y1={i + 1} x2={n} y2={i + 1} />
         </g>
       ))}
-      {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.045} fill={DOT} />)}
+      {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.045} fill={look.dot} />)}
       {marks.map((m, e) => (m === 2 ? cross(e) : null))}
-      {marks.map((m, e) => (m === 1 ? seg(e, LINE, 0.17, `l${e}`, dimLines ? 0.25 : 1) : null))}
+      {marks.map((m, e) => (m === 1 ? seg(e, look.line, festive ? 0.12 : 0.17, `l${e}`, dimLines ? 0.25 : 1) : null))}
+      {festive && !dimLines && marks.map((m, e) => {
+        if (m !== 1) return null;
+        const { horizontal, r, c } = edgeAt(n, e);
+        return <Bulb key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;
+      })}
       {solutionLines && solutionLines.map((e) => seg(e, SOLUTION, 0.17, `s${e}`))}
       {board.pearls.map((p, cell) => {
         if (!p) return null;
         const mood = broken.has(cell) ? 'worried' : degree[cell] === 2 ? 'happy' : 'idle';
-        return <StoneFace key={`p${cell}`} prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={(cell % n) + 0.5} cy={Math.floor(cell / n) + 0.5} r={0.33} mood={mood} />;
+        const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
+        return (
+          <g key={`p${cell}`}>
+            <StoneFace prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={cx} cy={cy} r={0.33} mood={mood} />
+            {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
+          </g>
+        );
       })}
     </svg>
   );

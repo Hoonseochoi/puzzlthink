@@ -40,6 +40,7 @@ import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
 import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
+import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 
 // Home description keys that do not follow `${id}Description`.
@@ -89,6 +90,7 @@ function FeedList({ items }: { items: FeedItem[] }) {
 }
 
 export default function HomeWeb({ Preview, openMatch, className = '' }: { Preview: ComponentType<{ id: GameId }>; openMatch: ReactNode; className?: string }) {
+  const xmasCard = useXmasCards();
   const t = useTranslations('Home');
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
@@ -257,10 +259,10 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                   // painting all 40-odd animated cards at once left some blank (Galaxy Fold, 11/29).
                   <li key={g.id} className="max-lg:[contain-intrinsic-size:auto_260px] max-lg:[content-visibility:auto]">
                     <Link href={g.href} onClick={() => pushRecent(g.href)} className={`group block h-full p-2 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-[0_20px_44px_rgba(30,38,36,.13)] active:scale-[.98] md:p-2.5 ${CARD}`}>
-                      <span className="relative block aspect-square overflow-hidden rounded-[18px]" style={g.id === 'slitherlink' ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.32)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
+                      <span className="relative block aspect-square overflow-hidden rounded-[18px]" style={xmasCard(g.id) ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.32)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                         <span className="absolute inset-[9%] overflow-hidden rounded-[13px] bg-[#17201e]/90 transition duration-300 group-hover:scale-[1.05]"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
                         {g.id === 'hiddenWordPlus' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-0.5 text-[9px] font-black tracking-[0.04em] text-[#2a1a04] shadow-[0_0_10px_rgba(255,214,107,.5)]">NEW+</span>
-                          : g.id === 'slitherlink' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[9px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
+                          : xmasCard(g.id) ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[9px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
                           : CHANGED_TAG[g.id] ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#3fb8ff] px-1.5 py-0.5 text-[9px] font-black tracking-[0.02em] text-[#04263a] shadow-[0_0_10px_rgba(63,184,255,.5)]">{tc(CHANGED_TAG[g.id]!)}</span>
                           : NEW.includes(g.id) && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[9px] font-black tracking-[0.08em] text-white">NEW</span>}
                         {g.id === 'hiddenWordPlus' && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-[#7c5cff] px-1.5 py-0.5 text-[9px] font-black tracking-[0.02em] text-white shadow-[0_0_10px_rgba(124,92,255,.55)]">{t('partyOpenTag')}</span>}

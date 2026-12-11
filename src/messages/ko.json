@@ -10351,5 +10351,11 @@
     "days": "마감까지 {d}일 {h}시간 남음",
     "hours": "마감까지 {h}시간 {m}분 남음",
     "minutes": "마감까지 {m}분 남음"
+  },
+  "Xmas": {
+    "name": "크리스마스",
+    "turnOn": "크리스마스 테마 켜기",
+    "turnOff": "크리스마스 테마 끄기",
+    "clearCheer": "MERRY CHRISTMAS · 다 풀었어요"
   }
 }

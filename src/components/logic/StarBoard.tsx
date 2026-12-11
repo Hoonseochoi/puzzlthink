@@ -3,9 +3,11 @@
 import { useEffect, useId, useMemo, useRef } from 'react';
 import { STAR_TINTS, conflicts } from '@/lib/starbattle';
 import type { StarBoard as Board } from '@/lib/logicPuzzles';
+import { SantaHat } from '@/components/xmas/XmasPieces';
+import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import { StoneDefs, StoneFace } from './StoneFace';
 
-const EDGE = '#2a2620';
+const INK = '#2a2620';
 const SOLUTION = '#f2b630';
 
 /**
@@ -13,12 +15,14 @@ const SOLUTION = '#f2b630';
  * Tap a cell to cycle ✕ → stone → empty; drag across cells to lay ✕ marks (starting on a ✕ erases them).
  * A stone that breaks a rule frowns with a red ring; once the board is solved every stone smiles.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
+ * `festive` draws the Christmas look (looks only).
  */
-export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false }: {
+export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean;
 }) {
   const n = board.size;
+  const EDGE = festive ? XMAS.pineDark : INK;
   const prefix = `sb${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const live = useRef(marks);
@@ -80,7 +84,7 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
     <svg
       ref={svgRef} viewBox={`-0.06 -0.06 ${n + 0.12} ${n + 0.12}`} role="img" aria-label="board"
       className={`mx-auto block aspect-square w-full max-w-[min(100%,calc(100svh-300px))] touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45)] lg:max-w-[min(100%,calc(100svh-250px))] ${readOnly ? '' : 'cursor-pointer'}`}
-      style={{ background: EDGE }}
+      style={{ background: EDGE, ...(festive ? { boxShadow: XMAS_FRAME } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
@@ -110,6 +114,7 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
           <g key={`s${cell}`} style={{ transition: 'opacity .2s' }}>
             {missed && <circle cx={cx} cy={cy} r={0.44} fill="none" stroke={SOLUTION} strokeWidth={0.07} />}
             <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.33} mood={!showAnswer && bad.has(cell) ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} />
+            {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
           </g>
         );
       })}

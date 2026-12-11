@@ -18,6 +18,9 @@ import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, forma
 import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken, beatMap, BEAT_MS } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
+import XmasToggle from '@/components/xmas/XmasToggle';
+import SlitherSnow from '@/components/slitherlink/SlitherSnow';
+import { useXmas, xmasShell } from '@/lib/xmasTheme';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
 import StarBoard from './StarBoard';
@@ -71,7 +74,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const isBlock = game === 'blockstack' || game === 'blockglass'; // 블록쌓기 (기본 and 유리 블록)
   const t = useTranslations('Logic');
   const tc = useTranslations('Common');
+  const tx = useTranslations('Xmas');
   const name = tc(spec.catalog);
+  const xmas = useXmas(game);
   const { user, ready, configured } = useAuth();
   const [mode, setMode] = useState<Mode>('challenge');
   const [size, setSize] = useState<number>(spec.sizes[1]);
@@ -383,9 +388,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const answerLines = useMemo(() => (board?.kind === 'masyu' && phase === 'gaveUp' ? board.answer.flatMap((v, e) => (v ? [e] : [])) : null), [board, phase]);
 
   const boardView = board && (board.kind === 'masyu'
-    ? <MasyuBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solutionLines={answerLines} dimLines={phase === 'gaveUp'} />
+    ? <MasyuBoard board={board} solved={phase === 'solved'} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solutionLines={answerLines} dimLines={phase === 'gaveUp'} />
     : board.kind === 'nonogram'
-      ? <NonogramBoard board={board} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solvedGlow={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+      ? <NonogramBoard board={board} festive={xmas.on} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solvedGlow={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'nurikabe'
         ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hitori'
@@ -393,16 +398,16 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       : board.kind === 'kenken'
         ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
-        ? <StarBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+        ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
         : board.kind === 'binairo'
-          ? <BinairoBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />
+          ? <BinairoBoard board={board} festive={xmas.on} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />
           : board.kind === 'onestroke'
-            ? <OneStrokeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+            ? <OneStrokeBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
             : board.kind === 'magicswap'
               ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
               : board.kind === 'blockstack'
                 ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
-                : <ColorLinkBoard board={board} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
+                : <ColorLinkBoard board={board} festive={xmas.on} motion={xmas.motion} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
 
   const rankingPanel = (
     <section className={PANEL}>
@@ -427,10 +432,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
   return (
     // 블록쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
-    <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={{ ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
+    <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={xmas.on ? xmasShell(spec.accent, spec.ink) : { ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
+      {xmas.motion && <SlitherSnow />}
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
+        {xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}
         <GameUpdates game={game} /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>
@@ -563,6 +570,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">
+                  {xmas.on && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="xmas-cheer">{tx('clearCheer')}</p>}
                   {mode === 'practice' ? (phase === 'solved' ? <>
                     <p className="flex items-center justify-center gap-2 text-2xl font-black"><Check size={24} className="text-[#7ee2ae]" />{t('solvedTitle', { time: formatClock(endMs) })}</p>
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: `${board?.size}×${board?.size}` })}</p>
