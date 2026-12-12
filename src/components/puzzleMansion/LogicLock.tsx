@@ -79,24 +79,29 @@ function useMarks(count: number, filled: (marks: number[]) => string | null, onF
   return { marks, apply, solved: !!code, clear: () => setMarks(new Array(count).fill(0)) };
 }
 
-/** Whether a picture under public/puzzle-mansion/ev has landed (art is added after the code: until then, none). */
-function usePic(pic: string | undefined) {
-  const [ok, setOk] = useState(false);
+/** A picture under public/puzzle-mansion/ev: 'wait' while it loads, its address once loaded, null when it is not
+ *  there (art is added after the code). */
+function usePic(pic: string | undefined): string | null | 'wait' {
+  const [state, setState] = useState<{ pic?: string; src: string | null | 'wait' }>({ src: 'wait' });
   useEffect(() => {
     if (!pic) return;
     let alive = true;
-    const img = new Image();
-    img.onload = () => { if (alive) setOk(true); };
-    img.src = `/puzzle-mansion/ev/${pic}.webp`;
+    const src = `/puzzle-mansion/ev/${pic}.webp`, img = new Image();
+    img.onload = () => { if (alive) setState({ pic, src }); };
+    img.onerror = () => { if (alive) setState({ pic, src: null }); };
+    img.src = src;
     return () => { alive = false; };
   }, [pic]);
-  return ok ? `/puzzle-mansion/ev/${pic}.webp` : null;
+  if (!pic) return null;
+  return state.pic === pic ? state.src : 'wait';
 }
 
-/** The thing the puzzle is on, as a strip above it, once its picture is there. */
+/** The thing the puzzle is on, as a strip above it. Its room is kept while it loads, so the board under it does not
+ *  jump while someone is drawing; a picture not there yet leaves no strip. */
 function ArtStrip({ pic }: { pic: string }) {
   const src = usePic(pic);
-  if (!src) return null;
+  if (src === null) return null;
+  if (src === 'wait') return <div className="aspect-[3/1] w-full rounded-2xl bg-white/5" />;
   // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
   return <img src={src} alt="" className="ms-zoom-in aspect-[3/1] w-full rounded-2xl object-cover ring-1 ring-white/10" />;
 }
@@ -151,7 +156,9 @@ function TrailPad({ board, label, done, onFilled }: { board: Extract<Logic2Board
       {[0, 1, 2].map((k) => <rect key={k} x={(board.start % n) * TC + 4} y={14 + k * 9} width={TC - 8} height={2} fill="#6b5b4a" />)}
       <rect y={TC} width={TC} height={W - TC} fill="#3f5a3a" />
       {Array.from({ length: n - 1 }, (_, k) => <ellipse key={k} cx={TC / 2} cy={TC * (k + 1.5)} rx={TC / 2 - 2} ry={TC / 2 - 4} fill="#f2f5f8" opacity={0.8} />)}
-      {pic && <image href={pic} width={W} height={W} preserveAspectRatio="xMidYMid slice" />}
+      {/* the painted yard: its hedge band is the left 1/7 already, its porch band runs to 18% of the height, so it is
+          stretched 4.5% taller and lifted for the porch's edge to meet the house row (1/7) */}
+      {pic && pic !== 'wait' && <image href={pic} x={0} y={-0.045 * W} width={W} height={1.045 * W} preserveAspectRatio="none" />}
       {/* cells of the yard */}
       {Array.from({ length: n * n }, (_, i) => i).filter((i) => walkable(board, i) && i !== board.start).map((i) => {
         const { x, y } = xy(i);
@@ -273,7 +280,7 @@ export function KnifeSlotsLock({ spec, onSubmit, onRules }: { spec: LockSpec; on
             <text x={SLOT_X(i)} y={TOP + DEPTH + 10} textAnchor="middle" fontSize={10} fontWeight={800} fill="#f3d9a8" opacity={0.8}>{i + 1}</text>
           </g>;
         })}
-        <text x={W / 2} y={trayTop - 8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#ffffff" opacity={0.55}>뽑아 둔 칼</text>
+        <text x={W / 2} y={trayTop - 8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#ffffff" opacity={0.55}>건조대의 칼</text>
         {tray.map((k, j) => {
           const cx = 75 + j * 75, on = held === k.id;
           return <g key={k.id} onClick={() => { if (busy) return; play('tap'); setHeld(on ? null : k.id); }} className={busy ? '' : 'cursor-pointer'} role="button" aria-label={`${k.label}${on ? ' · 고름' : ''}`}>
