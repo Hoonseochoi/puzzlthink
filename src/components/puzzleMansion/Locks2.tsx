@@ -284,14 +284,15 @@ export function SafeLock({ spec, givens, pencil, onSubmit, onRules }: { spec: Lo
   );
 }
 
-// ── 암호 쪽지 (우체통 상자): two dials, the table (거울 / 밀기) and the steps; the notes read themselves ──────────────
-// The coded lines come from the server with the mailbox. A wrong setting only shows scrambled text (no penalty); the
-// setting that reads the notes is what opens the lock.
+// ── 암호 쪽지 (우체통 상자): each stage shows only its own tool; the notes read themselves ──────────────────────────
+// Stage 1 holds the lid's table up to a mirror (one switch); stage 2 shifts by the key word (one dial). Owner 12/12:
+// both tools on both stages left players unsure whether to press 거울 or turn 밀기. The coded lines come from the
+// server with the mailbox; a wrong setting only shows scrambled text (no penalty), and the reading setting opens it.
 export function CipherLock({ spec, data, stage, onSubmit, onRules }: { spec: LockSpec; data: NonNullable<Reveal['cipher']>; stage: 1 | 2; onSubmit: (code: string) => Promise<LockFeedback>; onRules?: () => void }) {
-  const [mode, setMode] = useState<'mirror' | 'shift'>('shift');
+  const [mirrored, setMirrored] = useState(false);
   const [n, setN] = useState(0);
   const [state, setState] = useState<LockFeedback>('idle');
-  const setting: CipherSetting = mode === 'mirror' ? { mode } : { mode, n };
+  const setting: CipherSetting = stage === 1 ? (mirrored ? { mode: 'mirror' } : { mode: 'shift', n: 0 }) : { mode: 'shift', n };
   const notes = data.notes.filter((x) => x.stage === stage || (stage === 1 && x.stage === 0));
   const send = async () => {
     setState('busy');
@@ -305,9 +306,10 @@ export function CipherLock({ spec, data, stage, onSubmit, onRules }: { spec: Loc
     <div className="flex w-full flex-col items-center gap-3">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
       <div className="flex w-full items-center justify-center gap-2">
-        <span className="inline-flex overflow-hidden rounded-xl ring-1 ring-white/15">{(['mirror', 'shift'] as const).map((m) => (
-          <button key={m} type="button" onClick={() => { play('tap'); setMode(m); }} className={`px-4 py-2 text-[13px] font-black ${mode === m ? 'bg-[#d4b06a] text-[#1d160f]' : 'text-white/70'}`}>{m === 'mirror' ? '거울' : '밀기'}</button>))}</span>
-        {mode === 'shift' && <span className="inline-flex items-center gap-1 rounded-xl bg-white/[.06] px-1 ring-1 ring-white/15">
+        {stage === 1 && <button type="button" aria-pressed={mirrored} onClick={() => { play('tap'); setMirrored((v) => !v); }}
+          className={`ms-press rounded-xl px-4 py-2 text-[13px] font-black ring-1 ${mirrored ? 'bg-[#d4b06a] text-[#1d160f] ring-[#d4b06a]' : 'text-white/80 ring-white/25'}`}>{mirrored ? '거울에 비춰 보는 중' : '쪽지를 거울에 비춰 보기'}</button>}
+        {stage === 2 && <span className="inline-flex items-center gap-1 rounded-xl bg-white/[.06] px-1 ring-1 ring-white/15">
+          <span className="pl-2 text-[12px] font-black text-white/70">밀기</span>
           <button type="button" onClick={() => { play('tap'); setN((v) => (v + 13) % 14); }} aria-label="한 칸 덜" className="h-9 w-9 text-[18px] font-black">−</button>
           <span className="w-12 text-center font-mono text-[15px] font-black">{n}칸</span>
           <button type="button" onClick={() => { play('tap'); setN((v) => (v + 1) % 14); }} aria-label="한 칸 더" className="h-9 w-9 text-[18px] font-black">+</button>

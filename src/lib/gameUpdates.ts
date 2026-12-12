@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: MousePointerClick,
+        ko: { title: '암호 쪽지: 단계마다 쓸 도구만 나와요', desc: '1단계에는 「쪽지를 거울에 비춰 보기」 버튼만, 2단계에는 밀기 칸 수만 나와요. 거울을 누를지 밀기를 돌릴지 헷갈리지 않아요.' },
+        en: { title: 'Coded notes: one tool per stage', desc: 'Stage 1 shows only a "hold the notes to a mirror" switch, and stage 2 only the shift dial, so it is clear what to use.' },
+      },
+      {
         date: '12/12', icon: Camera,
         ko: { title: '이형사에게 보낼 사진을 직접 찍어요', desc: '1막 끝, 이형사가 부탁한 세 가지(상처, 상처를 낸 것, 피가 얼마나 났는지)를 내 폰 카메라로 한 장씩 찍어 보내요. 힌트 ①은 무료이고, 상관없는 사진이 섞여도 벌칙 없이 다시 고르면 돼요.' },
         en: { title: 'Take the photos for the detective yourself', desc: 'At the end of act 1, the detective asks for three photos: the wound, what made it, and how much it bled. Take one of each with your phone and send them. Hint ① is free, and a wrong photo just means choosing again.' },
