@@ -254,6 +254,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
       {
+        date: '12/12', icon: Wrench,
+        ko: { title: '아이폰에서도 트레일러 재생', desc: '아이폰(사파리)에서 트레일러 영상이 재생되지 않을 수 있던 문제를 고쳤어요.' },
+        en: { title: 'Trailer plays on iPhone', desc: 'Fixed the trailer video not playing in Safari on iPhone.' },
+      },
+      {
         date: '12/08', icon: Wrench,
         ko: { title: '보안 폴더에 「지우기」 버튼', desc: '보안 폴더의 컬러 잇기 판에 「지우기」 버튼이 생겼어요. 그은 선을 한 번에 지우고 처음부터 다시 그릴 수 있어요. 선을 다 이은 뒤에도 지울 수 있어요.' },
         en: { title: 'A Clear button on the secure folder', desc: 'The secure folder’s color-link board now has a Clear button. It removes every line at once so you can draw again, even after all the lines are joined.' },
