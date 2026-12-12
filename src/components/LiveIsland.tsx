@@ -17,7 +17,7 @@ const MAX_QUEUE = 4;
 
 /**
  * "Dynamic island" at the top of every page: live news from the whole site — a Slitherlink board claimed or taken,
- * an open-match win, a new Hall of Fame top 3, a hard clear. Events arrive as a Supabase Realtime broadcast sent by the database (no polling).
+ * an open-match win, a new Hall of Fame top 3, a hard clear. Events arrive as a private Supabase Realtime broadcast sent by the database (no polling).
  * Tap it to open that game; it closes by itself.
  */
 export default function LiveIsland() {
@@ -31,7 +31,8 @@ export default function LiveIsland() {
   useEffect(() => {
     const supabase = getSupabase();
     if (!supabase) return;
-    const channel = supabase.channel('live-events')
+    // A private topic: browsers may only receive it, so only the database can publish (see the realtime.messages policy).
+    const channel = supabase.channel('live-events', { config: { private: true } })
       .on('broadcast', { event: 'live' }, ({ payload }) => {
         const row = payload as LiveEvent;
         if (!row?.kind || !row.name || document.visibilityState !== 'visible') return; // nothing piles up in background tabs
