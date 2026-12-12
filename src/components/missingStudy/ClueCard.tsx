@@ -107,7 +107,8 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
       {clue.stamp && <span className="absolute -right-1 top-6 rotate-12 rounded-md border-[3px] border-[#d0473f] px-2 py-0.5 font-sans text-[18px] font-black text-[#d0473f]/80">{clue.stamp}</span>}
     </div>;
     case 'map': return <>
-      <MiniMap />
+      {/* a map with its own picture (EP.2's floor plan) shows that, not the stock road map */}
+      {!clue.pic && <MiniMap />}
       {clue.rows?.map(([a, b]) => <p key={a} className="mt-1 flex gap-2 text-[12.5px]"><span className="w-12 shrink-0 font-mono font-black text-[#35c46a]">{a}</span><span className="font-bold">{b}</span></p>)}
       <Lines lines={clue.lines} />
     </>;

@@ -1,4 +1,4 @@
-import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
+import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -143,6 +143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/12', icon: MapIcon,
+        ko: { title: '저택 평면도 카드에 진짜 평면도가 나와요', desc: '평면도 카드에 엉뚱한 동네 지도가 나오던 오류를 고쳤어요. 이제 1층과 2층이 그려진 저택 평면도가 보여요.' },
+        en: { title: 'The floor plan card shows the floor plan', desc: 'The mansion floor plan card showed an unrelated road map. It now shows the two floors of the house.' },
+      },
       {
         date: '12/12', icon: GraduationCap,
         ko: { title: '책장 블록 받침: 쌓는 법과 앞뒤좌우가 잘 보여요', desc: '서재 책장의 블록 퍼즐을 처음 열면 블록 쌓는 법이 세 줄로 나와요. 판 둘레의 앞·뒤·왼쪽·오른쪽 글씨도 어두운 판 위에서 또렷하게 보여요.' },
