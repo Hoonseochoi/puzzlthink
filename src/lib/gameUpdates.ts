@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Sparkles,
+        ko: { title: '저택 그림을 다시 그렸어요', desc: '주방 칼꽂이, 침대 위 회장, 열린 방문, 차 키 걸이, 꺼진 벽난로처럼 글과 그림이 어긋나던 장면 30여 곳을 이야기에 맞게 고쳤어요. 몇몇 물건은 누르는 자리도 그림에 맞췄어요.' },
+        en: { title: 'Mansion pictures redrawn', desc: 'About 30 scenes that did not match the text, such as the kitchen knife block, the chairman on his bed, the open door, the key rack and the dead fireplace, now match the story. A few tap spots moved to sit on their objects.' },
+      },
+      {
         date: '12/12', icon: Eye,
         ko: { title: '진술에 내밀 단서 5장이 빛나요', desc: '심문에서 진술 한 줄을 고르고 단서를 내밀 때, 그 말과 부딪치는 단서가 들어 있는 5장이 맨 위에 빛나요. 맞는 단서를 아직 못 찾았으면 더 살펴보라고 알려 줘요.' },
         en: { title: 'Five cards light up for each statement', desc: 'When you pick a line and go to show a card, five cards glow at the top, and one that breaks the line is among them. If you have not found such a card yet, the game tells you to keep searching.' },
