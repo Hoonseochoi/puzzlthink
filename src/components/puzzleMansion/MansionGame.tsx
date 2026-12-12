@@ -520,7 +520,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const renderLock = (id: LockId) => {
     const el = renderLockBody(id);
     if (!el || !st || LOCK2[id]?.kind === 'look' || solved.has(id)) return el;
-    return <>{el}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(LOCK2[id]?.freeHints ?? 0) > 0} hand={LOCK2[id]?.kind === 'logic' || LOCK2[id]?.kind === 'slots'} camera={LOCK2[id]?.kind === 'camera'}
+    const near = (LOCK2[id]?.near ?? []).map((c) => registry.get(c)).filter((c): c is Clue => !!c);
+    return <>{el}{near.length > 0 && <NearCards cards={near} onCard={openCard} />}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(LOCK2[id]?.freeHints ?? 0) > 0} hand={LOCK2[id]?.kind === 'logic' || LOCK2[id]?.kind === 'slots'} camera={LOCK2[id]?.kind === 'camera'}
       onHint={() => { setHintError(null); setHintFor(openTargets.includes(id as HintTarget) ? (id as HintTarget) : hintHere()); }} /></>;
   };
   const renderLockBody = (id: LockId) => {
@@ -965,6 +966,19 @@ function GoalSub({ text }: { text: string }) {
       return <span key={x} className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ring-1 ${on ? 'bg-[#1f7a4d]/35 text-[#bff5d8] ring-[#8ff0c0]/40' : 'bg-white/[.06] ring-white/15'}`}>
         <span className={`grid h-3 w-3 place-items-center rounded-[3px] ring-1 ${on ? 'bg-[#8ff0c0] ring-[#8ff0c0]' : 'ring-white/50'}`}>{on && <Check size={9} strokeWidth={4} className="text-[#0f2a1c]" />}</span>{label}</span>; })}
   </p>;
+}
+
+/** The cards found with a lock (its case, its lid, the request), summary in sight: owner 12/12, a lock's clue sat in a
+ *  card the player had to go and reopen. */
+function NearCards({ cards, onCard }: { cards: Clue[]; onCard: (c: Clue) => void }) {
+  return <div className="mt-3 grid gap-1.5">
+    <p className="text-[11px] font-black text-white/45">곁에 있는 단서</p>
+    {cards.map((c) => <button key={c.id} type="button" onClick={() => { play('tap'); onCard(c); }}
+      className="ms-press flex w-full items-start gap-2 rounded-xl bg-[#f6eedd] px-3 py-2 text-left text-[#33271d] ring-1 ring-[#d4b06a]/40">
+      <span className="min-w-0 flex-1"><b className="block text-[12.5px]">{c.title}</b><span className="block text-[12px] font-bold leading-snug text-[#33271d]/80">{c.summary}</span></span>
+      <ChevronRight size={14} className="mt-0.5 shrink-0 text-[#7a6a54]" />
+    </button>)}
+  </div>;
 }
 
 /** Stuck on a code lock: after three wrong tries or 40 seconds, a line that points at the goal and the hint. */

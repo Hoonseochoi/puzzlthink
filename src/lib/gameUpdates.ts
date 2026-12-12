@@ -145,8 +145,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/12', icon: Lightbulb,
-        ko: { title: '오르골 단서가 오르골 옆에, 박비서 폰은 살펴보기부터', desc: '박비서 방 오르골 옆에 날짜가 적힌 조개껍데기가 놓여 있어요. 보관함 3번 칸 박비서 폰을 처음 누르면 폰과 케이스부터 살펴보고, 그다음 잠금이 열려요.' },
-        en: { title: 'Music box clue beside it, and Park\'s phone shows its case first', desc: 'A shell with a date now sits next to the music box in Park\'s room. The first tap on Park\'s phone in compartment 3 shows the phone and its case, then the lock.' },
+        ko: { title: '잠금 바로 아래에 그 잠금의 단서가 보여요', desc: '김변호사 폰, 박비서 폰, 오르골, 이형사 사진처럼 단서가 함께 있는 잠금은 아래에 「곁에 있는 단서」가 떠요. 오르골 옆에는 날짜가 적힌 조개껍데기가 놓였고, 박비서 폰은 처음 누르면 폰과 케이스부터 살펴봐요.' },
+        en: { title: 'A lock now shows its own clue right below it', desc: 'Locks found with a clue (the lawyer\'s and Park\'s phones, the music box, the detective\'s photos) show it under the lock. A dated shell now sits beside the music box, and the first tap on Park\'s phone shows the phone and its case.' },
       },
       {
         date: '12/12', icon: MousePointerClick,

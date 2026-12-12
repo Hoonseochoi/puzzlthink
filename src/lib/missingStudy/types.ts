@@ -299,6 +299,8 @@ export type LockSpec = {
   optional?: boolean;
   /** The first hint tiers that cost nothing (the server's ms_locks.free_tiers). */
   freeHints?: number;
+  /** Cards found with the lock (its case, its lid, the request): once held, shown under the lock so its clue is in sight. */
+  near?: string[];
   /** What a wrong code costs, in ms (the server's ms_locks.wrong_ms; left out = 30 s). EP.2's number locks cost nothing. */
   wrongMs?: number;
   /** Wrong codes that cost nothing before wrongMs starts (the server's ms_locks.free_wrongs; the star box: 5). */
