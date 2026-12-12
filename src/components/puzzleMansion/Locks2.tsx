@@ -159,12 +159,15 @@ export function PatternLock({ spec, owner, onSubmit, onRules, hint }: { spec: Lo
       <p className="text-[12px] font-black tracking-[0.18em] text-white/50">{owner}</p>
       <p className="font-mono text-[44px] font-black leading-none text-white/90">09:00</p>
       <p className="text-[12.5px] font-bold text-white/60">{spec.prompt}</p>
+      {hint && <p className="-mt-1 text-[11px] font-bold text-white/45">화면에 늘 그리던 손자국이 희미하게 남아 있다</p>}
       <svg ref={box} viewBox="0 0 120 120" className={`w-[240px] touch-none select-none ${state === 'wrong' ? 'ms-shake' : ''}`}
         onPointerDown={(e) => { if (state !== 'idle') return; drawing.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); setPath([]); const n = at(e); if (n) add(n); }}
         onPointerMove={(e) => { if (drawing.current) { const n = at(e); if (n) add(n); } }}
         onPointerUp={() => { if (drawing.current) void finish(); }}>
-        {/* the star from the box's 4th door, faint under the dots (owner's playtests: 11 wrong tries on a copy lock) */}
-        {hint && <g opacity=".2" aria-hidden><polyline points={hint.map((n) => `${DOT(n).x},${DOT(n).y}`).join(' ')} fill="none" stroke="#f3d9a8" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+        {/* the finger's smudge on the glass from drawing the same star every day, faint under the dots (owner's
+            playtests: 11 wrong tries on a copy lock) */}
+        {hint && <defs><filter id="ms-smudge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6" /></filter></defs>}
+        {hint && <g opacity=".22" filter="url(#ms-smudge)" aria-hidden><polyline points={hint.map((n) => `${DOT(n).x},${DOT(n).y}`).join(' ')} fill="none" stroke="#f3d9a8" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx={DOT(hint[0]).x} cy={DOT(hint[0]).y} r="9" fill="#f3d9a8" /><circle cx={DOT(hint[hint.length - 1]).x} cy={DOT(hint[hint.length - 1]).y} r="11" fill="none" stroke="#f3d9a8" strokeWidth="3" /></g>}
         {pts.length > 1 && <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={state === 'wrong' ? '#ff7a7a' : state === 'open' ? '#8ff0c0' : '#ffffff'} strokeOpacity=".85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const p = DOT(k); const on = path.includes(k);

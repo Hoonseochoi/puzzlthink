@@ -145,13 +145,13 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/12', icon: Hand,
-        ko: { title: '1막에 손으로 푸는 퍼즐 넷이 생겼어요', desc: '덤불 앞 눈밭의 고리(슬리더링크), 칼꽂이 칸 맞추기, 차고 문 회로(한붓길), 도련님 폰 폴더 속 숫자 퍼즐(히토리)을 풀면 그 자리의 단서가 나와요. 넷 다 힌트 ①은 무료이고, 틀려도 벌칙이 없어요.' },
-        en: { title: 'Four hands-on puzzles in act 1', desc: 'A loop in the snow by the hedge (slitherlink), the knife block\'s slots, the garage door circuit (one-stroke path) and a number puzzle in a folder on the son\'s phone (hitori) now give up their clues when solved. Hint ① is free on all four, and a wrong try costs nothing.' },
+        ko: { title: '1막에 손으로 푸는 퍼즐 넷이 생겼어요', desc: '눈에 덮인 발자국 따라가기, 건조대의 칼을 칼꽂이에 꽂아 빈 칸 찾기, 회장이 만든 차고 패널의 회로 잠금(한붓길), 도련님이 만들던 퍼즐 게임의 첫 판(히토리)을 풀면 그 자리의 단서가 나와요. 넷 다 힌트 ①은 무료이고, 틀려도 벌칙이 없어요.' },
+        en: { title: 'Four hands-on puzzles in act 1', desc: 'Trace the snow-covered footprints, put the washed knives back to find the empty slots, open the chairman\'s home-made circuit lock on the garage panel (one-stroke) and play the first level of the son\'s prototype game (hitori) to get each spot\'s clue. Hint ① is free on all four, and a wrong try costs nothing.' },
       },
       {
         date: '12/12', icon: Lightbulb,
-        ko: { title: '1막에서 덜 헤매게 바뀌었어요', desc: '회장의 몸을 살펴보기 전에는 방마다 한두 곳만 반짝여요. 도련님 폰 잠금 화면에 별 무늬가 흐리게 깔리고, 목표 아래에 이형사 전화까지 남은 두 가지가 체크로 보여요.' },
-        en: { title: 'Less wandering in act 1', desc: 'Until you examine the chairman\'s body, only one or two spots glow in each room. The son\'s lock screen shows the star faintly, and under the goal two boxes show what the detective\'s call is still waiting for.' },
+        ko: { title: '1막에서 덜 헤매게 바뀌었어요', desc: '회장의 몸을 살펴보기 전에는 방마다 한두 곳만 반짝여요. 도련님 폰 잠금 화면에 늘 그리던 손자국이 흐리게 남아 있고, 목표 아래에 이형사 전화까지 남은 두 가지가 체크로 보여요.' },
+        en: { title: 'Less wandering in act 1', desc: 'Until you examine the chairman\'s body, only one or two spots glow in each room. The son\'s lock screen shows the faint smudge of the pattern he draws every day, and under the goal two boxes show what the detective\'s call is still waiting for.' },
       },
       {
         date: '12/12', icon: Undo2,

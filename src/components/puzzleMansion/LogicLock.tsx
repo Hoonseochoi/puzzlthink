@@ -1,18 +1,19 @@
 "use client";
 
-// 1막's hand puzzles. LogicLock puts one of the site's logic boards (슬리더링크, 한붓길, 히토리) on a lock: the board is
-// checked by its rules in the browser, and once it is filled by them it sends itself (the filled board is the code;
-// every board here has one answer, so the rules are enough). KnifeSlotsLock is the kitchen's knife block: put the
-// knives still in the house back into the slots their blades fit. Neither shows an answer: the server compares.
+// 1막's hand puzzles, each one a thing in the house that works the way its puzzle does: the footprints in the snow
+// (a trail traced from the porch steps), the chairman's hand-built garage panel (his one-stroke circuit lock), the
+// son's prototype game (a hitori level) and the kitchen's knife block (the washed knives back in their slots shows
+// which slots were empty). A board is checked by its rules in the browser and sends itself once it keeps them (each
+// board has one answer, so the rules are enough). Neither shows an answer: the server compares.
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { LockSpec } from '@/lib/missingStudy/types';
-import { KNIFE_SLOTS, KNIVES, type KnifeShape, type Logic2Board } from '@/lib/missingStudy/puzzles2';
+import { KNIFE_PIC, KNIFE_SLOTS, KNIVES, type KnifeShape, type Logic2Board } from '@/lib/missingStudy/puzzles2';
+import { trailCode, walkable } from '@/lib/missingStudy/trail';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { isSolved as strokeSolved, encodeEdges, geometry as strokeGeometry } from '@/lib/onestroke';
 import { isSolved as hitoriSolved, encodeCells } from '@/lib/hitori';
 import type { LockFeedback } from '../missingStudy/Locks';
-import { SlitherLock } from '../missingStudy/Puzzles';
 import OneStrokeBoard from '../logic/OneStrokeBoard';
 import HitoriBoard from '../logic/HitoriBoard';
 import { Note, RulesButton } from './Locks2';
@@ -21,7 +22,7 @@ const GOLD = '#d4b06a';
 
 /** How to play, one line under each board. */
 const HOW: Record<Logic2Board['type'], string> = {
-  loop: '점에서 점으로 끌어 선을 긋고, 선을 누르면 ✕ 표시',
+  trail: '눈에 덮인 칸을 눌러 발자국을 잇기 · 다시 누르면 지워진다',
   onestroke: '1에서 시작해 칸에서 칸으로 끌어 잇기 · 선 위에서 끌면 지워진다',
   hitori: '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸',
 };
@@ -41,11 +42,12 @@ export function LogicLock({ spec, board, onSubmit, onRules }: { spec: LockSpec; 
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
-      {board.type === 'loop'
-        ? <div className="w-full"><SlitherLock board={board} label={spec.title} solved={state === 'open'} onSolved={(code) => void send(code)} /></div>
+      {board.type !== 'trail' && board.pic && <ArtStrip pic={board.pic} />}
+      {board.type === 'trail'
+        ? <TrailPad board={board} label={spec.title} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />
         : board.type === 'onestroke' ? <StrokeBoard board={board} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />
           : <HitoriPad board={board} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />}
-      {board.type !== 'loop' && <p className="text-center text-[11px] font-bold text-white/55">{HOW[board.type]}</p>}
+      <p className="text-center text-[11px] font-bold text-white/55">{HOW[board.type]}</p>
       <div className="flex items-center gap-2"><RulesButton onRules={onRules} />{retry}</div>
       <Note state={state} wrong="규칙은 맞는데 열리지 않는다. 다시 살펴보자" />
     </div>
@@ -75,6 +77,108 @@ function useMarks(count: number, filled: (marks: number[]) => string | null, onF
   // edited away from a filled board before it went: it may go again
   useEffect(() => { if (!code) sent.current = false; }, [code]);
   return { marks, apply, solved: !!code, clear: () => setMarks(new Array(count).fill(0)) };
+}
+
+/** Whether a picture under public/puzzle-mansion/ev has landed (art is added after the code: until then, none). */
+function usePic(pic: string | undefined) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    if (!pic) return;
+    let alive = true;
+    const img = new Image();
+    img.onload = () => { if (alive) setOk(true); };
+    img.src = `/puzzle-mansion/ev/${pic}.webp`;
+    return () => { alive = false; };
+  }, [pic]);
+  return ok ? `/puzzle-mansion/ev/${pic}.webp` : null;
+}
+
+/** The thing the puzzle is on, as a strip above it, once its picture is there. */
+function ArtStrip({ pic }: { pic: string }) {
+  const src = usePic(pic);
+  if (!src) return null;
+  // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
+  return <img src={src} alt="" className="ms-zoom-in aspect-[3/1] w-full rounded-2xl object-cover ring-1 ring-white/10" />;
+}
+
+// ── 눈 위 발자국 ───────────────────────────────────────────────────────────────────────────────────────────────────
+// The front yard from above (lib/missingStudy/trail.ts has the rules). Visible prints, the steps and the dug spot by the
+// hedge are given; a tap on a snow cell puts a step there or takes it away. The painted yard (pic) lies under the cells
+// once it is there; until then the snow, the house edge and the hedge are drawn here.
+const TC = 40;
+
+function Print({ x, y, deep, color }: { x: number; y: number; deep?: boolean; color: string }) {
+  return <g transform={`translate(${x} ${y})`} fill={color}>
+    <ellipse cx={-5} cy={3} rx={4} ry={7.5} transform="rotate(-8 -5 3)" opacity={deep ? 1 : 0.85} />
+    <ellipse cx={5} cy={-4} rx={4} ry={7.5} transform="rotate(8 5 -4)" opacity={deep ? 1 : 0.85} />
+  </g>;
+}
+
+function TrailPad({ board, label, done, onFilled }: { board: Extract<Logic2Board, { type: 'trail' }>; label: string; done: boolean; onFilled: (code: string) => void }) {
+  const n = board.size, W = n * TC;
+  const [marked, setMarked] = useState<boolean[]>(() => new Array(n * n).fill(false));
+  const pic = usePic(board.pic);
+  const code = trailCode(board, marked);
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!code || done || sent.current) return;
+    sent.current = true;
+    play('unlock'); buzz([20, 40, 60]);
+    const t = window.setTimeout(() => onFilled(code), 650);
+    return () => window.clearTimeout(t);
+  }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!code) sent.current = false; }, [code]);
+  const fixed = (i: number) => i === board.start || i === board.end || board.prints.includes(i);
+  const xy = (i: number) => ({ x: (i % n) * TC + TC / 2, y: Math.floor(i / n) * TC + TC / 2 });
+  const on = (i: number) => marked[i] || fixed(i);
+  // the trail as traced so far: a line between marked neighbours (the whole walk in gold once it keeps the rules)
+  const links: [number, number][] = [];
+  for (let i = 0; i < n * n; i++) {
+    if (!on(i)) continue;
+    if (i % n < n - 1 && on(i + 1)) links.push([i, i + 1]);
+    if (i + n < n * n && on(i + n)) links.push([i, i + n]);
+  }
+  const toggle = (i: number) => { if (done) return; play('line'); setMarked((m) => { const next = [...m]; next[i] = !next[i]; return next; }); };
+  return <div className="flex w-full max-w-[340px] flex-col items-center gap-2">
+    <svg viewBox={`0 0 ${W} ${W}`} className="w-full select-none rounded-2xl ring-1 ring-white/10" role="group" aria-label={label}>
+      <defs>
+        <linearGradient id="tr-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6efe3" /><stop offset="1" stopColor="#b9c7dc" /></linearGradient>
+      </defs>
+      {/* drawn yard: house edge with the steps, hedge on the left, snow */}
+      <rect width={W} height={W} fill="url(#tr-snow)" />
+      <rect width={W} height={TC} fill="#5a4a3c" />
+      <rect x={(board.start % n) * TC + 4} y={6} width={TC - 8} height={TC - 6} rx={3} fill="#8c7a66" />
+      {[0, 1, 2].map((k) => <rect key={k} x={(board.start % n) * TC + 4} y={14 + k * 9} width={TC - 8} height={2} fill="#6b5b4a" />)}
+      <rect y={TC} width={TC} height={W - TC} fill="#3f5a3a" />
+      {Array.from({ length: n - 1 }, (_, k) => <ellipse key={k} cx={TC / 2} cy={TC * (k + 1.5)} rx={TC / 2 - 2} ry={TC / 2 - 4} fill="#f2f5f8" opacity={0.8} />)}
+      {pic && <image href={pic} width={W} height={W} preserveAspectRatio="xMidYMid slice" />}
+      {/* cells of the yard */}
+      {Array.from({ length: n * n }, (_, i) => i).filter((i) => walkable(board, i) && i !== board.start).map((i) => {
+        const { x, y } = xy(i);
+        return <rect key={`g${i}`} x={x - TC / 2 + 0.5} y={y - TC / 2 + 0.5} width={TC - 1} height={TC - 1} fill="none" stroke="#2c3a52" strokeOpacity={0.18} />;
+      })}
+      {links.map(([a, b]) => { const p = xy(a), q = xy(b); return <line key={`l${a}-${b}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={code ? '#d4b06a' : '#4d6f9c'} strokeOpacity={code ? 0.95 : 0.45} strokeWidth={code ? 6 : 4} strokeLinecap="round" />; })}
+      {board.props.map((p) => { const { x, y } = xy(p.at);
+        return p.kind === 'lamp'
+          ? <g key={`p${p.at}`}><circle cx={x} cy={y} r={15} fill="#ffd27a" opacity={0.35} /><circle cx={x} cy={y} r={7} fill="#2d2a26" /><circle cx={x} cy={y} r={4} fill="#ffe7a8" /></g>
+          : <g key={`p${p.at}`}><circle cx={x} cy={y} r={13} fill="#857b70" /><circle cx={x} cy={y} r={9} fill="#f4f6f8" /></g>; })}
+      {board.prints.map((i) => { const { x, y } = xy(i); return <Print key={`v${i}`} x={x} y={y} deep color="#3b4d6b" />; })}
+      {marked.map((m, i) => (m && !fixed(i) ? <Print key={`m${i}`} x={xy(i).x} y={xy(i).y} color="#6f8fbf" /> : null))}
+      {(() => { const { x, y } = xy(board.end); return <g><ellipse cx={x} cy={y} rx={15} ry={12} fill="#c9d3e2" stroke="#6b7a92" strokeWidth={2} strokeDasharray="3 3" /><Print x={x} y={y} deep color="#3b4d6b" /></g>; })()}
+      {/* taps */}
+      {Array.from({ length: n * n }, (_, i) => i).filter((i) => walkable(board, i) && !fixed(i)).map((i) => {
+        const { x, y } = xy(i);
+        return <rect key={`t${i}`} role="button" aria-label={`눈 ${Math.floor(i / n)}-${i % n}${marked[i] ? ' · 발자국' : ''}`} x={x - TC / 2} y={y - TC / 2} width={TC} height={TC} fill="transparent" onClick={() => toggle(i)} />;
+      })}
+    </svg>
+    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-white/60">
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><Print x={0} y={0} deep color="#c9d8ef" /></svg>남은 자국</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><ellipse rx={10} ry={8} fill="none" stroke="#c9d8ef" strokeWidth={2} strokeDasharray="3 3" /></svg>헤집은 자리</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={6} fill="#2d2a26" /><circle r={3.5} fill="#ffe7a8" /></svg>가로등</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={9} fill="#857b70" /><circle r={6} fill="#f4f6f8" /></svg>돌 화분</span>
+    </div>
+    {!done && <ClearButton onClear={() => setMarked(new Array(n * n).fill(false))} />}
+  </div>;
 }
 
 function ClearButton({ onClear }: { onClear: () => void }) {
@@ -153,6 +257,7 @@ export function KnifeSlotsLock({ spec, onSubmit, onRules }: { spec: LockSpec; on
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
+      <ArtStrip pic={KNIFE_PIC} />
       <svg viewBox={`0 0 ${W} ${H}`} className={`w-full max-w-[320px] select-none ${state === 'wrong' ? 'ms-shake' : ''}`} role="application" aria-label={spec.title}>
         <defs>
           <linearGradient id="kb-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8a5a32" /><stop offset="1" stopColor="#5a3418" /></linearGradient>
