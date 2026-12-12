@@ -89,6 +89,9 @@ export type MsState = {
    *  can be turned; and, on a statement step of the 목표, the fewest lines still to turn to finish it. */
   lies?: Record<string, number>;
   flips?: number;
+  /** EP.2 (20271219900000_puzzle_crime_line_picks.sql): per turnable line still standing, five held cards to choose
+   *  from, a right one among them ([] while the player holds none that turns it). */
+  picks?: Record<string, string[]>;
   /** EP.2's 관계도: the lines this run has met (20271216700000_puzzle_crime_starbox_map.sql). */
   links?: CaseLink[];
   finished: boolean;

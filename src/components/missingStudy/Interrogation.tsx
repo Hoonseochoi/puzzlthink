@@ -23,7 +23,7 @@ const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
 
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine, picks }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
@@ -36,6 +36,9 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   lies?: number;
   /** EP.2's candidates strip: the line the player tapped, picked already. */
   initialLine?: string | null;
+  /** EP.2: per line, five of the player's cards to choose from with a right one among them (the server's pick); the
+   *  card picker lights them up first. [] = no card that turns this line is held yet. */
+  picks?: Record<string, string[]>;
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -60,8 +63,14 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   // the picker: the witness's own cards first, then the rest, under a kind / person filter (public card fields only)
   const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
   const shown = sorted.filter(passes(filter));
-  const theirs = filter.who ? [] : shown.filter((c) => (c.about ?? []).includes(who));
-  const others = filter.who ? shown : shown.filter((c) => !(c.about ?? []).includes(who));
+  const theirsAll = filter.who ? [] : shown.filter((c) => (c.about ?? []).includes(who));
+  const others0 = filter.who ? shown : shown.filter((c) => !(c.about ?? []).includes(who));
+  // the five lit cards of the line picked (EP.2), shown first and left out of the lists under them
+  const pickIds = line && picks ? picks[line.id] : undefined;
+  const lit = pickIds ? pickIds.map((id) => sorted.find((c) => c.id === id)).filter((c): c is Clue => !!c) : [];
+  const litIds = new Set(lit.map((c) => c.id));
+  const theirs = theirsAll.filter((c) => !litIds.has(c.id));
+  const others = others0.filter((c) => !litIds.has(c.id));
   useEffect(() => { if (!stamp) return; const t = window.setTimeout(() => setStamp(false), 1100); return () => window.clearTimeout(t); }, [stamp]);
   useEffect(() => { if (!shake) return; const t = window.setTimeout(() => setShake(false), 500); return () => window.clearTimeout(t); }, [shake]);
 
@@ -159,6 +168,10 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
             <button type="button" onClick={() => setPicking(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={16} /></button>
           </div>
           <p className="mb-2 px-1 text-[11.5px] font-bold text-[#f3e7d0]/50">이 말과 어긋나는 단서 한 장 · 틀리면 +10초</p>
+          {pickIds && (lit.length ? <div className="mb-3 rounded-2xl bg-[#ffd98a]/[.07] p-2 ring-1 ring-[#ffd98a]/35">
+            <p className="mb-1.5 px-1 text-[12px] font-black text-[#ffd98a]">이 중에 이 말과 부딪치는 단서가 있다 <span className="font-mono text-[#f3e7d0]/45">{lit.length}</span></p>
+            <div className="grid grid-cols-2 gap-2">{lit.map((c) => <div key={c.id} className="ms-hot-glow rounded-2xl outline outline-2 outline-offset-1 outline-[#ffd98a]"><ClueTile clue={c} no={c.num ?? 0} onOpen={() => void present(c.id)} /></div>)}</div>
+          </div> : <p className="mb-3 rounded-xl bg-white/[.06] px-3 py-2 text-[12px] font-bold leading-snug text-[#f3e7d0]/70">이 말을 깰 단서는 아직 손에 없다. 방을 더 살펴보자.</p>)}
           {sorted.length ? <>
             <CardFilter cards={sorted} value={filter} onChange={setFilter} />
             {theirs.length > 0 && <><p className="mb-1.5 mt-1 px-1 text-[12px] font-black text-[#ffd98a]">{ch.name}에 관한 단서 <span className="font-mono text-[#f3e7d0]/45">{theirs.length}</span></p>

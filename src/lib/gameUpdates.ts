@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Eye,
+        ko: { title: '진술에 내밀 단서 5장이 빛나요', desc: '심문에서 진술 한 줄을 고르고 단서를 내밀 때, 그 말과 부딪치는 단서가 들어 있는 5장이 맨 위에 빛나요. 맞는 단서를 아직 못 찾았으면 더 살펴보라고 알려 줘요.' },
+        en: { title: 'Five cards light up for each statement', desc: 'When you pick a line and go to show a card, five cards glow at the top, and one that breaks the line is among them. If you have not found such a card yet, the game tells you to keep searching.' },
+      },
+      {
         date: '12/12', icon: MousePointerClick,
         ko: { title: '다 찾고 나면 위에 「진술 뒤집기 후보」가 떠요', desc: '찾을 곳·자물쇠·조합을 다 끝내면 목표 아래에 뒤집을 만한 진술이 최대 10개 떠요. 하나를 누르면 그 사람의 심문이 그 말을 고른 채로 열려서 카드만 내밀면 돼요.' },
         en: { title: 'Once everything is found, statement candidates appear at the top', desc: 'When every place, lock and combination is done, up to ten statements worth turning appear under the goal. Tap one and that person\'s questioning opens with the line already picked, so you only need to show a card.' },

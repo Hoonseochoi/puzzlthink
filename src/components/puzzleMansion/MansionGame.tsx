@@ -672,7 +672,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           })}</div>
         </div>
       </div>}
-      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation key={`${s.who}:${talkLine ?? ''}`} initialLine={talkLine} sheet={s} cards={cards} lies={st?.lies ? st.lies[s.who] ?? 0 : undefined} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
+      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation key={`${s.who}:${talkLine ?? ''}`} initialLine={talkLine} picks={st?.picks} sheet={s} cards={cards} lies={st?.lies ? st.lies[s.who] ?? 0 : undefined} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
         guide={{ first: !save.seen.includes('guide:talk'), onSeen: () => setSave((p) => ({ ...p, seen: [...new Set([...p.seen, 'guide:talk'])] })), onHint: () => { setHintError(null); setHintFor(openTargets.includes('testimony') ? 'testimony' : hintHere()); } }} /> : null; })()}
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
