@@ -159,6 +159,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/13', icon: DoorOpen,
+        ko: { title: 'EP.1을 깬 분께 EP.2가 열렸어요', desc: '「사라진 퍼즐 작가의 서재」를 끝까지 푼 회원이라면 누구나 EP.2를 플레이할 수 있어요. 앱에서도 열렸어요.' },
+        en: { title: 'EP.2 opens once you clear EP.1', desc: 'Any member who finished 「The Missing Puzzle Maker’s Study」 can now play EP.2, in the app too.' },
+      },
+      {
         date: '12/12', icon: Play,
         ko: { title: 'EP.2 트레일러', desc: '사건 페이지에 EP.2 트레일러가 올라왔어요. 실제 게임 속 퍼즐 열 가지를 19초 동안 빠르게 보여 드려요.' },
         en: { title: 'EP.2 trailer', desc: 'The case page now has an EP.2 trailer: ten real puzzles from the game in 19 fast seconds.' },

@@ -35,14 +35,14 @@ export function TestingBadge({ locale, className = '' }: { locale: string; class
 }
 
 /** The episode's access label. Since 11/29 EP.1 is open to every signed-in member: "NOW OPEN · 회원 무료 공개" (the name is kept for its callers). */
-export function SupporterFirstBadge({ locale, className = '' }: { locale: string; className?: string }) {
+export function SupporterFirstBadge({ locale, className = '', after }: { locale: string; className?: string; /** opens after clearing this episode */ after?: number }) {
   return (
     <span className={`inline-flex shrink-0 flex-col items-end gap-1 ${className}`}>
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#06251a]/85 px-2.5 py-1 text-[10.5px] font-black tracking-[0.12em] text-[#7dffc0] ring-1 ring-[#3fd67a]/60 backdrop-blur">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#3fd67a] motion-reduce:animate-none" />NOW OPEN
       </span>
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur">
-        <Unlock size={11} />{locale === 'en' ? 'Free for members' : '회원 무료 공개'}
+        <Unlock size={11} />{after ? (locale === 'en' ? `After clearing EP.${after}` : `EP.${after} 클리어 후`) : locale === 'en' ? 'Free for members' : '회원 무료 공개'}
       </span>
     </span>
   );
@@ -75,7 +75,7 @@ export function CaseFileCard({ locale, episode, art = true, headingLevel = 'h3' 
           <img src={episode.cover.src} alt={en ? episode.cover.en : episode.cover.ko} width={episode.cover.w} height={episode.cover.h} loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ objectPosition: episode.cover.focus ?? '50% 42%' }} />
           <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,17,12,0)_40%,#16110c_100%)]" />
           <span className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 font-mono text-[10px] font-black tracking-[0.2em] text-[#e8c77a] ring-1 ring-[#e8c77a]/40">EVIDENCE #{String(episode.no).padStart(3, '0')}</span>
-          {episode.stage === 'testing' ? <TestingBadge locale={locale} className="absolute right-3 top-3" /> : <SupporterFirstBadge locale={locale} className="absolute right-3 top-3" />}
+          {episode.stage === 'testing' ? <TestingBadge locale={locale} className="absolute right-3 top-3" /> : <SupporterFirstBadge locale={locale} after={episode.after} className="absolute right-3 top-3" />}
         </div>
       )}
       {/* the file: manila paper, a clip tab and a stamp */}

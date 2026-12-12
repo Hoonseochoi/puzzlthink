@@ -22,6 +22,8 @@ export interface PuzzleCrimeEpisode {
   stage: 'dark' | 'testing' | 'open';
   /** Its own door on the server (ms_episode_open(id)); without one it follows the series door (puzzle_crime_open()). */
   door?: string;
+  /** Opens after clearing this episode (its door at 'early' lets in members who finished it): a closed door says so. */
+  after?: number;
   /** The case-file picture (public/, no text in it). */
   cover: { src: string; w: number; h: number; ko: string; en: string; /** object-position of the crop */ focus?: string };
   /** The tag on the first person of the cast (the missing person, the victim). */
@@ -60,10 +62,11 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   {
     no: 2,
     href: '/puzzle-mansion',
-    // supporters and the owner first (ms_episode_cfg 'ep2' = 'supporters'); 'open' once every member may play, with a
-    // gameUpdates note
-    stage: 'testing',
+    // owner 12/13: open to members who cleared EP.1 (ms_episode_cfg 'ep2' = 'early': supporters, EP.1 reviewers and
+    // anyone who finished EP.1), in the Play app too; first-timers see 「EP.1 클리어 후 할 수 있어요」
+    stage: 'open',
     door: 'ep2',
+    after: 1,
     cover: { src: '/puzzle-mansion/bg/intro.webp', w: 720, h: 1280, ko: '눈 덮인 산중턱의 퍼즐 저택', en: 'The puzzle mansion on a snowy mountainside', focus: '50% 30%' },
     firstTag: { ko: '피해자', en: 'VICTIM' },
     ko: {

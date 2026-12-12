@@ -320,18 +320,16 @@ export function useHomeEvents(races: Races) {
   const propTop = usePropLeader();
 
   const events = [
-    // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Since 12/12 the banner is EP.2 「퍼즐 저택 살인사건」, open to its
-    // supporters first (EP.1 stays open to every member from the series page)
-    { key: 'puzzlecrime', app: 'web' as const, icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/puzzle-mansion' as const, hash: undefined,
+    // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
+    // (EP.2 opens after clearing EP.1)
+    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/puzzle-mansion' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
         <img src="/puzzle-mansion/bg/intro.webp" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_30%]" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/25"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Play size={14} strokeWidth={2.6} className="ml-0.5 fill-current" /></span></span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#ffd98a] py-[3px] text-[8.5px] font-black tracking-[-0.02em] text-[#1b1206]">{th('evCrimeRibbon')}</span>
       </span> },
-    // the Play app has not released EP.2 (lib/playApp PLAY_APP_HIDE.unreleased): it keeps EP.1's banner. Rendered for
-    // both until hydration, the CSS shows only one of them (EP.2's link is hidden in the app, this one is .play-only).
-    { key: 'puzzlecrime-ep1', app: 'only' as const, icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrime1Title'), sub: th('evCrime1Sub'), cta: th('evCrime1Cta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: undefined,
+    { key: 'puzzlecrime-ep1', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrime1Title'), sub: th('evCrime1Sub'), cta: th('evCrime1Cta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
         <img src="/puzzle-crime/trailer-ep1-poster.jpg" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover" />

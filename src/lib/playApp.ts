@@ -97,7 +97,7 @@ export const PLAY_APP_HIDE = {
    * app): its pages (UNRELEASED_PREFIXES) show the neutral screen, links to them are hidden, and anything marked
    * data-play-hide="unreleased" (a card or banner with no link of its own) too. Set false when the app gets it.
    */
-  unreleased: true,
+  unreleased: false, // owner 12/13: EP.2 opens in the app too
 } as const;
 
 /** Pages released on the web only, while PLAY_APP_HIDE.unreleased (path prefixes without the locale). */
