@@ -227,8 +227,11 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.casesLead}</p>
           {/* one episode: its file and the sealed next one side by side; two: the files side by side, the sealed one below */}
           <div className={`mt-4 grid gap-4 ${PUZZLE_CRIME_EPISODES.length % 2 ? 'sm:grid-cols-[1fr_.72fr]' : 'sm:grid-cols-2'}`}>
-            {PUZZLE_CRIME_EPISODES.map((e) => <CaseFileCard key={e.no} locale={locale} episode={e} />)}
-            <div className={PUZZLE_CRIME_EPISODES.length % 2 ? '' : 'sm:col-span-2'}><SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} /></div>
+            {/* an episode open to supporters first is not in the Play app yet (PLAY_APP_HIDE.unreleased): there the
+                sealed file is the next one after the released episodes */}
+            {PUZZLE_CRIME_EPISODES.map((e) => <div key={e.no} data-play-hide={e.stage === 'testing' ? 'unreleased' : undefined}><CaseFileCard locale={locale} episode={e} /></div>)}
+            <div data-play-hide="unreleased" className={PUZZLE_CRIME_EPISODES.length % 2 ? '' : 'sm:col-span-2'}><SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.length + 1} /></div>
+            <div className="play-only"><SealedFile locale={locale} no={PUZZLE_CRIME_EPISODES.filter((e) => e.stage === 'open').length + 1} /></div>
           </div>
         </section>
 
@@ -243,8 +246,10 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
         <section className="mt-12 scroll-mt-20" id="reviews">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.reviewsTitle}</h2>
           <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.reviewsLead}</p>
-          <p className="mt-5 font-mono text-[11px] font-black tracking-[0.2em] text-[#e8c77a]">EP.2</p>
-          <div className="mt-2"><MansionReviews compact /></div>
+          <div data-play-hide="unreleased">
+            <p className="mt-5 font-mono text-[11px] font-black tracking-[0.2em] text-[#e8c77a]">EP.2</p>
+            <div className="mt-2"><MansionReviews compact /></div>
+          </div>
           <p className="mt-8 font-mono text-[11px] font-black tracking-[0.2em] text-[#e8c77a]">EP.1</p>
           <div className="mt-2"><CrimeReviews compact /></div>
         </section>

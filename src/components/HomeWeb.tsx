@@ -48,7 +48,7 @@ const DESC_KEY: Partial<Record<GameId, string>> = { russianJanggi: 'rjanggiDescr
 const RATE_TONE = { easy: 'bg-[#18b26b] text-white', medium: 'bg-[#ffb52e] text-[#3a2400]', hard: 'bg-[#e0283a] text-white' } as const;
 type HomeEvent = ReturnType<typeof useHomeEvents>[number];
 /** The event banners shown big beside today's pick (the originals); the rest sit in a row under it. */
-const FEATURED_EVENTS = new Set(['puzzlecrime', 'propgo']);
+const FEATURED_EVENTS = new Set(['puzzlecrime', 'puzzlecrime-ep1', 'propgo']);
 const CARD = 'rounded-[24px] border border-black/[0.07] bg-white/70 shadow-[0_10px_30px_rgba(30,38,36,.05)]';
 
 /** The news list in the desktop rail: the latest of each kind, with how long ago. */
@@ -100,8 +100,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
   const events = useHomeEvents(races);
   // One event banner. big: the originals beside today's pick (bigger title, the call to action); otherwise a race card.
   const eventCard = (e: HomeEvent, big: boolean) => (
-    <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key === 'puzzlecrime') countPromo('banner_click', 'home-web'); }}
-      className={`group relative flex items-center justify-between gap-3 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6 ${big ? 'min-h-[150px] flex-1 lg:py-5' : 'min-h-[104px]'}`} style={{ background: e.bg }}>
+    <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key.startsWith('puzzlecrime')) countPromo('banner_click', 'home-web'); }}
+      className={`${'app' in e && e.app === 'only' ? 'play-only ' : ''}group relative flex items-center justify-between gap-3 overflow-hidden rounded-[22px] px-4 py-3 text-white transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6 ${big ? 'min-h-[150px] flex-1 lg:py-5' : 'min-h-[104px]'}`} style={{ background: e.bg }}>
       <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
       <span className="relative min-w-0 flex-1">
         <span className="flex items-center gap-1.5 text-[9.5px] font-black tracking-[0.16em] lg:text-[10.5px]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>

@@ -10706,7 +10706,10 @@
     "roomsN": "{n}개 방",
     "winsN": "{n}승",
     "evOpenCta": "방 보기",
-    "evCrimeRibbon": "후원자 우선 공개"
+    "evCrimeRibbon": "후원자 우선 공개",
+    "evCrime1Title": "신개념 추리퍼즐, 퍼즐 크라임",
+    "evCrime1Sub": "휴대폰 잠금은 퍼즐로, 범인은 증거로. 모바일 방탈출 EP.1 회원 무료 오픈!",
+    "evCrime1Cta": "지금 도전하기 »"
   },
   "TabBar": {
     "label": "주요 메뉴",

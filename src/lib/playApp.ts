@@ -92,7 +92,16 @@ export const PLAY_APP_HIDE = {
    * rules / FAQ on each game page stay.
    */
   articles: true,
+  /**
+   * Content released on the web but not in the app yet (owner 12/12: EP.2 「퍼즐 저택 살인사건」 stays unreleased in the
+   * app): its pages (UNRELEASED_PREFIXES) show the neutral screen, links to them are hidden, and anything marked
+   * data-play-hide="unreleased" (a card or banner with no link of its own) too. Set false when the app gets it.
+   */
+  unreleased: true,
 } as const;
+
+/** Pages released on the web only, while PLAY_APP_HIDE.unreleased (path prefixes without the locale). */
+const UNRELEASED_PREFIXES = ['/puzzle-mansion'];
 
 /** Article sections blocked while PLAY_APP_HIDE.articles (path prefixes without the locale). /<game>/guide too. */
 const ARTICLE_PREFIXES = ['/guides', '/devlog', '/board-games', '/survival-games', '/game-theory', '/lab'];
@@ -158,9 +167,16 @@ export function isArticlePath(pathname: string): boolean {
   return ARTICLE_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`)) || /^\/[^/]+\/guide(\/|$)/.test(path);
 }
 
+/** Whether a path is a page the app has not released yet (only while PLAY_APP_HIDE.unreleased). */
+export function isUnreleasedPath(pathname: string): boolean {
+  if (!PLAY_APP_HIDE.unreleased) return false;
+  const path = stripLocale(pathname);
+  return UNRELEASED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+}
+
 /** Whether the Play app shows the neutral "available on the web" screen for this path. */
 export function isBlockedInPlayApp(pathname: string, catalog: Catalog): boolean {
-  return isArticlePath(pathname) || !!hiddenGameOfPath(pathname, catalog);
+  return isArticlePath(pathname) || isUnreleasedPath(pathname) || !!hiddenGameOfPath(pathname, catalog);
 }
 
 const sel = (s: string) => s.replace(/["\\]/g, '\\$&');
@@ -189,6 +205,7 @@ export function playAppCss(routes: readonly string[]): string {
       `${A} li:has(> a[href$="/guide"])`, `${A} li:has(> a[href*="/guide#"])`);
   }
   if (PLAY_APP_HIDE.support) for (const h of SUPPORT_HOSTS) hide.push(`${A} a[href^="${sel(h)}"]`);
+  if (PLAY_APP_HIDE.unreleased) for (const p of UNRELEASED_PREFIXES) hide.push(...linkRules(A, p));
   return `html:not([data-app="${PLAY_APP_VALUE}"]) .play-only{display:none!important}`
     + (hide.length ? `${hide.join(',')}{display:none!important}` : '');
 }

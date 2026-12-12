@@ -10529,7 +10529,10 @@
     "roomsN": "{n} rooms",
     "winsN": "{n} wins",
     "evOpenCta": "See rooms",
-    "evCrimeRibbon": "Supporters first"
+    "evCrimeRibbon": "Supporters first",
+    "evCrime1Title": "Puzzle Crime: a new kind of mystery puzzle",
+    "evCrime1Sub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 is now free for members!",
+    "evCrime1Cta": "Play now »"
   },
   "TabBar": {
     "label": "Main menu",

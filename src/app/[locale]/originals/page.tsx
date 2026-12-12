@@ -114,8 +114,8 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
               {c.crimeChips.map((chip) => <li key={chip} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/85 ring-1 ring-white/15 backdrop-blur">{chip}</li>)}
             </ul>
 
-            {/* EP.2 file tab: supporters first */}
-            {ep2 && <>
+            {/* EP.2 file tab: supporters first (not in the Play app yet: PLAY_APP_HIDE.unreleased) */}
+            {ep2 && <div data-play-hide="unreleased">
               <div className="relative mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118] ring-2 ring-[#ffd98a]/70">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
                 <img src={ep2.cover.src} alt="" width={ep2.cover.w} height={ep2.cover.h} loading="lazy" decoding="async" className="h-[68px] w-[56px] shrink-0 rounded-[10px] object-cover ring-1 ring-black/15" style={{ objectPosition: ep2.cover.focus }} />
@@ -130,7 +130,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
               </div>
               <div className="mt-3"><PuzzleCrimePlay episode={ep2} /></div>
               <Link href={{ pathname: '/puzzle-mansion', hash: 'reviews' }} className="mt-2 flex items-center justify-center gap-1 text-[12.5px] font-black text-white/65 hover:text-white">{en ? 'EP.2 reviews' : 'EP.2 플레이 후기'}<ChevronRight size={14} /></Link>
-            </>}
+            </div>}
 
             {/* EP.1 file tab */}
             <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118]">
