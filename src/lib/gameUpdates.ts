@@ -144,6 +144,21 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Hand,
+        ko: { title: '1막에 손으로 푸는 퍼즐 넷이 생겼어요', desc: '덤불 앞 눈밭의 고리(슬리더링크), 칼꽂이 칸 맞추기, 차고 문 회로(한붓길), 도련님 폰 폴더 속 숫자 퍼즐(히토리)을 풀면 그 자리의 단서가 나와요. 넷 다 힌트 ①은 무료이고, 틀려도 벌칙이 없어요.' },
+        en: { title: 'Four hands-on puzzles in act 1', desc: 'A loop in the snow by the hedge (slitherlink), the knife block\'s slots, the garage door circuit (one-stroke path) and a number puzzle in a folder on the son\'s phone (hitori) now give up their clues when solved. Hint ① is free on all four, and a wrong try costs nothing.' },
+      },
+      {
+        date: '12/12', icon: Lightbulb,
+        ko: { title: '1막에서 덜 헤매게 바뀌었어요', desc: '회장의 몸을 살펴보기 전에는 방마다 한두 곳만 반짝여요. 도련님 폰 잠금 화면에 별 무늬가 흐리게 깔리고, 목표 아래에 이형사 전화까지 남은 두 가지가 체크로 보여요.' },
+        en: { title: 'Less wandering in act 1', desc: 'Until you examine the chairman\'s body, only one or two spots glow in each room. The son\'s lock screen shows the star faintly, and under the goal two boxes show what the detective\'s call is still waiting for.' },
+      },
+      {
+        date: '12/12', icon: Undo2,
+        ko: { title: '회장 폰 결합: 틀려도 찾은 합은 남아요', desc: '합이 아닌 세 장을 고르면 그 세 장만 풀리고, 이미 찾은 합은 그대로 남아요. 처음부터 다시 찾지 않아도 돼요.' },
+        en: { title: 'Chairman\'s phone: found sets stay after a miss', desc: 'Picking three cards that are not a set now only lets go of those three; the sets you already found stay, so you no longer start over.' },
+      },
+      {
         date: '12/12', icon: Sparkles,
         ko: { title: '저택 그림을 다시 그렸어요', desc: '주방 칼꽂이, 침대 위 회장, 열린 방문, 차 키 걸이, 꺼진 벽난로처럼 글과 그림이 어긋나던 장면 30여 곳을 이야기에 맞게 고쳤어요. 몇몇 물건은 누르는 자리도 그림에 맞췄어요.' },
         en: { title: 'Mansion pictures redrawn', desc: 'About 30 scenes that did not match the text, such as the kitchen knife block, the chairman on his bed, the open door, the key rack and the dead fireplace, now match the story. A few tap spots moved to sit on their objects.' },

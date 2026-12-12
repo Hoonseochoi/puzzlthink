@@ -260,7 +260,7 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
  *  of every episode is 'door', so the server's "inside" rule (public cards held once 'door' is open) is the same. */
 export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | 'kitchen-tablet' | 'park-vanity' | 'park-laptop' | 'park-musicbox' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
-  | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox';
+  | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
 export type LockId = Ep1LockId | Ep2LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -278,7 +278,10 @@ export type LockSpec = {
      *  the 명제 바둑 map (digits: each person's cell), the magic-square box (digits), the block stack (digits). */
     | 'gyulhap' | 'bells' | 'spotdiff' | 'propgo' | 'magic' | 'blocks'
     /** EP.2: the star box's one-word slot (a word; the server answers each wrong word with how close it is). */
-    | 'hidden';
+    | 'hidden'
+    /** EP.2: one of the site's logic boards (its board in puzzles2's LOGIC2, by lock id); the filled board is the code,
+     *  stored like 'slither'. 'slots': things put back in their slots (a word, the slots in order). */
+    | 'logic' | 'slots';
   title: string;
   /** The line on the lock itself. */
   prompt: string;

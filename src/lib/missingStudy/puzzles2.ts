@@ -49,3 +49,38 @@ export function sudoku4Solutions(givens: number[], limit = 2): number[][] {
   go(0);
   return out;
 }
+
+// ── 1막의 손 퍼즐: the site's logic boards at 5×5 (each with exactly one answer: check-ep2 runs each engine's solver).
+// The filled board is the lock's code, as EP.1's phone slitherlink; the server keeps the filled board to compare. ──
+
+/** A logic board by lock id: 'loop' = 슬리더링크 (clues per cell row by row, -1 none), 'onestroke' = 한붓길 (numbers per
+ *  cell, 0 none), 'hitori' = 히토리 (a number in every cell). */
+export type Logic2Board =
+  | { type: 'loop'; rows: number; cols: number; clues: number[] }
+  | { type: 'onestroke'; size: number; numbers: number[] }
+  | { type: 'hitori'; size: number; grid: number[] };
+
+export const LOGIC2: Record<string, Logic2Board> = {
+  // 덤불 앞 눈밭 · 발자국 고리 (generatePuzzle(6, 7))
+  'look-hedge': { type: 'loop', rows: 5, cols: 5, clues: [3, -1, 3, 1, 0, -1, 3, -1, 2, -1, -1, 1, -1, -1, -1, 2, 1, 3, -1, 2, -1, -1, 1, -1, 0] },
+  // 차고 문 패널 · 회로 한붓길 (onestroke.generate(5, 2))
+  'look-garage': { type: 'onestroke', size: 5, numbers: [0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 1, 0, 0, 0, 5, 0, 0, 4, 0, 0, 0, 0, 0] },
+  // 도련님 폰 폴더 · 퍼즐 게임 시제품 「첫 판」 (hitori.generate(5, 2))
+  'son-proto': { type: 'hitori', size: 5, grid: [2, 5, 1, 1, 3, 3, 4, 3, 3, 5, 4, 1, 3, 4, 2, 2, 3, 4, 2, 1, 3, 2, 5, 3, 4] },
+};
+
+/** 주방 칼꽂이: five blade-shaped slots, left to right, and the knives still in the house. A slot fits the knife of its
+ *  shape (length and width as a share of the block's depth, the edge's profile). */
+export type KnifeShape = { len: number; width: number; edge: 'curve' | 'serrated' | 'flat' | 'point' };
+export const KNIFE_SLOTS: KnifeShape[] = [
+  { len: 0.86, width: 0.1, edge: 'serrated' },
+  { len: 0.46, width: 0.09, edge: 'point' },
+  { len: 0.6, width: 0.2, edge: 'flat' },
+  { len: 0.92, width: 0.2, edge: 'curve' },
+  { len: 0.7, width: 0.15, edge: 'curve' },
+];
+export const KNIVES: (KnifeShape & { id: string; label: string })[] = [
+  { id: 'paring', label: '과도', len: 0.46, width: 0.09, edge: 'point' },
+  { id: 'bread', label: '빵칼', len: 0.86, width: 0.1, edge: 'serrated' },
+  { id: 'veg', label: '채소칼', len: 0.6, width: 0.2, edge: 'flat' },
+];

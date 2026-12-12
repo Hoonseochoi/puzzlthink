@@ -21,12 +21,12 @@ import BlockStackBoard from '../logic/BlockStackBoard';
 
 const GOLD = '#d4b06a';
 
-function RulesButton({ onRules }: { onRules?: () => void }) {
+export function RulesButton({ onRules }: { onRules?: () => void }) {
   if (!onRules) return null;
   return <button type="button" onClick={() => { play('tap'); onRules(); }} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15"><BookOpen size={13} />규칙</button>;
 }
 
-function Note({ state, wrong }: { state: LockFeedback; wrong: string }) {
+export function Note({ state, wrong }: { state: LockFeedback; wrong: string }) {
   return <p className={`min-h-[18px] text-center text-[12px] font-black ${state === 'wrong' ? 'text-[#ff9a9a]' : state === 'open' ? 'text-[#8ff0c0]' : 'text-white/50'}`}>
     {state === 'wrong' ? wrong : state === 'open' ? '열렸다' : state === 'slow' ? '잠깐, 천천히 다시' : state === 'busy' ? '확인 중…' : ''}</p>;
 }
@@ -163,6 +163,9 @@ export function PatternLock({ spec, owner, onSubmit, onRules, hint }: { spec: Lo
         onPointerDown={(e) => { if (state !== 'idle') return; drawing.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); setPath([]); const n = at(e); if (n) add(n); }}
         onPointerMove={(e) => { if (drawing.current) { const n = at(e); if (n) add(n); } }}
         onPointerUp={() => { if (drawing.current) void finish(); }}>
+        {/* the star from the box's 4th door, faint under the dots (owner's playtests: 11 wrong tries on a copy lock) */}
+        {hint && <g opacity=".2" aria-hidden><polyline points={hint.map((n) => `${DOT(n).x},${DOT(n).y}`).join(' ')} fill="none" stroke="#f3d9a8" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={DOT(hint[0]).x} cy={DOT(hint[0]).y} r="9" fill="#f3d9a8" /><circle cx={DOT(hint[hint.length - 1]).x} cy={DOT(hint[hint.length - 1]).y} r="11" fill="none" stroke="#f3d9a8" strokeWidth="3" /></g>}
         {pts.length > 1 && <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={state === 'wrong' ? '#ff7a7a' : state === 'open' ? '#8ff0c0' : '#ffffff'} strokeOpacity=".85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const p = DOT(k); const on = path.includes(k);
           return <g key={k}><circle cx={p.x} cy={p.y} r="13" fill="transparent" /><circle cx={p.x} cy={p.y} r={on ? 6 : 4.5} fill={on ? '#fff' : 'rgba(255,255,255,.55)'} /></g>; })}
@@ -343,7 +346,8 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
     setPicks([]);
     if (found.some((h) => h.join() === hap.join())) return; // a 합 already found: ignored
     if (isHap(hap.map((k) => cards[k]))) { setFound((f) => [...f, hap]); setFlash('hap'); play('clue'); buzz(15); }
-    else { setFound([]); setFlash('miss'); play('wrong'); buzz([60, 40, 60]); }
+    // owner 12/12: a wrong pick no longer wipes the 합 already found; only the three just picked let go
+    else { setFlash('miss'); play('wrong'); buzz([60, 40, 60]); }
     window.setTimeout(() => setFlash(null), 700);
   };
   const send = async () => {
@@ -351,7 +355,7 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
     const r = await onSubmit(found.map((h) => h.map((k) => k + 1).join('')).sort().join(''));
     setState(r);
     if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
-    if (r === 'wrong') { play('wrong'); setFound([]); }
+    if (r === 'wrong') play('wrong');
     window.setTimeout(() => setState('idle'), 1000);
   };
   return (
@@ -375,7 +379,7 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
         <button type="button" disabled={found.length < need || state !== 'idle'} onClick={send} className="ms-press rounded-full px-6 py-2.5 text-[16px] font-black text-[#1d160f] disabled:opacity-35" style={{ background: GOLD }}>결!</button>
       </div>
       <Note state={state} wrong="잠금이 풀리지 않는다" />
-      {flash === 'miss' && state === 'idle' && <p className="text-[12px] font-black text-[#ff9a9a]">합이 아니다 · 처음부터</p>}
+      {flash === 'miss' && state === 'idle' && <p className="text-[12px] font-black text-[#ff9a9a]">합이 아니다 · 다시 생각해 보자</p>}
     </div>
   );
 }

@@ -164,13 +164,18 @@ export const EPISODE2: Episode2 = {
     { id: 'son-phone', kind: 'pattern', title: '도련님 폰', prompt: '패턴을 그려 잠금을 푸세요', requires: ['phonebox'], puzzle: true },
     { id: 'skibag', kind: 'digits', length: 4, title: '스키 가방', prompt: '번호 자물쇠 · 네 자리 (월일)', requires: ['door'], wrongMs: 0, shape: 'mmdd' },
     { id: 'timefix', kind: 'timefix', title: '시간 보정', prompt: '가정부가 말한 시각을 기계 기록에 맞추세요', requires: ['garage-log', 'med-app'], puzzle: true },
-    ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-phonebox-note', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-wound', 'look-family', 'look-coat', 'look-bin', 'look-garage'] as const)
+    ...(['look-stone', 'look-butts-door', 'look-hooks', 'look-phonebox-note', 'look-pillbox', 'look-vial', 'look-stairs', 'look-clock', 'look-door-gap', 'look-wound', 'look-family', 'look-coat', 'look-bin'] as const)
       .map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
     { id: 'look-clock-door', kind: 'look', title: '살펴보기', prompt: '', requires: ['look-clock'] },
     { id: 'look-knife', kind: 'look', title: '살펴보기', prompt: '', requires: ['wound'] },
-    ...(['look-knife-block', 'look-fridge', 'look-whisky', 'look-bedside'] as const).map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
+    // 1막 hand puzzles (owner 12/12): the garage panel's circuit, the knife block's slots, the snow by the hedge, the son's
+    // prototype. Hint ① is free; a wrong try costs nothing (the board sends itself once it is filled by the rules).
+    { id: 'look-garage', kind: 'logic', title: '차고 문 패널', prompt: '회로를 한 줄로 이으면 패널이 켜진다', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'look-knife-block', kind: 'slots', title: '칼꽂이', prompt: '칼을 모두 뽑아 늘어놓았다 · 남은 칼을 제 칸에 꽂아 보자', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    ...(['look-fridge', 'look-whisky', 'look-bedside'] as const).map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
     { id: 'kitchen-tablet', kind: 'digits', length: 4, title: '주방 태블릿', prompt: '잠금 · 네 자리', requires: ['door'], wrongMs: 0 },
-    { id: 'look-hedge', kind: 'look', title: '살펴보기', prompt: '', requires: ['knife'] },
+    { id: 'look-hedge', kind: 'logic', title: '덤불 앞 눈밭', prompt: '꺼진 자국을 이어 한 바퀴 고리를 만들자', requires: ['knife'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'son-proto', kind: 'logic', title: '퍼즐 게임 시제품 · 첫 판', prompt: '폴더 속 숫자 퍼즐 · 끝까지 풀어 보자', requires: ['son-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0 },
     { id: 'send-photo', kind: 'look', title: '이형사에게 사진 보내기', prompt: '', requires: ['wound', 'lee-call'] },
     // ── act 2 ──
     { id: 'park-door', kind: 'digits', length: 6, title: '박비서 방 도어락', prompt: '숫자 도어락 · 여섯 자리', requires: ['study-key'], wrongMs: 0, shape: 'yymmdd', freeHints: 1 },
@@ -241,7 +246,7 @@ export const EPISODE2: Episode2 = {
     { page: 10, act: 2, title: '회장의 숫자 금고', goal: '빈칸에 숫자를 채운다.', rules: ['가로·세로·굵은 2×2 칸마다 1~4가 한 번씩 (미니 스도쿠).', '다 채우면 금빛 대각선 네 칸이 금고 번호가 된다.'], mistake: '이미 써 있는 낙서도 단서다. 낙서를 판에 대어 보라.', note: '내 금고는 닫히면 처음으로 돌아가네.', locks: ['park-safe'] },
     { page: 11, act: 2, title: '암호 쪽지', goal: '기호를 글자로 바꿔 읽는다.', rules: ['1단계: 뚜껑 안쪽의 바꿈표 하나로 바꾼다.', '2단계: 열쇠말만큼 밀어서 바꾼다.'], mistake: '2단계는 열쇠말이 바뀐다.', locks: ['mailbox1', 'mailbox2'] },
     { page: 12, act: 2, title: '메시지 복구', goal: '지운 메시지를 되살린다.', rules: ['휴지통 → 30일 보관함.', '길게 누르면 복구된다.'] },
-    { page: 13, act: 3, title: '결합', goal: '합을 모두 연속으로 찾고 「결!」을 외친다.', rules: ['세 장이 모양·색·배경 각각 모두 같거나 모두 다르면 합.', '찾은 합은 테두리가 생긴다. 하나라도 틀리면 처음부터.'], mistake: '두 개만 같고 하나만 다르면 합이 아니다.', note: '합 네 개를 쉬지 말고 찾게.', locks: ['choi-phone'] },
+    { page: 13, act: 3, title: '결합', goal: '합을 모두 연속으로 찾고 「결!」을 외친다.', rules: ['세 장이 모양·색·배경 각각 모두 같거나 모두 다르면 합.', '찾은 합은 테두리가 생긴다. 틀리면 방금 고른 세 장만 풀리고, 찾은 합은 남는다.'], mistake: '두 개만 같고 하나만 다르면 합이 아니다.', note: '합 네 개를 모두 찾게.', locks: ['choi-phone'] },
     { page: 14, act: 3, title: '종소리 세기', goal: '녹음 속 종이 몇 번 울리는지 센다.', rules: ['파형의 큰 봉우리 = 종 한 번.', '다시 듣기는 몇 번이든 된다.'], mistake: '마지막 여운까지 세지 않는다.', locks: ['bells'] },
     { page: 15, act: 3, title: '틀린 그림 찾기', goal: '두 장면에서 다른 곳 세 개를 찾는다.', rules: ['다른 곳을 누르면 동그라미.', '사람이 빠진 자리는 세지 않는다.'], mistake: '색이 아니라 개수가 다를 수 있다.', locks: ['spotdiff'] },
     { page: 16, act: 3, title: '명함 수식 다이얼', goal: '수식을 풀어 세 자리를 맞춘다.', rules: ['계산 순서는 곱셈 먼저.', '"이 집"이 무엇인지 먼저 떠올린다.'], locks: ['briefcase'] },
@@ -252,6 +257,10 @@ export const EPISODE2: Episode2 = {
     { page: 21, act: 3, title: '블록쌓기', goal: '다섯 방향 그림대로 블록을 쌓는다.', rules: ['위·앞·뒤·왼·오 그림 = 그쪽에서 처음 보이는 블록 색.', '블록 수가 맞아야 한다. 유리 블록은 어느 그림에도 안 보인다.'], mistake: '앞 블록에 가린 칸은 옆 그림으로 찾는다.', locks: ['blockstack'] },
     { page: 22, act: 3, title: '히든 워드', goal: '숨은 한 단어를 맞힌다.', rules: ['단어를 넣을 때마다 얼마나 가까운지 %로 알려 준다. 가까운 말은 순위도.', '처음 다섯 번은 벌칙이 없다. 여섯 번째부터 한 번에 30초.'], mistake: '뜻이 비슷한 쪽으로 좁혀 간다. 조각들이 공통으로 가리키는 말을 찾는다.', locks: ['starbox'] },
     { page: 23, act: 3, title: '회장의 말', goal: '회장이 남긴 일곱 마디를 모은다.', rules: ['초대장 추신부터 막마다 하나둘씩 손에 들어온다.', '별 상자 옆 배지를 누르면 모은 조각을 다시 읽는다.'], note: '내가 한 말들 속에 답이 있네.' },
+    { page: 24, title: '발자국 고리', goal: '꺼진 자국을 이어 끊기지 않는 고리 하나를 만든다 (슬리더링크).', rules: ['칸의 숫자 = 그 칸 네 변 가운데 고리가 지나는 변의 수.', '고리는 하나뿐이고, 끊기거나 갈라지거나 겹치지 않는다.', '점에서 점으로 끌어 선을 긋고, 선을 누르면 ✕ 표시.'], mistake: '0 칸 둘레부터 ✕로 지운다. 숫자 없는 칸에는 아무것도 정해져 있지 않다.', locks: ['look-hedge'] },
+    { page: 25, title: '칼꽂이', goal: '남은 칼을 제 칸에 꽂아, 비는 칸을 찾는다.', rules: ['칸은 칼날 모양대로 파여 있다. 길이·폭·날의 모양이 맞는 칸에만 들어간다.', '칼을 고른 뒤 칸을 누르면 꽂힌다. 꽂힌 칼을 누르면 다시 뽑힌다.'], mistake: '길이만 보지 말고 날의 폭과 끝 모양도 본다.', locks: ['look-knife-block'] },
+    { page: 26, title: '회로 한붓길', goal: '1에서 시작해 모든 칸을 한 번씩 지나 마지막 숫자에서 끝난다.', rules: ['숫자는 1부터 차례로 지난다.', '가로·세로로만 움직이고, 지난 칸은 다시 지나지 않는다.', '칸에서 칸으로 끌어 선을 긋는다. 선 위에서 시작해 끌면 지워진다.'], mistake: '구석 칸은 드나들 길이 둘뿐이다. 구석부터 정한다.', locks: ['look-garage'] },
+    { page: 27, title: '도련님의 첫 판', goal: '같은 줄에 같은 숫자가 남지 않게 검은 돌로 덮는다 (히토리).', rules: ['가로·세로 한 줄에 같은 숫자는 하나만 남긴다.', '검은 돌끼리는 위아래·양옆으로 붙지 않는다.', '남는 칸은 모두 한 덩어리로 이어져야 한다.', '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸.'], mistake: '검은 돌 옆 칸은 반드시 남는다. 동그라미로 표시해 두면 쉽다.', locks: ['son-proto'] },
   ],
   // the 신고 at noon (bible 12): the server judges answers and evidence (ms_report2)
   report: [
