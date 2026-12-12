@@ -19,6 +19,10 @@ export const MS_CSS = `
 @keyframes ms-zoom { from { opacity: 0; transform: scale(.35); } to { opacity: 1; transform: none; } }
 .ms-zoom-in { animation: ms-zoom-in .26s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes ms-zoom-in { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+.ms-zoom-out { animation: ms-zoom-out .17s ease-in both; }
+@keyframes ms-zoom-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.9); } }
+.ms-fade-out { animation: ms-fade-out .17s ease-in both; }
+@keyframes ms-fade-out { from { opacity: 1; } to { opacity: 0; } }
 .ms-app-in { animation: ms-app .28s cubic-bezier(.2,.9,.3,1) both; transform-origin: 50% 70%; }
 @keyframes ms-app { from { opacity: 0; transform: scale(.82); border-radius: 40px; } to { opacity: 1; transform: none; } }
 .ms-sheet { animation: ms-sheet .3s cubic-bezier(.2,.9,.3,1) both; }

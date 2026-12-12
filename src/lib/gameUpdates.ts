@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Wrench,
+        ko: { title: '뒤로 가기로 갑자기 나가지지 않아요', desc: '저택 지도에서 뒤로 가기를 누르면 바로 나가지 않고 「저택에서 나갈까요?」를 물어요. 한 번 더 뒤로 가기를 누르면 그 창만 닫히고 수사를 이어 가요.' },
+        en: { title: 'Back no longer drops you out of the game', desc: 'Pressing back on the house map now asks "Leave the mansion?" instead of leaving at once. Press back again and only that question closes, so you keep investigating.' },
+      },
+      {
         date: '12/03', icon: Sparkles,
         ko: { title: '새로 열린 곳만 「NEW」로 반짝여요', desc: '자물쇠를 열거나 카드를 찾으면 새로 생긴 곳(방·물건)과 방금 찾은 카드에만 NEW 표시가 붙고, 어디인지 아래에 알려 주며 「가 보기」로 바로 가요. 아직 남은 곳은 작은 점으로 조용히 표시돼요.' },
         en: { title: 'Only what just opened glows, marked NEW', desc: 'When you open a lock or find a card, only the new place (room or object) and the card you just found get a NEW mark, a banner names where it is, and "Go" takes you there. Things still left to do get a quiet small dot.' },

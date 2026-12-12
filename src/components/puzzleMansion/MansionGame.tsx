@@ -7,7 +7,7 @@
 // held up and every combination, and sends what each opens; this file draws the screens on top of the shared run
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
+import { forgetLayer, hasLayer, popLayerThen, pushLayer } from '@/lib/backStack';
 import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Eye, Gavel, Hourglass, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
 import type { AwayShow, CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
@@ -86,6 +86,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [hintBusy, setHintBusy] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  /** 「저택에서 나갈까요?」: back on the house map asks first; 'closing' plays its way out. */
+  const [exitAsk, setExitAsk] = useState<'open' | 'closing' | null>(null);
+  const closeExitAsk = useCallback(() => {
+    setExitAsk((v) => (v === 'open' ? 'closing' : v));
+    window.setTimeout(() => setExitAsk((v) => (v === 'closing' ? null : v)), 170);
+  }, []);
   const [report, setReport] = useState(false);
   const [reportBusy, setReportBusy] = useState(false);
   const [ending, setEnding] = useState<'play' | 'explain' | 'result' | null>(null);
@@ -96,12 +102,13 @@ function Mansion({ onExit }: { onExit: () => void }) {
   /** The inner-monologue nudge towards a statement (the goal line's text), and who it points at. */
   const [thought, setThought] = useState<{ text: string; who: CharId } | null>(null);
 
-  // ── System back (Android back, browser back): one step back inside the game, never out of it while anything is
-  // open. Card → hint → lock or phone → statements → evidence box / report → room → the house map; only on the map
-  // does back reach the game's own exit (focus mode's guard underneath). One history entry is kept on the shared back
-  // stack (src/lib/backStack.ts) while any layer is open, as EP.1 does; a back press closes the top layer and the
-  // entry comes back if more are still open.
+  // ── System back (Android back, browser back): one step back inside the game, never straight out of it. Card → hint
+  // → lock or phone → statements → evidence box / report → room → the house map → 「저택에서 나갈까요?」, and back once
+  // more closes that question again. One history entry is kept on the shared back stack (src/lib/backStack.ts) for as
+  // long as the game is open: a back press pops it, closes the top layer (or asks on the map), and the entry comes
+  // back. Only 나가기 (the question's, the map's arrow, the result's) gives it up, then leaves through #play.
   const layers: [boolean, () => void][] = [
+    [exitAsk === 'open', closeExitAsk],
     [!!viewer, () => setViewer(null)], [!!hintFor, () => setHintFor(null)], [!!sheet, () => setSheet(null)],
     [!!talk, () => setTalk(null)], [people, () => setPeople(false)], [report, () => setReport(false)], [box, () => setBox(false)],
     [confirmRestart, () => setConfirmRestart(false)], [menu, () => setMenu(false)], [!!room, () => setRoom(null)],
@@ -109,13 +116,35 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const layersRef = useRef(layers);
   useEffect(() => { layersRef.current = layers; });
   const backId = useRef<number | null>(null);
-  const openCount = layers.filter(([open]) => open).length;
+  const leaving = useRef(false);
+  // a closed door or an error notice has nothing to lose and no 나가기 of its own: back simply leaves there
+  const noticeOnly = useRef(false);
+  const exitRef = useRef(onExit);
+  useEffect(() => { noticeOnly.current = run.locked || !!run.error; exitRef.current = onExit; });
+  const [backTick, setBackTick] = useState(0);
   useEffect(() => {
-    if (openCount > 0 && !hasLayer(backId.current)) {
-      backId.current = pushLayer(() => { backId.current = null; layersRef.current.find(([open]) => open)?.[1](); play('tap'); });
-    } else if (openCount === 0 && backId.current !== null) { dropLayer(backId.current); backId.current = null; }
-  }, [openCount]);
+    if (leaving.current || hasLayer(backId.current)) return;
+    // after this tick: a dev double mount must not push twice, and never inside the router's own popstate work
+    const timer = window.setTimeout(() => {
+      if (leaving.current || hasLayer(backId.current)) return;
+      backId.current = pushLayer(() => {
+        backId.current = null;
+        if (noticeOnly.current) { leaving.current = true; exitRef.current(); return; }
+        const top = layersRef.current.find(([open]) => open);
+        if (top) top[1](); else setExitAsk('open');
+        play('tap');
+        setBackTick((t) => t + 1);
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [backTick]);
   useEffect(() => () => { forgetLayer(backId.current); backId.current = null; }, []);
+  const leave = useCallback(() => {
+    leaving.current = true;
+    setExitAsk(null);
+    const id = backId.current; backId.current = null;
+    if (!popLayerThen(id, onExit)) onExit();
+  }, [onExit]);
 
   const solved = useMemo(() => new Set<string>(st?.solved ?? []), [st?.solved]);
   const inside = solved.has('door');
@@ -467,7 +496,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
     <CardArtContext.Provider value={artLoader}>
     <Shell bg={current?.bg ?? (inside ? 'hall' : 'intro')}>
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else onExit(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
+        <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else leave(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막` : 'PUZZLE CRIME · EP.2'}</p>
           <p className="truncate text-[14px] font-black">{inside && act.title ? act.title : '퍼즐 저택 살인사건'}</p>
@@ -574,13 +603,14 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
       {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding(result.script?.explain?.length ? 'explain' : 'result')} />}
       {endingNow === 'explain' && result?.script?.explain && <ExplainViewer pages={result.script.explain} onDone={() => setEnding('result')} />}
-      {endingNow === 'result' && result && <ResultView result={result} onExplain={result.script?.explain?.length ? () => setEnding('explain') : undefined} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={onExit} />}
+      {endingNow === 'result' && result && <ResultView result={result} onExplain={result.script?.explain?.length ? () => setEnding('explain') : undefined} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={leave} />}
 
       {viewer && <ClueViewer clue={viewer} no={save.clues.indexOf(viewer.id) + 1} pinned={viewer.file ?? save.pins[viewer.id]} titleOf={(id) => registry.get(id)?.title ?? id}
         onPin={(who) => { if (viewer.file) return; setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; }); }} onClose={() => setViewer(null)} />}
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={openTargets.includes(hintFor) ? openTargets : [hintFor, ...openTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => setHintFor(null)} />}
       {moment && <MomentCutIn text={moment} onClose={() => setMoment(null)} />}
+      {exitAsk && <Confirm closing={exitAsk === 'closing'} title="저택에서 나갈까요?" body="지금까지의 수사는 자동 저장돼요. 다시 들어오면 이어서 할 수 있어요." no="계속하기" yes="나가기" onNo={() => { play('tap'); closeExitAsk(); }} onYes={leave} />}
       {confirmRestart && <Confirm title="처음부터 다시 할까요?" body="지금까지 연 자물쇠와 모은 카드가 사라져요." no="계속하기" yes="처음부터" onNo={() => setConfirmRestart(false)} onYes={async () => { setConfirmRestart(false); if (await run.restart()) { setRoom(null); play('whoosh'); toast('새 수사를 시작했어요'); } }} />}
       {run.askResume && st && !st.finished && <Confirm title="이어서 수사할까요?" body={`자물쇠 ${st.solved.length}개 · 카드 ${cards.length}장 · ${clock(st.active_ms + st.penalty_ms)}`} no="처음부터" yes="이어하기" onNo={async () => { if (await run.restart()) play('whoosh'); }} onYes={() => { run.setAskResume(false); play('tap'); }} />}
       {toastText && <div key={toastText.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),64px)] z-[120] flex justify-center px-4" onAnimationEnd={() => setToast(null)}>
@@ -617,9 +647,9 @@ function Notice({ title, body }: { title: string; body: string }) {
   return <div className="m-auto max-w-[340px] p-6 text-center"><Lock className="mx-auto" style={{ color: GOLD }} /><p className="mt-3 text-[17px] font-black">{title}</p><p className="mt-2 text-[13px] font-bold leading-6 text-white/60">{body}</p></div>;
 }
 
-function Confirm({ title, body, no, yes, onNo, onYes }: { title: string; body: string; no: string; yes: string; onNo: () => void; onYes: () => void }) {
-  return <div className="fixed inset-0 z-[97] grid place-items-center bg-black/70 p-6">
-    <div className="ms-zoom-in w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+function Confirm({ title, body, no, yes, onNo, onYes, closing }: { title: string; body: string; no: string; yes: string; onNo: () => void; onYes: () => void; closing?: boolean }) {
+  return <div className={`fixed inset-0 z-[97] grid place-items-center bg-black/70 p-6 ${closing ? 'ms-fade-out pointer-events-none' : ''}`}>
+    <div className={`${closing ? 'ms-zoom-out' : 'ms-zoom-in'} w-full max-w-[340px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10`}>
       <p className="text-[16px] font-black">{title}</p>
       <p className="mt-1.5 text-[12.5px] font-bold text-white/55">{body}</p>
       <div className="mt-4 flex gap-2">
