@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: GraduationCap,
+        ko: { title: '책장 블록 받침: 쌓는 법과 앞뒤좌우가 잘 보여요', desc: '서재 책장의 블록 퍼즐을 처음 열면 블록 쌓는 법이 세 줄로 나와요. 판 둘레의 앞·뒤·왼쪽·오른쪽 글씨도 어두운 판 위에서 또렷하게 보여요.' },
+        en: { title: 'Bookshelf blocks: how-to and readable sides', desc: 'The first time you open the bookshelf block puzzle, a three-line how-to shows. The front, back, left and right labels around the grid are now easy to read.' },
+      },
+      {
         date: '12/12', icon: Lightbulb,
         ko: { title: '잠금 바로 아래에 그 잠금의 단서가 보여요', desc: '김변호사 폰, 박비서 폰, 오르골, 이형사 사진처럼 단서가 함께 있는 잠금은 아래에 「곁에 있는 단서」가 떠요. 오르골 옆에는 날짜가 적힌 조개껍데기가 놓였고, 박비서 폰은 처음 누르면 폰과 케이스부터 살펴봐요.' },
         en: { title: 'A lock now shows its own clue right below it', desc: 'Locks found with a clue (the lawyer\'s and Park\'s phones, the music box, the detective\'s photos) show it under the lock. A dated shell now sits beside the music box, and the first tap on Park\'s phone shows the phone and its case.' },
@@ -757,6 +762,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '블록쌓기', en: 'Block Stack' },
     note: { ko: '새 게임이에요. 의견은 언제든 버그 제보로 보내주세요!', en: 'A brand-new game. Send us your thoughts any time with the bug report button!' },
     items: [
+      {
+        date: '12/12', icon: Eye,
+        ko: { title: '판 둘레 방향 글씨가 더 잘 보여요', desc: '바닥 판 둘레의 뒤·왼쪽·오른쪽 글씨를 더 밝게 했어요.' },
+        en: { title: 'Side labels are easier to read', desc: 'The back, left and right labels around the base grid are brighter.' },
+      },
       {
         date: '11/30', icon: Crown,
         ko: { title: '유리 블록 1위는 크리스털 왕관', desc: '유리 블록 랭킹 1위의 아이콘이 크리스털 왕관으로 바뀌었어요. 얼음 보석 안에 유리 블록 캐릭터가 있고, 다른 1위 아이콘보다 한 단계 높은 등급이라 대전에서도 무지갯빛 테두리로 빛나요. 1위를 내주면 왕관도 새 1위에게 넘어가요.' },

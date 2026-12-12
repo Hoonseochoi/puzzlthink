@@ -396,6 +396,10 @@ export function BlocksLock({ spec, puzzle, onSubmit, onRules }: { spec: LockSpec
   const [state, setState] = useState<LockFeedback>('idle');
   const board = { kind: 'blockstack' as const, mode: 'glass' as const, size: puzzle.size, seed: 0, parts: [puzzle], answers: [], answer: [] };
   const solved = blockSolved(puzzle, marks);
+  // owner 12/12: a first-time how-to (the site's board assumes you know 블록쌓기), kept closed once read
+  // (a lock sheet only mounts in the browser, as the word lock's saved guesses below)
+  const [howto, setHowto] = useState(() => { try { return !localStorage.getItem('pm-blocks-howto'); } catch { return false; } });
+  const closeHowto = () => { setHowto(false); try { localStorage.setItem('pm-blocks-howto', '1'); } catch { /* full */ } };
   const send = async () => {
     setState('busy');
     const r = await onSubmit(marks.join(''));
@@ -407,7 +411,18 @@ export function BlocksLock({ spec, puzzle, onSubmit, onRules }: { spec: LockSpec
   return (
     <div className="flex w-full flex-col items-center gap-3">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
-      <div className="w-full rounded-2xl bg-[#f6eedd] p-2 text-[#1d160f]">
+      {howto ? <div className="w-full rounded-2xl bg-[#f6eedd] px-3.5 py-3 text-[#2b2118] ring-2 ring-[#d4b06a]">
+        <p className="text-[13.5px] font-black">처음이라면 · 블록 쌓는 법</p>
+        <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-[12.5px] font-bold leading-snug">
+          <li>위쪽 다섯 그림은 완성된 블록 더미를 <b>위·앞·오른쪽·뒤·왼쪽</b>에서 본 모습이에요. 그림을 누르면 그 방향이 판 가장자리에 빛나요.</li>
+          <li>아래 4×4 판은 바닥을 <b>위에서 내려다본</b> 것이에요. 아래쪽이 앞, 위쪽이 뒤예요. 색을 고르고 칸을 누를 때마다 그 칸에 블록이 한 층씩 쌓여요(최대 3층). 길게 누르면 맨 위 블록이 빠져요.</li>
+          <li>유리 블록은 그림에 보이지 않지만 자리를 차지해요. 블록 수와 유리 수를 맞추고 다섯 그림이 모두 ✓가 되면 「책장에 올린다」.</li>
+        </ol>
+        <button type="button" onClick={() => { play('tap'); closeHowto(); }} className="ms-press mt-2.5 w-full rounded-xl bg-[#2b2118] py-2 text-[13px] font-black text-[#ffe29a]">알겠어요 · 쌓아 보기</button>
+      </div>
+      : <button type="button" onClick={() => { play('tap'); setHowto(true); }} className="text-[11.5px] font-black text-[#d4b06a] underline underline-offset-2">블록 쌓는 법 다시 보기</button>}
+      {/* the site's board is drawn for a dark page: on cream its 뒤·왼쪽·오른쪽 labels vanished (owner 12/12) */}
+      <div className="w-full rounded-2xl bg-[#121217] p-2 text-white" style={{ '--accent': '#d4b06a', '--accent-ink': '#1d160f' } as React.CSSProperties}>
         <BlockStackBoard board={board} marks={marks} solved={state === 'open'} onMarks={(changes) => setMarks((m) => { const n = [...m]; for (const [i, v] of changes) n[i] = v; return n; })} />
       </div>
       <div className="flex items-center gap-2">

@@ -295,10 +295,10 @@ export default function BlockStackBoard({ board, marks, onMarks, onPickColour, r
 
           {/* The base grid, seen from above: 뒤 at the top, 앞 at the bottom. */}
           <div className="relative mx-auto px-4 py-3.5" style={{ maxWidth: `${n * (n >= 5 ? 47 : 56) + 36}px` }}>
-            <span className="pointer-events-none absolute inset-x-0 top-0 text-center text-[10px] font-black leading-[14px] text-white/35">{t('vs_face_back')}</span>
+            <span className="pointer-events-none absolute inset-x-0 top-0 text-center text-[10px] font-black leading-[14px] text-white/60">{t('vs_face_back')}</span>
             <span className="pointer-events-none absolute inset-x-0 bottom-0 text-center text-[10px] font-black leading-[14px] text-(--accent)">{t('vs_face_front')}</span>
-            <span className="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-4 items-center justify-center"><span className="text-[10px] font-black leading-none tracking-[0.1em] text-white/35 [writing-mode:vertical-rl]">{t('vs_face_left')}</span></span>
-            <span className="pointer-events-none absolute inset-y-0 right-0 z-10 flex w-4 items-center justify-center"><span className="text-[10px] font-black leading-none tracking-[0.1em] text-white/35 [writing-mode:vertical-rl]">{t('vs_face_right')}</span></span>
+            <span className="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-4 items-center justify-center"><span className="text-[10px] font-black leading-none tracking-[0.1em] text-white/60 [writing-mode:vertical-rl]">{t('vs_face_left')}</span></span>
+            <span className="pointer-events-none absolute inset-y-0 right-0 z-10 flex w-4 items-center justify-center"><span className="text-[10px] font-black leading-none tracking-[0.1em] text-white/60 [writing-mode:vertical-rl]">{t('vs_face_right')}</span></span>
             {/* The edge a tapped view looks from glows. */}
             <span className={`pointer-events-none absolute inset-x-4 top-2.5 h-1 rounded-full bg-(--accent) transition ${edgeGlow('back')}`} />
             <span className={`pointer-events-none absolute inset-x-4 bottom-2.5 h-1 rounded-full bg-(--accent) transition ${edgeGlow('front')}`} />
