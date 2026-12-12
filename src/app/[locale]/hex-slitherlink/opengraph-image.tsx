@@ -9,8 +9,8 @@ export const generateStaticParams = () => [{ locale: 'ko' }, { locale: 'en' }];
 export const alt = 'PUZZLTHINK Hex Slitherlink';
 
 const COPY = {
-  ko: { kicker: 'HEX SLITHERLINK · 크리스마스 에디션', title: '육각 슬리더링크', sub: '숫자만큼 변을 이어 고리 하나로', modes: ['새로운 맵', '맵 뺏기', '친구 2~4명'] },
-  en: { kicker: 'HEX SLITHERLINK · CHRISTMAS', title: 'Hex Slitherlink', sub: 'One loop, each number counts its sides', modes: ['New maps', 'Steal maps', 'Friends 2–4'] },
+  ko: { kicker: '육각 슬리더링크 · 크리스마스', title: '육각 슬리더링크', sub: '숫자만큼 변을 이어 고리 하나로', modes: ['새로운 맵', '맵 뺏기', '친구 2~4명'] },
+  en: { kicker: 'HEX SLITHERLINK · XMAS', title: 'Hex Slitherlink', sub: 'One loop, each number counts its sides', modes: ['New maps', 'Steal maps', 'Friends 2–4'] },
 };
 const BULBS = ['#ff4d5e', '#ffc23d', '#46b4ff', '#ff86c8', '#7be07f'];
 

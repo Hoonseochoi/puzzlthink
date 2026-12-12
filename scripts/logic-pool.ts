@@ -10,7 +10,7 @@ import * as starbattle from '../src/lib/starbattle.ts';
 import * as nurikabe from '../src/lib/nurikabe.ts';
 import * as hitori from '../src/lib/hitori.ts';
 import * as kenken from '../src/lib/kenken.ts';
-import * as hexslither from '../src/lib/hex-slitherlink.ts';
+import * as hexslither from '../src/lib/hexslither.ts';
 import * as binairo from '../src/lib/binairo.ts';
 import * as onestroke from '../src/lib/onestroke.ts';
 import * as colorlink from '../src/lib/colorlink.ts';

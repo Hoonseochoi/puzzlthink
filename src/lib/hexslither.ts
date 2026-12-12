@@ -120,7 +120,7 @@ export function isSolved(p: HexPuzzle, marks: ArrayLike<number>): boolean {
   return seen.size === count;
 }
 
-/** Live hints for the board: corners with 3 lines, clues with more lines than their number (these are always wrong). */
+/** Live hints for the board: corners with 3 lines, clues with more lines than their number (these are always wrong), met clues. */
 export function feedback(p: HexPuzzle, marks: ArrayLike<number>) {
   const g = geometry(p.size);
   const badVerts = new Set<number>(), overClues = new Set<number>(), doneClues = new Set<number>();
@@ -128,7 +128,8 @@ export function feedback(p: HexPuzzle, marks: ArrayLike<number>) {
   for (let c = 0; c < g.cells.length; c++) {
     if (p.clues[c] < 0) continue;
     const n = g.cellEdges[c].filter((e) => marks[e] === 1).length;
-    if (n > p.clues[c]) overClues.add(c); else if (n === p.clues[c]) doneClues.add(c);
+    // met = the count is reached (a 0 only once its six sides are all ✕, so 0s do not look done before any move)
+    if (n > p.clues[c]) overClues.add(c); else if (n === p.clues[c] && (n > 0 || g.cellEdges[c].every((e) => marks[e] === 2))) doneClues.add(c);
   }
   return { badVerts, overClues, doneClues };
 }

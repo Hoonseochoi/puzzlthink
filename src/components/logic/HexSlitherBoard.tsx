@@ -66,7 +66,7 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
   const wasSolved = useRef(solved);
   useEffect(() => { if (solved && !wasSolved.current && !showAnswer) playLogicChime('cheer'); wasSolved.current = solved; }, [solved, showAnswer]);
 
-  const pad = 0.75;
+  const pad = 0.55;
   const vb = { x: g.box.x0 - pad, y: g.box.y0 - pad, w: g.box.x1 - g.box.x0 + pad * 2, h: g.box.y1 - g.box.y0 + pad * 2 };
 
   const toBoard = (e: React.PointerEvent): Point => {
@@ -77,7 +77,7 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
     return { x: pt.x, y: pt.y };
   };
   const nearEdge = (q: Point) => {
-    let best = -1, dist = 0.45;
+    let best = -1, dist = 0.5;
     g.edges.forEach((ed, i) => {
       const a = g.verts[ed.u], b = g.verts[ed.v];
       const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.y - a.y) * dy) / (dx * dx + dy * dy)));
@@ -144,10 +144,10 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
     return best as Point | null;
   }, [happy, marks]); // eslint-disable-line react-hooks/exhaustive-deps -- mid() reads the fixed geometry
   const step = order.length ? Math.min(45, 1500 / order.length) : 0;
-  // Snowflakes just outside the six outer corners (Christmas).
+  // Snowflakes on the frame at the six corners of the big hexagon (Christmas).
   const corners = useMemo(() => {
     const R = board.size - 1;
-    return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k + Math.PI / 6, d = Math.sqrt(3) * (R + 0.5) + 0.62; return { x: Math.sin(a) * d * 1.0, y: -Math.cos(a) * d }; });
+    return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k + Math.PI / 6, d = Math.sqrt(3) * R + 1; return { x: Math.sin(a) * d, y: -Math.cos(a) * d }; });
   }, [board.size]);
   const shown = showAnswer ? board.answer : marks;
 
@@ -177,12 +177,12 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
         const a = g.verts[ed.u], b = g.verts[ed.v];
         return <line key={`h${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={festive ? '#dbe6dc' : '#cfe0ee'} strokeWidth={0.025} data-edge={i} />;
       })}
-      {festive && corners.map((q, k) => <Snowflake key={`sf${k}`} x={q.x} y={q.y} r={0.34} />)}
+      {festive && corners.map((q, k) => <Snowflake key={`sf${k}`} x={q.x} y={q.y} r={0.3} />)}
       {/* clues */}
       {board.clues.map((k, c) => {
         if (k < 0) return null;
         const { x, y } = g.cells[c];
-        const over = !showAnswer && fb.overClues.has(c), met = !showAnswer && fb.doneClues.has(c);
+        const over = !showAnswer && fb.overClues.has(c), met = !showAnswer && (happy || fb.doneClues.has(c));
         if (festive) {
           const color = over ? '#3d2b2b' : met ? '#23935c' : look.num;
           return (
