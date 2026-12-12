@@ -81,6 +81,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [box, setBox] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
   const [talk, setTalk] = useState<CharId | null>(null);
+  /** The line a candidate chip opened the interrogation on (picked already there). */
+  const [talkLine, setTalkLine] = useState<string | null>(null);
   const [people, setPeople] = useState(false);
   const [hintFor, setHintFor] = useState<HintTarget | null>(null);
   const [hintBusy, setHintBusy] = useState(false);
@@ -459,7 +461,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
       setThought({ text: goal, who: goalWho }); play('tap'); buzz(15);
     }
   }, [goalWho, goal, talk, run.clockMs, calm, shownWatch]); // eslint-disable-line react-hooks/exhaustive-deps
-  const openTalk = (who: CharId) => { play('tap'); setThought(null); setTalk(who); };
+  const openTalk = (who: CharId, line: string | null = null) => { play('tap'); setThought(null); setTalkLine(line); setTalk(who); };
   // ── the act brief: from 2막 on, once per act, after its cut-in has played and the screen is calm
   const liesLeft = Object.values(st?.lies ?? {}).reduce((n, x) => n + x, 0);
   const briefReady = !!st && inside && !st.finished && act.no >= 2 && !save.seen.includes(`brief:act:${act.no}`);
@@ -470,6 +472,19 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const coachWho = goalWho ?? sheets.find((x) => x.lines.some((l) => !l.broken))?.who ?? null;
   const coachKey = `guide:testimony:${act.no}`;
   const coachReady = !!st && inside && !st.finished && !!coachWho && newRooms === 0 && !codesLeft && !combosLeft && !save.seen.includes(coachKey);
+  // ── 진술 뒤집기 후보 (owner 12/12: act 1 dragged once everything was found; "찍어서라도 맞추게"): once nothing is
+  // left to find, open or combine, up to ten lines still standing, as chips under the goal. A tap opens that person
+  // with the line picked. The goal's own lines first, then its person's, then everyone else who still has a lie
+  // (the server's count: a person with none left has only true lines standing, so theirs are left out).
+  const allFound = !!st && inside && !st.finished && newRooms === 0 && !codesLeft && !combosLeft;
+  const candidates = (() => {
+    if (!allFound) return [];
+    const done = st?.goal?.done ?? [];
+    const rows = sheets.flatMap((x) => x.lines.filter((l) => !l.broken).map((l) => ({ who: x.who, id: l.id, text: l.text })))
+      .filter((l) => !st?.lies || (st.lies[l.who] ?? 0) > 0 || done.includes(l.id));
+    const rank = (l: { who: CharId; id: string }) => (done.includes(l.id) ? 0 : l.who === goalWho ? 1 : 2);
+    return rows.map((l, i) => ({ ...l, i })).sort((a, b) => rank(a) - rank(b) || a.i - b.i).slice(0, 10);
+  })();
   const coachQuiet = calm && !box && !people && !hintFor && !menu && !thought && !shownWatch && !endingNow && !exitAsk && !confirmRestart;
   useEffect(() => {
     if (!briefReady || brief !== null || coach || !coachQuiet || moment) return;
@@ -554,6 +569,16 @@ function Mansion({ onExit }: { onExit: () => void }) {
         </div>
         {!!st?.flips && <p className="ms-fade-up mt-1 inline-flex items-center gap-1 rounded-full bg-[#ffe29a]/12 px-2 py-0.5 text-[11px] font-black text-[#ffe29a] ring-1 ring-[#ffe29a]/30"><MessageCircle size={11} />이 목표까지 뒤집을 진술 {st.flips}개</p>}
         {goalSub && <p className="mt-0.5 line-clamp-2 text-[11px] font-bold text-white/55">{goalSub}</p>}
+        {candidates.length > 0 && <div className="ms-fade-up mt-2">
+          <p className="text-[11px] font-black tracking-wide text-[#ffe29a]">진술 뒤집기 후보 {candidates.length} · 찾을 건 다 찾았다. 하나를 골라 카드를 내밀어 보자</p>
+          <div className="-mx-4 mt-1.5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {candidates.map((l) => <button key={l.id} type="button" onClick={() => openTalk(l.who, l.id)}
+              className={`ms-press flex w-[200px] shrink-0 snap-start items-start gap-2 rounded-2xl p-2 text-left ring-1 ${(st?.goal?.done ?? []).includes(l.id) ? 'bg-[#ffe29a]/12 ring-[#ffe29a]/60' : 'bg-black/45 ring-white/12'}`}>
+              <span className="shrink-0 overflow-hidden rounded-full"><Portrait id={l.who} size={26} /></span>
+              <span className="line-clamp-2 min-w-0 break-keep text-[11.5px] font-bold leading-snug text-white/85">“{l.text}”</span>
+            </button>)}
+          </div>
+        </div>}
       </div>}
 
       <main className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-28">
@@ -637,7 +662,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           <div className="mt-3 grid gap-2">{EPISODE2.characters.filter((c) => c.suspect).map((c) => {
             const s = sheets.find((x) => x.who === c.id);
             const lit = coach?.step === 'pick' && c.id === coachWho;
-            return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setCoach(null); setPeople(false); setTalk(c.id); }} className={`ms-press flex items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40 ${lit ? 'ms-hot-glow bg-[#ffe29a]/10 outline outline-2 outline-[#ffe29a]' : `bg-white/[.06] ring-1 ring-white/10 ${coach?.step === 'pick' ? 'opacity-55' : ''}`}`}>
+            return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setCoach(null); setPeople(false); setTalkLine(null); setTalk(c.id); }} className={`ms-press flex items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40 ${lit ? 'ms-hot-glow bg-[#ffe29a]/10 outline outline-2 outline-[#ffe29a]' : `bg-white/[.06] ring-1 ring-white/10 ${coach?.step === 'pick' ? 'opacity-55' : ''}`}`}>
               <span className="overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${c.color}` }}><Portrait id={c.id} size={44} /></span>
               <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}{s && st?.lies && <b className={(st.lies[c.id] ?? 0) ? 'text-[#ffd98a]' : 'text-white/40'}>{` · ${(st.lies[c.id] ?? 0) ? `거짓 ${st.lies[c.id]}개 남음` : '남은 거짓 없음'}`}</b>}</span></span>
               {lit ? <span className="rounded-full bg-[#ffe29a] px-2 py-0.5 text-[10.5px] font-black text-[#1d160f]">여기부터</span>
@@ -647,7 +672,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           })}</div>
         </div>
       </div>}
-      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} lies={st?.lies ? st.lies[s.who] ?? 0 : undefined} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
+      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation key={`${s.who}:${talkLine ?? ''}`} initialLine={talkLine} sheet={s} cards={cards} lies={st?.lies ? st.lies[s.who] ?? 0 : undefined} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
         guide={{ first: !save.seen.includes('guide:talk'), onSeen: () => setSave((p) => ({ ...p, seen: [...new Set([...p.seen, 'guide:talk'])] })), onHint: () => { setHintError(null); setHintFor(openTargets.includes('testimony') ? 'testimony' : hintHere()); } }} /> : null; })()}
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}

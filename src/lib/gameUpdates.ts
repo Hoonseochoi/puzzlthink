@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: MousePointerClick,
+        ko: { title: '다 찾고 나면 위에 「진술 뒤집기 후보」가 떠요', desc: '찾을 곳·자물쇠·조합을 다 끝내면 목표 아래에 뒤집을 만한 진술이 최대 10개 떠요. 하나를 누르면 그 사람의 심문이 그 말을 고른 채로 열려서 카드만 내밀면 돼요.' },
+        en: { title: 'Once everything is found, statement candidates appear at the top', desc: 'When every place, lock and combination is done, up to ten statements worth turning appear under the goal. Tap one and that person\'s questioning opens with the line already picked, so you only need to show a card.' },
+      },
+      {
         date: '12/12', icon: MessageCircle,
         ko: { title: '막이 바뀌면 「이제 할 일」과 남은 거짓 진술 수를 알려 줘요', desc: '2막부터 새 막이 열리면 목표, 새로 열린 곳, 뒤집어야 할 진술 수를 한 번에 보여 줘요. 목표 줄과 「진술」 목록에도 이 목표까지 뒤집을 진술 수와 사람마다 남은 거짓 수가 나와요.' },
         en: { title: 'Each new act shows what to do now and how many lies are left', desc: 'From act 2 on, a new act opens with its goal, the places just opened and how many statements are still to be turned. The goal line and the Statements list also show how many to turn for this goal and how many lies each person has left.' },

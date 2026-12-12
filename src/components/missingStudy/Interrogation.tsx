@@ -23,7 +23,7 @@ const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
 
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
@@ -34,10 +34,12 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   /** EP.2: the lines said so far that can still be turned (the server's count); the header shows it instead of every
    *  line still standing, true ones included. */
   lies?: number;
+  /** EP.2's candidates strip: the line the player tapped, picked already. */
+  initialLine?: string | null;
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(() => (initialLine && sheet.lines.some((l) => l.id === initialLine && !l.broken) ? initialLine : null));
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [play_, setPlay] = useState<Playing | null>(null);
