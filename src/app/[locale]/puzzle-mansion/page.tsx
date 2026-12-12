@@ -55,7 +55,7 @@ export default async function PuzzleMansionPage({ params }: { params: Promise<{ 
         <ul className="mt-4 flex flex-wrap gap-1.5 text-[12px] font-bold text-white/70">
           {c.chips.map((x) => <li key={x} className="rounded-full bg-white/8 px-3 py-1 ring-1 ring-white/10">{x}</li>)}
         </ul>
-        {/* 퍼즐 미리보기: EP.2's tap-through teaser (EP.1 has a video trailer) */}
+        {/* EP.2 trailer: real puzzles from the game, fast cuts */}
         <MansionTeaser className="mt-6" />
         <div id="enter" className="mt-6 scroll-mt-24"><MansionEntry /></div>
         <section id="reviews" className="mt-12 scroll-mt-20">

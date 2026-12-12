@@ -145,8 +145,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/12', icon: Play,
-        ko: { title: 'EP.2 퍼즐 미리보기', desc: '사건 페이지에서 눌러 보면 EP.2에 어떤 퍼즐이 들어 있는지 30초 동안 한 장씩 보여 드려요. 화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전으로 넘어가요.' },
-        en: { title: 'EP.2 puzzle preview', desc: 'Tap the preview on the case page for a 30-second look at the kinds of puzzles inside EP.2. Tap right for the next page, left to go back.' },
+        ko: { title: 'EP.2 트레일러', desc: '사건 페이지에 EP.2 트레일러가 올라왔어요. 실제 게임 속 퍼즐 열 가지를 19초 동안 빠르게 보여 드려요.' },
+        en: { title: 'EP.2 trailer', desc: 'The case page now has an EP.2 trailer: ten real puzzles from the game in 19 fast seconds.' },
       },
       {
         date: '12/12', icon: MessageCircle,
