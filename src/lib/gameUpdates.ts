@@ -845,6 +845,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
       {
+        date: '12/12', icon: ShieldCheck,
+        ko: { title: '대항전에 들어가면 무효 기준을 알려 드려요', desc: '답을 보고 따라 그린 기록, 풀이 프로그램, 여러 계정이나 대리 플레이는 무효가 되고 대항전에 더 참가할 수 없어요. 시즌마다 처음 들어갈 때 안내가 뜨고, 「무효 기준」으로 다시 볼 수 있어요.' },
+        en: { title: 'The Region Clash shows what gets voided', desc: 'Traced answers, solver programs, multiple accounts or someone playing for you are voided and barred from the Clash. The notice shows on your first visit each season and under 「Fair play」 any time.' },
+      },
+      {
         date: '12/06', icon: Smartphone,
         ko: { title: '폰에서 힌트는 한 번 더 눌러야 켜져요', desc: '펜·지우개·마커를 빠르게 바꾸다 바로 아래 힌트 버튼이 눌리고, 다음에 판을 누르면 힌트가 쓰이는 일이 있었어요. 폰에서는 힌트 줄을 도구 줄과 떨어뜨리고, 버튼을 한 번 더 눌러야 힌트를 고를 수 있게 했어요.' },
         en: { title: 'On phones, the hint button needs a second tap', desc: 'Switching between pen, eraser and marker fast could hit the hint button just below, and the next tap on the board spent a hint. On phones the hint row now sits apart from the tools, and you tap it twice to pick a hint spot.' },

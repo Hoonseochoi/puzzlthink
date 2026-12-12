@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, RotateCcw, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, Swords, Trophy, Users } from 'lucide-react';
+import { ChevronRight, RotateCcw, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Swords, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -77,6 +77,18 @@ export default function RegionWar() {
   const [mvpTeam, setMvpTeam] = useState<TeamId | null>(null);
   const [newsAt, setNewsAt] = useState(0);
   const [clock, setClock] = useState(() => Date.now());
+  // 「이런 기록은 무효 처리돼요」: shown on entering, once per season on this device (owner 12/12, after the second void);
+  // the 「무효 기준」 link next to the season line opens it again
+  const [fairSeen, setFairSeen] = useState<string | null>(() => { try { return localStorage.getItem('rw-fair-seen'); } catch { return null; } });
+  const [fairOpen, setFairOpen] = useState(false);
+  const fairShown = fairOpen || (!!state && fairSeen !== String(state.season.id));
+  const closeFair = () => {
+    setFairOpen(false);
+    if (!state) return;
+    const id = String(state.season.id);
+    setFairSeen(id);
+    try { localStorage.setItem('rw-fair-seen', id); } catch { /* private mode: it shows again next time */ }
+  };
 
   // The map, now and every 30 s while the page is in view (not while a board is being solved).
   useEffect(() => {
@@ -188,6 +200,18 @@ export default function RegionWar() {
         <GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
 
+      {fairShown && !run && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-5" role="dialog" aria-modal="true" aria-labelledby="rw-fair-title" onClick={closeFair}>
+        <div className="w-full max-w-[380px] rounded-2xl border border-white/10 bg-[#17142b] p-5 text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <p id="rw-fair-title" className="flex items-center gap-2 text-[17px] font-black"><ShieldAlert size={19} className="text-[#ff5c7a]" />{t('fairTitle')}</p>
+          <p className="mt-3 text-[13.5px] font-black text-white/85">{t('fairLead')}</p>
+          <ul className="mt-2 grid gap-1.5 break-keep text-[13px] font-bold leading-snug text-white/75">
+            {(['fairRule1', 'fairRule2', 'fairRule3'] as const).map((k) => <li key={k} className="flex gap-2"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5c7a]" />{t(k)}</li>)}
+          </ul>
+          <p className="mt-3 break-keep rounded-xl bg-white/[.06] px-3 py-2.5 text-[12px] font-bold leading-relaxed text-white/60">{t('fairAfter')}</p>
+          <button type="button" onClick={closeFair} className={`${BTN_ACCENT} mt-4 w-full justify-center`}>{t('fairOk')}</button>
+        </div>
+      </div>}
+
       <main className={MAIN}>
         <section className={STAGE}>
           {run && board ? (
@@ -200,7 +224,10 @@ export default function RegionWar() {
               {/* season + the news line */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/55">
                 <span className="font-mono">{state ? t('season', { from: seasonLabel(state.season.id), left: leftMs > 86_400_000 ? t('leftDays', { d: Math.floor(leftMs / 86_400_000), h: Math.floor((leftMs % 86_400_000) / 3_600_000) }) : t('leftHours', { h: Math.max(0, Math.floor(leftMs / 3_600_000)), m: Math.max(0, Math.floor((leftMs % 3_600_000) / 60_000)) }) }) : '…'}</span>
-                <button type="button" onClick={() => setTick((n) => n + 1)} aria-label={t('refresh')} className="rounded-md p-1 text-white/45 hover:text-(--accent)"><RefreshCw size={13} /></button>
+                <span className="flex items-center gap-1">
+                  <button type="button" onClick={() => setFairOpen(true)} className="flex items-center gap-0.5 rounded-md px-1 py-0.5 text-white/45 hover:text-(--accent)"><ShieldAlert size={12} />{t('fairLink')}</button>
+                  <button type="button" onClick={() => setTick((n) => n + 1)} aria-label={t('refresh')} className="rounded-md p-1 text-white/45 hover:text-(--accent)"><RefreshCw size={13} /></button>
+                </span>
               </div>
               <div className="mt-2 flex min-h-9 items-center gap-2 overflow-hidden rounded-lg border border-white/10 bg-black/35 px-2.5 py-1.5" aria-live="polite">
                 <Megaphone size={14} className="shrink-0 text-(--accent)" />
