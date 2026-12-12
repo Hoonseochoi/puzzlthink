@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: MessageCircle,
+        ko: { title: '막이 바뀌면 「이제 할 일」과 남은 거짓 진술 수를 알려 줘요', desc: '2막부터 새 막이 열리면 목표, 새로 열린 곳, 뒤집어야 할 진술 수를 한 번에 보여 줘요. 목표 줄과 「진술」 목록에도 이 목표까지 뒤집을 진술 수와 사람마다 남은 거짓 수가 나와요.' },
+        en: { title: 'Each new act shows what to do now and how many lies are left', desc: 'From act 2 on, a new act opens with its goal, the places just opened and how many statements are still to be turned. The goal line and the Statements list also show how many to turn for this goal and how many lies each person has left.' },
+      },
+      {
         date: '12/12', icon: Lightbulb,
         ko: { title: '증거를 다 모으면 「진술」로 안내해요', desc: '찾을 곳을 다 보고 조합까지 끝냈는데 진술이 남아 있으면, 「진술」 버튼과 심문할 사람을 차례로 비춰 다음에 할 일을 알려 줘요. 막마다 한 번만 나와요.' },
         en: { title: 'Once the evidence is all in, the game points you to Statements', desc: 'When every place is searched and every combination made but a statement is still standing, the game lights up the Statements button and then the person to question. It shows once per act.' },

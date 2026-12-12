@@ -92,6 +92,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const markCoach = (key: string) => setSave((p) => (p.seen.includes(key) ? p : { ...p, seen: [...p.seen, key] }));
   const endCoach = () => { if (coach) markCoach(coach.key); setCoach(null); };
   const closePeople = () => { setPeople(false); setCoach(null); };
+  /** The act brief (owner 12/12): once an act's cut-in has played, what to do now and how many lies still stand. */
+  const [brief, setBrief] = useState<number | null>(null);
+  const endBrief = () => { if (brief) setSave((p) => (p.seen.includes(`brief:act:${brief}`) ? p : { ...p, seen: [...p.seen, `brief:act:${brief}`] })); setBrief(null); };
   /** 「저택에서 나갈까요?」: back on the house map asks first; 'closing' plays its way out. */
   const [exitAsk, setExitAsk] = useState<'open' | 'closing' | null>(null);
   const closeExitAsk = useCallback(() => {
@@ -114,7 +117,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // long as the game is open: a back press pops it, closes the top layer (or asks on the map), and the entry comes
   // back. Only 나가기 (the question's, the map's arrow, the result's) gives it up, then leaves through #play.
   const layers: [boolean, () => void][] = [
-    [exitAsk === 'open', closeExitAsk], [coach?.step === 'dock', endCoach],
+    [exitAsk === 'open', closeExitAsk], [coach?.step === 'dock', endCoach], [brief !== null, endBrief],
     [!!viewer, () => setViewer(null)], [!!hintFor, () => setHintFor(null)], [!!sheet, () => setSheet(null)],
     [!!talk, () => setTalk(null)], [people, closePeople], [report, () => setReport(false)], [box, () => setBox(false)],
     [confirmRestart, () => setConfirmRestart(false)], [menu, () => setMenu(false)], [!!room, () => setRoom(null)],
@@ -457,6 +460,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
     }
   }, [goalWho, goal, talk, run.clockMs, calm, shownWatch]); // eslint-disable-line react-hooks/exhaustive-deps
   const openTalk = (who: CharId) => { play('tap'); setThought(null); setTalk(who); };
+  // ── the act brief: from 2막 on, once per act, after its cut-in has played and the screen is calm
+  const liesLeft = Object.values(st?.lies ?? {}).reduce((n, x) => n + x, 0);
+  const briefReady = !!st && inside && !st.finished && act.no >= 2 && !save.seen.includes(`brief:act:${act.no}`);
   // ── the 진술 coach: every place looked at, every code lock open, nothing left to combine, and still a statement to
   // break → the walkthrough, once per act, a moment after the screen has settled
   const combosLeft = (st?.combinable ?? []).filter((id) => held(id)).length >= 2;
@@ -466,10 +472,15 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const coachReady = !!st && inside && !st.finished && !!coachWho && newRooms === 0 && !codesLeft && !combosLeft && !save.seen.includes(coachKey);
   const coachQuiet = calm && !box && !people && !hintFor && !menu && !thought && !shownWatch && !endingNow && !exitAsk && !confirmRestart;
   useEffect(() => {
-    if (!coachReady || coach || !coachQuiet) return;
+    if (!briefReady || brief !== null || coach || !coachQuiet || moment) return;
+    const t = window.setTimeout(() => { setBrief(act.no); play('flip'); }, 800);
+    return () => window.clearTimeout(t);
+  }, [briefReady, brief, coach, coachQuiet, moment, act.no]);
+  useEffect(() => {
+    if (!coachReady || coach || !coachQuiet || brief !== null || briefReady) return;
     const t = window.setTimeout(() => { setCoach({ step: 'dock', key: coachKey }); play('tap'); buzz(15); }, 1200);
     return () => window.clearTimeout(t);
-  }, [coachReady, coach, coachQuiet, coachKey]);
+  }, [coachReady, coach, coachQuiet, coachKey, brief, briefReady]);
   // step 'pick' lasts while the statements sheet is open (closing it, or picking someone, ends it)
   const openPeople = () => {
     play('tap'); setPeople(true);
@@ -541,6 +552,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           {goalWho && <button type="button" onClick={() => openTalk(goalWho)} className="ms-press ms-fade-up inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 py-0.5 pl-0.5 pr-2 text-[11.5px] font-black ring-1 ring-[#d4b06a]/60">
             <span className="overflow-hidden rounded-full"><Portrait id={goalWho} size={22} /></span>심문하기</button>}
         </div>
+        {!!st?.flips && <p className="ms-fade-up mt-1 inline-flex items-center gap-1 rounded-full bg-[#ffe29a]/12 px-2 py-0.5 text-[11px] font-black text-[#ffe29a] ring-1 ring-[#ffe29a]/30"><MessageCircle size={11} />이 목표까지 뒤집을 진술 {st.flips}개</p>}
         {goalSub && <p className="mt-0.5 line-clamp-2 text-[11px] font-bold text-white/55">{goalSub}</p>}
       </div>}
 
@@ -568,7 +580,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           <div className="ms-zoom-in rounded-3xl bg-[#f9f2e4] p-4 text-center text-[#1d160f] shadow-[0_14px_40px_rgba(0,0,0,.6)]">
             <p className="text-[11px] font-black tracking-[0.18em] text-[#9a6a1c]">수사 노트</p>
             <p className="mt-1 break-keep text-[16px] font-black leading-snug">찾을 증거는 다 찾았고, 조합도 끝났다</p>
-            <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-[#5a4030]">이제 남은 건 사람들의 말. 진술 속 거짓에 맞는 카드를 내밀어 말을 바꾸게 하자.</p>
+            <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-[#5a4030]">이제 남은 건 사람들의 말. 진술 속 거짓에 맞는 카드를 내밀어 말을 바꾸게 하자.{st?.flips ? ` 이 목표까지 뒤집을 진술은 ${st.flips}개.` : liesLeft ? ` 들은 말 중 뒤집을 거짓은 ${liesLeft}개.` : ''}</p>
             <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1d160f] px-3.5 py-1.5 text-[13px] font-black text-[#ffe29a]"><MessageCircle size={14} />아래 「진술」을 눌러 보세요</p>
             <button type="button" onClick={() => { play('tap'); endCoach(); }} className="mt-2 block w-full text-[11.5px] font-bold text-[#5a4030]/70 underline-offset-2 hover:underline">나중에 할게요</button>
           </div>
@@ -620,13 +632,14 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <div className="ms-sheet w-full max-w-[520px] rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
           <p className="text-[16px] font-black">사람들의 진술</p>
           <p className="mt-0.5 text-[12px] font-bold text-white/55">진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다. 틀리면 10초.</p>
+          {st?.lies && <p className="mt-1.5 text-[12.5px] font-black text-[#ffe29a]">{liesLeft ? `지금까지 들은 말 중 뒤집을 거짓 ${liesLeft}개` : '지금까지 들은 말 중 남은 거짓은 없다. 더 살피면 새 진술이 나온다.'}</p>}
           {coach?.step === 'pick' && <p className="ms-fade-up mt-2 rounded-xl bg-[#ffe29a]/12 px-3 py-2 text-[12.5px] font-black leading-snug text-[#ffe29a] ring-1 ring-[#ffe29a]/35">빛나는 사람을 눌러 심문해 보세요. 진술 한 줄을 고르고, 그 말이 거짓임을 보여 주는 카드를 내밀면 돼요.</p>}
           <div className="mt-3 grid gap-2">{EPISODE2.characters.filter((c) => c.suspect).map((c) => {
             const s = sheets.find((x) => x.who === c.id);
             const lit = coach?.step === 'pick' && c.id === coachWho;
             return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setCoach(null); setPeople(false); setTalk(c.id); }} className={`ms-press flex items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40 ${lit ? 'ms-hot-glow bg-[#ffe29a]/10 outline outline-2 outline-[#ffe29a]' : `bg-white/[.06] ring-1 ring-white/10 ${coach?.step === 'pick' ? 'opacity-55' : ''}`}`}>
               <span className="overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${c.color}` }}><Portrait id={c.id} size={44} /></span>
-              <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}</span></span>
+              <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}{s && st?.lies && <b className={(st.lies[c.id] ?? 0) ? 'text-[#ffd98a]' : 'text-white/40'}>{` · ${(st.lies[c.id] ?? 0) ? `거짓 ${st.lies[c.id]}개 남음` : '남은 거짓 없음'}`}</b>}</span></span>
               {lit ? <span className="rounded-full bg-[#ffe29a] px-2 py-0.5 text-[10.5px] font-black text-[#1d160f]">여기부터</span>
                 : s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">새 진술</span>}
               {s && <ChevronRight size={16} className="text-white/40" />}
@@ -634,7 +647,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           })}</div>
         </div>
       </div>}
-      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
+      {talk && (() => { const s = sheets.find((x) => x.who === talk); return s ? <Interrogation sheet={s} cards={cards} lies={st?.lies ? st.lies[s.who] ?? 0 : undefined} onPresent={present} onClose={() => { setTalk(null); setSave((p) => ({ ...p, heard: [...new Set([...(p.heard ?? []), ...s.lines.map((l) => l.id)])] })); }} onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} heard={heard}
         guide={{ first: !save.seen.includes('guide:talk'), onSeen: () => setSave((p) => ({ ...p, seen: [...new Set([...p.seen, 'guide:talk'])] })), onHint: () => { setHintError(null); setHintFor(openTargets.includes('testimony') ? 'testimony' : hintHere()); } }} /> : null; })()}
 
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
@@ -654,6 +667,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {hintFor && st && <HintSheet target={hintFor} setTarget={(t) => { setHintFor(t); setHintError(null); }} open={openTargets.includes(hintFor) ? openTargets : [hintFor, ...openTargets]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={st.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError} onBuy={buyHint} onClose={() => setHintFor(null)} />}
       {moment && <MomentCutIn text={moment} onClose={() => setMoment(null)} />}
+      {brief !== null && <ActBrief act={brief} title={act.no === brief ? act.title : undefined} goal={goal} flips={st?.flips} lies={st?.lies ? liesLeft : undefined}
+        rooms={hotRooms.map((r) => r.name)} who={goalWho} onTalk={goalWho ? () => { endBrief(); openTalk(goalWho); } : undefined} onClose={() => { play('tap'); endBrief(); }} />}
       {exitAsk && <Confirm closing={exitAsk === 'closing'} title="저택에서 나갈까요?" body="지금까지의 수사는 자동 저장돼요. 다시 들어오면 이어서 할 수 있어요." no="계속하기" yes="나가기" onNo={() => { play('tap'); closeExitAsk(); }} onYes={leave} />}
       {confirmRestart && <Confirm title="처음부터 다시 할까요?" body="지금까지 연 자물쇠와 모은 카드가 사라져요." no="계속하기" yes="처음부터" onNo={() => setConfirmRestart(false)} onYes={async () => { setConfirmRestart(false); if (await run.restart()) { setRoom(null); play('whoosh'); toast('새 수사를 시작했어요'); } }} />}
       {run.askResume && st && !st.finished && <Confirm title="이어서 수사할까요?" body={`자물쇠 ${st.solved.length}개 · 카드 ${cards.length}장 · ${clock(st.active_ms + st.penalty_ms)}`} no="처음부터" yes="이어하기" onNo={async () => { if (await run.restart()) play('whoosh'); }} onYes={() => { run.setAskResume(false); play('tap'); }} />}
@@ -689,6 +704,27 @@ function Snow() {
 
 function Notice({ title, body }: { title: string; body: string }) {
   return <div className="m-auto max-w-[340px] p-6 text-center"><Lock className="mx-auto" style={{ color: GOLD }} /><p className="mt-3 text-[17px] font-black">{title}</p><p className="mt-2 text-[13px] font-bold leading-6 text-white/60">{body}</p></div>;
+}
+
+/** An act has begun: what to do now (the 목표), what just opened, and how many statements are still to be turned. */
+function ActBrief({ act, title, goal, flips, lies, rooms, who, onTalk, onClose }: { act: number; title?: string; goal: string; flips?: number; lies?: number; rooms: string[]; who: CharId | null; onTalk?: () => void; onClose: () => void }) {
+  const row = (icon: React.ReactNode, head: string, body: React.ReactNode) => <li className="flex gap-2.5 rounded-2xl bg-white/[.05] p-3 ring-1 ring-white/10">
+    <span className="mt-0.5 shrink-0 text-[#ffe29a]">{icon}</span><span className="min-w-0"><b className="block text-[11px] tracking-wide text-[#ffe29a]/80">{head}</b><span className="block break-keep text-[13.5px] font-bold leading-snug">{body}</span></span></li>;
+  return <div className="fixed inset-0 z-[96] grid place-items-center bg-black/75 p-5" onClick={onClose}>
+    <div className="ms-zoom-in w-full max-w-[380px] rounded-3xl bg-[#231a14] p-5 ring-1 ring-[#d4b06a]/40" onClick={(e) => e.stopPropagation()}>
+      <p className="text-center text-[11px] font-black tracking-[0.22em]" style={{ color: GOLD }}>{act}막{title ? ` · ${title}` : ''}</p>
+      <p className="mt-1 text-center text-[19px] font-black">이제 할 일</p>
+      <ul className="mt-4 grid gap-2">
+        {row(<Search size={16} />, '목표', goal)}
+        {(!!flips || lies !== undefined) && row(<MessageCircle size={16} />, '진술', flips ? `이 목표까지 뒤집을 진술 ${flips}개${lies ? ` · 들은 말 중 남은 거짓 ${lies}개` : ''}` : lies ? `들은 말 중 뒤집을 거짓 ${lies}개. 「진술」에서 사람마다 남은 수를 볼 수 있다.` : '들은 말 중 남은 거짓은 없다. 새 방을 살피면 새 진술이 나온다.')}
+        {rooms.length > 0 && row(<MapIcon size={16} />, '새로 열린 곳', rooms.join(' · '))}
+      </ul>
+      <div className="mt-4 flex gap-2">
+        {onTalk && who && <button type="button" onClick={onTalk} className="ms-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3 text-[14px] font-black"><span className="overflow-hidden rounded-full"><Portrait id={who} size={20} /></span>심문하기</button>}
+        <button type="button" onClick={onClose} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>확인</button>
+      </div>
+    </div>
+  </div>;
 }
 
 function Confirm({ title, body, no, yes, onNo, onYes, closing }: { title: string; body: string; no: string; yes: string; onNo: () => void; onYes: () => void; closing?: boolean }) {

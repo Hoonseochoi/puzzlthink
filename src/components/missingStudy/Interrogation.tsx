@@ -23,7 +23,7 @@ const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
 
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
@@ -31,6 +31,9 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   guide?: { first: boolean; onSeen: () => void; onHint: () => void };
   /** EP.2: the lines the player has already seen (marked 「새 진술」 until then). */
   heard?: string[];
+  /** EP.2: the lines said so far that can still be turned (the server's count); the header shows it instead of every
+   *  line still standing, true ones included. */
+  lies?: number;
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -50,7 +53,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   const line = sheet.lines.find((l) => l.id === sel);
   // the face: a playing reaction's, else the selected line's, else the first unbroken line's
   const face: Expr = play_?.kind === 'react' ? play_.expr : play_?.kind === 'brush' ? 'smile' : (line?.broken ? line.react?.expr : line?.expr) ?? sheet.lines.find((l) => !l.broken)?.expr ?? 'neutral';
-  const open = sheet.lines.filter((l) => !l.broken).length;
+  const open = lies ?? sheet.lines.filter((l) => !l.broken).length;
   const sorted = useMemo(() => [...cards].sort((a, b) => (a.num ?? 0) - (b.num ?? 0)), [cards]);
   // the picker: the witness's own cards first, then the rest, under a kind / person filter (public card fields only)
   const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
@@ -93,7 +96,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
           <p className="text-[10.5px] font-black tracking-[0.2em] text-[#e0a43a]">진술 · 대질</p>
           <p className="truncate text-[15px] font-black">{ch.name} <span className="text-[12px] font-bold text-[#f3e7d0]/55">{ch.role}</span></p>
         </div>
-        <span className="rounded-full bg-black/40 px-3 py-1 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-[#ffd98a]/30">남은 진술 {open}</span>
+        <span className="rounded-full bg-black/40 px-3 py-1 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-[#ffd98a]/30">{lies === undefined ? `남은 진술 ${open}` : open ? `뒤집을 거짓 ${open}` : '거짓 없음'}</span>
       </header>
 
       {/* the witness */}
