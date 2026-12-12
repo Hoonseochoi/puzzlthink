@@ -38,6 +38,8 @@ export const MS_CSS = `
 .ms-pop { animation: ms-pop .4s cubic-bezier(.3,1.7,.5,1) both; }
 @keyframes ms-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 .ms-fade-up { animation: ms-fade-up .35s ease-out both; }
+.ms-flash { animation: ms-flash .32s ease-out both; }
+@keyframes ms-flash { from { opacity: .75; } to { opacity: 0; } }
 @keyframes ms-fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ms-fade { animation: ms-fade .6s ease-out both; }
 @keyframes ms-fade { from { opacity: 0; } to { opacity: 1; } }

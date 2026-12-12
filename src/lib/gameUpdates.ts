@@ -1,4 +1,4 @@
-import { BellRing, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
+import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -143,6 +143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/12', icon: Camera,
+        ko: { title: '이형사에게 보낼 사진을 직접 찍어요', desc: '1막 끝, 이형사가 부탁한 현장 사진을 내 폰 카메라로 세 곳 골라 찍어 보내요. 힌트 ①은 무료이고, 상관없는 사진이 섞여도 벌칙 없이 다시 고르면 돼요.' },
+        en: { title: 'Take the photos for the detective yourself', desc: 'At the end of act 1, pick three spots of the scene to photograph with your phone and send them to the detective. Hint ① is free, and a wrong photo just means choosing again.' },
+      },
       {
         date: '12/12', icon: Hand,
         ko: { title: '1막에 손으로 푸는 퍼즐 넷이 생겼어요', desc: '눈에 덮인 발자국 따라가기, 건조대의 칼을 칼꽂이에 꽂아 빈 칸 찾기, 회장이 만든 차고 패널의 회로 잠금(한붓길), 도련님이 만들던 퍼즐 게임의 첫 판(히토리)을 풀면 그 자리의 단서가 나와요. 넷 다 힌트 ①은 무료이고, 틀려도 벌칙이 없어요.' },

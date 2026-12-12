@@ -280,8 +280,9 @@ export type LockSpec = {
     /** EP.2: the star box's one-word slot (a word; the server answers each wrong word with how close it is). */
     | 'hidden'
     /** EP.2: one of the site's logic boards (its board in puzzles2's LOGIC2, by lock id); the filled board is the code,
-     *  stored like 'slither'. 'slots': things put back in their slots (a word, the slots in order). */
-    | 'logic' | 'slots';
+     *  stored like 'slither'. 'slots': things put back in their slots (a word, the slots in order). 'camera': photos
+     *  taken of a picture's spots (puzzles2's CAMERA2, by lock id); the code is the spots' ids, sorted, as one word. */
+    | 'logic' | 'slots' | 'camera';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
