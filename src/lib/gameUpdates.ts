@@ -1,4 +1,4 @@
-import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, type LucideIcon } from 'lucide-react';
+import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -143,6 +143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/12', icon: Play,
+        ko: { title: 'EP.2 퍼즐 미리보기', desc: '사건 페이지에서 눌러 보면 EP.2에 어떤 퍼즐이 들어 있는지 30초 동안 한 장씩 보여 드려요. 화면 오른쪽을 누르면 다음, 왼쪽을 누르면 이전으로 넘어가요.' },
+        en: { title: 'EP.2 puzzle preview', desc: 'Tap the preview on the case page for a 30-second look at the kinds of puzzles inside EP.2. Tap right for the next page, left to go back.' },
+      },
       {
         date: '12/12', icon: MessageCircle,
         ko: { title: 'EP.2 후원자 우선 공개, 후기도 남길 수 있어요', desc: 'EP.2가 후원자께 먼저 열렸어요. 사건을 끝까지 풀면 결과 화면에서 별점과 후기를 남기고 친구에게 공유할 수 있어요. 후기는 사건 소개 페이지에 보여요.' },

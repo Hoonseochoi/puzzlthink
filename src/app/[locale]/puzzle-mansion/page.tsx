@@ -7,6 +7,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { TestingBadge } from '@/components/puzzleCrime/CrimeParts';
 import MansionEntry from '@/components/puzzleMansion/MansionEntry';
 import MansionReviews from '@/components/puzzleMansion/MansionReviews';
+import MansionTeaser from '@/components/puzzleMansion/MansionTeaser';
 import { puzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import { pageMetadata } from '@/lib/seo';
 
@@ -54,7 +55,9 @@ export default async function PuzzleMansionPage({ params }: { params: Promise<{ 
         <ul className="mt-4 flex flex-wrap gap-1.5 text-[12px] font-bold text-white/70">
           {c.chips.map((x) => <li key={x} className="rounded-full bg-white/8 px-3 py-1 ring-1 ring-white/10">{x}</li>)}
         </ul>
-        <div className="mt-6"><MansionEntry /></div>
+        {/* 퍼즐 미리보기: EP.2's tap-through teaser (EP.1 has a video trailer) */}
+        <MansionTeaser className="mt-6" />
+        <div id="enter" className="mt-6 scroll-mt-24"><MansionEntry /></div>
         <section id="reviews" className="mt-12 scroll-mt-20">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{en ? 'Player reviews' : '플레이 후기'}</h2>
           <div className="mt-4"><MansionReviews /></div>
