@@ -22,6 +22,8 @@ export interface CatalogGame {
 export const GAMES: readonly CatalogGame[] = [
   // Order set by the owner on 12/02: by all-time plays (game_plays_daily; 서재 by ms_runs, 블록쌓기 with 블록 유리),
   // most played first, with 금은동 pinned 4th and 초이스 홀덤 5th (both new on 12/02).
+  // 12/12: 육각 슬리더링크 pinned first by the owner.
+  { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12; pinned first by the owner on 12/12
   { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
   { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
   { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },
@@ -43,7 +45,6 @@ export const GAMES: readonly CatalogGame[] = [
   { id: 'nurikabe', href: '/nurikabe', color: '#8fe05a', hasGuide: true }, // new on 12/11
   { id: 'hitori', href: '/hitori', color: '#d977ff', hasGuide: true }, // new on 12/11
   { id: 'kenken', href: '/kenken', color: '#f2e14a', hasGuide: true }, // new on 12/11
-  { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12
   { id: 'pointOmok', href: '/point-omok', color: '#ff5d8f', hasGuide: true },
   { id: 'equationSignal', href: '/equation-signal', color: '#b6e33a', hasGuide: true },
   { id: 'blackWhite', href: '/black-white', color: '#2b2b31', hasGuide: true },
