@@ -9,7 +9,10 @@ import { countSolutions as blockCount, isSolved as blockSolved } from '../../src
 import { allHaps } from '../../src/lib/gyulhap';
 import { oneLieSolutions, unpack } from '../../src/lib/propositionGo';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
-import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
+import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, KNIFE_SLOTS, KNIVES, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
+import { countSolutions as loopCount, geometry as loopGeometry, meetsClues } from '../../src/lib/slitherlink';
+import { countSolutions as strokeCount, isSolved as strokeSolved } from '../../src/lib/onestroke';
+import { countSolutions as hitoriCount, isSolved as hitoriSolved } from '../../src/lib/hitori';
 import type { Clue } from '../../src/lib/missingStudy/types';
 import { type CipherSetting, decodeHangul, encodeHangul, settingCode } from '../../src/lib/missingStudy/hangulCipher';
 import { cardIndex, loadSecret, sealedCombos, secretDir } from './secret';
@@ -64,6 +67,33 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
     const wrong = data.notes.filter((n) => n.stage === 2).some((n) => decodeHangul(n.coded, { mode: 'mirror' }) === decodeHangul(n.coded, set(2)));
     ok(!wrong, '암호 쪽지: stage 2 does not read with the stage 1 table');
   }
+}
+
+// 1d. 1막's hand puzzles: every logic lock has its board, each board one answer, and the stored code is that answer;
+// the knife block's code puts every knife in the slot of its shape and leaves the others empty
+{
+  const logic = EPISODE2.locks.filter((l) => l.kind === 'logic');
+  const noBoard = logic.filter((l) => !LOGIC2[l.id]).map((l) => l.id);
+  ok(noBoard.length === 0, `every logic lock has a board${list(noBoard)}`);
+  for (const [id, b] of Object.entries(LOGIC2)) {
+    const code = (answers[id]?.[0] ?? '').replace(/[^01]/g, '');
+    const marks = code.split('').map(Number);
+    if (b.type === 'loop') {
+      ok(loopCount(b.rows, b.cols, b.clues, 400_000) === 1, `${id}: the snow loop has exactly one answer`);
+      ok(marks.length === loopGeometry(b.rows, b.cols).edgeCount && meetsClues(b, marks), `${id}: the stored code is a loop that meets every number`);
+    } else if (b.type === 'onestroke') {
+      const r = strokeCount(b.size, b.numbers, 2, 4_000_000);
+      ok(r.count === 1, `${id}: the one-stroke path has exactly one answer`);
+      ok(strokeSolved({ size: b.size, numbers: b.numbers }, marks), `${id}: the stored code is that path`);
+    } else {
+      ok(hitoriCount(b.size, b.grid, 2).count === 1, `${id}: the hitori board has exactly one answer`);
+      ok(marks.length === b.size * b.size && hitoriSolved({ size: b.size, grid: b.grid }, marks), `${id}: the stored code is that board`);
+    }
+  }
+  const same = (a: { len: number; width: number; edge: string }, b: { len: number; width: number; edge: string }) => a.len === b.len && a.width === b.width && a.edge === b.edge;
+  const want = KNIFE_SLOTS.map((sl) => KNIVES.find((k) => same(k, sl))?.id ?? 'empty').join(' ');
+  ok(KNIVES.every((k) => KNIFE_SLOTS.filter((sl) => same(k, sl)).length === 1), '칼꽂이: every knife fits exactly one slot');
+  ok(answers['look-knife-block']?.[0] === want, '칼꽂이: the stored code is each knife in its slot, the rest empty');
 }
 
 // 1b. Act 3's boards (their data rides in the reveals)
