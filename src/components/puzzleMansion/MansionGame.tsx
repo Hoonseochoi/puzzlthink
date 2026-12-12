@@ -86,6 +86,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [hintBusy, setHintBusy] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
   const [confirmRestart, setConfirmRestart] = useState(false);
+  /** The 진술 coach (owner 12/12): once nothing is left to find, open or combine, a two-step walkthrough points at the
+   *  dock's 진술 (step 'dock') and then at the person to question (step 'pick'); `key` marks it seen for this act. */
+  const [coach, setCoach] = useState<{ step: 'dock' | 'pick'; key: string } | null>(null);
+  const markCoach = (key: string) => setSave((p) => (p.seen.includes(key) ? p : { ...p, seen: [...p.seen, key] }));
+  const endCoach = () => { if (coach) markCoach(coach.key); setCoach(null); };
+  const closePeople = () => { setPeople(false); setCoach(null); };
   /** 「저택에서 나갈까요?」: back on the house map asks first; 'closing' plays its way out. */
   const [exitAsk, setExitAsk] = useState<'open' | 'closing' | null>(null);
   const closeExitAsk = useCallback(() => {
@@ -108,9 +114,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // long as the game is open: a back press pops it, closes the top layer (or asks on the map), and the entry comes
   // back. Only 나가기 (the question's, the map's arrow, the result's) gives it up, then leaves through #play.
   const layers: [boolean, () => void][] = [
-    [exitAsk === 'open', closeExitAsk],
+    [exitAsk === 'open', closeExitAsk], [coach?.step === 'dock', endCoach],
     [!!viewer, () => setViewer(null)], [!!hintFor, () => setHintFor(null)], [!!sheet, () => setSheet(null)],
-    [!!talk, () => setTalk(null)], [people, () => setPeople(false)], [report, () => setReport(false)], [box, () => setBox(false)],
+    [!!talk, () => setTalk(null)], [people, closePeople], [report, () => setReport(false)], [box, () => setBox(false)],
     [confirmRestart, () => setConfirmRestart(false)], [menu, () => setMenu(false)], [!!room, () => setRoom(null)],
   ];
   const layersRef = useRef(layers);
@@ -451,6 +457,24 @@ function Mansion({ onExit }: { onExit: () => void }) {
     }
   }, [goalWho, goal, talk, run.clockMs, calm, shownWatch]); // eslint-disable-line react-hooks/exhaustive-deps
   const openTalk = (who: CharId) => { play('tap'); setThought(null); setTalk(who); };
+  // ── the 진술 coach: every place looked at, every code lock open, nothing left to combine, and still a statement to
+  // break → the walkthrough, once per act, a moment after the screen has settled
+  const combosLeft = (st?.combinable ?? []).filter((id) => held(id)).length >= 2;
+  const codesLeft = openTargets.some((t) => t !== 'testimony' && t !== 'report' && t !== 'door');
+  const coachWho = goalWho ?? sheets.find((x) => x.lines.some((l) => !l.broken))?.who ?? null;
+  const coachKey = `guide:testimony:${act.no}`;
+  const coachReady = !!st && inside && !st.finished && !!coachWho && newRooms === 0 && !codesLeft && !combosLeft && !save.seen.includes(coachKey);
+  const coachQuiet = calm && !box && !people && !hintFor && !menu && !thought && !shownWatch && !endingNow && !exitAsk && !confirmRestart;
+  useEffect(() => {
+    if (!coachReady || coach || !coachQuiet) return;
+    const t = window.setTimeout(() => { setCoach({ step: 'dock', key: coachKey }); play('tap'); buzz(15); }, 1200);
+    return () => window.clearTimeout(t);
+  }, [coachReady, coach, coachQuiet, coachKey]);
+  // step 'pick' lasts while the statements sheet is open (closing it, or picking someone, ends it)
+  const openPeople = () => {
+    play('tap'); setPeople(true);
+    if (coach?.step === 'dock') { markCoach(coach.key); setCoach({ step: 'pick', key: coach.key }); }
+  };
 
   if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 지금 후원자에게 먼저 열려 있어요. 모두에게 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
@@ -538,14 +562,31 @@ function Mansion({ onExit }: { onExit: () => void }) {
         <span className="shrink-0 rounded-xl bg-[#1d160f] px-3 py-2 text-[12px] font-black text-[#ffe29a]">가 보기</span>
       </button>}
 
+      {/* the 진술 coach, step 1: the screen dims, the dock's 진술 stays lit and the bubble points down at it */}
+      {coach?.step === 'dock' && <div className="ms-fade absolute inset-0 z-[60] bg-black/70 [animation-duration:.3s]" onClick={endCoach}>
+        <div className="absolute inset-x-4 bottom-[104px] mx-auto max-w-[400px]" onClick={(e) => e.stopPropagation()}>
+          <div className="ms-zoom-in rounded-3xl bg-[#f9f2e4] p-4 text-center text-[#1d160f] shadow-[0_14px_40px_rgba(0,0,0,.6)]">
+            <p className="text-[11px] font-black tracking-[0.18em] text-[#9a6a1c]">수사 노트</p>
+            <p className="mt-1 break-keep text-[16px] font-black leading-snug">찾을 증거는 다 찾았고, 조합도 끝났다</p>
+            <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-[#5a4030]">이제 남은 건 사람들의 말. 진술 속 거짓에 맞는 카드를 내밀어 말을 바꾸게 하자.</p>
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1d160f] px-3.5 py-1.5 text-[13px] font-black text-[#ffe29a]"><MessageCircle size={14} />아래 「진술」을 눌러 보세요</p>
+            <button type="button" onClick={() => { play('tap'); endCoach(); }} className="mt-2 block w-full text-[11.5px] font-bold text-[#5a4030]/70 underline-offset-2 hover:underline">나중에 할게요</button>
+          </div>
+          <span className="ms-bob mx-auto mt-1 block h-0 w-0 border-x-[11px] border-t-[13px] border-x-transparent border-t-[#f9f2e4]" aria-hidden />
+        </div>
+      </div>}
+
       {/* the dock, in thumb reach, as EP.1's: map · evidence · statements · hint · report */}
-      {st && inside && <nav className="absolute inset-x-0 bottom-0 z-10 flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-3">
+      {st && inside && <nav className={`absolute inset-x-0 bottom-0 ${coach?.step === 'dock' ? 'z-[61]' : 'z-10'} flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-3`}>
         <div className="grid w-full max-w-[520px] grid-cols-5 gap-1 rounded-[22px] bg-[#0f0b08]/90 p-1.5 shadow-[0_-8px_30px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur">
-          <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label="지도" badge={hotRooms.length} hot />
-          <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label="증거함" badge={recent.length || save.fresh.length} hot={recent.length > 0} />
-          <DockBtn on={false} onClick={() => { play('tap'); setPeople(true); }} icon={<MessageCircle size={20} />} label="진술" badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
-          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(hintHere()); }} icon={<Lightbulb size={20} />} label="힌트" />
-          <DockBtn on={false} red={reportOpen} dim={!reportOpen} onClick={openReport} icon={reportOpen ? <Gavel size={19} /> : <Lock size={17} />} label="신고" />
+          <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label="지도" badge={hotRooms.length} hot faded={coach?.step === 'dock'} />
+          <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label="증거함" badge={recent.length || save.fresh.length} hot={recent.length > 0} faded={coach?.step === 'dock'} />
+          <div className={`relative ${coach?.step === 'dock' ? 'z-[62] rounded-[16px] bg-[#2a1f14] outline outline-2 outline-[#ffe29a] ms-hot-glow' : ''}`}>
+            {coach?.step === 'dock' && <span className="ms-ping pointer-events-none absolute inset-1 rounded-[14px] bg-[#ffe29a]/25" aria-hidden />}
+            <DockBtn on={false} onClick={openPeople} icon={<MessageCircle size={20} />} label="진술" badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
+          </div>
+          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(hintHere()); }} icon={<Lightbulb size={20} />} label="힌트" faded={coach?.step === 'dock'} />
+          <DockBtn on={false} red={reportOpen} dim={!reportOpen} onClick={openReport} icon={reportOpen ? <Gavel size={19} /> : <Lock size={17} />} label="신고" faded={coach?.step === 'dock'} />
         </div>
       </nav>}
       {menu && <SheetFrame onClose={() => setMenu(false)} title="메뉴">
@@ -575,16 +616,19 @@ function Mansion({ onExit }: { onExit: () => void }) {
         onOpen={openCard} onStar={(id) => setSave((p) => ({ ...p, stars: (p.stars ?? []).includes(id) ? (p.stars ?? []).filter((x) => x !== id) : [...(p.stars ?? []), id] }))}
         onCombine={combine} reportOpen={reportOpen} onReport={() => { if (reportOpen) setBox(false); openReport(); }} onClose={() => setBox(false)} />}
 
-      {people && <div className="fixed inset-0 z-[91] flex items-end justify-center bg-black/70" onClick={() => setPeople(false)}>
+      {people && <div className="fixed inset-0 z-[91] flex items-end justify-center bg-black/70" onClick={closePeople}>
         <div className="ms-sheet w-full max-w-[520px] rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
           <p className="text-[16px] font-black">사람들의 진술</p>
           <p className="mt-0.5 text-[12px] font-bold text-white/55">진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다. 틀리면 10초.</p>
+          {coach?.step === 'pick' && <p className="ms-fade-up mt-2 rounded-xl bg-[#ffe29a]/12 px-3 py-2 text-[12.5px] font-black leading-snug text-[#ffe29a] ring-1 ring-[#ffe29a]/35">빛나는 사람을 눌러 심문해 보세요. 진술 한 줄을 고르고, 그 말이 거짓임을 보여 주는 카드를 내밀면 돼요.</p>}
           <div className="mt-3 grid gap-2">{EPISODE2.characters.filter((c) => c.suspect).map((c) => {
             const s = sheets.find((x) => x.who === c.id);
-            return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setPeople(false); setTalk(c.id); }} className="ms-press flex items-center gap-3 rounded-2xl bg-white/[.06] p-2.5 text-left ring-1 ring-white/10 disabled:opacity-40">
+            const lit = coach?.step === 'pick' && c.id === coachWho;
+            return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setCoach(null); setPeople(false); setTalk(c.id); }} className={`ms-press flex items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40 ${lit ? 'ms-hot-glow bg-[#ffe29a]/10 outline outline-2 outline-[#ffe29a]' : `bg-white/[.06] ring-1 ring-white/10 ${coach?.step === 'pick' ? 'opacity-55' : ''}`}`}>
               <span className="overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${c.color}` }}><Portrait id={c.id} size={44} /></span>
               <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}</span></span>
-              {s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">새 진술</span>}
+              {lit ? <span className="rounded-full bg-[#ffe29a] px-2 py-0.5 text-[10.5px] font-black text-[#1d160f]">여기부터</span>
+                : s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">새 진술</span>}
               {s && <ChevronRight size={16} className="text-white/40" />}
             </button>;
           })}</div>
@@ -718,10 +762,10 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
 const REPORT_SHUT = '아직 신고할 때가 아니다. 증거가 한 사람을 가리키면 열린다.';
 
 /** badge: a count over the button; hot: it is new (red, with a ring that pulses), else a calm grey count. */
-function DockBtn({ on, onClick, icon, label, badge, hot, red, dim }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; hot?: boolean; red?: boolean; dim?: boolean }) {
+function DockBtn({ on, onClick, icon, label, badge, hot, red, dim, faded }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; hot?: boolean; red?: boolean; dim?: boolean; faded?: boolean }) {
   return (
     <button type="button" onClick={onClick} aria-current={on} aria-disabled={dim || undefined} aria-label={dim ? `${label} · 아직 열리지 않음` : badge ? `${label} · 새것 ${badge}` : label}
-      className={`relative flex h-[56px] flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-black transition active:scale-95 ${on ? 'text-[#1d160f]' : red ? 'bg-[#b8292c] text-white' : dim ? 'text-[#f3ece0]/35' : 'text-[#f3ece0]/80'}`} style={on ? { background: GOLD } : undefined}>
+      className={`relative flex h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-black transition active:scale-95 ${faded ? 'pointer-events-none opacity-25' : ''} ${on ? 'text-[#1d160f]' : red ? 'bg-[#b8292c] text-white' : dim ? 'text-[#f3ece0]/35' : 'text-[#f3ece0]/80'}`} style={on ? { background: GOLD } : undefined}>
       {icon}{label}
       {!!badge && <span className={`absolute right-2 top-1 min-w-[18px] rounded-full px-1 text-[10px] leading-[18px] ${hot ? 'bg-[#e5483e] text-white' : 'bg-white/20 text-white/85'}`}>
         {hot && <span className="ms-ping absolute inset-0 rounded-full bg-[#e5483e]/60" aria-hidden />}<span className="relative">{badge}</span></span>}

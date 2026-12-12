@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Lightbulb,
+        ko: { title: '증거를 다 모으면 「진술」로 안내해요', desc: '찾을 곳을 다 보고 조합까지 끝냈는데 진술이 남아 있으면, 「진술」 버튼과 심문할 사람을 차례로 비춰 다음에 할 일을 알려 줘요. 막마다 한 번만 나와요.' },
+        en: { title: 'Once the evidence is all in, the game points you to Statements', desc: 'When every place is searched and every combination made but a statement is still standing, the game lights up the Statements button and then the person to question. It shows once per act.' },
+      },
+      {
         date: '12/12', icon: Wrench,
         ko: { title: '뒤로 가기로 갑자기 나가지지 않아요', desc: '저택 지도에서 뒤로 가기를 누르면 바로 나가지 않고 「저택에서 나갈까요?」를 물어요. 한 번 더 뒤로 가기를 누르면 그 창만 닫히고 수사를 이어 가요.' },
         en: { title: 'Back no longer drops you out of the game', desc: 'Pressing back on the house map now asks "Leave the mansion?" instead of leaving at once. Press back again and only that question closes, so you keep investigating.' },
