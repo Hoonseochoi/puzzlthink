@@ -19,14 +19,14 @@ const PLAY = '#play';
 const TESTING = puzzleCrimeEpisode(2)?.stage === 'testing';
 const COPY = {
   ko: {
-    openBadge: '테스트중', openTitle: '저택의 문이 열려 있어요', openBody: '아직 다듬는 중인 사건이에요. 먼저 들어가 보고 이상한 곳이 있으면 게임 속 제보로 알려 주세요.', start: '저택으로 들어가기',
-    lockBadge: '후원자 우선', lockTitle: '지금은 후원자에게 먼저 열려 있어요', lockBody: '테스트 중인 사건이라 후원자와 제작자만 들어갈 수 있어요. 모두에게 열리면 바로 알려 드릴게요.',
+    openBadge: '후원자 우선 공개', openTitle: '저택의 문이 열려 있어요', openBody: '후원자께 먼저 열린 사건이에요. 이상한 곳이 있으면 게임 속 제보로, 다 풀면 후기로 알려 주세요.', start: '저택으로 들어가기',
+    lockBadge: '후원자 우선 공개', lockTitle: '지금은 후원자에게 먼저 열려 있어요', lockBody: 'EP.2는 후원자께 먼저 공개했어요. 모두에게 열리면 바로 알려 드릴게요.',
     soonBadge: '준비 중', soonTitle: '아직 봉인된 사건 파일이에요', soonBody: '문이 열리면 이 페이지에서 바로 시작할 수 있어요.',
     signedOut: '후원자라면 로그인해 주세요.', signIn: '로그인', support: '후원하고 먼저 플레이', checking: '문을 확인하는 중…',
   },
   en: {
-    openBadge: 'Testing', openTitle: 'The mansion door is open', openBody: 'This case is still being polished. Go in first, and tell us with the in-game report if anything looks wrong.', start: 'Enter the mansion',
-    lockBadge: 'Supporters first', lockTitle: 'Supporters play it first', lockBody: 'This case is being tested, so only supporters and the maker can enter for now. We will let everyone know when it opens to all.',
+    openBadge: 'Supporters first', openTitle: 'The mansion door is open', openBody: 'Supporters get this case first. Tell us with the in-game report if anything looks wrong, and leave a review when you finish.', start: 'Enter the mansion',
+    lockBadge: 'Supporters first', lockTitle: 'Supporters play it first', lockBody: 'EP.2 opened to supporters first. We will let everyone know when it opens to all.',
     soonBadge: 'Coming soon', soonTitle: 'This case file is still sealed', soonBody: 'Once the door opens you can start right here.',
     signedOut: 'Supporters: please sign in.', signIn: 'Sign in', support: 'Support and play first', checking: 'Checking the door…',
   },

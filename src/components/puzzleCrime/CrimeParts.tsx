@@ -1,6 +1,6 @@
 // 퍼즐 크라임 look: evidence tape, the case-file card of an episode and the "후원자 먼저 공개" badge. Server components (no state),
 // shared by /puzzle-crime, the /originals hero and the home originals row.
-import { FlaskConical, Heart, Unlock } from 'lucide-react';
+import { Heart, Unlock, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { castArt, PUZZLE_CRIME_ART, PUZZLE_CRIME_NAME, type PuzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import PuzzleCrimePlay from './PuzzleCrimePlay';
@@ -18,17 +18,17 @@ export function CrimeTape({ locale, className = '', rotate = -4 }: { locale: str
   );
 }
 
-/** An episode still being tested (stage 'testing', owner 11/30): 「테스트중」 and 「후원자 우선」. Its door lets in its
- *  supporters and the owner first (ms_episode_cfg), everyone else sees it locked. */
+/** An episode open to its supporters first (stage 'testing'; owner 11/30, and since 12/12 「EARLY ACCESS」 and 「후원자 우선
+ *  공개」 instead of 「테스트중」). Its door lets in its supporters and the owner (ms_episode_cfg), everyone else sees it locked. */
 export function TestingBadge({ locale, className = '' }: { locale: string; className?: string }) {
   const en = locale === 'en';
   return (
     <span className={`inline-flex shrink-0 flex-col items-end gap-1 ${className}`}>
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#2a1a05]/85 px-2.5 py-1 text-[10.5px] font-black tracking-[0.12em] text-[#ffcf6e] ring-1 ring-[#f0a531]/60 backdrop-blur-sm">
-        <FlaskConical size={11} />{en ? 'TESTING' : '테스트중'}
+        <Sparkles size={11} />EARLY ACCESS
       </span>
       <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#1b1206]/80 px-2.5 py-1 text-[11px] font-black tracking-[0.02em] text-[#ffe29a] ring-1 ring-[#e8c77a]/70 backdrop-blur-sm">
-        <Heart size={11} className="fill-current" />{en ? 'Supporters first' : '후원자 우선'}
+        <Heart size={11} className="fill-current" />{en ? 'Supporters first' : '후원자 우선 공개'}
       </span>
     </span>
   );

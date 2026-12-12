@@ -1,11 +1,12 @@
 // /puzzle-mansion: 퍼즐 크라임 EP.2 「퍼즐 저택 살인사건」. Released behind its own door on the server (ms_episode_cfg 'ep2':
 // supporters and the owner first → EP.1 reviewers → every member). While it is being tested (stage 'testing' in
-// lib/puzzleCrime) the page wears the 「테스트중」 and 「후원자 우선」 tags and stays out of search (noindex, not in the
+// lib/puzzleCrime) the page wears the 「EARLY ACCESS」 and 「후원자 우선 공개」 tags and stays out of search (noindex, not in the
 // sitemap); it opens to search with stage 'open'.
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { TestingBadge } from '@/components/puzzleCrime/CrimeParts';
 import MansionEntry from '@/components/puzzleMansion/MansionEntry';
+import MansionReviews from '@/components/puzzleMansion/MansionReviews';
 import { puzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import { pageMetadata } from '@/lib/seo';
 
@@ -54,6 +55,10 @@ export default async function PuzzleMansionPage({ params }: { params: Promise<{ 
           {c.chips.map((x) => <li key={x} className="rounded-full bg-white/8 px-3 py-1 ring-1 ring-white/10">{x}</li>)}
         </ul>
         <div className="mt-6"><MansionEntry /></div>
+        <section id="reviews" className="mt-12 scroll-mt-20">
+          <h2 className="text-[22px] font-black tracking-[-0.04em]">{en ? 'Player reviews' : '플레이 후기'}</h2>
+          <div className="mt-4"><MansionReviews /></div>
+        </section>
       </div>
     </main>
   );

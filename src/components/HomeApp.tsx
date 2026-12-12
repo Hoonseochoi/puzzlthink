@@ -319,13 +319,14 @@ export function useHomeEvents(races: Races) {
   const propTop = usePropLeader();
 
   const events = [
-    // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Open to every member since 11/29.
-    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: undefined,
+    // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Since 12/12 the banner is EP.2 「퍼즐 저택 살인사건」, open to its
+    // supporters first (EP.1 stays open to every member from the series page)
+    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/puzzle-mansion' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
-        <img src="/puzzle-crime/trailer-ep1-poster.jpg" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+        <img src="/puzzle-mansion/bg/intro.webp" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_30%]" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/25"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Play size={14} strokeWidth={2.6} className="ml-0.5 fill-current" /></span></span>
-        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#3fd67a] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#06251a]">NOW OPEN</span>
+        <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#ffd98a] py-[3px] text-[8.5px] font-black tracking-[-0.02em] text-[#1b1206]">{th('evCrimeRibbon')}</span>
       </span> },
     // 명제 바둑 (owner 11/30): right after 퍼즐 크라임 — "N일차 오픈! 바로 해보기". A new daily set opens at KST midnight.
     { key: 'propgo', icon: <Lightbulb size={15} />, eyebrow: `PROPOSITION GO · DAY ${propDay}`, title: th('evPropTitle', { n: propDay }), sub: th('evPropSub'), cta: th('evPropCta'), bg: 'linear-gradient(135deg, #2a1670 0%, #0d0a1c 72%)', accent: '#c9b6ff', href: '/proposition-go' as const, hash: undefined,

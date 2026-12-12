@@ -73,6 +73,8 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const th = await getTranslations({ locale, namespace: 'Home' });
   const ep1 = PUZZLE_CRIME_EPISODES[0];
+  // EP.2 (owner 12/12): open to its supporters first, listed above EP.1 with its own tag and door
+  const ep2 = PUZZLE_CRIME_EPISODES.find((e) => e.no === 2);
   return (
     <main className="min-h-screen bg-[radial-gradient(120%_50%_at_50%_0%,#22124f_0%,#0d0820_55%,#09060f_100%)] pb-24 text-[#eceff4]">
       <PgDefs />
@@ -111,6 +113,24 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {c.crimeChips.map((chip) => <li key={chip} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/85 ring-1 ring-white/15 backdrop-blur">{chip}</li>)}
             </ul>
+
+            {/* EP.2 file tab: supporters first */}
+            {ep2 && <>
+              <div className="relative mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118] ring-2 ring-[#ffd98a]/70">
+                {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}
+                <img src={ep2.cover.src} alt="" width={ep2.cover.w} height={ep2.cover.h} loading="lazy" decoding="async" className="h-[68px] w-[56px] shrink-0 rounded-[10px] object-cover ring-1 ring-black/15" style={{ objectPosition: ep2.cover.focus }} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-black tracking-[0.18em] text-[#7a5a2a]">CASE No. 002 · EP.2
+                    {ep2.stage === 'testing' && <span className="rounded-full bg-[#1b1206] px-1.5 py-[1px] font-sans text-[9.5px] tracking-normal text-[#ffe29a]">{en ? 'Supporters first' : '후원자 우선 공개'}</span>}
+                    {ep2.stage === 'testing' && <span className="rounded-full bg-[#b3261e] px-1.5 py-[1px] font-sans text-[9.5px] tracking-normal text-white">NEW</span>}
+                  </p>
+                  <p className="mt-0.5 break-keep text-[15px] font-black leading-tight tracking-[-0.03em]">{en ? ep2.en.title : `「${ep2.ko.title}」`}</p>
+                  <p className="mt-0.5 font-mono text-[10.5px] font-black text-[#7a5a2a]">{en ? `${ep2.minutes} min · 1 player` : `${ep2.minutes}분 · 1인`}</p>
+                </div>
+              </div>
+              <div className="mt-3"><PuzzleCrimePlay episode={ep2} /></div>
+              <Link href={{ pathname: '/puzzle-mansion', hash: 'reviews' }} className="mt-2 flex items-center justify-center gap-1 text-[12.5px] font-black text-white/65 hover:text-white">{en ? 'EP.2 reviews' : 'EP.2 플레이 후기'}<ChevronRight size={14} /></Link>
+            </>}
 
             {/* EP.1 file tab */}
             <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118]">

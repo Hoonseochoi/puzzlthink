@@ -12,13 +12,21 @@ import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { SUPPORT_URL, trackSupportClick } from '@/components/SupportLink';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
-import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
+import { PUZZLE_CRIME_ART, puzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { type MyReview, type ReviewItem, type ReviewPage, REVIEW_MAX, myReview, onReviewSaved, reviewList, reviewSaved, saveReview } from '@/lib/missingStudy/reviews';
 
 const GOLD = '#ffd98a';
 const LATER_KEY = 'ms_review_later';
+
+/** The episode the reviews are about (EP.1 by default, EP.2 inside its provider): its label, page and share picture. */
+function useReviewEpisode() {
+  const { id } = useEpisode();
+  const no = Number(id.replace(/\D/g, '')) || 1;
+  const e = puzzleCrimeEpisode(no);
+  return { id, ep: `EP.${no}`, href: (e?.href ?? '/missing-study') as '/missing-study' | '/puzzle-mansion', image: no === 1 ? `${PUZZLE_CRIME_ART}/trailer-ep1-poster.jpg` : e?.cover.src ?? `${PUZZLE_CRIME_ART}/og.jpg` };
+}
 
 /** Five stars, filled up to `n` (halves rounded down). With onPick, each star is a button. */
 export function Stars({ n, size = 14, onPick, label }: { n: number; size?: number; onPick?: (n: number) => void; label?: (n: number) => string }) {
@@ -71,6 +79,8 @@ export function CoffeeButton({ className = '' }: { className?: string }) {
  */
 export function EarlyAccess({ done = false, className = '' }: { done?: boolean; className?: string }) {
   const t = useTranslations('PuzzleCrimeReviews');
+  const { id } = useEpisode();
+  if (id !== 'ep1') return null; // the promise was made on EP.1's reviews
   return (
     <p className={`rounded-xl bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] px-2.5 py-2 text-center break-keep text-[12px] tracking-[-0.02em] font-black leading-5 text-[#1b1206] shadow-[0_6px_20px_rgba(232,176,74,.25)] ${className}`}>
       <Gift size={15} className="mr-1 inline-block align-[-3px]" />{t(done ? 'earlyDone' : 'early')}
@@ -85,6 +95,7 @@ function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?
   const { signIn } = useAuth();
   const mine = useMyReview();
   const { id: episode } = useEpisode();
+  const { ep } = useReviewEpisode();
   const [editing, setEditing] = useState(false);
   const [stars, setStars] = useState(initialStars ?? 0);
   const [body, setBody] = useState('');
@@ -104,11 +115,11 @@ function ReviewForm({ initialStars, onSaved }: { initialStars?: number; onSaved?
   if (mine === undefined) return <p className="py-6 text-center text-[13px] font-bold text-white/50">{t('loading')}</p>;
   if (!mine?.member) return (
     <div className="rounded-2xl bg-white/[.06] p-4">
-      <p className="break-keep text-[13px] font-bold leading-6 text-white/75">{t('guest')}</p>
+      <p className="break-keep text-[13px] font-bold leading-6 text-white/75">{t('guest', { ep })}</p>
       <button type="button" onClick={() => signIn()} className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-[13px] font-black text-[#17201e]"><LogIn size={14} />{t('signIn')}</button>
     </div>
   );
-  if (!mine.eligible) return <p className="rounded-2xl bg-white/[.06] p-4 break-keep text-[13px] font-bold leading-6 text-white/75">{t('notYet')}</p>;
+  if (!mine.eligible) return <p className="rounded-2xl bg-white/[.06] p-4 break-keep text-[13px] font-bold leading-6 text-white/75">{t('notYet', { ep })}</p>;
 
   if (mine.review && !editing) return (
     <div className="rounded-2xl bg-white/[.06] p-4 text-center">
@@ -199,6 +210,7 @@ export function ReviewSheet({ onClose, initialStars }: { onClose: () => void; in
  */
 export function ResultReview({ ending, grade }: { ending?: string | null; grade?: string | null }) {
   const t = useTranslations('PuzzleCrimeReviews');
+  const { ep, href, image } = useReviewEpisode();
   const en = useLocale() === 'en';
   const { signIn } = useAuth();
   const mine = useMyReview();
@@ -229,10 +241,10 @@ export function ResultReview({ ending, grade }: { ending?: string | null; grade?
         <EarlyAccess className="mt-2" />
         {mine === undefined ? <p className="mt-2 text-[12px] font-bold text-white/45">{t('loading')}</p>
           : !mine?.member ? <div className="mt-2">
-              <p className="break-keep text-[12px] font-bold leading-5 text-white/60">{t('guest')}</p>
+              <p className="break-keep text-[12px] font-bold leading-5 text-white/60">{t('guest', { ep })}</p>
               <button type="button" onClick={() => signIn()} className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12.5px] font-black text-[#17201e]"><LogIn size={13} />{t('signIn')}</button>
             </div>
-          : !mine.eligible ? <p className="mt-2 break-keep text-[12px] font-bold text-white/55">{t('notYet')}</p>
+          : !mine.eligible ? <p className="mt-2 break-keep text-[12px] font-bold text-white/55">{t('notYet', { ep })}</p>
           : <>
               <p className="mt-1 text-[12px] font-bold text-white/50">{t('inlineAsk')}</p>
               <div className="mt-2 flex justify-center"><Stars n={0} size={32} onPick={(n) => setSheet({ stars: n })} label={(n) => t('starsLabel', { n })} /></div>
@@ -241,12 +253,12 @@ export function ResultReview({ ending, grade }: { ending?: string | null; grade?
       <CoffeeButton className="mt-3.5" />
       {/* 친구에게 공유하기: no spoilers on the card, only the ending type (TRUE / NORMAL / BAD END) and the grade */}
       <KakaoShareButton className="mt-2 w-full !rounded-2xl !py-3 !text-[13.5px]" label={t('share')} get={() => {
-        const base = t(ending === 'true' ? 'shareTitleTrue' : 'shareTitle');
+        const base = t(ending === 'true' ? 'shareTitleTrue' : 'shareTitle', { ep });
         return {
           title: grade ? `${base} (${t('shareGrade', { grade })})` : base,
           description: t('shareBody'),
-          url: '/missing-study',
-          imageUrl: `${PUZZLE_CRIME_ART}/trailer-ep1-poster.jpg`,
+          url: href,
+          imageUrl: image,
           buttonTitle: en ? 'Play' : '플레이하기',
           kind: 'invite',
         };
@@ -307,6 +319,7 @@ export function CrimeReviews({ compact = false }: { compact?: boolean }) {
   const [sheet, setSheet] = useState(false);
   const mine = useMyReview();
   const { id: episode } = useEpisode();
+  const { ep, href } = useReviewEpisode();
 
   const load = useCallback(async () => {
     const p = await reviewList(episode, per, 0);
@@ -358,7 +371,7 @@ export function CrimeReviews({ compact = false }: { compact?: boolean }) {
         <button type="button" disabled={busy} onClick={more} className="mt-3 w-full rounded-2xl bg-white/[.06] py-3 text-[13px] font-black text-white/75 ring-1 ring-white/10 disabled:opacity-60">{busy ? t('loading') : t('more')}</button>
       )}
       {compact && page && page.count > 0 && (
-        <Link href={{ pathname: '/missing-study', hash: 'reviews' }} className="mt-3 inline-flex items-center gap-1 text-[13px] font-black text-[#e8c77a]">{t('seeAll')}<ChevronRight size={14} /></Link>
+        <Link href={{ pathname: href, hash: 'reviews' }} className="mt-3 inline-flex items-center gap-1 text-[13px] font-black text-[#e8c77a]">{t('seeAll', { ep })}<ChevronRight size={14} /></Link>
       )}
       {sheet && <ReviewSheet onClose={() => setSheet(false)} />}
     </div>

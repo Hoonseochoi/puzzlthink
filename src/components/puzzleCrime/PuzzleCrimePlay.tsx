@@ -44,14 +44,14 @@ const COPY = {
     locked: '로그인하고 무료로 플레이', lockedNote: '구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록과 탐정 등급이 계정에 남아요.',
     waitNote: '잠시 후 다시 열어 주세요. 계속 잠겨 있으면 게임 속 제보로 알려 주세요.',
     soon: '준비 중',
-    testing: '후원자 우선 공개 · 테스트중', testingNote: '지금은 테스트 중이라 후원자에게 먼저 열려 있어요. 모두에게 열리면 바로 알려 드릴게요.', support: '후원하고 먼저 플레이',
+    testing: '후원자 우선 공개', testingNote: '지금은 후원자에게 먼저 열려 있어요. 모두에게 열리면 바로 알려 드릴게요.', support: '후원하고 먼저 플레이',
   },
   en: {
     play: (n: number) => `Open case file EP.${n}`, checking: 'Checking…',
     locked: 'Sign in and play free', lockedNote: 'Sign in with Google once and any member plays for free. Your progress and detective grade stay with your account.',
     waitNote: 'Please try again in a moment. If it stays locked, tell us with the in-game report.',
     soon: 'Coming soon',
-    testing: 'Supporters first · testing', testingNote: 'This case is still being tested, so supporters play it first. We will let everyone know when it opens to all.', support: 'Support and play first',
+    testing: 'Supporters first', testingNote: 'Supporters play this case first. We will let everyone know when it opens to all.', support: 'Support and play first',
   },
 } as const;
 

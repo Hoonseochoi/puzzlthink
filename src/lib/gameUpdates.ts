@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: MessageCircle,
+        ko: { title: 'EP.2 후원자 우선 공개, 후기도 남길 수 있어요', desc: 'EP.2가 후원자께 먼저 열렸어요. 사건을 끝까지 풀면 결과 화면에서 별점과 후기를 남기고 친구에게 공유할 수 있어요. 후기는 사건 소개 페이지에 보여요.' },
+        en: { title: 'EP.2 opens to supporters first, with reviews', desc: 'EP.2 is open to supporters first. Finish the case to rate it, leave a review and share it from the result screen. Reviews show on the case page.' },
+      },
+      {
         date: '12/12', icon: Gavel,
         ko: { title: '신고 증거는 후보 10장 중에서 골라요', desc: '신고 화면에서 증거를 고를 때 가진 카드 전부 대신, 그 질문의 후보 10장만 먼저 보여요. 다른 카드는 「다른 카드도 보기」로 열 수 있어요.' },
         en: { title: 'Report evidence: pick from ten candidates', desc: 'When choosing evidence in the report, you first see that question\'s ten candidates instead of every card. The rest are behind "show other cards".' },

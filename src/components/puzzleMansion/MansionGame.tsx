@@ -16,6 +16,7 @@ import { SceneBg } from '../missingStudy/Scenes';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
+import { ResultReview } from '../missingStudy/Reviews';
 import { EPISODE2, LOCK2, ROOM2 } from '@/lib/missingStudy/episode2';
 import { type MsResult, clock, msCombine, msEvent, msPicks, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
@@ -1291,8 +1292,8 @@ function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult;
   // the 퍼즐 저택 icons (pm-*) are granted on the server as the run finishes: the site's "새 아이콘" popup brings them
   // (the ranking keys follow within 5 minutes)
   useEffect(() => { if ((result.icons ?? []).some((i) => i.startsWith('pm-'))) checkNewIcons(1800); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return <div className="fixed inset-0 z-[93] grid place-items-center overflow-y-auto bg-[#15110d]/95 p-6">
-    <div className="ms-zoom-in w-full max-w-[380px] rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
+  return <div className="fixed inset-0 z-[93] flex flex-col items-center overflow-y-auto bg-[#15110d]/95 p-6">
+    <div className="ms-zoom-in my-auto w-full max-w-[380px] shrink-0 rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
       <p className="text-[11px] font-black tracking-[0.24em] text-[#d4b06a]">{result.script?.sub}</p>
       <p className="mt-1 text-[24px] font-black">「{result.script?.title}」</p>
       <div className="mt-4 grid grid-cols-3 gap-2 text-left">
@@ -1315,5 +1316,7 @@ function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult;
         <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 수사하기</button>
       </div>
     </div>
+    {/* the review ask (stars, a line, share), as on EP.1's result: it opens once by itself for a finished member */}
+    <ResultReview ending={result.ending} grade={g?.grade} />
   </div>;
 }
