@@ -516,7 +516,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // A lock's own screen, by kind: in its sheet, or inside the close-up of the thing it is on. A code lock the player
   // seems stuck on (three wrong tries, or 40 seconds on it) gets a short line pointing at the goal line and the hint.
   // the opened phone box: in the locker's close-up and in its own sheet
-  const phoneBox = <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onCard={(c) => openCard(c)} />;
+  const phoneBox = <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onLook={(id) => void look(id)} onCard={(c) => openCard(c)} />;
   const renderLock = (id: LockId) => {
     const el = renderLockBody(id);
     if (!el || !st || LOCK2[id]?.kind === 'look' || solved.has(id)) return el;
@@ -1154,8 +1154,10 @@ function PhoneArt({ who, open }: { who: Phone | null; open?: boolean }) {
 
 /** The opened phone box: a picture tile per compartment, its owner and whether the phone is open. Shown in the locker's
  *  close-up once it is open, and in the 「휴대폰 보관함」 sheet. */
-function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onCard: (c: Clue) => void }) {
+function PhoneBox({ solved, held, cards, onPhone, onLock, onLook, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onLook: (id: LockId) => void; onCard: (c: Clue) => void }) {
   const parkReady = (LOCK2['park-phone']?.requires ?? []).every(held);
+  // owner 12/12: the first tap on her phone shows the phone and its case (the card with the lock's clue), then the lock
+  const parkLooked = solved.has('look-park-case');
   const choiReady = (LOCK2['choi-phone']?.requires ?? []).every(held);
   const kimInHand = held('kim-phone-grab');
   const doors = EPISODE2.phonebox;
@@ -1170,8 +1172,8 @@ function PhoneBox({ solved, held, cards, onPhone, onLock, onCard }: { solved: Se
         onTap: () => (solved.has('kim-phone') ? onPhone('kim') : onLock('kim-phone')), mark: doors[1].icon }
       : { slot: 2, who: null, owner: 'kim', name: '김변호사', state: 'empty', sub: '비어 있다', onTap: null, mark: doors[1].icon },
     { slot: 3, who: 'park', owner: 'park', name: '박비서', state: solved.has('park-phone') ? 'open' : parkReady ? 'locked' : 'shut',
-      sub: solved.has('park-phone') ? '눌러서 보기' : parkReady ? '여섯 자리 잠금' : '여섯 자리 잠금 · 아직 단서가 없다',
-      onTap: solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => onLock('park-phone') : null, mark: doors[2].icon },
+      sub: solved.has('park-phone') ? '눌러서 보기' : parkReady ? (parkLooked ? '여섯 자리 잠금' : '눌러서 폰과 케이스 살펴보기') : '여섯 자리 잠금 · 아직 단서가 없다',
+      onTap: solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => (parkLooked ? onLock('park-phone') : onLook('look-park-case')) : null, mark: doors[2].icon },
     { slot: 4, who: 'son', owner: 'son', name: '최도련님', state: solved.has('son-phone') ? 'open' : 'locked', sub: solved.has('son-phone') ? '눌러서 보기' : '패턴 잠금',
       onTap: () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), mark: <StarPicture path={EPISODE2.starPattern} size={16} /> },
     { slot: 5, who: 'ahn', owner: 'ahn', name: '안가정부', state: 'free', sub: '폴더폰 · 눌러서 보기', onTap: () => onPhone('ahn'), mark: doors[4].icon },

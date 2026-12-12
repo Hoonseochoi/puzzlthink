@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/12', icon: Lightbulb,
+        ko: { title: '오르골 단서가 오르골 옆에, 박비서 폰은 살펴보기부터', desc: '박비서 방 오르골 옆에 날짜가 적힌 조개껍데기가 놓여 있어요. 보관함 3번 칸 박비서 폰을 처음 누르면 폰과 케이스부터 살펴보고, 그다음 잠금이 열려요.' },
+        en: { title: 'Music box clue beside it, and Park\'s phone shows its case first', desc: 'A shell with a date now sits next to the music box in Park\'s room. The first tap on Park\'s phone in compartment 3 shows the phone and its case, then the lock.' },
+      },
+      {
         date: '12/12', icon: MousePointerClick,
         ko: { title: '암호 쪽지: 단계마다 쓸 도구만 나와요', desc: '1단계에는 「쪽지를 거울에 비춰 보기」 버튼만, 2단계에는 밀기 칸 수만 나와요. 거울을 누를지 밀기를 돌릴지 헷갈리지 않아요.' },
         en: { title: 'Coded notes: one tool per stage', desc: 'Stage 1 shows only a "hold the notes to a mirror" switch, and stage 2 only the shift dial, so it is clear what to use.' },
