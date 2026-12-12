@@ -16,10 +16,9 @@ import { TutorialButton } from './PuzzleTutorial';
 
 // ── 휴대폰 잠금: slitherlink ─────────────────────────────────────────────────────────────────────────────────────
 
-type SlitherBoard = { rows: number; cols: number; clues: number[] };
 /** A valid loop by the rules alone (every number met, one closed loop): with a unique board that is the answer. */
-function slitherValid(marks: number[], board: SlitherBoard = PHONE_SLITHER) {
-  const { rows, cols, clues } = board;
+function slitherValid(marks: number[]) {
+  const { rows, cols, clues } = PHONE_SLITHER;
   const g = sGeometry(rows, cols);
   for (let c = 0; c < clues.length; c++) if (clues[c] >= 0 && cellCount(g, marks, c) !== clues[c]) return false;
   const deg = g.dotEdges.map((es) => es.filter((e) => marks[e] === 1).length);
@@ -39,9 +38,8 @@ function slitherValid(marks: number[], board: SlitherBoard = PHONE_SLITHER) {
   return n === lines;
 }
 
-/** `board` defaults to EP.1's phone; EP.2's snow loop passes its own (and its hint line under the board). */
-export function SlitherLock({ onSolved, solved, board = PHONE_SLITHER, label = '잠금 패턴 퍼즐' }: { onSolved: (code: string) => void; solved: boolean; board?: SlitherBoard; label?: string }) {
-  const { rows, cols, clues } = board;
+export function SlitherLock({ onSolved, solved }: { onSolved: (code: string) => void; solved: boolean }) {
+  const { rows, cols, clues } = PHONE_SLITHER;
   const g = sGeometry(rows, cols);
   const [marks, setMarks] = useState<number[]>(() => new Array(g.edgeCount).fill(0));
   const [done, setDone] = useState(false);
@@ -70,7 +68,7 @@ export function SlitherLock({ onSolved, solved, board = PHONE_SLITHER, label = '
   };
   const commit = (next: number[]) => {
     setMarks(next);
-    if (slitherValid(next, board)) { setDone(true); play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(next.map((v) => (v === 1 ? '1' : '0')).join('')), 650); }
+    if (slitherValid(next)) { setDone(true); play('unlock'); buzz([20, 40, 60]); window.setTimeout(() => onSolved(next.map((v) => (v === 1 ? '1' : '0')).join('')), 650); }
   };
   const down = (e: RPointerEvent<SVGSVGElement>) => {
     if (done || solved) return;
@@ -128,7 +126,7 @@ export function SlitherLock({ onSolved, solved, board = PHONE_SLITHER, label = '
     <div className="select-none">
       <TutorialButton kind="slither" />
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className={`mx-auto block w-full max-w-[340px] touch-none ${lit ? 'ms-loop-win' : ''}`}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="application" aria-label={label}>
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} role="application" aria-label="잠금 패턴 퍼즐">
         {clues.map((v, c) => {
           if (v < 0) return null;
           const r = Math.floor(c / cols), cc = c % cols, n = cellCount(g, marks, c);

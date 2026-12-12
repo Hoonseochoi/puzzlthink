@@ -170,12 +170,12 @@ export const EPISODE2: Episode2 = {
     { id: 'look-knife', kind: 'look', title: '살펴보기', prompt: '', requires: ['wound'] },
     // 1막 hand puzzles (owner 12/12): the garage panel's circuit, the knife block's slots, the snow by the hedge, the son's
     // prototype. Hint ① is free; a wrong try costs nothing (the board sends itself once it is filled by the rules).
-    { id: 'look-garage', kind: 'logic', title: '차고 문 패널', prompt: '회로를 한 줄로 이으면 패널이 켜진다', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
-    { id: 'look-knife-block', kind: 'slots', title: '칼꽂이', prompt: '칼을 모두 뽑아 늘어놓았다 · 남은 칼을 제 칸에 꽂아 보자', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'look-garage', kind: 'logic', title: '차고 문 패널', prompt: '회장이 손수 만든 패널 · 기록 화면은 회장의 회로 잠금 뒤에 있다', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'look-knife-block', kind: 'slots', title: '칼꽂이', prompt: '건조대에 씻어 둔 칼 세 자루 · 제 칸에 꽂아 보면 빈 칸이 드러난다', requires: ['door'], puzzle: true, freeHints: 1, wrongMs: 0 },
     ...(['look-fridge', 'look-whisky', 'look-bedside'] as const).map((id) => ({ id, kind: 'look' as const, title: '살펴보기', prompt: '', requires: ['door'] })),
     { id: 'kitchen-tablet', kind: 'digits', length: 4, title: '주방 태블릿', prompt: '잠금 · 네 자리', requires: ['door'], wrongMs: 0 },
-    { id: 'look-hedge', kind: 'logic', title: '덤불 앞 눈밭', prompt: '꺼진 자국을 이어 한 바퀴 고리를 만들자', requires: ['knife'], puzzle: true, freeHints: 1, wrongMs: 0 },
-    { id: 'son-proto', kind: 'logic', title: '퍼즐 게임 시제품 · 첫 판', prompt: '폴더 속 숫자 퍼즐 · 끝까지 풀어 보자', requires: ['son-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0 },
+    { id: 'look-hedge', kind: 'logic', title: '현관 앞 눈 위 발자국', prompt: '밤새 내린 눈이 덮었다 · 남은 자국으로 계단에서 이어진 길을 따라가자', requires: ['knife'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'son-proto', kind: 'logic', title: '퍼즐 게임 시제품 · 첫 판', prompt: '도련님 폰 폴더 속 퍼즐 게임 · 첫 판을 끝까지 풀어 보자', requires: ['son-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0 },
     { id: 'send-photo', kind: 'look', title: '이형사에게 사진 보내기', prompt: '', requires: ['wound', 'lee-call'] },
     // ── act 2 ──
     { id: 'park-door', kind: 'digits', length: 6, title: '박비서 방 도어락', prompt: '숫자 도어락 · 여섯 자리', requires: ['study-key'], wrongMs: 0, shape: 'yymmdd', freeHints: 1 },
@@ -257,10 +257,10 @@ export const EPISODE2: Episode2 = {
     { page: 21, act: 3, title: '블록쌓기', goal: '다섯 방향 그림대로 블록을 쌓는다.', rules: ['위·앞·뒤·왼·오 그림 = 그쪽에서 처음 보이는 블록 색.', '블록 수가 맞아야 한다. 유리 블록은 어느 그림에도 안 보인다.'], mistake: '앞 블록에 가린 칸은 옆 그림으로 찾는다.', locks: ['blockstack'] },
     { page: 22, act: 3, title: '히든 워드', goal: '숨은 한 단어를 맞힌다.', rules: ['단어를 넣을 때마다 얼마나 가까운지 %로 알려 준다. 가까운 말은 순위도.', '처음 다섯 번은 벌칙이 없다. 여섯 번째부터 한 번에 30초.'], mistake: '뜻이 비슷한 쪽으로 좁혀 간다. 조각들이 공통으로 가리키는 말을 찾는다.', locks: ['starbox'] },
     { page: 23, act: 3, title: '회장의 말', goal: '회장이 남긴 일곱 마디를 모은다.', rules: ['초대장 추신부터 막마다 하나둘씩 손에 들어온다.', '별 상자 옆 배지를 누르면 모은 조각을 다시 읽는다.'], note: '내가 한 말들 속에 답이 있네.' },
-    { page: 24, title: '발자국 고리', goal: '꺼진 자국을 이어 끊기지 않는 고리 하나를 만든다 (슬리더링크).', rules: ['칸의 숫자 = 그 칸 네 변 가운데 고리가 지나는 변의 수.', '고리는 하나뿐이고, 끊기거나 갈라지거나 겹치지 않는다.', '점에서 점으로 끌어 선을 긋고, 선을 누르면 ✕ 표시.'], mistake: '0 칸 둘레부터 ✕로 지운다. 숫자 없는 칸에는 아무것도 정해져 있지 않다.', locks: ['look-hedge'] },
-    { page: 25, title: '칼꽂이', goal: '남은 칼을 제 칸에 꽂아, 비는 칸을 찾는다.', rules: ['칸은 칼날 모양대로 파여 있다. 길이·폭·날의 모양이 맞는 칸에만 들어간다.', '칼을 고른 뒤 칸을 누르면 꽂힌다. 꽂힌 칼을 누르면 다시 뽑힌다.'], mistake: '길이만 보지 말고 날의 폭과 끝 모양도 본다.', locks: ['look-knife-block'] },
-    { page: 26, title: '회로 한붓길', goal: '1에서 시작해 모든 칸을 한 번씩 지나 마지막 숫자에서 끝난다.', rules: ['숫자는 1부터 차례로 지난다.', '가로·세로로만 움직이고, 지난 칸은 다시 지나지 않는다.', '칸에서 칸으로 끌어 선을 긋는다. 선 위에서 시작해 끌면 지워진다.'], mistake: '구석 칸은 드나들 길이 둘뿐이다. 구석부터 정한다.', locks: ['look-garage'] },
-    { page: 27, title: '도련님의 첫 판', goal: '같은 줄에 같은 숫자가 남지 않게 검은 돌로 덮는다 (히토리).', rules: ['가로·세로 한 줄에 같은 숫자는 하나만 남긴다.', '검은 돌끼리는 위아래·양옆으로 붙지 않는다.', '남는 칸은 모두 한 덩어리로 이어져야 한다.', '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸.'], mistake: '검은 돌 옆 칸은 반드시 남는다. 동그라미로 표시해 두면 쉽다.', locks: ['son-proto'] },
+    { page: 24, title: '눈 위 발자국', goal: '눈에 덮인 발자국을 현관 계단에서 헤집은 자리까지 한 줄로 잇는다.', rules: ['발자국은 계단에서 헤집은 자리까지 한 줄로 이어진다. 가로·세로로 한 칸씩, 같은 칸을 두 번 밟지 않는다.', '꺾은 자리는 발이 비틀려 깊이 파이니, 눈이 덮여도 자국이 남는다. 방향을 바꾼 칸에는 꼭 남은 자국이 있다.', '남은 자국은 모두 이 길 위에 있다.', '가로등·돌 화분·덤불·집은 밟을 수 없다.', '눈에 덮인 칸을 누르면 발자국이 놓이고, 다시 누르면 지워진다.'], mistake: '자국이 없는 칸에서는 곧게만 간다. 계단에서 곧게 내려가 첫 자국에 닿으면, 거기서 어느 쪽으로 꺾어야 모든 자국을 지나는지 따져 본다.', note: '퍼즐이 아니라 진짜 눈밭이다. 누가 어디로 걸어갔는지가 그대로 단서다.', locks: ['look-hedge'] },
+    { page: 25, title: '칼꽂이', goal: '남은 칼을 제 칸에 꽂아, 비는 칸을 찾는다.', rules: ['칸은 칼날 모양대로 파여 있다. 길이·폭·날의 모양이 맞는 칸에만 들어간다.', '칼을 고른 뒤 칸을 누르면 꽂힌다. 꽂힌 칼을 누르면 다시 뽑힌다.'], mistake: '길이만 보지 말고 날의 폭과 끝 모양도 본다.', note: '저녁 설거지로 칼이 건조대에 나와 있어, 칼꽂이만 봐서는 어느 칸이 비었는지 모른다.', locks: ['look-knife-block'] },
+    { page: 26, title: '회로 한붓길', goal: '1에서 시작해 모든 칸을 한 번씩 지나 마지막 숫자에서 끝난다.', rules: ['숫자는 1부터 차례로 지난다.', '가로·세로로만 움직이고, 지난 칸은 다시 지나지 않는다.', '칸에서 칸으로 끌어 선을 긋는다. 선 위에서 시작해 끌면 지워진다.'], mistake: '구석 칸은 드나들 길이 둘뿐이다. 구석부터 정한다.', note: '회장은 자기 물건을 손수 만든 퍼즐로 잠그는 사람이었다. 차고 패널의 기록 화면도 그렇다.', locks: ['look-garage'] },
+    { page: 27, title: '도련님의 첫 판', goal: '같은 줄에 같은 숫자가 남지 않게 검은 돌로 덮는다 (히토리).', rules: ['가로·세로 한 줄에 같은 숫자는 하나만 남긴다.', '검은 돌끼리는 위아래·양옆으로 붙지 않는다.', '남는 칸은 모두 한 덩어리로 이어져야 한다.', '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸.'], mistake: '검은 돌 옆 칸은 반드시 남는다. 동그라미로 표시해 두면 쉽다.', note: '도련님이 만들던 퍼즐 게임의 첫 판이다.', locks: ['son-proto'] },
   ],
   // the 신고 at noon (bible 12): the server judges answers and evidence (ms_report2)
   report: [

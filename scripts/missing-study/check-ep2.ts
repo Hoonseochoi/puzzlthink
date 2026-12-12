@@ -10,7 +10,7 @@ import { allHaps } from '../../src/lib/gyulhap';
 import { oneLieSolutions, unpack } from '../../src/lib/propositionGo';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, KNIFE_SLOTS, KNIVES, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
-import { countSolutions as loopCount, geometry as loopGeometry, meetsClues } from '../../src/lib/slitherlink';
+import { trails, trailCode } from '../../src/lib/missingStudy/trail';
 import { countSolutions as strokeCount, isSolved as strokeSolved } from '../../src/lib/onestroke';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved } from '../../src/lib/hitori';
 import type { Clue } from '../../src/lib/missingStudy/types';
@@ -78,9 +78,12 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
   for (const [id, b] of Object.entries(LOGIC2)) {
     const code = (answers[id]?.[0] ?? '').replace(/[^01]/g, '');
     const marks = code.split('').map(Number);
-    if (b.type === 'loop') {
-      ok(loopCount(b.rows, b.cols, b.clues, 400_000) === 1, `${id}: the snow loop has exactly one answer`);
-      ok(marks.length === loopGeometry(b.rows, b.cols).edgeCount && meetsClues(b, marks), `${id}: the stored code is a loop that meets every number`);
+    if (b.type === 'trail') {
+      const t = trails(b, 2);
+      ok(t.length === 1, `${id}: the footprint trail has exactly one way`);
+      const cells = new Set(t[0] ?? []);
+      ok(code.length === b.size * b.size && code === Array.from({ length: b.size * b.size }, (_, i) => (cells.has(i) ? '1' : '0')).join(''), `${id}: the stored code is that trail`);
+      ok(trailCode(b, marks.map((m) => m === 1)) === code, `${id}: the board's own check accepts the stored code`);
     } else if (b.type === 'onestroke') {
       const r = strokeCount(b.size, b.numbers, 2, 4_000_000);
       ok(r.count === 1, `${id}: the one-stroke path has exactly one answer`);

@@ -3,6 +3,7 @@
 // locks are on the server.
 import type { BlockStackPuzzle } from '@/lib/blockstack';
 import type { GyulCard, Ternary } from '@/lib/gyulhap';
+import type { TrailBoard } from './trail';
 
 /** 회장 폰 잠금 화면: nine 결합 cards on the 3×3 pad (shape, colour, background), slots 1–9 row by row. The board has
  *  exactly four 합; finding all four in a row and pressing 「결!」 opens the phone (story bible §18-3). */
@@ -55,19 +56,25 @@ export function sudoku4Solutions(givens: number[], limit = 2): number[][] {
 
 /** A logic board by lock id: 'loop' = 슬리더링크 (clues per cell row by row, -1 none), 'onestroke' = 한붓길 (numbers per
  *  cell, 0 none), 'hitori' = 히토리 (a number in every cell). */
+/** `pic`: a picture shown with the board (public/puzzle-mansion/ev/<pic>.webp). Until its file is there the board shows
+ *  without it (a trail board draws its own snow). */
 export type Logic2Board =
-  | { type: 'loop'; rows: number; cols: number; clues: number[] }
-  | { type: 'onestroke'; size: number; numbers: number[] }
-  | { type: 'hitori'; size: number; grid: number[] };
+  | ({ type: 'trail'; pic?: string } & TrailBoard)
+  | { type: 'onestroke'; size: number; numbers: number[]; pic?: string }
+  | { type: 'hitori'; size: number; grid: number[]; pic?: string };
 
 export const LOGIC2: Record<string, Logic2Board> = {
-  // 덤불 앞 눈밭 · 발자국 고리 (generatePuzzle(6, 7))
-  'look-hedge': { type: 'loop', rows: 5, cols: 5, clues: [3, -1, 3, 1, 0, -1, 3, -1, 2, -1, -1, 1, -1, -1, -1, 2, 1, 3, -1, 2, -1, -1, 1, -1, 0] },
-  // 차고 문 패널 · 회로 한붓길 (onestroke.generate(5, 2))
-  'look-garage': { type: 'onestroke', size: 5, numbers: [0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 1, 0, 0, 0, 5, 0, 0, 4, 0, 0, 0, 0, 0] },
+  // 현관 앞 눈밭 · 눈 위 발자국 (7×7 seen from above: house row on top, steps at column 4, hedge on the left)
+  'look-hedge': { type: 'trail', pic: 'yard-top', size: 7, start: 4, end: 43, prints: [11, 13, 32, 34, 36, 39],
+    props: [{ at: 19, kind: 'urn' }, { at: 31, kind: 'lamp' }, { at: 41, kind: 'urn' }, { at: 46, kind: 'lamp' }] },
+  // 차고 문 패널 · 회장이 손수 만든 회로 잠금 (onestroke.generate(5, 2))
+  'look-garage': { type: 'onestroke', pic: 'garage-panel-open', size: 5, numbers: [0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0, 1, 0, 0, 0, 5, 0, 0, 4, 0, 0, 0, 0, 0] },
   // 도련님 폰 폴더 · 퍼즐 게임 시제품 「첫 판」 (hitori.generate(5, 2))
   'son-proto': { type: 'hitori', size: 5, grid: [2, 5, 1, 1, 3, 3, 4, 3, 3, 5, 4, 1, 3, 4, 2, 2, 3, 4, 2, 1, 3, 2, 5, 3, 4] },
 };
+
+/** 주방 칼꽂이: the dish rack the three washed knives lie in (public/puzzle-mansion/ev/<pic>.webp), shown when its file is there. */
+export const KNIFE_PIC = 'knife-rack';
 
 /** 주방 칼꽂이: five blade-shaped slots, left to right, and the knives still in the house. A slot fits the knife of its
  *  shape (length and width as a share of the block's depth, the edge's profile). */
