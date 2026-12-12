@@ -101,7 +101,7 @@ export const CAMERA2: Record<string, CameraBoard> = {
     { id: 'handle', label: '칼 손잡이', x: 62, y: 37, r: 4.5 },
     { id: 'chest', label: '가슴', x: 57, y: 50, r: 6 },
     { id: 'face', label: '얼굴', x: 55, y: 27, r: 5.5 },
-    { id: 'sheet', label: '이불과 시트', x: 50, y: 71, r: 11 },
+    { id: 'sheet', label: '이불과 시트', x: 50, y: 74, r: 20 },
     { id: 'glass', label: '협탁의 물컵', x: 93, y: 36, r: 5 },
     { id: 'window', label: '창문', x: 7, y: 17, r: 7 },
     { id: 'slippers', label: '슬리퍼', x: 95, y: 82, r: 6 },

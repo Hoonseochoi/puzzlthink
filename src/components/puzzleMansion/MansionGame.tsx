@@ -520,7 +520,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const renderLock = (id: LockId) => {
     const el = renderLockBody(id);
     if (!el || !st || LOCK2[id]?.kind === 'look' || solved.has(id)) return el;
-    return <>{el}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(LOCK2[id]?.freeHints ?? 0) > 0} hand={LOCK2[id]?.kind === 'logic' || LOCK2[id]?.kind === 'slots'}
+    return <>{el}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(LOCK2[id]?.freeHints ?? 0) > 0} hand={LOCK2[id]?.kind === 'logic' || LOCK2[id]?.kind === 'slots'} camera={LOCK2[id]?.kind === 'camera'}
       onHint={() => { setHintError(null); setHintFor(openTargets.includes(id as HintTarget) ? (id as HintTarget) : hintHere()); }} /></>;
   };
   const renderLockBody = (id: LockId) => {
@@ -968,14 +968,14 @@ function GoalSub({ text }: { text: string }) {
 }
 
 /** Stuck on a code lock: after three wrong tries or 40 seconds, a line that points at the goal and the hint. */
-function StuckNudge({ wrongs, free, hand, onHint }: { wrongs: number; free: boolean; hand?: boolean; onHint: () => void }) {
+function StuckNudge({ wrongs, free, hand, camera, onHint }: { wrongs: number; free: boolean; hand?: boolean; camera?: boolean; onHint: () => void }) {
   const [late, setLate] = useState(false);
   // a hand puzzle (a board to fill) takes longer than a code: the line comes after 90 seconds
   useEffect(() => { const t = window.setTimeout(() => setLate(true), hand ? 90_000 : 40_000); return () => window.clearTimeout(t); }, [hand]);
   if (wrongs < 3 && !late) return null;
   return <div className="ms-fade-up mt-3 flex items-center gap-2 rounded-2xl bg-[#f9f2e4] px-3 py-2.5 text-[#2b2118] ring-2 ring-[#e0a43a]">
     <Lightbulb size={16} className="shrink-0 text-[#b07a12]" />
-    <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug">{hand ? '막혔나요? 「규칙」으로 수첩 쪽을 펴 보세요. 첫 수는 힌트 ①이 알려 줘요.' : '막혔나요? 화면 위 목표 줄을 다시 읽어 보세요. 번호가 어디서 오는지 힌트 ①이 알려 줘요.'}</p>
+    <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug">{camera ? '막혔나요? 이형사가 부탁한 세 가지를 하나씩 찍어 보세요. 사진 한 장에 한 가지예요.' : hand ? '막혔나요? 「규칙」으로 수첩 쪽을 펴 보세요. 첫 수는 힌트 ①이 알려 줘요.' : '막혔나요? 화면 위 목표 줄을 다시 읽어 보세요. 번호가 어디서 오는지 힌트 ①이 알려 줘요.'}</p>
     <button type="button" onClick={onHint} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">힌트{free && <span className="ml-1 text-[#8ff0c0]">① 무료</span>}</button>
   </div>;
 }

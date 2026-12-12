@@ -145,8 +145,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/12', icon: Camera,
-        ko: { title: '이형사에게 보낼 사진을 직접 찍어요', desc: '1막 끝, 이형사가 부탁한 현장 사진을 내 폰 카메라로 세 곳 골라 찍어 보내요. 힌트 ①은 무료이고, 상관없는 사진이 섞여도 벌칙 없이 다시 고르면 돼요.' },
-        en: { title: 'Take the photos for the detective yourself', desc: 'At the end of act 1, pick three spots of the scene to photograph with your phone and send them to the detective. Hint ① is free, and a wrong photo just means choosing again.' },
+        ko: { title: '이형사에게 보낼 사진을 직접 찍어요', desc: '1막 끝, 이형사가 부탁한 세 가지(상처, 상처를 낸 것, 피가 얼마나 났는지)를 내 폰 카메라로 한 장씩 찍어 보내요. 힌트 ①은 무료이고, 상관없는 사진이 섞여도 벌칙 없이 다시 고르면 돼요.' },
+        en: { title: 'Take the photos for the detective yourself', desc: 'At the end of act 1, the detective asks for three photos: the wound, what made it, and how much it bled. Take one of each with your phone and send them. Hint ① is free, and a wrong photo just means choosing again.' },
       },
       {
         date: '12/12', icon: Hand,

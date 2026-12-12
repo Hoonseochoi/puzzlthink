@@ -176,7 +176,7 @@ export const EPISODE2: Episode2 = {
     { id: 'kitchen-tablet', kind: 'digits', length: 4, title: '주방 태블릿', prompt: '잠금 · 네 자리', requires: ['door'], wrongMs: 0 },
     { id: 'look-hedge', kind: 'logic', title: '현관 앞 눈 위 발자국', prompt: '밤새 내린 눈이 덮었다 · 남은 자국으로 계단에서 이어진 길을 따라가자', requires: ['knife'], puzzle: true, freeHints: 1, wrongMs: 0 },
     { id: 'son-proto', kind: 'logic', title: '퍼즐 게임 시제품 · 첫 판', prompt: '도련님 폰 폴더 속 퍼즐 게임 · 첫 판을 끝까지 풀어 보자', requires: ['son-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0 },
-    { id: 'send-photo', kind: 'camera', title: '이형사에게 사진 보내기', prompt: '이형사가 부탁한 현장 사진 · 내 폰 카메라로 세 곳을 찍어 보내자', requires: ['wound', 'lee-call'], puzzle: true, freeHints: 1, wrongMs: 0 },
+    { id: 'send-photo', kind: 'camera', title: '이형사에게 사진 보내기', prompt: '이형사 부탁 · 상처, 상처를 낸 것, 피가 얼마나 났는지 · 세 곳을 찍어 보내자', requires: ['wound', 'lee-call'], puzzle: true, freeHints: 1, wrongMs: 0 },
     // ── act 2 ──
     { id: 'park-door', kind: 'digits', length: 6, title: '박비서 방 도어락', prompt: '숫자 도어락 · 여섯 자리', requires: ['study-key'], wrongMs: 0, shape: 'yymmdd', freeHints: 1 },
     { id: 'park-phone', kind: 'digits', length: 6, title: '박비서 폰', prompt: '잠금 · 여섯 자리', requires: ['phonebox', 'study-key'], wrongMs: 0, shape: 'yymmdd' },
@@ -261,7 +261,7 @@ export const EPISODE2: Episode2 = {
     { page: 25, title: '칼꽂이', goal: '남은 칼을 제 칸에 꽂아, 비는 칸을 찾는다.', rules: ['칸은 칼날 모양대로 파여 있다. 길이·폭·날의 모양이 맞는 칸에만 들어간다.', '칼을 고른 뒤 칸을 누르면 꽂힌다. 꽂힌 칼을 누르면 다시 뽑힌다.'], mistake: '길이만 보지 말고 날의 폭과 끝 모양도 본다.', note: '저녁 설거지로 칼이 건조대에 나와 있어, 칼꽂이만 봐서는 어느 칸이 비었는지 모른다.', locks: ['look-knife-block'] },
     { page: 26, title: '회로 한붓길', goal: '1에서 시작해 모든 칸을 한 번씩 지나 마지막 숫자에서 끝난다.', rules: ['숫자는 1부터 차례로 지난다.', '가로·세로로만 움직이고, 지난 칸은 다시 지나지 않는다.', '칸에서 칸으로 끌어 선을 긋는다. 선 위에서 시작해 끌면 지워진다.'], mistake: '구석 칸은 드나들 길이 둘뿐이다. 구석부터 정한다.', note: '회장은 자기 물건을 손수 만든 퍼즐로 잠그는 사람이었다. 차고 패널의 기록 화면도 그렇다.', locks: ['look-garage'] },
     { page: 27, title: '도련님의 첫 판', goal: '같은 줄에 같은 숫자가 남지 않게 검은 돌로 덮는다 (히토리).', rules: ['가로·세로 한 줄에 같은 숫자는 하나만 남긴다.', '검은 돌끼리는 위아래·양옆으로 붙지 않는다.', '남는 칸은 모두 한 덩어리로 이어져야 한다.', '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸.'], mistake: '검은 돌 옆 칸은 반드시 남는다. 동그라미로 표시해 두면 쉽다.', note: '도련님이 만들던 퍼즐 게임의 첫 판이다.', locks: ['son-proto'] },
-    { page: 28, title: '이형사에게 보낼 사진', goal: '이형사가 부탁한 현장 사진을 내 폰 카메라로 세 장 찍어 보낸다.', rules: ['사진에서 찍을 곳을 누르면 그 자리가 찍힌다. 찍힌 곳을 다시 누르거나 아래 칸을 누르면 지워진다.', '세 장이 모이면 「이형사에게 보내기」.', '형사가 부탁한 것과 상관없는 사진이 섞이면 다시 골라 달라고 한다. 벌칙은 없다.'], mistake: '형사가 전화로 무엇을 부탁했는지 다시 읽어 본다.', note: '길이 막혀 형사가 오지 못하니, 탐정이 대신 현장을 찍어 보낸다.', locks: ['send-photo'] },
+    { page: 28, title: '이형사에게 보낼 사진', goal: '이형사가 부탁한 세 가지(상처, 상처를 낸 것, 피가 얼마나 났는지)를 내 폰 카메라로 한 장씩 찍어 보낸다.', rules: ['사진에서 찍을 곳을 누르면 그 자리가 찍힌다. 찍힌 곳을 다시 누르거나 아래 칸을 누르면 지워진다.', '세 장이 모이면 「이형사에게 보내기」.', '형사가 부탁한 것과 상관없는 사진이 섞이면 다시 골라 달라고 한다. 벌칙은 없다.'], mistake: '형사가 전화로 무엇을 부탁했는지 다시 읽어 본다.', note: '길이 막혀 형사가 오지 못하니, 탐정이 대신 현장을 찍어 보낸다.', locks: ['send-photo'] },
   ],
   // the 신고 at noon (bible 12): the server judges answers and evidence (ms_report2)
   report: [
