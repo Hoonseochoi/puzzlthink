@@ -8,6 +8,7 @@ import { GLASS } from './blockstack';
 import { type NuriRule, solveSteps as nuriSteps } from './nurikabe';
 import { type HitoriRule, solveSteps as hitoriSteps } from './hitori';
 import { type KenRule, cageLabel, cageIndex, solveSteps as kenSteps } from './kenken';
+import { type HexRule, geometry as hexGeometry, solveSteps as hexSteps } from './hexslither';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -34,6 +35,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   nurikabe: { size: 6, seed: 20271211 },
   hitori: { size: 6, seed: 20271216 },
   kenken: { size: 4, seed: 20271221 },
+  hexslither: { size: 4, seed: 20271212 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -338,6 +340,42 @@ function kenReplay(b: Extract<LogicBoard, { kind: 'kenken' }>): ReplayFrame[] {
   const frames: ReplayFrame[] = [{ changes: [], note: { ko: '줄마다 1부터 4까지 한 번씩, 케이지는 적힌 계산을 맞춰요. 답이 정해지는 칸부터 채울게요.', en: 'Each row and column holds every number once, and each cage makes its target. Fill the cells that are certain first.' } }];
   for (const s of kenSteps(p).steps) frames.push({ changes: [[s.cell, s.value]], note: say(s.rule, s.value, s.cell) });
   frames.push({ changes: [], note: { ko: '완성! 줄마다 숫자가 한 번씩, 모든 케이지가 계산을 맞췄어요.', en: 'Done! Every number once per line, and every cage makes its target.' } });
+  return frames;
+}
+
+// ── 육각 슬리더링크: the step solver sorts cells into inside / outside; each move draws the sides that settles ──
+function hexReplay(b: Extract<LogicBoard, { kind: 'hexslither' }>): ReplayFrame[] {
+  const g = hexGeometry(b.size);
+  const col = new Int8Array(g.cells.length);
+  const seen: Partial<Record<string, number>> = {};
+  const say = (rule: HexRule, color: 1 | 2, at: number): ReplayNote | undefined => {
+    const key = rule === 'reach' ? `reach${color}` : rule;
+    seen[key] = (seen[key] ?? 0) + 1;
+    if (seen[key]! > 2) return undefined;
+    const side = color === 1 ? ['고리 안', 'inside the loop'] : ['고리 밖', 'outside the loop'];
+    const other = color === 1 ? ['밖', 'outside'] : ['안', 'inside'];
+    const t: Record<HexRule, [string, string]> = {
+      zero: ['0은 여섯 변에 선이 하나도 없어요. 그래서 이웃 칸은 모두 이 칸과 같은 쪽이에요.', 'A 0 has no line on any of its six sides, so every neighbour is on the same side as it.'],
+      six: ['6은 여섯 변이 모두 선이에요. 이웃은 모두 이 칸과 반대쪽이에요.', 'A 6 has a line on all six sides: every neighbour is on the other side.'],
+      count: [`숫자는 이 칸과 다른 쪽인 이웃의 수예요. 세어 보면 여기는 ${side[0]}이에요.`, `A number counts the neighbours on the other side from it. Counting them, this cell is ${side[1]}.`],
+      rim: [`가장자리 칸은 판 바깥(언제나 밖)과도 이웃해요. 바깥까지 세면 여기는 ${side[0]}이에요.`, `An edge cell also borders the outside of the board, which is always outside. Counting it too, this cell is ${side[1]}.`],
+      reach: color === 1
+        ? ['이 칸이 밖이면 고리 안이 둘로 갈라져요. 고리는 하나뿐이니 안이에요.', 'If this cell were outside, the inside would split in two. There is only one loop, so it is inside.']
+        : ['이 칸이 안이면 바깥 칸이 판 밖과 끊겨 갇혀요. 그러면 고리가 둘이 되니 밖이에요.', 'If this cell were inside, some outside cells would be shut off from the edge, making a second loop. So it is outside.'],
+      probe: [`여기가 ${other[0]}이라고 가정해 보면 곧 숫자가 어긋나요. 그래서 ${side[0]}이에요.`, `Suppose this cell were ${other[1]}: a number soon breaks. So it is ${side[1]}.`],
+    };
+    return { ko: t[rule][0], en: t[rule][1], at };
+  };
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '칸을 고리 안과 밖으로 나눠 볼게요. 선은 안과 밖 사이에만 그어지고, 같은 쪽끼리는 ✕예요. 판 바깥은 언제나 밖이에요.', en: 'Sort the cells into inside and outside the loop. Lines run only between the two; sides between cells on the same side get ✕. Beyond the board is always outside.' } }];
+  for (const s of hexSteps({ size: b.size, clues: b.clues }).steps) {
+    col[s.cell] = s.color;
+    const changes = g.cellEdges[s.cell].flatMap((e) => {
+      const ed = g.edges[e], nb = ed.a === s.cell ? ed.b : ed.a, v = nb < 0 ? 2 : col[nb];
+      return v ? [[e, v !== s.color ? 1 : 2] as [number, number]] : [];
+    });
+    if (changes.length) frames.push({ changes, note: say(s.rule, s.color, s.at) });
+  }
+  frames.push({ changes: [], note: { ko: '완성! 모든 숫자를 맞춘 고리 하나예요.', en: 'Done! One loop that meets every number.' } });
   return frames;
 }
 
@@ -672,6 +710,7 @@ export function buildReplay(game: ReplayGame): Replay {
       : board.kind === 'nurikabe' ? nuriReplay(board)
       : board.kind === 'hitori' ? hitoriReplay(board)
       : board.kind === 'kenken' ? kenReplay(board)
+      : board.kind === 'hexslither' ? hexReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

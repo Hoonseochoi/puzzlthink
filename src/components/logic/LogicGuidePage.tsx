@@ -7,6 +7,7 @@ import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
 import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { type LogicGameId, LOGIC, buildBoard } from '@/lib/logicPuzzles';
 import { cageLabel } from '@/lib/kenken';
+import { geometry as hexGeometry } from '@/lib/hexslither';
 import LogicDiagram, { type Figure, type Seg } from './LogicDiagram';
 import MagicGuideFigure, { type MagicFigureId } from './MagicGuideFigure';
 import LogicReplayButton from './LogicReplay';
@@ -70,6 +71,18 @@ function exampleKen(): Figure {
   };
 }
 
+/** A solved ⬡4 육각 슬리더링크 board for the rules section (the same board as the home card). */
+function exampleHex(): Figure {
+  const b = buildBoard('hexslither', 4, 20271212);
+  if (b.kind !== 'hexslither') throw new Error('hexslither');
+  const g = hexGeometry(4);
+  return {
+    kind: 'hex',
+    cells: g.cells.map((c, i) => [c.q, c.r, b.clues[i]] as [number, number, number]),
+    lines: b.answer.flatMap((v, e) => (v ? [[g.edges[e].a, g.cellEdges[g.edges[e].a].indexOf(e)] as [number, number]] : [])),
+  };
+}
+
 /** A solved 6×6 board of the newer puzzles, for the rules section. */
 function exampleOf(game: 'binairo' | 'onestroke' | 'colorlink' | 'magicswap'): Figure {
   const b = buildBoard(game, 6, 20270109);
@@ -99,10 +112,10 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
   const path = `${spec.path}/guide`;
   const toc = [{ id: 'rules', title: c.rulesTitle }, ...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'mistakes', title: c.mistakesTitle }, { id: 'faq', title: c.faqTitle }];
   const magic = game === 'magicswap';
-  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'hitori' ? exampleHitori() : game === 'kenken' ? exampleKen() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
+  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'hitori' ? exampleHitori() : game === 'kenken' ? exampleKen() : game === 'hexslither' ? exampleHex() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
   // Board-shaped pictures sit beside the text; nonogram lines are wide and go above it.
   const square = game !== 'nonogram';
-  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'], kenken: ['kenLatin', 'kenCage'] };
+  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'], kenken: ['kenLatin', 'kenCage'], hexslither: ['hexCount', 'hexFork'] };
   const accent = spec.accent;
 
   return (
@@ -177,7 +190,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
           </div>
         </section>
 
-        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c', hitori: '#7a2fa8', kenken: '#a08a10' } as const)[game]})` }}>
+        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c', hitori: '#7a2fa8', kenken: '#a08a10', hexslither: '#2a6fb0' } as const)[game]})` }}>
           <h2 className="text-2xl font-black text-white">{c.ctaTitle}</h2>
           <p className="mx-auto mt-2 max-w-md break-keep text-sm leading-7 text-white/90">{c.ctaBody}</p>
           <Link href={spec.path} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#17201e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.ctaPlay}</Link>

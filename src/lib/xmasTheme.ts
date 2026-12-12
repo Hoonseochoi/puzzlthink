@@ -8,7 +8,7 @@ import { accentVars } from '@/components/ui/gameUi';
  * It is on by default until the season ends, each player can switch it off (kept per browser), and it goes away by
  * itself afterwards. Looks only: a board must never show more about the answer than its everyday look does.
  */
-export const XMAS_LOGIC: ReadonlySet<string> = new Set(['masyu', 'colorlink', 'onestroke', 'starbattle', 'binairo', 'nonogram']);
+export const XMAS_LOGIC: ReadonlySet<string> = new Set(['masyu', 'colorlink', 'onestroke', 'starbattle', 'binairo', 'nonogram', 'hexslither']);
 /** The home cards wearing the candy-cane frame (catalog ids). */
 const XMAS_CARDS: ReadonlySet<string> = new Set(['slitherlink', ...XMAS_LOGIC]);
 

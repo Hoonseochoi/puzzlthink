@@ -12,8 +12,9 @@ import * as blockstack from './blockstack';
 import * as nurikabe from './nurikabe';
 import * as hitori from './hitori';
 import * as kenken from './kenken';
+import * as hexslither from './hexslither';
 
-export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori' | 'kenken';
+export type LogicGameId = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither';
 export type MasyuBoard = { kind: 'masyu'; size: number; seed: number; pearls: masyu.Pearl[]; answer: number[] };
 export type NonoBoard = { kind: 'nonogram'; size: number; seed: number; clues: nonogram.Clues; answer: number[] };
 export type StarBoard = { kind: 'starbattle'; size: number; seed: number; regions: number[]; answer: number[] };
@@ -36,13 +37,15 @@ export type NurikabeBoard = { kind: 'nurikabe'; size: number; seed: number; clue
 export type HitoriBoard = { kind: 'hitori'; size: number; seed: number; grid: number[]; answer: number[] };
 /** 켄켄: `cages` with their operation and target; marks are the numbers 1…n (0 empty). */
 export type KenKenBoard = { kind: 'kenken'; size: number; seed: number; cages: kenken.Cage[]; answer: number[] };
-export type LogicBoard = KenKenBoard | HitoriBoard | NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
+/** 육각 슬리더링크: `size` = cells per side of the hexagon; `clues` per cell (-1 none); marks are the sides (0 empty, 1 line, 2 ✕). */
+export type HexSlitherBoard = { kind: 'hexslither'; size: number; seed: number; clues: number[]; answer: number[] };
+export type LogicBoard = HexSlitherBoard | KenKenBoard | HitoriBoard | NurikabeBoard | MasyuBoard | NonoBoard | StarBoard | BinairoBoard | OneStrokeBoard | ColorLinkBoard | MagicSwapBoard | BlockStackBoard;
 
 export type LogicSpec = {
   id: LogicGameId;
   /** Catalog id, route and accent. */
   catalog: LogicGameId;
-  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe' | '/hitori' | '/kenken';
+  path: '/masyu' | '/nonogram' | '/star-battle' | '/binairo' | '/one-stroke' | '/color-link' | '/magic-square' | '/block-stack' | '/block-stack-glass' | '/nurikabe' | '/hitori' | '/kenken' | '/hex-slitherlink';
   /** Header subtitle. */
   latin: string;
   accent: string;
@@ -73,6 +76,7 @@ export const LOGIC: Record<LogicGameId, LogicSpec> = {
   nurikabe: { id: 'nurikabe', catalog: 'nurikabe', path: '/nurikabe', latin: 'NURIKABE', accent: '#8fe05a', ink: '#132406', fog: '143, 224, 90', shard: '#1f3318', progress: 'stonesN', sizes: nurikabe.NURI_SIZES, challengeSize: nurikabe.NURI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
   hitori: { id: 'hitori', catalog: 'hitori', path: '/hitori', latin: 'HITORI', accent: '#d977ff', ink: '#250b33', fog: '217, 119, 255', shard: '#2c1a36', progress: 'stonesN', sizes: hitori.HITORI_SIZES, challengeSize: hitori.HITORI_CHALLENGE_SIZE, roomSizes: [6, 8, 10] },
   kenken: { id: 'kenken', catalog: 'kenken', path: '/kenken', latin: 'KENKEN', accent: '#f2e14a', ink: '#2a2400', fog: '242, 225, 74', shard: '#33301a', progress: 'cellsN', sizes: kenken.KENKEN_SIZES, challengeSize: kenken.KENKEN_CHALLENGE_SIZE, roomSizes: [4, 5, 6] },
+  hexslither: { id: 'hexslither', catalog: 'hexslither', path: '/hex-slitherlink', latin: 'HEX SLITHERLINK', accent: '#9ad8ff', ink: '#06283a', fog: '154, 216, 255', shard: '#1a2a36', progress: 'linesN', sizes: hexslither.HEX_SIZES, challengeSize: hexslither.HEX_CHALLENGE_SIZE, roomSizes: [4, 5, 6] },
 };
 
 const cache = new Map<string, LogicBoard>();
@@ -97,6 +101,9 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
   } else if (game === 'kenken') {
     const { cages, answer } = kenken.generate(size, seed);
     board = { kind: 'kenken', size, seed, cages, answer };
+  } else if (game === 'hexslither') {
+    const { clues, answer } = hexslither.generate(size, seed);
+    board = { kind: 'hexslither', size, seed, clues, answer };
   } else if (game === 'starbattle') {
     const { regions, answer } = starbattle.generate(size, seed);
     board = { kind: 'starbattle', size, seed, regions, answer };
@@ -123,11 +130,15 @@ export function buildBoard(game: LogicGameId, size: number, seed: number): Logic
 }
 
 /** How many marks the player's work holds (edges or cells). */
+/** How a board size reads on buttons and kickers: N×N, or ⬡N (cells per side) for the hex board. */
+export const sizeLabel = (game: LogicGameId | string, size: number | undefined) => (game === 'hexslither' ? `⬡${size ?? ''}` : `${size ?? ''}×${size ?? ''}`);
+
 export const markCount = (b: LogicBoard) =>
   b.kind === 'masyu' ? masyu.geometry(b.size).edgeCount
     : b.kind === 'onestroke' || b.kind === 'colorlink' ? onestroke.geometry(b.size).edgeCount
       : b.kind === 'blockstack' ? b.parts.length * partLength(b)
-        : b.size * b.size;
+        : b.kind === 'hexslither' ? hexslither.geometry(b.size).edges.length
+          : b.size * b.size;
 /** A fresh board's marks: empty, except 비나이로's starting stones. */
 export const emptyMarks = (b: LogicBoard) => (b.kind === 'binairo' ? b.givens.slice() : b.kind === 'magicswap' ? b.start.slice() : new Array<number>(markCount(b)).fill(0));
 /** The starting stones as moves at 0 ms, so the server's replay (which starts from an empty board) sees them too. */
@@ -143,6 +154,7 @@ export function solved(b: LogicBoard, marks: ArrayLike<number>): boolean {
   if (b.kind === 'nurikabe') return nurikabe.isSolved({ size: b.size, clues: b.clues }, marks);
   if (b.kind === 'hitori') return hitori.isSolved({ size: b.size, grid: b.grid }, marks);
   if (b.kind === 'kenken') return kenken.isSolved({ size: b.size, cages: b.cages }, marks);
+  if (b.kind === 'hexslither') return hexslither.isSolved({ size: b.size, clues: b.clues }, marks);
   if (b.kind === 'starbattle') return starbattle.isSolved({ id: b.seed, size: b.size, regions: b.regions }, marks);
   if (b.kind === 'binairo') return binairo.isSolved({ size: b.size, givens: b.givens, signs: b.signs }, marks);
   if (b.kind === 'onestroke') return onestroke.isSolved({ size: b.size, numbers: b.numbers }, marks);

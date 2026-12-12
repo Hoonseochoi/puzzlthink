@@ -71,6 +71,18 @@ export const FIGURES: Record<string, Figure> = {
   nuriExit: { kind: 'nuri', rows: ['2.__', '#___', '____'], fresh: [[0, 1]] },
   nuriSquare: { kind: 'nuri', rows: ['##_', '#._', '___'], fresh: [[1, 1]] },
   nuriSeaExit: { kind: 'nuri', rows: ['#2__', '#___', '___#'], fresh: [[1, 0]] },
+  // 육각 슬리더링크 (flower = a cell and its six neighbours, neighbour k+1 across side k)
+  hexCount: { kind: 'hex', cells: [[0, 0, 4], [1, -1, 2], [1, 0], [0, 1], [-1, 1, 2], [-1, 0, 1], [0, -1, 1]], ins: [0, 2, 3], lines: [[0, 0], [0, 3], [0, 4], [0, 5], [2, 0], [2, 1], [2, 2], [2, 5], [3, 1], [3, 2], [3, 3], [3, 4]] },
+  hexFork: { kind: 'hex', cells: [[0, 0], [0, -1], [1, -1]], lines: [[0, 5], [0, 0]], freshCrosses: [[1, 1]] },
+  hexZero: { kind: 'hex', cells: [[0, 0, 0], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], freshCrosses: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5]] },
+  hexDot: { kind: 'hex', cells: [[0, 0], [0, -1], [1, -1]], lines: [[0, 5]], crosses: [[0, 0]], fresh: [[1, 1]] },
+  hexFive: { kind: 'hex', cells: [[0, 0, 5], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], crosses: [[0, 1]], fresh: [[0, 0], [0, 2], [0, 3], [0, 4], [0, 5]] },
+  hexInOut: { kind: 'hex', cells: [[0, 0], [1, 0], [2, 0]], ins: [0, 1], outs: [2], freshCrosses: [[0, 1]], fresh: [[1, 1]] },
+  hexRim: { kind: 'hex', cells: [[0, 0, 0], [1, 0], [-1, 0], [0, 1], [-1, 1]], rim: [[0, 5], [0, 0], [1, 5], [1, 0], [2, 5], [2, 0]], outs: [0, 1, 2, 3, 4], freshCells: [0, 1, 2, 3, 4], freshCrosses: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5]] },
+  hexWhich: { kind: 'hex', cells: [[0, 0, 1], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], outs: [0, 1, 2], freshCells: [0], freshCrosses: [[0, 0], [0, 1]] },
+  hexCountIn: { kind: 'hex', cells: [[0, 0, 2], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], ins: [0, 2, 3, 5, 6], outs: [1, 4], lines: [[0, 0], [0, 3]], freshCells: [2, 3, 5, 6], freshCrosses: [[0, 1], [0, 2], [0, 4], [0, 5]] },
+  hexReach: { kind: 'hex', cells: [[0, 0], [1, 0], [2, 0], [1, -1], [2, -1], [0, 1], [1, 1]], ins: [0, 1, 2], outs: [3, 4, 5, 6], freshCells: [1], freshCrosses: [[1, 1], [1, 4]], fresh: [[1, 0], [1, 2], [1, 3], [1, 5]] },
+  hexProbe: { kind: 'hex', cells: [[0, 0], [0, -1], [1, -1]], lines: [[0, 5], [0, 0]], bad: [[1, 1]] },
   // 히토리
   hitoriRepeat: { kind: 'hitori', nums: ['2132'], marks: ['#ooo'], fresh: [[0, 0]] },
   hitoriTouch: { kind: 'hitori', nums: ['1132', '3211'], marks: ['##..', '....'], bad: [[0, 0], [0, 1]], dup: [[1, 2], [1, 3]] },
@@ -1160,6 +1172,124 @@ const KEN_EN: GuideCopy = {
   ],
 };
 
+const HEX_KO: GuideCopy = {
+  metaTitle: '육각 슬리더링크 공략 — 규칙과 안팎 칠하기, 풀이 기술 총정리 | PUZZLTHINK',
+  metaDescription: '육각 슬리더링크 처음이라면? 육각형 칸의 변을 이어 고리 하나를 만들고, 숫자는 그 칸을 두른 선의 개수예요. 0과 5, 점에서 이어 가기, 고리 안팎 칠하기, 하나의 고리 같은 실전 기술을 그림으로 정리했어요.',
+  keywords: ['육각 슬리더링크', '헥사 슬리더링크', 'Hex Slitherlink', '슬리더링크 육각형', '슬리더링크 공략', '슬리더링크 푸는 법', '고리 퍼즐', '논리 퍼즐'],
+  back: '육각 슬리더링크로 돌아가기', eyebrow: 'HEX SLITHERLINK GUIDE', title: '육각 슬리더링크 공략', lead: '변을 이어 고리 하나, 숫자는 둘레의 선.',
+  intro: '육각 슬리더링크는 벌집처럼 놓인 육각형 칸의 변을 따라 선을 그어, 끊기거나 갈라지지 않는 고리 하나를 만드는 퍼즐이에요. 칸에 적힌 숫자는 그 칸의 여섯 변 중 선이 지나가는 변의 개수예요. 네모 슬리더링크와 달리 점마다 변이 세 개씩만 만나서, 한 점을 보면 다음 변이 금방 정해져요. 가장 강한 무기는 칸을 고리 안과 밖으로 나눠 칠하는 방법이에요. 아래 기술이면 ⬡6 챌린지도 풀 수 있어요.',
+  tocTitle: '목차', rulesTitle: '기본 규칙',
+  rules: [
+    '점과 점 사이의 변에 선을 그어 고리 하나를 만들어요.',
+    '숫자는 그 육각형의 여섯 변 중 선이 지나가는 변의 개수예요. 숫자가 없는 칸은 몇 개든 괜찮아요.',
+    '고리는 갈라지거나 엇갈리지 않아요. 점마다 선이 0개 또는 2개만 붙어요.',
+    '고리는 딱 하나예요. 따로 떨어진 작은 고리가 생기면 안 돼요.',
+  ],
+  principleTitle: '그림으로 보는 두 규칙',
+  principles: [
+    { title: '숫자는 둘레의 선', body: '가운데 4는 여섯 변 중 넷에 선이 지나가요. 위의 2와 아래의 2, 옆의 1도 모두 맞아요. 노란 칸이 고리 안쪽이에요.' },
+    { title: '점에는 선이 둘', body: '육각 판의 점에는 변이 세 개 만나요. 선이 둘 붙으면 남은 하나는 ✕예요. 셋 모두 그으면 고리가 갈라져요.' },
+  ],
+  sections: [
+    { id: 'basic', title: '기본 기술', intro: '판을 처음 볼 때 바로 쓸 수 있는 기술이에요.', techs: [
+      { id: 'hexZero', title: '0은 여섯 변 모두 ✕', body: '0 칸에는 선이 하나도 없어요. 여섯 변에 모두 ✕를 쳐 두면 이웃 칸의 숫자를 볼 때 훨씬 쉬워져요.' },
+      { id: 'hexDot', title: '점에서 이어 가기', body: '점에 변은 셋뿐이라, 선 하나와 ✕ 하나가 붙으면 남은 변은 꼭 선이에요. 반대로 ✕가 둘이면 남은 변도 ✕예요(막다른 길).' },
+      { id: 'hexFive', title: '5는 ✕ 하나만', body: '5는 여섯 변 중 다섯이 선이에요. ✕가 하나 정해지면 나머지 다섯 변은 모두 선이에요. 4와 2도 같은 방식으로 세어 보세요.' },
+    ] },
+    { id: 'inout', title: '안팎 칠하기', intro: '칸마다 고리 안인지 밖인지를 정하면, 선은 저절로 그어져요. 육각 슬리더링크의 핵심 기술이에요.', techs: [
+      { id: 'hexInOut', title: '선은 안과 밖 사이에만', body: '이웃한 두 칸이 같은 쪽이면 사이 변은 ✕, 다른 쪽이면 선이에요. 그래서 칸의 안팎만 알면 변은 모두 정해져요.' },
+      { id: 'hexRim', title: '판 바깥은 언제나 밖', body: '판의 테두리 너머는 모두 고리 밖이에요. 가장자리의 0은 바깥과 선 없이 붙어 있으니 밖이고, 0의 이웃도 모두 밖이에요.' },
+      { id: 'hexCountIn', title: '숫자 = 다른 쪽 이웃의 수', body: '숫자는 그 칸과 다른 쪽에 있는 이웃(판 바깥 포함)의 수예요. 안쪽 2 칸의 이웃 둘이 벌써 밖이면, 남은 이웃 넷은 모두 안이에요.' },
+      { id: 'hexWhich', title: '숫자 칸의 안팎', body: '1 칸의 이웃 둘이 벌써 밖이에요. 이 칸이 안이라면 다른 쪽 이웃이 둘이 되어 1을 넘으니, 이 칸은 밖이에요.' },
+    ] },
+    { id: 'advanced', title: '고급 기술', intro: '⬡5, ⬡6에서 막힐 때 쓰는 기술이에요.', techs: [
+      { id: 'hexReach', title: '고리는 하나', body: '고리 안쪽 칸은 모두 한 덩어리로 이어져야 하고, 바깥 칸은 모두 판 밖까지 이어져야 해요. 가운데 칸이 밖이면 안쪽이 둘로 갈라지니, 이 칸은 안이에요.' },
+      { id: 'hexProbe', title: '가정해 보기', body: '마지막 수단이에요. 한 칸을 안(또는 밖)이라고 가정하고 몇 수만 따라가 보세요. 점에 선이 셋 모이거나 숫자가 넘치면 가정이 틀린 거예요. 반대쪽이 답이에요.' },
+    ] },
+  ],
+  mistakesTitle: '자주 하는 실수',
+  mistakes: [
+    '네모 슬리더링크처럼 생각하기 — 육각 판의 점에는 변이 셋뿐이에요. 넷이 아니라서 한 점의 상태가 훨씬 빨리 정해져요.',
+    '판 바깥 잊기 — 테두리 너머는 언제나 밖이에요. 가장자리 칸의 숫자를 셀 때 바깥도 이웃으로 세요.',
+    '작은 고리 만들기 — 숫자를 다 맞춰도 고리가 둘이면 정답이 아니에요. 안쪽은 한 덩어리여야 해요.',
+    '✕를 아끼기 — 선이 없는 변에 ✕를 쳐 두면 점에서 이어 가기를 바로 쓸 수 있어요.',
+  ],
+  tipsTitle: '빠르게 푸는 꿀팁',
+  tips: [
+    '변을 누르면 선 → ✕ → 빈칸 순서로 바뀌어요. 점에서 점으로 끌면 한 번에 여러 변을 그어요(선 위에서 시작하면 지워요).',
+    '선이 셋 모인 점은 빨갛게, 선이 숫자보다 많은 칸은 빨간 점선으로 알려 줘요. 숫자를 맞춘 칸은 옅어지고, 크리스마스 에디션에서는 금별이 붙어요.',
+    '크리스마스 에디션에서는 그은 선이 전구 줄이 돼요. 고리를 완성하면 전구가 차례로 켜지고 맨 위에 별이 떠요.',
+    '0부터 ✕를 치고, 가장자리 칸에서 안팎을 정해 안쪽으로 들어오세요. 막히면 하나의 고리 규칙을 떠올려요.',
+  ],
+  ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '연습 ⬡4로 감을 잡고, ⬡6 챌린지에서 새 맵을 차지해 보세요. 남의 맵을 그 사람보다 빨리 풀면 뺏을 수도 있어요.', ctaPlay: '육각 슬리더링크 하러 가기',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '육각 슬리더링크는 어떤 퍼즐인가요?', a: '네모 칸으로 하는 슬리더링크를 육각형 벌집 판으로 옮긴 퍼즐이에요. 숫자만큼 변을 이어 고리 하나를 만드는 규칙은 같지만, 점마다 변이 셋이라 생각하는 방식이 달라져요.' },
+    { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 맵은 정답이 하나뿐이고, 사람이 쓰는 규칙만으로 끝까지 풀리는지 컴퓨터로 확인한 뒤에 나와요.' },
+    { q: '⬡4, ⬡6은 무슨 뜻인가요?', a: '육각형 판의 한 변에 놓인 칸 수예요. ⬡4는 37칸, ⬡5는 61칸, ⬡6은 91칸이에요.' },
+    { q: '챌린지 기록은 어떻게 매겨지나요?', a: '새로운 맵을 풀어 성공하면 그 맵의 주인이 돼요. 다른 사람이 내 기록보다 빨리 풀면 맵을 뺏겨요. 랭킹은 지금 가진 맵 개수로 정해져요.' },
+  ],
+};
+
+const HEX_EN: GuideCopy = {
+  metaTitle: 'Hex Slitherlink Guide — Rules, Inside/Outside Colouring and Solving Techniques | PUZZLTHINK',
+  metaDescription: 'New to hex slitherlink? Join the sides of the hexagons into one loop; each number counts the lines around its cell. Learn the real techniques with pictures: 0s and 5s, following a dot, colouring inside and outside, and the one-loop rule.',
+  keywords: ['hex slitherlink', 'hexagonal slitherlink', 'slitherlink guide', 'how to solve slitherlink', 'loop puzzle', 'logic puzzle'],
+  back: 'Back to Hex Slitherlink', eyebrow: 'HEX SLITHERLINK GUIDE', title: 'Hex Slitherlink Guide', lead: 'One loop along the sides; each number counts its lines.',
+  intro: 'In hex slitherlink you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number in a cell says how many of its six sides the loop uses. Unlike square slitherlink only three sides meet at each dot, so one dot often decides the next side. The strongest tool is colouring each cell inside or outside the loop. These techniques take you through a ⬡6 challenge.',
+  tocTitle: 'Contents', rulesTitle: 'The rules',
+  rules: [
+    'Draw lines along the sides between dots to make a single loop.',
+    'A number counts how many of that hexagon\'s six sides carry the loop. A cell without a number can have any count.',
+    'The loop never branches or crosses: every dot has 0 or 2 lines.',
+    'There is exactly one loop. No small separate loops.',
+  ],
+  principleTitle: 'The two rules in pictures',
+  principles: [
+    { title: 'A number counts its lines', body: 'The 4 in the middle has the loop on four of its six sides. The 2s and 1s around it hold too. The gold cells are inside the loop.' },
+    { title: 'Two lines per dot', body: 'Three sides meet at each dot of a hex board. With two lines on a dot, the third side is ✕. Drawing all three would branch the loop.' },
+  ],
+  sections: [
+    { id: 'basic', title: 'Basic techniques', intro: 'What you can use the moment you see the board.', techs: [
+      { id: 'hexZero', title: 'A 0 crosses all six', body: 'A 0 has no line at all. Cross its six sides first and the numbers next to it get much easier.' },
+      { id: 'hexDot', title: 'Follow the dot', body: 'A dot has only three sides, so one line and one ✕ means the third side is a line. Two ✕ mean the third is ✕ too (a dead end).' },
+      { id: 'hexFive', title: 'A 5 has one ✕', body: 'A 5 uses five of its six sides. Once one side is crossed, the other five are lines. Count 4s and 2s the same way.' },
+    ] },
+    { id: 'inout', title: 'Inside and outside', intro: 'Decide whether each cell is inside or outside the loop and the lines draw themselves. This is the key technique of hex slitherlink.', techs: [
+      { id: 'hexInOut', title: 'Lines only between inside and outside', body: 'Two neighbouring cells on the same side get ✕ between them; on different sides, a line. Know every cell\'s side and every side is known.' },
+      { id: 'hexRim', title: 'Beyond the board is outside', body: 'Everything past the board\'s edge is outside the loop. A 0 on the edge touches the outside with no line, so it is outside, and so are all its neighbours.' },
+      { id: 'hexCountIn', title: 'A number counts the other side', body: 'A number is how many neighbours (the outside of the board included) are on the other side from its cell. An inside 2 with two outside neighbours already has all its other four neighbours inside.' },
+      { id: 'hexWhich', title: 'Which side is the number on?', body: 'This 1 already has two outside neighbours. If it were inside, two neighbours would differ from it, more than 1, so it is outside.' },
+    ] },
+    { id: 'advanced', title: 'Advanced techniques', intro: 'For when ⬡5 and ⬡6 boards stall.', techs: [
+      { id: 'hexReach', title: 'One loop', body: 'The inside cells must form one piece, and every outside cell must reach the edge of the board. If the middle cell were outside, the inside would split in two, so it is inside.' },
+      { id: 'hexProbe', title: 'What if?', body: 'The last resort. Suppose a cell is inside (or outside) and follow a few moves. If a dot gets three lines or a number overflows, the guess was wrong: it is the other side.' },
+    ] },
+  ],
+  mistakesTitle: 'Common mistakes',
+  mistakes: [
+    'Thinking in squares — a hex dot has three sides, not four, so a dot settles much sooner.',
+    'Forgetting the outside — past the edge is always outside. Count it as a neighbour of edge cells.',
+    'Making small loops — meeting every number with two loops is still wrong. The inside must be one piece.',
+    'Saving ✕ marks — crossing empty sides lets you follow dots at once.',
+  ],
+  tipsTitle: 'Tips for speed',
+  tips: [
+    'Tap a side to cycle line → ✕ → empty. Drag from dot to dot to draw several sides at once (start on a line to erase).',
+    'A dot with three lines turns red, and a cell with too many lines gets a red dashed ring. A met number fades (a little gold star in the Christmas edition).',
+    'In the Christmas edition your lines become a string of fairy lights. Close the loop and they light up one by one, with a star on top.',
+    'Cross the 0s first, then settle edge cells inside or outside and work inwards. When stuck, think of the one-loop rule.',
+  ],
+  ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a ⬡4 practice board, then claim new maps in the ⬡6 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play Hex Slitherlink',
+  faqTitle: 'FAQ',
+  faq: [
+    { q: 'What is hex slitherlink?', a: 'Slitherlink moved from a square grid to a honeycomb. The rule is the same, one loop that meets every number, but with three sides per dot the thinking changes.' },
+    { q: 'Will I ever have to guess?', a: 'No. Every map has one answer and is checked by computer to be solvable to the end with the rules a person uses.' },
+    { q: 'What do ⬡4 and ⬡6 mean?', a: 'The number of cells along one side of the hexagonal board. ⬡4 has 37 cells, ⬡5 61 and ⬡6 91.' },
+    { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
+  ],
+};
+
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
 export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
@@ -1173,4 +1303,5 @@ export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> =
   nurikabe: { ko: NURI_KO, en: NURI_EN },
   hitori: { ko: HITORI_KO, en: HITORI_EN },
   kenken: { ko: KEN_KO, en: KEN_EN },
+  hexslither: { ko: HEX_KO, en: HEX_EN },
 };

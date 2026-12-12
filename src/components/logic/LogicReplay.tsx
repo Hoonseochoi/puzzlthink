@@ -5,7 +5,8 @@ import { createPortal } from 'react-dom';
 import { accentVars } from '@/components/ui/gameUi';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Clapperboard, Gauge, Pause, Play, RotateCcw, X } from 'lucide-react';
-import { LOGIC, emptyMarks } from '@/lib/logicPuzzles';
+import { LOGIC, emptyMarks, sizeLabel } from '@/lib/logicPuzzles';
+import { geometry as hexGeometry } from '@/lib/hexslither';
 import { type Replay, type ReplayFocus, type ReplayGame, buildReplay } from '@/lib/logicReplay';
 import { geometry as slitherGeometry } from '@/lib/slitherlink';
 import SlitherBoard from '@/components/slitherlink/SlitherBoard';
@@ -18,6 +19,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
+import HexSlitherBoard from './HexSlitherBoard';
 import MagicSwapBoard from './MagicSwapBoard';
 import BlockStackBoard from './BlockStackBoard';
 
@@ -38,6 +40,7 @@ function ReplayBoard({ board, marks, done, focus }: { board: ReplayBoardData; ma
     case 'nurikabe': return <NurikabeBoard board={board} marks={marks} readOnly solved={done} />;
     case 'hitori': return <HitoriBoard board={board} marks={marks} readOnly solved={done} />;
     case 'kenken': return <KenKenBoard board={board} marks={marks} readOnly solved={done} />;
+    case 'hexslither': return <HexSlitherBoard board={board} marks={marks} readOnly solved={done} />;
     case 'binairo': return <BinairoBoard board={board} marks={marks} readOnly solved={done} />;
     case 'onestroke': return <OneStrokeBoard board={board} marks={marks} readOnly solved={done} />;
     case 'magicswap': return <MagicSwapBoard board={board} marks={marks} readOnly solved={done} focus={done ? undefined : focus ?? {}} />;
@@ -51,12 +54,13 @@ function cellFraction(board: ReplayBoardData, svg: SVGSVGElement, cell: number) 
   const n = board.size, r = Math.floor(cell / n), c = cell % n;
   // 슬리더링크: numbers sit between the dots, at (c + 1, r + 1) on a dots × dots grid.
   if (board.kind === 'slitherlink') return { x: (c + 1) / board.puzzle.dots, y: (r + 1) / board.puzzle.dots };
+  const vb = svg.viewBox.baseVal;
+  if (board.kind === 'hexslither') { const at = hexGeometry(board.size).cells[cell]; return { x: (at.x - vb.x) / vb.width, y: (at.y - vb.y) / vb.height }; }
   if (board.kind === 'nonogram') {
     const R = Math.max(1, ...board.clues.rows.map((x) => x.length || 1)), C = Math.max(1, ...board.clues.cols.map((x) => x.length || 1));
     const left = R * 0.66 + 0.3, top = C * 0.66 + 0.3, W = left + n, H = top + n;
     return { x: (left + c + 0.5) / W, y: (top + r + 0.5) / H };
   }
-  const vb = svg.viewBox.baseVal;
   return { x: (c + 0.5 - vb.x) / vb.width, y: (r + 0.5 - vb.y) / vb.height };
 }
 
@@ -137,7 +141,7 @@ function ReplayDialog({ game, onClose, own }: { game: ReplayGame; onClose: () =>
       <div className="flex max-h-full w-full max-w-[560px] flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#101217] text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 px-5 pt-4">
           <div>
-            <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><Clapperboard size={12} />REPLAY · {board.size}×{board.size}</p>
+            <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><Clapperboard size={12} />REPLAY · {sizeLabel(board.kind, board.size)}</p>
             <p className="mt-0.5 text-base font-black">{t('replayTitle', { game: tc(spec.catalog) })}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={t('tipClose')} className="rounded-full p-1.5 text-white/60 hover:bg-white/10 hover:text-white"><X size={18} /></button>

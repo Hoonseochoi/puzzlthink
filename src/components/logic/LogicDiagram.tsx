@@ -34,7 +34,19 @@ export type HitoriFigure = { kind: 'hitori'; nums: string[]; marks: string[]; fr
  * `notes` small candidates [r, c, digits]; `fresh` = cells this step decides (gold), `bad` = cells that break a rule.
  */
 export type KenFigure = { kind: 'ken'; rows: number; cols: number; cages: { cells: [number, number][]; label: string }[]; values?: string[]; notes?: [number, number, string][]; fresh?: [number, number][]; bad?: [number, number][] };
-export type Figure = MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure | KenFigure;
+/**
+ * 육각 슬리더링크: a patch of hexagons in axial coordinates [q, r, clue?] (clue -1 or missing = none). Sides are
+ * [cell index, side k], side 0 = upper right, then clockwise (1 right, 2 lower right, 3 lower left, 4 left, 5 upper left).
+ * `lines` / `crosses` are already drawn, `fresh` / `freshCrosses` are what this step decides (gold), `bad` lines break a
+ * rule (red). `ins` / `outs` shade cells inside / outside the loop, `freshCells` ring cells this step decides, `rim` sides
+ * are the board's edge (a pine frame; beyond it is always outside).
+ */
+export type HexSide = [number, number];
+export type HexFigure = {
+  kind: 'hex'; cells: [number, number, number?][]; lines?: HexSide[]; crosses?: HexSide[]; fresh?: HexSide[]; freshCrosses?: HexSide[];
+  bad?: HexSide[]; ins?: number[]; outs?: number[]; freshCells?: number[]; rim?: HexSide[];
+};
+export type Figure = HexFigure | MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure | KenFigure;
 
 const cross = (s: Seg, color: string, key: string) => {
   const cx = (s[1] + s[3]) / 2 + 0.5, cy = (s[0] + s[2]) / 2 + 0.5, d = 0.09;
@@ -95,6 +107,38 @@ function HitoriDiagram({ fig, label, id }: { fig: HitoriFigure; label: string; i
           </g>
         );
       }))}
+    </svg>
+  );
+}
+
+const SQ3 = Math.sqrt(3);
+function HexDiagram({ fig, label }: { fig: HexFigure; label: string }) {
+  const at = fig.cells.map(([q, r]) => ({ x: SQ3 * (q + r / 2), y: 1.5 * r }));
+  const corner = (i: number, k: number) => { const a = (Math.PI / 3) * k; return { x: at[i].x + Math.sin(a), y: at[i].y - Math.cos(a) }; };
+  const ends = ([i, k]: HexSide) => [corner(i, k), corner(i, (k + 1) % 6)];
+  const xs = at.map((p) => p.x), ys = at.map((p) => p.y), pad = 1.25;
+  const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - Math.min(...xs) + pad * 2, h = Math.max(...ys) - Math.min(...ys) + pad * 2;
+  const ins = new Set(fig.ins), outs = new Set(fig.outs), freshCells = new Set(fig.freshCells);
+  const hex = (i: number, r = 1) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${(at[i].x + Math.sin(a) * r).toFixed(3)} ${(at[i].y - Math.cos(a) * r).toFixed(3)}`; }).join('') + 'Z';
+  const line = (side: HexSide, color: string, width: number, key: string) => { const [a, b] = ends(side); return <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={width} strokeLinecap="round" />; };
+  const cross = (side: HexSide, color: string, key: string) => {
+    const [a, b] = ends(side), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, d = 0.13;
+    return <path key={key} d={`M${cx - d} ${cy - d}L${cx + d} ${cy + d}M${cx + d} ${cy - d}L${cx - d} ${cy + d}`} stroke={color} strokeWidth={0.07} strokeLinecap="round" />;
+  };
+  const dots = new Map<string, { x: number; y: number }>();
+  fig.cells.forEach((_, i) => { for (let k = 0; k < 6; k++) { const c = corner(i, k); dots.set(`${Math.round(c.x * 1000)},${Math.round(c.y * 1000)}`, c); } });
+  return (
+    <svg viewBox={`${x0} ${y0} ${w} ${h}`} role="img" aria-label={label} className="block w-full rounded-[12px]" style={{ background: '#0f2a22' }}>
+      {fig.cells.map((_, i) => <path key={`c${i}`} d={hex(i)} fill={ins.has(i) ? '#ffe2a8' : outs.has(i) ? '#d6e4ee' : '#fffaf0'} stroke="#cfdcd2" strokeWidth={0.04} />)}
+      {fig.cells.map((_, i) => (freshCells.has(i) ? <path key={`fc${i}`} d={hex(i, 0.8)} fill="none" stroke="#f2b630" strokeWidth={0.1} strokeLinejoin="round" /> : null))}
+      {fig.rim?.map((sd, i) => line(sd, '#3f9a68', 0.34, `r${i}`))}
+      {fig.crosses?.map((sd, i) => cross(sd, '#8fa3b3', `x${i}`))}
+      {fig.freshCrosses?.map((sd, i) => cross(sd, '#c98a00', `fx${i}`))}
+      {fig.lines?.map((sd, i) => line(sd, '#1e6b47', 0.2, `l${i}`))}
+      {fig.bad?.map((sd, i) => line(sd, '#e5484d', 0.2, `b${i}`))}
+      {fig.fresh?.map((sd, i) => line(sd, '#f2b630', 0.22, `f${i}`))}
+      {[...dots.values()].map((d, i) => <circle key={`d${i}`} cx={d.x} cy={d.y} r={0.08} fill="#2c5747" />)}
+      {fig.cells.map(([, , k], i) => (k !== undefined && k >= 0 ? <text key={`n${i}`} x={at[i].x} y={at[i].y + 0.3} textAnchor="middle" fontSize={0.85} fontWeight={900} fill="#d7263d" fontFamily="ui-rounded, system-ui, sans-serif">{k}</text> : null))}
     </svg>
   );
 }
@@ -220,6 +264,7 @@ export default function LogicDiagram({ fig, label, id }: { fig: Figure; label: s
   if (fig.kind === 'nuri') return <NuriDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'hitori') return <HitoriDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'ken') return <KenDiagram fig={fig} label={label} id={id} />;
+  if (fig.kind === 'hex') return <HexDiagram fig={fig} label={label} />;
   if (fig.kind === 'path') return <PathDiagram fig={fig} label={label} />;
   if (fig.kind === 'link') return <LinkDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nono') {

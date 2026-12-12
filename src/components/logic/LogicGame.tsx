@@ -14,7 +14,7 @@ import Shards from '@/components/WallGoShards';
 import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
-import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, solved, startSteps } from '@/lib/logicPuzzles';
+import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, sizeLabel, solved, startSteps } from '@/lib/logicPuzzles';
 import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken, beatMap, BEAT_MS } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
@@ -27,6 +27,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
+import HexSlitherBoard from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
@@ -397,6 +398,8 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
         ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'kenken'
         ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+      : board.kind === 'hexslither'
+        ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
         ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
         : board.kind === 'binairo'
@@ -468,7 +471,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
               )}
               {mode === 'challenge' ? (
                 <div className="rounded-[18px] border border-white/10 bg-gradient-to-br from-(--accent)/15 via-white/[0.02] to-transparent p-6 text-center">
-                  <p className={KICKER}>NEW MAP · {spec.challengeSize}×{spec.challengeSize}{game === 'blockstack' ? ` · ${t('bs_twoBoards')}` : ''}</p>
+                  <p className={KICKER}>NEW MAP · {sizeLabel(game, spec.challengeSize)}{game === 'blockstack' ? ` · ${t('bs_twoBoards')}` : ''}</p>
                   <h2 className="mt-2 text-2xl font-black">{t('newTitle')}</h2>
                   <p className="mt-2 break-keep text-sm leading-6 text-white/60">{t('newDesc', { game: name })}</p>
                   <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('fairNote')}</p>
@@ -525,9 +528,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
             <>
               <div className="mb-3 flex items-end justify-between gap-3 px-1">
                 <div>
-                  <p className={KICKER}>{mode === 'practice' ? t('practiceKicker') : mode === 'beat' ? t('beatKicker', { name: run?.holder ?? '' }) : t('newKicker')} · {board?.size}×{board?.size}</p>
+                  <p className={KICKER}>{mode === 'practice' ? t('practiceKicker') : mode === 'beat' ? t('beatKicker', { name: run?.holder ?? '' }) : t('newKicker')} · {sizeLabel(game, board?.size)}</p>
                   {mode === 'practice' && phase === 'play' && (
-                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{s}×{s}</button>)}</div>
+                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{sizeLabel(game, s)}</button>)}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -573,7 +576,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   {xmas.on && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="xmas-cheer">{tx('clearCheer')}</p>}
                   {mode === 'practice' ? (phase === 'solved' ? <>
                     <p className="flex items-center justify-center gap-2 text-2xl font-black"><Check size={24} className="text-[#7ee2ae]" />{t('solvedTitle', { time: formatClock(endMs) })}</p>
-                    <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: `${board?.size}×${board?.size}` })}</p>
+                    <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: sizeLabel(game, board?.size) })}</p>
                   </> : <p className="flex items-center justify-center gap-2 text-lg font-black text-white/80"><Eye size={18} />{t('answerShown')}</p>)
                     : !result ? <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>
                     : result.ok ? <>

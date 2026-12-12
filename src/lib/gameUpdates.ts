@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  hexslither: {
+    name: { ko: '육각 슬리더링크', en: 'Hex Slitherlink' },
+    items: [
+      {
+        date: '12/12', icon: TreePine,
+        ko: { title: '새 논리 퍼즐 육각 슬리더링크 (크리스마스 에디션)', desc: '육각형 칸의 변을 이어 고리 하나를 만들고, 숫자는 그 칸을 두른 선의 개수예요. 고리를 완성하면 전구 줄에 불이 켜져요. 새로운 맵·맵 뺏기 챌린지(⬡6), ⬡4·⬡5·⬡6 연습, 친구 대결, 그림 공략과 풀이 복기까지 열려 있어요.' },
+        en: { title: 'New logic puzzle: Hex Slitherlink (Christmas edition)', desc: 'Join the sides of the hexagons into one loop; each number counts the lines around its cell, and closing the loop lights the fairy lights. New maps and map steals (⬡6), ⬡4 · ⬡5 · ⬡6 practice, friend races, an illustrated guide and a solve replay are all open.' },
+      },
+    ],
+  },
   kenken: {
     name: { ko: '켄켄', en: 'KenKen' },
     items: [

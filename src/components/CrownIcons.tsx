@@ -250,6 +250,19 @@ const LOOKS: Record<GameId, Look> = {
         : <g key={`n${x}${y}`}><circle cx={20 + x * 12} cy={27 + y * 12} r="4.8" fill="#ffffff" stroke="#5a1f7a" strokeWidth=".9" />{T(20 + x * 12, 29.8 + y * 12, v, 7.4, '#241a2c')}</g>)))}</>;
     },
   },
+  // 육각 슬리더링크: the stone carries a little honeycomb with a loop round three cells, a garland bulb on each side.
+  hexslither: {
+    body: ['#e9f7ff', '#9ad8ff', '#1d4f91'], metal: 'platinum', gem: '#e23c52', glow: '#9ad8ff',
+    pat: () => {
+      const r = 10.5, s = Math.sqrt(3) * r, cx = 50, cy = 57;
+      const at = [[0, 0], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]].map(([q, rr]) => [cx + s * (q + rr / 2), cy + 1.5 * r * rr]);
+      const hex = ([x, y]: number[]) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${(x + Math.sin(a) * r).toFixed(2)} ${(y - Math.cos(a) * r).toFixed(2)}`; }).join('') + 'Z';
+      const side = (i: number, k: number) => { const [x, y] = at[i], a = (Math.PI / 3) * k, b = (Math.PI / 3) * (k + 1); return [x + Math.sin(a) * r, y - Math.cos(a) * r, x + Math.sin(b) * r, y - Math.cos(b) * r]; };
+      const loop: [number, number][] = [[0, 0], [0, 3], [0, 4], [0, 5], [2, 0], [2, 1], [2, 2], [2, 5], [3, 1], [3, 2], [3, 3], [3, 4]];
+      const bulbs = ['#e23c52', '#ffc23d', '#2f9e5f', '#ff86c8'];
+      return <>{at.map((p, i) => <path key={`h${i}`} d={hex(p)} fill={i === 0 || i === 2 || i === 3 ? '#ffffff' : 'none'} fillOpacity=".55" stroke="#1d4f91" strokeOpacity=".3" strokeWidth=".8" />)}{loop.map(([i, k], j) => { const [x1, y1, x2, y2] = side(i, k); return <g key={`l${j}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1e6b47" strokeWidth="2.4" strokeLinecap="round" /><circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="1.9" fill={bulbs[j % 4]} stroke="#ffffff" strokeWidth=".6" /></g>; })}{T(at[0][0], at[0][1] + 3.2, '4', 9, '#d7263d')}{T(at[1][0], at[1][1] + 3.2, '2', 9, '#d7263d')}{T(at[5][0], at[5][1] + 3.2, '1', 9, '#d7263d')}</>;
+    },
+  },
   // 켄켄: the stone is the solved 4×4 board: cage walls, targets in the corners, a white number stone in every cell.
   kenken: {
     body: ['#fffbd6', '#f2e14a', '#6b5c00'], metal: 'gold', gem: '#ffffff', glow: '#f2e14a',
