@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '육각 슬리더링크', en: 'Hex Slitherlink' },
     items: [
       {
+        date: '12/12', icon: PenLine,
+        ko: { title: '펜 · 지우개 · 마커 ✕ 도구가 생겼어요', desc: '슬리더링크처럼 도구를 골라 그려요. 펜은 탭하면 선, 한 번 더 탭하면 지우기(끌어서 한 번에 긋기), 마커는 ✕, 지우개는 한 변씩 지워요. 전체 지우기는 두 번 눌러 확인해요.' },
+        en: { title: 'Pen, eraser and ✕ marker tools', desc: 'Pick a tool as in Slitherlink: the pen draws a line with a tap and clears it with another (or drag to draw), the marker sets ✕ and the eraser clears one side. Clear all asks for a second tap.' },
+      },
+      {
         date: '12/12', icon: TreePine,
         ko: { title: '새 논리 퍼즐 육각 슬리더링크 (크리스마스 에디션)', desc: '육각형 칸의 변을 이어 고리 하나를 만들고, 숫자는 그 칸을 두른 선의 개수예요. 고리를 완성하면 전구 줄에 불이 켜져요. 새로운 맵·맵 뺏기 챌린지(⬡6), ⬡4·⬡5·⬡6 연습, 친구 대결, 그림 공략과 풀이 복기까지 열려 있어요.' },
         en: { title: 'New logic puzzle: Hex Slitherlink (Christmas edition)', desc: 'Join the sides of the hexagons into one loop; each number counts the lines around its cell, and closing the loop lights the fairy lights. New maps and map steals (⬡6), ⬡4 · ⬡5 · ⬡6 practice, friend races, an illustrated guide and a solve replay are all open.' },

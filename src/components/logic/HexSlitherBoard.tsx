@@ -21,6 +21,8 @@ const SOLUTION = '#f2b630';
 const WRONG = '#e5484d';
 
 type Point = { x: number; y: number };
+/** 펜 · 지우개 · 마커, as in 슬리더링크. */
+export type HexTool = 'pen' | 'eraser' | 'marker';
 
 /** A small six-armed snowflake (Christmas corners). */
 function Snowflake({ x, y, r }: { x: number; y: number; r: number }) {
@@ -34,14 +36,16 @@ function Snowflake({ x, y, r }: { x: number; y: number; r: number }) {
 }
 
 /**
- * The 육각 슬리더링크 board: a hexagon of hexagons with dots on the corners. Tap a side to cycle line → ✕ → empty, or drag
- * from corner to corner to draw (a drag that starts on a line erases). Corners with three lines and clues with too
- * many lines turn red; a clue whose count is met fades (Christmas: a little gold star).
+ * The 육각 슬리더링크 board: a hexagon of hexagons with dots on the corners. The tools work like 슬리더링크's: with the pen a
+ * tap toggles empty ↔ line (a ✕ is cleared) and a drag from corner to corner draws a line over every empty side it
+ * passes (started on a line, it erases lines); the eraser clears a side, and only the marker toggles ✕.
+ * Corners with three lines and clues with too many lines turn red; a clue whose count is met fades (Christmas: a
+ * little gold star).
  * `festive` = the Christmas look (looks only), `motion` lets its lights move. `onMarks` gets [side, value] pairs with a
  * gesture id (one undo step per tap or drag).
  */
-export default function HexSlitherBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false }: {
-  board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
+export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false }: {
+  board: Board; marks: number[]; tool?: HexTool; onMarks?: (changes: [number, number][], gesture: number) => void;
   readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean;
 }) {
   const g = geometry(board.size);
@@ -101,7 +105,7 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
   };
   const onMove = (e: React.PointerEvent) => {
     const d = press.current;
-    if (!d || readOnly) return;
+    if (!d || readOnly || tool !== 'pen') return;
     const v = nearVert(toBoard(e), 0.34);
     if (v < 0 || v === d.vert) return;
     if (d.vert < 0) { d.vert = v; return; }
@@ -111,7 +115,8 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
     d.seen.add(edge);
     if (d.value === null) d.value = live.current[edge] === 1 ? 0 : 1;
     d.moved = true;
-    if (live.current[edge] !== d.value) { playLogicTok(d.value ? 0 : 1, !d.value); onMarks?.([[edge, d.value]], d.gesture); }
+    // drawing fills empty sides only (a ✕ stays), erasing takes away lines only
+    if (live.current[edge] === (d.value ? 0 : 1)) { playLogicTok(d.value ? 0 : 1, !d.value); onMarks?.([[edge, d.value]], d.gesture); }
   };
   const onUp = (e: React.PointerEvent) => {
     const d = press.current;
@@ -121,7 +126,9 @@ export default function HexSlitherBoard({ board, marks, onMarks, readOnly = fals
     if (Math.hypot(q.x - d.start.x, q.y - d.start.y) > 0.45) return;
     const edge = nearEdge(d.start);
     if (edge < 0) return;
-    const now = live.current[edge], next = now === 0 ? 1 : now === 1 ? 2 : 0;
+    const now = live.current[edge];
+    const next = tool === 'eraser' ? 0 : tool === 'marker' ? (now === 2 ? 0 : 2) : now === 0 ? 1 : 0;
+    if (next === now) return;
     playLogicTok(next === 1 ? 0 : 1, next === 0);
     onMarks?.([[edge, next]], d.gesture);
   };

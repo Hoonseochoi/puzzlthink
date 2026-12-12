@@ -1216,7 +1216,7 @@ const HEX_KO: GuideCopy = {
   ],
   tipsTitle: '빠르게 푸는 꿀팁',
   tips: [
-    '변을 누르면 선 → ✕ → 빈칸 순서로 바뀌어요. 점에서 점으로 끌면 한 번에 여러 변을 그어요(선 위에서 시작하면 지워요).',
+    '펜으로 변을 탭하면 선, 한 번 더 탭하면 지워져요. 점에서 점으로 끌면 한 번에 여러 변을 그어요(선 위에서 시작하면 지워요). ✕는 마커로, 지우개로는 한 변씩 지워요.',
     '선이 셋 모인 점은 빨갛게, 선이 숫자보다 많은 칸은 빨간 점선으로 알려 줘요. 숫자를 맞춘 칸은 옅어지고, 크리스마스 에디션에서는 금별이 붙어요.',
     '크리스마스 에디션에서는 그은 선이 전구 줄이 돼요. 고리를 완성하면 전구가 차례로 켜지고 맨 위에 별이 떠요.',
     '0부터 ✕를 치고, 가장자리 칸에서 안팎을 정해 안쪽으로 들어오세요. 막히면 하나의 고리 규칙을 떠올려요.',
@@ -1275,7 +1275,7 @@ const HEX_EN: GuideCopy = {
   ],
   tipsTitle: 'Tips for speed',
   tips: [
-    'Tap a side to cycle line → ✕ → empty. Drag from dot to dot to draw several sides at once (start on a line to erase).',
+    'With the pen, tap a side for a line and tap again to clear it. Drag from dot to dot to draw several sides at once (start on a line to erase). ✕ comes from the marker; the eraser clears one side.',
     'A dot with three lines turns red, and a cell with too many lines gets a red dashed ring. A met number fades (a little gold star in the Christmas edition).',
     'In the Christmas edition your lines become a string of fairy lights. Close the loop and they light up one by one, with a star on top.',
     'Cross the 0s first, then settle edge cells inside or outside and work inwards. When stuck, think of the one-loop rule.',

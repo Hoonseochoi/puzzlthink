@@ -7793,7 +7793,12 @@
     "help_colorlink": "Drag from a stone, cell to cell, to draw its colour (starting on a line erases). Tap between two cells: line → ✕ → empty. Covered cells get a light tint.",
     "help_onestroke": "Drag from cell to cell to draw (starting on a line erases). Tap between two cells: line → ✕ → empty. Only the run unbroken from 1 is drawn bright.",
     "help_binairo": "Tap a cell: black → white → empty. Stones with a blue dot were there from the start. A worried stone is part of three in a row or an over-full line.",
-    "help_hexslither": "Tap a side: line → ✕ → empty. Drag from dot to dot to draw several sides (start on a line to erase). A dot with three lines turns red; a number with too many lines gets a red dashed ring.",
+    "toolPen": "Pen",
+    "toolEraser": "Eraser",
+    "toolMarker": "Marker ✕",
+    "help_hexslither_pen": "Tap a side to draw a line; tap again to clear it. Drag from dot to dot to draw in one stroke (start on a line to erase). ✕ only comes from the marker. A dot with three lines turns red; a number with too many lines gets a red dashed ring.",
+    "help_hexslither_eraser": "Tap a line or ✕ to erase it.",
+    "help_hexslither_marker": "Tap a side to mark ✕ where the loop does not go; tap again to clear it.",
     "help_kenken": "Tap a cell, then a number on the pad (or your keyboard). Arrows move, Backspace clears, notes (M) keep candidates. A cage that makes its target smiles in lemon; a wrong cage or a repeat in a line frowns.",
     "help_hitori": "Tap a cell: stone (cover) → ring (keep) → empty. Drag to paint the same mark across cells. An orchid bar marks a number that still repeats in a line; a frowning stone touches another stone or cuts the board apart.",
     "help_nurikabe": "Tap a cell: stone (sea) → dot (island) → empty. Drag to paint the same mark across cells. A number smiles in green when its island is done, and frowns when the island is too big or joins another number.",
@@ -8144,7 +8149,7 @@
     "specialTitle": "Controls",
     "special": [
       {
-        "title": "Tap and drag",
+        "title": "Pen, eraser and marker",
         "body": "Tap a cell to fill it, tap again to clear. Drag along a row or column to fill a run; a drag that starts on a filled cell erases."
       },
       {
@@ -8236,8 +8241,8 @@
     "specialTitle": "Controls and markers",
     "special": [
       {
-        "title": "Tap and drag",
-        "body": "Tap a side to cycle line → ✕ → empty. Drag from dot to dot to draw every side you pass; start a drag on a line to erase."
+        "title": "Pen, eraser and marker",
+        "body": "Pick the pen, eraser or ✕ marker. With the pen, tap a side for a line and tap again to clear it; drag from dot to dot to draw every side you pass (start on a line to erase). ✕ comes from the marker, and Clear all asks for a second tap."
       },
       {
         "title": "Mistake markers",

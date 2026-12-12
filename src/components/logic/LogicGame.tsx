@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, Pause, Play, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
+import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, Pause, PenLine, Play, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -27,7 +27,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
-import HexSlitherBoard from './HexSlitherBoard';
+import HexSlitherBoard, { type HexTool } from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
@@ -44,6 +44,9 @@ import type { Replay } from '@/lib/logicReplay';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
+
+/** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
+const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Phase = 'lobby' | 'starting' | 'play' | 'solved' | 'gaveUp' | 'failed';
@@ -86,6 +89,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const minSec = (ms: number) => { const s = Math.floor(ms / 1000); return t('minSec', { m: Math.floor(s / 60), s: s % 60 }); };
   const [marks, setMarks] = useState<number[]>([]);
   const [tool, setTool] = useState<NonoTool>('fill');
+  const [hexTool, setHexTool] = useState<HexTool>('pen');
   const [phase, setPhase] = useState<Phase>('lobby');
   const [startedAt, setStartedAt] = useState(0);
   const [endMs, setEndMs] = useState(0);
@@ -143,7 +147,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setWork(marks0);
     stepsRef.current = restore ? restore.steps.map(([i, v, t]) => [i, v, t] as LogicStep) : startSteps(b); movesRef.current = []; setUndoCount(0);
     pausesRef.current = []; pausedRef.current = null; setPausedAt(null); setBackNote(false);
-    setTool('fill'); setConfirmClear(false); setResult(null); setError(null);
+    setTool('fill'); setHexTool('pen'); setConfirmClear(false); setResult(null); setError(null);
     const lastT = restore ? restore.steps.reduce((m, [, , t]) => Math.max(m, t), 0) : 0;
     const at = boardNow(); startedRef.current = Math.min(at, asked ?? at) - (restore ? Math.max(restore.elapsed, lastT) : 0); setStartedAt(startedRef.current); setNow(at); setEndMs(0);
     traceRef.current?.stop(); traceRef.current = null;
@@ -399,7 +403,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       : board.kind === 'kenken'
         ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hexslither'
-        ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+        ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
         ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
         : board.kind === 'binairo'
@@ -556,7 +560,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
               {phase === 'play' ? (
                 <div className="mx-auto mt-3 max-w-[560px] space-y-2">
-                  <div className={`grid gap-1.5 ${game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                  <div className={`grid gap-1.5 ${game === 'hexslither' ? 'grid-cols-5' : game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                    {game === 'hexslither' && HEX_TOOLS.map(([id, Icon, key]) => (
+                      <button key={id} type="button" onClick={() => setHexTool(id)} aria-pressed={hexTool === id} data-testid={`hex-tool-${id}`} className={`flex flex-col items-center gap-1 py-2.5 ${seg(hexTool === id)}`}><Icon size={17} />{t(key)}</button>
+                    ))}
                     {isBlock && <>
                       <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><Boxes size={17} />{t('toolStack')}</button>
                       <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><Eraser size={17} />{t('toolErase')}</button>
@@ -569,7 +576,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirmClear ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirmClear ? t('clearConfirm') : t(game === 'magicswap' ? 'magicReset' : 'toolClear')}</button>
                   </div>
                   <button type="button" onClick={giveUp} className={`w-full py-2.5 ${BTN}`}><Flag size={14} />{mode === 'practice' ? t('giveUpPractice') : t('giveUpChallenge')}</button>
-                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' || isBlock ? `_${tool}` : ''}`)}</p>
+                  <p className="break-keep text-center text-[11px] leading-5 text-white/40">{t(`help_${game}${game === 'nonogram' || isBlock ? `_${tool}` : game === 'hexslither' ? `_${hexTool}` : ''}`)}</p>
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">

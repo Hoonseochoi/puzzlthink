@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Boxes, Check, Clock3, Copy, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
+import { Boxes, Check, Clock3, Copy, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
@@ -23,7 +23,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
-import HexSlitherBoard from './HexSlitherBoard';
+import HexSlitherBoard, { type HexTool } from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
@@ -31,6 +31,9 @@ import MagicSwapBoard from './MagicSwapBoard';
 import BlockStackBoard from './BlockStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import LogicRulesTip from './LogicRulesTip';
+
+/** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
+const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
 
 const COLORS = ['#ff4d5e', '#3f8cff', '#3fcf6a', '#ffd23f', '#e45bd6', '#ff8a2b'];
 
@@ -54,6 +57,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const [nick, setNick] = useState('');
   const [copied, setCopied] = useState(false);
   const [tool, setTool] = useState<NonoTool>('fill');
+  const [hexTool, setHexTool] = useState<HexTool>('pen');
   const [confirmClear, setConfirmClear] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
   const [local, setLocal] = useState<Local>({ sid: '', marks: [], moves: [] });
@@ -67,7 +71,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   // A new game: start from an empty board.
   if (state && board && local.sid !== state.sid) {
     const fresh = { sid: state.sid, marks: emptyMarks(board), moves: [] };
-    setLocal(fresh); setShowAnswer(false); setTool('fill');
+    setLocal(fresh); setShowAnswer(false); setTool('fill'); setHexTool('pen');
   }
 
   useEffect(() => {
@@ -170,7 +174,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
               : board.kind === 'kenken'
                 ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'hexslither'
-                ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'starbattle'
                 ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
                 : board.kind === 'binairo'
@@ -184,7 +188,10 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                         : <ColorLinkBoard board={board} festive={xmas.on} motion={xmas.motion} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || (state.phase === 'finished' && winner === mySeat)} />}
           {iPlay ? (
             <div className="mx-auto mt-3 max-w-[560px] space-y-2">
-              <div className={`grid gap-1.5 ${game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
+              <div className={`grid gap-1.5 ${game === 'hexslither' ? 'grid-cols-5' : game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>
+                {game === 'hexslither' && HEX_TOOLS.map(([id, Icon, key]) => (
+                  <button key={id} type="button" onClick={() => setHexTool(id)} aria-pressed={hexTool === id} data-testid={`hex-tool-${id}`} className={`flex flex-col items-center gap-1 py-2.5 ${seg(hexTool === id)}`}><Icon size={17} />{tl(key)}</button>
+                ))}
                 {isBlock && <>
                   <button type="button" onClick={() => setTool('fill')} aria-pressed={tool === 'fill'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'fill')}`}><Boxes size={17} />{tl('toolStack')}</button>
                   <button type="button" onClick={() => setTool('cross')} aria-pressed={tool === 'cross'} className={`flex flex-col items-center gap-1 py-2.5 ${seg(tool === 'cross')}`}><Eraser size={17} />{tl('toolErase')}</button>
@@ -197,7 +204,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                 <button type="button" onClick={clearAll} className={`flex flex-col items-center gap-1 py-2.5 ${confirmClear ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : seg(false)}`}><Trash2 size={17} />{confirmClear ? tl('clearConfirm') : tl(game === 'magicswap' ? 'magicReset' : 'toolClear')}</button>
               </div>
               <button type="button" onClick={() => window.confirm(t('giveUpConfirm')) && dispatch({ t: 'giveUp' })} className={`w-full py-2.5 ${BTN}`}><Flag size={14} />{tl('giveUpChallenge')}</button>
-              <p className="break-keep text-center text-[11px] leading-5 text-white/40">{tl(`help_${game}${game === 'nonogram' || isBlock ? `_${tool}` : ''}`)}</p>
+              <p className="break-keep text-center text-[11px] leading-5 text-white/40">{tl(`help_${game}${game === 'nonogram' || isBlock ? `_${tool}` : game === 'hexslither' ? `_${hexTool}` : ''}`)}</p>
             </div>
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
