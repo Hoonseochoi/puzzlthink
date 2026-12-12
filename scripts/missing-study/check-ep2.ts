@@ -9,7 +9,7 @@ import { countSolutions as blockCount, isSolved as blockSolved } from '../../src
 import { allHaps } from '../../src/lib/gyulhap';
 import { oneLieSolutions, unpack } from '../../src/lib/propositionGo';
 import { EPISODE2 } from '../../src/lib/missingStudy/episode2';
-import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, KNIFE_SLOTS, KNIVES, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
+import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, CAMERA2, KNIFE_SLOTS, KNIVES, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK, sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { trails, trailCode } from '../../src/lib/missingStudy/trail';
 import { countSolutions as strokeCount, isSolved as strokeSolved } from '../../src/lib/onestroke';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved } from '../../src/lib/hitori';
@@ -97,6 +97,16 @@ const list = (ids: string[]) => (ids.length ? ` (${ids.join(', ')})` : '');
   const want = KNIFE_SLOTS.map((sl) => KNIVES.find((k) => same(k, sl))?.id ?? 'empty').join(' ');
   ok(KNIVES.every((k) => KNIFE_SLOTS.filter((sl) => same(k, sl)).length === 1), '칼꽂이: every knife fits exactly one slot');
   ok(answers['look-knife-block']?.[0] === want, '칼꽂이: the stored code is each knife in its slot, the rest empty');
+  // camera locks: a board each; the code is `need` different spots of the picture, sorted (as the lock sends them)
+  for (const l of EPISODE2.locks.filter((x) => x.kind === 'camera')) {
+    const b = CAMERA2[l.id], code = answers[l.id]?.[0] ?? '';
+    ok(!!b, `${l.id}: the camera lock has its picture and spots`);
+    if (!b) continue;
+    const ids = code.split(' ');
+    ok(ids.length === b.need && new Set(ids).size === b.need && ids.every((id) => b.spots.some((s) => s.id === id)) && ids.join(' ') === [...ids].sort().join(' '),
+      `${l.id}: the stored code is ${b.need} different spots, sorted`);
+    ok(fs.existsSync(`public/puzzle-mansion/ev/${b.pic}.webp`), `${l.id}: its picture is in public/puzzle-mansion/ev`);
+  }
 }
 
 // 1b. Act 3's boards (their data rides in the reveals)

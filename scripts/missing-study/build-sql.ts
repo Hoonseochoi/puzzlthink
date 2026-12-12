@@ -21,7 +21,7 @@ const arr = (a: string[]) => `array[${a.map(q).join(', ')}]::text[]`;
 // phone box's owners and the 시간 보정 slider are words, and a place to look is 'look' (no code). The browser's kind only
 // picks the UI.
 // 1막's logic boards send their filled board as 0/1 (like 스타배틀), the knife block its slots as words.
-const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' ? 'word' : k);
+const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' || k === 'camera' ? 'word' : k);
 const answers = SECRET.answers as Record<string, string[]>;
 const reveals = SECRET.reveals as Record<string, unknown>;
 const hints = SECRET.hints as Record<string, [string, string, string] | undefined>;

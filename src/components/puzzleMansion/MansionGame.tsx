@@ -36,8 +36,9 @@ import { RelationMap } from './RelationMap';
 import { FloorPlan, type RoomState } from './FloorPlan';
 import { ObjectArt } from './ObjectArt';
 import { BellsLock, BlocksLock, CipherLock, GyulhapLock, HiddenWordLock, MagicLock, OwnersLock, PatternLock, PropMapLock, RubbingPad, SafeLock, SpotDiffLock, StarPicture, TimeFix, pencilOf } from './Locks2';
-import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
+import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, CAMERA2, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
 import { KnifeSlotsLock, LogicLock } from './LogicLock';
+import { CameraLock } from './CameraLock';
 
 const INK = '#15110d', GOLD = '#d4b06a';
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -544,6 +545,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
           if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
           if (spec.kind === 'logic') { const board = LOGIC2[id]; return board ? <LogicLock key={`logic:${id}`} spec={spec} board={board} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet; }
           if (spec.kind === 'slots') return <KnifeSlotsLock spec={spec} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'camera' && CAMERA2[id]) return <CameraLock spec={spec} board={CAMERA2[id]} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
           if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
           return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
   };

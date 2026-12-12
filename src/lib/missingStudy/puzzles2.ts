@@ -91,3 +91,19 @@ export const KNIVES: (KnifeShape & { id: string; label: string })[] = [
   { id: 'bread', label: '빵칼', len: 0.86, width: 0.1, edge: 'serrated' },
   { id: 'veg', label: '채소칼', len: 0.6, width: 0.2, edge: 'flat' },
 ];
+
+/** A picture to take photos of (public/puzzle-mansion/ev/<pic>.webp): its spots (x, y and reach r in % of the width,
+ *  measured on the 800×600 file) and how many photos go. Which spots are wanted is on the server. */
+export type CameraBoard = { pic: string; need: number; spots: { id: string; label: string; x: number; y: number; r: number }[] };
+export const CAMERA2: Record<string, CameraBoard> = {
+  // 회장 침실 · 이형사에게 보낼 사진 (photo-bed.webp, 12/12)
+  'send-photo': { pic: 'photo-bed', need: 3, spots: [
+    { id: 'handle', label: '칼 손잡이', x: 62, y: 37, r: 4.5 },
+    { id: 'chest', label: '가슴', x: 57, y: 50, r: 6 },
+    { id: 'face', label: '얼굴', x: 55, y: 27, r: 5.5 },
+    { id: 'sheet', label: '이불과 시트', x: 50, y: 71, r: 11 },
+    { id: 'glass', label: '협탁의 물컵', x: 93, y: 36, r: 5 },
+    { id: 'window', label: '창문', x: 7, y: 17, r: 7 },
+    { id: 'slippers', label: '슬리퍼', x: 95, y: 82, r: 6 },
+  ] },
+};
