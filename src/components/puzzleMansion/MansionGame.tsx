@@ -17,7 +17,7 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { EPISODE2, LOCK2, ROOM2 } from '@/lib/missingStudy/episode2';
-import { type MsResult, clock, msCombine, msEvent, msPresent, msReport2 } from '@/lib/missingStudy/client';
+import { type MsResult, clock, msCombine, msEvent, msPicks, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, isMuted, play, setMuted } from '@/lib/missingStudy/sfx';
 import { type LockFeedback } from '../missingStudy/Locks';
@@ -108,6 +108,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
     window.setTimeout(() => setExitAsk((v) => (v === 'closing' ? null : v)), 170);
   }, []);
   const [report, setReport] = useState(false);
+  // the 신고 screen's candidates per field (ms_picks), fetched each time it opens
+  const [reportPicks, setReportPicks] = useState<Record<string, string[]> | null>(null);
   const [reportBusy, setReportBusy] = useState(false);
   const [ending, setEnding] = useState<'play' | 'explain' | 'result' | null>(null);
   const [shownWatch, setShownWatch] = useState<string | null>(null);
@@ -353,7 +355,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   };
   // the 신고 waits until the evidence has pointed at someone; the server says when (report_open, EP.2's judge)
   const reportOpen = !st || st.report_open !== false;
-  const openReport = () => { play('tap'); if (reportOpen) { setReport(true); return; } toast(REPORT_SHUT); };
+  const openReport = () => {
+    play('tap');
+    if (!reportOpen) { toast(REPORT_SHUT); return; }
+    setReport(true);
+    if (st) void msPicks(st.run).then(({ data }) => setReportPicks(data?.ok && data.picks ? (data.picks as Record<string, string[]>) : null));
+  };
   const wasOpen = useRef(reportOpen);
   useEffect(() => {
     if (st && !st.finished && !wasOpen.current && reportOpen) toast('신고가 열렸다. 신고하면 사건이 끝난다.');
@@ -692,7 +699,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
         onCard={(c) => { setAwayCut(null); openCard(c); }} onClose={() => setAwayCut(null)} />}
       {awayBack && awayNow && <AwayReturn ev={awayNow.back} late={!awaySave?.ok} onDone={comeBack} />}
       {thought && !talk && <ThoughtNudge text={thought.text} who={thought.who} onTalk={() => openTalk(thought.who)} onClose={() => setThought(null)} />}
-      {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} />}
+      {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} picks={reportPicks} />}
       {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding(result.script?.explain?.length ? 'explain' : 'result')} />}
       {endingNow === 'explain' && result?.script?.explain && <ExplainViewer pages={result.script.explain} onDone={() => setEnding('result')} />}
       {endingNow === 'result' && result && <ResultView result={result} onExplain={result.script?.explain?.length ? () => setEnding('explain') : undefined} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={leave} />}

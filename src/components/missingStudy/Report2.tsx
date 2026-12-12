@@ -11,14 +11,18 @@ import { Portrait } from './Cast';
 
 export type Draft2 = { answers: Record<string, string>; evidence: Record<string, string[]> };
 
-export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack, busy, onHint }: {
+export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack, busy, onHint, picks }: {
   fields: ReportField2[]; cards: Clue[]; draft: Draft2; setDraft: (d: Draft2) => void;
   onSubmit: () => void; onBack: () => void; busy: boolean; onHint: () => void;
+  /** Per field, the held cards it offers (ms_picks: its evidence and some wrong ones). Owner 12/12: every held card
+   *  was too many to choose from; the rest stay behind 「다른 카드도 보기」. Null: every card, as before. */
+  picks?: Record<string, string[]> | null;
 }) {
   const [step, setStep] = useState(0);
   // a bonus question that would give a turn away waits until its card is held
   const fields = all.filter((x) => !x.after || cards.some((c) => c.id === x.after));
   const [picking, setPicking] = useState<number | null>(null);
+  const [allCards, setAllCards] = useState(false);
   const f = fields[step] as ReportField2 | undefined;
   const confirm = step >= fields.length;
   const ev = (id: string) => draft.evidence[id] ?? [];
@@ -29,6 +33,8 @@ export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack,
     setDraft({ ...draft, evidence: { ...draft.evidence, [id]: list.filter(Boolean) } });
   };
   const usable = cards.filter((c) => !c.side);
+  const pickIds = f && picks ? picks[f.id] : undefined;
+  const short = pickIds?.length ? usable.filter((c) => pickIds.includes(c.id)) : null;
   const title = (id: string) => usable.find((c) => c.id === id)?.title ?? id;
   const required = fields.filter((x) => !x.bonus);
   const ready = required.every((x) => draft.answers[x.id]);
@@ -55,7 +61,7 @@ export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack,
           <p className="mt-5 text-[12px] font-black text-white/60">증거 {f.slots}장{f.need ? ` · ${f.need}` : ''}</p>
           <div className="mt-2 grid gap-2">{Array.from({ length: f.slots }, (_, i) => {
             const id = ev(f.id)[i];
-            return <button key={i} type="button" onClick={() => { play('tap'); setPicking(i); }} className={`flex items-center justify-between rounded-xl border-2 border-dashed px-3 py-3 text-left text-[13px] font-black ${id ? 'border-[#d4b06a] text-white' : 'border-white/15 text-white/40'}`}>
+            return <button key={i} type="button" onClick={() => { play('tap'); setAllCards(false); setPicking(i); }} className={`flex items-center justify-between rounded-xl border-2 border-dashed px-3 py-3 text-left text-[13px] font-black ${id ? 'border-[#d4b06a] text-white' : 'border-white/15 text-white/40'}`}>
               <span className="truncate">{id ? title(id) : `증거 카드 ${i + 1} 고르기`}</span>{id && <span onClick={(e) => { e.stopPropagation(); setEv(f.id, i, null); }} className="ml-2 rounded-full bg-white/10 p-1"><X size={12} /></span>}
             </button>;
           })}</div>
@@ -79,12 +85,14 @@ export function Report2({ fields: all, cards, draft, setDraft, onSubmit, onBack,
       {picking !== null && f && <div className="fixed inset-0 z-[95] flex items-end justify-center bg-black/70" onClick={() => setPicking(null)}>
         <div className="ms-sheet max-h-[78dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[26px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)]" onClick={(e) => e.stopPropagation()}>
           <p className="text-[15px] font-black">{f.label} · 증거 {picking + 1}</p>
-          <div className="mt-3 grid gap-1.5">{usable.map((c) => (
+          {short && <p className="mt-1 text-[11.5px] font-bold text-white/50">이 질문의 후보 {short.length}장 · 이 중에 증거가 있다</p>}
+          <div className="mt-3 grid gap-1.5">{(short && !allCards ? short : usable).map((c) => (
             <button key={c.id} type="button" onClick={() => { setEv(f.id, picking, c.id); setPicking(null); play('flip'); }} className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-left ring-1 ${ev(f.id).includes(c.id) ? 'bg-[#d4b06a]/20 ring-[#d4b06a]/50' : 'bg-white/[.05] ring-white/10'}`}>
               <span className="min-w-0"><span className="block truncate text-[13.5px] font-black">{c.title}</span><span className="block truncate text-[11.5px] font-bold text-white/50">{c.summary}</span></span>
               {c.kind === 'deduction' && <span className="ml-2 shrink-0 rounded-full bg-[#b8292c] px-2 py-0.5 text-[10px] font-black">추리</span>}
             </button>))}
           </div>
+          {short && <button type="button" onClick={() => { play('tap'); setAllCards((v) => !v); }} className="mt-3 w-full rounded-xl py-2 text-[12px] font-black text-white/55 ring-1 ring-white/10">{allCards ? '후보만 보기' : `다른 카드도 보기 (${usable.length}장)`}</button>}
         </div>
       </div>}
     </div>

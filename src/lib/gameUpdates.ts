@@ -1,4 +1,4 @@
-import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, type LucideIcon } from 'lucide-react';
+import { BellRing, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -143,6 +143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/12', icon: Gavel,
+        ko: { title: '신고 증거는 후보 10장 중에서 골라요', desc: '신고 화면에서 증거를 고를 때 가진 카드 전부 대신, 그 질문의 후보 10장만 먼저 보여요. 다른 카드는 「다른 카드도 보기」로 열 수 있어요.' },
+        en: { title: 'Report evidence: pick from ten candidates', desc: 'When choosing evidence in the report, you first see that question\'s ten candidates instead of every card. The rest are behind "show other cards".' },
+      },
       {
         date: '12/12', icon: MapIcon,
         ko: { title: '저택 평면도 카드에 진짜 평면도가 나와요', desc: '평면도 카드에 엉뚱한 동네 지도가 나오던 오류를 고쳤어요. 이제 1층과 2층이 그려진 저택 평면도가 보여요.' },
