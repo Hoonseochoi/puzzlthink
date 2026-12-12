@@ -11,7 +11,7 @@ import InviteCode from '@/components/ui/InviteCode';
 import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, playerRow, seg } from '@/components/ui/gameUi';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useLogicRoom } from '@/hooks/useLogicRoom';
-import { type LogicGameId, LOGIC, emptyMarks, encodeMarks, formatClock, progressOf, solved } from '@/lib/logicPuzzles';
+import { type LogicGameId, LOGIC, emptyMarks, encodeMarks, formatClock, progressOf, sizeLabel, solved } from '@/lib/logicPuzzles';
 import { maxPlayers, roomBoard } from '@/lib/logicRoom';
 import { reportGame } from '@/lib/stats';
 import XmasToggle from '@/components/xmas/XmasToggle';
@@ -23,6 +23,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
+import HexSlitherBoard from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
 import ColorLinkBoard from './ColorLinkBoard';
@@ -146,7 +147,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
     <main className={MAIN}>
       <section className={STAGE}>
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
-          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : `${state.size}×${state.size}`}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
+          <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : sizeLabel(game, state.size)}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
           {playing && <div className="flex items-center gap-1.5"><LogicRulesTip game={game} running /><p className="flex items-center gap-1 font-mono text-sm font-bold text-white/70"><Clock3 size={14} />{formatClock(elapsed)}</p></div>}
           {state.phase === 'finished' && winner !== null && state.solvedMs[winner] !== null && <p className="font-mono text-sm font-black text-(--accent)">{formatClock(state.solvedMs[winner]!)}</p>}
         </div>
@@ -168,6 +169,8 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                 ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'kenken'
                 ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+              : board.kind === 'hexslither'
+                ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'starbattle'
                 ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
                 : board.kind === 'binairo'
@@ -223,7 +226,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
         </section>
         {me?.isHost && state.phase !== 'playing' && <section className={PANEL}>
           <p className={PANEL_TITLE}>{t('boardSize')}</p>
-          <div className="mt-3 grid grid-cols-3 gap-1.5">{spec.roomSizes.map((s) => <button key={s} onClick={() => dispatch({ t: 'config', size: s })} className={`py-2 ${seg(state.size === s)}`}>{s}×{s}</button>)}</div>
+          <div className="mt-3 grid grid-cols-3 gap-1.5">{spec.roomSizes.map((s) => <button key={s} onClick={() => dispatch({ t: 'config', size: s })} className={`py-2 ${seg(state.size === s)}`}>{sizeLabel(game, s)}</button>)}</div>
         </section>}
         <section data-focus-hide className={NOTE}>
           <p className={PANEL_TITLE}>{t('rulesTitle')}</p>

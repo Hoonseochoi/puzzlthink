@@ -1,6 +1,6 @@
 // Builds the logic-puzzle challenge pool: seeds with their one answer, as SQL for the logic_pool table.
 // Usage: node scripts/logic-pool.ts batch=4 binairo=3000 onestroke=3000 colorlink=3000 > pool.sql
-//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap, blockstack, blockglass, nurikabe, hitori, kenken (a new batch number = new seeds)
+//        games: masyu, nonogram, starbattle, binairo, onestroke, colorlink, magicswap, blockstack, blockglass, nurikabe, hitori, kenken, hexslither (a new batch number = new seeds)
 //        then apply pool.sql to the database (rows already there are kept: on conflict do nothing).
 // The old positional form still works: [masyu] [nonogram] [batch] [starbattle].
 // Uses the same engines the browser uses, so a seed builds the same board on both sides.
@@ -10,13 +10,14 @@ import * as starbattle from '../src/lib/starbattle.ts';
 import * as nurikabe from '../src/lib/nurikabe.ts';
 import * as hitori from '../src/lib/hitori.ts';
 import * as kenken from '../src/lib/kenken.ts';
+import * as hexslither from '../src/lib/hex-slitherlink.ts';
 import * as binairo from '../src/lib/binairo.ts';
 import * as onestroke from '../src/lib/onestroke.ts';
 import * as colorlink from '../src/lib/colorlink.ts';
 import * as magicswap from '../src/lib/magicswap.ts';
 import * as blockstack from '../src/lib/blockstack.ts';
 
-type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori' | 'kenken';
+type Game = 'masyu' | 'nonogram' | 'starbattle' | 'binairo' | 'onestroke' | 'colorlink' | 'magicswap' | 'blockstack' | 'blockglass' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither';
 const args = process.argv.slice(2);
 const counts: Partial<Record<Game, number>> = {};
 let batch = 1;
@@ -53,6 +54,7 @@ const BUILD: Record<Game, { size: number; answer: (seed: number) => string }> = 
   nurikabe: { size: nurikabe.NURI_CHALLENGE_SIZE, answer: (seed) => nurikabe.encodeCells(nurikabe.generate(nurikabe.NURI_CHALLENGE_SIZE, seed).answer) },
   hitori: { size: hitori.HITORI_CHALLENGE_SIZE, answer: (seed) => hitori.encodeCells(hitori.generate(hitori.HITORI_CHALLENGE_SIZE, seed).answer) },
   kenken: { size: kenken.KENKEN_CHALLENGE_SIZE, answer: (seed) => kenken.encodeCells(kenken.generate(kenken.KENKEN_CHALLENGE_SIZE, seed).answer) },
+  hexslither: { size: hexslither.HEX_CHALLENGE_SIZE, answer: (seed) => hexslither.encodeEdges(hexslither.generate(hexslither.HEX_CHALLENGE_SIZE, seed).answer) },
 };
 
 const out: string[] = ['begin;'];

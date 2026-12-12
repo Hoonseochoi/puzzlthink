@@ -124,6 +124,7 @@
     "colorlink": "Color Link",
     "onestroke": "One Stroke",
     "binairo": "Binairo",
+    "hexslither": "Hex Slitherlink",
     "kenken": "KenKen",
     "hitori": "Hitori",
     "nurikabe": "Nurikabe",
@@ -459,10 +460,12 @@
     "onestrokeMeta": "Challenge · steal maps · 2–4 friends",
     "binairoDescription": "Fill the board with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
+    "hexslitherDescription": "Join the sides of a honeycomb of hexagons into one loop; each number counts the lines around its cell. A Christmas edition where closing the loop lights the fairy lights. One answer per board: claim new maps, steal others'.",
     "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic, one answer per board. Claim new maps, steal others'.",
     "hitoriDescription": "Cover repeated numbers with stones until each number is left once per row and column. Stones never touch, and the rest stays in one piece. One answer per board. Claim new maps, steal others'.",
     "nurikabeDescription": "Grow every number into an island of that size; the rest is a sea of stones, all in one piece, never a 2×2 block. One answer per board. Claim new maps, steal others'.",
     "starbattleDescription": "One stone per row, column and region, and no two may touch. A 1–5 minute placement puzzle you can't stop at one. Claim new maps, steal others'.",
+    "hexslitherMeta": "Challenge · steal maps · 2–4 friends",
     "kenkenMeta": "Challenge · steal maps · 2–4 friends",
     "hitoriMeta": "Challenge · steal maps · 2–4 friends",
     "nurikabeMeta": "Challenge · steal maps · 2–4 friends",
@@ -1832,6 +1835,7 @@
     "chColorlink": "Color Link board collection",
     "chOnestroke": "One Stroke board collection",
     "chBinairo": "Binairo board collection",
+    "chHexslither": "Hex Slitherlink board collection",
     "chKenken": "KenKen board collection",
     "chHitori": "Hitori board collection",
     "chNurikabe": "Nurikabe board collection",
@@ -2767,6 +2771,21 @@
         ],
         "origin": "The black-and-white placement puzzle known as Binairo or Takuzu, drawn with PUZZLTHINK's stone characters. Every board is checked to be solvable by logic alone."
       },
+      "hexslither": {
+        "tagline": "Draw along the sides of the hexagons to make one loop that never branches. A number counts how many of its cell's six sides the loop uses. Tap a side or drag from dot to dot to draw, and mark ✕. 3–12 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "players": "1 player or 2–4 friends",
+        "pace": "3–12 min a board",
+        "level": "⬡4 · ⬡5 · ⬡6 (random hex boards with one answer)",
+        "solo": "New map (ranked) · steal a map · practice by size",
+        "friend": "2–4 race on the same board · first to finish wins",
+        "ai": "New map (ranked) · steal a map · practice by size",
+        "rules": [
+          "Draw lines along the sides between dots to make one loop.",
+          "A number counts how many of its hexagon's six sides carry the loop.",
+          "The loop never branches or crosses, and there is only one."
+        ],
+        "origin": "Slitherlink, the square-grid loop puzzle, moved onto a honeycomb by PUZZLTHINK. Every board is checked by computer to have exactly one answer, reachable by logic alone."
+      },
       "kenken": {
         "tagline": "Put 1 to N once in every row and column, and make each cage's target (+ − × ÷) in its corner. Tap a cell, enter a number, keep candidates as notes. 2–10 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "players": "1 player or 2–4 friends",
@@ -3134,6 +3153,7 @@
     "colorlinkPractice": "Practice (5×5 · 6×6 · 7×7)",
     "onestrokePractice": "Practice (5×5 · 6×6 · 7×7)",
     "binairoPractice": "Practice (6×6 · 8×8 · 10×10)",
+    "hexslitherPractice": "Practice (⬡4 · ⬡5 · ⬡6)",
     "kenkenPractice": "Practice (4×4 · 5×5 · 6×6)",
     "hitoriPractice": "Practice (6×6 · 8×8 · 10×10)",
     "nurikabePractice": "Practice (6×6 · 8×8 · 10×10)",
@@ -7773,6 +7793,7 @@
     "help_colorlink": "Drag from a stone, cell to cell, to draw its colour (starting on a line erases). Tap between two cells: line → ✕ → empty. Covered cells get a light tint.",
     "help_onestroke": "Drag from cell to cell to draw (starting on a line erases). Tap between two cells: line → ✕ → empty. Only the run unbroken from 1 is drawn bright.",
     "help_binairo": "Tap a cell: black → white → empty. Stones with a blue dot were there from the start. A worried stone is part of three in a row or an over-full line.",
+    "help_hexslither": "Tap a side: line → ✕ → empty. Drag from dot to dot to draw several sides (start on a line to erase). A dot with three lines turns red; a number with too many lines gets a red dashed ring.",
     "help_kenken": "Tap a cell, then a number on the pad (or your keyboard). Arrows move, Backspace clears, notes (M) keep candidates. A cage that makes its target smiles in lemon; a wrong cage or a repeat in a line frowns.",
     "help_hitori": "Tap a cell: stone (cover) → ring (keep) → empty. Drag to paint the same mark across cells. An orchid bar marks a number that still repeats in a line; a frowning stone touches another stone or cuts the board apart.",
     "help_nurikabe": "Tap a cell: stone (sea) → dot (island) → empty. Drag to paint the same mark across cells. A number smiles in green when its island is done, and frowns when the island is too big or joins another number.",
@@ -7822,6 +7843,13 @@
       "= means same colour, × means different.",
       "Start beside pairs and between stones one cell apart.",
       "One answer only: place what is certain."
+    ],
+    "rules_hexslither": [
+      "Join sides into one loop.",
+      "A number counts the lines around its cell.",
+      "Every dot has 0 or 2 lines.",
+      "Cross a 0's six sides first; past the edge is always outside.",
+      "One answer only: draw what is certain."
     ],
     "rules_kenken": [
       "Each number from 1 to N once per line.",
@@ -8177,6 +8205,98 @@
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
+  },
+  "HexSlitherGuide": {
+    "metaTitle": "Hex Slitherlink Online Free — Christmas Edition Loop Puzzle | Steal-the-Map Ranking",
+    "metaDescription": "Join the sides of hexagons into one loop; each number counts its lines. Random ⬡4 · ⬡5 · ⬡6 boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free.",
+    "keywords": [
+      "hex slitherlink",
+      "hexagonal slitherlink",
+      "slitherlink",
+      "loop puzzle",
+      "hexagon puzzle",
+      "logic puzzle online",
+      "brain game"
+    ],
+    "alternateNames": [
+      "Hex Slitherlink",
+      "Hexagonal Slitherlink",
+      "Slitherlink Hex"
+    ],
+    "eyebrow": "HEX SLITHERLINK GUIDE",
+    "title": "Hex Slitherlink — one loop along the sides",
+    "intro": "Hex slitherlink is a logic puzzle where you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number says how many of its cell's six sides the loop uses. Only three sides meet at a dot, so it thinks differently from square slitherlink. In the Christmas edition your lines become fairy lights that switch on when the loop closes. Every board is checked to have exactly one answer.",
+    "rulesTitle": "Rules",
+    "rules": [
+      "Draw lines along the sides between dots to make one closed loop.",
+      "A number counts how many of its hexagon's six sides the loop uses. A cell without a number can have any count.",
+      "The loop never branches or crosses: every dot has 0 or 2 lines.",
+      "There is only one loop; no separate loops."
+    ],
+    "specialTitle": "Controls and markers",
+    "special": [
+      {
+        "title": "Tap and drag",
+        "body": "Tap a side to cycle line → ✕ → empty. Drag from dot to dot to draw every side you pass; start a drag on a line to erase."
+      },
+      {
+        "title": "Mistake markers",
+        "body": "A dot with three lines turns red, and a cell with more lines than its number gets a red dashed ring. A met number fades (in the Christmas edition it gets a little gold star)."
+      },
+      {
+        "title": "Christmas edition",
+        "body": "Until the year ends the board dresses up: your lines become fairy lights, the frame a candy cane, and closing the loop lights the bulbs one by one with a star on top. The switch at the top turns it off."
+      },
+      {
+        "title": "Claim and steal maps",
+        "body": "Solve a new map and it is yours; solve someone else's faster than they did and you take it. The ranking counts the maps you own."
+      }
+    ],
+    "strategyTitle": "Key strategies",
+    "strategyIntro": "For the full illustrated guide, open the guide page from the \"New here?\" button above.",
+    "strategies": [
+      {
+        "tag": "Basic",
+        "title": "Cross every side of a 0",
+        "body": "Cross a 0's six sides first; the numbers next to it get much easier."
+      },
+      {
+        "tag": "Basic",
+        "title": "Follow the dot",
+        "body": "A dot has three sides. One line and one ✕ make the third a line; two ✕ make it ✕."
+      },
+      {
+        "tag": "Colouring",
+        "title": "Inside and outside",
+        "body": "Sort cells into inside and outside the loop. Same side: ✕ between them; different sides: a line. Past the edge is always outside."
+      },
+      {
+        "tag": "Colouring",
+        "title": "A number counts the other side",
+        "body": "A number is how many neighbours (the outside included) are on the other side from its cell."
+      },
+      {
+        "tag": "Advanced",
+        "title": "One loop",
+        "body": "The inside is one piece and every outside cell reaches the edge. A cell that would cut them gives its side away."
+      }
+    ],
+    "faqTitle": "FAQ",
+    "faq": [
+      {
+        "q": "What is hex slitherlink?",
+        "a": "Slitherlink, the loop puzzle, moved from a square grid to a honeycomb. The rule is the same, but with three sides per dot it needs new techniques."
+      },
+      {
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+      },
+      {
+        "q": "How are challenge records protected?",
+        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+      }
+    ],
+    "disclaimer": "A free web puzzle made by PUZZLTHINK, based on the general rules of slitherlink-style puzzles; not affiliated with any publisher's official games."
   },
   "KenKenGuide": {
     "metaTitle": "KenKen Online Free — Arithmetic Number Puzzle | Steal-the-Map Ranking",

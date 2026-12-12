@@ -9,6 +9,7 @@ import { cubeColor } from '@/lib/blockstackIso';
 import BlockStackPicture from './BlockStackPicture';
 import { NumberStone } from './NuriStone';
 import { cageIndex, cageLabel } from '@/lib/kenken';
+import { geometry as hexGeometry } from '@/lib/hexslither';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -134,6 +135,23 @@ export function KenKenPreview() {
       <g stroke="#d9cd62" strokeWidth={0.06} strokeLinecap="round">{walls.map(([x1, y1, x2, y2], k) => <line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
       {b.cages.map((cage, k) => <text key={`l${k}`} x={(cage.cells[0] % n) + 0.07} y={Math.floor(cage.cells[0] / n) + 0.26} fontSize={0.22} fontWeight={900} fill="#f2e14a" fontFamily="ui-rounded, system-ui, sans-serif">{cageLabel(cage)}</text>)}
       {b.answer.map((v, i) => <NumberStone key={`n${i}`} prefix="kpv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.58} r={0.31} value={v} ring="#f2e14a" ink="#2a2400" mood="happy" />)}
+    </svg>
+  </div>;
+}
+
+/** Home card art: a solved ⬡4 육각 슬리더링크 (Christmas): paper hexes, the loop as a fairy-light garland, red numbers. */
+export function HexSlitherPreview() {
+  const b = buildBoard('hexslither', 4, 20271212);
+  if (b.kind !== 'hexslither') return null;
+  const g = hexGeometry(4), pad = 0.55, bulbs = ['#ff4d5e', '#ffc23d', '#46b4ff', '#ff86c8', '#7be07f'];
+  const hex = (x: number, y: number) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${(x + Math.sin(a)).toFixed(3)} ${(y - Math.cos(a)).toFixed(3)}`; }).join('') + 'Z';
+  const end = (e: number) => [g.verts[g.edges[e].u], g.verts[g.edges[e].v]];
+  return <div className="w-full -rotate-2 rounded-xl bg-gradient-to-br from-[#ff7d8c] via-[#d7263d] to-[#1f6b47] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <svg viewBox={`${g.box.x0 - pad} ${g.box.y0 - pad} ${g.box.x1 - g.box.x0 + pad * 2} ${g.box.y1 - g.box.y0 + pad * 2}`} className="block w-full rounded-[6px] bg-[#0f2a22] sm:rounded-[14px]">
+      {g.cells.map((c, i) => <path key={`c${i}`} d={hex(c.x, c.y)} fill={['#fffaf0', '#eef5f3', '#fdf3e3'][(((c.q - c.r) % 3) + 3) % 3]} stroke="#dbe6dc" strokeWidth={0.05} />)}
+      {b.answer.map((v, e) => { if (!v) return null; const [a, z] = end(e); return <line key={`l${e}`} x1={a.x} y1={a.y} x2={z.x} y2={z.y} stroke="#1e6b47" strokeWidth={0.2} strokeLinecap="round" />; })}
+      {b.answer.map((v, e) => { if (!v) return null; const [a, z] = end(e); return <circle key={`b${e}`} cx={(a.x + z.x) / 2} cy={(a.y + z.y) / 2} r={0.13} fill={bulbs[(e * 3) % 5]} stroke="#ffffff" strokeWidth={0.04} />; })}
+      {b.clues.map((k, i) => (k < 0 ? null : <text key={`n${i}`} x={g.cells[i].x} y={g.cells[i].y + 0.3} textAnchor="middle" fontSize={0.86} fontWeight={900} fill="#d7263d" fontFamily="ui-rounded, system-ui, sans-serif">{k}</text>))}
     </svg>
   </div>;
 }
