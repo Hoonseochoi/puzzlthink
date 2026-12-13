@@ -20,7 +20,8 @@ import OpenResultCelebration from '@/components/OpenResultCelebration';
 import VsIntro from '@/components/match/VsIntro';
 import OpenInvitePopup from '@/components/OpenInvite';
 import NicknamePrompt from '@/components/NicknamePrompt';
-import { AppTesterInstallPopup, AppTesterPopup } from '@/components/AppTesterInvite';
+import { AppTesterPopup } from '@/components/AppTesterInvite';
+import AppLaunchPopup from '@/components/AppLaunchPopup';
 import GlobalFooter from '@/components/GlobalFooter';
 import MobileTabBar from '@/components/MobileTabBar';
 import InstallBanner from '@/components/InstallBanner';
@@ -136,7 +137,8 @@ export default async function LocaleLayout({
           <OpenInvitePopup />
           <NicknamePrompt />
           <AppTesterPopup />
-          <AppTesterInstallPopup />
+          {/* owner 12/13: the app is out on Google Play; the testers' install steps gave way to this pitch for everyone */}
+          <AppLaunchPopup />
           <OnlineCount />
           <LiveIsland />
           <RoomChat />
