@@ -1,16 +1,16 @@
 "use client";
 
-// 퍼즐 크라임 EP.3, the draft (owner only): act 1 on the shared engine. The run lives on the server (useCrimeRun with
+// 퍼즐 크라임 EP.3, the draft (owner only): the acts so far on the shared engine. The run lives on the server (useCrimeRun with
 // 'ep3': ms_start · ms_try · ms_hint · ms_present), the notebook in this browser. The screen is the analyst's desk:
-// the partner's last line, the next thing to do, and one tile per step of act 1 (episode3's locks, in order). Every
-// card, line and board comes with a lock's reveal; the public file knows only the steps. Past act 1 the draft stops on
-// a 「초안: 여기까지」 screen.
+// the partner's last line, the next thing to do, and one tile per step (episode3's locks, in order). Every card, line
+// and board comes with a lock's reveal; the public file knows only the steps (acts 2 and 3 by plain names, which the
+// server's reveals replace). Past the last step the draft stops on a 「초안: 여기까지」 screen.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, ChevronRight, Clock, FlaskConical, Lightbulb, Lock, MessageCircle, RotateCcw, X } from 'lucide-react';
-import type { CharId, Clue, Ep3LockId, Ep3Reveal, Expr, HintTarget, LockId, Reveal } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Ep3LockId, Ep3Reveal, Expr, HintTarget, LockId, LockSpec, Reveal } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
-import { CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3 } from '@/lib/missingStudy/episode3';
+import { ACT_TITLES3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
 import { msPresent } from '@/lib/missingStudy/client';
 import { type LockFeedback, useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -21,7 +21,7 @@ import { ClueTile } from '../missingStudy/ClueCard';
 import { ClueViewer, HintSheet, Magnifiers } from '../missingStudy/Panels';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
-import { BoardLock, ChoiceLock, LookLock, MatchLock } from './Locks3';
+import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
 import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
 
@@ -66,8 +66,13 @@ function Desk({ onExit }: { onExit: () => void }) {
   }, [reveals, st?.statements, st?.deductions]);
   // the boards the next locks need (sent with earlier reveals)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones'>> = { boards: {}, matches: {}, choices: {}, phones: {} };
-    for (const r of Object.values(reveals)) { Object.assign(out.boards, r?.ep3?.boards); Object.assign(out.matches, r?.ep3?.matches); Object.assign(out.choices, r?.ep3?.choices); Object.assign(out.phones, r?.ep3?.phones); }
+    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'steps'>> = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, steps: {} };
+    for (const r of Object.values(reveals)) {
+      const e = r?.ep3;
+      if (!e) continue;
+      Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
+      Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
+    }
     return out;
   }, [reveals]);
   // cards shown by a reveal go into the notebook (a reload takes them back from the server)
@@ -76,15 +81,21 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   const held = (id: string) => solved.has(id) || registry.has(id) || (st?.broken ?? []).includes(id);
   const ready = (id: string) => LOCKS3.find((l) => l.id === id)?.requires.every(held) ?? false;
-  const steps = LOCKS3.filter((l) => solved.has(l.id) || ready(l.id));
-  const next = LOCKS3.find((l) => !l.optional && !solved.has(l.id) && ready(l.id));
-  const now = CLOCK3[(next?.id ?? 'act1-end') as Ep3LockId];
+  // acts 2 and 3 keep plain names in the public file: what a step is called comes from the server (Ep3Reveal.steps)
+  const named = (l: LockSpec): LockSpec => { const n = ep3.steps[l.id]; return n ? { ...l, title: n.title, prompt: n.prompt } : l; };
+  const steps = LOCKS3.filter((l) => solved.has(l.id) || ready(l.id)).map(named);
+  const next = steps.find((l) => !l.optional && !solved.has(l.id));
+  const last = LOCKS3[LOCKS3.length - 1].id as Ep3LockId;
+  // while the next step waits on a statement, the clock stays at the last step done
+  const at = (next?.id ?? [...LOCKS3].reverse().find((l) => solved.has(l.id))?.id ?? LOCKS3[0].id) as Ep3LockId;
+  const now = CLOCK3[at];
+  const act = actOf3(at);
   const cards = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
   const fresh = new Set(save.fresh);
   const sheets = st?.statements ?? [];
-  const act1Done = solved.has('act1-end');
+  const draftDone = solved.has(last);
 
-  const lastLine: Line = talk[talk.length - 1] ?? (st && !solved.has('door') ? { who: 'seoyun', text: EPISODE3.letter.ps } : { who: 'seoyun', text: next ? `다음은 「${next.title}」. 천천히 해.` : '오전 건 다 봤어.' });
+  const lastLine: Line = talk[talk.length - 1] ?? (st && !solved.has('door') ? { who: 'seoyun', text: EPISODE3.letter.ps } : { who: 'seoyun', text: next ? `다음은 「${next.title}」. 천천히 해.` : '여기까지 다 봤어.' });
 
   const tryLock = async (id: Ep3LockId, code: string): Promise<LockFeedback> => {
     const r = await run.tryLock(id, code);
@@ -110,7 +121,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   if (!save.letter) return <Shell onExit={onExit}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
 
-  const spec = sheet ? LOCKS3.find((l) => l.id === sheet)! : null;
+  const spec = sheet ? named(LOCKS3.find((l) => l.id === sheet)!) : null;
   const sheetBody = () => {
     if (!spec) return null;
     if (solved.has(spec.id)) return <p className="text-[14px] font-bold text-white/70">이미 끝낸 일이에요. 찾은 건 수첩에 있어요.</p>;
@@ -126,6 +137,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'board') { const b = ep3.boards[spec.id]; return b ? <BoardLock spec={spec} board={b} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 보드" />; }
     if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
     if (spec.kind === 'choice') { const ch = ep3.choices[spec.id]; return ch ? <ChoiceLock choice={ch} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 비교" />; }
+    if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
+    if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
+    if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
     return <DraftGap what="이 화면" />;
   };
 
@@ -138,7 +152,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       <button type="button" aria-label="수첩" onClick={() => setNotebook(true)} className="ms-press relative grid h-9 w-9 place-items-center rounded-full bg-white/10"><BookOpen size={17} />{save.fresh.length > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff5a5a]" />}</button>
     </>}>
       <div className="mx-auto w-full max-w-[460px] px-4 pb-10 pt-3">
-        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT 1 「사라진 대표」</p>
+        <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{ACT_TITLES3[act]}」</p>
         {/* the partner's last line (N2: one next thing on screen) */}
         <button type="button" onClick={() => talk.length && setTalk((p) => p.slice(-6))} className="mt-2 flex w-full items-start gap-2.5 rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-white/10">
           {lastLine.who === 'sys' ? <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={18} /></span> : <Portrait id={lastLine.who} size={40} />}
@@ -148,13 +162,13 @@ function Desk({ onExit }: { onExit: () => void }) {
           </span>
         </button>
 
-        {act1Done && <div className="ms-fade-up mt-4 rounded-2xl border border-dashed border-[#7fd8ff]/60 bg-[#0b1626] p-4 text-center">
+        {draftDone && <div className="ms-fade-up mt-4 rounded-2xl border border-dashed border-[#7fd8ff]/60 bg-[#0b1626] p-4 text-center">
           <p className="font-mono text-[11px] font-black tracking-[0.25em] text-[#7fd8ff]">DRAFT</p>
           <p className="mt-1 text-[18px] font-black">초안: 여기까지</p>
-          <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-white/60">1막은 끝까지 왔어요. 2막 「검수팀」과 3막은 아직 사이트로 옮기는 중이에요.</p>
+          <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-white/60">{act}막까지 왔어요. 그 뒤는 아직 사이트로 옮기는 중이에요.</p>
         </div>}
 
-        {next && !act1Done && <button type="button" onClick={() => setSheet(next.id as Ep3LockId)} className="ms-press ms-hot mt-4 flex w-full items-center gap-3 rounded-2xl bg-[#7fd8ff] p-3.5 text-left text-[#0b1220]">
+        {next && !draftDone && <button type="button" onClick={() => setSheet(next.id as Ep3LockId)} className="ms-press ms-hot mt-4 flex w-full items-center gap-3 rounded-2xl bg-[#7fd8ff] p-3.5 text-left text-[#0b1220]">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0b1220]/10 text-[13px] font-black">다음</span>
           <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-black">{next.title}</span><span className="block truncate text-[12px] font-bold opacity-70">{next.prompt}</span></span>
           <ChevronRight size={20} />

@@ -264,6 +264,8 @@ export type Board3 = {
   /** The paper it fills in ("실종 신고서 · 마지막 행적"), shown over the board. */
   form: string;
   lane: string;
+  /** Whose face heads the lane (the victim when left out). */
+  laneWho?: CharId;
   marks: { t: string; text: string; src: string }[];
   cards: { id: string; text: string; src: string; who?: CharId }[];
   clash?: { card: string; gap: number; with: number; who: CharId; line: string }[];
@@ -290,8 +292,8 @@ export type Phone3 = {
   marks?: { text: string; top: number }[];
   widget?: { title: string; value: string };
   notif?: { app: string; text: string };
-  /** What the 「긴급」 button opens while the phone stays locked. */
-  emergency: { title: string; lines: string[] };
+  /** What the 「긴급」 button opens while the phone stays locked (a phone with no medical page has none). */
+  emergency?: { title: string; lines: string[] };
   /** The partner's one line the first time the screen opens (a direction, never the answer). */
   tip?: { who: CharId; text: string; expr?: Expr };
   /** Said on a wrong code. */
@@ -300,6 +302,47 @@ export type Phone3 = {
   reacts?: { code?: string; digits?: string; who: CharId; text: string }[];
   /** After this many other wrong codes, 「긴급」 blinks once. */
   flashAfter?: number;
+};
+
+/** EP.3: a sheet of questions, each answered with one option (or `pick` of them): a label to each mark, a place to
+ *  each time… Reference panels sit above; `more` is one more panel behind a button (a file's 「정보」). The code is each question's option ids (sorted and joined by '+' when several), joined by '-'. */
+export type Form3 = {
+  title: string;
+  lead: string;
+  /** The paper it fills in, shown over the questions. */
+  form?: string;
+  info?: { title: string; lines: string[]; pic?: string }[];
+  more?: { button: string; title: string; lines: string[] };
+  questions: { id: string; q: string; options: { id: string; label: string; who?: CharId }[]; pick?: number }[];
+  /** Said on a wrong sheet. */
+  wrong?: string;
+  /** Someone's word on a wrong sheet that has this option for this question. */
+  reacts?: { q: string; option: string; who: CharId; text: string }[];
+};
+/** EP.3: two rows of timed records, one of them slid as a whole against the other (a clock that runs fast or slow).
+ *  Times are 'HH:MM' (with `day` 1 for after midnight) or 'MM-DD HH:MM'. The code is the slide in minutes: 'm9' for
+ *  −9, 'p60' for +60, 'z0' for none. */
+export type Slide3 = {
+  title: string;
+  lead: string;
+  form?: string;
+  min: number;
+  max: number;
+  step: number;
+  fixed: { label: string; rows: { t: string; day?: number; text: string; src: string }[] };
+  moving: { label: string; rows: { t: string; day?: number; text: string; src: string }[] };
+  /** Someone's word on a wrong slide (in minutes). */
+  reacts?: { value: number; who: CharId; text: string }[];
+};
+/** EP.3: a phone's 3×3 pattern screen (dots 1–9, row by row). `smudge`: marks left on the glass (dot, size 1–3);
+ *  `glints`: small lights of the wallpaper drawn beside some dots. Nothing here is the path. */
+export type Pattern3 = {
+  owner: string;
+  time: string;
+  smudge?: { dot: number; size: number }[];
+  glints?: number[];
+  /** Said when every smudged dot was drawn, in another order. */
+  close?: string;
 };
 
 /** EP.3: the lines said as a lock opens (the partner on the phone, the assistant's bubbles), the boards the next
@@ -311,6 +354,11 @@ export type Ep3Reveal = {
   choices?: Record<string, Choice3>;
   /** Locked phones by digits lock id (drawn by components/sleepless/PhoneLock). */
   phones?: Record<string, Phone3>;
+  forms?: Record<string, Form3>;
+  slides?: Record<string, Slide3>;
+  patterns?: Record<string, Pattern3>;
+  /** What later steps are called on the desk (the public lock list keeps plain names for acts 2 and 3). */
+  steps?: Record<string, { title: string; prompt: string }>;
   /** The act's closing line, full screen. */
   curtain?: string;
 };
@@ -325,7 +373,8 @@ export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag'
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
 /** EP.3's draft locks (components/sleepless): the ids say where, never what opens them. */
-export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'monday' | 'clutch' | 'call-jaeyoon' | 'act1-end';
+export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'monday' | 'clutch' | 'call-jaeyoon' | 'act1-end'
+  | `s2-${string}` | 'act2-end';
 export type LockId = Ep1LockId | Ep2LockId | Ep3LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -351,7 +400,9 @@ export type LockSpec = {
     /** EP.3: the 시간선 보드 (cards put into the gaps of a time line; the code is each card's gap, in card order), a
      *  matching sheet (each item given a person; the people in item order) and a pick among options (its id). All
      *  three are words on the server, and their boards come with an earlier lock's reveal (Reveal.ep3). */
-    | 'board' | 'match' | 'choice';
+    | 'board' | 'match' | 'choice'
+    /** EP.3: a sheet of questions (Form3) and a slid row of records (Slide3), both words on the server. */
+    | 'form' | 'slide';
   title: string;
   /** The line on the lock itself. */
   prompt: string;

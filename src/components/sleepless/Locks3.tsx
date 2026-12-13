@@ -7,9 +7,12 @@
 //   MatchLock   each item given one person
 //   ChoiceLock  one option of a few
 //   LookLock    a step with no code (it opens once what it needs is met)
-import { useContext, useEffect, useState } from 'react';
-import { ArrowRight, Check, CircleHelp, RotateCcw, X } from 'lucide-react';
-import type { Board3, CharId, Choice3, LockSpec, Match3 } from '@/lib/missingStudy/types';
+//   FormLock    a sheet of questions, one option each (or a few)
+//   SlideLock   one row of records slid against another (a clock running fast or slow)
+//   PatternLock3 a phone's 3×3 pattern, with what the glass and the wallpaper show
+import { useContext, useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleHelp, Info, RotateCcw, X } from 'lucide-react';
+import type { Board3, CharId, Choice3, Form3, LockSpec, Match3, Pattern3, Slide3 } from '@/lib/missingStudy/types';
 import type { LockFeedback } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { Portrait } from '../missingStudy/Cast';
@@ -90,7 +93,7 @@ export function BoardLock({ spec, board, run, onSubmit }: { spec: LockSpec; boar
       <p className="rounded-xl bg-[#0b1a2a] px-3 py-2 text-[12px] font-black text-[#bfeaff] ring-1 ring-[#7fd8ff]/30">📄 {board.form}</p>
       <p className="mt-2 text-[11.5px] font-bold text-white/55">아래에서 카드를 고른 뒤, 들어갈 칸을 눌러요. 놓은 카드를 누르면 다시 빠져요.</p>
       <div className="mt-3 rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
-        <p className="mb-2 flex items-center gap-1.5 text-[12px] font-black text-white/80"><Portrait id="serin" size={22} />{board.lane}</p>
+        <p className="mb-2 flex items-center gap-1.5 text-[12px] font-black text-white/80"><Portrait id={board.laneWho ?? 'serin'} size={22} />{board.lane}</p>
         <div className="space-y-1.5">
           {gap(0)}
           {board.marks.map((m, i) => {
@@ -208,6 +211,187 @@ export function LookLock({ spec, onGo }: { spec: LockSpec; onGo: () => Promise<L
       <p className="break-keep text-[14px] font-bold leading-relaxed text-white/80">{spec.prompt}</p>
       <button type="button" disabled={fb === 'busy' || fb === 'open'} onClick={async () => { setFb('busy'); setFb(await onGo()); }}
         className="ms-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-50">{fb === 'busy' ? '…' : <>진행하기<ArrowRight size={16} /></>}</button>
+    </div>
+  );
+}
+
+/** Someone's word under a sheet (a wrong answer's reaction). */
+function Said({ who, text }: { who: CharId; text: string }) {
+  const { CHAR } = useEpisode();
+  return <div className="ms-fade-up mt-3 flex items-start gap-2 rounded-2xl bg-[#101c30] p-2.5 ring-1 ring-[#7fd8ff]/35">
+    <Portrait id={who} size={32} /><p className="flex-1 break-keep text-[13px] font-bold leading-relaxed text-[#dff6ff]"><b className="mr-1 text-[#7fd8ff]">{who === 'moa' ? '✦ ' : ''}{CHAR[who]?.name}</b>{text}</p>
+  </div>;
+}
+
+function Panel({ title, lines, pic }: { title: string; lines: string[]; pic?: string }) {
+  return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
+    {pic && <div className="mb-2"><HeldPicture card={pic} label={title} /></div>}
+    {!pic && <p className="mb-1.5 text-[12px] font-black text-[#7fd8ff]">{title}</p>}
+    <ul className="space-y-1">{lines.map((l, i) => <li key={i} className="break-keep text-[12.5px] font-bold leading-snug text-white/85">{l}</li>)}</ul>
+  </div>;
+}
+
+export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: Form3; run: string; onSubmit: (code: string) => Promise<LockFeedback> }) {
+  const [sel, setSel] = usePlaced<Record<string, string[]>>(`puzzlthink:sleepless:form:${run}:${spec.id}`, {});
+  const [more, setMore] = useState(false);
+  const [fb, setFb] = useState<LockFeedback>('idle');
+  const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
+  useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
+  const choose = (q: Form3['questions'][number], id: string) => {
+    play('tap'); setSaid(null);
+    setSel((p) => {
+      const cur = p[q.id] ?? [];
+      const n = q.pick ?? 1;
+      if (n === 1) return { ...p, [q.id]: [id] };
+      return { ...p, [q.id]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-n) };
+    });
+  };
+  const ready = form.questions.every((q) => (sel[q.id]?.length ?? 0) === (q.pick ?? 1));
+  const send = async () => {
+    setFb('busy');
+    const r = await onSubmit(form.questions.map((q) => [...(sel[q.id] ?? [])].sort().join('+')).join('-'));
+    setFb(r);
+    if (r === 'wrong') {
+      play('wrong'); buzz([30, 50, 30]);
+      const k = (form.reacts ?? []).find((x) => sel[x.q]?.includes(x.option));
+      setSaid(k ? { who: k.who, text: k.text } : null);
+    }
+  };
+  return (
+    <div className="text-white">
+      {form.form && <p className="mb-2 rounded-xl bg-[#0b1a2a] px-3 py-2 text-[12px] font-black text-[#bfeaff] ring-1 ring-[#7fd8ff]/30">📄 {form.form}</p>}
+      <p className="break-keep text-[13px] font-bold leading-relaxed text-white/75">{form.lead}</p>
+      {(form.info ?? []).length > 0 && <div className="mt-3 grid gap-2">{form.info!.map((p) => <Panel key={p.title} {...p} />)}</div>}
+      {form.more && <div className="mt-2">
+        {more ? <div className="ms-fade-up"><Panel title={form.more.title} lines={form.more.lines} /></div>
+          : <button type="button" onClick={() => { play('open'); setMore(true); }} className="ms-press flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[13px] font-black text-[#7fd8ff] ring-1 ring-[#7fd8ff]/30"><Info size={15} />{form.more.button}</button>}
+      </div>}
+      <div className="mt-3 space-y-2.5">{form.questions.map((q, i) => <div key={q.id} className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
+        <p className="break-keep text-[13.5px] font-black leading-snug"><span className="mr-1.5 font-mono text-[#7fd8ff]">{i + 1}</span>{q.q}{(q.pick ?? 1) > 1 && <span className="ml-1.5 rounded-full bg-[#7fd8ff]/15 px-1.5 py-[1px] text-[10.5px] text-[#7fd8ff]">{q.pick}개</span>}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">{q.options.map((o) => {
+          const on = sel[q.id]?.includes(o.id);
+          return <button key={o.id} type="button" onClick={() => choose(q, o.id)} className={`ms-press flex items-center gap-1.5 rounded-full py-1.5 text-[12.5px] font-black ${o.who ? 'pl-1 pr-3' : 'px-3'} ${on ? 'bg-[#7fd8ff] text-[#0b1220]' : 'bg-white/[0.07] text-white/85 ring-1 ring-white/10'}`}>
+            {o.who && <Portrait id={o.who} size={24} />}{o.label}
+          </button>;
+        })}</div>
+      </div>)}</div>
+      {said && <Said {...said} />}
+      <button type="button" disabled={!ready || fb === 'busy'} onClick={send} className="ms-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />이대로 적기</button>
+      <Verdict fb={fb} wrong={form.wrong ?? '서윤: 음… 하나쯤 다시 보자.'} />
+    </div>
+  );
+}
+
+/** Minutes in a slide's time ('HH:MM' + day, or 'MM-DD HH:MM'). */
+const slideMin = (t: string, day = 0) => {
+  const m = /^(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(t);
+  if (m) return ((+m[1] * 31 + +m[2]) * 24 + +m[3]) * 60 + +m[4];
+  const [h, mi] = t.split(':').map(Number);
+  return (day * 24 + h) * 60 + mi;
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const slideFmt = (t: string, day: number | undefined, shift: number) => {
+  const v = slideMin(t, day) + shift;
+  const hm = `${pad(Math.floor(v / 60) % 24)}:${pad(((v % 60) + 60) % 60)}`;
+  const d = /^(\d\d)-\d\d /.exec(t);
+  // a dated time keeps its month (a slide never crosses one) and shows the day the minutes landed on
+  return d ? `${d[1]}-${pad(Math.floor(v / 1440) - +d[1] * 31)} ${hm}` : hm;
+};
+
+export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slide: Slide3; run: string; onSubmit: (code: string) => Promise<LockFeedback> }) {
+  const [shift, setShift] = usePlaced<number>(`puzzlthink:sleepless:slide:${run}:${spec.id}`, 0);
+  const [fb, setFb] = useState<LockFeedback>('idle');
+  const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
+  useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
+  const rows = [
+    ...slide.fixed.rows.map((r) => ({ ...r, moving: false, at: slideMin(r.t, r.day), shown: r.t })),
+    ...slide.moving.rows.map((r) => ({ ...r, moving: true, at: slideMin(r.t, r.day) + shift, shown: slideFmt(r.t, r.day, shift) })),
+  ].sort((a, b) => a.at - b.at || Number(a.moving) - Number(b.moving));
+  const label = (v: number) => (Math.abs(v) >= 60 && v % 30 === 0 && slide.step >= 30 ? `${v > 0 ? '+' : '−'}${Math.abs(v) / 60}시간` : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v)}분`);
+  const move = (d: number) => { play('tap'); setSaid(null); setShift((v) => Math.max(slide.min, Math.min(slide.max, v + d))); };
+  const send = async () => {
+    setFb('busy');
+    const r = await onSubmit(shift < 0 ? `m${-shift}` : shift > 0 ? `p${shift}` : 'z0');
+    setFb(r);
+    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); const k = (slide.reacts ?? []).find((x) => x.value === shift); setSaid(k ? { who: k.who, text: k.text } : null); }
+  };
+  return (
+    <div className="text-white">
+      {slide.form && <p className="mb-2 rounded-xl bg-[#0b1a2a] px-3 py-2 text-[12px] font-black text-[#bfeaff] ring-1 ring-[#7fd8ff]/30">📄 {slide.form}</p>}
+      <p className="break-keep text-[13px] font-bold leading-relaxed text-white/75">{slide.lead}</p>
+      <div className="mt-2 flex items-center gap-3 text-[11.5px] font-black">
+        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#f4efe2]" />{slide.fixed.label}</span>
+        <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#ffb84d]" />{slide.moving.label} (움직임)</span>
+      </div>
+      <div className="mt-2 space-y-1 rounded-2xl bg-[#0d1626] p-2.5 ring-1 ring-white/10">{rows.map((r, i) => (
+        <div key={`${r.moving ? 'm' : 'f'}${i}${r.t}`} className={`flex items-start gap-2 rounded-xl px-2 py-1.5 transition ${r.moving ? 'ml-6 bg-[#ffb84d]/12 ring-1 ring-[#ffb84d]/35' : 'mr-6 bg-white/[0.06]'}`}>
+          <span className={`w-[78px] shrink-0 font-mono text-[12px] font-black ${r.moving ? 'text-[#ffcf85]' : 'text-[#7fd8ff]'}`}>{r.shown}</span>
+          <span className="min-w-0 flex-1 break-keep text-[12.5px] font-bold leading-snug text-white/85"><span className="mr-1 text-[11px] opacity-80">{r.src}</span>{r.text}{r.moving && shift !== 0 && <span className="ml-1 font-mono text-[10.5px] text-white/40">(원래 {r.t})</span>}</span>
+        </div>))}
+      </div>
+      <div className="sticky bottom-[-18px] z-10 -mx-4 mt-3 border-t border-white/10 bg-[#0b1220]/95 px-4 pb-3 pt-2 backdrop-blur">
+        <p className="text-center text-[12px] font-black text-white/70">{slide.moving.label} 줄 통째로 <b className="font-mono text-[15px] text-[#ffcf85]">{label(shift)}</b></p>
+        <div className="mt-1.5 flex items-center gap-2">
+          <button type="button" onClick={() => move(-slide.step)} disabled={shift <= slide.min} aria-label="앞으로" className="ms-press grid h-11 w-11 place-items-center rounded-xl bg-white/10 disabled:opacity-30"><ChevronLeft size={20} /></button>
+          <input type="range" min={slide.min} max={slide.max} step={slide.step} value={shift} onChange={(e) => { setSaid(null); setShift(() => Number(e.target.value)); }} className="h-2 flex-1 accent-[#ffb84d]" aria-label="밀기" />
+          <button type="button" onClick={() => move(slide.step)} disabled={shift >= slide.max} aria-label="뒤로" className="ms-press grid h-11 w-11 place-items-center rounded-xl bg-white/10 disabled:opacity-30"><ChevronRight size={20} /></button>
+        </div>
+        <button type="button" disabled={fb === 'busy'} onClick={send} className="ms-press mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />이 시계로 적기</button>
+      </div>
+      {said && <Said {...said} />}
+      <Verdict fb={fb} wrong="서윤: 아직 같은 순간끼리 안 맞아." />
+    </div>
+  );
+}
+
+const DOT3 = (n: number) => ({ x: 20 + ((n - 1) % 3) * 40, y: 20 + Math.floor((n - 1) / 3) * 40 });
+
+export function PatternLock3({ pattern, onSubmit }: { pattern: Pattern3; onSubmit: (code: string) => Promise<LockFeedback> }) {
+  const [path, setPath] = useState<number[]>([]);
+  const [fb, setFb] = useState<LockFeedback>('idle');
+  const [tilt, setTilt] = useState(false);
+  const [said, setSaid] = useState<string | null>(null);
+  const box = useRef<SVGSVGElement>(null);
+  const drawing = useRef(false);
+  const add = (n: number) => setPath((p) => (p.includes(n) ? p : (buzz(6), [...p, n])));
+  const at = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 120, y = ((e.clientY - r.top) / r.height) * 120;
+    return [1, 2, 3, 4, 5, 6, 7, 8, 9].find((k) => { const p = DOT3(k); return Math.hypot(p.x - x, p.y - y) < 15; }) ?? 0;
+  };
+  const finish = async () => {
+    drawing.current = false;
+    if (path.length < 4) { setPath([]); return; }
+    setFb('busy');
+    const r = await onSubmit(path.join(''));
+    setFb(r);
+    if (r === 'open') { play('unlock'); buzz([20, 40, 80]); return; }
+    if (r === 'wrong') {
+      play('wrong'); buzz([60, 40, 60]);
+      const smudged = (pattern.smudge ?? []).map((s) => s.dot).sort().join('');
+      setSaid(pattern.close && smudged && [...path].sort().join('') === smudged ? pattern.close : null);
+    }
+    window.setTimeout(() => { setFb('idle'); setPath([]); }, 900);
+  };
+  const pts = path.map(DOT3);
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl bg-[radial-gradient(ellipse_at_top,#1b2b4a,#070b14_70%)] p-4 ring-1 ring-white/10">
+      <p className="text-[12px] font-black tracking-[0.18em] text-white/55">{pattern.owner}</p>
+      <p className="font-mono text-[40px] font-black leading-none text-white/90">{pattern.time}</p>
+      <svg ref={box} viewBox="0 0 120 120" className={`mt-2 w-[250px] touch-none select-none ${fb === 'wrong' ? 'ms-shake' : ''}`}
+        onPointerDown={(e) => { if (fb !== 'idle') return; drawing.current = true; (e.target as Element).setPointerCapture?.(e.pointerId); setPath([]); setSaid(null); const n = at(e); if (n) add(n); }}
+        onPointerMove={(e) => { if (drawing.current) { const n = at(e); if (n) add(n); } }}
+        onPointerUp={() => { if (drawing.current) void finish(); }}>
+        {/* the wallpaper's small lights beside some dots; tilted to the light, the glass shows where a finger kept pressing */}
+        {(pattern.glints ?? []).map((n) => { const p = DOT3(n); return <g key={`s${n}`} opacity=".9"><circle cx={p.x + 6} cy={p.y - 6} r="1.6" fill="#fff6d0" /><circle cx={p.x + 6} cy={p.y - 6} r="3.6" fill="#fff6d0" opacity=".18" /></g>; })}
+        {tilt && (pattern.smudge ?? []).map((s) => { const p = DOT3(s.dot); return <circle key={`m${s.dot}`} cx={p.x} cy={p.y} r={3.5 + s.size * 1.5} fill="#f3d9a8" opacity={0.18 + s.size * 0.08} />; })}
+        {pts.length > 1 && <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={fb === 'wrong' ? '#ff7a7a' : fb === 'open' ? '#8ff0c0' : '#ffffff'} strokeOpacity=".85" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => { const p = DOT3(k); const on = path.includes(k);
+          return <g key={k}><circle cx={p.x} cy={p.y} r="13" fill="transparent" /><circle cx={p.x} cy={p.y} r={on ? 6 : 4.5} fill={on ? '#fff' : 'rgba(255,255,255,.55)'} /></g>; })}
+      </svg>
+      {pattern.smudge && <button type="button" onClick={() => { play('tap'); setTilt((v) => !v); }} className="ms-press rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15">{tilt ? '바로 보기' : '빛에 기울여 보기'}</button>}
+      {said && <p className="ms-fade-up text-center text-[13px] font-black text-[#ffe29a]">✦ {said}</p>}
+      {fb === 'wrong' && !said && <p className="ms-shake text-center text-[13px] font-black text-[#ff9a9a]">패턴이 맞지 않아요</p>}
     </div>
   );
 }

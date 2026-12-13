@@ -105,13 +105,13 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
             <button type="button" onClick={back} aria-label="지우기" className="ms-press grid h-[62px] place-items-center rounded-full text-white/85 active:bg-white/10"><Delete size={24} /></button>
           </div>
 
-          <button type="button" onClick={() => { play('open'); setTip(false); setSaid(null); setSos(true); }}
+          {phone.emergency && <button type="button" onClick={() => { play('open'); setTip(false); setSaid(null); setSos(true); }}
             className={`ms-press mt-3 ${flash ? 'ms-hot-glow ring-4 ring-white/80' : ''} flex w-full items-center justify-center gap-2 rounded-2xl bg-[#e5484d] py-3.5 text-[16px] font-black text-white shadow-[0_8px_24px_rgba(229,72,77,.35)]`}>
             <Stethoscope size={18} />긴급
-          </button>
+          </button>}
         </div>
 
-        {sos && <div className="absolute inset-0 z-20 flex flex-col bg-black/70 backdrop-blur-sm" onClick={() => setSos(false)}>
+        {sos && phone.emergency && <div className="absolute inset-0 z-20 flex flex-col bg-black/70 backdrop-blur-sm" onClick={() => setSos(false)}>
           <div className="ms-sheet mt-auto rounded-t-[26px] bg-[#f6f4f0] p-5 pb-[max(env(safe-area-inset-bottom),18px)] text-[#1b1b1f]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-full bg-[#e5484d] text-white"><Stethoscope size={18} /></span>

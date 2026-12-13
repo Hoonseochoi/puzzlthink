@@ -19,7 +19,7 @@ export const CHARACTERS3: Character[] = [
 
 const L = (l: Omit<LockSpec, 'id'> & { id: Ep3LockId }): LockSpec => l;
 
-/** Act 1, in the order the desk shows them. Look locks open as soon as what they need is met. */
+/** The steps, in the order the desk shows them. Look locks open as soon as what they need is met. */
 export const LOCKS3: LockSpec[] = [
   L({ id: 'door', kind: 'look', title: '세린 폰 이미지 뜨기', prompt: '증거 봉투 1 · 분석 대기. 케이블을 꽂고 폰의 사본을 떠요.', requires: [] }),
   L({ id: 'serin-phone', kind: 'digits', length: 6, title: '세린 폰 잠금', prompt: '잠금 화면', requires: ['door'], near: ['lock-screen', 'lock-medical'], puzzle: true, freeHints: 1, wrongMs: 0 }),
@@ -29,15 +29,42 @@ export const LOCKS3: LockSpec[] = [
   L({ id: 'clutch', kind: 'choice', title: '클러치 사진 견주기', prompt: '두 사진 사이에 달라진 것 하나', requires: ['serin-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0, from: 'serin-phone' }),
   L({ id: 'call-jaeyoon', kind: 'look', title: '재윤 영상 통화', prompt: '서윤이 남편과 영상 통화를 연결해요.', requires: ['hidden-album'] }),
   L({ id: 'act1-end', kind: 'look', title: '1막 정리', prompt: '오전에 찾은 것을 서윤과 맞춰 봐요.', requires: ['board-1', 'hidden-album', 'monday', 'call-jaeyoon'] }),
+  // Act 2, by plain names: the desk shows what each step is called once the server sends it (Ep3Reveal.steps). A
+  // requirement may be a line of a statement broken (h1, g1, m2…), which the server's ms_met knows.
+  ...([
+    ['s2-00', 'look', ['act1-end']],
+    ['s2-01', 'form', ['s2-00']],
+    ['s2-02', 'digits', ['s2-01'], 4],
+    ['s2-03', 'form', ['s2-02', 'h1']],
+    ['s2-04', 'slide', ['s2-03']],
+    ['s2-05', 'look', ['s2-04']],
+    ['s2-06', 'pattern', ['s2-05']],
+    ['s2-07', 'board', ['s2-06']],
+    ['s2-08', 'digits', ['s2-07'], 4],
+    ['s2-09', 'form', ['s2-08'], undefined, true],
+    ['s2-10', 'form', ['s2-08', 'g1']],
+    ['s2-11', 'slide', ['s2-10']],
+    ['s2-12', 'form', ['s2-11'], undefined, true],
+    ['act2-end', 'look', ['s2-07', 's2-11', 'h2', 'g1', 'm2']],
+  ] as [Ep3LockId, LockSpec['kind'], string[], number?, boolean?][]).map(([id, kind, requires, length, optional], i) => L({
+    id, kind, requires, title: id === 'act2-end' ? '2막 정리' : `2막 · ${i}`, prompt: '', ...(length ? { length } : {}),
+    ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0, optional }),
+  })),
 ];
+
+/** The act a step belongs to, and the acts' names. */
+export const ACT_TITLES3: Record<number, string> = { 1: '사라진 대표', 2: '검수팀', 3: '잠들지 않는 비서' };
+export const actOf3 = (id: Ep3LockId) => (id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
 
 /** The story clock when each step starts (01-17). */
 /** The intro's picture per page (under public/sleepless/), then the room the questioning happens in. */
 export const INTRO_ART3 = ['sb/cold-open-stern', 'sb/dawn-0641', 'bg/lab'] as const;
 export const INTERROGATION_ART3 = '/sleepless/bg/interrogation.webp';
 
-export const CLOCK3: Record<Ep3LockId, string> = {
+export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
   door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', monday: '10:20', 'hidden-album': '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
+  's2-00': '13:00', 's2-01': '13:30', 's2-02': '15:00', 's2-03': '15:30', 's2-04': '16:00', 's2-05': '16:30', 's2-06': '16:40', 's2-07': '17:00',
+  's2-08': '17:20', 's2-09': '17:40', 's2-10': '18:00', 's2-11': '18:20', 's2-12': '18:40', 'act2-end': '19:00',
 };
 
 export type Episode3 = EpisodeBase;
