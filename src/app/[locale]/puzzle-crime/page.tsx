@@ -16,6 +16,7 @@ import MansionReviews from '@/components/puzzleMansion/MansionReviews';
 import { TrueRankingCard } from '@/components/missingStudy/TrueRanking';
 import { MansionRankingCard } from '@/components/puzzleMansion/MansionBoards';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
+import OwnerDraftCards from '@/components/sleepless/OwnerDraftCard';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
 
 const COPY = {
@@ -226,6 +227,8 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
         <section className="mt-12" id="episodes">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.casesTitle}</h2>
           <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.casesLead}</p>
+          {/* a draft episode: its card for the maker only, drawn in the browser (stage 'owner') */}
+          <OwnerDraftCards locale={locale} className="mt-4" />
           {/* one episode: its file and the sealed next one side by side; two: the files side by side, the sealed one below */}
           <div className={`mt-4 grid gap-4 ${PUZZLE_CRIME_EPISODES.length % 2 ? 'sm:grid-cols-[1fr_.72fr]' : 'sm:grid-cols-2'}`}>
             {/* an episode open to supporters first is not in the Play app yet (PLAY_APP_HIDE.unreleased): there the

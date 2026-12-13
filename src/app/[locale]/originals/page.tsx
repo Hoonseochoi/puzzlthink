@@ -11,6 +11,7 @@ import { FitTile } from '@/components/OpenMatchCard';
 import { OriginalMark, PgDefs } from '@/components/propositionGo/PropParts';
 import { CrimeTape, PuzzleCrimeWordmark, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
+import OwnerDraftCards from '@/components/sleepless/OwnerDraftCard';
 import { ORIGINALS } from '@/lib/gameCatalog';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
@@ -114,6 +115,8 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
               {c.crimeChips.map((chip) => <li key={chip} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/85 ring-1 ring-white/15 backdrop-blur">{chip}</li>)}
             </ul>
 
+            {/* a draft episode: its card for the maker only, drawn in the browser (stage 'owner') */}
+            <OwnerDraftCards locale={locale} className="mt-4" />
             {/* EP.2 file tab: opens after clearing EP.1 (owner 12/13) */}
             {ep2 && <div data-play-hide="unreleased">
               <div className="relative mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118] ring-2 ring-[#ffd98a]/70">

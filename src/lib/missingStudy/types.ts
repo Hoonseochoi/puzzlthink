@@ -17,8 +17,10 @@
 export type Ep1CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
 /** EP.2 「퍼즐 저택 살인사건」 (illustrated sheets, components/puzzleMansion). */
 export type Ep2CharId = 'choi' | 'kim' | 'park' | 'son' | 'ahn' | 'lee';
+/** EP.3 (draft): the people of the case, the partner detective and the assistant app (components/sleepless). */
+export type Ep3CharId = 'serin' | 'jaeyoon' | 'hyunji' | 'minhyuk' | 'gibeom' | 'narae' | 'seoyun' | 'moa';
 /** Character ids are unique across episodes, so a card or a statement names its person without its episode. */
-export type CharId = Ep1CharId | Ep2CharId;
+export type CharId = Ep1CharId | Ep2CharId | Ep3CharId;
 /** EP.1's seven expressions; EP.2's sheets add stern (최회장), cold (김변호사) and worried (안가정부). */
 export type Ep1Expr = 'neutral' | 'smile' | 'nervous' | 'shock' | 'sad' | 'angry' | 'think';
 export type Expr = Ep1Expr | 'stern' | 'cold' | 'worried';
@@ -250,6 +252,37 @@ export type Reveal = {
   magic?: number[];
   /** EP.2: the pressed-in lines a pencil rubbing brings up (struck = the chairman crossed it out). */
   rubbing?: { text: string; struck?: boolean }[];
+  /** EP.3: what this lock hands the draft's screens (all of it from the private seed). */
+  ep3?: Ep3Reveal;
+};
+
+/** EP.3: one time line on the 시간선 보드. `marks` are the cards already on it, in time order; a card the player holds
+ *  goes into a gap between two marks (gap i = after marks[i-1], before marks[i]; 0 = before the first) or into the
+ *  「설명 안 되는 것」 box ('x'). `clash` = a gap where a card lands on top of a machine record (shown red, with a line). */
+export type Board3 = {
+  title: string;
+  /** The paper it fills in ("실종 신고서 · 마지막 행적"), shown over the board. */
+  form: string;
+  lane: string;
+  marks: { t: string; text: string; src: string }[];
+  cards: { id: string; text: string; src: string; who?: CharId }[];
+  clash?: { card: string; gap: number; with: number; who: CharId; line: string }[];
+  /** The line said once the board is right. */
+  done?: string;
+};
+/** EP.3: a sheet of items to give one person each (a calendar's blocks…). */
+export type Match3 = { title: string; lead: string; items: { id: string; label: string; sub?: string }[]; people: CharId[] };
+/** EP.3: a pick among a few options (a gap in a photo…). */
+export type Choice3 = { title: string; lead: string; options: { id: string; label: string }[] };
+/** EP.3: the lines said as a lock opens (the partner on the phone, the assistant's bubbles), the boards the next
+ *  locks need, and the act's last screen. */
+export type Ep3Reveal = {
+  say?: { who: CharId | 'sys'; text: string }[];
+  boards?: Record<string, Board3>;
+  matches?: Record<string, Match3>;
+  choices?: Record<string, Choice3>;
+  /** The act's closing line, full screen. */
+  curtain?: string;
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -261,7 +294,9 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
 export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | 'kitchen-tablet' | 'park-vanity' | 'park-laptop' | 'park-musicbox' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
-export type LockId = Ep1LockId | Ep2LockId;
+/** EP.3's draft locks (components/sleepless): the ids say where, never what opens them. */
+export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'monday' | 'clutch' | 'call-jaeyoon' | 'act1-end';
+export type LockId = Ep1LockId | Ep2LockId | Ep3LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
 
@@ -282,7 +317,11 @@ export type LockSpec = {
     /** EP.2: one of the site's logic boards (its board in puzzles2's LOGIC2, by lock id); the filled board is the code,
      *  stored like 'slither'. 'slots': things put back in their slots (a word, the slots in order). 'camera': photos
      *  taken of a picture's spots (puzzles2's CAMERA2, by lock id); the code is the spots' ids, sorted, as one word. */
-    | 'logic' | 'slots' | 'camera';
+    | 'logic' | 'slots' | 'camera'
+    /** EP.3: the 시간선 보드 (cards put into the gaps of a time line; the code is each card's gap, in card order), a
+     *  matching sheet (each item given a person; the people in item order) and a pick among options (its id). All
+     *  three are words on the server, and their boards come with an earlier lock's reveal (Reveal.ep3). */
+    | 'board' | 'match' | 'choice';
   title: string;
   /** The line on the lock itself. */
   prompt: string;

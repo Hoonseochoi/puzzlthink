@@ -127,6 +127,15 @@ export async function episodeOpen(episode: string): Promise<boolean | null> {
   return error ? null : data === true;
 }
 
+/** Is the caller the maker, looking at an episode still in draft (its door 'off')? Only then does a draft show anywhere
+ *  (20271224100000_puzzle_crime_ep3_draft.sql). False when it cannot be asked: a missing function hides the draft. */
+export async function episodeMaker(episode: string): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const { data, error } = await supabase.rpc('ms_episode_maker', { p_episode: episode });
+  return !error && data === true;
+}
+
 async function call<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase) return { data: null, error: 'offline' };

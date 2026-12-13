@@ -1,5 +1,5 @@
 // Where an episode's answers live: a private folder outside git (the repo and its PRs are public).
-//   episode: MS_EPISODE=ep1 (default) or ep2
+//   episode: MS_EPISODE=ep1 (default), ep2 or ep3
 //   default: <main checkout>/reports/puzzle-crime-<episode>/ (gitignored), found from any worktree through git
 //   override: MS_SECRET_DIR=/some/folder
 // It holds episode<N>.secret.ts (answers, reveals, combos, hints, endings), story-bible.md, and the seed SQL that
@@ -11,9 +11,9 @@ import { pathToFileURL } from 'node:url';
 import type { Clue, EpisodeBase, EpisodeSecret, Reveal } from '../../src/lib/missingStudy/types';
 
 /** The episode the scripts work on: MS_EPISODE, 'ep1' when unset. */
-export function episodeId(): 'ep1' | 'ep2' {
+export function episodeId(): 'ep1' | 'ep2' | 'ep3' {
   const ep = process.env.MS_EPISODE ?? 'ep1';
-  if (ep !== 'ep1' && ep !== 'ep2') { console.error(`MS_EPISODE=${ep}: expected ep1 or ep2`); process.exit(2); }
+  if (ep !== 'ep1' && ep !== 'ep2' && ep !== 'ep3') { console.error(`MS_EPISODE=${ep}: expected ep1, ep2 or ep3`); process.exit(2); }
   return ep;
 }
 
@@ -26,6 +26,7 @@ export function secretDir(episode: string = episodeId()): string {
 /** The public part of the episode (what the browser ships). */
 export async function loadEpisode(episode: string = episodeId()): Promise<EpisodeBase> {
   if (episode === 'ep2') return (await import('../../src/lib/missingStudy/episode2')).EPISODE2;
+  if (episode === 'ep3') return (await import('../../src/lib/missingStudy/episode3')).EPISODE3;
   return (await import('../../src/lib/missingStudy/episode1')).EPISODE;
 }
 

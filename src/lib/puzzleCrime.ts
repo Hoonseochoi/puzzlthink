@@ -8,18 +8,22 @@ export const PUZZLE_CRIME_ART = '/puzzle-crime';
 
 export const PUZZLE_CRIME_NAME = { ko: '퍼즐 크라임', en: 'Puzzle Crime' } as const;
 
-export interface PuzzleCrimeSuspect { id: 'doha' | 'jaemin' | 'mikyung' | 'haneul' | 'no' | 'choi' | 'kim' | 'park' | 'son' | 'ahn'; ko: string; en: string; roleKo: string; roleEn: string }
+export interface PuzzleCrimeSuspect { id: 'doha' | 'jaemin' | 'mikyung' | 'haneul' | 'no' | 'choi' | 'kim' | 'park' | 'son' | 'ahn'
+  | 'serin' | 'jaeyoon' | 'hyunji' | 'minhyuk' | 'gibeom' | 'narae'; ko: string; en: string; roleKo: string; roleEn: string }
 
 export interface PuzzleCrimeEpisode {
   no: number;
   /** Route of the playable page, or null while the episode is still being written. */
-  href: '/missing-study' | '/puzzle-mansion' | null;
+  href: '/missing-study' | '/puzzle-mansion' | '/sleepless' | null;
   /** How the episode is shown, next to its server door (ms_episode_cfg):
    *  'dark'    in no list; its page is reachable but kept out of search
    *  'testing' listed with the 「테스트중」 and 「후원자 우선」 tags; its page stays out of search (owner 11/30: EP.2
    *            opens to its supporters and the owner first)
-   *  'open'    listed like any episode */
-  stage: 'dark' | 'testing' | 'open';
+   *  'open'    listed like any episode
+   *  'owner'   a draft for the maker only: in no list rendered on the server; the series pages add its card in the
+   *            browser once ms_episode_maker() says yes (20271224100000_puzzle_crime_ep3_draft.sql), and its page shows
+   *            nothing of it to anyone else (owner 12/13: EP.3 draft) */
+  stage: 'dark' | 'testing' | 'open' | 'owner';
   /** Its own door on the server (ms_episode_open(id)); without one it follows the series door (puzzle_crime_open()). */
   door?: string;
   /** Opens after clearing this episode (its door at 'early' lets in members who finished it): a closed door says so. */
@@ -86,12 +90,42 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
       { id: 'ahn', ko: '안가정부', en: 'Housekeeper Ahn', roleKo: '가정부', roleEn: 'Housekeeper' },
     ],
   },
+  {
+    no: 3,
+    href: '/sleepless',
+    // owner 12/13: a draft only the owner can play (ms_episode_cfg 'ep3' = 'off'); no banner, notes or icons yet
+    stage: 'owner',
+    door: 'ep3',
+    after: 2,
+    cover: { src: '/sleepless/bg/yacht-night.webp', w: 1920, h: 1080, ko: '해무 속에 떠 있는 밤의 요트', en: 'A yacht at night in the sea fog', focus: '50% 50%' },
+    firstTag: { ko: '실종', en: 'MISSING' },
+    ko: {
+      title: '잠들지 않는 비서',
+      logline: '바다에서 건진 대표의 폰. 그 폰의 AI 비서가 말을 건다. 여섯 대의 폰, 하룻밤의 요트, 모두에게 동기가 있다.',
+    },
+    en: {
+      title: 'Sleepless',
+      logline: 'A CEO’s phone pulled from the sea, and the AI assistant inside it starts to talk. Six phones, one night on a yacht, and everyone had a reason.',
+    },
+    minutes: '120–150', // a draft estimate
+    cast: [
+      { id: 'serin', ko: '차세린', en: 'Cha Serin', roleKo: '모아랩스 대표', roleEn: 'CEO of Moa Labs' },
+      { id: 'jaeyoon', ko: '오재윤', en: 'Oh Jaeyoon', roleKo: '남편 · 요트 주인', roleEn: 'Husband, yacht owner' },
+      { id: 'hyunji', ko: '마현지', en: 'Ma Hyunji', roleKo: '투자사 심사역', roleEn: 'Venture investor' },
+      { id: 'minhyuk', ko: '류민혁', en: 'Ryu Minhyuk', roleKo: 'CTO · 공동창업자', roleEn: 'CTO and co-founder' },
+      { id: 'gibeom', ko: '탁기범', en: 'Tak Gibeom', roleKo: '선장', roleEn: 'Captain' },
+      { id: 'narae', ko: '채나래', en: 'Chae Narae', roleKo: '비서실장', roleEn: 'Chief of staff' },
+    ],
+  },
 ];
 
 /** The episodes the series shows (an episode released dark is left out). */
-export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.stage !== 'dark');
+export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.stage !== 'dark' && e.stage !== 'owner');
+/** Drafts for the maker only (their card is added in the browser, OwnerDraftCard). */
+export const OWNER_DRAFT_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.stage === 'owner');
 /** Every episode, listed or not (its own page reads its entry here). */
 export const puzzleCrimeEpisode = (no: number) => ALL_EPISODES.find((e) => e.no === no);
 
 const EP2_CAST = new Set<PuzzleCrimeSuspect['id']>(['choi', 'kim', 'park', 'son', 'ahn']);
-export const castArt = (id: PuzzleCrimeSuspect['id']) => (EP2_CAST.has(id) ? `/puzzle-mansion/characters/${id}/neutral.webp` : `${PUZZLE_CRIME_ART}/${id}.webp`);
+const EP3_CAST = new Set<PuzzleCrimeSuspect['id']>(['serin', 'jaeyoon', 'hyunji', 'minhyuk', 'gibeom', 'narae']);
+export const castArt = (id: PuzzleCrimeSuspect['id']) => (EP2_CAST.has(id) ? `/puzzle-mansion/characters/${id}/neutral.webp` : EP3_CAST.has(id) ? `/sleepless/char/${id}.webp` : `${PUZZLE_CRIME_ART}/${id}.webp`);

@@ -3,6 +3,7 @@
 // the repo is public and the seed holds every answer, reveal and ending. It is applied to the live DB by hand.
 //   node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/build-sql.ts              (EP.1)
 //   MS_EPISODE=ep2 node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/build-sql.ts
+//   MS_EPISODE=ep3 … (EP.3's draft)
 //   MS_SEED_OUT=/some/file.sql writes there instead (to compare a rebuild without touching the seed).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +22,8 @@ const arr = (a: string[]) => `array[${a.map(q).join(', ')}]::text[]`;
 // phone box's owners and the 시간 보정 slider are words, and a place to look is 'look' (no code). The browser's kind only
 // picks the UI.
 // 1막's logic boards send their filled board as 0/1 (like 스타배틀), the knife block its slots as words.
-const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' || k === 'camera' ? 'word' : k);
+// EP.3: the 시간선 보드, a matching sheet and a pick all send one word.
+const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' || k === 'camera' || k === 'board' || k === 'match' || k === 'choice' ? 'word' : k);
 const answers = SECRET.answers as Record<string, string[]>;
 const reveals = SECRET.reveals as Record<string, unknown>;
 const hints = SECRET.hints as Record<string, [string, string, string] | undefined>;
