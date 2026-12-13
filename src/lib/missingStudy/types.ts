@@ -311,13 +311,17 @@ export type Form3 = {
   lead: string;
   /** The paper it fills in, shown over the questions. */
   form?: string;
-  info?: { title: string; lines: string[]; pic?: string }[];
-  more?: { button: string; title: string; lines: string[] };
+  /** `hot`: line numbers drawn strong (a band already coloured in). */
+  info?: { title: string; lines: string[]; pic?: string; hot?: number[] }[];
+  /** A button that opens one more panel; with `replaces`, the opened panel takes that info panel's place. */
+  more?: { button: string; title: string; lines: string[]; replaces?: string };
   questions: { id: string; q: string; options: { id: string; label: string; who?: CharId }[]; pick?: number }[];
   /** Said on a wrong sheet. */
   wrong?: string;
   /** Someone's word on a wrong sheet that has this option for this question. */
-  reacts?: { q: string; option: string; who: CharId; text: string }[];
+  reacts?: { q: string; option: string; who: CharId; text: string; now?: boolean }[];
+  /** An info panel that lights up while this option is picked (it points the way, it does not grade). */
+  glows?: { q: string; option: string; panel: string }[];
 };
 /** EP.3: two rows of timed records, one of them slid as a whole against the other (a clock that runs fast or slow).
  *  Times are 'HH:MM' (with `day` 1 for after midnight) or 'MM-DD HH:MM'. The code is the slide in minutes: 'm9' for
@@ -329,8 +333,9 @@ export type Slide3 = {
   min: number;
   max: number;
   step: number;
-  fixed: { label: string; rows: { t: string; day?: number; text: string; src: string }[] };
-  moving: { label: string; rows: { t: string; day?: number; text: string; src: string }[] };
+  /** `zoom`: what a tap on the row shows (the picture up close, or its words until the picture comes). */
+  fixed: { label: string; rows: { t: string; day?: number; text: string; src: string; zoom?: string }[] };
+  moving: { label: string; rows: { t: string; day?: number; text: string; src: string; zoom?: string }[] };
   /** Someone's word on a wrong slide (in minutes). */
   reacts?: { value: number; who: CharId; text: string }[];
 };

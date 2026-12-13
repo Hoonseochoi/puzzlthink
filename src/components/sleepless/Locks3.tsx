@@ -224,11 +224,11 @@ function Said({ who, text }: { who: CharId; text: string }) {
   </div>;
 }
 
-function Panel({ title, lines, pic }: { title: string; lines: string[]; pic?: string }) {
-  return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
+function Panel({ title, lines, pic, hot, glow }: { title: string; lines: string[]; pic?: string; hot?: number[]; glow?: boolean }) {
+  return <div className={`rounded-2xl bg-[#0d1626] p-3 transition ${glow ? 'ms-hot-glow ring-2 ring-[#7fd8ff]' : 'ring-1 ring-white/10'}`}>
     {pic && <div className="mb-2"><HeldPicture card={pic} label={title} /></div>}
     {!pic && <p className="mb-1.5 text-[12px] font-black text-[#7fd8ff]">{title}</p>}
-    <ul className="space-y-1">{lines.map((l, i) => <li key={i} className="break-keep text-[12.5px] font-bold leading-snug text-white/85">{l}</li>)}</ul>
+    <ul className="space-y-1">{lines.map((l, i) => <li key={i} className={`break-keep text-[12.5px] font-bold leading-snug ${hot?.includes(i) ? 'rounded-md bg-[#ffb84d]/20 px-1.5 text-[#ffcf85]' : 'text-white/85'}`}>{l}</li>)}</ul>
   </div>;
 }
 
@@ -239,7 +239,9 @@ export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: 
   const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
   useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
   const choose = (q: Form3['questions'][number], id: string) => {
-    play('tap'); setSaid(null);
+    play('tap');
+    const now = (form.reacts ?? []).find((x) => x.now && x.q === q.id && x.option === id);
+    setSaid(now ? { who: now.who, text: now.text } : null);
     setSel((p) => {
       const cur = p[q.id] ?? [];
       const n = q.pick ?? 1;
@@ -254,7 +256,7 @@ export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: 
     setFb(r);
     if (r === 'wrong') {
       play('wrong'); buzz([30, 50, 30]);
-      const k = (form.reacts ?? []).find((x) => sel[x.q]?.includes(x.option));
+      const k = (form.reacts ?? []).find((x) => !x.now && sel[x.q]?.includes(x.option));
       setSaid(k ? { who: k.who, text: k.text } : null);
     }
   };
@@ -262,8 +264,10 @@ export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: 
     <div className="text-white">
       {form.form && <p className="mb-2 rounded-xl bg-[#0b1a2a] px-3 py-2 text-[12px] font-black text-[#bfeaff] ring-1 ring-[#7fd8ff]/30">📄 {form.form}</p>}
       <p className="break-keep text-[13px] font-bold leading-relaxed text-white/75">{form.lead}</p>
-      {(form.info ?? []).length > 0 && <div className="mt-3 grid gap-2">{form.info!.map((p) => <Panel key={p.title} {...p} />)}</div>}
-      {form.more && <div className="mt-2">
+      {(form.info ?? []).length > 0 && <div className="mt-3 grid gap-2">{form.info!.map((p) => (more && form.more?.replaces === p.title
+        ? <div key={p.title} className="ms-fade-up"><Panel title={form.more.title} lines={form.more.lines} glow /></div>
+        : <Panel key={p.title} {...p} glow={(form.glows ?? []).some((g) => g.panel === p.title && sel[g.q]?.includes(g.option))} />))}</div>}
+      {form.more && !(more && form.more.replaces) && <div className="mt-2">
         {more ? <div className="ms-fade-up"><Panel title={form.more.title} lines={form.more.lines} /></div>
           : <button type="button" onClick={() => { play('open'); setMore(true); }} className="ms-press flex w-full items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[13px] font-black text-[#7fd8ff] ring-1 ring-[#7fd8ff]/30"><Info size={15} />{form.more.button}</button>}
       </div>}
@@ -303,6 +307,7 @@ export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slid
   const [shift, setShift] = usePlaced<number>(`puzzlthink:sleepless:slide:${run}:${spec.id}`, 0);
   const [fb, setFb] = useState<LockFeedback>('idle');
   const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
+  const [zoom, setZoom] = useState<string | null>(null);
   useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
   const rows = [
     ...slide.fixed.rows.map((r) => ({ ...r, moving: false, at: slideMin(r.t, r.day), shown: r.t })),
@@ -325,9 +330,10 @@ export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slid
         <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-[#ffb84d]" />{slide.moving.label} (움직임)</span>
       </div>
       <div className="mt-2 space-y-1 rounded-2xl bg-[#0d1626] p-2.5 ring-1 ring-white/10">{rows.map((r, i) => (
-        <div key={`${r.moving ? 'm' : 'f'}${i}${r.t}`} className={`flex items-start gap-2 rounded-xl px-2 py-1.5 transition ${r.moving ? 'ml-6 bg-[#ffb84d]/12 ring-1 ring-[#ffb84d]/35' : 'mr-6 bg-white/[0.06]'}`}>
+        <div key={`${r.moving ? 'm' : 'f'}${i}${r.t}`} onClick={r.zoom ? () => { play('open'); setZoom(zoom === `${r.moving}${r.t}` ? null : `${r.moving}${r.t}`); } : undefined} role={r.zoom ? 'button' : undefined} className={`${r.zoom ? 'cursor-pointer ' : ''}flex flex-wrap items-start gap-2 rounded-xl px-2 py-1.5 transition ${r.moving ? 'ml-6 bg-[#ffb84d]/12 ring-1 ring-[#ffb84d]/35' : 'mr-6 bg-white/[0.06]'}`}>
           <span className={`w-[78px] shrink-0 font-mono text-[12px] font-black ${r.moving ? 'text-[#ffcf85]' : 'text-[#7fd8ff]'}`}>{r.shown}</span>
-          <span className="min-w-0 flex-1 break-keep text-[12.5px] font-bold leading-snug text-white/85"><span className="mr-1 text-[11px] opacity-80">{r.src}</span>{r.text}{r.moving && shift !== 0 && <span className="ml-1 font-mono text-[10.5px] text-white/40">(원래 {r.t})</span>}</span>
+          <span className="min-w-0 flex-1 break-keep text-[12.5px] font-bold leading-snug text-white/85"><span className="mr-1 text-[11px] opacity-80">{r.src}</span>{r.text}{r.moving && shift !== 0 && <span className="ml-1 font-mono text-[10.5px] text-white/40">(원래 {r.t})</span>}{r.zoom && <span className="ml-1 text-[10.5px] text-[#7fd8ff]">🔍</span>}</span>
+          {r.zoom && zoom === `${r.moving}${r.t}` && <p className="ms-fade-up mt-1 w-full break-keep rounded-lg bg-black/30 px-2 py-1.5 text-[12px] font-bold leading-snug text-[#f4efe2]">{r.zoom}</p>}
         </div>))}
       </div>
       <div className="sticky bottom-[-18px] z-10 -mx-4 mt-3 border-t border-white/10 bg-[#0b1220]/95 px-4 pb-3 pt-2 backdrop-blur">

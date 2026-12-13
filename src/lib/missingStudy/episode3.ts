@@ -44,7 +44,7 @@ export const LOCKS3: LockSpec[] = [
     ['s2-09', 'form', ['s2-08'], undefined, true],
     ['s2-10', 'form', ['s2-08', 'g1']],
     ['s2-11', 'slide', ['s2-10']],
-    ['s2-12', 'form', ['s2-11'], undefined, true],
+    ['s2-12', 'form', ['s2-11', 'm2'], undefined, true],
     ['act2-end', 'look', ['s2-07', 's2-11', 'h2', 'g1', 'm2']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, id === 'act2-end' ? '2막 정리' : '', id, kind, requires, length, optional)),
   // Act 3: d1–d3 and n1–n3 are lines of the last two statements
