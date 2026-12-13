@@ -361,6 +361,9 @@ export type Ep3Reveal = {
   steps?: Record<string, { title: string; prompt: string }>;
   /** The act's closing line, full screen. */
   curtain?: string;
+  /** The report's questions as far as the case has got (a later reveal's list replaces an earlier one: options that
+   *  would give a turn away come only once it is past). */
+  report?: ReportField2[];
 };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -374,7 +377,7 @@ export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
 /** EP.3's draft locks (components/sleepless): the ids say where, never what opens them. */
 export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'monday' | 'clutch' | 'call-jaeyoon' | 'act1-end'
-  | `s2-${string}` | 'act2-end';
+  | `s2-${string}` | 'act2-end' | `s3-${string}`;
 export type LockId = Ep1LockId | Ep2LockId | Ep3LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -457,8 +460,9 @@ export type Ep1EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
 /** EP.2 has seven endings; their ids say nothing of the story (the CHECK on ms_runs.ending lists them). */
 export type EndingId = Ep1EndingId | 'normal2' | 'bad2' | 'bad3' | 'bad4';
 export type EndingScene = {
-  /** EP.1's drawn scenes, or `m-<picture>` for EP.2's (public/puzzle-mansion/bg/<picture>.webp). */
-  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' | `m-${string}`;
+  /** EP.1's drawn scenes, `m-<picture>` for EP.2's (public/puzzle-mansion/bg/<picture>.webp), `s-<picture>` for
+   *  EP.3's (public/sleepless/<picture>.webp). */
+  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' | `m-${string}` | `s-${string}`;
   cast?: { id: CharId; expr: Expr }[];
   lines: { who?: CharId; text: string }[];
 };

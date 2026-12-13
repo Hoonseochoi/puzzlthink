@@ -39,7 +39,11 @@ type Bg = 'seaside' | 'study' | 'night' | 'police' | 'dawn';
 
 /** An ending background: the illustration (the study dimmed), or the code-drawn scene if it fails to load. EP.2's scenes
  *  are `m-<picture>`: its room pictures under public/puzzle-mansion/bg. */
-export function SceneBg({ bg }: { bg: Bg | `m-${string}` }) {
+export function SceneBg({ bg }: { bg: Bg | `m-${string}` | `s-${string}` }) {
+  if (bg.startsWith('s-')) {
+    // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
+    return <div className="h-full w-full bg-[#070b14]"><img src={`/sleepless/${bg.slice(2)}.webp`} alt="" className="h-full w-full object-cover" style={{ filter: 'brightness(.62)' }} /></div>;
+  }
   if (bg.startsWith('m-')) {
     // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
     return <div className="h-full w-full bg-[#15110d]"><img src={`/puzzle-mansion/bg/${bg.slice(2)}.webp`} alt="" className="h-full w-full object-cover" style={{ filter: 'brightness(.62)' }} /></div>;

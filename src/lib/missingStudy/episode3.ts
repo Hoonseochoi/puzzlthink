@@ -46,15 +46,34 @@ export const LOCKS3: LockSpec[] = [
     ['s2-11', 'slide', ['s2-10']],
     ['s2-12', 'form', ['s2-11'], undefined, true],
     ['act2-end', 'look', ['s2-07', 's2-11', 'h2', 'g1', 'm2']],
-  ] as [Ep3LockId, LockSpec['kind'], string[], number?, boolean?][]).map(([id, kind, requires, length, optional], i) => L({
-    id, kind, requires, title: id === 'act2-end' ? '2막 정리' : `2막 · ${i}`, prompt: '', ...(length ? { length } : {}),
-    ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0, optional }),
-  })),
+  ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, id === 'act2-end' ? '2막 정리' : '', id, kind, requires, length, optional)),
+  // Act 3: d1–d3 and n1–n3 are lines of the last two statements
+  ...([
+    ['s3-00', 'look', ['act2-end']],
+    ['s3-01', 'form', ['s3-00']],
+    ['s3-02', 'form', ['s3-01']],
+    ['s3-03', 'digits', ['s3-02'], 4],
+    ['s3-04', 'digits', ['s3-03'], 4],
+    ['s3-05', 'board', ['s3-04']],
+    ['s3-06', 'look', ['s3-05', 'd1', 'd2', 'd3']],
+    ['s3-07', 'form', ['s3-06']],
+    ['s3-08', 'look', ['s3-07']],
+    ['s3-09', 'form', ['s3-08']],
+    ['s3-10', 'form', ['s3-09']],
+    ['s3-11', 'form', ['s3-10'], undefined, true],
+    ['s3-12', 'look', ['s3-10', 'n1', 'n2', 'n3']],
+    ['s3-13', 'digits', ['s3-12'], 4, true],
+  ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(3, i, '', id, kind, requires, length, optional)),
 ];
+type Step3 = [Ep3LockId, LockSpec['kind'], string[], number?, boolean?];
+function plain(act: number, i: number, title: string, id: Ep3LockId, kind: LockSpec['kind'], requires: string[], length?: number, optional?: boolean): LockSpec {
+  return L({ id, kind, requires, title: title || `${act}막 · ${i}`, prompt: '', ...(length ? { length } : {}),
+    ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0, optional }) });
+}
 
 /** The act a step belongs to, and the acts' names. */
 export const ACT_TITLES3: Record<number, string> = { 1: '사라진 대표', 2: '검수팀', 3: '잠들지 않는 비서' };
-export const actOf3 = (id: Ep3LockId) => (id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
+export const actOf3 = (id: Ep3LockId) => (id.startsWith('s3-') ? 3 : id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
 
 /** The story clock when each step starts (01-17). */
 /** The intro's picture per page (under public/sleepless/), then the room the questioning happens in. */
@@ -65,6 +84,8 @@ export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
   door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', monday: '10:20', 'hidden-album': '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
   's2-00': '13:00', 's2-01': '13:30', 's2-02': '15:00', 's2-03': '15:30', 's2-04': '16:00', 's2-05': '16:30', 's2-06': '16:40', 's2-07': '17:00',
   's2-08': '17:20', 's2-09': '17:40', 's2-10': '18:00', 's2-11': '18:20', 's2-12': '18:40', 'act2-end': '19:00',
+  's3-00': '20:00', 's3-01': '20:15', 's3-02': '20:30', 's3-03': '20:40', 's3-04': '20:50', 's3-05': '21:20', 's3-06': '22:30',
+  's3-07': '22:40', 's3-08': '22:50', 's3-09': '23:05', 's3-10': '23:25', 's3-11': '23:30', 's3-12': '23:40', 's3-13': '23:55',
 };
 
 export type Episode3 = EpisodeBase;

@@ -72,7 +72,8 @@ export function BoardLock({ spec, board, run, onSubmit }: { spec: LockSpec; boar
   const cardChip = (id: string, inGap: boolean) => {
     const c = board.cards.find((x) => x.id === id)!;
     const red = inGap && clashes.some((k) => k.card === id);
-    return <button key={id} type="button" onClick={() => (inGap ? back(id) : setPick(pick === id ? null : id))}
+    // with a card in hand, a tap on a placed card puts the new one beside it (the gap below takes the tap)
+    return <button key={id} type="button" onClick={() => { if (inGap && pick) return; if (inGap) back(id); else setPick(pick === id ? null : id); }}
       className={`ms-press flex w-full items-start gap-2 rounded-xl px-2.5 py-2 text-left text-[12.5px] font-bold leading-snug ${red ? 'bg-[#4a1418] text-[#ffd4d4] ring-2 ring-[#ff5a5a]' : pick === id ? 'bg-[#7fd8ff] text-[#0b1220] ring-2 ring-white' : 'bg-[#f4efe2] text-[#1d2433]'}`}>
       <span className="shrink-0 rounded-md bg-black/10 px-1.5 py-0.5 text-[11px] font-black">{c.src}</span>
       <span className="min-w-0 flex-1 break-keep">{c.who && <b className="mr-1">{CHAR[c.who]?.name}</b>}{c.text}</span>
