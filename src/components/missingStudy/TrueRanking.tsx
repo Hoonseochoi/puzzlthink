@@ -113,7 +113,7 @@ export function TrueRankingBoard() {
 }
 
 /** The compact top-5 card (and my place below it when I am further down), 첫 플레이 first. */
-export function TrueRankingCard({ className = '' }: { className?: string }) {
+export function TrueRankingCard({ className = '', label }: { className?: string; /** e.g. 'EP.2', before TRUE END ONLY */ label?: string }) {
   const t = useTranslations('PuzzleCrimeRanking');
   const [board, setBoard] = useState<TrueBoard>('first');
   const rows = useTrueRanking(5, board);
@@ -121,7 +121,7 @@ export function TrueRankingCard({ className = '' }: { className?: string }) {
     <section className={`rounded-2xl border border-[#e0a43a]/30 bg-[#140f0b]/85 p-4 sm:p-5 ${className}`} aria-label={t('title')}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-mono text-[10px] font-black tracking-[0.2em] text-[#e0a43a]">TRUE END ONLY</p>
+          <p className="font-mono text-[10px] font-black tracking-[0.2em] text-[#e0a43a]">{label ? `${label} · ` : ''}TRUE END ONLY</p>
           <h3 className="mt-0.5 text-[15px] font-black text-white">{t('title')}</h3>
         </div>
         <span className="shrink-0 rotate-[6deg] rounded border-2 border-[#b8292c] px-1.5 font-mono text-[10px] font-black text-[#ff8a7a]">TOP 5</span>

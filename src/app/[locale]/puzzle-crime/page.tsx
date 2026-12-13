@@ -14,6 +14,7 @@ import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import { CrimeReviews } from '@/components/missingStudy/Reviews';
 import MansionReviews from '@/components/puzzleMansion/MansionReviews';
 import { TrueRankingCard } from '@/components/missingStudy/TrueRanking';
+import { MansionRankingCard } from '@/components/puzzleMansion/MansionBoards';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_NAME, SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata } from '@/lib/seo';
 
@@ -239,7 +240,9 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
         <section className="mt-12 scroll-mt-20" id="ranking">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.rankingTitle}</h2>
           <p className="mt-1 break-keep text-[13.5px] text-white/55">{c.rankingLead}</p>
-          <TrueRankingCard className="mt-4" />
+          {/* newest episode first (owner 12/13: EP.2 gets its board too) */}
+          <MansionRankingCard className="mt-4" />
+          <TrueRankingCard className="mt-3" label="EP.1" />
         </section>
 
         {/* player reviews of each episode, newest episode first (compact lists; the full ones are on the episode pages). Plain HTML, no Review markup. */}

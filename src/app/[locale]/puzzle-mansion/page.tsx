@@ -5,6 +5,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { TestingBadge } from '@/components/puzzleCrime/CrimeParts';
+import { MansionRecords } from '@/components/puzzleMansion/MansionBoards';
 import MansionEntry from '@/components/puzzleMansion/MansionEntry';
 import MansionReviews from '@/components/puzzleMansion/MansionReviews';
 import MansionTeaser from '@/components/puzzleMansion/MansionTeaser';
@@ -58,6 +59,8 @@ export default async function PuzzleMansionPage({ params }: { params: Promise<{ 
         {/* EP.2 trailer: real puzzles from the game, fast cuts */}
         <MansionTeaser className="mt-6" />
         <div id="enter" className="mt-6 scroll-mt-24"><MansionEntry /></div>
+        {/* owner 12/13: records (four-step icon board) and the TRUE END ranking, as on EP.1's page */}
+        <div id="ranking" className="scroll-mt-24"><MansionRecords /></div>
         <section id="reviews" className="mt-12 scroll-mt-20">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{en ? 'Player reviews' : '플레이 후기'}</h2>
           <div className="mt-4"><MansionReviews /></div>

@@ -159,6 +159,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/13', icon: Trophy,
+        ko: { title: 'EP.2 기록판과 추리 랭킹이 생겼어요', desc: 'EP.2 페이지와 게임 메뉴에서 엔딩 컬렉션, 단계별 클리어 아이콘, TRUE END 랭킹(첫 플레이·재도전)을 볼 수 있어요.' },
+        en: { title: 'EP.2 records and ranking', desc: 'The EP.2 page and the in-game menu now show your endings, the step-by-step clear icons and the TRUE END ranking (first play and replay).' },
+      },
+      {
         date: '12/13', icon: DoorOpen,
         ko: { title: 'EP.1을 깬 분께 EP.2가 열렸어요', desc: '「사라진 퍼즐 작가의 서재」를 끝까지 푼 회원이라면 누구나 EP.2를 플레이할 수 있어요. 앱에서도 열렸어요.' },
         en: { title: 'EP.2 opens once you clear EP.1', desc: 'Any member who finished 「The Missing Puzzle Maker’s Study」 can now play EP.2, in the app too.' },

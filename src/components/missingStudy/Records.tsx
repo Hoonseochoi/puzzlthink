@@ -10,6 +10,7 @@ import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from '@/components/DetectiveIcons';
+import { mansionNameKey, type MansionTier } from '@/components/MansionIcons';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { ReviewSheet } from './Reviews';
@@ -103,6 +104,10 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
   const { signIn } = useAuth();
   const col = rec?.collection ?? EMPTY;
   const [review, setReview] = useState(false);
+  // EP.2 has its own icon set (pm-*, MansionIcons) on the same four steps: clear → TRUE END → grade → ranking
+  const ep2 = useEpisode().id === 'ep2';
+  const pre = ep2 ? 'pm' : 'pc';
+  const tierName = (tier: string) => ti(ep2 ? mansionNameKey(tier as MansionTier) : detectiveNameKey(tier as Parameters<typeof detectiveNameKey>[0]));
   return (
     <div className="text-[#f3e7d0]">
       <div className="flex items-baseline justify-between">
@@ -137,12 +142,12 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
       <div className="mt-3 flex items-center gap-3 rounded-xl bg-white/[.06] p-2.5">
         {/* the clear and TRUE END icons, the grade icon (one, from the first run) and the ranking place held now */}
         <div className="grid min-w-0 flex-1 grid-cols-4 gap-1">
-          {([['clear', 'needClear'], ['true', 'needTrue'], [DETECTIVE_GRADES.find((g) => rec?.icons.includes(`pc-${g}`)) ?? 's', 'needGrade'],
-            [DETECTIVE_RANKS.find((g) => rec?.icons.includes(`pc-${g}`)) ?? 'r1', 'needRank']] as const).map(([tier, need]) => {
-            const icon = `pc-${tier}`, mine = !!rec?.icons.includes(icon), name = ti(detectiveNameKey(tier));
+          {([['clear', 'needClear'], ['true', 'needTrue'], [DETECTIVE_GRADES.find((g) => rec?.icons.includes(`${pre}-${g}`)) ?? 's', 'needGrade'],
+            [DETECTIVE_RANKS.find((g) => rec?.icons.includes(`${pre}-${g}`)) ?? 'r1', 'needRank']] as const).map(([tier, need]) => {
+            const icon = `${pre}-${tier}`, mine = !!rec?.icons.includes(icon), name = tierName(tier);
             return <span key={need} className={`flex min-w-0 flex-col items-center gap-0.5 text-center ${mine ? '' : 'opacity-35 grayscale'}`} title={name}>
               <Stone name="" size={36} icon={icon} />
-              <span className="line-clamp-2 break-keep text-[10px] font-black leading-tight">{mine ? name : need === 'needTrue' ? 'TRUE END' : t(need)}</span>
+              <span className="line-clamp-2 break-keep text-[10px] font-black leading-tight">{mine ? name : need === 'needTrue' ? 'TRUE END' : t(ep2 && need === 'needClear' ? 'needClear2' : need)}</span>
             </span>;
           })}
         </div>
@@ -158,17 +163,24 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
   );
 }
 
+/** The grade rule's message key for this episode (EP.2 grades with its relationship map: ms_grade). */
+function useRuleKey() {
+  const ep2 = useEpisode().id === 'ep2';
+  return (g: Grade) => `rule${g}${ep2 ? '2' : ''}` as const;
+}
+
 /** On the entry page, under the intro: the player's 퍼즐 크라임 records. */
 export function CrimeRecordsCard() {
   const t = useTranslations('PuzzleCrimeRecords');
   const rec = useRecords();
+  const rule = useRuleKey();
   return (
     <section className="mt-5 rounded-2xl border border-[#e0a43a]/30 bg-[#140f0b]/85 p-4 sm:p-5" aria-label={t('title')}>
       <h3 className="mb-3 flex items-center gap-1.5 text-[15px] font-black text-white"><Search size={16} className="text-[#ffd98a]" />{t('title')}</h3>
       <RecordsBody rec={rec} />
       <details className="mt-3 rounded-xl bg-white/[.04] px-3 py-2 text-[#f3e7d0]">
         <summary className="cursor-pointer text-[11.5px] font-black text-white/60">{t('rules')}</summary>
-        <ul className="mt-2 space-y-1.5 pb-1">{GRADES.map((g) => <li key={g} className="flex items-center gap-2 text-[11.5px] font-bold text-white/70"><GradeSeal grade={g} size={20} /><span className="break-keep">{t(`rule${g}`)}</span></li>)}</ul>
+        <ul className="mt-2 space-y-1.5 pb-1">{GRADES.map((g) => <li key={g} className="flex items-center gap-2 text-[11.5px] font-bold text-white/70"><GradeSeal grade={g} size={20} /><span className="break-keep">{t(rule(g))}</span></li>)}</ul>
       </details>
     </section>
   );
@@ -180,6 +192,7 @@ export const RecordsIcon = Search;
 export function RecordsSheet({ onClose }: { onClose: () => void }) {
   const t = useTranslations('PuzzleCrimeRecords');
   const rec = useRecords();
+  const rule = useRuleKey();
   // its own entry on the shared back stack: the system back gesture closes the sheet, not the game
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; }, [onClose]);
@@ -194,7 +207,7 @@ export function RecordsSheet({ onClose }: { onClose: () => void }) {
         <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-[#f3e7d0]" aria-label={t('close')}><X size={17} /></button>
       </div>
       <RecordsBody rec={rec} />
-      <ul className="mt-3 space-y-1.5 rounded-xl bg-white/[.04] p-3">{GRADES.map((g) => <li key={g} className="flex items-center gap-2 text-[11.5px] font-bold text-[#f3e7d0]/70"><GradeSeal grade={g} size={20} /><span className="break-keep">{t(`rule${g}`)}</span></li>)}</ul>
+      <ul className="mt-3 space-y-1.5 rounded-xl bg-white/[.04] p-3">{GRADES.map((g) => <li key={g} className="flex items-center gap-2 text-[11.5px] font-bold text-[#f3e7d0]/70"><GradeSeal grade={g} size={20} /><span className="break-keep">{t(rule(g))}</span></li>)}</ul>
     </div>
   </div>;
 }

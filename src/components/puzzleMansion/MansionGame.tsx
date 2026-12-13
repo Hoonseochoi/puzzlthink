@@ -8,10 +8,10 @@
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { forgetLayer, hasLayer, popLayerThen, pushLayer } from '@/lib/backStack';
-import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Eye, Gavel, Hourglass, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Eye, Gavel, Hourglass, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
 import type { AwayShow, CharId, Clue, Ending, HintTarget, LockId, Room, StatementView, WatchView } from '@/lib/missingStudy/types';
-import { EndingShelf, GRADE_NEED } from '../missingStudy/Records';
+import { EndingShelf, GRADE_NEED, RecordsSheet } from '../missingStudy/Records';
 import { SceneBg } from '../missingStudy/Scenes';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
@@ -24,7 +24,7 @@ import { buzz, isMuted, play, setMuted } from '@/lib/missingStudy/sfx';
 import { type LockFeedback } from '../missingStudy/Locks';
 import { NumberLock } from '../missingStudy/NumberLock';
 import { ClueTile, LetterLine } from '../missingStudy/ClueCard';
-import { ClueViewer, EndingPlayer, HintSheet, Magnifiers, MomentCutIn } from '../missingStudy/Panels';
+import { ClueViewer, EndingPlayer, HintSheet, Magnifiers, MomentCutIn, RankingSheet } from '../missingStudy/Panels';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { WatchMoment } from '../missingStudy/Watch';
 import { EvidenceBox, type BoxCard } from '../missingStudy/EvidenceBox';
@@ -81,6 +81,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const [muted, setMute] = useState(() => (typeof window === 'undefined' ? false : isMuted()));
   const [room, setRoom] = useState<Room['id'] | null>(null);
   const [menu, setMenu] = useState(false);
+  const [boards, setBoards] = useState<'records' | 'ranking' | null>(null);
   const [lastFloor, setLastFloor] = useState<1 | 2>(1);
   const [sheet, setSheet] = useState<Sheet>(null);
   const [box, setBox] = useState(false);
@@ -643,10 +644,15 @@ function Mansion({ onExit }: { onExit: () => void }) {
           <DockBtn on={false} red={reportOpen} dim={!reportOpen} onClick={openReport} icon={reportOpen ? <Gavel size={19} /> : <Lock size={17} />} label="신고" faded={coach?.step === 'dock'} />
         </div>
       </nav>}
+      {boards === 'records' && <RecordsSheet onClose={() => setBoards(null)} />}
+      {boards === 'ranking' && <RankingSheet onClose={() => setBoards(null)} />}
       {menu && <SheetFrame onClose={() => setMenu(false)} title="메뉴">
         <div className="grid gap-2">
           <MenuRow onClick={() => { const m = !muted; setMuted(m); setMute(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? '소리 · 진동 꺼짐' : '소리 · 진동 켜짐'} />
           <MenuRow onClick={() => { setMenu(false); setSheet({ kind: 'rules' }); }} icon={<BookOpen size={18} />} label="회장의 퍼즐 수첩 (규칙)" />
+          {/* owner 12/13: the records (four-step icons) and the rankings, as in EP.1 */}
+          <MenuRow onClick={() => { setMenu(false); setBoards('records'); }} icon={<Search size={18} />} label="내 기록 · 단계별 클리어" />
+          <MenuRow onClick={() => { setMenu(false); setBoards('ranking'); }} icon={<Trophy size={18} />} label="랭킹" />
           <MenuRow onClick={() => { setMenu(false); setConfirmRestart(true); }} icon={<RotateCcw size={18} />} label="처음부터 다시 하기" />
           <p className="px-1 text-[11px] font-bold text-white/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 해요.'}</p>
         </div>
