@@ -35,15 +35,27 @@ function Verdict({ fb, wrong }: { fb: LockFeedback; wrong: string }) {
 export function BoardLock({ spec, board, run, onSubmit }: { spec: LockSpec; board: Board3; run: string; onSubmit: (code: string) => Promise<LockFeedback> }) {
   const { CHAR } = useEpisode();
   const [placed, setPlaced] = usePlaced<Record<string, number | 'x'>>(`puzzlthink:sleepless:board:${run}:${spec.id}`, {});
-  const [pick, setPick] = useState<string | null>(null);
+  const coach = board.coach;
+  // a first visit (nothing placed yet) starts with the walk-through card in hand and its gap glowing
+  const fresh = Object.keys(placed).length === 0;
+  const [pick, setPick] = useState<string | null>(fresh && coach ? coach.card : null);
+  const [coached, setCoached] = useState(false);
   const [fb, setFb] = useState<LockFeedback>('idle');
   useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
-  const tray = board.cards.filter((c) => placed[c.id] === undefined);
+  useEffect(() => {
+    if (!fresh || !coach) return;
+    const t = window.setTimeout(() => document.getElementById(`board-gap-${coach.gap}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+    return () => window.clearTimeout(t);
+  }, [fresh, coach]);
+  const coaching = !!coach && fresh;
+  const rank = (id: string) => { const i = board.order?.indexOf(id) ?? -1; return i < 0 ? 99 : i; };
+  const tray = board.cards.filter((c) => placed[c.id] === undefined).sort((a, b) => rank(a.id) - rank(b.id));
   const clashes = (board.clash ?? []).filter((k) => placed[k.card] === k.gap);
   const put = (g: number | 'x') => {
     if (!pick) return;
     // a card landing on a machine record turns red (and someone speaks up, below)
     const clash = (board.clash ?? []).some((k) => k.card === pick && k.gap === g);
+    setCoached(!!coach && fresh && pick === coach.card && g === coach.gap);
     setPlaced((p) => ({ ...p, [pick]: g })); setPick(null);
     if (clash) { play('wrong'); buzz([20, 40, 20]); } else { play('tap'); buzz(8); }
   };
@@ -67,15 +79,16 @@ export function BoardLock({ spec, board, run, onSubmit }: { spec: LockSpec; boar
   const gap = (g: number) => {
     const here = board.cards.filter((c) => placed[c.id] === g);
     const red = clashes.some((k) => k.gap === g);
-    return <div key={`g${g}`} onClick={() => put(g)} role="button" tabIndex={0}
-      className={`ml-[52px] min-h-[30px] rounded-xl border border-dashed px-1.5 py-1 transition ${pick ? 'border-[#7fd8ff] bg-[#7fd8ff]/10' : 'border-white/12'} ${red ? 'border-[#ff5a5a] bg-[#ff5a5a]/10' : ''}`}>
+    const glow = coaching && coach?.gap === g;
+    return <div key={`g${g}`} id={`board-gap-${g}`} onClick={() => put(g)} role="button" tabIndex={0}
+      className={`ml-[52px] min-h-[30px] rounded-xl border border-dashed px-1.5 py-1 transition ${pick ? 'border-[#7fd8ff] bg-[#7fd8ff]/10' : 'border-white/12'} ${red ? 'border-[#ff5a5a] bg-[#ff5a5a]/10' : ''} ${glow ? 'ms-hot-glow scroll-mt-32 border-2 border-solid border-[#7fd8ff]' : ''}`}>
       {here.length ? <div className="space-y-1">{here.map((c) => cardChip(c.id, true))}</div> : pick ? <p className="py-1 text-center text-[11px] font-black text-[#7fd8ff]">여기에 놓기</p> : null}
     </div>;
   };
   return (
     <div className="text-white">
       <p className="rounded-xl bg-[#0b1a2a] px-3 py-2 text-[12px] font-black text-[#bfeaff] ring-1 ring-[#7fd8ff]/30">📄 {board.form}</p>
-      <p className="mt-2 text-[11.5px] font-bold text-white/55">카드를 고른 뒤, 들어갈 칸을 눌러요. 놓은 카드를 누르면 다시 빠져요.</p>
+      <p className="mt-2 text-[11.5px] font-bold text-white/55">아래에서 카드를 고른 뒤, 들어갈 칸을 눌러요. 놓은 카드를 누르면 다시 빠져요.</p>
       <div className="mt-3 rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
         <p className="mb-2 flex items-center gap-1.5 text-[12px] font-black text-white/80"><Portrait id="serin" size={22} />{board.lane}</p>
         <div className="space-y-1.5">
@@ -91,21 +104,30 @@ export function BoardLock({ spec, board, run, onSubmit }: { spec: LockSpec; boar
             </div>;
           })}
         </div>
-        <div onClick={() => put('x')} role="button" tabIndex={0} className={`mt-3 rounded-xl border-2 border-dashed p-2 ${pick ? 'border-[#ffd56a] bg-[#ffd56a]/10' : 'border-[#ffd56a]/35'}`}>
-          <p className="mb-1 flex items-center gap-1 text-[11.5px] font-black text-[#ffd56a]"><CircleHelp size={13} />설명 안 되는 것 (옆으로 빼 두기)</p>
-          <div className="space-y-1">{board.cards.filter((c) => placed[c.id] === 'x').map((c) => cardChip(c.id, true))}</div>
-        </div>
       </div>
       {clashes.map((k) => <div key={k.card} className="ms-fade-up mt-3 flex items-start gap-2 rounded-2xl bg-[#101c30] p-2.5 ring-1 ring-[#58c8e8]/40">
         <Portrait id={k.who} size={34} /><p className="flex-1 break-keep text-[13px] font-bold leading-relaxed text-[#dff6ff]"><b className="mr-1 text-[#58c8e8]">✦ {CHAR[k.who]?.name}</b>{k.line}</p>
       </div>)}
-      <div className="mt-3">
-        <p className="mb-1.5 text-[12px] font-black text-white/70">놓을 카드 {tray.length ? `(${tray.length})` : ''}</p>
-        <div className="space-y-1.5">{tray.map((c) => cardChip(c.id, false))}</div>
-      </div>
-      <div className="mt-4 flex gap-2">
+      {/* the hand stays in view at the bottom while the board scrolls */}
+      <div className="sticky bottom-[-18px] z-10 -mx-4 mt-3 border-t border-white/10 bg-[#0b1220]/95 px-4 pb-3 pt-2 backdrop-blur">
+        {(coaching || coached) && coach && <div className="ms-fade-up mb-2 flex items-start gap-2 rounded-2xl bg-[#101c30] p-2.5 ring-1 ring-[#7fd8ff]/40">
+          <Portrait id={coach.who} size={30} /><p className="flex-1 break-keep text-[12.5px] font-bold leading-snug text-[#dff6ff]"><b className="mr-1 text-[#7fd8ff]">{CHAR[coach.who]?.name}</b>{coaching ? coach.text : (coach.after ?? '좋아. 나머지도 그렇게.')}</p>
+        </div>}
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="mb-1.5 text-[12px] font-black text-white/70">놓을 카드 ({tray.length}){pick ? ' · 이제 칸을 눌러요' : ''}</p>
+            <div className="max-h-[26dvh] space-y-1.5 overflow-y-auto">{tray.map((c) => cardChip(c.id, false))}</div>
+          </div>
+          <div onClick={() => put('x')} role="button" tabIndex={0} className={`w-[38%] shrink-0 self-stretch overflow-y-auto rounded-xl border-2 border-dashed p-2 max-h-[30dvh] ${pick ? 'border-[#ffd56a] bg-[#ffd56a]/10' : 'border-[#ffd56a]/35'}`}>
+            <p className="mb-1 flex items-center gap-1 text-[11.5px] font-black leading-tight text-[#ffd56a]"><CircleHelp size={13} className="shrink-0" />설명 안 되는 것</p>
+            <p className="mb-1.5 text-[10.5px] font-bold leading-snug text-[#ffd56a]/70">어디에도 안 맞으면 여기로 빼 둬요</p>
+            <div className="space-y-1">{board.cards.filter((c) => placed[c.id] === 'x').map((c) => cardChip(c.id, true))}</div>
+          </div>
+        </div>
+      <div className="mt-2 flex gap-2">
         <button type="button" onClick={() => { setPlaced(() => ({})); setPick(null); }} className="ms-press flex items-center justify-center gap-1 rounded-xl bg-white/10 px-3 py-3 text-[13px] font-black text-white/80"><RotateCcw size={14} />다시</button>
         <button type="button" disabled={!ready || fb === 'busy'} onClick={send} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />이대로 적기</button>
+      </div>
       </div>
       <Verdict fb={fb} wrong="서윤: 음… 어딘가 앞뒤가 안 맞아. 기계 기록부터 다시 보자." />
     </div>

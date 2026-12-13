@@ -22,6 +22,7 @@ import { ClueViewer, HintSheet, Magnifiers } from '../missingStudy/Panels';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, LookLock, MatchLock } from './Locks3';
+import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
@@ -65,8 +66,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   }, [reveals, st?.statements, st?.deductions]);
   // the boards the next locks need (sent with earlier reveals)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices'>> = { boards: {}, matches: {}, choices: {} };
-    for (const r of Object.values(reveals)) { Object.assign(out.boards, r?.ep3?.boards); Object.assign(out.matches, r?.ep3?.matches); Object.assign(out.choices, r?.ep3?.choices); }
+    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones'>> = { boards: {}, matches: {}, choices: {}, phones: {} };
+    for (const r of Object.values(reveals)) { Object.assign(out.boards, r?.ep3?.boards); Object.assign(out.matches, r?.ep3?.matches); Object.assign(out.choices, r?.ep3?.choices); Object.assign(out.phones, r?.ep3?.phones); }
     return out;
   }, [reveals]);
   // cards shown by a reveal go into the notebook (a reload takes them back from the server)
@@ -182,7 +183,10 @@ function Desk({ onExit }: { onExit: () => void }) {
         <button type="button" onClick={() => { if (window.confirm('처음부터 다시 할까요? 이 초안의 진행이 지워져요.')) void run.restart(); }} className="mx-auto mt-8 flex items-center gap-1 text-[12px] font-bold text-white/35"><RotateCcw size={12} />처음부터</button>
       </div>
 
-      {spec && <Sheet title={spec.title} onClose={() => setSheet(null)} onHint={!solved.has(spec.id) && spec.kind !== 'look' ? () => { setHintError(null); setHintFor(spec.id as HintTarget); } : undefined}>{sheetBody()}</Sheet>}
+      {spec && spec.kind === 'digits' && !solved.has(spec.id) && ep3.phones[spec.id]
+        ? <PhoneLock spec={spec} phone={ep3.phones[spec.id]} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} onClose={() => setSheet(null)}
+          onHint={() => { setHintError(null); setHintFor(spec.id as HintTarget); }} />
+        : spec && <Sheet title={spec.title} onClose={() => setSheet(null)} onHint={!solved.has(spec.id) && spec.kind !== 'look' ? () => { setHintError(null); setHintFor(spec.id as HintTarget); } : undefined}>{sheetBody()}</Sheet>}
 
       {notebook && <Sheet title={`수첩 · 카드 ${cards.length}`} onClose={() => setNotebook(false)}>
         {cards.length ? <div className="grid grid-cols-2 gap-2">{[...cards].reverse().map((c) => <ClueTile key={c.id} clue={c} no={save.clues.indexOf(c.id) + 1} fresh={fresh.has(c.id)} pinned={save.pins[c.id]} onOpen={() => openCard(c)} />)}</div>

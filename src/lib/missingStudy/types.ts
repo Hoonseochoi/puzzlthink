@@ -269,6 +269,10 @@ export type Board3 = {
   clash?: { card: string; gap: number; with: number; who: CharId; line: string }[];
   /** The line said once the board is right. */
   done?: string;
+  /** The first-time walk-through: this card starts picked, this gap glows, the partner says how; after: once it lands. */
+  coach?: { card: string; gap: number; who: CharId; text: string; after?: string };
+  /** The hand's order (card ids), easiest first; the code always follows `cards`. */
+  order?: string[];
 };
 /** EP.3: a sheet of items to give one person each (a calendar's blocks…). */
 export type Match3 = { title: string; lead: string; items: { id: string; label: string; sub?: string }[]; people: CharId[] };
@@ -276,6 +280,28 @@ export type Match3 = { title: string; lead: string; items: { id: string; label: 
 export type Choice3 = { title: string; lead: string; options: { id: string; label: string }[];
   /** Held cards whose server-kept pictures (ms_art) sit above the options, to compare. */
   pics?: { card: string; label: string }[] };
+/** EP.3: a locked phone drawn as its own lock screen, for a digits lock. Everything on it comes with an earlier reveal. */
+export type Phone3 = {
+  /** A held card whose server-kept picture (ms_art) is the wallpaper. */
+  wall?: string;
+  date: string;
+  time: string;
+  /** Words printed on the wallpaper (the picture has none): where, in % of the screen from the top. */
+  marks?: { text: string; top: number }[];
+  widget?: { title: string; value: string };
+  notif?: { app: string; text: string };
+  /** What the 「긴급」 button opens while the phone stays locked. */
+  emergency: { title: string; lines: string[] };
+  /** The partner's one line the first time the screen opens (a direction, never the answer). */
+  tip?: { who: CharId; text: string; expr?: Expr };
+  /** Said on a wrong code. */
+  wrong?: string;
+  /** Someone's word on a particular wrong code: that code, or any code with these digits (sorted) in another order. */
+  reacts?: { code?: string; digits?: string; who: CharId; text: string }[];
+  /** After this many other wrong codes, 「긴급」 blinks once. */
+  flashAfter?: number;
+};
+
 /** EP.3: the lines said as a lock opens (the partner on the phone, the assistant's bubbles), the boards the next
  *  locks need, and the act's last screen. */
 export type Ep3Reveal = {
@@ -283,6 +309,8 @@ export type Ep3Reveal = {
   boards?: Record<string, Board3>;
   matches?: Record<string, Match3>;
   choices?: Record<string, Choice3>;
+  /** Locked phones by digits lock id (drawn by components/sleepless/PhoneLock). */
+  phones?: Record<string, Phone3>;
   /** The act's closing line, full screen. */
   curtain?: string;
 };

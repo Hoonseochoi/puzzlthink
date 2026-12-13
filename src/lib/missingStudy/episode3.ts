@@ -24,10 +24,10 @@ export const LOCKS3: LockSpec[] = [
   L({ id: 'door', kind: 'look', title: '세린 폰 이미지 뜨기', prompt: '증거 봉투 1 · 분석 대기. 케이블을 꽂고 폰의 사본을 떠요.', requires: [] }),
   L({ id: 'serin-phone', kind: 'digits', length: 6, title: '세린 폰 잠금', prompt: '잠금 화면', requires: ['door'], near: ['lock-screen', 'lock-medical'], puzzle: true, freeHints: 1, wrongMs: 0 }),
   L({ id: 'board-1', kind: 'board', title: '시간대별 행적', prompt: '세린의 마지막 한 시간을 한 줄로', requires: ['serin-phone'], puzzle: true, freeHints: 1, wrongMs: 0, from: 'serin-phone' }),
-  L({ id: 'hidden-album', kind: 'digits', length: 6, title: '숨긴 앨범', prompt: '사진 앱 · 숨김', requires: ['serin-phone'], puzzle: true, freeHints: 1, wrongMs: 0 }),
-  L({ id: 'monday', kind: 'match', title: '일정 정리', prompt: '이모지 한 글자로 적힌 일정', requires: ['hidden-album'], puzzle: true, freeHints: 1, wrongMs: 0, from: 'hidden-album' }),
+  L({ id: 'monday', kind: 'match', title: '일정 정리', prompt: '이모지 한 글자로 적힌 일정', requires: ['board-1'], puzzle: true, freeHints: 1, wrongMs: 0, from: 'board-1' }),
+  L({ id: 'hidden-album', kind: 'digits', length: 6, title: '숨긴 앨범', prompt: '사진 앱 · 숨김', requires: ['monday'], puzzle: true, freeHints: 1, wrongMs: 0 }),
   L({ id: 'clutch', kind: 'choice', title: '클러치 사진 견주기', prompt: '두 사진 사이에 달라진 것 하나', requires: ['serin-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0, from: 'serin-phone' }),
-  L({ id: 'call-jaeyoon', kind: 'look', title: '재윤 영상 통화', prompt: '서윤이 남편과 영상 통화를 연결해요.', requires: ['board-1'] }),
+  L({ id: 'call-jaeyoon', kind: 'look', title: '재윤 영상 통화', prompt: '서윤이 남편과 영상 통화를 연결해요.', requires: ['hidden-album'] }),
   L({ id: 'act1-end', kind: 'look', title: '1막 정리', prompt: '오전에 찾은 것을 서윤과 맞춰 봐요.', requires: ['board-1', 'hidden-album', 'monday', 'call-jaeyoon'] }),
 ];
 
@@ -37,7 +37,7 @@ export const INTRO_ART3 = ['sb/cold-open-stern', 'sb/dawn-0641', 'bg/lab'] as co
 export const INTERROGATION_ART3 = '/sleepless/bg/interrogation.webp';
 
 export const CLOCK3: Record<Ep3LockId, string> = {
-  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', 'hidden-album': '10:20', monday: '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
+  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', monday: '10:20', 'hidden-album': '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
 };
 
 export type Episode3 = EpisodeBase;
