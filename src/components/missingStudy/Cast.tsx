@@ -14,11 +14,11 @@ const ep1Expr = (e?: Expr): Ep1Expr | undefined => (e === 'stern' || e === 'cold
 
 type FaceProps = { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string };
 export function Portrait({ id, expr, ...rest }: FaceProps) {
-  if (isEp3Char(id)) return <SleeplessPortrait id={id} size={rest.size} className={rest.className} title={rest.title} />;
+  if (isEp3Char(id)) return <SleeplessPortrait id={id} expr={expr} size={rest.size} className={rest.className} title={rest.title} />;
   return isEp1Char(id) ? <Ep1Portrait id={id} expr={ep1Expr(expr)} {...rest} /> : <MansionPortrait id={id} expr={expr} size={rest.size} className={rest.className} title={rest.title} />;
 }
 
 export function HalfBody({ id, expr, height, young, className, pose }: { id: CharId; expr?: Expr; height?: number; young?: boolean; className?: string; pose?: Pose }) {
-  if (isEp3Char(id)) return <SleeplessHalfBody id={id} height={height} className={className} />;
+  if (isEp3Char(id)) return <SleeplessHalfBody id={id} expr={expr} height={height} className={className} />;
   return isEp1Char(id) ? <Ep1HalfBody id={id} expr={ep1Expr(expr)} height={height} young={young} className={className} pose={pose} /> : <MansionHalfBody id={id} expr={expr} height={height} className={className} />;
 }

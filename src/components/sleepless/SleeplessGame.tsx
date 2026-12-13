@@ -7,9 +7,10 @@
 // a 「초안: 여기까지」 screen.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, ChevronRight, Clock, FlaskConical, Lightbulb, Lock, MessageCircle, RotateCcw, X } from 'lucide-react';
-import type { CharId, Clue, Ep3LockId, Ep3Reveal, HintTarget, LockId, Reveal } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Ep3LockId, Ep3Reveal, Expr, HintTarget, LockId, Reveal } from '@/lib/missingStudy/types';
+import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
-import { CLOCK3, EPISODE3, LOCKS3 } from '@/lib/missingStudy/episode3';
+import { CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3 } from '@/lib/missingStudy/episode3';
 import { msPresent } from '@/lib/missingStudy/client';
 import { type LockFeedback, useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -23,7 +24,7 @@ import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, LookLock, MatchLock } from './Locks3';
 import { SLEEPLESS_ART } from './Cast3';
 
-type Line = { who: CharId | 'sys'; text: string };
+type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
 
 export default function SleeplessGame({ onExit }: { onExit: () => void }) {
   return <EpisodeProvider episode={EPISODE3}><Desk onExit={onExit} /></EpisodeProvider>;
@@ -41,6 +42,9 @@ function Desk({ onExit }: { onExit: () => void }) {
   const run = useCrimeRun(EPISODE3.id, { onReveal });
   const { st, save, setSave, collect } = run;
   const wallet = useWallet(run.member && !!st?.member);
+  // pictures the server keeps for held cards (ms_art), asked for once per run and card
+  const runId = st?.run ?? null;
+  const artLoader = useMemo(() => (runId ? cardArtLoader(runId) : null), [runId]);
   const [sheet, setSheet] = useState<Ep3LockId | null>(null);
   const [notebook, setNotebook] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
@@ -125,6 +129,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   };
 
   return (
+    <CardArtContext.Provider value={artLoader}>
     <Shell onExit={onExit} bar={<>
       <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-17 {now}</span>
       <Magnifiers n={st.tokens} />
@@ -188,7 +193,7 @@ function Desk({ onExit }: { onExit: () => void }) {
         onPin={(who) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
 
       {talkTo && (() => { const sh = sheets.find((x) => x.who === talkTo); return sh ? <Interrogation sheet={sh} cards={cards} onPresent={present} onClose={() => setTalkTo(null)}
-        onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} picks={st.picks} lies={st.lies?.[talkTo]} /> : null; })()}
+        onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} picks={st.picks} lies={st.lies?.[talkTo]} backdrop={INTERROGATION_ART3} /> : null; })()}
 
       {hintFor && <HintSheet target={hintFor} setTarget={(t) => { setHintError(null); setHintFor(t); }} open={hintTargets().includes(hintFor) ? hintTargets() : [hintFor, ...hintTargets()]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={run.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError}
@@ -204,6 +209,7 @@ function Desk({ onExit }: { onExit: () => void }) {
         </div>
       </Sheet>}
     </Shell>
+    </CardArtContext.Provider>
   );
 }
 
@@ -252,8 +258,8 @@ function Intro({ onDone }: { onDone: () => void }) {
   const pages = EPISODE3.letter.body;
   return (
     <div className="relative grid h-full place-items-end">
-      {/* eslint-disable-next-line @next/next/no-img-element -- the yacht at night, a fixed webp with no text in it */}
-      <img src={`${SLEEPLESS_ART}/bg/yacht-night.webp`} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- one picture per page, fixed webps with no text in them */}
+      <img key={i} src={`${SLEEPLESS_ART}/${INTRO_ART3[Math.min(i, INTRO_ART3.length - 1)]}.webp`} alt="" className="ms-fade absolute inset-0 h-full w-full object-cover opacity-75" />
       <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,11,20,.1)_20%,#070b14_78%)]" />
       <button type="button" onClick={() => { play('tap'); if (i < pages.length - 1) setI(i + 1); else onDone(); }} className="relative w-full max-w-[460px] p-6 pb-12 text-left">
         <p className="font-mono text-[11px] font-black tracking-[0.25em] text-[#7fd8ff]">PUZZLE CRIME · EP.3 · DRAFT</p>
@@ -271,7 +277,7 @@ function TalkOverlay({ lines, onDone }: { lines: Line[]; onDone: () => void }) {
   return (
     <div className="fixed inset-0 z-[97] flex items-end justify-center bg-black/55" onClick={() => { play('tap'); if (i < lines.length - 1) setI(i + 1); else onDone(); }}>
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
-        {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} size={48} />}
+        {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : `${l.who === 'moa' ? '✦ ' : ''}${CHAR[l.who]?.name}`}</p>
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>

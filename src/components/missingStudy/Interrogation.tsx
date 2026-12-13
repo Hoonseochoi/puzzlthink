@@ -23,7 +23,7 @@ const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
 
 type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine, picks }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine, picks, backdrop }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
@@ -39,6 +39,8 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   /** EP.2: per line, five of the player's cards to choose from with a right one among them (the server's pick); the
    *  card picker lights them up first. [] = no card that turns this line is held yet. */
   picks?: Record<string, string[]>;
+  /** EP.3: the room behind the speaker (a picture URL); default the police room. */
+  backdrop?: string;
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -99,7 +101,8 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
 
   return (
     <div className="fixed inset-0 z-[94] flex flex-col overflow-hidden bg-[#0d0a08] text-[#f3e7d0]">
-      <div className="absolute inset-0 opacity-60"><SceneBg bg="police" /></div>
+      {/* eslint-disable-next-line @next/next/no-img-element -- an episode's own room, a fixed webp under public/ */}
+      <div className="absolute inset-0 opacity-60">{backdrop ? <img src={backdrop} alt="" className="h-full w-full object-cover" /> : <SceneBg bg="police" />}</div>
       <div className="absolute inset-0 bg-[radial-gradient(80%_55%_at_50%_30%,transparent,rgba(13,10,8,.85))]" />
       <header className="relative z-10 flex items-center gap-2 px-2 pb-1 pt-[max(env(safe-area-inset-top),8px)]">
         <button type="button" onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 active:scale-95" aria-label="진술 닫기"><ChevronLeft size={22} /></button>

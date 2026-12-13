@@ -32,6 +32,10 @@ export const LOCKS3: LockSpec[] = [
 ];
 
 /** The story clock when each step starts (01-17). */
+/** The intro's picture per page (under public/sleepless/), then the room the questioning happens in. */
+export const INTRO_ART3 = ['sb/cold-open-stern', 'sb/dawn-0641', 'bg/lab'] as const;
+export const INTERROGATION_ART3 = '/sleepless/bg/interrogation.webp';
+
 export const CLOCK3: Record<Ep3LockId, string> = {
   door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', 'hidden-album': '10:20', monday: '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
 };

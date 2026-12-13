@@ -273,11 +273,13 @@ export type Board3 = {
 /** EP.3: a sheet of items to give one person each (a calendar's blocks…). */
 export type Match3 = { title: string; lead: string; items: { id: string; label: string; sub?: string }[]; people: CharId[] };
 /** EP.3: a pick among a few options (a gap in a photo…). */
-export type Choice3 = { title: string; lead: string; options: { id: string; label: string }[] };
+export type Choice3 = { title: string; lead: string; options: { id: string; label: string }[];
+  /** Held cards whose server-kept pictures (ms_art) sit above the options, to compare. */
+  pics?: { card: string; label: string }[] };
 /** EP.3: the lines said as a lock opens (the partner on the phone, the assistant's bubbles), the boards the next
  *  locks need, and the act's last screen. */
 export type Ep3Reveal = {
-  say?: { who: CharId | 'sys'; text: string }[];
+  say?: { who: CharId | 'sys'; text: string; expr?: Expr }[];
   boards?: Record<string, Board3>;
   matches?: Record<string, Match3>;
   choices?: Record<string, Choice3>;
