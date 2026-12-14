@@ -87,6 +87,8 @@ export type Clue = {
   picHands?: { x: number; y: number; r: number; at: string };
   /** EP.2: this card has a picture the server keeps (ms_art), sent to a run that holds the card. */
   heldPic?: boolean;
+  /** EP.3: where the card sits: a device's app ('<device>/<app>') or a place ('@<place>'). */
+  at?: string;
   /** EP.2: the room close-up this card's picture replaces once held (an opaque code, RoomObject.art.held). */
   artAt?: string;
   /** Text the server writes onto the photo (a car's plate…), keyed by the label (components/missingStudy/Art.tsx). */
@@ -362,14 +364,41 @@ export type Ep3Reveal = {
   forms?: Record<string, Form3>;
   slides?: Record<string, Slide3>;
   patterns?: Record<string, Pattern3>;
-  /** What later steps are called on the desk (the public lock list keeps plain names for acts 2 and 3). */
-  steps?: Record<string, { title: string; prompt: string }>;
+  /** What the steps are called (the public lock list keeps plain names), where each one is done (a device, a device's
+   *  app 'dev/app', a place '@place'), the line at the top of the desk while it is next (`todo`), and the line while it
+   *  waits on a statement (`wait`). */
+  steps?: Record<string, Step3Info>;
+  /** Devices on the desk (a later entry with the same id replaces the earlier one). */
+  devices?: Device3[];
+  /** Places on the desk (same rule). */
+  places?: Place3[];
   /** The act's closing line, full screen. */
   curtain?: string;
   /** The report's questions as far as the case has got (a later reveal's list replaces an earlier one: options that
    *  would give a turn away come only once it is past). */
   report?: ReportField2[];
 };
+
+/** EP.3: one step as the desk shows it. */
+export type Step3Info = { title: string; prompt: string; at?: string; todo?: string; wait?: string; waitAt?: string };
+/** EP.3: the icons a device's app or a place can wear (the names come with the reveal). */
+export type Icon3 = 'chat' | 'photo' | 'note' | 'calendar' | 'phone' | 'search' | 'mic' | 'heart' | 'moon' | 'watch' | 'boat' | 'star'
+  | 'shield' | 'wifi' | 'spark' | 'trash' | 'terminal' | 'mail' | 'doc' | 'list' | 'room' | 'lab' | 'book' | 'video';
+/** EP.3: a seized device on the desk: whose, what it is, its lock (a lock id; locked until solved) and its apps. */
+export type Device3 = {
+  id: string;
+  owner: CharId;
+  /** Shown in place of the owner's name (a company's files). */
+  name?: string;
+  label: string;
+  kind: 'phone' | 'laptop' | 'files';
+  lock?: string;
+  /** One line on the envelope ("비밀번호까지 적어 냄"). */
+  note?: string;
+  apps: { id: string; name: string; icon: Icon3; color?: string; lock?: string }[];
+};
+/** EP.3: a place on the desk (the yacht, the interview room…). */
+export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 

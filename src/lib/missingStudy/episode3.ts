@@ -19,18 +19,21 @@ export const CHARACTERS3: Character[] = [
 
 const L = (l: Omit<LockSpec, 'id'> & { id: Ep3LockId }): LockSpec => l;
 
-/** The steps, in the order the desk shows them. Look locks open as soon as what they need is met. */
+/** The steps, in story order. Every step keeps a plain name here: what it is called, where it is done (a device, an
+ *  app, a place) and the line the desk shows while it is next all come from the server (Ep3Reveal.steps). Look locks
+ *  open as soon as what they need is met. A requirement may be a line of a statement broken (j1, h1…), which the
+ *  server's ms_met knows. */
 export const LOCKS3: LockSpec[] = [
-  L({ id: 'door', kind: 'look', title: '세린 폰 이미지 뜨기', prompt: '증거 봉투 1 · 분석 대기. 케이블을 꽂고 폰의 사본을 떠요.', requires: [] }),
-  L({ id: 'serin-phone', kind: 'digits', length: 6, title: '세린 폰 잠금', prompt: '잠금 화면', requires: ['door'], near: ['lock-screen', 'lock-medical'], puzzle: true, freeHints: 1, wrongMs: 0 }),
-  L({ id: 'board-1', kind: 'board', title: '시간대별 행적', prompt: '세린의 마지막 한 시간을 한 줄로', requires: ['serin-phone'], puzzle: true, freeHints: 1, wrongMs: 0, from: 'serin-phone' }),
-  L({ id: 'monday', kind: 'match', title: '일정 정리', prompt: '이모지 한 글자로 적힌 일정', requires: ['board-1'], puzzle: true, freeHints: 1, wrongMs: 0, from: 'board-1' }),
-  L({ id: 'hidden-album', kind: 'digits', length: 6, title: '숨긴 앨범', prompt: '사진 앱 · 숨김', requires: ['monday'], puzzle: true, freeHints: 1, wrongMs: 0 }),
-  L({ id: 'clutch', kind: 'choice', title: '클러치 사진 견주기', prompt: '두 사진 사이에 달라진 것 하나', requires: ['serin-phone'], puzzle: true, optional: true, freeHints: 1, wrongMs: 0, from: 'serin-phone' }),
-  L({ id: 'call-jaeyoon', kind: 'look', title: '재윤 영상 통화', prompt: '서윤이 남편과 영상 통화를 연결해요.', requires: ['hidden-album'] }),
-  L({ id: 'act1-end', kind: 'look', title: '1막 정리', prompt: '오전에 찾은 것을 서윤과 맞춰 봐요.', requires: ['board-1', 'hidden-album', 'monday', 'call-jaeyoon'] }),
-  // Act 2, by plain names: the desk shows what each step is called once the server sends it (Ep3Reveal.steps). A
-  // requirement may be a line of a statement broken (h1, g1, m2…), which the server's ms_met knows.
+  L({ id: 'door', kind: 'look', title: '1막 · 0', prompt: '', requires: [] }),
+  ...([
+    ['serin-phone', 'digits', ['door'], 6],
+    ['board-1', 'form', ['serin-phone']],
+    ['clutch', 'choice', ['board-1']],
+    ['monday', 'match', ['clutch']],
+    ['hidden-album', 'digits', ['monday'], 6],
+    ['call-jaeyoon', 'look', ['hidden-album']],
+    ['act1-end', 'look', ['board-1', 'clutch', 'monday', 'hidden-album', 'call-jaeyoon', 'j1']],
+  ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   ...([
     ['s2-00', 'look', ['act1-end']],
     ['s2-01', 'form', ['s2-00']],
@@ -39,14 +42,14 @@ export const LOCKS3: LockSpec[] = [
     ['s2-04', 'slide', ['s2-03']],
     ['s2-05', 'look', ['s2-04']],
     ['s2-06', 'pattern', ['s2-05']],
-    ['s2-07', 'board', ['s2-06']],
+    ['s2-07', 'form', ['s2-06']],
     ['s2-08', 'digits', ['s2-07'], 4],
     ['s2-09', 'form', ['s2-08'], undefined, true],
     ['s2-10', 'form', ['s2-08', 'g1']],
     ['s2-11', 'slide', ['s2-10']],
-    ['s2-12', 'form', ['s2-11', 'm2'], undefined, true],
+    ['s2-12', 'look', ['s2-11', 'm2'], undefined, true],
     ['act2-end', 'look', ['s2-07', 's2-11', 'h2', 'g1', 'm2']],
-  ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, id === 'act2-end' ? '2막 정리' : '', id, kind, requires, length, optional)),
+  ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3: d1–d3 and n1–n3 are lines of the last two statements
   ...([
     ['s3-00', 'look', ['act2-end']],
@@ -54,7 +57,7 @@ export const LOCKS3: LockSpec[] = [
     ['s3-02', 'form', ['s3-01']],
     ['s3-03', 'digits', ['s3-02'], 4],
     ['s3-04', 'digits', ['s3-03'], 4],
-    ['s3-05', 'board', ['s3-04']],
+    ['s3-05', 'look', ['s3-04']],
     ['s3-06', 'look', ['s3-05', 'd1', 'd2', 'd3']],
     ['s3-07', 'form', ['s3-06']],
     ['s3-08', 'look', ['s3-07']],
@@ -68,7 +71,7 @@ export const LOCKS3: LockSpec[] = [
 type Step3 = [Ep3LockId, LockSpec['kind'], string[], number?, boolean?];
 function plain(act: number, i: number, title: string, id: Ep3LockId, kind: LockSpec['kind'], requires: string[], length?: number, optional?: boolean): LockSpec {
   return L({ id, kind, requires, title: title || `${act}막 · ${i}`, prompt: '', ...(length ? { length } : {}),
-    ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0, optional }) });
+    ...(optional ? { optional } : {}), ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0 }) });
 }
 
 /** The act a step belongs to, and the acts' names. */
@@ -81,7 +84,7 @@ export const INTRO_ART3 = ['sb/cold-open-stern', 'sb/dawn-0641', 'bg/lab'] as co
 export const INTERROGATION_ART3 = '/sleepless/bg/interrogation.webp';
 
 export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
-  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:50', monday: '10:20', 'hidden-album': '10:50', clutch: '10:55', 'call-jaeyoon': '11:00', 'act1-end': '12:00',
+  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:40', clutch: '10:00', monday: '10:30', 'hidden-album': '11:00', 'call-jaeyoon': '11:30', 'act1-end': '12:00',
   's2-00': '13:00', 's2-01': '13:30', 's2-02': '15:00', 's2-03': '15:30', 's2-04': '16:00', 's2-05': '16:30', 's2-06': '16:40', 's2-07': '17:00',
   's2-08': '17:20', 's2-09': '17:40', 's2-10': '18:00', 's2-11': '18:20', 's2-12': '18:40', 'act2-end': '19:00',
   's3-00': '20:00', 's3-01': '20:15', 's3-02': '20:30', 's3-03': '20:40', 's3-04': '20:50', 's3-05': '21:20', 's3-06': '22:30',

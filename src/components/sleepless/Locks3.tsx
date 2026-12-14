@@ -191,7 +191,7 @@ export function ChoiceLock({ choice, onSubmit }: { choice: Choice3; onSubmit: (c
 }
 
 /** A held card's picture from the server (ms_art), with a caption; nothing when the card has none. */
-function HeldPicture({ card, label }: { card: string; label: string }) {
+export function HeldPicture({ card, label }: { card: string; label: string }) {
   const load = useContext(CardArtContext);
   const [src, setSrc] = useState<string | null | undefined>(undefined);
   useEffect(() => { let alive = true; if (load) void load(card).then((u) => { if (alive) setSrc(u); }); return () => { alive = false; }; }, [load, card]);
