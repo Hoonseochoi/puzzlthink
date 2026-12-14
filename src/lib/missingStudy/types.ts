@@ -374,6 +374,10 @@ export type Ep3Reveal = {
   places?: Place3[];
   /** The act's closing line, full screen. */
   curtain?: string;
+  /** A short cut shown before the lines (a scene changes). */
+  cut?: Cut3;
+  /** A notification that drops in once the lines are read. */
+  notify?: Notify3;
   /** The report's questions as far as the case has got (a later reveal's list replaces an earlier one: options that
    *  would give a turn away come only once it is past). */
   report?: ReportField2[];
@@ -396,9 +400,21 @@ export type Device3 = {
   /** One line on the envelope ("비밀번호까지 적어 냄"). */
   note?: string;
   apps: { id: string; name: string; icon: Icon3; color?: string; lock?: string }[];
+  /** A held card whose server-kept picture (ms_art) is the home screen's wallpaper. */
+  wall?: string;
 };
-/** EP.3: a place on the desk (the yacht, the interview room…). */
-export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string };
+/** EP.3: a place on the desk (the yacht, the interview room…). A place with a `map` opens on its plan: rooms to tap,
+ *  each holding the cards and steps whose spot is '@<place>/<room>'. */
+export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string; map?: Map3 };
+/** EP.3: a place's plan: a picture (public art, no words on it) and its rooms as boxes in % of the picture. */
+export type Map3 = { pic: string; rooms: Room3[]; caption?: string };
+/** A room on a plan: where (x, y, w, h in % of the picture), its picture at the top once entered (public art `pic`, or
+ *  a held card's server-kept picture `card`), and the act it opens in (dark until then). */
+export type Room3 = { id: string; label: string; /** On the plan when the box is small. */ short?: string; x: number; y: number; w: number; h: number; act?: number; pic?: string; card?: string; note?: string };
+/** EP.3: a short cut between scenes: one picture (public art or a held card's), where and when, a line or two. */
+export type Cut3 = { pic?: string; card?: string; place?: string; clock?: string; lines: { who: CharId | 'sys'; text: string; expr?: Expr }[] };
+/** EP.3: a phone notification that drops in (with a sound and a buzz); tapping it goes to `at` (a spot). */
+export type Notify3 = { from: string; text: string; at?: string };
 
 // ── Locks ────────────────────────────────────────────────────────────────────────────────────────────────────────
 

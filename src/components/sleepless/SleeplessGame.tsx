@@ -8,7 +8,7 @@
 // The report (Report2, judged by ms_report2) ends the run with one of the endings.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, ChevronRight, Clock, FlaskConical, Gavel, Lightbulb, Lock, MessageCircle, RotateCcw, X } from 'lucide-react';
-import type { CharId, Clue, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, LockId, LockSpec, Place3, ReportField2, Reveal, Step3Info } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Step3Info } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
 import { ACT_TITLES3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
@@ -26,7 +26,7 @@ import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
 import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
-import { type Action3, DeviceView, Icon3View, PlaceView } from './Phone3';
+import { type Action3, DeviceView, Icon3View, PlaceView, useHeldSrc } from './Phone3';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
 
@@ -38,10 +38,15 @@ function Desk({ onExit }: { onExit: () => void }) {
   const { CHAR } = useEpisode();
   const [talk, setTalk] = useState<Line[]>([]);
   const [curtain, setCurtain] = useState<string | null>(null);
+  // a scene change: a short cut first, then the lines, then a notification drops in
+  const [cuts, setCuts] = useState<Cut3[]>([]);
+  const [notes, setNotes] = useState<Notify3[]>([]);
   const onReveal = useCallback((_lock: LockId, r: Reveal) => {
     const e = r.ep3;
+    if (e?.cut) setCuts((p) => [...p, e.cut!]);
     if (e?.say?.length) setTalk((p) => [...p, ...e.say!]);
     if (e?.curtain) setCurtain(e.curtain);
+    if (e?.notify) setNotes((p) => [...p, e.notify!]);
   }, []);
   const run = useCrimeRun(EPISODE3.id, { onReveal });
   const { st, save, setSave, collect } = run;
@@ -51,7 +56,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   const artLoader = useMemo(() => (runId ? cardArtLoader(runId) : null), [runId]);
   const [sheet, setSheet] = useState<Ep3LockId | null>(null);
   const [device, setDevice] = useState<{ id: string; app: string | null } | null>(null);
-  const [place, setPlace] = useState<string | null>(null);
+  const [place, setPlace] = useState<{ id: string; room: string | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [notebook, setNotebook] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
@@ -125,13 +130,26 @@ function Desk({ onExit }: { onExit: () => void }) {
   const target = next ? (nextReady ? info?.at : info?.waitAt ?? (waitOn ? `@talk-${waitOn.who}` : null)) ?? null : null;
   const at = (next && nextReady ? next.id : [...LOCKS3].reverse().find((l) => solved.has(l.id))?.id ?? LOCKS3[0].id) as Ep3LockId;
   const now = CLOCK3[at] ?? '09:00';
+  // the story's clock moving on shows for a moment under the bar
+  const [tick, setTick] = useState<{ from: string; to: string } | null>(null);
+  const lastNow = useRef<string | null>(null);
+  useEffect(() => {
+    if (!st) return;
+    const prev = lastNow.current;
+    lastNow.current = now;
+    if (!prev || prev === now) return;
+    setTick({ from: prev, to: now });
+    const t = window.setTimeout(() => setTick(null), 3200);
+    return () => window.clearTimeout(t);
+  }, [now, st]);
   const act = actOf3(at);
   const cards = save.clues.map((id) => registry.get(id)).filter((c): c is Clue => !!c);
   const fresh = new Set(save.fresh);
   // the steps done at a spot ('dev', 'dev/app', '@place'), as buttons there
   const actionsAt = (spot: string): Action3[] => open.filter((l) => ep3.steps[l.id]?.at === spot)
     .map((l) => ({ id: l.id, title: named(l).title, kind: l.kind, hot: l.id === next?.id }));
-  const cardsAt = (spot: string) => cards.filter((c) => c.at === spot);
+  // a place's cards, its rooms' included ('@bella', '@bella/stern')
+  const cardsIn = (id: string) => cards.filter((c) => c.at === `@${id}` || !!c.at?.startsWith(`@${id}/`));
   const seen = useCallback((ids: string[]) => setSave((p) => (ids.some((x) => p.fresh.includes(x)) ? { ...p, fresh: p.fresh.filter((x) => !ids.includes(x)) } : p)), [setSave]);
 
   // the first step opens the desk by itself (the first envelope arrives)
@@ -145,9 +163,11 @@ function Desk({ onExit }: { onExit: () => void }) {
   /** Go where a step is done: a device (its app), a place, or a step with no spot (it runs at once). */
   const go = (spot: string | null, id?: string) => {
     play('tap');
-    if (!spot) { if (id) setSheet(id as Ep3LockId); return; }
+    // leaving the screen the player is on for the spot (a phone's app, a room, a statement)
+    setDevice(null); setPlace(null); setTalkTo(null);
+    if (!spot) { if (id) doAction(id); return; }
     if (spot.startsWith('@talk-')) { setTalkTo(spot.slice(6) as CharId); return; }
-    if (spot.startsWith('@')) { setPlace(spot.slice(1)); return; }
+    if (spot.startsWith('@')) { const [pl, room] = spot.slice(1).split('/'); setPlace({ id: pl, room: room ?? null }); return; }
     const [dev, app] = spot.split('/');
     openDevice(dev, app ?? null);
   };
@@ -237,7 +257,12 @@ function Desk({ onExit }: { onExit: () => void }) {
   const spotName = (spot: string | null): string | null => {
     if (!spot) return null;
     if (spot.startsWith('@talk-')) return `조사실 · ${CHAR[spot.slice(6) as CharId]?.name} 진술`;
-    if (spot.startsWith('@')) return ep3.places.find((p) => p.id === spot.slice(1))?.label ?? null;
+    if (spot.startsWith('@')) {
+      const [id, room] = spot.slice(1).split('/');
+      const pl = ep3.places.find((p) => p.id === id);
+      const r = room ? pl?.map?.rooms.find((x) => x.id === room) : null;
+      return pl ? (r ? `${pl.label} · ${r.label}` : pl.label) : null;
+    }
     const [dev, app] = spot.split('/');
     const d = ep3.devices.find((x) => x.id === dev);
     if (!d) return null;
@@ -247,7 +272,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   };
   const spotIcon = (spot: string | null) => {
     if (spot?.startsWith('@talk-')) return <MessageCircle size={16} />;
-    if (spot?.startsWith('@')) { const pl = ep3.places.find((p) => p.id === spot.slice(1)); return <Icon3View icon={pl?.icon ?? 'room'} size={16} />; }
+    if (spot?.startsWith('@')) { const pl = ep3.places.find((p) => p.id === spot.slice(1).split('/')[0]); return <Icon3View icon={pl?.icon ?? 'room'} size={16} />; }
     const [dev, app] = (spot ?? '').split('/');
     const a = ep3.devices.find((x) => x.id === dev)?.apps.find((x) => x.id === app);
     return a ? <Icon3View icon={a.icon} size={16} /> : <Lock size={15} />;
@@ -263,7 +288,24 @@ function Desk({ onExit }: { onExit: () => void }) {
     </button>;
   });
   const openDev = device ? ep3.devices.find((d) => d.id === device.id) ?? null : null;
-  const openPlace = place ? ep3.places.find((p) => p.id === place) ?? null : null;
+  const openPlace = place ? ep3.places.find((p) => p.id === place.id) ?? null : null;
+  /** The 「지금 할 일」 bar at the bottom of an open phone or place: the line, and the way there when it is elsewhere. */
+  const nextBar = (here: string) => {
+    if (!next || !todo) return null;
+    const there = target ?? null;
+    const isHere = !!there && there === here;
+    const inside = !!there && !isHere && there.startsWith(`${here}/`);
+    return <div className="relative border-t border-white/10 bg-[#0e1830] px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5">
+      <p className="text-[10.5px] font-black tracking-[0.12em] text-[#ffd56a]">지금 할 일</p>
+      <p className="mt-0.5 line-clamp-2 break-keep text-[13px] font-bold leading-snug text-white/85">{todo}</p>
+      {isHere ? <p className="mt-1.5 text-[11.5px] font-black text-[#7fd8ff]">바로 여기예요 · 위의 파란 버튼</p>
+        : (there || (nextReady && next.kind === 'look')) && <button type="button" onClick={() => go(there, next.id)} className="ms-press ms-hot mt-2 flex w-full items-center gap-2 rounded-xl bg-[#7fd8ff] px-3 py-2 text-left text-[#0b1220]">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#0b1220]/10">{spotIcon(there)}</span>
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{inside ? `「${spotName(there)?.split(' · ').pop()}」 열기` : spotName(there) ?? named(next).title}</span>
+          <span className="text-[12px] font-black">가기</span><ChevronRight size={16} />
+        </button>}
+    </div>;
+  };
   const devActions = (d: Device3): Record<string, Action3[]> => Object.fromEntries(d.apps.map((a) => [a.id, actionsAt(`${d.id}/${a.id}`)]));
 
   return (
@@ -325,9 +367,9 @@ function Desk({ onExit }: { onExit: () => void }) {
           <p className="mt-6 text-[12px] font-black text-white/55">장소</p>
           <div className="mt-2 grid gap-2">
             {ep3.places.map((pl) => {
-              const n = cardsAt(`@${pl.id}`).filter((c) => fresh.has(c.id)).length;
-              const hot = target === `@${pl.id}` || (pl.id === 'room' && !!target?.startsWith('@talk-'));
-              return <button key={pl.id} type="button" onClick={() => { play('tap'); setPlace(pl.id); }} className={`ms-press relative flex items-center gap-3 rounded-2xl p-3 text-left ring-1 ${hot ? 'ms-hot-glow bg-[#13233b] ring-[#7fd8ff]' : 'bg-[#101c30] ring-white/10'}`}>
+              const n = cardsIn(pl.id).filter((c) => fresh.has(c.id)).length;
+              const hot = target === `@${pl.id}` || !!target?.startsWith(`@${pl.id}/`) || (pl.id === 'room' && !!target?.startsWith('@talk-'));
+              return <button key={pl.id} type="button" onClick={() => { play('tap'); setPlace({ id: pl.id, room: null }); }} className={`ms-press relative flex items-center gap-3 rounded-2xl p-3 text-left ring-1 ${hot ? 'ms-hot-glow bg-[#13233b] ring-[#7fd8ff]' : 'bg-[#101c30] ring-white/10'}`}>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10"><Icon3View icon={pl.icon} size={19} /></span>
                 <span className="min-w-0 flex-1"><span className="block text-[14px] font-black">{pl.label}</span>{pl.note && <span className="block truncate text-[11.5px] font-bold text-white/50">{pl.note}</span>}</span>
                 {(hot || n > 0) && <span className="grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3b3b] px-1 text-[10.5px] font-black">{n > 0 ? n : ''}</span>}
@@ -345,10 +387,10 @@ function Desk({ onExit }: { onExit: () => void }) {
           onHint={() => { setHintError(null); setHintFor(spec.id as HintTarget); }} />
         : spec && <Sheet title={spec.title} onClose={() => setSheet(null)} onHint={!solved.has(spec.id) && spec.kind !== 'look' ? () => { setHintError(null); setHintFor(spec.id as HintTarget); } : undefined}>{sheetBody()}</Sheet>}
 
-      {openDev && <DeviceView key={openDev.id} device={openDev} cards={cards} fresh={fresh} target={target} actions={devActions(openDev)} startApp={device?.app} clock={now}
-        onAction={doAction} onOpenCard={openCard} onSeen={seen} onClose={() => setDevice(null)} />}
-      {openPlace && <PlaceView place={openPlace} cards={cardsAt(`@${openPlace.id}`)} fresh={fresh} actions={actionsAt(`@${openPlace.id}`)} art={SLEEPLESS_ART}
-        onAction={doAction} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
+      {openDev && <DeviceView key={`${openDev.id}/${device?.app ?? ''}`} device={openDev} cards={cards} fresh={fresh} target={target} actions={devActions(openDev)} startApp={device?.app} clock={now}
+        footer={nextBar} onAction={doAction} onOpenCard={openCard} onSeen={seen} onClose={() => setDevice(null)} />}
+      {openPlace && <PlaceView key={`${openPlace.id}/${place?.room ?? ''}`} place={openPlace} cards={cardsIn(openPlace.id)} fresh={fresh} actionsAt={actionsAt} target={target} act={act}
+        startRoom={place?.room} art={SLEEPLESS_ART} footer={nextBar} onAction={doAction} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
         {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div> : undefined}
       </PlaceView>}
       {toast && <div className="ms-fade-up fixed inset-x-0 bottom-8 z-[99] mx-auto w-fit max-w-[90vw] rounded-full bg-black/85 px-4 py-2.5 text-[13px] font-black text-white ring-1 ring-white/15">{toast}</div>}
@@ -364,6 +406,15 @@ function Desk({ onExit }: { onExit: () => void }) {
       {talkTo && (() => { const sh = sheets.find((x) => x.who === talkTo); return sh ? <Interrogation sheet={sh} cards={cards} onPresent={present} onClose={() => setTalkTo(null)}
         onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} picks={st.picks} lies={st.lies?.[talkTo]} backdrop={INTERROGATION_ART3} /> : null; })()}
 
+      {/* a statement whose line the story waited on is broken: the way on shows over it */}
+      {talkTo && next && target !== `@talk-${talkTo}` && (target || (nextReady && next.kind === 'look')) && talk.length === 0 && cuts.length === 0 && <div className="pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),12px)] z-[96] mt-14 flex justify-center px-4">
+        <button type="button" onClick={() => go(target, next.id)} className="ms-press ms-hot ms-fade-up pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-full bg-[#7fd8ff] py-2 pl-3 pr-2.5 text-left text-[#0b1220] shadow-2xl">
+          <span className="text-[11px] font-black opacity-70">다음</span>
+          <span className="min-w-0 truncate text-[13.5px] font-black">{spotName(target) ?? named(next).title}</span>
+          <ChevronRight size={17} />
+        </button>
+      </div>}
+
       {hintFor && <HintSheet target={hintFor} setTarget={(t) => { setHintError(null); setHintFor(t); }} open={hintTargets().includes(hintFor) ? hintTargets() : [hintFor, ...hintTargets()]} texts={st.hints[hintFor] ?? []}
         tokens={st.tokens} member={run.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError}
         onBuy={async (tier, pay) => { setHintBusy(true); setHintError(await run.buyHint(hintFor, tier, pay)); setHintBusy(false); }} onClose={() => setHintFor(null)} />}
@@ -372,8 +423,15 @@ function Desk({ onExit }: { onExit: () => void }) {
         onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} picks={null}
         heading="영장 신청" note="한 번 내면 사건이 끝나요. 고른 대로 엔딩이 이어져요." /></div>}
 
-      {talk.length > 0 && <TalkOverlay lines={talk} onDone={() => setTalk([])} />}
-      {curtain && talk.length === 0 && <Curtain text={curtain} onDone={() => setCurtain(null)} />}
+      {cuts.length > 0 && <CutScene key={cuts.length} cut={cuts[0]} art={SLEEPLESS_ART} onDone={() => setCuts((p) => p.slice(1))} />}
+      {cuts.length === 0 && talk.length > 0 && <TalkOverlay lines={talk} onDone={() => setTalk([])} tick={tick}
+        next={!curtain && next && todo && (target || (nextReady && next.kind === 'look')) ? { todo, label: spotName(target) ?? named(next).title, onGo: () => { setTalk([]); go(target, next.id); } } : null} />}
+      {curtain && cuts.length === 0 && talk.length === 0 && <Curtain text={curtain} onDone={() => setCurtain(null)} />}
+      {notes.length > 0 && cuts.length === 0 && talk.length === 0 && !curtain && <NotifyBanner key={notes.length} note={notes[0]} onDone={() => setNotes((p) => p.slice(1))}
+        onGo={notes[0].at ? () => { const at = notes[0].at!; setNotes((p) => p.slice(1)); go(at); } : undefined} />}
+      {tick && !talk.length && !cuts.length && !talkTo && <div className="ms-fade-up pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[99] mx-auto mt-12 flex w-fit items-center gap-2 rounded-full bg-black/85 px-4 py-2 font-mono text-[13px] font-black ring-1 ring-[#7fd8ff]/40">
+        <Clock size={14} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={14} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span>
+      </div>}
       {run.askResume && <Sheet title="이어서 할까요?" onClose={() => run.setAskResume(false)}>
         <p className="text-[13.5px] font-bold text-white/70">지난번에 하던 데서 이어서 할 수 있어요.</p>
         <div className="mt-4 flex gap-2">
@@ -386,10 +444,19 @@ function Desk({ onExit }: { onExit: () => void }) {
   );
 }
 
+// a cut's picture drifts in slowly; a notification drops from the top
+const EP3_CSS = `
+@keyframes ms-cut-zoom { from { transform: scale(1.12); opacity: 0 } 12% { opacity: 1 } to { transform: scale(1) } }
+.ms-cut-zoom { animation: ms-cut-zoom 6s cubic-bezier(.2,.7,.2,1) both }
+@keyframes ms-drop { from { transform: translateY(-140%) } 70% { transform: translateY(6%) } to { transform: translateY(0) } }
+.ms-drop { animation: ms-drop .5s cubic-bezier(.2,.8,.2,1) both }
+@media (prefers-reduced-motion: reduce) { .ms-cut-zoom, .ms-drop { animation: none } }
+`;
+
 function Shell({ children, onExit, bar }: { children: React.ReactNode; onExit: () => void; bar?: React.ReactNode }) {
   return (
     <div className="ms-root fixed inset-0 z-[90] flex flex-col overflow-hidden bg-[#070b14] text-white">
-      <style>{MS_CSS}</style>
+      <style>{MS_CSS + EP3_CSS}</style>
       {/* eslint-disable-next-line @next/next/no-img-element -- the lab, a fixed webp with no text in it */}
       <img src={`${SLEEPLESS_ART}/bg/lab.webp`} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" />
       <div className="relative flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
@@ -443,21 +510,68 @@ function Intro({ onDone }: { onDone: () => void }) {
   );
 }
 
-function TalkOverlay({ lines, onDone }: { lines: Line[]; onDone: () => void }) {
+function TalkOverlay({ lines, onDone, next, tick }: { lines: Line[]; onDone: () => void; next?: { todo: string; label: string; onGo: () => void } | null; tick?: { from: string; to: string } | null }) {
   const { CHAR } = useEpisode();
   const [i, setI] = useState(0);
   const l = lines[Math.min(i, lines.length - 1)];
+  const last = i >= lines.length - 1;
   return (
-    <div className="fixed inset-0 z-[97] flex items-end justify-center bg-black/55" onClick={() => { play('tap'); if (i < lines.length - 1) setI(i + 1); else onDone(); }}>
+    <div className="fixed inset-0 z-[97] flex flex-col items-center justify-end bg-black/55" onClick={() => { play('tap'); if (i < lines.length - 1) setI(i + 1); else onDone(); }}>
+      {tick && <p className="ms-fade-up flex items-center gap-2 rounded-full bg-black/80 px-3.5 py-1.5 font-mono text-[12.5px] font-black ring-1 ring-[#7fd8ff]/40">
+        <Clock size={13} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={13} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span></p>}
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
         {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : `${l.who === 'moa' ? '✦ ' : ''}${CHAR[l.who]?.name}`}</p>
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>
-          <p className="mt-2 text-right text-[11px] font-bold text-white/40">{i + 1}/{lines.length} ▸</p>
+          {last && next ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); next.onGo(); }} className="ms-press ms-hot mt-3 flex w-full items-center gap-2 rounded-xl bg-[#7fd8ff] px-3 py-2.5 text-left text-[#0b1220]">
+            <span className="min-w-0 flex-1 truncate text-[14px] font-black">{next.label}</span><span className="text-[12.5px] font-black">가기</span><ChevronRight size={17} />
+          </button> : <p className="mt-2 text-right text-[11px] font-bold text-white/40">{i + 1}/{lines.length} ▸</p>}
         </div>
       </div>
     </div>
+  );
+}
+
+/** A scene changes: one picture, where and when, a line or two; a tap moves on. */
+function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => void }) {
+  const { CHAR } = useEpisode();
+  const [i, setI] = useState(0);
+  const held = useHeldSrc(cut.card);
+  const src = cut.pic ? `${art}/${cut.pic}.webp` : held ?? null;
+  useEffect(() => { play('notify'); buzz([40, 60, 40]); }, []);
+  const l = cut.lines[Math.min(i, cut.lines.length - 1)];
+  return (
+    <div className="ms-fade fixed inset-0 z-[98] flex flex-col bg-black" onClick={() => { play('tap'); if (i < cut.lines.length - 1) setI(i + 1); else onDone(); }}>
+      <div className="relative flex-1 overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
+        {src && <img src={src} alt="" className="ms-cut-zoom absolute inset-0 h-full w-full object-cover" />}
+        <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,.35),transparent_30%,transparent_55%,#000)]" />
+        {(cut.place || cut.clock) && <p className="absolute left-5 top-[max(env(safe-area-inset-top),18px)] flex items-center gap-2 font-mono text-[12.5px] font-black tracking-[0.15em] text-white/85">
+          {cut.clock && <span className="flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[#7fd8ff]"><Clock size={13} />{cut.clock}</span>}{cut.place}</p>}
+      </div>
+      {l && <div key={i} className="ms-fade-up mx-auto -mt-24 flex w-full max-w-[460px] items-start gap-3 px-5 pb-[max(env(safe-area-inset-bottom),28px)]">
+        {l.who === 'sys' ? null : <Portrait id={l.who} expr={l.expr} size={44} />}
+        <div className="min-w-0 flex-1">
+          {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'moa' ? '✦ ' : ''}{CHAR[l.who]?.name}</p>}
+          <p className={`mt-1 break-keep font-bold leading-relaxed ${l.who === 'sys' ? 'text-[16px] text-white/80' : 'text-[16px]'}`}>{l.text}</p>
+          <p className="mt-2 text-right text-[11px] font-bold text-white/40">{i + 1}/{cut.lines.length} ▸</p>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+/** A phone notification dropping in from the top, with a sound and a buzz; it goes by itself after a few seconds. */
+function NotifyBanner({ note, onDone, onGo }: { note: Notify3; onDone: () => void; onGo?: () => void }) {
+  useEffect(() => { play('notify'); buzz([40, 60, 40]); const t = window.setTimeout(onDone, 6000); return () => window.clearTimeout(t); }, [onDone]);
+  return (
+    <button type="button" onClick={() => (onGo ? onGo() : onDone())} className="ms-drop fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[99] mx-auto flex w-[calc(100%-24px)] max-w-[440px] items-start gap-3 rounded-[20px] bg-[#1b2536]/95 p-3 text-left shadow-2xl ring-1 ring-white/15 backdrop-blur">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#7fd8ff] text-[#0b1220]"><MessageCircle size={18} /></span>
+      <span className="min-w-0 flex-1"><span className="block text-[12px] font-black text-white/60">{note.from} · 지금</span>
+        <span className="block break-keep text-[14px] font-bold leading-snug">{note.text}</span></span>
+      {onGo && <ChevronRight size={18} className="mt-2 text-white/50" />}
+    </button>
   );
 }
 

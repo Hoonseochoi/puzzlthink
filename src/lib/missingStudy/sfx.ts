@@ -3,7 +3,7 @@
 // Light sound effects (WebAudio, nothing to download) and haptics for the mystery game. Muted state is kept in
 // localStorage. Vibration only runs after the player has touched the page (browsers warn otherwise) and is skipped
 // when reduced motion is asked for.
-type Sfx = 'tap' | 'open' | 'clue' | 'unlock' | 'wrong' | 'flip' | 'token' | 'type' | 'stamp' | 'whoosh' | 'line';
+type Sfx = 'tap' | 'open' | 'clue' | 'unlock' | 'wrong' | 'flip' | 'token' | 'type' | 'stamp' | 'whoosh' | 'line' | 'notify';
 
 let ctx: AudioContext | null = null;
 const MUTE_KEY = 'puzzlthink:missing-study:mute';
@@ -48,6 +48,7 @@ export function play(kind: Sfx) {
     case 'token': tone(c, 1046, 0.1, 0.05, 'triangle'); tone(c, 1568, 0.16, 0.05, 'triangle', 0.08); break;
     case 'unlock': tone(c, 220, 0.06, 0.08, 'square'); hiss(c, 0.06, 0.1, 0.05, 4000); [523, 659, 784, 1046].forEach((f, i) => tone(c, f, 0.22, 0.05, 'sine', 0.12 + i * 0.08)); break;
     case 'wrong': tone(c, 196, 0.16, 0.07, 'sawtooth'); tone(c, 164, 0.2, 0.06, 'sawtooth', 0.12); break;
+    case 'notify': tone(c, 1175, 0.12, 0.05, 'sine'); tone(c, 1568, 0.2, 0.05, 'sine', 0.11); break;
     case 'stamp': tone(c, 110, 0.18, 0.12, 'sine', 0, 60); hiss(c, 0.1, 0.14, 0, 600); break;
   }
 }
