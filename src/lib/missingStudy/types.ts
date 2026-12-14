@@ -402,7 +402,8 @@ export type Device3 = {
   /** One line on the envelope ("비밀번호까지 적어 냄"). */
   note?: string;
   apps: { id: string; name: string; icon: Icon3; color?: string; lock?: string }[];
-  /** A held card whose server-kept picture (ms_art) is the home screen's wallpaper. */
+  /** The home screen's wallpaper: a held card whose server-kept picture (ms_art) it is, or a public picture's
+   *  path under /sleepless (with a '/', e.g. 'wall/…'). */
   wall?: string;
 };
 /** EP.3: a place on the desk (the yacht, the interview room…). A place with a `map` opens on its plan: rooms to tap,

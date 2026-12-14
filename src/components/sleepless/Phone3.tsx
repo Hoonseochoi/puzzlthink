@@ -98,7 +98,10 @@ export function DeviceView({ device, cards, fresh, target, actions, startApp, cl
   footer?: (here: string) => ReactNode;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
-  const wall = useHeldSrc(device.wall);
+  // a wallpaper is a held card's picture, or a plain public picture when it is a path ('wall/…')
+  const pub = device.wall?.includes('/') ? `/sleepless/${device.wall}.webp` : null;
+  const held = useHeldSrc(pub ? null : device.wall);
+  const wall = pub ?? held;
   const { CHAR } = useEpisode();
   const [app, setApp] = useState<string | null>(startApp ?? null);
   const inApp = (a: string) => cards.filter((c) => c.at === `${device.id}/${a}`);
