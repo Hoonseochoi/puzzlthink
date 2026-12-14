@@ -6,7 +6,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { ChevronLeft, Delete, Lightbulb, Lock, Stethoscope, X } from 'lucide-react';
 import type { LockSpec, Phone3 } from '@/lib/missingStudy/types';
-import type { LockFeedback } from '@/lib/missingStudy/useCrimeRun';
+import type { LockFeedback, Tried } from '@/lib/missingStudy/useCrimeRun';
 import { CardArtContext } from '@/lib/missingStudy/cardArt';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -15,7 +15,7 @@ import { Portrait } from '../missingStudy/Cast';
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
-  spec: LockSpec; phone: Phone3; onSubmit: (code: string) => Promise<LockFeedback>; onClose: () => void; onHint: () => void;
+  spec: LockSpec; phone: Phone3; onSubmit: (code: string) => Promise<Tried>; onClose: () => void; onHint: () => void;
 }) {
   const { CHAR } = useEpisode();
   const len = spec.length ?? 6;
@@ -42,12 +42,13 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
     setCode(next);
     if (next.length < len) return;
     setFb('busy');
-    const r = await onSubmit(next);
+    const { fb: r, react: told } = await onSubmit(next);
     setFb(r);
     if (r !== 'wrong') return;
     play('wrong'); buzz([30, 50, 30]);
     const sorted = next.split('').sort().join('');
-    const react = (phone.reacts ?? []).find((x) => x.code === next || (x.digits && x.digits === sorted));
+    // the server's word on the code; an older server still sends the words with the lock screen
+    const react = told ?? (phone.reacts ?? []).find((x) => x.code === next || (x.digits && x.digits === sorted));
     setSaid(react ? { who: react.who, text: react.text } : null);
     if (react) return;
     const n = misses + 1;

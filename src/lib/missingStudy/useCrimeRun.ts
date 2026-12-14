@@ -7,10 +7,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { walletChanged } from '@/lib/pieceWallet';
-import type { HintTarget, LockId, Reveal } from './types';
+import type { CharId, HintTarget, LockId, Reveal } from './types';
 import { type LocalSave, type MsState, type WordScore, emptySave, loadSave, msHint, msPing, msStart, msState, msTry, writeSave } from './client';
 
 export type LockFeedback = 'idle' | 'busy' | 'wrong' | 'open' | 'slow';
+/** Someone's word on a wrong pick, as the server tells it when it marks the pick wrong (ms_try `react`). */
+export type TriedWord = { who: CharId; text: string };
+/** A try as a sheet sees it: the verdict, and on a wrong pick the word the server said on it, if any. */
+export type Tried = { fb: LockFeedback; react?: TriedWord };
 
 /** A run worth asking about: something solved, found or combined, or more than a minute played. */
 export const hasProgress = (s: MsState) => s.solved.length > 0 || s.found.length > 0 || (s.deductions?.length ?? 0) > 0 || s.active_ms > 60_000;
@@ -101,7 +105,7 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     if (data) { setSt(data); syncedAt.current = Date.now(); }
   }, []);
 
-  const tryLock = useCallback(async (lock: LockId, code: string): Promise<{ fb: LockFeedback; error?: string; score?: WordScore }> => {
+  const tryLock = useCallback(async (lock: LockId, code: string): Promise<{ fb: LockFeedback; error?: string; score?: WordScore; react?: TriedWord }> => {
     const cur = stRef.current;
     if (!cur) return { fb: 'idle' };
     const { data, error: e } = await msTry(cur.run, lock, code);
@@ -109,7 +113,7 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     syncedAt.current = Date.now();
     if (data.error === 'slow') return { fb: 'slow' };
     if (data.error) return { fb: 'idle', error: data.error === 'locked' ? '아직 열 수 없어요' : '다시 시도해 주세요' };
-    if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return { fb: 'wrong', score: data.score }; }
+    if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return { fb: 'wrong', score: data.score, react: data.react ?? undefined }; }
     const reveal = data.reveal ?? {};
     setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
     if (!data.again) { collect(reveal.grant ?? []); onReveal.current?.(lock, reveal); }

@@ -13,7 +13,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, ChevronRight, CircleHelp, Info, RotateCcw, X } from 'lucide-react';
 import type { Board3, CharId, Choice3, Form3, LockSpec, Match3, Pattern3, Slide3 } from '@/lib/missingStudy/types';
-import type { LockFeedback } from '@/lib/missingStudy/useCrimeRun';
+import type { LockFeedback, Tried } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { Portrait } from '../missingStudy/Cast';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -168,7 +168,7 @@ export function MatchLock({ spec, match, run, onSubmit }: { spec: LockSpec; matc
   );
 }
 
-export function ChoiceLock({ choice, onSubmit }: { choice: Choice3; onSubmit: (code: string) => Promise<LockFeedback> }) {
+export function ChoiceLock({ choice, onSubmit }: { choice: Choice3; onSubmit: (code: string) => Promise<Tried> }) {
   const [sel, setSel] = useState<string | null>(null);
   const [fb, setFb] = useState<LockFeedback>('idle');
   const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
@@ -176,9 +176,10 @@ export function ChoiceLock({ choice, onSubmit }: { choice: Choice3; onSubmit: (c
   const send = async () => {
     if (!sel) return;
     setFb('busy');
-    const r = await onSubmit(sel);
+    const { fb: r, react } = await onSubmit(sel);
     setFb(r);
-    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); setSaid(choice.reacts?.find((x) => x.option === sel) ?? null); }
+    // the server's word on the pick; an older server still sends the words with the sheet
+    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); setSaid(react ?? choice.reacts?.find((x) => x.option === sel) ?? null); }
   };
   return (
     <div className="text-white">
@@ -234,7 +235,7 @@ function Panel({ title, lines, pic, hot, glow }: { title: string; lines: string[
   </div>;
 }
 
-export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: Form3; run: string; onSubmit: (code: string) => Promise<LockFeedback> }) {
+export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: Form3; run: string; onSubmit: (code: string) => Promise<Tried> }) {
   const [sel, setSel] = usePlaced<Record<string, string[]>>(`puzzlthink:sleepless:form:${run}:${spec.id}`, {});
   const [more, setMore] = useState(false);
   const [fb, setFb] = useState<LockFeedback>('idle');
@@ -254,11 +255,11 @@ export function FormLock({ spec, form, run, onSubmit }: { spec: LockSpec; form: 
   const ready = form.questions.every((q) => (sel[q.id]?.length ?? 0) === (q.pick ?? 1));
   const send = async () => {
     setFb('busy');
-    const r = await onSubmit(form.questions.map((q) => [...(sel[q.id] ?? [])].sort().join('+')).join('-'));
+    const { fb: r, react } = await onSubmit(form.questions.map((q) => [...(sel[q.id] ?? [])].sort().join('+')).join('-'));
     setFb(r);
     if (r === 'wrong') {
       play('wrong'); buzz([30, 50, 30]);
-      const k = (form.reacts ?? []).find((x) => !x.now && sel[x.q]?.includes(x.option));
+      const k = react ?? (form.reacts ?? []).find((x) => !x.now && sel[x.q]?.includes(x.option));
       setSaid(k ? { who: k.who, text: k.text } : null);
     }
   };
@@ -305,7 +306,7 @@ const slideFmt = (t: string, day: number | undefined, shift: number) => {
   return d ? `${d[1]}-${pad(Math.floor(v / 1440) - +d[1] * 31)} ${hm}` : hm;
 };
 
-export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slide: Slide3; run: string; onSubmit: (code: string) => Promise<LockFeedback> }) {
+export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slide: Slide3; run: string; onSubmit: (code: string) => Promise<Tried> }) {
   const [shift, setShift] = usePlaced<number>(`puzzlthink:sleepless:slide:${run}:${spec.id}`, 0);
   const [fb, setFb] = useState<LockFeedback>('idle');
   const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
@@ -319,9 +320,9 @@ export function SlideLock({ spec, slide, run, onSubmit }: { spec: LockSpec; slid
   const move = (d: number) => { play('tap'); setSaid(null); setShift((v) => Math.max(slide.min, Math.min(slide.max, v + d))); };
   const send = async () => {
     setFb('busy');
-    const r = await onSubmit(shift < 0 ? `m${-shift}` : shift > 0 ? `p${shift}` : 'z0');
+    const { fb: r, react } = await onSubmit(shift < 0 ? `m${-shift}` : shift > 0 ? `p${shift}` : 'z0');
     setFb(r);
-    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); const k = (slide.reacts ?? []).find((x) => x.value === shift); setSaid(k ? { who: k.who, text: k.text } : null); }
+    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); const k = react ?? (slide.reacts ?? []).find((x) => x.value === shift); setSaid(k ? { who: k.who, text: k.text } : null); }
   };
   return (
     <div className="text-white">

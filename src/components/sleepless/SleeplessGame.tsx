@@ -13,7 +13,7 @@ import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
 import { ACT_TITLES3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
 import { type MsResult, msPresent, msReport2 } from '@/lib/missingStudy/client';
-import { type LockFeedback, useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
+import { type LockFeedback, type Tried, useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { useWallet } from '@/lib/pieceWallet';
 import { MS_CSS } from '../missingStudy/motion';
@@ -194,12 +194,14 @@ function Desk({ onExit }: { onExit: () => void }) {
     setSheet(id as Ep3LockId);
   };
 
-  const tryLock = async (id: Ep3LockId, code: string): Promise<LockFeedback> => {
+  const tryLock = async (id: Ep3LockId, code: string): Promise<LockFeedback> => (await trySheet(id, code)).fb;
+  // a sheet's try: the verdict and, on a wrong pick, the server's word on it
+  const trySheet = async (id: Ep3LockId, code: string): Promise<Tried> => {
     const r = await run.tryLock(id, code);
     if (r.fb === 'open') { play('unlock'); buzz([10, 30, 10]); window.setTimeout(() => setSheet((s) => (s === id ? null : s)), 700); }
     // a device opened by its own lock shows its home screen
     if (r.fb === 'open') { const d = ep3.devices.find((x) => x.lock === id); if (d) window.setTimeout(() => setDevice({ id: d.id, app: null }), 800); }
-    return r.fb;
+    return { fb: r.fb, react: r.react };
   };
   const present = async (line: string, card: string): Promise<PresentOutcome> => {
     if (!st) return { status: 'none' };
@@ -253,9 +255,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     }
     if (spec.kind === 'board') { const b = ep3.boards[spec.id]; return b ? <BoardLock spec={spec} board={b} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 보드" />; }
     if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'choice') { const ch = ep3.choices[spec.id]; return ch ? <ChoiceLock choice={ch} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 비교" />; }
-    if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
+    if (spec.kind === 'choice') { const ch = ep3.choices[spec.id]; return ch ? <ChoiceLock choice={ch} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 비교" />; }
+    if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
+    if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
     if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
     return <DraftGap what="이 화면" />;
   };
@@ -390,7 +392,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       </div>
 
       {spec && spec.kind === 'digits' && !solved.has(spec.id) && ep3.phones[spec.id]
-        ? <PhoneLock spec={spec} phone={ep3.phones[spec.id]} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} onClose={() => setSheet(null)}
+        ? <PhoneLock spec={spec} phone={ep3.phones[spec.id]} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} onClose={() => setSheet(null)}
           onHint={() => { setHintError(null); setHintFor(spec.id as HintTarget); }} />
         : spec && <Sheet title={spec.title} onClose={() => setSheet(null)} onHint={!solved.has(spec.id) && spec.kind !== 'look' ? () => { setHintError(null); setHintFor(spec.id as HintTarget); } : undefined}>{sheetBody()}</Sheet>}
 

@@ -99,7 +99,9 @@ export type MsState = {
 };
 export type TryResult = { ok: boolean; error?: string; again?: boolean; reveal?: Reveal; tokens: number; penalty_ms: number; wrongs?: Partial<Record<LockId, number>>;
   /** EP.2's star box: how close a wrong word was (%), its rank among the near ones, whether the chairman crossed it out. */
-  score?: WordScore };
+  score?: WordScore;
+  /** Someone's word on this wrong code (EP.3's sheets), told only once the code is marked wrong. */
+  react?: { who: CharId; text: string } };
 export type WordScore = { p: number; r?: number; x?: boolean };
 export type HintResult = { ok: boolean; error?: 'run' | 'target' | 'order' | 'tokens' | 'signin' | 'funds' | 'done'; texts?: string[]; tokens: number; pieces?: number | null };
 export type RankRow = { rank: number; nickname: string; avatar_url: string | null; score: number; time_ms: number; ending: string; is_me: boolean; grade?: Grade | null };
