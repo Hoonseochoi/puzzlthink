@@ -384,7 +384,9 @@ export type Ep3Reveal = {
 };
 
 /** EP.3: one step as the desk shows it. */
-export type Step3Info = { title: string; prompt: string; at?: string; todo?: string; wait?: string; waitAt?: string };
+export type Step3Info = { title: string; prompt: string; at?: string; todo?: string; wait?: string; waitAt?: string;
+  /** Whose statement each line the step waits on is in (a line not said yet is not sent, so the desk could not tell). */
+  needs?: Record<string, CharId> };
 /** EP.3: the icons a device's app or a place can wear (the names come with the reveal). */
 export type Icon3 = 'chat' | 'photo' | 'note' | 'calendar' | 'phone' | 'search' | 'mic' | 'heart' | 'moon' | 'watch' | 'boat' | 'star'
   | 'shield' | 'wifi' | 'spark' | 'trash' | 'terminal' | 'mail' | 'doc' | 'list' | 'room' | 'lab' | 'book' | 'video';

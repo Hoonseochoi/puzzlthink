@@ -46,7 +46,8 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (e?.cut) setCuts((p) => [...p, e.cut!]);
     if (e?.say?.length) setTalk((p) => [...p, ...e.say!]);
     if (e?.curtain) setCurtain(e.curtain);
-    if (e?.notify) setNotes((p) => [...p, e.notify!]);
+    // an alert is news until the next step is solved; after that it is old and goes
+    setNotes(e?.notify ? [e.notify] : []);
   }, []);
   const run = useCrimeRun(EPISODE3.id, { onReveal });
   const { st, save, setSave, collect } = run;
@@ -121,6 +122,12 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (!next || nextReady) return null;
     const need = next.requires.filter((r) => !held(r));
     for (const sh of sheets) for (const l of sh.lines) if (!l.broken && need.includes(l.id)) return { who: sh.who, text: l.text };
+    // a needed line not said yet: the statement it is in (the server says whose), at its first line still standing
+    for (const r of need) {
+      const sh = sheets.find((x) => x.who === info?.needs?.[r]);
+      const l = sh?.lines.find((x) => !x.broken);
+      if (sh) return { who: sh.who, text: l?.text ?? null };
+    }
     const sh = sheets.find((x) => x.lines.some((l) => !l.broken));
     return sh ? { who: sh.who, text: null } : null;
   })();
@@ -427,7 +434,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       {cuts.length === 0 && talk.length > 0 && <TalkOverlay lines={talk} onDone={() => setTalk([])} tick={tick}
         next={!curtain && next && todo && (target || (nextReady && next.kind === 'look')) ? { todo, label: spotName(target) ?? named(next).title, onGo: () => { setTalk([]); go(target, next.id); } } : null} />}
       {curtain && cuts.length === 0 && talk.length === 0 && <Curtain text={curtain} onDone={() => setCurtain(null)} />}
-      {notes.length > 0 && cuts.length === 0 && talk.length === 0 && !curtain && <NotifyBanner key={notes.length} note={notes[0]} onDone={() => setNotes((p) => p.slice(1))}
+      {notes.length > 0 && cuts.length === 0 && talk.length === 0 && !curtain && !talkTo && !device && !place && <NotifyBanner key={notes.length} note={notes[0]} onDone={() => setNotes((p) => p.slice(1))}
         onGo={notes[0].at ? () => { const at = notes[0].at!; setNotes((p) => p.slice(1)); go(at); } : undefined} />}
       {tick && !talk.length && !cuts.length && !talkTo && !device && !place && <div className="ms-fade-up pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[99] mx-auto mt-12 flex w-fit items-center gap-2 rounded-full bg-black/85 px-4 py-2 font-mono text-[13px] font-black ring-1 ring-[#7fd8ff]/40">
         <Clock size={14} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={14} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span>
