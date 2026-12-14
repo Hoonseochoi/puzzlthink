@@ -159,6 +159,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/14', icon: Lightbulb,
+        ko: { title: '회장 폰 결합 퍼즐이 덜 막혀요', desc: '카드에 1~9 번호가 붙고, 틀린 세 장을 고르면 모양·색·배경 중 무엇이 어긋났는지 알려 줘요. 두 번째 힌트는 합 하나를 알려 줘요.' },
+        en: { title: "The chairman's phone puzzle is easier to get unstuck", desc: 'The cards are numbered 1–9, a wrong three tells you whether shape, colour or background broke the rule, and the second hint gives you one set.' },
+      },
+      {
         date: '12/13', icon: Trophy,
         ko: { title: 'EP.2 기록판과 추리 랭킹이 생겼어요', desc: 'EP.2 페이지와 게임 메뉴에서 엔딩 컬렉션, 단계별 클리어 아이콘, TRUE END 랭킹(첫 플레이·재도전)을 볼 수 있어요.' },
         en: { title: 'EP.2 records and ranking', desc: 'The EP.2 page and the in-game menu now show your endings, the step-by-step clear icons and the TRUE END ranking (first play and replay).' },

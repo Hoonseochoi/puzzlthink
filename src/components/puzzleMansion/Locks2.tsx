@@ -342,6 +342,8 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
   const [picks, setPicks] = useState<number[]>([]);
   const [state, setState] = useState<LockFeedback>('idle');
   const [flash, setFlash] = useState<'hap' | 'miss' | null>(null);
+  // owner 12/14: a wrong three says which of shape · colour · background broke the rule (two alike, one not)
+  const [why, setWhy] = useState('');
   const tapCard = (i: number) => {
     if (state !== 'idle') return;
     play('tap');
@@ -350,10 +352,16 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
     const hap = [...next].sort((a, b) => a - b);
     setPicks([]);
     if (found.some((h) => h.join() === hap.join())) return; // a 합 already found: ignored
-    if (isHap(hap.map((k) => cards[k]))) { setFound((f) => [...f, hap]); setFlash('hap'); play('clue'); buzz(15); }
+    const ok = isHap(hap.map((k) => cards[k]));
+    if (ok) { setFound((f) => [...f, hap]); setFlash('hap'); play('clue'); buzz(15); }
     // owner 12/12: a wrong pick no longer wipes the 합 already found; only the three just picked let go
-    else { setFlash('miss'); play('wrong'); buzz([60, 40, 60]); }
-    window.setTimeout(() => setFlash(null), 700);
+    else {
+      const three = hap.map((k) => cards[k]);
+      const broke = (['shape', 'color', 'background'] as const).filter((a) => new Set(three.map((c) => c[a])).size === 2);
+      setWhy(`${broke.map((a) => ({ shape: '모양', color: '색', background: '배경' })[a]).join('·')}이 둘만 같다`);
+      setFlash('miss'); play('wrong'); buzz([60, 40, 60]);
+    }
+    window.setTimeout(() => setFlash(null), ok ? 700 : 2200); // long enough to read why
   };
   const send = async () => {
     setState('busy');
@@ -375,7 +383,7 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
         {cards.map((c, i) => {
           const rings = found.map((h, k) => (h.includes(i) ? HAP_RING[k] : null)).filter(Boolean) as string[];
           return <div key={i} className="rounded-[16px] p-[3px]" style={{ boxShadow: rings.map((col, k) => `0 0 0 ${3 + k * 3}px ${col}`).join(', ') || undefined }}>
-            <GyulCardView card={c} selected={picks.includes(i)} onClick={() => tapCard(i)} />
+            <GyulCardView card={c} index={i} selected={picks.includes(i)} onClick={() => tapCard(i)} />
           </div>;
         })}
       </div>
@@ -384,7 +392,7 @@ export function GyulhapLock({ spec, cards, need, onSubmit, onRules }: { spec: Lo
         <button type="button" disabled={found.length < need || state !== 'idle'} onClick={send} className="ms-press rounded-full px-6 py-2.5 text-[16px] font-black text-[#1d160f] disabled:opacity-35" style={{ background: GOLD }}>결!</button>
       </div>
       <Note state={state} wrong="잠금이 풀리지 않는다" />
-      {flash === 'miss' && state === 'idle' && <p className="text-[12px] font-black text-[#ff9a9a]">합이 아니다 · 다시 생각해 보자</p>}
+      {flash === 'miss' && state === 'idle' && <p className="text-[12px] font-black text-[#ff9a9a]">합이 아니다 · {why}</p>}
     </div>
   );
 }
