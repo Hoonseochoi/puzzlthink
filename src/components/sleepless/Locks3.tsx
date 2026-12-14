@@ -171,21 +171,23 @@ export function MatchLock({ spec, match, run, onSubmit }: { spec: LockSpec; matc
 export function ChoiceLock({ choice, onSubmit }: { choice: Choice3; onSubmit: (code: string) => Promise<LockFeedback> }) {
   const [sel, setSel] = useState<string | null>(null);
   const [fb, setFb] = useState<LockFeedback>('idle');
+  const [said, setSaid] = useState<{ who: CharId; text: string } | null>(null);
   useEffect(() => { if (fb === 'wrong' || fb === 'slow') { const t = window.setTimeout(() => setFb('idle'), 2200); return () => window.clearTimeout(t); } }, [fb]);
   const send = async () => {
     if (!sel) return;
     setFb('busy');
     const r = await onSubmit(sel);
-    setFb(r); if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); }
+    setFb(r);
+    if (r === 'wrong') { play('wrong'); buzz([30, 50, 30]); setSaid(choice.reacts?.find((x) => x.option === sel) ?? null); }
   };
   return (
     <div className="text-white">
       <p className="break-keep text-[13px] font-bold leading-relaxed text-white/75">{choice.lead}</p>
       {choice.pics?.length ? <div className="mt-3 grid gap-2">{choice.pics.map((p) => <HeldPicture key={p.card} card={p.card} label={p.label} />)}</div> : null}
-      <div className="mt-3 grid gap-2">{choice.options.map((o) => <button key={o.id} type="button" onClick={() => { setSel(o.id); play('tap'); }}
+      <div className="mt-3 grid gap-2">{choice.options.map((o) => <button key={o.id} type="button" onClick={() => { setSel(o.id); setSaid(null); play('tap'); }}
         className={`ms-press rounded-2xl px-3 py-3 text-left text-[14px] font-black ${sel === o.id ? 'bg-[#7fd8ff] text-[#0b1220]' : 'bg-[#0d1626] ring-1 ring-white/10'}`}>{o.label}</button>)}</div>
       <button type="button" disabled={!sel || fb === 'busy'} onClick={send} className="ms-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />이거예요</button>
-      <Verdict fb={fb} wrong="서윤: 그건 원래 그랬던 것 같은데." />
+      {said ? <Said {...said} /> : <Verdict fb={fb} wrong="서윤: 그건 원래 그랬던 것 같은데." />}
     </div>
   );
 }

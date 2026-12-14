@@ -283,7 +283,9 @@ export type Match3 = { title: string; lead: string; items: { id: string; label: 
 /** EP.3: a pick among a few options (a gap in a photo…). */
 export type Choice3 = { title: string; lead: string; options: { id: string; label: string }[];
   /** Held cards whose server-kept pictures (ms_art) sit above the options, to compare. */
-  pics?: { card: string; label: string }[] };
+  pics?: { card: string; label: string }[];
+  /** What is said when a wrong option is sent (the default line when none matches). */
+  reacts?: { option: string; who: CharId; text: string }[] };
 /** EP.3: a locked phone drawn as its own lock screen, for a digits lock. Everything on it comes with an earlier reveal. */
 export type Phone3 = {
   /** A held card whose server-kept picture (ms_art) is the wallpaper. */
