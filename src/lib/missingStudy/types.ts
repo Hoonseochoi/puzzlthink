@@ -380,10 +380,45 @@ export type Ep3Reveal = {
   cut?: Cut3;
   /** A notification that drops in once the lines are read. */
   notify?: Notify3;
+  /** The notebook's questions this reveal raises (the 「궁금한 점」 list: finding what answers them is the progress). */
+  asks?: Ask3[];
+  /** Answers written into the notebook by this lock (a question a paper or a sheet answered: sent only once solved). */
+  answers?: Record<string, string>;
   /** The report's questions as far as the case has got (a later reveal's list replaces an earlier one: options that
    *  would give a turn away come only once it is past). */
   report?: ReportField2[];
 };
+
+/** EP.3: a spot to tap in a scene's picture (x, y, w, h in % of the picture). Unfound spots are not drawn: the player
+ *  looks. Tapped, it files its card in the notebook, takes out its device, opens its lock or goes into its room. */
+export type Spot3 = {
+  id: string; x: number; y: number; w: number; h: number;
+  /** What it is, on its marker once found. */
+  label: string;
+  /** The card it files (it opens large, picture and words). Counts as evidence: 「찾은 증거 n/m」. */
+  card?: string;
+  /** One line said when it is tapped (the analyst's own aside); with no card, the spot is only that. */
+  say?: string;
+  /** Said instead while what it holds has not come yet (a device not handed over, a card not sent). */
+  wait?: string;
+  /** A lock met here (a keypad, a dial): tapping opens it while it is unsolved. */
+  lock?: string;
+  /** A device found here (an evidence bag): tapping takes it out and opens it. */
+  device?: string;
+  /** A room it goes into (a hatch, a door). */
+  room?: string;
+  /** Drawn only once this lock is solved, and only until `until` is. */
+  after?: string; until?: string;
+};
+/** EP.3: a picture to look around in: public art `pic`, or a held card's server-kept picture `card`. `misses`: what the
+ *  analyst mutters on a tap that hits nothing. */
+export type Scene3 = { pic?: string; card?: string; spots: Spot3[]; misses?: string[] };
+/** EP.3: one question in the notebook. Answered when every card in `cards` is found, when `line` (a statement's line) is
+ *  broken, or when `lock` is solved; a question with a lock other than a code lock offers 「추리하기」 once its cards are
+ *  found. `a`: the answer the notebook writes (a lock's answer comes with its reveal instead, Ep3Reveal.answers). */
+export type Ask3 = { id: string; q: string; cards?: string[]; lock?: string; line?: string; a?: string; extra?: boolean;
+  /** Whose statement `line` is in (a line not said yet is not sent, so the desk could not tell). */
+  who?: CharId };
 
 /** EP.3: one step as the desk shows it. */
 export type Step3Info = { title: string; prompt: string; at?: string; todo?: string; wait?: string; waitAt?: string;
@@ -410,12 +445,16 @@ export type Device3 = {
 };
 /** EP.3: a place on the desk (the yacht, the interview room…). A place with a `map` opens on its plan: rooms to tap,
  *  each holding the cards and steps whose spot is '@<place>/<room>'. */
-export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string; map?: Map3 };
+export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string; map?: Map3;
+  /** A place that is itself one picture to look around in (the desk, the exam room). */
+  scene?: Scene3 };
 /** EP.3: a place's plan: a picture (public art, no words on it) and its rooms as boxes in % of the picture. */
 export type Map3 = { pic: string; rooms: Room3[]; caption?: string };
 /** A room on a plan: where (x, y, w, h in % of the picture), its picture at the top once entered (public art `pic`, or
  *  a held card's server-kept picture `card`), and the act it opens in (dark until then). */
-export type Room3 = { id: string; label: string; /** On the plan when the box is small. */ short?: string; x: number; y: number; w: number; h: number; act?: number; pic?: string; card?: string; note?: string };
+export type Room3 = { id: string; label: string; /** On the plan when the box is small. */ short?: string; x: number; y: number; w: number; h: number; act?: number; pic?: string; card?: string; note?: string;
+  /** The room as a picture to look around in. */
+  scene?: Scene3 };
 /** EP.3: a short cut between scenes: one picture (public art or a held card's), where and when, a line or two. */
 export type Cut3 = { pic?: string; card?: string; place?: string; clock?: string; lines: { who: CharId | 'sys'; text: string; expr?: Expr }[] };
 /** EP.3: a phone notification that drops in (with a sound and a buzz); tapping it goes to `at` (a spot). */

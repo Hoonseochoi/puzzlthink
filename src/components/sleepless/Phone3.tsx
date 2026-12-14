@@ -10,12 +10,13 @@ import {
   MessagesSquare, Mic, Moon, NotebookPen, Phone, Search, Ship, ShieldCheck, Sparkles, Star, StickyNote, Stethoscope, Terminal,
   Trash2, Video, Watch, Wifi, X,
 } from 'lucide-react';
-import type { CharId, Clue, Device3, Icon3, Place3, Room3 } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Device3, Icon3, Place3, Room3, Scene3, Spot3 } from '@/lib/missingStudy/types';
 import { CardArtContext } from '@/lib/missingStudy/cardArt';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
 import { Portrait } from '../missingStudy/Cast';
 import { HeldPicture } from './Locks3';
+import { SceneView, type SpotState } from './Scene3';
 
 const ICONS: Record<Icon3, typeof Lock> = {
   chat: MessageCircle, photo: ImageIcon, note: StickyNote, calendar: CalendarDays, phone: Phone, search: Search, mic: Mic, heart: HeartPulse,
@@ -92,10 +93,8 @@ export function Item3({ c, fresh, onOpen, me }: { c: Clue; fresh: boolean; onOpe
 }
 
 /** A device opened: the home screen with its apps, then one app. */
-export function DeviceView({ device, cards, fresh, target, actions, startApp, clock, footer, onAction, onOpenCard, onSeen, onClose }: {
-  device: Device3; cards: Clue[]; fresh: Set<string>; target: string | null; actions: Record<string, Action3[]>; startApp?: string | null; clock: string;
-  /** The 「지금 할 일」 bar, kept at the bottom of the screen. */
-  footer?: (here: string) => ReactNode;
+export function DeviceView({ device, cards, fresh, actions, startApp, clock, onAction, onOpenCard, onSeen, onClose }: {
+  device: Device3; cards: Clue[]; fresh: Set<string>; actions: Record<string, Action3[]>; startApp?: string | null; clock: string;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
   // a wallpaper is a held card's picture, or a plain public picture when it is a path ('wall/…')
@@ -112,7 +111,7 @@ export function DeviceView({ device, cards, fresh, target, actions, startApp, cl
   useEffect(() => { if (ids) onSeen(ids.split(' ')); }, [ids, onSeen]);
   const wide = device.kind !== 'phone';
   return (
-    <div className="fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3" onClick={onClose}>
+    <div data-device-view={device.id} className="fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3" onClick={onClose}>
       <div className={`relative flex h-[min(820px,94dvh)] w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 px-5 pb-1 pt-3 text-[11.5px] font-black text-white/70">
           <span className="font-mono">{clock}</span><span className="flex-1 truncate text-center">{device.name ?? CHAR[device.owner]?.name} · {device.label}</span>
@@ -126,13 +125,12 @@ export function DeviceView({ device, cards, fresh, target, actions, startApp, cl
           <div className="flex items-center gap-2"><Portrait id={device.owner} size={34} /><p className="text-[13px] font-black text-white/70">{device.name ?? `${CHAR[device.owner]?.name}의`} {device.label}</p></div>
           <div className="mt-5 grid grid-cols-4 gap-x-3 gap-y-5">{device.apps.map((a) => {
             const n = inApp(a.id).filter((c) => fresh.has(c.id)).length;
-            const hot = target === `${device.id}/${a.id}` || (actions[a.id]?.length ?? 0) > 0;
             const locked = !!a.lock && (actions[a.id] ?? []).some((x) => x.id === a.lock);
             return <button key={a.id} type="button" aria-label={a.name} onClick={() => { play('tap'); setApp(a.id); }} className="ms-press flex flex-col items-center gap-1.5">
-              <span className={`relative grid h-[58px] w-[58px] place-items-center rounded-[16px] text-white shadow-lg ${target === `${device.id}/${a.id}` ? 'ms-hot-glow ring-2 ring-[#7fd8ff]' : ''}`} style={{ background: a.color ?? TINT[a.icon] ?? '#3a4458' }}>
+              <span className="relative grid h-[58px] w-[58px] place-items-center rounded-[16px] text-white shadow-lg" style={{ background: a.color ?? TINT[a.icon] ?? '#3a4458' }}>
                 <Icon3View icon={a.icon} size={26} />
                 {locked && <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-black/80"><Lock size={11} /></span>}
-                {(n > 0 || hot) && <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3b3b] px-1 text-[10.5px] font-black">{n > 0 ? n : ''}</span>}
+                {n > 0 && <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3b3b] px-1 text-[10.5px] font-black">{n}</span>}
               </span>
               <span className="w-full truncate text-center text-[11px] font-bold text-white/85">{a.name}</span>
             </button>;
@@ -150,18 +148,20 @@ export function DeviceView({ device, cards, fresh, target, actions, startApp, cl
               : !(actions[open.id] ?? []).length && <p className="py-10 text-center text-[13px] font-bold text-white/40">볼 게 아직 없어요.</p>}
           </div>
         </div>}
-        {footer?.(open ? `${device.id}/${open.id}` : device.id)}
       </div>
     </div>
   );
 }
 
-/** A place opened: its picture, the step done there, the cards found there, and anything else (the statements). A place
- *  with a plan opens on the plan: rooms light up where something new or the next step is, rooms of a later act stay
- *  dark; a room opened shows its picture, its step and its cards. */
-export function PlaceView({ place, cards, fresh, actionsAt, target, act, startRoom, children, footer, onAction, onOpenCard, onSeen, onClose, art }: {
-  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; target: string | null; act: number; startRoom?: string | null;
-  children?: ReactNode; footer?: (here: string) => ReactNode; art: string;
+/** Scene helpers the desk hands a place: a spot's state, a tap on it, and a room's evidence count. */
+export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) => string | null | void; count: (sc: Scene3) => { got: number; total: number } };
+
+/** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
+ *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
+ *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
+export function PlaceView({ place, cards, fresh, actionsAt, act, startRoom, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
+  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number; startRoom?: string | null;
+  children?: ReactNode; art: string; hooks: SceneHooks;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
   const map = place.map;
@@ -169,15 +169,19 @@ export function PlaceView({ place, cards, fresh, actionsAt, target, act, startRo
   const room = map && roomId ? map.rooms.find((r) => r.id === roomId) ?? null : null;
   const base = `@${place.id}`;
   const spot = room ? `${base}/${room.id}` : base;
-  const here = cards.filter((c) => c.at === spot);
+  const scene = room ? room.scene : place.scene;
+  const onPic = new Set((scene?.spots ?? []).map((x) => x.card).filter(Boolean));
+  const here = cards.filter((c) => c.at === spot && !onPic.has(c.id));
   const actions = actionsAt(spot);
   const ids = here.map((c) => c.id).join(' ');
   useEffect(() => { if (ids) onSeen(ids.split(' ')); }, [ids, onSeen]);
-  const roomPic = useHeldSrc(room?.card);
-  const pic = room ? (room.pic ? `${art}/${room.pic}.webp` : roomPic ?? null) : place.bg ? `${art}/${place.bg}.webp` : null;
+  const roomPic = useHeldSrc(scene ? null : room?.card);
+  const pic = scene ? null : room ? (room.pic ? `${art}/${room.pic}.webp` : roomPic ?? null) : place.bg ? `${art}/${place.bg}.webp` : null;
+  const goRoom = (id: string) => { const r = map?.rooms.find((x) => x.id === id); if (r) { play('open'); setRoomId(r.id); } };
+  const hooksHere: SceneHooks = { ...hooks, onSpot: (s) => (s.room ? (goRoom(s.room), null) : hooks.onSpot(s)) };
   return (
-    <div className="fixed inset-0 z-[91] flex items-end justify-center bg-black/75" onClick={onClose}>
-      <div className="ms-sheet relative flex max-h-[94dvh] w-full max-w-[520px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+    <div data-place-view={place.id} className="fixed inset-0 z-[91] flex items-end justify-center bg-black/75" onClick={onClose}>
+      <div className="ms-sheet relative flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
         {pic && !(map && !room) && <>
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
           <img src={pic} alt="" className="absolute inset-x-0 top-0 h-48 w-full object-cover opacity-70" />
@@ -190,55 +194,55 @@ export function PlaceView({ place, cards, fresh, actionsAt, target, act, startRo
             {(room ? room.note ?? place.label : place.note) && <p className="text-[11.5px] font-bold text-white/55">{room ? room.note ?? place.label : place.note}</p>}</div>
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
         </div>
-        <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-4 pt-2">
-          {map && !room && <PlanView place={place} cards={cards} fresh={fresh} actionsAt={actionsAt} target={target} act={act} art={art} onRoom={(r) => { play('open'); setRoomId(r.id); }} />}
+        <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2">
+          {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} onRoom={(r) => goRoom(r.id)} />}
+          {scene && <SceneView key={spot} scene={scene} art={art} stateOf={hooks.stateOf} onSpot={hooksHere.onSpot} />}
           {actions.map((a) => <ActionButton key={a.id} a={a} onGo={onAction} />)}
           {!room && children}
+          {here.length > 0 && scene && <p className="pt-1 text-[11.5px] font-black text-white/50">여기서 받은 기록</p>}
           {here.map((c) => <Item3 key={c.id} c={c} fresh={fresh.has(c.id)} onOpen={onOpenCard} />)}
-          {!map && !actions.length && !here.length && !children && <p className="py-10 text-center text-[13px] font-bold text-white/40">아직 여기서 할 일은 없어요.</p>}
-          {room && !actions.length && !here.length && <p className="py-10 text-center text-[13px] font-bold text-white/40">여긴 아직 찍힌 게 없어요.</p>}
+          {!map && !scene && !actions.length && !here.length && !children && <p className="py-10 text-center text-[13px] font-bold text-white/40">아직 여기서 할 일은 없어요.</p>}
+          {room && !scene && !actions.length && !here.length && <p className="py-10 text-center text-[13px] font-bold text-white/40">여긴 아직 찍힌 게 없어요.</p>}
         </div>
-        {footer?.(spot)}
       </div>
     </div>
   );
 }
 
-/** A place's plan: the picture with its rooms on it, and the same rooms as a row of buttons under it (easy to hit). */
-function PlanView({ place, cards, fresh, actionsAt, target, act, art, onRoom }: {
-  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; target: string | null; act: number; art: string; onRoom: (r: Room3) => void;
+/** A place's plan: the picture with its rooms on it, and the same rooms as a row of buttons under it (easy to hit). Each
+ *  room shows how much of its evidence is found. */
+function PlanView({ place, act, art, count, actionsAt, onRoom }: {
+  place: Place3; act: number; art: string; count: SceneHooks['count']; actionsAt: (spot: string) => Action3[]; onRoom: (r: Room3) => void;
 }) {
   const map = place.map!;
   const stateOf = (r: Room3) => {
-    const spot = `@${place.id}/${r.id}`;
-    if ((r.act ?? 1) > act) return { later: true, hot: false, n: 0, empty: false };
-    const inRoom = cards.filter((c) => c.at === spot);
-    const n = inRoom.filter((c) => fresh.has(c.id)).length;
-    const hot = target === spot || actionsAt(spot).some((a) => a.hot);
-    return { later: false, hot, n, empty: !inRoom.length && !actionsAt(spot).length && !r.pic && !r.card };
+    if ((r.act ?? 1) > act) return { later: true, got: 0, total: 0, lock: false };
+    const c = r.scene ? count(r.scene) : { got: 0, total: 0 };
+    return { later: false, ...c, lock: actionsAt(`@${place.id}/${r.id}`).length > 0 };
   };
+  const all = map.rooms.map(stateOf).reduce((a, x) => ({ got: a.got + x.got, total: a.total + x.total }), { got: 0, total: 0 });
   return <div>
+    {all.total > 0 && <p className="mb-1.5 text-right text-[11.5px] font-black text-white/60">이 배에서 찾은 증거 {all.got}/{all.total}</p>}
     <div className="relative overflow-hidden rounded-2xl bg-[#081226] ring-1 ring-[#7fd8ff]/25">
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ with no text in it */}
       <img src={`${art}/${map.pic}.webp`} alt="" className="block w-full select-none" draggable={false} />
       {map.rooms.map((r) => {
         const st = stateOf(r);
-        return <button key={r.id} type="button" aria-label={st.later ? `${r.label} · ${r.act}막` : r.label} disabled={st.later} onClick={() => onRoom(r)}
+        const left = st.total - st.got;
+        return <button key={r.id} type="button" data-room={r.id} aria-label={st.later ? `${r.label} · ${r.act}막` : r.label} disabled={st.later} onClick={() => onRoom(r)}
           style={{ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` }}
-          className={`absolute grid place-items-center rounded-md border transition ${st.later ? 'border-white/10 bg-[#050a14]/75' : st.hot ? 'ms-hot-glow border-[#7fd8ff] bg-[#7fd8ff]/20' : st.n ? 'border-[#ff8a8a]/70 bg-[#ff5a5a]/12' : st.empty ? 'border-white/10 bg-black/20' : 'border-[#7fd8ff]/40 bg-[#7fd8ff]/8'}`}>
+          className={`absolute grid place-items-center rounded-md border transition ${st.later ? 'border-white/10 bg-[#050a14]/75' : left > 0 || st.lock ? 'border-[#7fd8ff]/70 bg-[#7fd8ff]/12' : st.total ? 'border-[#8ff0c0]/50 bg-[#8ff0c0]/8' : 'border-white/15 bg-black/20'}`}>
           <span className={`max-w-full truncate rounded px-[3px] text-[9px] font-black leading-tight sm:text-[10.5px] ${st.later ? 'text-white/35' : 'bg-black/55 text-white'}`}>{st.later ? `${r.act}막` : r.short ?? r.label}</span>
-          {!st.later && (st.hot || st.n > 0) && <span className="absolute -right-1.5 -top-1.5 grid min-h-[16px] min-w-[16px] place-items-center rounded-full bg-[#ff3b3b] px-1 text-[9.5px] font-black">{st.n > 0 ? st.n : ''}</span>}
         </button>;
       })}
     </div>
     {map.caption && <p className="mt-1.5 text-[11px] font-bold text-white/45">{map.caption}</p>}
     <div className="mt-2.5 grid grid-cols-3 gap-1.5">{map.rooms.map((r) => {
       const st = stateOf(r);
-      return <button key={r.id} type="button" disabled={st.later} onClick={() => onRoom(r)}
-        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${st.later ? 'bg-white/[0.03] text-white/30 ring-white/5' : st.hot ? 'ms-hot-glow bg-[#13233b] ring-[#7fd8ff]' : 'bg-[#101c30] ring-white/10'}`}>
+      return <button key={r.id} type="button" data-room-btn={r.id} disabled={st.later} onClick={() => onRoom(r)}
+        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${st.later ? 'bg-white/[0.03] text-white/30 ring-white/5' : 'bg-[#101c30] ring-white/10'}`}>
         <span className="block truncate">{st.later ? '???' : r.label}</span>
-        <span className="block text-[10px] font-bold text-white/45">{st.later ? `${r.act}막에 열려요` : st.n > 0 ? `새로 ${st.n}` : st.empty ? '찍힌 것 없음' : '현장 사진'}</span>
-        {!st.later && (st.hot || st.n > 0) && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#ff3b3b]" />}
+        <span className={`block text-[10px] font-bold ${!st.later && st.total && st.got === st.total ? 'text-[#8ff0c0]' : 'text-white/45'}`}>{st.later ? `${r.act}막에 열려요` : st.total ? `찾은 증거 ${st.got}/${st.total}` : st.lock ? '잠긴 곳' : '둘러보기'}</span>
       </button>;
     })}</div>
   </div>;

@@ -19,25 +19,26 @@ export const CHARACTERS3: Character[] = [
 
 const L = (l: Omit<LockSpec, 'id'> & { id: Ep3LockId }): LockSpec => l;
 
-/** The steps, in story order. Every step keeps a plain name here: what it is called, where it is done (a device, an
- *  app, a place) and the line the desk shows while it is next all come from the server (Ep3Reveal.steps). Look locks
- *  open as soon as what they need is met. A requirement may be a line of a statement broken (j1, h1…), which the
- *  server's ms_met knows. */
+/** The steps, in story order. Every step keeps a plain name here: what it is called and where it is met (a device, an
+ *  app, a place) come from the server (Ep3Reveal.steps). A look lock with no place of its own is a turn of the story
+ *  and runs by itself once what it needs is met. A requirement may be a line of a statement broken (j1, h1…), which
+ *  the server's ms_met knows. */
 export const LOCKS3: LockSpec[] = [
   L({ id: 'door', kind: 'look', title: '1막 · 0', prompt: '', requires: [] }),
   ...([
     ['serin-phone', 'digits', ['door'], 6],
+    // once the phone is open, its four questions can be taken in any order
     ['board-1', 'form', ['serin-phone']],
-    ['clutch', 'choice', ['board-1']],
-    ['monday', 'match', ['clutch']],
-    ['hidden-album', 'digits', ['monday'], 6],
+    ['clutch', 'choice', ['serin-phone']],
+    ['monday', 'match', ['serin-phone']],
+    ['hidden-album', 'digits', ['serin-phone'], 6],
     ['call-jaeyoon', 'look', ['hidden-album']],
     ['act1-end', 'look', ['board-1', 'clutch', 'monday', 'hidden-album', 'call-jaeyoon', 'j1']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   ...([
     ['s2-00', 'look', ['act1-end']],
     ['s2-01', 'form', ['s2-00']],
-    ['s2-02', 'digits', ['s2-01'], 4],
+    ['s2-02', 'digits', ['s2-00'], 4],
     ['s2-03', 'form', ['s2-02', 'h1']],
     ['s2-04', 'slide', ['s2-03']],
     ['s2-05', 'look', ['s2-04']],
@@ -48,7 +49,7 @@ export const LOCKS3: LockSpec[] = [
     ['s2-10', 'form', ['s2-08', 'g1']],
     ['s2-11', 'slide', ['s2-10']],
     ['s2-12', 'look', ['s2-11', 'm2'], undefined, true],
-    ['act2-end', 'look', ['s2-07', 's2-11', 'h2', 'g1', 'm2']],
+    ['act2-end', 'look', ['s2-01', 's2-07', 's2-11', 'h2', 'g1', 'm2']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3: d1–d3 and n1–n3 are lines of the last two statements
   ...([
