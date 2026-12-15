@@ -389,7 +389,25 @@ export type Ep3Reveal = {
   /** The report's questions as far as the case has got (a later reveal's list replaces an earlier one: options that
    *  would give a turn away come only once it is past). */
   report?: ReportField2[];
+  /** 모아's links between cards: shown in the 모아 tab once every card in `cards` is held, and used by the theory boards
+   *  to mark a slot (a later reveal's link with the same id replaces the earlier one). */
+  links?: Link3[];
+  /** The people's ties, for the relation map: a later reveal's tie with the same id replaces the earlier one, so a tie
+   *  can go from unknown to suspected to known as the case goes on. */
+  ties?: Tie3[];
+  /** What 모아 sums up when an act ends (a checkpoint, never a quiz): shown with a button to open the theory boards. */
+  checkpoint?: { title?: string; lines: string[] };
 };
+
+/** EP.3: a link 모아 makes between held cards. `held`: 모아 does not send it yet (the 「검수 반영」 mark stands where it
+ *  would be). `fits` / `clashes`: a board slot (report field id → option id) this link backs up or goes against. */
+export type Link3 = {
+  id: string; cards: string[]; text: string; held?: boolean;
+  fits?: { field: string; option: string }[]; clashes?: { field: string; option: string }[];
+};
+/** EP.3: a tie between two people. `surface` is what everyone sees; `hidden` the tie under it, drawn as 「?」 while
+ *  `state` is 'unknown', as a guess while 'suspect' (with 모아's `note`), and named once 'known'. */
+export type Tie3 = { id: string; a: CharId; b: CharId; surface?: string; hidden?: string; state: 'surface' | 'unknown' | 'suspect' | 'known'; note?: string };
 
 /** EP.3: a spot to tap in a scene's picture (x, y, w, h in % of the picture). Unfound spots are not drawn: the player
  *  looks. Tapped, it files its card in the notebook, takes out its device, opens its lock or goes into its room. */

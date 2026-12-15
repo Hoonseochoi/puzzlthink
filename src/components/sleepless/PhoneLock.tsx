@@ -14,8 +14,10 @@ import { Portrait } from '../missingStudy/Cast';
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
-export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
+export function PhoneLock({ spec, phone, onSubmit, onClose, onHint, inline }: {
   spec: LockSpec; phone: Phone3; onSubmit: (code: string) => Promise<Tried>; onClose: () => void; onHint: () => void;
+  /** Drawn in a tab (the 「폰」 tab) instead of over everything. */
+  inline?: boolean;
 }) {
   const { CHAR } = useEpisode();
   const len = spec.length ?? 6;
@@ -58,7 +60,7 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
   const back = () => { if (fb === 'idle' && code) { play('tap'); setCode(code.slice(0, -1)); } };
 
   return (
-    <div className="fixed inset-0 z-[93] flex justify-center bg-black text-white">
+    <div className={`${inline ? 'h-full' : 'fixed inset-0 z-[93]'} flex justify-center bg-black text-white`}>
       <div className="relative flex h-full w-full max-w-[480px] flex-col overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from the server */}
         {wall && <img src={wall} alt="" className="ms-fade absolute inset-0 h-full w-full object-cover" />}
@@ -66,7 +68,7 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint }: {
         {(phone.marks ?? []).map((m) => <p key={m.text} className="pointer-events-none absolute inset-x-0 text-center font-mono text-[12px] font-black tracking-[0.3em] text-[#e9d9ff] [text-shadow:0_0_10px_#b48cff,0_0_22px_#7c4dff]" style={{ top: `${m.top}%` }}>{m.text}</p>)}
 
         {/* the game's own bar over the phone */}
-        <div className="relative z-10 flex items-center gap-2 px-3 pt-[max(env(safe-area-inset-top),10px)]">
+        <div className={`relative z-10 flex items-center gap-2 px-3 ${inline ? 'pt-2' : 'pt-[max(env(safe-area-inset-top),10px)]'}`}>
           <button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-10 w-10 place-items-center rounded-full bg-black/40 backdrop-blur"><ChevronLeft size={22} /></button>
           <p className="flex-1 truncate text-[13px] font-black text-white/80">{spec.title}</p>
           <button type="button" onClick={onHint} className="ms-press flex items-center gap-1 rounded-full bg-black/40 px-3 py-2 text-[12px] font-black text-[#ffd56a] backdrop-blur"><Lightbulb size={14} />힌트</button>

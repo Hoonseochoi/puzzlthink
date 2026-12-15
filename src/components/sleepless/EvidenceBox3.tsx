@@ -6,7 +6,7 @@
 // where they were found (a phone, a room), by whom they are about, or by the time they speak of; a search box filters
 // by words. What a card says and where it sits come from the server's reveals; the desk hands the groups' names in.
 import { useMemo, useState } from 'react';
-import { ChevronDown, ChevronRight, FolderOpen, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, FolderOpen, Search, X } from 'lucide-react';
 import type { CharId, Clue } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
@@ -20,7 +20,9 @@ type Group = { key: string; label: string; who?: CharId; cards: Clue[] };
 const firstAt = (c: Clue) => (c.timeline ?? []).map((t) => t.at).sort()[0] ?? null;
 const clockOf = (at: string) => at.slice(11) || at.slice(5).replace('-', '/');
 
-export function EvidenceBox3({ cards, fresh, people, whereOf, actOf, act, acts, pins, onOpenCard, onClose }: {
+export function EvidenceBox3({ cards, fresh, people, whereOf, actOf, act, acts, pins, onOpenCard, onClose, inline }: {
+  /** Drawn in a tab (the 「인물」 tab's 「전체」) instead of over everything. */
+  inline?: boolean;
   /** Found cards, in the order they were found. */
   cards: Clue[]; fresh: Set<string>; people: CharId[];
   /** Where a card was found, as a group: a device, a room, a place, or the notebook itself. */
@@ -87,12 +89,12 @@ export function EvidenceBox3({ cards, fresh, people, whereOf, actOf, act, acts, 
   </section>);
 
   return (
-    <div data-box className="fixed inset-0 z-[93] flex items-end justify-center bg-black/70" onClick={onClose}>
-      <div className="ms-sheet flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+    <div data-box className={inline ? 'flex h-full justify-center' : 'fixed inset-0 z-[93] flex items-end justify-center bg-black/70'} onClick={inline ? undefined : onClose}>
+      <div className={`flex w-full max-w-[560px] flex-col overflow-hidden text-white ${inline ? 'h-full' : 'ms-sheet max-h-[94dvh] rounded-t-[26px] bg-[#0b1220] ring-1 ring-white/10'}`} onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 px-4 pb-2 pt-4">
-          <FolderOpen size={18} className="text-[#ffd56a]" />
-          <p className="flex-1 text-[17px] font-black">증거함 <span className="font-mono text-[13px] text-white/45">{cards.length}</span></p>
-          <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
+          {inline ? <button type="button" aria-label="인물로" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><ChevronLeft size={16} /></button> : <FolderOpen size={18} className="text-[#ffd56a]" />}
+          <p className="flex-1 text-[17px] font-black">{inline ? '모든 증거' : '증거함'} <span className="font-mono text-[13px] text-white/45">{cards.length}</span></p>
+          {!inline && <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>}
         </div>
         <div className="flex items-center gap-1.5 px-4 pb-2">
           <label className="flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5">

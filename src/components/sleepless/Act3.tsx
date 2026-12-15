@@ -4,7 +4,7 @@
 // is after (the goal comes with the act's opening reveal), lists what opened with it (a phone handed over, a room of the
 // yacht photographed, a place to go) as buttons that go there, and points at the notebook's new questions. Shown once
 // per act; everything on it comes from the reveals.
-import { BookOpen, ChevronRight, Clock } from 'lucide-react';
+import { MessageCircle, ChevronRight, Clock } from 'lucide-react';
 import type { CharId, Icon3 } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
 import { Portrait } from '../missingStudy/Cast';
@@ -39,7 +39,7 @@ export function ActCard3({ act, title, clock, goal, items, asks, onNotebook, onD
             </button>))}</div>
         </>}
         <div className="mt-5 flex gap-2">
-          {asks > 0 && <button type="button" onClick={() => { play('tap'); onNotebook(); }} className="ms-press flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-3 text-[13.5px] font-black"><BookOpen size={15} className="text-[#ffd56a]" />궁금한 점 {asks}</button>}
+          {asks > 0 && <button type="button" onClick={() => { play('tap'); onNotebook(); }} className="ms-press flex items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-3 text-[13.5px] font-black"><MessageCircle size={15} className="text-[#7fd8ff]" />다음 단서 {asks}</button>}
           <button type="button" data-act-start onClick={() => { play('tap'); onDone(); }} className="ms-press flex-1 rounded-xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">둘러보기</button>
         </div>
       </div>

@@ -1,0 +1,133 @@
+"use client";
+
+// EP.3: the 「인물」 tab (owner 12/15: evidence gathered person by person, crime-scene style). On top, the relation map:
+// the people round a circle, a plain line for a tie everyone sees, 「?」 for a tie not known yet, a dashed gold line for
+// one 모아 suspects, and a red line once it is known. Under it, one face per person; a face opens that person's file:
+// their statements (said so far, the broken ones marked), the devices that are theirs, and every card about them,
+// newest first. 「모든 증거」 opens every card in one list (the old 증거함). Who is in the case, the ties and what the
+// cards say all come from the data (the episode's characters and the reveals), so a different cast or culprit only
+// changes the data.
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight, FolderOpen, Lock, MessageSquareQuote, Smartphone } from 'lucide-react';
+import type { CharId, Clue, Device3, StatementView, Tie3 } from '@/lib/missingStudy/types';
+import { useEpisode } from '@/lib/missingStudy/episodeContext';
+import { play } from '@/lib/missingStudy/sfx';
+import { kindOf } from '../missingStudy/ClueCard';
+import { Portrait } from '../missingStudy/Cast';
+
+export function RelationMap3({ people, ties }: { people: CharId[]; ties: Tie3[] }) {
+  const { CHAR } = useEpisode();
+  const [pick, setPick] = useState<string | null>(null);
+  const n = people.length;
+  const R = 38;
+  const pos = (id: CharId) => {
+    const i = people.indexOf(id);
+    const a = (Math.PI * 2 * i) / Math.max(n, 1) - Math.PI / 2;
+    return { x: 50 + R * Math.cos(a), y: 50 + R * Math.sin(a) };
+  };
+  const shown = ties.filter((t) => people.includes(t.a) && people.includes(t.b));
+  const picked = shown.find((t) => t.id === pick) ?? null;
+  const tieText = (t: Tie3) => (t.state === 'known' ? t.hidden ?? t.surface ?? '' : t.state === 'suspect' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}설마…?` : t.state === 'unknown' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}?` : t.surface ?? '');
+  return (
+    <section data-relations className="rounded-2xl bg-[#0d1626] p-2 ring-1 ring-white/10">
+      <p className="px-1 pb-1 text-[11.5px] font-black text-white/55">관계도</p>
+      <div className="relative mx-auto aspect-square w-full max-w-[340px]">
+        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
+          {shown.map((t) => {
+            const p = pos(t.a); const q = pos(t.b);
+            const known = t.state === 'known'; const sus = t.state === 'suspect'; const unk = t.state === 'unknown';
+            return <g key={t.id} data-tie={t.id} data-tie-state={t.state} onClick={() => { play('tap'); setPick(t.id === pick ? null : t.id); }} className="cursor-pointer">
+              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth={6} />
+              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={known ? '#ff6b6b' : sus ? '#ffe29a' : unk ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.28)'}
+                strokeWidth={known ? 1.1 : 0.7} strokeDasharray={sus ? '2 1.4' : unk ? '1 1.4' : undefined} />
+              {(unk || sus) && <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 + 1.4} textAnchor="middle" fontSize={4} fontWeight={900} fill={sus ? '#ffe29a' : 'rgba(255,255,255,.6)'}>?</text>}
+            </g>;
+          })}
+        </svg>
+        {people.map((id) => { const p = pos(id); return <span key={id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+          <Portrait id={id} size={40} /><span className="mt-0.5 rounded bg-black/60 px-1 text-[10px] font-black">{CHAR[id]?.name}</span></span>; })}
+      </div>
+      {picked ? <p data-tie-note className="mx-1 mb-1 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-snug">
+        <span className="font-black">{CHAR[picked.a]?.name} · {CHAR[picked.b]?.name}</span> — {tieText(picked)}
+        {picked.note && <span className="mt-0.5 block text-[12px] text-[#7fd8ff]">✦ {picked.note}</span>}</p>
+        : <p className="px-1 pb-1 text-[11px] font-bold text-white/40">{shown.length ? '선을 누르면 무슨 사이인지 보여요. 「?」는 아직 모르는 사이예요.' : '관계는 증거가 나오면 이어져요.'}</p>}
+    </section>
+  );
+}
+
+/** How a card was won (redesign §3): 원본 solved on one's own, 사본 the answer hint was used, 일부 the puzzle was passed by. */
+export type Grade3 = 'orig' | 'copy' | 'part';
+export const GRADE3: Record<Grade3, { label: string; cls: string }> = {
+  orig: { label: '원본', cls: 'bg-[#8ff0c0]/15 text-[#8ff0c0]' },
+  copy: { label: '사본', cls: 'bg-white/10 text-white/60' },
+  part: { label: '일부', cls: 'bg-[#ff8b8b]/12 text-[#ff8b8b]' },
+};
+
+export function People3({ people, ties, cards, fresh, sheets, devices, solved, who, onWho, gradeOf, onAll, onTalk, onOpenCard, onDevice }: {
+  people: CharId[]; ties: Tie3[];
+  /** Found cards, in the order they were found. */
+  cards: Clue[]; fresh: Set<string>; sheets: StatementView[];
+  /** Devices handed over so far, and the locks opened. */
+  devices: Device3[]; solved: Set<string>;
+  /** The person whose file is open (null: the map and the faces). */
+  who: CharId | null; onWho: (w: CharId | null) => void;
+  gradeOf?: (cardId: string) => Grade3 | null;
+  onAll: () => void; onTalk: (w: CharId) => void; onOpenCard: (c: Clue) => void; onDevice: (id: string) => void;
+}) {
+  const { CHAR } = useEpisode();
+  const about = (id: CharId) => cards.filter((c) => c.about.includes(id));
+  if (who) {
+    const c = CHAR[who];
+    const mine = [...about(who)].reverse();
+    const sh = sheets.find((x) => x.who === who);
+    const devs = devices.filter((d) => d.owner === who);
+    return (
+      <div data-person={who} className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label="인물로" onClick={() => { play('tap'); onWho(null); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ChevronLeft size={18} /></button>
+          <Portrait id={who} size={52} />
+          <div className="min-w-0 flex-1"><p className="text-[18px] font-black">{c?.name}</p><p className="text-[12px] font-bold text-white/55">{c?.role}{c?.age ? ` · ${c.age}` : ''}</p></div>
+        </div>
+        {c?.blurb && <p className="mt-2 break-keep text-[13px] font-bold text-white/70">{c.blurb}</p>}
+
+        <p className="mt-4 flex items-center gap-1.5 text-[12px] font-black text-white/55"><MessageSquareQuote size={14} />진술</p>
+        {sh ? <button type="button" data-person-talk={who} onClick={() => { play('tap'); onTalk(who); }} className="ms-press mt-1.5 w-full rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-[#ffd56a]/30">
+          {sh.lines.slice(-3).map((l) => <span key={l.id} className={`block break-keep text-[13px] font-bold leading-snug ${l.broken ? 'text-white/40 line-through decoration-[#ff6b6b]/70' : 'text-white/85'}`}>「{l.text}」</span>)}
+          <span className="mt-1.5 flex items-center gap-1 text-[11.5px] font-black text-[#ffd56a]">진술 {sh.lines.length} · 깬 줄 {sh.lines.filter((l) => l.broken).length}<ChevronRight size={13} /></span>
+        </button> : <p className="mt-1.5 text-[12.5px] font-bold text-white/40">아직 들은 말이 없어요.</p>}
+
+        {devs.length > 0 && <>
+          <p className="mt-4 flex items-center gap-1.5 text-[12px] font-black text-white/55"><Smartphone size={14} />기기</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5">{devs.map((d) => { const locked = !!d.lock && !solved.has(d.lock); return <button key={d.id} type="button" data-person-device={d.id} onClick={() => onDevice(d.id)}
+            className="ms-press flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black">{locked && <Lock size={11} />}{d.label}</button>; })}</div>
+        </>}
+
+        <p className="mt-4 text-[12px] font-black text-white/55">증거 {mine.length}</p>
+        <div className="mt-1">{mine.map((x) => { const k = kindOf(x.kind); return <button key={x.id} type="button" data-person-card={x.id} onClick={() => onOpenCard(x)}
+          className={`ms-press flex w-full items-center gap-2 rounded-xl px-2 py-[7px] text-left ${fresh.has(x.id) ? 'bg-[#ffd56a]/[0.07]' : ''}`}>
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ background: `${k.tint}33`, color: k.tint }}><k.icon size={13} /></span>
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-bold text-white/90">{x.title}</span>
+          {(() => { const g = gradeOf?.(x.id); return g ? <span data-grade={g} className={`shrink-0 rounded-full px-1.5 py-[1px] text-[10px] font-black ${GRADE3[g].cls}`}>{GRADE3[g].label}</span> : null; })()}
+          {fresh.has(x.id) && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffe29a]" />}
+        </button>; })}
+          {!mine.length && <p className="py-4 text-[12.5px] font-bold text-white/40">아직 이 사람에 대한 증거가 없어요.</p>}</div>
+      </div>
+    );
+  }
+  return (
+    <div data-people className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
+      <RelationMap3 people={people} ties={ties} />
+      <div className="mt-3 grid grid-cols-3 gap-2">{people.map((id) => {
+        const n = about(id).length; const f = about(id).filter((x) => fresh.has(x.id)).length;
+        return <button key={id} type="button" data-face={id} onClick={() => { play('tap'); onWho(id); }} className={`ms-press relative flex flex-col items-center gap-1 rounded-2xl bg-[#101c30] p-2.5 ring-1 ${f ? 'ring-[#ffe29a]/40' : 'ring-white/10'}`}>
+          {f > 0 && <span className="ms-twinkle absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#ffe29a]" />}
+          <Portrait id={id} size={40} /><span className="text-[12.5px] font-black">{CHAR[id]?.name}</span>
+          <span className="text-[10.5px] font-bold text-white/45">증거 {n}</span>
+        </button>;
+      })}</div>
+      <button type="button" data-all-cards onClick={() => { play('tap'); onAll(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-white/10">
+        <FolderOpen size={17} className="text-[#ffd56a]" /><span className="flex-1 text-[14px] font-black">모든 증거</span><span className="font-mono text-[12px] text-white/45">{cards.length}</span><ChevronRight size={16} className="text-white/40" />
+      </button>
+    </div>
+  );
+}

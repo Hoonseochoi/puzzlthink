@@ -120,8 +120,10 @@ export function Item3({ c, fresh, onOpen, me }: { c: Clue; fresh: boolean; onOpe
 }
 
 /** A device opened: the home screen with its apps, then one app. */
-export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, box, onAction, onOpenCard, onSeen, onClose }: {
+export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, box, onAction, onOpenCard, onSeen, onClose, inline }: {
   device: Device3; cards: Clue[]; fresh: Set<string>; actions: Record<string, Action3[]>; clock: string;
+  /** Drawn in a tab (the 「폰」 tab) instead of over everything: no backdrop, no ✕ (the phone's back key goes to the list). */
+  inline?: boolean;
   /** The open app (null: the home screen), kept by the desk so every back takes the same step. */
   app: string | null; onApp: (app: string | null) => void;
   box: ReactNode;
@@ -143,12 +145,12 @@ export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, b
   useEffect(() => { if (ids) onSeen(ids.split(' ')); }, [ids, onSeen]);
   const wide = device.kind !== 'phone';
   return (
-    <div data-device-view={device.id} className="fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3" onClick={onClose}>
-      <div className={`relative flex h-[min(820px,94dvh)] w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
+    <div data-device-view={device.id} className={inline ? 'flex h-full justify-center p-2' : 'fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3'} onClick={inline ? undefined : onClose}>
+      <div className={`relative flex ${inline ? 'h-full' : 'h-[min(820px,94dvh)]'} w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
         <div className="flex items-center gap-2 px-5 pb-1 pt-3 text-[11.5px] font-black text-white/70">
           <span className="font-mono">{clock}</span><span className="flex-1 truncate text-center">{device.name ?? CHAR[device.owner]?.name} · {device.label}</span>
           {box}
-          <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-7 w-7 place-items-center rounded-full bg-white/10"><X size={14} /></button>
+          {!inline && <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-7 w-7 place-items-center rounded-full bg-white/10"><X size={14} /></button>}
         </div>
         {!open ? <div className="relative flex-1 overflow-y-auto px-5 pb-6 pt-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URL from the server */}
@@ -197,8 +199,10 @@ export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) 
 /** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
  *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
  *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
-export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
+export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks, inline }: {
   place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number;
+  /** Drawn in a tab (the 「현장」 tab) instead of over everything: a back arrow in place of the ✕. */
+  inline?: boolean;
   /** The open room of a place with a plan (null: the plan), kept by the desk so every back takes the same step. */
   room: string | null; onRoom: (room: string | null) => void;
   /** A room on the plan can be entered (its act has come, its hatch is found); it opened in this act and is not seen yet. */
@@ -225,8 +229,8 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
   // a door on a picture: noted as looked at, then the room
   const hooksHere: SceneHooks = { ...hooks, onSpot: (s) => (s.room ? (hooks.onSpot(s), goRoom(s.room), null) : hooks.onSpot(s)) };
   return (
-    <div data-place-view={place.id} className="fixed inset-0 z-[91] flex items-end justify-center bg-black/75" onClick={onClose}>
-      <div className="ms-sheet relative flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()} {...swipe}>
+    <div data-place-view={place.id} className={inline ? 'flex h-full justify-center' : 'fixed inset-0 z-[91] flex items-end justify-center bg-black/75'} onClick={inline ? undefined : onClose}>
+      <div className={`relative flex w-full max-w-[560px] flex-col overflow-hidden bg-[#0b1220] text-white ${inline ? 'h-full' : 'ms-sheet max-h-[94dvh] rounded-t-[26px] ring-1 ring-white/10'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
         {pic && !(map && !room) && <>
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
           <img src={pic} alt="" className="absolute inset-x-0 top-0 h-48 w-full object-cover opacity-70" />
@@ -234,11 +238,12 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
         </>}
         <div className={`relative flex items-center gap-2 px-4 pb-2 ${pic && !(map && !room) ? 'pt-32' : 'pt-4'}`}>
           {room ? <button type="button" aria-label="구조도" onClick={() => { play('tap'); setRoomId(null); }} className="ms-press grid h-9 w-9 place-items-center rounded-xl bg-white/10"><ChevronLeft size={18} /></button>
+            : inline ? <button type="button" data-place-back aria-label="현장으로" onClick={() => { play('tap'); onClose(); }} className="ms-press grid h-9 w-9 place-items-center rounded-xl bg-white/10"><ChevronLeft size={18} /></button>
             : <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><Icon3View icon={place.icon} size={18} /></span>}
           <div className="min-w-0 flex-1"><p className="text-[17px] font-black">{room ? room.label : place.label}</p>
             {(room ? room.note ?? place.label : place.note) && <p className="text-[11.5px] font-bold text-white/55">{room ? room.note ?? place.label : place.note}</p>}</div>
           {box}
-          <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
+          {!inline && <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>}
         </div>
         <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2">
           {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} isOpen={roomOpen} isNew={roomNew} onRoom={(r) => goRoom(r.id)} />}
