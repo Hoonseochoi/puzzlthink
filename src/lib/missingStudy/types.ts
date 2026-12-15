@@ -385,6 +385,8 @@ export type Ep3Reveal = {
    *  with a letter, no face. */
   outside?: { id: string; name: string }[];
   zooms?: Record<string, Zoom3>;
+  /** How a non-phone number lock is drawn (a safe, a deck keypad, a code screen, an album or a note lock). */
+  keypads?: Record<string, 'safe' | 'deck' | 'sms' | 'album' | 'memo'>;
   filters?: Record<string, Filter3>;
   /** What the steps are called (the public lock list keeps plain names), where each one is done (a device, a device's
    *  app 'dev/app', a place '@place'), the line at the top of the desk while it is next (`todo`), and the line while it

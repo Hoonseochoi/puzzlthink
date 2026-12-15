@@ -18,8 +18,8 @@ export function ActCard3({ act, title, clock, goal, items, asks, onNotebook, onD
   onNotebook: () => void; onDone: () => void;
 }) {
   return (
-    <div data-act-card={act} className="ms-fade-up fixed inset-0 z-[96] flex items-center justify-center bg-[#050912]/92 p-5 backdrop-blur-sm">
-      <div className="w-full max-w-[420px]">
+    <div data-act-card={act} className="ms-fade-up fixed inset-0 z-[96] flex items-center justify-center overflow-y-auto bg-[#050912]/92 p-5 backdrop-blur-sm">
+      <div className="my-auto w-full min-w-0 max-w-[420px]">
         <p className="font-mono text-[12px] font-black tracking-[0.35em] text-[#7fd8ff]/80">ACT {act}</p>
         <p className="mt-1 text-[28px] font-black leading-tight">「{title}」</p>
         <p className="mt-1 flex items-center gap-1 font-mono text-[13px] font-black text-white/55"><Clock size={13} />01-17 {clock}</p>
@@ -29,8 +29,8 @@ export function ActCard3({ act, title, clock, goal, items, asks, onNotebook, onD
         </div>}
         {items.length > 0 && <>
           <p className="mt-5 text-[12px] font-black text-[#ffd56a]">새로 열린 것</p>
-          <div className="mt-1.5 grid gap-1.5">{items.map((it) => (
-            <button key={it.key} type="button" data-act-go={it.key} onClick={() => { play('tap'); it.onGo(); }} className="ms-press flex items-center gap-2.5 rounded-2xl bg-[#101c30] p-2.5 text-left ring-1 ring-[#ffd56a]/25">
+          <div className="mt-1.5 grid min-w-0 grid-cols-1 gap-1.5">{items.map((it) => (
+            <button key={it.key} type="button" data-act-go={it.key} onClick={() => { play('tap'); it.onGo(); }} className="ms-press flex w-full min-w-0 items-center gap-2.5 rounded-2xl bg-[#101c30] p-2.5 text-left ring-1 ring-[#ffd56a]/25">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/10">{it.who ? <Portrait id={it.who} size={30} /> : it.icon ? <Icon3View icon={it.icon} size={18} /> : null}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-[14px] font-black">{it.label}</span>
                 {it.sub && <span className="block truncate text-[11.5px] font-bold text-white/50">{it.sub}</span>}</span>

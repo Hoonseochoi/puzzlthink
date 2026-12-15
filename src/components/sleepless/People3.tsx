@@ -57,7 +57,7 @@ export function RelationMap3({ people, ties, outside = [] }: { people: CharId[];
       </div>
       {picked ? <p data-tie-note className="mx-1 mb-1 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-snug">
         <span className="font-black">{nameOf(picked.a)} · {nameOf(picked.b)}</span> — {tieText(picked)}
-        {picked.note && <span className="mt-0.5 block text-[12px] text-[#7fd8ff]">✦ {picked.note}</span>}</p>
+        {picked.note && picked.state !== 'suspect' && <span className="mt-0.5 block text-[12px] text-[#7fd8ff]">✦ {picked.note}</span>}</p>
         : <p className="px-1 pb-1 text-[11px] font-bold text-white/40">{shown.length ? '선을 누르면 무슨 사이인지 보여요. 「?」는 아직 모르는 사이예요.' : '관계는 증거가 나오면 이어져요.'}</p>}
     </section>
   );
