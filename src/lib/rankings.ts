@@ -15,18 +15,18 @@ export type GameRanking = { game: GameId; hall: HallRow[]; open: OpenRow[]; nemo
 /** Logic puzzles ranked by maps owned (새로운 맵 · 맵 뺏기); the value is their challenge board. */
 /** Games ranked by their best solo score (2048 챌린지 도전, 결합 10분 챌린지, 헥사곤 챌린지, 수식 신호등·수식의 탑 10분 챌린지); the value is their challenge board. */
 export const SCORE_BOARD: Partial<Record<GameId, string>> = { hidden_word: 'hidden_word', hidden_word_plus: 'hidden_word_plus', merge2048: 'merge2048', gyulhap: 'gyulhap10', hexagon: 'hexagon', equation_signal: 'eqsignal', equation_tower: 'eqtower', mystery_sign: 'mystery_sign' };
-export const MAP_BOARD: Partial<Record<GameId, string>> = { slitherlink: 'slither', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram' };
+export const MAP_BOARD: Partial<Record<GameId, string>> = { slitherlink: 'slither', fog_slither: 'fog_slither', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram' };
 
 /** URL slug of a game (same as its page path; Sudoku lives at /play). */
 export const rankSlug = (game: GameId) => (CERT_GAMES[game].href === '/play' ? 'sudoku' : CERT_GAMES[game].href.slice(1));
 export const gameFromSlug = (slug: string): GameId | null =>
-  (Object.keys(CERT_GAMES) as GameId[]).find((g) => rankSlug(g) === slug && (hasHall(g) || hasOpen(g) || !!SCORE_BOARD[g])) ?? null;
+  (Object.keys(CERT_GAMES) as GameId[]).find((g) => rankSlug(g) === slug && (hasHall(g) || hasOpen(g) || !!SCORE_BOARD[g] || !!MAP_BOARD[g])) ?? null;
 export const rankPath = (locale: string, game: GameId) => `/${locale}/ranking/${rankSlug(game)}`;
 export const rankImagePath = (game: GameId, locale: string) => `/api/ranking/${rankSlug(game)}?l=${locale === 'en' ? 'en' : 'ko'}`;
 /** Games ranked by wins against AI (네모 세기 and 결합 use solo challenges instead; 라이어 has no AI, it has its 공개방 승점 ranking). */
-export const hasHall = (game: GameId) => game !== 'hidden_word_liar' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'nemo_count' && game !== 'gyulhap' && game !== 'slitherlink' && game !== 'blockstack' && game !== 'blockglass' && game !== 'masyu' && game !== 'nonogram' && game !== 'starbattle' && game !== 'nurikabe' && game !== 'hitori' && game !== 'kenken' && game !== 'hexslither' && game !== 'binairo' && game !== 'onestroke' && game !== 'colorlink' && game !== 'magicswap' && game !== 'merge2048' && game !== 'equation_signal' && game !== 'equation_tower' && game !== 'mystery_sign';
-/** Open-match ranking (every game but Sudoku). */
-export const hasOpen = (game: GameId) => game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'sudoku';
+export const hasHall = (game: GameId) => game !== 'fog_slither' && game !== 'hidden_word_liar' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'nemo_count' && game !== 'gyulhap' && game !== 'slitherlink' && game !== 'blockstack' && game !== 'blockglass' && game !== 'masyu' && game !== 'nonogram' && game !== 'starbattle' && game !== 'nurikabe' && game !== 'hitori' && game !== 'kenken' && game !== 'hexslither' && game !== 'binairo' && game !== 'onestroke' && game !== 'colorlink' && game !== 'magicswap' && game !== 'merge2048' && game !== 'equation_signal' && game !== 'equation_tower' && game !== 'mystery_sign';
+/** Open-match ranking (every game but Sudoku and the solo-only ones). */
+export const hasOpen = (game: GameId) => game !== 'fog_slither' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'sudoku';
 
 async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
