@@ -136,6 +136,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     ai: [{ label: 'gsbHard', query: 'difficulty=hard' }, { label: 'gsbNormal', query: 'difficulty=normal' }, { label: 'gsbThree', query: 'difficulty=hard&players=3' }, { label: 'gsbTutorial', query: 'mode=tutorial' }, { label: 'gsbLocal', query: 'mode=local' }],
     rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
   },
+  // 안개 슬리더: solo only, every move checked on the server (fog_*, src/lib/fogSlither.ts). Maps (new / steal, members) or practice.
+  fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },
   // 미스터리 사인: the challenge runs on the server (msn_*, src/lib/mysterySign.ts); rooms of 2–6 friends get their
   // problems and hints from the server too (src/lib/mysterySignRoom.ts), so no AI seats.
   mysterySign: {

@@ -431,3 +431,40 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 .msn-mark--right .msn-mark__stone { transform-box: fill-box; transform-origin: bottom; animation: msn-hop .9s ease-out both; }
 .msn-mark--wrong { animation: msn-shake .45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .msn-mark, .msn-mark *, .msn-anim, .msn-anim * { animation: none !important; } }
+
+/* 안개 슬리더: lines light up along their length, numbers bloom out of the fog like ink, a wrong move shakes, the loop's
+   light run and the warm inside on a clear, lamps flicker at the path's loose ends, the sky drifts. */
+@keyframes fog-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes fog-glow-in { 0% { stroke-opacity: 0; } 30% { stroke-opacity: .7; } 100% { } }
+@keyframes fog-ink { 0% { opacity: 0; filter: blur(.12px); } 35% { opacity: 0; } 100% { opacity: 1; filter: none; } }
+@keyframes fog-pop { 0% { opacity: 0; transform: scale(.4); } 100% { opacity: 1; transform: none; } }
+@keyframes fog-pulse { 0%, 100% { opacity: .95; } 50% { opacity: .35; } }
+@keyframes fog-shake { 0%, 100% { transform: none; opacity: 0; } 8% { opacity: 1; } 20% { transform: translateX(-.08px); } 40% { transform: translateX(.07px); } 60% { transform: translateX(-.05px); } 80% { opacity: 1; } }
+@keyframes fog-flick { 0%, 100% { opacity: .22; } 40% { opacity: .34; } 46% { opacity: .14; } 60% { opacity: .3; } }
+@keyframes fog-lit { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: .9; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: .9; } }
+@keyframes fog-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fog-board-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+@keyframes fog-lamp-out { 0% { transform: scale(1); filter: brightness(1.8); } 40% { transform: scale(1.25) translateY(-2px); } 100% { transform: scale(.9); filter: grayscale(1) brightness(.6); opacity: .45; } }
+@keyframes fog-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes fog-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: .8; } }
+@keyframes fog-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fog-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.fog-board .fog-line { animation: fog-draw .26s cubic-bezier(.3,.7,.4,1) both; }
+.fog-board .fog-glow { animation: fog-glow-in .7s ease-out both; }
+.fog-board .fog-num { animation: fog-ink .9s ease-out both; }
+.fog-board .fog-x { transform-box: fill-box; transform-origin: center; animation: fog-pop .2s ease-out both; }
+.fog-board .fog-pending { animation: fog-pulse .7s ease-in-out infinite; }
+.fog-board .fog-cand { animation: fog-pulse 1s ease-in-out infinite; }
+.fog-board .fog-wrong { animation: fog-shake .9s ease-out both; }
+.fog-board .fog-flicker { animation: fog-flick 2.2s ease-in-out infinite; }
+.fog-board .fog-loop-lit { animation: fog-lit 1.4s ease-in-out both; }
+.fog-board .fog-inside { animation: fog-fade-in 1.2s ease-out both; }
+.fog-shake { animation: fog-board-shake .4s ease-out; }
+.fog-lamp-out { animation: fog-lamp-out .7s ease-out both; }
+.fog-drift { animation: fog-drift 90s linear infinite; }
+.fog-twinkle { animation: fog-twinkle 3.6s ease-in-out infinite; }
+.fog-rise { animation: fog-rise .6s cubic-bezier(.2,.8,.3,1) both; }
+.fog-sway { transform-origin: 50% 0; animation: fog-sway 3.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .fog-board *, .fog-shake, .fog-lamp-out, .fog-drift, .fog-twinkle, .fog-rise, .fog-sway { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}

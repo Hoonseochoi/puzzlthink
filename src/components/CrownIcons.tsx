@@ -439,6 +439,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
+  // 안개 슬리더: a night-lake stone, fog drifting over a dotted board, a lamplit loop running through it.
+  fog_slither: {
+    body: ['#a9c0de', '#1c3352', '#060d18'], metal: 'gold', gem: '#ffb547', glow: '#ffc46a',
+    pat: () => <><g fill="#9fb6d6" opacity=".55">{[30, 42, 54, 66, 78].flatMap((x) => [42, 54, 66, 78].map((y) => <circle key={`${x}-${y}`} cx={x - 4} cy={y} r="1.3" />))}</g>{beam('M26 54 H50 V66 H62 V78 H38 V66 H26 Z', '#ffb547', '#fff1c9', 1.6)}<ellipse cx="68" cy="47" rx="26" ry="9" fill="#dfe8f3" opacity=".3" /><ellipse cx="30" cy="84" rx="24" ry="7" fill="#dfe8f3" opacity=".22" /></>,
+  },
   // 미스터리 사인: a neon question mark tube across the stone, its dot a 네모 stone with two slanted eyes.
   mystery_sign: {
     body: ['#ffc6f1', '#ff5bd6', '#5a0a48'], metal: 'platinum', gem: '#62f3ff', glow: '#ff7ade',

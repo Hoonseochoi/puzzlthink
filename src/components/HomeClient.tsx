@@ -28,6 +28,7 @@ import { GsbTile } from './goldSilverBronze/GsbPreview';
 import { TsoTile } from './threeStoryOmok/TsoPreview';
 import { ChoiceHoldemTile } from './choiceHoldem/ChoiceHoldemPreview';
 import { MsnTile } from './mysterySign/MsnParts';
+import { FogTile } from './fogSlither/FogParts';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
 import { LiarTile } from './hiddenWordLiar/LiarHero';
 import { CjTile } from './cardJanggi/CjPreview';
@@ -268,6 +269,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'threeStoryOmok': return <TsoTile />;
     case 'choiceHoldem': return <ChoiceHoldemTile />;
     case 'mysterySign': return <MsnTile />;
+    case 'fogSlither': return <FogTile className="h-full w-full" />;
     case 'pointOmok': return <PointOmokPreview />;
     case 'magicswap': return <MagicSwapPreview />;
     case 'blockstack': return <BlockStackPreview />;

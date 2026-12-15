@@ -1,11 +1,11 @@
 // Single source for the game list used by the header dropdown, the games page and the footer.
 // Order: see the comment at the top of GAMES.
-export type GameId = 'mysterySign' | 'choiceHoldem' | 'missingStudy' | 'hiddenWordLiar' | 'propositionGo' | 'sniperHoldem' | 'hiddenWord' | 'hiddenWordPlus' | 'equationSignal' | 'equationTower' | 'gradation' | 'cardJanggi' | 'colorLinkDuel' | 'hitStay' | 'timeAuction' | 'mineOblivion' | 'threeStoryOmok' | 'goldSilverBronze' | 'pointOmok' | 'merge2048' | 'magicswap' | 'blockstack' | 'fourThree' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'masyu' | 'nonogram' | 'twoSidedPoker' | 'monorail' | 'flipOmok' | 'nineMensMorris' | 'wallgo2' | 'slitherlink' | 'gyulhap' | 'indianPoker' | 'hexagon' | 'piggyBank' | 'nemoCount' | 'blackWhite' | 'blackWhite2' | 'laserJanggi' | 'blindGomoku' | 'wallgo' | 'russianRoulette' | 'heavy13' | 'janggi' | 'russianJanggi' | 'sudoku';
+export type GameId = 'fogSlither' | 'mysterySign' | 'choiceHoldem' | 'missingStudy' | 'hiddenWordLiar' | 'propositionGo' | 'sniperHoldem' | 'hiddenWord' | 'hiddenWordPlus' | 'equationSignal' | 'equationTower' | 'gradation' | 'cardJanggi' | 'colorLinkDuel' | 'hitStay' | 'timeAuction' | 'mineOblivion' | 'threeStoryOmok' | 'goldSilverBronze' | 'pointOmok' | 'merge2048' | 'magicswap' | 'blockstack' | 'fourThree' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'masyu' | 'nonogram' | 'twoSidedPoker' | 'monorail' | 'flipOmok' | 'nineMensMorris' | 'wallgo2' | 'slitherlink' | 'gyulhap' | 'indianPoker' | 'hexagon' | 'piggyBank' | 'nemoCount' | 'blackWhite' | 'blackWhite2' | 'laserJanggi' | 'blindGomoku' | 'wallgo' | 'russianRoulette' | 'heavy13' | 'janggi' | 'russianJanggi' | 'sudoku';
 
 export interface CatalogGame {
   id: GameId;
   /** Route of the playable page. */
-  href: '/mystery-sign' | '/choice-holdem' | '/missing-study' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/three-story-omok' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/nurikabe' | '/hitori' | '/kenken' | '/hex-slitherlink' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
+  href: '/fog-slither' | '/mystery-sign' | '/choice-holdem' | '/missing-study' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/three-story-omok' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/nurikabe' | '/hitori' | '/kenken' | '/hex-slitherlink' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
   /** Accent color, matching the home page cards. */
   color: string;
   /** Whether the game page renders a long-form guide below the board (anchored at #guide). */
@@ -22,8 +22,9 @@ export interface CatalogGame {
 export const GAMES: readonly CatalogGame[] = [
   // Order set by the owner on 12/02: by all-time plays (game_plays_daily; 서재 by ms_runs, 블록쌓기 with 블록 유리),
   // most played first, with 금은동 pinned 4th and 초이스 홀덤 5th (both new on 12/02).
-  // 12/12: 육각 슬리더링크 pinned first by the owner.
+  // 12/12: 육각 슬리더링크 pinned first by the owner. 12/16: 안개 슬리더 (ORIGINAL) right after it.
   { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12; pinned first by the owner on 12/12
+  { id: 'fogSlither', href: '/fog-slither', color: '#ffb547', hasGuide: true, original: true }, // new on 12/16
   { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
   { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
   { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },

@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  fog_slither: {
+    name: { ko: '안개 슬리더', en: 'Fog Slither' },
+    items: [
+      {
+        date: '12/16', icon: Sparkles,
+        ko: { title: '새 오리지널 퍼즐 안개 슬리더가 열렸어요', desc: '숫자 대부분이 안개에 가려진 슬리더링크예요. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 하나 꺼져요. 새 맵을 풀어 차지하고 남의 맵을 더 빨리 풀어 뺏는 맵 개수 랭킹과 5×5·7×7·10×10 연습이 열려 있어요.' },
+        en: { title: 'New original puzzle: Fog Slither', desc: "A slitherlink with most numbers hidden in fog: settle a line or an ✕ and the cells it touches are revealed, but a wrong move puts out a lamp. Claim new maps and steal others' by solving faster, ranked by maps held, plus 5×5 · 7×7 · 10×10 practice." },
+      },
+    ],
+  },
   hexslither: {
     name: { ko: '육각 슬리더링크', en: 'Hex Slitherlink' },
     items: [

@@ -13,13 +13,13 @@ import { byGameOrder } from './recordOrder';
 import RankBlock from './merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
 
-type Board = 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+type Board = 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
+const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'fog_slither', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
@@ -62,11 +62,12 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'eqsignal', game: 'equation_signal', boards: ['eqsignal'], title: t('chEqSignal') },
     { key: 'eqtower', game: 'equation_tower', boards: ['eqtower'], title: t('chEqTower') },
     { key: 'mystery_sign', game: 'mystery_sign', boards: ['mystery_sign'], title: t('chMysterySign') },
+    { key: 'fog_slither', game: 'fog_slither', boards: ['fog_slither'], title: t('chFogSlither') },
     { key: 'merge2048', game: 'merge2048', boards: ['merge2048'], title: t('chMerge2048') },
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
@@ -96,6 +97,12 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
       eqtower: pick('equation_tower', (d) => d.mode === 'challenge' && d.level !== 'normal', 'score'),
       merge2048: pick('merge2048', (d) => d.mode === 'endless', 'score'),
       mysterySign: pick('mystery_sign', (d) => d.mode === 'challenge', 'score'),
+      // 안개 슬리더: map clears, and the best score among them (time + penalties)
+      fog: (() => {
+        const wins = solo.filter((r) => r.game === 'fog_slither' && r.result === 'win' && r.detail.mode === 'map');
+        const scores = wins.map((r) => num(r.detail.scoreMs)).filter((v) => Number.isFinite(v));
+        return { clears: wins.length, fastest: scores.length ? Math.min(...scores) : null };
+      })(),
       // 히든 워드 ranks by average 승점 per match + 0.3 per match played (up to 20)
       hiddenWord: solo.filter((r) => r.game === 'hidden_word').reduce((sum, r) => sum + (Number.isFinite(num(r.detail.score)) ? num(r.detail.score) : 0), 0),
       hiddenWordGames: solo.filter((r) => r.game === 'hidden_word').length,
@@ -127,6 +134,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { game: 'equation_signal' as GameId, title: t('chEqSignal'), line: mine.eqsignal !== null ? t('chScore', { n: mine.eqsignal }) : null },
     { game: 'equation_tower' as GameId, title: t('chEqTower'), line: mine.eqtower !== null ? t('chScore', { n: mine.eqtower }) : null },
     { game: 'mystery_sign' as GameId, title: t('chMysterySign'), line: mine.mysterySign !== null ? t('chSolved', { n: mine.mysterySign }) : null },
+    { game: 'fog_slither' as GameId, title: t('chFogSlither'), line: mine.fog.clears ? t('mySlither', { n: mine.fog.clears, time: mine.fog.fastest !== null ? clock(mine.fog.fastest) : '—' }) : null },
     { game: 'merge2048' as GameId, title: t('chMerge2048'), line: mine.merge2048 !== null ? t('chScore', { n: mine.merge2048 }) : null },
     { game: 'hidden_word' as GameId, title: t('chHiddenWord'), line: mine.hiddenWordGames ? t('chAvgGames', { n: (mine.hiddenWord / mine.hiddenWordGames + Math.min(mine.hiddenWordGames, 20) * 0.3).toFixed(1), a: (mine.hiddenWord / mine.hiddenWordGames).toFixed(1), g: mine.hiddenWordGames }) : null },
     { game: 'hidden_word_plus' as GameId, title: t('chHiddenWordPlus'), line: mine.hiddenWordPlusGames ? t('chAvgGames', { n: (mine.hiddenWordPlus / mine.hiddenWordPlusGames + Math.min(mine.hiddenWordPlusGames, 20) * 0.3).toFixed(1), a: (mine.hiddenWordPlus / mine.hiddenWordPlusGames).toFixed(1), g: mine.hiddenWordPlusGames }) : null },

@@ -50,6 +50,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/gold-silver-bronze', id: 'gold_silver_bronze', label: 'goldSilverBronze' },
   { path: '/three-story-omok', id: 'three_story_omok', label: 'threeStoryOmok' },
   { path: '/choice-holdem', id: 'choice_holdem', label: 'choiceHoldem' },
+  { path: '/fog-slither', id: 'fog_slither', label: 'fogSlither' },
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },
   { path: '/color-link-duel', id: 'color_link_duel', label: 'colorLinkDuel' },
   { path: '/star-battle', id: 'starbattle', label: 'starbattle' },

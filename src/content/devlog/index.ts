@@ -35,9 +35,11 @@ import lineLogicNonograms from './line-logic-nonograms';
 import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
+import makingFogSlither from './making-fog-slither';
 
 const ARTICLES: DevlogArticle[] = [
   oneStrokeHamiltonian, // 2026-12-18
+  makingFogSlither, // 2026-12-16
   practiceCurves, // 2026-12-16
   magicSquareSwaps, // 2026-12-12
   slitherlinkClock, // 2026-12-08
