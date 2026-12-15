@@ -1,12 +1,15 @@
 "use client";
 
 // EP.3: a seized device as a phone (home screen → app) and a place on the desk, both showing the cards that sit there
-// (Clue.at). What a device holds, what its apps are called and which step is done where all come from the server's
-// reveals (Device3, Place3, Ep3Reveal.steps); this file only draws them. A step that is done in an app or a place shows
-// as one button at the top of it (a lock to open, a paper to fill in).
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+// (Clue.at). Back goes one step at a time, as on a real phone: an app → the home screen → out of the phone (a room → the
+// plan → out of the place). Which screen is open is the desk's state, so the system back (src/lib/backStack.ts), the
+// on-screen back and a swipe from the left edge all take the same step. What a device holds, what its apps are called
+// and which step is done where all come from the server's reveals (Device3, Place3, Ep3Reveal.steps); this file only
+// draws them. A step that is done in an app or a place shows as one button at the top of it (a lock to open, a paper to
+// fill in).
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  BookOpen, CalendarDays, ChevronLeft, ChevronRight, FileText, HeartPulse, Image as ImageIcon, List, Lock, Mail, MessageCircle,
+  BookOpen, CalendarDays, ChevronLeft, ChevronRight, Circle, FileText, FolderOpen, HeartPulse, Image as ImageIcon, List, Lock, Mail, MessageCircle,
   MessagesSquare, Mic, Moon, NotebookPen, Phone, Search, Ship, ShieldCheck, Sparkles, Star, StickyNote, Stethoscope, Terminal,
   Trash2, Video, Watch, Wifi, X,
 } from 'lucide-react';
@@ -40,6 +43,30 @@ export function useHeldSrc(card?: string | null) {
 export function Icon3View({ icon, size = 22 }: { icon: Icon3; size?: number }) {
   const I = ICONS[icon] ?? FileText;
   return <I size={size} />;
+}
+
+/** A swipe from the left edge of a screen to the right: one step back. */
+export function useEdgeSwipe(onBack: () => void) {
+  const from = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: React.TouchEvent<HTMLElement>) => {
+      const t = e.touches[0];
+      const r = e.currentTarget.getBoundingClientRect();
+      from.current = t && t.clientX - r.left < 40 ? { x: t.clientX, y: t.clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => {
+      const f = from.current; from.current = null;
+      const t = e.changedTouches[0];
+      if (f && t && t.clientX - f.x > 70 && Math.abs(t.clientY - f.y) < 60) { play('tap'); onBack(); }
+    },
+  };
+}
+
+/** The 증거함 button on a screen's top bar: every card found, from anywhere. */
+export function BoxButton({ n, onOpen, light }: { n: number; onOpen: () => void; light?: boolean }) {
+  return <button type="button" data-box-open aria-label="증거함" onClick={(e) => { e.stopPropagation(); play('tap'); onOpen(); }}
+    className={`ms-press flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-black ${light ? 'bg-white/10 text-white/85' : 'bg-[#ffd56a]/15 text-[#ffd56a] ring-1 ring-[#ffd56a]/30'}`}>
+    <FolderOpen size={14} />{light ? '증거함' : '증거'}<span className="font-mono">{n}</span></button>;
 }
 
 /** A step done here, as the screen's top button. */
@@ -93,8 +120,11 @@ export function Item3({ c, fresh, onOpen, me }: { c: Clue; fresh: boolean; onOpe
 }
 
 /** A device opened: the home screen with its apps, then one app. */
-export function DeviceView({ device, cards, fresh, actions, startApp, clock, onAction, onOpenCard, onSeen, onClose }: {
-  device: Device3; cards: Clue[]; fresh: Set<string>; actions: Record<string, Action3[]>; startApp?: string | null; clock: string;
+export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, box, onAction, onOpenCard, onSeen, onClose }: {
+  device: Device3; cards: Clue[]; fresh: Set<string>; actions: Record<string, Action3[]>; clock: string;
+  /** The open app (null: the home screen), kept by the desk so every back takes the same step. */
+  app: string | null; onApp: (app: string | null) => void;
+  box: ReactNode;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
   // a wallpaper is a held card's picture, or a plain public picture when it is a path ('wall/…')
@@ -102,7 +132,9 @@ export function DeviceView({ device, cards, fresh, actions, startApp, clock, onA
   const held = useHeldSrc(pub ? null : device.wall);
   const wall = pub ?? held;
   const { CHAR } = useEpisode();
-  const [app, setApp] = useState<string | null>(startApp ?? null);
+  const setApp = (a: string | null) => onApp(a);
+  const back = () => (app ? setApp(null) : onClose());
+  const swipe = useEdgeSwipe(back);
   const inApp = (a: string) => cards.filter((c) => c.at === `${device.id}/${a}`);
   const open = app ? device.apps.find((a) => a.id === app) ?? null : null;
   const here = open ? inApp(open.id) : [];
@@ -112,9 +144,10 @@ export function DeviceView({ device, cards, fresh, actions, startApp, clock, onA
   const wide = device.kind !== 'phone';
   return (
     <div data-device-view={device.id} className="fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3" onClick={onClose}>
-      <div className={`relative flex h-[min(820px,94dvh)] w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`relative flex h-[min(820px,94dvh)] w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
         <div className="flex items-center gap-2 px-5 pb-1 pt-3 text-[11.5px] font-black text-white/70">
           <span className="font-mono">{clock}</span><span className="flex-1 truncate text-center">{device.name ?? CHAR[device.owner]?.name} · {device.label}</span>
+          {box}
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-7 w-7 place-items-center rounded-full bg-white/10"><X size={14} /></button>
         </div>
         {!open ? <div className="relative flex-1 overflow-y-auto px-5 pb-6 pt-4">
@@ -148,6 +181,11 @@ export function DeviceView({ device, cards, fresh, actions, startApp, clock, onA
               : !(actions[open.id] ?? []).length && <p className="py-10 text-center text-[13px] font-bold text-white/40">볼 게 아직 없어요.</p>}
           </div>
         </div>}
+        {/* the phone's own keys: back one step, home */}
+        <div className="flex items-center justify-around border-t border-white/10 bg-black/40 px-10 py-2">
+          <button type="button" data-phone-back aria-label="뒤로" onClick={() => { play('tap'); back(); }} className="ms-press grid h-9 w-14 place-items-center rounded-full text-white/75"><ChevronLeft size={22} /></button>
+          <button type="button" data-phone-home aria-label="홈 화면" onClick={() => { play('tap'); if (app) setApp(null); }} className="ms-press grid h-9 w-14 place-items-center rounded-full text-white/75"><Circle size={18} /></button>
+        </div>
       </div>
     </div>
   );
@@ -159,14 +197,18 @@ export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) 
 /** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
  *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
  *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
-export function PlaceView({ place, cards, fresh, actionsAt, act, startRoom, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
-  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number; startRoom?: string | null;
+export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
+  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number;
+  /** The open room of a place with a plan (null: the plan), kept by the desk so every back takes the same step. */
+  room: string | null; onRoom: (room: string | null) => void;
+  box: ReactNode;
   children?: ReactNode; art: string; hooks: SceneHooks;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
   const map = place.map;
-  const [roomId, setRoomId] = useState<string | null>(map ? startRoom ?? null : null);
+  const setRoomId = onRoom;
   const room = map && roomId ? map.rooms.find((r) => r.id === roomId) ?? null : null;
+  const swipe = useEdgeSwipe(() => (room ? setRoomId(null) : onClose()));
   const base = `@${place.id}`;
   const spot = room ? `${base}/${room.id}` : base;
   const scene = room ? room.scene : place.scene;
@@ -178,10 +220,11 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, startRoom, chil
   const roomPic = useHeldSrc(scene ? null : room?.card);
   const pic = scene ? null : room ? (room.pic ? `${art}/${room.pic}.webp` : roomPic ?? null) : place.bg ? `${art}/${place.bg}.webp` : null;
   const goRoom = (id: string) => { const r = map?.rooms.find((x) => x.id === id); if (r) { play('open'); setRoomId(r.id); } };
-  const hooksHere: SceneHooks = { ...hooks, onSpot: (s) => (s.room ? (goRoom(s.room), null) : hooks.onSpot(s)) };
+  // a door on a picture: noted as looked at, then the room
+  const hooksHere: SceneHooks = { ...hooks, onSpot: (s) => (s.room ? (hooks.onSpot(s), goRoom(s.room), null) : hooks.onSpot(s)) };
   return (
     <div data-place-view={place.id} className="fixed inset-0 z-[91] flex items-end justify-center bg-black/75" onClick={onClose}>
-      <div className="ms-sheet relative flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
+      <div className="ms-sheet relative flex max-h-[94dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] bg-[#0b1220] text-white ring-1 ring-white/10" onClick={(e) => e.stopPropagation()} {...swipe}>
         {pic && !(map && !room) && <>
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
           <img src={pic} alt="" className="absolute inset-x-0 top-0 h-48 w-full object-cover opacity-70" />
@@ -192,6 +235,7 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, startRoom, chil
             : <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><Icon3View icon={place.icon} size={18} /></span>}
           <div className="min-w-0 flex-1"><p className="text-[17px] font-black">{room ? room.label : place.label}</p>
             {(room ? room.note ?? place.label : place.note) && <p className="text-[11.5px] font-bold text-white/55">{room ? room.note ?? place.label : place.note}</p>}</div>
+          {box}
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
         </div>
         <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2">

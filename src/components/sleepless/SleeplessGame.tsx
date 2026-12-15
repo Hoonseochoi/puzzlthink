@@ -27,7 +27,9 @@ import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
 import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
-import { type Action3, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
+import { type Action3, BoxButton, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
+import { EvidenceBox3 } from './EvidenceBox3';
+import { dropLayer, forgetLayer, pushLayer } from '@/lib/backStack';
 import { SceneView, type SpotState } from './Scene3';
 import { type AskView, Notebook3 } from './Notebook3';
 
@@ -90,6 +92,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   const [place, setPlace] = useState<{ id: string; room: string | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [notebook, setNotebook] = useState(false);
+  const [box, setBox] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
   const [talkTo, setTalkTo] = useState<CharId | null>(null);
   const [hintFor, setHintFor] = useState<HintTarget | null>(null);
@@ -205,8 +208,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   const delivered = (id: string) => ep3.devices.some((d) => d.id === id);
   const spotState = (s: Spot3): SpotState => {
     const shown = (!s.after || solved.has(s.after)) && (!s.until || !solved.has(s.until));
-    const isReady = s.card ? registry.has(s.card) : s.device ? delivered(s.device) : true;
-    const isFound = s.card ? foundCards.has(s.card) : s.device ? found.devices.includes(s.device) : found.spots.includes(s.id);
+    const isReady = s.card ? registry.has(s.card) : s.device ? delivered(s.device) : s.lock ? solved.has(s.lock) || ready(s.lock) : true;
+    const isFound = s.card ? foundCards.has(s.card) : s.device ? found.devices.includes(s.device) : s.lock ? solved.has(s.lock) : found.spots.includes(s.id);
     return { shown, evidence: !!s.card, found: isFound, ready: isReady };
   };
   const countScene = (sc: Scene3) => {
@@ -269,7 +272,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     const c = registry.get(id);
     if (!c) return '아직 손에 없는 증거야. 다른 궁금한 점부터 풀어 보자.';
     const onScene = roomOfSpot((s) => s.card === id);
-    if (onScene) return `「${onScene}」, 아직 다 안 둘러봤어. 사진을 구석구석 눌러 봐.`;
+    if (onScene) return `「${onScene}」, 아직 다 안 둘러봤어. 사진에서 빛나는 곳을 눌러 봐.`;
     if (!c.at) return '수첩 증거 칸을 다시 봐.';
     if (c.at.startsWith('@')) return `「${spotName(c.at) ?? '그곳'}」에서 받은 기록을 아직 안 읽었어.`;
     const [dev, app] = c.at.split('/');
@@ -361,7 +364,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   };
   // a turn of the story (a look lock with no place of its own) runs by itself once it is ready and the screen is quiet
   const autoTried = useRef(new Set<string>());
-  const quiet = !!st && save.letter && !cuts.length && !talk.length && !curtain && !sheet && !talkTo && !report && !device && !place && !notebook;
+  const quiet = !!st && save.letter && !cuts.length && !talk.length && !curtain && !sheet && !talkTo && !report && !device && !place && !notebook && !box;
   const autoIds = open.filter((l) => l.kind === 'look' && !ep3.steps[l.id]?.at).map((l) => l.id).join(' ');
   useEffect(() => {
     const autoNext = autoIds.split(' ').find((id) => id && !autoTried.current.has(id));
@@ -396,6 +399,42 @@ function Desk({ onExit }: { onExit: () => void }) {
     run.patch((p) => (p ? { ...p, finished: true, result: data } : p));
     setReport(false); setEnding('play'); play('stamp');
   };
+  // ── back: one step at a time ──
+  // One history entry while anything is open (src/lib/backStack.ts); the system back (Android, the browser, the TWA
+  // app, an edge swipe) closes the top layer only: a card → a sheet → the notebook or the 증거함 → an app → the phone's
+  // home screen → the desk (a room → the plan → the desk).
+  const anyOpen = !!(hintFor || viewer || talkTo || sheet || box || notebook || report || device || place);
+  const backOne = () => {
+    if (hintFor) setHintFor(null);
+    else if (viewer) setViewer(null);
+    else if (talkTo) setTalkTo(null);
+    else if (sheet) setSheet(null);
+    else if (box) setBox(false);
+    else if (notebook) setNotebook(false);
+    else if (report) setReport(false);
+    else if (device?.app) setDevice({ ...device, app: null });
+    else if (device) setDevice(null);
+    else if (place?.room && ep3.places.find((p) => p.id === place.id)?.map) setPlace({ ...place, room: null });
+    else if (place) setPlace(null);
+  };
+  const backRef = useRef(backOne);
+  useEffect(() => { backRef.current = backOne; });
+  const guard = useRef<number | null>(null);
+  const [pops, setPops] = useState(0);
+  useEffect(() => {
+    if (anyOpen && guard.current === null) guard.current = pushLayer(() => { guard.current = null; backRef.current(); setPops((n) => n + 1); });
+    else if (!anyOpen && guard.current !== null) { dropLayer(guard.current); guard.current = null; }
+  }, [anyOpen, pops]);
+  useEffect(() => () => { forgetLayer(guard.current); guard.current = null; }, []);
+  // the 증거함's groups: the device, the room or place, or the notebook itself (a finding, a broken line)
+  const whereOf = (c: Clue): { key: string; label: string } => {
+    if (!c.at) return { key: '-', label: '수첩 · 추리와 진술에서' };
+    if (c.at.startsWith('@')) { const [pl, room] = c.at.slice(1).split('/'); const key = room ? `@${pl}/${room}` : `@${pl}`; return { key, label: pl === 'desk' ? '분석실 책상' : spotName(key) ?? '현장' }; }
+    const d = ep3.devices.find((x) => x.id === c.at!.split('/')[0]);
+    return d ? { key: d.id, label: devName(d) } : { key: '?', label: '그 밖' };
+  };
+  const boxButton = (light?: boolean) => <BoxButton n={cards.length} light={light} onOpen={() => setBox(true)} />;
+
   const openNotebook = () => { play('tap'); setNotebook(true); setFound((p) => { const ids = asks.map((a) => a.id); return ids.every((x) => p.asks.includes(x)) ? p : { ...p, asks: addTo(p.asks, ids) }; }); };
 
   if (run.locked) return <Shell onExit={onExit}><Center title="이 사건 파일은 아직 열 수 없어요" body="초안은 만든 사람만 볼 수 있어요." /></Shell>;
@@ -446,6 +485,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-17 {now}</span>
       <Magnifiers n={st.tokens} />
       <button type="button" aria-label="힌트" onClick={() => { const t = hintTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><Lightbulb size={17} className="text-[#ffd56a]" /></button>
+      {boxButton()}
       <button type="button" aria-label="수첩" onClick={openNotebook} className="ms-press relative grid h-9 w-9 place-items-center rounded-full bg-white/10"><BookOpen size={17} />{(newAsks > 0 || canDeduce.length > 0) && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#ff5a5a]" />}</button>
     </>}>
       <div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-3">
@@ -512,16 +552,19 @@ function Desk({ onExit }: { onExit: () => void }) {
           {sheetAsk && !MET_KINDS.has(spec.kind) && <p className="mb-3 flex items-start gap-1.5 break-keep rounded-xl bg-white/[0.05] px-3 py-2 text-[13.5px] font-black leading-snug text-[#ffd56a]"><Sparkles size={15} className="mt-0.5 shrink-0" />{sheetAsk.q}</p>}
           {sheetBody()}</Sheet>}</div>}
 
-      {openDev && <DeviceView key={`${openDev.id}/${device?.app ?? ''}`} device={openDev} cards={devCards(openDev.id)} fresh={new Set(devCards(openDev.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actions={devActions(openDev)} startApp={device?.app} clock={now}
+      {openDev && <DeviceView key={openDev.id} device={openDev} cards={devCards(openDev.id)} fresh={new Set(devCards(openDev.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actions={devActions(openDev)} clock={now}
+        app={device?.app ?? null} onApp={(a) => setDevice((d) => (d ? { ...d, app: a } : d))} box={boxButton(true)}
         onAction={openLock} onOpenCard={openCard} onSeen={seen} onClose={() => setDevice(null)} />}
-      {openPlace && <PlaceView key={`${openPlace.id}/${place?.room ?? ''}`} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
-        startRoom={place?.room} art={SLEEPLESS_ART} hooks={hooks} onAction={openLock} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
+      {openPlace && <PlaceView key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
+        room={place?.room ?? null} onRoom={(r) => setPlace((p) => (p ? { ...p, room: r } : p))} box={boxButton(true)} art={SLEEPLESS_ART} hooks={hooks} onAction={openLock} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
         {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div> : undefined}
       </PlaceView>}
       {toast && <div className="ms-fade-up pointer-events-none fixed inset-x-0 bottom-8 z-[99] mx-auto w-fit max-w-[90vw] rounded-full bg-black/85 px-4 py-2.5 text-[13px] font-black text-white ring-1 ring-white/15">{toast}</div>}
 
       {notebook && <Notebook3 asks={asks} act={act} acts={ACT_TITLES3} cards={cards} statements={sheets} people={PEOPLE} fresh={fresh}
         onDeduce={(a) => { setNotebook(false); if (a.lock) setSheet(a.lock as Ep3LockId); }} nudge={nudge} onOpenCard={openCard} onClose={() => setNotebook(false)} />}
+
+      {box && <EvidenceBox3 cards={cards} fresh={fresh} people={PEOPLE} whereOf={whereOf} pins={save.pins} onOpenCard={openCard} onClose={() => setBox(false)} />}
 
       {viewer && <ClueViewer clue={viewer} no={found.cards.indexOf(viewer.id) + 1} pinned={save.pins[viewer.id]} onClose={() => setViewer(null)}
         onPin={(who) => setSave((p) => { const pins = { ...p.pins }; if (who) pins[viewer.id] = who; else delete pins[viewer.id]; return { ...p, pins }; })} />}
