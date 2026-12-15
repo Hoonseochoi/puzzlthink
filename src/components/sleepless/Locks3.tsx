@@ -371,7 +371,7 @@ export function PatternLock3({ pattern, onSubmit }: { pattern: Pattern3; onSubmi
   };
   const finish = async () => {
     drawing.current = false;
-    if (path.length < 4) { setPath([]); return; }
+    if (path.length < 4) { setPath([]); if (path.length > 1) { play('wrong'); setSaid('점을 넷 이상 한 번에 이어요'); } return; }
     setFb('busy');
     const r = await onSubmit(path.join(''));
     setFb(r);

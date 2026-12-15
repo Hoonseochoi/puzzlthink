@@ -9,7 +9,7 @@
 // spot, card, link, tie and line comes with a lock's reveal; the public file knows only the steps by plain names. The
 // board handed in is judged by ms_report2 and ends the run with one of the endings.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Lock, MessageCircle, RotateCcw, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Lock, MessageCircle, RotateCcw, Sparkles, X } from 'lucide-react';
 import type { Ask3, CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3 } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -25,6 +25,7 @@ import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogatio
 import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
 import { FilterLock, ZoomLock } from './Locks3b';
+import { KeypadLock } from './Keypads3';
 import { CodeLock } from '../missingStudy/Locks';
 import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
@@ -139,7 +140,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the sheets, devices, places and questions the reveals so far carry, in story order (a later device or place with
   // the same id replaces the earlier one)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, steps: {} };
+    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters' | 'keypads'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, keypads: {}, steps: {} };
     const devices = new Map<string, Device3>();
     const places = new Map<string, Place3>();
     const links = new Map<string, Link3>();
@@ -153,7 +154,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       if (!e) continue;
       Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
       Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
-      Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters);
+      Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters); Object.assign(out.keypads, e.keypads);
       Object.assign(answers, e.answers);
       for (const d of e.devices ?? []) devices.set(d.id, d);
       for (const p of e.places ?? []) places.set(p.id, p);
@@ -199,6 +200,12 @@ function Desk({ onExit }: { onExit: () => void }) {
   const at = (next && ready(next.id) ? next.id : [...LOCKS3].reverse().find((l) => solved.has(l.id))?.id ?? LOCKS3[0].id) as Ep3LockId;
   const now = CLOCK3[at] ?? '09:00';
   const [tick, setTick] = useState<{ from: string; to: string } | null>(null);
+  // the game fills the screen: the site's own live toasts (other games' news) stay hidden while it is open
+  useEffect(() => {
+    const h = document.documentElement; const had = h.hasAttribute('data-focus');
+    h.setAttribute('data-focus', '');
+    return () => { if (!had) h.removeAttribute('data-focus'); };
+  }, []);
   const lastNow = useRef<string | null>(null);
   useEffect(() => {
     if (!st) return;
@@ -206,7 +213,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     lastNow.current = now;
     if (!prev || prev === now) return;
     setTick({ from: prev, to: now });
-    const t = window.setTimeout(() => setTick(null), 3200);
+    const t = window.setTimeout(() => setTick(null), 2200);
     return () => window.clearTimeout(t);
   }, [now, st]);
   const act = actOf3(at);
@@ -565,6 +572,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (!spec) return null;
     if (solved.has(spec.id)) return <p className="text-[14px] font-bold text-white/70">이미 끝낸 일이에요. 찾은 건 「인물」 탭에 있어요.</p>;
     if (spec.kind === 'look') return <LookLock spec={spec} onGo={() => tryLock(spec.id as Ep3LockId, '')} />;
+    if (spec.kind === 'digits' && ep3.keypads[spec.id]) return <KeypadLock skin={ep3.keypads[spec.id]} spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} />;
     if (spec.kind === 'digits') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
       <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} penaltyNote="맞지 않아요" /></div>;
     if (spec.kind === 'board') { const b = ep3.boards[spec.id]; return b ? <BoardLock spec={spec} board={b} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 보드" />; }
@@ -585,7 +593,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     <button key={sh.who} type="button" data-talk={sh.who} onClick={() => { play('tap'); setTalkTo(sh.who); }} className="ms-press flex items-center gap-3 rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-[#ffd56a]/30">
       <Portrait id={sh.who} size={36} />
       <span className="min-w-0 flex-1"><span className="block text-[14px] font-black">진술 · {CHAR[sh.who]?.name}</span>
-        <span className="block text-[11.5px] font-bold text-white/50">거짓 같은 말에 증거 카드를 내밀어요 · 깬 줄 {sh.lines.filter((x) => x.broken).length}</span></span>
+        <span className="block text-[11.5px] font-bold text-white/50">깬 줄 {sh.lines.filter((x) => x.broken).length} / {sh.lines.length} · 지금 증거로는 못 깨는 말도 있어요</span></span>
       <ChevronRight size={17} className="text-white/35" />
     </button>
   ));
@@ -707,7 +715,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     : <div className="absolute inset-0 overflow-y-auto"><People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setAllCards(true)} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
 
-  const boardTab = lockPanel ?? <div className="absolute inset-0 overflow-y-auto"><Boards3 fields={reportFields} cards={cards} links={links} boards={boards} setBoards={setBoards}
+  const boardTab = lockPanel ?? <div data-ep3-scroll className="absolute inset-0 overflow-y-auto"><Boards3 fields={reportFields} cards={cards} links={links} boards={boards} setBoards={setBoards}
     view={boardView} setView={setBoardView} picks={null} busy={reportBusy} onSubmit={(b) => void submitBoard(b)} onHint={() => { setHintError(null); setHintFor('report'); }} /></div>;
 
   return (
@@ -716,7 +724,15 @@ function Desk({ onExit }: { onExit: () => void }) {
       <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-17 {now}</span>
       <Magnifiers n={st.tokens} />
       <button type="button" aria-label="힌트" onClick={() => { const t = hintTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><Lightbulb size={17} className="text-[#ffd56a]" /></button>
-    </>} tabs={<TabBar3 tab={tab} onTab={setTab} badges={badges} />}>
+    </>} tabs={<TabBar3 tab={tab} onTab={(t) => {
+      // the tab in front, tapped again, goes back to its own first screen (the phone list, the desk, the people)
+      if (t !== tab) { setTab(t); return; }
+      if (sheetHere) setSheet(null);
+      if (t === 'phone') setDevice(null);
+      else if (t === 'scene') setPlace(null);
+      else if (t === 'people') { setWho(null); setAllCards(false); }
+      else if (t === 'board') setBoardView({ mode: 'list' });
+    }} badges={badges} />}>
       <div data-tab-panel={tab} className={`absolute inset-0 ${tab === 'scene' ? '' : 'bg-[#070d18]/85 backdrop-blur-[2px]'}`}>
         {tab === 'scene' ? sceneTab : tab === 'phone' ? phoneTab : tab === 'moa' ? moaTab : tab === 'people' ? peopleTab : boardTab}
       </div>
@@ -740,7 +756,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       {curtain && cuts.length === 0 && talk.length === 0 && <Curtain text={curtain} onDone={() => setCurtain(null)} />}
       {notes.length > 0 && cuts.length === 0 && talk.length === 0 && !curtain && !talkTo && <NotifyBanner key={notes.length} note={notes[0]} onDone={() => setNotes((p) => p.slice(1))}
         onGo={notes[0].at ? () => { const to = notes[0].at!; setNotes((p) => p.slice(1)); go(to); } : undefined} />}
-      {tick && !talk.length && !cuts.length && !talkTo && !actCard && <div className="ms-fade-up pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[99] mx-auto mt-12 flex w-fit items-center gap-2 rounded-full bg-black/85 px-4 py-2 font-mono text-[13px] font-black ring-1 ring-[#7fd8ff]/40">
+      {tick && !talk.length && !cuts.length && !talkTo && !actCard && <div className="ms-fade-up pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),0px)] z-[99] mx-auto mt-[9px] flex w-fit items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 font-mono text-[12px] font-black ring-1 ring-[#7fd8ff]/60">
         <Clock size={14} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={14} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span>
       </div>}
       {run.askResume && <Sheet title="이어서 할까요?" onClose={() => run.setAskResume(false)}>
@@ -771,7 +787,7 @@ function Shell({ children, onExit, bar, tabs }: { children: React.ReactNode; onE
       {/* eslint-disable-next-line @next/next/no-img-element -- the lab, a fixed webp with no text in it */}
       <img src={`${SLEEPLESS_ART}/bg/lab.webp`} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" />
       <div className="relative flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" aria-label="나가기" onClick={onExit} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ArrowLeft size={18} /></button>
+        <button type="button" aria-label="나가기" onClick={() => { if (window.confirm('분석실을 나갈까요? 하던 데는 저장돼요.')) onExit(); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={18} /></button>
         <span className="flex-1" />
         {bar}
       </div>
@@ -822,13 +838,25 @@ function Intro({ onDone }: { onDone: () => void }) {
   );
 }
 
+/** Steps through lines: taps in the first 400 ms of a line are ignored, and back() returns to the previous line. */
+function useLineStep(count: number, onDone: () => void) {
+  const [i, setI] = useState(0);
+  const shown = useRef(0);
+  useEffect(() => { shown.current = Date.now(); }, [i]);
+  const next = () => { if (Date.now() - shown.current < 400) return; play('tap'); if (i < count - 1) setI(i + 1); else onDone(); };
+  const back = i > 0 ? (e: React.MouseEvent) => { e.stopPropagation(); play('tap'); setI(i - 1); } : null;
+  return { i, next, back };
+}
+const BackLine = ({ onBack }: { onBack: ((e: React.MouseEvent) => void) | null }) => onBack
+  ? <button type="button" aria-label="이전 대사" onClick={onBack} className="ms-press rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/70">◂ 이전</button> : <span />;
+
 function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: () => void; after?: { label: string; onGo: () => void } | null; tick?: { from: string; to: string } | null }) {
   const { CHAR } = useEpisode();
-  const [i, setI] = useState(0);
+  const { i, next, back } = useLineStep(lines.length, onDone);
   const l = lines[Math.min(i, lines.length - 1)];
   const last = i >= lines.length - 1;
   return (
-    <div className="fixed inset-0 z-[97] flex flex-col items-center justify-end bg-black/55" onClick={() => { play('tap'); if (i < lines.length - 1) setI(i + 1); else onDone(); }}>
+    <div className="fixed inset-0 z-[97] flex flex-col items-center justify-end bg-black/55" onClick={next}>
       {tick && <p className="ms-fade-up flex items-center gap-2 rounded-full bg-black/80 px-3.5 py-1.5 font-mono text-[12.5px] font-black ring-1 ring-[#7fd8ff]/40">
         <Clock size={13} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={13} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span></p>}
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
@@ -838,7 +866,7 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>
           {last && after ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); after.onGo(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-left">
             <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">모아</span><ChevronRight size={16} />
-          </button> : <p className="mt-2 text-right text-[11px] font-bold text-white/40">{i + 1}/{lines.length} ▸</p>}
+          </button> : <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{lines.length} ▸</span></p>}
         </div>
       </div>
     </div>
@@ -848,13 +876,13 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
 /** A scene changes: one picture, where and when, a line or two; a tap moves on. */
 function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => void }) {
   const { CHAR } = useEpisode();
-  const [i, setI] = useState(0);
+  const { i, next, back } = useLineStep(cut.lines.length, onDone);
   const held = useHeldSrc(cut.card);
   const src = cut.pic ? `${art}/${cut.pic}.webp` : held ?? null;
   useEffect(() => { play('notify'); buzz([40, 60, 40]); }, []);
   const l = cut.lines[Math.min(i, cut.lines.length - 1)];
   return (
-    <div className="ms-fade fixed inset-0 z-[98] flex flex-col bg-black" onClick={() => { play('tap'); if (i < cut.lines.length - 1) setI(i + 1); else onDone(); }}>
+    <div className="ms-fade fixed inset-0 z-[98] flex flex-col bg-black" onClick={next}>
       <div className="relative flex-1 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
         {src && <img src={src} alt="" className="ms-cut-zoom absolute inset-0 h-full w-full object-cover" />}
@@ -867,7 +895,7 @@ function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => 
         <div className="min-w-0 flex-1">
           {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'moa' ? '✦ ' : ''}{CHAR[l.who]?.name}</p>}
           <p className={`mt-1 break-keep font-bold leading-relaxed ${l.who === 'sys' ? 'text-[16px] text-white/80' : 'text-[16px]'}`}>{l.text}</p>
-          <p className="mt-2 text-right text-[11px] font-bold text-white/40">{i + 1}/{cut.lines.length} ▸</p>
+          <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{cut.lines.length} ▸</span></p>
         </div>
       </div>}
     </div>
@@ -876,7 +904,10 @@ function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => 
 
 /** A phone notification dropping in from the top, with a sound and a buzz; it goes by itself after a few seconds. */
 function NotifyBanner({ note, onDone, onGo }: { note: Notify3; onDone: () => void; onGo?: () => void }) {
-  useEffect(() => { play('notify'); buzz([40, 60, 40]); const t = window.setTimeout(onDone, 6000); return () => window.clearTimeout(t); }, [onDone]);
+  // the parent passes a new onDone on every render: keep the latest in a ref so the six seconds are not restarted
+  const done = useRef(onDone);
+  useEffect(() => { done.current = onDone; });
+  useEffect(() => { play('notify'); buzz([40, 60, 40]); const t = window.setTimeout(() => done.current(), 6000); return () => window.clearTimeout(t); }, []);
   return (
     <button type="button" onClick={() => (onGo ? onGo() : onDone())} className="ms-drop fixed inset-x-0 top-[max(env(safe-area-inset-top),10px)] z-[99] mx-auto flex w-[calc(100%-24px)] max-w-[440px] items-start gap-3 rounded-[20px] bg-[#1b2536]/95 p-3 text-left shadow-2xl ring-1 ring-white/15 backdrop-blur">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#7fd8ff] text-[#0b1220]"><MessageCircle size={18} /></span>
@@ -897,6 +928,8 @@ function Curtain({ text, onDone }: { text: string; onDone: () => void }) {
 
 const ENDING_NAMES: Record<string, string> = { true: 'TRUE END', normal: 'NORMAL END', normal2: 'NORMAL END', bad: 'BAD END', bad2: 'BAD END', bad3: 'BAD END', bad4: 'BAD END' };
 
+const SLOT_NAMES: Record<string, string> = { killer: '범인', cause: '사인', time: '시각', hider: '숨긴 사람' };
+const SLOT_ORDER = Object.keys(SLOT_NAMES);
 /** After the report: which ending, the score, and the way back (the draft has no records board yet). */
 function Result({ result, onReplay, onRestart }: { result: MsResult; onReplay: () => void; onRestart: () => void }) {
   return (
@@ -907,6 +940,11 @@ function Result({ result, onReplay, onRestart }: { result: MsResult; onReplay: (
         {result.script?.sub && <p className="mt-1 text-[13px] font-bold text-white/60">{result.script.sub}</p>}
         <p className="mt-5 font-mono text-[15px] font-black text-[#ffd56a]">{result.score.toLocaleString()}점</p>
         {result.script?.missed && <p className="mt-4 break-keep rounded-2xl bg-white/[0.06] p-3 text-[13px] font-bold leading-relaxed text-white/75">{result.script.missed}</p>}
+        {/* which slot of the warrant held: a missed ending says where, not only that it missed */}
+        {result.checks && Object.keys(result.checks).length > 0 && <div className="mt-4 grid gap-1.5 text-left" data-result-checks>
+          {Object.entries(result.checks).sort(([a], [b]) => SLOT_ORDER.indexOf(a) - SLOT_ORDER.indexOf(b)).map(([k, ok]) => <p key={k} className={`flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-black ${ok ? 'bg-[#1f7a4d]/25 text-[#8ff0c0]' : 'bg-[#ff7a7a]/10 text-[#ff9a9a]'}`}>
+            <span>{SLOT_NAMES[k] ?? k}</span><span className="text-[12px]">{ok ? '영장에 들어갔어요' : '이 칸은 이름 · 카드가 모자랐어요'}</span></p>)}
+        </div>}
         <div className="mt-6 grid gap-2">
           <button type="button" onClick={onReplay} className="ms-press rounded-xl bg-white/10 py-3 text-[14px] font-black">엔딩 다시 보기</button>
           <button type="button" onClick={onRestart} className="ms-press rounded-xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">처음부터 다시</button>

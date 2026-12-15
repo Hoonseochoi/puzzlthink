@@ -70,11 +70,12 @@ export function Boards3({ fields: all, cards, links, boards, setBoards, view, se
       const f = fields.find((x) => x.id === view.field);
       const pickIds = picks?.[view.field];
       const words = q.trim().toLowerCase();
-      const list = usable.filter((c) => !words || `${c.title} ${c.summary}`.toLowerCase().includes(words));
+      // search everything a card says (its lines carry device names and times), not only the title
+      const list = usable.filter((c) => !words || `${c.title} ${c.summary} ${c.meta ?? ''} ${(c.lines ?? []).join(' ')}`.toLowerCase().includes(words));
       const first = pickIds?.length ? list.filter((c) => pickIds.includes(c.id)) : [];
       const rest = list.filter((c) => !first.includes(c));
       const choose = (card: string) => { play('tap'); put(b.id, (x) => { const ev = [...(x.evidence[view.field] ?? [])]; ev[view.slot] = card; return { ...x, evidence: { ...x.evidence, [view.field]: ev.filter(Boolean) } }; }); setQ(''); setView({ mode: 'edit', id: b.id }); };
-      return <div data-board-pick={view.field} className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
+      return <div key={`pick-${view.field}-${view.slot}`} ref={(el) => { el?.closest('[data-ep3-scroll]')?.scrollTo?.({ top: 0 }); }} data-board-pick={view.field} className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
         <div className="flex items-center gap-2"><button type="button" aria-label="판으로" onClick={() => setView({ mode: 'edit', id: b.id })} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ChevronLeft size={18} /></button>
           <p className="min-w-0 flex-1 truncate text-[15px] font-black">{f?.label} · 증거 고르기</p></div>
         <label className="mt-2 flex h-9 items-center gap-1.5 rounded-full bg-white/[0.06] px-3"><Search size={13} className="text-white/40" />

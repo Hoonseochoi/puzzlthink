@@ -74,13 +74,13 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint, inline }: {
           <button type="button" onClick={onHint} className="ms-press flex items-center gap-1 rounded-full bg-black/40 px-3 py-2 text-[12px] font-black text-[#ffd56a] backdrop-blur"><Lightbulb size={14} />힌트</button>
         </div>
 
-        {said && <button type="button" onClick={() => setSaid(null)} className="ms-fade-up relative z-10 mx-3 mt-2 flex items-start gap-2.5 rounded-2xl bg-[#101c30]/90 p-3 text-left ring-1 ring-[#58c8e8]/40 backdrop-blur">
+        {said && <button type="button" onClick={() => setSaid(null)} className="ms-fade-up absolute inset-x-3 top-14 z-20 flex items-start gap-2.5 rounded-2xl bg-[#101c30]/90 p-3 text-left ring-1 ring-[#58c8e8]/40 backdrop-blur">
           <Portrait id={said.who} size={38} />
           <span className="min-w-0 flex-1"><span className="block text-[11.5px] font-black text-[#58c8e8]">✦ {CHAR[said.who]?.name}</span>
             <span className="mt-0.5 block break-keep text-[14px] font-bold leading-snug">{said.text}</span></span>
         </button>}
 
-        {!said && tip && phone.tip && <button type="button" onClick={() => setTip(false)} className="ms-fade-up relative z-10 mx-3 mt-2 flex items-start gap-2.5 rounded-2xl bg-[#101c30]/90 p-3 text-left ring-1 ring-[#7fd8ff]/35 backdrop-blur">
+        {!said && tip && phone.tip && <button type="button" onClick={() => setTip(false)} className="ms-fade-up absolute inset-x-3 top-14 z-20 flex items-start gap-2.5 rounded-2xl bg-[#101c30]/90 p-3 text-left ring-1 ring-[#7fd8ff]/35 backdrop-blur">
           <Portrait id={phone.tip.who} expr={phone.tip.expr} size={38} />
           <span className="min-w-0 flex-1"><span className="block text-[11.5px] font-black text-[#7fd8ff]">{CHAR[phone.tip.who]?.name}</span>
             <span className="mt-0.5 block break-keep text-[14px] font-bold leading-snug">{phone.tip.text}</span></span>
@@ -89,7 +89,7 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint, inline }: {
         <div className="relative z-10 mt-auto px-5 pb-[max(env(safe-area-inset-bottom),14px)]">
           <div className="text-center">
             <p className="flex items-center justify-center gap-1 text-[13px] font-bold text-white/85"><Lock size={12} className="opacity-80" />{phone.date}</p>
-            <p className="text-[52px] font-light leading-none tracking-tight">{phone.time}</p>
+            <p className={`${inline ? 'text-[40px]' : 'text-[52px]'} font-light leading-none tracking-tight`}>{phone.time}</p>
           </div>
           {(phone.widget || phone.notif) && <div className="mt-3 grid gap-2">
             {phone.widget && <div className="flex items-center justify-between rounded-2xl bg-white/15 px-3.5 py-2 backdrop-blur-md"><span className="text-[12px] font-bold text-white/80">{phone.widget.title}</span><span className="text-[15px] font-black">{phone.widget.value}</span></div>}
@@ -101,15 +101,15 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint, inline }: {
           </div>
           <p className="mt-1.5 h-5 text-center text-[12.5px] font-bold text-[#ffb4b4]">{fb === 'wrong' ? (phone.wrong ?? '맞지 않아요') : fb === 'slow' ? '잠깐만요, 천천히 다시.' : ''}</p>
 
-          <div className="mx-auto mt-1 grid max-w-[300px] grid-cols-3 gap-x-5 gap-y-2.5">
-            {KEYS.map((k) => <Key key={k} k={k} onPress={press} />)}
+          <div className={`mx-auto mt-1 grid max-w-[300px] grid-cols-3 gap-x-5 ${inline ? 'gap-y-2' : 'gap-y-2.5'}`}>
+            {KEYS.map((k) => <Key key={k} k={k} onPress={press} small={inline} />)}
             <span />
-            <Key k="0" onPress={press} />
-            <button type="button" onClick={back} aria-label="지우기" className="ms-press grid h-[62px] place-items-center rounded-full text-white/85 active:bg-white/10"><Delete size={24} /></button>
+            <Key k="0" onPress={press} small={inline} />
+            <button type="button" onClick={back} aria-label="지우기" className={`ms-press grid ${inline ? 'h-[54px]' : 'h-[62px]'} place-items-center rounded-full text-white/85 active:bg-white/10`}><Delete size={24} /></button>
           </div>
 
           {phone.emergency && <button type="button" onClick={() => { play('open'); setTip(false); setSaid(null); setSos(true); }}
-            className={`ms-press mt-3 ${flash ? 'ms-hot-glow ring-4 ring-white/80' : ''} flex w-full items-center justify-center gap-2 rounded-2xl bg-[#e5484d] py-3.5 text-[16px] font-black text-white shadow-[0_8px_24px_rgba(229,72,77,.35)]`}>
+            className={`ms-press mt-3 ${flash ? 'ms-hot-glow ring-4 ring-white/80' : ''} flex w-full items-center justify-center gap-2 rounded-2xl bg-[#e5484d] ${inline ? 'py-3' : 'py-3.5'} text-[16px] font-black text-white shadow-[0_8px_24px_rgba(229,72,77,.35)]`}>
             <Stethoscope size={18} />긴급
           </button>}
         </div>
@@ -132,8 +132,8 @@ export function PhoneLock({ spec, phone, onSubmit, onClose, onHint, inline }: {
   );
 }
 
-function Key({ k, onPress }: { k: string; onPress: (k: string) => void }) {
-  return <button type="button" onClick={() => onPress(k)} className="ms-press grid h-[62px] place-items-center rounded-full bg-white/15 text-[27px] font-normal backdrop-blur-md active:bg-white/35">{k}</button>;
+function Key({ k, onPress, small }: { k: string; onPress: (k: string) => void; small?: boolean }) {
+  return <button type="button" onClick={() => onPress(k)} className={`ms-press grid ${small ? 'h-[54px]' : 'h-[62px]'} place-items-center rounded-full bg-white/15 text-[27px] font-normal backdrop-blur-md active:bg-white/35`}>{k}</button>;
 }
 
 /** The wallpaper: a held card's picture, or nothing yet. */
