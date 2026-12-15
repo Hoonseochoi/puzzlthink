@@ -2,6 +2,7 @@
 // after the slither-finish Edge Function's replay); this file only reads the map and starts runs.
 import { getSupabase } from './supabase';
 import type { ReplayStep, SlitherRun } from './slitherChallenge';
+import type { FogView } from './fogSlither';
 
 /**
  * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board; the board shows
@@ -47,7 +48,8 @@ export type Mvp = { team: TeamId; name: string | null; n: number; me: boolean };
 /** `retry`: set on a retake's own board; `prev_me`: I held the record this took (so I may retake it). */
 export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null; retry?: boolean; prev_me?: boolean };
 export type RegionState = {
-  season: { id: number; starts_at: string; ends_at: string };
+  /** `fog`: the season's cells are 안개 boards (from FOG_FROM on). */
+  season: { id: number; starts_at: string; ends_at: string; fog?: boolean };
   now: string;
   cells: Cell[];
   teams: Standing[];
@@ -86,7 +88,18 @@ export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[
 export const fetchGlance = () => call<Glance>('rw_glance');
 export const fetchHistory = (limit = 6) => call<SeasonResult[]>('rw_history', { p_limit: limit });
 export const setTeam = (team: TeamId) => call<{ team: TeamId; season: number }>('rw_set_team', { p_team: team });
-export const startCell = (idx: number) => call<RegionRun>('rw_start', { p_idx: idx });
+export const startCell = (idx: number) => call<RegionRun | FogRegionRun>('rw_start', { p_idx: idx });
+
+/** The first season played on 안개 boards (rw_settings.fog_from on the server): 2026-12-21. */
+export const FOG_FROM = 20261221;
+/** A 대항전 run on a fog board (20271226200000_rw_fog_season.sql), from rw_start or rw_my_fog_run. */
+export type FogRegionRun = {
+  fog: true; run: string; dots: number; idx: number; season: number; owner: TeamId | null; target_ms: number | null;
+  holder: string | null; retry: boolean; view: FogView; left?: boolean; over?: boolean;
+};
+export const isFogRun = (r: RegionRun | FogRegionRun | null | undefined): r is FogRegionRun => !!r && 'fog' in r && r.fog === true;
+/** My unfinished run on a fog board this season (ended first if it was left for 5 s or more), or null. */
+export const fetchMyFogRun = () => call<FogRegionRun | null>('rw_my_fog_run');
 /** Leaving a run's board for this long or more voids it (rw_away, slither-finish). The clock does not stop meanwhile. */
 export const AWAY_LIMIT_MS = 5000;
 /**

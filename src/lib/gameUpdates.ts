@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
       {
+        date: '12/21', icon: MapIcon,
+        ko: { title: '슬리더링크 대항전이 안개 판으로 열려요', desc: '12/21 시즌부터 슬리더링크 대항전의 모든 칸이 안개 슬리더 판이에요. 지도·칸 차지·뺏기 규칙은 그대로이고, 기록은 시간 + 실수 1번당 30초예요.' },
+        en: { title: 'The Slitherlink Region Clash goes foggy', desc: 'From the 12/21 season every Region Clash cell is a Fog Slither board. The map, taking and stealing cells stay the same; the record is time + 30 s per miss.' },
+      },
+      {
         date: '12/16', icon: Sparkles,
         ko: { title: '새 오리지널 퍼즐 안개 슬리더가 열렸어요', desc: '숫자 대부분이 안개에 가려진 슬리더링크예요. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 하나 꺼져요. 새 맵을 풀어 차지하고 남의 맵을 더 빨리 풀어 뺏는 맵 개수 랭킹과 5×5·7×7·10×10 연습이 열려 있어요.' },
         en: { title: 'New original puzzle: Fog Slither', desc: "A slitherlink with most numbers hidden in fog: settle a line or an ✕ and the cells it touches are revealed, but a wrong move puts out a lamp. Claim new maps and steal others' by solving faster, ranked by maps held, plus 5×5 · 7×7 · 10×10 practice." },
@@ -899,6 +904,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '12/21', icon: MapIcon,
+        ko: { title: '대항전이 이번 시즌부터 안개 판이에요', desc: '12/21 시즌부터 대항전 칸마다 숫자 대부분이 안개에 가려진 안개 슬리더 판을 풀어요. 확정한 수는 바로 확인되고, 틀리면 등불이 꺼지고 기록에 30초가 더해져요. 지도·칸 차지·뺏기·뱃지 규칙은 그대로예요.' },
+        en: { title: 'The Region Clash is played on fog boards', desc: 'From the 12/21 season every Clash cell is a Fog Slither board with most numbers hidden. Each settled move is checked at once; a miss puts out a lamp and adds 30 s. The map, taking cells, steals and badges work as before.' },
+      },
       {
         date: '12/12', icon: ShieldCheck,
         ko: { title: '대항전에 들어가면 무효 기준을 알려 드려요', desc: '답을 보고 따라 그린 기록, 풀이 프로그램, 여러 계정이나 대리 플레이는 무효가 되고 대항전에 더 참가할 수 없어요. 시즌마다 처음 들어갈 때 안내가 뜨고, 「무효 기준」으로 다시 볼 수 있어요.' },

@@ -6223,7 +6223,19 @@
     "fairRule3": "One person on several accounts, or someone else solving for you",
     "fairAfter": "Once confirmed, that account's Region Clash runs are voided and it can no longer take part. Cells taken with those runs go back to their previous owners.",
     "fairOk": "Got it",
-    "fairLink": "Fair play"
+    "fairLink": "Fair play",
+    "fogSeasonTitle": "Fog boards from this season",
+    "fogSoonTitle": "Fog boards from next season (12/21)",
+    "fogSeasonDesc": "Every cell is now a Fog Slither board, with most numbers hidden in fog. Settle a line or an ✕ and the cells it touches come out; a wrong move puts out a lamp and adds 30 s. The map, taking cells, steals and badges work as before.",
+    "fogSeasonLink": "How to play Fog Slither",
+    "fogPlayRule": "Fog board: the server checks every move you settle. A wrong one puts out a lamp and adds 30 s to your record. When all 3 lamps are out, the run is over.",
+    "fogLamps": "Lamps",
+    "fogToolLamp": "Line",
+    "fogToolCross": "✕",
+    "fogToolPencil": "Pencil",
+    "fogSafeTap": "Tap twice to set",
+    "fogScoreLine": "Time {time} + {n} miss(es) × 30 s",
+    "fogLampsOut": "All your lamps went out."
   },
   "SlitherOnline": {
     "shareDetail": "{n}-player race",

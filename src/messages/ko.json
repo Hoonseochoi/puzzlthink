@@ -6336,7 +6336,19 @@
     "fairRule3": "한 사람이 여러 계정으로 하거나, 다른 사람이 대신 푼 기록",
     "fairAfter": "확인되면 그 계정의 대항전 기록은 무효가 되고, 대항전에 더 참가할 수 없어요. 그 기록으로 가져간 칸은 원래 주인에게 돌아가요.",
     "fairOk": "알겠어요",
-    "fairLink": "무효 기준"
+    "fairLink": "무효 기준",
+    "fogSeasonTitle": "이번 시즌부터 안개 판이에요",
+    "fogSoonTitle": "다음 시즌(12/21)부터 안개 판이에요",
+    "fogSeasonDesc": "칸마다 숫자 대부분이 안개에 가려진 「안개 슬리더」 판을 풀어요. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 꺼지고 30초가 더해져요. 지도·칸 차지·뺏기·뱃지 규칙은 그대로예요.",
+    "fogSeasonLink": "안개 슬리더 하는 법",
+    "fogPlayRule": "안개 판: 확정한 수는 바로 서버가 확인해요. 틀리면 등불 하나가 꺼지고 기록에 30초가 더해져요. 등불 3개가 다 꺼지면 끝이에요.",
+    "fogLamps": "등불",
+    "fogToolLamp": "선 확정",
+    "fogToolCross": "✕ 확정",
+    "fogToolPencil": "연필",
+    "fogSafeTap": "두 번 눌러 확정",
+    "fogScoreLine": "시간 {time} + 실수 {n}번 × 30초",
+    "fogLampsOut": "등불이 모두 꺼졌어요."
   },
   "SlitherOnline": {
     "shareDetail": "친구 {n}명 대결",

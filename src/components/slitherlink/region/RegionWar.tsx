@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, RotateCcw, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Swords, Trophy, Users } from 'lucide-react';
+import { ChevronRight, CloudFog, RotateCcw, Crown, Flag, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Swords, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -17,11 +17,13 @@ import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fo
 import { formatClock } from '@/lib/slitherlink';
 import { type ReplayStep, type RunBoard, fetchRunBoard } from '@/lib/slitherChallenge';
 import {
-  type Cell, type CellLog, type News, type RegionRun, type RegionState, type TeamId, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyRun,
-  awayBack, fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
+  type Cell, type CellLog, type FogRegionRun, type News, type RegionRun, type RegionState, type TeamId, FOG_FROM, TEAMS, THRONE, attackable, cellLabel, fetchCell, fetchMyFogRun, fetchMyRun,
+  isFogRun, awayBack, fetchState, gapText, seasonLabel, setTeam, startCell, teamMark, teamName, teamOf, tierKey,
 } from '@/lib/regionWar';
 import RegionBoard from './RegionBoard';
 import RegionPlay from './RegionPlay';
+import FogRegionPlay from './FogRegionPlay';
+import { fogAway } from '@/lib/fogSlither';
 
 const ACCENT = '#8f7cff';
 type MyRun = RegionRun & { elapsed: number; paused: boolean; moves: number };
@@ -68,6 +70,9 @@ export default function RegionWar() {
   const [board, setBoard] = useState<RunBoard | null>(null);
   const [restore, setRestore] = useState<{ steps: ReplayStep[]; elapsed: number } | undefined>(undefined);
   const [myRun, setMyRun] = useState<MyRun | null>(null);
+  // 안개 boards (from FOG_FROM): the run being played, and my open one to carry on
+  const [fogRun, setFogRun] = useState<FogRegionRun | null>(null);
+  const [myFog, setMyFog] = useState<FogRegionRun | null>(null);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false); // the 「한 번 고르면 바꿀 수 없어요」 sheet
@@ -82,6 +87,7 @@ export default function RegionWar() {
   const [fairSeen, setFairSeen] = useState<string | null>(() => { try { return localStorage.getItem('rw-fair-seen'); } catch { return null; } });
   const [fairOpen, setFairOpen] = useState(false);
   const fairShown = fairOpen || (!!state && fairSeen !== String(state.season.id));
+  const fogSeason = !!state?.season.fog;
   const closeFair = () => {
     setFairOpen(false);
     if (!state) return;
@@ -97,16 +103,17 @@ export default function RegionWar() {
     return () => { alive = false; };
   }, [tick, user?.id]);
   useEffect(() => {
-    if (run) return;
+    if (run || fogRun) return;
     const id = window.setInterval(() => { if (!document.hidden) setTick((n) => n + 1); }, 30_000);
     return () => window.clearInterval(id);
-  }, [run]);
+  }, [run, fogRun]);
   useEffect(() => {
     if (!user) return;
     let alive = true;
     fetchMyRun().then(({ data }) => { if (alive) setMyRun(data ?? null); });
+    if (fogSeason) fetchMyFogRun().then(({ data }) => { if (alive) setMyFog(data && !data.over ? data : null); });
     return () => { alive = false; };
-  }, [user, tick]);
+  }, [user, tick, fogSeason]);
   // The news line turns every 4 s; the season clock every 30 s.
   useEffect(() => { const id = window.setInterval(() => { setNewsAt((n) => n + 1); setClock(Date.now()); }, 4000); return () => window.clearInterval(id); }, []);
   // A suggestion for the region picker, from the connection (nothing is stored).
@@ -149,11 +156,24 @@ export default function RegionWar() {
       const key = ['tried', 'not_adjacent', 'season_over', 'no_team', 'sign_in'].find((k) => err?.includes(k));
       setError(t(key ? `err_${key}` : 'errGeneric')); setTick((n) => n + 1); return;
     }
+    // a fog season's cell: the board comes as fog (no numbers but those in sight), every move checked by the server
+    if (isFogRun(data)) { setStarting(false); setFogRun(data); setMyFog(null); window.scrollTo({ top: 0 }); return; }
     // The board as numbers only (the answer stays on the server). If it can't be had, the run waits on the map (its clock runs).
     const { data: b } = await fetchRunBoard(data.run);
     setStarting(false);
     if (!b) { setError(t('errGeneric')); setTick((n) => n + 1); return; }
     setRestore(undefined); setBoard(b); setRun(data); setMyRun(null);
+    window.scrollTo({ top: 0 });
+  };
+  const carryOnFog = async () => {
+    if (!myFog) return;
+    setStarting(true); setError(null);
+    // back on the board: a run left for 5 s or more is over (not counted); otherwise it goes on where it was
+    const res = await fogAway(myFog.run, true);
+    setStarting(false);
+    if ('error' in res) { setMyFog(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
+    if (res.left || res.view.over) { setMyFog(null); setError(t('leftVoid')); setTick((n) => n + 1); return; }
+    setFogRun({ ...myFog, view: res.view }); setSel(myFog.idx); setMyFog(null);
     window.scrollTo({ top: 0 });
   };
   const carryOn = async () => {
@@ -200,7 +220,7 @@ export default function RegionWar() {
         <GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
 
-      {fairShown && !run && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-5" role="dialog" aria-modal="true" aria-labelledby="rw-fair-title" onClick={closeFair}>
+      {fairShown && !run && !fogRun && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-5" role="dialog" aria-modal="true" aria-labelledby="rw-fair-title" onClick={closeFair}>
         <div className="w-full max-w-[380px] rounded-2xl border border-white/10 bg-[#17142b] p-5 text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <p id="rw-fair-title" className="flex items-center gap-2 text-[17px] font-black"><ShieldAlert size={19} className="text-[#ff5c7a]" />{t('fairTitle')}</p>
           <p className="mt-3 text-[13.5px] font-black text-white/85">{t('fairLead')}</p>
@@ -214,7 +234,9 @@ export default function RegionWar() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          {run && board ? (
+          {fogRun ? (
+            <FogRegionPlay key={fogRun.run} run={fogRun} onExit={() => { setFogRun(null); setTick((n) => n + 1); }} />
+          ) : run && board ? (
             <RegionPlay key={run.run} run={run} board={board} restore={restore} onExit={() => { setRun(null); setBoard(null); setRestore(undefined); setTick((n) => n + 1); }} />
           ) : (
             <>
@@ -236,6 +258,18 @@ export default function RegionWar() {
                   <span className="ml-1.5 font-mono text-[10px] font-normal text-white/35">{state && ago(headline.at, state.now, t)}</span></p>
                   : <p className="text-[12px] text-white/40">{t('newsEmpty')}</p>}
               </div>
+
+              {/* 안개 boards: from the season of FOG_FROM on (a notice the week before, and through the first fog season) */}
+              {state && (fogSeason || (state.season.id < FOG_FROM && state.season.id >= FOG_FROM - 7)) && (
+                <div className="mt-2 flex items-start gap-2.5 rounded-[12px] border border-[#ffb547]/40 bg-[linear-gradient(135deg,rgba(255,181,71,.12),rgba(143,124,255,.08))] px-3 py-2.5" data-testid="rw-fog-notice">
+                  <CloudFog size={18} className="mt-0.5 shrink-0 text-[#ffcf7a]" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-black text-[#ffe1a8]">{fogSeason ? t('fogSeasonTitle') : t('fogSoonTitle')}</p>
+                    <p className="mt-0.5 break-keep text-[11.5px] font-bold leading-4 text-white/65">{t('fogSeasonDesc')}</p>
+                    <Link href="/fog-slither" className="mt-1 inline-flex items-center gap-0.5 text-[11.5px] font-black text-[#ffcf7a] hover:underline">{t('fogSeasonLink')}<ChevronRight size={12} /></Link>
+                  </div>
+                </div>
+              )}
 
               {/* me: sign in, pick a region, or my region */}
               <div className="mt-3">
@@ -275,6 +309,13 @@ export default function RegionWar() {
                 ) : null}
               </div>
 
+              {myFog && (
+                <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-(--accent)/40 bg-(--accent)/[.08] px-3 py-2.5" data-testid="rw-resume">
+                  <CloudFog size={16} className="shrink-0 text-(--accent)" />
+                  <p className="min-w-0 flex-1 text-xs font-bold"><b className="font-black">{t('resumeTitle', { cell: cellLabel(myFog.idx) })}</b><span className="ml-1 font-mono text-white/50">{formatClock(myFog.view.ms)}</span></p>
+                  <button type="button" disabled={starting} onClick={carryOnFog} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5`}>{starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}{t('resume')}</button>
+                </div>
+              )}
               {myRun && (
                 <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-(--accent)/40 bg-(--accent)/[.08] px-3 py-2.5" data-testid="rw-resume">
                   <Swords size={16} className="shrink-0 text-(--accent)" />

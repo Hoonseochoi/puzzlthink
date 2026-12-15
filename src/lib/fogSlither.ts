@@ -4,6 +4,7 @@
 //
 // Board strings from the server: `shown` per cell ('?' fog, '.' blank, '0'–'3'), `known` per edge ('.' open, '0' no line,
 // '1' line). Edges are numbered as src/lib/slitherlink.ts geometry() (horizontals row by row, then verticals).
+import { keepaliveRpc } from './keepaliveRpc';
 import { geometry, type Geometry } from './slitherlink';
 import { getSupabase } from './supabase';
 
@@ -17,12 +18,14 @@ export const FOG_HINT_MS = 20_000;
 
 /** What a finished map run did: won = the map is the player's now (claimed or taken). */
 export type FogOutcome = { won: boolean; rival: string | null; rank: number | null; maps: number; total: number | null; holder: string | null; holderMs: number | null };
+/** A 대항전 run on a fog board (20271226200000_rw_fog_season.sql): its cell, and how it was left. */
+export type FogRegionInfo = { season: number; idx: number; retry: boolean; flag: string | null; awayMs: number };
 export type FogView = {
-  id: string; mode: 'map' | 'practice'; kind: 'new' | 'beat' | null; map: string | null; n: number; level: 'easy' | 'normal' | 'hard';
+  id: string; mode: 'map' | 'practice' | 'region'; kind: 'new' | 'beat' | null; map: string | null; n: number; level: 'easy' | 'normal' | 'hard';
   limitMs: number | null; holder: string | null;
   shown: string; known: string; lives: number; maxLives: number; mistakes: number; hints: number; maxHints: number;
-  startedAt: number; now: number; over: boolean; result: 'clear' | 'fail' | null; ended: 'clear' | 'lamps' | 'slow' | 'giveup' | 'left' | null;
-  ms: number; scoreMs: number | null; outcome: FogOutcome | null;
+  startedAt: number; now: number; over: boolean; result: 'clear' | 'fail' | null; ended: 'clear' | 'lamps' | 'slow' | 'giveup' | 'left' | 'away' | null;
+  ms: number; scoreMs: number | null; outcome: FogOutcome | null; region?: FogRegionInfo | null;
   member: boolean; answer: string | null; scars: number[];
 };
 /** One move's outcome: [edge, 1 right | 0 wrong | -1 already settled, the edge's real value]. */
@@ -84,6 +87,14 @@ export async function fogGiveUp(run: string) {
   const res = done(await rpc<FogView>('fog_giveup', { p_run: run, p_key: browserKey() }));
   if (!('error' in res)) keepPractice(res);
   return res;
+}
+/**
+ * 대항전 fog runs: leaving the board (back = false; also sent as keepalive, so a phone that freezes the page still reports
+ * it) and coming back (back = true). `left`: away 5 s or more, so the run is over and not counted.
+ */
+export async function fogAway(run: string, back: boolean) {
+  if (!back) keepaliveRpc('fog_away', { p_run: run, p_back: false });
+  return done(await rpc<{ left: boolean; view: FogView }>('fog_away', { p_run: run, p_back: back }));
 }
 export async function fogRanking(limit = 10) { const res = await rpc<FogRankRow[]>('fog_ranking', { p_limit: limit }); return res.data ?? null; }
 export async function fogMe() { const res = await rpc<FogMe[]>('fog_me'); return res.data?.[0] ?? null; }
