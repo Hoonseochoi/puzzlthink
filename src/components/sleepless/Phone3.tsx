@@ -89,10 +89,10 @@ function ActionButton({ a, onGo }: { a: Action3; onGo: (id: string) => void }) {
 export function Item3({ c, fresh, onOpen, me }: { c: Clue; fresh: boolean; onOpen: (c: Clue) => void; me?: CharId }) {
   const { CHAR } = useEpisode();
   return (
-    <div className={`rounded-2xl bg-white/[0.05] p-3 ring-1 ${fresh ? 'ring-[#ff5a5a]/60' : 'ring-white/10'}`}>
+    <div className={`rounded-2xl bg-white/[0.05] p-3 ring-1 ${fresh ? 'ring-[#ffe29a]/45' : 'ring-white/10'}`}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 text-[14px] font-black">{fresh && <span className="h-2 w-2 shrink-0 rounded-full bg-[#ff5a5a]" />}{c.title}</p>
+          <p className="flex items-center gap-1.5 text-[14px] font-black">{fresh && <span className="h-2 w-2 shrink-0 rounded-full bg-[#ffe29a]" />}{c.title}</p>
           {c.meta && <p className="mt-0.5 text-[11px] font-bold text-white/45">{c.meta}</p>}
         </div>
         <button type="button" onClick={() => onOpen(c)} className="ms-press shrink-0 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/70">크게</button>
@@ -163,7 +163,7 @@ export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, b
               <span className="relative grid h-[58px] w-[58px] place-items-center rounded-[16px] text-white shadow-lg" style={{ background: a.color ?? TINT[a.icon] ?? '#3a4458' }}>
                 <Icon3View icon={a.icon} size={26} />
                 {locked && <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-black/80"><Lock size={11} /></span>}
-                {n > 0 && <span className="absolute -right-1 -top-1 grid min-h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3b3b] px-1 text-[10.5px] font-black">{n}</span>}
+                {n > 0 && <span className="ms-twinkle absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-[#ffe29a]" />}
               </span>
               <span className="w-full truncate text-center text-[11px] font-bold text-white/85">{a.name}</span>
             </button>;
@@ -197,10 +197,12 @@ export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) 
 /** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
  *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
  *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
-export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
+export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks }: {
   place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number;
   /** The open room of a place with a plan (null: the plan), kept by the desk so every back takes the same step. */
   room: string | null; onRoom: (room: string | null) => void;
+  /** A room on the plan can be entered (its act has come, its hatch is found); it opened in this act and is not seen yet. */
+  roomOpen: (r: Room3) => boolean; roomNew: (r: Room3) => boolean;
   box: ReactNode;
   children?: ReactNode; art: string; hooks: SceneHooks;
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
@@ -239,7 +241,7 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
         </div>
         <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2">
-          {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} onRoom={(r) => goRoom(r.id)} />}
+          {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} isOpen={roomOpen} isNew={roomNew} onRoom={(r) => goRoom(r.id)} />}
           {scene && <SceneView key={spot} scene={scene} art={art} stateOf={hooks.stateOf} onSpot={hooksHere.onSpot} />}
           {actions.map((a) => <ActionButton key={a.id} a={a} onGo={onAction} />)}
           {!room && children}
@@ -253,17 +255,20 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
   );
 }
 
-/** A place's plan: the picture with its rooms on it, and the same rooms as a row of buttons under it (easy to hit). Each
- *  room shows how much of its evidence is found. */
-function PlanView({ place, act, art, count, actionsAt, onRoom }: {
-  place: Place3; act: number; art: string; count: SceneHooks['count']; actionsAt: (spot: string) => Action3[]; onRoom: (r: Room3) => void;
+/** A place's plan: the picture with its rooms on it, and the same rooms as a row of buttons under it (easy to hit). A
+ *  room with evidence not found yet glows like a spot in a picture; a room that opened in this act says NEW until it is
+ *  entered; a room not open yet is dark. */
+function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: {
+  place: Place3; act: number; art: string; count: SceneHooks['count']; actionsAt: (spot: string) => Action3[];
+  isOpen: (r: Room3) => boolean; isNew: (r: Room3) => boolean; onRoom: (r: Room3) => void;
 }) {
   const map = place.map!;
   const stateOf = (r: Room3) => {
-    if ((r.act ?? 1) > act) return { later: true, got: 0, total: 0, lock: false };
+    if (!isOpen(r)) return { later: true, got: 0, total: 0, lock: false, fresh: false };
     const c = r.scene ? count(r.scene) : { got: 0, total: 0 };
-    return { later: false, ...c, lock: actionsAt(`@${place.id}/${r.id}`).length > 0 };
+    return { later: false, ...c, lock: actionsAt(`@${place.id}/${r.id}`).length > 0, fresh: isNew(r) };
   };
+  const laterText = (r: Room3) => ((r.act ?? 1) > act ? `${r.act}막에 열려요` : '아직 닫혀 있어요');
   const all = map.rooms.map(stateOf).reduce((a, x) => ({ got: a.got + x.got, total: a.total + x.total }), { got: 0, total: 0 });
   return <div>
     {all.total > 0 && <p className="mb-1.5 text-right text-[11.5px] font-black text-white/60">이 배에서 찾은 증거 {all.got}/{all.total}</p>}
@@ -273,20 +278,24 @@ function PlanView({ place, act, art, count, actionsAt, onRoom }: {
       {map.rooms.map((r) => {
         const st = stateOf(r);
         const left = st.total - st.got;
-        return <button key={r.id} type="button" data-room={r.id} aria-label={st.later ? `${r.label} · ${r.act}막` : r.label} disabled={st.later} onClick={() => onRoom(r)}
+        const hot = left > 0 || st.lock || st.fresh;
+        return <button key={r.id} type="button" data-room={r.id} data-new={st.fresh ? '1' : undefined} aria-label={st.later ? `${r.label} · ${laterText(r)}` : r.label} disabled={st.later} onClick={() => onRoom(r)}
           style={{ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` }}
-          className={`absolute grid place-items-center rounded-md border transition ${st.later ? 'border-white/10 bg-[#050a14]/75' : left > 0 || st.lock ? 'border-[#7fd8ff]/70 bg-[#7fd8ff]/12' : st.total ? 'border-[#8ff0c0]/50 bg-[#8ff0c0]/8' : 'border-white/15 bg-black/20'}`}>
-          <span className={`max-w-full truncate rounded px-[3px] text-[9px] font-black leading-tight sm:text-[10.5px] ${st.later ? 'text-white/35' : 'bg-black/55 text-white'}`}>{st.later ? `${r.act}막` : r.short ?? r.label}</span>
+          className={`absolute grid place-items-center rounded-md border transition ${st.later ? 'border-white/10 bg-[#050a14]/75' : hot ? 'border-dashed border-[#ffe29a]/70 bg-[#ffe29a]/10' : st.total ? 'border-[#8ff0c0]/50 bg-[#8ff0c0]/8' : 'border-white/15 bg-black/20'}`}>
+          <span className={`max-w-full truncate rounded px-[3px] text-[9px] font-black leading-tight sm:text-[10.5px] ${st.later ? 'text-white/35' : 'bg-black/55 text-white'}`}>{st.later ? ((r.act ?? 1) > act ? `${r.act}막` : '?') : r.short ?? r.label}</span>
+          {hot && <span className="ms-twinkle pointer-events-none absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#ffe29a]" />}
         </button>;
       })}
     </div>
     {map.caption && <p className="mt-1.5 text-[11px] font-bold text-white/45">{map.caption}</p>}
     <div className="mt-2.5 grid grid-cols-3 gap-1.5">{map.rooms.map((r) => {
       const st = stateOf(r);
+      const left = st.total - st.got;
       return <button key={r.id} type="button" data-room-btn={r.id} disabled={st.later} onClick={() => onRoom(r)}
-        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${st.later ? 'bg-white/[0.03] text-white/30 ring-white/5' : 'bg-[#101c30] ring-white/10'}`}>
-        <span className="block truncate">{st.later ? '???' : r.label}</span>
-        <span className={`block text-[10px] font-bold ${!st.later && st.total && st.got === st.total ? 'text-[#8ff0c0]' : 'text-white/45'}`}>{st.later ? `${r.act}막에 열려요` : st.total ? `찾은 증거 ${st.got}/${st.total}` : st.lock ? '잠긴 곳' : '둘러보기'}</span>
+        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${st.later ? 'bg-white/[0.03] text-white/30 ring-white/5' : left > 0 || st.lock || st.fresh ? 'bg-[#101c30] ring-[#ffe29a]/40' : 'bg-[#101c30] ring-white/10'}`}>
+        {st.fresh && <span className="absolute right-1.5 top-1.5 rounded-full bg-[#ffe29a] px-1 text-[8.5px] font-black tracking-wider text-[#1d160f]">NEW</span>}
+        <span className="block truncate pr-7">{st.later ? '???' : r.label}</span>
+        <span className={`block text-[10px] font-bold ${!st.later && st.total && !left ? 'text-[#8ff0c0]' : !st.later && (left > 0 || st.lock) ? 'text-[#ffe29a]' : 'text-white/45'}`}>{st.later ? laterText(r) : left > 0 ? `못 찾은 증거 ${left}` : st.lock ? '할 일이 있어요' : st.total ? `다 찾음 ${st.got}` : '둘러보기'}</span>
       </button>;
     })}</div>
   </div>;

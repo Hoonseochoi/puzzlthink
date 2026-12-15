@@ -8,7 +8,6 @@ import { CheckCircle2, ChevronRight, Circle, Lightbulb, Sparkles, X } from 'luci
 import type { Ask3, CharId, Clue, StatementView } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
-import { ClueTile } from '../missingStudy/ClueCard';
 import { Portrait } from '../missingStudy/Cast';
 
 /** A question as the desk sees it now. */
@@ -22,10 +21,10 @@ export type AskView = Ask3 & {
   have: number; need: number;
 };
 
-type Tab = 'ask' | 'time' | 'people' | 'cards';
+type Tab = 'ask' | 'time' | 'people';
 
-export function Notebook3({ asks, act, acts, cards, statements, people, fresh, onDeduce, nudge, onOpenCard, onClose, start }: {
-  asks: AskView[]; act: number; acts: Record<number, string>;
+export function Notebook3({ asks, act, acts, goals, cards, statements, people, fresh, onDeduce, nudge, onOpenCard, onClose, start }: {
+  asks: AskView[]; act: number; acts: Record<number, string>; goals: Record<number, string>;
   cards: Clue[]; statements: StatementView[]; people: CharId[]; fresh: Set<string>;
   onDeduce: (a: AskView) => void; nudge: (a: AskView) => string; onOpenCard: (c: Clue) => void; onClose: () => void; start?: Tab;
 }) {
@@ -34,8 +33,10 @@ export function Notebook3({ asks, act, acts, cards, statements, people, fresh, o
   const [hint, setHint] = useState<string | null>(null);
   const [showAct, setShowAct] = useState(act);
   const nowAsks = asks.filter((a) => a.act === showAct);
-  const open = nowAsks.filter((a) => !a.done);
+  // what can be worked out now first, then the act's own questions, then the ones that only fill in more
+  const open = nowAsks.filter((a) => !a.done).sort((a, b) => Number(b.deduce) - Number(a.deduce) || Number(!!a.extra) - Number(!!b.extra));
   const done = nowAsks.filter((a) => a.done);
+  const [showDone, setShowDone] = useState(false);
   const timeline = useMemo(() => cards.flatMap((c) => (c.timeline ?? []).map((t) => ({ ...t, card: c })))
     .sort((a, b) => a.at.localeCompare(b.at)), [cards]);
   const pastActs = [...new Set(asks.map((a) => a.act))].sort();
@@ -64,19 +65,25 @@ export function Notebook3({ asks, act, acts, cards, statements, people, fresh, o
           <p className="flex-1 text-[17px] font-black">서윤 수첩</p>
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>
         </div>
-        <div className="flex gap-1 px-4 pb-2">{([['ask', '궁금한 점'], ['time', '타임라인'], ['people', '인물'], ['cards', `증거 ${cards.length}`]] as [Tab, string][]).map(([t, l]) =>
+        <div className="flex gap-1 px-4 pb-2">{([['ask', '궁금한 점'], ['time', '타임라인'], ['people', '인물']] as [Tab, string][]).map(([t, l]) =>
           <button key={t} type="button" data-tab={t} onClick={() => { play('tap'); setTab(t); }} className={`ms-press flex-1 rounded-full py-1.5 text-[12.5px] font-black ${tab === t ? 'bg-[#7fd8ff] text-[#0b1220]' : 'bg-white/[0.06] text-white/70'}`}>{l}</button>)}
         </div>
         <div className="flex-1 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),18px)] pt-1">
           {tab === 'ask' && <>
             {pastActs.length > 1 && <div className="mb-2 flex gap-1">{pastActs.map((n) => <button key={n} type="button" onClick={() => setShowAct(n)} className={`rounded-full px-2.5 py-1 text-[11px] font-black ${showAct === n ? 'bg-white/15 text-white' : 'text-white/45'}`}>{n}막 {acts[n]}</button>)}</div>}
-            <p className="mb-2 text-[11.5px] font-bold text-white/50">풀린 것 {done.length}/{nowAsks.length} · 증거를 찾으면 답이 채워져요</p>
+            <div data-act-goal={showAct} className="mb-2 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10">
+              <p className="flex items-center gap-2 text-[12px] font-black text-[#7fd8ff]"><span className="flex-1">{showAct}막 · {acts[showAct]}</span><span className="font-mono text-white/50">{done.length}/{nowAsks.length}</span></p>
+              {goals[showAct] && <p className="mt-1 break-keep text-[13.5px] font-bold leading-snug text-white/85">{goals[showAct]}</p>}
+              <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#7fd8ff]" style={{ width: `${nowAsks.length ? (done.length / nowAsks.length) * 100 : 0}%` }} /></div>
+            </div>
             {hint && <div className="ms-fade-up mb-2 flex items-start gap-2 rounded-2xl bg-[#1a1408] p-3 ring-1 ring-[#ffd56a]/40">
               <Portrait id="seoyun" size={30} /><p className="min-w-0 flex-1 break-keep text-[13px] font-bold leading-snug text-white/85">{hint}</p>
               <button type="button" aria-label="닫기" onClick={() => setHint(null)} className="text-white/40"><X size={14} /></button></div>}
             <div className="grid gap-2">{open.map(row)}</div>
             {open.length === 0 && nowAsks.length > 0 && <p className="py-3 text-center text-[12.5px] font-bold text-white/50">이 막의 궁금한 점은 다 풀었어요.</p>}
-            {done.length > 0 && <div className="mt-3 grid gap-2">{done.map(row)}</div>}
+            {done.length > 0 && <button type="button" data-done-fold onClick={() => setShowDone((v) => !v)} className="ms-press mt-3 flex w-full items-center gap-1 px-1 py-1.5 text-[12px] font-black text-white/50">
+              <ChevronRight size={14} className={showDone ? 'rotate-90' : ''} />풀린 것 {done.length}</button>}
+            {(showDone || !open.length) && <div className="grid gap-2">{done.map(row)}</div>}
             {nowAsks.length === 0 && <p className="py-8 text-center text-[13px] font-bold text-white/45">아직 적어 둔 게 없어요. 둘러봐요.</p>}
           </>}
           {tab === 'time' && (timeline.length ? <ol className="relative ml-2 border-l border-white/15">{timeline.map((t, i) =>
@@ -93,11 +100,9 @@ export function Notebook3({ asks, act, acts, cards, statements, people, fresh, o
               <div className="flex items-center gap-2.5"><Portrait id={id} size={38} />
                 <div className="min-w-0 flex-1"><p className="text-[14px] font-black">{CHAR[id]?.name} <span className="text-[11.5px] font-bold text-white/50">{CHAR[id]?.role}</span></p>
                   <p className="text-[11.5px] font-bold text-white/50">증거 {mine.length}{sh ? ` · 진술 깬 줄 ${broken}` : ''}</p></div></div>
-              {mine.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{mine.map((c) => <button key={c.id} type="button" onClick={() => onOpenCard(c)} className="ms-press flex items-center gap-0.5 rounded-full bg-white/[0.07] px-2 py-1 text-[11.5px] font-bold text-white/80">{fresh.has(c.id) && <span className="h-1.5 w-1.5 rounded-full bg-[#ff5a5a]" />}{c.title}<ChevronRight size={11} /></button>)}</div>}
+              {mine.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{mine.map((c) => <button key={c.id} type="button" onClick={() => onOpenCard(c)} className="ms-press flex items-center gap-0.5 rounded-full bg-white/[0.07] px-2 py-1 text-[11.5px] font-bold text-white/80">{fresh.has(c.id) && <span className="h-1.5 w-1.5 rounded-full bg-[#ffe29a]" />}{c.title}<ChevronRight size={11} /></button>)}</div>}
             </div>;
           })}</div>}
-          {tab === 'cards' && (cards.length ? <div className="grid grid-cols-2 gap-2">{[...cards].reverse().map((c, i) => <ClueTile key={c.id} clue={c} no={cards.length - i} fresh={fresh.has(c.id)} onOpen={() => onOpenCard(c)} />)}</div>
-            : <p className="py-8 text-center text-[13px] font-bold text-white/45">아직 찾은 증거가 없어요.</p>)}
         </div>
       </div>
     </div>

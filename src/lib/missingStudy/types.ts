@@ -376,6 +376,8 @@ export type Ep3Reveal = {
   places?: Place3[];
   /** The act's closing line, full screen. */
   curtain?: string;
+  /** What the act this reveal opens is after: on the act's opening card, over the notebook's questions and the desk's. */
+  goal?: string;
   /** A short cut shown before the lines (a scene changes). */
   cut?: Cut3;
   /** A notification that drops in once the lines are read. */
@@ -454,7 +456,9 @@ export type Map3 = { pic: string; rooms: Room3[]; caption?: string };
  *  a held card's server-kept picture `card`), and the act it opens in (dark until then). */
 export type Room3 = { id: string; label: string; /** On the plan when the box is small. */ short?: string; x: number; y: number; w: number; h: number; act?: number; pic?: string; card?: string; note?: string;
   /** The room as a picture to look around in. */
-  scene?: Scene3 };
+  scene?: Scene3;
+  /** Closed on the plan until this lock is solved (a hatch found later in the act). */
+  after?: string };
 /** EP.3: a short cut between scenes: one picture (public art or a held card's), where and when, a line or two. */
 export type Cut3 = { pic?: string; card?: string; place?: string; clock?: string; lines: { who: CharId | 'sys'; text: string; expr?: Expr }[] };
 /** EP.3: a phone notification that drops in (with a sound and a buzz); tapping it goes to `at` (a spot). */
