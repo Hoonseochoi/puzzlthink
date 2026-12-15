@@ -61,6 +61,8 @@ export type MsState = {
   wrongs: Partial<Record<LockId, number>>;
   active_ms: number;
   penalty_ms: number;
+  /** EP.3: locks got around (일부) — their cards are the smaller set the server sent. */
+  parts?: string[];
   reveals: Partial<Record<LockId, Reveal>>;
   /** Deduction cards this run has made (ms_combine). */
   deductions: Clue[];

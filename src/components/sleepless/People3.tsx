@@ -15,19 +15,24 @@ import { play } from '@/lib/missingStudy/sfx';
 import { kindOf } from '../missingStudy/ClueCard';
 import { Portrait } from '../missingStudy/Cast';
 
-export function RelationMap3({ people, ties }: { people: CharId[]; ties: Tie3[] }) {
+export function RelationMap3({ people, ties, outside = [] }: { people: CharId[]; ties: Tie3[]; outside?: { id: string; name: string }[] }) {
   const { CHAR } = useEpisode();
   const [pick, setPick] = useState<string | null>(null);
-  const n = people.length;
-  const R = 38;
-  const pos = (id: CharId) => {
-    const i = people.indexOf(id);
-    const a = (Math.PI * 2 * i) / Math.max(n, 1) - Math.PI / 2;
-    return { x: 50 + R * Math.cos(a), y: 50 + R * Math.sin(a) };
+  const cast = people as string[];
+  // off-stage people show once a tie reaches them, on an inner ring
+  const inner = outside.filter((o) => ties.some((t) => t.a === o.id || t.b === o.id));
+  const nameOf = (id: string) => CHAR[id as CharId]?.name ?? outside.find((o) => o.id === id)?.name ?? id;
+  const pos = (id: string) => {
+    const i = cast.indexOf(id);
+    if (i >= 0) { const a = (Math.PI * 2 * i) / Math.max(cast.length, 1) - Math.PI / 2; return { x: 50 + 38 * Math.cos(a), y: 50 + 38 * Math.sin(a) }; }
+    const k = inner.findIndex((o) => o.id === id);
+    const a = (Math.PI * 2 * k) / Math.max(inner.length, 1) - Math.PI / 2 + Math.PI / Math.max(cast.length, 1);
+    return { x: 50 + 15 * Math.cos(a), y: 50 + 15 * Math.sin(a) };
   };
-  const shown = ties.filter((t) => people.includes(t.a) && people.includes(t.b));
+  const on = (id: string) => cast.includes(id) || inner.some((o) => o.id === id);
+  const shown = ties.filter((t) => on(t.a) && on(t.b));
   const picked = shown.find((t) => t.id === pick) ?? null;
-  const tieText = (t: Tie3) => (t.state === 'known' ? t.hidden ?? t.surface ?? '' : t.state === 'suspect' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}설마…?` : t.state === 'unknown' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}?` : t.surface ?? '');
+  const tieText = (t: Tie3) => (t.state === 'cleared' ? `${t.hidden ?? t.surface ?? ''} · 아니었어요` : t.state === 'known' ? t.hidden ?? t.surface ?? '' : t.state === 'suspect' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}설마…?` : t.state === 'unknown' ? `${t.surface ?? ''}${t.surface ? ' · ' : ''}?` : t.surface ?? '');
   return (
     <section data-relations className="rounded-2xl bg-[#0d1626] p-2 ring-1 ring-white/10">
       <p className="px-1 pb-1 text-[11.5px] font-black text-white/55">관계도</p>
@@ -35,20 +40,23 @@ export function RelationMap3({ people, ties }: { people: CharId[]; ties: Tie3[] 
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
           {shown.map((t) => {
             const p = pos(t.a); const q = pos(t.b);
-            const known = t.state === 'known'; const sus = t.state === 'suspect'; const unk = t.state === 'unknown';
+            const known = t.state === 'known'; const sus = t.state === 'suspect'; const unk = t.state === 'unknown'; const off = t.state === 'cleared';
             return <g key={t.id} data-tie={t.id} data-tie-state={t.state} onClick={() => { play('tap'); setPick(t.id === pick ? null : t.id); }} className="cursor-pointer">
               <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="transparent" strokeWidth={6} />
-              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={known ? '#ff6b6b' : sus ? '#ffe29a' : unk ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.28)'}
-                strokeWidth={known ? 1.1 : 0.7} strokeDasharray={sus ? '2 1.4' : unk ? '1 1.4' : undefined} />
+              <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={known ? '#ff6b6b' : sus ? '#ffe29a' : unk ? 'rgba(255,255,255,.35)' : off ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.28)'}
+                strokeWidth={known ? 1.1 : 0.7} strokeDasharray={sus ? '2 1.4' : unk ? '1 1.4' : off ? '0.6 1.8' : undefined} />
               {(unk || sus) && <text x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 + 1.4} textAnchor="middle" fontSize={4} fontWeight={900} fill={sus ? '#ffe29a' : 'rgba(255,255,255,.6)'}>?</text>}
             </g>;
           })}
         </svg>
         {people.map((id) => { const p = pos(id); return <span key={id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
           <Portrait id={id} size={40} /><span className="mt-0.5 rounded bg-black/60 px-1 text-[10px] font-black">{CHAR[id]?.name}</span></span>; })}
+        {inner.map((o) => { const p = pos(o.id); return <span key={o.id} data-outside={o.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1b2740] text-[12px] font-black text-white/75 ring-1 ring-white/25">{o.name.slice(0, 1)}</span>
+          <span className="mt-0.5 rounded bg-black/60 px-1 text-[9.5px] font-black text-white/70">{o.name}</span></span>; })}
       </div>
       {picked ? <p data-tie-note className="mx-1 mb-1 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-snug">
-        <span className="font-black">{CHAR[picked.a]?.name} · {CHAR[picked.b]?.name}</span> — {tieText(picked)}
+        <span className="font-black">{nameOf(picked.a)} · {nameOf(picked.b)}</span> — {tieText(picked)}
         {picked.note && <span className="mt-0.5 block text-[12px] text-[#7fd8ff]">✦ {picked.note}</span>}</p>
         : <p className="px-1 pb-1 text-[11px] font-bold text-white/40">{shown.length ? '선을 누르면 무슨 사이인지 보여요. 「?」는 아직 모르는 사이예요.' : '관계는 증거가 나오면 이어져요.'}</p>}
     </section>
@@ -63,8 +71,8 @@ export const GRADE3: Record<Grade3, { label: string; cls: string }> = {
   part: { label: '일부', cls: 'bg-[#ff8b8b]/12 text-[#ff8b8b]' },
 };
 
-export function People3({ people, ties, cards, fresh, sheets, devices, solved, who, onWho, gradeOf, onAll, onTalk, onOpenCard, onDevice }: {
-  people: CharId[]; ties: Tie3[];
+export function People3({ people, ties, outside, cards, fresh, sheets, devices, solved, who, onWho, gradeOf, onAll, onTalk, onOpenCard, onDevice }: {
+  people: CharId[]; ties: Tie3[]; outside?: { id: string; name: string }[];
   /** Found cards, in the order they were found. */
   cards: Clue[]; fresh: Set<string>; sheets: StatementView[];
   /** Devices handed over so far, and the locks opened. */
@@ -116,7 +124,7 @@ export function People3({ people, ties, cards, fresh, sheets, devices, solved, w
   }
   return (
     <div data-people className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
-      <RelationMap3 people={people} ties={ties} />
+      <RelationMap3 people={people} ties={ties} outside={outside} />
       <div className="mt-3 grid grid-cols-3 gap-2">{people.map((id) => {
         const n = about(id).length; const f = about(id).filter((x) => fresh.has(x.id)).length;
         return <button key={id} type="button" data-face={id} onClick={() => { play('tap'); onWho(id); }} className={`ms-press relative flex flex-col items-center gap-1 rounded-2xl bg-[#101c30] p-2.5 ring-1 ${f ? 'ring-[#ffe29a]/40' : 'ring-white/10'}`}>
