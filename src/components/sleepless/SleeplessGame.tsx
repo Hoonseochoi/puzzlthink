@@ -24,6 +24,8 @@ import { ClueViewer, EndingPlayer, HintSheet, Magnifiers } from '../missingStudy
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
+import { FilterLock, ZoomLock } from './Locks3b';
+import { CodeLock } from '../missingStudy/Locks';
 import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
 import { type Action3, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
@@ -43,11 +45,11 @@ type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
  *  'room:…/…': what is new stays marked until it is opened), the acts whose opening card was shown, 모아's links seen,
  *  the theory boards and how much 모아 says. */
 type Found = { cards: string[]; spots: string[]; devices: string[]; asks: string[]; fresh: string[]; cardAct?: Record<string, number>; visits?: string[]; acts?: number[];
-  links?: string[]; boards?: Board3[]; guide?: Guide3 };
+  links?: string[]; boards?: Board3[]; guide?: Guide3; unheld?: string[] };
 const NO_FOUND: Found = { cards: [], spots: [], devices: [], asks: [], fresh: [] };
 const foundKey = (run: string) => `ms-ep3-found:${run}`;
 /** Kinds a player opens where they are (a code, a pattern, a turn of the story), not from the notebook. */
-const MET_KINDS = new Set(['digits', 'pattern', 'look']);
+const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter']);
 const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'serin').map((c) => c.id);
 
 function readFound(run: string): Found {
@@ -129,19 +131,20 @@ function Desk({ onExit }: { onExit: () => void }) {
     const m = new Map<string, Grade3>();
     for (const l of LOCKS3) {
       if (l.kind === 'look' || !solved.has(l.id)) continue;
-      const g: Grade3 = (st?.hints?.[l.id]?.length ?? 0) >= 3 ? 'copy' : 'orig';
+      const g: Grade3 = st?.parts?.includes(l.id) ? 'part' : (st?.hints?.[l.id]?.length ?? 0) >= 3 ? 'copy' : 'orig';
       for (const c of reveals[l.id]?.clues ?? []) if (!m.has(c.id)) m.set(c.id, g);
     }
     return m;
-  }, [reveals, solved, st?.hints]);
+  }, [reveals, solved, st?.hints, st?.parts]);
   // the sheets, devices, places and questions the reveals so far carry, in story order (a later device or place with
   // the same id replaces the earlier one)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, steps: {} };
+    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, steps: {} };
     const devices = new Map<string, Device3>();
     const places = new Map<string, Place3>();
     const links = new Map<string, Link3>();
     const ties = new Map<string, Tie3>();
+    const outside = new Map<string, { id: string; name: string }>();
     let checkpoint: { act: number; title?: string; lines: string[] } | null = null;
     const asks: (Ask3 & { act: number })[] = [];
     const answers: Record<string, string> = {};
@@ -150,15 +153,17 @@ function Desk({ onExit }: { onExit: () => void }) {
       if (!e) continue;
       Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
       Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
+      Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters);
       Object.assign(answers, e.answers);
       for (const d of e.devices ?? []) devices.set(d.id, d);
       for (const p of e.places ?? []) places.set(p.id, p);
       for (const a of e.asks ?? []) if (!asks.some((x) => x.id === a.id)) asks.push({ ...a, act: actOf3(l.id as Ep3LockId) });
       for (const k of e.links ?? []) links.set(k.id, k);
       for (const t of e.ties ?? []) ties.set(t.id, t);
+      for (const o of e.outside ?? []) outside.set(o.id, o);
       if (e.checkpoint) checkpoint = { act: actOf3(l.id as Ep3LockId), ...e.checkpoint };
     }
-    return { ...out, devices: [...devices.values()], places: [...places.values()], asks, answers, links: [...links.values()], ties: [...ties.values()], checkpoint };
+    return { ...out, devices: [...devices.values()], places: [...places.values()], asks, answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], checkpoint };
   }, [reveals]);
   const reportFields = useMemo<ReportField2[] | null>(() => {
     let f: ReportField2[] | null = null;
@@ -510,8 +515,24 @@ function Desk({ onExit }: { onExit: () => void }) {
   const placeNew = (pl: Place3) => (act > 1 && actsOf.place.get(pl.id) === act && !visits.has(placeKey(pl.id))) || (pl.map?.rooms ?? []).some((r) => roomNew(pl.id, r));
 
   // 모아: the links whose cards are all held; seen once the 「모아」 tab is in front
-  const links = ep3.links.filter((l) => l.cards.every((id) => foundCards.has(id)));
+  const unheld = useMemo(() => new Set(found.unheld ?? []), [found.unheld]);
+  const links = ep3.links.filter((l) => l.cards.every((id) => foundCards.has(id)) && (!l.after || solved.has(l.after)))
+    .map((l) => (l.held && ((l.until && solved.has(l.until)) || unheld.has(l.id)) ? { ...l, held: false } : l));
   const seenLinks = useMemo(() => new Set(found.links ?? []), [found.links]);
+  // a held link that comes while 07 is in the interview room comes whole, and stays so
+  const freeNow = ep3.links.filter((l) => l.held && l.free && solved.has(l.free[0]) && !solved.has(l.free[1]) && !unheld.has(l.id)
+    && l.cards.every((id) => foundCards.has(id)) && (!l.after || solved.has(l.after))).map((l) => l.id).join(' ');
+  useEffect(() => { if (freeNow) setFound((p) => ({ ...p, unheld: addTo(p.unheld ?? [], freeNow.split(' ')) })); }, [freeNow, setFound]);
+  // 「✦ 모아가 새로 엮었어요」 when a link comes in while another tab is in front
+  const shownLinks = useRef<Set<string> | null>(null);
+  const liveIds = links.filter((l) => !l.held).map((l) => l.id).join(' ');
+  useEffect(() => {
+    const now = new Set(liveIds ? liveIds.split(' ') : []);
+    if (shownLinks.current === null) { shownLinks.current = now; return; }
+    const fresh = [...now].filter((id) => !shownLinks.current!.has(id) && !seenLinks.has(id));
+    shownLinks.current = now;
+    if (fresh.length && tab !== 'moa') { const l = ep3.links.find((x) => x.id === fresh[fresh.length - 1]); if (l) setToast(`✦ 모아가 새로 엮었어요 · ${l.text.length > 26 ? `${l.text.slice(0, 26)}…` : l.text}`); }
+  }, [liveIds, seenLinks, tab, ep3.links]);
   const newLinks = links.filter((l) => !l.held && !seenLinks.has(l.id)).length;
   const linkIds = links.map((l) => l.id).join(' ');
   const askIds = asks.map((a) => a.id).join(' ');
@@ -552,6 +573,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
     if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
     if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
+    if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 사진" />; }
+    if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 기록" />; }
+    if (spec.kind === 'word') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><CodeLock spec={spec} wrongs={0} onSubmit={async (c) => (await trySheet(spec.id as Ep3LockId, c)).fb} /></div>;
     return <DraftGap what="이 화면" />;
   };
   // the question a sheet answers, shown over it
@@ -680,7 +704,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   const peopleTab = lockPanel ?? (allCards
     ? <div className="absolute inset-0"><EvidenceBox3 inline cards={cards} fresh={fresh} people={PEOPLE} whereOf={whereOf} actOf={actOfCard} act={act} acts={ACT_TITLES3} pins={save.pins} onOpenCard={openCard} onClose={() => setAllCards(false)} /></div>
-    : <div className="absolute inset-0 overflow-y-auto"><People3 people={PEOPLE} ties={ep3.ties} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
+    : <div className="absolute inset-0 overflow-y-auto"><People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setAllCards(true)} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
 
   const boardTab = lockPanel ?? <div className="absolute inset-0 overflow-y-auto"><Boards3 fields={reportFields} cards={cards} links={links} boards={boards} setBoards={setBoards}

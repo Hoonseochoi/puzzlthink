@@ -9,7 +9,8 @@
 // the questions all come from the reveals.
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, Lightbulb, Link2, Network, Sparkles } from 'lucide-react';
-import type { Clue, Link3 } from '@/lib/missingStudy/types';
+import type { CharId, Clue, Link3 } from '@/lib/missingStudy/types';
+import { Portrait } from '../missingStudy/Cast';
 import { play } from '@/lib/missingStudy/sfx';
 import type { AskView } from './Notebook3';
 
@@ -23,7 +24,7 @@ export function Moa3({ links, isNew, cardOf, asks, nudge, onDeduce, guide, onGui
   /** The open questions of the case (the draft's notebook), and where to look for each. */
   asks: AskView[]; nudge: (a: AskView) => string; onDeduce: (a: AskView) => void;
   guide: Guide3; onGuide: (g: Guide3) => void;
-  checkpoint: { act: number; title?: string; lines: string[] } | null;
+  checkpoint: { act: number; title?: string; lines: string[]; rows?: { who: CharId; hides: string; gap: string; held?: boolean }[] } | null;
   onBoards: () => void; onHint: () => void; onOpenCard: (c: Clue) => void;
 }) {
   const [shown, setShown] = useState<string[]>([]);
@@ -37,6 +38,15 @@ export function Moa3({ links, isNew, cardOf, asks, nudge, onDeduce, guide, onGui
       {checkpoint && <section data-checkpoint={checkpoint.act} className="mb-3 rounded-2xl bg-[#0f1d33] p-3 ring-1 ring-[#7fd8ff]/30">
         <p className="text-[11.5px] font-black tracking-[0.12em] text-[#7fd8ff]">✦ {checkpoint.title ?? `${checkpoint.act}막 정리`}</p>
         {checkpoint.lines.map((l) => <p key={l} className="mt-1 break-keep text-[13.5px] font-bold leading-snug text-white/85">{l}</p>)}
+        {checkpoint.rows?.length ? <div data-checkpoint-rows className="mt-2 grid gap-1.5">
+          <div className="grid grid-cols-[34px_1fr_1fr] gap-2 px-1 text-[10.5px] font-black text-white/45"><span /><span>입 다문 것</span><span>빈 칸</span></div>
+          {checkpoint.rows.map((r) => <div key={r.who} data-checkpoint-row={r.who} className="grid grid-cols-[34px_1fr_1fr] items-start gap-2 rounded-xl bg-white/[0.04] p-1.5">
+            <Portrait id={r.who} size={30} />
+            <p className="break-keep text-[12px] font-bold leading-snug text-white/80">{r.hides}</p>
+            {r.held ? <p className="flex items-center gap-1 text-[11.5px] font-black text-white/40"><span className="rounded bg-white/10 px-1">검수 반영</span></p>
+              : <p className="break-keep text-[12px] font-bold leading-snug text-[#ffe29a]/90">{r.gap}</p>}
+          </div>)}
+        </div> : null}
         <button type="button" data-checkpoint-boards onClick={() => { play('open'); onBoards(); }} className="ms-press mt-2.5 flex w-full items-center gap-2 rounded-xl bg-[#7fd8ff] px-3 py-2.5 text-left text-[#0b1220]">
           <Network size={16} /><span className="flex-1 text-[13.5px] font-black">추리판 열어 보기</span><ChevronRight size={16} /></button>
       </section>}

@@ -343,6 +343,21 @@ export type Slide3 = {
   /** Someone's word on a wrong slide (in minutes). */
   reacts?: { value: number; who: CharId; text: string }[];
 };
+/** EP.3 v3: a photo to look at up close. The picture is cut into a `cols`×`rows` grid; a tap sends the cell it lands
+ *  in ("x-y", from 0), and the lock's answers are the cells over the thing to find, so the page never knows where it
+ *  is. `src`: a card picture id (ms_art) or a public path; `aspect`: width / height. `ask`: the line over the photo.
+ *  `misses`: what is said on a wrong tap, picked in turn. */
+export type Zoom3 = { src: string; aspect: number; cols: number; rows: number; ask: string; caption?: string; misses?: string[] };
+/** EP.3 v3: a long record (a server log, a key register) narrowed with filters. `total`: how many lines the whole
+ *  record has (said while nothing narrows it); `rows`: the lines that can come up, each with its value per filter
+ *  (a filter's option id); a row matches when every chosen option is its own. At most `show` matching rows are
+ *  listed; more than that asks for another filter. Tapping a listed row sends its id. */
+export type Filter3 = {
+  title: string; total: number; show?: number;
+  columns: string[];
+  filters: { id: string; label: string; options: { id: string; label: string }[] }[];
+  rows: { id: string; cells: string[]; values: Record<string, string> }[];
+};
 /** EP.3: a phone's 3×3 pattern screen (dots 1–9, row by row). `smudge`: marks left on the glass (dot, size 1–3);
  *  `glints`: small lights of the wallpaper drawn beside some dots. Nothing here is the path. */
 export type Pattern3 = {
@@ -366,6 +381,11 @@ export type Ep3Reveal = {
   forms?: Record<string, Form3>;
   slides?: Record<string, Slide3>;
   patterns?: Record<string, Pattern3>;
+  /** People who never come on stage but sit on the relation map: a small circle
+   *  with a letter, no face. */
+  outside?: { id: string; name: string }[];
+  zooms?: Record<string, Zoom3>;
+  filters?: Record<string, Filter3>;
   /** What the steps are called (the public lock list keeps plain names), where each one is done (a device, a device's
    *  app 'dev/app', a place '@place'), the line at the top of the desk while it is next (`todo`), and the line while it
    *  waits on a statement (`wait`). */
@@ -396,18 +416,24 @@ export type Ep3Reveal = {
    *  can go from unknown to suspected to known as the case goes on. */
   ties?: Tie3[];
   /** What 모아 sums up when an act ends (a checkpoint, never a quiz): shown with a button to open the theory boards. */
-  checkpoint?: { title?: string; lines: string[] };
+  /** The act's 「지금까지 정리」: lines, and a row a person (what they keep back, what has no evidence yet). */
+  checkpoint?: { title?: string; lines: string[]; rows?: { who: CharId; hides: string; gap: string; held?: boolean }[] };
 };
 
 /** EP.3: a link 모아 makes between held cards. `held`: 모아 does not send it yet (the 「검수 반영」 mark stands where it
  *  would be). `fits` / `clashes`: a board slot (report field id → option id) this link backs up or goes against. */
+/** A link 모아 ties once every card is held. `after`: only once that lock is open (a pair that is a lock's code is
+ *  never tied before). `held`: 07 keeps it back (a grey 「검수 반영」 row) until the lock `until` opens; a held link
+ *  that comes while the lock `free[0]` is open and `free[1]` is not (07 in the interview room) comes whole. */
 export type Link3 = {
-  id: string; cards: string[]; text: string; held?: boolean;
+  id: string; cards: string[]; text: string; held?: boolean; after?: string; until?: string; free?: [string, string];
   fits?: { field: string; option: string }[]; clashes?: { field: string; option: string }[];
 };
 /** EP.3: a tie between two people. `surface` is what everyone sees; `hidden` the tie under it, drawn as 「?」 while
  *  `state` is 'unknown', as a guess while 'suspect' (with 모아's `note`), and named once 'known'. */
-export type Tie3 = { id: string; a: CharId; b: CharId; surface?: string; hidden?: string; state: 'surface' | 'unknown' | 'suspect' | 'known'; note?: string };
+/** A tie on the relation map. `a`/`b`: a person of the cast or someone off stage (Ep3Reveal.outside). `cleared`: a
+ *  suspicion the evidence took back (drawn faint, with its note). */
+export type Tie3 = { id: string; a: string; b: string; surface?: string; hidden?: string; state: 'surface' | 'unknown' | 'suspect' | 'known' | 'cleared'; note?: string };
 
 /** EP.3: a spot to tap in a scene's picture (x, y, w, h in % of the picture). Unfound spots are not drawn: the player
  *  looks. Tapped, it files its card in the notebook, takes out its device, opens its lock or goes into its room. */
@@ -521,7 +547,10 @@ export type LockSpec = {
      *  three are words on the server, and their boards come with an earlier lock's reveal (Reveal.ep3). */
     | 'board' | 'match' | 'choice'
     /** EP.3: a sheet of questions (Form3) and a slid row of records (Slide3), both words on the server. */
-    | 'form' | 'slide';
+    | 'form' | 'slide'
+    /** EP.3 v3: a photo looked at up close (the code is the grid cell tapped, Zoom3) and a long record narrowed by
+     *  filters until one row is left (the code is the row tapped, Filter3). Both words on the server. */
+    | 'zoom' | 'filter';
   title: string;
   /** The line on the lock itself. */
   prompt: string;
