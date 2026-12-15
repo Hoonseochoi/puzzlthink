@@ -55,7 +55,7 @@ export const LOCKS3: LockSpec[] = [
   ...([
     ['s3-00', 'look', ['act2-end']],
     ['s3-01', 'zoom', ['s3-10'], undefined, true],
-    ['s3-02', 'choice', ['s3-00']],
+    ['s3-02', 'zoom', ['s3-00']],
     ['s3-03', 'digits', ['s3-02'], 4],
     ['s3-04', 'digits', ['s3-03'], 4],
     ['s3-05', 'look', ['s3-04']],
