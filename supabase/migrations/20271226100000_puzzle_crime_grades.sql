@@ -224,12 +224,40 @@ end $$;
 revoke all on function public.ms_report2(uuid, jsonb, jsonb) from public;
 grant execute on function public.ms_report2(uuid, jsonb, jsonb) to anon, authenticated;
 
+-- ms_art: a photo a sheet asks to look at up close (a zoom) is sent once the lock that shows the sheet is solved,
+-- like the two spot-the-difference photos. Otherwise as in 20271219700000.
+create or replace function public.ms_art(p_run uuid, p_card text)
+returns jsonb language plpgsql security definer set search_path to 'public'
+as $$
+declare r public.ms_runs; a public.ms_art; uid uuid := auth.uid(); n integer;
+begin
+  select * into r from public.ms_runs where id = p_run;
+  if r.id is null or (r.user_id is not null and r.user_id is distinct from uid) or not public.ms_episode_open(r.episode) then
+    return jsonb_build_object('ok', false);
+  end if;
+  delete from public.ms_art_log where run = p_run and at < now() - interval '1 day';
+  select count(*) into n from public.ms_art_log where run = p_run and at > now() - interval '5 minutes';
+  if n >= 40 then return jsonb_build_object('ok', false, 'error', 'slow'); end if;
+  insert into public.ms_art_log (run) values (p_run);
+  select * into a from public.ms_art where episode = r.episode and card = p_card;
+  if a.card is null or not (
+    public.ms_held(r, p_card)
+    or exists (select 1 from public.ms_locks l where l.episode = r.episode and l.id = any (r.solved)
+                and (p_card in (l.reveal -> 'spotdiff' ->> 'aImg', l.reveal -> 'spotdiff' ->> 'bImg')
+                     or exists (select 1 from jsonb_each(coalesce(l.reveal -> 'ep3' -> 'zooms', '{}'::jsonb)) z
+                                where z.value ->> 'src' = p_card)))
+  ) then return jsonb_build_object('ok', false); end if;
+  return jsonb_build_object('ok', true, 'mime', a.mime, 'data', replace(encode(a.data, 'base64'), E'\n', ''));
+end $$;
+revoke all on function public.ms_art(uuid, text) from public;
+grant execute on function public.ms_art(uuid, text) to anon, authenticated;
+
 notify pgrst, 'reload schema';
 
 commit;
 
 -- Rollback (no EP.3 run with parts you want to keep):
---   re-run ms_view and ms_try from 20271225100000_puzzle_crime_reacts_on_try.sql, ms_held from
+--   re-run ms_art from 20271219700000_puzzle_crime_spotdiff_art.sql, ms_view and ms_try from 20271225100000_puzzle_crime_reacts_on_try.sql, ms_held from
 --   20271215400000_missing_study_statements.sql and ms_report2 from 20271216500000_puzzle_crime_engine_rooms.sql;
 --   drop function if exists public.ms_bypass(uuid, text), public.ms_card_grade(public.ms_runs, text),
 --     public.ms_reveal_for(public.ms_runs, public.ms_locks), public.ms_reveal_graded(public.ms_runs, public.ms_locks);
