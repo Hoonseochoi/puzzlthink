@@ -248,6 +248,11 @@ function GyulhapPreview() {
   return <div className="grid aspect-square w-full grid-cols-3 gap-1 rounded-xl border-[3px] border-[#17201e] bg-[#15161b] p-1 shadow-xl sm:w-[62%] sm:gap-2 sm:border-4 sm:p-2">{cards.map(([bg, ink, shape], i) => <span key={i} className="relative flex items-center justify-center rounded-md" style={{ background: bg }}><i className={`h-[48%] w-[48%] ${shape}`} style={{ background: ink }} /></span>)}</div>;
 }
 
+// The SVG has no size of its own, so it needs a square frame (like the other tiles) or the card measures it as 0×0.
+function FogPreview() {
+  return <div className="relative aspect-square w-full overflow-hidden rounded-xl border-[3px] border-[#17201e] shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl"><FogTile className="block h-full w-full" /></div>;
+}
+
 /** A game's home-card picture, by catalog id (also used by the game list page). */
 export function GamePreview({ id }: { id: GameId }) {
   switch (id) {
@@ -269,7 +274,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'threeStoryOmok': return <TsoTile />;
     case 'choiceHoldem': return <ChoiceHoldemTile />;
     case 'mysterySign': return <MsnTile />;
-    case 'fogSlither': return <FogTile className="h-full w-full" />;
+    case 'fogSlither': return <FogPreview />;
     case 'pointOmok': return <PointOmokPreview />;
     case 'magicswap': return <MagicSwapPreview />;
     case 'blockstack': return <BlockStackPreview />;
@@ -322,7 +327,7 @@ export default function HomeClient() {
       missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountPreview />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Preview />, laserJanggi: <LaserJanggiPreview />,
       blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoPreview />, wallgo2: <WallGo2Preview />, russianRoulette: <RussianRoulettePreview />, heavy13: <Heavy13Art />,
       janggi: <JanggiPreview />, russianJanggi: <RussianJanggiPreview />,
-      timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />,
+      timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />, fogSlither: <FogPreview />,
       hiddenWord: <HiddenWordTile />, hiddenWordPlus: <HiddenWordPlusTile />,
     }} />;
   // Phones get the app home, wider screens (foldables, tablets, desktop) the web home. Both are in the server HTML (CSS picks one);
