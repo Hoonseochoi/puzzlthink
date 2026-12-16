@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { SignalTutorialSteps } from '@/components/equationSignal/SignalTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import EquationSignalGame from '@/components/equationSignal/EquationSignalGame';
@@ -32,7 +33,7 @@ export default async function EquationSignalPage({ params }: { params: Promise<{
   const faq = guideFaq('equationSignal', locale)!; // the FAQ GameArticle shows below the board
   const korean = locale !== 'en';
   const name = korean ? '수식 신호등' : 'Equation Signal';
-  const hero = (
+  const hero = hasTitleScreen('equationSignal') ? <GameIntroHero locale={locale} id="equationSignal" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <GameIntroHero locale={locale} id="equationSignal" />
       <SignalPreview />

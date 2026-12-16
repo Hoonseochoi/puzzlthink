@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import HiddenWordGame from '@/components/hiddenWord/HiddenWordGame';
@@ -33,7 +34,7 @@ export default async function HiddenWordPlusPage({ params }: { params: Promise<{
   const faq = guideFaq('hiddenWordPlus', locale)!; // the FAQ GameArticle shows below the board
   const korean = locale !== 'en';
   const name = korean ? '히든 워드 확장판' : 'Hidden Word: Expansion';
-  const hero = (
+  const hero = hasTitleScreen('hiddenWordPlus') ? <GameIntroHero locale={locale} id="hiddenWordPlus" extra={<div className="mt-3"><HiddenWordCrossLink to="basic" en={!korean} /></div>} /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <div>
         <GameIntroHero locale={locale} id="hiddenWordPlus" />

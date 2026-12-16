@@ -1021,6 +1021,10 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  sudoku: {
+    name: { ko: '스도쿠', en: 'Sudoku' },
+    items: [], // its 12/17 title-screen note comes from TITLE_SCREEN_GAMES below
+  },
   merge2048: {
     name: { ko: '2048', en: '2048' },
     items: [
@@ -1523,7 +1527,8 @@ const TITLE_SCREEN_NOTE: GameUpdate = {
   en: { title: 'A new title screen', desc: 'The page now opens on the game\'s picture and one big play button. Pick a mode from the chips under it; the rules and guide are still right below.' },
 };
 const TITLE_SCREEN_GAMES = ['hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048',
-  'wallgo', 'janggi', 'russian_janggi', 'laser_janggi', 'card_janggi', 'color_link_duel', 'point_omok', 'flip_omok', 'blind_gomoku', 'three_story_omok', 'nine_mens_morris', 'monorail', 'four_three', 'mine_oblivion'];
+  'wallgo', 'janggi', 'russian_janggi', 'laser_janggi', 'card_janggi', 'color_link_duel', 'point_omok', 'flip_omok', 'blind_gomoku', 'three_story_omok', 'nine_mens_morris', 'monorail', 'four_three', 'mine_oblivion',
+  'equation_signal', 'mystery_sign', 'gyulhap', 'nemo_count', 'hexagon', 'piggy_bank', 'hidden_word_plus', 'proposition_go', 'equation_tower', 'sudoku'];
 for (const key of TITLE_SCREEN_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [TITLE_SCREEN_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));

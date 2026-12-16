@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { TowerTutorialSteps } from '@/components/equationTower/TowerTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import EquationTowerGame from '@/components/equationTower/EquationTowerGame';
@@ -32,7 +33,7 @@ export default async function EquationTowerPage({ params }: { params: Promise<{ 
   const faq = guideFaq('equationTower', locale)!; // the FAQ GameArticle shows below the board
   const korean = locale !== 'en';
   const name = korean ? '수식의 탑' : 'Tower of Equations';
-  const hero = (
+  const hero = hasTitleScreen('equationTower') ? <GameIntroHero locale={locale} id="equationTower" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <GameIntroHero locale={locale} id="equationTower" />
       <TowerPreview />

@@ -7,7 +7,14 @@ import { CjTile } from '@/components/cardJanggi/CjPreview';
 import { CldTile } from '@/components/colorLinkDuel/CldPreview';
 import { TsoTile } from '@/components/threeStoryOmok/TsoPreview';
 import { MineOblivionTile } from '@/components/mineOblivion/MineOblivionPreview';
-import { BlindGomokuPreview, FlipOmokPreview, FourThreePreview, MonorailPreview, MorrisPreview, RussianJanggiPreview } from './HomeArt';
+import { NemoCountTile, SudokuTile } from '@/components/tiles/BoardTiles';
+import { SignalTile } from '@/components/equationSignal/SignalParts';
+import { MsnTile } from '@/components/mysterySign/MsnParts';
+import { HiddenWordPlusTile } from '@/components/hiddenWord/HiddenWordPlusArt';
+import { PropTile } from '@/components/propositionGo/PropParts';
+import { TowerTile } from '@/components/equationTower/TowerParts';
+import { PiggyBankArt } from '@/components/GameArt';
+import { BlindGomokuPreview, FlipOmokPreview, FourThreePreview, GyulhapPreview, HexagonPreview, MonorailPreview, MorrisPreview, RussianJanggiPreview } from './HomeArt';
 
 /**
  * Still key art for a title screen whose game has no animated one (KeyArt.tsx): the game's home-card picture,
@@ -42,7 +49,21 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
   monorail: MonorailPreview,
   fourThree: FourThreePreview,
   mineOblivion: MineOblivionTile,
+  // brain and word games
+  equationSignal: SignalTile,
+  mysterySign: MsnTile,
+  gyulhap: GyulhapPreview,
+  nemoCount: NemoCountTile,
+  hexagon: HexagonPreview,
+  piggyBank: PiggyBankArt,
+  hiddenWordPlus: HiddenWordPlusTile,
+  propositionGo: PropTile,
+  equationTower: TowerTile,
+  sudoku: SudokuTile,
 };
+
+/** Pictures drawn at a fixed 300×300 (GameArt.tsx): scaled to the stage instead of stretched. */
+const FIXED_300: ReadonlySet<GameId> = new Set<GameId>(['piggyBank']);
 
 /** Width (share of the stage) for pictures taller than they are wide, so they stay inside the square stage. */
 const WIDTH: Partial<Record<GameId, string>> = { blockstack: '74%' };
@@ -52,6 +73,11 @@ export const hasStillArt = (id: GameId) => id in STILL;
 export function StillArt({ id }: { id: GameId }) {
   const Art = STILL[id];
   if (!Art) return null;
+  if (FIXED_300.has(id)) return (
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="shrink-0 scale-[.787] drop-shadow-[0_24px_40px_rgba(0,0,0,.55)] md:scale-[1.267]"><Art /></div>
+    </div>
+  );
   // The home pictures size themselves for a card (w-full, then 62–66% from sm): here they fill the stage.
   return (
     <div className="flex h-full w-full items-center justify-center">

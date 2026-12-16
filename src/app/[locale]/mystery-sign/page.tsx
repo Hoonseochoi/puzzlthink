@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import MysterySignGame from '@/components/mysterySign/MysterySignGame';
@@ -34,7 +35,7 @@ export default async function MysterySignPage({ params }: { params: Promise<{ lo
   const faq = guideFaq('mysterySign', locale)!; // the FAQ GameArticle shows below the board
   const name = tc('mysterySign');
   // 랭커들의 풀이 (top-3 replays and comments) right under the hero and its ranking card.
-  const hero = (
+  const hero = hasTitleScreen('mysterySign') ? <GameIntroHero locale={locale} id="mysterySign" extra={<MsnRankers />} /> : (
     <>
       <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
         <GameIntroHero locale={locale} id="mysterySign" />

@@ -10,6 +10,7 @@ export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
   // still key art (src/components/titleScreen/StillArt.tsx)
   'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russianJanggi', 'laserJanggi', 'cardJanggi', 'colorLinkDuel', 'pointOmok', 'flipOmok', 'blindGomoku', 'threeStoryOmok', 'nineMensMorris', 'monorail', 'fourThree', 'mineOblivion',
+  'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus', 'propositionGo', 'equationTower', 'sudoku',
 ]);
 export const hasTitleScreen = (id: GameId) => TITLE_SCREEN.has(id);
 
