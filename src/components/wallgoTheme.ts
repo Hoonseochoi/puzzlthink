@@ -1,6 +1,5 @@
-import { Cinzel } from 'next/font/google';
-
-export const cinzel = Cinzel({ subsets: ['latin'], weight: ['700', '900'] });
+// WALLGO's display serif. The face is in globals.css, so other pages don't carry it or preload it.
+export const cinzel = { className: 'font-cinzel' };
 
 export const PLAYER_COLORS = ['#e0283a', '#6f86b8', '#9aa1ad'];
 export const TERRITORY_TINTS = ['rgba(224, 40, 58, 0.16)', 'rgba(111, 134, 184, 0.16)', 'rgba(154, 161, 173, 0.14)'];

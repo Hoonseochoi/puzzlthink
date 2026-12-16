@@ -1,8 +1,7 @@
-import { Noto_Serif_KR } from 'next/font/google';
 import { PANEL, PANEL_TITLE, STEEL_TEXT, fog } from '../ui/gameUi';
 
-// Bold serif for the hanja on the tiles. CJK fonts are split by unicode-range, so no subset/preload.
-export const hanjaFont = Noto_Serif_KR({ weight: ['900'], preload: false, display: 'swap' });
+// Bold serif for the hanja on the tiles. The face (only the glyphs we draw) is in globals.css, see there.
+export const hanjaFont = { className: 'font-hanja', style: { fontFamily: "'Noto Serif KR', 'Noto Serif KR Fallback'" } };
 
 export const SIDE_COLORS = ['#ff5b3a', '#17c39a'] as const; // vermilion (bottom/you), jade
 export const SIDE_SOFT = ['rgba(255, 91, 58, 0.14)', 'rgba(23, 195, 154, 0.12)'] as const;
