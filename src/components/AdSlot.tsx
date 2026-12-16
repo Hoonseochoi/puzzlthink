@@ -19,8 +19,10 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
  * and collapses itself if Google returns no ad.
  */
-export default function AdSlot({ placement, tone = 'light', compact = false, className = '' }: {
+export default function AdSlot({ placement, tone = 'light', compact = false, card = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
+  /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). */
+  card?: boolean;
 }) {
   const slot = AD_SLOTS[placement];
   const locale = useLocale();
@@ -49,6 +51,21 @@ export default function AdSlot({ placement, tone = 'light', compact = false, cla
       </div>
     );
   }
+
+  if (card) return (
+    <div className={`ad-slot rounded-[20px] bg-white p-2.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)] ${className}`} data-play-hide="ads" data-focus-hide>
+      <span className="mb-2 inline-block rounded-full bg-[#17201e]/[0.06] px-2 py-0.5 text-[9px] font-black tracking-[0.05em] text-black/45">{label} · AD</span>
+      <ins
+        key={`${slot}-${pathname}`}
+        ref={ref}
+        className={`adsbygoogle block w-full overflow-hidden rounded-xl ${height}`}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={slot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  );
 
   return (
     <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>

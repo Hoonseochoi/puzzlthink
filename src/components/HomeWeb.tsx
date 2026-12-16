@@ -89,6 +89,19 @@ function FeedList({ items }: { items: FeedItem[] }) {
   );
 }
 
+/** How many cards the game grid puts in a row (grid-cols-4 md:5 lg:4 xl:5), so ad rows land between whole rows. */
+function useGridCols() {
+  const [cols, setCols] = useState(4);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px) and (max-width: 1023.98px), (min-width: 1280px)');
+    const on = () => setCols(mq.matches ? 5 : 4);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return cols;
+}
+
 export default function HomeWeb({ Preview, openMatch, className = '' }: { Preview: ComponentType<{ id: GameId }>; openMatch: ReactNode; className?: string }) {
   const xmasCard = useXmasCards();
   const t = useTranslations('Home');
@@ -123,6 +136,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
   const myPiece = races.piece.find((r) => r.is_me), myBlack = races.black.find((r) => r.is_me);
   const games = useAppGames(); // without the games hidden in the Google Play app
   const list = games.filter((g) => inCat(g, cat));
+  const cols = useGridCols();
   const pick = GAMES.find((g) => g.id === TODAY_PICK) ?? GAMES[0];
   const pickPodium = podiums?.get(pick.href);
   const recent = me.recent.map((href) => games.find((g) => g.href === href)).filter((g): g is CatalogGame => !!g).slice(0, 5);
@@ -234,6 +248,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
           <LiarBar />
         </div>
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
+        <AdSlot placement="top" card className="mt-4" />
 
         <div className="mt-6 grid gap-6 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_316px] lg:gap-7">
           <div className="min-w-0">
@@ -276,8 +291,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                       <span className="mt-1 block border-t border-black/[0.06] pt-1.5 [&>span]:justify-start"><TopOne podium={podiums?.get(g.href)} also={g.href === '/block-stack' ? podiums?.get('/block-stack-glass') : undefined} /></span>
                     </Link>
                   </li>
-                  {/* a full row of ad every 20 cards (the grid is 4 or 5 across, so rows stay whole) */}
-                  {(i + 1) % 20 === 0 && i + 1 < list.length && <li className="col-span-full"><AdSlot placement="feed" className="mx-auto max-w-3xl py-1" /></li>}
+                  {/* an ad row every three rows of cards (rows stay whole: the grid is 4 or 5 across) */}
+                  {(i + 1) % (cols * 3) === 0 && i + 1 < list.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card /></li>}
                 </Fragment>);
               })}
             </ul>

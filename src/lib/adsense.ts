@@ -14,7 +14,9 @@ export const AD_SLOTS = {
   home: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() || '',
   /** A game page's how-to-play (tutorial) section, under the steps. */
   howto: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
-  /** Home page: a full-width row between the game cards (every 20 cards on wide screens, every 15 on phones). */
+  /** Home page: a banner near the top, under the events (before the game list). */
+  top: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP?.trim() || '',
+  /** Home page: a full-width row between the game cards (every three rows of cards). */
   feed: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED?.trim() || '',
   /** Home page, desktop right rail (about 316px wide, sticks while scrolling). */
   rail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RAIL?.trim() || '',

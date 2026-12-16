@@ -467,6 +467,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         <div className="mt-2 flex justify-center gap-1.5">{events.map((e, i) => <i key={e.key} className={`h-1.5 rounded-full transition-all ${i === ev ? 'w-4 bg-[#17201e]' : 'w-1.5 bg-black/20'}`} />)}</div>
         <div className="px-4"><OpenBar className="mt-2" /><LiarBar className="mt-2" /></div>
         <LiveFeed items={feed} />
+        <div className="px-4"><AdSlot placement="top" card className="mt-3" /></div>
       </section>
 
       {/* category chips (stick while scrolling) */}
@@ -538,8 +539,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
                 <TopOne podium={podiums?.get(g.href)} also={g.href === '/block-stack' ? podiums?.get('/block-stack-glass') : undefined} />
               </Link>
             </li>
-            {/* a full row of ad every 15 cards (three across, so rows stay whole) */}
-            {(i + 1) % 15 === 0 && i + 1 < rest.length && <li className="col-span-full"><AdSlot placement="feed" className="py-1" /></li>}
+            {/* an ad row every three rows of cards (three across, so rows stay whole) */}
+            {(i + 1) % 9 === 0 && i + 1 < rest.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card /></li>}
           </Fragment>))}
         </ul>
 

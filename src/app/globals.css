@@ -149,6 +149,8 @@ button:disabled { cursor: default; }
 
 /* AdSense: collapse a unit (and its label) when Google has no ad to show. */
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+/* a home grid row that only holds an ad (no gap left behind when Google sends none) */
+.ad-row:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 
 /* 뒤집기 오목: a captured stone hops and spins over from the old colour to the new one (rippling outward), the flip count pops up. */
 @keyframes flip-omok-turn {
