@@ -1,4 +1,5 @@
 import { KeyRound } from 'lucide-react';
+import { HiddenWordArt } from '../tiles/HiddenWordArt';
 
 const HINTS: [string, number, string][] = [['과일', 96.5, '#ff5d73'], ['여름', 88, '#a8ef70'], ['바다', 61, '#3fd0c9']];
 
@@ -28,14 +29,7 @@ export default function HiddenWordPreview() {
   );
 }
 
-/** Home-card picture (laid out in the 300px preview box like the other games). */
+/** Home-card picture: see tiles/HiddenWordArt. */
 export function HiddenWordTile() {
-  return (
-    <div aria-hidden className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[radial-gradient(ellipse_at_50%_25%,#2f5a2c,#0f1a12_72%)] px-4 shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl">
-      <div className="flex items-center gap-1.5 rounded-[10px] border border-[#ffc857]/50 bg-black/30 px-3 py-1.5">
-        <KeyRound size={13} className="text-[#ffc857]" /><span className="font-mono text-base font-black tracking-[0.3em] text-[#ffc857]">???</span>
-      </div>
-      <Gauges compact />
-    </div>
-  );
+  return <HiddenWordArt />;
 }

@@ -3,6 +3,7 @@
 import { useLocale } from 'next-intl';
 import { GR_CUPS, grTier } from '@/lib/gradation';
 import { GrCup } from './GradationParts';
+import { HtmlTile } from '../tiles/TileFrame';
 
 // The row from the show's title card: 0 · 1 · 3 · 4 · 5 · 8 · 9 (sum 30).
 const SHOW_ROW = [0, 1, 3, 4, 5, 8, 9];
@@ -23,14 +24,26 @@ export default function GradationPreview() {
   );
 }
 
-/** Home-card picture (laid out in the 300px preview box like the other games). */
+/**
+ * Home-card picture: a duel in progress. The other side's rack on top (only the cup colours show), my rack below
+ * (one cube already spent, one lifted out), and the two black end cups facing off: my 9 against their hidden cube.
+ */
 export function GradationTile() {
   return (
-    <div className="relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[radial-gradient(ellipse_at_50%_35%,#5b4690,#17121f_72%)] px-2 shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl">
-      <div className="grid w-full grid-cols-7 items-end gap-0.5 sm:gap-1">
-        {POS.map((p) => <GrCup key={p} fluid tier={grTier(p)} value={SHOW_ROW[p]} />)}
+    <HtmlTile background="radial-gradient(ellipse at 50% 45%, #5b4690, #17121f 72%)">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-[18px]">
+        <div className="grid w-full grid-cols-7 items-end gap-1 opacity-90">
+          {POS.map((p) => <GrCup key={p} fluid tier={grTier(p)} dim={p === 0} />)}
+        </div>
+        <div className="relative flex w-full items-center justify-center gap-5">
+          <span className="w-[78px]"><GrCup fluid tier={0} value={9} /></span>
+          <span className="rounded-full bg-[#b073ff] px-2 py-0.5 font-mono text-[13px] font-black tracking-wider text-white shadow-[0_0_16px_rgba(176,115,255,.7)]">VS</span>
+          <span className="w-[78px]"><GrCup fluid tier={0} value={null} /></span>
+        </div>
+        <div className="grid w-full grid-cols-7 items-end gap-1">
+          {POS.map((p) => <GrCup key={p} fluid tier={grTier(p)} value={p === GR_CUPS - 1 ? undefined : SHOW_ROW[p]} used={p === 2} dim={p === GR_CUPS - 1} />)}
+        </div>
       </div>
-      <span className="absolute left-2 top-2 rounded-full bg-[#3fd67a] px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-[#03160a] sm:left-3 sm:top-3">≤ 30</span>
-    </div>
+    </HtmlTile>
   );
 }
