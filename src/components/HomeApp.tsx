@@ -356,11 +356,13 @@ export function useHomeEvents(races: Races) {
         <span className="mt-1.5 block truncate rounded-md bg-white/10 px-1 py-[3px] text-center text-[8.5px] font-black text-[#e3d8ff]">{th('evPropCard')}</span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-[#9b7bff] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#140a33]">DAY {propDay} OPEN</span>
       </span> },
-    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle', { n: hellWeek }), sub: th('evHellSub', { n: hellWeek }), cta: th('evHellCta'), skin: skin.hell, bg: skin.hell.bg, accent: skin.hell.accent, href: '/hell' as const, hash: undefined,
-      leader: <DeadlineLeft ends={hellWeekEnds(hellWeek)} className={DEADLINE_CHIP} style={chipStyle(skin.hell.accent)} />,
+    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle', { n: hellWeek }), sub: th('evHellSub', { n: hellWeek }), subShort: th('evHellSubShort'), cta: th('evHellCta'), skin: skin.hell, bg: skin.hell.bg, accent: skin.hell.accent, href: '/hell' as const, hash: undefined,
+      leader: <DeadlineLeft short ends={hellWeekEnds(hellWeek)} className={DEADLINE_CHIP} style={chipStyle(skin.hell.accent)} />,
       side: <RacePodium rows={races.black} icon={(p) => `h${hellWeek}-${p}`} accent={skin.hell.accent} /> },
-    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), skin: skin.piece, bg: skin.piece.bg, accent: skin.piece.accent, href: '/records' as const, hash: 'competition',
-      leader: <DeadlineLeft ends={piecePeriodBounds(week).ends} className={DEADLINE_CHIP} style={chipStyle(skin.piece.accent)} />,
+    // The weeks sit in the titles (피스 경쟁전 5W, AI 헬모드 4W), the chips say only 「n일 n시간 남음」 and the phone card
+    // shows subShort (one line beside the chip): at 375px its left column is ~150px, and the longer texts were cut off.
+    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: 'PIECE RACE', title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), subShort: th('evPieceSubShort', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), skin: skin.piece, bg: skin.piece.bg, accent: skin.piece.accent, href: '/records' as const, hash: 'competition',
+      leader: <DeadlineLeft short ends={piecePeriodBounds(week).ends} className={DEADLINE_CHIP} style={chipStyle(skin.piece.accent)} />,
       side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent={skin.piece.accent} /> },
   ];
   // after hydration the list itself drops the other one (the swipe dots count what is shown)
@@ -462,7 +464,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
               <SkinDecor skin={e.skin} />
               <span className="relative flex min-w-0 flex-1 flex-col justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.16em]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
-                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b>{'leader' in e && e.leader && <span className="mt-1 flex">{e.leader}</span>}<span className={`mt-1 block break-keep text-[11px] font-bold leading-[14px] text-white/75 ${'leader' in e && e.leader ? 'truncate' : 'line-clamp-2'}`}>{e.sub}</span></span>
+                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b>{'leader' in e && e.leader && <span className="mt-1 flex">{e.leader}</span>}<span className={`mt-1 block break-keep text-[11px] font-bold leading-[14px] text-white/75 ${'leader' in e && e.leader ? 'truncate' : 'line-clamp-2'}`}>{'subShort' in e && e.subShort ? e.subShort : e.sub}</span></span>
                 <span className="w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black" style={{ background: e.accent, color: e.skin.ink }}>{e.cta}</span>
               </span>
               <span className="relative flex shrink-0 items-center">{e.side}</span>
