@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { NotebookPen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
@@ -45,7 +46,8 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.hub, path: '/devlog' }, { name: c.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-white/45">
           <Link href="/devlog" className="hover:text-white">{ui.hub}</Link><span>/</span>
           <Link href={`/devlog#${article.category}`} className="hover:text-white">{category[loc]}</Link>

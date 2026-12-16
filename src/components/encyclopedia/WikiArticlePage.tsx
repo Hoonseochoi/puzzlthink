@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Library, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
@@ -58,7 +59,8 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.hub, path: WIKI_BASE }, { name: c.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-white/45">
           <Link href="/" className="hover:text-white">PUZZLTHINK</Link><span>/</span>
           <Link href={WIKI_BASE} className="hover:text-white">{ui.hub}</Link><span>/</span>

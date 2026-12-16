@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import SlitherDiagram from '@/components/slitherlink/SlitherDiagram';
 import LogicReplayButton from '@/components/logic/LogicReplay';
@@ -48,7 +49,8 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
         faqJsonLd(c.faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: locale === 'en' ? 'Slitherlink' : '슬리더링크', path: '/slitherlink' }, { name: c.title, path: PATH }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <Link href="/slitherlink" className="text-xs font-bold text-white/45 hover:text-white">← {c.back}</Link>
         <p className="mt-6 font-mono text-[10px] font-bold tracking-[0.2em] text-[#a99bff]">{c.eyebrow}</p>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>

@@ -29,6 +29,9 @@ export const AD_SLOTS = {
   multiplex: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MULTIPLEX?.trim() || '',
   /** Display unit on list pages: the game list, ranking pages, a show's game list. */
   list: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST?.trim() || '',
+  /** Wide desktop only: a 300px-wide unit that sticks in the right margin of article and list pages (SideStickyAd).
+   *  AdSense unit pt-sticky-top. */
+  stickySide: process.env.NEXT_PUBLIC_ADSENSE_SLOT_STICKY?.trim() || '',
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;

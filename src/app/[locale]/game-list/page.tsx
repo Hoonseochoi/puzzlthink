@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SideStickyAd from '@/components/SideStickyAd';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -26,7 +27,8 @@ export default async function GameListPage({ params }: { params: Promise<{ local
         { '@type': 'ItemList', name: t('title'), numberOfItems: GAMES.length, itemListElement: GAMES.map((game, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/${locale}${game.href}`, name: tc(game.id) })) },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('title'), path: '/game-list' }]),
       ] }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="relative mx-auto max-w-3xl">
+        <SideStickyAd tone="light" />
         <h1 className="text-2xl font-black tracking-[-0.04em] sm:text-3xl">{t('title')}</h1>
         <p className="mt-1 text-xs font-bold text-black/45">{t('intro')}</p>
         {/* /game-list is the "play" page and /games the "rules" page: each links to the other. */}
