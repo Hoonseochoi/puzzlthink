@@ -84,6 +84,8 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
 
 /** Pictures drawn at a fixed 300×300 (GameArt.tsx): scaled to the stage instead of stretched. */
 const FIXED_300: ReadonlySet<GameId> = new Set<GameId>(['piggyBank', 'indianPoker', 'heavy13']);
+/** Pictures laid out in HtmlTile's fixed 300×300 box (tiles/TileFrame.tsx): shown whole at 300px, then scaled. */
+const HTML_300: ReadonlySet<GameId> = new Set<GameId>(['propositionGo', 'gradation', 'cardJanggi']);
 
 /** Width (share of the stage) for pictures taller than they are wide, so they stay inside the square stage. */
 const WIDTH: Partial<Record<GameId, string>> = { blockstack: '74%' };
@@ -96,6 +98,12 @@ export function StillArt({ id }: { id: GameId }) {
   if (FIXED_300.has(id)) return (
     <div className="flex h-full w-full items-center justify-center">
       <div className="shrink-0 scale-[.787] drop-shadow-[0_24px_40px_rgba(0,0,0,.55)] md:scale-[1.267]"><Art /></div>
+    </div>
+  );
+  // HtmlTile shrinks its 300px box to 62% from sm (.ka-html300 in globals.css undoes that) and clips it in a smaller frame.
+  if (HTML_300.has(id)) return (
+    <div className="flex h-full w-full items-center justify-center">
+      <div className="ka-html300 w-[300px] shrink-0 scale-[.787] drop-shadow-[0_24px_40px_rgba(0,0,0,.55)] md:scale-[1.267] [&>*]:!w-full"><Art /></div>
     </div>
   );
   // The home pictures size themselves for a card (w-full, then 62–66% from sm): here they fill the stage.
