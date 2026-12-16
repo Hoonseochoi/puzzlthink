@@ -2,6 +2,12 @@ import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { BinairoPreview, BlockStackPreview, ColorLinkPreview, HexSlitherPreview, HitoriPreview, KenKenPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, NurikabePreview, OneStrokePreview, StarBattlePreview } from '@/components/logic/LogicPreview';
 import Merge2048Preview from '@/components/merge2048/Merge2048Preview';
+import { JanggiTile, LaserJanggiTile, PointOmokTile, WallGoTile } from '@/components/tiles/BoardTiles';
+import { CjTile } from '@/components/cardJanggi/CjPreview';
+import { CldTile } from '@/components/colorLinkDuel/CldPreview';
+import { TsoTile } from '@/components/threeStoryOmok/TsoPreview';
+import { MineOblivionTile } from '@/components/mineOblivion/MineOblivionPreview';
+import { BlindGomokuPreview, FlipOmokPreview, FourThreePreview, MonorailPreview, MorrisPreview, RussianJanggiPreview } from './HomeArt';
 
 /**
  * Still key art for a title screen whose game has no animated one (KeyArt.tsx): the game's home-card picture,
@@ -21,6 +27,21 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
   magicswap: MagicSwapPreview,
   blockstack: BlockStackPreview,
   merge2048: Merge2048Preview,
+  // board games
+  wallgo: WallGoTile,
+  janggi: JanggiTile,
+  russianJanggi: RussianJanggiPreview,
+  laserJanggi: LaserJanggiTile,
+  cardJanggi: CjTile,
+  colorLinkDuel: CldTile,
+  pointOmok: PointOmokTile,
+  flipOmok: FlipOmokPreview,
+  blindGomoku: BlindGomokuPreview,
+  threeStoryOmok: TsoTile,
+  nineMensMorris: MorrisPreview,
+  monorail: MonorailPreview,
+  fourThree: FourThreePreview,
+  mineOblivion: MineOblivionTile,
 };
 
 /** Width (share of the stage) for pictures taller than they are wide, so they stay inside the square stage. */

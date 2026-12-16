@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { CjTutorialSteps } from '@/components/cardJanggi/CjTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import CardJanggiGame from '@/components/cardJanggi/CardJanggiGame';
@@ -21,7 +22,7 @@ export default async function CardJanggiPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'CardJanggi' });
   const faq = guideFaq('cardJanggi', locale)!; // the FAQ GameArticle shows below the board
-  const hero = (
+  const hero = hasTitleScreen('cardJanggi') ? <GameIntroHero locale={locale} id="cardJanggi" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <GameIntroHero locale={locale} id="cardJanggi" />
       <CjPreview />

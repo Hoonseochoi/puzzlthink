@@ -2146,6 +2146,7 @@
     "games": {
       "cardJanggi": {
         "tagline": "Janggi played only as your five secret movement cards allow — rat, horse, monkey, elephant, giraffe. Read your opponent's next card, then take their king or reach its square first.",
+        "hook": "Janggi where you move only in <b>your five secret cards' order</b>.",
         "players": "2 (1:1 against the AI or a friend)",
         "pace": "90 s to lay out cards · 90 s per move (miss it and your opponent moves for you)",
         "level": "One AI level: Hard · searches every order your hidden cards could be in",
@@ -2162,6 +2163,7 @@
       },
       "colorLinkDuel": {
         "tagline": "A 1:1 duel on 13 boards, from the classic 7×7 to heart, donut and four rooms: take turns placing stones of 14 colors while every same-colored pair stays joinable without crossing. When your opponent breaks it, call it impossible!",
+        "hook": "Take turns placing colours, and when the board breaks, <b>call it impossible</b>!",
         "players": "2 (AI or a friend)",
         "pace": "1 min per placement · 2 min to prove · one round",
         "level": "Hard AI (always plays its best)",
@@ -2286,6 +2288,7 @@
       },
       "mineOblivion": {
         "tagline": "The 1:1 memory-and-deduction game from match 6 of Netflix's Death Game. Each player secretly buries 15 mines; when the walk starts, even your own vanish from the board. Score the mines around each cell you step on; anyone's mine costs 5. Remember the numbers that flash and fade, dodge their mines and find the three treasures.",
+        "hook": "<b>Remember</b> the fading numbers, dodge the mines and find three treasures.",
         "players": "1:1 (vs AI) · friends or open rooms 1:1",
         "pace": "4–7 min a game · at most 70 moves in all",
         "level": "AI Normal / Hard",
@@ -2303,6 +2306,7 @@
       },
       "threeStoryOmok": {
         "tagline": "The stacking gomoku from The Bloody Game X’s day-3 death match. Place a new stone, or move one of yours onto a neighbouring cell, on top of whatever is there. Only top stones count, so one covering move both blocks and attacks. Exactly five, five on the third level, or three adjacent on top: get one first.",
+        "hook": "<b>One stacking move</b> on their stone both blocks and attacks.",
         "players": "1:1 (vs AI) · friends or open rooms 1:1",
         "pace": "5–10 min a round · best of three",
         "level": "AI Easy · Normal · Hard · Very Hard",
@@ -2419,6 +2423,7 @@
       },
       "pointOmok": {
         "tagline": "Gomoku where you buy your stones with points. Read how much the other side will bid, and decide whether to save or spend.",
+        "hook": "Gomoku where you <b>buy every stone with points</b>. Save or spend?",
         "players": "2 (1:1 against the AI or a friend)",
         "pace": "90 s to choose · 90 s to bid, each round",
         "level": "AI: Normal · Hard (one of 6 bidding styles at random)",
@@ -2435,6 +2440,7 @@
       },
       "fourThree": {
         "tagline": "A 4×4 board where pieces stack up to three high. Three players hold off the Special Guest while racing to show three in a row from above.",
+        "hook": "Stack up to three high and show <b>three in a row from above</b> first.",
         "players": "4 (you + 2 allies + Special Guest AI)",
         "pace": "4 rounds · 30–90 s turns",
         "level": "One AI level · always the best move",
@@ -2467,6 +2473,7 @@
       },
       "monorail": {
         "tagline": "Use sixteen rail tiles to build one loop leaving the two stations and returning to them.",
+        "hook": "Lay sixteen rail tiles into <b>one loop through the stations</b>.",
         "players": "2 players (AI or friend)",
         "pace": "5–15 min · 30–90s turns online",
         "level": "Medium · Hard AI",
@@ -2482,6 +2489,7 @@
       },
       "nineMensMorris": {
         "tagline": "Nine pieces each, 24 points. Line up three to take your opponent's pieces one by one.",
+        "hook": "Line up three to take <b>your opponent's pieces one by one</b>.",
         "players": "2 (1:1 with the AI or a friend)",
         "pace": "No limit vs AI · 30–90s turns with friends",
         "level": "AI levels: easy · normal · hard",
@@ -2527,6 +2535,7 @@
       },
       "laserJanggi": {
         "tagline": "Turn the mirrors, engineer the light path, and strike the enemy king first.",
+        "hook": "Turn the mirrors and <b>hit the enemy king with your laser first</b>.",
         "players": "2 players (AI or friend)",
         "pace": "Friend games: 30, 60 or 90 seconds per turn",
         "level": "Easy · Normal · Hard AI",
@@ -2542,6 +2551,7 @@
       },
       "blindGomoku": {
         "tagline": "Black and white hide behind color. Remember, deduce, and connect five first.",
+        "hook": "<b>Remember and deduce</b> the black and white behind the colours, and make five first.",
         "players": "2 (1:1 vs AI or a friend)",
         "pace": "No limit vs AI · 30–90 s turns with friends",
         "level": "AI memory: low · mid · high",
@@ -2556,6 +2566,7 @@
       },
       "wallgo": {
         "tagline": "Move your characters, build walls, and claim more territory than anyone else.",
+        "hook": "Move two squares, build one wall, and claim <b>the most territory</b>.",
         "players": "2–3 (3-player · 1:1)",
         "pace": "90 s per turn",
         "level": "AI: easy · normal · hard",
@@ -2601,6 +2612,7 @@
       },
       "janggi": {
         "tagline": "Capture the king or march into the enemy camp. A sharp duel on 12 squares.",
+        "hook": "On 12 squares, <b>capture the king or march into its camp</b>.",
         "players": "2",
         "pace": "Friend rooms: 90, 60 or 30 s per turn",
         "level": "AI: easy · normal · hard",
@@ -2616,6 +2628,7 @@
       },
       "russianJanggi": {
         "tagline": "Tic-tac-toe where big pieces swallow small ones. 10 seconds per move.",
+        "hook": "Swallow small pieces with big ones and make <b>a line first</b>.",
         "players": "2",
         "pace": "10 s per turn · no-limit option vs AI",
         "level": "AI: easy · normal · hard",
@@ -2950,6 +2963,7 @@
       },
       "flipOmok": {
         "tagline": "Omok meets Othello, a PUZZLTHINK ORIGINAL. Spend your only 3 flips at the moments that matter, and be first to make exactly five.",
+        "hook": "Use your only <b>three flips</b> well and make exactly five first.",
         "players": "2 (vs AI or a friend, 1:1)",
         "pace": "No clock vs AI · 15–60s turns with friends",
         "level": "AI: Medium · Hard",

@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { CldTutorialSteps } from '@/components/colorLinkDuel/CldTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import CldGame from '@/components/colorLinkDuel/CldGame';
@@ -35,11 +36,12 @@ export default async function ColorLinkDuelPage({ params }: { params: Promise<{ 
   const korean = locale !== 'en';
   const m = meta(korean);
   const faq = guideFaq('colorLinkDuel', locale)!; // the FAQ GameArticle shows below the board
-  const hero = (
+  const sibling = <SiblingGameLink href="/color-link" accent="#21c2b5" name={korean ? '컬러 잇기' : 'Color Link'} note={korean ? '혼자 푸는 같은 색 잇기 퍼즐(넘버링크)' : 'the solo connect-the-pairs puzzle (Numberlink)'} />;
+  const hero = hasTitleScreen('colorLinkDuel') ? <GameIntroHero locale={locale} id="colorLinkDuel" extra={<div className="mt-3">{sibling}</div>} /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <div>
         <GameIntroHero locale={locale} id="colorLinkDuel" />
-        <div className="mt-3"><SiblingGameLink href="/color-link" accent="#21c2b5" name={korean ? '컬러 잇기' : 'Color Link'} note={korean ? '혼자 푸는 같은 색 잇기 퍼즐(넘버링크)' : 'the solo connect-the-pairs puzzle (Numberlink)'} /></div>
+        <div className="mt-3">{sibling}</div>
       </div>
       <div className="mx-auto w-[230px] rounded-[20px] border border-white/10 bg-[radial-gradient(ellipse_at_50%_30%,rgba(124,108,255,.35),rgba(18,18,23,.95)_70%)] p-4 md:w-full"><CldPreview /></div>
     </div>
