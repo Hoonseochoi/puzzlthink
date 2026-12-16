@@ -16,9 +16,9 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * One responsive AdSense display unit.
  * - `tone` matches the surrounding surface (dark game panels vs. the light site pages).
  * - `compact` caps the height for small spaces such as result panels.
- * Requested from Google only when it comes within about a screen of the viewport (lazy).
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
- * and collapses itself if Google returns no ad.
+ * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
+ * of the viewport (lazy).
  */
 export default function AdSlot({ placement, tone = 'light', compact = false, card = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
