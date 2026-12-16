@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import AdSlot from '@/components/AdSlot';
 import FullGuideLink from '@/components/guide/FullGuideLink';
 import { guidePathForNamespace } from '@/content/guides';
+import type { GameId } from '@/lib/gameCatalog';
+import { hasTitleScreen } from '@/lib/gameTheme';
 
 type Item = { title: string; body: string; tag?: string };
 type Faq = { q: string; a: string };
@@ -13,7 +15,11 @@ type Faq = { q: string; a: string };
  * `figure` goes between the rules and the special cases (a picture of the pieces, for example).
  * Colors follow the page's --accent (set by GameGate).
  */
-export default async function TextGuide({ locale, namespace, figure }: { locale: string; namespace: string; figure?: ReactNode }) {
+export default async function TextGuide({ locale, namespace, figure, game }: {
+  locale: string; namespace: string; figure?: ReactNode;
+  /** The page's game: when it opens on a title screen (src/lib/gameTheme.ts), that carries the h1 and the title here is an h2. */
+  game?: GameId;
+}) {
   const t = await getTranslations({ locale, namespace });
   const rules = t.raw('rules') as string[];
   const special = t.raw('special') as Item[];
@@ -21,12 +27,13 @@ export default async function TextGuide({ locale, namespace, figure }: { locale:
   const faq = t.raw('faq') as Faq[];
   const card = 'rounded-[16px] border border-white/10 bg-white/[0.03] p-4';
   const fullGuide = guidePathForNamespace(namespace); // a dedicated /<game>/guide page, when one is written
+  const Title = game && hasTitleScreen(game) ? 'h2' : 'h1';
 
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
       <article className="mx-auto max-w-4xl">
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{t('eyebrow')}</span>
-        <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">{t('title')}</h1>
+        <Title className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">{t('title')}</Title>
         <p className="mt-5 max-w-3xl text-sm leading-7 text-white/55">{t('intro')}</p>
         {fullGuide && <FullGuideLink locale={locale} path={fullGuide} />}
 

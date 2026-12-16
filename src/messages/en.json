@@ -2177,6 +2177,7 @@
       },
       "hiddenWord": {
         "tagline": "Find the opponent's word from similarity numbers alone, and guard yours while still giving a 95% hint. Played with Korean words.",
+        "hook": "Find <b>your rival's word</b> from similarity scores, and keep yours hidden.",
         "players": "1 (vs the AI MORA) or a friend 1:1",
         "pace": "2 rounds · 5–8 min a match",
         "level": "One AI that reasons from meaning",
@@ -2873,6 +2874,7 @@
       },
       "slitherlink": {
         "tagline": "A logic puzzle: join the dots into one unbroken loop that runs along exactly as many sides as each number says.",
+        "hook": "Run a line round the numbers and close <b>one unbroken loop</b>.",
         "players": "1 player, or 2–4 friends",
         "pace": "5–40 minutes a board",
         "level": "9×9 · 10×10 · 11×11 dot boards (random)",
@@ -2889,6 +2891,7 @@
       },
       "wallgo2": {
         "tagline": "The game from The Devil's Plan 3 prison match, episode 10! Build walls with square and round pieces and claim the most ground.",
+        "hook": "Move your pieces and <b>build walls</b> to hold the most ground.",
         "players": "2–3 (3-player · 1:1)",
         "pace": "90 s per turn",
         "level": "AI easy · normal · hard",
@@ -2982,6 +2985,7 @@
       },
       "fogSlither": {
         "tagline": "A slitherlink with most of its numbers hidden in fog. Settle a line or an ✕ and the cells it touches come out of the fog; get it wrong and a lamp goes out. Solve maps nobody has solved to claim them, solve other players' maps faster to steal them, and rank by how many maps you hold.",
+        "hook": "Light the fog <b>one lamp at a time</b> and close the loop. Claim maps, steal maps.",
         "players": "1 player",
         "pace": "One map 8×8 · 5–15 min",
         "level": "Medium (practice from starter to hard)",
@@ -3062,6 +3066,15 @@
     "shDuel": "1:1 · hard AI (take every chip)",
     "shRoom": "Create a room (1:1 to 5 · AI on/off)",
     "moreGames": "More games to play",
+    "heroPlaySolo": "Play now",
+    "heroPlayAi": "Play the AI now",
+    "heroModes": "Pick a mode",
+    "heroGuide": "Guide",
+    "heroFriends": "With friends",
+    "heroOpenRooms": "{n} open rooms",
+    "moreSame": "More {genre}",
+    "morePopular": "Popular now",
+    "moreAll": "All {n} games",
     "hsRoom": "Create a room (1:1 to 5 · AI on/off)",
     "short_hsRoom": "2–5",
     "taStandard": "6 players · Standard 5:00 × 13 (AI Hard)",

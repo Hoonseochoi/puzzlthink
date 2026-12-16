@@ -7,6 +7,7 @@ import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import FogSlitherGame from '@/components/fogSlither/FogSlitherGame';
 import { FogTutorialSteps } from '@/components/fogSlither/FogTutorial';
 import { FOG_ACCENT, FOG_INK, FogTile, Keeper } from '@/components/fogSlither/FogParts';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -41,7 +42,8 @@ export default async function FogSlitherPage({ params }: { params: Promise<{ loc
   const tg = await getTranslations({ locale, namespace: 'Games' });
   const faq = guideFaq('fogSlither', locale);
   const name = tc('fogSlither');
-  const hero = (
+  // On its title screen the key art is the fog lifting off a board (src/components/titleScreen/KeyArt.tsx).
+  const hero = hasTitleScreen('fogSlither') ? <GameIntroHero locale={locale} id="fogSlither" /> : (
     <div className="grid items-center gap-10 md:grid-cols-[1fr_300px]">
       <GameIntroHero locale={locale} id="fogSlither" />
       <HeroArt />

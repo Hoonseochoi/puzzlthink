@@ -4,6 +4,7 @@ import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import { guideByGame, guideLocale, guidePath } from '@/content/guides';
 import type { GameId } from '@/lib/gameCatalog';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import { Section, card, prose, rich } from './GuideBlocks';
 
 const UI = {
@@ -31,12 +32,13 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   const shown = flagged.length ? flagged : c.sections.slice(0, 3);
   const rest = c.sections.filter((s) => !shown.includes(s));
   const adAfter = Math.max(0, Math.ceil(shown.length / 2) - 1); // the ad goes after the middle section
+  const Title = hasTitleScreen(game) ? 'h2' : 'h1'; // a title screen's game name is the page's h1
 
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
       <article className="mx-auto max-w-3xl">
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{ui.eyebrow}</span>
-        <h1 className="mt-3 break-keep text-3xl font-black tracking-[-0.04em] sm:text-4xl">{c.gamePageTitle ?? c.title}</h1>
+        <Title className="mt-3 break-keep text-3xl font-black tracking-[-0.04em] sm:text-4xl">{c.gamePageTitle ?? c.title}</Title>
         {/* Only the first intro paragraph: the rest introduces the long page. */}
         <p className={`mt-5 ${prose} text-white/60`}>{rich(c.intro[0])}</p>
         <Link href={path} className="mt-6 inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-4 py-2 text-sm font-black text-(--accent) transition hover:bg-(--accent)/25"><BookOpen size={15} />{ui.open} →</Link>

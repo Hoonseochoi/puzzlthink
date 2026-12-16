@@ -1,0 +1,124 @@
+import type { ReactNode } from 'react';
+import { getTranslations } from 'next-intl/server';
+import { Gauge, Timer, Users, type LucideIcon } from 'lucide-react';
+import { isOriginal, type GameId } from '@/lib/gameCatalog';
+import { GENRE, GENRE_LABEL } from '@/lib/gameGenre';
+import { gameTheme } from '@/lib/gameTheme';
+import { hasGameUpdates } from '@/lib/gameUpdates';
+import { hasRankCard } from '@/lib/rankings';
+import { anyGuidePath } from '@/content/guides';
+import type { ReplayGame } from '@/lib/logicReplay';
+import LogicReplayButton from '@/components/logic/LogicReplay';
+import GameRankCard from '@/components/GameRankCard';
+import AdSlot from '@/components/AdSlot';
+import BlockStackModeIntro from '@/components/logic/BlockStackModeIntro';
+import PropRankCard from '@/components/propositionGo/PropRankCard';
+import { GameUpdatesSection } from '@/components/GameUpdates';
+import { OriginalMark } from '@/components/propositionGo/PropParts';
+import KeyArtStage from './KeyArtStage';
+import TitleActions from './TitleActions';
+import { KeyArt } from './KeyArt';
+
+const LOGO: Record<'glow' | 'lamp' | 'steel', string> = {
+  glow: 'text-white [text-shadow:0_0_34px_color-mix(in_srgb,var(--accent)_60%,transparent)]',
+  lamp: 'text-[#fff1c9] [text-shadow:0_0_26px_rgba(255,181,71,.6),0_0_2px_rgba(255,241,201,.6)]',
+  steel: 'bg-[linear-gradient(180deg,#fff_0%,#e6e8ee_45%,#8a909e_100%)] bg-clip-text text-transparent drop-shadow-[0_2px_14px_color-mix(in_srgb,var(--accent)_35%,transparent)]',
+};
+
+/**
+ * A game page's first screen as the game's own title screen (src/lib/gameTheme.ts switches it on per game):
+ * key art from its board, the name as the page's H1, a one-line hook, one big start button with the modes as chips,
+ * two smaller ways in, and the key facts. Below, apart from every button: the intro ad, the ranking, the intro
+ * paragraph, update notes and the rules, all in the server HTML for search engines.
+ */
+export default async function TitleScreen({ locale, id, tone = 'dark', art, extra, replay }: {
+  locale: string; id: GameId; tone?: 'dark' | 'light';
+  /** Key art when the game has none in KeyArt (a still picture, e.g. its home-card art). */
+  art?: ReactNode;
+  /** Links under the intro paragraph (sister games, for example). */
+  extra?: ReactNode;
+  replay?: ReplayGame;
+}) {
+  const t = await getTranslations({ locale, namespace: 'Games' });
+  const tc = await getTranslations({ locale, namespace: 'Common' });
+  const tEn = locale === 'en' ? null : await getTranslations({ locale: 'en', namespace: 'Common' });
+  const key = `games.${id}` as const;
+  const rules = t.raw(`${key}.rules`) as string[];
+  const dark = tone === 'dark';
+  const theme = gameTheme(id);
+  const guide = anyGuidePath(id);
+  const en = locale === 'en';
+  const card = dark ? 'border-white/10 bg-white/[0.035]' : 'border-black/[0.07] bg-white/60';
+  const line = dark ? 'divide-white/10' : 'divide-black/[0.07]';
+  const facts: [LucideIcon, string, string][] = [
+    [Users, t('players'), t(`${key}.players`)],
+    [Timer, t('pace'), t(`${key}.pace`)],
+    [Gauge, t('level'), t(`${key}.level`)],
+  ];
+  const chip = 'inline-flex h-[22px] items-center rounded-full border px-2.5 text-[11px] font-black tracking-[0.02em]';
+
+  return (
+    <div className="@container">
+      <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-center md:gap-10">
+        {/* The stage: the board playing a short scene. Full width on a phone, the right half from md. */}
+        <div className="relative -mx-4 -mt-[66px] grid h-[366px] place-items-center overflow-hidden pt-[54px] sm:-mx-5 md:order-2 md:mx-0 md:mt-0 md:h-[460px] md:pt-0 md:rounded-[32px] md:border md:border-white/10 md:shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)]"
+          style={{ background: theme.stage ?? (dark ? 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 30%, #0b0b0e) 0%, color-mix(in srgb, var(--accent) 10%, #0b0b0e) 55%, transparent 100%)' : 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 22%, #fff) 0%, transparent 100%)') }}>
+          <KeyArtStage loop={art ? undefined : theme.loop} className="h-[236px] w-[236px] md:h-[380px] md:w-[380px]">
+            {art ?? <KeyArt id={id} />}
+          </KeyArtStage>
+          {replay && <div className="absolute right-4 top-[14px] z-10 md:right-5 md:top-5"><LogicReplayButton game={replay} variant="chip" /></div>}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-(--title-bg) md:hidden" />
+        </div>
+
+        <div className="relative mt-1 text-center md:mt-0 md:text-left">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 md:justify-start">
+            {isOriginal(id) ? <OriginalMark size="sm" /> : <span className={`${chip} border-(--accent)/45 bg-(--accent)/15 text-(--accent)`}>{GENRE_LABEL[GENRE[id]][en ? 'en' : 'ko']}</span>}
+            {t.has(`${key}.series`) && <span className={`${chip} ${dark ? 'border-white/12 bg-white/5 text-white/60' : 'border-black/10 bg-white/70 text-black/55'}`}>{t(`${key}.series`)}</span>}
+          </div>
+          <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}</h1>
+          {tEn && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
+          {t.has(`${key}.hook`) && <p className={`mx-auto mt-2.5 max-w-[340px] break-keep text-[15px] leading-[1.55] md:mx-0 md:max-w-[460px] md:text-[17px] ${dark ? 'text-white/65 [&_b]:text-white' : 'text-black/60 [&_b]:text-black'}`}>{t.rich(`${key}.hook`, { b: (s) => <b className="font-extrabold">{s}</b> })}</p>}
+          <TitleActions guide={guide} dark={dark} />
+          {/* Key facts: one row of three, the line between the buttons above and the ad below. */}
+          <dl className={`mt-4 grid grid-cols-3 divide-x border-t pt-3 md:max-w-[460px] ${line} ${dark ? 'border-white/10' : 'border-black/10'}`}>
+            {facts.map(([Icon, label, value]) => (
+              <div key={label} className="min-w-0 px-1.5 first:pl-0 last:pr-0 md:px-3 md:first:pl-0">
+                <dt className={`flex items-center justify-center gap-1 text-[10.5px] font-black tracking-[0.04em] md:justify-start ${dark ? 'text-white/45' : 'text-black/45'}`}><Icon size={13} className="shrink-0 text-(--accent)" />{label}</dt>
+                <dd className="mt-0.5 break-keep text-[12.5px] font-extrabold leading-[1.35]">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      {/* The intro ad: its own zone under a rule, well away from the start buttons, with the space held before it fills. */}
+      <div className={`mt-7 border-t pt-4 ${dark ? 'border-white/10' : 'border-black/10'}`}>
+        <AdSlot placement="intro" tone={tone} card="h-[250px]" />
+      </div>
+
+      {/* Who is on top, then what the game is (블록쌓기: its 기본 / 유리 블록 switch carries both). */}
+      {id === 'blockstack' ? <div className="mt-5"><BlockStackModeIntro /></div> : <>
+        {hasRankCard(id) && <div className="mt-5"><GameRankCard game={id} tone={tone} /></div>}
+        {id === 'propositionGo' && <div className="mt-5"><PropRankCard /></div>}
+        <p className={`mt-5 max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(`${key}.tagline`)}</p>
+      </>}
+      {extra && <div className="mt-3">{extra}</div>}
+
+      {hasGameUpdates(id) && <div className="mt-4"><GameUpdatesSection game={id} tone={tone} /></div>}
+
+      <div className={`mt-3 rounded-2xl border p-4 backdrop-blur sm:p-5 ${card}`}>
+        <h2 className="flex items-center gap-2 text-[15px] font-black"><span className="h-3.5 w-1 rounded-full bg-(--accent)" />{t('rules')}</h2>
+        <ol className={`mt-2 divide-y ${line}`}>
+          {rules.map((rule, i) => (
+            <li key={rule} className={`flex gap-3 py-3 text-[14px] leading-[1.7] ${dark ? 'text-white/80' : 'text-black/75'}`}>
+              <span className="mt-[3px] flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-[7px] bg-(--accent)/15 font-mono text-[11px] font-black text-(--accent)">{i + 1}</span>
+              <span className="break-keep">{rule}</span>
+            </li>
+          ))}
+        </ol>
+        <p className={`border-t pt-3 text-xs leading-6 ${dark ? 'border-white/10 text-white/50' : 'border-black/10 text-black/50'}`}><b className="font-black">{t('origin')}</b> · {t(`${key}.origin`)}</p>
+        <p className={`mt-1 text-[10px] leading-5 ${dark ? 'text-white/30' : 'text-black/35'}`}>{tc('unofficialNotice')}</p>
+      </div>
+    </div>
+  );
+}

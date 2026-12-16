@@ -10,6 +10,7 @@ import HiddenWordPreview from '@/components/hiddenWord/HiddenWordPreview';
 import { HiddenWordCrossLink } from '@/components/hiddenWord/HiddenWordPlusArt';
 import SiblingGameLink from '@/components/SiblingGameLink';
 import { HW_ACCENT, HW_INK } from '@/components/hiddenWord/copy';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -34,12 +35,16 @@ export default async function HiddenWordPage({ params }: { params: Promise<{ loc
   const g = await getTranslations({ locale, namespace: 'HiddenWordGuide' });
   const faq = guideFaq('hiddenWord', locale)!; // the FAQ GameArticle shows below the board
   const korean = locale !== 'en';
-  const hero = (
+  const siblings = <>
+    <HiddenWordCrossLink to="plus" en={!korean} />
+    <div className="mt-2"><SiblingGameLink href="/hidden-word-liar" accent="#a98bff" name={korean ? '히든 워드: 라이어' : 'Hidden Word: Liar'} note={korean ? '4~10명이 하는 라이어 게임' : 'the liar game for 4–10 players'} /></div>
+  </>;
+  // On its title screen the key art is a round of guesses (src/components/titleScreen/KeyArt.tsx); the sister games sit under the intro.
+  const hero = hasTitleScreen('hiddenWord') ? <GameIntroHero locale={locale} id="hiddenWord" extra={siblings} /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <div>
         <GameIntroHero locale={locale} id="hiddenWord" />
-        <div className="mt-3"><HiddenWordCrossLink to="plus" en={!korean} /></div>
-        <div className="mt-2"><SiblingGameLink href="/hidden-word-liar" accent="#a98bff" name={korean ? '히든 워드: 라이어' : 'Hidden Word: Liar'} note={korean ? '4~10명이 하는 라이어 게임' : 'the liar game for 4–10 players'} /></div>
+        <div className="mt-3">{siblings}</div>
       </div>
       <HiddenWordPreview />
     </div>

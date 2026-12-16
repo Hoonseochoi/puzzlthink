@@ -1,0 +1,30 @@
+import type { GameId } from './gameCatalog';
+
+/**
+ * Title screen: a game page opens like the game's own title screen (key art from its board, the name as the page's
+ * H1, one big start button and mode chips) instead of the plain intro (src/components/GameIntroHero.tsx).
+ * The switch is per game: take a game out of TITLE_SCREEN to put its page back as it was.
+ */
+export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>(['slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord']);
+export const hasTitleScreen = (id: GameId) => TITLE_SCREEN.has(id);
+
+/** Per-game look of the title screen. Everything is optional: the page's --accent colours the rest. */
+export type GameTheme = {
+  /** Page background behind the title screen (the plain game page is #0b0b0e). */
+  bg?: string;
+  /** Background of the key-art stage. */
+  stage?: string;
+  /** How the big name is drawn: a soft glow in the accent (default), lamplight, or brushed steel. */
+  logo?: 'glow' | 'lamp' | 'steel';
+  /** Loop length of the animated key art in seconds (the art restarts each loop while it is on screen). */
+  loop?: number;
+};
+
+export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
+  slitherlink: { bg: '#0c0a1d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #2a2160 0%, #151033 55%, transparent 100%)', loop: 10 },
+  fogSlither: { bg: '#0b121d', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a3b52 0%, #16202e 55%, transparent 100%)', logo: 'lamp', loop: 11 },
+  wallgo2: { bg: '#120b0d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #3a1c22 0%, #1e1013 55%, transparent 100%)', logo: 'steel', loop: 8 },
+  hiddenWord: { bg: '#0a120b', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #1f3a1c 0%, #101d10 55%, transparent 100%)', loop: 9 },
+};
+
+export const gameTheme = (id: GameId): GameTheme => GAME_THEME[id] ?? {};

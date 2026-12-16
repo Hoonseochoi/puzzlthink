@@ -14,16 +14,23 @@ import { hasRankCard } from '@/lib/rankings';
 import { anyGuidePath } from '@/content/guides';
 import { isOriginal } from '@/lib/gameCatalog';
 import { OriginalMark } from '@/components/propositionGo/PropParts';
+import type { ReactNode } from 'react';
+import { hasTitleScreen } from '@/lib/gameTheme';
+import TitleScreen from '@/components/titleScreen/TitleScreen';
 
 /** Games with a solve replay: a "플레이 영상으로 배우기" button sits beside the guide button. */
 const REPLAY: Partial<Record<GameId, ReplayGame>> = { magicswap: 'magicswap', blockstack: 'blockstack', slitherlink: 'slitherlink', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram' };
 
 /** Top of a game's entry screen: name, tagline, ranking, key facts and update notes, then the core rules. */
-export default async function GameIntroHero({ locale, id, tone = 'dark', Title = 'h2' }: {
+export default async function GameIntroHero({ locale, id, tone = 'dark', Title = 'h2', art, extra }: {
   locale: string; id: GameId; tone?: 'dark' | 'light';
   /** 'h1' on a page with no guide below the board (the guide normally carries the page's h1). */
   Title?: 'h1' | 'h2';
+  /** Title screen only (src/lib/gameTheme.ts): a still key art for a game with no animated one, and links under the intro. */
+  art?: ReactNode; extra?: ReactNode;
 }) {
+  // A game with a title screen opens on it instead (its name is then the page's h1, the guide's title an h2).
+  if (hasTitleScreen(id)) return <TitleScreen locale={locale} id={id} tone={tone} art={art} extra={extra} replay={REPLAY[id]} />;
   const t = await getTranslations({ locale, namespace: 'Games' });
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const key = `games.${id}` as const;

@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
       {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '안개가 걷히는 첫 화면', desc: '들어오면 안개 낀 판에 등불이 켜지는 장면부터 보여요. 큰 「바로 플레이」 버튼과 모드 칩으로 바로 시작하고, 규칙·공략은 그 아래에 그대로 있어요.' },
+        en: { title: 'A new title screen', desc: 'The page now opens on a foggy board lighting up, with one big Play button and the modes as chips. The rules and guide are still right below.' },
+      },
+      {
         date: '12/21', icon: MapIcon,
         ko: { title: '슬리더링크 대항전이 안개 판으로 열려요', desc: '12/21 시즌부터 슬리더링크 대항전의 모든 칸이 안개 슬리더 판이에요. 지도·칸 차지·뺏기 규칙은 그대로이고, 기록은 시간 + 실수 1번당 30초예요.' },
         en: { title: 'The Slitherlink Region Clash goes foggy', desc: 'From the 12/21 season every Region Clash cell is a Fog Slither board. The map, taking and stealing cells stay the same; the record is time + 30 s per miss.' },
@@ -695,6 +700,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드', en: 'Hidden Word' },
     items: [
       {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '히든 워드만의 첫 화면', desc: '들어오면 유사도 막대가 차오르는 장면과 큰 「AI와 바로 대전」 버튼이 먼저 보여요. 친구와 하기·공략도 바로 아래, 규칙은 그대로 아래에 있어요.' },
+        en: { title: 'A new title screen', desc: 'The page now opens on a round of guesses filling up, with one big button to play the AI. Friends and the guide sit right under it; the rules are still below.' },
+      },
+      {
         date: '11/28', icon: Coins,
         ko: { title: '12/2부터 남은 피스는 현자의 징표가 돼요', desc: '12/2(수) 3W가 시작될 때 1W·2W에 남은 피스를 현자의 징표로 한꺼번에 교환해 드리고, 그 뒤로도 매주 수요일 남은 피스가 징표로 바뀌어 계속 남아요. 힌트·아이템에는 징표가 먼저 쓰이고, 다 쓰면 이번 주 피스를 써요.' },
         en: { title: "From 12/2, leftover pieces become Sage's Tokens", desc: "When week 3 starts on Wed 12/2, your leftover week 1 and week 2 pieces are exchanged for Sage's Tokens together, and every Wednesday after that the past week's leftover pieces become tokens that stay for good. Hints and items use tokens first, then this week's pieces." },
@@ -904,6 +914,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '슬리더링크만의 첫 화면', desc: '들어오면 고리가 저절로 그려지는 판과 큰 「바로 플레이」 버튼이 먼저 보여요. 새로운 챌린지·지역대항전·연습은 버튼 아래 칩으로 골라요.' },
+        en: { title: 'A new title screen', desc: 'The page now opens on a board drawing its own loop, with one big Play button. Pick New challenge, Region Clash or Practice from the chips under it.' },
+      },
       {
         date: '12/21', icon: MapIcon,
         ko: { title: '대항전이 이번 시즌부터 안개 판이에요', desc: '12/21 시즌부터 대항전 칸마다 숫자 대부분이 안개에 가려진 안개 슬리더 판을 풀어요. 확정한 수는 바로 확인되고, 틀리면 등불이 꺼지고 기록에 30초가 더해져요. 지도·칸 차지·뺏기·뱃지 규칙은 그대로예요.' },
@@ -1299,6 +1314,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wallgo II' },
     items: [
+      {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '벽바둑 II만의 첫 화면', desc: '들어오면 말이 움직이고 벽이 세워지는 판과 큰 「AI와 바로 대전」 버튼이 먼저 보여요. 3인전·1:1은 버튼 아래 칩으로 골라요.' },
+        en: { title: 'A new title screen', desc: 'The page now opens on a board where a piece moves and walls go up, with one big button to play the AI. Pick three-player or 1:1 from the chips under it.' },
+      },
       {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },

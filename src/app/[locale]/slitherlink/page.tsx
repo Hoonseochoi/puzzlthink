@@ -25,7 +25,7 @@ export default async function SlitherlinkPage({ params }: { params: Promise<{ lo
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('title'), path: '/slitherlink' }]),
     ] }} />
-    <GameGate game="slitherlink" accent="#8f7cff" ink="#ffffff" hero={<GameIntroHero locale={locale} id="slitherlink" />} guide={<TextGuide locale={locale} namespace="SlitherlinkGuide" />}>
+    <GameGate game="slitherlink" accent="#8f7cff" ink="#ffffff" hero={<GameIntroHero locale={locale} id="slitherlink" />} guide={<TextGuide locale={locale} namespace="SlitherlinkGuide" game="slitherlink" />}>
       <SlitherGame />
     </GameGate>
   </>;

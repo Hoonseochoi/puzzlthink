@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
-import { BookOpen, Bot, ChevronUp, DoorOpen, House, KeyRound, Link2, Loader2, Play, RefreshCw, UserRound, UsersRound } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { BookOpen, Bot, ChevronRight, ChevronUp, DoorOpen, Flame, House, KeyRound, LayoutGrid, Link2, Loader2, Play, RefreshCw, Shapes, UserRound, UsersRound } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
-import { GAMES, type GameId } from '@/lib/gameCatalog';
+import { GAMES, isOriginal, type GameId } from '@/lib/gameCatalog';
 import { isRoomCode } from '@/lib/room';
 import { type OpenRoomRow, isAppOnlyOpen, listOpenRooms, saveTitle } from '@/lib/openRooms';
 import { joinAiLobby } from '@/lib/aiLobby';
@@ -20,6 +20,9 @@ import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 import AdSlot from './AdSlot';
+import { hasTitleScreen, gameTheme } from '@/lib/gameTheme';
+import { GENRE, GENRE_LABEL, moreGames } from '@/lib/gameGenre';
+import { TitleGateContext, type TitleGate } from './titleScreen/TitleActions';
 
 const PLAY_HASH = '#play';
 const noStart = (): ReturnType<StartHook> | null => null; // games without a mode switch on the entry screen
@@ -177,6 +180,28 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
     return () => { document.removeEventListener('pointerdown', onDown); document.removeEventListener('keydown', onKey); };
   }, [menuOpen]);
 
+  // Title screen (src/lib/gameTheme.ts): its big start button and chips replace the solo/AI card, and the bottom bar
+  // stays out of the way while that button is on screen.
+  const title = hasTitleScreen(game) && !lock;
+  const [ctaShown, setCtaShown] = useState(title);
+  const ctaObserver = useRef<IntersectionObserver | null>(null);
+  const watchCta = useCallback((el: HTMLElement | null) => {
+    ctaObserver.current?.disconnect();
+    if (!el || typeof IntersectionObserver === 'undefined') { setCtaShown(false); return; }
+    ctaObserver.current = new IntersectionObserver(([e]) => setCtaShown(e.isIntersecting));
+    ctaObserver.current.observe(el);
+  }, []);
+  const titleGate = useMemo<TitleGate>(() => ({
+    solo: !!modes.solo,
+    options: ai.map((option) => ({ label: t(option.label), query: option.query })),
+    start: (query?: string) => start(query),
+    friends: modes.rooms.length > 0,
+    openRooms: modes.useRoom ? openRooms?.length ?? null : null,
+    tutorial: !!tutorial,
+    watchCta,
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- start() reads only refs and the URL
+  }), [ai, modes, openRooms, tutorial, watchCta, t]);
+
   if (started && !lock) {
     if (!openRoom) return <GameExitContext.Provider value={exit}>{children}</GameExitContext.Provider>;
     return <GameExitContext.Provider value={exit}><div style={accentVars(accent, ink)}><div className="lg:pl-[272px]"><OpenPracticeShell game={game}>{children}</OpenPracticeShell></div><OpenRoomPanel game={game} code={openRoom.code} variant={openRoom.variant} /></div></GameExitContext.Provider>;
@@ -190,13 +215,15 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const hasRooms = modes.rooms.length > 0;
 
   return (
-    <div className={`relative min-h-screen pb-24 ${dark ? 'bg-[#0b0b0e] text-[#e6e9f0]' : 'bg-[#f3f0e8] text-[#17201e]'}`} style={accentVars(accent, ink)}>
+    <div className={`relative min-h-screen pb-24 ${dark ? 'bg-[#0b0b0e] text-[#e6e9f0]' : 'bg-[#f3f0e8] text-[#17201e]'}`}
+      style={{ ...accentVars(accent, ink), ...(title ? { '--title-bg': gameTheme(game).bg ?? (dark ? '#0b0b0e' : '#f3f0e8'), background: `linear-gradient(180deg, var(--title-bg) 0, ${dark ? '#0b0b0e' : '#f3f0e8'} 1200px)` } : {}) } as React.CSSProperties}>
+      <TitleGateContext.Provider value={title ? titleGate : null}>
       {/* A soft wash of the game's colour behind the title. */}
       <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent_70%)] ${dark ? '' : 'opacity-60'}`} />
       <section className="relative px-4 pb-10 pt-4 sm:px-5 sm:pt-6">
         <div className="mx-auto max-w-4xl">
           {/* Shared game links land here with the site header hidden: one tap back to every other game. */}
-          <Link href="/" aria-label={tc('home')} title={tc('home')} className={`mb-6 inline-flex items-center gap-2 rounded-full border py-1.5 pl-2 pr-3.5 text-xs font-black tracking-[-0.02em] transition sm:mb-8 ${dark ? 'border-white/12 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white' : 'border-black/10 bg-white/70 text-black/75 hover:bg-white hover:text-black'}`}>
+          <Link href="/" aria-label={tc('home')} title={tc('home')} className={`${title ? 'relative z-10 mb-3' : 'mb-6'} inline-flex items-center gap-2 rounded-full border py-1.5 pl-2 pr-3.5 text-xs font-black tracking-[-0.02em] transition sm:mb-8 ${dark ? 'border-white/12 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white' : 'border-black/10 bg-white/70 text-black/75 hover:bg-white hover:text-black'}`}>
             <span className={`grid h-6 w-6 place-items-center rounded-full ${dark ? 'bg-white/10' : 'bg-black/[0.06]'}`}><House size={13} /></span>
             PUZZLTHINK
           </Link>
@@ -206,8 +233,8 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
 
           {/* How to start: AI (or solo) and, for multiplayer games, friends by link or 4-digit code. */}
           {lock ? <div id="play-modes" className="mt-6 scroll-mt-20">{lock.card}</div> : <>
-          <div id="play-modes" className={`mt-6 grid scroll-mt-20 gap-3 ${hasRooms ? 'md:grid-cols-2' : ''}`}>
-            <section className={card}>
+          <div id="play-modes" className={`mt-6 grid scroll-mt-20 gap-3 ${hasRooms && !title ? 'md:grid-cols-2' : ''} ${title && !hasRooms ? 'hidden' : ''}`}>
+            {!title && <section className={card}>
               <h3 className="flex items-center gap-2 text-base font-black">{modes.solo ? <UserRound size={17} className="text-(--accent)" /> : <Bot size={17} className="text-(--accent)" />}{t(modes.solo ? 'soloTitle' : 'aiTitle')}</h3>
               <p className={`mt-1 text-xs leading-5 ${muted}`}>{t(modes.solo ? 'soloDesc' : 'aiDesc')}</p>
               <div className="mt-4 flex flex-col gap-2">
@@ -217,10 +244,10 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
                   </button>
                 ))}
               </div>
-            </section>
+            </section>}
 
             {hasRooms && (
-              <section className={card}>
+              <section id="friends" className={`${card} scroll-mt-20`}>
                 <h3 className="flex items-center gap-2 text-base font-black"><UsersRound size={17} className="text-(--accent)" />{t('friendTitle')}</h3>
                 <p className={`mt-1 text-xs leading-5 ${muted}`}>{t('friendDesc')}</p>
                 <div className="mt-4 flex flex-col gap-2">
@@ -249,7 +276,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
 
           {/* Open rooms: anyone can join; play solo while it fills, the host starts whenever ready. */}
           {modes.useRoom && (
-            <section className={`${card} mt-3`}>
+            <section id="open-rooms" className={`${card} mt-3 scroll-mt-20`}>
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="flex items-center gap-2 text-base font-black"><DoorOpen size={17} className="text-(--accent)" />{t('openTitle')}
@@ -315,21 +342,15 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
 
       {guide}
 
-      {/* Every other game, in the server HTML: game pages hide the site header and footer, so this is how visitors and crawlers move on. */}
-      <nav aria-label={t('moreGames')} className={`border-t px-4 pb-28 pt-10 sm:px-5 ${dark ? 'border-white/10' : 'border-black/10'}`}>
-        <div className="mx-auto max-w-4xl">
-          <h2 className="text-lg font-black tracking-[-0.03em] sm:text-xl">{t('moreGames')}</h2>
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {GAMES.filter((other) => other.id !== game).map((other) => (
-              <li key={other.id}><Link href={other.href} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${dark ? 'border-white/12 text-white/70 hover:border-white/30 hover:text-white' : 'border-black/10 text-black/65 hover:border-black/30 hover:text-black'}`}><span className="h-1.5 w-1.5 rounded-full" style={{ background: other.color }} />{tc(other.id)}</Link></li>
-            ))}
-          </ul>
-        </div>
-      </nav>
+      {/* Two more games, in the server HTML: the most played of the same kind (an ORIGINAL → another ORIGINAL) and a
+          popular one (src/lib/gameGenre.ts), then the whole list. Game pages hide the site header; the game list, home
+          and sitemap link every game. */}
+      <MoreGames game={game} dark={dark} />
 
 
       {/* Always-visible start while reading. */}
-      <div data-gate-bar className={`fixed inset-x-0 bottom-0 ${menuOpen ? 'z-[60]' : 'z-30'} border-t px-4 py-3 backdrop-blur ${dark ? 'border-white/10 bg-black/75' : 'border-black/10 bg-[#f3f0e8]/90'}`}>
+      <div data-gate-bar aria-hidden={title && ctaShown ? true : undefined} inert={title && ctaShown ? true : undefined}
+        className={`fixed inset-x-0 bottom-0 ${menuOpen ? 'z-[60]' : 'z-30'} border-t px-4 py-3 backdrop-blur transition duration-300 ${title && ctaShown ? 'pointer-events-none translate-y-full opacity-0' : ''} ${dark ? 'border-white/10 bg-black/75' : 'border-black/10 bg-[#f3f0e8]/90'}`}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <p className={`hidden text-xs font-bold sm:block ${muted}`}>{t('startHint')}</p>
           <div className="flex w-full gap-2 sm:w-auto">
@@ -376,6 +397,43 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           </div>
         </div>
       </div>
+      </TitleGateContext.Provider>
     </div>
+  );
+}
+
+/** "다른 게임도 해 보세요": one game of the same kind, one popular game, and a link to every game. */
+function MoreGames({ game, dark }: { game: GameId; dark: boolean }) {
+  const t = useTranslations('GameGate');
+  const tc = useTranslations('Common');
+  const en = useLocale() === 'en';
+  const { same, popular } = moreGames(game);
+  const picks = [same && { g: same, Icon: Shapes, note: same.original && isOriginal(game) ? 'PUZZLTHINK ORIGINAL' : t('moreSame', { genre: GENRE_LABEL[GENRE[same.id]][en ? 'en' : 'ko'] }) },
+    popular && { g: popular, Icon: Flame, note: t('morePopular') }].filter((x) => !!x);
+  return (
+    <nav aria-label={t('moreGames')} className={`border-t px-4 pb-28 pt-10 sm:px-5 ${dark ? 'border-white/10' : 'border-black/10'}`}>
+      <div className="mx-auto max-w-4xl">
+        <h2 className="text-lg font-black tracking-[-0.03em] sm:text-xl">{t('moreGames')}</h2>
+        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {picks.map(({ g, Icon, note }) => (
+            <li key={g.id}>
+              <Link href={g.href} className={`group flex items-center gap-3 rounded-2xl border p-3 transition ${dark ? 'border-white/10 bg-white/[0.035] hover:border-white/25' : 'border-black/10 bg-white/70 hover:border-black/25'}`}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px]" style={{ background: `radial-gradient(circle at 35% 30%, ${g.color}, color-mix(in srgb, ${g.color} 45%, #000))` }}>
+                  <Play size={18} fill="#fff" className="text-white drop-shadow" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`flex items-center gap-1 text-[11px] font-black ${dark ? 'text-white/50' : 'text-black/50'}`}><Icon size={12} style={{ color: g.color }} />{note}</span>
+                  <span className="mt-0.5 block truncate text-[16px] font-black tracking-[-0.02em]">{tc(g.id)}</span>
+                </span>
+                <ChevronRight size={18} className={`shrink-0 transition group-hover:translate-x-0.5 ${dark ? 'text-white/40' : 'text-black/35'}`} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link href="/game-list" className={`mt-3 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-black transition ${dark ? 'border-white/12 text-white/70 hover:border-white/30 hover:text-white' : 'border-black/10 text-black/65 hover:border-black/30 hover:text-black'}`}>
+          <LayoutGrid size={13} />{t('moreAll', { n: GAMES.length })}<ChevronRight size={13} />
+        </Link>
+      </div>
+    </nav>
   );
 }
