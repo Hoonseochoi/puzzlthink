@@ -43,7 +43,7 @@ export function ResultSupportCard({ won, className = '' }: { won?: boolean; clas
   const [shown, setShown] = useState(false);
   useEffect(() => { const id = window.requestAnimationFrame(() => setShown(true)); return () => window.cancelAnimationFrame(id); }, []);
   const title = won === true ? t('supportCardWon') : won === false ? t('supportCardLost') : t('supportCardTitle');
-  const chips = [t('supportChipFree'), t('supportChipServer'), t('supportChipCover')];
+  const chips = [t('supportChipFree'), t('supportChipServer')];
   return (
     <>
     {/* Google Play app: support is hidden there, so the same spot asks testers for a Play Store review instead. */}

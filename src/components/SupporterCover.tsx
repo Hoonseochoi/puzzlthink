@@ -188,6 +188,9 @@ export function SupporterCoverCard({ name, stone, signedIn, place, tone = 'light
   const { mine, toggle } = useMyCover(signedIn);
   const dark = tone === 'dark';
   const has = !!mine?.has;
+  // Covers are still given to supporters, but no longer advertised (the site runs on ads now): the card only shows
+  // to players who already have one, for its on/off switch.
+  if (!has) return null;
   return (
     // Inside the Google Play app the card is only for players who already have the cover (no external-payment CTA).
     <section data-play-hide={has ? undefined : 'support'} className={`relative overflow-hidden rounded-[24px] border p-5 ${dark ? 'border-[#ff8a73]/30 bg-[#1d1418] text-white' : 'border-[#ff6b4a]/30 bg-[linear-gradient(135deg,#fff4ec,#ffeef7)] text-[#17201e]'}`}>
