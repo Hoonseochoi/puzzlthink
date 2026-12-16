@@ -10804,6 +10804,8 @@
     "tokens": "징표",
     "evPieceSub": "{start}(수)~{end}(화) · TOP 3 보석 아이콘",
     "evPieceTitle": "피스 경쟁전 {n}W",
+    "evPieceSubShort": "{start}(수)~{end}(화)",
+    "evHellSubShort": "매우 어려움 1승 = 1개",
     "feedTitle": "실시간 소식",
     "recentTitle": "최근 플레이",
     "gamesTitle": "게임",
@@ -11035,7 +11037,10 @@
   "Deadline": {
     "days": "마감까지 {d}일 {h}시간 남음",
     "hours": "마감까지 {h}시간 {m}분 남음",
-    "minutes": "마감까지 {m}분 남음"
+    "minutes": "마감까지 {m}분 남음",
+    "daysShort": "{d}일 {h}시간 남음",
+    "hoursShort": "{h}시간 {m}분 남음",
+    "minutesShort": "{m}분 남음"
   },
   "Xmas": {
     "name": "크리스마스",
