@@ -191,3 +191,163 @@ export function WallGoArt() {
     </Svg>
   );
 }
+
+// 십이장기: the red 子 steps forward, takes the green 子 and the 王 walks into the enemy camp ----------------------------------------
+function JgPiece({ x, y, ch, red }: { x: number; y: number; ch: string; red: boolean }) {
+  return <g>
+    <rect x={x - 26} y={y - 26} width={52} height={52} rx={12} fill={red ? '#fff1ea' : '#eef8ea'} stroke={red ? '#e0283a' : '#2f9e5a'} strokeWidth={3.5} />
+    <text x={x} y={y + 11} textAnchor="middle" fontSize={30} fontWeight={900} fill={red ? '#c81e2f' : '#23804a'} fontFamily="'Noto Serif KR', serif">{ch}</text>
+  </g>;
+}
+export function JanggiArt() {
+  const step = 66, x0 = 51, y0 = 18, P = (v: number) => x0 + v * step + step / 2, Q = (v: number) => y0 + v * step + step / 2;
+  return (
+    <Svg>
+      <rect x={x0 - 8} y={y0 - 8} width={3 * step + 16} height={4 * step + 16} rx={18} fill="#2a2008" stroke="#d4af37" strokeWidth={2} />
+      {range(12).map((i) => <rect key={i} x={x0 + (i % 3) * step + 2} y={y0 + Math.floor(i / 3) * step + 2} width={step - 4} height={step - 4} rx={8} fill={Math.floor(i / 3) === 0 ? '#3d5a2a' : Math.floor(i / 3) === 3 ? '#5a2a2a' : '#3a3012'} />)}
+      <JgPiece x={P(0)} y={Q(0)} ch="相" red={false} /><JgPiece x={P(2)} y={Q(0)} ch="將" red={false} />
+      <g className="ka-out" style={at(1.45)}><JgPiece x={P(0)} y={Q(1)} ch="子" red={false} /></g>
+      <JgPiece x={P(0)} y={Q(3)} ch="將" red /><JgPiece x={P(2)} y={Q(3)} ch="相" red />
+      <g className="ka-move" style={move(0, -step, 0.9, 0.55)}><JgPiece x={P(0)} y={Q(2)} ch="子" red /></g>
+      <g className="ka-move" style={move(0, -step, 2.2, 0.6)}><JgPiece x={P(1)} y={Q(1)} ch="王" red /></g>
+      <g className="ka-pop" style={at(3)}><rect x={P(1) - 34} y={Q(2) - 11} width={68} height={22} rx={11} fill="#17201e" /><text x={P(1)} y={Q(2) + 4} textAnchor="middle" fontSize={12} fontWeight={900} fill="#d4af37">입성!</text></g>
+    </Svg>
+  );
+}
+
+// 러시아장기: a big cup swallows a small one and finishes the line --------------------------------------------------------------------
+function Cup({ x, y, size, red }: { x: number; y: number; size: 0 | 1 | 2; red: boolean }) {
+  const w = [30, 42, 54][size], h = w * 0.95;
+  const c = red ? ['#ff6b6b', '#c81e2f'] : ['#5ba8ff', '#1f5fc8'];
+  return <g>
+    <ellipse cx={x} cy={y + h / 2} rx={w / 2} ry={5} fill="#000" opacity={0.3} />
+    <path d={`M${x - w / 2} ${y + h / 2}L${x - w * 0.32} ${y - h / 2}H${x + w * 0.32}L${x + w / 2} ${y + h / 2}Z`} fill={c[0]} stroke={c[1]} strokeWidth={2.5} strokeLinejoin="round" />
+    <path d={`M${x - w * 0.24} ${y - h * 0.3}L${x - w * 0.3} ${y + h * 0.35}`} stroke="#fff" strokeOpacity={0.55} strokeWidth={3} strokeLinecap="round" />
+  </g>;
+}
+export function RussianJanggiArt() {
+  const step = 82, x0 = 27, P = (v: number) => x0 + v * step + step / 2;
+  return (
+    <Svg>
+      <rect x={x0 - 8} y={x0 - 8} width={3 * step + 16} height={3 * step + 16} rx={20} fill="#2a1d14" />
+      {range(9).map((i) => <rect key={i} x={x0 + (i % 3) * step + 3} y={x0 + Math.floor(i / 3) * step + 3} width={step - 6} height={step - 6} rx={12} fill="#6b4a2f" />)}
+      <Cup x={P(0)} y={P(0)} size={1} red /><Cup x={P(1)} y={P(1)} size={2} red />
+      <Cup x={P(2)} y={P(0)} size={1} red={false} /><Cup x={P(0)} y={P(2)} size={0} red={false} />
+      <g className="ka-out" style={at(1.6)}><Cup x={P(2)} y={P(2)} size={0} red={false} /></g>
+      <g className="ka-move" style={move(step, 0, 0.9, 0.7)}><Cup x={P(1)} y={P(2)} size={2} red /></g>
+      <path className="ka-draw" style={draw(2 * Math.SQRT2 * step, 1.9, 0.5)} d={`M${P(0)} ${P(0)}L${P(2)} ${P(2)}`} stroke="#ffcc33" strokeWidth={16} strokeLinecap="round" opacity={0.55} />
+    </Svg>
+  );
+}
+
+// 카드 장기: the next card lights up, its move shows, and the piece jumps onto the king --------------------------------------------------
+export function CardJanggiArt() {
+  const n = 5, step = 42, x0 = 16, y0 = 45, P = (v: number) => x0 + v * step + step / 2, Q = (v: number) => y0 + v * step + step / 2;
+  const cardX = 262;
+  return (
+    <Svg>
+      <rect x={x0 - 6} y={y0 - 6} width={n * step + 12} height={n * step + 12} rx={16} fill="#1a1338" stroke="#8b6cff" strokeOpacity={0.5} strokeWidth={2} />
+      {range(n * n).map((i) => <rect key={i} x={x0 + (i % n) * step + 2} y={y0 + Math.floor(i / n) * step + 2} width={step - 4} height={step - 4} rx={6} fill="#2b2160" />)}
+      {range(4).map((i) => <rect key={`c${i}`} className="ka-drop" style={at(0.2 + i * 0.12)} x={cardX - 20} y={y0 - 4 + i * 56} width={40} height={52} rx={8} fill={i === 0 ? '#ff5d6c' : '#3a2f6e'} stroke={i === 0 ? '#fff' : '#8b6cff'} strokeWidth={i === 0 ? 2.5 : 1.5} />)}
+      <g className="ka-pop" style={at(0.9)}><circle cx={cardX} cy={y0 + 26} r={30} fill="#ff5d6c" opacity={0.45} filter="blur(8px)" /></g>
+      {/* the card's move: from the centre, one right and two up */}
+      {range(9).map((i) => <rect key={`m${i}`} x={cardX - 15 + (i % 3) * 10} y={y0 + 11 + Math.floor(i / 3) * 10} width={9} height={9} rx={2} fill="#fff" opacity={i === 4 ? 0.9 : 0.25} />)}
+      <rect x={cardX + 5} y={y0 + 1} width={9} height={9} rx={2} fill="#ffd166" />
+      {[[3, 1], [1, 1], [2, 0]].map(([x, y], i) => <circle key={i} className="ka-pop" style={at(1.2 + i * 0.1)} cx={P(x)} cy={Q(y)} r={8} fill="#ff5d6c" opacity={0.7} />)}
+      <g className="ka-out" style={at(2.15)}><rect x={P(3) - 17} y={Q(1) - 17} width={34} height={34} rx={8} fill="#3f8cff" stroke="#fff" strokeWidth={2} /><path d={`M${P(3) - 8} ${Q(1) + 4}l2-9 4 5 2-7 2 7 4-5 2 9z`} fill="#fff" /></g>
+      <g className="ka-move" style={move(step, -2 * step, 1.6, 0.6)}><rect x={P(2) - 17} y={Q(3) - 17} width={34} height={34} rx={8} fill="#ff5d6c" stroke="#fff" strokeWidth={2} /></g>
+      <rect x={P(0) - 17} y={Q(4) - 17} width={34} height={34} rx={8} fill="#ff5d6c" stroke="#fff" strokeWidth={2} />
+      <rect x={P(1) - 17} y={Q(0) - 17} width={34} height={34} rx={8} fill="#3f8cff" stroke="#fff" strokeWidth={2} />
+    </Svg>
+  );
+}
+
+// 컬러 링크: stones go down by turns until a pair can no longer be joined — "불가능!" ----------------------------------------------------
+export function ColorLinkDuelArt() {
+  const n = 5, step = 52, x0 = 20, P = (v: number) => x0 + v * step + step / 2;
+  const C = { r: '#ff5d6c', b: '#4aa3ff', g: '#3ddc84', y: '#ffc83d' };
+  const stones: [number, number, string][] = [[0, 0, C.r], [4, 4, C.r], [4, 0, C.b], [0, 4, C.b], [2, 1, C.g], [2, 4, C.g], [1, 2, C.y], [3, 2, C.y]];
+  const done = 0.4 + stones.length * 0.3;
+  return (
+    <Svg>
+      <rect x={x0 - 8} y={x0 - 8} width={n * step + 16} height={n * step + 16} rx={20} fill="#15122b" stroke="#7c6cff" strokeOpacity={0.4} strokeWidth={2} />
+      {range(n * n).map((i) => <rect key={i} x={x0 + (i % n) * step + 2} y={x0 + Math.floor(i / n) * step + 2} width={step - 4} height={step - 4} rx={9} fill="#ffffff" opacity={0.06} />)}
+      <path className="ka-draw" style={draw(4 * step, done, 0.8)} d={`M${P(0)} ${P(0)}L${P(0)} ${P(2)}`} stroke={C.r} strokeWidth={12} strokeLinecap="round" fill="none" />
+      <path className="ka-draw" style={draw(4 * step, done + 0.3, 0.8)} d={`M${P(4)} ${P(0)}L${P(4)} ${P(2)}`} stroke={C.b} strokeWidth={12} strokeLinecap="round" fill="none" />
+      {stones.map(([x, y, c], i) => <g key={i} className="ka-pop" style={at(0.4 + i * 0.3)}><Face x={P(x)} y={P(y)} color={c} r={17} /></g>)}
+      <g className="ka-pop" style={at(done + 1.3)}>
+        <circle cx={150} cy={P(3)} r={30} fill="#ff4d5e" opacity={0.3} filter="blur(8px)" />
+        <rect x={96} y={P(3) - 14} width={108} height={28} rx={14} fill="#17201e" stroke="#ff4d5e" strokeWidth={2} />
+        <text x={150} y={P(3) + 5} textAnchor="middle" fontSize={14} fontWeight={900} fill="#ff6b78">불가능 선언!</text>
+      </g>
+    </Svg>
+  );
+}
+
+// 3층 오목: stones stack on each other's; the top colours make five -----------------------------------------------------------------
+const TSO_W = '#f4efe4';
+function TsoStone({ x, y, c, lv = 1 }: { x: number; y: number; c: string; lv?: number }) {
+  return <g>
+    {lv > 1 && <ellipse cx={omP(x)} cy={omP(y) + 5} rx={14} ry={6} fill="#000" opacity={0.35} />}
+    <circle cx={omP(x)} cy={omP(y) - (lv - 1) * 4} r={13} fill={c} stroke={c === TSO_W ? '#bdb5a3' : '#555a66'} strokeWidth={2} />
+    {lv > 1 && <text x={omP(x) + 11} y={omP(y) - 12} fontSize={9} fontWeight={900} fill="#ffcc33">{lv}F</text>}
+  </g>;
+}
+export function ThreeStoryOmokArt() {
+  const W = TSO_W, K = '#16171b';
+  const placed: [number, number, string][] = [[2, 4, K], [3, 3, W], [3, 4, K], [5, 5, W], [5, 4, W], [6, 4, K], [4, 3, W]];
+  return (
+    <Svg>
+      <OmokBoard bg="#c8955a" line="rgba(60,36,10,.5)" />
+      {placed.map(([x, y, c], i) => <g key={i} className="ka-pop" style={at(0.4 + i * 0.3)}><TsoStone x={x} y={y} c={c} /></g>)}
+      <g className="ka-drop" style={at(2.7)}><TsoStone x={5} y={4} c={K} lv={2} /></g>
+      <g className="ka-pop" style={at(3.2)}><TsoStone x={4} y={4} c={K} /></g>
+      <path className="ka-draw" style={draw(4 * OM.step, 3.6, 0.5)} d={`M${omP(2)} ${omP(4)}L${omP(6)} ${omP(4)}`} stroke="#ffcc33" strokeWidth={6} strokeLinecap="round" opacity={0.85} />
+    </Svg>
+  );
+}
+
+// 4인 3목: four colours stack on a 4×4 board; seen from above, green makes three --------------------------------------------------------
+export function FourThreeArt() {
+  const step = 62, x0 = 26, P = (v: number) => x0 + v * step + step / 2;
+  const col = ['#ff5d6c', '#4aa3ff', '#3ddc84', '#ffc83d'];
+  const tops: [number, number, number, number][] = [[0, 0, 1, 1], [2, 0, 3, 1], [1, 1, 0, 2], [3, 1, 2, 1], [0, 2, 3, 1], [2, 2, 1, 2], [1, 3, 0, 1], [3, 3, 3, 2], [1, 2, 2, 1]];
+  return (
+    <Svg>
+      <rect x={x0 - 8} y={x0 - 8} width={4 * step + 16} height={4 * step + 16} rx={20} fill="#3a2a18" />
+      {range(16).map((i) => <rect key={i} x={x0 + (i % 4) * step + 3} y={x0 + Math.floor(i / 4) * step + 3} width={step - 6} height={step - 6} rx={10} fill="#5a4128" />)}
+      {tops.map(([x, y, c, h], i) => <g key={i} className="ka-pop" style={at(0.3 + i * 0.15)}>
+        {h > 1 && <circle cx={P(x)} cy={P(y) + 4} r={21} fill="#000" opacity={0.35} />}
+        <Face x={P(x)} y={P(y)} color={col[c]} r={19} />
+        {h > 1 && <text x={P(x) + 18} y={P(y) - 15} fontSize={10} fontWeight={900} fill="#ffcc33">{h}F</text>}
+      </g>)}
+      {[[0, 3], [2, 1]].map(([x, y], i) => <g key={`d${i}`} className="ka-drop" style={at(1.8 + i * 0.5)}><Face x={P(x)} y={P(y)} color={col[2]} r={19} /></g>)}
+      <path className="ka-draw" style={draw(2 * Math.SQRT2 * step, 3.1, 0.5)} d={`M${P(0)} ${P(3)}L${P(2)} ${P(1)}`} stroke="#3ddc84" strokeWidth={8} strokeLinecap="round" opacity={0.9} />
+    </Svg>
+  );
+}
+
+// 망각의 지뢰: numbers flash and fade as the walker steps; the third treasure turns up --------------------------------------------------
+export function MineOblivionArt() {
+  const n = 6, step = 42, x0 = 24, P = (v: number) => x0 + v * step + step / 2;
+  const walk: [number, number, number][] = [[0, 5, 1], [1, 5, 2], [1, 4, 1], [2, 4, 3], [2, 3, 2], [3, 3, 1], [3, 2, 0], [4, 2, 2]];
+  const t = (i: number) => 0.5 + i * 0.42;
+  const end = walk[walk.length - 1];
+  return (
+    <Svg>
+      <rect x={x0 - 8} y={x0 - 8} width={n * step + 16} height={n * step + 16} rx={18} fill="#14120c" stroke="#ffcc33" strokeOpacity={0.4} strokeWidth={2} />
+      {range(n * n).map((i) => <rect key={i} x={x0 + (i % n) * step + 2} y={x0 + Math.floor(i / n) * step + 2} width={step - 4} height={step - 4} rx={6} fill="#2a2618" />)}
+      {walk.map(([x, y, v], i) => <g key={i}>
+        <rect className="ka-fade" style={at(t(i))} x={x0 + x * step + 2} y={x0 + y * step + 2} width={step - 4} height={step - 4} rx={6} fill="#5a4a1a" />
+        <g className="ka-pop" style={at(t(i))}><g className="ka-out" style={at(t(i) + 0.9)}><text x={P(x)} y={P(y) + 8} textAnchor="middle" fontSize={22} fontWeight={900} fill="#ffcc33">{v}</text></g></g>
+      </g>)}
+      {walk.map(([x, y], i) => <g key={`w${i}`} className="ka-pop" style={at(t(i))}><g className="ka-out" style={at(t(i + 1))}><Face x={P(x)} y={P(y)} color="#ffcc33" r={14} /></g></g>)}
+      <g className="ka-pop" style={at(t(walk.length))}><Face x={P(end[0])} y={P(end[1])} color="#ffcc33" r={14} /></g>
+      <g className="ka-pop" style={at(t(walk.length) + 0.2)}>
+        <circle cx={P(5)} cy={P(1)} r={22} fill="#ffcc33" opacity={0.4} filter="blur(6px)" />
+        <rect x={P(5) - 14} y={P(1) - 10} width={28} height={20} rx={4} fill="#c88a1a" stroke="#fff3c4" strokeWidth={2} /><rect x={P(5) - 14} y={P(1) - 3} width={28} height={3} fill="#fff3c4" />
+      </g>
+      <circle cx={P(1)} cy={P(1)} r={9} fill="#3a1414" stroke="#ff4d5e" strokeWidth={2} opacity={0.6} />
+    </Svg>
+  );
+}
