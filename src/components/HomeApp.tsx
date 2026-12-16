@@ -42,6 +42,8 @@ import RegionHero from './slitherlink/region/RegionHero';
 import { CHANGED_TAG } from './changedTags';
 import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
+import SkinDecor, { chipStyle, useSkinWeeks } from './BannerSkin';
+import { bannerSkin } from '@/lib/bannerSkins';
 
 // Games still marked NEW on the home (kept in step with the `new` flags of the classic home cards).
 export const NEW: GameId[] = ['fogSlither', 'hexslither', 'kenken', 'hitori', 'threeStoryOmok', 'nurikabe', 'mysterySign', 'choiceHoldem', 'goldSilverBronze', 'blockstack', 'hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
@@ -317,20 +319,23 @@ export function useHomeEvents(races: Races) {
   const playApp = usePlayApp();
   const week = piecePeriodOf(now); // 피스 경쟁전 runs every week; both cards follow the week over at its deadline
   const hellWeek = hellWeekOf(now);
+  // Weekly skins (src/lib/bannerSkins.ts): each banner's colours and pattern change with its 회차, cycling.
+  const sw = useSkinWeeks();
+  const skin = { crime: bannerSkin('crime', sw.site), crime1: bannerSkin('crime1', sw.site), prop: bannerSkin('prop', sw.site), hell: bannerSkin('hell', sw.hell), piece: bannerSkin('piece', sw.piece) };
   const [propDay] = useState(propDayOf);
   const propTop = usePropLeader();
 
   const events = [
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
     // (EP.2 opens after clearing EP.1)
-    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/puzzle-mansion' as const, hash: undefined,
+    { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), skin: skin.crime, bg: skin.crime.bg, accent: skin.crime.accent, href: '/puzzle-mansion' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
         <img src="/puzzle-mansion/bg/intro.webp" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover object-[50%_30%]" />
         <span className="absolute inset-0 flex items-center justify-center bg-black/25"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0a0e]/80 text-[#ffb547] ring-1 ring-[#ffb547]/60"><Play size={14} strokeWidth={2.6} className="ml-0.5 fill-current" /></span></span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#ffd98a] py-[3px] text-[8.5px] font-black tracking-[-0.02em] text-[#1b1206]">{th('evCrimeRibbon')}</span>
       </span> },
-    { key: 'puzzlecrime-ep1', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrime1Title'), sub: th('evCrime1Sub'), cta: th('evCrime1Cta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/missing-study' as const, hash: undefined,
+    { key: 'puzzlecrime-ep1', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · NOW OPEN', title: th('evCrime1Title'), sub: th('evCrime1Sub'), cta: th('evCrime1Cta'), skin: skin.crime1, bg: skin.crime1.bg, accent: skin.crime1.accent, href: '/missing-study' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}
         <img src="/puzzle-crime/trailer-ep1-poster.jpg" alt="" width={68} height={118} loading="lazy" decoding="async" className="h-full w-full object-cover" />
@@ -338,7 +343,7 @@ export function useHomeEvents(races: Races) {
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-[#3fd67a] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#06251a]">NOW OPEN</span>
       </span> },
     // 명제 바둑 (owner 11/30): right after 퍼즐 크라임 — "N일차 오픈! 바로 해보기". A new daily set opens at KST midnight.
-    { key: 'propgo', icon: <Lightbulb size={15} />, eyebrow: `PROPOSITION GO · DAY ${propDay}`, title: th('evPropTitle', { n: propDay }), sub: th('evPropSub'), cta: th('evPropCta'), bg: 'linear-gradient(135deg, #2a1670 0%, #0d0a1c 72%)', accent: '#c9b6ff', href: '/proposition-go' as const, hash: undefined,
+    { key: 'propgo', icon: <Lightbulb size={15} />, eyebrow: `PROPOSITION GO · DAY ${propDay}`, title: th('evPropTitle', { n: propDay }), sub: th('evPropSub'), cta: th('evPropCta'), skin: skin.prop, bg: skin.prop.bg, accent: skin.prop.accent, href: '/proposition-go' as const, hash: undefined,
       // owner 11/30: today's #1 and their time on the banner
       leader: <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[#ffd36e]/15 px-2 py-[3px] text-[10.5px] font-black leading-none text-[#ffe29a] ring-1 ring-[#ffd36e]/35">
         <Crown size={11} className="shrink-0 fill-[#ffd36e] text-[#ffd36e]" />
@@ -351,12 +356,12 @@ export function useHomeEvents(races: Races) {
         <span className="mt-1.5 block truncate rounded-md bg-white/10 px-1 py-[3px] text-center text-[8.5px] font-black text-[#e3d8ff]">{th('evPropCard')}</span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-[#9b7bff] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#140a33]">DAY {propDay} OPEN</span>
       </span> },
-    { key: 'hell', icon: <Skull size={15} />, eyebrow: `AI HELL MODE · ${hellWeek}W`, title: th('evHellTitle'), sub: th('evHellSub', { n: hellWeek }), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined,
-      leader: <DeadlineLeft ends={hellWeekEnds(hellWeek)} className={`${DEADLINE_CHIP} bg-[#ff3355]/15 text-[#ffb3c0] ring-[#ff3355]/40`} />,
-      side: <RacePodium rows={races.black} icon={(p) => `h${hellWeek}-${p}`} accent="#ff8ea0" /> },
-    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition',
-      leader: <DeadlineLeft ends={piecePeriodBounds(week).ends} className={`${DEADLINE_CHIP} bg-[#ffd36e]/15 text-[#ffe29a] ring-[#ffd36e]/35`} />,
-      side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },
+    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle', { n: hellWeek }), sub: th('evHellSub', { n: hellWeek }), cta: th('evHellCta'), skin: skin.hell, bg: skin.hell.bg, accent: skin.hell.accent, href: '/hell' as const, hash: undefined,
+      leader: <DeadlineLeft ends={hellWeekEnds(hellWeek)} className={DEADLINE_CHIP} style={chipStyle(skin.hell.accent)} />,
+      side: <RacePodium rows={races.black} icon={(p) => `h${hellWeek}-${p}`} accent={skin.hell.accent} /> },
+    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), skin: skin.piece, bg: skin.piece.bg, accent: skin.piece.accent, href: '/records' as const, hash: 'competition',
+      leader: <DeadlineLeft ends={piecePeriodBounds(week).ends} className={DEADLINE_CHIP} style={chipStyle(skin.piece.accent)} />,
+      side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent={skin.piece.accent} /> },
   ];
   // after hydration the list itself drops the other one (the swipe dots count what is shown)
   return events.filter((e) => !('app' in e) || (playApp ? e.app === 'only' : e.app === 'web'));
@@ -454,11 +459,11 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
           onScroll={(e) => { const el = e.currentTarget; setEv(Math.round(el.scrollLeft / (el.clientWidth - 22))); }}>
           {events.map((e) => (
             <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key.startsWith('puzzlecrime')) countPromo('banner_click', 'home'); }} className={`${'app' in e && e.app === 'only' ? 'play-only ' : ''}relative flex h-[150px] w-[calc(100%-22px)] shrink-0 snap-center items-stretch justify-between gap-2 overflow-hidden rounded-[22px] p-4 text-white active:scale-[.985]`} style={{ background: e.bg }}>
-              <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
+              <SkinDecor skin={e.skin} />
               <span className="relative flex min-w-0 flex-1 flex-col justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.16em]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
-                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b>{'leader' in e && e.leader && <span className="mt-1 flex">{e.leader}</span>}<span className={`mt-1 block break-keep text-[11px] font-bold leading-[14px] text-white/60 ${'leader' in e && e.leader ? 'truncate' : 'line-clamp-2'}`}>{e.sub}</span></span>
-                <span className="w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black text-[#17201e]" style={{ background: e.accent }}>{e.cta}</span>
+                <span className="min-w-0"><b className="block break-keep text-[20px] font-black leading-[1.1] tracking-[-0.04em]">{e.title}</b>{'leader' in e && e.leader && <span className="mt-1 flex">{e.leader}</span>}<span className={`mt-1 block break-keep text-[11px] font-bold leading-[14px] text-white/75 ${'leader' in e && e.leader ? 'truncate' : 'line-clamp-2'}`}>{e.sub}</span></span>
+                <span className="w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black" style={{ background: e.accent, color: e.skin.ink }}>{e.cta}</span>
               </span>
               <span className="relative flex shrink-0 items-center">{e.side}</span>
             </Link>
