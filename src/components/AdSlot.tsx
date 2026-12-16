@@ -16,6 +16,7 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * One responsive AdSense display unit.
  * - `tone` matches the surrounding surface (dark game panels vs. the light site pages).
  * - `compact` caps the height for small spaces such as result panels.
+ * - other units reserve 280px on phones so a late fill doesn't shift the page.
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
  * and collapses itself if Google returns no ad.
  */
@@ -39,7 +40,10 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
   const labelClass = `mb-1 text-center text-[9px] font-bold uppercase tracking-[0.2em] ${tone === 'dark' ? 'text-white/25' : 'text-black/30'}`;
-  const height = compact ? 'min-h-[100px] max-h-[120px]' : 'min-h-[100px]';
+  // Reserve the space a phone fill usually takes (Google sends ~300x250-336x280 there), so a unit that fills while
+  // the reader is next to it doesn't push the text down (layout shift; Core Web Vitals). Wider screens mostly get a
+  // short banner, so they keep the small reservation.
+  const height = compact ? 'min-h-[100px] max-h-[120px]' : 'min-h-[280px] sm:min-h-[100px]';
 
   if (!ADSENSE_CLIENT || !slot) {
     if (process.env.NODE_ENV !== 'development') return null;
