@@ -5,6 +5,7 @@ import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import { TSP_ACCENT, TSP_INK } from '@/components/twoSidedPoker/copy';
 import TwoSidedPokerGame from '@/components/twoSidedPoker/TwoSidedPokerGame';
 import TwoSidedPokerPreview from '@/components/twoSidedPoker/TwoSidedPokerPreview';
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function TwoSidedPokerPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const hero = (
+  const hero = hasTitleScreen('twoSidedPoker') ? <GameIntroHero locale={locale} id="twoSidedPoker" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <GameIntroHero locale={locale} id="twoSidedPoker" />
       <div className="mx-auto w-[220px] md:w-full [&>div]:w-full! [&>div]:rounded-2xl! [&>div]:border-white/10!"><TwoSidedPokerPreview /></div>

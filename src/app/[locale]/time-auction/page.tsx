@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import TimeAuctionGame from '@/components/timeAuction/TimeAuctionGame';
@@ -21,7 +22,7 @@ export default async function TimeAuctionPage({ params }: { params: Promise<{ lo
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'TimeAuctionPage' });
   const korean = locale !== 'en';
-  const hero = (
+  const hero = hasTitleScreen('timeAuction') ? <GameIntroHero locale={locale} id="timeAuction" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <GameIntroHero locale={locale} id="timeAuction" />
       <TimeAuctionPreview />

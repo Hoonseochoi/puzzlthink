@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { HitStayTutorialSteps } from '@/components/hitStay/HitStayTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import HitStayGame from '@/components/hitStay/HitStayGame';
@@ -30,7 +31,7 @@ export default async function HitStayPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const g = await getTranslations({ locale, namespace: 'HitStayGuide' });
   const korean = locale !== 'en';
-  const hero = (
+  const hero = hasTitleScreen('hitStay') ? <GameIntroHero locale={locale} id="hitStay" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <GameIntroHero locale={locale} id="hitStay" />
       <HitStayPreview />

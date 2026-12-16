@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import SniperHoldemGame from '@/components/sniperHoldem/SniperHoldemGame';
@@ -30,7 +31,7 @@ export default async function SniperHoldemPage({ params }: { params: Promise<{ l
   setRequestLocale(locale);
   const h = await getTranslations({ locale, namespace: 'Home' });
   const korean = locale !== 'en';
-  const hero = (
+  const hero = hasTitleScreen('sniperHoldem') ? <GameIntroHero locale={locale} id="sniperHoldem" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_260px]">
       <GameIntroHero locale={locale} id="sniperHoldem" />
       <SniperHoldemPreview />

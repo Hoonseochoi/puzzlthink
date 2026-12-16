@@ -11,6 +11,7 @@ export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
   'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russianJanggi', 'laserJanggi', 'cardJanggi', 'colorLinkDuel', 'pointOmok', 'flipOmok', 'blindGomoku', 'threeStoryOmok', 'nineMensMorris', 'monorail', 'fourThree', 'mineOblivion',
   'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus', 'propositionGo', 'equationTower', 'sudoku',
+  'indianPoker', 'twoSidedPoker', 'sniperHoldem', 'choiceHoldem', 'hitStay', 'heavy13', 'timeAuction', 'goldSilverBronze', 'russianRoulette', 'blackWhite', 'blackWhite2', 'gradation',
 ]);
 export const hasTitleScreen = (id: GameId) => TITLE_SCREEN.has(id);
 

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import GameGate from '@/components/GameGate';
 import { GradationTutorialSteps } from '@/components/gradation/GradationTutorial';
 import GameIntroHero from '@/components/GameIntroHero';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import GradationGame from '@/components/gradation/GradationGame';
@@ -31,7 +32,7 @@ export default async function GradationPage({ params }: { params: Promise<{ loca
   const g = await getTranslations({ locale, namespace: 'GradationGuide' });
   const faq = guideFaq('gradation', locale)!; // the FAQ GameArticle shows below the board
   const korean = locale !== 'en';
-  const hero = (
+  const hero = hasTitleScreen('gradation') ? <GameIntroHero locale={locale} id="gradation" /> : (
     <div className="grid items-center gap-8 md:grid-cols-[1fr_280px]">
       <GameIntroHero locale={locale} id="gradation" />
       <GradationPreview />

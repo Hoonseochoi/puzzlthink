@@ -2226,6 +2226,7 @@
       },
       "hitStay": {
         "tagline": "Bring your card total closest to the limit. Take one more (HIT) or stop (STAY), and decide how many chips to risk — a five-player survival betting game.",
+        "hook": "Hit or stay, and land <b>closest to the limit</b>.",
         "players": "5 (empty seats are AI)",
         "pace": "10 s to show a card · 30 s per turn in rooms (then the AI takes over)",
         "level": "4 AI, all at full strength",
@@ -2241,6 +2242,7 @@
       },
       "sniperHoldem": {
         "tagline": "A hold’em with four shared cards and two private ones — plus the snipe: name the exact hand someone holds, like \"9 straight\", and it ranks last. A survival betting game.",
+        "hook": "<b>Snipe</b> someone's exact hand and it ranks last.",
         "players": "2–5 (5 on the show; empty seats are AI)",
         "pace": "No clock vs AI · 30 s per bet or snipe in rooms (then the AI takes over)",
         "level": "AI easy, normal, hard · it sees only what a player would",
@@ -2256,6 +2258,7 @@
       },
       "gradation": {
         "tagline": "Hide seven number cubes in a rack of shaded cups, rising and summing to 30 or less, then duel cup by cup seeing only shades.",
+        "hook": "Duel with hidden number cubes, seeing <b>only the shades</b>.",
         "players": "2 players (1:1)",
         "pace": "5 min to place · 30 s per cup in rooms",
         "level": "4 AI players · all hard, one drawn each match",
@@ -2271,6 +2274,7 @@
       },
       "timeAuction": {
         "tagline": "A go-stone auction: each round puts up one stone, and you bid with time instead of money. Whoever holds the button longest takes the stone (the victory token), but losers lose the time they held too. A six-player auction where everyone else's remaining time is hidden.",
+        "hook": "A go-stone auction where you <b>bid with time</b>, not money.",
         "players": "6 (vs AI) · rooms 2–6",
         "pace": "Standard 5:00 × 13 (15–20 min vs AI) · Quick 2:00 × 9 (about 7 min) · Broadcast 10:00 × 19",
         "level": "5 AI · Normal / Hard, five styles",
@@ -2325,6 +2329,7 @@
       },
       "choiceHoldem": {
         "tagline": "A 1:1 hold'em with twenty number cards (1–5) and 20 chips. After the first bet the first player is dealt two cards and lays one face up, one face down; the other player takes one. I split, you choose — with exact odds from the cards you can see, against seven AI regulars who each play their own way.",
+        "hook": "I split, you choose: <b>a 1:1 hold'em of nerves</b>.",
         "players": "1:1 vs AI · friend and open rooms for 2–4",
         "pace": "5–15 minutes a match · no clock",
         "level": "5 Hard and 2 Medium AI (each with its own style)",
@@ -2358,6 +2363,7 @@
       },
       "goldSilverBronze": {
         "tagline": "The gold, silver and bronze game from The Time Hotel's checkout and final, played with go stones. Each player has 3 gold, 10 silver and 20 bronze (49 g) and 40 chips. The opener puts 3–12 g on the scale and only the weight is shown; everyone else puts within ±2 g, then hit, stay or die. At the reveal more gold wins, then silver, then bronze.",
+        "hook": "<b>Bet on gold, silver and bronze</b> seen only by weight. More gold wins.",
         "players": "1:1 · three players (vs AI) · friend rooms and open matches 2–4 · one phone 2–4",
         "pace": "4–8 min a game · usually 5–8 rounds",
         "level": "AI Normal / Hard · tutorial",
@@ -2461,6 +2467,7 @@
       },
       "twoSidedPoker": {
         "tagline": "One card: everyone sees the front, only you see the back. Choose which face to bet on, and when to go two-sided — last one with chips wins.",
+        "hook": "Everyone sees the front, only you see the back. <b>Pick the face to bet on</b>.",
         "players": "2 players (AI or friend)",
         "pace": "Until someone is broke · 5–10 min",
         "level": "Easy · Normal · Hard AI",
@@ -2525,6 +2532,7 @@
       },
       "indianPoker": {
         "tagline": "See their card, never yours. Take every chip through betting and bluffing.",
+        "hook": "Poker where you can't see your own card. Win every chip with <b>bets and bluffs</b>.",
         "players": "2 (AI or friend)",
         "pace": "Until one stack is empty · 20–45 s friend turns",
         "level": "Easy · Normal · Hard AI",
@@ -2587,6 +2595,7 @@
       },
       "russianRoulette": {
         "tagline": "Track the loaded chambers, turn the muzzle, and survive the final trigger sequence.",
+        "hook": "Track the chambers and <b>survive the last pull</b>.",
         "players": "6 (AI fills open seats)",
         "pace": "60 s per turn in friend rooms · no limit vs AI",
         "level": "AI: easy · normal · hard",
@@ -2602,6 +2611,7 @@
       },
       "heavy13": {
         "tagline": "Push a stand to 13 and take the penalty! A mind game for 4–7.",
+        "hook": "Push a stand <b>past 13 and take the penalty</b>. Read the room!",
         "players": "7 vs AI · 4–7 with friends",
         "pace": "14 rounds · friend rooms: 90 s to submit, 20 s to place",
         "level": "AI: easy · normal · hard",
@@ -2681,6 +2691,7 @@
       },
       "blackWhite": {
         "tagline": "Tiles 0–8, but only their colour shows. Read your rival's numbers and take rounds with the bigger tile.",
+        "hook": "Only the colour shows. <b>Read your rival's number</b> and play bigger.",
         "players": "2 players (AI or friend)",
         "pace": "3–5 minutes a game · friend turns 15–60 s",
         "level": "Easy · Normal · Hard AI",
@@ -2696,6 +2707,7 @@
       },
       "blackWhite2": {
         "tagline": "A blind auction across nine rounds with 99 points. Read colours and gauges instead of exact bids.",
+        "hook": "<b>A blind auction</b>: 99 points over nine rounds.",
         "players": "2 players (AI or friend)",
         "pace": "5–10 minutes a game · friend turns 30–60 s",
         "level": "Easy · Normal · Hard AI",

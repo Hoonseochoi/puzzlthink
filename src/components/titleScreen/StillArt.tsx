@@ -7,14 +7,21 @@ import { CjTile } from '@/components/cardJanggi/CjPreview';
 import { CldTile } from '@/components/colorLinkDuel/CldPreview';
 import { TsoTile } from '@/components/threeStoryOmok/TsoPreview';
 import { MineOblivionTile } from '@/components/mineOblivion/MineOblivionPreview';
-import { NemoCountTile, SudokuTile } from '@/components/tiles/BoardTiles';
+import { BlackWhite2Tile, NemoCountTile, RouletteTile, SudokuTile } from '@/components/tiles/BoardTiles';
 import { SignalTile } from '@/components/equationSignal/SignalParts';
 import { MsnTile } from '@/components/mysterySign/MsnParts';
 import { HiddenWordPlusTile } from '@/components/hiddenWord/HiddenWordPlusArt';
 import { PropTile } from '@/components/propositionGo/PropParts';
 import { TowerTile } from '@/components/equationTower/TowerParts';
-import { PiggyBankArt } from '@/components/GameArt';
-import { BlindGomokuPreview, FlipOmokPreview, FourThreePreview, GyulhapPreview, HexagonPreview, MonorailPreview, MorrisPreview, RussianJanggiPreview } from './HomeArt';
+import { Heavy13Art, IndianPokerArt, PiggyBankArt } from '@/components/GameArt';
+import TwoSidedPokerPreview from '@/components/twoSidedPoker/TwoSidedPokerPreview';
+import { SniperHoldemTile } from '@/components/sniperHoldem/SniperHoldemPreview';
+import { ChoiceHoldemTile } from '@/components/choiceHoldem/ChoiceHoldemPreview';
+import { HitStayTile } from '@/components/hitStay/HitStayPreview';
+import { TimeAuctionTile } from '@/components/timeAuction/TimeAuctionPreview';
+import { GsbTile } from '@/components/goldSilverBronze/GsbPreview';
+import { GradationTile } from '@/components/gradation/GradationPreview';
+import { BlackWhitePreview, BlindGomokuPreview, FlipOmokPreview, FourThreePreview, GyulhapPreview, HexagonPreview, MonorailPreview, MorrisPreview, RussianJanggiPreview } from './HomeArt';
 
 /**
  * Still key art for a title screen whose game has no animated one (KeyArt.tsx): the game's home-card picture,
@@ -60,10 +67,23 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
   propositionGo: PropTile,
   equationTower: TowerTile,
   sudoku: SudokuTile,
+  // mind games and betting
+  indianPoker: IndianPokerArt,
+  twoSidedPoker: TwoSidedPokerPreview,
+  sniperHoldem: SniperHoldemTile,
+  choiceHoldem: ChoiceHoldemTile,
+  hitStay: HitStayTile,
+  heavy13: Heavy13Art,
+  timeAuction: TimeAuctionTile,
+  goldSilverBronze: GsbTile,
+  russianRoulette: RouletteTile,
+  blackWhite: BlackWhitePreview,
+  blackWhite2: BlackWhite2Tile,
+  gradation: GradationTile,
 };
 
 /** Pictures drawn at a fixed 300×300 (GameArt.tsx): scaled to the stage instead of stretched. */
-const FIXED_300: ReadonlySet<GameId> = new Set<GameId>(['piggyBank']);
+const FIXED_300: ReadonlySet<GameId> = new Set<GameId>(['piggyBank', 'indianPoker', 'heavy13']);
 
 /** Width (share of the stage) for pictures taller than they are wide, so they stay inside the square stage. */
 const WIDTH: Partial<Record<GameId, string>> = { blockstack: '74%' };

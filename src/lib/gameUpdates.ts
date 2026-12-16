@@ -1528,7 +1528,8 @@ const TITLE_SCREEN_NOTE: GameUpdate = {
 };
 const TITLE_SCREEN_GAMES = ['hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russian_janggi', 'laser_janggi', 'card_janggi', 'color_link_duel', 'point_omok', 'flip_omok', 'blind_gomoku', 'three_story_omok', 'nine_mens_morris', 'monorail', 'four_three', 'mine_oblivion',
-  'equation_signal', 'mystery_sign', 'gyulhap', 'nemo_count', 'hexagon', 'piggy_bank', 'hidden_word_plus', 'proposition_go', 'equation_tower', 'sudoku'];
+  'equation_signal', 'mystery_sign', 'gyulhap', 'nemo_count', 'hexagon', 'piggy_bank', 'hidden_word_plus', 'proposition_go', 'equation_tower', 'sudoku',
+  'indian_poker', 'two_sided_poker', 'sniper_holdem', 'choice_holdem', 'hit_stay', 'heavy13', 'time_auction', 'gold_silver_bronze', 'russian_roulette', 'black_white', 'black_white_2', 'gradation'];
 for (const key of TITLE_SCREEN_GAMES) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [TITLE_SCREEN_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
