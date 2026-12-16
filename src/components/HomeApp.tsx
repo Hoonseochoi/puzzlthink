@@ -7,7 +7,7 @@
  * game's #1 under it and "[nickname] N위" on it. Wider screens keep the classic home (HomeClient).
  */
 import { countPromo } from '@/lib/promoEvents';
-import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ComponentType, Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -40,6 +40,7 @@ import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 import { CHANGED_TAG } from './changedTags';
+import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
 
 // Games still marked NEW on the home (kept in step with the `new` flags of the classic home cards).
@@ -518,9 +519,9 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
 
         {/* every other game: picture tiles, three across */}
         <ul className="mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-3">
-          {rest.map((g) => (
-            // an off-screen card skips painting (big hi-dpi phones and foldables left some blank)
-            <li key={g.id} className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
+          {rest.map((g, i) => (<Fragment key={g.id}>
+            {/* an off-screen card skips painting (big hi-dpi phones and foldables left some blank) */}
+            <li className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
               <Link href={g.href} onClick={() => pushRecent(g.href)} className="block active:scale-95">
                 <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={xmasCard(g.id) ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                   <span className="absolute inset-[9%] overflow-hidden rounded-[14px] bg-[#17201e]/90"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
@@ -537,7 +538,9 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
                 <TopOne podium={podiums?.get(g.href)} also={g.href === '/block-stack' ? podiums?.get('/block-stack-glass') : undefined} />
               </Link>
             </li>
-          ))}
+            {/* a full row of ad every 15 cards (three across, so rows stay whole) */}
+            {(i + 1) % 15 === 0 && i + 1 < rest.length && <li className="col-span-full"><AdSlot placement="feed" className="py-1" /></li>}
+          </Fragment>))}
         </ul>
 
         {/* every game's rules and description: the /games page (it used to be the 게임 tab) */}
