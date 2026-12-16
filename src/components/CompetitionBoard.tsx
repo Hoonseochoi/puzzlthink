@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CalendarDays, ChevronDown, Crown, Swords } from 'lucide-react';
+import { CalendarDays, ChevronDown, Crown, Sigma, Swords } from 'lucide-react';
 import type { GameId } from '@/lib/stats';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
@@ -16,7 +16,7 @@ import { kstMonthDay, piecePeriodBounds, piecePeriodCap, piecePeriodOf, tokensBe
 import { useNow } from '@/lib/useNow';
 import DeadlineLeft from './DeadlineLeft';
 
-type Row = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null };
+type Row = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null; /** all-time board only: week → pieces earned that week */ per_week?: Record<string, number> };
 
 /**
  * One piece = one win against the hard AI. Drawn after the gold pieces from The Devil's Plan:
@@ -90,10 +90,25 @@ function GameWins({ row, cap }: { row: Row; cap: number }) {
   );
 }
 
+/** "1W ×30 · 3W ×5": an all-time row's pieces by week (competition_alltime / black_piece_alltime per_week). */
+export function WeekSplit({ perWeek, label, dark = false }: { perWeek?: Record<string, number>; label: string; dark?: boolean }) {
+  const weeks = Object.entries(perWeek ?? {}).map(([w, n]) => [Number(w), n] as const).filter(([, n]) => n > 0).sort((a, b) => a[0] - b[0]);
+  if (!weeks.length) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1">
+      <span className={`text-[10px] font-black ${dark ? 'text-white/40' : 'text-black/40'}`}>{label}</span>
+      {weeks.map(([w, n]) => (
+        <span key={w} className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-black ${dark ? 'bg-white/[0.06] text-white/75 ring-1 ring-white/10' : 'bg-white text-black/65 ring-1 ring-black/10'}`}>{w}W <span className={dark ? 'text-white/35' : 'text-black/35'}>×</span>{n}</span>
+      ))}
+    </div>
+  );
+}
+
 /**
  * 피스 경쟁전: everyone on one board. Each win against the hard AI (any game) is one piece, at most PIECE_WEEKS[week].cap per game
  * (the server caps it; 러시안 룰렛 and 인디언 포커 do not count); most pieces first,
  * a tie goes to whoever got there first. The top three stand on a podium; tap anyone to see their wins by game.
+ * The "전체" tab ranks the pieces earned over every week (competition_alltime): spending never lowers it.
  */
 export default function CompetitionBoard() {
   const t = useTranslations('Records');
@@ -102,25 +117,28 @@ export default function CompetitionBoard() {
   const now = useNow() || undefined;
   const current = piecePeriodOf(now); // moves on to the next week at its deadline, without a reload
   const weeks = Array.from({ length: current }, (_, i) => current - i); // newest first: the live week, then the finished ones
-  const [picked, setPicked] = useState<Week | null>(null); // null = the running week
-  const week = picked ?? current;
-  const setWeek = (w: Week) => setPicked(w === current ? null : w);
-  const [loaded, setLoaded] = useState<{ week: Week; rows: Row[] } | null>(null);
+  const [picked, setPicked] = useState<Week | 'all' | null>(null); // null = the running week, 'all' = every week added up
+  const all = picked === 'all';
+  const week = typeof picked === 'number' ? picked : current;
+  const setWeek = (w: Week | 'all') => setPicked(w === current ? null : w);
+  const board: Week | 'all' = all ? 'all' : week;
+  const [loaded, setLoaded] = useState<{ board: Week | 'all'; rows: Row[] } | null>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const live = pieceWeekLive(week, now);
-  const cap = piecePeriodCap(week);
+  const live = !all && pieceWeekLive(week, now);
+  const cap = all ? Infinity : piecePeriodCap(week);
   const { starts, ends } = piecePeriodBounds(week);
-  const rows = loaded?.week === week ? loaded.rows : null;
+  const rows = loaded?.board === board ? loaded.rows : null;
 
   useEffect(() => {
     let alive = true;
     const supabase = getSupabase();
-    if (!supabase) { setLoaded({ week, rows: [] }); return; } // eslint-disable-line react-hooks/set-state-in-effect -- no server: show the empty board
-    // 2W is ranked live (the SQL stops counting at its end); 1W is a frozen board.
-    const call = live ? supabase.rpc('competition_ranking', { p_limit: 50 }) : supabase.rpc('competition_final', { p_week: week, p_limit: 50 });
-    call.then(({ data }) => { if (alive) setLoaded({ week, rows: Array.isArray(data) ? (data as Row[]) : [] }); });
+    if (!supabase) { setLoaded({ board, rows: [] }); return; } // eslint-disable-line react-hooks/set-state-in-effect -- no server: show the empty board
+    // The running week is ranked live; a finished one is its frozen board; 'all' adds up what each week earned.
+    const call = board === 'all' ? supabase.rpc('competition_alltime', { p_limit: 50 })
+      : live ? supabase.rpc('competition_ranking', { p_limit: 50 }) : supabase.rpc('competition_final', { p_week: board, p_limit: 50 });
+    call.then(({ data }) => { if (alive) setLoaded({ board, rows: Array.isArray(data) ? (data as Row[]) : [] }); });
     return () => { alive = false; };
-  }, [user, week, live]);
+  }, [user, board, live]);
 
   const top = rows?.filter((r) => r.rank <= 50) ?? [];
   const me = rows?.find((r) => r.is_me) ?? null;
@@ -134,15 +152,22 @@ export default function CompetitionBoard() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-xl font-black"><Swords size={20} className="text-[#e8a33c]" />{t('competitionTitle')}</h2>
         <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-black/10 bg-[#e9e5dc] p-1 [scrollbar-width:none]" role="tablist" aria-label={t('pieceWeekTabs')}>
+          <button type="button" role="tab" aria-selected={all} onClick={() => { setWeek('all'); setOpen(null); }}
+            className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${all ? 'bg-[#e8a33c] text-white shadow' : 'text-black/50 hover:text-black'}`}>
+            <Sigma size={11} />{t('pieceWeekAll')}
+          </button>
           {weeks.map((w) => (
-            <button key={w} type="button" role="tab" aria-selected={week === w} onClick={() => { setWeek(w); setOpen(null); }}
-              className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${week === w ? 'bg-[#17201e] text-white shadow' : 'text-black/50 hover:text-black'}`}>
-              {!pieceWeekLive(w, now) && <Crown size={11} className={week === w ? 'text-[#ffd36b]' : ''} />}{pieceWeekLive(w, now) ? t('pieceWeekLive', { n: w }) : w === 1 ? t('pieceWeekHall', { n: w }) : t('pieceWeekEnded', { n: w })}
+            <button key={w} type="button" role="tab" aria-selected={!all && week === w} onClick={() => { setWeek(w); setOpen(null); }}
+              className={`flex shrink-0 items-center justify-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition ${!all && week === w ? 'bg-[#17201e] text-white shadow' : 'text-black/50 hover:text-black'}`}>
+              {!pieceWeekLive(w, now) && <Crown size={11} className={!all && week === w ? 'text-[#ffd36b]' : ''} />}{pieceWeekLive(w, now) ? t('pieceWeekLive', { n: w }) : w === 1 ? t('pieceWeekHall', { n: w }) : t('pieceWeekEnded', { n: w })}
             </button>
           ))}
         </div>
       </div>
-      {live ? <>
+      {all ? <>
+        <p className="mt-1 break-keep text-xs leading-5 text-black/45">{t('pieceAllDesc')}</p>
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#e8a33c]/40 bg-[#fff6e2] px-3 py-1 text-[11px] font-bold text-[#8a5a12]"><Sigma size={12} />{t('pieceAllRule')}</p>
+      </> : live ? <>
         <p className="mt-1 break-keep text-xs leading-5 text-black/45">{t('competitionDesc')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           <p className="inline-flex items-center gap-1.5 rounded-full bg-[#17201e] px-3 py-1 text-[11px] font-black text-[#ffe08a]"><CalendarDays size={12} />{t('piecePeriodLive', { start: kstMonthDay(starts), end: kstMonthDay(ends - 1) })}</p>
@@ -160,7 +185,7 @@ export default function CompetitionBoard() {
       {rows === null ? (
         <p className="mt-6 text-sm text-black/40">{t('competitionLoading')}</p>
       ) : !top.length ? (
-        <p className="mt-6 rounded-[24px] border border-dashed border-black/15 p-6 text-center text-sm text-black/45">{t('competitionEmpty')}</p>
+        <p className="mt-6 rounded-[24px] border border-dashed border-black/15 p-6 text-center text-sm text-black/45">{all ? t('pieceAllEmpty') : t('competitionEmpty')}</p>
       ) : (
         <>
           {/* Podium: 2nd · 1st · 3rd, the blocks stepping up to the middle. */}
@@ -172,7 +197,7 @@ export default function CompetitionBoard() {
               return (
                 <button key={place} type="button" onClick={() => toggle(row.rank)} aria-expanded={open === row.rank} className="group flex min-w-0 flex-col items-center text-center">
                   <span className="mb-1 text-2xl sm:text-3xl">{['🥇', '🥈', '🥉'][place - 1]}</span>
-                  <span className={`rounded-full ${place === 1 ? 'drop-shadow-[0_0_14px_rgba(255,196,60,.7)]' : ''} ${row.is_me ? 'ring-2 ring-[#ff6b4a] ring-offset-2' : ''}`}><Stone name={row.nickname} icon={`w${week}-${place}`} size={place === 1 ? 64 : 50} /></span>
+                  <span className={`rounded-full ${place === 1 ? 'drop-shadow-[0_0_14px_rgba(255,196,60,.7)]' : ''} ${row.is_me ? 'ring-2 ring-[#ff6b4a] ring-offset-2' : ''}`}><Stone name={row.nickname} icon={all ? undefined : `w${week}-${place}`} size={place === 1 ? 64 : 50} /></span>
                   <span className="mt-1.5 w-full truncate px-1 text-xs font-black sm:text-sm">{row.nickname}</span>
                   <PieceCount n={row.pieces} size={13} className="mt-0.5 text-sm sm:text-base" />
                   {live && <RankChange row={row} className="mt-1" />}
@@ -185,6 +210,7 @@ export default function CompetitionBoard() {
             <div className="mt-3 rounded-[20px] border border-black/10 bg-[#f9f7f1] p-3">
               <p className="mb-2 px-1 text-[11px] font-bold text-black/45">{t('piecesOf', { name: openRow.nickname, n: openRow.pieces })}</p>
               <GameWins row={openRow} cap={cap} />
+              {all && <WeekSplit perWeek={openRow.per_week} label={t('pieceAllWeeks')} />}
             </div>
           )}
 
@@ -243,7 +269,7 @@ function RankRow({ row, open, onToggle, live, cap }: { row: Row; open: boolean; 
         <PieceCount n={row.pieces} size={13} className="text-sm" />
         <ChevronDown size={15} className={`shrink-0 text-black/35 transition ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="border-t border-black/5 p-2.5"><GameWins row={row} cap={cap} /></div>}
+      {open && <div className="border-t border-black/5 p-2.5"><GameWins row={row} cap={cap} /><WeekSplit perWeek={row.per_week} label={t('pieceAllWeeks')} /></div>}
     </li>
   );
 }

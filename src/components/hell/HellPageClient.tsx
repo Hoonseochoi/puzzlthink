@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Award, Lock, Skull, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { hellGameList, hellGames, hellHref, hellLabel, hellUpdated } from '@/lib/hell';
+import { hellGameList, hellGames, hellHref, hellLabel, hellUpdated, hellWeekOf } from '@/lib/hell';
 import { useNow } from '@/lib/useNow';
 import type { GameId } from '@/lib/stats';
 import { getSupabase } from '@/lib/supabase';
@@ -121,7 +121,7 @@ export default function HellPageClient() {
           ) : (
             <>
               <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-[10px] font-black tracking-[0.12em] text-white/40">{t('myPieces')}</p><BlackPieceCount n={me?.pieces ?? 0} size={16} className="mt-1 text-2xl" /></div>
+                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-[10px] font-black tracking-[0.12em] text-white/40">{t('myPieces', { n: hellWeekOf(now || undefined) })}</p><BlackPieceCount n={me?.pieces ?? 0} size={16} className="mt-1 text-2xl" /></div>
                 <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"><p className="text-[10px] font-black tracking-[0.12em] text-white/40">{t('myRankLabel')}</p><p className="mt-1 font-mono text-2xl font-black">{me ? t('myRank', { rank: me.rank }) : '—'}</p></div>
               </div>
               {!me && ranking !== null && <p className="mt-3 text-xs text-white/45">{t('myNone')}</p>}
