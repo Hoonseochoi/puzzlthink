@@ -17,7 +17,8 @@ import { GameUpdatesSection } from '@/components/GameUpdates';
 import { OriginalMark } from '@/components/propositionGo/PropParts';
 import KeyArtStage from './KeyArtStage';
 import TitleActions from './TitleActions';
-import { KeyArt } from './KeyArt';
+import { ANIMATED_ART, KeyArt } from './KeyArt';
+import { StillArt } from './StillArt';
 
 const LOGO: Record<'glow' | 'lamp' | 'steel', string> = {
   glow: 'text-white [text-shadow:0_0_34px_color-mix(in_srgb,var(--accent)_60%,transparent)]',
@@ -63,8 +64,8 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
         {/* The stage: the board playing a short scene. Full width on a phone, the right half from md. */}
         <div className="relative -mx-4 -mt-[66px] grid h-[366px] place-items-center overflow-hidden pt-[54px] sm:-mx-5 md:order-2 md:mx-0 md:mt-0 md:h-[460px] md:pt-0 md:rounded-[32px] md:border md:border-white/10 md:shadow-[0_30px_80px_-30px_rgba(0,0,0,.8)]"
           style={{ background: theme.stage ?? (dark ? 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 30%, #0b0b0e) 0%, color-mix(in srgb, var(--accent) 10%, #0b0b0e) 55%, transparent 100%)' : 'radial-gradient(ellipse 60% 70% at 50% 45%, color-mix(in srgb, var(--accent) 22%, #fff) 0%, transparent 100%)') }}>
-          <KeyArtStage loop={art ? undefined : theme.loop} className="h-[236px] w-[236px] md:h-[380px] md:w-[380px]">
-            {art ?? <KeyArt id={id} />}
+          <KeyArtStage loop={!art && ANIMATED_ART.has(id) ? theme.loop : undefined} className="h-[236px] w-[236px] md:h-[380px] md:w-[380px]">
+            {art ?? (ANIMATED_ART.has(id) ? <KeyArt id={id} /> : <StillArt id={id} />)}
           </KeyArtStage>
           {replay && <div className="absolute right-4 top-[14px] z-10 md:right-5 md:top-5"><LogicReplayButton game={replay} variant="chip" /></div>}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-b from-transparent to-(--title-bg) md:hidden" />
@@ -76,7 +77,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
             {t.has(`${key}.series`) && <span className={`${chip} ${dark ? 'border-white/12 bg-white/5 text-white/60' : 'border-black/10 bg-white/70 text-black/55'}`}>{t(`${key}.series`)}</span>}
           </div>
           <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}</h1>
-          {tEn && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
+          {tEn && tEn(id) !== tc(id) && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
           {t.has(`${key}.hook`) && <p className={`mx-auto mt-2.5 max-w-[340px] break-keep text-[15px] leading-[1.55] md:mx-0 md:max-w-[460px] md:text-[17px] ${dark ? 'text-white/65 [&_b]:text-white' : 'text-black/60 [&_b]:text-black'}`}>{t.rich(`${key}.hook`, { b: (s) => <b className="font-extrabold">{s}</b> })}</p>}
           <TitleActions guide={guide} dark={dark} />
           {/* Key facts: one row of three, the line between the buttons above and the ad below. */}

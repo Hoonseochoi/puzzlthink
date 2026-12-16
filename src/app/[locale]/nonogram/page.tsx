@@ -26,7 +26,7 @@ export default async function NonogramPage({ params }: { params: Promise<{ local
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('nonogram'), path: '/nonogram' }]),
     ] }} />
-    <GameGate game="nonogram" accent={LOGIC.nonogram.accent} ink={LOGIC.nonogram.ink} hero={<GameIntroHero locale={locale} id="nonogram" />} guide={<TextGuide locale={locale} namespace="NonogramGuide" />}>
+    <GameGate game="nonogram" accent={LOGIC.nonogram.accent} ink={LOGIC.nonogram.ink} hero={<GameIntroHero locale={locale} id="nonogram" />} guide={<TextGuide locale={locale} game="nonogram" namespace="NonogramGuide" />}>
       <LogicGame game="nonogram" />
     </GameGate>
   </>;

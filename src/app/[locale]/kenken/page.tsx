@@ -26,7 +26,7 @@ export default async function KenKenPage({ params }: { params: Promise<{ locale:
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('kenken'), path: '/kenken' }]),
     ] }} />
-    <GameGate game="kenken" accent={LOGIC.kenken.accent} ink={LOGIC.kenken.ink} hero={<GameIntroHero locale={locale} id="kenken" />} guide={<TextGuide locale={locale} namespace="KenKenGuide" />}>
+    <GameGate game="kenken" accent={LOGIC.kenken.accent} ink={LOGIC.kenken.ink} hero={<GameIntroHero locale={locale} id="kenken" />} guide={<TextGuide locale={locale} game="kenken" namespace="KenKenGuide" />}>
       <LogicGame game="kenken" />
     </GameGate>
   </>;

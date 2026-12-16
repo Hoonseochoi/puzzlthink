@@ -26,7 +26,7 @@ export default async function MagicSwapPage({ params }: { params: Promise<{ loca
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('magicswap'), path: '/magic-square' }]),
     ] }} />
-    <GameGate game="magicswap" accent={LOGIC.magicswap.accent} ink={LOGIC.magicswap.ink} hero={<GameIntroHero locale={locale} id="magicswap" />} guide={<TextGuide locale={locale} namespace="MagicSwapGuide" />}>
+    <GameGate game="magicswap" accent={LOGIC.magicswap.accent} ink={LOGIC.magicswap.ink} hero={<GameIntroHero locale={locale} id="magicswap" />} guide={<TextGuide locale={locale} game="magicswap" namespace="MagicSwapGuide" />}>
       <LogicGame game="magicswap" />
     </GameGate>
   </>;

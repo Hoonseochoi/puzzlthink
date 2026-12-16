@@ -8,6 +8,9 @@ import { Keeper } from '@/components/fogSlither/FogParts';
  * and end on the finished picture: KeyArtStage restarts them while the stage is on screen, and with reduced motion
  * they jump to that last frame. Coordinates are worked out once per server, not per request.
  */
+/** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
+export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>(['slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord']);
+
 export function KeyArt({ id }: { id: GameId }): ReactNode {
   switch (id) {
     case 'slitherlink': return <SlitherArt />;

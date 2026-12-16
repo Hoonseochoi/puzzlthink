@@ -2402,6 +2402,7 @@
       },
       "merge2048": {
         "tagline": "Slide matching numbers together and grow the little square characters into stones on your way to 2048 — a calm number puzzle.",
+        "hook": "Slide matching numbers together and reach <b>2048</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "Free play · challenge run (until stuck) · 5 or 10-min friend race",
         "level": "Easy to start (the corner trick takes you further)",
@@ -2722,6 +2723,7 @@
       },
       "masyu": {
         "tagline": "Draw one loop through the cell centers that passes every stone. Go straight through white and turn next to it; turn on black and go two cells each way. Two rules, endless thinking. Claim new maps, steal others' and race friends.",
+        "hook": "Straight through white, turn on black: <b>one loop through every stone</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "3–20 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2738,6 +2740,7 @@
       },
       "colorlink": {
         "tagline": "Join each pair of same-coloured stones with a line. Lines never overlap, and when you're done no cell may be empty. Rules anyone gets at once, on a colourful board. Claim new maps, steal others' and race friends.",
+        "hook": "Join each colour pair and leave <b>not a single empty cell</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "1–3 min a board",
         "level": "5×5 · 6×6 · 7×7 (random boards with one answer)",
@@ -2753,6 +2756,7 @@
       },
       "onestroke": {
         "tagline": "Start on 1, pass the numbers in order and end on the last one, visiting every cell exactly once. One satisfying swipe, and one dead-end cell away from trouble. Claim new maps, steal others' and race friends.",
+        "hook": "From 1 in order, draw one line that visits <b>every cell exactly once</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "1–3 min a board",
         "level": "5×5 · 6×6 · 7×7 (random boards with one answer)",
@@ -2768,6 +2772,7 @@
       },
       "binairo": {
         "tagline": "Fill the board with black and white stones: never three of a colour in a row, every line half and half. Read the = and × hints and settle one cell at a time. 1–3 minutes a board. Claim new maps, steal others' and race friends.",
+        "hook": "Never three in a row, and every line <b>half black, half white</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "1–3 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards solvable by logic)",
@@ -2783,6 +2788,7 @@
       },
       "hexslither": {
         "tagline": "Draw along the sides of the hexagons to make one loop that never branches. A number counts how many of its cell's six sides the loop uses. Tap a side or drag from dot to dot to draw, and mark ✕. 3–12 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "hook": "Draw along the hexagon sides, as many as each number says, into <b>one unbroken loop</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "3–12 min a board",
         "level": "⬡4 · ⬡5 · ⬡6 (random hex boards with one answer)",
@@ -2798,6 +2804,7 @@
       },
       "kenken": {
         "tagline": "Put 1 to N once in every row and column, and make each cage's target (+ − × ÷) in its corner. Tap a cell, enter a number, keep candidates as notes. 2–10 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "hook": "1 to N in every line, and every cage <b>makes its sum</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "2–10 min a board",
         "level": "4×4 · 5×5 · 6×6 (random boards with one answer)",
@@ -2813,6 +2820,7 @@
       },
       "hitori": {
         "tagline": "A board full of numbers: cover the repeats with stones so each row and column shows every number at most once. Stones never touch side by side, and the uncovered cells stay in one piece. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "hook": "Cover the repeats so <b>every number shows once</b> per row and column.",
         "players": "1 player or 2–4 friends",
         "pace": "2–8 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2828,6 +2836,7 @@
       },
       "nurikabe": {
         "tagline": "Every number is an island of that many cells; everything else is one connected sea, and no 2×2 block may be all sea. Tap to lay sea stones, dot the island cells. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "hook": "Leave each number its island and paint the rest <b>one connected sea</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "2–8 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2843,6 +2852,7 @@
       },
       "starbattle": {
         "tagline": "Place stones on a board cut into coloured regions: exactly one per row, column and region, and no two touching. 1–5 minutes a board, one rule, and you'll want another. Claim new maps, steal others' and race friends.",
+        "hook": "<b>Exactly one stone</b> in every row, column and region, and none touching.",
         "players": "1 player or 2–4 friends",
         "pace": "1–5 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2858,6 +2868,7 @@
       },
       "nonogram": {
         "tagline": "Fill cells from the numbers beside each row and column to reveal a hidden picture, which lights up in our stone colours when done. Pure logic, no guessing, plus a challenge to claim and steal maps and races with friends.",
+        "hook": "Fill cells by the row and column numbers to reveal <b>the hidden picture</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "2–20 min a board",
         "level": "5×5 · 10×10 · 15×15 (random pictures solvable by logic)",
@@ -2955,6 +2966,7 @@
       },
       "magicswap": {
         "tagline": "A magic square, where every row, column and diagonal has the same sum, with a few pairs of numbers swapped. Use the + and − on each line to find the two culprit tiles and swap them back. Claim new maps, steal others' and race up to 6 friends.",
+        "hook": "Find <b>the two swapped tiles</b> in a magic square whose sums are off.",
         "players": "1 player or 2–6 friends",
         "pace": "1–5 min a board",
         "level": "5×5 · 6×6 · 7×7 (random magic squares, scrambled)",
@@ -2970,6 +2982,7 @@
       },
       "blockstack": {
         "tagline": "Five drawings — top, front, back, left and right — and a pile of block characters with faces. Match every view with the right number of cubes and there is exactly one answer. The base mode is two boards against the clock; glass mode is one board with see-through cubes. Claim new maps and steal others.",
+        "hook": "Read five drawings and build <b>the one pile that fits them all</b>.",
         "players": "1, or 2–4 friends",
         "pace": "2–6 minutes (two boards in base mode)",
         "level": "5×5 · up to 4 high · 6 colours (3×3 and 4×4 in practice)",

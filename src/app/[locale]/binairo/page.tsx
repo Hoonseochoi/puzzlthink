@@ -26,7 +26,7 @@ export default async function BinairoPage({ params }: { params: Promise<{ locale
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('binairo'), path: '/binairo' }]),
     ] }} />
-    <GameGate game="binairo" accent={LOGIC.binairo.accent} ink={LOGIC.binairo.ink} hero={<GameIntroHero locale={locale} id="binairo" />} guide={<TextGuide locale={locale} namespace="BinairoGuide" />}>
+    <GameGate game="binairo" accent={LOGIC.binairo.accent} ink={LOGIC.binairo.ink} hero={<GameIntroHero locale={locale} id="binairo" />} guide={<TextGuide locale={locale} game="binairo" namespace="BinairoGuide" />}>
       <LogicGame game="binairo" />
     </GameGate>
   </>;

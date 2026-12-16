@@ -7,6 +7,7 @@ import TextGuide from '@/components/TextGuide';
 import LogicGame from '@/components/logic/LogicGame';
 import SiblingGameLink from '@/components/SiblingGameLink';
 import { LOGIC } from '@/lib/logicPuzzles';
+import { hasTitleScreen } from '@/lib/gameTheme';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -23,10 +24,11 @@ export default async function ColorLinkPage({ params }: { params: Promise<{ loca
   const faq = t.raw('faq') as { q: string; a: string }[];
   const korean = locale !== 'en';
   // 「컬러 잇기」 (this solo puzzle) and 「컬러 링크」 (the Devil's Plan 3 final duel) share a name: link the other one.
-  const hero = (
+  const sibling = <SiblingGameLink href="/color-link-duel" accent="#7c6cff" name={korean ? '컬러 링크' : 'Color Link Duel'} note={korean ? '데블스플랜3 결승의 1:1 대결은 여기' : "the 1:1 duel from The Devil's Plan 3 final"} />;
+  const hero = hasTitleScreen('colorlink') ? <GameIntroHero locale={locale} id="colorlink" extra={<div className="mt-3">{sibling}</div>} /> : (
     <div>
       <GameIntroHero locale={locale} id="colorlink" />
-      <div className="mt-3"><SiblingGameLink href="/color-link-duel" accent="#7c6cff" name={korean ? '컬러 링크' : 'Color Link Duel'} note={korean ? '데블스플랜3 결승의 1:1 대결은 여기' : "the 1:1 duel from The Devil's Plan 3 final"} /></div>
+      <div className="mt-3">{sibling}</div>
     </div>
   );
   return <>
@@ -35,7 +37,7 @@ export default async function ColorLinkPage({ params }: { params: Promise<{ loca
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('colorlink'), path: '/color-link' }]),
     ] }} />
-    <GameGate game="colorlink" accent={LOGIC.colorlink.accent} ink={LOGIC.colorlink.ink} hero={hero} guide={<TextGuide locale={locale} namespace="ColorLinkGuide" />}>
+    <GameGate game="colorlink" accent={LOGIC.colorlink.accent} ink={LOGIC.colorlink.ink} hero={hero} guide={<TextGuide locale={locale} game="colorlink" namespace="ColorLinkGuide" />}>
       <LogicGame game="colorlink" />
     </GameGate>
   </>;

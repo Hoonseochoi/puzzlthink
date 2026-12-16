@@ -26,7 +26,7 @@ export default async function HexSlitherPage({ params }: { params: Promise<{ loc
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('hexslither'), path: '/hex-slitherlink' }]),
     ] }} />
-    <GameGate game="hexslither" accent={LOGIC.hexslither.accent} ink={LOGIC.hexslither.ink} hero={<GameIntroHero locale={locale} id="hexslither" />} guide={<TextGuide locale={locale} namespace="HexSlitherGuide" />}>
+    <GameGate game="hexslither" accent={LOGIC.hexslither.accent} ink={LOGIC.hexslither.ink} hero={<GameIntroHero locale={locale} id="hexslither" />} guide={<TextGuide locale={locale} game="hexslither" namespace="HexSlitherGuide" />}>
       <LogicGame game="hexslither" />
     </GameGate>
   </>;

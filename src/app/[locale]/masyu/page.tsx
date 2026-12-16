@@ -26,7 +26,7 @@ export default async function MasyuPage({ params }: { params: Promise<{ locale: 
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('masyu'), path: '/masyu' }]),
     ] }} />
-    <GameGate game="masyu" accent={LOGIC.masyu.accent} ink={LOGIC.masyu.ink} hero={<GameIntroHero locale={locale} id="masyu" />} guide={<TextGuide locale={locale} namespace="MasyuGuide" />}>
+    <GameGate game="masyu" accent={LOGIC.masyu.accent} ink={LOGIC.masyu.ink} hero={<GameIntroHero locale={locale} id="masyu" />} guide={<TextGuide locale={locale} game="masyu" namespace="MasyuGuide" />}>
       <LogicGame game="masyu" />
     </GameGate>
   </>;

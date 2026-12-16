@@ -5,7 +5,11 @@ import type { GameId } from './gameCatalog';
  * H1, one big start button and mode chips) instead of the plain intro (src/components/GameIntroHero.tsx).
  * The switch is per game: take a game out of TITLE_SCREEN to put its page back as it was.
  */
-export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>(['slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord']);
+export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord',
+  // still key art (src/components/titleScreen/StillArt.tsx)
+  'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048',
+]);
 export const hasTitleScreen = (id: GameId) => TITLE_SCREEN.has(id);
 
 /** Per-game look of the title screen. Everything is optional: the page's --accent colours the rest. */

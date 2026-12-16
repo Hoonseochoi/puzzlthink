@@ -26,7 +26,7 @@ export default async function HitoriPage({ params }: { params: Promise<{ locale:
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('hitori'), path: '/hitori' }]),
     ] }} />
-    <GameGate game="hitori" accent={LOGIC.hitori.accent} ink={LOGIC.hitori.ink} hero={<GameIntroHero locale={locale} id="hitori" />} guide={<TextGuide locale={locale} namespace="HitoriGuide" />}>
+    <GameGate game="hitori" accent={LOGIC.hitori.accent} ink={LOGIC.hitori.ink} hero={<GameIntroHero locale={locale} id="hitori" />} guide={<TextGuide locale={locale} game="hitori" namespace="HitoriGuide" />}>
       <LogicGame game="hitori" />
     </GameGate>
   </>;

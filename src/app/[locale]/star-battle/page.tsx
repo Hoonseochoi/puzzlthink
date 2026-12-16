@@ -26,7 +26,7 @@ export default async function StarBattlePage({ params }: { params: Promise<{ loc
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('starbattle'), path: '/star-battle' }]),
     ] }} />
-    <GameGate game="starbattle" accent={LOGIC.starbattle.accent} ink={LOGIC.starbattle.ink} hero={<GameIntroHero locale={locale} id="starbattle" />} guide={<TextGuide locale={locale} namespace="StarBattleGuide" />}>
+    <GameGate game="starbattle" accent={LOGIC.starbattle.accent} ink={LOGIC.starbattle.ink} hero={<GameIntroHero locale={locale} id="starbattle" />} guide={<TextGuide locale={locale} game="starbattle" namespace="StarBattleGuide" />}>
       <LogicGame game="starbattle" />
     </GameGate>
   </>;

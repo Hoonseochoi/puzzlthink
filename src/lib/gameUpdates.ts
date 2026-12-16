@@ -1516,6 +1516,18 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
   if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// Title screens (src/lib/gameTheme.ts TITLE_SCREEN): games that got the new first screen without a note of their own.
+const TITLE_SCREEN_NOTE: GameUpdate = {
+  date: '12/17', icon: Sparkles,
+  ko: { title: '새 첫 화면', desc: '들어오면 게임 그림과 큰 「바로 플레이」 버튼이 먼저 보여요. 모드는 버튼 아래 칩으로 고르고, 규칙·공략은 그대로 아래에 있어요.' },
+  en: { title: 'A new title screen', desc: 'The page now opens on the game\'s picture and one big Play button. Pick a mode from the chips under it; the rules and guide are still right below.' },
+};
+const TITLE_SCREEN_GAMES = ['hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'masyu', 'magicswap', 'blockstack', 'merge2048'];
+for (const key of TITLE_SCREEN_GAMES) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [TITLE_SCREEN_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 // Christmas look for the logic puzzles (src/lib/xmasTheme.ts): on until the end of 12/31.
 const XMAS_LOOK: Record<string, { ko: string; en: string }> = {
   masyu: { ko: '돌들이 산타 모자를 쓰고, 고리는 꼬마전구 줄이 됐어요.', en: 'The stones wear Santa hats and the loop is a string of fairy lights.' },

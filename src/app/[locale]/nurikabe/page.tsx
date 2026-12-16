@@ -26,7 +26,7 @@ export default async function NurikabePage({ params }: { params: Promise<{ local
       faqJsonLd(faq),
       breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: tc('nurikabe'), path: '/nurikabe' }]),
     ] }} />
-    <GameGate game="nurikabe" accent={LOGIC.nurikabe.accent} ink={LOGIC.nurikabe.ink} hero={<GameIntroHero locale={locale} id="nurikabe" />} guide={<TextGuide locale={locale} namespace="NurikabeGuide" />}>
+    <GameGate game="nurikabe" accent={LOGIC.nurikabe.accent} ink={LOGIC.nurikabe.ink} hero={<GameIntroHero locale={locale} id="nurikabe" />} guide={<TextGuide locale={locale} game="nurikabe" namespace="NurikabeGuide" />}>
       <LogicGame game="nurikabe" />
     </GameGate>
   </>;
