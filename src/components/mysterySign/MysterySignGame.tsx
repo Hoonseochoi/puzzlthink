@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowLeftRight, Check, ChevronDown, Flag, GraduationCap, Loader2, Megaphone, RotateCcw, SkipForward, Target, Trophy, WifiOff, X } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -310,6 +311,7 @@ export default function MysterySignGame() {
               </ul>
               <p className="mt-3 text-center text-[11px] text-white/35">{c.noRulesShown}</p>
               <button type="button" disabled={busy} onClick={start} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{c.again}</button>
+              <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
         </section>

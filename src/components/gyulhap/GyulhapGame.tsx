@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3, Eye, Flag, Info, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -131,6 +132,7 @@ export default function GyulhapGame() {
               {mode === 'practice' ? <button type="button" onClick={() => revealAnswers(false)} className={`${BTN} py-3 text-sm`}><Eye size={14} />{t('answerCheck')}</button> : <button type="button" onClick={() => revealAnswers(true)} className={`${BTN} py-3 text-sm text-[#ffb2aa]`}><Flag size={14} />{t('giveUp')}</button>}
             </div> : finished ? <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={restart} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('again')}</button></div> : null}
             {mode !== 'practice' && (finished ? voided && <VoidedNotice game="gyulhap" nameKey="gyulhap" facts={{ mode, score, rounds: round }} /> : <BoardExitRule />)}
+            {finished && <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
           </div>
         </section>
         <aside className="flex flex-col gap-4">

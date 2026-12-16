@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Eye, RotateCcw, SkipForward, Target, Timer, Trophy } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -166,6 +167,7 @@ export default function EquationSignalGame() {
                 </li>
               ))}</ul>
               <button type="button" onClick={() => start()} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{c.again}</button>
+              <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
 

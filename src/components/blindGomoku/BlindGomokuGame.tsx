@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Eye, EyeOff, RotateCcw, ShieldQuestion, Sparkles } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import { reportGame } from '@/lib/stats';
@@ -170,6 +171,7 @@ export default function BlindGomokuGame() {
           />
 
           {phase === 'finished' && <ReplayBar moves={moves} replay={replay} />}
+          {phase === 'finished' && <AdSlot placement="result" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
         </section>
 
         <aside className="flex flex-col gap-4">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -121,6 +122,7 @@ export default function MorrisGame() {
                   {matchOver
                     ? <button type="button" onClick={newMatch} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={15} />{t('newMatch')}</button>
                     : <button type="button" onClick={nextRound} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{t('nextRound')}<ChevronRight size={15} /></button>}
+                  {matchOver && <AdSlot placement="result" tone="dark" compact className="mt-4 w-full border-t border-white/10 pt-4" />}
                 </div>
               </div>
             )}

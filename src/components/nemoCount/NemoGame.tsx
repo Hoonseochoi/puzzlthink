@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Check, Clock3, Flag, GraduationCap, Infinity as InfinityIcon, ListChecks, RotateCcw, Send, SkipForward, Swords, Timer, Trophy, X, Zap } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import ShareButtons from '@/components/ShareButtons';
+import AdSlot from '@/components/AdSlot';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -308,6 +309,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
                 </section>
               )}
               <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => startChallenge(duel ? null : limit)} className={`${BTN} w-full py-3`}><RotateCcw size={14} />{duel ? t('duelRetry') : t('again')}</button></div>
+              <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Crown, Hand, RotateCcw, Send } from 'lucide-react';
 import { BTN, BTN_ACCENT, HEADING, KICKER, PANEL, PANEL_TITLE, STAGE } from '@/components/ui/gameUi';
+import AdSlot from '@/components/AdSlot';
 import HomeButton from '@/components/ui/HomeButton';
 import {
   type Color, type PbAction, type PbEvent, type PbState, ANSWER_MS, DOUBT_MS, PB_MAX_PUT, PUT_MS, PB_WIN, RESET_VOTES, ranking,
@@ -323,6 +324,7 @@ export function PiggyTable({ s, me: seat, onAct, onAgain, seatIds }: { s: PbStat
             <button type="button" onClick={() => setReplay(true)} className={`${BTN} mt-5 w-full py-3`}>저금통 복기 보기</button>
             {!onAgain && <p className="mt-2 text-[11px] text-white/40">방장이 다시 시작하면 새 판이 열려요</p>}
             <div className={`mt-2 grid gap-2 ${onAgain ? 'grid-cols-[1fr_2fr]' : ''}`}><HomeButton block className="!rounded-md" />{onAgain && <button type="button" onClick={onAgain} className={`${BTN_ACCENT} w-full py-3`}>다시 하기</button>}</div>
+            <AdSlot placement="result" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
           </div>
         </div>
       )}
