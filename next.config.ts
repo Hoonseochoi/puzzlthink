@@ -59,6 +59,14 @@ const SECURITY = [
 ];
 
 const nextConfig: NextConfig = {
+  /**
+   * Never stream metadata into <body>. Dynamic pages (the /devlog, /lab and /game-theory hubs are force-dynamic for
+   * scheduled posts) otherwise send <title>, description and canonical after </head> to every crawler not on the
+   * default "HTML-limited" list, which includes Googlebot and KakaoTalk's link scraper, and drop the hreflang links.
+   * Search Console then reported /ko/devlog and /ko/lab as "duplicate without user-selected canonical".
+   * Prerendered pages are unaffected; their metadata is already in <head>.
+   */
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY },
