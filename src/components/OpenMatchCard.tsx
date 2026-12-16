@@ -31,7 +31,7 @@ export function FitTile({ title, children, className = 'rounded-lg bg-white/[.06
   useEffect(() => {
     const o = outer.current;
     if (!o) return;
-    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; } // eslint-disable-line react-hooks/set-state-in-effect -- no observer (very old browsers): draw at once
     // Within ~1.5 screens below (or beside, in a sideways row), so the picture is ready before it scrolls in.
     // A tile in a hidden block (display: none) never intersects: it draws when the block is shown.
     const io = new IntersectionObserver((entries) => {
