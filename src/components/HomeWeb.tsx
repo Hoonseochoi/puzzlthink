@@ -248,7 +248,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
           <LiarBar />
         </div>
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
-        <AdSlot placement="top" card className="mt-4" />
+        <AdSlot placement="top" card="h-[90px]" className="mt-4" />
 
         <div className="mt-6 grid gap-6 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_316px] lg:gap-7">
           <div className="min-w-0">
@@ -292,7 +292,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                     </Link>
                   </li>
                   {/* an ad row every three rows of cards (rows stay whole: the grid is 4 or 5 across) */}
-                  {(i + 1) % (cols * 3) === 0 && i + 1 < list.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card /></li>}
+                  {(i + 1) % (cols * 3) === 0 && i + 1 < list.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card="h-[250px]" /></li>}
                 </Fragment>);
               })}
             </ul>

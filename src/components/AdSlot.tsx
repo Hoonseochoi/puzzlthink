@@ -21,8 +21,9 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  */
 export default function AdSlot({ placement, tone = 'light', compact = false, card = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
-  /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). */
-  card?: boolean;
+  /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). The ad is sized to
+   *  the card (its height class, e.g. 'h-[250px]'), never wider than it. */
+  card?: boolean | string;
 }) {
   const slot = AD_SLOTS[placement];
   const locale = useLocale();
@@ -58,11 +59,10 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
-        className={`adsbygoogle block w-full overflow-hidden rounded-xl ${height}`}
+        className={`adsbygoogle block w-full overflow-hidden rounded-xl ${typeof card === 'string' ? card : 'h-[250px]'}`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
+        data-full-width-responsive="false"
       />
     </div>
   );
