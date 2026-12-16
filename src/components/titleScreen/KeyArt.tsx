@@ -3,6 +3,7 @@ import type { GameId } from '@/lib/gameCatalog';
 import { Keeper } from '@/components/fogSlither/FogParts';
 import { BinairoArt, BlockStackArt, ColorLinkArt, HexSlitherArt, HitoriArt, KenKenArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, StarBattleArt, SudokuArt } from './LogicScenes';
 import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt, WallGoArt } from './BoardScenes';
+import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySignArt, NemoCountArt, PiggyBankKeyArt } from './BrainScenes';
 
 /**
  * Key art of a game's title screen: its real board, drawn in SVG, playing a short scene (the loop closing, the fog
@@ -17,6 +18,7 @@ export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
   'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack',
   'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail', 'wallgo',
   'janggi', 'russianJanggi', 'cardJanggi', 'colorLinkDuel', 'threeStoryOmok', 'fourThree', 'mineOblivion',
+  'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus',
 ]);
 
 export function KeyArt({ id }: { id: GameId }): ReactNode {
@@ -53,6 +55,13 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'threeStoryOmok': return <ThreeStoryOmokArt />;
     case 'fourThree': return <FourThreeArt />;
     case 'mineOblivion': return <MineOblivionArt />;
+    case 'equationSignal': return <EquationSignalArt />;
+    case 'mysterySign': return <MysterySignArt />;
+    case 'gyulhap': return <GyulhapArt />;
+    case 'nemoCount': return <NemoCountArt />;
+    case 'hexagon': return <HexagonArt />;
+    case 'piggyBank': return <PiggyBankKeyArt />;
+    case 'hiddenWordPlus': return <HiddenWordPlusArt />;
     default: return null;
   }
 }
