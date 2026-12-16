@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import HomeApp from './HomeApp';
 import HomeWeb from './HomeWeb';
 import { MorrisBoard } from './morris/MorrisParts';
-import LaserPiece from './laserJanggi/LaserPiece';
 import RJPiece, { CUP_RATIO } from './russianJanggi/RJPiece';
 import OpenMatchCard from './OpenMatchCard';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
@@ -16,7 +15,7 @@ import { MonorailBoard } from './monorail/MonorailParts';
 import { FtBoard } from './fourThree/FourThreeParts';
 import type { Board } from '@/lib/fourThree';
 import { newMonorail } from '@/lib/monorail';
-import { BlackWhite2Tile, JanggiTile, NemoCountTile, RouletteTile, SudokuTile, WallGo2Tile, WallGoTile } from './tiles/BoardTiles';
+import { BlackWhite2Tile, JanggiTile, LaserJanggiTile, NemoCountTile, PointOmokTile, RouletteTile, SudokuTile, WallGo2Tile, WallGoTile } from './tiles/BoardTiles';
 import Merge2048Preview from './merge2048/Merge2048Preview';
 import { HitStayTile } from './hitStay/HitStayPreview';
 import { SniperHoldemTile } from './sniperHoldem/SniperHoldemPreview';
@@ -95,19 +94,6 @@ function BlindGomokuPreview() {
   </div>;
 }
 
-/** 포인트 오목: a board corner with black and white stones and three points put up for bidding. */
-function PointOmokPreview() {
-  const stones = new Map<number, 0 | 1>([[1, 0], [6, 1], [7, 0], [8, 1], [11, 0], [12, 0], [13, 1], [16, 1], [18, 0]]);
-  const points = [21, 22, 23];
-  return <div className="relative grid aspect-square w-full grid-cols-5 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[#12131a] p-2 shadow-xl ring-1 ring-[#ff5d8f]/30 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">
-    <div className="absolute inset-[12%]" style={{ backgroundImage: 'linear-gradient(to right, transparent 49%, rgba(201,207,227,.3) 49%, rgba(201,207,227,.3) 51%, transparent 51%), linear-gradient(to bottom, transparent 49%, rgba(201,207,227,.3) 49%, rgba(201,207,227,.3) 51%, transparent 51%)', backgroundSize: '25% 25%' }} />
-    {Array.from({ length: 25 }, (_, index) => <span key={index} className="relative z-10 flex items-center justify-center">
-      {stones.has(index) && <b className={`absolute inset-[14%] rounded-full shadow-md ${stones.get(index) === 0 ? 'bg-[radial-gradient(circle_at_34%_30%,#5a5f6b,#15171c_45%,#050507)]' : 'bg-[radial-gradient(circle_at_34%_30%,#fff,#e9ecf2_45%,#aab1be)]'}`} />}
-      {points.includes(index) && <b className="absolute inset-[16%] flex items-center justify-center rounded-full bg-[#ff5d8f]/30 font-mono text-xs font-black text-white ring-2 ring-[#ff5d8f]">{points.indexOf(index) + 1}</b>}
-    </span>)}
-    <span className="absolute right-2 top-2 z-20 rounded-full bg-[#17201e] px-2 py-1 text-[7px] font-black tracking-wider text-[#ff5d8f] sm:right-3 sm:top-3 sm:text-[9px]">10P</span>
-  </div>;
-}
 
 /** The 돼지 저금통 table at 300×300: four stepped boxes with gold pigs around the clock. */
 function HexagonPreview() {
@@ -157,15 +143,6 @@ function SlitherPreview() {
 }
 
 
-function LaserJanggiPreview() {
-  const pieces = [
-    { id:'hp-l',owner:0 as const,type:'laser' as const,row:0,col:0,direction:1 as const },
-    { id:'hp-t',owner:0 as const,type:'triangle' as const,row:0,col:0,direction:1 as const },
-    { id:'hp-s',owner:1 as const,type:'splitter' as const,row:0,col:0,direction:0 as const },
-    { id:'hp-k',owner:1 as const,type:'king' as const,row:0,col:0,direction:0 as const },
-  ];
-  return <div className="relative grid aspect-square w-full grid-cols-4 grid-rows-4 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[#05080d] p-2 shadow-xl ring-1 ring-[#59e6ff]/30 sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-3 sm:shadow-2xl">{Array.from({length:16},(_,i)=><span key={i} className="border-b border-r border-[#59e6ff]/20" />)}<span className="absolute left-[9%] top-[58%] h-[22%] w-[22%]"><LaserPiece piece={pieces[0]} /></span><span className="absolute left-[38%] top-[58%] h-[22%] w-[22%]"><LaserPiece piece={pieces[1]} /></span><span className="absolute right-[10%] top-[12%] h-[22%] w-[22%]"><LaserPiece piece={pieces[3]} /></span><span className="absolute right-[38%] top-[34%] h-[22%] w-[22%]"><LaserPiece piece={pieces[2]} /></span><i className="absolute left-[27%] top-[68.5%] h-[2px] w-[20%] bg-[#59e6ff] shadow-[0_0_8px_#59e6ff]" /><i className="absolute left-[48%] top-[49%] h-[20%] w-[2px] bg-[#ff4d6d] shadow-[0_0_8px_#ff4d6d]" /></div>;
-}
 
 function BlackWhitePreview() {
   // My tile face up, the other side's tile face down: only its colour shows.
@@ -225,7 +202,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'choiceHoldem': return <ChoiceHoldemTile />;
     case 'mysterySign': return <MsnTile />;
     case 'fogSlither': return <FogPreview />;
-    case 'pointOmok': return <PointOmokPreview />;
+    case 'pointOmok': return <PointOmokTile />;
     case 'magicswap': return <MagicSwapPreview />;
     case 'blockstack': return <BlockStackPreview />;
     case 'fourThree': return <FourThreePreview />;
@@ -253,7 +230,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'nemoCount': return <NemoCountTile />;
     case 'blackWhite': return <BlackWhitePreview />;
     case 'blackWhite2': return <BlackWhite2Tile />;
-    case 'laserJanggi': return <LaserJanggiPreview />;
+    case 'laserJanggi': return <LaserJanggiTile />;
     case 'blindGomoku': return <BlindGomokuPreview />;
     case 'wallgo': return <WallGoTile />;
     case 'russianRoulette': return <RouletteTile />;
@@ -274,7 +251,7 @@ export default function HomeClient() {
     return () => mq.removeEventListener('change', on);
   }, []);
   const openCard = <OpenMatchCard previews={{
-      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountTile />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Tile />, laserJanggi: <LaserJanggiPreview />,
+      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokTile />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountTile />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Tile />, laserJanggi: <LaserJanggiTile />,
       blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoTile />, wallgo2: <WallGo2Tile />, russianRoulette: <RouletteTile />, heavy13: <Heavy13Art />,
       janggi: <JanggiTile />, russianJanggi: <RussianJanggiPreview />,
       timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />, fogSlither: <FogPreview />,

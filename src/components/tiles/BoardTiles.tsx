@@ -4,6 +4,8 @@
 // Every position here is made up for the picture: no real game or daily puzzle is shown.
 import JanggiPiece from '../janggi/JanggiPiece';
 import type { PieceType, Side } from '@/lib/janggi';
+import { glyph, markGuess } from '@/lib/equationSignal';
+import { LAMP } from '../equationSignal/copy';
 import { FacePiece, INK, PieceShadow, SvgTile, useTileIds } from './TileFrame';
 
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -226,6 +228,132 @@ export function BlackWhite2Tile() {
       <path d="M47.5 41.5L52.5 50.5M52.5 41.5L47.5 50.5" stroke={RED} strokeWidth={1.6} strokeLinecap="round" />
       {tile(29, false, -7, '27')}{tile(71, true, 7, '?')}
       {lights(29, 3)}{lights(71, 4)}
+    </SvgTile>
+  );
+}
+
+/** 레이저 장기: the cyan laser fires, bounces off two of its own mirrors and runs straight through the red king. */
+export function LaserJanggiTile() {
+  const CY = '#59e6ff', RD = '#ff4d6d', GOLD = '#ffd166';
+  const O = 8, C = 14, at = (k: number) => O + C * k + C / 2;
+  const base = (x: number, y: number, color: string) => <rect x={x - 5.6} y={y - 5.6} width={11.2} height={11.2} rx={2.6} fill="#070a10" stroke={color} strokeOpacity={0.7} strokeWidth={0.8} />;
+  const beam = `M${at(0) + 4} ${at(5)}H${at(3)}V${at(1)}H${at(5) - 4}`;
+  return (
+    <SvgTile background="radial-gradient(ellipse at 45% 20%, #0f2a36, #05080d 70%)">
+      <g stroke={CY} strokeOpacity={0.16} strokeWidth={0.5}>
+        {Array.from({ length: 7 }, (_, i) => <g key={i}><line x1={O + C * i} y1={O} x2={O + C * i} y2={O + C * 6} /><line x1={O} y1={O + C * i} x2={O + C * 6} y2={O + C * i} /></g>)}
+      </g>
+      {/* the beam: a wide soft glow, a white core and the cyan edge */}
+      <path d={beam} fill="none" stroke={CY} strokeOpacity={0.22} strokeWidth={4.2} strokeLinejoin="round" />
+      <path d={beam} fill="none" stroke="#e9fdff" strokeWidth={1.4} strokeLinejoin="round" />
+      {/* emitter, facing right */}
+      {base(at(0), at(5), CY)}
+      <path d={`M${at(0) - 3.4} ${at(5) - 3.6}L${at(0) + 3.8} ${at(5)}L${at(0) - 3.4} ${at(5) + 3.6}Z`} fill="#0c3a46" stroke={CY} strokeWidth={0.9} strokeLinejoin="round" />
+      <circle cx={at(0) - 0.6} cy={at(5)} r={1.2} fill="#fff" />
+      {/* two cyan mirrors, long side "/" */}
+      {[[3, 5, 1], [3, 1, -1]].map(([c, r, s]) => { const x = at(c), y = at(r); return <g key={`${c}${r}`}>
+        {base(x, y, CY)}
+        <path d={s > 0 ? `M${x - 4} ${y + 4}H${x + 4}V${y - 4}Z` : `M${x - 4} ${y + 4}V${y - 4}H${x + 4}Z`} fill="#0c3a46" stroke={CY} strokeOpacity={0.6} strokeWidth={0.6} strokeLinejoin="round" />
+        <path d={`M${x - 4} ${y + 4}L${x + 4} ${y - 4}`} stroke="#e9fdff" strokeWidth={1.4} strokeLinecap="round" />
+      </g>; })}
+      {/* red pieces: a splitter and a mirror, and the king being hit */}
+      {base(at(1), at(2), RD)}
+      <path d={`M${at(1) - 3.6} ${at(2) + 3.6}L${at(1) + 3.6} ${at(2) - 3.6}`} stroke="#ffd5dd" strokeWidth={1.3} strokeLinecap="round" />
+      <path d={`M${at(1) - 4} ${at(2)}H${at(1) + 4}`} stroke={RD} strokeOpacity={0.6} strokeWidth={0.6} strokeDasharray="1 1" />
+      {base(at(4), at(3), RD)}
+      <path d={`M${at(4) - 4} ${at(3) - 4}V${at(3) + 4}H${at(4) + 4}Z`} fill="#3a0d18" stroke={RD} strokeOpacity={0.6} strokeWidth={0.6} strokeLinejoin="round" />
+      <path d={`M${at(4) - 4} ${at(3) - 4}L${at(4) + 4} ${at(3) + 4}`} stroke="#ffd5dd" strokeWidth={1.3} strokeLinecap="round" />
+      <circle cx={at(5)} cy={at(1)} r={9.5} fill={RD} opacity={0.18} />
+      {base(at(5), at(1), RD)}
+      <path d={`M${at(5) - 3.8} ${at(1) + 3}L${at(5) - 4.4} ${at(1) - 2.6}L${at(5) - 1.6} ${at(1) - 0.4}L${at(5)} ${at(1) - 4}L${at(5) + 1.6} ${at(1) - 0.4}L${at(5) + 4.4} ${at(1) - 2.6}L${at(5) + 3.8} ${at(1) + 3}Z`} fill="#3a0d18" stroke={RD} strokeWidth={0.9} strokeLinejoin="round" />
+      <g stroke={GOLD} strokeWidth={1} strokeLinecap="round">
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const a = (k * Math.PI) / 4, x = at(5), y = at(1); return <line key={k} x1={x + Math.cos(a) * 7.4} y1={y + Math.sin(a) * 7.4} x2={x + Math.cos(a) * (k % 2 ? 9.4 : 11)} y2={y + Math.sin(a) * (k % 2 ? 9.4 : 11)} />; })}
+      </g>
+    </SvgTile>
+  );
+}
+
+/** 포인트 오목: a 7×7 corner mid-game, three empty points up for bidding (1·2·3) and the round's 10 points. */
+const PO: [number, number, 0 | 1][] = [[1, 1, 0], [2, 2, 0], [3, 2, 1], [2, 3, 1], [3, 3, 0], [4, 3, 1], [3, 4, 0], [4, 4, 1], [5, 2, 0], [1, 4, 1], [4, 1, 1]];
+export function PointOmokTile() {
+  const id = useTileIds();
+  const O = 11, C = 13, PINK = '#ff5d8f';
+  return (
+    <SvgTile background="radial-gradient(ellipse at 50% 30%, #23253a, #0e0f16 75%)">
+      <defs>
+        <radialGradient id={id('b')} cx="0.34" cy="0.3" r="0.75"><stop offset="0" stopColor="#5a5f6b" /><stop offset="0.45" stopColor="#15171c" /><stop offset="1" stopColor="#050507" /></radialGradient>
+        <radialGradient id={id('w')} cx="0.34" cy="0.3" r="0.75"><stop offset="0" stopColor="#ffffff" /><stop offset="0.5" stopColor="#e9ecf2" /><stop offset="1" stopColor="#aab1be" /></radialGradient>
+      </defs>
+      <g stroke="#c9cfe3" strokeOpacity={0.28} strokeWidth={0.6}>
+        {Array.from({ length: 7 }, (_, i) => <g key={i}><line x1={O + C * i} y1={O} x2={O + C * i} y2={O + C * 6} /><line x1={O} y1={O + C * i} x2={O + C * 6} y2={O + C * i} /></g>)}
+      </g>
+      {PO.map(([c, r, k]) => <g key={`${c}${r}`}><PieceShadow x={O + C * c} y={O + C * r} r={5.6} /><circle cx={O + C * c} cy={O + C * r} r={5.6} fill={`url(#${id(k ? 'w' : 'b')})`} /></g>)}
+      {[[5, 5], [2, 5], [5, 1]].map(([c, r], k) => <g key={k}>
+        <circle cx={O + C * c} cy={O + C * r} r={5.4} fill={PINK} fillOpacity={0.25} stroke={PINK} strokeWidth={1.2} />
+        <text x={O + C * c} y={O + C * r + 2.6} textAnchor="middle" fontSize={7.2} fontWeight={900} fill="#fff" fontFamily={ROUND}>{k + 1}</text>
+      </g>)}
+      {/* the 10 points to split, as a coin stack */}
+      <g transform="translate(88 91)">
+        {[0, 1, 2].map((k) => <ellipse key={k} cx={0} cy={-k * 2.2} rx={7} ry={2.8} fill={k === 2 ? PINK : '#c23d68'} stroke="#ffd0de" strokeWidth={0.5} />)}
+        <text x={0} y={-2.6} textAnchor="middle" fontSize={4.6} fontWeight={900} fill="#fff" fontFamily={ROUND}>10</text>
+      </g>
+    </SvgTile>
+  );
+}
+
+/** 스나이퍼 홀덤: four shared cards up top, the other player's hand face down, and the sniper's scope on it. */
+export function SniperHoldemArt() {
+  const id = useTileIds();
+  const RED = '#ff4f5e';
+  return (
+    <SvgTile background="radial-gradient(ellipse at 50% 28%, #24583f, #0c1d15 75%)">
+      <defs>
+        <linearGradient id={id('f')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fbfaf6" /><stop offset="1" stopColor="#e2dccd" /></linearGradient>
+        <linearGradient id={id('d')} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#9a2a3a" /><stop offset="1" stopColor="#3e0d16" /></linearGradient>
+      </defs>
+      <ellipse cx={50} cy={50} rx={46} ry={40} fill="none" stroke="#fff" strokeOpacity={0.07} strokeWidth={1} />
+      {[9, 6, 5, 7].map((v, k) => { const x = 15 + k * 18; return <g key={k}>
+        <rect x={x + 0.6} y={12} width={16} height={22} rx={2.6} fill="#000" opacity={0.3} />
+        <rect x={x} y={11} width={16} height={22} rx={2.6} fill={`url(#${id('f')})`} />
+        <text x={x + 8} y={26.4} textAnchor="middle" fontSize={13} fontWeight={700} fill="#1b1d24" fontFamily={SERIF}>{v}</text>
+      </g>; })}
+      {[[-1, -7], [1, 7]].map(([s, t]) => { const x = 50 + s * 9.5; return <g key={s} transform={`rotate(${t} ${x} 63)`}>
+        <rect x={x - 8.4} y={51} width={18} height={26} rx={2.8} fill="#000" opacity={0.3} />
+        <rect x={x - 9} y={49.5} width={18} height={26} rx={2.8} fill={`url(#${id('d')})`} stroke="#fff" strokeOpacity={0.7} strokeWidth={0.8} />
+        <rect x={x - 6.6} y={52} width={13.2} height={21} rx={1.6} fill="none" stroke="#ffb3bc" strokeOpacity={0.45} strokeWidth={0.6} />
+        <path d={`M${x} 56L${x + 3.6} 62.5L${x} 69L${x - 3.6} 62.5Z`} fill="#ffb3bc" opacity={0.4} />
+      </g>; })}
+      {/* the scope */}
+      <circle cx={50} cy={62} r={19} fill="none" stroke={RED} strokeOpacity={0.22} strokeWidth={3.2} />
+      <circle cx={50} cy={62} r={19} fill="none" stroke={RED} strokeWidth={1.3} />
+      <circle cx={50} cy={62} r={2.2} fill={RED} />
+      <g stroke={RED} strokeWidth={1.3} strokeLinecap="round">
+        <line x1={50} y1={39} x2={50} y2={55} /><line x1={50} y1={69} x2={50} y2={85} /><line x1={27} y1={62} x2={43} y2={62} /><line x1={57} y1={62} x2={73} y2={62} />
+      </g>
+    </SvgTile>
+  );
+}
+
+/** 수식 신호등: three guesses at a hidden 9-cell equation, each symbol lit green, yellow or red, and the next row waiting. */
+const SIG_ANSWER = '6*7-12=30';
+const SIG_GUESSES = ['12+3*6=30', '40-2*5=30', '6*8-18=30'];
+export function EquationSignalArt() {
+  const W = 9.6, G = 0.9, X = (100 - (9 * W + 8 * G)) / 2, Y = 22;
+  const rows = SIG_GUESSES.map((g) => [g, markGuess(SIG_ANSWER, g)] as const);
+  return (
+    <SvgTile background="radial-gradient(ellipse at 50% 28%, #3b4a1c, #0f130a 72%)">
+      {(['g', 'y', 'r'] as const).map((m, k) => <circle key={m} cx={10 + k * 6.5} cy={11} r={2.3} fill={LAMP[m]} />)}
+      <text x={90} y={14} textAnchor="end" fontSize={8} fontWeight={900} fill="#b6e33a" fontFamily={ROUND}>= ?</text>
+      {rows.map(([g, marks], r) => [...g].map((ch, i) => {
+        const x = X + i * (W + G), y = Y + r * (W + 3.2);
+        return <g key={`${r}${i}`}>
+          <rect x={x} y={y} width={W} height={W} rx={1.8} fill={LAMP[marks[i]]} />
+          <rect x={x} y={y + W - 1.4} width={W} height={1.4} rx={0.7} fill="#000" opacity={0.18} />
+          <text x={x + W / 2} y={y + W / 2 + 2.3} textAnchor="middle" fontSize={6.6} fontWeight={900} fill="#fff" fontFamily={ROUND}>{glyph(ch)}</text>
+        </g>;
+      }))}
+      {Array.from({ length: 9 }, (_, i) => { const x = X + i * (W + G), y = Y + 3 * (W + 3.2); return <rect key={`e${i}`} x={x} y={y} width={W} height={W} rx={1.8} fill="#fff" fillOpacity={0.06} stroke={i === 0 ? '#b6e33a' : '#fff'} strokeOpacity={i === 0 ? 1 : 0.14} strokeWidth={i === 0 ? 1 : 0.5} />; })}
+      <rect x={X + W / 2 - 0.5} y={Y + 3 * (W + 3.2) + 2.2} width={1} height={W - 4.4} rx={0.5} fill="#b6e33a" />
     </SvgTile>
   );
 }

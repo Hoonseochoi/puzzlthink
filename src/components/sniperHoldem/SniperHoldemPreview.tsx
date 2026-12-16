@@ -1,6 +1,7 @@
 "use client";
 
 import { Scope, ShCard } from './SniperHoldemParts';
+import { SniperHoldemArt } from '../tiles/BoardTiles';
 
 /** Entry-screen art: four shared cards on the felt, a crosshair on "9 스트레이트". */
 export default function SniperHoldemPreview() {
@@ -17,14 +18,7 @@ export default function SniperHoldemPreview() {
   );
 }
 
-/** Home-card picture (in the 300px preview box like the other games). */
+/** Home-card picture: see tiles/BoardTiles (SniperHoldemArt). */
 export function SniperHoldemTile() {
-  return (
-    <div className="relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[radial-gradient(ellipse_at_50%_25%,#1d4a36,#0d1f17_75%)] shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl">
-      <div className="flex gap-1">{[9, 6, 5, 7].map((v, i) => <ShCard key={i} value={v} size="sm" />)}</div>
-      <div className="mt-2 flex gap-1"><ShCard value={null} size="sm" /><ShCard value={null} size="sm" /></div>
-      <Scope size={86} className="pointer-events-none absolute text-[#ff4f5e]/45" />
-      <span className="absolute left-2 top-2 rounded-full bg-[#ff4f5e] px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-white sm:left-3 sm:top-3">SNIPE</span>
-    </div>
-  );
+  return <SniperHoldemArt />;
 }

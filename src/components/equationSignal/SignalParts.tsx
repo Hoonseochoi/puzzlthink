@@ -4,6 +4,7 @@ import { useCallback, useEffect, useReducer } from 'react';
 import { CornerDownLeft, Delete } from 'lucide-react';
 import { CELLS, type Mark, glyph, markGuess, symbolOf } from '@/lib/equationSignal';
 import { LAMP } from './copy';
+import { EquationSignalArt } from '../tiles/BoardTiles';
 
 const EMPTY = Array<string>(CELLS).fill('');
 
@@ -128,13 +129,7 @@ export function SignalPreview({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** Home-card picture. */
+/** Home-card picture: see tiles/BoardTiles (EquationSignalArt). */
 export function SignalTile() {
-  const rows = ['1+2*3^4=5', '30-6*2=18', '6*7-12=30'].map((text) => [text, markGuess('6*7-12=30', text).join('')] as const);
-  return (
-    <div className="relative flex aspect-square w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[radial-gradient(ellipse_at_50%_30%,#33401a,#0f130a_72%)] px-2 shadow-xl sm:w-[62%] sm:gap-1.5 sm:rounded-2xl sm:border-4 sm:px-3 sm:shadow-2xl">
-      {rows.map(([text, marks]) => <div key={text} className="w-full"><SignalRow text={text} marks={marks} small tile /></div>)}
-      <span className="absolute left-2 top-2 rounded-full bg-[#b6e33a] px-2 py-0.5 font-mono text-[9px] font-black tracking-wider text-[#162003] sm:left-3 sm:top-3">= ?</span>
-    </div>
-  );
+  return <EquationSignalArt />;
 }
