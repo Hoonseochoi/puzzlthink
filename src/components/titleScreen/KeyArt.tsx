@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { Keeper } from '@/components/fogSlither/FogParts';
+import { BinairoArt, ColorLinkArt, KenKenArt, MasyuArt, NonogramArt, OneStrokeArt, StarBattleArt, SudokuArt } from './LogicScenes';
 
 /**
  * Key art of a game's title screen: its real board, drawn in SVG, playing a short scene (the loop closing, the fog
@@ -9,7 +10,10 @@ import { Keeper } from '@/components/fogSlither/FogParts';
  * they jump to that last frame. Coordinates are worked out once per server, not per request.
  */
 /** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
-export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>(['slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord']);
+export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord',
+  'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken',
+]);
 
 export function KeyArt({ id }: { id: GameId }): ReactNode {
   switch (id) {
@@ -17,6 +21,14 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'fogSlither': return <FogArt />;
     case 'wallgo2': return <WallGo2Art />;
     case 'hiddenWord': return <HiddenWordArt />;
+    case 'nonogram': return <NonogramArt />;
+    case 'starbattle': return <StarBattleArt />;
+    case 'binairo': return <BinairoArt />;
+    case 'colorlink': return <ColorLinkArt />;
+    case 'onestroke': return <OneStrokeArt />;
+    case 'masyu': return <MasyuArt />;
+    case 'sudoku': return <SudokuArt />;
+    case 'kenken': return <KenKenArt />;
     default: return null;
   }
 }

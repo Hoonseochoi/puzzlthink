@@ -32,6 +32,9 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   fogSlither: { bg: '#0b121d', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a3b52 0%, #16202e 55%, transparent 100%)', logo: 'lamp', loop: 11 },
   wallgo2: { bg: '#120b0d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #3a1c22 0%, #1e1013 55%, transparent 100%)', logo: 'steel', loop: 8 },
   hiddenWord: { bg: '#0a120b', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #1f3a1c 0%, #101d10 55%, transparent 100%)', loop: 9 },
+  // animated logic scenes (src/components/titleScreen/LogicScenes.tsx): loop = the scene plus a few seconds on the solved board
+  nonogram: { loop: 8 }, starbattle: { loop: 8 }, binairo: { loop: 7 }, colorlink: { loop: 8 },
+  onestroke: { loop: 8 }, masyu: { loop: 8 }, sudoku: { loop: 8 }, kenken: { loop: 8 },
 };
 
 export const gameTheme = (id: GameId): GameTheme => GAME_THEME[id] ?? {};

@@ -480,5 +480,12 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes kaRound { from { opacity: 0; } }
 .ka-stage[data-paused] * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .ka-stage *, .ka-cta::after { animation-delay: -60s !important; animation-duration: .001s !important; animation-iteration-count: 1 !important; } }
+/* Key-art building blocks (src/components/titleScreen/LogicScenes.tsx): one-shot, each element delayed inline. */
+.ka-pop { transform-box: fill-box; transform-origin: center; animation: kaPop .42s cubic-bezier(.3,1.5,.5,1) both; }
+.ka-fade { animation: kaFade .5s ease both; }
+.ka-draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: kaDraw var(--dur, 2s) ease-in-out both; }
+@keyframes kaPop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes kaFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kaDraw { to { stroke-dashoffset: 0; } }
 .ka-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-100%); animation: kaShine 5s 1.5s infinite; pointer-events: none; }
 @keyframes kaShine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
