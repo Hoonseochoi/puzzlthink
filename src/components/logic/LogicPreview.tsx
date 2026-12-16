@@ -170,19 +170,26 @@ export function BinairoPreview() {
   </div>;
 }
 
-/** Home card art: a solved 6×6 한붓길, the orange line running through the numbered stones. */
+/** Home card art: a 6×6 한붓길 half drawn: the orange line has run from 1 past 3, the finger is on its head, the rest waits. */
 export function OneStrokePreview() {
   const b = buildBoard('onestroke', 6, 20270109);
   if (b.kind !== 'onestroke') return null;
   const n = 6;
+  // Walk the answer from the 1 to get the visiting order, then draw only the first part of it.
+  const adj: number[][] = Array.from({ length: n * n }, () => []);
+  b.answer.forEach((v, e) => { if (v) { const [x, y] = edgeCells(n, e); adj[x].push(y); adj[y].push(x); } });
+  const order = [b.numbers.indexOf(1)];
+  while (order.length < n * n) { const next = adj[order[order.length - 1]].find((x) => !order.includes(x)); if (next === undefined) break; order.push(next); }
+  const drawn = order.slice(0, Math.round(order.length * 0.55)), head = drawn[drawn.length - 1];
+  const xy = (i: number) => [(i % n) + 0.5, Math.floor(i / n) + 0.5] as const;
+  const seen = new Set(drawn);
   return <div className="w-full -rotate-2 rounded-xl bg-gradient-to-br from-[#ffb36b] to-[#e8660f] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
     <svg viewBox={`0 0 ${n} ${n}`} className="block w-full rounded-[6px] bg-[#f7f2e8] sm:rounded-[14px]">
-      {b.answer.map((v, e) => {
-        if (!v) return null;
-        const [x, y] = edgeCells(n, e);
-        return <line key={e} x1={(x % n) + 0.5} y1={Math.floor(x / n) + 0.5} x2={(y % n) + 0.5} y2={Math.floor(y / n) + 0.5} stroke="#ff8a2b" strokeWidth={0.22} strokeLinecap="round" />;
-      })}
-      {b.numbers.map((k, i) => (k ? <g key={`n${i}`}><circle cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.33} fill="#22242b" /><text x={(i % n) + 0.5} y={Math.floor(i / n) + 0.62} textAnchor="middle" fontSize={0.34} fontWeight={900} fill="#ffffff">{k}</text></g> : null))}
+      {Array.from({ length: n * n }, (_, i) => <rect key={`c${i}`} x={(i % n) + 0.04} y={Math.floor(i / n) + 0.04} width={0.92} height={0.92} rx={0.16} fill={seen.has(i) ? '#ffe2c4' : '#efe6d6'} />)}
+      <path d={`M${drawn.map((i) => xy(i).join(' ')).join('L')}`} fill="none" stroke="#ff8a2b" strokeWidth={0.26} strokeLinecap="round" strokeLinejoin="round" />
+      {b.numbers.map((k, i) => (k ? <g key={`n${i}`}><circle cx={xy(i)[0]} cy={xy(i)[1]} r={0.33} fill={seen.has(i) ? '#c2560c' : '#22242b'} /><text x={xy(i)[0]} y={xy(i)[1] + 0.12} textAnchor="middle" fontSize={0.34} fontWeight={900} fill="#ffffff">{k}</text></g> : null))}
+      <circle cx={xy(head)[0]} cy={xy(head)[1]} r={0.36} fill="#ff8a2b" opacity={0.25} />
+      <circle cx={xy(head)[0]} cy={xy(head)[1]} r={0.2} fill="#ffffff" stroke="#ff8a2b" strokeWidth={0.08} />
     </svg>
   </div>;
 }

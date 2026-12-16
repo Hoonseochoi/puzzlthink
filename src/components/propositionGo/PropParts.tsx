@@ -7,6 +7,7 @@ import { memo, type ReactNode, useId } from 'react';
 import { Check, Gem, HelpCircle, VenetianMask, X } from 'lucide-react';
 import { REGION_MASK, type Prop, type RegionId, STONES, type Truth } from '@/lib/propositionGo';
 import { joinsPrev, propTokens } from '@/lib/propositionGoText';
+import { HtmlTile } from '../tiles/TileFrame';
 
 export const PG_ACCENT = '#9b7bff';
 export const PG_INK = '#12062e';
@@ -238,21 +239,33 @@ export function Sparks({ n = 10, colours }: { n?: number; colours: string[] }) {
   );
 }
 
-/** Home / OG tile art: the board with four stones and two cards, one true one false. */
+const TILE_STONES: [number, number, number, Mood][] = [[0, 0, 0, 'happy'], [1, 2, 1, 'idle'], [2, 1, 3, 'happy'], [3, 3, 2, 'worried'], [4, 3, 0, 'idle']];
+/**
+ * Home-card picture: the 4×4 board with five coloured stones, and three proposition cards under it: two lit true,
+ * one false (each day one of them is a lie). The cards' sentences are blank lines, so nothing needs translating.
+ */
 export function PropTile() {
+  const B = 192, step = B / 4, stone = 40;
   return (
-    <div className="relative flex h-[300px] w-[300px] flex-col items-center justify-center gap-3 bg-[radial-gradient(120%_90%_at_20%_0%,#3b2393,#12062e_70%)]">
-      <PgDefs />
-      <div className={`relative h-[170px] w-[170px] rounded-[14px] ${BOARD_BG}`}>
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full"><NeonGrid /></svg>
-        {[[0, 0, 0, 'happy'], [1, 2, 1, 'idle'], [2, 1, 3, 'happy'], [3, 3, 2, 'worried']].map(([c, x, y, m]) => (
-          <span key={c as number} className="absolute" style={{ left: 21.25 + (x as number) * 42.5 - 17, top: 21.25 + (y as number) * 42.5 - 17 }}><PgStone colour={c as number} size={34} mood={m as Mood} /></span>
-        ))}
+    <HtmlTile background="radial-gradient(120% 90% at 20% 0%, #3b2393, #12062e 70%)">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-3">
+        <PgDefs />
+        <div className={`relative rounded-[16px] ${BOARD_BG}`} style={{ width: B, height: B }}>
+          <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full"><NeonGrid /></svg>
+          {TILE_STONES.map(([c, x, y, m]) => (
+            <span key={c} className="absolute" style={{ left: step / 2 + x * step - stone / 2, top: step / 2 + y * step - stone / 2 }}><PgStone colour={c} size={stone} mood={m} /></span>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          {([[0, true], [2, true], [3, false]] as const).map(([c, ok]) => (
+            <span key={c} className={`relative flex h-[46px] w-[72px] items-center gap-1.5 rounded-[10px] border px-1.5 ${ok ? 'border-[#3fd67a]/60 bg-[#3fd67a]/12' : 'border-[#ff4d5e]/60 bg-[#ff4d5e]/12'}`}>
+              <PgStone colour={c} size={20} />
+              <span className="flex flex-1 flex-col gap-1"><i className="h-[5px] w-full rounded-full bg-white/45" /><i className="h-[5px] w-2/3 rounded-full bg-white/25" /></span>
+              <span className={`absolute -right-1.5 -top-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full ${ok ? 'bg-[#3fd67a] text-[#06231a]' : 'bg-[#ff4d5e] text-white'}`}>{ok ? <Check size={12} strokeWidth={4} /> : <X size={12} strokeWidth={4} />}</span>
+            </span>
+          ))}
+        </div>
       </div>
-      <div className="flex w-[236px] flex-col gap-1.5">
-        <span className="flex items-center gap-1.5 rounded-[9px] border border-[#3fd67a]/60 bg-[#3fd67a]/15 px-2 py-1 text-[13px] font-black text-white"><span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#3fd67a] text-[#06231a]"><Check size={11} strokeWidth={3.4} /></span><PgStone colour={0} size={15} /><b style={{ color: STONES[0].mid }}>빨강</b>은 <RegionIcon r="corner" size={13} />모서리</span>
-        <span className="flex items-center gap-1.5 rounded-[9px] border border-[#ff4d5e]/60 bg-[#ff4d5e]/15 px-2 py-1 text-[13px] font-black text-white"><span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ff4d5e] text-white"><X size={11} strokeWidth={3.4} /></span><PgStone colour={1} size={15} /><b style={{ color: STONES[1].mid }}>파랑</b>은 <PgStone colour={2} size={15} /><b style={{ color: STONES[2].mid }}>초록</b>보다 위</span>
-      </div>
-    </div>
+    </HtmlTile>
   );
 }
