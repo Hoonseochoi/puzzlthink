@@ -256,3 +256,185 @@ export function KenKenArt() {
     </Svg>
   );
 }
+
+// 누리카베: sea stones flow in around the numbered islands --------------------------------------------------------------
+const NK = (() => {
+  const map = ['AASBSS', 'ASSSSC', 'SSDSCC', 'ESDSSS', 'ESSSFS', 'SSGSFF'];
+  const nums: Record<string, number> = { '0,0': 3, '3,0': 1, '5,1': 3, '2,2': 2, '0,3': 2, '5,5': 3, '2,5': 1 };
+  const cells = range(36).map((i) => ({ x: i % 6, y: Math.floor(i / 6), sea: map[Math.floor(i / 6)][i % 6] === 'S', n: nums[`${i % 6},${Math.floor(i / 6)}`] }));
+  const sea = cells.filter((c) => c.sea).map((c, k) => ({ ...c, s: 0.5 + k * 0.12 }));
+  const dots = cells.filter((c) => !c.sea && !c.n);
+  return { cells, sea, dots, done: 0.5 + sea.length * 0.12 };
+})();
+
+export function NurikabeArt() {
+  const step = 42, x0 = 24, P = (v: number) => x0 + v * step;
+  return (
+    <Svg>
+      <defs><radialGradient id="ka-nk-sea" cx="35%" cy="30%"><stop offset="0" stopColor="#5f6670" /><stop offset="1" stopColor="#0f1114" /></radialGradient></defs>
+      <rect x={x0 - 8} y={x0 - 8} width={6 * step + 16} height={6 * step + 16} rx={18} fill="#24420f" />
+      {NK.cells.map((c) => <rect key={`${c.x},${c.y}`} x={P(c.x) + 1.5} y={P(c.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#e9f7d6" opacity={0.92} />)}
+      {NK.cells.filter((c) => c.n).map((c) => <text key={`n${c.x},${c.y}`} x={P(c.x + 0.5)} y={P(c.y + 0.5) + 7.5} textAnchor="middle" fontSize={22} fontWeight={900} fill="#2f6b12">{c.n}</text>)}
+      {NK.sea.map((c) => <g key={`s${c.x},${c.y}`} className="ka-pop" style={at(c.s)}><circle cx={P(c.x + 0.5)} cy={P(c.y + 0.5) + 2} r={16} fill="#000" opacity={0.25} /><circle cx={P(c.x + 0.5)} cy={P(c.y + 0.5)} r={16} fill="url(#ka-nk-sea)" /></g>)}
+      {NK.dots.map((c) => <circle key={`d${c.x},${c.y}`} className="ka-pop" style={at(NK.done + 0.1)} cx={P(c.x + 0.5)} cy={P(c.y + 0.5)} r={4} fill="#4f9e22" />)}
+    </Svg>
+  );
+}
+
+// 히토리: the repeated numbers light up, then a stone covers each ----------------------------------------------------------
+const HT = (() => {
+  const shade: Pt[] = [[1, 0], [4, 1], [2, 2], [0, 3], [3, 4]];
+  const dup = [4, 3, 1, 2, 5];
+  const cells = range(25).map((i) => {
+    const x = i % 5, y = Math.floor(i / 5), k = shade.findIndex(([a, b]) => a === x && b === y);
+    return { x, y, v: k >= 0 ? dup[k] : ((x + y) % 5) + 1, k };
+  });
+  return { cells, t0: 0.7, dt: 0.6 };
+})();
+
+export function HitoriArt() {
+  const step = 52, x0 = 20, P = (v: number) => x0 + v * step;
+  return (
+    <Svg>
+      <defs><radialGradient id="ka-ht-st" cx="35%" cy="30%"><stop offset="0" stopColor="#c58aff" /><stop offset="1" stopColor="#3a1457" /></radialGradient></defs>
+      <rect x={x0 - 8} y={x0 - 8} width={5 * step + 16} height={5 * step + 16} rx={20} fill="#2a0f3d" />
+      {HT.cells.map((c) => <rect key={`${c.x},${c.y}`} x={P(c.x) + 2} y={P(c.y) + 2} width={step - 4} height={step - 4} rx={9} fill="#f6ecff" />)}
+      {HT.cells.filter((c) => c.k >= 0).map((c) => <rect key={`h${c.x},${c.y}`} className="ka-fade" style={at(HT.t0 + c.k * HT.dt - 0.35)} x={P(c.x) + 2} y={P(c.y) + 2} width={step - 4} height={step - 4} rx={9} fill="#ff6b8a" fillOpacity={0.45} />)}
+      {HT.cells.map((c) => <text key={`t${c.x},${c.y}`} x={P(c.x + 0.5)} y={P(c.y + 0.5) + 9} textAnchor="middle" fontSize={26} fontWeight={900} fill="#3a1457">{c.v}</text>)}
+      {HT.cells.filter((c) => c.k >= 0).map((c) => <g key={`s${c.x},${c.y}`} className="ka-pop" style={at(HT.t0 + c.k * HT.dt)}><circle cx={P(c.x + 0.5)} cy={P(c.y + 0.5) + 2} r={21} fill="#000" opacity={0.3} /><circle cx={P(c.x + 0.5)} cy={P(c.y + 0.5)} r={21} fill="url(#ka-ht-st)" stroke="#efc2ff" strokeWidth={2} /></g>)}
+    </Svg>
+  );
+}
+
+// 마방진 스왑: two rows are off by 4; the culprits trade places and every line makes 15 --------------------------------------
+const MG = { grid: [[2, 3, 6], [9, 5, 1], [4, 7, 8]], off: ['−4', '', '+4'], swap: [[1, 0], [1, 2]] as Pt[], t: 1.6 };
+
+export function MagicSwapArt() {
+  const step = 74, x0 = 30, y0 = 40, P = (v: number) => x0 + v * step, Q = (v: number) => y0 + v * step;
+  const isSwap = (x: number, y: number) => MG.swap.some(([a, b]) => a === x && b === y);
+  return (
+    <Svg>
+      <rect x={x0 - 10} y={y0 - 10} width={3 * step + 20} height={3 * step + 20} rx={20} fill="#3a0f36" />
+      {MG.grid.map((row, y) => row.map((v, x) => {
+        const tile = <><rect x={P(x) + 4} y={Q(y) + 4} width={step - 8} height={step - 8} rx={14} fill={isSwap(x, y) ? '#ffd1f6' : '#fbe9f8'} stroke={isSwap(x, y) ? '#ff5bd6' : 'none'} strokeWidth={3} /><text x={P(x + 0.5)} y={Q(y + 0.5) + 12} textAnchor="middle" fontSize={34} fontWeight={900} fill="#5a1450">{v}</text></>;
+        if (!isSwap(x, y)) return <g key={`${x},${y}`}>{tile}</g>;
+        const dy = (y === 0 ? 2 : -2) * step;
+        return <g key={`${x},${y}`} className="ka-move" style={{ '--dx': '0px', '--dy': `${dy}px`, '--dur': '.8s', animationDelay: `${MG.t}s` } as CSSProperties}>{tile}</g>;
+      }))}
+      {MG.off.map((o, y) => <g key={y}>
+        {o && <text className="ka-out" style={at(MG.t + 0.8)} x={P(3) + 26} y={Q(y + 0.5) + 7} textAnchor="middle" fontSize={20} fontWeight={900} fill="#ff6b8a">{o}</text>}
+        <text className={o ? 'ka-pop' : undefined} style={o ? at(MG.t + 0.9) : undefined} x={P(3) + 26} y={Q(y + 0.5) + 7} textAnchor="middle" fontSize={20} fontWeight={900} fill="#7cf0a8">15</text>
+      </g>)}
+      {range(3).map((x) => <text key={`c${x}`} x={P(x + 0.5)} y={Q(3) + 32} textAnchor="middle" fontSize={18} fontWeight={900} fill="#7cf0a8">15</text>)}
+    </Svg>
+  );
+}
+
+// 2048: the bottom row slides left, two 1024s merge into 2048 --------------------------------------------------------------------------------
+const M2_COLOR: Record<number, [string, string]> = { 2: ['#f6efe2', '#5a4a3a'], 4: ['#f3e3c3', '#5a4a3a'], 8: ['#f8b27a', '#fff'], 16: ['#f79466', '#fff'], 32: ['#f6765e', '#fff'], 64: ['#f5583b', '#fff'], 128: ['#7aa8ff', '#fff'], 256: ['#5b8cff', '#fff'], 512: ['#3f6dff', '#fff'], 1024: ['#c58aff', '#fff'], 2048: ['#ffcc33', '#3a2a00'] };
+const M2 = { board: [[2, 0, 4, 2], [8, 16, 0, 4], [32, 64, 128, 512], [0, 0, 0, 0]], a: [0, 3] as Pt, b: [2, 3] as Pt, t: 1.2 };
+
+const M2_STEP = 64, M2_X0 = 22, m2P = (v: number) => M2_X0 + v * M2_STEP;
+function M2Tile({ v, x, y }: { v: number; x: number; y: number }) {
+  return <>
+    <rect x={m2P(x) + 4} y={m2P(y) + 4} width={M2_STEP - 8} height={M2_STEP - 8} rx={12} fill={M2_COLOR[v][0]} />
+    <text x={m2P(x + 0.5)} y={m2P(y + 0.5) + (v >= 1000 ? 7 : 9)} textAnchor="middle" fontSize={v >= 1000 ? 19 : v >= 100 ? 22 : 26} fontWeight={900} fill={M2_COLOR[v][1]}>{v}</text>
+  </>;
+}
+
+export function Merge2048Art() {
+  const step = M2_STEP, x0 = M2_X0, P = m2P;
+  return (
+    <Svg>
+      <rect x={x0 - 6} y={x0 - 6} width={4 * step + 12} height={4 * step + 12} rx={18} fill="#3a3128" />
+      {range(16).map((i) => <rect key={i} x={P(i % 4) + 4} y={P(Math.floor(i / 4)) + 4} width={step - 8} height={step - 8} rx={12} fill="#5a4e42" />)}
+      {M2.board.map((row, y) => row.map((v, x) => (v ? <M2Tile key={`${x},${y}`} v={v} x={x} y={y} /> : null)))}
+      <g className="ka-move" style={{ '--dx': `${-2 * step}px`, '--dy': '0px', '--dur': '.35s', animationDelay: `${M2.t + 0.45}s` } as CSSProperties}><M2Tile v={256} x={3} y={3} /></g>
+      <g className="ka-out" style={at(M2.t + 0.9)}><M2Tile v={1024} x={M2.a[0]} y={M2.a[1]} /></g>
+      <g className="ka-out" style={at(M2.t + 0.9)}><g className="ka-move" style={{ '--dx': `${-2 * step}px`, '--dy': '0px', '--dur': '.35s', animationDelay: `${M2.t + 0.45}s` } as CSSProperties}><M2Tile v={1024} x={M2.b[0]} y={M2.b[1]} /></g></g>
+      <g className="ka-fade" style={at(M2.t + 0.95)}><rect x={P(0) - 6} y={P(3) - 6} width={step + 12} height={step + 12} rx={18} fill="#ffcc33" opacity={0.45} filter="blur(10px)" /></g>
+      <g className="ka-pop" style={at(M2.t + 0.9)}><M2Tile v={2048} x={0} y={3} /></g>
+    </Svg>
+  );
+}
+
+// 육각 슬리더링크: the loop around a blob of hexagons draws itself; each number counts its own sides on the loop ---------------
+const HX = (() => {
+  const size = 30, cx = 150, cy = 150, R = 2;
+  const cells: { q: number; r: number }[] = [];
+  for (let q = -R; q <= R; q++) for (let r = Math.max(-R, -q - R); r <= Math.min(R, -q + R); r++) cells.push({ q, r });
+  const center = (q: number, r: number): Pt => [cx + size * Math.sqrt(3) * (q + r / 2), cy + size * 1.5 * r];
+  const corner = ([x, y]: Pt, i: number): Pt => { const a = (Math.PI / 180) * (60 * i - 30); return [+(x + size * Math.cos(a)).toFixed(2), +(y + size * Math.sin(a)).toFixed(2)]; };
+  const region = new Set(['0,0', '1,0', '1,-1', '0,-1', '-1,0', '-1,1', '2,-1']);
+  const key = (p: Pt) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  // side i of a pointy hexagon (corners i → i+1, from −30°) faces E, SE, SW, W, NW, NE
+  const SIDE_NB = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+  const loop = new Map<string, string[]>();
+  const link = (a: Pt, b: Pt) => { loop.set(key(a), [...(loop.get(key(a)) ?? []), key(b)]); loop.set(key(b), [...(loop.get(key(b)) ?? []), key(a)]); };
+  const pts = new Map<string, Pt>();
+  const sides = (q: number, r: number) => range(6).map((i) => ({ a: corner(center(q, r), i), b: corner(center(q, r), (i + 1) % 6), nb: `${q + SIDE_NB[i][0]},${r + SIDE_NB[i][1]}` }));
+  for (const c of cells) if (region.has(`${c.q},${c.r}`)) for (const s of sides(c.q, c.r)) if (!region.has(s.nb)) { link(s.a, s.b); pts.set(key(s.a), s.a); pts.set(key(s.b), s.b); }
+  const start = [...loop.keys()][0];
+  const order = [start];
+  let prev = '', cur = start;
+  for (;;) { const next = loop.get(cur)!.find((k) => k !== prev)!; if (next === start) break; order.push(next); prev = cur; cur = next; }
+  const onLoop = (a: Pt, b: Pt) => loop.get(key(a))?.includes(key(b)) ?? false;
+  const hidden = new Set(['-2,2', '2,0', '0,2', '-1,-1', '1,1']);
+  return {
+    hexes: cells.map((c) => {
+      const ct = center(c.q, c.r);
+      return { k: `${c.q},${c.r}`, ct, poly: range(6).map((i) => corner(ct, i).join(',')).join(' '), clue: hidden.has(`${c.q},${c.r}`) ? null : sides(c.q, c.r).filter((s) => onLoop(s.a, s.b)).length };
+    }),
+    d: `M${order.map((k) => pts.get(k)!.join(' ')).join('L')}Z`,
+    len: order.length * size,
+  };
+})();
+
+export function HexSlitherArt() {
+  return (
+    <Svg>
+      {HX.hexes.map((h) => <polygon key={h.k} points={h.poly} fill="#f4efe2" stroke="#1f6b47" strokeWidth={2} strokeOpacity={0.5} />)}
+      {HX.hexes.map((h) => h.clue !== null && <text key={`t${h.k}`} x={h.ct[0]} y={h.ct[1] + 8} textAnchor="middle" fontSize={22} fontWeight={900} fill="#d7263d">{h.clue}</text>)}
+      <path className="ka-draw" style={draw(HX.len, 0.6, 3.6)} d={HX.d} fill="none" stroke="#ff7d8c" strokeWidth={14} strokeLinejoin="round" opacity={0.4} filter="blur(5px)" />
+      <path className="ka-draw" style={draw(HX.len, 0.6, 3.6)} d={HX.d} fill="none" stroke="#1f8a5a" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+// 블록쌓기: a pile of block characters drops in, back to front, bottom to top ----------------------------------------------------
+const BS = (() => {
+  const a = 34, b = 19.6, h = 38, cx = 150, cy = 168;
+  const cubes: [number, number, number][] = [];
+  for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) cubes.push([x, y, 0]);
+  cubes.push([0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1], [0, 0, 2]);
+  const COLORS = ['#7d6bff', '#3fc7ff', '#3ddc84', '#ff5d6c'];
+  const p = (v: Pt) => v.map((n) => n.toFixed(1)).join(',');
+  return cubes.sort((u, v) => u[0] + u[1] + u[2] - (v[0] + v[1] + v[2]) || u[2] - v[2]).map(([x, y, z], i) => {
+    const T: Pt = [cx + (x - y) * a, cy + (x + y) * b - (z + 1) * h];
+    const at2 = (dx: number, dy: number): Pt => [T[0] + dx, T[1] + dy];
+    const c = COLORS[Math.min(z + (x + y === 0 && z === 1 ? 1 : 0), 3)];
+    return {
+      k: `${x},${y},${z}`, c, s: 0.4 + i * 0.2, T,
+      top: [at2(0, -b), at2(a, 0), at2(0, b), at2(-a, 0)].map(p).join(' '),
+      left: [at2(-a, 0), at2(0, b), at2(0, b + h), at2(-a, h)].map(p).join(' '),
+      right: [at2(0, b), at2(a, 0), at2(a, h), at2(0, b + h)].map(p).join(' '),
+    };
+  });
+})();
+
+export function BlockStackArt() {
+  return (
+    <Svg>
+      <ellipse cx={150} cy={262} rx={110} ry={20} fill="#000" opacity={0.35} />
+      {BS.map((c) => <g key={c.k} className="ka-drop" style={at(c.s)} stroke="#1b1440" strokeOpacity={0.45} strokeWidth={1.4} strokeLinejoin="round">
+        <polygon points={c.top} fill={c.c} />
+        <polygon points={c.top} fill="#fff" opacity={0.3} stroke="none" />
+        <polygon points={c.left} fill={c.c} />
+        <polygon points={c.right} fill={c.c} />
+        <polygon points={c.right} fill="#000" opacity={0.22} stroke="none" />
+        <circle cx={c.T[0] - 21} cy={c.T[1] + 25} r={2.6} fill="#fff" stroke="none" /><circle cx={c.T[0] - 11} cy={c.T[1] + 30.5} r={2.6} fill="#fff" stroke="none" />
+        <path d={`M${c.T[0] - 19} ${c.T[1] + 34} q4 3 7 1`} stroke="#fff" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      </g>)}
+    </Svg>
+  );
+}

@@ -487,6 +487,12 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes kaPop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 @keyframes kaFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kaDraw { to { stroke-dashoffset: 0; } }
+.ka-out { animation: kaOut .35s ease both; }
+.ka-move { transform-box: view-box; animation: kaMove var(--dur, .7s) cubic-bezier(.5,0,.3,1) both; }
+.ka-drop { transform-box: fill-box; animation: kaDrop .45s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes kaOut { to { opacity: 0; } }
+@keyframes kaMove { to { transform: translate(var(--dx), var(--dy)); } }
+@keyframes kaDrop { from { opacity: 0; transform: translateY(-36px); } to { opacity: 1; transform: none; } }
 .ka-cta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%); transform: translateX(-100%); animation: kaShine 5s 1.5s infinite; pointer-events: none; }
 @keyframes kaShine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
 /* A still key art drawn in HtmlTile's 300px box: keep it at full size (the tile shrinks it to 62% from sm). */

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { Keeper } from '@/components/fogSlither/FogParts';
-import { BinairoArt, ColorLinkArt, KenKenArt, MasyuArt, NonogramArt, OneStrokeArt, StarBattleArt, SudokuArt } from './LogicScenes';
+import { BinairoArt, BlockStackArt, ColorLinkArt, HexSlitherArt, HitoriArt, KenKenArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, StarBattleArt, SudokuArt } from './LogicScenes';
 
 /**
  * Key art of a game's title screen: its real board, drawn in SVG, playing a short scene (the loop closing, the fog
@@ -13,6 +13,7 @@ import { BinairoArt, ColorLinkArt, KenKenArt, MasyuArt, NonogramArt, OneStrokeAr
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
   'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken',
+  'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack',
 ]);
 
 export function KeyArt({ id }: { id: GameId }): ReactNode {
@@ -29,6 +30,12 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'masyu': return <MasyuArt />;
     case 'sudoku': return <SudokuArt />;
     case 'kenken': return <KenKenArt />;
+    case 'nurikabe': return <NurikabeArt />;
+    case 'hitori': return <HitoriArt />;
+    case 'magicswap': return <MagicSwapArt />;
+    case 'merge2048': return <Merge2048Art />;
+    case 'hexslither': return <HexSlitherArt />;
+    case 'blockstack': return <BlockStackArt />;
     default: return null;
   }
 }
