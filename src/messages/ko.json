@@ -10850,7 +10850,7 @@
     "evPropCard": "명제를 참으로",
     "evPropTop": "오늘 1위",
     "evPropNoTop": "아직 오늘 1위가 없어요 · 첫 1위에 도전!",
-    "evHellTitle": "AI 헬모드",
+    "evHellTitle": "AI 헬모드 {n}W",
     "evHellSub": "블랙피스 {n}W · 매우 어려움 1승 = 1개",
     "evHellCta": "도전하기",
     "evPieceCta": "순위 보기",

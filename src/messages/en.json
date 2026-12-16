@@ -10671,7 +10671,7 @@
     "evPropCard": "All true",
     "evPropTop": "Today's #1",
     "evPropNoTop": "No #1 yet today. Be the first!",
-    "evHellTitle": "AI Hell Mode",
+    "evHellTitle": "AI Hell Mode {n}W",
     "evHellSub": "Black piece {n}W · 1 very-hard win = 1",
     "evHellCta": "Try it",
     "evPieceCta": "Rankings",
