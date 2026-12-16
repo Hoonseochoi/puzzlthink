@@ -70,6 +70,9 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
 
         <Section section={{ id: 'format', title: ui.format, blocks: s.format }} />
 
+        {/* Before the game list rather than inside it: every list row has a 플레이 button. */}
+        <AdSlot placement="inline" tone="dark" className="mt-14" />
+
         <section id="games" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.games}</h2>
           <ol className="mt-6 space-y-3">

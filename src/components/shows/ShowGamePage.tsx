@@ -114,7 +114,8 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
         {sections.map((section) => (
           <Fragment key={section.id}>
             <Section section={section} />
-            {section.id === 'analysis' && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {/* One after the rules (진행 순서), one after the analysis: these pages are read top to bottom from search. */}
+            {(section.id === 'flow' || section.id === 'analysis') && <AdSlot placement="inline" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 
