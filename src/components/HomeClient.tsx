@@ -5,8 +5,6 @@ import HomeApp from './HomeApp';
 import HomeWeb from './HomeWeb';
 import { MorrisBoard } from './morris/MorrisParts';
 import LaserPiece from './laserJanggi/LaserPiece';
-import { initialState } from '@/lib/janggi';
-import JanggiPiece from './janggi/JanggiPiece';
 import RJPiece, { CUP_RATIO } from './russianJanggi/RJPiece';
 import OpenMatchCard from './OpenMatchCard';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
@@ -18,6 +16,7 @@ import { MonorailBoard } from './monorail/MonorailParts';
 import { FtBoard } from './fourThree/FourThreeParts';
 import type { Board } from '@/lib/fourThree';
 import { newMonorail } from '@/lib/monorail';
+import { BlackWhite2Tile, JanggiTile, NemoCountTile, RouletteTile, SudokuTile, WallGo2Tile, WallGoTile } from './tiles/BoardTiles';
 import Merge2048Preview from './merge2048/Merge2048Preview';
 import { HitStayTile } from './hitStay/HitStayPreview';
 import { SniperHoldemTile } from './sniperHoldem/SniperHoldemPreview';
@@ -44,15 +43,6 @@ function MiniFace({ color, shape = 'circle' }: { color: string; shape?: 'circle'
   return <b className={`absolute inset-[16%] flex items-center justify-center gap-[14%] shadow-md ring-2 ring-white ${shapeClass}`} style={{ background: color }}><i className="h-[18%] w-[14%] rounded-full bg-white shadow-[inset_0_-2px_0_rgba(0,0,0,.18)]" /><i className="h-[18%] w-[14%] rounded-full bg-white shadow-[inset_0_-2px_0_rgba(0,0,0,.18)]" /></b>;
 }
 
-function WallGoPreview() {
-  return <div className="relative grid aspect-square w-full grid-cols-5 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[#fbfaf5] shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl">
-    {Array.from({ length: 25 }).map((_, index) => <span key={index} className="relative border-b border-r border-black/10">
-      {[6, 13, 16].includes(index) && <i className="absolute -right-1 top-0 z-10 h-full w-2 rounded-full bg-[#17201e]" />}
-      {[8, 17].includes(index) && <i className="absolute -bottom-1 left-0 z-10 h-2 w-full rounded-full bg-[#17201e]" />}
-      {index === 7 && <MiniFace color="#ff6b4a" />}{index === 18 && <MiniFace color="#4b7bff" shape="square" />}{index === 21 && <MiniFace color="#12a594" shape="hex" />}
-    </span>)}
-  </div>;
-}
 
 function MonorailPreview() {
   // A loop one tile away from closing: the last curve hovers in place, so the thumbnail shows the goal.
@@ -64,19 +54,6 @@ function MonorailPreview() {
   return <div className="w-full sm:w-[66%]"><MonorailBoard state={state} pending={[{ r: 7, c: 8, shape: 'sw', skin: 2 }]} pad={0} minView={4} className="!rounded-xl !border-[3px] !border-[#17201e] !p-[3%] sm:!rounded-2xl sm:!border-4" /></div>;
 }
 
-/** 벽바둑 II as on the broadcast: coral 7×7 board in a grey frame, a square and a round piece per player. */
-function WallGo2Preview() {
-  const pieces = new Map<number, [string, 'circle' | 'square']>([[8, ['#e2474f', 'square']], [12, ['#e2474f', 'circle']], [30, ['#2b9fd8', 'square']], [36, ['#2b9fd8', 'circle']], [16, ['#e0ab2c', 'circle']], [40, ['#e0ab2c', 'square']]]);
-  return <div className="relative aspect-square w-full rounded-xl bg-[#6e7179] p-[7%] shadow-xl sm:w-[62%] sm:rounded-2xl sm:shadow-2xl">
-    <div className="grid h-full w-full grid-cols-7 overflow-hidden rounded-[4px] bg-[#e79b8a] ring-2 ring-[#f3c6ba]">
-      {Array.from({ length: 49 }).map((_, index) => <span key={index} className="relative border-b border-r border-[#c97b6b]">
-        {[9, 23, 31].includes(index) && <i className="absolute -right-[3px] top-0 z-10 h-full w-[5px] rounded-full bg-[#2f3136]" />}
-        {[15, 24, 38].includes(index) && <i className="absolute -bottom-[3px] left-0 z-10 h-[5px] w-full rounded-full bg-[#2f3136]" />}
-        {pieces.has(index) && <b className={`absolute inset-[14%] shadow-md ring-1 ring-white/70 ${pieces.get(index)![1] === 'circle' ? 'rounded-full' : 'rounded-[22%]'}`} style={{ background: pieces.get(index)![0] }} />}
-      </span>)}
-    </div>
-  </div>;
-}
 
 /** 나인 멘스 모리스: the teal broadcast board with a mill along the top. */
 const MORRIS_SHOWCASE: (0 | 1 | null)[] = [0, 0, 0, 1, 1, null, null, 1, null, null, 0, null, null, 1, null, 0, null, null, null, null, 0, 1, null, null];
@@ -179,16 +156,6 @@ function SlitherPreview() {
   </div>;
 }
 
-function NemoCountPreview() {
-  // A 3×3 corner of the broadcast board with one rectangle that makes the target picked out.
-  const cells = [1, 8, 6, 3, 5, 2, 7, 4, 9];
-  return <div className="relative w-full rounded-xl border-[3px] border-[#17201e] bg-[#5d6478] p-2 shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:p-4 sm:shadow-2xl">
-    <span className="absolute right-1.5 top-1.5 rounded-[3px] bg-[#2c2e4b] px-1 text-center font-serif text-[7px] font-black leading-tight text-[#d6d9e8] sm:right-3 sm:top-3 sm:px-2 sm:py-1 sm:text-[11px]">TARGET<br /><b className="text-[10px] sm:text-xl">20</b></span>
-    <div className="relative mt-3 grid w-[78%] grid-cols-3 sm:mt-6">{cells.map((v, i) => <span key={i} className="flex aspect-square items-center justify-center border border-[#1a1d3a] bg-gradient-to-b from-[#e4e5ea] to-[#c9cbd3] font-serif text-[10px] font-black text-[#15161d] sm:text-2xl">{v}</span>)}
-      <span className="pointer-events-none absolute left-[33.3%] top-[33.3%] h-[66.7%] w-[66.7%] rounded-[2px] border-2 border-[#ffcf3f] bg-[#ffcf3f]/25 sm:border-[3px]" />
-    </div>
-  </div>;
-}
 
 function LaserJanggiPreview() {
   const pieces = [
@@ -210,21 +177,8 @@ function BlackWhitePreview() {
   </div>;
 }
 
-function BlackWhite2Preview() {
-  const card = (black: boolean, n: string) => <span className={`flex aspect-[5/7] w-[30%] items-center justify-center rounded-[10%] border-2 text-[20px] font-black shadow-xl sm:text-5xl ${black ? 'border-[#55555e] bg-gradient-to-b from-[#34343b] to-[#050506] text-[#f4efe4]' : 'border-white bg-gradient-to-b from-[#fffdf8] to-[#cfc8ba] text-[#0d0d10]'}`}>{n}</span>;
-  return <div className="relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-[#121217] shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl"><div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(239,51,64,.22),transparent_65%)]" /><div className="relative flex items-center justify-center gap-[8%]">{card(true, '9')}{card(false, '?')}</div><div className="relative mt-[8%] flex gap-1.5 sm:gap-3">{Array.from({ length: 5 }, (_, index) => <i key={index} className={`h-2.5 w-2.5 rotate-45 rounded-[2px] sm:h-5 sm:w-5 ${index < 4 ? 'bg-[#ef3340] shadow-[0_0_10px_#ef3340]' : 'bg-white/10'}`} />)}</div><span className="absolute bottom-2 rounded-full bg-[#ef3340] px-2 py-0.5 text-[7px] font-black tracking-wider text-white sm:bottom-4 sm:text-[10px]">99 POINTS</span></div>;
-}
 
-function JanggiPreview() {
-  const board = initialState(0).board;
-  return <div className="grid w-[74%] grid-cols-3 gap-0.5 rounded-xl border-[3px] border-[#17201e] bg-[#14161c] p-1 shadow-xl sm:w-[48%] sm:gap-1.5 sm:rounded-2xl sm:border-4 sm:p-2 sm:shadow-2xl">
-    {board.map((piece, i) => <span key={i} className={`relative aspect-square rounded-lg ${i < 3 ? 'bg-[#17c39a]/15' : i > 8 ? 'bg-[#ff5b3a]/15' : 'bg-white/[0.04]'}`}>{piece && <JanggiPiece type={piece.type} owner={piece.owner} flipped={piece.owner === 1} showReading={false} className="absolute inset-[6%] h-[88%] w-[88%]" />}</span>)}
-  </div>;
-}
 
-function RussianRoulettePreview() {
-  return <div className="relative flex aspect-square w-full items-center justify-center rounded-full border-[3px] border-[#17201e] bg-[#111722] shadow-xl sm:w-[62%] sm:border-4 sm:shadow-2xl"><span className="absolute left-1/2 top-[2%] h-[28%] w-1.5 -translate-x-1/2 rounded-full bg-[#65e5ff] shadow-[0_0_12px_#65e5ff]" /><div className="relative h-[64%] w-[64%] rounded-full border-4 border-[#34404d] bg-[#202a36] shadow-[inset_0_0_24px_#000]">{Array.from({ length: 6 }, (_, i) => { const angle = (i * 60 - 90) * Math.PI / 180; return <i key={i} className={`absolute h-[24%] w-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 ${i === 1 || i === 4 ? 'border-[#ffcf58] bg-[#c98b2e]' : 'border-white/10 bg-[#080c12]'}`} style={{ left: `${50 + Math.cos(angle) * 33}%`, top: `${50 + Math.sin(angle) * 33}%` }} />; })}<b className="absolute left-1/2 top-1/2 h-[22%] w-[22%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#080c12]" /></div></div>;
-}
 
 function RussianJanggiPreview() {
   // [owner, sizes bottom → top]: one cell shows a big cup that has swallowed a small one.
@@ -234,10 +188,6 @@ function RussianJanggiPreview() {
   </div>;
 }
 
-function SudokuPreview() {
-  const nums = ['8', '', '4', '', '2', '', '1', '', '7', '', '6', '', '9', '', '3', '5'];
-  return <div className="grid aspect-square w-full grid-cols-4 overflow-hidden rounded-xl border-[3px] border-[#17201e] bg-white text-[10px] shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:text-base sm:shadow-2xl">{nums.map((num, index) => <span key={index} className={`flex items-center justify-center border-b border-r border-black/15 font-black text-[#293634] sm:text-lg ${index === 5 || index === 10 ? 'bg-[#edf2ff] text-[#4b7bff]' : ''}`}>{num}</span>)}</div>;
-}
 
 function GyulhapPreview() {
   const cards = [
@@ -293,24 +243,24 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'monorail': return <MonorailPreview />;
     case 'flipOmok': return <FlipOmokPreview />;
     case 'nineMensMorris': return <MorrisPreview />;
-    case 'wallgo2': return <WallGo2Preview />;
+    case 'wallgo2': return <WallGo2Tile />;
     case 'slitherlink': return <SlitherPreview />;
     case 'gyulhap': return <GyulhapPreview />;
     case 'indianPoker': return <IndianPokerArt />;
     case 'hexagon': return <HexagonPreview />;
     case 'merge2048': return <Merge2048Preview />;
     case 'piggyBank': return <PiggyBankArt />;
-    case 'nemoCount': return <NemoCountPreview />;
+    case 'nemoCount': return <NemoCountTile />;
     case 'blackWhite': return <BlackWhitePreview />;
-    case 'blackWhite2': return <BlackWhite2Preview />;
+    case 'blackWhite2': return <BlackWhite2Tile />;
     case 'laserJanggi': return <LaserJanggiPreview />;
     case 'blindGomoku': return <BlindGomokuPreview />;
-    case 'wallgo': return <WallGoPreview />;
-    case 'russianRoulette': return <RussianRoulettePreview />;
+    case 'wallgo': return <WallGoTile />;
+    case 'russianRoulette': return <RouletteTile />;
     case 'heavy13': return <Heavy13Art />;
-    case 'janggi': return <JanggiPreview />;
+    case 'janggi': return <JanggiTile />;
     case 'russianJanggi': return <RussianJanggiPreview />;
-    case 'sudoku': return <SudokuPreview />;
+    case 'sudoku': return <SudokuTile />;
   }
 }
 
@@ -324,9 +274,9 @@ export default function HomeClient() {
     return () => mq.removeEventListener('change', on);
   }, []);
   const openCard = <OpenMatchCard previews={{
-      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountPreview />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Preview />, laserJanggi: <LaserJanggiPreview />,
-      blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoPreview />, wallgo2: <WallGo2Preview />, russianRoulette: <RussianRoulettePreview />, heavy13: <Heavy13Art />,
-      janggi: <JanggiPreview />, russianJanggi: <RussianJanggiPreview />,
+      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokPreview />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountTile />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Tile />, laserJanggi: <LaserJanggiPreview />,
+      blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoTile />, wallgo2: <WallGo2Tile />, russianRoulette: <RouletteTile />, heavy13: <Heavy13Art />,
+      janggi: <JanggiTile />, russianJanggi: <RussianJanggiPreview />,
       timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />, fogSlither: <FogPreview />,
       hiddenWord: <HiddenWordTile />, hiddenWordPlus: <HiddenWordPlusTile />,
     }} />;

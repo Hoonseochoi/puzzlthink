@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ArrowRight, KeyRound, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { HiddenWordArt } from '../tiles/HiddenWordArt';
 
 // 히든 워드 확장판 artwork: violet on midnight with gold foil, the premium sibling of the lime original.
 // CSS/SVG only; the motion (.hwp-sheen, .hwp-drift, .hwp-glow in globals.css) stops under prefers-reduced-motion.
@@ -64,18 +65,9 @@ export default function HiddenWordPlusPreview({ en = false }: { en?: boolean }) 
   );
 }
 
-/** Home-card picture (the 300px preview box like the other games): foil sheen, drifting words, the 186 · 30 promise. */
+/** Home-card picture: the shared hidden-word tile in the 확장판 colours (see tiles/HiddenWordArt). */
 export function HiddenWordPlusTile() {
-  return (
-    <div aria-hidden className="relative flex aspect-square w-full flex-col items-center justify-center gap-2 overflow-hidden rounded-xl border-[3px] border-[#1a1233] bg-[radial-gradient(ellipse_at_85%_0%,rgba(255,122,217,.35),transparent_55%),radial-gradient(ellipse_at_50%_28%,#4a3590,#0c0a14_74%)] px-4 shadow-xl sm:w-[62%] sm:rounded-2xl sm:border-4 sm:shadow-2xl">
-      <span className="hwp-glow pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1.5px_rgba(255,214,107,.55),inset_0_0_30px_rgba(183,156,255,.25)]" />
-      <Drift size={11} />
-      <span className="absolute left-2 top-2 rounded-full bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-px text-[9px] font-black tracking-[0.08em] text-[#2a1a04]">+186</span>
-      <Sealed />
-      <Gauges compact />
-      <span className="hwp-sheen pointer-events-none absolute inset-y-0 -left-1/2 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-    </div>
-  );
+  return <HiddenWordArt plus />;
 }
 
 /** A banner from one game's entry screen to the other: 히든 워드 → 확장판 (gold, NEW) or back. */
