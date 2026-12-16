@@ -13,6 +13,7 @@ import type { GameId } from '@/lib/stats';
 import RankMove from '@/components/RankMove';
 import StoneAvatar from '@/components/StoneAvatar';
 import RegionTag from '@/components/RegionTag';
+import AdSlot from '@/components/AdSlot';
 import CrownCard from '@/components/CrownCard';
 import RankBlock from '@/components/merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
@@ -129,6 +130,9 @@ export default async function RankingPage({ params }: Params) {
 
         <Podium rows={top.rows} color={CERT_GAMES[game].color} title={top.title} empty={t('podiumEmpty')} />
         <CrownCard game={game} />
+
+        {/* Between the podium and the full boards: away from the share buttons at the bottom. */}
+        <AdSlot placement="inline" card="h-[250px]" className="mt-6" />
 
         <div className="mt-6 grid gap-4">
           {r.scores && (
