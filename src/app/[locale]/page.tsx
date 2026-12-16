@@ -6,6 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
 import AdSlot from '@/components/AdSlot';
 import VisitCounter from '@/components/VisitCounter';
+import RouteMessages from '@/i18n/RouteMessages';
 
 const BASE_URL = 'https://www.puzzlthink.com';
 
@@ -21,7 +22,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'Home' });
   const tc = await getTranslations({ locale, namespace: 'Common' });
   return (
-    <>
+    <RouteMessages route="" locale={locale}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'WebSite', name: 'PUZZLTHINK', url: `${BASE_URL}/${locale}`, description: t('metaDescription', { count: GAMES.length }), inLanguage: locale, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: BASE_URL, logo: `${BASE_URL}/logo.png`, email: 'contact@puzzlthink.com' } },
         { '@type': 'ItemList', name: t('seoTitle'), itemListElement: GAMES.map((game, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/${locale}${game.href}`, name: tc(game.id) })) },
@@ -32,6 +33,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <AdSlot placement="inline" className="mx-auto mb-8 max-w-3xl" />
         <VisitCounter />
       </section>
-    </>
+    </RouteMessages>
   );
 }

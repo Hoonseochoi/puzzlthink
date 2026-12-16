@@ -1,19 +1,21 @@
 import type { AbstractIntlMessages } from 'next-intl';
-import { SERVER_ONLY_NAMESPACES } from './serverOnlyNamespaces';
 
-const cache = new WeakMap<AbstractIntlMessages, AbstractIntlMessages>();
+const cache = new Map<string, WeakMap<AbstractIntlMessages, AbstractIntlMessages>>();
 
 /**
- * The messages for NextIntlClientProvider: everything but the namespaces only the server reads. What the provider gets
- * is serialized into every page, so the guides and page copy that getTranslations renders on the server stay out
- * (about half the dictionary). Worked out once per locale.
+ * Only the given namespaces of a locale's messages, for a NextIntlClientProvider: what a provider gets is serialized
+ * into the page, so each one gets just what its part of the page reads (see src/i18n/routeNamespaces.ts).
+ * Worked out once per locale and list.
  */
-export function clientMessages(messages: AbstractIntlMessages): AbstractIntlMessages {
-  let out = cache.get(messages);
+export function pickMessages(messages: AbstractIntlMessages, namespaces: readonly string[]): AbstractIntlMessages {
+  const key = namespaces.join(',');
+  let byMessages = cache.get(key);
+  if (!byMessages) cache.set(key, (byMessages = new WeakMap()));
+  let out = byMessages.get(messages);
   if (!out) {
-    out = { ...messages };
-    for (const ns of SERVER_ONLY_NAMESPACES) delete out[ns];
-    cache.set(messages, out);
+    out = {};
+    for (const ns of namespaces) if (ns in messages) out[ns] = messages[ns];
+    byMessages.set(messages, out);
   }
   return out;
 }

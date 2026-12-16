@@ -21,8 +21,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Check browser message namespaces
-        run: node scripts/i18n/client-namespaces.mjs
+      # Works out which message namespaces each route sends to the browser (src/i18n/routeNamespaces.ts) and adds the
+      # layout a new route needs for it; fails only if a hand-written route layout lacks <RouteMessages>.
+      - name: Route message namespaces
+        run: node scripts/i18n/client-namespaces.mjs --write
       - name: Build and deploy
         run: npx vinext-cloudflare deploy
         env:
