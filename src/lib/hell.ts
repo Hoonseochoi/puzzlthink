@@ -68,7 +68,7 @@ export function isHellClear(game: GameId, mode: string, result: string, detail: 
 /** Hell certificate ids start with 'h' (hard ones are 12 hex digits). */
 export const isHellCertId = (id: string) => /^h[0-9a-f]{12}$/.test(id);
 
-export type BlackPieceRow = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null };
+export type BlackPieceRow = { rank: number; nickname: string; avatar_url: string | null; pieces: number; per_game: Partial<Record<GameId, number>>; last_win: string; is_me: boolean | null; prev_rank: number | null; /** all-time board only: week → black pieces earned that week */ per_week?: Record<string, number> };
 
 /**
  * 블랙피스 경쟁전 runs in 7-day weeks (same as the SQL hell_week_of): 1W = launch → 2026-12-02 00:00 KST,

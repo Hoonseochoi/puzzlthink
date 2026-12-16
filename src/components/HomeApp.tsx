@@ -351,10 +351,10 @@ export function useHomeEvents(races: Races) {
         <span className="mt-1.5 block truncate rounded-md bg-white/10 px-1 py-[3px] text-center text-[8.5px] font-black text-[#e3d8ff]">{th('evPropCard')}</span>
         <span className="absolute inset-x-0 bottom-0 flex items-center justify-center bg-[#9b7bff] py-[3px] font-mono text-[8px] font-black tracking-[0.12em] text-[#140a33]">DAY {propDay} OPEN</span>
       </span> },
-    { key: 'hell', icon: <Skull size={15} />, eyebrow: 'AI HELL MODE', title: th('evHellTitle'), sub: th('evHellSub'), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined,
+    { key: 'hell', icon: <Skull size={15} />, eyebrow: `AI HELL MODE · ${hellWeek}W`, title: th('evHellTitle'), sub: th('evHellSub', { n: hellWeek }), cta: th('evHellCta'), bg: 'linear-gradient(135deg, #2a0812 0%, #07060a 70%)', accent: '#ff3355', href: '/hell' as const, hash: undefined,
       leader: <DeadlineLeft ends={hellWeekEnds(hellWeek)} className={`${DEADLINE_CHIP} bg-[#ff3355]/15 text-[#ffb3c0] ring-[#ff3355]/40`} />,
       side: <RacePodium rows={races.black} icon={(p) => `h${hellWeek}-${p}`} accent="#ff8ea0" /> },
-    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition',
+    { key: 'piece', icon: <Puzzle size={15} />, eyebrow: `PIECE RACE · ${week}W`, title: th('evPieceTitle', { n: week }), sub: th('evPieceSub', { start: kstMonthDay(piecePeriodBounds(week).starts), end: kstMonthDay(piecePeriodBounds(week).ends - 1) }), cta: th('evPieceCta'), bg: 'linear-gradient(135deg, #2c2a14 0%, #17201e 70%)', accent: '#ffd36e', href: '/records' as const, hash: 'competition',
       leader: <DeadlineLeft ends={piecePeriodBounds(week).ends} className={`${DEADLINE_CHIP} bg-[#ffd36e]/15 text-[#ffe29a] ring-[#ffd36e]/35`} />,
       side: <RacePodium rows={races.piece} icon={(p) => `w${week}-${p}`} accent="#ffd36e" /> },
   ];
