@@ -2986,7 +2986,6 @@
         "pace": "One map 8×8 · 5–15 min",
         "level": "Medium (practice from starter to hard)",
         "solo": "New map · steal a map (ranked by maps held) · practice 5×5 / 7×7 / 10×10",
-        "series": "PUZZLTHINK ORIGINAL",
         "rules": [
           "As in slitherlink, join dots into one closed loop. A number counts the lines around its cell. The loop never branches or crosses.",
           "Most cells start under fog. Settle an edge as a Lamp (line) or an ✕ (no line) and the fog lifts off the one or two cells it touches. A cell may hold a number or be blank.",
