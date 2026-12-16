@@ -33,6 +33,7 @@ import LoungeChat from '@/components/LoungeChat';
 import RoomHostNotice from '@/components/RoomHostNotice';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
 import { routing } from '@/i18n/routing';
+import { clientMessages } from '@/i18n/clientMessages';
 import { GA_ID } from '@/lib/analytics';
 import '../globals.css';
 import { ADSENSE_CLIENT } from '@/lib/adsense';
@@ -114,7 +115,7 @@ export default async function LocaleLayout({
         {ADSENSE_CLIENT && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#f3f0e8] font-sans text-[#17201e] antialiased`}>
-        <NextIntlClientProvider messages={messages}>
+        <NextIntlClientProvider messages={clientMessages(messages)}>
           <AuthProvider>
           <InstallBanner />
           <GlobalHeader />
