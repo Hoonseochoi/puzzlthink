@@ -438,3 +438,78 @@ export function BlockStackArt() {
     </Svg>
   );
 }
+
+// 명제 바둑: five stone characters take their places, then the day's three propositions are checked: two true, one a lie -------------
+const PG_STONES = [
+  { mid: '#ff4d5e', hi: '#ffb3ba', lo: '#a3122a', eye: '#2a0509' }, { mid: '#3f8cff', hi: '#b8d6ff', lo: '#123c9c', eye: '#04122e' },
+  { mid: '#34c463', hi: '#bff5cd', lo: '#0f6a32', eye: '#03200e' }, { mid: '#ffc23d', hi: '#fff2bf', lo: '#b07a07', eye: '#2a1d00' },
+  { mid: '#a874ff', hi: '#e6d4ff', lo: '#4d1fa3', eye: '#14052e' },
+];
+// [colour, x, y]: the home-card board
+const PG_PLACED: [number, number, number][] = [[0, 0, 0], [1, 2, 1], [2, 1, 3], [3, 3, 2], [4, 3, 0]];
+function PgFace({ c, x, y, r }: { c: number; x: number; y: number; r: number }) {
+  const s = PG_STONES[c];
+  return <g>
+    <circle cx={x} cy={y} r={r} fill={s.mid} stroke={s.lo} strokeWidth={2} />
+    <ellipse cx={x - r * 0.35} cy={y - r * 0.5} rx={r * 0.28} ry={r * 0.15} fill={s.hi} opacity={0.8} transform={`rotate(-32 ${x - r * 0.35} ${y - r * 0.5})`} />
+    <circle cx={x - r * 0.3} cy={y - r * 0.05} r={r * 0.11} fill={s.eye} /><circle cx={x + r * 0.3} cy={y - r * 0.05} r={r * 0.11} fill={s.eye} />
+    <path d={`M${x - r * 0.22} ${y + r * 0.3}q${r * 0.22} ${r * 0.18} ${r * 0.44} 0`} stroke={s.eye} strokeWidth={2.2} fill="none" strokeLinecap="round" />
+  </g>;
+}
+export function PropositionGoArt() {
+  const B = 180, x0 = 60, y0 = 20, step = B / 4, P = (v: number) => x0 + step / 2 + v * step, Q = (v: number) => y0 + step / 2 + v * step;
+  const cards: [number, boolean][] = [[0, true], [2, true], [3, false]];
+  const check = (i: number) => 2.2 + i * 0.45;
+  return (
+    <Svg>
+      <rect x={x0} y={y0} width={B} height={B} rx={16} fill="#0d0a1c" stroke="#9b7bff" strokeOpacity={0.5} strokeWidth={1.5} />
+      <rect x={x0} y={y0} width={B} height={B} rx={16} fill="none" stroke="#8b5cff" strokeWidth={8} opacity={0.18} filter="blur(6px)" />
+      <g stroke="#c9b6ff" strokeOpacity={0.45} strokeWidth={1.5}>{range(4).map((i) => <g key={i}><line x1={P(0)} y1={Q(i)} x2={P(3)} y2={Q(i)} /><line x1={P(i)} y1={Q(0)} x2={P(i)} y2={Q(3)} /></g>)}</g>
+      {range(16).map((i) => <circle key={`n${i}`} cx={P(i % 4)} cy={Q(Math.floor(i / 4))} r={2.5} fill="#5ff0ff" opacity={0.7} />)}
+      {PG_PLACED.map(([c, x, y], i) => <g key={c} className="ka-drop" style={at(0.3 + i * 0.25)}><PgFace c={c} x={P(x)} y={Q(y)} r={18} /></g>)}
+      {cards.map(([c, ok], i) => {
+        const cx = 60 + i * 90, cy = 240, col = ok ? '#3fd67a' : '#ff4d5e';
+        return <g key={i}>
+          <g className="ka-pop" style={at(1.7 + i * 0.12)}>
+            <rect x={cx - 38} y={cy - 22} width={76} height={44} rx={10} fill="#1b1436" stroke="#ffffff" strokeOpacity={0.2} />
+            <PgFace c={c} x={cx - 22} y={cy} r={10} />
+            <rect x={cx - 6} y={cy - 8} width={36} height={5} rx={2.5} fill="#fff" opacity={0.45} /><rect x={cx - 6} y={cy + 3} width={24} height={5} rx={2.5} fill="#fff" opacity={0.25} />
+          </g>
+          <g className="ka-fade" style={at(check(i))}><rect x={cx - 38} y={cy - 22} width={76} height={44} rx={10} fill={col} fillOpacity={0.14} stroke={col} strokeOpacity={0.7} strokeWidth={1.5} /></g>
+          <g className="ka-pop" style={at(check(i))}>
+            <circle cx={cx + 36} cy={cy - 20} r={10} fill={col} />
+            <path d={ok ? `M${cx + 31} ${cy - 20}l3.5 3.5 6-7` : `M${cx + 32} ${cy - 24}l8 8M${cx + 40} ${cy - 24}l-8 8`} stroke={ok ? '#06231a' : '#fff'} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        </g>;
+      })}
+    </Svg>
+  );
+}
+
+// 수식의 탑: the 5 moves onto the left stack, and the tower reads 5 × 2 + 3 = 13 ---------------------------------------------------
+type TwBlock = { n: number; op: string };
+const TW_STACKS: TwBlock[][] = [[{ n: 3, op: '+' }, { n: 2, op: '×' }], [{ n: 8, op: '' }, { n: 4, op: '−' }, { n: 2, op: '÷' }], [{ n: 6, op: '' }, { n: 7, op: '+' }], [{ n: 1, op: '−' }]];
+function TwChip({ b, x, y, w, win }: { b: TwBlock; x: number; y: number; w: number; win?: boolean }) {
+  const plain = b.op === '';
+  return <g>
+    <rect x={x} y={y} width={w} height={34} rx={8} fill={plain ? '#f08c5a' : '#30344a'} stroke={win ? '#7ee2ae' : '#000'} strokeOpacity={win ? 1 : 0.3} strokeWidth={win ? 2 : 1} />
+    <rect x={x} y={y + 28} width={w} height={6} rx={3} fill="#000" opacity={0.25} />
+    <text x={x + w / 2} y={y + 23} textAnchor="middle" fontSize={18} fontWeight={900} fill={plain ? '#200d03' : '#fff'} fontFamily="ui-monospace, Menlo, monospace">{b.op}{b.n}</text>
+  </g>;
+}
+export function EquationTowerArt() {
+  const w = 54, gap = 10, x0 = (300 - 4 * w - 3 * gap) / 2, base = 236, X = (s: number) => x0 + s * (w + gap), Y = (k: number) => base - (k + 1) * 38;
+  const lift = 1, land = 2;
+  return (
+    <Svg>
+      <rect x={16} y={16} width={268} height={268} rx={22} fill="#170d09" />
+      <circle cx={150} cy={110} r={110} fill="#5a3322" opacity={0.7} filter="blur(24px)" />
+      <rect x={x0 - 8} y={base + 4} width={4 * w + 3 * gap + 16} height={8} rx={4} fill="#3a2418" />
+      {TW_STACKS.map((st, s) => st.map((b, k) => <g key={`${s}-${k}`} className="ka-pop" style={at(0.2 + (s + k) * 0.08)}><TwChip b={b} x={X(s)} y={Y(k)} w={w} /></g>))}
+      {/* the 5 sits on the last stack, rises, slides across and lands on the left tower */}
+      <g className="ka-pop" style={at(0.6)}><g className="ka-move" style={{ '--dx': `${X(0) - X(3)}px`, '--dy': `${Y(2) - Y(1)}px`, '--dur': '0.9s', animationDelay: `${lift}s` } as CSSProperties}><TwChip b={{ n: 5, op: '' }} x={X(3)} y={Y(1)} w={w} /></g></g>
+      <rect className="ka-pop" style={at(land + 0.1)} x={X(0) - 5} y={Y(2) - 5} width={w + 10} height={3 * 38 + 6} rx={10} fill="#2fbf71" fillOpacity={0.15} stroke="#7ee2ae" strokeWidth={2.5} />
+      <g className="ka-pop" style={at(land + 0.4)}><rect x={96} y={36} width={108} height={28} rx={14} fill="#f08c5a" /><text x={150} y={56} textAnchor="middle" fontSize={15} fontWeight={900} fill="#200d03" fontFamily="ui-monospace, Menlo, monospace">5×2+3 = 13</text></g>
+    </Svg>
+  );
+}

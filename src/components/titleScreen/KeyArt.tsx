@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { Keeper } from '@/components/fogSlither/FogParts';
-import { BinairoArt, BlockStackArt, ColorLinkArt, HexSlitherArt, HitoriArt, KenKenArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, StarBattleArt, SudokuArt } from './LogicScenes';
+import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
 import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt, WallGoArt } from './BoardScenes';
 import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySignArt, NemoCountArt, PiggyBankKeyArt } from './BrainScenes';
+import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, GradationArt, Heavy13KeyArt, HitStayArt, IndianPokerKeyArt, RussianRouletteArt, SniperHoldemKeyArt, TimeAuctionArt, TwoSidedPokerArt } from './MindScenes';
 
 /**
  * Key art of a game's title screen: its real board, drawn in SVG, playing a short scene (the loop closing, the fog
@@ -15,10 +16,11 @@ import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySi
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
   'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken',
-  'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack',
+  'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack', 'propositionGo', 'equationTower',
   'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail', 'wallgo',
   'janggi', 'russianJanggi', 'cardJanggi', 'colorLinkDuel', 'threeStoryOmok', 'fourThree', 'mineOblivion',
   'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus',
+  'indianPoker', 'twoSidedPoker', 'sniperHoldem', 'choiceHoldem', 'hitStay', 'heavy13', 'timeAuction', 'goldSilverBronze', 'russianRoulette', 'blackWhite', 'blackWhite2', 'gradation',
 ]);
 
 export function KeyArt({ id }: { id: GameId }): ReactNode {
@@ -41,6 +43,8 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'merge2048': return <Merge2048Art />;
     case 'hexslither': return <HexSlitherArt />;
     case 'blockstack': return <BlockStackArt />;
+    case 'propositionGo': return <PropositionGoArt />;
+    case 'equationTower': return <EquationTowerArt />;
     case 'flipOmok': return <FlipOmokArt />;
     case 'blindGomoku': return <BlindGomokuArt />;
     case 'pointOmok': return <PointOmokArt />;
@@ -62,6 +66,18 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'hexagon': return <HexagonArt />;
     case 'piggyBank': return <PiggyBankKeyArt />;
     case 'hiddenWordPlus': return <HiddenWordPlusArt />;
+    case 'indianPoker': return <IndianPokerKeyArt />;
+    case 'twoSidedPoker': return <TwoSidedPokerArt />;
+    case 'sniperHoldem': return <SniperHoldemKeyArt />;
+    case 'choiceHoldem': return <ChoiceHoldemArt />;
+    case 'hitStay': return <HitStayArt />;
+    case 'heavy13': return <Heavy13KeyArt />;
+    case 'timeAuction': return <TimeAuctionArt />;
+    case 'goldSilverBronze': return <GoldSilverBronzeArt />;
+    case 'russianRoulette': return <RussianRouletteArt />;
+    case 'blackWhite': return <BlackWhiteArt />;
+    case 'blackWhite2': return <BlackWhite2Art />;
+    case 'gradation': return <GradationArt />;
     default: return null;
   }
 }

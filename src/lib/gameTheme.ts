@@ -36,11 +36,15 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   nonogram: { loop: 8 }, starbattle: { loop: 8 }, binairo: { loop: 7 }, colorlink: { loop: 8 },
   onestroke: { loop: 8 }, masyu: { loop: 8 }, sudoku: { loop: 8 }, kenken: { loop: 8 },
   nurikabe: { loop: 8 }, hitori: { loop: 7 }, magicswap: { loop: 7 }, merge2048: { loop: 6 }, hexslither: { loop: 8 }, blockstack: { loop: 7 },
+  propositionGo: { loop: 6 }, equationTower: { loop: 6 },
   // animated board scenes (src/components/titleScreen/BoardScenes.tsx)
   flipOmok: { loop: 7 }, blindGomoku: { loop: 7 }, pointOmok: { loop: 7 }, nineMensMorris: { loop: 6 }, laserJanggi: { loop: 6 }, monorail: { loop: 7 }, wallgo: { loop: 6 },
   janggi: { loop: 6 }, russianJanggi: { loop: 5 }, cardJanggi: { loop: 6 }, colorLinkDuel: { loop: 7 }, threeStoryOmok: { loop: 6 }, fourThree: { loop: 6 }, mineOblivion: { loop: 7 },
   // animated brain and word scenes (src/components/titleScreen/BrainScenes.tsx)
   equationSignal: { loop: 7 }, mysterySign: { loop: 6 }, gyulhap: { loop: 6 }, nemoCount: { loop: 6 }, hexagon: { loop: 6 }, piggyBank: { loop: 6 }, hiddenWordPlus: { loop: 6 },
+  // animated mind and betting scenes (src/components/titleScreen/MindScenes.tsx)
+  indianPoker: { loop: 7 }, twoSidedPoker: { loop: 6 }, sniperHoldem: { loop: 6 }, choiceHoldem: { loop: 6 }, hitStay: { loop: 6 }, heavy13: { loop: 6 },
+  timeAuction: { loop: 6 }, goldSilverBronze: { loop: 6 }, russianRoulette: { loop: 6 }, blackWhite: { loop: 5 }, blackWhite2: { loop: 6 }, gradation: { loop: 6 },
 };
 
 export const gameTheme = (id: GameId): GameTheme => GAME_THEME[id] ?? {};
