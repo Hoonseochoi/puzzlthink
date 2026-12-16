@@ -474,7 +474,6 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         <div className="mt-2 flex justify-center gap-1.5">{events.map((e, i) => <i key={e.key} className={`h-1.5 rounded-full transition-all ${i === ev ? 'w-4 bg-[#17201e]' : 'w-1.5 bg-black/20'}`} />)}</div>
         <div className="px-4"><OpenBar className="mt-2" /><LiarBar className="mt-2" /></div>
         <LiveFeed items={feed} />
-        <div className="px-4"><AdSlot placement="top" card="h-[100px]" className="mt-3" /></div>
       </section>
 
       {/* category chips (stick while scrolling) */}
@@ -524,6 +523,9 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
             <span className="home-float relative h-[136px] w-[136px] shrink-0 rotate-[4deg] overflow-hidden rounded-[22px] bg-[#17201e]/90 shadow-[0_18px_36px_rgba(0,0,0,.35)] ring-2 ring-white/40"><FitTile title={tc(hero.id)} className="h-full w-full"><Preview id={hero.id} /></FitTile></span>
           </Link>
         ))}
+
+        {/* the ad sits under today's pick (the region-war card), not above the chips */}
+        <AdSlot placement="top" card="h-[100px]" className="mt-3" />
 
         {/* every other game: picture tiles, three across */}
         <ul className="mt-2.5 grid grid-cols-3 gap-x-2.5 gap-y-3">
