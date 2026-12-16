@@ -3,11 +3,13 @@
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { Skull } from 'lucide-react';
+import { Fragment } from 'react';
 import { GAMES } from '@/lib/gameCatalog';
 import { hellGames, hellUpdated, isHellNow } from '@/lib/hell';
 import { useNow } from '@/lib/useNow';
 import { GamePreview } from './HomeClient';
 import { FitTile } from './OpenMatchCard';
+import AdSlot from './AdSlot';
 
 /** Two columns (four on wide screens) of game tiles: the home-card picture fitted to a square, and the name. */
 export default function GameListClient() {
@@ -23,8 +25,9 @@ export default function GameListClient() {
       <span className="hell-btn shrink-0 rounded-full px-3 py-1.5 text-[11px] font-black">{tc('hellModeGo')}</span>
     </Link>}
     <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
-      {GAMES.map((game) => (
-        <li key={game.id}>
+      {GAMES.map((game, i) => (
+        <Fragment key={game.id}>
+        <li>
           <Link href={game.href} className="group block rounded-[18px] border border-black/10 bg-[#f9f7f1] p-2 shadow-[0_8px_24px_rgba(30,38,36,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(30,38,36,0.12)]">
             <FitTile title={tc(game.id)} className="rounded-[12px] bg-white/70">
               <GamePreview id={game.id} />
@@ -36,6 +39,9 @@ export default function GameListClient() {
             </p>
           </Link>
         </li>
+        {/* A full-width ad row after every 20 tiles (10 rows on a phone, 5 on wide screens), as on the home page. */}
+        {(i + 1) % 20 === 0 && i + 1 < GAMES.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card="h-[250px]" /></li>}
+        </Fragment>
       ))}
     </ul>
     </>
