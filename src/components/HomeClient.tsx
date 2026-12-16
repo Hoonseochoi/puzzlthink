@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import HomeApp from './HomeApp';
 import HomeWeb from './HomeWeb';
 import { MorrisBoard } from './morris/MorrisParts';
 import RJPiece, { CUP_RATIO } from './russianJanggi/RJPiece';
 import OpenMatchCard from './OpenMatchCard';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
-import type { GameId } from '@/lib/gameCatalog';
+import { GAMES, type GameId } from '@/lib/gameCatalog';
 import TwoSidedPokerPreview from './twoSidedPoker/TwoSidedPokerPreview';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, HexSlitherPreview } from './logic/LogicPreview';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
@@ -241,6 +241,8 @@ export function GamePreview({ id }: { id: GameId }) {
   }
 }
 
+const OPEN_PREVIEWS: Partial<Record<GameId, ReactNode>> = Object.fromEntries(GAMES.map((g) => [g.id, <GamePreview key={g.id} id={g.id} />]));
+
 export default function HomeClient() {
   const [phone, setPhone] = useState<boolean | null>(null);
   useEffect(() => {
@@ -250,13 +252,9 @@ export default function HomeClient() {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  const openCard = <OpenMatchCard previews={{
-      missingStudy: <MsTile />, propositionGo: <PropTile />, equationSignal: <SignalTile />, equationTower: <TowerTile />, gradation: <GradationTile />, cardJanggi: <CjTile />, colorLinkDuel: <CldTile />, hitStay: <HitStayTile />, sniperHoldem: <SniperHoldemTile />, pointOmok: <PointOmokTile />, merge2048: <Merge2048Preview />, magicswap: <MagicSwapPreview />, blockstack: <BlockStackPreview />, fourThree: <FourThreePreview />, binairo: <BinairoPreview />, onestroke: <OneStrokePreview />, colorlink: <ColorLinkPreview />, starbattle: <StarBattlePreview />, masyu: <MasyuPreview />, nonogram: <NonogramPreview />, twoSidedPoker: <TwoSidedPokerPreview />, monorail: <MonorailPreview />, slitherlink: <SlitherPreview />, gyulhap: <GyulhapPreview />, indianPoker: <IndianPokerArt />, hexagon: <HexagonPreview />, piggyBank: <PiggyBankArt />, nemoCount: <NemoCountTile />, blackWhite: <BlackWhitePreview />, blackWhite2: <BlackWhite2Tile />, laserJanggi: <LaserJanggiTile />,
-      blindGomoku: <BlindGomokuPreview />, nineMensMorris: <MorrisPreview />, flipOmok: <FlipOmokPreview />, wallgo: <WallGoTile />, wallgo2: <WallGo2Tile />, russianRoulette: <RouletteTile />, heavy13: <Heavy13Art />,
-      janggi: <JanggiTile />, russianJanggi: <RussianJanggiPreview />,
-      timeAuction: <TimeAuctionTile />, mineOblivion: <MineOblivionTile />, goldSilverBronze: <GsbTile />, threeStoryOmok: <TsoTile />, choiceHoldem: <ChoiceHoldemTile />, mysterySign: <MsnTile />, fogSlither: <FogPreview />,
-      hiddenWord: <HiddenWordTile />, hiddenWordPlus: <HiddenWordPlusTile />,
-    }} />;
+  // Every game's picture for the open-match wall and its pick-a-game dialog, from the same switch as the home cards,
+  // so a new room game is never left blank there (육각 슬리더링크, 누리카베, 히토리, 켄켄 were).
+  const openCard = <OpenMatchCard previews={OPEN_PREVIEWS} />;
   // Phones get the app home, wider screens (foldables, tablets, desktop) the web home. Both are in the server HTML (CSS picks one);
   // once the browser knows its width the other is dropped.
   if (phone === true) return <HomeApp Preview={GamePreview} openMatch={openCard} />;
