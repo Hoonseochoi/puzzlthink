@@ -24,7 +24,6 @@ export default async function TextGuide({ locale, namespace, figure }: { locale:
 
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
-      <AdSlot placement="inline" tone="dark" className="mx-auto mb-12 max-w-3xl" />
       <article className="mx-auto max-w-4xl">
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{t('eyebrow')}</span>
         <h1 className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">{t('title')}</h1>
@@ -45,6 +44,9 @@ export default async function TextGuide({ locale, namespace, figure }: { locale:
             </section>
           ))}
         </div>
+
+        {/* Mid-article (before the strategies), not at the top: the top sat right under the how-to ad on phones. */}
+        <AdSlot placement="inline" tone="dark" className="mx-auto mt-14 max-w-3xl" />
 
         <h2 className="mt-14 text-xl font-extrabold">{t('strategyTitle')}</h2>
         <p className="mt-2 text-sm leading-7 text-white/55">{t('strategyIntro')}</p>

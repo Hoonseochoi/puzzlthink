@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
@@ -30,10 +30,10 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   const flagged = c.sections.filter((s) => s.onGamePage);
   const shown = flagged.length ? flagged : c.sections.slice(0, 3);
   const rest = c.sections.filter((s) => !shown.includes(s));
+  const adAfter = Math.max(0, Math.ceil(shown.length / 2) - 1); // the ad goes after the middle section
 
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
-      <AdSlot placement="inline" tone="dark" className="mx-auto mb-12 max-w-3xl" />
       <article className="mx-auto max-w-3xl">
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{ui.eyebrow}</span>
         <h1 className="mt-3 break-keep text-3xl font-black tracking-[-0.04em] sm:text-4xl">{c.gamePageTitle ?? c.title}</h1>
@@ -42,7 +42,13 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         <Link href={path} className="mt-6 inline-flex items-center gap-2 rounded-full border border-(--accent)/50 bg-(--accent)/15 px-4 py-2 text-sm font-black text-(--accent) transition hover:bg-(--accent)/25"><BookOpen size={15} />{ui.open} →</Link>
         {extra}
 
-        {shown.map((section) => <Section key={section.id} section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />)}
+        {shown.map((section, i) => (
+          <Fragment key={section.id}>
+            <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
+            {/* Mid-article, not at the top: the top sat right under the how-to ad (two ads ~230px apart on phones). */}
+            {i === adAfter && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+          </Fragment>
+        ))}
 
         {rest.length > 0 && (
           <aside data-play-hide="articles" className={`mt-14 p-6 ${card}`}>
