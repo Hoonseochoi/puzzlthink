@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { Timer } from 'lucide-react';
 import { timeLeft, useNow } from '@/lib/useNow';
@@ -16,8 +17,8 @@ export function useDeadlineText(ends: number) {
 }
 
 /** A small timer pill with what is left until a race week ends (ms). `className` sets the colours. */
-export default function DeadlineLeft({ ends, className = '' }: { ends: number; className?: string }) {
+export default function DeadlineLeft({ ends, className = '', style }: { ends: number; className?: string; style?: CSSProperties }) {
   const text = useDeadlineText(ends);
   if (!text) return null;
-  return <span className={`inline-flex min-w-0 items-center gap-1 whitespace-nowrap ${className}`}><Timer size={12} className="shrink-0" /><span className="truncate">{text}</span></span>;
+  return <span className={`inline-flex min-w-0 items-center gap-1 whitespace-nowrap ${className}`} style={style}><Timer size={12} className="shrink-0" /><span className="truncate">{text}</span></span>;
 }

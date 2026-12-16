@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { ChevronRight, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, SIZE, THRONE, fetchGlance, teamName, teamOf } from '@/lib/regionWar';
+import { SkinPattern, useHeroSkin } from '../../BannerSkin';
 
 /** The board in miniature: each cell its region's neon colour, empty cells the dark board, the throne gold-framed. */
 function MiniBoard({ owners, size }: { owners: Glance['owners']; size: number }) {
@@ -36,6 +37,7 @@ function left(ms: number, en: boolean) {
  */
 export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: boolean; todayLabel: string; onOpen?: () => void }) {
   const locale = useLocale();
+  const skin = useHeroSkin('region'); // the week's background (src/lib/bannerSkins.ts)
   const en = locale === 'en';
   const [glance, setGlance] = useState<Glance | null>(null);
   const [now, setNow] = useState(0);
@@ -48,9 +50,9 @@ export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: 
   const taken = glance?.owners?.filter(Boolean).length ?? 0;
   return (
     <div className={`relative overflow-hidden text-white ${web ? 'flex flex-col justify-center gap-3 rounded-[26px] p-4 sm:p-5 lg:min-h-[384px] lg:flex-row lg:items-center lg:gap-8 lg:rounded-[32px] lg:p-9' : 'rounded-[26px] p-4'}`}
-      style={{ background: 'radial-gradient(110% 90% at 0% 0%, rgba(255,31,107,.35) 0%, transparent 55%), radial-gradient(90% 80% at 100% 100%, rgba(0,205,253,.28) 0%, transparent 60%), linear-gradient(135deg, #2c1a6b 0%, #0c0a22 100%)' }}
+      style={{ background: skin.bg }}
       data-testid="region-hero">
-      <span className="pointer-events-none absolute inset-0 opacity-35 [background-image:radial-gradient(rgba(255,255,255,.55)_1px,transparent_1.4px)] [background-size:14px_14px] [mask-image:linear-gradient(115deg,transparent_25%,#000_95%)]" />
+      <SkinPattern look={skin.look} />
       <span className="home-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       <div className={`relative min-w-0 ${web ? 'lg:flex-1' : ''}`}>
         <div className="flex flex-wrap items-center gap-1.5">
