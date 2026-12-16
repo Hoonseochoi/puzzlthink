@@ -37,15 +37,19 @@ const rank = (id: GameId) => { const i = POPULAR.indexOf(id); return i < 0 ? POP
 const byPlays = (a: CatalogGame, b: CatalogGame) => rank(a.id) - rank(b.id);
 
 /**
- * The two games under a game page: the most played other game of its kind (a PUZZLTHINK ORIGINAL → another ORIGINAL;
- * otherwise the same genre), then a popular one from anywhere. The popular pick turns through the top three by the
- * game's place in the catalog, so the most played game isn't the only one every page points at.
+ * The two games under a game page.
+ * - Same kind: a PUZZLTHINK ORIGINAL → another ORIGINAL; otherwise another non-ORIGINAL game of the same genre. Each
+ *   game points at the one right after it in its kind's most-played order, wrapping around, so every game is pointed at
+ *   by exactly one other page instead of all of them sending players to the most played one. Fixed per game: the
+ *   server HTML stays the same.
+ * - Popular: one of the top three from anywhere, by the game's place in the catalog; never the same-kind pick.
  */
 export function moreGames(id: GameId): { same: CatalogGame | null; popular: CatalogGame | null } {
-  const others = GAMES.filter((g) => g.id !== id);
-  const kin = others.filter((g) => (isOriginal(id) ? g.original : GENRE[g.id] === GENRE[id])).sort(byPlays);
-  const same = kin[0] ?? null;
-  const top = others.filter((g) => g.id !== same?.id).sort(byPlays).slice(0, 3);
+  const original = isOriginal(id);
+  const kin = GAMES.filter((g) => (original ? g.original : !g.original && GENRE[g.id] === GENRE[id])).sort(byPlays);
+  const at = kin.findIndex((g) => g.id === id);
+  const same = kin.length > 1 ? kin[(at + 1) % kin.length] : null;
+  const top = GAMES.filter((g) => g.id !== id && g.id !== same?.id).sort(byPlays).slice(0, 3);
   const popular = top.length ? top[GAMES.findIndex((g) => g.id === id) % top.length] : null;
   return { same, popular: popular ?? null };
 }
