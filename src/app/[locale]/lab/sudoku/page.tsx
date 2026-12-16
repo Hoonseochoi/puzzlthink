@@ -201,7 +201,7 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
           <div className="mt-6 space-y-4">{c.info.map((p) => <p key={p} className={prose}>{richText(p)}</p>)}</div>
         </section>
 
-        <AdSlot placement="inline" tone="dark" className="mt-14" />
+        <AdSlot placement="articleMid" tone="dark" className="mt-14" />
 
         {/* Learning order */}
         <section id="order" className="mt-16 scroll-mt-20">

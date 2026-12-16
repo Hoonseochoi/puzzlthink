@@ -127,7 +127,7 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <GTSectionView section={section} />
-            {i === 0 && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {i === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 

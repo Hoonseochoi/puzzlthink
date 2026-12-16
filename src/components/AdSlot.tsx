@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/routing';
-import { ADSENSE_CLIENT, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
+import { ADSENSE_CLIENT, AD_KIND, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
 import { isPlayApp } from '@/lib/playApp';
 
 declare global {
@@ -17,6 +17,7 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * - `tone` matches the surrounding surface (dark game panels vs. the light site pages).
  * - `compact` caps the height for small spaces such as result panels.
  * - other units reserve 280px on phones so a late fill doesn't shift the page.
+ * - in-article and multiplex placements (AD_KIND) get Google's fluid / autorelaxed code with a reserved min height.
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
  * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
  * of the viewport (lazy).
@@ -28,6 +29,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   card?: boolean | string;
 }) {
   const slot = AD_SLOTS[placement];
+  const kind = AD_KIND[placement];
   const locale = useLocale();
   const pathname = usePathname();
   const ref = useRef<HTMLModElement>(null);
@@ -73,6 +75,24 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
       </div>
     );
   }
+
+  // Native units size themselves (Google sets the height), so they get no fixed height, only a reservation close
+  // to a typical fill: an in-article ad is about 250-400px tall, a multiplex grid 300px and up (it sits at the very
+  // end of an article, so a taller fill only moves the footer).
+  if (kind) return (
+    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>
+      <p className={labelClass}>{label}</p>
+      <ins
+        key={`${slot}-${pathname}`}
+        ref={ref}
+        className={`adsbygoogle block w-full ${kind === 'in-article' ? 'min-h-[280px] text-center' : 'min-h-[300px]'}`}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={slot}
+        data-ad-format={kind === 'in-article' ? 'fluid' : 'autorelaxed'}
+        {...(kind === 'in-article' ? { 'data-ad-layout': 'in-article' } : {})}
+      />
+    </div>
+  );
 
   if (card) return (
     <div className={`ad-slot rounded-[20px] p-2.5 ${tone === 'dark' ? 'bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)]' : 'bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]'} ${className}`} data-play-hide="ads" data-focus-hide>

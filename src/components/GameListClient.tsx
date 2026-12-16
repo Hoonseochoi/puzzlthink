@@ -40,7 +40,7 @@ export default function GameListClient() {
           </Link>
         </li>
         {/* A full-width ad row after every 20 tiles (10 rows on a phone, 5 on wide screens), as on the home page. */}
-        {(i + 1) % 20 === 0 && i + 1 < GAMES.length && <li className="ad-row col-span-full"><AdSlot placement="feed" card="h-[250px]" /></li>}
+        {(i + 1) % 20 === 0 && i + 1 < GAMES.length && <li className="ad-row col-span-full"><AdSlot placement="list" card="h-[250px]" /></li>}
         </Fragment>
       ))}
     </ul>

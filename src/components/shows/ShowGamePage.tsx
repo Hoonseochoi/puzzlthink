@@ -115,7 +115,7 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
           <Fragment key={section.id}>
             <Section section={section} />
             {/* One after the rules (진행 순서), one after the analysis: these pages are read top to bottom from search. */}
-            {(section.id === 'flow' || section.id === 'analysis') && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {(section.id === 'flow' || section.id === 'analysis') && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 
@@ -166,6 +166,8 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
         </nav>
         <Link href={showPath(show)} className="mt-6 inline-block text-sm font-black text-(--accent) hover:underline">← {ui.backShow} · {s.name}</Link>
 
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
         <p className="mt-14 text-[11px] leading-5 text-white/30">{s.disclaimer}</p>
       </article>
     </main>

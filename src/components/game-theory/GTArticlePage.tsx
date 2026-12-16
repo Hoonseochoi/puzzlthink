@@ -68,7 +68,7 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <GTSectionView section={section} />
-            {i === adAfter && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 
@@ -119,6 +119,8 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
           </section>
         )}
         <Link href={GT_PATH} className="mt-8 inline-block text-sm font-black text-(--accent) hover:underline">{ui.all} →</Link>
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
       </article>
     </main>
   );

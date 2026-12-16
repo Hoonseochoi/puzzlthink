@@ -132,7 +132,7 @@ export default async function RankingPage({ params }: Params) {
         <CrownCard game={game} />
 
         {/* Between the podium and the full boards: away from the share buttons at the bottom. */}
-        <AdSlot placement="inline" card="h-[250px]" className="mt-6" />
+        <AdSlot placement="list" card="h-[250px]" className="mt-6" />
 
         <div className="mt-6 grid gap-4">
           {r.scores && (

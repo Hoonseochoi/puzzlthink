@@ -82,7 +82,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} />
-            {i === adAfter && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 
@@ -137,6 +137,8 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         <ArticleEngage section="board-games" slug={article.slug} locale={locale} title={c.title} path={path} />
 
         <Link href={WIKI_BASE} className="mt-12 inline-flex items-center gap-2 text-sm font-black text-(--accent) hover:underline"><Library size={15} />{ui.all} →</Link>
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
       </article>
     </main>
   );

@@ -175,7 +175,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
                 ))}
               </div>
             </section>
-            {si === 0 && <AdSlot placement="inline" tone="dark" className="mt-12" />}
+            {si === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-12" />}
           </div>
         ))}
 
@@ -204,6 +204,8 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
         </section>
 
         <ArticleEngage section="guide" slug={spec.path.slice(1)} locale={locale} title={c.title} path={path} />
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
       </article>
     </main>
   );

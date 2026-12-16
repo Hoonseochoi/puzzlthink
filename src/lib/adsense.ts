@@ -22,6 +22,19 @@ export const AD_SLOTS = {
   feed: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED?.trim() || '',
   /** Home page, desktop right rail (about 316px wide, sticks while scrolling). */
   rail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RAIL?.trim() || '',
+  /** In-article (native, fluid) unit between sections of long articles: guides, devlog, game theory, encyclopedia,
+   *  survival-show pages and the guide part of game pages. */
+  articleMid: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_MID?.trim() || '',
+  /** Multiplex (a grid of native ads) at the very end of an article, after its own related lists. */
+  multiplex: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MULTIPLEX?.trim() || '',
+  /** Display unit on list pages: the game list, ranking pages, a show's game list. */
+  list: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST?.trim() || '',
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;
+
+/** Units that are not plain display ads; each needs its own ad code (data-ad-format / data-ad-layout). */
+export const AD_KIND: Partial<Record<AdPlacement, 'in-article' | 'multiplex'>> = {
+  articleMid: 'in-article',
+  multiplex: 'multiplex',
+};

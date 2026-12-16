@@ -46,6 +46,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
   }).filter((x) => x !== null);
   // Ads go after the 2nd section and before the FAQ, so long pages carry two units and short ones one.
   const adAfter = c.sections.length > 3 ? 1 : -1;
+  // Long guides (6+ sections, 10,000px+ on a phone) get a second in-article ad halfway down.
+  const adAfter2 = c.sections.length >= 6 ? Math.floor(c.sections.length / 2) : -1;
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
@@ -87,7 +89,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {i === adAfter && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {(i === adAfter || i === adAfter2) && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === c.sections.length - 1 && <AdSlot placement="inline" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 
@@ -96,8 +99,6 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
           <p className="mx-auto mt-2 max-w-md break-keep text-sm leading-7 text-white/90">{c.cta.body}</p>
           <Link href={href} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#17201e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.cta.button}</Link>
         </section>
-
-        <AdSlot placement="inline" tone="dark" className="mt-12" />
 
         <section id="faq" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{ui.faq}</h2>
@@ -132,6 +133,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
           </section>
         )}
 
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
         {c.disclaimer && <p className="mt-14 text-[11px] leading-5 text-white/30">{c.disclaimer}</p>}
       </article>
     </main>

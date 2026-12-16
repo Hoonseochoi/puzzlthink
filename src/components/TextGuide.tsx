@@ -46,7 +46,7 @@ export default async function TextGuide({ locale, namespace, figure }: { locale:
         </div>
 
         {/* Mid-article (before the strategies), not at the top: the top sat right under the how-to ad on phones. */}
-        <AdSlot placement="inline" tone="dark" className="mx-auto mt-14 max-w-3xl" />
+        <AdSlot placement="articleMid" tone="dark" className="mx-auto mt-14 max-w-3xl" />
 
         <h2 className="mt-14 text-xl font-extrabold">{t('strategyTitle')}</h2>
         <p className="mt-2 text-sm leading-7 text-white/55">{t('strategyIntro')}</p>

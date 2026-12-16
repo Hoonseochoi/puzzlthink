@@ -46,7 +46,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
           <Fragment key={section.id}>
             <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
             {/* Mid-article, not at the top: the top sat right under the how-to ad (two ads ~230px apart on phones). */}
-            {i === adAfter && <AdSlot placement="inline" tone="dark" className="mt-14" />}
+            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
           </Fragment>
         ))}
 

@@ -98,7 +98,7 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
                 })}
               </div>
             </section>
-            {si !== 1 && <AdSlot placement="inline" tone="dark" className="mt-12" />}
+            {si !== 1 && <AdSlot placement="articleMid" tone="dark" className="mt-12" />}
           </div>
         ))}
 
@@ -144,6 +144,8 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
             {c.faq.map((f) => <details key={f.q} className={`group p-5 ${card}`}><summary className="cursor-pointer list-none font-black">{f.q}</summary><p className="mt-2 break-keep text-sm leading-7 text-white/60">{f.a}</p></details>)}
           </div>
         </section>
+        {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
+        <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />
       </article>
     </main>
   );
