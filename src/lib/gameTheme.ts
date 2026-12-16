@@ -36,6 +36,8 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   nonogram: { loop: 8 }, starbattle: { loop: 8 }, binairo: { loop: 7 }, colorlink: { loop: 8 },
   onestroke: { loop: 8 }, masyu: { loop: 8 }, sudoku: { loop: 8 }, kenken: { loop: 8 },
   nurikabe: { loop: 8 }, hitori: { loop: 7 }, magicswap: { loop: 7 }, merge2048: { loop: 6 }, hexslither: { loop: 8 }, blockstack: { loop: 7 },
+  // animated board scenes (src/components/titleScreen/BoardScenes.tsx)
+  flipOmok: { loop: 7 }, blindGomoku: { loop: 7 }, pointOmok: { loop: 7 }, nineMensMorris: { loop: 6 }, laserJanggi: { loop: 6 }, monorail: { loop: 7 }, wallgo: { loop: 6 },
 };
 
 export const gameTheme = (id: GameId): GameTheme => GAME_THEME[id] ?? {};

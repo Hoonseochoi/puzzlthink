@@ -7,17 +7,17 @@ import type { CSSProperties, ReactNode } from 'react';
  * Positions are worked out once per server, not per request.
  */
 
-type Pt = [number, number];
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const at = (s: number, extra?: CSSProperties): CSSProperties => ({ animationDelay: `${s.toFixed(2)}s`, ...extra });
-const draw = (len: number, s: number, dur: number): CSSProperties => ({ '--len': `${Math.ceil(len)}`, '--dur': `${dur}s`, animationDelay: `${s}s` } as CSSProperties);
+export type Pt = [number, number];
+export const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+export const at = (s: number, extra?: CSSProperties): CSSProperties => ({ animationDelay: `${s.toFixed(2)}s`, ...extra });
+export const draw = (len: number, s: number, dur: number): CSSProperties => ({ '--len': `${Math.ceil(len)}`, '--dur': `${dur}s`, animationDelay: `${s}s` } as CSSProperties);
 
-function Svg({ children }: { children: ReactNode }) {
+export function Svg({ children }: { children: ReactNode }) {
   return <svg viewBox="0 0 300 300" className="h-full w-full overflow-visible" aria-hidden>{children}</svg>;
 }
 
 /** Corner points → every unit point along the polyline. */
-function trace(corners: Pt[]): Pt[] {
+export function trace(corners: Pt[]): Pt[] {
   const out: Pt[] = [corners[0]];
   for (let i = 1; i < corners.length; i++) {
     let [x, y] = corners[i - 1];
@@ -26,7 +26,7 @@ function trace(corners: Pt[]): Pt[] {
   }
   return out;
 }
-const pathD = (pts: Pt[], P: (v: number) => number) => `M${pts.map(([x, y]) => `${P(x + 0.5).toFixed(1)} ${P(y + 0.5).toFixed(1)}`).join('L')}`;
+export const pathD = (pts: Pt[], P: (v: number) => number) => `M${pts.map(([x, y]) => `${P(x + 0.5).toFixed(1)} ${P(y + 0.5).toFixed(1)}`).join('L')}`;
 
 // 노노그램: a heart fills in row by row, then glows ---------------------------------------------------------------------
 const NG = (() => {
