@@ -16,6 +16,7 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * One responsive AdSense display unit.
  * - `tone` matches the surrounding surface (dark game panels vs. the light site pages).
  * - `compact` caps the height for small spaces such as result panels.
+ * Requested from Google only when it comes within about a screen of the viewport (lazy).
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
  * and collapses itself if Google returns no ad.
  */
@@ -34,7 +35,23 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
     const ins = ref.current;
     // Each <ins> may be filled only once; StrictMode re-runs effects, so skip already-claimed units.
     if (!ins || ins.dataset.adsbygoogleStatus || isPlayApp()) return; // no AdSense inside the Google Play app
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* blocked by an ad blocker */ }
+    const fill = () => {
+      if (ins.dataset.adsbygoogleStatus) return;
+      // `element` pins the request to this unit; a bare push({}) fills the first unclaimed <ins> on the page,
+      // which with lazy loading could be a hidden or skipped one.
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({ element: ins }); } catch { /* blocked by an ad blocker */ }
+    };
+    if (typeof IntersectionObserver === 'undefined') { fill(); return; }
+    // Ask Google for the ad only when the unit is about one screen away. Units far down a long page (home feed,
+    // article ends) were requested on load and mostly never seen, which lowers viewability and with it what
+    // advertisers bid. A hidden unit (display:none, e.g. 전체 모드) never intersects, so it is never requested.
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      fill();
+    }, { rootMargin: '100% 0px' });
+    io.observe(ins);
+    return () => io.disconnect();
   }, [slot, pathname]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
