@@ -12,6 +12,8 @@ export const AD_SLOTS = {
   inline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE?.trim() || '',
   /** Home page (640px and wider): a wide unit under the game grid. */
   home: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() || '',
+  /** A game page's intro, under the ranking card (above the key facts). */
+  intro: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INTRO?.trim() || '',
   /** A game page's how-to-play (tutorial) section, under the steps. */
   howto: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
   /** Home page: a banner near the top, under the events (before the game list). */

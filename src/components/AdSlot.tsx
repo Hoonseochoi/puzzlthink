@@ -54,8 +54,8 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   }
 
   if (card) return (
-    <div className={`ad-slot rounded-[20px] bg-white p-2.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)] ${className}`} data-play-hide="ads" data-focus-hide>
-      <span className="mb-2 inline-block rounded-full bg-[#17201e]/[0.06] px-2 py-0.5 text-[9px] font-black tracking-[0.05em] text-black/45">{label} · AD</span>
+    <div className={`ad-slot rounded-[20px] p-2.5 ${tone === 'dark' ? 'bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)]' : 'bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]'} ${className}`} data-play-hide="ads" data-focus-hide>
+      <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-black tracking-[0.05em] ${tone === 'dark' ? 'bg-white/[0.08] text-white/45' : 'bg-[#17201e]/[0.06] text-black/45'}`}>{label} · AD</span>
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
