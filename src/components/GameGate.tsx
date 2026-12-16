@@ -19,6 +19,7 @@ import { accentVars } from './ui/gameUi';
 import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
+import AdSlot from './AdSlot';
 
 const PLAY_HASH = '#play';
 const noStart = (): ReturnType<StartHook> | null => null; // games without a mode switch on the entry screen
@@ -307,6 +308,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
             <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">TUTORIAL</p>
             <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl">{t('howToPlayTitle')}</h2>
             <div className="mt-6">{tutorial}</div>
+            <AdSlot placement="howto" tone={dark ? 'dark' : 'light'} className="mx-auto mt-10 max-w-3xl" />
           </div>
         </section>
       )}
