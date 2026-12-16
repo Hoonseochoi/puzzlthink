@@ -7,13 +7,13 @@
  * game's #1 under it and "[nickname] N위" on it. Wider screens keep the classic home (HomeClient).
  */
 import { countPromo } from '@/lib/promoEvents';
-import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ComponentType, type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
+import { ChevronRight, Crown, Download, Flame, Lightbulb, Play, Puzzle, Skull, Smartphone, Swords, Trophy, Zap, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { GAMES, type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
-import { hiddenGameOfPath } from '@/lib/playApp';
+import { hiddenGameOfPath, playStoreUrl } from '@/lib/playApp';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
 import type { GameId as StatsGameId } from '@/lib/stats';
@@ -310,6 +310,14 @@ function usePropLeader() {
 const DEADLINE_CHIP = 'max-w-full rounded-full px-2 py-[3px] text-[10.5px] font-black leading-none ring-1';
 
 /** The home's event banners: AI 헬모드 and 피스 경쟁전. 오픈 대전 has its own thin bar under them (OpenBar). */
+/** A home event banner's link: the Play listing for the app banner (an outside page), else a page of the site. */
+export function EventLink({ e, className, style, onClick, children }: { e: { key: string; href: '/' | (string & {}); hash?: string; ext?: string }; className: string; style?: CSSProperties; onClick: () => void; children: ReactNode }) {
+  if (e.ext) return <a href={playStoreUrl(e.ext)} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', e.ext!); onClick(); }} className={className} style={style}>{children}</a>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the event hrefs are the site's typed pathnames
+  const href = e.href as any;
+  return <Link href={e.hash ? { pathname: href, hash: e.hash } : href} onClick={onClick} className={className} style={style}>{children}</Link>;
+}
+
 export function useHomeEvents(races: Races) {
   const th = useTranslations('HomeApp');
   const now = useNow() || undefined;
@@ -320,6 +328,13 @@ export function useHomeEvents(races: Races) {
   const propTop = usePropLeader();
 
   const events = [
+    // Google Play app 정식 출시 (owner 12/13): first, on the web only (the app hides it). Opens the Play listing.
+    { key: 'applaunch', app: 'web' as 'web' | 'only', ext: 'home', icon: <Smartphone size={15} />, eyebrow: 'GOOGLE PLAY · NEW', title: th('evAppTitle'), sub: th('evAppSub'), cta: th('evAppCta'), bg: 'linear-gradient(135deg, #0f3d2e 0%, #0b1412 72%)', accent: '#7dffc0', href: '/' as const, hash: undefined,
+      side: <span className="relative flex h-[118px] w-[86px] flex-col items-center justify-center gap-2 rounded-xl bg-white/[.06] ring-1 ring-[#7dffc0]/40 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the app icon */}
+        <img src="/icons/icon-192.png" alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 rounded-[16px] bg-white p-1" />
+        <span className="flex items-center gap-0.5 rounded-full bg-[#7dffc0] px-2 py-[3px] text-[8.5px] font-black text-[#06251a]"><Download size={9} strokeWidth={3} />{th('evAppRibbon')}</span>
+      </span> },
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
     // (EP.2 opens after clearing EP.1)
     { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), bg: 'linear-gradient(135deg, #3a1410 0%, #0b0a0e 72%)', accent: '#ffb547', href: '/puzzle-mansion' as const, hash: undefined,
@@ -452,7 +467,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 [scrollbar-width:none]"
           onScroll={(e) => { const el = e.currentTarget; setEv(Math.round(el.scrollLeft / (el.clientWidth - 22))); }}>
           {events.map((e) => (
-            <Link key={e.key} href={e.hash ? { pathname: e.href, hash: e.hash } : e.href} onClick={() => { if (e.key.startsWith('puzzlecrime')) countPromo('banner_click', 'home'); }} className={`${'app' in e && e.app === 'only' ? 'play-only ' : ''}relative flex h-[150px] w-[calc(100%-22px)] shrink-0 snap-center items-stretch justify-between gap-2 overflow-hidden rounded-[22px] p-4 text-white active:scale-[.985]`} style={{ background: e.bg }}>
+            <EventLink key={e.key} e={e} onClick={() => { if (e.key.startsWith('puzzlecrime')) countPromo('banner_click', 'home'); }} className={`${'app' in e && e.app === 'only' ? 'play-only ' : ''}relative flex h-[150px] w-[calc(100%-22px)] shrink-0 snap-center items-stretch justify-between gap-2 overflow-hidden rounded-[22px] p-4 text-white active:scale-[.985]`} style={{ background: e.bg }}>
               <span className="pointer-events-none absolute -right-6 -top-8 h-36 w-36 rounded-full blur-2xl" style={{ background: tint(e.accent, 0.35) }} />
               <span className="relative flex min-w-0 flex-1 flex-col justify-between">
                 <span className="flex items-center gap-1.5 text-[10px] font-black tracking-[0.16em]" style={{ color: e.accent }}>{e.icon}<span className="truncate">{e.eyebrow}</span></span>
@@ -460,7 +475,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
                 <span className="w-fit rounded-full px-3.5 py-1.5 text-[12px] font-black text-[#17201e]" style={{ background: e.accent }}>{e.cta}</span>
               </span>
               <span className="relative flex shrink-0 items-center">{e.side}</span>
-            </Link>
+            </EventLink>
           ))}
         </div>
         <div className="mt-2 flex justify-center gap-1.5">{events.map((e, i) => <i key={e.key} className={`h-1.5 rounded-full transition-all ${i === ev ? 'w-4 bg-[#17201e]' : 'w-1.5 bg-black/20'}`} />)}</div>

@@ -59,6 +59,13 @@ export const PLAY_TESTER_OPT_IN_URL = 'https://play.google.com/apps/testing/com.
  */
 export const PLAY_TESTER_RECRUIT_OPEN: boolean = false;
 
+/**
+ * The public Google Play listing (production, owner 12/13: 정식 출시). The web asks visitors to move to the app with it
+ * (components/AppLaunchPopup, the home banner). `src` names where the tap came from (Play install referrer).
+ */
+export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_APP_PACKAGE}`;
+export const playStoreUrl = (src: string) => `${PLAY_STORE_URL}&referrer=${encodeURIComponent(`utm_source=web&utm_medium=${src}`)}`;
+
 /** Query parameter on the app's start URL: /?app=play */
 export const PLAY_APP_PARAM = 'app';
 export const PLAY_APP_VALUE = 'play';
