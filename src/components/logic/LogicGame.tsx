@@ -44,6 +44,7 @@ import type { Replay } from '@/lib/logicReplay';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
+import AdSlot from '@/components/AdSlot';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -615,6 +616,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </div>
                   )}
                   {phase === 'solved' && <ResultSupportCard won className="mt-4" />}
+                  {done && <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
                 </div>
               )}
             </>

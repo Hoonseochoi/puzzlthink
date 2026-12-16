@@ -21,6 +21,7 @@ import FogBoard, { type FogLook, type FogTool, type Pencil as PencilMap } from '
 import { FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
+import AdSlot from '@/components/AdSlot';
 
 const LOOK_KEY = 'puzzlthink_fog_look';
 const SAFE_KEY = 'puzzlthink_fog_safe_tap';
@@ -715,6 +716,7 @@ function ResultCard({ view, c, night, share, copied, again, pick, newMap, toBeat
           <button type="button" onClick={pick} className={`flex-1 rounded-full py-2.5 text-[13px] font-black ring-1 ${ring}`}>{c.otherSize}</button>
         </>}
       </div>
+      <AdSlot placement="puzzle" tone={night ? 'dark' : 'light'} compact className={`mt-4 border-t pt-3 ${night ? 'border-white/10' : 'border-[#1d2a3a]/10'}`} />
     </div>
   );
 }

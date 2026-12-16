@@ -6,6 +6,8 @@ export const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() || 
 export const AD_SLOTS = {
   /** Game-over / result panels (all games). */
   result: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RESULT?.trim() || '',
+  /** Solo puzzle results (슬리더링크, logic puzzles, 히든 워드, 안개 슬리더, 명제 바둑): most of the site's plays end here. */
+  puzzle: process.env.NEXT_PUBLIC_ADSENSE_SLOT_PUZZLE?.trim() || '',
   /** Between the game area and the guide/FAQ below it, and on content pages. */
   inline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE?.trim() || '',
   /** Home page (640px and wider): a wide unit under the game grid. */

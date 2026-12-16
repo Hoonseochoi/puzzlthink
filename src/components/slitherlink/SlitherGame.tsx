@@ -33,6 +33,7 @@ import GameUpdates from '@/components/GameUpdates';
 import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
 import { boardNow } from '@/lib/boardClock';
+import AdSlot from '@/components/AdSlot';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Step = { changes: [number, Mark][]; hint?: boolean; at?: [number, number]; t?: number };
@@ -673,6 +674,7 @@ export default function SlitherGame() {
                     </div>
                   )}
                   {phase === 'solved' && (mode === 'practice' || result?.ok) && <ResultSupportCard won className="mt-4" />}
+                  {done && !replaying && <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
                 </div>
               )}
             </>

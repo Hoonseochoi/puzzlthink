@@ -22,6 +22,7 @@ import { BTN, BTN_ACCENT, INPUT, MODAL, MODAL_BACKDROP, MODAL_CLOSE, PANEL_TITLE
 import { HW_GOLD, HWP_GOLD, type HwCopy, hwCopy, hwRootStyle } from './copy';
 import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTrack, TimerRing, WordCard } from './HiddenWordParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import AdSlot from '@/components/AdSlot';
 
 /** The match to resume, per game (히든 워드 / 확장판). */
 const GAME_KEY: Record<HwLevel, string> = { basic: 'puzzlthink_hw_game', plus: 'puzzlthink_hwp_game' };
@@ -437,6 +438,7 @@ function OverStage({ view, level, t, signedIn, onAgain, onRank }: { view: HwView
         <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
         <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
       </div>
+      <AdSlot placement="puzzle" tone="dark" compact className="mt-5 border-t border-white/10 pt-4" />
     </section>
   );
 }

@@ -32,6 +32,7 @@ import { OriginalMark, PG_ACCENT, PG_INK, PgDefs, PgStone } from './PropParts';
 import { KakaoPlayButton } from '@/components/ui/KakaoShareButton';
 import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRankedTick, useWeek, useWeekRows } from './PropWeekly';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import AdSlot from '@/components/AdSlot';
 
 type Mode = 'daily' | 'practice' | 'tutorial';
 const readMode = (): Mode => {
@@ -479,6 +480,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
         <Ranking tick={rankTick} />
       </div>
       <ResultSupportCard won={clear} />
+      <AdSlot placement="puzzle" tone="dark" compact />
     </div>
   );
 }
