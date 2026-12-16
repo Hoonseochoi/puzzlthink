@@ -11,6 +11,7 @@ import { type LiarOpenRoom, type LiarRankRow, createLiarRoom, liarLobbyStats, li
 import { LiarStone } from './LiarArt';
 import { useLiarQueue } from './LiarQueue';
 import { liarCopy } from './copy';
+import { SkinPattern, useHeroSkin } from '../BannerSkin';
 
 const MEDAL = ['#ffd36e', '#d9dee8', '#e0a070'];
 const KAKAO_ICON = <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden><path d="M12 3.5c-5 0-9 3.1-9 7 0 2.5 1.7 4.7 4.2 6l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.3 0 .5.1.8.1 5 0 9-3.1 9-7s-4-7.3-9-7.3z" fill="#191600" /></svg>;
@@ -75,6 +76,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
   const locale = useLocale();
   const en = locale === 'en';
   const t = liarCopy(locale);
+  const skin = useHeroSkin('liarHero'); // the week's background (src/lib/bannerSkins.ts)
   const { user, nickname, signIn } = useAuth();
   const router = useRouter();
   const q = useLiarQueue();
@@ -113,8 +115,8 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
   const top = (rows ?? []).filter((r) => r.rank <= 3);
   return (
     <div className={`relative overflow-hidden text-white ${web ? 'flex flex-col justify-center rounded-[26px] p-4 sm:p-5 lg:min-h-[384px] lg:flex-row lg:items-center lg:gap-6 lg:rounded-[32px] lg:p-9' : 'rounded-[26px] p-4'}`}
-      style={{ background: 'radial-gradient(120% 90% at 0% 0%, #d9c8ff 0%, transparent 50%), radial-gradient(90% 80% at 100% 100%, #241457 0%, transparent 60%), linear-gradient(135deg, #8d6cf0 0%, #2a1a5e 100%)' }}>
-      <span className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(rgba(255,255,255,.55)_1px,transparent_1.4px)] [background-size:14px_14px] [mask-image:linear-gradient(115deg,transparent_25%,#000_95%)]" />
+      style={{ background: skin.bg }}>
+      <SkinPattern look={skin.look} />
       <span className="home-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
       {stats && (
         <div className={`absolute z-[1] flex flex-col items-end gap-1 ${web ? 'right-3 top-3 sm:right-4 sm:top-4 lg:right-7 lg:top-7' : 'right-3 top-3'}`}>
