@@ -142,7 +142,7 @@ export function LaserJanggiArt() {
         <circle cx={P(4)} cy={P(4)} r={15} fill="#3f8cff" stroke="#fff" strokeWidth={2.5} />
         <path d={`M${P(4) - 8} ${P(4) + 4}l2-9 4 5 2-7 2 7 4-5 2 9z`} fill="#fff" />
       </g>
-      <circle className="ka-pop" style={at(hit)} cx={P(4)} cy={P(4)} r={22} fill="#ffd1d6" opacity={0.7} filter="blur(6px)" />
+      <circle className="ka-pop" style={at(hit)} cx={P(4)} cy={P(4)} r={22} fill="#ffd1d6" fillOpacity={0.7} filter="blur(6px)" />
       <g className="ka-pop" style={at(hit + 0.4)}><rect x={P(4) - 26} y={P(4) + 16} width={52} height={20} rx={10} fill="#17201e" /><text x={P(4)} y={P(4) + 30.5} textAnchor="middle" fontSize={12} fontWeight={900} fill="#59e6ff">HIT!</text></g>
     </Svg>
   );
@@ -253,7 +253,7 @@ export function CardJanggiArt() {
       {/* the card's move: from the centre, one right and two up */}
       {range(9).map((i) => <rect key={`m${i}`} x={cardX - 15 + (i % 3) * 10} y={y0 + 11 + Math.floor(i / 3) * 10} width={9} height={9} rx={2} fill="#fff" opacity={i === 4 ? 0.9 : 0.25} />)}
       <rect x={cardX + 5} y={y0 + 1} width={9} height={9} rx={2} fill="#ffd166" />
-      {[[3, 1], [1, 1], [2, 0]].map(([x, y], i) => <circle key={i} className="ka-pop" style={at(1.2 + i * 0.1)} cx={P(x)} cy={Q(y)} r={8} fill="#ff5d6c" opacity={0.7} />)}
+      {[[3, 1], [1, 1], [2, 0]].map(([x, y], i) => <circle key={i} className="ka-pop" style={at(1.2 + i * 0.1)} cx={P(x)} cy={Q(y)} r={8} fill="#ff5d6c" fillOpacity={0.7} />)}
       <g className="ka-out" style={at(2.15)}><rect x={P(3) - 17} y={Q(1) - 17} width={34} height={34} rx={8} fill="#3f8cff" stroke="#fff" strokeWidth={2} /><path d={`M${P(3) - 8} ${Q(1) + 4}l2-9 4 5 2-7 2 7 4-5 2 9z`} fill="#fff" /></g>
       <g className="ka-move" style={move(step, -2 * step, 1.6, 0.6)}><rect x={P(2) - 17} y={Q(3) - 17} width={34} height={34} rx={8} fill="#ff5d6c" stroke="#fff" strokeWidth={2} /></g>
       <rect x={P(0) - 17} y={Q(4) - 17} width={34} height={34} rx={8} fill="#ff5d6c" stroke="#fff" strokeWidth={2} />
