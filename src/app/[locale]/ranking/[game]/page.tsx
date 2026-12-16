@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import SideStickyAd from '@/components/SideStickyAd';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Crown, DoorOpen, Infinity as InfinityIcon, Map as MapIcon, Skull, Swords, Timer, Trophy } from 'lucide-react';
@@ -118,7 +119,8 @@ export default async function RankingPage({ params }: Params) {
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: CERT_GAMES[game].href }, { name: t('title', { game: name }), path: `/ranking/${slug}` }]),
       ] }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="relative mx-auto max-w-3xl">
+        <SideStickyAd tone="light" />
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RANKING</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title', { game: name })}</h1>
         <p className="mt-3 max-w-2xl break-keep text-sm leading-6 text-black/55">{t('intro', { game: name })}</p>

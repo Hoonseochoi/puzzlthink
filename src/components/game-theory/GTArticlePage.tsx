@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
@@ -44,7 +45,8 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
         },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.hub, path: GT_PATH }, { name: c.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-white/45">
           <Link href="/" className="hover:text-white">PUZZLTHINK</Link><span>/</span>
           <Link href={GT_PATH} className="hover:text-white">{ui.hub}</Link><span>/</span>

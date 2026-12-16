@@ -22,8 +22,11 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
  * of the viewport (lazy).
  */
-export default function AdSlot({ placement, tone = 'light', compact = false, card = false, className = '' }: {
+export default function AdSlot({ placement, tone = 'light', compact = false, card = false, size, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
+  /** A fixed ad size as width/height classes (e.g. 'w-[300px] h-[600px]'): Google serves exactly that size. Used for
+   *  sticky units, which AdSense allows only at 300px wide or less. */
+  size?: string;
   /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). The ad is sized to
    *  the card (its height class, e.g. 'h-[250px]'), never wider than it. */
   card?: boolean | string;
@@ -90,6 +93,19 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
         data-ad-slot={slot}
         data-ad-format={kind === 'in-article' ? 'fluid' : 'autorelaxed'}
         {...(kind === 'in-article' ? { 'data-ad-layout': 'in-article' } : {})}
+      />
+    </div>
+  );
+
+  if (size) return (
+    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>
+      <p className={labelClass}>{label}</p>
+      <ins
+        key={`${slot}-${pathname}`}
+        ref={ref}
+        className={`adsbygoogle block overflow-hidden ${size}`}
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={slot}
       />
     </div>
   );

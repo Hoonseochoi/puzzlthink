@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
@@ -60,7 +61,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
         faqJsonLd(c.faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.guides, path: '/guides' }, { name: c.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <nav aria-label="breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs font-bold text-white/45">
           <Link href="/guides" className="hover:text-white">{ui.guides}</Link><span>/</span>
           <Link href={href} className="hover:text-white">{gameName}</Link>

@@ -21,6 +21,7 @@ import { hiddenGameOfPath } from '@/lib/playApp';
 import { isHellNow } from '@/lib/hell';
 import { useChallengeRates } from '@/lib/challengeRates';
 import AdSlot from './AdSlot';
+import { STICKY_AD_SIZE } from './SideStickyAd';
 import { useAuth } from './AuthProvider';
 import { Piece } from './CompetitionBoard';
 import { BlackPiece } from './hell/BlackPiece';
@@ -338,7 +339,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             <FeedList items={feed} />
             <IconCollectionLink />
             <LabLink uid="lab-home-rail" />
-            <div className="sticky top-24"><AdSlot placement="rail" /></div>
+            {/* Sticky ads must be 300px wide or less and desktop-only (AdSense), so a fixed size and .ad-sticky-xl. */}
+            <div className="ad-sticky-xl"><AdSlot placement="rail" size={STICKY_AD_SIZE} /></div>
           </aside>
         </div>
         <p className="mt-6 text-center text-[11px] font-bold text-black/30">{th('rankNote')}</p>

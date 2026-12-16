@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
@@ -125,7 +126,8 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
         faqJsonLd(c.faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.back.replace(/로 돌아가기|Back to /g, ''), path: spec.path }, { name: c.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <Link href={spec.path} className="text-xs font-bold text-white/45 hover:text-white">← {c.back}</Link>
         <p className="mt-6 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">{c.eyebrow}</p>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
