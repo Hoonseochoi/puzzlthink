@@ -74,7 +74,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '카쿠로', en: 'Kakuro' },
     items: [
       {
-        date: '12/17', icon: Swords,
+        date: '12/18', icon: Swords,
         ko: { title: '맵 뺏기·랭킹·친구 방이 열렸어요', desc: '새로운 맵(8×8)을 처음 풀면 내 맵이 되고, 다른 사람의 맵은 그 기록보다 빨리 풀어 빼앗아요. 맵을 가장 많이 모은 1위에게 카쿠로 왕관을 줘요. 입문·보통·어려움 연습과 친구와 같은 판 경주도 그대로 있어요.' },
         en: { title: 'Map challenge, ranking and rooms', desc: 'Solve a new 8×8 map first to claim it, or beat its holder’s time to take it. Whoever holds the most maps wears the Kakuro crown. Practice by level stays, and you can race friends on the same board.' },
       },
@@ -89,7 +89,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '라이트업', en: 'Light Up (Akari)' },
     items: [
       {
-        date: '12/17', icon: Swords,
+        date: '12/18', icon: Swords,
         ko: { title: '맵 뺏기·랭킹·친구 방이 열렸어요', desc: '새로운 맵(10×10)을 처음 풀면 내 맵이 되고, 다른 사람의 맵은 그 기록보다 빨리 풀어 빼앗아요. 맵을 가장 많이 모은 1위에게 라이트업 왕관을 줘요. 쉬움·보통·어려움 연습과 친구와 같은 판 경주도 그대로 있어요.' },
         en: { title: 'Map challenge, ranking and rooms', desc: 'Solve a new 10×10 map first to claim it, or beat its holder’s time to take it. Whoever holds the most maps wears the Light Up crown. Practice by level stays, and you can race friends on the same board.' },
       },
