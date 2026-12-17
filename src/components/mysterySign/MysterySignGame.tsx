@@ -20,6 +20,7 @@ import MysterySignMark, { type MarkMood } from './MysterySignMark';
 import MsnPracticeTutorial, { TUTORIAL_SEEN_KEY } from './MsnPracticeTutorial';
 import { CallGauge, HintList, type HintRow, LevelPips, NumberPad, ProblemCard, Sparks, Stamp, useDigitKeys } from './MsnParts';
 import { MSN_ROOT_STYLE, msnCopy } from './copy';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 type Phase = 'loading' | 'intro' | 'play' | 'over';
 type Fx = { kind: 'right' | 'wrong' | 'skip'; key: number; prev?: MsnDone; guess?: string } | null;
@@ -88,6 +89,7 @@ export default function MysterySignGame() {
     setRun(res);
     if (res.over) {
       setPhase('over');
+      if (before && !before.over) announceGameFinished(); // ended just now (not a finished run loaded back)
       if (res.solved > readBest()) { setBest(res.solved); try { localStorage.setItem(BEST_KEY, String(res.solved)); } catch { /* optional */ } }
     }
     const last = res.last;

@@ -39,7 +39,7 @@ export default function MobileTabBar() {
     <>
       {/* keeps the page's last lines clear of the bar */}
       <div data-focus-hide className="h-[calc(62px+env(safe-area-inset-bottom))] bg-[#f3f0e8] lg:hidden" aria-hidden="true" />
-      <nav data-focus-hide aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-black/10 bg-[#fbfaf5]/95 px-1 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur sm:px-[max(4px,calc(50%-300px))] lg:hidden">
+      <nav data-focus-hide data-install-avoid aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-black/10 bg-[#fbfaf5]/95 px-1 pb-[max(env(safe-area-inset-bottom),6px)] backdrop-blur sm:px-[max(4px,calc(50%-300px))] lg:hidden">
         {tab('/', t('home'), <Home size={20} />, pathname === '/')}
         <OriginalTab on={pathname.startsWith('/originals') || pathname.startsWith('/puzzle-crime')} label={t('original')} aria={t('originalLabel')} />
         <button type="button" onClick={openLounge} aria-label={t('lounge')} className="relative flex flex-col items-center gap-0.5 text-[10px] font-black text-[#17201e] active:scale-95">

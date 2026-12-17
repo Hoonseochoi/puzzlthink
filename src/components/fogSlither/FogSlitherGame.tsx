@@ -23,6 +23,7 @@ import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal,
 import { fogCopy, type FogCopy } from './copy';
 import AdSlot from '@/components/AdSlot';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 const LOOK_KEY = 'puzzlthink_fog_look';
 const SAFE_KEY = 'puzzlthink_fog_safe_tap';
@@ -211,6 +212,7 @@ export default function FogSlitherGame() {
   const finished = useCallback((v: FogView) => {
     if (v.result === 'clear') { window.setTimeout(() => { playClear(); buzz('clear'); }, 250); }
     else window.setTimeout(playFail, 500);
+    announceGameFinished(v.result === 'clear' ? 'win' : 'loss');
     try { localStorage.removeItem(pencilKey(v.id)); } catch { /* optional */ }
     if (v.mode === 'map') window.setTimeout(() => setListTick((k) => k + 1), 600);
   }, []);

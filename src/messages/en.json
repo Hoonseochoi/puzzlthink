@@ -2098,8 +2098,9 @@
     "startReady": "Your friend is here! Start the game"
   },
   "Install": {
-    "title": "Install the PUZZLTHINK app",
-    "desc": "Launch from your home screen · Free",
+    "title": "Add PUZZLTHINK to your home screen",
+    "descAndroid": "One tap to install · opens like an app",
+    "descIos": "Share → Add to Home Screen · opens like an app",
     "kakaoDesc": "KakaoTalk can't install apps. Open in your browser",
     "install": "Install",
     "openBrowser": "Open",
@@ -2107,12 +2108,14 @@
     "iosStep1a": "1. Tap the ",
     "iosStep1b": " Share button below",
     "iosStep2": "2. Choose 'Add to Home Screen'",
-    "winTitle": "Nicely done! Next time, open it from your home screen 📲",
-    "winDesc": "PUZZLTHINK is a browser shortcut app. Nothing to download from a store: it only adds an icon to your home screen.",
-    "winPoint1": "One tap, 3 seconds",
-    "winPoint2": "Takes almost no space",
-    "winPoint3": "Free · no sign-up",
-    "winInstall": "Add to home screen"
+    "gameTitle": "Add it to your home screen and open the next game like an app 📲",
+    "gameDescAndroid": "Nothing to download from a store: one tap and an icon appears on your home screen.",
+    "gameDescIos": "Nothing to download from a store: Safari adds it straight away as an icon on your home screen.",
+    "pointTap": "One tap, 3 seconds",
+    "pointFull": "Full screen, no address bar",
+    "pointSize": "Takes almost no space",
+    "pointFree": "Free · no sign-up",
+    "gameInstall": "Install on home screen"
   },
   "GameList": {
     "metaTitle": "Play The Devil's Plan games online — all {count} free games",
