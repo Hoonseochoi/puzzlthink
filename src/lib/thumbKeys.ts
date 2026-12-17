@@ -12,7 +12,7 @@ export const GAME_THUMBS = [
   '2048', 'binairo', 'black-white-2', 'black-white', 'blind-gomoku', 'block-stack', 'card-janggi', 'choice-holdem', 'color-link-duel',
   'color-link', 'equation-signal', 'equation-tower', 'flip-omok', 'fog-slither', 'four-three', 'gold-silver-bronze', 'gradation',
   'gyulhap', 'heavy13', 'hell', 'hex-slitherlink', 'hexagon', 'hidden-word-liar', 'hidden-word-plus', 'hidden-word', 'hit-stay',
-  'hitori', 'indian-poker', 'janggi', 'kenken', 'laser-janggi', 'magic-square', 'masyu', 'mine-of-oblivion', 'monorail',
+  'hitori', 'indian-poker', 'janggi', 'kenken', 'laser-janggi', 'light-up', 'magic-square', 'masyu', 'mine-of-oblivion', 'monorail',
   'mystery-sign', 'nemo-count', 'nine-mens-morris', 'nonogram', 'nurikabe', 'one-stroke', 'piggy-bank', 'play', 'point-omok',
   'proposition-go', 'russian-janggi', 'russian-roulette', 'slitherlink', 'sniper-holdem', 'star-battle', 'three-story-omok',
   'time-auction', 'two-sided-poker', 'wallgo-2', 'wallgo',

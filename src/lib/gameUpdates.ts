@@ -60,6 +60,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  lightup: {
+    name: { ko: '라이트업', en: 'Light Up (Akari)' },
+    items: [
+      {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '새 논리 퍼즐 라이트업이 열렸어요', desc: '전구를 놓아 하얀 칸을 모두 밝히는 퍼즐이에요. 전구는 서로를 비추면 안 되고, 숫자 칸은 옆에 놓인 전구 수예요. 쉬움 7×7 · 보통 10×10 · 어려움 14×14 연습과 풀이 영상이 열려 있어요.' },
+        en: { title: 'New logic puzzle: Light Up (Akari)', desc: 'Place bulbs until every white cell is lit. No bulb may shine on another, and a numbered black cell counts the bulbs next to it. Practice at easy 7×7, normal 10×10 and hard 14×14, plus a solve replay.' },
+      },
+    ],
+  },
   kenken: {
     name: { ko: '켄켄', en: 'KenKen' },
     items: [

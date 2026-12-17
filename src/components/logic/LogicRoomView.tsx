@@ -23,6 +23,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
+import LightUpBoard from './LightUpBoard';
 import HexSlitherBoard, { type HexTool } from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
@@ -78,7 +79,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null || mySeat >= state.playerCount) return;
     const won = state.winners.includes(mySeat);
-    reportGame(`${game}-friend-${state.sid}`, game, 'friend', state.winners.length === 0 ? 'draw' : won ? 'win' : 'loss', {
+    reportGame(`${game}-friend-${state.sid}`, game as Exclude<LogicGameId, 'lightup'>, 'friend', state.winners.length === 0 ? 'draw' : won ? 'win' : 'loss', {
       players: state.playerCount, size: state.size, ms: state.solvedMs[mySeat], gaveUp: state.gaveUp[mySeat],
     });
   }, [state, mySeat, game]);
@@ -174,6 +175,8 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                 ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'kenken'
                 ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+              : board.kind === 'lightup'
+                ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'hexslither'
                 ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
               : board.kind === 'starbattle'

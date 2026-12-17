@@ -45,6 +45,7 @@ const GAME_RENDERS: Record<(typeof GAME_THUMBS)[number], () => Promise<Render>> 
   'indian-poker': () => import('@/app/[locale]/indian-poker/opengraph-image').then((m) => m.render),
   janggi: () => import('@/app/[locale]/janggi/opengraph-image').then((m) => m.render),
   kenken: () => import('@/app/[locale]/kenken/opengraph-image').then((m) => m.render),
+  'light-up': () => import('@/app/[locale]/light-up/opengraph-image').then((m) => m.render),
   'laser-janggi': () => import('@/app/[locale]/laser-janggi/opengraph-image').then((m) => m.render),
   'magic-square': () => import('@/app/[locale]/magic-square/opengraph-image').then((m) => m.render),
   masyu: () => import('@/app/[locale]/masyu/opengraph-image').then((m) => m.render),

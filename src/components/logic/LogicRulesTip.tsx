@@ -52,7 +52,7 @@ export default function LogicRulesTip({ game, running = false }: { game: LogicGa
               <LogicReplayButton game={game} variant="chip" />
               {game === 'magicswap' && <button type="button" onClick={() => { setOpen(false); openMagicTutorial(); }} className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-black text-white/85 hover:bg-white/15"><GraduationCap size={13} />{t('magicTutorial')}</button>}
             </div>
-            <Link href={`${spec.path}/guide`} target="_blank" className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-xs font-black text-white/85 hover:bg-white/15"><BookOpen size={14} />{t('tipGuide')}</Link>
+            <Link href={spec.practiceOnly ? `${spec.path}#guide` : `${spec.path}/guide`} target="_blank" className="mt-4 flex items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-xs font-black text-white/85 hover:bg-white/15"><BookOpen size={14} />{t('tipGuide')}</Link>
           </div>
         </div>,
         document.body,

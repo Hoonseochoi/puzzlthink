@@ -9,6 +9,7 @@ import { type NuriRule, solveSteps as nuriSteps } from './nurikabe';
 import { type HitoriRule, solveSteps as hitoriSteps } from './hitori';
 import { type KenRule, cageLabel, cageIndex, solveSteps as kenSteps } from './kenken';
 import { type HexRule, geometry as hexGeometry, solveSteps as hexSteps } from './hexslither';
+import { type LightRule, solveSteps as lightSteps } from './lightup';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -36,6 +37,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   hitori: { size: 6, seed: 20271216 },
   kenken: { size: 4, seed: 20271221 },
   hexslither: { size: 4, seed: 20271212 },
+  lightup: { size: 7, seed: 20271217 },
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -289,6 +291,32 @@ function nuriReplay(b: Extract<LogicBoard, { kind: 'nurikabe' }>): ReplayFrame[]
     s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
   }
   frames.push({ changes: [], note: { ko: '완성! 섬마다 숫자 하나, 바다는 한 덩어리, 2×2 돌 덩어리는 없어요.', en: 'Done! One number per island, one connected sea, and no 2×2 block of stones.' } });
+  return frames;
+}
+
+// ── 라이트업: the step solver's rules; a bulb's light (the dots it rules out) lands in one move ──
+function lightReplay(b: Extract<LogicBoard, { kind: 'lightup' }>): ReplayFrame[] {
+  const seen: Partial<Record<LightRule, number>> = {};
+  const say = (rule: LightRule, value: 1 | 2, at: number): ReplayNote | undefined => {
+    seen[rule] = (seen[rule] ?? 0) + 1;
+    if (seen[rule]! > 2) return undefined;
+    const bulb = value === 1;
+    const t: Record<LightRule, [string, string]> = {
+      lit: ['이 전구가 가로·세로로 빛을 비춰요. 빛이 닿는 칸엔 전구를 놓을 수 없으니 점을 찍어요.', 'This bulb lights its row and column. No other bulb can stand in its light: dots.'],
+      full: ['이 숫자는 옆 전구 수를 다 채웠어요. 남은 옆 칸에는 전구가 없어요.', 'This number already has all its bulbs. Its other neighbours get none.'],
+      need: ['이 숫자는 남은 옆 칸이 딱 숫자만큼이에요. 모두 전구예요.', 'This number has exactly as many free neighbours as it needs. All of them are bulbs.'],
+      only: ['이 칸을 밝힐 수 있는 곳이 여기 하나뿐이에요. 그러니 전구예요.', 'Only this cell can still light that dark cell. So it is a bulb.'],
+      probe: bulb ? ['여기에 전구가 없으면 뒤에서 어두운 칸이 남아요. 그러니 전구예요.', 'Without a bulb here, some cell ends up dark later. So it is a bulb.'] : ['여기에 전구를 놓으면 뒤에서 막혀요. 그러니 점이에요.', 'A bulb here runs into a dead end later. So it is a dot.'],
+    };
+    return { ko: t[rule][0], en: t[rule][1], at };
+  };
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '숫자는 옆(위·아래·왼쪽·오른쪽)에 놓일 전구 수예요. 0 둘레, 꽉 찬 숫자부터 볼게요.', en: 'A number counts the bulbs next to it (up, down, left, right). Start with 0s and numbers that are already tight.' } }];
+  for (const s of lightSteps(b.size, b.cells).steps) {
+    const note = say(s.rule, s.value, s.at);
+    if (s.rule === 'lit') frames.push({ changes: s.cells.map((c) => [c, 2] as [number, number]), note });
+    else s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
+  }
+  frames.push({ changes: [], note: { ko: '완성! 모든 칸이 밝고, 전구끼리는 서로 비추지 않아요.', en: 'Done! Every cell is lit, and no bulb shines on another.' } });
   return frames;
 }
 
@@ -711,6 +739,7 @@ export function buildReplay(game: ReplayGame): Replay {
       : board.kind === 'hitori' ? hitoriReplay(board)
       : board.kind === 'kenken' ? kenReplay(board)
       : board.kind === 'hexslither' ? hexReplay(board)
+      : board.kind === 'lightup' ? lightReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

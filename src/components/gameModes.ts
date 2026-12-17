@@ -195,6 +195,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     path: '/kenken', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'kenkenPractice', query: 'mode=practice' }],
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('kenken'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useKenKenRoom,
   },
+  // 라이트업: practice only for now (no challenge pool, rankings or rooms); the levels are 7×7 · 10×10 · 14×14.
+  lightup: { path: '/light-up', solo: true, ai: [{ label: 'lightupPractice', query: 'mode=practice' }], rooms: [] },
   hexslither: {
     path: '/hex-slitherlink', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'hexslitherPractice', query: 'mode=practice' }],
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('hexslither'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useHexSlitherRoom,

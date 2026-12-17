@@ -3,13 +3,15 @@ import type { ReactNode } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play, Trophy } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
-import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
+import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, LightUpPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
 import { Link } from '@/i18n/routing';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from '@/lib/seo';
 import type { GameId } from '@/lib/stats';
 
-type Puzzle = { id: GameId; common: string; desc: string; href: string; guide: string; rank: string; art?: ReactNode };
+/** `rank`: none for a practice-only puzzle (라이트업, no records yet); `color`: for a puzzle outside the shared records. */
+type Puzzle = { id: GameId | 'lightup'; common: string; desc: string; href: string; guide: string; rank?: string; art?: ReactNode; color?: string };
+const colorOf = (p: Puzzle) => p.color ?? CERT_GAMES[p.id as GameId].color;
 
 // The logic puzzles: 육각 슬리더링크 pinned first (owner 12/12), then easiest rules first. Sudoku's guide is the long guide on its own page.
 const PUZZLES: Puzzle[] = [
@@ -23,6 +25,7 @@ const PUZZLES: Puzzle[] = [
   { id: 'nurikabe', common: 'nurikabe', desc: 'nurikabeDescription', href: '/nurikabe', guide: '/nurikabe/guide', rank: '/ranking/nurikabe', art: <NurikabePreview /> },
   { id: 'hitori', common: 'hitori', desc: 'hitoriDescription', href: '/hitori', guide: '/hitori/guide', rank: '/ranking/hitori', art: <HitoriPreview /> },
   { id: 'kenken', common: 'kenken', desc: 'kenkenDescription', href: '/kenken', guide: '/kenken/guide', rank: '/ranking/kenken', art: <KenKenPreview /> },
+  { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up#guide', art: <LightUpPreview />, color: '#ffd45e' },
   { id: 'nonogram', common: 'nonogram', desc: 'nonogramDescription', href: '/nonogram', guide: '/nonogram/guide', rank: '/ranking/nonogram', art: <NonogramPreview /> },
   { id: 'slitherlink', common: 'slitherlink', desc: 'slitherlinkDescription', href: '/slitherlink', guide: '/slitherlink/guide', rank: '/ranking/slitherlink' },
   { id: 'masyu', common: 'masyu', desc: 'masyuDescription', href: '/masyu', guide: '/masyu/guide', rank: '/ranking/masyu', art: <MasyuPreview /> },
@@ -63,7 +66,7 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
             <article key={p.id} className="flex flex-col overflow-hidden rounded-[26px] border border-black/10 bg-[#f9f7f1] p-5 shadow-[0_18px_50px_rgba(30,38,36,0.06)]">
               <div className="flex items-center gap-4">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center">
-                  {p.art ?? <span className="flex h-20 w-20 items-center justify-center rounded-2xl text-2xl font-black text-white shadow-lg" style={{ background: CERT_GAMES[p.id].color }}>{tc(p.common).slice(0, 1)}</span>}
+                  {p.art ?? <span className="flex h-20 w-20 items-center justify-center rounded-2xl text-2xl font-black text-white shadow-lg" style={{ background: colorOf(p) }}>{tc(p.common).slice(0, 1)}</span>}
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-2xl font-black tracking-[-0.03em]"><Link href={p.href} className="hover:underline">{tc(p.common)}</Link></h2>
@@ -71,9 +74,9 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
                 </div>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={p.href} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black text-[#17201e]" style={{ background: CERT_GAMES[p.id].color }}><Play size={13} fill="currentColor" />{t('play')}</Link>
+                <Link href={p.href} className="flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-black text-[#17201e]" style={{ background: colorOf(p) }}><Play size={13} fill="currentColor" />{t('play')}</Link>
                 <Link href={p.guide} className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-bold text-black/70"><BookOpen size={13} />{t('guide')}</Link>
-                <Link href={p.rank} className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-bold text-black/70"><Trophy size={13} />{t('ranking')}</Link>
+                {p.rank && <Link href={p.rank} className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-bold text-black/70"><Trophy size={13} />{t('ranking')}</Link>}
               </div>
             </article>
           ))}
