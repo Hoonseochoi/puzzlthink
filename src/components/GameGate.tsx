@@ -20,6 +20,7 @@ import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 import AdSlot from './AdSlot';
+import Island from './Island';
 import { hasTitleScreen, gameTheme } from '@/lib/gameTheme';
 import { GENRE, GENRE_LABEL, moreGames } from '@/lib/gameGenre';
 import { TitleGateContext, type TitleGate } from './titleScreen/TitleActions';
@@ -229,7 +230,9 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           </Link>
           {/* 히든 워드: who can open open-match rooms, first thing on the page (in the app, a one-time welcome). */}
           {appOnly && <AppHostBanner tone={tone} target="open-host" className="-mt-2 mb-5 sm:-mt-4" />}
-          {hero}
+          {/* Server-rendered parts with client components of their own (key art, title buttons, previews): one that
+              fails to load or throws keeps to itself (src/components/Island.tsx). */}
+          <Island name="hero">{hero}</Island>
 
           {/* How to start: AI (or solo) and, for multiplayer games, friends by link or 4-digit code. */}
           {lock ? <div id="play-modes" className="mt-6 scroll-mt-20">{lock.card}</div> : <>
@@ -334,13 +337,13 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           <div className="mx-auto max-w-4xl">
             <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">TUTORIAL</p>
             <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl">{t('howToPlayTitle')}</h2>
-            <div className="mt-6">{tutorial}</div>
+            <div className="mt-6"><Island name="tutorial">{tutorial}</Island></div>
             <AdSlot placement="howto" tone={dark ? 'dark' : 'light'} className="mx-auto mt-10 max-w-3xl" />
           </div>
         </section>
       )}
 
-      {guide}
+      <Island name="guide">{guide}</Island>
 
       {/* Two more games, in the server HTML: the most played of the same kind (an ORIGINAL → another ORIGINAL) and a
           popular one (src/lib/gameGenre.ts), then the whole list. Game pages hide the site header; the game list, home

@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/routing';
 import { ADSENSE_CLIENT, AD_KIND, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
 import { isPlayApp } from '@/lib/playApp';
+import Island from './Island';
 
 declare global {
   interface Window { adsbygoogle?: unknown[] }
@@ -22,7 +23,7 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
  * of the viewport (lazy).
  */
-export default function AdSlot({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, className = '' }: {
+function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
   /** Stay visible in 전체 모드 (no data-focus-hide). Only PlayAreaAd, the one unit under a game's play area, uses it;
    *  every other ad is hidden there. */
@@ -142,4 +143,9 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
       />
     </div>
   );
+}
+
+/** An ad that breaks (or whose code fails to load) leaves an empty spot, never the whole page (src/components/Island.tsx). */
+export default function AdSlot(props: Parameters<typeof AdSlotUnit>[0]) {
+  return <Island name="ad"><AdSlotUnit {...props} /></Island>;
 }

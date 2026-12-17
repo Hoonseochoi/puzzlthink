@@ -32,12 +32,14 @@ import ResultTickets from '@/components/ResultTickets';
 import LoungeChat from '@/components/LoungeChat';
 import RoomHostNotice from '@/components/RoomHostNotice';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
+import Island from '@/components/Island';
 import { routing } from '@/i18n/routing';
 import { pickMessages } from '@/i18n/clientMessages';
 import { SHELL_NAMESPACES } from '@/i18n/routeNamespaces';
 import { GA_ID } from '@/lib/analytics';
 import '../globals.css';
 import { ADSENSE_CLIENT } from '@/lib/adsense';
+import { CHUNK_GUARD } from '@/lib/chunkGuard';
 import { GAMES } from '@/lib/gameCatalog';
 import { hiddenGameRoutes, playAppCss, playAppHeadScript } from '@/lib/playApp';
 import PlayAppGuard from '@/components/playApp/PlayAppGuard';
@@ -110,6 +112,9 @@ export default async function LocaleLayout({
         {/* Runs before the app's own scripts so it sees their load errors. AdSense later inserts its own script at
             the top of <head>, which React then compares with this one: suppressHydrationWarning keeps that quiet. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: STATIC_HEAL }} />
+        {/* Before the app's scripts too: a client chunk that fails to load leaves the server HTML as it is instead of
+            the whole-page error document (src/lib/chunkGuard.ts). */}
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: CHUNK_GUARD }} />
         {/* Sets <html data-app="play"> inside the Google Play app and adds the AdSense script everywhere else. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLAY_APP_SCRIPT }} />
         <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLAY_APP_CSS }} />
@@ -120,37 +125,39 @@ export default async function LocaleLayout({
             In development every namespace, so a new page reads its text before the namespace script has run. */}
         <NextIntlClientProvider messages={process.env.NODE_ENV === 'production' ? pickMessages(messages, SHELL_NAMESPACES) : messages}>
           <AuthProvider>
-          <InstallBanner />
-          <GlobalHeader />
-          {children}
-          <GlobalFooter />
-          <MobileTabBar />
-          <HallCelebration />
-          <HardClearCelebration />
-          <HellClearCelebration />
-          <IconUnlock />
-          <PieceNews />
-          <SupporterThanks />
-          <ReportReplies />
-          <PuzzleCrimeLaunchPopup />
-          <CrownLost />
-          <PlayTimeTracker />
-          <OpenResultCelebration />
-          <VsIntro />
-          <OpenInvitePopup />
-          <NicknamePrompt />
-          <AppTesterPopup />
-          <AppTesterInstallPopup />
-          <OnlineCount />
-          <LiveIsland />
-          <RoomChat />
-          <FocusLayer />
-          <ResultTickets />
-          <LoungeChat />
-          <RoomHostNotice />
-          <LiarQueueListener />
-          <PlayAppGuard />
-          <AppReviewPopup />
+          <Island name="InstallBanner"><InstallBanner /></Island>
+          <Island name="GlobalHeader"><GlobalHeader /></Island>
+          {/* Each part fails on its own (src/components/Island.tsx): one that throws shows nothing there and the rest of
+              the page stays. Code that fails to load is src/lib/chunkGuard.ts's: the server HTML stays as it is. */}
+          <Island name="page">{children}</Island>
+          <Island name="GlobalFooter"><GlobalFooter /></Island>
+          <Island name="MobileTabBar"><MobileTabBar /></Island>
+          <Island name="HallCelebration"><HallCelebration /></Island>
+          <Island name="HardClearCelebration"><HardClearCelebration /></Island>
+          <Island name="HellClearCelebration"><HellClearCelebration /></Island>
+          <Island name="IconUnlock"><IconUnlock /></Island>
+          <Island name="PieceNews"><PieceNews /></Island>
+          <Island name="SupporterThanks"><SupporterThanks /></Island>
+          <Island name="ReportReplies"><ReportReplies /></Island>
+          <Island name="PuzzleCrimeLaunchPopup"><PuzzleCrimeLaunchPopup /></Island>
+          <Island name="CrownLost"><CrownLost /></Island>
+          <Island name="PlayTimeTracker"><PlayTimeTracker /></Island>
+          <Island name="OpenResultCelebration"><OpenResultCelebration /></Island>
+          <Island name="VsIntro"><VsIntro /></Island>
+          <Island name="OpenInvitePopup"><OpenInvitePopup /></Island>
+          <Island name="NicknamePrompt"><NicknamePrompt /></Island>
+          <Island name="AppTesterPopup"><AppTesterPopup /></Island>
+          <Island name="AppTesterInstallPopup"><AppTesterInstallPopup /></Island>
+          <Island name="OnlineCount"><OnlineCount /></Island>
+          <Island name="LiveIsland"><LiveIsland /></Island>
+          <Island name="RoomChat"><RoomChat /></Island>
+          <Island name="FocusLayer"><FocusLayer /></Island>
+          <Island name="ResultTickets"><ResultTickets /></Island>
+          <Island name="LoungeChat"><LoungeChat /></Island>
+          <Island name="RoomHostNotice"><RoomHostNotice /></Island>
+          <Island name="LiarQueueListener"><LiarQueueListener /></Island>
+          <Island name="PlayAppGuard"><PlayAppGuard /></Island>
+          <Island name="AppReviewPopup"><AppReviewPopup /></Island>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>
