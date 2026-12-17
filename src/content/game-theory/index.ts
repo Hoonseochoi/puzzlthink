@@ -30,6 +30,12 @@ import solvingBlackWhite from './articles/solving-black-white';
 import timeAuctionEquilibrium from './articles/time-auction-equilibrium';
 import indianPokerEquilibrium from './articles/indian-poker-equilibrium';
 import russianRouletteOdds from './articles/russian-roulette-odds';
+import lightUpNpComplete from './articles/light-up-np-complete';
+import kakuroSumPartitions from './articles/kakuro-sum-partitions';
+import kenkenPropagation from './articles/kenken-constraint-propagation';
+import hitoriNurikabeConnectivity from './articles/hitori-nurikabe-connectivity';
+import slitherlinkInsideOutside from './articles/slitherlink-inside-outside';
+import threeStoryOmokLines from './articles/three-story-omok-lines';
 // Scheduled (publishAt, 00:00 KST): hidden everywhere until their day.
 import merge2048Nature from './articles/merge2048-nature';
 import aiPersonasStyle from './articles/ai-personas-style';
@@ -52,6 +58,8 @@ const ARTICLES: GTArticle[] = [
   noriWarPreview, // 2026-12-21
   jangDongMinGamePreview, // 2026-12-18
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
+  // 2026-12-17: the new logic puzzles and 3층 오목, measured on generated boards and AI self-play (no player data)
+  lightUpNpComplete, kakuroSumPartitions, kenkenPropagation, hitoriNurikabeConnectivity, slitherlinkInsideOutside, threeStoryOmokLines,
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
   aiPersonasStyle, // 2026-12-14
   merge2048Nature, // 2026-12-10
@@ -72,8 +80,8 @@ export const articleBySlug = (slug: string, now: number = contentNow()) => gtArt
 
 export const CATEGORIES: { id: GTCategory; ko: { title: string; lead: string }; en: { title: string; lead: string } }[] = [
   { id: 'puzzles',
-    ko: { title: '퍼즐의 게임이론', lead: 'PUZZLTHINK에서 실제로 둔 판을 세어, 이론이 예측한 것과 사람들이 한 것을 나란히 놓아 봤어요.' },
-    en: { title: 'Game theory in our puzzles', lead: 'We counted real games played on PUZZLTHINK and set what the theory predicts next to what people actually did.' } },
+    ko: { title: '퍼즐의 게임이론', lead: 'PUZZLTHINK에서 실제로 둔 판과 직접 풀어 본 판을 세어, 이론이 예측한 것과 실제로 일어난 일을 나란히 놓아 봤어요.' },
+    en: { title: 'Game theory in our puzzles', lead: 'We counted real games played on PUZZLTHINK and boards we solved ourselves, and set what the theory predicts next to what actually happened.' } },
   { id: 'shows',
     ko: { title: '서바이벌 예능 칼럼', lead: '방송 속 두뇌 게임과 그 게임을 이긴 사람들을 게임 이론으로 읽어요. 방송사와 관계없는 PUZZLTHINK의 비공식 칼럼이에요.' },
     en: { title: 'Survival-show columns', lead: 'Brain games on TV, and the people who won them, read through game theory. Unofficial columns by PUZZLTHINK, unconnected to any broadcaster.' } },
