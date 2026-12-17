@@ -29,7 +29,7 @@ import { prepareLaserJanggiRoom } from '@/hooks/useLaserJanggiRoom';
 import { prepareBlackWhiteRoom } from '@/hooks/useBlackWhiteRoom';
 import { prepareBlackWhite2Room } from '@/hooks/useBlackWhite2Room';
 import { prepareMonorailRoom, useMonorailRoom } from '@/hooks/useMonorailRoom';
-import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useNurikabeRoom, useHitoriRoom, useKenKenRoom, useHexSlitherRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
+import { prepareLogicRoom, prepareMasyuRoom, prepareNonogramRoom, prepareStarBattleRoom, useBinairoRoom, useColorLinkRoom, useMagicSwapRoom, useMasyuRoom, useBlockStackRoom, useNurikabeRoom, useHitoriRoom, useKenKenRoom, useHexSlitherRoom, useLightUpRoom, useKakuroRoom, useOneStrokeRoom, useNonogramRoom, useStarBattleRoom } from '@/hooks/useLogicRoom';
 import { BLOCK_BASE_START, useBlockStackStart } from './logic/blockStackMode';
 import { prepareFourThreeRoom, useFourThreeRoom } from '@/hooks/useFourThreeRoom';
 import { prepareMerge2048Room, useMerge2048Room } from '@/hooks/useMerge2048Room';
@@ -196,9 +196,14 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('kenken'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useKenKenRoom,
   },
   // 라이트업: practice only for now (no challenge pool, rankings or rooms); the levels are 7×7 · 10×10 · 14×14.
-  lightup: { path: '/light-up', solo: true, ai: [{ label: 'lightupPractice', query: 'mode=practice' }], rooms: [] },
-  // 카쿠로: practice only, boards drawn in the browser (src/lib/kakuro.ts); the level goes on the URL.
-  kakuro: { path: '/kakuro', solo: true, ai: [{ label: 'kakuroEasy', query: 'level=easy' }, { label: 'kakuroNormal', query: 'level=normal' }, { label: 'kakuroHard', query: 'level=hard' }], rooms: [] },
+  lightup: {
+    path: '/light-up', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'lightupPractice', query: 'mode=practice' }],
+    rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('lightup'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useLightUpRoom,
+  },
+  kakuro: {
+    path: '/kakuro', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'kakuroPractice', query: 'mode=practice' }],
+    rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('kakuro'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useKakuroRoom,
+  },
   hexslither: {
     path: '/hex-slitherlink', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'hexslitherPractice', query: 'mode=practice' }],
     rooms: [{ label: 'logicRoom', create: () => prepareLogicRoom('hexslither'), openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useHexSlitherRoom,

@@ -64,6 +64,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '카쿠로', en: 'Kakuro' },
     items: [
       {
+        date: '12/17', icon: Swords,
+        ko: { title: '맵 뺏기·랭킹·친구 방이 열렸어요', desc: '새로운 맵(8×8)을 처음 풀면 내 맵이 되고, 다른 사람의 맵은 그 기록보다 빨리 풀어 빼앗아요. 맵을 가장 많이 모은 1위에게 카쿠로 왕관을 줘요. 입문·보통·어려움 연습과 친구와 같은 판 경주도 그대로 있어요.' },
+        en: { title: 'Map challenge, ranking and rooms', desc: 'Solve a new 8×8 map first to claim it, or beat its holder’s time to take it. Whoever holds the most maps wears the Kakuro crown. Practice by level stays, and you can race friends on the same board.' },
+      },
+      {
         date: '12/17', icon: Sparkles,
         ko: { title: '새 논리 퍼즐 카쿠로가 열렸어요', desc: '가로·세로로 이어진 흰 칸에 1~9를 넣어 검은 칸에 적힌 합을 맞추는 덧셈 퍼즐이에요. 한 줄 안에서는 같은 숫자를 두 번 쓸 수 없어요. 입문 6×6 · 보통 8×8 · 어려움 10×10 연습, 메모와 합 조합 힌트가 있어요.' },
         en: { title: 'New logic puzzle: Kakuro', desc: 'Fill the white cells with 1–9 so every run across and down adds up to the clue in its black cell, with no digit twice in a run. Easy 6×6 · Normal 8×8 · Hard 10×10 practice, with pencil marks and a sum-combination hint.' },
@@ -73,6 +78,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   lightup: {
     name: { ko: '라이트업', en: 'Light Up (Akari)' },
     items: [
+      {
+        date: '12/17', icon: Swords,
+        ko: { title: '맵 뺏기·랭킹·친구 방이 열렸어요', desc: '새로운 맵(10×10)을 처음 풀면 내 맵이 되고, 다른 사람의 맵은 그 기록보다 빨리 풀어 빼앗아요. 맵을 가장 많이 모은 1위에게 라이트업 왕관을 줘요. 쉬움·보통·어려움 연습과 친구와 같은 판 경주도 그대로 있어요.' },
+        en: { title: 'Map challenge, ranking and rooms', desc: 'Solve a new 10×10 map first to claim it, or beat its holder’s time to take it. Whoever holds the most maps wears the Light Up crown. Practice by level stays, and you can race friends on the same board.' },
+      },
       {
         date: '12/17', icon: Sparkles,
         ko: { title: '새 논리 퍼즐 라이트업이 열렸어요', desc: '전구를 놓아 하얀 칸을 모두 밝히는 퍼즐이에요. 전구는 서로를 비추면 안 되고, 숫자 칸은 옆에 놓인 전구 수예요. 쉬움 7×7 · 보통 10×10 · 어려움 14×14 연습과 풀이 영상이 열려 있어요.' },

@@ -11,12 +11,12 @@ import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from
 import type { GameId } from '@/lib/stats';
 
 /** `rank`: none for a practice-only puzzle (라이트업, 카쿠로: no records yet); `color`: for a puzzle outside the shared records. */
-type Puzzle = { id: GameId | 'lightup' | 'kakuro'; common: string; desc: string; href: string; guide: string; rank?: string; art?: ReactNode; color?: string };
+type Puzzle = { id: GameId; common: string; desc: string; href: string; guide: string; rank?: string; art?: ReactNode; color?: string };
 const colorOf = (p: Puzzle) => p.color ?? CERT_GAMES[p.id as GameId].color;
 
 // The logic puzzles: 육각 슬리더링크 pinned first (owner 12/12), then easiest rules first. Sudoku's guide is the long guide on its own page.
 const PUZZLES: Puzzle[] = [
-  { id: 'hexslither', common: 'hexslither', desc: 'hexslitherDescription', href: '/hex-slitherlink', guide: '/hex-slitherlink/guide', rank: '/ranking/hexslither', art: <HexSlitherPreview /> },
+  { id: 'hexslither', common: 'hexslither', desc: 'hexslitherDescription', href: '/hex-slitherlink', guide: '/hex-slitherlink/guide', rank: '/ranking/hex-slitherlink', art: <HexSlitherPreview /> },
   { id: 'magicswap', common: 'magicswap', desc: 'magicswapDescription', href: '/magic-square', guide: '/magic-square/guide', rank: '/ranking/magic-square', art: <MagicSwapPreview /> },
   { id: 'blockstack', common: 'blockstack', desc: 'blockstackDescription', href: '/block-stack', guide: '/block-stack/guide', rank: '/ranking/block-stack', art: <BlockStackPreview /> },
   { id: 'binairo', common: 'binairo', desc: 'binairoDescription', href: '/binairo', guide: '/binairo/guide', rank: '/ranking/binairo', art: <BinairoPreview /> },
@@ -26,8 +26,8 @@ const PUZZLES: Puzzle[] = [
   { id: 'nurikabe', common: 'nurikabe', desc: 'nurikabeDescription', href: '/nurikabe', guide: '/nurikabe/guide', rank: '/ranking/nurikabe', art: <NurikabePreview /> },
   { id: 'hitori', common: 'hitori', desc: 'hitoriDescription', href: '/hitori', guide: '/hitori/guide', rank: '/ranking/hitori', art: <HitoriPreview /> },
   { id: 'kenken', common: 'kenken', desc: 'kenkenDescription', href: '/kenken', guide: '/kenken/guide', rank: '/ranking/kenken', art: <KenKenPreview /> },
-  { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up#guide', art: <LightUpPreview />, color: '#ffd45e' },
-  { id: 'kakuro', common: 'kakuro', desc: 'kakuroDescription', href: '/kakuro', guide: '/kakuro/guide', color: '#ff9a5c', art: <KakuroPreview /> },
+  { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up#guide', rank: '/ranking/light-up', art: <LightUpPreview />, color: '#ffd45e' },
+  { id: 'kakuro', common: 'kakuro', desc: 'kakuroDescription', href: '/kakuro', guide: '/kakuro/guide', rank: '/ranking/kakuro', color: '#ff9a5c', art: <KakuroPreview /> },
   { id: 'nonogram', common: 'nonogram', desc: 'nonogramDescription', href: '/nonogram', guide: '/nonogram/guide', rank: '/ranking/nonogram', art: <NonogramPreview /> },
   { id: 'slitherlink', common: 'slitherlink', desc: 'slitherlinkDescription', href: '/slitherlink', guide: '/slitherlink/guide', rank: '/ranking/slitherlink' },
   { id: 'masyu', common: 'masyu', desc: 'masyuDescription', href: '/masyu', guide: '/masyu/guide', rank: '/ranking/masyu', art: <MasyuPreview /> },

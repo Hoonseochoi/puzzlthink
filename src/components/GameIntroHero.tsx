@@ -19,7 +19,7 @@ import { hasTitleScreen } from '@/lib/gameTheme';
 import TitleScreen from '@/components/titleScreen/TitleScreen';
 
 /** Games with a solve replay: a "플레이 영상으로 배우기" button sits beside the guide button. */
-const REPLAY: Partial<Record<GameId, ReplayGame>> = { magicswap: 'magicswap', blockstack: 'blockstack', slitherlink: 'slitherlink', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', lightup: 'lightup', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram' };
+const REPLAY: Partial<Record<GameId, ReplayGame>> = { magicswap: 'magicswap', blockstack: 'blockstack', slitherlink: 'slitherlink', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', lightup: 'lightup', kakuro: 'kakuro', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram' };
 
 /** Top of a game's entry screen: name, tagline, ranking, key facts and update notes, then the core rules. */
 export default async function GameIntroHero({ locale, id, tone = 'dark', Title = 'h2', art, extra }: {

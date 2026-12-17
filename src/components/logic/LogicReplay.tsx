@@ -20,6 +20,7 @@ import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
 import LightUpBoard from './LightUpBoard';
+import KakuroLogicBoard from './KakuroLogicBoard';
 import HexSlitherBoard from './HexSlitherBoard';
 import MagicSwapBoard from './MagicSwapBoard';
 import BlockStackBoard from './BlockStackBoard';
@@ -42,6 +43,7 @@ function ReplayBoard({ board, marks, done, focus }: { board: ReplayBoardData; ma
     case 'hitori': return <HitoriBoard board={board} marks={marks} readOnly solved={done} />;
     case 'kenken': return <KenKenBoard board={board} marks={marks} readOnly solved={done} />;
     case 'lightup': return <LightUpBoard board={board} marks={marks} readOnly solved={done} />;
+    case 'kakuro': return <KakuroLogicBoard board={board} marks={marks} readOnly solved={done} />;
     case 'hexslither': return <HexSlitherBoard board={board} marks={marks} readOnly solved={done} />;
     case 'binairo': return <BinairoBoard board={board} marks={marks} readOnly solved={done} />;
     case 'onestroke': return <OneStrokeBoard board={board} marks={marks} readOnly solved={done} />;

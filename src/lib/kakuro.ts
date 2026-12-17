@@ -19,6 +19,8 @@ export const KAKURO_LEVELS = [
 export type KakuroLevel = (typeof KAKURO_LEVELS)[number]['id'];
 export const KAKURO_SIZES = KAKURO_LEVELS.map((l) => l.size);
 export const levelOf = (size: number): KakuroLevel => KAKURO_LEVELS.find((l) => l.size === size)?.id ?? 'normal';
+/** 맵 뺏기 (새로운 맵 · 맵 뺏기) boards: 보통, 8×8 (the server's pool, scripts/logic-pool.ts kakuro=N). */
+export const KAKURO_CHALLENGE_SIZE = 8;
 
 export type KakuroPuzzle = {
   size: number;
@@ -197,6 +199,35 @@ export function countSolutions(p: KakuroPuzzle, limit = 2, cap = 200_000): { cou
   };
   go(freshDomains(p));
   return { count: over ? -1 : count, sol, nodes };
+}
+
+/** One settled digit of the step solver (for the 풀이 복기): the cell, its digit, and the run whose revision settled it. */
+export type KakuroStep = { cell: number; value: number; run: number };
+
+/**
+ * The run solver one run at a time, in the order a person might go (the runs with the fewest ways to make their sum
+ * first), logging every cell the moment it is down to one digit. `solved` = every white cell settled.
+ */
+export function solveSteps(p: KakuroPuzzle): { steps: KakuroStep[]; solved: boolean } {
+  const g = net(p), dom = freshDomains(p), steps: KakuroStep[] = [], done = new Uint8Array(p.size * p.size);
+  const ways = g.runs.map((run) => combos(run.cells.length, run.sum).length);
+  const changed: number[] = [];
+  for (let round = 0; round < 200; round++) {
+    let moved = false;
+    const order = g.runs.map((_, k) => k).sort((a, b) => ways[a] - ways[b] || a - b);
+    for (const k of order) {
+      changed.length = 0;
+      if (!reviseRun(g.runs[k].cells, g.runs[k].sum, dom, changed)) return { steps, solved: false };
+      if (changed.length) moved = true;
+      for (const cell of g.runs[k].cells) {
+        if (done[cell] || POP[dom[cell]] !== 1) continue;
+        done[cell] = 1;
+        steps.push({ cell, value: 31 - Math.clz32(dom[cell]) + 1, run: k });
+      }
+    }
+    if (!moved) break;
+  }
+  return { steps, solved: g.white.every((i) => done[i]) };
 }
 
 // ── checks while playing ──

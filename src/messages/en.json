@@ -1849,6 +1849,8 @@
     "chOnestroke": "One Stroke board collection",
     "chBinairo": "Binairo board collection",
     "chHexslither": "Hex Slitherlink board collection",
+    "chLightup": "Light Up board collection",
+    "chKakuro": "Kakuro board collection",
     "chKenken": "KenKen board collection",
     "chHitori": "Hitori board collection",
     "chNurikabe": "Nurikabe board collection",
@@ -3303,9 +3305,7 @@
     "binairoPractice": "Practice (6×6 · 8×8 · 10×10)",
     "hexslitherPractice": "Practice (⬡4 · ⬡5 · ⬡6)",
     "kenkenPractice": "Practice (4×4 · 5×5 · 6×6)",
-    "kakuroEasy": "Easy 6×6",
-    "kakuroNormal": "Normal 8×8",
-    "kakuroHard": "Hard 10×10",
+    "kakuroPractice": "Practice (easy 6×6 · normal 8×8 · hard 10×10)",
     "lightupPractice": "Practice (easy 7×7 · normal 10×10 · hard 14×14)",
     "hitoriPractice": "Practice (6×6 · 8×8 · 10×10)",
     "nurikabePractice": "Practice (6×6 · 8×8 · 10×10)",
@@ -8050,6 +8050,14 @@
       "A number counts the bulbs next to it (up, down, left, right).",
       "Start around 0s and tight numbers. One answer only!"
     ],
+    "help_kakuro": "Tap a cell, then a digit on the pad (or type it). Arrows move, Backspace erases, Notes (M) keeps candidates. A repeated digit, or a run that can no longer make its sum, turns red; a finished run lights up in apricot.",
+    "rules_kakuro": [
+      "Put one of 1–9 in every white cell.",
+      "Above a black cell’s diagonal: the sum of the run to its right. Below: the sum of the run beneath it.",
+      "No digit twice in one run.",
+      "There is exactly one answer. No guessing needed.",
+      "Start with sums that have one set only: 3 (1+2), 4 (1+3), 16 (7+9), 17 (8+9) in two cells; 6 (1+2+3), 7 (1+2+4), 23 (6+8+9), 24 (7+8+9) in three."
+    ],
     "rules_hitori": [
       "Leave each number once per row and column: cover the repeats.",
       "Stones never touch side by side.",
@@ -8630,14 +8638,9 @@
   },
   "Kakuro": {
     "boardLabel": "Kakuro board",
-    "kicker": "PRACTICE",
     "level_easy": "Easy",
     "level_normal": "Normal",
     "level_hard": "Hard",
-    "filled": "{n} / {total} cells",
-    "making": "Making a board…",
-    "pausedTitle": "Paused. The clock carries on when you are back.",
-    "newBoard": "New board",
     "erase": "Erase",
     "memo": "Notes",
     "hint": "Combos",
@@ -8646,31 +8649,7 @@
     "hintNone": "No set fits. Check the digits you put in.",
     "hintMore": "+{n} more",
     "soundOn": "Sound on",
-    "soundOff": "Sound off",
-    "undo": "Undo",
-    "undoKey": "Undo (Ctrl+Z)",
-    "clear": "Clear all",
-    "clearConfirm": "Tap again to clear",
-    "giveUp": "Show answer",
-    "help": "Tap a cell, then a digit on the pad (or type it). Arrows move, Backspace erases, Notes (M) keeps candidates. A repeated digit, or a run that can no longer make its sum, turns red; a finished run lights up in apricot.",
-    "solvedTitle": "Solved! {time}",
-    "solvedDesc": "You finished a {level} {size} Kakuro.",
-    "answerShown": "Here is the answer (dashed = different from yours)",
-    "nextLevel": "Try {level}",
-    "rulesTitle": "Rules",
-    "rules": [
-      "Put one of 1–9 in every white cell.",
-      "Above a black cell’s diagonal: the sum of the run to its right. Below: the sum of the run beneath it.",
-      "No digit twice in one run.",
-      "There is exactly one answer. No guessing needed."
-    ],
-    "tipsTitle": "Getting started",
-    "tips": [
-      "Start with sums that have one set only: 3 (1+2), 4 (1+3), 16 (7+9), 17 (8+9) in two cells; 6 (1+2+3), 7 (1+2+4), 23 (6+8+9), 24 (7+8+9) in three.",
-      "Where an across run meets a down run, the cell can only hold a digit that is in both runs’ sets.",
-      "With one empty cell left in a run, the answer is the sum minus the rest.",
-      "Turn on “Combos” to see the sets that fit the selected cell’s two runs."
-    ]
+    "soundOff": "Sound off"
   },
   "LightUpGuide": {
     "metaTitle": "Light Up (Akari) Online Free — Bulb Logic Puzzle | Easy, Normal, Hard",
@@ -8765,7 +8744,7 @@
       },
       {
         "q": "Is there a ranking or challenge?",
-        "a": "For now Light Up is open as practice by level. Records and the map challenge are planned."
+        "a": "Yes. In the map challenge a new 10×10 map you solve first becomes yours, and you can take someone else’s map by solving it faster than their time. Whoever holds the most maps leads the ranking. You can also open a room to race friends on the same board."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Light Up (Akari) is the name of a widely played puzzle genre and is not affiliated with any company's game."
