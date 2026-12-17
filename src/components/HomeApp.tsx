@@ -41,6 +41,7 @@ import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 import NewGamesBanner from './NewGamesBanner';
 import TowerBanner, { TOWER_SKIN, TowerSide } from './puzzleTower/TowerBanner';
+import { towerRanking } from '@/lib/puzzleTower/api';
 import { CHANGED_TAG } from './changedTags';
 import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
@@ -314,6 +315,20 @@ function usePropLeader() {
   return top;
 }
 
+/** 퍼즐의 탑's #1 (owner 12/18: the leader's icon and floor on the banner); null until someone has cleared a floor. */
+function useTowerLeader() {
+  const [top, setTop] = useState<{ nickname: string; stone: string | null; best: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    towerRanking(1).then(({ data }) => {
+      const r = data?.find((x) => x.rank === 1);
+      if (alive) setTop(r && r.best > 0 ? { nickname: r.nickname, stone: r.stone, best: r.best } : null);
+    }, () => {});
+    return () => { alive = false; };
+  }, []);
+  return top;
+}
+
 const DEADLINE_CHIP = 'max-w-full rounded-full px-2 py-[3px] text-[10.5px] font-black leading-none ring-1';
 
 /** The home's event banners: AI 헬모드 and 피스 경쟁전. 오픈 대전 has its own thin bar under them (OpenBar). */
@@ -328,10 +343,16 @@ export function useHomeEvents(races: Races) {
   const skin = { crime: bannerSkin('crime', sw.site), crime1: bannerSkin('crime1', sw.site), prop: bannerSkin('prop', sw.site), hell: bannerSkin('hell', sw.hell), piece: bannerSkin('piece', sw.piece) };
   const [propDay] = useState(propDayOf);
   const propTop = usePropLeader();
+  const towerTop = useTowerLeader();
 
   const events = [
     // 퍼즐의 탑 (owner 12/17): the new flagship original leads the events (a swipe card: it adds no height to the phone home)
     { key: 'tower', icon: <TowerControl size={15} />, eyebrow: 'PUZZLTHINK ORIGINAL · NEW', title: th('evTowerTitle'), sub: th('evTowerSub'), cta: th('evTowerCta'), skin: TOWER_SKIN, bg: TOWER_SKIN.bg, accent: TOWER_SKIN.accent, href: '/puzzle-tower' as const, hash: undefined,
+      leader: <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[#f5c451]/15 py-[2px] pl-[3px] pr-2 text-[10.5px] font-black leading-none text-[#ffe29a] ring-1 ring-[#f5c451]/40">
+        {towerTop ? <><Stone name={towerTop.nickname} size={16} stone={towerTop.stone} /><span className="shrink-0">{th('evTowerTop')}</span><span className="min-w-0 truncate text-white">{towerTop.nickname}</span><span className="shrink-0 font-mono text-[#f5c451]">{towerTop.best}F</span></>
+          : <><Crown size={11} className="ml-1 shrink-0 fill-[#f5c451] text-[#f5c451]" /><span className="truncate">{th('evTowerNoTop')}</span></>}
+      </span>,
+      subShort: th('evTowerSubShort'),
       side: <TowerSide size={118} /> },
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
     // (EP.2 open to every signed-in member since 12/17)
