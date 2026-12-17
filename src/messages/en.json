@@ -283,7 +283,7 @@
     "monorailDescription": "Place straight and curved tiles to close one loop. Fight for the final tile—or call Impossible.",
     "monorailMeta": "AI, friend & open 1v1",
     "metaTitle": "PUZZLTHINK — {count} free brain games from The Devil's Plan & The Genius",
-    "metaDescription": "{count} free browser games: brain games known from The Devil's Plan and The Genius (Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay, Wall Go, Monorail) and logic puzzles (Slitherlink, Nonogram, Star Battle, Masyu). Play the AI, friends or open matches, with rankings. Unofficial fan-made service.",
+    "metaDescription": "{count} free browser games: brain games known from The Devil's Plan and The Genius (Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay, Wall Go, Monorail) and logic puzzles (Slitherlink, Nonograms, Star Battle, KenKen, Takuzu). Play the AI, friends or open matches, with rankings. Unofficial fan-made service.",
     "eyebrow": "BRAIN GAMES · WITH FRIENDS",
     "title1": "Games worth thinking about,",
     "title2": "with your friends",
@@ -355,7 +355,7 @@
       "Numberlink"
     ],
     "seoTitle": "Brain games from The Devil's Plan and The Genius, plus logic puzzles",
-    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go, Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations, Point Omok and Hidden Word (the day 5 main match), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, Binairo, One Stroke, Color Link, Star Battle, Masyu and Nonogram come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
+    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go from The Devil's Plan 2; Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations, Point Omok and Hidden Word (the day 5 main match, episode 11), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, hex Slitherlink, Nonograms (Picross), Star Battle, Takuzu (Binairo), KenKen, Masyu, Nurikabe, Hitori, One Stroke and Color Link come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
     "modeTitle": "Pick a mode and play",
     "modeThreeAi": "1:1:1",
     "modeThreeAiDesc": "vs 2 AI",
@@ -453,28 +453,28 @@
     "modeHexFriend": "Friends",
     "modeHexFriendDesc": "2–4 · buzzer",
     "hypeTag": "most played",
-    "masyuDescription": "Straight through white, turn on black! Draw one loop past all our stones. Claim new maps and steal other players' maps.",
+    "masyuDescription": "Nikoli's pearl puzzle: straight through white, turn on black! Draw one loop past all our stones. Claim new maps and steal other players' maps.",
     "masyuMeta": "Challenge · steal maps · 2–4 friends",
     "colorlinkDescription": "Join each pair of same-coloured stones and fill every cell, no crossings. Rules anyone gets at once, 1–3 minutes a board. Claim new maps, steal others'.",
     "colorlinkMeta": "Challenge · steal maps · 2–4 friends",
     "onestrokeDescription": "One line from 1 through the numbers in order, visiting every cell once. Draw it in one swipe, 1–3 minutes a board. Claim new maps, steal others'.",
     "onestrokeMeta": "Challenge · steal maps · 2–4 friends",
-    "binairoDescription": "Fill the board with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
+    "binairoDescription": "Takuzu with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
     "hexslitherDescription": "Join the sides of a honeycomb of hexagons into one loop; each number counts the lines around its cell. A Christmas edition where closing the loop lights the fairy lights. One answer per board: claim new maps, steal others'.",
-    "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic, one answer per board. Claim new maps, steal others'.",
+    "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic (also called Calcudoku), one answer per board. Claim new maps, steal others'.",
     "hitoriDescription": "Cover repeated numbers with stones until each number is left once per row and column. Stones never touch, and the rest stays in one piece. One answer per board. Claim new maps, steal others'.",
     "nurikabeDescription": "Grow every number into an island of that size; the rest is a sea of stones, all in one piece, never a 2×2 block. One answer per board. Claim new maps, steal others'.",
-    "starbattleDescription": "One stone per row, column and region, and no two may touch. A 1–5 minute placement puzzle you can't stop at one. Claim new maps, steal others'.",
+    "starbattleDescription": "The queens puzzle: one stone per row, column and region, and no two may touch. A 1–5 minute puzzle you can't stop at one. Claim new maps, steal others'.",
     "hexslitherMeta": "Challenge · steal maps · 2–4 friends",
     "kenkenMeta": "Challenge · steal maps · 2–4 friends",
     "hitoriMeta": "Challenge · steal maps · 2–4 friends",
     "nurikabeMeta": "Challenge · steal maps · 2–4 friends",
     "starbattleMeta": "Challenge · steal maps · 2–4 friends",
-    "nonogramDescription": "Fill cells from the numbers and a hidden picture lights up in colour. No guessing. Claim new maps and steal other players' maps.",
+    "nonogramDescription": "Picross-style picture puzzle: fill cells from the numbers and a hidden picture lights up in colour. No guessing. Claim new maps and steal other players' maps.",
     "nonogramMeta": "Challenge · steal maps · 2–4 friends",
     "tag_logicPuzzle": "Logic puzzle",
-    "slitherlinkDescription": "The loop puzzle from the show, as it was. Join the dots into one loop that matches every number.",
+    "slitherlinkDescription": "Join the dots into one loop that matches every number. Boards from 9×9 up to 11×11, the size seen on the show.",
     "slitherlinkMeta": "🎄 Christmas theme · challenge · take boards",
     "modeSlitherNew": "Challenge",
     "modeSlitherNewDesc": "Claim a new board",
@@ -514,8 +514,8 @@
     "fogSlitherMeta": "Claim and steal maps · every move checked · PUZZLTHINK ORIGINAL"
   },
   "WallGo": {
-    "metaTitle": "Wall Go online — The Devil's Plan 3 territory game vs AI or friends",
-    "metaDescription": "Play Wall Go (벽바둑) from The Devil's Plan: Dead Again (season 3) free. Move 0–2 squares, build walls and claim the largest territory. 3-player and 1:1 games against AI, or friends by invite link or 4-digit code.",
+    "metaTitle": "Wall Go — The Devil's Plan 2 Rules & Play Online Free",
+    "metaDescription": "Play Wall Go, the season 2 prison match of The Devil's Plan, free: move up to 2 squares, build a wall, claim the most territory. vs AI or friends by link.",
     "roundSolo": "ROUND 01 · SOLO",
     "placement": "Choose an empty tile for your character",
     "thinking": "{player} is thinking",
@@ -596,6 +596,8 @@
       "Wall Go",
       "Wallgo",
       "The Devil's Plan Wall Go",
+      "Devil's Plan 2 Wall Go",
+      "Devil's Plan Death Room",
       "Devil's Plan game",
       "territory strategy game",
       "board game online",
@@ -655,7 +657,7 @@
     "seriesNextTitle": "Wallgo II — the prison match episode 10 game",
     "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wallgo II now.",
     "seriesPrevKicker": "ORIGINAL",
-    "seriesPrevTitle": "Wallgo — the first one from The Devil's Plan 3",
+    "seriesPrevTitle": "Wallgo — the original, from The Devil's Plan 2",
     "seriesPrevDesc": "Move 0–2 tiles with any piece, staying put allowed. Play the original vs AI or friends."
   },
   "Sudoku": {
@@ -916,7 +918,7 @@
       },
       {
         "q": "Is it the same game as on The Devil's Plan?",
-        "a": "It is built on the core rules seen on the show — moving, building walls, and scoring territory — adapted for solo play against AI."
+        "a": "It is built on the core rules of the Wall Go played as the day 5 prison match of The Devil's Plan: Death Room (season 2) — moving, building walls and scoring territory — adapted for solo play against AI. Season 3 used Wall Go II, with two kinds of piece, which is also on PUZZLTHINK."
       },
       {
         "q": "Is it free?",
@@ -2773,6 +2775,7 @@
       "masyu": {
         "tagline": "Draw one loop through the cell centers that passes every stone. Go straight through white and turn next to it; turn on black and go two cells each way. Two rules, endless thinking. Claim new maps, steal others' and race friends.",
         "hook": "Straight through white, turn on black: <b>one loop through every stone</b>.",
+        "lede": "The pearl loop puzzle from Nikoli. Free, no sign-up: 6×6 to 10×10 boards with one answer each.",
         "players": "1 player or 2–4 friends",
         "pace": "3–20 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2822,6 +2825,7 @@
       "binairo": {
         "tagline": "Fill the board with black and white stones: never three of a colour in a row, every line half and half. Read the = and × hints and settle one cell at a time. 1–3 minutes a board. Claim new maps, steal others' and race friends.",
         "hook": "Never three in a row, and every line <b>half black, half white</b>.",
+        "lede": "Also called Takuzu or the binary puzzle. Free, no sign-up: 6×6 to 10×10 boards, no guessing.",
         "players": "1 player or 2–4 friends",
         "pace": "1–3 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards solvable by logic)",
@@ -2838,6 +2842,7 @@
       "hexslither": {
         "tagline": "Draw along the sides of the hexagons to make one loop that never branches. A number counts how many of its cell's six sides the loop uses. Tap a side or drag from dot to dot to draw, and mark ✕. 3–12 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "hook": "Draw along the hexagon sides, as many as each number says, into <b>one unbroken loop</b>.",
+        "lede": "Slitherlink on a honeycomb. Free, no sign-up: three board sizes, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
         "pace": "3–12 min a board",
         "level": "⬡4 · ⬡5 · ⬡6 (random hex boards with one answer)",
@@ -2854,6 +2859,7 @@
       "kenken": {
         "tagline": "Put 1 to N once in every row and column, and make each cage's target (+ − × ÷) in its corner. Tap a cell, enter a number, keep candidates as notes. 2–10 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "hook": "1 to N in every line, and every cage <b>makes its sum</b>.",
+        "lede": "Also called Calcudoku. Free, no sign-up: 4×4 to 6×6 boards with + − × ÷ cages, one answer each.",
         "players": "1 player or 2–4 friends",
         "pace": "2–10 min a board",
         "level": "4×4 · 5×5 · 6×6 (random boards with one answer)",
@@ -2870,6 +2876,7 @@
       "hitori": {
         "tagline": "A board full of numbers: cover the repeats with stones so each row and column shows every number at most once. Stones never touch side by side, and the uncovered cells stay in one piece. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "hook": "Cover the repeats so <b>every number shows once</b> per row and column.",
+        "lede": "Free, no sign-up: 6×6 to 10×10 number grids, each with exactly one answer and no guessing.",
         "players": "1 player or 2–4 friends",
         "pace": "2–8 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2886,6 +2893,7 @@
       "nurikabe": {
         "tagline": "Every number is an island of that many cells; everything else is one connected sea, and no 2×2 block may be all sea. Tap to lay sea stones, dot the island cells. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "hook": "Leave each number its island and paint the rest <b>one connected sea</b>.",
+        "lede": "The island puzzle. Free, no sign-up: 6×6 to 10×10 boards, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
         "pace": "2–8 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2902,6 +2910,7 @@
       "starbattle": {
         "tagline": "Place stones on a board cut into coloured regions: exactly one per row, column and region, and no two touching. 1–5 minutes a board, one rule, and you'll want another. Claim new maps, steal others' and race friends.",
         "hook": "<b>Exactly one stone</b> in every row, column and region, and none touching.",
+        "lede": "The queens-style puzzle. Free, no sign-up: 6×6 to 10×10 boards, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
         "pace": "1–5 min a board",
         "level": "6×6 · 8×8 · 10×10 (random boards with one answer)",
@@ -2918,6 +2927,7 @@
       "nonogram": {
         "tagline": "Fill cells from the numbers beside each row and column to reveal a hidden picture, which lights up in our stone colours when done. Pure logic, no guessing, plus a challenge to claim and steal maps and races with friends.",
         "hook": "Fill cells by the row and column numbers to reveal <b>the hidden picture</b>.",
+        "lede": "Also called Picross or Griddlers. Free, no sign-up: 5×5 to 15×15 pictures, solvable by logic alone.",
         "players": "1 player or 2–4 friends",
         "pace": "2–20 min a board",
         "level": "5×5 · 10×10 · 15×15 (random pictures solvable by logic)",
@@ -2935,6 +2945,7 @@
       "slitherlink": {
         "tagline": "A logic puzzle: join the dots into one unbroken loop that runs along exactly as many sides as each number says.",
         "hook": "Run a line round the numbers and close <b>one unbroken loop</b>.",
+        "lede": "Free in your browser, no sign-up. Fresh 9×9 to 11×11 boards, each with exactly one answer.",
         "players": "1 player, or 2–4 friends",
         "pace": "5–40 minutes a board",
         "level": "9×9 · 10×10 · 11×11 dot boards (random)",
@@ -5962,17 +5973,20 @@
     "hintHelpPaid": "Tap a spot: 1 piece is spent and the 3×3 area around it is filled in. (You have {n})",
     "hintNoPiece": "A challenge hint costs 1 piece. Beat a hard AI to earn pieces.",
     "hintPayError": "The hint could not be used. Try again in a moment.",
-    "metaTitle": "Slitherlink online free — the loop puzzle from The Devil's Plan 3",
-    "metaDescription": "Play Slitherlink free in your browser: join the dots into one loop so every number shows how many of its sides the loop uses. Endless boards from 9×9 to 11×11, a map ranking, races with 2–4 friends, hints and solve replays.",
+    "metaTitle": "Slitherlink – Play Free Online, Unlimited Puzzles & Guide",
+    "metaDescription": "Play Slitherlink free in your browser, no sign-up: draw one loop around the numbers. Fresh 9×9 to 11×11 boards with one answer, hints, rules and tips.",
     "keywords": [
       "slitherlink",
       "slitherlink online",
       "play slitherlink",
       "slitherlink free",
+      "slitherlink puzzle",
+      "slitherlink rules",
+      "how to play slitherlink",
+      "loop the loop puzzle",
       "devil's plan slitherlink",
       "loop puzzle",
-      "logic puzzle",
-      "brain puzzle"
+      "logic puzzle"
     ],
     "title": "Slitherlink",
     "subtitle": "SLITHERLINK",
@@ -6153,16 +6167,28 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Can a board have more than one answer?",
-        "a": "No. Each board is checked by computer to have exactly one answer."
+        "q": "How do you play Slitherlink?",
+        "a": "Join neighbouring dots with lines to make one closed loop with no branches or crossings. A number in a cell says how many of that cell's four sides the loop uses; empty cells can have any count. Start from the 0s and 3s."
       },
       {
-        "q": "What is 11×11?",
-        "a": "11 dots a side, 10×10 cells: the same size as the board on the show."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (9×9, 10×10 or 11×11, with unlimited hints). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
+      },
+      {
+        "q": "What size are the boards?",
+        "a": "Practice has 9×9, 10×10 and 11×11 dot boards. 11×11 dots (10×10 cells) is the size seen on the show; start at 9×9 and work up."
+      },
+      {
+        "q": "Is this the Slitherlink from The Devil's Plan?",
+        "a": "It is the same puzzle and board size seen on the Netflix show. PUZZLTHINK is an unofficial fan site, not affiliated with Netflix or the producers, and every board here is newly generated."
       },
       {
         "q": "How do challenges and the ranking work?",
-        "a": "A new challenge is a fresh random 11×11 board; clear it and you own it. Anyone who clears it within the owner’s time takes it. The ranking counts the boards you own. One try per board."
+        "a": "A new challenge is a fresh random 11×11 board; clear it and you own it. Anyone who clears it within the owner's time takes it. The ranking counts the boards you own, and each board allows one try."
       }
     ],
     "disclaimer": "PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster; the puzzles follow a public puzzle genre."
@@ -8134,20 +8160,21 @@
     "cubesN": "{n} cubes"
   },
   "MasyuGuide": {
-    "metaTitle": "Masyu Online Free — Pearl Loop Puzzle with Map Ranking",
-    "metaDescription": "Straight through white, turn on black! Nikoli's Masyu loop puzzle with random one-answer boards, a claim-and-steal map ranking and 2–4 player races. Free.",
+    "metaTitle": "Masyu (Pearl Puzzle) – Play Free Online, Rules & Guide",
+    "metaDescription": "Play Masyu, Nikoli's pearl loop puzzle, free and with no sign-up: go straight through white, turn on black. 6×6 to 10×10 boards with one answer each.",
     "keywords": [
       "Masyu",
       "Masyu online",
+      "Masyu puzzle",
       "pearl puzzle",
+      "Masyu rules",
       "loop puzzle",
       "Nikoli",
       "logic puzzle online"
     ],
     "alternateNames": [
       "Masyu",
-      "Pearl puzzle",
-      "마슈"
+      "Pearl puzzle"
     ],
     "eyebrow": "MASYU GUIDE",
     "title": "Masyu — the loop puzzle of white and black stones",
@@ -8211,37 +8238,48 @@
     "faqTitle": "FAQ",
     "faq": [
       {
+        "q": "What are the rules of Masyu?",
+        "a": "Draw one closed loop through cell centres that passes every stone. On a black stone the loop turns and goes straight through the next cell each way. Through a white stone it goes straight and turns in at least one of the cells beside it."
+      },
+      {
         "q": "Where does Masyu come from?",
-        "a": "It is a puzzle by the Japanese publisher Nikoli; the name comes from the word for \"pearl\". Here the pearls are our stone characters."
+        "a": "It is a puzzle from the Japanese publisher Nikoli; the name comes from the word for \"pearl\". Here the pearls are our stone characters."
       },
       {
-        "q": "Can a board have several answers?",
-        "a": "No. Every board is checked by computer to have exactly one answer, so logic alone solves it."
+        "q": "How do I start a Masyu?",
+        "a": "Begin with black stones near the wall: they need two cells each way, so their direction is forced. A white stone on the wall runs along it, and three whites in a row are all crossed at right angles."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board stops the clock until you come back."
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
+      },
+      {
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Masyu is the name of a puzzle genre by Nikoli; this page is not affiliated with Nikoli."
   },
   "NonogramGuide": {
-    "metaTitle": "Nonogram Online Free — Picross Puzzles with Map Ranking",
-    "metaDescription": "Fill cells from the numbers and a hidden picture appears in colour. Logic-only nonograms (Picross) from 5×5 to 15×15, a claim-and-steal map ranking and 2–4 player races. Free.",
+    "metaTitle": "Nonograms (Picross, Griddlers) – Play Free Online & Guide",
+    "metaDescription": "Play nonograms (Picross, Griddlers) free, no sign-up: fill cells from the clues to reveal a hidden picture. 5×5 to 15×15, all solvable by logic alone.",
     "keywords": [
-      "Nonogram",
-      "Picross",
-      "Griddlers",
+      "nonogram",
+      "nonograms",
       "nonogram online",
+      "Picross",
+      "Picross online",
+      "Griddlers",
+      "Hanjie",
       "picture logic puzzle",
-      "free puzzle game"
+      "nonogram free",
+      "how to solve nonograms"
     ],
     "alternateNames": [
       "Nonogram",
       "Picross",
       "Griddlers",
-      "노노그램",
-      "네모로직"
+      "Hanjie"
     ],
     "eyebrow": "NONOGRAM GUIDE",
     "title": "Nonogram — a picture drawn by numbers",
@@ -8305,31 +8343,43 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Are Picross and nonograms the same?",
-        "a": "Yes: Nonogram, Picross and Griddlers all name the same puzzle."
+        "q": "Are nonograms, Picross and Griddlers the same?",
+        "a": "Yes. Nonogram, Picross, Griddlers and Hanjie are names for the same puzzle: shade cells by the number clues until a hidden picture appears."
+      },
+      {
+        "q": "How do you solve a nonogram?",
+        "a": "Each number is a run of filled cells in that row or column, in order, with at least one empty cell between runs. Start with big numbers: a 7 in a row of 10 always covers the middle four cells. Mark cells you know are empty with ✕."
       },
       {
         "q": "Do I ever need to guess?",
-        "a": "No. Every board is solvable line by line with logic alone, and has one answer."
+        "a": "No. Every board can be solved line by line with logic alone, and has one answer."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and times the run. A clear is replayed on the server before it counts, each map allows one try, and leaving the board stops the clock until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (5×5, 10×10 or 15×15). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
+      },
+      {
+        "q": "How are challenge records kept fair?",
+        "a": "The server hands out the board and keeps the time. A clear is replayed on the server before it counts, each map can be tried once, and leaving the board stops the clock until you come back."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
   },
   "HexSlitherGuide": {
-    "metaTitle": "Hex Slitherlink Online Free — Christmas Edition Loop Puzzle | Steal-the-Map Ranking",
-    "metaDescription": "Join the sides of hexagons into one loop; each number counts its lines. Random ⬡4 · ⬡5 · ⬡6 boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free.",
+    "metaTitle": "Hexagonal Slitherlink – Play Free Online, Hex Loop Puzzle",
+    "metaDescription": "Play hex Slitherlink free, no sign-up: draw one loop along the sides of a honeycomb; each number counts its cell's lines. Three sizes, one answer each.",
     "keywords": [
       "hex slitherlink",
       "hexagonal slitherlink",
+      "slitherlink hexagon",
       "slitherlink",
       "loop puzzle",
       "hexagon puzzle",
-      "logic puzzle online",
-      "brain game"
+      "logic puzzle online"
     ],
     "alternateNames": [
       "Hex Slitherlink",
@@ -8397,31 +8447,41 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "What is hex slitherlink?",
-        "a": "Slitherlink, the loop puzzle, moved from a square grid to a honeycomb. The rule is the same, but with three sides per dot it needs new techniques."
+        "q": "What is hex Slitherlink?",
+        "a": "Slitherlink, the loop puzzle, moved from a square grid to a honeycomb. You draw one loop along the sides of the hexagons, and a number says how many of its cell's six sides the loop uses."
+      },
+      {
+        "q": "How is it different from square Slitherlink?",
+        "a": "Only three sides meet at each dot, so one line and one ✕ at a dot decide the third side. Sorting cells into inside and outside the loop is the key technique."
+      },
+      {
+        "q": "Where do I start?",
+        "a": "Cross all six sides of every 0 first; the numbers next to it get much easier. Then follow dots that have only one way left to go."
       },
       {
         "q": "Can a board have more than one answer?",
-        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (three honeycomb sizes). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK, based on the general rules of slitherlink-style puzzles; not affiliated with any publisher's official games."
   },
   "KenKenGuide": {
-    "metaTitle": "KenKen Online Free — Arithmetic Number Puzzle | Steal-the-Map Ranking",
-    "metaDescription": "Every number once per row and column, and every cage makes its sum, difference, product or quotient. Random 4×4 · 5×5 · 6×6 boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free.",
+    "metaTitle": "KenKen (Calcudoku) – Play Free Online, Rules & Guide",
+    "metaDescription": "Play KenKen (Calcudoku) free, no sign-up: 1 to N once in every row and column, and each cage makes its target with + − × ÷. 4×4 to 6×6, one answer each.",
     "keywords": [
       "KenKen",
+      "KenKen online",
       "KenKen puzzle",
       "Calcudoku",
+      "MathDoku",
+      "KenKen rules",
       "math puzzle",
       "arithmetic puzzle",
-      "logic puzzle online",
-      "brain game"
+      "logic puzzle online"
     ],
     "alternateNames": [
       "KenKen",
@@ -8490,29 +8550,42 @@
     "faq": [
       {
         "q": "What is KenKen?",
-        "a": "An arithmetic logic puzzle created by a Japanese math teacher. Like sudoku, each line holds every number once; each cage makes its target with +, −, × or ÷. It is also known as Calcudoku."
+        "a": "An arithmetic logic puzzle created by a Japanese math teacher, also known as Calcudoku or MathDoku. Like sudoku, each row and column holds every number once; each cage makes its target with +, −, × or ÷."
+      },
+      {
+        "q": "How is KenKen different from sudoku?",
+        "a": "There are no given numbers and no 3×3 boxes. Instead, the cages' targets tell you which numbers fit, so the arithmetic does the work the givens do in sudoku."
+      },
+      {
+        "q": "How do I start a KenKen?",
+        "a": "Fill one-cell cages first, then cages with big differences or quotients: 3− on a 4×4 can only be 1 and 4. Break products into primes, and remember a 4×4 line adds up to 10."
       },
       {
         "q": "Can a board have more than one answer?",
-        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (4×4, 5×5 or 6×6, with notes for candidates). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. KenKen® is a registered trademark of Nextoy, LLC; this game is not affiliated with Nextoy or the official KenKen games."
   },
   "HitoriGuide": {
-    "metaTitle": "Hitori Online Free — Cover-the-Repeats Number Puzzle | Steal-the-Map Ranking",
-    "metaDescription": "Cover repeated numbers with stones until each number appears once per row and column. Stones never touch, the rest stays in one piece. Random boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free Hitori.",
+    "metaTitle": "Hitori – Play Free Online, Number Puzzle Rules & Guide",
+    "metaDescription": "Play Hitori free, no sign-up: cover repeated numbers until each shows once per row and column. Covered cells never touch; one answer per board.",
     "keywords": [
       "Hitori",
+      "Hitori online",
       "Hitori puzzle",
+      "Hitori rules",
       "number puzzle",
       "Nikoli puzzle",
-      "logic puzzle online",
-      "brain game"
+      "logic puzzle online"
     ],
     "alternateNames": [
       "Hitori",
@@ -8580,29 +8653,38 @@
     "faq": [
       {
         "q": "What is Hitori?",
-        "a": "A shading logic puzzle made famous by Japanese puzzle magazines. Its name means \"alone\": leave every number alone in its lines. On PUZZLTHINK you cover cells with stones instead of shading them."
+        "a": "A shading logic puzzle made famous by Japanese puzzle magazines. Its name means \"alone\": leave every number alone in its row and column. On PUZZLTHINK you cover cells with stones instead of shading them."
+      },
+      {
+        "q": "What are the rules?",
+        "a": "Cover repeated numbers so no number is left twice in any row or column. Covered cells never touch side by side (corners are fine), and all the uncovered cells stay connected in one piece."
+      },
+      {
+        "q": "How do I start a Hitori?",
+        "a": "Keep any number with no twin in its lines. In a 2 ? 2 pattern the middle cell stays, and when two equal numbers sit side by side, every other copy of that number in the line is covered."
       },
       {
         "q": "Can a board have more than one answer?",
-        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Hitori is the widely used name of a puzzle genre and is not linked to any company's game."
   },
   "NurikabeGuide": {
-    "metaTitle": "Nurikabe Online Free — Island Logic Puzzle | Steal-the-Map Ranking",
-    "metaDescription": "Grow each number into its island and fill the rest with one connected sea, never a 2×2 pool. Random boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free Nurikabe.",
+    "metaTitle": "Nurikabe – Play Free Online, Island Puzzle Rules & Guide",
+    "metaDescription": "Play Nurikabe free, no sign-up: grow each number into an island of that size and fill the rest with one connected sea, never a 2×2 pool. One answer each.",
     "keywords": [
       "Nurikabe",
+      "Nurikabe online",
       "Nurikabe puzzle",
+      "Nurikabe rules",
       "island puzzle",
       "Nikoli puzzle",
-      "logic puzzle online",
-      "brain game"
+      "logic puzzle online"
     ],
     "alternateNames": [
       "Nurikabe",
@@ -8671,35 +8753,45 @@
     "faq": [
       {
         "q": "What is Nurikabe?",
-        "a": "A shading logic puzzle made famous by Japanese puzzle magazines. Its name comes from a wall spirit that blocks travellers. On PUZZLTHINK you lay stones for the sea instead of shading cells."
+        "a": "A shading logic puzzle made famous by Japanese puzzle magazines; the name comes from a wall spirit that blocks travellers. On PUZZLTHINK you lay stones for the sea instead of shading cells."
+      },
+      {
+        "q": "What are the rules?",
+        "a": "Each number is an island of exactly that many cells, with one number per island, and islands never touch side by side. Every other cell is sea, the sea is one connected piece, and no 2×2 block may be all sea."
+      },
+      {
+        "q": "How do I start a Nurikabe?",
+        "a": "Surround every 1 with sea, then make sea of any cell that touches two numbered islands. Cells no number can reach are sea too."
       },
       {
         "q": "Can a board have more than one answer?",
-        "a": "No. Every board is checked by computer to have one answer and to be solvable to the end with the rules a person uses, no guessing."
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
       },
       {
-        "q": "How are challenge records protected?",
-        "a": "The server hands out the board and keeps the time. A clear is checked by replaying your moves on the server, and each map can be tried once. Switching tabs or apps mid-solve stops the clock until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Nurikabe is the widely used name of a puzzle genre and is not linked to any company's game."
   },
   "StarBattleGuide": {
-    "metaTitle": "Star Battle Online Free — Queens-Style Logic Puzzle",
-    "metaDescription": "One stone in every row, column and coloured region, and no two may touch. A quick, addictive placement puzzle: random boards with one answer, claim and steal maps for the ranking, and race 2–4 friends. Free.",
+    "metaTitle": "Star Battle (Queens Puzzle) – Play Free Online & Guide",
+    "metaDescription": "Play Star Battle free, no sign-up: one star in every row, column and region, none touching – the rules of the Queens puzzle. 6×6 to 10×10, one answer each.",
     "keywords": [
       "Star Battle",
       "Star Battle puzzle",
+      "Star Battle online",
       "queens puzzle",
+      "queens game",
       "Two Not Touch",
       "region puzzle",
-      "logic puzzle online",
-      "brain game"
+      "Star Battle rules",
+      "logic puzzle online"
     ],
     "alternateNames": [
       "Star Battle",
-      "Two Not Touch",
-      "Queens puzzle"
+      "Queens puzzle",
+      "Two Not Touch"
     ],
     "eyebrow": "STAR BATTLE GUIDE",
     "title": "Star Battle — one stone per row, column and region",
@@ -8763,15 +8855,27 @@
     "faq": [
       {
         "q": "What is Star Battle?",
-        "a": "A classic logic puzzle genre where you place stars, often seen at world puzzle championships. The one-star version is also known as the queens puzzle. On PUZZLTHINK you place our stone characters instead of stars."
+        "a": "A placement puzzle often seen at world puzzle championships: put exactly one star in every row, every column and every outlined region, so that no two stars touch, not even diagonally. On PUZZLTHINK the stars are stone characters."
+      },
+      {
+        "q": "Is Star Battle the same as the Queens puzzle?",
+        "a": "The popular Queens puzzle uses the same rules as one-star Star Battle: one per row, column and colour region, and none touching. Every board here is a one-star Star Battle."
+      },
+      {
+        "q": "How do I start a Star Battle?",
+        "a": "Look for a small region or one that lies inside a single row or column. If a region fits in one row, that row's star is in it, so every other cell of the row is empty. Each star you place also rules out the eight cells around it."
       },
       {
         "q": "Can a board have more than one answer?",
-        "a": "No. Every board is checked by computer to have exactly one answer, so logic alone is enough."
+        "a": "No. Every board is checked by computer to have exactly one answer and to be solvable to the end by logic, so you never need to guess."
       },
       {
-        "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Star Battle is the common name of a puzzle genre; this page is not affiliated with any company's game."
@@ -8953,19 +9057,24 @@
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Number path puzzles are a common genre; this page is not affiliated with any company's game."
   },
   "BinairoGuide": {
-    "metaTitle": "Binairo Online Free — Black & White Takuzu Puzzle with Map Ranking",
-    "metaDescription": "Never three in a row, every line half and half. Fill the board with black and white stones in this 1–3 minute Takuzu puzzle: random boards solvable by logic, claim and steal maps for the ranking, race 2–4 friends. Free.",
+    "metaTitle": "Takuzu / Binairo (Binary Puzzle) – Play Free Online",
+    "metaDescription": "Play Takuzu (Binairo) free, no sign-up: fill the grid with black and white, never three in a row, every line half and half. 6×6 to 10×10, no guessing.",
     "keywords": [
-      "Binairo",
       "Takuzu",
+      "Binairo",
       "binary puzzle",
+      "Takuzu online",
+      "Binairo online",
+      "Tic-Tac-Logic",
       "black and white puzzle",
+      "Takuzu rules",
       "logic puzzle online"
     ],
     "alternateNames": [
-      "Binairo",
       "Takuzu",
-      "Binary puzzle"
+      "Binairo",
+      "Binary puzzle",
+      "Tic-Tac-Logic"
     ],
     "eyebrow": "BINAIRO GUIDE",
     "title": "Binairo — black, white, half and half",
@@ -9028,43 +9137,57 @@
     "faq": [
       {
         "q": "Are Binairo and Takuzu the same?",
-        "a": "Yes, the same rules under different names. Here you place black and white stones instead of 0 and 1."
+        "a": "Yes. Binairo, Takuzu, the binary puzzle and Tic-Tac-Logic are the same puzzle under different names. Here you place black and white stones instead of 0s and 1s."
+      },
+      {
+        "q": "What are the rules?",
+        "a": "Fill every cell with black or white. No three of a colour may line up across or down, and each row and column holds as many black as white. = between two cells means the same colour; × means different."
+      },
+      {
+        "q": "How do I solve it without guessing?",
+        "a": "Two of a colour side by side: both ends are the other colour. Black, gap, black: the gap is white. When a line already has half of one colour, the rest is the other colour."
       },
       {
         "q": "Do I ever need to guess?",
         "a": "No. Every board is solvable by logic alone and has exactly one answer."
       },
       {
-        "q": "How are challenge records kept fair?",
-        "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
+        "q": "Is it free? Do I need an account?",
+        "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. Binairo and Takuzu are common names of a puzzle genre; this page is not affiliated with any company's game."
   },
   "LogicHub": {
-    "metaTitle": "Free Logic Puzzles Online — Binairo, One Stroke, Color Link, Star Battle and more",
-    "metaDescription": "Free random logic puzzles with exactly one answer: Binairo (Takuzu), One Stroke, Color Link (Numberlink), Star Battle (queens puzzle), Slitherlink, Masyu, Nonogram and Sudoku. No sign-up. Claim and steal maps in the challenge ranking, or race friends.",
+    "metaTitle": "Free Logic Puzzles Online – Slitherlink, Nonograms & More",
+    "metaDescription": "Free logic puzzles with one answer, no sign-up: Slitherlink, Nonograms (Picross), Star Battle (Queens), Takuzu, KenKen, Masyu, Nurikabe, Hitori and more.",
     "keywords": [
       "logic puzzles",
       "logic puzzles online",
-      "free puzzle games",
+      "free logic puzzles",
       "Nikoli puzzles",
       "Slitherlink",
-      "Star Battle",
-      "queens puzzle",
-      "Masyu",
       "Nonogram",
       "Picross",
-      "Sudoku",
-      "Binairo",
+      "Star Battle",
+      "Queens puzzle",
       "Takuzu",
-      "One Stroke",
-      "Color Link",
-      "Numberlink"
+      "Binairo",
+      "KenKen",
+      "Calcudoku",
+      "Masyu",
+      "Nurikabe",
+      "Hitori",
+      "hex Slitherlink",
+      "Sudoku"
     ],
     "eyebrow": "LOGIC PUZZLES",
-    "title": "Logic puzzles",
-    "intro": "Puzzles you solve to the end with logic alone, never guessing. Every board is checked by computer to have exactly one answer. In the challenge, clear a new map to make it yours or beat someone's time to steal theirs, or race 2–4 friends on the same board.",
+    "title": "Free logic puzzles online",
+    "intro": "Puzzles you solve with logic alone, never guessing: Slitherlink, Nonograms (Picross), Star Battle (Queens), Takuzu (Binairo), KenKen (Calcudoku), Masyu, Nurikabe, Hitori and more. Every board is checked by computer to have exactly one answer. Tap Play to start a practice board with no sign-up, or sign in to claim maps in the challenge and race 2–4 friends.",
     "play": "Play",
     "guide": "Guide",
     "ranking": "Ranking",
@@ -9091,15 +9214,27 @@
     "faq": [
       {
         "q": "Which puzzle should I start with?",
-        "a": "Star Battle or a 5×5 Nonogram have the simplest rules. Then try Slitherlink and Masyu."
+        "a": "Star Battle, Takuzu (Binairo) and a 5×5 Nonogram have the simplest rules and take a few minutes. Then try Slitherlink, Masyu, Nurikabe and KenKen."
       },
       {
-        "q": "Is it free?",
-        "a": "Yes, every puzzle is free with no sign-up. Sign in to keep challenge records and appear in rankings."
+        "q": "Is it free? Do I need an account?",
+        "a": "Every puzzle is free with no sign-up or download. Sign in with Google only to keep challenge records and appear in the rankings."
+      },
+      {
+        "q": "Does every puzzle have a unique solution?",
+        "a": "Yes. Every board is generated at random and checked by computer to have exactly one answer that logic alone can reach."
+      },
+      {
+        "q": "What are Nikoli puzzles?",
+        "a": "Nikoli is the Japanese publisher that made many of these genres famous, such as Masyu, Nurikabe, Hitori and Slitherlink. Each page here has the rules, a solve replay and beginner tips."
       },
       {
         "q": "Does it work on phones?",
-        "a": "Yes. Tap and drag controls are built for phones."
+        "a": "Yes. Tap and drag controls are built for phones, and every puzzle also works with a mouse and keyboard."
+      },
+      {
+        "q": "Can I play with friends?",
+        "a": "Yes. Open a room on any puzzle and share the link or 4-digit code; 2–4 players race on the same board."
       }
     ]
   },

@@ -81,6 +81,8 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
           <h1 className={`mt-2.5 break-keep text-[2.75rem] font-black leading-[1.04] tracking-[-0.055em] md:text-[4.25rem] ${dark ? LOGO[theme.logo ?? 'glow'] : 'text-[#17201e]'}`}>{tc(id)}</h1>
           {tEn && tEn(id) !== tc(id) && <p aria-hidden className="mt-1.5 font-mono text-[11px] font-extrabold uppercase tracking-[0.42em] text-(--accent) opacity-85 md:text-[13px]">{tEn(id)}</p>}
           {t.has(`${key}.hook`) && <p className={`mx-auto mt-2.5 max-w-[340px] break-keep text-[15px] leading-[1.55] md:mx-0 md:max-w-[460px] md:text-[17px] ${dark ? 'text-white/65 [&_b]:text-white' : 'text-black/60 [&_b]:text-black'}`}>{t.rich(`${key}.hook`, { b: (s) => <b className="font-extrabold">{s}</b> })}</p>}
+          {/* A one-line way in under the hook (English logic puzzles): what it is called elsewhere, free, no sign-up. */}
+          {t.has(`${key}.lede`) && <p className={`mx-auto mt-1.5 max-w-[340px] break-keep text-[12.5px] font-semibold leading-[1.5] md:mx-0 md:max-w-[460px] md:text-[14px] ${dark ? 'text-white/45' : 'text-black/45'}`}>{t(`${key}.lede`)}</p>}
           <Island name="title-actions"><TitleActions guide={guide} dark={dark} /></Island>
           {/* Key facts: one row of three, the line between the buttons above and the ad below. */}
           <dl className={`mt-4 grid grid-cols-3 divide-x border-t pt-3 md:max-w-[460px] ${line} ${dark ? 'border-white/10' : 'border-black/10'}`}>

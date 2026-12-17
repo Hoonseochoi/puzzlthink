@@ -9,6 +9,8 @@ import { Link } from '@/i18n/routing';
 export type TitleGate = {
   solo: boolean;
   options: { label: string; query?: string }[];
+  /** The option picked until the player taps a chip (Practice for signed-out English visitors in the logic puzzles). */
+  initial?: number;
   start: (query?: string) => void;
   /** Friend rooms exist: "친구와 하기" scrolls to their card (#friends). */
   friends: boolean;
@@ -29,11 +31,12 @@ export const TitleGateContext = createContext<TitleGate | null>(null);
 export default function TitleActions({ guide, dark = true }: { guide?: string | null; dark?: boolean }) {
   const gate = useContext(TitleGateContext);
   const t = useTranslations('GameGate');
-  const [picked, setPicked] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const watch = gate?.watchCta;
   const cta = useCallback((el: HTMLButtonElement | null) => watch?.(el), [watch]);
   if (!gate || !gate.options.length) return null;
-  const option = gate.options[Math.min(picked, gate.options.length - 1)];
+  const current = Math.min(picked ?? gate.initial ?? 0, gate.options.length - 1);
+  const option = gate.options[current];
   const ghost = `flex h-12 min-w-0 items-center justify-center gap-2 rounded-[14px] border px-3 text-[14px] font-extrabold transition ${dark ? 'border-white/13 bg-white/[0.055] hover:bg-white/10' : 'border-black/12 bg-white/80 hover:bg-white'}`;
   const rooms = gate.openRooms ?? 0;
   const second = guide
@@ -59,7 +62,7 @@ export default function TitleActions({ guide, dark = true }: { guide?: string | 
       {gate.options.length > 1 && (
         <div role="radiogroup" aria-label={t('heroModes')} className="-mx-4 mt-2.5 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
           {gate.options.map((o, i) => {
-            const on = i === picked;
+            const on = i === current;
             return (
               <button key={o.label} type="button" role="radio" aria-checked={on} onClick={() => setPicked(i)}
                 className={`h-[34px] shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-extrabold transition ${on ? 'border-(--accent)/60 bg-(--accent)/15 text-(--accent)' : dark ? 'border-white/10 bg-white/[0.045] text-white/60 hover:text-white' : 'border-black/10 bg-white/70 text-black/55 hover:text-black'}`}>

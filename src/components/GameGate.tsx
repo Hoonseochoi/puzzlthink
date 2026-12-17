@@ -66,8 +66,9 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const [roomTitle, setRoomTitle] = useState(''); // title for the open room about to be created
   const [menuOpen, setMenuOpen] = useState(false); // the bottom bar's start menu
   const menuRef = useRef<HTMLDivElement>(null);
-  const { user, configured } = useAuth();
+  const { user, configured, ready } = useAuth();
   const signedIn = !!user || !configured; // open rooms need an account so results are kept for both sides
+  const locale = useLocale();
   // 히든 워드's open rooms are opened (hosted) only inside the Play app; anyone joins. Outside the app the create row is
   // the tester card (AppOnlyOpenCard), and a banner under the title leads with it.
   const app = usePlayApp();
@@ -192,16 +193,21 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
     ctaObserver.current = new IntersectionObserver(([e]) => setCtaShown(e.isIntersecting));
     ctaObserver.current.observe(el);
   }, []);
+  // English visitors who are not signed in (mostly first-timers from search) start on Practice: the claim-a-map
+  // challenge listed first in the logic puzzles needs an account. Korean pages keep the challenge first.
+  const guestPractice = locale === 'en' && ready && !user && (ai[0]?.label === 'logicNew' || ai[0]?.label === 'slitherNew')
+    ? Math.max(ai.findIndex((option) => option.query === 'mode=practice'), 0) : 0;
   const titleGate = useMemo<TitleGate>(() => ({
     solo: !!modes.solo,
     options: ai.map((option) => ({ label: t(option.label), query: option.query })),
+    initial: guestPractice,
     start: (query?: string) => start(query),
     friends: modes.rooms.length > 0,
     openRooms: modes.useRoom ? openRooms?.length ?? null : null,
     tutorial: !!tutorial,
     watchCta,
   // eslint-disable-next-line react-hooks/exhaustive-deps -- start() reads only refs and the URL
-  }), [ai, modes, openRooms, tutorial, watchCta, t]);
+  }), [ai, modes, openRooms, tutorial, watchCta, t, guestPractice]);
 
   if (started && !lock) {
     if (!openRoom) return <GameExitContext.Provider value={exit}>{children}</GameExitContext.Provider>;
