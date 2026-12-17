@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -12,11 +12,11 @@ const COPY = {
   en: { kicker: "The Devil's Plan 3", title: 'Nemo Count', sub: 'How many rectangles make the target?', modes: ['30-min challenge', '2–6 player buzzer duel'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, 'TARGET20186352749'));
+  const fonts = await fontsFor(overText(over) + ogText(c, 'TARGET20186352749'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#c8d1e6" glow="rgba(125,134,168,0.35)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#c8d1e6" glow="rgba(125,134,168,0.35)" art={
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 18 }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 130, borderRadius: 8, background: '#2c2e4b', overflow: 'hidden' }}>
         <div style={{ display: 'flex', width: '100%', justifyContent: 'center', background: '#15162a', color: '#d6d9e8', fontSize: 16, fontWeight: 900, padding: '4px 0', letterSpacing: 3 }}>TARGET</div>
@@ -28,7 +28,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
       </div>
     </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

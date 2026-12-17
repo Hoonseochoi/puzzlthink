@@ -7,7 +7,7 @@ import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
-import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo';
+import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 import { anyGuidePath, gameHref, guideListings, guideLocale, guidePath } from '@/content/guides';
 import type { GameGuide } from '@/content/guides/types';
 import { Section, card, prose, rich } from './GuideBlocks';
@@ -54,7 +54,7 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: guide.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: { '@type': 'VideoGame', name: gameName, url: `${SITE_URL}/${locale}${href}` },
         },

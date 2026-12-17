@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -23,11 +23,11 @@ const CELLS = [
 ];
 const RED = '#ff4f5e', BLUE = '#3d8bff';
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '123'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '123'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#b07cff" glow="rgba(176,124,255,0.25)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#b07cff" glow="rgba(176,124,255,0.25)" art={
       <div style={{ display: 'flex', flexWrap: 'wrap', width: 340, height: 404, padding: 10, borderRadius: 18, background: '#2b2456', border: '3px solid #b07cff' }}>
         {CELLS.map((v, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 64, height: 64, background: '#3a3172', border: '1px solid rgba(143,130,230,0.4)' }}>
@@ -36,7 +36,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         ))}
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -31,11 +31,11 @@ function tower(stack: number[]) {
   );
 }
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '0123456789'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '0123456789'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#f5b83d" glow="rgba(245,184,61,0.28)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#f5b83d" glow="rgba(245,184,61,0.28)" art={
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, padding: '30px 26px 40px', borderRadius: 28, background: 'linear-gradient(160deg, #e3b878 0%, #c99353 55%, #8a5a2a 100%)', boxShadow: '0 18px 0 #5a3818' }}>
         {tower([0])}
         {tower([1, 0])}
@@ -43,7 +43,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         {tower([1, 1])}
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

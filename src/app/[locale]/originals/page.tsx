@@ -14,7 +14,7 @@ import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import OwnerDraftCards from '@/components/sleepless/OwnerDraftCard';
 import { ORIGINALS } from '@/lib/gameCatalog';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
@@ -80,7 +80,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
     <main className="min-h-screen bg-[radial-gradient(120%_50%_at_50%_0%,#22124f_0%,#0d0820_55%,#09060f_100%)] pb-24 text-[#eceff4]">
       <PgDefs />
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/originals`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/originals`, image: thumbImages(locale, '/originals'),
           mainEntity: { '@type': 'ItemList', itemListElement: [
             { '@type': 'ListItem', position: 1, name: en ? 'Puzzle Crime' : '퍼즐 크라임', url: `${SITE_URL}/${locale}${PUZZLE_CRIME_PATH}` },
             ...GRID.map((g, i) => ({ '@type': 'ListItem', position: i + 2, name: tc(g.id), url: `${SITE_URL}/${locale}${g.href}` })),

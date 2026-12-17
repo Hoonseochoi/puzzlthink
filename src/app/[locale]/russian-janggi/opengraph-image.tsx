@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -12,11 +12,11 @@ const COPY = {
   en: { kicker: 'The Society Game 2', title: 'Russian Janggi', sub: 'Big cups cover small ones on a 3×3 board', modes: ['AI, 3 levels', 'Friend 1:1'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '+○'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '+○'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#f2b84b" glow="rgba(242,184,75,0.25)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#f2b84b" glow="rgba(242,184,75,0.25)" art={
     <div style={{ display: 'flex', flexWrap: 'wrap', width: 380, height: 380, padding: 14, gap: 10, borderRadius: 18, background: '#2a1d14' }}>
       {[[1, 2], null, [0, 0], null, [0, 2], [1, 1], [0, 1], null, [1, 0]].map((cell, i) => (
         <div key={i} style={{ display: 'flex', width: 108, height: 108, borderRadius: 12, background: '#6b4a2f', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 8 }}>
@@ -25,7 +25,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
       ))}
     </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

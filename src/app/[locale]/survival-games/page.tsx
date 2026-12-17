@@ -12,7 +12,7 @@ import { SHOW_UI } from '@/components/shows/ui';
 import { SECTION_PATH, SHOWS_BY_YEAR, SHOWS_PLANNED, SHOWS_UPCOMING, SHOWS_WRITTEN, gamePath, playableCount, showLocale, showPath, upcomingPath } from '@/content/shows';
 import type { Show } from '@/content/shows/types';
 import { GAMES } from '@/lib/gameCatalog';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
@@ -85,7 +85,7 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#ff5d6c' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription(list, games), inLanguage: locale, url: `${SITE_URL}/${locale}${SECTION_PATH}`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription(list, games), inLanguage: locale, url: `${SITE_URL}/${locale}${SECTION_PATH}`, image: thumbImages(locale, SECTION_PATH),
           mainEntity: { '@type': 'ItemList', itemListElement: [...SHOWS_UPCOMING.map((show) => ({ name: show[loc].name, path: upcomingPath(show) })), ...SHOWS_WRITTEN.map((show) => ({ name: show[loc].name, path: showPath(show) }))].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE_URL}/${locale}${x.path}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: SECTION_PATH }]),
       ] }} />

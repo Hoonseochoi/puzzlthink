@@ -1,7 +1,11 @@
 // One place for page metadata: canonical URL, hreflang (ko/en + x-default), Open Graph, Twitter card
 // and keywords, so every page is described to search engines and link previews the same way.
-// Link-preview images come from each route's opengraph-image file (Next adds them automatically).
+// Every page names its preview picture (src/lib/thumbKeys.ts): og:image / twitter:image here, and the 1:1 · 4:3 · 16:9
+// set in its JSON-LD (`thumbImages`). Friend-room pages, which skip pageMetadata, use their game's opengraph-image file.
 import type { Metadata } from 'next';
+import { ogImageUrl, thumbImages } from './thumbKeys';
+
+export { thumbImages };
 
 export const SITE_URL = 'https://www.puzzlthink.com';
 export const SITE_NAME = 'PUZZLTHINK';
@@ -15,6 +19,8 @@ export function pageMetadata({ locale, path = '', title, description, keywords, 
 }): Metadata {
   const url = `${SITE_URL}/${locale}${path}`;
   const ogTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const og = ogImageUrl(locale, path);
+  const image = { url: og, width: 1200, height: 630, alt: ogTitle, type: og.endsWith('.jpg') ? 'image/jpeg' : 'image/png' };
   return {
     title,
     description,
@@ -25,9 +31,9 @@ export function pageMetadata({ locale, path = '', title, description, keywords, 
     },
     openGraph: {
       type: 'website', url, siteName: SITE_NAME, title: ogTitle, description,
-      locale: locale === 'en' ? 'en_US' : 'ko_KR', alternateLocale: locale === 'en' ? ['ko_KR'] : ['en_US'],
+      locale: locale === 'en' ? 'en_US' : 'ko_KR', alternateLocale: locale === 'en' ? ['ko_KR'] : ['en_US'], images: [image],
     },
-    twitter: { card: 'summary_large_image', title: ogTitle, description },
+    twitter: { card: 'summary_large_image', title: ogTitle, description, images: [image.url] },
     robots: noIndex ? { index: false, follow: noIndex === 'follow' } : { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   };
 }
@@ -65,7 +71,7 @@ export function gameJsonLd({ locale, path, name, alternateName, description, gen
   players: { min: number; max: number }; show?: ShowId;
 }) {
   return {
-    '@type': 'VideoGame', name: gameName(name), alternateName, description, url: `${SITE_URL}/${locale}${path}`, inLanguage: locale,
+    '@type': 'VideoGame', name: gameName(name), alternateName, description, url: `${SITE_URL}/${locale}${path}`, inLanguage: locale, image: thumbImages(locale, path),
     genre, gamePlatform: ['Web browser', 'PC', 'Mobile'], applicationCategory: 'GameApplication', operatingSystem: 'Any',
     playMode: players.max > 1 ? ['SinglePlayer', 'MultiPlayer'] : ['SinglePlayer'],
     numberOfPlayers: { '@type': 'QuantitativeValue', minValue: players.min, maxValue: players.max },

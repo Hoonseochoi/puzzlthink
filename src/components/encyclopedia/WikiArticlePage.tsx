@@ -14,7 +14,7 @@ import { WIKI_BASE, articleBySlug, categoryOf, wikiLocale, wikiPath } from '@/co
 import type { WikiArticle } from '@/content/encyclopedia/types';
 import { GAMES } from '@/lib/gameCatalog';
 import { isHiddenInPlayApp } from '@/lib/playApp';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
 const UI = {
   ko: {
@@ -52,7 +52,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: cat.accent }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           isPartOf: { '@type': 'CollectionPage', name: ui.hub, url: `${SITE_URL}/${locale}${WIKI_BASE}` },
           ...(article.sources.some((s) => s.url) ? { citation: article.sources.filter((s) => s.url).map((s) => s.url) } : {}),

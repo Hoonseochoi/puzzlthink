@@ -6,7 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
 import { Link } from '@/i18n/routing';
 import { CERT_GAMES } from '@/lib/hardClear';
-import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from '@/lib/seo';
 import type { GameId } from '@/lib/stats';
 
 type Puzzle = { id: GameId; common: string; desc: string; href: string; guide: string; rank: string; art?: ReactNode };
@@ -48,7 +48,7 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-10 text-[#17201e] sm:px-5 sm:pt-14">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: t('metaTitle'), description: t('metaDescription'), url: `${SITE_URL}/${locale}/logic-puzzles`, inLanguage: locale,
+        { '@type': 'CollectionPage', name: t('metaTitle'), description: t('metaDescription'), url: `${SITE_URL}/${locale}/logic-puzzles`, image: thumbImages(locale, '/logic-puzzles'), inLanguage: locale,
           mainEntity: { '@type': 'ItemList', itemListElement: PUZZLES.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}/${locale}${p.href}`, name: tc(p.common) })) } },
         faqJsonLd(faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: t('title'), path: '/logic-puzzles' }]),

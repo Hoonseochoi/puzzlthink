@@ -14,7 +14,7 @@ import { FAMILIES, SUDOKU_LAB_PATH, labLocale, labVariants, variantPath } from '
 import { EXAMPLES } from '@/content/sudoku-lab/data/puzzles';
 import { STATS } from '@/content/sudoku-lab/data/stats';
 import type { LabVariant } from '@/content/sudoku-lab/types';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const fmt = (n: number) => n.toLocaleString('en-US');
 
@@ -120,7 +120,7 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: LAB_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${SUDOKU_LAB_PATH}`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${SUDOKU_LAB_PATH}`, image: thumbImages(locale, SUDOKU_LAB_PATH),
           mainEntity: { '@type': 'ItemList', itemListElement: variants.map((v, i) => ({ '@type': 'ListItem', position: i + 1, name: v[loc].title, url: `${SITE_URL}/${locale}${variantPath(v.slug)}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: SUDOKU_LAB_PATH }]),
       ] }} />

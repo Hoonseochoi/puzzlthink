@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, thumbImages } from '@/lib/seo';
 import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
@@ -36,6 +36,7 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
         '@type': 'ItemList',
         name: t('title'),
         url: `${BASE_URL}/${locale}/games`,
+        image: thumbImages(locale, '/games'),
         itemListElement: GAMES.map((game, index) => ({ '@type': 'ListItem', position: index + 1, name: tc(game.id), url: `${BASE_URL}/${locale}${game.href}` })),
       }} />
       <div className="mx-auto max-w-5xl">

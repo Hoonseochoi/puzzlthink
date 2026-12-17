@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -18,17 +18,17 @@ const tile = (black: boolean, label: string) => (
     border: black ? '3px solid #55555e' : '3px solid #ffffff' }}>{label}</div>
 );
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '8?'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '8?'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#e9c46a" glow="rgba(233,196,106,0.22)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#e9c46a" glow="rgba(233,196,106,0.22)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
         <div style={{ display: 'flex', gap: 22 }}>{tile(true, '8')}{tile(false, '?')}</div>
         <div style={{ display: 'flex', gap: 22 }}>{tile(false, '?')}{tile(true, '0')}</div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

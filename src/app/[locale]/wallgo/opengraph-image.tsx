@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OG_SIZE, WallGoBoardArt, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg } from '@/lib/og';
+import { OG_SIZE, WallGoBoardArt, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -12,12 +12,12 @@ const COPY = {
   en: { kicker: "The Devil's Plan 3", hot: 'Trending', title: 'Wallgo', sub: 'Move 2, build a wall, own the most ground', modes: ['Free · play now', 'vs AI · 3P or 1:1', 'Play a friend by link'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(trendText(c) + '0123');
+  const fonts = await fontsFor(overText(over) + trendText(c) + '0123');
   return new ImageResponse(
-    <TrendOgCard {...c} accent="#e0283a" glow="rgba(224,40,58,0.38)" art={<WallGoBoardArt size={430} />} />,
-    { ...size, fonts },
+    <TrendOgCard ratio={ratio} over={over} {...c} accent="#e0283a" glow="rgba(224,40,58,0.38)" art={<WallGoBoardArt size={430} />} />,
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

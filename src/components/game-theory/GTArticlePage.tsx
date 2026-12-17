@@ -11,7 +11,7 @@ import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
 import { isHiddenInPlayApp } from '@/lib/playApp';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import { CATEGORIES, GT_PATH, articleBySlug, articlePath, gtLocale } from '@/content/game-theory';
 import type { GTArticle } from '@/content/game-theory/types';
 import { GTSectionView, richText } from './GTBlocks';
@@ -39,7 +39,7 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: GT_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: { '@type': 'Thing', name: loc === 'ko' ? '게임 이론' : 'Game theory' }, articleSection: category[loc].title,
         },

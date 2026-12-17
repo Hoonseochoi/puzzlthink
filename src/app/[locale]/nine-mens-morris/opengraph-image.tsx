@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -17,11 +17,11 @@ const PTS = [[0, 0], [3, 0], [6, 0], [1, 1], [3, 1], [5, 1], [2, 2], [3, 2], [4,
 const PIECES: Record<number, 0 | 1> = { 0: 0, 1: 0, 2: 0, 4: 1, 10: 1, 13: 0, 16: 1, 19: 1, 23: 0 };
 const at = (n: number) => 30 + n * 53;
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, ''));
+  const fonts = await fontsFor(overText(over) + ogText(c, ''));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#3ec9d6" glow="rgba(62,201,214,0.25)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#3ec9d6" glow="rgba(62,201,214,0.25)" art={
       <div style={{ display: 'flex', position: 'relative', width: 380, height: 380, borderRadius: 18, background: '#2fa7b5', border: '3px solid rgba(255,255,255,0.25)' }}>
         {[[0, 6], [1, 5], [2, 4]].map(([a, b]) => <div key={a} style={{ display: 'flex', position: 'absolute', left: at(a), top: at(a), width: at(b) - at(a), height: at(b) - at(a), border: '5px solid #dff4f6' }} />)}
         <div style={{ display: 'flex', position: 'absolute', left: at(3) - 2, top: at(0), width: 5, height: at(2) - at(0), background: '#dff4f6' }} />
@@ -35,7 +35,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         <div style={{ display: 'flex', position: 'absolute', left: at(0), top: at(0) - 3, width: at(6) - at(0), height: 6, background: '#ffd84a', borderRadius: 3 }} />
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

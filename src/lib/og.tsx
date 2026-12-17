@@ -1,3 +1,4 @@
+import { ImageResponse } from 'next/og';
 import { CUTE_DIGITS, DIGIT_PEN, bulbIndex, starPath } from './slitherGlyphs';
 
 // Shared pieces for generated link-preview (Open Graph) images.
@@ -66,6 +67,9 @@ export function dataKey(name: string, ...parts: unknown[]) {
   return `${name}-${(h1 >>> 0).toString(36)}${(h2 >>> 0).toString(36)}-${OG_BUILD}`;
 }
 
+/** A cache key for a picture that changes only with the code: the same key until the next deploy. */
+export const ogBuildKey = (name: string) => `${name}-${OG_BUILD}`;
+
 /**
  * A page's opengraph-image through the edge cache: `export const dynamic = 'force-static'` is not honoured on
  * Cloudflare (every request drew the picture again, 1-5 s of CPU each), so each route goes through this.
@@ -121,60 +125,197 @@ export function SudokuMini({ size = 260 }: { size?: number }) {
   );
 }
 
-// ---------- shared game card (newer games) ----------
+// ---------- the one card layout: every page's preview (og 1200×630) and its JSON-LD 1:1 · 4:3 · 16:9 images ----------
 
 /**
- * Standard link-preview card: show tag, big title, one line, mode chips on the left; the game's own
- * mini drawing on the right. `accent` tints the glow and the highlighted chip.
+ * Sizes of the pictures a page offers. `og` is the link preview (KakaoTalk, Threads, Facebook); the other three go in
+ * the JSON-LD `image` list, the ratios Google asks for (search thumbnails, Discover, image search).
  */
-export function GameOgCard({ kicker, title, sub, modes, accent, glow, art }: {
-  kicker: string; title: string; sub: string; modes: string[]; accent: string; glow: string; art: React.ReactNode;
-}) {
+export type ThumbRatio = 'og' | '1x1' | '4x3' | '16x9';
+export const THUMB_RATIOS: readonly ThumbRatio[] = ['og', '1x1', '4x3', '16x9'];
+export const THUMB_SIZE: Record<ThumbRatio, { width: number; height: number }> = {
+  og: OG_SIZE, '1x1': { width: 1200, height: 1200 }, '4x3': { width: 1200, height: 900 }, '16x9': { width: 1200, height: 675 },
+};
+
+/** What a guide, article or show page writes on a game's card in place of the game's own words. */
+export type CardOver = { kicker?: string; title?: string; sub?: string; modes?: string[]; badge?: string; hot?: string | null };
+/** The text an override adds to a card, for loading those glyphs too. */
+export const overText = (o?: CardOver) => (o ? [o.kicker, o.title, o.sub, o.badge, o.hot ?? '', ...(o.modes ?? [])].filter(Boolean).join('') : '');
+
+/** Mixes two #rrggbb colours: t = 0 gives `a`, t = 1 gives `b`. */
+export function mixHex(a: string, b: string, t: number) {
+  const pa = /^#[0-9a-f]{6}$/i.test(a) ? a : '#808080', pb = /^#[0-9a-f]{6}$/i.test(b) ? b : '#808080';
+  const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return `#${[0, 1, 2].map((i) => Math.round(ch(pa, i) * (1 - t) + ch(pb, i) * t).toString(16).padStart(2, '0')).join('')}`;
+}
+/** Dark ink on a light colour, white on a dark one. */
+const inkOn = (hex: string) => {
+  const v = (i: number) => parseInt(mixHex(hex, hex, 0).slice(1 + i * 2, 3 + i * 2), 16) / 255;
+  return 0.299 * v(0) + 0.587 * v(1) + 0.114 * v(2) > 0.62 ? '#14161c' : '#ffffff';
+};
+
+/** Rough width of a string in Hangul-syllable units (Latin letters are about half as wide). */
+function textUnits(s: string) {
+  let u = 0;
+  for (const ch of s) u += /[ᄀ-ᇿ㄰-㆏가-힯㐀-鿿]/.test(ch) ? 1 : ch === ' ' ? 0.3 : /[A-Z0-9?!%&]/.test(ch) ? 0.66 : /[il.,'·:;|]/.test(ch) ? 0.3 : 0.56;
+  return u;
+}
+/** Lines `text` takes at `size` px in a `width` px box, wrapping at spaces only (keep-all); Infinity if a word is too wide. */
+function lineCount(text: string, width: number, size: number) {
+  const cap = width / size;
+  let lines = 1, used = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const w = textUnits(word);
+    if (used === 0) used = w;
+    else if (used + 0.3 + w <= cap) used += 0.3 + w;
+    else { lines += 1; used = w; }
+    if (w > cap) return Infinity; // keep-all never breaks inside a word
+  }
+  return lines;
+}
+/** The biggest font size from `max` down to `min` at which `text` fits `width` in at most `lines` lines. */
+export function fitFont(text: string, width: number, max: number, min: number, lines: number) {
+  for (let f = max; f > min; f -= 2) if (lineCount(text, width * 0.94, f) <= lines) return f;
+  return min;
+}
+
+/** The PUZZLTHINK mark: the site's red stone with two eyes (the app icon), and the wordmark. */
+export function PtMark({ size = 30, color = '#f2f4f8' }: { size?: number; color?: string }) {
   return (
-    <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', background: '#0b0c10', backgroundImage: `radial-gradient(ellipse 65% 60% at 80% 40%, ${glow}, rgba(11,12,16,0) 70%)`, fontFamily: 'Noto Sans KR', color: '#eef0f3', padding: '56px 64px', gap: 40 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <div style={{ display: 'flex', alignSelf: 'flex-start', padding: '8px 16px', borderRadius: 999, border: '2px solid rgba(255,45,85,0.7)', background: '#0b0a10', fontSize: 22, fontWeight: 900, color: '#ff5c7a', letterSpacing: 2 }}>{kicker}</div>
-        <div style={{ display: 'flex', fontSize: 104, fontWeight: 900, letterSpacing: -4, marginTop: 16, lineHeight: 1.05 }}>{title}</div>
-        <div style={{ display: 'flex', fontSize: 27, fontWeight: 400, marginTop: 10, color: 'rgba(238,240,243,0.72)' }}>{sub}</div>
-        <div style={{ display: 'flex', gap: 12, marginTop: 30 }}>
-          {modes.map((m, i) => <div key={m} style={{ display: 'flex', padding: '10px 18px', borderRadius: 12, fontSize: 22, fontWeight: 900, background: i === 0 ? accent : 'rgba(255,255,255,0.08)', color: i === 0 ? '#111318' : '#eef0f3' }}>{m}</div>)}
-        </div>
-        <div style={{ display: 'flex', fontSize: 22, color: 'rgba(238,240,243,0.45)', marginTop: 34 }}>PUZZLTHINK · puzzlthink.com</div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: size * 0.34 }}>
+      <div style={{ display: 'flex', position: 'relative', width: size, height: size, borderRadius: 999, background: 'linear-gradient(160deg, #ff4b55, #d61f2e)', boxShadow: '0 2px 6px rgba(0,0,0,0.35)' }}>
+        <div style={{ position: 'absolute', left: size * 0.41, top: size * 0.3, width: size * 0.14, height: size * 0.28, borderRadius: 99, background: '#fff', transform: 'rotate(-28deg)' }} />
+        <div style={{ position: 'absolute', left: size * 0.66, top: size * 0.27, width: size * 0.14, height: size * 0.28, borderRadius: 99, background: '#fff', transform: 'rotate(-28deg)' }} />
       </div>
-      <div style={{ display: 'flex' }}>{art}</div>
+      <div style={{ display: 'flex', fontSize: size * 0.78, fontWeight: 900, letterSpacing: -0.5, color }}>PUZZLTHINK</div>
     </div>
   );
+}
+
+export type CardProps = {
+  kicker: string; title: string; sub: string; modes: string[]; accent: string; glow: string; art: React.ReactNode;
+  /** Yellow "요즘 인기" chip next to the kicker. */
+  hot?: string | null;
+  /** A short word on the art's corner ("공략", "게임 이론"), so a guide or an article reads as one even as a tiny thumbnail. */
+  badge?: string;
+  /** The art's natural box in px (its larger side); the card scales it to the stage. */
+  artBox?: number;
+  ratio?: ThumbRatio;
+  over?: CardOver;
+};
+
+/** A short word on the art's corner, white pill. */
+function CardBadge({ text, size }: { text?: string; size: number }) {
+  if (!text) return null;
+  return <div style={{ display: 'flex', position: 'absolute', left: size * 0.5, top: size * 0.5, padding: `${size * 0.16}px ${size * 0.42}px`, borderRadius: 999, background: '#ffffff', color: '#14161c', fontSize: size, fontWeight: 900, letterSpacing: -1, boxShadow: '0 6px 18px rgba(0,0,0,0.35)' }}>{text}</div>;
+}
+
+/** The art scaled from its natural box to `box` px, centred in its parent. */
+function CardArt({ art, box, artBox }: { art: React.ReactNode; box: number; artBox: number }) {
+  return (
+    <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', transform: `scale(${(box / artBox).toFixed(3)})` }}>{art}</div>
+    </div>
+  );
+}
+
+/**
+ * The card every preview uses. The game's own drawing sits big on a stage in the game's colour, centred, so a
+ * square centre crop (Google's mobile thumbnail, about 100 px) is the drawing itself. On the wide sizes the title
+ * and the kicker stand on the left, the hook and the mode chips on the right; on the square and 4:3 sizes the
+ * stage fills the picture and the title runs along the bottom.
+ */
+export function ThumbCard(props: CardProps) {
+  const { kicker, title, sub, modes, accent, glow, art, hot, badge, artBox = 420, ratio = 'og' } = { ...props, ...props.over } as CardProps;
+  const { width: W, height: H } = THUMB_SIZE[ratio];
+  const stage = `radial-gradient(circle at 50% 32%, ${mixHex(accent, '#ffffff', 0.1)}, ${mixHex(accent, '#0b0c10', 0.3)} 52%, ${mixHex(accent, '#0b0c10', 0.72)} 100%)`;
+  const chipInk = inkOn(accent);
+  if (ratio === '1x1' || ratio === '4x3') {
+    const sq = ratio === '1x1';
+    const band = sq ? 250 : 210, one = fitFont(title, W - 120, sq ? 132 : 112, 60, 1);
+    const tSize = one > 60 ? one : fitFont(title, W - 120, 72, 48, 2); // a long title takes two smaller lines
+    return (
+      <div style={{ display: 'flex', position: 'relative', width: W, height: H, background: stage, fontFamily: 'Noto Sans KR', color: '#f4f6fa', overflow: 'hidden' }}>
+        <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: W, height: H - band + 30 }}>
+          <CardArt art={art} artBox={artBox} box={sq ? 760 : 580} />
+          <CardBadge text={badge} size={sq ? 56 : 46} />
+        </div>
+        <div style={{ display: 'flex', position: 'absolute', left: 0, bottom: 0, width: W, height: band + 90, backgroundImage: 'linear-gradient(to bottom, rgba(8,9,13,0), rgba(8,9,13,0.82) 45%, rgba(8,9,13,0.92))' }} />
+        <div style={{ display: 'flex', flexDirection: 'column', position: 'absolute', left: 60, right: 60, bottom: sq ? 52 : 40 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ display: 'flex', padding: '6px 16px', borderRadius: 999, background: accent, color: chipInk, fontSize: sq ? 30 : 26, fontWeight: 900 }}>{kicker}</div>
+            {hot ? <div style={{ display: 'flex', padding: '6px 14px', borderRadius: 999, background: '#ffcc33', color: '#241a00', fontSize: sq ? 30 : 26, fontWeight: 900 }}>{hot}</div> : null}
+          </div>
+          <div style={{ display: 'block', fontSize: tSize, fontWeight: 900, letterSpacing: -3, lineHeight: 1.1, marginTop: 10, wordBreak: 'keep-all', lineClamp: 2, maxHeight: tSize * 1.1 * 2, overflow: 'hidden' }}>{title}</div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
+            <div style={{ display: 'block', width: W - 420, fontSize: fitFont(sub, W - 420, 34, 24, 1), fontWeight: 400, color: 'rgba(244,246,250,0.82)', wordBreak: 'keep-all', lineClamp: 1, maxHeight: 48, overflow: 'hidden' }}>{sub}</div>
+            <PtMark size={sq ? 34 : 30} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const S = ratio === '16x9' ? 600 : 560;
+  const sx = (W - S) / 2, sy = (H - S) / 2;
+  const col = sx - 40 - 24;
+  const tLines = title.length > 16 ? 4 : title.length > 8 ? 3 : 2, tSize = fitFont(title, col, 92, 38, tLines);
+  const subSize = fitFont(sub, col, 34, 22, 5);
+  return (
+    <div style={{ display: 'flex', position: 'relative', width: W, height: H, background: '#0b0c10', backgroundImage: `radial-gradient(ellipse 48% 70% at 50% 50%, ${glow}, rgba(11,12,16,0) 72%)`, fontFamily: 'Noto Sans KR', color: '#f2f4f8', overflow: 'hidden' }}>
+      <div style={{ display: 'flex', position: 'absolute', left: sx, top: sy, width: S, height: S, borderRadius: 44, background: stage, border: `3px solid ${mixHex(accent, '#ffffff', 0.35)}`, boxShadow: `0 24px 60px rgba(0,0,0,0.55), 0 0 80px ${glow}`, overflow: 'hidden' }}>
+        <CardArt art={art} artBox={artBox} box={S * 0.84} />
+        <CardBadge text={badge} size={40} />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'absolute', left: 40, top: 36, width: col, height: H - 72 }}>
+        <PtMark size={28} />
+        <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div style={{ display: 'flex', padding: '5px 12px', borderRadius: 10, border: `2px solid ${accent}`, color: accent, fontSize: 19, fontWeight: 900, lineHeight: 1.25, wordBreak: 'keep-all' }}>{kicker}</div>
+            {hot ? <div style={{ display: 'flex', padding: '5px 12px', borderRadius: 10, background: '#ffcc33', color: '#241a00', fontSize: 19, fontWeight: 900 }}>{hot}</div> : null}
+          </div>
+          <div style={{ display: 'block', fontSize: tSize, fontWeight: 900, letterSpacing: tSize > 60 ? -3 : -1.5, lineHeight: 1.08, marginTop: 14, wordBreak: 'keep-all', lineClamp: tLines, maxHeight: tSize * 1.08 * tLines, overflow: 'hidden' }}>{title}</div>
+        </div>
+        <div style={{ display: 'flex', fontSize: 18, color: 'rgba(242,244,248,0.42)' }}>puzzlthink.com</div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'absolute', right: 40, top: 36, width: col, height: H - 72 }}>
+        <div style={{ display: 'block', fontSize: subSize, fontWeight: 900, lineHeight: 1.3, letterSpacing: -0.5, color: 'rgba(242,244,248,0.92)', wordBreak: 'keep-all', lineClamp: 6, maxHeight: subSize * 1.3 * 6, overflow: 'hidden' }}>{sub}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, marginTop: 26 }}>
+          {modes.slice(0, 3).map((m, i) => <div key={m} style={{ display: 'flex', padding: '8px 16px', borderRadius: 12, fontSize: 21, fontWeight: 900, background: i === 0 ? accent : 'rgba(255,255,255,0.09)', color: i === 0 ? chipInk : '#e6e9ef', border: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.14)' }}>{m}</div>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A game's card (most games): see ThumbCard. */
+export function GameOgCard(props: Omit<CardProps, 'hot'>) {
+  return <ThumbCard {...props} />;
 }
 
 /** Text that a card draws, for loading just those glyphs. */
 export const ogText = (c: { kicker: string; title: string; sub: string; modes: string[] }, extra = '') => `PUZZLTHINK puzzlthink.com${c.kicker}${c.title}${c.sub}${c.modes.join('')}${extra}`;
 
-// ---------- trending cards (벽바둑 · 벽바둑 II · 슬리더링크) ----------
+type OgCopy = { kicker: string; title: string; sub: string; modes: string[] };
+type OgParams = { params: Promise<{ locale: string }> };
 
 /**
- * Link-preview card for the games people are coming for right now: show tag + "요즘 인기" badge, big title,
- * one short hook line, and a bright "무료 · 바로 플레이" chip first so it reads as playable at a glance.
+ * A game card's `render` from its copy and its art: what each opengraph-image file exports, so the page preview,
+ * the JSON-LD sizes and the guide/article cards (`over`) are all drawn from it.
  */
-export function TrendOgCard({ kicker, hot, title, sub, modes, accent, glow, art }: {
-  kicker: string; hot: string; title: string; sub: string; modes: string[]; accent: string; glow: string; art: React.ReactNode;
-}) {
-  return (
-    <div style={{ display: 'flex', width: '100%', height: '100%', alignItems: 'center', background: '#0a0b0f', backgroundImage: `radial-gradient(ellipse 60% 75% at 82% 50%, ${glow}, rgba(10,11,15,0) 72%), radial-gradient(ellipse 50% 40% at 10% 0%, rgba(255,255,255,0.06), rgba(10,11,15,0) 70%)`, fontFamily: 'Noto Sans KR', color: '#f2f4f8', padding: '48px 56px 48px 64px', gap: 36 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-        <div style={{ display: 'flex', gap: 10 }}>
-          <div style={{ display: 'flex', padding: '8px 16px', borderRadius: 999, border: '2px solid rgba(255,77,94,0.75)', fontSize: 22, fontWeight: 900, color: '#ff6b7a' }}>{kicker}</div>
-          <div style={{ display: 'flex', padding: '8px 14px', borderRadius: 999, background: '#ffcc33', fontSize: 22, fontWeight: 900, color: '#241a00' }}>{hot}</div>
-        </div>
-        <div style={{ display: 'flex', fontSize: 112, fontWeight: 900, letterSpacing: -4, marginTop: 14, lineHeight: 1.08 }}>{title}</div>
-        <div style={{ display: 'flex', fontSize: 32, fontWeight: 900, marginTop: 6, color: 'rgba(242,244,248,0.86)', letterSpacing: -0.5 }}>{sub}</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 30 }}>
-          {modes.map((m, i) => <div key={m} style={{ display: 'flex', padding: '10px 18px', borderRadius: 12, fontSize: 22, fontWeight: 900, background: i === 0 ? accent : 'rgba(255,255,255,0.09)', color: i === 0 ? '#ffffff' : '#e6e9ef', border: i === 0 ? 'none' : '1px solid rgba(255,255,255,0.14)' }}>{m}</div>)}
-        </div>
-        <div style={{ display: 'flex', fontSize: 22, fontWeight: 400, color: 'rgba(242,244,248,0.45)', marginTop: 30 }}>PUZZLTHINK · puzzlthink.com</div>
-      </div>
-      <div style={{ display: 'flex' }}>{art}</div>
-    </div>
-  );
+export function cardRender(copy: { ko: OgCopy; en: OgCopy }, look: { accent: string; glow: string; art: () => React.ReactNode; artBox?: number; glyphs?: string }) {
+  return async function render({ params }: OgParams, ratio: ThumbRatio = 'og', over?: CardOver) {
+    const c = copy[ogLocale((await params).locale)];
+    const fonts = await fontsFor(overText(over) + ogText(c, look.glyphs ?? '0123456789'));
+    return new ImageResponse(<ThumbCard ratio={ratio} over={over} {...c} accent={look.accent} glow={look.glow} artBox={look.artBox} art={look.art()} />, { ...THUMB_SIZE[ratio], fonts });
+  };
+}
+
+// ---------- trending cards (벽바둑 · 벽바둑 II · 슬리더링크) ----------
+
+/** The card of a game people are coming for right now: ThumbCard with the yellow "요즘 인기" chip. */
+export function TrendOgCard(props: CardProps & { hot: string }) {
+  return <ThumbCard {...props} />;
 }
 
 /**

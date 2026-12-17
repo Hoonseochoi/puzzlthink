@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OG_SIZE, SlitherXmasBoardArt, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg } from '@/lib/og';
+import { OG_SIZE, SlitherXmasBoardArt, TrendOgCard, fontsFor, ogLocale, trendText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -12,12 +12,12 @@ const COPY = {
   en: { kicker: 'From the show', hot: 'Christmas edition', title: 'Slitherlink', sub: 'Join the dots into one loop the numbers allow', modes: ['Free · a new board every time', 'Ranking · take boards', 'Race 2–4 friends'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(trendText(c) + '0123');
+  const fonts = await fontsFor(overText(over) + trendText(c) + '0123');
   return new ImageResponse(
-    <TrendOgCard {...c} accent="#e23c52" glow="rgba(255,194,61,0.30)" art={<SlitherXmasBoardArt size={430} />} />,
-    { ...size, fonts },
+    <TrendOgCard ratio={ratio} over={over} {...c} accent="#e23c52" glow="rgba(255,194,61,0.30)" art={<SlitherXmasBoardArt size={430} />} />,
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

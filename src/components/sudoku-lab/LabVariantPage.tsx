@@ -8,7 +8,7 @@ import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GTSectionView, richText } from '@/components/game-theory/GTBlocks';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import { FAMILIES, SUDOKU_LAB_PATH, labLocale, variantBySlug, variantPath } from '@/content/sudoku-lab';
 import { EXAMPLES } from '@/content/sudoku-lab/data/puzzles';
 import type { LabVariant } from '@/content/sudoku-lab/types';
@@ -71,7 +71,7 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: LAB_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: variant.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: { '@type': 'Thing', name: c.name }, articleSection: ui.hub,
         },

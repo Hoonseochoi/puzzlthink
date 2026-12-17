@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { faceParts } from '@/lib/blockFaces';
 import { GLASS, viewsOf } from '@/lib/blockstack';
 import { cubeColor, isoSvgString } from '@/lib/blockstackIso';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -26,9 +26,9 @@ const BUILD = (() => {
   return b;
 })();
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '✓'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '✓'));
   const svg = isoSvgString(N, H, BUILD, 38, 30, 360, (v) => faceParts(v, 'happy'));
   const views = viewsOf(N, H, BUILD);
   const mini = (cells: number[], h: number, top: boolean) => (
@@ -44,7 +44,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
     </div>
   );
   return new ImageResponse(
-    <GameOgCard kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#a48bff" glow="rgba(139,108,255,0.45)" art={
+    <GameOgCard ratio={ratio} over={over} kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#a48bff" glow="rgba(139,108,255,0.45)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
         <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`} width={360} height={300} alt="" style={{ objectFit: 'contain' }} />
         <div style={{ display: 'flex', gap: 12 }}>
@@ -57,7 +57,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         </div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

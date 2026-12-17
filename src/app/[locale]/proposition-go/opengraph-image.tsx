@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -20,12 +20,12 @@ const stone = (k: number, x: number, y: number, s = 62) => (
   </div>
 );
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, c.cards.join('') + '✓✗'));
+  const fonts = await fontsFor(overText(over) + ogText(c, c.cards.join('') + '✓✗'));
   const P = 330, G = (P - 60) / 3;
   return new ImageResponse(
-    <GameOgCard kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#b49cff" glow="rgba(155,123,255,0.42)" art={
+    <GameOgCard ratio={ratio} over={over} kicker={c.kicker} title={c.title} sub={c.sub} modes={c.modes} accent="#b49cff" glow="rgba(155,123,255,0.42)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
         <div style={{ display: 'flex', position: 'relative', width: P, height: P, borderRadius: 26, background: 'radial-gradient(circle at 30% 0%, #1d1638 0%, #0d0a1c 55%, #06050b 100%)', border: '2px solid rgba(155,123,255,0.55)', boxShadow: '0 0 40px rgba(139,92,255,0.45)' }}>
           {[0, 1, 2, 3].map((i) => <div key={`h${i}`} style={{ display: 'flex', position: 'absolute', left: 30, top: 30 + i * G - 1.5, width: P - 60, height: 3, background: '#d9ccff', boxShadow: '0 0 10px 2px rgba(139,92,255,0.8)' }} />)}
@@ -43,7 +43,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         </div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

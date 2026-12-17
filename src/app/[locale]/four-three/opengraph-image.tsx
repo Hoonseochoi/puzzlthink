@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -16,11 +16,11 @@ const COLORS = ['#ff4d5e', '#ffc93c', '#3ddc84', '#3f8cff'];
 // Top piece of each cell (−1 empty), with a red line on the diagonal.
 const TOPS = [0, -1, 3, 1, 2, 0, -1, 3, -1, 1, 0, -1, 3, -1, 2, 1];
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, ''));
+  const fonts = await fontsFor(overText(over) + ogText(c, ''));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#ffb52e" glow="rgba(255,181,46,0.25)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#ffb52e" glow="rgba(255,181,46,0.25)" art={
       <div style={{ display: 'flex', flexWrap: 'wrap', width: 380, height: 380, padding: 10, gap: 8, borderRadius: 18, background: '#3b2a0a' }}>
         {TOPS.map((p, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 84, height: 84, borderRadius: 8, background: '#6b5320' }}>
@@ -29,7 +29,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         ))}
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

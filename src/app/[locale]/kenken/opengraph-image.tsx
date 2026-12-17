@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { cageIndex, cageLabel, generate } from '@/lib/kenken';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -13,16 +13,16 @@ const COPY = {
   en: { kicker: 'KENKEN', title: 'KenKen', sub: 'Once per line, every cage makes its target', modes: ['New maps', 'Steal maps', 'Friends 2–4'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   // The home card's board (4×4, fixed seed), solved: cage walls, targets in the corners, a number stone in every cell.
   const n = 4, { cages, answer } = generate(n, 20271221);
   const of = cageIndex({ size: n, cages });
   const labels = new Map(cages.map((cage) => [cage.cells[0], cageLabel(cage)]));
-  const fonts = await fontsFor(ogText(c, answer.join('') + [...labels.values()].join('')));
+  const fonts = await fontsFor(overText(over) + ogText(c, answer.join('') + [...labels.values()].join('')));
   const cell = 92, wall = '#d9cd62', thin = 'rgba(255,255,255,0.08)';
   return new ImageResponse(
-    <GameOgCard {...c} accent="#f2e14a" glow="rgba(242,225,74,0.24)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#f2e14a" glow="rgba(242,225,74,0.24)" art={
       <div style={{ display: 'flex', flexDirection: 'column', padding: 10, borderRadius: 22, background: '#14130c', border: '4px solid #f2e14a' }}>
         {Array.from({ length: n }, (_, r) => (
           <div key={r} style={{ display: 'flex' }}>
@@ -45,7 +45,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         ))}
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 
