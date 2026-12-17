@@ -16,6 +16,7 @@ import { reportGame } from '@/lib/stats';
 import { PokerHistory, PokerStage, pokerView } from './IndianPokerParts';
 import { IndianPokerResultModal } from './IndianPokerResult';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const ACCENT = '#e6b94f';
 
@@ -73,6 +74,7 @@ export default function IndianPokerGame() {
             </div>}
           />
         </section>
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section className={PANEL}><p className={PANEL_TITLE}>{t('difficulty')}</p><div className="mt-3 grid grid-cols-3 gap-1.5">{(['easy', 'normal', 'hard'] as PokerDifficulty[]).map((level) => <button key={level} title={t(`levelTips.${level}`)} disabled={state.phase === 'reveal' || (state.phase === 'playing' && state.opened)} onClick={() => dispatch({ t: 'config', aiLevel: level })} className={`py-2.5 ${seg(state.aiLevel === level)} disabled:opacity-40`}>{t(`levels.${level}`)}<span className="mt-0.5 block text-[9px] opacity-55">~{POKER_AI_TARGET[level]}%</span></button>)}</div><p className="mt-2 text-[10px] leading-4 text-white/40">{t('targetNote')}</p><p className={`${PANEL_TITLE} mt-4`}>{t('personaTitle')}</p><div className="mt-2"><PersonaRoster en={en} note={t('personaNote')} /></div></section>
           <section className={PANEL}><p className="flex items-center gap-1.5 text-[10px] font-black tracking-[.16em] text-white/35"><Info size={12} />{t('tooltipsTitle')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(t.raw('tips') as string[]).map((tip) => <li key={tip} className="flex gap-2"><BrainCircuit size={12} className="mt-1 shrink-0 text-(--accent)" /><span>{tip}</span></li>)}</ul></section>

@@ -6,6 +6,7 @@ import { Check, Clock3, Flag, GraduationCap, Infinity as InfinityIcon, ListCheck
 import { useAuth } from '@/components/AuthProvider';
 import ShareButtons from '@/components/ShareButtons';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -353,6 +354,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
             </>
           )}
         </section>
+        {problem && !summary && <PlayAreaAd grid />}
 
         <aside className="flex flex-col gap-4">
           {mode !== 'tutorial' && (

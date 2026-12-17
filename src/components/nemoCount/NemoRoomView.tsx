@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { BellRing, Check, Clock3, Copy, Crown, Hand, Loader2, Lock, RotateCcw, Share2, Swords, ThumbsDown, ThumbsUp, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -221,6 +222,7 @@ export default function NemoRoomView({ code }: { code: string }) {
               </div>
             )}
           </section>
+          {problem && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>

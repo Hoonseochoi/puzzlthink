@@ -14,6 +14,7 @@ import { type PersonaId, drawPersonas, newPersonaSeed, personaMatch, personaName
 import { PersonaReveal, PersonaRoster, PersonaTag, usePersonaSay } from '@/components/ui/AiPersona';
 import { Hand, MemoPad, OpponentTrack, Replay, RoundLog, Scoreboard, Table } from './BWParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const ACCENT = '#e9c46a';
@@ -167,6 +168,7 @@ export default function BlackWhiteGame() {
             <div className="mt-2"><PersonaRoster en={en} note={t('personaNote')} /></div>
           </section>
           {!finished && <MemoPad resetKey={`ai-${gameNo}`} />}
+          <PlayAreaAd only="mobile" />
           {!finished && <RoundLog rounds={rounds} me={0} />}
           <section data-focus-hide className={PANEL}>
             <p className={PANEL_TITLE}>{t('quickRules')}</p>
@@ -176,6 +178,7 @@ export default function BlackWhiteGame() {
           </section>
         </aside>
       </main>
+      <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
     </div>
   );
 }

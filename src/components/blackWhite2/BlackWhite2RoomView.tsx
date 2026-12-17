@@ -19,6 +19,7 @@ import { type BW2Side, bw2NextLeader, bw2Other, bw2RoundsLeft, bw2ScoresOf, bw2S
 import { BW2_FLASH_MS, BW2_TURN_OPTIONS, type Bw2FirstChoice, seatToBid } from '@/lib/blackWhite2Room';
 import { BW2Card, BW2GaugePanel, type BW2LeadView, BW2Replay, BW2RoundLog, BW2Scoreboard, BW2Table, BidControl } from './BW2Parts';
 import { useChatStatus } from '@/hooks/useChatStatus';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const ACCENT = '#ef3340';
 
@@ -99,7 +100,7 @@ export default function BlackWhite2RoomView({ code }: { code: string }) {
       {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffc2b5] lg:px-6"><WifiOff size={14} />{notice}</div>}
       {!state ? (
         <main className="relative z-10 flex min-h-[60vh] items-center justify-center px-4">{!notice && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}{notice && <Link href="/black-white-2" className={`px-4 py-2.5 text-sm ${BTN_ACCENT}`}>{t('back')}</Link>}</main>
-      ) : (
+      ) : (<>
         <main className={MAIN}>
           <section className={STAGE}>
             <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2"><div className="min-w-0"><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : finished ? tb('resultKicker') : state.stage === 'overtime' ? tb('overtimeKicker') : `ROUND ${bw2StageRounds(rounds, 'main').length + 1}`}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>{playing && !flashing && <div className={timer(seconds <= 8 && myTurn)}><Clock3 size={14} />{`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`}</div>}</div>
@@ -131,7 +132,8 @@ export default function BlackWhite2RoomView({ code }: { code: string }) {
             {playing && mySeat !== null && <button onClick={() => { if (window.confirm(t('resignConfirm'))) dispatch({ t: 'resign' }); }} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
           </aside>
         </main>
-      )}
+        <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
+      </>)}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Crown, Hand, RotateCcw, Send } from 'lucide-react';
 import { BTN, BTN_ACCENT, HEADING, KICKER, PANEL, PANEL_TITLE, STAGE } from '@/components/ui/gameUi';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import HomeButton from '@/components/ui/HomeButton';
 import {
   type Color, type PbAction, type PbEvent, type PbState, ANSWER_MS, DOUBT_MS, PB_MAX_PUT, PUT_MS, PB_WIN, RESET_VOTES, ranking,
@@ -343,6 +344,7 @@ export function PiggyAside({ s, me, onAct }: { s: PbState | null; me: number | n
           <p className="mt-2 break-keep text-xs leading-5 text-white/55">{RESET_VOTES}명이 누르면 모든 저금통이 흑1·백1로 돌아가요. 누르지 않은 사람은 그 직전에 전체 맞히기에 도전할 수 있어요.</p>
           <button type="button" disabled={!s || me === null || voted || s.phase === 'finished' || s.phase === 'allIn'} onClick={() => onAct({ t: 'vote' })} className={`${BTN} mt-3 w-full py-2.5 disabled:opacity-40`}><RotateCcw size={13} />리셋 투표 ({votes}/{RESET_VOTES})</button>
         </section>
+        <PlayAreaAd only="mobile" />
         <section className={PANEL}>
           <p className={PANEL_TITLE}>규칙 요약</p>
           <ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">

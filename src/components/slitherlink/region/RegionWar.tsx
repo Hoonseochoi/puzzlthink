@@ -24,6 +24,7 @@ import RegionBoard from './RegionBoard';
 import RegionPlay from './RegionPlay';
 import FogRegionPlay from './FogRegionPlay';
 import { fogAway } from '@/lib/fogSlither';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const ACCENT = '#8f7cff';
 type MyRun = RegionRun & { elapsed: number; paused: boolean; moves: number };
@@ -411,6 +412,7 @@ export default function RegionWar() {
             </>
           )}
         </section>
+        {(fogRun || (run && board)) && <PlayAreaAd grid />}
 
         <aside className="flex flex-col gap-4" data-focus-hide={run ? '' : undefined}>
           {/* region standings */}

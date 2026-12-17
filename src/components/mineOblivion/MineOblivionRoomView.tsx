@@ -24,6 +24,7 @@ import MineOblivionResult, { useMoReport } from './MineOblivionResult';
 import MineOblivionReplay from './MineOblivionReplay';
 import { WalkerStone } from './MineStones';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** A 1:1 망각의 지뢰 room with a friend (or an open room). */
 export default function MineOblivionRoomView({ code }: { code: string }) {
@@ -87,6 +88,7 @@ export default function MineOblivionRoomView({ code }: { code: string }) {
               <button type="button" onClick={() => setReplaying(true)} className={`${BTN} py-3`}><History size={14} />{t.replay}</button>
             </div>
           )}
+          <PlayAreaAd className="mx-auto max-w-[920px]" />
         </main>
       )}
       {state && finished && <EndRevealBanner show={reveal.revealing} text={revealText(state, mySeat, t)} color={MO_ACCENT} onSkip={reveal.skip} />}

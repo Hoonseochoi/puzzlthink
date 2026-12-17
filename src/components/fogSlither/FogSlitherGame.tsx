@@ -22,6 +22,7 @@ import { FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const LOOK_KEY = 'puzzlthink_fog_look';
 const SAFE_KEY = 'puzzlthink_fog_safe_tap';
@@ -587,6 +588,7 @@ export default function FogSlitherGame() {
         </div>}
         {!over && view.mode === 'map' && <p className={`mt-1 text-[10.5px] font-bold ${muted}`}>{c.penalty} · {c.clockNote}</p>}
       </div>
+      <PlayAreaAd grid tone={night ? 'dark' : 'light'} />
       <aside className="space-y-4">
         {rankingPanel}
         {tips}

@@ -13,6 +13,7 @@ import { DIAMOND, PANEL, PANEL_TITLE, WELL } from '../ui/gameUi';
 import TurnDrawer from '../ui/TurnDrawer';
 import { RR_ROOT_STYLE } from './theme';
 import { useChatStatus } from '@/hooks/useChatStatus';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Pending = 'publicInspect' | 'privateInspect' | 'manipulate' | null;
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -228,6 +229,7 @@ export default function RussianRouletteTable({ room, mySeat, onAction, online }:
           <div className="flex items-center gap-2"><button onClick={cancelPending} className="rounded-md border border-white/15 bg-white/5 p-2 text-white/60 hover:bg-white/10"><X size={14} /></button></div>
         </div>}
       </section>
+      <PlayAreaAd className="xl:order-last xl:col-span-full" />
 
       <aside className="flex flex-col gap-3">
         <section className={PANEL}>

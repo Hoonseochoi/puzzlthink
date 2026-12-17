@@ -21,6 +21,7 @@ import { MORRIS_TURN_OPTIONS, colorOf, matchWinner, seatToMove } from '@/lib/mor
 import { HandRow, MORRIS_ACCENT, MORRIS_INK, MorrisBoard, MorrisStone, useMorrisPicker } from './MorrisParts';
 import { ScoreDots } from './MorrisGame';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -122,7 +123,7 @@ export default function MorrisRoomView({ code }: { code: string }) {
           {!notice && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}
           {notice && <Link href="/nine-mens-morris" className={`px-4 py-2.5 text-sm ${BTN_ACCENT}`}>{t('back')}</Link>}
         </main>
-      ) : (
+      ) : (<>
         <main className={MAIN}>
           <section className={STAGE}>
             <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2">
@@ -239,7 +240,8 @@ export default function MorrisRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-      )}
+        {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
+      </>)}
     </div>
     </PieceOwners.Provider>
   );

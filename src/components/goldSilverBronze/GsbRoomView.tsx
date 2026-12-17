@@ -5,6 +5,7 @@ import { useLocale } from 'next-intl';
 import { BookOpen, Check, Copy, Crown, Loader2, Scale, Share2, Trophy, UserRound, WifiOff } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import GameUpdates from '@/components/GameUpdates';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
@@ -87,6 +88,7 @@ export default function GsbRoomView({ code }: { code: string }) {
               <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} w-full py-3`}><Trophy size={14} />{t.showResult}</button>
             </div>
           )}
+          <PlayAreaAd className="mx-auto max-w-[560px]" />
         </main>
       )}
       {state && finished && <EndRevealBanner show={reveal.revealing} text={gsbRevealText(state, mySeat, t, locale === 'en')} color={GSB_ACCENT} onSkip={reveal.skip} />}

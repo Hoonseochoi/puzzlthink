@@ -19,6 +19,7 @@ import { type PersonaId, drawPersonas, newPersonaSeed, personaMatch, personaName
 import { PersonaReveal, PersonaRoster, PersonaTag, usePersonaSay } from '@/components/ui/AiPersona';
 import { BW2GaugePanel, type BW2LeadView, BW2Replay, BW2RoundLog, BW2Scoreboard, BW2Table, BidControl } from './BW2Parts';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const ACCENT = '#ef3340';
 const FLASH_MS = 1900;
@@ -166,6 +167,7 @@ export default function BlackWhite2Game() {
             </div>
           )}
         </section>
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={rounds.length > 0 && !finished ? '' : undefined} className={PANEL}><p className={PANEL_TITLE}>{t('difficulty')}</p><div className="mt-3 grid grid-cols-3 gap-1.5">{(['easy', 'normal', 'hard'] as BW2Difficulty[]).map((level) => <button key={level} type="button" disabled={(rounds.length > 0 || !!lead) && !finished} onClick={() => setDifficulty(level)} className={`py-2.5 ${seg(difficulty === level)} disabled:opacity-40`}>{t(`levels.${level}`)}</button>)}</div><p className="mt-2 break-keep text-[10px] leading-4 text-white/40">{t(`levelDesc.${difficulty}`)}</p><p className={`${PANEL_TITLE} mt-4`}>{t('personaTitle')}</p><div className="mt-2"><PersonaRoster en={en} note={t('personaNote')} /></div></section>
           {!finished && <section className={PANEL}><p className={PANEL_TITLE}>{t('firstPlayer')}</p><div className="mt-3 grid grid-cols-3 gap-1.5">{(['me', 'random', 'ai'] as FirstChoice[]).map((choice) => <button key={choice} type="button" disabled={rounds.length > 0 || !!lead} onClick={() => chooseFirst(choice)} className={`py-2.5 ${seg(firstChoice === choice)} disabled:opacity-40`}>{t(`firstChoice.${choice}`)}</button>)}</div><p className="mt-2 text-[10px] leading-4 text-white/40">{t('firstHint')}</p></section>}

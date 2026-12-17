@@ -20,6 +20,7 @@ import { BTN, BTN_ACCENT, CHIP, DIAMOND, HEADING, KICKER, MAIN, NOTE, PANEL, PAN
 import { GOLD, JANGGI_FOG, SIDE_COLORS, hanjaFont } from './theme';
 import { HELL_HINT, hellSeg } from './hellStyle';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const RECORD_KEY = 'puzzlthink_janggi_records';
@@ -226,6 +227,7 @@ export default function JanggiGame() {
           {!over && game.ply > 0 && <button onClick={() => setGame(finish(game, 1, 'resign'))} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
         </aside>
       </main>
+      <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
 
       <EndRevealBanner show={reveal.revealing && !replaying} text={janggiEndText(t, game, 0, names)} color={game.winner !== null ? SIDE_COLORS[game.winner] : undefined} onSkip={reveal.skip} />
       {over && reveal.showResult && !resultClosed && !replaying && (

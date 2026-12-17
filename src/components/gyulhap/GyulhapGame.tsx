@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3, Eye, Flag, Info, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -135,6 +136,7 @@ export default function GyulhapGame() {
             {finished && <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
           </div>
         </section>
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           {!finished && <GyulFound cards={cards} found={found} title={t('foundTitle')} empty={t('foundEmpty')} className="hidden lg:block" />}
           <section className={PANEL}><p className={PANEL_TITLE}>{t('session')}</p><div className="mt-3 grid grid-cols-3 gap-2 text-center"><div><p className="text-[10px] text-white/40">{t('score')}</p><b className="font-mono text-xl text-(--accent)">{score}</b></div><div><p className="text-[10px] text-white/40">{t('boards')}</p><b className="font-mono text-xl">{round}</b></div><div><p className="text-[10px] text-white/40">{t('foundLabel')}</p><b className="font-mono text-xl">{found.length}</b></div></div></section>

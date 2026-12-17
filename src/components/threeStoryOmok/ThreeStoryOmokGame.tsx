@@ -21,6 +21,7 @@ import { TSO_ACCENT, TSO_ROOT_STYLE, type TsoCopy, tsoCopy } from './copy';
 import TsoTable from './TsoTable';
 import TsoResult, { matchHeadline, useTsoReport } from './TsoResult';
 import { StoneIcon } from './TsoStones';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 function readLevel(): TsoLevel {
   if (typeof window === 'undefined') return 'normal';
@@ -73,6 +74,7 @@ export default function ThreeStoryOmokGame() {
             <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
           </div>
         )}
+        <PlayAreaAd />
       </main>
       {state && finished && <EndRevealBanner show={reveal.revealing} text={matchHeadline(state, 0, t)} color={TSO_ACCENT} onSkip={reveal.skip} />}
       {state && finished && reveal.showResult && closedKey !== resultKey && <TsoResult room={state} mySeat={0} t={t} onAgain={again} onClose={() => setClosedKey(resultKey)} />}

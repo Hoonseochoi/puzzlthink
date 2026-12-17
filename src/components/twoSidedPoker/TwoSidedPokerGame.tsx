@@ -14,6 +14,7 @@ import { TSP_ACCENT, TSP_GLOW_RGB, TSP_INK, tspCopy } from './copy';
 import { TspCountingPanel, TspHistoryPanel, TspRulesPanel, TspStage } from './TwoSidedPokerTable';
 import { TspReplay, TspResultModal } from './TwoSidedPokerResult';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** 양면포커 against the AI (seat 1), in this browser. */
 export default function TwoSidedPokerGame({ locale }: { locale: string }) {
@@ -104,6 +105,7 @@ export default function TwoSidedPokerGame({ locale }: { locale: string }) {
             ? <TspReplay t={t} rounds={state.rounds} names={[t.you, aiName]} onClose={() => { setReplaying(false); setClosedSid(state.sid); }} onShowResult={() => { setReplaying(false); setClosedSid(null); }} />
             : <><PersonaTag id={persona.id} en={en} say={say} className="mb-2 px-1" /><TspStage t={t} state={state} names={[t.you, aiName]} badges={[t.you, aiName]} canAct onAct={(action) => setState((s) => applyTspAction(s, 0, action))} waitText={t.status.aiThinking} footer={footer} /></>}
         </section>
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <TspCountingPanel t={t} state={state} />
           <section data-focus-hide={tspBegun ? '' : undefined} className={PANEL}>

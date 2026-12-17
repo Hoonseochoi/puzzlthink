@@ -18,6 +18,7 @@ import { type Side, colorOf, nextLeader, other, scoresOf } from '@/lib/blackWhit
 import { BW_FLASH_MS, BW_TURN_OPTIONS, seatToPlay } from '@/lib/blackWhiteRoom';
 import { BWTile, Hand, MemoPad, OpponentTrack, Replay, RoundLog, Scoreboard, Table } from './BWParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 const ACCENT = '#e9c46a';
@@ -114,7 +115,7 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
           {!notice && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}
           {notice && <Link href="/black-white" className={`px-4 py-2.5 text-sm ${BTN_ACCENT}`}>{t('back')}</Link>}
         </main>
-      ) : (
+      ) : (<>
         <main className={MAIN}>
           <section className={STAGE}>
             <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2">
@@ -232,7 +233,8 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-      )}
+        <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
+      </>)}
     </div>
   );
 }

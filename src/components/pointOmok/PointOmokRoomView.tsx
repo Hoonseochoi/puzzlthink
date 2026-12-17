@@ -21,6 +21,7 @@ import { REVEAL_MS } from '@/hooks/useEndReveal';
 import PoTable from './PoTable';
 import { PO_ACCENT, PO_INK, PoStone } from './PoParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const PATH = '/point-omok';
 
@@ -135,7 +136,7 @@ export default function PointOmokRoomView({ code }: { code: string }) {
             </section>
           </aside>
         </main>
-      ) : (
+      ) : (<>
         <PoTable
           state={state} mySeat={mySeat} dispatch={dispatch} names={[seatName(0), seatName(1)]}
           onResign={() => { if (window.confirm(tp('resignConfirm'))) dispatch({ t: 'resign' }); }}
@@ -152,7 +153,8 @@ export default function PointOmokRoomView({ code }: { code: string }) {
             </section>
           )}
         />
-      )}
+        <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
+      </>)}
     </div>
   );
 }

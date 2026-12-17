@@ -8,6 +8,7 @@ import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -244,6 +245,7 @@ export default function FlipOmokGame() {
           </div>}
         </section>
 
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={started && !over ? '' : undefined} className={PANEL}>
             <p className={PANEL_TITLE}>{t('mode')}</p>

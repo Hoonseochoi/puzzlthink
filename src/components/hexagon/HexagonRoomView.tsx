@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BellRing, Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
@@ -241,6 +242,7 @@ export default function HexagonRoomView({ code }: { code: string }) {
               </div>
             )}
           </section>
+          {phase !== 'lobby' && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>

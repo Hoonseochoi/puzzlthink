@@ -34,6 +34,7 @@ import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
 import { boardNow } from '@/lib/boardClock';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Step = { changes: [number, Mark][]; hint?: boolean; at?: [number, number]; t?: number };
@@ -680,6 +681,7 @@ export default function SlitherGame() {
             </>
           )}
         </section>
+        {puzzle && playing && <PlayAreaAd grid />}
 
         {/* Rankings, rivals and rules: off in 전체 모드 while a board is being solved. */}
         <aside className="flex flex-col gap-4" data-focus-hide={phase === 'play' ? '' : undefined}>

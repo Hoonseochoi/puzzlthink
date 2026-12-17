@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Check, Copy, Crown, Dices, Loader2, Lock, PenLine, Share2, Swords, Timer, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import ResultActions from '@/components/ResultActions';
@@ -274,6 +275,7 @@ export default function EquationSignalDuelView({ code, room }: { code: string; r
           {status !== 'online' && !notice && <p className="mt-4 flex items-center justify-center gap-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />{c.connecting}</p>}
         </section>
 
+        {phase !== 'lobby' && <PlayAreaAd grid />}
         <aside className="flex flex-col gap-4">
           {phase === 'solve' && inGame && (
             <section className={PANEL}>

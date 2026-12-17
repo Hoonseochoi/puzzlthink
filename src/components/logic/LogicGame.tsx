@@ -45,6 +45,7 @@ import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -622,6 +623,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
             </>
           )}
         </section>
+        {playing && <PlayAreaAd grid />}
 
         {/* Rankings, history and rules: off in 전체 모드 while a board is being solved. */}
         <aside className="flex flex-col gap-4" data-focus-hide={phase === 'play' ? '' : undefined}>

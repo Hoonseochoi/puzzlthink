@@ -1,6 +1,7 @@
 "use client";
 
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import InviteCode from '@/components/ui/InviteCode';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -155,6 +156,7 @@ export default function Heavy13RoomView({ code }: { code: string }) {
               <ReplayControls player={replay.player} onShowResult={replay.close} />
             </> : <Heavy13Table room={view} mySeat={mySeat} onAction={dispatch} online />}
           </section>
+          <PlayAreaAd />
         </main>
       )}
       {showTutorial && <Heavy13Tutorial onClose={() => setShowTutorial(false)} />}

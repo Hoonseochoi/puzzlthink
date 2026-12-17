@@ -21,6 +21,7 @@ import { M2_MIN_PLAYERS, M2_MINUTE_OPTIONS, type M2Room, m2Outcome, m2Place, m2R
 import { reportGame } from '@/lib/stats';
 import { BlockFace, M2Board, M2MiniBoard, M2_ACCENT, M2_INK, StatBox, clock, useM2Input } from './M2Parts';
 import { useM2Game } from './useM2Game';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const SEND_GAP_MS = 250; // snapshots go out at most four times a second
 const boardKey = (sid: string) => `puzzlthink_2048_room_${sid}`;
@@ -295,6 +296,7 @@ function PlayArea({ room, mySeat, now, nameOf, mine, myGame, gained, gainKey }: 
           <p className="mt-3 hidden break-keep text-[11px] leading-5 text-white/40 lg:block">{to('rankNote')}</p>
         </aside>
       </div>
+      <PlayAreaAd />
     </main>
   );
 }
