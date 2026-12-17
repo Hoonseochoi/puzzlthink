@@ -19,6 +19,7 @@ import { GR_ROOT_STYLE, type GrCopy, grCopy } from './copy';
 import { GradationCrown, GrAvatar } from './GradationParts';
 import GradationResult, { useGradationReport } from './GradationResult';
 import GradationTable from './GradationTable';
+import DockGameAd from '@/components/DockGameAd';
 
 const TITLE_CLASS = 'font-black [font-family:Georgia,serif] !text-[14px] !tracking-normal min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.08em]';
 
@@ -40,6 +41,7 @@ export default function GradationGame() {
   const again = () => { setClosedKey(null); reset(); };
 
   return (
+    <>
     <div className={SHELL} style={GR_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/gradation" backLabel={t.back} title={t.title} titleClass={TITLE_CLASS} subtitle={persona ? t.vsAi(en ? persona.nameEn : persona.name) : 'VS AI'}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -58,6 +60,8 @@ export default function GradationGame() {
       {state && finished && closedKey !== resultKey && <GradationResult room={state} mySeat={0} t={t} locale={locale} onAgain={again} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <GradationRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

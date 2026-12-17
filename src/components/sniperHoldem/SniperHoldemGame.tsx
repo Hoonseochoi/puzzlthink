@@ -21,6 +21,7 @@ import { personaCopy } from './personas';
 import SniperHoldemResult, { shMyPlace, shNamer, useResultDelay, useSniperHoldemReport } from './SniperHoldemResult';
 import { SniperHoldemReplay, useShReplayRecorder } from './SniperHoldemReplay';
 import SniperHoldemTable, { Ladder } from './SniperHoldemTable';
+import DockGameAd from '@/components/DockGameAd';
 
 /** Reads ?difficulty=normal|hard, ?players=2..5 and ?chips=24 from the entry screen's buttons. */
 function readOptions() {
@@ -54,6 +55,7 @@ export default function SniperHoldemGame() {
   const subtitle = `AI ${opts.size - 1} · ${t.levelName[opts.level]}${opts.chips === SH_CHIPS_QUICK ? ` · ${opts.chips}` : ''}`;
 
   return (
+    <>
     <div className={SHELL} style={SH_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/sniper-holdem" backLabel={t.back} title={t.title} titleClass="font-black !text-[15px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl" subtitle={subtitle}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -75,6 +77,8 @@ export default function SniperHoldemGame() {
       {done && resultReady && closedKey !== resultKey && !replaying && state && <SniperHoldemResult room={state} mySeat={0} t={t} locale={locale} onAgain={again} onClose={() => setClosedKey(resultKey)} onReplay={() => setReplaying(true)} />}
       {rulesOpen && <SniperHoldemRules t={t} locale={locale} players={state?.game.players ?? opts.size} start={state?.game.startChips ?? opts.chips} rise={state?.game.anteRule !== 'fixed'} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

@@ -27,6 +27,7 @@ import ChMultiTable from './ChMultiTable';
 import { CH_ACCENT, CH_ROOT_STYLE, chCopy } from './copy';
 import { type ChRoomCopy, chRoomCopy } from './roomCopy';
 import { useChHostRelay, useChSeat } from './useChServer';
+import DockGameAd from '@/components/DockGameAd';
 
 /** Records my place once the match is over: 1st is a win, anything else a loss (an open room is marked by reportGame). */
 function useChRoomReport(room: ChRoom | null, mySeat: number | null) {
@@ -79,6 +80,7 @@ export default function ChRoomView({ code }: { code: string }) {
   const nameOf = (s: number) => (s === mySeat ? t.you : state?.seats[s]?.name ?? `P${s + 1}`);
 
   return (
+    <>
     <div className={SHELL} style={CH_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={CH_ACCENT} joinText={rt.joined} leaveText={rt.left2} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/choice-holdem" backLabel={t.back} title={t.title} titleClass="font-black !text-[15px] min-[400px]:!text-lg sm:!text-xl" subtitle={<span className="font-mono">{rt.online} · {code}</span>}>
@@ -127,6 +129,8 @@ export default function ChRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <ChoiceHoldemRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

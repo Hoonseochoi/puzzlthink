@@ -21,6 +21,7 @@ import CldBoardPicker from './CldBoardPicker';
 import { CLD_ACCENT, CLD_ROOT_STYLE, type CldCopy, cldCopy } from './copy';
 import GameUpdates from '@/components/GameUpdates';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import DockGameAd from '@/components/DockGameAd';
 
 /** A 1:1 컬러 링크 room (friend link or open room). */
 export default function CldRoomView({ code }: { code: string }) {
@@ -59,6 +60,7 @@ export default function CldRoomView({ code }: { code: string }) {
   const names: [string, string] = [nameAt(0), nameAt(1)];
 
   return (
+    <>
     <div className={SHELL} style={CLD_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={CLD_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/color-link-duel" backLabel={t.back} title={t.title} subtitle={<span className="font-mono">{t.online} · {code}</span>}>
@@ -89,6 +91,8 @@ export default function CldRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <CldRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

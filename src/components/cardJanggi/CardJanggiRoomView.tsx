@@ -20,6 +20,7 @@ import { CJ_PATH, CjRules } from './CardJanggiGame';
 import { CjPiece } from './CjParts';
 import CjResult, { useCjReport } from './CjResult';
 import CjTable from './CjTable';
+import DockGameAd from '@/components/DockGameAd';
 
 export default function CardJanggiRoomView({ code }: { code: string }) {
   const locale = useLocale();
@@ -57,6 +58,7 @@ export default function CardJanggiRoomView({ code }: { code: string }) {
   const resultKey = state ? `${state.sid}-${finished}` : '';
 
   return (
+    <>
     <div className={SHELL} style={CJ_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={CJ_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref={CJ_PATH} backLabel={t.back} title={t.title} subtitle={<span className="font-mono">{t.online} · {code}</span>}>
@@ -146,5 +148,7 @@ export default function CardJanggiRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <CjRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }

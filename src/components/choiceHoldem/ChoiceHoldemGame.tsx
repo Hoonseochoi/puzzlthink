@@ -20,6 +20,7 @@ import { ChTutorial, useChTutorial } from './ChoiceHoldemTutorial';
 import { CH_ROOT_STYLE, type ChCopy, chCopy } from './copy';
 import { personaCopy, talkLine, type Strength, type TalkEvent } from './personas';
 import { chSoundOn, playAllIn, playLose, playWin, setChSound } from './sound';
+import DockGameAd from '@/components/DockGameAd';
 
 const SAVE_KEY = 'puzzlthink_choice_holdem_match';
 const ODDS_KEY = 'puzzlthink_choice_holdem_odds';
@@ -171,6 +172,7 @@ export default function ChoiceHoldemGame() {
   const subtitle = match ? `${en ? p.nameEn : p.name} · ${t.level[match.level]}` : t.level[level];
 
   return (
+    <>
     <div className={SHELL} style={CH_ROOT_STYLE}>
       <GameHeader me={0} ai={match ? (en ? p.nameEn : p.name) : true} backHref="/choice-holdem" backLabel={t.back} title={t.title} titleClass="font-black !text-[15px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl" subtitle={subtitle}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -196,6 +198,8 @@ export default function ChoiceHoldemGame() {
       {handsOpen && match && <HandsLog s={match.s} me={ME} persona={match.persona} t={t} locale={locale} onClose={() => setHandsOpen(false)} />}
       {tutorial.open && <ChTutorial locale={locale} onClose={tutorial.close} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

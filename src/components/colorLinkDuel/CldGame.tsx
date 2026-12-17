@@ -19,6 +19,7 @@ import CldResult, { useCldReport } from './CldResult';
 import CldTable from './CldTable';
 import { CLD_ROOT_STYLE, cldCopy } from './copy';
 import GameUpdates from '@/components/GameUpdates';
+import DockGameAd from '@/components/DockGameAd';
 
 const AI = 1 as const;
 
@@ -123,6 +124,7 @@ export default function CldGame() {
   const again = () => { setClosedKey(null); reset(); };
 
   return (
+    <>
     <div className={SHELL} style={CLD_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/color-link-duel" backLabel={t.back} title={t.title} subtitle={`AI · ${level === 'hell' ? 'VERY HARD' : level.toUpperCase()}`}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -145,5 +147,7 @@ export default function CldGame() {
       {finished && closedKey !== resultKey && <CldResult room={state} mySeat={0} names={names} t={t} onAgain={again} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <CldRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }

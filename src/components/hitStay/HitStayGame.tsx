@@ -19,6 +19,7 @@ import { HS_ROOT_STYLE, type HsCopy, hsCopy } from './copy';
 import { HsAvatar } from './HitStayParts';
 import HitStayResult, { hsMyPlace, useHitStayReport } from './HitStayResult';
 import HitStayTable from './HitStayTable';
+import DockGameAd from '@/components/DockGameAd';
 
 /** HIT, STAY against four AI players, all in this browser. */
 export default function HitStayGame() {
@@ -37,6 +38,7 @@ export default function HitStayGame() {
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
   return (
+    <>
     <div className={SHELL} style={HS_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/hit-stay" backLabel={t.back} title={t.title} titleClass="font-black [font-family:Georgia,serif] !text-[14px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.06em]" subtitle="SOLO · AI 4">
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -55,6 +57,8 @@ export default function HitStayGame() {
       {done && closedKey !== resultKey && <HitStayResult room={state} mySeat={0} t={t} locale={locale} onAgain={() => { setClosedKey(null); reset(); }} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <HitStayRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 
