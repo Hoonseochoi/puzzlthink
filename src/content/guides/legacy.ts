@@ -1,4 +1,4 @@
-// The 8 logic-puzzle guides written before src/content/guides existed. Each has its own static route
+// The logic-puzzle guides written before src/content/guides existed. Each has its own static route
 // (src/app/[locale]/<game>/guide/page.tsx) and its copy in src/lib/logicGuide.ts / slitherGuide.ts.
 // Listed here so the /guides hub, the sitemap and the "자세한 공략" links include them.
 import type { GameId } from '@/lib/gameCatalog';
@@ -26,6 +26,7 @@ export const LEGACY_GUIDES: LegacyGuide[] = [
   logic('nurikabe', '/nurikabe/guide', 'NurikabeGuide'),
   logic('hitori', '/hitori/guide', 'HitoriGuide'),
   logic('kenken', '/kenken/guide', 'KenKenGuide'),
+  logic('lightup', '/light-up/guide', 'LightUpGuide'),
   logic('hexslither', '/hex-slitherlink/guide', 'HexSlitherGuide'),
   logic('binairo', '/binairo/guide', 'BinairoGuide'),
   logic('onestroke', '/one-stroke/guide', 'OneStrokeGuide'),

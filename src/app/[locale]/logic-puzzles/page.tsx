@@ -26,7 +26,7 @@ const PUZZLES: Puzzle[] = [
   { id: 'nurikabe', common: 'nurikabe', desc: 'nurikabeDescription', href: '/nurikabe', guide: '/nurikabe/guide', rank: '/ranking/nurikabe', art: <NurikabePreview /> },
   { id: 'hitori', common: 'hitori', desc: 'hitoriDescription', href: '/hitori', guide: '/hitori/guide', rank: '/ranking/hitori', art: <HitoriPreview /> },
   { id: 'kenken', common: 'kenken', desc: 'kenkenDescription', href: '/kenken', guide: '/kenken/guide', rank: '/ranking/kenken', art: <KenKenPreview /> },
-  { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up#guide', art: <LightUpPreview />, color: '#ffd45e' },
+  { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up/guide', art: <LightUpPreview />, color: '#ffd45e' },
   { id: 'kakuro', common: 'kakuro', desc: 'kakuroDescription', href: '/kakuro', guide: '/kakuro/guide', color: '#ff9a5c', art: <KakuroPreview /> },
   { id: 'nonogram', common: 'nonogram', desc: 'nonogramDescription', href: '/nonogram', guide: '/nonogram/guide', rank: '/ranking/nonogram', art: <NonogramPreview /> },
   { id: 'slitherlink', common: 'slitherlink', desc: 'slitherlinkDescription', href: '/slitherlink', guide: '/slitherlink/guide', rank: '/ranking/slitherlink' },

@@ -1,8 +1,26 @@
 // 카쿠로 guide. Rules follow src/lib/kakuro.ts and src/components/kakuro/KakuroGame.tsx: practice only, 입문 6×6 ·
 // 보통 8×8 · 어려움 10×10 (the top row and left column hold clues), boards drawn in the browser with exactly one answer
 // that the run solver reaches with no guessing, notes, the 조합 hint, red for a repeat or a run that cannot make its sum.
-// The combination tables are worked out from the digits 1–9 (combos() in src/lib/kakuro.ts gives the same lists).
-import type { GameGuide } from './types';
+// The full 2- and 3-cell combination tables are built from combos() in src/lib/kakuro.ts; the worked example is
+// KAKURO_EXAMPLE in src/lib/logicGuideExamples.ts (checked by scripts/guides/check-examples.ts), drawn by KakuroGuideFigure.
+import type { GameGuide, GuideCard } from './types';
+import { combos } from '@/lib/kakuro';
+import KakuroGuideFigure from '@/components/kakuro/KakuroGuideFigure';
+
+/** Every sum of a 2- or 3-cell run: its digit sets (bold when there is only one) and the digits every set shares. */
+const comboRows = (len: 2 | 3, sep: string) => {
+  const lo = len === 2 ? 3 : 6, hi = len === 2 ? 17 : 24;
+  return Array.from({ length: hi - lo + 1 }, (_, k) => {
+    const sum = lo + k, sets = combos(len, sum);
+    const always = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => sets.every((set) => set.includes(d)));
+    const text = sets.map((set) => set.join('+')).join(sep);
+    return [String(sum), sets.length === 1 ? `**${text}**` : text, always.length ? always.join(', ') : '—'];
+  });
+};
+
+/** The worked example: a picture per step (the bare puzzle, step 0, is a figure of its own above them). */
+const exampleSteps = (items: { title: string; body: string }[]): GuideCard[] =>
+  items.map((item, i) => ({ ...item, figure: <KakuroGuideFigure step={i + 1} /> }));
 
 const guide: GameGuide = {
   game: 'kakuro',
@@ -12,7 +30,7 @@ const guide: GameGuide = {
   ko: {
     meta: {
       title: '카쿠로 하는 법과 공략 — 합 조합표, 교차 칸 풀이, 막힐 때 요령 | PUZZLTHINK',
-      description: '카쿠로(가쿠로, 크로스섬) 하는 법과 공략. 규칙, 조합이 하나뿐인 합 외우기, 가로·세로 교차 칸 좁히기, 한 칸 남은 줄 계산, 큰 합과 작은 합 다루기, 막혔을 때 보는 곳까지 정리했어요.',
+      description: '카쿠로(가쿠로, 크로스섬) 하는 법과 공략. 규칙, 2칸·3칸 합 조합표, 조합이 하나뿐인 합, 가로·세로 교차 칸 좁히기, 한 칸 남은 줄 계산, 큰 합과 작은 합 다루기, 막혔을 때 보는 곳까지 정리했어요.',
       keywords: ['카쿠로', '카쿠로 하는 법', '카쿠로 공략', '카쿠로 규칙', '가쿠로', '카쿠로 조합표', '크로스섬', '덧셈 퍼즐'],
     },
     title: '카쿠로 하는 법과 공략',
@@ -22,7 +40,7 @@ const guide: GameGuide = {
       '이 공략은 규칙, 꼭 알아 둘 합 조합, 가로·세로 교차 칸을 좁히는 법, 막혔을 때 볼 곳을 차례로 다뤄요. PUZZLTHINK의 모든 판은 정답이 하나뿐이고, 찍지 않고 논리만으로 끝까지 풀리는지 컴퓨터로 확인했어요.',
     ],
     gamePageTitle: '카쿠로 — 합을 맞추는 덧셈 숫자 퍼즐',
-    summary: '규칙, 조합이 하나뿐인 합, 교차 칸 좁히기, 한 칸 남은 줄, 막힐 때 요령.',
+    summary: '규칙, 합 조합표, 교차 칸 좁히기, 한 칸 남은 줄, 6×6 예제 풀이, 막힐 때 요령.',
     sections: [
       {
         id: 'background',
@@ -77,6 +95,18 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'combo-table',
+        level: 'beginner',
+        title: '2칸·3칸 합 조합표',
+        lead: '종이 카쿠로를 풀 때 옆에 두는 표예요. 게임의 「조합」 힌트도 같은 목록을 보여 줘요.',
+        blocks: [
+          { type: 'p', text: '굵은 글씨는 **조합이 하나뿐인 합**이에요. 「꼭 들어가는 수」는 어느 조합을 고르든 그 줄 어딘가에 반드시 있는 숫자예요. 예를 들어 3칸 합 8은 1+2+5나 1+3+4라서, 어느 쪽이든 **1은 꼭 들어가요.**' },
+          { type: 'table', head: ['2칸 합', '조합', '꼭 들어가는 수'], rows: comboRows(2, ' · ') },
+          { type: 'table', head: ['3칸 합', '조합', '꼭 들어가는 수'], rows: comboRows(3, ' · ') },
+          { type: 'callout', tone: 'tip', title: '표를 읽는 요령', text: '합이 가운데(2칸 10, 3칸 15 근처)일수록 조합이 많고, 끝으로 갈수록 적어요. 처음엔 양 끝의 굵은 합만 찾고, 「꼭 들어가는 수」로 교차 칸을 좁혀 보세요. 4칸 이상 줄은 위 「조합이 하나뿐인 합」 표의 가장 작은 합과 가장 큰 합만 알아 두면 충분해요.' },
+        ],
+      },
+      {
         id: 'crossing',
         onGamePage: true,
         level: 'beginner',
@@ -104,6 +134,24 @@ const guide: GameGuide = {
             { title: '큰 합에는 작은 수가 못 와요', body: '2칸 합 14에는 5 이상만 와요(5+9, 6+8). 남은 칸들이 아무리 커도 9+8+… 를 넘을 수 없으니, 거꾸로 "이 칸은 최소 얼마"를 계산할 수 있어요.' },
             { title: '작은 합에는 큰 수가 못 와요', body: '3칸 합 9에는 6 이하만 와요(1+2+6, 1+3+5, 2+3+4). 칸이 많을수록 남은 칸이 최소 1+2+…만큼 차지하니, 한 칸이 가질 수 있는 최대값이 줄어요.' },
           ] },
+        ],
+      },
+      {
+        id: 'example',
+        level: 'intermediate',
+        title: '예제 따라 풀기 — 6×6 처음부터 끝까지',
+        lead: '위 기술만으로 입문 판 하나를 끝까지 풀어 봐요.',
+        blocks: [
+          { type: 'p', text: '게임의 생성기가 만든 6×6 판이에요. 칸은 (줄, 칸)으로 불러요. 단서가 있는 맨 윗줄과 맨 왼쪽 줄도 세어서, (1, 1)이 왼쪽 위 검은 칸이에요. 주황 테두리가 그 단계에서 새로 정한 칸, 작은 숫자가 메모예요. 이 판은 답이 하나뿐이고, 아래 순서대로 찍지 않고 풀리는지 컴퓨터로 확인했어요.' },
+          { type: 'figure', node: <KakuroGuideFigure step={0} />, caption: '문제: 흰 칸 16개, 가로 줄 여섯 개와 세로 줄 여섯 개예요. 조합이 하나뿐인 합부터 찾아요.' },
+          { type: 'steps', items: exampleSteps([
+            { title: '조합이 하나뿐인 합', body: '(2, 4)·(2, 5)의 가로 17은 8+9, (4, 2)·(4, 3)의 가로 3은 1+2뿐이에요. 셋째 칸의 세로 10은 네 칸이라 1+2+3+4뿐이에요. 메모로 적어 둬요.' },
+            { title: '네 칸짜리 15', body: '다섯째 칸 세로 15의 맨 위 (2, 5)는 8이나 9라서, 아래 세 칸의 합은 7이나 6(1+2+4나 1+2+3)이에요. 세 칸 모두 1~4예요. 그러면 (4, 5)·(4, 6)의 가로 13에서 (4, 6)은 9 이상, 곧 **(4, 6) = 9, (4, 5) = 4**예요.' },
+            { title: '4가 정한 묶음', body: '세로 15의 아래 세 칸에 4가 들어갔으니 묶음은 1+2+4(합 7), 맨 위 (2, 5)는 15 − 7 = **8**이에요. 가로 17에서 (2, 4) = **9**, 그 아래 세로 10에서 (3, 4) = 10 − 9 = **1**이에요. (3, 5)와 (5, 5)에는 1·2가 남아요.' },
+            { title: '줄 안에서 겹치지 않게', body: '여섯째 칸 세로 14에서 (5, 6) = 14 − 9 = **5**예요. 셋째 줄 가로 16에는 (3, 4)에 1이 이미 있으니, 1·2 후보인 (3, 5)는 **2**, 같은 세로 줄의 (5, 5)는 **1**이에요.' },
+            { title: '한 줄에 두 칸 남으면', body: '셋째 줄 가로 16에서 (3, 2) + (3, 3) = 16 − 1 − 2 = 13이에요. (3, 3)은 1~4라서 **4**, (3, 2)는 **9**예요. 둘째 칸 세로 10에서 (4, 2) = 10 − 9 = **1**, 가로 3에서 (4, 3) = **2**예요.' },
+            { title: '마지막 계산', body: '다섯째 줄 가로 18에서 (5, 3) + (5, 4) = 18 − 1 − 5 = 12예요. 셋째 칸 세로 줄에 4와 2가 이미 있어서 (5, 3)은 1이나 3인데, 1이면 (5, 4)가 11이 돼요. 그래서 **(5, 3) = 3, (5, 4) = 9**. 세로 10의 마지막 (6, 3) = 10 − 4 − 2 − 3 = **1**, 가로 5에서 (6, 4) = **4**. 세로 13 = 9 + 4도 맞아요. 완성!' },
+          ]) },
         ],
       },
       {
@@ -136,7 +184,7 @@ const guide: GameGuide = {
   en: {
     meta: {
       title: 'How to play Kakuro — combination tables, crossing cells, what to do when stuck | PUZZLTHINK',
-      description: 'How to play Kakuro (cross sums) and how to solve it: the rules, the sums that have only one set of digits, narrowing the cell where an across run meets a down run, the last empty cell of a run, big and small sums, and where to look when you are stuck.',
+      description: 'How to play Kakuro (cross sums) and how to solve it: the rules, full combination tables for 2- and 3-cell runs, narrowing the cell where an across run meets a down run, the last empty cell of a run, big and small sums, and where to look when you are stuck.',
       keywords: ['Kakuro', 'how to play Kakuro', 'Kakuro rules', 'Kakuro strategy', 'Kakuro combinations', 'cross sums', 'Kakuro tips'],
     },
     title: 'How to play Kakuro',
@@ -146,7 +194,7 @@ const guide: GameGuide = {
       'This guide covers the rules, the sums worth knowing by heart, how to narrow a cell where two runs cross, and where to look when you are stuck. Every PUZZLTHINK board has exactly one answer and is computer-checked to be solvable by logic alone.',
     ],
     gamePageTitle: 'Kakuro — the cross-sum number puzzle',
-    summary: 'Rules, sums with one set of digits, crossing cells, the last cell of a run, getting unstuck.',
+    summary: 'Rules, combination tables, crossing cells, the last cell of a run, a 6×6 worked example, getting unstuck.',
     sections: [
       {
         id: 'background',
@@ -201,6 +249,18 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'combo-table',
+        level: 'beginner',
+        title: 'Combination tables for 2- and 3-cell runs',
+        lead: 'The table you keep beside a paper Kakuro. The game\'s Combos hint shows the same lists.',
+        blocks: [
+          { type: 'p', text: 'Bold sums have **only one set of digits**. "Always in" lists the digits every set shares, so they are somewhere in the run whichever set it turns out to be. A three-cell 8 is 1+2+5 or 1+3+4, so **a 1 is always in it.**' },
+          { type: 'table', head: ['2-cell sum', 'Sets', 'Always in'], rows: comboRows(2, ' · ') },
+          { type: 'table', head: ['3-cell sum', 'Sets', 'Always in'], rows: comboRows(3, ' · ') },
+          { type: 'callout', tone: 'tip', title: 'Reading the table', text: 'Sums near the middle (about 10 for two cells, 15 for three) have the most sets, the ends the fewest. Look for the bold sums at either end first, then use "Always in" to narrow crossing cells. For runs of four or more cells, the smallest and largest sums in the one-set table above are the ones worth knowing.' },
+        ],
+      },
+      {
         id: 'crossing',
         onGamePage: true,
         level: 'beginner',
@@ -228,6 +288,24 @@ const guide: GameGuide = {
             { title: 'Big sums keep small digits out', body: 'A two-cell 14 takes only 5 and up (5+9, 6+8). The other cells can be at most 9, 8, …, so you can work out the least a cell must hold.' },
             { title: 'Small sums keep big digits out', body: 'A three-cell 9 takes only 6 and below (1+2+6, 1+3+5, 2+3+4). The other cells take at least 1, 2, …, which caps the largest digit.' },
           ] },
+        ],
+      },
+      {
+        id: 'example',
+        level: 'intermediate',
+        title: 'Worked example — a 6×6 from start to finish',
+        lead: 'One Easy board solved with only the techniques above.',
+        blocks: [
+          { type: 'p', text: 'A 6×6 board from the game\'s generator. Cells are named (row, column), counting the clue row and column too, so (1, 1) is the black cell at the top left. An apricot frame marks what each step decides; small digits are notes. The board has one answer and was checked by computer to solve in this order without guessing.' },
+          { type: 'figure', node: <KakuroGuideFigure step={0} />, caption: 'The puzzle: sixteen white cells in six across runs and six down runs. Start with the one-set sums.' },
+          { type: 'steps', items: exampleSteps([
+            { title: 'One-set sums', body: 'The across 17 at (2, 4)·(2, 5) can only be 8+9, and the across 3 at (4, 2)·(4, 3) only 1+2. The down 10 in column 3 has four cells, so it is 1+2+3+4. Note them down.' },
+            { title: 'A four-cell 15', body: 'The top of the down 15 in column 5, (2, 5), is 8 or 9, so the three cells below add to 7 or 6 (1+2+4 or 1+2+3): all of them are 1–4. In the across 13 at (4, 5)·(4, 6), that makes (4, 6) at least 9, so **(4, 6) = 9 and (4, 5) = 4**.' },
+            { title: 'The 4 picks the set', body: 'With a 4 in the lower three cells of the down 15, they are 1+2+4 (7), so (2, 5) = 15 − 7 = **8**. The across 17 gives (2, 4) = **9**, and the down 10 below it gives (3, 4) = 10 − 9 = **1**. (3, 5) and (5, 5) keep 1 and 2.' },
+            { title: 'No repeats in a run', body: 'The down 14 in column 6 gives (5, 6) = 14 − 9 = **5**. Row 3\'s across 16 already has a 1 at (3, 4), so (3, 5), which could be 1 or 2, is **2**, and (5, 5) below it is **1**.' },
+            { title: 'Two cells left in a run', body: 'Row 3\'s across 16 leaves (3, 2) + (3, 3) = 16 − 1 − 2 = 13. (3, 3) is 1–4, so it is **4** and (3, 2) is **9**. The down 10 in column 2 gives (4, 2) = 10 − 9 = **1**, and the across 3 gives (4, 3) = **2**.' },
+            { title: 'The last sums', body: 'Row 5\'s across 18 leaves (5, 3) + (5, 4) = 18 − 1 − 5 = 12. Column 3 already has 4 and 2, so (5, 3) is 1 or 3, and 1 would need an 11. So **(5, 3) = 3 and (5, 4) = 9**. The last cell of the down 10 is (6, 3) = 10 − 4 − 2 − 3 = **1**, and the across 5 gives (6, 4) = **4**. The down 13 checks out: 9 + 4. Solved!' },
+          ]) },
         ],
       },
       {
