@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -15,11 +15,11 @@ const COPY = {
 // Four stacks, top first; the left one reads 5×2+3 = 13.
 const STACKS = [['5', '×2', '+3'], ['8', '−4'], ['6', '+7'], ['−1', '÷2']];
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '0123456789+−×÷=TARGET'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '0123456789+−×÷=TARGET'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#f08c5a" glow="rgba(240,140,90,0.25)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#f08c5a" glow="rgba(240,140,90,0.25)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', width: 392, height: 392, paddingBottom: 26, borderRadius: 18, background: 'radial-gradient(circle at 50% 30%, #5a3322, #170d09 72%)', border: '3px solid #f08c5a' }}>
         <div style={{ display: 'flex', marginBottom: 18, fontSize: 26, fontWeight: 900, letterSpacing: 3, color: '#ffd9c4' }}>TARGET 13</div>
         <div style={{ display: 'flex', alignItems: 'flex-end' }}>
@@ -33,7 +33,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         </div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

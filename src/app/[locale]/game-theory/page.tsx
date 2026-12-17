@@ -7,7 +7,7 @@ import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GT_ACCENT } from '@/components/game-theory/GTArticlePage';
 import { CATEGORIES, GT_PATH, articlePath, gtArticles, gtLocale } from '@/content/game-theory';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
@@ -58,7 +58,7 @@ export default async function GameTheoryHub({ params }: { params: Promise<{ loca
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: GT_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${GT_PATH}`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${GT_PATH}`, image: thumbImages(locale, GT_PATH),
           mainEntity: { '@type': 'ItemList', itemListElement: ARTICLES.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a[loc].title, url: `${SITE_URL}/${locale}${articlePath(a.slug)}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: GT_PATH }]),
       ] }} />

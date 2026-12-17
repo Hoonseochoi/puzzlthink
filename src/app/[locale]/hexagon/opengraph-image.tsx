@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -16,9 +16,9 @@ const COPY = {
 const NUMS = [1, 6, 3, 2, 4, 5, 6, 2, 5, 2, 1, 3, 4, 5, 3, 5, 1, 1, 3];
 const ROWS = [3, 4, 5, 4, 3];
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, 'TARGET0123456789'));
+  const fonts = await fontsFor(overText(over) + ogText(c, 'TARGET0123456789'));
   const s = 38, w = Math.sqrt(3) * s;
   const tiles: { x: number; y: number; v: number; on: boolean }[] = [];
   let i = 0;
@@ -31,7 +31,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
   const hex = (x: number, y: number, r: number) => [0, 1, 2, 3, 4, 5].map((k) => { const a = Math.PI / 180 * (60 * k - 90); return `${x + r * Math.cos(a)},${y + r * Math.sin(a)}`; }).join(' ');
   const W = 5 * w, H = 8 * s;
   return new ImageResponse(
-    <GameOgCard {...c} accent="#e8b04a" glow="rgba(232,176,74,0.32)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#e8b04a" glow="rgba(232,176,74,0.32)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 14 }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 120, borderRadius: 8, background: '#2b2414', overflow: 'hidden' }}>
           <div style={{ display: 'flex', width: '100%', justifyContent: 'center', background: '#16120a', color: '#e8b04a', fontSize: 15, fontWeight: 900, padding: '4px 0', letterSpacing: 3 }}>TARGET</div>
@@ -45,7 +45,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         </div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

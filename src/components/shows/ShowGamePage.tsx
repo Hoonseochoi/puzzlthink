@@ -12,7 +12,7 @@ import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { anyGuidePath } from '@/content/guides';
 import { GAMES } from '@/lib/gameCatalog';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import { articleSlug } from '@/lib/articleEngage';
 import { KIND_LABEL, SECTION_PATH, gameBySlugs, gamePath, showLocale, showPath } from '@/content/shows';
 import type { Show, ShowGame } from '@/content/shows/types';
@@ -50,7 +50,7 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: game.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: [
             { '@type': 'Game', name: c.name },

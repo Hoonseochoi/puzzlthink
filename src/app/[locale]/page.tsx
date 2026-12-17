@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { pageMetadata } from '@/lib/seo';
+import { pageMetadata, thumbImages } from '@/lib/seo';
 import HomeClient from '@/components/HomeClient';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
@@ -24,7 +24,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   return (
     <RouteMessages route="" locale={locale}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'WebSite', name: 'PUZZLTHINK', url: `${BASE_URL}/${locale}`, description: t('metaDescription', { count: GAMES.length }), inLanguage: locale, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: BASE_URL, logo: `${BASE_URL}/logo.png`, email: 'contact@puzzlthink.com' } },
+        { '@type': 'WebSite', name: 'PUZZLTHINK', url: `${BASE_URL}/${locale}`, image: thumbImages(locale, ''), description: t('metaDescription', { count: GAMES.length }), inLanguage: locale, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: BASE_URL, logo: `${BASE_URL}/logo.png`, email: 'contact@puzzlthink.com' } },
         { '@type': 'ItemList', name: t('seoTitle'), itemListElement: GAMES.map((game, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/${locale}${game.href}`, name: tc(game.id) })) },
       ] }} />
       <HomeClient />

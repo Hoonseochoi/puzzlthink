@@ -4,7 +4,7 @@ import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
-import { breadcrumbJsonLd, faqJsonLd, SITE_URL } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, SITE_URL, thumbImages } from '@/lib/seo';
 import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { type LogicGameId, LOGIC, buildBoard } from '@/lib/logicPuzzles';
 import { cageLabel } from '@/lib/kenken';
@@ -122,7 +122,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Article', headline: c.metaTitle, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK' } },
+        { '@type': 'Article', headline: c.metaTitle, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path), author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK' } },
         faqJsonLd(c.faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.back.replace(/로 돌아가기|Back to /g, ''), path: spec.path }, { name: c.title, path }]),
       ] }} />

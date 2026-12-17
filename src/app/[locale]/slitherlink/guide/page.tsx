@@ -7,7 +7,7 @@ import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import SlitherDiagram from '@/components/slitherlink/SlitherDiagram';
 import LogicReplayButton from '@/components/logic/LogicReplay';
-import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL } from '@/lib/seo';
+import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from '@/lib/seo';
 import { EXAMPLE, GUIDE_COPY, TECH_FIGURES } from '@/lib/slitherGuide';
 
 const PATH = '/slitherlink/guide';
@@ -45,7 +45,7 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#8f7cff' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Article', headline: c.metaTitle, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${PATH}`, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK' } },
+        { '@type': 'Article', headline: c.metaTitle, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${PATH}`, image: thumbImages(locale, PATH), author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK' } },
         faqJsonLd(c.faq),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: locale === 'en' ? 'Slitherlink' : '슬리더링크', path: '/slitherlink' }, { name: c.title, path: PATH }]),
       ] }} />

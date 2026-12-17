@@ -10,7 +10,7 @@ import PlayAppGate from '@/components/playApp/PlayAppGate';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import GamePlayLinks from '@/components/devlog/GamePlayLinks';
 import { GAMES } from '@/lib/gameCatalog';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import { DEVLOG_CATEGORIES, devlogLocale, devlogPath, relatedDevlog } from '@/content/devlog';
 import type { DevlogArticle } from '@/content/devlog/types';
 
@@ -39,7 +39,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           datePublished: article.published, dateModified: article.updated, articleSection: category[loc],
           author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           ...(games.length ? { about: games.map((g) => ({ '@type': 'VideoGame', name: tc(g.id), url: `${SITE_URL}/${locale}${g.href}` })) } : {}),

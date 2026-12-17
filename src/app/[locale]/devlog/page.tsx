@@ -8,7 +8,7 @@ import { DEVLOG_ACCENT } from '@/components/devlog/DevlogPage';
 import { DEVLOG_CATEGORIES, devlogArticles, devlogByCategory, devlogLocale, devlogPath } from '@/content/devlog';
 import { contentNow } from '@/lib/publishAt';
 import { GAMES } from '@/lib/gameCatalog';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
@@ -59,7 +59,7 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: DEVLOG_ACCENT }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/devlog`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/devlog`, image: thumbImages(locale, '/devlog'),
           mainEntity: { '@type': 'ItemList', itemListElement: live.map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a[loc].title, url: `${SITE_URL}/${locale}${devlogPath(a.slug)}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: '/devlog' }]),
       ] }} />

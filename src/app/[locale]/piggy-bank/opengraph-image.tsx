@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -17,17 +17,17 @@ const pig = (n: string) => (
     background: 'radial-gradient(circle at 35% 30%, #fff6b0, #ffd84a 45%, #d99a12)', border: '4px solid #e0a91c' }}>{n}</div>
 );
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '12345'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '12345'));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#ffd84a" glow="rgba(255,216,74,0.22)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#ffd84a" glow="rgba(255,216,74,0.22)" art={
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22 }}>
         <div style={{ display: 'flex', gap: 22 }}>{pig('1')}{pig('5')}</div>
         <div style={{ display: 'flex', gap: 22 }}>{pig('3')}{pig('4')}</div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

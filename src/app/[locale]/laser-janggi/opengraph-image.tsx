@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -12,11 +12,11 @@ const COPY = {
   en: { kicker: 'The Genius 2', title: 'Laser Janggi', sub: 'Bend the beam with mirrors and hit the king first', modes: ['AI, 3 levels', 'Friend 1:1'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, ''));
+  const fonts = await fontsFor(overText(over) + ogText(c, ''));
   return new ImageResponse(
-    <GameOgCard {...c} accent="#59e6ff" glow="rgba(89,230,255,0.28)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#59e6ff" glow="rgba(89,230,255,0.28)" art={
     <div style={{ display: 'flex', position: 'relative', width: 380, height: 380, borderRadius: 18, border: '3px solid rgba(89,230,255,0.4)', background: '#05080d' }}>
       {Array.from({ length: 3 }).map((_, i) => <div key={`v${i}`} style={{ position: 'absolute', left: 95 * (i + 1), top: 0, width: 2, height: 380, background: 'rgba(89,230,255,0.18)' }} />)}
       {Array.from({ length: 3 }).map((_, i) => <div key={`h${i}`} style={{ position: 'absolute', top: 95 * (i + 1), left: 0, height: 2, width: 380, background: 'rgba(89,230,255,0.18)' }} />)}
@@ -27,7 +27,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
       <div style={{ display: 'flex', position: 'absolute', left: 245, top: 84, width: 70, height: 70, borderRadius: 999, border: '5px solid #ff4d6d', background: '#360c17', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 900, color: '#ff4d6d' }}>K</div>
     </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

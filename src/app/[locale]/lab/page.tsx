@@ -14,7 +14,7 @@ import LabMark from '@/components/LabMark';
 import LabArticleCard, { labDate } from '@/components/lab/LabArticleCard';
 import LabCoverArt from '@/components/lab/LabCoverArt';
 import { CATEGORY_ACCENT, LAB_PATH, type LabCategoryId, coverStory, labCategories, labSeries, readingPath } from '@/content/lab';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 type Loc = 'ko' | 'en';
 const loc = (locale: string): Loc => (locale === 'en' ? 'en' : 'ko');
@@ -111,7 +111,7 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-6 text-[#17201e] sm:px-5 sm:pt-10">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${LAB_PATH}`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}${LAB_PATH}`, image: thumbImages(locale, LAB_PATH),
           hasPart: categories.map((cat) => ({ '@type': 'CollectionPage', name: CATEGORY[cat.id][l].title, url: `${SITE_URL}/${locale}${cat.href}` })),
           mainEntity: { '@type': 'ItemList', itemListElement: [cover, ...path.map((p) => p.article)].filter(Boolean).map((a, i) => ({ '@type': 'ListItem', position: i + 1, name: a!.title, url: `${SITE_URL}/${locale}${a!.path}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: LAB_PATH }]),

@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { generate } from '@/lib/nurikabe';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 
 export const size = OG_SIZE;
 export const contentType = 'image/png';
@@ -13,14 +13,14 @@ const COPY = {
   en: { kicker: 'NURIKABE', title: 'Nurikabe', sub: 'Grow each number into its island; the rest is one sea', modes: ['New maps', 'Steal maps', 'Friends 2–4'] },
 };
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
   // The home card's board (6×6, fixed seed), solved.
   const n = 6, { clues, answer } = generate(n, 20271211);
-  const fonts = await fontsFor(ogText(c, clues.filter(Boolean).join('')));
+  const fonts = await fontsFor(overText(over) + ogText(c, clues.filter(Boolean).join('')));
   const cell = 58;
   return new ImageResponse(
-    <GameOgCard {...c} accent="#8fe05a" glow="rgba(143,224,90,0.28)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#8fe05a" glow="rgba(143,224,90,0.28)" art={
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: 12, borderRadius: 22, background: '#22301c', border: '4px solid #8fe05a' }}>
         {Array.from({ length: n }, (_, r) => (
           <div key={r} style={{ display: 'flex', gap: 4 }}>
@@ -38,7 +38,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         ))}
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 

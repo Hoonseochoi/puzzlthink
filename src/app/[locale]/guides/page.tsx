@@ -6,7 +6,7 @@ import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { guideListings, guideLocale } from '@/content/guides';
 import { GAMES } from '@/lib/gameCatalog';
-import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
@@ -51,7 +51,7 @@ export default async function GuidesHub({ params }: { params: Promise<{ locale: 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/guides`,
+        { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/guides`, image: thumbImages(locale, '/guides'),
           mainEntity: { '@type': 'ItemList', itemListElement: list.map((l, i) => ({ '@type': 'ListItem', position: i + 1, name: l.title, url: `${SITE_URL}/${locale}${l.path}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: '/guides' }]),
       ] }} />

@@ -10,7 +10,7 @@ import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
-import { SITE_URL, breadcrumbJsonLd } from '@/lib/seo';
+import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import { SECTION_PATH, gameBySlugs, gamePath, showLocale, upcomingPath } from '@/content/shows';
 import type { UpcomingShow } from '@/content/shows/types';
 import { articleBySlug, articlePath } from '@/content/game-theory';
@@ -50,7 +50,7 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: show.color }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
-          '@type': 'Article', headline: s.title, description: s.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`,
+          '@type': 'Article', headline: s.title, description: s.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
           dateModified: show.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: { '@type': 'TVSeries', name: s.name, ...(show.premiere ? { startDate: show.premiere } : {}) },
         },

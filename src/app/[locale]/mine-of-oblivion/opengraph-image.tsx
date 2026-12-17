@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg } from '@/lib/og';
+import { GameOgCard, OG_SIZE, fontsFor, ogLocale, ogText, cachedOg, THUMB_SIZE, overText, type CardOver, type ThumbRatio } from '@/lib/og';
 import { mineArt, treasureArt, walkerArt } from '@/components/mineOblivion/MineStones';
 
 export const size = OG_SIZE;
@@ -16,9 +16,9 @@ const COPY = {
 const TILES = ['#3a3524', '#353322', '#3d3826', '#33301f', '#383424'];
 const CELL = 76;
 
-async function render({ params }: { params: Promise<{ locale: string }> }) {
+export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
   const c = COPY[ogLocale((await params).locale)];
-  const fonts = await fontsFor(ogText(c, '0123456789+−'));
+  const fonts = await fontsFor(overText(over) + ogText(c, '0123456789+−'));
   const items: Record<number, React.ReactNode> = {
     6: mineArt('m1', { size: 60, state: 'dormant', mark: '#ff7a6e' }),
     8: treasureArt('t1', { size: 66 }),
@@ -29,7 +29,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
     24: mineArt('m3', { size: 70, state: 'blast' }),
   };
   return new ImageResponse(
-    <GameOgCard {...c} accent="#ffb020" glow="rgba(255,140,40,0.28)" art={
+    <GameOgCard ratio={ratio} over={over} {...c} accent="#ffb020" glow="rgba(255,140,40,0.28)" art={
       <div style={{ display: 'flex', padding: 10, borderRadius: 18, backgroundImage: 'repeating-linear-gradient(135deg, #f5c518 0px, #f5c518 16px, #141006 16px, #141006 32px)' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', width: CELL * 5, height: CELL * 5, borderRadius: 10, overflow: 'hidden' }}>
           {Array.from({ length: 25 }, (_, i) => (
@@ -38,7 +38,7 @@ async function render({ params }: { params: Promise<{ locale: string }> }) {
         </div>
       </div>
     } />,
-    { ...size, fonts },
+    { ...THUMB_SIZE[ratio], fonts },
   );
 }
 
