@@ -21,13 +21,14 @@ const KAKURO = [
   ['8×8', '보통|Medium', '30.6', '11.8', '2.5'],
   ['10×10', '어려움|Hard', '50.3', '69.2', '34.0'],
 ];
-const pick = (rows: string[][], loc: 0 | 1) => rows.map(([size, level, ...rest]) => [size, level.split('|')[loc], ...rest]);
+/** Size and level in one column, so the tables fit a phone. */
+const pick = (rows: string[][], loc: 0 | 1) => rows.map(([size, level, ...rest]) => [`${size} ${level.split('|')[loc]}`, ...rest]);
 
-/** Sums with only one set of digits, for run lengths 2–4 (from combos() in src/lib/kakuro.ts). */
-const ONLY_ONE = [2, 3, 4].map((len) => {
+/** Sums with only one set of digits, for run lengths 2–4 (from combos() in src/lib/kakuro.ts), one list line per length. */
+const onlyOne = (loc: Loc) => [2, 3, 4].map((len) => {
   const out: string[] = [];
   for (let s = 1; s <= 45; s++) { const c = combos(len, s); if (c.length === 1) out.push(`${s} = ${c[0].join('+')}`); }
-  return [String(len), out.join(' · ')];
+  return `**${loc === 'ko' ? `${len}칸` : `${len} cells`}**: ${out.join(' · ')}`;
 });
 
 const LADDER_CODE = `function ladder(n: number) {
@@ -35,10 +36,12 @@ const LADDER_CODE = `function ladder(n: number) {
   if (n <= 10) return { density: 0.2, maxProbes: 2, minProbes: 0, drop: 0.85 };
   return { density: 0.19, maxProbes: 10, minProbes: 2, drop: 1 };
 }`;
-const TAP_CODE = `const from = live.current[cell];
-const value = from === 0 ? 1 : from === 1 ? 2 : 0; // 빈칸 → 전구 → 점 → 빈칸`;
-const TAP_CODE_EN = `const from = live.current[cell];
-const value = from === 0 ? 1 : from === 1 ? 2 : 0; // empty → bulb → dot → empty`;
+const TAP_CODE = `// 0 빈칸 → 1 전구 → 2 점 → 0 빈칸
+const from = live.current[cell];
+const value = from === 0 ? 1 : from === 1 ? 2 : 0;`;
+const TAP_CODE_EN = `// 0 empty → 1 bulb → 2 dot → 0 empty
+const from = live.current[cell];
+const value = from === 0 ? 1 : from === 1 ? 2 : 0;`;
 
 const whatIf = (loc: Loc) => (
   <LightUpFigure size={W.size} cells={W.cells} marks={W.marks} focus={W.probe.cell}
@@ -109,8 +112,8 @@ const article: DevlogArticle = {
             '**판의 표시.** 정답을 넣으면 빨간 칸이 하나도 없어야 하고, 카쿠로는 숫자 하나를 틀리게 바꾸면 그 런이 빨개져야 해요.',
           ] },
           { type: 'p', text: '단계마다 판 50개를 이렇게 확인해요. 12월 17일에 돌린 결과예요. 라이트업의 무작위 5×5 판 321개(답이 하나인 판 18개)에서도 두 방법의 답 개수가 모두 같았어요.' },
-          { type: 'table', head: ['판', '단계', '검은 칸', '숫자', '"만약에" 횟수', '판 하나 만드는 시간(ms)'], rows: pick(LIGHTUP, 0), caption: '라이트업, 단계마다 50판. 검은 칸·숫자는 평균, "만약에"는 평균(최소–최대), 시간은 중앙값.' },
-          { type: 'table', head: ['판', '단계', '흰 칸', '판 하나 만드는 시간(ms)', '단순 탐색 시간(ms)'], rows: pick(KAKURO, 0), caption: '카쿠로, 단계마다 50판. 흰 칸은 평균, 시간은 중앙값(단순 탐색은 평균). 판 크기는 단서 줄 포함.' },
+          { type: 'table', head: ['판', '검은 칸', '숫자', '만약에', 'ms'], rows: pick(LIGHTUP, 0), caption: '라이트업, 단계마다 50판. 검은 칸·숫자는 평균, 만약에는 평균(최소–최대), ms는 판 하나 만드는 시간의 중앙값.' },
+          { type: 'table', head: ['판', '흰 칸', 'ms', '탐색 ms'], rows: pick(KAKURO, 0), caption: '카쿠로, 단계마다 50판. 흰 칸은 평균, ms는 판 하나 만드는 시간의 중앙값, 탐색 ms는 단순 탐색 시간의 평균. 판 크기는 단서 줄 포함.' },
           { type: 'p', text: '판은 브라우저에서 바로 만들어요. 가장 큰 판도 대개 0.1초 안이라, 새 판 버튼을 누르면 기다릴 틈 없이 나와요.' },
         ],
       },
@@ -131,7 +134,8 @@ const article: DevlogArticle = {
           { type: 'figure', node: <CodeFigure file="src/lib/lightup.ts" code={LADDER_CODE} />, wide: true, caption: 'maxProbes는 "만약에"의 상한, minProbes는 하한, drop은 숫자를 지워 볼 확률이에요.' },
           { type: 'p', text: '크기만 키우면 14×14에서도 기본 규칙만으로 풀리는 판이 나올 수 있어요. 그런 판은 쉬운 판을 여러 번 푸는 것과 느낌이 비슷해요. 그래서 어려움 판은 **"만약에"를 적어도 두 번** 써야 풀리는 판만 남겨요. 보통은 두 번까지만 허용해서 가끔 한 번 막히는 정도, 쉬움은 기본 규칙만으로 풀려요. 판을 고를 때 숫자를 더 과감하게 지우는 것(drop)도 같은 방향이에요. 숫자가 적을수록 "만약에"가 필요한 자리가 생겨요.' },
           { type: 'callout', tone: 'note', title: '카쿠로는 "만약에" 없이 풀려요', text: '카쿠로 풀이기는 런마다 **합을 만들 수 있는 숫자 조합**을 따져서, 어떤 조합에도 안 쓰이는 숫자를 칸에서 지워요. 이 규칙이 꽤 강해서, 판을 다듬는 단계에서 "만약에" 없이 끝까지 풀리는 판만 남겨요. 그래서 카쿠로의 어려움은 판 크기와 긴 런(최대 6칸)에서 와요.' },
-          { type: 'table', head: ['런 길이', '조합이 하나뿐인 합'], rows: ONLY_ONE, caption: '카쿠로의 첫 발판이 되는 합. 숫자를 한쪽으로 기울여 채우면 이런 런이 자주 생겨요.' },
+          { type: 'p', text: '카쿠로의 첫 발판은 **조합이 하나뿐인 합**이에요. 숫자를 한쪽으로 기울여 채우면 이런 런이 자주 생겨요.' },
+          { type: 'list', items: onlyOne('ko') },
         ],
       },
       {
@@ -228,8 +232,8 @@ const article: DevlogArticle = {
             '**What the board shows.** The answer must show no red, and in Kakuro one wrong digit must turn its run red.',
           ] },
           { type: 'p', text: 'Every level is checked on 50 boards. These are the results from 17 December. On 321 random 5×5 Light Up boards (18 with one answer) the two ways of counting agreed every time as well.' },
-          { type: 'table', head: ['Board', 'Level', 'Black cells', 'Numbers', 'What-ifs', 'ms per board'], rows: pick(LIGHTUP, 1), caption: 'Light Up, 50 boards a level. Black cells and numbers: mean. What-ifs: mean (min–max). Time: median.' },
-          { type: 'table', head: ['Board', 'Level', 'White cells', 'ms per board', 'Plain search ms'], rows: pick(KAKURO, 1), caption: 'Kakuro, 50 boards a level. White cells: mean. Time: median (plain search: mean). The size counts the clue row and column.' },
+          { type: 'table', head: ['Board', 'Black', 'Numbers', 'What-ifs', 'ms'], rows: pick(LIGHTUP, 1), caption: 'Light Up, 50 boards a level. Black cells and numbers: mean. What-ifs: mean (min–max). ms: median time to make one board.' },
+          { type: 'table', head: ['Board', 'White', 'ms', 'Search ms'], rows: pick(KAKURO, 1), caption: 'Kakuro, 50 boards a level. White cells: mean. ms: median time to make one board. Search ms: mean time of the plain search. The size counts the clue row and column.' },
           { type: 'p', text: 'Boards are made right in the browser. Even the largest usually takes under a tenth of a second, so a new board appears the moment you ask for one.' },
         ],
       },
@@ -250,7 +254,8 @@ const article: DevlogArticle = {
           { type: 'figure', node: <CodeFigure file="src/lib/lightup.ts" code={LADDER_CODE} />, wide: true, caption: 'maxProbes caps the what-ifs, minProbes sets a floor, and drop is how often a number is offered for removal.' },
           { type: 'p', text: 'With size alone, a 14×14 board can still fall to the plain rules, and that feels like solving several easy boards in a row. So a Hard board is kept only if it needs **at least two what-ifs**; Medium allows up to two, so it stalls once in a while; Easy solves on the plain rules. Removing numbers more boldly (drop) pushes the same way: fewer numbers leave more places where a what-if is needed.' },
           { type: 'callout', tone: 'note', title: 'Kakuro needs no what-if', text: 'The Kakuro solver looks at **the sets of digits that can make each run\'s sum** and removes from a cell every digit no set uses there. That rule is strong enough that the generator keeps only boards it finishes without guessing. Kakuro\'s difficulty comes from the size and the long runs (up to six cells).' },
-          { type: 'table', head: ['Run length', 'Sums with only one set'], rows: ONLY_ONE, caption: 'The first footholds in Kakuro. Leaning a run toward small or big digits makes these common.' },
+          { type: 'p', text: 'Kakuro\'s first footholds are **sums with only one set of digits**. Leaning a run toward small or big digits makes them common.' },
+          { type: 'list', items: onlyOne('en') },
         ],
       },
       {

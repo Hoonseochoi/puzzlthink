@@ -15,16 +15,17 @@ kenken: { size: kenken.KENKEN_CHALLENGE_SIZE, answer: (seed) => kenken.encodeCel
 // check.ts 50 (2026-12-17): game|size, ko|en what is counted, mean, what-ifs (mean), ms per board (median)
 const CHECK = [
   ['누리카베|Nurikabe', '6×6', '숫자|numbers', '6.4', '0.0', '1.3'],
-  ['', '8×8', '숫자|numbers', '11.1', '0.4', '6.8'],
-  ['', '10×10', '숫자|numbers', '16.6', '4.5', '77.7'],
+  ['누리카베|Nurikabe', '8×8', '숫자|numbers', '11.1', '0.4', '6.8'],
+  ['누리카베|Nurikabe', '10×10', '숫자|numbers', '16.6', '4.5', '77.7'],
   ['히토리|Hitori', '6×6', '돌|stones', '10.1', '0.0', '0.2'],
-  ['', '8×8', '돌|stones', '18.2', '0.1', '0.4'],
-  ['', '10×10', '돌|stones', '28.6', '0.2', '5.6'],
+  ['히토리|Hitori', '8×8', '돌|stones', '18.2', '0.1', '0.4'],
+  ['히토리|Hitori', '10×10', '돌|stones', '28.6', '0.2', '5.6'],
   ['켄켄|KenKen', '4×4', '케이지|cages', '6.9', '0.0', '0.3'],
-  ['', '5×5', '케이지|cages', '9.5', '0.0', '0.5'],
-  ['', '6×6', '케이지|cages', '13.6', '1.8', '15.2'],
+  ['켄켄|KenKen', '5×5', '케이지|cages', '9.5', '0.0', '0.5'],
+  ['켄켄|KenKen', '6×6', '케이지|cages', '13.6', '1.8', '15.2'],
 ];
-const checkRows = (loc: 0 | 1) => CHECK.map(([game, size, what, mean, probes, ms]) => [game ? game.split('|')[loc] : '', size, `${mean} ${what.split('|')[loc]}`, probes, ms]);
+/** Puzzle and size in one column, so the table fits a phone. */
+const checkRows = (loc: 0 | 1) => CHECK.map(([game, size, what, mean, probes, ms]) => [`${game.split('|')[loc]} ${size}`, `${mean} ${what.split('|')[loc]}`, probes, ms]);
 
 const tryIt = (loc: Loc) => (
   <TryLinks links={[
@@ -95,7 +96,7 @@ const article: DevlogArticle = {
             '**히토리** 6×6은 기본 규칙만, 8×8은 두 번까지, 10×10(챌린지)은 "덮으면 남은 칸이 갈라진다"는 수나 "만약에" 같은 **어려운 수가 꼭 하나** 들어가야 해요.',
             '**켄켄** 4×4와 5×5는 기본 규칙만, 6×6(챌린지)은 **"만약에"가 적어도 한 번** 필요해요.',
           ] },
-          { type: 'table', head: ['퍼즐', '판', '평균 크기', '"만약에" 평균', '판 하나 만드는 시간(ms)'], rows: checkRows(0), caption: '검산 스크립트로 크기마다 50판, 2026-12-17. 시간은 중앙값. 히토리의 "어려운 수"는 6×6에서 33판, 8×8에서 45판, 10×10에서 50판 모두에 들어 있었어요.' },
+          { type: 'table', head: ['판', '평균', '만약에', 'ms'], rows: checkRows(0), caption: '검산 스크립트로 크기마다 50판, 2026-12-17. 평균은 숫자·돌·케이지 수, 만약에도 평균, ms는 판 하나 만드는 시간의 중앙값. 히토리의 "어려운 수"는 6×6에서 33판, 8×8에서 45판, 10×10에서 50판 모두에 들어 있었어요.' },
           { type: 'p', text: '작은 판의 완전 검사도 퍼즐마다 달라요. 누리카베는 4×4 판의 돌 무늬 2¹⁶가지를 모두, 히토리는 4×4·5×5 판의 모든 돌 무늬를, 켄켄은 3×3·4×4의 **모든 라틴 방진**을 무작위 케이지 판에 대 봐요. 세 퍼즐 모두 답이 없는 판, 여러 개인 판까지 개수가 풀이기와 정확히 맞았어요.' },
         ],
       },
@@ -185,7 +186,7 @@ const article: DevlogArticle = {
             '**Hitori**: 6×6 plain rules only, 8×8 up to two, 10×10 (the challenge) must include **a hard move**: "covering this would cut the board in two" or a what-if.',
             '**KenKen**: 4×4 and 5×5 plain rules only, 6×6 (the challenge) needs **at least one what-if**.',
           ] },
-          { type: 'table', head: ['Puzzle', 'Board', 'Mean size', 'What-ifs (mean)', 'ms per board'], rows: checkRows(1), caption: 'The checking scripts, 50 boards per size, 2026-12-17. Time: median. Hitori\'s hard move appeared in 33 boards at 6×6, 45 at 8×8 and all 50 at 10×10.' },
+          { type: 'table', head: ['Board', 'Mean', 'What-ifs', 'ms'], rows: checkRows(1), caption: 'The checking scripts, 50 boards per size, 2026-12-17. Mean: numbers, stones or cages; what-ifs: mean; ms: median time to make one board. Hitori\'s hard move appeared in 33 boards at 6×6, 45 at 8×8 and all 50 at 10×10.' },
           { type: 'p', text: 'The exhaustive checks on small boards differ too. Nurikabe tries all 2¹⁶ stone patterns of 4×4 boards, Hitori every stone pattern on 4×4 and 5×5, and KenKen **every Latin square** of size 3 and 4 against random cage boards. In all three the counts matched the solver exactly, boards with no answer and with several included.' },
         ],
       },

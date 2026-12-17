@@ -15,11 +15,11 @@ const AXIAL_CODE = `for (let r = -R; r <= R; r++) for (let q = -R; q <= R; q++) 
   cells.push({ q, r, x: SQ3 * (q + r / 2), y: 1.5 * r });
 }`;
 
-// check.ts 50 (2026-12-17): size, cells, sides, clues (mean), what-ifs (mean), ms per board (median)
+// check.ts 50 (2026-12-17): size, cells / sides, clues (mean), what-ifs (mean), ms per board (median)
 const CHECK = [
-  ['⬡4', '37', '132', '15.8', '0.0', '1'],
-  ['⬡5', '61', '210', '25.3', '0.0', '2'],
-  ['⬡6', '91', '306', '36.7', '2.0', '17'],
+  ['⬡4', '37 / 132', '15.8', '0.0', '1'],
+  ['⬡5', '61 / 210', '25.3', '0.0', '2'],
+  ['⬡6', '91 / 306', '36.7', '2.0', '17'],
 ];
 
 const colours = (loc: Loc) => (
@@ -99,7 +99,7 @@ const article: DevlogArticle = {
         title: '판 만들기와 검산',
         blocks: [
           { type: 'p', text: '생성기는 다른 논리 퍼즐과 같은 틀이에요. 구멍 없이 이어진 안쪽 영역을 무작위로 키워 고리를 정하고, 모든 칸에 숫자를 적은 뒤, 풀이기가 그 크기의 규칙 안에서 끝까지 푸는 동안 숫자를 하나씩 지워요. 크기마다 요구하는 것이 달라요. ⬡4는 숫자 규칙만으로, ⬡5는 연결 규칙이 적어도 한 번 필요하게, ⬡6(챌린지)은 연결 규칙 두 번 이상과 **"만약에" 한 번 이상**이 필요한 판만 남겨요. 큰 판이 그냥 큰 판에 그치지 않게요.' },
-          { type: 'table', head: ['판', '칸', '변', '숫자', '"만약에"', '판 하나 만드는 시간(ms)'], rows: CHECK, caption: '`scripts/hexslither/check.ts`, 크기마다 50판, 2026-12-17. 숫자·"만약에"는 평균, 시간은 중앙값.' },
+          { type: 'table', head: ['판', '칸 / 변', '숫자', '만약에', 'ms'], rows: CHECK, caption: '`scripts/hexslither/check.ts`, 크기마다 50판, 2026-12-17. 숫자·만약에는 평균, ms는 판 하나 만드는 시간의 중앙값.' },
           { type: 'list', items: [
             '**완전 검사.** ⬡2와 ⬡3에서 칸을 안팎으로 칠하는 모든 경우를 만들고, 칠하기와는 상관없이 변만 보는 검사(꼭짓점마다 선 0개나 2개, 하나로 이어진 고리)로 고리인지 따로 판정해요. 무작위 숫자 판 420개에서 답의 개수가 모두 풀이기와 같았어요.',
             '**생성된 판.** 같은 시드면 같은 판, 탐색으로 고리가 정확히 하나, 풀이기가 크기 규칙 안에서 끝까지 풀어요.',
@@ -140,7 +140,7 @@ const article: DevlogArticle = {
     title: 'Making Hex Slitherlink',
     lead: 'Going from squares to hexagons made the solver simpler, not harder.',
     intro: [
-      'Hex Slitherlink is drawing one closed loop on a big hexagon made of hexagonal cells. A number tells how many of its cell\'s six sides the loop uses. It opened on the night of 12 December as the Christmas logic puzzle, with a map challenge, practice on ⬡4 · ⬡5 · ⬡6, friend matches and an illustrated guide from day one.',
+      'In Hex Slitherlink you draw one closed loop on a big hexagon made of hexagonal cells. A number tells how many of its cell\'s six sides the loop uses. It opened on the night of 12 December as the Christmas logic puzzle, with a map challenge, practice on ⬡4 · ⬡5 · ⬡6, friend matches and an illustrated guide from day one.',
       'Moving slitherlink onto hexagons changed more than expected. These notes cover **a solver that colours cells instead of lines**, handling and drawing a hex grid with coordinates, picking a side with a finger, and the numbers from checking the boards.',
     ],
     summary: 'Three cells at every corner → colour cells in or out and the loop takes care of itself. Axial coordinates, an SVG board, taps to the nearest side and drags from corner to corner, 50 boards per size checked.',
@@ -190,7 +190,7 @@ const article: DevlogArticle = {
         title: 'Making and checking boards',
         blocks: [
           { type: 'p', text: 'The generator follows the other logic puzzles: grow a random inside region with no holes to fix the loop, write every number, then take numbers away while the solver still finishes within the size\'s rules. Each size asks for something different: ⬡4 solves on the number rules, ⬡5 needs the connection rule at least once, and ⬡6 (the challenge) keeps only boards that need the connection rule twice or more and **at least one what-if**, so a big board is more than just big.' },
-          { type: 'table', head: ['Board', 'Cells', 'Sides', 'Numbers', 'What-ifs', 'ms per board'], rows: CHECK, caption: '`scripts/hexslither/check.ts`, 50 boards per size, 2026-12-17. Numbers and what-ifs: mean. Time: median.' },
+          { type: 'table', head: ['Board', 'Cells / sides', 'Numbers', 'What-ifs', 'ms'], rows: CHECK, caption: '`scripts/hexslither/check.ts`, 50 boards per size, 2026-12-17. Numbers and what-ifs: mean. ms: median time to make one board.' },
           { type: 'list', items: [
             '**Exhaustive check.** On ⬡2 and ⬡3 every in/out colouring is built, and a separate check that looks only at sides (0 or 2 lines at each dot, one connected loop) decides which are loops. On 420 random clue boards the answer counts matched the solver every time.',
             '**Generated boards.** Same seed, same board; exactly one loop by search; the solver finishes within the size\'s rules.',
