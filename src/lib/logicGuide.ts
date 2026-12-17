@@ -1506,7 +1506,7 @@ const LIGHT_KO: GuideCopy = {
     { q: '대각선으로 놓인 전구도 서로 비추나요?', a: '아니요. 빛은 가로·세로로만 가요. 대각선으로 붙은 두 전구는 괜찮아요.' },
     { q: '숫자 없는 검은 칸 옆에도 전구를 둬도 되나요?', a: '네. 숫자 없는 검은 칸은 빛을 막는 벽일 뿐, 옆 전구 수에는 제한이 없어요.' },
     { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 판은 정답이 하나뿐인지 컴퓨터로 확인하고, 사람이 쓰는 규칙으로 끝까지 풀리는지도 확인한 뒤에 나와요. 쉬움은 기본 규칙만으로, 보통과 어려움은 "여기에 놓으면?" 추론을 몇 번 써야 풀려요.' },
-    { q: '랭킹이나 챌린지도 있나요?', a: '지금은 난이도별 연습으로 열려 있어요. 기록과 맵 뺏기 챌린지는 준비 중이에요.' },
+    { q: '랭킹이나 챌린지도 있나요?', a: '네. 맵 뺏기에서 새 맵을 차지하거나 남의 맵을 더 빨리 풀어 빼앗을 수 있고, 가장 많은 맵을 가진 사람이 1위 왕관을 받아요. 난이도별 연습도 그대로 있어요.' },
   ],
 };
 
@@ -1577,11 +1577,11 @@ const LIGHT_EN: GuideCopy = {
     { q: 'Do bulbs light each other diagonally?', a: 'No. Light only runs along rows and columns, so two bulbs touching at a corner are fine.' },
     { q: 'Can I put bulbs next to a black cell without a number?', a: 'Yes. A plain black cell is just a wall that blocks light; it sets no limit on the bulbs around it.' },
     { q: 'Will I ever have to guess?', a: 'No. Every board is checked by computer to have one answer and to be solvable with the rules a person uses. Easy needs only the plain rules; Normal and Hard need a few "what if" steps.' },
-    { q: 'Are there rankings or a challenge?', a: 'Not yet: Light Up is open as practice at three levels. Records and the map challenge are on the way.' },
+    { q: 'Are there rankings or a challenge?', a: 'Yes. In the map challenge you claim new boards or steal others\' boards by solving them faster, and whoever holds the most boards wears the crown. Practice at three levels is still there.' },
   ],
 };
 
-export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
+export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass' | 'kakuro'>; // 카쿠로's guide lives in src/content/guides/kakuro.tsx
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
   masyu: { ko: MASYU_KO, en: MASYU_EN },
   nonogram: { ko: NONO_KO, en: NONO_EN },

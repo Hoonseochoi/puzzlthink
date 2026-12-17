@@ -4,8 +4,8 @@ import GameGate from '@/components/GameGate';
 import GameIntroHero from '@/components/GameIntroHero';
 import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
-import KakuroGame from '@/components/kakuro/KakuroGame';
-import { KAKURO_ACCENT, KAKURO_INK } from '@/components/kakuro/KakuroArt';
+import LogicGame from '@/components/logic/LogicGame';
+import { LOGIC } from '@/lib/logicPuzzles';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -37,8 +37,8 @@ export default async function KakuroPage({ params }: { params: Promise<{ locale:
         ...(faq ? [faqJsonLd(faq)] : []),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: '/kakuro' }]),
       ] }} />
-      <GameGate game="kakuro" accent={KAKURO_ACCENT} ink={KAKURO_INK} hero={<GameIntroHero locale={locale} id="kakuro" />} guide={<GameArticle locale={locale} game="kakuro" />}>
-        <KakuroGame />
+      <GameGate game="kakuro" accent={LOGIC.kakuro.accent} ink={LOGIC.kakuro.ink} hero={<GameIntroHero locale={locale} id="kakuro" />} guide={<GameArticle locale={locale} game="kakuro" />}>
+        <LogicGame game="kakuro" />
       </GameGate>
     </>
   );

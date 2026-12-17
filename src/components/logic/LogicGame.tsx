@@ -28,6 +28,9 @@ import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
 import LightUpBoard from './LightUpBoard';
+import KakuroLogicBoard from './KakuroLogicBoard';
+import type { KakuroNotes } from '@/components/kakuro/KakuroBoard';
+import { KAKURO_LEVELS } from '@/lib/kakuro';
 import HexSlitherBoard, { type HexTool } from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
@@ -66,9 +69,12 @@ const readSave = (game: LogicGameId): LocalSave | null => { try { const v = JSON
 const dropSave = (game: LogicGameId) => { try { localStorage.removeItem(saveKey(game)); } catch { /* optional */ } };
 
 const readMode = (): Mode => {
-  const m = new URLSearchParams(window.location.search).get('mode');
-  return m === 'practice' || m === 'beat' ? m : 'challenge';
+  const q = new URLSearchParams(window.location.search), m = q.get('mode');
+  // 카쿠로's older links (?level=easy …) open practice at that level.
+  return m === 'practice' || m === 'beat' ? m : m === null && q.has('level') ? 'practice' : 'challenge';
 };
+/** A practice board kept in this browser (one per size): its seed, marks, notes and time so far (카쿠로's format). */
+type PracticeSave = { size: number; seed: number; marks: number[]; notes?: KakuroNotes; elapsed: number };
 
 /** One move = the changes of one tap or drag, kept for undo. */
 type Move = { gesture: number; undo: [number, number][] };
@@ -81,11 +87,11 @@ type Move = { gesture: number; undo: [number, number][] };
  */
 export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Above the mode tabs (블록쌓기's 기본 / 유리 switch). */ topSlot?: React.ReactNode }) {
   const spec = LOGIC[game];
-  // 라이트업 has no challenge pool, rankings or records yet: practice only, no mode tabs.
+  // A game with no challenge pool, rankings or records: practice only, no mode tabs.
   const practiceOnly = !!spec.practiceOnly;
-  const ranked = game as Exclude<LogicGameId, 'lightup'>; // the challenge paths below never run for a practice-only game
   const isBlock = game === 'blockstack' || game === 'blockglass'; // 블록쌓기 (기본 and 유리 블록)
   const t = useTranslations('Logic');
+  const tk = useTranslations('Kakuro');
   const tc = useTranslations('Common');
   const tx = useTranslations('Xmas');
   const name = tc(spec.catalog);
@@ -97,6 +103,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const [historyOf, setHistoryOf] = useState<string | null>(null); // board whose owner history is open in the list
   const minSec = (ms: number) => { const s = Math.floor(ms / 1000); return t('minSec', { m: Math.floor(s / 60), s: s % 60 }); };
   const [marks, setMarks] = useState<number[]>([]);
+  const [notes, setNotes] = useState<KakuroNotes>({}); // 카쿠로's pencil marks (page only; practice keeps them saved)
   const [tool, setTool] = useState<NonoTool>('fill');
   const [hexTool, setHexTool] = useState<HexTool>('pen');
   const [phase, setPhase] = useState<Phase>('lobby');
@@ -135,9 +142,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const timers = useRef<number[]>([]);
   const boardRef = useRef<LogicBoard | null>(null);
   const traceRef = useRef<LogicTraceRecorder | null>(null); // the input trace of a challenge run (not practice)
+  const notesRef = useRef<KakuroNotes>({});
+  const modeRef = useRef<Mode>('challenge');
 
   const setPhaseNow = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   const setWork = (next: number[]) => { marksRef.current = next; setMarks(next); };
+  const setNotesNow = (next: KakuroNotes) => { notesRef.current = next; setNotes(next); };
   const clearTimers = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = []; };
 
   /** The run's clock in ms: time on the board, pauses left out (boardNow never goes back, unlike Date.now()). */
@@ -149,9 +159,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
    * does from the moment it hands out the run: the wait for the board and the time to build it (a second or more for a
    * big 스타배틀 on a phone) count on both sides, so the countdown never shows more time than the server counts.
    */
-  const begin = (b: LogicBoard, restore?: { steps: LogicStep[]; elapsed: number }, asked?: number) => {
+  const begin = (b: LogicBoard, restore?: { steps: LogicStep[]; elapsed: number; notes?: KakuroNotes }, asked?: number) => {
     clearTimers();
     boardRef.current = b; setBoard(b);
+    setNotesNow(restore?.notes && typeof restore.notes === 'object' ? restore.notes : {});
     const marks0 = emptyMarks(b);
     if (restore) for (const [i, v] of restore.steps) if (i >= 0 && i < marks0.length) marks0[i] = v;
     setWork(marks0);
@@ -172,12 +183,31 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     const save: LocalSave = { run: r.run, steps: stepsRef.current, elapsed: clock() };
     try { localStorage.setItem(saveKey(game), JSON.stringify(save)); } catch { /* optional */ }
   };
+  /** Practice boards kept in this browser, one per size (카쿠로): a reload, a later visit or another size carries on. */
+  const practiceKey = (s: number) => (spec.practiceSave ? `${spec.practiceSave}${s}` : null);
+  const readPractice = (s: number): PracticeSave | null => {
+    const key = practiceKey(s);
+    if (!key) return null;
+    try {
+      const v = JSON.parse(localStorage.getItem(key) ?? 'null');
+      return v && v.size === s && typeof v.seed === 'number' && Array.isArray(v.marks) && v.marks.length === s * s ? v : null;
+    } catch { return null; }
+  };
+  const keepPractice = () => {
+    const b = boardRef.current, key = b && practiceKey(b.size);
+    if (!b || !key || runRef.current || modeRef.current !== 'practice' || phaseRef.current !== 'play') return;
+    const save: PracticeSave = { size: b.size, seed: b.seed, marks: marksRef.current, notes: notesRef.current, elapsed: Math.max(0, Math.round(clock())) };
+    try { localStorage.setItem(key, JSON.stringify(save)); localStorage.setItem(`${spec.practiceSave}last`, String(b.size)); } catch { /* optional */ }
+  };
+  const dropPractice = () => { const key = boardRef.current && practiceKey(boardRef.current.size); if (key) try { localStorage.removeItem(key); } catch { /* optional */ } };
+  const changeNotes = (next: KakuroNotes) => { setNotesNow(next); keepPractice(); };
+
   /** Leaving the board: the clock stops, and a challenge run is paused on the server with its moves so far. */
   const pause = () => {
     if (phaseRef.current !== 'play' || pausedRef.current !== null || !boardRef.current) return;
     const at = boardNow();
     pausedRef.current = at; setPausedAt(at);
-    keepLocal();
+    keepLocal(); keepPractice();
     const r = runRef.current;
     if (r) pauseSent.current = pauseMap(r.run, stepsRef.current, at - startedRef.current);
   };
@@ -205,9 +235,23 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     });
   };
 
-  const startPractice = (s: number) => {
+  /** A practice board at size `s`: the one kept for that size, if any (unless `fresh`), else a new one. */
+  const startPractice = (s: number, fresh = false) => {
+    keepPractice();
     setSize(s); runRef.current = null; setRun(null);
-    begin(buildBoard(game, s, newSeed()));
+    const kept = fresh ? null : readPractice(s);
+    if (!kept) { begin(buildBoard(game, s, newSeed())); keepPractice(); return; }
+    const b = buildBoard(game, s, kept.seed);
+    const steps = kept.marks.flatMap((v, i) => (Number.isInteger(v) && v > 0 && v <= 9 && !(b.kind === 'kakuro' && b.puzzle.black[i]) ? [[i, v, 0] as LogicStep] : []));
+    begin(b, { steps, elapsed: Math.max(0, Number(kept.elapsed) || 0), notes: kept.notes });
+  };
+  /** The practice size to open on: ?level= (카쿠로's older links), else the last one played here, else the middle one. */
+  const firstPracticeSize = () => {
+    const level = new URLSearchParams(window.location.search).get('level');
+    const fromLevel = game === 'kakuro' ? KAKURO_LEVELS.find((l) => l.id === level)?.size : undefined;
+    let last: number | null = null;
+    try { last = spec.practiceSave ? Number(localStorage.getItem(`${spec.practiceSave}last`)) : null; } catch { /* optional */ }
+    return fromLevel ?? (last && spec.sizes.includes(last) ? last : spec.sizes[1]);
   };
 
   /** Leaving a running challenge (another mode) pauses it: the lobby offers to carry on. */
@@ -219,10 +263,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   };
 
   const switchMode = (m: Mode) => {
-    abandon(); clearTimers();
-    setMode(m); setResult(null); setError(null); setFocus(null);
-    const url = new URL(window.location.href); url.searchParams.set('mode', m); url.searchParams.delete('board'); window.history.replaceState(null, '', url);
-    if (m === 'practice') startPractice(spec.sizes[1]);
+    const first = m === 'practice' ? firstPracticeSize() : 0; // before the URL loses ?level=
+    keepPractice(); abandon(); clearTimers();
+    boardRef.current = null; // the board being left is never kept as a practice board of the next mode
+    modeRef.current = m; setMode(m); setResult(null); setError(null); setFocus(null);
+    const url = new URL(window.location.href); url.searchParams.set('mode', m); url.searchParams.delete('board'); url.searchParams.delete('level'); window.history.replaceState(null, '', url);
+    if (m === 'practice') startPractice(first);
     else { boardRef.current = null; setBoard(null); setPhaseNow('lobby'); setListTick((n) => n + 1); }
   };
 
@@ -280,7 +326,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setResuming(false);
     if (!data) { setSaved(null); setError(t('errResume')); setListTick((n) => n + 1); return; }
     const m: Mode = data.kind === 'beat' ? 'beat' : 'challenge';
-    setMode(m); setFocus(null);
+    modeRef.current = m; setMode(m); setFocus(null);
     const url = new URL(window.location.href); url.searchParams.set('mode', m); url.searchParams.delete('board'); window.history.replaceState(null, '', url);
     // This browser may hold moves made after the last pause reached the server.
     const steps = kept?.run === data.run && kept.steps.length > (data.steps?.length ?? 0) ? kept.steps : data.steps ?? [];
@@ -331,7 +377,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     // instead of showing it as failed: the fail text says "시간 안에 풀지 못했어요", which is wrong for a lost answer (12/14).
     setUnsure(cleared && !data);
     setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
-    if (data) reportGame(`${game}-${r.run}`, ranked, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
+    if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
     else announceGameFinished(cleared ? 'win' : 'loss'); // no answer from the server: the run still ended here
     setListTick((n) => n + 1);
   };
@@ -358,11 +404,12 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     }
     setWork(next);
     if (solved(b, next)) {
+      if (mode === 'practice') dropPractice();
       setEndMs(clock());
       if (b.kind === 'blockstack') setOwnRun({ board: b, frames: stepsRef.current.filter(([, , ms]) => ms > 0).map(([i, v]) => ({ changes: [[i, v]] as [number, number][] })) });
       setPhaseNow('solved');
       if (mode !== 'practice') endRun(true); else announceGameFinished('win');
-    }
+    } else if (mode === 'practice') keepPractice();
   };
 
   const undo = () => {
@@ -378,13 +425,14 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setConfirmClear(false);
     // Back to a fresh board (비나이로 keeps its starting stones).
     const base = boardRef.current ? emptyMarks(boardRef.current) : [];
+    setNotesNow({});
     apply(marksRef.current.map((m, i) => [i, base[i] ?? 0] as [number, number]).filter(([i, v]) => marksRef.current[i] !== v), -2);
   };
 
   const giveUp = () => {
     if (!boardRef.current || phaseRef.current !== 'play') return;
     setEndMs(clock());
-    if (mode !== 'practice') endRun(false); else announceGameFinished('loss');
+    if (mode !== 'practice') endRun(false); else { dropPractice(); announceGameFinished('loss'); }
     setPhaseNow(mode === 'beat' ? 'failed' : 'gaveUp');
   };
 
@@ -423,6 +471,8 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
         ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'lightup'
         ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+      : board.kind === 'kakuro'
+        ? <KakuroLogicBoard board={board} marks={marks} notes={notes} onNotes={changeNotes} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hexslither'
         ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
@@ -467,7 +517,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
         {xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}
         <GameUpdates game={game} /><BugReport /><LanguageSwitcher compact dark />
-        {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
+        {mode === 'practice' && <button type="button" onClick={() => startPractice(size, true)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>
 
       <main className={MAIN}>
@@ -502,7 +552,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('fairNote')}</p>
                   <div className="mt-4"><LogicReplayButton game={game} /></div>
                   {!ready ? null : !signedIn && configured ? (
-                    <div className="mt-5 flex flex-col items-center gap-2"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${ranked}_challenge`} /></div>
+                    <div className="mt-5 flex flex-col items-center gap-2"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${game}_challenge`} /></div>
                   ) : (
                     <button type="button" disabled={phase === 'starting'} onClick={() => startRun('challenge')} className={`${BTN_ACCENT} mt-6 w-full py-3.5 text-sm`}>
                       {phase === 'starting' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}{t('newStart')}
@@ -525,7 +575,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   )}
                   <div className="mb-3"><LogicReplayButton game={game} /></div>
                   <p className="mb-2 break-keep text-xs leading-5 text-white/50">{t('beatDesc')}</p>
-                  {!signedIn && configured && ready && <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${ranked}_beat`} /></div>}
+                  {!signedIn && configured && ready && <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${game}_beat`} /></div>}
                   {boards === null ? <p className="flex items-center gap-2 py-6 text-xs text-white/40"><Loader2 size={12} className="animate-spin" />{t('loading')}</p>
                     : !boards.length ? <p className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-white/45">{t('boardsEmpty')}</p>
                     : <ul className="space-y-1.5">
@@ -552,13 +602,13 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
           ) : (
             <>
               <div className="mb-3 flex items-end justify-between gap-3 px-1">
-                <div>
+                <div className="min-w-0">
                   <p className={KICKER}>{mode === 'practice' ? t('practiceKicker') : mode === 'beat' ? t('beatKicker', { name: run?.holder ?? '' }) : t('newKicker')} · {sizeLabel(game, board?.size)}</p>
                   {mode === 'practice' && phase === 'play' && (
-                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s, k) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{practiceOnly ? <span className="whitespace-nowrap">{t(`practiceLevel_${k}`)}<span className="ml-1 hidden sm:inline">{sizeLabel(game, s)}</span></span> : sizeLabel(game, s)}</button>)}</div>
+                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s, k) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{spec.levels ? <span className="whitespace-nowrap">{game === 'kakuro' ? tk(`level_${KAKURO_LEVELS[k].id}`) : t(`practiceLevel_${k}`)}<span className="ml-1 hidden sm:inline">{sizeLabel(game, s)}</span></span> : sizeLabel(game, s)}</button>)}</div>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex shrink-0 items-center gap-1.5">
                   <LogicRulesTip game={game} running={mode !== 'practice' && phase === 'play'} />
                   <p className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-sm font-black ${limitMs !== null && phase === 'play' && limitMs - elapsed < 30000 ? 'animate-pulse bg-(--accent) text-(--accent-ink)' : 'bg-black/50 text-white/85 ring-1 ring-white/10'}`}>
                     {limitMs !== null ? <Timer size={14} /> : <Clock3 size={14} />}{formatClock(limitMs !== null && phase === 'play' ? Math.max(0, limitMs - elapsed) : elapsed)}
@@ -623,7 +673,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </>}
                   <div className={`mt-4 grid gap-2 ${practiceOnly ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     {mode === 'practice' ? <>
-                      <button type="button" onClick={() => startPractice(size)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
+                      <button type="button" onClick={() => startPractice(size, true)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
                       {!practiceOnly && <button type="button" onClick={() => switchMode('challenge')} className={`py-3 ${BTN}`}><Sparkles size={14} />{t('mode_challenge')}</button>}
                     </> : <>
                       <button type="button" onClick={() => startRun('challenge')} className={`py-3 ${BTN_ACCENT}`}><Sparkles size={14} />{t('newAgain')}</button>

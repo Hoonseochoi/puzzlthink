@@ -46,8 +46,8 @@ export const GAMES: readonly CatalogGame[] = [
   { id: 'nurikabe', href: '/nurikabe', color: '#8fe05a', hasGuide: true }, // new on 12/11
   { id: 'hitori', href: '/hitori', color: '#d977ff', hasGuide: true }, // new on 12/11
   { id: 'kenken', href: '/kenken', color: '#f2e14a', hasGuide: true }, // new on 12/11
-  { id: 'lightup', href: '/light-up', color: '#ffd45e', hasGuide: true }, // new on 12/17 (practice only: no challenge pool or records yet)
-  { id: 'kakuro', href: '/kakuro', color: '#ff9a5c', hasGuide: true }, // new on 12/17 (practice only)
+  { id: 'lightup', href: '/light-up', color: '#ffd45e', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
+  { id: 'kakuro', href: '/kakuro', color: '#ff9a5c', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
   { id: 'pointOmok', href: '/point-omok', color: '#ff5d8f', hasGuide: true },
   { id: 'equationSignal', href: '/equation-signal', color: '#b6e33a', hasGuide: true },
   { id: 'blackWhite', href: '/black-white', color: '#2b2b31', hasGuide: true },

@@ -1,5 +1,5 @@
-// 카쿠로 guide. Rules follow src/lib/kakuro.ts and src/components/kakuro/KakuroGame.tsx: practice only, 입문 6×6 ·
-// 보통 8×8 · 어려움 10×10 (the top row and left column hold clues), boards drawn in the browser with exactly one answer
+// 카쿠로 guide. Rules follow src/lib/kakuro.ts and the shared logic page (src/components/logic/LogicGame.tsx): 맵 뺏기 on
+// 8×8 boards from the server's pool, practice at 입문 6×6 · 보통 8×8 · 어려움 10×10 (the top row and left column hold clues), boards drawn in the browser with exactly one answer
 // that the run solver reaches with no guessing, notes, the 조합 hint, red for a repeat or a run that cannot make its sum.
 // The full 2- and 3-cell combination tables are built from combos() in src/lib/kakuro.ts; the worked example is
 // KAKURO_EXAMPLE in src/lib/logicGuideExamples.ts (checked by scripts/guides/check-examples.ts), drawn by KakuroGuideFigure.
@@ -73,7 +73,7 @@ const guide: GameGuide = {
             ['보통', '8×8', '약 30칸', '교차 칸 좁히기가 필요해요'],
             ['어려움', '10×10', '약 50칸', '여러 줄을 함께 따져야 하는 곳이 나와요'],
           ], caption: '판 크기에는 단서가 들어가는 맨 윗줄과 맨 왼쪽 줄이 포함돼요.' },
-          { type: 'callout', tone: 'note', title: '기록과 이어 하기', text: '카쿠로는 지금 **연습 모드**만 있어요. 푸는 중인 판은 이 기기에 저장돼서, 창을 닫았다 와도 이어서 풀 수 있어요. 화면을 떠나 있는 동안은 시계가 멈춰요.' },
+          { type: 'callout', tone: 'note', title: '맵 뺏기와 이어 하기', text: '**맵 뺏기**에서는 보통(8×8) 새 맵을 처음 풀어 내 맵으로 만들거나, 다른 사람의 맵을 그 사람 기록보다 빨리 풀어 빼앗아요. 맵을 가장 많이 가진 사람이 랭킹 1위예요. **연습**에서 푸는 중인 판은 이 기기에 저장돼서, 창을 닫았다 와도 이어서 풀 수 있어요. 화면을 떠나 있는 동안은 시계가 멈춰요.' },
         ],
       },
       {
@@ -176,7 +176,7 @@ const guide: GameGuide = {
       { q: '0이나 10 이상도 넣을 수 있나요?', a: '아니요. 흰 칸에는 1부터 9까지만 들어가요. 그래서 2칸 줄의 합은 3~17, 3칸 줄의 합은 6~24 사이예요.' },
       { q: '정답이 여러 개인 판도 있나요?', a: '없어요. PUZZLTHINK의 카쿠로 판은 정답이 딱 하나뿐이고, 찍지 않고 논리만으로 끝까지 풀리는지 만들 때 컴퓨터로 확인해요.' },
       { q: '조합 힌트를 켜면 너무 쉬워지지 않나요?', a: '조합 힌트는 종이 카쿠로를 풀 때 옆에 두는 조합표와 같아요. 어느 칸이 어떤 숫자인지는 알려 주지 않아요. 익숙해지면 꺼 두고 풀어 보세요.' },
-      { q: '랭킹이나 기록은 있나요?', a: '지금은 연습 모드만 있어요. 푼 시간은 화면에 보여 주지만 기록으로 남지는 않아요.' },
+      { q: '랭킹이나 기록은 있나요?', a: '있어요. 맵 뺏기에서 새 맵을 풀면 그 맵이 내 것이 되고, 더 빨리 푼 사람이 빼앗아 가요. 맵을 가장 많이 가진 사람이 랭킹 1위이고 1위 왕관을 받아요. 연습 모드의 시간은 기록으로 남지 않아요.' },
       { q: '풀던 판은 어떻게 이어서 하나요?', a: '푸는 중인 판은 이 기기에 저장돼요. 카쿠로 페이지를 다시 열면 같은 판, 같은 시간에서 이어져요. 다른 난이도를 고르면 새 판이 시작돼요.' },
     ],
     cta: { title: '입문 6×6부터 풀어 볼까요?', body: '조합표를 옆에 두고 첫 판을 끝내 보세요. 로그인 없이 바로.', button: '카쿠로 하러 가기' },
@@ -227,7 +227,7 @@ const guide: GameGuide = {
             ['Normal', '8×8', 'about 30', 'Needs crossing-cell work'],
             ['Hard', '10×10', 'about 50', 'Some spots need several runs at once'],
           ], caption: 'The board size counts the top row and left column, which hold clues.' },
-          { type: 'callout', tone: 'note', title: 'Records and carrying on', text: 'Kakuro is **practice only** for now. The board you are solving is saved on this device, so you can close the page and pick it up later. The clock stops while you are away.' },
+          { type: 'callout', tone: 'note', title: 'Map challenge and carrying on', text: 'In the **map challenge** you claim a new 8×8 map by solving it first, or take someone else’s map by solving it faster than their time. Whoever holds the most maps leads the ranking. In **practice**, the board you are solving is saved on this device, so you can close the page and pick it up later. The clock stops while you are away.' },
         ],
       },
       {
@@ -329,7 +329,7 @@ const guide: GameGuide = {
       { q: 'Can I use 0 or numbers above 9?', a: 'No. White cells take 1 to 9 only, so a two-cell run adds to 3–17 and a three-cell run to 6–24.' },
       { q: 'Can a board have more than one answer?', a: 'No. Every PUZZLTHINK Kakuro board has exactly one answer, and the generator checks that it can be reached by logic with no guessing.' },
       { q: 'Does the Combos hint make it too easy?', a: 'It is the combination table you keep beside a paper Kakuro. It never says which digit goes in which cell. Once you are used to it, try solving with it off.' },
-      { q: 'Are there rankings or records?', a: 'Not yet: Kakuro is practice only. Your time is shown, but not saved as a record.' },
+      { q: 'Are there rankings or records?', a: 'Yes. In the map challenge a new map you solve becomes yours, and anyone faster takes it. Whoever holds the most maps is #1 and wears the crown. Practice times are not saved as records.' },
       { q: 'How do I carry on with a board?', a: 'The board you are solving is saved on this device. Open the Kakuro page again and it comes back at the same time. Picking another level starts a new board.' },
     ],
     cta: { title: 'Start with an Easy 6×6?', body: 'Keep the combination table at hand and finish your first board. No sign-in needed.', button: 'Play Kakuro' },

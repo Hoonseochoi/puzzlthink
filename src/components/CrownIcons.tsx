@@ -263,6 +263,41 @@ const LOOKS: Record<GameId, Look> = {
       return <>{at.map((p, i) => <path key={`h${i}`} d={hex(p)} fill={i === 0 || i === 2 || i === 3 ? '#ffffff' : 'none'} fillOpacity=".55" stroke="#1d4f91" strokeOpacity=".3" strokeWidth=".8" />)}{loop.map(([i, k], j) => { const [x1, y1, x2, y2] = side(i, k); return <g key={`l${j}`}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1e6b47" strokeWidth="2.4" strokeLinecap="round" /><circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="1.9" fill={bulbs[j % 4]} stroke="#ffffff" strokeWidth=".6" /></g>; })}{T(at[0][0], at[0][1] + 3.2, '4', 9, '#d7263d')}{T(at[1][0], at[1][1] + 3.2, '2', 9, '#d7263d')}{T(at[5][0], at[5][1] + 3.2, '1', 9, '#d7263d')}</>;
     },
   },
+  // 라이트업: the stone is a solved 5×5 board: black cells (two with their numbers), the cells the bulbs light glowing
+  // warm, and every bulb a small glowing go stone with a ring of light.
+  lightup: {
+    body: ['#fff7d6', '#ffd45e', '#7a5600'], metal: 'gold', gem: '#ff8a3d', glow: '#ffe27a',
+    pat: () => {
+      const n = 5, x0 = 14, y0 = 21, s = 72 / n;
+      const black: [number, number, string][] = [[1, 1, '1'], [1, 3, ''], [3, 1, ''], [3, 3, '2']];
+      const bulbs: [number, number][] = [[0, 1], [1, 4], [2, 3], [3, 2], [4, 0]];
+      const at = (r: number, c: number) => [x0 + c * s, y0 + r * s] as const;
+      return <>
+        <rect x={x0} y={y0} width="72" height="72" fill="#fff4c2" fillOpacity=".55" />
+        <path d={grid(x0, y0, x0 + 72, y0 + 72, n)} stroke="#7a5600" strokeOpacity=".25" strokeWidth=".7" />
+        {black.map(([r, c, v]) => { const [x, y] = at(r, c); return <g key={`b${r}${c}`}><rect x={x} y={y} width={s} height={s} fill="#2b2210" />{v && T(x + s / 2, y + s / 2 + 3.6, v, 10, '#ffffff')}</g>; })}
+        {bulbs.map(([r, c]) => { const [x, y] = at(r, c), cx = x + s / 2, cy = y + s / 2; return <g key={`l${r}${c}`}><circle cx={cx} cy={cy} r="6.6" fill="#fff3a0" fillOpacity=".7" /><circle cx={cx} cy={cy} r="4.6" fill="#ffd23f" stroke="#8a5a00" strokeWidth=".9" /><circle cx={cx - 1.4} cy={cy - 1.5} r="1.4" fill="#ffffff" fillOpacity=".9" /></g>; })}
+      </>;
+    },
+  },
+  // 카쿠로: the stone is a solved corner of a board: clue cells split by their diagonal (across sum above, down sum
+  // below), and a white number stone in every white cell.
+  kakuro: {
+    body: ['#ffe6d4', '#ff9a5c', '#7a3000'], metal: 'rose', gem: '#ffffff', glow: '#ffb07a',
+    pat: () => {
+      const s = 18, x0 = 14, y0 = 21;
+      const vals = ['124', '312', '241'];
+      const across = ['7', '6', '7'], down = ['6', '7', '7'];
+      const clue = (x: number, y: number, a: string, d: string) => <><rect x={x} y={y} width={s} height={s} fill="#2a1408" stroke="#7a3000" strokeOpacity=".5" strokeWidth=".6" /><path d={`M${x} ${y}L${x + s} ${y + s}`} stroke="#ffb07a" strokeOpacity=".55" strokeWidth=".8" />{a && T(x + s * 0.7, y + s * 0.42, a, 6.4, '#ffb07a')}{d && T(x + s * 0.3, y + s * 0.88, d, 6.4, '#ffb07a')}</>;
+      return <>
+        <path d={grid(x0, y0, x0 + 72, y0 + 72, 4)} stroke="#7a3000" strokeOpacity=".22" strokeWidth=".7" />
+        {clue(x0, y0, '', '')}
+        {down.map((d, k) => <g key={`d${k}`}>{clue(x0 + (k + 1) * s, y0, '', d)}</g>)}
+        {across.map((a, k) => <g key={`a${k}`}>{clue(x0, y0 + (k + 1) * s, a, '')}</g>)}
+        {vals.flatMap((row, r) => [...row].map((v, c) => <g key={`n${r}${c}`}><circle cx={x0 + (c + 1.5) * s} cy={y0 + (r + 1.5) * s} r="6.2" fill="#ffffff" stroke="#7a3000" strokeWidth=".9" />{T(x0 + (c + 1.5) * s, y0 + (r + 1.5) * s + 3.2, v, 9, '#2b1300')}</g>))}
+      </>;
+    },
+  },
   // 켄켄: the stone is the solved 4×4 board: cage walls, targets in the corners, a white number stone in every cell.
   kenken: {
     body: ['#fffbd6', '#f2e14a', '#6b5c00'], metal: 'gold', gem: '#ffffff', glow: '#f2e14a',

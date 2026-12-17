@@ -10,6 +10,7 @@ import { type HitoriRule, solveSteps as hitoriSteps } from './hitori';
 import { type KenRule, cageLabel, cageIndex, solveSteps as kenSteps } from './kenken';
 import { type HexRule, geometry as hexGeometry, solveSteps as hexSteps } from './hexslither';
 import { type LightRule, solveSteps as lightSteps } from './lightup';
+import { combos as kakuroCombos, runs as kakuroRuns, solveSteps as kakuroSteps } from './kakuro';
 import { type Puzzle as SlitherPuzzle, generatePuzzle as slitherPuzzle, geometry as slitherGeometry } from './slitherlink';
 
 export type ReplayNote = { ko: string; en: string; at?: number };
@@ -38,6 +39,7 @@ const DEMO: Record<LogicGameId, { size: number; seed: number }> = {
   kenken: { size: 4, seed: 20271221 },
   hexslither: { size: 4, seed: 20271212 },
   lightup: { size: 7, seed: 20271217 },
+  kakuro: { size: 6, seed: 20271217 }, // the home card's board (KAKURO_DEMO)
 };
 
 const rc = (n: number, i: number) => [Math.floor(i / n) + 1, (i % n) + 1] as const;
@@ -317,6 +319,28 @@ function lightReplay(b: Extract<LogicBoard, { kind: 'lightup' }>): ReplayFrame[]
     else s.cells.forEach((c, k) => frames.push({ changes: [[c, s.value]], note: k === 0 ? note : undefined }));
   }
   frames.push({ changes: [], note: { ko: '완성! 모든 칸이 밝고, 전구끼리는 서로 비추지 않아요.', en: 'Done! Every cell is lit, and no bulb shines on another.' } });
+  return frames;
+}
+
+// ── 카쿠로: the run solver one run at a time; a bubble when a run has one way to make its sum, and where two runs cross ──
+function kakuroReplay(b: Extract<LogicBoard, { kind: 'kakuro' }>): ReplayFrame[] {
+  const rs = kakuroRuns(b.puzzle);
+  let onlySaid = 0, crossSaid = 0;
+  const frames: ReplayFrame[] = [{ changes: [], note: { ko: '검은 칸의 숫자는 오른쪽(위) · 아래쪽(아래)으로 이어진 칸들의 합이에요. 만드는 방법이 적은 합부터 볼게요.', en: 'A black cell\'s numbers are the sums of the run to its right (top) and below it (bottom). Start with sums that can be made only a few ways.' } }];
+  for (const s of kakuroSteps(b.puzzle).steps) {
+    const run = rs[s.run], sets = kakuroCombos(run.cells.length, run.sum);
+    let note: ReplayNote | undefined;
+    if (sets.length === 1 && onlySaid < 2) {
+      onlySaid++;
+      const set = sets[0].join('+');
+      note = { ko: `${run.cells.length}칸으로 합 ${run.sum}을 만드는 방법은 ${set}뿐이에요. 겹치는 줄과 맞춰 보면 이 칸은 ${s.value}이에요.`, en: `${run.sum} in ${run.cells.length} cells can only be ${set}. Checked against the crossing run, this cell is ${s.value}.`, at: s.cell };
+    } else if (sets.length > 1 && crossSaid < 2) {
+      crossSaid++;
+      note = { ko: `가로 합과 세로 합이 겹치는 칸이에요. 두 줄 모두에 들어갈 수 있는 숫자는 ${s.value}뿐이에요.`, en: `Two runs cross here. ${s.value} is the only digit that still fits both.`, at: s.cell };
+    }
+    frames.push({ changes: [[s.cell, s.value]], note });
+  }
+  frames.push({ changes: [], note: { ko: '완성! 모든 줄이 합을 맞추고, 한 줄에 같은 숫자는 없어요.', en: 'Done! Every run makes its sum, with no digit twice in a run.' } });
   return frames;
 }
 
@@ -740,6 +764,7 @@ export function buildReplay(game: ReplayGame): Replay {
       : board.kind === 'kenken' ? kenReplay(board)
       : board.kind === 'hexslither' ? hexReplay(board)
       : board.kind === 'lightup' ? lightReplay(board)
+      : board.kind === 'kakuro' ? kakuroReplay(board)
       : board.kind === 'starbattle' ? starReplay(board)
         : board.kind === 'masyu' ? masyuReplay(board)
           : board.kind === 'onestroke' ? oneStrokeReplay(board)

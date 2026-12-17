@@ -161,7 +161,7 @@ const article: DevlogArticle = {
             '키보드도 돼요. 숫자, 화살표, Backspace, 메모는 M.',
             '다른 앱에 다녀오면 시계가 멈추고, 단계마다 하던 판이 기기에 저장돼서 다시 열면 이어서 풀 수 있어요.',
           ] },
-          { type: 'callout', tone: 'note', title: '아직 연습 모드만 있어요', text: '두 퍼즐 모두 지금은 연습만 열려 있어요. 맵 뺏기 챌린지를 열려면 서버의 퍼즐 풀과 기록 테이블에 게임을 추가하는 작업이 필요한데, 그건 다음 일로 남겨 뒀어요.' },
+          { type: 'callout', tone: 'note', title: '맵 뺏기도 열렸어요', text: '처음에는 연습 모드로만 열었어요. 맵 뺏기를 열려면 서버의 퍼즐 풀과 기록 테이블에 게임을 추가해야 해서, 바로 다음 작업으로 붙였어요. 지금은 두 퍼즐 모두 맵 뺏기와 랭킹, 1위 왕관이 있어요.' },
         ],
       },
       {
@@ -281,7 +281,7 @@ const article: DevlogArticle = {
             'The keyboard works too: digits, arrows, Backspace, and M for notes.',
             'The clock stops while you are in another app, and each level\'s board in progress is kept on your device, so you can pick it up again.',
           ] },
-          { type: 'callout', tone: 'note', title: 'Practice only, for now', text: 'Both puzzles open in practice mode only. A map challenge needs the game added to the server\'s puzzle pool and record tables, which is left for later.' },
+          { type: 'callout', tone: 'note', title: 'The map challenge followed', text: 'Both puzzles first opened in practice mode only. A map challenge needs the game added to the server\'s puzzle pool and record tables, so that came right after. Both now have the map challenge, rankings and the #1 crown.' },
         ],
       },
       {
