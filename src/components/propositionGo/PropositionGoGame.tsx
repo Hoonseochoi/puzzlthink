@@ -5,6 +5,8 @@
 //    the server sends one puzzle at a time, keeps the answers, and sells a 피스 hint (+30 s).
 //  - 연습 (practice): untimed, free hints, from a practice set the daily never uses.
 //  - 튜토리얼: three tiny boards that teach placing, all-true and the lie.
+// As a 퍼즐의 탑 floor it plays a practice-set run with no hints and no answer: 기본 → 심화 on a 보통 floor, the
+// daily's full 기본 → 심화 → 거짓말 on an 어려움 floor; cleared (a win) once every board of the run is solved.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, Check, ChevronRight, Crown, Flag, Flame, GraduationCap, Lightbulb, Loader2, RotateCcw, Share2, Timer, Trophy, Users, VenetianMask, Eye } from 'lucide-react';
@@ -34,6 +36,7 @@ import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRan
 import { useFocusPlay } from '@/components/focus/focusStore';
 import AdSlot from '@/components/AdSlot';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 type Mode = 'daily' | 'practice' | 'tutorial';
 const readMode = (): Mode => {
@@ -46,8 +49,9 @@ const SOLVE_PAUSE_MS = 1100;
 
 export default function PropositionGoGame() {
   const t = useTranslations('PropositionGo');
+  const tower = useTowerPlay(); // a tower floor: the practice run only (Practice reads the floor itself), no tabs
   // The game mounts only once the player starts it (GameGate), on the client: the URL can be read at once.
-  const [mode, setModeState] = useState<Mode>(readMode);
+  const [mode, setModeState] = useState<Mode>(() => (tower ? 'practice' : readMode()));
   const [running, setRunning] = useState(false); // a daily run on the clock: the mode tabs step aside
   // 전체 모드 during a daily run and in practice. No exit guard: a run picks up where it was (its clock never stops).
   useFocusPlay(running || mode === 'practice', false);
@@ -63,7 +67,7 @@ export default function PropositionGoGame() {
       </GameHeader>
       <main className={MAIN}>
         <section className="min-w-0">
-          {!running && <nav className="mb-2 flex gap-1 rounded-[12px] bg-black/40 p-1" aria-label={t('modes')}>
+          {!running && !tower && <nav className="mb-2 flex gap-1 rounded-[12px] bg-black/40 p-1" aria-label={t('modes')}>
             {(['daily', 'practice', 'tutorial'] as Mode[]).map((m) => (
               <button key={m} type="button" onClick={() => setMode(m)} aria-current={mode === m}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-[9px] py-1.5 text-[12px] font-black transition ${mode === m ? 'bg-(--accent) text-(--accent-ink) shadow-[0_0_14px_var(--accent-glow)]' : 'text-white/55 hover:text-white'}`}>
@@ -76,7 +80,7 @@ export default function PropositionGoGame() {
         {(mode !== 'daily' || running) && <PlayAreaAd grid />}
         <aside className="hidden flex-col gap-4 lg:flex">
           <div className={PANEL}><h2 className={PANEL_TITLE}>{t('rulesTitle')}</h2><Rules /></div>
-          <div className={PANEL}><h2 className={PANEL_TITLE}>{t('rankingBoard')}</h2><Ranking compact /></div>
+          {!tower && <div className={PANEL}><h2 className={PANEL_TITLE}>{t('rankingBoard')}</h2><Ranking compact /></div>}
         </aside>
       </main>
     </div>
@@ -578,8 +582,15 @@ function TodayRanking({ compact = false, tick = 0 }: { compact?: boolean; tick?:
 // ─── Practice ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 const SEEN_KEY = 'puzzlthink:pg-practice-seen';
+/** 퍼즐의 탑: the boards of a floor's run, one per tier, in order (no hints, no answer, no tier choice). */
+const TOWER_TIERS: Record<'normal' | 'hard', Tier[]> = { normal: [1, 2], hard: [1, 2, 3] };
 function Practice() {
   const t = useTranslations('PropositionGo');
+  const tower = useTowerPlay();
+  const inTower = !!tower; // stable for the page's life (unlike `tower`, which changes as the floor ends)
+  const towerTiers = tower ? TOWER_TIERS[tower.level === 'hard' ? 'hard' : 'normal'] : null;
+  const [towerSplits, setTowerSplits] = useState<number[]>([]); // ms per board solved on the floor so far
+  const towerReported = useRef(false);
   const [tier, setTier] = useState<Tier>(1);
   const [set, setSet] = useState<Record<Tier, PracticePuzzle[]> | null>(null);
   const [idx, setIdx] = useState(0);
@@ -595,15 +606,16 @@ function Practice() {
 
   const pick = useCallback((s: Record<Tier, PracticePuzzle[]>, tr: Tier) => {
     let seen: Record<string, number[]> = {};
-    try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch { /* private mode */ }
+    // A tower floor neither reads nor marks this browser's "seen" list: any board of the tier will do.
+    if (!inTower) try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch { /* private mode */ }
     const used = new Set(seen[tr] ?? []);
     const pool = s[tr].map((_, i) => i).filter((i) => !used.has(i));
     const list = pool.length ? pool : s[tr].map((_, i) => i);
     const i = list[Math.floor(Math.random() * list.length)];
     seen[tr] = pool.length ? [...used, i] : [i];
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* private mode */ }
+    if (!inTower) try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch { /* private mode */ }
     setIdx(i); setFinish(null); setHintOn(false); setGivens([]); setShown(null); setStartedAt(Date.now()); setSolvedMs(null);
-  }, []);
+  }, [inTower]);
   useEffect(() => { loadPractice().then((s) => { setSet(s); pick(s, 1); }).catch(() => setFailed(true)); }, [pick]);
   useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 500); return () => window.clearInterval(id); }, []);
 
@@ -615,7 +627,17 @@ function Practice() {
     setFinish(lie >= 0 ? { kind: 'lie', lie } : { kind: 'solved' });
     setSolvedMs(Date.now() - startedAt);
     if (!shown) reportGame(`pg-practice-${tier}-${idx}-${startedAt}`, 'proposition_go', 'solo', 'win', { mode: 'practice', tier, hint: hintOn, stoneHints: givens.length }).catch(() => {});
-  }, [pub, startedAt, shown, tier, idx, hintOn, givens.length]);
+    if (!tower || !towerTiers) return;
+    // The floor's run: its last board solved clears the floor (a run can only end in a win; time is the tower's).
+    const splits = [...towerSplits, Date.now() - startedAt];
+    setTowerSplits(splits);
+    if (splits.length >= towerTiers.length && !towerReported.current) {
+      towerReported.current = true;
+      tower.report({ result: 'win', me: splits.length, detail: { level: tower.level, tiers: towerTiers.join(''), ms: splits.reduce((a, b) => a + b, 0) } });
+    }
+  }, [pub, startedAt, shown, tier, idx, hintOn, givens.length, tower, towerTiers, towerSplits]);
+  // The floor's next board: the tier after the one just solved.
+  const towerNext = towerTiers?.[towerSplits.length];
   // Practice 블랙피스 hint (free): a random stone that is not on its point yet.
   const stoneHint = () => {
     if (!puzzle) return;
@@ -632,22 +654,23 @@ function Practice() {
     <div className={`${STAGE} flex flex-col gap-2.5`}>
       <div className="flex items-center gap-2">
         <div className="flex min-w-0 flex-1 gap-1">
-          {([1, 2, 3] as Tier[]).map((tr) => (
-            <button key={tr} type="button" onClick={() => { setTier(tr); pick(set, tr); }}
+          {(towerTiers ?? [1, 2, 3] as Tier[]).map((tr, i) => (
+            <button key={tr} type="button" onClick={() => { setTier(tr); pick(set, tr); }} disabled={inTower /* the floor walks the tiers itself */}
               className={`flex h-8 flex-1 items-center justify-center gap-1 rounded-[9px] text-[11.5px] font-black transition ${tier === tr ? (tr === 3 ? 'bg-[#ff4d5e] text-white' : 'bg-(--accent) text-(--accent-ink)') : 'bg-white/[0.06] text-white/55'}`}>
-              {tr === 3 && <VenetianMask size={12} />}{t(TIER_KEY[tr])}
+              {inTower && i < towerSplits.length ? <Check size={12} strokeWidth={3} /> : tr === 3 && <VenetianMask size={12} />}{t(TIER_KEY[tr])}
             </button>
           ))}
         </div>
         <span className="flex h-8 min-w-[64px] items-center justify-center gap-1 rounded-[9px] bg-black/50 font-mono text-[14px] font-black text-white/80 ring-1 ring-white/10"><Timer size={12} />{clock(solvedMs ?? now - startedAt)}</span>
       </div>
-      <PropPlayfield key={`${tier}-${idx}-${shown ? 'a' : 'p'}`} puzzle={pub} hint={hintOn ? puzzle.hint : null} finish={finish} locked={!!finish} onSolved={onSolved} initial={shown} answer={shown} givens={shown ? undefined : givens} cellsRef={boardNow} />
+      <PropPlayfield key={`${tier}-${idx}-${shown ? 'a' : 'p'}`} puzzle={pub} hint={hintOn ? puzzle.hint : null} finish={finish} locked={!!finish || !!tower?.over} onSolved={onSolved} initial={shown} answer={shown} givens={shown ? undefined : givens} cellsRef={boardNow} />
       {finish ? (
         <div className="pg-rise flex items-center gap-2 rounded-[14px] bg-[#3fd67a]/15 p-2 pl-3 ring-1 ring-[#3fd67a]/40">
           <p className="min-w-0 flex-1 text-[13px] font-black text-[#bff5cd]">{shown ? t('answerWas') : finish.kind === 'lie' ? t('practiceLie', { t: clock(solvedMs ?? 0) }) : t('practiceSolved', { t: clock(solvedMs ?? 0) })}</p>
-          <button type="button" onClick={() => pick(set, tier)} className="flex min-h-[42px] items-center gap-1 rounded-[10px] bg-(--accent) px-3.5 text-[13px] font-black text-(--accent-ink)">{t('nextPuzzle')}<ChevronRight size={15} /></button>
+          {/* On a tower floor, "next" walks to the run's next tier, and the run's last board has none. */}
+          {(!inTower || towerNext) && <button type="button" onClick={() => { if (towerNext) setTier(towerNext); pick(set, towerNext ?? tier); }} disabled={!!tower?.over} className="flex min-h-[42px] items-center gap-1 rounded-[10px] bg-(--accent) px-3.5 text-[13px] font-black text-(--accent-ink) disabled:opacity-40">{t('nextPuzzle')}<ChevronRight size={15} /></button>}
         </div>
-      ) : (
+      ) : inTower ? null : (
         <HintBar left={null} free propUsed={hintOn} busy={false} onProp={() => setHintOn(true)} onStone={stoneHint}
           extra={<button type="button" onClick={() => setShown(puzzle.answer)} className="flex items-center gap-1 text-[11px] font-bold text-white/45 hover:text-white"><Eye size={12} />{t('showAnswer')}</button>} />
       )}

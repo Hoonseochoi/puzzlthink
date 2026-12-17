@@ -17,6 +17,7 @@ import { reportGame } from '@/lib/stats';
 import { type Held, TargetCard, TowerStacks, moveOf } from './TowerParts';
 import { EQT_ROOT_STYLE, eqtCopy } from './copy';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 type Mode = 'practice' | 'challenge';
 type Phase = 'intro' | 'play' | 'done' | 'summary';
@@ -31,7 +32,13 @@ const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms
 
 export default function EquationTowerGame() {
   const c = eqtCopy(useLocale());
-  const [mode, setMode] = useState<Mode>(readMode);
+  // 퍼즐의 탑 floor: the 10-minute challenge (the only mode scored once, as a whole run) starts at once, played at the
+  // floor's level. The site's challenge is 어려움 only; a 보통 floor runs the same challenge on 보통 rounds, and its
+  // record says level 'normal', so it stays off the 어려움-only challenge ranking.
+  const tower = useTowerPlay();
+  const live = !tower?.over; // the floor is over (reported or out of time): no more moves
+  const challengeLevel: Level = tower ? asLevel(tower.level) : 'hard';
+  const [mode, setMode] = useState<Mode>(() => (tower ? 'challenge' : readMode()));
   const [level, setLevel] = useState<Level>(readLevel); // practice level; the challenge is always 어려움
   const [building, setBuilding] = useState(false);
   const [phase, setPhase] = useState<Phase>('intro');
@@ -48,7 +55,7 @@ export default function EquationTowerGame() {
   // 전체 모드 while a round or the 10-minute challenge is on; leaving the challenge drops it unrecorded (src/components/focus).
   useFocusPlay(phase === 'play' || challengeEnd > 0, challengeEnd > 0 ? 'run' : false);
   const [best, setBest] = useState(readBest);
-  const active: Level = mode === 'challenge' ? 'hard' : level;
+  const active: Level = mode === 'challenge' ? challengeLevel : level;
   const [now, setNow] = useState(() => Date.now());
   const { exits: exitCount, warn: exitWarn } = useBoardExits(mode === 'challenge' && challengeEnd > 0);
   const reported = useRef('');
@@ -68,12 +75,16 @@ export default function EquationTowerGame() {
 
   const start = (m: Mode = mode) => {
     if (building) return;
-    const lv: Level = m === 'challenge' ? 'hard' : level;
+    const lv: Level = m === 'challenge' ? challengeLevel : level;
     const b = createBlocks(Math.random, lv);
     setBlocks(b); setPlayed([]); setVoided(false); reported.current = '';
-    setChallengeEnd(m === 'challenge' ? Date.now() + CHALLENGE_MS : 0);
+    // On a tower floor the challenge also ends just before the floor's deadline, so its result is reported in time.
+    setChallengeEnd(m === 'challenge' ? Math.min(Date.now() + CHALLENGE_MS, tower ? tower.deadlineAt - 1500 : Infinity) : 0);
     beginRound(b, dealStacks(b), 0, lv);
   };
+  // A tower floor skips the intro card: the challenge starts as the floor opens.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the floor's challenge once, on mount
+  useEffect(() => { if (tower) start('challenge'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchMode = (m: Mode, lv: Level = level) => {
     gen.current += 1; setBuilding(false);
@@ -95,11 +106,12 @@ export default function EquationTowerGame() {
     const score = list.reduce((s, p) => s + p.points, 0);
     const exits = exitDetail(exitCount());
     setVoided('voided' in exits);
-    if (score > best && !('voided' in exits)) { setBest(score); try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* optional */ } }
+    if (!tower && score > best && !('voided' in exits)) { setBest(score); try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* optional */ } }
     reportGame(`equation_tower-solo-${Date.now()}`, 'equation_tower', 'solo', score > 0 ? 'win' : 'loss', {
-      ...exits, mode: 'challenge', level: 'hard', score, rounds: list.filter((p) => p.points > 0).length, perfect: list.filter((p) => p.points === 3).length, skipped: list.filter((p) => p.points === 0).length,
+      ...exits, mode: 'challenge', level: challengeLevel, score, rounds: list.filter((p) => p.points > 0).length, perfect: list.filter((p) => p.points === 3).length, skipped: list.filter((p) => p.points === 0).length,
     });
-  }, [best, exitCount]);
+    tower?.report({ result: score > 0 ? 'win' : 'loss', me: score, detail: { ...exits, level: challengeLevel, rounds: list.length, solved: list.filter((p) => p.points > 0).length } });
+  }, [best, exitCount, tower, challengeLevel]);
 
   const challengeLeft = challengeEnd ? Math.max(0, challengeEnd - now) : 0;
   useEffect(() => {
@@ -115,16 +127,16 @@ export default function EquationTowerGame() {
   };
 
   const drop = (to: number) => {
-    if (phase !== 'play' || !held || !round) return;
+    if (phase !== 'play' || !held || !round || !live) return;
     const move = moveOf(held, to);
     if (!legalMove(stacks, move)) return;
     const after = applyMove(stacks, move);
     setStacks(after); setHeld(null); setMoves(moves + 1);
     if (solvedStack(after, blocks, round.target, round.floors) >= 0) close({ round, moves: moves + 1, points: roundPoints(moves + 1, round.par) });
   };
-  const reset = () => { setStacks(origin); setMoves(0); setHeld(null); };
-  const skip = () => { if (phase === 'play' && round) close({ round, moves, points: 0 }); };
-  const next = () => { if (!building) beginRound(blocks, stacks, index + 1); };
+  const reset = () => { if (live) { setStacks(origin); setMoves(0); setHeld(null); } };
+  const skip = () => { if (phase === 'play' && round && live) close({ round, moves, points: 0 }); };
+  const next = () => { if (!building && live) beginRound(blocks, stacks, index + 1); };
 
   const score = played.reduce((s, p) => s + p.points, 0);
   const last = played.at(-1);
@@ -141,12 +153,12 @@ export default function EquationTowerGame() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          <div className="mb-4 grid grid-cols-2 gap-1.5">
+          {!tower && <div className="mb-4 grid grid-cols-2 gap-1.5">
             {([['practice', Blocks, c.modePractice], ['challenge', Timer, c.modeChallenge]] as const).map(([m, Icon, label]) => (
               <button key={m} type="button" onClick={() => switchMode(m)} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}><Icon size={14} />{label}</button>
             ))}
-          </div>
-          {mode === 'practice' && <div className="mb-4 flex items-center gap-2">
+          </div>}
+          {mode === 'practice' && !tower && <div className="mb-4 flex items-center gap-2">
             <span className="shrink-0 text-[11px] font-black text-white/45">{c.level}</span>
             <div className="grid flex-1 grid-cols-2 gap-1.5">
               {LEVELS.map((lv) => (
@@ -176,7 +188,7 @@ export default function EquationTowerGame() {
                   <div key={label} className="rounded-[10px] border border-white/10 bg-black/40 p-3"><p className="text-[10px] font-black tracking-widest text-white/35">{label}</p><p className="mt-1 font-mono text-xl font-black">{value}</p></div>
                 ))}
               </div>
-              <p className="mt-3 text-center text-xs text-white/40">{c.best(best)}</p>
+              {!tower && <p className="mt-3 text-center text-xs text-white/40">{c.best(best)}</p>}
               <ul className="mt-4 space-y-1.5">{played.map((p, i) => (
                 <li key={p.round.id} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-2.5 py-1.5 text-[11px]">
                   <span className="font-mono text-white/45">R{i + 1} · {c.historyLine(p.round.target, p.round.floors)}</span>
@@ -184,7 +196,7 @@ export default function EquationTowerGame() {
                   <span className={`w-8 text-right font-mono font-black ${p.points ? 'text-[#7ee2ae]' : 'text-white/35'}`}>{p.points ? `+${p.points}` : '0'}</span>
                 </li>
               ))}</ul>
-              <button type="button" onClick={() => start()} disabled={building} className={`${BTN_ACCENT} mt-5 w-full py-3 disabled:opacity-60`}><RotateCcw size={14} />{building ? c.building : c.again}</button>
+              {!tower && <button type="button" onClick={() => start()} disabled={building} className={`${BTN_ACCENT} mt-5 w-full py-3 disabled:opacity-60`}><RotateCcw size={14} />{building ? c.building : c.again}</button>}
               <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
@@ -205,11 +217,11 @@ export default function EquationTowerGame() {
 
               <TowerStacks
                 blocks={blocks} stacks={stacks} c={c} held={held} winStack={win}
-                onPick={phase === 'play' ? (s, count) => setHeld({ from: s, count, flip: false }) : undefined}
+                onPick={phase === 'play' && live ? (s, count) => setHeld({ from: s, count, flip: false }) : undefined}
                 onDrop={drop} onFlip={() => setHeld((h) => (h ? { ...h, flip: !h.flip } : h))} onCancel={() => setHeld(null)}
               />
 
-              {phase === 'play' && (
+              {phase === 'play' && live && (
                 <div className="mt-2 flex gap-2">
                   <button type="button" onClick={reset} disabled={moves === 0} className={`flex-1 py-2.5 ${BTN} disabled:opacity-40`}><Undo2 size={14} />{c.reset}</button>
                   <button type="button" onClick={skip} className={`flex-1 py-2.5 ${BTN}`}><SkipForward size={14} />{c.skip}</button>
@@ -220,7 +232,7 @@ export default function EquationTowerGame() {
                 <div className={`mt-3 rounded-[12px] border p-4 text-center ${last.points ? 'border-[#2fbf71]/50 bg-[#2fbf71]/10' : 'border-white/15 bg-black/40'}`}>
                   <p className={`text-sm font-black ${last.points ? 'text-[#7ee2ae]' : 'text-white/60'}`}>{last.points ? `${c.solved(last.moves)} ${c.gotPoints(last.points)}` : c.skippedRound}</p>
                   <p className="mt-1 text-xs text-white/50">{c.par(last.round.par)}</p>
-                  <button type="button" onClick={next} disabled={building} className={`${BTN_ACCENT} mt-3 w-full py-3 disabled:opacity-60`}><SkipForward size={14} />{building ? c.building : c.next}</button>
+                  <button type="button" onClick={next} disabled={building || !live} className={`${BTN_ACCENT} mt-3 w-full py-3 disabled:opacity-60`}><SkipForward size={14} />{building ? c.building : c.next}</button>
                 </div>
               )}
             </div>

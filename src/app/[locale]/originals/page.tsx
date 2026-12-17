@@ -1,5 +1,5 @@
 // /originals: the PUZZLTHINK ORIGINAL tab (the phone tab bar's ORIGINAL) — games whose rules PUZZLTHINK made itself.
-// Top: the featured series 퍼즐 크라임 (mobile-web escape / deduction; its play button is supporters-first, see PuzzleCrimePlay).
+// Top: 퍼즐의 탑 (the 100-floor climb), then the featured series 퍼즐 크라임 (mobile-web escape / deduction; its play button is supporters-first, see PuzzleCrimePlay).
 // Below: every other original as a card grid, then what "original" means and the way to every game's description (/games).
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -11,6 +11,7 @@ import { FitTile } from '@/components/OpenMatchCard';
 import { OriginalMark, PgDefs } from '@/components/propositionGo/PropParts';
 import { CrimeTape, PuzzleCrimeWordmark, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
+import TowerBanner from '@/components/puzzleTower/TowerBanner';
 import OwnerDraftCards from '@/components/sleepless/OwnerDraftCard';
 import { ORIGINALS } from '@/lib/gameCatalog';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
@@ -82,8 +83,9 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'CollectionPage', name: c.title, description: c.metaDescription, inLanguage: locale, url: `${SITE_URL}/${locale}/originals`, image: thumbImages(locale, '/originals'),
           mainEntity: { '@type': 'ItemList', itemListElement: [
-            { '@type': 'ListItem', position: 1, name: en ? 'Puzzle Crime' : '퍼즐 크라임', url: `${SITE_URL}/${locale}${PUZZLE_CRIME_PATH}` },
-            ...GRID.map((g, i) => ({ '@type': 'ListItem', position: i + 2, name: tc(g.id), url: `${SITE_URL}/${locale}${g.href}` })),
+            { '@type': 'ListItem', position: 1, name: en ? 'Puzzle Tower' : '퍼즐의 탑', url: `${SITE_URL}/${locale}/puzzle-tower` },
+            { '@type': 'ListItem', position: 2, name: en ? 'Puzzle Crime' : '퍼즐 크라임', url: `${SITE_URL}/${locale}${PUZZLE_CRIME_PATH}` },
+            ...GRID.map((g, i) => ({ '@type': 'ListItem', position: i + 3, name: tc(g.id), url: `${SITE_URL}/${locale}${g.href}` })),
           ] } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: '/originals' }]),
       ] }} />
@@ -93,6 +95,9 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
           <h1 className="bg-[linear-gradient(100deg,#fff_10%,#ffe29a_40%,#c9b6ff_70%,#fff_95%)] bg-clip-text text-[34px] font-black leading-none tracking-[-0.05em] text-transparent sm:text-5xl">{c.title}</h1>
           <p className="mt-2 break-keep text-[15px] font-black text-white/75">{c.lead}</p>
         </header>
+
+        {/* NEW: 퍼즐의 탑, the 100-floor climb through the catalogue */}
+        <TowerBanner className="mt-6" dark />
 
         {/* FEATURED: 퍼즐 크라임 — the house that night, evidence tape, EP.1 and its (supporters-first) play button */}
         <section aria-labelledby="pc-title" className="relative isolate mt-6 overflow-hidden rounded-[26px] bg-[#0b0a0e] ring-1 ring-[#e8c77a]/35 shadow-[0_30px_80px_rgba(0,0,0,.55)]">

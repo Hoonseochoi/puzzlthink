@@ -277,6 +277,8 @@ const LADDER: Record<number, { sizes: [number, number, number, number]; probes: 
   5: { sizes: [0.06, 0.48, 0.34, 0.12], probes: 0, minProbes: 0 },
   6: { sizes: [0.04, 0.44, 0.36, 0.16], probes: 6, minProbes: 1 },
   7: { sizes: [0.03, 0.42, 0.37, 0.18], probes: 8, minProbes: 1 },
+  // 퍼즐의 탑 only (the pages play 4–6): more two-cell cages and a few lone cells, so the browser finds a board fast.
+  9: { sizes: [0.1, 0.6, 0.25, 0.05], probes: 12, minProbes: 1 },
 };
 const ladderOf = (n: number) => LADDER[n] ?? LADDER[Math.max(...Object.keys(LADDER).map(Number).filter((k) => k <= n), 3)];
 

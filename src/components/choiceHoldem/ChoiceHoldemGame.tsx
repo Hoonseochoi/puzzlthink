@@ -21,6 +21,7 @@ import { CH_ROOT_STYLE, type ChCopy, chCopy } from './copy';
 import { personaCopy, talkLine, type Strength, type TalkEvent } from './personas';
 import { chSoundOn, playAllIn, playLose, playWin, setChSound } from './sound';
 import DockGameAd from '@/components/DockGameAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 const SAVE_KEY = 'puzzlthink_choice_holdem_match';
 const ODDS_KEY = 'puzzlthink_choice_holdem_odds';
@@ -32,6 +33,11 @@ type Saved = { s: ChState; persona: ChPersonaId; level: ChLevel; gid: string };
 function readLevel(): ChLevel {
   if (typeof window === 'undefined') return 'hard';
   return new URLSearchParams(window.location.search).get('difficulty') === 'normal' ? 'normal' : 'hard';
+}
+/** A fresh match against `persona`, `first` opening as 선. */
+function newMatch(persona: ChPersonaId, first: ChSeat, level: ChLevel): Saved {
+  const seed = Math.floor(Math.random() * 2 ** 31);
+  return { s: newChoiceHoldem(seed, first), persona, level, gid: `${seed.toString(36)}-${Date.now().toString(36)}` };
 }
 function loadSaved(level: ChLevel): Saved | null {
   try {
@@ -51,7 +57,11 @@ export default function ChoiceHoldemGame() {
   const locale = useLocale();
   const en = locale === 'en';
   const t = chCopy(locale);
-  const [level] = useState(readLevel);
+  // 퍼즐의 탑: a floor plays at its own level, starts at once, never resumes or saves a match, and shows no odds or tutorial.
+  const tower = useTowerPlay();
+  const inTower = !!tower;
+  const towerOver = !!tower?.over;
+  const [level] = useState<ChLevel>(() => (tower ? (tower.level === 'normal' ? 'normal' : 'hard') : readLevel()));
   const [match, setMatch] = useState<Saved | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [say, setSay] = useState<PersonaSay>(null);
@@ -63,21 +73,23 @@ export default function ChoiceHoldemGame() {
   const [oddsOn, setOddsOn] = useState(true);
   const [sound, setSound] = useState(true);
   const tutorial = useChTutorial();
+  const tutorialOpen = tutorial.open && !inTower;
   const sayKey = useRef(0);
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- read this browser's saved match and settings once */
-    setMatch(loadSaved(level));
+    // The tower's floor: a fresh match against a random regular of the level, 선 by coin toss (no picker screen).
+    setMatch(inTower ? newMatch(randomPersona(level), randomIndex(2) as ChSeat, level) : loadSaved(level));
     setLoaded(true);
     try { setOddsOn(localStorage.getItem(ODDS_KEY) !== '0'); } catch { /* optional */ }
     setSound(chSoundOn());
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [level]);
+  }, [level, inTower]);
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   useEffect(() => {
-    if (!match) return;
+    if (!match || inTower) return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(match)); } catch { /* optional */ }
-  }, [match]);
+  }, [match, inTower]);
 
   const speak = useCallback((persona: ChPersonaId, event: TalkEvent, strength: Strength) => {
     const line = talkLine(persona, locale, event, strength, Math.random);
@@ -85,8 +97,7 @@ export default function ChoiceHoldemGame() {
   }, [locale]);
 
   const start = (persona: ChPersonaId, first: ChSeat) => {
-    const seed = Math.floor(Math.random() * 2 ** 31);
-    setMatch({ s: newChoiceHoldem(seed, first), persona, level, gid: `${seed.toString(36)}-${Date.now().toString(36)}` });
+    setMatch(newMatch(persona, first, level));
     setResultClosed(false);
     setMood('idle');
     window.setTimeout(() => speak(persona, 'hello', 'mid'), 500);
@@ -106,7 +117,7 @@ export default function ChoiceHoldemGame() {
 
   // The AI's turn: think a moment (longer at the split and after a deal, so the cards are seen first), then move.
   useEffect(() => {
-    if (!s || s.toAct !== AI || s.phase === 'over') { setThinking(false); return; } // eslint-disable-line react-hooks/set-state-in-effect -- thinking follows the turn
+    if (!s || s.toAct !== AI || s.phase === 'over' || towerOver) { setThinking(false); return; } // eslint-disable-line react-hooks/set-state-in-effect -- thinking follows the turn
     setThinking(true);
     const fresh = s.events.length <= 1;
     const base = s.phase === 'split' || s.phase === 'choose' ? 1500 : 850;
@@ -129,7 +140,7 @@ export default function ChoiceHoldemGame() {
       setMatch((m) => (m && m.s === s ? { ...m, s: next } : m));
     }, delay);
     return () => window.clearTimeout(id);
-  }, [s, persona, speak]);
+  }, [s, persona, speak, towerOver]);
 
   // The end of a round: the AI reacts, sounds.
   const lastRound = s?.log[s.log.length - 1];
@@ -151,13 +162,21 @@ export default function ChoiceHoldemGame() {
 
   // A human action on my turn.
   const onAction = (a: ChAction) => {
-    if (!s) return;
+    if (!s || towerOver) return;
     if (a.t === 'next') { apply(ME, a); setMood('idle'); return; }
     if (a.t === 'raise' && a.to === Math.min(s.chips[0] + s.bet[0], s.chips[1] + s.bet[1])) playAllIn();
     apply(ME, a);
   };
 
   useChReport(match, ME);
+  // 퍼즐의 탑: the floor's outcome, once, with both stacks (me/opp chips) for a margin challenge.
+  const towerReported = useRef(false);
+  useEffect(() => {
+    if (!tower || towerReported.current || tower.over || !match || match.s.phase !== 'over') return;
+    towerReported.current = true;
+    const { s: end } = match;
+    tower.report({ result: end.winner === ME ? 'win' : 'loss', me: end.chips[ME], opp: end.chips[AI], detail: { rounds: end.round, persona: match.persona, end: end.endReason, level: match.level } });
+  }, [tower, match]);
   const over = s?.phase === 'over';
   const [resultReady, setResultReady] = useState(false);
   useEffect(() => {
@@ -183,20 +202,21 @@ export default function ChoiceHoldemGame() {
       </GameHeader>
       <main className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
         {loaded && !match && <OpponentPicker level={level} t={t} locale={locale} onStart={start} />}
-        {s && <ChoiceHoldemTable s={s} me={ME} persona={persona} t={t} locale={locale} onAction={onAction} say={say} mood={mood} thinking={thinking} oddsOn={oddsOn} onOdds={toggleOdds} hold={rulesOpen || handsOpen || tutorial.open} />}
+        {s && <ChoiceHoldemTable s={s} me={ME} persona={persona} t={t} locale={locale} onAction={onAction} say={say} mood={mood} thinking={thinking} oddsOn={oddsOn} onOdds={toggleOdds} noOdds={inTower} hold={rulesOpen || handsOpen || tutorialOpen} />}
         {over && resultReady && resultClosed && (
-          <div className="mx-auto mt-3 grid max-w-[480px] grid-cols-2 gap-2">
+          <div className={`mx-auto mt-3 grid max-w-[480px] gap-2 ${inTower ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <button type="button" onClick={() => setResultClosed(false)} className={`${BTN} py-3`}>{t.won} / {t.lost}</button>
-            <button type="button" onClick={leave} className="rounded-md bg-(--accent) py-3 text-xs font-black text-(--accent-ink)">{t.again}</button>
+            {/* A tower floor is played once: no again. */}
+            {!inTower && <button type="button" onClick={leave} className="rounded-md bg-(--accent) py-3 text-xs font-black text-(--accent-ink)">{t.again}</button>}
           </div>
         )}
       </main>
       {match && over && resultReady && !resultClosed && (
-        <ChoiceHoldemResult match={match} me={ME} t={t} locale={locale} onAgain={() => { leave(); start(randomPersona(match.level), Math.random() < 0.5 ? 0 : 1); }} onOther={leave} onHands={() => setHandsOpen(true)} onClose={() => setResultClosed(true)} />
+        <ChoiceHoldemResult match={match} me={ME} t={t} locale={locale} onAgain={inTower ? undefined : () => { leave(); start(randomPersona(match.level), Math.random() < 0.5 ? 0 : 1); }} onOther={inTower ? undefined : leave} onHands={() => setHandsOpen(true)} onClose={() => setResultClosed(true)} />
       )}
       {rulesOpen && <ChoiceHoldemRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
       {handsOpen && match && <HandsLog s={match.s} me={ME} persona={match.persona} t={t} locale={locale} onClose={() => setHandsOpen(false)} />}
-      {tutorial.open && <ChTutorial locale={locale} onClose={tutorial.close} />}
+      {tutorialOpen && <ChTutorial locale={locale} onClose={tutorial.close} />}
     </div>
     <DockGameAd />
     </>

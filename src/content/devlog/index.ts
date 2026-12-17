@@ -40,11 +40,13 @@ import makingLightupKakuro from './making-lightup-kakuro';
 import makingThreeMapPuzzles from './making-three-map-puzzles';
 import makingHexSlitherlink from './making-hex-slitherlink';
 import fixingMapStealClock from './fixing-map-steal-clock';
+import makingPuzzleTower from './making-puzzle-tower';
 
 const ARTICLES: DevlogArticle[] = [
   fixingMapStealClock, // 2026-12-21
   makingHexSlitherlink, // 2026-12-20
   makingThreeMapPuzzles, // 2026-12-19
+  makingPuzzleTower, // 2026-12-18
   oneStrokeHamiltonian, // 2026-12-18
   makingLightupKakuro, // 2026-12-17
   makingFogSlither, // 2026-12-16

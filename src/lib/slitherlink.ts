@@ -222,8 +222,16 @@ export function countSolutions(rows: number, cols: number, clues: number[], node
   return solveCount(geometry(rows, cols), clues, 2, { nodes });
 }
 
-/** How many numbers stay on the board (share of cells), by size. The show's 10×10 board had about half. */
-const KEEP: Record<number, number> = { 9: 0.56, 10: 0.53, 11: 0.5 };
+/**
+ * How many numbers stay on the board (share of cells), by size. The show's 10×10 board had about half.
+ * 13–16 dots (12×12 to 15×15 cells) are 퍼즐의 탑 sizes only: a few more numbers, so the browser builds them fast.
+ */
+const KEEP: Record<number, number> = { 9: 0.56, 10: 0.53, 11: 0.5, 13: 0.56, 14: 0.58, 15: 0.58, 16: 0.6 };
+/**
+ * Solver budget per number taken away on the big tower boards (13+ dots): a number whose removal needs a deeper search
+ * to prove the answer still unique stays on the board. Smaller boards keep countSolutions' default (same boards as before).
+ */
+const thinBudget = (dots: number) => (dots >= 13 ? 2500 : undefined);
 
 /** A board with exactly one answer, built from `seed`. */
 export function generatePuzzle(dots: number, seed: number): Puzzle {
@@ -242,7 +250,7 @@ export function generatePuzzle(dots: number, seed: number): Puzzle {
       if (shown <= keep) break;
       const was = clues[c];
       clues[c] = -1;
-      if (countSolutions(rows, cols, clues) === 1) shown--; else clues[c] = was;
+      if (countSolutions(rows, cols, clues, thinBudget(dots)) === 1) shown--; else clues[c] = was;
     }
     return { seed, dots, rows, cols, clues, solution };
   }

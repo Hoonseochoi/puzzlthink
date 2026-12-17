@@ -45,6 +45,7 @@ import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 import NewGamesBanner from './NewGamesBanner';
+import TowerBanner from './puzzleTower/TowerBanner';
 
 // Home description keys that do not follow `${id}Description`.
 const DESC_KEY: Partial<Record<GameId, string>> = { russianJanggi: 'rjanggiDescription', russianRoulette: 'rouletteDescription' };
@@ -241,13 +242,14 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             onMore={() => { setCat('new'); document.getElementById('home-games')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
           </div>
 
-          {/* beside the pick: the two originals (퍼즐 크라임, 명제 바둑) as big cards */}
+          {/* beside the pick: the originals (퍼즐 크라임, 명제 바둑) as big cards */}
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
             {events.filter((e) => FEATURED_EVENTS.has(e.key)).map((e) => eventCard(e, true))}
           </div>
-          {/* under both: the races (헬모드, 피스 경쟁전) side by side */}
-          <div className="col-span-2 grid grid-cols-2 gap-3 lg:gap-4">
-            {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => eventCard(e, false))}
+          {/* under both: 퍼즐의 탑 and the races (헬모드, 피스 경쟁전), three across on desktop (the tower takes its own
+              row below that, so a fourth card beside the pick does not stretch the column and push the games down) */}
+          <div className="col-span-2 grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+            {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => (e.key === 'tower' ? <div key={e.key} className="col-span-2 flex lg:col-span-1 [&>a]:flex-1">{eventCard(e, false)}</div> : eventCard(e, false)))}
           </div>
         </section>
         {/* 오픈 대전 and 라이어 신청: the two thin bars share one row on the web */}
@@ -272,6 +274,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
                 ))}
               </nav>
             </div>
+
+            {/* the ORIGINAL tab opens on 퍼즐의 탑 */}
+            {cat === 'original' && <TowerBanner className="mt-4" />}
 
             {/* every game */}
             <ul className="mt-4 grid grid-cols-4 gap-2.5 md:grid-cols-5 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">

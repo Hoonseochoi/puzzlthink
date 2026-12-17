@@ -14,6 +14,7 @@ import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
 import { KakaoPlayButton } from './ui/KakaoShareButton';
 import { useFocusResult } from './focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 /** "Keep this on record?" card with Google sign-in, shown on result screens to signed-out players. */
 function RecordPrompt() {
@@ -64,6 +65,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
   const practice = usePractice();
+  const tower = useTowerPlay();
   useFocusResult(); // a result is showing: the game is over, leaving it costs nothing
 
   const share = async () => {
@@ -83,6 +85,8 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
   };
 
   const secondary = 'flex items-center justify-center gap-1.5 rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/80 hover:bg-white/10';
+  // A 퍼즐의 탑 floor: the tower shows the verdict and the way on (next floor, again, back to the tower).
+  if (tower) return <>{replay}</>;
   // Practice beside an open room: back to waiting, or another practice game.
   if (practice) {
     return (

@@ -22,6 +22,7 @@ import { HELL_HINT, hellSeg } from './hellStyle';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 const RECORD_KEY = 'puzzlthink_janggi_records';
 const TUTORIAL_KEY = 'puzzlthink_janggi_tutorial_seen';
@@ -51,6 +52,9 @@ export function describeAction(t: (key: string, values?: Record<string, string |
 
 export default function JanggiGame() {
   const t = useTranslations('Janggi');
+  // 퍼즐의 탑 floor: the floor's level, me first (the AI first on a 'second' floor), no clock, nothing saved or chosen.
+  const tower = useTowerPlay();
+  const towerOver = !!tower?.over;
   const [firstChoice, setFirstChoice] = useState<FirstChoice>('random');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [game, setGame] = useState<JanggiState>(() => initialState(0));
@@ -82,6 +86,11 @@ export default function JanggiGame() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      if (tower) {
+        const level = (['easy', 'normal', 'hard', 'hell'] as const).find((l) => l === tower.level) ?? 'normal';
+        newGame(tower.challenge?.kind === 'second' ? 'ai' : 'me', level);
+        return;
+      }
       try { setRecords(JSON.parse(localStorage.getItem(RECORD_KEY) || '[]')); } catch { /* Optional history. */ }
       try { if (!localStorage.getItem(TUTORIAL_KEY)) setShowTutorial(true); } catch { /* Optional. */ }
       try { const saved = Number(localStorage.getItem(TURN_KEY)); if ((TURN_CHOICES as readonly number[]).includes(saved)) setTurnSec(saved as TurnChoice); } catch { /* Optional. */ }
@@ -123,7 +132,7 @@ export default function JanggiGame() {
 
   // AI turn.
   useEffect(() => {
-    if (over || game.turn !== 1 || showTutorial) return;
+    if (over || game.turn !== 1 || showTutorial || towerOver) return;
     if (difficulty === 'hell') {
       // Searched in a Web Worker for about a second; the board stays live meanwhile.
       let cancelled = false;
@@ -140,7 +149,7 @@ export default function JanggiGame() {
     }, difficulty === 'hard' ? 350 : 650);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, over, difficulty, showTutorial]);
+  }, [game, over, difficulty, showTutorial, towerOver]);
 
   // Save the result once.
   useEffect(() => {
@@ -148,7 +157,10 @@ export default function JanggiGame() {
     const record: MatchRecord = { won: game.winner === 0, draw: game.winner === null, difficulty, date: new Date().toISOString() };
     const timer = window.setTimeout(() => {
       setSaved(true);
-      reportGame(`janggi-ai-${record.date}`, 'janggi', 'ai', game.winner === null ? 'draw' : game.winner === 0 ? 'win' : 'loss', { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300 });
+      const result = game.winner === null ? 'draw' : game.winner === 0 ? 'win' : 'loss';
+      reportGame(`janggi-ai-${record.date}`, 'janggi', 'ai', result, { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300 });
+      // `saved` makes this run once per game, and a tower floor is one game: report it, keep nothing on the device.
+      if (tower) { tower.report({ result, detail: { level: difficulty, reason: game.reason, moves: game.ply, first: game.first } }); return; }
       setRecords((current) => {
         const next = [record, ...current].slice(0, 50);
         try { localStorage.setItem(RECORD_KEY, JSON.stringify(next)); } catch { /* Optional. */ }
@@ -192,11 +204,11 @@ export default function JanggiGame() {
           </div>
           {replaying
             ? <JanggiReplay game={game} viewer={0} names={names} onShowResult={() => { setReplaying(false); setResultClosed(false); }} onClose={() => setReplaying(false)} />
-            : <JanggiTable game={game} viewer={0} canAct={!over && game.turn === 0 && !showTutorial} onAction={play} />}
+            : <JanggiTable game={game} viewer={0} canAct={!over && game.turn === 0 && !showTutorial && !towerOver} onAction={play} />}
         </section>
 
         <aside className="flex flex-col gap-4">
-          <section data-focus-hide={!over && game.ply > 0 ? '' : undefined} className={PANEL}>
+          {!tower && <section data-focus-hide={!over && game.ply > 0 ? '' : undefined} className={PANEL}>
             <h2 className={PANEL_TITLE}>{t('difficulty')}</h2>
             <div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => newGame(firstChoice, level)} className={`p-2.5 ${seg(difficulty === level)}`}>{t(`difficulty_${level}`)}</button>)}
               <button onClick={() => newGame(firstChoice, 'hell')} className={`col-span-3 p-2.5 ${hellSeg(difficulty === 'hell')}`}><Flame size={13} />{t('difficulty_hell')}</button>
@@ -207,31 +219,31 @@ export default function JanggiGame() {
             <h2 className={`${PANEL_TITLE} mt-4`}>{t('turnTime')}</h2>
             <div className="mt-3 grid grid-cols-4 gap-2">{TURN_CHOICES.map((sec) => <button key={sec} onClick={() => chooseTurnSec(sec)} className={`flex items-center justify-center gap-1 p-2.5 ${seg(turnSec === sec)}`}>{sec === 0 ? <><Infinity size={13} />{t('turnTime_off')}</> : t('turnSeconds', { n: sec })}</button>)}</div>
             {turnSec > 0 && <p className="mt-2 text-[10px] leading-4 text-white/35">{t('turnTimeHint')}</p>}
-          </section>
+          </section>}
           <section data-focus-hide className={NOTE}>
             <div className="mb-4 flex items-center gap-2"><Sparkles size={15} className="text-(--accent)" /><h2 className={PANEL_TITLE}>{t('quickRules')}</h2></div>
             <ol className="space-y-3 text-xs leading-relaxed text-white/65">{['quick1', 'quick2', 'quick3', 'quick4', 'quick5'].map((key, i) => <li key={key} className="flex gap-3"><span className="font-mono text-(--accent)">0{i + 1}</span><span>{t(key)}</span></li>)}</ol>
           </section>
-          <section data-focus-hide className={`grid grid-cols-3 gap-2 ${PANEL}`}>
+          {!tower && <section data-focus-hide className={`grid grid-cols-3 gap-2 ${PANEL}`}>
             <h2 className={`col-span-3 ${PANEL_TITLE}`}>{t('record')}</h2>
             {records.length ? <>
               <div><p className="text-[10px] text-white/35">{t('games')}</p><p className="text-xl font-black">{records.length}</p></div>
               <div><p className="text-[10px] text-white/35">{t('wins')}</p><p className="text-xl font-black text-(--accent)">{wins}</p></div>
               <div><p className="text-[10px] text-white/35">{t('winRate')}</p><p className="text-xl font-black">{Math.round((wins / records.length) * 100)}%</p></div>
             </> : <p className="col-span-3 text-xs text-white/40">{t('recordEmpty')}</p>}
-          </section>
+          </section>}
           <section className={`min-h-[142px] ${PANEL}`}>
             <h2 className={`mb-3 ${PANEL_TITLE}`}>{t('log')}</h2>
             <div className="space-y-2">{log.slice(0, 6).map((line, i) => <div key={`${line}-${i}`} className="flex gap-2 text-[11px] leading-relaxed text-white/55">{i === 0 ? <span className={DIAMOND} /> : <Check size={11} className="mt-0.5 shrink-0 text-white/25" />}<span>{line}</span></div>)}</div>
           </section>
-          {!over && game.ply > 0 && <button onClick={() => setGame(finish(game, 1, 'resign'))} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
+          {!over && !towerOver && game.ply > 0 && <button onClick={() => setGame(finish(game, 1, 'resign'))} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
         </aside>
       </main>
       <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
 
       <EndRevealBanner show={reveal.revealing && !replaying} text={janggiEndText(t, game, 0, names)} color={game.winner !== null ? SIDE_COLORS[game.winner] : undefined} onSkip={reveal.skip} />
       {over && reveal.showResult && !resultClosed && !replaying && (
-        <JanggiResult game={game} viewer={0} names={names} onAgain={() => newGame()}
+        <JanggiResult game={game} viewer={0} names={names} onAgain={tower ? undefined : () => newGame()}
           onReplay={() => { setResultClosed(true); setReplaying(true); }} onClose={() => setResultClosed(true)} />
       )}
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, Flag, RotateCcw, Trophy } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -20,6 +20,7 @@ import CldTable from './CldTable';
 import { CLD_ROOT_STYLE, cldCopy } from './copy';
 import GameUpdates from '@/components/GameUpdates';
 import DockGameAd from '@/components/DockGameAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 const AI = 1 as const;
 
@@ -54,12 +55,28 @@ const tierFor = (level: CldLevel): CldTier => (level === 'normal' ? (Math.random
 export default function CldGame() {
   const locale = useLocale();
   const t = cldCopy(locale);
-  const create = useCallback(() => reduceCldRoom(createCldRoom({ id: 'me', name: t.you, at: 0 }, { ai: true, aiName: t.aiNames[readLevel()], tier: tierFor(readLevel()), level: readLevel() }), { t: 'start' }, 0, true)!, [t.you, t.aiNames]);
+  // 퍼즐의 탑: a floor plays at its own AI level, never the URL's.
+  const tower = useTowerPlay();
+  const towerLevel: CldLevel | null = tower ? (isCldLevel(tower.level) ? tower.level : 'hard') : null;
+  const towerOver = !!tower?.over;
+  const create = useCallback(() => {
+    const level = towerLevel ?? readLevel();
+    return reduceCldRoom(createCldRoom({ id: 'me', name: t.you, at: 0 }, { ai: true, aiName: t.aiNames[level], tier: tierFor(level), level }), { t: 'start' }, 0, true)!;
+  }, [t.you, t.aiNames, towerLevel]);
   const { state, dispatch, reset } = useLocalRoom(CLD_ROOM, create);
+  // Once the floor is over (reported or out of time) the board takes no more moves.
+  const play = useCallback((action: Parameters<typeof dispatch>[0]) => { if (!towerOver) dispatch(action); }, [dispatch, towerOver]);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [closedKey, setClosedKey] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
   useCldReport(state, 0, 'ai');
+  // 퍼즐의 탑: the floor's outcome, once. The match is a single round, so the score is 1:0 either way.
+  const towerReported = useRef(false);
+  useEffect(() => {
+    if (!tower || towerReported.current || tower.over || state?.phase !== 'finished' || state.winner === null) return;
+    towerReported.current = true;
+    tower.report({ result: state.winner === 0 ? 'win' : 'loss', me: state.score[0], opp: state.score[1], detail: { reason: state.reason, end: state.log[state.log.length - 1]?.reason, layout: state.layout, level: state.level } });
+  }, [tower, state]);
   // The site lounge button would sit over the dock: hidden while the table is open.
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
@@ -69,7 +86,7 @@ export default function CldGame() {
   const aiChooses = state?.phase === 'choose' && state.chooser === AI;
   const turnKey = state ? `${state.sid}-${state.round}-${state.placements}-${state.phase}` : '';
   useEffect(() => {
-    if (!state || (!aiTurn && !aiProves && !aiChooses)) return;
+    if (!state || towerOver || (!aiTurn && !aiProves && !aiChooses)) return;
     let cancelled = false;
     const room: CldRoom = state;
     const run = async () => {
@@ -115,7 +132,7 @@ export default function CldGame() {
     return () => { cancelled = true; setThinking(false); };
     // Asked once per turn: when the turn, phase or round changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turnKey, aiTurn, aiProves, aiChooses]);
+  }, [turnKey, aiTurn, aiProves, aiChooses, towerOver]);
 
   const finished = state?.phase === 'finished';
   const resultKey = state ? `${state.sid}-${finished}` : '';
@@ -135,16 +152,17 @@ export default function CldGame() {
       </GameHeader>
       <main className="relative z-10 px-3 py-2.5 sm:px-5 sm:py-5">
         {state && (
-          <CldTable room={state} mySeat={0} dispatch={dispatch} names={names} t={t} thinking={thinking} aside={<RulesPanel t={t} />} />
+          <CldTable room={state} mySeat={0} dispatch={play} names={names} t={t} thinking={thinking} aside={<RulesPanel t={t} />} />
         )}
         {finished && closedKey === resultKey && (
-          <div className="mx-auto mt-2 grid max-w-[600px] grid-cols-2 gap-2">
+          <div className={`mx-auto mt-2 grid max-w-[600px] gap-2 ${tower ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} py-3`}><Trophy size={14} />{t.showResult}</button>
-            <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
+            {/* A tower floor is played once: no again. */}
+            {!tower && <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>}
           </div>
         )}
       </main>
-      {finished && closedKey !== resultKey && <CldResult room={state} mySeat={0} names={names} t={t} onAgain={again} onClose={() => setClosedKey(resultKey)} />}
+      {finished && closedKey !== resultKey && <CldResult room={state} mySeat={0} names={names} t={t} onAgain={tower ? undefined : again} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <CldRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
     <DockGameAd />

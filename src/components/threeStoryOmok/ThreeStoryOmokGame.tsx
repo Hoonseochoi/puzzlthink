@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, RotateCcw, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -22,6 +22,7 @@ import TsoTable from './TsoTable';
 import TsoResult, { matchHeadline, useTsoReport } from './TsoResult';
 import { StoneIcon } from './TsoStones';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 function readLevel(): TsoLevel {
   if (typeof window === 'undefined') return 'normal';
@@ -33,7 +34,9 @@ function readLevel(): TsoLevel {
 export default function ThreeStoryOmokGame() {
   const locale = useLocale();
   const t = tsoCopy(locale);
-  const [level] = useState(readLevel);
+  // 퍼즐의 탑 floor: the floor's level instead of the link's; no again, and input stops once the floor is over.
+  const tower = useTowerPlay();
+  const [level] = useState<TsoLevel>(() => (tower ? (['easy', 'normal', 'hard', 'hell'] as const).find((l) => l === tower.level) ?? 'normal' : readLevel()));
   const create = useCallback(() => createTsoRoom({ id: 'me', name: t.you, at: 0 }, { solo: true, level }), [t.you, level]);
   const { state, dispatch, reset } = useLocalRoom(THREE_STORY_OMOK_ROOM, create);
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -42,6 +45,15 @@ export default function ThreeStoryOmokGame() {
   const resultKey = state && finished ? `tso-${state.match.gid}` : null;
   const reveal = useEndReveal(resultKey);
   useTsoReport(state, 0, 'ai');
+  // The tower's report, once per match (the match is the floor). Rounds won go in `detail`: the floor is won by the match.
+  const towerReported = useRef(false);
+  useEffect(() => {
+    if (!tower || towerReported.current || !state || state.phase !== 'finished' || state.match.phase !== 'finished') return;
+    towerReported.current = true;
+    const m = state.match;
+    tower.report({ result: m.winner === null ? 'draw' : m.winner === 0 ? 'win' : 'loss', detail: { level, wins: m.wins[0], losses: m.wins[1], rounds: m.rounds.length, endings: m.rounds.map((r) => r.ending) } });
+  }, [tower, state, level]);
+  const act = useCallback((a: Parameters<typeof dispatch>[0]) => { if (!tower?.over) dispatch(a); }, [tower?.over, dispatch]);
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   // 매우 어려움 thinks in a Web Worker: ask once per turn, and answer no sooner than the usual pause.
   const hellKey = state && tsoHellTurn(state) ? `${state.match.gid}-${state.match.rounds.length}-${state.match.round.ply}` : null;
@@ -67,17 +79,17 @@ export default function ThreeStoryOmokGame() {
         <button type="button" onClick={again} className={BTN_ACCENT} aria-label={t.again}><RotateCcw size={14} /><span className="hidden sm:inline">{t.again}</span></button>
       </GameHeader>
       <main className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
-        {state && <TsoTable room={state} mySeat={0} onAction={dispatch} t={t} />}
+        {state && <TsoTable room={state} mySeat={0} onAction={act} t={t} />}
         {finished && reveal.showResult && closedKey === resultKey && (
-          <div className="mx-auto mt-3 grid max-w-[560px] grid-cols-2 gap-2">
+          <div className={`mx-auto mt-3 grid max-w-[560px] gap-2 ${tower ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} py-3`}><Trophy size={14} />{t.showResult}</button>
-            <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
+            {!tower && <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>}
           </div>
         )}
         <PlayAreaAd />
       </main>
       {state && finished && <EndRevealBanner show={reveal.revealing} text={matchHeadline(state, 0, t)} color={TSO_ACCENT} onSkip={reveal.skip} />}
-      {state && finished && reveal.showResult && closedKey !== resultKey && <TsoResult room={state} mySeat={0} t={t} onAgain={again} onClose={() => setClosedKey(resultKey)} />}
+      {state && finished && reveal.showResult && closedKey !== resultKey && <TsoResult room={state} mySeat={0} t={t} onAgain={tower ? undefined : again} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <TsoRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
   );

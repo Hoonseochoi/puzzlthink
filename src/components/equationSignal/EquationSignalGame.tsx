@@ -17,6 +17,7 @@ import { reportGame } from '@/lib/stats';
 import { SignalKeypad, SignalLegend, SignalRow, useDraft, useSignalKeys } from './SignalParts';
 import { EQS_ROOT_STYLE, eqsCopy } from './copy';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 type Mode = 'practice' | 'challenge';
 type Phase = 'intro' | 'play' | 'done' | 'summary';
@@ -31,7 +32,10 @@ const pretty = (text: string) => [...text].map(glyph).join(' ');
 
 export default function EquationSignalGame() {
   const c = eqsCopy(useLocale());
-  const [mode, setMode] = useState<Mode>(readMode);
+  // 퍼즐의 탑 floor: the 10-minute challenge starts at once, no mode tabs, no again, no best kept.
+  const tower = useTowerPlay();
+  const live = !tower?.over; // the floor is over (reported or out of time): no more input
+  const [mode, setMode] = useState<Mode>(() => (tower ? 'challenge' : readMode()));
   const [phase, setPhase] = useState<Phase>('intro');
   const [answer, setAnswer] = useState('');
   const [rows, setRows] = useState<Row[]>([]);
@@ -50,13 +54,17 @@ export default function EquationSignalGame() {
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 250); return () => window.clearInterval(timer); }, []);
   useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' }); }, [rows.length]);
 
-  const newEquation = () => { setAnswer(generateEquation()); setRows([]); draft.clear(); setPhase('play'); };
+  const newEquation = () => { if (!live) return; setAnswer(generateEquation()); setRows([]); draft.clear(); setPhase('play'); };
 
   const start = (m: Mode = mode) => {
     setPlayed([]); setVoided(false); reported.current = '';
-    setChallengeEnd(m === 'challenge' ? Date.now() + CHALLENGE_MS : 0);
+    // On a tower floor the challenge also ends just before the floor's deadline, so its result is reported in time.
+    setChallengeEnd(m === 'challenge' ? Math.min(Date.now() + CHALLENGE_MS, tower ? tower.deadlineAt - 1500 : Infinity) : 0);
     newEquation();
   };
+  // A tower floor skips the intro card: the challenge starts as the floor opens.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the floor's challenge once, on mount
+  useEffect(() => { if (tower) start('challenge'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchMode = (m: Mode) => {
     setMode(m); setPhase('intro'); setPlayed([]); setChallengeEnd(0); setRows([]); draft.clear();
@@ -75,11 +83,12 @@ export default function EquationSignalGame() {
     const score = list.filter((p) => p.solved).length;
     const exits = exitDetail(exitCount());
     setVoided('voided' in exits);
-    if (score > best && !('voided' in exits)) { setBest(score); try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* optional */ } }
+    if (!tower && score > best && !('voided' in exits)) { setBest(score); try { localStorage.setItem(BEST_KEY, String(score)); } catch { /* optional */ } }
     reportGame(`equation_signal-solo-${Date.now()}`, 'equation_signal', 'solo', score > 0 ? 'win' : 'loss', {
       ...exits, mode: 'challenge', score, guesses: list.reduce((s, p) => s + p.guesses, 0), skipped: list.filter((p) => !p.solved).length,
     });
-  }, [best, exitCount]);
+    tower?.report({ result: score > 0 ? 'win' : 'loss', me: score, detail: { ...exits, played: list.length, skipped: list.filter((p) => !p.solved).length } });
+  }, [best, exitCount, tower]);
 
   const challengeLeft = challengeEnd ? Math.max(0, challengeEnd - now) : 0;
   useEffect(() => {
@@ -89,7 +98,7 @@ export default function EquationSignalGame() {
   }, [challengeEnd, challengeLeft]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = useCallback(() => {
-    if (phase !== 'play' || !draft.full) return;
+    if (phase !== 'play' || !draft.full || !live) return;
     const marks = markGuess(answer, draft.text);
     const list = [...rows, { guess: draft.text, marks }];
     setRows(list); draft.clear();
@@ -98,11 +107,11 @@ export default function EquationSignalGame() {
     setPlayed((p) => [...p, entry]);
     if (mode === 'practice') reportPractice(true, list.length);
     setPhase('done');
-  }, [phase, draft, answer, rows, mode]);
+  }, [phase, draft, answer, rows, mode, live]);
 
   /** Give up on this one: the answer is shown, no point. */
   const skip = () => {
-    if (phase !== 'play') return;
+    if (phase !== 'play' || !live) return;
     setPlayed((p) => [...p, { answer, guesses: rows.length, solved: false }]);
     if (mode === 'practice') reportPractice(false, rows.length);
     setPhase('done');
@@ -110,7 +119,7 @@ export default function EquationSignalGame() {
 
   const { setCursor } = draft;
   const move = useCallback((delta: number) => setCursor((i) => i + delta), [setCursor]);
-  useSignalKeys(phase === 'play', draft.type, draft.back, submit, move);
+  useSignalKeys(phase === 'play' && live, draft.type, draft.back, submit, move);
   // Enter moves on once an equation is done.
   useEffect(() => {
     if (phase !== 'done') return;
@@ -134,11 +143,11 @@ export default function EquationSignalGame() {
 
       <main className={MAIN}>
         <section className={STAGE}>
-          <div className="mb-4 grid grid-cols-2 gap-1.5">
+          {!tower && <div className="mb-4 grid grid-cols-2 gap-1.5">
             {([['practice', Target, c.modePractice], ['challenge', Timer, c.modeChallenge]] as const).map(([m, Icon, label]) => (
               <button key={m} type="button" onClick={() => switchMode(m)} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}><Icon size={14} />{label}</button>
             ))}
-          </div>
+          </div>}
 
           {phase === 'intro' && (
             <div className="mx-auto max-w-md py-8 text-center">
@@ -160,14 +169,14 @@ export default function EquationSignalGame() {
                   <div key={label} className="rounded-[10px] border border-white/10 bg-black/40 p-3"><p className="text-[10px] font-black tracking-widest text-white/35">{label}</p><p className="mt-1 font-mono text-xl font-black">{value}</p></div>
                 ))}
               </div>
-              <p className="mt-3 text-center text-xs text-white/40">{c.best(best)}</p>
+              {!tower && <p className="mt-3 text-center text-xs text-white/40">{c.best(best)}</p>}
               <ul className="mt-4 space-y-1.5">{played.map((p, i) => (
                 <li key={`${p.answer}-${i}`} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-2.5 py-1.5 text-[11px]">
                   <span className="font-mono text-white/75">{pretty(p.answer)}</span>
                   <span className={`font-mono font-black ${p.solved ? 'text-[#7ee2ae]' : 'text-white/35'}`}>{p.solved ? c.historyLine(p.guesses) : c.skipped}</span>
                 </li>
               ))}</ul>
-              <button type="button" onClick={() => start()} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{c.again}</button>
+              {!tower && <button type="button" onClick={() => start()} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{c.again}</button>}
               <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
@@ -191,11 +200,11 @@ export default function EquationSignalGame() {
                 <div className={`mt-3 rounded-[12px] border p-4 text-center ${last.solved ? 'border-[#2fbf71]/50 bg-[#2fbf71]/10' : 'border-white/15 bg-black/40'}`}>
                   <p className={`text-sm font-black ${last.solved ? 'text-[#7ee2ae]' : 'text-white/60'}`}>{last.solved ? c.solvedIn(last.guesses) : c.answerWas}</p>
                   <p className="mt-1 font-mono text-2xl font-black tracking-wide">{pretty(last.answer)}</p>
-                  <button type="button" onClick={newEquation} className={`${BTN_ACCENT} mt-3 w-full py-3`}><SkipForward size={14} />{c.next}</button>
+                  <button type="button" onClick={newEquation} disabled={!live} className={`${BTN_ACCENT} mt-3 w-full py-3 disabled:opacity-40`}><SkipForward size={14} />{c.next}</button>
                 </div>
               )}
 
-              {phase === 'play' && (
+              {phase === 'play' && live && (
                 <div className="mt-3 space-y-2">
                   <SignalLegend g={c.legendG} y={c.legendY} r={c.legendR} />
                   <SignalKeypad marks={keyMarks(rows)} onSymbol={draft.type} onBack={draft.back} onEnter={submit} canEnter={draft.full} enterLabel={c.submit} />

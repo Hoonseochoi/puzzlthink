@@ -20,6 +20,7 @@ import { reportGame } from '@/lib/stats';
 import { BoardExitRule, BoardExitToast, VoidedNotice, exitDetail, useBoardExits } from '@/hooks/useBoardExits';
 import { AnswerInput, NEMO_ACCENT, NEMO_INK, NemoBoardView, SolutionReplay, TargetPlate } from './NemoParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 type Mode = 'challenge' | 'practice' | 'tutorial';
 type Attempt = { problem: NemoProblem; given: number | null; correct: boolean; ms: number };
@@ -33,6 +34,8 @@ const readMode = (): Mode => {
   const m = new URLSearchParams(window.location.search).get('mode');
   return m === 'practice' || m === 'tutorial' ? m : 'challenge';
 };
+/** The floor's level as one of this game's difficulties (normal when it names none of them). */
+const towerDifficulty = (level?: string): NemoDifficulty => (NEMO_DIFFICULTIES as readonly string[]).includes(level ?? '') ? level as NemoDifficulty : 'normal';
 const readBest = (): Partial<Record<NemoDifficulty, number>> => { try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); } catch { return {}; } };
 
 /** `duel`: opened from a 도전장 link — the same boards the sender played, then a shared leaderboard. */
@@ -40,9 +43,12 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
   const t = useTranslations('NemoCount');
   const locale = useLocale();
   const { nickname } = useAuth();
-  const [duel, setDuel] = useState<Duel | null>(initialDuel);
-  const [mode, setMode] = useState<Mode>(() => (initialDuel ? 'challenge' : readMode()));
-  const [difficulty, setDifficulty] = useState<NemoDifficulty>(initialDuel?.difficulty ?? 'normal');
+  // 퍼즐의 탑 floor: the timed challenge at the floor's difficulty starts at once; no tabs, pickers, 도전장 or again.
+  const tower = useTowerPlay();
+  const live = !tower?.over; // the floor is over (reported or out of time): no more answers
+  const [duel, setDuel] = useState<Duel | null>(tower ? null : initialDuel);
+  const [mode, setMode] = useState<Mode>(() => (tower || initialDuel ? 'challenge' : readMode()));
+  const [difficulty, setDifficulty] = useState<NemoDifficulty>(tower ? towerDifficulty(tower.level) : initialDuel?.difficulty ?? 'normal');
   const [limit, setLimit] = useState<number | null>(null); // a fixed number of boards (도전장); null = the 30-minute challenge
   const [seed, setSeed] = useState(0); // the challenge's boards come from this seed, so they can be sent as they were
   const randRef = useRef<(() => number) | null>(null);
@@ -89,10 +95,6 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     if (m === 'challenge') setProblem(null); else newProblem(m, d, 0);
   };
 
-  // First problem for practice/tutorial; the challenge waits for its start button.
-   
-  useEffect(() => { if (mode !== 'challenge') newProblem(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
   // `count`: a fixed number of boards (quick 도전장). A 도전장 link always plays its own seed and count.
   const startChallenge = (count: number | null = null) => {
     runRef.current += 1;
@@ -101,8 +103,13 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
     const n = duel ? duel.count : count;
     randRef.current = rng(s);
     setSeed(s); setLimit(n); setShareId(null); setPlace(null); setDifficulty(d);
-    setAttempts([]); setSummary(null); setVoided(false); setChallengeEnd(Date.now() + (n ? 2 * 3600_000 : CHALLENGE_MS)); newProblem('challenge', d);
+    // On a tower floor the 30 minutes are cut to just before the floor's deadline, so the run reports in time.
+    setAttempts([]); setSummary(null); setVoided(false); setChallengeEnd(Math.min(Date.now() + (n ? 2 * 3600_000 : CHALLENGE_MS), tower ? tower.deadlineAt - 1500 : Infinity)); newProblem('challenge', d);
   };
+  // First problem for practice/tutorial; the challenge waits for its start button (a tower floor starts it at once).
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the first board is random, so it is dealt after mount
+  useEffect(() => { if (tower) startChallenge(); else if (mode !== 'challenge') newProblem(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // After each board of a challenge: the next one, or the end once a fixed set is done.
   const nextChallengeBoard = (list: Attempt[]) => {
     setAttempts(list);
@@ -120,7 +127,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
       });
     }
     if (limit !== null) return; // only the 30-minute challenge counts for records and the challenge ranking
-    if (score > (best[difficulty] ?? -1)) { const next = { ...best, [difficulty]: score }; setBest(next); try { localStorage.setItem(BEST_KEY, JSON.stringify(next)); } catch { /* optional */ } }
+    if (!tower && score > (best[difficulty] ?? -1)) { const next = { ...best, [difficulty]: score }; setBest(next); try { localStorage.setItem(BEST_KEY, JSON.stringify(next)); } catch { /* optional */ } }
     const exits = exitDetail(exitCount());
     setVoided('voided' in exits);
     reportGame(`nemo_count-solo-${Date.now()}`, 'nemo_count', 'solo', score > 0 ? 'win' : 'loss', {
@@ -128,6 +135,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
       avgMs: score ? Math.round(correct.reduce((s, a) => s + a.ms, 0) / score) : null,
       fastestMs: score ? Math.min(...correct.map((a) => a.ms)) : null,
     });
+    tower?.report({ result: score > 0 ? 'win' : 'loss', me: score, detail: { ...exits, difficulty, attempted: list.length } });
   };
 
   // The 30 minutes run out.
@@ -140,7 +148,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
   const elapsed = problem ? (verdict ? verdict.ms : now - startedAt) : 0;
 
   const submit = (value: number) => {
-    if (!problem || verdict) return;
+    if (!problem || verdict || !live) return;
     const ms = Date.now() - startedAt;
     const correct = value === problem.answer;
     setFlash(correct ? 'right' : 'wrong');
@@ -173,7 +181,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
 
   // Pass: count it as missed and go straight to the next board.
   const pass = () => {
-    if (!problem) return;
+    if (!problem || !live) return;
     const ms = Date.now() - startedAt;
     if (mode === 'challenge') { nextChallengeBoard([...attempts, { problem, given: null, correct: false, ms }]); return; }
     setAttempts((list) => [...list, { problem, given: null, correct: false, ms }]);
@@ -218,14 +226,14 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
       <main className={MAIN}>
         <section className={STAGE}>
           {/* Mode tabs */}
-          <div className="mb-4 grid grid-cols-3 gap-1.5">
+          {!tower && <div className="mb-4 grid grid-cols-3 gap-1.5">
             {([['challenge', Timer], ['practice', InfinityIcon], ['tutorial', GraduationCap]] as const).map(([m, Icon]) => (
               <button key={m} type="button" onClick={() => restart(m, m === 'tutorial' ? difficulty : difficulty)} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}><Icon size={14} />{t(`mode_${m}`)}</button>
             ))}
-          </div>
+          </div>}
 
           {/* Phones: difficulty right under the tabs (the side panel sits far below the board). */}
-          {mode !== 'tutorial' && (
+          {mode !== 'tutorial' && !tower && (
             <div className="-mt-2 mb-4 flex items-center gap-1.5 lg:hidden">
               <span className="shrink-0 text-[10px] font-black tracking-widest text-white/40">{t('difficulty')}</span>
               {NEMO_DIFFICULTIES.map((d) => <button key={d} type="button" disabled={!!challengeEnd || !!duel} onClick={() => restart(mode, d)} className={`flex-1 py-1.5 text-[11px] ${seg(difficulty === d)} disabled:opacity-40`}>{t(`level_${d}`)}</button>)}
@@ -246,7 +254,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
             </div>
           )}
 
-          {mode === 'challenge' && !challengeEnd && !summary && !duel && (
+          {mode === 'challenge' && !challengeEnd && !summary && !duel && !tower && (
             <div className="mx-auto max-w-md py-10 text-center">
               <Timer size={36} className="mx-auto text-(--accent)" />
               <h1 className="mt-4 text-2xl font-black">{t('challengeTitle')}</h1>
@@ -268,9 +276,9 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
                   <div key={label} className="rounded-[10px] border border-white/10 bg-black/40 p-3"><p className="text-[10px] font-black tracking-widest text-white/35">{label}</p><p className="mt-1 font-mono text-xl font-black">{value}</p></div>
                 ))}
               </div>
-              {limit === null && <p className="mt-3 text-center text-xs text-white/40">{t('bestScore', { level: t(`level_${difficulty}`), n: best[difficulty] ?? 0 })}</p>}
+              {limit === null && !tower && <p className="mt-3 text-center text-xs text-white/40">{t('bestScore', { level: t(`level_${difficulty}`), n: best[difficulty] ?? 0 })}</p>}
 
-              {duel ? (
+              {tower ? null : duel ? (
                 <section className="mt-5 rounded-[14px] border border-(--accent)/30 bg-(--accent)/[.06] p-4">
                   {duel.creator_run && (() => {
                     const mine = { correct: summary.filter((a) => a.correct).length, ms: totalMs(summary) };
@@ -309,7 +317,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
                   )}
                 </section>
               )}
-              <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => startChallenge(duel ? null : limit)} className={`${BTN} w-full py-3`}><RotateCcw size={14} />{duel ? t('duelRetry') : t('again')}</button></div>
+              {!tower && <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => startChallenge(duel ? null : limit)} className={`${BTN} w-full py-3`}><RotateCcw size={14} />{duel ? t('duelRetry') : t('again')}</button></div>}
               <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
             </div>
           )}
@@ -335,8 +343,8 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
               </div>
 
               <div className="mx-auto mt-3 max-w-md space-y-2 sm:mt-4">
-                {!verdict && <AnswerInput onSubmit={submit} placeholder={t('answerPlaceholder')} submitLabel={t('submit')} />}
-                {!verdict && (
+                {!verdict && live && <AnswerInput onSubmit={submit} placeholder={t('answerPlaceholder')} submitLabel={t('submit')} />}
+                {!verdict && live && (
                   <div className="flex gap-2">
                     <button type="button" onClick={pass} className={`flex-1 py-2.5 ${BTN}`}><SkipForward size={14} />{t('skip')}</button>
                     {mode !== 'challenge' && <button type="button" onClick={reveal} className={`flex-1 py-2.5 ${BTN}`}><Flag size={14} />{t('reveal')}</button>}
@@ -357,7 +365,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
         {problem && !summary && <PlayAreaAd grid />}
 
         <aside className="flex flex-col gap-4">
-          {mode !== 'tutorial' && (
+          {mode !== 'tutorial' && !tower && (
             <section className={`hidden lg:block ${PANEL}`}>
               <p className={PANEL_TITLE}>{t('difficulty')}</p>
               <div className="mt-3 grid grid-cols-3 gap-1.5">

@@ -46,6 +46,7 @@ export function GET() {
     '## Hubs',
     `- [게임 소개 (All games with rules)](${SITE_URL}/ko/games)`,
     `- [PUZZLTHINK ORIGINAL (games PUZZLTHINK made itself)](${SITE_URL}/ko/originals)`,
+    `- [퍼즐의 탑 (Puzzle Tower: a 100-floor climb through 30 PUZZLTHINK games, one game per floor, no hints, ranked by highest floor)](${SITE_URL}/ko/puzzle-tower): ${SITE_URL}/en/puzzle-tower`,
     `- [퍼즐 크라임 (Puzzle Crime: mobile-web escape room / detective series inspired by Crime Scene and Unlock!, unofficial)](${SITE_URL}/ko/puzzle-crime)`,
     `- [논리 퍼즐 (Logic puzzles)](${SITE_URL}/ko/logic-puzzles)`,
     `- [기록실·랭킹 (Records and rankings)](${SITE_URL}/ko/records)`,
