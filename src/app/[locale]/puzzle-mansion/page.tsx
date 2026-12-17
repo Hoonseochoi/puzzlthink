@@ -1,5 +1,5 @@
 // /puzzle-mansion: 퍼즐 크라임 EP.2 「퍼즐 저택 살인사건」. Released behind its own door on the server (ms_episode_cfg 'ep2':
-// supporters and the owner first → EP.1 reviewers → every member). While it is being tested (stage 'testing' in
+// supporters and the owner first → EP.1 reviewers → every signed-in member since 12/17). While it is being tested (stage 'testing' in
 // lib/puzzleCrime) the page wears the 「EARLY ACCESS」 and 「후원자 우선 공개」 tags and stays out of search (noindex, not in the
 // sitemap); it opens to search with stage 'open'.
 import type { Metadata } from 'next';

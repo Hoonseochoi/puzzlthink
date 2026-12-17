@@ -117,7 +117,7 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
 
             {/* a draft episode: its card for the maker only, drawn in the browser (stage 'owner') */}
             <OwnerDraftCards locale={locale} className="mt-4" />
-            {/* EP.2 file tab: opens after clearing EP.1 (owner 12/13) */}
+            {/* EP.2 file tab: open to every signed-in member (owner 12/17) */}
             {ep2 && <div data-play-hide="unreleased">
               <div className="relative mt-4 flex items-center gap-3 rounded-[16px] bg-[linear-gradient(170deg,#efe2c4,#e2d0a8)] p-2.5 text-[#2b2118] ring-2 ring-[#ffd98a]/70">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp */}

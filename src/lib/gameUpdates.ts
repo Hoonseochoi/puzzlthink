@@ -214,6 +214,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/17', icon: DoorOpen,
+        ko: { title: 'EP.2 회원 모두 공개, 후기를 남기면 EP.3 먼저', desc: '이제 EP.1을 깨지 않아도 로그인한 회원이면 누구나 EP.2를 플레이할 수 있어요. EP.2를 끝까지 풀고 후기를 남기면 EP.3가 나올 때 먼저 플레이할 수 있어요.' },
+        en: { title: 'EP.2 open to every member, and reviewers play EP.3 first', desc: 'Any signed-in member can now play EP.2, no EP.1 clear needed. Finish EP.2 and leave a review to play EP.3 first when it comes out.' },
+      },
+      {
         date: '12/14', icon: Lightbulb,
         ko: { title: '회장 폰 결합 퍼즐이 덜 막혀요', desc: '카드에 1~9 번호가 붙고, 틀린 세 장을 고르면 모양·색·배경 중 무엇이 어긋났는지 알려 줘요. 두 번째 힌트는 합 하나를 알려 줘요.' },
         en: { title: "The chairman's phone puzzle is easier to get unstuck", desc: 'The cards are numbered 1–9, a wrong three tells you whether shape, colour or background broke the rule, and the second hint gives you one set.' },
@@ -338,6 +343,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   missing_study: {
     name: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
     items: [
+      {
+        date: '12/17', icon: DoorOpen,
+        ko: { title: 'EP.2가 회원 모두에게 열렸어요', desc: '이제 EP.1을 깨지 않아도 로그인한 회원이면 누구나 EP.2 「퍼즐 저택 살인사건」을 플레이할 수 있어요. EP.2 후기를 남기면 EP.3를 먼저 플레이할 수 있어요.' },
+        en: { title: 'EP.2 is open to every member', desc: 'Any signed-in member can now play EP.2 「Murder at the Puzzle Mansion」, no EP.1 clear needed. Leave an EP.2 review to play EP.3 first.' },
+      },
       {
         date: '12/12', icon: Wrench,
         ko: { title: '아이폰에서도 트레일러 재생', desc: '아이폰(사파리)에서 트레일러 영상이 재생되지 않을 수 있던 문제를 고쳤어요.' },

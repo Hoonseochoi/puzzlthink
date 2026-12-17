@@ -327,7 +327,7 @@ export function useHomeEvents(races: Races) {
 
   const events = [
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
-    // (EP.2 opens after clearing EP.1)
+    // (EP.2 open to every signed-in member since 12/17)
     { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), skin: skin.crime, bg: skin.crime.bg, accent: skin.crime.accent, href: '/puzzle-mansion' as const, hash: undefined,
       side: <span className="relative block h-[118px] w-[68px] overflow-hidden rounded-xl ring-1 ring-[#ffb547]/50 shadow-[0_8px_22px_rgba(0,0,0,.5)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed small poster */}

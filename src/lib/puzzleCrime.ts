@@ -26,8 +26,9 @@ export interface PuzzleCrimeEpisode {
   stage: 'dark' | 'testing' | 'open' | 'owner';
   /** Its own door on the server (ms_episode_open(id)); without one it follows the series door (puzzle_crime_open()). */
   door?: string;
-  /** Opens after clearing this episode (its door at 'early' lets in members who finished it): a closed door says so. */
-  after?: number;
+  /** While its door is at 'early', reviewers of this earlier episode play it first (ms_episode_open lets in visible
+   *  reviews of the episode before): a closed door says so, and that episode's review screens promise it. */
+  reviewFirst?: number;
   /** The case-file picture (public/, no text in it). */
   cover: { src: string; w: number; h: number; ko: string; en: string; /** object-position of the crop */ focus?: string };
   /** The tag on the first person of the cast (the missing person, the victim). */
@@ -66,11 +67,9 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   {
     no: 2,
     href: '/puzzle-mansion',
-    // owner 12/13: open to members who cleared EP.1 (ms_episode_cfg 'ep2' = 'early': supporters, EP.1 reviewers and
-    // anyone who finished EP.1), in the Play app too; first-timers see 「EP.1 클리어 후 할 수 있어요」
+    // owner 12/17: open to every signed-in member (ms_episode_cfg 'ep2' = 'series'), in the Play app too
     stage: 'open',
     door: 'ep2',
-    after: 1,
     cover: { src: '/puzzle-mansion/bg/intro.webp', w: 720, h: 1280, ko: '눈 덮인 산중턱의 퍼즐 저택', en: 'The puzzle mansion on a snowy mountainside', focus: '50% 30%' },
     firstTag: { ko: '피해자', en: 'VICTIM' },
     ko: {
@@ -93,10 +92,11 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   {
     no: 3,
     href: '/sleepless',
-    // owner 12/13: a draft only the owner can play (ms_episode_cfg 'ep3' = 'off'); no banner, notes or icons yet
+    // owner 12/13: a draft only the owner can play (ms_episode_cfg 'ep3' = 'off'); no banner, notes or icons yet.
+    // Owner 12/17: once it is done its door goes to 'early', and EP.2 reviewers play it first.
     stage: 'owner',
     door: 'ep3',
-    after: 2,
+    reviewFirst: 2,
     cover: { src: '/sleepless/bg/yacht-night.webp', w: 1920, h: 1080, ko: '해무 속에 떠 있는 밤의 요트', en: 'A yacht at night in the sea fog', focus: '50% 50%' },
     firstTag: { ko: '실종', en: 'MISSING' },
     ko: {
@@ -125,6 +125,8 @@ export const PUZZLE_CRIME_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES
 export const OWNER_DRAFT_EPISODES: readonly PuzzleCrimeEpisode[] = ALL_EPISODES.filter((e) => e.stage === 'owner');
 /** Every episode, listed or not (its own page reads its entry here). */
 export const puzzleCrimeEpisode = (no: number) => ALL_EPISODES.find((e) => e.no === no);
+/** The episode that a review of episode `no` lets you play first (its `reviewFirst`), if any. */
+export const reviewUnlocks = (no: number) => ALL_EPISODES.find((e) => e.reviewFirst === no);
 
 const EP2_CAST = new Set<PuzzleCrimeSuspect['id']>(['choi', 'kim', 'park', 'son', 'ahn']);
 const EP3_CAST = new Set<PuzzleCrimeSuspect['id']>(['serin', 'jaeyoon', 'hyunji', 'minhyuk', 'gibeom', 'narae']);

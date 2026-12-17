@@ -516,7 +516,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (coach?.step === 'dock') { markCoach(coach.key); setCoach({ step: 'pick', key: coach.key }); }
   };
 
-  if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="퍼즐 저택은 지금 후원자에게 먼저 열려 있어요. 모두에게 열리면 이 페이지에서 바로 시작할 수 있어요." /></Shell>;
+  if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="로그인한 회원이면 누구나 들어갈 수 있어요. 로그인한 뒤 이 페이지에서 다시 시작해 주세요." /></Shell>;
   if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
 
   const current = room ? EPISODE2.rooms.find((r) => r.id === room)! : null;

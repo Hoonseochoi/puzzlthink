@@ -1,14 +1,13 @@
 "use client";
 
 // The way into 「퍼즐 저택 살인사건」 (퍼즐 크라임 EP.2). EP.2 has its own door on the server (ms_episode_open('ep2'):
-// supporters and the owner first → EP.1 reviewers and finishers → every member, 20271216400000_puzzle_crime_episode_gate.sql).
-// A closed door shows why (owner 12/13: 「EP.1 클리어 후 할 수 있어요」 with a link to EP.1; while tested: supporters first,
-// with the support link); an open one the start button.
+// supporters and the owner first → EP.1 reviewers and finishers → every signed-in member since 12/17,
+// 20271227100000_puzzle_crime_ep2_open_ep3_reviewers.sql). A closed door shows why (signed out: sign in, members play free;
+// while tested: supporters first, with the support link); an open one the start button.
 // The server refuses every run of a closed episode either way. Starting adds #play, so the back button leaves the game.
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { DoorOpen, Heart, LogIn, Lock, Play } from 'lucide-react';
-import { Link } from '@/i18n/routing';
+import { DoorOpen, Heart, LogIn, Lock } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { trackSupportClick, useSupportUrl } from '@/components/SupportLink';
 import { episodeOpen } from '@/lib/missingStudy/client';
@@ -19,20 +18,23 @@ import GameUpdates from '@/components/GameUpdates';
 
 const PLAY = '#play';
 const TESTING = puzzleCrimeEpisode(2)?.stage === 'testing';
-const PREV = puzzleCrimeEpisode(puzzleCrimeEpisode(2)?.after ?? 0);
+/** Listed as open (its door 'series' since 12/17): a closed door means signed out (or a hiccup). */
+const OPEN_TO_MEMBERS = puzzleCrimeEpisode(2)?.stage === 'open';
 const COPY = {
   ko: {
     openBadge: 'EP.2 OPEN', openTitle: '저택의 문이 열려 있어요', openBody: '이상한 곳이 있으면 게임 속 제보로, 다 풀면 후기로 알려 주세요.', start: '저택으로 들어가기',
     lockBadge: '후원자 우선 공개', lockTitle: '지금은 후원자에게 먼저 열려 있어요', lockBody: 'EP.2는 후원자께 먼저 공개했어요. 모두에게 열리면 바로 알려 드릴게요.',
     soonBadge: '준비 중', soonTitle: '아직 봉인된 사건 파일이에요', soonBody: '문이 열리면 이 페이지에서 바로 시작할 수 있어요.',
-    afterBadge: 'EP.1 클리어 후', afterTitle: 'EP.1 클리어 후 할 수 있어요', afterBody: '「사라진 퍼즐 작가의 서재」를 끝까지 풀면 저택의 문이 열려요. 이미 깼다면 로그인해 주세요.', afterGo: 'EP.1부터 플레이',
+    memberBadge: '회원 무료 공개', memberTitle: '로그인하면 바로 들어갈 수 있어요', memberBody: '구글 로그인 한 번이면 회원 누구나 무료로 플레이할 수 있어요. 진행 기록과 탐정 등급이 계정에 남아요.', memberSignIn: '로그인하고 무료로 플레이',
+    waitTitle: '문을 열지 못했어요', waitBody: '잠시 후 다시 열어 주세요. 계속 잠겨 있으면 게임 속 제보로 알려 주세요.',
     signedOut: '후원자라면 로그인해 주세요.', signIn: '로그인', support: '후원하고 먼저 플레이', checking: '문을 확인하는 중…',
   },
   en: {
     openBadge: 'EP.2 OPEN', openTitle: 'The mansion door is open', openBody: 'Tell us with the in-game report if anything looks wrong, and leave a review when you finish.', start: 'Enter the mansion',
     lockBadge: 'Supporters first', lockTitle: 'Supporters play it first', lockBody: 'EP.2 opened to supporters first. We will let everyone know when it opens to all.',
     soonBadge: 'Coming soon', soonTitle: 'This case file is still sealed', soonBody: 'Once the door opens you can start right here.',
-    afterBadge: 'After EP.1', afterTitle: 'Unlocks after clearing EP.1', afterBody: 'Finish 「The Missing Puzzle Maker’s Study」 and the mansion door opens. Already cleared it? Sign in.', afterGo: 'Play EP.1 first',
+    memberBadge: 'Free for members', memberTitle: 'Sign in to step inside', memberBody: 'Sign in with Google once and any member plays for free. Your progress and detective grade stay with your account.', memberSignIn: 'Sign in and play free',
+    waitTitle: 'The door did not open', waitBody: 'Please try again in a moment. If it stays locked, tell us with the in-game report.',
     signedOut: 'Supporters: please sign in.', signIn: 'Sign in', support: 'Support and play first', checking: 'Checking the door…',
   },
 } as const;
@@ -81,14 +83,16 @@ export default function MansionEntry() {
           <h3 className="mt-3 break-keep text-lg font-black text-white">{c.openTitle}</h3>
           <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.openBody}</p>
           <button type="button" onClick={start} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4b06a] px-5 py-3 text-[15px] font-black text-[#1d160f] sm:w-auto"><DoorOpen size={17} />{c.start}</button>
-        </> : PREV?.href ? <>
-          {badge(<Lock size={12} />, c.afterBadge, 'bg-[#1b1206] text-[#ffe29a] ring-1 ring-[#e8c77a]/60')}
-          <h3 className="mt-3 break-keep text-lg font-black text-white">{c.afterTitle}</h3>
-          <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.afterBody}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {!user && <button type="button" onClick={() => signIn()} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[13px] font-black text-[#17201e]"><LogIn size={14} />{c.signIn}</button>}
-            <Link href={PREV.href} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#d4b06a] px-3 py-2.5 text-[13px] font-black text-[#1d160f]"><Play size={14} className="fill-current" />{c.afterGo}</Link>
-          </div>
+        </> : OPEN_TO_MEMBERS && !user ? <>
+          {/* every signed-in member plays (owner 12/17): a guest signs in here */}
+          {badge(<Lock size={12} />, c.memberBadge, 'bg-[#1b1206] text-[#ffe29a] ring-1 ring-[#e8c77a]/60')}
+          <h3 className="mt-3 break-keep text-lg font-black text-white">{c.memberTitle}</h3>
+          <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.memberBody}</p>
+          <button type="button" onClick={() => signIn()} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4b06a] px-5 py-3 text-[15px] font-black text-[#1d160f] sm:w-auto"><LogIn size={16} />{c.memberSignIn}</button>
+        </> : OPEN_TO_MEMBERS ? <>
+          {badge(<Lock size={12} />, c.memberBadge, 'bg-white/10 text-white/80')}
+          <h3 className="mt-3 break-keep text-lg font-black text-white">{c.waitTitle}</h3>
+          <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.waitBody}</p>
         </> : TESTING ? <>
           {badge(<Heart size={12} className="fill-current" />, c.lockBadge, 'bg-[#1b1206] text-[#ffe29a] ring-1 ring-[#e8c77a]/60')}
           <h3 className="mt-3 break-keep text-lg font-black text-white">{c.lockTitle}</h3>

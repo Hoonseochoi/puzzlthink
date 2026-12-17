@@ -7103,8 +7103,8 @@
     "needRank": "Ranking top 10"
   },
   "PuzzleCrimeReviews": {
-    "early": "Leave a review to get early access to EP.2!",
-    "earlyDone": "We'll open EP.2 to you first when it's out",
+    "early": "Review {ep} to play {next} first!",
+    "earlyDone": "You'll be among the first to play {next} when it opens",
     "share": "Share with a friend",
     "shareTitleTrue": "I reached the TRUE END in Puzzle Crime {ep}!",
     "shareTitle": "I took on the case in Puzzle Crime {ep}",
@@ -11075,7 +11075,7 @@
     "agoHour": "{n}h ago",
     "agoDay": "{n}d ago",
     "evCrimeTitle": "Puzzle Crime EP.2: Murder at the Puzzle Mansion",
-    "evCrimeSub": "A mansion cut off by snow, a puzzle lock on every door. Opens once you clear EP.1!",
+    "evCrimeSub": "A mansion cut off by snow, a puzzle lock on every door. Now free for every member!",
     "evCrimeCta": "Enter the mansion »",
     "evPropTitle": "Proposition Go · Day {n} is open!",
     "evPropSub": "Everyone plays the same 3 puzzles each day, one ranked try. Solve in 5 minutes for a piece; the top three get 5 more!",
@@ -11099,7 +11099,7 @@
     "roomsN": "{n} rooms",
     "winsN": "{n} wins",
     "evOpenCta": "See rooms",
-    "evCrimeRibbon": "Opens after EP.1",
+    "evCrimeRibbon": "Free for members",
     "evCrime1Title": "Puzzle Crime: a new kind of mystery puzzle",
     "evCrime1Sub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 is now free for members!",
     "evCrime1Cta": "Play now »"

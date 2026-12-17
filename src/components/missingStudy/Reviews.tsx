@@ -12,7 +12,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { SUPPORT_URL, trackSupportClick } from '@/components/SupportLink';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
-import { PUZZLE_CRIME_ART, puzzleCrimeEpisode } from '@/lib/puzzleCrime';
+import { PUZZLE_CRIME_ART, puzzleCrimeEpisode, reviewUnlocks } from '@/lib/puzzleCrime';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { type MyReview, type ReviewItem, type ReviewPage, REVIEW_MAX, myReview, onReviewSaved, reviewList, reviewSaved, saveReview } from '@/lib/missingStudy/reviews';
@@ -74,16 +74,20 @@ export function CoffeeButton({ className = '' }: { className?: string }) {
 }
 
 /**
- * 「후기를 남겨 주시면 EP.2 얼리 액세스를 얻을 수 있어요!」 (owner, 11/29). Everyone with a review that is not hidden is
- * an EP.2 early-access candidate; the query is in 20271215600000_missing_study_reviews.sql. `done`: the thank-you line.
+ * 「EP.2 후기를 남기면 EP.3를 먼저 플레이할 수 있어요!」 (owner 12/17; EP.1's reviews promised EP.2 the same way, 11/29).
+ * Shown on the reviews of an episode that a later episode lets in first (its `reviewFirst`): a visible review passes that
+ * episode's 'early' door (ms_episode_open, 20271227100000_puzzle_crime_ep2_open_ep3_reviewers.sql). Elsewhere (EP.1 now
+ * that EP.2 is open to every member) nothing: the thank-you alone. `done`: the thank-you line.
  */
 export function EarlyAccess({ done = false, className = '' }: { done?: boolean; className?: string }) {
   const t = useTranslations('PuzzleCrimeReviews');
   const { id } = useEpisode();
-  if (id !== 'ep1') return null; // the promise was made on EP.1's reviews
+  const no = Number(id.replace(/\D/g, '')) || 1;
+  const next = reviewUnlocks(no);
+  if (!next) return null;
   return (
     <p className={`rounded-xl bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] px-2.5 py-2 text-center break-keep text-[12px] tracking-[-0.02em] font-black leading-5 text-[#1b1206] shadow-[0_6px_20px_rgba(232,176,74,.25)] ${className}`}>
-      <Gift size={15} className="mr-1 inline-block align-[-3px]" />{t(done ? 'earlyDone' : 'early')}
+      <Gift size={15} className="mr-1 inline-block align-[-3px]" />{t(done ? 'earlyDone' : 'early', { ep: `EP.${no}`, next: `EP.${next.no}` })}
     </p>
   );
 }

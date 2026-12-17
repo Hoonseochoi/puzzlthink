@@ -3,9 +3,9 @@
 // The one gated thing on the 퍼즐 크라임 pages: the play button. Everything else (story, how to play, FAQ) is plain server HTML,
 // so search engines and every visitor see the whole page.
 // Who may play: the database decides with puzzle_crime_open(). Since 11/29 every signed-in member (open_to_members), and
-// supporters and the maker as before. An episode with its own door (EP.2) asks ms_episode_open(door) instead: while it is
-// being tested only its supporters and the owner get in, and everyone else is told so. Until the RPC exists (PGRST202)
-// or on any error, the episode stays locked.
+// supporters and the maker as before. An episode with its own door (EP.2, EP.3) asks ms_episode_open(door) instead: while
+// it is being tested only its supporters and the owner get in, at 'early' also the previous episode's reviewers, and
+// everyone else is told so. Until the RPC exists (PGRST202) or on any error, the episode stays locked.
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Heart, Lock, LogIn, Play } from 'lucide-react';
@@ -45,7 +45,7 @@ const COPY = {
     waitNote: '잠시 후 다시 열어 주세요. 계속 잠겨 있으면 게임 속 제보로 알려 주세요.',
     soon: '준비 중',
     testing: '후원자 우선 공개', testingNote: '지금은 후원자에게 먼저 열려 있어요. 모두에게 열리면 바로 알려 드릴게요.', support: '후원하고 먼저 플레이',
-    after: (n: number) => `EP.${n} 클리어 후 할 수 있어요`, afterNote: (n: number) => `EP.${n}을 끝까지 풀면 이 사건 파일이 열려요.`, afterGo: (n: number) => `EP.${n}부터 플레이`, afterSignIn: '로그인하고 확인하기',
+    reviewFirst: (n: number) => `EP.${n} 후기 작성자 먼저 공개`, reviewFirstNote: (n: number) => `EP.${n}를 끝까지 풀고 후기를 남기면 먼저 플레이할 수 있어요.`, reviewFirstGo: (n: number) => `EP.${n} 플레이`, reviewFirstSignIn: '로그인하고 확인하기',
   },
   en: {
     play: (n: number) => `Open case file EP.${n}`, checking: 'Checking…',
@@ -53,7 +53,7 @@ const COPY = {
     waitNote: 'Please try again in a moment. If it stays locked, tell us with the in-game report.',
     soon: 'Coming soon',
     testing: 'Supporters first', testingNote: 'Supporters play this case first. We will let everyone know when it opens to all.', support: 'Support and play first',
-    after: (n: number) => `Unlocks after clearing EP.${n}`, afterNote: (n: number) => `Finish EP.${n} and this case file opens.`, afterGo: (n: number) => `Play EP.${n} first`, afterSignIn: 'Sign in to check',
+    reviewFirst: (n: number) => `EP.${n} reviewers first`, reviewFirstNote: (n: number) => `Finish EP.${n} and leave a review to play this case first.`, reviewFirstGo: (n: number) => `Play EP.${n}`, reviewFirstSignIn: 'Sign in to check',
   },
 } as const;
 
@@ -76,16 +76,16 @@ export default function PuzzleCrimePlay({ episode, tone = 'hero' }: { episode: P
       </Link>
     );
   }
-  // owner 12/13: an episode that opens after clearing an earlier one says so and links to it
-  const prev = episode.after ? puzzleCrimeEpisode(episode.after) : undefined;
+  // owner 12/17: an episode whose early door lets in the previous episode's reviewers says so and links to that one
+  const prev = episode.reviewFirst ? puzzleCrimeEpisode(episode.reviewFirst) : undefined;
   if (episode.stage === 'open' && prev?.href) {
     return (
       <div>
-        <span className={`${btn} cursor-default bg-white/[.07] text-[#ffe29a] ring-1 ring-[#e8c77a]/35`}><Lock size={big ? 17 : 14} />{c.after(prev.no)}</span>
-        {big && <p className="mt-2 break-keep text-center text-[12px] font-bold leading-5 text-white/60">{c.afterNote(prev.no)}</p>}
+        <span className={`${btn} cursor-default bg-white/[.07] text-[#ffe29a] ring-1 ring-[#e8c77a]/35`}><Lock size={big ? 17 : 14} />{c.reviewFirst(prev.no)}</span>
+        {big && <p className="mt-2 break-keep text-center text-[12px] font-bold leading-5 text-white/60">{c.reviewFirstNote(prev.no)}</p>}
         <div className="mt-2 flex gap-2">
-          {!user && <button type="button" onClick={() => signIn()} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[12.5px] font-black text-white ring-1 ring-white/15"><LogIn size={14} />{c.afterSignIn}</button>}
-          <Link href={prev.href} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-2.5 text-[12.5px] font-black text-[#1b1206]"><Play size={13} className="fill-current" />{c.afterGo(prev.no)}</Link>
+          {!user && <button type="button" onClick={() => signIn()} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/10 py-2.5 text-[12.5px] font-black text-white ring-1 ring-white/15"><LogIn size={14} />{c.reviewFirstSignIn}</button>}
+          <Link href={prev.href} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-2.5 text-[12.5px] font-black text-[#1b1206]"><Play size={13} className="fill-current" />{c.reviewFirstGo(prev.no)}</Link>
         </div>
       </div>
     );
