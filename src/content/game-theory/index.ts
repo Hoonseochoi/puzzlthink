@@ -33,12 +33,24 @@ import russianRouletteOdds from './articles/russian-roulette-odds';
 // Scheduled (publishAt, 00:00 KST): hidden everywhere until their day.
 import merge2048Nature from './articles/merge2048-nature';
 import aiPersonasStyle from './articles/ai-personas-style';
+// 서바이벌 예능 칼럼 (장동민 게임 · 놀이전쟁), scheduled three days apart.
+import jangDongMinGamePreview from './articles/jang-dong-min-game-preview';
+import noriWarPreview from './articles/nori-war-preview';
+import jangDongMinGamesToPlay from './articles/jang-dong-min-games-to-play';
+import jangDongMinStrategy from './articles/jang-dong-min-strategy';
+import survivalWinnersCommonTraits from './articles/survival-winners-common-traits';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
 export const articlePath = (slug: string) => `${GT_PATH}/${slug}`;
 
 const ARTICLES: GTArticle[] = [
+  // 서바이벌 예능 칼럼: newest first once live
+  survivalWinnersCommonTraits, // 2026-12-30
+  jangDongMinStrategy, // 2026-12-27
+  jangDongMinGamesToPlay, // 2026-12-24
+  noriWarPreview, // 2026-12-21
+  jangDongMinGamePreview, // 2026-12-18
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
   aiPersonasStyle, // 2026-12-14
@@ -62,6 +74,9 @@ export const CATEGORIES: { id: GTCategory; ko: { title: string; lead: string }; 
   { id: 'puzzles',
     ko: { title: '퍼즐의 게임이론', lead: 'PUZZLTHINK에서 실제로 둔 판을 세어, 이론이 예측한 것과 사람들이 한 것을 나란히 놓아 봤어요.' },
     en: { title: 'Game theory in our puzzles', lead: 'We counted real games played on PUZZLTHINK and set what the theory predicts next to what people actually did.' } },
+  { id: 'shows',
+    ko: { title: '서바이벌 예능 칼럼', lead: '방송 속 두뇌 게임과 그 게임을 이긴 사람들을 게임 이론으로 읽어요. 방송사와 관계없는 PUZZLTHINK의 비공식 칼럼이에요.' },
+    en: { title: 'Survival-show columns', lead: 'Brain games on TV, and the people who won them, read through game theory. Unofficial columns by PUZZLTHINK, unconnected to any broadcaster.' } },
   { id: 'basics',
     ko: { title: '기초 개념', lead: '균형, 우월 전략, 제로섬, 혼합 전략. 나머지 글을 읽기 위한 공통 언어예요.' },
     en: { title: 'Foundations', lead: 'Equilibrium, dominance, zero-sum games and mixed strategies: the shared vocabulary for everything else.' } },
