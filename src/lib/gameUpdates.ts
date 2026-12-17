@@ -64,6 +64,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '켄켄', en: 'KenKen' },
     items: [
       {
+        date: '12/17', icon: Timer,
+        ko: { title: '맵 뺏기: 시간 안에 풀었는데 시간 초과가 뜨던 문제를 고쳤어요', desc: '게임 중 다른 앱에 다녀오면 휴대폰에 따라 자리를 비운 시간까지 기록에 들어가, 시간 안에 푼 판이 시간 초과로 처리될 수 있었어요. 이제 화면의 남은 시간 그대로 판정해요. 결과를 받지 못했을 때도 실패로 보이지 않고 결과를 확인해 달라고 알려 줘요.' },
+        en: { title: 'Map steals: a solve inside the time no longer comes back as a time-out', desc: 'On some phones, stepping away to another app could add the time you were away to your record, so a board solved in time was judged a time-out. It is now judged by the time left on your screen, and a result that never comes back is no longer shown as a fail.' },
+      },
+      {
         date: '12/11', icon: Sparkles,
         ko: { title: '새 논리 퍼즐 켄켄이 열렸어요', desc: '줄마다 1부터 N까지 한 번씩, 굵은 선으로 묶인 케이지는 적힌 덧셈·뺄셈·곱셈·나눗셈을 맞추는 숫자 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지(6×6), 4×4·5×5·6×6 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },
         en: { title: 'New logic puzzle: KenKen', desc: 'Every number once per row and column, and every cage makes its sum, difference, product or quotient. New maps and map steals for the ranking (6×6), 4×4 · 5×5 · 6×6 practice, friend races and a solve replay are all open.' },
@@ -73,6 +78,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hitori: {
     name: { ko: '히토리', en: 'Hitori' },
     items: [
+      {
+        date: '12/17', icon: Timer,
+        ko: { title: '맵 뺏기: 시간 안에 풀었는데 시간 초과가 뜨던 문제를 고쳤어요', desc: '게임 중 다른 앱에 다녀오면 휴대폰에 따라 자리를 비운 시간까지 기록에 들어가, 시간 안에 푼 판이 시간 초과로 처리될 수 있었어요. 이제 화면의 남은 시간 그대로 판정해요. 결과를 받지 못했을 때도 실패로 보이지 않고 결과를 확인해 달라고 알려 줘요.' },
+        en: { title: 'Map steals: a solve inside the time no longer comes back as a time-out', desc: 'On some phones, stepping away to another app could add the time you were away to your record, so a board solved in time was judged a time-out. It is now judged by the time left on your screen, and a result that never comes back is no longer shown as a fail.' },
+      },
       {
         date: '12/11', icon: Sparkles,
         ko: { title: '새 논리 퍼즐 히토리가 열렸어요', desc: '줄마다 겹치는 숫자를 바둑알로 덮어, 같은 숫자가 한 번씩만 남게 하는 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지, 6×6·8×8·10×10 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },
@@ -98,6 +108,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   nurikabe: {
     name: { ko: '누리카베(섬 만들기)', en: 'Nurikabe' },
     items: [
+      {
+        date: '12/17', icon: Timer,
+        ko: { title: '맵 뺏기: 시간 안에 풀었는데 시간 초과가 뜨던 문제를 고쳤어요', desc: '게임 중 다른 앱에 다녀오면 휴대폰에 따라 자리를 비운 시간까지 기록에 들어가, 시간 안에 푼 판이 시간 초과로 처리될 수 있었어요. 이제 화면의 남은 시간 그대로 판정해요. 결과를 받지 못했을 때도 실패로 보이지 않고 결과를 확인해 달라고 알려 줘요.' },
+        en: { title: 'Map steals: a solve inside the time no longer comes back as a time-out', desc: 'On some phones, stepping away to another app could add the time you were away to your record, so a board solved in time was judged a time-out. It is now judged by the time left on your screen, and a result that never comes back is no longer shown as a fail.' },
+      },
       {
         date: '12/11', icon: Sparkles,
         ko: { title: '새 논리 퍼즐 누리카베(섬 만들기)가 열렸어요', desc: '숫자만큼 섬을 만들고 나머지를 한 덩어리 바둑알 바다로 채우는 퍼즐이에요. 새로운 맵·맵 뺏기 챌린지, 6×6·8×8·10×10 연습, 친구 대결, 플레이 영상으로 배우기까지 모두 열려 있어요.' },

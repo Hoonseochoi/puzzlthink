@@ -26,14 +26,18 @@ export const startBeatMap = (board: string) => call<LogicRun>('logic_start_beat'
 /**
  * `steps` null = gave up or time up. `away`: no longer read by the server (leaving the board pauses the run, 12/04).
  * `trace`: the input trace kept with the run for review (see logicTrace.ts). If the call with it fails for any reason
- * but the run being gone (a server without the trace parameters yet, a payload refused), the run is sent again without it.
+ * but the run being gone (a lost connection, a payload refused), the run is sent again without the trace, still with
+ * the page's clock: without it the server counts every second since the page's last call as board time (logic_contact)
+ * and judges the run by its own clock alone, which can turn a 맵 뺏기 clear in the last seconds into a time-out (12/14).
+ * `unsure`: the first call failed and the second found the run already finished, so the first one most likely reached the
+ * server and its answer was lost on the way back: the page cannot tell the result (it is in the records).
  */
-export async function finishMap(run: string, steps: LogicStep[] | null, away: [number, number][] = [], trace?: LogicTrace | null, clock?: number) {
+export async function finishMap(run: string, steps: LogicStep[] | null, away: [number, number][] = [], trace?: LogicTrace | null, clock?: number): Promise<{ data: LogicFinish | null; error: string | null; unsure?: boolean }> {
   const base = { p_run: run, p_steps: steps, p_away: away, ...(clock !== undefined ? { p_clock: Math.round(clock) } : {}) };
   const res = await call<LogicFinish>('logic_finish', trace ? { ...base, p_trace: trace.steps, p_signals: trace.signals } : base);
   if (!res.error || res.error === 'offline' || res.error.includes('not_found')) return res;
-  // A server without the trace or clock parameters yet, or a payload refused: the run is sent again without them.
-  return call<LogicFinish>('logic_finish', { p_run: run, p_steps: steps, p_away: away });
+  const again = await call<LogicFinish>('logic_finish', base);
+  return again.error?.includes('not_found') ? { ...again, unsure: true } : again;
 }
 /** A run to carry on: `elapsed` = ms the board has been open (pauses left out), `steps` = the moves saved at the last pause. */
 export type LogicSaved = LogicRun & { game: LogicGameId; kind: 'new' | 'beat'; elapsed: number; paused: boolean; steps?: LogicStep[]; moves?: number };

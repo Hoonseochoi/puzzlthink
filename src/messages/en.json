@@ -7926,6 +7926,8 @@
     "failTitle": "Map failed",
     "gaveUpDesc": "A map you give up cannot be retried. Try a new one!",
     "failDesc": "Time ran out. Try another map!",
+    "unsureTitle": "No result came back",
+    "unsureDesc": "Your solve was sent, but the connection dropped before the answer came back. Check the ranking and records in a moment.",
     "newAgain": "New map",
     "rulesTitle": "Rules",
     "rules_masyu": [

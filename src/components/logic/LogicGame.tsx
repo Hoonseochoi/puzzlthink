@@ -55,6 +55,8 @@ type Phase = 'lobby' | 'starting' | 'play' | 'solved' | 'gaveUp' | 'failed';
 const MODES: Mode[] = ['challenge', 'beat', 'practice'];
 /** A break this long or longer gets the "your clock was stopped" note when the player comes back. */
 const BACK_NOTE_MS = 1000;
+/** How long a resume waits for the pause request before it (a frozen page may leave that request hanging). */
+const PAUSE_WAIT_MS = 3000;
 // A challenge board kept in this browser at each pause: moves made after the last pause that reached the server.
 type LocalSave = { run: string; steps: LogicStep[]; elapsed: number };
 const saveKey = (game: LogicGameId) => `puzzlthink_logic_save_${game}`;
@@ -100,6 +102,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const [confirmClear, setConfirmClear] = useState(false);
   const [run, setRun] = useState<LogicRun | null>(null);
   const [result, setResult] = useState<LogicFinish | null>(null);
+  const [unsure, setUnsure] = useState(false); // a clear sent whose answer never came back
   const [error, setError] = useState<string | null>(null);
   const [ranking, setRanking] = useState<LogicRankRow[] | null>(null);
   const [times, setTimes] = useState<BlockTimeRow[] | null>(null); // 블록쌓기: the fastest clears of this mode
@@ -149,7 +152,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setWork(marks0);
     stepsRef.current = restore ? restore.steps.map(([i, v, t]) => [i, v, t] as LogicStep) : startSteps(b); movesRef.current = []; setUndoCount(0);
     pausesRef.current = []; pausedRef.current = null; setPausedAt(null); setBackNote(false);
-    setTool('fill'); setHexTool('pen'); setConfirmClear(false); setResult(null); setError(null);
+    setTool('fill'); setHexTool('pen'); setConfirmClear(false); setResult(null); setUnsure(false); setError(null);
     const lastT = restore ? restore.steps.reduce((m, [, , t]) => Math.max(m, t), 0) : 0;
     const at = boardNow(); startedRef.current = Math.min(at, asked ?? at) - (restore ? Math.max(restore.elapsed, lastT) : 0); setStartedAt(startedRef.current); setNow(at); setEndMs(0);
     traceRef.current?.stop(); traceRef.current = null;
@@ -185,7 +188,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     const r = runRef.current;
     if (!r || phaseRef.current !== 'play') return;
     if (away >= BACK_NOTE_MS) { setBackNote(true); timers.current.push(window.setTimeout(() => setBackNote(false), 3500)); }
-    (pauseSent.current ?? Promise.resolve()).then(() => resumeMap(r.run, from)).then(({ error: err }) => {
+    // A pause request the phone froze in the background may never settle: wait for it a moment, not for ever (12/14: a
+    // resume stuck behind one never went out). A pause landing after the resume is settled by the next heartbeat.
+    const waitPause = Promise.race([pauseSent.current ?? Promise.resolve(), new Promise((ok) => window.setTimeout(ok, PAUSE_WAIT_MS))]);
+    waitPause.then(() => resumeMap(r.run, from)).then(({ error: err }) => {
       // The run is gone (given up or replaced on another device): back to the lobby.
       if (err?.includes('not_found') && runRef.current === r) {
         traceRef.current?.stop(); traceRef.current = null;
@@ -316,6 +322,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     traceRef.current = null;
     dropSave(game);
     const { data } = await finishMap(r.run, cleared ? stepsRef.current : null, [], trace, at);
+    // No answer for a clear (the connection dropped on the way back): the page does not know the result, and says so
+    // instead of showing it as failed: the fail text says "시간 안에 풀지 못했어요", which is wrong for a lost answer (12/14).
+    setUnsure(cleared && !data);
     setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
     if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
     setListTick((n) => n + 1);
@@ -383,8 +392,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
   useEffect(() => {
-    if (!timeUp) return;
-    setEndMs(limitMs ?? 0); setPhaseNow('failed'); endRun(false); // eslint-disable-line react-hooks/set-state-in-effect -- the clock ran out
+    // The render that saw the time run out may come before the effect: a last input that solved the board in between
+    // has already sent the clear (phaseRef is 'solved'), and the clear stands (12/14).
+    if (!timeUp || phaseRef.current !== 'play' || (boardRef.current && solved(boardRef.current, marksRef.current))) return;
+    setEndMs(limitMs ?? 0); setPhaseNow('failed'); endRun(false); // the clock ran out
   }, [timeUp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signedIn = !!user;
@@ -588,6 +599,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: sizeLabel(game, board?.size) })}</p>
                   </> : <p className="flex items-center justify-center gap-2 text-lg font-black text-white/80"><Eye size={18} />{t('answerShown')}</p>)
                     : !result ? <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>
+                    : unsure ? <>
+                      <p className="text-xl font-black text-white/85">{t('unsureTitle')}</p>
+                      <p className="mt-1 break-keep text-xs leading-5 text-white/50">{t('unsureDesc')}</p>
+                    </>
                     : result.ok ? <>
                       <p className="flex items-center justify-center gap-2 text-2xl font-black"><Crown size={24} className="text-[#f2c14e]" />{mode === 'beat' ? t('tookTitle') : t('claimTitle')}</p>
                       <p className="mt-1 text-sm text-white/70">{t('clearLine', { time: formatClock(result.ms) })}{result.rival ? ` · ${t('tookFrom', { name: result.rival })}` : ''}</p>
