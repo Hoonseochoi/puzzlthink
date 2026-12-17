@@ -26,6 +26,7 @@ import { RulesPanel } from './RJGame';
 import RJReplay from './RJReplay';
 import { RJ_PANEL, RJ_ROOT, RJ_SHARD, RJ_TITLE, SIDE_COLORS } from './theme';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 export default function RJRoomView({ code }: { code: string }) {
@@ -117,7 +118,7 @@ export default function RJRoomView({ code }: { code: string }) {
           {!notice && <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p>}
           {notice && <Link href="/russian-janggi" className={`${BTN_ACCENT} !px-4 !py-2.5 !text-sm`}>{t('back')}</Link>}
         </main>
-      ) : (
+      ) : (<>
         <main className={MAIN}>
           <section className={STAGE}>
             <div className="mx-auto mb-4 flex max-w-[440px] items-center justify-between gap-3 px-1">
@@ -203,7 +204,8 @@ export default function RJRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-      )}
+        {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
+      </>)}
 
       <EndRevealBanner show={!!game && reveal.revealing && !showReplay} text={game ? rjEndText(tg, game, mySeat, names) : ''} color={game?.winner != null ? SIDE_COLORS[game.winner] : undefined} onSkip={reveal.skip} />
       {state?.phase === 'finished' && game && reveal.showResult && closedFor !== finishedKey && !showReplay && (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Bot, Check, Copy, Crown, Loader2, Share2, Star, UserRound, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
@@ -132,6 +133,7 @@ export default function FourThreeRoomView({ code }: { code: string }) {
       ) : (
         <main className="relative z-10 mx-auto w-full max-w-[860px] px-3 py-3 sm:px-4 sm:py-5 lg:py-8">
           <section className={STAGE}><FourThreeTable room={state} mySeat={mySeat} onAction={dispatch} /></section>
+          <PlayAreaAd />
         </main>
       )}
       {state?.phase === 'finished' && <FourThreeResult room={state} mySeat={mySeat} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={to('rematchWait')} />}

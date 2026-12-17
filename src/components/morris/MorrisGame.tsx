@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -175,6 +176,7 @@ export default function MorrisGame() {
           {!roundOver && started && <button type="button" onClick={resign} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
         </aside>
       </main>
+      <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
 
       {showRules && <div role="dialog" aria-modal="true" aria-labelledby="morris-rules-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setShowRules(false)}>
         <section className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[18px] border border-white/10 bg-[#121518] p-6 shadow-[0_0_80px_rgba(62,201,214,.2)]" onClick={(event) => event.stopPropagation()}>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords, Timer, Trophy, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
@@ -231,6 +232,7 @@ function RaceRoomView({ code, room }: { code: string; room: EqsRoomHook }) {
             )}
           </section>
 
+          {phase !== 'lobby' && <PlayAreaAd grid />}
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{c.players}</h2><span className={CHIP}><Users size={12} />{seated}/{EQS_MAX_PLAYERS}</span></div>

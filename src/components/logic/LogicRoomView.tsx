@@ -31,6 +31,7 @@ import MagicSwapBoard from './MagicSwapBoard';
 import BlockStackBoard from './BlockStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import LogicRulesTip from './LogicRulesTip';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -214,6 +215,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}
       </section>
+      {state.phase !== 'lobby' && <PlayAreaAd grid />}
 
       <aside className="flex flex-col gap-4">
         <section className={PANEL}>

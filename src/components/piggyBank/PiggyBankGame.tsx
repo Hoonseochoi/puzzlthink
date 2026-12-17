@@ -9,6 +9,7 @@ import { type PbAction, type PbLevel, type PbState, act, autoAdvance, createPigg
 import { GoldPig } from './PiggyParts';
 import { PiggyAside, PiggyTable } from './PiggyTable';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 // 돼지 저금통 against three AI players; the engine drives the AI and the time limits.
 const ME = 0;
@@ -73,6 +74,7 @@ export default function PiggyBankGame() {
         <PiggyTable s={state} me={ME} onAct={onAct} onAgain={start} />
         <PiggyAside s={state} me={ME} onAct={onAct} />
       </main>
+      <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
     </div>
   );
 }

@@ -26,6 +26,7 @@ import MineOblivionTutorial, { useMoTutorial } from './MineOblivionTutorial';
 import { MineStone, TreasureStone, WalkerStone } from './MineStones';
 import { ITEM_ICON, useMoItems } from './MineOblivionItems';
 import { MO_ITEM_ORDER } from '@/lib/mineOblivionItems';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** The AI match: the room engine plus the `item` action (rooms keep MINE_OBLIVION_ROOM as it is). */
 const MINE_OBLIVION_SOLO: RoomEngine<MoRoom, MoSoloAction> = { ...MINE_OBLIVION_ROOM, reduce: reduceMoSolo, sealed: (a) => a.t === 'bury' };
@@ -79,6 +80,7 @@ export default function MineOblivionGame() {
             <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
           </div>
         )}
+        {state && <PlayAreaAd className="mx-auto max-w-[920px]" />}
       </main>
       {state && finished && <EndRevealBanner show={reveal.revealing} text={revealText(state, 0, t)} color={MO_ACCENT} onSkip={reveal.skip} />}
       {state && finished && reveal.showResult && closedKey !== resultKey && !replaying && (

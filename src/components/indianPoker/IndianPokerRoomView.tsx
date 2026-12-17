@@ -15,6 +15,7 @@ import { reportGame } from '@/lib/stats';
 import { PokerHistory, PokerStage, pokerView } from './IndianPokerParts';
 import { IndianPokerResultModal } from './IndianPokerResult';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 const ACCENT = '#e6b94f';
@@ -73,6 +74,7 @@ export default function IndianPokerRoomView({ code }: { code: string }) {
     </section><aside className="flex flex-col gap-4"><section className={PANEL}><div className="mb-3 flex items-center justify-between"><p className={PANEL_TITLE}>{t('players')}</p><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>{[0,1].map((seat) => <div key={seat} data-chat-seat={state.seats[seat]?.id} className={`${playerRow(state.turn === seat && state.phase === 'playing')} mb-2`}><span className="h-3 w-3 rounded-full" style={{ background: seat ? '#ff5568' : ACCENT }} /><span className="min-w-0 flex-1 truncate text-sm font-black">{seatName(seat)}</span>{seat === 0 && <Crown size={12} className="text-[#f2c14e]" />}</div>)}</section>
       {me?.isHost && state.phase !== 'playing' && state.phase !== 'reveal' && <section className={PANEL}><p className={PANEL_TITLE}>{t('turnTime')}</p><div className="mt-3 grid grid-cols-3 gap-1.5">{POKER_TURN_OPTIONS.map((sec) => <button key={sec} onClick={() => dispatch({ t:'config', turnSec: sec })} className={`py-2 ${seg(state.turnSec === sec)}`}>{sec}s</button>)}</div></section>}
       <section className={PANEL}><p className={PANEL_TITLE}>{tg('history')}</p><div className="mt-3"><PokerHistory rounds={view.rounds} names={[tg('you'), seatName(opp)]} /></div></section><section className={PANEL}><p className="flex items-center gap-1.5 text-[10px] font-black tracking-[.16em] text-white/35"><Info size={12} />{tg('tooltipsTitle')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(tg.raw('tips') as string[]).map((tip) => <li key={tip}>· {tip}</li>)}</ul></section><section className={NOTE}><p className={PANEL_TITLE}>{tg('quickRules')}</p><ul className="mt-3 space-y-2 text-xs leading-5 text-white/60">{(tg.raw('quick') as string[]).map((rule) => <li key={rule}>· {rule}</li>)}</ul></section>{(state.phase === 'playing' || state.phase === 'reveal') && mySeat !== null && <button onClick={() => window.confirm(t('resignConfirm')) && dispatch({ t:'resign' })} className={`${BTN} text-white/50`}><Flag size={13} />{t('resign')}</button>}</aside></main>
+    {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
     {finished && mySeat !== null && state.winner !== null && closedSid !== state.sid && (
       <IndianPokerResultModal
         winner={view.winner ?? 'draw'} chips={view.chips[0]} reason={endReason} rounds={view.rounds} names={[tg('you'), seatName(opp)]}

@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Check, Copy, Crown, KeyRound, Loader2, Lock, Rota
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -175,6 +176,7 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
               )}
               {phase === 'finished' && <FinalStage state={state} mySeat={mySeat} name={name} t={t} p={p} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
             </div>
+            <PlayAreaAd />
           </>
         )}
       </main>

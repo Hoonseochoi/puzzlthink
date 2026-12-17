@@ -8,6 +8,7 @@ import { TA_BEAT_MS, TA_READY_SEC, type TaBeat, type TaRoom, type TaRoomAction, 
 import { PANEL, PANEL_TITLE } from '../ui/gameUi';
 import type { TaCopy } from './copy';
 import { AuctionBlock, HoldRing, LotStone, MinusStone, SeatStone, Tray, lotFor, lotName, minusLot, taTalk } from './TimeAuctionParts';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Status = number | null | 'unknown'; // let-go time (ms after the countdown), still holding, or not known (page loaded mid-auction)
 type Rec = { round: number; cdEnd: number; released: Status; pushed: boolean; sentAt: number };
@@ -334,6 +335,7 @@ export default function TimeAuctionTable({ room, mySeat, onAction, t, locale, di
           <p className="max-w-sm break-keep text-center text-[11px] leading-4 text-white/40">{room.hideOwn ? t.memory : t.memoryOwn}</p>
         </div>
       </section>
+      <PlayAreaAd grid />
       <aside className="grid content-start gap-3">
         <section className={PANEL}>
           <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t.tokens}</p><span className="text-[10px] font-bold text-white/35">{t.scoreNote}</span></div>

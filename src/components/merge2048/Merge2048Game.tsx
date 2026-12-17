@@ -21,6 +21,7 @@ import Merge2048Result, { type M2Place } from './Merge2048Result';
 import { getSupabase } from '@/lib/supabase';
 import { useM2Game } from './useM2Game';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Mode = 'free' | 'endless';
 const SAVE_KEY = 'puzzlthink_2048_free'; // the free game in progress
@@ -292,6 +293,7 @@ export default function Merge2048Game() {
             )}
           </div>
         </section>
+        {phase !== 'intro' && <PlayAreaAd grid />}
 
         <aside data-focus-hide={phase === 'playing' ? '' : undefined} className="flex flex-col gap-4">
           {mode === 'endless' && <EndlessTop refresh={topKey} />}

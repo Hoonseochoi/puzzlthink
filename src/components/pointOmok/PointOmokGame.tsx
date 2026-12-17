@@ -21,6 +21,7 @@ import { type PoRoom, PO_SHOW_MS, budgetOf, createPoRoom, reducePoRoom } from '@
 import PoTable from './PoTable';
 import { PO_ACCENT, PO_INK } from './PoParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 const AI = 1 as const;
 const linkedLevel = (): PoLevel => {
@@ -117,7 +118,7 @@ export default function PointOmokGame() {
         <button type="button" onClick={() => { if (!started || state?.phase === 'finished' || window.confirm(t('newGameConfirm'))) reset(); }} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newGame')}</span></button>
       </GameHeader>
 
-      {state && (
+      {state && (<>
         <PoTable
           state={state} mySeat={0} dispatch={dispatch} names={[t('you'), state.seats[AI]?.name ?? 'AI']}
           onResign={() => { if (window.confirm(t('resignConfirm'))) dispatch({ t: 'resign' }); }}
@@ -132,7 +133,8 @@ export default function PointOmokGame() {
             </section>
           )}
         />
-      )}
+        <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
+      </>)}
 
       {showRules && (
         <div role="dialog" aria-modal="true" aria-labelledby="po-rules-title" className={MODAL_BACKDROP} onClick={() => setShowRules(false)}>

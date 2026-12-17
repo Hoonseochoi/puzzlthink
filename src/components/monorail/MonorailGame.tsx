@@ -17,6 +17,7 @@ import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { answerChallenge, chooseMonorailAction, declareImpossible, giveUpChallenge, inChallenge, moveText, newMonorail, playMonorail, proveCompletion, type MonorailLevel, type MonorailState, type RailTile } from '@/lib/monorail';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const AI_NAME = 'VICKY';
@@ -171,6 +172,7 @@ export default function MonorailGame() {
           {game.winner === null && !challenge && <button type="button" onClick={() => { if (window.confirm(t('resignConfirm'))) setGame({ ...game, winner: 1, reason: 'resign' }); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13} />{t('resign')}</button>}
         </aside>
       </main>
+      <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
 
       {showRules && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4" onClick={() => setShowRules(false)}><div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[18px] border border-[#f3b64a]/35 bg-[#241016] p-5" onClick={(e) => e.stopPropagation()}><div className="flex items-center justify-between"><h2 className="text-lg font-black">{t('rules')}</h2><button onClick={() => setShowRules(false)} className={BTN}>{t('close')}</button></div><ol className="mt-4 space-y-3">{(t.raw('ruleList') as string[]).map((rule, i) => <li key={rule} className="flex gap-3 text-sm leading-6 text-white/65"><span className="font-mono font-black text-[#f3b64a]">{String(i + 1).padStart(2, '0')}</span><span className="break-keep">{rule}</span></li>)}</ol></div></div>}
       <MonorailTurnDock active={myTurn && !showRules} state={game} draft={draft} onCommit={commit} onImpossible={impossible} onProve={prove} onGiveUp={giveUp} />

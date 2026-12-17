@@ -33,6 +33,7 @@ import { KakaoPlayButton } from '@/components/ui/KakaoShareButton';
 import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRankedTick, useWeek, useWeekRows } from './PropWeekly';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Mode = 'daily' | 'practice' | 'tutorial';
 const readMode = (): Mode => {
@@ -72,6 +73,7 @@ export default function PropositionGoGame() {
           </nav>}
           {mode === 'daily' ? <Daily onRunning={setRunning} onPractice={() => setMode('practice')} onTutorial={() => setMode('tutorial')} /> : mode === 'practice' ? <Practice /> : <Tutorial onDone={() => setMode('daily')} />}
         </section>
+        {(mode !== 'daily' || running) && <PlayAreaAd grid />}
         <aside className="hidden flex-col gap-4 lg:flex">
           <div className={PANEL}><h2 className={PANEL_TITLE}>{t('rulesTitle')}</h2><Rules /></div>
           <div className={PANEL}><h2 className={PANEL_TITLE}>{t('rankingBoard')}</h2><Ranking compact /></div>

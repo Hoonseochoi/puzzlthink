@@ -23,6 +23,7 @@ import { RJ_PANEL, RJ_ROOT, RJ_SHARD, RJ_TITLE, SIDE_COLORS } from './theme';
 import { HELL_HINT, hellSeg } from '../janggi/hellStyle';
 import { isHellNow } from '@/lib/hell';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const RECORD_KEY = 'puzzlthink_rjanggi_records';
@@ -195,6 +196,7 @@ export default function RJGame() {
           {!over && game.ply > 0 && <button onClick={() => setGame(finish(game, 1, 'resign'))} className={`${BTN} !py-2.5 !text-white/45 hover:!text-white`}><Flag size={13} />{t('resign')}</button>}
         </aside>
       </main>
+      <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
 
       <EndRevealBanner show={reveal.revealing && !replaying} text={rjEndText(t, game, 0, names)} color={game.winner !== null ? SIDE_COLORS[game.winner] : undefined} onSkip={reveal.skip} />
       {over && reveal.showResult && !resultClosed && !replaying && (

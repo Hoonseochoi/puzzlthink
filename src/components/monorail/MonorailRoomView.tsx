@@ -23,6 +23,7 @@ import { useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 const EMPTY_GAME = newMonorail();
@@ -99,7 +100,7 @@ export default function MonorailRoomView({ code }: { code: string }) {
       {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffc2b5]"><WifiOff size={14} />{notice}</div>}
 
       {!state ? <main className="relative z-10 flex min-h-[60vh] items-center justify-center px-4">{!notice ? <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p> : <Link href="/monorail" className={`${BTN_ACCENT} px-4 py-2.5`}>{t('back')}</Link>}</main> : (
-        <main className={MAIN}>
+        <><main className={MAIN}>
           <section className={STAGE}>
             <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2"><div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : state.phase === 'finished' ? tm('resultKicker') : tm('matchKicker')}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>{playing && <div className={timer(seconds <= 10 && myTurn)}><Clock3 size={14} />{seconds}</div>}</div>
 
@@ -135,6 +136,7 @@ export default function MonorailRoomView({ code }: { code: string }) {
             {playing && mySeat !== null && <button onClick={() => { if (window.confirm(tm('resignConfirm'))) dispatch({ t: 'resign' }); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13} />{tm('resign')}</button>}
           </aside>
         </main>
+        {state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>
       )}
       <MonorailTurnDock active={myTurn} state={game} draft={draft} onCommit={commit} onImpossible={impossible} onProve={prove} onGiveUp={giveUp} />
     </div>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, LockKeyhole, Minus, Plus, RotateCcw, Smartphone, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import GameUpdates from '@/components/GameUpdates';
 import { GOLD_SILVER_BRONZE_ROOM } from '@/hooks/useGoldSilverBronzeRoom';
 import { useLocalRoom } from '@/hooks/useRealtimeRoom';
@@ -103,6 +104,7 @@ function Match({ opts, names, t, locale, header }: { opts: Opts; names: string[]
             <button type="button" onClick={again} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
           </div>
         )}
+        <PlayAreaAd className="mx-auto max-w-[560px]" />
       </main>
       {state && finished && <EndRevealBanner show={reveal.revealing} text={gsbRevealText(state, local ? null : 0, t, en)} color={GSB_ACCENT} onSkip={reveal.skip} />}
       {state && finished && reveal.showResult && closedKey !== resultKey && (

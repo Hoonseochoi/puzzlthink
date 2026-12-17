@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Check, Copy, Crown, Loader2, Lock, RotateCcw, Sen
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -213,6 +214,7 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
               {phase === 'finished' && <OverStage state={state} mySeat={mySeat} name={name} t={t} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
               {!playing && phase !== 'finished' && <p className="mt-3 text-center text-xs text-white/45">{r.spectating}</p>}
             </div>
+            <PlayAreaAd />
           </>
         )}
       </main>

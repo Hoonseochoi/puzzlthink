@@ -15,6 +15,7 @@ import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { Link } from '@/i18n/routing';
 import { type PbAction, type PbLevel, ranking } from '@/lib/piggyBank';
 import { reportGame } from '@/lib/stats';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { GoldPig } from './PiggyParts';
 import { PiggyAside, PiggyTable } from './PiggyTable';
 
@@ -121,12 +122,13 @@ export default function PiggyBankRoomView({ code }: { code: string }) {
             </section>
           </aside>
         </main>
-      ) : (
+      ) : (<>
         <main className={MAIN}>
           <PiggyTable s={state.game} me={mySeat} seatIds={state.seats.map((seat) => seat?.id)} onAct={onAct} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} />
           <PiggyAside s={state.game} me={mySeat} onAct={onAct} />
         </main>
-      )}
+        <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
+      </>)}
     </div>
   );
 }

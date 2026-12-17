@@ -6,6 +6,7 @@ import { Check, Copy, Crown, EyeOff, GraduationCap, Loader2, Lock, Megaphone, Ro
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -393,6 +394,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
               </div>
             )}
           </section>
+          {phase !== 'lobby' && phase !== 'finished' && problem && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>

@@ -1,0 +1,36 @@
+"use client";
+
+import AdSlot from '@/components/AdSlot';
+
+/**
+ * The one display ad under a game's play area (the board and its controls), before whatever follows it
+ * (ranking, tips, chat, rules). Uses the existing `inline` unit; it stays visible in 전체 모드.
+ *
+ * Accidental-click guard: Google asks for ads at least 150px from game content, so the unit carries 150px of empty
+ * top padding (the 광고 label sits under it, then the ad). Put it directly after the last control a player uses while
+ * playing; never between the board and its controls, never over the board, never fixed or sticky.
+ *
+ * Desktop rule (same everywhere): where a side panel sits beside the board (lg:grid-cols-[...]), the ad goes under
+ * the whole play grid, never in the side column next to the board.
+ * - `grid`: the ad is a direct child of that two-column grid, placed between the board column and the side panel.
+ *   On phones the grid is one column, so the ad falls between them; from lg it moves under both columns
+ *   (order-last, full width).
+ * - `only="mobile"` / `only="desktop"`: when the phone position has to be inside the side panel (it starts with play
+ *   controls), render one `only="mobile"` there and one `only="desktop"` after the grid. Exactly one is displayed at
+ *   any width; the hidden one is display:none, so AdSlot never requests it.
+ * Fixed bottom docks: a game whose play controls sit in a bar fixed to the bottom of the screen gets no unit at the
+ * widths where that bar shows (the ad would scroll under the controls): Hit, Stay, card janggi, choice hold'em, color
+ * link duel, gradation and sniper hold'em have none; monorail's dock is phone-only, so it shows `only="desktop"`.
+ * Padding and all collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
+ */
+export default function PlayAreaAd({ tone = 'dark', grid = false, only, className = '' }: {
+  tone?: 'light' | 'dark'; grid?: boolean; only?: 'mobile' | 'desktop'; className?: string;
+}) {
+  const place = [
+    'w-full pt-[150px]',
+    grid ? 'lg:order-last lg:col-span-full' : '',
+    only === 'mobile' ? 'lg:hidden' : only === 'desktop' ? 'hidden lg:block' : '',
+    className,
+  ].filter(Boolean).join(' ');
+  return <AdSlot placement="inline" tone={tone} keepInFocus className={place} />;
+}

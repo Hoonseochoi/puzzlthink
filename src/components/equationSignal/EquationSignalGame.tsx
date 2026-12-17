@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Eye, RotateCcw, SkipForward, Target, Timer, Trophy } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -206,6 +207,7 @@ export default function EquationSignalGame() {
           )}
         </section>
 
+        {phase !== 'intro' && <PlayAreaAd grid />}
         <aside className="flex flex-col gap-4">
           <section className={PANEL}>
             <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{c.session}</p><span className="font-mono text-[11px] text-white/45">{c.solvedCount(score)}</span></div>

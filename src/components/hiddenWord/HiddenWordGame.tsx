@@ -23,6 +23,7 @@ import { HW_GOLD, HWP_GOLD, type HwCopy, hwCopy, hwRootStyle } from './copy';
 import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTrack, TimerRing, WordCard } from './HiddenWordParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import AdSlot from '@/components/AdSlot';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** The match to resume, per game (히든 워드 / 확장판). */
 const GAME_KEY: Record<HwLevel, string> = { basic: 'puzzlthink_hw_game', plus: 'puzzlthink_hwp_game' };
@@ -163,6 +164,7 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
               )}
               {view.phase === 'over' && <OverStage view={view} level={level} t={t} signedIn={!!user} onAgain={() => void begin(true)} onRank={() => setRankOpen(true)} />}
             </div>
+            <PlayAreaAd />
           </>
         )}
       </main>

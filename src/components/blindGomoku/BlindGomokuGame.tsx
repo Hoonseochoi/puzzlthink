@@ -19,6 +19,7 @@ import { askHellMove, hellThinkMs } from './hellAi';
 import GameUpdates from '@/components/GameUpdates';
 import { MyPieces } from '../PieceStone';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Phase = 'human' | 'ai' | 'finished';
 const ACCENT = '#ffd166';
@@ -218,6 +219,7 @@ export default function BlindGomokuGame() {
             <p className="mt-2 break-keep text-xs leading-5 text-white/55">{t('handicapDesc')}</p>
             <button type="button" onClick={useReveal} disabled={phase !== 'human' || revealUses <= 0 || revealSeconds > 0 || moves.length === 0} className={`${BTN_ACCENT} mt-3 w-full py-3`}><Eye size={15} />{revealSeconds > 0 ? t('revealingButton', { seconds: revealSeconds }) : t('revealButton')}</button>
           </section>
+          <PlayAreaAd only="mobile" />
 
           <section data-focus-hide className={PANEL}>
             <p className={PANEL_TITLE}>{t('quickRules')}</p>
@@ -227,6 +229,7 @@ export default function BlindGomokuGame() {
           </section>
         </aside>
       </main>
+      <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
 
       {showRules && <div role="dialog" aria-modal="true" aria-labelledby="blind-rules-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setShowRules(false)}>
         <section className="w-full max-w-md rounded-[18px] border border-white/10 bg-[#15151a] p-6 shadow-[0_0_80px_rgba(255,209,102,.2)]" onClick={(event) => event.stopPropagation()}>

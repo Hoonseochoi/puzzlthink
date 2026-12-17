@@ -1,6 +1,7 @@
 "use client";
 
 import BugReport from '@/components/BugReport';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, RotateCcw, Sparkles } from 'lucide-react';
@@ -67,6 +68,7 @@ export default function Heavy13Game() {
             <ReplayControls player={replay.player} onShowResult={replay.close} />
           </> : state && <Heavy13Table room={state} mySeat={0} onAction={dispatch} online={false} />}
         </section>
+        <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section className={PANEL}>
             <h2 className={PANEL_TITLE}>{t('aiLevel')}</h2>

@@ -22,8 +22,11 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
  * of the viewport (lazy).
  */
-export default function AdSlot({ placement, tone = 'light', compact = false, card = false, size, className = '' }: {
+export default function AdSlot({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
+  /** Stay visible in 전체 모드 (no data-focus-hide). Only PlayAreaAd, the one unit under a game's play area, uses it;
+   *  every other ad is hidden there. */
+  keepInFocus?: boolean;
   /** A fixed ad size as width/height classes (e.g. 'w-[300px] h-[600px]'): Google serves exactly that size. Used for
    *  sticky units, which AdSense allows only at 300px wide or less. */
   size?: string;
@@ -61,6 +64,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   }, [slot, pathname]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
+  const focusHide = keepInFocus ? undefined : true;
   const labelClass = `mb-1 text-center text-[9px] font-bold uppercase tracking-[0.2em] ${tone === 'dark' ? 'text-white/25' : 'text-black/30'}`;
   // Reserve the space a phone fill usually takes (Google sends ~300x250-336x280 there), so a unit that fills while
   // the reader is next to it doesn't push the text down (layout shift; Core Web Vitals). Wider screens mostly get a
@@ -70,7 +74,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   if (!ADSENSE_CLIENT || !slot) {
     if (process.env.NODE_ENV !== 'development') return null;
     return (
-      <div className={className} data-play-hide="ads" data-focus-hide>
+      <div className={className} data-play-hide="ads" data-focus-hide={focusHide}>
         <p className={labelClass}>{label}</p>
         <div className={`flex ${height} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
           AD · {placement}
@@ -83,7 +87,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   // to a typical fill: an in-article ad is about 250-400px tall, a multiplex grid 300px and up (it sits at the very
   // end of an article, so a taller fill only moves the footer).
   if (kind) return (
-    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>
+    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}
@@ -98,7 +102,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   );
 
   if (size) return (
-    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>
+    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}
@@ -111,7 +115,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   );
 
   if (card) return (
-    <div className={`ad-slot rounded-[20px] p-2.5 ${tone === 'dark' ? 'bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)]' : 'bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]'} ${className}`} data-play-hide="ads" data-focus-hide>
+    <div className={`ad-slot rounded-[20px] p-2.5 ${tone === 'dark' ? 'bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,.1)]' : 'bg-white shadow-[inset_0_0_0_1px_rgba(0,0,0,.06)]'} ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
       <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-black tracking-[0.05em] ${tone === 'dark' ? 'bg-white/[0.08] text-white/45' : 'bg-[#17201e]/[0.06] text-black/45'}`}>{label} · AD</span>
       <ins
         key={`${slot}-${pathname}`}
@@ -125,7 +129,7 @@ export default function AdSlot({ placement, tone = 'light', compact = false, car
   );
 
   return (
-    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide>
+    <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}

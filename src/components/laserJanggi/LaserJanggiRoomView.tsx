@@ -25,6 +25,7 @@ import { shotTimeline } from './laserFx';
 import LaserPiece from './LaserPiece';
 import { LASER_CYAN } from './theme';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 export default function LaserJanggiRoomView({ code }: { code: string }) {
@@ -105,7 +106,7 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
     <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/laser-janggi" backLabel={tc('laserJanggi')} title={tg('title')} titleClass="font-black" subtitle={`ONLINE · 1:1 · ${code.toUpperCase()}`}><GameUpdates game="laser_janggi" /><BugReport /><LaserSoundToggle /><LanguageSwitcher compact dark /></GameHeader>
     {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffc2b5]"><WifiOff size={14} />{notice}</div>}
     {!state ? <main className="relative z-10 flex min-h-[60vh] items-center justify-center px-4">{!notice ? <p className="flex items-center gap-2 text-sm text-white/50"><Loader2 size={16} className="animate-spin" />{t('connecting')}</p> : <Link href="/laser-janggi" className={BTN_ACCENT}>{t('back')}</Link>}</main> :
-    <main className={MAIN}>
+    <><main className={MAIN}>
       <section className={STAGE}>
         <div className="mb-3 flex items-end justify-between gap-3 px-1 sm:mb-4 sm:px-2"><div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : state.phase === 'finished' ? tg('result') : tg('turn', { turn: state.turn })}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>{state.phase === 'playing' && <div className={timer(seconds <= 10 && myTurn)}><Clock3 size={14} />{`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}`}</div>}</div>
         {state.phase === 'lobby' ? <div className="mx-auto max-w-[460px] space-y-5 py-3">
@@ -124,8 +125,9 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
         {state.phase==='finished'&&!showReplay&&state.shot&&<button onClick={() => setAgain((n) => n + 1)} className={`${BTN} py-2.5`}>{tg('replayFinal')}</button>}
         {state.phase==='finished'&&!showReplay&&frames.length>1&&<ReplayButton onClick={() => setReplaying(true)} className="!mt-0" />}
         {state.phase==='playing'&&mySeat!==null&&<button onClick={() => { if(window.confirm(t('resignConfirm'))) dispatch({t:'resign'}); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13}/>{t('resign')}</button>}
+        {state.phase !== 'lobby' && <PlayAreaAd only="mobile" />}
         <div className="rounded-[12px] border border-white/10 bg-black/25 p-3 text-[10px] leading-4 text-white/35">{t('timeoutRule')}</div>
       </aside>
-    </main>}
+    </main>{state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>}
   </div>;
 }

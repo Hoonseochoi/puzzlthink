@@ -21,6 +21,7 @@ import { shotTimeline } from './laserFx';
 import LaserPiece from './LaserPiece';
 import { LASER_CYAN } from './theme';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 export default function LaserJanggiGame() {
@@ -141,6 +142,7 @@ export default function LaserJanggiGame() {
         {myTurn && !frame && <LaserActionBar play={play} />}
         {myTurn && !selected && !frame && <p className="mx-auto mt-3 max-w-[700px] text-center text-[11px] text-white/40">{t('selectHint')}</p>}
       </section>
+      <PlayAreaAd grid />
 
       <aside className="flex flex-col gap-4">
         <section data-focus-hide={!over && turn > 1 ? '' : undefined} className={PANEL}><div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t('difficulty')}</p><Bot size={14} className="text-[#59e6ff]" /></div><div className="mt-3 grid grid-cols-3 gap-1.5">{(['easy','normal','hard'] as LaserDifficulty[]).map((level) => <button key={level} type="button" disabled={turn > 1} onClick={() => setDifficulty(level)} className={`py-2.5 ${seg(difficulty === level)} disabled:opacity-40`}>{t(`difficultyLevels.${level}`)}</button>)}</div><p className="mt-2 text-[10px] leading-4 text-white/35">{t(`difficultyTips.${difficulty}`)}</p></section>

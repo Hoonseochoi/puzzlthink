@@ -23,6 +23,7 @@ import TsoTable from './TsoTable';
 import TsoResult, { matchHeadline, useTsoReport } from './TsoResult';
 import { StoneIcon } from './TsoStones';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 /** A 1:1 3층 오목 room with a friend (or an open room). */
 export default function ThreeStoryOmokRoomView({ code }: { code: string }) {
@@ -81,6 +82,7 @@ export default function ThreeStoryOmokRoomView({ code }: { code: string }) {
               <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} py-3`}><Trophy size={14} />{t.showResult}</button>
             </div>
           )}
+          <PlayAreaAd />
         </main>
       )}
       {state && finished && <EndRevealBanner show={reveal.revealing} text={matchHeadline(state, mySeat, t)} color={TSO_ACCENT} onSkip={reveal.skip} />}

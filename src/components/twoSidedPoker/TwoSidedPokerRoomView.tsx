@@ -17,6 +17,7 @@ import { TSP_ACCENT, TSP_GLOW_RGB, TSP_INK, tspCopy } from './copy';
 import { TspCountingPanel, TspHistoryPanel, TspRulesPanel, TspStage } from './TwoSidedPokerTable';
 import { TspReplay, TspResultModal } from './TwoSidedPokerResult';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 
 export default function TwoSidedPokerRoomView({ code }: { code: string }) {
   const locale = useLocale();
@@ -131,6 +132,7 @@ export default function TwoSidedPokerRoomView({ code }: { code: string }) {
           {running && mySeat !== null && <button type="button" onClick={() => window.confirm(r.resignConfirm) && dispatch({ t: 'resign' })} className={`${BTN} text-white/50`}><Flag size={13} />{r.resign}</button>}
         </aside>
       </main>
+      {state.phase !== 'lobby' && game && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
       {finished && game && !replaying && closedSid !== state.sid && (
         <TspResultModal
           t={t} won={won} chips={game.chips[viewer]} title={mySeat === null && state.winner !== null ? t.end.winner(seatName(state.winner)) : won ? t.end.win : t.end.lose}

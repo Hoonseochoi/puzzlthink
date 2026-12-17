@@ -27,6 +27,7 @@ import { RoomPieces } from './PieceStone';
 import Shards from './WallGoShards';
 import { cinzel, FOG, PANEL, PANEL_TITLE, STEEL_TEXT } from './wallgoTheme';
 import GameUpdates from '@/components/GameUpdates';
+import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip, { roomPlayers } from './ui/PlayerStrip';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -241,6 +242,7 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
               </>
             )}
           </section>
+          <PlayAreaAd grid />
 
           <aside className="flex flex-col gap-4">
             <section className={`${state.phase === 'lobby' ? '' : 'hidden lg:block'} ${PANEL}`}>
