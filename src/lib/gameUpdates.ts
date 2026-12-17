@@ -60,6 +60,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  kakuro: {
+    name: { ko: '카쿠로', en: 'Kakuro' },
+    items: [
+      {
+        date: '12/17', icon: Sparkles,
+        ko: { title: '새 논리 퍼즐 카쿠로가 열렸어요', desc: '가로·세로로 이어진 흰 칸에 1~9를 넣어 검은 칸에 적힌 합을 맞추는 덧셈 퍼즐이에요. 한 줄 안에서는 같은 숫자를 두 번 쓸 수 없어요. 입문 6×6 · 보통 8×8 · 어려움 10×10 연습, 메모와 합 조합 힌트가 있어요.' },
+        en: { title: 'New logic puzzle: Kakuro', desc: 'Fill the white cells with 1–9 so every run across and down adds up to the clue in its black cell, with no digit twice in a run. Easy 6×6 · Normal 8×8 · Hard 10×10 practice, with pencil marks and a sum-combination hint.' },
+      },
+    ],
+  },
   lightup: {
     name: { ko: '라이트업', en: 'Light Up (Akari)' },
     items: [

@@ -8,7 +8,7 @@ import type { GameId } from './gameCatalog';
 export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
   'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord',
   // still key art (src/components/titleScreen/StillArt.tsx)
-  'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'lightup', 'masyu', 'magicswap', 'blockstack', 'merge2048',
+  'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russianJanggi', 'laserJanggi', 'cardJanggi', 'colorLinkDuel', 'pointOmok', 'flipOmok', 'blindGomoku', 'threeStoryOmok', 'nineMensMorris', 'monorail', 'fourThree', 'mineOblivion',
   'equationSignal', 'mysterySign', 'gyulhap', 'nemoCount', 'hexagon', 'piggyBank', 'hiddenWordPlus', 'propositionGo', 'equationTower', 'sudoku',
   'indianPoker', 'twoSidedPoker', 'sniperHoldem', 'choiceHoldem', 'hitStay', 'heavy13', 'timeAuction', 'goldSilverBronze', 'russianRoulette', 'blackWhite', 'blackWhite2', 'gradation',
@@ -34,7 +34,7 @@ export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   hiddenWord: { bg: '#0a120b', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #1f3a1c 0%, #101d10 55%, transparent 100%)', loop: 9 },
   // animated logic scenes (src/components/titleScreen/LogicScenes.tsx): loop = the scene plus a few seconds on the solved board
   nonogram: { loop: 8 }, starbattle: { loop: 8 }, binairo: { loop: 7 }, colorlink: { loop: 8 },
-  onestroke: { loop: 8 }, masyu: { loop: 8 }, sudoku: { loop: 8 }, kenken: { loop: 8 }, lightup: { loop: 7 },
+  onestroke: { loop: 8 }, masyu: { loop: 8 }, sudoku: { loop: 8 }, kenken: { loop: 8 }, lightup: { loop: 7 }, kakuro: { loop: 7 },
   nurikabe: { loop: 8 }, hitori: { loop: 7 }, magicswap: { loop: 7 }, merge2048: { loop: 6 }, hexslither: { loop: 8 }, blockstack: { loop: 7 },
   propositionGo: { loop: 6 }, equationTower: { loop: 6 },
   // animated board scenes (src/components/titleScreen/BoardScenes.tsx)

@@ -58,6 +58,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/hitori', id: 'hitori', label: 'hitori' },
   { path: '/kenken', id: 'kenken', label: 'kenken' },
   { path: '/light-up', id: 'lightup', label: 'lightup' },
+  { path: '/kakuro', id: 'kakuro', label: 'kakuro' },
   { path: '/hex-slitherlink', id: 'hexslither', label: 'hexslither' },
   { path: '/masyu', id: 'masyu', label: 'masyu' },
   { path: '/nonogram', id: 'nonogram', label: 'nonogram' },

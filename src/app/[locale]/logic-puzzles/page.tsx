@@ -4,13 +4,14 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play, Trophy } from 'lucide-react';
 import JsonLd from '@/components/JsonLd';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, LightUpPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
+import { KakuroPreview } from '@/components/kakuro/KakuroArt';
 import { Link } from '@/i18n/routing';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from '@/lib/seo';
 import type { GameId } from '@/lib/stats';
 
-/** `rank`: none for a practice-only puzzle (라이트업, no records yet); `color`: for a puzzle outside the shared records. */
-type Puzzle = { id: GameId | 'lightup'; common: string; desc: string; href: string; guide: string; rank?: string; art?: ReactNode; color?: string };
+/** `rank`: none for a practice-only puzzle (라이트업, 카쿠로: no records yet); `color`: for a puzzle outside the shared records. */
+type Puzzle = { id: GameId | 'lightup' | 'kakuro'; common: string; desc: string; href: string; guide: string; rank?: string; art?: ReactNode; color?: string };
 const colorOf = (p: Puzzle) => p.color ?? CERT_GAMES[p.id as GameId].color;
 
 // The logic puzzles: 육각 슬리더링크 pinned first (owner 12/12), then easiest rules first. Sudoku's guide is the long guide on its own page.
@@ -26,6 +27,7 @@ const PUZZLES: Puzzle[] = [
   { id: 'hitori', common: 'hitori', desc: 'hitoriDescription', href: '/hitori', guide: '/hitori/guide', rank: '/ranking/hitori', art: <HitoriPreview /> },
   { id: 'kenken', common: 'kenken', desc: 'kenkenDescription', href: '/kenken', guide: '/kenken/guide', rank: '/ranking/kenken', art: <KenKenPreview /> },
   { id: 'lightup', common: 'lightup', desc: 'lightupDescription', href: '/light-up', guide: '/light-up#guide', art: <LightUpPreview />, color: '#ffd45e' },
+  { id: 'kakuro', common: 'kakuro', desc: 'kakuroDescription', href: '/kakuro', guide: '/kakuro/guide', color: '#ff9a5c', art: <KakuroPreview /> },
   { id: 'nonogram', common: 'nonogram', desc: 'nonogramDescription', href: '/nonogram', guide: '/nonogram/guide', rank: '/ranking/nonogram', art: <NonogramPreview /> },
   { id: 'slitherlink', common: 'slitherlink', desc: 'slitherlinkDescription', href: '/slitherlink', guide: '/slitherlink/guide', rank: '/ranking/slitherlink' },
   { id: 'masyu', common: 'masyu', desc: 'masyuDescription', href: '/masyu', guide: '/masyu/guide', rank: '/ranking/masyu', art: <MasyuPreview /> },

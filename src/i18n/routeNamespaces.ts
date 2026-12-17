@@ -37,6 +37,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'icons': ['IconCollection', 'Lab'],
   'indian-poker': ['BugReport', 'GameGate', 'IndianPoker', 'IndianPokerOnline', 'IndianPokerTutorial', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'janggi': ['BugReport', 'GameGate', 'Janggi', 'JanggiGuide', 'JanggiOnline', 'JanggiTutorial', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
+  'kakuro': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'kenken': ['BugReport', 'FlagNotice', 'GameGate', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
   'laser-janggi': ['BugReport', 'GameGate', 'LaserJanggi', 'LaserJanggiOnline', 'LaserJanggiTutorial', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'light-up': ['BugReport', 'FlagNotice', 'GameGate', 'Logic', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],

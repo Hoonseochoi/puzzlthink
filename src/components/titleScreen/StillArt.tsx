@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { BinairoPreview, BlockStackPreview, ColorLinkPreview, HexSlitherPreview, HitoriPreview, KenKenPreview, LightUpPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, NurikabePreview, OneStrokePreview, StarBattlePreview } from '@/components/logic/LogicPreview';
+import { KakuroPreview } from '@/components/kakuro/KakuroArt';
 import Merge2048Preview from '@/components/merge2048/Merge2048Preview';
 import { JanggiTile, LaserJanggiTile, PointOmokTile, WallGoTile } from '@/components/tiles/BoardTiles';
 import { CjTile } from '@/components/cardJanggi/CjPreview';
@@ -38,6 +39,7 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
   hitori: HitoriPreview,
   kenken: KenKenPreview,
   lightup: LightUpPreview,
+  kakuro: KakuroPreview,
   masyu: MasyuPreview,
   magicswap: MagicSwapPreview,
   blockstack: BlockStackPreview,

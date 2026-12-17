@@ -20,10 +20,17 @@ const STATS_ID: Record<string, GameId> = Object.fromEntries((Object.keys(CERT_GA
 // Every guide page (logic-puzzle guides and src/content/guides), Korean title with the English one.
 const GUIDES: [string, string][] = guideListings('ko').map((ko) => [ko.path, `${ko.title} (${guideListings('en').find((en) => en.game === ko.game)!.title})`]);
 
+/** Names of catalog games with no CERT_GAMES row. */
+const NAMES: Partial<Record<string, { ko: string; en: string }>> = {
+  missingStudy: { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" },
+  lightup: { ko: '라이트업', en: 'Light Up (Akari)' },
+  kakuro: { ko: '카쿠로', en: 'Kakuro' },
+};
+
 export function GET() {
   const games = GAMES.map((g) => {
     // Games outside the shared records (no CERT_GAMES row) carry their names here.
-    const c = CERT_GAMES[STATS_ID[g.href]] ?? (g.id === 'missingStudy' ? { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" } : g.id === 'lightup' ? { ko: '라이트업', en: 'Light Up (Akari)' } : { ko: g.id, en: g.id });
+    const c = CERT_GAMES[STATS_ID[g.href]] ?? NAMES[g.id] ?? { ko: g.id, en: g.id };
     return `- [${c.ko} (${c.en})](${SITE_URL}/ko${g.href}): ${SITE_URL}/en${g.href}`;
   });
   const body = [
