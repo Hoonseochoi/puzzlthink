@@ -18,8 +18,8 @@ export const isAppOnlyOpen = (game: string) => (APP_ONLY_OPEN as readonly string
 /** The marker the Play app's client adds (spoofable: it keeps the website out, not a hand-written client). */
 const appArg = (): { p_app?: string } => (isPlayApp() ? { p_app: PLAY_APP_VALUE } : {});
 
-/** Catalog games that keep results in game_results (「사라진 퍼즐 작가의 서재」 keeps its own runs and ranking, ms_*). */
-export type RecordedGame = Exclude<CatalogId, 'missingStudy'>;
+/** Catalog games that keep results in game_results (「사라진 퍼즐 작가의 서재」 keeps its own runs and ranking, ms_*; 라이트업 is practice only, no records yet). */
+export type RecordedGame = Exclude<CatalogId, 'missingStudy' | 'lightup'>;
 /** Records name each game differently from the catalog. */
 export const STATS_ID: Record<RecordedGame, StatsId> = {
   hiddenWordLiar: 'hidden_word_liar', propositionGo: 'proposition_go', sniperHoldem: 'sniper_holdem', hiddenWord: 'hidden_word', hiddenWordPlus: 'hidden_word_plus', equationSignal: 'equation_signal', equationTower: 'equation_tower', gradation: 'gradation', cardJanggi: 'card_janggi', colorLinkDuel: 'color_link_duel', hitStay: 'hit_stay', pointOmok: 'point_omok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', masyu: 'masyu', nonogram: 'nonogram', twoSidedPoker: 'two_sided_poker', monorail: 'monorail',

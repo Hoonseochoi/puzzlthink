@@ -1291,7 +1291,8 @@ const HEX_EN: GuideCopy = {
 };
 
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
-export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
+// 라이트업's rules and tips are on its own page (TextGuide, LightUpGuide messages); no separate /light-up/guide page yet.
+export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass' | 'lightup'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
   masyu: { ko: MASYU_KO, en: MASYU_EN },
   nonogram: { ko: NONO_KO, en: NONO_EN },

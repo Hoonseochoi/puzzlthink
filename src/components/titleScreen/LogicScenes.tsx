@@ -281,6 +281,52 @@ export function NurikabeArt() {
   );
 }
 
+// 라이트업: lamp stones land one by one, each lighting its row and column up to the black cells ---------------------------
+const LU = (() => {
+  const map = ['O2O.#.', '.....O', '.O#O.1', '#.O4O.', '...O..', 'O1..1O'];
+  const n = 6, at0 = 0.5, dt = 0.42;
+  const cell = (x: number, y: number) => map[y][x];
+  const white = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && !/[#0-4]/.test(cell(x, y));
+  const bulbs = range(n * n).map((i) => [i % n, Math.floor(i / n)] as Pt).filter(([x, y]) => cell(x, y) === 'O');
+  // Each cell lights up once, when the first bulb that sees it lands.
+  const first = new Map<string, { x: number; y: number; s: number }>();
+  bulbs.forEach(([bx, by], k) => {
+    const s = at0 + k * dt;
+    if (!first.has(`${bx},${by}`)) first.set(`${bx},${by}`, { x: bx, y: by, s });
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let x = bx + dx, y = by + dy; white(x, y); x += dx, y += dy) if (!first.has(`${x},${y}`)) first.set(`${x},${y}`, { x, y, s: s + 0.05 });
+  });
+  const beams = [...first.values()];
+  const walls = range(n * n).map((i) => ({ x: i % n, y: Math.floor(i / n), v: cell(i % n, Math.floor(i / n)) })).filter((c) => /[#0-4]/.test(c.v));
+  return { n, bulbs, beams, walls, at0, dt, done: at0 + bulbs.length * dt };
+})();
+
+export function LightUpArt() {
+  const step = 44, x0 = 18, P = (v: number) => x0 + v * step;
+  return (
+    <Svg>
+      <defs>
+        <radialGradient id="ka-lu-st" cx="35%" cy="30%"><stop offset="0" stopColor="#ffffff" /><stop offset=".6" stopColor="#f3eee2" /><stop offset="1" stopColor="#bdb4a0" /></radialGradient>
+        <radialGradient id="ka-lu-glow"><stop offset="0" stopColor="#ffd45e" stopOpacity=".85" /><stop offset=".6" stopColor="#ffd45e" stopOpacity=".2" /><stop offset="1" stopColor="#ffd45e" stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect x={x0 - 8} y={x0 - 8} width={LU.n * step + 16} height={LU.n * step + 16} rx={18} fill="#0b0c12" />
+      {range(LU.n * LU.n).map((i) => <rect key={`t${i}`} x={P(i % LU.n) + 1.5} y={P(Math.floor(i / LU.n)) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#1f2335" />)}
+      {LU.beams.map((b, k) => <rect key={`l${k}`} className="ka-fade" style={at(b.s)} x={P(b.x) + 1.5} y={P(b.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#ffd45e" fillOpacity={0.4} />)}
+      {LU.walls.map((w) => <g key={`w${w.x},${w.y}`}>
+        <rect x={P(w.x) + 1.5} y={P(w.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#07080c" stroke="#ffffff" strokeOpacity={0.08} />
+        {w.v !== '#' && <text x={P(w.x + 0.5)} y={P(w.y + 0.5) + 8} textAnchor="middle" fontSize={23} fontWeight={900} fill="#f2f3f7">{w.v}</text>}
+        {w.v !== '#' && <circle className="ka-fade" style={at(LU.done + 0.1)} cx={P(w.x + 0.5)} cy={P(w.y + 0.5)} r={15} fill="none" stroke="#ffd45e" strokeWidth={2.5} />}
+      </g>)}
+      {LU.bulbs.map(([x, y], k) => <g key={`b${x},${y}`} className="ka-pop" style={at(LU.at0 + k * LU.dt)}>
+        <circle cx={P(x + 0.5)} cy={P(y + 0.5)} r={24} fill="url(#ka-lu-glow)" />
+        <circle cx={P(x + 0.5)} cy={P(y + 0.5) + 2} r={14} fill="#000" opacity={0.3} />
+        <circle cx={P(x + 0.5)} cy={P(y + 0.5)} r={14} fill="url(#ka-lu-st)" stroke="#9b978c" strokeWidth={0.8} />
+        <rect x={P(x + 0.5) - 6} y={P(y + 0.5) - 6.5} width={3.2} height={6} rx={1.6} fill="#17201e" />
+        <rect x={P(x + 0.5) + 2.8} y={P(y + 0.5) - 6.5} width={3.2} height={6} rx={1.6} fill="#17201e" />
+      </g>)}
+    </Svg>
+  );
+}
+
 // 히토리: the repeated numbers light up, then a stone covers each ----------------------------------------------------------
 const HT = (() => {
   const shade: Pt[] = [[1, 0], [4, 1], [2, 2], [0, 3], [3, 4]];

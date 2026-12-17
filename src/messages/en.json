@@ -126,6 +126,7 @@
     "binairo": "Binairo",
     "hexslither": "Hex Slitherlink",
     "kenken": "KenKen",
+    "lightup": "Light Up (Akari)",
     "hitori": "Hitori",
     "nurikabe": "Nurikabe",
     "starbattle": "Star Battle",
@@ -463,6 +464,7 @@
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
     "hexslitherDescription": "Join the sides of a honeycomb of hexagons into one loop; each number counts the lines around its cell. A Christmas edition where closing the loop lights the fairy lights. One answer per board: claim new maps, steal others'.",
     "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic (also called Calcudoku), one answer per board. Claim new maps, steal others'.",
+    "lightupDescription": "Place bulbs to light every white cell! Bulbs shine along their row and column, and no bulb may shine on another. A number counts the bulbs next to it. 7×7 · 10×10 · 14×14 boards with one answer.",
     "hitoriDescription": "Cover repeated numbers with stones until each number is left once per row and column. Stones never touch, and the rest stays in one piece. One answer per board. Claim new maps, steal others'.",
     "nurikabeDescription": "Grow every number into an island of that size; the rest is a sea of stones, all in one piece, never a 2×2 block. One answer per board. Claim new maps, steal others'.",
     "starbattleDescription": "The queens puzzle: one stone per row, column and region, and no two may touch. A 1–5 minute puzzle you can't stop at one. Claim new maps, steal others'.",
@@ -2873,6 +2875,22 @@
         ],
         "origin": "KenKen, the arithmetic puzzle created by a Japanese math teacher, drawn here with PUZZLTHINK's stone characters. Every board is checked by computer to have exactly one answer, reachable by logic alone."
       },
+      "lightup": {
+        "tagline": "A logic puzzle where you place bulbs in white cells to light the whole board. A bulb shines along its row and column until a black cell stops it, and no two bulbs may shine on each other. A numbered black cell counts the bulbs next to it. 2–10 minutes a board, at three levels.",
+        "hook": "Light every cell with bulbs, but <b>no bulb may shine on another</b>.",
+        "players": "1 player",
+        "pace": "2–10 min a board",
+        "level": "Easy 7×7 · normal 10×10 · hard 14×14 (random boards with one answer)",
+        "solo": "Practice by level · learn from a solve replay",
+        "friend": "Coming later",
+        "ai": "Practice by level · learn from a solve replay",
+        "rules": [
+          "Place bulbs in white cells. A bulb lights its own cell and its row and column up to a black cell or the edge.",
+          "Every white cell must be lit, and no two bulbs may shine on each other.",
+          "A numbered black cell has exactly that many bulbs next to it (up, down, left, right). Black cells without a number have no limit."
+        ],
+        "origin": "Light Up (Akari), the puzzle made popular by Japanese puzzle magazines, drawn here with PUZZLTHINK's stone characters. Every board is checked by computer to have exactly one answer, reachable by logic alone."
+      },
       "hitori": {
         "tagline": "A board full of numbers: cover the repeats with stones so each row and column shows every number at most once. Stones never touch side by side, and the uncovered cells stay in one piece. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
         "hook": "Cover the repeats so <b>every number shows once</b> per row and column.",
@@ -3268,6 +3286,7 @@
     "binairoPractice": "Practice (6×6 · 8×8 · 10×10)",
     "hexslitherPractice": "Practice (⬡4 · ⬡5 · ⬡6)",
     "kenkenPractice": "Practice (4×4 · 5×5 · 6×6)",
+    "lightupPractice": "Practice (easy 7×7 · normal 10×10 · hard 14×14)",
     "hitoriPractice": "Practice (6×6 · 8×8 · 10×10)",
     "nurikabePractice": "Practice (6×6 · 8×8 · 10×10)",
     "starbattlePractice": "Practice (6×6 · 8×8 · 10×10)",
@@ -7882,6 +7901,9 @@
     "errMine": "You cannot steal your own map.",
     "errStart": "Could not get a board. Please try again.",
     "practiceKicker": "PRACTICE",
+    "practiceLevel_0": "Easy",
+    "practiceLevel_1": "Normal",
+    "practiceLevel_2": "Hard",
     "beatKicker": "{name}'s map",
     "newKicker": "NEW MAP",
     "backNote": "Your clock was stopped while you were away",
@@ -7908,6 +7930,7 @@
     "tipTitle": "{game}: rules and tips",
     "tipHelp": "Controls",
     "tipGuide": "Illustrated guide",
+    "tipGuideText": "Rules and tips",
     "tipClock": "In a challenge the clock keeps running while this is open.",
     "tipClose": "Close",
     "replayButton": "Watch a full solve",
@@ -7998,6 +8021,14 @@
       "− and ÷ are two-cell cages, larger number first.",
       "Start with one-cell cages and big differences (like 3− on 4×4).",
       "One answer only: place what is certain."
+    ],
+    "help_lightup": "Tap a white cell to cycle bulb → dot (no bulb) → empty. Drag from a dot or an empty cell to paint several at once. Lit cells glow yellow; bulbs that shine on each other and numbers that can't hold turn red.",
+    "rules_lightup": [
+      "Every white cell lit: solved.",
+      "A bulb shines along its row and column until a black cell.",
+      "No two bulbs may shine on each other.",
+      "A number counts the bulbs next to it (up, down, left, right).",
+      "Start around 0s and tight numbers. One answer only!"
     ],
     "rules_hitori": [
       "Leave each number once per row and column: cover the repeats.",
@@ -8576,6 +8607,104 @@
       }
     ],
     "disclaimer": "A free web puzzle made by PUZZLTHINK. KenKen® is a registered trademark of Nextoy, LLC; this game is not affiliated with Nextoy or the official KenKen games."
+  },
+  "LightUpGuide": {
+    "metaTitle": "Light Up (Akari) Online Free — Bulb Logic Puzzle | Easy, Normal, Hard",
+    "metaDescription": "Place bulbs to light every white cell in Light Up (Akari). No bulb may shine on another, and a number counts the bulbs next to it. Random 7×7 · 10×10 · 14×14 boards with one answer, free and without sign-up.",
+    "keywords": [
+      "Light Up",
+      "Akari",
+      "Light Up puzzle",
+      "Akari puzzle",
+      "bulb puzzle",
+      "Nikoli puzzle",
+      "logic puzzle online",
+      "brain game"
+    ],
+    "alternateNames": [
+      "Light Up",
+      "Akari",
+      "라이트업",
+      "Bijutsukan"
+    ],
+    "eyebrow": "LIGHT UP GUIDE",
+    "title": "Light Up (Akari) — light every cell with bulbs",
+    "intro": "Light Up, also known as Akari, is a logic puzzle where you place bulbs in the white cells until the whole board is lit. A bulb shines along its row and column until a black cell stops it, and no two bulbs may shine on each other. A numbered black cell tells you how many bulbs sit right next to it. On PUZZLTHINK the bulbs are glowing stone characters. Every board is checked to have exactly one answer.",
+    "rulesTitle": "Rules",
+    "rules": [
+      "Place bulbs in white cells. A bulb lights its own cell and the cells in its row and column until it meets a black cell or the edge.",
+      "Every white cell must be lit by at least one bulb.",
+      "No two bulbs may shine on each other: two bulbs in one row or column need a black cell between them.",
+      "A numbered black cell has exactly that many bulbs in the four cells next to it (up, down, left, right). Black cells without a number have no limit."
+    ],
+    "specialTitle": "Controls and markers",
+    "special": [
+      {
+        "title": "Tap to cycle",
+        "body": "Tap a white cell to cycle bulb → dot (no bulb here) → empty. Start a drag on a dot or an empty cell to paint the same mark across the cells you pass."
+      },
+      {
+        "title": "Light and red marks",
+        "body": "Cells a bulb shines on glow yellow. Two bulbs that shine on each other frown with a red ring and the light between them turns red. A number with too many bulbs, or one your dots leave no room for, turns red too."
+      },
+      {
+        "title": "Numbers light up",
+        "body": "When a number has exactly its bulbs, it gets a yellow ring. Once the board is solved, every bulb smiles."
+      },
+      {
+        "title": "Three levels",
+        "body": "Easy 7×7 falls to the basic rules, normal 10×10 now and then needs a \"what if I put one here?\", and hard 14×14 needs several. Undo as far as you like with the button or Ctrl/⌘+Z."
+      }
+    ],
+    "strategyTitle": "Key strategies",
+    "strategyIntro": "The \"solve replay\" button above plays a 7×7 board move by move, in the order a person would solve it.",
+    "strategies": [
+      {
+        "tag": "Basic",
+        "title": "Dots around a 0",
+        "body": "A 0 has no bulb in any of its four neighbours. Dot them first and the next moves show up."
+      },
+      {
+        "tag": "Basic",
+        "title": "Tight numbers",
+        "body": "When a number has exactly as many free neighbours as it needs, they are all bulbs: a 2 in a corner, a 3 on the edge, a 4 anywhere."
+      },
+      {
+        "tag": "Light",
+        "title": "No bulb in the light",
+        "body": "Once a bulb is down, no other bulb can stand where its light reaches. Dot the cells along its beams as you go."
+      },
+      {
+        "tag": "Light",
+        "title": "Only one way to light it",
+        "body": "If a dark cell can be lit from only one free cell, that cell is a bulb. Narrow pockets between walls often go this way."
+      },
+      {
+        "tag": "Advanced",
+        "title": "Diagonals of a 3",
+        "body": "The diagonal neighbours of a 3 never hold a bulb: three of its four sides are bulbs, so a diagonal cell always sits right beside one of them in the same line. Asking \"what if I put one here?\" like this is the key to the hard level."
+      }
+    ],
+    "faqTitle": "Frequently asked questions",
+    "faq": [
+      {
+        "q": "What kind of puzzle is Light Up?",
+        "a": "A logic puzzle made popular by Japanese puzzle magazines, also called Akari (\"light\"). It is also known as Bijutsukan, \"art gallery\", after the idea of lighting every room of a gallery."
+      },
+      {
+        "q": "Can a board have more than one answer?",
+        "a": "No. Every board is checked by computer to have exactly one answer, reachable with the rules a person uses, without guessing."
+      },
+      {
+        "q": "What does a black cell without a number mean?",
+        "a": "It only blocks light. Any number of bulbs may sit next to it, none included."
+      },
+      {
+        "q": "Is there a ranking or challenge?",
+        "a": "For now Light Up is open as practice by level. Records and the map challenge are planned."
+      }
+    ],
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Light Up (Akari) is the name of a widely played puzzle genre and is not affiliated with any company's game."
   },
   "HitoriGuide": {
     "metaTitle": "Hitori – Play Free Online, Number Puzzle Rules & Guide",

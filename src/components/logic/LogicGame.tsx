@@ -27,6 +27,7 @@ import StarBoard from './StarBoard';
 import NurikabeBoard from './NurikabeBoard';
 import HitoriBoard from './HitoriBoard';
 import KenKenBoard from './KenKenBoard';
+import LightUpBoard from './LightUpBoard';
 import HexSlitherBoard, { type HexTool } from './HexSlitherBoard';
 import BinairoBoard from './BinairoBoard';
 import OneStrokeBoard from './OneStrokeBoard';
@@ -79,6 +80,9 @@ type Move = { gesture: number; undo: [number, number][] };
  */
 export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Above the mode tabs (블록쌓기's 기본 / 유리 switch). */ topSlot?: React.ReactNode }) {
   const spec = LOGIC[game];
+  // 라이트업 has no challenge pool, rankings or records yet: practice only, no mode tabs.
+  const practiceOnly = !!spec.practiceOnly;
+  const ranked = game as Exclude<LogicGameId, 'lightup'>; // the challenge paths below never run for a practice-only game
   const isBlock = game === 'blockstack' || game === 'blockglass'; // 블록쌓기 (기본 and 유리 블록)
   const t = useTranslations('Logic');
   const tc = useTranslations('Common');
@@ -223,7 +227,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('board'); // before switchMode drops it from the URL
-    switchMode(readMode()); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
+    switchMode(practiceOnly ? 'practice' : readMode()); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
     if (id && /^[0-9a-f]{10}$/.test(id)) fetchLogicBoard(game, id).then(({ data }) => setFocus(data));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
   useEffect(() => { const id = window.setInterval(() => setNow(boardNow()), 250); return () => window.clearInterval(id); }, []);
@@ -326,7 +330,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     // instead of showing it as failed: the fail text says "시간 안에 풀지 못했어요", which is wrong for a lost answer (12/14).
     setUnsure(cleared && !data);
     setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
-    if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
+    if (data) reportGame(`${game}-${r.run}`, ranked, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
     setListTick((n) => n + 1);
   };
 
@@ -415,6 +419,8 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
         ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'kenken'
         ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+      : board.kind === 'lightup'
+        ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hexslither'
         ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
@@ -465,13 +471,13 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       <main className={MAIN}>
         <section className={STAGE}>
           {topSlot && phase !== 'play' && topSlot}
-          <div className="mb-3 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
+          {!practiceOnly && <div className="mb-3 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
             {MODES.map((m) => (
               <button key={m} type="button" onClick={() => switchMode(m)} aria-pressed={mode === m} className={`flex items-center justify-center gap-1.5 py-2.5 ${seg(mode === m)}`}>
                 {m === 'challenge' ? <Sparkles size={14} /> : m === 'beat' ? <Swords size={14} /> : <RotateCcw size={14} />}{t(`mode_${m}`)}
               </button>
             ))}
-          </div>
+          </div>}
 
           {!playing ? (
             <div className="mx-auto max-w-[560px] py-4">
@@ -494,7 +500,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   <p className="mt-2 break-keep text-[11px] leading-5 text-white/40">{t('fairNote')}</p>
                   <div className="mt-4"><LogicReplayButton game={game} /></div>
                   {!ready ? null : !signedIn && configured ? (
-                    <div className="mt-5 flex flex-col items-center gap-2"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${game}_challenge`} /></div>
+                    <div className="mt-5 flex flex-col items-center gap-2"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${ranked}_challenge`} /></div>
                   ) : (
                     <button type="button" disabled={phase === 'starting'} onClick={() => startRun('challenge')} className={`${BTN_ACCENT} mt-6 w-full py-3.5 text-sm`}>
                       {phase === 'starting' ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}{t('newStart')}
@@ -517,7 +523,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   )}
                   <div className="mb-3"><LogicReplayButton game={game} /></div>
                   <p className="mb-2 break-keep text-xs leading-5 text-white/50">{t('beatDesc')}</p>
-                  {!signedIn && configured && ready && <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${game}_beat`} /></div>}
+                  {!signedIn && configured && ready && <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${ranked}_beat`} /></div>}
                   {boards === null ? <p className="flex items-center gap-2 py-6 text-xs text-white/40"><Loader2 size={12} className="animate-spin" />{t('loading')}</p>
                     : !boards.length ? <p className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-white/45">{t('boardsEmpty')}</p>
                     : <ul className="space-y-1.5">
@@ -547,7 +553,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 <div>
                   <p className={KICKER}>{mode === 'practice' ? t('practiceKicker') : mode === 'beat' ? t('beatKicker', { name: run?.holder ?? '' }) : t('newKicker')} · {sizeLabel(game, board?.size)}</p>
                   {mode === 'practice' && phase === 'play' && (
-                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{sizeLabel(game, s)}</button>)}</div>
+                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s, k) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{practiceOnly ? <span className="whitespace-nowrap">{t(`practiceLevel_${k}`)}<span className="ml-1 hidden sm:inline">{sizeLabel(game, s)}</span></span> : sizeLabel(game, s)}</button>)}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -613,10 +619,10 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                       <p className="text-xl font-black text-white/85">{phase === 'failed' && mode === 'beat' ? t('beatFail') : t('failTitle')}</p>
                       <p className="mt-1 text-xs text-white/50">{phase === 'gaveUp' ? t('gaveUpDesc') : t('failDesc')}</p>
                     </>}
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className={`mt-4 grid gap-2 ${practiceOnly ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     {mode === 'practice' ? <>
                       <button type="button" onClick={() => startPractice(size)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
-                      <button type="button" onClick={() => switchMode('challenge')} className={`py-3 ${BTN}`}><Sparkles size={14} />{t('mode_challenge')}</button>
+                      {!practiceOnly && <button type="button" onClick={() => switchMode('challenge')} className={`py-3 ${BTN}`}><Sparkles size={14} />{t('mode_challenge')}</button>}
                     </> : <>
                       <button type="button" onClick={() => startRun('challenge')} className={`py-3 ${BTN_ACCENT}`}><Sparkles size={14} />{t('newAgain')}</button>
                       <button type="button" onClick={() => switchMode('beat')} className={`py-3 ${BTN}`}><Swords size={14} />{t('mode_beat')}</button>

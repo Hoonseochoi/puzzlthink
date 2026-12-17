@@ -10,6 +10,7 @@ import BlockStackPicture from './BlockStackPicture';
 import { NumberStone } from './NuriStone';
 import { cageIndex, cageLabel } from '@/lib/kenken';
 import { geometry as hexGeometry } from '@/lib/hexslither';
+import { WHITE as LU_WHITE, litCells } from '@/lib/lightup';
 
 /** Home card art: a solved 6×6 마슈 with the loop in coral and our stones smiling on it. */
 export function MasyuPreview() {
@@ -98,6 +99,24 @@ export function NurikabePreview() {
       {b.answer.map((v, i) => (v ? <StoneFace key={`s${i}`} prefix="npv" kind="black" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.36} mood="happy" />
         : b.clues[i] ? <NumberStone key={`n${i}`} prefix="npv" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} value={b.clues[i]} mood="happy" />
           : <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.09} fill="#6fae3a" />))}
+    </svg>
+  </div>;
+}
+
+/** Home card art: a solved 7×7 라이트업 in a lamp-gold frame: lamp stones smiling, every white cell lit. */
+export function LightUpPreview() {
+  const b = buildBoard('lightup', 7, 20271217);
+  if (b.kind !== 'lightup') return null;
+  const n = 7, lit = litCells({ size: n, cells: b.cells }, b.answer);
+  return <div className="w-full rotate-[2deg] rounded-xl bg-gradient-to-br from-[#ffe9a8] to-[#e0a419] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
+    <svg viewBox={`-0.05 -0.05 ${n + 0.1} ${n + 0.1}`} className="block w-full rounded-[6px] bg-[#0b0c12] sm:rounded-[14px]">
+      <StoneDefs prefix="lpv" />
+      {b.cells.map((v, i) => {
+        const x = (i % n) + 0.04, y = Math.floor(i / n) + 0.04;
+        if (v !== LU_WHITE) return <g key={`c${i}`}><rect x={x} y={y} width={0.92} height={0.92} rx={0.12} fill="#14161e" />{v >= 0 && <text x={x + 0.46} y={y + 0.62} textAnchor="middle" fontSize={0.44} fontWeight={900} fill="#ffd45e" fontFamily="ui-rounded, system-ui, sans-serif">{v}</text>}</g>;
+        return <rect key={`c${i}`} x={x} y={y} width={0.92} height={0.92} rx={0.12} fill={lit[i] ? '#6b5a2a' : '#1f2335'} />;
+      })}
+      {b.answer.map((v, i) => (v ? <g key={`b${i}`}><circle cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.5} fill="#ffd45e" opacity={0.28} /><StoneFace prefix="lpv" kind="white" cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.33} mood="happy" /></g> : null))}
     </svg>
   </div>;
 }

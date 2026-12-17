@@ -23,7 +23,7 @@ const GUIDES: [string, string][] = guideListings('ko').map((ko) => [ko.path, `${
 export function GET() {
   const games = GAMES.map((g) => {
     // Games outside the shared records (no CERT_GAMES row) carry their names here.
-    const c = CERT_GAMES[STATS_ID[g.href]] ?? (g.id === 'missingStudy' ? { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" } : { ko: g.id, en: g.id });
+    const c = CERT_GAMES[STATS_ID[g.href]] ?? (g.id === 'missingStudy' ? { ko: '사라진 퍼즐 작가의 서재', en: "The Missing Puzzle Maker's Study" } : g.id === 'lightup' ? { ko: '라이트업', en: 'Light Up (Akari)' } : { ko: g.id, en: g.id });
     return `- [${c.ko} (${c.en})](${SITE_URL}/ko${g.href}): ${SITE_URL}/en${g.href}`;
   });
   const body = [

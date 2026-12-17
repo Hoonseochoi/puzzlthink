@@ -19,6 +19,7 @@ const ENGINES: Record<LogicGameId, RoomEngine<LogicRoom, LogicAction>> = {
   masyu: MASYU_ROOM, nonogram: NONOGRAM_ROOM, starbattle: STARBATTLE_ROOM,
   binairo: engine('binairo'), onestroke: engine('onestroke'), colorlink: engine('colorlink'), magicswap: engine('magicswap'), blockstack: engine('blockstack'), blockglass: engine('blockglass'),
   nurikabe: engine('nurikabe'), hitori: engine('hitori'), kenken: engine('kenken'), hexslither: engine('hexslither'),
+  lightup: engine('lightup'), // no room page yet (practice only); kept so every logic game has an engine
 };
 /** Room helpers for the games added later (one engine each, same as above). */
 export const prepareLogicRoom = (game: LogicGameId) => prepareRoom(ENGINES[game].channel, ENGINES[game].storage, game);
