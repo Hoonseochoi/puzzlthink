@@ -202,17 +202,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Hit,Stay strategy guide — draw odds, the bet cap and chip survival | PUZZLTHINK',
-      description: "Hit,Stay from The Devil's Plan: Dead Again, explained in depth: draw odds computed from the 35-card deck, what happens when everyone busts, the card-count tiebreak, the bet cap and ante schedule, and a full round played out.",
+      title: "How to Play Hit, Stay — Devil's Plan 3 Rules & Strategy",
+      description: "Hit, Stay rules from The Devil's Plan 3 semifinal in plain English: the limit die, hit or stay, betting and the bet cap, ties, card odds and a full round.",
       keywords: ['Hit Stay strategy', 'Hit Stay rules', "Devil's Plan Hit Stay", "Devil's Plan 3 semifinal", 'Hit Stay card game', 'Hit Stay odds'],
     },
-    title: 'Hit,Stay strategy guide',
+    title: 'Hit, Stay rules and strategy guide',
     lead: 'The nerve to take one more card and the patience to keep your chips — both can be counted.',
     intro: [
       "Hit,Stay is a five-player betting card game: bring the sum of your number cards as close as you can to the round's limit (5–12) without going over, betting chips twice along the way and surviving until everyone else is out. The deck is a fixed 35 cards and most of what is dealt ends up face up, so you can decide by **counting the cards that are left** rather than by feel.",
       'This guide goes further than the short rules under the table: odds computed from the deck itself, the rulings the summary skips (everyone over the limit, betting that gets skipped), one round followed from the deal to the showdown, beginner to advanced strategy, and notes on the AI and rooms.',
     ],
-    gamePageTitle: "Hit,Stay online — The Devil's Plan 3 semifinal main match in your browser",
+    gamePageTitle: "How to play Hit, Stay — the semifinal game of The Devil's Plan 3",
     summary: 'Draw odds from the 35-card deck, the card-count tiebreak, the bet cap and chip survival, one round played out.',
     sections: [
       {

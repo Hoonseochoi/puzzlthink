@@ -355,7 +355,7 @@
       "Numberlink"
     ],
     "seoTitle": "Brain games from The Devil's Plan and The Genius, plus logic puzzles",
-    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go, Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations Point Omok and Hidden Word (the episode 5 main match), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, Binairo, One Stroke, Color Link, Star Battle, Masyu and Nonogram come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
+    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go, Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations, Point Omok and Hidden Word (the day 5 main match), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, Binairo, One Stroke, Color Link, Star Battle, Masyu and Nonogram come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
     "modeTitle": "Pick a mode and play",
     "modeThreeAi": "1:1:1",
     "modeThreeAiDesc": "vs 2 AI",
@@ -620,18 +620,17 @@
     "logCoWinners": "{players} share the win!",
     "coWin": "{players} share the win",
     "breakWallLabel": "break wall",
-    "v2MetaTitle": "Wall Go 2 (Wallgo II) — The Devil's Plan 3 game, rules + play free",
-    "v2MetaDescription": "Play Wall Go 2 from The Devil's Plan 3 prison match (episode 10) free online. Square pieces go straight, round pieces turn; move, build a wall and claim the biggest area. Rules in a minute, then play the AI or friends.",
+    "v2MetaTitle": "Wall Go II — The Devil's Plan 3 Rules & Play Online Free",
+    "v2MetaDescription": "Play Wall Go II, the day 4 prison match of The Devil's Plan 3, free. Square pieces go straight, round ones turn: move, build a wall, claim the most area.",
     "v2Keywords": [
+      "Wall Go II",
+      "Wall Go 2",
       "wallgo 2",
-      "wallgo II",
-      "wall go 2",
-      "devil's plan wallgo 2",
-      "prison match",
-      "wallgo 2 rules",
-      "wallgo 2 online",
-      "wall go ii",
-      "the devil's plan wall go 2"
+      "The Devil's Plan Wall Go II",
+      "Devil's Plan 3 Wall Go rules",
+      "how to play Wall Go II",
+      "Wall Go II online",
+      "Devil's Plan prison match"
     ],
     "v2Square": "Square piece",
     "v2Circle": "Round piece",
@@ -1400,13 +1399,15 @@
     ]
   },
   "Heavy13": {
-    "metaTitle": "Heavy 13 online — The Devil's Plan 3 prison match with AI or friends",
-    "metaDescription": "Play Heavy 13 from The Devil's Plan: Dead Again (season 3) free. Push a stand to 13 and take the penalty in this mind game against six AIs, or with 4–7 friends by invite link, friends only or with AI in empty seats.",
+    "metaTitle": "Heavy 13 — The Devil's Plan 3 Rules & Play Online Free",
+    "metaDescription": "Play Heavy 13, the first prison match of The Devil's Plan 3, free. Load rocks on three stands; whoever tips one to 13 takes the penalty. AI or 4–7 friends.",
     "keywords": [
       "Heavy 13",
       "The Devil's Plan Heavy 13",
+      "Devil's Plan 3 Heavy 13 rules",
+      "how to play Heavy 13",
+      "Heavy 13 online",
       "Devil's Plan prison match",
-      "Devil's Plan game",
       "party game online",
       "mind game"
     ],
@@ -1625,13 +1626,15 @@
     "desc5": "After round 7 you get new cards and chips, but the stands keep their rocks. After 14 rounds, fewest penalties ranks first; 6th and 7th are out."
   },
   "RussianRoulette": {
-    "metaTitle": "Russian Roulette online — The Devil's Plan 3 deduction game",
-    "metaDescription": "Play the Russian Roulette game from The Devil's Plan: Dead Again (season 3) free. Track two bullets in six chambers by inspecting, rotating and rigging the cylinder. Six players: AI or friends by invite link.",
+    "metaTitle": "Russian Roulette — The Devil's Plan 3 Rules & Play Online",
+    "metaDescription": "Play Russian Roulette, the day 2 prison match of The Devil's Plan 3, free. Track two bullets in six chambers: inspect, turn and swap. AI or friends.",
     "keywords": [
       "Russian Roulette game",
       "The Devil's Plan Russian Roulette",
+      "Devil's Plan 3 Russian Roulette rules",
+      "how to play Russian Roulette Devil's Plan",
+      "Russian Roulette online",
       "deduction game online",
-      "party game",
       "6 player game"
     ],
     "title": "Russian Roulette",
@@ -2159,7 +2162,8 @@
           "Turns alternate from the first player: move any piece as your face-up card allows, then turn up the next. Moving onto an enemy piece takes it. After your last card, lay out all five again.",
           "Take the enemy king, or move your king onto the square it started on, to win the round. One round decides the match."
         ],
-        "origin": "An unofficial fan-made web version of Card Janggi, match 1 of the final in Netflix's The Devil's Plan: Dead Again (season 3). The show's practice session with a spectator is replaced by the rules and AI play."
+        "origin": "An unofficial fan-made web version of Card Janggi, match 1 of the final in Netflix's The Devil's Plan: Dead Again (season 3). The show's practice session with a spectator is replaced by the rules and AI play.",
+        "series": "The Devil's Plan 3 · Final game 1"
       },
       "colorLinkDuel": {
         "tagline": "A 1:1 duel on 13 boards, from the classic 7×7 to heart, donut and four rooms: take turns placing stones of 14 colors while every same-colored pair stays joinable without crossing. When your opponent breaks it, call it impossible!",
@@ -2175,7 +2179,8 @@
           "Think your opponent’s board cannot be joined? Call it impossible. They get 2 minutes to draw every line: prove it and they score, fail and you do.",
           "You choose to go first or second (in rooms a coin toss picks who chooses). One round: the first point wins."
         ],
-        "origin": "An unofficial fan-made web version of Color Link, match 2 of the final of Netflix's The Devil's Plan: Dead Again (season 3). Not the solo puzzle Color Link: this one is a two-player duel."
+        "origin": "An unofficial fan-made web version of Color Link, match 2 of the final of Netflix's The Devil's Plan: Dead Again (season 3). Not the solo puzzle Color Link: this one is a two-player duel.",
+        "series": "The Devil's Plan 3 · Final · Color Link"
       },
       "hiddenWord": {
         "tagline": "Find the opponent's word from similarity numbers alone, and guard yours while still giving a 95% hint. Played with Korean words.",
@@ -2191,7 +2196,8 @@
           "Attack: read MORA's hints and find her word. Stage 1 pays 6, stage 2 3, stage 3 1. A chance lets you write a second answer.",
           "Round 2 doubles every point. The ranking is your average points per match plus a bonus for matches played (0.3 each, up to 20)."
         ],
-        "origin": "An unofficial fan game based on Hidden Word, the episode 5 main match of Netflix's The Devil's Plan: Dead Again (season 3), rebuilt as a one-on-one point match against an AI."
+        "origin": "An unofficial fan game based on Hidden Word, the day 5 main match of Netflix's The Devil's Plan: Dead Again (season 3), rebuilt as a one-on-one point match against an AI.",
+        "series": "The Devil's Plan 3 · Day 5 main match"
       },
       "hiddenWordPlus": {
         "tagline": "Hidden Word, expanded: 186 look-alike Korean words in 30 groups (feelings, jobs, places, food, culture). A 95% hint finds the group; then pick the word out of it.",
@@ -2207,7 +2213,7 @@
           "Defense ends on a 95% hint and scores 1, 2, 3 each time MORA misses; attack scores 6, 3, 1 by stage. In the Expansion MORA gives one warm-up hint and its closing hints stay on the group side.",
           "Round 2 doubles every point. The ranking (average points + a matches bonus) is separate from the original Hidden Word."
         ],
-        "origin": "An unofficial fan game: PUZZLTHINK's Hidden Word, built on the episode 5 main match of The Devil's Plan: Dead Again (season 3), with more look-alike words added."
+        "origin": "An unofficial fan game: PUZZLTHINK's Hidden Word, built on the day 5 main match of The Devil's Plan: Dead Again (season 3), with more look-alike words added."
       },
       "hiddenWordLiar": {
         "tagline": "Everyone says one word about the same secret word, but the one liar has no word. Each clue shows its similarity to the answer: a bluffing party game.",
@@ -2238,7 +2244,8 @@
           "From the first player: bet (call, raise, fold) → HIT (a face-up card) or STAY in turn → bet again. No bet may exceed the smallest stack.",
           "Closest to the limit takes the pot; on equal sums more cards wins. Over the limit is last. At 0 chips you are out; the last one standing wins."
         ],
-        "origin": "An unofficial fan-made web version of Hit,Stay, the semifinal main match of Netflix's The Devil's Plan: Dead Again (season 3), with the show's rules."
+        "origin": "An unofficial fan-made web version of Hit,Stay, the semifinal main match of Netflix's The Devil's Plan: Dead Again (season 3), with the show's rules.",
+        "series": "The Devil's Plan 3 · Semifinal main match"
       },
       "sniperHoldem": {
         "tagline": "A hold’em with four shared cards and two private ones — plus the snipe: name the exact hand someone holds, like \"9 straight\", and it ranks last. A survival betting game.",
@@ -2270,7 +2277,8 @@
           "The lead player hands in a cup; the other side sees only its shade and answers with a cup. Higher cube scores 1, a tie scores nothing.",
           "The round winner leads next (a tie keeps the lead). After 7 rounds the higher score wins; a tie means new rows and a rematch."
         ],
-        "origin": "An unofficial fan version of \"Gradation\", the day-6 prison match of Netflix's The Devil's Plan: Dead Again (season 3), played by the show's rules — as a single match instead of the show's two-wins-in-a-row format."
+        "origin": "An unofficial fan version of \"Gradation\", the day-6 prison match of Netflix's The Devil's Plan: Dead Again (season 3), played by the show's rules — as a single match instead of the show's two-wins-in-a-row format.",
+        "series": "The Devil's Plan 3 · Day 6 prison match"
       },
       "timeAuction": {
         "tagline": "A go-stone auction: each round puts up one stone, and you bid with time instead of money. Whoever holds the button longest takes the stone (the victory token), but losers lose the time they held too. A six-player auction where everyone else's remaining time is hidden.",
@@ -2395,7 +2403,8 @@
           "Each cell lights up. Green: right symbol, right place. Yellow: in the equation, another place. Red: not in it (or more copies than it has).",
           "Nine greens win. Powers come first, then × ÷, then + −, and no number in the answer starts with 0."
         ],
-        "origin": "An unofficial fan game based on Equation Signal, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play."
+        "origin": "An unofficial fan game based on Equation Signal, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play.",
+        "series": "The Devil's Plan 3 · Final · Equation Traffic Light"
       },
       "equationTower": {
         "tagline": "Move and flip number blocks across four stacks until a tower of the asked height is worth the target number. Fewer moves are better.",
@@ -2412,7 +2421,8 @@
           "The top of a tower must be a plain number, and the formula reads from the top down, × and ÷ before + and − (5, +3, ×2 → 5+3×2 = 11).",
           "A tower of exactly the asked height worth the target finishes the round. The stacks carry over to the next round."
         ],
-        "origin": "An unofficial fan game based on Tower of Equations, the day-5 prison match of Netflix's The Devil's Plan: Dead Again (season 3). The show did not publish its block set, so that is this site's own choice."
+        "origin": "An unofficial fan game based on Tower of Equations, the day-5 prison match of Netflix's The Devil's Plan: Dead Again (season 3). The show did not publish its block set, so that is this site's own choice.",
+        "series": "The Devil's Plan 3 · Day 5 prison match"
       },
       "merge2048": {
         "tagline": "Slide matching numbers together and grow the little square characters into stones on your way to 2048 — a calm number puzzle.",
@@ -2446,7 +2456,8 @@
         ],
         "origin": "An unofficial fan-made web version of Point Omok, the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of the longest survivor choosing first, the first chooser is drawn at random.",
         "ai": "1:1 against a Normal or Hard AI whose bidding style changes every game (it never sees your bids)",
-        "friend": "1:1 by link, 4-digit code or open room; 90 s to choose and to bid"
+        "friend": "1:1 by link, 4-digit code or open room; 90 s to choose and to bid",
+        "series": "The Devil's Plan 3 · Exile final · Point Gomoku"
       },
       "fourThree": {
         "tagline": "A 4×4 board where pieces stack up to three high. Three players hold off the Special Guest while racing to show three in a row from above.",
@@ -2607,7 +2618,8 @@
           "Secretly pay 1–3 manipulation credits into a shared pool; whoever brings it to 6 swaps the two adjacent chambers they chose.",
           "When three players run out of credits, firing starts at the muzzle and goes clockwise; the two players hit are eliminated."
         ],
-        "origin": "The Russian roulette prison match from Netflix's The Devil's Plan: Dead Again, played with the same rules as the show."
+        "origin": "The Russian roulette prison match from Netflix's The Devil's Plan: Dead Again, played with the same rules as the show.",
+        "series": "The Devil's Plan 3 · Day 2 prison match"
       },
       "heavy13": {
         "tagline": "Push a stand to 13 and take the penalty! A mind game for 4–7.",
@@ -2623,7 +2635,8 @@
           "The rainbow chip places first (and picks its stand), then higher numbers. Ties go clockwise from the start player, and once per round you may pass to place later.",
           "Whoever pushes a stand to 13 or more takes a penalty for each rock already on it. After 14 rounds the fewest penalties wins."
         ],
-        "origin": "The first prison match of The Devil's Plan: Dead Again (season 3). Taking a penalty for crossing a threshold closely resembles the card game 6 nimmt!."
+        "origin": "The first prison match of The Devil's Plan: Dead Again (season 3). Taking a penalty for crossing a threshold closely resembles the card game 6 nimmt!.",
+        "series": "The Devil's Plan 3 · Day 1 prison match"
       },
       "janggi": {
         "tagline": "Capture the king or march into the enemy camp. A sharp duel on 12 squares.",
@@ -2687,7 +2700,8 @@
           "Count how many rectangles have numbers adding up exactly to the target.",
           "Solo, see how many you solve in 30 minutes; with friends, whoever buzzes first answers within 10 seconds."
         ],
-        "origin": "Based on Nemo Count from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically."
+        "origin": "Based on Nemo Count from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically.",
+        "series": "The Devil's Plan 3 · Count the Rectangles"
       },
       "blackWhite": {
         "tagline": "Tiles 0–8, but only their colour shows. Read your rival's numbers and take rounds with the bigger tile.",
@@ -2736,7 +2750,8 @@
           "The receiver says how many coins of the asked colour (black, white, black…) their top bank holds, within 20 seconds.",
           "Others may doubt within 10 seconds: a wrong answer gives the doubter +1 and the answerer −1; a right one costs the doubter 1. First to 5 points ends the game."
         ],
-        "origin": "A web adaptation of the Piggy Bank prison match from Netflix's The Devil's Plan: Dead Again. Coin drops are shown only briefly and never logged — it's all memory."
+        "origin": "A web adaptation of the Piggy Bank prison match from Netflix's The Devil's Plan: Dead Again. Coin drops are shown only briefly and never logged — it's all memory.",
+        "series": "The Devil's Plan 3 · Day 3 prison match"
       },
       "hexagon": {
         "tagline": "Memorize 19 numbers, then name the lines of three that add up to the target by their letters.",
@@ -2935,7 +2950,7 @@
         "origin": "The line puzzle played on the show, brought to the web: the same 11×11 board, with random boards that each have exactly one answer."
       },
       "wallgo2": {
-        "tagline": "The game from The Devil's Plan 3 prison match, episode 10! Build walls with square and round pieces and claim the most ground.",
+        "tagline": "The prison match from episode 10 of The Devil's Plan 3! Build walls with square and round pieces and claim the most ground.",
         "hook": "Move your pieces and <b>build walls</b> to hold the most ground.",
         "players": "2–3 (3-player · 1:1)",
         "pace": "90 s per turn",
@@ -2949,7 +2964,8 @@
           "In round 1 only, each player may once break a wall on their path.",
           "When every piece is separated, the most tiles wins; ties go to the bigger single area."
         ],
-        "origin": "The follow-up to Wallgo from The Devil's Plan 3 prison match, episode 10. Both round 1 (3 players) and round 2 (1:1) are here."
+        "origin": "The follow-up to Wallgo: Wall Go II, the prison match in episode 10 of The Devil's Plan 3. Both round 1 (3 players) and round 2 (1:1) are here.",
+        "series": "The Devil's Plan 3 · Day 4 prison match · Wall Go II"
       },
       "missingStudy": {
         "tagline": "Puzzle maker Yun Doha vanished three days before his last puzzle book came out. Take the letter he left you into his study, find and unlock his hidden phone, and work out what happened that night. A single-player mystery escape game.",
@@ -3892,8 +3908,8 @@
     "disclaimer": "Laser Janggi is PUZZLTHINK's unofficial web adaptation of rules presented on television and is not affiliated with any broadcaster or producer."
   },
   "NemoCount": {
-    "metaTitle": "Nemo Count online — The Devil's Plan 3 counting game, free",
-    "metaDescription": "Play Nemo Count from The Devil's Plan: Dead Again (season 3) free in your browser. Count the rectangles whose numbers add up to the target: endless boards by difficulty, a 30-minute challenge, solution replays, and 2–6 player buzzer duels.",
+    "metaTitle": "Count the Rectangles — Devil's Plan 3 Rules & Play Online",
+    "metaDescription": "Play Count the Rectangles (Nemo Count) from The Devil's Plan 3 free: find every rectangle that adds up to the target. Endless boards, rankings, duels.",
     "title": "Nemo Count",
     "subtitle": "COUNT THE SQUARES",
     "restart": "Restart",
@@ -3951,13 +3967,14 @@
     "pause": "Pause",
     "replaySlider": "Solution step",
     "keywords": [
+      "Count the Rectangles",
       "Nemo Count",
-      "The Devil's Plan game",
-      "Devil's Plan Dead Again",
+      "The Devil's Plan Count the Rectangles",
+      "Devil's Plan 3 Count the Rectangles rules",
+      "how to play Count the Rectangles",
+      "Count the Rectangles online",
       "count rectangles puzzle",
-      "target number puzzle",
-      "brain teaser",
-      "brain game online"
+      "target number puzzle"
     ],
     "quickDuel": "⚡ Make a {n}-board challenge",
     "quickDuelHint": "Play {n} boards, then send the very same boards to a friend. Who gets more, faster?",
@@ -4982,16 +4999,17 @@
     "again": "Practice again"
   },
   "PiggyBank": {
-    "metaTitle": "Piggy Bank — The Devil's Plan memory game online",
-    "metaDescription": "Play the Piggy Bank prison match from The Devil's Plan 3 online. Remember the coins in each bank and doubt wrong answers. 4 players vs 3 AI, free, no install.",
+    "metaTitle": "Piggy Bank — The Devil's Plan 3 Rules & Play Online Free",
+    "metaDescription": "Play Piggy Bank, the day 3 prison match of The Devil's Plan 3, free. Remember the coins in each bank, answer right and doubt wrong answers. You vs 3 AIs.",
     "keywords": [
       "Piggy Bank game",
-      "The Devil's Plan piggy bank",
+      "The Devil's Plan Piggy Bank",
+      "Devil's Plan 3 Piggy Bank rules",
+      "how to play Piggy Bank",
+      "Piggy Bank online",
       "prison match game",
       "memory game online",
-      "coin memory game",
-      "doubt game",
-      "4 player game online"
+      "coin memory game"
     ]
   },
   "PiggyBankTutorial": {
@@ -6363,7 +6381,7 @@
   "WallGo2Guide": {
     "eyebrow": "WALLGO II GUIDE",
     "title": "Wallgo II — splitting the board with square and round pieces",
-    "intro": "Wallgo II from The Devil's Plan 3 prison match, episode 10. As in Wallgo you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
+    "intro": "Wallgo II is Wall Go II, the prison match in episode 10 of The Devil's Plan 3. As in Wallgo you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
     "rulesTitle": "Rules",
     "rules": [
       "Build walls on a 7×7 board to make your territory the largest.",
@@ -9756,16 +9774,17 @@
         "body": "Only exactly five counts. If the point next to your five is put up, letting them have it can be the safer play."
       }
     ],
-    "metaTitle": "Point Omok — gomoku with secret bids",
-    "metaDescription": "Play Point Omok from The Devil's Plan: Dead Again (season 3) free. Put up three points, split 10 points in secret, and make five with the stones you win. AI Normal and Hard, friend and open 1:1.",
+    "metaTitle": "Point Gomoku — The Devil's Plan 3 Rules & Play Online Free",
+    "metaDescription": "Play Point Gomoku (Point Omok), the exile zone's last duel in The Devil's Plan 3, free. Bid points in secret for three spots and make five in a row.",
     "keywords": [
-      "Point Omok",
       "Point Gomoku",
-      "The Devil's Plan 3",
-      "Devil's Plan point omok",
+      "Point Omok",
+      "The Devil's Plan Point Gomoku",
+      "Devil's Plan 3 Point Gomoku rules",
+      "how to play Point Gomoku",
+      "Point Gomoku online",
       "bidding gomoku",
-      "gomoku online",
-      "포인트 오목"
+      "gomoku online"
     ],
     "title": "POINT OMOK",
     "subtitle": "POINT OMOK · 1:1",
@@ -10035,17 +10054,17 @@
     "disclaimer": "Point Omok is PUZZLTHINK's own web remake inspired by a game shown on TV; it is not affiliated with any broadcaster or producer."
   },
   "CardJanggi": {
-    "metaTitle": "Card Janggi — The Devil's Plan 3 final, match 1: rules and free online play",
-    "metaDescription": "Play Card Janggi, match 1 of the final in The Devil's Plan: Dead Again (season 3). Lay out five movement cards in secret — rat, horse, monkey, elephant, giraffe — then take the enemy king or reach its square first. Rules, a hard AI, friend and open 1:1.",
+    "metaTitle": "Card Janggi — The Devil's Plan 3 Final Rules & Play Online",
+    "metaDescription": "Play Card Janggi, final game 1 of The Devil's Plan 3, free. Lay out five movement cards in secret, then take the enemy king or reach its square. AI or 1:1.",
     "keywords": [
       "Card Janggi",
+      "The Devil's Plan Card Janggi",
+      "Card Janggi rules",
+      "how to play Card Janggi",
+      "Card Janggi online",
       "The Devil's Plan 3 final",
       "Devil's Plan Dead Again final",
-      "The Devil's Plan season 3 final game",
-      "Card Janggi rules",
-      "movement card game",
-      "카드 장기",
-      "데블스 플랜 3 결승전"
+      "movement card game"
     ]
   },
   "ColorLinkDuelGuide": {
@@ -10326,8 +10345,8 @@
   },
   "HiddenWordGuide": {
     "eyebrow": "HIDDEN WORD GUIDE",
-    "title": "Hidden Word online — The Devil's Plan 3 episode 5 main match, the similarity word game",
-    "intro": "Hidden Word is a word duel run by one number: similarity. The setter gives words related to a hidden word, and each hint shows how close it is, from 0 to 100%. This version is based on the episode 5 main match of Netflix's The Devil's Plan: Dead Again (season 3) and plays as a one-on-one point match against the AI MORA, taking turns to set and to guess. The words are Korean.",
+    "title": "Hidden Word online — the day 5 main match of The Devil's Plan 3, a similarity word game",
+    "intro": "Hidden Word is a word duel run by one number: similarity. The setter gives words related to a hidden word, and each hint shows how close it is, from 0 to 100%. This version is based on the day 5 main match of Netflix's The Devil's Plan: Dead Again (season 3) and plays as a one-on-one point match against the AI MORA, taking turns to set and to guess. The words are Korean.",
     "rulesTitle": "Rules",
     "rules": [
       "A match is two rounds. Each round you set once (defense) and guess MORA's word once (attack); the order is drawn at random.",
@@ -10385,7 +10404,7 @@
     "faq": [
       {
         "q": "Which show is Hidden Word from?",
-        "a": "It is the episode 5 main match of Netflix's The Devil's Plan: Dead Again (season 3). This is an unofficial fan-made version rebuilt as a one-on-one point match against an AI."
+        "a": "It is the day 5 main match of Netflix's The Devil's Plan: Dead Again (season 3). This is an unofficial fan-made version rebuilt as a one-on-one point match against an AI."
       },
       {
         "q": "How is similarity computed?",

@@ -227,17 +227,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Tower of Equations strategy — the Devil's Plan 3 prison match, Normal and Hard | PUZZLTHINK",
-      description: "How to build Tower of Equations towers from The Devil's Plan 3 prison match in fewer moves: × and ÷ first, reading a tower in terms, the Normal and Hard block sets, using the ÷ block, real three- and four-move solutions, and tips for the challenge and buzzer game.",
+      title: "How to Play Tower of Equations — Devil's Plan 3 Guide",
+      description: "Tower of Equations rules from The Devil's Plan 3 prison match in plain English: moving and flipping blocks, × and ÷ first, Normal and Hard, fewest moves.",
       keywords: ['Tower of Equations strategy', 'Tower of Equations rules', "Devil's Plan 3 prison match", 'number block puzzle', 'target number puzzle', 'Tower of Equations hard'],
     },
-    title: 'Tower of Equations strategy guide',
+    title: 'Tower of Equations rules and strategy guide',
     lead: 'Nine blocks, four numbers — and every × or ÷ sticks to the number just above it.',
     intro: [
       'Tower of Equations is a puzzle about four stacks of number blocks: move and flip them until one stack is a tower of the **asked height** worth the **target number**. A tower is read from the top down as an ordinary formula, **× and ÷ before + and −**: 5, +3, ×2 is 5+3×2 = 11. The fewer moves you use, the more you score.',
       'This guide assumes you know the rules and goes further: reading a tower as a sum of terms, how the Normal and Hard block sets differ, when the ÷ block comes out even, and real positions solved in three moves on Normal and four on Hard, shown as tables. It also covers how many moves to call in the buzzer game.',
     ],
-    gamePageTitle: "Tower of Equations online — the Devil's Plan 3 prison match, rules and tips",
+    gamePageTitle: "How to play Tower of Equations — the day 5 prison match of The Devil's Plan 3",
     summary: '× and ÷ first, reading in terms, Normal and Hard block sets, three- and four-move solutions.',
     sections: [
       {

@@ -214,17 +214,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Equation Signal strategy — the Devil's Plan 3 final game, narrowing the equation | PUZZLTHINK",
-      description: "How to solve Equation Signal from The Devil's Plan 3 final in fewer guesses: reading green, yellow and red, counting symbols, where operators can go, a worked example that pins the answer in two guesses, and tips for the challenge and rooms.",
+      title: "Equation Traffic Light Rules — Devil's Plan 3 Final Guide",
+      description: "Equation Traffic Light (Equation Signal) from The Devil's Plan 3 final: what green, yellow and red mean, how to narrow the equation, a two-guess example.",
       keywords: ['Equation Signal strategy', 'Equation Signal rules', "Devil's Plan 3 final game", 'Nerdle strategy', 'equation guessing game tips', 'math wordle'],
     },
-    title: 'Equation Signal strategy guide',
+    title: 'Equation Traffic Light (Equation Signal) rules and strategy guide',
     lead: 'Sometimes two rows of signals leave only one equation.',
     intro: [
       'Equation Signal is a deduction game about a hidden 9-cell equation. Fill nine cells, submit, and every cell lights up: **green** means that symbol is in that cell, **yellow** that it is in the equation somewhere else, **red** that it is not in the equation — or all its copies are already counted. Nine greens and you have it.',
       'This guide is about turning signals into information: what a red says about counts, which cells the equation’s grammar rules out, how the size of the result helps, and a worked example in which two submissions leave a single possible answer. It ends with tips for practice, the 10-minute challenge and rooms with friends.',
     ],
-    gamePageTitle: "Equation Signal online — the Devil's Plan 3 final game, rules and tips",
+    gamePageTitle: "How to play Equation Traffic Light — final game 3 of The Devil's Plan 3",
     summary: 'Reading signals, counting symbols, operator placement and a two-guess example.',
     sections: [
       {

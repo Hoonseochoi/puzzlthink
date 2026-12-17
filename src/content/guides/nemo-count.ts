@@ -207,17 +207,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Nemo Count strategy — the Devil's Plan 3 counting game, order and formulas | PUZZLTHINK",
-      description: 'Keep missing one rectangle in Nemo Count? Counting by size, stopping when a sum overshoots, the formula for blank rectangles and the "count all, then subtract" method, two boards counted step by step, and tips for the 30-minute challenge and buzzer rooms.',
+      title: "How to Play Count the Rectangles — Devil's Plan 3 Guide",
+      description: "Count the Rectangles (Nemo Count) from The Devil's Plan 3: the rules, counting by size so you never miss one, blank boards, and tips for the challenge.",
       keywords: ['Nemo Count strategy', 'Nemo Count', "Devil's Plan counting game", 'count rectangles puzzle', 'number of rectangles formula', 'brain game'],
     },
-    title: 'Nemo Count strategy guide',
+    title: 'Count the Rectangles (Nemo Count) rules and strategy guide',
     lead: 'Order beats arithmetic: miss none, count none twice.',
     intro: [
       'Nemo Count asks how many **rectangles of cells add up to the target number** on a board. Single cells, squares and long thin rectangles all count. Blank cells are 0. The answer is a single number, so missing one rectangle or counting one twice is just as wrong.',
       'This guide is about the order that leaves nothing out: counting by size, cutting off a direction once its sum overshoots, counting blank rectangles with a formula, and two boards — one numbered, one blank — counted step by step. It ends with tips for the 30-minute challenge and the buzzer game with friends.',
     ],
-    gamePageTitle: "Nemo Count — the Devil's Plan counting game, and how to count fast",
+    gamePageTitle: "How to play Count the Rectangles — the Devil's Plan 3 counting game",
     summary: 'Counting by size, pruning, the blank-rectangle formula and subtraction, two worked boards.',
     sections: [
       {

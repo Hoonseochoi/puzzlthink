@@ -199,17 +199,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Hidden Word strategy — The Devil's Plan 3 episode 5 similarity word game | PUZZLTHINK",
-      description: "Hidden Word from The Devil's Plan 3, episode 5: which hints keep your word safe and how to narrow down the opponent's. The points table, ending on one 95% hint, reading low scores, a worked example with real similarity numbers, and how the AI Mora reasons.",
-      keywords: ['Hidden Word strategy', 'Hidden Word rules', "Devil's Plan 3 Hidden Word", "Devil's Plan episode 5", 'word similarity game', 'Korean word guessing game'],
+      title: "How to Play Hidden Word — Devil's Plan 3 Rules & Strategy",
+      description: "Hidden Word rules from The Devil's Plan 3 (day 5) in plain English: hints, similarity scores, the 95% hint, scoring, and how to guess faster than the AI.",
+      keywords: ['Hidden Word strategy', 'Hidden Word rules', "Devil's Plan 3 Hidden Word", "Devil's Plan 3 day 5", 'word similarity game', 'Korean word guessing game'],
     },
-    title: 'Hidden Word strategy guide',
+    title: 'Hidden Word rules and strategy guide',
     lead: 'One hint that clears 95% — the least you can possibly tell your opponent.',
     intro: [
       "Hidden Word is a word duel: hide your own word, find the other side's. Each time the setter gives a hint, its **similarity to the hidden word (0–100%)** is shown, and a hint at 95% or more ends the hints. The guesser reasons from the hints and their numbers alone. The sooner you guess, or the longer you hold out, the more points you score. The words are Korean nouns.",
       'This guide is for players who have read the rules once. It covers where the points are decided, how many hints to give as setter, how to read low numbers, and a worked example narrowing an answer with the game’s real similarity numbers. It also explains what the AI opponent, Mora, looks at when it guesses.',
     ],
-    gamePageTitle: "Hidden Word online — The Devil's Plan 3 episode 5 main match, the similarity word game",
+    gamePageTitle: "How to play Hidden Word — the day 5 main match of The Devil's Plan 3",
     summary: 'The points table, ending on one 95% hint, reading low numbers, a worked example.',
     sections: [
       {
@@ -217,7 +217,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is it?',
         blocks: [
-          { type: 'p', text: "Hidden Word was the main match of episode 5 of Netflix's The Devil's Plan: Dead Again (season 3). PUZZLTHINK turns its rules into a **one-on-one point match** against an AI called Mora, taking turns to set and guess. Guessing a word from similarity scores is familiar from word-similarity puzzles, but here **your opponent chooses the hints**: a setter wants words that score high without giving the answer away." },
+          { type: 'p', text: "Hidden Word was the day 5 main match of Netflix's The Devil's Plan: Dead Again (season 3). PUZZLTHINK turns its rules into a **one-on-one point match** against an AI called Mora, taking turns to set and guess. Guessing a word from similarity scores is familiar from word-similarity puzzles, but here **your opponent chooses the hints**: a setter wants words that score high without giving the answer away." },
           { type: 'p', text: "Similarity combines precomputed word vectors, synonyms, broader terms and antonyms from the National Institute of Korean Language's Urimalsaem dictionary, and an association list made for each hidden word. No AI is called during play, and Mora's word never leaves the server until the match is over." },
         ],
       },
@@ -367,7 +367,7 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: 'Which show is Hidden Word from?', a: "It was the main match of episode 5 of Netflix's The Devil's Plan: Dead Again (season 3). PUZZLTHINK's Hidden Word is an unofficial fan game that rebuilds those rules as a one-on-one point match against an AI." },
+      { q: 'Which show is Hidden Word from?', a: "It was the day 5 main match of Netflix's The Devil's Plan: Dead Again (season 3). PUZZLTHINK's Hidden Word is an unofficial fan game that rebuilds those rules as a one-on-one point match against an AI." },
       { q: 'How many hints should I give as setter?', a: 'Ideally one. The stage ends as soon as a hint reaches 95%, so if your first hint clears it your opponent has a single clue. A word that fits many candidates equally ("fruit" when guarding grape) is best.' },
       { q: 'How is similarity calculated?', a: "It combines precomputed word vectors, synonyms, broader terms and antonyms from the Urimalsaem dictionary, and an association list made for each hidden word, shown as 0–100%. No AI is called during play." },
       { q: 'Which words can I use as hints?', a: 'Korean nouns and noun forms of 1–8 Hangul letters without spaces — about 74,000 words. The hidden word itself and words already shown are not allowed.' },

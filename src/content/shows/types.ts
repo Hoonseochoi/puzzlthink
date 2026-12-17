@@ -78,6 +78,8 @@ export type ShowCopy = {
   format: GuideBlock[];
   /** Optional extra sections after the game list (side stages, notes). */
   extra?: { id: string; title: string; blocks: GuideBlock[] }[];
+  /** Optional FAQ after the extra sections, also sent as FAQPage JSON-LD. Plain text answers (no ** marks). */
+  faq?: { q: string; a: string }[];
   disclaimer: string;
 };
 

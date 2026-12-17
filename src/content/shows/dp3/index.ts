@@ -80,16 +80,17 @@ const show: Show = {
   },
   en: {
     meta: {
-      title: "The Devil's Plan 3 games — every main match, prison match and final of Dead Again",
-      description: "Every game of The Devil's Plan: Dead Again (season 3) in broadcast order, from Either Or to Hit, Stay, Gradation and the final's Card Janggi, Color Link and Equation Traffic Light: rules, what decides each one, and similar board games. Playable versions are linked.",
-      keywords: ["The Devil's Plan 3", "The Devil's Plan Dead Again", "The Devil's Plan 3 games", "Devil's Plan season 3 rules", "Devil's Plan main match", "Devil's Plan prison match", "Devil's Plan final"],
+      title: "The Devil's Plan 3 (Dead Again) Games — Rules & Play Online",
+      description: "All 17 games of The Devil's Plan: Dead Again (season 3) explained in plain English, from Either Or to the final. Play 13 of them free online, no sign-up.",
+      keywords: ["The Devil's Plan 3 games", "The Devil's Plan Dead Again games", "The Devil's Plan season 3 games list", "Devil's Plan 3 rules", "how to play Devil's Plan games", "play Devil's Plan games online", "Devil's Plan main match", "Devil's Plan prison match", "Devil's Plan 3 final"],
     },
-    title: "The Devil's Plan 3 games — The Devil's Plan: Dead Again",
+    title: "The Devil's Plan 3 games — all 17 rules in plain English",
     name: "The Devil's Plan: Dead Again",
-    lead: 'Sixteen players, seven days, a main match and a prison match every day. Every game of season 3, in broadcast order.',
+    lead: 'Sixteen players, seven days, a main match and a prison match every day. Every game of season 3 in broadcast order, explained in a line or two, with a link to play the ones we have built.',
     intro: [
       "The Devil's Plan: Dead Again is the third season of Netflix's Korean brain-survival show The Devil's Plan. Its 14 episodes were released on Tuesdays from 10 to 24 November 2026. Sixteen players live together for seven days and play games every day.",
-      'This page lists the season’s games **in broadcast order**. Each game has its own page with the rules, what decides it, and similar board games. Games PUZZLTHINK has built can be played straight away with the **Play now** button.',
+      'This page lists the season’s games **in broadcast order**, under the names used in Netflix’s English subtitles (Wall Go II, Hit, Stay, Equation Traffic Light…). Each has its own page with the full rules, what decides it, and similar board games.',
+      'If the rule screens went by too fast while you watched, the rules here are written fresh in plain English. **13 of the 17 games** can also be played free in your browser — against the AI or with friends, no sign-up — with the **Play now** button next to each one.',
     ],
     summary: 'Season 3, released November 2026: six main matches, six prison matches, the exile final and the three games of the final, in broadcast order.',
     format: [
@@ -107,13 +108,21 @@ const show: Show = {
         'Betrayal and lies are allowed; violence and theft are not.',
       ] },
       { type: 'h3', text: 'The exile zone — a second chance' },
-      { type: 'p', text: 'The subtitle "Dead Again" comes from the **exile zone**, a place for eliminated players. An eliminated player chooses between going home and going into exile, where the rules are written in an unknown script the players must decode. There are two ways back: the "God’s test", completing a 7×7 magic square (1–49) within an hour, or surviving the exile matches held whenever the zone is too full and winning the last duel on day six. That last duel is Point Omok.' },
+      { type: 'p', text: 'The subtitle "Dead Again" comes from the **exile zone**, a place for eliminated players. An eliminated player chooses between going home and going into exile, where the rules are written in an unknown script the players must decode. There are two ways back: the "God’s test", completing a 7×7 magic square (1–49) within an hour, or surviving the exile matches held whenever the zone is too full and winning the last duel on day six. That last duel is Point Gomoku.' },
     ],
     extra: [
       { id: 'mini', title: 'The small games inside a main match', blocks: [
         { type: 'p', text: 'Day 1’s main match Either Or contains four mini-games (Count the Cubes, Count the Rectangles, Lay the Grass, Memory Poker). Count the Rectangles came back with the same rules as an exile match, so it has its own page; the others are covered on the Either Or page.' },
         { type: 'p', text: 'The exile matches also included puzzles and memory tests (a piece puzzle, spot the difference, a secret code, fence building, a symmetry puzzle, world flags and more), but many of their rules were not shown in detail, so they are not listed here.' },
       ] },
+    ],
+    faq: [
+      { q: "What games are in The Devil's Plan 3?", a: "In broadcast order: Either Or (with the mini-game Count the Rectangles), Heavy 13, Mystery Stock Market, Russian Roulette, Gem Black Market, Piggy Bank, Auction Bingo, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation and Point Gomoku, then the three final games: Card Janggi, Color Link and Equation Traffic Light. That is 17 games with their own rule pages." },
+      { q: "Which Devil's Plan 3 games can I play online?", a: "PUZZLTHINK has built 13 of them as free browser games: Count the Rectangles, Heavy 13, Russian Roulette, Piggy Bank, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation, Point Gomoku, Card Janggi, Color Link and Equation Traffic Light. You can play the AI or invite friends with a link, without signing up. Hidden Word uses Korean words; the others need no Korean." },
+      { q: "What were the final games of The Devil's Plan 3?", a: "The last two players met in three games: Card Janggi (janggi moved by five secret movement cards), Color Link (placing colored stones so every pair can still be joined) and Equation Traffic Light (finding a hidden nine-cell equation from green, yellow and red signals). The first to win two games took the season." },
+      { q: 'What is the difference between a main match and a prison match?', a: 'Everyone still in the game plays the daytime main match: at least the last-placed player is eliminated, the top finishers go to the living quarters and the rest to prison. Only the players in prison play the evening prison match, which eliminates at least one more.' },
+      { q: "What is the exile zone in The Devil's Plan: Dead Again?", a: 'Eliminated players can choose exile instead of going home. From there they can return by completing a 7×7 magic square within an hour, or by surviving the exile matches and winning the last duel, Point Gomoku.' },
+      { q: 'Is this an official Devil’s Plan site?', a: "No. PUZZLTHINK is an unofficial fan project, not affiliated with Netflix or the production company. The rules are written from the episodes and a fan wiki, and the playable versions are our own builds; where they differ from the broadcast, each game's page says so." },
     ],
     disclaimer: DISCLAIMER.en,
   },

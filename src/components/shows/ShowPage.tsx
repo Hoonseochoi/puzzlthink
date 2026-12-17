@@ -23,6 +23,7 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
     { id: 'format', title: ui.format },
     { id: 'games', title: ui.games },
     ...(s.extra ?? []).map((x) => ({ id: x.id, title: x.title })),
+    ...(s.faq?.length ? [{ id: 'faq', title: ui.faq }] : []),
     { id: 'sources', title: ui.sources },
   ];
 
@@ -39,6 +40,7 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
           itemListElement: show.games.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g[loc].name, url: `${SITE_URL}/${locale}${gamePath(show, g)}` })),
         },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.section, path: SECTION_PATH }, { name: s.name, path }]),
+        ...(s.faq?.length ? [{ '@type': 'FAQPage', mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
       ] }} />
       <article className="relative mx-auto max-w-3xl">
         <SideStickyAd />
@@ -88,7 +90,7 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
                     <h3 className="mt-0.5 text-lg font-black"><Link href={gamePath(show, g)} className="hover:text-(--accent)">{g[loc].name}</Link></h3>
                     <p className="mt-1 break-keep text-sm leading-6 text-white/55">{g[loc].summary}</p>
                   </div>
-                  {site && <Link href={site.href} className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-(--accent) px-4 py-2 text-xs font-black text-black/85 hover:brightness-110 sm:self-center"><Play size={12} fill="currentColor" />{ui.play}</Link>}
+                  {site && <Link href={site.href} className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-(--accent) px-4 py-2 text-xs font-black text-black/85 hover:brightness-110 sm:self-center"><Play size={12} fill="currentColor" />{ui.play}<span className="sr-only"> — {ui.playName(g[loc].name)}</span></Link>}
                 </li>
               );
             })}
@@ -98,6 +100,20 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
         <AdSlot placement="list" tone="dark" className="mt-14" />
 
         {(s.extra ?? []).map((x) => <Section key={x.id} section={x} />)}
+
+        {s.faq?.length ? (
+          <section id="faq" className="mt-16 scroll-mt-20">
+            <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.faq}</h2>
+            <div className="mt-6 space-y-3">
+              {s.faq.map((f) => (
+                <details key={f.q} className={`group p-5 ${card}`}>
+                  <summary className="cursor-pointer list-none break-keep font-black marker:hidden">{f.q}</summary>
+                  <p className="mt-2 break-keep text-sm leading-7 text-white/60">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         <section id="sources" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.sources}</h2>

@@ -227,17 +227,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Heavy 13 strategy guide — placement order, passing, the 0 and the rainbow | PUZZLTHINK',
-      description: "Heavy 13 from The Devil's Plan: Dead Again prison match, in depth: how placement order works, stands collapsing at 13, passers placing in reverse, every card and chip used once per half, safe cards by stand total, a round played out and the AI levels.",
+      title: "How to Play Heavy 13 — Devil's Plan 3 Rules & Strategy",
+      description: "Heavy 13 rules from The Devil's Plan 3 prison match in plain English: secret cards and chips, placement order, stands that fall at 13, passing, strategy.",
       keywords: ['Heavy 13 strategy', 'Heavy 13 rules', "Devil's Plan Heavy 13", "Devil's Plan prison match", 'Heavy 13 game'],
     },
-    title: 'Heavy 13 strategy guide',
+    title: 'Heavy 13 rules and strategy guide',
     lead: 'Three stands, a limit of 13 — and whoever topples one takes the rocks.',
     intro: [
       'In Heavy 13, seven players load rocks weighing 0–6 onto red, green and blue stands, and **whoever brings a stand to 13 or more takes the rocks already on it as penalty**. Everyone picks a card and a chip secretly and at the same time, then places in a fixed order once they are revealed, so the game is less about arithmetic than about reading where everyone else will go.',
       'This guide covers the placement order and passing, the fact that every card and chip is used exactly once per half (seven rounds), counting safe cards from a stand\'s total, one round followed step by step, strategy by level and notes on the AI and friend rooms.',
     ],
-    gamePageTitle: "Heavy 13 — The Devil's Plan prison match, on the web",
+    gamePageTitle: "How to play Heavy 13 — the first prison match of The Devil's Plan 3",
     summary: 'Placement order and reverse passing, a hand used up each half, safe cards by stand total.',
     sections: [
       {

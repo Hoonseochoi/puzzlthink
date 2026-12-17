@@ -226,17 +226,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Point Omok strategy guide — bidding, carry-over, ties and the overline trap | PUZZLTHINK',
-      description: 'A guide to Point Omok from The Devil’s Plan 3: choosing three points, bidding 10 points a round with half carried over (16 at most), ties going to the player who did not choose, why six in a row is not a five, a deciding round and the AI’s bidding styles.',
+      title: "How to Play Point Gomoku — Devil's Plan 3 Rules & Strategy",
+      description: "Point Gomoku (Point Omok) rules from The Devil's Plan 3 exile final in plain English: choosing three points, secret bids, carry-over, ties, and strategy.",
       keywords: ['Point Omok strategy', 'Point Omok rules', 'Devil’s Plan point omok', 'bidding gomoku', 'Devil’s Plan 3 exile final', 'point gomoku'],
     },
-    title: 'Point Omok strategy guide',
+    title: 'Point Gomoku (Point Omok) rules and strategy guide',
     lead: 'You don’t place stones — you buy the points they land on.',
     intro: [
       'Point Omok is about making five in a row on a 15×15 board, but nobody takes turns placing stones. Each round one player picks **three empty points in a row**, both players secretly split points over them, and **each point gets the stone of whoever bid more on it.** Gomoku reading meets bidding psychology and budgeting, so the right move on the same board depends on what is in your purse.',
       'This guide starts by getting the point arithmetic exactly right: the most you can ever save up, the burden the tie rule puts on the chooser and the trap created by six in a row not counting. Then it plays out a deciding round and covers strategy by level and how the AI bids. Coordinates follow the board edge: columns A–P (no I) and rows 1–15 from the bottom. Black stones are you, white the opponent.',
     ],
-    gamePageTitle: 'Point Omok — rules and strategy',
+    gamePageTitle: "How to play Point Gomoku — the exile final of The Devil's Plan 3",
     summary: 'Bidding and carry-over (16 at most), the tie rule, the overline trap, a deciding round and AI bidding styles.',
     sections: [
       {

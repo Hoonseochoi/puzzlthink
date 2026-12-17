@@ -73,12 +73,12 @@ const game: ShowGame = {
   },
   en: {
     meta: {
-      title: "Point Omok rules — The Devil's Plan 3, exile final (gomoku with bids)",
-      description: "The rules of Point Omok, the last exile-zone duel of The Devil's Plan: Dead Again (season 3): choosing three points, splitting 10 points in secret, carry-over, ties, what counts as a five, and what decides it — playable on PUZZLTHINK.",
-      keywords: ['Point Omok', 'Point Gomoku', "Devil's Plan 3 Point Omok", "Devil's Plan exile zone", 'gomoku bidding game'],
+      title: "Point Gomoku rules — The Devil's Plan 3, exile final",
+      description: "The rules of Point Gomoku (Point Omok), the last exile-zone duel of The Devil's Plan: Dead Again (season 3): choosing three points, splitting 10 points in secret, carry-over, ties, what counts as a five, and what decides it — playable on PUZZLTHINK.",
+      keywords: ['Point Gomoku', 'Point Omok', "Devil's Plan 3 Point Gomoku", "Devil's Plan exile zone", 'gomoku bidding game'],
     },
-    title: "Point Omok — The Devil's Plan 3, exile final",
-    name: 'Point Omok',
+    title: "Point Gomoku — The Devil's Plan 3, exile final",
+    name: 'Point Gomoku',
     lead: 'You do not just place a stone. Split points in secret over three chosen points; whoever bid more on a point gets their stone there.',
     summary: 'Choose three points, split your points over them in secret, and build fives with the stones you win: the exile zone’s last duel.',
     setup: [
@@ -111,7 +111,7 @@ const game: ShowGame = {
       ] },
     ],
     analysis: [
-      { type: 'p', text: 'Point Omok fuses **gomoku reading with sealed bidding**. Your opponent knows where you want to play; the question is what you will pay for it.' },
+      { type: 'p', text: 'Point Gomoku fuses **gomoku reading with sealed bidding**. Your opponent knows where you want to play; the question is what you will pay for it.' },
       { type: 'cards', items: [
         { title: 'The chooser’s power', body: 'The chooser decides which line becomes the battlefield. Tying a point that extends your line to one that cuts theirs forces the opponent to give one up. But ties go to the other player, so the chooser must bid one more to be sure.' },
         { title: 'At least one on every point', body: 'You cannot put everything on one point; with 10 points, eight is the most on any single one. If you expect the opponent to put eight on the point they need, two each on the other two takes them.' },
@@ -122,7 +122,7 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'On the show it appeared briefly as the exile zone’s last duel, and the full rules could not be confirmed from the screen. **The details of PUZZLTHINK’s Point Omok (15×15 board, 10 points a round, half of the rest carried over, ties to the non-chooser, no overlines, the draw conditions) were set by the site with its operator.**',
+        'On the show it appeared briefly as the exile zone’s last duel, and the full rules could not be confirmed from the screen. **The details of PUZZLTHINK’s Point Omok, its version of Point Gomoku (15×15 board, 10 points a round, half of the rest carried over, ties to the non-chooser, no overlines, the draw conditions) were set by the site with its operator.**',
         'Play the AI (normal or hard) or a 1:1 with friends or in an open room.',
       ] },
     ],

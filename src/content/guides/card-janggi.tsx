@@ -262,17 +262,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Card Janggi strategy guide — The Devil’s Plan 3 final, card order and reading | PUZZLTHINK',
-      description: 'A guide to Card Janggi from the final of The Devil’s Plan: Dead Again: how the rat, horse, monkey, elephant and giraffe cards move, the second player’s four cards, last-card timing, winning by entering the start square, a worked turn, building card orders and the AI.',
+      title: "How to Play Card Janggi — Devil's Plan 3 Final Rules",
+      description: "Card Janggi rules from The Devil's Plan 3 final in plain English: the five movement cards, setting your order, the two ways to win, reading the opponent.",
       keywords: ['Card Janggi strategy', 'Card Janggi rules', 'Devil’s Plan 3 final', 'Devil’s Plan Dead Again card janggi', 'how to win Card Janggi'],
     },
-    title: 'Card Janggi strategy guide',
+    title: 'Card Janggi rules and strategy guide',
     lead: 'You choose the piece — but how it moves was decided by you, a few moves ago.',
     intro: [
       'Card Janggi is a two-player game on a 6×5 board, each side with one king (王) and three small pieces. Pieces move like chess or janggi pieces, but **the move you may make is fixed by the order of five cards you laid out in secret.** The opponent’s next card is face up and the rest are hidden, so you fight over the board and over card order at the same time.',
       'This guide covers exactly how the five cards move and how the order works, reads one real position move by move, then turns to building card orders, strategy by level, common mistakes and the AI and room rules. Squares are named as in the game: files a–e from the left, ranks 1–6 from your side. In the boards red is you and blue the opponent.',
     ],
-    gamePageTitle: 'Card Janggi rules and strategy — The Devil’s Plan 3 final, match 1',
+    gamePageTitle: "How to play Card Janggi — final game 1 of The Devil's Plan 3",
     summary: 'How the five cards move, the second player’s four cards, a worked turn, card orders and the AI.',
     sections: [
       {

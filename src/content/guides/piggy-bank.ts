@@ -193,17 +193,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Piggy Bank strategy guide — tracking pigs, when to doubt, resets and all-in | PUZZLTHINK',
-      description: "Piggy Bank, inspired by a prison match on The Devil's Plan: Dead Again, in depth: following pigs between the table and under-table slots, the odds at which a doubt pays, the expected value of reset votes and the all-pigs guess (+3/−2), three turns traced, and how the AIs remember.",
+      title: "How to Play Piggy Bank — Devil's Plan 3 Rules & Strategy",
+      description: "Piggy Bank rules, based on The Devil's Plan 3 prison match, in plain English: dropping coins, passing pigs, answering, when to doubt, resets, the all-in.",
       keywords: ['Piggy Bank game strategy', "Devil's Plan piggy bank", 'Piggy Bank memory game', 'Piggy Bank rules', "Devil's Plan prison match"],
     },
-    title: 'Piggy Bank strategy guide',
+    title: 'Piggy Bank rules and strategy guide',
     lead: 'Every coin dropped in is announced. It just is not written down.',
     intro: [
       "Piggy Bank is a four-player memory game: drop black and white coins into five piggy banks, pass them around, and name how many coins of a colour the pig you receive holds. Every drop is **announced truthfully but vanishes after a few seconds, and there are no notes**. Skill means carrying all five pigs' numbers in your head and judging when someone else's answer deserves a doubt.",
       'This guide follows the pigs moving between table and under-table slots over real turns, works out the expected value of doubts, resets and the all-pigs guess, and gives memory tips and notes on the AI.',
     ],
-    gamePageTitle: 'Piggy Bank — remember and doubt',
+    gamePageTitle: "How to play Piggy Bank — remember the coins, doubt the answers",
     summary: 'Following moving pigs, the odds at which doubting pays, the value of resets and the all-in guess.',
     sections: [
       {

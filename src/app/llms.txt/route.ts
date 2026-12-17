@@ -13,6 +13,9 @@ import type { GameId } from '@/lib/stats';
 
 export const dynamic = 'force-static';
 
+/** The playable page of a show game PUZZLTHINK has built (its catalog href), if any. */
+const playHref = (id?: string) => (id ? GAMES.find((g) => g.id === id)?.href : undefined);
+
 const STATS_ID: Record<string, GameId> = Object.fromEntries((Object.keys(CERT_GAMES) as GameId[]).map((id) => [CERT_GAMES[id].href, id]));
 // Every guide page (logic-puzzle guides and src/content/guides), Korean title with the English one.
 const GUIDES: [string, string][] = guideListings('ko').map((ko) => [ko.path, `${ko.title} (${guideListings('en').find((en) => en.game === ko.game)!.title})`]);
@@ -41,7 +44,7 @@ export function GET() {
     `- [기록실·랭킹 (Records and rankings)](${SITE_URL}/ko/records)`,
     `- [게임 연구소 (Game Lab: every PUZZLTHINK article in one place — guides, game theory, dev notes, board-game encyclopedia, survival-show games)](${SITE_URL}/ko/lab)`,
     `- [게임 공략 모음 (All game guides)](${SITE_URL}/ko/guides)`,
-    `- [두뇌 서바이벌 게임 정리 (Brain-survival show games, newest show first)](${SITE_URL}/ko/survival-games)`,
+    `- [두뇌 서바이벌 게임 정리 (Brain-survival show games, newest show first)](${SITE_URL}/ko/survival-games): ${SITE_URL}/en/survival-games`,
     ...(HELL_LIVE.length ? [`- [AI 헬모드 · 매우 어려움 AI (AI Hell Mode: the hardest AI in Wallgo II, Wallgo 1:1, 12 Janggi, Blind Gomoku and Color Link Duel; each win is a black piece on the 블랙피스 경쟁전 board)](${SITE_URL}/ko/hell)`] : []),
     '',
     '## Guides',
@@ -55,7 +58,14 @@ export function GET() {
     ...ARTICLES.map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${wikiPath(a.slug)})`),
     '## Brain-survival show games',
     ...SHOWS_UPCOMING.map((show) => `- [${show.ko.name} (${show.en.name}) — 공개 전 정보, unofficial pre-release guide](${SITE_URL}/ko${upcomingPath(show)})`),
-    ...SHOWS_WRITTEN.flatMap((show) => [`- [${show.ko.name} (${show.en.name})](${SITE_URL}/ko${showPath(show)})`, ...show.games.map((g) => `  - [${g.ko.name} (${g.en.name})](${SITE_URL}/ko${gamePath(show, g)})`)]),
+    // Each show and game with its English page after the colon; a game PUZZLTHINK has built also gets its playable English page.
+    ...SHOWS_WRITTEN.flatMap((show) => [
+      `- [${show.ko.name} (${show.en.name})](${SITE_URL}/ko${showPath(show)}): ${SITE_URL}/en${showPath(show)}`,
+      ...show.games.map((g) => {
+        const play = playHref(g.site);
+        return `  - [${g.ko.name} (${g.en.name})](${SITE_URL}/ko${gamePath(show, g)}): ${SITE_URL}/en${gamePath(show, g)}${play ? ` — play: ${SITE_URL}/en${play}` : ''}`;
+      }),
+    ]),
     '## Game theory',
     `- [게임 이론 (Game theory articles, with survival-show and PUZZLTHINK game examples)](${SITE_URL}/ko${GT_PATH})`,
     ...gtArticles().map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${gtArticlePath(a.slug)})`),

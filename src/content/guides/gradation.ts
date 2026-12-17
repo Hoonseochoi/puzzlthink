@@ -226,17 +226,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Gradation strategy — The Devil's Plan 3 prison match, rows and reading shades | PUZZLTHINK",
-      description: "How to arrange your cubes and which cup to play in Gradation from The Devil's Plan 3: the numbers each shade can hold, sacrifice rows, narrowing the opponent's row from revealed cubes, a full match round by round, and the four AI players.",
+      title: "How to Play Gradation — Devil's Plan 3 Rules & Strategy",
+      description: "Gradation rules from The Devil's Plan 3 prison match in plain English: seven cubes, the sum-30 limit, reading cup shades, how to win four of seven cups.",
       keywords: ['Gradation strategy', 'Gradation game rules', "Devil's Plan 3 Gradation", "Devil's Plan prison match", 'number cube game', '1:1 mind game'],
     },
-    title: 'Gradation strategy guide',
+    title: 'Gradation rules and strategy guide',
     lead: 'Four rounds out of seven — losing the other three cheaply is the skill.',
     intro: [
       'Gradation is a 1:1 mind game: hide seven number cubes in seven cups, rising from left to right and adding up to 30 or less, then play one cup a round — the higher cube wins. All your opponent sees is **the cup’s shade**. The cups are darkest at both ends and lighten toward the middle, so every shade but white comes in pairs: one dark cup alone does not say whether it holds the smallest number or the largest.',
       'This guide assumes you know the rules and goes further: which numbers each cup can hold in a 30-sum row, what strong rows look like, how revealed cubes narrow the opponent’s row, and a whole match played round by round, showing where to win and where to throw.',
     ],
-    gamePageTitle: "Gradation online — The Devil's Plan 3 prison match in your browser",
+    gamePageTitle: "How to play Gradation — the day 6 prison match of The Devil's Plan 3",
     summary: 'Number ranges by shade, sacrifice rows, narrowing a row, a match round by round.',
     sections: [
       {

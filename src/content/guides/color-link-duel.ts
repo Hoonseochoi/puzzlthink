@@ -217,17 +217,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Color Link Duel strategy — the Devil's Plan 3 final, impossible calls and the space race | PUZZLTHINK",
-      description: "How to play Color Link Duel from The Devil's Plan 3 final: the 6-cell rule and lone stones, how many colours each board holds, three ways to spot an impossible board, the odd-count rule and the race for space, and the AI levels.",
+      title: "How to Play Color Link — Devil's Plan 3 Final Rules",
+      description: "Color Link rules from The Devil's Plan 3 final in plain English: the 6-cell rule, calling a board impossible, proving it in 2 minutes, and duel strategy.",
       keywords: ['Color Link Duel strategy', 'Color Link Duel rules', "Devil's Plan 3 final game", 'Color Link impossible call', 'how to win Color Link Duel', 'two-player flow puzzle'],
     },
-    title: 'Color Link Duel strategy guide',
+    title: 'Color Link (Color Link Duel) rules and strategy guide',
     lead: "Breaking the board is fine — as long as you're not the one handing it over.",
     intro: [
       'Color Link Duel is a 1:1 duel in which two players take turns placing coloured stones while keeping the board **joinable**: every pair of same-coloured stones must still be linkable by its own line of **6 cells or more**, with no two lines sharing a cell. If you think the board your opponent just left can no longer be joined, you **call it impossible**, and they have 2 minutes to draw every line. Whoever breaks the board loses — but calling a board that still works loses too.',
       'This guide assumes you have read the rules once and goes further: how line length is counted, how a lone stone ties up space, how many colours each board can hold, three shapes that prove a board impossible, and who gets squeezed when the space runs out. Coordinates are (row, column) counted from the top-left.',
     ],
-    gamePageTitle: "Color Link Duel rules and strategy — The Devil's Plan 3 final, match 2",
+    gamePageTitle: "How to play Color Link — final game 2 of The Devil's Plan 3",
     summary: 'The 6-cell rule, lone stones, colours per board, impossible shapes and the space race.',
     sections: [
       {

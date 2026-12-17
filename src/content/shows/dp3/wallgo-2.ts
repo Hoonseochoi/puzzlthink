@@ -79,12 +79,12 @@ const game: ShowGame = {
   },
   en: {
     meta: {
-      title: "Wallgo II rules — The Devil's Plan 3, day 4 prison match (square and round pieces)",
-      description: "The rules of Wallgo II (벽바둑 2), the day-4 prison match of The Devil's Plan: Dead Again (season 3): square and round pieces, building walls, the three-player round with a wall break, the 1:1 second round, counting territory, ties, and what decides it.",
-      keywords: ['Wallgo II', 'Wallgo 2', "Devil's Plan 3 Wallgo", "Devil's Plan prison match", 'Wallgo rules'],
+      title: "Wall Go II rules — The Devil's Plan 3, day 4 prison match",
+      description: "The rules of Wall Go II (벽바둑 2), the day 4 prison match of The Devil's Plan: Dead Again (season 3): square and round pieces, building walls, the three-player round with a wall break, the 1:1 second round, counting territory, ties, and what decides it.",
+      keywords: ['Wall Go II', 'Wall Go 2', 'Wallgo II', "Devil's Plan 3 Wall Go", "Devil's Plan prison match", 'Wall Go II rules'],
     },
-    title: "Wallgo II — The Devil's Plan 3, day 4 prison match",
-    name: 'Wallgo II',
+    title: "Wall Go II — The Devil's Plan 3, day 4 prison match",
+    name: 'Wall Go II',
     lead: 'Every move builds a wall. Make the area your pieces stand in the largest on the board.',
     summary: 'Move square and round pieces and build walls to claim the largest territory: three players, then a 1:1.',
     setup: [
@@ -122,7 +122,7 @@ const game: ShowGame = {
       ] },
     ],
     analysis: [
-      { type: 'p', text: 'Wallgo II **ties movement and blocking into one move**. A wall can only go next to the piece you just moved, so to block someone you first have to go to them.' },
+      { type: 'p', text: 'Wall Go II **ties movement and blocking into one move**. A wall can only go next to the piece you just moved, so to block someone you first have to go to them.' },
       { type: 'cards', items: [
         { title: 'Two pieces, two characters', body: 'The square piece runs two cells straight into open space; the round piece turns corners and slips around walls. Separate areas add up, but a trapped piece costs you all that space.' },
         { title: 'The door fight', body: 'Two areas joined by a one- or two-cell passage split the moment a wall closes it. Close the door when your side is bigger; get through before it closes when it is smaller.' },
@@ -133,7 +133,7 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK’s Wallgo II implements the broadcast rules: square and round pieces, a wall after every move, the three-player round 1 (one wall break) and the 1:1 round 2 (four pieces, both round pieces on fixed squares, no wall break), and the largest-area tie-break. The board is 7×7.',
+        'PUZZLTHINK’s Wallgo II (the site’s name for Wall Go II) implements the broadcast rules: square and round pieces, a wall after every move, the three-player round 1 (one wall break) and the 1:1 round 2 (four pieces, both round pieces on fixed squares, no wall break), and the largest-area tie-break. The board is 7×7.',
         'Choose the three-player game or the 1:1, against AIs or friends, and review the game afterwards.',
         'The site also has the earlier **Wallgo**, with a single kind of piece. It was the day-5 prison match of season 2 (Death Room); its pieces move 1–2 cells and may double back to where they started. The board game set out in season 3’s living quarters was this Wallgo II.',
       ] },
@@ -141,7 +141,7 @@ const game: ShowGame = {
     similar: [
       { name: 'Game of the Amazons', players: '2', alike: 'Every move is followed by a blocking shot that divides the board, and whoever has more room at the end wins — move and block in one turn, as in Wallgo.', differs: 'Amazons move like chess queens and arrows block whole cells; Wallgo builds walls between cells and counts territory.' },
       { name: 'Quoridor', players: '2–4', alike: 'Move your pawn or place a wall between cells to block the others.', differs: 'It is a race to the far side, and a wall may never cut off someone’s path completely.' },
-      { name: 'Go (baduk)', players: '2', alike: 'Divide the board and win by enclosing more territory.', differs: 'Stones are placed, not moved, and can be captured; Wallgo pieces are never captured, only walled in.' },
+      { name: 'Go (baduk)', players: '2', alike: 'Divide the board and win by enclosing more territory.', differs: 'Stones are placed, not moved, and can be captured; Wall Go II pieces are never captured, only walled in.' },
     ],
     sourceNote: SITE_CHECKED_EN,
   },

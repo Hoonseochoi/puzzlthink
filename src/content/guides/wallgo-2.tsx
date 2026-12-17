@@ -261,17 +261,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Wall Go 2 (Wallgo II) strategy — square and round pieces, ties, 1:1 setup | PUZZLTHINK',
-      description: 'A guide to Wallgo II from The Devil’s Plan 3 prison match, episode 10: where square and round pieces can go, what happens with no staying put, the wall break on the path, the biggest-room tiebreak, 1:1 setup and closing gates, and the Very Hard AI.',
+      title: "How to Play Wall Go II — Devil's Plan 3 Rules & Strategy",
+      description: "Wall Go II rules from The Devil's Plan 3 in plain English: how square and round pieces move, walls, the wall break, the tiebreak, then strategy and the AI.",
       keywords: ['Wall Go 2 strategy', 'Wall Go 2 rules', 'Wallgo II strategy', 'Wallgo 2 rules', 'Wallgo 2 guide', 'Devil’s Plan 3 Wallgo 2', 'Wallgo round piece', 'Wallgo square piece', 'how to win Wallgo 2'],
     },
-    title: 'Wallgo II strategy guide',
+    title: 'Wall Go II (Wallgo II) rules and strategy guide',
     lead: 'Square pieces run straight, round pieces turn corners — and nobody gets to stand still.',
     intro: [
       'Wallgo II is played on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wallgo, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
       'This guide starts with exactly which squares each piece reaches, then covers the tricky situations, a 1:1 setup played out move by move, strategy by level, common mistakes and notes on the AI and friend rooms. Coordinates are columns A–G and rows 1–7 from the top. The diagrams draw every piece as a disc, so the text marks them □ (square) and ○ (round).',
     ],
-    gamePageTitle: 'Wallgo II — splitting the board with square and round pieces',
+    gamePageTitle: "How to play Wall Go II — the rules from The Devil's Plan 3",
     summary: 'Where each piece reaches, the tiebreak, 1:1 setup and closing gates, and the Very Hard AI.',
     sections: [
       {
@@ -279,7 +279,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is Wallgo II?',
         blocks: [
-          { type: 'p', text: 'Wallgo II appeared in episode 10 of the prison match in The Devil’s Plan: Dead Again (The Devil’s Plan 3). It builds on the earlier Wallgo and changes the pieces and how they move, the wall break and how ties are settled. On PUZZLTHINK you can play either of the show’s two rounds.' },
+          { type: 'p', text: 'Wallgo II is Wall Go II, the prison match in episode 10 of The Devil’s Plan: Dead Again (The Devil’s Plan 3). It builds on the earlier Wallgo and changes the pieces and how they move, the wall break and how ties are settled. On PUZZLTHINK you can play either of the show’s two rounds.' },
           { type: 'table', head: ['', 'Round 1 (3 players)', 'Round 2 (1:1)'], rows: [
             ['Your pieces', '1 □ + 1 ○', '2 □ + 2 ○'],
             ['Pieces you place', 'both', 'the 2 □ (the ○ start on fixed squares)'],

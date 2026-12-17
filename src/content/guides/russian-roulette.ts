@@ -196,17 +196,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Russian Roulette strategy guide — chamber odds, turning the muzzle, timing a swap | PUZZLTHINK',
-      description: "Russian Roulette from The Devil's Plan: Dead Again prison match, in depth: chamber odds over the 15 ways to load two bullets, counting seats from the muzzle, public versus private checks, the trap of a one-step turn with adjacent bullets, filling the swap pool, and a game played out.",
+      title: "How to Play Russian Roulette — Devil's Plan 3 Rules",
+      description: "Russian Roulette rules from The Devil's Plan 3 prison match in plain English: two bullets, six chambers, inspecting, turning and swapping, and the odds.",
       keywords: ['Russian Roulette strategy', "Devil's Plan Russian Roulette", "Devil's Plan prison match", 'Russian Roulette game rules', 'Russian Roulette deduction game'],
     },
-    title: 'Russian Roulette strategy guide',
+    title: 'Russian Roulette rules and strategy guide',
     lead: 'Two bullets, six chambers, sixteen credits — how to be one of the four who survive.',
     intro: [
       "Russian Roulette is a six-player deduction game around a single revolver. Two of its six chambers are loaded, and with 16 credits each, players inspect chambers, turn the muzzle or secretly swap chambers. When it fires, the two players hit are out and four survive. Do nothing and everyone has a one-in-three chance of being hit, so the game is about how cheaply you can buy **the information and actions that bring that chance to zero**.",
       'This guide covers chamber odds computed from the real rules, counting seats from the muzzle, the trade-offs of inspecting, turning and swapping, one game followed step by step, strategy by level and notes on the AI and rooms. It has nothing to do with real firearms.',
     ],
-    gamePageTitle: "Russian Roulette online — The Devil's Plan prison match on the web",
+    gamePageTitle: "How to play Russian Roulette — the day 2 prison match of The Devil's Plan 3",
     summary: 'Chamber odds, counting seats from the muzzle, the one-step-turn trap, timing the swap pool.',
     sections: [
       {
