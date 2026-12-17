@@ -42,6 +42,7 @@ import RegionHero from './slitherlink/region/RegionHero';
 import NewGamesBanner from './NewGamesBanner';
 import TowerBanner, { TOWER_SKIN, TowerSide } from './puzzleTower/TowerBanner';
 import { towerRanking } from '@/lib/puzzleTower/api';
+import TowerArt from './puzzleTower/TowerArt';
 import { CHANGED_TAG } from './changedTags';
 import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
@@ -315,18 +316,40 @@ function usePropLeader() {
   return top;
 }
 
-/** 퍼즐의 탑's #1 (owner 12/18: the leader's icon and floor on the banner); null until someone has cleared a floor. */
-function useTowerLeader() {
-  const [top, setTop] = useState<{ nickname: string; stone: string | null; best: number } | null>(null);
+type TowerTop = { rank: number; nickname: string; stone: string | null; best: number };
+/** 퍼즐의 탑's top three (owner 12/18: the leaders' icons and floors on the banner); empty until someone clears a floor. */
+function useTowerTop() {
+  const [top, setTop] = useState<TowerTop[]>([]);
   useEffect(() => {
     let alive = true;
-    towerRanking(1).then(({ data }) => {
-      const r = data?.find((x) => x.rank === 1);
-      if (alive) setTop(r && r.best > 0 ? { nickname: r.nickname, stone: r.stone, best: r.best } : null);
+    towerRanking(3).then(({ data }) => {
+      if (alive) setTop((data ?? []).filter((x) => x.rank <= 3 && x.best > 0).slice(0, 3).map(({ rank, nickname, stone, best }) => ({ rank, nickname, stone, best })));
     }, () => {});
     return () => { alive = false; };
   }, []);
   return top;
+}
+
+/** The banner's side: the tower, dimmed, with the top three standing on it (2 · 1 · 3), each with their own stone and floor. */
+function TowerPodium({ rows }: { rows: TowerTop[] }) {
+  const at = (place: number) => rows.find((r) => r.rank === place);
+  return (
+    <span className="relative flex h-[118px] w-[164px] items-end justify-center overflow-hidden rounded-xl ring-1 ring-[#f5c451]/40 shadow-[0_8px_22px_rgba(0,0,0,.5)]" style={{ background: TOWER_SKIN.bg }}>
+      <span aria-hidden className="absolute inset-0 flex items-start justify-center opacity-35"><span className="block aspect-square w-[120%] shrink-0 -translate-y-[8%]"><TowerArt still id="podium" /></span></span>
+      <span className="relative flex items-end gap-0.5 pb-1.5">
+        {[2, 1, 3].map((place) => {
+          const r = at(place);
+          return (
+            <span key={place} className={`flex w-[52px] flex-col items-center ${place === 1 ? '' : 'pb-0.5'} ${r ? '' : 'opacity-40'}`}>
+              <Stone name={r?.nickname ?? `tower-${place}`} size={place === 1 ? 40 : 30} stone={r?.stone ?? null} />
+              <span className="mt-0.5 w-full truncate text-center text-[9.5px] font-black leading-tight text-white/90">{r?.nickname ?? '—'}</span>
+              <span className="flex items-center gap-0.5 font-mono text-[9.5px] font-black leading-tight text-[#f5c451]"><span className="flex h-[11px] w-[11px] items-center justify-center rounded-full font-sans text-[7.5px] text-black/70" style={{ background: MEDAL[place - 1] }}>{place}</span>{r ? `${r.best}F` : ''}</span>
+            </span>
+          );
+        })}
+      </span>
+    </span>
+  );
 }
 
 const DEADLINE_CHIP = 'max-w-full rounded-full px-2 py-[3px] text-[10.5px] font-black leading-none ring-1';
@@ -343,17 +366,18 @@ export function useHomeEvents(races: Races) {
   const skin = { crime: bannerSkin('crime', sw.site), crime1: bannerSkin('crime1', sw.site), prop: bannerSkin('prop', sw.site), hell: bannerSkin('hell', sw.hell), piece: bannerSkin('piece', sw.piece) };
   const [propDay] = useState(propDayOf);
   const propTop = usePropLeader();
-  const towerTop = useTowerLeader();
+  const towerTop = useTowerTop();
+  const towerFirst = towerTop.find((r) => r.rank === 1);
 
   const events = [
     // 퍼즐의 탑 (owner 12/17): the new flagship original leads the events (a swipe card: it adds no height to the phone home)
     { key: 'tower', icon: <TowerControl size={15} />, eyebrow: 'PUZZLTHINK ORIGINAL · NEW', title: th('evTowerTitle'), sub: th('evTowerSub'), cta: th('evTowerCta'), skin: TOWER_SKIN, bg: TOWER_SKIN.bg, accent: TOWER_SKIN.accent, href: '/puzzle-tower' as const, hash: undefined,
       leader: <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[#f5c451]/15 py-[2px] pl-[3px] pr-2 text-[10.5px] font-black leading-none text-[#ffe29a] ring-1 ring-[#f5c451]/40">
-        {towerTop ? <><Stone name={towerTop.nickname} size={16} stone={towerTop.stone} /><span className="shrink-0">{th('evTowerTop')}</span><span className="min-w-0 truncate text-white">{towerTop.nickname}</span><span className="shrink-0 font-mono text-[#f5c451]">{towerTop.best}F</span></>
+        {towerFirst ? <><Stone name={towerFirst.nickname} size={16} stone={towerFirst.stone} /><span className="shrink-0">{th('evTowerTop')}</span><span className="min-w-0 truncate text-white">{towerFirst.nickname}</span><span className="shrink-0 font-mono text-[#f5c451]">{towerFirst.best}F</span></>
           : <><Crown size={11} className="ml-1 shrink-0 fill-[#f5c451] text-[#f5c451]" /><span className="truncate">{th('evTowerNoTop')}</span></>}
       </span>,
       subShort: th('evTowerSubShort'),
-      side: <TowerSide size={118} /> },
+      side: towerTop.length ? <TowerPodium rows={towerTop} /> : <TowerSide size={118} /> },
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
     // (EP.2 open to every signed-in member since 12/17)
     { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), skin: skin.crime, bg: skin.crime.bg, accent: skin.crime.accent, href: '/puzzle-mansion' as const, hash: undefined,
