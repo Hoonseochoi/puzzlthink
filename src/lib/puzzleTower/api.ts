@@ -54,5 +54,7 @@ export const towerFinishClient = (attempt: string, outcome: Record<string, unkno
   call<TowerResult | { wait: true }>('tower_finish_client', { p_attempt: attempt, p_outcome: outcome, p_final: final });
 export const towerMe = () => call<TowerMe | null>('tower_me');
 export const towerView = (center: number | null = null, per = 8) => call<TowerView>('tower_view', { p_center: center, p_per: per });
+/** Everyone on one floor (the floor sheet), paged. */
+export const towerFloor = (floor: number, limit = 60, offset = 0) => call<TowerViewFloor>('tower_floor', { p_floor: floor, p_limit: limit, p_offset: offset });
 export const towerRanking = (limit = 50) => call<TowerRankRow[]>('tower_ranking', { p_limit: limit });
 export const towerSetBorder = (on: boolean) => call<unknown>('tower_set_border', { p_on: on });
