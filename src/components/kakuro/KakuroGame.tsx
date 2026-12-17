@@ -19,6 +19,7 @@ import { getSupabase } from '@/lib/supabase';
 import { KAKURO_LEVELS, generate, isSolved, type KakuroLevel, type KakuroPuzzle } from '@/lib/kakuro';
 import KakuroBoard, { type KakuroNotes } from './KakuroBoard';
 import { KAKURO_ACCENT, KAKURO_INK } from './KakuroArt';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 type Phase = 'making' | 'play' | 'solved' | 'gaveUp';
 type Board = { puzzle: KakuroPuzzle; answer: number[]; seed: number };
@@ -143,7 +144,7 @@ export default function KakuroGame() {
     const next = [...prev]; next[cell] = value;
     marksRef.current = next; setMarks(next);
     if (isSolved(b.puzzle, next)) {
-      setEndMs(clock()); setPhaseNow('solved'); dropSave(b.puzzle.size); countPlay();
+      setEndMs(clock()); setPhaseNow('solved'); dropSave(b.puzzle.size); countPlay(); announceGameFinished('win');
     } else save();
   };
   const changeNotes = (next: KakuroNotes) => { notesRef.current = next; setNotes(next); save(); };
@@ -170,7 +171,7 @@ export default function KakuroGame() {
 
   const giveUp = () => {
     if (!boardRef.current || phaseRef.current !== 'play') return;
-    setEndMs(clock()); setPhaseNow('gaveUp'); dropSave(boardRef.current.puzzle.size);
+    setEndMs(clock()); setPhaseNow('gaveUp'); dropSave(boardRef.current.puzzle.size); announceGameFinished('loss');
   };
 
   useFocusPlay(phase === 'play', false);

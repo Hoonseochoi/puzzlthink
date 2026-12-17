@@ -1,6 +1,7 @@
 // Player records stored in Supabase (only for signed-in players) plus an anonymous play counter. All calls fail quietly.
 import { getSupabase } from './supabase';
 import { setMatchResult } from './matchStore';
+import { announceGameFinished } from './gameFinished';
 import { HARD_CLEAR_EVENT, type HardClearDetail, isHardClear } from './hardClear';
 import { HELL_CLEAR_EVENT, type HellClearDetail, isHellClear } from './hell';
 
@@ -152,8 +153,8 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
   if ('replay' in detail && !tsoHellWin && !isHellClear(game, mode, result, detail)) { const { replay: _drop, ...rest } = detail; void _drop; detail = rest; }
   reported.add(key);
   if (mode === 'friend') setMatchResult(result);
-  // The "install as app" card listens for this and comes up after a win (a solo clear or score counts as one).
-  window.dispatchEvent(new CustomEvent<{ result: GameResult }>('puzzlthink:game-finished', { detail: { result } }));
+  // The "add to home screen" card listens for this and comes up once the result has landed (any result).
+  announceGameFinished(result, opts.revealDelayMs);
   const opponents = mode === 'friend' ? roomOpponents : [];
   const open = mode === 'friend' && roomOpen;
   if (opponents.length) detail = { ...detail, vs: opponents.map((o) => o.uid) };

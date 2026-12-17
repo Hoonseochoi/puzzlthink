@@ -47,6 +47,7 @@ import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import AdSlot from '@/components/AdSlot';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -331,6 +332,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setUnsure(cleared && !data);
     setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
     if (data) reportGame(`${game}-${r.run}`, ranked, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
+    else announceGameFinished(cleared ? 'win' : 'loss'); // no answer from the server: the run still ended here
     setListTick((n) => n + 1);
   };
 
@@ -359,7 +361,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       setEndMs(clock());
       if (b.kind === 'blockstack') setOwnRun({ board: b, frames: stepsRef.current.filter(([, , ms]) => ms > 0).map(([i, v]) => ({ changes: [[i, v]] as [number, number][] })) });
       setPhaseNow('solved');
-      if (mode !== 'practice') endRun(true);
+      if (mode !== 'practice') endRun(true); else announceGameFinished('win');
     }
   };
 
@@ -382,7 +384,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const giveUp = () => {
     if (!boardRef.current || phaseRef.current !== 'play') return;
     setEndMs(clock());
-    if (mode !== 'practice') endRun(false);
+    if (mode !== 'practice') endRun(false); else announceGameFinished('loss');
     setPhaseNow(mode === 'beat' ? 'failed' : 'gaveUp');
   };
 

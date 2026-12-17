@@ -24,6 +24,7 @@ import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTra
 import { useFocusPlay } from '@/components/focus/focusStore';
 import AdSlot from '@/components/AdSlot';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 /** The match to resume, per game (히든 워드 / 확장판). */
 const GAME_KEY: Record<HwLevel, string> = { basic: 'puzzlthink_hw_game', plus: 'puzzlthink_hwp_game' };
@@ -102,6 +103,9 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
   let n = shown.key === turnKey ? Math.min(shown.n, timeline.length) : 0;
   while (n < timeline.length && byMe(timeline[n])) n++;   // my own words need no beat (and the input must not blink)
   const revealing = n < timeline.length;
+  // The match ended while this page was open (a finished match is never loaded back: begin() starts a new one).
+  const overId = view?.phase === 'over' && !revealing ? view.id : null;
+  useEffect(() => { if (overId) announceGameFinished(); }, [overId]);
   useEffect(() => {
     if (n >= timeline.length) return;
     const timer = window.setTimeout(() => setShown({ key: turnKey, n: n + 1 }), 'hint' in timeline[n] ? 850 : 1700);

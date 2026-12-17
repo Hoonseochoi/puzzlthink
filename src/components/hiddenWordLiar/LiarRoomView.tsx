@@ -22,6 +22,7 @@ import LiarShare from './LiarShare';
 import { useLiarQueue } from './LiarQueue';
 import { type LiarChat, useLiarRoom } from './useLiarRoom';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { announceGameFinished } from '@/lib/gameFinished';
 
 const RUNNING = ['cards', 'clue', 'talk', 'vote', 'runoff', 'last', 'decide', 'guess'];
 type T = ReturnType<typeof liarCopy>;
@@ -233,6 +234,12 @@ export default function LiarRoomView({ code }: { code: string }) {
   // a finished game may have paid an icon: ask the icon popup to look (after the show)
   const phase = view?.phase;
   useEffect(() => { if (phase === 'done') checkNewIcons(9000); }, [phase]);
+  // a game that ended while watching (not a finished room opened later): the "add to home screen" card, after the show
+  const lastPhase = useRef(phase);
+  useEffect(() => {
+    if (phase === 'done' && lastPhase.current && lastPhase.current !== 'done') announceGameFinished(undefined, 6000);
+    lastPhase.current = phase;
+  }, [phase]);
 
   // the last five seconds of my own turn (or my guess): a soft tick and a tap on the phone
   const left = view ? secondsLeft(view, skew, now) : null;
