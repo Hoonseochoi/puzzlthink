@@ -33,7 +33,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: '어떤 게임인가요',
         blocks: [
-          { type: 'p', text: '「데블스 플랜: 데드 어게인」(시즌 3) 5화 메인매치 히든 워드를 바탕으로 한 PUZZLTHINK의 히든 워드에, 더 많고 더 헷갈리는 단어를 넣은 확장판이에요. AI "모라"와 번갈아 출제하고 추리하는 **1:1 승점전**이고, 친구와 1:1 방도 열 수 있어요.' },
+          { type: 'p', text: '「데블스 플랜: 데드 어게인」(시즌 3) 5일차(11화) 메인매치 히든 워드를 바탕으로 한 PUZZLTHINK의 히든 워드에, 더 많고 더 헷갈리는 단어를 넣은 확장판이에요. AI "모라"와 번갈아 출제하고 추리하는 **1:1 승점전**이고, 친구와 1:1 방도 열 수 있어요.' },
           { type: 'p', text: '히든 워드(기본)의 60단어는 과일·동물·날씨처럼 서로 멀리 떨어진 묶음이라, 95% 힌트 하나면 거의 답이 보였어요. 확장판의 186단어는 감정, 마음가짐, 직업, 장소, 집 안, 지형, 한식, 간식, 양념, 날씨, 하루와 계절, 학교, 미디어, 음악, 놀이, 구기, 과학, 몸속, 소지품, 문구, 동물, 식물, 사람 사이, 명절, 옷처럼 **한 묶음 안의 단어끼리 연상이 겹치게** 골랐어요. "눈물"은 슬픔에도, 그리움에도, 외로움에도 잘 어울려요.' },
           { type: 'p', text: '랭킹은 기본 히든 워드와 **따로**예요. 확장판 랭킹 1위는 확장판 아이콘을 가져가요.' },
         ],
@@ -174,7 +174,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is it?',
         blocks: [
-          { type: 'p', text: "PUZZLTHINK's Hidden Word is built on the episode 5 main match of The Devil's Plan: Dead Again (season 3); the Expansion fills it with more, and more confusable, words. It is a **one-on-one point match** against the AI Mora, taking turns to set and guess, and you can open a one-on-one room for a friend." },
+          { type: 'p', text: "PUZZLTHINK's Hidden Word is built on the day 5 main match (episode 11) of The Devil's Plan: Dead Again (season 3); the Expansion fills it with more, and more confusable, words. It is a **one-on-one point match** against the AI Mora, taking turns to set and guess, and you can open a one-on-one room for a friend." },
           { type: 'p', text: "The original's 60 words sit in far-apart groups (fruit, animals, weather), so one 95% hint nearly gave the answer away. The Expansion's 186 words were picked so that **words in a group share their associations**: feelings, attitudes, jobs, places, rooms, landforms, Korean dishes, snacks, seasonings, weather, times of day and seasons, school, media, music, games, ball sports, science, the body, belongings, stationery, animals, plants, people, holidays and clothes. \"Tears\" suits sadness, longing and loneliness alike." },
           { type: 'p', text: 'The ranking is **separate** from Hidden Word, and the Expansion #1 holds the Expansion icon.' },
         ],

@@ -87,7 +87,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: '벽바둑은 어떤 게임인가요',
         blocks: [
-          { type: 'p', text: '벽바둑은 넷플릭스 두뇌 서바이벌 예능 「데블스 플랜: 데드 어게인」에 나와 알려진 게임이에요. PUZZLTHINK의 벽바둑은 방송에 나온 핵심 규칙인 이동, 벽 세우기, 영역 계산을 그대로 살려 웹에서 혼자서도, 친구와도 둘 수 있게 만든 팬 제작 버전이에요.' },
+          { type: 'p', text: '벽바둑은 넷플릭스 두뇌 서바이벌 예능 「데블스 플랜: 데스룸」(시즌 2)의 5일차 감옥 매치로 나와 알려진 게임이에요. PUZZLTHINK의 벽바둑은 방송에 나온 핵심 규칙인 이동, 벽 세우기, 영역 계산을 그대로 살려 웹에서 혼자서도, 친구와도 둘 수 있게 만든 팬 제작 버전이에요.' },
           { type: 'p', text: '모드는 두 가지예요. 세 명이 말 2개씩 들고 겨루는 **3인전**(벽 부수기 있음)과, 두 명이 말 4개씩 들고 겨루는 **1:1 2인전**(벽 부수기 없음)이에요. 같은 이름의 후속작으로, 말 종류가 둘로 나뉘고 제자리 이동이 없는 「벽바둑 II」도 따로 있어요. 이 글은 원래 벽바둑을 다뤄요.' },
           { type: 'p', text: '이 게임의 재미는 **벽이 의무**라는 데서 나와요. 매 차례 반드시 벽을 하나 세워야 하니, 판이 좁아질수록 세우고 싶지 않은 벽까지 세우게 돼요. 그래서 "어디에 벽을 세울까"만큼 "어디에 벽을 세우게 만들까"가 중요해요.' },
         ],
@@ -276,7 +276,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is Wallgo?',
         blocks: [
-          { type: 'p', text: "Wallgo became known through the Netflix brain-survival show The Devil's Plan: Dead Again. PUZZLTHINK's Wallgo keeps the core rules seen on the show — moving, building walls and scoring territory — in a fan-made web version you can play alone or with friends." },
+          { type: 'p', text: "Wallgo became known as the day 5 prison match of the Netflix brain-survival show The Devil's Plan: Death Room (season 2). PUZZLTHINK's Wallgo keeps the core rules seen on the show — moving, building walls and scoring territory — in a fan-made web version you can play alone or with friends." },
           { type: 'p', text: 'There are two modes: a **3-player game** with 2 pieces each (with a wall break), and a **1:1 duel** with 4 pieces each (no wall break). A sequel, Wallgo II, splits the pieces into two kinds and removes staying put; this guide covers the original Wallgo.' },
           { type: 'p', text: 'The game is interesting because **walls are compulsory**. Every turn you must build one, so as the board shrinks you end up building walls you would rather not. Where you make your opponent build matters as much as where you build.' },
         ],

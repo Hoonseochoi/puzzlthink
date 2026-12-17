@@ -68,7 +68,7 @@ const game: ShowGame = {
       { name: '쿼리도 (Quoridor)', players: '2–4명', alike: '칸 사이에 벽을 세워 상대의 길을 막아요.', differs: '반대편 끝에 먼저 닿는 경주이고, 길을 완전히 막는 벽은 금지예요.' },
       { name: '바둑', players: '2명', alike: '판을 나눠 더 넓은 집을 짓는 땅따먹기예요.', differs: '돌을 놓기만 하고 움직이지 않으며, 상대 돌을 잡을 수 있어요.' },
     ],
-    sourceNote: '규칙은 방송 규칙서를 옮긴 정리(나무위키)와 PUZZLTHINK 구현을 서로 맞춰 확인했어요. PUZZLTHINK의 벽바둑 소개 문구 일부에는 "데블스플랜3"라고 적혀 있지만, 감옥 매치로 나온 것은 시즌 2(데스룸) 5일차예요.',
+    sourceNote: '규칙은 방송 규칙서를 옮긴 정리(나무위키)와 PUZZLTHINK 구현을 서로 맞춰 확인했어요.',
   },
   en: {
     meta: {
@@ -129,7 +129,7 @@ const game: ShowGame = {
       { name: 'Quoridor', players: '2–4', alike: 'Walls between cells block the others’ paths.', differs: 'It is a race to the far side, and fully blocking a path is forbidden.' },
       { name: 'Go (baduk)', players: '2', alike: 'Divide the board and enclose more territory.', differs: 'Stones are placed, never moved, and can be captured.' },
     ],
-    sourceNote: 'The rules were checked by comparing the fan wiki’s transcription of the rulebook with PUZZLTHINK’s implementation. Some of PUZZLTHINK’s Wallgo copy calls it a Devil’s Plan 3 game, but its prison match was in season 2 (Death Room), day 5.',
+    sourceNote: 'The rules were checked by comparing the fan wiki’s transcription of the rulebook with PUZZLTHINK’s implementation.',
   },
 };
 

@@ -8,8 +8,8 @@ export const generateStaticParams = () => [{ locale: 'ko' }, { locale: 'en' }];
 export const alt = 'PUZZLTHINK Wallgo';
 
 const COPY = {
-  ko: { kicker: '데블스플랜3 그 게임', hot: '요즘 인기', title: '벽바둑', sub: '2칸 움직이고 벽 하나, 넓은 땅이 이긴다', modes: ['무료 · 바로 플레이', 'AI 3인전 · 1:1', '친구와 링크 대전'] },
-  en: { kicker: "The Devil's Plan 3", hot: 'Trending', title: 'Wallgo', sub: 'Move 2, build a wall, own the most ground', modes: ['Free · play now', 'vs AI · 3P or 1:1', 'Play a friend by link'] },
+  ko: { kicker: '데블스플랜2 그 게임', hot: '요즘 인기', title: '벽바둑', sub: '2칸 움직이고 벽 하나, 넓은 땅이 이긴다', modes: ['무료 · 바로 플레이', 'AI 3인전 · 1:1', '친구와 링크 대전'] },
+  en: { kicker: "The Devil's Plan 2", hot: 'Trending', title: 'Wallgo', sub: 'Move 2, build a wall, own the most ground', modes: ['Free · play now', 'vs AI · 3P or 1:1', 'Play a friend by link'] },
 };
 
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {
