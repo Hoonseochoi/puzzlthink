@@ -11,6 +11,8 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { TowerActions, TowerBackLink, TowerTitle } from '@/components/puzzleTower/TowerHeaderBits';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import { edgeAt } from '@/lib/slitherlink';
 import {
   FOG_HINT_MS, FOG_MISTAKE_MS, FOG_SIZES, type FogHistoryRow, type FogMapRow, type FogMe, type FogRankRow, type FogSize, type FogView,
@@ -51,7 +53,16 @@ export default function FogSlitherGame() {
   const c = fogCopy(locale);
   const params = useSearchParams();
   const { user, ready: authReady } = useAuth();
-  const [look, setLook] = useLook();
+  // 퍼즐의 탑: the server started this floor's run (tower.ref, a practice run on a board of the floor's size). The page
+  // plays that run only: no tabs, maps, ranking, size picker or other runs, no 새벽바람 (the server fails a tower run
+  // that used one) and no answer at the end.
+  const tower = useTowerPlay();
+  const inTower = !!tower;
+  const towerOver = !!tower?.over;
+  const [lookPref, setLook] = useLook();
+  // the header's tower bits (back link, floor badge, clock) are drawn for the night sky, and its look switch gives way
+  // to the clock, so a tower floor is always played at night
+  const look: FogLook = inTower ? 'night' : lookPref;
   const night = look === 'night';
   const [phase, setPhase] = useState<Phase>('loading');
   const [mode, setModeState] = useState<Mode>(modeOf(params.get('mode')));
@@ -133,7 +144,7 @@ export default function FogSlitherGame() {
 
   // ranking, my place, the maps (refreshed on entering the lobby and after a map run)
   useEffect(() => {
-    if (mode === 'practice') return;
+    if (mode === 'practice' || inTower) return;
     let live = true;
     void fogRanking(10).then((r) => { if (live) setRanking(r ?? []); });
     void fogMaps(60).then((r) => { if (live) setMaps(r ?? []); });
@@ -143,7 +154,7 @@ export default function FogSlitherGame() {
 
   // ── entering a mode: maps show the lobby (with the open run to carry on); practice shows the size picker ──
   useEffect(() => {
-    if (!authReady) return;
+    if (!authReady || inTower) return;
     let live = true;
     (async () => {
       if (mode === 'practice') {
@@ -167,6 +178,30 @@ export default function FogSlitherGame() {
     })();
     return () => { live = false; };
   }, [authReady, user?.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 퍼즐의 탑: load the floor's run (the member's own, so after the session is known) and play it as it stands.
+  useEffect(() => {
+    if (!authReady || !inTower) return;
+    const ref = tower?.ref;
+    if (!ref) { setPhase('error'); return; } // eslint-disable-line react-hooks/set-state-in-effect
+    let live = true;
+    void fogView(ref).then((v) => {
+      if (!live) return;
+      if ('error' in v) setPhase('error'); else loadView(v);
+    });
+    return () => { live = false; };
+  }, [authReady, inTower, tower?.ref]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 퍼즐의 탑: once the floor's run is over, its outcome goes to the tower (once). A 'nomiss' floor is lost at the first
+  // lamp that goes out, so it ends there (the run itself stays open on the server; the tower reads its mistakes).
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!tower || reported.current || !view || view.id !== tower.ref) return;
+    const missed = tower.challenge?.kind === 'nomiss' && view.mistakes > 0;
+    if (!view.over && !missed) return;
+    reported.current = true;
+    tower.report({ result: view.result === 'clear' && !missed ? 'win' : 'loss', detail: { mistakes: view.mistakes, ended: view.ended, ms: view.ms } });
+  }, [tower, view]);
 
   const startMap = async (map?: string) => {
     if (starting) return;
@@ -224,7 +259,7 @@ export default function FogSlitherGame() {
         const v = viewRef.current;
         const batch = queue.current.shift();
         if (!batch || !v) return;
-        const res = await fogMove(v.id, batch);
+        const res = await fogMove(v.id, batch, !inTower);
         if ('error' in res) {
           queue.current = [];
           setPending(new Map());
@@ -262,11 +297,11 @@ export default function FogSlitherGame() {
     } finally {
       busy.current = false;
     }
-  }, [c.error, c.offline, finished]);
+  }, [c.error, c.offline, finished, inTower]);
 
   const commit = useCallback((moves: [number, 0 | 1][]) => {
     const v = viewRef.current;
-    if (!v || v.over) return;
+    if (!v || v.over || towerOver) return;
     const fresh = moves.filter(([e]) => known[e] === -1 && !pending.has(e));
     if (!fresh.length) return;
     unlockFogAudio();
@@ -280,7 +315,7 @@ export default function FogSlitherGame() {
     });
     queue.current.push(fresh);
     void flush();
-  }, [known, pending, flush]);
+  }, [known, pending, flush, towerOver]);
 
   const onPencil = useCallback((changes: [number, 0 | 1 | 2][]) => {
     setPencil((p) => {
@@ -295,7 +330,7 @@ export default function FogSlitherGame() {
 
   const onWind = useCallback(async (cell: number) => {
     const v = viewRef.current;
-    if (!v || v.over || v.hints >= v.maxHints) return;
+    if (inTower || !v || v.over || v.hints >= v.maxHints) return;
     setTool('lamp');
     playWind();
     const res = await fogHint(v.id, cell);
@@ -304,14 +339,14 @@ export default function FogSlitherGame() {
     setShown(parseShown(res.view.shown));
     setView(res.view);
     if (res.view.over) finished(res.view);
-  }, [c.error, c.windUsed, finished]);
+  }, [c.error, c.windUsed, finished, inTower]);
 
   const giveUp = async () => {
     const v = viewRef.current;
-    if (!v || v.over) return;
+    if (!v || v.over || towerOver) return;
     if (!confirmGiveUp) { setConfirmGiveUp(true); window.setTimeout(() => setConfirmGiveUp(false), 3000); return; }
     setConfirmGiveUp(false);
-    const res = await fogGiveUp(v.id);
+    const res = await fogGiveUp(v.id, !inTower); // in the tower: the floor ends as a loss
     if ('error' in res) { showToast(c.error); return; }
     setView(res); setShown(parseShown(res.shown)); setKnown(parseKnown(res.known)); setPending(new Map()); queue.current = [];
     finished(res);
@@ -364,21 +399,22 @@ export default function FogSlitherGame() {
   const header = (
     <header className={`relative z-10 flex min-h-14 items-center justify-between gap-2 border-b px-3 py-2 backdrop-blur md:px-6 ${night ? 'border-white/10 bg-[#070c17]/60' : 'border-[#1d2a3a]/10 bg-white/55'}`}>
       <div className="flex min-w-[17px] shrink-[1000] items-center gap-2.5 overflow-hidden">
-        <GameBackLink href="/fog-slither" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:opacity-100`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink>
+        <TowerBackLink><GameBackLink href="/fog-slither" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:opacity-100`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink></TowerBackLink>
         <span className={`h-5 w-px shrink-0 ${night ? 'bg-white/15' : 'bg-black/10'}`} />
         <div className="min-w-0 truncate">
-          <FogWordmark en={en} className="text-[19px]" />
+          <TowerTitle /><FogWordmark en={en} className="text-[19px]" />
           <span className={`ml-2 hidden text-[9px] font-bold tracking-[0.16em] sm:inline ${night ? 'text-[#ffb547]/70' : 'text-[#9a4f05]/70'}`}>{c.subtitle}</span>
         </div>
       </div>
-      <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* 퍼즐의 탑: the actions give way to the floor's clock */}
+      <TowerActions><div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <GameUpdates game="fog_slither" /><BugReport dark={night} />
         <button type="button" aria-label={c.sound} title={c.sound} onClick={() => { const on = !sound; setSound(on); setFogSound(on); if (on) { unlockFogAudio(); playLamp(4); } }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
         <button type="button" aria-label={c.look(night)} title={c.look(night)} onClick={() => setLook(night ? 'dawn' : 'night')}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{night ? <Sunrise size={15} /> : <Moon size={15} />}</button>
         <LanguageSwitcher compact dark={night} />
-      </div>
+      </div></TowerActions>
     </header>
   );
 
@@ -393,7 +429,7 @@ export default function FogSlitherGame() {
     </div>
   );
 
-  const rankingPanel = mode !== 'practice' && (
+  const rankingPanel = mode !== 'practice' && !inTower && (
     <section className={`rounded-[18px] border p-4 backdrop-blur ${panel}`}>
       <div className="flex items-center justify-between">
         <h3 className={`flex items-center gap-1.5 text-[13px] font-black ${ink}`}><Trophy size={15} className="text-[#ffb547]" />{c.ranking}</h3>
@@ -522,7 +558,8 @@ export default function FogSlitherGame() {
     const lamps = Array.from({ length: view.maxLives }, (_, i) => i < view.lives);
     const windLeft = view.maxHints - view.hints;
     const score = elapsed + FOG_MISTAKE_MS * view.mistakes + FOG_HINT_MS * view.hints;
-    const label = view.mode === 'practice' ? `${c.practice} · ${c.levels[view.level]}` : view.kind === 'beat' ? c.beatPlaying(view.holder ?? '') : c.newPlaying;
+    const label = tower ? (en ? `Puzzle Tower · ${tower.floor}F` : `퍼즐의 탑 · ${tower.floor}층`)
+      : view.mode === 'practice' ? `${c.practice} · ${c.levels[view.level]}` : view.kind === 'beat' ? c.beatPlaying(view.holder ?? '') : c.newPlaying;
     body = <div className="mx-auto grid w-full max-w-[1100px] gap-4 lg:grid-cols-[minmax(0,620px)_320px] lg:justify-center">
       <div className="min-w-0">
         {/* status: lamps · mode · clock */}
@@ -534,7 +571,8 @@ export default function FogSlitherGame() {
             <p className={`truncate text-[11px] font-black tracking-[0.06em] ${amber}`}>{label}</p>
             <p className={`text-[10.5px] font-bold ${muted}`}>{c.size(view.n)} · {en ? `${fogLeft} in fog` : `안개 ${fogLeft}칸`}</p>
           </div>
-          <div className={`min-w-[72px] rounded-xl border px-2.5 py-1.5 text-center font-mono text-[15px] font-black tabular-nums ${chip}`}>{fmtClock(elapsed)}</div>
+          {/* a tower run counts down its own limit (limitMs); other runs count up */}
+          <div className={`min-w-[72px] rounded-xl border px-2.5 py-1.5 text-center font-mono text-[15px] font-black tabular-nums ${chip}`}>{fmtClock(inTower && view.limitMs !== null ? Math.max(0, view.limitMs - elapsed) : elapsed)}</div>
         </div>
         {view.kind === 'beat' && view.limitMs !== null && !over && (
           <div className={`mb-2.5 overflow-hidden rounded-full border ${chip}`} aria-label={`${c.target} ${fmtClock(view.limitMs)}`}>
@@ -551,10 +589,11 @@ export default function FogSlitherGame() {
           <div className="relative">
             <FogBoard
               n={view.n} shown={shown} known={known} pending={pending} pencil={pencil} scars={scars} tool={tool} look={look} safeTap={safeTap}
-              readOnly={over} origin={origin} flash={flash} celebrate={cleared} failed={failed} answer={view.answer} motion={motion}
+              readOnly={over || towerOver} origin={origin} flash={flash} celebrate={cleared} failed={failed} answer={inTower ? null : view.answer} motion={motion}
               onCommit={commit} onPencil={onPencil} onWind={onWind} onTap={unlockFogAudio}
             />
-            {over && <ResultCard {...{ view, c, night, share, copied,
+            {/* a tower floor: the tower draws its own result (no again, no other size) */}
+            {over && !inTower && <ResultCard {...{ view, c, night, share, copied,
               again: () => startPractice(view.n as FogSize), pick: toLobby,
               newMap: () => { setMode('challenge'); setPhase('lobby'); void startMap(); }, toBeat: () => { setMode('beat'); setPhase('lobby'); setListTick((k) => k + 1); } }} />}
             {toast && <p className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-full bg-black/75 px-4 py-2 text-center text-[12.5px] font-bold text-white shadow-lg">{toast}</p>}
@@ -563,7 +602,7 @@ export default function FogSlitherGame() {
         </div>
 
         {/* tools */}
-        {!over && <div className="mt-3 flex gap-1.5">
+        {!over && !towerOver && <div className="mt-3 flex gap-1.5">
           <button type="button" onClick={() => setTool('lamp')} className={`${toolBtn(tool === 'lamp')} ${toolOnDawn(tool === 'lamp')}`} aria-pressed={tool === 'lamp'}>
             <span className="flex h-5 items-center"><span className="block h-[3px] w-6 rounded-full bg-current shadow-[0_0_8px_currentColor]" /></span>
             <span className="text-[12px] font-black">{c.lamp}</span><span className="text-[9.5px] font-bold opacity-60">{c.lampHint}</span>
@@ -574,11 +613,11 @@ export default function FogSlitherGame() {
           <button type="button" onClick={() => setTool('pencil')} className={`${toolBtn(tool === 'pencil')} ${toolOnDawn(tool === 'pencil')}`} aria-pressed={tool === 'pencil'}>
             <Pencil size={18} /><span className="text-[12px] font-black">{c.pencil}</span><span className="text-[9.5px] font-bold opacity-60">{c.pencilHint}</span>
           </button>
-          <button type="button" disabled={windLeft <= 0} onClick={() => setTool(tool === 'wind' ? 'lamp' : 'wind')} className={`${toolBtn(tool === 'wind')} ${toolOnDawn(tool === 'wind')} disabled:opacity-35`} aria-pressed={tool === 'wind'}>
+          {!inTower && <button type="button" disabled={windLeft <= 0} onClick={() => setTool(tool === 'wind' ? 'lamp' : 'wind')} className={`${toolBtn(tool === 'wind')} ${toolOnDawn(tool === 'wind')} disabled:opacity-35`} aria-pressed={tool === 'wind'}>
             <Wind size={18} /><span className="text-[12px] font-black">{c.wind} {windLeft}</span><span className="text-[9.5px] font-bold opacity-60">{c.windHint}</span>
-          </button>
+          </button>}
         </div>}
-        {!over && <div className={`mt-2 flex items-center justify-between gap-2 text-[11.5px] font-bold ${muted}`}>
+        {!over && !towerOver && <div className={`mt-2 flex items-center justify-between gap-2 text-[11.5px] font-bold ${muted}`}>
           <button type="button" onClick={() => { const on = !safeTap; setSafeTap(on); try { localStorage.setItem(SAFE_KEY, on ? '1' : '0'); } catch { /* optional */ } }} className="flex items-center gap-1.5">
             <Hand size={13} />{c.safeTap} <span className={safeTap ? 'text-[#ffb547]' : ''}>{safeTap ? c.safeTapOn : c.safeTapOff}</span>
           </button>

@@ -34,6 +34,8 @@ export type TableProps = {
   thinking: boolean;
   oddsOn: boolean;
   onOdds: () => void;
+  /** 퍼즐의 탑: no odds panel at all (it is a help a floor does not have). */
+  noOdds?: boolean;
   /** A sheet is open over the table (rules, 패보기, tutorial): the next round waits. */
   hold?: boolean;
 };
@@ -121,7 +123,7 @@ export function NextBar({ ms, ready, running, onGo, label, now }: { ms: number; 
   );
 }
 
-export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction, say, mood, thinking, oddsOn, onOdds, hold = false }: TableProps) {
+export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction, say, mood, thinking, oddsOn, onOdds, noOdds = false, hold = false }: TableProps) {
   const en = locale === 'en';
   const reduce = useReducedMotion();
   const opp: ChSeat = me === 0 ? 1 : 0;
@@ -140,7 +142,7 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
   // What I may count from: only cards face up on this screen (the deal turns the shared cards over one by one).
   const sharedShown = dealing ? step : s.shared.length;
   const view = useMemo(() => chCountableView(s, me, sharedShown), [s, me, sharedShown]);
-  const scenes = useMemo(() => (oddsOn ? chShownScenes(s, me, sharedShown) : null), [s, me, sharedShown, oddsOn]);
+  const scenes = useMemo(() => (oddsOn && !noOdds ? chShownScenes(s, me, sharedShown) : null), [s, me, sharedShown, oddsOn, noOdds]);
   const sight = useMemo(() => chSight(s, me), [s, me]);
   // Bets and turns (public to me): what the controls work from.
   const ctl = useMemo(() => chView(s, me), [s, me]);
@@ -376,7 +378,7 @@ export default function ChoiceHoldemTable({ s, me, persona, t, locale, onAction,
       </div>
 
       {/* ── odds ── */}
-      {!ended && s.phase !== 'over' && <ChOdds view={view} scenes={scenes} t={t} on={oddsOn} onToggle={onOdds} />}
+      {!ended && s.phase !== 'over' && !noOdds && <ChOdds view={view} scenes={scenes} t={t} on={oddsOn} onToggle={onOdds} />}
 
       {/* ── controls ── */}
       {s.phase !== 'over' && <div data-focus-dock className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0b0e15]/92 px-3 pb-[calc(env(safe-area-inset-bottom)+10px)] pt-2.5 backdrop-blur-md">

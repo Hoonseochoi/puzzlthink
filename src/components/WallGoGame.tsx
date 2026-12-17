@@ -2,7 +2,7 @@
 
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusPlay } from './focus/focusStore';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, BookOpen, Check, Clock3, RotateCcw, ShieldOff, Sparkles } from 'lucide-react';
@@ -51,6 +51,8 @@ import { cinzel, FOG, PANEL, PANEL_TITLE, STEEL_TEXT } from './wallgoTheme';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PlayerStrip from './ui/PlayerStrip';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
+import { TowerActions, TowerBackLink, TowerTitle } from './puzzleTower/TowerHeaderBits';
 
 const DIFFICULTIES: AiDifficulty[] = ['easy', 'normal', 'hard'];
 /** 매우 어려움 is 1:1 only. */
@@ -63,6 +65,10 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const t = useTranslations('WallGo');
   const tc = useTranslations('Common');
   const locale = useLocale();
+  // 퍼즐의 탑 floor: always the 1:1 AI game (the only mode with 매우 어려움) at the floor's level, nothing saved or chosen.
+  const tower = useTowerPlay();
+  const towerLevel: AiDifficulty | null = !tower ? null : (['easy', 'normal', 'hard', 'hell'] as const).find((level) => level === tower.level) ?? 'normal';
+  const towerReported = useRef(false);
   const v2 = variant === 2;
   const MODES = v2 ? MODES2 : MODES1;
   const RECORD_KEY = v2 ? 'puzzlthink_wallgo2_records' : 'puzzlthink_wallgo_records';
@@ -139,7 +145,17 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
   const saveRecord = (result: PlayerId[], resultTerritory: ReturnType<typeof getTerritory>, finalPieces: Piece[], finalWalls: Set<string>) => {
     const record: MatchRecord = { id: Date.now(), won: result.includes(0), score: resultTerritory.scores[0], difficulty, date: new Date().toISOString(), mode: modeId };
-    reportGame(`${GAME}-ai-${record.id}`, GAME, 'ai', !result.includes(0) ? 'loss' : result.length > 1 ? 'draw' : 'win', { players: MODES[modeId].players.length, difficulty, score: resultTerritory.scores[0], replay: wallgoReplay([...frames, { pieces: finalPieces, walls: [...finalWalls] }]) });
+    const outcome = !result.includes(0) ? 'loss' : result.length > 1 ? 'draw' : 'win';
+    reportGame(`${GAME}-ai-${record.id}`, GAME, 'ai', outcome, { players: MODES[modeId].players.length, difficulty, score: resultTerritory.scores[0], replay: wallgoReplay([...frames, { pieces: finalPieces, walls: [...finalWalls] }]) });
+    if (tower) {
+      // The floor's margin is my territory against the AI's (best other seat, should a 3-player game ever be a floor).
+      if (!towerReported.current) {
+        towerReported.current = true;
+        const opp = Math.max(...MODES[modeId].players.filter((p) => p !== 0).map((p) => resultTerritory.scores[p]));
+        tower.report({ result: outcome, me: resultTerritory.scores[0], opp, detail: { level: difficulty, variant, mode: modeId, first: order[0], turns: turnNumber } });
+      }
+      return; // nothing kept on this device for a tower floor
+    }
     setRecords((current) => {
       const next = [record, ...current].slice(0, 30);
       localStorage.setItem(RECORD_KEY, JSON.stringify(next));
@@ -151,9 +167,10 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
     const nextMode = MODES[nextModeId];
     const nextDifficulty: AiDifficulty = wantedDifficulty === 'hell' && nextModeId !== 'two' ? 'hard' : wantedDifficulty;
     cancelHell();
-    const first: PlayerId = nextModeId === 'two' ? (Math.random() < 0.5 ? 0 : 1) : 0;
+    // A tower floor starts with me, unless its challenge is to play second (the AI places and moves first).
+    const first: PlayerId = nextModeId === 'two' ? (tower ? (tower.challenge?.kind === 'second' ? 1 : 0) : Math.random() < 0.5 ? 0 : 1) : 0;
     const nextOrder = placementOrder(nextMode, first);
-    try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
+    if (!tower) try { localStorage.setItem(MODE_KEY, nextModeId); } catch { /* Optional preference. */ }
     setGameNo((n) => n + 1); setReplaying(false);
     setModeId(nextModeId); setOrder(nextOrder);
     setDifficulty(nextDifficulty); setPieces(nextMode.fixedPieces); setWalls(new Set()); setPlacementIndex(0); setPhase('placement');
@@ -164,6 +181,8 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
+      // A tower floor ignores links, saved mode, records and the first-visit tutorial.
+      if (towerLevel) { resetGame(towerLevel, 'two'); return; }
       try { setRecords(JSON.parse(localStorage.getItem(RECORD_KEY) || '[]')); } catch { /* Optional local history. */ }
       // ?mode= from the home screen wins over the last mode played here.
       const params = new URLSearchParams(window.location.search);
@@ -289,7 +308,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   }, [phase, currentPlayer]);
 
   useEffect(() => {
-    if (seconds !== 0 || phase !== 'playing' || currentPlayer !== 0) return;
+    if (seconds !== 0 || phase !== 'playing' || currentPlayer !== 0 || tower?.over) return;
     const timer = window.setTimeout(() => {
       if (turnStep === 'wall' && movedPieceId) {
         const options = getWallOptions(pieces, walls, movedPieceId);
@@ -314,6 +333,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   }, [seconds]);
 
   const handleCellClick = (row: number, col: number) => {
+    if (tower?.over) return; // the floor has ended (time up or reported)
     if (phase === 'placement' && currentPlayer === 0) {
       if (isOccupied(pieces, { row, col })) return;
       const count = pieces.filter((piece) => piece.player === 0).length;
@@ -342,7 +362,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   };
 
   const placeHumanWall = (direction: Direction) => {
-    if (phase !== 'playing' || currentPlayer !== 0 || turnStep !== 'wall' || !movedPieceId) return;
+    if (phase !== 'playing' || currentPlayer !== 0 || turnStep !== 'wall' || !movedPieceId || tower?.over) return;
     const option = getWallOptions(pieces, walls, movedPieceId).find((item) => item.direction === direction);
     if (!option) return;
     const movedPiece = pieces.find((piece) => piece.id === movedPieceId)!;
@@ -360,7 +380,7 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   return <WallGoVariant.Provider value={variant}><MyPieces seat={0}><div className="relative min-h-screen overflow-hidden bg-[#0b0b0e] text-[#e6e9f0]" style={{ ...accentVars('#e0283a'), backgroundImage: FOG }}>
     <Shards />
     {showTutorial && <WallGoTutorial onClose={closeTutorial} variant={variant} />}
-    <header className="relative z-10 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/50 px-4 py-2 backdrop-blur md:px-8"><div className="flex min-w-0 items-center gap-3"><Link href="/" className="flex items-center gap-2 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></Link><span className="h-5 w-px bg-white/15" /><div className="min-w-0"><strong className={`${locale === 'ko' ? 'font-black' : cinzel.className} ${STEEL_TEXT} text-xl tracking-[0.12em]`}>{locale === 'ko' ? tc(GAME) : v2 ? 'WALLGO II' : 'WALLGO'}</strong><span className="ml-2 hidden text-[9px] font-bold tracking-[0.16em] text-[#ff4d5e]/70 sm:inline">{t(modeId === 'two' ? 'roundDuel' : 'roundSolo')}</span></div></div><div className="flex items-center gap-1.5"><button onClick={() => setShowTutorial(true)} className="flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white/80 hover:bg-white/10"><BookOpen size={14} /><span className="hidden sm:inline">{t('howToPlay')}</span></button><GameUpdates game={v2 ? 'wallgo2' : 'wallgo'} /><BugReport /><StoneIconToggle /><LanguageSwitcher compact dark /><button onClick={() => resetGame()} className="flex items-center gap-2 rounded-md bg-[#e0283a] px-3 py-2 text-xs font-bold text-white shadow-[0_0_18px_rgba(224,40,58,.35)] hover:bg-[#f0354a]"><RotateCcw size={14} /><span className="hidden sm:inline">{t('playAgain')}</span></button></div></header>
+    <header className="relative z-10 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/50 px-4 py-2 backdrop-blur md:px-8"><div className="flex min-w-0 items-center gap-3"><TowerBackLink><Link href="/" className="flex items-center gap-2 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></Link></TowerBackLink><span className="h-5 w-px bg-white/15" /><div className="min-w-0"><TowerTitle /><strong className={`${locale === 'ko' ? 'font-black' : cinzel.className} ${STEEL_TEXT} text-xl tracking-[0.12em]`}>{locale === 'ko' ? tc(GAME) : v2 ? 'WALLGO II' : 'WALLGO'}</strong><span className="ml-2 hidden text-[9px] font-bold tracking-[0.16em] text-[#ff4d5e]/70 sm:inline">{t(modeId === 'two' ? 'roundDuel' : 'roundSolo')}</span></div></div><TowerActions><div className="flex items-center gap-1.5"><button onClick={() => setShowTutorial(true)} className="flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-white/80 hover:bg-white/10"><BookOpen size={14} /><span className="hidden sm:inline">{t('howToPlay')}</span></button><GameUpdates game={v2 ? 'wallgo2' : 'wallgo'} /><BugReport /><StoneIconToggle /><LanguageSwitcher compact dark /><button onClick={() => resetGame()} className="flex items-center gap-2 rounded-md bg-[#e0283a] px-3 py-2 text-xs font-bold text-white shadow-[0_0_18px_rgba(224,40,58,.35)] hover:bg-[#f0354a]"><RotateCcw size={14} /><span className="hidden sm:inline">{t('playAgain')}</span></button></div></TowerActions></header>
     <PlayerStrip ai />
 
     <main className="relative z-10 mx-auto grid w-full max-w-[1180px] gap-4 px-3 py-3 sm:gap-6 sm:px-4 sm:py-5 lg:grid-cols-[minmax(0,760px)_320px] lg:px-6 lg:py-8">
@@ -387,15 +407,15 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
 
       <aside className="flex flex-col gap-4">
         <section className={`hidden lg:block ${PANEL}`}><div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className="rounded-md border border-white/10 px-2.5 py-1 text-[10px] font-bold text-white/60">{t(modeId === 'two' ? 'twoPlayers' : 'threePlayers')}</span></div><div className="space-y-2">{mode.players.map((player) => <div key={player} className={`flex items-center gap-3 rounded-[10px] border p-3 ${currentPlayer === player && phase !== 'finished' ? 'border-[#e0283a]/50 bg-white/[0.04] shadow-[inset_0_0_20px_rgba(224,40,58,.08)]' : 'border-transparent'}`}><WallGoCharacter player={player} className="h-10 shrink-0" /><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><p className="text-sm font-extrabold">{playerNames[player]}</p>{player !== 0 && <span className="text-[9px] font-black text-white/30">AI</span>}</div><p className="text-[11px] text-white/45">{t('areaPieces', { area: territory.scores[player], pieces: pieces.filter((piece) => piece.player === player).length, total: piecesPerPlayer })}</p></div>{mode.wallBreak && <div className="text-right"><p className="text-[9px] font-bold text-white/35">{t('break')}</p><p className={`text-xs font-black ${breakAvailable[player] ? 'text-[#ff4d5e]' : 'text-white/25'}`}>{t(breakAvailable[player] ? 'ready' : 'used')}</p></div>}</div>)}</div></section>
-        <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('mode')}</h2><div className="mt-3 grid grid-cols-2 gap-2">{(['three', 'two'] as ModeId[]).map((id) => <button key={id} onClick={() => resetGame(difficulty, id)} className={`rounded-md p-2.5 text-left transition ${modeId === id ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}><span className="block text-xs font-extrabold">{t(id === 'two' ? 'modeTwo' : 'modeThree')}</span><span className="mt-0.5 block text-[10px] opacity-70">{tv(id === 'two' ? 'modeTwoDesc' : 'modeThreeDesc')}</span></button>)}</div></section>
-        <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('difficulty')}</h2><div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => resetGame(level)} className={`rounded-md p-2.5 text-xs font-extrabold transition ${difficulty === level ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}>{t(`difficulty${level[0].toUpperCase()}${level.slice(1)}`)}</button>)}{modeId === 'two' && <button onClick={() => resetGame('hell')} aria-pressed={difficulty === 'hell'} className={`col-span-3 flex items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left transition ${difficulty === 'hell' ? HELL_BUTTON : HELL_BUTTON_IDLE}`}><span className="text-xs font-black tracking-[0.06em] [text-shadow:0_0_10px_rgba(255,30,60,.7)]">{t('difficultyHell')}</span><span className="text-[10px] font-bold opacity-70">{t('difficultyHellHint')}</span></button>}</div></section>
+        {!tower && <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('mode')}</h2><div className="mt-3 grid grid-cols-2 gap-2">{(['three', 'two'] as ModeId[]).map((id) => <button key={id} onClick={() => resetGame(difficulty, id)} className={`rounded-md p-2.5 text-left transition ${modeId === id ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}><span className="block text-xs font-extrabold">{t(id === 'two' ? 'modeTwo' : 'modeThree')}</span><span className="mt-0.5 block text-[10px] opacity-70">{tv(id === 'two' ? 'modeTwoDesc' : 'modeThreeDesc')}</span></button>)}</div></section>}
+        {!tower && <section className={PANEL} data-focus-hide={begun ? '' : undefined}><h2 className={PANEL_TITLE}>{t('difficulty')}</h2><div className="mt-3 grid grid-cols-3 gap-2">{DIFFICULTIES.map((level) => <button key={level} onClick={() => resetGame(level)} className={`rounded-md p-2.5 text-xs font-extrabold transition ${difficulty === level ? 'bg-[#e0283a] text-white shadow-[0_0_14px_rgba(224,40,58,.4)]' : 'border border-white/10 bg-white/[0.03] text-white/50 hover:text-white'}`}>{t(`difficulty${level[0].toUpperCase()}${level.slice(1)}`)}</button>)}{modeId === 'two' && <button onClick={() => resetGame('hell')} aria-pressed={difficulty === 'hell'} className={`col-span-3 flex items-center justify-between gap-2 rounded-md px-3 py-2.5 text-left transition ${difficulty === 'hell' ? HELL_BUTTON : HELL_BUTTON_IDLE}`}><span className="text-xs font-black tracking-[0.06em] [text-shadow:0_0_10px_rgba(255,30,60,.7)]">{t('difficultyHell')}</span><span className="text-[10px] font-bold opacity-70">{t('difficultyHellHint')}</span></button>}</div></section>}
         <section data-focus-hide className="rounded-[14px] border border-[#e0283a]/30 bg-black/60 p-5"><div className="mb-4 flex items-center gap-2"><Sparkles size={15} className="text-[#ff4d5e]" /><h2 className={PANEL_TITLE}>{t('howToPlay')}</h2></div><ol className="space-y-3 text-xs leading-relaxed text-white/65">{(modeId === 'two' ? ['duelRule1', 'rule1', 'rule2', 'duelRule3'] : ['rule1', 'rule2', 'rule3']).map((key, index) => <li key={key} className="flex gap-3"><span className="font-mono text-[#ff4d5e]">0{index + 1}</span><span>{tv(key)}</span></li>)}</ol></section>
-        <section data-focus-hide className={`grid grid-cols-3 gap-2 ${PANEL}`}><h2 className={`col-span-3 ${PANEL_TITLE}`}>{t('record')}</h2>{games ? <><div><p className="text-[10px] text-white/35">{t('recordGames')}</p><p className="text-xl font-black">{games}</p></div><div><p className="text-[10px] text-white/35">{t('recordWins')}</p><p className="text-xl font-black text-[#ff4d5e]">{wins}</p></div><div><p className="text-[10px] text-white/35">{t('recordRate')}</p><p className="text-xl font-black">{Math.round(wins / games * 100)}%</p></div></> : <p className="col-span-3 text-xs text-white/40">{t('recordEmpty')}</p>}</section>
+        {!tower && <section data-focus-hide className={`grid grid-cols-3 gap-2 ${PANEL}`}><h2 className={`col-span-3 ${PANEL_TITLE}`}>{t('record')}</h2>{games ? <><div><p className="text-[10px] text-white/35">{t('recordGames')}</p><p className="text-xl font-black">{games}</p></div><div><p className="text-[10px] text-white/35">{t('recordWins')}</p><p className="text-xl font-black text-[#ff4d5e]">{wins}</p></div><div><p className="text-[10px] text-white/35">{t('recordRate')}</p><p className="text-xl font-black">{Math.round(wins / games * 100)}%</p></div></> : <p className="col-span-3 text-xs text-white/40">{t('recordEmpty')}</p>}</section>}
         <section className={`min-h-[142px] ${PANEL}`}><h2 className={`mb-3 ${PANEL_TITLE}`}>{t('matchLog')}</h2><div className="space-y-2">{history.slice(0,4).map((item,index) => <div key={`${item}-${index}`} className="flex gap-2 text-[11px] leading-relaxed text-white/55">{index === 0 ? <span className="mt-1 h-1.5 w-1.5 shrink-0 rotate-45 bg-[#e0283a]" /> : <Check size={11} className="mt-0.5 shrink-0 text-white/25" />}<span>{item}</span></div>)}</div></section>
       </aside>
     </main>
 
-    {phase === 'finished' && winner !== null && !replaying && <EndRevealGate endKey={`${gameNo}`} text={winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}><div className={MODAL_BACKDROP}><div className="w-full max-w-sm rounded-[16px] border border-white/10 bg-[#121217] p-7 text-center shadow-[0_0_80px_rgba(224,40,58,.25)]"><div className="flex justify-center gap-2">{(winners.length ? winners : [winner]).map((p) => <WallGoCharacter key={p} player={p} className="h-20" />)}</div><p className={`${cinzel.className} mt-5 text-xs font-bold tracking-[0.3em] text-[#ff4d5e]`}>{t('gameOver')}</p><h2 className={`mt-1 text-3xl font-black tracking-tight ${STEEL_TEXT}`}>{winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}</h2><p className="mt-2 text-sm text-white/50">{t('finalScore', { score: territory.scores[winner], largest: territory.largest[winner] })}</p>{v2 && winners.length === 1 && mode.players.filter((p) => p !== winner && territory.scores[p] === territory.scores[winner]).length > 0 && <p className="mt-1 text-[11px] font-bold text-[#ff4d5e]">{t('v2TieBreak')}</p>}<ResultActions replay={frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} />} won={winners.length ? winners.includes(0) : winner === 0} onAgain={() => resetGame()} gamePath={PATH} primaryClass="rounded-md bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.45)] hover:bg-[#f0354a]" /></div></div></EndRevealGate>}
+    {phase === 'finished' && winner !== null && !replaying && <EndRevealGate endKey={`${gameNo}`} text={winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}><div className={MODAL_BACKDROP}><div className="w-full max-w-sm rounded-[16px] border border-white/10 bg-[#121217] p-7 text-center shadow-[0_0_80px_rgba(224,40,58,.25)]"><div className="flex justify-center gap-2">{(winners.length ? winners : [winner]).map((p) => <WallGoCharacter key={p} player={p} className="h-20" />)}</div><p className={`${cinzel.className} mt-5 text-xs font-bold tracking-[0.3em] text-[#ff4d5e]`}>{t('gameOver')}</p><h2 className={`mt-1 text-3xl font-black tracking-tight ${STEEL_TEXT}`}>{winners.length > 1 ? t('coWin', { players: winners.map((p) => playerNames[p]).join(' · ') }) : winner === 0 ? t('youWin') : t('playerWins', { player: playerNames[winner] })}</h2><p className="mt-2 text-sm text-white/50">{t('finalScore', { score: territory.scores[winner], largest: territory.largest[winner] })}</p>{v2 && winners.length === 1 && mode.players.filter((p) => p !== winner && territory.scores[p] === territory.scores[winner]).length > 0 && <p className="mt-1 text-[11px] font-bold text-[#ff4d5e]">{t('v2TieBreak')}</p>}<ResultActions replay={frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} />} won={winners.length ? winners.includes(0) : winner === 0} onAgain={tower ? undefined : () => resetGame()} gamePath={PATH} primaryClass="rounded-md bg-[#e0283a] text-white shadow-[0_0_20px_rgba(224,40,58,.45)] hover:bg-[#f0354a]" /></div></div></EndRevealGate>}
   </div></MyPieces></WallGoVariant.Provider>;
 }
 

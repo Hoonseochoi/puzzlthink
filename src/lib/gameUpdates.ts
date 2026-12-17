@@ -25,6 +25,16 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  puzzle_tower: {
+    name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
+    items: [
+      {
+        date: '12/17', icon: Trophy,
+        ko: { title: '새 오리지널 모드 퍼즐의 탑이 열렸어요', desc: '슬리더링크·히든 워드·벽바둑 II·안개 슬리더 등 30가지 게임으로 쌓은 100층 탑이에요. 한 층에 한 판, 힌트·되돌리기·이어하기 없이 시간 안에 이기거나 풀면 다음 층이 열리고, 높이 오른 순으로 랭킹에 올라요. 10층마다 탑 아이콘, 5층마다 프로필 테두리를 받아요.' },
+        en: { title: 'New original mode: Puzzle Tower', desc: 'A 100-floor tower built from 30 games, from Slitherlink and Hidden Word to Wallgo II and Fog Slither. One game per floor with no hints, undo-to-solution or resuming: win or solve it in time to open the next floor, and climb the ranking. A tower icon every 10 floors and a profile border every 5.' },
+      },
+    ],
+  },
   fog_slither: {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [

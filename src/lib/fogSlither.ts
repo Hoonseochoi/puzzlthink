@@ -62,6 +62,8 @@ function browserKey() {
 export const savedPracticeRun = () => read(RUN_KEY);
 export const forgetPracticeRun = () => write(RUN_KEY, null);
 const keepPractice = (v: FogView) => { if (v.mode === 'practice') write(RUN_KEY, v.over ? null : v.id); };
+// `keep` false: a run that is not this browser's practice (a 퍼즐의 탑 floor's run is a practice run the server started)
+// is never offered to carry on from the practice picker.
 
 const done = <T,>(res: Rpc<T>): T | { error: string } => (res.error || !res.data ? { error: res.error ?? 'network' } : res.data);
 
@@ -75,17 +77,17 @@ export async function fogPracticeStart(n: FogSize) {
   return res;
 }
 export async function fogView(run: string) { return done(await rpc<FogView>('fog_view', { p_run: run, p_key: browserKey() })); }
-export async function fogMove(run: string, moves: [number, 0 | 1][]) {
+export async function fogMove(run: string, moves: [number, 0 | 1][], keep = true) {
   const res = done(await rpc<FogMoveReply>('fog_move', { p_run: run, p_moves: moves, p_key: browserKey() }));
-  if (!('error' in res)) keepPractice(res.view);
+  if (!('error' in res) && keep) keepPractice(res.view);
   return res;
 }
 export async function fogHint(run: string, cell: number) {
   return done(await rpc<{ reveal: FogReveal[]; view: FogView }>('fog_hint', { p_run: run, p_cell: cell, p_key: browserKey() }));
 }
-export async function fogGiveUp(run: string) {
+export async function fogGiveUp(run: string, keep = true) {
   const res = done(await rpc<FogView>('fog_giveup', { p_run: run, p_key: browserKey() }));
-  if (!('error' in res)) keepPractice(res);
+  if (!('error' in res) && keep) keepPractice(res);
   return res;
 }
 /**

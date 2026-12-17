@@ -15,6 +15,8 @@ import { ChIconStone } from './choiceHoldem/ChIcons';
 import { DevStone } from './DevIcons';
 import { FriendWinStone, HardClearStone, HellClearStone, OpenWinStone, PlayTimeStone } from './BadgeIcons';
 import { COVER_INNER, CoverRing, useSupporter } from './SupporterCover';
+import { TowerIconStone } from './puzzleTower/TowerIcons';
+import { TOWER_INNER, TowerBorderRing, useTowerBorder } from './puzzleTower/TowerBorder';
 
 /**
  * Ranking profile pictures: our PUZZLTHINK stones (a glossy disc with the two eyes) instead of Google photos or
@@ -214,17 +216,28 @@ export function usePieceRank(name: string, known?: number | null) {
 type StoneProps = { name: string; size: number; pieceRank?: number | null; champion?: Champion | null; stone?: string | null; icon?: string };
 
 /**
- * The stone, inside the 후원자 커버 when its player has one (SupporterCover). `cover` forces it on or off (a preview);
- * an `icon`/`champion` preview never looks it up.
+ * The stone, inside the 후원자 커버 when its player has one (SupporterCover), else inside their 퍼즐의 탑 border
+ * (TowerBorder) when they have one; the cover wins. `cover` forces the cover on or off and `border` forces a tower
+ * border tier (0 = none) — a preview; an `icon`/`champion` preview never looks either up.
  */
-export function Stone({ cover, ...props }: StoneProps & { cover?: boolean }) {
+export function Stone({ cover, border, ...props }: StoneProps & { cover?: boolean; border?: number }) {
   const preview = props.icon !== undefined || !!props.champion;
   const found = useSupporter(props.name, cover !== undefined || preview);
-  if (!(cover ?? found)) return <StoneFace {...props} />;
+  const towerTier = useTowerBorder(props.name, border !== undefined || preview);
+  if (cover ?? found) {
+    return (
+      <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: props.size, height: props.size }}>
+        <StoneFace {...props} size={Math.round(props.size * COVER_INNER)} />
+        <CoverRing size={props.size} />
+      </span>
+    );
+  }
+  const tier = border ?? towerTier;
+  if (tier <= 0) return <StoneFace {...props} />;
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: props.size, height: props.size }}>
-      <StoneFace {...props} size={Math.round(props.size * COVER_INNER)} />
-      <CoverRing size={props.size} />
+      <StoneFace {...props} size={Math.round(props.size * TOWER_INNER)} />
+      <TowerBorderRing size={props.size} tier={tier} />
     </span>
   );
 }
@@ -251,6 +264,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'region') return <RegionStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'gsb') return <GsbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'choice') return <ChIconStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'ptower') return <TowerIconStone id={id} name={name} size={size} floor={ref.floor} />;
   if (ref?.kind === 'dev') return <DevStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'tester') return <TesterStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'play') return <PlayTimeStone id={id} name={name} size={size} hours={ref.hours} />;

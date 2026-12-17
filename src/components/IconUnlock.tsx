@@ -48,6 +48,7 @@ function weight(ref: IconRef | null): number {
     case 'region': return REGION_WEIGHT[ref.tier];
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
+    case 'ptower': return ref.floor === 100 ? 870 : 320 + ref.floor * 5; // 퍼즐의 탑: 10F 370 … 90F 770, the summit with the #1 crowns
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
     case 'hellClear': return 400;
@@ -174,6 +175,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'region' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`regionLine_${regionKey(heroRef.tier)}`)}</p>}
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'ptower' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`ptowerLine_${heroRef.floor}`)}</p>}
         {equipped === hero && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80" style={{ animationDelay: '.6s' }}><Check size={12} strokeWidth={3} />{t('popupEquipped')}</p>}
 
         {rest.length > 0 && (

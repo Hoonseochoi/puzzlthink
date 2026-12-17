@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, RotateCcw, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -20,6 +20,7 @@ import { HsAvatar } from './HitStayParts';
 import HitStayResult, { hsMyPlace, useHitStayReport } from './HitStayResult';
 import HitStayTable from './HitStayTable';
 import DockGameAd from '@/components/DockGameAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 /** HIT, STAY against four AI players, all in this browser. */
 export default function HitStayGame() {
@@ -27,6 +28,10 @@ export default function HitStayGame() {
   const t = hsCopy(locale);
   const create = useCallback(() => createHitStayRoom({ id: 'me', name: t.you, at: 0 }, { solo: true }), [t.you]);
   const { state, dispatch, reset } = useLocalRoom(HIT_STAY_ROOM, create);
+  // 퍼즐의 탑: the solo table is the floor as it is (no AI levels); once the floor is over my seat takes no more actions.
+  const tower = useTowerPlay();
+  const towerOver = !!tower?.over;
+  const onAction = useCallback((action: Parameters<typeof dispatch>[0]) => { if (!towerOver) dispatch(action); }, [dispatch, towerOver]);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [closedKey, setClosedKey] = useState<string | null>(null);
   const finished = state?.phase === 'finished';
@@ -34,6 +39,15 @@ export default function HitStayGame() {
   const done = !!state && (finished || hsMyPlace(state, 0) !== null);
   const resultKey = state ? `${state.game.gid}-${finished}` : '';
   useHitStayReport(state, 0, 'ai');
+  // 퍼즐의 탑: reported once my place is settled (at the end, or when I am knocked out); only 1st clears.
+  const myPlace = hsMyPlace(state, 0);
+  const towerReported = useRef(false);
+  useEffect(() => {
+    if (!tower || towerReported.current || tower.over || !state || myPlace === null) return;
+    towerReported.current = true;
+    const chips = state.game.chips;
+    tower.report({ result: myPlace === 1 ? 'win' : 'loss', place: myPlace, me: chips[0], opp: Math.max(...chips.slice(1)), detail: { rounds: state.game.round, chips: chips[0] } });
+  }, [tower, state, myPlace]);
   // The site lounge button would sit over the hand and the action dock: hidden while the table is open.
   useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
@@ -46,15 +60,16 @@ export default function HitStayGame() {
         <button type="button" onClick={() => { setClosedKey(null); reset(); }} className={BTN_ACCENT} aria-label={t.again}><RotateCcw size={14} /><span className="hidden sm:inline">{t.again}</span></button>
       </GameHeader>
       <main className="relative z-10 px-3 py-3 sm:px-5 sm:py-5">
-        {state && <HitStayTable room={state} mySeat={0} onAction={dispatch} t={t} locale={locale} />}
+        {state && <HitStayTable room={state} mySeat={0} onAction={onAction} t={t} locale={locale} />}
         {done && closedKey === resultKey && (
-          <div className="mx-auto mt-2 grid max-w-[760px] grid-cols-2 gap-2">
+          <div className={`mx-auto mt-2 grid max-w-[760px] gap-2 ${tower ? 'grid-cols-1' : 'grid-cols-2'}`}>
             <button type="button" onClick={() => setClosedKey(null)} className={`${BTN} py-3`}><Trophy size={14} />{t.showResult}</button>
-            <button type="button" onClick={() => { setClosedKey(null); reset(); }} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>
+            {/* A tower floor is played once: no again. */}
+            {!tower && <button type="button" onClick={() => { setClosedKey(null); reset(); }} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t.again}</button>}
           </div>
         )}
       </main>
-      {done && closedKey !== resultKey && <HitStayResult room={state} mySeat={0} t={t} locale={locale} onAgain={() => { setClosedKey(null); reset(); }} onClose={() => setClosedKey(resultKey)} />}
+      {done && closedKey !== resultKey && <HitStayResult room={state} mySeat={0} t={t} locale={locale} onAgain={tower ? undefined : () => { setClosedKey(null); reset(); }} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <HitStayRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
     <DockGameAd />

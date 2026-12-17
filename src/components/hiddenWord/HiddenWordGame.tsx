@@ -22,6 +22,7 @@ import { BTN, BTN_ACCENT, INPUT, MODAL, MODAL_BACKDROP, MODAL_CLOSE, PANEL_TITLE
 import { HW_GOLD, HWP_GOLD, type HwCopy, hwCopy, hwRootStyle } from './copy';
 import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTrack, TimerRing, WordCard } from './HiddenWordParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import AdSlot from '@/components/AdSlot';
 import PlayAreaAd from '@/components/PlayAreaAd';
 
@@ -48,8 +49,15 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
   const t = hwCopy(locale, level);
   const plus = level === 'plus';
   const { user, ready, signIn } = useAuth();
+  // 퍼즐의 탑: the server started this floor's match (tower.ref) with hw_start; the page plays that one and nothing else
+  // (no new match, no resume of the saved one, nothing written for later).
+  const tower = useTowerPlay();
+  const inTower = !!tower;
+  const towerRef = tower?.ref ?? null;
+  const towerOver = !!tower?.over;
   // 확장판 is for members: a signed-out visitor sees the sign-in panel and no match is started (hw_start refuses too).
-  const locked = plus && ready && !user;
+  // The tower is for members already, so it has no gate of its own.
+  const locked = plus && ready && !user && !inTower;
   const [view, setView] = useState<HwView | null>(null);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,24 +76,40 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
   const accept = useCallback((next: HwView) => {
     setClock({ offset: next.now - Date.now(), now: Date.now() });
     setView(next);
+    if (inTower) return; // a tower match is never resumed on the game's own page
     try { localStorage.setItem(GAME_KEY[level], next.id); } catch { /* private mode: no resume */ }
-  }, [level]);
+  }, [level, inTower]);
 
   const begin = useCallback(async (fresh: boolean) => {
     if (loading.current) return;
     loading.current = true; setFailed(false); setError(null);
-    let saved: string | null = null;
-    try { saved = fresh ? null : localStorage.getItem(GAME_KEY[level]); } catch { /* no storage */ }
-    let next = saved ? await hwState(saved) : null;
-    // a finished match, or one of the other game (a 확장 match started on this page before the 확장판 had its own), starts over
-    if (!next || next.phase === 'over' || (next.level ?? 'basic') !== level) next = await hwStart(level);
+    let next: HwView | null;
+    if (inTower) {
+      // the floor's own match, whatever its phase (a finished one shows its result and is reported)
+      next = towerRef ? await hwState(towerRef) : null;
+    } else {
+      let saved: string | null = null;
+      try { saved = fresh ? null : localStorage.getItem(GAME_KEY[level]); } catch { /* no storage */ }
+      next = saved ? await hwState(saved) : null;
+      // a finished match, or one of the other game (a 확장 match started on this page before the 확장판 had its own), starts over
+      if (!next || next.phase === 'over' || (next.level ?? 'basic') !== level) next = await hwStart(level);
+    }
     loading.current = false;
     if (next && !next.error) accept(next); else setFailed(true);
-  }, [accept, level]);
-  useEffect(() => { if (plus && (!ready || !user)) return; void begin(false); }, [begin, plus, ready, user]);
+  }, [accept, level, inTower, towerRef]);
+  // A tower match is the member's (hw_state checks the user), so it waits for the session.
+  useEffect(() => { if (inTower ? !ready : plus && (!ready || !user)) return; void begin(false); }, [begin, plus, ready, user, inTower]); // eslint-disable-line react-hooks/set-state-in-effect
+
+  // 퍼즐의 탑: the final points (me vs MORA) go to the tower once, when the match is over.
+  const reported = useRef(false);
+  useEffect(() => {
+    if (!tower || reported.current || !view || view.phase !== 'over' || view.id !== tower.ref) return;
+    reported.current = true;
+    tower.report({ result: view.me > view.ai ? 'win' : view.me < view.ai ? 'loss' : 'draw', me: view.me, opp: view.ai, detail: { level: view.level ?? level } });
+  }, [tower, view, level]);
 
   const act = useCallback(async (action: HwAction) => {
-    if (!view || busy) return false;
+    if (!view || busy || towerOver) return false; // a finished tower floor takes no more input
     setBusy(true);
     const next = await hwAct(view.id, action);
     setBusy(false);
@@ -94,7 +118,7 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
     setError(next.error ?? null);
     if (next.id) accept(next);
     return !next.error;
-  }, [view, busy, begin, accept]);
+  }, [view, busy, towerOver, begin, accept]);
 
   // The board catches up with the server one entry at a time: my own words at once, MORA's with a beat.
   const turnKey = view ? `${view.id}:${view.round}:${view.turnNo}` : '';
@@ -157,12 +181,12 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
             <Hud view={view} me={me} ai={ai} t={t} thinking={revealing} />
             {!user && view.phase !== 'over' && <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] text-white/40"><Sparkles size={11} />{t.loginToRecord}</p>}
             <div className="mt-3">
-              {view.phase === 'envelope' && <EnvelopeStage key={view.id} t={t} busy={busy} plus={plus} onPick={(i) => void act({ t: 'envelope', i })} />}
+              {view.phase === 'envelope' && <EnvelopeStage key={view.id} t={t} busy={busy} plus={plus} inTower={inTower} onPick={(i) => void act({ t: 'envelope', i })} />}
               {view.phase === 'pick' && <PickStage view={view} t={t} busy={busy} plus={plus} onPick={(word) => void act({ t: 'pick', word })} />}
               {view.t && (view.phase === 'hint' || view.phase === 'guess' || view.phase === 'turnEnd') && (
                 <TurnStage key={turnKey} view={view} turn={view.t} visible={visible} pending={revealing ? timeline[n] : null} seconds={seconds} busy={busy} error={error} t={t} act={act} clearError={() => setError(null)} />
               )}
-              {view.phase === 'over' && <OverStage view={view} level={level} t={t} signedIn={!!user} onAgain={() => void begin(true)} onRank={() => setRankOpen(true)} />}
+              {view.phase === 'over' && <OverStage view={view} level={level} t={t} signedIn={!!user} inTower={inTower} onAgain={() => void begin(true)} onRank={() => setRankOpen(true)} />}
             </div>
             <PlayAreaAd />
           </>
@@ -196,7 +220,7 @@ function Hud({ view, me, ai, t, thinking }: { view: HwView; me: number; ai: numb
   );
 }
 
-function EnvelopeStage({ t, busy, plus, onPick }: { t: HwCopy; busy: boolean; plus: boolean; onPick: (i: number) => void }) {
+function EnvelopeStage({ t, busy, plus, inTower, onPick }: { t: HwCopy; busy: boolean; plus: boolean; inTower: boolean; onPick: (i: number) => void }) {
   const [picked, setPicked] = useState<number | null>(null);
   return (
     <section className={`${STAGE} !p-5 sm:!p-7`}>
@@ -208,7 +232,8 @@ function EnvelopeStage({ t, busy, plus, onPick }: { t: HwCopy; busy: boolean; pl
             onPick={() => { setPicked(i); window.setTimeout(() => onPick(i), 520); }} />
         ))}
       </div>
-      <p className="mt-6 text-center"><Link href={t.otherGameHref} className="inline-flex items-center gap-1 text-[12px] font-black text-white/45 underline-offset-4 transition hover:text-(--accent) hover:underline">{t.otherGame}<ArrowRight size={13} /></Link></p>
+      {/* a tower floor ends when the page is left, so no way out to the other edition there */}
+      {!inTower && <p className="mt-6 text-center"><Link href={t.otherGameHref} className="inline-flex items-center gap-1 text-[12px] font-black text-white/45 underline-offset-4 transition hover:text-(--accent) hover:underline">{t.otherGame}<ArrowRight size={13} /></Link></p>}
     </section>
   );
 }
@@ -400,10 +425,11 @@ function TurnEnd({ view, turn, t, busy, onNext }: { view: HwView; turn: HwTurn; 
   );
 }
 
-function OverStage({ view, level, t, signedIn, onAgain, onRank }: { view: HwView; level: HwLevel; t: HwCopy; signedIn: boolean; onAgain: () => void; onRank: () => void }) {
+function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { view: HwView; level: HwLevel; t: HwCopy; signedIn: boolean; inTower: boolean; onAgain: () => void; onRank: () => void }) {
   const result = view.me > view.ai ? t.overWin : view.me < view.ai ? t.overLoss : t.overDraw;
   const [rows, setRows] = useState<HwRankRow[] | null>(null);
-  useEffect(() => { hwRanking(5, level).then(setRows); }, [level]);
+  // A tower floor shows the score and the turns only: no ranking, no again (the tower draws its own result on top).
+  useEffect(() => { if (!inTower) hwRanking(5, level).then(setRows); }, [level, inTower]);
   const mine = rows?.find((row) => row.is_me);
   return (
     <section className={`${STAGE} !p-5 text-center sm:!p-7`}>
@@ -414,8 +440,8 @@ function OverStage({ view, level, t, signedIn, onAgain, onRank }: { view: HwView
         <span className="pb-4 font-mono text-2xl font-black text-white/20">:</span>
         <div><p className="text-[11px] font-black text-white/45">{t.ai}</p><p className="font-mono text-6xl font-black tabular-nums text-white/75 sm:text-7xl">{view.ai}</p></div>
       </div>
-      <p className="mt-3 text-[12px] text-white/50">{view.recorded ? t.recorded : t.loginToRecord}{view.recorded && mine && <b className="ml-1.5 text-(--accent)">{mine.rank ? `#${mine.rank} · ` : ''}{t.rankScore(mine.score)} ({t.rankBreak(mine.avg, mine.bonus)}){!mine.rank && ` · ${t.rankNeed(mine.games, HW_RANK_MIN)}`}</b>}</p>
-      {!signedIn && <div className="mt-3 flex justify-center"><AuthButton source="other" /></div>}
+      {!inTower && <p className="mt-3 text-[12px] text-white/50">{view.recorded ? t.recorded : t.loginToRecord}{view.recorded && mine && <b className="ml-1.5 text-(--accent)">{mine.rank ? `#${mine.rank} · ` : ''}{t.rankScore(mine.score)} ({t.rankBreak(mine.avg, mine.bonus)}){!mine.rank && ` · ${t.rankNeed(mine.games, HW_RANK_MIN)}`}</b>}</p>}
+      {!signedIn && !inTower && <div className="mt-3 flex justify-center"><AuthButton source="other" /></div>}
 
       <p className={`${PANEL_TITLE} mt-6 text-left`}>{t.history}</p>
       <ul className="mt-2 space-y-1.5 text-left">
@@ -434,12 +460,14 @@ function OverStage({ view, level, t, signedIn, onAgain, onRank }: { view: HwView
         })}
       </ul>
       {/* website members: 히든 워드 오픈 대전 is in the Play app only (the tester invitation) */}
-      <AppOnlyOpenCard compact className="mt-5" />
-      <div className="mt-5 grid grid-cols-3 gap-2">
-        <HomeButton block className="!rounded-md !text-sm" />
-        <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
-        <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
-      </div>
+      {!inTower && <>
+        <AppOnlyOpenCard compact className="mt-5" />
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          <HomeButton block className="!rounded-md !text-sm" />
+          <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
+          <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
+        </div>
+      </>}
       <AdSlot placement="puzzle" tone="dark" compact className="mt-5 border-t border-white/10 pt-4" />
     </section>
   );

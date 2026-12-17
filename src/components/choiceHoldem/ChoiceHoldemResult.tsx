@@ -47,7 +47,8 @@ function statsOf(s: ChState, me: ChSeat) {
 }
 
 export default function ChoiceHoldemResult({ match, me, t, locale, onAgain, onOther, onHands, onClose }: {
-  match: Match; me: ChSeat; t: ChCopy; locale: string; onAgain: () => void; onOther: () => void; onHands: () => void; onClose: () => void;
+  /** onAgain / onOther are left out on a 퍼즐의 탑 floor (played once). */
+  match: Match; me: ChSeat; t: ChCopy; locale: string; onAgain?: () => void; onOther?: () => void; onHands: () => void; onClose: () => void;
 }) {
   const en = locale === 'en';
   const s = match.s;
@@ -93,9 +94,9 @@ export default function ChoiceHoldemResult({ match, me, t, locale, onAgain, onOt
         </div>
 
         <ResultActions replay={
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className={`mt-4 grid gap-2 ${onOther ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <button type="button" onClick={onHands} className="flex items-center justify-center gap-2 rounded-md border border-white/15 bg-white/5 py-3 text-sm font-extrabold text-white/80 hover:bg-white/10"><History size={15} />{t.hands}</button>
-            <button type="button" onClick={onOther} className="flex items-center justify-center gap-2 rounded-md border border-(--accent)/40 bg-(--accent)/10 py-3 text-sm font-extrabold text-(--accent) hover:bg-(--accent)/20"><Users size={15} />{t.otherOpponent}</button>
+            {onOther && <button type="button" onClick={onOther} className="flex items-center justify-center gap-2 rounded-md border border-(--accent)/40 bg-(--accent)/10 py-3 text-sm font-extrabold text-(--accent) hover:bg-(--accent)/20"><Users size={15} />{t.otherOpponent}</button>}
           </div>
         } won={won} onAgain={onAgain} gamePath="/choice-holdem" primaryClass={RESULT_PRIMARY} />
       </motion.div>

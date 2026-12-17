@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Boxes, Check, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Castle, Check, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
 import type { GameId } from '@/lib/stats';
@@ -27,6 +27,7 @@ import { MANSION_BADGES, MANSION_CASE, MANSION_GRADES, MANSION_RANKS, mansionNam
 import { REGION_TIERS, regionKey, regionNameKey } from './SlitherRegionIcons';
 import { GSB_TIERS, gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { CH_TIERS, chNameKey } from './choiceHoldem/ChIcons';
+import { TOWER_ICON_FLOORS, towerIconNameKey } from './puzzleTower/TowerIcons';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -390,6 +391,32 @@ export default function IconCollection() {
                   <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#b8fbe9]">{name}</span>
                   <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`chDesc_${tier}`)}</span>
                   {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#b8fbe9]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* 퍼즐의 탑: one icon per ten floors cleared, plain at 10F to brilliant at 100F (puzzleTower/TowerIcons) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#ffc93c]/35 bg-[radial-gradient(ellipse_at_50%_0%,#2b2350,#0c0b1f_72%)] p-5 text-[#fff6dc] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ffc93c]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><Castle size={18} className="text-[#ffc93c]" />{t('ptowerTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffe9a8]">{t('ptowerRule')}</p>
+          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+            {TOWER_ICON_FLOORS.map((floor) => {
+              const icon = `tw-${floor}`;
+              const mine = owned.has(icon);
+              const name = ti(towerIconNameKey(floor));
+              const open = () => setDetail({ key: icon, icon, name, href: '/puzzle-tower', dark: true });
+              const who = holderLine(icon);
+              return (
+                <li key={floor} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#ffc93c]/70 bg-[#ffc93c]/12' : 'border-white/10 bg-white/[0.04]'}`}>
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffc93c] text-[#2a1d05]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <span className={user && !mine ? 'opacity-45 grayscale-[.5]' : undefined}><Stone name={name} size={floor === 100 ? 84 : 76} icon={icon} /></span>
+                  <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffe9a8]">{name}</span>
+                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t('ptowerDesc', { n: floor })}</span>
+                  {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffe9a8]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
                 </li>
               );
             })}

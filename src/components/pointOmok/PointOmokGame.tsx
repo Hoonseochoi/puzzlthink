@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, RotateCcw, ShieldQuestion } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -22,6 +22,7 @@ import PoTable from './PoTable';
 import { PO_ACCENT, PO_INK } from './PoParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
 const AI = 1 as const;
 const linkedLevel = (): PoLevel => {
@@ -60,13 +61,25 @@ function aiView(state: PoRoom): PoAiView {
 
 export default function PointOmokGame() {
   const t = useTranslations('PointOmok');
-  const [level, setLevel] = useState<PoLevel>(linkedLevel);
+  // 퍼즐의 탑 floor: the floor's level instead of the link's, no level picker or new game, input stops once it is over.
+  const tower = useTowerPlay();
+  // Plain values for `create`: a new `create` resets the room, and the tower object changes when the floor ends.
+  const inTower = !!tower;
+  const towerSecond = tower?.challenge?.kind === 'second';
+  const [level, setLevel] = useState<PoLevel>(() => (tower ? PO_LEVELS.find((lv) => lv === tower.level) ?? 'normal' : linkedLevel()));
   const [showRules, setShowRules] = useState(false);
   const create = useCallback(() => {
     const room = createPoRoom({ id: 'me', name: t('you'), at: 0 }, { ai: true, level, aiName: `AI · ${t(`levels.${level}`)}` });
-    return reducePoRoom(room, { t: 'start' }, 0, true)!;
-  }, [level, t]);
-  const { state, dispatch, reset } = useLocalRoom(PO_ROOM, create);
+    const started = reducePoRoom(room, { t: 'start' }, 0, true)!;
+    if (!inTower) return started;
+    // Round 1's chooser is drawn at random; a floor fixes it: me, or the AI on a 'second' floor.
+    const first: PoRoom['first'] = towerSecond ? AI : 0;
+    return { ...started, first, chooser: first };
+  }, [level, t, inTower, towerSecond]);
+  const { state, dispatch: roomDispatch, reset } = useLocalRoom(PO_ROOM, create);
+  const towerOver = !!tower?.over;
+  // The AI's own actions go through roomDispatch; mine stop once the floor is over.
+  const dispatch = useCallback((action: Parameters<typeof roomDispatch>[0]) => { if (!towerOver) roomDispatch(action); }, [towerOver, roomDispatch]);
 
   // The AI acts a moment after its turn comes (after the reveal of the last round has played).
   useEffect(() => {
@@ -79,7 +92,7 @@ export default function PointOmokGame() {
     const view = aiView(state);
     const timer = window.setTimeout(() => {
       askAi(chooses ? 'triple' : 'bets', view).then((result) => {
-        if (!cancelled) dispatch(chooses ? { t: 'ai', seat: AI, triple: result } : { t: 'ai', seat: AI, bets: result });
+        if (!cancelled) roomDispatch(chooses ? { t: 'ai', seat: AI, triple: result } : { t: 'ai', seat: AI, bets: result });
       });
     }, wait);
     return () => { cancelled = true; window.clearTimeout(timer); };
@@ -102,6 +115,17 @@ export default function PointOmokGame() {
       { difficulty: state.level, style: state.aiStyle, rounds: state.rounds.length, fives: state.fives, reason: state.reason }, { revealDelayMs: REVEAL_MS + 300 });
   }, [state]);
 
+  // The tower's report, once: points are the fives each side made (what decides the match).
+  const towerReported = useRef(false);
+  useEffect(() => {
+    if (!tower || towerReported.current || !state || state.phase !== 'finished') return;
+    towerReported.current = true;
+    tower.report({
+      result: state.winner === 'draw' ? 'draw' : state.winner === 0 ? 'win' : 'loss', me: state.fives[0], opp: state.fives[AI],
+      detail: { level: state.level, style: state.aiStyle, rounds: state.rounds.length, reason: state.reason, first: state.first },
+    });
+  }, [tower, state]);
+
   const started = !!state && state.rounds.length > 0;
   const pickLevel = (next: PoLevel) => {
     if (next === level) return;
@@ -122,8 +146,8 @@ export default function PointOmokGame() {
         <PoTable
           state={state} mySeat={0} dispatch={dispatch} names={[t('you'), state.seats[AI]?.name ?? 'AI']}
           onResign={() => { if (window.confirm(t('resignConfirm'))) dispatch({ t: 'resign' }); }}
-          resultActions={<ResultActions onAgain={reset} gamePath="/point-omok" primaryClass={RESULT_PRIMARY} won={state.winner === 0} />}
-          asideExtra={(
+          resultActions={<ResultActions onAgain={tower ? undefined : reset} gamePath="/point-omok" primaryClass={RESULT_PRIMARY} won={state.winner === 0} />}
+          asideExtra={!tower && (
             <section className={PANEL}>
               <div className="flex items-center justify-between"><p className={PANEL_TITLE}>{t('difficulty')}</p><span className="text-[10px] font-bold text-white/35">{t(`levelNotes.${level}`)}</span></div>
               <div className="mt-3 grid grid-cols-2 gap-1.5">

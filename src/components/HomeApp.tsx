@@ -9,7 +9,7 @@
 import { countPromo } from '@/lib/promoEvents';
 import { type ComponentType, Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search } from 'lucide-react';
+import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, TowerControl } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { GAMES, type CatalogGame, type GameId } from '@/lib/gameCatalog';
 import { useAppGames, usePlayApp } from '@/components/playApp/usePlayApp';
@@ -40,6 +40,7 @@ import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
 import NewGamesBanner from './NewGamesBanner';
+import TowerBanner, { TOWER_SKIN, TowerSide } from './puzzleTower/TowerBanner';
 import { CHANGED_TAG } from './changedTags';
 import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
@@ -329,6 +330,9 @@ export function useHomeEvents(races: Races) {
   const propTop = usePropLeader();
 
   const events = [
+    // 퍼즐의 탑 (owner 12/17): the new flagship original leads the events (a swipe card: it adds no height to the phone home)
+    { key: 'tower', icon: <TowerControl size={15} />, eyebrow: 'PUZZLTHINK ORIGINAL · NEW', title: th('evTowerTitle'), sub: th('evTowerSub'), cta: th('evTowerCta'), skin: TOWER_SKIN, bg: TOWER_SKIN.bg, accent: TOWER_SKIN.accent, href: '/puzzle-tower' as const, hash: undefined,
+      side: <TowerSide size={118} /> },
     // 퍼즐 크라임 (owner 11/29): first, ahead of 헬모드. Owner 12/13: EP.2 and EP.1 both, on the web and in the app
     // (EP.2 open to every signed-in member since 12/17)
     { key: 'puzzlecrime', icon: <Search size={15} />, eyebrow: 'PUZZLE CRIME · EP.2', title: th('evCrimeTitle'), sub: th('evCrimeSub'), cta: th('evCrimeCta'), skin: skin.crime, bg: skin.crime.bg, accent: skin.crime.accent, href: '/puzzle-mansion' as const, hash: undefined,
@@ -530,6 +534,8 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
 
         {/* the newest games (owner 12/17), right under today's pick; 신작 shows them all in the grid instead */}
         {cat === 'all' && <NewGamesBanner games={newest} Preview={Preview} onOpen={pushRecent} onMore={() => setCat('new')} className="mt-2.5" />}
+        {/* the ORIGINAL tab opens on 퍼즐의 탑 */}
+        {cat === 'original' && <TowerBanner className="mt-2.5" />}
 
         {/* the ad sits under today's pick (the region-war card), not above the chips */}
         <AdSlot placement="top" card="h-[100px]" className="mt-3" />

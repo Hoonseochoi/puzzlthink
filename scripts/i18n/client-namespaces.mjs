@@ -26,6 +26,9 @@ const root = join(fileURLToPath(new URL('.', import.meta.url)), '../..');
 const APP = join(root, 'src/app/[locale]');
 const MAP = join(root, 'src/i18n/routeNamespaces.ts');
 const DYNAMIC = { 'src/components/ClearRate.tsx': ['Logic', 'Slitherlink'] };
+// Files whose imports are not followed: the page that uses them sends those namespaces itself. 퍼즐의 탑's floor page
+// plays one game of many and sends that game's own route namespaces (puzzle-tower/play/[game]/layout.tsx).
+const OWN_MESSAGES = new Set(['src/components/puzzleTower/towerGames.tsx']);
 const write = process.argv.includes('--write');
 const problems = [];
 
@@ -68,7 +71,7 @@ function info(file) {
     names.forEach((n) => ns.add(n));
   }
   const imports = [];
-  for (const m of src.matchAll(IMPORT)) {
+  if (!OWN_MESSAGES.has(rel)) for (const m of src.matchAll(IMPORT)) {
     const r = resolveImport(file, m[1] || m[2] || m[3]);
     if (r) imports.push(r);
   }
