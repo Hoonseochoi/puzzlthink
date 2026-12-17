@@ -21,6 +21,7 @@ import { GradationCrown } from './GradationParts';
 import GradationResult, { useGradationReport } from './GradationResult';
 import GradationTable from './GradationTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import DockGameAd from '@/components/DockGameAd';
 
 const TITLE_CLASS = 'font-black [font-family:Georgia,serif] !text-[14px] !tracking-normal min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.08em]';
 
@@ -55,6 +56,7 @@ export default function GradationRoomView({ code }: { code: string }) {
   const resign = () => { if (window.confirm(t.resignConfirm)) dispatch({ t: 'resign' }); };
 
   return (
+    <>
     <div className={SHELL} style={GR_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={GR_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/gradation" backLabel={t.back} title={t.title} titleClass={TITLE_CLASS} subtitle={<span className="font-mono">{t.online} · {code}</span>}>
@@ -83,6 +85,8 @@ export default function GradationRoomView({ code }: { code: string }) {
       {state && finished && closedKey !== resultKey && <GradationResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <GradationRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

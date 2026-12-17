@@ -18,6 +18,7 @@ import { BTN, BTN_ACCENT, MODAL, MODAL_BACKDROP, MODAL_CLOSE, PANEL, PANEL_TITLE
 import { CJ_ROOT_STYLE, type CjCopy, cjCopy } from './copy';
 import CjResult, { useCjReport } from './CjResult';
 import CjTable from './CjTable';
+import DockGameAd from '@/components/DockGameAd';
 
 const AI: CjSeat = 1;
 const MOVE_MS = 1800;
@@ -91,6 +92,7 @@ export default function CardJanggiGame() {
   const again = () => { setClosedKey(null); reset(); };
   const started = !!state && (state.round > 1 || state.game.ply > 0);
   return (
+    <>
     <div className={SHELL} style={CJ_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref={CJ_PATH} backLabel={t.back} title={t.title} subtitle="AI · HARD">
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
@@ -112,6 +114,8 @@ export default function CardJanggiGame() {
       {finished && closedKey !== resultKey && <CjResult room={state} mySeat={0} names={names} t={t} onAgain={again} onClose={() => setClosedKey(resultKey)} path={CJ_PATH} />}
       {rulesOpen && <CjRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

@@ -23,6 +23,7 @@ import { HsAvatar } from './HitStayParts';
 import HitStayResult, { hsMyPlace, useHitStayReport } from './HitStayResult';
 import HitStayTable from './HitStayTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import DockGameAd from '@/components/DockGameAd';
 
 /** A 5-seat HIT, STAY table with friends (or an open room); seats nobody takes are played by the AI. */
 export default function HitStayRoomView({ code }: { code: string }) {
@@ -57,6 +58,7 @@ export default function HitStayRoomView({ code }: { code: string }) {
   useHitStayReport(state, mySeat, 'friend');
 
   return (
+    <>
     <div className={SHELL} style={HS_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={HS_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/hit-stay" backLabel={t.back} title={t.title} titleClass="font-black [font-family:Georgia,serif] !text-[14px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.06em]" subtitle={<span className="font-mono">{t.online} · {code}</span>}>
@@ -85,6 +87,8 @@ export default function HitStayRoomView({ code }: { code: string }) {
       {done && closedKey !== resultKey && <HitStayResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost && finished ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <HitStayRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

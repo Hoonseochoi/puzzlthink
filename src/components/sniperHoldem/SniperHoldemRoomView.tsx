@@ -25,6 +25,7 @@ import SniperHoldemResult, { shMyPlace, shNamer, useResultDelay, useSniperHoldem
 import { SniperHoldemReplay, useShReplayRecorder } from './SniperHoldemReplay';
 import SniperHoldemTable from './SniperHoldemTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import DockGameAd from '@/components/DockGameAd';
 
 /** A 5-seat 스나이퍼 홀덤 table with friends (or an open room); seats nobody takes are played by the AI unless the host turns that off. */
 export default function SniperHoldemRoomView({ code }: { code: string }) {
@@ -64,6 +65,7 @@ export default function SniperHoldemRoomView({ code }: { code: string }) {
   useSniperHoldemReport(state, mySeat, 'friend');
 
   return (
+    <>
     <div className={SHELL} style={SH_ROOT_STYLE}>
       <RoomAlerts alerts={alerts} accent={SH_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/sniper-holdem" backLabel={t.back} title={t.title} titleClass="font-black !text-[15px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl" subtitle={<span className="font-mono">{t.online} · {code}</span>}>
@@ -98,6 +100,8 @@ export default function SniperHoldemRoomView({ code }: { code: string }) {
       {done && resultReady && closedKey !== resultKey && !replaying && state && <SniperHoldemResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost && finished ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} onReplay={() => setReplaying(true)} />}
       {rulesOpen && <SniperHoldemRules t={t} locale={locale} players={state && state.phase !== 'lobby' ? state.game.players : SH_SEATS} start={state?.chips ?? 60} rise={state && state.phase !== 'lobby' ? state.game.anteRule === 'rise' : (state?.anteRule ?? 'rise') === 'rise'} onClose={() => setRulesOpen(false)} />}
     </div>
+    <DockGameAd />
+    </>
   );
 }
 

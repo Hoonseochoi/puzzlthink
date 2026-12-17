@@ -20,7 +20,8 @@ import AdSlot from '@/components/AdSlot';
  *   any width; the hidden one is display:none, so AdSlot never requests it.
  * Fixed bottom docks: a game whose play controls sit in a bar fixed to the bottom of the screen gets no unit at the
  * widths where that bar shows (the ad would scroll under the controls): Hit, Stay, card janggi, choice hold'em, color
- * link duel, gradation and sniper hold'em have none; monorail's dock is phone-only, so it shows `only="desktop"`.
+ * link duel, gradation and sniper hold'em use DockGameAd instead (after the game's shell, clear of the dock); monorail's
+ * dock is phone-only, so it shows `only="desktop"`.
  * Padding and all collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
  */
 export default function PlayAreaAd({ tone = 'dark', grid = false, only, className = '' }: {
