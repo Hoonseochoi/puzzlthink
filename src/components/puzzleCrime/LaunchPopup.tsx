@@ -1,6 +1,6 @@
 "use client";
 
-// 퍼즐 크라임 open to every member (owner, 11/29): a one-time announcement on the site, once per browser. Not on game pages
+// 퍼즐 크라임 open to every member (owner, 11/29; EP.2 too since 12/17): a one-time announcement on the site, once per browser. Not on game pages
 // (never in the middle of a match) nor on the 퍼즐 크라임 pages themselves, and it waits while another dialog is up
 // (the supporter thank-you or early-access cards). Never on reading pages either (devlog, guides, wikis, policies):
 // a full-screen card over an article is what an ad reviewer or a search visitor sees first.
@@ -57,7 +57,7 @@ export default function PuzzleCrimeLaunchPopup() {
           <h2 id="pc-open-title" className="mt-1.5 break-keep text-[25px] font-black leading-tight tracking-[-0.04em] text-[#ffe29a]">{en ? 'Puzzle Crime is open!' : '퍼즐 크라임 오픈!'}</h2>
           <p className="mt-2 break-keep text-[14px] font-bold leading-6 text-white/85">{en ? 'A new kind of mystery puzzle. Take on the case!' : '신개념 추리퍼즐, 퍼즐 크라임에 도전하세요!'}</p>
           <p className="mt-1.5 break-keep text-[12.5px] leading-5 text-white/60">
-            {en ? 'Unlock the phone with puzzles, name the culprit with evidence. EP.1 “The Missing Puzzle Maker’s Study” is free for every member.' : '휴대폰 잠금은 퍼즐로, 범인은 증거로. 모바일 방탈출 EP.1 「사라진 퍼즐 작가의 서재」를 회원이면 누구나 무료로 플레이할 수 있어요.'}
+            {en ? 'Unlock the phone with puzzles, name the culprit with evidence. EP.1 “The Missing Puzzle Maker’s Study” and EP.2 “Murder at the Puzzle Mansion” are free for every member.' : '휴대폰 잠금은 퍼즐로, 범인은 증거로. 모바일 방탈출 EP.1 「사라진 퍼즐 작가의 서재」와 EP.2 「퍼즐 저택 살인사건」을 회원이면 누구나 무료로 플레이할 수 있어요.'}
           </p>
           <Link href="/missing-study" onClick={() => { countPromo('banner_click', 'launch-popup'); close(); }}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-3.5 text-[15px] font-black text-[#1b1206] shadow-[0_10px_30px_rgba(232,176,74,.35)] transition hover:brightness-105">
