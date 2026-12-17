@@ -126,7 +126,7 @@ export default function LightUpBoard({ board, marks, onMarks, readOnly = false, 
           return (
             <g key={`c${cell}`} data-cell={cell} data-lit={lit[cell] ? 1 : 0}>
               <rect x={c} y={r} width={1} height={1} fill={(r + c) % 2 ? DARK_ALT : DARK} />
-              {lit[cell] ? <rect x={c} y={r} width={1} height={1} fill={redLight.has(cell) && !showAnswer ? RED : LAMP} opacity={redLight.has(cell) && !showAnswer ? 0.34 : allHappy ? 0.4 : 0.27} /> : null}
+              {lit[cell] ? <rect x={c} y={r} width={1} height={1} fill={redLight.has(cell) && !showAnswer ? RED : LAMP} opacity={redLight.has(cell) && !showAnswer ? 0.36 : allHappy ? 0.42 : 0.32} /> : null}
             </g>
           );
         })}

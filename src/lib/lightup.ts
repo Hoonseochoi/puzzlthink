@@ -104,7 +104,7 @@ export function isSolved(p: LightUpPuzzle, marks: ArrayLike<number>): boolean {
 /**
  * What the board shows while playing: the lit cells, bulbs that light another bulb (`clash`), numbers that can no
  * longer be kept (`bad`: too many bulbs, or too few free cells left once dots are counted) and numbers with exactly
- * their bulbs (`done`).
+ * their bulbs (`done`; a 0 only once each white neighbour is a dot or lit, so it does not glow on a fresh board).
  */
 export function feedback(p: LightUpPuzzle, marks: ArrayLike<number>): { lit: Uint8Array; clash: Set<number>; bad: Set<number>; done: Set<number> } {
   const g = geoOf(p.size, p.cells);
@@ -117,10 +117,10 @@ export function feedback(p: LightUpPuzzle, marks: ArrayLike<number>): { lit: Uin
     }
     const k = p.cells[i];
     if (k < 0) continue;
-    let b = 0, free = 0;
-    for (const j of g.adj[i]) { if (!g.white[j]) continue; if (marks[j] === 1) b++; else if (marks[j] !== 2) free++; }
+    let b = 0, free = 0, open = 0;
+    for (const j of g.adj[i]) { if (!g.white[j]) continue; if (marks[j] === 1) b++; else if (marks[j] !== 2) { free++; if (!lit[j]) open++; } }
     if (b > k || b + free < k) bad.add(i);
-    else if (b === k) done.add(i);
+    else if (b === k && (k > 0 || !open)) done.add(i);
   }
   return { lit, clash, bad, done };
 }

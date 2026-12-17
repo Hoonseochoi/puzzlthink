@@ -288,12 +288,14 @@ const LU = (() => {
   const cell = (x: number, y: number) => map[y][x];
   const white = (x: number, y: number) => x >= 0 && y >= 0 && x < n && y < n && !/[#0-4]/.test(cell(x, y));
   const bulbs = range(n * n).map((i) => [i % n, Math.floor(i / n)] as Pt).filter(([x, y]) => cell(x, y) === 'O');
-  // Each bulb's light: its own cell and the white cells in view, appearing as the bulb lands.
-  const beams = bulbs.flatMap(([bx, by], k) => {
-    const out: { x: number; y: number; s: number }[] = [{ x: bx, y: by, s: at0 + k * dt }];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let x = bx + dx, y = by + dy; white(x, y); x += dx, y += dy) out.push({ x, y, s: at0 + k * dt + 0.05 });
-    return out;
+  // Each cell lights up once, when the first bulb that sees it lands.
+  const first = new Map<string, { x: number; y: number; s: number }>();
+  bulbs.forEach(([bx, by], k) => {
+    const s = at0 + k * dt;
+    if (!first.has(`${bx},${by}`)) first.set(`${bx},${by}`, { x: bx, y: by, s });
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let x = bx + dx, y = by + dy; white(x, y); x += dx, y += dy) if (!first.has(`${x},${y}`)) first.set(`${x},${y}`, { x, y, s: s + 0.05 });
   });
+  const beams = [...first.values()];
   const walls = range(n * n).map((i) => ({ x: i % n, y: Math.floor(i / n), v: cell(i % n, Math.floor(i / n)) })).filter((c) => /[#0-4]/.test(c.v));
   return { n, bulbs, beams, walls, at0, dt, done: at0 + bulbs.length * dt };
 })();
@@ -308,7 +310,7 @@ export function LightUpArt() {
       </defs>
       <rect x={x0 - 8} y={x0 - 8} width={LU.n * step + 16} height={LU.n * step + 16} rx={18} fill="#0b0c12" />
       {range(LU.n * LU.n).map((i) => <rect key={`t${i}`} x={P(i % LU.n) + 1.5} y={P(Math.floor(i / LU.n)) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#1f2335" />)}
-      {LU.beams.map((b, k) => <rect key={`l${k}`} className="ka-fade" style={at(b.s)} x={P(b.x) + 1.5} y={P(b.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#ffd45e" fillOpacity={0.26} />)}
+      {LU.beams.map((b, k) => <rect key={`l${k}`} className="ka-fade" style={at(b.s)} x={P(b.x) + 1.5} y={P(b.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#ffd45e" fillOpacity={0.4} />)}
       {LU.walls.map((w) => <g key={`w${w.x},${w.y}`}>
         <rect x={P(w.x) + 1.5} y={P(w.y) + 1.5} width={step - 3} height={step - 3} rx={6} fill="#07080c" stroke="#ffffff" strokeOpacity={0.08} />
         {w.v !== '#' && <text x={P(w.x + 0.5)} y={P(w.y + 0.5) + 8} textAnchor="middle" fontSize={23} fontWeight={900} fill="#f2f3f7">{w.v}</text>}

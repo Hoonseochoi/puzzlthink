@@ -7904,6 +7904,7 @@
     "tipTitle": "{game}: rules and tips",
     "tipHelp": "Controls",
     "tipGuide": "Illustrated guide",
+    "tipGuideText": "Rules and tips",
     "tipClock": "In a challenge the clock keeps running while this is open.",
     "tipClose": "Close",
     "replayButton": "Watch a full solve",

@@ -542,7 +542,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 <div>
                   <p className={KICKER}>{mode === 'practice' ? t('practiceKicker') : mode === 'beat' ? t('beatKicker', { name: run?.holder ?? '' }) : t('newKicker')} · {sizeLabel(game, board?.size)}</p>
                   {mode === 'practice' && phase === 'play' && (
-                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s, k) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{practiceOnly && <span className="mr-1">{t(`practiceLevel_${k}`)}</span>}{sizeLabel(game, s)}</button>)}</div>
+                    <div className="mt-2 flex gap-1.5">{spec.sizes.map((s, k) => <button key={s} type="button" onClick={() => startPractice(s)} className={`px-2.5 py-1 ${seg(size === s)}`}>{practiceOnly ? <span className="whitespace-nowrap">{t(`practiceLevel_${k}`)}<span className="ml-1 hidden sm:inline">{sizeLabel(game, s)}</span></span> : sizeLabel(game, s)}</button>)}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
