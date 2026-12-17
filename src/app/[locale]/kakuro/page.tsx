@@ -6,7 +6,6 @@ import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import KakuroGame from '@/components/kakuro/KakuroGame';
 import { KAKURO_ACCENT, KAKURO_INK } from '@/components/kakuro/KakuroArt';
-import { KakuroKeyArt } from '@/components/kakuro/KakuroKeyArt';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -38,7 +37,7 @@ export default async function KakuroPage({ params }: { params: Promise<{ locale:
         ...(faq ? [faqJsonLd(faq)] : []),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: '/kakuro' }]),
       ] }} />
-      <GameGate game="kakuro" accent={KAKURO_ACCENT} ink={KAKURO_INK} hero={<GameIntroHero locale={locale} id="kakuro" art={<KakuroKeyArt />} />} guide={<GameArticle locale={locale} game="kakuro" />}>
+      <GameGate game="kakuro" accent={KAKURO_ACCENT} ink={KAKURO_INK} hero={<GameIntroHero locale={locale} id="kakuro" />} guide={<GameArticle locale={locale} game="kakuro" />}>
         <KakuroGame />
       </GameGate>
     </>

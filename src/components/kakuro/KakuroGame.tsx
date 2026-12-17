@@ -16,22 +16,24 @@ import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import { getSupabase } from '@/lib/supabase';
-import { KAKURO_LEVELS, generate, isSolved, levelOf, type KakuroLevel, type KakuroPuzzle } from '@/lib/kakuro';
+import { KAKURO_LEVELS, generate, isSolved, type KakuroLevel, type KakuroPuzzle } from '@/lib/kakuro';
 import KakuroBoard, { type KakuroNotes } from './KakuroBoard';
 import { KAKURO_ACCENT, KAKURO_INK } from './KakuroArt';
 
 type Phase = 'making' | 'play' | 'solved' | 'gaveUp';
 type Board = { puzzle: KakuroPuzzle; answer: number[]; seed: number };
-/** The board in progress, kept in this browser so a reload or a later visit carries on. */
+/** The board in progress at each level, kept in this browser so a reload, a later visit or a trip to another level carries on. */
 type Saved = { size: number; seed: number; marks: number[]; notes: KakuroNotes; elapsed: number };
-const SAVE_KEY = 'puzzlthink_kakuro_save';
-const readSave = (): Saved | null => {
+const saveKey = (size: number) => `puzzlthink_kakuro_save_${size}`;
+const LAST_KEY = 'puzzlthink_kakuro_level';
+const readSave = (size: number): Saved | null => {
   try {
-    const v = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null');
-    return v && typeof v.size === 'number' && typeof v.seed === 'number' && Array.isArray(v.marks) && v.marks.length === v.size * v.size ? v : null;
+    const v = JSON.parse(localStorage.getItem(saveKey(size)) ?? 'null');
+    return v && v.size === size && typeof v.seed === 'number' && Array.isArray(v.marks) && v.marks.length === size * size ? v : null;
   } catch { return null; }
 };
-const dropSave = () => { try { localStorage.removeItem(SAVE_KEY); } catch { /* optional */ } };
+const dropSave = (size: number) => { try { localStorage.removeItem(saveKey(size)); } catch { /* optional */ } };
+const sizeOf = (lv: KakuroLevel) => KAKURO_LEVELS.find((l) => l.id === lv)!.size;
 const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);
 const formatClock = (ms: number) => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** Play counter (no personal data); quiet when the server does not know 카쿠로 yet. */
@@ -40,7 +42,7 @@ const countPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'kakuro', p
 /**
  * 카쿠로, practice only: 입문 6×6 · 보통 8×8 · 어려움 10×10 boards drawn in the browser (src/lib/kakuro.ts, one answer each,
  * reachable with no guessing). Timed (the clock stops while the page is hidden), undo, clear, give up to see the answer.
- * The level comes from ?level= (the entry screen's buttons); the board in progress is kept in localStorage.
+ * The level comes from ?level= (the entry screen's buttons); each level's board in progress is kept in localStorage.
  */
 export default function KakuroGame() {
   const t = useTranslations('Kakuro');
@@ -72,14 +74,20 @@ export default function KakuroGame() {
     const b = boardRef.current;
     if (!b || phaseRef.current !== 'play') return;
     const data: Saved = { size: b.puzzle.size, seed: b.seed, marks: marksRef.current, notes: notesRef.current, elapsed: clock() };
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* optional */ }
+    try { localStorage.setItem(saveKey(data.size), JSON.stringify(data)); } catch { /* optional */ }
   };
 
-  /** Draws a board (a 10×10 can take a few hundred ms: the page shows "making" first) and starts the clock. */
-  const start = (lv: KakuroLevel, restore?: Saved) => {
+  /**
+   * Opens a level: its saved board if there is one (unless `fresh`), else a new one. Drawing a board can take a few
+   * hundred ms on 10×10, so the page shows "making" first. The board being left is saved with its time.
+   */
+  const start = (lv: KakuroLevel, fresh = false) => {
     if (timer.current) window.clearTimeout(timer.current);
+    save();
+    const size = sizeOf(lv);
+    const restore = fresh ? null : readSave(size);
+    try { localStorage.setItem(LAST_KEY, lv); } catch { /* optional */ }
     setLevel(lv); setPhaseNow('making'); setConfirmClear(false);
-    const size = KAKURO_LEVELS.find((l) => l.id === lv)!.size;
     timer.current = window.setTimeout(() => {
       const seed = restore?.seed ?? newSeed();
       const { puzzle, answer } = generate(size, seed);
@@ -99,13 +107,12 @@ export default function KakuroGame() {
   };
 
   useEffect(() => {
+    // The level the entry screen asked for, else the last one played here; its saved board carries on.
+    const isLevel = (v: string | null): v is KakuroLevel => KAKURO_LEVELS.some((l) => l.id === v);
     const q = new URLSearchParams(window.location.search).get('level');
-    const asked = KAKURO_LEVELS.some((l) => l.id === q) ? (q as KakuroLevel) : null;
-    const saved = readSave();
-    // Carry on with the saved board unless the entry screen asked for another level.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from the URL and this browser's save
-    if (saved && KAKURO_LEVELS.some((l) => l.size === saved.size) && (!asked || levelOf(saved.size) === asked)) start(levelOf(saved.size), saved);
-    else start(asked ?? 'easy');
+    let last: string | null = null;
+    try { last = localStorage.getItem(LAST_KEY); } catch { /* optional */ }
+    start(isLevel(q) ? q : isLevel(last) ? last : 'easy'); // eslint-disable-line react-hooks/set-state-in-effect -- read once from the URL
     return () => { if (timer.current) window.clearTimeout(timer.current); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on mount
   useEffect(() => { const id = window.setInterval(() => setNow(boardNow()), 250); return () => window.clearInterval(id); }, []);
@@ -136,7 +143,7 @@ export default function KakuroGame() {
     const next = [...prev]; next[cell] = value;
     marksRef.current = next; setMarks(next);
     if (isSolved(b.puzzle, next)) {
-      setEndMs(clock()); setPhaseNow('solved'); dropSave(); countPlay();
+      setEndMs(clock()); setPhaseNow('solved'); dropSave(b.puzzle.size); countPlay();
     } else save();
   };
   const changeNotes = (next: KakuroNotes) => { notesRef.current = next; setNotes(next); save(); };
@@ -163,13 +170,13 @@ export default function KakuroGame() {
 
   const giveUp = () => {
     if (!boardRef.current || phaseRef.current !== 'play') return;
-    setEndMs(clock()); setPhaseNow('gaveUp'); dropSave();
+    setEndMs(clock()); setPhaseNow('gaveUp'); dropSave(boardRef.current.puzzle.size);
   };
 
   useFocusPlay(phase === 'play', false);
   const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const done = phase === 'solved' || phase === 'gaveUp';
-  const size = KAKURO_LEVELS.find((l) => l.id === level)!.size;
+  const size = sizeOf(level);
   const filled = board ? marks.filter((v, i) => v && !board.puzzle.black[i]).length : 0;
   const whites = board ? board.puzzle.black.filter((b) => !b).length : 0;
 
@@ -178,7 +185,7 @@ export default function KakuroGame() {
       <Shards tint="#3a2418" />
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={tc('kakuro')} subtitle="KAKURO">
         <GameUpdates game="kakuro" /><BugReport /><LanguageSwitcher compact dark />
-        <button type="button" onClick={() => start(level)} className={BTN_ACCENT} data-testid="kakuro-new"><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>
+        <button type="button" onClick={() => start(level, true)} className={BTN_ACCENT} data-testid="kakuro-new"><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>
       </GameHeader>
 
       <main className={MAIN}>
@@ -195,7 +202,7 @@ export default function KakuroGame() {
           <div className="mb-3 flex items-end justify-between gap-3 px-1">
             <div>
               <p className={KICKER}>{t('kicker')} · {size}×{size}</p>
-              {board && phase === 'play' && <p className="mt-1 font-mono text-[11px] text-white/45">{t('filled', { n: filled, total: whites })}</p>}
+              {board && phase === 'play' && <p className="mt-1 font-mono text-[11px] text-white/45" data-testid="kakuro-filled">{t('filled', { n: filled, total: whites })}</p>}
             </div>
             <p className="flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1.5 font-mono text-sm font-black text-white/85 ring-1 ring-white/10" data-testid="kakuro-clock"><Clock3 size={14} />{formatClock(elapsed)}</p>
           </div>
@@ -232,7 +239,7 @@ export default function KakuroGame() {
                 <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { level: t(`level_${level}`), size: `${size}×${size}` })}</p>
               </> : <p className="flex items-center justify-center gap-2 text-lg font-black text-white/80"><Eye size={18} />{t('answerShown')}</p>}
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => start(level)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
+                <button type="button" onClick={() => start(level, true)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
                 {level !== 'hard'
                   ? <button type="button" onClick={() => start(level === 'easy' ? 'normal' : 'hard')} className={`py-3 ${BTN}`}>{t('nextLevel', { level: t(`level_${level === 'easy' ? 'normal' : 'hard'}`) })}</button>
                   : <button type="button" onClick={() => start('normal')} className={`py-3 ${BTN}`}>{t('nextLevel', { level: t('level_normal') })}</button>}
