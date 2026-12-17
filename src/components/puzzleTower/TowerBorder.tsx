@@ -6,13 +6,15 @@ import { getSupabase } from '@/lib/supabase';
 /**
  * 퍼즐의 탑 테두리: a ring round the profile icon of players who climbed the tower, one tier per 5 floors cleared
  * (5F → tier 1 … 100F → tier 20). Pure SVG drawn over the icon like the 후원자 커버 (SupporterCover), which wins when a
- * player has both. Five looks of four steps each; the steps add notches, spires and gems:
- * - 1–4   a thin stone ring (slate, granite), then bronze; dots on the band from step 2
- * - 5–8   bronze / copper, then steel: a double ring with the tower's floors notched between the two
- * - 9–12  silver, then jade: a bevelled band, notches, small spires on top (one, then three)
- * - 13–16 gold with gems round the band (4 → 8), three spires and a soft glow
- * - 17–19 radiant (sunlit gold, rose gold, diamond): light rays outside the band, gems, a slowly turning sparkle
- * - 20    (100F) the crowning ring: a prismatic gold band, a prism halo, rays, a tall spire crest with a glowing beacon
+ * player has both. The tower's theme is the night sky, so the ring climbs from starlight to a galaxy; five looks of
+ * four steps each:
+ * - 1–4   starlight: a thin night-blue ring with 1 → 4 silver stars on it
+ * - 5–8   orbit: a second, outer orbit ring with a small planet on it (a second moon, more stars, a ringed planet)
+ * - 9–12  moon halo: a silver band in a soft silver glow with a crescent moon on it (gold from 11), more stars
+ * - 13–16 constellation: a gold band with 4 → 7 stars joined by thin lines round it, a gold glow at 16
+ * - 17–19 radiant galaxy (violet, rose, starlight blue): a nebula glow, rays, and sparkles that slowly turn
+ * - 20    (100F) the crowning ring: a gold-and-silver band in a violet-and-gold galaxy halo, rays, and a crest of a
+ *         full moon with a pulsing halo between a gold and a silver star
  * Under 28px only a plain coloured ring is drawn (no detail, no motion).
  */
 
@@ -77,74 +79,73 @@ const f1 = (n: number) => Math.round(n * 10) / 10;
 const pt = (deg: number, r: number) => { const a = ((deg - 90) * Math.PI) / 180; return [f1(C + r * Math.cos(a)), f1(C + r * Math.sin(a))] as const; };
 /** Angles (0 = top, clockwise) of n marks spread evenly, starting at `from`. */
 const spread = (n: number, from = 0) => Array.from({ length: n }, (_, i) => from + (i * 360) / n);
-const ticks = (n: number, r0: number, r1: number, from = 0) => spread(n, from).map((a) => { const [x0, y0] = pt(a, r0), [x1, y1] = pt(a, r1); return `M${x0} ${y0}L${x1} ${y1}`; }).join('');
-const spark = (x: number, y: number, s: number) => `M${x} ${f1(y - s)}L${f1(x + s * 0.28)} ${f1(y - s * 0.28)}L${f1(x + s)} ${y}L${f1(x + s * 0.28)} ${f1(y + s * 0.28)}L${x} ${f1(y + s)}L${f1(x - s * 0.28)} ${f1(y + s * 0.28)}L${f1(x - s)} ${y}L${f1(x - s * 0.28)} ${f1(y - s * 0.28)}Z`;
-const gem = (x: number, y: number, s: number) => `M${x} ${f1(y - s)}L${f1(x + s * 0.75)} ${y}L${x} ${f1(y + s)}L${f1(x - s * 0.75)} ${y}Z`;
+const spark = (x: number, y: number, s: number) => `M${x} ${f1(y - s)}L${f1(x + s * 0.26)} ${f1(y - s * 0.26)}L${f1(x + s)} ${y}L${f1(x + s * 0.26)} ${f1(y + s * 0.26)}L${x} ${f1(y + s)}L${f1(x - s * 0.26)} ${f1(y + s * 0.26)}L${f1(x - s)} ${y}L${f1(x - s * 0.26)} ${f1(y - s * 0.26)}Z`;
 const rays = (n: number, r0: number, r1: number, half: number) => spread(n, 180 / n).map((a) => {
   const [x0, y0] = pt(a - half, r0), [x1, y1] = pt(a, r1), [x2, y2] = pt(a + half, r0);
   return `M${x0} ${y0}L${x1} ${y1}L${x2} ${y2}Z`;
 }).join('');
+/** A crescent of radius r at (x, y), lit on its upper right. */
+const crescent = (x: number, y: number, r: number) => {
+  const x2 = x - r * 0.42, y2 = y + r * 0.3, r2 = r * 0.9;
+  const d = Math.hypot(x2 - x, y2 - y), a = (r * r - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(r * r - a * a);
+  const ux = (x2 - x) / d, uy = (y2 - y) / d, px = x + a * ux, py = y + a * uy;
+  const p1 = `${f1(px - h * uy)} ${f1(py + h * ux)}`, p2 = `${f1(px + h * uy)} ${f1(py - h * ux)}`;
+  return `M${p1}A${f1(r)} ${f1(r)} 0 1 1 ${p2}A${f1(r2)} ${f1(r2)} 0 0 0 ${p1}Z`;
+};
 
-type Tone = { c: [string, string, string]; gem?: string; rays?: string };
-/** Each tier's metal (highlight · mid · shadow), and its gems / rays where it has them. */
+type Tone = { c: [string, string, string]; star: string; glow?: string; rays?: string };
+/** Each tier's band (highlight · mid · shadow), its stars, and its glow / rays where it has them. */
 const TONES: Tone[] = [
-  { c: ['#e8ebef', '#9aa3af', '#59616d'] }, // 1 slate
-  { c: ['#e2ddd4', '#8f877c', '#4f4840'] }, // 2 granite
-  { c: ['#ffe3c8', '#cf8f55', '#7a4418'] }, // 3 light bronze
-  { c: ['#ffd6ae', '#b86e32', '#5e300c'] }, // 4 bronze
-  { c: ['#ffdcb8', '#c27a3c', '#6a3510'] }, // 5 bronze
-  { c: ['#ffd2bc', '#cf6438', '#6e2410'] }, // 6 copper
-  { c: ['#eef2f7', '#8b97a8', '#3f4856'] }, // 7 steel
-  { c: ['#ffffff', '#a9b5c6', '#4b586a'] }, // 8 polished steel
-  { c: ['#ffffff', '#ccd4df', '#6d788b'] }, // 9 silver
-  { c: ['#ffffff', '#dbe2ec', '#7d889b'] }, // 10 bright silver
-  { c: ['#dcffee', '#46c993', '#0e6040'] }, // 11 jade
-  { c: ['#eafff6', '#2fbf86', '#0a4f35'] }, // 12 deep jade
-  { c: ['#fff6cf', '#e9c158', '#9a6c10'], gem: '#ff4d6d' }, // 13 pale gold, rubies
-  { c: ['#fff3b8', '#f2c53d', '#a8740c'], gem: '#4f8bff' }, // 14 gold, sapphires
-  { c: ['#fff0a8', '#f0b52a', '#94600a'], gem: '#2fd48f' }, // 15 rich gold, emeralds
-  { c: ['#fff6d8', '#f5bf4a', '#9c5f0e'], gem: '#c08bff' }, // 16 royal gold, amethysts
-  { c: ['#fffbe6', '#ffd24a', '#b07a0a'], gem: '#ff4d6d', rays: '#ffc93c' }, // 17 sunlit gold
-  { c: ['#fff2ec', '#f2a28a', '#9a4a32'], gem: '#7fe8ff', rays: '#ffb3a0' }, // 18 rose gold
-  { c: ['#ffffff', '#d6f1ff', '#6d93c4'], gem: '#ff9ad5', rays: '#bfefff' }, // 19 diamond
-  { c: ['#fffdf0', '#ffd860', '#b57a0c'], gem: '#7cf3ff', rays: '#ffc21f' }, // 20 prismatic gold
+  { c: ['#8a9ac4', '#3a4870', '#141a32'], star: '#ffffff' }, // 1 starlight
+  { c: ['#8ea2d0', '#384c80', '#121a3a'], star: '#ffffff' }, // 2
+  { c: ['#94aade', '#3a5296', '#111a44'], star: '#ffffff' }, // 3
+  { c: ['#9cb4ec', '#3e5aa8', '#121c4e'], star: '#fff6d6' }, // 4
+  { c: ['#a6bcf2', '#3a58b0', '#101c4c'], star: '#ffffff' }, // 5 orbit
+  { c: ['#acc2ff', '#4060c4', '#122058'], star: '#ffffff' }, // 6
+  { c: ['#b8bcff', '#5462d0', '#1a1d64'], star: '#ffffff' }, // 7
+  { c: ['#c8beff', '#6a5ed8', '#22186e'], star: '#fff6d6' }, // 8
+  { c: ['#ffffff', '#b4c0de', '#4e5d88'], star: '#ffffff', glow: '#dfe8ff' }, // 9 moon halo
+  { c: ['#ffffff', '#c0cae8', '#54638e'], star: '#ffffff', glow: '#dfe8ff' }, // 10
+  { c: ['#ffffff', '#ccd5f0', '#5c6a96'], star: '#fff6d6', glow: '#e8eeff' }, // 11
+  { c: ['#ffffff', '#d8e0f6', '#66749e'], star: '#fff6d6', glow: '#f2f5ff' }, // 12
+  { c: ['#fff6cf', '#e9c158', '#9a6c10'], star: '#ffffff' }, // 13 constellation
+  { c: ['#fff3b8', '#f2c53d', '#a8740c'], star: '#ffffff' }, // 14
+  { c: ['#fff0a8', '#f0b52a', '#94600a'], star: '#ffffff' }, // 15
+  { c: ['#fff6d8', '#f5bf4a', '#9c5f0e'], star: '#ffffff', glow: '#ffd76a' }, // 16
+  { c: ['#e6d2ff', '#8a4ee6', '#2e1070'], star: '#fff3c4', glow: '#b06cff', rays: '#ffd76a' }, // 17 violet galaxy
+  { c: ['#ffd6f0', '#d84ab0', '#521048'], star: '#ffffff', glow: '#ff6fc8', rays: '#ffe2f4' }, // 18 rose galaxy
+  { c: ['#e6f0ff', '#5c86e6', '#18286e'], star: '#ffffff', glow: '#6fb0ff', rays: '#eaf3ff' }, // 19 starlight-blue galaxy
+  { c: ['#fffdf0', '#ffd860', '#b57a0c'], star: '#ffffff', glow: '#a77cff', rays: '#ffc21f' }, // 20 gold and silver
 ];
 
-/** Scales a group about the top of the band (C, 5), so a spire keeps standing on the band. */
-const atTop = (s: number) => (s === 1 ? '' : ` translate(${f1(C * (1 - s))} ${f1(5 * (1 - s))}) scale(${s})`);
+// The constellation of tiers 13–16: two chains of stars climbing both sides of the ring from a bright star at the
+// bottom, alternately outside and on the band (angle, radius). A tier draws 2 / 3 / 4 / 5 stars a side.
+const CONS_FOOT: [number, number] = [180, 48.6];
+const CONS_SIDE: [number, number][] = [[30, 45], [60, 49.6], [92, 45.2], [122, 49.6], [152, 45.4]];
 
-/** A small spire standing on the band at the top, turned to `deg`; `s` scales it. */
-function Spire({ deg, s, fill, line, tip }: { deg: number; s: number; fill: string; line: string; tip?: string }) {
-  return (
-    <g transform={`rotate(${deg} ${C} ${C})${atTop(s)}`}>
-      <rect x={C - 3.4} y="2.5" width="6.8" height="7.5" fill={fill} stroke={line} strokeWidth="1" />
-      <path d={`M${C - 4.6} 2.9L${C} -5.5L${C + 4.6} 2.9Z`} fill={fill} stroke={line} strokeWidth="1" strokeLinejoin="round" />
-      <rect x={C - 0.9} y="4.9" width="1.8" height="3" rx=".9" fill={tip ?? line} fillOpacity={tip ? 1 : 0.6} />
-    </g>
-  );
-}
+// Star dust in the galaxy tiers' nebula (angle, radius, size).
+const DUST: [number, number, number][] = [[20, 50, 0.9], [75, 51.5, 0.7], [128, 50.5, 0.8], [165, 52, 0.6], [200, 50.8, 0.9], [255, 51.8, 0.7], [292, 50.2, 0.8], [335, 52, 0.6]];
 
-/** The crowning crest of tier 20: a two-stage spire with a jewel and a star beacon that pulses. */
-function Crest({ fill, line, gemC, motion }: { fill: string; line: string; gemC: string; motion: boolean }) {
+/** The crowning crest of tier 20: a full moon on the top of the band between a gold and a silver star. */
+function Crest({ motion }: { motion: boolean }) {
   return (
-    <g transform={atTop(0.95).trim()}>
-      <circle cx={C} cy="-12.5" r="5" fill="#fff6c2" opacity=".5">
-        {motion && <animate attributeName="r" values="4.5;7.5;4.5" dur="2.4s" repeatCount="indefinite" />}
-        {motion && <animate attributeName="opacity" values=".65;.2;.65" dur="2.4s" repeatCount="indefinite" />}
+    <g>
+      <circle cx={C} cy="2" r="12.5" fill="#fff6c2" opacity=".4">
+        {motion && <animate attributeName="r" values="11;15;11" dur="3s" repeatCount="indefinite" />}
+        {motion && <animate attributeName="opacity" values=".5;.15;.5" dur="3s" repeatCount="indefinite" />}
       </circle>
-      <rect x={C - 5.5} y="1" width="11" height="8" fill={fill} stroke={line} strokeWidth="1" />
-      <rect x={C - 7} y="-0.4" width="14" height="2.6" rx=".8" fill={fill} stroke={line} strokeWidth=".9" />
-      <rect x={C - 3.6} y="-5" width="7.2" height="4.8" fill={fill} stroke={line} strokeWidth="1" />
-      <path d={`M${C - 5} -4.6L${C} -11L${C + 5} -4.6Z`} fill={fill} stroke={line} strokeWidth="1" strokeLinejoin="round" />
-      <path d={gem(C, 5, 2.4)} fill={gemC} stroke="#ffffff" strokeWidth=".7" />
-      <path d={spark(C, -12.5, 3.4)} fill="#fffbe6" stroke="#d9901c" strokeWidth=".6" />
+      <circle cx={C} cy="2" r="8.6" fill="#fffbe8" stroke="#b8901f" strokeWidth="1.1" />
+      <g fill="#c9a24a" opacity=".35"><circle cx="53" cy="0" r="1.9" /><circle cx="46.8" cy="4.8" r="1.4" /><circle cx="53.6" cy="5.8" r="1" /></g>
+      <path d={spark(34.5, 1, 6)} fill="#ffd64a" stroke="#a8740c" strokeWidth=".7" />
+      <path d={spark(65.5, 1, 6)} fill="#f4f7ff" stroke="#6f7ea8" strokeWidth=".7" />
+      <path d={spark(C, -11.5, 3.6)} fill="#ffffff" stroke="#b8901f" strokeWidth=".5" />
     </g>
   );
 }
 
 /**
  * The tower border, drawn over a box of `size` (the icon sits inside at TOWER_INNER), for a tier of 1–20.
- * Spires and rays reach a little past the box.
+ * The crest, rays and orbit reach a little past the box.
  */
 export function TowerBorderRing({ size, tier }: { size: number; tier: number }) {
   const id = useId().replace(/:/g, '');
@@ -161,53 +162,88 @@ export function TowerBorderRing({ size, tier }: { size: number; tier: number }) 
   if (size < 28) return svg(<><circle cx={C} cy={C} r={RB} fill="none" stroke={mid} strokeWidth="5.5" /><circle cx={C} cy={C} r={RB + 2.8} fill="none" stroke={lo} strokeWidth="1.2" /></>);
 
   const band = `url(#tbm${id})`;
-  const prism = `url(#tbp${id})`;
-  const bw = [3.2, 0, 4.4, 5, 5.6][look - 1];
-  const spires = top ? [-24, 24] : look >= 4 || (look === 3 && step >= 3) ? [-24, 24, 0] : look === 3 ? [0] : [];
-  const gemCount = look === 4 ? [4, 6, 8, 8][step - 1] : look === 5 ? 8 : 0;
-  // Gems sit round the band but leave the top (where the spires stand) clear.
-  const gems = spread(gemCount, 180 / gemCount).filter((a) => !spires.length || Math.abs(((a + 180) % 360) - 180) > 30);
+  const bw = top ? 5.6 : [2.8, 3.2, 3.8, 4.4, 5][look - 1];
+  // Stars sitting on the band: their angles, by look.
+  const stars = look === 1 ? spread(step, 45)
+    : look === 2 ? (step >= 2 ? spread(step >= 4 ? 4 : 2, 150) : [])
+    : look === 3 ? [200, 250, 300, 150].slice(0, step + 1)
+    : look === 5 && !top ? spread(4, 0) : [];
+  // two chains from the foot star: one up the right side, one (mirrored) up the left
+  const cons = look === 4 ? [1, -1].map((side) => [CONS_FOOT, ...CONS_SIDE.slice(0, step + 1).map(([a, r]) => [180 - side * a, r] as [number, number])].map(([a, r]) => pt(a, r))) : [];
   return svg(
     <>
       <defs>
-        <linearGradient id={`tbm${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor={hi} /><stop offset="50%" stopColor={mid} /><stop offset="100%" stopColor={lo} /></linearGradient>
-        {top && (
-          <linearGradient id={`tbp${id}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#ff9ad5" /><stop offset="25%" stopColor="#ffe680" /><stop offset="50%" stopColor="#8ff5d2" /><stop offset="75%" stopColor="#8ec5ff" /><stop offset="100%" stopColor="#c9a2ff" />
-          </linearGradient>
-        )}
+        <linearGradient id={`tbm${id}`} x1="0" y1="0" x2="1" y2="1">
+          {top
+            ? <><stop offset="0%" stopColor="#fff0a0" /><stop offset="28%" stopColor="#f2b51d" /><stop offset="52%" stopColor="#ffffff" /><stop offset="76%" stopColor="#97a8d2" /><stop offset="100%" stopColor="#d99a14" /></>
+            : <><stop offset="0%" stopColor={hi} /><stop offset="40%" stopColor={mid} /><stop offset="100%" stopColor={lo} /></>}
+        </linearGradient>
+        <radialGradient id={`tbg${id}`}>
+          <stop offset="0%" stopColor="#ffffff" stopOpacity=".85" /><stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      {/* glow and rays behind the band (gold and radiant tiers) */}
-      {look >= 4 && <circle cx={C} cy={C} r={RB} fill="none" stroke={top ? '#ffd76a' : tone.rays ?? mid} strokeWidth={look === 5 ? 12 : 9} strokeOpacity={look === 5 ? 0.3 : 0.2} />}
-      {tone.rays && <path d={rays(top ? 24 : 12 + (step - 1) * 4, RB + 3, RB + (top ? 11 : 9), top ? 3 : 3.4)} fill={tone.rays} opacity=".6" />}
-      {top && <circle cx={C} cy={C} r={RB + 6.5} fill="none" stroke={prism} strokeWidth="1.8" strokeOpacity=".85" />}
+      {/* glow, nebula and rays behind the band */}
+      {tone.glow && <circle cx={C} cy={C} r={RB} fill="none" stroke={tone.glow} strokeWidth={look === 5 ? 13 : 9} strokeOpacity={look === 5 ? 0.32 : 0.28} />}
+      {top && <circle cx={C} cy={C} r={RB + 3} fill="none" stroke="#ffd76a" strokeWidth="5" strokeOpacity=".35" />}
+      {tone.rays && <path d={rays(top ? 24 : 16, RB + 3, RB + (top ? 12 : 10), top ? 1.8 : 1.4)} fill={tone.rays} opacity={top ? 0.75 : 0.6} />}
+      {look === 5 && DUST.map(([a, r, z]) => { const [x, y] = pt(a, r); return <circle key={a} cx={x} cy={y} r={z} fill="#ffffff" opacity=".9" />; })}
 
-      {look === 2 ? (
-        // a double ring with the floors notched between
+      {/* the orbit (5–8): an outer ring with a planet on it */}
+      {look === 2 && (
+        <g fill="none" transform={`rotate(-35 ${C} ${C})`}>
+          <ellipse cx={C} cy={C} rx="51.5" ry="46.5" stroke={lo} strokeOpacity=".75" strokeWidth="1.4" />
+          <ellipse cx={C} cy={C} rx="51.5" ry="46.5" stroke={hi} strokeOpacity=".8" strokeWidth=".6" />
+          {step >= 3 && <ellipse cx={C} cy={C} rx="46.5" ry="51.5" stroke={hi} strokeOpacity=".5" strokeWidth=".6" />}
+        </g>
+      )}
+
+      <circle cx={C} cy={C} r={RB} fill="none" stroke={band} strokeWidth={bw} />
+      {look >= 2 && <circle cx={C} cy={C} r={f1(RB + bw / 2)} fill="none" stroke={top ? '#8a5a08' : lo} strokeWidth=".7" />}
+      {look >= 2 && <circle cx={C} cy={C} r={f1(RB - bw / 2)} fill="none" stroke={top ? '#fffbe6' : hi} strokeOpacity=".8" strokeWidth=".6" />}
+
+      {look === 2 && (() => {
+        // the planet sits where the tilted orbit is widest (top right), a second moon opposite it from step 3
+        const [px, py] = pt(55, 51.5), [qx, qy] = pt(235, 51.5);
+        return (
+          <>
+            {step === 4 && <ellipse cx={px} cy={py} rx="8" ry="2.2" fill="none" stroke="#ffe08a" strokeWidth="1.3" transform={`rotate(-25 ${px} ${py})`} />}
+            <circle cx={px} cy={py} r="4.6" fill="#8fd3ff" stroke={lo} strokeWidth="1" />
+            <path d={`M${f1(px - 2.4)} ${f1(py - 1.2)}a2.8 2.8 0 0 1 3.2 -2`} fill="none" stroke="#ffffff" strokeOpacity=".85" strokeWidth=".9" strokeLinecap="round" />
+            {step >= 3 && <circle cx={qx} cy={qy} r="3" fill="#f1ecff" stroke={lo} strokeWidth=".9" />}
+          </>
+        );
+      })()}
+
+      {/* the moon (9–12): a crescent on the band at the top right */}
+      {look === 3 && (() => {
+        const [x, y] = pt(42, RB + 1), r = 8 + step * 0.6, gold = step >= 3;
+        return (
+          <>
+            <circle cx={x} cy={y} r={r + 5} fill={`url(#tbg${id})`} />
+            <path d={crescent(x, y, r)} fill={gold ? '#ffe486' : '#eef2ff'} stroke={gold ? '#a8740c' : '#4e5d88'} strokeWidth=".9" strokeLinejoin="round" />
+          </>
+        );
+      })()}
+
+      {/* the constellation (13–16) */}
+      {cons.length > 0 && (
         <>
-          <circle cx={C} cy={C} r="46.4" fill="none" stroke={band} strokeWidth="2.6" />
-          <circle cx={C} cy={C} r="41.6" fill="none" stroke={band} strokeWidth="1.8" />
-          <path d={ticks(8 + step * 4, 42.4, 45.2, 180 / (8 + step * 4))} stroke={mid} strokeWidth="1.5" />
-          <circle cx={C} cy={C} r="47.9" fill="none" stroke={lo} strokeOpacity=".7" strokeWidth=".6" />
-        </>
-      ) : (
-        <>
-          <circle cx={C} cy={C} r={RB} fill="none" stroke={top ? prism : band} strokeWidth={bw} />
-          {look >= 3 && <circle cx={C} cy={C} r={RB + bw / 2} fill="none" stroke={top ? '#b57a0c' : lo} strokeWidth=".8" />}
-          {look >= 3 && <circle cx={C} cy={C} r={RB - bw / 2} fill="none" stroke={top ? '#fffbe6' : hi} strokeWidth=".8" />}
-          {look === 1 && step > 1 && spread((step - 1) * 4, 45).map((a) => { const [x, y] = pt(a, RB); return <circle key={a} cx={x} cy={y} r=".95" fill={hi} />; })}
-          {look >= 3 && <path d={ticks(16, RB - bw / 2 + 0.4, RB + bw / 2 - 0.4, 11.25)} stroke={lo} strokeOpacity=".55" strokeWidth=".9" />}
+          {cons.map((pts, j) => {
+            const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('');
+            return <g key={j} fill="none" strokeLinejoin="round"><path d={d} stroke={lo} strokeOpacity=".55" strokeWidth="1.8" /><path d={d} stroke="#fff6d0" strokeWidth=".8" /></g>;
+          })}
+          {cons.flatMap((pts, j) => pts.slice(j)).map(([x, y], i) => <path key={i} d={spark(x, y, i === 0 ? 5.2 : step === 4 ? 4 : 3.4)} fill={tone.star} stroke={lo} strokeWidth=".6" />)}
         </>
       )}
 
-      {gems.map((a) => { const [x, y] = pt(a, RB); return <path key={a} d={gem(x, y, look === 5 ? 3 : 2.6)} fill={tone.gem} stroke="#ffffff" strokeWidth=".7" />; })}
-      {spires.map((a) => <Spire key={a} deg={a} s={a === 0 ? 1.3 : 1} fill={band} line={lo} tip={look >= 4 ? tone.gem : undefined} />)}
-      {top && <Crest fill={band} line="#7a5206" gemC={tone.gem!} motion />}
+      {stars.map((a) => { const [x, y] = pt(a, RB); return <g key={a}><circle cx={x} cy={y} r="4.6" fill={`url(#tbg${id})`} /><path d={spark(x, y, look === 1 ? 4.2 + step * 0.2 : 4)} fill={tone.star} stroke={lo} strokeWidth=".6" /></g>; })}
+
+      {top && <Crest motion />}
 
       {look === 5 && (
         <g>
-          {spread(3, 60).map((a) => { const [x, y] = pt(a, RB + 4.5); return <path key={a} d={spark(x, y, top ? 4 : 3.4)} fill="#ffffff" stroke={lo} strokeWidth=".5" />; })}
+          {spread(3, 60).map((a) => { const [x, y] = pt(a, RB + 5); return <path key={a} d={spark(x, y, top ? 4 : 3.4)} fill="#ffffff" stroke={lo} strokeWidth=".5" />; })}
           <animateTransform attributeName="transform" type="rotate" from={`0 ${C} ${C}`} to={`360 ${C} ${C}`} dur="16s" repeatCount="indefinite" />
         </g>
       )}

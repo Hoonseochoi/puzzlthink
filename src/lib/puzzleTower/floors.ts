@@ -109,7 +109,7 @@ const ROWS: Row[] = [
   ['nonogram', 15, m(15)],                    // 45
   ['three_story_omok', 'normal', m(20)],      // 46
   ['hidden_word_plus', 'plus', m(20)],        // 47
-  ['kenken', 6, m(10)],                       // 48
+  ['nonogram', 10, m(6), NOMISS],             // 48
   ['gyulhap', 'normal', m(6)],               // 49
   ['slitherlink', 10, m(12)],                 // 50 boss
   ['point_omok', 'normal', m(20)],            // 51
@@ -135,35 +135,36 @@ const ROWS: Row[] = [
   ['color_link_duel', 'hell', m(15)],         // 70 boss
   ['kakuro', 8, m(12)],                       // 71
   ['hidden_word_plus', 'plus', m(20), by(5)], // 72
-  ['slitherlink', 10, m(12), NOMISS],         // 73
+  ['slitherlink', 12, m(15), NOMISS],         // 73
   ['three_story_omok', 'hard', m(20)],        // 74
   ['masyu', 10, m(12)],                       // 75
   ['choice_holdem', 'hard', m(20)],           // 76
   ['starbattle', 10, m(8), T],                // 77
   ['binairo', 10, m(5), T],                   // 78
   ['equation_tower', 'hard', m(11)],          // 79
-  // ── 80–100 지옥: hell AIs, the biggest boards, tight clocks ────────────────────────────────────────────────────
-  ['slitherlink', 12, m(20)],                 // 80 boss
+  // ── 80–100 지옥: hell AIs, the biggest boards, tight clocks. 슬리더링크 13–15, 켄켄 9×9 and 안개 슬리더 13×13 exist only
+  //    here (tower sizes: the games' own pages stop smaller) ─────────────────────────────────────────────────────
+  ['slitherlink', 13, m(20)],                 // 80 boss
   ['wallgo2', 'hell', m(20)],                 // 81
   ['nonogram', 15, m(15), NOMISS],            // 82
   ['hexslither', 6, m(6), T],                 // 83
   ['color_link_duel', 'hell', m(15)],         // 84
   ['fog_slither', 10, m(15), NOMISS],         // 85
   ['heavy13', 'hard', m(12), FIRST],          // 86
-  ['slitherlink', 12, m(15), T],              // 87
+  ['slitherlink', 14, m(16), T],              // 87
   ['janggi', 'hell', m(30)],                  // 88
   ['starbattle', 10, m(12), NOMISS],          // 89
   ['fog_slither', 11, m(20)],                 // 90 boss
   ['wallgo', 'hell', m(20)],                  // 91
-  ['hit_stay', 'normal', m(15), FIRST],       // 92
-  ['slitherlink', 12, m(20), NOMISS],         // 93
+  ['kenken', 9, m(18)],                       // 92
+  ['slitherlink', 14, m(22), NOMISS],         // 93
   ['three_story_omok', 'hell', m(25)],        // 94
   ['colorlink', 7, m(2), T],                  // 95
   ['wallgo2', 'hell', m(20), SECOND],         // 96
   ['nonogram', 15, m(7), T],                  // 97
   ['color_link_duel', 'hell', m(10), T],       // 98
-  ['fog_slither', 11, m(15), NOMISS],         // 99
-  ['slitherlink', 12, m(12), T],              // 100 boss
+  ['fog_slither', 13, m(25), NOMISS],         // 99
+  ['slitherlink', 15, m(18), T],              // 100 boss
 ];
 
 export const TOWER_TOP = 100;

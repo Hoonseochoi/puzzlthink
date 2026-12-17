@@ -22,6 +22,7 @@ import { BAND_COLOR, BAND_NAME, challengeText, clockText, floorFeel, floorLine }
 import { TowerContext, type TowerOutcome, type TowerPlay } from '@/lib/puzzleTower/towerContext';
 import { TowerClock } from './TowerHeaderBits';
 import TowerLogicPlayer, { type TowerStep } from './TowerLogicPlayer';
+import TowerSky from './TowerSky';
 import TowerResultView from './TowerResultView';
 import { refreshTowerBorders } from './TowerBorder';
 
@@ -193,9 +194,10 @@ export default function TowerShell({ slug, children }: { slug: string; children?
 
   return (
     <TowerContext.Provider value={playing ? ctx : null}>
-      <div className="relative min-h-screen bg-[#07060d] pb-24 text-[#eef0f6]" style={{ ['--accent' as string]: accent, ['--accent-ink' as string]: '#0b0b0e' }}>
+      <div className="relative min-h-screen bg-[#090c2a] pb-24 text-[#eef0f6]" style={{ ['--accent' as string]: accent, ['--accent-ink' as string]: '#0b0b0e' }}>
+        <TowerSky fade />
         {playing && live ? (
-          <div key={live.attempt}>
+          <div key={live.attempt} className="relative">
             {live.kind === 'pool' && live.board ? (
               <div className="mx-auto max-w-3xl px-4 pt-4">
                 <div className="mb-3 flex items-center justify-between gap-2">
@@ -240,11 +242,11 @@ function ReadyView({ phase, floor, me, error, onStart, onSignIn }: {
   const c = COPY[en ? 'en' : 'ko'];
   const tc = useTranslations('Common');
   if (phase === 'loading' || (phase === 'ready' && !floor)) {
-    return <div className="flex min-h-[70vh] items-center justify-center text-white/50"><Loader2 className="animate-spin" /></div>;
+    return <div className="relative flex min-h-[70vh] items-center justify-center text-white/50"><Loader2 className="animate-spin" /></div>;
   }
   if (phase === 'signin') {
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
+      <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#f5c451]/15 text-[#f5c451]"><Lock size={24} /></span>
         <p className="text-xl font-black">{c.signin}</p>
         <p className="text-sm text-white/55">{c.signinSub}</p>
@@ -255,7 +257,7 @@ function ReadyView({ phase, floor, me, error, onStart, onSignIn }: {
   }
   if (phase === 'top') {
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
+      <div className="relative mx-auto flex min-h-[70vh] max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
         <Sparkles size={40} className="text-[#ffe9a8]" />
         <p className="text-2xl font-black">{c.top}</p>
         <p className="text-sm text-white/60">{c.topSub}</p>
@@ -271,7 +273,7 @@ function ReadyView({ phase, floor, me, error, onStart, onSignIn }: {
     <div className="relative mx-auto max-w-lg px-5 pt-5">
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_28%,transparent),transparent_70%)]" />
       <Link href="/puzzle-tower" className="relative flex items-center gap-1.5 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} />{c.back}</Link>
-      <div data-testid="tower-ready" className="relative mt-6 overflow-hidden rounded-[22px] border border-[#f5c451]/25 bg-[linear-gradient(180deg,#191327,#0c0a14)] p-6 text-center shadow-[0_0_60px_-20px_#f5c45166]">
+      <div data-testid="tower-ready" className="relative mt-6 overflow-hidden rounded-[22px] border border-[#f5c451]/25 bg-[linear-gradient(180deg,#171d52,#0b0e2c)] p-6 text-center shadow-[0_0_60px_-20px_#f5c45166]">
         <p className="text-[11px] font-black tracking-[0.3em]" style={{ color: BAND_COLOR[band] }}>{BAND_NAME[en ? 'en' : 'ko'][band].toUpperCase()}{floor.boss ? ' · BOSS' : ''}</p>
         <p className="mt-1 bg-[linear-gradient(180deg,#fff6d6,#f5c451_55%,#b77b16)] bg-clip-text font-black tabular-nums text-transparent" style={{ fontSize: 72, lineHeight: 1 }}>{floor.floor}<span className="text-3xl">F</span></p>
         <p className="mt-3 text-2xl font-black" style={{ color: 'var(--accent)' }}>{name}</p>

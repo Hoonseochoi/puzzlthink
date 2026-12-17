@@ -36,8 +36,10 @@ import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 import makingFogSlither from './making-fog-slither';
+import makingPuzzleTower from './making-puzzle-tower';
 
 const ARTICLES: DevlogArticle[] = [
+  makingPuzzleTower, // 2026-12-18
   oneStrokeHamiltonian, // 2026-12-18
   makingFogSlither, // 2026-12-16
   practiceCurves, // 2026-12-16

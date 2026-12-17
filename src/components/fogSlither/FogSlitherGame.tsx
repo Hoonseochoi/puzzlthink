@@ -622,7 +622,9 @@ export default function FogSlitherGame() {
             <Hand size={13} />{c.safeTap} <span className={safeTap ? 'text-[#ffb547]' : ''}>{safeTap ? c.safeTapOn : c.safeTapOff}</span>
           </button>
           <button type="button" onClick={giveUp} className={`text-right ${confirmGiveUp ? 'text-[#ef7a6a]' : ''}`}>
-            {view.mode === 'practice' ? (confirmGiveUp ? c.giveUpSure : c.giveUp) : (confirmGiveUp ? c.giveUpMapSure : c.giveUpMap)}
+            {/* in the tower giving up ends the floor and shows no answer */}
+            {inTower ? (confirmGiveUp ? (en ? 'Tap again: this floor fails' : '한 번 더 누르면 이 층은 실패') : (en ? 'Give up this floor' : '이 층 포기하기'))
+              : view.mode === 'practice' ? (confirmGiveUp ? c.giveUpSure : c.giveUp) : (confirmGiveUp ? c.giveUpMapSure : c.giveUpMap)}
           </button>
         </div>}
         {!over && view.mode === 'map' && <p className={`mt-1 text-[10.5px] font-bold ${muted}`}>{c.penalty} · {c.clockNote}</p>}

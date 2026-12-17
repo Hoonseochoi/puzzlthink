@@ -3,6 +3,7 @@
 // from this code.
 // Usage: node scripts/fog-slither/pool.ts <out.sql> [map8=2000] [practice5=200] [practice7=200] [practice10=150]
 //        node scripts/fog-slither/pool.ts <out.sql> region [r10=600] [r11=170] [r12=40]   (슬리더링크 대항전 cells)
+//        node scripts/fog-slither/pool.ts <out.sql> tower [t11=300] [t13=200]   (퍼즐의 탑's top floors, 'hard')
 import { writeFileSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
 import { boardStrings, makeBoard, type Level } from './engine.ts';
@@ -12,9 +13,16 @@ if (!out || /(^|\/)wallgo\/(src|scripts|supabase|public)\//.test(out)) {
   console.error('usage: node scripts/fog-slither/pool.ts <file outside the repository> [map8] [practice5] [practice7] [practice10]');
   process.exit(1);
 }
-type Plan = { n: number; level: Level; purpose: 'map' | 'practice' | 'region'; count: number }[];
+type Plan = { n: number; level: Level; purpose: 'map' | 'practice' | 'region' | 'tower'; count: number }[];
 let plan: Plan;
-if (process.argv[3] === 'region') {
+if (process.argv[3] === 'tower') {
+  // 퍼즐의 탑: the 11×11 and 13×13 floors (90, 99). 'hard' only: at 13×13 'normal' boards are very rare.
+  const [t11, t13] = [4, 5].map((i, k) => Number(process.argv[i] ?? [300, 200][k]));
+  plan = [
+    { n: 11, level: 'hard', purpose: 'tower', count: t11 },
+    { n: 13, level: 'hard', purpose: 'tower', count: t13 },
+  ];
+} else if (process.argv[3] === 'region') {
   // 대항전 cells: 10×10 on the outer rings, 11×11 on rings 1–2, 12×12 for the throne (rw_settings.ring_dots − 1)
   const [r10, r11, r12] = [4, 5, 6].map((i, k) => Number(process.argv[i] ?? [600, 170, 40][k]));
   plan = [

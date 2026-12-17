@@ -13,6 +13,7 @@ import KeyArtStage from '@/components/titleScreen/KeyArtStage';
 import { type TowerMe, type TowerRankRow, type TowerView, towerMe, towerRanking, towerSetBorder, towerView } from '@/lib/puzzleTower/api';
 import { FLOORS, NAME_KEY, TOWER_TOP, type TowerBand, bandOf, borderTier, floorOf, GAME_COLOR, towerSlug } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, BAND_NAME, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
+import TowerSky from './TowerSky';
 import TowerArt from './TowerArt';
 import { TOWER_ICON_FLOORS, TowerIconStone, towerIconNameKey } from './TowerIcons';
 import { TowerBorderPreview } from './TowerBorderPreview';
@@ -103,13 +104,14 @@ export default function TowerHub() {
   };
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(120%_55%_at_50%_0%,#2a1d57_0%,#0e0a1f_55%,#07060d_100%)] pb-24 text-[#eef0f6]">
-      <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+    <main className="relative min-h-screen bg-[#090c2a] pb-24 text-[#eef0f6]">
+      <TowerSky />
+      <div className="relative mx-auto max-w-3xl px-4 pt-6 sm:px-6">
         <div className="mb-3 flex justify-end"><GameUpdates game="puzzle_tower" /></div>
         {/* hero */}
         <div className="grid items-center gap-5 sm:grid-cols-[1fr_260px]">
           <div className="order-2 sm:order-1">
-            <p className="text-[11px] font-black tracking-[0.3em] text-[#c9b8ff]">{c.kicker}</p>
+            <p className="text-[11px] font-black tracking-[0.3em] text-[#c9d4ff]">{c.kicker}</p>
             <h1 className="mt-1 bg-[linear-gradient(180deg,#fffbe8,#f5c451_60%,#c4851a)] bg-clip-text text-4xl font-black text-transparent sm:text-5xl">{c.title}</h1>
             <p className="mt-2 break-keep text-sm text-white/70">{c.lead}</p>
             <div className="mt-4 flex items-stretch gap-2">
@@ -156,7 +158,7 @@ export default function TowerHub() {
               return (
                 <li key={v.floor} className={`relative flex gap-3 rounded-2xl px-2 py-2 ${mine ? 'bg-[#f5c451]/[0.12] ring-1 ring-[#f5c451]/50' : isNext ? 'bg-white/[0.06] ring-1 ring-white/15' : 'bg-white/[0.025]'}`}>
                   <span className="relative z-[1] flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-xl font-mono text-[13px] font-black"
-                    style={{ background: v.floor ? `color-mix(in srgb, ${BAND_COLOR[band]} 22%, #0c0a14)` : '#1a1626', color: v.floor ? BAND_COLOR[band] : '#c9c2dd', boxShadow: f?.boss ? `0 0 0 1.5px ${BAND_COLOR[band]}` : undefined }}>
+                    style={{ background: v.floor ? `color-mix(in srgb, ${BAND_COLOR[band]} 22%, #0a0d2a)` : '#161a3e', color: v.floor ? BAND_COLOR[band] : '#c9d0ee', boxShadow: f?.boss ? `0 0 0 1.5px ${BAND_COLOR[band]}` : undefined }}>
                     {v.floor ? `${v.floor}F` : <span className="text-[10px]">{c.entrance}</span>}
                   </span>
                   <div className="min-w-0 flex-1">

@@ -111,7 +111,8 @@ export default function KenKenBoard({ board, marks, onMarks, readOnly = false, s
     }
     return out;
   }, [of, n]);
-  const labelSize = n >= 6 ? 0.2 : 0.22;
+  // 8×8 and up (퍼즐의 탑 only): the cells are small on a phone, so the cage labels take a little more of each cell.
+  const labelSize = n >= 8 ? 0.24 : n >= 6 ? 0.2 : 0.22;
 
   return (
     <div className="relative mx-auto w-full max-w-[min(100%,calc(100svh-360px))] lg:max-w-[min(100%,calc(100svh-300px))]">
@@ -179,10 +180,11 @@ export default function KenKenBoard({ board, marks, onMarks, readOnly = false, s
       </svg>
       {!readOnly && (
         <>
+          {/* 7+ numbers (퍼즐의 탑 boards) share one row on a phone instead of wrapping. */}
           <div className="mt-3 flex flex-wrap items-stretch justify-center gap-1.5" data-testid="kenken-pad">
             {Array.from({ length: n }, (_, j) => j + 1).map((v) => (
               <button key={v} type="button" onClick={() => put(v)} disabled={sel === null} aria-label={String(v)}
-                className={`h-12 min-w-11 flex-1 rounded-xl text-xl font-black transition disabled:opacity-40 ${memo ? 'bg-white/5 text-[#f2e14a] ring-1 ring-[#f2e14a]/50' : 'bg-white/10 text-white hover:bg-white/15'}`}>
+                className={`h-12 ${n >= 7 ? 'min-w-0' : 'min-w-11'} flex-1 rounded-xl text-xl font-black transition disabled:opacity-40 ${memo ? 'bg-white/5 text-[#f2e14a] ring-1 ring-[#f2e14a]/50' : 'bg-white/10 text-white hover:bg-white/15'}`}>
                 {v}
               </button>
             ))}

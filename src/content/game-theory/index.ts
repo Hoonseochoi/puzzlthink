@@ -39,6 +39,7 @@ import noriWarPreview from './articles/nori-war-preview';
 import jangDongMinGamesToPlay from './articles/jang-dong-min-games-to-play';
 import jangDongMinStrategy from './articles/jang-dong-min-strategy';
 import survivalWinnersCommonTraits from './articles/survival-winners-common-traits';
+import puzzleTowerFloors from './articles/puzzle-tower-floors';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
@@ -52,6 +53,7 @@ const ARTICLES: GTArticle[] = [
   noriWarPreview, // 2026-12-21
   jangDongMinGamePreview, // 2026-12-18
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
+  puzzleTowerFloors, // 2026-12-18
   hiddenWordSearch, hiddenWordLiarSurvival, choiceHoldemSplit, goldSilverBronzeBids,
   aiPersonasStyle, // 2026-12-14
   merge2048Nature, // 2026-12-10

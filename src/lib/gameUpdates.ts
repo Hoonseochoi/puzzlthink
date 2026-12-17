@@ -29,9 +29,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
-        date: '12/17', icon: Trophy,
-        ko: { title: '새 오리지널 모드 퍼즐의 탑이 열렸어요', desc: '슬리더링크·히든 워드·벽바둑 II·안개 슬리더 등 30가지 게임으로 쌓은 100층 탑이에요. 한 층에 한 판, 힌트·되돌리기·이어하기 없이 시간 안에 이기거나 풀면 다음 층이 열리고, 높이 오른 순으로 랭킹에 올라요. 10층마다 탑 아이콘, 5층마다 프로필 테두리를 받아요.' },
-        en: { title: 'New original mode: Puzzle Tower', desc: 'A 100-floor tower built from 30 games, from Slitherlink and Hidden Word to Wallgo II and Fog Slither. One game per floor with no hints, undo-to-solution or resuming: win or solve it in time to open the next floor, and climb the ranking. A tower icon every 10 floors and a profile border every 5.' },
+        date: '12/18', icon: Trophy,
+        ko: { title: '새 오리지널 모드 퍼즐의 탑이 열렸어요', desc: '은하의 밤하늘로 솟은 100층 탑을 슬리더링크·히든 워드·벽바둑 II·안개 슬리더 등 30가지 게임으로 한 층씩 올라요. 힌트·정답 보기·이어하기 없이 시간 안에 깨면 다음 층이 열리고, 10층마다 별과 달의 탑 아이콘, 5층마다 프로필 테두리를 받아요.' },
+        en: { title: 'New original mode: Puzzle Tower', desc: 'Climb a 100-floor tower rising into a galaxy night, one game per floor from 30 games such as Slitherlink, Hidden Word, Wallgo II and Fog Slither. No hints, answer reveals or resuming: clear a floor in time to open the next, with a star-and-moon tower icon every 10 floors and a profile border every 5.' },
       },
     ],
   },
