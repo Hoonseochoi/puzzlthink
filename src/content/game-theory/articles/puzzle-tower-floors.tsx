@@ -334,7 +334,7 @@ const article: GTArticle = {
         blocks: [
           { type: 'p', text: '탑에서는 실패해도 잃는 게 없어요. 최고 층은 깰 때만 올라가고, 실패해도 그대로예요. 대신 도전할 때마다 새 판이 나오니 같은 판을 외워서 넘을 수는 없어요.' },
           { type: 'p', text: '한 층을 한 번에 넘을 확률을 p라고 하면, 넘을 때까지 필요한 도전은 평균 **1/p번**이에요(기하 분포). p가 1/2이면 평균 2번, 1/5이면 5번이에요. 확률이 조금만 올라도 기대 횟수는 꽤 줄어요. 그래서 막히는 층에서는 무작정 다시 누르기보다, 그 게임의 연습 판이나 공략으로 p를 올리는 편이 빨라요.' },
-          { type: 'p', text: `랭킹은 가장 높은 층 순이고, 같은 층이면 **먼저 오른 사람**이 앞이에요. 같은 층에 여러 명이 몰려 있다면 한 층만 더 올라도 그 사람들을 모두 앞지르게 돼요. 탑 화면의 "탑의 지금"에서 내 층 위아래 다섯 층에 누가 서 있는지 볼 수 있어요. 마지막 ${TOP.floor}층의 판은 이래요: ${line(TOP, 'ko')}.` },
+          { type: 'p', text: `랭킹은 가장 높은 층 순이고, 같은 층이면 **먼저 오른 사람**이 앞이에요. 같은 층에 여러 명이 몰려 있다면 한 층만 더 올라도 그 사람들을 모두 앞지르게 돼요. 탑 화면의 "탑의 지금"에서 내 층 둘레에 누가 서 있는지 보고, 스크롤해서 탑 전체를 둘러볼 수 있어요. 마지막 ${TOP.floor}층의 판은 이래요: ${line(TOP, 'ko')}.` },
         ],
       },
     ],
@@ -423,7 +423,7 @@ const article: GTArticle = {
         blocks: [
           { type: 'p', text: 'Failing in the tower costs nothing. Your best floor rises only on a clear and stays put on a loss. But every try is a fresh board, so you cannot memorise your way past a floor.' },
           { type: 'p', text: 'If your chance of clearing a floor in one go is p, you need **1/p tries** on average (a geometric distribution): 2 tries at p = 1/2, 5 tries at p = 1/5. A small gain in p cuts the expected tries noticeably, so on a floor that stops you, raising p with practice boards or the game\'s guide is faster than pressing retry again and again.' },
-          { type: 'p', text: `The ranking goes by highest floor, and on the same floor **whoever got there first** is ahead. When several people crowd one floor, a single floor more puts you ahead of all of them. "The tower now" on the tower page shows who stands on the five floors above and below yours. The top is floor ${TOP.floor}: ${line(TOP, 'en')}.` },
+          { type: 'p', text: `The ranking goes by highest floor, and on the same floor **whoever got there first** is ahead. When several people crowd one floor, a single floor more puts you ahead of all of them. "The tower now" on the tower page shows who stands round your floor, and you can scroll through the whole tower. The top is floor ${TOP.floor}: ${line(TOP, 'en')}.` },
         ],
       },
     ],

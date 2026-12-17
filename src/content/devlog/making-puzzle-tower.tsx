@@ -89,7 +89,7 @@ const article: DevlogArticle = {
           { type: 'p', text: '층이 오를 때 어려워지는 방법은 네 가지예요. **판 크기**(5×5 슬리더링크에서 시작해 점점 커져요), **AI 난이도**(쉬움 → 보통 → 어려움 → 매우 어려움), **제한 시간**, 그리고 **도전 과제**예요. 한 번에 하나씩만 올리려고 했어요. 같은 게임이 다시 나오면 판이 커지거나, AI가 강해지거나, 시간이 줄거나, 과제가 붙어요.' },
           map('ko'),
           { type: 'table', head: ['구간', '층', '층 수', '이 구간의 특징'], rows: bandRows('ko') },
-          { type: 'p', text: `구간마다 색이 있어서, 탑 그림의 열 단도 이 다섯 색으로 칠해져요. 10층마다는 **보스 층**이에요. 그 구간을 마무리하는 판이라 그림이 크고, 깼을 때 축하 화면이 따로 있어요. 과제가 붙은 층은 모두 ${CHALLENGED}개예요.` },
+          { type: 'p', text: `구간마다 색이 있어서, 층 번호와 탑 지도도 이 다섯 색으로 칠해져요. 10층마다는 **보스 층**이에요. 그 구간을 마무리하는 판이라 그림이 크고, 깼을 때 축하 화면이 따로 있어요. 과제가 붙은 층은 모두 ${CHALLENGED}개예요.` },
         ],
       },
       {
@@ -152,7 +152,7 @@ const article: DevlogArticle = {
         id: 'art',
         title: '은하의 밤',
         blocks: [
-          { type: 'p', text: '테마는 **은하의 밤**이에요. 짙은 남색 하늘에 보랏빛 성운과 은하수가 흐르고, 초승달이 떠 있고, 별이 반짝이다 가끔 별똥별이 지나가요. 탑은 구름 바다에서 솟아 그 하늘로 올라가요. 탑의 열 단은 다섯 구간의 색으로 칠해져 있고, 창에 층마다 불이 켜지고, 작은 바둑알이 탑을 오르고, 꼭대기의 별이 빛살을 내며 반짝여요.' },
+          { type: 'p', text: '테마는 **은하의 밤**이에요. 짙은 남색 하늘에 보랏빛 성운과 은하수가 흐르고, 초승달이 떠 있고, 별이 반짝이다 가끔 별똥별이 지나가요. 탑은 사람이 들어가 오르는 **둥근 돌탑**이에요. 달빛을 받은 흰 돌 원통에 층마다 아치 창이 둘러 있고, 층 사이에는 금빛 테를 두른 처마가 있어요. 아치는 원통을 따라 돌아가며 좁아져서 둥근 몸통이 보이고, 창마다 안쪽에서 따뜻한 불이 켜져요. 아래에는 문과 둥근 받침이 있고, 위로는 좁은 종루와 작은 돔, 금빛 첨탑과 별이 올라가요. 구름 바다 위에 서 있고, 바둑알 둘이 문으로 걸어 들어가고, 한 명은 가운데 창들을 지나 위로 올라가요. 탑의 지금 화면도 이 탑의 층을 그대로 쌓은 모양이라, 내 층이 가장 넓고 밝게 빛나요.' },
           { type: 'p', text: '그림은 게임 타이틀 화면과 같은 방식으로 만들었어요. **이미지 파일 없이** 서버에서 그린 SVG이고, 각 부분이 정해진 순서대로 한 번씩 움직여요. 반짝임과 별똥별은 SVG 안의 스타일로 돌고, 기기에서 **동작 줄이기**를 켜면 멈춰요. 페이지 뒤의 밤하늘도 CSS 그라데이션으로만 그린 별이라 내려받을 그림이 없어요.' },
           { type: 'p', text: '층을 깨면 별이 터지고 별빛 기둥이 솟으며 별똥별이 하늘을 가로질러요. 5층마다는 새 테두리를, 10층마다는 새 아이콘을 보여 주고, 다음 층이 카드처럼 뒤집혀 나와요. 이 연출도 동작 줄이기를 켜면 움직이지 않아요.' },
         ],
@@ -170,7 +170,7 @@ const article: DevlogArticle = {
         title: '랭킹과 탑의 지금',
         blocks: [
           { type: 'p', text: '랭킹은 **가장 높은 층** 순이고, 같은 층이면 **먼저 오른 사람**이 앞이에요. 층은 깰 때만 오르니, 같은 층에서는 먼저 도착한 기록이 그대로 남아요.' },
-          { type: 'p', text: '탑 화면의 **탑의 지금**은 내 층을 가운데 두고 위아래 다섯 층을 보여 줘요. 층마다 거기 선 사람들이 보여서, 바로 위층에 누가 있는지, 내 아래에서 누가 쫓아오는지 알 수 있어요. 숫자 하나뿐인 랭킹보다 탑을 같이 오르는 느낌이 나게 하고 싶었어요.' },
+          { type: 'p', text: '탑 화면의 **탑의 지금**은 내 층을 가운데 두고 탑의 층을 쌓아 보여 줘요. 내 층이 가장 크고 밝고, 멀어질수록 층이 작고 어두워져요. 스크롤하면 탑 전체를 오르내릴 수 있고, 층을 누르면 그 층에 선 사람이 모두 나와요. 층마다 거기 선 사람들이 보여서, 바로 위층에 누가 있는지, 내 아래에서 누가 쫓아오는지 알 수 있어요. 숫자 하나뿐인 랭킹보다 탑을 같이 오르는 느낌이 나게 하고 싶었어요.' },
           { type: 'p', text: '층마다 어떤 게임이 나오고 구간마다 무엇을 준비하면 좋은지는 층별 구성 칼럼에 따로 정리했어요.' },
           links('ko'),
         ],
@@ -182,7 +182,8 @@ const article: DevlogArticle = {
       'supabase/migrations/20271227100500_puzzle_tower.sql — 층 시작, 새 판 고르기, 판정, 랭킹, 탑의 지금',
       'supabase/migrations/20271227100600_puzzle_tower_rewards.sql — 아이콘과 테두리',
       'scripts/puzzle-tower/pool.ts — 논리 퍼즐 판 풀 만들기',
-      'src/components/puzzleTower/TowerArt.tsx, TowerSky.tsx, TowerResultView.tsx — 은하의 밤 그림과 클리어 연출',
+      'src/components/puzzleTower/towerSvg.ts, TowerSky.tsx, TowerResultView.tsx — 둥근 돌탑과 은하의 밤 그림, 클리어 연출',
+      'src/components/puzzleTower/TowerClimb.tsx — 탑의 지금: 내 층을 가운데로 스크롤하는 탑',
       'src/components/puzzleTower/TowerIcons.tsx, TowerBorder.tsx — 탑 아이콘과 프로필 테두리',
     ],
   },
@@ -218,7 +219,7 @@ const article: DevlogArticle = {
           { type: 'p', text: 'A floor can get harder in four ways: **board size** (starting from a 5×5 slitherlink and growing), **AI level** (easy → normal → hard → very hard), **time limit** and **challenge**. The aim was to raise one at a time. When a game comes back, its board is bigger, its AI stronger, its clock shorter, or a challenge is added.' },
           map('en'),
           { type: 'table', head: ['Band', 'Floors', 'Count', 'What it brings'], rows: bandRows('en') },
-          { type: 'p', text: `Each band has its own colour, and the ten tiers of the tower art are painted in these five. Every tenth floor is a **boss floor**: it closes its band, has bigger art and its own celebration. ${CHALLENGED} floors carry a challenge.` },
+          { type: 'p', text: `Each band has its own colour, used for the floor numbers and the tower map. Every tenth floor is a **boss floor**: it closes its band, has bigger art and its own celebration. ${CHALLENGED} floors carry a challenge.` },
         ],
       },
       {
@@ -281,7 +282,7 @@ const article: DevlogArticle = {
         id: 'art',
         title: 'A galaxy night',
         blocks: [
-          { type: 'p', text: 'The theme is **a galaxy night**: a deep navy sky with a violet nebula and the Milky Way, a crescent moon, stars that twinkle and now and then a shooting star. The tower rises out of a sea of cloud into that sky. Its ten tiers are painted in the five band colours, its windows light up floor by floor, a little go stone climbs it, and the star on the spire flares with rays.' },
+          { type: 'p', text: 'The theme is **a galaxy night**: a deep navy sky with a violet nebula and the Milky Way, a crescent moon, stars that twinkle and now and then a shooting star. The tower is **a round stone tower people climb into**: a moonlit pale stone cylinder with a ring of arched windows on every storey and gold-trimmed ledges between them. The arches narrow as they turn round the curve, so the body reads as round, and every window is lit warm from inside. A doorway and a round plinth sit at the foot; a narrower belfry, a small dome, a gold spire and the star rise at the top. It stands on a sea of cloud, two go stones walk in at the door and one climbs past the centre windows. The tower view on the page is built from the same storeys, with your own floor the widest and brightest.' },
           { type: 'p', text: 'The art is made the same way as the game title screens: **no image files**, an SVG drawn on the server whose parts each move once, in order. The twinkle and the shooting star run on the SVG\'s own styles and stop when **reduce motion** is on. The night sky behind the pages is CSS gradients only, so there is no picture to download.' },
           { type: 'p', text: 'A clear bursts into stars and rises in a beam of starlight while shooting stars cross the sky. Every 5th floor shows the new border, every 10th the new icon, and the next floor turns over like a card. With reduce motion on, none of it moves.' },
         ],
@@ -299,7 +300,7 @@ const article: DevlogArticle = {
         title: 'The ranking and the tower now',
         blocks: [
           { type: 'p', text: 'The ranking goes by **highest floor**, and on the same floor **whoever got there first** is ahead. Floors only move on a clear, so the earlier arrival on a floor stays on record.' },
-          { type: 'p', text: '**The tower now** on the tower page puts your floor in the middle and shows the five floors above and below, with the people standing on each. You can see who is just above you and who is coming up behind. We wanted it to feel like climbing together, not just a number in a list.' },
+          { type: 'p', text: '**The tower now** on the tower page stacks the storeys of the tower round your floor, with the people standing on each. Your floor is the biggest and brightest, and storeys shrink and dim the farther they are; scroll to travel the whole tower, and tap a floor to see everyone on it. You can see who is just above you and who is coming up behind. We wanted it to feel like climbing together, not just a number in a list.' },
           { type: 'p', text: 'Which game is on which floor, and what to prepare in each band, is in a separate floor-by-floor column.' },
           links('en'),
         ],
@@ -311,7 +312,8 @@ const article: DevlogArticle = {
       'supabase/migrations/20271227100500_puzzle_tower.sql — starting a floor, picking a fresh board, judging, ranking, the tower view',
       'supabase/migrations/20271227100600_puzzle_tower_rewards.sql — icons and borders',
       'scripts/puzzle-tower/pool.ts — building the logic board pool',
-      'src/components/puzzleTower/TowerArt.tsx, TowerSky.tsx, TowerResultView.tsx — the galaxy-night art and clear animations',
+      'src/components/puzzleTower/towerSvg.ts, TowerSky.tsx, TowerResultView.tsx — the round stone tower, the galaxy night and clear animations',
+      'src/components/puzzleTower/TowerClimb.tsx — the tower view, scrolling round my floor',
       'src/components/puzzleTower/TowerIcons.tsx, TowerBorder.tsx — tower icons and profile borders',
     ],
   },
