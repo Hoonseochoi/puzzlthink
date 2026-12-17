@@ -169,8 +169,18 @@ const ROWS: Row[] = [
 
 export const TOWER_TOP = 100;
 
-export const FLOORS: readonly TowerFloor[] = ROWS.map(([game, sl, limitSec, challenge], i) => {
+/**
+ * The rows above hold the first, tight clocks. On 12/18 the owner asked for roomy ones (a floor can take longer than it
+ * looks), so every limit is scaled: plain floors ×2, 'time' challenge floors ×1.5 (still the tightest, but not a
+ * sprint), rounded up to the half minute. Retune here, then refresh public.tower_floors (scripts/puzzle-tower/floors-sql.ts).
+ */
+const ROOMY = 2;
+const ROOMY_TIMED = 1.5;
+const roomy = (sec: number, challenge?: TowerChallenge) => Math.ceil((sec * (challenge?.kind === 'time' ? ROOMY_TIMED : ROOMY)) / 30) * 30;
+
+export const FLOORS: readonly TowerFloor[] = ROWS.map(([game, sl, rawSec, challenge], i) => {
   const floor = i + 1;
+  const limitSec = roomy(rawSec, challenge);
   const sized = isPoolGame(game) || game === 'fog_slither';
   return {
     floor, game, limitSec,

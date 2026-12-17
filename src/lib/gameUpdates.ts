@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/18', icon: Timer,
+        ko: { title: '층마다 시간을 넉넉하게 늘렸어요', desc: '모든 층의 제한 시간을 두 배로 늘렸어요. 「○분 안에」 도전 층도 1.5배로 늘려서, 서두르지 않고 차분히 풀 수 있어요.' },
+        en: { title: 'More time on every floor', desc: 'Every floor\'s time limit is doubled, and the "within N minutes" challenge floors get half as much again, so you can play without rushing.' },
+      },
+      {
         date: '12/18', icon: Sparkles,
         ko: { title: '탑이 사람들이 오르는 둥근 돌탑으로 새로 단장했어요', desc: '아치 창마다 불이 켜진 둥근 탑으로 다시 그렸어요. 탑의 지금에서는 내 층이 가장 크게 빛나고, 스크롤해서 탑 전체를 둘러보며 층을 누르면 그 층에 선 사람을 모두 볼 수 있어요.' },
         en: { title: 'The tower is now a round stone tower people climb', desc: 'The tower is redrawn as a round stone tower with lit arched windows. In The tower now, your floor is the biggest and brightest; scroll through the whole tower and tap a floor to see everyone on it.' },
