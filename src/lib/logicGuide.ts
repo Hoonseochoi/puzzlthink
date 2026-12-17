@@ -1,4 +1,5 @@
-// 마슈 · 노노그램 · 스타배틀 공략 pages: copy (ko / en) and the small pictures for each technique.
+// The logic-puzzle 공략 pages (마슈 · 노노그램 · 스타배틀 · 누리카베 · 히토리 · 켄켄 · 육각 슬리더링크 · 라이트업 …):
+// copy (ko / en), the small pictures for each technique, and the step text of the worked examples.
 import type { Figure } from '@/components/logic/LogicDiagram';
 import type { LogicGameId } from './logicPuzzles';
 
@@ -12,6 +13,8 @@ export type GuideCopy = {
   mistakesTitle: string; mistakes: string[]; tipsTitle: string; tips: string[];
   ctaTitle: string; ctaBody: string; ctaPlay: string;
   faqTitle: string; faq: { q: string; a: string }[];
+  /** A worked example: one step per picture of src/lib/logicGuideExamples.ts (the first is the empty puzzle). */
+  example?: { title: string; intro: string; steps: { title: string; body: string }[] };
 };
 
 // ── Pictures ──
@@ -83,7 +86,10 @@ export const FIGURES: Record<string, Figure> = {
   hexCountIn: { kind: 'hex', cells: [[0, 0, 2], [1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1]], ins: [0, 2, 3, 5, 6], outs: [1, 4], lines: [[0, 0], [0, 3]], freshCells: [2, 3, 5, 6], freshCrosses: [[0, 1], [0, 2], [0, 4], [0, 5]] },
   hexReach: { kind: 'hex', cells: [[0, 0], [1, 0], [2, 0], [1, -1], [2, -1], [0, 1], [1, 1]], ins: [0, 1, 2], outs: [3, 4, 5, 6], freshCells: [1], freshCrosses: [[1, 1], [1, 4]], fresh: [[1, 0], [1, 2], [1, 3], [1, 5]] },
   hexProbe: { kind: 'hex', cells: [[0, 0], [0, -1], [1, -1]], lines: [[0, 5], [0, 0]], bad: [[1, 1]] },
+  hexEdge: { kind: 'hex', cells: [[0, 0, 1], [1, -1], [1, 0], [0, 1], [-1, 1]], rim: [[0, 4], [0, 5], [1, 4], [1, 5], [4, 4], [4, 5]], outs: [0], freshCells: [0], freshCrosses: [[0, 4], [0, 5]] },
+  hexCorner: { kind: 'hex', cells: [[0, 0, 5], [1, -1], [-1, 0], [0, -1]], rim: [[0, 1], [0, 2], [0, 3]], ins: [0, 1], outs: [2, 3], freshCells: [0], lines: [[0, 4], [0, 5]], fresh: [[0, 1], [0, 2], [0, 3]] },
   // 히토리
+  hitoriTriple: { kind: 'hitori', nums: ['2221'], marks: ['#o#.'], fresh: [[0, 0], [0, 1], [0, 2]] },
   hitoriRepeat: { kind: 'hitori', nums: ['2132'], marks: ['#ooo'], fresh: [[0, 0]] },
   hitoriTouch: { kind: 'hitori', nums: ['1132', '3211'], marks: ['##..', '....'], bad: [[0, 0], [0, 1]], dup: [[1, 2], [1, 3]] },
   hitoriAlone: { kind: 'hitori', nums: ['212', '131', '323'], marks: ['...', '.o.', '...'], fresh: [[1, 1]] },
@@ -99,6 +105,18 @@ export const FIGURES: Record<string, Figure> = {
   kenBig: { kind: 'ken', rows: 1, cols: 2, cages: [{ cells: [[0, 0], [0, 1]], label: '3−' }], notes: [[0, 0, '14'], [0, 1, '14']], fresh: [[0, 0], [0, 1]] },
   kenProduct: { kind: 'ken', rows: 2, cols: 2, cages: [{ cells: [[0, 0], [0, 1], [1, 0]], label: '24×' }, { cells: [[1, 1]], label: '1' }], values: ['..', '.1'], notes: [[0, 0, '234'], [0, 1, '234'], [1, 0, '234']], fresh: [[0, 0], [0, 1], [1, 0]] },
   kenLine: { kind: 'ken', rows: 2, cols: 4, cages: [{ cells: [[0, 0], [0, 1], [0, 2]], label: '7+' }, { cells: [[0, 3], [1, 3]], label: '1−' }, { cells: [[1, 0], [1, 1], [1, 2]], label: '8+' }], values: ['...3', '....'], fresh: [[0, 3]] },
+  kenUnique: { kind: 'ken', rows: 1, cols: 4, cages: [{ cells: [[0, 0], [0, 1]], label: '7+' }, { cells: [[0, 2], [0, 3]], label: '3+' }], notes: [[0, 0, '34'], [0, 1, '34'], [0, 2, '12'], [0, 3, '12']], fresh: [[0, 0], [0, 1], [0, 2], [0, 3]] },
+  kenRepeat: { kind: 'ken', rows: 2, cols: 2, cages: [{ cells: [[0, 0], [1, 0], [1, 1]], label: '12×' }, { cells: [[0, 1]], label: '4' }], values: ['24', '32'], fresh: [[0, 0], [1, 1]] },
+  kenPair: { kind: 'ken', rows: 1, cols: 4, cages: [{ cells: [[0, 0], [0, 1]], label: '4+' }, { cells: [[0, 2], [0, 3]], label: '2÷' }], notes: [[0, 0, '13'], [0, 1, '13'], [0, 2, '24'], [0, 3, '24']], fresh: [[0, 2], [0, 3]] },
+  // 라이트업
+  lightRule: { kind: 'light', rows: ['..#..', '.....', '..o.#', '.....'] },
+  lightClash: { kind: 'light', rows: ['o..o', '#..#', '.o#o'] },
+  lightZero: { kind: 'light', rows: ['.x.', 'x0x', '.x.'], fresh: [[0, 1], [1, 0], [1, 2], [2, 1]] },
+  lightFull: { kind: 'light', rows: ['.o3o.', '..o..', '.....'], fresh: [[0, 1], [0, 3], [1, 2]] },
+  lightDone: { kind: 'light', rows: ['.o.', 'x2x', '.o.'], fresh: [[1, 0], [1, 2]] },
+  lightLit: { kind: 'light', rows: ['#.#.', 'o...', '#.#.'], fresh: [[1, 1], [1, 2], [1, 3]] },
+  lightOnly: { kind: 'light', rows: ['0x#', '#o#', '###'], fresh: [[1, 1]] },
+  lightDiag3: { kind: 'light', rows: ['x.x', '.3.', 'x.x'], fresh: [[0, 0], [0, 2], [2, 0], [2, 2]] },
   kenHidden: { kind: 'ken', rows: 2, cols: 4, cages: [{ cells: [[0, 0], [0, 1]], label: '3+' }, { cells: [[0, 2], [1, 2]], label: '2÷' }, { cells: [[0, 3], [1, 3]], label: '1−' }, { cells: [[1, 0], [1, 1]], label: '7+' }], values: ['..43', '....'], notes: [[0, 0, '12'], [0, 1, '12']], fresh: [[0, 2]] },
 };
 
@@ -846,10 +864,10 @@ const MAGIC_EN: GuideCopy = {
 
 const NURI_KO: GuideCopy = {
   metaTitle: '누리카베(섬 만들기) 공략 — 숫자 섬과 바다 규칙, 풀이 기술 총정리 | PUZZLTHINK',
-  metaDescription: '누리카베 처음이라면? 숫자마다 그 크기의 섬 하나, 바다는 한 덩어리, 2×2 돌 덩어리 금지. 1의 둘레, 두 섬 사이, 닿지 않는 칸, 나갈 길이 하나뿐인 섬 같은 실전 풀이 기술을 그림으로 정리했어요.',
+  metaDescription: '누리카베 처음이라면? 숫자마다 그 크기의 섬 하나, 바다는 한 덩어리, 2×2 돌 덩어리 금지. 1의 둘레, 두 섬 사이, 닿지 않는 칸, 나갈 길이 하나뿐인 섬 같은 실전 풀이 기술과 6×6 예제 풀이를 그림으로 정리했어요.',
   keywords: ['누리카베', '섬 만들기', 'Nurikabe', '누리카베 공략', '누리카베 푸는 법', '섬 퍼즐', '니코리 퍼즐', '논리 퍼즐'],
   back: '누리카베로 돌아가기', eyebrow: 'NURIKABE GUIDE', title: '누리카베(섬 만들기) 공략', lead: '섬은 숫자만큼, 바다는 한 덩어리로.',
-  intro: '누리카베는 숫자가 적힌 칸마다 그 숫자 크기의 섬을 만들고, 나머지 칸을 바둑알 바다로 채우는 퍼즐이에요. 잘 푸는 사람은 섬보다 바다를 먼저 봐요. 섬이 될 수 없는 칸을 돌로 채우다 보면 섬 모양이 저절로 드러나거든요. 아래 기술 일곱 개면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
+  intro: '누리카베는 숫자가 적힌 칸마다 그 숫자 크기의 섬을 만들고, 나머지 칸을 바둑알 바다로 채우는 퍼즐이에요. 잘 푸는 사람은 섬보다 바다를 먼저 봐요. 섬이 될 수 없는 칸을 돌로 채우다 보면 섬 모양이 저절로 드러나거든요. 아래 기술 일곱 개와 예제 하나면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
   tocTitle: '목차', rulesTitle: '기본 규칙',
   rules: [
     '숫자가 적힌 칸은 섬이에요. 숫자는 그 섬의 칸 수예요(숫자 칸 포함).',
@@ -877,6 +895,20 @@ const NURI_KO: GuideCopy = {
       { id: 'nuriSeaExit', title: '바다 이어 주기', body: '바다 조각이 빠져나갈 빈칸이 하나뿐이라면 그 칸도 바다예요. 바다는 한 덩어리여야 하니, 갇힌 돌은 그 칸으로 다른 바다와 이어져야 해요.' },
     ] },
   ],
+  example: {
+    title: '예제 따라 풀기 — 6×6 처음부터 끝까지',
+    intro: '게임에서 실제로 나오는 6×6 판 하나를 위 기술만으로 풀어 봐요. 금색이 각 단계에서 새로 정한 칸이에요. 칸은 (줄, 칸)으로 불러요. (1, 1)이 왼쪽 위, (6, 6)이 오른쪽 아래예요. 이 판은 답이 하나뿐이고, 찍지 않고 끝까지 풀리는지 컴퓨터로 확인했어요.',
+    steps: [
+      { title: '문제', body: '숫자 여섯 개: 2, 1, 2, 3, 4, 2. 섬 칸은 모두 14칸이니, 나머지 22칸이 바다예요. 가장 쉬운 1과, 두 숫자 사이에 낀 칸부터 찾아요.' },
+      { title: '① 1의 둘레와 두 섬 사이', body: '(2, 2)의 1은 혼자서 끝난 섬이라 네 옆이 모두 돌이에요. 맨 아랫줄 (6, 2)는 4와 2 사이에 끼어 있어서, 땅이 되면 두 섬이 붙어 버려요. 그래서 돌이에요.' },
+      { title: '② 닿지 않는 칸', body: '어느 숫자에서도 닿지 않는 칸을 찾아요. (1, 1)은 1이 막혀 있고 다른 숫자는 너무 멀어요. 위쪽 2는 한 칸, 3은 두 칸, 4는 세 칸까지만 뻗으니 (1, 6), (2, 5), (2, 6), (3, 3), (3, 5)도 바다예요.' },
+      { title: '③ 4의 출구와 첫 섬 완성', body: '(6, 1)의 4는 오른쪽이 돌이라 위로만 자랄 수 있어요. (5, 1)은 땅이에요. 오른쪽 위에서는 (1, 6)·(2, 5)·(2, 6) 돌이 ㄱ자라서 (1, 5)까지 돌이면 2×2가 돼요. (1, 5)는 땅이고, 옆의 2와 붙어 섬이 다 찼으니 (1, 3)과 (2, 4)를 돌로 닫아요.' },
+      { title: '④ 가운데 2', body: '(2, 3)·(2, 4)·(3, 3) 돌이 ㄱ자라 (3, 4)는 땅이에요. (3, 4)는 바로 아래 2에 붙어 두 칸 섬이 완성돼요. 남은 둘레 (4, 3), (4, 5), (5, 4)를 돌로 막아요.' },
+      { title: '⑤ 오른쪽 3', body: '(2, 5)·(2, 6)·(3, 5) 돌 때문에 (3, 6)은 땅이에요. 이 땅이 섬에 이어질 길은 아래 (4, 6)뿐이고, 그 아래가 3이에요. (3, 6), (4, 6), (5, 6)으로 3칸이 찼으니 (5, 5)와 (6, 6)을 돌로 닫아요.' },
+      { title: '⑥ 아래쪽 정리', body: '(6, 5)는 어느 섬도 닿지 않아 돌이에요. (6, 4)는 돌 셋과 2×2를 이루는 자리라 땅이고, 옆의 2와 붙어 섬이 차니 (5, 3)을 돌로 닫아요. (4, 2)도 2×2를 막으려면 땅이에요. 그리고 (6, 2)의 돌이 다른 바다로 이어질 출구는 (5, 2)뿐이라 (5, 2)도 돌이에요.' },
+      { title: '⑦ 마지막 4', body: '(4, 2) 땅은 어느 섬엔가 속해야 하는데 열린 이웃이 (4, 1)뿐이에요. (4, 1)을 땅으로 두면 4가 (6, 1), (5, 1), (4, 1), (4, 2)로 딱 4칸이 돼요. 남은 (3, 1)을 돌로 닫으면 완성! 바다 22칸이 한 덩어리로 이어지고, 2×2 바다는 하나도 없어요.' },
+    ],
+  },
   mistakesTitle: '자주 하는 실수',
   mistakes: [
     '숫자 칸을 빼고 세기 — 숫자는 숫자 칸까지 포함한 섬의 크기예요.',
@@ -903,10 +935,10 @@ const NURI_KO: GuideCopy = {
 
 const NURI_EN: GuideCopy = {
   metaTitle: 'Nurikabe Guide — Island and Sea Rules, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Nurikabe? One island per number, one connected sea, no 2×2 pools. Learn the real techniques with pictures: around the 1s, between two islands, unreachable cells, islands with one way out.',
+  metaDescription: 'New to Nurikabe? One island per number, one connected sea, no 2×2 pools. Learn the real techniques with pictures: around the 1s, between two islands, unreachable cells, islands with one way out, and a 6×6 solved step by step.',
   keywords: ['Nurikabe', 'Nurikabe guide', 'how to solve Nurikabe', 'island puzzle', 'Nikoli puzzle', 'logic puzzle'],
   back: 'Back to Nurikabe', eyebrow: 'NURIKABE GUIDE', title: 'Nurikabe Guide', lead: 'Islands as big as their numbers, one sea.',
-  intro: 'In Nurikabe every number grows an island of exactly that many cells, and every other cell is sea, laid with stones. Good solvers look at the sea first: fill the cells that can\'t be island and the islands appear by themselves. These seven techniques take you through a 10×10 challenge without a single guess.',
+  intro: 'In Nurikabe every number grows an island of exactly that many cells, and every other cell is sea, laid with stones. Good solvers look at the sea first: fill the cells that can\'t be island and the islands appear by themselves. These seven techniques and one worked example take you through a 10×10 challenge without a single guess.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'A numbered cell is part of an island. The number is the island\'s size, counting the numbered cell.',
@@ -934,6 +966,20 @@ const NURI_EN: GuideCopy = {
       { id: 'nuriSeaExit', title: 'Keep the sea connected', body: 'If a piece of sea has only one open cell to escape through, that cell is sea too: the sea must be one piece, so the trapped stones have to connect through it.' },
     ] },
   ],
+  example: {
+    title: 'Worked example — a 6×6 from start to finish',
+    intro: 'A real 6×6 board from the game, solved with only the techniques above. Gold marks what each step decides. Cells are named (row, column): (1, 1) is the top left, (6, 6) the bottom right. The board has one answer and was checked by computer to solve without guessing.',
+    steps: [
+      { title: 'The puzzle', body: 'Six numbers: 2, 1, 2, 3, 4 and 2. That makes 14 island cells, so the other 22 are sea. Start with the 1 and with cells squeezed between two numbers.' },
+      { title: '① Around the 1, between two islands', body: 'The 1 at (2, 2) is a finished island, so its four neighbours are stones. On the bottom row, (6, 2) sits between the 4 and a 2; as land it would join them, so it is a stone.' },
+      { title: '② Out of reach', body: 'Look for cells no number can reach. (1, 1) is fenced off from the 1 and too far from everything else. The top 2 spreads one cell, the 3 two and the 4 three, so (1, 6), (2, 5), (2, 6), (3, 3) and (3, 5) are sea too.' },
+      { title: '③ The 4\'s exit, the first island', body: 'The 4 at (6, 1) has a stone on its right, so it can only grow up: (5, 1) is land. At the top right, the stones at (1, 6), (2, 5) and (2, 6) form an L, so a stone at (1, 5) would make a 2×2. (1, 5) is land, it completes the 2 beside it, and stones at (1, 3) and (2, 4) close that island.' },
+      { title: '④ The middle 2', body: 'The stones at (2, 3), (2, 4) and (3, 3) form an L, so (3, 4) is land. It joins the 2 just below and finishes that island; stones at (4, 3), (4, 5) and (5, 4) close it.' },
+      { title: '⑤ The 3 on the right', body: 'The stones at (2, 5), (2, 6) and (3, 5) make (3, 6) land. Its only way to an island is down through (4, 6) to the 3. (3, 6), (4, 6) and (5, 6) make three cells, so stones at (5, 5) and (6, 6) close it.' },
+      { title: '⑥ Tidying the bottom', body: '(6, 5) is out of every island\'s reach: a stone. A stone at (6, 4) would complete a 2×2, so it is land; it finishes the bottom 2, and a stone at (5, 3) closes it. (4, 2) is land for the same 2×2 reason. And the stone at (6, 2) can only reach the rest of the sea through (5, 2), so (5, 2) is a stone.' },
+      { title: '⑦ The last 4', body: 'The land at (4, 2) must belong to an island, and its only open neighbour is (4, 1). With it, the 4 is (6, 1), (5, 1), (4, 1) and (4, 2): exactly four. A stone at (3, 1) closes it and the board is done: one sea of 22 stones and no 2×2 pool.' },
+    ],
+  },
   mistakesTitle: 'Common mistakes',
   mistakes: [
     'Not counting the numbered cell — the number is the island\'s size including itself.',
@@ -960,10 +1006,10 @@ const NURI_EN: GuideCopy = {
 
 const HITORI_KO: GuideCopy = {
   metaTitle: '히토리 공략 — 겹치는 숫자 덮기 규칙과 풀이 기술 총정리 | PUZZLTHINK',
-  metaDescription: '히토리 처음이라면? 줄마다 같은 숫자는 한 번만, 돌끼리는 붙지 않게, 남은 칸은 한 덩어리로. 혼자인 숫자, 사이에 낀 칸, 나란히 붙은 쌍, 끊기면 안 되는 칸 같은 실전 기술을 그림으로 정리했어요.',
+  metaDescription: '히토리 처음이라면? 줄마다 같은 숫자는 한 번만, 돌끼리는 붙지 않게, 남은 칸은 한 덩어리로. 혼자인 숫자, 사이에 낀 칸, 나란히 붙은 쌍, 끊기면 안 되는 칸 같은 실전 기술과 6×6 예제 풀이를 그림으로 정리했어요.',
   keywords: ['히토리', 'Hitori', '히토리 공략', '히토리 푸는 법', '숫자 지우기 퍼즐', '니코리 퍼즐', '논리 퍼즐'],
   back: '히토리로 돌아가기', eyebrow: 'HITORI GUIDE', title: '히토리 공략', lead: '겹치는 숫자는 덮고, 남은 칸은 하나로.',
-  intro: '히토리는 숫자가 가득한 판에서 겹치는 숫자를 바둑알로 덮어, 가로·세로 줄마다 같은 숫자가 한 번씩만 남게 하는 퍼즐이에요. 이름은 일본어로 "혼자"라는 뜻이에요. 잘 푸는 사람은 덮을 칸보다 남길 칸을 먼저 찾아요. 남길 칸이 정해지면 덮을 칸이 따라오거든요. 아래 기술 여섯 개면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
+  intro: '히토리는 숫자가 가득한 판에서 겹치는 숫자를 바둑알로 덮어, 가로·세로 줄마다 같은 숫자가 한 번씩만 남게 하는 퍼즐이에요. 이름은 일본어로 "혼자"라는 뜻이에요. 잘 푸는 사람은 덮을 칸보다 남길 칸을 먼저 찾아요. 남길 칸이 정해지면 덮을 칸이 따라오거든요. 아래 기술 일곱 개와 예제 하나면 10×10 챌린지도 찍지 않고 풀 수 있어요.',
   tocTitle: '목차', rulesTitle: '기본 규칙',
   rules: [
     '가로줄과 세로줄마다 같은 숫자가 두 번 남으면 안 돼요. 겹치는 숫자를 바둑알로 덮어요.',
@@ -981,6 +1027,7 @@ const HITORI_KO: GuideCopy = {
       { id: 'hitoriAlone', title: '혼자인 숫자', body: '가로줄에도 세로줄에도 같은 숫자가 없는 칸은 덮을 이유가 없어요. 동그라미로 남겨요. 판의 상당 부분이 이렇게 바로 정해져요.' },
       { id: 'hitoriSandwich', title: '사이에 낀 칸', body: '같은 숫자 두 개 사이에 낀 칸(2 ? 2)은 남겨요. 가운데를 덮으면 양쪽 2를 둘 다 덮을 수 없으니(돌이 붙어요) 2가 두 번 남거든요.' },
       { id: 'hitoriPair', title: '나란히 붙은 쌍', body: '같은 숫자 두 개가 나란히 붙어 있으면(3 3) 둘 중 하나는 꼭 남아요. 그러니 같은 줄에 있는 다른 3은 모두 덮어요.' },
+      { id: 'hitoriTriple', title: '셋이 나란히', body: '같은 숫자 셋이 나란히 붙어 있으면(2 2 2) 가운데는 남기고 양 끝을 덮어요. 가운데를 덮으면 양옆을 둘 다 남겨야 해서 2가 두 번 남거든요.' },
     ] },
     { id: 'chain', title: '이어 가기 기술', intro: '한 칸을 정하면 둘레가 따라 정해져요.', techs: [
       { id: 'hitoriBeside', title: '돌 옆은 남기기', body: '돌을 하나 놓으면 위·아래·왼쪽·오른쪽 네 칸은 모두 남겨요. 돌끼리는 붙을 수 없으니까요.' },
@@ -990,6 +1037,20 @@ const HITORI_KO: GuideCopy = {
       { id: 'hitoriCut', title: '끊기면 안 되는 칸', body: '어떤 칸을 덮으면 남은 칸이 둘로 갈라진다면 그 칸은 남겨요. 구석 칸이 돌에 둘러싸이기 직전일 때, 마지막 출구를 지켜 주세요.' },
     ] },
   ],
+  example: {
+    title: '예제 따라 풀기 — 6×6 처음부터 끝까지',
+    intro: '게임에서 실제로 나오는 6×6 판 하나를 위 기술만으로 풀어 봐요. 금색이 각 단계에서 새로 정한 칸, 웃는 숫자 돌이 남기기로 한 칸, 검은 돌이 덮은 칸이에요. 칸은 (줄, 칸)으로 불러요. (1, 1)이 왼쪽 위예요. 답은 하나뿐이고, 찍지 않고 풀리는지 컴퓨터로 확인했어요.',
+    steps: [
+      { title: '문제', body: '36칸에 1~6이 섞여 있어요. 줄마다 겹치는 숫자를 덮되, 돌끼리 붙지 않고 남은 칸이 한 덩어리가 되게 해야 해요.' },
+      { title: '① 혼자인 숫자 14개', body: '가로줄에도 세로줄에도 짝이 없는 숫자는 덮을 이유가 없어요. 첫 줄의 4·2·5, 둘째 줄의 2·6·5 같은 칸을 먼저 남겨요. 판의 3분의 1 넘게 한 번에 정해졌어요.' },
+      { title: '② 나란히 붙은 1', body: '첫 세로줄에는 (5, 1)과 (6, 1)에 1이 나란히 붙어 있어요. 둘 중 하나는 꼭 남으니, 같은 세로줄의 다른 1인 (1, 1)은 덮어요.' },
+      { title: '③ 3 사이에 낀 1', body: '(3, 3)의 1은 위아래로 3에 끼어 있어 남겨요. 그러면 같은 가로줄의 1 (3, 4)와 세로줄의 1 (6, 3)은 덮어요. 두 돌의 이웃 (2, 4), (4, 4), (3, 5), (6, 4)는 모두 남겨요.' },
+      { title: '④ 남긴 3의 짝', body: '(3, 5)의 3을 남겼으니 같은 가로줄의 (3, 1)과 세로줄의 (1, 5)를 덮어요. (4, 4)의 3도 남겼으니 옆의 (4, 3)을 덮어요.' },
+      { title: '⑤ 오른쪽 아래 사슬', body: '(6, 4)의 4를 남겼으니 같은 줄의 (6, 6)을 덮어요. 돌 옆 (5, 6)은 남기고, 그 6의 짝 (5, 4)와 (4, 6)을 덮어요. 돌 옆 (3, 6)도 남겨요. 한 칸이 정해지면 사슬처럼 이어져요.' },
+      { title: '⑥ 끊기면 안 되는 칸', body: '(2, 6)을 덮으면 오른쪽 위 구석 (1, 6)이 갇혀요. 왼쪽 (1, 5)가 이미 돌이니까요. 그래서 (2, 6)은 남기고, 그 3의 짝 (2, 3)을 덮어요. 돌 옆 (1, 3)은 남겨요.' },
+      { title: '⑦ 마지막 1', body: '(5, 2)를 덮는다고 해 봐요. 그러면 옆의 (5, 1)은 남고, 같은 세로줄 (6, 1)의 1을 덮어야 해요. 그러면 (6, 2)가 돌 셋에 갇혀요. 그래서 (5, 2)를 남기고 (5, 1)을 덮고 (6, 1)을 남기면 완성이에요. 돌 11개, 남은 25칸이 한 덩어리예요.' },
+    ],
+  },
   mistakesTitle: '자주 하는 실수',
   mistakes: [
     '겹치지 않는 숫자 덮기 — 돌은 겹치는 숫자만 덮어요. 혼자인 숫자는 언제나 남아요.',
@@ -1015,10 +1076,10 @@ const HITORI_KO: GuideCopy = {
 
 const HITORI_EN: GuideCopy = {
   metaTitle: 'Hitori Guide — Covering Repeated Numbers, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Hitori? Each number once per row and column, no two stones touching, the rest in one piece. Learn the real techniques with pictures: lone numbers, sandwiches, adjacent pairs and cells that must not be cut.',
+  metaDescription: 'New to Hitori? Each number once per row and column, no two stones touching, the rest in one piece. Learn the real techniques with pictures: lone numbers, sandwiches, adjacent pairs, cells that must not be cut, and a 6×6 solved step by step.',
   keywords: ['Hitori', 'Hitori guide', 'how to solve Hitori', 'number puzzle', 'Nikoli puzzle', 'logic puzzle'],
   back: 'Back to Hitori', eyebrow: 'HITORI GUIDE', title: 'Hitori Guide', lead: 'Cover the repeats, keep the rest in one piece.',
-  intro: 'Hitori starts with a board full of numbers. Cover repeated numbers with stones until every row and column has each number at most once. The name is Japanese for "alone". Good solvers look for the cells that stay before the cells to cover: once a cell stays, the cells to cover follow. These six techniques take you through a 10×10 challenge without a single guess.',
+  intro: 'Hitori starts with a board full of numbers. Cover repeated numbers with stones until every row and column has each number at most once. The name is Japanese for "alone". Good solvers look for the cells that stay before the cells to cover: once a cell stays, the cells to cover follow. These seven techniques and one worked example take you through a 10×10 challenge without a single guess.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'No number may be left twice in any row or column. Cover the repeats with stones.',
@@ -1036,6 +1097,7 @@ const HITORI_EN: GuideCopy = {
       { id: 'hitoriAlone', title: 'A lone number', body: 'A number with no twin in its row or column has no reason to be covered. Ring it. A good part of the board is settled this way at once.' },
       { id: 'hitoriSandwich', title: 'The sandwich', body: 'A cell between two equal numbers (2 ? 2) stays. Covering it would mean both 2s stay (the stones would touch otherwise), and the 2 would repeat.' },
       { id: 'hitoriPair', title: 'An adjacent pair', body: 'When two equal numbers sit side by side (3 3), one of them must stay. So every other 3 in that line is covered.' },
+      { id: 'hitoriTriple', title: 'Three in a row', body: 'Three equal numbers side by side (2 2 2): keep the middle one and cover both ends. Covering the middle would force both its neighbours to stay, leaving two 2s.' },
     ] },
     { id: 'chain', title: 'Chain techniques', intro: 'Deciding one cell decides its neighbours.', techs: [
       { id: 'hitoriBeside', title: 'Keep the cells beside a stone', body: 'Every stone keeps its four neighbours: stones can never touch.' },
@@ -1045,6 +1107,20 @@ const HITORI_EN: GuideCopy = {
       { id: 'hitoriCut', title: 'A cell that must not be cut', body: 'If covering a cell would split the uncovered cells in two, it stays. Watch corner cells about to be walled in and keep their last way out.' },
     ] },
   ],
+  example: {
+    title: 'Worked example — a 6×6 from start to finish',
+    intro: 'A real 6×6 board from the game, solved with only the techniques above. Gold marks what each step decides; a smiling number stone stays, a black stone is a covered cell. Cells are named (row, column), with (1, 1) at the top left. The board has one answer and was checked by computer to solve without guessing.',
+    steps: [
+      { title: 'The puzzle', body: '36 cells of 1 to 6. Cover repeats so that no stones touch and the uncovered cells stay in one piece.' },
+      { title: '① Fourteen lone numbers', body: 'A number with no twin in its row or column never needs covering. Keep cells like the 4, 2 and 5 of the top row and the 2, 6 and 5 of the second row. More than a third of the board is settled at once.' },
+      { title: '② A pair of 1s', body: 'In the first column the 1s at (5, 1) and (6, 1) sit side by side. One of them must stay, so the other 1 of that column, (1, 1), is covered.' },
+      { title: '③ A 1 between two 3s', body: 'The 1 at (3, 3) sits between two 3s in its column, so it stays. Then the 1 at (3, 4) in its row and the 1 at (6, 3) in its column are covered, and the cells next to them, (2, 4), (4, 4), (3, 5) and (6, 4), stay.' },
+      { title: '④ Twins of kept 3s', body: 'The 3 at (3, 5) stays, so the 3s at (3, 1) in its row and (1, 5) in its column are covered. The 3 at (4, 4) stays too, so its neighbour (4, 3) is covered.' },
+      { title: '⑤ A chain at the bottom right', body: 'The 4 at (6, 4) stays, so the 4 at (6, 6) is covered. Its neighbour (5, 6) stays, so that 6\'s twins (5, 4) and (4, 6) are covered, and (3, 6) beside a stone stays. One cell sets off a chain.' },
+      { title: '⑥ A cell that must not cut', body: 'Covering (2, 6) would wall in the corner (1, 6), whose other neighbour (1, 5) is already a stone. So (2, 6) stays, its twin 3 at (2, 3) is covered, and (1, 3) beside it stays.' },
+      { title: '⑦ The last 1', body: 'Suppose (5, 2) were covered. Then (5, 1) stays, the 1 at (6, 1) below it must be covered, and (6, 2) is shut in by three stones. So (5, 2) stays, (5, 1) is covered and (6, 1) stays. Done: 11 stones, and the other 25 cells are one piece.' },
+    ],
+  },
   mistakesTitle: 'Common mistakes',
   mistakes: [
     'Covering a number that doesn\'t repeat — only repeats are covered. A lone number always stays.',
@@ -1070,10 +1146,10 @@ const HITORI_EN: GuideCopy = {
 
 const KEN_KO: GuideCopy = {
   metaTitle: '켄켄 공략 — 케이지 계산과 줄 규칙, 풀이 기술 총정리 | PUZZLTHINK',
-  metaDescription: '켄켄 처음이라면? 줄마다 1부터 N까지 한 번씩, 케이지는 적힌 덧셈·뺄셈·곱셈·나눗셈을 맞춰요. 칸 하나 케이지, 큰 차와 몫, 곱 쪼개기, 줄의 합, 한 자리뿐인 숫자 같은 실전 기술을 그림으로 정리했어요.',
+  metaDescription: '켄켄 처음이라면? 줄마다 1부터 N까지 한 번씩, 케이지는 적힌 덧셈·뺄셈·곱셈·나눗셈을 맞춰요. 칸 하나 케이지, 큰 차와 몫, 곱 쪼개기, 줄의 합, 한 자리뿐인 숫자 같은 실전 기술과 4×4 예제 풀이를 그림으로 정리했어요.',
   keywords: ['켄켄', 'KenKen', '켄켄 공략', '켄켄 푸는 법', '계산 퍼즐', '숫자 퍼즐', '스도쿠 비슷한 퍼즐', '논리 퍼즐'],
   back: '켄켄으로 돌아가기', eyebrow: 'KENKEN GUIDE', title: '켄켄 공략', lead: '줄은 스도쿠처럼, 케이지는 계산으로.',
-  intro: '켄켄은 가로·세로 줄마다 1부터 N까지 한 번씩 넣으면서, 굵은 선으로 묶인 칸(케이지)의 숫자가 적힌 계산을 맞추게 하는 퍼즐이에요. 스도쿠처럼 줄 규칙을 쓰지만, 처음 실마리는 케이지의 계산에서 나와요. 케이지마다 가능한 조합을 떠올려 후보를 메모하면 판이 차례로 풀려요. 아래 기술 다섯 개면 6×6 챌린지도 풀 수 있어요.',
+  intro: '켄켄은 가로·세로 줄마다 1부터 N까지 한 번씩 넣으면서, 굵은 선으로 묶인 칸(케이지)의 숫자가 적힌 계산을 맞추게 하는 퍼즐이에요. 스도쿠처럼 줄 규칙을 쓰지만, 처음 실마리는 케이지의 계산에서 나와요. 케이지마다 가능한 조합을 떠올려 후보를 메모하면 판이 차례로 풀려요. 아래 기술 여덟 개와 예제 하나면 6×6 챌린지도 풀 수 있어요.',
   tocTitle: '목차', rulesTitle: '기본 규칙',
   rules: [
     '가로줄과 세로줄마다 1부터 N까지의 숫자가 한 번씩 들어가요(N은 판의 크기).',
@@ -1089,14 +1165,32 @@ const KEN_KO: GuideCopy = {
   sections: [
     { id: 'basic', title: '기본 기술', intro: '판을 처음 볼 때 바로 쓸 수 있는 기술이에요.', techs: [
       { id: 'kenOne', title: '칸 하나짜리 케이지', body: '케이지가 칸 하나뿐이면 적힌 숫자가 그대로 답이에요. 가장 먼저 채우세요.' },
+      { id: 'kenUnique', title: '조합이 하나뿐인 케이지', body: '두 칸 3+는 1·2, 4×4의 두 칸 7+는 3·4뿐이에요. 4×4의 두 칸 12×도 3·4예요. 어느 칸이 어느 숫자인지는 아직 몰라도, 두 숫자를 메모해 두면 같은 줄의 다른 칸에서 그 숫자를 지울 수 있어요.' },
       { id: 'kenBig', title: '큰 차와 몫', body: '4×4에서 3−는 1과 4뿐이에요(4−1). 차나 몫이 클수록 조합이 적어요. 6×6의 5−는 1과 6, 6÷는 1과 6이에요.' },
       { id: 'kenProduct', title: '곱 쪼개기', body: '곱은 소인수로 쪼개 보세요. 4×4에서 칸 세 개의 24×는 2, 3, 4의 곱뿐이에요. 후보가 줄면 같은 줄의 다른 칸도 정해져요.' },
+      { id: 'kenRepeat', title: 'ㄱ자 케이지의 같은 숫자', body: '케이지 안이라도 줄이 다르면 같은 숫자가 올 수 있어요. ㄱ자 케이지의 양 끝 칸은 가로줄도 세로줄도 달라서, 12×가 2·3·2일 수 있어요. 이걸 놓치면 맞는 후보를 지우게 돼요.' },
     ] },
     { id: 'line', title: '줄 기술', intro: '줄마다 1부터 N까지 한 번씩이라는 규칙을 계산에 써요.', techs: [
       { id: 'kenLine', title: '줄의 합', body: '4×4의 한 줄 합은 1+2+3+4 = 10이에요. 같은 줄의 세 칸이 7+ 케이지라면 남은 한 칸은 10−7 = 3이에요. 6×6의 줄 합은 21이에요.' },
       { id: 'kenHidden', title: '한 자리뿐인 숫자', body: '줄에서 어떤 숫자가 들어갈 수 있는 칸이 하나뿐이면 그 칸이 답이에요. 앞의 두 칸이 1, 2 중 하나씩이라면 4는 남은 칸에만 들어가요.' },
+      { id: 'kenPair', title: '둘이 나눠 가진 숫자', body: '같은 줄의 두 칸이 똑같이 1·3 두 후보만 가지면, 1과 3은 그 두 칸이 나눠 가져요. 그 줄의 다른 칸에서는 1과 3을 지워요. 그림의 2÷는 원래 1·2나 2·4인데, 1이 빠지니 2·4예요.' },
     ] },
   ],
+  example: {
+    title: '예제 따라 풀기 — 4×4 처음부터 끝까지',
+    intro: '게임의 연습 4×4에서 실제로 나오는 판 하나를 위 기술만으로 풀어 봐요. 금색이 각 단계에서 새로 넣은 숫자, 작은 숫자가 메모해 둔 후보예요. 칸은 (줄, 칸)으로 불러요. (1, 1)이 왼쪽 위예요. 답은 하나뿐이고, 찍지 않고 풀리는지 컴퓨터로 확인했어요.',
+    steps: [
+      { title: '문제', body: '케이지 7개: 4+, 1−, 칸 하나짜리 4 두 개, 9+, 6×, 8×. 줄마다 1, 2, 3, 4가 한 번씩 들어가요.' },
+      { title: '① 칸 하나짜리 케이지', body: '오른쪽 위 (1, 4)와 아래 (4, 3)은 칸 하나짜리 4예요. 적힌 대로 4를 넣어요.' },
+      { title: '② ㄴ자 8×', body: '1~4 세 개를 곱해 8이 되는 건 1·2·4뿐이에요(2·2·2는 꺾인 칸이 나머지 두 칸과 줄을 같이 써서 안 돼요). 넷째 줄에는 이미 4가 있으니 4는 (3, 1)이에요. (4, 1)과 (4, 2)는 1·2로 메모해요.' },
+      { title: '③ 9+ 케이지', body: '9는 2+3+4 또는 1+4+4예요. 4가 두 번 들어가려면 양 끝 (2, 3)과 (3, 2)가 4여야 하는데, (2, 3)의 세로줄에는 이미 4가 있어요. 그래서 2·3·4이고, 4는 양 끝이 아닌 (2, 2)예요(셋째 줄에도 4가 있어요). 양 끝은 2·3이에요.' },
+      { title: '④ 네 칸 6×', body: '이 케이지의 네 칸은 모두 4가 이미 들어간 줄에 걸려 있어서 1~3만 쓸 수 있어요. 네 수를 곱해 6이 되려면 1·1·2·3뿐이에요. 넷째 세로줄의 세 칸은 서로 달라야 하니, 두 번 나오는 1 가운데 하나는 (3, 3)이에요.' },
+      { title: '⑤ 줄에 하나 남은 자리', body: '넷째 줄은 (4, 1)·(4, 2)가 1·2, (4, 3)이 4예요. 남은 숫자 3은 (4, 4)에만 들어가요.' },
+      { title: '⑥ 넷째 세로줄', body: '세로줄에 4와 3이 있으니 (2, 4)와 (3, 4)는 1·2예요. 셋째 줄에는 이미 1이 있으니 (3, 4)가 2, (2, 4)가 1이에요. 1×1×2×3 = 6으로 케이지도 맞아요.' },
+      { title: '⑦ 4+ 케이지', body: '두 칸의 합이 4라면 1+3이에요(2+2는 같은 세로줄이라 안 돼요). 둘째 줄에는 이미 1이 있으니 (2, 1)이 3, (1, 1)이 1이에요.' },
+      { title: '⑧ 마무리', body: '둘째 줄에 남은 숫자는 2라서 (2, 3) = 2, 9+에서 (3, 2) = 9 − 4 − 2 = 3이에요. 첫 줄의 1−는 2·3인데, 셋째 세로줄에 2가 있으니 (1, 3) = 3, (1, 2) = 2예요. 첫 세로줄에 1·3·4가 있으니 (4, 1) = 2, (4, 2) = 1. 완성이에요.' },
+    ],
+  },
   mistakesTitle: '자주 하는 실수',
   mistakes: [
     '케이지 안에서 숫자 겹치기 금지로 생각하기 — 같은 줄이 아니라면 케이지 안에서도 같은 숫자가 나올 수 있어요(ㄱ자 케이지의 양 끝처럼).',
@@ -1122,10 +1216,10 @@ const KEN_KO: GuideCopy = {
 
 const KEN_EN: GuideCopy = {
   metaTitle: 'KenKen Guide — Cage Arithmetic and Line Rules, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to KenKen? Every number once per row and column, and every cage makes its sum, difference, product or quotient. Learn the real techniques with pictures: one-cell cages, big differences, splitting products, line sums and hidden singles.',
+  metaDescription: 'New to KenKen? Every number once per row and column, and every cage makes its sum, difference, product or quotient. Learn the real techniques with pictures: one-cell cages, big differences, splitting products, line sums, hidden singles, and a 4×4 solved step by step.',
   keywords: ['KenKen', 'KenKen guide', 'how to solve KenKen', 'math puzzle', 'arithmetic puzzle', 'logic puzzle'],
   back: 'Back to KenKen', eyebrow: 'KENKEN GUIDE', title: 'KenKen Guide', lead: 'Lines like sudoku, cages by arithmetic.',
-  intro: 'In KenKen every row and column holds the numbers 1 to N once, and the cells in each cage (the thick outlines) make the target in its corner. The line rule is sudoku\'s, but the first clues come from the arithmetic: think of the fillings each cage allows, note the candidates, and the board unravels. These five techniques take you through a 6×6 challenge.',
+  intro: 'In KenKen every row and column holds the numbers 1 to N once, and the cells in each cage (the thick outlines) make the target in its corner. The line rule is sudoku\'s, but the first clues come from the arithmetic: think of the fillings each cage allows, note the candidates, and the board unravels. These eight techniques and one worked example take you through a 6×6 challenge.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'Every row and every column holds each number from 1 to N once (N is the board size).',
@@ -1141,14 +1235,32 @@ const KEN_EN: GuideCopy = {
   sections: [
     { id: 'basic', title: 'Basic techniques', intro: 'What you can use the moment you see the board.', techs: [
       { id: 'kenOne', title: 'One-cell cages', body: 'A cage of one cell is its own target. Fill these first.' },
+      { id: 'kenUnique', title: 'Cages with one filling', body: 'A two-cell 3+ is always 1 and 2; on 4×4 a two-cell 7+ is 3 and 4, and so is a two-cell 12×. You may not know which cell is which yet, but note both and you can strike those numbers from the rest of the line.' },
       { id: 'kenBig', title: 'Big differences and quotients', body: 'On a 4×4 board, 3− can only be 1 and 4. The bigger the difference or quotient, the fewer the fillings: on 6×6, 5− and 6÷ are both 1 and 6.' },
       { id: 'kenProduct', title: 'Split the product', body: 'Break a product into primes. On a 4×4 board a three-cell 24× can only be 2, 3 and 4. Fewer candidates decide the rest of the line too.' },
+      { id: 'kenRepeat', title: 'Repeats in a bent cage', body: 'Inside a cage a number can repeat as long as the two cells share no line. The two ends of an L-shaped cage are in different rows and columns, so a 12× can be 2·3·2. Forget this and you strike out a right candidate.' },
     ] },
     { id: 'line', title: 'Line techniques', intro: 'Use "each number once per line" in your arithmetic.', techs: [
       { id: 'kenLine', title: 'The line sum', body: 'A 4×4 line adds up to 1 + 2 + 3 + 4 = 10. If three cells of a line form a 7+ cage, the fourth is 10 − 7 = 3. A 6×6 line adds up to 21.' },
       { id: 'kenHidden', title: 'A number with one place', body: 'If a number fits in only one cell of a line, it goes there. With the first two cells holding 1 and 2 between them, the 4 has only one place left.' },
+      { id: 'kenPair', title: 'A shared pair', body: 'If two cells of a line both have only 1 and 3 left, those two numbers belong to them: strike 1 and 3 from every other cell of the line. Here the 2÷ could be 1·2 or 2·4; with 1 gone it is 2·4.' },
     ] },
   ],
+  example: {
+    title: 'Worked example — a 4×4 from start to finish',
+    intro: 'A real 4×4 board from the game\'s practice mode, solved with only the techniques above. Gold marks the numbers each step places; small digits are noted candidates. Cells are named (row, column), with (1, 1) at the top left. The board has one answer and was checked by computer to solve without guessing.',
+    steps: [
+      { title: 'The puzzle', body: 'Seven cages: 4+, 1−, two one-cell 4s, 9+, 6× and 8×. Every row and column holds 1, 2, 3 and 4 once.' },
+      { title: '① One-cell cages', body: '(1, 4) at the top right and (4, 3) at the bottom are one-cell 4s. Write the 4s in.' },
+      { title: '② The bent 8×', body: 'Three numbers from 1–4 with product 8 can only be 1·2·4 (2·2·2 fails: the corner cell shares a line with both others). Row 4 already has a 4, so the 4 goes in (3, 1), and (4, 1) and (4, 2) are 1 and 2.' },
+      { title: '③ The 9+', body: '9 is 2+3+4 or 1+4+4. Two 4s would have to sit at both ends, (2, 3) and (3, 2), but column 3 already has a 4. So the cage is 2·3·4, and the 4 is in neither end (row 3 has a 4 too): it is (2, 2). The ends are 2 and 3.' },
+      { title: '④ The four-cell 6×', body: 'Every cell of this cage lies in a line that already has a 4, so only 1–3 can go in. Four numbers with product 6 must be 1·1·2·3. The three cells in column 4 must all differ, so one of the two 1s is (3, 3).' },
+      { title: '⑤ The last spot in a row', body: 'Row 4 has 1 and 2 at (4, 1) and (4, 2) and a 4 at (4, 3). The 3 can only go in (4, 4).' },
+      { title: '⑥ Column 4', body: 'Column 4 has 4 and 3, so (2, 4) and (3, 4) are 1 and 2. Row 3 already has a 1, so (3, 4) = 2 and (2, 4) = 1. Check the cage: 1×1×2×3 = 6.' },
+      { title: '⑦ The 4+', body: 'Two cells adding to 4 are 1 and 3 (2+2 would repeat in one column). Row 2 already has a 1, so (2, 1) = 3 and (1, 1) = 1.' },
+      { title: '⑧ Finishing', body: 'Row 2 is missing a 2, so (2, 3) = 2 and the 9+ gives (3, 2) = 9 − 4 − 2 = 3. The 1− in row 1 is 2 and 3; column 3 has a 2, so (1, 3) = 3 and (1, 2) = 2. Column 1 holds 1, 3 and 4, so (4, 1) = 2 and (4, 2) = 1. Solved.' },
+    ],
+  },
   mistakesTitle: 'Common mistakes',
   mistakes: [
     'Thinking a cage can\'t repeat a number — it can, as long as the two cells are not in the same line (like the ends of an L).',
@@ -1174,10 +1286,10 @@ const KEN_EN: GuideCopy = {
 
 const HEX_KO: GuideCopy = {
   metaTitle: '육각 슬리더링크 공략 — 규칙과 안팎 칠하기, 풀이 기술 총정리 | PUZZLTHINK',
-  metaDescription: '육각 슬리더링크 처음이라면? 육각형 칸의 변을 이어 고리 하나를 만들고, 숫자는 그 칸을 두른 선의 개수예요. 0과 5, 점에서 이어 가기, 고리 안팎 칠하기, 하나의 고리 같은 실전 기술을 그림으로 정리했어요.',
+  metaDescription: '육각 슬리더링크 처음이라면? 육각형 칸의 변을 이어 고리 하나를 만들고, 숫자는 그 칸을 두른 선의 개수예요. 0과 5, 점에서 이어 가기, 고리 안팎 칠하기, 하나의 고리 같은 실전 기술과 ⬡4 예제 풀이를 그림으로 정리했어요.',
   keywords: ['육각 슬리더링크', '헥사 슬리더링크', 'Hex Slitherlink', '슬리더링크 육각형', '슬리더링크 공략', '슬리더링크 푸는 법', '고리 퍼즐', '논리 퍼즐'],
   back: '육각 슬리더링크로 돌아가기', eyebrow: 'HEX SLITHERLINK GUIDE', title: '육각 슬리더링크 공략', lead: '변을 이어 고리 하나, 숫자는 둘레의 선.',
-  intro: '육각 슬리더링크는 벌집처럼 놓인 육각형 칸의 변을 따라 선을 그어, 끊기거나 갈라지지 않는 고리 하나를 만드는 퍼즐이에요. 칸에 적힌 숫자는 그 칸의 여섯 변 중 선이 지나가는 변의 개수예요. 네모 슬리더링크와 달리 점마다 변이 세 개씩만 만나서, 한 점을 보면 다음 변이 금방 정해져요. 가장 강한 무기는 칸을 고리 안과 밖으로 나눠 칠하는 방법이에요. 아래 기술이면 ⬡6 챌린지도 풀 수 있어요.',
+  intro: '육각 슬리더링크는 벌집처럼 놓인 육각형 칸의 변을 따라 선을 그어, 끊기거나 갈라지지 않는 고리 하나를 만드는 퍼즐이에요. 칸에 적힌 숫자는 그 칸의 여섯 변 중 선이 지나가는 변의 개수예요. 네모 슬리더링크와 달리 점마다 변이 세 개씩만 만나서, 한 점을 보면 다음 변이 금방 정해져요. 가장 강한 무기는 칸을 고리 안과 밖으로 나눠 칠하는 방법이에요. 아래 기술과 예제 하나면 ⬡6 챌린지도 풀 수 있어요.',
   tocTitle: '목차', rulesTitle: '기본 규칙',
   rules: [
     '점과 점 사이의 변에 선을 그어 고리 하나를 만들어요.',
@@ -1195,6 +1307,8 @@ const HEX_KO: GuideCopy = {
       { id: 'hexZero', title: '0은 여섯 변 모두 ✕', body: '0 칸에는 선이 하나도 없어요. 여섯 변에 모두 ✕를 쳐 두면 이웃 칸의 숫자를 볼 때 훨씬 쉬워져요.' },
       { id: 'hexDot', title: '점에서 이어 가기', body: '점에 변은 셋뿐이라, 선 하나와 ✕ 하나가 붙으면 남은 변은 꼭 선이에요. 반대로 ✕가 둘이면 남은 변도 ✕예요(막다른 길).' },
       { id: 'hexFive', title: '5는 ✕ 하나만', body: '5는 여섯 변 중 다섯이 선이에요. ✕가 하나 정해지면 나머지 다섯 변은 모두 선이에요. 4와 2도 같은 방식으로 세어 보세요.' },
+      { id: 'hexEdge', title: '가장자리의 0과 1은 밖', body: '판 가장자리 칸은 두 변이 판 바깥과 닿아요. 이 칸이 고리 안이라면 그 두 변에 모두 선이 생겨 2 이상이 되니, 가장자리의 0과 1은 밖이에요. 바깥 쪽 두 변은 ✕예요. 거꾸로 가장자리의 5와 6은 안이에요.' },
+      { id: 'hexCorner', title: '꼭짓점의 4와 5는 안', body: '판 꼭짓점 칸은 세 변이 바깥과 닿아요. 이 칸이 밖이라면 선은 안쪽 이웃 셋과의 변에만 생겨 많아야 3이에요. 그래서 꼭짓점의 4와 5는 안이고, 바깥 세 변이 모두 선이에요. 5라면 안쪽 이웃 셋 중 둘이 밖이에요. 거꾸로 꼭짓점의 0, 1, 2는 밖이에요.' },
     ] },
     { id: 'inout', title: '안팎 칠하기', intro: '칸마다 고리 안인지 밖인지를 정하면, 선은 저절로 그어져요. 육각 슬리더링크의 핵심 기술이에요.', techs: [
       { id: 'hexInOut', title: '선은 안과 밖 사이에만', body: '이웃한 두 칸이 같은 쪽이면 사이 변은 ✕, 다른 쪽이면 선이에요. 그래서 칸의 안팎만 알면 변은 모두 정해져요.' },
@@ -1207,6 +1321,22 @@ const HEX_KO: GuideCopy = {
       { id: 'hexProbe', title: '가정해 보기', body: '마지막 수단이에요. 한 칸을 안(또는 밖)이라고 가정하고 몇 수만 따라가 보세요. 점에 선이 셋 모이거나 숫자가 넘치면 가정이 틀린 거예요. 반대쪽이 답이에요.' },
     ] },
   ],
+  example: {
+    title: '예제 따라 풀기 — ⬡4 처음부터 끝까지',
+    intro: '게임의 연습 ⬡4에서 실제로 나오는 판 하나를 안팎 칠하기로 풀어 봐요. 노란 칸이 고리 안, 파란 칸이 고리 밖, 금색 테두리가 그 단계에서 정한 칸이에요. 이웃한 두 칸의 안팎이 다르면 그 사이 변이 선이 되고, 금색 선이 새로 생긴 선이에요. 줄은 위에서부터 세요(4·5·6·7·6·5·4칸). 답은 하나뿐이고, 찍지 않고 풀리는지 컴퓨터로 확인했어요.',
+    steps: [
+      { title: '문제', body: '37칸에 숫자 13개. 0이 둘, 1이 셋, 5가 셋 있어요. 판 가장자리와 꼭짓점에 놓인 숫자부터 봐요.' },
+      { title: '① 가장자리와 꼭짓점', body: '왼쪽 꼭짓점의 0, 둘째 줄 첫 칸의 1, 맨 아랫줄의 0과 1은 모두 밖이에요. 안이라면 판 바깥과 닿은 변마다 선이 생겨 숫자를 넘거든요. 오른쪽 아래 꼭짓점의 5는 반대로 안이에요. 밖이라면 선은 안쪽 이웃 셋과의 변에만 생겨 많아야 3이니까요.' },
+      { title: '② 0의 이웃', body: '0은 둘레에 선이 하나도 없으니 이웃이 모두 자기와 같은 쪽, 곧 밖이에요. 두 0의 남은 이웃 여섯 칸을 밖으로 칠해요.' },
+      { title: '③ 다 찬 1과 꼭짓점 5', body: '맨 아랫줄 1은 밖이고 오른쪽 이웃(꼭짓점 5)이 안이라, 선 하나를 벌써 채웠어요. 남은 이웃인 오른쪽 위 3은 밖이에요. 꼭짓점 5는 바깥 세 변과 왼쪽·왼쪽 위 이웃이 밖이라 선이 다섯이에요. 마지막 이웃인 오른쪽 위 칸은 안이에요.' },
+      { title: '④ 숫자 세기', body: '셋째 줄의 1은 이웃 셋이 벌써 밖이라, 이 칸이 안이면 선이 셋이 돼요. 그래서 밖이에요. 여섯째 줄 2(밖)는 이웃 넷이 밖이니 남은 둘이 안이에요. 그 오른쪽 3(밖)은 이제 안쪽 이웃이 셋이라 다 찼고, 남은 이웃은 밖이에요.' },
+      { title: '⑤ 둘째 줄의 5', body: '둘째 줄 5는 이웃 둘(두 개의 1)이 벌써 밖이에요. 이 칸이 밖이라면 안쪽 이웃이 다섯 필요한데 남은 이웃은 넷뿐이라, 이 칸은 안이에요. 그러면 두 1은 이 5와의 변으로 선 하나를 채웠으니, 나머지 이웃은 모두 밖이에요.' },
+      { title: '⑥ 안쪽은 한 덩어리', body: '오른쪽 아래의 안쪽 칸 둘은 둘레가 거의 밖이라, 다른 안쪽 칸과 이어질 길이 다섯째 줄 오른쪽 끝 칸 하나뿐이에요. 그 칸은 안이에요. 그러면 다섯째 줄 3(밖)은 안쪽 이웃이 셋이 되어, 남은 두 이웃이 밖이에요.' },
+      { title: '⑦ 길 이어 주기', body: '오른쪽 아래 안쪽 덩어리는 오른쪽 꼭짓점을 지나 위로만 나갈 수 있어요. 가운데 아래의 안쪽 두 칸은 왼쪽 아래로 가면 막다른 길이라, 한가운데 칸과 그 오른쪽 위 칸을 지나 위로 이어져요. 고리 안쪽이 둘로 나뉘면 안 되니까요.' },
+      { title: '⑧ 남은 숫자', body: '셋째 줄 3(밖)은 안쪽 이웃이 셋이 되어 남은 이웃이 밖이에요. 다섯째 줄 4(안)는 바깥 이웃이 셋이라 하나가 더 밖이에요. 둘째 줄 5(안)는 이웃 다섯이 밖이니 마지막 이웃인 맨 윗줄 둘째 칸이 안이고, 그 칸은 오른쪽 옆 칸으로 이어져요. 왼쪽 아래에 홀로 남은 칸은 안쪽과 이을 수 없으니 밖이에요.' },
+      { title: '⑨ 오른쪽 위 5와 완성', body: '둘째 줄 넷째 칸의 5는 안쪽 이웃이 둘, 바깥 이웃이 하나예요. 이 칸이 안이라면 선이 많아야 넷이라 밖이고, 그러면 남은 이웃 셋이 모두 안이에요. 고리 하나가 완성됐어요!' },
+    ],
+  },
   mistakesTitle: '자주 하는 실수',
   mistakes: [
     '네모 슬리더링크처럼 생각하기 — 육각 판의 점에는 변이 셋뿐이에요. 넷이 아니라서 한 점의 상태가 훨씬 빨리 정해져요.',
@@ -1233,10 +1363,10 @@ const HEX_KO: GuideCopy = {
 
 const HEX_EN: GuideCopy = {
   metaTitle: 'Hex Slitherlink Guide — Rules, Inside/Outside Colouring and Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to hex slitherlink? Join the sides of the hexagons into one loop; each number counts the lines around its cell. Learn the real techniques with pictures: 0s and 5s, following a dot, colouring inside and outside, and the one-loop rule.',
+  metaDescription: 'New to hex slitherlink? Join the sides of the hexagons into one loop; each number counts the lines around its cell. Learn the real techniques with pictures: 0s and 5s, following a dot, colouring inside and outside, the one-loop rule, and a ⬡4 solved step by step.',
   keywords: ['hex slitherlink', 'hexagonal slitherlink', 'slitherlink guide', 'how to solve slitherlink', 'loop puzzle', 'logic puzzle'],
   back: 'Back to Hex Slitherlink', eyebrow: 'HEX SLITHERLINK GUIDE', title: 'Hex Slitherlink Guide', lead: 'One loop along the sides; each number counts its lines.',
-  intro: 'In hex slitherlink you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number in a cell says how many of its six sides the loop uses. Unlike square slitherlink only three sides meet at each dot, so one dot often decides the next side. The strongest tool is colouring each cell inside or outside the loop. These techniques take you through a ⬡6 challenge.',
+  intro: 'In hex slitherlink you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number in a cell says how many of its six sides the loop uses. Unlike square slitherlink only three sides meet at each dot, so one dot often decides the next side. The strongest tool is colouring each cell inside or outside the loop. These techniques and one worked example take you through a ⬡6 challenge.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'Draw lines along the sides between dots to make a single loop.',
@@ -1254,6 +1384,8 @@ const HEX_EN: GuideCopy = {
       { id: 'hexZero', title: 'A 0 crosses all six', body: 'A 0 has no line at all. Cross its six sides first and the numbers next to it get much easier.' },
       { id: 'hexDot', title: 'Follow the dot', body: 'A dot has only three sides, so one line and one ✕ means the third side is a line. Two ✕ mean the third is ✕ too (a dead end).' },
       { id: 'hexFive', title: 'A 5 has one ✕', body: 'A 5 uses five of its six sides. Once one side is crossed, the other five are lines. Count 4s and 2s the same way.' },
+      { id: 'hexEdge', title: 'Edge 0s and 1s are outside', body: 'A cell on the edge of the board has two sides on the outside. If it were inside the loop, both would be lines, making at least 2, so an edge 0 or 1 is outside and its two outer sides are ✕. The other way round, an edge 5 or 6 is inside.' },
+      { id: 'hexCorner', title: 'Corner 4s and 5s are inside', body: 'A corner cell has three sides on the outside. If it were outside, its only lines would be with its three inner neighbours, at most 3. So a corner 4 or 5 is inside and its three outer sides are lines; a 5 then has two of its three inner neighbours outside. The other way round, a corner 0, 1 or 2 is outside.' },
     ] },
     { id: 'inout', title: 'Inside and outside', intro: 'Decide whether each cell is inside or outside the loop and the lines draw themselves. This is the key technique of hex slitherlink.', techs: [
       { id: 'hexInOut', title: 'Lines only between inside and outside', body: 'Two neighbouring cells on the same side get ✕ between them; on different sides, a line. Know every cell\'s side and every side is known.' },
@@ -1266,6 +1398,22 @@ const HEX_EN: GuideCopy = {
       { id: 'hexProbe', title: 'What if?', body: 'The last resort. Suppose a cell is inside (or outside) and follow a few moves. If a dot gets three lines or a number overflows, the guess was wrong: it is the other side.' },
     ] },
   ],
+  example: {
+    title: 'Worked example — a ⬡4 from start to finish',
+    intro: 'A real ⬡4 board from the game\'s practice mode, solved by colouring cells. Yellow cells are inside the loop, blue cells outside, and a gold ring marks what each step decides. Wherever two neighbouring cells differ, the side between them is a line; gold lines are new. Rows are counted from the top (4, 5, 6, 7, 6, 5 and 4 cells). The board has one answer and was checked by computer to solve without guessing.',
+    steps: [
+      { title: 'The puzzle', body: '37 cells and 13 numbers: two 0s, three 1s and three 5s. Start with the numbers on the edge and in the corners.' },
+      { title: '① Edges and corners', body: 'The 0 in the left corner, the 1 at the start of row 2, and the 0 and 1 on the bottom row are all outside: inside, every side they share with the outside would be a line, too many for the number. The 5 in the bottom-right corner is the opposite: outside, its only lines would be with its three inner neighbours, at most 3. So it is inside.' },
+      { title: '② Around the 0s', body: 'A 0 has no lines at all, so all its neighbours are on its side: outside. Colour the six remaining neighbours of the two 0s.' },
+      { title: '③ A full 1 and the corner 5', body: 'The bottom-row 1 is outside and its right neighbour (the corner 5) is inside: that is its one line. Its last open neighbour, the 3 above to the right, is outside. The corner 5 now has five lines (three outer sides, its left and upper-left neighbours), so its last neighbour, upper right, is inside.' },
+      { title: '④ Counting', body: 'The 1 in row 3 has three neighbours outside already; inside, it would have three lines, so it is outside. The 2 in row 6 (outside) has four neighbours outside, so its other two are inside. The 3 to its right (outside) now has three inside neighbours, so its last one is outside.' },
+      { title: '⑤ The 5 in row 2', body: 'Two neighbours of the row-2 5 (the two 1s) are outside. Outside, it would need five inside neighbours with only four left, so it is inside. Both 1s now have their one line against this 5, so all their other neighbours are outside.' },
+      { title: '⑥ One inside piece', body: 'The two inside cells at the bottom right are nearly walled in; their only way to the rest of the inside is the last cell of row 5. It is inside. The row-5 3 (outside) now has three inside neighbours, so its other two are outside.' },
+      { title: '⑦ Joining up', body: 'The bottom-right inside piece can only go on up through the right corner. The two inside cells below the middle hit a dead end to the lower left, so they connect upward through the centre cell and the one above right of it. The inside must stay one piece.' },
+      { title: '⑧ The remaining numbers', body: 'The row-3 3 (outside) has three inside neighbours, so its last one is outside. The row-5 4 (inside) has three outside neighbours and needs one more. The row-2 5 (inside) has five outside neighbours, so its sixth, the second cell of the top row, is inside, and it connects through its right-hand neighbour. The lone cell at the lower left cannot reach the inside, so it is outside.' },
+      { title: '⑨ The top-right 5', body: 'The 5 in the fourth cell of row 2 has two inside neighbours and one outside. Inside, it could have at most four lines, so it is outside, and its other three neighbours are inside. One loop, done!' },
+    ],
+  },
   mistakesTitle: 'Common mistakes',
   mistakes: [
     'Thinking in squares — a hex dot has three sides, not four, so a dot settles much sooner.',
@@ -1291,8 +1439,149 @@ const HEX_EN: GuideCopy = {
 };
 
 /** 블록쌓기's guide is a src/content/guides page (the newer system), so it has no copy here. */
-// 라이트업's rules and tips are on its own page (TextGuide, LightUpGuide messages); no separate /light-up/guide page yet.
-export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass' | 'lightup'>;
+const LIGHT_KO: GuideCopy = {
+  metaTitle: '라이트업(아카리) 공략 — 전구 퍼즐 규칙과 풀이 기술 총정리 | PUZZLTHINK',
+  metaDescription: '라이트업(아카리) 처음이라면? 전구로 모든 칸을 밝히되 전구끼리 비추면 안 되고, 숫자는 옆 전구 수예요. 0의 둘레, 꽉 찬 숫자, 밝힐 방법이 하나뿐인 칸 같은 풀이 기술과 6×6 예제 풀이를 그림으로 정리했어요.',
+  keywords: ['라이트업', '아카리', 'Light Up', 'Akari', '라이트업 공략', '라이트업 푸는 법', '아카리 공략', '전구 퍼즐', '논리 퍼즐'],
+  back: '라이트업으로 돌아가기', eyebrow: 'LIGHT UP GUIDE', title: '라이트업(아카리) 공략', lead: '숫자로 전구를 놓고, 어두운 칸에서 거꾸로.',
+  intro: '라이트업은 하얀 칸에 전구를 놓아 판 전체를 밝히는 퍼즐이에요. 일본에서는 아카리(明かり, 불빛)라고 불러요. 전구는 검은 칸에 막힐 때까지 가로·세로로 빛을 보내고, 두 전구가 서로를 비추면 안 돼요. 실마리는 두 군데서 나와요. 하나는 숫자 칸(옆에 전구가 몇 개인지), 다른 하나는 아직 어두운 칸(누가 나를 밝혀 줄 수 있는지)이에요. 아래 기술 여섯 개와 예제 하나면 쉬움부터 어려움까지 찍지 않고 풀 수 있어요.',
+  tocTitle: '목차', rulesTitle: '기본 규칙',
+  rules: [
+    '하얀 칸에 전구를 놓아요. 전구는 자기 칸과, 같은 가로줄·세로줄을 검은 칸이나 판 끝까지 비춰요.',
+    '모든 하얀 칸이 빛을 받아야 해요.',
+    '두 전구가 서로를 비추면 안 돼요. 같은 줄에 두려면 사이에 검은 칸이 있어야 해요.',
+    '숫자가 적힌 검은 칸은 위·아래·왼쪽·오른쪽에 붙은 전구 수예요. 숫자 없는 검은 칸은 빛만 막아요.',
+  ],
+  principleTitle: '그림으로 보는 두 규칙',
+  principles: [
+    { title: '빛은 검은 칸까지', body: '전구 하나가 가로줄과 세로줄을 비춰요. 오른쪽과 위의 검은 칸에서 빛이 멈춰요. 대각선으로는 빛이 가지 않아요.' },
+    { title: '전구끼리는 서로 안 보이게', body: '윗줄의 두 전구는 서로를 비춰서 빨갛게 찡그려요. 아랫줄 두 전구는 사이에 검은 칸이 있어서 괜찮아요.' },
+  ],
+  sections: [
+    { id: 'basic', title: '기본 기술', intro: '숫자 칸에서 바로 정할 수 있는 곳이에요.', techs: [
+      { id: 'lightZero', title: '0의 둘레는 점', body: '0이 적힌 검은 칸의 네 옆에는 전구가 없어요. 점을 찍어 두면 나중에 "이 칸을 밝힐 수 있는 자리"를 셀 때 헷갈리지 않아요.' },
+      { id: 'lightFull', title: '꽉 찬 숫자', body: '숫자 옆에 전구를 둘 수 있는 칸이 숫자만큼밖에 없으면 모두 전구예요. 가장자리의 3, 구석의 2, 어디서든 4가 처음부터 정해져요. 1 옆이 점과 검은 칸으로 막혀 한 칸만 남았을 때도 같아요.' },
+      { id: 'lightDone', title: '다 찬 숫자', body: '숫자만큼 전구가 붙으면 나머지 옆 칸에는 전구가 없어요. 바로 점을 찍어요. 숫자가 노란 테두리로 바뀌면 다 찬 거예요.' },
+    ] },
+    { id: 'light', title: '빛 기술', intro: '전구가 비추는 칸과 아직 어두운 칸으로 정하는 기술이에요.', techs: [
+      { id: 'lightLit', title: '빛이 닿은 칸엔 전구 금지', body: '이미 빛을 받은 칸에 전구를 두면 그 빛을 보낸 전구와 서로 비추게 돼요. 그래서 노란 칸은 전구 후보에서 빠져요. 전구 하나가 가로줄과 세로줄의 후보를 한꺼번에 지워 줘요.' },
+      { id: 'lightOnly', title: '밝힐 방법이 하나뿐인 칸', body: '아직 어두운 칸을 하나 골라, 이 칸을 밝힐 수 있는 자리(자기 자신과 같은 줄의 빛 안 받은 빈칸)를 세어 보세요. 하나뿐이면 거기가 전구예요. 점 찍힌 칸이 벽 사이에 갇혀 있을 때 자주 나와요. 판 중반부터는 이 기술이 주력이에요.' },
+    ] },
+    { id: 'advanced', title: '고급 기술', intro: '보통·어려움에서 막힐 때 쓰는 기술이에요.', techs: [
+      { id: 'lightDiag3', title: '3의 대각선', body: '3 옆 네 칸 중 세 칸이 전구예요. 대각선 칸에 전구를 두면 그 칸과 맞닿은 3의 옆 칸 둘이 모두 막혀 전구 자리가 둘밖에 안 남아요. 그래서 3(과 4)의 대각선 네 칸은 점이에요. 판 가장자리의 2도 같은 이유로 안쪽 대각선 두 칸에 전구가 없어요.' },
+    ] },
+  ],
+  example: {
+    title: '예제 따라 풀기 — 6×6 처음부터 끝까지',
+    intro: '게임의 생성기가 만든 6×6 판 하나를 위 기술만으로 풀어 봐요(게임의 쉬움은 7×7이에요). 금색 테두리가 각 단계에서 새로 정한 칸, 작은 점이 "전구 없음" 표시, 노란 칸이 불이 들어온 칸이에요. 칸은 (줄, 칸)으로 불러요. (1, 1)이 왼쪽 위예요. 답은 하나뿐이고, 찍지 않고 풀리는지 컴퓨터로 확인했어요.',
+    steps: [
+      { title: '문제', body: '숫자 칸 여섯 개(0 둘, 1 넷)와 숫자 없는 검은 칸 넷. 0부터 찾아요.' },
+      { title: '① 0의 둘레', body: '(1, 3)의 0과 (6, 2)의 0 옆 칸에는 전구가 없어요. (1, 2), (1, 4), (2, 3), (5, 2), (6, 3)에 점을 찍어요.' },
+      { title: '② 꽉 찬 1', body: '(5, 1)의 1은 아래가 검은 칸, 오른쪽이 점이라 남은 위 칸 (4, 1)이 전구예요. 빛이 넷째 줄 전체와 (3, 1)까지 퍼져요.' },
+      { title: '③ 위쪽 1', body: '(1, 5)의 1도 왼쪽이 점, 오른쪽이 검은 칸이라 아래 (2, 5)가 전구예요. 둘째 줄과 다섯째 세로줄이 밝아져요.' },
+      { title: '④ 아래쪽 1 두 개', body: '(6, 4)의 1은 왼쪽이 점이고 오른쪽 (6, 5)는 이미 빛을 받아 전구를 둘 수 없어요. 위 (5, 4)가 전구예요. (5, 6)의 1도 위·왼쪽이 다 빛을 받아서 아래 (6, 6)이 전구예요.' },
+      { title: '⑤ 구석의 어두운 칸', body: '(1, 1)은 아직 어두워요. 오른쪽 (1, 2)는 점이라 전구를 못 두고 그 너머는 검은 칸, 아래도 검은 칸이에요. 이 칸을 밝힐 방법은 자기 자리에 전구를 두는 것뿐이에요.' },
+      { title: '⑥ 마지막 한 수', body: '(6, 3)은 점이 찍힌 어두운 칸이에요. 양옆이 검은 칸이라 위쪽에서만 빛이 올 수 있는데, (5, 3)과 (4, 3)은 이미 빛을 받았고 (2, 3)은 점이에요. 남은 자리는 (3, 3) 하나뿐! 전구를 놓으면 셋째 줄까지 모두 밝아져 완성이에요.' },
+    ],
+  },
+  mistakesTitle: '자주 하는 실수',
+  mistakes: [
+    '대각선도 빛이 간다고 생각하기 — 빛은 가로·세로로만 가요. 대각선으로 놓인 두 전구는 괜찮아요.',
+    '숫자 없는 검은 칸에도 전구 수 맞추기 — 숫자 없는 검은 칸은 빛을 막기만 해요. 옆에 전구가 몇 개든 상관없어요.',
+    '빛을 받은 칸에 전구 두기 — 노란 칸에 전구를 두면 그 빛을 보낸 전구와 서로 비춰요.',
+    '숫자만 보고 어두운 칸 잊기 — 숫자를 다 맞춰도 어두운 칸이 남아요. 그 칸을 밝힐 수 있는 자리를 세는 게 후반의 핵심이에요.',
+  ],
+  tipsTitle: '빠르게 푸는 꿀팁',
+  tips: [
+    '하얀 칸을 탭하면 전구 → 점 → 지우기 순서로 바뀌어요. 점이나 빈 칸에서 시작해 드래그하면 지나가는 칸에 같은 표시를 칠해요.',
+    '0부터 점을 찍고, 꽉 찬 숫자로 첫 전구를 놓으세요. 거의 모든 판이 이렇게 시작돼요.',
+    '서로 비추는 두 전구는 빨갛게 찡그리고, 전구가 너무 많은 숫자도 빨개져요. 숫자가 노란 테두리로 바뀌면 다 찬 거예요.',
+    '막히면 어두운 칸을 하나씩 훑으며 "이 칸을 밝힐 수 있는 자리"를 세어 보세요. 그래도 안 되면 후보가 둘뿐인 곳에서 "여기에 놓으면?" 하고 한 번만 따라가 보세요. 곧 막히면 반대가 답이에요.',
+    '되돌리기는 버튼이나 Ctrl/⌘+Z로 원하는 만큼 할 수 있어요.',
+  ],
+  ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '쉬움 7×7로 감을 잡고, 보통 10×10과 어려움 14×14에 도전해 보세요. 로그인 없이 바로 풀 수 있어요.', ctaPlay: '라이트업 하러 가기',
+  faqTitle: '자주 묻는 질문',
+  faq: [
+    { q: '라이트업과 아카리는 같은 퍼즐인가요?', a: '네. 일본의 퍼즐 잡지에서 알려진 퍼즐로, 아카리(明かり, 불빛)라고도 불러요. 영어로는 Light Up 또는 Akari라고 해요. 미술관의 모든 방을 조명으로 비춘다는 뜻에서 "미술관"이라는 이름으로도 알려져 있어요.' },
+    { q: '대각선으로 놓인 전구도 서로 비추나요?', a: '아니요. 빛은 가로·세로로만 가요. 대각선으로 붙은 두 전구는 괜찮아요.' },
+    { q: '숫자 없는 검은 칸 옆에도 전구를 둬도 되나요?', a: '네. 숫자 없는 검은 칸은 빛을 막는 벽일 뿐, 옆 전구 수에는 제한이 없어요.' },
+    { q: '찍어야 하는 문제도 있나요?', a: '없어요. 모든 판은 정답이 하나뿐인지 컴퓨터로 확인하고, 사람이 쓰는 규칙으로 끝까지 풀리는지도 확인한 뒤에 나와요. 쉬움은 기본 규칙만으로, 보통과 어려움은 "여기에 놓으면?" 추론을 몇 번 써야 풀려요.' },
+    { q: '랭킹이나 챌린지도 있나요?', a: '지금은 난이도별 연습으로 열려 있어요. 기록과 맵 뺏기 챌린지는 준비 중이에요.' },
+  ],
+};
+
+const LIGHT_EN: GuideCopy = {
+  metaTitle: 'Light Up (Akari) Guide — Rules and Solving Techniques | PUZZLTHINK',
+  metaDescription: 'New to Light Up (Akari)? Light every cell with bulbs, never let two bulbs see each other, and match the numbers. Learn the techniques with pictures: 0s, full numbers, the only cell that can light a dark cell, and a 6×6 solved step by step.',
+  keywords: ['Light Up', 'Akari', 'Light Up puzzle', 'how to solve Akari', 'Akari strategy', 'Light Up rules', 'bulb puzzle', 'Nikoli puzzle', 'logic puzzle'],
+  back: 'Back to Light Up', eyebrow: 'LIGHT UP GUIDE', title: 'Light Up (Akari) Guide', lead: 'Place bulbs from the numbers, then work back from the dark.',
+  intro: 'In Light Up you place bulbs in white cells until the whole board is lit. In Japan it is called Akari ("light"). A bulb shines along its row and column until a black cell stops it, and no two bulbs may shine on each other. Clues come from two places: the numbered cells (how many bulbs touch them) and the cells still dark (who could possibly light them). These six techniques and one worked example take you from Easy to Hard without a single guess.',
+  tocTitle: 'Contents', rulesTitle: 'The rules',
+  rules: [
+    'Place bulbs in white cells. A bulb lights its own cell and its row and column, up to a black cell or the edge.',
+    'Every white cell must be lit.',
+    'No bulb may light another bulb: two bulbs in one line need a black cell between them.',
+    'A numbered black cell tells how many bulbs touch it, above, below, left and right. A black cell without a number only blocks light.',
+  ],
+  principleTitle: 'The two rules in pictures',
+  principles: [
+    { title: 'Light runs to a black cell', body: 'One bulb lights its row and column. The black cells to the right and above stop the light. Light never travels diagonally.' },
+    { title: 'Bulbs must not see each other', body: 'The two bulbs in the top row light each other, so they frown in red. The two in the bottom row have a black cell between them and are fine.' },
+  ],
+  sections: [
+    { id: 'basic', title: 'Basic techniques', intro: 'What the numbered cells settle the moment you see the board.', techs: [
+      { id: 'lightZero', title: 'Dots around a 0', body: 'A 0 has no bulb next to it. Dot its four neighbours; later, when you count who could light a cell, the dots keep you honest.' },
+      { id: 'lightFull', title: 'A full number', body: 'When a number has exactly as many free neighbours as it needs, they are all bulbs. An edge 3, a corner 2 and any 4 are settled from the start, and so is a 1 hemmed in by dots and black cells until one cell is left.' },
+      { id: 'lightDone', title: 'A finished number', body: 'Once a number has all its bulbs, its other neighbours get none: dot them. A number that turns gold is finished.' },
+    ] },
+    { id: 'light', title: 'Light techniques', intro: 'Decide cells from where the light falls and where it is still dark.', techs: [
+      { id: 'lightLit', title: 'No bulb in a lit cell', body: 'A bulb in a lit cell would shine on the bulb that lights it. So lit cells drop out as candidates: one bulb clears its whole row and column.' },
+      { id: 'lightOnly', title: 'The only cell that can light it', body: 'Pick a dark cell and count the places that could still light it: itself and the unlit free cells in its row and column. If there is only one, the bulb goes there. It often happens to a dotted cell boxed in by walls, and from midgame on it is your main tool.' },
+    ] },
+    { id: 'advanced', title: 'Advanced technique', intro: 'For when Normal and Hard boards stall.', techs: [
+      { id: 'lightDiag3', title: 'Diagonals of a 3', body: 'A 3 has bulbs on three of its four sides. A bulb on a diagonal cell would see two of those sides at once, leaving room for only two bulbs. So the four diagonal cells of a 3 (and a 4) are dots. For the same reason an edge 2 has no bulb on its two inner diagonals.' },
+    ] },
+  ],
+  example: {
+    title: 'Worked example — a 6×6 from start to finish',
+    intro: 'A 6×6 board from the game\'s generator, solved with only the techniques above (the game\'s Easy boards are 7×7). A gold frame marks what each step decides, a small dot means "no bulb here", and yellow cells are lit. Cells are named (row, column), with (1, 1) at the top left. The board has one answer and was checked by computer to solve without guessing.',
+    steps: [
+      { title: 'The puzzle', body: 'Six numbered cells (two 0s, four 1s) and four plain black cells. Start with the 0s.' },
+      { title: '① Around the 0s', body: 'No bulb touches the 0 at (1, 3) or the 0 at (6, 2). Dot (1, 2), (1, 4), (2, 3), (5, 2) and (6, 3).' },
+      { title: '② A full 1', body: 'The 1 at (5, 1) has a black cell below and a dot to its right, so the cell above, (4, 1), is its bulb. Light fills row 4 and reaches (3, 1).' },
+      { title: '③ The top 1', body: 'The 1 at (1, 5) has a dot on its left and a black cell on its right, so (2, 5) below it is a bulb. Row 2 and column 5 light up.' },
+      { title: '④ Two 1s at the bottom', body: 'The 1 at (6, 4) has a dot on its left, and (6, 5) on its right is already lit, so no bulb can go there: (5, 4) above is the bulb. The 1 at (5, 6) has both its upper and left neighbours lit, so (6, 6) below it is a bulb.' },
+      { title: '⑤ The dark corner', body: '(1, 1) is still dark. Its right neighbour (1, 2) is dotted and black cells lie beyond it and below. The only way to light it is a bulb in the cell itself.' },
+      { title: '⑥ The last move', body: '(6, 3) is a dotted, dark cell. Black cells sit on both sides, so its light can only come from above, but (5, 3) and (4, 3) are already lit and (2, 3) is dotted. That leaves (3, 3) alone. A bulb there lights row 3 and the board is solved.' },
+    ],
+  },
+  mistakesTitle: 'Common mistakes',
+  mistakes: [
+    'Thinking light goes diagonally — it only runs along rows and columns. Two bulbs touching at a corner are fine.',
+    'Counting bulbs at plain black cells — a black cell without a number only blocks light; any number of bulbs may touch it.',
+    'Putting a bulb in a lit cell — it would shine on the bulb that lit it.',
+    'Watching only the numbers — when every number is happy there are often dark cells left. Counting who could light them is the late-game skill.',
+  ],
+  tipsTitle: 'Tips for speed',
+  tips: [
+    'Tap a white cell to cycle bulb → dot → empty. Start a drag on a dot or an empty cell to paint the same mark across cells.',
+    'Dot around the 0s, then place the first bulbs from full numbers. Nearly every board opens this way.',
+    'Two bulbs that see each other frown in red, and so does a number with too many bulbs. A number with a gold ring is done.',
+    'When stuck, sweep the dark cells and count who could light each one. If that fails, try "what if a bulb goes here?" in a spot with two candidates. If it soon breaks, the other choice is right.',
+    'Undo as far back as you like with the button or Ctrl/⌘+Z.',
+  ],
+  ctaTitle: 'Ready to play?', ctaBody: 'Warm up on Easy 7×7, then take on Normal 10×10 and Hard 14×14. No sign-in needed.', ctaPlay: 'Play Light Up',
+  faqTitle: 'FAQ',
+  faq: [
+    { q: 'Are Light Up and Akari the same puzzle?', a: 'Yes. It was made famous by Japanese puzzle magazines as Akari ("light"), and is called Light Up in English. It is also known as "Bijutsukan" (art gallery), after the idea of lighting every room of a gallery.' },
+    { q: 'Do bulbs light each other diagonally?', a: 'No. Light only runs along rows and columns, so two bulbs touching at a corner are fine.' },
+    { q: 'Can I put bulbs next to a black cell without a number?', a: 'Yes. A plain black cell is just a wall that blocks light; it sets no limit on the bulbs around it.' },
+    { q: 'Will I ever have to guess?', a: 'No. Every board is checked by computer to have one answer and to be solvable with the rules a person uses. Easy needs only the plain rules; Normal and Hard need a few "what if" steps.' },
+    { q: 'Are there rankings or a challenge?', a: 'Not yet: Light Up is open as practice at three levels. Records and the map challenge are on the way.' },
+  ],
+};
+
+export type LegacyLogicId = Exclude<LogicGameId, 'blockstack' | 'blockglass'>;
 export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> = {
   masyu: { ko: MASYU_KO, en: MASYU_EN },
   nonogram: { ko: NONO_KO, en: NONO_EN },
@@ -1305,4 +1594,5 @@ export const GUIDE_COPY: Record<LegacyLogicId, Record<'ko' | 'en', GuideCopy>> =
   hitori: { ko: HITORI_KO, en: HITORI_EN },
   kenken: { ko: KEN_KO, en: KEN_EN },
   hexslither: { ko: HEX_KO, en: HEX_EN },
+  lightup: { ko: LIGHT_KO, en: LIGHT_EN },
 };

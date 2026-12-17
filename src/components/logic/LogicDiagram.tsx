@@ -46,7 +46,13 @@ export type HexFigure = {
   kind: 'hex'; cells: [number, number, number?][]; lines?: HexSide[]; crosses?: HexSide[]; fresh?: HexSide[]; freshCrosses?: HexSide[];
   bad?: HexSide[]; ins?: number[]; outs?: number[]; freshCells?: number[]; rim?: HexSide[];
 };
-export type Figure = HexFigure | MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure | KenFigure;
+/**
+ * 라이트업: rows of '.' (white), '#' (black, no number), '0'–'4' (numbered black), 'o' (bulb) and 'x' (dot: no bulb here).
+ * Light is worked out from the bulbs (a bulb shines along its row and column until a black cell); two bulbs that see each
+ * other frown in red. A number with exactly its bulbs gets a lamp ring. `fresh` = cells this step decides (gold frame).
+ */
+export type LightFigure = { kind: 'light'; rows: string[]; fresh?: [number, number][] };
+export type Figure = LightFigure | HexFigure | MasyuFigure | NonoFigure | StarFigure | BinFigure | PathFigure | LinkFigure | NuriFigure | HitoriFigure | KenFigure;
 
 const cross = (s: Seg, color: string, key: string) => {
   const cx = (s[1] + s[3]) / 2 + 0.5, cy = (s[0] + s[2]) / 2 + 0.5, d = 0.09;
@@ -104,6 +110,82 @@ function HitoriDiagram({ fig, label, id }: { fig: HitoriFigure; label: string; i
                 {dup.has(k) && !bad.has(k) && <rect x={cx - 0.16} y={cy + 0.4} width={0.32} height={0.055} rx={0.03} fill="#d977ff" />}
               </>
             )}
+          </g>
+        );
+      }))}
+    </svg>
+  );
+}
+
+const LAMP = '#ffd45e';
+function LightDiagram({ fig, label, id }: { fig: LightFigure; label: string; id: string }) {
+  const rows = fig.rows.length, cols = fig.rows[0].length, prefix = `lgl-${id}`;
+  const at = (r: number, c: number) => fig.rows[r]?.[c];
+  const white = (ch?: string) => ch === '.' || ch === 'o' || ch === 'x';
+  // Lit cells; bulbs that see each other (clash) and the light between them (redLight).
+  const lit = new Set<string>(), clash = new Set<string>(), redLight = new Set<string>();
+  fig.rows.forEach((line, r) => [...line].forEach((ch, c) => {
+    if (ch !== 'o') return;
+    lit.add(`${r}-${c}`);
+    for (const [dr, dc] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const path: string[] = [];
+      for (let y = r + dr, x = c + dc; white(at(y, x)); y += dr, x += dc) {
+        const k = `${y}-${x}`;
+        lit.add(k);
+        path.push(k);
+        if (at(y, x) === 'o') { clash.add(`${r}-${c}`); clash.add(k); path.forEach((p) => redLight.add(p)); redLight.add(`${r}-${c}`); }
+      }
+    }
+  }));
+  const fresh = new Set((fig.fresh ?? []).map(([r, c]) => `${r}-${c}`));
+  const bulbsNext = (r: number, c: number) => [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => at(y, x) === 'o').length;
+  return (
+    <svg viewBox={`-0.06 -0.06 ${cols + 0.12} ${rows + 0.12}`} role="img" aria-label={label} className="block w-full rounded-[12px]" style={{ background: '#0b0c12' }}>
+      <StoneDefs prefix={prefix} />
+      <defs>
+        <radialGradient id={`${prefix}-glow`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={LAMP} stopOpacity={0.75} />
+          <stop offset="55%" stopColor={LAMP} stopOpacity={0.22} />
+          <stop offset="100%" stopColor={LAMP} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      {fig.rows.flatMap((line, r) => [...line].map((ch, c) => {
+        const k = `${r}-${c}`;
+        if (!white(ch)) return <rect key={`c${k}`} x={c} y={r} width={1} height={1} fill="#07080c" />;
+        const red = redLight.has(k);
+        return (
+          <g key={`c${k}`}>
+            <rect x={c} y={r} width={1} height={1} fill={(r + c) % 2 ? '#191c2b' : '#1c2030'} />
+            {lit.has(k) && <rect x={c} y={r} width={1} height={1} fill={red ? '#ff4d5e' : LAMP} opacity={red ? 0.36 : 0.32} />}
+          </g>
+        );
+      }))}
+      {Array.from({ length: cols - 1 }, (_, i) => <line key={`v${i}`} x1={i + 1} y1={0} x2={i + 1} y2={rows} stroke="rgba(0,0,0,.4)" strokeWidth={0.025} />)}
+      {Array.from({ length: rows - 1 }, (_, i) => <line key={`h${i}`} x1={0} y1={i + 1} x2={cols} y2={i + 1} stroke="rgba(0,0,0,.4)" strokeWidth={0.025} />)}
+      {fig.rows.flatMap((line, r) => [...line].map((ch, c) => {
+        const k = `${r}-${c}`, cx = c + 0.5, cy = r + 0.5;
+        if (white(ch)) return null;
+        const v = /[0-4]/.test(ch) ? Number(ch) : -1, full = v >= 0 && bulbsNext(r, c) === v, over = v >= 0 && bulbsNext(r, c) > v;
+        return (
+          <g key={`w${k}`}>
+            <rect x={c + 0.06} y={r + 0.06} width={0.88} height={0.88} rx={0.12} fill="#14161e" stroke="rgba(255,255,255,.07)" strokeWidth={0.03} />
+            {v >= 0 && <>
+              {(full || over) && <circle cx={cx} cy={cy} r={0.34} fill="none" stroke={over ? '#ff4d5e' : LAMP} strokeWidth={0.05} opacity={0.95} />}
+              <text x={cx} y={cy + 0.15} textAnchor="middle" fontSize={0.44} fontWeight={900} fill={over ? '#ff4d5e' : full ? LAMP : '#f2f3f7'} fontFamily="ui-rounded, system-ui, sans-serif">{v}</text>
+            </>}
+          </g>
+        );
+      }))}
+      {fig.rows.flatMap((line, r) => [...line].map((ch, c) => {
+        const k = `${r}-${c}`, cx = c + 0.5, cy = r + 0.5;
+        return (
+          <g key={`m${k}`}>
+            {fresh.has(k) && <rect x={c + 0.07} y={r + 0.07} width={0.86} height={0.86} rx={0.14} fill="none" stroke="#f2b630" strokeWidth={0.07} />}
+            {ch === 'x' && <circle cx={cx} cy={cy} r={0.08} fill={fresh.has(k) ? '#f2b630' : 'rgba(255,255,255,.55)'} />}
+            {ch === 'o' && <>
+              <circle cx={cx} cy={cy} r={0.56} fill={`url(#${prefix}-glow)`} />
+              <StoneFace prefix={prefix} kind="white" cx={cx} cy={cy} r={0.34} mood={clash.has(k) ? 'worried' : fresh.has(k) ? 'happy' : 'idle'} />
+            </>}
           </g>
         );
       }))}
@@ -259,6 +341,7 @@ function StarDiagram({ fig, label, id }: { fig: StarFigure; label: string; id: s
 
 /** Static pictures for the guides (server-rendered): a small 마슈 / 스타배틀 board or one 노노그램 line. */
 export default function LogicDiagram({ fig, label, id }: { fig: Figure; label: string; id: string }) {
+  if (fig.kind === 'light') return <LightDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'star') return <StarDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'bin') return <BinDiagram fig={fig} label={label} id={id} />;
   if (fig.kind === 'nuri') return <NuriDiagram fig={fig} label={label} id={id} />;

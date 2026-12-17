@@ -9,7 +9,8 @@ import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { type LogicGameId, LOGIC, buildBoard } from '@/lib/logicPuzzles';
 import { cageLabel } from '@/lib/kenken';
 import { geometry as hexGeometry } from '@/lib/hexslither';
-import LogicDiagram, { type Figure, type Seg } from './LogicDiagram';
+import { HEX_EXAMPLE, HITORI_EXAMPLE, KENKEN_EXAMPLE, LIGHTUP_EXAMPLE, NURIKABE_EXAMPLE, type ExampleStep } from '@/lib/logicGuideExamples';
+import LogicDiagram, { type Figure, type HexSide, type Seg } from './LogicDiagram';
 import MagicGuideFigure, { type MagicFigureId } from './MagicGuideFigure';
 import LogicReplayButton from './LogicReplay';
 
@@ -84,6 +85,103 @@ function exampleHex(): Figure {
   };
 }
 
+/** A solved 7×7 라이트업 board for the rules section (a 쉬움 board, fixed seed). */
+function exampleLight(): Figure {
+  const b = buildBoard('lightup', 7, 20271217);
+  if (b.kind !== 'lightup') throw new Error('lightup');
+  const n = 7;
+  const ch = (i: number) => (b.cells[i] === -1 ? (b.answer[i] ? 'o' : '.') : b.cells[i] === -2 ? '#' : String(b.cells[i]));
+  return { kind: 'light', rows: Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => ch(r * n + c)).join('')) };
+}
+
+// ── Worked examples: one picture per step of src/lib/logicGuideExamples.ts (everything so far, this step in gold) ──
+
+/** Frame 0 is the bare puzzle; the copy's first step ("문제") describes it. */
+const withStart = (steps: ExampleStep[]): ExampleStep[] => [{ marks: [] }, ...steps];
+
+/** Grid games: the cells decided up to step i (as a row-major map), with step i's own cells. */
+function upTo(steps: ExampleStep[], i: number) {
+  const done = new Map<string, number>();
+  steps.slice(0, i + 1).forEach((step) => step.marks.forEach(([r, c, v]) => done.set(`${r}-${c}`, v)));
+  return { done, fresh: steps[i].marks.map(([r, c]) => [r, c] as [number, number]) };
+}
+
+function lightFrames(): Figure[] {
+  const { rows, steps: given } = LIGHTUP_EXAMPLE;
+  const steps = withStart(given);
+  return steps.map((_, i) => {
+    const { done, fresh } = upTo(steps, i);
+    return { kind: 'light', fresh, rows: rows.map((line, r) => [...line].map((ch, c) => (ch !== '.' ? ch : done.get(`${r}-${c}`) === 1 ? 'o' : done.get(`${r}-${c}`) === 2 ? 'x' : '.')).join('')) };
+  });
+}
+
+function nuriFrames(): Figure[] {
+  const { rows, steps: given } = NURIKABE_EXAMPLE;
+  const steps = withStart(given);
+  return steps.map((_, i) => {
+    const { done, fresh } = upTo(steps, i);
+    return { kind: 'nuri', fresh, rows: rows.map((line, r) => [...line].map((ch, c) => (ch !== '_' ? ch : done.get(`${r}-${c}`) === 1 ? '#' : done.get(`${r}-${c}`) === 2 ? '.' : '_')).join('')) };
+  });
+}
+
+function hitoriFrames(): Figure[] {
+  const { nums, steps: given } = HITORI_EXAMPLE;
+  const steps = withStart(given);
+  return steps.map((_, i) => {
+    const { done, fresh } = upTo(steps, i);
+    return { kind: 'hitori', nums, fresh, marks: nums.map((line, r) => [...line].map((_, c) => (done.get(`${r}-${c}`) === 1 ? '#' : done.get(`${r}-${c}`) === 2 ? 'o' : '.')).join('')) };
+  });
+}
+
+function kenFrames(): Figure[] {
+  const { size: n, cages, steps: given } = KENKEN_EXAMPLE;
+  const steps = withStart(given);
+  const label = (c: (typeof cages)[number]) => (c.op === '=' ? String(c.target) : `${c.target}${c.op === '-' ? '−' : c.op}`);
+  const notes = new Map<string, string>();
+  return steps.map((step, i) => {
+    const { done, fresh } = upTo(steps, i);
+    step.notes?.forEach(([r, c, d]) => notes.set(`${r}-${c}`, d));
+    return {
+      kind: 'ken', rows: n, cols: n, fresh,
+      cages: cages.map((c) => ({ cells: c.cells, label: label(c) })),
+      values: Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => String(done.get(`${r}-${c}`) ?? '.')).join('')),
+      notes: [...notes].filter(([k]) => !done.has(k)).map(([k, d]) => { const [r, c] = k.split('-').map(Number); return [r, c, d] as [number, number, string]; }),
+    };
+  });
+}
+
+/** 육각 슬리더링크: cells shaded inside / outside, and the loop wherever two known cells (or the rim) differ. */
+function hexFrames(): Figure[] {
+  const g = hexGeometry(HEX_EXAMPLE.size);
+  const cells = g.cells.map((c, i) => [c.q, c.r, HEX_EXAMPLE.clues[i]] as [number, number, number]);
+  const rim: HexSide[] = g.cellNbrs.flatMap((nb, i) => nb.flatMap((d, k) => (d < 0 ? [[i, k] as HexSide] : [])));
+  const col = new Int8Array(g.cells.length);
+  const loop = () => {
+    const out = new Set<string>();
+    g.cellNbrs.forEach((nb, i) => nb.forEach((d, k) => {
+      const a = col[i], b = d < 0 ? 2 : col[d];
+      if (a && b && a !== b && (d < 0 || i < d)) out.add(`${i}:${k}`);
+    }));
+    return out;
+  };
+  let before = loop();
+  return [[], ...HEX_EXAMPLE.steps].map((step) => {
+    step.forEach(([cell, v]) => { col[cell] = v; });
+    const now = loop();
+    const side = (key: string) => key.split(':').map(Number) as HexSide;
+    const fig: Figure = {
+      kind: 'hex', cells, rim,
+      ins: [...col.keys()].filter((i) => col[i] === 1), outs: [...col.keys()].filter((i) => col[i] === 2),
+      freshCells: step.map(([cell]) => cell),
+      lines: [...now].filter((k) => before.has(k)).map(side), fresh: [...now].filter((k) => !before.has(k)).map(side),
+    };
+    before = now;
+    return fig;
+  });
+}
+
+const EXAMPLE_FRAMES: Partial<Record<LegacyLogicId, () => Figure[]>> = { lightup: lightFrames, nurikabe: nuriFrames, hitori: hitoriFrames, kenken: kenFrames, hexslither: hexFrames };
+
 /** A solved 6×6 board of the newer puzzles, for the rules section. */
 function exampleOf(game: 'binairo' | 'onestroke' | 'colorlink' | 'magicswap'): Figure {
   const b = buildBoard(game, 6, 20270109);
@@ -106,17 +204,22 @@ function exampleOf(game: 'binairo' | 'onestroke' | 'colorlink' | 'magicswap'): F
   return { kind: 'link', rows: n, cols: n, ends: b.ends.flatMap((k, i) => (k ? [[Math.floor(i / n), i % n, k] as [number, number, number]] : [])), lines: segs(b.answer).map((s) => [s, col[s[0] * n + s[1]]] as [Seg, number]) };
 }
 
-/** 마슈 / 노노그램 / 스타배틀 / 비나이로 / 한붓길 / 컬러 잇기 공략: rules, techniques with pictures, mistakes, tips and FAQ. */
+/** The logic-puzzle 공략 pages: rules, techniques with pictures, a worked example (where written), mistakes, tips and FAQ. */
 export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; locale: string }) {
   const spec = LOGIC[game];
   const c = GUIDE_COPY[game][locale === 'en' ? 'en' : 'ko'];
   const path = `${spec.path}/guide`;
-  const toc = [{ id: 'rules', title: c.rulesTitle }, ...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'mistakes', title: c.mistakesTitle }, { id: 'faq', title: c.faqTitle }];
+  const frames = c.example ? EXAMPLE_FRAMES[game]?.() ?? [] : [];
+  const toc = [
+    { id: 'rules', title: c.rulesTitle }, ...c.sections.map((s) => ({ id: s.id, title: s.title })),
+    ...(c.example && frames.length ? [{ id: 'example', title: c.example.title }] : []),
+    { id: 'mistakes', title: c.mistakesTitle }, { id: 'faq', title: c.faqTitle },
+  ];
   const magic = game === 'magicswap';
-  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'hitori' ? exampleHitori() : game === 'kenken' ? exampleKen() : game === 'hexslither' ? exampleHex() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
+  const hero: Figure | null = magic ? null : game === 'masyu' ? exampleMasyu() : game === 'starbattle' ? exampleStar() : game === 'nurikabe' ? exampleNuri() : game === 'hitori' ? exampleHitori() : game === 'kenken' ? exampleKen() : game === 'hexslither' ? exampleHex() : game === 'lightup' ? exampleLight() : game === 'nonogram' ? FIGURES.overlap : exampleOf(game);
   // Board-shaped pictures sit beside the text; nonogram lines are wide and go above it.
   const square = game !== 'nonogram';
-  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'], kenken: ['kenLatin', 'kenCage'], hexslither: ['hexCount', 'hexFork'] };
+  const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'], kenken: ['kenLatin', 'kenCage'], hexslither: ['hexCount', 'hexFork'], lightup: ['lightRule', 'lightClash'] };
   const accent = spec.accent;
 
   return (
@@ -181,6 +284,23 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
           </div>
         ))}
 
+        {c.example && frames.length > 0 && (
+          <section id="example" className="mt-16 scroll-mt-20">
+            <h2 className="text-2xl font-black tracking-[-0.03em]">{c.example.title}</h2>
+            <p className="mt-3 break-keep text-[15px] leading-7 text-white/55">{c.example.intro}</p>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+              {c.example.steps.slice(0, frames.length).map((step, i) => (
+                <li key={step.title} className={`p-4 ${card}`}>
+                  <div className="mx-auto w-full max-w-[300px]"><LogicDiagram fig={frames[i]} label={step.title} id={`ex${i}`} /></div>
+                  <p className="mt-4 font-black text-(--accent)">{step.title}</p>
+                  <p className="mt-1.5 break-keep text-sm leading-7 text-white/65">{step.body}</p>
+                </li>
+              ))}
+            </ol>
+            <AdSlot placement="inline" tone="dark" className="mt-12" />
+          </section>
+        )}
+
         <section id="mistakes" className="mt-16 grid scroll-mt-20 gap-4 sm:grid-cols-2">
           <div className={`p-5 ${card}`}>
             <h2 className="text-lg font-black">{c.mistakesTitle}</h2>
@@ -192,7 +312,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
           </div>
         </section>
 
-        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c', hitori: '#7a2fa8', kenken: '#a08a10', hexslither: '#2a6fb0' } as const)[game]})` }}>
+        <section className="mt-12 rounded-[22px] p-7 text-center" style={{ background: `linear-gradient(135deg, ${accent}, ${({ masyu: '#b8233a', starbattle: '#c9821a', nonogram: '#1f8a4c', binairo: '#1b56b8', onestroke: '#c4560a', colorlink: '#0f7d73', magicswap: '#8f1f86', nurikabe: '#3f8a1c', hitori: '#7a2fa8', kenken: '#a08a10', hexslither: '#2a6fb0', lightup: '#b8860b' } as const)[game]})` }}>
           <h2 className="text-2xl font-black text-white">{c.ctaTitle}</h2>
           <p className="mx-auto mt-2 max-w-md break-keep text-sm leading-7 text-white/90">{c.ctaBody}</p>
           <Link href={spec.path} className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#17201e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.ctaPlay}</Link>
