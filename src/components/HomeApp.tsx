@@ -39,6 +39,7 @@ import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
+import NewGamesBanner from './NewGamesBanner';
 import { CHANGED_TAG } from './changedTags';
 import AdSlot from './AdSlot';
 import { clock as propClock } from '@/lib/propositionGoClient';
@@ -56,6 +57,8 @@ export const CATS = ['all', 'new', 'original', 'versus', 'puzzle', 'hell'] as co
 export type Cat = (typeof CATS)[number];
 /** Kept off the home game grid (owner 11/29): 퍼즐 크라임 episodes are reached through the ORIGINAL tab and the 퍼즐 크라임 strip. */
 const HOME_HIDDEN: GameId[] = ['missingStudy'];
+/** The NEW games in NEW's order (newest first), out of the games this home shows. */
+export const newestGames = (games: readonly CatalogGame[]) => NEW.map((id) => games.find((g) => g.id === id)).filter((g): g is CatalogGame => !!g && !HOME_HIDDEN.includes(g.id));
 export const inCat = (g: CatalogGame, cat: Cat) => !HOME_HIDDEN.includes(g.id) && (
   cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && isHellNow(g.id)));
 
@@ -386,6 +389,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
   const [cat, setCat] = useState<Cat>('all');
   const [ev, setEv] = useState(0);
   const games = useAppGames(); // without the games hidden in the Google Play app
+  const newest = newestGames(games);
   const list = games.filter((g) => inCat(g, cat));
   // Today's pick is chosen by hand (TODAY_PICK); a category shows the first game of its list instead.
   const hero = cat === 'all' ? GAMES.find((g) => g.id === TODAY_PICK) ?? list[0] : list[0];
@@ -523,6 +527,9 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
             <span className="home-float relative h-[136px] w-[136px] shrink-0 rotate-[4deg] overflow-hidden rounded-[22px] bg-[#17201e]/90 shadow-[0_18px_36px_rgba(0,0,0,.35)] ring-2 ring-white/40"><FitTile title={tc(hero.id)} className="h-full w-full"><Preview id={hero.id} /></FitTile></span>
           </Link>
         ))}
+
+        {/* the newest games (owner 12/17), right under today's pick; 신작 shows them all in the grid instead */}
+        {cat === 'all' && <NewGamesBanner games={newest} Preview={Preview} onOpen={pushRecent} onMore={() => setCat('new')} className="mt-2.5" />}
 
         {/* the ad sits under today's pick (the region-war card), not above the chips */}
         <AdSlot placement="top" card="h-[100px]" className="mt-3" />

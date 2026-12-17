@@ -29,7 +29,7 @@ import { BlackPiece } from './hell/BlackPiece';
 import { useHallPodiums } from './HallPodium';
 import { CHANGED_TAG } from './changedTags';
 import {
-  CATS, type Cat, FEED_STYLE, type FeedItem, LiveFeed, MEDAL, MyRank, NEW, PODIUM_STAT, TODAY_PICK, TopOne, XMAS_CARD,
+  CATS, type Cat, FEED_STYLE, type FeedItem, LiveFeed, MEDAL, MyRank, NEW, newestGames, PODIUM_STAT, TODAY_PICK, TopOne, XMAS_CARD,
   inCat, pushRecent, shade, tint, useFeed, useHomeEvents, useMe, useRaces,
 } from './HomeApp';
 import IconCollectionLink from './IconCollectionLink';
@@ -44,6 +44,7 @@ import LiarBar from './hiddenWordLiar/LiarBar';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
+import NewGamesBanner from './NewGamesBanner';
 
 // Home description keys that do not follow `${id}Description`.
 const DESC_KEY: Partial<Record<GameId, string>> = { russianJanggi: 'rjanggiDescription', russianRoulette: 'rouletteDescription' };
@@ -202,6 +203,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
 
         {/* today's pick + the event banners */}
         <section className="mt-3 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 lg:mt-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-4">
+          {/* today's pick, and under it the newest games (owner 12/17) */}
+          <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
           {pick.id === 'slitherlink' ? <RegionHero web todayLabel={th('todayPick')} onOpen={() => pushRecent('/slitherlink')} />
           : pick.id === 'hiddenWordLiar' ? <LiarHero web todayLabel={th('todayPick')} onOpen={() => pushRecent(pick.href)} /> : (
           <Link href={pick.href} onClick={() => pushRecent(pick.href)} className="group relative flex min-h-[318px] items-center gap-4 overflow-hidden rounded-[28px] p-5 transition hover:shadow-[0_24px_60px_rgba(30,38,36,.22)] lg:min-h-[384px] lg:gap-8 lg:rounded-[32px] lg:p-9"
@@ -234,6 +237,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             <span className="home-float relative h-[150px] w-[150px] shrink-0 rotate-[4deg] overflow-hidden rounded-[24px] bg-[#17201e]/90 shadow-[0_18px_36px_rgba(0,0,0,.35)] ring-2 ring-white/40 lg:h-[250px] lg:w-[250px] lg:rounded-[32px]"><FitTile title={tc(pick.id)} className="h-full w-full"><Preview id={pick.id} /></FitTile></span>
           </Link>
           )}
+          <NewGamesBanner web games={newestGames(games)} Preview={Preview} onOpen={pushRecent} className="flex-1"
+            onMore={() => { setCat('new'); document.getElementById('home-games')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} />
+          </div>
 
           {/* beside the pick: the two originals (퍼즐 크라임, 명제 바둑) as big cards */}
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
@@ -255,7 +261,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
         <div className="mt-6 grid gap-6 lg:mt-9 lg:grid-cols-[minmax(0,1fr)_316px] lg:gap-7">
           <div className="min-w-0">
             {/* categories */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div id="home-games" className="flex scroll-mt-20 flex-wrap items-center justify-between gap-3">
               <h2 className="text-[20px] font-black tracking-[-0.04em] lg:text-[24px]">{th('gamesTitle')}</h2>
               <nav className="flex gap-1.5">
                 {CATS.map((c) => (

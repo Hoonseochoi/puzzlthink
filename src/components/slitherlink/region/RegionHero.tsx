@@ -8,10 +8,10 @@ import { type Glance, SIZE, THRONE, fetchGlance, teamName, teamOf } from '@/lib/
 import { SkinPattern, useHeroSkin } from '../../BannerSkin';
 
 /** The board in miniature: each cell its region's neon colour, empty cells the dark board, the throne gold-framed. */
-function MiniBoard({ owners, size }: { owners: Glance['owners']; size: number }) {
+function MiniBoard({ owners, className }: { owners: Glance['owners']; className: string }) {
   const u = 10, m = 2, w = SIZE * u + m * 2;
   return (
-    <svg viewBox={`0 0 ${w} ${w}`} width={size} height={size} className="block shrink-0 drop-shadow-[0_8px_18px_rgba(0,0,0,.45)]" aria-hidden>
+    <svg viewBox={`0 0 ${w} ${w}`} className={`block shrink-0 drop-shadow-[0_6px_14px_rgba(0,0,0,.45)] ${className}`} aria-hidden>
       <rect width={w} height={w} rx="6" fill="#0a0817" stroke="#8f7cff" strokeOpacity=".45" strokeWidth="1" />
       {Array.from({ length: SIZE * SIZE }, (_, i) => {
         const t = teamOf(owners?.[i] ?? null);
@@ -32,8 +32,9 @@ function left(ms: number, en: boolean) {
 }
 
 /**
- * The home page's 「오늘의 게임」 hero for 슬리더링크 지역대항전 (app and web): the live board in miniature (rw_glance),
- * the time left in the season, the leading region and a 「참전하기」 button to the war's page.
+ * The home page's 「오늘의 추천」 card for 슬리더링크 지역대항전 (app and web), one tap target to the war's page: the time left
+ * in the season, the live board in miniature (rw_glance), the leading region and a 「참전하기」 button. Owner 12/17: half
+ * its old height, so 「새로 나온 게임」 (NewGamesBanner) fits under it.
  */
 export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: boolean; todayLabel: string; onOpen?: () => void }) {
   const locale = useLocale();
@@ -49,43 +50,35 @@ export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: 
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const taken = glance?.owners?.filter(Boolean).length ?? 0;
   return (
-    <div className={`relative overflow-hidden text-white ${web ? 'flex flex-col justify-center gap-3 rounded-[26px] p-4 sm:p-5 lg:min-h-[384px] lg:flex-row lg:items-center lg:gap-8 lg:rounded-[32px] lg:p-9' : 'rounded-[26px] p-4'}`}
-      style={{ background: skin.bg }}
-      data-testid="region-hero">
+    <Link href="/slitherlink/region" onClick={onOpen} data-testid="region-hero"
+      className={`group relative block overflow-hidden rounded-[22px] text-white active:scale-[.985] ${web ? 'p-3.5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6 lg:py-5' : 'p-3'}`}
+      style={{ background: skin.bg }}>
       <SkinPattern look={skin.look} />
       <span className="home-sweep pointer-events-none absolute inset-y-0 -left-1/3 w-1/4 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-      <div className={`relative min-w-0 ${web ? 'lg:flex-1' : ''}`}>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-black tracking-[0.12em]">🔥 {todayLabel}</span>
-          <span className="rounded-full bg-[#ff1f6b] px-2 py-1 text-[10px] font-black tracking-[0.08em]">EVENT</span>
-          {glance && now > 0 && <span className="rounded-full bg-black/30 px-2 py-1 text-[10px] font-black text-[#ffd36b]">{left(Math.max(0, new Date(glance.ends_at).getTime() - now), en)}</span>}
-        </div>
-        <div className={`mt-2.5 flex items-center gap-3 ${web ? 'lg:block' : ''}`}>
-          <div className="min-w-0 flex-1">
-            <Link href="/slitherlink/region" onClick={onOpen} className="flex items-center gap-1">
-              <b className={`block break-keep font-black leading-[1.08] tracking-[-0.04em] drop-shadow-sm ${web ? 'text-[24px] lg:text-[44px]' : 'text-[24px]'}`}>
-                {en ? 'Slitherlink Region Clash' : <>슬리더링크<br />지역대항전</>}
-              </b>
-              <ChevronRight size={web ? 24 : 20} className="shrink-0 opacity-70" />
-            </Link>
-            <span className={`mt-1.5 block break-keep font-bold text-white/80 ${web ? 'text-[12px] leading-[16px] lg:text-[15px] lg:leading-normal' : 'text-[11.5px] leading-[15px]'}`}>
-              {en ? 'One board per cell: solve it faster than its record and paint it your region\'s colour.' : '칸마다 맵 하나, 기록보다 빨리 풀면 우리 지역 색으로 채워져요.'}
-            </span>
-          </div>
-          <span className={`${web ? 'lg:hidden' : ''}`}><MiniBoard owners={glance?.owners ?? null} size={web ? 96 : 108} /></span>
-        </div>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-black">
-          {leader ? <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-[3px]" style={{ background: leader.color, boxShadow: `0 0 8px ${leader.color}` }} />
-            {en ? `1st: ${teamName(leader.id, locale)} · ${glance?.leader?.score} pts` : `1위 ${teamName(leader.id, locale)} · ${glance?.leader?.score}점`}</span>
-            : <span className="text-white/70">{en ? 'The board is empty: take the first cell!' : '아직 빈 판이에요. 첫 칸의 주인이 되어 보세요!'}</span>}
-          {glance && <span className="text-white/55">{en ? `${taken}/121 cells taken` : `${taken}/121칸 차지`}</span>}
-        </div>
-        <Link href="/slitherlink/region" onClick={onOpen}
-          className={`mt-3 flex items-center justify-center gap-1.5 rounded-2xl bg-white px-3 py-3 text-[13.5px] font-black text-[#2c1a6b] active:scale-[.98] ${web ? 'max-w-[440px]' : ''}`}>
-          <Swords size={15} />{en ? 'Join the clash' : '참전하기'}
-        </Link>
-      </div>
-      {web && <span className="relative hidden shrink-0 lg:block"><MiniBoard owners={glance?.owners ?? null} size={250} /></span>}
-    </div>
+      <span className="relative flex flex-wrap items-center gap-1.5">
+        <span className="rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-black tracking-[0.12em]">🔥 {todayLabel}</span>
+        <span className="rounded-full bg-[#ff1f6b] px-2 py-1 text-[10px] font-black tracking-[0.08em]">EVENT</span>
+        {glance && now > 0 && <span className="rounded-full bg-black/30 px-2 py-1 text-[10px] font-black text-[#ffd36b]">{left(Math.max(0, new Date(glance.ends_at).getTime() - now), en)}</span>}
+        {glance && <span className="ml-auto whitespace-nowrap text-[10px] font-black text-white/55">{en ? `${taken}/121 cells` : `${taken}/121칸 차지`}</span>}
+      </span>
+      <span className={`relative mt-2 flex items-center gap-2.5 ${web ? 'lg:mt-3 lg:gap-4' : ''}`}>
+        <MiniBoard owners={glance?.owners ?? null} className={web ? 'h-[60px] w-[60px] lg:h-[92px] lg:w-[92px]' : 'h-[60px] w-[60px]'} />
+        <span className="min-w-0 flex-1">
+          <b className={`flex items-center break-keep font-black leading-[1.08] tracking-[-0.04em] drop-shadow-sm ${web ? 'text-[17px] lg:text-[28px]' : 'text-[17px]'}`}>
+            <span className="min-w-0">{en ? 'Slitherlink Region Clash' : <>슬리더링크<br className={web ? 'lg:hidden' : ''} /> 지역대항전</>}</span>
+            <ChevronRight size={16} className="shrink-0 opacity-70 transition group-hover:translate-x-0.5" />
+          </b>
+          {web && <span className="mt-1 hidden truncate text-[13px] font-bold text-white/80 lg:block">{en ? 'One board per cell: solve it faster than its record and paint it your region\'s colour.' : '칸마다 맵 하나, 기록보다 빨리 풀면 우리 지역 색으로 채워져요.'}</span>}
+          <span className={`mt-1 flex min-w-0 items-center gap-1.5 text-[11px] font-black ${web ? 'lg:mt-1.5 lg:text-[12.5px]' : ''}`}>
+            {leader ? <><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color, boxShadow: `0 0 8px ${leader.color}` }} />
+              <span className="truncate">{en ? `1st: ${teamName(leader.id, locale)} · ${glance?.leader?.score} pts` : `1위 ${teamName(leader.id, locale)} · ${glance?.leader?.score}점`}</span></>
+              : <span className="truncate text-white/70">{en ? 'The board is empty: take the first cell!' : '아직 빈 판이에요. 첫 칸의 주인이 되어 보세요!'}</span>}
+          </span>
+        </span>
+        <span className={`flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-2 text-[12.5px] font-black text-[#2c1a6b] shadow-[0_6px_16px_rgba(0,0,0,.25)] ${web ? 'lg:gap-1.5 lg:px-5 lg:py-2.5 lg:text-[14px]' : ''}`}>
+          <Swords size={13} />{en ? 'Join' : '참전하기'}
+        </span>
+      </span>
+    </Link>
   );
 }

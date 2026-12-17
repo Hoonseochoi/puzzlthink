@@ -33,13 +33,13 @@ export type Palette = readonly [from: string, to: string, accent: string, ink?: 
 /** Heroes: [from, to, glowA (top left), glowB (bottom right)]; their text stays white. */
 export type HeroPalette = readonly [from: string, to: string, glowA: string, glowB: string];
 
-export type BannerKind = 'crime' | 'crime1' | 'prop' | 'hell' | 'piece' | 'open' | 'liar';
+export type BannerKind = 'crime' | 'crime1' | 'prop' | 'hell' | 'piece' | 'open' | 'liar' | 'fresh';
 export type HeroKind = 'region' | 'liarHero';
 
 const DARK_INK = '#17201e';
 
 /** Index 0 of each list is the banner's original colours. */
-export const PALETTES: Record<'crime' | 'prop' | 'hell' | 'piece' | 'open' | 'liar', readonly Palette[]> = {
+export const PALETTES: Record<'crime' | 'prop' | 'hell' | 'piece' | 'open' | 'liar' | 'fresh', readonly Palette[]> = {
   crime: [
     ['#3a1410', '#0b0a0e', '#ffb547'], // original: noir and amber
     ['#2b1a08', '#0a0907', '#ffd36e'], // gold noir
@@ -100,6 +100,18 @@ export const PALETTES: Record<'crime' | 'prop' | 'hell' | 'piece' | 'open' | 'li
     ['#3a1030', '#12060f', '#ff8fb8'],
     ['#1a301a', '#0a140a', '#a8f08f'],
   ],
+  // 「✨ 새로 나온 게임」 under today's pick (owner 12/17). Shown the same week as region[i + 2] (the hero right above it),
+  // so each entry is picked to stand apart from that one: teal under wine, plum under navy, navy under gold …
+  fresh: [
+    ['#0c3030', '#061414', '#7ff0d0'], // teal
+    ['#3a1a4a', '#120a1a', '#ffb86b'], // plum and apricot
+    ['#1a2a5a', '#0a0e22', '#9fd0ff'], // navy
+    ['#4a1530', '#14060e', '#ff9fc8'], // rose
+    ['#1a3012', '#0a1406', '#c8f07a'], // forest lime
+    ['#2a1a5a', '#0e0a22', '#d0b8ff'], // violet
+    ['#3a1f0f', '#120a05', '#ffc27a'], // bronze
+    ['#332a10', '#121006', '#ffe08a'], // gold
+  ],
 };
 
 export const HERO_PALETTES: Record<HeroKind, readonly HeroPalette[]> = {
@@ -134,6 +146,9 @@ const KIND: Record<BannerKind, { palettes: keyof typeof PALETTES; offset: number
   piece: { palettes: 'piece', offset: 3 },
   open: { palettes: 'open', offset: 6 },
   liar: { palettes: 'liar', offset: 1 },
+  // Every look is taken; this shares 헬모드's (which runs a week behind, see above), whose blood-red race card sits
+  // away from it, and stays off the region hero's look right above it.
+  fresh: { palettes: 'fresh', offset: 5 },
 };
 const HERO_OFFSET: Record<HeroKind, number> = { region: 7, liarHero: 7 };
 
