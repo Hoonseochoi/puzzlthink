@@ -5,7 +5,7 @@ import { GUIDES, guidePath } from '@/content/guides';
 import { LEGACY_GUIDES } from '@/content/guides/legacy';
 import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
-import { SECTION_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
+import { SECTION_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, upcomingPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 
@@ -42,6 +42,8 @@ const pages = (): Page[] => [
   // 두뇌 서바이벌 게임 정리: the hub and every show overview (src/content/shows). The per-game rule pages stay on the
   // site but are noindex,follow and left out here: they retell TV-show rules, so they are not original content for search.
   { path: SECTION_PATH, priority: 0.8, changeFrequency: 'monthly' },
+  // Announced shows not yet aired: pre-release pages, updated often until the show airs.
+  ...SHOWS_UPCOMING.map((show) => ({ path: upcomingPath(show), priority: 0.8, changeFrequency: 'weekly' as const })),
   ...SHOWS_WRITTEN.map((show) => ({ path: showPath(show), priority: 0.7, changeFrequency: 'monthly' as const })),
   // 게임 이론 section: the hub, then every article in src/content/game-theory.
   { path: GT_PATH, priority: 0.7, changeFrequency: 'weekly' },

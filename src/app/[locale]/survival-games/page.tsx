@@ -9,7 +9,7 @@ import { Link } from '@/i18n/routing';
 import JsonLd from '@/components/JsonLd';
 import { card, prose, rich } from '@/components/guide/GuideBlocks';
 import { SHOW_UI } from '@/components/shows/ui';
-import { SECTION_PATH, SHOWS_BY_YEAR, SHOWS_PLANNED, SHOWS_WRITTEN, gamePath, playableCount, showLocale, showPath } from '@/content/shows';
+import { SECTION_PATH, SHOWS_BY_YEAR, SHOWS_PLANNED, SHOWS_UPCOMING, SHOWS_WRITTEN, gamePath, playableCount, showLocale, showPath, upcomingPath } from '@/content/shows';
 import type { Show } from '@/content/shows/types';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd, pageMetadata } from '@/lib/seo';
@@ -28,6 +28,8 @@ const COPY = {
       '여기서는 게임마다 한 페이지씩 **인원·준비물 → 진행 순서 → 승리 조건 → 예외 규칙** 순서로 다시 정리하고, 규칙만 보고 따져 본 "승부를 가르는 지점"과 같은 원리의 보드게임을 덧붙였어요. 누가 이기고 탈락했는지는 적지 않아요. PUZZLTHINK에서 만든 게임은 바로 플레이할 수 있게 연결했어요.',
     ],
     years: '연도별 보기', year: (y: number) => `${y}년`, showsIn: (n: number) => `방송 ${n}개`,
+    upcoming: '공개 예정 방송', upcomingLead: '게임이 아직 공개되지 않은 방송이에요. 보도로 확인된 정보와, 관련 출연자가 직접 둔 게임을 먼저 정리했어요. 비공식 팬 가이드예요.',
+    upcomingMore: '공개 전 정보 보기',
   },
   en: {
     metaTitle: (shows: string) => `Brain-survival show games — ${shows}: every game explained`,
@@ -42,6 +44,8 @@ const COPY = {
       'Each game gets a page laid out as **players and components → how a round goes → how to win → edge cases**, then what really decides it (reasoned from the rules alone) and board games built on the same idea. No page says who won or was eliminated. Games that PUZZLTHINK has built link straight to a playable version.',
     ],
     years: 'Browse by year', year: (y: number) => `${y}`, showsIn: (n: number) => `${n} show${n === 1 ? '' : 's'}`,
+    upcoming: 'Coming soon', upcomingLead: 'Shows whose games are not public yet: what reports confirm, and games the people involved played themselves. Unofficial fan guides.',
+    upcomingMore: 'What we know so far',
   },
 } as const;
 
@@ -65,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const loc = showLocale(locale);
   const c = COPY[loc];
   const { list, games } = covered(loc);
-  return pageMetadata({ locale, path: SECTION_PATH, title: c.metaTitle(list), description: c.metaDescription(list, games), keywords: [...c.keywords, ...SHOWS_WRITTEN.flatMap((s) => s[loc].meta.keywords.slice(0, 2))] });
+  return pageMetadata({ locale, path: SECTION_PATH, title: c.metaTitle(list), description: c.metaDescription(list, games), keywords: [...c.keywords, ...SHOWS_UPCOMING.flatMap((s) => s[loc].meta.keywords.slice(0, 2)), ...SHOWS_WRITTEN.flatMap((s) => s[loc].meta.keywords.slice(0, 2))] });
 }
 
 export default async function SurvivalGamesHub({ params }: { params: Promise<{ locale: string }> }) {
@@ -82,7 +86,7 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#ff5d6c' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'CollectionPage', name: c.title, description: c.metaDescription(list, games), inLanguage: locale, url: `${SITE_URL}/${locale}${SECTION_PATH}`,
-          mainEntity: { '@type': 'ItemList', itemListElement: SHOWS_WRITTEN.map((show, i) => ({ '@type': 'ListItem', position: i + 1, name: show[loc].name, url: `${SITE_URL}/${locale}${showPath(show)}` })) } },
+          mainEntity: { '@type': 'ItemList', itemListElement: [...SHOWS_UPCOMING.map((show) => ({ name: show[loc].name, path: upcomingPath(show) })), ...SHOWS_WRITTEN.map((show) => ({ name: show[loc].name, path: showPath(show) }))].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE_URL}/${locale}${x.path}` })) } },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: SECTION_PATH }]),
       ] }} />
       <div className="mx-auto max-w-4xl">
@@ -94,6 +98,23 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
           {c.stats(SHOWS_WRITTEN.length, games, playable.length).map((s) => <li key={s} className="rounded-full bg-white/[0.07] px-3 py-1 text-xs font-black text-white/70">{s}</li>)}
         </ul>
         <div className="mt-6 max-w-3xl space-y-4">{c.intro.map((p, i) => <p key={i} className={`${prose} text-white/60`}>{rich(p)}</p>)}</div>
+
+        {SHOWS_UPCOMING.length > 0 && (
+          <section id="upcoming" className="mt-10 scroll-mt-20">
+            <h2 className="flex items-baseline gap-3 border-b border-white/10 pb-2 text-2xl font-black tracking-[-0.03em]">{c.upcoming}<span className="text-xs font-bold text-white/40">{c.showsIn(SHOWS_UPCOMING.length)}</span></h2>
+            <p className="mt-3 break-keep text-sm leading-7 text-white/50">{c.upcomingLead}</p>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {SHOWS_UPCOMING.map((show) => (
+                <li key={show.slug} className={`flex flex-col p-5 ${card}`} style={{ ['--accent' as string]: show.color }}>
+                  <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-(--accent)">{show.status[loc].toUpperCase()}</p>
+                  <h3 className="mt-1.5 break-keep text-xl font-black tracking-[-0.03em]"><Link href={upcomingPath(show)} className="hover:text-(--accent)">{show[loc].name}</Link></h3>
+                  <p className="mt-2.5 break-keep text-sm leading-6 text-white/60">{show[loc].summary}</p>
+                  <Link href={upcomingPath(show)} className="mt-auto flex items-center gap-2 pt-4 text-sm font-black text-(--accent) hover:underline">{c.upcomingMore}<span aria-hidden>→</span></Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <nav aria-label={c.years} className="mt-10">
           <p className="text-[11px] font-black text-white/40">{c.years}</p>

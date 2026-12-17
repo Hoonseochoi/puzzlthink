@@ -1,7 +1,7 @@
 // Registry of the 두뇌 서바이벌 게임 정리 section: every written show, newest first by release date.
 // Adding a show = one folder under src/content/shows/ exporting a `Show`, plus one line in SHOW_LIST.
 // Server-only: never import this from a client component.
-import type { MatchKind, Show, ShowGame, ShowLocale } from './types';
+import type { MatchKind, Show, ShowGame, ShowLocale, UpcomingShow } from './types';
 import devilsPlan3 from './dp3';
 import devilsPlan2 from './dp2';
 import bloodyGameX from './bgx';
@@ -28,6 +28,8 @@ import noExitGameRoom from './noexit';
 import fourWishes from './wishes';
 import lifesGame from './life';
 import hexagonGame from './hexagon-game';
+import jangDongMinGame from './upcoming/jang-dong-min-game';
+import thePlayNoriWar from './upcoming/the-play-nori-war';
 
 const SHOW_LIST: Show[] = [devilsPlan3, devilsPlan2, bloodyGameX, deathGame2, deathGame1, bloodyGame3, timeHotel, bloodyGame2, bloodyGame1, devilsPlan1, societyGame2, societyGame1, genius4, genius3, theGenius2, genius1, bettingOnFact, synchroGame, universityWar1, universityWar2, universityWar3, geniusGameUk, noExitGameRoom, fourWishes, lifesGame, hexagonGame];
 
@@ -40,6 +42,15 @@ export const gamePath = (show: Show, game: ShowGame) => `${SECTION_PATH}/${show.
 export const showLocale = (locale: string): ShowLocale => (locale === 'en' ? 'en' : 'ko');
 
 export const showBySlug = (slug: string) => SHOWS_WRITTEN.find((s) => s.slug === slug) ?? null;
+
+/**
+ * Announced shows not yet released (src/content/shows/upcoming): one page each at /survival-games/<slug>, with reported
+ * facts and games to try instead of a game list. Soonest premiere first; a show without a date goes last. When a show
+ * airs and its games are written up, it moves to SHOW_LIST under the same slug.
+ */
+export const SHOWS_UPCOMING: UpcomingShow[] = [thePlayNoriWar, jangDongMinGame];
+export const upcomingPath = (show: UpcomingShow) => `${SECTION_PATH}/${show.slug}`;
+export const upcomingBySlug = (slug: string) => SHOWS_UPCOMING.find((s) => s.slug === slug) ?? null;
 export const gameBySlugs = (showSlug: string, gameSlug: string) => {
   const show = showBySlug(showSlug);
   const game = show?.games.find((g) => g.slug === gameSlug);
@@ -49,6 +60,7 @@ export const gameBySlugs = (showSlug: string, gameSlug: string) => {
 /** Every page of the section, without the locale, for the sitemap and llms.txt. */
 export const SECTION_PATHS: string[] = [
   SECTION_PATH,
+  ...SHOWS_UPCOMING.map(upcomingPath),
   ...SHOWS_WRITTEN.flatMap((show) => [showPath(show), ...show.games.map((game) => gamePath(show, game))]),
 ];
 

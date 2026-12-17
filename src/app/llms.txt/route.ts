@@ -6,7 +6,7 @@ import { HELL_LIVE } from '@/lib/hell';
 import { guideListings } from '@/content/guides';
 import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
-import { SHOWS_WRITTEN, gamePath, showPath } from '@/content/shows';
+import { SHOWS_UPCOMING, SHOWS_WRITTEN, gamePath, showPath, upcomingPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 import type { GameId } from '@/lib/stats';
@@ -54,6 +54,7 @@ export function GET() {
     `- [보드게임 백과 (Board game encyclopedia: genres, history and concepts)](${SITE_URL}/ko${WIKI_BASE})`,
     ...ARTICLES.map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${wikiPath(a.slug)})`),
     '## Brain-survival show games',
+    ...SHOWS_UPCOMING.map((show) => `- [${show.ko.name} (${show.en.name}) — 공개 전 정보, unofficial pre-release guide](${SITE_URL}/ko${upcomingPath(show)})`),
     ...SHOWS_WRITTEN.flatMap((show) => [`- [${show.ko.name} (${show.en.name})](${SITE_URL}/ko${showPath(show)})`, ...show.games.map((g) => `  - [${g.ko.name} (${g.en.name})](${SITE_URL}/ko${gamePath(show, g)})`)]),
     '## Game theory',
     `- [게임 이론 (Game theory articles, with survival-show and PUZZLTHINK game examples)](${SITE_URL}/ko${GT_PATH})`,

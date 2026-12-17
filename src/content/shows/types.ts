@@ -104,3 +104,58 @@ export type Show = {
   ko: ShowCopy;
   en: ShowCopy;
 };
+
+// ── Upcoming shows ──────────────────────────────────────────────────────────────────────────────────────────────
+// A show announced but not yet released: its games are unknown, so instead of a game list the page carries what has
+// been reported (with sources), our own reading of it, and games on PUZZLTHINK tied to the show's people. Never an
+// official page: no logos, key art or photos, and every page says it is an unofficial fan guide.
+
+/** A game to try from an upcoming show's page. At least one of `site` and `page` is set. */
+export type UpcomingPick = {
+  /** Playable PUZZLTHINK game. */
+  site?: GameId;
+  /** The game's rule page in this section ({ show slug, game slug }); its on-air name is shown when there is one. */
+  page?: { show: string; game: string };
+  /** Where it was played, one line ("더 지니어스: 블랙가넷 · 10회전 데스매치"). Only verified facts. */
+  tag: Bi;
+  /** Why it is on the list, one or two sentences. */
+  note: Bi;
+};
+
+export type UpcomingCopy = {
+  meta: { title: string; description: string; keywords: string[] };
+  /** The page's <h1>. */
+  title: string;
+  /** The show's name as announced ("장동민 게임 (가제)"). */
+  name: string;
+  lead: string;
+  intro: string[];
+  /** One line for the hub card. */
+  summary: string;
+  /** The "알려진 정보" table: [항목, 내용, 출처]. Only reported facts, each with where it was reported. */
+  facts: string[][];
+  /** Sections after the facts (our own reading, clearly marked as such where it is a guess). */
+  sections: { id: string; title: string; lead?: string; blocks: GuideBlock[] }[];
+  faq: { q: string; a: string }[];
+  disclaimer: string;
+};
+
+export type UpcomingShow = {
+  /** URL slug ('jang-dong-min-game'). */
+  slug: string;
+  short: Bi;
+  /** Eyebrow line: network and release status ("MBC · 2027.01.06 첫 방송"). */
+  status: Bi;
+  /** Release year, for the hub. */
+  year: number;
+  /** Announced premiere date 'YYYY-MM-DD', when there is one. */
+  premiere?: string;
+  color: string;
+  updated: string;
+  pickGroups: { id: string; title: Bi; lead: Bi; picks: UpcomingPick[] }[];
+  /** Slugs of game-theory columns about the show (scheduled ones stay hidden until their day). */
+  columns: string[];
+  sources: Source[];
+  ko: UpcomingCopy;
+  en: UpcomingCopy;
+};

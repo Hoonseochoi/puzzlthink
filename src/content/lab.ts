@@ -8,7 +8,7 @@ import { GUIDES, guideListings, guideLocale, guidePath } from '@/content/guides'
 import { DEVLOG_CATEGORIES, devlogArticles, devlogPath } from '@/content/devlog';
 import { CATEGORIES as GT_CATEGORIES, GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { ARTICLES as WIKI_ARTICLES, CATEGORIES as WIKI_CATEGORIES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
-import { SECTION_PATH as SHOWS_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
+import { SECTION_PATH as SHOWS_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, upcomingPath } from '@/content/shows';
 import { GAMES } from '@/lib/gameCatalog';
 import { contentNow } from '@/lib/publishAt';
 import { SUDOKU_LAB_PATH, labVariants, variantPath } from '@/content/sudoku-lab';
@@ -151,10 +151,17 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
   }));
 
   // Show overviews only: the per-game rule pages are noindex (they retell TV rules), so they are counted, not listed.
-  const shows = SHOWS_WRITTEN.map((s): LabArticle => ({
-    key: `shows:${s.slug}`, category: 'shows', path: showPath(s), title: s[loc].name, lead: s[loc].summary, date: s.updated,
-    minutes: readingMinutes(`shows:${s.slug}`, loc, s[loc]), color: s.color,
-  }));
+  const shows = [
+    // Announced shows not yet aired (pre-release pages) first.
+    ...SHOWS_UPCOMING.map((s): LabArticle => ({
+      key: `shows:${s.slug}`, category: 'shows', path: upcomingPath(s), title: s[loc].name, lead: s[loc].summary, date: s.updated,
+      minutes: readingMinutes(`shows:${s.slug}`, loc, s[loc]), color: s.color,
+    })),
+    ...SHOWS_WRITTEN.map((s): LabArticle => ({
+      key: `shows:${s.slug}`, category: 'shows', path: showPath(s), title: s[loc].name, lead: s[loc].summary, date: s.updated,
+      minutes: readingMinutes(`shows:${s.slug}`, loc, s[loc]), color: s.color,
+    })),
+  ];
 
   const list: (LabCategory | null)[] = [
     { id: 'guides', href: '/guides', count: guideListings(locale).length, articles: guides },
