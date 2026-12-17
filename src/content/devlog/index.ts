@@ -36,9 +36,17 @@ import makingHiddenWordVectors from './making-hidden-word-vectors';
 import makingHellAi from './making-hell-ai';
 import makingPlayTogether from './making-play-together';
 import makingFogSlither from './making-fog-slither';
+import makingLightupKakuro from './making-lightup-kakuro';
+import makingThreeMapPuzzles from './making-three-map-puzzles';
+import makingHexSlitherlink from './making-hex-slitherlink';
+import fixingMapStealClock from './fixing-map-steal-clock';
 
 const ARTICLES: DevlogArticle[] = [
+  fixingMapStealClock, // 2026-12-21
+  makingHexSlitherlink, // 2026-12-20
+  makingThreeMapPuzzles, // 2026-12-19
   oneStrokeHamiltonian, // 2026-12-18
+  makingLightupKakuro, // 2026-12-17
   makingFogSlither, // 2026-12-16
   practiceCurves, // 2026-12-16
   magicSquareSwaps, // 2026-12-12
