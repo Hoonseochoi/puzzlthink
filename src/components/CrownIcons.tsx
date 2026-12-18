@@ -10,6 +10,7 @@ import type { GameId } from '@/lib/stats';
 import { LiarMask } from './hiddenWordLiar/LiarArt';
 import BlockTower from './logic/BlockTower';
 import CrystalCrown from './CrystalCrown';
+import { TdCrownStone } from './threeDoors/TdIcons';
 
 const CX = 50, CY = 57, R = 36;
 
@@ -476,6 +477,7 @@ const LOOKS: Record<GameId, Look> = {
   },
   // 3개의 문: an amber stone with three arched doors across it; the middle one stands open on a gold light and a little
   // 퍼띵 stone, the side ones shut (one hides the horned 헬 stone's red glint at its keyhole).
+  // 3개의 문: drawn by TdCrownStone (the lucky crown, a step above the others); kept for the type.
   three_doors: {
     body: ['#ffe6b0', '#d98a2b', '#4a2208'], metal: 'gold', gem: '#ff2448', glow: '#ffcf7a',
     pat: () => <>{[[24, '#5a2a0c'], [62, '#5a2a0c']].map(([x, f]) => <g key={x as number}><path d={`M${x} 88 V64 Q${x} 54 ${(x as number) + 7} 54 Q${(x as number) + 14} 54 ${(x as number) + 14} 64 V88 Z`} fill={f as string} stroke={K} strokeWidth="1.6" /><circle cx={(x as number) + 10.5} cy="72" r="1.4" fill={x === 62 ? '#ff2448' : '#ffd36b'} /></g>)}<path d="M41 90 V60 Q41 47 50 47 Q59 47 59 60 V90 Z" fill="#fff1b8" stroke={K} strokeWidth="1.8" /><path d="M41 90 V60 Q41 47 50 47 Q59 47 59 60 V90 Z" fill="#ffcf5a" opacity=".55" /><circle cx="50" cy="79" r="6.5" fill={W} stroke={K} strokeWidth="1.3" /><rect x="47" y="76.5" width="2" height="3.6" rx="1" fill={K} /><rect x="51" y="76.5" width="2" height="3.6" rx="1" fill={K} /><path d="M41 60 L35 57 V91 L41 90" fill="#8a4a16" stroke={K} strokeWidth="1.2" /></>,
@@ -530,6 +532,7 @@ function metalStops(m: MetalKey) {
 
 export function CrownStone({ id, name, size, game }: { id: string; name: string; size: number; game: GameId }) {
   if (game === 'blockglass') return <CrystalCrown id={id} name={name} size={size} />;
+  if (game === 'three_doors') return <TdCrownStone id={id} name={name} size={size} />; // 3개의 문: the lucky crown (threeDoors/TdIcons)
   const k = LOOKS[game];
   const line = k.metal === 'prism' ? '#3a1a6a' : METALS[k.metal].line;
   const eye = k.eye ?? '#ffffff', eyeLine = k.eyeLine ?? 'rgba(0,0,0,.4)';

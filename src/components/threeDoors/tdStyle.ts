@@ -5,7 +5,7 @@ export const TD_CSS = `
 .td-stage[data-fast]{--td-s:.5}
 .td-wall,.td-floor{position:absolute;left:0;right:0;transition:opacity .5s}
 .td-wall{top:0;bottom:0}
-.td-floor{bottom:0;height:40%;transform-origin:50% 0;transform:perspective(320px) rotateX(38deg) scale(1.6,1);opacity:.95}
+.td-floor{bottom:0;height:36%;transform-origin:50% 0;transform:perspective(320px) rotateX(38deg) scale(1.6,1);opacity:.95}
 .td-floor::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 12.5%),linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.55))}
 .td-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.7) 100%)}
 .td-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--td-light);opacity:0;animation:td-dust 6s linear infinite}

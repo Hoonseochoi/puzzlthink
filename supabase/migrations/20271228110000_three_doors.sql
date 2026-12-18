@@ -19,6 +19,11 @@
 -- 3. Share: td_card(run) = a finished run's rooms, nickname (members) and time, for the share page and its image.
 -- 4. Shared lists (order-independent, like 20271220000000_mystery_sign.sql): the game CHECKs, count_play,
 --    challenge_rows, my_game_ranks, rank_mission_tick, rank_snapshot_ensure, refresh_game_crowns, delete_account_data.
+-- 5. Lucky icons (src/components/threeDoors/TdIcons.tsx): td-5 / td-10 / td-15 / td-20, kept for good, granted by
+--    td_pick the moment a ranked run gets through that room (grant_badge: switched on only over a plain colour or a
+--    lower badge). Ranks 64 / 78 / 96 / 150 by rarity (1 in 7.6 / 58 / 438 / 3,325). The #1 crown c-three_doors comes
+--    from refresh_game_crowns (section 4). Patched from the live definitions: profile_icons_icon_check,
+--    stone_choices_stone_check (+ td-(5|10|15|20)) and badge_rank().
 --    Running this file twice changes nothing.
 --
 -- Trial: scripts/three-doors/trial.sql (begin … rollback, in ms_test).
@@ -117,7 +122,7 @@ end $$;
 -- Picks door p_door (0, 1, 2) in the current room. The 헬 door is drawn now, on the server.
 create or replace function public.td_pick(p_run uuid, p_door int, p_key uuid default null) returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
-declare r public.td_runs; hell int; since int; pass boolean;
+declare r public.td_runs; hell int; since int; pass boolean; badge text;
 begin
   r := public.td_own(p_run, p_key);
   if r.id is null then return jsonb_build_object('error', 'missing'); end if;
@@ -138,7 +143,15 @@ begin
          last_at = clock_timestamp()
    where id = r.id returning * into r;
   if not pass then r := public.td_end(r, 'hell'); end if;
-  return public.td_view(r) || jsonb_build_object('pass', pass, 'door', p_door, 'hell', hell);
+  -- a lucky icon at room 5 / 10 / 15 / 20 of a ranked run (never blocks the pick)
+  if pass and r.ranked and r.user_id is not null and r.rooms in (5, 10, 15, 20) then
+    begin
+      perform public.grant_badge(r.user_id, 'td-' || r.rooms);
+      badge := 'td-' || r.rooms;
+    exception when others then badge := null;
+    end;
+  end if;
+  return public.td_view(r) || jsonb_build_object('pass', pass, 'door', p_door, 'hell', hell, 'badge', badge);
 end $$;
 
 -- The page left mid-run (tab closed, back to the title): the run ends with the rooms it had.
@@ -299,7 +312,39 @@ end $$;
 
 revoke all on function public.refresh_game_crowns() from public, anon, authenticated;
 
+-- ------------------------------------------------------------------ 5. lucky icons
+do $$
+declare
+  c record;
+  def text;
+begin
+  for c in select conrelid::regclass as tbl, conname from pg_constraint
+            where conname in ('profile_icons_icon_check', 'stone_choices_stone_check') loop
+    def := pg_get_constraintdef((select oid from pg_constraint where conname = c.conname and conrelid = c.tbl));
+    if position('td-(5|10|15|20)' in def) = 0 then
+      if position('|ch-(win' in def) = 0 then raise exception 'unexpected % definition: %', c.conname, def; end if;
+      def := replace(def, '|ch-(win', '|td-(5|10|15|20)|ch-(win');
+      execute format('alter table %s drop constraint %I', c.tbl, c.conname);
+      execute format('alter table %s add constraint %I %s', c.tbl, c.conname, def);
+    end if;
+  end loop;
+
+  def := pg_get_functiondef('public.badge_rank(text)'::regprocedure);
+  if position('td-20' in def) = 0 then
+    if position('    else null end;' in def) = 0 then raise exception 'unexpected badge_rank: %', def; end if;
+    def := replace(def, '    else null end;',
+      '    when p_icon = ''td-20'' then 150' || chr(10) ||
+      '    when p_icon = ''td-15'' then 96' || chr(10) ||
+      '    when p_icon = ''td-10'' then 78' || chr(10) ||
+      '    when p_icon = ''td-5'' then 64' || chr(10) ||
+      '    else null end;');
+    execute def;
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
 
 -- Rollback: drop the td_* functions and td_runs, then run the DO block with the replacements reversed (delete
--- game_results rows with game = 'three_doors' first, or the CHECK cannot be narrowed).
+-- game_results rows with game = 'three_doors' first, or the CHECK cannot be narrowed). Lucky icons: delete
+-- stone_choices / profile_icons rows like 'td-%', re-create badge_rank without the four td- lines and replace
+-- '|td-(5|10|15|20)' with '' in both CHECKs (same DO block).

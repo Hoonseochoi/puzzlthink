@@ -6954,7 +6954,16 @@
     "mansionDesc_r10": "While 4th–10th on the EP.2 ranking",
     "mansionDesc_star": "Open the mansion's star box",
     "mansionDesc_ends": "See all seven endings of EP.2",
-    "mansionDesc_map": "Connect every side line of the map in one run"
+    "mansionDesc_map": "Connect every side line of the map in one run",
+    "tdTitle": "Three Doors · Lucky icons",
+    "tdRule": "Kept for good once you get through that room · the #1 crown moves with #1",
+    "tdDesc": "Get through room {n} of Three Doors",
+    "tdOdds_5": "1 in 8 · 13%",
+    "tdOdds_10": "1 in 58 · 1.7%",
+    "tdOdds_15": "1 in 438 · 0.23%",
+    "tdOdds_20": "1 in 3,325 · 0.03%",
+    "tdCrownDesc": "#1 on the Three Doors all-time board",
+    "tdCrownOdds": "Just one player"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7098,7 +7107,23 @@
     "mansionLine_r10": "There is a room for you in the manor now.",
     "mansionLine_star": "The box the chairman kept hidden is open.",
     "mansionLine_ends": "You saw every end that night could take.",
-    "mansionLine_map": "You joined every thread between the manor's people."
+    "mansionLine_map": "You joined every thread between the manor's people.",
+    "td_5": "Room 5 · Four-Leaf Clover",
+    "td_10": "Room 10 · Lucky Key",
+    "td_15": "Room 15 · Starlight Through the Door",
+    "td_20": "Room 20 · Rainbow Luck",
+    "crownLuck": "Three Doors #1 · Lucky Crown",
+    "tdLine_5": "Got through room 5 of Three Doors. Luck has started to follow you.",
+    "tdLine_10": "Got through room 10. The lucky key is yours.",
+    "tdLine_15": "Room 15: starlight pours through the door.",
+    "tdLine_20": "Room 20: you hold a legendary piece of luck.",
+    "tdLine_crown": "The one who went deepest through the doors. The crown moves when #1 changes.",
+    "tdOdds_5": "Only 1 in 8 players get this (13%)",
+    "tdOdds_10": "Only 1 in 58 players get this (1.7%)",
+    "tdOdds_15": "Only 1 in 438 players get this (0.23%)",
+    "tdOdds_20": "Only 1 in 3,325 players get this (0.03%)",
+    "popupTitleLuck": "You got a lucky icon!",
+    "popupTitleLuckCrown": "Three Doors #1! You got the Lucky Crown"
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -11271,7 +11296,11 @@
     "line_region": "Region Clash contender",
     "line_gsb": "Master of the scale",
     "line_choice": "Master of the Choice Table",
-    "line_mansion_rank": "Puzzle Mansion ranker"
+    "line_mansion_rank": "Puzzle Mansion ranker",
+    "line_luckCrown": "Three Doors #1 · Lucky Crown",
+    "line_luck_10": "Three Doors room 10 · 1 in 58",
+    "line_luck_15": "Three Doors room 15 · 1 in 438",
+    "line_luck_20": "Three Doors room 20 · 1 in 3,325"
   },
   "FocusMode": {
     "shrink": "Shrink",

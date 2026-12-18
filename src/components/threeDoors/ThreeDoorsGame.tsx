@@ -14,6 +14,7 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { checkNewIcons } from '../IconUnlock';
 import {
   type TdFinal, type TdMe, type TdRun, beaten, fmtOneIn, fmtPercent, oneIn, passedAt, tdLeave, tdMe, tdPick, tdStart, topPercent,
 } from '@/lib/threeDoors';
@@ -106,6 +107,7 @@ export default function ThreeDoorsGame() {
   }, [begin]);
 
   const theme = themeFor(rooms);
+  const badgeRef = useRef(false);
   const showToast = (text: string, color: string, sub?: string) => setToast({ key: Date.now(), text, sub, color });
 
   const pick = useCallback(async (i: number) => {
@@ -142,7 +144,8 @@ export default function ThreeDoorsGame() {
       setRooms(r.rooms); setPicked(null); setHellDoor(null); setRoomKey((k) => k + 1); setStage('enter');
       const next = themeFor(r.rooms);
       const ms = passedAt(r.rooms);
-      if (next.id !== th.id) { showToast(`${c.zone} · ${next.name[en ? 'en' : 'ko']}`, TIER_COLOR[next.tier], next.tier); playMilestone(); buzz([20, 30, 20, 30, 40]); }
+      if (r.badge) { showToast(c.badge(r.rooms), '#7dffb0', `1/${fmtOneIn(oneIn(r.rooms), en)}`); playMilestone(); buzz([30, 40, 30, 40, 60]); badgeRef.current = true; }
+      else if (next.id !== th.id) { showToast(`${c.zone} · ${next.name[en ? 'en' : 'ko']}`, TIER_COLOR[next.tier], next.tier); playMilestone(); buzz([20, 30, 20, 30, 40]); }
       else if (ms.length) { showToast(c.milestone(ms[ms.length - 1][en ? 'en' : 'ko']), '#ffd25e', `1/${fmtOneIn(oneIn(r.rooms), en)}`); playMilestone(); }
       await sleep(T.enter * speed);
       setStage('idle');
@@ -153,6 +156,7 @@ export default function ThreeDoorsGame() {
       setStage('hell');
       announceGameFinished(r.rooms > 0 ? 'win' : 'loss', T.hell);
       await sleep(T.hell * (reduced ? 0.7 : 1));
+      if (badgeRef.current) { badgeRef.current = false; checkNewIcons(900); } // the icon popup once the result is up
       setFinal({ run: r.run, rooms: r.rooms, ranked: r.ranked, recorded: r.recorded, picked: i, hell: r.hell, bestBefore: meRef.current?.best ?? null });
       setPhase('result');
     }
@@ -209,7 +213,7 @@ export default function ThreeDoorsGame() {
       <style>{TD_CSS}</style>
       <div ref={sceneRef} className="td-scene absolute inset-0" data-zoom={stage === 'zoom' && !reduced ? '' : undefined} style={{ '--ox': origin.x, '--oy': origin.y } as React.CSSProperties}>
         <TdRoom theme={theme} />
-        <div key={roomKey} className={`absolute inset-x-0 top-[33%] mx-auto grid w-full max-w-[560px] grid-cols-3 lg:max-w-[680px] items-end gap-[3.5%] px-[4%] sm:top-[26%] sm:gap-[4.5%] sm:px-[6%] ${stage === 'enter' ? 'td-enter' : ''}`}>
+        <div key={roomKey} className={`absolute inset-x-0 top-[37%] mx-auto grid w-full max-w-[560px] grid-cols-3 lg:max-w-[680px] items-end gap-[2%] px-[2.5%] sm:top-[27%] sm:gap-[4.5%] sm:px-[6%] ${stage === 'enter' ? 'td-enter' : ''}`}>
           {[0, 1, 2].map((i) => (
             <button key={i} type="button" ref={(el) => { doorRefs.current[i] = el as unknown as HTMLDivElement; }}
               onClick={() => void pick(i)} disabled={phase !== 'play' || stage !== 'idle'}
@@ -242,22 +246,22 @@ export default function ThreeDoorsGame() {
       <div className="td-flash" data-on={stage === 'zoom' ? '' : undefined} style={{ '--ox': origin.x, '--oy': origin.y } as React.CSSProperties} />
       <div className="td-red" data-on={stage === 'hell' ? '' : undefined} />
 
-      {/* HUD */}
-      <div className="relative z-10 flex items-start justify-between gap-3 px-4 pt-4 sm:px-6">
+      {/* HUD (the shadow keeps it readable on the bright rooms) */}
+      <div className="relative z-10 flex items-start justify-between gap-3 px-4 pt-4 [text-shadow:0_1px_3px_rgba(0,0,0,.85),0_0_12px_rgba(0,0,0,.55)] sm:px-6">
         <div>
-          <p className="font-mono text-[10px] font-black tracking-[0.3em] text-white/50">{c.roomShort}</p>
+          <p className="font-mono text-[10px] font-black tracking-[0.3em] text-white/70">{c.roomShort}</p>
           <p key={`r${rooms}`} className="td-tick text-[46px] font-black leading-none tracking-[-0.04em] drop-shadow-[0_2px_12px_rgba(0,0,0,.6)] sm:text-[56px]">{rooms + 1}</p>
-          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/35 px-2 py-0.5 text-[10px] font-black tracking-[0.06em]" style={{ color: TIER_COLOR[theme.tier] }}>
+          <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2 py-0.5 text-[10px] font-black tracking-[0.06em] backdrop-blur-sm" style={{ color: TIER_COLOR[theme.tier] }}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: TIER_COLOR[theme.tier] }} />{theme.name[en ? 'en' : 'ko']} · {theme.tier}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[10px] font-bold text-white/55">{c.oddsHere}</p>
+          <p className="text-[10px] font-bold text-white/75">{c.oddsHere}</p>
           <p key={`o${rooms}`} className="td-tick text-[30px] font-black leading-tight tracking-[-0.03em] text-[#ffe27a] drop-shadow-[0_0_14px_rgba(255,210,90,.45)] sm:text-[36px]">
             {rooms === 0 ? '100%' : c.oneIn(fmtOneIn(odds, en))}
           </p>
           {rooms > 0 && <p className="text-[11px] font-black text-white/70">{c.top(fmtPercent(topPercent(rooms)))}</p>}
-          {beat && <p className="mt-1 max-w-[170px] text-[10px] font-bold leading-snug text-white/50">{c.beat(beat[en ? 'en' : 'ko'], fmtOneIn(beat.x, en))}</p>}
+          {beat && <p className="mt-1 max-w-[170px] text-[10px] font-bold leading-snug text-white/75">{c.beat(beat[en ? 'en' : 'ko'], fmtOneIn(beat.x, en))}</p>}
         </div>
       </div>
 

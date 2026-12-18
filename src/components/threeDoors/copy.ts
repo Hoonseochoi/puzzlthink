@@ -18,6 +18,7 @@ const KO = {
   ranking: '랭킹',
   passed: '퍼띵 바둑알!',
   milestone: (what: string) => `${what}보다 희귀해졌어요!`,
+  badge: (n: number) => `행운의 아이콘 획득! ${n}번째 방 통과`,
   tooFast: '천천히… 문이 아직 열리는 중이에요',
   offline: '연결이 불안정해요. 다시 골라 주세요.',
   // result
@@ -70,6 +71,7 @@ const EN: TdCopy = {
   ranking: 'Ranking',
   passed: 'Lucky stone!',
   milestone: (what: string) => `Now rarer than ${what}!`,
+  badge: (n: number) => `Lucky icon! Through room ${n}`,
   tooFast: 'Easy… the door is still opening',
   offline: 'Connection hiccup. Pick again.',
   hellTitle: 'You met the hell stone',

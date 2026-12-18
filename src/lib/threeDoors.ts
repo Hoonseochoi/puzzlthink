@@ -8,7 +8,8 @@ export type TdRun = {
   run: string; rooms: number; over: boolean; end: TdEnd; ranked: boolean; recorded: boolean; gap: number;
   startedAt: number; reachedAt: number; today?: number; cap?: number;
 };
-export type TdPick = TdRun & { pass: boolean; door: number; hell: number };
+/** badge: the lucky icon this pick just earned (td-5 … td-20, ranked runs only), else null. */
+export type TdPick = TdRun & { pass: boolean; door: number; hell: number; badge?: string | null };
 export type TdRankRow = { rank: number; rooms: number; at: number; nickname: string | null };
 export type TdRanking = { rows: TdRankRow[]; total: number; me: { rank: number; rooms: number; at: number } | null };
 export type TdMe = { best: number | null; today: number | null; rankAll: number | null; rankDay: number | null; runsToday: number; cap: number };

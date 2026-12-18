@@ -15,6 +15,7 @@ import { type RegionTier, isRegionTier } from './SlitherRegionIcons';
 import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
 import type { TowerIconFloor } from './puzzleTower/TowerIcons';
+import type { TdBadgeRooms } from './threeDoors/TdIcons';
 
 export { CrownStone } from './CrownIcons';
 
@@ -39,6 +40,7 @@ export type IconRef =
   | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
   | { kind: 'ptower'; floor: TowerIconFloor } // tw-10 … tw-100: 퍼즐의 탑, one per ten floors cleared (puzzleTower/TowerIcons)
+  | { kind: 'luck'; rooms: TdBadgeRooms } // td-5 … td-20: 3개의 문, reached room 5 / 10 / 15 / 20 (threeDoors/TdIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -68,6 +70,8 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('ch-') && isChTier(stone.slice(3))) return { kind: 'choice', tier: stone.slice(3) as ChTier };
   const tw = /^tw-(10|20|30|40|50|60|70|80|90|100)$/.exec(stone);
   if (tw) return { kind: 'ptower', floor: Number(tw[1]) as TowerIconFloor };
+  const td = /^td-(5|10|15|20)$/.exec(stone);
+  if (td) return { kind: 'luck', rooms: Number(td[1]) as TdBadgeRooms };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);

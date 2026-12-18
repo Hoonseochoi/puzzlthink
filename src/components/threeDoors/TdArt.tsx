@@ -79,6 +79,8 @@ const rivets = (xs: number[], y: number, r = 1.4, fill = '#1b1b1f') => xs.map((x
 const spark = (x: number, y: number, s: number, fill: string) => <path d={`M${x} ${y - s}l${s * .3} ${s * .7} ${s * .7} ${s * .3} -${s * .7} ${s * .3} -${s * .3} ${s * .7} -${s * .3} -${s * .7} -${s * .7} -${s * .3} ${s * .7} -${s * .3}z`} fill={fill} />;
 
 const WOOD = ['#8a5a33', '#7a4a2a', '#94643a'];
+/** The door opening, cut out of a filled frame with fillRule="evenodd" (the frame is drawn over the leaves). */
+const HOLE = 'M14 16 V160 H86 V16 Z';
 const PAL = ['#ffd25e', '#7cf2ff', '#ff8be0'];
 
 export const THEMES: readonly DoorTheme[] = [
@@ -118,58 +120,121 @@ export const THEMES: readonly DoorTheme[] = [
   {
     id: 'vault', from: 6, name: { ko: '은행 금고', en: 'Bank Vault' }, tier: 'UNCOMMON', open: 'swing', arch: false, light: '#ffe8a0',
     wall: 'linear-gradient(180deg, #1c2128 0%, #2b323c 60%, #151a20 100%)', floor: 'repeating-linear-gradient(90deg, #232a33 0 22px, #1c222a 22px 44px)',
-    frame: () => <>
-      <rect x="2" y="2" width="96" height="158" rx="6" fill="#59626e" stroke="#2a3038" strokeWidth="2" />
-      <rect x="10" y="10" width="80" height="150" rx="4" fill="#3a414b" />
-      {rivets([7, 93], 20, 2, '#c7ced8')}{rivets([7, 93], 80, 2, '#c7ced8')}{rivets([7, 93], 140, 2, '#c7ced8')}
-      {rivets([30, 50, 70], 6, 1.8, '#c7ced8')}
+    frame: (v) => <>
+      <defs><linearGradient id="td-steelf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#3f4751" /><stop offset=".5" stopColor="#8b95a2" /><stop offset="1" stopColor="#3f4751" /></linearGradient></defs>
+      <path fillRule="evenodd" d={`M0 0 H100 V160 H0 Z ${HOLE}`} fill="url(#td-steelf)" stroke="#20252c" strokeWidth="1.5" />
+      <path fillRule="evenodd" d="M8 9 H92 V160 H86 V16 H14 V160 H8 Z" fill="#59626e" />
+      {[24, 52, 80, 108, 136].map((y) => <g key={y}><circle cx="5" cy={y} r="2.4" fill="#d5dbe3" stroke="#2a3038" strokeWidth=".8" /><circle cx="95" cy={y} r="2.4" fill="#d5dbe3" stroke="#2a3038" strokeWidth=".8" /></g>)}
+      {/* hinge drums on the left, the bolt keeper on the right */}
+      <rect x="9" y="30" width="6" height="22" rx="2" fill="#2f353d" /><rect x="9" y="108" width="6" height="22" rx="2" fill="#2f353d" />
+      {[44, 70, 96].map((y) => <rect key={y} x="85" y={y} width="7" height="6" rx="1" fill="#1f242a" />)}
+      <rect x="32" y="2" width="36" height="9" rx="2" fill="#1f242a" stroke="#c9a640" strokeWidth=".8" />
+      <text x="50" y="9" textAnchor="middle" fontSize="6" fontWeight="900" fill="#e8c35a" letterSpacing="1">{['VAULT', 'SAFE', 'GOLD'][v]}</text>
     </>,
-    leaf: () => <>
-      <defs><linearGradient id="td-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d4dbe4" /><stop offset=".5" stopColor="#9aa4b0" /><stop offset="1" stopColor="#6b7480" /></linearGradient></defs>
-      <rect width="72" height="140" rx="3" fill="url(#td-steel)" stroke="#4b525c" strokeWidth="1.5" />
-      <rect x="5" y="5" width="62" height="130" rx="3" fill="none" stroke="#5e6670" strokeWidth="1" />
-      {rivets([10, 62], 12, 1.6, '#4b525c')}{rivets([10, 62], 128, 1.6, '#4b525c')}
-      <g className="td-wheel" style={{ transformOrigin: '36px 70px' }}>
-        <circle cx="36" cy="70" r="17" fill="none" stroke="#3b4048" strokeWidth="3.5" />
-        {[0, 60, 120].map((a) => <path key={a} d="M36 49 V91" stroke="#3b4048" strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${a} 36 70)`} />)}
-        <circle cx="36" cy="70" r="5" fill="#e8c35a" stroke="#7a5a12" strokeWidth="1.2" />
+    leaf: (_s, v) => <>
+      <defs>
+        <linearGradient id="td-steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e3e8ee" /><stop offset=".45" stopColor="#a3adb9" /><stop offset="1" stopColor="#5f6874" /></linearGradient>
+        <radialGradient id="td-dial" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#f3f5f8" /><stop offset="1" stopColor="#7d8692" /></radialGradient>
+      </defs>
+      <rect width="72" height="140" rx="3" fill="url(#td-steel)" stroke="#3e454e" strokeWidth="1.5" />
+      <rect x="4" y="4" width="64" height="132" rx="3" fill="none" stroke="#6d7682" strokeWidth="1.2" />
+      <rect x="8" y="8" width="56" height="124" rx="2" fill="none" stroke="#c2c9d2" strokeWidth=".6" opacity=".8" />
+      {/* the locking bolts on the open edge */}
+      {[34, 70, 106].map((y) => <rect key={y} x="64" y={y - 3} width="8" height="6" rx="1.5" fill="#c9d0d9" stroke="#3e454e" strokeWidth=".8" />)}
+      {/* combination dial */}
+      <circle cx="36" cy="36" r="13" fill="#2f353d" />
+      <circle cx="36" cy="36" r="11" fill="url(#td-dial)" stroke="#3e454e" strokeWidth="1" />
+      {Array.from({ length: 20 }, (_, i) => <path key={i} d="M36 26 V28.6" stroke="#2f353d" strokeWidth={i % 5 ? .6 : 1.2} transform={`rotate(${i * 18 + v * 40} 36 36)`} />)}
+      <circle cx="36" cy="36" r="3.2" fill="#2f353d" /><path d="M36 22 l-2 -3 h4 z" fill="#d23b3b" />
+      {/* the spoked wheel */}
+      <g className="td-wheel" style={{ transformOrigin: '36px 86px' }}>
+        <circle cx="36" cy="86" r="19" fill="none" stroke="#2f353d" strokeWidth="4" />
+        <circle cx="36" cy="86" r="19" fill="none" stroke="#c2c9d2" strokeWidth="1" opacity=".6" />
+        {[0, 60, 120].map((a) => <path key={a} d="M36 63 V109" stroke="#2f353d" strokeWidth="3.6" strokeLinecap="round" transform={`rotate(${a} 36 86)`} />)}
+        {[0, 60, 120, 180, 240, 300].map((a) => <circle key={a} cx="36" cy="64" r="3" fill="#e8c35a" stroke="#6a4c10" strokeWidth=".8" transform={`rotate(${a} 36 86)`} />)}
+        <circle cx="36" cy="86" r="6" fill="#e8c35a" stroke="#7a5a12" strokeWidth="1.2" />
       </g>
-      <rect x="58" y="62" width="9" height="16" rx="2" fill="#3b4048" />
+      <rect x="22" y="118" width="28" height="8" rx="1.5" fill="#2f353d" /><text x="36" y="124.5" textAnchor="middle" fontSize="5.4" fontWeight="900" fill="#e8c35a">{['NO.001', 'NO.007', 'NO.777'][v]}</text>
     </>,
   },
   {
     id: 'neon', from: 9, name: { ko: '네온 골목', en: 'Neon Alley' }, tier: 'UNCOMMON', open: 'split', arch: false, light: '#ff4fd8',
     wall: 'linear-gradient(180deg, #0b0614 0%, #170b2a 60%, #07030d 100%)', floor: 'linear-gradient(180deg, #1a0d2e, #05020a)',
-    frame: (v) => <>
-      <rect x="4" y="4" width="92" height="156" fill="#0c0716" />
-      <rect x="11" y="13" width="78" height="147" fill="none" stroke={['#ff3ea5', '#36e6ff', '#b6ff3a'][v]} strokeWidth="6" opacity=".35" filter="url(#td-blur)" />
-      <rect x="11" y="13" width="78" height="147" fill="none" stroke={['#ff8fcf', '#9cf4ff', '#dcff9a'][v]} strokeWidth="2.4" />
-      <text x="50" y="10.5" textAnchor="middle" fontSize="7" fontWeight="900" fill={['#ff8fcf', '#9cf4ff', '#dcff9a'][v]} letterSpacing="1.5">{['OPEN', 'EXIT', 'LUCK'][v]}</text>
-    </>,
+    frame: (v) => {
+      const glow = ['#ff3ea5', '#36e6ff', '#b6ff3a'][v], tube = ['#ffb3dd', '#c4f8ff', '#ecffbf'][v], sign = ['#ffd23e', '#ff3ea5', '#36e6ff'][v];
+      return <>
+        {/* brick wall around the opening */}
+        <path fillRule="evenodd" d={`M0 0 H100 V160 H0 Z ${HOLE}`} fill="#1b1028" />
+        {[24, 40, 56, 72, 88, 104, 120, 136, 152].map((y, i) => <g key={y} stroke="#2c1a40" strokeWidth=".9"><path d={`M0 ${y} H14 M86 ${y} H100`} /><path d={`M${i % 2 ? 7 : 3} ${y - 16} V${y} M${i % 2 ? 93 : 97} ${y - 16} V${y}`} /></g>)}
+        {/* the door's neon outline: a wide blurred glow under a bright tube */}
+        <rect x="11" y="13" width="78" height="147" fill="none" stroke={glow} strokeWidth="7" opacity=".55" filter="url(#td-blur)" />
+        <rect x="11" y="13" width="78" height="147" fill="none" stroke={tube} strokeWidth="2.2" />
+        {/* the sign over the door */}
+        <rect x="22" y="0" width="56" height="11" rx="3" fill="#0a0612" stroke={sign} strokeWidth="1.2" />
+        <text x="50" y="8.6" textAnchor="middle" fontSize="7.4" fontWeight="900" fill={sign} letterSpacing="1.6" filter="url(#td-blur)" opacity=".9">{['OPEN', 'EXIT', 'LUCK'][v]}</text>
+        <text x="50" y="8.6" textAnchor="middle" fontSize="7.4" fontWeight="900" fill="#fff" letterSpacing="1.6">{['OPEN', 'EXIT', 'LUCK'][v]}</text>
+        {/* side tubes and a small arrow */}
+        <path d="M5 30 V130" stroke={glow} strokeWidth="5" opacity=".5" filter="url(#td-blur)" /><path d="M5 30 V130" stroke={tube} strokeWidth="1.6" />
+        <path d="M95 30 V130" stroke={sign} strokeWidth="5" opacity=".5" filter="url(#td-blur)" /><path d="M95 30 V130" stroke="#fff" strokeWidth="1.6" opacity=".85" />
+        <path d="M92 146 l4 4 -4 4" fill="none" stroke={sign} strokeWidth="1.6" />
+      </>;
+    },
     leaf: (s, v) => {
       const c = ['#36e6ff', '#ff3ea5', '#ffd23e'][v];
+      const edge = s === 'l' ? 33 : 0;
       return <>
-        <rect width="36" height="140" fill="#140a24" />
-        {[0, 1, 2, 3, 4].map((i) => <path key={i} d={s === 'l' ? `M0 ${20 + i * 26} L36 ${8 + i * 26}` : `M0 ${8 + i * 26} L36 ${20 + i * 26}`} stroke={c} strokeWidth="1.6" opacity=".7" />)}
-        <rect x={s === 'l' ? 33 : 0} width="3" height="140" fill={c} opacity=".9" />
+        <defs><linearGradient id={`td-glass${s}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2a1648" /><stop offset=".55" stopColor="#140a24" /><stop offset="1" stopColor="#0a0514" /></linearGradient></defs>
+        <rect width="36" height="140" fill={`url(#td-glass${s})`} />
+        {/* glass panel with a streak of reflected neon */}
+        <rect x="5" y="8" width="26" height="84" rx="2" fill="#1d1036" stroke={c} strokeWidth=".8" opacity=".9" />
+        <path d={s === 'l' ? 'M8 80 L28 14' : 'M8 14 L28 80'} stroke="#fff" strokeWidth="2.4" opacity=".14" />
+        <path d={s === 'l' ? 'M14 84 L30 30' : 'M6 30 L22 84'} stroke={c} strokeWidth="1" opacity=".55" />
+        {[0, 1, 2].map((i) => <rect key={i} x="5" y={102 + i * 10} width="26" height="5" rx="1.5" fill="#2a1848" />)}
+        {/* push bar */}
+        <rect x={s === 'l' ? 20 : 4} y="94" width="12" height="3.4" rx="1.7" fill={c} />
+        <rect x={edge} width="3" height="140" fill={c} opacity=".95" />
       </>;
     },
   },
   {
     id: 'scifi', from: 12, name: { ko: '우주정거장 자동문', en: 'Station Airlock' }, tier: 'RARE', open: 'splitv', arch: false, light: '#2ee6d6',
-    wall: 'linear-gradient(180deg, #c9d4dc 0%, #e8eef2 45%, #9fb0bc 100%)', floor: 'linear-gradient(180deg, #8fa1ad, #4b5a66)',
-    frame: () => <>
-      <rect x="2" y="4" width="96" height="156" rx="10" fill="#eef3f6" stroke="#9fb0bc" strokeWidth="2" />
-      <rect x="10" y="12" width="80" height="148" rx="7" fill="#33404a" />
-      <rect x="5" y="40" width="3" height="80" rx="1.5" fill="#2ee6d6" /><rect x="92" y="40" width="3" height="80" rx="1.5" fill="#2ee6d6" />
-      <rect x="40" y="6" width="20" height="3" rx="1.5" fill="#2ee6d6" />
+    wall: 'linear-gradient(180deg, #16212b 0%, #23323f 50%, #0e161d 100%)', floor: 'repeating-linear-gradient(90deg, #1d2a35 0 18px, #172129 18px 36px)',
+    frame: (v) => <>
+      <defs><linearGradient id="td-hull" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#aab8c3" /><stop offset=".5" stopColor="#eef3f6" /><stop offset="1" stopColor="#aab8c3" /></linearGradient></defs>
+      <path fillRule="evenodd" d={`M0 4 Q0 0 4 0 H96 Q100 0 100 4 V160 H0 Z ${HOLE}`} fill="url(#td-hull)" stroke="#5f707d" strokeWidth="1.5" />
+      <path fillRule="evenodd" d="M8 9 H92 V160 H86 V16 H14 V160 H8 Z" fill="#4a5965" />
+      {/* light strips and panel seams */}
+      <rect x="2.5" y="26" width="3" height="110" rx="1.5" fill="#2ee6d6" /><rect x="94.5" y="26" width="3" height="110" rx="1.5" fill="#2ee6d6" />
+      <rect x="1" y="26" width="6" height="110" rx="3" fill="#2ee6d6" opacity=".35" filter="url(#td-blur)" /><rect x="93" y="26" width="6" height="110" rx="3" fill="#2ee6d6" opacity=".35" filter="url(#td-blur)" />
+      {[60, 100].map((y) => <path key={y} d={`M0 ${y} H8 M92 ${y} H100`} stroke="#5f707d" strokeWidth="1" />)}
+      {/* hazard stripes over the door and a hologram plate */}
+      <g clipPath="url(#td-hz)"><defs><clipPath id="td-hz"><rect x="14" y="10" width="72" height="5" /></clipPath></defs>
+        {Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${10 + i * 7} 15 l5 -5 h3.5 l-5 5 z`} fill="#ffcf3a" />)}<rect x="14" y="10" width="72" height="5" fill="none" stroke="#1f2a33" strokeWidth=".6" /></g>
+      <rect x="34" y="1.5" width="32" height="7" rx="2" fill="#0d2a30" stroke="#2ee6d6" strokeWidth=".8" />
+      <text x="50" y="7" textAnchor="middle" fontSize="5.2" fontWeight="900" fill="#9ffaf0" letterSpacing=".8">{['DOCK A-01', 'DOCK B-07', 'DOCK C-13'][v]}</text>
+      <circle cx="11" cy="148" r="2" fill={['#3aff8a', '#ffcf3a', '#3aff8a'][v]} /><circle cx="89" cy="148" r="2" fill="#2ee6d6" />
     </>,
     leaf: (s, v) => <>
-      <rect width="72" height="70" fill={s === 't' ? '#dfe7ec' : '#cdd8df'} />
+      <defs><linearGradient id={`td-pan${s}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={s === 't' ? '#e9eff3' : '#cfd9e0'} /><stop offset="1" stopColor={s === 't' ? '#c7d3db' : '#aebdc8'} /></linearGradient></defs>
+      <rect width="72" height="70" fill={`url(#td-pan${s})`} />
+      <rect x="4" y={s === 't' ? 4 : 6} width="64" height="60" rx="3" fill="none" stroke="#93a4b0" strokeWidth="1" />
       {s === 't'
-        ? <><path d="M14 52 L36 62 L58 52" stroke="#2ee6d6" strokeWidth="3" fill="none" /><rect x="6" y="8" width="60" height="26" rx="4" fill="#c2ced6" /><text x="36" y="26" textAnchor="middle" fontSize="11" fontWeight="900" fill="#5a6a76">{['A-01', 'B-07', 'C-13'][v]}</text></>
-        : <><path d="M14 18 L36 8 L58 18" stroke="#2ee6d6" strokeWidth="3" fill="none" />{[34, 44, 54].map((y) => <rect key={y} x="14" y={y} width="44" height="3" rx="1.5" fill="#a9b7c1" />)}</>}
-      <rect y={s === 't' ? 67 : 0} width="72" height="3" fill="#2ee6d6" />
+        ? <>
+            {/* round window onto the stars */}
+            <circle cx="36" cy="28" r="15" fill="#5f707d" />
+            <circle cx="36" cy="28" r="12.5" fill="#0a1424" stroke="#2ee6d6" strokeWidth="1" />
+            {[[30, 22], [41, 25], [34, 34], [44, 33], [28, 30]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r=".9" fill="#fff" />)}
+            <circle cx={[40, 31, 38][v]} cy={[31, 26, 23][v]} r="3.2" fill={['#ffb36b', '#7cc8ff', '#c48cff'][v]} />
+            <path d="M28 20 a12 12 0 0 1 10 -4" stroke="#fff" strokeWidth="1.4" fill="none" opacity=".5" />
+            <path d="M14 56 L36 64 L58 56" stroke="#2ee6d6" strokeWidth="3" fill="none" />
+          </>
+        : <>
+            <path d="M14 14 L36 6 L58 14" stroke="#2ee6d6" strokeWidth="3" fill="none" />
+            {[26, 34, 42].map((y) => <rect key={y} x="14" y={y} width="44" height="3" rx="1.5" fill="#93a4b0" />)}
+            <rect x="26" y="50" width="20" height="10" rx="2" fill="#0d2a30" stroke="#2ee6d6" strokeWidth=".8" />
+            {[0, 1, 2].map((i) => <circle key={i} cx={30 + i * 6} cy="55" r="1.4" fill={i === v ? '#3aff8a' : '#2ee6d6'} opacity={i === v ? 1 : .45} />)}
+          </>}
+      <rect y={s === 't' ? 66 : 0} width="72" height="4" fill="#2ee6d6" />
     </>,
   },
   {

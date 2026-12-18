@@ -52,6 +52,7 @@ begin
       if not (v ->> 'pass')::boolean then hells := hells + 1; exit; end if;
     end loop;
     assert (v ->> 'recorded')::boolean, 'finished member run recorded';
+    delete from public.td_runs where id = run;   -- ~1,000 runs would otherwise reach today's ranked-run cap
   end loop;
   raise notice 'picks %, hell hits % (% pct), hell door per position %', n, hells, round(100.0 * hells / n, 1), per;
   assert hells between n * 0.29 and n * 0.38, 'hell rate near 1/3';
@@ -88,10 +89,34 @@ begin
     v := public.td_pick(run, 0, null); assert v ->> 'error' = 'missing', 'cannot pick on another member''s run';
   end if;
 
+  -- lucky icon: a ranked run getting through room 5 earns td-5 (kept, CHECKs allow it)
+  loop
+    v := public.td_start(null); run := (v ->> 'run')::uuid;
+    update public.td_runs set rooms = 4 where id = run;
+    perform pg_temp.wait(run);
+    v := public.td_pick(run, 1, null);
+    exit when (v ->> 'pass')::boolean;
+  end loop;
+  assert v ->> 'badge' = 'td-5', 'td_pick reports the badge';
+  assert exists (select 1 from public.profile_icons where user_id = u and icon = 'td-5'), 'td-5 granted';
+  assert public.badge_rank('td-20') > public.badge_rank('td-15') and public.badge_rank('td-15') > public.badge_rank('td-10')
+     and public.badge_rank('td-10') > public.badge_rank('td-5'), 'badge ranks by rarity';
+  v := public.td_leave(run, null);
+
   -- daily cap: past td_daily_cap() runs today, runs still play but are not ranked
   insert into public.td_runs (user_id, started_at, finished_at, end_reason)
   select u, clock_timestamp(), clock_timestamp(), 'hell' from generate_series(1, public.td_daily_cap());
   v := public.td_start(null); assert not (v ->> 'ranked')::boolean, 'over the cap: unranked';
+  run := (v ->> 'run')::uuid;
+  delete from public.profile_icons where user_id = u and icon = 'td-10';
+  loop   -- an unranked run earns no icon
+    update public.td_runs set rooms = 9, finished_at = null where id = run;
+    perform pg_temp.wait(run);
+    v := public.td_pick(run, 2, null);
+    exit when (v ->> 'pass')::boolean;
+    v := public.td_start(null); run := (v ->> 'run')::uuid;
+  end loop;
+  assert v ->> 'badge' is null and not exists (select 1 from public.profile_icons where user_id = u and icon = 'td-10'), 'unranked: no icon';
 
   -- shared lists
   perform public.refresh_game_crowns();
