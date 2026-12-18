@@ -130,6 +130,9 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           </div>
         )}
 
+        {/* a thin banner in the first view, under the records (not right under the buttons) */}
+        <AdSlot placement="puzzle" tone="dark" thin className="mt-6" />
+
         <TdRankingBoard className="mt-6" highlight={final.run} />
 
         <AdSlot placement="puzzle" tone="dark" compact className="mt-12 border-t border-white/10 pt-4" />
