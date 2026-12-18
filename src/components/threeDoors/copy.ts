@@ -29,7 +29,7 @@ const KO = {
   topLabel: '이만큼 간 사람',
   coin: (k: number) => `동전 앞면 ${k}번 연속만큼 희귀해요`,
   beat: (what: string, x: string) => `${what} (1/${x})보다 희귀해요`,
-  next: (what: string, room: number) => `다음 목표: ${room}번째 방까지 가면 ${what}보다 희귀해요`,
+  next: (what: string, room: number) => `다음 목표: ${room}번째 방을 통과하면 ${what}보다 희귀해요`,
   again: '다시 도전',
   share: '자랑하기',
   copy: '링크 복사',

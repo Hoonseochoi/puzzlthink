@@ -5,14 +5,15 @@ export const TD_CSS = `
 .td-stage[data-fast]{--td-s:.5}
 .td-wall,.td-floor{position:absolute;left:0;right:0;transition:opacity .5s}
 .td-wall{top:0;bottom:0}
-.td-floor{bottom:0;height:34%;transform-origin:50% 0;transform:perspective(320px) rotateX(38deg) scale(1.6,1);opacity:.95}
+.td-floor{bottom:0;height:40%;transform-origin:50% 0;transform:perspective(320px) rotateX(38deg) scale(1.6,1);opacity:.95}
 .td-floor::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 12.5%),linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.55))}
 .td-vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.7) 100%)}
 .td-dust{position:absolute;width:3px;height:3px;border-radius:50%;background:var(--td-light);opacity:0;animation:td-dust 6s linear infinite}
 @keyframes td-dust{0%{opacity:0;transform:translate3d(0,0,0)}15%{opacity:.7}100%{opacity:0;transform:translate3d(12px,-120px,0)}}
 
-.td-scene{position:relative;transform-origin:var(--ox,50%) var(--oy,50%);transition:transform calc(.56s*var(--td-s)) cubic-bezier(.7,0,.35,1)}
-.td-scene[data-zoom]{transform:scale(3.6)}
+/* the camera dives into the door, then snaps back under the flash (no zoom-out on the way back) */
+.td-scene{transform-origin:var(--ox,50%) var(--oy,50%)}
+.td-scene[data-zoom]{transform:scale(3.6);transition:transform calc(.56s*var(--td-s)) cubic-bezier(.7,0,.35,1)}
 .td-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--ox,50%) var(--oy,50%),#fff 0%,var(--td-light) 40%,var(--td-light) 100%);opacity:0;transition:opacity calc(.3s*var(--td-s)) ease}
 .td-flash[data-on]{opacity:1;transition-delay:calc(.26s*var(--td-s))}
 .td-enter{animation:td-enter calc(.42s*var(--td-s)) cubic-bezier(.2,.9,.3,1) both}

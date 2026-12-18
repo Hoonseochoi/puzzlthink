@@ -76,11 +76,11 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
             <div className="grid grid-cols-2 divide-x divide-white/10 text-center">
               <div className="px-3 py-3.5">
                 <p className="text-[10px] font-bold text-white/50">{c.oddsLabel}</p>
-                <p className="text-[28px] font-black leading-tight text-[#ffe27a]">{c.oneIn(x)}</p>
+                <p className={`${c.oneIn(x).length > 8 ? 'text-[22px]' : 'text-[28px]'} break-all font-black leading-tight text-[#ffe27a]`}>{c.oneIn(x)}</p>
               </div>
               <div className="px-3 py-3.5">
                 <p className="text-[10px] font-bold text-white/50">{c.topLabel}</p>
-                <p className="text-[28px] font-black leading-tight text-white">{pct}%</p>
+                <p className={`${pct.length > 6 ? 'text-[20px]' : 'text-[28px]'} break-all font-black leading-tight text-white`}>{pct}%</p>
               </div>
             </div>
             <ul className="space-y-1.5 border-t border-white/10 px-4 py-3 text-[13px] font-bold leading-snug text-white/85">

@@ -149,6 +149,7 @@ export default function ThreeDoorsGame() {
     } else {
       playHell(); buzz([90, 50, 220]);
       setRun(r); runRef.current = r;
+      setToast(null);
       setStage('hell');
       announceGameFinished(r.rooms > 0 ? 'win' : 'loss', T.hell);
       await sleep(T.hell * (reduced ? 0.7 : 1));
@@ -185,7 +186,7 @@ export default function ThreeDoorsGame() {
         <GameUpdates game="three_doors" /><BugReport dark />
         <button type="button" aria-pressed={fast} aria-label={c.fast} title={c.fast}
           onClick={() => { const on = !fast; setFast(on); try { localStorage.setItem(FAST_KEY, on ? '1' : '0'); } catch { /* optional */ } }}
-          className={`flex h-8 items-center gap-1 rounded-lg border px-2 text-[11px] font-black ${fast ? 'border-[#ffcf7a]/60 bg-[#ffcf7a]/15 text-[#ffcf7a]' : `${chip} ${muted}`}`}><FastForward size={14} />{c.fast}</button>
+          className={`flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border px-2 text-[11px] font-black ${fast ? 'border-[#ffcf7a]/60 bg-[#ffcf7a]/15 text-[#ffcf7a]' : `${chip} ${muted}`}`}><FastForward size={14} /><span className="hidden sm:inline">{c.fast}</span></button>
         <button type="button" aria-label={c.sound} title={c.sound} onClick={() => { const on = !sound; setSound(on); setTdSound(on); if (on) { unlockTdAudio(); playPick(); } }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
         <LanguageSwitcher compact dark />
@@ -208,7 +209,7 @@ export default function ThreeDoorsGame() {
       <style>{TD_CSS}</style>
       <div ref={sceneRef} className="td-scene absolute inset-0" data-zoom={stage === 'zoom' && !reduced ? '' : undefined} style={{ '--ox': origin.x, '--oy': origin.y } as React.CSSProperties}>
         <TdRoom theme={theme} />
-        <div key={roomKey} className={`absolute inset-x-0 top-[24%] mx-auto grid w-full max-w-[560px] grid-cols-3 items-end gap-[4.5%] px-[6%] sm:top-[22%] ${stage === 'enter' ? 'td-enter' : ''}`}>
+        <div key={roomKey} className={`absolute inset-x-0 top-[33%] mx-auto grid w-full max-w-[560px] grid-cols-3 lg:max-w-[680px] items-end gap-[3.5%] px-[4%] sm:top-[26%] sm:gap-[4.5%] sm:px-[6%] ${stage === 'enter' ? 'td-enter' : ''}`}>
           {[0, 1, 2].map((i) => (
             <button key={i} type="button" ref={(el) => { doorRefs.current[i] = el as unknown as HTMLDivElement; }}
               onClick={() => void pick(i)} disabled={phase !== 'play' || stage !== 'idle'}

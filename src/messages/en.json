@@ -3108,7 +3108,7 @@
         "tagline": "Three doors in every room: two hide a lucky stone, one hides the hell stone. Lucky, and you walk through to the next room; hell, and it is over. No thinking: pick, open, walk in, and see how far you get.",
         "hook": "Open doors, <b>dodge the hell stone</b>, and see how far you get.",
         "players": "1 player",
-        "pace": "10 s to a minute a run · 1–2 s a door",
+        "pace": "10 s to 1 min a run",
         "level": "Pure luck (no trick)",
         "solo": "Luck run (daily and all-time ranking, signed-in runs)",
         "rules": [
