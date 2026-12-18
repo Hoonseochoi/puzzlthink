@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import {
-  ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Crown, Flag, Lightbulb, List, Loader2, Lock, Pause, Play, RotateCcw, Sparkles, Star, Swords, Timer,
+  ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Crown, Flag, Lightbulb, List, Loader2, Lock, Pause, Play, RotateCcw, Skull, Sparkles, Star, Swords, Timer,
   TrendingDown, TrendingUp, Trophy, Undo2, Volume2, VolumeX, X,
 } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
@@ -21,14 +21,15 @@ import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
 import { LEVELS, apply, firstCell, hint as bestMove, isSolved, replay as replayLog, stars as starsFor, type Level, type Move, type Step, type Vehicle } from '@/lib/parking';
 import {
-  countParkPlay, fmtClock, loadPractice, parkClaim, parkDrop, parkFinish, parkList, parkLobby, parkLot, parkNew, parkRanking, parkSpecials, parkStart, parkSteps,
-  readStars, saveStars, whenLabel, type ParkFilter, type ParkLobby, type ParkLot, type ParkOutcome, type ParkRankRow, type ParkRun, type ParkSpecialRow, type PracticeSet,
+  countParkPlay, fmtClock, loadPractice, parkClaim, parkDrop, parkFinish, parkList, parkLobby, parkLot, parkNew, parkRanking, parkHells, parkStart, parkSteps,
+  readStars, saveStars, whenLabel, type ParkFilter, type ParkLobby, type ParkLot, type ParkOutcome, type ParkRankRow, type ParkRun, type ParkHellRow, type PracticeSet,
 } from '@/lib/parkingApi';
 import { setSoundOn, sfx, soundOn, type Sfx } from '@/lib/parkingSound';
 import ParkingBoard from './ParkingBoard';
 import ParkingLobby, { levelTone, useCountdown } from './ParkingLobby';
 import { Hypercar, ParkDefs } from './VehicleArt';
-import { Confetti, ExpiredNotice, LockStamp, SpecialIntro, StealBanner } from './ParkingFx';
+import { PkIconStone } from './ParkingIcons';
+import { Confetti, ExpiredNotice, LockStamp, HellIntro, StealBanner } from './ParkingFx';
 
 const LEVEL_KEY = 'puzzlthink_parking_level';
 const LOST_KEY = 'puzzlthink_parking_lost_seen';
@@ -58,13 +59,13 @@ export default function ParkingGame() {
   const { user, ready: authReady } = useAuth();
   const [motion, setMotion] = useState(true);
   const [sound, setSound] = useState(true);
-  const [tab, setTab] = useState<Tab>(params.get('mode') === 'practice' ? 'practice' : 'lots');
+  const [tab, setTab] = useState<Tab>(params.get('mode') === 'practice' || params.get('mode') === 'solo' ? 'practice' : 'lots');
   // the lobby
   const [lobby, setLobby] = useState<ParkLobby | null>(null);
   const [filter, setFilter] = useState<ParkFilter>('all');
   const [lots, setLots] = useState<ParkLot[] | null>(null);
   const [total, setTotal] = useState(0);
-  const [busy, setBusy] = useState<Level | 'claim' | null>(null);
+  const [busy, setBusy] = useState(false);
   const [skew, setSkew] = useState(0);
   const [lostSeen, setLostSeen] = useState<string>('');
   const [prevRank, setPrevRank] = useState<number | null>(null);
@@ -84,7 +85,7 @@ export default function ParkingGame() {
   const [level, setLevel] = useState<Level>('normal');
   const [stars, setStars] = useState<Record<string, number>>({});
   const [ranking, setRanking] = useState<ParkRankRow[] | null>(null);
-  const [specials, setSpecials] = useState<ParkSpecialRow[] | null>(null);
+  const [hells, setHells] = useState<ParkHellRow[] | null>(null);
   const [replay, setReplay] = useState<Replay | null>(null);
   const [intro, setIntro] = useState<{ lot: ParkLot; go: () => void } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -140,7 +141,7 @@ export default function ParkingGame() {
   useEffect(() => {
     let live = true;
     void parkRanking(10).then((r) => { if (live) setRanking(r.data ?? []); });
-    void parkSpecials(8).then((r) => { if (live) setSpecials(r.data ?? []); });
+    void parkHells(8).then((r) => { if (live) setHells(r.data ?? []); });
     return () => { live = false; };
   }, [user?.id, tick]);
 
@@ -165,8 +166,8 @@ export default function ParkingGame() {
     countParkPlay();
   }, [lay]);
   const enterWithIntro = useCallback((r: ParkRun) => {
-    if (r.kind === 'claim' && r.lot.special) {
-      play('special');
+    if (r.kind === 'claim' && r.lot.hell) {
+      play('hell');
       setIntro({ lot: r.lot, go: () => { setIntro(null); enterRun(r); } });
     } else enterRun(r);
   }, [enterRun, play]);
@@ -191,14 +192,14 @@ export default function ParkingGame() {
     if (r.data?.lot) void openLot(r.data.lot);
     else showToast(t('error'));
   };
-  const newLot = async (lv: Level) => {
+  const newLot = async () => {
     if (!user) { showToast(t('signInLead')); return; }
-    setBusy(lv);
-    const r = await parkNew(lv);
-    setBusy(null);
+    setBusy(true);
+    const r = await parkNew();
+    setBusy(false);
     if (!r.data) { showToast(errText(r.error ?? 'error')); return; }
     if (r.data.ok) { enterWithIntro(r.data); return; }
-    if (r.data.why === 'sold_out') { showToast(t('soldOutToast', { level: t(`level.${lv}`) })); setTick((k) => k + 1); return; }
+    if (r.data.why === 'sold_out') { showToast(t('soldOutToast')); setTick((k) => k + 1); return; }
     if (r.data.why === 'claim_open' && r.data.lot) { showToast(t('claimOpen')); void openLot(r.data.lot); }
   };
 
@@ -359,7 +360,7 @@ export default function ParkingGame() {
   const share = async () => {
     if (!outcome || !outcome.ok || source?.kind !== 'lot') return;
     const mark = outcome.locked ? '🔒' : outcome.won ? '👑' : '🚗';
-    const text = t('shareText', { id: source.lot.id, level: outcome.lot.special ? t('special') : t(`level.${source.lot.level}`), moves: outcome.moves, min: outcome.min, mark })
+    const text = t('shareText', { id: source.lot.id, level: outcome.lot.hell ? t('hell') : t(`level.${source.lot.level}`), moves: outcome.moves, min: outcome.min, mark })
       + `\nhttps://puzzlthink.com${en ? '/en' : ''}/parking?lot=${source.lot.id}`;
     try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { showToast(text); }
   };
@@ -380,7 +381,8 @@ export default function ParkingGame() {
 
   const shownBoard = replay ? frames[Math.min(replay.at, frames.length - 1)] ?? replay.start : board;
   const lot = source?.kind === 'lot' ? source.lot : null;
-  const special = !!lot?.special;
+  const hell = !!lot?.hell;
+  const hellTone = !!intro || (inPlay && hell);
   const vehicleLabel = (v: Vehicle) => (v.id === 'a' ? t('carRed') : v.len === 1 ? t('carScooter') : v.len === 3 ? t('carBig') : t('carCar')) + ' · ' + (v.horiz ? t('axisH') : t('axisV'));
 
   const header = (
@@ -442,14 +444,14 @@ export default function ParkingGame() {
   );
 
   // the strip over the lot: which lot, my count, the owner, the fewest (and the claim's clock)
-  const tone = lot ? levelTone(lot.level, lot.special) : null;
+  const tone = lot ? levelTone(lot.level) : null;
   const strip = (
     <div className="mb-2.5">
       <div className="flex items-center gap-2">
         {source?.kind === 'lot' && <button type="button" onClick={toList} className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-black ${chip} ${muted}`}><List size={13} />{t('backToList')}</button>}
         <p className="min-w-0 truncate text-[12px] font-black tracking-[-0.01em]" style={{ color: tone?.c ?? '#3ee8ff' }}>
           {source?.kind === 'practice' ? `${t('practice')} · ${t(`level.${source.level}`)} · #${source.idx + 1}`
-            : lot ? <>{special && <Sparkles size={12} className="mr-1 inline" />}#{lot.id} · {special ? t('special') : t(`level.${lot.level}`)} · {t('ptN', { n: lot.points })}</> : ''}
+            : lot ? <>{hell && <Skull size={12} className="mr-1 inline" />}#{lot.id} · {hell ? t('hellTitle') : t(`level.${lot.level}`)} · {t('ptN', { n: lot.points })}</> : ''}
         </p>
       </div>
       <div className="mt-1.5 flex gap-1.5">
@@ -552,7 +554,7 @@ export default function ParkingGame() {
             <span className={`w-5 text-right font-mono text-[11px] ${r.rank <= 3 ? 'text-[#ffd23e]' : muted}`}>{r.rank}</span>
             <Stone name={r.nickname} size={20} stone={r.stone} />
             <span className="min-w-0 flex-1 truncate">{r.nickname}</span>
-            {r.specials > 0 && <Sparkles size={11} className="text-[#fff36b]" />}
+            {r.hells > 0 && <span className="flex items-center gap-0.5 font-mono text-[10px] text-[#ff3355]"><Skull size={11} />{r.hells > 1 ? r.hells : ''}</span>}
             <span className="font-mono text-[12px] text-[#3ee8ff]">{r.points}{t('pt')}</span>
             <span className={`w-9 text-right font-mono text-[10.5px] ${muted}`}>{t('lotsShort', { n: r.lots })}</span>
           </li>
@@ -560,17 +562,17 @@ export default function ParkingGame() {
     </section>
   );
 
-  const specialsPanel = (
-    <section className="pk-sp-card rounded-[20px] p-4">
-      <h2 className={`flex items-center gap-2 text-[14px] font-black ${ink}`}><Sparkles size={15} className="text-[#fff36b]" />{t('spTitle')}</h2>
-      <p className={`mt-0.5 text-[11px] font-bold ${muted}`}>{t('spDesc')}</p>
-      {specials === null ? <Loader2 size={15} className={`mt-3 animate-spin ${muted}`} />
-        : !specials.length ? <p className={`mt-3 text-[12px] ${muted}`}>{t('spEmpty')}</p>
-        : <ul className="mt-2 space-y-1">{specials.map((s) => (
+  const hellsPanel = (
+    <section className="pk-hell-card rounded-[20px] p-4">
+      <h2 className={`flex items-center gap-2 text-[14px] font-black ${ink}`}><Skull size={15} className="text-[#ff3355]" />{t('hellRecTitle')}</h2>
+      <p className={`mt-0.5 text-[11px] font-bold ${muted}`}>{t('hellRecDesc')}</p>
+      {hells === null ? <Loader2 size={15} className={`mt-3 animate-spin ${muted}`} />
+        : !hells.length ? <p className={`mt-3 text-[12px] ${muted}`}>{t('hellRecEmpty')}</p>
+        : <ul className="mt-2 space-y-1">{hells.map((s) => (
           <li key={`${s.lot}-${s.at}`} className={`flex items-center gap-2 text-[12px] font-bold ${ink}`}>
             <Stone name={s.nickname} size={20} stone={s.stone} />
             <span className="min-w-0 flex-1 truncate">{s.nickname}</span>
-            <span className="font-mono text-[11px] text-[#fff36b]">{t('movesN', { n: s.moves })}</span>
+            <span className="font-mono text-[11px] text-[#ff6b84]">{t('movesN', { n: s.moves })}</span>
             <span className={`font-mono text-[10px] ${muted}`}>{whenLabel(s.at)}</span>
           </li>
         ))}</ul>}
@@ -587,8 +589,8 @@ export default function ParkingGame() {
   const boardBox = (
     <>
       {strip}
-      <div className={`relative rounded-[28px] border border-white/10 bg-[#0a0c13] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.5)] ${lockedNow ? 'pk-locked-ring' : special ? 'pk-special-ring' : ''}`}>
-        <ParkingBoard board={shownBoard} motion={motion} special={special} onSfx={play} readOnly={phase !== 'play' || !!replay} onMove={onMove}
+      <div className={`relative rounded-[28px] border border-white/10 bg-[#0a0c13] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.5)] ${lockedNow ? 'pk-locked-ring' : hell ? 'pk-hell-ring' : ''}`}>
+        <ParkingBoard board={shownBoard} motion={motion} hell={hell} onSfx={play} readOnly={phase !== 'play' || !!replay} onMove={onMove}
           hint={hintMove} exiting={phase === 'exiting' || (phase === 'done' && !replay)} label={t('boardLabel')} vehicleLabel={vehicleLabel} />
         {phase === 'done' && !replay && (won || lockedNow) && motion && <Confetti gold={lockedNow} />}
         {phase === 'done' && !replay && lockedNow && <LockStamp text={t('stampMin')} sub={t('stampMinSub')} />}
@@ -602,9 +604,11 @@ export default function ParkingGame() {
   );
 
   return (
-    <div className={`relative min-h-screen overflow-hidden bg-[#06070c] ${ink}`}>
+    <div className={`relative min-h-screen overflow-hidden bg-[#06070c] ${ink}`} data-hell={hellTone ? '1' : undefined}>
       <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background:
         'radial-gradient(ellipse 70% 40% at 50% 0%, rgba(255,79,216,0.12), transparent 70%), radial-gradient(ellipse 60% 40% at 50% 100%, rgba(62,232,255,0.12), transparent 70%)' }} />
+      {/* 히든 스테이지 : 헬모드 — the whole page turns to the site's hell tone while the hidden stage is in front */}
+      <div aria-hidden className={`pk-hell-tone pointer-events-none absolute inset-0 hell-surface ${hellTone ? 'opacity-100' : 'opacity-0'}`} />
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.35]" style={{ backgroundImage: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 4px)' }} />
       <div className="relative z-10">
         {header}
@@ -619,7 +623,7 @@ export default function ParkingGame() {
                 <>
                   {meCard && <div className="mb-3">{meCard}</div>}
                   <ParkingLobby lobby={lobby} lots={lots} total={total} filter={filter} signedIn={!!user} busy={busy} skew={skew} lostNew={lostNew}
-                    onFilter={setFilter} onNew={(lv) => void newLot(lv)} onOpen={(l) => void openLot(l)}
+                    onFilter={setFilter} onNew={() => void newLot()} onOpen={(l) => void openLot(l)}
                     onResume={() => { if (lobby?.claim) void openLot(lobby.claim); }} onDrop={() => void drop()} onLostSeen={seeLost}
                     onTakeBack={(id) => { seeLost(); void openLotId(id); }} onMore={lots && lots.length < total ? () => void loadList(filter, true) : null} signIn={signIn} />
                   {toast && <p className="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto w-fit max-w-[90%] rounded-full bg-black/85 px-4 py-2 text-center text-[12.5px] font-bold text-white shadow-lg">{toast}</p>}
@@ -631,16 +635,19 @@ export default function ParkingGame() {
             <PlayAreaAd grid tone="dark" />
             <aside className="space-y-4">
               {rankingPanel}
-              {specialsPanel}
+              {hellsPanel}
               {tips}
             </aside>
           </div>
         </main>
       </div>
       {intro && (
-        <SpecialIntro title={t('spWin')} popTitle={t('spPopTitle')} popLead={t('spPopLead')} popNote={t('spPopNote')} start={t('spStart')} onStart={intro.go}>
-          <svg viewBox="-30 -30 260 160" className="w-full" aria-hidden><ParkDefs /><Hypercar special still={!motion} /></svg>
-        </SpecialIntro>
+        <HellIntro kicker={t('hellKicker')} on={t('hellOn')} title={t('hellTitle')} guide={t('hellGuide')} guideNote={t('hellGuideNote', { min: intro.lot.min })}
+          next={t('hellNext')} popTitle={t('hellPopTitle')} popLead={t('hellPopLead')} popNote={t('hellPopNote')} pts={t('hellPts')} start={t('hellStart')}
+          onStart={intro.go}
+          icon={<PkIconStone id="pk-intro" name={t('hellTitle')} size={92} tier="hell" />}>
+          <svg viewBox="-30 -30 260 160" className="w-full" aria-hidden><ParkDefs /><Hypercar hell still={!motion} /></svg>
+        </HellIntro>
       )}
     </div>
   );
@@ -690,17 +697,17 @@ function ResultPanel({ t, outcome, source, moves, min, ms, hints, signedIn, copi
   const s = source.kind === 'practice' ? (hints ? 1 : starsFor(count, min)) : null;
   const rankMoved = !!o && o.won && !!o.rank && o.prevRank !== o.rank;
   return (
-    <div className={`pk-rise mt-3 rounded-[22px] border p-4 ${o?.special ? 'pk-sp-card border-transparent' : card}`}>
+    <div className={`pk-rise mt-3 rounded-[22px] border p-4 ${o?.hell ? 'pk-hell-card border-transparent' : card}`}>
       <div className="flex items-start gap-3">
-        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${o?.special ? 'bg-[linear-gradient(135deg,#5ef1ff,#ff6bf0,#fff36b)] text-[#120a1c]' : o?.locked ? 'bg-[#ffd23e] text-[#1d1606]' : o?.won ? 'bg-[#ff2d55] text-white' : o?.expired ? 'bg-[#ff2d55]/20 text-[#ff5c7a]' : 'bg-white/10'}`}>
-          {o?.special ? <Sparkles size={22} /> : o?.locked ? <Lock size={22} /> : o?.won ? <Crown size={22} /> : o?.expired ? <Timer size={22} /> : o?.flag ? <Flag size={20} /> : <Check size={22} />}
+        <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${o?.hell ? 'bg-[linear-gradient(135deg,#e8213f,#c4128a)] text-white shadow-[0_0_18px_rgba(255,36,72,0.5)]' : o?.locked ? 'bg-[#ffd23e] text-[#1d1606]' : o?.won ? 'bg-[#ff2d55] text-white' : o?.expired ? 'bg-[#ff2d55]/20 text-[#ff5c7a]' : 'bg-white/10'}`}>
+          {o?.hell ? <Skull size={22} /> : o?.locked ? <Lock size={22} /> : o?.won ? <Crown size={22} /> : o?.expired ? <Timer size={22} /> : o?.flag ? <Flag size={20} /> : <Check size={22} />}
         </div>
         <div className="min-w-0 flex-1">
           <h3 className={`break-keep text-[18px] font-black tracking-[-0.03em] ${ink}`}>{title}</h3>
           <p className={`mt-0.5 break-keep text-[12.5px] leading-5 ${muted}`}>{lead}</p>
         </div>
       </div>
-      {o?.special && <p className="pk-pop mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(90deg,rgba(94,241,255,0.15),rgba(255,107,240,0.15),rgba(255,243,107,0.15))] py-2 text-[12.5px] font-black text-[#fff36b]"><Sparkles size={14} />{t('resSpecial')}</p>}
+      {o?.hell && <p className="pk-pop mt-3 flex items-center justify-center gap-1.5 rounded-xl bg-[linear-gradient(90deg,rgba(232,33,63,0.22),rgba(196,18,138,0.22))] py-2 text-[12.5px] font-black text-[#ff8aa0]"><Skull size={14} />{t('resHell')}</p>}
       {s !== null && (
         <div className="mt-3 flex justify-center gap-1.5" aria-label={t('starsN', { n: s })}>
           {[1, 2, 3].map((k) => <Star key={k} size={30} className={`pk-star ${k <= s ? 'fill-[#ffd23e] text-[#ffd23e]' : 'text-white/15'}`} style={{ animationDelay: `${k * 0.12}s` }} />)}

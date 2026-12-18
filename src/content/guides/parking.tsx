@@ -1,7 +1,7 @@
 // 주차장 뺏기 guide. Rules follow src/lib/parking.ts (the engine, the BFS solver, LEVEL_MOVES, stars) and
-// supabase/migrations/20271228100000_parking.sql (lots with owners: 10 new lots per level per KST day, a 30-minute hold
-// on a new lot, fewer moves steals, a tie keeps the owner, the fewest moves locks the lot, points 1/2/3 and 6 for the
-// special lot hidden among each day's hard lots, ranking by points held).
+// supabase/migrations/20271228100000_parking.sql (lots with owners: 30 new lots per KST day, 3 of them hidden stages
+// (hell), a 30-minute hold on a new lot, fewer moves steals, a tie keeps the owner, the fewest moves locks the lot, points
+// hard 1 / hell 3, ranking by points held). Solo mode (easy / normal / hard practice boards) has no points.
 // The worked example is DEMO in src/components/parking/ParkingArt.tsx (3 moves: C down 3, D up 1, the hypercar out).
 import type { GameGuide, GuideCard } from './types';
 import { DEMO, LotPicture } from '@/components/parking/ParkingArt';
@@ -20,7 +20,7 @@ const guide: GameGuide = {
   ko: {
     meta: {
       title: '주차장 뺏기 하는 법과 공략 — 차 빼기 퍼즐 최소 수로 푸는 요령 | PUZZLTHINK',
-      description: 'PUZZLTHINK 오리지널 주차장 뺏기(주차 퍼즐, 차 빼기 퍼즐) 하는 법과 공략. 규칙, 하이퍼카 길 거꾸로 따라가기, 출구 줄을 막는 대형차는 끝까지 내려야 하는 이유, 최소 수 요령, 새로운 맵·30분 규칙·뺏기·잠금·스페셜 주차장까지 정리했어요.',
+      description: 'PUZZLTHINK 오리지널 주차장 뺏기(주차 퍼즐, 차 빼기 퍼즐) 하는 법과 공략. 규칙, 하이퍼카 길 거꾸로 따라가기, 출구 줄을 막는 대형차는 끝까지 내려야 하는 이유, 최소 수 요령, 새로운 맵·30분 규칙·뺏기·잠금·히든 스테이지 : 헬모드까지 정리했어요.',
       keywords: ['주차장 뺏기', '주차 퍼즐', '차 빼기 퍼즐', '주차장 퍼즐 공략', '하이퍼카', '슬라이딩 퍼즐', '교통 체증 퍼즐', '최소 수', 'PUZZLTHINK 오리지널'],
     },
     title: '주차장 뺏기 하는 법과 공략',
@@ -30,7 +30,7 @@ const guide: GameGuide = {
       '푸는 것만이 아니라 **몇 수 만에** 푸느냐가 중요해요. 주차장마다 주인이 있고, 주인보다 적은 수로 빼면 그 주차장과 점수를 뺏어요. 이 공략은 규칙, 출구 줄을 여는 생각법, 수를 줄이는 요령을 차례로 다뤄요.',
     ],
     gamePageTitle: '주차장 뺏기 — 차를 밀어 하이퍼카를 빼는 주차 퍼즐',
-    summary: '규칙, 하이퍼카 길 거꾸로 보기, 대형차와 기둥, 최소 수 요령, 3수 예제, 새로운 맵·뺏기·잠금·스페셜.',
+    summary: '규칙, 하이퍼카 길 거꾸로 보기, 대형차와 기둥, 최소 수 요령, 3수 예제, 새로운 맵·뺏기·잠금·히든 스테이지.',
     sections: [
       {
         id: 'background',
@@ -47,7 +47,7 @@ const guide: GameGuide = {
           { type: 'list', items: [
             '주차장은 **6×6** 칸이에요. **하이퍼카**는 위에서 셋째 줄에 있고, 그 줄 **오른쪽 끝에 출구**가 있어요.',
             '차는 **자기 길이 방향으로만** 움직여요. 가로로 선 차는 왼쪽·오른쪽, 세로로 선 차는 위·아래로만 가요. 다른 차나 **기둥**을 뚫고 지나갈 수 없어요.',
-            '차는 2칸짜리 **스포츠카·픽업**, 3칸짜리 **화물차·수송차**, 1칸짜리 **호버 포드**가 있어요. 호버 포드는 위아래(또는 좌우) 레일 화살표가 가리키는 방향으로만 가요.',
+            '차는 2칸짜리 **스포츠카·픽업**, 3칸짜리 **화물차·수송차**, 1칸짜리 **호버 포드**가 있어요. 호버 포드는 몸통 양옆에 그려진 짧은 레일 방향으로만 가요. 잡으면 화살표가 떠서 갈 수 있는 방향을 보여 줘요.',
             '하이퍼카가 출구 앞(셋째 줄 오른쪽 두 칸)에 닿으면 차가 빠져나가며 끝나요.',
           ] },
           { type: 'h3', text: '수 세기와 조작' },
@@ -57,12 +57,12 @@ const guide: GameGuide = {
             '**되돌리기**는 몇 번이든 할 수 있고, 되돌린 수는 세지 않아요. **처음부터**를 누르면 수가 0으로 돌아가요.',
             '키보드로는 차를 눌러 고른 뒤 화살표로 한 칸, Shift+화살표로 끝까지 밀어요. Z나 Backspace는 되돌리기예요.',
           ] },
-          { type: 'table', head: ['난이도', '최소 수', '점수', '느낌'], rows: [
-            ['쉬움', '5~9수', '1점', '막은 차가 몇 대 안 돼요'],
-            ['중간', '10~16수', '2점', '한 차를 빼려면 다른 차부터 비켜야 해요'],
-            ['어려움', '17~25수', '3점', '여러 차가 줄줄이 얽혀 있어요'],
-            ['스페셜', '26수 이상', '6점', '어려움 10곳 중 1곳, 같은 차를 여러 번 오가야 해요'],
-          ], caption: '연습판은 쉬움·중간·어려움 세 단계예요. 최소 수로 풀면 ★3, 조금 넘기면 ★2, 풀기만 해도 ★1이에요.' },
+          { type: 'table', head: ['난이도', '최소 수', '어디서', '느낌'], rows: [
+            ['쉬움', '5~9수', '솔로 모드', '막은 차가 몇 대 안 돼요'],
+            ['중간', '10~16수', '솔로 모드', '한 차를 빼려면 다른 차부터 비켜야 해요'],
+            ['어려움', '17~25수', '솔로 모드 · 챌린지 1점', '여러 차가 줄줄이 얽혀 있어요'],
+            ['히든 스테이지 : 헬모드', '26수 이상', '챌린지 3점', '하루 30곳 중 3곳, 같은 차를 여러 번 오가야 해요'],
+          ], caption: '솔로 모드는 로그인 없이 쉬움·중간·어려움을 풀어요. 최소 수로 풀면 ★3, 조금 넘기면 ★2, 풀기만 해도 ★1이에요.' },
         ],
       },
       {
@@ -114,14 +114,14 @@ const guide: GameGuide = {
       {
         id: 'daily',
         onGamePage: true,
-        title: '주차장 뺏기 — 새로운 맵, 뺏기, 잠금, 스페셜',
+        title: '챌린지 — 새로운 맵, 뺏기, 잠금, 히든 스테이지',
         blocks: [
           { type: 'list', items: [
-            '**새로운 맵**에서 쉬움(1점)·중간(2점)·어려움(3점) 중 하나를 고르면 아직 주인 없는 주차장을 받아요. 난이도마다 **한국 시간 하루 10곳**씩만 열려요.',
+            '**새로운 맵 받기**를 누르면 아직 주인 없는 오늘의 주차장 하나를 받아요. 새 주차장은 **한국 시간 하루 30곳**만 열리고, 어려움 주차장은 **1점**이에요.',
             '받은 주차장은 **30분** 동안 나만 풀 수 있어요. 30분 안에 빼면 첫 **주인**이 되고, 못 빼면 다른 사람에게 다시 풀려요. 한 번에 한 곳만 받아 둘 수 있어요.',
             '주인이 있는 주차장은 누구나 도전할 수 있어요. 주인보다 **적은 수**로 빼면 주차장과 점수를 뺏어요. 수가 같으면 먼저 뺀 주인이 지켜요. 빼앗기면 다음에 들어왔을 때 알려 드려요.',
             '누군가 **최소 수**로 빼면 그 주차장은 **잠겨요.** 더는 뺏을 수 없고, 주인의 풀이를 다시보기로 볼 수 있어요.',
-            '어려움 10곳 중 1곳은 **스페셜 주차장**이에요. 받아 봐야 알 수 있고 더 어려워요. 클리어하면 **6점**과 특별 아이콘을 받아요.',
+            '30곳 중 무작위 3곳은 숨겨진 **「히든 스테이지 : 헬모드」**예요. 받는 순간 화면이 붉게 바뀌며 드러나요. 최소 26수 이상으로 훨씬 어렵고, 차지하면 **3점**과 히든 스테이지 전용 아이콘을 받아요. 주인이 생기기 전에는 목록에 보통 주차장처럼 보이지 않아요.',
             '오늘의 새 주차장이 다 나가면 남의 주차장을 뺏을 수밖에 없어요. 랭킹은 **가진 주차장의 점수 합계**, 같으면 먼저 도달한 사람이 앞서요. 1위는 왕관을 받아요.',
             '주차장에는 힌트가 없어요. 로그인하지 않아도 풀 수는 있지만 기록은 남지 않아요.',
           ] },
@@ -136,14 +136,15 @@ const guide: GameGuide = {
       { q: '주인과 같은 수로 빼면 어떻게 되나요?', a: '먼저 뺀 주인이 지켜요. 뺏으려면 한 수라도 적어야 해요.' },
       { q: '받아 둔 주차장을 30분 안에 못 풀면요?', a: '다른 사람에게 다시 풀려요. 30분이 지나 빼내도 차지할 수 없어요. 못 풀 것 같으면 「놓아주기」로 먼저 풀어 줄 수 있어요.' },
       { q: '잠긴 주차장은 다시 풀 수 없나요?', a: '풀 수는 있어요. 다만 이미 최소 수라 더는 뺏을 수 없어요. 주인의 풀이를 다시보기로 보며 배워 보세요.' },
-      { q: '연습에는 힌트가 있나요?', a: '있어요. 연습판에서는 다음 한 수를 보여 주는 힌트를 쓸 수 있어요. 힌트를 쓴 판은 별이 ★1로 기록돼요. 주차장에는 힌트가 없어요.' },
+      { q: '솔로 모드에는 힌트가 있나요?', a: '있어요. 솔로 모드에서는 다음 한 수를 보여 주는 힌트를 쓸 수 있어요. 힌트를 쓴 판은 별이 ★1로 기록돼요. 챌린지 주차장에는 힌트가 없어요.' },
+      { q: '히든 스테이지는 어떻게 만나요?', a: '새로운 맵을 받을 때 무작위로 걸려요. 하루 30곳 중 3곳뿐이라, 남은 수는 「오늘 남은 새 주차장 18 · 히든 2」처럼 보여 드려요. 어느 주차장인지는 받는 순간에만 알 수 있어요.' },
     ],
-    cta: { title: '내 주차장을 가져 볼까요?', body: '새로운 맵을 받아 첫 주인이 되거나, 남의 주차장을 적은 수로 뺏어 보세요. 로그인 없이 연습부터 바로.', button: '주차장 뺏기 하러 가기' },
+    cta: { title: '내 주차장을 가져 볼까요?', body: '새로운 맵을 받아 첫 주인이 되거나, 남의 주차장을 적은 수로 뺏어 보세요. 로그인 없이 솔로 모드부터 바로.', button: '주차장 뺏기 하러 가기' },
   },
   en: {
     meta: {
       title: 'How to play Parking Steal — tips for the car parking puzzle in the fewest moves | PUZZLTHINK',
-      description: 'How to play Parking Steal, the PUZZLTHINK original sliding car puzzle. The rules, reading the hypercar’s path backwards, why a long vehicle across the exit row must go all the way down, how to save moves, and how new lots, the 30-minute hold, stealing, locking and special lots work.',
+      description: 'How to play Parking Steal, the PUZZLTHINK original sliding car puzzle. The rules, reading the hypercar’s path backwards, why a long vehicle across the exit row must go all the way down, how to save moves, and how new lots, the 30-minute hold, stealing, locking and the Hidden Stage: Hell Mode work.',
       keywords: ['Parking Steal', 'parking puzzle', 'car parking puzzle', 'unblock the car', 'sliding block puzzle', 'traffic jam puzzle', 'fewest moves', 'PUZZLTHINK original'],
     },
     title: 'How to play Parking Steal',
@@ -153,7 +154,7 @@ const guide: GameGuide = {
       'Solving is not all: **how many moves** you take matters. Every lot has an owner, and getting out in fewer moves than the owner steals the lot and its points. This guide covers the rules, how to open the exit row, and how to save moves.',
     ],
     gamePageTitle: 'Parking Steal — slide the cars and get the hypercar out',
-    summary: 'Rules, reading the path backwards, long vehicles and pillars, saving moves, a 3-move example, new lots, stealing, locking and specials.',
+    summary: 'Rules, reading the path backwards, long vehicles and pillars, saving moves, a 3-move example, new lots, stealing, locking and hidden stages.',
     sections: [
       {
         id: 'background',
@@ -170,7 +171,7 @@ const guide: GameGuide = {
           { type: 'list', items: [
             'The lot is **6×6**. The **hypercar** sits in the third row from the top, and the **exit** is at the right end of that row.',
             'A car moves **only along its length**: a car lying across goes left and right, one standing up goes up and down. Nothing passes through another car or a **pillar**.',
-            'There are 2-cell **sports cars and pickups**, 3-cell **haulers and transports**, and 1-cell **hover pods**. A hover pod glides only the way its rail arrows point.',
+            'There are 2-cell **sports cars and pickups**, 3-cell **haulers and transports**, and 1-cell **hover pods**. A hover pod glides only along the short rails drawn on either side of it; grab it and arrows show the way.',
             'Once the hypercar reaches the exit (the right two cells of the third row) it drives out and you are done.',
           ] },
           { type: 'h3', text: 'Counting moves and controls' },
@@ -180,12 +181,12 @@ const guide: GameGuide = {
             '**Undo** as often as you like; undone moves don’t count. **Restart** puts the count back to 0.',
             'On a keyboard, pick a car, then arrows move it one cell and Shift+arrow as far as it goes. Z or Backspace undoes.',
           ] },
-          { type: 'table', head: ['Level', 'Fewest moves', 'Points', 'Feel'], rows: [
-            ['Easy', '5–9', '1', 'Only a few cars in the way'],
-            ['Normal', '10–16', '2', 'One car has to wait for another to move'],
-            ['Hard', '17–25', '3', 'Cars tangled in chains'],
-            ['Special', '26+', '6', 'One of the 10 hard lots; some cars go back and forth'],
-          ], caption: 'Practice has Easy, Normal and Hard. The fewest moves earn ★3, a little over earns ★2, and any clear earns ★1.' },
+          { type: 'table', head: ['Level', 'Fewest moves', 'Where', 'Feel'], rows: [
+            ['Easy', '5–9', 'Solo mode', 'Only a few cars in the way'],
+            ['Normal', '10–16', 'Solo mode', 'One car has to wait for another to move'],
+            ['Hard', '17–25', 'Solo mode · Challenge 1 pt', 'Cars tangled in chains'],
+            ['Hidden Stage: Hell Mode', '26+', 'Challenge 3 pt', '3 of the 30 daily lots; some cars go back and forth'],
+          ], caption: 'Solo mode has Easy, Normal and Hard, no sign-in. The fewest moves earn ★3, a little over earns ★2, and any clear earns ★1.' },
         ],
       },
       {
@@ -237,14 +238,14 @@ const guide: GameGuide = {
       {
         id: 'daily',
         onGamePage: true,
-        title: 'Lot steal — new lots, stealing, locking, specials',
+        title: 'Challenge — new lots, stealing, locking, hidden stages',
         blocks: [
           { type: 'list', items: [
-            'Under **New lot**, pick Easy (1 pt), Normal (2 pt) or Hard (3 pt) to get a lot nobody owns yet. Only **10 open per level each day** (Korean time).',
+            'Tap **Get a new lot** to get one of today’s lots nobody owns yet. Only **30 open each day** (Korean time); a Hard lot is worth **1 pt**.',
             'A lot you take is yours alone for **30 minutes**. Get out in time and you become its first **owner**; otherwise it is freed for others. You can hold one at a time.',
             'Anyone can challenge an owned lot. Get out in **fewer moves** than the owner to steal the lot and its points. On a tie, the earlier owner keeps it. If yours is stolen, you’ll be told next time you visit.',
             'When someone gets out in **the fewest moves**, the lot **locks**: no one can steal it, and the owner’s solution can be replayed.',
-            'One of each day’s 10 hard lots is a **special lot**. You only find out when you take it, and it is harder. Clearing it gives **6 pt** and a special icon.',
+            'Three of the 30, at random, are a hidden **“Hidden Stage: Hell Mode”**. The screen turns red the moment you take one. They need 26 or more moves, and owning one gives **3 pt** and the hidden stage’s own icon. Until it has an owner it doesn’t show in the list.',
             'Once today’s new lots are gone, stealing is the only way to gain. The ranking adds up the **points of the lots you hold**; on a tie, whoever got there first leads. #1 wears the crown.',
             'Lots have no hints. You can play without signing in, but nothing is recorded.',
           ] },
@@ -259,9 +260,10 @@ const guide: GameGuide = {
       { q: 'What if I tie the owner?', a: 'The earlier owner keeps the lot. You need at least one move fewer to steal it.' },
       { q: 'What if I don’t solve a lot within 30 minutes?', a: 'It is freed for others, and getting out after that doesn’t win it. If you’re stuck, use “Let go” to free it yourself.' },
       { q: 'Can I play a locked lot?', a: 'Yes, but it is already at the fewest moves, so it can’t be stolen. Replay the owner’s solution and learn from it.' },
-      { q: 'Are there hints in practice?', a: 'Yes. Practice lots have a hint that shows the next move; a lot solved with a hint records ★1. Owned lots have no hints.' },
+      { q: 'Are there hints in solo mode?', a: 'Yes. Solo mode has a hint that shows the next move; a board solved with a hint records ★1. Challenge lots have no hints.' },
+      { q: 'How do I find a hidden stage?', a: 'It comes at random when you get a new lot. Only 3 of the 30 each day, so the lobby shows how many are left (“New lots left today: 18 · hidden 2”). Which lot it is, you only learn when you take it.' },
     ],
-    cta: { title: 'Want a lot of your own?', body: 'Take a new lot and be its first owner, or steal someone’s in fewer moves. Practice right away, no sign-in needed.', button: 'Play Parking Steal' },
+    cta: { title: 'Want a lot of your own?', body: 'Take a new lot and be its first owner, or steal someone’s in fewer moves. Try solo mode right away, no sign-in needed.', button: 'Play Parking Steal' },
   },
 };
 

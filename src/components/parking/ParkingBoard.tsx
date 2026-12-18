@@ -17,8 +17,8 @@ const pctY = (u: number) => `${(u / H) * 100}%`;
 export type ParkingBoardProps = {
   board: string;
   motion: boolean;
-  /** The hypercar wears its holographic paint (a special lot). */
-  special?: boolean;
+  /** The hypercar wears its holographic paint (a hell lot). */
+  hell?: boolean;
   /** A sound (and buzz) for a moment of the drag. */
   onSfx?: (s: Sfx) => void;
   readOnly?: boolean;
@@ -49,7 +49,7 @@ const landing = (f: number, lo: number, hi: number) => Math.max(lo, Math.min(hi,
 
 const shift = (v: Vehicle, px: number) => (px ? (v.horiz ? `translate3d(${px}px,0,0)` : `translate3d(0,${px}px,0)`) : '');
 
-export default function ParkingBoard({ board, motion, special = false, onSfx, readOnly = false, onMove, onTouch, hint = null, exiting = false, label, vehicleLabel }: ParkingBoardProps) {
+export default function ParkingBoard({ board, motion, hell = false, onSfx, readOnly = false, onMove, onTouch, hint = null, exiting = false, label, vehicleLabel }: ParkingBoardProps) {
   const vehicles = useMemo(() => parse(board) ?? [], [board]);
   const pillars = useMemo(() => Array.from(board).flatMap((ch, i) => (ch === '#' ? [i] : [])), [board]);
   const box = useRef<HTMLDivElement>(null);
@@ -183,7 +183,7 @@ export default function ParkingBoard({ board, motion, special = false, onSfx, re
             className={`pk-car absolute outline-none ${target ? 'pk-hyper' : ''} ${readOnly ? '' : 'cursor-grab active:cursor-grabbing'} ${target && exiting ? 'pk-exit' : ''} ${hinted ? 'pk-hinted' : ''}`}
             style={{ left: pctX(x), top: pctY(y), width: pctX((v.horiz ? v.len : 1) * 100), height: pctY((v.horiz ? 1 : v.len) * 100), touchAction: 'none', zIndex: target ? 3 : 2 }}
           >
-            <VehicleArt v={v} special={target && special} still={!motion} />
+            <VehicleArt v={v} hell={target && hell} still={!motion} />
           </div>
         );
       })}

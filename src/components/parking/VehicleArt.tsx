@@ -1,21 +1,23 @@
 // 주차장 뺏기: the art — a neon night lot of the future, seen from above. Drawn by hand for this game (SVG).
 // Every vehicle is drawn facing right in a (len × 100) by 100 box and turned to its lane and heading. The vehicle you
-// must get out is a pearl-and-rose-gold hypercar with a light sweeping over it; the others are quieter metal so it
-// stands out. 1-bay hover pods carry rails along their axis, so it is plain which way they glide.
+// must get out is a pearl-and-rose-gold hypercar with a light sweeping over it; the others are matte paints, each its own
+// tone and neon (deeper than the pearl, so the hypercar still leads). A 1-bay hover pod shows its axis with one faint
+// rail at rest; the arrows come up only while it is grabbed or focused (globals.css .pk-pod-arrows).
 import type { Vehicle } from '@/lib/parking';
 
 export const PARK_ACCENT = '#ff4fd8';
 export const NEON = { cyan: '#3ee8ff', magenta: '#ff4fd8', yellow: '#ffd23e', red: '#ff2d55' } as const;
 
-/** The supporting cast: muted metals, each with one neon accent. */
+/** The supporting cast: matte paints, each a tone of its own with a neon to match — cobalt, olive, plum, bronze, teal,
+ *  oxblood, graphite. Deep enough that the pearl hypercar stays the brightest thing on the lot. */
 const PAINTS = [
-  { b: '#4a5468', l: '#9aa6bd', d: '#20252f', n: '#3ee8ff' },
-  { b: '#3d474e', l: '#8696a0', d: '#1b2125', n: '#b8ff3e' },
-  { b: '#4e4760', l: '#9a90b0', d: '#241f30', n: '#ff4fd8' },
-  { b: '#57503f', l: '#a89f88', d: '#2a261d', n: '#ffcf3e' },
-  { b: '#3a5154', l: '#84a6a9', d: '#1b2829', n: '#3effc1' },
-  { b: '#573f47', l: '#a6838d', d: '#2a1d22', n: '#ff6b6b' },
-  { b: '#646a73', l: '#bcc2ca', d: '#2f3338', n: '#7aa7ff' },
+  { b: '#3b5688', l: '#8fb0e8', d: '#182540', n: '#3ee8ff' },
+  { b: '#56663a', l: '#adc27e', d: '#252e18', n: '#c6ff3e' },
+  { b: '#6a3f7a', l: '#bd8ccd', d: '#2b1834', n: '#ff4fd8' },
+  { b: '#7a5a2c', l: '#d4ab69', d: '#33240e', n: '#ffcf3e' },
+  { b: '#2c6a68', l: '#7fc7c2', d: '#122f2e', n: '#3effc1' },
+  { b: '#77323e', l: '#d0848f', d: '#321318', n: '#ff8a6b' },
+  { b: '#2b2e36', l: '#727887', d: '#111317', n: '#8aa9ff' },
 ] as const;
 
 const code = (id: string) => id.charCodeAt(0);
@@ -74,12 +76,16 @@ function Pickup({ i }: { i: number }) {
   </g>;
 }
 
-/** A one-seat hover pod (1 bay). The rails above and below, with arrowheads at both ends, show the one axis it glides along. */
+/** A one-seat hover pod (1 bay). A short faint rail above and below marks the one axis it glides along; while it is
+ *  grabbed or focused the rails run the whole bay with arrowheads at both ends (.pk-pod-arrows). */
 function Pod({ i }: { i: number }) {
   const p = PAINTS[i];
   return <g>
-    <path d="M8 9 H92 M8 91 H92" stroke={p.n} strokeOpacity="0.55" strokeWidth="2.5" strokeDasharray="7 6" strokeLinecap="round" />
-    <path d="M10 4 L4 9 L10 14 M90 4 L96 9 L90 14 M10 86 L4 91 L10 96 M90 86 L96 91 L90 96" stroke={p.n} strokeOpacity="0.85" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M36 9 H64 M36 91 H64" stroke={p.n} strokeOpacity="0.32" strokeWidth="2.4" strokeLinecap="round" />
+    <g className="pk-pod-arrows">
+      <path d="M8 9 H92 M8 91 H92" stroke={p.n} strokeOpacity="0.6" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M10 4 L4 9 L10 14 M90 4 L96 9 L90 14 M10 86 L4 91 L10 96 M90 86 L96 91 L90 96" stroke={p.n} strokeOpacity="0.95" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
     <ellipse cx="17" cy="50" rx="11" ry="17" fill={p.n} opacity="0.5" filter="url(#pk-blur)" />
     <path d="M30 27 L18 22 L24 36 Z M30 73 L18 78 L24 64 Z" fill={p.d} />
     <path d="M22 50 C22 29 38 21 56 21 C76 21 89 34 91 50 C89 66 76 79 56 79 C38 79 22 71 22 50 Z" fill={`url(#pk-b${i})`} />
@@ -128,14 +134,14 @@ function Transit({ i }: { i: number }) {
 }
 
 /** The hypercar you must get out: low, long and curved, pearl paint, rose-gold trim, a glass canopy, a glowing badge.
- *  `special`: the holographic edition of the special stage. `still`: no aura pulse or light sweep (static pictures). */
-export function Hypercar({ special = false, still = false }: { special?: boolean; still?: boolean }) {
+ *  `hell`: the holographic edition of the hell stage. `still`: no aura pulse or light sweep (static pictures). */
+export function Hypercar({ hell = false, still = false }: { hell?: boolean; still?: boolean }) {
   return <g>
-    <ellipse className={still ? undefined : 'pk-aura'} cx="102" cy="50" rx="108" ry="56" fill={special ? 'url(#pk-aura-holo)' : 'url(#pk-aura)'} />
+    <ellipse className={still ? undefined : 'pk-aura'} cx="102" cy="50" rx="108" ry="56" fill={hell ? 'url(#pk-aura-holo)' : 'url(#pk-aura)'} />
     <Wheels xs={[32, 138]} w={32} top={5} bottom={85} rim="#e9b394" />
     <path d="M8 50 C8 30 22 18 52 15 L146 13 C178 13 196 32 198 50 C196 68 178 87 146 87 L52 85 C22 82 8 70 8 50 Z" fill="url(#pk-pearl)" stroke="#6d5f82" strokeOpacity="0.8" strokeWidth="2" />
     <path d="M44 16 C90 12 150 12 176 22 L170 27 C140 19 92 19 48 22 Z M44 84 C90 88 150 88 176 78 L170 73 C140 81 92 81 48 78 Z" fill="url(#pk-skirt)" />
-    {special && <g clipPath="url(#pk-hyper-clip)"><rect className={still ? undefined : 'pk-holo'} x="-200" y="0" width="600" height="100" fill="url(#pk-holo)" opacity="0.62" /></g>}
+    {hell && <g clipPath="url(#pk-hyper-clip)"><rect className={still ? undefined : 'pk-holo'} x="-200" y="0" width="600" height="100" fill="url(#pk-holo)" opacity="0.62" /></g>}
     <path d="M22 34 C24 24 38 19 54 18 M22 66 C24 76 38 81 54 82" fill="none" stroke="#c9bdd8" strokeOpacity="0.7" strokeWidth="2" />
     <path d="M32 21 C72 15 140 15 178 27 M32 79 C72 85 140 85 178 73" fill="none" stroke="url(#pk-rose)" strokeWidth="3.2" strokeLinecap="round" />
     <rect x="10" y="22" width="9" height="56" rx="3" fill="#2a2234" stroke="url(#pk-rose)" strokeWidth="1.5" />
@@ -153,8 +159,8 @@ export function Hypercar({ special = false, still = false }: { special?: boolean
 }
 
 /** The vehicle's body, facing right, in its own box (no shadow). */
-export function VehicleBody({ v, special = false, still = false }: { v: Vehicle; special?: boolean; still?: boolean }) {
-  if (v.id === 'a') return <Hypercar special={special} still={still} />;
+export function VehicleBody({ v, hell = false, still = false }: { v: Vehicle; hell?: boolean; still?: boolean }) {
+  if (v.id === 'a') return <Hypercar hell={hell} still={still} />;
   const i = paintIndex(v.id);
   if (v.len === 1) return <Pod i={i} />;
   if (v.len === 3) return code(v.id) % 3 === 1 ? <Hauler i={i} /> : <Transit i={i} />;
@@ -171,23 +177,23 @@ function turn(v: Vehicle) {
 }
 
 /** A whole vehicle (shadow, then the body turned to its heading) in its own box: 100 units per bay. */
-export function VehicleGroup({ v, special = false, still = false }: { v: Vehicle; special?: boolean; still?: boolean }) {
+export function VehicleGroup({ v, hell = false, still = false }: { v: Vehicle; hell?: boolean; still?: boolean }) {
   const W = v.len * 100;
   const w = v.horiz ? W : 100, h = v.horiz ? 100 : W;
   return <>
     <rect x="12" y="16" width={w - 24} height={h - 28} rx="26" fill="rgba(0,0,0,0.6)" filter="url(#pk-soft)" />
-    <g transform={turn(v)}><VehicleBody v={v} special={special} still={still} /></g>
+    <g transform={turn(v)}><VehicleBody v={v} hell={hell} still={still} /></g>
   </>;
 }
 
 /** A vehicle as its own picture, sized to its box. What spills out (glow, shadow) takes no pointer events: the box
  *  around it (ParkingBoard's vehicle div) is what you touch. */
-export function VehicleArt({ v, special = false, still = false }: { v: Vehicle; special?: boolean; still?: boolean }) {
+export function VehicleArt({ v, hell = false, still = false }: { v: Vehicle; hell?: boolean; still?: boolean }) {
   const W = v.len * 100;
   const w = v.horiz ? W : 100, h = v.horiz ? 100 : W;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible" aria-hidden className="pointer-events-none block">
-      <VehicleGroup v={v} special={special} still={still} />
+      <VehicleGroup v={v} hell={hell} still={still} />
     </svg>
   );
 }

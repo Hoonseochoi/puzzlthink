@@ -17,8 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     locale, path: '/parking',
     title: korean ? '주차장 뺏기 — 네온 주차장에서 하이퍼카 빼기, 적은 수로 남의 주차장 뺏기 (무료 온라인)' : 'Parking Steal — get the hypercar out of the neon lot, steal lots in fewer moves (free online)',
     description: korean
-      ? '차는 앞뒤로만 움직여요. 막아선 미래 차들을 밀어 하이퍼카를 빛의 게이트로 빼내는 주차 퍼즐. 쉬움·중간·어려움 새 주차장이 하루 10곳씩 열리고, 주인보다 적은 수로 빼면 주차장과 점수를 뺏어요. 최소 수로 빼면 잠금, 어려움 10곳 중 1곳은 6점 스페셜! PUZZLTHINK 오리지널, 무료.'
-      : 'Cars only roll forward and back. Slide the futuristic cars aside and drive the hypercar out through the light gate. Ten new lots per level open every day; get out in fewer moves than the owner to steal the lot and its points, hit the fewest to lock it, and find the 6-point special among the hard lots. A PUZZLTHINK original, free.',
+      ? '차는 앞뒤로만 움직여요. 막아선 미래 차들을 밀어 하이퍼카를 빛의 게이트로 빼내는 주차 퍼즐. 새 주차장이 하루 30곳 열리고, 주인보다 적은 수로 빼면 주차장과 점수를 뺏어요. 최소 수로 빼면 잠금, 30곳 중 3곳은 숨겨진 「히든 스테이지 : 헬모드」! 로그인 없이 솔로 모드도. PUZZLTHINK 오리지널, 무료.'
+      : 'Cars only roll forward and back. Slide the futuristic cars aside and drive the hypercar out through the light gate. Thirty new lots open every day; get out in fewer moves than the owner to steal the lot and its points, hit the fewest to lock it, and find the 3 hidden Hell Mode stages among them. Solo mode without signing in, too. A PUZZLTHINK original, free.',
     keywords: korean
       ? ['주차장 뺏기', '주차 퍼즐', '주차장 퍼즐', '차 빼기 게임', '슬라이딩 퍼즐', '교통 체증 퍼즐', '논리 퍼즐', '퍼즐 게임 무료', 'PUZZLTHINK 오리지널']
       : ['Parking Steal', 'parking puzzle', 'car parking puzzle', 'sliding block puzzle', 'traffic jam puzzle', 'unblock the car', 'logic puzzle', 'free puzzle game', 'PUZZLTHINK original'],

@@ -1,27 +1,28 @@
 "use client";
 
-// 주차장 뺏기: the lot list — 새로운 맵 by level (today's new lots left), the lot you hold for 30 minutes, the lots you
-// lost, and every lot as a card with a small neon picture of its board, its owner's stone and the count to beat.
+// 주차장 뺏기: the lot list — 새로운 맵 (today's 30 new lots, 3 of them hidden stages), the lot you hold for 30 minutes,
+// the lots you lost, and every lot as a card with a small neon picture of its board, its owner's stone and the count to beat.
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Clock, Crown, Flame, Loader2, Lock, MapPin, Sparkles, Swords, Timer, X } from 'lucide-react';
+import { Clock, Crown, Flame, Loader2, Lock, MapPin, Skull, Sparkles, Swords, Timer, X } from 'lucide-react';
 import { Stone } from '@/components/StoneAvatar';
-import { LEVELS, parse, type Level } from '@/lib/parking';
+import { parse, type Level, type LotLevel } from '@/lib/parking';
 import { fmtClock, type ParkFilter, type ParkLobby, type ParkLot, type ParkLost } from '@/lib/parkingApi';
 import { NEON, flatOf, neonOf } from './VehicleArt';
 
-const FILTERS: ParkFilter[] = ['all', 'steal', 'free', 'mine', 'special'];
-const LEVEL_TONE: Record<Level, { c: string; bg: string }> = {
+const FILTERS: ParkFilter[] = ['all', 'steal', 'free', 'mine', 'hell'];
+const LEVEL_TONE: Record<Level | LotLevel, { c: string; bg: string }> = {
   easy: { c: '#7bffcf', bg: 'rgba(123,255,207,0.12)' },
   normal: { c: '#3ee8ff', bg: 'rgba(62,232,255,0.12)' },
   hard: { c: '#ff6bd6', bg: 'rgba(255,107,214,0.13)' },
+  hell: { c: '#ff3355', bg: 'rgba(255,51,85,0.14)' },
 };
-export const levelTone = (lv: Level, special = false) => (special ? { c: '#fff36b', bg: 'rgba(255,243,107,0.14)' } : LEVEL_TONE[lv]);
+export const levelTone = (lv: Level | LotLevel) => LEVEL_TONE[lv];
 
 /** A lot's board as a small neon picture (no art, no motion: lists can hold many). */
-export function MiniLot({ board, special = false, size = '100%' }: { board: string; special?: boolean; size?: string | number }) {
+export function MiniLot({ board, hell = false, size = '100%' }: { board: string; hell?: boolean; size?: string | number }) {
   const vs = parse(board) ?? [];
-  const gid = special ? 'pkm-holo' : 'pkm-hyper';
+  const gid = hell ? 'pkm-holo' : 'pkm-hyper';
   return (
     <svg viewBox="-6 -6 112 102" width={size} aria-hidden className="block">
       <defs>
@@ -74,17 +75,18 @@ export function useCountdown(expiresAt: string | null, skew: number, onEnd?: () 
 }
 
 type Props = {
-  lobby: ParkLobby | null; lots: ParkLot[] | null; total: number; filter: ParkFilter; signedIn: boolean; busy: Level | 'claim' | null; skew: number;
+  lobby: ParkLobby | null; lots: ParkLot[] | null; total: number; filter: ParkFilter; signedIn: boolean; busy: boolean; skew: number;
   lostNew: ParkLost[];
-  onFilter: (f: ParkFilter) => void; onNew: (lv: Level) => void; onOpen: (lot: ParkLot) => void; onResume: () => void; onDrop: () => void;
+  onFilter: (f: ParkFilter) => void; onNew: () => void; onOpen: (lot: ParkLot) => void; onResume: () => void; onDrop: () => void;
   onLostSeen: () => void; onTakeBack: (lot: number) => void; onMore: (() => void) | null; signIn: React.ReactNode;
 };
 
 export default function ParkingLobby({ lobby, lots, total, filter, signedIn, busy, skew, lostNew, onFilter, onNew, onOpen, onResume, onDrop, onLostSeen, onTakeBack, onMore, signIn }: Props) {
   const t = useTranslations('Parking');
   const claimLeft = useCountdown(lobby?.claim?.expiresAt ?? null, skew);
-  const allSold = !!lobby && LEVELS.every((lv) => lobby.left[lv] <= 0);
-  const lvName = (lv: Level) => t(`level.${lv}`);
+  const left = lobby?.left ?? null;
+  const allSold = !!left && left.all <= 0;
+  const lvName = (lv: LotLevel) => t(`level.${lv}`);
 
   return (
     <div className="space-y-3">
@@ -109,11 +111,11 @@ export default function ParkingLobby({ lobby, lots, total, filter, signedIn, bus
 
       {/* the lot I hold for 30 minutes */}
       {lobby?.claim && (
-        <section className={`flex items-center gap-3 rounded-[20px] border p-3 ${lobby.claim.special ? 'pk-sp-card border-transparent' : 'border-[#3ee8ff]/40 bg-[#3ee8ff]/[0.07]'}`}>
-          <div className="w-[64px] shrink-0"><MiniLot board={lobby.claim.board} special={lobby.claim.special} /></div>
+        <section className={`flex items-center gap-3 rounded-[20px] border p-3 ${lobby.claim.hell ? 'pk-hell-card border-transparent' : 'border-[#3ee8ff]/40 bg-[#3ee8ff]/[0.07]'}`}>
+          <div className="w-[64px] shrink-0"><MiniLot board={lobby.claim.board} hell={lobby.claim.hell} /></div>
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-black text-[#3ee8ff]">{t('claimTitle')}</p>
-            <p className="truncate text-[14px] font-black text-white">#{lobby.claim.id} · {lvName(lobby.claim.level)} {lobby.claim.special && <span className="text-[#fff36b]">✦ {t('special')}</span>}</p>
+            <p className="truncate text-[14px] font-black text-white">#{lobby.claim.id} · {lobby.claim.hell ? <span className="hell-neon">{t('hellTitle')}</span> : lvName(lobby.claim.level)}</p>
             <p className={`flex items-center gap-1 font-mono text-[13px] font-black ${claimLeft !== null && claimLeft < 300_000 ? 'pk-countdown-low text-[#ff5c7a]' : 'text-white/80'}`}><Timer size={13} />{claimLeft === null ? '—' : fmtClock(claimLeft)}</p>
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
@@ -123,37 +125,28 @@ export default function ParkingLobby({ lobby, lots, total, filter, signedIn, bus
         </section>
       )}
 
-      {/* 새로운 맵 */}
-      <section className="rounded-[22px] border border-white/10 bg-[#0c0f18]/90 p-3.5">
+      {/* 새로운 맵: one button, today's 30 lots (3 hidden stages) */}
+      <section className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#0c0f18]/90 p-3.5">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-[15px] font-black text-white"><MapPin size={15} className="text-[#ffd23e]" />{t('newTitle')}</h2>
           <span className="text-[10.5px] font-bold text-white/45">{t('newRule')}</span>
         </div>
         <p className="mt-0.5 text-[11.5px] font-bold leading-5 text-white/55">{t('newDesc')}</p>
-        <div className="mt-2.5 grid grid-cols-3 gap-2">
-          {LEVELS.map((lv) => {
-            const left = lobby?.left[lv] ?? null;
-            const sold = left !== null && left <= 0;
-            const tone = levelTone(lv);
-            return (
-              <button key={lv} type="button" data-level={lv} disabled={!lobby || sold || !!busy || !!lobby?.claim} onClick={() => onNew(lv)}
-                className="group relative overflow-hidden rounded-2xl border px-2 pb-2.5 pt-2 text-left transition active:scale-[0.97] disabled:active:scale-100"
-                style={{ borderColor: sold ? 'rgba(255,255,255,0.08)' : `${tone.c}66`, background: sold ? 'rgba(255,255,255,0.03)' : tone.bg }}>
-                <span className="flex items-center justify-between">
-                  <span className="text-[14px] font-black" style={{ color: sold ? 'rgba(255,255,255,0.35)' : tone.c }}>{lvName(lv)}</span>
-                  <span className="rounded-full bg-black/40 px-1.5 py-0.5 font-mono text-[10px] font-black text-white/80">{t('ptN', { n: lv === 'easy' ? 1 : lv === 'normal' ? 2 : 3 })}</span>
-                </span>
-                <span className="mt-1.5 block font-mono text-[11px] font-bold text-white/60">{busy === lv ? <Loader2 size={12} className="animate-spin" /> : sold ? t('soldOut') : left === null ? '—' : t('leftN', { n: left })}</span>
-                <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/10">
-                  <span className="block h-full rounded-full transition-[width] duration-700" style={{ width: `${((left ?? 0) / 10) * 100}%`, background: tone.c }} />
-                </span>
-                {lv === 'hard' && !sold && <Sparkles size={12} className="pk-sparkle absolute right-1.5 top-7 text-[#fff36b]" />}
-              </button>
-            );
-          })}
+        <button type="button" data-new="1" disabled={!lobby || allSold || busy || !!lobby?.claim} onClick={onNew}
+          className="pk-new-btn group relative mt-2.5 flex w-full items-center justify-center gap-2 overflow-hidden rounded-2xl py-3.5 text-[16px] font-black text-[#07080d] transition active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100">
+          {busy ? <Loader2 size={18} className="animate-spin" /> : <MapPin size={18} />}{allSold ? t('soldOut') : t('newCta')}
+        </button>
+        <div className="mt-2.5 flex items-center justify-between gap-2">
+          <span className="font-mono text-[12px] font-black text-white/80">{left ? t('leftAll', { n: left.all, h: left.hell }) : '—'}</span>
+          <span className="flex gap-[3px]" aria-hidden>
+            {Array.from({ length: 3 }, (_, i) => <Skull key={i} size={13} className={left && i < left.hell ? 'text-[#ff3355] drop-shadow-[0_0_4px_rgba(255,51,85,0.8)]' : 'text-white/15'} />)}
+          </span>
         </div>
-        <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-[#fff36b]/85"><Sparkles size={12} />
-          {lobby?.special?.owned ? t('specialOwned', { name: lobby.special.holder ?? '' }) : lobby?.special ? t('specialHidden') : t('specialHint')}
+        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/10">
+          <span className="block h-full rounded-full bg-[linear-gradient(90deg,#3ee8ff,#ff4fd8)] transition-[width] duration-700" style={{ width: `${((left?.all ?? 0) / 30) * 100}%` }} />
+        </span>
+        <p className="mt-2 flex items-center gap-1 text-[11px] font-bold text-[#ff6b84]"><Skull size={12} />
+          {lobby?.hells.length ? t('hellOwned', { names: lobby.hells.map((h) => h.holder).join(', ') }) : left && left.hell > 0 ? t('hellHidden') : t('hellHint')}
         </p>
         {allSold && (
           <button type="button" onClick={() => onFilter('steal')} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#ff2d55] py-2.5 text-[13px] font-black text-white active:scale-[0.98]">
@@ -166,7 +159,7 @@ export default function ParkingLobby({ lobby, lots, total, filter, signedIn, bus
       {/* a lot worth stealing */}
       {filter === 'all' && lobby?.pick && (
         <button type="button" onClick={() => onOpen(lobby.pick!)} className="flex w-full items-center gap-3 rounded-[20px] border border-[#ffd23e]/35 bg-[linear-gradient(120deg,rgba(255,210,62,0.12),rgba(12,15,24,0.9))] p-3 text-left active:scale-[0.99]">
-          <div className="w-[58px] shrink-0"><MiniLot board={lobby.pick.board} special={lobby.pick.special} /></div>
+          <div className="w-[58px] shrink-0"><MiniLot board={lobby.pick.board} hell={lobby.pick.hell} /></div>
           <div className="min-w-0 flex-1">
             <p className="text-[10.5px] font-black text-[#ffd23e]">{t('pickTitle')}</p>
             <p className="truncate text-[13px] font-black text-white">{t('pickLead', { name: lobby.pick.holder ?? '', n: lobby.pick.holderMoves ?? 0, min: lobby.pick.min })}</p>
@@ -183,7 +176,7 @@ export default function ParkingLobby({ lobby, lots, total, filter, signedIn, bus
           return (
             <button key={f} type="button" role="tab" aria-selected={on} onClick={() => onFilter(f)}
               className={`flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-black transition ${on ? 'border-transparent bg-white text-[#0b0c10]' : 'border-white/12 bg-white/[0.04] text-white/65'}`}>
-              {f === 'special' && <Sparkles size={12} className={on ? 'text-[#b04cff]' : 'text-[#fff36b]'} />}{t(`f_${f}`)}
+              {f === 'hell' && <Skull size={12} className={on ? 'text-[#e8213f]' : 'text-[#ff3355]'} />}{t(`f_${f}`)}
               {n !== undefined && <span className={`font-mono text-[10.5px] ${on ? 'text-black/50' : 'text-white/40'}`}>{n}</span>}
             </button>
           );
@@ -210,20 +203,20 @@ export default function ParkingLobby({ lobby, lots, total, filter, signedIn, bus
 /** One lot in the list. */
 export function LotCard({ lot, onOpen }: { lot: ParkLot; onOpen: (lot: ParkLot) => void }) {
   const t = useTranslations('Parking');
-  const tone = levelTone(lot.level, lot.special);
+  const tone = levelTone(lot.level);
   const state = lot.locked ? 'locked' : lot.mine ? 'mine' : lot.myClaim ? 'claim' : lot.claimed ? 'claimed' : !lot.holder ? 'free' : 'steal';
   const cta = state === 'locked' ? t('cardLocked') : state === 'mine' ? t('cardMine') : state === 'claim' ? t('resume') : state === 'claimed' ? t('cardClaimed')
     : state === 'free' ? t('cardFree') : t('cardSteal', { n: Math.max(1, (lot.holderMoves ?? 1) - 1) });
   return (
     <button type="button" data-lot={lot.id} onClick={() => onOpen(lot)} disabled={state === 'claimed'}
-      className={`group relative flex w-full flex-col overflow-hidden rounded-[18px] border p-2 text-left transition hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 ${lot.special ? 'pk-sp-card border-transparent' : lot.mine ? 'border-[#ffd23e]/50 bg-[#141208]' : 'border-white/10 bg-[#0c0f18]'}`}>
+      className={`group relative flex w-full flex-col overflow-hidden rounded-[18px] border p-2 text-left transition hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-60 ${lot.hell ? 'pk-hell-card border-transparent' : lot.mine ? 'border-[#ffd23e]/50 bg-[#141208]' : 'border-white/10 bg-[#0c0f18]'}`}>
       <div className="relative">
-        <MiniLot board={lot.board} special={lot.special} />
+        <MiniLot board={lot.board} hell={lot.hell} />
         <span className="absolute left-1 top-1 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-black backdrop-blur" style={{ color: tone.c, background: 'rgba(0,0,0,0.6)' }}>
-          {lot.special && <Sparkles size={10} />}{lot.special ? t('special') : t(`level.${lot.level}`)} · {t('ptN', { n: lot.points })}
+          {lot.hell && <Skull size={10} />}{lot.hell ? t('hellShort') : t(`level.${lot.level}`)} · {t('ptN', { n: lot.points })}
         </span>
         {lot.locked && <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffd23e] text-[#1d1606]"><Lock size={11} strokeWidth={2.8} /></span>}
-        {lot.special && <><Sparkles size={13} className="pk-sparkle absolute bottom-2 right-2 text-[#fff36b]" /><Sparkles size={9} className="pk-sparkle absolute left-3 top-8 text-[#5ef1ff]" style={{ animationDelay: '.6s' }} /></>}
+        {lot.hell && <><Sparkles size={13} className="pk-sparkle absolute bottom-2 right-2 text-[#ff6b84]" /><Sparkles size={9} className="pk-sparkle absolute left-3 top-8 text-[#ff4fd8]" style={{ animationDelay: '.6s' }} /></>}
         <span className="absolute bottom-1 left-1 rounded-md bg-black/60 px-1 font-mono text-[9.5px] font-bold text-white/55">#{lot.id}</span>
       </div>
       <div className="mt-1.5 flex min-h-[26px] items-center gap-1.5">

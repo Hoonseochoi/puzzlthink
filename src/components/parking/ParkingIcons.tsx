@@ -9,15 +9,16 @@
  * pk-50   「주차장 50곳」 a violet chrome stone behind the open light gate, the hypercar's trail, plate 50
  * pk-100  「주차장 100곳」 a pearl stone with rose-gold lines and the diamond emblem, a ring of keys, plate 100, aura
  * pk-lock 「최소수 잠금」 a steel stone with a neon padlock whose shackle is the exit arrow, eyes set
- * pk-sp   「스페셜 클리어」 a holographic stone, cyan–magenta–gold, the glowing hypercar across it, sparks, eyes shut happy
+ * pk-hell 「히든 스테이지 : 헬모드」 an obsidian stone with crimson light and a holographic sheen, little horns, eyes set,
+ *         the holographic hypercar across it, a HELL plate and red sparks
  * Drawn in the 100×100 box shared by every stone icon (body centre 57, radius 34: PieceStone's ICON_BODY).
  * The #1 crown (c-parking) is a CrownIcons look and the 어려움 clear (x-parking) the shared clear stone with this game's
  * emblem (ProfileIcons EMBLEMS).
  */
 import type { ReactNode } from 'react';
 
-export type PkTier = '1' | '10' | '50' | '100' | 'lock' | 'sp';
-export const PK_TIERS: PkTier[] = ['1', '10', '50', '100', 'lock', 'sp'];
+export type PkTier = '1' | '10' | '50' | '100' | 'lock' | 'hell';
+export const PK_TIERS: PkTier[] = ['1', '10', '50', '100', 'lock', 'hell'];
 export const isPkTier = (s: string): s is PkTier => (PK_TIERS as string[]).includes(s);
 /** The Icons message key of a tier's name. */
 export const pkNameKey = (tier: PkTier) => `pk_${tier}`;
@@ -25,7 +26,7 @@ export const pkNameKey = (tier: PkTier) => `pk_${tier}`;
 const CX = 50, CY = 57, R = 34;
 const K = '#120f1c';
 const W = '#ffffff';
-const CYAN = '#3ee8ff', MAGENTA = '#ff4fd8', GOLD = '#ffd23e', ROSE = '#e8a07a';
+const CYAN = '#3ee8ff', MAGENTA = '#ff4fd8', GOLD = '#ffd23e', ROSE = '#e8a07a', HELL = '#ff2a4f';
 
 /** A licence plate in front of the stone: the lot count. */
 function Plate({ x, y, text, tone = CYAN }: { x: number; y: number; text: string; tone?: string }) {
@@ -71,7 +72,7 @@ function Fob({ x, y, rot = 0, tag = CYAN }: { x: number; y: number; rot?: number
   );
 }
 
-type Look = { body: [string, string, string]; eye: string; face?: 'open' | 'happy' | 'set'; pat?: (id: string) => ReactNode; prop?: () => ReactNode; glow?: string; holo?: boolean };
+type Look = { body: [string, string, string]; eye: string; face?: 'open' | 'happy' | 'set'; pat?: (id: string) => ReactNode; prop?: () => ReactNode; glow?: string; holo?: number; behind?: () => ReactNode };
 
 const LOOKS: Record<PkTier, Look> = {
   // The first lot: a graphite stone with a neon P in its body; the lot's key hangs in front of it.
@@ -143,16 +144,31 @@ const LOOKS: Record<PkTier, Look> = {
       </g>
     ),
   },
-  // The special clear: a holographic stone (cyan → magenta → gold), the glowing hypercar across it, sparks; eyes shut.
-  sp: {
-    body: ['#ffffff', '#c9a6ff', '#3a1466'], eye: '#2a0d44', face: 'happy', glow: MAGENTA, holo: true,
-    pat: () => <g opacity=".85"><path d="M16 64 Q50 54 84 64" fill="none" stroke={W} strokeOpacity=".6" strokeWidth="1.2" /></g>,
+  // 히든 스테이지 : 헬모드: an obsidian stone lit crimson from below, a faint holographic sheen (the hidden stage's stamp),
+  // two little horns, eyes set; the holographic hypercar across it, a HELL plate, red sparks.
+  hell: {
+    body: ['#ff7a90', '#7a0b26', '#14020a'], eye: '#ffffff', face: 'set', glow: HELL, holo: 0.28,
+    behind: () => (
+      <g stroke={K} strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M30 34 Q22 24 25 13 Q31 22 40 27 Z" fill="#c4122f" />
+        <path d="M70 34 Q78 24 75 13 Q69 22 60 27 Z" fill="#c4122f" />
+        <path d="M27 18 Q29 24 34 27" fill="none" stroke="#ff8a9d" strokeWidth="1.2" />
+        <path d="M73 18 Q71 24 66 27" fill="none" stroke="#ff8a9d" strokeWidth="1.2" />
+      </g>
+    ),
+    pat: () => (
+      <g>
+        <ellipse cx="50" cy="96" rx="40" ry="22" fill={HELL} opacity=".45" />
+        <path d="M22 74 l7 -3 4 5 6 -4 M78 72 l-6 -2 -3 5 -7 -3" fill="none" stroke="#ff4d6d" strokeWidth="1.3" strokeLinecap="round" opacity=".8" />
+      </g>
+    ),
     prop: () => (
       <g>
-        <Car x={33} y={68} w={36} holo />
-        <Spark x={84} y={22} s={1.1} fill="#fff" stroke={MAGENTA} />
-        <Spark x={15} y={30} s={0.8} fill="#fff" stroke={CYAN} />
-        <Spark x={86} y={84} s={0.7} fill="#fff8d6" stroke="#c08b14" />
+        <Car x={31} y={63} w={38} holo />
+        <Plate x={50} y={83} text="HELL" tone={HELL} />
+        <Spark x={86} y={26} s={1.05} fill="#ffe1e6" stroke={HELL} />
+        <Spark x={14} y={40} s={0.75} fill="#fff" stroke={MAGENTA} />
+        <Spark x={87} y={80} s={0.65} fill="#ffe1e6" stroke={HELL} />
       </g>
     ),
   },
@@ -173,9 +189,10 @@ export function PkIconStone({ id, name, size, tier }: { id: string; name: string
         <clipPath id={`pkc${id}`}><circle cx={CX} cy={CY} r={R} /></clipPath>
       </defs>
       {look.glow && <circle cx={CX} cy={CY} r={R + 9} fill={look.glow} opacity=".18" />}
+      {look.behind?.()}
       <circle cx={CX} cy={CY + 3} r={R} fill="rgba(0,0,0,.26)" />
       <circle cx={CX} cy={CY} r={R} fill={`url(#pki${id})`} stroke={K} strokeWidth="2.2" />
-      {look.holo && <circle cx={CX} cy={CY} r={R} fill={`url(#pkh${id})`} opacity=".55" />}
+      {look.holo && <circle cx={CX} cy={CY} r={R} fill={`url(#pkh${id})`} opacity={look.holo} />}
       {look.pat && <g clipPath={`url(#pkc${id})`}>{look.pat(id)}</g>}
       <ellipse cx="37" cy="36" rx="11" ry="5" fill="#ffffff" opacity=".55" transform="rotate(-28 37 36)" />
       {look.face === 'happy' ? (

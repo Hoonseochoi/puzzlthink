@@ -1,8 +1,8 @@
 "use client";
 // 주차장 뺏기: the moments over the lot — confetti, the 최소수 lock stamp, the 뺏었어요 banner. CSS only (globals.css
-// pk-*), switched off by prefers-reduced-motion. Also the special stage's full-screen moment and the expired notice.
+// pk-*), switched off by prefers-reduced-motion. Also the hidden stage's full-screen moment and the expired notice.
 import { useEffect, useState } from 'react';
-import { Crown, Lock, Sparkles, Timer } from 'lucide-react';
+import { Crown, Lock, Timer } from 'lucide-react';
 
 const COLORS = ['#3ee8ff', '#ff4fd8', '#ffd23e', '#7bff9e', '#ff7ab8', '#a78bfa', '#ffffff'];
 
@@ -51,28 +51,66 @@ export function StealBanner({ text, sub }: { text: string; sub: string }) {
   );
 }
 
-/** 스페셜 스테이지: a full-screen burst with the holographic hypercar, then the popup that says what a clear is worth. */
-export function SpecialIntro({ title, popTitle, popLead, popNote, start, onStart, children }: {
-  title: string; popTitle: string; popLead: string; popNote: string; start: string; onStart: () => void; children: React.ReactNode;
+/** 히든 스테이지 : 헬모드, in three beats: the stage switches on (red flash, siren, warning tape, glitching title, the page
+ *  turning to hell tone behind it), the hell mode guide (what this board is), then the reward popup (the icon and 3
+ *  points). A tap moves the first beat on; the other two wait for their button. */
+export function HellIntro({ kicker, on, title, guide, guideNote, next, popTitle, popLead, popNote, pts, start, icon, onStart, children }: {
+  kicker: string; on: string; title: string; guide: string; guideNote: string; next: string; popTitle: string; popLead: string; popNote: string;
+  pts: string; start: string; icon: React.ReactNode; onStart: () => void; children: React.ReactNode;
 }) {
-  const [step, setStep] = useState<'burst' | 'pop'>('burst');
-  useEffect(() => { const id = window.setTimeout(() => setStep('pop'), 2100); return () => window.clearTimeout(id); }, []);
+  const [step, setStep] = useState<'on' | 'guide' | 'reward'>('on');
+  useEffect(() => { if (step !== 'on') return; const id = window.setTimeout(() => setStep('guide'), 1900); return () => window.clearTimeout(id); }, [step]);
+  const tape = (
+    <div className="flex whitespace-nowrap font-mono text-[11px] font-black tracking-[0.3em] text-[#14020a]">
+      {Array.from({ length: 2 }, (_, k) => <span key={k} className="pk-hell-tape-run shrink-0 pr-6">{Array.from({ length: 8 }, () => `${kicker} ✕ `).join('')}</span>)}
+    </div>
+  );
   return (
-    <div role="dialog" aria-modal="true" aria-label={title} className="pk-sp-veil fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-[#05040c]/92 px-5 backdrop-blur-sm"
-      onClick={() => step === 'burst' && setStep('pop')}>
-      <div aria-hidden className="pk-sp-burst absolute left-1/2 top-1/2 h-[160vmax] w-[160vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" />
-      <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(155,123,255,0.45), rgba(62,232,255,0.12) 35%, transparent 65%)' }} />
-      <Confetti gold />
+    <div role="dialog" aria-modal="true" aria-label={title} data-step={step}
+      className="pk-hell-veil fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-[#0a0206]/90 px-5 backdrop-blur-sm"
+      onClick={() => step === 'on' && setStep('guide')}>
+      <div aria-hidden className="pk-hell-flash absolute inset-0 bg-[#ff1f45]" />
+      <div aria-hidden className="pk-hell-siren absolute left-1/2 top-1/2 h-[180vmax] w-[180vmax] -translate-x-1/2 -translate-y-1/2" />
+      <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 46%, rgba(255,32,72,0.42), rgba(196,18,138,0.14) 38%, transparent 68%)' }} />
+      <div aria-hidden className="hell-scan absolute inset-0" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} aria-hidden className="pk-hell-ember absolute bottom-[-12px] h-1.5 w-1.5 rounded-full bg-[#ff5470]"
+          style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.35}s`, animationDuration: `${2.6 + (i % 5) * 0.5}s` }} />
+      ))}
+      <div aria-hidden className="pk-hell-tape absolute left-[-10%] right-[-10%] top-[11%] -rotate-3 overflow-hidden bg-[#ffd23e] py-1">{tape}</div>
+      <div aria-hidden className="pk-hell-tape absolute bottom-[12%] left-[-10%] right-[-10%] rotate-2 overflow-hidden bg-[#ff3355] py-1">{tape}</div>
+
       <div className="relative flex w-full max-w-[420px] flex-col items-center text-center">
-        <p className="pk-sp-title pk-sp-title-move break-keep text-[34px] font-black leading-[1.15] tracking-[-0.04em] sm:text-[42px]">{title}</p>
-        <div className="pk-sp-car mt-4 w-[78%]">{children}</div>
-        {step === 'pop' && (
-          <div className="pk-pop mt-5 w-full rounded-[24px] border border-white/15 bg-[#0d0b18]/95 p-5 shadow-[0_0_80px_rgba(155,123,255,0.35)]">
-            <p className="flex items-center justify-center gap-1.5 text-[13px] font-black text-[#fff36b]"><Sparkles size={15} />{popTitle}</p>
-            <p className="mt-2 break-keep text-[17px] font-black leading-6 text-white">{popLead}</p>
-            <p className="mt-1.5 break-keep text-[12px] font-bold text-white/55">{popNote}</p>
-            <button type="button" autoFocus onClick={onStart} className="mt-4 w-full rounded-2xl bg-[linear-gradient(90deg,#5ef1ff,#ff6bf0,#fff36b)] py-3 text-[15px] font-black text-[#120a1c] active:scale-[0.98]">{start}</button>
-          </div>
+        {step === 'on' ? (
+          <>
+            <p className="pk-hell-kick font-mono text-[13px] font-black tracking-[0.45em] text-[#ff8aa0]">{kicker}</p>
+            <p data-text={on} className="pk-hell-title hell-glitch mt-2 break-keep text-[44px] font-black leading-[1.05] tracking-[-0.04em] text-white sm:text-[54px]">{on}</p>
+            <div className="pk-hell-car mt-5 w-[82%]">{children}</div>
+          </>
+        ) : (
+          <>
+            <p className="font-mono text-[11px] font-black tracking-[0.45em] text-[#ff8aa0]">{kicker}</p>
+            <p data-text={title} className="hell-glitch hell-neon mt-1 break-keep text-[27px] font-black leading-[1.15] tracking-[-0.03em] sm:text-[32px]">{title}</p>
+            <div className="mt-3 w-[62%]">{children}</div>
+            {step === 'guide' ? (
+              <div key="guide" className="pk-pop mt-4 w-full rounded-[24px] border border-[#ff3355]/45 bg-[#14050b]/95 p-5 shadow-[0_0_70px_rgba(255,32,72,0.35)]">
+                <p className="break-keep text-[17px] font-black leading-6 text-white">{guide}</p>
+                <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-5 text-white/60">{guideNote}</p>
+                <button type="button" autoFocus onClick={() => setStep('reward')} className="mt-4 w-full rounded-2xl border border-white/15 bg-white/[0.06] py-3 text-[14px] font-black text-white active:scale-[0.98]">{next}</button>
+              </div>
+            ) : (
+              <div key="reward" className="pk-pop mt-4 w-full rounded-[24px] border border-[#ff3355]/45 bg-[#14050b]/95 p-5 shadow-[0_0_70px_rgba(255,32,72,0.4)]">
+                <p className="text-[12px] font-black tracking-[0.12em] text-[#ff8aa0]">{popTitle}</p>
+                <div className="mt-2 flex items-center justify-center gap-4">
+                  <span className="pk-hell-icon">{icon}</span>
+                  <span className="pk-hell-pts font-mono text-[40px] font-black leading-none text-white">{pts}</span>
+                </div>
+                <p className="mt-3 break-keep text-[16px] font-black leading-6 text-white">{popLead}</p>
+                <p className="mt-1.5 break-keep text-[12px] font-bold text-white/55">{popNote}</p>
+                <button type="button" autoFocus onClick={onStart} className="hell-btn mt-4 w-full rounded-2xl py-3 text-[15px] font-black text-white active:scale-[0.98]">{start}</button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

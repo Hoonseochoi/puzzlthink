@@ -5,18 +5,18 @@
 --    breadth-first search) and loaded by hand (the rows themselves stay out of the repository). Board = 36 characters
 --    row by row: '.' empty, '#' pillar, 'a'–'z' a vehicle that drives left/right, 'A'–'Z' one that drives up/down; 'a' is
 --    the hypercar in row 2, out through the right side. Same format as src/lib/parking.ts. Levels by fewest moves:
---    easy (쉬움), normal (중간), hard (어려움), special (harder than hard, its own pool). parking_pool_status() counts what
---    is left (for the operator, not callable by clients). An empty level never stops the game: the least used board of
---    that level is dealt again (a special falls back to the hardest hard board).
--- 2. Lots (parking_lots): a lot is made when a member asks for a 새로운 맵 of a level (parking_new). Site-wide, 10 new lots
---    per level per KST day; one of the day's 10 hard lots, picked at random when the day starts, is the special lot.
---    The taker holds the new lot for 30 minutes (the claim): only they can play it, and the first clear within the 30
---    minutes makes them its owner. A claim that runs out is released (at the next parking_new / parking_lobby /
---    parking_claim call, or by the finish that came too late): the lot is free again and the day's count of new lots
---    left goes back up; the next 새로운 맵 of that level deals the freed lot before making another. A member holds at most
---    one claim at a time (parking_drop gives it up).
---    Points while held: easy 1, normal 2, hard 3, special 6. The special is only revealed to the one who takes it (and
---    to everyone once it has an owner); clearing it to own it (claim or steal) gives the badge pk-sp for good.
+--    hard (어려움, 17–25) and hell (「히든 스테이지 : 헬모드」, 26+, its own pool); 솔로 모드's easier boards ship with the
+--    page and are never here. parking_pool_status() counts what is left (for the operator, not callable by clients). An
+--    empty level never stops the game: the least used board of that level is dealt again (hell falls back to the hardest
+--    hard board).
+-- 2. Lots (parking_lots): a lot is made when a member asks for a 새로운 맵 (parking_new). Site-wide, 30 new lots per KST
+--    day; 3 of the 30 slots, picked at random when the day starts, are hidden stages (hell). The taker holds the new lot
+--    for 30 minutes (the claim): only they can play it, and the first clear within the 30 minutes makes them its owner.
+--    A claim that runs out is released (at the next parking_new / parking_lobby / parking_claim call, or by the finish
+--    that came too late): the lot is free again and the day's count of new lots left goes back up; the next 새로운 맵
+--    deals a freed lot before making another. A member holds at most one claim at a time (parking_drop gives it up).
+--    Points while held: hard 1, hell 3. A hell lot shows as a plain hard one (1 point) to everyone but the one holding
+--    its claim, until it has an owner; owning it (claim or steal) gives the badge pk-hell for good.
 -- 3. Stealing: any member may play a lot someone else owns (parking_start). A clear in fewer moves than the owner's takes
 --    the lot and its points (a tie keeps it: the first to reach a count holds it). A clear at the lot's fewest moves locks
 --    it ('최소수'): nobody can take it after that. Every run starts on the server and parking_finish replays the whole move
@@ -26,7 +26,7 @@
 -- 4. Ranking: points held, then who reached them first (the latest of their lots' take times, earlier first)
 --    (parking_owner_rows; the board 'parking' of challenge_rows, whose #1 holds the crown c-parking).
 --    Badges (grant_badge): pk-1 / pk-10 / pk-50 / pk-100 lots won (distinct lots ever taken), pk-lock (a lot locked at
---    its fewest moves), pk-sp (a special lot owned).
+--    its fewest moves), pk-hell (a hidden stage owned).
 -- 5. The owner's moves are shown (리플레이) only once the lot is locked, so nobody copies a lot that can still be taken.
 --    A player always sees their own best run.
 -- 6. Shared lists, patched from the LIVE definitions (each patch stops the migration if its anchor is missing, and a
@@ -47,7 +47,7 @@ create table if not exists public.parking_boards (
   id serial primary key,
   board text not null unique check (char_length(board) = 36 and board ~ '^[.#a-zA-Z]+$'),
   min_moves smallint not null check (min_moves between 1 and 99),
-  level text not null check (level in ('easy', 'normal', 'hard', 'special')),
+  level text not null check (level in ('hard', 'hell')),
   used_at timestamptz,             -- first dealt
   uses int not null default 0,
   created_at timestamptz not null default now()
@@ -56,10 +56,10 @@ create index if not exists parking_boards_free on public.parking_boards (level) 
 alter table public.parking_boards enable row level security;
 revoke all on table public.parking_boards from public, anon, authenticated;
 
--- A KST day: which of its hard lots (1…10, in the order they are made) is the special one.
+-- A KST day: which 3 of its 30 lots (1…30, in the order they are made) are hidden stages.
 create table if not exists public.parking_days (
   day date primary key,
-  special_slot smallint not null check (special_slot between 1 and 10)
+  hell_slots smallint[] not null check (cardinality(hell_slots) = 3 and 1 <= all(hell_slots) and 30 >= all(hell_slots))
 );
 alter table public.parking_days enable row level security;
 revoke all on table public.parking_days from public, anon, authenticated;
@@ -69,11 +69,10 @@ create table if not exists public.parking_lots (
   board_id int not null references public.parking_boards(id),
   board text not null,
   min_moves smallint not null,
-  level text not null check (level in ('easy', 'normal', 'hard')),
-  special boolean not null default false,
-  points smallint not null check (points in (1, 2, 3, 6)),
+  level text not null check (level in ('hard', 'hell')),
+  points smallint not null check (points in (1, 3)),
   day date not null,               -- the KST day it was made
-  slot smallint not null check (slot between 1 and 10),
+  slot smallint not null check (slot between 1 and 30),
   claimer uuid,                    -- a new lot's taker, for 30 minutes from claimed_at, until it has an owner
   claimed_at timestamptz,
   holder uuid,
@@ -86,11 +85,11 @@ create table if not exists public.parking_lots (
   clears int not null default 0,
   takeovers int not null default 0,
   created_at timestamptz not null default now(),
-  unique (day, level, slot)
+  unique (day, slot)
 );
 create index if not exists parking_lots_holder on public.parking_lots (holder) where holder is not null;
 create index if not exists parking_lots_claimer on public.parking_lots (claimer) where claimer is not null;
-create index if not exists parking_lots_free on public.parking_lots (level, day) where holder is null and claimer is null;
+create index if not exists parking_lots_free on public.parking_lots (day) where holder is null and claimer is null;
 alter table public.parking_lots enable row level security;
 revoke all on table public.parking_lots from public, anon, authenticated;
 
@@ -116,11 +115,11 @@ alter table public.parking_runs enable row level security;
 revoke all on table public.parking_runs from public, anon, authenticated;
 
 -- What happened to lots: 'claim' (first owner), 'steal' (rival = the owner who lost it), 'lock', 'expire' (a claim ran
--- out), 'special' (a special lot owned: the record of special clears).
+-- out), 'hell' (a hidden stage owned: the record of hidden-stage clears).
 create table if not exists public.parking_events (
   id bigserial primary key,
   lot_id int not null references public.parking_lots(id),
-  kind text not null check (kind in ('claim', 'steal', 'lock', 'expire', 'special')),
+  kind text not null check (kind in ('claim', 'steal', 'lock', 'expire', 'hell')),
   user_id uuid,
   rival uuid,
   moves smallint,
@@ -128,7 +127,7 @@ create table if not exists public.parking_events (
 );
 create index if not exists parking_events_rival on public.parking_events (rival, at desc) where rival is not null;
 create index if not exists parking_events_user on public.parking_events (user_id, kind);
-create index if not exists parking_events_special on public.parking_events (at desc) where kind = 'special';
+create index if not exists parking_events_hell on public.parking_events (at desc) where kind = 'hell';
 alter table public.parking_events enable row level security;
 revoke all on table public.parking_events from public, anon, authenticated;
 
@@ -233,37 +232,40 @@ begin
   return n;
 end $$;
 
--- New lots left today, per level: 10 minus the day's lots that have an owner or a running claim.
+-- New lots left today: 30 minus the day's lots that have an owner or a running claim; hell = of those, hidden stages
+-- (3 minus the taken ones: how many are left is shown, which ones is not).
 create or replace function public.parking_left() returns jsonb
 language sql stable security definer set search_path = public as $$
-  select jsonb_object_agg(lv, 10 - (select count(*)::int from public.parking_lots l
-                                     where l.day = public.kst_today() and l.level = lv
-                                       and (l.holder is not null or (l.claimer is not null and l.claimed_at >= now() - interval '30 minutes'))))
-    from unnest(array['easy', 'normal', 'hard']) lv
+  with taken as (select l.level from public.parking_lots l
+                  where l.day = public.kst_today()
+                    and (l.holder is not null or (l.claimer is not null and l.claimed_at >= now() - interval '30 minutes')))
+  select jsonb_build_object('all', 30 - (select count(*)::int from taken), 'hell', 3 - (select count(*)::int from taken where level = 'hell'))
 $$;
 
 -- Points held, per member (shown in the hall): ranked by points, then by who reached them first.
 create or replace function public.parking_owner_rows()
-returns table(user_id uuid, points integer, lots integer, locks integer, specials integer, reached timestamptz, rnk integer)
+returns table(user_id uuid, points integer, lots integer, locks integer, hells integer, reached timestamptz, rnk integer)
 language sql stable security definer set search_path = public as $$
   with owned as (
     select l.holder as user_id, sum(l.points)::int as points, count(*)::int as lots,
-           (count(*) filter (where l.locked_at is not null))::int as locks, (count(*) filter (where l.special))::int as specials,
+           (count(*) filter (where l.locked_at is not null))::int as locks, (count(*) filter (where l.level = 'hell'))::int as hells,
            max(l.holder_at) as reached
       from public.parking_lots l where l.holder is not null group by l.holder
   )
-  select o.user_id, o.points, o.lots, o.locks, o.specials, o.reached, (rank() over (order by o.points desc, o.reached asc))::int
+  select o.user_id, o.points, o.lots, o.locks, o.hells, o.reached, (rank() over (order by o.points desc, o.reached asc))::int
     from owned o join public.profiles p on p.id = o.user_id where p.show_in_hall;
 $$;
 
--- What a member (uid, or null) may see of a lot. A special lot shows as a plain hard one until it has an owner, except
+-- What a member (uid, or null) may see of a lot. A hidden stage shows as a plain hard one until it has an owner, except
 -- to the one holding its claim.
 create or replace function public.parking_lot_view(l public.parking_lots, uid uuid) returns jsonb
 language sql stable security definer set search_path = public as $$
+  with v as (select l.level = 'hell' and (l.holder is not null or (uid is not null and l.claimer is not distinct from uid)) as shown)
   select jsonb_build_object(
-    'id', l.id, 'board', l.board, 'min', l.min_moves, 'level', l.level, 'day', l.day,
-    'special', l.special and (l.holder is not null or l.claimer is not distinct from uid and uid is not null),
-    'points', case when l.special and not (l.holder is not null or l.claimer is not distinct from uid and uid is not null) then 3 else l.points end,
+    'id', l.id, 'board', l.board, 'min', l.min_moves, 'day', l.day,
+    'level', case when v.shown then 'hell' else 'hard' end,
+    'hell', v.shown,
+    'points', case when v.shown then 3 else 1 end,
     'holder', case when l.holder is not null then public.parking_nick(l.holder) end,
     'stone', case when l.holder is not null then public.effective_stone(l.holder) end,
     'holderMoves', l.holder_moves, 'holderMs', l.holder_ms, 'holderAt', l.holder_at,
@@ -276,10 +278,11 @@ language sql stable security definer set search_path = public as $$
     'replay', l.holder_run is not null and l.locked_at is not null,
     'myBest', (select min(r.moves)::int from public.parking_runs r
                 where uid is not null and r.user_id = uid and r.lot_id = l.id and r.result = 'clear' and r.flag is null))
+    from v
 $$;
 
 -- Takes a pool board of a level for a new lot: an unused one at random, else the least used one (an empty level never
--- stops the game; a special falls back to the hardest hard board).
+-- stops the game; hell falls back to the hardest hard board).
 create or replace function public.parking_deal(p_level text) returns public.parking_boards
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare b public.parking_boards;
@@ -288,7 +291,7 @@ begin
   if b.id is null then
     select * into b from public.parking_boards where level = p_level order by uses, used_at, random() limit 1;
   end if;
-  if b.id is null and p_level = 'special' then
+  if b.id is null and p_level = 'hell' then
     select * into b from public.parking_boards where level = 'hard' order by min_moves desc, uses, random() limit 1;
   end if;
   if b.id is null then raise exception 'pool_empty'; end if;
@@ -318,14 +321,14 @@ end $$;
 
 -- ------------------------------------------------------------------ 3. RPCs
 
--- 새로운 맵: a new lot of a level, held for the caller for 30 minutes. Deals a freed lot of today first, else makes one
--- while the day has fewer than 10 of that level. { ok: false, why: 'sold_out' | 'claim_open' } otherwise.
-create or replace function public.parking_new(p_level text) returns jsonb
+-- 새로운 맵: a new lot, held for the caller for 30 minutes. Deals a freed lot of today first, else makes one while the
+-- day has fewer than 30 (3 of them hidden stages, at slots drawn when the day's first lot is made).
+-- { ok: false, why: 'sold_out' | 'claim_open' } otherwise.
+create or replace function public.parking_new() returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare uid uuid := public.parking_member(); d date := public.kst_today(); l public.parking_lots; b public.parking_boards;
-        sp smallint; n int; want text;
+        hs smallint[]; n int; want text;
 begin
-  if p_level is null or p_level not in ('easy', 'normal', 'hard') then raise exception 'level'; end if;
   if not public.rate_ok(public.rate_ip_key('parking'), 240, interval '1 hour') then raise exception 'rate'; end if;
   perform public.parking_release();
   select * into l from public.parking_lots
@@ -333,19 +336,20 @@ begin
   if found then
     return jsonb_build_object('ok', false, 'why', 'claim_open', 'lot', public.parking_lot_view(l, uid), 'left', public.parking_left());
   end if;
-  perform pg_advisory_xact_lock(hashtext('parking:' || d || ':' || p_level));
+  perform pg_advisory_xact_lock(hashtext('parking:' || d));
   select * into l from public.parking_lots
-   where holder is null and claimer is null and day = d and level = p_level order by slot limit 1 for update skip locked;
+   where holder is null and claimer is null and day = d order by slot limit 1 for update skip locked;
   if not found then
-    select count(*)::int into n from public.parking_lots where day = d and level = p_level;
-    if n >= 10 then return jsonb_build_object('ok', false, 'why', 'sold_out', 'left', public.parking_left()); end if;
-    insert into public.parking_days (day, special_slot) values (d, 1 + floor(random() * 10)::int) on conflict (day) do nothing;
-    select special_slot into sp from public.parking_days where day = d;
-    want := case when p_level = 'hard' and n + 1 = sp then 'special' else p_level end;
+    select count(*)::int into n from public.parking_lots where day = d;
+    if n >= 30 then return jsonb_build_object('ok', false, 'why', 'sold_out', 'left', public.parking_left()); end if;
+    insert into public.parking_days (day, hell_slots)
+    values (d, (select array_agg(x::smallint) from (select x from generate_series(1, 30) x order by random() limit 3) t))
+    on conflict (day) do nothing;
+    select hell_slots into hs from public.parking_days where day = d;
+    want := case when (n + 1)::smallint = any(hs) then 'hell' else 'hard' end;
     b := public.parking_deal(want);
-    insert into public.parking_lots (board_id, board, min_moves, level, special, points, day, slot)
-    values (b.id, b.board, b.min_moves, p_level, want = 'special',
-            case want when 'easy' then 1 when 'normal' then 2 when 'hard' then 3 else 6 end, d, n + 1)
+    insert into public.parking_lots (board_id, board, min_moves, level, points, day, slot)
+    values (b.id, b.board, b.min_moves, want, case want when 'hell' then 3 else 1 end, d, n + 1)
     returning * into l;
   end if;
   update public.parking_lots set claimer = uid, claimed_at = clock_timestamp() where id = l.id returning * into l;
@@ -459,9 +463,9 @@ begin
       if locked then insert into public.parking_events (lot_id, kind, user_id, moves) values (l.id, 'lock', uid, v_moves); end if;
       begin
         if r.kind = 'claim' or stolen then
-          if l.special then
-            insert into public.parking_events (lot_id, kind, user_id, rival, moves) values (l.id, 'special', uid, rival, v_moves);
-            if public.grant_badge(uid, 'pk-sp') then badges := badges || 'pk-sp'::text; end if;
+          if l.level = 'hell' then
+            insert into public.parking_events (lot_id, kind, user_id, rival, moves) values (l.id, 'hell', uid, rival, v_moves);
+            if public.grant_badge(uid, 'pk-hell') then badges := badges || 'pk-hell'::text; end if;
           end if;
           select count(distinct e.lot_id)::int into wins from public.parking_events e where e.user_id = uid and e.kind in ('claim', 'steal');
           foreach ic in array array['pk-1', 'pk-10', 'pk-50', 'pk-100'] loop
@@ -478,7 +482,7 @@ begin
   select count(*)::int into total from public.parking_owner_rows();
   v_out := jsonb_build_object('ok', true, 'kind', r.kind, 'moves', v_moves, 'min', l.min_moves, 'ms', v_took, 'won', won,
     'stolen', stolen, 'rival', case when rival is not null then public.parking_nick(rival) end, 'locked', locked,
-    'atMin', v_moves <= l.min_moves, 'flag', v_flag, 'expired', expired, 'special', l.special and won and (r.kind = 'claim' or stolen),
+    'atMin', v_moves <= l.min_moves, 'flag', v_flag, 'expired', expired, 'hell', l.level = 'hell' and won and (r.kind = 'claim' or stolen),
     'points', l.points, 'badges', to_jsonb(badges), 'rank', place, 'prevRank', before_rank, 'myPoints', coalesce(v_points, 0),
     'lots', coalesce(v_lots, 0), 'total', total, 'lot', public.parking_lot_view(l, uid));
   update public.parking_runs set finished_at = clock_timestamp(), result = 'clear', moves = v_moves, ms = v_took, steps = p_steps,
@@ -486,15 +490,15 @@ begin
    where id = r.id;
   insert into public.game_results (id, user_id, game, mode, result, detail)
   values (r.id, uid, 'parking', 'solo', 'win',
-          jsonb_build_object('mode', 'lot', 'kind', r.kind, 'lot', l.id, 'level', l.level, 'special', l.special, 'moves', v_moves,
+          jsonb_build_object('mode', 'lot', 'kind', r.kind, 'lot', l.id, 'level', l.level, 'moves', v_moves,
                              'min', l.min_moves, 'ms', v_took, 'took', won, 'stolen', stolen, 'locked', locked, 'flag', v_flag))
   on conflict (id) do nothing;
   return v_out;
 end $$;
 
 -- The lot list. p_filter: 'all' (owned lots and free ones), 'free' (no owner), 'mine', 'steal' (someone else's, not
--- locked), 'special' (owned special lots). A special lot nobody has owned yet is never listed: it comes back through
--- 새로운 맵 (어려움).
+-- locked), 'hell' (owned hidden stages). A hidden stage nobody has owned yet is never listed: it comes back through
+-- 새로운 맵. p_level ('hard' | 'hell') narrows by what everyone sees.
 create or replace function public.parking_lots_list(p_filter text default 'all', p_level text default null,
                                                     p_limit integer default 60, p_offset integer default 0)
 returns jsonb language sql stable security definer set search_path = public as $$
@@ -503,13 +507,13 @@ returns jsonb language sql stable security definer set search_path = public as $
     select l as lot, l.id, case when p_filter = 'steal' then l.points else 0 end as k1,
            case when p_filter = 'steal' then l.holder_moves - l.min_moves else 0 end as k2
       from public.parking_lots l, me
-     where (p_level is null or l.level = p_level)
+     where (p_level is null or (case when l.level = 'hell' and l.holder is not null then 'hell' else 'hard' end) = p_level)
        and case coalesce(p_filter, 'all')
-             when 'free' then l.holder is null and not l.special
+             when 'free' then l.holder is null and l.level <> 'hell'
              when 'mine' then l.holder = me.uid or (l.holder is null and l.claimer = me.uid and l.claimed_at >= now() - interval '30 minutes')
              when 'steal' then l.holder is not null and l.holder is distinct from me.uid and l.locked_at is null
-             when 'special' then l.special and l.holder is not null
-             else l.holder is not null or not l.special end
+             when 'hell' then l.level = 'hell' and l.holder is not null
+             else l.holder is not null or l.level <> 'hell' end
   ),
   page as (
     select * from pick order by k1 desc, k2 desc, id desc
@@ -519,7 +523,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'lots', coalesce((select jsonb_agg(public.parking_lot_view(p.lot, (select uid from me)) order by p.k1 desc, p.k2 desc, p.id desc) from page p), '[]'::jsonb))
 $$;
 
--- The lobby: new lots left today, the caller's claim, standing, lost lots (last 14 days), today's special, list counts
+-- The lobby: new lots left today, the caller's claim, standing, lost lots (last 14 days), today's hidden stages, list counts
 -- and one lot worth stealing. Releases the claims that ran out.
 create or replace function public.parking_lobby() returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
@@ -531,22 +535,20 @@ begin
     'now', clock_timestamp(),
     'claim', (select public.parking_lot_view(l, uid) from public.parking_lots l
                where uid is not null and l.claimer = uid and l.holder is null and l.claimed_at >= now() - interval '30 minutes' limit 1),
-    'me', (select jsonb_build_object('rank', x.rnk, 'points', x.points, 'lots', x.lots, 'locks', x.locks, 'specials', x.specials)
+    'me', (select jsonb_build_object('rank', x.rnk, 'points', x.points, 'lots', x.lots, 'locks', x.locks, 'hells', x.hells)
              from public.parking_owner_rows() x where uid is not null and x.user_id = uid),
     'players', (select count(*)::int from public.parking_owner_rows()),
     'counts', (select jsonb_build_object(
-                 'all', count(*) filter (where l.holder is not null or not l.special),
-                 'free', count(*) filter (where l.holder is null and not l.special),
+                 'all', count(*) filter (where l.holder is not null or l.level <> 'hell'),
+                 'free', count(*) filter (where l.holder is null and l.level <> 'hell'),
                  'mine', count(*) filter (where uid is not null and l.holder = uid),
                  'steal', count(*) filter (where l.holder is not null and l.holder is distinct from uid and l.locked_at is null),
-                 'special', count(*) filter (where l.special and l.holder is not null))
+                 'hell', count(*) filter (where l.level = 'hell' and l.holder is not null))
                  from public.parking_lots l),
-    'special', (select jsonb_build_object('made', true, 'owned', l.holder is not null,
-                                          'holder', case when l.holder is not null then public.parking_nick(l.holder) end,
-                                          'lot', case when l.holder is not null then l.id end)
-                  from public.parking_lots l where l.day = public.kst_today() and l.special limit 1),
+    'hells', (select coalesce(jsonb_agg(jsonb_build_object('lot', l.id, 'holder', public.parking_nick(l.holder)) order by l.holder_at), '[]'::jsonb)
+                from public.parking_lots l where l.day = public.kst_today() and l.level = 'hell' and l.holder is not null),
     'lost', (select coalesce(jsonb_agg(jsonb_build_object('lot', e.lot_id, 'at', e.at, 'moves', e.moves, 'taker', public.parking_nick(e.user_id),
-                                                          'points', l.points, 'level', l.level, 'special', l.special) order by e.at desc), '[]'::jsonb)
+                                                          'points', l.points, 'level', l.level) order by e.at desc), '[]'::jsonb)
                from (select * from public.parking_events e where uid is not null and e.rival = uid and e.kind = 'steal'
                        and e.at > now() - interval '14 days' order by e.at desc limit 20) e
                join public.parking_lots l on l.id = e.lot_id),
@@ -564,9 +566,9 @@ language sql stable security definer set search_path = public as $$
     'events', (select coalesce(jsonb_agg(jsonb_build_object('kind', e.kind, 'at', e.at, 'moves', e.moves,
                                                             'who', case when e.user_id is not null then public.parking_nick(e.user_id) end,
                                                             'rival', case when e.rival is not null then public.parking_nick(e.rival) end) order by e.at desc), '[]'::jsonb)
-                 from (select * from public.parking_events e where e.lot_id = l.id and e.kind in ('claim', 'steal', 'lock', 'special')
+                 from (select * from public.parking_events e where e.lot_id = l.id and e.kind in ('claim', 'steal', 'lock', 'hell')
                         order by e.at desc limit 30) e))
-    from public.parking_lots l where l.id = p_lot and (l.holder is not null or not l.special)
+    from public.parking_lots l where l.id = p_lot and (l.holder is not null or l.level <> 'hell' or l.claimer = auth.uid())
 $$;
 
 -- The owner's move log for a lot, once it is locked (or the caller owns it); p_mine = the caller's own best clear.
@@ -591,40 +593,39 @@ end $$;
 
 -- The ranking by points held.
 create or replace function public.parking_ranking(p_limit integer default 20)
-returns table(rank integer, nickname text, stone text, points integer, lots integer, locks integer, specials integer, is_me boolean, prev_rank integer)
+returns table(rank integer, nickname text, stone text, points integer, lots integer, locks integer, hells integer, is_me boolean, prev_rank integer)
 language sql stable security definer set search_path = public as $$
-  select x.rnk, public.parking_nick(x.user_id), public.effective_stone(x.user_id), x.points, x.lots, x.locks, x.specials,
+  select x.rnk, public.parking_nick(x.user_id), public.effective_stone(x.user_id), x.points, x.lots, x.locks, x.hells,
          x.user_id = auth.uid(), public.rank_prev('chal:parking', x.user_id, x.rnk)
     from public.parking_owner_rows() x
    order by x.rnk, public.parking_nick(x.user_id) limit least(greatest(p_limit, 1), 50);
 $$;
 
 create or replace function public.parking_me()
-returns table(rank integer, points integer, lots integer, locks integer, specials integer, total integer)
+returns table(rank integer, points integer, lots integer, locks integer, hells integer, total integer)
 language sql stable security definer set search_path = public as $$
-  select x.rnk, x.points, x.lots, x.locks, x.specials, (select count(*)::int from public.parking_owner_rows())
+  select x.rnk, x.points, x.lots, x.locks, x.hells, (select count(*)::int from public.parking_owner_rows())
     from public.parking_owner_rows() x where x.user_id = auth.uid();
 $$;
 
--- Special lots owned, newest first: who, when, in how many moves (the records view).
-create or replace function public.parking_specials(p_limit integer default 30)
+-- Hidden stages owned, newest first: who, when, in how many moves (the records view).
+create or replace function public.parking_hells(p_limit integer default 30)
 returns table(lot integer, nickname text, stone text, moves integer, at timestamptz, stolen boolean)
 language sql stable security definer set search_path = public as $$
   select e.lot_id, public.parking_nick(e.user_id), public.effective_stone(e.user_id), e.moves::int, e.at, e.rival is not null
-    from public.parking_events e where e.kind = 'special' and e.user_id is not null
+    from public.parking_events e where e.kind = 'hell' and e.user_id is not null
    order by e.at desc limit least(greatest(p_limit, 1), 100);
 $$;
 
--- For the operator (psql only): what the pool has left. days_left at today's pace: easy / normal 10 a day, hard 9,
--- special 1.
+-- For the operator (psql only): what the pool has left. days_left at today's pace: hard 27 a day, hell 3.
 create or replace function public.parking_pool_status()
 returns table(level text, unused integer, used integer, min_moves text, days_left integer)
 language sql stable security definer set search_path = public as $$
   select b.level, (count(*) filter (where b.used_at is null))::int, (count(*) filter (where b.used_at is not null))::int,
          min(b.min_moves) || '–' || max(b.min_moves),
-         ((count(*) filter (where b.used_at is null)) / case b.level when 'hard' then 9 when 'special' then 1 else 10 end)::int
+         ((count(*) filter (where b.used_at is null)) / case b.level when 'hard' then 27 else 3 end)::int
     from public.parking_boards b group by b.level
-   order by array_position(array['easy', 'normal', 'hard', 'special'], b.level);
+   order by array_position(array['hard', 'hell'], b.level);
 $$;
 
 -- Access: helpers for nobody, RPCs as below.
@@ -632,17 +633,17 @@ revoke all on function public.parking_replay(text, jsonb, integer), public.parki
   public.parking_release(), public.parking_left(), public.parking_owner_rows(), public.parking_lot_view(public.parking_lots, uuid),
   public.parking_deal(text), public.parking_begin(public.parking_lots, uuid, text), public.parking_member(), public.parking_pool_status()
   from public, anon, authenticated;
-revoke all on function public.parking_new(text), public.parking_claim(integer), public.parking_start(integer), public.parking_drop(),
+revoke all on function public.parking_new(), public.parking_claim(integer), public.parking_start(integer), public.parking_drop(),
   public.parking_finish(uuid, jsonb), public.parking_lots_list(text, text, integer, integer), public.parking_lobby(), public.parking_lot(integer),
-  public.parking_steps(integer, boolean), public.parking_ranking(integer), public.parking_me(), public.parking_specials(integer) from public, anon;
+  public.parking_steps(integer, boolean), public.parking_ranking(integer), public.parking_me(), public.parking_hells(integer) from public, anon;
 grant execute on function public.parking_lots_list(text, text, integer, integer), public.parking_lobby(), public.parking_lot(integer),
-  public.parking_steps(integer, boolean), public.parking_ranking(integer), public.parking_specials(integer) to anon, authenticated;
-grant execute on function public.parking_new(text), public.parking_claim(integer), public.parking_start(integer), public.parking_drop(),
+  public.parking_steps(integer, boolean), public.parking_ranking(integer), public.parking_hells(integer) to anon, authenticated;
+grant execute on function public.parking_new(), public.parking_claim(integer), public.parking_start(integer), public.parking_drop(),
   public.parking_finish(uuid, jsonb), public.parking_me() to authenticated;
 
 -- ------------------------------------------------------------------ 4. shared lists
 do $$
-declare t text; c text; def text; rec record; ids constant text := 'pk-(1|10|50|100|lock|sp)';
+declare t text; c text; def text; rec record; ids constant text := 'pk-(1|10|50|100|lock|hell)';
 begin
   foreach t in array array['game_results', 'game_plays_daily'] loop
     c := t || '_game_check';
@@ -668,7 +669,7 @@ begin
   if position('pk-' in def) = 0 then
     if position('    else null end;' in def) = 0 then raise exception 'parking: unexpected badge_rank: %', def; end if;
     def := replace(def, '    else null end;',
-      '    when p_icon = ''pk-sp'' then 96' || chr(10) ||
+      '    when p_icon = ''pk-hell'' then 96' || chr(10) ||
       '    when p_icon = ''pk-100'' then 90' || chr(10) ||
       '    when p_icon = ''pk-50'' then 76' || chr(10) ||
       '    when p_icon = ''pk-lock'' then 72' || chr(10) ||
@@ -719,12 +720,12 @@ begin
   end loop;
   foreach c in array array['profile_icons_icon_check', 'stone_choices_stone_check'] loop
     if not 'c-parking' ~ substring(pg_get_constraintdef((select oid from pg_constraint where conname = c)) from '''(\^.*\$)''')
-       or not 'pk-sp' ~ substring(pg_get_constraintdef((select oid from pg_constraint where conname = c)) from '''(\^.*\$)''')
+       or not 'pk-hell' ~ substring(pg_get_constraintdef((select oid from pg_constraint where conname = c)) from '''(\^.*\$)''')
        or 'pk-2' ~ substring(pg_get_constraintdef((select oid from pg_constraint where conname = c)) from '''(\^.*\$)''') then
       raise exception 'parking: % does not take the parking icons', c;
     end if;
   end loop;
-  if public.badge_rank('pk-sp') <> 96 or public.badge_rank('pk-1') <> 50 or public.badge_rank('pk-2') is not null then raise exception 'parking: badge_rank'; end if;
+  if public.badge_rank('pk-hell') <> 96 or public.badge_rank('pk-1') <> 50 or public.badge_rank('pk-2') is not null then raise exception 'parking: badge_rank'; end if;
   -- B (2 tall, column 4, rows 1–2) blocks the hypercar; B down 2 frees row 2, then the car drives 4 to the exit.
   --   . . . . . .
   --   . . . . B .

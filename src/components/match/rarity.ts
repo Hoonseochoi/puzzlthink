@@ -31,7 +31,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
       : ref.tier === 'clear' || ref.tier === 'c' ? null : 'rare';
     case 'gsb': return ref.tier === 'trio' ? 'epic' : ref.tier === 'kill' || ref.tier === 'open' ? 'rare' : null;
     case 'choice': return ref.tier === 'five' ? 'epic' : ref.tier === 'open' ? 'rare' : null;
-    case 'parking': return ref.tier === 'sp' || ref.tier === '100' ? 'epic' : ref.tier === '1' ? null : 'rare';
+    case 'parking': return ref.tier === 'hell' || ref.tier === '100' ? 'epic' : ref.tier === '1' ? null : 'rare';
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     case 'tower': return ref.tier === 5 ? 'epic' : ref.tier === 3 ? 'rare' : null;
     default: return null;

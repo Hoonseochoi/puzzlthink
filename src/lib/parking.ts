@@ -171,17 +171,19 @@ export function hint(board: string): Move | null {
 
 // ─── generator ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** The levels a player picks (쉬움 · 중간 · 어려움). */
+/** Solo mode's levels (쉬움 · 중간 · 어려움: practice boards, never in the pool). */
 export type Level = 'easy' | 'normal' | 'hard';
 export const LEVELS: readonly Level[] = ['easy', 'normal', 'hard'];
-/** Pool levels: one of each day's 10 hard lots is dealt from the special pool, harder than hard. */
-export type PoolLevel = Level | 'special';
-export const POOL_LEVELS: readonly PoolLevel[] = ['easy', 'normal', 'hard', 'special'];
+/** A lot's level in the challenge: 어려움, or 「히든 스테이지 : 헬모드」 (3 of each day's 30 lots, from the hell pool). */
+export type LotLevel = 'hard' | 'hell';
+/** Every level by fewest moves (the pool holds hard and hell; easy and normal are solo-mode practice only). */
+export type PoolLevel = Level | 'hell';
+export const POOL_LEVELS: readonly PoolLevel[] = ['easy', 'normal', 'hard', 'hell'];
 /** Fewest moves per level (inclusive). */
-export const LEVEL_MOVES: Record<PoolLevel, [number, number]> = { easy: [5, 9], normal: [10, 16], hard: [17, 25], special: [26, 60] };
+export const LEVEL_MOVES: Record<PoolLevel, [number, number]> = { easy: [5, 9], normal: [10, 16], hard: [17, 25], hell: [26, 60] };
 /** Points a lot is worth while you hold it. */
-export const POINTS: Record<PoolLevel, number> = { easy: 1, normal: 2, hard: 3, special: 6 };
-export const levelOf = (min: number): PoolLevel => (POOL_LEVELS.find((l) => min <= LEVEL_MOVES[l][1]) ?? 'special');
+export const POINTS: Record<LotLevel, number> = { hard: 1, hell: 3 };
+export const levelOf = (min: number): PoolLevel => (POOL_LEVELS.find((l) => min <= LEVEL_MOVES[l][1]) ?? 'hell');
 
 /** A seeded random source (mulberry32), so a seed builds the same board everywhere. */
 export function rng(seed: number) {

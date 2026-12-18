@@ -14,8 +14,8 @@ const LW = LOT_W, LH = LOT_H;
  * A still lot (no dragging), in the same look as the game. `children` are drawn over it in lot units: 100 per bay,
  * (0, 0) at the top-left bay. `moved` shifts vehicles by bays (for pictures of a move in progress).
  */
-export function LotPicture({ board, children, moved, className = 'block h-auto w-full', gateUp = false, special = false }: {
-  board: string; children?: ReactNode; moved?: Record<string, number>; className?: string; gateUp?: boolean; special?: boolean;
+export function LotPicture({ board, children, moved, className = 'block h-auto w-full', gateUp = false, hell = false }: {
+  board: string; children?: ReactNode; moved?: Record<string, number>; className?: string; gateUp?: boolean; hell?: boolean;
 }) {
   const vs = parse(board) ?? [];
   return (
@@ -27,7 +27,7 @@ export function LotPicture({ board, children, moved, className = 'block h-auto w
         {vs.map((v) => {
           const s = moved?.[v.id] ?? 0;
           const x = (v.horiz ? v.pos + s : v.lane) * 100, y = (v.horiz ? v.lane : v.pos + s) * 100;
-          return <g key={v.id} transform={`translate(${x} ${y})`}><VehicleGroup v={v} special={special && v.id === 'a'} still /></g>;
+          return <g key={v.id} transform={`translate(${x} ${y})`}><VehicleGroup v={v} hell={hell && v.id === 'a'} still /></g>;
         })}
         {children}
       </g>
@@ -103,15 +103,15 @@ function Badge({ x, y, text, fill = NEON.yellow as string, ink = '#1d1606' }: { 
 const STEPS = {
   ko: [
     ['하이퍼카를 출구로', '빼곡한 주차장에서 빛나는 하이퍼카를 오른쪽 빛의 게이트로 빼내면 클리어예요. 앞을 막은 차들을 밀어 길을 열어요.'],
-    ['차는 자기 방향으로만', '가로로 선 차는 좌우로, 세로로 선 차는 위아래로만 움직여요. 1칸 호버 포드는 레일 화살표 방향으로만 가요. 기둥은 움직이지 않아요.'],
+    ['차는 자기 방향으로만', '가로로 선 차는 좌우로, 세로로 선 차는 위아래로만 움직여요. 1칸 호버 포드는 위아래에 그려진 짧은 레일 방향으로만 가요(잡으면 화살표가 떠요). 기둥은 움직이지 않아요.'],
     ['한 번 끌기 = 1수', '차를 끌어서 놓으면 몇 칸을 가든 1수예요. 되돌리기와 처음부터는 몇 번이든 쓸 수 있어요.'],
-    ['적게 움직여 뺏어요', '주차장마다 주인이 있어요. 주인보다 적은 수로 풀면 그 주차장과 점수(쉬움 1 · 중간 2 · 어려움 3)를 뺏고, 최소 수로 풀면 「최소수」로 잠가요.'],
+    ['적게 움직여 뺏어요', '주차장마다 주인이 있어요. 주인보다 적은 수로 풀면 그 주차장과 점수(어려움 1 · 히든 스테이지 : 헬모드 3)를 뺏고, 최소 수로 풀면 「최소수」로 잠가요.'],
   ],
   en: [
     ['Get the hypercar out', 'Clear the packed lot by driving the glowing hypercar out through the light gate on the right. Slide the cars in its way to open a path.'],
-    ['Cars keep to their lane', 'A car facing across moves left and right; one facing up and down moves up and down. A 1-bay hover pod glides only the way its rail arrows point. Pillars never move.'],
+    ['Cars keep to their lane', 'A car facing across moves left and right; one facing up and down moves up and down. A 1-bay hover pod glides only along its short rails (grab it and arrows show the way). Pillars never move.'],
     ['One drag = one move', 'Drag a car and let go: that is one move, however far it went. Undo and restart as often as you like.'],
-    ['Fewer moves take the lot', 'Every lot has an owner. Solve it in fewer moves than the owner to take the lot and its points (easy 1 · normal 2 · hard 3); solve it in the fewest possible and it locks for good.'],
+    ['Fewer moves take the lot', 'Every lot has an owner. Solve it in fewer moves than the owner to take the lot and its points (hard 1 · Hidden Stage: Hell Mode 3); solve it in the fewest possible and it locks for good.'],
   ],
 } as const;
 

@@ -1,36 +1,37 @@
 // 주차장 뺏기: calls to the server (parking_* in supabase/migrations/20271228100000_parking.sql) and the practice
 // progress kept in this browser. The server replays every run itself; the page only sends the move log.
-import type { Level, Step } from './parking';
+import type { Level, LotLevel, Step } from './parking';
 import { getSupabase } from './supabase';
 
-/** A lot as the server shows it (parking_lot_view). A special lot shows as plain hard until it has an owner. */
+/** A lot as the server shows it (parking_lot_view). A hidden stage (hell) shows as plain hard until it has an owner. */
 export type ParkLot = {
-  id: number; board: string; min: number; level: Level; day: string; special: boolean; points: number;
+  id: number; board: string; min: number; level: LotLevel; day: string; hell: boolean; points: number;
   holder: string | null; stone: string | null; holderMoves: number | null; holderMs: number | null; holderAt: string | null;
   locked: boolean; lockedAt: string | null; attempts: number; clears: number; takeovers: number;
   mine: boolean; claimed: boolean; myClaim: boolean; expiresAt: string | null; replay: boolean; myBest: number | null;
 };
-export type ParkLeft = Record<Level, number>;
+/** New lots left today (of 30), and how many of those are hidden stages (of 3). */
+export type ParkLeft = { all: number; hell: number };
 export type ParkRun = { ok: true; run: string; kind: 'claim' | 'steal' | 'play'; lot: ParkLot; left: ParkLeft; now: string };
 export type ParkNew = ParkRun | { ok: false; why: 'sold_out' | 'claim_open'; lot?: ParkLot; left: ParkLeft };
 export type ParkOutcome = {
   ok: true; kind: 'claim' | 'steal' | 'play'; moves: number; min: number; ms: number; won: boolean; stolen: boolean; rival: string | null;
-  locked: boolean; atMin: boolean; flag: 'fast' | 'rate' | null; expired: boolean; special: boolean; points: number; badges: string[];
+  locked: boolean; atMin: boolean; flag: 'fast' | 'rate' | null; expired: boolean; hell: boolean; points: number; badges: string[];
   rank: number | null; prevRank: number | null; myPoints: number; lots: number; total: number; lot: ParkLot;
 } | { ok: false; why: string };
-export type ParkLost = { lot: number; at: string; moves: number; taker: string; points: number; level: Level; special: boolean };
+export type ParkLost = { lot: number; at: string; moves: number; taker: string; points: number; level: LotLevel };
 export type ParkLobby = {
   left: ParkLeft; now: string; claim: ParkLot | null;
-  me: { rank: number; points: number; lots: number; locks: number; specials: number } | null; players: number;
-  counts: Record<ParkFilter, number>; special: { made: true; owned: boolean; holder: string | null; lot: number | null } | null;
+  me: { rank: number; points: number; lots: number; locks: number; hells: number } | null; players: number;
+  counts: Record<ParkFilter, number>; hells: { lot: number; holder: string }[];
   lost: ParkLost[]; pick: ParkLot | null;
 };
-export type ParkFilter = 'all' | 'free' | 'mine' | 'steal' | 'special';
-export type ParkEvent = { kind: 'claim' | 'steal' | 'lock' | 'special'; at: string; moves: number | null; who: string | null; rival: string | null };
+export type ParkFilter = 'all' | 'free' | 'mine' | 'steal' | 'hell';
+export type ParkEvent = { kind: 'claim' | 'steal' | 'lock' | 'hell'; at: string; moves: number | null; who: string | null; rival: string | null };
 export type ParkSteps = { board: string; steps: Step[]; moves: number; nickname: string };
-export type ParkRankRow = { rank: number; nickname: string; stone: string | null; points: number; lots: number; locks: number; specials: number; is_me: boolean; prev_rank: number | null };
-export type ParkSpecialRow = { lot: number; nickname: string; stone: string | null; moves: number; at: string; stolen: boolean };
-export type ParkMe = { rank: number; points: number; lots: number; locks: number; specials: number; total: number };
+export type ParkRankRow = { rank: number; nickname: string; stone: string | null; points: number; lots: number; locks: number; hells: number; is_me: boolean; prev_rank: number | null };
+export type ParkHellRow = { lot: number; nickname: string; stone: string | null; moves: number; at: string; stolen: boolean };
+export type ParkMe = { rank: number; points: number; lots: number; locks: number; hells: number; total: number };
 
 type Rpc<T> = { data: T | null; error: string | null };
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<Rpc<T>> {
@@ -43,11 +44,11 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 }
 
 export const parkLobby = () => rpc<ParkLobby>('parking_lobby');
-export const parkList = (filter: ParkFilter, level: Level | null = null, limit = 60, offset = 0) =>
+export const parkList = (filter: ParkFilter, level: LotLevel | null = null, limit = 60, offset = 0) =>
   rpc<{ total: number; lots: ParkLot[] }>('parking_lots_list', { p_filter: filter, p_level: level, p_limit: limit, p_offset: offset });
 export const parkLot = (id: number) => rpc<{ lot: ParkLot; events: ParkEvent[] } | null>('parking_lot', { p_lot: id });
-/** 새로운 맵: a new lot of a level, held for you for 30 minutes. */
-export const parkNew = (level: Level) => rpc<ParkNew>('parking_new', { p_level: level });
+/** 새로운 맵: one of today's new lots (maybe a hidden stage), held for you for 30 minutes. */
+export const parkNew = () => rpc<ParkNew>('parking_new');
 /** Claims a free lot from the list (30 minutes). */
 export const parkClaim = (id: number) => rpc<ParkNew>('parking_claim', { p_lot: id });
 /** A run on a lot someone owns (or a retry of your claim). */
@@ -56,14 +57,14 @@ export const parkDrop = () => rpc<{ ok: boolean; left: ParkLeft }>('parking_drop
 export const parkFinish = (run: string, steps: Step[]) => rpc<ParkOutcome>('parking_finish', { p_run: run, p_steps: steps });
 export const parkSteps = (id: number, mine = false) => rpc<ParkSteps>('parking_steps', { p_lot: id, p_mine: mine });
 export const parkRanking = (limit = 20) => rpc<ParkRankRow[]>('parking_ranking', { p_limit: limit });
-export const parkSpecials = (limit = 30) => rpc<ParkSpecialRow[]>('parking_specials', { p_limit: limit });
+export const parkHells = (limit = 30) => rpc<ParkHellRow[]>('parking_hells', { p_limit: limit });
 export async function parkMe(): Promise<ParkMe | null> {
   const r = await rpc<ParkMe[]>('parking_me');
   return r.data?.[0] ?? null;
 }
 export const countParkPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'parking', p_mode: 'solo' }).then(() => {}, () => {}); };
 
-// ─── practice (this browser only) ───────────────────────────────────────────────────────────────────────────────
+// ─── 솔로 모드 practice boards (this browser only) ───────────────────────────────────────────────────────────────────────────────
 
 export type PracticeBoard = { board: string; min: number };
 export type PracticeSet = Record<Level, PracticeBoard[]>;

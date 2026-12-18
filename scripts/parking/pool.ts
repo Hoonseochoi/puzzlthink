@@ -1,11 +1,12 @@
 // 주차장 뺏기 boards.
 //   Lot pool (새로운 맵, secret until dealt): boards as JSON lines, written to a file OUTSIDE this repository (seeds come
 //   from crypto and are not written anywhere). Each random lot gives one board, to the level that is furthest from its
-//   count (special first), so the scarce hard and special boards come as fast as the lots allow. Run several at once
-//   for speed, then merge:
-//     node scripts/parking/pool.ts gen <out.jsonl> [easy=1500] [normal=1500] [hard=1350] [special=150]
-//     node scripts/parking/pool.ts sql <out.sql> <in.jsonl>…      (INSERTs for public.parking_boards, duplicates dropped)
-//   What is left on the server: scripts/parking/status.sh. One day uses 10 easy, 10 normal, 9 hard and 1 special.
+//   count (hell first), so the scarce hell boards come as fast as the lots allow. Run several at once for speed, then
+//   merge:
+//     node scripts/parking/pool.ts gen <out.jsonl> [hard=1000] [hell=110]
+//     node scripts/parking/pool.ts sql <out.sql> <in.jsonl>…      (INSERTs for public.parking_boards, duplicates dropped;
+//                                                                 only hard and hell rows: the challenge has no others)
+//   What is left on the server: scripts/parking/status.sh. One day uses 27 hard and 3 hell (「히든 스테이지 : 헬모드」).
 //   Practice boards (shipped with the page, src/lib/parkingPractice.json; not secret):
 //     node scripts/parking/pool.ts practice [easy=60] [normal=60] [hard=60]
 //   Distribution of fewest moves over random lots (the deepest board of each, for the report):
@@ -38,9 +39,9 @@ function practiceBoards(): Set<string> {
 
 if (cmd === 'gen') {
   const out = rest[0];
-  if (!outside(out)) { console.error('usage: node scripts/parking/pool.ts gen <file outside the repository> [easy=…] [normal=…] [hard=…] [special=…]'); process.exit(1); }
-  const want = { easy: 1500, normal: 1500, hard: 1350, special: 150, ...kv(rest) } as Record<PoolLevel, number>;
-  const have: Record<PoolLevel, number> = { easy: 0, normal: 0, hard: 0, special: 0 };
+  if (!outside(out)) { console.error('usage: node scripts/parking/pool.ts gen <file outside the repository> [hard=…] [hell=…] [easy=0] [normal=0]'); process.exit(1); }
+  const want = { easy: 0, normal: 0, hard: 1000, hell: 110, ...kv(rest) } as Record<PoolLevel, number>;
+  const have: Record<PoolLevel, number> = { easy: 0, normal: 0, hard: 0, hell: 0 };
   const avoid = practiceBoards();
   const t0 = Date.now();
   let lots = 0;
@@ -49,7 +50,7 @@ if (cmd === 'gen') {
     const e = explore(rand);
     lots++;
     if (!e) continue;
-    for (const level of ['special', 'hard', 'normal', 'easy'] as PoolLevel[]) {
+    for (const level of ['hell', 'hard', 'normal', 'easy'] as PoolLevel[]) {
       if (have[level] >= want[level]) continue;
       const b = pickFrom(e, rand, LEVEL_MOVES[level][0], LEVEL_MOVES[level][1]);
       if (!b) continue;
@@ -71,6 +72,8 @@ if (cmd === 'gen') {
   for (const f of ins) for (const line of readFileSync(f, 'utf8').split('\n')) {
     if (!line.trim()) continue;
     const r = JSON.parse(line);
+    if (r.level === 'special') r.level = 'hell';            // files from before the rename
+    if (r.level !== 'hard' && r.level !== 'hell') continue;  // the challenge deals only these
     if (avoid.has(r.board) || rows.has(r.board)) continue;
     if (levelOf(r.min) !== r.level) throw new Error(`level of ${r.board}: ${r.min} is not ${r.level}`);
     rows.set(r.board, r);

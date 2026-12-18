@@ -47,7 +47,7 @@ function play(tones: Tone[]) {
 
 function buzz(p: number | number[]) { try { navigator.vibrate?.(p); } catch { /* optional */ } }
 
-export type Sfx = 'grab' | 'drop' | 'bump' | 'undo' | 'exit' | 'claim' | 'steal' | 'lock' | 'special' | 'lost' | 'badge' | 'tick' | 'expire';
+export type Sfx = 'grab' | 'drop' | 'bump' | 'undo' | 'exit' | 'claim' | 'steal' | 'lock' | 'hell' | 'lost' | 'badge' | 'tick' | 'expire';
 
 /** One moment's sound and buzz. */
 export function sfx(kind: Sfx) {
@@ -62,8 +62,11 @@ export function sfx(kind: Sfx) {
     case 'claim': play([523, 659, 784].map((f, i) => ({ f, d: 0.22, t: i * 0.09, type: 'triangle' as const, g: 0.06 }))); buzz([14, 40, 24]); break;
     case 'steal': play([392, 523, 659, 1047].map((f, i) => ({ f, d: 0.26, t: i * 0.08, type: 'square' as const, g: 0.035 }))); buzz([20, 50, 20, 50, 40]); break;
     case 'lock': play([{ f: 196, d: 0.9, type: 'sine', g: 0.09 }, { f: 392, d: 0.9, t: 0.02, g: 0.05 }, { f: 1175, d: 0.6, t: 0.12, g: 0.025 }]); buzz([40, 60, 80]); break;
-    case 'special':                        // a glittering rise
-      play([784, 988, 1175, 1568, 1976, 2349].map((f, i) => ({ f, d: 0.3, t: i * 0.07, type: 'sine' as const, g: 0.05 }))); buzz([20, 30, 20, 30, 60]); break;
+    case 'hell':                           // the hidden stage switching on: a siren sweep over a low drone, then a hit
+      play([{ f: 55, to: 82, d: 1.4, type: 'sawtooth', g: 0.05 }, { f: 110, d: 1.4, type: 'sine', g: 0.05 },
+            { f: 440, to: 880, d: 0.45, t: 0.05, type: 'square', g: 0.022 }, { f: 880, to: 440, d: 0.45, t: 0.5, type: 'square', g: 0.022 },
+            { f: 196, to: 98, d: 0.6, t: 1.0, type: 'square', g: 0.04 }, { f: 1568, d: 0.4, t: 1.02, type: 'triangle', g: 0.02 }]);
+      buzz([60, 40, 60, 40, 140]); break;
     case 'badge': play([{ f: 1047, d: 0.25, g: 0.05 }, { f: 1319, d: 0.35, t: 0.1, g: 0.05 }, { f: 1568, d: 0.5, t: 0.2, g: 0.05 }]); buzz([16, 40, 30]); break;
     case 'lost': play([{ f: 440, to: 330, d: 0.25, type: 'triangle', g: 0.05 }, { f: 330, to: 220, d: 0.35, t: 0.18, type: 'triangle', g: 0.05 }]); buzz([30, 40, 30]); break;
     case 'tick': play([{ f: 1400, d: 0.03, g: 0.02 }]); break;
