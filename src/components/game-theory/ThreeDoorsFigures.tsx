@@ -19,32 +19,35 @@ const SHORT: Record<string, [string, string]> = {
   lotto1x2: ['로또 1등 2주 연속', 'Lotto 1st twice'],
 };
 
-/** The odds of getting through each of `rooms`, with what each room count first beats. */
+/** The odds of getting through each of `rooms`; what a room count first beats goes on a line under its row (phones). */
 export function TdOddsTable({ en, rooms }: { en: boolean; rooms: number[] }) {
-  const head = en ? ['Rooms', 'Odds', 'Players', 'Coins', 'First beats here'] : ['통과', '확률', '상위', '동전', '이 방에서 처음 넘는 것'];
+  const head = en ? ['Rooms', 'Odds', 'Players', 'Coins'] : ['통과한 방', '확률', '상위', '동전'];
   return (
-    <div className="-mx-1 overflow-x-auto">
-      <table className="w-full min-w-[340px] border-collapse text-left text-[12px] tabular-nums sm:text-[12.5px]">
-        <thead>
-          <tr>{head.map((h, i) => <th key={h} scope="col" className={`border-b border-white/15 px-1.5 py-2 text-[10.5px] font-black tracking-[0.04em] text-(--accent) ${i > 0 && i < 4 ? 'text-right' : ''}`}>{h}</th>)}</tr>
-        </thead>
-        <tbody>
-          {rooms.map((n) => {
-            const icon = ICON_ROOMS.includes(n);
-            const firsts = passedAt(n);
-            return (
-              <tr key={n} className={`border-b border-white/[0.06] ${icon ? 'bg-(--accent)/[0.09]' : ''}`}>
-                <th scope="row" className="whitespace-nowrap px-1.5 py-1.5 font-mono font-black text-white/90">{n}{icon && <span className="ml-1 rounded bg-(--accent) px-1 text-[9px] font-black text-black/80">{en ? 'icon' : '아이콘'}</span>}</th>
-                <td className="whitespace-nowrap px-1.5 py-1.5 text-right font-mono font-bold text-[#ffe27a]">{en ? `1 in ${fmtOneIn(oneIn(n), true)}` : `1/${fmtOneIn(oneIn(n), false)}`}</td>
-                <td className="whitespace-nowrap px-1.5 py-1.5 text-right font-mono text-white/70">{fmtPercent(topPercent(n))}%</td>
-                <td className="whitespace-nowrap px-1.5 py-1.5 text-right font-mono text-white/55">{coinStreak(n)}</td>
-                <td className="break-keep px-1.5 py-1.5 leading-5 text-white/65">{firsts.map((m) => m[en ? 'en' : 'ko']).join(en ? '; ' : ' · ') || ''}</td>
+    <table className="w-full border-collapse text-left text-[12.5px] tabular-nums sm:text-[13px]">
+      <thead>
+        <tr>{head.map((h, i) => <th key={h} scope="col" className={`border-b border-white/15 px-2 py-2 text-[10.5px] font-black tracking-[0.04em] text-(--accent) ${i > 0 ? 'text-right' : ''}`}>{h}</th>)}</tr>
+      </thead>
+      <tbody>
+        {rooms.map((n) => {
+          const icon = ICON_ROOMS.includes(n);
+          const firsts = passedAt(n).map((m) => m[en ? 'en' : 'ko']);
+          const bg = icon ? 'bg-(--accent)/[0.09]' : '';
+          return [
+            <tr key={n} className={`${firsts.length ? '' : 'border-b border-white/[0.06]'} ${bg}`}>
+              <th scope="row" className="whitespace-nowrap px-2 py-1.5 font-mono font-black text-white/90">{n}{icon && <span className="ml-1.5 rounded bg-(--accent) px-1 text-[9px] font-black text-black/80">{en ? 'icon' : '아이콘'}</span>}</th>
+              <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono font-bold text-[#ffe27a]">{en ? `1 in ${fmtOneIn(oneIn(n), true)}` : `1/${fmtOneIn(oneIn(n), false)}`}</td>
+              <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-white/70">{fmtPercent(topPercent(n))}%</td>
+              <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-white/55">{en ? `${coinStreak(n)}×` : `${coinStreak(n)}번`}</td>
+            </tr>,
+            firsts.length ? (
+              <tr key={`${n}-beats`} className={`border-b border-white/[0.06] ${bg}`}>
+                <td colSpan={4} className="break-keep px-2 pb-2 pt-0 text-[11.5px] leading-5 text-[#8fc4ff]">↳ {en ? 'now rarer than ' : ''}{firsts.join(en ? '; ' : ' · ')}{en ? '' : '보다 희귀해져요'}</td>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            ) : null,
+          ];
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -55,6 +58,7 @@ export function TdRarityLadder({ en }: { en: boolean }) {
   const x = (n: number) => L + (n / maxN) * (W - L - R);
   const y = (lg: number) => T + (1 - lg / maxY) * (H - T - B);
   const ids = ['die6', 'birthday', 'six4', 'lotto3', 'royal', 'lightning', 'lotto1'];
+  const above = new Set(['birthday', 'lotto3', 'lightning', 'lotto1']); // label above-left of its dot, else below-right
   const marks = ids.map((id) => MILESTONES.find((m) => m.id === id)!).map((m) => ({ m, n: Math.log(m.x) / Math.log(1.5), lg: Math.log10(m.x) }));
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={en ? 'Odds of getting through n rooms, log scale, with everyday odds' : 'n개 방을 통과할 확률(로그 눈금)과 일상의 확률'}>
@@ -68,8 +72,8 @@ export function TdRarityLadder({ en }: { en: boolean }) {
       <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize={10} fill="currentColor" fillOpacity={0.45}>{en ? 'rooms passed' : '통과한 방 수'}</text>
       {ICON_ROOMS.map((n) => <g key={n}><line x1={x(n)} x2={x(n)} y1={y(0)} y2={y(n * Math.log10(1.5))} stroke={ACC} strokeOpacity={0.35} strokeDasharray="2 3" /><circle cx={x(n)} cy={y(0)} r={3.2} fill={ACC} /></g>)}
       <line x1={x(0)} y1={y(0)} x2={x(maxN)} y2={y(maxN * Math.log10(1.5))} stroke={ACC} strokeWidth={2.5} strokeLinecap="round" />
-      {marks.map(({ m, n, lg }, i) => {
-        const up = i % 2 === 0;
+      {marks.map(({ m, n, lg }) => {
+        const up = above.has(m.id);
         const lx = x(n) + (up ? -6 : 6), ly = y(lg) + (up ? -9 : 15);
         return (
           <g key={m.id}>

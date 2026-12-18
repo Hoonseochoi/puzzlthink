@@ -100,7 +100,7 @@ const article: GTArticle = {
       },
       {
         id: 'table', title: '1~40번째 방 확률표',
-        lead: '노란 줄은 행운 아이콘을 주는 방(5·10·15·20)이에요. "동전"은 그 확률보다 흔한 동전 앞면 연속의 최대 횟수, 마지막 칸은 그 방을 통과하는 순간 처음으로 더 희귀해지는 일상 사건이에요.',
+        lead: '노란 줄은 행운 아이콘을 주는 방(5·10·15·20)이에요. "동전"은 같은 확률보다 드물지 않은 동전 앞면 연속의 최대 횟수, 파란 줄(↳)은 그 방을 통과하는 순간 처음으로 더 희귀해지는 일상 사건이에요.',
         blocks: [
           { type: 'figure', node: <TdOddsTable en={false} rooms={ROOMS_1_20} />, caption: '1~20개 방. 확률은 반올림했어요. 1/x의 x = 1.5ⁿ, 상위 % = 100 × (2/3)ⁿ.' },
           { type: 'p', text: '표를 읽는 법: 12개 방을 통과했다면 **1/130**, 상위 **0.77%**예요. 1,000명이 한 판씩 하면 7~8명이 거기까지 가요. 동전으로는 앞면 7번 연속(1/128)과 거의 같은 희귀함이에요.' },
@@ -189,7 +189,7 @@ const article: GTArticle = {
       },
       {
         id: 'table', title: 'The odds table, rooms 1 to 40',
-        lead: 'Yellow rows are the rooms that award a lucky icon (5, 10, 15, 20). "Coins" is the longest run of heads that is still more common than that room count; the last column is the everyday event the room first beats.',
+        lead: 'Yellow rows are the rooms that award a lucky icon (5, 10, 15, 20). "Coins" is the longest run of heads that is no rarer than that room count; the blue lines (↳) name the everyday events the room first beats.',
         blocks: [
           { type: 'figure', node: <TdOddsTable en rooms={ROOMS_1_20} />, caption: 'Rooms 1–20, rounded. In "1 in x", x = 1.5ⁿ; top % = 100 × (2/3)ⁿ.' },
           { type: 'p', text: 'How to read a row: 12 rooms is **1 in 130**, the top **0.77%**. If 1,000 people play one run each, 7 or 8 get that far. In coins it is about as rare as 7 heads in a row (1 in 128).' },
