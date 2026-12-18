@@ -23,33 +23,50 @@ const L = (l: Omit<LockSpec, 'id'> & { id: Ep3LockId }): LockSpec => l;
  *  app, a place) come from the server (Ep3Reveal.steps). A look lock with no place of its own is a turn of the story
  *  and runs by itself once what it needs is met. A requirement may be a line of a statement broken (j1, h1…), which
  *  the server's ms_met knows. */
+/** Each step's act, filled as LOCKS3 is built (declared first: plain() runs while LOCKS3 is made). */
+const ACT_OF = new Map<string, number>();
 export const LOCKS3: LockSpec[] = [
   L({ id: 'door', kind: 'look', title: '1막 · 0', prompt: '', requires: [] }),
   ...([
     ['serin-phone', 'digits', ['door'], 6],
-    // once the phone is open, its four questions can be taken in any order
+    // once the phone is open: the safe, the album, and the first cards to put together, in any order
     ['board-1', 'digits', ['serin-phone'], 4],
-    ['clutch', 'choice', ['serin-phone']],
-    ['monday', 'match', ['serin-phone']],
+    ['clutch', 'pair', ['serin-phone']],
+    ['p-l1', 'pair', ['serin-phone']],
+    ['p-l28', 'pair', ['serin-phone']],
     ['hidden-album', 'digits', ['serin-phone'], 6],
+    ['p-l36', 'pair', ['serin-phone'], undefined, true],
     ['call-jaeyoon', 'look', ['hidden-album']],
-    ['act1-end', 'look', ['board-1', 'clutch', 'monday', 'hidden-album', 'call-jaeyoon', 'j1']],
+    ['p-l3', 'pair', ['clutch'], undefined, true],
+    ['p-l5', 'pair', ['serin-phone'], undefined, true],
+    ['p-l22', 'pair', ['board-1'], undefined, true],
+    ['p-l1-22', 'pair', ['serin-phone'], undefined, true],
+    ['act1-end', 'look', ['board-1', 'clutch', 'p-l1', 'p-l28', 'hidden-album', 'call-jaeyoon', 'j1']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   ...([
     ['s2-00', 'look', ['act1-end']],
     ['s2-01', 'zoom', ['s2-00']],
+    ['p-l30', 'pair', ['s2-01']],
     ['s2-02', 'digits', ['s2-00'], 4],
-    ['s2-03', 'choice', ['s2-02', 'h1']],
+    ['s2-03', 'pair', ['s2-02']],
     ['s2-04', 'slide', ['s2-03']],
     ['s2-05', 'look', ['s2-04']],
     ['s2-06', 'pattern', ['s2-05']],
-    ['s2-07', 'filter', ['s2-10']],
     ['s2-08', 'digits', ['s2-06'], 4],
     ['s2-09', 'look', ['s2-08'], undefined, true],
     ['s2-10', 'word', ['s2-08', 'g1']],
+    // the key ledger comes after the laptop (it needs the password from s2-10)
+    ['s2-07', 'filter', ['s2-10']],
+    ['p-l32', 'pair', ['s2-07']],
     ['s2-11', 'zoom', ['s2-10']],
     ['s2-12', 'digits', ['s2-11', 'm2'], 6, true],
-    ['act2-end', 'look', ['s2-01', 's2-07', 's2-11', 'h2', 'g1', 'm2']],
+    ['p-l29', 'pair', ['s2-05'], undefined, true],
+    ['p-l17', 'pair', ['s2-10'], undefined, true],
+    ['p-l33', 'pair', ['s2-12'], undefined, true],
+    ['p-l34', 'pair', ['s2-12'], undefined, true],
+    ['act2-end', 'look', ['s2-01', 's2-07', 's2-11', 'h2', 'g1', 'm2', 'p-l30', 'p-l32']],
+    ['p-l31', 'pair', ['act2-end'], undefined, true],
+    ['p-l35', 'pair', ['act2-end'], undefined, true],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3: d1–d3 and n1–n3 are lines of the last two statements
   ...([
@@ -60,36 +77,40 @@ export const LOCKS3: LockSpec[] = [
     ['s3-04', 'digits', ['s3-03'], 4],
     ['s3-05', 'look', ['s3-04']],
     ['s3-06', 'look', ['s3-05', 'd1', 'd2', 'd3']],
-    ['s3-07', 'look', ['s3-06']],
+    ['s3-07', 'pair', ['s3-06']],
+    ['p-time', 'pair', ['s3-06']],
     ['s3-08', 'look', ['s3-07']],
     ['s3-09', 'word', ['s3-08']],
     ['s3-10', 'filter', ['s3-09']],
-    ['s3-11', 'choice', ['s3-10']],
+    ['s3-11', 'pair', ['s3-10']],
     ['s3-12', 'look', ['s3-10', 's3-11', 'n1', 'n2', 'n3']],
     ['s3-13', 'digits', ['s3-12'], 4, true],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(3, i, '', id, kind, requires, length, optional)),
 ];
 type Step3 = [Ep3LockId, LockSpec['kind'], string[], number?, boolean?];
 function plain(act: number, i: number, title: string, id: Ep3LockId, kind: LockSpec['kind'], requires: string[], length?: number, optional?: boolean): LockSpec {
+  ACT_OF.set(id, act);
   return L({ id, kind, requires, title: title || `${act}막 · ${i}`, prompt: '', ...(length ? { length } : {}),
-    ...(optional ? { optional } : {}), ...(kind === 'look' ? {} : { puzzle: true, freeHints: 1, wrongMs: 0 }) });
+    ...(optional ? { optional } : {}), ...(kind === 'look' ? {} : kind === 'pair' ? { freeHints: 1 } : { puzzle: true, freeHints: 1, wrongMs: 0 }) });
 }
 
 /** The act a step belongs to, and the acts' names. */
 export const ACT_TITLES3: Record<number, string> = { 1: '사라진 대표', 2: '검수팀', 3: '잠들지 않는 비서' };
-export const actOf3 = (id: Ep3LockId) => (id.startsWith('s3-') ? 3 : id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
+// the act a step belongs to: its section in LOCKS3 (pair ids carry no act in their name)
+export const actOf3 = (id: Ep3LockId) => ACT_OF.get(id) ?? (id.startsWith('s3-') ? 3 : id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
 
 /** The story clock when each step starts (01-17). */
 /** The intro's picture per page (under public/sleepless/), then the room the questioning happens in. */
 export const INTRO_ART3 = ['sb/cold-open-stern', 'sb/dawn-0641', 'bg/lab'] as const;
 export const INTERROGATION_ART3 = '/sleepless/bg/interrogation.webp';
 
+/** The story clock at each step (an optional pair keeps the clock where it was). */
 export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
-  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:40', clutch: '10:00', monday: '10:30', 'hidden-album': '11:00', 'call-jaeyoon': '11:30', 'act1-end': '12:00',
-  's2-00': '13:00', 's2-01': '13:30', 's2-02': '15:00', 's2-03': '15:30', 's2-04': '16:00', 's2-05': '16:30', 's2-06': '16:40', 's2-07': '17:00',
-  's2-08': '17:20', 's2-09': '17:40', 's2-10': '18:00', 's2-11': '18:20', 's2-12': '18:40', 'act2-end': '19:00',
+  door: '09:00', 'serin-phone': '09:02', 'board-1': '09:40', clutch: '10:00', 'p-l1': '10:20', 'p-l28': '10:40', 'hidden-album': '11:00', 'call-jaeyoon': '11:30', 'act1-end': '12:00',
+  's2-00': '13:00', 's2-01': '13:30', 's2-02': '15:00', 's2-03': '15:30', 's2-04': '16:00', 's2-05': '16:30', 's2-06': '16:40', 's2-07': '18:10',
+  's2-08': '17:20', 's2-09': '17:40', 's2-10': '18:00', 's2-11': '18:20', 's2-12': '18:40', 'p-l30': '13:40', 'p-l32': '18:15', 'act2-end': '19:00',
   's3-00': '20:00', 's3-01': '20:15', 's3-02': '20:30', 's3-03': '20:40', 's3-04': '20:50', 's3-05': '21:20', 's3-06': '22:30',
-  's3-07': '22:40', 's3-08': '22:50', 's3-09': '23:05', 's3-10': '23:25', 's3-11': '23:30', 's3-12': '23:40', 's3-13': '23:55',
+  's3-07': '22:40', 'p-time': '22:45', 's3-08': '22:50', 's3-09': '23:05', 's3-10': '23:25', 's3-11': '23:30', 's3-12': '23:40', 's3-13': '23:55',
 };
 
 export type Episode3 = EpisodeBase;

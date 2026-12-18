@@ -385,6 +385,9 @@ export type Ep3Reveal = {
    *  with a letter, no face. */
   outside?: { id: string; name: string }[];
   zooms?: Record<string, Zoom3>;
+  /** What a pair proves for the warrant: the field, its answer and the card that carries it (EP.3 v4: the warrant
+   *  asks only who; cause and time are filled by the pairs that proved them). */
+  fixes?: Record<string, { option: string; card: string; text: string }>;
   /** How a non-phone number lock is drawn (a safe, a deck keypad, a code screen, an album or a note lock). */
   keypads?: Record<string, 'safe' | 'deck' | 'sms' | 'album' | 'memo'>;
   filters?: Record<string, Filter3>;
@@ -520,8 +523,8 @@ export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag'
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
 /** EP.3's draft locks (components/sleepless): the ids say where, never what opens them. */
-export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'monday' | 'clutch' | 'call-jaeyoon' | 'act1-end'
-  | `s2-${string}` | 'act2-end' | `s3-${string}`;
+export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'clutch' | 'call-jaeyoon' | 'act1-end'
+  | `s2-${string}` | 'act2-end' | `s3-${string}` | `p-${string}`;
 export type LockId = Ep1LockId | Ep2LockId | Ep3LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -533,6 +536,8 @@ export type LockSpec = {
     /** EP.2: a place to look (no code, the server opens it once its requires are met), the 3×3 pattern of a phone, the
      *  phone box's owners, the 시간 보정 slider. The server stores look as 'look', pattern as digits, the others as word. */
     | 'look' | 'pattern' | 'owners' | 'timefix'
+    /** EP.3: two evidence cards put together (ms_pair). The server keeps it as a hint-only row ('report'). */
+    | 'pair'
     /** EP.2: the chairman's 4×4 number safe (the gold diagonal is sent, as digits) and the cipher notes (a word). */
     | 'sudoku' | 'cipher'
     /** EP.2 act 3: the 결합 lock screen (the 합 found, as a word), the bell count (digits), spot the difference (word),

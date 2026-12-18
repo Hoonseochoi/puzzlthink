@@ -148,6 +148,8 @@ export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, b
     <div data-device-view={device.id} className={inline ? 'flex h-full justify-center p-2' : 'fixed inset-0 z-[91] flex items-center justify-center bg-black/80 p-3'} onClick={inline ? undefined : onClose}>
       <div className={`relative flex ${inline ? 'h-full' : 'h-[min(820px,94dvh)]'} w-full flex-col overflow-hidden bg-[#0a0f1a] text-white shadow-2xl ring-1 ring-white/15 ${wide ? 'max-w-[520px] rounded-[18px]' : 'max-w-[400px] rounded-[38px] ring-[6px] ring-[#1c2433]'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
         <div className="flex items-center gap-2 px-5 pb-1 pt-3 text-[11.5px] font-black text-white/70">
+          {/* in the 폰 tab: a way back to the list of devices (other phones), not only the system back */}
+          {inline && <button type="button" data-device-list aria-label="기기 목록" onClick={() => { play('tap'); onClose(); }} className="ms-press -ml-2 flex items-center rounded-full bg-white/10 py-1 pl-1 pr-2 text-[11px] font-black text-white/80"><ChevronLeft size={14} />목록</button>}
           <span className="font-mono">{clock}</span><span className="flex-1 truncate text-center">{device.name ?? CHAR[device.owner]?.name} · {device.label}</span>
           {box}
           {!inline && <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-7 w-7 place-items-center rounded-full bg-white/10"><X size={14} /></button>}
