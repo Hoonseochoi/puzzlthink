@@ -129,12 +129,13 @@ export function VehicleGroup({ v, look, beams = false }: { v: Vehicle; look: Par
 }
 
 /** A vehicle as its own picture, sized to its box (len × 1 cells across, or 1 × len down); the shadow and the night
- *  beams spill outside the box. */
+ *  beams spill outside the box. The picture takes no pointer events: what spills out (a beam over the next bay) must
+ *  not grab a drag meant for the vehicle there; the box around it (ParkingBoard's vehicle div) is what you touch. */
 export function VehicleArt({ v, look, beams = false }: { v: Vehicle; look: ParkLook; beams?: boolean }) {
   const W = v.len * 100;
   const w = v.horiz ? W : 100, h = v.horiz ? 100 : W;
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible" aria-hidden className="block">
+    <svg viewBox={`0 0 ${w} ${h}`} width="100%" height="100%" overflow="visible" aria-hidden className="pointer-events-none block">
       <VehicleGroup v={v} look={look} beams={beams} />
     </svg>
   );

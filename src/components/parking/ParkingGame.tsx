@@ -346,7 +346,7 @@ export default function ParkingGame() {
   );
   const strip = (
     <div className="mb-2.5">
-      <p className="truncate font-mono text-[10.5px] font-bold tracking-[0.14em] text-[#ffc83d]">{lotTitle}</p>
+      <p className="truncate text-[11.5px] font-black tracking-[-0.01em] text-[#ffc83d]">{lotTitle}</p>
       <div className="mt-1.5 flex gap-1.5">
         <div className={`w-[86px] shrink-0 rounded-2xl border px-3 py-2 ${chip}`}>
           <p className={`text-[10.5px] font-bold ${muted}`}>{t('myMoves')}</p>
