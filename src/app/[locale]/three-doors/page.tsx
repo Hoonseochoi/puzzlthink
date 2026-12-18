@@ -6,6 +6,7 @@ import JsonLd from '@/components/JsonLd';
 import GameArticle, { guideFaq } from '@/components/guide/GameArticle';
 import ThreeDoorsGame from '@/components/threeDoors/ThreeDoorsGame';
 import { TdTutorialSteps } from '@/components/threeDoors/TdTutorial';
+import TdReads from '@/components/threeDoors/TdReads';
 import { breadcrumbJsonLd, faqJsonLd, gameJsonLd, pageMetadata } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -37,7 +38,7 @@ export default async function ThreeDoorsPage({ params }: { params: Promise<{ loc
         ...(faq ? [faqJsonLd(faq)] : []),
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: '/three-doors' }]),
       ] }} />
-      <GameGate game="threeDoors" accent="#ffcf7a" ink="#1f1406" tutorial={<TdTutorialSteps locale={locale} />} hero={<GameIntroHero locale={locale} id="threeDoors" />} guide={<GameArticle locale={locale} game="threeDoors" />}>
+      <GameGate game="threeDoors" accent="#ffcf7a" ink="#1f1406" tutorial={<TdTutorialSteps locale={locale} />} hero={<GameIntroHero locale={locale} id="threeDoors" />} guide={<GameArticle locale={locale} game="threeDoors" extra={<TdReads locale={locale} className="mt-8" />} />}>
         <ThreeDoorsGame />
       </GameGate>
     </>

@@ -57,6 +57,9 @@ const KO = {
   me: '나',
   rankNote: '방 수가 같으면 그 방에 먼저 도달한 사람이 위예요. 오늘 순위는 한국 시간 0시에 새로 시작해요.',
   others: '다른 문 뒤에는…',
+  readsLabel: '읽을거리',
+  readsOdds: '내 기록은 얼마나 희귀할까? 확률표',
+  readsMonty: '몬티홀 문제와 뭐가 다를까',
   theme: (name: string) => name,
 };
 
@@ -113,5 +116,8 @@ const EN: TdCopy = {
   me: 'Me',
   rankNote: 'On a tie, whoever reached that room first ranks higher. Today’s board restarts at midnight KST.',
   others: 'Behind the other doors…',
+  readsLabel: 'Read more',
+  readsOdds: 'How rare is my run? Odds table',
+  readsMonty: 'Three Doors vs the Monty Hall problem',
   theme: (name: string) => name,
 };

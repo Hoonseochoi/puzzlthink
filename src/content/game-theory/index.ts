@@ -46,6 +46,11 @@ import jangDongMinGamesToPlay from './articles/jang-dong-min-games-to-play';
 import jangDongMinStrategy from './articles/jang-dong-min-strategy';
 import survivalWinnersCommonTraits from './articles/survival-winners-common-traits';
 import puzzleTowerFloors from './articles/puzzle-tower-floors';
+// 운과 확률: 3개의 문 and the probability around it (odds table, Monty Hall, luck, lucky icons).
+import threeDoorsOdds from './articles/three-doors-odds';
+import montyHall from './articles/monty-hall-problem';
+import whatIsLuck from './articles/what-is-luck';
+import threeDoorsLuckyIcons from './articles/three-doors-lucky-icons';
 
 export const GT_PATH = '/game-theory';
 export const gtLocale = (locale: string): GTLocale => (locale === 'en' ? 'en' : 'ko');
@@ -58,6 +63,8 @@ const ARTICLES: GTArticle[] = [
   jangDongMinGamesToPlay, // 2026-12-24
   noriWarPreview, // 2026-12-21
   jangDongMinGamePreview, // 2026-12-18
+  // 운과 확률 (2026-12-18): 3개의 문 series, exact math only
+  threeDoorsOdds, montyHall, whatIsLuck, threeDoorsLuckyIcons,
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   puzzleTowerFloors, // 2026-12-18
   // 2026-12-17: the new logic puzzles and 3층 오목, measured on generated boards and AI self-play (no player data)
@@ -84,6 +91,9 @@ export const CATEGORIES: { id: GTCategory; ko: { title: string; lead: string }; 
   { id: 'puzzles',
     ko: { title: '퍼즐의 게임이론', lead: 'PUZZLTHINK에서 실제로 둔 판과 직접 풀어 본 판을 세어, 이론이 예측한 것과 실제로 일어난 일을 나란히 놓아 봤어요.' },
     en: { title: 'Game theory in our puzzles', lead: 'We counted real games played on PUZZLTHINK and boards we solved ourselves, and set what the theory predicts next to what actually happened.' } },
+  { id: 'luck',
+    ko: { title: '운과 확률', lead: '3개의 문처럼 운으로만 정해지는 게임을 숫자로 읽어요. 확률표, 몬티홀 문제, 도박사의 오류, 기하분포. 모든 숫자는 직접 계산했어요.' },
+    en: { title: 'Luck and probability', lead: 'Games decided by luck alone, like Three Doors, read in numbers: odds tables, the Monty Hall problem, the gambler’s fallacy and the geometric distribution. Every number is worked out here.' } },
   { id: 'shows',
     ko: { title: '서바이벌 예능 칼럼', lead: '방송 속 두뇌 게임과 그 게임을 이긴 사람들을 게임 이론으로 읽어요. 방송사와 관계없는 PUZZLTHINK의 비공식 칼럼이에요.' },
     en: { title: 'Survival-show columns', lead: 'Brain games on TV, and the people who won them, read through game theory. Unofficial columns by PUZZLTHINK, unconnected to any broadcaster.' } },

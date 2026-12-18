@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { DoorOpen, Play } from 'lucide-react';
+import { BookOpen, DoorOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { HellStoneArt, PutStone } from '@/components/threeDoors/TdArt';
 import { TdScene } from '@/components/threeDoors/TdParts';
@@ -21,7 +21,7 @@ function copy(en: boolean, rooms: number, nick: string | null) {
     odds: rooms === 0 ? 'and met the hell stone in the first room' : `1 in ${x} · top ${pct}%`,
     title: `${nick ?? 'A friend'} got through ${rooms} rooms in Three Doors · 1 in ${x}`,
     desc: `Two lucky stones, one hell stone behind three doors. ${rooms} rooms in a row has 1 in ${x} odds. How far can you get?`,
-    cta: 'Take the challenge', about: 'What is Three Doors?', coin: (k: number) => `as rare as ${k} heads in a row`,
+    cta: 'Take the challenge', about: 'What is Three Doors?', read: 'How rare is that? The odds table', coin: (k: number) => `as rare as ${k} heads in a row`,
     beat: (w: string) => `rarer than ${w}`,
   } : {
     who: nick ? `${nick}님은` : '친구는',
@@ -29,7 +29,7 @@ function copy(en: boolean, rooms: number, nick: string | null) {
     odds: rooms === 0 ? '첫 번째 방에서 헬 바둑알을 만났어요' : `통과했어요 · 1/${x} 확률 · 상위 ${pct}%`,
     title: `${nick ? `${nick}님은` : '친구는'} 3개의 문 ${rooms}번째 방까지 갔어요 · 1/${x} 확률`,
     desc: `문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알. ${rooms}개의 방 연속 통과는 1/${x} 확률이에요. 너는 몇 번째 방까지 갈 수 있어?`,
-    cta: '나도 도전하기', about: '3개의 문이 뭐예요?', coin: (k: number) => `동전 앞면 ${k}번 연속만큼 희귀`,
+    cta: '나도 도전하기', about: '3개의 문이 뭐예요?', read: '얼마나 희귀한 기록일까? 확률표', coin: (k: number) => `동전 앞면 ${k}번 연속만큼 희귀`,
     beat: (w: string) => `${w}보다 희귀`,
   };
 }
@@ -74,6 +74,7 @@ export default async function SharedRunPage({ params }: Props) {
           <Play size={20} fill="currentColor" />{c.cta}
         </Link>
         <Link href="/three-doors" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-white/60 hover:text-white"><DoorOpen size={16} />{c.about}</Link>
+        <Link href="/game-theory/three-doors-odds" data-play-hide="articles" className="mt-2 flex items-center justify-center gap-1.5 text-[13px] font-bold text-white/50 hover:text-white"><BookOpen size={15} />{c.read}</Link>
       </div>
     </main>
   );

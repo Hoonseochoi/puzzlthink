@@ -2,6 +2,7 @@
 // (supabase/migrations/20271228110000_three_doors.sql): the 헬 door is drawn on the server when a door is picked,
 // odds of passing n rooms = (2/3)^n, ranking = best rooms, ties to whoever reached them first.
 import type { GameGuide } from './types';
+import TdReads from '@/components/threeDoors/TdReads';
 
 const ODDS_KO = [
   ['3', '1/3.4', '29.6%', '동전 앞면 1번 연속'],
@@ -70,9 +71,14 @@ const guide: GameGuide = {
           ] },
         ],
       },
+      {
+        id: 'reads', title: '더 읽을거리: 운과 확률',
+        lead: '확률표를 1~40번째 방까지 늘리고, 몬티홀 문제와 도박사의 오류, 행운 아이콘의 희귀함까지 직접 계산했어요.',
+        blocks: [{ type: 'figure', wide: true, node: <TdReads locale="ko" /> }],
+      },
     ],
     faq: [
-      { q: '요령이 있나요?', a: '없어요. 매 방 헬 문은 고르는 순간 서버가 새로 정하고, 앞선 방과 아무 관계가 없어요. 어느 문을 골라도 통과 확률은 2/3이에요.' },
+      { q: '요령이 있나요?', a: '없어요. 매 방 헬 문은 고르는 순간 서버가 새로 정하고, 앞선 방과 아무 관계가 없어요. 어느 문을 골라도 통과 확률은 2/3이에요. 사회자가 문을 열어 주는 몬티홀 문제와 달리, 고른 뒤에 얻는 정보도 없어요.' },
       { q: '10번째 방까지 갈 확률은?', a: '(2/3)^10 = 약 1/58이에요. 100명 중 1.7명꼴이에요.' },
       { q: '중간에 나가면 기록은?', a: '그때까지 통과한 방 수로 기록돼요.' },
     ],
@@ -120,9 +126,14 @@ const guide: GameGuide = {
           ] },
         ],
       },
+      {
+        id: 'reads', title: 'Read more: luck and probability',
+        lead: 'The odds table extended to room 40, the Monty Hall problem, the gambler’s fallacy and how rare the lucky icons are, all worked out.',
+        blocks: [{ type: 'figure', wide: true, node: <TdReads locale="en" /> }],
+      },
     ],
     faq: [
-      { q: 'Is there a trick?', a: 'No. Each room’s hell door is drawn fresh when you pick, independent of earlier rooms. Any door passes with probability 2/3.' },
+      { q: 'Is there a trick?', a: 'No. Each room’s hell door is drawn fresh when you pick, independent of earlier rooms. Any door passes with probability 2/3. Unlike the Monty Hall problem, no host opens a door, so there is nothing to learn after you pick.' },
       { q: 'Odds of passing 10 rooms?', a: '(2/3)^10, about 1 in 58: 1.7 players in 100.' },
       { q: 'What if I leave mid-run?', a: 'The run counts with the rooms you had passed.' },
     ],
