@@ -249,7 +249,7 @@ export function LiveFeed({ items, className = 'mx-4 mt-2.5' }: { items: FeedItem
 }
 
 export const MEDAL = ['#f2c53d', '#b8bfca', '#c98a55'];
-export const PODIUM_STAT = { wins: 'podiumWins', maps: 'podiumMaps', score: 'podiumScore', correct: 'podiumCorrect', time: 'podiumScore' } as const; // time entries carry their own label
+export const PODIUM_STAT = { wins: 'podiumWins', maps: 'podiumMaps', score: 'podiumScore', correct: 'podiumCorrect', time: 'podiumScore', rooms: 'podiumRooms' } as const; // time entries carry their own label
 
 /** Under a tile: the game's #1 (one stone and the name). */
 /** `also`: a second board of the same game (블록쌓기's 유리 블록): its #1 sits on the same line, "1위 ⓐ 기본 · ⓑ 유리". */

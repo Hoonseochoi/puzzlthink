@@ -546,7 +546,8 @@
     "fogSlitherDescription": "안개 낀 호숫가에 등불을 하나씩 걸어 고리를 완성하는 슬리더링크. 선을 확정하면 그 둘레의 숫자가 안개 밖으로 드러나요.",
     "fogSlitherMeta": "맵 차지·맵 뺏기 랭킹 · 수마다 서버 확인 · PUZZLTHINK ORIGINAL",
     "threeDoorsDescription": "문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알. 문을 열고 들어가면 또 문 3개. 몇 번째 방까지 갈 수 있을까?",
-    "threeDoorsMeta": "운 테스트 · 확률 자랑 · 오늘·전체 랭킹 · PUZZLTHINK ORIGINAL"
+    "threeDoorsMeta": "운 테스트 · 확률 자랑 · 오늘·전체 랭킹 · PUZZLTHINK ORIGINAL",
+    "podiumRooms": "{n}번째 방"
   },
   "WallGo": {
     "metaTitle": "벽바둑 — 온라인 무료로 바로 두기 | 데블스플랜2 벽바둑 규칙 1분 정리",
@@ -6081,7 +6082,10 @@
     "emptyMaps": "아직 맵 주인이 없어요. 새로운 맵을 하나만 깨도 바로 1등이에요!",
     "podiumEmpty": "첫 번째로 시상대에 올라 보세요!",
     "otherGames": "다른 게임 랭킹",
-    "viewRanking": "🏆 {game} 랭킹 보기"
+    "viewRanking": "🏆 {game} 랭킹 보기",
+    "roomsTitle": "최고 기록 랭킹",
+    "roomsDesc": "로그인하고 간 가장 먼 방 기준이에요. 같은 방이면 먼저 도달한 사람이 위예요. 1위가 이 게임의 1위 아이콘을 가져가요.",
+    "rooms": "{n}번째 방"
   },
   "Slitherlink": {
     "hintHelpPaidToken": "궁금한 곳을 누르면 현자의 징표 1개를 먼저 쓰고 주변 3×3 구역의 정답 선이 그려져요. (징표 {t} · 피스 {n})",

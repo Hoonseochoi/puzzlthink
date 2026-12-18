@@ -9,7 +9,7 @@ import { getSupabase } from '@/lib/supabase';
 import { fetchHallOfFame, type GameId } from '@/lib/stats';
 
 /** What the number under each name means: AI wins, or a solo challenge's score. */
-export type PodiumKind = 'wins' | 'maps' | 'score' | 'correct' | 'time';
+export type PodiumKind = 'wins' | 'maps' | 'score' | 'correct' | 'time' | 'rooms';
 export type PodiumEntry = { rank: number; nickname: string; n: number; block?: number | null; label?: string }; // block: a 2048 ranker's final block; label: shown instead of the number (a time, '2:06')
 export type GamePodium = { kind: PodiumKind; entries: PodiumEntry[] };
 type Podium = Map<string, GamePodium>; // game href → its top three
@@ -38,7 +38,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'equation_signal', boards: ['eqsignal'], kind: 'score' },
   { game: 'equation_tower', boards: ['eqtower'], kind: 'score' },
   { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
-  { game: 'three_doors', boards: ['three_doors'], kind: 'score' },
+  { game: 'three_doors', boards: ['three_doors'], kind: 'rooms' },
   { game: 'fog_slither', boards: ['fog_slither'], kind: 'maps' },
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
   { game: 'hidden_word_plus', boards: ['hidden_word_plus'], kind: 'score' },
