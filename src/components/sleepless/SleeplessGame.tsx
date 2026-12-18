@@ -353,6 +353,8 @@ function Desk({ onExit }: { onExit: () => void }) {
     const { data } = await msPresent(st.run, line, card);
     if (!data) return { status: 'none' };
     if (data.error === 'slow') return { status: 'slow' };
+    // EP.3: a wrong card costs no time; the server says whether this line can be broken by evidence at all
+    if (!data.ok && data.soft) return { status: 'wrong', brush: '', soft: data.soft === 'firm' ? '이 말은 증거로 깰 수 없어요.' : '이 카드로는 안 맞아요.' };
     if (!data.ok) { run.patch((p) => (p ? { ...p, penalty_ms: data.penalty_ms ?? p.penalty_ms } : p)); return { status: 'wrong', brush: data.brush ?? '…' }; }
     if (data.gives) file([data.gives.id]);
     void run.refresh();
@@ -669,7 +671,7 @@ function Desk({ onExit }: { onExit: () => void }) {
         const f = reportFields.find((x) => x.id === 'killer') ?? reportFields[0];
         return <Warrant3 field={f} cards={boxCards} side={side} fixes={ep3.fixes} busy={reportBusy} onSubmit={(a, e) => void submitWarrant(a, e)} onClose={() => setWarrantOpen(false)} onOpenCard={openCard} />;
       })()}
-      {talkTo && (() => { const sh = sheets.find((x) => x.who === talkTo); return sh ? <Interrogation sheet={sh} cards={boxCards.filter((c) => !side(c))} onPresent={present} onClose={() => setTalkTo(null)}
+      {talkTo && (() => { const sh = sheets.find((x) => x.who === talkTo); return sh ? <Interrogation gentle sheet={sh} cards={boxCards.filter((c) => !side(c))} onPresent={present} onClose={() => setTalkTo(null)}
         onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} picks={st.picks} lies={st.lies?.[talkTo]} backdrop={INTERROGATION_ART3} /> : null; })()}
 
       {hintFor && <HintSheet target={hintFor} setTarget={(t) => { setHintError(null); setHintFor(t); }} open={hintTargets().includes(hintFor) ? hintTargets() : [hintFor, ...hintTargets()]} texts={st.hints[hintFor] ?? []}

@@ -176,7 +176,7 @@ export const msReport = (run: string, a: ReportAnswers, evidence: Evidence) =>
 export type CombineResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };
 export const msCombine = (run: string, a: string, b: string) => call<CombineResult>('ms_combine', { p_run: run, p_a: a, p_b: b });
 /** 진술: present a held card against a statement line. ok → the reaction (and maybe a card); wrong → a brush-off, +10 s. */
-export type PresentResult = { ok: boolean; error?: string; again?: boolean; react?: import('./types').Reaction; gives?: Clue | null; brush?: string; penalty_ms?: number };
+export type PresentResult = { ok: boolean; error?: string; again?: boolean; react?: import('./types').Reaction; gives?: Clue | null; brush?: string; penalty_ms?: number; /** EP.3: no penalty, a soft word instead of the brush-off */ soft?: 'firm' | 'miss' };
 export const msPresent = (run: string, line: string, card: string) => call<PresentResult>('ms_present', { p_run: run, p_line: line, p_card: card });
 /** The culprit's move: take its card. late = after the countdown ran out (+30 s). */
 export type EventResult = { ok: boolean; error?: string; again?: boolean; card?: Clue; penalty_ms?: number };

@@ -6,6 +6,7 @@
 // card or a follow-up line; if not, a brush-off and +10 s. EP.2 adds a guide: a three-step walkthrough the first time,
 // a question under the picked line, a line on why a card missed, and a hint button; and when a broken line brings out
 // a new one (the witness changes their story), that new line is picked and marked, so the questioning presses on.
+// EP.3 is gentle: a wrong card costs nothing and gets one soft line (the server says whether the line can be broken at all).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, FileSearch, Lightbulb, MessageSquareQuote, X } from 'lucide-react';
 import type { Clue, Expr, Reaction, StatementView } from '@/lib/missingStudy/types';
@@ -16,14 +17,14 @@ import { ClueTile } from './ClueCard';
 import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 
-export type PresentOutcome = { status: 'broken'; react: Reaction; gives?: Clue | null } | { status: 'wrong'; brush: string } | { status: 'slow' | 'none' };
+export type PresentOutcome = { status: 'broken'; react: Reaction; gives?: Clue | null } | { status: 'wrong'; brush: string; soft?: string } | { status: 'slow' | 'none' };
 
 /** EP.2's lines carry their own quote marks; the sheet adds its own, so drop one pair. */
 const unquote = (t: string) => t.replace(/^"([^]*)"$/, '$1');
 
-type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[] };
+type Playing = { kind: 'react'; lines: string[]; expr: Expr; gives?: Clue | null } | { kind: 'brush'; lines: string[]; soft?: boolean };
 
-export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine, picks, backdrop }: {
+export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, guide, heard, lies, initialLine, picks, backdrop, gentle }: {
   sheet: StatementView; cards: Clue[];
   onPresent: (line: string, card: string) => Promise<PresentOutcome>;
   onClose: () => void; onOpenCard: (id: string) => void;
@@ -41,6 +42,8 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
   picks?: Record<string, string[]>;
   /** EP.3: the room behind the speaker (a picture URL); default the police room. */
   backdrop?: string;
+  /** EP.3: a wrong card costs no time (no 「+10초」 anywhere). */
+  gentle?: boolean;
 }) {
   const { CHAR } = useEpisode();
   const who = sheet.who, ch = CHAR[who];
@@ -83,6 +86,8 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
     const r = await onPresent(line.id, card);
     setBusy(false);
     if (r.status === 'broken') { setStamp(true); play('stamp'); buzz([30, 60, 30]); setPlay({ kind: 'react', lines: r.react.lines, expr: r.react.expr, gives: r.gives }); setAt(0); return; }
+    // a soft word: no shake, said as a note (in brackets), not in the witness's voice
+    if (r.status === 'wrong' && r.soft) { play('tap'); setPlay({ kind: 'brush', lines: [`(${r.soft})`], soft: true }); setAt(0); return; }
     if (r.status === 'wrong') { setShake(true); play('wrong'); buzz([50, 30, 50]); setPlay({ kind: 'brush', lines: [r.brush] }); setAt(0); }
   };
   const advance = () => {
@@ -124,7 +129,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
         {play_ ? (
           <button type="button" onClick={advance} className="block w-full text-left" aria-label="다음">
             <p className="mb-1.5 flex items-center gap-2"><Portrait id={who} expr={face} size={36} /><span className="rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: ch.color }}>{ch.name}</span>
-              {play_.kind === 'brush' && <span className="ml-auto text-[11.5px] font-black text-[#ff9a9a]">+10초</span>}</p>
+              {play_.kind === 'brush' && !play_.soft && <span className="ml-auto text-[11.5px] font-black text-[#ff9a9a]">+10초</span>}</p>
             <p key={at} className={`ms-type min-h-[3.2em] text-[15.5px] font-bold leading-relaxed ${play_.lines[at].startsWith('(') ? 'italic text-[#f3e7d0]/70' : 'text-white'}`}>{play_.lines[at]}</p>
             {guide && play_.kind === 'brush' && <p className="mt-1.5 rounded-xl bg-[#e0383a]/15 px-2.5 py-1.5 text-[12px] font-bold leading-snug text-[#ffc4c4]">그 카드는 이 말과 부딪치지 않아요. 말 속의 <b>시각 · 장소 · 물건</b> 중 하나가 거짓임을 보여 주는 카드를 찾아보세요.</p>}
             <p className="mt-1 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
@@ -170,7 +175,7 @@ export function Interrogation({ sheet, cards, onPresent, onClose, onOpenCard, gu
             <p className="min-w-0 flex-1 text-[13px] font-bold leading-snug text-[#f3e7d0]/80"><b className="text-[#ffd98a]">{ch.name}</b> “{unquote(line.text)}”</p>
             <button type="button" onClick={() => setPicking(false)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={16} /></button>
           </div>
-          <p className="mb-2 px-1 text-[11.5px] font-bold text-[#f3e7d0]/50">이 말과 어긋나는 단서 한 장 · 틀리면 +10초</p>
+          <p className="mb-2 px-1 text-[11.5px] font-bold text-[#f3e7d0]/50">이 말과 어긋나는 단서 한 장{gentle ? '' : ' · 틀리면 +10초'}</p>
           {pickIds && (lit.length ? <div className="mb-3 rounded-2xl bg-[#ffd98a]/[.07] p-2 ring-1 ring-[#ffd98a]/35">
             <p className="mb-1.5 px-1 text-[12px] font-black text-[#ffd98a]">이 중에 이 말과 부딪치는 단서가 있다 <span className="font-mono text-[#f3e7d0]/45">{lit.length}</span></p>
             <div className="grid grid-cols-2 gap-2">{lit.map((c) => <div key={c.id} className="ms-hot-glow rounded-2xl outline outline-2 outline-offset-1 outline-[#ffd98a]"><ClueTile clue={c} no={c.num ?? 0} onOpen={() => void present(c.id)} /></div>)}</div>
