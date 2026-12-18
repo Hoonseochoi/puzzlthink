@@ -156,8 +156,11 @@ export default function ThreeDoorsGame() {
       setStage('hell');
       announceGameFinished(r.rooms > 0 ? 'win' : 'loss', T.hell);
       await sleep(T.hell * (reduced ? 0.7 : 1));
+      const earned = r.badge === 'td-curse';
+      if (earned) badgeRef.current = true;
       if (badgeRef.current) { badgeRef.current = false; checkNewIcons(900); } // the icon popup once the result is up
-      setFinal({ run: r.run, rooms: r.rooms, ranked: r.ranked, recorded: r.recorded, picked: i, hell: r.hell, bestBefore: meRef.current?.best ?? null });
+      const curse = typeof r.curse === 'number' && r.curseNeed ? { n: r.curse, need: r.curseNeed, have: !!r.curseHave || earned, earned } : null;
+      setFinal({ run: r.run, rooms: r.rooms, ranked: r.ranked, recorded: r.recorded, picked: i, hell: r.hell, bestBefore: meRef.current?.best ?? null, curse });
       setPhase('result');
     }
   }, [c, en, reduced, speed]);

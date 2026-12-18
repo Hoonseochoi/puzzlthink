@@ -8,13 +8,18 @@ export type TdRun = {
   run: string; rooms: number; over: boolean; end: TdEnd; ranked: boolean; recorded: boolean; gap: number;
   startedAt: number; reachedAt: number; today?: number; cap?: number;
 };
-/** badge: the lucky icon this pick just earned (td-5 … td-20, ranked runs only), else null. */
-export type TdPick = TdRun & { pass: boolean; door: number; hell: number; badge?: string | null };
+/** badge: the icon this pick just earned and the player did not have (td-5 … td-20, td-curse; ranked runs only).
+ *  curse / curseNeed / curseHave: on a ranked run that ended in room 1, the streak of first-door 헬 endings. */
+export type TdPick = TdRun & { pass: boolean; door: number; hell: number; badge?: string | null; curse?: number; curseNeed?: number; curseHave?: boolean };
 export type TdRankRow = { rank: number; rooms: number; at: number; nickname: string | null };
 export type TdRanking = { rows: TdRankRow[]; total: number; me: { rank: number; rooms: number; at: number } | null };
 export type TdMe = { best: number | null; today: number | null; rankAll: number | null; rankDay: number | null; runsToday: number; cap: number };
 /** How a run ended, for the result screen. */
-export type TdFinal = { run: string; rooms: number; ranked: boolean; recorded: boolean; picked: number; hell: number; bestBefore: number | null };
+export type TdFinal = {
+  run: string; rooms: number; ranked: boolean; recorded: boolean; picked: number; hell: number; bestBefore: number | null;
+  /** The first-door streak toward 지옥의 네잎클로버, when this run ended in room 1. */
+  curse?: { n: number; need: number; have: boolean; earned: boolean } | null;
+};
 export type TdCard = { rooms: number; end: TdEnd; at: number; nickname: string | null };
 
 type Rpc<T> = { data: T | null; error: string | null };
@@ -44,6 +49,12 @@ export const tdPick = (run: string, door: number) => rpc<TdPick & { wait?: numbe
 export const tdLeave = (run: string) => rpc<TdRun>('td_leave', { p_run: run, p_key: browserKey() });
 export const tdRanking = (period: 'day' | 'all', limit = 20) => rpc<TdRanking>('td_ranking', { p_period: period, p_limit: limit });
 export const tdMe = () => rpc<TdMe | null>('td_me');
+
+/** 「지옥의 네잎클로버」 (td-curse): this many ranked runs in a row ending at the first door. Same as td_curse_streak() in
+ *  supabase/migrations/20271229100000_three_doors_curse.sql — change both together. */
+export const TD_CURSE_STREAK = 5;
+/** 1 in this many: (1/3)^streak → 3^streak (243 at 5). */
+export const curseOneIn = (streak = TD_CURSE_STREAK) => Math.pow(3, streak);
 
 // ─── odds ────────────────────────────────────────────────────────────────────────────────────────────────────────
 

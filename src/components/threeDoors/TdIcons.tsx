@@ -9,6 +9,10 @@
  *                                  a pair of lucky dice (double six) at its foot, rays round it
  * td-20  「무지개 행운」  1 in 3,325 a holographic stone whose rainbow sheen drifts across it, a rainbow clover in front,
  *                                  slowly turning gold rays and twinkling sparks (motion only from td-20 up)
+ * td-curse 「지옥의 네잎클로버」 1 in 243 (5 first-door 헬 endings in a row, TD_CURSE_STREAK): the 헬 바둑알 itself —
+ *                                  a crimson-black stone with little horns and burning slanted eyes, grinning, a
+ *                                  black-red four-leaf clover glowing in front, flames licking up behind, embers.
+ *                                  "악운도 운이에요!" Flames flicker (bad luck burns).
  * c-three_doors 「행운의 왕관」 the #1: a rainbow stone set in a gold crowned bezel, an emerald four-leaf clover
  *                                  in the crown, a tall door of light behind it, turning rays and sparks
  * Never a medal, seal or ribbon. Drawn in the 100×100 box shared by every stone icon (body centre 57, radius 34, as
@@ -275,6 +279,61 @@ export function TdCrownStone({ id, name, size }: { id: string; name: string; siz
       <circle cx="26" cy="6" r="2" fill="#ffd25e" stroke="#7a4a00" strokeWidth=".9" /><circle cx="74" cy="6" r="2" fill="#ffd25e" stroke="#7a4a00" strokeWidth=".9" />
       <Clover x={50} y={5} s={3.4} fill="#2fd06a" line="#0d5a2a" vein="#c9ffd9" />
       <Twinkle pts={[[12, 30, 4.4], [88, 30, 4], [92, 70, 3.2], [8, 74, 3.2], [50, 98, 3]]} fill="#fffbe6" line="#c98a10" />
+    </svg>
+  );
+}
+
+// ─── 지옥의 네잎클로버: bad luck is luck too ──────────────────────────────────────────────────────────────────────
+
+/** A flame tongue standing at (x, y), h tall, w wide. */
+const flameD = (x: number, y: number, h: number, w: number) =>
+  `M${x} ${y} C${f1(x - w)} ${f1(y - h * .35)} ${f1(x - w * .2)} ${f1(y - h * .65)} ${f1(x + w * .15)} ${f1(y - h)} C${f1(x + w * .1)} ${f1(y - h * .6)} ${f1(x + w)} ${f1(y - h * .45)} ${x} ${y}Z`;
+const FLAMES: [number, number, number, number][] = [[22, 52, 26, 9], [33, 34, 30, 10], [50, 28, 34, 11], [67, 34, 30, 10], [78, 52, 26, 9], [14, 72, 18, 7], [86, 72, 18, 7]];
+
+export function TdCurseStone({ id, name, size }: { id: string; name: string; size: number }) {
+  const ey = CY - 9;
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className="block shrink-0 overflow-visible" role="img" aria-label={name}>
+      <defs>
+        {SHELL_DEFS(id)}
+        <radialGradient id={`tdb${id}`} cx="38%" cy="30%" r="80%"><stop offset="0" stopColor="#7a1628" /><stop offset=".55" stopColor="#22050c" /><stop offset="1" stopColor="#060103" /></radialGradient>
+        <radialGradient id={`tdg${id}`}><stop offset="35%" stopColor="#ff2448" stopOpacity=".6" /><stop offset="70%" stopColor="#ff6a2a" stopOpacity=".25" /><stop offset="100%" stopColor="#ff2448" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`tdf${id}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ff2448" /><stop offset=".6" stopColor="#ff6a2a" /><stop offset="1" stopColor="#ffd25e" stopOpacity=".9" /></linearGradient>
+        <linearGradient id={`tdhn${id}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#ff2448" /><stop offset="1" stopColor="#fff1c2" /></linearGradient>
+        <linearGradient id={`tdcl${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#5a0a1a" /><stop offset=".55" stopColor="#1a0207" /><stop offset="1" stopColor="#8a1024" /></linearGradient>
+        <filter id={`tdbl${id}`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" /></filter>
+      </defs>
+      <circle cx={CX} cy={CY} r={R + 17} fill={`url(#tdg${id})`} />
+      {/* the fire behind it */}
+      <g>
+        {FLAMES.map(([x, y, h, w], i) => <path key={i} d={flameD(x, y, h, w)} fill={`url(#tdf${id})`} opacity=".9" />)}
+        <animateTransform attributeName="transform" type="translate" values="0 0; 0 -1.4; 0 .6; 0 0" dur="1.6s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="1;.8;1" dur="1.1s" repeatCount="indefinite" />
+      </g>
+      {FLAMES.filter((_, i) => i < 5).map(([x, y, h, w], i) => <path key={`in${i}`} d={flameD(x, y + 2, h * .55, w * .5)} fill="#ffe08a" opacity=".75" />)}
+      {/* horns */}
+      <path d="M33 34 C25 30 19 21 21 9 C26 18 33 21 42 26 Z" fill={`url(#tdhn${id})`} stroke="#3a0610" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M67 34 C75 30 81 21 79 9 C74 18 67 21 58 26 Z" fill={`url(#tdhn${id})`} stroke="#3a0610" strokeWidth="1.4" strokeLinejoin="round" />
+      <Body id={id} fill={`url(#tdb${id})`}>
+        <path d="M16 78 Q50 64 84 78 V100 H16Z" fill="#ff2448" opacity=".14" />
+      </Body>
+      <circle cx={CX} cy={CY} r={R} fill="none" stroke="#ff2448" strokeWidth="2" />
+      {/* burning slanted eyes and a grin, like the 헬 바둑알 */}
+      <g filter={`url(#tdbl${id})`}><path d={`M33 ${ey - 5} L45 ${ey} L45 ${ey + 9} L33 ${ey + 6} Z`} fill="#ff3355" /><path d={`M67 ${ey - 5} L55 ${ey} L55 ${ey + 9} L67 ${ey + 6} Z`} fill="#ff3355" /></g>
+      <path d={`M34 ${ey - 3.4} L44 ${ey + .6} L44 ${ey + 7.4} L34 ${ey + 4.8} Z`} fill="#fff4f6" />
+      <path d={`M66 ${ey - 3.4} L56 ${ey + .6} L56 ${ey + 7.4} L66 ${ey + 4.8} Z`} fill="#fff4f6" />
+      <path d={`M38 ${CY + 11} q12 7 24 0`} fill="none" stroke="#ff6b80" strokeWidth="2.2" strokeLinecap="round" />
+      <path d={`M43 ${CY + 13.4} l2 3 2 -2.4 M53 ${CY + 13.4} l2 2.4 2 -3`} fill="none" stroke="#fff4f6" strokeWidth="1.3" strokeLinejoin="round" />
+      {/* the cursed clover: black-red leaves, glowing veins */}
+      <g filter={`url(#tdbl${id})`}><circle cx="73" cy="78" r="13" fill="#ff2448" opacity=".55" /></g>
+      <Clover x={73} y={79} s={8.6} fill={`url(#tdcl${id})`} line="#ff3355" rot={-14} vein="#ff9a5c" />
+      {/* embers */}
+      {[[16, 30, 1.6], [86, 26, 1.4], [90, 50, 1.2], [10, 50, 1.3], [60, 8, 1.2]].map(([x, y, r], i) => (
+        <circle key={i} cx={x} cy={y} r={r} fill="#ffb347">
+          <animate attributeName="cy" values={`${y};${y - 6};${y}`} dur={`${2 + i * .3}s`} repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;.2;1" dur={`${2 + i * .3}s`} repeatCount="indefinite" />
+        </circle>
+      ))}
     </svg>
   );
 }
