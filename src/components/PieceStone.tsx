@@ -15,7 +15,7 @@ import { useBoardStoneIcons } from './StoneIconToggle';
  *
  * A game says who sits where with <PieceOwners.Provider value={[nickname per seat]}> (or <MyPieces seat={n}> for
  * a game against the AI) and draws each piece with <PieceStone seat colors>{the game's own piece}</PieceStone>.
- * The stone is the piece: drawn at the piece's own size, with no ring (a supporter's piece wears a thin rainbow
+ * The stone is the piece: drawn at the piece's own size, with no ring and no 퍼즐의 탑 border (a supporter's piece wears a thin rainbow
  * rim instead of the full cover). Sides must still
  * read apart, so a stone is recoloured (never reshaped) when it would be mistaken for another side's:
  * - two players with the same stone: the later seat's is recoloured;
@@ -196,7 +196,7 @@ export default function PieceStone({ seat, colors, square = false, className = '
       body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: same && own ? recolour(own) : undefined }}><Stone name={name} size={64} icon={`m${tier}`} cover={false} /></span>;
     }
   } else if (piece) {
-    body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: piece.filter ?? undefined, transform: piece.tint ? undefined : fit }}>{piece.tint ? <TintStone color={piece.tint} /> : <Stone name={piece.name} size={64} cover={false} />}</span>;
+    body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: piece.filter ?? undefined, transform: piece.tint ? undefined : fit }}>{piece.tint ? <TintStone color={piece.tint} /> : <Stone name={piece.name} size={64} cover={false} border={0} />}</span>;
   }
   if (!body && !supporter) return <>{children}</>;
   return (

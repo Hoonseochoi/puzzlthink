@@ -21,7 +21,7 @@ const crown = (x: number, y: number, s: number) =>
  */
 const TileStone = memo(function TileStone({ name, stone }: { name: string | null; stone: string | null }) {
   return <span className="block aspect-square w-[60%] drop-shadow-[0_1px_1.5px_rgba(0,0,0,.6)] [&_svg]:h-full [&_svg]:w-full">
-    <Stone name={name ?? '·'} size={24} stone={name ? stone : 'white'} cover={false} />
+    <Stone name={name ?? '·'} size={24} stone={name ? stone : 'white'} cover={false} border={0} />
   </span>;
 });
 

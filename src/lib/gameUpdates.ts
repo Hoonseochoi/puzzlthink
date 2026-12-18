@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/18', icon: Wrench,
+        ko: { title: '탑 테두리가 있으면 게임판의 말이 커지던 문제를 고쳤어요', desc: '퍼즐의 탑 테두리를 얻은 사람의 바둑알이 벽바둑 같은 게임판에서 칸보다 크게 그려지던 문제예요. 이제 게임판의 말은 테두리 없이 칸 크기에 맞게 나와요.' },
+        en: { title: 'Fixed oversized pieces for players with a tower border', desc: 'Players with a Puzzle Tower border had their stone drawn bigger than a square on game boards such as Wall Go. Board pieces now fit their square, without the border.' },
+      },
+      {
         date: '12/18', icon: Timer,
         ko: { title: '층마다 시간을 넉넉하게 늘렸어요', desc: '모든 층의 제한 시간을 두 배로 늘렸어요. 「○분 안에」 도전 층도 1.5배로 늘려서, 서두르지 않고 차분히 풀 수 있어요.' },
         en: { title: 'More time on every floor', desc: 'Every floor\'s time limit is doubled, and the "within N minutes" challenge floors get half as much again, so you can play without rushing.' },
