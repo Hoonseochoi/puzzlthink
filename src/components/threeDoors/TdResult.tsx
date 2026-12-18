@@ -4,7 +4,8 @@
 // the day / all-time rankings. The ad sits under the ranking, well away from the buttons.
 import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
-import { Check, Crown, Link2, RotateCcw, Share2 } from 'lucide-react';
+import { BookOpen, Check, Crown, Link2, RotateCcw, Share2 } from 'lucide-react';
+import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -102,6 +103,13 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
               {beat && <li className="flex gap-2"><span aria-hidden>🎰</span>{c.beat(beat[en ? 'en' : 'ko'], fmtOneIn(beat.x, en))}</li>}
               {goal && <li className="flex gap-2 text-white/55"><span aria-hidden>🚪</span>{c.next(goal.m[en ? 'en' : 'ko'], goal.rooms)}</li>}
             </ul>
+            {/* 읽을거리 (운과 확률 articles): the card's last line, away from both ads. */}
+            <nav data-play-hide="articles" aria-label={c.readsLabel} className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border-t border-white/10 px-4 py-2.5 text-[11.5px] font-bold text-white/55">
+              <BookOpen size={13} className="text-[#ffd25e]" />
+              <Link href="/game-theory/three-doors-odds" className="underline decoration-white/25 underline-offset-4 hover:text-white">{c.readsOdds}</Link>
+              <span className="text-white/25">·</span>
+              <Link href="/game-theory/monty-hall-problem" className="underline decoration-white/25 underline-offset-4 hover:text-white">{c.readsMonty}</Link>
+            </nav>
           </div>
         )}
 
