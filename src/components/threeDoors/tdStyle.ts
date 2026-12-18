@@ -21,7 +21,10 @@ export const TD_CSS = `
 .td-in{animation:td-in calc(.5s*var(--td-s)) cubic-bezier(.2,1.3,.4,1) both}
 @keyframes td-in{from{opacity:0;transform:translateY(26px) scale(.86)}}
 
-.td-door{position:relative;width:100%;aspect-ratio:100/160;transition:transform .28s ease,filter .28s ease,opacity .28s;will-change:transform}
+.td-door{position:relative;width:100%;aspect-ratio:100/160;}
+/* phones: the doors are the stage — a touch taller (the art stretches 8%, too little to see) */
+@media (max-width:639px){.td-door{aspect-ratio:100/173}}
+.td-door{transition:transform .28s ease,filter .28s ease,opacity .28s;will-change:transform}
 .td-door[data-dim]{filter:brightness(.42) saturate(.6);transform:scale(.93)}
 .td-door[data-state=pick]{animation:td-tremble calc(.1s*var(--td-s)) linear infinite}
 @keyframes td-tremble{0%,100%{transform:translate3d(0,0,0) rotate(0)}25%{transform:translate3d(-1.6px,.4px,0) rotate(-.6deg)}75%{transform:translate3d(1.6px,-.4px,0) rotate(.6deg)}}

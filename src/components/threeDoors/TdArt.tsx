@@ -360,7 +360,7 @@ export function Door({ theme, v, state, inside, dim = false, reveal = false, del
         ))}
         <div className="td-seam" />
       </div>
-      <svg className="td-frame" viewBox="0 0 100 160" aria-hidden>
+      <svg className="td-frame" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden>
         <defs><filter id="td-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2" /></filter></defs>
         {theme.frame(v)}
       </svg>
