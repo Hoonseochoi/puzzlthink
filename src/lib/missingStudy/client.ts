@@ -154,6 +154,8 @@ export const msStart = (episode: string, fresh: boolean) => call<MsState>('ms_st
 export const msState = (run: string) => call<MsState>('ms_state', { p_run: run });
 export const msPing = (run: string) => call<{ active_ms: number; penalty_ms: number }>('ms_ping', { p_run: run });
 export const msTry = (run: string, lock: LockId, code: string) => call<TryResult>('ms_try', { p_run: run, p_lock: lock, p_code: code });
+/** EP.3: two held cards put together (20271227200000_puzzle_crime_pairs.sql). A miss says only miss: true. */
+export const msPair = (run: string, a: string, b: string) => call<TryResult & { lock?: string; miss?: boolean }>('ms_pair', { p_run: run, p_a: a, p_b: b });
 /** A picture the server keeps for a card (20271216800000_puzzle_crime_card_art.sql): sent once the run holds the card. */
 export const msArt = (run: string, card: string) => call<{ ok: boolean; mime?: string; data?: string; error?: string }>('ms_art', { p_run: run, p_card: card });
 /** 신고: per field, the held cards that field offers (20271216900000_puzzle_crime_report_picks_skip.sql). ok false (an

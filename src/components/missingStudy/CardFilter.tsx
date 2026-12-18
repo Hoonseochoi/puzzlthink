@@ -10,11 +10,12 @@ import { play } from '@/lib/missingStudy/sfx';
 
 type Kind = 'ded' | 'msg' | 'doc' | 'photo' | 'rec';
 const KINDS: { id: Kind; label: string; test: (c: Clue) => boolean }[] = [
-  { id: 'ded', label: '추리', test: (c) => !!c.from },
+  // a combined card (EP.1/2: from) or a written-up deduction (EP.3 pairs and notes: kind 'deduction')
+  { id: 'ded', label: '추리', test: (c) => !!c.from || c.kind === 'deduction' },
   { id: 'msg', label: '대화 · 문자', test: (c) => !c.from && ['chat', 'sms', 'voice'].includes(c.kind) },
   { id: 'doc', label: '글 · 문서', test: (c) => !c.from && ['letter', 'memo', 'log', 'web', 'news', 'postcard', 'calendar', 'receipt'].includes(c.kind) },
   { id: 'photo', label: '사진 · 피드', test: (c) => !c.from && ['photo', 'feed'].includes(c.kind) },
-  { id: 'rec', label: '기록 · 물건', test: (c) => !c.from && ['health', 'parking', 'map', 'taxi', 'tide', 'object', 'deduction'].includes(c.kind) },
+  { id: 'rec', label: '기록 · 물건', test: (c) => !c.from && ['health', 'parking', 'map', 'taxi', 'tide', 'object'].includes(c.kind) },
 ];
 export type CardFilterState = { kind: Kind | null; who: CharId | null };
 export const passes = (f: CardFilterState) => (c: Clue) => (!f.kind || KINDS.find((k) => k.id === f.kind)!.test(c)) && (!f.who || (c.about ?? []).includes(f.who));

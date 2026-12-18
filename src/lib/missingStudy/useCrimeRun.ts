@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
 import { walletChanged } from '@/lib/pieceWallet';
 import type { CharId, HintTarget, LockId, Reveal } from './types';
-import { type LocalSave, type MsState, type WordScore, emptySave, loadSave, msHint, msPing, msStart, msState, msTry, writeSave } from './client';
+import { type LocalSave, type MsState, type WordScore, emptySave, loadSave, msHint, msPing, msStart, msState, msPair, msTry, writeSave } from './client';
 
 export type LockFeedback = 'idle' | 'busy' | 'wrong' | 'open' | 'slow';
 /** Someone's word on a wrong pick, as the server tells it when it marks the pick wrong (ms_try `react`). */
@@ -122,6 +122,22 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     return { fb: 'open' };
   }, [collect, refresh]);
 
+  /** EP.3: two cards put together. 'open' with the pair's id, or 'miss' (nothing counted). */
+  const pair = useCallback(async (a: string, b: string): Promise<{ fb: 'open' | 'miss' | 'idle'; lock?: string; again?: boolean; error?: string }> => {
+    const cur = stRef.current;
+    if (!cur) return { fb: 'idle' };
+    const { data, error: e } = await msPair(cur.run, a, b);
+    if (!data) return { fb: 'idle', error: e === 'offline' ? '연결이 끊겼어요' : '다시 시도해 주세요' };
+    syncedAt.current = Date.now();
+    if (!data.ok || !data.lock) return { fb: data.error ? 'idle' : 'miss', error: data.error ? '다시 시도해 주세요' : undefined };
+    const lock = data.lock as LockId;
+    const reveal = data.reveal ?? {};
+    setSt((p) => (p ? { ...p, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
+    if (!data.again) { collect(reveal.grant ?? []); onReveal.current?.(lock, reveal); }
+    void refresh();
+    return { fb: 'open', lock, again: !!data.again };
+  }, [collect, refresh]);
+
   const buyHint = useCallback(async (target: HintTarget, tier: number, pay: 'token' | 'piece'): Promise<string | null> => {
     const cur = stRef.current;
     if (!cur) return '다시 시도해 주세요';
@@ -142,5 +158,5 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     return true;
   }, [episode, setSave, take]);
 
-  return { st, patch: setSt, refresh, save, setSave, error, locked, askResume, setAskResume, clockMs, collect, tryLock, buyHint, restart, member: !!user };
+  return { st, patch: setSt, refresh, save, setSave, error, locked, askResume, setAskResume, clockMs, collect, tryLock, pair, buyHint, restart, member: !!user };
 }

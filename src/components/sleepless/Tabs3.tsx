@@ -1,18 +1,18 @@
 "use client";
 
-// EP.3: the five tabs along the bottom (owner 12/15: tabs to move between, no sheets stacked on sheets). Each tab keeps
+// EP.3: the four tabs along the bottom (owner 12/15: tabs to move between, no sheets stacked on sheets; 12/18: fewer
+// screens, the evidence box is where cards are put together). Each tab keeps
 // its own place (the room open in 「현장」, the phone open in 「폰」), and the back key only steps back inside the tab
 // in front. The badges say where something new is waiting.
-import { Map as MapIcon, MessageCircle, Network, Smartphone, Users } from 'lucide-react';
+import { FolderOpen, Map as MapIcon, Smartphone, Users } from 'lucide-react';
 import { play } from '@/lib/missingStudy/sfx';
 
-export type Tab3 = 'scene' | 'phone' | 'moa' | 'people' | 'board';
+export type Tab3 = 'scene' | 'phone' | 'box' | 'people';
 export const TABS3: { id: Tab3; label: string; icon: typeof MapIcon }[] = [
   { id: 'scene', label: '현장', icon: MapIcon },
   { id: 'phone', label: '폰', icon: Smartphone },
-  { id: 'moa', label: '모아', icon: MessageCircle },
+  { id: 'box', label: '증거', icon: FolderOpen },
   { id: 'people', label: '인물', icon: Users },
-  { id: 'board', label: '추리판', icon: Network },
 ];
 
 export function TabBar3({ tab, onTab, badges }: { tab: Tab3; onTab: (t: Tab3) => void; badges: Partial<Record<Tab3, number | boolean>> }) {
