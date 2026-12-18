@@ -86,7 +86,7 @@ const article: GTArticle = {
           { type: 'h3', text: '큰 수의 법칙은 갚아 주지 않고, 묽게 만들어요' },
           { type: 'p', text: '판을 많이 하면 평균이 2에 가까워지는 건 맞아요. 하지만 그건 나쁜 판을 좋은 판이 **갚아 줘서**가 아니에요. 0, 0, 0으로 시작한 뒤 100판을 더 하면 그 100판의 평균은 여전히 2이고, 전체 103판의 평균 기댓값은 200 ÷ 103 ≈ 1.94예요. 처음의 손해는 되돌려지지 않고, 판이 쌓일수록 **희석**될 뿐이에요.' },
           { type: 'figure', node: <TdRunSim en={false} />, caption: '버튼을 누르면 브라우저가 3개의 문 규칙(방마다 2/3)으로 100판을 대신 해요. 긴 판 바로 다음 판의 평균을 보면, 잘된 판 뒤에도 못된 판 뒤에도 앞날은 똑같다는 걸 확인할 수 있어요.' },
-          { type: 'p', text: '"첫 방 탈락 연속"도 눈여겨보세요. 100판을 하면 첫 방에서 **세 판 연속** 떨어지는 구간이 한 번이라도 나올 확률이 93%, 네 판 연속은 57%, 다섯 판 연속도 24%예요. 운이 나쁜 구간은 이상한 일이 아니라 거의 반드시 오는 일이에요.' },
+          { type: 'p', text: '"첫 방 탈락 연속"도 눈여겨보세요. 100판을 하면 첫 방에서 **세 판 연속** 떨어지는 구간이 한 번이라도 나올 확률이 93%, 네 판 연속은 57%, 다섯 판 연속도 24%예요. 운이 나쁜 구간은 이상한 일이 아니라 거의 반드시 오는 일이에요. 그 다섯 판 연속에는 아이콘도 있어요. 「[지옥의 네잎클로버](/game-theory/three-doors-lucky-icons)」예요.' },
         ],
       },
       {
@@ -170,7 +170,7 @@ const article: GTArticle = {
           { type: 'h3', text: 'The law of large numbers does not repay; it dilutes' },
           { type: 'p', text: 'Play enough and your average does approach 2. But not because good runs **pay back** the bad ones. Start with 0, 0, 0 and play 100 more: those 100 still average 2, and the expected average over all 103 runs is 200 ÷ 103 ≈ 1.94. The early shortfall is never returned; it is just **diluted** as runs pile up.' },
           { type: 'figure', node: <TdRunSim en />, caption: 'Each press has your browser play 100 runs under the Three Doors rule (2/3 per room). Look at the average right after a long run: what comes next is the same after good runs and bad.' },
-          { type: 'p', text: 'Watch the "Longest 0-streak" too. Over 100 runs, the chance of at least one stretch of **three first-door exits in a row** is 93%; four in a row, 57%; even five in a row, 24%. Bad stretches are not strange. They are almost guaranteed.' },
+          { type: 'p', text: 'Watch the "Longest 0-streak" too. Over 100 runs, the chance of at least one stretch of **three first-door exits in a row** is 93%; four in a row, 57%; even five in a row, 24%. Bad stretches are not strange. They are almost guaranteed. Five in a row even has its own icon: [the Hell Clover](/game-theory/three-doors-lucky-icons).' },
         ],
       },
       {

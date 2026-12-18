@@ -9,7 +9,7 @@ export const TD_READS = [
   { slug: 'three-doors-odds', ko: ['3개의 문 확률표', '1~40번째 방까지, 로또·동전·벼락과 비교한 확률표와 계산기'], en: ['Three Doors odds table', 'Rooms 1 to 40 next to lotteries, coins and lightning, with a calculator'] },
   { slug: 'monty-hall-problem', ko: ['몬티홀 문제', '사회자가 문을 열어 주면 바꾸는 게 왜 2/3일까? 1,000판 시뮬레이터'], en: ['The Monty Hall problem', 'Why switching wins 2/3 once the host opens a door, with a simulator'] },
   { slug: 'what-is-luck', ko: ['운이 좋다는 건 무엇일까', '평균 2개의 방, 도박사의 오류, 핫핸드, 판 수와 최고 기록'], en: ['What does it mean to be lucky?', 'An average of 2 rooms, the gambler’s fallacy, the hot hand and records'] },
-  { slug: 'three-doors-lucky-icons', ko: ['행운 아이콘은 얼마나 희귀할까', '1/3,325는 평균 몇 판? 기하분포로 계산한 아이콘 확률'], en: ['How rare are the lucky icons?', 'How many runs 1 in 3,325 takes, by the geometric distribution'] },
+  { slug: 'three-doors-lucky-icons', ko: ['행운 아이콘은 얼마나 희귀할까', '1/3,325는 평균 몇 판? 지옥의 네잎클로버까지 기하분포로 계산'], en: ['How rare are the lucky icons?', 'How many runs 1 in 3,325 takes, Hell Clover included'] },
 ] as const;
 
 export default function TdReads({ locale, className = '' }: { locale: string; className?: string }) {

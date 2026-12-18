@@ -3,8 +3,8 @@
 // Server components, plain SVG/HTML; every number is computed from src/lib/threeDoorsOdds.ts at render time.
 import { DoorOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { TdIconStone, type TdBadgeRooms } from '@/components/threeDoors/TdIcons';
-import { MILESTONES, coinStreak, fmtOneIn, fmtPercent, oneIn, passedAt, topPercent } from '@/lib/threeDoorsOdds';
+import { TdCurseStone, TdIconStone, type TdBadgeRooms } from '@/components/threeDoors/TdIcons';
+import { MILESTONES, TD_CURSE_STREAK, coinStreak, curseOneIn, fmtOneIn, fmtPercent, oneIn, passedAt, topPercent } from '@/lib/threeDoorsOdds';
 
 const ACC = '#ffcc4d';
 const BLUE = '#5aa9ff';
@@ -169,5 +169,30 @@ export function TdIconRow({ en }: { en: boolean }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** 「지옥의 네잎클로버」 (td-curse): the stone next to its rule, the first door's 헬 five runs in a row, one dot a run. */
+export function TdCurseCard({ en }: { en: boolean }) {
+  const name = en ? 'Hell Clover' : '지옥의 네잎클로버';
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-[#ff2448]/25 bg-[#ff2448]/[.06] px-5 py-4 sm:flex-row sm:gap-5">
+      <TdCurseStone id="gt-td-curse" name={name} size={80} />
+      <div className="min-w-0 text-center sm:text-left">
+        <p className="text-[15px] font-black text-white/90">{name}</p>
+        <p className="mt-0.5 break-keep text-[12.5px] font-bold text-white/60">
+          {en ? `Out at the first door, ${TD_CURSE_STREAK} ranked runs in a row` : `랭킹 판에서 첫 번째 문 헬, ${TD_CURSE_STREAK}판 연속`}
+          {' · '}<span className="font-mono text-[#ff8a9c]">{en ? `1 in ${curseOneIn()}` : `1/${curseOneIn()}`}</span>
+        </p>
+        <ol aria-hidden className="mt-2.5 flex items-center justify-center gap-1.5 sm:justify-start">
+          {Array.from({ length: TD_CURSE_STREAK }, (_, i) => (
+            <li key={i} className="flex flex-col items-center gap-0.5">
+              <span className="grid size-6 place-items-center rounded-full bg-[#ff2448]/80 text-[10px] font-black text-white">1/3</span>
+              <span className="text-[9.5px] font-bold text-white/40">{en ? `run ${i + 1}` : `${i + 1}판`}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
   );
 }

@@ -1,10 +1,12 @@
 // 운과 확률 4: how rare the 3개의 문 lucky icons are (td-5 … td-20: granted the moment a ranked run gets through room
 // 5, 10, 15 or 20; supabase/migrations/20271228110000_three_doors.sql), read through the geometric distribution.
 // All figures exact: runs until the first success (mean 1/p, median ln 2 / p, 90% ln 10 / p), doors opened until the
-// first n-room run D_n = 3(1.5^n − 1), and the chance within m runs 1 − (1 − p)^m.
+// first n-room run D_n = 3(1.5^n − 1), and the chance within m runs 1 − (1 − p)^m. The fifth icon, td-curse 「지옥의
+// 네잎클로버」 (TD_CURSE_STREAK first-door 헬 endings in a row, 20271229100000_three_doors_curse.sql): (1/3)^5 = 1/243 a
+// window, (1 − q^k) / ((1 − q) q^k) = 363 runs on average; median 253 and 90% 831 runs from the streak Markov chain.
 import type { GTArticle, GTBlock } from '../types';
 import { GroupedBars } from '@/components/game-theory/GTSolvedCharts';
-import { TdChallenge, TdIconRow } from '@/components/game-theory/ThreeDoorsFigures';
+import { TdChallenge, TdCurseCard, TdIconRow } from '@/components/game-theory/ThreeDoorsFigures';
 import { fmtOneIn, oneIn } from '@/lib/threeDoorsOdds';
 
 type Loc = 'ko' | 'en';
@@ -53,29 +55,29 @@ function windowChart(loc: Loc) {
 const article: GTArticle = {
   slug: 'three-doors-lucky-icons',
   category: 'luck',
-  updated: '2026-12-18',
+  updated: '2026-12-19',
   games: ['threeDoors'],
   related: ['three-doors-odds', 'what-is-luck', 'monty-hall-problem', 'russian-roulette-odds'],
   ko: {
     meta: {
       title: '3개의 문 행운 아이콘은 얼마나 희귀할까 — 1/7.6부터 1/3,325까지, 기하분포로 계산 | 운과 확률',
-      description: '3개의 문의 행운 아이콘 4개(5·10·15·20번째 방)는 몇 판, 몇 번의 문을 열어야 나올까요. 평균 판 수, 절반·90%가 얻는 판 수, 평균 9,973번의 문, 1/3,325가 동전·주사위·포커로 얼마나 드문지, 그리고 기하분포가 알려 주는 뽑기 확률 읽는 법.',
-      keywords: ['3개의 문 아이콘', '3개의 문 행운 아이콘', '기하분포', '기하분포 예시', '뽑기 확률 계산', '확률 1% 몇 번', '연속 성공 기댓값', '1/3325 확률'],
+      description: '3개의 문의 행운 아이콘 4개(5·10·15·20번째 방)는 몇 판, 몇 번의 문을 열어야 나올까요. 평균 판 수, 절반·90%가 얻는 판 수, 평균 9,973번의 문, 1/3,325가 동전·주사위·포커로 얼마나 드문지, 지옥의 네잎클로버(1/243)가 평균 363판인 이유, 그리고 기하분포가 알려 주는 뽑기 확률 읽는 법.',
+      keywords: ['3개의 문 아이콘', '3개의 문 행운 아이콘', '기하분포', '기하분포 예시', '뽑기 확률 계산', '확률 1% 몇 번', '연속 성공 기댓값', '1/3325 확률', '지옥의 네잎클로버'],
     },
     title: '행운 아이콘은 얼마나 희귀할까',
     lead: '1/7.6부터 1/3,325까지. 몇 판, 몇 번의 문이 필요한지 기하분포로 계산했어요.',
     intro: [
-      '[3개의 문](/three-doors)에는 방을 깊이 통과한 사람만 받는 행운 아이콘이 4개 있어요. 5번째 방을 통과하면 「네잎클로버」, 10번째 방은 「행운의 열쇠」, 15번째 방은 「문틈의 별빛」, 20번째 방은 「무지개 행운」. 랭킹에 오르는 판에서 그 방을 통과하는 순간 받고, 한 번 받으면 계속 남아요.',
+      '[3개의 문](/three-doors)에는 방을 깊이 통과한 사람만 받는 행운 아이콘이 4개 있어요. 5번째 방을 통과하면 「네잎클로버」, 10번째 방은 「행운의 열쇠」, 15번째 방은 「문틈의 별빛」, 20번째 방은 「무지개 행운」. 랭킹에 오르는 판에서 그 방을 통과하는 순간 받고, 한 번 받으면 계속 남아요. 정반대인 다섯 번째 아이콘도 있어요. 첫 번째 문에서 다섯 판 연속 헬을 만나면 받는 「지옥의 네잎클로버」(1/243)예요.',
       '아이콘 옆에 적힌 1/7.6, 1/58, 1/438, 1/3,325는 한 판에서 그 방까지 갈 확률이에요. 그런데 정말 궁금한 건 이거죠. "그래서 몇 판을 해야 받을 수 있는데?" 이 글은 그 질문에 답하면서, 생활 속 뽑기 확률을 읽는 데도 쓸 수 있는 **기하분포**를 소개해요.',
     ],
-    summary: '행운 아이콘 4개(5·10·15·20번째 방)를 얻으려면 평균 몇 판, 몇 번의 문이 필요한지. 절반과 90%가 얻는 판 수, 1/3,325의 희귀함, 기하분포로 뽑기 확률 읽기.',
+    summary: '행운 아이콘 4개(5·10·15·20번째 방)를 얻으려면 평균 몇 판, 몇 번의 문이 필요한지. 절반과 90%가 얻는 판 수, 1/3,325의 희귀함, 지옥의 네잎클로버의 연속 확률, 기하분포로 뽑기 확률 읽기.',
     sections: [
       {
         id: 'icons', title: '네 개의 아이콘과 한 판 확률',
         blocks: [
           { type: 'figure', node: <TdIconRow en={false} />, caption: '방이 깊을수록 바둑알이 화려해져요. 20번째 방의 「무지개 행운」만 빛이 움직여요.' },
           { type: 'p', text: '한 판에서 n번째 방을 통과할 확률은 (2/3)ⁿ이에요([확률표](/game-theory/three-doors-odds) 참고). 5번째 방은 1/7.6이라 몇 판이면 금방 오지만, 20번째 방은 1/3,325예요. 방 5개 차이가 확률로는 7.6배씩, 네 단계 사이에 400배 넘게 벌어져요.' },
-          { type: 'callout', tone: 'note', title: '모으기는 사실 "20번째 방 한 번"이에요', text: '20번째 방을 통과한 판은 그 길에 5·10·15번째 방도 지나가요. 그래서 네 개를 다 모으는 데 필요한 건 20번째 방을 **한 번** 통과하는 판 하나예요. 여러 개를 따로 모으는 수집처럼 보이지만, 가장 희귀한 하나가 전부를 정해요.' },
+          { type: 'callout', tone: 'note', title: '모으기는 사실 "20번째 방 한 번"이에요', text: '20번째 방을 통과한 판은 그 길에 5·10·15번째 방도 지나가요. 그래서 네 개를 다 모으는 데 필요한 건 20번째 방을 **한 번** 통과하는 판 하나예요. 여러 개를 따로 모으는 수집처럼 보이지만, 가장 희귀한 하나가 전부를 정해요. 다섯 번째 「지옥의 네잎클로버」만은 따로예요. 정반대의 운이라 같은 판에서는 절대 함께 오지 않아요.' },
         ],
       },
       {
@@ -121,6 +123,24 @@ const article: GTArticle = {
         ],
       },
       {
+        id: 'hell-clover', title: '다섯 번째 아이콘: 지옥의 네잎클로버',
+        lead: '깊이 들어간 운이 아니라, 첫 문에서 계속 떨어진 운에 주는 아이콘이에요.',
+        blocks: [
+          { type: 'figure', node: <TdCurseCard en={false} />, caption: '헬 바둑알이 직접 아이콘이 됐어요. 뒤에서 불꽃이 일렁여요.' },
+          { type: 'p', text: '「지옥의 네잎클로버」는 **첫 번째 문에서 헬 바둑알을 다섯 판 연속** 만나면 받아요. 한 판이 첫 문에서 끝날 확률은 1/3이고 판끼리는 독립이라, 다섯 판 연속은 (1/3)⁵ = **1/243**이에요. 랭킹에 오르는 판만 세고, 첫 문 앞에서 그만둔 판은 세지도 끊지도 않아요. 문을 하나라도 통과한 판이 나오면 연속은 0으로 돌아가요.' },
+          { type: 'callout', tone: 'tip', title: '다섯 번 통과와 다섯 번 탈락: 정확히 32배', text: '「네잎클로버」(5번째 방)는 한 판 안에서 문 5개를 연속으로 통과하는 일이라 (2/3)⁵ = 32/243 ≈ 1/7.6이에요. 「지옥의 네잎클로버」는 다섯 판 연속 첫 문에서 떨어지는 일이라 (1/3)⁵ = 1/243이에요. 같은 "다섯 번 연속"이지만 한 번의 확률이 2/3와 1/3로 2배 차이라서, 다섯 번이면 2⁵ = **32배**로 벌어져요.' },
+          { type: 'h3', text: '평균 243판이 아니라 363판' },
+          { type: 'p', text: '다섯 판씩 묶으면 1/243이니 평균 243판이면 될 것 같죠. 실제 평균은 **363판**이에요. 연속은 중간에 끊기면 처음부터 다시 쌓아야 하기 때문이에요. 위에서 문을 센 방법 그대로, 한 번의 확률이 q인 일이 k번 연속으로 처음 나올 때까지의 평균은 (1 − qᵏ) / ((1 − q)·qᵏ)이에요. q = 1/3, k = 5를 넣으면 (242/243) × 243 × 1.5 = 363판이에요. 같은 식에 q = 2/3를 넣으면 앞의 3 × (1.5ⁿ − 1)이 나와요. 방을 연속으로 통과하는 일과 첫 문에서 연속으로 떨어지는 일은 같은 수학이에요.' },
+          { type: 'list', items: [
+            '**절반이 받는 판 수**: 253판',
+            '**90%가 받는 판 수**: 831판',
+            '**1,000판 안에 받을 확률**: 93.8% (같은 1,000판에서 「무지개 행운」은 26%)',
+          ] },
+          { type: 'p', text: '판 수로 보면 「문틈의 별빛」(평균 438판)보다 조금 빨리 오고, 「무지개 행운」(3,325판)보다는 9배 빨리 와요. 한 번에 일어날 확률 1/243만 보면 동전 앞면 8번 연속(1/256)과 비슷한 희귀함이에요.' },
+          { type: 'p', text: '결과 화면은 지금 몇 연속인지 보여 줘요. 4연속이라면 다음 판에서 받을 확률은 얼마일까요? 정확히 **1/3**이에요. 앞의 네 판은 다음 판의 첫 문에 아무 영향이 없어요. 그래서 4연속까지 간 사람 셋 중 둘은 아이콘 바로 앞에서 다시 0이 돼요. 이름 그대로, 악운도 운이에요.' },
+        ],
+      },
+      {
         id: 'lessons', title: '기하분포로 뽑기 확률 읽기',
         lead: '3개의 문의 아이콘에서 배운 계산은 확률이 정해진 모든 "될 때까지 하기"에 그대로 쓸 수 있어요.',
         blocks: [
@@ -143,23 +163,23 @@ const article: GTArticle = {
   en: {
     meta: {
       title: 'How rare are the Three Doors lucky icons? From 1 in 7.6 to 1 in 3,325, worked out with the geometric distribution | Luck and probability',
-      description: 'How many runs, and how many doors, does each of the four Three Doors lucky icons (rooms 5, 10, 15, 20) take? The average, the half-way and 90% marks, 9,973 doors on average, how rare 1 in 3,325 is next to coins, dice and poker, and what the geometric distribution teaches about any keep-trying odds.',
-      keywords: ['Three Doors icons', 'Three Doors lucky icons', 'geometric distribution', 'geometric distribution example', 'how many tries for 1 percent', 'expected trials until success', 'expected time to n consecutive successes', '1 in 3325 odds'],
+      description: 'How many runs, and how many doors, does each of the four Three Doors lucky icons (rooms 5, 10, 15, 20) take? The average, the half-way and 90% marks, 9,973 doors on average, how rare 1 in 3,325 is next to coins, dice and poker, why the Hell Clover (1 in 243) takes 363 runs on average, and what the geometric distribution teaches about any keep-trying odds.',
+      keywords: ['Three Doors icons', 'Three Doors lucky icons', 'geometric distribution', 'geometric distribution example', 'how many tries for 1 percent', 'expected trials until success', 'expected time to n consecutive successes', '1 in 3325 odds', 'Three Doors Hell Clover'],
     },
     title: 'How rare are the lucky icons?',
     lead: 'From 1 in 7.6 to 1 in 3,325: how many runs and how many doors each takes, by the geometric distribution.',
     intro: [
-      '[Three Doors](/three-doors) has four lucky icons for players who go deep: Four-Leaf Clover for getting through room 5, Lucky Key for room 10, Starlight Through the Door for room 15 and Rainbow Luck for room 20. You earn one the moment a ranked run gets through that room, and it stays yours.',
+      '[Three Doors](/three-doors) has four lucky icons for players who go deep: Four-Leaf Clover for getting through room 5, Lucky Key for room 10, Starlight Through the Door for room 15 and Rainbow Luck for room 20. You earn one the moment a ranked run gets through that room, and it stays yours. There is also a fifth icon for the opposite luck: the Hell Clover (1 in 243), for meeting hell behind the very first door five runs in a row.',
       'The 1 in 7.6, 1 in 58, 1 in 438 and 1 in 3,325 next to them are the odds of reaching that room in a single run. But the question everyone really has is: "So how many runs will it take?" This article answers it, and along the way introduces the **geometric distribution**, which works for any keep-trying odds in everyday life.',
     ],
-    summary: 'How many runs and doors each of the four lucky icons (rooms 5, 10, 15, 20) takes: averages, half-way and 90% marks, how rare 1 in 3,325 is, and reading keep-trying odds with the geometric distribution.',
+    summary: 'How many runs and doors each of the four lucky icons (rooms 5, 10, 15, 20) takes: averages, half-way and 90% marks, how rare 1 in 3,325 is, the streak odds of the Hell Clover, and reading keep-trying odds with the geometric distribution.',
     sections: [
       {
         id: 'icons', title: 'Four icons and their one-run odds',
         blocks: [
           { type: 'figure', node: <TdIconRow en />, caption: 'The deeper the room, the finer the stone. Only room 20’s Rainbow Luck has moving light.' },
           { type: 'p', text: 'The chance of getting through room n in one run is (2/3)ⁿ (see [the odds table](/game-theory/three-doors-odds)). Room 5 is 1 in 7.6, so it comes along within a few runs; room 20 is 1 in 3,325. Each five rooms is 7.6 times rarer, and across the four steps the odds spread more than 400-fold.' },
-          { type: 'callout', tone: 'note', title: 'Collecting them all is really "room 20, once"', text: 'A run through room 20 passes rooms 5, 10 and 15 on the way. So the whole set takes exactly **one** run that gets through room 20. It looks like collecting four things separately, but the rarest one decides everything.' },
+          { type: 'callout', tone: 'note', title: 'Collecting them all is really "room 20, once"', text: 'A run through room 20 passes rooms 5, 10 and 15 on the way. So the whole set takes exactly **one** run that gets through room 20. It looks like collecting four things separately, but the rarest one decides everything. The fifth, the Hell Clover, stands apart: it is the opposite luck, so it can never come in the same run.' },
         ],
       },
       {
@@ -202,6 +222,24 @@ const article: GTArticle = {
           ] },
           { type: 'h3', text: 'Beyond: rooms 25, 30 and 40' },
           { type: 'p', text: 'The icons stop at room 20, but the rooms do not. Room 25 is 1 in 25,251, room 30 is 1 in 191,751 and room 40 is 1 in 11.06 million. At 1,000 runs a day, room 30 comes once every 192 days on average, and the chance of getting through it at least once in a year (365,000 runs) is 85%. At the same pace, room 40 takes 30 years on average.' },
+        ],
+      },
+      {
+        id: 'hell-clover', title: 'The fifth icon: the Hell Clover',
+        lead: 'Not for going deep, but for falling at the first door again and again.',
+        blocks: [
+          { type: 'figure', node: <TdCurseCard en />, caption: 'The hell stone itself became the icon, with flames flickering behind it.' },
+          { type: 'p', text: 'The Hell Clover is yours when you meet the hell stone **behind the very first door five runs in a row**. A run ends at the first door with probability 1/3, and runs are independent, so five in a row is (1/3)⁵ = **1 in 243**. Only ranked runs count; a run you leave at the first door neither counts nor breaks the streak, and any run that gets through a door resets it to zero.' },
+          { type: 'callout', tone: 'tip', title: 'Five passes against five falls: exactly 32 times', text: 'Four-Leaf Clover (room 5) means getting through five doors in a row within one run: (2/3)⁵ = 32/243, about 1 in 7.6. The Hell Clover means falling at the first door five runs in a row: (1/3)⁵ = 1/243. Both are "five in a row", but one step is 2/3 against 1/3, twice as likely, so over five steps the gap is 2⁵ = **32 times**.' },
+          { type: 'h3', text: '363 runs on average, not 243' },
+          { type: 'p', text: 'A block of five runs comes up all-hell 1 time in 243, so you might expect 243 runs on average. The real average is **363 runs**, because a broken streak has to be built again from scratch. By the same reasoning we used to count doors, the average wait for k successes in a row, each with probability q, is (1 − qᵏ) / ((1 − q)·qᵏ). With q = 1/3 and k = 5 that is (242/243) × 243 × 1.5 = 363 runs. Put q = 2/3 into the same formula and out comes 3 × (1.5ⁿ − 1) from above: passing rooms in a row and falling at the first door in a row are the same mathematics.' },
+          { type: 'list', items: [
+            '**Half of players by**: 253 runs',
+            '**90% by**: 831 runs',
+            '**Chance within 1,000 runs**: 93.8% (Rainbow Luck in the same 1,000 runs: 26%)',
+          ] },
+          { type: 'p', text: 'Counted in runs, it comes a little sooner than Starlight (438 on average) and nine times sooner than Rainbow Luck (3,325). Its one-shot odds of 1 in 243 are about as rare as eight heads in a row (1 in 256).' },
+          { type: 'p', text: 'The result screen shows your current streak. At four in a row, what is the chance the next run earns it? Exactly **1 in 3**. The four runs behind you have no effect on the next first door. So two in three players who reach four in a row drop back to zero one step short. As the icon says, bad luck is luck too.' },
         ],
       },
       {
