@@ -1,6 +1,6 @@
 "use client";
 
-// 주차장 뺏기: the lot. Vehicles follow the finger along their lane (transform only, no React render while dragging),
+// 오늘의 주차장: the lot. Vehicles follow the finger along their lane (transform only, no React render while dragging),
 // snap to a bay on release, and give a little spring when they hit something. Any change of the board from outside
 // (undo, restart, a replay step) slides the vehicles that moved from where they were (FLIP), so every change is a motion.
 // The hypercar leaves through the light gate with a rose-gold trail and a flash.

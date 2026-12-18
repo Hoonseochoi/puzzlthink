@@ -106,7 +106,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
         const scores = wins.map((r) => num(r.detail.scoreMs)).filter((v) => Number.isFinite(v));
         return { clears: wins.length, fastest: scores.length ? Math.min(...scores) : null };
       })(),
-      // 주차장 뺏기: lots cleared (distinct), and how many clears won a lot
+      // 오늘의 주차장: lots cleared (distinct), and how many clears won a lot
       parking: (() => {
         const wins = solo.filter((r) => r.game === 'parking' && r.result === 'win' && !r.detail.flag);
         const lots = new Set(wins.map((r) => String(r.detail.lot ?? r.detail.day)));

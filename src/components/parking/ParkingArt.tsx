@@ -1,4 +1,4 @@
-// 주차장 뺏기: pictures outside the game — the title screen's key art, the home card, the tutorial and the guide.
+// 오늘의 주차장: pictures outside the game — the title screen's key art, the home card, the tutorial and the guide.
 // The demo lot is drawn by hand for these pictures (not from the pool): 3 moves — C down 3, D up 1, the hypercar out.
 import type { CSSProperties, ReactNode } from 'react';
 import InlineSteps from '@/components/ui/InlineSteps';

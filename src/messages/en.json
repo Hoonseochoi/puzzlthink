@@ -148,7 +148,7 @@
     "blockstack": "Block Stack",
     "blockglass": "Block Stack · Glass",
     "fogSlither": "Fog Slither",
-    "parking": "Parking Steal"
+    "parking": "Today’s Parking Lot"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -1956,7 +1956,7 @@
     "chBlockstack": "Block Stack maps (base)",
     "chBlockglass": "Block Stack maps (glass)",
     "chFogSlither": "Fog Slither · map collection",
-    "chParking": "Parking Steal · points"
+    "chParking": "Today’s Parking Lot · points"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi online — The Society Game 2 stacking tic-tac-toe",
@@ -6961,8 +6961,8 @@
     "mansionDesc_star": "Open the mansion's star box",
     "mansionDesc_ends": "See all seven endings of EP.2",
     "mansionDesc_map": "Connect every side line of the map in one run",
-    "pkTitle": "Parking Steal",
-    "pkRule": "Parking Steal’s own icons, earned by winning lots · kept for good",
+    "pkTitle": "Today’s Parking Lot",
+    "pkRule": "The icons of Today’s Parking Lot, earned by winning lots · kept for good",
     "pkDesc_1": "Win your first lot",
     "pkDesc_10": "Win 10 different lots",
     "pkDesc_50": "Win 50 different lots",
@@ -11347,7 +11347,7 @@
     "clearCheer": "MERRY CHRISTMAS · Solved"
   },
   "Parking": {
-    "title": "Parking Steal",
+    "title": "Today’s Parking Lot",
     "tabLots": "Challenge",
     "tabPractice": "Solo mode",
     "practice": "Solo",
@@ -11357,7 +11357,7 @@
     "error": "Something went wrong. Try again?",
     "heldByOther": "Someone else took this lot. It frees up if they don't solve it in 30 minutes.",
     "replayNotYet": "The owner's solution is shown once the lot is locked at the fewest moves.",
-    "shareText": "{mark} Parking Steal #{id} ({level}) — {moves} moves (fewest {min})",
+    "shareText": "{mark} Today’s Parking Lot #{id} ({level}) — {moves} moves (fewest {min})",
     "level": {
       "easy": "Easy",
       "normal": "Normal",

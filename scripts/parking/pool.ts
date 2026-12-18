@@ -1,4 +1,4 @@
-// 주차장 뺏기 boards.
+// 오늘의 주차장 boards.
 //   Lot pool (새로운 맵, secret until dealt): boards as JSON lines, written to a file OUTSIDE this repository (seeds come
 //   from crypto and are not written anywhere). Each random lot gives one board, to the level that is furthest from its
 //   count (hell first), so the scarce hell boards come as fast as the lots allow. Run several at once for speed, then
@@ -80,7 +80,7 @@ if (cmd === 'gen') {
   }
   const count: Record<string, number> = {};
   for (const r of rows.values()) count[r.level] = (count[r.level] ?? 0) + 1;
-  const sql = ['-- 주차장 뺏기 lot pool (secret: do not commit). Load into supabase-db; boards already there are kept.', 'begin;',
+  const sql = ['-- 오늘의 주차장 lot pool (secret: do not commit). Load into supabase-db; boards already there are kept.', 'begin;',
     ...[...rows.values()].map((r) => `insert into public.parking_boards (board, min_moves, level) values ('${r.board}', ${r.min}, '${r.level}') on conflict (board) do nothing;`),
     'commit;', ''].join('\n');
   writeFileSync(out, sql);

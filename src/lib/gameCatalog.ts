@@ -25,7 +25,7 @@ export const GAMES: readonly CatalogGame[] = [
   // 12/12: 육각 슬리더링크 pinned first by the owner. 12/16: 안개 슬리더 (ORIGINAL) right after it.
   { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12; pinned first by the owner on 12/12
   { id: 'fogSlither', href: '/fog-slither', color: '#ffb547', hasGuide: true, original: true }, // new on 12/16
-  { id: 'parking', href: '/parking', color: '#ff4fd8', hasGuide: true, original: true }, // new on 12/18 (주차장 뺏기, ORIGINAL)
+  { id: 'parking', href: '/parking', color: '#ff4fd8', hasGuide: true, original: true }, // new on 12/18 (오늘의 주차장, ORIGINAL)
   { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
   { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
   { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },

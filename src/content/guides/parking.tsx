@@ -1,4 +1,4 @@
-// 주차장 뺏기 guide. Rules follow src/lib/parking.ts (the engine, the BFS solver, LEVEL_MOVES, stars) and
+// 오늘의 주차장 guide. Rules follow src/lib/parking.ts (the engine, the BFS solver, LEVEL_MOVES, stars) and
 // supabase/migrations/20271228100000_parking.sql (lots with owners: 30 new lots per KST day, 3 of them hidden stages
 // (hell), a 30-minute hold on a new lot, fewer moves steals, a tie keeps the owner, the fewest moves locks the lot, points
 // hard 1 / hell 3, ranking by points held). Solo mode (easy / normal / hard practice boards) has no points.
@@ -19,24 +19,24 @@ const guide: GameGuide = {
   related: ['kakuro', 'lightup', 'blockstack', 'slitherlink'],
   ko: {
     meta: {
-      title: '주차장 뺏기 하는 법과 공략 — 차 빼기 퍼즐 최소 수로 푸는 요령 | PUZZLTHINK',
-      description: 'PUZZLTHINK 오리지널 주차장 뺏기(주차 퍼즐, 차 빼기 퍼즐) 하는 법과 공략. 규칙, 하이퍼카 길 거꾸로 따라가기, 출구 줄을 막는 대형차는 끝까지 내려야 하는 이유, 최소 수 요령, 새로운 맵·30분 규칙·뺏기·잠금·히든 스테이지 : 헬모드까지 정리했어요.',
-      keywords: ['주차장 뺏기', '주차 퍼즐', '차 빼기 퍼즐', '주차장 퍼즐 공략', '하이퍼카', '슬라이딩 퍼즐', '교통 체증 퍼즐', '최소 수', 'PUZZLTHINK 오리지널'],
+      title: '오늘의 주차장 하는 법과 공략 — 차 빼기 퍼즐 최소 수로 푸는 요령 | PUZZLTHINK',
+      description: 'PUZZLTHINK 오리지널 오늘의 주차장(주차 퍼즐, 차 빼기 퍼즐) 하는 법과 공략. 규칙, 하이퍼카 길 거꾸로 따라가기, 출구 줄을 막는 대형차는 끝까지 내려야 하는 이유, 최소 수 요령, 새로운 맵·30분 규칙·뺏기·잠금·히든 스테이지 : 헬모드까지 정리했어요.',
+      keywords: ['오늘의 주차장', '주차장 뺏기', '주차 퍼즐', '차 빼기 퍼즐', '주차장 퍼즐 공략', '하이퍼카', '슬라이딩 퍼즐', '교통 체증 퍼즐', '최소 수', 'PUZZLTHINK 오리지널'],
     },
-    title: '주차장 뺏기 하는 법과 공략',
+    title: '오늘의 주차장 하는 법과 공략',
     lead: '하이퍼카의 길에서 거꾸로 생각하면, 어떤 차를 어디로 보내야 할지 보여요.',
     intro: [
-      '주차장 뺏기는 PUZZLTHINK가 만든 오리지널 퍼즐이에요. 꽉 막힌 6×6 네온 주차장에서 **하이퍼카를 빛의 게이트로 빼내는** 슬라이딩 퍼즐이에요. 차는 앞뒤로만 움직이고 옆으로는 못 가요. 막아선 차들을 밀고 당겨 하이퍼카의 길을 열면 끝이에요.',
+      '오늘의 주차장은 PUZZLTHINK가 만든 오리지널 퍼즐이에요. 꽉 막힌 6×6 네온 주차장에서 **하이퍼카를 빛의 게이트로 빼내는** 슬라이딩 퍼즐이에요. 차는 앞뒤로만 움직이고 옆으로는 못 가요. 막아선 차들을 밀고 당겨 하이퍼카의 길을 열면 끝이에요.',
       '푸는 것만이 아니라 **몇 수 만에** 푸느냐가 중요해요. 주차장마다 주인이 있고, 주인보다 적은 수로 빼면 그 주차장과 점수를 뺏어요. 이 공략은 규칙, 출구 줄을 여는 생각법, 수를 줄이는 요령을 차례로 다뤄요.',
     ],
-    gamePageTitle: '주차장 뺏기 — 차를 밀어 하이퍼카를 빼는 주차 퍼즐',
+    gamePageTitle: '오늘의 주차장 — 차를 밀어 하이퍼카를 빼는 주차 퍼즐',
     summary: '규칙, 하이퍼카 길 거꾸로 보기, 대형차와 기둥, 최소 수 요령, 3수 예제, 새로운 맵·뺏기·잠금·히든 스테이지.',
     sections: [
       {
         id: 'background',
         title: '어떤 퍼즐인가요',
         blocks: [
-          { type: 'p', text: '막힌 차를 밀어 길을 여는 **슬라이딩 블록 퍼즐**은 나무 장난감부터 종이 퍼즐까지 오래된 갈래예요. PUZZLTHINK의 주차장 뺏기는 이 갈래의 규칙에 **주인·뺏기·점수**를 더한 오리지널 게임이고, 판은 컴퓨터가 새로 만들어요. 판마다 **가장 적은 수(최소 수)**를 모든 경우를 따져 계산해 두기 때문에, 내 풀이가 최소인지 바로 알 수 있어요.' },
+          { type: 'p', text: '막힌 차를 밀어 길을 여는 **슬라이딩 블록 퍼즐**은 나무 장난감부터 종이 퍼즐까지 오래된 갈래예요. PUZZLTHINK의 오늘의 주차장은 이 갈래의 규칙에 **주인·뺏기·점수**를 더한 오리지널 게임이고, 판은 컴퓨터가 새로 만들어요. 판마다 **가장 적은 수(최소 수)**를 모든 경우를 따져 계산해 두기 때문에, 내 풀이가 최소인지 바로 알 수 있어요.' },
         ],
       },
       {
@@ -86,7 +86,7 @@ const guide: GameGuide = {
         onGamePage: true,
         level: 'intermediate',
         title: '수를 줄이는 요령',
-        lead: '주차장 뺏기는 수로 겨뤄요. 같은 풀이도 끄는 방법에 따라 수가 달라져요.',
+        lead: '오늘의 주차장은 수로 겨뤄요. 같은 풀이도 끄는 방법에 따라 수가 달라져요.',
         blocks: [
           { type: 'cards', items: [
             { title: '한 번에 끝까지 밀어요', body: '한 칸 밀고 또 한 칸 밀면 2수예요. 가야 할 곳이 정해졌다면 **한 번에 끝까지** 끌어요. 1수예요.' },
@@ -139,28 +139,28 @@ const guide: GameGuide = {
       { q: '솔로 모드에는 힌트가 있나요?', a: '있어요. 솔로 모드에서는 다음 한 수를 보여 주는 힌트를 쓸 수 있어요. 힌트를 쓴 판은 별이 ★1로 기록돼요. 챌린지 주차장에는 힌트가 없어요.' },
       { q: '히든 스테이지는 어떻게 만나요?', a: '새로운 맵을 받을 때 무작위로 걸려요. 하루 30곳 중 3곳뿐이라, 남은 수는 「오늘 남은 새 주차장 18 · 히든 2」처럼 보여 드려요. 어느 주차장인지는 받는 순간에만 알 수 있어요.' },
     ],
-    cta: { title: '내 주차장을 가져 볼까요?', body: '새로운 맵을 받아 첫 주인이 되거나, 남의 주차장을 적은 수로 뺏어 보세요. 로그인 없이 솔로 모드부터 바로.', button: '주차장 뺏기 하러 가기' },
+    cta: { title: '내 주차장을 가져 볼까요?', body: '새로운 맵을 받아 첫 주인이 되거나, 남의 주차장을 적은 수로 뺏어 보세요. 로그인 없이 솔로 모드부터 바로.', button: '오늘의 주차장 하러 가기' },
   },
   en: {
     meta: {
-      title: 'How to play Parking Steal — tips for the car parking puzzle in the fewest moves | PUZZLTHINK',
-      description: 'How to play Parking Steal, the PUZZLTHINK original sliding car puzzle. The rules, reading the hypercar’s path backwards, why a long vehicle across the exit row must go all the way down, how to save moves, and how new lots, the 30-minute hold, stealing, locking and the Hidden Stage: Hell Mode work.',
-      keywords: ['Parking Steal', 'parking puzzle', 'car parking puzzle', 'unblock the car', 'sliding block puzzle', 'traffic jam puzzle', 'fewest moves', 'PUZZLTHINK original'],
+      title: 'How to play Today’s Parking Lot — tips for the car parking puzzle in the fewest moves | PUZZLTHINK',
+      description: 'How to play Today’s Parking Lot, the PUZZLTHINK original sliding car puzzle. The rules, reading the hypercar’s path backwards, why a long vehicle across the exit row must go all the way down, how to save moves, and how new lots, the 30-minute hold, stealing, locking and the Hidden Stage: Hell Mode work.',
+      keywords: ['Today’s Parking Lot', 'parking puzzle', 'car parking puzzle', 'unblock the car', 'sliding block puzzle', 'traffic jam puzzle', 'fewest moves', 'PUZZLTHINK original'],
     },
-    title: 'How to play Parking Steal',
+    title: 'How to play Today’s Parking Lot',
     lead: 'Work backwards from the hypercar’s path and you see which car has to go where.',
     intro: [
-      'Parking Steal is a PUZZLTHINK original sliding puzzle on a packed 6×6 neon lot: **drive the hypercar out through the light gate.** Cars only roll forward and back, never sideways. Push and pull the cars in the way until the hypercar’s path is clear.',
+      'Today’s Parking Lot is a PUZZLTHINK original sliding puzzle on a packed 6×6 neon lot: **drive the hypercar out through the light gate.** Cars only roll forward and back, never sideways. Push and pull the cars in the way until the hypercar’s path is clear.',
       'Solving is not all: **how many moves** you take matters. Every lot has an owner, and getting out in fewer moves than the owner steals the lot and its points. This guide covers the rules, how to open the exit row, and how to save moves.',
     ],
-    gamePageTitle: 'Parking Steal — slide the cars and get the hypercar out',
+    gamePageTitle: 'Today’s Parking Lot — slide the cars and get the hypercar out',
     summary: 'Rules, reading the path backwards, long vehicles and pillars, saving moves, a 3-move example, new lots, stealing, locking and hidden stages.',
     sections: [
       {
         id: 'background',
         title: 'What kind of puzzle is it?',
         blocks: [
-          { type: 'p', text: 'Sliding-block puzzles where you shuffle blocked cars out of the way are an old family, from wooden toys to paper puzzles. PUZZLTHINK’s Parking Steal is an original game that adds **owners, steals and points** to that family’s rules, on lots the computer builds fresh. For every lot it works out the **fewest possible moves** by trying every position, so you always know whether your solution is the shortest.' },
+          { type: 'p', text: 'Sliding-block puzzles where you shuffle blocked cars out of the way are an old family, from wooden toys to paper puzzles. PUZZLTHINK’s Today’s Parking Lot is an original game that adds **owners, steals and points** to that family’s rules, on lots the computer builds fresh. For every lot it works out the **fewest possible moves** by trying every position, so you always know whether your solution is the shortest.' },
         ],
       },
       {
@@ -210,7 +210,7 @@ const guide: GameGuide = {
         onGamePage: true,
         level: 'intermediate',
         title: 'Saving moves',
-        lead: 'Parking Steal is a contest of moves, and the same solution can cost more or less depending on how you drag.',
+        lead: 'Today’s Parking Lot is a contest of moves, and the same solution can cost more or less depending on how you drag.',
         blocks: [
           { type: 'cards', items: [
             { title: 'Push all the way at once', body: 'One cell and then another is 2 moves. If you know where a car is going, drag it **there in one go**: 1 move.' },
@@ -263,7 +263,7 @@ const guide: GameGuide = {
       { q: 'Are there hints in solo mode?', a: 'Yes. Solo mode has a hint that shows the next move; a board solved with a hint records ★1. Challenge lots have no hints.' },
       { q: 'How do I find a hidden stage?', a: 'It comes at random when you get a new lot. Only 3 of the 30 each day, so the lobby shows how many are left (“New lots left today: 18 · hidden 2”). Which lot it is, you only learn when you take it.' },
     ],
-    cta: { title: 'Want a lot of your own?', body: 'Take a new lot and be its first owner, or steal someone’s in fewer moves. Try solo mode right away, no sign-in needed.', button: 'Play Parking Steal' },
+    cta: { title: 'Want a lot of your own?', body: 'Take a new lot and be its first owner, or steal someone’s in fewer moves. Try solo mode right away, no sign-in needed.', button: 'Play Today’s Parking Lot' },
   },
 };
 

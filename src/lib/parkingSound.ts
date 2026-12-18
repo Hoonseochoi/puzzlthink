@@ -1,4 +1,4 @@
-// 주차장 뺏기: small sounds, made on the spot with Web Audio (no files), and a buzz on phones that have one.
+// 오늘의 주차장: small sounds, made on the spot with Web Audio (no files), and a buzz on phones that have one.
 // Off when the player switches them off (kept in this browser). The audio starts on the first touch of the page.
 
 const KEY = 'puzzlthink_parking_sound';

@@ -1,4 +1,4 @@
-// 주차장 뺏기: calls to the server (parking_* in supabase/migrations/20271228100000_parking.sql) and the practice
+// 오늘의 주차장: calls to the server (parking_* in supabase/migrations/20271228100000_parking.sql) and the practice
 // progress kept in this browser. The server replays every run itself; the page only sends the move log.
 import type { Level, LotLevel, Step } from './parking';
 import { getSupabase } from './supabase';

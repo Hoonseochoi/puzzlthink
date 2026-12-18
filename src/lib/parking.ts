@@ -1,4 +1,4 @@
-// 주차장 뺏기 (Parking Steal): the engine shared by the page, the board generator (scripts/parking) and the tests.
+// 오늘의 주차장 (Today’s Parking Lot): the engine shared by the page, the board generator (scripts/parking) and the tests.
 // The server replays a run the same way in parking_replay (supabase/migrations/20271228100000_parking.sql).
 //
 // A board is 36 characters, the 6×6 lot row by row:

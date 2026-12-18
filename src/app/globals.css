@@ -510,7 +510,7 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 /* A still key art drawn in HtmlTile's 300px box: keep it at full size (the tile shrinks it to 62% from sm). */
 .ka-html300 > div > div { scale: 1 !important; }
 
-/* 주차장 뺏기 (src/components/parking) */
+/* 오늘의 주차장 (src/components/parking) */
 .pk-car { will-change: transform; transition: filter .15s; }
 .pk-car[data-lift] { z-index: 30 !important; filter: drop-shadow(0 0 10px rgba(62,232,255,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(1.1); }
 .pk-hyper[data-lift] { filter: drop-shadow(0 0 14px rgba(255,122,184,.8)) drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(1.08); }
@@ -618,7 +618,7 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
   .pk-gate { transition: none; }
 }
 @keyframes pk-fade-out { to { opacity: 0; } }
-/* 주차장 뺏기 title-screen key art (one-shot, restarted by KeyArtStage) */
+/* 오늘의 주차장 title-screen key art (one-shot, restarted by KeyArtStage) */
 .pk-ka-move { transform-box: view-box; animation: pk-ka-move .55s cubic-bezier(.2,1.25,.32,1) both; }
 .pk-ka-out { transform-box: view-box; animation: pk-ka-out 1.1s cubic-bezier(.55,0,.8,.45) both; }
 .pk-ka-gate { animation: pk-ka-gate .3s ease-out both; }

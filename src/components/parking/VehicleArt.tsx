@@ -1,4 +1,4 @@
-// 주차장 뺏기: the art — a neon night lot of the future, seen from above. Drawn by hand for this game (SVG).
+// 오늘의 주차장: the art — a neon night lot of the future, seen from above. Drawn by hand for this game (SVG).
 // Every vehicle is drawn facing right in a (len × 100) by 100 box and turned to its lane and heading. The vehicle you
 // must get out is a pearl-and-rose-gold hypercar with a light sweeping over it; the others are matte paints, each its own
 // tone and neon (deeper than the pearl, so the hypercar still leads). A 1-bay hover pod shows its axis with one faint

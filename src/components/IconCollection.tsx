@@ -398,7 +398,7 @@ export default function IconCollection() {
           </ul>
         </section>
 
-        {/* 주차장 뺏기: its own set (20271228100000_parking.sql) */}
+        {/* 오늘의 주차장: its own set (20271228100000_parking.sql) */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#ff4fd8]/40 bg-[radial-gradient(ellipse_at_50%_0%,#2a1046,#080a18_72%)] p-5 text-[#f3ecff] sm:p-6">
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ff4fd8]/20 blur-3xl" />
           <span className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-[#3ee8ff]/15 blur-3xl" />

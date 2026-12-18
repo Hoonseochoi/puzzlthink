@@ -474,7 +474,7 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
-  // 주차장 뺏기: a midnight neon-lot stone with cyan bay lines; the pearl hypercar (rose-gold line, cyan light bar) drives
+  // 오늘의 주차장: a midnight neon-lot stone with cyan bay lines; the pearl hypercar (rose-gold line, cyan light bar) drives
   // out through the magenta light gate on the right.
   parking: {
     body: ['#b9a8f0', '#2a1d5e', '#080716'], metal: 'platinum', gem: '#3ee8ff', glow: '#ff4fd8',

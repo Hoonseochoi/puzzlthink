@@ -1,5 +1,5 @@
 "use client";
-// 주차장 뺏기: the moments over the lot — confetti, the 최소수 lock stamp, the 뺏었어요 banner. CSS only (globals.css
+// 오늘의 주차장: the moments over the lot — confetti, the 최소수 lock stamp, the 뺏었어요 banner. CSS only (globals.css
 // pk-*), switched off by prefers-reduced-motion. Also the hidden stage's full-screen moment and the expired notice.
 import { useEffect, useState } from 'react';
 import { Crown, Lock, Timer } from 'lucide-react';

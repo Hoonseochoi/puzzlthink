@@ -1,5 +1,5 @@
 #!/bin/zsh
-# 주차장 뺏기: what the lot pool has left on the server, and today's lots. Read only.
+# 오늘의 주차장: what the lot pool has left on the server, and today's lots. Read only.
 #   scripts/parking/status.sh [database=postgres]
 # days_left is at a full day's pace (30 lots: 27 hard, 3 hidden stages = hell). Refill well before a level gets near 30 days:
 #   node scripts/parking/pool.ts gen <file outside the repo> hard=… hell=…

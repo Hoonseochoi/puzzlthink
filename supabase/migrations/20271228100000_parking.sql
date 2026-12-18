@@ -1,4 +1,4 @@
--- 주차장 뺏기 (parking, page /parking, PUZZLTHINK ORIGINAL): a 6×6 lot full of vehicles; slide them along their lanes
+-- 오늘의 주차장 (parking, page /parking, PUZZLTHINK ORIGINAL): a 6×6 lot full of vehicles; slide them along their lanes
 -- and drive the hypercar out. Many lots, each with an owner: clear one in fewer moves than its owner and it is yours.
 --
 -- 1. Pool: parking_boards, built off-line by scripts/parking/pool.ts (each board with its fewest moves, found by a
@@ -696,7 +696,7 @@ begin
 end $$;
 
 select pg_temp.pk_patch('public.count_play(text, text)', array['''fog_slither'', '], array['''fog_slither'', ''parking'', ']);
--- 주차장 뺏기 board: points held; sub (ascending) = when they reached them (the crown's tie-break).
+-- 오늘의 주차장 board: points held; sub (ascending) = when they reached them (the crown's tie-break).
 select pg_temp.pk_patch('public.challenge_rows(text)', array[E'\n  union all\n  select o.user_id, o.maps, o.best_ms, o.rnk from public.fog_owner_rows() o where p_board = ''fog_slither'''],
   array[E'\n  union all\n  select o.user_id, o.maps, o.best_ms, o.rnk from public.fog_owner_rows() o where p_board = ''fog_slither''\n  union all\n  select k.user_id, k.points, extract(epoch from k.reached)::int, k.rnk from public.parking_owner_rows() k where p_board = ''parking''']);
 select pg_temp.pk_patch('public.my_game_ranks()', array['(''fog_slither'', ''fog_slither'')'], array['(''fog_slither'', ''fog_slither''), (''parking'', ''parking'')']);

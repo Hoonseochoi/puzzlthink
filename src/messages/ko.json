@@ -148,7 +148,7 @@
     "blockstack": "블록쌓기",
     "blockglass": "블록쌓기 · 유리",
     "fogSlither": "안개 슬리더",
-    "parking": "주차장 뺏기"
+    "parking": "오늘의 주차장"
   },
   "BlindGomoku": {
     "metaTitle": "블라인드 오목 — 데블스플랜 그 게임 룰 + 기억력 오목 한판",
@@ -2026,7 +2026,7 @@
     "chBlockstack": "블록쌓기 맵 수집 (기본)",
     "chBlockglass": "블록쌓기 맵 수집 (유리)",
     "chFogSlither": "안개 슬리더 · 맵 모으기",
-    "chParking": "주차장 뺏기 · 점수"
+    "chParking": "오늘의 주차장 · 점수"
   },
   "RussianJanggi": {
     "metaTitle": "러시아장기 — 소사이어티 게임 그 덮는 틱택토, 룰 정리 + 바로 두기",
@@ -3185,7 +3185,7 @@
         "players": "1명",
         "pace": "한 판 2~10분",
         "level": "어려움 (+ 히든 스테이지 : 헬모드) · 솔로 모드 쉬움 · 중간 · 어려움",
-        "solo": "챌린지: 주차장 뺏기 (점수 랭킹, 하루 30곳) · 솔로 모드 (로그인 없이)",
+        "solo": "챌린지 (하루 30곳 · 뺏기 · 점수 랭킹) · 솔로 모드 (로그인 없이)",
         "rules": [
           "6×6 주차장에서 하이퍼카를 셋째 줄 오른쪽 빛의 게이트로 빼내요. 차는 자기 방향(가로 차는 좌우, 세로 차는 위아래)으로만 움직이고, 다른 차나 기둥을 지나갈 수 없어요.",
           "한 번 끌면 1수예요. 멀리 가도 1수, 되돌린 수는 세지 않아요.",
@@ -3415,7 +3415,7 @@
     "blockGlassNew": "새로운 맵 · 유리 블록 (1문제)",
     "fogPractice": "연습하기 (5×5 · 7×7 · 10×10 · 로그인 없이)",
     "parkingPractice": "솔로 모드 (3단계 · 로그인 없이)",
-    "parkingToday": "챌린지 (주차장 뺏기 · 하루 30곳)"
+    "parkingToday": "챌린지 (새 주차장 하루 30곳 · 뺏기)"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -7033,8 +7033,8 @@
     "mansionDesc_star": "저택의 별 상자를 열기",
     "mansionDesc_ends": "EP.2의 결말 일곱 개를 모두 보기",
     "mansionDesc_map": "한 번의 수사에서 관계도의 곁가지 선을 모두 잇기",
-    "pkTitle": "주차장 뺏기",
-    "pkRule": "주차장 뺏기에서 주차장을 차지하면 받는 주차장 뺏기만의 아이콘 · 영구 보유",
+    "pkTitle": "오늘의 주차장",
+    "pkRule": "오늘의 주차장에서 주차장을 차지하면 받는 오늘의 주차장만의 아이콘 · 영구 보유",
     "pkDesc_1": "주차장을 처음 차지하기",
     "pkDesc_10": "서로 다른 주차장 10곳 차지하기",
     "pkDesc_50": "서로 다른 주차장 50곳 차지하기",
@@ -11378,7 +11378,7 @@
     "clearCheer": "MERRY CHRISTMAS · 다 풀었어요"
   },
   "Parking": {
-    "title": "주차장 뺏기",
+    "title": "오늘의 주차장",
     "tabLots": "챌린지",
     "tabPractice": "솔로 모드",
     "practice": "솔로",
@@ -11388,7 +11388,7 @@
     "error": "문제가 생겼어요. 다시 해 볼까요?",
     "heldByOther": "다른 사람이 받아 간 주차장이에요. 30분 안에 못 풀면 다시 풀려요.",
     "replayNotYet": "주인의 풀이는 주차장이 최소수로 잠기면 공개돼요.",
-    "shareText": "{mark} 주차장 뺏기 #{id} ({level}) — {moves}수 (최소 {min}수)",
+    "shareText": "{mark} 오늘의 주차장 #{id} ({level}) — {moves}수 (최소 {min}수)",
     "level": {
       "easy": "쉬움",
       "normal": "중간",

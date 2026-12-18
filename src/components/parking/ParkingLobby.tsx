@@ -1,6 +1,6 @@
 "use client";
 
-// 주차장 뺏기: the lot list — 새로운 맵 (today's 30 new lots, 3 of them hidden stages), the lot you hold for 30 minutes,
+// 오늘의 주차장: the lot list — 새로운 맵 (today's 30 new lots, 3 of them hidden stages), the lot you hold for 30 minutes,
 // the lots you lost, and every lot as a card with a small neon picture of its board, its owner's stone and the count to beat.
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';

@@ -1,5 +1,5 @@
 /**
- * 주차장 뺏기 profile icons (pk-*), granted on the server by parking_finish (20271228100000_parking.sql). The site's stone
+ * 오늘의 주차장 profile icons (pk-*), granted on the server by parking_finish (20271228100000_parking.sql). The site's stone
  * family, like the #1 crowns (CrownIcons) and the 금은동 / 초이스 홀덤 sets: a round glossy stone with its eyes, the game's
  * traits in its body or in front of it. This game's traits are the neon lot: bay lines, the P sign, the light gate, the
  * hypercar's pearl and rose-gold, a key fob and a licence plate. Never a medal, ribbon or seal.

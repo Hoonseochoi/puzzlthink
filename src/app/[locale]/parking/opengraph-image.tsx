@@ -6,11 +6,11 @@ export const size = OG_SIZE;
 export const contentType = 'image/png';
 export const dynamic = 'force-static';
 export const generateStaticParams = () => [{ locale: 'ko' }, { locale: 'en' }];
-export const alt = 'PUZZLTHINK Parking Steal';
+export const alt = 'PUZZLTHINK Today’s Parking Lot';
 
 const COPY = {
-  ko: { kicker: 'PUZZLTHINK ORIGINAL · 주차장', title: '주차장 뺏기', sub: '미래 차를 밀어 하이퍼카를 빛의 게이트로, 더 적은 수로 남의 주차장 뺏기', modes: ['새로운 맵 하루 30곳', '최소수 잠금', '히든 스테이지 : 헬모드'] },
-  en: { kicker: 'PUZZLTHINK ORIGINAL · PARKING', title: 'Parking Steal', sub: 'Slide the future cars, free the hypercar, steal lots in fewer moves', modes: ['30 new lots a day', 'Fewest-move lock', 'Hidden Stage: Hell Mode'] },
+  ko: { kicker: 'PUZZLTHINK ORIGINAL · 주차장', title: '오늘의 주차장', sub: '미래 차를 밀어 하이퍼카를 빛의 게이트로, 더 적은 수로 남의 주차장 뺏기', modes: ['새로운 맵 하루 30곳', '최소수 잠금', '히든 스테이지 : 헬모드'] },
+  en: { kicker: 'PUZZLTHINK ORIGINAL · PARKING', title: 'Today’s Parking Lot', sub: 'Slide the future cars, free the hypercar, steal lots in fewer moves', modes: ['30 new lots a day', 'Fewest-move lock', 'Hidden Stage: Hell Mode'] },
 };
 const ACCENT = '#ff4fd8';
 const CYAN = '#3ee8ff';

@@ -32,7 +32,7 @@ const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, 'champ-1': 850,
 const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, win: 372 };
 /** 초이스 홀덤: all five 어려움 regulars beaten with the region winners, the open win with friend/open wins, the first win last. */
 const CH_WEIGHT: Record<ChTier, number> = { five: 833, open: 381, win: 371 };
-/** 주차장 뺏기: the special clear and 100 lots with the region winners, 50 lots and the lock with the kill weight, then the counts. */
+/** 오늘의 주차장: the special clear and 100 lots with the region winners, 50 lots and the lock with the kill weight, then the counts. */
 const PK_WEIGHT: Record<PkTier, number> = { hell: 836, '100': 835, '50': 766, lock: 765, '10': 384, '1': 373 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
