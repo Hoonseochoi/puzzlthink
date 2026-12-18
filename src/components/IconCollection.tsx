@@ -29,6 +29,7 @@ import { GSB_TIERS, gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { CH_TIERS, chNameKey } from './choiceHoldem/ChIcons';
 import { TOWER_ICON_FLOORS, towerIconNameKey } from './puzzleTower/TowerIcons';
 import { TD_BADGE_ROOMS, tdIconNameKey } from './threeDoors/TdIcons';
+import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -403,8 +404,9 @@ export default function IconCollection() {
           <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ffd25e]/15 blur-3xl" />
           <h2 className="relative flex items-center gap-2 text-lg font-black"><DoorOpen size={18} className="text-[#7dffb0]" />{t('tdTitle')}</h2>
           <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#d9ffe6]">{t('tdRule')}</p>
-          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {[...TD_BADGE_ROOMS.map((rooms) => ({ icon: `td-${rooms}`, name: ti(tdIconNameKey(rooms)), desc: t('tdDesc', { n: rooms }), odds: t(`tdOdds_${rooms}`), big: rooms === 20 })),
+              { icon: 'td-curse', name: ti('td_curse'), desc: t('tdCurseDesc', { n: TD_CURSE_STREAK }), odds: t('tdCurseOdds', { x: curseOneIn().toLocaleString('en-US'), pct: (100 / curseOneIn()).toFixed(2) }), big: false },
               { icon: 'c-three_doors', name: ti('crownLuck'), desc: t('tdCrownDesc'), odds: t('tdCrownOdds'), big: true }].map(({ icon, name, desc, odds, big }) => {
               const mine = owned.has(icon);
               const open = () => setDetail({ key: icon, icon, name, href: '/three-doors', dark: true });

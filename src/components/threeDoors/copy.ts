@@ -19,6 +19,11 @@ const KO = {
   passed: '퍼띵 바둑알!',
   milestone: (what: string) => `${what}보다 희귀해졌어요!`,
   badge: (n: number) => `행운의 아이콘 획득! ${n}번째 방 통과`,
+  // 지옥의 네잎클로버 (td-curse): first-door 헬 endings in a row
+  curseName: '지옥의 네잎클로버',
+  curseEarned: '지옥의 네잎클로버 획득! 악운도 운이에요',
+  curseStreak: (n: number, left: number) => `첫 방 탈락 ${n}연속 · ${left}번 더 하면 지옥의 네잎클로버`,
+  curseHave: (n: number) => `첫 방 탈락 ${n}연속 · 지옥의 네잎클로버 보유 중`,
   tooFast: '천천히… 문이 아직 열리는 중이에요',
   offline: '연결이 불안정해요. 다시 골라 주세요.',
   // result
@@ -72,6 +77,10 @@ const EN: TdCopy = {
   passed: 'Lucky stone!',
   milestone: (what: string) => `Now rarer than ${what}!`,
   badge: (n: number) => `Lucky icon! Through room ${n}`,
+  curseName: 'Hell Clover',
+  curseEarned: 'Hell Clover earned! Bad luck is luck too',
+  curseStreak: (n: number, left: number) => `Out at the first door ${n} in a row · ${left} more for the Hell Clover`,
+  curseHave: (n: number) => `Out at the first door ${n} in a row · Hell Clover owned`,
   tooFast: 'Easy… the door is still opening',
   offline: 'Connection hiccup. Pick again.',
   hellTitle: 'You met the hell stone',

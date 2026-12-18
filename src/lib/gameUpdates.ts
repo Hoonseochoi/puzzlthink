@@ -54,6 +54,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3개의 문', en: 'Three Doors' },
     items: [
       {
+        date: '12/19', icon: Flame,
+        ko: { title: '새 아이콘: 지옥의 네잎클로버', desc: '첫 번째 문에서 헬 바둑알을 5번 연속 만나면(243명 중 1명) 지옥의 네잎클로버를 받아요. 악운도 운이에요! 결과 화면에서 지금 몇 연속인지 보여 줘요.' },
+        en: { title: 'New icon: Hell Clover', desc: 'Meet the hell stone behind the very first door 5 times in a row (1 in 243) and the Hell Clover is yours. Bad luck is luck too! The result screen shows your current streak.' },
+      },
+      {
         date: '12/18', icon: DoorOpen,
         ko: { title: '새 오리지널 게임: 3개의 문', desc: '문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알이에요. 깊이 갈수록 문이 화려해지고, 몇 번째 방까지 갔는지로 오늘·전체 랭킹을 겨뤄요. 5·10·15·20번째 방을 통과하면 행운의 아이콘, 1위는 행운의 왕관을 받아요.' },
         en: { title: 'New original game: Three Doors', desc: 'Two of three doors hide a lucky stone, one hides the hell stone. The doors grow fancier the deeper you go and daily and all-time boards rank how far you got; rooms 5, 10, 15 and 20 earn lucky icons, and #1 wears the Lucky Crown.' },

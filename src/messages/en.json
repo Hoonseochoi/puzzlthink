@@ -6966,6 +6966,8 @@
     "tdOdds_10": "1 in 58 · 1.7%",
     "tdOdds_15": "1 in 438 · 0.23%",
     "tdOdds_20": "1 in 3,325 · 0.03%",
+    "tdCurseDesc": "Out at the first door {n} times in a row",
+    "tdCurseOdds": "1 in {x} · {pct}%",
     "tdCrownDesc": "#1 on the Three Doors all-time board",
     "tdCrownOdds": "Just one player"
   },
@@ -7116,17 +7118,21 @@
     "td_10": "Room 10 · Lucky Key",
     "td_15": "Room 15 · Starlight Through the Door",
     "td_20": "Room 20 · Rainbow Luck",
+    "td_curse": "Hell Clover",
     "crownLuck": "Three Doors #1 · Lucky Crown",
     "tdLine_5": "Got through room 5 of Three Doors. Luck has started to follow you.",
     "tdLine_10": "Got through room 10. The lucky key is yours.",
     "tdLine_15": "Room 15: starlight pours through the door.",
     "tdLine_20": "Room 20: you hold a legendary piece of luck.",
     "tdLine_crown": "The one who went deepest through the doors. The crown moves when #1 changes.",
+    "tdLine_curse": "The hell stone behind the very first door, {n} times in a row. Bad luck is luck too!",
     "tdOdds_5": "Only 1 in 8 players get this (13%)",
     "tdOdds_10": "Only 1 in 58 players get this (1.7%)",
     "tdOdds_15": "Only 1 in 438 players get this (0.23%)",
     "tdOdds_20": "Only 1 in 3,325 players get this (0.03%)",
+    "tdOdds_curse": "Only 1 in {x} players are this unlucky ({pct}%)",
     "popupTitleLuck": "You got a lucky icon!",
+    "popupTitleCurse": "Bad luck is luck too!",
     "popupTitleLuckCrown": "Three Doors #1! You got the Lucky Crown"
   },
   "PuzzleCrimeRanking": {
@@ -11304,7 +11310,8 @@
     "line_luckCrown": "Three Doors #1 · Lucky Crown",
     "line_luck_10": "Three Doors room 10 · 1 in 58",
     "line_luck_15": "Three Doors room 15 · 1 in 438",
-    "line_luck_20": "Three Doors room 20 · 1 in 3,325"
+    "line_luck_20": "Three Doors room 20 · 1 in 3,325",
+    "line_luck_curse": "Three Doors Hell Clover · bad luck is luck too"
   },
   "FocusMode": {
     "shrink": "Shrink",

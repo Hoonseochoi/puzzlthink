@@ -41,6 +41,7 @@ export type IconRef =
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
   | { kind: 'ptower'; floor: TowerIconFloor } // tw-10 … tw-100: 퍼즐의 탑, one per ten floors cleared (puzzleTower/TowerIcons)
   | { kind: 'luck'; rooms: TdBadgeRooms } // td-5 … td-20: 3개의 문, reached room 5 / 10 / 15 / 20 (threeDoors/TdIcons)
+  | { kind: 'curse' } // td-curse: 3개의 문 「지옥의 네잎클로버」, first-door 헬 endings in a row (threeDoors/TdIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -72,6 +73,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (tw) return { kind: 'ptower', floor: Number(tw[1]) as TowerIconFloor };
   const td = /^td-(5|10|15|20)$/.exec(stone);
   if (td) return { kind: 'luck', rooms: Number(td[1]) as TdBadgeRooms };
+  if (stone === 'td-curse') return { kind: 'curse' };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);

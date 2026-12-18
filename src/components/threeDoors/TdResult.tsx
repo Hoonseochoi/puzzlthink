@@ -14,6 +14,7 @@ import {
   type TdFinal, type TdMe, type TdRanking, beaten, coinStreak, fmtOneIn, fmtPercent, nextGoal, oneIn, tdMe, tdRanking, topPercent,
 } from '@/lib/threeDoors';
 import { HellStoneArt, PutStone, TdRoom, type DoorTheme } from './TdArt';
+import { TdCurseStone } from './TdIcons';
 import { TD_CSS } from './tdStyle';
 import { tdCopy } from './copy';
 
@@ -67,6 +68,19 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           </p>
           <p className="mt-2 text-[17px] font-black">{c.resultRooms(n)}</p>
           <p className="mt-0.5 text-xs font-bold text-white/55">{c.resultLead(n)}</p>
+          {final.curse && n === 0 && (final.curse.earned || !final.curse.have || final.curse.n >= 2) && (
+            <div className={`td-big mx-auto mt-3 flex w-fit max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-left ${final.curse.earned ? 'border-[#ff3355]/70 bg-[#ff3355]/20' : 'border-[#ff3355]/30 bg-black/40'}`} style={{ animationDelay: '.25s' }}>
+              <TdCurseStone id="tdres" name={c.curseName} size={final.curse.earned ? 30 : 22} />
+              <span className={`break-keep text-[12px] font-black leading-tight ${final.curse.earned ? 'text-[#ffd6dc]' : 'text-[#ff9aa8]'}`}>
+                {final.curse.earned ? c.curseEarned : final.curse.have ? c.curseHave(final.curse.n) : c.curseStreak(final.curse.n, final.curse.need - final.curse.n)}
+              </span>
+              {!final.curse.have && (
+                <span className="flex shrink-0 gap-0.5" aria-hidden>
+                  {Array.from({ length: final.curse.need }, (_, k) => <span key={k} className={`h-1.5 w-1.5 rounded-full ${k < final.curse!.n ? 'bg-[#ff3355]' : 'bg-white/15'}`} />)}
+                </span>
+              )}
+            </div>
+          )}
           {newBest && <p className="td-big mx-auto mt-3 w-fit rounded-full bg-[#ffd25e] px-3 py-1 text-xs font-black text-[#3a2600]" style={{ animationDelay: '.3s' }}>{c.newBest}</p>}
         </div>
 

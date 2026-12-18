@@ -22,6 +22,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'mission': return 'mythic';
     case 'crown': return ref.game === 'blockglass' ? 'crystal' : 'legend';
     case 'luck': return ref.rooms === 20 ? 'legend' : ref.rooms === 15 ? 'epic' : ref.rooms === 10 ? 'rare' : null;
+    case 'curse': return 'epic';
     case 'piece': case 'hell': case 'open': return 'legend';
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
@@ -47,6 +48,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'mission': return `line_mission_${ref.mission}`;
     case 'crown': return ref.game === 'blockglass' ? 'line_crystal' : ref.game === 'three_doors' ? 'line_luckCrown' : 'line_crown';
     case 'luck': return ref.rooms >= 10 ? `line_luck_${ref.rooms}` : null;
+    case 'curse': return 'line_luck_curse';
     case 'piece': return 'line_piece';
     case 'hell': return 'line_hell';
     case 'open': return 'line_open';
