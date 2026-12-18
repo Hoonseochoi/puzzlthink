@@ -38,6 +38,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'equation_signal', boards: ['eqsignal'], kind: 'score' },
   { game: 'equation_tower', boards: ['eqtower'], kind: 'score' },
   { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
+  { game: 'three_doors', boards: ['three_doors'], kind: 'score' },
   { game: 'fog_slither', boards: ['fog_slither'], kind: 'maps' },
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
   { game: 'hidden_word_plus', boards: ['hidden_word_plus'], kind: 'score' },

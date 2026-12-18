@@ -1,3 +1,4 @@
+import { TdTile } from '@/components/threeDoors/TdParts';
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { BinairoPreview, BlockStackPreview, ColorLinkPreview, HexSlitherPreview, HitoriPreview, KenKenPreview, LightUpPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, NurikabePreview, OneStrokePreview, StarBattlePreview } from '@/components/logic/LogicPreview';
@@ -62,6 +63,7 @@ const STILL: Partial<Record<GameId, () => ReactNode>> = {
   // brain and word games
   equationSignal: SignalTile,
   mysterySign: MsnTile,
+  threeDoors: TdTile,
   gyulhap: GyulhapPreview,
   nemoCount: NemoCountTile,
   hexagon: HexagonPreview,

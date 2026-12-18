@@ -45,6 +45,7 @@ import sniperHoldem from './sniper-holdem';
 import choiceHoldem from './choice-holdem';
 import mysterySign from './mystery-sign';
 import fogSlither from './fog-slither';
+import threeDoors from './three-doors';
 import kakuro from './kakuro';
 import twoSidedPoker from './two-sided-poker';
 import blockStack from './block-stack';
@@ -75,6 +76,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   choiceHoldem,
   mysterySign,
   fogSlither,
+  threeDoors,
   kakuro,
   indianPoker,
   janggi,

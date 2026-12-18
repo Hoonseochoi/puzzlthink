@@ -50,6 +50,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  three_doors: {
+    name: { ko: '3개의 문', en: 'Three Doors' },
+    items: [
+      {
+        date: '12/18', icon: DoorOpen,
+        ko: { title: '새 오리지널 게임: 3개의 문', desc: '문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알이에요. 문을 열고 들어갈수록 문이 화려해지고, 몇 번째 방까지 갔는지와 그 확률(1/몇)로 오늘·전체 랭킹을 겨뤄요.' },
+        en: { title: 'New original game: Three Doors', desc: 'Two of three doors hide a lucky stone, one hides the hell stone. The doors grow fancier the deeper you go, and the daily and all-time boards rank how many rooms you passed and the odds of it.' },
+      },
+    ],
+  },
   fog_slither: {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
