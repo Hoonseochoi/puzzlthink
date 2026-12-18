@@ -39,7 +39,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'equation_tower', boards: ['eqtower'], kind: 'score' },
   { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
   { game: 'fog_slither', boards: ['fog_slither'], kind: 'maps' },
-  { game: 'parking', boards: ['parking'], kind: 'lots' },
+  { game: 'parking', boards: ['parking'], kind: 'score' }, // points held (easy 1 · normal 2 · hard 3 · special 6)
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
   { game: 'hidden_word_plus', boards: ['hidden_word_plus'], kind: 'score' },
   { game: 'hidden_word', boards: ['hidden_word'], kind: 'score' },

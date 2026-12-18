@@ -29,7 +29,7 @@ export type GameTheme = {
 
 export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   slitherlink: { bg: '#0c0a1d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #2a2160 0%, #151033 55%, transparent 100%)', loop: 10 },
-  parking: { bg: '#0b0c10', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a2f3a 0%, #15171d 55%, transparent 100%)', loop: 7 },
+  parking: { bg: '#06070c', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a1640 0%, #0c0f1e 55%, transparent 100%)', loop: 7 },
   fogSlither: { bg: '#0b121d', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a3b52 0%, #16202e 55%, transparent 100%)', logo: 'lamp', loop: 11 },
   wallgo2: { bg: '#120b0d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #3a1c22 0%, #1e1013 55%, transparent 100%)', logo: 'steel', loop: 8 },
   hiddenWord: { bg: '#0a120b', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #1f3a1c 0%, #101d10 55%, transparent 100%)', loop: 9 },

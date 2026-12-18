@@ -14,6 +14,7 @@ import { type MansionTier, isMansionTier } from './MansionIcons';
 import { type RegionTier, isRegionTier } from './SlitherRegionIcons';
 import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
+import { type PkTier, isPkTier } from './parking/ParkingIcons';
 import type { TowerIconFloor } from './puzzleTower/TowerIcons';
 
 export { CrownStone } from './CrownIcons';
@@ -38,6 +39,7 @@ export type IconRef =
   | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 대항전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
   | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
+  | { kind: 'parking'; tier: PkTier } // pk-*: 주차장 뺏기 lots won (1/10/50/100), a lot locked at the fewest, a special clear (ParkingIcons)
   | { kind: 'ptower'; floor: TowerIconFloor } // tw-10 … tw-100: 퍼즐의 탑, one per ten floors cleared (puzzleTower/TowerIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
@@ -66,6 +68,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('rw-') && isRegionTier(stone.slice(3))) return { kind: 'region', tier: stone.slice(3) as RegionTier };
   if (stone.startsWith('gs-') && isGsbTier(stone.slice(3))) return { kind: 'gsb', tier: stone.slice(3) as GsbTier };
   if (stone.startsWith('ch-') && isChTier(stone.slice(3))) return { kind: 'choice', tier: stone.slice(3) as ChTier };
+  if (stone.startsWith('pk-') && isPkTier(stone.slice(3))) return { kind: 'parking', tier: stone.slice(3) as PkTier };
   const tw = /^tw-(10|20|30|40|50|60|70|80|90|100)$/.exec(stone);
   if (tw) return { kind: 'ptower', floor: Number(tw[1]) as TowerIconFloor };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
@@ -286,8 +289,8 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   sniper_holdem: (c) => <><rect x="6" y="4" width="12" height="16" rx="2" fill={W} stroke={K} strokeWidth="1.5" /><circle cx="12" cy="12" r="6.2" fill="none" stroke={c} strokeWidth="2" /><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5" stroke={c} strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="12" r="1.6" fill={c} /></>,
   hit_stay: (c) => <><rect x="3" y="5" width="11" height="15" rx="2" fill={W} stroke={K} strokeWidth="1.5" transform="rotate(-12 8 12)" /><rect x="10" y="4" width="11" height="15" rx="2" fill={c} stroke={K} strokeWidth="1.5" transform="rotate(10 15 11)" />{txt(15.5, 15, 'H', 8, W)}</>,
   time_auction: (c) => <><circle cx="12" cy="13" r="8.5" fill={W} stroke={K} strokeWidth="1.6" /><rect x="10" y="1.8" width="4" height="3" rx="1" fill={K} /><path d="M12 13 L12 7.5 A5.5 5.5 0 0 1 17.2 11.3 Z" fill={c} stroke={K} strokeWidth="1.1" /><circle cx="12" cy="13" r="1.3" fill={K} /></>,
-  // 주차장 뺏기: a red car leaving a lot through the exit arrow.
-  parking: (c) => <><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#2a2f3a" stroke={K} strokeWidth="1.3" /><path d="M8 4.5 V8 M12 4.5 V8 M16 4.5 V8 M8 16 V19.5 M12 16 V19.5 M16 16 V19.5" stroke="#ffc83d" strokeWidth="1.1" strokeLinecap="round" /><rect x="4" y="9.3" width="12" height="5.4" rx="2" fill={c} stroke={K} strokeWidth="1" /><rect x="10.8" y="10.2" width="2" height="3.6" rx=".7" fill="#1a2331" /><path d="M17.6 10 l2.4 2 l-2.4 2" fill="none" stroke="#ffc83d" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></>,
+  // 주차장 뺏기: the pearl hypercar leaving the neon lot through the magenta light gate.
+  parking: (c) => <><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#141230" stroke={K} strokeWidth="1.3" /><path d="M7 4.5 V7.6 M11 4.5 V7.6 M7 16.4 V19.5 M11 16.4 V19.5" stroke="#3ee8ff" strokeWidth="1.1" strokeLinecap="round" /><rect x="16.2" y="8.2" width="1.6" height="7.6" rx=".8" fill="#ff4fd8" /><rect x="3.6" y="9.4" width="11.4" height="5.2" rx="2.2" fill="#f6f2ff" stroke={K} strokeWidth="1" /><rect x="7.6" y="10.3" width="4" height="3.4" rx="1.1" fill="#1c2340" /><path d="M14.6 10.4 V13.6" stroke={c} strokeWidth="1" strokeLinecap="round" /><path d="M18.8 10 l2 2 -2 2" fill="none" stroke="#3ee8ff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></>,
   // 안개 슬리더: a lamp on a lit path through a wisp of fog.
   fog_slither: (c) => <><path d="M3 19 H9 V13 H15 V19 H21" fill="none" stroke={K} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M3 19 H9 V13 H15 V19 H21" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="9.2" y="3" width="5.6" height="7.4" rx="1.2" fill={c} stroke={K} strokeWidth="1.1" /><path d="M12 5 c1 1.1 1.3 1.8 1.3 2.4 a1.3 1.3 0 0 1-2.6 0 c0-.6.3-1.3 1.3-2.4z" fill={W} /><path d="M2 9.5 Q6 7.6 9 9 M15 9 Q18.5 7.4 22 9.2" stroke="#9fb6d6" strokeWidth="1.2" fill="none" strokeLinecap="round" /></>,
   // 미스터리 사인: a neon question mark whose dot is a 네모 stone with two eyes.

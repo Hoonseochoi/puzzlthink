@@ -85,8 +85,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/18', icon: Sparkles,
-        ko: { title: '새 퍼즐 주차장 뺏기가 열렸어요', desc: '빼곡한 6×6 주차장에서 차를 밀어 빨간 차를 출구로 빼내는 퍼즐이에요. 날마다 모두 같은 「오늘의 주차장」을 주인보다 적은 수로 풀면 뺏고, 최소 수로 풀면 잠가요.' },
-        en: { title: 'New puzzle: Parking Steal', desc: 'Slide the cars in a packed 6×6 lot to get the red car out. Beat the holder of the day’s lot in moves to take it, and lock it for good at the fewest moves.' },
+        ko: { title: 'PUZZLTHINK 오리지널 주차장 뺏기가 열렸어요', desc: '네온 주차장에서 차를 밀어 하이퍼카를 빼내는 퍼즐이에요. 쉬움·중간·어려움 새 주차장이 하루 10곳씩 열리고, 주인보다 적은 수로 풀면 주차장과 점수를 뺏어요. 어려움 중 1곳은 6점 스페셜이에요.' },
+        en: { title: 'New PUZZLTHINK original: Parking Steal', desc: 'Slide the cars in a neon lot to get the hypercar out. Ten new lots per level open daily; beat the owner’s moves to steal the lot and its points. One hard lot a day is a 6-point special.' },
       },
     ],
   },

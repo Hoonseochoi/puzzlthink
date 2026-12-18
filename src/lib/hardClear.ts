@@ -23,7 +23,7 @@ export const CERT_GAMES: Record<GameId, { ko: string; en: string; href: Href; co
   three_story_omok: { ko: '3층 오목', en: 'Three-Story Omok', href: '/three-story-omok', color: '#f5b83d' },
   choice_holdem: { ko: '초이스 홀덤', en: "Choice Hold'em", href: '/choice-holdem', color: '#4fe3c1' },
   fog_slither: { ko: '안개 슬리더', en: 'Fog Slither', href: '/fog-slither', color: '#ffb547' },
-  parking: { ko: '주차장 뺏기', en: 'Parking Steal', href: '/parking', color: '#ffc83d' },
+  parking: { ko: '주차장 뺏기', en: 'Parking Steal', href: '/parking', color: '#ff4fd8' },
   mystery_sign: { ko: '미스터리 사인', en: 'Mystery Sign', href: '/mystery-sign', color: '#ff5bd6' },
   hidden_word: { ko: '히든 워드', en: 'Hidden Word', href: '/hidden-word', color: '#a8ef70' },
   hidden_word_plus: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion', href: '/hidden-word-plus', color: '#b79cff' },

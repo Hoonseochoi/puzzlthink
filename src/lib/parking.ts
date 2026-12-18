@@ -171,11 +171,17 @@ export function hint(board: string): Move | null {
 
 // ─── generator ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type Level = 'easy' | 'normal' | 'hard' | 'expert';
-export const LEVELS: readonly Level[] = ['easy', 'normal', 'hard', 'expert'];
+/** The levels a player picks (쉬움 · 중간 · 어려움). */
+export type Level = 'easy' | 'normal' | 'hard';
+export const LEVELS: readonly Level[] = ['easy', 'normal', 'hard'];
+/** Pool levels: one of each day's 10 hard lots is dealt from the special pool, harder than hard. */
+export type PoolLevel = Level | 'special';
+export const POOL_LEVELS: readonly PoolLevel[] = ['easy', 'normal', 'hard', 'special'];
 /** Fewest moves per level (inclusive). */
-export const LEVEL_MOVES: Record<Level, [number, number]> = { easy: [4, 8], normal: [9, 15], hard: [16, 24], expert: [25, 60] };
-export const levelOf = (min: number): Level => (LEVELS.find((l) => min <= LEVEL_MOVES[l][1]) ?? 'expert');
+export const LEVEL_MOVES: Record<PoolLevel, [number, number]> = { easy: [5, 9], normal: [10, 16], hard: [17, 25], special: [26, 60] };
+/** Points a lot is worth while you hold it. */
+export const POINTS: Record<PoolLevel, number> = { easy: 1, normal: 2, hard: 3, special: 6 };
+export const levelOf = (min: number): PoolLevel => (POOL_LEVELS.find((l) => min <= LEVEL_MOVES[l][1]) ?? 'special');
 
 /** A seeded random source (mulberry32), so a seed builds the same board everywhere. */
 export function rng(seed: number) {
@@ -239,11 +245,11 @@ export function normalize(board: string): string {
 
 export type Built = { board: string; min: number; states: number };
 
-/**
- * One board from one random lot: every state the lot can reach, measured from the solved states (fewest moves to get
- * out), and the one farthest from the exit within [lo, hi]. null when the lot never gets out or is not hard enough.
- */
-export function buildFrom(rand: () => number, lo: number, hi: number, maxStates = 120_000): Built | null {
+/** Every state one random lot can reach, in layers by fewest moves to get out (layers[0] = the solved states). */
+export type Explored = { lot: string; p: Packed; layers: number[][]; states: number };
+
+/** Explores one random lot. null when it has too many states or never gets the target out. */
+export function explore(rand: () => number, maxStates = 120_000): Explored | null {
   const lot = scatter(rand);
   const p = pack(lot);
   if (!p) return null;
@@ -270,33 +276,41 @@ export function buildFrom(rand: () => number, lo: number, hi: number, maxStates 
   if (!goals.length) return null;
   // 2. distance from the exit (a solved state = 0; the target's last drive out counts, so its neighbours with the
   //    target short of the exit are 1)
-  const dist = new Map<number, number>();
-  for (const g of goals) dist.set(g, 0);
-  let layer = goals, depth = 0;
-  let best: number[] = [];
-  while (layer.length) {
+  const seen = new Set<number>(goals);
+  const layers: number[][] = [goals];
+  for (let layer = goals; ;) {
     const next: number[] = [];
     for (const key of layer) {
       decode(key, n, pos);
       neighbours(p, pos, grid, nb);
-      for (const [k] of nb) if (!dist.has(k)) { dist.set(k, depth + 1); next.push(k); }
+      for (const [k] of nb) if (!seen.has(k)) { seen.add(k); next.push(k); }
     }
     if (!next.length) break;
-    depth++;
-    if (depth >= lo && depth <= hi) best = next;
+    layers.push(next);
     layer = next;
   }
-  if (!best.length) return null;
-  const pick = best[Math.floor(rand() * best.length)];
-  decode(pick, n, pos);
-  const board = render(p.vs.map((v, i) => ({ ...v, pos: pos[i] })), lot);
-  // a board whose target is already at the exit is no puzzle
-  if (pos[p.target] === goalPos) return null;
-  return { board: normalize(board), min: dist.get(pick)!, states: all.size };
+  return { lot, p, layers, states: all.size };
+}
+
+/** A board of an explored lot with fewest moves in [lo, hi] (a random depth there, or the deepest), or null. */
+export function pickFrom(e: Explored, rand: () => number, lo: number, hi: number, deepest = false): Built | null {
+  const top = Math.min(hi, e.layers.length - 1);
+  if (top < lo) return null;
+  const depth = deepest ? top : lo + Math.floor(rand() * (top - lo + 1));
+  const layer = e.layers[depth];
+  const pos = decode(layer[Math.floor(rand() * layer.length)], e.p.vs.length, new Uint8Array(e.p.vs.length));
+  const board = render(e.p.vs.map((v, i) => ({ ...v, pos: pos[i] })), e.lot);
+  return { board: normalize(board), min: depth, states: e.states };
+}
+
+/** One board from one random lot with fewest moves in [lo, hi], or null. */
+export function buildFrom(rand: () => number, lo: number, hi: number, maxStates = 120_000, deepest = false): Built | null {
+  const e = explore(rand, maxStates);
+  return e && pickFrom(e, rand, Math.max(lo, 1), hi, deepest);
 }
 
 /** A board of a level (tries lots until one fits). */
-export function generate(level: Level, seed: number, maxTries = 4000): Built | null {
+export function generate(level: PoolLevel, seed: number, maxTries = 4000): Built | null {
   const rand = rng(seed);
   const [lo, hi] = LEVEL_MOVES[level];
   for (let t = 0; t < maxTries; t++) {

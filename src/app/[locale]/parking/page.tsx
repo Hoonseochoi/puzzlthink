@@ -15,20 +15,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/parking',
-    title: korean ? '주차장 뺏기 — 꽉 막힌 주차장에서 빨간 차 빼기, 최소 수로 오늘의 주차장 차지 (무료 온라인)' : 'Parking Steal — slide the cars and get the red one out, claim today’s lot in the fewest moves (free online)',
+    title: korean ? '주차장 뺏기 — 네온 주차장에서 하이퍼카 빼기, 적은 수로 남의 주차장 뺏기 (무료 온라인)' : 'Parking Steal — get the hypercar out of the neon lot, steal lots in fewer moves (free online)',
     description: korean
-      ? '차는 앞뒤로만 움직여요. 막아선 차들을 밀어 빨간 차를 출구로 빼내는 주차 퍼즐. 매일 모두에게 같은 「오늘의 주차장」이 열리고, 주인보다 적은 수로 빼면 주차장을 뺏어요. 최소 수로 빼면 잠금! 입문·보통·어려움·최고 난도 연습판까지 무료.'
-      : 'Cars only roll forward and back. Slide the ones in the way and get the red car out of the exit. Everyone gets the same lot every day; get out in fewer moves than its holder to take it, and reach the fewest possible moves to lock it. Practice lots at four levels, free.',
+      ? '차는 앞뒤로만 움직여요. 막아선 미래 차들을 밀어 하이퍼카를 빛의 게이트로 빼내는 주차 퍼즐. 쉬움·중간·어려움 새 주차장이 하루 10곳씩 열리고, 주인보다 적은 수로 빼면 주차장과 점수를 뺏어요. 최소 수로 빼면 잠금, 어려움 10곳 중 1곳은 6점 스페셜! PUZZLTHINK 오리지널, 무료.'
+      : 'Cars only roll forward and back. Slide the futuristic cars aside and drive the hypercar out through the light gate. Ten new lots per level open every day; get out in fewer moves than the owner to steal the lot and its points, hit the fewest to lock it, and find the 6-point special among the hard lots. A PUZZLTHINK original, free.',
     keywords: korean
-      ? ['주차장 뺏기', '주차 퍼즐', '주차장 퍼즐', '차 빼기 게임', '빨간 차 빼기', '슬라이딩 퍼즐', '교통 체증 퍼즐', '논리 퍼즐', '퍼즐 게임 무료']
-      : ['Parking Steal', 'parking puzzle', 'car parking puzzle', 'sliding block puzzle', 'traffic jam puzzle', 'unblock the car', 'logic puzzle', 'free puzzle game'],
+      ? ['주차장 뺏기', '주차 퍼즐', '주차장 퍼즐', '차 빼기 게임', '슬라이딩 퍼즐', '교통 체증 퍼즐', '논리 퍼즐', '퍼즐 게임 무료', 'PUZZLTHINK 오리지널']
+      : ['Parking Steal', 'parking puzzle', 'car parking puzzle', 'sliding block puzzle', 'traffic jam puzzle', 'unblock the car', 'logic puzzle', 'free puzzle game', 'PUZZLTHINK original'],
   });
 }
 
-/** The hero's art when the title screen is off: the sample lot . */
+/** The hero's art when the title screen is off: the sample lot. */
 function HeroArt() {
   return (
-    <div className="mx-auto w-[260px] overflow-hidden rounded-[22px] border border-[#ffc83d]/25 shadow-[0_0_60px_rgba(255,200,61,0.16)] md:w-[300px]" aria-hidden>
+    <div className="mx-auto w-[260px] overflow-hidden rounded-[22px] border border-[#ff4fd8]/30 shadow-[0_0_60px_rgba(255,79,216,0.18)] md:w-[300px]" aria-hidden>
       <LotPicture board={DEMO} />
     </div>
   );
@@ -50,11 +50,11 @@ export default async function ParkingPage({ params }: { params: Promise<{ locale
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        gameJsonLd({ locale, path: '/parking', name, alternateName: ['주차장 뺏기', '주차 퍼즐', 'Parking Steal', 'Parking puzzle', 'Sliding block puzzle'], description: tg('games.parking.tagline'), genre: ['Puzzle', 'Logic puzzle'], players: { min: 1, max: 1 } }),
+        gameJsonLd({ locale, path: '/parking', name, alternateName: ['주차장 뺏기', '주차 퍼즐', 'Parking Steal', 'Parking puzzle', 'Sliding block puzzle', 'PUZZLTHINK ORIGINAL'], description: tg('games.parking.tagline'), genre: ['Puzzle', 'Logic puzzle'], players: { min: 1, max: 1 } }),
         ...(faq ? [faqJsonLd(faq)] : []),
-        breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: '/parking' }]),
+        breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: 'ORIGINAL', path: '/originals' }, { name, path: '/parking' }]),
       ] }} />
-      <GameGate game="parking" accent={PARK_ACCENT} ink="#1d1606" tutorial={<ParkingTutorialSteps locale={locale} />} hero={hero} guide={<GameArticle locale={locale} game="parking" />}>
+      <GameGate game="parking" accent={PARK_ACCENT} ink="#07080d" tutorial={<ParkingTutorialSteps locale={locale} />} hero={hero} guide={<GameArticle locale={locale} game="parking" />}>
         <ParkingGame />
       </GameGate>
     </>

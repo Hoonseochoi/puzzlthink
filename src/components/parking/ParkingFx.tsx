@@ -1,8 +1,10 @@
+"use client";
 // 주차장 뺏기: the moments over the lot — confetti, the 최소수 lock stamp, the 뺏었어요 banner. CSS only (globals.css
-// pk-*), switched off by prefers-reduced-motion.
-import { Crown, Lock } from 'lucide-react';
+// pk-*), switched off by prefers-reduced-motion. Also the special stage's full-screen moment and the expired notice.
+import { useEffect, useState } from 'react';
+import { Crown, Lock, Sparkles, Timer } from 'lucide-react';
 
-const COLORS = ['#ffc83d', '#ff4d5e', '#4fd1c5', '#60a5fa', '#a78bfa', '#f9a8d4', '#ffffff'];
+const COLORS = ['#3ee8ff', '#ff4fd8', '#ffd23e', '#7bff9e', '#ff7ab8', '#a78bfa', '#ffffff'];
 
 /** A burst of paper over the lot (positions fixed per piece, so every render draws the same burst). */
 export function Confetti({ gold = false }: { gold?: boolean }) {
@@ -44,6 +46,48 @@ export function StealBanner({ text, sub }: { text: string; sub: string }) {
         </span>
         <span className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#15171d]" />
         <span className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-[#15171d]" />
+      </div>
+    </div>
+  );
+}
+
+/** 스페셜 스테이지: a full-screen burst with the holographic hypercar, then the popup that says what a clear is worth. */
+export function SpecialIntro({ title, popTitle, popLead, popNote, start, onStart, children }: {
+  title: string; popTitle: string; popLead: string; popNote: string; start: string; onStart: () => void; children: React.ReactNode;
+}) {
+  const [step, setStep] = useState<'burst' | 'pop'>('burst');
+  useEffect(() => { const id = window.setTimeout(() => setStep('pop'), 2100); return () => window.clearTimeout(id); }, []);
+  return (
+    <div role="dialog" aria-modal="true" aria-label={title} className="pk-sp-veil fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-[#05040c]/92 px-5 backdrop-blur-sm"
+      onClick={() => step === 'burst' && setStep('pop')}>
+      <div aria-hidden className="pk-sp-burst absolute left-1/2 top-1/2 h-[160vmax] w-[160vmax] -translate-x-1/2 -translate-y-1/2 rounded-full" />
+      <div aria-hidden className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(155,123,255,0.45), rgba(62,232,255,0.12) 35%, transparent 65%)' }} />
+      <Confetti gold />
+      <div className="relative flex w-full max-w-[420px] flex-col items-center text-center">
+        <p className="pk-sp-title pk-sp-title-move break-keep text-[34px] font-black leading-[1.15] tracking-[-0.04em] sm:text-[42px]">{title}</p>
+        <div className="pk-sp-car mt-4 w-[78%]">{children}</div>
+        {step === 'pop' && (
+          <div className="pk-pop mt-5 w-full rounded-[24px] border border-white/15 bg-[#0d0b18]/95 p-5 shadow-[0_0_80px_rgba(155,123,255,0.35)]">
+            <p className="flex items-center justify-center gap-1.5 text-[13px] font-black text-[#fff36b]"><Sparkles size={15} />{popTitle}</p>
+            <p className="mt-2 break-keep text-[17px] font-black leading-6 text-white">{popLead}</p>
+            <p className="mt-1.5 break-keep text-[12px] font-bold text-white/55">{popNote}</p>
+            <button type="button" autoFocus onClick={onStart} className="mt-4 w-full rounded-2xl bg-[linear-gradient(90deg,#5ef1ff,#ff6bf0,#fff36b)] py-3 text-[15px] font-black text-[#120a1c] active:scale-[0.98]">{start}</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The 30 minutes ran out: the lot went back to nobody. */
+export function ExpiredNotice({ title, lead, back, onBack }: { title: string; lead: string; back: string; onBack: () => void }) {
+  return (
+    <div className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center rounded-[28px] bg-[#05060b]/80 p-6 backdrop-blur-[2px]">
+      <div className="pk-pop max-w-[320px] rounded-[22px] border border-[#ff2d55]/40 bg-[#160a10] p-5 text-center">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#ff2d55]/15 text-[#ff5c7a]"><Timer size={24} /></span>
+        <p className="mt-3 break-keep text-[16px] font-black text-white">{title}</p>
+        <p className="mt-1.5 break-keep text-[12px] font-bold leading-5 text-white/60">{lead}</p>
+        <button type="button" onClick={onBack} className="mt-4 w-full rounded-2xl bg-white py-2.5 text-[13px] font-black text-[#0b0c10] active:scale-[0.98]">{back}</button>
       </div>
     </div>
   );

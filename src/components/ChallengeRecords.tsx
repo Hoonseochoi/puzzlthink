@@ -70,7 +70,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'parking' ? t('chLots', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'parking' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
@@ -106,12 +106,12 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
         const scores = wins.map((r) => num(r.detail.scoreMs)).filter((v) => Number.isFinite(v));
         return { clears: wins.length, fastest: scores.length ? Math.min(...scores) : null };
       })(),
-      // 주차장 뺏기: days cleared, and the fewest moves among them
+      // 주차장 뺏기: lots cleared (distinct), and how many clears won a lot
       parking: (() => {
         const wins = solo.filter((r) => r.game === 'parking' && r.result === 'win' && !r.detail.flag);
-        const days = new Set(wins.map((r) => String(r.detail.day)));
+        const lots = new Set(wins.map((r) => String(r.detail.lot ?? r.detail.day)));
         const took = wins.filter((r) => r.detail.took === true).length;
-        return { days: days.size, took };
+        return { days: lots.size, took };
       })(),
       // 히든 워드 ranks by average 승점 per match + 0.3 per match played (up to 20)
       hiddenWord: solo.filter((r) => r.game === 'hidden_word').reduce((sum, r) => sum + (Number.isFinite(num(r.detail.score)) ? num(r.detail.score) : 0), 0),

@@ -3,20 +3,24 @@
 // 주차장 뺏기: the lot. Vehicles follow the finger along their lane (transform only, no React render while dragging),
 // snap to a bay on release, and give a little spring when they hit something. Any change of the board from outside
 // (undo, restart, a replay step) slides the vehicles that moved from where they were (FLIP), so every change is a motion.
+// The hypercar leaves through the light gate with a rose-gold trail and a flash.
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { EXIT_ROW, N, TARGET, parse, reach, type Move, type Vehicle } from '@/lib/parking';
-import { LOOKS, ParkDefs, PillarArt, VehicleArt, type ParkLook } from './VehicleArt';
+import { N, TARGET, parse, reach, type Move, type Vehicle } from '@/lib/parking';
+import type { Sfx } from '@/lib/parkingSound';
+import { LOT, LOT_H, LOT_W, LotFloor, NEON, ParkDefs, PillarArt, VehicleArt } from './VehicleArt';
 
-// Layout in units: 100 per bay, a wall of M around the lot, and EXT of road outside the exit on the right.
-const M = 26, EXT = 44;
-const W = N * 100 + 2 * M + EXT, H = N * 100 + 2 * M;
+const { M, EXT, EXIT_ROW } = LOT;
+const W = LOT_W, H = LOT_H;
 const pctX = (u: number) => `${(u / W) * 100}%`;
 const pctY = (u: number) => `${(u / H) * 100}%`;
 
 export type ParkingBoardProps = {
   board: string;
-  look: ParkLook;
   motion: boolean;
+  /** The hypercar wears its holographic paint (a special lot). */
+  special?: boolean;
+  /** A sound (and buzz) for a moment of the drag. */
+  onSfx?: (s: Sfx) => void;
   readOnly?: boolean;
   /** A move the player made by dragging (or with the arrow keys). */
   onMove?: (m: Move) => void;
@@ -45,8 +49,7 @@ const landing = (f: number, lo: number, hi: number) => Math.max(lo, Math.min(hi,
 
 const shift = (v: Vehicle, px: number) => (px ? (v.horiz ? `translate3d(${px}px,0,0)` : `translate3d(0,${px}px,0)`) : '');
 
-export default function ParkingBoard({ board, look, motion, readOnly = false, onMove, onTouch, hint = null, exiting = false, label, vehicleLabel }: ParkingBoardProps) {
-  const L = LOOKS[look];
+export default function ParkingBoard({ board, motion, special = false, onSfx, readOnly = false, onMove, onTouch, hint = null, exiting = false, label, vehicleLabel }: ParkingBoardProps) {
   const vehicles = useMemo(() => parse(board) ?? [], [board]);
   const pillars = useMemo(() => Array.from(board).flatMap((ch, i) => (ch === '#' ? [i] : [])), [board]);
   const box = useRef<HTMLDivElement>(null);
@@ -81,7 +84,7 @@ export default function ParkingBoard({ board, look, motion, readOnly = false, on
     prev.current = new Map(vehicles.map((v) => [v.id, v.pos]));
   }, [vehicles, motion]);
 
-  const buzz = (ms: number) => { try { navigator.vibrate?.(ms); } catch { /* optional */ } };
+  const sound = (k: Sfx) => onSfx?.(k);
 
   const down = (e: React.PointerEvent<HTMLDivElement>, v: Vehicle) => {
     onTouch?.();
@@ -92,14 +95,15 @@ export default function ParkingBoard({ board, look, motion, readOnly = false, on
     drag.current = { v, el, id: e.pointerId, x: e.clientX, y: e.clientY, lo, hi, cell: cellPx(), f: 0, hit: false, moved: false };
     el.style.transition = 'none';
     el.dataset.lift = '1';
+    sound('grab');
   };
   const move = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     const raw = ((d.v.horiz ? e.clientX - d.x : e.clientY - d.y) / d.cell);
     const f = motion ? band(raw, d.lo, d.hi) : Math.max(d.lo, Math.min(d.hi, raw));
-    if ((raw > d.hi + 0.05 || raw < d.lo - 0.05) && !d.hit) { d.hit = true; buzz(8); }
-    if (raw <= d.hi && raw >= d.lo) d.hit = false;
+    if ((raw > d.hi + 0.05 || raw < d.lo - 0.05) && !d.hit) { d.hit = true; sound('bump'); d.el.dataset.hit = '1'; }
+    if (raw <= d.hi && raw >= d.lo && d.hit) { d.hit = false; delete d.el.dataset.hit; }
     if (Math.abs(raw) > 0.08) d.moved = true;
     d.f = f;
     d.el.style.transform = shift(d.v, f * d.cell);
@@ -109,14 +113,16 @@ export default function ParkingBoard({ board, look, motion, readOnly = false, on
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     delete d.el.dataset.lift;
+    delete d.el.dataset.hit;
     const to = e.type === 'pointercancel' ? 0 : landing(d.f, d.lo, d.hi);
     if (to !== 0) {
       pending.current.set(d.v.id, (d.f - to) * d.cell);
-      buzz(6);
+      sound('drop');
       onMove?.({ id: d.v.id, d: to });
       return;
     }
     // back to its bay with a spring (blocked, or not far enough)
+    if (d.moved && (d.lo === 0 && d.hi === 0)) { d.el.classList.remove('pk-nope'); void d.el.offsetWidth; d.el.classList.add('pk-nope'); }
     d.el.style.transition = motion ? 'transform 320ms cubic-bezier(.3,1.7,.45,1)' : 'none';
     d.el.style.transform = '';
   };
@@ -138,51 +144,23 @@ export default function ParkingBoard({ board, look, motion, readOnly = false, on
     <div ref={box} role="group" aria-label={label} className="pk-lot relative w-full select-none overflow-hidden" style={{ aspectRatio: `${W} / ${H}`, borderRadius: '5.5% / 5.8%' }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
         <ParkDefs />
-        <defs>
-          <pattern id={`pk-grain-${look}`} width="9" height="9" patternUnits="userSpaceOnUse">
-            <rect width="9" height="9" fill={L.floor} /><circle cx="2" cy="3" r="0.9" fill={L.grain} /><circle cx="6.5" cy="7" r="0.7" fill={L.grain} /><circle cx="7" cy="1.5" r="0.5" fill={L.grain} />
-          </pattern>
-          <pattern id="pk-stripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="16" height="16" fill="#f4f1ea" /><rect width="8" height="16" fill="#e5484d" />
-          </pattern>
-        </defs>
-        {/* walls, the road outside the exit, the floor */}
-        <rect x="0" y="0" width={W - EXT} height={H} rx="30" fill={L.wall} stroke={L.wallEdge} strokeWidth="3" />
-        <rect x={W - EXT - 8} y={exitY - 12} width={EXT + 8} height="124" fill={L.curb} />
-        <rect x={M} y={M} width={N * 100} height={N * 100} rx="8" fill={`url(#pk-grain-${look})`} />
-        <rect x={M + N * 100 - 4} y={exitY + 4} width={M + EXT + 4} height="92" fill={`url(#pk-grain-${look})`} />
-        <path d={`M${W - EXT + 6} ${exitY + 50} h${EXT - 10}`} stroke={L.line} strokeOpacity={L.lineOp * 0.7} strokeWidth="4" strokeDasharray="10 10" />
-        {/* bays */}
-        {Array.from({ length: N * (N - 1) }, (_, k) => {
-          const r = Math.floor(k / (N - 1)), c = (k % (N - 1)) + 1;
-          return <line key={`v${k}`} x1={M + c * 100} y1={M + r * 100 + 14} x2={M + c * 100} y2={M + r * 100 + 86} stroke={L.line} strokeOpacity={L.lineOp} strokeWidth="4" strokeLinecap="round" />;
-        })}
-        {Array.from({ length: N * (N - 1) }, (_, k) => {
-          const r = Math.floor(k / N) + 1, c = k % N;
-          return <line key={`h${k}`} x1={M + c * 100 + 32} y1={M + r * 100} x2={M + c * 100 + 68} y2={M + r * 100} stroke={L.line} strokeOpacity={L.lineOp * 0.42} strokeWidth="3" strokeLinecap="round" />;
-        })}
-        {/* the way out */}
-        {[0, 1, 2].map((k) => (
-          <path key={k} className="pk-chevron" style={{ animationDelay: `${k * 0.18}s` }} d={`M${M + 412 + k * 36} ${exitY + 36} l16 14 l-16 14`} fill="none" stroke={L.accent} strokeOpacity={0.3 + k * 0.18} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-        <text x={W - EXT / 2 - 4} y={exitY - 22} textAnchor="middle" fontSize="19" fontWeight="900" letterSpacing="2" fill={L.accent}>EXIT</text>
-        {/* the gate: a post and a striped arm across the exit; it lifts when the red car leaves */}
-        <g className={`pk-gate ${exiting ? 'pk-gate-up' : ''}`} style={{ transformOrigin: `${W - EXT + 2}px ${exitY - 2}px` }}>
-          <rect x={W - EXT - 4} y={exitY + 2} width="12" height="96" rx="6" fill="url(#pk-stripe)" stroke={L.wallEdge} strokeWidth="2" />
-        </g>
-        <circle cx={W - EXT + 2} cy={exitY - 2} r="9" fill={L.wallEdge} />
+        <LotFloor open={exiting} still={!motion} />
       </svg>
+      {exiting && motion && <>
+        <div className="pk-trail pointer-events-none absolute" style={{ left: pctX(M), top: pctY(exitY + 30), width: pctX(N * 100 + M + EXT), height: pctY(40) }} />
+        <div className="pk-gate-flash pointer-events-none absolute rounded-full" style={{ left: pctX(W - EXT - 60), top: pctY(exitY - 30), width: pctX(130), height: pctY(160) }} />
+      </>}
 
       {pillars.map((i) => (
         <div key={`p${i}`} className="pointer-events-none absolute" style={{ left: pctX(M + (i % N) * 100), top: pctY(M + Math.floor(i / N) * 100), width: pctX(100), height: pctY(100) }}>
-          <PillarArt look={look} />
+          <PillarArt />
         </div>
       ))}
 
       {ghost && hint && (
         <div className="pk-ghost pointer-events-none absolute rounded-[22%]" style={{
           left: pctX(M + (ghost.horiz ? ghost.pos + hint.d : ghost.lane) * 100 + 8), top: pctY(M + (ghost.horiz ? ghost.lane : ghost.pos + hint.d) * 100 + 8),
-          width: pctX((ghost.horiz ? ghost.len : 1) * 100 - 16), height: pctY((ghost.horiz ? 1 : ghost.len) * 100 - 16), borderColor: L.accent,
+          width: pctX((ghost.horiz ? ghost.len : 1) * 100 - 16), height: pctY((ghost.horiz ? 1 : ghost.len) * 100 - 16), borderColor: NEON.yellow,
         }} />
       )}
 
@@ -202,10 +180,10 @@ export default function ParkingBoard({ board, look, motion, readOnly = false, on
             onPointerUp={up}
             onPointerCancel={up}
             onKeyDown={(e) => key(e, v)}
-            className={`pk-car absolute outline-none ${readOnly ? '' : 'cursor-grab active:cursor-grabbing'} ${target && exiting ? 'pk-exit' : ''} ${hinted ? 'pk-hinted' : ''}`}
+            className={`pk-car absolute outline-none ${target ? 'pk-hyper' : ''} ${readOnly ? '' : 'cursor-grab active:cursor-grabbing'} ${target && exiting ? 'pk-exit' : ''} ${hinted ? 'pk-hinted' : ''}`}
             style={{ left: pctX(x), top: pctY(y), width: pctX((v.horiz ? v.len : 1) * 100), height: pctY((v.horiz ? 1 : v.len) * 100), touchAction: 'none', zIndex: target ? 3 : 2 }}
           >
-            <VehicleArt v={v} look={look} beams={target && look === 'night'} />
+            <VehicleArt v={v} special={target && special} still={!motion} />
           </div>
         );
       })}
