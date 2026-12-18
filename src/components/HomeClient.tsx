@@ -27,6 +27,7 @@ import { TsoTile } from './threeStoryOmok/TsoPreview';
 import { ChoiceHoldemTile } from './choiceHoldem/ChoiceHoldemPreview';
 import { MsnTile } from './mysterySign/MsnParts';
 import { FogTile } from './fogSlither/FogParts';
+import { TdTile } from './threeDoors/TdParts';
 import { KakuroPreview } from './kakuro/KakuroArt';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
 import { LiarTile } from './hiddenWordLiar/LiarHero';
@@ -203,6 +204,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'choiceHoldem': return <ChoiceHoldemTile />;
     case 'mysterySign': return <MsnTile />;
     case 'fogSlither': return <FogPreview />;
+    case 'threeDoors': return <TdTile />;
     case 'pointOmok': return <PointOmokTile />;
     case 'magicswap': return <MagicSwapPreview />;
     case 'blockstack': return <BlockStackPreview />;

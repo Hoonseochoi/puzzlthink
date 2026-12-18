@@ -147,7 +147,8 @@
     "missingStudy": "Missing Puzzler",
     "blockstack": "Block Stack",
     "blockglass": "Block Stack · Glass",
-    "fogSlither": "Fog Slither"
+    "fogSlither": "Fog Slither",
+    "threeDoors": "Three Doors"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -516,7 +517,9 @@
     "blockstackDescription": "Five drawings: from above, the front, the back, the left and the right. Stack cheerful block characters until every drawing matches; the cube count makes the answer unique. Two boards in a row in the base mode, see-through glass in glass mode!",
     "blockstackMeta": "Challenge · Steal maps · 2–4 friends",
     "fogSlitherDescription": "A slitherlink on a foggy lake: hang lamps one by one to close the loop. Settle an edge and the numbers beside it come out of the fog.",
-    "fogSlitherMeta": "Claim and steal maps · every move checked · PUZZLTHINK ORIGINAL"
+    "fogSlitherMeta": "Claim and steal maps · every move checked · PUZZLTHINK ORIGINAL",
+    "threeDoorsDescription": "Two doors hide a lucky stone, one hides the hell stone. Walk through, and three more doors wait. How far can you get?",
+    "threeDoorsMeta": "Luck test · brag your odds · daily & all-time ranking · PUZZLTHINK ORIGINAL"
   },
   "WallGo": {
     "metaTitle": "Wall Go — The Devil's Plan 2 Rules & Play Online Free",
@@ -1864,10 +1867,12 @@
     "chEqSignal": "Equation Signal 10-minute challenge",
     "chEqTower": "Tower of Equations 10-minute challenge",
     "chMysterySign": "Mystery Sign challenge",
+    "chThreeDoors": "Three Doors",
     "chMaps": "{n} boards",
     "chCorrect": "{n} solved",
     "chScore": "{n} pts",
     "chSolved": "{n} solved",
+    "chRooms": "{n} rooms",
     "ch_nemo_hard": "Hard",
     "ch_nemo_normal": "Normal",
     "ch_nemo_easy": "Easy",
@@ -3099,6 +3104,21 @@
         ],
         "origin": "Inspired by the five-view puzzle of 「Brick Build」, the day-4 death match of The Bloody Game 3, PUZZLTHINK added block characters, a cube count and a glass mode to make puzzles with exactly one answer."
       },
+      "threeDoors": {
+        "tagline": "Three doors in every room: two hide a lucky stone, one hides the hell stone. Lucky, and you walk through to the next room; hell, and it is over. No thinking: pick, open, walk in, and see how far you get.",
+        "hook": "Open doors, <b>dodge the hell stone</b>, and see how far you get.",
+        "players": "1 player",
+        "pace": "10 s to 1 min a run",
+        "level": "Pure luck (no trick)",
+        "solo": "Luck run (daily and all-time ranking, signed-in runs)",
+        "rules": [
+          "Pick one of three doors. Two hide a lucky stone, one hides the hell stone.",
+          "A lucky stone lets you through to the next room, where three new doors wait.",
+          "Meet the hell stone and the run ends. Rooms passed are your score; passing n rooms has odds (2/3)ⁿ.",
+          "The server draws the hell door the moment you pick. Ranked by best run; on a tie, whoever reached that room first."
+        ],
+        "origin": "An original luck test made by PUZZLTHINK. The hell door is never set in advance: the server draws it the moment you pick."
+      },
       "fogSlither": {
         "tagline": "A slitherlink with most of its numbers hidden in fog. Settle a line or an ✕ and the cells it touches come out of the fog; get it wrong and a lamp goes out. Solve maps nobody has solved to claim them, solve other players' maps faster to steal them, and rank by how many maps you hold.",
         "hook": "Light the fog <b>one lamp at a time</b> and close the loop. Claim maps, steal maps.",
@@ -3209,6 +3229,7 @@
     "chNormal": "1:1 · Medium AI (pick one of 2)",
     "chRoom": "Make a friend room (2–4 · the server keeps the cards)",
     "msnChallenge": "Challenge (50 calls · ranked · resumable)",
+    "tdPlay": "Open a door (sign in to rank)",
     "msnRoom": "Make a friend room (2–6 · buzzer match)",
     "gsbHard": "1:1 · AI Hard",
     "gsbNormal": "1:1 · AI Normal",
@@ -6933,7 +6954,16 @@
     "mansionDesc_r10": "While 4th–10th on the EP.2 ranking",
     "mansionDesc_star": "Open the mansion's star box",
     "mansionDesc_ends": "See all seven endings of EP.2",
-    "mansionDesc_map": "Connect every side line of the map in one run"
+    "mansionDesc_map": "Connect every side line of the map in one run",
+    "tdTitle": "Three Doors · Lucky icons",
+    "tdRule": "Kept for good once you get through that room · the #1 crown moves with #1",
+    "tdDesc": "Get through room {n} of Three Doors",
+    "tdOdds_5": "1 in 8 · 13%",
+    "tdOdds_10": "1 in 58 · 1.7%",
+    "tdOdds_15": "1 in 438 · 0.23%",
+    "tdOdds_20": "1 in 3,325 · 0.03%",
+    "tdCrownDesc": "#1 on the Three Doors all-time board",
+    "tdCrownOdds": "Just one player"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7077,7 +7107,23 @@
     "mansionLine_r10": "There is a room for you in the manor now.",
     "mansionLine_star": "The box the chairman kept hidden is open.",
     "mansionLine_ends": "You saw every end that night could take.",
-    "mansionLine_map": "You joined every thread between the manor's people."
+    "mansionLine_map": "You joined every thread between the manor's people.",
+    "td_5": "Room 5 · Four-Leaf Clover",
+    "td_10": "Room 10 · Lucky Key",
+    "td_15": "Room 15 · Starlight Through the Door",
+    "td_20": "Room 20 · Rainbow Luck",
+    "crownLuck": "Three Doors #1 · Lucky Crown",
+    "tdLine_5": "Got through room 5 of Three Doors. Luck has started to follow you.",
+    "tdLine_10": "Got through room 10. The lucky key is yours.",
+    "tdLine_15": "Room 15: starlight pours through the door.",
+    "tdLine_20": "Room 20: you hold a legendary piece of luck.",
+    "tdLine_crown": "The one who went deepest through the doors. The crown moves when #1 changes.",
+    "tdOdds_5": "Only 1 in 8 players get this (13%)",
+    "tdOdds_10": "Only 1 in 58 players get this (1.7%)",
+    "tdOdds_15": "Only 1 in 438 players get this (0.23%)",
+    "tdOdds_20": "Only 1 in 3,325 players get this (0.03%)",
+    "popupTitleLuck": "You got a lucky icon!",
+    "popupTitleLuckCrown": "Three Doors #1! You got the Lucky Crown"
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -11060,6 +11106,7 @@
     "newHook_kakuro": "A crossword of sums",
     "newHook_lightup": "Place bulbs to light every cell",
     "newHook_fogSlither": "Hang lamps in the fog to close the loop",
+    "newHook_threeDoors": "Three doors: how far can you get?",
     "newHook_hexslither": "Slitherlink on a honeycomb",
     "newHook_kenken": "Sudoku with arithmetic",
     "newHook_hitori": "Cover repeated numbers with stones",
@@ -11249,7 +11296,11 @@
     "line_region": "Region Clash contender",
     "line_gsb": "Master of the scale",
     "line_choice": "Master of the Choice Table",
-    "line_mansion_rank": "Puzzle Mansion ranker"
+    "line_mansion_rank": "Puzzle Mansion ranker",
+    "line_luckCrown": "Three Doors #1 · Lucky Crown",
+    "line_luck_10": "Three Doors room 10 · 1 in 58",
+    "line_luck_15": "Three Doors room 15 · 1 in 438",
+    "line_luck_20": "Three Doors room 20 · 1 in 3,325"
   },
   "FocusMode": {
     "shrink": "Shrink",

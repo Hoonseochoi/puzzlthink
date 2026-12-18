@@ -16,6 +16,7 @@ import { DevStone } from './DevIcons';
 import { FriendWinStone, HardClearStone, HellClearStone, OpenWinStone, PlayTimeStone } from './BadgeIcons';
 import { COVER_INNER, CoverRing, useSupporter } from './SupporterCover';
 import { TowerIconStone } from './puzzleTower/TowerIcons';
+import { TdIconStone } from './threeDoors/TdIcons';
 import { TOWER_INNER, TowerBorderRing, useTowerBorder } from './puzzleTower/TowerBorder';
 
 /**
@@ -265,6 +266,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'gsb') return <GsbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'choice') return <ChIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'ptower') return <TowerIconStone id={id} name={name} size={size} floor={ref.floor} />;
+  if (ref?.kind === 'luck') return <TdIconStone id={id} name={name} size={size} rooms={ref.rooms} />;
   if (ref?.kind === 'dev') return <DevStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'tester') return <TesterStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'play') return <PlayTimeStone id={id} name={name} size={size} hours={ref.hours} />;
