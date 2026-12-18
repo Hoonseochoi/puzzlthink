@@ -28,6 +28,7 @@ import { ChoiceHoldemTile } from './choiceHoldem/ChoiceHoldemPreview';
 import { MsnTile } from './mysterySign/MsnParts';
 import { FogTile } from './fogSlither/FogParts';
 import { KakuroPreview } from './kakuro/KakuroArt';
+import { ParkingPreview } from './parking/ParkingArt';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
 import { LiarTile } from './hiddenWordLiar/LiarHero';
 import { CjTile } from './cardJanggi/CjPreview';
@@ -216,6 +217,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'kenken': return <KenKenPreview />;
     case 'lightup': return <LightUpPreview />;
     case 'kakuro': return <KakuroPreview />;
+    case 'parking': return <ParkingPreview />;
     case 'hexslither': return <HexSlitherPreview />;
     case 'masyu': return <MasyuPreview />;
     case 'nonogram': return <NonogramPreview />;

@@ -53,6 +53,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'nurikabe': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
   'one-stroke': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
   'originals': ['GameGate', 'Home', 'HomeApp', 'Lab', 'Monorail', 'OpenMatch'],
+  'parking': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'Parking', 'PropositionGo'],
   'piggy-bank': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PiggyBankTutorial', 'PlayerStrip', 'PropositionGo'],
   'play': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Sudoku', 'Tutorial'],
   'point-omok': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PointOmok', 'PointOmokOnline', 'PointOmokTutorial', 'PropositionGo'],

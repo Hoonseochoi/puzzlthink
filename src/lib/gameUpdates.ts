@@ -80,6 +80,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  parking: {
+    name: { ko: '주차장 뺏기', en: 'Parking Steal' },
+    items: [
+      {
+        date: '12/18', icon: Sparkles,
+        ko: { title: '새 퍼즐 주차장 뺏기가 열렸어요', desc: '빼곡한 6×6 주차장에서 차를 밀어 빨간 차를 출구로 빼내는 퍼즐이에요. 날마다 모두 같은 「오늘의 주차장」을 주인보다 적은 수로 풀면 뺏고, 최소 수로 풀면 잠가요.' },
+        en: { title: 'New puzzle: Parking Steal', desc: 'Slide the cars in a packed 6×6 lot to get the red car out. Beat the holder of the day’s lot in moves to take it, and lock it for good at the fewest moves.' },
+      },
+    ],
+  },
   kakuro: {
     name: { ko: '카쿠로', en: 'Kakuro' },
     items: [

@@ -474,6 +474,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
+  // 주차장 뺏기: an asphalt stone with yellow bay lines; the striped red car drives out to the exit arrows on the right.
+  parking: {
+    body: ['#c9ced8', '#3a404c', '#0d0f14'], metal: 'gold', gem: '#ff4d5e', glow: '#ffc83d',
+    pat: () => <><g stroke="#ffc83d" strokeOpacity=".75" strokeWidth="2" strokeLinecap="round"><path d="M34 33 V46 M50 33 V46 M66 33 V46 M34 69 V82 M50 69 V82 M66 69 V82" /></g><rect x="25" y="50" width="36" height="15" rx="5.5" fill="#ff4d5e" stroke={K} strokeWidth="1.4" /><rect x="45" y="52.4" width="6" height="10.2" rx="2" fill="#1a2331" /><rect x="31" y="52.8" width="11" height="9.4" rx="2.6" fill="#ff9aa5" /><path d="M27.5 56.3 H59 M27.5 58.7 H59" stroke={W} strokeWidth="1" /><path d="M66 52 l6 5.5 l-6 5.5 M74 52 l6 5.5 l-6 5.5" fill="none" stroke="#ffc83d" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></>,
+  },
   // 안개 슬리더: a night-lake stone, fog drifting over a dotted board, a lamplit loop running through it.
   fog_slither: {
     body: ['#a9c0de', '#1c3352', '#060d18'], metal: 'gold', gem: '#ffb547', glow: '#ffc46a',
