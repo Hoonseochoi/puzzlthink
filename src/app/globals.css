@@ -509,3 +509,119 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes kaShine { 0% { transform: translateX(-100%); } 30%, 100% { transform: translateX(100%); } }
 /* A still key art drawn in HtmlTile's 300px box: keep it at full size (the tile shrinks it to 62% from sm). */
 .ka-html300 > div > div { scale: 1 !important; }
+
+/* 오늘의 주차장 (src/components/parking) */
+.pk-car { will-change: transform; transition: filter .15s; }
+.pk-car[data-lift] { z-index: 30 !important; filter: drop-shadow(0 0 10px rgba(62,232,255,.55)) drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(1.1); }
+.pk-hyper[data-lift] { filter: drop-shadow(0 0 14px rgba(255,122,184,.8)) drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(1.08); }
+.pk-car[data-hit] { filter: drop-shadow(0 0 10px rgba(255,45,85,.85)) brightness(1.05); }
+.pk-car:focus-visible { outline: 3px solid #3ee8ff; outline-offset: -4px; border-radius: 18%; }
+/* a hover pod's axis arrows: only while it is grabbed or focused */
+.pk-pod-arrows { opacity: 0; transition: opacity .15s; }
+.pk-car[data-lift] .pk-pod-arrows, .pk-car:focus-visible .pk-pod-arrows { opacity: 1; }
+.pk-nope { animation: pk-nope .32s cubic-bezier(.3,1.6,.5,1); }
+.pk-chevron { animation: pk-chevron 1.4s ease-in-out infinite; }
+.pk-gate { transition: transform .35s cubic-bezier(.3,1.4,.5,1), opacity .35s; transform-box: view-box; }
+.pk-gate-up { transform: scaleY(0); opacity: 0; }
+.pk-aura { animation: pk-aura 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.pk-shimmer { animation: pk-shimmer 3.4s cubic-bezier(.45,0,.3,1) infinite; }
+.pk-holo { animation: pk-holo 4s linear infinite; }
+.pk-exit { animation: pk-exit 1s cubic-bezier(.55,0,.75,.4) .12s both; }
+.pk-trail { background: linear-gradient(90deg, transparent, rgba(255,122,184,.0) 20%, rgba(255,217,189,.55) 70%, rgba(255,255,255,.9)); filter: blur(6px); transform-origin: left center; animation: pk-trail 1.05s cubic-bezier(.55,0,.75,.4) .2s both; border-radius: 999px; }
+.pk-gate-flash { background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,79,216,.55) 45%, transparent); animation: pk-flash .7s ease-out .55s both; }
+.pk-hinted { animation: pk-hint 1s ease-in-out infinite; }
+.pk-ghost { border: 3px dashed; animation: pk-fade-in .25s ease-out both, pk-ghost 1s ease-in-out infinite .25s; }
+.pk-bump { animation: pk-bump .28s cubic-bezier(.3,1.6,.5,1); display: inline-block; }
+.pk-rise { animation: pk-rise .45s cubic-bezier(.2,.9,.3,1) both; }
+.pk-star { animation: pk-star .5s cubic-bezier(.3,1.7,.5,1) both; }
+.pk-confetti { animation: pk-confetti 1.9s cubic-bezier(.2,.6,.4,1) both; }
+.pk-stamp { animation: pk-stamp .55s cubic-bezier(.2,1.5,.4,1) .15s both; }
+.pk-padlock { animation: pk-padlock .6s cubic-bezier(.3,1.6,.5,1) .55s both; }
+.pk-ring { animation: pk-ring .9s ease-out .45s both; }
+.pk-banner { animation: pk-banner .55s cubic-bezier(.2,1.4,.4,1) .1s both; }
+.pk-crown { animation: pk-crown .7s cubic-bezier(.3,1.6,.5,1) .45s both; }
+.pk-locked-ring { box-shadow: 0 0 0 2px #ffd23e, 0 0 50px rgba(255,210,62,.35); transition: box-shadow .6s; }
+.pk-hell-ring { box-shadow: 0 0 0 2px rgba(255,51,85,.9), 0 0 60px rgba(255,32,72,.4), 0 0 100px rgba(196,18,138,.25); animation: pk-hell-breathe 2.6s ease-in-out infinite; }
+/* a hidden stage's card (히든 스테이지 : 헬모드): a border of moving crimson light */
+.pk-hell-card { position: relative; isolation: isolate; }
+.pk-hell-card::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--pk-a, 0deg), #ff1f45, #ff4fd8, #3a0612, #ff8a3d, #ff1f45); animation: pk-spin 3.2s linear infinite; }
+.pk-hell-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(160deg, #1a060d, #0c0709 60%); }
+/* the 새로운 맵 button */
+.pk-new-btn { background: linear-gradient(100deg, #3ee8ff, #a98bff 55%, #ff4fd8); box-shadow: 0 8px 28px rgba(62,232,255,.25), inset 0 0 0 1px rgba(255,255,255,.25); }
+.pk-new-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: pk-new-shine 3.6s ease-in-out infinite 1s; }
+.pk-new-btn:disabled::after { display: none; }
+/* the page under a hidden stage turns to the site's hell tone */
+.pk-hell-tone { transition: opacity .8s ease; }
+@property --pk-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.pk-sparkle { animation: pk-sparkle 1.8s ease-in-out infinite; }
+.pk-countdown-low { animation: pk-pulse 1s ease-in-out infinite; }
+.pk-shake { animation: pk-shake .5s cubic-bezier(.36,.07,.19,.97) both; }
+.pk-pop { animation: pk-pop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.pk-rank-up { animation: pk-rank-up .9s cubic-bezier(.3,1.5,.5,1) both; }
+/* 히든 스테이지 : 헬모드 switching on: full screen */
+.pk-hell-veil { animation: pk-fade-in .2s ease-out both; }
+.pk-hell-flash { opacity: 0; animation: pk-hell-flash .9s ease-out both; mix-blend-mode: screen; pointer-events: none; }
+.pk-hell-siren { background: conic-gradient(from 0deg, transparent 0 300deg, rgba(255,32,72,.0) 300deg, rgba(255,32,72,.38) 345deg, rgba(255,140,160,.55) 360deg); animation: pk-spin-burst 1.6s linear infinite, pk-burst-in .6s ease-out both; border-radius: 50%; }
+.pk-hell-tape { box-shadow: 0 4px 18px rgba(0,0,0,.45); animation: pk-hell-tape-in .55s cubic-bezier(.2,1.3,.4,1) .15s both; }
+.pk-hell-tape-run { animation: pk-hell-tape-run 7s linear infinite; }
+.pk-hell-ember { opacity: 0; box-shadow: 0 0 8px 2px rgba(255,84,112,.7); animation: pk-hell-ember 3s ease-in infinite; }
+.pk-hell-kick { animation: pk-fade-in .3s ease-out .1s both, pk-pulse .5s steps(2) .4s 4; }
+.pk-hell-title { animation: pk-hell-title .8s cubic-bezier(.2,1.5,.4,1) .25s both; text-shadow: 0 0 2px #fff, 0 0 18px rgba(255,51,85,.9), 0 0 42px rgba(255,32,72,.6); }
+.pk-hell-car { animation: pk-hell-car 1.1s cubic-bezier(.2,1.2,.4,1) .45s both; }
+.pk-hell-icon { display: inline-block; animation: pk-hell-icon .8s cubic-bezier(.3,1.6,.5,1) .15s both; filter: drop-shadow(0 0 16px rgba(255,51,85,.6)); }
+.pk-hell-pts { animation: pk-pop .5s cubic-bezier(.3,1.6,.5,1) .4s both; text-shadow: 0 0 18px rgba(255,51,85,.8); }
+@keyframes pk-chevron { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes pk-nope { 0%, 100% { translate: 0; } 25% { translate: -3px 0; } 50% { translate: 3px 0; } 75% { translate: -2px 0; } }
+@keyframes pk-aura { 0%, 100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+@keyframes pk-shimmer { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(320px); } }
+@keyframes pk-holo { from { transform: translateX(0); } to { transform: translateX(200px); } }
+@keyframes pk-exit { 0% { transform: translateX(0); } 14% { transform: translateX(-6%); } 100% { transform: translateX(210%); } }
+@keyframes pk-trail { 0% { transform: scaleX(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes pk-flash { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes pk-hint { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255,210,62,0)); } 50% { filter: drop-shadow(0 0 10px rgba(255,210,62,.9)); } }
+@keyframes pk-ghost { 0%, 100% { opacity: .9; } 50% { opacity: .35; } }
+@keyframes pk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pk-bump { 0% { transform: scale(1.35); color: #3ee8ff; } 100% { transform: none; } }
+@keyframes pk-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pk-star { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+@keyframes pk-confetti { 0% { transform: translate(0, -20px) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 520px) rotate(var(--spin)); opacity: 0; } }
+@keyframes pk-stamp { 0% { opacity: 0; transform: scale(2.4) rotate(-8deg); } 60% { opacity: 1; transform: scale(.94) rotate(-8deg); } 100% { opacity: 1; transform: scale(1) rotate(-8deg); } }
+@keyframes pk-padlock { 0% { transform: translateY(-40px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pk-ring { 0% { transform: scale(.4); opacity: .9; } 100% { transform: scale(2.4); opacity: 0; } }
+@keyframes pk-banner { 0% { opacity: 0; transform: translateY(-30px) scale(.8) rotate(-4deg); } 100% { opacity: 1; transform: rotate(-2deg); } }
+@keyframes pk-crown { 0% { transform: translateY(-50px) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pk-spin { to { --pk-a: 360deg; } }
+@keyframes pk-sparkle { 0%, 100% { opacity: .2; transform: scale(.6) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(45deg); } }
+@keyframes pk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes pk-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); } 30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+@keyframes pk-pop { 0% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
+@keyframes pk-rank-up { 0% { transform: translateY(14px); opacity: 0; } 60% { transform: translateY(-4px); opacity: 1; } 100% { transform: none; } }
+@keyframes pk-spin-burst { to { rotate: 360deg; } }
+@keyframes pk-burst-in { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+@keyframes pk-hell-title { 0% { opacity: 0; transform: scale(2.4) skewX(-12deg); filter: blur(6px); } 55% { opacity: 1; transform: scale(.94); filter: none; } 70% { transform: scale(1.03) translateX(-3px); } 80% { transform: translateX(3px); } 100% { opacity: 1; transform: none; } }
+@keyframes pk-hell-car { 0% { opacity: 0; transform: translateX(-60%) scale(.7); } 100% { opacity: 1; transform: none; } }
+@keyframes pk-hell-flash { 0% { opacity: 0; } 8% { opacity: .85; } 22% { opacity: .1; } 34% { opacity: .55; } 100% { opacity: 0; } }
+@keyframes pk-hell-tape-in { from { opacity: 0; translate: 0 -30px; } to { opacity: 1; translate: 0 0; } }
+@keyframes pk-hell-tape-run { to { transform: translateX(-100%); } }
+@keyframes pk-hell-ember { 0% { opacity: 0; transform: translateY(0) scale(.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-75vh) translateX(18px) scale(1.1); } }
+@keyframes pk-hell-icon { 0% { opacity: 0; transform: scale(.2) rotate(-30deg); } 100% { opacity: 1; transform: none; } }
+@keyframes pk-hell-breathe { 0%, 100% { box-shadow: 0 0 0 2px rgba(255,51,85,.8), 0 0 46px rgba(255,32,72,.3), 0 0 90px rgba(196,18,138,.2); } 50% { box-shadow: 0 0 0 2px rgba(255,90,115,1), 0 0 70px rgba(255,32,72,.5), 0 0 110px rgba(196,18,138,.3); } }
+@keyframes pk-new-shine { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) {
+  .pk-chevron, .pk-hinted, .pk-ghost, .pk-bump, .pk-rise, .pk-star, .pk-stamp, .pk-padlock, .pk-banner, .pk-crown, .pk-aura, .pk-shimmer, .pk-holo, .pk-nope,
+  .pk-sparkle, .pk-countdown-low, .pk-shake, .pk-pop, .pk-rank-up, .pk-hell-siren, .pk-hell-title, .pk-hell-car, .pk-hell-card::before,
+  .pk-hell-tape, .pk-hell-tape-run, .pk-hell-kick, .pk-hell-icon, .pk-hell-pts, .pk-hell-ring, .pk-new-btn::after { animation: none; }
+  .pk-hell-flash, .pk-hell-ember { display: none; }
+  .pk-banner { transform: rotate(-2deg); } .pk-stamp { transform: rotate(-8deg); }
+  .pk-ring, .pk-confetti, .pk-trail, .pk-gate-flash, .pk-shimmer { display: none; }
+  .pk-exit { animation: pk-fade-out .3s ease-out both; }
+  .pk-gate { transition: none; }
+}
+@keyframes pk-fade-out { to { opacity: 0; } }
+/* 오늘의 주차장 title-screen key art (one-shot, restarted by KeyArtStage) */
+.pk-ka-move { transform-box: view-box; animation: pk-ka-move .55s cubic-bezier(.2,1.25,.32,1) both; }
+.pk-ka-out { transform-box: view-box; animation: pk-ka-out 1.1s cubic-bezier(.55,0,.8,.45) both; }
+.pk-ka-gate { animation: pk-ka-gate .3s ease-out both; }
+@keyframes pk-ka-move { from { transform: none; } to { transform: var(--to); } }
+@keyframes pk-ka-out { 0% { transform: none; } 12% { transform: translateX(-14px); } 100% { transform: var(--to); } }
+@keyframes pk-ka-gate { from { opacity: 0; } to { opacity: 1; } }

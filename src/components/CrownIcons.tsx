@@ -475,6 +475,12 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#9fd2dc', '#1f5866', '#06161c'], metal: 'gold', gem: '#f2c14e', glow: '#ffd76a',
     pat: () => <><g stroke={K} strokeWidth="1.4"><path d="M27 69 L19 79 M27 69 L37 79 M73 65 L63 75 M73 65 L83 75" /></g><path d="M27 69 L73 65" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M27 69 L73 65" stroke="#f6cd45" strokeWidth="2.6" strokeLinecap="round" /><path d="M50 67 V88 M43 89 H57" stroke="#f6cd45" strokeWidth="3" strokeLinecap="round" /><path d="M17 79 Q28 87 39 79Z M61 75 Q72 83 83 75Z" fill="#e9b949" stroke={K} strokeWidth="1.6" /><circle cx="22.5" cy="76" r="3.3" fill="#f6cd45" stroke={K} strokeWidth="1" /><circle cx="28.5" cy="75.4" r="3" fill="#dfe6f0" stroke={K} strokeWidth="1" /><circle cx="34" cy="76.2" r="2.7" fill="#c97a3d" stroke={K} strokeWidth="1" /><path d="M64 75 Q72 64 80 75Z" fill="#d9a843" stroke={K} strokeWidth="1.4" /></>,
   },
+  // 오늘의 주차장: a midnight neon-lot stone with cyan bay lines; the pearl hypercar (rose-gold line, cyan light bar) drives
+  // out through the magenta light gate on the right.
+  parking: {
+    body: ['#b9a8f0', '#2a1d5e', '#080716'], metal: 'platinum', gem: '#3ee8ff', glow: '#ff4fd8',
+    pat: () => <><g stroke="#3ee8ff" strokeOpacity=".6" strokeWidth="1.8" strokeLinecap="round"><path d="M30 86 V94 M44 86 V94 M58 86 V94" /></g><rect x="71" y="61" width="4.4" height="24" rx="2.2" fill="#ff4fd8" /><rect x="69" y="61" width="8.4" height="24" rx="4.2" fill="#ff4fd8" opacity=".3" /><ellipse cx="46" cy="73" rx="22" ry="10" fill="#3ee8ff" opacity=".2" /><path d="M27 67 Q27 65 30 65 L58 66 Q64 68 64 73 Q64 78 58 80 L30 81 Q27 81 27 79 Z" fill="#f6f2ff" stroke={K} strokeWidth="1.4" /><path d="M39 67.4 L52 68 Q55 73 52 78 L39 78.6 Q37 73 39 67.4 Z" fill="#1c2340" /><path d="M29 73 H37 M55 73 H62" stroke="#e8a07a" strokeWidth="1.4" strokeLinecap="round" /><path d="M63.4 68.6 V77.4" stroke="#3ee8ff" strokeWidth="2" strokeLinecap="round" /><path d="M79 67.5 l5 5.5 -5 5.5" fill="none" stroke="#3ee8ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></>,
+  },
   // 3개의 문: an amber stone with three arched doors across it; the middle one stands open on a gold light and a little
   // 퍼띵 stone, the side ones shut (one hides the horned 헬 stone's red glint at its keyhole).
   // 3개의 문: drawn by TdCrownStone (the lucky crown, a step above the others); kept for the type.

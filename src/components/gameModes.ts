@@ -137,6 +137,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     rooms: [{ label: 'gsbRoom', create: prepareGoldSilverBronzeRoom, openMin: 2, fillAi: false }], useRoom: useGoldSilverBronzeRoom,
   },
   // 안개 슬리더: solo only, every move checked on the server (fog_*, src/lib/fogSlither.ts). Maps (new / steal, members) or practice.
+  // 오늘의 주차장: today's lot (the same for everyone, moves checked on the server: parking_*, src/lib/parkingApi.ts) or practice.
+  parking: { path: '/parking', solo: true, ai: [{ label: 'parkingToday', query: 'mode=lots' }, { label: 'parkingPractice', query: 'mode=practice' }], rooms: [] },
   fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },
   // 3개의 문: solo luck runs, every door drawn on the server (td_*, src/lib/threeDoors.ts). No AI, no rooms.
   threeDoors: { path: '/three-doors', solo: true, ai: [{ label: 'tdPlay', query: 'mode=run' }], rooms: [] },

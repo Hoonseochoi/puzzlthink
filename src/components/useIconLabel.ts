@@ -9,6 +9,7 @@ import { mansionNameKey } from './MansionIcons';
 import { regionNameKey } from './SlitherRegionIcons';
 import { gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { chNameKey } from './choiceHoldem/ChIcons';
+import { pkNameKey } from './parking/ParkingIcons';
 import { towerIconNameKey } from './puzzleTower/TowerIcons';
 import { tdIconNameKey } from './threeDoors/TdIcons';
 
@@ -47,6 +48,7 @@ export function useIconLabel() {
     if (ref.kind === 'region') return t(regionNameKey(ref.tier));
     if (ref.kind === 'gsb') return t(gsbNameKey(ref.tier));
     if (ref.kind === 'choice') return t(chNameKey(ref.tier));
+    if (ref.kind === 'parking') return t(pkNameKey(ref.tier));
     if (ref.kind === 'ptower') return t(towerIconNameKey(ref.floor));
     if (ref.kind === 'luck') return t(tdIconNameKey(ref.rooms));
     if (ref.kind === 'curse') return t('td_curse');

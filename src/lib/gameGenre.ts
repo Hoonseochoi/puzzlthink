@@ -9,7 +9,7 @@ export type Genre = 'logic' | 'brain' | 'board' | 'mind' | 'word';
 
 export const GENRE: Record<GameId, Genre> = {
   // 논리 퍼즐: one answer to find, alone.
-  slitherlink: 'logic', hexslither: 'logic', fogSlither: 'logic', nonogram: 'logic', starbattle: 'logic', colorlink: 'logic', onestroke: 'logic',
+  slitherlink: 'logic', hexslither: 'logic', fogSlither: 'logic', parking: 'logic', nonogram: 'logic', starbattle: 'logic', colorlink: 'logic', onestroke: 'logic',
   binairo: 'logic', nurikabe: 'logic', hitori: 'logic', kenken: 'logic', lightup: 'logic', kakuro: 'logic', masyu: 'logic', sudoku: 'logic', magicswap: 'logic', blockstack: 'logic',
   merge2048: 'logic', propositionGo: 'logic', equationTower: 'logic',
   // 두뇌·추리: memory, speed, sums and hidden rules.
