@@ -50,8 +50,8 @@ import SkinDecor, { chipStyle, useSkinWeeks } from './BannerSkin';
 import { bannerSkin } from '@/lib/bannerSkins';
 
 // Games still marked NEW on the home (kept in step with the `new` flags of the classic home cards).
-export const NEW: GameId[] = ['parking', 'kakuro', 'lightup', 'fogSlither', 'hexslither', 'kenken', 'hitori', 'threeStoryOmok', 'nurikabe', 'mysterySign', 'choiceHoldem', 'goldSilverBronze', 'blockstack', 'hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
-const PUZZLE: GameId[] = ['parking', 'fogSlither', 'hexslither', 'mysterySign', 'propositionGo', 'slitherlink', 'blockstack', 'hiddenWordPlus', 'hiddenWord', 'equationSignal', 'equationTower', 'magicswap', 'colorlink', 'merge2048', 'onestroke', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'kakuro', 'lightup', 'nonogram', 'binairo', 'masyu', 'sudoku', 'nemoCount', 'gyulhap', 'hexagon'];
+export const NEW: GameId[] = ['parking', 'threeDoors', 'kakuro', 'lightup', 'fogSlither', 'hexslither', 'kenken', 'hitori', 'threeStoryOmok', 'nurikabe', 'mysterySign', 'choiceHoldem', 'goldSilverBronze', 'blockstack', 'hiddenWordLiar', 'propositionGo', 'mineOblivion', 'hiddenWordPlus', 'sniperHoldem', 'hiddenWord', 'cardJanggi', 'colorLinkDuel', 'equationSignal', 'equationTower', 'hitStay', 'timeAuction', 'gradation', 'pointOmok'];
+const PUZZLE: GameId[] = ['parking', 'threeDoors', 'fogSlither', 'hexslither', 'mysterySign', 'propositionGo', 'slitherlink', 'blockstack', 'hiddenWordPlus', 'hiddenWord', 'equationSignal', 'equationTower', 'magicswap', 'colorlink', 'merge2048', 'onestroke', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'kakuro', 'lightup', 'nonogram', 'binairo', 'masyu', 'sudoku', 'nemoCount', 'gyulhap', 'hexagon'];
 /** 오늘의 추천 on the phone home: set by the site owner. */
 /** 슬리더링크's card while its Christmas theme is the default: candy-cane stripes instead of the game's tint. */
 export const XMAS_CARD = { background: 'repeating-linear-gradient(135deg, #e23b4e 0 9px, #fff7f2 9px 18px)', boxShadow: 'inset 0 0 0 1px rgba(226,59,78,.45)' };
@@ -249,7 +249,7 @@ export function LiveFeed({ items, className = 'mx-4 mt-2.5' }: { items: FeedItem
 }
 
 export const MEDAL = ['#f2c53d', '#b8bfca', '#c98a55'];
-export const PODIUM_STAT = { wins: 'podiumWins', maps: 'podiumMaps', lots: 'podiumLots', score: 'podiumScore', correct: 'podiumCorrect', time: 'podiumScore' } as const; // time entries carry their own label
+export const PODIUM_STAT = { wins: 'podiumWins', maps: 'podiumMaps', lots: 'podiumLots', score: 'podiumScore', correct: 'podiumCorrect', time: 'podiumScore', rooms: 'podiumRooms' } as const; // time entries carry their own label
 
 /** Under a tile: the game's #1 (one stone and the name). */
 /** `also`: a second board of the same game (블록쌓기's 유리 블록): its #1 sits on the same line, "1위 ⓐ 기본 · ⓑ 유리". */

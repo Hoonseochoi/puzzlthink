@@ -15,7 +15,7 @@ import { useBoardStoneIcons } from './StoneIconToggle';
  *
  * A game says who sits where with <PieceOwners.Provider value={[nickname per seat]}> (or <MyPieces seat={n}> for
  * a game against the AI) and draws each piece with <PieceStone seat colors>{the game's own piece}</PieceStone>.
- * The stone is the piece: drawn at the piece's own size, with no ring (a supporter's piece wears a thin rainbow
+ * The stone is the piece: drawn at the piece's own size, with no ring and no 퍼즐의 탑 border (a supporter's piece wears a thin rainbow
  * rim instead of the full cover). Sides must still
  * read apart, so a stone is recoloured (never reshaped) when it would be mistaken for another side's:
  * - two players with the same stone: the later seat's is recoloured;
@@ -64,7 +64,7 @@ export function useMyNickname() {
  */
 const ICON_BODY: Record<IconRef['kind'], [number, number] | null> = {
   piece: [58, 40], hell: [58, 39], open: [54, 34], m2048: null, crown: [56, 38], hard: [61, 33], friendWin: [60, 32],
-  openWin: [54, 34], hellClear: [58, 34], play: [58, 33], mission: [56, 36], tester: [56, 36], dev: [56, 34], liar: [56, 35], detective: [58, 34], mansion: [57, 34], region: [57, 34], gsb: [57, 34], choice: [57, 34], parking: [57, 34], tower: [50, 44], ptower: [64, 31],
+  openWin: [54, 34], hellClear: [58, 34], play: [58, 33], mission: [56, 36], tester: [56, 36], dev: [56, 34], liar: [56, 35], detective: [58, 34], mansion: [57, 34], region: [57, 34], gsb: [57, 34], choice: [57, 34], parking: [57, 34], tower: [50, 44], ptower: [64, 31], luck: [57, 34], curse: [57, 34],
 };
 const BODY_R = 48;
 function bodyFit(choice: string | null | undefined) {
@@ -196,7 +196,7 @@ export default function PieceStone({ seat, colors, square = false, className = '
       body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: same && own ? recolour(own) : undefined }}><Stone name={name} size={64} icon={`m${tier}`} cover={false} /></span>;
     }
   } else if (piece) {
-    body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: piece.filter ?? undefined, transform: piece.tint ? undefined : fit }}>{piece.tint ? <TintStone color={piece.tint} /> : <Stone name={piece.name} size={64} cover={false} />}</span>;
+    body = <span className="pointer-events-none absolute inset-0 [&>svg]:h-full [&>svg]:w-full" style={{ filter: piece.filter ?? undefined, transform: piece.tint ? undefined : fit }}>{piece.tint ? <TintStone color={piece.tint} /> : <Stone name={piece.name} size={64} cover={false} border={0} />}</span>;
   }
   if (!body && !supporter) return <>{children}</>;
   return (

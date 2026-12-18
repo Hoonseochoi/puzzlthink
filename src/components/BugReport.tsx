@@ -50,6 +50,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/gold-silver-bronze', id: 'gold_silver_bronze', label: 'goldSilverBronze' },
   { path: '/three-story-omok', id: 'three_story_omok', label: 'threeStoryOmok' },
   { path: '/choice-holdem', id: 'choice_holdem', label: 'choiceHoldem' },
+  { path: '/three-doors', id: 'three_doors', label: 'threeDoors' },
   { path: '/fog-slither', id: 'fog_slither', label: 'fogSlither' },
   { path: '/parking', id: 'parking', label: 'parking' },
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },

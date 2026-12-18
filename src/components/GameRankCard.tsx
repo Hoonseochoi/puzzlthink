@@ -19,6 +19,7 @@ type Row = { name: string; stat: string };
 function topThree(r: GameRanking, en: boolean): { kind: string; rows: Row[] } {
   const wins = (n: number) => (en ? `${n} wins` : `${n}승`);
   if (r.maps) return { kind: en ? 'Maps owned' : '보유 맵', rows: r.maps.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? `${x.score} maps` : `${x.score}개` })) };
+  if (r.game === 'three_doors' && r.scores?.length) return { kind: en ? 'Best run' : '최고 기록', rows: r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? `Room ${x.score}` : `${x.score}번째 방` })) };
   if (r.scores?.length) return { kind: en ? 'Challenge score' : '챌린지 점수', rows: r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? x.score.toLocaleString() : `${x.score.toLocaleString()}점` })) };
   if (r.game === 'sudoku' && r.hall.length) return { kind: en ? 'Puzzles solved' : '완성한 퍼즐', rows: r.hall.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? `${x.wins}` : `${x.wins}개` })) };
   if (r.hall.length) return { kind: en ? 'vs AI' : 'AI 대전', rows: r.hall.slice(0, 3).map((x) => ({ name: x.nickname, stat: wins(x.wins) })) };

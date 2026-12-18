@@ -11,6 +11,7 @@ import { gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { chNameKey } from './choiceHoldem/ChIcons';
 import { pkNameKey } from './parking/ParkingIcons';
 import { towerIconNameKey } from './puzzleTower/TowerIcons';
+import { tdIconNameKey } from './threeDoors/TdIcons';
 
 /** A 피스 경쟁전 champion stone's name ('다이아몬드', '루비'…): 1W and 2W have their own, later weeks their edition's. */
 export function useChampName() {
@@ -49,9 +50,12 @@ export function useIconLabel() {
     if (ref.kind === 'choice') return t(chNameKey(ref.tier));
     if (ref.kind === 'parking') return t(pkNameKey(ref.tier));
     if (ref.kind === 'ptower') return t(towerIconNameKey(ref.floor));
+    if (ref.kind === 'luck') return t(tdIconNameKey(ref.rooms));
+    if (ref.kind === 'curse') return t('td_curse');
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });
     if (ref.game === 'blockglass') return t('crownCrystal');
+    if (ref.game === 'three_doors') return t('crownLuck');
     return t('crown', { game: CERT_GAMES[ref.game][locale === 'en' ? 'en' : 'ko'] });
   };
 }

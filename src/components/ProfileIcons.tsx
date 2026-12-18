@@ -16,6 +16,7 @@ import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
 import { type PkTier, isPkTier } from './parking/ParkingIcons';
 import type { TowerIconFloor } from './puzzleTower/TowerIcons';
+import type { TdBadgeRooms } from './threeDoors/TdIcons';
 
 export { CrownStone } from './CrownIcons';
 
@@ -41,6 +42,8 @@ export type IconRef =
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
   | { kind: 'parking'; tier: PkTier } // pk-*: 오늘의 주차장 lots won (1/10/50/100), a lot locked at the fewest, a special clear (ParkingIcons)
   | { kind: 'ptower'; floor: TowerIconFloor } // tw-10 … tw-100: 퍼즐의 탑, one per ten floors cleared (puzzleTower/TowerIcons)
+  | { kind: 'luck'; rooms: TdBadgeRooms } // td-5 … td-20: 3개의 문, reached room 5 / 10 / 15 / 20 (threeDoors/TdIcons)
+  | { kind: 'curse' } // td-curse: 3개의 문 「지옥의 네잎클로버」, first-door 헬 endings in a row (threeDoors/TdIcons)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -71,6 +74,9 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('pk-') && isPkTier(stone.slice(3))) return { kind: 'parking', tier: stone.slice(3) as PkTier };
   const tw = /^tw-(10|20|30|40|50|60|70|80|90|100)$/.exec(stone);
   if (tw) return { kind: 'ptower', floor: Number(tw[1]) as TowerIconFloor };
+  const td = /^td-(5|10|15|20)$/.exec(stone);
+  if (td) return { kind: 'luck', rooms: Number(td[1]) as TdBadgeRooms };
+  if (stone === 'td-curse') return { kind: 'curse' };
   const hm = /^hm-(hard|hell|rank)$/.exec(stone);
   if (hm) return { kind: 'mission', mission: hm[1] as 'hard' | 'hell' | 'rank' };
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);
@@ -291,6 +297,8 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   time_auction: (c) => <><circle cx="12" cy="13" r="8.5" fill={W} stroke={K} strokeWidth="1.6" /><rect x="10" y="1.8" width="4" height="3" rx="1" fill={K} /><path d="M12 13 L12 7.5 A5.5 5.5 0 0 1 17.2 11.3 Z" fill={c} stroke={K} strokeWidth="1.1" /><circle cx="12" cy="13" r="1.3" fill={K} /></>,
   // 오늘의 주차장: the pearl hypercar leaving the neon lot through the magenta light gate.
   parking: (c) => <><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#141230" stroke={K} strokeWidth="1.3" /><path d="M7 4.5 V7.6 M11 4.5 V7.6 M7 16.4 V19.5 M11 16.4 V19.5" stroke="#3ee8ff" strokeWidth="1.1" strokeLinecap="round" /><rect x="16.2" y="8.2" width="1.6" height="7.6" rx=".8" fill="#ff4fd8" /><rect x="3.6" y="9.4" width="11.4" height="5.2" rx="2.2" fill="#f6f2ff" stroke={K} strokeWidth="1" /><rect x="7.6" y="10.3" width="4" height="3.4" rx="1.1" fill="#1c2340" /><path d="M14.6 10.4 V13.6" stroke={c} strokeWidth="1" strokeLinecap="round" /><path d="M18.8 10 l2 2 -2 2" fill="none" stroke="#3ee8ff" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></>,
+  // 3개의 문: three arched doors, the middle one open on a gold light with a little stone in it.
+  three_doors: (c) => <>{[2.2, 15.8].map((x) => <g key={x}><path d={`M${x} 21 V9 Q${x} 5.5 ${x + 3} 5.5 Q${x + 6} 5.5 ${x + 6} 9 V21 Z`} fill={K} /><circle cx={x + 4.6} cy="14" r=".7" fill={c} /></g>)}<path d="M8.6 21.5 V8 Q8.6 3.2 12 3.2 Q15.4 3.2 15.4 8 V21.5 Z" fill={c} stroke={K} strokeWidth="1.3" /><circle cx="12" cy="17" r="2.6" fill={W} stroke={K} strokeWidth=".9" /><rect x="10.9" y="16" width=".8" height="1.5" rx=".4" fill={K} /><rect x="12.3" y="16" width=".8" height="1.5" rx=".4" fill={K} /></>,
   // 안개 슬리더: a lamp on a lit path through a wisp of fog.
   fog_slither: (c) => <><path d="M3 19 H9 V13 H15 V19 H21" fill="none" stroke={K} strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M3 19 H9 V13 H15 V19 H21" fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><rect x="9.2" y="3" width="5.6" height="7.4" rx="1.2" fill={c} stroke={K} strokeWidth="1.1" /><path d="M12 5 c1 1.1 1.3 1.8 1.3 2.4 a1.3 1.3 0 0 1-2.6 0 c0-.6.3-1.3 1.3-2.4z" fill={W} /><path d="M2 9.5 Q6 7.6 9 9 M15 9 Q18.5 7.4 22 9.2" stroke="#9fb6d6" strokeWidth="1.2" fill="none" strokeLinecap="round" /></>,
   // 미스터리 사인: a neon question mark whose dot is a 네모 stone with two eyes.

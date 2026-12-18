@@ -68,6 +68,7 @@ const GAME_RENDERS: Record<(typeof GAME_THUMBS)[number], () => Promise<Render>> 
   slitherlink: () => import('@/app/[locale]/slitherlink/opengraph-image').then((m) => m.render),
   'sniper-holdem': () => import('@/app/[locale]/sniper-holdem/opengraph-image').then((m) => m.render),
   'star-battle': () => import('@/app/[locale]/star-battle/opengraph-image').then((m) => m.render),
+  'three-doors': () => import('@/app/[locale]/three-doors/opengraph-image').then((m) => m.render),
   'three-story-omok': () => import('@/app/[locale]/three-story-omok/opengraph-image').then((m) => m.render),
   'time-auction': () => import('@/app/[locale]/time-auction/opengraph-image').then((m) => m.render),
   'two-sided-poker': () => import('@/app/[locale]/two-sided-poker/opengraph-image').then((m) => m.render),

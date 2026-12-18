@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { Keeper } from '@/components/fogSlither/FogParts';
+import { TdKeyArt } from '@/components/threeDoors/TdParts';
 import { KakuroKeyArt } from '@/components/kakuro/KakuroKeyArt';
 import { ParkingKeyArt } from '@/components/parking/ParkingArt';
 import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, LightUpArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
@@ -16,7 +17,7 @@ import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, Gr
  */
 /** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'parking',
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'parking', 'threeDoors',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken', 'lightup', 'kakuro',
   'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack', 'propositionGo', 'equationTower',
   'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail', 'wallgo',
@@ -29,6 +30,7 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
   switch (id) {
     case 'slitherlink': return <SlitherArt />;
     case 'fogSlither': return <FogArt />;
+    case 'threeDoors': return <TdKeyArt />;
     case 'wallgo2': return <WallGo2Art />;
     case 'hiddenWord': return <HiddenWordArt />;
     case 'nonogram': return <NonogramArt />;

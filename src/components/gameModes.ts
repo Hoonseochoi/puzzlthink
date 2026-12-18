@@ -140,6 +140,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 오늘의 주차장: today's lot (the same for everyone, moves checked on the server: parking_*, src/lib/parkingApi.ts) or practice.
   parking: { path: '/parking', solo: true, ai: [{ label: 'parkingToday', query: 'mode=lots' }, { label: 'parkingPractice', query: 'mode=practice' }], rooms: [] },
   fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },
+  // 3개의 문: solo luck runs, every door drawn on the server (td_*, src/lib/threeDoors.ts). No AI, no rooms.
+  threeDoors: { path: '/three-doors', solo: true, ai: [{ label: 'tdPlay', query: 'mode=run' }], rooms: [] },
   // 미스터리 사인: the challenge runs on the server (msn_*, src/lib/mysterySign.ts); rooms of 2–6 friends get their
   // problems and hints from the server too (src/lib/mysterySignRoom.ts), so no AI seats.
   mysterySign: {

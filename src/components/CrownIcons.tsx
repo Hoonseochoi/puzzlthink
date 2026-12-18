@@ -10,6 +10,7 @@ import type { GameId } from '@/lib/stats';
 import { LiarMask } from './hiddenWordLiar/LiarArt';
 import BlockTower from './logic/BlockTower';
 import CrystalCrown from './CrystalCrown';
+import { TdCrownStone } from './threeDoors/TdIcons';
 
 const CX = 50, CY = 57, R = 36;
 
@@ -480,6 +481,13 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#b9a8f0', '#2a1d5e', '#080716'], metal: 'platinum', gem: '#3ee8ff', glow: '#ff4fd8',
     pat: () => <><g stroke="#3ee8ff" strokeOpacity=".6" strokeWidth="1.8" strokeLinecap="round"><path d="M30 86 V94 M44 86 V94 M58 86 V94" /></g><rect x="71" y="61" width="4.4" height="24" rx="2.2" fill="#ff4fd8" /><rect x="69" y="61" width="8.4" height="24" rx="4.2" fill="#ff4fd8" opacity=".3" /><ellipse cx="46" cy="73" rx="22" ry="10" fill="#3ee8ff" opacity=".2" /><path d="M27 67 Q27 65 30 65 L58 66 Q64 68 64 73 Q64 78 58 80 L30 81 Q27 81 27 79 Z" fill="#f6f2ff" stroke={K} strokeWidth="1.4" /><path d="M39 67.4 L52 68 Q55 73 52 78 L39 78.6 Q37 73 39 67.4 Z" fill="#1c2340" /><path d="M29 73 H37 M55 73 H62" stroke="#e8a07a" strokeWidth="1.4" strokeLinecap="round" /><path d="M63.4 68.6 V77.4" stroke="#3ee8ff" strokeWidth="2" strokeLinecap="round" /><path d="M79 67.5 l5 5.5 -5 5.5" fill="none" stroke="#3ee8ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></>,
   },
+  // 3개의 문: an amber stone with three arched doors across it; the middle one stands open on a gold light and a little
+  // 퍼띵 stone, the side ones shut (one hides the horned 헬 stone's red glint at its keyhole).
+  // 3개의 문: drawn by TdCrownStone (the lucky crown, a step above the others); kept for the type.
+  three_doors: {
+    body: ['#ffe6b0', '#d98a2b', '#4a2208'], metal: 'gold', gem: '#ff2448', glow: '#ffcf7a',
+    pat: () => <>{[[24, '#5a2a0c'], [62, '#5a2a0c']].map(([x, f]) => <g key={x as number}><path d={`M${x} 88 V64 Q${x} 54 ${(x as number) + 7} 54 Q${(x as number) + 14} 54 ${(x as number) + 14} 64 V88 Z`} fill={f as string} stroke={K} strokeWidth="1.6" /><circle cx={(x as number) + 10.5} cy="72" r="1.4" fill={x === 62 ? '#ff2448' : '#ffd36b'} /></g>)}<path d="M41 90 V60 Q41 47 50 47 Q59 47 59 60 V90 Z" fill="#fff1b8" stroke={K} strokeWidth="1.8" /><path d="M41 90 V60 Q41 47 50 47 Q59 47 59 60 V90 Z" fill="#ffcf5a" opacity=".55" /><circle cx="50" cy="79" r="6.5" fill={W} stroke={K} strokeWidth="1.3" /><rect x="47" y="76.5" width="2" height="3.6" rx="1" fill={K} /><rect x="51" y="76.5" width="2" height="3.6" rx="1" fill={K} /><path d="M41 60 L35 57 V91 L41 90" fill="#8a4a16" stroke={K} strokeWidth="1.2" /></>,
+  },
   // 안개 슬리더: a night-lake stone, fog drifting over a dotted board, a lamplit loop running through it.
   fog_slither: {
     body: ['#a9c0de', '#1c3352', '#060d18'], metal: 'gold', gem: '#ffb547', glow: '#ffc46a',
@@ -530,6 +538,7 @@ function metalStops(m: MetalKey) {
 
 export function CrownStone({ id, name, size, game }: { id: string; name: string; size: number; game: GameId }) {
   if (game === 'blockglass') return <CrystalCrown id={id} name={name} size={size} />;
+  if (game === 'three_doors') return <TdCrownStone id={id} name={name} size={size} />; // 3개의 문: the lucky crown (threeDoors/TdIcons)
   const k = LOOKS[game];
   const line = k.metal === 'prism' ? '#3a1a6a' : METALS[k.metal].line;
   const eye = k.eye ?? '#ffffff', eyeLine = k.eyeLine ?? 'rgba(0,0,0,.4)';

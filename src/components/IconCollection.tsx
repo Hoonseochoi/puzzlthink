@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Boxes, Car, Castle, Check, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
+import { ArrowRight, Boxes, Car, Castle, Check, DoorOpen, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
 import type { GameId } from '@/lib/stats';
@@ -29,6 +29,8 @@ import { GSB_TIERS, gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { CH_TIERS, chNameKey } from './choiceHoldem/ChIcons';
 import { PK_TIERS, pkNameKey } from './parking/ParkingIcons';
 import { TOWER_ICON_FLOORS, towerIconNameKey } from './puzzleTower/TowerIcons';
+import { TD_BADGE_ROOMS, tdIconNameKey } from './threeDoors/TdIcons';
+import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import { AppTesterStrip } from './AppTesterInvite';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -419,6 +421,33 @@ export default function IconCollection() {
                   <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffc9f3]">{name}</span>
                   <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`pkDesc_${tier}`)}</span>
                   {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffc9f3]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {/* 3개의 문: the lucky set, plainer to legendary by how rare the room is (threeDoors/TdIcons) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#7dffb0]/30 bg-[radial-gradient(ellipse_at_50%_0%,#173a28,#0c0f1c_72%)] p-5 text-[#effff4] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ffd25e]/15 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><DoorOpen size={18} className="text-[#7dffb0]" />{t('tdTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#d9ffe6]">{t('tdRule')}</p>
+          <ul className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {[...TD_BADGE_ROOMS.map((rooms) => ({ icon: `td-${rooms}`, name: ti(tdIconNameKey(rooms)), desc: t('tdDesc', { n: rooms }), odds: t(`tdOdds_${rooms}`), big: rooms === 20 })),
+              { icon: 'td-curse', name: ti('td_curse'), desc: t('tdCurseDesc', { n: TD_CURSE_STREAK }), odds: t('tdCurseOdds', { x: curseOneIn().toLocaleString('en-US'), pct: (100 / curseOneIn()).toFixed(2) }), big: false },
+              { icon: 'c-three_doors', name: ti('crownLuck'), desc: t('tdCrownDesc'), odds: t('tdCrownOdds'), big: true }].map(({ icon, name, desc, odds, big }) => {
+              const mine = owned.has(icon);
+              const open = () => setDetail({ key: icon, icon, name, href: '/three-doors', dark: true });
+              const who = holderLine(icon);
+              return (
+                <li key={icon} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#7dffb0]/70 bg-[#7dffb0]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#7dffb0] text-[#0c2a18]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <span className={user && !mine ? 'opacity-45 grayscale-[.5]' : undefined}><Stone name={name} size={big ? 84 : 76} icon={icon} /></span>
+                  <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#d9ffe6]">{name}</span>
+                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{desc}</span>
+                  <span className="mt-1 break-keep text-[10px] font-black leading-4 text-[#ffe9a0]">{odds}</span>
+                  {who && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#d9ffe6]"><Users size={10} className="shrink-0" /><span className="truncate">{who}</span></span>}
                 </li>
               );
             })}

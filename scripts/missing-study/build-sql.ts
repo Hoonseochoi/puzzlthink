@@ -23,7 +23,8 @@ const arr = (a: string[]) => `array[${a.map(q).join(', ')}]::text[]`;
 // picks the UI.
 // 1막's logic boards send their filled board as 0/1 (like 스타배틀), the knife block its slots as words.
 // EP.3: the 시간선 보드, a matching sheet, a pick, a question sheet and a slid row all send one word (its pattern, digits).
-const serverKind = (k: LockSpec['kind']) => (['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' || k === 'camera' || k === 'board' || k === 'match' || k === 'choice' || k === 'form' || k === 'slide' || k === 'zoom' || k === 'filter' ? 'word' : k);
+// an EP.3 pair (two cards put together) is a hint-only row: ms_try never takes a code for it, only ms_pair opens it
+const serverKind = (k: LockSpec['kind']) => (k === 'pair' ? 'report' : ['binairo', 'pattern', 'sudoku', 'gyulhap', 'bells', 'propgo', 'magic', 'blocks'].includes(k) ? 'digits' : k === 'stars' || k === 'logic' ? 'slither' : k === 'owners' || k === 'timefix' || k === 'cipher' || k === 'spotdiff' || k === 'hidden' || k === 'slots' || k === 'camera' || k === 'board' || k === 'match' || k === 'choice' || k === 'form' || k === 'slide' || k === 'zoom' || k === 'filter' ? 'word' : k);
 const answers = SECRET.answers as Record<string, string[]>;
 const reveals = SECRET.reveals as Record<string, unknown>;
 const hints = SECRET.hints as Record<string, [string, string, string] | undefined>;

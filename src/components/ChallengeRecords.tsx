@@ -13,13 +13,13 @@ import { byGameOrder } from './recordOrder';
 import RankBlock from './merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
 
-type Board = 'parking' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+type Board = 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'fog_slither', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
+const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', 'fog_slither', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
@@ -64,6 +64,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'eqsignal', game: 'equation_signal', boards: ['eqsignal'], title: t('chEqSignal') },
     { key: 'eqtower', game: 'equation_tower', boards: ['eqtower'], title: t('chEqTower') },
     { key: 'mystery_sign', game: 'mystery_sign', boards: ['mystery_sign'], title: t('chMysterySign') },
+    { key: 'three_doors', game: 'three_doors', boards: ['three_doors'], title: t('chThreeDoors') },
     { key: 'fog_slither', game: 'fog_slither', boards: ['fog_slither'], title: t('chFogSlither') },
     { key: 'parking', game: 'parking', boards: ['parking'], title: t('chParking') },
     { key: 'merge2048', game: 'merge2048', boards: ['merge2048'], title: t('chMerge2048') },
@@ -71,7 +72,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
   const stat = (b: Board, r: Row) => b === 'parking' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
-    : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : t('chScore', { n: r.score });
+    : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : b === 'three_doors' ? t('chRooms', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
 
@@ -100,6 +101,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
       eqtower: pick('equation_tower', (d) => d.mode === 'challenge' && d.level !== 'normal', 'score'),
       merge2048: pick('merge2048', (d) => d.mode === 'endless', 'score'),
       mysterySign: pick('mystery_sign', (d) => d.mode === 'challenge', 'score'),
+      threeDoors: pick('three_doors', (d) => d.mode === 'run', 'rooms'),
       // 안개 슬리더: map clears, and the best score among them (time + penalties)
       fog: (() => {
         const wins = solo.filter((r) => r.game === 'fog_slither' && r.result === 'win' && r.detail.mode === 'map');
@@ -146,6 +148,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { game: 'equation_signal' as GameId, title: t('chEqSignal'), line: mine.eqsignal !== null ? t('chScore', { n: mine.eqsignal }) : null },
     { game: 'equation_tower' as GameId, title: t('chEqTower'), line: mine.eqtower !== null ? t('chScore', { n: mine.eqtower }) : null },
     { game: 'mystery_sign' as GameId, title: t('chMysterySign'), line: mine.mysterySign !== null ? t('chSolved', { n: mine.mysterySign }) : null },
+    { game: 'three_doors' as GameId, title: t('chThreeDoors'), line: mine.threeDoors !== null ? t('chRooms', { n: mine.threeDoors }) : null },
     { game: 'fog_slither' as GameId, title: t('chFogSlither'), line: mine.fog.clears ? t('mySlither', { n: mine.fog.clears, time: mine.fog.fastest !== null ? clock(mine.fog.fastest) : '—' }) : null },
     { game: 'parking' as GameId, title: t('chParking'), line: mine.parking.days ? t('myParking', { n: mine.parking.days, took: mine.parking.took }) : null },
     { game: 'merge2048' as GameId, title: t('chMerge2048'), line: mine.merge2048 !== null ? t('chScore', { n: mine.merge2048 }) : null },

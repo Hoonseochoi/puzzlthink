@@ -14,7 +14,7 @@ export const GAME_THUMBS = [
   'gyulhap', 'heavy13', 'hell', 'hex-slitherlink', 'hexagon', 'hidden-word-liar', 'hidden-word-plus', 'hidden-word', 'hit-stay',
   'hitori', 'indian-poker', 'janggi', 'kakuro', 'kenken', 'laser-janggi', 'light-up', 'magic-square', 'masyu', 'mine-of-oblivion', 'monorail', 'parking',
   'mystery-sign', 'nemo-count', 'nine-mens-morris', 'nonogram', 'nurikabe', 'one-stroke', 'piggy-bank', 'play', 'point-omok',
-  'proposition-go', 'russian-janggi', 'russian-roulette', 'slitherlink', 'sniper-holdem', 'star-battle', 'three-story-omok',
+  'proposition-go', 'russian-janggi', 'russian-roulette', 'slitherlink', 'sniper-holdem', 'star-battle', 'three-doors', 'three-story-omok',
   'time-auction', 'two-sided-poker', 'wallgo-2', 'wallgo',
 ] as const;
 const GAME_SET: ReadonlySet<string> = new Set(GAME_THUMBS);

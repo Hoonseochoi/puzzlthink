@@ -17,6 +17,8 @@ import { type RegionTier, regionKey } from './SlitherRegionIcons';
 import type { GsbTier } from './goldSilverBronze/GsbIcons';
 import type { ChTier } from './choiceHoldem/ChIcons';
 import type { PkTier } from './parking/ParkingIcons';
+import type { TdBadgeRooms } from './threeDoors/TdIcons';
+import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -34,6 +36,8 @@ const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, w
 const CH_WEIGHT: Record<ChTier, number> = { five: 833, open: 381, win: 371 };
 /** 오늘의 주차장: the special clear and 100 lots with the region winners, 50 lots and the lock with the kill weight, then the counts. */
 const PK_WEIGHT: Record<PkTier, number> = { hell: 836, '100': 835, '50': 766, lock: 765, '10': 384, '1': 373 };
+/** 3개의 문: by how rare the room is — 20 rooms (1 in 3,325) next to the #1 crowns, 5 rooms with the first wins. */
+const TD_WEIGHT: Record<TdBadgeRooms, number> = { 20: 848, 15: 836, 10: 600, 5: 373 };
 
 /** Which new icon leads the popup: HIDDEN MISSION, then the contest / #1 / 2048 icons, then the achievement badges. */
 function weight(ref: IconRef | null): number {
@@ -43,7 +47,7 @@ function weight(ref: IconRef | null): number {
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
-    case 'crown': return ref.game === 'blockglass' ? 880 : 850; // the crystal crown above the other #1 crowns
+    case 'crown': return ref.game === 'blockglass' ? 880 : ref.game === 'three_doors' ? 860 : 850; // the crystal and lucky crowns above the other #1 crowns
     case 'liar': return 800;
     case 'tower': return 320 + ref.tier;
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
@@ -52,6 +56,8 @@ function weight(ref: IconRef | null): number {
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
     case 'parking': return PK_WEIGHT[ref.tier];
+    case 'luck': return TD_WEIGHT[ref.rooms];
+    case 'curse': return 720; // 1 in 243: between room 10 (1 in 58) and room 15 (1 in 438)
     case 'ptower': return ref.floor === 100 ? 870 : 320 + ref.floor * 5; // 퍼즐의 탑: 10F 370 … 90F 770, the summit with the #1 crowns
     case 'm2048': return 700 + Math.log2(ref.tier);
     case 'play': return 500 + ref.hours;
@@ -86,6 +92,20 @@ const REGION: Theme = {
   kicker: 'REGION CLASH', card: 'from-[#2c2170] via-[#151040] to-[#08061c]', glow: 'rgba(143,124,255,.5)',
   rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,91,110,.45) 10deg 13deg, transparent 15deg 22deg, rgba(63,140,255,.45) 24deg 27deg, transparent 29deg 36deg, rgba(255,210,63,.5) 38deg 41deg, transparent 43deg 50deg, rgba(63,207,106,.45) 52deg 55deg, transparent 57deg 64deg)',
   ring: '#8f7cff', accent: '#ffd36b', ink: '#1a0a4a', label: '#e2dcff',
+};
+
+/** 3개의 문: a night room lit by an open door, clover-green and rainbow rays. */
+const LUCK: Theme = {
+  kicker: 'LUCKY DOOR', card: 'from-[#163a26] via-[#121a2e] to-[#1c0f33]', glow: 'rgba(125,255,176,.4)',
+  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,210,94,.6) 10deg 13deg, transparent 15deg 22deg, rgba(125,255,176,.5) 24deg 27deg, transparent 29deg 36deg, rgba(255,122,176,.45) 38deg 41deg, transparent 43deg 50deg)',
+  ring: '#7dffb0', accent: '#ffd25e', ink: '#1f1406', label: '#d9ffe6',
+};
+
+/** 3개의 문's 지옥의 네잎클로버: the hell room, crimson and ember rays. */
+const CURSE: Theme = {
+  kicker: 'HELL CLOVER', card: 'from-[#4a0814] via-[#1c0509] to-[#0a0204]', glow: 'rgba(255,36,72,.5)',
+  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,36,72,.55) 10deg 13deg, transparent 15deg 22deg, rgba(255,140,60,.5) 24deg 27deg, transparent 29deg 36deg, rgba(255,210,94,.4) 38deg 41deg, transparent 43deg 50deg)',
+  ring: '#ff3355', accent: '#ff8a5c', ink: '#2a0308', label: '#ffd6dc',
 };
 
 /** 블록쌓기 유리 블록's #1: the crystal crown gets an icy stage with spectrum rays. */
@@ -152,7 +172,9 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const [hero, ...rest] = icons;
   const heroRef = parseIcon(hero);
   const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : GOLD;
+  const lucky = heroRef?.kind === 'luck' || heroRef?.kind === 'curse' || (heroRef?.kind === 'crown' && heroRef.game === 'three_doors');
+  const curseArgs = { n: TD_CURSE_STREAK, x: curseOneIn().toLocaleString('en-US'), pct: (100 / curseOneIn()).toFixed(2) };
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : heroRef?.kind === 'curse' ? CURSE : lucky ? LUCK : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -164,7 +186,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : heroRef?.kind === 'luck' ? t('popupTitleLuck') : heroRef?.kind === 'curse' ? t('popupTitleCurse') : lucky ? t('popupTitleLuckCrown') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">
@@ -180,6 +202,9 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
+        {lucky && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/80" style={{ animationDelay: '.55s' }}>{heroRef?.kind === 'curse' ? t('tdLine_curse', curseArgs) : t(heroRef?.kind === 'luck' ? `tdLine_${heroRef.rooms}` : 'tdLine_crown')}</p>}
+        {heroRef?.kind === 'luck' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ffd25e]/15 px-3 py-1 text-[12px] font-black text-[#ffe9a0]" style={{ animationDelay: '.6s' }}>{t(`tdOdds_${heroRef.rooms}`)}</p>}
+        {heroRef?.kind === 'curse' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ff3355]/20 px-3 py-1 text-[12px] font-black text-[#ffc2cb]" style={{ animationDelay: '.6s' }}>{t('tdOdds_curse', curseArgs)}</p>}
         {heroRef?.kind === 'ptower' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`ptowerLine_${heroRef.floor}`)}</p>}
         {equipped === hero && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-black text-white/80" style={{ animationDelay: '.6s' }}><Check size={12} strokeWidth={3} />{t('popupEquipped')}</p>}
 
