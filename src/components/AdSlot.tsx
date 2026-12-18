@@ -65,7 +65,14 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   }, [slot, pathname]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
-  const focusHide = keepInFocus ? undefined : true;
+  // Result-screen units (result, puzzle) stay visible in 전체 모드: a game turns 전체 모드 on when it starts and it is
+  // still on when the result shows, so hidden there they were never requested (12/16–17: ~250 impressions against
+  // ~12,800 finished games a day). They also open with an empty band under the result buttons (다시하기, 공유…):
+  // with the panel's own margin that keeps the ad about 150px from them, the distance Google asks for around game
+  // controls, so a tap meant for a button doesn't land on the ad. The band collapses with the unit (.ad-slot).
+  const resultAd = placement === 'result' || placement === 'puzzle';
+  const focusHide = keepInFocus || resultAd ? undefined : true;
+  const gap = resultAd ? <div aria-hidden className="h-[120px]" /> : null;
   const labelClass = `mb-1 text-center text-[9px] font-bold uppercase tracking-[0.2em] ${tone === 'dark' ? 'text-white/25' : 'text-black/30'}`;
   // Reserve the space a phone fill usually takes (Google sends ~300x250-336x280 there), so a unit that fills while
   // the reader is next to it doesn't push the text down (layout shift; Core Web Vitals). Wider screens mostly get a
@@ -76,7 +83,8 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
     if (process.env.NODE_ENV !== 'development') return null;
     return (
       <div className={className} data-play-hide="ads" data-focus-hide={focusHide}>
-        <p className={labelClass}>{label}</p>
+        {gap}
+      <p className={labelClass}>{label}</p>
         <div className={`flex ${height} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
           AD · {placement}
         </div>
@@ -89,6 +97,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   // end of an article, so a taller fill only moves the footer).
   if (kind) return (
     <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
+      {gap}
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}
@@ -104,6 +113,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
 
   if (size) return (
     <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
+      {gap}
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}
@@ -131,6 +141,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
 
   return (
     <div className={`ad-slot ${className}`} data-play-hide="ads" data-focus-hide={focusHide}>
+      {gap}
       <p className={labelClass}>{label}</p>
       <ins
         key={`${slot}-${pathname}`}
