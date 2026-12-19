@@ -4,6 +4,7 @@ import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
@@ -45,10 +46,11 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
     const guidePathOf = anyGuidePath(id);
     return { id, name: tc(id), href: g.href, guide: guidePathOf, summary: listings.find((l) => l.game === id)?.summary, color: g.color };
   }).filter((x) => x !== null);
-  // Ads go after the 2nd section and before the FAQ, so long pages carry two units and short ones one.
-  const adAfter = c.sections.length > 3 ? 1 : -1;
-  // Long guides (6+ sections, 10,000px+ on a phone) get a second in-article ad halfway down.
-  const adAfter2 = c.sections.length >= 6 ? Math.floor(c.sections.length / 2) : -1;
+  // A thin banner under the 목차, then one unit every 2 sections (SectionAd): the first spot and, on long guides
+  // (6+ sections, 10,000px+ on a phone), the middle one take the in-article unit, the rest a thin banner. Pages of 3
+  // sections or less get thin banners only. A display unit closes the sections, before the CTA and FAQ.
+  const spots = sectionAdSpots(c.sections.length, { closing: true });
+  const mids = c.sections.length > 3 ? [spots[0], ...(c.sections.length >= 6 ? [spots[Math.floor(spots.length / 2)]] : [])] : [];
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
@@ -88,10 +90,12 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
           </ol>
         </nav>
 
+        <SectionAd />
+
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {(i === adAfter || i === adAfter2) && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {mids.includes(i) ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
             {i === c.sections.length - 1 && <AdSlot placement="inline" tone="dark" className="mt-14" />}
           </Fragment>
         ))}

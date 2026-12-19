@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import { guideByGame, guideLocale, guidePath } from '@/content/guides';
 import type { GameId } from '@/lib/gameCatalog';
 import { hasTitleScreen } from '@/lib/gameTheme';
@@ -31,7 +32,10 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   const flagged = c.sections.filter((s) => s.onGamePage);
   const shown = flagged.length ? flagged : c.sections.slice(0, 3);
   const rest = c.sections.filter((s) => !shown.includes(s));
-  const adAfter = Math.max(0, Math.ceil(shown.length / 2) - 1); // the ad goes after the middle section
+  // One unit every 2 sections (SectionAd): the in-article unit at the first spot (never at the top, which sits right
+  // under the how-to ad: two ads ~230px apart on phones), thin banners after it. A lone section still gets the unit.
+  const spots = sectionAdSpots(shown.length);
+  const mid = spots[0] ?? 0;
   const Title = hasTitleScreen(game) ? 'h2' : 'h1'; // a title screen's game name is the page's h1
 
   return (
@@ -47,8 +51,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         {shown.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {/* Mid-article, not at the top: the top sat right under the how-to ad (two ads ~230px apart on phones). */}
-            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
           </Fragment>
         ))}
 

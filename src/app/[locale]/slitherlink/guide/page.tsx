@@ -3,6 +3,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import SlitherDiagram from '@/components/slitherlink/SlitherDiagram';
@@ -68,6 +69,9 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
             {toc.map((item, i) => <li key={item.id}><a href={`#${item.id}`} className="text-white/70 hover:text-[#a99bff]"><span className="mr-2 font-mono text-[#a99bff]">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>)}
           </ol>
         </nav>
+
+        {/* A thin banner under the 목차 (SectionAd); the technique sections below already carry in-article units. */}
+        <SectionAd />
 
         <section id="rules" className="mt-14 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{c.rulesTitle}</h2>
