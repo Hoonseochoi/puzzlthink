@@ -12,6 +12,7 @@ import { type LiarRankRow, LIAR_ACCENT, createLiarRoom, isLiarCode, liarMyStats,
 import { CrownStone } from '@/components/CrownIcons';
 import { LiarStone } from './LiarArt';
 import { useLiarQueue } from './LiarQueue';
+import { markMadeTable } from '@/lib/aiLobby';
 import { OpenTables, useLiarLobby } from './LiarHero';
 import LiarTutorial, { TutorialButton } from './LiarTutorial';
 import { liarCopy } from './copy';
@@ -115,7 +116,9 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
     if (queued) return;
     const s = await q.go(name);
     setLimited(s?.error === 'rate');
-    if (s?.table) router.push(`/hidden-word-liar/room/${s.table}`);
+    if (!s?.table) return;
+    if (s.made) markMadeTable(s.table); // the first invite to home and AI-game players goes out from the table
+    router.push(`/hidden-word-liar/room/${s.table}`);
   };
   const pick = (c: string) => { if (!user) return login(); router.push(`/hidden-word-liar/room/${c}`); };
   const card = 'rounded-[22px] border border-white/10 bg-white/[.04] p-4';

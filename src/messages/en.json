@@ -4967,9 +4967,18 @@
     "left": "{n, plural, one {# seat} other {# seats}} left",
     "join": "Join",
     "close": "Close",
-    "offToday": "No invites for today",
     "gone": "The room is gone",
-    "full": "The room is full"
+    "full": "The room is full",
+    "countingWide": "Counting players on home and in AI games…",
+    "nobodyWide": "Nobody is on home or in an AI game right now",
+    "sendWide": "Invite {n} on home and in AI games",
+    "sentWide": "Invites sent · send again once a minute, {max} in all ({n} left)",
+    "tableTitle": "You're invited to a Hidden Word: Liar game!",
+    "tableHere": "{n} waiting",
+    "tableNext": "{n} here · join the next game",
+    "receive": "Get invites",
+    "offDone": "Invites are off · turn them back on from home",
+    "offNote": "Open-room invites are off"
   },
   "OpenRoom": {
     "guest": "Guest",
