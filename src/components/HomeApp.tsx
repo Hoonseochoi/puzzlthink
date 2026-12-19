@@ -7,7 +7,7 @@
  * game's #1 under it and "[nickname] N위" on it. Wider screens keep the classic home (HomeClient).
  */
 import { countPromo } from '@/lib/promoEvents';
-import { type ComponentType, Fragment, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ComponentType, Fragment, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, TowerControl } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -446,6 +446,12 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
   const rest = list.filter((g) => g !== hero || (cat === 'all' && hero.id === 'slitherlink'));
   const name = nickname?.trim() || '';
   const recent = me.recent.map((href) => games.find((g) => g.href === href)).filter((g): g is CatalogGame => !!g).slice(0, 6);
+  // How often the 이어하기 row is seen vs tapped (owner, 12/19: is this spot used?). Seen = scrolled into view once per page.
+  const recentSeen = useCallback((el: HTMLElement | null) => {
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { countPromo('row_shown', 'home-recent'); io.disconnect(); } }, { threshold: 0.6 });
+    io.observe(el);
+  }, []);
   const heroPodium = hero ? podiums?.get(hero.href) : undefined;
 
   const events = useHomeEvents(races);
@@ -491,11 +497,11 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
 
       {/* continue playing */}
       {recent.length > 0 && (
-        <section className="px-4 pt-3">
+        <section ref={recentSeen} className="px-4 pt-3">
           <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none]">
             {recent.map((g, i) => (
               <li key={g.id} className="shrink-0">
-                <Link href={g.href} className="flex w-[58px] flex-col items-center gap-1 active:scale-95">
+                <Link href={g.href} onClick={() => countPromo('banner_click', i === 0 ? 'home-recent-continue' : 'home-recent-other', false)} className="flex w-[58px] flex-col items-center gap-1 active:scale-95">
                   <span className="relative h-[58px] w-[58px] rounded-full p-[2.5px]" style={{ background: `conic-gradient(${g.color}, ${tint(g.color, 0.35)}, ${g.color})` }}>
                     <span className="block h-full w-full overflow-hidden rounded-full bg-[#17201e]"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
                     {i === 0 && <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff6b4a] text-white ring-2 ring-[#f3f0e8]"><Play size={10} className="fill-white" /></span>}
