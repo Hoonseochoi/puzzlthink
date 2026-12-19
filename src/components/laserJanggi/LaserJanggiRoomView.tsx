@@ -126,9 +126,9 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
         {state.phase==='finished'&&!showReplay&&state.shot&&<button onClick={() => setAgain((n) => n + 1)} className={`${BTN} py-2.5`}>{tg('replayFinal')}</button>}
         {state.phase==='finished'&&!showReplay&&frames.length>1&&<ReplayButton onClick={() => setReplaying(true)} className="!mt-0" />}
         {state.phase==='playing'&&mySeat!==null&&<button onClick={() => { if(window.confirm(t('resignConfirm'))) dispatch({t:'resign'}); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13}/>{t('resign')}</button>}
-        {state.phase !== 'lobby' && <PlayAreaAd only="mobile" />}
+        <PlayAreaAd only="mobile" />
         <div className="rounded-[12px] border border-white/10 bg-black/25 p-3 text-[10px] leading-4 text-white/35">{t('timeoutRule')}</div>
       </aside>
-    </main>{state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 lg:px-6" />}{state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>}
+    </main>{state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 lg:px-6" />}<PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" /></>}
   </div>;
 }

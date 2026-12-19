@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
 import { setOnlineCount } from '@/lib/siteBus';
+import { useOverAd } from '@/lib/useOverAd';
 
 const CLIENT_KEY = 'puzzlthink_client_id'; // shared with friend rooms: one id per browser
 const PING_MS = 120_000; // the server counts browsers seen in the last 240 s
@@ -45,12 +46,16 @@ export default function OnlineCount() {
     return () => { stopped = true; window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
+  // Fades out while an ad scrolls under it (desktop, bottom-right corner), so it never covers one.
+  const pill = useRef<HTMLDivElement>(null);
+  const overAd = useOverAd(pill, count !== null);
+
   // The phone tab bar and the in-game lounge handle show this number too.
   useEffect(() => { setOnlineCount(count); }, [count]);
 
   if (count === null) return null;
   return (
-    <div data-focus-hide className="online-pill pointer-events-none fixed max-lg:hidden bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-3 z-20 [body:has([data-gate-bar])_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/75 shadow-sm backdrop-blur-md" aria-live="polite">
+    <div ref={pill} data-focus-hide className={`online-pill pointer-events-none fixed transition-opacity ${overAd ? 'opacity-0' : ''} max-lg:hidden bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-3 z-20 [body:has([data-gate-bar])_&]:bottom-[calc(4.75rem+env(safe-area-inset-bottom))] flex items-center gap-1.5 rounded-full border border-white/10 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white/75 shadow-sm backdrop-blur-md`} aria-live="polite">
       <span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34c47c] opacity-70" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#34c47c]" /></span>
       {t('onlineNow', { count: count.toLocaleString() })}
     </div>

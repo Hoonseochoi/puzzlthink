@@ -208,7 +208,7 @@ export default function EquationTowerRoomView({ code }: { code: string }) {
 
           {/* the match is over: the result's medium banner takes the play-area ad's place */}
           {phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
-          {phase !== 'lobby' && <PlayAreaAd grid />}
+          <PlayAreaAd grid />
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{c.players}</h2><span className={CHIP}><Users size={12} />{seated}/{EQT_MAX_PLAYERS}</span></div>

@@ -13,6 +13,7 @@ import { useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
 import { Stone } from './StoneAvatar';
 import RegionTag from './RegionTag';
+import { useOverAd } from '@/lib/useOverAd';
 
 type Notice = { reason: LoungeReason | 'reported'; wait: number; n: number };
 let noticeSeq = 0;
@@ -52,6 +53,11 @@ export default function LoungeChat() {
   const [now, setNow] = useState(0);
   // Swipe right on the open drawer to close it: how far it is being dragged, and where the touch began.
   const [dragX, setDragX] = useState(0);
+  // The floating handle (phones, in a game) and the corner pill (desktop) fade out while an ad scrolls under them.
+  const handleRef = useRef<HTMLButtonElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const handleOverAd = useOverAd(handleRef);
+  const pillOverAd = useOverAd(pillRef);
   const touch = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // Read by the Realtime handler (counts unread messages from others while the drawer is closed).
@@ -169,14 +175,14 @@ export default function LoungeChat() {
       {/* Phones: the tab bar holds the lounge button outside games; inside a game it is a slim handle on the right
           edge (under the room chat's handle), with the online count. */}
       {inGame && (
-        <button type="button" onClick={() => { if (off) turn(false); toggle(true); }} aria-label={t('open')}
-          className={`fixed right-0 top-[74%] z-40 flex flex-col items-center gap-0.5 rounded-l-xl border border-r-0 border-white/15 bg-[#0d0d11]/85 px-1.5 py-2 text-white shadow-[0_0_18px_rgba(0,0,0,.35)] backdrop-blur-md transition lg:hidden ${open ? 'pointer-events-none opacity-0' : mini ? 'opacity-55' : ''}`}>
+        <button ref={handleRef} type="button" onClick={() => { if (off) turn(false); toggle(true); }} aria-label={t('open')}
+          className={`fixed right-0 top-[74%] z-40 flex flex-col items-center gap-0.5 rounded-l-xl border border-r-0 border-white/15 bg-[#0d0d11]/85 px-1.5 py-2 text-white shadow-[0_0_18px_rgba(0,0,0,.35)] backdrop-blur-md transition lg:hidden ${open || handleOverAd ? 'pointer-events-none opacity-0' : mini ? 'opacity-55' : ''}`}>
           {off ? <MessageCircleOff size={15} className="text-white/45" /> : <MessageCircle size={15} className="text-(--accent,#e8b04a)" />}
           {online != null && <span className="flex items-center gap-[3px] text-[9px] font-black leading-none text-white/75"><i className="h-1 w-1 rounded-full bg-[#34c47c]" />{online > 999 ? '999+' : online}</span>}
           {!off && unread > 0 && <UnreadBadge n={unread} className="-left-2 -top-2" />}
         </button>
       )}
-      <div className={`max-lg:hidden fixed bottom-[calc(2.6rem+env(safe-area-inset-bottom))] right-3 z-40 [body:has([data-gate-bar])_&]:bottom-[calc(6.6rem+env(safe-area-inset-bottom))] ${open ? 'pointer-events-none opacity-0' : ''}`}>
+      <div ref={pillRef} className={`max-lg:hidden fixed bottom-[calc(2.6rem+env(safe-area-inset-bottom))] right-3 z-40 transition-opacity [body:has([data-gate-bar])_&]:bottom-[calc(6.6rem+env(safe-area-inset-bottom))] ${open || pillOverAd ? 'pointer-events-none opacity-0' : ''}`}>
         {mini ? (
           <button type="button" onClick={() => setLoungeMini(false)} aria-label={t('show')} title={t('show')}
             className="relative grid h-7 w-7 place-items-center rounded-full border border-white/10 bg-black/35 text-white/60 opacity-70 backdrop-blur-md transition hover:opacity-100">

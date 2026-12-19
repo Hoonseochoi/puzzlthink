@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { ChevronRight, Fingerprint, Heart, Puzzle, Search, Smartphone, Target } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { CaseFileCard, CrimeTape, PuzzleCrimeWordmark, SealedFile, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
 import PlayPreview from '@/components/puzzleCrime/PlayPreview';
@@ -222,6 +223,10 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
             })}
           </ol>
         </section>
+
+        {/* One ad between how it plays (text only above it) and the case files, whose cards the band below keeps
+            ~150px away. Nothing of the episodes' play is on this page. */}
+        <AdBand placement="inline" tone="dark" className="mt-12 pb-10" />
 
         {/* case files: every episode */}
         <section className="mt-12" id="episodes">

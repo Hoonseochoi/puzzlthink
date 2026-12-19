@@ -14,6 +14,7 @@ import { useAuth } from '../AuthProvider';
 import AuthButton from '../AuthButton';
 import { BlackPiece, BlackPieceCount } from './BlackPiece';
 import BlackPieceBoard, { useBlackPieceRanking } from './BlackPieceBoard';
+import AdBand from '@/components/AdBand';
 
 /** The rules, as short lines (shared by the hell page and the home banner). */
 export const HELL_RULES = ['rule1', 'rule2', 'rule3', 'rule4', 'rule5'] as const;
@@ -142,6 +143,8 @@ export default function HellPageClient() {
         {/* Top 10 */}
         <BlackPieceBoard limit={10} />
         <Link href={{ pathname: '/records', hash: 'black-piece' }} className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-black text-white/70 hover:border-[#ff3355]/60 hover:text-white">{t('viewAll')}<ArrowRight size={14} /></Link>
+        {/* One ad at the very end, a tall clear band under the 전체 순위 link. */}
+        <AdBand tone="dark" className="pt-36" />
       </div>
     </main>
   );

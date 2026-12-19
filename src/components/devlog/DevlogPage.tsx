@@ -94,7 +94,9 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
           </ul>
         </section>
 
-        <AdSlot placement="inline" tone="dark" className="mt-12" />
+        {/* Only when the read-next list follows: with just the play links and the reactions between it and the closing
+            multiplex, the two units sat ~600px apart (story-timeline), less than a phone screen. */}
+        {next.length > 0 && <AdSlot placement="inline" tone="dark" className="mt-12" />}
 
         <GamePlayLinks article={article} locale={locale} />
 

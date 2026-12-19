@@ -225,7 +225,7 @@ export default function NemoRoomView({ code }: { code: string }) {
           </section>
           {/* the match is over: the result's medium banner takes the play-area ad's place */}
           {state?.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
-          {problem && <PlayAreaAd grid />}
+          {(state.phase === 'lobby' || problem) && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>

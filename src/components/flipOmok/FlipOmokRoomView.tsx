@@ -263,7 +263,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
       )}
       {/* the match is over: the result's medium banner takes the play-area ad's place */}
       {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 sm:px-4 lg:px-6" />}
-      {state && state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
+      {state && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
     </div>
     </PieceOwners.Provider>
   );

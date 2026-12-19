@@ -204,7 +204,7 @@ export default function RJRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-        {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
+        <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
       </>)}
 
       <EndRevealBanner show={!!game && reveal.revealing && !showReplay} text={game ? rjEndText(tg, game, mySeat, names) : ''} color={game?.winner != null ? SIDE_COLORS[game.winner] : undefined} onSkip={reveal.skip} />

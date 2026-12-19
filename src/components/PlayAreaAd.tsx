@@ -26,6 +26,8 @@ import { useResultAdShown } from '@/components/ResultAd';
  * dock is phone-only, so it shows `only="desktop"`.
  * Padding and all collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
  * While a result screen or popup shows its medium banner (ResultAd), this unit is not rendered: one ad per screen.
+ * Room views keep it in the lobby too (the waiting room before a match): there it falls after the lobby's last control
+ * (invite, nickname, 시작) with the same 200px band, and it stays in place when the match starts, so nothing moves.
  */
 export default function PlayAreaAd({ tone = 'dark', grid = false, only, className = '' }: {
   tone?: 'light' | 'dark'; grid?: boolean; only?: 'mobile' | 'desktop'; className?: string;

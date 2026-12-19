@@ -224,7 +224,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
       </section>
       {/* the match is over: the result's medium banner takes the play-area ad's place */}
       {state.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
-      {state.phase !== 'lobby' && <PlayAreaAd grid />}
+      <PlayAreaAd grid />
 
       <aside className="flex flex-col gap-4">
         <section className={PANEL}>

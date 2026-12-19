@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, ChevronRight, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { GamePreview } from '@/components/HomeClient';
 import { FitTile } from '@/components/OpenMatchCard';
@@ -185,6 +186,10 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
             ))}
           </ul>
         </section>
+
+        {/* One ad after the grid (its tiles end in 플레이 / 공략 buttons, so a tall clear band above) and before the
+            about-text, which keeps the 모든 게임 link below well away. */}
+        <AdBand tone="dark" className="pt-32" />
 
         <section className="mt-12 space-y-3">
           {c.intro.map((p) => <p key={p} className="break-keep text-[14px] leading-7 text-white/60">{p}</p>)}

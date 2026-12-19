@@ -12,7 +12,7 @@ export const AD_SLOTS = {
   inline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE?.trim() || '',
   /** Home page (640px and wider): a wide unit under the game grid. */
   home: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() || '',
-  /** A game page's intro, under the ranking card (above the key facts). */
+  /** A game page's entry screen, under the ranking card, in its own zone between two rules (AdBand). */
   intro: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INTRO?.trim() || '',
   /** A game page's how-to-play (tutorial) section, under the steps. */
   howto: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
@@ -27,7 +27,8 @@ export const AD_SLOTS = {
   articleMid: process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE_MID?.trim() || '',
   /** Multiplex (a grid of native ads) at the very end of an article, after its own related lists. */
   multiplex: process.env.NEXT_PUBLIC_ADSENSE_SLOT_MULTIPLEX?.trim() || '',
-  /** Display unit on list pages: the game list, ranking pages, a show's game list. */
+  /** Display unit on list pages: the game list, ranking pages, a show's game list, and the hubs (게임 설명, 오리지널,
+   *  논리 퍼즐, 기록실, 헬, 퍼즐의 탑) through AdBand. */
   list: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST?.trim() || '',
   /** Wide desktop only: a 300px-wide unit that sticks in the right margin of article and list pages (SideStickyAd).
    *  AdSense unit pt-sticky-top. */

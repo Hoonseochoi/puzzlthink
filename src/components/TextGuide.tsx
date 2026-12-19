@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import AdSlot from '@/components/AdSlot';
+import SectionAd from '@/components/article/SectionAd';
 import FullGuideLink from '@/components/guide/FullGuideLink';
 import { guidePathForNamespace } from '@/content/guides';
 import type { GameId } from '@/lib/gameCatalog';
@@ -32,6 +33,11 @@ export default async function TextGuide({ locale, namespace, figure, game }: {
   return (
     <section id="guide" className="relative z-10 border-t border-white/10 bg-[#0a0c10] px-5 py-16 text-[#eceff4]">
       <article className="mx-auto max-w-4xl">
+        {/* A thin banner opening the guide. These pages (the logic puzzles) have no how-to section, so between the entry
+            screen's ad and the mid-article one there were ~3 phone screens with none; lower down it came within a
+            screen of the mid-article unit. The section's top padding and this unit's band keep the entry screen's
+            last control above ~150px away. */}
+        <SectionAd className="pb-12 pt-10" />
         <span className="text-[10px] font-black tracking-[0.2em] text-(--accent)">{t('eyebrow')}</span>
         <Title className="mt-3 text-3xl font-black tracking-[-0.04em] sm:text-4xl">{t('title')}</Title>
         <p className="mt-5 max-w-3xl text-sm leading-7 text-white/55">{t('intro')}</p>

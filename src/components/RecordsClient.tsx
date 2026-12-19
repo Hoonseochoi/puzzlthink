@@ -15,6 +15,7 @@ import StonePicker from './StonePicker';
 import OpenRankingBoard from './OpenRankingBoard';
 import RankMove from './RankMove';
 import ChallengeRecords from './ChallengeRecords';
+import AdBand from './AdBand';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
 import { hellLabel } from '@/lib/hell';
@@ -318,6 +319,9 @@ export default function RecordsClient() {
             </section>
           </>
         )}
+        {/* One ad at the end, under whichever board is open: a tall clear band above keeps it ~150px from that board's
+            last cards and links. */}
+        <AdBand className="pt-36" />
       </div>
     </main>
   );
