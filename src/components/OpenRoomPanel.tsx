@@ -117,6 +117,9 @@ function useRecords(uids: string[], myUid: string | undefined) {
 
 /** How long the in-app move to the room page may take before the room page is loaded outright. */
 const MOVE_GRACE_MS = 3500;
+/** The countdown once every seat has a person, and how long the 'stopped' note stays after someone leaves. */
+const AUTO_START_MS = 10_000;
+const STOPPED_NOTE_MS = 3500;
 
 const played = (r: Tally | null | undefined) => !!r && r.win + r.loss + r.draw > 0;
 
@@ -149,6 +152,26 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const need = option.openMin ?? capacity;
   const canStart = !!me?.isHost && state?.phase === 'lobby' && humans >= need;
   const isHost = !!me?.isHost;
+
+  // Auto-start: once every seat has a person, a countdown runs on every screen and the host's page starts the match
+  // when it ends (the host can still start at once). Each page times it from when it saw the room fill up, so a guest
+  // who takes over as host meanwhile already has it running and finishes it; the engines refuse a second start.
+  // Someone leaving (the room no longer full) stops it.
+  const full = status === 'online' && state?.phase === 'lobby' && capacity > 0 && humans >= capacity;
+  const [fullSince, setFullSince] = useState<number | null>(null);
+  const [stoppedAt, setStoppedAt] = useState(0);
+  if (full !== (fullSince !== null)) {
+    if (!full && state?.phase === 'lobby') setStoppedAt(now);
+    setFullSince(full ? now : null);
+  }
+  const countdown = fullSince !== null ? Math.max(1, Math.ceil((fullSince + AUTO_START_MS - now) / 1000)) : null;
+  const autoDue = isHost && fullSince !== null && now >= fullSince + AUTO_START_MS;
+  const autoFired = useRef<number | null>(null);
+  useEffect(() => {
+    if (!autoDue || autoFired.current === fullSince) return;
+    autoFired.current = fullSince;
+    dispatch({ t: 'start' });
+  }, [autoDue, fullSince, dispatch]);
 
   // The host keeps the room in the public list while it waits, and takes it off when it starts or closes.
   useEffect(() => {
@@ -284,7 +307,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
                 <button type="button" disabled={!canStart} onClick={() => dispatch({ t: 'start' })} className="flex w-full items-center justify-center gap-2 rounded-md bg-(--accent) py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none">
                   <Play size={15} fill="currentColor" />{startLabel}
                 </button>
-                <p className="break-keep text-center text-[10px] leading-4 text-white/40">{canStart ? t('startHint') : t('needMore', { n: need })}</p>
+                <p className="break-keep text-center text-[10px] leading-4 text-white/40">{countdown !== null ? t('autoHint', { n: countdown }) : canStart ? t('startHint') : t('needMore', { n: need })}</p>
                 {/* Invite the people on the home page and in any AI game right now (a popup on their screen), by hand only. */}
                 {state.phase === 'lobby' && capacity > 0 && <RoomInviteButton game={game} code={code} left={capacity - humans} />}
               </>
@@ -297,13 +320,41 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
     </div>
   );
 
+  // Over everything, the practice game included (the waiting room is folded away on phones): the countdown, and once the
+  // match is on, the way into it.
+  const banner = moving ? (
+    <div data-enter-game className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-(--accent)/60 bg-[#0d0d11]/95 p-3 shadow-[0_0_28px_var(--accent-glow)] backdrop-blur">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-black text-white">{t('started')}</p>
+        <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] font-bold text-white/55"><Loader2 size={11} className="shrink-0 animate-spin" />{t('moving')}</p>
+      </div>
+      <button type="button" onClick={goRoom} className="flex shrink-0 animate-pulse items-center gap-1.5 rounded-xl bg-(--accent) px-4 py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] hover:animate-none hover:brightness-110">
+        <Play size={14} fill="currentColor" />{t('enterGame')}
+      </button>
+    </div>
+  ) : countdown !== null ? (
+    <div data-auto-start className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-(--accent)/60 bg-[#0d0d11]/95 p-3 shadow-[0_0_28px_var(--accent-glow)] backdrop-blur">
+      <span key={countdown} className="bw-result flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--accent) font-mono text-xl font-black text-(--accent-ink)">{countdown}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-black text-white">{t('autoSoon', { n: countdown })}</p>
+        <p className="mt-0.5 truncate text-[11px] font-bold text-white/55">{t('autoFull', { n: humans })}</p>
+      </div>
+      {isHost && <button type="button" onClick={() => dispatch({ t: 'start' })} className="shrink-0 rounded-xl bg-(--accent) px-3.5 py-2.5 text-xs font-extrabold text-(--accent-ink) hover:brightness-110">{t('startNow')}</button>}
+    </div>
+  ) : status === 'online' && state?.phase === 'lobby' && now - stoppedAt < STOPPED_NOTE_MS ? (
+    <div data-auto-stopped className="pointer-events-auto rounded-2xl border border-white/15 bg-[#0d0d11]/95 px-4 py-3 text-center text-xs font-bold text-white/70 backdrop-blur">{t('autoStopped')}</div>
+  ) : null;
+
   const latest = peers.filter((peer) => peer.emote && peer.emoteAt && now - peer.emoteAt < EMOTE_MS).sort((a, b) => (b.emoteAt ?? 0) - (a.emoteAt ?? 0))[0];
   return (
+    <>
+    {banner && <div className="pointer-events-none fixed inset-x-3 top-3 z-[60] mx-auto max-w-md lg:left-[288px]">{banner}</div>}
     <Shell attention={canStart} body={body} tab={<>
       <Users size={14} className="text-(--accent)" />
       <span className="[writing-mode:vertical-rl]">{t('tab')}</span>
       <span className="font-mono text-(--accent)">{humans}/{capacity || '–'}</span>
       {latest && <span key={latest.emoteAt} className="bw-result absolute -right-9 top-1 rounded-full bg-(--accent) px-1.5 py-0.5 text-[10px] text-(--accent-ink)">{latest.emote}</span>}
     </>} />
+    </>
   );
 }
