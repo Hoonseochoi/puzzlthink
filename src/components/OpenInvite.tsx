@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BellOff, BellRing, Loader2, LogIn, X } from 'lucide-react';
-import type { GameId } from '@/lib/gameCatalog';
+import { GAMES, type GameId } from '@/lib/gameCatalog';
 import {
   INVITE_COOLDOWN_MS, INVITE_MAX, INVITE_MS, type Invite, checkInvite, dismissInvite, getInvite, getInvitesOffServer, getNoInvite, invitesOff,
-  liarSentKey, sentTimes, setInvitesOff, subscribeInvite, subscribeInvitesOff, takeMadeTable, watchAiLobby, watchLiarLobby,
+  liarSentKey, sentTimes, setInvitesOff, subscribeInvite, subscribeInvitesOff, takeMadeTable, watchLiarLobby, watchRoomLobby,
 } from '@/lib/aiLobby';
 import { LIAR_PATH } from '@/lib/hiddenWordLiar';
 import { useAuth } from './AuthProvider';
@@ -15,40 +15,41 @@ import { openRoomHref } from './gameModes';
 import { LiarStone } from './hiddenWordLiar/LiarArt';
 
 /**
- * Open room, host only, while it waits for players: "AI전 중인 N명에게 초대 보내기".
- * N is the presence count of the game's AI lobby. One send a minute, five per room; when the room fills, starts or
- * closes, a still-showing invite is taken back.
+ * Open room, host only, while it waits for players: "홈·AI전 중인 N명에게 초대 보내기".
+ * N is the invite lobby's presence count (people on the home page and in any AI game). By hand only, never by itself.
+ * One send a minute, five per room; when the room fills, starts or closes, a still-showing invite is taken back.
  */
-export function AiInviteButton({ game, code, left }: { game: GameId; code: string; left: number }) {
+export function RoomInviteButton({ game, code, left }: { game: GameId; code: string; left: number }) {
   const t = useTranslations('OpenInvite');
   const { user, configured } = useAuth();
   const [count, setCount] = useState<number | null>(null);
   const [times, setTimes] = useState<number[]>(() => sentTimes(code));
   const [now, setNow] = useState(() => Date.now());
   const [sending, setSending] = useState(false);
-  const lobby = useRef<ReturnType<typeof watchAiLobby> | null>(null);
+  const lobby = useRef<ReturnType<typeof watchRoomLobby> | null>(null);
   const signedIn = !!user || !configured;
   const open = left > 0;
 
   useEffect(() => {
     if (!signedIn) return;
-    const watch = watchAiLobby(game, setCount);
+    const watch = watchRoomLobby(game, setCount);
     lobby.current = watch;
     return () => { lobby.current = null; void watch.cancel(code).finally(watch.stop); };
   }, [signedIn, game, code]);
   // The room filled up: take the invite back.
   useEffect(() => { if (!open) void lobby.current?.cancel(code); }, [open, code]);
+  // The waiting room is drawn twice (side panel and phone drawer): read the send log each second so both copies agree.
   useEffect(() => {
-    const tick = window.setInterval(() => setNow(Date.now()), 1000);
+    const tick = window.setInterval(() => { setNow(Date.now()); setTimes(sentTimes(code)); }, 1000);
     return () => window.clearInterval(tick);
-  }, []);
+  }, [code]);
 
   if (!signedIn || !open) return null;
   const used = times.length;
   const wait = Math.max(0, Math.ceil((INVITE_COOLDOWN_MS - (now - (times.at(-1) ?? 0))) / 1000));
   const done = used >= INVITE_MAX;
   const disabled = sending || done || wait > 0 || !count;
-  const label = done ? t('sendDone') : wait > 0 ? t('sendWait', { s: wait }) : count === null ? t('counting') : count === 0 ? t('nobody') : t('send', { n: count });
+  const label = done ? t('sendDone') : wait > 0 ? t('sendWait', { s: wait }) : count === null ? t('countingWide') : count === 0 ? t('nobodyWide') : t('sendWide', { n: count });
 
   const send = async () => {
     if (disabled || !lobby.current) return;
@@ -61,7 +62,7 @@ export function AiInviteButton({ game, code, left }: { game: GameId; code: strin
 
   return (
     <div>
-      <button type="button" data-ai-invite disabled={disabled} onClick={send}
+      <button type="button" data-room-invite disabled={disabled} onClick={send}
         className="flex w-full items-center justify-center gap-2 rounded-md border border-(--accent)/45 bg-(--accent)/10 py-2.5 text-xs font-black text-white transition hover:bg-(--accent)/20 disabled:border-white/10 disabled:bg-white/[.03] disabled:text-white/45">
         {sending ? <Loader2 size={14} className="animate-spin" /> : <BellRing size={14} className={disabled ? '' : 'text-(--accent)'} />}{label}
       </button>
@@ -71,7 +72,7 @@ export function AiInviteButton({ game, code, left }: { game: GameId; code: strin
 }
 
 /**
- * A 라이어 table's invites to the wide lobby (people on the home page and people playing any AI game).
+ * A 라이어 table's invites to the lobby (people on the home page and people playing any AI game).
  * `auto`: the browser that just opened the table sends the first invite by itself, once someone is there to get it.
  * `seats` = 0 or unmounting (the game started, the player left) takes a still-showing invite back.
  * The same limits as the open-room button: one send a minute, five per table.
@@ -161,8 +162,8 @@ type Note = 'gone' | 'full' | null;
 const hrefOf = (invite: Invite, variant: number) => (invite.kind === 'table' ? `${LIAR_PATH}/room/${invite.code}` : openRoomHref(invite.game, invite.code, variant));
 
 /**
- * Mounted once in the layout. Shows an invite to a player who is in an AI game of that game, or (라이어 tables) on
- * the home page or in any AI game (see lib/aiLobby). A small card at the top, away from the board: it slides in,
+ * Mounted once in the layout. Shows an invite to a player on the home page or in any AI game (see lib/aiLobby): an
+ * open room of any room game (its host's stone ringed in the game's colour, and the game's name), or a 라이어 table. A small card at the top, away from the board: it slides in,
  * takes no focus, and its buttons wait a moment before they take taps so a tap meant for the game is not caught.
  * Its 초대 받기 switch turns invites off for this browser (the card closes a moment later; the home page has the switch
  * to turn them back on).
@@ -220,17 +221,20 @@ export default function OpenInvitePopup() {
   };
   const progress = Math.max(0, Math.min(1, (invite.until - now) / INVITE_MS));
   const table = invite.kind === 'table';
+  const color = GAMES.find((g) => g.id === invite.game)?.color ?? '#3ddc97';
 
   return (
     <div className="pointer-events-none fixed inset-x-0 top-[calc(0.5rem+env(safe-area-inset-top))] z-[70] flex justify-center px-3">
       <div key={key} data-open-invite={invite.kind} role="status" aria-live="polite"
         className={`invite-pop relative w-full max-w-[360px] overflow-hidden rounded-2xl border border-white/12 bg-[#15151b]/95 p-3 text-white shadow-[0_18px_44px_rgba(0,0,0,.5)] backdrop-blur ${armed ? 'pointer-events-auto' : ''}`}>
         <div className="flex items-start gap-2.5">
-          {table ? <span className="-my-1 shrink-0"><LiarStone id="invite" name="" size={44} /></span> : <Stone name={invite.host} size={40} />}
+          {table ? <span className="-my-1 shrink-0"><LiarStone id="invite" name="" size={44} /></span>
+            : <span className="shrink-0 rounded-full p-[2px]" style={{ background: color }}><Stone name={invite.host} size={38} /></span>}
           <div className="min-w-0 flex-1">
             <p className="break-keep text-[13px] font-black leading-5">{table ? t('tableTitle') : t('title', { name: invite.host, game: tc(invite.game) })}</p>
-            <p className="mt-0.5 truncate text-[11px] font-bold text-white/55">
-              {table ? `${t(invite.next ? 'tableNext' : 'tableHere', { n: invite.players })} · ` : invite.title ? `${invite.title} · ` : ''}{t('left', { n: invite.left })}
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] font-bold text-white/55">
+              {!table && <span data-invite-game={invite.game} className="shrink-0 rounded px-1.5 py-px text-[10px] font-black text-[#101014]" style={{ background: color }}>{tc(invite.game)}</span>}
+              <span className="truncate">{table ? `${t(invite.next ? 'tableNext' : 'tableHere', { n: invite.players })} · ` : invite.title ? `${invite.title} · ` : ''}{t('left', { n: invite.left })}</span>
             </p>
           </div>
           <button type="button" onClick={close} aria-label={t('close')} className="-mr-1 -mt-1 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>

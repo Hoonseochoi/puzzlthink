@@ -6,7 +6,7 @@ import HomeWeb from './HomeWeb';
 import { MorrisBoard } from './morris/MorrisParts';
 import RJPiece, { CUP_RATIO } from './russianJanggi/RJPiece';
 import OpenMatchCard from './OpenMatchCard';
-import { joinHomeLobby } from '@/lib/aiLobby';
+import { joinLobby } from '@/lib/aiLobby';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import TwoSidedPokerPreview from './twoSidedPoker/TwoSidedPokerPreview';
@@ -260,8 +260,8 @@ export default function HomeClient() {
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
-  // On the home page: a 라이어 table that opens may invite me (OpenInvitePopup shows it; lib/aiLobby).
-  useEffect(() => joinHomeLobby(), []);
+  // On the home page: an open room of any game or a 라이어 table may invite me (OpenInvitePopup shows it; lib/aiLobby).
+  useEffect(() => joinLobby(), []);
   // Every game's picture for the open-match wall and its pick-a-game dialog, from the same switch as the home cards,
   // so a new room game is never left blank there (육각 슬리더링크, 누리카베, 히토리, 켄켄 were).
   const openCard = <OpenMatchCard previews={OPEN_PREVIEWS} />;

@@ -4957,9 +4957,6 @@
     "block_error": "Couldn't send. Please try again shortly."
   },
   "OpenInvite": {
-    "send": "Invite {n} playing the AI",
-    "nobody": "Nobody is playing this game's AI right now",
-    "counting": "Counting AI players…",
     "sendWait": "Invite sent · send again in {s}s",
     "sendDone": "All invites for this room are sent",
     "sendHint": "One invite a minute, {max} per room ({n} left)",
