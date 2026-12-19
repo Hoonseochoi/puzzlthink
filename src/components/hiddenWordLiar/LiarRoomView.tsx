@@ -20,6 +20,7 @@ import { LiarStone } from './LiarArt';
 import { liarCopy } from './copy';
 import LiarShare from './LiarShare';
 import { useLiarQueue } from './LiarQueue';
+import { LiarInviteButton, useLiarInvite } from '@/components/OpenInvite';
 import { type LiarChat, useLiarRoom } from './useLiarRoom';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
@@ -1115,7 +1116,7 @@ function Actions({ view, t, en, code, refresh, left = null, name = '' }: { view:
           <p className="break-keep text-center text-[12px] font-bold text-white/70">{t.lobbyHint(n, view.cfg.min)}</p>
           <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
           <LiarShare url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
-          <CallIn code={code} t={t} />
+          <CallIn code={code} t={t} seats={Math.max(0, 10 - n)} />
           {isHost
             ? <button type="button" disabled={n < view.cfg.min || busy} onClick={() => submit(() => startLiar(code))} className="mt-3 w-full rounded-xl py-3 text-[15px] font-black text-[#1a1030] disabled:opacity-40" style={{ background: LIAR_ACCENT }}>{t.start} ({n}/10)</button>
             : <p className="mt-3 text-center text-[12px] text-white/50">{t.waitHost}</p>}
@@ -1146,7 +1147,7 @@ function Actions({ view, t, en, code, refresh, left = null, name = '' }: { view:
         {view.kind === 'house' && view.open && <p className="mt-3 break-keep text-center text-[11px] font-black text-[#7fe3a0]">{t.openAfter}</p>}
         <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
         <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
-        <CallIn code={code} t={t} />
+        <CallIn code={code} t={t} seats={Math.max(0, view.cfg.max - view.members.filter((m) => !m.gone).length)} />
         <AdSlot placement="result" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
       </div>
     );
@@ -1181,6 +1182,7 @@ function WalkInLobby({ view, t, en, code, url, left, name }: { view: LiarView; t
       </div>
       <p className="mt-2 break-keep text-[13px] font-black">{left != null && here >= min ? <span className="text-[#ffd36e]">⏱ {t.walkInSoon(left)}</span> : t.walkInNeed(Math.max(1, min - here), view.cfg.tableStart ?? 20)}</p>
       {seats > 0 && <p className="mt-1 break-keep text-[10.5px] font-bold text-white/55">{t.walkInListed(seats)}</p>}
+      <LiarInviteButton code={code} seats={seats} auto />
       <p className="mt-3 mb-1.5 text-left text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
       <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
       <button type="button" disabled={busy || q.busy} onClick={() => { void waitElsewhere(); }}
@@ -1236,10 +1238,12 @@ function PinnedAgain({ view, t, code, refresh, show, now, skew }: { view: LiarVi
   );
 }
 
-/** 📣 call players from the home card and the 공개방 queue (the server allows it once a minute). */
-function CallIn({ code, t }: { code: string; t: T }) {
+/** 📣 call players from the home card, the 공개방 queue (the server allows it once a minute), and the people on home or in
+ *  AI games (an invite popup, once the server has listed the table; same limits, see lib/aiLobby). */
+function CallIn({ code, t, seats }: { code: string; t: T; seats: number }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const wide = useLiarInvite(code, seats, false);
   const call = async () => {
     setBusy(true);
     const res = await inviteLiar(code);
@@ -1248,7 +1252,8 @@ function CallIn({ code, t }: { code: string; t: T }) {
     if (res.error === 'wait') return setMsg(t.callInWait(res.wait ?? 60));
     if (res.error === 'full') return setMsg(t.callInFull);
     if (res.error) return setMsg(t.error);
-    setMsg(t.callInDone(res.sent ?? 0, res.seats ?? 0));
+    const invited = wide.count && (await wide.send()) ? wide.count : 0;
+    setMsg(t.callInDone(res.sent ?? 0, res.seats ?? 0, invited));
   };
   return (
     <div className="mt-2">

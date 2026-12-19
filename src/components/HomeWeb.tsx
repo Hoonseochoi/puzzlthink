@@ -40,7 +40,7 @@ import StoneAvatar, { Stone } from './StoneAvatar';
 import { AppTesterStrip } from './AppTesterInvite';
 import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
-import LiarBar from './hiddenWordLiar/LiarBar';
+import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
 import RegionHero from './slitherlink/region/RegionHero';
@@ -252,11 +252,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => (e.key === 'tower' ? <div key={e.key} className="col-span-2 flex lg:col-span-1 [&>a]:flex-1">{eventCard(e, false)}</div> : eventCard(e, false)))}
           </div>
         </section>
-        {/* 오픈 대전 and 라이어 신청: the two thin bars share one row on the web */}
-        <div className="mt-3 grid grid-cols-2 gap-3 lg:mt-4 lg:gap-4">
-          <OpenBar className="!h-12" />
-          <LiarBar />
-        </div>
+        <OpenBar className="mt-3 !h-12 lg:mt-4" />
+        <InvitesOffNote className="mt-2" />
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
         <AdSlot placement="top" card="h-[90px]" className="mt-4" />
 

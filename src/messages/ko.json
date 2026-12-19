@@ -5040,9 +5040,18 @@
     "left": "남은 자리 {n}",
     "join": "참가",
     "close": "닫기",
-    "offToday": "오늘은 초대 받지 않기",
     "gone": "방이 사라졌어요",
-    "full": "자리가 다 찼어요"
+    "full": "자리가 다 찼어요",
+    "countingWide": "홈·AI전에 있는 사람 세는 중…",
+    "nobodyWide": "지금 홈·AI전에 있는 사람이 없어요",
+    "sendWide": "홈·AI전 중인 {n}명에게 초대 보내기",
+    "sentWide": "초대를 보냈어요 · 다시 보내기는 1분에 한 번, {max}번까지 (남은 {n}번)",
+    "tableTitle": "히든 워드: 라이어 게임에 초대됐어요!",
+    "tableHere": "{n}명 대기 중",
+    "tableNext": "{n}명 · 다음 판부터 함께",
+    "receive": "초대 받기",
+    "offDone": "초대를 껐어요 · 홈에서 다시 켤 수 있어요",
+    "offNote": "오픈방 초대를 꺼 두었어요"
   },
   "OpenRoom": {
     "guest": "게스트",

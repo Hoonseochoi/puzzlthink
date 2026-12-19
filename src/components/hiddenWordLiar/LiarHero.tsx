@@ -10,6 +10,7 @@ import { markSignupSource } from '@/lib/signupSource';
 import { type LiarOpenRoom, type LiarRankRow, createLiarRoom, liarLobbyStats, liarRanking, myName } from '@/lib/hiddenWordLiar';
 import { LiarStone } from './LiarArt';
 import { useLiarQueue } from './LiarQueue';
+import { markMadeTable } from '@/lib/aiLobby';
 import { liarCopy } from './copy';
 import { SkinPattern, useHeroSkin } from '../BannerSkin';
 
@@ -97,6 +98,7 @@ export default function LiarHero({ web = false, todayLabel, onOpen }: { web?: bo
     const s = await q.go(name);
     setLimited(s?.error === 'rate');
     if (!s?.table) return;
+    if (s.made) markMadeTable(s.table); // the first invite to home and AI-game players goes out from the table
     onOpen?.();
     router.push(`/hidden-word-liar/room/${s.table}`);
   };

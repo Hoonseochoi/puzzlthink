@@ -574,6 +574,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드: 라이어', en: 'Hidden Word: Liar' },
     items: [
       {
+        date: '12/19', icon: BellRing,
+        ko: { title: '오픈 테이블을 열면 초대장이 가요', desc: '「오픈방 참가」로 새 테이블을 열면 지금 홈에 있는 사람과 AI전 중인 사람에게 화면 위쪽 초대 알림이 자동으로 가요. 대기실의 버튼으로 1분에 한 번 다시 보낼 수 있어요(테이블마다 5번까지). 초대는 알림의 「초대 받기」 스위치로 끄고 켤 수 있고, 홈의 「게임 신청」 바는 없어졌어요.' },
+        en: { title: 'Opening a table sends invites', desc: 'Opening a new table with Join open room now sends an invite, shown at the top of the screen, to people on the home page and people playing an AI game. The button in the waiting room sends again once a minute (5 per table). The Get invites switch on the invite turns them off and on, and the home\'s sign-up bar is gone.' },
+      },
+      {
         date: '12/01', icon: Trophy,
         ko: { title: '랭킹은 공개방 승점 하나로', desc: '랭킹 페이지·기록실·홈의 1위가 모두 공개방 승점 랭킹을 보여 줘요 (라이어 승 +3 · 플레이어 승 +1 · 라이어 패 −1). 보상이 나가는 판만 세고, 12/2부터는 같은 멤버끼리 하루 8판까지만 세요.' },
         en: { title: 'One ranking: open room points', desc: 'The ranking page, Records and the home card\'s #1 now all show the open room points ranking (liar win +3 · player win +1 · liar loss −1). Only games that pay rewards count, and from 12/2 the same lineup counts 8 games a day at most.' },
@@ -1518,6 +1523,11 @@ const ROOM_CHAT_NOTE: GameUpdate = {
 
 const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
+  {
+    date: '12/19', icon: BellRing,
+    ko: { title: '오픈 대전 초대: 「초대 받기」 켜기·끄기', desc: '초대 알림 아래 스위치로 초대 받기를 끌 수 있어요. 「오늘만」이 아니라 다시 켤 때까지 꺼져 있고, 홈의 오픈 대전 바 아래에서 다시 켤 수 있어요.' },
+    en: { title: 'Open match invites: a Get invites switch', desc: 'The switch under an invite turns invites off, not just for today but until you turn them back on, which you can do under the open match bar on home.' },
+  },
   {
     date: '11/28', icon: BellRing,
     ko: { title: '오픈 대전: AI전 중인 사람에게 초대 보내기', desc: '오픈 대전 방장은 대기실에서 지금 그 게임 AI전을 하고 있는 사람들에게 초대를 보낼 수 있어요(1분에 한 번, 방마다 5번까지). 초대받은 사람 화면 위쪽에 작은 알림이 뜨고 「참가」로 바로 들어와요. 1분이 지나거나 방이 차면 사라지고, 「오늘은 초대 받지 않기」로 끌 수 있어요.' },

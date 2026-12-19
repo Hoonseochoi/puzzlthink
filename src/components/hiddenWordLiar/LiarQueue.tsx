@@ -9,7 +9,7 @@ import { getSupabase } from '@/lib/supabase';
 import { type QueueState, queueAnswer, queueGo, queueJoin, queueLeave, queuePing, queueState } from '@/lib/hiddenWordLiar';
 import { LiarStone } from './LiarArt';
 
-// The 라이어 게임 matchmaking queue, shared by the 신청 button (useLiarQueue) and the popup that follows the player
+// The 라이어 게임 matchmaking queue, shared by the 오픈방 참가 / 다른 게임 하면서 기다리기 buttons (useLiarQueue) and the popup that follows the player
 // across the whole site (LiarQueueListener, in the locale layout). The database pushes offer / go / retry / drop to
 // the player's own ticket topic `hwlq-<ticket>`; a ping every 10 s keeps the place and catches anything the push missed.
 // 'seat' is a table with free seats: someone just pressed 참가 (kind 'join': "○○님이 참가했어요! 같이 시작할까요?"),
