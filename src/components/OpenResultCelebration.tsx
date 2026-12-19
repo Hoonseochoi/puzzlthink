@@ -9,6 +9,7 @@ import { rankImagePath, rankPath, rankSlug } from '@/lib/rankings';
 import { Fireworks, GAME_LABEL } from './HallCelebration';
 import ShareButtons from './ShareButtons';
 import { CelebrationSupport } from './SupportLink';
+import ResultAd from '@/components/ResultAd';
 
 const SHOW_AFTER_MS = 1400; // let the result screen land first
 const RANK_FROM = 1; // wins needed to appear in the open ranking
@@ -56,7 +57,7 @@ export default function OpenResultCelebration() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto overscroll-contain bg-black/70 p-4 backdrop-blur-sm [&>div]:my-auto [&>div]:shrink-0" role="dialog" aria-modal="true">
       {party && <Fireworks />}
       <div className={`hall-pop relative w-full max-w-sm overflow-hidden rounded-[26px] border p-6 text-center text-white ${gold ? 'border-[#ffd36e]/60 bg-gradient-to-b from-[#3a2c0c] to-[#141109] shadow-[0_0_140px_rgba(255,211,110,.45)]' : 'border-white/10 bg-gradient-to-b from-[#1c1d24] to-[#0d0d11] shadow-[0_0_100px_rgba(0,0,0,.6)]'}`}>
         <button onClick={close} aria-label={t('close')} className="absolute right-4 top-4 text-white/40 hover:text-white"><X size={18} /></button>
@@ -99,6 +100,8 @@ export default function OpenResultCelebration() {
           {open && <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className={`rounded-[12px] py-3 text-sm font-black ${gold ? 'bg-[#ffd36e] text-[#2a2118] hover:bg-[#ffe09a]' : 'bg-white text-[#17201e] hover:bg-white/90'}`}>{t('viewRanking')}</button>}
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('close')}</button>
         </div>
+        {/* after every button of the card, opening with its empty band */}
+        <ResultAd className="mt-2" />
       </div>
     </div>
   );

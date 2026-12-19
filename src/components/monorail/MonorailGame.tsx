@@ -18,6 +18,7 @@ import { answerChallenge, chooseMonorailAction, declareImpossible, giveUpChallen
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const AI_NAME = 'VICKY';
@@ -147,6 +148,8 @@ export default function MonorailGame() {
           </div>}
           <div className="mt-3 flex min-h-8 items-center justify-between gap-2 px-1 text-[11px] text-white/40"><span>{t('lastMove')}: {last}</span><button type="button" onClick={() => setShowRules(true)} className="flex items-center gap-1 font-bold text-[#f3c86c]"><BookOpen size={12} />{t('rules')}</button></div>
         </section>
+        {/* The result popup sits on the board and cannot scroll, so its ad goes under the board. */}
+        {over && !frame && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={!over && game.moveNo > 0 ? '' : undefined} className={PANEL}>

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { History, Sparkles, X } from 'lucide-react';
 import { GAME_UPDATES, updateLogKey } from '@/lib/gameUpdates';
+import ResultAd from './ResultAd';
 
 const COPY = {
   ko: { tag: '업데이트', title: (name: string) => `${name} 업데이트`, latest: (d: string) => `최근 업데이트 ${d}`, ok: '확인', close: '닫기' },
@@ -62,6 +63,8 @@ export default function GameUpdates({ game }: { game: string }) {
           </ul>
           {log.note && <p className="mt-3 break-keep text-center text-[11px] font-bold text-black/45">{en ? log.note.en : log.note.ko}</p>}
           <button type="button" onClick={() => setOpen(false)} className="mt-4 flex w-full items-center justify-center rounded-full bg-[#17201e] py-3 text-sm font-black text-white">{t.ok}</button>
+          {/* after the OK button, opening with its empty band; the close button stays at the top */}
+          <ResultAd tone="light" className="mt-2" />
         </section>
       </div>,
       document.body,

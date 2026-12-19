@@ -7,6 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -394,6 +395,8 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
               </div>
             )}
           </section>
+          {/* the match is over: the result's medium banner takes the play-area ad's place */}
+          {phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
           {phase !== 'lobby' && phase !== 'finished' && problem && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">

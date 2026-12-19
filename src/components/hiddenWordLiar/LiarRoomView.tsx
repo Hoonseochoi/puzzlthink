@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { useLocale } from 'next-intl';
 import { ArrowLeft, BookOpen, Crown, Eye, HelpCircle, Lightbulb, Loader2, LogOut, MessageCircle, Music, Send, Timer, UserX, Volume2, VolumeX, X } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import { useAuth } from '@/components/AuthProvider';
 import { RimStone } from '@/components/match/PlayerPlate';
 import { checkNewIcons } from '@/components/IconUnlock';
@@ -1148,7 +1148,7 @@ function Actions({ view, t, en, code, refresh, left = null, name = '' }: { view:
         <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
         <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
         <CallIn code={code} t={t} seats={Math.max(0, view.cfg.max - view.members.filter((m) => !m.gone).length)} />
-        <AdSlot placement="result" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
+        <ResultAd placement="result" className="mt-4" />
       </div>
     );
   }

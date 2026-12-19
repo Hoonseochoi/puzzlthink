@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Blocks, RotateCcw, SkipForward, Timer, Trophy, Undo2 } from 'lucide-react';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -197,7 +197,7 @@ export default function EquationTowerGame() {
                 </li>
               ))}</ul>
               {!tower && <button type="button" onClick={() => start()} disabled={building} className={`${BTN_ACCENT} mt-5 w-full py-3 disabled:opacity-60`}><RotateCcw size={14} />{building ? c.building : c.again}</button>}
-              <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
+              <ResultAd placement="puzzle" className="mt-4" />
             </div>
           )}
 

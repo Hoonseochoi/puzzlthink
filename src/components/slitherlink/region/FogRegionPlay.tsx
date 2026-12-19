@@ -15,6 +15,7 @@ import { BTN, BTN_ACCENT, KICKER, seg } from '@/components/ui/gameUi';
 import FogBoard, { type FogTool, type Pencil as PencilMap } from '@/components/fogSlither/FogBoard';
 import { Lamp } from '@/components/fogSlither/FogParts';
 import { buzz, playClear, playCross, playFail, playLamp, playReveal, playWrong, unlockFogAudio } from '@/components/fogSlither/fogAudio';
+import ResultAd from '@/components/ResultAd';
 
 const SAFE_KEY = 'puzzlthink_fog_safe_tap';
 
@@ -259,6 +260,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
             : view.ended === 'giveup' ? <><p className="text-lg font-black">{t('gaveUpTitle')}</p><p className="mt-1 break-keep text-xs text-white/50">{t('gaveUpDesc')}</p></>
             : result()}
           <button type="button" onClick={onExit} className={`${BTN_ACCENT} mt-5 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
+          <ResultAd placement="puzzle" className="mt-4" />
         </div>
       )}
 

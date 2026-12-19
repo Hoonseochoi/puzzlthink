@@ -9,7 +9,7 @@ import { displayName, useAuth } from './AuthProvider';
 import AuthButton from './AuthButton';
 import { clearPendingGame } from '@/lib/stats';
 import { ResultSupportCard } from './SupportLink';
-import AdSlot from './AdSlot';
+import ResultAd from './ResultAd';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
 import { KakaoPlayButton } from './ui/KakaoShareButton';
@@ -120,7 +120,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
       {/* Below the buttons (it loads the member's status first), so it never shifts them under the player's finger. */}
       <AppTesterCard className="mt-5" />
       {/* Below the buttons so a late-loading ad never shifts them under the player's finger. */}
-      <AdSlot placement="result" tone="dark" compact className="mt-5 border-t border-white/10 pt-4" />
+      <ResultAd placement="result" className="mt-5" />
     </>
   );
 }

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, Check, Crown, Link2, RotateCcw, Share2 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import StoneAvatar from '@/components/StoneAvatar';
@@ -85,9 +85,6 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           {newBest && <p className="td-big mx-auto mt-3 w-fit rounded-full bg-[#ffd25e] px-3 py-1 text-xs font-black text-[#3a2600]" style={{ animationDelay: '.3s' }}>{c.newBest}</p>}
         </div>
 
-        {/* a banner right under the headline (first view, far from the buttons); the odds card follows it */}
-        <AdSlot placement="puzzle" tone="dark" thin size="w-full h-[100px] rounded-xl" className="mt-5" />
-
         {/* odds */}
         {n > 0 && (
           <div className="mt-5 overflow-hidden rounded-[22px] border border-[#ffd25e]/30 bg-black/45 shadow-[0_0_40px_rgba(255,200,80,.12)] backdrop-blur">
@@ -155,12 +152,11 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           </div>
         )}
 
-        {/* a thin banner in the first view, under the records (not right under the buttons) */}
-        <AdSlot placement="puzzle" tone="dark" thin className="mt-6" />
+        {/* the result's one medium banner: after the buttons and the records, opening with its empty band (ResultAd) */}
+        <ResultAd placement="puzzle" className="mt-2" />
 
-        <TdRankingBoard className="mt-6" highlight={final.run} />
-
-        <AdSlot placement="puzzle" tone="dark" compact className="mt-12 border-t border-white/10 pt-4" />
+        {/* the ranking's tabs are buttons: well clear of the ad above. Its old second unit at the very end went: one ad per screen. */}
+        <TdRankingBoard className="mt-16" highlight={final.run} />
       </div>
     </div>
   );

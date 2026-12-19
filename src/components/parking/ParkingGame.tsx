@@ -13,7 +13,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
@@ -738,7 +738,7 @@ function ResultPanel({ t, outcome, source, moves, min, ms, hints, signedIn, copi
         </div>
       )}
       {source.kind === 'lot' && !signedIn && <div className="mt-3 flex justify-center"><AuthButton full source="parking" /></div>}
-      <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-3" />
+      <ResultAd placement="puzzle" className="mt-4" />
     </div>
   );
 }

@@ -48,7 +48,7 @@ import type { Replay } from '@/lib/logicReplay';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 
@@ -690,7 +690,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </div>
                   )}
                   {phase === 'solved' && <ResultSupportCard won className="mt-4" />}
-                  {done && <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />}
+                  {done && <ResultAd placement="puzzle" className="mt-4" />}
                 </div>
               )}
             </>

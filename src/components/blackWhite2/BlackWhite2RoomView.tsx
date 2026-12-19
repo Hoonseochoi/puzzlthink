@@ -20,6 +20,7 @@ import { BW2_FLASH_MS, BW2_TURN_OPTIONS, type Bw2FirstChoice, seatToBid } from '
 import { BW2Card, BW2GaugePanel, type BW2LeadView, BW2Replay, BW2RoundLog, BW2Scoreboard, BW2Table, BidControl } from './BW2Parts';
 import { useChatStatus } from '@/hooks/useChatStatus';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 
 const ACCENT = '#ef3340';
 
@@ -132,6 +133,8 @@ export default function BlackWhite2RoomView({ code }: { code: string }) {
             {playing && mySeat !== null && <button onClick={() => { if (window.confirm(t('resignConfirm'))) dispatch({ t: 'resign' }); }} className={`py-2.5 ${BTN} text-white/45`}><Flag size={13} />{t('resign')}</button>}
           </aside>
         </main>
+        {/* the match is over: the result's medium banner takes the play-area ad's place */}
+        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
       </>)}
     </div>

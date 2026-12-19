@@ -6,6 +6,7 @@ import { BellRing, Check, Clock3, Copy, Crown, Hand, Loader2, Lock, RotateCcw, S
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -222,6 +223,8 @@ export default function NemoRoomView({ code }: { code: string }) {
               </div>
             )}
           </section>
+          {/* the match is over: the result's medium banner takes the play-area ad's place */}
+          {state?.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
           {problem && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">

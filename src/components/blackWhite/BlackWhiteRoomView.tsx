@@ -19,6 +19,7 @@ import { BW_FLASH_MS, BW_TURN_OPTIONS, seatToPlay } from '@/lib/blackWhiteRoom';
 import { BWTile, Hand, MemoPad, OpponentTrack, Replay, RoundLog, Scoreboard, Table } from './BWParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 const ACCENT = '#e9c46a';
@@ -233,6 +234,8 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
+        {/* the match is over: the result's medium banner takes the play-area ad's place */}
+        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
       </>)}
     </div>

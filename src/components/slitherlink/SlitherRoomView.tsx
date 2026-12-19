@@ -20,6 +20,7 @@ import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 
 const COLORS = ['#8f7cff', '#ff6b8a', '#4ac9ff', '#8ce06b'];
 const ROOM_HINTS = 1;
@@ -175,6 +176,8 @@ export default function SlitherRoomView({ code }: { code: string }) {
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}
       </section>
+      {/* the match is over: the result's medium banner takes the play-area ad's place */}
+      {state.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
       {state.phase !== 'lobby' && puzzle && <PlayAreaAd grid />}
 
       <aside className="flex flex-col gap-4">

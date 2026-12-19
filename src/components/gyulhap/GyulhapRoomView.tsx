@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Clock3, Copy, Crown, Flag, Info, Loader2, RotateCcw, Share2, Swords, Users, WifiOff } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -84,6 +85,8 @@ export default function GyulhapRoomView({ code }: { code: string }) {
         {state.phase === 'playing' && mySeat !== null && <button onClick={() => window.confirm(t('resignConfirm')) && dispatch({ t: 'resign' })} className={`${BTN} text-white/50`}><Flag size={13} />{t('resign')}</button>}
       </aside>
     </main>
+    {/* the match is over: the result's medium banner takes the play-area ad's place */}
+    {state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 sm:px-4 lg:px-6" />}
     {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
   </div>;
 }
