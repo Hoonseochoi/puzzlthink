@@ -91,7 +91,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <div className={className} data-play-hide="ads" data-focus-hide={focusHide}>
         {gap}
       <p className={labelClass}>{label}</p>
-        <div className={`flex ${height} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
+        <div className={`flex ${fixed ?? height} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
           AD · {placement}
         </div>
       </div>

@@ -14,6 +14,7 @@ import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
 import { kindOf } from '../missingStudy/ClueCard';
 import { Portrait } from '../missingStudy/Cast';
+import EvidenceAd from '../missingStudy/EvidenceAd';
 
 export function RelationMap3({ people, ties, outside = [] }: { people: CharId[]; ties: Tie3[]; outside?: { id: string; name: string }[] }) {
   const { CHAR } = useEpisode();
@@ -119,6 +120,8 @@ export function People3({ people, ties, outside, cards, fresh, sheets, devices, 
           {fresh.has(x.id) && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#ffe29a]" />}
         </button>; })}
           {!mine.length && <p className="py-4 text-[12.5px] font-bold text-white/40">아직 이 사람에 대한 증거가 없어요.</p>}</div>
+        {/* the evidence banner closes the person's file, below their last card (../missingStudy/EvidenceAd) */}
+        {mine.length > 0 && <EvidenceAd gap="end" />}
       </div>
     );
   }
