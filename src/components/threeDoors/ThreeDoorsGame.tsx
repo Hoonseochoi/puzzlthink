@@ -4,6 +4,10 @@
 // picked (src/lib/threeDoors.ts); this page only shows it. A pick runs: tremble (light leaks from the seams) → the door
 // opens its theme's way → the stone pops out → pass: the camera dives through the door into the next room / 헬: red
 // light, the room shakes and the other two doors open to show what they hid.
+//
+// 퍼즐의 탑 floor (useTowerPlay, challenge {kind:'passes', count}): runs follow one another until one passes `count` rooms
+// in a row or the floor's clock runs out. A 헬 ending starts the next run by itself (no result screen); the run that gets
+// through room `count` ends there ('left', with its rooms) and the floor is judged on the server from td_runs.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowLeft, FastForward, Volume2, VolumeX } from 'lucide-react';
@@ -15,6 +19,8 @@ import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
 import { checkNewIcons } from '../IconUnlock';
+import { TowerBackLink, TowerClock, TowerTitle } from '@/components/puzzleTower/TowerHeaderBits';
+import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import {
   type TdFinal, type TdMe, type TdRun, beaten, fmtOneIn, fmtPercent, oneIn, passedAt, tdLeave, tdMe, tdPick, tdStart, topPercent,
 } from '@/lib/threeDoors';
@@ -56,6 +62,13 @@ export default function ThreeDoorsGame() {
   const en = locale === 'en';
   const c = tdCopy(en);
   const reduced = useReducedMotion();
+  const tower = useTowerPlay();
+  const towerGoal = tower?.challenge?.kind === 'passes' ? tower.challenge.count : null;
+  const towerRef = useRef(tower);
+  useLayoutEffect(() => { towerRef.current = tower; }, [tower]);
+  // this floor's runs so far and the most rooms one of them passed (shown in the HUD; the server keeps its own count)
+  const [floorRuns, setFloorRuns] = useState(0);
+  const [floorBest, setFloorBest] = useState(0);
   const [phase, setPhase] = useState<Phase>('loading');
   const [run, setRun] = useState<TdRun | null>(null);
   const [rooms, setRooms] = useState(0);
@@ -93,6 +106,7 @@ export default function ThreeDoorsGame() {
     meRef.current = me.data ?? null;
     if (!res.data || res.error) { setPhase('error'); return; }
     setRun(res.data); runRef.current = res.data;
+    if (towerRef.current) setFloorRuns((n) => n + 1);
     setRoomKey((k) => k + 1);
     setPhase('play'); setStage('enter');
     window.setTimeout(() => { if (stageRef.current === 'enter') setStage('idle'); }, 520);
@@ -112,7 +126,7 @@ export default function ThreeDoorsGame() {
 
   const pick = useCallback(async (i: number) => {
     const r0 = runRef.current;
-    if (!r0 || r0.over || stageRef.current !== 'idle') return;
+    if (!r0 || r0.over || stageRef.current !== 'idle' || towerRef.current?.over) return;
     unlockTdAudio(); playPick(); buzz(12);
     stageRef.current = 'pick';
     setPicked(i); setStage('pick');
@@ -148,22 +162,48 @@ export default function ThreeDoorsGame() {
       else if (next.id !== th.id) { showToast(`${c.zone} · ${next.name[en ? 'en' : 'ko']}`, TIER_COLOR[next.tier], next.tier); playMilestone(); buzz([20, 30, 20, 30, 40]); }
       else if (ms.length) { showToast(c.milestone(ms[ms.length - 1][en ? 'en' : 'ko']), '#ffd25e', `1/${fmtOneIn(oneIn(r.rooms), en)}`); playMilestone(); }
       await sleep(T.enter * speed);
+      const tw = towerRef.current;
+      if (tw && towerGoal !== null) {
+        setFloorBest((b) => Math.max(b, r.rooms));
+        if (r.rooms >= towerGoal && !tw.over) {
+          // the floor's goal: end this run with its rooms and let the server judge the floor from its runs
+          r.over = true; runRef.current = r;
+          void tdLeave(r.run);
+          tw.report({ result: 'win', me: r.rooms, detail: { runs: floorRuns, rooms: r.rooms } });
+          return;
+        }
+      }
       setStage('idle');
     } else {
       playHell(); buzz([90, 50, 220]);
       setRun(r); runRef.current = r;
       setToast(null);
       setStage('hell');
-      announceGameFinished(r.rooms > 0 ? 'win' : 'loss', T.hell);
+      if (!towerRef.current) announceGameFinished(r.rooms > 0 ? 'win' : 'loss', T.hell);
       await sleep(T.hell * (reduced ? 0.7 : 1));
       const earned = r.badge === 'td-curse';
       if (earned) badgeRef.current = true;
       if (badgeRef.current) { badgeRef.current = false; checkNewIcons(900); } // the icon popup once the result is up
+      if (towerRef.current) {
+        // a tower floor: no result screen, the next run starts at room 1 while the clock allows
+        setFloorBest((b) => Math.max(b, r.rooms));
+        if (towerRef.current.over) return;
+        showToast(c.towerAgain(r.rooms), '#ff8a8a');
+        void begin();
+        return;
+      }
       const curse = typeof r.curse === 'number' && r.curseNeed ? { n: r.curse, need: r.curseNeed, have: !!r.curseHave || earned, earned } : null;
       setFinal({ run: r.run, rooms: r.rooms, ranked: r.ranked, recorded: r.recorded, picked: i, hell: r.hell, bestBefore: meRef.current?.best ?? null, curse });
       setPhase('result');
     }
-  }, [c, en, reduced, speed]);
+  }, [c, en, reduced, speed, towerGoal, floorRuns, begin]);
+
+  // the floor ended (judged, time up): the open run ends with the rooms it had, and no more picks
+  useEffect(() => {
+    if (!tower?.over) return;
+    const r = runRef.current;
+    if (r && !r.over) { r.over = true; void tdLeave(r.run); }
+  }, [tower?.over]);
 
   // keys 1 2 3 / ← ↓ → pick a door
   useEffect(() => {
@@ -182,21 +222,21 @@ export default function ThreeDoorsGame() {
   const header = (
     <header className="relative z-20 flex min-h-14 items-center justify-between gap-2 border-b border-white/10 bg-black/40 px-3 py-2 backdrop-blur md:px-6">
       <div className="flex min-w-[17px] shrink-[1000] items-center gap-2.5 overflow-hidden">
-        <GameBackLink href="/three-doors" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:text-white`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink>
+        <TowerBackLink><GameBackLink href="/three-doors" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:text-white`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink></TowerBackLink>
         <span className="h-5 w-px shrink-0 bg-white/15" />
         <div className="min-w-0 truncate">
-          <span className="text-[18px] font-black tracking-[-0.03em] text-white">{c.title}</span>
+          <TowerTitle /><span className="text-[18px] font-black tracking-[-0.03em] text-white">{c.title}</span>
           <span className="ml-2 hidden text-[9px] font-bold tracking-[0.18em] text-[#ffcf7a]/75 sm:inline">{c.subtitle}</span>
         </div>
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <GameUpdates game="three_doors" /><BugReport dark />
+        {tower ? <TowerClock /> : <><GameUpdates game="three_doors" /><BugReport dark /></>}
         <button type="button" aria-pressed={fast} aria-label={c.fast} title={c.fast}
           onClick={() => { const on = !fast; setFast(on); try { localStorage.setItem(FAST_KEY, on ? '1' : '0'); } catch { /* optional */ } }}
           className={`flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border px-2 text-[11px] font-black ${fast ? 'border-[#ffcf7a]/60 bg-[#ffcf7a]/15 text-[#ffcf7a]' : `${chip} ${muted}`}`}><FastForward size={14} /><span className="hidden sm:inline">{c.fast}</span></button>
         <button type="button" aria-label={c.sound} title={c.sound} onClick={() => { const on = !sound; setSound(on); setTdSound(on); if (on) { unlockTdAudio(); playPick(); } }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
-        <LanguageSwitcher compact dark />
+        {!tower && <LanguageSwitcher compact dark />}
       </div>
     </header>
   );
@@ -257,6 +297,13 @@ export default function ThreeDoorsGame() {
           <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2 py-0.5 text-[10px] font-black tracking-[0.06em] backdrop-blur-sm" style={{ color: TIER_COLOR[theme.tier] }}>
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: TIER_COLOR[theme.tier] }} />{theme.name[en ? 'en' : 'ko']} · {theme.tier}
           </p>
+          {towerGoal !== null && (
+            <div data-testid="td-tower-hud" className="mt-2 w-[150px] rounded-xl border border-[#f5c451]/35 bg-black/60 px-2.5 py-1.5 backdrop-blur-sm">
+              <p className="flex items-baseline justify-between text-[10px] font-black text-[#ffe9a8]"><span>{c.towerGoal(towerGoal)}</span><span className="font-mono">{Math.min(rooms, towerGoal)}/{towerGoal}</span></p>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[linear-gradient(90deg,#ffe9a8,#f5b83d)] transition-[width] duration-300" style={{ width: `${(Math.min(rooms, towerGoal) / towerGoal) * 100}%` }} /></div>
+              <p className="mt-1 text-[10px] font-bold text-white/65">{c.towerStat(floorRuns, floorBest)}</p>
+            </div>
+          )}
         </div>
         <div className="text-right">
           <p className="text-[10px] font-bold text-white/75">{c.oddsHere}</p>

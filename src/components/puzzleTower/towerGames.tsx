@@ -21,6 +21,7 @@ import ThreeStoryOmokGame from '@/components/threeStoryOmok/ThreeStoryOmokGame';
 import PointOmokGame from '@/components/pointOmok/PointOmokGame';
 import FogSlitherGame from '@/components/fogSlither/FogSlitherGame';
 import HiddenWordGame from '@/components/hiddenWord/HiddenWordGame';
+import ThreeDoorsGame from '@/components/threeDoors/ThreeDoorsGame';
 
 export const TOWER_GAME_ELEMENT: Record<string, () => ReactNode> = {
   'color-link-duel': () => <CldGame />,
@@ -40,4 +41,5 @@ export const TOWER_GAME_ELEMENT: Record<string, () => ReactNode> = {
   'fog-slither': () => <FogSlitherGame />,
   'hidden-word': () => <HiddenWordGame />,
   'hidden-word-plus': () => <HiddenWordGame level="plus" />,
+  'three-doors': () => <ThreeDoorsGame />,
 };

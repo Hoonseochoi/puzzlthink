@@ -18,11 +18,13 @@ const WHY: Record<'ko' | 'en', Record<string, string>> = {
     board: '판을 끝까지 풀지 못했어요.', slow: '제한 시간 안에 끝내지 못했어요.', miss: '틀린 수가 나왔어요. 이 층은 실수 없이!',
     lost: '이기지 못했어요.', hint: '힌트를 쓴 판은 인정되지 않아요.', margin: '점수 차가 모자랐어요.', score: '목표 점수에 못 미쳤어요.', place: '1등이 아니었어요.',
     record: '게임 결과 저장을 확인하지 못했어요.', flag: '이번 기록은 인정되지 않았어요.', left: '층을 나갔어요.', error: '판정 서버에 닿지 못했어요.',
+    passes: '시간 안에 목표한 방까지 연속으로 통과하지 못했어요.',
   },
   en: {
     board: 'The board was not finished.', slow: 'Not finished within the time limit.', miss: 'A wrong move. This floor needs a clean run!',
     lost: 'You did not win.', hint: 'A board played with hints does not count.', margin: 'The winning margin was too small.', score: 'You fell short of the target score.', place: 'You did not finish first.',
     record: 'The game result could not be confirmed.', flag: 'This run could not be accepted.', left: 'You left the floor.', error: 'Could not reach the judge.',
+    passes: 'No run got through enough rooms in a row in time.',
   },
 };
 
@@ -80,7 +82,8 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
   useEffect(() => { const id = window.setTimeout(() => setReveal(true), result.ok && (floor % 5 === 0) ? 2600 : 1400); return () => window.clearTimeout(id); }, [result.ok, floor]);
 
   if (!result.ok) {
-    const why = result.timeUp ? WHY[l].slow : WHY[l][result.why] ?? WHY[l].error;
+    // a 3개의 문 floor fails by the clock as a rule: say what fell short, not that time ran out
+    const why = result.why === 'passes' ? WHY[l].passes : result.timeUp ? WHY[l].slow : WHY[l][result.why] ?? WHY[l].error;
     return (
       <div data-testid="tower-fail" className="fixed inset-0 z-[80] flex items-center justify-center bg-[#04061a]/80 p-5 backdrop-blur-sm">
         <style>{CSS}</style>
@@ -88,6 +91,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
           <p className="text-[11px] font-black tracking-[0.3em] text-[#ff8f8f]">{en ? 'FLOOR FAILED' : '도전 실패'}</p>
           <p className="mt-1 font-black tabular-nums text-white/90" style={{ fontSize: 56, lineHeight: 1 }}>{floor}<span className="text-2xl">F</span></p>
           <p className="mt-3 break-keep text-sm font-bold text-white/75">{why}</p>
+          {typeof result.rooms === 'number' && <p data-testid="tower-rooms" className="mt-1 text-xs font-bold text-[#ffcf7a]">{en ? `Best run this try: ${result.rooms} room${result.rooms === 1 ? '' : 's'} in a row` : `이번 도전 최고: ${result.rooms}개 방 연속 통과`}</p>}
           <p className="mt-1 text-xs text-white/45">{en ? 'Your highest floor is kept. Every try is a new board.' : '최고 층은 그대로예요. 다시 하면 새 판이 나와요.'}</p>
           <button type="button" onClick={onRetry} data-testid="tower-retry" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3 text-sm font-black text-[#2a1903]"><RotateCcw size={16} />{en ? 'Try again' : '다시 도전'}</button>
           <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.07] py-3 text-sm font-bold text-white/75"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>

@@ -17,8 +17,10 @@ export type TowerAttempt = {
 
 /** How an attempt ended. */
 export type TowerResult =
-  | { ok: true; floor: number; best: number; rank: number | null; icon: string | null; border: number | null; passed: number; next: TowerFloorRow | null; ms?: number; misses?: number; me?: number; opp?: number }
-  | { ok: false; floor: number; why: 'board' | 'flag' | 'slow' | 'miss' | 'lost' | 'hint' | 'margin' | 'score' | 'place' | 'record' | 'left' | string; ms?: number; misses?: number; flagged?: boolean; best: number };
+  | { ok: true; floor: number; best: number; rank: number | null; icon: string | null; border: number | null; passed: number; next: TowerFloorRow | null; ms?: number; misses?: number; me?: number; opp?: number; rooms?: number }
+  | { ok: false; floor: number; why: 'board' | 'flag' | 'slow' | 'miss' | 'lost' | 'hint' | 'margin' | 'score' | 'place' | 'record' | 'left' | 'passes' | string; ms?: number; misses?: number; flagged?: boolean; best: number;
+      /** 3개의 문 floors: the attempt's best run, in rooms passed in a row (the server's count). */
+      rooms?: number };
 
 export type TowerMe = {
   best: number; reached_at: string | null; attempts: number; clears: number; border_off: boolean; rank: number | null; climbers: number;

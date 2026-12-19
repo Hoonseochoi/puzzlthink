@@ -13,8 +13,9 @@ export type PoolGame = (typeof POOL_GAMES)[number];
 /** Played on the server already (안개 슬리더 runs, 히든 워드 matches): the server reads the run it played. */
 export const SERVER_GAMES = ['fog_slither', 'hidden_word', 'hidden_word_plus'] as const;
 export type ServerGame = (typeof SERVER_GAMES)[number];
-/** Played against the AI in the browser: the result is the page's, checked for timing and against the saved game result. */
-export const CLIENT_GAMES = ['color_link_duel', 'wallgo2', 'hit_stay', 'gyulhap', 'heavy13', 'equation_signal', 'nemo_count', 'proposition_go', 'wallgo', 'janggi', 'choice_holdem', 'equation_tower', 'three_story_omok', 'point_omok'] as const;
+/** Played in the browser (mostly against the AI): the result is the page's, checked for timing and against the saved game
+ *  result. 3개의 문 is judged from its server-played runs (td_runs) instead (see 'passes' below). */
+export const CLIENT_GAMES = ['color_link_duel', 'wallgo2', 'hit_stay', 'gyulhap', 'heavy13', 'equation_signal', 'nemo_count', 'proposition_go', 'wallgo', 'janggi', 'choice_holdem', 'equation_tower', 'three_story_omok', 'point_omok', 'three_doors'] as const;
 export type ClientGame = (typeof CLIENT_GAMES)[number];
 export type TowerGame = PoolGame | ServerGame | ClientGame;
 
@@ -32,15 +33,18 @@ export const isClientGame = (g: string): g is ClientGame => (CLIENT_GAMES as rea
  * - score:  reach at least `points` in a solo score game's timed run (결합, 등식 신호, 네모 세기, 등식의 탑). Targets
  *           come from the games' own challenge records (12/19): the middle band (어려움) asks about the median run,
  *           the band below about the 30th percentile, the band above about the 70th.
+ * - passes: 3개의 문: one run that passes `count` rooms in a row (the game's own score: "N번째 방까지 통과"), as many runs
+ *           as the clock allows. The server reads its own runs (td_runs) started inside the attempt; the page's word is
+ *           not enough. A run reaches room 10 one time in 58 ((2/3)^10).
  */
-export type TowerChallenge = { kind: 'time' } | { kind: 'nomiss' } | { kind: 'margin'; points: number } | { kind: 'first' } | { kind: 'second' } | { kind: 'score'; points: number };
+export type TowerChallenge = { kind: 'time' } | { kind: 'nomiss' } | { kind: 'margin'; points: number } | { kind: 'first' } | { kind: 'second' } | { kind: 'score'; points: number } | { kind: 'passes'; count: number };
 
 export type TowerFloor = {
   floor: number;
   game: TowerGame;
   /** Logic: cells per side (육각 슬리더링크: cells per side of the hexagon). AI games: none. */
   size?: number;
-  /** AI level, or the 히든 워드 / 연습 level a game plays at. */
+  /** AI level, or the 히든 워드 / 연습 level a game plays at (none for 3개의 문). */
   level?: string;
   /** Time for the whole floor, from the moment the server hands it out. */
   limitSec: number;
@@ -54,13 +58,14 @@ export type TowerBand = 'base' | 'normal' | 'hard' | 'expert' | 'hell';
 export const bandOf = (floor: number): TowerBand => (floor <= 10 ? 'base' : floor <= 30 ? 'normal' : floor <= 55 ? 'hard' : floor <= 79 ? 'expert' : 'hell');
 
 const m = (min: number, sec = 0) => min * 60 + sec;
-type Row = [game: TowerGame, sizeOrLevel: number | string, limitSec: number, challenge?: TowerChallenge];
+type Row = [game: TowerGame, sizeOrLevel: number | string | null, limitSec: number, challenge?: TowerChallenge];
 const T: TowerChallenge = { kind: 'time' };
 const NOMISS: TowerChallenge = { kind: 'nomiss' };
 const FIRST: TowerChallenge = { kind: 'first' };
 const SECOND: TowerChallenge = { kind: 'second' };
 const by = (points: number): TowerChallenge => ({ kind: 'margin', points });
 const goal = (points: number): TowerChallenge => ({ kind: 'score', points });
+const passes = (count: number): TowerChallenge => ({ kind: 'passes', count });
 
 const ROWS: Row[] = [
   // ── 1–10 기초: small boards, gentle AIs, a taste of each kind ──────────────────────────────────────────────────
@@ -156,7 +161,7 @@ const ROWS: Row[] = [
   ['fog_slither', 10, m(15), NOMISS],         // 85
   ['heavy13', 'hard', m(12), FIRST],          // 86
   ['slitherlink', 14, m(16), T],              // 87
-  ['janggi', 'hell', m(30)],                  // 88
+  ['three_doors', null, m(10), passes(10)],   // 88 (12/19: was 십이장기 매우 어려움 AI, 60 min; owner asked for a 3개의 문 floor in 80–90)
   ['starbattle', 10, m(12), NOMISS],          // 89
   ['fog_slither', 11, m(20)],                 // 90 boss
   ['wallgo', 'hell', m(20)],                  // 91
@@ -188,7 +193,7 @@ export const FLOORS: readonly TowerFloor[] = ROWS.map(([game, sl, rawSec, challe
   const sized = isPoolGame(game) || game === 'fog_slither';
   return {
     floor, game, limitSec,
-    ...(sized ? { size: sl as number } : { level: sl as string }),
+    ...(sized ? { size: sl as number } : sl !== null ? { level: sl as string } : {}),
     ...(challenge ? { challenge } : {}),
     ...(floor % 10 === 0 ? { boss: true } : {}),
   };
@@ -212,6 +217,7 @@ export const GAME_ROUTE: Record<TowerGame, string> = {
   color_link_duel: '/color-link-duel', wallgo2: '/wallgo-2', hit_stay: '/hit-stay', gyulhap: '/gyulhap', heavy13: '/heavy13',
   equation_signal: '/equation-signal', nemo_count: '/nemo-count', proposition_go: '/proposition-go', wallgo: '/wallgo', janggi: '/janggi',
   choice_holdem: '/choice-holdem', equation_tower: '/equation-tower', three_story_omok: '/three-story-omok', point_omok: '/point-omok',
+  three_doors: '/three-doors',
 };
 /** The floor pages' slugs (/puzzle-tower/play/<slug>): the games' own routes. */
 export const towerSlug = (game: TowerGame) => GAME_ROUTE[game].slice(1);
@@ -224,6 +230,7 @@ export const NAME_KEY: Record<TowerGame, string> = {
   color_link_duel: 'colorLinkDuel', wallgo2: 'wallgo2', hit_stay: 'hitStay', gyulhap: 'gyulhap', heavy13: 'heavy13',
   equation_signal: 'equationSignal', nemo_count: 'nemoCount', proposition_go: 'propositionGo', wallgo: 'wallgo', janggi: 'janggi',
   choice_holdem: 'choiceHoldem', equation_tower: 'equationTower', three_story_omok: 'threeStoryOmok', point_omok: 'pointOmok',
+  three_doors: 'threeDoors',
 };
 /** Accent colour per game (the catalogue's). */
 export const GAME_COLOR: Record<TowerGame, string> = {
@@ -232,6 +239,7 @@ export const GAME_COLOR: Record<TowerGame, string> = {
   fog_slither: '#ffb547', hidden_word: '#a8ef70', hidden_word_plus: '#b79cff', color_link_duel: '#7c6cff', wallgo2: '#e0283a',
   hit_stay: '#6f7dff', gyulhap: '#ffcf3f', heavy13: '#c9a061', equation_signal: '#b6e33a', nemo_count: '#7d86a8', proposition_go: '#9b7bff',
   wallgo: '#ff6b4a', janggi: '#e8a33c', choice_holdem: '#4fe3c1', equation_tower: '#f08c5a', three_story_omok: '#f5b83d', point_omok: '#ff5d8f',
+  three_doors: '#ffcf7a',
 };
 
 /** Games left out of the tower and why (also in the design doc). */

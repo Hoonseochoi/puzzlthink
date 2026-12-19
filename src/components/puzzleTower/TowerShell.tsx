@@ -225,6 +225,14 @@ export default function TowerShell({ slug, children }: { slug: string; children?
                     </span>
                   </div>
                 )}
+                {/* a 3개의 문 floor: the goal above the game (the game shows the runs and the best so far in its HUD) */}
+                {live.challenge?.kind === 'passes' && (
+                  <div data-testid="tower-passes-goal" className="relative flex justify-center px-4 pt-2">
+                    <span className="flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-[12px] font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/45">
+                      <Target size={13} />{live.floor}F · {en ? `Goal: ${live.challenge.count} rooms in a row` : `목표 ${live.challenge.count}회 연속 통과`}
+                    </span>
+                  </div>
+                )}
                 {children}
               </>
             )}
