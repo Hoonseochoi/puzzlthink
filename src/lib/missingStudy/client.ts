@@ -73,6 +73,9 @@ export type MsState = {
   /** EP.2: per held card, the topics of the combinations it can still take part in (the 조합 tab), for an episode that
    *  shows them (20271219500000_puzzle_crime_combine_topics.sql). EP.1 never gets them. */
   card_topics?: Record<string, string[]>;
+  /** EP.3: pairs listed once both cards are held (or made), and how many are still hidden (20271230200000_puzzle_crime_pair_slots.sql). */
+  pair_slots?: { id: string; made: boolean; cards: [string, string] }[];
+  pair_more?: number;
   /** 진술 sheets as far as this run has got (lines said, broken ones with their reaction and card). */
   statements?: StatementView[];
   /** The culprit's moves that have started, and whether this run caught them. */

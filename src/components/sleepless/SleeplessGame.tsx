@@ -35,7 +35,7 @@ import { dropLayer, forgetLayer, pushLayer } from '@/lib/backStack';
 import { SceneView, type SpotState } from './Scene3';
 import { TabBar3, type Tab3 } from './Tabs3';
 import { type Grade3, People3 } from './People3';
-import { Box3, type Fact3 } from './Box3';
+import { Box3, type Fact3, type Slot3 } from './Box3';
 import { Warrant3 } from './Warrant3';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
@@ -106,8 +106,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the tab a lock was opened in: it stays there while the player looks at another tab
   const [sheetTab, setSheetTab] = useState<Tab3>('scene');
   const [who, setWho] = useState<CharId | null>(null);
-  // the evidence box's tray (two cards to put together), the warrant screen, a pair just made
-  const [tray, setTray] = useState<string[]>([]);
+  // the warrant screen, a pair just made
   const [warrantOpen, setWarrantOpen] = useState(false);
   const [pairBusy, setPairBusy] = useState(false);
   const [viewer, setViewer] = useState<Clue | null>(null);
@@ -366,9 +365,11 @@ function Desk({ onExit }: { onExit: () => void }) {
     const rest = open.filter((l) => l.kind !== 'look' && l.optional).map((l) => l.id as HintTarget);
     return [...new Set([...need, ...(sheets.length ? ['testimony' as HintTarget] : []), ...rest, ...(reportFields ? ['report' as HintTarget] : [])])];
   };
-  // 모아에게 묻기 (in the evidence box): the next pair to make, else whatever the hint list starts with
+  // 모아에게 묻기 (in the evidence box): the next pair not showing yet (a ready one is a slot on top already), else
+  // whatever the hint list starts with
   const pairTargets = (): HintTarget[] => {
-    const pairs = open.filter((l) => l.kind === 'pair');
+    const ready = new Set((st?.pair_slots ?? []).map((x) => x.id));
+    const pairs = open.filter((l) => l.kind === 'pair' && !ready.has(l.id));
     const ids = [...pairs.filter((l) => !l.optional), ...pairs.filter((l) => l.optional)].map((l) => l.id as HintTarget);
     return ids.length ? [...ids, ...hintTargets().filter((t) => !ids.includes(t))] : hintTargets();
   };
@@ -380,7 +381,6 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (r.fb === 'idle') { setToast(r.error ?? '다시 시도해 주세요'); return; }
     if (r.fb === 'miss') { play('wrong'); buzz([30]); setToast('연결되지 않아요'); return; }
     play('unlock'); buzz([10, 30, 10]);
-    setTray([]);
     if (r.again) { setToast('이미 이어 본 두 장이에요'); return; }
     setPairShow(r.lock ?? null);
   };
@@ -402,7 +402,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   const seenAct = (n: number) => setFound((p) => ((p.acts ?? []).includes(n) ? p : { ...p, acts: [...(p.acts ?? []), n] }));
   const actCard = act > 1 && !(found.acts ?? []).includes(act) && quiet && !autoIds && !notes.length;
   const sheetHere = !!sheet && sheetTab === tab;
-  const tabDepth = sheetHere ? 1 : tab === 'scene' ? (place ? 1 : 0) : tab === 'phone' ? (device ? 1 : 0) : tab === 'people' ? (who ? 1 : 0) : tab === 'box' ? (tray.length ? 1 : 0) : 0;
+  const tabDepth = sheetHere ? 1 : tab === 'scene' ? (place ? 1 : 0) : tab === 'phone' ? (device ? 1 : 0) : tab === 'people' ? (who ? 1 : 0) : 0;
   const anyOpen = !!(actCard || hintFor || viewer || talkTo || warrantOpen || pairShow || tabDepth);
   const backOne = () => {
     if (actCard) seenAct(act);
@@ -417,7 +417,6 @@ function Desk({ onExit }: { onExit: () => void }) {
     else if (tab === 'scene' && place?.room && ep3.places.find((p) => p.id === place.id)?.map) setPlace({ ...place, room: null });
     else if (tab === 'scene' && place) setPlace(null);
     else if (tab === 'people' && who) setWho(null);
-    else if (tab === 'box' && tray.length) setTray([]);
   };
   const backRef = useRef(backOne);
   useEffect(() => { backRef.current = backOne; });
@@ -452,6 +451,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     return more.length ? [...more, ...cards] : cards;
   })();
   const pairsMade = LOCKS3.filter((l) => l.kind === 'pair' && solved.has(l.id)).length;
+  // pairs ready to put together (the server lists them once both cards are held): slots on top of the box
+  const slots: Slot3[] = (st?.pair_slots ?? []).filter((x) => !x.made && !solved.has(x.id))
+    .map((x) => ({ id: x.id, cards: x.cards, title: ep3.steps[x.id]?.title ?? '같이 볼 두 장', ask: ep3.steps[x.id]?.todo }));
   const side = (c: Clue) => !!c.side;
   // 「지금 할 일」: the first step the story waits on, said in one line, a tap away
   const nextUp = ((): { text: string; go: () => void } | null => {
@@ -477,7 +479,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   if (!save.letter) return <Shell onExit={onExit}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
   if (st.finished && result) {
     if (ending === 'play') return <div className="ms-root fixed inset-0 z-[95] bg-black text-white"><style>{MS_CSS}</style><EndingPlayer result={result} onDone={() => setEnding('result')} /></div>;
-    return <Shell onExit={onExit}><Result result={result} onReplay={() => setEnding('play')} onRestart={async () => { if (await run.restart()) { setEnding(null); setTray([]); } }} /></Shell>;
+    return <Shell onExit={onExit}><Result result={result} onReplay={() => setEnding('play')} onRestart={async () => { if (await run.restart()) setEnding(null); }} /></Shell>;
   }
 
   const spec = sheet ? named(lockOf(sheet)!) : null;
@@ -537,7 +539,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   const badges = {
     scene: sceneHot,
     phone: handed.filter((d) => !found.devices.includes(d.id) || unseenIn(d) > 0).length,
-    box: fresh.size,
+    box: fresh.size + slots.length,
   };
 
   // a lock, met in the tab it was opened in
@@ -619,7 +621,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
 
   const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} facts={facts} cardOf={(id) => registry.get(id)}
-    made={pairsMade} total={PAIRS_ALL} busy={pairBusy} onOpenCard={openCard} onPair={(a, b) => void makePair(a, b)} tray={tray} setTray={setTray}
+    made={pairsMade} total={PAIRS_ALL} busy={pairBusy} onOpenCard={openCard} onPair={(a, b) => void makePair(a, b)} slots={slots} more={st.pair_more ?? 0}
     onHint={() => { const t = pairTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }}
     warrant={reportFields ? () => { play('open'); setWarrantOpen(true); } : null} /></div>;
 
@@ -636,7 +638,6 @@ function Desk({ onExit }: { onExit: () => void }) {
       if (t === 'phone') setDevice(null);
       else if (t === 'scene') setPlace(null);
       else if (t === 'people') setWho(null);
-      else if (t === 'box') setTray([]);
     }} badges={badges} />}>
       <div data-tab-panel={tab} className={`absolute inset-0 ${tab === 'scene' ? '' : 'bg-[#070d18]/85 backdrop-blur-[2px]'}`}>
         {tab === 'scene' ? sceneTab : tab === 'phone' ? phoneTab : tab === 'box' ? boxTab : peopleTab}
