@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
@@ -33,7 +34,10 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
   const games = article.games.map((id) => GAMES.find((g) => g.id === id)).filter((g) => g !== undefined);
   const related = article.related.map(articleBySlug).filter((a) => a !== null);
   const toc = [...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'refs', title: ui.refs }];
-  const adAfter = c.sections.length > 3 ? 1 : -1;
+  // A thin banner under the 목차, then one unit every 2 sections (SectionAd): the in-article unit at the first spot on
+  // pages of 4+ sections, thin banners at the others.
+  const spots = sectionAdSpots(c.sections.length);
+  const adAfter = c.sections.length > 3 ? spots[0] : -1;
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: GT_ACCENT }}>
@@ -67,10 +71,12 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
           </ol>
         </nav>
 
+        <SectionAd />
+
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <GTSectionView section={section} />
-            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === adAfter ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
           </Fragment>
         ))}
 

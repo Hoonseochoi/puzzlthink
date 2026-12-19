@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { NotebookPen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
@@ -32,7 +33,10 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
   const path = devlogPath(article.slug);
   const category = DEVLOG_CATEGORIES.find((x) => x.id === article.category)!;
   const next = relatedDevlog(article);
-  const adAfter = c.sections.length > 3 ? 1 : -1;
+  // A thin banner under the 목차, then one unit every 2 sections (SectionAd): the in-article unit at the first spot on
+  // pages of 4+ sections, thin banners at the others.
+  const spots = sectionAdSpots(c.sections.length);
+  const adAfter = c.sections.length > 3 ? spots[0] : -1;
 
   return (
     <PlayAppGate game={main?.id} locale={locale}>
@@ -73,10 +77,12 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
           </ol>
         </nav>
 
+        <SectionAd />
+
         {c.sections.map((section, i) => (
           <div key={section.id}>
             <Section section={section} />
-            {i === adAfter && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === adAfter ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
           </div>
         ))}
 

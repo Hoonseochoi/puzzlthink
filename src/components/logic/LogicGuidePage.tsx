@@ -2,6 +2,7 @@ import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL, thumbImages } from '@/lib/seo';
@@ -221,6 +222,9 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
   const square = game !== 'nonogram';
   const principleFigs: Partial<Record<LogicGameId, [string, string]>> = { masyu: ['ruleBlack', 'ruleWhite'], starbattle: ['ruleLines', 'ruleTouch'], nurikabe: ['nuriIsland', 'nuriBlock'], hitori: ['hitoriRepeat', 'hitoriTouch'], kenken: ['kenLatin', 'kenCage'], hexslither: ['hexCount', 'hexFork'], lightup: ['lightRule', 'lightClash'] };
   const accent = spec.accent;
+  // A thin banner under the 목차, then one unit every 2 sections counting 규칙 as the first (SectionAd): the in-article
+  // unit after the first technique section, thin banners after every 2nd one from there.
+  const adAfter = sectionAdSpots(c.sections.length + 1).map((i) => i - 1);
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
@@ -244,6 +248,8 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
             {toc.map((item, i) => <li key={item.id}><a href={`#${item.id}`} className="text-white/70 hover:text-(--accent)"><span className="mr-2 font-mono text-(--accent)">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>)}
           </ol>
         </nav>
+
+        <SectionAd />
 
         <section id="rules" className="mt-14 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{c.rulesTitle}</h2>
@@ -280,7 +286,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
                 ))}
               </div>
             </section>
-            {si === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-12" />}
+            {si === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-12" /> : adAfter.includes(si) && <SectionAd />}
           </div>
         ))}
 

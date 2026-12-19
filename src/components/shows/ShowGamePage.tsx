@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { BookOpen, ExternalLink, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
@@ -112,6 +113,9 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
             ))}
           </ol>
         </nav>
+
+        {/* A thin banner under the 목차 (SectionAd); the in-article units below already come every 2 sections. */}
+        <SectionAd />
 
         {sections.map((section) => (
           <Fragment key={section.id}>

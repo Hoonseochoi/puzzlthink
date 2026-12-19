@@ -5,6 +5,7 @@ import { BookOpen, ExternalLink, Play } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
@@ -37,6 +38,9 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
   const path = upcomingPath(show);
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const columns = show.columns.map((slug) => articleBySlug(slug)).filter((a) => a !== null);
+  // A thin banner under the 목차, the in-article unit after the first section, then a thin banner after every 2nd
+  // section from there (SectionAd); never after the last one (the picks list, with 플레이 buttons, follows).
+  const adAfter = sectionAdSpots(s.sections.length + 1).map((i) => i - 1);
   const toc = [
     { id: 'facts', title: u.facts },
     ...s.sections.map((x) => ({ id: x.id, title: x.title })),
@@ -82,6 +86,8 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
           </ol>
         </nav>
 
+        <SectionAd />
+
         <section id="facts" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{u.facts}</h2>
           {/* A definition list rather than a table: three columns do not fit 375px, and rows read as label → value. */}
@@ -101,7 +107,7 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
         {s.sections.map((x, i) => (
           <div key={x.id}>
             <Section section={x} />
-            {i === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : adAfter.includes(i) && <SectionAd />}
           </div>
         ))}
 

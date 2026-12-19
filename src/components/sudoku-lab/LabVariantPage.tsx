@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
@@ -65,6 +66,9 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
   const path = variantPath(variant.slug);
   const family = FAMILIES.find((f) => f.id === variant.family)!;
   const related = variant.related.map((s) => variantBySlug(s)).filter((v) => v !== null);
+  // A thin banner under the 목차, the in-article unit after the first section, then a thin banner after every 2nd
+  // section from there (SectionAd); never after the last one (참고 자료 links follow).
+  const adAfter = sectionAdSpots(c.sections.length + 1).map((i) => i - 1);
   const toc = [{ id: 'rules', title: ui.rules }, { id: 'example', title: ui.example }, ...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'refs', title: ui.refs }];
 
   return (
@@ -102,6 +106,8 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
           </ol>
         </nav>
 
+        <SectionAd />
+
         <section id="rules" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{ui.rules}</h2>
           <ol className="mt-6 space-y-2.5">
@@ -127,7 +133,7 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
         {c.sections.map((section, i) => (
           <Fragment key={section.id}>
             <GTSectionView section={section} />
-            {i === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}
+            {i === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : adAfter.includes(i) && <SectionAd />}
           </Fragment>
         ))}
 
