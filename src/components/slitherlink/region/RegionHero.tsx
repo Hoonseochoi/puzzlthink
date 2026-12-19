@@ -6,6 +6,7 @@ import { ChevronRight, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, SIZE, THRONE, fetchGlance, teamName, teamOf } from '@/lib/regionWar';
 import { SkinPattern, useHeroSkin } from '../../BannerSkin';
+import { PtRegionMark } from '../../SlitherRegionIcons';
 
 /** The board in miniature: each cell its region's neon colour, empty cells the dark board, the throne gold-framed. */
 function MiniBoard({ owners, className }: { owners: Glance['owners']; className: string }) {
@@ -32,9 +33,9 @@ function left(ms: number, en: boolean) {
 }
 
 /**
- * The home page's 「오늘의 추천」 card for 슬리더링크 지역대항전 (app and web), one tap target to the war's page: the time left
- * in the season, the live board in miniature (rw_glance), the leading region and a 「참전하기」 button. Owner 12/17: half
- * its old height, so 「새로 나온 게임」 (NewGamesBanner) fits under it.
+ * The home page's 「오늘의 추천」 card for 「퍼즐띵크 지역대전」 (app and web), one tap target to the war's page: the time
+ * left in the season, the live board in miniature (rw_glance), the leading region (cells plus line bonus) and a 「참전하기」
+ * button. Owner 12/17: half its old height, so 「새로 나온 게임」 (NewGamesBanner) fits under it.
  */
 export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: boolean; todayLabel: string; onOpen?: () => void }) {
   const locale = useLocale();
@@ -50,7 +51,7 @@ export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: 
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const taken = glance?.owners?.filter(Boolean).length ?? 0;
   return (
-    <Link href="/slitherlink/region" onClick={onOpen} data-testid="region-hero"
+    <Link href="/region-war" onClick={onOpen} data-testid="region-hero"
       className={`group relative block overflow-hidden rounded-[22px] text-white active:scale-[.985] ${web ? 'p-3.5 transition hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(0,0,0,.22)] lg:rounded-[26px] lg:px-6 lg:py-5' : 'p-3'}`}
       style={{ background: skin.bg }}>
       <SkinPattern look={skin.look} />
@@ -65,10 +66,11 @@ export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: 
         <MiniBoard owners={glance?.owners ?? null} className={web ? 'h-[60px] w-[60px] lg:h-[92px] lg:w-[92px]' : 'h-[60px] w-[60px]'} />
         <span className="min-w-0 flex-1">
           <b className={`flex items-center break-keep font-black leading-[1.08] tracking-[-0.04em] drop-shadow-sm ${web ? 'text-[17px] lg:text-[28px]' : 'text-[17px]'}`}>
-            <span className="min-w-0">{en ? 'Slitherlink Region Clash' : <>슬리더링크<br className={web ? 'lg:hidden' : ''} /> 지역대항전</>}</span>
+            <PtRegionMark size={web ? 26 : 22} id="ptm-hero" />
+            <span className="ml-1 min-w-0">{en ? 'PUZZLTHINK Region War' : <>퍼즐띵크<br className={web ? 'lg:hidden' : ''} /> 지역대전</>}</span>
             <ChevronRight size={16} className="shrink-0 opacity-70 transition group-hover:translate-x-0.5" />
           </b>
-          {web && <span className="mt-1 hidden truncate text-[13px] font-bold text-white/80 lg:block">{en ? 'One board per cell: solve it faster than its record and paint it your region\'s colour.' : '칸마다 맵 하나, 기록보다 빨리 풀면 우리 지역 색으로 채워져요.'}</span>}
+          {web && <span className="mt-1 hidden truncate text-[13px] font-bold text-white/80 lg:block">{en ? 'Fog Slither, Slitherlink and 3 Doors on one map: beat a cell\'s record to paint it, five in a row for a bonus.' : '안개 슬리더·슬리더링크·3개의 문이 섞인 지도, 기록을 넘으면 우리 색, 5칸 한 줄이면 보너스!'}</span>}
           <span className={`mt-1 flex min-w-0 items-center gap-1.5 text-[11px] font-black ${web ? 'lg:mt-1.5 lg:text-[12.5px]' : ''}`}>
             {leader ? <><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color, boxShadow: `0 0 8px ${leader.color}` }} />
               <span className="truncate">{en ? `1st: ${teamName(leader.id, locale)} · ${glance?.leader?.score} pts` : `1위 ${teamName(leader.id, locale)} · ${glance?.leader?.score}점`}</span></>

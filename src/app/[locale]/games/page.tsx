@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from '
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import PtRegionBanner from '@/components/slitherlink/region/PtRegionBanner';
 import { GAMES } from '@/lib/gameCatalog';
 
 const BASE_URL = 'https://www.puzzlthink.com';
@@ -50,6 +51,9 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
           <p className="mt-4 break-keep text-sm leading-7 text-black/55 sm:text-base">{t('intro')}</p>
           <Link href="/game-list" className="mt-3 inline-flex items-center gap-1 text-sm font-extrabold text-black/60 underline-offset-2 hover:text-black hover:underline">{t('listLink')}<ArrowRight size={14} /></Link>
         </header>
+
+        {/* this week's event: 퍼즐띵크 지역대전 */}
+        <PtRegionBanner locale={locale} className="mx-auto mt-8 max-w-2xl" />
 
         <nav aria-label={t('jump')} className="mt-8 flex flex-wrap justify-center gap-2">
           {GAMES.map((game) => (

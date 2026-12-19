@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Check, Clock3, CloudFog, Crown, Flag, Hand, Pencil, Swords, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, Check, Clock3, CloudFog, Crown, Flag, Pencil, Swords, TriangleAlert, X } from 'lucide-react';
 import { formatClock, edgeAt } from '@/lib/slitherlink';
 import { watchToken } from '@/lib/slitherChallenge';
-import { type FogRegionRun, type RegionOutcome, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { type FogRegionRun, type RegionOutcome, THRONE, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
 import { FOG_MISTAKE_MS, type FogView, fogAway, fogGeometry, fogGiveUp, fogMove, parseKnown, parseShown } from '@/lib/fogSlither';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { setGameBackGuard } from '@/components/ui/GameBackLink';
@@ -13,17 +13,17 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import FlagNotice from '@/components/FlagNotice';
 import { BTN, BTN_ACCENT, KICKER, seg } from '@/components/ui/gameUi';
 import FogBoard, { type FogTool, type Pencil as PencilMap } from '@/components/fogSlither/FogBoard';
-import { Lamp } from '@/components/fogSlither/FogParts';
+import { FogConfirmBar, Lamp } from '@/components/fogSlither/FogParts';
 import { buzz, playClear, playCross, playFail, playLamp, playReveal, playWrong, unlockFogAudio } from '@/components/fogSlither/fogAudio';
 import ResultAd from '@/components/ResultAd';
-
-const SAFE_KEY = 'puzzlthink_fog_safe_tap';
 
 /**
  * One cell of 대항전 on a 안개 board (from the season of 2026-12-21): the same cell rules as before, played as 안개 슬리더.
  * Every edge is checked by the server as it is settled (fog_move), which sends back only the numbers it reveals; three
  * lamps, no 새벽바람, the record is time + 30 s per mistake on the server's clock. Leaving the board for 5 s or more ends
  * the run, not counted (fog_away), as on ordinary boards; the board is covered while the player is away.
+ * Mis-tap guard (owner, 12/20): nothing settles on one touch. A tap (or a drag) only marks candidate edges; a second tap
+ * on one, or the 확정 button under the board, settles them. A wrong edge costs a lamp, so this is always on here.
  */
 export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onExit: () => void }) {
   const t = useTranslations('RegionWar');
@@ -36,7 +36,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
   const [pending, setPending] = useState<Map<number, 0 | 1>>(new Map());
   const [pencil, setPencil] = useState<PencilMap>(new Map());
   const [tool, setTool] = useState<FogTool>('lamp');
-  const [safeTap, setSafeTap] = useState(false);
+  const [cands, setCands] = useState<number[]>([]);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const [flash, setFlash] = useState<{ edge: number; key: number } | null>(null);
   const [lampOut, setLampOut] = useState(-1);
@@ -57,9 +57,6 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
   useEffect(() => { viewRef.current = view; }, [view]);
   useFocusPlay(!over, false);
 
-  useEffect(() => {
-    try { const s = localStorage.getItem(SAFE_KEY); setSafeTap(s === null ? window.matchMedia?.('(pointer: coarse)').matches ?? false : s === '1'); } catch { /* optional */ } // eslint-disable-line react-hooks/set-state-in-effect
-  }, []);
   useEffect(() => {
     if (over) return;
     setNow(Date.now()); // eslint-disable-line react-hooks/set-state-in-effect
@@ -229,13 +226,16 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
       {!over && <p className="mb-2 flex items-start gap-1.5 break-keep text-[11px] font-bold leading-4 text-white/55"><CloudFog size={13} className="mt-px shrink-0 text-(--accent)" />{t('fogPlayRule')}</p>}
 
       <div key={shake} className={`relative ${shake ? 'fog-shake' : ''}`}>
-        <FogBoard n={view.n} shown={shown} known={known} pending={pending} pencil={pencil} scars={scars} tool={tool} look="night" safeTap={safeTap}
+        <FogBoard n={view.n} shown={shown} known={known} pending={pending} pencil={pencil} scars={scars} tool={tool} look="night" safeTap candidates={cands} onCandidates={setCands}
           readOnly={over || away} origin={origin} flash={flash} celebrate={view.result === 'clear'} failed={view.result === 'fail'} answer={null} motion
           onCommit={commit} onPencil={onPencil} onWind={() => {}} onTap={unlockFogAudio} />
         {away && !over && <div className="absolute inset-0 grid place-items-center rounded-[14px] bg-[#0d0b1f] px-6 text-center" data-testid="rw-away-cover"><p className="break-keep text-sm font-black text-[#ffd29a]">{t('awayCover')}</p></div>}
         {toast && <p className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-full bg-black/75 px-4 py-2 text-center text-[12.5px] font-bold text-white">{toast}</p>}
       </div>
 
+      {!over && !away && <FogConfirmBar count={cands.length} mark={tool === 'cross' ? 'cross' : 'line'} label={t(tool === 'cross' ? 'fogConfirmCross' : 'fogConfirmLine')}
+        cancel={t('fogConfirmCancel')} hint={t('fogConfirmHint')} onCancel={() => setCands([])}
+        onConfirm={() => { const list = cands; setCands([]); commit(list.map((e) => [e, tool === 'cross' ? 0 : 1])); }} />}
       {!over ? (
         <div className="mt-3 grid gap-2">
           <div className="grid grid-cols-3 gap-1.5">
@@ -244,11 +244,6 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
                 {k === 'lamp' ? <span className="flex h-[17px] items-center"><span className="block h-[3px] w-5 rounded-full bg-current" /></span> : k === 'cross' ? <X size={17} /> : <Pencil size={17} />}{label}
               </button>
             ))}
-          </div>
-          <div className="flex items-center justify-between text-[11.5px] font-bold text-white/55">
-            <button type="button" onClick={() => { const on = !safeTap; setSafeTap(on); try { localStorage.setItem(SAFE_KEY, on ? '1' : '0'); } catch { /* optional */ } }} className="flex items-center gap-1.5">
-              <Hand size={13} />{t('fogSafeTap')} <span className={safeTap ? 'text-(--accent)' : ''}>{safeTap ? 'ON' : 'OFF'}</span>
-            </button>
           </div>
           <button type="button" onClick={giveUp} className={`w-full py-2.5 ${confirm ? 'rounded-md bg-[#e5484d]/20 text-xs font-extrabold text-[#ff8f8f] ring-1 ring-[#e5484d]/50' : BTN}`}><Flag size={14} />{confirm ? t('giveUpConfirm') : t('giveUp')}</button>
         </div>
@@ -294,7 +289,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
       {r?.result === 'slower_own' && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resSlowerOwn', { time: formatClock(r.prev_ms ?? 0) })}</p>}
       {r?.result === 'season_over' && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resSeasonOver')}</p>}
       {view.ended !== 'lamps' && (!r || r.result === 'no_clear' || r.result === 'hint' || r.result === 'no_team' || r.result === 'no_cell') && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resNotCounted')}</p>}
-      {r?.score === 3 && won && <p className="mt-2 text-xs font-black text-[#ffcf3f]">{t('resThrone')}</p>}
+      {r?.idx === THRONE && won && <p className="mt-2 text-xs font-black text-[#ffcf3f]">{t('resThrone')}</p>}
     </>;
   }
 }

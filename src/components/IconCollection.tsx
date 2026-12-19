@@ -332,7 +332,7 @@ export default function IconCollection() {
               const icon = `rw-${tier}`;
               const mine = owned.has(icon);
               const name = ti(regionNameKey(tier));
-              const open = () => setDetail({ key: icon, icon, name, href: '/slitherlink/region', dark: true });
+              const open = () => setDetail({ key: icon, icon, name, href: '/region-war', dark: true });
               const who = holderLine(icon);
               return (
                 <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}

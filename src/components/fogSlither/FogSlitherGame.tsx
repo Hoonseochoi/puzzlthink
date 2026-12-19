@@ -20,7 +20,7 @@ import {
   fogPracticeStart, fogRanking, fogView, forgetPracticeRun, parseKnown, parseShown, savedPracticeRun, shareText,
 } from '@/lib/fogSlither';
 import FogBoard, { type FogLook, type FogTool, type Pencil as PencilMap } from './FogBoard';
-import { FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
+import { FogConfirmBar, FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
 import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
@@ -76,6 +76,7 @@ export default function FogSlitherGame() {
   const [scars, setScars] = useState<Set<number>>(new Set());
   const [tool, setTool] = useState<FogTool>('lamp');
   const [safeTap, setSafeTap] = useState(false);
+  const [cands, setCands] = useState<number[]>([]);
   const [sound, setSound] = useState(true);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
   const [flash, setFlash] = useState<{ edge: number; key: number } | null>(null);
@@ -590,7 +591,7 @@ export default function FogSlitherGame() {
         <div key={shake} className={shake ? 'fog-shake' : ''}>
           <div className="relative">
             <FogBoard
-              n={view.n} shown={shown} known={known} pending={pending} pencil={pencil} scars={scars} tool={tool} look={look} safeTap={safeTap}
+              n={view.n} shown={shown} known={known} pending={pending} pencil={pencil} scars={scars} tool={tool} look={look} safeTap={safeTap} candidates={cands} onCandidates={setCands}
               readOnly={over || towerOver} origin={origin} flash={flash} celebrate={cleared} failed={failed} answer={inTower ? null : view.answer} motion={motion}
               onCommit={commit} onPencil={onPencil} onWind={onWind} onTap={unlockFogAudio}
             />
@@ -603,6 +604,10 @@ export default function FogSlitherGame() {
           </div>
         </div>
 
+        {/* 두 번 눌러 확정: the candidates settle from here too (a drag only marks them) */}
+        {safeTap && !over && !towerOver && tool !== 'wind' && <FogConfirmBar count={cands.length} mark={tool === 'cross' ? 'cross' : 'line'} dawn={!night}
+          label={tool === 'cross' ? c.confirmCross : c.confirmLine} cancel={c.confirmCancel} hint={c.confirmHint} onCancel={() => setCands([])}
+          onConfirm={() => { const list = cands; setCands([]); commit(list.map((e) => [e, tool === 'cross' ? 0 : 1])); }} />}
         {/* tools */}
         {!over && !towerOver && <div className="mt-3 flex gap-1.5">
           <button type="button" onClick={() => setTool('lamp')} className={`${toolBtn(tool === 'lamp')} ${toolOnDawn(tool === 'lamp')}`} aria-pressed={tool === 'lamp'}>

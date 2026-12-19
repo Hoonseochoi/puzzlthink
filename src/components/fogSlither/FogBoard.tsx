@@ -63,12 +63,14 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 /**
  * The fog-covered board. Three layers: the lake with the numbers out of the fog (SVG), the fog (canvas), and on top the
  * dots, lines, ✕ and pencil marks (SVG), so the lamps shine through the fog.
- * Input: tap between two dots, or drag along dots to settle several edges at once. With `safeTap` a tap first marks a
- * candidate and a second tap on it settles it. The wind tool picks a cell.
+ * Input: tap between two dots, or drag along dots to settle several edges at once. With `safeTap` nothing settles on the
+ * first touch: a tap marks a candidate and a second tap on it settles it, and a drag marks its edges as candidates that
+ * a second tap on one of them (or the page's confirm button, through `candidates` / `onCandidates`) settles together.
+ * The wind tool picks a cell.
  */
 export default function FogBoard({
   n, shown, known, pending, pencil, scars, tool, look, safeTap, readOnly = false, origin, flash, celebrate = false, failed = false,
-  answer = null, motion = true, onCommit, onPencil, onWind, onTap,
+  answer = null, motion = true, onCommit, onPencil, onWind, onTap, candidates, onCandidates,
 }: {
   n: number; shown: number[]; known: number[]; pending: ReadonlyMap<number, 0 | 1>; pencil: Pencil; scars: ReadonlySet<number>;
   tool: FogTool; look: FogLook; safeTap: boolean; readOnly?: boolean;
@@ -80,6 +82,8 @@ export default function FogBoard({
   onCommit: (moves: [number, 0 | 1][]) => void; onPencil: (changes: [number, 0 | 1 | 2][]) => void; onWind: (cell: number) => void;
   /** Any tap on the board (to wake the audio on iOS). */
   onTap?: () => void;
+  /** Safe tap's candidate edges, when the page holds them (to show a confirm button); otherwise kept here. */
+  candidates?: number[]; onCandidates?: (edges: number[]) => void;
 }) {
   const g = fogGeometry(n);
   const D = n + 1;
@@ -90,7 +94,9 @@ export default function FogBoard({
   const last = useRef<Point | null>(null);
   const stroke = useRef<{ seen: Set<number>; list: number[] } | null>(null);
   const [preview, setPreview] = useState<number[] | null>(null);
-  const [candidate, setCandidate] = useState<number | null>(null);
+  const [ownCands, setOwnCands] = useState<number[]>([]);
+  const cands = candidates ?? ownCands;
+  const setCands = (list: number[]) => { if (onCandidates) onCandidates(list); else setOwnCands(list); };
 
   // ── fog state: a density per cell, animated toward 0 when the cell comes out of the fog ──
   const fog = useRef<{ cur: Float32Array; from: Float32Array; to: Float32Array; t0: Float64Array; dur: Float32Array; dirty: boolean }>(null);
@@ -228,9 +234,10 @@ export default function FogBoard({
   };
   const open = (e: number) => e >= 0 && known[e] === -1 && !pending.has(e);
   const mark = (): 0 | 1 => (tool === 'cross' ? 0 : 1);
-  useEffect(() => { setCandidate(null); }, [tool]); // eslint-disable-line react-hooks/set-state-in-effect
   // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps
-  useEffect(() => { if (candidate !== null && !open(candidate)) setCandidate(null); });
+  useEffect(() => { if (cands.length) setCands([]); }, [tool]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { if (cands.some((e) => !open(e))) setCands(cands.filter(open)); });
 
   const onDown = (e: React.PointerEvent) => {
     onTap?.();
@@ -266,10 +273,12 @@ export default function FogBoard({
     stroke.current = null; last.current = null;
     if (st) {
       setPreview(null);
-      setCandidate(null);
-      if (readOnly || !st.list.length) return;
-      if (tool === 'pencil') onPencil(st.list.map((x) => [x, pencil.get(st.list[0]) === 1 ? 0 : 1]));
-      else onCommit(st.list.slice(0, 24).map((x) => [x, mark()]));
+      if (readOnly || !st.list.length) { setCands([]); return; }
+      if (tool === 'pencil') { setCands([]); onPencil(st.list.map((x) => [x, pencil.get(st.list[0]) === 1 ? 0 : 1])); return; }
+      // safe tap: a drag only marks its edges; a second tap or the confirm button settles them
+      if (safeTap) { setCands(st.list.slice(0, 24)); return; }
+      setCands([]);
+      onCommit(st.list.slice(0, 24).map((x) => [x, mark()]));
       return;
     }
     if (!start || readOnly) return;
@@ -287,9 +296,10 @@ export default function FogBoard({
       onPencil([[edge, now === 0 ? 1 : now === 1 ? 2 : 0]]);
       return;
     }
-    if (safeTap && candidate !== edge) { setCandidate(edge); return; }
-    setCandidate(null);
-    onCommit([[edge, mark()]]);
+    if (safeTap && !cands.includes(edge)) { setCands([edge]); return; }
+    const list = safeTap ? cands : [edge];
+    setCands([]);
+    onCommit(list.map((x) => [x, mark()]));
   };
 
   // ── drawing helpers ──
@@ -401,7 +411,7 @@ export default function FogBoard({
           return <line key={`q${e}`} className="fog-pending" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={L.pending} strokeWidth={0.075} strokeLinecap="round" strokeDasharray="0.14 0.08" />;
         })}
         {/* the stroke being drawn, and a safe-tap candidate */}
-        {[...(previewSet ?? []), ...(candidate !== null ? [candidate] : [])].map((e) => {
+        {[...(previewSet ?? []), ...cands.filter((e) => !previewSet?.has(e))].map((e) => {
           if (tool === 'cross') return cross(e, L.pending, 0.1, 0.05, `c${e}`, 'fog-cand');
           const s = seg(e);
           return <line key={`c${e}`} className="fog-cand" x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={tool === 'pencil' ? L.pencil : L.pending} strokeWidth={0.16} strokeOpacity={0.55} strokeLinecap="round" />;

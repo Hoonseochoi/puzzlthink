@@ -115,3 +115,25 @@ export function FogTile({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+/**
+ * Safe tap's confirm row under the board: the candidate edges settle only from here (or a second tap on one). A miss
+ * costs a lamp, so nothing is settled by one stray touch. Holds its height while empty, so the tools don't jump.
+ */
+export function FogConfirmBar({ count, mark, label, cancel, hint, onConfirm, onCancel, dawn = false }: {
+  count: number; mark: 'line' | 'cross'; label: string; cancel: string; hint: string; onConfirm: () => void; onCancel: () => void; dawn?: boolean;
+}) {
+  const on = count > 0;
+  return (
+    <div className="mt-2 grid min-h-11 grid-cols-[1fr_auto] gap-1.5" data-testid="fog-confirm">
+      {on ? <>
+        <button type="button" onClick={onConfirm}
+          className="flex items-center justify-center gap-2 rounded-[12px] bg-[#ffb547] px-3 py-2.5 text-[13.5px] font-black text-[#1a1206] shadow-[0_0_18px_rgba(255,181,71,.35)] active:scale-[.98]">
+          {mark === 'line' ? <span className="block h-[3px] w-5 rounded-full bg-current" /> : <span aria-hidden className="text-base leading-none">✕</span>}
+          {label}{count > 1 ? ` · ${count}` : ''}
+        </button>
+        <button type="button" onClick={onCancel} className={`rounded-[12px] px-3.5 text-[12.5px] font-bold ring-1 ${dawn ? 'text-[#3c5470] ring-[#3c5470]/25' : 'text-white/70 ring-white/15'}`}>{cancel}</button>
+      </> : <p className={`col-span-2 flex items-center justify-center break-keep rounded-[12px] border border-dashed px-3 text-center text-[11.5px] font-bold ${dawn ? 'border-[#3c5470]/25 text-[#3c5470]/70' : 'border-white/12 text-white/45'}`}>{hint}</p>}
+    </div>
+  );
+}

@@ -2,13 +2,35 @@
 
 import { memo, useId, useMemo } from 'react';
 import { Stone, useStoneChoiceMap } from '@/components/StoneAvatar';
-import { type Cell, type TeamId, SIZE, THRONE, cellLabel, rowCol, teamName, teamOf } from '@/lib/regionWar';
+import { type Cell, type CellGame, type Line, type TeamId, SIZE, THRONE, cellLabel, lineCells, rowCol, sizeText, teamName, teamOf } from '@/lib/regionWar';
 
 const U = 10; // one cell, in board units
 const M = 3; // the margin round the cells
 const W = SIZE * U + M * 2;
 const GAP = 0.85; // each taken cell is a tile this far inside its cell, so the dark board between two tiles marks every border
 const at = (i: number) => M + i * U;
+
+/** Each game's colour and mark on the map (퍼즐띵크 지역대전). */
+export const GAME_COLOR: Record<CellGame, string> = { fog: '#ffb547', slither: '#a99bff', td: '#ff6b86' };
+/** A game's small mark, centred on (x, y), `s` = half its size, in board units. */
+export function gameGlyph(game: CellGame, x: number, y: number, s: number, color: string, key?: string) {
+  if (game === 'fog') // three drifts of mist
+    return <g key={key} stroke={color} strokeWidth={s * 0.26} strokeLinecap="round" fill="none">
+      <path d={`M${x - s} ${y - s * 0.45}q${s * 0.5} ${-s * 0.4} ${s} 0t${s} 0`} />
+      <path d={`M${x - s * 0.7} ${y + s * 0.1}q${s * 0.45} ${-s * 0.36} ${s * 0.9} 0t${s * 0.9} 0`} opacity=".8" />
+      <path d={`M${x - s} ${y + s * 0.65}q${s * 0.5} ${-s * 0.4} ${s} 0t${s} 0`} opacity=".6" />
+    </g>;
+  if (game === 'td') // a door with its knob
+    return <g key={key}>
+      <path d={`M${x - s * 0.62} ${y + s}V${y - s * 0.35}a${s * 0.62} ${s * 0.62} 0 0 1 ${s * 1.24} 0V${y + s}Z`} fill={color} fillOpacity=".22" stroke={color} strokeWidth={s * 0.2} strokeLinejoin="round" />
+      <circle cx={x + s * 0.3} cy={y + s * 0.3} r={s * 0.13} fill={color} />
+    </g>;
+  // slitherlink: a loop through four dots
+  return <g key={key}>
+    <rect x={x - s * 0.72} y={y - s * 0.72} width={s * 1.44} height={s * 1.44} rx={s * 0.12} fill="none" stroke={color} strokeWidth={s * 0.22} />
+    {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([dx, dy], i) => <circle key={i} cx={x + dx * s * 0.72} cy={y + dy * s * 0.72} r={s * 0.2} fill={color} />)}
+  </g>;
+}
 
 /** The crown on the throne, centred on (x, y). */
 const crown = (x: number, y: number, s: number) =>
@@ -34,10 +56,12 @@ const TileStone = memo(function TileStone({ name, stone }: { name: string | null
  * tile so the region's colour rings it and still reads first ("neon board, go stones"). When all 121 cells are taken a
  * small 「판 완성!」 note shows under the board. A cell I lost and may retake on a new board has a gold dashed rim.
  * Taps land on a grid of buttons laid over the drawing (one per cell, with its name for screen readers).
+ * 퍼즐띵크 지역대전 (`pt`): each cell shows its game's mark (안개 슬리더, 슬리더링크, 3개의 문) and one pip per point; a taken
+ * tile keeps a small mark in its corner. Every region's lines of 5+ (the line bonus) are drawn through their cells.
  */
-export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons }: {
+export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons, pt = false, lines = [], gameNames }: {
   cells: Cell[]; myTeam: TeamId | null; open: Set<number>; sel: number | null; onPick: (idx: number) => void; locale: string; label: string; emptyLabel: string;
-  completeTitle: string; completeLine: string; icons: boolean;
+  completeTitle: string; completeLine: string; icons: boolean; pt?: boolean; lines?: { team: TeamId; line: Line }[]; gameNames?: Record<CellGame, string>;
 }) {
   const stones = useStoneChoiceMap();
   const complete = cells.length === SIZE * SIZE && cells.every((c) => c.owner);
@@ -100,6 +124,20 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           ? <path d={crown(at(tc) + U / 2, at(tr) + 1.7, 0.42)} fill="#ffd36b" stroke="#3a2600" strokeWidth=".35" strokeLinejoin="round" />
           : <path d={crown(at(tc) + U / 2, at(tr) + U / 2, 0.95)} fill={throneTeam ? '#ffd36b' : 'none'} stroke={throneTeam ? '#3a2600' : '#ffd36b'} strokeWidth=".55" strokeLinejoin="round" />}
 
+        {/* 퍼즐띵크 지역대전: each cell's game (big on an empty cell, small in a taken tile's corner) and its points */}
+        {pt && cells.map((cell) => {
+          if (cell.idx === THRONE && !cell.owner) return null;
+          const [r, c] = rowCol(cell.idx);
+          const x = at(c), y = at(r), taken = !!cell.owner;
+          const col = taken ? '#0b0b12' : GAME_COLOR[cell.game];
+          return <g key={`g-${cell.idx}`} opacity={taken ? 0.62 : 0.9}>
+            {taken ? gameGlyph(cell.game, x + 2.15, y + 2.15, 0.95, col) : gameGlyph(cell.game, x + U / 2, y + U / 2 - 0.55, 2.1, col)}
+            {cell.score > 1 && Array.from({ length: Math.min(cell.score, 5) }, (_, k) => (
+              <circle key={k} cx={x + U / 2 + (k - (Math.min(cell.score, 5) - 1) / 2) * 1.15} cy={y + U - 1.45} r=".38" fill={taken ? '#0b0b12' : '#ffe9a8'} fillOpacity={taken ? 0.7 : 0.95} />
+            ))}
+          </g>;
+        })}
+
         {/* the dots, at every corner of the board, in the gaps between the tiles */}
         <g fill="#ffffff" fillOpacity=".34">
           {Array.from({ length: (SIZE + 1) * (SIZE + 1) }, (_, i) => <circle key={i} cx={at(i % (SIZE + 1))} cy={at(Math.floor(i / (SIZE + 1)))} r=".5" />)}
@@ -109,6 +147,18 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         {myLine && <g strokeLinecap="round" fill="none">
           <path d={myLine} stroke={myColor} strokeWidth="1.3" filter={`url(#rb-glow-${id})`} />
           <path d={myLine} stroke="#ffffff" strokeOpacity=".9" strokeWidth=".45" />
+        </g>}
+
+        {/* the line bonus: every region's straight lines of 5+, through the centres of their cells */}
+        {lines.length > 0 && <g strokeLinecap="round" strokeLinejoin="round" fill="none" data-testid="rw-lines">
+          {lines.map(({ team, line }, i) => {
+            const pts = lineCells(line).map((idx) => { const [r, c] = rowCol(idx); return `${at(c) + U / 2} ${at(r) + U / 2}`; });
+            const col = teamOf(team)?.color ?? '#ffffff';
+            return <g key={i}>
+              <path d={`M${pts.join('L')}`} stroke={col} strokeWidth="2.2" strokeOpacity=".55" filter={`url(#rb-glow-${id})`} />
+              <path d={`M${pts.join('L')}`} stroke="#ffffff" strokeWidth=".7" strokeDasharray="1.6 1.1" className="rw-line" />
+            </g>;
+          })}
         </g>}
 
         {/* other regions' cells I may attack now, my records, my tries */}
@@ -138,11 +188,12 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           const t = teamOf(cell.owner);
           return <button key={cell.idx} type="button" onClick={() => onPick(cell.idx)} aria-pressed={sel === cell.idx}
             data-open={open.has(cell.idx) && (!cell.tried || cell.retry) ? '' : undefined}
-            aria-label={`${cellLabel(cell.idx)} ${t ? teamName(t.id, locale) : emptyLabel}`}
+            aria-label={`${cellLabel(cell.idx)} ${pt && gameNames ? `${gameNames[cell.game]} ${sizeText(cell)} ` : ''}${t ? teamName(t.id, locale) : emptyLabel}`}
             className="aspect-square rounded-[2px] outline-none focus-visible:ring-2 focus-visible:ring-white/80" />;
         })}
       </div>
     </div>
+    <style>{`.rw-line{animation:rw-line 1.6s linear infinite}@keyframes rw-line{to{stroke-dashoffset:-5.4}}@media (prefers-reduced-motion:reduce){.rw-line{animation:none}}`}</style>
     {complete && (
       <p className="mt-2 flex items-center justify-center gap-2 text-center text-[11.5px] font-bold text-white/60" data-testid="rw-complete">
         <span className="rounded-full bg-[#ffd36b] px-2 py-0.5 text-[10.5px] font-black text-[#2a1d00]">{completeTitle}</span>{completeLine}
