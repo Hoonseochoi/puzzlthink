@@ -9,8 +9,8 @@ export const generateStaticParams = () => [{ locale: 'ko' }, { locale: 'en' }];
 export const alt = 'PUZZLTHINK Puzzle Tower';
 
 const COPY = {
-  ko: { kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', sub: '100층, 30가지 게임. 힌트 없이 어디까지 오를까?', modes: ['슬리더링크', '히든 워드', '벽바둑 II', '안개 슬리더'] },
-  en: { kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', sub: '100 floors, 30 games. How high can you climb, no hints?', modes: ['Slitherlink', 'Hidden Word', 'Wallgo II', 'Fog Slither'] },
+  ko: { kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', sub: '100층, 31가지 게임. 힌트 없이 어디까지 오를까?', modes: ['슬리더링크', '히든 워드', '벽바둑 II', '안개 슬리더'] },
+  en: { kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', sub: '100 floors, 31 games. How high can you climb, no hints?', modes: ['Slitherlink', 'Hidden Word', 'Wallgo II', 'Fog Slither'] },
 };
 /** Link preview: the round stone tower under the galaxy night, the same picture as the page's (towerSvg). */
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {

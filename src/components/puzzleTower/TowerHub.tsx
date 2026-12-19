@@ -23,7 +23,7 @@ import { refreshTowerBorders } from './TowerBorder';
 
 const COPY = {
   ko: {
-    kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 30가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
+    kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
     my: '내 최고 층', rank: '랭킹', climbing: '오르는 사람', climbers: (n: number) => `${n}명`, none: '아직 오르지 않았어요', limit: '제한',
     go: (n: number) => `${n}층 도전`, signin: '로그인하고 오르기', top: '정상 정복!',
     view: '탑의 지금', viewSub: '내 층을 가운데로, 층마다 선 사람들. 스크롤해서 탑 전체를 둘러보고, 층을 누르면 모두 보여요.', next: '다음 층',
@@ -40,7 +40,7 @@ const COPY = {
     all: '100층 전체 보기', floorN: (n: number) => `${n}층`,
   },
   en: {
-    kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 30 games. One game per floor, no hints, skill only.',
+    kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
     my: 'My best floor', rank: 'Rank', climbing: 'Climbing', climbers: (n: number) => `${n}`, none: 'Not started yet', limit: 'Limit',
     go: (n: number) => `Climb ${n}F`, signin: 'Sign in to climb', top: 'Summit reached!',
     view: 'The tower now', viewSub: 'My floor in the middle and who stands on each floor. Scroll through the whole tower; tap a floor to see everyone.', next: 'Next floor',
