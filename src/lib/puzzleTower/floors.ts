@@ -29,8 +29,11 @@ export const isClientGame = (g: string): g is ClientGame => (CLIENT_GAMES as rea
  * - margin: win by at least `points` (score games against the AI).
  * - first:  finish first of all players at the table (HIT, STAY / 무거운 13).
  * - second: the AI moves first (a handicap).
+ * - score:  reach at least `points` in a solo score game's timed run (결합, 등식 신호, 네모 세기, 등식의 탑). Targets
+ *           come from the games' own challenge records (12/19): the middle band (어려움) asks about the median run,
+ *           the band below about the 30th percentile, the band above about the 70th.
  */
-export type TowerChallenge = { kind: 'time' } | { kind: 'nomiss' } | { kind: 'margin'; points: number } | { kind: 'first' } | { kind: 'second' };
+export type TowerChallenge = { kind: 'time' } | { kind: 'nomiss' } | { kind: 'margin'; points: number } | { kind: 'first' } | { kind: 'second' } | { kind: 'score'; points: number };
 
 export type TowerFloor = {
   floor: number;
@@ -57,6 +60,7 @@ const NOMISS: TowerChallenge = { kind: 'nomiss' };
 const FIRST: TowerChallenge = { kind: 'first' };
 const SECOND: TowerChallenge = { kind: 'second' };
 const by = (points: number): TowerChallenge => ({ kind: 'margin', points });
+const goal = (points: number): TowerChallenge => ({ kind: 'score', points });
 
 const ROWS: Row[] = [
   // ── 1–10 기초: small boards, gentle AIs, a taste of each kind ──────────────────────────────────────────────────
@@ -76,13 +80,13 @@ const ROWS: Row[] = [
   ['hit_stay', 'normal', m(15), FIRST],       // 13
   ['nonogram', 10, m(8)],                     // 14
   ['fog_slither', 5, m(5)],                   // 15
-  ['gyulhap', 'normal', m(6)],               // 16
+  ['gyulhap', 'normal', m(6), goal(20)],      // 16
   ['slitherlink', 8, m(8)],                   // 17
-  ['equation_signal', 'normal', m(11)],       // 18
+  ['equation_signal', 'normal', m(11), goal(3)], // 18
   ['colorlink', 6, m(4)],                     // 19
   ['color_link_duel', 'hard', m(12)],         // 20 boss
   ['starbattle', 8, m(10)],                   // 21
-  ['nemo_count', 'normal', m(10)],            // 22
+  ['nemo_count', 'normal', m(10), goal(2)],   // 22
   ['slitherlink', 8, m(10), NOMISS],          // 23
   ['hidden_word_plus', 'plus', m(20)],        // 24
   ['binairo', 8, m(6)],                       // 25
@@ -100,7 +104,7 @@ const ROWS: Row[] = [
   ['colorlink', 7, m(5)],                     // 36
   ['hidden_word', 'basic', m(20), by(5)],     // 37
   ['starbattle', 8, m(10), NOMISS],           // 38
-  ['equation_tower', 'normal', m(11)],        // 39
+  ['equation_tower', 'normal', m(11), goal(20)], // 39
   ['wallgo2', 'hard', m(15)],                 // 40 boss
   ['slitherlink', 9, m(12), NOMISS],          // 41
   ['choice_holdem', 'normal', m(20)],         // 42
@@ -110,7 +114,7 @@ const ROWS: Row[] = [
   ['three_story_omok', 'normal', m(20)],      // 46
   ['hidden_word_plus', 'plus', m(20)],        // 47
   ['nonogram', 10, m(6), NOMISS],             // 48
-  ['gyulhap', 'normal', m(6)],               // 49
+  ['gyulhap', 'normal', m(6), goal(33)],      // 49
   ['slitherlink', 10, m(12)],                 // 50 boss
   ['point_omok', 'normal', m(20)],            // 51
   ['fog_slither', 7, m(8), NOMISS],           // 52
@@ -119,9 +123,9 @@ const ROWS: Row[] = [
   ['hit_stay', 'normal', m(15), FIRST],       // 55
   // ── 56–79 고수 ─────────────────────────────────────────────────────────────────────────────────────────────────
   ['hitori', 8, m(8)],                        // 56
-  ['equation_signal', 'normal', m(11)],       // 57
+  ['equation_signal', 'normal', m(11), goal(5)], // 57
   ['starbattle', 10, m(15)],                  // 58
-  ['nemo_count', 'hard', m(10)],              // 59
+  ['nemo_count', 'hard', m(10), goal(5)],     // 59
   ['fog_slither', 10, m(15)],                 // 60 boss
   ['slitherlink', 10, m(8), T],               // 61
   ['heavy13', 'hard', m(12), FIRST],          // 62
@@ -141,7 +145,7 @@ const ROWS: Row[] = [
   ['choice_holdem', 'hard', m(20)],           // 76
   ['starbattle', 10, m(8), T],                // 77
   ['binairo', 10, m(5), T],                   // 78
-  ['equation_tower', 'hard', m(11)],          // 79
+  ['equation_tower', 'hard', m(11), goal(20)], // 79
   // ── 80–100 지옥: hell AIs, the biggest boards, tight clocks. 슬리더링크 13–15, 켄켄 9×9 and 안개 슬리더 13×13 exist only
   //    here (tower sizes: the games' own pages stop smaller) ─────────────────────────────────────────────────────
   ['slitherlink', 13, m(20)],                 // 80 boss

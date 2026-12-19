@@ -8,7 +8,7 @@ const q = (s: string | undefined | null) => (s == null ? 'null' : `'${s.replace(
 
 if (process.argv.includes('--md')) {
   const rows = FLOORS.map((f) => {
-    const ch = f.challenge ? (f.challenge.kind === 'margin' ? `margin ≥ ${f.challenge.points}` : f.challenge.kind) : '';
+    const ch = f.challenge ? (f.challenge.kind === 'margin' ? `margin ≥ ${f.challenge.points}` : f.challenge.kind === 'score' ? `score ≥ ${f.challenge.points}` : f.challenge.kind) : '';
     const t = `${Math.floor(f.limitSec / 60)}:${String(f.limitSec % 60).padStart(2, '0')}`;
     return `| ${f.floor}${f.boss ? ' ★' : ''} | ${bandOf(f.floor)} | ${f.game} | ${f.size ? `${f.size}×${f.size}` : f.level} | ${t} | ${ch} |`;
   });

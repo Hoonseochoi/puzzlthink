@@ -16,12 +16,12 @@ import { TowerBorderPreview } from './TowerBorderPreview';
 const WHY: Record<'ko' | 'en', Record<string, string>> = {
   ko: {
     board: '판을 끝까지 풀지 못했어요.', slow: '제한 시간 안에 끝내지 못했어요.', miss: '틀린 수가 나왔어요. 이 층은 실수 없이!',
-    lost: '이기지 못했어요.', hint: '힌트를 쓴 판은 인정되지 않아요.', margin: '점수 차가 모자랐어요.', place: '1등이 아니었어요.',
+    lost: '이기지 못했어요.', hint: '힌트를 쓴 판은 인정되지 않아요.', margin: '점수 차가 모자랐어요.', score: '목표 점수에 못 미쳤어요.', place: '1등이 아니었어요.',
     record: '게임 결과 저장을 확인하지 못했어요.', flag: '이번 기록은 인정되지 않았어요.', left: '층을 나갔어요.', error: '판정 서버에 닿지 못했어요.',
   },
   en: {
     board: 'The board was not finished.', slow: 'Not finished within the time limit.', miss: 'A wrong move. This floor needs a clean run!',
-    lost: 'You did not win.', hint: 'A board played with hints does not count.', margin: 'The winning margin was too small.', place: 'You did not finish first.',
+    lost: 'You did not win.', hint: 'A board played with hints does not count.', margin: 'The winning margin was too small.', score: 'You fell short of the target score.', place: 'You did not finish first.',
     record: 'The game result could not be confirmed.', flag: 'This run could not be accepted.', left: 'You left the floor.', error: 'Could not reach the judge.',
   },
 };

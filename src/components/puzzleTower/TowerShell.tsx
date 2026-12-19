@@ -9,7 +9,7 @@
 //   - ends the attempt when the page is left (tower_abandon): there is no resuming a floor.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, Loader2, Lock, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, Loader2, Lock, Play, Sparkles, Target } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { checkNewIcons } from '@/components/IconUnlock';
@@ -215,7 +215,19 @@ export default function TowerShell({ slug, children }: { slug: string; children?
                   onMiss={(steps, clock) => { stepsRef.current = { steps, clock }; if (!overRef.current) { overRef.current = true; setOver(true); judge(live, null, steps, clock); } }}
                 />
               </div>
-            ) : children}
+            ) : (
+              <>
+                {/* a score floor: the game shows its own score, the tower keeps the target above it (not over the board) */}
+                {live.challenge?.kind === 'score' && (
+                  <div data-testid="tower-score-goal" className="relative flex justify-center px-4 pt-2">
+                    <span className="flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-[12px] font-black text-[#ffe9a8] ring-1 ring-[#f5c451]/45">
+                      <Target size={13} />{live.floor}F · {en ? `Target ${live.challenge.points}+` : `목표 ${live.challenge.points}점 이상`}
+                    </span>
+                  </div>
+                )}
+                {children}
+              </>
+            )}
           </div>
         ) : (
           <ReadyView phase={phase} floor={floor} me={me} error={error} onStart={start} onSignIn={auth.signIn} />

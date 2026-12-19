@@ -1,4 +1,4 @@
-import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, type LucideIcon } from 'lucide-react';
+import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -28,6 +28,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_tower: {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
+      {
+        date: '12/19', icon: Target,
+        ko: { title: '결합·등식 신호·네모 세기·등식의 탑 층에 목표 점수가 생겼어요', desc: '이제 1점만 내서는 통과하지 못해요. 16층 결합 20점, 49층 결합 33점처럼 층마다 목표 점수가 있고, 지금까지의 챌린지 기록을 보고 위층일수록 높게 정했어요.' },
+        en: { title: 'Gyul Hap, Equation Signal, Nemo Count and Equation Tower floors now have a target score', desc: 'One point no longer clears these floors. Each has a target (Gyul Hap: 20 on floor 16, 33 on floor 49), set from past challenge runs and higher the further up you go.' },
+      },
       {
         date: '12/18', icon: Wrench,
         ko: { title: '탑 테두리가 있으면 게임판의 말이 커지던 문제를 고쳤어요', desc: '퍼즐의 탑 테두리를 얻은 사람의 바둑알이 벽바둑 같은 게임판에서 칸보다 크게 그려지던 문제예요. 이제 게임판의 말은 테두리 없이 칸 크기에 맞게 나와요.' },
