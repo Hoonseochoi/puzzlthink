@@ -85,6 +85,9 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           {newBest && <p className="td-big mx-auto mt-3 w-fit rounded-full bg-[#ffd25e] px-3 py-1 text-xs font-black text-[#3a2600]" style={{ animationDelay: '.3s' }}>{c.newBest}</p>}
         </div>
 
+        {/* a banner right under the headline (first view, far from the buttons); the odds card follows it */}
+        <AdSlot placement="puzzle" tone="dark" thin size="w-full h-[100px] rounded-xl" className="mt-5" />
+
         {/* odds */}
         {n > 0 && (
           <div className="mt-5 overflow-hidden rounded-[22px] border border-[#ffd25e]/30 bg-black/45 shadow-[0_0_40px_rgba(255,200,80,.12)] backdrop-blur">

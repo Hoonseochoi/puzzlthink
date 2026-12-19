@@ -27,7 +27,8 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
   /** A thin banner (full width, 60px tall: Google fits a 320x50 or 468x60 banner) with no empty band above
    *  it. For a result screen's first view, placed under a non-interactive block (records) rather than right under
-   *  the buttons, so it still sits apart from them. */
+   *  the buttons, so it still sits apart from them. With `size`, that size instead of 60px (e.g. h-[100px] for a
+   *  320x100 large mobile banner). */
   thin?: boolean;
   /** Stay visible in 전체 모드 (no data-focus-hide). Only PlayAreaAd, the one unit under a game's play area, uses it;
    *  every other ad is hidden there. */
@@ -77,7 +78,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   const resultAd = placement === 'result' || placement === 'puzzle';
   const focusHide = keepInFocus || resultAd ? undefined : true;
   const gap = resultAd && !thin ? <div aria-hidden className="h-[120px]" /> : null;
-  const fixed = thin ? 'w-full h-[60px] rounded-xl' : size;
+  const fixed = thin ? (size ?? 'w-full h-[60px] rounded-xl') : size;
   const labelClass = `mb-1 text-center text-[9px] font-bold uppercase tracking-[0.2em] ${tone === 'dark' ? 'text-white/25' : 'text-black/30'}`;
   // Reserve the space a phone fill usually takes (Google sends ~300x250-336x280 there), so a unit that fills while
   // the reader is next to it doesn't push the text down (layout shift; Core Web Vitals). Wider screens mostly get a
