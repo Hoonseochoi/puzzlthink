@@ -45,11 +45,14 @@ export default function TdRegionPlay({ run: first, onExit }: { run: TdRegionRun;
   useFocusPlay(!over, false);
 
   useEffect(() => { const id = window.setTimeout(() => { if (stageRef.current === 'enter') setStage('idle'); }, 420); return () => window.clearTimeout(id); }, [roomKey]);
-  // leaving the page ends the open run with the rooms it had (the cell was already decided room by room)
+  // leaving the page ends the open run with the rooms it had (the cell was already decided room by room). On unmount the
+  // leave waits a tick, so a remount of the same board (React's dev double mount) doesn't end the run it is playing.
+  const mounted = useRef(false);
   useEffect(() => {
+    mounted.current = true;
     const leave = () => { if (!overRef.current) { overRef.current = true; void tdLeave(runRef.current.run); } };
     window.addEventListener('pagehide', leave);
-    return () => { window.removeEventListener('pagehide', leave); leave(); };
+    return () => { window.removeEventListener('pagehide', leave); mounted.current = false; window.setTimeout(() => { if (!mounted.current) leave(); }, 0); };
   }, []);
 
   const say = (text: string, gold = false) => setNote({ key: Date.now(), text, gold });

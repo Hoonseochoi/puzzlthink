@@ -206,7 +206,7 @@ end $$;
 do $$
 declare cur int := public.rw_ensure_season(); fc int; sc int; v jsonb; run uuid; r jsonb; c public.rw_cells;
 begin
-  select x.idx into fc from public.rw_cells x where x.season = cur and x.game = 'fog' and x.dots = 9 order by x.idx limit 1;
+  select x.idx into fc from public.rw_cells x where x.season = cur and x.game = 'fog' and x.dots = 9 and x.owner is null order by x.idx limit 1;
   perform pg_temp.as_user('00000000-0000-4000-8000-00000000a703');
   v := public.rw_start(fc);
   if not (v ->> 'fog')::boolean or (v ->> 'dots')::int <> 9 then raise exception 'fog start: %', v; end if;
@@ -218,7 +218,7 @@ begin
   perform pg_temp.expect(format('select public.rw_start(%s)', fc), 'tried');
   if not ((public.rw_state() -> 'cells' -> fc ->> 6))::boolean then raise exception 'fog cell not marked tried'; end if;
 
-  select x.idx into sc from public.rw_cells x where x.season = cur and x.game = 'slither' and x.idx <> 60 order by x.idx limit 1;
+  select x.idx into sc from public.rw_cells x where x.season = cur and x.game = 'slither' and x.idx <> 60 and x.owner is null order by x.idx limit 1;
   v := public.rw_start(sc);
   if v ? 'seed' or v ? 'fog' or v ? 'td' or (v ->> 'dots')::int not in (12, 13, 14) then raise exception 'slither start: %', v; end if;
   run := (v ->> 'run')::uuid;

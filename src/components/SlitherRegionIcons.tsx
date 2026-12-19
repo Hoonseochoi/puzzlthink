@@ -111,17 +111,17 @@ const PT3 = ['#ffb547', '#a99bff', '#ff6b86'];
 const wedge = (a0: number, a1: number) => `M${CX} ${CY}L${pol(a0, R + 2).join(' ')}A${R + 2} ${R + 2} 0 0 1 ${pol(a1, R + 2).join(' ')}Z`;
 /** The stone split in three, each game's mark in its part. */
 const PT_PAT = () => <g>
-  {PT3.map((c, i) => <path key={i} d={wedge(-90 + i * 120, 30 + i * 120)} fill={c} opacity=".5" />)}
-  <path d={`M${CX} ${CY}L${pol(-90, R + 2).join(' ')}M${CX} ${CY}L${pol(30, R + 2).join(' ')}M${CX} ${CY}L${pol(150, R + 2).join(' ')}`} stroke="#0d0b1c" strokeOpacity=".55" strokeWidth="1.6" />
+  {PT3.map((c, i) => <path key={i} d={wedge(-90 + i * 120, 30 + i * 120)} fill={c} opacity=".82" />)}
+  <path d={`M${CX} ${CY}L${pol(-90, R + 2).join(' ')}M${CX} ${CY}L${pol(30, R + 2).join(' ')}M${CX} ${CY}L${pol(150, R + 2).join(' ')}`} stroke="#0d0b1c" strokeOpacity=".7" strokeWidth="2" />
   {/* fog: mist drifting */}
-  <g fill="none" stroke="#fff6e0" strokeWidth="1.8" strokeLinecap="round" opacity=".85">
+  <g fill="none" stroke="#fffaf0" strokeWidth="2.2" strokeLinecap="round">
     <path d="M63 39q3 -2.4 6 0t6 0" /><path d="M66 45q3 -2.4 6 0t6 0" /><path d="M63 51q3 -2.4 6 0t6 0" />
   </g>
   {/* 슬리더링크: dots and a loop round them */}
-  <g fill="#ffffff" opacity=".8">{[0, 1, 2, 3].map((i) => <circle key={i} cx={44 + (i % 2) * 12} cy={74 + Math.floor(i / 2) * 9} r="1.2" />)}</g>
-  <path d="M44 74 H56 V83 H44Z" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinejoin="round" opacity=".9" />
+  <g fill="#ffffff" opacity=".8">{[0, 1, 2, 3].map((i) => <circle key={i} cx={44 + (i % 2) * 12} cy={67 + Math.floor(i / 2) * 9} r="1.2" />)}</g>
+  <path d="M44 67 H56 V76 H44Z" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinejoin="round" />
   {/* 3개의 문: an arched door */}
-  <path d="M25 53 V42 Q25 36 30.5 36 Q36 36 36 42 V53Z" fill="#3a0d1c" fillOpacity=".55" stroke="#ffe3ea" strokeWidth="1.5" strokeLinejoin="round" />
+  <path d="M25 53 V42 Q25 36 30.5 36 Q36 36 36 42 V53Z" fill="#3a0d1c" fillOpacity=".7" stroke="#fff0f3" strokeWidth="1.9" strokeLinejoin="round" />
   <circle cx="33.4" cy="46" r="1" fill="#ffe3ea" />
 </g>;
 /** Five tiles in a row, the line bonus's white stroke through them. */
@@ -181,13 +181,13 @@ const LOOKS: Record<RegionTier, Look> = {
     </g>,
   },
   pt1: {
-    body: ['#d9e4ff', '#3b3f9e', '#0e0f33'], glow: '#ffd36b', metal: 'gold', crown: true, sweep: true,
+    body: ['#e6ecff', '#4a4fb8', '#12133d'], glow: '#ffd36b', metal: 'gold', crown: true, sweep: true,
     pat: PT_PAT,
-    prop: () => <FiveRow x={52} y={90} />,
+    prop: () => <FiveRow x={26} y={88} s={9.2} rot={-10} />,
   },
 };
 /** The event mark: the three-part stone, no setting, the five tiles under it. */
-const MARK: Look = { body: ['#d9e4ff', '#3b3f9e', '#0e0f33'], glow: '#a99bff', pat: PT_PAT, prop: () => <FiveRow x={54} y={88} s={6.8} rot={-14} /> };
+const MARK: Look = { body: ['#e6ecff', '#4a4fb8', '#12133d'], glow: '#a99bff', pat: PT_PAT, prop: () => <FiveRow x={27} y={88} s={9} rot={-10} /> };
 
 const SHINE_CSS = `.rw-sweep{animation:rw-sweep 4.8s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes rw-sweep{0%{transform:translateX(-80px)}36%,100%{transform:translateX(130px)}}

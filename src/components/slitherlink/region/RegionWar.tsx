@@ -397,7 +397,7 @@ export default function RegionWar() {
                 <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10px] text-white/45">
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] ring-[1.5px] ring-white shadow-[0_0_6px_rgba(255,255,255,.8)]" />{t('legendMine')}</span>
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-white/70" />{t('legendOpen')}</span>
-                  <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone')}</span>
+                  <span className="flex items-center gap-1"><Crown size={10} className="text-[#ffd36b]" />{t('legendThrone', { score: state?.cells[THRONE]?.score ?? 3 })}</span>
                   <span className="flex items-center gap-1"><i className="h-2.5 w-2.5 rounded-[2px] outline-dashed outline-1 outline-[#ffd36b]" />{t('legendRetake')}</span>
                 </p>
               </div>
