@@ -1530,6 +1530,11 @@ const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
   {
     date: '12/19', icon: BellRing,
+    ko: { title: '오픈 대전 초대가 홈·모든 AI전까지', desc: '대기실의 「홈·AI전 중인 N명에게 초대 보내기」가 이제 이 게임 AI전뿐 아니라 홈 화면에 있는 사람과 어떤 게임이든 AI전 중인 사람에게 가요. 누를 때만 보내고(1분에 한 번, 방마다 5번까지), 알림엔 게임 이름이 함께 떠요.' },
+    en: { title: 'Open match invites reach home and every AI game', desc: 'The waiting room\'s invite button now reaches people on the home page and people playing any game\'s AI, not only this game\'s. It sends only when you press it (once a minute, 5 per room), and the invite shows the game\'s name.' },
+  },
+  {
+    date: '12/19', icon: BellRing,
     ko: { title: '오픈 대전 초대: 「초대 받기」 켜기·끄기', desc: '초대 알림 아래 스위치로 초대 받기를 끌 수 있어요. 「오늘만」이 아니라 다시 켤 때까지 꺼져 있고, 홈의 오픈 대전 바 아래에서 다시 켤 수 있어요.' },
     en: { title: 'Open match invites: a Get invites switch', desc: 'The switch under an invite turns invites off, not just for today but until you turn them back on, which you can do under the open match bar on home.' },
   },
