@@ -35,12 +35,9 @@ export const LOCKS3: LockSpec[] = [
     ['p-l1', 'pair', ['serin-phone']],
     ['p-l28', 'pair', ['serin-phone']],
     ['hidden-album', 'digits', ['serin-phone'], 6],
-    ['p-l36', 'pair', ['serin-phone'], undefined, true],
     ['call-jaeyoon', 'look', ['hidden-album']],
     ['p-l3', 'pair', ['clutch'], undefined, true],
     ['p-l5', 'pair', ['serin-phone'], undefined, true],
-    ['p-l22', 'pair', ['board-1'], undefined, true],
-    ['p-l1-22', 'pair', ['serin-phone'], undefined, true],
     ['act1-end', 'look', ['board-1', 'clutch', 'p-l1', 'p-l28', 'hidden-album', 'call-jaeyoon', 'j1']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   ...([
@@ -63,9 +60,7 @@ export const LOCKS3: LockSpec[] = [
     ['p-l29', 'pair', ['s2-05'], undefined, true],
     ['p-l17', 'pair', ['s2-10'], undefined, true],
     ['p-l33', 'pair', ['s2-12'], undefined, true],
-    ['p-l34', 'pair', ['s2-12'], undefined, true],
     ['act2-end', 'look', ['s2-01', 's2-07', 's2-11', 'h2', 'g1', 'm2', 'p-l30', 'p-l32']],
-    ['p-l31', 'pair', ['act2-end'], undefined, true],
     ['p-l35', 'pair', ['act2-end'], undefined, true],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(2, i, '', id, kind, requires, length, optional)),
   // Act 3: d1–d3 and n1–n3 are lines of the last two statements
