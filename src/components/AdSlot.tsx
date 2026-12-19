@@ -21,7 +21,8 @@ const LABEL = { ko: '광고', en: 'Advertisement' } as const;
  * - in-article and multiplex placements (AD_KIND) get Google's fluid / autorelaxed code with a reserved min height.
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
  * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
- * of the viewport (lazy).
+ * of the viewport (lazy). Every unit's box (the <ins>, or the development placeholder) carries data-ad-box, so floating
+ * buttons can step aside while an ad scrolls under them (src/lib/useOverAd.ts).
  */
 function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, thin = false, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
@@ -91,7 +92,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <div className={className} data-play-hide="ads" data-focus-hide={focusHide}>
         {gap}
       <p className={labelClass}>{label}</p>
-        <div className={`flex ${fixed ?? height} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
+        <div data-ad-box className={`flex ${fixed ?? (card ? (typeof card === 'string' ? card : 'h-[250px]') : height)} items-center justify-center rounded-[12px] border border-dashed text-[10px] font-bold ${tone === 'dark' ? 'border-white/20 text-white/30' : 'border-black/20 text-black/30'}`}>
           AD · {placement}
         </div>
       </div>
@@ -108,6 +109,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
+        data-ad-box
         className={`adsbygoogle block w-full ${kind === 'in-article' ? 'min-h-[280px] text-center' : 'min-h-[300px]'}`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
@@ -124,6 +126,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
+        data-ad-box
         className={`adsbygoogle block overflow-hidden ${fixed}`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
@@ -137,6 +140,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
+        data-ad-box
         className={`adsbygoogle block w-full overflow-hidden rounded-xl ${typeof card === 'string' ? card : 'h-[250px]'}`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
@@ -152,6 +156,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       <ins
         key={`${slot}-${pathname}`}
         ref={ref}
+        data-ad-box
         className={`adsbygoogle block w-full overflow-hidden ${height}`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}

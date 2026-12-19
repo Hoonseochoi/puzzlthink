@@ -1,12 +1,16 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { pageMetadata, thumbImages } from '@/lib/seo';
 import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
 
 const BASE_URL = 'https://www.puzzlthink.com';
+/** One ad row after this many game cards (a card is about a phone screen tall). */
+const AD_EVERY = 6;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -56,12 +60,13 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
         </nav>
 
         <div className="mt-10 flex flex-col gap-5">
-          {GAMES.map((game) => {
+          {GAMES.map((game, index) => {
             const key = `games.${game.id}` as const;
             const rules = t.raw(`${key}.rules`) as string[];
             const solo = game.id === 'parking' || game.id === 'threeDoors' || game.id === 'kakuro' || game.id === 'fogSlither' || game.id === 'lightup' || game.id === 'sudoku' || game.id === 'blindGomoku' || game.id === 'propositionGo';
             return (
-              <article key={game.id} id={game.id} data-play-game={game.id} className="scroll-mt-24 overflow-hidden rounded-[24px] border border-black/10 bg-[#f9f7f1] shadow-[0_18px_50px_rgba(30,38,36,0.08)] sm:rounded-[32px]">
+              <Fragment key={game.id}>
+              <article id={game.id} data-play-game={game.id} className="scroll-mt-24 overflow-hidden rounded-[24px] border border-black/10 bg-[#f9f7f1] shadow-[0_18px_50px_rgba(30,38,36,0.08)] sm:rounded-[32px]">
                 <div className="h-1.5" style={{ background: game.color }} />
                 <div className="p-5 sm:p-7">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -118,6 +123,11 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
                   </div>
                 </div>
               </article>
+              {/* An ad after every 6th game (several screens apart on a phone), never after the last. The card above ends
+                  in text; the band below keeps the next card's 플레이 / 공략 buttons (under its title on a phone, beside
+                  it from sm) ~150px away. */}
+              {(index + 1) % AD_EVERY === 0 && index + 1 < GAMES.length && <AdBand className="pt-3 pb-8 sm:pb-28" />}
+              </Fragment>
             );
           })}
         </div>

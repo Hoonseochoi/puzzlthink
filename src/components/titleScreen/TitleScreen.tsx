@@ -10,7 +10,7 @@ import { anyGuidePath } from '@/content/guides';
 import type { ReplayGame } from '@/lib/logicReplay';
 import LogicReplayButton from '@/components/logic/LogicReplay';
 import GameRankCard from '@/components/GameRankCard';
-import AdSlot from '@/components/AdSlot';
+import AdBand from '@/components/AdBand';
 import BlockStackModeIntro from '@/components/logic/BlockStackModeIntro';
 import PropRankCard from '@/components/propositionGo/PropRankCard';
 import { GameUpdatesSection } from '@/components/GameUpdates';
@@ -84,7 +84,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
           {/* A one-line way in under the hook (English logic puzzles): what it is called elsewhere, free, no sign-up. */}
           {t.has(`${key}.lede`) && <p className={`mx-auto mt-1.5 max-w-[340px] break-keep text-[12.5px] font-semibold leading-[1.5] md:mx-0 md:max-w-[460px] md:text-[14px] ${dark ? 'text-white/45' : 'text-black/45'}`}>{t(`${key}.lede`)}</p>}
           <Island name="title-actions"><TitleActions guide={guide} dark={dark} /></Island>
-          {/* Key facts: one row of three, the line between the buttons above and the ad below. */}
+          {/* Key facts: one row of three under the buttons. */}
           <dl className={`mt-4 grid grid-cols-3 divide-x border-t pt-3 md:max-w-[460px] ${line} ${dark ? 'border-white/10' : 'border-black/10'}`}>
             {facts.map(([Icon, label, value]) => (
               <div key={label} className="min-w-0 px-1.5 first:pl-0 last:pr-0 md:px-3 md:first:pl-0">
@@ -96,17 +96,19 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
         </div>
       </div>
 
-      {/* The intro ad: its own zone under a rule, well away from the start buttons, with the space held before it fills. */}
-      <div className={`mt-7 border-t pt-4 ${dark ? 'border-white/10' : 'border-black/10'}`}>
-        <AdSlot placement="intro" tone={tone} card="h-[250px]" />
-      </div>
-
-      {/* Who is on top, then what the game is (블록쌓기: its 기본 / 유리 블록 switch carries both). */}
+      {/* Who is on top (블록쌓기: its 기본 / 유리 블록 switch carries the ranking and what the mode is). */}
       {id === 'blockstack' ? <div className="mt-5"><BlockStackModeIntro /></div> : <>
         {hasRankCard(id) && <div className="mt-5"><GameRankCard game={id} tone={tone} /></div>}
         {id === 'propositionGo' && <div className="mt-5"><PropRankCard /></div>}
-        <p className={`mt-5 max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(`${key}.tagline`)}</p>
       </>}
+
+      {/* The intro ad: its own zone between two rules, under the ranking card (its rows hold no control) and above the
+          description, so the start buttons, the ranking's 전체 보기 and the update notes all stay ~150px away (블록쌓기 has no
+          description there, so a taller band). */}
+      <AdBand placement="intro" tone={tone} className={`mt-6 border-y pt-8 ${id === 'blockstack' ? 'pb-32' : 'pb-20'} ${dark ? 'border-white/10' : 'border-black/10'}`} />
+
+      {/* What the game is. */}
+      {id !== 'blockstack' && <p className={`mt-5 max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(`${key}.tagline`)}</p>}
       {extra && <div className="mt-3">{extra}</div>}
 
       {hasGameUpdates(id) && <div className="mt-4"><GameUpdatesSection game={id} tone={tone} /></div>}

@@ -87,6 +87,6 @@ export default function GyulhapRoomView({ code }: { code: string }) {
     </main>
     {/* the match is over: the result's medium banner takes the play-area ad's place */}
     {state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 sm:px-4 lg:px-6" />}
-    {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
+    <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
   </div>;
 }

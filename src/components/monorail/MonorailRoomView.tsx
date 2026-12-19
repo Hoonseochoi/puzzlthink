@@ -139,7 +139,7 @@ export default function MonorailRoomView({ code }: { code: string }) {
             {playing && mySeat !== null && <button onClick={() => { if (window.confirm(tm('resignConfirm'))) dispatch({ t: 'resign' }); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13} />{tm('resign')}</button>}
           </aside>
         </main>
-        {state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>
+        <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" /></>
       )}
       <MonorailTurnDock active={myTurn} state={game} draft={draft} onCommit={commit} onImpossible={impossible} onProve={prove} onGiveUp={giveUp} />
     </div>

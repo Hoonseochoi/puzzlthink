@@ -397,7 +397,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
           </section>
           {/* the match is over: the result's medium banner takes the play-area ad's place */}
           {phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
-          {phase !== 'lobby' && phase !== 'finished' && problem && <PlayAreaAd grid />}
+          {(phase === 'lobby' || phase === 'deal' || (phase !== 'finished' && problem)) && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>

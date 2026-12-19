@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play, Trophy } from 'lucide-react';
+import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, LightUpPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
 import { KakuroPreview } from '@/components/kakuro/KakuroArt';
@@ -90,6 +91,10 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
             {why.map((w) => <div key={w.title} className="rounded-[20px] border border-black/10 bg-white/70 p-5"><h3 className="font-black">{w.title}</h3><p className="mt-1.5 break-keep text-sm leading-7 text-black/55">{w.body}</p></div>)}
           </div>
         </section>
+
+        {/* One ad between the reading (why these puzzles: text only above it) and the FAQ, whose first question is
+            held ~150px below it by the band. */}
+        <AdBand className="mt-12 pb-14" />
 
         <section className="mt-12">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{t('faqTitle')}</h2>

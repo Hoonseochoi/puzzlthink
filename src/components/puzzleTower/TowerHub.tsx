@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown, Clock, Crown, Play, Trophy } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand from '@/components/AdBand';
 import { useAuth } from '@/components/AuthProvider';
 import GameUpdates from '@/components/GameUpdates';
 import { Stone } from '@/components/StoneAvatar';
@@ -220,6 +221,10 @@ export default function TowerHub() {
             )}
           </div>
         </Section>
+
+        {/* One ad between the rewards (a clear band under their last row and the border switch) and the rules (text
+            only, then the floor list's toggle further down). */}
+        <AdBand placement="list" tone="dark" className="pt-28" />
 
         {/* rules */}
         <Section title={c.rules}>
