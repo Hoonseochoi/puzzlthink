@@ -417,7 +417,9 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
     const timer = window.setInterval(() => {
       const view = stateRef.current;
       if (!view || !channelRef.current || Date.now() - hostSeenAt.current < HANDOFF_MS) return;
-      const present = peersRef.current;
+      // A host still connected but silent (a frozen page: no state, no heartbeat) is not a candidate, or it would keep
+      // "winning" as the earliest to join and nobody would take over until its connection dropped.
+      const present = peersRef.current.filter((p) => p.id !== hostIdRef.current);
       const seated = present.filter((p) => seatOf(view, p.id) !== null);
       const next = [...(seated.length ? seated : present)].sort((a, b) => a.at - b.at || a.id.localeCompare(b.id))[0];
       if (next?.id === me.id) takeOverRef.current?.();

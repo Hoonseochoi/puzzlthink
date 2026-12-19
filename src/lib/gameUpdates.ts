@@ -1534,6 +1534,16 @@ const ROOM_CHAT_NOTE: GameUpdate = {
 const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
   {
+    date: '12/19', icon: Timer,
+    ko: { title: '오픈 대전: 인원이 다 차면 자동으로 시작해요', desc: '자리가 모두 차면 모두의 화면에 「곧 시작해요 10…」이 뜨고, 끝나면 게임이 저절로 시작돼요. 방장은 「지금 시작」으로 바로 시작할 수 있고, 누가 나가면 멈춰요.' },
+    en: { title: 'Open matches start by themselves when full', desc: 'Once every seat is taken, everyone sees a 10-second countdown and the match then starts on its own. The host can start at once, and someone leaving stops it.' },
+  },
+  {
+    date: '12/19', icon: DoorOpen,
+    ko: { title: '연습 중에도 「게임에 진입하기」', desc: '게임이 시작됐는데 아직 연습 게임이나 대기실이 보이면, 화면 위에 「게임에 진입하기」 버튼이 떠서 바로 게임 방으로 들어갈 수 있어요. 방장 화면이 멈추면 다른 사람이 방장을 이어받아 진행해요.' },
+    en: { title: '「Enter the game」 even during practice', desc: 'If the match has started but you still see the practice game or the waiting room, an 「Enter the game」 button at the top takes you straight in. If the host\'s screen freezes, another player takes over and carries on.' },
+  },
+  {
     date: '12/19', icon: DoorOpen,
     ko: { title: '오픈 대전이 시작되면 모두 게임 방으로 꼭 옮겨 가요', desc: '방장이 시작했는데 누군가는 대기실에 남아 게임이 멈추던 문제를 고쳤어요. 이동이 늦어지면 게임 방을 바로 다시 불러오고, 「게임 방으로 가기」 버튼도 보여요. 방장 왕관도 이제 실제 방장에게 붙어요.' },
     en: { title: 'Everyone reaches the game room when an open match starts', desc: 'Fixed: after the host started, someone could stay behind in the waiting room and the match stalled. A slow move now reloads the game room, with a 「Go to the game room」 button, and the crown now sits on the actual host.' },
