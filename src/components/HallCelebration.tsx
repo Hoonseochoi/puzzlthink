@@ -66,6 +66,14 @@ export function Fireworks() {
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[101] h-full w-full" />;
 }
 
+/** The popup's ResultAd, rendered after the fireworks' last burst has fallen away (~3s): it sits below every
+ *  button, so appearing late moves nothing the player is about to tap. */
+function LateAd() {
+  const [on, setOn] = useState(false);
+  useEffect(() => { const id = window.setTimeout(() => setOn(true), 3500); return () => window.clearTimeout(id); }, []);
+  return on ? <ResultAd className="mt-2" /> : null;
+}
+
 /** "You made the Hall of Fame" popup with fireworks, shown when a saved win lifts the player into the top 3. */
 export default function HallCelebration() {
   const t = useTranslations('Common');
@@ -104,8 +112,9 @@ export default function HallCelebration() {
           <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className="rounded-[12px] bg-[#ffd36e] py-3 text-sm font-black text-[#2a2118] hover:bg-[#ffe09a]">{t('hallCongratsView')}</button>
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('hallCongratsClose')}</button>
         </div>
-        {/* after every button of the card, opening with its empty band */}
-        <ResultAd className="mt-2" />
+        {/* after every button of the card, opening with its empty band; only once the fireworks (drawn above the
+            card) are over, so no confetti ever falls across the ad */}
+        <LateAd />
       </div>
     </div>
   );

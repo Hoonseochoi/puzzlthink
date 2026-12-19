@@ -216,7 +216,7 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
               {!playing && phase !== 'finished' && <p className="mt-3 text-center text-xs text-white/45">{r.spectating}</p>}
             </div>
             {/* the match is over: the result's medium banner takes the play-area ad's place */}
-            {phase === 'finished' && <ResultAd className="pt-20 pb-8" />}
+            {phase === 'finished' && <ResultAd className="pt-20" />}
             <PlayAreaAd />
           </>
         )}

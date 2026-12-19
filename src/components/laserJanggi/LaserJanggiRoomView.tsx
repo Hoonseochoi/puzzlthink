@@ -129,6 +129,6 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
         {state.phase !== 'lobby' && <PlayAreaAd only="mobile" />}
         <div className="rounded-[12px] border border-white/10 bg-black/25 p-3 text-[10px] leading-4 text-white/35">{t('timeoutRule')}</div>
       </aside>
-    </main>{state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 pb-8 lg:px-6" />}{state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>}
+    </main>{state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 lg:px-6" />}{state.phase !== 'lobby' && <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />}</>}
   </div>;
 }

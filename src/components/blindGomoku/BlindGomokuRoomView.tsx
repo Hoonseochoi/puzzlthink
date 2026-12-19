@@ -255,7 +255,7 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
           </aside>
         </main>
         {/* the match is over: the result's medium banner takes the play-area ad's place */}
-        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20 pb-8" />}
+        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
       </>)}
     </div>

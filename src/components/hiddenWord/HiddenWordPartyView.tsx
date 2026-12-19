@@ -178,7 +178,7 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
               {phase === 'finished' && <FinalStage state={state} mySeat={mySeat} name={name} t={t} p={p} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
             </div>
             {/* the match is over: the result's medium banner takes the play-area ad's place */}
-            {phase === 'finished' && <ResultAd className="pt-20 pb-8" />}
+            {phase === 'finished' && <ResultAd className="pt-20" />}
             <PlayAreaAd />
           </>
         )}
