@@ -117,8 +117,11 @@ function useRecords(uids: string[], myUid: string | undefined) {
 
 /** How long the in-app move to the room page may take before the room page is loaded outright. */
 const MOVE_GRACE_MS = 3500;
-/** The countdown once every seat has a person, and how long the 'stopped' note stays after someone leaves. */
-const AUTO_START_MS = 10_000;
+/** Auto-start: from this many people (or the game's own minimum, if higher); the countdown while seats are still open
+ *  (time for invites), at most this much once every seat is taken; how long the 'stopped' note stays. */
+const AUTO_MIN = 2;
+const AUTO_OPEN_MS = 20_000;
+const AUTO_FULL_MS = 10_000;
 const STOPPED_NOTE_MS = 3500;
 
 const played = (r: Tally | null | undefined) => !!r && r.win + r.loss + r.draw > 0;
@@ -131,7 +134,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const modes = GAME_MODES[game];
   const option = modes.rooms[variant] ?? modes.rooms[0];
   const [defaultName] = useState(() => `${t('guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
-  const { status, state, peers, hostOnline, hostId, me, dispatch, emote } = useRoom(code, defaultName);
+  const { status, state, peers, hostOnline, hostId, hostAuto, setAuto, me, dispatch, emote } = useRoom(code, defaultName);
   const locale = useLocale();
   useEffect(() => { markOpenRoom(code); }, [code]);
   const [now, setNow] = useState(() => Date.now());
@@ -153,25 +156,37 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const canStart = !!me?.isHost && state?.phase === 'lobby' && humans >= need;
   const isHost = !!me?.isHost;
 
-  // Auto-start: once every seat has a person, a countdown runs on every screen and the host's page starts the match
-  // when it ends (the host can still start at once). Each page times it from when it saw the room fill up, so a guest
-  // who takes over as host meanwhile already has it running and finishes it; the engines refuse a second start.
-  // Someone leaving (the room no longer full) stops it.
-  const full = status === 'online' && state?.phase === 'lobby' && capacity > 0 && humans >= capacity;
-  const [fullSince, setFullSince] = useState<number | null>(null);
+  // Auto-start: once at least 2 people are in (or the game's own minimum), a countdown runs on every screen and the
+  // host's page starts the match when it ends (the host can still start at once). Not full: 20 s, so invites still have
+  // time; once full: at most 10 s more. A join never restarts it; dropping below the minimum stops it. Each page times it
+  // from what it saw, so a guest who takes over as host meanwhile already has it running and finishes it; the engines
+  // refuse a second start. Empty seats then go to AI where the game does that on a manual start too.
+  const armed = status === 'online' && state?.phase === 'lobby' && capacity > 0 && humans >= Math.max(AUTO_MIN, need);
+  const full = armed && humans >= capacity;
+  const [armedAt, setArmedAt] = useState<number | null>(null);
+  const [startsAt, setStartsAt] = useState(0);
+  const [wasFull, setWasFull] = useState(false);
   const [stoppedAt, setStoppedAt] = useState(0);
-  if (full !== (fullSince !== null)) {
-    if (!full && state?.phase === 'lobby') setStoppedAt(now);
-    setFullSince(full ? now : null);
-  }
-  const countdown = fullSince !== null ? Math.max(1, Math.ceil((fullSince + AUTO_START_MS - now) / 1000)) : null;
-  const autoDue = isHost && fullSince !== null && now >= fullSince + AUTO_START_MS;
+  // A guest follows the time the host announces (a latecomer would otherwise count from its own arrival), within reason.
+  const announced = !isHost && hostAuto && hostAuto > now - 5000 && hostAuto <= now + AUTO_OPEN_MS ? hostAuto : null;
+  if (armed !== (armedAt !== null)) {
+    if (!armed && state?.phase === 'lobby') setStoppedAt(now);
+    setArmedAt(armed ? now : null);
+    setStartsAt(armed ? announced ?? now + (full ? AUTO_FULL_MS : AUTO_OPEN_MS) : 0);
+    setWasFull(full);
+  } else if (armed && full !== wasFull) {
+    setWasFull(full);
+    if (full) setStartsAt(Math.min(startsAt, now + AUTO_FULL_MS));
+  } else if (armed && announced && announced !== startsAt) setStartsAt(announced); // kept if this page takes over as host
+  useEffect(() => { if (isHost) setAuto?.(armedAt !== null ? startsAt : null); }, [isHost, armedAt, startsAt, setAuto]);
+  const countdown = armedAt !== null ? Math.max(1, Math.ceil((startsAt - now) / 1000)) : null;
+  const autoDue = isHost && armedAt !== null && now >= startsAt;
   const autoFired = useRef<number | null>(null);
   useEffect(() => {
-    if (!autoDue || autoFired.current === fullSince) return;
-    autoFired.current = fullSince;
+    if (!autoDue || autoFired.current === armedAt) return;
+    autoFired.current = armedAt;
     dispatch({ t: 'start' });
-  }, [autoDue, fullSince, dispatch]);
+  }, [autoDue, armedAt, dispatch]);
 
   // The host keeps the room in the public list while it waits, and takes it off when it starts or closes.
   useEffect(() => {
@@ -229,7 +244,8 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const uids = seats.flatMap((seat) => { const uid = seat ? peerOf(seat.id)?.uid : undefined; return uid ? [uid] : []; }).sort();
   const records = useRecords(uids, user?.id);
   const shownTitle = isHost ? (title.trim() || listedTitle || (me ? t('defaultTitle', { name: me.name }) : '')) : listedTitle;
-  const startLabel = option.fillAi !== false && humans < capacity && need < capacity ? t('startWithAi', { n: humans, cap: capacity }) : t('start');
+  const aiFills = option.fillAi !== false && humans < capacity && need < capacity; // empty seats go to AI on start
+  const startLabel = aiFills ? t('startWithAi', { n: humans, cap: capacity }) : t('start');
 
   const body = (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
@@ -307,7 +323,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
                 <button type="button" disabled={!canStart} onClick={() => dispatch({ t: 'start' })} className="flex w-full items-center justify-center gap-2 rounded-md bg-(--accent) py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none">
                   <Play size={15} fill="currentColor" />{startLabel}
                 </button>
-                <p className="break-keep text-center text-[10px] leading-4 text-white/40">{countdown !== null ? t('autoHint', { n: countdown }) : canStart ? t('startHint') : t('needMore', { n: need })}</p>
+                <p className="break-keep text-center text-[10px] leading-4 text-white/40">{countdown !== null ? t(aiFills ? 'autoHintAi' : 'autoHint', { n: countdown }) : canStart ? t('startHint') : t('needMore', { n: need })}</p>
                 {/* Invite the people on the home page and in any AI game right now (a popup on their screen), by hand only. */}
                 {state.phase === 'lobby' && capacity > 0 && <RoomInviteButton game={game} code={code} left={capacity - humans} />}
               </>
@@ -337,7 +353,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
       <span key={countdown} className="bw-result flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-(--accent) font-mono text-xl font-black text-(--accent-ink)">{countdown}</span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-black text-white">{t('autoSoon', { n: countdown })}</p>
-        <p className="mt-0.5 truncate text-[11px] font-bold text-white/55">{t('autoFull', { n: humans })}</p>
+        <p className="mt-0.5 break-keep text-[11px] font-bold leading-4 text-white/55">{full ? t('autoFull', { n: humans }) : t(aiFills ? 'autoOpenAi' : 'autoOpen', { n: humans, cap: capacity })}</p>
       </div>
       {isHost && <button type="button" onClick={() => dispatch({ t: 'start' })} className="shrink-0 rounded-xl bg-(--accent) px-3.5 py-2.5 text-xs font-extrabold text-(--accent-ink) hover:brightness-110">{t('startNow')}</button>}
     </div>
