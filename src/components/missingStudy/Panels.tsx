@@ -2,7 +2,7 @@
 
 // The intro letter, the 사건 노트 (cards + suspect board with pins), the hint sheet, the 신고 (accusation) and the
 // ending scenes with the result card.
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowRight, BookOpen, Check, ChevronLeft, Clock, FileSearch, Lightbulb, Pin, Puzzle, RotateCcw, Search, Siren, Sparkles, Trophy, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, ReportField, Sealed, StatementView } from '@/lib/missingStudy/types';
@@ -25,6 +25,7 @@ import { ResultReview } from './Reviews';
 import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { CombineBench, type CombineOutcome } from './CombineBench';
 import { TrueRankingBoard } from './TrueRanking';
+import EvidenceAd, { EVIDENCE_AD_EVERY, adAfter } from './EvidenceAd';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -129,7 +130,10 @@ export function Notebook({ clues, fresh, pins, sealed = [], combinable, onOpen, 
             {/* combining lives in its own tab (조합): here a card is only opened */}
             <button type="button" onClick={() => { setTab('combo'); play('tap'); }} className="ms-press mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/8 py-2.5 text-[13px] font-black text-[#f3e7d0]/85 ring-1 ring-[#b8292c]/40"><Puzzle size={14} />두 단서를 맞춰 보려면 「조합」 탭으로</button>
             <CardFilter cards={clues} value={filter} onChange={setFilter} />
-            {shown.length ? <div className="grid grid-cols-2 gap-2.5">{shown.map((c) => <ClueTile key={c.id} clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />)}</div>
+            {shown.length ? <div className="grid grid-cols-2 gap-2.5">{shown.map((c, i) => <Fragment key={c.id}>
+              <ClueTile clue={c} no={noOf(c.id)} fresh={fresh.includes(c.id)} pinned={pins[c.id]} onOpen={() => onOpen(c.id)} />
+              {adAfter(i, shown.length, EVIDENCE_AD_EVERY.grid) && <div className="ad-row col-span-full"><EvidenceAd /></div>}
+            </Fragment>)}</div>
               : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-[#f3e7d0]/50">이 조건의 단서가 없어요.</p>}
           </>
             : <p className="py-16 text-center text-[13px] font-bold text-[#f3e7d0]/50">아직 모은 단서가 없어요. 서재를 둘러보세요.</p>
@@ -194,6 +198,8 @@ export function ClueViewer({ clue, no, pinned, onPin, onClose, titleOf, extra }:
             <Portrait id={s.id} size={40} expr={pinned === s.id ? 'nervous' : 'neutral'} /><span className="mt-0.5 text-[10.5px] font-black">{s.name}</span></button>)}</div>
         </div>
         <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl bg-white/10 py-3.5 text-[14px] font-black text-white">닫기</button>
+        {/* the evidence banner: below 닫기, past a wide empty band (./EvidenceAd) */}
+        <EvidenceAd gap="end" />
       </div>
     </div>
   );

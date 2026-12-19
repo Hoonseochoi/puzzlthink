@@ -17,6 +17,7 @@ import { play } from '@/lib/missingStudy/sfx';
 import { ClueTile } from './ClueCard';
 import { Portrait } from './Cast';
 import { CombineBench } from './CombineBench';
+import EvidenceAd, { EVIDENCE_AD_EVERY, adAfter } from './EvidenceAd';
 
 export type BoxCard = { clue: Clue; no: number; act: number };
 export type Kind = 'object' | 'doc' | 'phone' | 'talk' | 'deduction';
@@ -109,7 +110,7 @@ export function EvidenceBox({ cards, fresh, recent = [], people, files, stars, t
             {!shown.length && <p className="mt-8 text-center text-[13px] font-bold text-white/45">{top.length ? '여기에 맞는 카드가 없어요.' : '아직 모은 증거가 없어요.'}</p>}
             {groups.map((g) => <section key={g.label ?? 'all'}>
               {g.label && <p className="mb-1.5 mt-2 text-[11px] font-black tracking-[0.2em] text-white/45">{g.label}</p>}
-              <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">{g.list.flatMap((x) => {
+              <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">{g.list.flatMap((x, i) => {
                 const more = stacks.get(x.clue.id) ?? [];
                 const open = opened.includes(x.clue.id);
                 return [x, ...(open ? more : [])].map((y, k) => {
@@ -122,7 +123,7 @@ export function EvidenceBox({ cards, fresh, recent = [], people, files, stars, t
                       {!k && more.length > 0 && <button type="button" onClick={() => setOpened((p) => (open ? p.filter((id) => id !== x.clue.id) : [...p, x.clue.id]))} className="ml-auto h-7 rounded-lg bg-[#d4b06a] px-2 text-[10.5px] font-black text-[#1d160f]">{x.clue.stackLabel ?? '재조사'} +{more.length}</button>}
                     </div>
                   </div>;
-                });
+                }).concat(adAfter(i, g.list.length, EVIDENCE_AD_EVERY.wideGrid) ? [<div key={`ad-${x.clue.id}`} className="ad-row col-span-full"><EvidenceAd /></div>] : []);
               })}</div>
             </section>)}
           </div>
@@ -150,6 +151,7 @@ export function EvidenceBox({ cards, fresh, recent = [], people, files, stars, t
 
         {tab === 'note' && <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-[max(env(safe-area-inset-bottom),16px)]">
           {rules}
+          <EvidenceAd />
           <p className="mb-1.5 mt-5 text-[11px] font-black tracking-[0.2em] text-white/45">회장의 말 {words.length}/7</p>
           {words.length ? <div className="space-y-1.5">{words.map((w) => <button key={w.id} type="button" onClick={() => onOpen(w)} className="block w-full rounded-xl bg-[#f6eedd] px-3 py-2.5 text-left font-serif text-[13px] leading-6 text-[#33271d]">{w.summary}</button>)}</div>
             : <p className="text-[12.5px] font-bold text-white/40">아직 모은 말이 없어요.</p>}

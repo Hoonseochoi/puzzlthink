@@ -6,11 +6,12 @@
 // together. A right pair opens a new fact (and sometimes a card, a tie or the next step); a wrong one only says
 // "연결되지 않아요", with nothing counted. 모아 is a hint button here: she names cards to look at together, never what
 // they mean. The warrant opens from here when the case allows it.
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, FileSignature, Link2, Plus, Search, Sparkles, X } from 'lucide-react';
 import type { Clue } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
 import { kindOf } from '../missingStudy/ClueCard';
+import EvidenceAd, { EVIDENCE_AD_EVERY, adAfter } from '../missingStudy/EvidenceAd';
 
 export type Fact3 = { id: string; text: string; cards: string[] };
 
@@ -92,7 +93,7 @@ export function Box3({ cards, fresh, side, facts, cardOf, made, total, busy, onO
               <p className="mt-1 flex flex-wrap gap-1">{f.cards.map((id) => { const c = cardOf(id); return c ? <button key={id} type="button" onClick={() => onOpenCard(c)} className="ms-press rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] font-bold text-white/70">{c.title}</button> : null; })}</p>
             </div>)}
           </section>}
-          {keyCards.map(row)}
+          {keyCards.map((c, i) => <Fragment key={c.id}>{row(c)}{adAfter(i, keyCards.length, EVIDENCE_AD_EVERY.rows) && <EvidenceAd />}</Fragment>)}
           {sideCards.length > 0 && <div className="mt-2 border-t border-white/[0.06] pt-1">
             <button type="button" data-box-side onClick={() => { play('tap'); setShowSide((v) => !v); }} className="ms-press flex w-full items-center gap-1.5 rounded-xl px-1 py-2 text-left text-[12px] font-black text-white/55">
               {showSide ? <ChevronDown size={14} /> : <ChevronRight size={14} />}<span className="flex-1">배경 기록</span><span className="font-mono text-[11px] text-white/35">{sideCards.length}</span>
