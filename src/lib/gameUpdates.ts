@@ -1535,8 +1535,8 @@ const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
   {
     date: '12/19', icon: Timer,
-    ko: { title: '오픈 대전: 2명이 모이면 자동으로 시작해요', desc: '2명이 모이면 모두의 화면에 20초 카운트다운이 뜨고(그 사이 들어온 사람도 같이 해요), 자리가 다 차면 10초 안에 시작돼요. 빈자리는 AI가 채우는 게임에선 AI가 채워요. 방장은 「지금 시작」으로 바로 시작할 수 있고, 2명 아래로 줄면 멈춰요.' },
-    en: { title: 'Open matches start by themselves from 2 players', desc: 'With 2 players in, everyone sees a 20-second countdown (anyone joining meanwhile plays too), cut to 10 seconds once every seat is taken; in games that fill empty seats with AI, AI fills them. The host can start at once, and dropping below 2 stops it.' },
+    ko: { title: '오픈 대전: 2명이 모이면 자동으로 시작해요', desc: '2명이 모이면 모두의 화면에 20초 카운트다운이 뜨고(그 사이 들어온 사람도 같이 해요), 자리가 다 차면 10초 안에 시작돼요. 빈자리는 AI가 채우는 게임에선 AI가 채워요. 방장은 「지금 시작」으로 바로 시작하거나 「자동 시작」을 꺼서 더 기다릴 수 있고(다음 방에도 기억해요), 2명 아래로 줄면 멈춰요.' },
+    en: { title: 'Open matches start by themselves from 2 players', desc: 'With 2 players in, everyone sees a 20-second countdown (anyone joining meanwhile plays too), cut to 10 seconds once every seat is taken; in games that fill empty seats with AI, AI fills them. The host can start at once or switch auto-start off to wait for more (remembered for the next room), and dropping below 2 stops it.' },
   },
   {
     date: '12/19', icon: DoorOpen,

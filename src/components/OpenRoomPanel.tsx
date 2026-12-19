@@ -120,9 +120,22 @@ const MOVE_GRACE_MS = 3500;
 /** Auto-start: from this many people (or the game's own minimum, if higher); the countdown while seats are still open
  *  (time for invites), at most this much once every seat is taken; how long the 'stopped' note stays. */
 const AUTO_MIN = 2;
+const AUTO_KEY = 'puzzlthink_open_autostart'; // '0' = the host switched auto-start off
 const AUTO_OPEN_MS = 20_000;
 const AUTO_FULL_MS = 10_000;
 const STOPPED_NOTE_MS = 3500;
+
+/** The host's 「자동 시작」 switch (label beside it). */
+function AutoSwitch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} data-auto-switch={on ? 'on' : 'off'} onClick={() => onChange(!on)} className="flex items-center gap-1.5 text-[11px] font-bold text-white/70">
+      <span>{label}</span>
+      <span className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-[#3ddc97]' : 'bg-white/20'}`}>
+        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-[left] ${on ? 'left-[18px]' : 'left-0.5'}`} />
+      </span>
+    </button>
+  );
+}
 
 const played = (r: Tally | null | undefined) => !!r && r.win + r.loss + r.draw > 0;
 
@@ -134,7 +147,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const modes = GAME_MODES[game];
   const option = modes.rooms[variant] ?? modes.rooms[0];
   const [defaultName] = useState(() => `${t('guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
-  const { status, state, peers, hostOnline, hostId, hostAuto, setAuto, me, dispatch, emote } = useRoom(code, defaultName);
+  const { status, state, peers, hostOnline, hostId, hostAuto, hostAutoOff, setAuto, me, dispatch, emote } = useRoom(code, defaultName);
   const locale = useLocale();
   useEffect(() => { markOpenRoom(code); }, [code]);
   const [now, setNow] = useState(() => Date.now());
@@ -161,7 +174,20 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   // time; once full: at most 10 s more. A join never restarts it; dropping below the minimum stops it. Each page times it
   // from what it saw, so a guest who takes over as host meanwhile already has it running and finishes it; the engines
   // refuse a second start. Empty seats then go to AI where the game does that on a manual start too.
-  const armed = status === 'online' && state?.phase === 'lobby' && capacity > 0 && humans >= Math.max(AUTO_MIN, need);
+  // The host can switch it off to wait for more people (remembered on this device for the next room). Everyone follows the
+  // host's switch, carried in its presence; a guest who takes over as host keeps the room's last choice.
+  const [autoMine, setAutoMine] = useState(() => { try { return localStorage.getItem(AUTO_KEY) !== '0'; } catch { return true; } });
+  const [roomAutoOff, setRoomAutoOff] = useState<boolean | null>(null); // as last seen from another host
+  if (!isHost && me && hostId && hostId !== me.id && roomAutoOff !== !!hostAutoOff) setRoomAutoOff(!!hostAutoOff);
+  const [wasHost, setWasHost] = useState(isHost);
+  if (isHost !== wasHost) {
+    setWasHost(isHost);
+    if (isHost && roomAutoOff !== null) setAutoMine(!roomAutoOff);
+  }
+  const autoOn = isHost ? autoMine : !hostAutoOff;
+  const switchAuto = (on: boolean) => { setAutoMine(on); try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch { /* optional */ } };
+  const enough = status === 'online' && state?.phase === 'lobby' && capacity > 0 && humans >= Math.max(AUTO_MIN, need);
+  const armed = enough && autoOn;
   const full = armed && humans >= capacity;
   const [armedAt, setArmedAt] = useState<number | null>(null);
   const [startsAt, setStartsAt] = useState(0);
@@ -170,7 +196,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   // A guest follows the time the host announces (a latecomer would otherwise count from its own arrival), within reason.
   const announced = !isHost && hostAuto && hostAuto > now - 5000 && hostAuto <= now + AUTO_OPEN_MS ? hostAuto : null;
   if (armed !== (armedAt !== null)) {
-    if (!armed && state?.phase === 'lobby') setStoppedAt(now);
+    if (!armed && state?.phase === 'lobby' && autoOn) setStoppedAt(now); // someone left (not the switch)
     setArmedAt(armed ? now : null);
     setStartsAt(armed ? announced ?? now + (full ? AUTO_FULL_MS : AUTO_OPEN_MS) : 0);
     setWasFull(full);
@@ -178,7 +204,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
     setWasFull(full);
     if (full) setStartsAt(Math.min(startsAt, now + AUTO_FULL_MS));
   } else if (armed && announced && announced !== startsAt) setStartsAt(announced); // kept if this page takes over as host
-  useEffect(() => { if (isHost) setAuto?.(armedAt !== null ? startsAt : null); }, [isHost, armedAt, startsAt, setAuto]);
+  useEffect(() => { if (isHost) setAuto?.(armedAt !== null ? startsAt : null, !autoOn); }, [isHost, armedAt, startsAt, autoOn, setAuto]);
   const countdown = armedAt !== null ? Math.max(1, Math.ceil((startsAt - now) / 1000)) : null;
   const autoDue = isHost && armedAt !== null && now >= startsAt;
   const autoFired = useRef<number | null>(null);
@@ -323,11 +349,12 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
                 <button type="button" disabled={!canStart} onClick={() => dispatch({ t: 'start' })} className="flex w-full items-center justify-center gap-2 rounded-md bg-(--accent) py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none">
                   <Play size={15} fill="currentColor" />{startLabel}
                 </button>
+                <div className="flex items-center justify-center gap-2 text-[11px] font-bold text-white/60"><AutoSwitch on={autoOn} onChange={switchAuto} label={t('autoSwitch')} /></div>
                 <p className="break-keep text-center text-[10px] leading-4 text-white/40">{countdown !== null ? t(aiFills ? 'autoHintAi' : 'autoHint', { n: countdown }) : canStart ? t('startHint') : t('needMore', { n: need })}</p>
                 {/* Invite the people on the home page and in any AI game right now (a popup on their screen), by hand only. */}
                 {state.phase === 'lobby' && capacity > 0 && <RoomInviteButton game={game} code={code} left={capacity - humans} />}
               </>
-            ) : <p className="break-keep text-center text-[11px] leading-5 text-white/50">{t('waitHost')}</p>}
+            ) : <p className="break-keep text-center text-[11px] leading-5 text-white/50">{t(enough && !autoOn ? 'autoOffGuest' : 'waitHost')}</p>}
             <p className="break-keep text-center text-[10px] leading-4 text-white/35">{t('soloHint')}</p>
             <button type="button" onClick={leave} className="flex w-full items-center justify-center gap-1.5 rounded-md border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/60 hover:bg-white/10"><DoorOpen size={13} />{t('leave')}</button>
           </div>
@@ -355,7 +382,21 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
         <p className="text-sm font-black text-white">{t('autoSoon', { n: countdown })}</p>
         <p className="mt-0.5 break-keep text-[11px] font-bold leading-4 text-white/55">{full ? t('autoFull', { n: humans }) : t(aiFills ? 'autoOpenAi' : 'autoOpen', { n: humans, cap: capacity })}</p>
       </div>
-      {isHost && <button type="button" onClick={() => dispatch({ t: 'start' })} className="shrink-0 rounded-xl bg-(--accent) px-3.5 py-2.5 text-xs font-extrabold text-(--accent-ink) hover:brightness-110">{t('startNow')}</button>}
+      {isHost && <div className="flex shrink-0 flex-col items-end gap-1.5">
+        <button type="button" onClick={() => dispatch({ t: 'start' })} className="rounded-xl bg-(--accent) px-3.5 py-2 text-xs font-extrabold text-(--accent-ink) hover:brightness-110">{t('startNow')}</button>
+        <AutoSwitch on={autoOn} onChange={switchAuto} label={t('autoSwitch')} />
+      </div>}
+    </div>
+  ) : enough && !autoOn ? (
+    <div data-auto-held className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0d0d11]/95 p-3 backdrop-blur">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-black text-white">{t(isHost ? 'autoOffHost' : 'autoOffGuest')}</p>
+        <p className="mt-0.5 break-keep text-[11px] font-bold leading-4 text-white/55">{isHost ? t('autoOffHostHint') : t('players', { n: humans, cap: capacity })}</p>
+      </div>
+      {isHost && <div className="flex shrink-0 flex-col items-end gap-1.5">
+        <button type="button" onClick={() => dispatch({ t: 'start' })} className="rounded-xl bg-(--accent) px-3.5 py-2 text-xs font-extrabold text-(--accent-ink) hover:brightness-110">{t('startNow')}</button>
+        <AutoSwitch on={autoOn} onChange={switchAuto} label={t('autoSwitch')} />
+      </div>}
     </div>
   ) : status === 'online' && state?.phase === 'lobby' && now - stoppedAt < STOPPED_NOTE_MS ? (
     <div data-auto-stopped className="pointer-events-auto rounded-2xl border border-white/15 bg-[#0d0d11]/95 px-4 py-3 text-center text-xs font-bold text-white/70 backdrop-blur">{t('autoStopped')}</div>
