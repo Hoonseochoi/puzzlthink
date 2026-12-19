@@ -42,6 +42,7 @@ export function challengeText(c: TowerChallenge | null | undefined, limitSec: nu
     case 'margin': return en ? `win by ${c.points}+` : `${c.points}점 차 이상 승리`;
     case 'first': return en ? 'finish 1st' : '1등으로';
     case 'second': return en ? 'AI moves first' : 'AI 선공';
+    case 'score': return en ? `score ${c.points}+` : `${c.points}점 이상`;
   }
 }
 
@@ -61,6 +62,7 @@ export function floorFeel(f: TowerFloor, en: boolean): string {
   if (f.challenge?.kind === 'time') return en ? 'Tight clock: no time to second-guess.' : '빠듯한 시간, 망설일 틈이 없어요.';
   if (f.challenge?.kind === 'second') return en ? 'The AI starts. Take it back from behind.' : 'AI가 먼저 둬요. 뒤에서 뒤집어야 해요.';
   if (f.challenge?.kind === 'first') return en ? 'Only first place clears the floor.' : '1등만 이 층을 넘어요.';
+  if (f.challenge?.kind === 'score') return en ? `Scoring is not enough: reach ${f.challenge.points} points.` : `점수만 내선 부족해요. ${f.challenge.points}점 이상 내야 해요.`;
   if (f.challenge?.kind === 'margin') return en ? 'Winning is not enough: win big.' : '이기는 것만으론 부족해요. 크게 이겨야 해요.';
   if (f.boss) return en ? 'A boss floor guards the next ten.' : '다음 열 층을 지키는 보스 층.';
   return {

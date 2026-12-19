@@ -18,7 +18,7 @@ export type TowerAttempt = {
 /** How an attempt ended. */
 export type TowerResult =
   | { ok: true; floor: number; best: number; rank: number | null; icon: string | null; border: number | null; passed: number; next: TowerFloorRow | null; ms?: number; misses?: number; me?: number; opp?: number }
-  | { ok: false; floor: number; why: 'board' | 'flag' | 'slow' | 'miss' | 'lost' | 'hint' | 'margin' | 'place' | 'record' | 'left' | string; ms?: number; misses?: number; flagged?: boolean; best: number };
+  | { ok: false; floor: number; why: 'board' | 'flag' | 'slow' | 'miss' | 'lost' | 'hint' | 'margin' | 'score' | 'place' | 'record' | 'left' | string; ms?: number; misses?: number; flagged?: boolean; best: number };
 
 export type TowerMe = {
   best: number; reached_at: string | null; attempts: number; clears: number; border_off: boolean; rank: number | null; climbers: number;
