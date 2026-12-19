@@ -3,18 +3,19 @@
 # and opens the first PUZZLTHINK season from <at> (public.rw_pt_cutover, 20271230100000_pt_region_war.sql).
 #
 #   sh scripts/region-war/pt-cutover.sh --db <db> --check                 read-only: seasons, pools, what would happen
-#   sh scripts/region-war/pt-cutover.sh --db <db> --at '<time>' [--end '<time>'] --apply
+#   sh scripts/region-war/pt-cutover.sh --db <db> --apply [--at '<time>'] [--end '<time>']
 #
-#   <time>: anything postgres reads as timestamptz, with its zone, e.g. '2026-12-20 21:00+09', or 'now'.
-#           <at> may be up to an hour ago or in the future (the old season then runs until <at>, and the new one opens
-#           by itself at <at>). <end> defaults to the first Monday 00:00 KST at least 3 days after <at>.
+#   <time>: anything postgres reads as timestamptz, with its zone, e.g. '2026-12-20 21:00+09'. <at> defaults to now:
+#           the running season ends at once (finalized as usual) and the PUZZLTHINK season opens at once. <at> may also be
+#           up to an hour ago or in the future (the old season then runs until <at>, and the new one opens by itself at
+#           <at>). <end> defaults to the first Monday 00:00 KST at least 3 days after <at>.
 #   <db>:   postgres (live; owner's go-ahead only) or ms_test.
 #
 # Before --apply on live: the migration is applied, and the pools are loaded (reports/pt-region-war/, not in git):
 #   pool-fog-pt1.sql (8×8, 9×9 fog boards), pool-seeds-pt1.sql (private 11/12/13×13 slitherlink seeds).
 # Running --apply again for the same <at> changes nothing (it reports the season already open).
 set -e
-DB=""; AT=""; END=""; MODE=""
+DB=""; AT="now"; END=""; MODE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --db) DB="$2"; shift 2 ;;
@@ -25,7 +26,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[ -n "$DB" ] && [ -n "$MODE" ] || { sed -n '2,13p' "$0" >&2; exit 2; }
+[ -n "$DB" ] && [ -n "$MODE" ] || { sed -n '2,16p' "$0" >&2; exit 2; }
 PSQL="docker exec -i supabase-db psql -U postgres -d $DB -v ON_ERROR_STOP=1 -X"
 
 if ! $PSQL -Atc "select 1 from pg_proc where proname = 'rw_pt_cutover'" | grep -q 1; then
@@ -44,9 +45,9 @@ $PSQL -Atc "select 'pt_from=' || pt_from || ' fog_from=' || fog_from || ' mix=' 
 if [ "$MODE" = check ]; then
   echo "(check only: nothing changed)"; exit 0
 fi
-[ -n "$AT" ] || { echo "--apply needs --at" >&2; exit 2; }
 if [ "$DB" = postgres ]; then
-  printf "Cut over the LIVE region war at '%s'%s? type yes: " "$AT" "${END:+ (end $END)}"
+  WHEN="$AT"; [ "$AT" = now ] && WHEN="now ($(TZ=Asia/Seoul date '+%m/%d %H:%M KST'): the running season ends and is finalized at once)"
+  printf "Cut over the LIVE region war at %s%s? type yes: " "$WHEN" "${END:+ (end $END)}"
   read -r ok; [ "$ok" = yes ] || { echo "not applied"; exit 1; }
 fi
 ENDSQL="null"; [ -n "$END" ] && ENDSQL="'$END'::timestamptz"
