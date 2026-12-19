@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Crown, DoorOpen, Loader2, Lock, Pencil, Play, Swords, Users, X } from 'lucide-react';
 import { useRouter } from '@/i18n/routing';
 import type { GameId } from '@/lib/gameCatalog';
@@ -10,6 +10,7 @@ import { type GameResult, type Tally, fetchHeadToHeadAll, fetchVersusRecord, las
 import AuthButton from './AuthButton';
 import { useAuth } from './AuthProvider';
 import type { Peer } from '@/lib/room';
+import { leaveGame } from './focus/focusStore';
 import { RoomInviteButton } from './OpenInvite';
 import { GAME_MODES, type RoomHook, openVariants, roomHref } from './gameModes';
 import { usePlayApp } from './playApp/usePlayApp';
@@ -54,12 +55,23 @@ export default function OpenRoomPanel({ game, code, variant }: { game: GameId; c
   return <Panel key={variant} game={game} code={code} variant={variant} useRoom={useRoom} hostLocked={isAppOnlyOpen(game) && !app} />;
 }
 
-function Shell({ body, tab }: { body: React.ReactNode; tab: React.ReactNode }) {
+/**
+ * The waiting room: a side panel on wide screens, a drawer behind the 대기실 tab on phones. `attention` (the host can
+ * start now) opens the phone drawer once, so the start button is not left hidden behind the tab.
+ */
+function Shell({ body, tab, attention = false }: { body: React.ReactNode; tab: React.ReactNode; attention?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [noticed, setNoticed] = useState(false);
+  if (attention !== noticed) { setNoticed(attention); if (attention) setOpen(true); }
+  // A host practising while waiting may not be looking at the panel: a short buzz on phones that can.
+  useEffect(() => { if (attention) navigator.vibrate?.(150); }, [attention]);
   return (
     <>
       <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-[272px] border-r border-white/10 bg-[#0d0d11]/95 text-[#e6e9f0] backdrop-blur lg:block">{body}</aside>
-      <button type="button" onClick={() => setOpen(true)} className="fixed left-0 top-[34%] z-40 flex flex-col items-center gap-1 rounded-r-xl border border-l-0 border-(--accent)/50 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_var(--accent-glow)] lg:hidden">{tab}</button>
+      <button type="button" onClick={() => setOpen(true)} data-room-tab className="fixed left-0 top-[34%] z-40 flex flex-col items-center gap-1 rounded-r-xl border border-l-0 border-(--accent)/50 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_var(--accent-glow)] lg:hidden">
+        {tab}
+        {attention && <span aria-hidden className="absolute -right-1 -top-1 flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--accent) opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-(--accent)" /></span>}
+      </button>
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`}>
         <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/60 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
         <aside className={`absolute bottom-0 left-0 top-0 w-[84vw] max-w-[300px] border-r border-white/10 bg-[#0d0d11] text-[#e6e9f0] shadow-2xl transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -103,6 +115,9 @@ function useRecords(uids: string[], myUid: string | undefined) {
   return records;
 }
 
+/** How long the in-app move to the room page may take before the room page is loaded outright. */
+const MOVE_GRACE_MS = 3500;
+
 const played = (r: Tally | null | undefined) => !!r && r.win + r.loss + r.draw > 0;
 
 function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: GameId; code: string; variant: number; useRoom: RoomHook; hostLocked?: boolean }) {
@@ -113,7 +128,8 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   const modes = GAME_MODES[game];
   const option = modes.rooms[variant] ?? modes.rooms[0];
   const [defaultName] = useState(() => `${t('guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
-  const { status, state, peers, hostOnline, me, dispatch, emote } = useRoom(code, defaultName);
+  const { status, state, peers, hostOnline, hostId, me, dispatch, emote } = useRoom(code, defaultName);
+  const locale = useLocale();
   useEffect(() => { markOpenRoom(code); }, [code]);
   const [now, setNow] = useState(() => Date.now());
   const leaving = useRef(false);
@@ -160,12 +176,24 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
   }, [isHost, game, code]);
 
   // Once the host starts, everyone moves to the room page (the host's room state carries over).
+  // The quick in-app move can be dropped: a history write while the room page is still loading (the exit guard arms
+  // the moment the match is on) or a phone that had the page in the background. A player left behind here never saw the
+  // game, and with the host gone quiet took the room over from this page, so nobody could play (12/19). So if this page
+  // is still up a moment later, load the room page outright; the 「게임 방으로 가기」 button does the same at once.
+  const roomUrl = `/${locale}${roomHref(game, variant, code)}`;
+  const hardMove = useRef<number | null>(null);
+  const goRoom = () => { leaving.current = true; leaveGame(() => window.location.assign(new URL(roomUrl, window.location.origin))); };
+  const goRoomRef = useRef(goRoom);
+  useEffect(() => { goRoomRef.current = goRoom; });
+  const moving = !!state && state.phase !== 'lobby';
   useEffect(() => {
-    if (!state || state.phase === 'lobby' || leaving.current) return;
+    if (!moving || leaving.current) return;
     leaving.current = true;
     if (isHost) closeOpenRoom(game, code);
     router.push(roomHref(game, variant, code));
-  }, [state, isHost, game, code, variant, router]);
+    hardMove.current = window.setTimeout(() => goRoomRef.current(), MOVE_GRACE_MS);
+  }, [moving, isHost, game, code, variant, router]);
+  useEffect(() => () => { if (hardMove.current) window.clearTimeout(hardMove.current); }, []);
 
   const leave = () => {
     leaving.current = true;
@@ -221,7 +249,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
                       ? <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[9px] font-black text-white shadow-[0_0_10px_rgba(255,77,94,.5)]"><Swords size={9} />{t('revenge')}</span>
                       : <span className="shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[9px] font-black text-white/70">{t('rematch')}</span>;
                   })()}
-                  {i === 0 && seat && <Crown size={13} className="shrink-0 text-[#f2c14e]" aria-label={t('host')} />}
+                  {seat && seat.id === (hostId ?? seats[0]?.id) && <Crown size={13} className="shrink-0 text-[#f2c14e]" aria-label={t('host')} />}
                   {seat && (() => {
                     const uid = peerOf(seat.id)?.uid;
                     const rec = uid ? records[uid] : undefined;
@@ -244,7 +272,14 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
           </div>
 
           <div className="mt-auto space-y-2">
-            {isHost ? (
+            {moving ? (
+              <>
+                <p className="flex items-center justify-center gap-2 break-keep text-center text-[11px] font-bold leading-5 text-white/70"><Loader2 size={13} className="shrink-0 animate-spin" />{t('moving')}</p>
+                <button type="button" onClick={goRoom} data-go-room className="flex w-full items-center justify-center gap-2 rounded-md bg-(--accent) py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110">
+                  <Play size={15} fill="currentColor" />{t('goRoom')}
+                </button>
+              </>
+            ) : isHost ? (
               <>
                 <button type="button" disabled={!canStart} onClick={() => dispatch({ t: 'start' })} className="flex w-full items-center justify-center gap-2 rounded-md bg-(--accent) py-3 text-sm font-extrabold text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] transition hover:brightness-110 disabled:opacity-40 disabled:shadow-none">
                   <Play size={15} fill="currentColor" />{startLabel}
@@ -264,7 +299,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
 
   const latest = peers.filter((peer) => peer.emote && peer.emoteAt && now - peer.emoteAt < EMOTE_MS).sort((a, b) => (b.emoteAt ?? 0) - (a.emoteAt ?? 0))[0];
   return (
-    <Shell body={body} tab={<>
+    <Shell attention={canStart} body={body} tab={<>
       <Users size={14} className="text-(--accent)" />
       <span className="[writing-mode:vertical-rl]">{t('tab')}</span>
       <span className="font-mono text-(--accent)">{humans}/{capacity || '–'}</span>

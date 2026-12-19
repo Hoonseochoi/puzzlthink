@@ -17,7 +17,7 @@ import { pushHostNotice } from '@/lib/roomHost';
  * The browser that created the room holds the state, applies every action through
  * `engine.reduce`, and broadcasts the result; guests only send actions.
  *
- * Host handoff: when the host has been gone from presence for HANDOFF_MS, the guest who joined earliest
+ * Host handoff: when the host has sent nothing (no state, no heartbeat) for HANDOFF_MS, the guest who joined earliest
  * (seated players first) takes over with the last state it saw, under a higher `term`. Hidden information
  * (other players' cards, the deck) left with the old host, so such games use `engine.resume`, or go back to
  * the lobby. If the old host comes back, the higher term wins and the old host continues as a guest.
@@ -54,6 +54,7 @@ export type RoomEngine<S extends BaseRoom, A> = {
 
 /** How long the host may be missing from presence (a refresh takes a few seconds) before a guest takes over. */
 const HANDOFF_MS = 9000;
+const BEAT_MS = 3000; // host heartbeat, well inside HANDOFF_MS
 type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string };
 /** The host that counts when two claim it: the higher term, then the one who joined first. */
 const hostRank = (a: [string, HostMeta], b: [string, HostMeta]) => (b[1].term ?? 0) - (a[1].term ?? 0) || a[1].at - b[1].at || a[0].localeCompare(b[0]);
@@ -133,6 +134,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   const [state, setState] = useState<S | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [hostOnline, setHostOnline] = useState(true);
+  const [hostId, setHostId] = useState<string | null>(null); // who runs the room now (the crown belongs to them, not to seat 0)
   const [me, setMe] = useState<{ id: string; name: string; isHost: boolean } | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const stateRef = useRef<S | null>(null);
@@ -319,6 +321,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       setPeers(list);
       setChatPeers(chatToken, list);
       setHostOnline(hosts.length > 0);
+      setHostId(top ? top[0] : null);
       // A host that came back after someone else took over continues as a guest.
       if (meRef.current?.isHost && top && top[0] !== meRef.current.id) { stepDown(); return; }
       if (meRef.current?.isHost && stateRef.current) {
@@ -335,6 +338,11 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       if (term < known) return; // a host that has since been replaced
       hostSeenAt.current = Date.now();
       if (!current || term > known || incoming.sid !== current.sid || incoming.v >= current.v) { publicRef.current = incoming; showGuestView(); }
+    });
+    // The host's heartbeat: a host who is thinking (or waiting on the server) sends no state but is not gone.
+    channel.on('broadcast', { event: 'beat' }, ({ payload }) => {
+      if (meRef.current?.isHost || (payload?.term ?? 0) < (publicRef.current?.term ?? 0)) return;
+      hostSeenAt.current = Date.now();
     });
     channel.on('broadcast', { event: 'secret' }, ({ payload }) => {
       if (meRef.current?.isHost || payload?.to !== meRef.current?.id) return;
@@ -416,6 +424,17 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
     }, 1000);
     return () => window.clearInterval(timer);
   }, [me]);
+
+  // The host says it is still here every few seconds. Without it a quiet host (a long think, a slow server step) was
+  // taken over after HANDOFF_MS by whoever joined the room page first, which sent hidden-card games back to the lobby
+  // (12/19). A host whose page is frozen in the background stops beating, so the handoff still happens then.
+  useEffect(() => {
+    if (!me?.isHost || status !== 'online') return;
+    const beat = () => channelRef.current?.send({ type: 'broadcast', event: 'beat', payload: { term: termRef.current } });
+    beat();
+    const timer = window.setInterval(beat, BEAT_MS);
+    return () => window.clearInterval(timer);
+  }, [me, status]);
 
   // The host enforces the turn limit for everyone.
   useEffect(() => {
@@ -524,7 +543,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   // 전체 모드 and the exit guard (src/components/focus): a match that is on; leaving it with a seat drops me out.
   const matchOn = matchIsOn(state);
   useFocusPlay(matchOn, matchOn && mySeat !== null ? 'room' : false);
-  return { status, state, peers, hostOnline, me, mySeat, dispatch, rename, emote };
+  return { status, state, peers, hostOnline, hostId, me, mySeat, dispatch, rename, emote };
 }
 
 /** What the room chat can say about any game: in play or not (lobby, finished), and when the turn clock runs out. */

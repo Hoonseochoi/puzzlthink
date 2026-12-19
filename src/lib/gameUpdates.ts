@@ -244,6 +244,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '초이스 홀덤', en: "Choice Hold'em" },
     items: [
       {
+        date: '12/19', icon: Wrench,
+        ko: { title: '오픈 대전이 시작되면 그대로 게임이 진행돼요', desc: '오픈 대전에서 방장이 시작을 누르면 게임 방으로 옮겨진 뒤 빈 대기실로 돌아가 버리던 문제를 고쳤어요. 이제 바로 카드를 나눠 주고 게임이 이어져요.' },
+        en: { title: 'Open matches now carry on once started', desc: 'Fixed: when the host started an open match, everyone moved to the game room and then landed back in an empty lobby. The cards are now dealt and the match goes on.' },
+      },
+      {
         date: '12/02', icon: Percent,
         ko: { title: '확률은 보이는 카드로만 세요', desc: '카드를 나눠 주는 동안 아직 뒷면인 공유 카드까지 센 승률이 먼저 보이던 문제를 고쳤어요. 이제 공유 카드가 다 펼쳐진 뒤에 확률과 족보 이름이 나와요. 친구 방도 같아요.' },
         en: { title: 'Odds count only the cards you can see', desc: 'Fixed: during the deal the win chance already counted shared cards that were still face down. Odds and your hand’s name now appear once all three are turned up. Rooms too.' },
@@ -1528,6 +1533,21 @@ const ROOM_CHAT_NOTE: GameUpdate = {
 
 const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
+  {
+    date: '12/19', icon: DoorOpen,
+    ko: { title: '오픈 대전이 시작되면 모두 게임 방으로 꼭 옮겨 가요', desc: '방장이 시작했는데 누군가는 대기실에 남아 게임이 멈추던 문제를 고쳤어요. 이동이 늦어지면 게임 방을 바로 다시 불러오고, 「게임 방으로 가기」 버튼도 보여요. 방장 왕관도 이제 실제 방장에게 붙어요.' },
+    en: { title: 'Everyone reaches the game room when an open match starts', desc: 'Fixed: after the host started, someone could stay behind in the waiting room and the match stalled. A slow move now reloads the game room, with a 「Go to the game room」 button, and the crown now sits on the actual host.' },
+  },
+  {
+    date: '12/19', icon: Wrench,
+    ko: { title: '방장이 오래 생각해도 방장이 바뀌지 않아요', desc: '방장이 몇 초 동안 아무것도 안 하면 다른 사람에게 방장이 넘어가고, 카드 게임은 대기실로 돌아가던 문제를 고쳤어요. 방장이 정말 나갔을 때만 넘어가요.' },
+    en: { title: 'The host stays host while thinking', desc: 'Fixed: a host who did nothing for a few seconds lost the room to another player, and card games went back to the lobby. The room now changes hands only when the host has really left.' },
+  },
+  {
+    date: '12/19', icon: Smartphone,
+    ko: { title: '폰에서도 시작 버튼이 바로 보여요', desc: '오픈 대전 인원이 차면 방장의 폰에서 접혀 있던 대기실이 저절로 열려 「시작하기」가 보이고, 대기실 탭에 점이 깜빡여요. 연습 중이어도 폰이 짧게 울려요.' },
+    en: { title: 'The start button shows on phones too', desc: 'When an open match fills up, the folded waiting room opens by itself on the host\'s phone so the start button is in view, and its tab shows a blinking dot. Phones also buzz briefly, even during practice.' },
+  },
   {
     date: '12/19', icon: BellRing,
     ko: { title: '오픈 대전 초대가 홈·모든 AI전까지', desc: '대기실의 「홈·AI전 중인 N명에게 초대 보내기」가 이제 이 게임 AI전뿐 아니라 홈 화면에 있는 사람과 어떤 게임이든 AI전 중인 사람에게 가요. 누를 때만 보내고(1분에 한 번, 방마다 5번까지), 알림엔 게임 이름이 함께 떠요.' },

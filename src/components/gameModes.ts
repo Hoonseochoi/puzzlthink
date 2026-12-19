@@ -69,6 +69,7 @@ export const openVariants = (game: GameId) => GAME_MODES[game].rooms.flatMap((ro
 /** What the open-room panel needs from any game's room hook. */
 export type RoomView = {
   status: RoomStatus; state: (BaseRoom & { playerCount?: number; ai?: boolean[] }) | null; peers: Peer[]; hostOnline: boolean;
+  hostId?: string | null; // the present host's id (after a handoff it is not seat 0)
   me: { id: string; name: string; isHost: boolean } | null;
   dispatch(action: { t: 'start' }): void;
   emote(text: string): void;
@@ -152,7 +153,7 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // server (src/lib/choiceHoldemRoom.ts).
   choiceHoldem: {
     path: '/choice-holdem', ai: [{ label: 'chHard', query: 'difficulty=hard' }, { label: 'chNormal', query: 'difficulty=normal' }],
-    rooms: [{ label: 'chRoom', create: prepareChoiceHoldemRoom, openMin: 2 }], useRoom: useChoiceHoldemRoom,
+    rooms: [{ label: 'chRoom', create: prepareChoiceHoldemRoom, openMin: 2, fillAi: false }], useRoom: useChoiceHoldemRoom,
   },
   timeAuction: {
     path: '/time-auction',
