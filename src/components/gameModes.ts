@@ -152,7 +152,7 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // server (src/lib/choiceHoldemRoom.ts).
   choiceHoldem: {
     path: '/choice-holdem', ai: [{ label: 'chHard', query: 'difficulty=hard' }, { label: 'chNormal', query: 'difficulty=normal' }],
-    rooms: [{ label: 'chRoom', create: prepareChoiceHoldemRoom, openMin: 2 }], useRoom: useChoiceHoldemRoom,
+    rooms: [{ label: 'chRoom', create: prepareChoiceHoldemRoom, openMin: 2, fillAi: false }], useRoom: useChoiceHoldemRoom,
   },
   timeAuction: {
     path: '/time-auction',

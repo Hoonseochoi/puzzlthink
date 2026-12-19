@@ -17,7 +17,7 @@ import { pushHostNotice } from '@/lib/roomHost';
  * The browser that created the room holds the state, applies every action through
  * `engine.reduce`, and broadcasts the result; guests only send actions.
  *
- * Host handoff: when the host has been gone from presence for HANDOFF_MS, the guest who joined earliest
+ * Host handoff: when the host has sent nothing (no state, no heartbeat) for HANDOFF_MS, the guest who joined earliest
  * (seated players first) takes over with the last state it saw, under a higher `term`. Hidden information
  * (other players' cards, the deck) left with the old host, so such games use `engine.resume`, or go back to
  * the lobby. If the old host comes back, the higher term wins and the old host continues as a guest.
@@ -54,6 +54,7 @@ export type RoomEngine<S extends BaseRoom, A> = {
 
 /** How long the host may be missing from presence (a refresh takes a few seconds) before a guest takes over. */
 const HANDOFF_MS = 9000;
+const BEAT_MS = 3000; // host heartbeat, well inside HANDOFF_MS
 type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string };
 /** The host that counts when two claim it: the higher term, then the one who joined first. */
 const hostRank = (a: [string, HostMeta], b: [string, HostMeta]) => (b[1].term ?? 0) - (a[1].term ?? 0) || a[1].at - b[1].at || a[0].localeCompare(b[0]);
@@ -336,6 +337,11 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       hostSeenAt.current = Date.now();
       if (!current || term > known || incoming.sid !== current.sid || incoming.v >= current.v) { publicRef.current = incoming; showGuestView(); }
     });
+    // The host's heartbeat: a host who is thinking (or waiting on the server) sends no state but is not gone.
+    channel.on('broadcast', { event: 'beat' }, ({ payload }) => {
+      if (meRef.current?.isHost || (payload?.term ?? 0) < (publicRef.current?.term ?? 0)) return;
+      hostSeenAt.current = Date.now();
+    });
     channel.on('broadcast', { event: 'secret' }, ({ payload }) => {
       if (meRef.current?.isHost || payload?.to !== meRef.current?.id) return;
       const hostPub = peerPubs.current.get('__host__');
@@ -416,6 +422,17 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
     }, 1000);
     return () => window.clearInterval(timer);
   }, [me]);
+
+  // The host says it is still here every few seconds. Without it a quiet host (a long think, a slow server step) was
+  // taken over after HANDOFF_MS by whoever joined the room page first, which sent hidden-card games back to the lobby
+  // (12/19). A host whose page is frozen in the background stops beating, so the handoff still happens then.
+  useEffect(() => {
+    if (!me?.isHost || status !== 'online') return;
+    const beat = () => channelRef.current?.send({ type: 'broadcast', event: 'beat', payload: { term: termRef.current } });
+    beat();
+    const timer = window.setInterval(beat, BEAT_MS);
+    return () => window.clearInterval(timer);
+  }, [me, status]);
 
   // The host enforces the turn limit for everyone.
   useEffect(() => {

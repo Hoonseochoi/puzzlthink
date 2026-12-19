@@ -54,12 +54,21 @@ export default function OpenRoomPanel({ game, code, variant }: { game: GameId; c
   return <Panel key={variant} game={game} code={code} variant={variant} useRoom={useRoom} hostLocked={isAppOnlyOpen(game) && !app} />;
 }
 
-function Shell({ body, tab }: { body: React.ReactNode; tab: React.ReactNode }) {
+/**
+ * The waiting room: a side panel on wide screens, a drawer behind the 대기실 tab on phones. `attention` (the host can
+ * start now) opens the phone drawer once, so the start button is not left hidden behind the tab.
+ */
+function Shell({ body, tab, attention = false }: { body: React.ReactNode; tab: React.ReactNode; attention?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [noticed, setNoticed] = useState(false);
+  if (attention !== noticed) { setNoticed(attention); if (attention) setOpen(true); }
   return (
     <>
       <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-[272px] border-r border-white/10 bg-[#0d0d11]/95 text-[#e6e9f0] backdrop-blur lg:block">{body}</aside>
-      <button type="button" onClick={() => setOpen(true)} className="fixed left-0 top-[34%] z-40 flex flex-col items-center gap-1 rounded-r-xl border border-l-0 border-(--accent)/50 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_var(--accent-glow)] lg:hidden">{tab}</button>
+      <button type="button" onClick={() => setOpen(true)} data-room-tab className="fixed left-0 top-[34%] z-40 flex flex-col items-center gap-1 rounded-r-xl border border-l-0 border-(--accent)/50 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_var(--accent-glow)] lg:hidden">
+        {tab}
+        {attention && <span aria-hidden className="absolute -right-1 -top-1 flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--accent) opacity-75" /><span className="relative inline-flex h-3 w-3 rounded-full bg-(--accent)" /></span>}
+      </button>
       <div className={`fixed inset-0 z-50 lg:hidden ${open ? '' : 'pointer-events-none'}`}>
         <div onClick={() => setOpen(false)} className={`absolute inset-0 bg-black/60 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} />
         <aside className={`absolute bottom-0 left-0 top-0 w-[84vw] max-w-[300px] border-r border-white/10 bg-[#0d0d11] text-[#e6e9f0] shadow-2xl transition-transform duration-300 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -264,7 +273,7 @@ function Panel({ game, code, variant, useRoom, hostLocked = false }: { game: Gam
 
   const latest = peers.filter((peer) => peer.emote && peer.emoteAt && now - peer.emoteAt < EMOTE_MS).sort((a, b) => (b.emoteAt ?? 0) - (a.emoteAt ?? 0))[0];
   return (
-    <Shell body={body} tab={<>
+    <Shell attention={canStart} body={body} tab={<>
       <Users size={14} className="text-(--accent)" />
       <span className="[writing-mode:vertical-rl]">{t('tab')}</span>
       <span className="font-mono text-(--accent)">{humans}/{capacity || '–'}</span>
