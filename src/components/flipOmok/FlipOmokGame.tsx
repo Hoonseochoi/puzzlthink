@@ -7,7 +7,7 @@ import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
-import AdSlot from '@/components/AdSlot';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -203,7 +203,6 @@ export default function FlipOmokGame() {
       <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => reset()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('again')}</button></div>
       {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
       <button type="button" onClick={() => setShowResult(false)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{t('viewBoard')}</button>
-      <AdSlot placement="result" tone="dark" compact className="mt-4 w-full border-t border-white/10 pt-4" />
     </div>
   </div>;
 
@@ -245,6 +244,8 @@ export default function FlipOmokGame() {
           </div>}
         </section>
 
+        {/* The result popup sits on the board and cannot scroll, so its ad goes under the board (PlayAreaAd's place). */}
+        {over && !frame && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
         <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={started && !over ? '' : undefined} className={PANEL}>

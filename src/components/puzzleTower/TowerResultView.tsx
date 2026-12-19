@@ -12,6 +12,7 @@ import { NAME_KEY, TOWER_TOP, bandOf, floorOf } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
 import { TowerIconStone, isTowerIconFloor, towerIconNameKey } from './TowerIcons';
 import { TowerBorderPreview } from './TowerBorderPreview';
+import ResultAd from '@/components/ResultAd';
 
 const WHY: Record<'ko' | 'en', Record<string, string>> = {
   ko: {
@@ -85,7 +86,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
     // a 3개의 문 floor fails by the clock as a rule: say what fell short, not that time ran out
     const why = result.why === 'passes' ? WHY[l].passes : result.timeUp ? WHY[l].slow : WHY[l][result.why] ?? WHY[l].error;
     return (
-      <div data-testid="tower-fail" className="fixed inset-0 z-[80] flex items-center justify-center bg-[#04061a]/80 p-5 backdrop-blur-sm">
+      <div data-testid="tower-fail" className="fixed inset-0 z-[80] flex flex-col items-center overflow-y-auto overscroll-contain bg-[#04061a]/80 p-5 backdrop-blur-sm [&>div]:my-auto [&>div]:shrink-0">
         <style>{CSS}</style>
         <div className="tw-rise w-full max-w-sm rounded-[22px] border border-[#8f9dff]/20 bg-[linear-gradient(180deg,#141a4a,#0b0e2a)] p-6 text-center shadow-[0_20px_60px_-20px_#4a2f9e]">
           <p className="text-[11px] font-black tracking-[0.3em] text-[#ff8f8f]">{en ? 'FLOOR FAILED' : '도전 실패'}</p>
@@ -95,6 +96,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
           <p className="mt-1 text-xs text-white/45">{en ? 'Your highest floor is kept. Every try is a new board.' : '최고 층은 그대로예요. 다시 하면 새 판이 나와요.'}</p>
           <button type="button" onClick={onRetry} data-testid="tower-retry" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3 text-sm font-black text-[#2a1903]"><RotateCcw size={16} />{en ? 'Try again' : '다시 도전'}</button>
           <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.07] py-3 text-sm font-bold text-white/75"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
+          <ResultAd placement="puzzle" tower className="mt-2" />
         </div>
       </div>
     );
@@ -166,6 +168,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
 
         {next && <button type="button" onClick={onNext} disabled={!reveal} data-testid="tower-next-go" className="mt-4 w-full rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3.5 text-base font-black text-[#2a1903] shadow-[0_8px_30px_-8px_#f5b83d] transition disabled:opacity-0">{en ? `Climb to ${next.floor}F` : `${next.floor}층 도전`}</button>}
         <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.08] py-3 text-sm font-bold text-white/80"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
+        <ResultAd placement="puzzle" tower className="mt-2" />
       </div>
     </div>
   );

@@ -12,6 +12,7 @@ import { useAuth } from './AuthProvider';
 import { GAME_LABEL } from './HallCelebration';
 import { Stone } from './StoneAvatar';
 import { MY_ICON_ANCHOR } from './StonePicker';
+import ResultAd from '@/components/ResultAd';
 
 export type CrownLoss = { game: string; taker: string };
 
@@ -52,7 +53,7 @@ export function CrownLostCard({ loss, more, onNext, onClose }: { loss: CrownLoss
   const game = tc(GAME_LABEL[loss.game as GameId]);
   const href = CERT_GAMES[loss.game as GameId].href;
   return (
-    <div className="fixed inset-0 z-[112] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="crown-lost-title">
+    <div className="fixed inset-0 z-[112] flex flex-col items-center overflow-y-auto overscroll-contain bg-black/80 p-4 backdrop-blur-md [&>div]:my-auto [&>div]:shrink-0" role="dialog" aria-modal="true" aria-labelledby="crown-lost-title">
       <div className="hall-pop relative my-auto w-full max-w-sm overflow-hidden rounded-[30px] border border-[#ff3355]/30 bg-gradient-to-b from-[#2a0c14] via-[#15090d] to-[#0a0708] px-6 pb-6 pt-7 text-center text-white shadow-[0_0_120px_rgba(255,51,85,.3),inset_0_1px_0_rgba(255,255,255,.1)]">
         <span className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#ff3355]/25 blur-3xl" />
         <button type="button" onClick={more > 0 ? onNext : onClose} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
@@ -76,6 +77,8 @@ export function CrownLostCard({ loss, more, onNext, onClose }: { loss: CrownLoss
         <Link href={href} onClick={onClose} className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#ff3355] py-3 text-sm font-black text-white transition hover:brightness-110"><Swords size={16} />{t('crownLostRevenge')}</Link>
         <Link href={{ pathname: '/records', hash: MY_ICON_ANCHOR }} onClick={onClose} className="relative mt-2 flex w-full items-center justify-center gap-2 rounded-[14px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/80 transition hover:bg-white/10"><Settings2 size={14} />{t('crownLostIcons')}</Link>
         {more > 0 && <button type="button" onClick={onNext} className="relative mt-2 w-full py-1.5 text-[11px] font-bold text-white/45 hover:text-white/80">{t('crownLostNext')}</button>}
+        {/* after every button of the card, opening with its empty band */}
+        <ResultAd className="mt-2" />
       </div>
     </div>
   );

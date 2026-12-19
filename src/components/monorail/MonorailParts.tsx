@@ -7,7 +7,6 @@ import { Check, CornerDownRight, Eye, Flag, Minus, Siren, Undo2 } from 'lucide-r
 import { BOARD_SIZE, SHAPES, STATIONS, TILE_COUNT, inChallenge, isComplete, keyOf, legalMove, moveText, validProofTiles, type LogEntry, type MonorailMove, type MonorailState, type Player, type RailShape, type RailTile } from '@/lib/monorail';
 import { BTN, BTN_ACCENT, PANEL_TITLE, accentVars, seg } from '@/components/ui/gameUi';
 import { ReplayButton } from '@/components/ui/ReplayBar';
-import AdSlot from '@/components/AdSlot';
 
 export const MONORAIL_ACCENT = '#f3b64a';
 export const MONORAIL_INK = '#241607';
@@ -341,6 +340,5 @@ export function ResultExtras({ canReplay, onReplay, onViewBoard }: { canReplay: 
   return <>
     {canReplay && <ReplayButton onClick={onReplay} className="!mt-2" />}
     <button type="button" onClick={onViewBoard} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{t('viewBoard')}</button>
-    <AdSlot placement="result" tone="dark" compact className="mt-4 w-full border-t border-white/10 pt-4" />
   </>;
 }

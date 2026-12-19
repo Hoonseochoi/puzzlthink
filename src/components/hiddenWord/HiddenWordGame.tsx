@@ -23,7 +23,7 @@ import { HW_GOLD, HWP_GOLD, type HwCopy, hwCopy, hwRootStyle } from './copy';
 import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTrack, TimerRing, WordCard } from './HiddenWordParts';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 
@@ -472,7 +472,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
           <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
         </div>
       </>}
-      <AdSlot placement="puzzle" tone="dark" compact className="mt-5 border-t border-white/10 pt-4" />
+      <ResultAd placement="puzzle" className="mt-5" />
     </section>
   );
 }

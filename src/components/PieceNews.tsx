@@ -13,6 +13,7 @@ import { usePathname } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
 import { getSupabase } from '@/lib/supabase';
 import { walletChanged } from '@/lib/pieceWallet';
+import ResultAd from '@/components/ResultAd';
 
 export type NewsKind = 'exchange' | 'prop_fast' | 'prop_top';
 export type PodiumRow = { rank: number; nickname: string; total: number; hints: number };
@@ -79,7 +80,7 @@ export function NewsCard({ news, name, onClose }: { news: News; name: string; on
   const kicker = exchange ? t('newsExchangeKicker') : news.kind === 'prop_fast' ? t('newsFastKicker') : t('newsTopKicker');
   const title = exchange ? t('newsExchangeTitle', { n: news.amount }) : news.kind === 'prop_fast' ? t('newsFastTitle', { n: news.amount }) : t('newsTopTitle', { rank: news.rank ?? 1, n: news.amount });
   return (
-    <div data-piece-news={news.kind} className="fixed inset-0 z-[114] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="piece-news-title">
+    <div data-piece-news={news.kind} className="fixed inset-0 z-[114] flex flex-col items-center overflow-y-auto overscroll-contain bg-black/75 p-4 backdrop-blur-md [&>div]:my-auto [&>div]:shrink-0" role="dialog" aria-modal="true" aria-labelledby="piece-news-title">
       {!exchange && <Fireworks />}
       <div className="hall-pop relative my-auto w-full max-w-sm overflow-hidden rounded-[30px] border border-white/15 bg-gradient-to-b from-[#2a1670] via-[#170c45] to-[#0b0624] px-6 pb-6 pt-7 text-center text-white" style={{ boxShadow: '0 0 120px rgba(169,139,255,.4), inset 0 1px 0 rgba(255,255,255,.12)' }}>
         <button type="button" onClick={onClose} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
@@ -113,6 +114,8 @@ export function NewsCard({ news, name, onClose }: { news: News; name: string; on
           </>
         )}
         <button type="button" onClick={onClose} className="relative mt-5 w-full rounded-[14px] bg-[#ffd35c] py-3 text-sm font-black text-[#2a1460] transition hover:brightness-105">{t('ok')}</button>
+        {/* after every button of the card, opening with its empty band */}
+        <ResultAd className="mt-2" />
       </div>
     </div>
   );

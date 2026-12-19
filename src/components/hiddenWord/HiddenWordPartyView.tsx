@@ -7,6 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -176,6 +177,8 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
               )}
               {phase === 'finished' && <FinalStage state={state} mySeat={mySeat} name={name} t={t} p={p} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
             </div>
+            {/* the match is over: the result's medium banner takes the play-area ad's place */}
+            {phase === 'finished' && <ResultAd className="pt-20 pb-8" />}
             <PlayAreaAd />
           </>
         )}

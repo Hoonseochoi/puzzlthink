@@ -34,6 +34,7 @@ import BlockStackBoard from './BlockStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import LogicRulesTip from './LogicRulesTip';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -221,6 +222,8 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}
       </section>
+      {/* the match is over: the result's medium banner takes the play-area ad's place */}
+      {state.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
       {state.phase !== 'lobby' && <PlayAreaAd grid />}
 
       <aside className="flex flex-col gap-4">

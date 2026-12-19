@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
-import AdSlot from '@/components/AdSlot';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -123,7 +123,6 @@ export default function MorrisGame() {
                   {matchOver
                     ? <button type="button" onClick={newMatch} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={15} />{t('newMatch')}</button>
                     : <button type="button" onClick={nextRound} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{t('nextRound')}<ChevronRight size={15} /></button>}
-                  {matchOver && <AdSlot placement="result" tone="dark" compact className="mt-4 w-full border-t border-white/10 pt-4" />}
                 </div>
               </div>
             )}
@@ -134,6 +133,8 @@ export default function MorrisGame() {
             {picker.selected !== null && myTurn && <button type="button" onClick={picker.cancel} className={`${BTN} py-1.5`}><X size={12} />{t('cancel')}</button>}
           </div>
         </section>
+        {/* The result popup sits on the board and cannot scroll, so the match's ad goes under the board. */}
+        {matchOver && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={!matchOver && started ? '' : undefined} className={PANEL}>

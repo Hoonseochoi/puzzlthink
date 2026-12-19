@@ -23,7 +23,7 @@ import FogBoard, { type FogLook, type FogTool, type Pencil as PencilMap } from '
 import { FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
-import AdSlot from '@/components/AdSlot';
+import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 
@@ -631,6 +631,8 @@ export default function FogSlitherGame() {
         </div>}
         {!over && view.mode === 'map' && <p className={`mt-1 text-[10.5px] font-bold ${muted}`}>{c.penalty} · {c.clockNote}</p>}
       </div>
+      {/* The result card floats on the board's bottom edge, so its ad goes under the board, not into the card. */}
+      {over && !inTower && <ResultAd placement="puzzle" tone={night ? 'dark' : 'light'} className={RESULT_AD_PLAY_SPOT} />}
       <PlayAreaAd grid tone={night ? 'dark' : 'light'} />
       <aside className="space-y-4">
         {rankingPanel}
@@ -761,7 +763,6 @@ function ResultCard({ view, c, night, share, copied, again, pick, newMap, toBeat
           <button type="button" onClick={pick} className={`flex-1 rounded-full py-2.5 text-[13px] font-black ring-1 ${ring}`}>{c.otherSize}</button>
         </>}
       </div>
-      <AdSlot placement="puzzle" tone={night ? 'dark' : 'light'} compact className={`mt-4 border-t pt-3 ${night ? 'border-white/10' : 'border-[#1d2a3a]/10'}`} />
     </div>
   );
 }

@@ -19,6 +19,7 @@ import type { ChTier } from './choiceHoldem/ChIcons';
 import type { PkTier } from './parking/ParkingIcons';
 import type { TdBadgeRooms } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
+import ResultAd from '@/components/ResultAd';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -178,7 +179,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
-    <div className="fixed inset-0 z-[115] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="icon-unlock-title">
+    <div className="fixed inset-0 z-[115] flex flex-col items-center overflow-y-auto overscroll-contain bg-black/80 p-4 backdrop-blur-md [&>div]:my-auto [&>div]:shrink-0" role="dialog" aria-modal="true" aria-labelledby="icon-unlock-title">
       <Fireworks />
       <div className={`hall-pop relative my-auto w-full max-w-sm overflow-hidden rounded-[30px] border border-white/15 bg-gradient-to-b ${theme.card} px-6 pb-6 pt-7 text-center text-white`} style={{ boxShadow: `0 0 140px ${theme.glow}, inset 0 1px 0 rgba(255,255,255,.12)` }}>
         <span className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl" style={{ background: theme.glow }} />
@@ -223,6 +224,8 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {crown && <p className="relative mt-2 break-keep text-[11px] leading-4 text-white/45">{t('popupCrownNote')}</p>}
         <Link href={{ pathname: '/records', hash: MY_ICON_ANCHOR }} onClick={close} className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3 text-sm font-black transition hover:brightness-105" style={{ background: theme.accent, color: theme.ink }}>{t('confirm')}<ArrowRight size={16} /></Link>
         <button type="button" onClick={close} className="relative mt-2 w-full rounded-[14px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/70 hover:bg-white/10">{t('close')}</button>
+        {/* after every button of the card, opening with its empty band */}
+        <ResultAd className="mt-2" />
       </div>
     </div>
   );

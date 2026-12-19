@@ -7,6 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -214,6 +215,8 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
               {phase === 'finished' && <OverStage state={state} mySeat={mySeat} name={name} t={t} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
               {!playing && phase !== 'finished' && <p className="mt-3 text-center text-xs text-white/45">{r.spectating}</p>}
             </div>
+            {/* the match is over: the result's medium banner takes the play-area ad's place */}
+            {phase === 'finished' && <ResultAd className="pt-20 pb-8" />}
             <PlayAreaAd />
           </>
         )}

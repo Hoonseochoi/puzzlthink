@@ -1,6 +1,7 @@
 "use client";
 
 import AdSlot from '@/components/AdSlot';
+import { useResultAdShown } from '@/components/ResultAd';
 
 /**
  * The one display ad under a game's play area (the board and its controls), before whatever follows it
@@ -24,10 +25,13 @@ import AdSlot from '@/components/AdSlot';
  * link duel, gradation and sniper hold'em use DockGameAd instead (after the game's shell, clear of the dock); monorail's
  * dock is phone-only, so it shows `only="desktop"`.
  * Padding and all collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
+ * While a result screen or popup shows its medium banner (ResultAd), this unit is not rendered: one ad per screen.
  */
 export default function PlayAreaAd({ tone = 'dark', grid = false, only, className = '' }: {
   tone?: 'light' | 'dark'; grid?: boolean; only?: 'mobile' | 'desktop'; className?: string;
 }) {
+  const resultAd = useResultAdShown();
+  if (resultAd) return null;
   const place = [
     'w-full pt-[200px]',
     grid ? 'lg:order-last lg:col-span-full' : '',

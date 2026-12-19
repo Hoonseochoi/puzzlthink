@@ -13,6 +13,7 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import { BTN, BTN_ACCENT, KICKER, seg } from '@/components/ui/gameUi';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from '../SlitherBoard';
+import ResultAd from '@/components/ResultAd';
 
 type Step = { changes: [number, Mark][]; t?: number };
 type Phase = 'play' | 'checking' | 'done' | 'gaveUp';
@@ -270,6 +271,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
             ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} reasonText={flagReason === 'away' ? t('leftReason') : undefined} className="mt-1" facts={{ mode: 'region', run: run.run, board: run.challenge, size: `${run.dots}x${run.dots}`, ms: outcome.ms, cell: run.idx, flag: outcome.flag }} />
             : result(r, outcome.ms, margin))}
           {(phase === 'done' || phase === 'gaveUp') && <button type="button" onClick={() => onExit(true)} className={`${BTN_ACCENT} mt-5 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>}
+          {(phase === 'done' || phase === 'gaveUp') && <ResultAd placement="puzzle" className="mt-4" />}
         </div>
       )}
       {leaveTo && (

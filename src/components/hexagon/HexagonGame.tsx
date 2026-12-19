@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Eye, Flag, Hexagon, RotateCcw, SkipForward, Timer, Trophy, Tv, Shuffle, X } from 'lucide-react';
-import AdSlot from '@/components/AdSlot';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -204,7 +204,7 @@ export default function HexagonGame() {
                 </li>
               ))}</ul>
               <div className="mt-5 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => start()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('again')}</button></div>
-              <AdSlot placement="puzzle" tone="dark" compact className="mt-4 border-t border-white/10 pt-4" />
+              <ResultAd placement="puzzle" className="mt-4" />
             </div>
           )}
 

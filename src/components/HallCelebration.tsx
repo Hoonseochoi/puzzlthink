@@ -8,6 +8,7 @@ import { rankImagePath, rankPath, rankSlug } from '@/lib/rankings';
 import { type GameId, HALL_RANK_EVENT, type HallRankDetail } from '@/lib/stats';
 import ShareButtons from './ShareButtons';
 import { CelebrationSupport } from './SupportLink';
+import ResultAd from '@/components/ResultAd';
 
 export const GAME_LABEL: Record<GameId, string> = { parking: 'parking', three_doors: 'threeDoors', fog_slither: 'fogSlither', mystery_sign: 'mysterySign', choice_holdem: 'choiceHoldem', hidden_word_liar: 'hiddenWordLiar', proposition_go: 'propositionGo', sniper_holdem: 'sniperHoldem', hidden_word: 'hiddenWord', hidden_word_plus: 'hiddenWordPlus', equation_signal: 'equationSignal', equation_tower: 'equationTower', gradation: 'gradation', card_janggi: 'cardJanggi', color_link_duel: 'colorLinkDuel', hit_stay: 'hitStay', time_auction: 'timeAuction', mine_oblivion: 'mineOblivion', three_story_omok: 'threeStoryOmok', gold_silver_bronze: 'goldSilverBronze', point_omok: 'pointOmok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', four_three: 'fourThree', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram', two_sided_poker: 'twoSidedPoker', monorail: 'monorail', flip_omok: 'flipOmok', nine_mens_morris: 'nineMensMorris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indian_poker: 'indianPoker', wallgo: 'wallgo', heavy13: 'heavy13', janggi: 'janggi', russian_janggi: 'russianJanggi', russian_roulette: 'russianRoulette', blind_gomoku: 'blindGomoku', laser_janggi: 'laserJanggi', nemo_count: 'nemoCount', black_white: 'blackWhite', black_white_2: 'blackWhite2', piggy_bank: 'piggyBank', hexagon: 'hexagon', sudoku: 'sudoku' };
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -85,7 +86,7 @@ export default function HallCelebration() {
   if (!shown) return null;
   const close = () => setShown(null);
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="hall-congrats-title">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center overflow-y-auto overscroll-contain bg-black/70 p-4 backdrop-blur-sm [&>div]:my-auto [&>div]:shrink-0" role="dialog" aria-modal="true" aria-labelledby="hall-congrats-title">
       <Fireworks />
       <div className="hall-pop relative w-full max-w-sm overflow-hidden rounded-[26px] border border-[#ffd36e]/40 bg-gradient-to-b from-[#2a210f] to-[#141109] p-7 text-center text-white shadow-[0_0_120px_rgba(255,211,110,.35)]">
         <button onClick={close} aria-label={t('hallCongratsClose')} className="absolute right-4 top-4 text-white/40 hover:text-white"><X size={18} /></button>
@@ -103,6 +104,8 @@ export default function HallCelebration() {
           <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className="rounded-[12px] bg-[#ffd36e] py-3 text-sm font-black text-[#2a2118] hover:bg-[#ffe09a]">{t('hallCongratsView')}</button>
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('hallCongratsClose')}</button>
         </div>
+        {/* after every button of the card, opening with its empty band */}
+        <ResultAd className="mt-2" />
       </div>
     </div>
   );

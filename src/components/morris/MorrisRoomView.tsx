@@ -22,6 +22,7 @@ import { HandRow, MORRIS_ACCENT, MORRIS_INK, MorrisBoard, MorrisStone, useMorris
 import { ScoreDots } from './MorrisGame';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import ResultAd from '@/components/ResultAd';
 import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -240,6 +241,8 @@ export default function MorrisRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
+        {/* the match is over: the result's medium banner takes the play-area ad's place */}
+        {state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 pb-8 sm:px-4 lg:px-6" />}
         {state.phase !== 'lobby' && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
       </>)}
     </div>
