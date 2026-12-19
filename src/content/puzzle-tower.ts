@@ -13,6 +13,7 @@ const NAMES: Record<TowerGame, [ko: string, en: string]> = {
   nemo_count: ['네모 세기', 'Nemo Count'], proposition_go: ['명제 바둑', 'Proposition Go'], wallgo: ['벽바둑', 'Wallgo'],
   janggi: ['십이장기', '12 Janggi'], choice_holdem: ['초이스 홀덤', "Choice Hold'em"], equation_tower: ['수식의 탑', 'Tower of Equations'],
   three_story_omok: ['3층 오목', 'Three-Story Omok'], point_omok: ['포인트 오목', 'Point Omok'],
+  three_doors: ['3개의 문', 'Three Doors'],
 };
 
 export const towerGameName = (g: TowerGame, loc: 'ko' | 'en') => NAMES[g][loc === 'en' ? 1 : 0];

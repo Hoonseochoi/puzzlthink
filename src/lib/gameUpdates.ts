@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/19', icon: DoorOpen,
+        ko: { title: '88층이 3개의 문 층으로 바뀌었어요', desc: '십이장기 매우 어려움 AI 대신 3개의 문을 해요. 제한 시간 20분 안에 한 번의 도전에서 10번째 방까지 연속으로 통과하면 클리어예요. 헬 바둑알을 만나면 바로 1번째 방부터 다시 시작해요.' },
+        en: { title: 'Floor 88 is now a Three Doors floor', desc: 'Three Doors replaces the Very hard 12 Janggi AI. Pass 10 rooms in a row in one run within 20 minutes to clear it; meet the hell stone and a new run starts at room 1.' },
+      },
+      {
         date: '12/19', icon: Target,
         ko: { title: '결합·등식 신호·네모 세기·등식의 탑 층에 목표 점수가 생겼어요', desc: '이제 1점만 내서는 통과하지 못해요. 16층 결합 20점, 49층 결합 33점처럼 층마다 목표 점수가 있고, 지금까지의 챌린지 기록을 보고 위층일수록 높게 정했어요.' },
         en: { title: 'Gyul Hap, Equation Signal, Nemo Count and Equation Tower floors now have a target score', desc: 'One point no longer clears these floors. Each has a target (Gyul Hap: 20 on floor 16, 33 on floor 49), set from past challenge runs and higher the further up you go.' },

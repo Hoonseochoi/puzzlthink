@@ -25,6 +25,10 @@ const KO = {
   curseStreak: (n: number, left: number) => `첫 방 탈락 ${n}연속 · ${left}번 더 하면 지옥의 네잎클로버`,
   curseHave: (n: number) => `첫 방 탈락 ${n}연속 · 지옥의 네잎클로버 보유 중`,
   tooFast: '천천히… 문이 아직 열리는 중이에요',
+  // 퍼즐의 탑 floor
+  towerGoal: (n: number) => `목표 ${n}회 연속 통과`,
+  towerStat: (runs: number, best: number) => `${runs}번째 시도 · 최고 ${best}`,
+  towerAgain: (n: number) => (n === 0 ? '첫 방에서 헬 · 다시 처음부터' : `${n}개 통과 후 헬 · 다시 처음부터`),
   offline: '연결이 불안정해요. 다시 골라 주세요.',
   // result
   hellTitle: '헬 바둑알을 만났어요',
@@ -85,6 +89,10 @@ const EN: TdCopy = {
   curseStreak: (n: number, left: number) => `Out at the first door ${n} in a row · ${left} more for the Hell Clover`,
   curseHave: (n: number) => `Out at the first door ${n} in a row · Hell Clover owned`,
   tooFast: 'Easy… the door is still opening',
+  // Puzzle Tower floor
+  towerGoal: (n: number) => `Goal: ${n} in a row`,
+  towerStat: (runs: number, best: number) => `Run ${runs} · best ${best}`,
+  towerAgain: (n: number) => (n === 0 ? 'Hell in room 1 · starting over' : `Hell after ${n} · starting over`),
   offline: 'Connection hiccup. Pick again.',
   hellTitle: 'You met the hell stone',
   resultRooms: (n: number) => (n === 0 ? 'Out in the very first room' : n === 1 ? 'You got through 1 room' : `You got through ${n} rooms`),
