@@ -134,6 +134,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   const [state, setState] = useState<S | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [hostOnline, setHostOnline] = useState(true);
+  const [hostId, setHostId] = useState<string | null>(null); // who runs the room now (the crown belongs to them, not to seat 0)
   const [me, setMe] = useState<{ id: string; name: string; isHost: boolean } | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const stateRef = useRef<S | null>(null);
@@ -320,6 +321,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       setPeers(list);
       setChatPeers(chatToken, list);
       setHostOnline(hosts.length > 0);
+      setHostId(top ? top[0] : null);
       // A host that came back after someone else took over continues as a guest.
       if (meRef.current?.isHost && top && top[0] !== meRef.current.id) { stepDown(); return; }
       if (meRef.current?.isHost && stateRef.current) {
@@ -541,7 +543,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   // 전체 모드 and the exit guard (src/components/focus): a match that is on; leaving it with a seat drops me out.
   const matchOn = matchIsOn(state);
   useFocusPlay(matchOn, matchOn && mySeat !== null ? 'room' : false);
-  return { status, state, peers, hostOnline, me, mySeat, dispatch, rename, emote };
+  return { status, state, peers, hostOnline, hostId, me, mySeat, dispatch, rename, emote };
 }
 
 /** What the room chat can say about any game: in play or not (lobby, finished), and when the turn clock runs out. */

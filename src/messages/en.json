@@ -4993,6 +4993,8 @@
     "startHint": "Everyone moves to the game room.",
     "needMore": "Needs {n} players to start.",
     "waitHost": "You'll move to the game room when the host starts.",
+    "moving": "The game has started. Moving to the game room…",
+    "goRoom": "Go to the game room",
     "soloHint": "Feel free to play solo while you wait.",
     "leave": "Leave room",
     "openPanel": "Open the waiting room",

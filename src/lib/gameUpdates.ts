@@ -1534,14 +1534,19 @@ const ROOM_CHAT_NOTE: GameUpdate = {
 const ROOM_NOTES: GameUpdate[] = [
   ROOM_CHAT_NOTE,
   {
+    date: '12/19', icon: DoorOpen,
+    ko: { title: '오픈 대전이 시작되면 모두 게임 방으로 꼭 옮겨 가요', desc: '방장이 시작했는데 누군가는 대기실에 남아 게임이 멈추던 문제를 고쳤어요. 이동이 늦어지면 게임 방을 바로 다시 불러오고, 「게임 방으로 가기」 버튼도 보여요. 방장 왕관도 이제 실제 방장에게 붙어요.' },
+    en: { title: 'Everyone reaches the game room when an open match starts', desc: 'Fixed: after the host started, someone could stay behind in the waiting room and the match stalled. A slow move now reloads the game room, with a 「Go to the game room」 button, and the crown now sits on the actual host.' },
+  },
+  {
     date: '12/19', icon: Wrench,
     ko: { title: '방장이 오래 생각해도 방장이 바뀌지 않아요', desc: '방장이 몇 초 동안 아무것도 안 하면 다른 사람에게 방장이 넘어가고, 카드 게임은 대기실로 돌아가던 문제를 고쳤어요. 방장이 정말 나갔을 때만 넘어가요.' },
     en: { title: 'The host stays host while thinking', desc: 'Fixed: a host who did nothing for a few seconds lost the room to another player, and card games went back to the lobby. The room now changes hands only when the host has really left.' },
   },
   {
     date: '12/19', icon: Smartphone,
-    ko: { title: '폰에서도 시작 버튼이 바로 보여요', desc: '오픈 대전 인원이 차면 방장의 폰에서 접혀 있던 대기실이 저절로 열려 「시작하기」가 보이고, 대기실 탭에 점이 깜빡여요.' },
-    en: { title: 'The start button shows on phones too', desc: 'When an open match fills up, the folded waiting room opens by itself on the host\'s phone so the start button is in view, and its tab shows a blinking dot.' },
+    ko: { title: '폰에서도 시작 버튼이 바로 보여요', desc: '오픈 대전 인원이 차면 방장의 폰에서 접혀 있던 대기실이 저절로 열려 「시작하기」가 보이고, 대기실 탭에 점이 깜빡여요. 연습 중이어도 폰이 짧게 울려요.' },
+    en: { title: 'The start button shows on phones too', desc: 'When an open match fills up, the folded waiting room opens by itself on the host\'s phone so the start button is in view, and its tab shows a blinking dot. Phones also buzz briefly, even during practice.' },
   },
   {
     date: '12/19', icon: BellRing,
