@@ -315,8 +315,9 @@ export default function ThreeDoorsGame() {
         </div>
       </div>
 
+      {/* on a tower floor the goal card sits where the toast goes: the toast drops under the doors */}
       {toast && (
-        <div key={toast.key} className="td-toast pointer-events-none absolute left-1/2 top-[19%] z-30 whitespace-nowrap rounded-2xl border bg-black/70 px-4 py-2 text-center shadow-2xl backdrop-blur"
+        <div key={toast.key} className={`td-toast pointer-events-none absolute left-1/2 ${tower ? 'bottom-[17%]' : 'top-[19%]'} z-30 whitespace-nowrap rounded-2xl border bg-black/70 px-4 py-2 text-center shadow-2xl backdrop-blur`}
           style={{ borderColor: `${toast.color}88`, boxShadow: `0 0 30px ${toast.color}55` }} onAnimationEnd={() => setToast(null)}>
           <p className="text-sm font-black" style={{ color: toast.color }}>{toast.text}</p>
           {toast.sub && <p className="font-mono text-[10px] font-black tracking-[0.2em] text-white/60">{toast.sub}</p>}
