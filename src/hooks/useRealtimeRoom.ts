@@ -55,7 +55,7 @@ export type RoomEngine<S extends BaseRoom, A> = {
 /** How long the host may be missing from presence (a refresh takes a few seconds) before a guest takes over. */
 const HANDOFF_MS = 9000;
 const BEAT_MS = 3000; // host heartbeat, well inside HANDOFF_MS
-type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string };
+type HostMeta = { name: string; at: number; host: boolean; term?: number; hv?: string; pub?: string; auto?: number; autoOff?: boolean };
 /** The host that counts when two claim it: the higher term, then the one who joined first. */
 const hostRank = (a: [string, HostMeta], b: [string, HostMeta]) => (b[1].term ?? 0) - (a[1].term ?? 0) || a[1].at - b[1].at || a[0].localeCompare(b[0]);
 
@@ -134,7 +134,10 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   const [state, setState] = useState<S | null>(null);
   const [peers, setPeers] = useState<Peer[]>([]);
   const [hostOnline, setHostOnline] = useState(true);
-  const [hostId, setHostId] = useState<string | null>(null); // who runs the room now (the crown belongs to them, not to seat 0)
+  const [hostId, setHostId] = useState<string | null>(null);
+  const [hostAuto, setHostAuto] = useState<number | null>(null); // the host's auto-start time (open rooms), from its presence
+  const [hostAutoOff, setHostAutoOff] = useState(false); // the host switched auto-start off (kept from the last host seen)
+  const autoRef = useRef<{ at: number | null; off: boolean }>({ at: null, off: false }); // host: what it announces // who runs the room now (the crown belongs to them, not to seat 0)
   const [me, setMe] = useState<{ id: string; name: string; isHost: boolean } | null>(null);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const stateRef = useRef<S | null>(null);
@@ -149,7 +152,7 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   const hostIdRef = useRef<string | null>(null);
   const presenceMeta = useCallback((identity: { name: string; isHost: boolean }) => ({
     name: identity.name, at: joinedAt.current, host: identity.isHost,
-    ...(identity.isHost ? { term: termRef.current, ...(hostValueRef.current ? { hv: hostValueRef.current } : {}) } : {}),
+    ...(identity.isHost ? { term: termRef.current, ...(hostValueRef.current ? { hv: hostValueRef.current } : {}), ...(autoRef.current.at ? { auto: autoRef.current.at } : {}), ...(autoRef.current.off ? { autoOff: true } : {}) } : {}),
     ...(pubRef.current ? { pub: pubRef.current } : {}), ...(uidRef.current ? { uid: uidRef.current } : {}),
   }), []);
 
@@ -322,6 +325,8 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
       setChatPeers(chatToken, list);
       setHostOnline(hosts.length > 0);
       setHostId(top ? top[0] : null);
+      setHostAuto(top?.[1].auto ?? null);
+      if (top) setHostAutoOff(!!top[1].autoOff);
       // A host that came back after someone else took over continues as a guest.
       if (meRef.current?.isHost && top && top[0] !== meRef.current.id) { stepDown(); return; }
       if (meRef.current?.isHost && stateRef.current) {
@@ -545,7 +550,16 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   // 전체 모드 and the exit guard (src/components/focus): a match that is on; leaving it with a seat drops me out.
   const matchOn = matchIsOn(state);
   useFocusPlay(matchOn, matchOn && mySeat !== null ? 'room' : false);
-  return { status, state, peers, hostOnline, hostId, me, mySeat, dispatch, rename, emote };
+  /**
+   * Host: announce the open room's auto-start time (or none), so everyone, latecomers included, counts to the same moment,
+   * and whether the host switched auto-start off (a guest who takes over keeps that choice).
+   */
+  const setAuto = useCallback((at: number | null, off = false) => {
+    if (autoRef.current.at === at && autoRef.current.off === off) return;
+    autoRef.current = { at, off };
+    if (meRef.current?.isHost) channelRef.current?.track(presenceMeta(meRef.current));
+  }, [presenceMeta]);
+  return { status, state, peers, hostOnline, hostId, hostAuto, hostAutoOff, setAuto, me, mySeat, dispatch, rename, emote };
 }
 
 /** What the room chat can say about any game: in play or not (lobby, finished), and when the turn clock runs out. */

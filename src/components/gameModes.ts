@@ -70,6 +70,7 @@ export const openVariants = (game: GameId) => GAME_MODES[game].rooms.flatMap((ro
 export type RoomView = {
   status: RoomStatus; state: (BaseRoom & { playerCount?: number; ai?: boolean[] }) | null; peers: Peer[]; hostOnline: boolean;
   hostId?: string | null; // the present host's id (after a handoff it is not seat 0)
+  hostAuto?: number | null; hostAutoOff?: boolean; setAuto?: (at: number | null, off?: boolean) => void; // the host's announced auto-start (open rooms)
   me: { id: string; name: string; isHost: boolean } | null;
   dispatch(action: { t: 'start' }): void;
   emote(text: string): void;
