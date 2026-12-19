@@ -1,15 +1,20 @@
-// Self-play for 카드 장기: `npx tsx scripts/card-janggi-arena.ts hard:600:1200 greedy 20`
+// Self-play for 카드 장기: `npx tsx scripts/card-janggi-arena.ts hard:600:1200 greedy 20` (or hell[:moveMs[:layoutMs]], the prototype)
 // Sides: hard[:moveMs[:layoutMs]] (the site AI), greedy (wins / takes when it can, else random), random. Plays single rounds, alternating
 // who goes first, and checks every state on the way (one 왕 each while the round is on, no piece appears from nowhere,
 // layouts valid, the face-down cards never handed to the other side, every round ends).
 import {
   CJ_MAX_PLY, type CjGame, type CjSeat, arrange, currentCard, isKing, kingOf, layoutSize, legalMoves, newRound, playMove, randomLayout, redactGame, seatOfPiece, goalOf,
 } from '../src/lib/cardJanggi';
-import { chooseLayout, chooseMove } from '../src/lib/cardJanggiAi';
+import { CJ_HELL, chooseLayout, chooseMove } from '../src/lib/cardJanggiAi';
 
-type Kind = 'hard' | 'greedy' | 'random';
+type Kind = 'hard' | 'hell' | 'greedy' | 'random';
 const [a = 'hard', b = 'greedy', n = '10'] = process.argv.slice(2);
-const sides = [a, b].map((x) => { const [kind, move = '600', layout = '1200'] = x.split(':'); return { kind: kind as Kind, move: Number(move), layout: Number(layout) }; });
+const sides = [a, b].map((x) => {
+  const [kind, move = kind === 'hell' ? String(CJ_HELL.moveMs) : '600', layout = kind === 'hell' ? String(CJ_HELL.layoutMs) : '1200'] = x.split(':');
+  return { kind: kind as Kind, move: Number(move), layout: Number(layout) };
+});
+// CJ_WORLDS overrides the prototype's number of opponent orders weighed when laying out (to compare variants).
+const HELL_OPTS = { worlds: Number(process.env.CJ_WORLDS ?? CJ_HELL.layoutWorlds) };
 const kinds = sides.map((x) => x.kind);
 const firstWins = [0, 0];
 
@@ -28,7 +33,7 @@ function check(g: CjGame) {
 function pickMove(kind: Kind, g: CjGame, me: CjSeat) {
   const card = currentCard(g, me);
   const moves = legalMoves(g.board, me, card);
-  if (kind === 'hard') return chooseMove(redactGame(g, me), me, sides[me].move)!;
+  if (kind === 'hard' || kind === 'hell') return chooseMove(redactGame(g, me), me, sides[me].move)!;
   if (kind === 'greedy') {
     const win = moves.find(([f, t]) => g.board[t] === kingOf(1 - me) || (isKing(g.board[f]) && t === goalOf(me)));
     if (win) return { from: win[0], to: win[1] };
@@ -53,7 +58,7 @@ for (let r = 0; r < Number(n); r += 1) {
       for (const s of [0, 1] as CjSeat[]) {
         if (!g.arranging[s]) continue;
         const t0 = performance.now();
-        const order = kinds[s] === 'hard' ? chooseLayout(redactGame(g, s), s, sides[s].layout) : randomLayout(g, s);
+        const order = kinds[s] === 'hard' || kinds[s] === 'hell' ? chooseLayout(redactGame(g, s), s, sides[s].layout, kinds[s] === 'hell' ? HELL_OPTS : {}) : randomLayout(g, s);
         slowLayout = Math.max(slowLayout, performance.now() - t0);
         if (order.length !== layoutSize(g, s)) throw new Error('layout size');
         const next = arrange(g, s, order);
