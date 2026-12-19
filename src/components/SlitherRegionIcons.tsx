@@ -15,12 +15,17 @@
  * rw-king    「지역왕」 a gold stone in a gold bezel with a small crown, a violet banner with a gold tile
  * rw-throne  「왕좌의 주인」 a royal violet stone, the map's centre tile glowing gold in it, gold bezel, crown, a sweep of
  *            light and a small gold throne in front
+ * rw-pt1     「퍼즐띵크 지역대전 1위 지역」 (20271230100000_pt_region_war.sql, in place of rw-win from the PUZZLTHINK
+ *            seasons) a night stone split in three, the three games' colours with their marks (fog's mist, the
+ *            슬리더링크 loop, the 3개의 문 door), in a gold bezel with a small crown, and five tiles in a row planted in
+ *            front, lit by the line bonus's white stroke
+ * PtRegionMark, the 「퍼즐띵크 지역대전」 event mark, is the same three-part stone without the bezel, five tiles under it.
  * Drawn in the 100×100 box shared by every stone icon (body centre 57, radius 34: PieceStone's ICON_BODY).
  */
 import type { ReactNode } from 'react';
 
-export type RegionTier = 'join' | 'badge' | 'win' | 'champ-1' | 'champ-2' | 'champ-3' | 'king' | 'throne';
-export const REGION_TIERS: RegionTier[] = ['join', 'badge', 'win', 'champ-1', 'champ-2', 'champ-3', 'king', 'throne'];
+export type RegionTier = 'join' | 'badge' | 'win' | 'champ-1' | 'champ-2' | 'champ-3' | 'king' | 'throne' | 'pt1';
+export const REGION_TIERS: RegionTier[] = ['join', 'badge', 'win', 'champ-1', 'champ-2', 'champ-3', 'king', 'throne', 'pt1'];
 export const isRegionTier = (s: string): s is RegionTier => (REGION_TIERS as string[]).includes(s);
 /** A tier as message keys spell it ('champ-1' → 'champ1'). */
 export const regionKey = (tier: RegionTier) => tier.replace('-', '');
@@ -101,6 +106,34 @@ const champ = (metal: MetalKey, place: string, glow: string): Look => ({
   prop: (id) => <g><Laurel r={45} from={40} n={6} /><Banner id={id} dx={5} dy={4} /></g>,
 });
 
+/** The three games of 「퍼즐띵크 지역대전」, as the board colours them (RegionBoard GAME_COLOR): fog, 슬리더링크, 3개의 문. */
+const PT3 = ['#ffb547', '#a99bff', '#ff6b86'];
+const wedge = (a0: number, a1: number) => `M${CX} ${CY}L${pol(a0, R + 2).join(' ')}A${R + 2} ${R + 2} 0 0 1 ${pol(a1, R + 2).join(' ')}Z`;
+/** The stone split in three, each game's mark in its part. */
+const PT_PAT = () => <g>
+  {PT3.map((c, i) => <path key={i} d={wedge(-90 + i * 120, 30 + i * 120)} fill={c} opacity=".5" />)}
+  <path d={`M${CX} ${CY}L${pol(-90, R + 2).join(' ')}M${CX} ${CY}L${pol(30, R + 2).join(' ')}M${CX} ${CY}L${pol(150, R + 2).join(' ')}`} stroke="#0d0b1c" strokeOpacity=".55" strokeWidth="1.6" />
+  {/* fog: mist drifting */}
+  <g fill="none" stroke="#fff6e0" strokeWidth="1.8" strokeLinecap="round" opacity=".85">
+    <path d="M63 39q3 -2.4 6 0t6 0" /><path d="M66 45q3 -2.4 6 0t6 0" /><path d="M63 51q3 -2.4 6 0t6 0" />
+  </g>
+  {/* 슬리더링크: dots and a loop round them */}
+  <g fill="#ffffff" opacity=".8">{[0, 1, 2, 3].map((i) => <circle key={i} cx={44 + (i % 2) * 12} cy={74 + Math.floor(i / 2) * 9} r="1.2" />)}</g>
+  <path d="M44 74 H56 V83 H44Z" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeLinejoin="round" opacity=".9" />
+  {/* 3개의 문: an arched door */}
+  <path d="M25 53 V42 Q25 36 30.5 36 Q36 36 36 42 V53Z" fill="#3a0d1c" fillOpacity=".55" stroke="#ffe3ea" strokeWidth="1.5" strokeLinejoin="round" />
+  <circle cx="33.4" cy="46" r="1" fill="#ffe3ea" />
+</g>;
+/** Five tiles in a row, the line bonus's white stroke through them. */
+function FiveRow({ x, y, s = 7.4, rot = -18 }: { x: number; y: number; s?: number; rot?: number }) {
+  return <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <rect x={-2.2} y={-2.2} width={s * 5 + 4.4 - 1.2} height={s + 3.2} rx="2.6" fill="#0d0b1c" stroke={GOLD_LINE} strokeWidth="1" />
+    {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={i * s} y={-0.6} width={s - 1.2} height={s - 1.2} rx="1.5" fill={PT3[i % 3]} />)}
+    <path d={`M${s * 0.3} ${s / 2 - 0.6} H${s * 4.6}`} stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
+    <path d={spark(s * 5 + 1.6, -1.6, 3.4)} fill="#ffffff" />
+  </g>;
+}
+
 const LOOKS: Record<RegionTier, Look> = {
   join: {
     body: ['#d6deff', '#5a68b8', '#1b2150'],
@@ -147,7 +180,14 @@ const LOOKS: Record<RegionTier, Look> = {
       <circle cx="0" cy="-21.5" r="1.8" fill="#9fe6ff" stroke="#ffffff" strokeWidth=".6" />
     </g>,
   },
+  pt1: {
+    body: ['#d9e4ff', '#3b3f9e', '#0e0f33'], glow: '#ffd36b', metal: 'gold', crown: true, sweep: true,
+    pat: PT_PAT,
+    prop: () => <FiveRow x={52} y={90} />,
+  },
 };
+/** The event mark: the three-part stone, no setting, the five tiles under it. */
+const MARK: Look = { body: ['#d9e4ff', '#3b3f9e', '#0e0f33'], glow: '#a99bff', pat: PT_PAT, prop: () => <FiveRow x={54} y={88} s={6.8} rot={-14} /> };
 
 const SHINE_CSS = `.rw-sweep{animation:rw-sweep 4.8s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes rw-sweep{0%{transform:translateX(-80px)}36%,100%{transform:translateX(130px)}}
@@ -157,11 +197,19 @@ const SHINE_CSS = `.rw-sweep{animation:rw-sweep 4.8s cubic-bezier(.5,0,.3,1) inf
 const CROWN = `M${pol(-112, RI).join(' ')}L${pol(-114, 47).join(' ')}L${pol(-102, 44).join(' ')}L${pol(-90, 50).join(' ')}L${pol(-78, 44).join(' ')}L${pol(-66, 47).join(' ')}L${pol(-68, RI).join(' ')}A${RI} ${RI} 0 0 0 ${pol(-112, RI).join(' ')}Z`;
 
 export function RegionStone({ id, name, size, tier }: { id: string; name: string; size: number; tier: RegionTier }) {
-  const k = LOOKS[tier];
+  return <StoneSvg id={id} name={name} size={size} k={LOOKS[tier]} tier={tier} />;
+}
+
+/** 「퍼즐띵크 지역대전」's mark, for the page title, hubs and cards. */
+export function PtRegionMark({ size = 40, id = 'ptm', label }: { size?: number; id?: string; label?: string }) {
+  return <StoneSvg id={id} name={label ?? ''} size={size} k={MARK} hidden={!label} />;
+}
+
+function StoneSvg({ id, name, size, k, tier, hidden }: { id: string; name: string; size: number; k: Look; tier?: RegionTier; hidden?: boolean }) {
   const metal = k.metal ? METALS[k.metal] : null;
   const m = `url(#rwm-${id})`;
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} className="block shrink-0 overflow-visible" role="img" aria-label={name}>
+    <svg viewBox="0 0 100 100" width={size} height={size} className="block shrink-0 overflow-visible" role={hidden ? undefined : 'img'} aria-label={hidden ? undefined : name} aria-hidden={hidden || undefined}>
       <defs>
         <radialGradient id={`rwb-${id}`} cx="36%" cy="28%" r="80%">
           <stop offset="0%" stopColor={k.body[0]} /><stop offset="50%" stopColor={k.body[1]} /><stop offset="100%" stopColor={k.body[2]} />
@@ -214,7 +262,7 @@ export function RegionStone({ id, name, size, tier }: { id: string; name: string
         <path d={`M40 ${CY + 31}h20l3 5 -3 5h-20l-3 -5z`} fill={m} stroke={metal.line} strokeWidth="1.4" strokeLinejoin="round" />
         <text x="50" y={CY + 39.6} textAnchor="middle" fontSize="9.4" fontWeight="900" fontFamily="ui-rounded, system-ui, sans-serif" fill={metal.line}>{k.plaque}</text>
       </g>}
-      {(tier === 'throne' || tier === 'king' || tier === 'champ-1') && <><path d={spark(88, 24, 5)} fill="#ffffff" /><path d={spark(12, 36, 3.4)} fill="#ffffff" opacity=".9" /></>}
+      {(tier === 'throne' || tier === 'king' || tier === 'champ-1' || tier === 'pt1') && <><path d={spark(88, 24, 5)} fill="#ffffff" /><path d={spark(12, 36, 3.4)} fill="#ffffff" opacity=".9" /></>}
       {tier === 'win' && <><path d={spark(14, 30, 4.2)} fill="#ffffff" /><path d={spark(24, 14, 2.8)} fill="#ffffff" opacity=".85" /></>}
     </svg>
   );

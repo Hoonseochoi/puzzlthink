@@ -13,6 +13,7 @@ import { OriginalMark, PgDefs } from '@/components/propositionGo/PropParts';
 import { CrimeTape, PuzzleCrimeWordmark, SupporterFirstBadge } from '@/components/puzzleCrime/CrimeParts';
 import PuzzleCrimePlay from '@/components/puzzleCrime/PuzzleCrimePlay';
 import TowerBanner from '@/components/puzzleTower/TowerBanner';
+import PtRegionBanner from '@/components/slitherlink/region/PtRegionBanner';
 import OwnerDraftCards from '@/components/sleepless/OwnerDraftCard';
 import { ORIGINALS } from '@/lib/gameCatalog';
 import { PUZZLE_CRIME_ART, PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
@@ -99,6 +100,9 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
 
         {/* NEW: 퍼즐의 탑, the 100-floor climb through the catalogue */}
         <TowerBanner className="mt-6" dark />
+
+        {/* EVENT: 퍼즐띵크 지역대전, three originals on one weekly map */}
+        <PtRegionBanner locale={locale} className="mt-4" />
 
         {/* FEATURED: 퍼즐 크라임 — the house that night, evidence tape, EP.1 and its (supporters-first) play button */}
         <section aria-labelledby="pc-title" className="relative isolate mt-6 overflow-hidden rounded-[26px] bg-[#0b0a0e] ring-1 ring-[#e8c77a]/35 shadow-[0_30px_80px_rgba(0,0,0,.55)]">

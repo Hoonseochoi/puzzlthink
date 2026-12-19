@@ -28,7 +28,7 @@ const pages = (): Page[] => [
   ...(HELL_LIVE.length ? [{ path: '/hell', priority: 0.8, changeFrequency: 'daily' as const }] : []),
   { path: '/logic-puzzles', priority: 0.8, changeFrequency: 'weekly' },
   // 슬리더링크 대항전: the weekly region map.
-  { path: '/slitherlink/region', priority: 0.7, changeFrequency: 'daily' },
+  { path: '/region-war', priority: 0.7, changeFrequency: 'daily' },
   // 게임 연구소: the hub that gathers every reading section below.
   { path: '/lab', priority: 0.8, changeFrequency: 'weekly' },
   // Guide pages: the hub, then every guide (the 8 logic-puzzle pages and each one registered in src/content/guides).

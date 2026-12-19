@@ -29,8 +29,8 @@ export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEve
 const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
 /** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
-/** 슬리더링크 대항전: the throne with the #1 crowns, the king and the winning region above the grades, the badge with the clears. */
-const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
+/** 지역대전: the throne with the #1 crowns, the PUZZLTHINK #1 region just above the winning region, the king and the winning region above the grades, the badge with the clears. */
+const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, pt1: 833, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
 /** 금은동: the 3-player final with the region winners, kill weight above the clears, the two wins with friend/open wins. */
 const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, win: 372 };
 /** 초이스 홀덤: all five 어려움 regulars beaten with the region winners, the open win with friend/open wins, the first win last. */

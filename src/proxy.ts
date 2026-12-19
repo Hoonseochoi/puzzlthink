@@ -23,6 +23,12 @@ export default function proxy(request: NextRequest) {
     const to = { 'sudoku-print': '/play', 'sudoku-tip': '/play/guide', guide: '/guides' }[moved[2]];
     return NextResponse.redirect(new URL(`/${moved[1] ?? routing.defaultLocale}${to}`, request.url), 308);
   }
+  // 지역대전 left 슬리더링크 for its own page when it became 「퍼즐띵크 지역대전」 (three games on one map).
+  const region = pathname.match(/^(?:\/(ko|en))?\/slitherlink\/region\/?$/);
+  if (region) {
+    const url = new URL(`/${region[1] ?? routing.defaultLocale}/region-war${request.nextUrl.search}`, request.url);
+    return NextResponse.redirect(url, 308);
+  }
   if (!isPlayAppRequest(searchParams, request.headers.get('referer'), request.cookies.get(PLAY_APP_COOKIE)?.value)) {
     return intl(request);
   }

@@ -1,8 +1,10 @@
-// 슬리더링크 「대항전」 (Region Clash; ids say region war): the client side of 20271217500000_slither_region_war.sql. The server decides every capture (rw_on_finish,
-// after the slither-finish Edge Function's replay); this file only reads the map and starts runs.
+// 퍼즐띵크 지역대전 (PUZZLTHINK Region War; ids say region war, was 슬리더링크 대항전): the client side of
+// 20271217500000_slither_region_war.sql … 20271230100000_pt_region_war.sql. The server decides every capture (rw_on_finish
+// after the slither-finish Edge Function's replay, fog_move / fog_end, rw_td_take); this file only reads the map and starts runs.
 import { getSupabase } from './supabase';
 import type { ReplayStep, SlitherRun } from './slitherChallenge';
 import type { FogView } from './fogSlither';
+import type { TdPick, TdRun } from './threeDoors';
 
 /**
  * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board; the board shows
@@ -39,24 +41,30 @@ export const neighbours = (idx: number) => {
   return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(([y, x]) => y >= 0 && y < SIZE && x >= 0 && x < SIZE).map(([y, x]) => y * SIZE + x);
 };
 
+/** A cell's game (PUZZLTHINK seasons deal them at random; older seasons are all 'slither' or all 'fog'). */
+export type CellGame = 'fog' | 'slither' | 'td';
 /** One cell as rw_state sends it. */
-/** `retry`: I lost this cell and may retake it once on a new board of my own; `holderRetry`: its record was set on one. */
-export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean; retry: boolean; holderRetry: boolean };
-type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean, boolean, boolean];
-export type Standing = { team: TeamId; score: number; cells: number; captures: number; members: number };
+/** `retry`: I lost this cell and may retake it once on a new board of my own; `holderRetry`: its record was set on one.
+ *  `ms`: the record, a time (fog: the score), or for a 3개의 문 cell the rooms passed (higher is better). `dots`: 0 for td. */
+export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean; retry: boolean; holderRetry: boolean; game: CellGame };
+type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean, boolean, boolean, CellGame?];
+/** A straight line of one region's cells: first cell, direction (0 →, 1 ↓, 2 ↘, 3 ↙), length (≥ LINE_LEN). */
+export type Line = [number, 0 | 1 | 2 | 3, number];
+/** `score` = cell points + `bonus` (lines). */
+export type Standing = { team: TeamId; score: number; cells: number; captures: number; members: number; bonus?: number; cell_score?: number; lines?: Line[] };
 export type Mvp = { team: TeamId; name: string | null; n: number; me: boolean };
 /** `retry`: set on a retake's own board; `prev_me`: I held the record this took (so I may retake it). */
-export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null; retry?: boolean; prev_me?: boolean };
+export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null; retry?: boolean; prev_me?: boolean; game?: CellGame | null };
 export type RegionState = {
   /** `fog`: the season's cells are 안개 boards (from FOG_FROM on). */
-  season: { id: number; starts_at: string; ends_at: string; fog?: boolean };
+  season: { id: number; starts_at: string; ends_at: string; fog?: boolean; mode?: 'pt' | null; over?: boolean };
   now: string;
   cells: Cell[];
   teams: Standing[];
   mvp: Mvp[];
   news: News[];
   me: { signed_in: boolean; team: TeamId | null; region: TeamId | null; captures: number };
-  last: { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; kings: { team: TeamId; name: string | null; n: number }[]; champs?: { place: number; name: string | null; n: number }[] } | null;
+  last: { season: number; mode?: 'pt' | null; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; kings: { team: TeamId; name: string | null; n: number }[]; champs?: { place: number; name: string | null; n: number }[] } | null;
 };
 export type CellLog = { at: string; kind: News['kind']; team: TeamId; prev_team: TeamId | null; name: string | null; ms: number; prev_ms: number | null; retry?: boolean };
 export type SeasonResult = { season: number; winner: TeamId | null; throne: string | null; throne_team: TeamId | null; results: { team: TeamId; place: number; score: number; cells: number }[] | null; kings: { team: TeamId; name: string | null; n: number }[]; champs?: { place: number; name: string | null; n: number }[] };
@@ -79,16 +87,19 @@ async function call<T>(name: string, args: Record<string, unknown> = {}): Promis
 export async function fetchState(): Promise<{ data: RegionState | null; error: string | null }> {
   const { data, error } = await call<Omit<RegionState, 'cells'> & { cells: CellRow[] }>('rw_state');
   if (!data) return { data: null, error };
-  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine, retry, holderRetry]) => ({ idx, owner, dots, score, ms, holder, tried, mine, retry: !!retry, holderRetry: !!holderRetry }));
+  const fog = !!data.season?.fog;
+  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine, retry, holderRetry, game]) => ({
+    idx, owner, dots, score, ms, holder, tried, mine, retry: !!retry, holderRetry: !!holderRetry, game: game ?? (fog ? 'fog' : 'slither'),
+  }));
   return { data: { ...data, cells, teams: data.teams ?? [], mvp: data.mvp ?? [], news: data.news ?? [] }, error: null };
 }
 export const fetchCell = (idx: number) => call<CellLog[]>('rw_cell', { p_idx: idx });
 /** The home page's glance: when the season ends, every cell's owner (121, null = empty), the leading region. */
-export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null };
+export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null; mode?: 'pt' | null };
 export const fetchGlance = () => call<Glance>('rw_glance');
 export const fetchHistory = (limit = 6) => call<SeasonResult[]>('rw_history', { p_limit: limit });
 export const setTeam = (team: TeamId) => call<{ team: TeamId; season: number }>('rw_set_team', { p_team: team });
-export const startCell = (idx: number) => call<RegionRun | FogRegionRun>('rw_start', { p_idx: idx });
+export const startCell = (idx: number) => call<RegionRun | FogRegionRun | TdRegionRun>('rw_start', { p_idx: idx });
 
 /** The first season played on 안개 boards (rw_settings.fog_from on the server): 2026-12-21. */
 export const FOG_FROM = 20261221;
@@ -97,7 +108,37 @@ export type FogRegionRun = {
   fog: true; run: string; dots: number; idx: number; season: number; owner: TeamId | null; target_ms: number | null;
   holder: string | null; retry: boolean; view: FogView; left?: boolean; over?: boolean;
 };
-export const isFogRun = (r: RegionRun | FogRegionRun | null | undefined): r is FogRegionRun => !!r && 'fog' in r && r.fog === true;
+export const isFogRun = (r: RegionRun | FogRegionRun | TdRegionRun | null | undefined): r is FogRegionRun => !!r && 'fog' in r && r.fog === true;
+
+/** A 3개의 문 cell's run (rw_td_start): unranked, any number of runs. `target`: the record in rooms (null: empty cell);
+ *  `need`: the rooms this run must pass to take or hold the cell (5 on an empty cell, record + 1 otherwise). */
+export type TdRegionRun = {
+  td: true; run: string; idx: number; season: number; team: TeamId; owner: TeamId | null; target: number | null; need: number;
+  holder: string | null; view: TdRun;
+};
+export const isTdRun = (r: RegionRun | FogRegionRun | TdRegionRun | null | undefined): r is TdRegionRun => !!r && 'td' in r && r.td === true;
+/** What a passed door did to the cell (rw_td_take). 'raise': this run held it already and its record went up. */
+export type TdRegionOutcome = {
+  result: 'claim' | 'capture' | 'defend' | 'raise' | 'below' | 'season_over' | 'blocked' | 'no_team' | 'no_cell';
+  idx: number; team: TeamId | null; rooms: number; need: number; prev_team: TeamId | null; prev_rooms: number | null; prev_name: string | null;
+};
+/** A door on a region 3개의 문 run: the pick (as td_pick) and, on a pass, `region`. */
+export const tdRegionPick = async (run: string, door: number) => {
+  const r = await call<(TdPick & { region?: TdRegionOutcome; error?: string; wait?: number })>('rw_td_pick', { p_run: run, p_door: door });
+  if (r.data?.error) return { data: r.data, error: r.data.error };
+  return r;
+};
+/** 3개의 문 cells: rooms to pass on an empty cell (rw_td_need). */
+export const TD_MIN_ROOMS = 5;
+/** The line bonus: every straight line of LINE_LEN cells of one region scores LINE_BONUS (a line of 10+ twice). */
+export const LINE_LEN = 5;
+export const LINE_BONUS = 5;
+/** The cells a line covers, in order. */
+export function lineCells([start, dir, len]: Line): number[] {
+  const [dr, dc] = ([[0, 1], [1, 0], [1, 1], [1, -1]] as const)[dir];
+  const [r, c] = rowCol(start);
+  return Array.from({ length: len }, (_, i) => (r + dr * i) * SIZE + (c + dc * i));
+}
 /** My unfinished run on a fog board this season (ended first if it was left for 5 s or more), or null. */
 export const fetchMyFogRun = () => call<FogRegionRun | null>('rw_my_fog_run');
 /** Leaving a run's board for this long or more voids it (rw_away, slither-finish). The clock does not stop meanwhile. */
@@ -123,8 +164,12 @@ export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   return out;
 }
 
-/** Board size → difficulty label key (11 dots = the usual board on the edge, 12 the inner rings, 13 the throne). */
+/** Board size → difficulty label key (older seasons: 11 dots = the usual board on the edge, 12 the inner rings, 13 the throne). */
 export const tierKey = (dots: number) => (dots >= 13 ? 'tierThrone' : dots === 12 ? 'tierHard' : 'tierNormal');
+/** A cell's board as players read it: '8×8' (cells per side), or '' for 3개의 문. */
+export const sizeText = (c: Pick<Cell, 'game' | 'dots'>) => (c.game === 'td' || c.dots <= 1 ? '' : `${c.dots - 1}×${c.dots - 1}`);
+/** Is this record better than that one? 3개의 문: more rooms; the others: less time. */
+export const better = (game: CellGame, a: number, b: number) => (game === 'td' ? a > b : a < b);
 
 /** A time gap as players read it: '12초' / '7분 17초' ('12s' / '7m 17s'), at least a second. */
 export function gapText(ms: number, locale: string) {
@@ -133,7 +178,7 @@ export function gapText(ms: number, locale: string) {
   return m ? (r ? `${m}분 ${r}초` : `${m}분`) : `${s}초`;
 }
 
-/** Season id (yyyymmdd of its Monday) → 'M/D'. */
+/** Season id (yyyymmdd of its first day: the Monday, or the day a season started mid-week) → 'M/D'. */
 export const seasonLabel = (id: number) => `${Math.floor((id % 10000) / 100)}/${id % 100}`;
 
 /** Cloudflare's request.cf region → the team to suggest (Korea by ISO 3166-2 code or name; elsewhere overseas). */

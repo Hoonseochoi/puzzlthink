@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords, Trash2, TriangleAlert, Undo2, X } from 'lucide-react';
 import { type Mark, type Puzzle, formatClock, geometry, meetsClues } from '@/lib/slitherlink';
 import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, watchToken } from '@/lib/slitherChallenge';
-import { type RegionOutcome, type RegionRun, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { type RegionOutcome, type RegionRun, THRONE, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { setGameBackGuard } from '@/components/ui/GameBackLink';
@@ -301,7 +301,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
       {r?.result === 'slower_own' && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resSlowerOwn', { time: formatClock(r.prev_ms ?? 0) })}</p>}
       {r?.result === 'season_over' && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resSeasonOver')}</p>}
       {(!r || r.result === 'no_clear' || r.result === 'hint' || r.result === 'no_team' || r.result === 'no_cell') && <p className="mt-2 break-keep text-sm font-bold text-white/70">{t('resNotCounted')}</p>}
-      {r?.score === 3 && won && <p className="mt-2 text-xs font-black text-[#ffcf3f]">{t('resThrone')}</p>}
+      {r?.idx === THRONE && won && <p className="mt-2 text-xs font-black text-[#ffcf3f]">{t('resThrone')}</p>}
     </>;
   }
 }

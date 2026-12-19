@@ -25,6 +25,26 @@ export type GameUpdateLog = {
 };
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  region_war: {
+    name: { ko: '퍼즐띵크 지역대전', en: 'PUZZLTHINK Region War' },
+    items: [
+      {
+        date: '12/20', icon: MapIcon,
+        ko: { title: '퍼즐띵크 지역대전이 열렸어요', desc: '칸마다 안개 슬리더(8×8~11×11)·슬리더링크(11×11~13×13)·3개의 문 중 하나가 걸려 있고, 큰 판일수록 점수가 높아요. 3개의 문 칸은 한 번의 도전에서 5번째 방(또는 지금 기록보다 한 방 더)까지 가면 차지하고, 몇 번이든 다시 도전할 수 있어요.' },
+        en: { title: 'The PUZZLTHINK Region War is open', desc: 'Every cell holds Fog Slither (8×8 to 11×11), Slitherlink (11×11 to 13×13) or 3 Doors, and bigger boards are worth more. A 3 Doors cell is yours when one run reaches room 5 (or one room past its record), with unlimited tries.' },
+      },
+      {
+        date: '12/20', icon: Trophy,
+        ko: { title: '5칸 한 줄 보너스와 새 1위 아이콘', desc: '우리 지역 칸 5개가 가로·세로·대각선으로 이어지면 +5점, 10칸이면 +10점이에요. 시즌 1위 지역에서 도전한 사람은 새 아이콘 「퍼즐띵크 지역대전 1위 지역」을 받아요.' },
+        en: { title: 'Five-in-a-row bonus and a new #1 icon', desc: 'Five of your region\'s cells in a straight line (across, down or diagonal) add 5 points, ten add 10. Everyone who played for the winning region gets the new 「PUZZLTHINK Region War · #1 Region」 icon.' },
+      },
+      {
+        date: '12/20', icon: Hand,
+        ko: { title: '안개 칸은 확인을 눌러야 선이 그어져요', desc: '잘못 눌러 등불을 잃지 않도록, 변을 누르거나 끌면 먼저 후보로 표시되고 한 번 더 누르거나 「선 확정하기」를 눌러야 그어져요.' },
+        en: { title: 'Fog cells draw a line only when you confirm', desc: 'So a stray tap never costs a lamp, tapping or dragging marks edges as candidates first; tap again or press Set line to settle them.' },
+      },
+    ],
+  },
   puzzle_tower: {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
@@ -78,6 +98,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   fog_slither: {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
+      {
+        date: '12/20', icon: Hand,
+        ko: { title: '안전 터치에서 끌어 그린 선도 확인 후에 그어져요', desc: '안전 터치를 켜면 끌어서 고른 변들이 후보로 표시되고, 판 아래 「선 확정하기」(또는 후보를 한 번 더 누르기)로 한꺼번에 확정해요. 「취소」로 후보를 지울 수 있어요.' },
+        en: { title: 'Safe tap now confirms dragged lines too', desc: 'With Safe tap on, edges you drag across are marked as candidates and settle together with Set line under the board (or a second tap). Cancel clears them.' },
+      },
       {
         date: '12/17', icon: Sparkles,
         ko: { title: '안개가 걷히는 첫 화면', desc: '들어오면 안개 낀 판에 등불이 켜지는 장면부터 보여요. 큰 「바로 플레이」 버튼과 모드 칩으로 바로 시작하고, 규칙·공략은 그 아래에 그대로 있어요.' },
@@ -1045,9 +1070,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
         en: { title: 'A new title screen', desc: 'The page now opens on a board drawing its own loop, with one big Play button. Pick New challenge, Region Clash or Practice from the chips under it.' },
       },
       {
-        date: '12/21', icon: MapIcon,
-        ko: { title: '대항전이 이번 시즌부터 안개 판이에요', desc: '12/21 시즌부터 대항전 칸마다 숫자 대부분이 안개에 가려진 안개 슬리더 판을 풀어요. 확정한 수는 바로 확인되고, 틀리면 등불이 꺼지고 기록에 30초가 더해져요. 지도·칸 차지·뺏기·뱃지 규칙은 그대로예요.' },
-        en: { title: 'The Region Clash is played on fog boards', desc: 'From the 12/21 season every Clash cell is a Fog Slither board with most numbers hidden. Each settled move is checked at once; a miss puts out a lamp and adds 30 s. The map, taking cells, steals and badges work as before.' },
+        date: '12/20', icon: MapIcon,
+        ko: { title: '대항전이 퍼즐띵크 지역대전으로 바뀌었어요', desc: '지역대전이 슬리더링크를 떠나 자기 페이지로 옮겼어요. 한 지도에 안개 슬리더·슬리더링크(11×11~13×13)·3개의 문 칸이 섞여 있고, 우리 지역 칸 5개를 한 줄로 이으면 +5점이에요.' },
+        en: { title: 'The Region Clash is now the PUZZLTHINK Region War', desc: 'The region war has its own page now. One map mixes Fog Slither, Slitherlink (11×11 to 13×13) and 3 Doors cells, and five of your cells in a row are worth +5.' },
       },
       {
         date: '12/12', icon: ShieldCheck,
