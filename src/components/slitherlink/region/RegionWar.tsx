@@ -27,6 +27,7 @@ import TdRegionPlay from './TdRegionPlay';
 import { PtRegionMark } from '@/components/SlitherRegionIcons';
 import { fogAway } from '@/lib/fogSlither';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import AdBand from '@/components/AdBand';
 
 const ACCENT = '#8f7cff';
 /** The rules card's three games (rw_settings.pt_mix on the server: sizes in cells per side, points). */
@@ -262,6 +263,9 @@ export default function RegionWar() {
       </div>}
 
       <main className={MAIN}>
+        {/* the board column: the stage, and on phones (on the map, not while a cell is played) one ad under it, clear of the
+            cells. Desktop has none here: the side column's rules card and its link sit right beside this spot. */}
+        <div className="flex min-w-0 flex-col">
         <section className={STAGE}>
           {tdRun ? (
             <TdRegionPlay key={tdRun.run} run={tdRun} onExit={() => { setTdRun(null); setTick((n) => n + 1); }} />
@@ -464,6 +468,8 @@ export default function RegionWar() {
             </>
           )}
         </section>
+        {!playing && state && <AdBand tone="dark" className="pb-24 pt-40 lg:hidden" />}
+        </div>
         {(tdRun || fogRun || (run && board)) && <PlayAreaAd grid />}
 
         <aside className="flex flex-col gap-4" data-focus-hide={run ? '' : undefined}>
@@ -513,6 +519,10 @@ export default function RegionWar() {
             </section>
           )}
 
+          {/* phones: one ad between the MVPs and last season. On desktop this column runs beside the board here (an ad
+              would sit ~25px from the cells), so its only ad is the one after the rules. */}
+          {!playing && state && <AdBand tone="dark" className="pb-24 pt-32 lg:hidden" />}
+
           {/* last season */}
           {state?.last && (
             <section className={PANEL}>
@@ -561,6 +571,9 @@ export default function RegionWar() {
             )}
             <Link href="/icons" className="mt-3 flex items-center justify-between rounded-md bg-black/30 px-3 py-2 text-xs font-black text-white/70 hover:text-white">{t('iconsLink')}<ChevronRight size={14} /></Link>
           </section>
+          {/* the page's last ad, after the rules (their icons link stays 150px+ away); on desktop the only one, in this
+              column below the board's height, with room down to the footer */}
+          {!playing && state && <AdBand tone="dark" className="pb-4 pt-36 lg:pb-40" />}
         </aside>
       </main>
       {/* the pick is for good: one confirm, in the page (not the browser's) */}
