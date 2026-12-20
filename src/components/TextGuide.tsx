@@ -9,10 +9,13 @@ import { hasTitleScreen } from '@/lib/gameTheme';
 
 type Item = { title: string; body: string; tag?: string };
 type Faq = { q: string; a: string };
+/** Optional longer parts (12/20): a first-game walkthrough, common mistakes and the puzzle's background. */
+type Extra = { walkthroughTitle: string; walkthrough: Item[]; mistakesTitle: string; mistakes: Item[]; aboutTitle: string; about: string[] };
 
 /**
  * Long-form game guide built from one message namespace: eyebrow, title, intro, rulesTitle/rules,
- * specialTitle/special, strategyTitle/strategyIntro/strategies, faqTitle/faq, disclaimer.
+ * specialTitle/special, strategyTitle/strategyIntro/strategies, faqTitle/faq, disclaimer, and optionally `extra`
+ * (walkthroughTitle/walkthrough, mistakesTitle/mistakes, aboutTitle/about) between the strategies and the FAQ.
  * `figure` goes between the rules and the special cases (a picture of the pieces, for example).
  * Colors follow the page's --accent (set by GameGate).
  */
@@ -26,6 +29,7 @@ export default async function TextGuide({ locale, namespace, figure, game }: {
   const special = t.raw('special') as Item[];
   const strategies = t.raw('strategies') as Item[];
   const faq = t.raw('faq') as Faq[];
+  const extra = t.has('extra') ? (t.raw('extra') as Extra) : null;
   const card = 'rounded-[16px] border border-white/10 bg-white/[0.03] p-4';
   const fullGuide = guidePathForNamespace(namespace); // a dedicated /<game>/guide page, when one is written
   const Title = game && hasTitleScreen(game) ? 'h2' : 'h1';
@@ -73,9 +77,41 @@ export default async function TextGuide({ locale, namespace, figure, game }: {
           ))}
         </div>
 
+        {extra && <>
+          <h2 className="mt-14 text-xl font-extrabold">{extra.walkthroughTitle}</h2>
+          <ol className="mt-5 space-y-4">
+            {extra.walkthrough.map((step, i) => (
+              <li key={step.title} className="flex gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-(--accent) text-xs font-black text-(--accent-ink)">{i + 1}</span>
+                <div><h3 className="text-sm font-extrabold">{step.title}</h3><p className="mt-1 text-[13px] leading-6 text-white/55">{step.body}</p></div>
+              </li>
+            ))}
+          </ol>
+
+          <h2 className="mt-14 text-xl font-extrabold">{extra.mistakesTitle}</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {extra.mistakes.map((item) => (
+              <section key={item.title} className={card}>
+                <h3 className="text-sm font-extrabold">✕ {item.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-6 text-white/55">{item.body}</p>
+              </section>
+            ))}
+          </div>
+
+          {/* Between the mistakes and the background: text on both sides, about two phone screens after the
+              mid-article unit. */}
+          <SectionAd />
+
+          <h2 className="mt-14 text-xl font-extrabold">{extra.aboutTitle}</h2>
+          <div className="mt-4 max-w-3xl space-y-4">{extra.about.map((para) => <p key={para.slice(0, 24)} className="text-sm leading-7 text-white/55">{para}</p>)}</div>
+        </>}
+
         <h2 className="mt-14 text-xl font-extrabold">{t('faqTitle')}</h2>
         <dl className="mt-4 space-y-5">{faq.map((item) => <div key={item.q}><dt className="text-sm font-extrabold">{item.q}</dt><dd className="mt-1 text-sm leading-7 text-white/55">{item.a}</dd></div>)}</dl>
         <p className="mt-12 text-[11px] leading-5 text-white/30">{t('disclaimer')}</p>
+        {/* Closing unit after the FAQ (text only above it). Its bottom band plus this section's padding keep the
+            "다른 게임도 해 보세요" links below about 150px away. */}
+        <AdSlot placement="inline" tone="dark" className="mt-14 pb-10" />
       </article>
     </section>
   );

@@ -6305,9 +6305,67 @@
       {
         "q": "How do challenges and the ranking work?",
         "a": "A new challenge is a fresh random 11×11 board; clear it and you own it. Anyone who clears it within the owner's time takes it. The ranking counts the boards you own, and each board allows one try."
+      },
+      {
+        "q": "I keep getting stuck. How should I practise?",
+        "a": "In practice mode, a hint fills in the answer for the 3×3 block of dots around where you tap. Work backwards from the lines you get and ask why they have to be there; the patterns sink in quickly. Hints are unlimited in practice."
+      },
+      {
+        "q": "Any tips for solving faster?",
+        "a": "The biggest gain is handling common shapes on sight: a 3 next to a 0, 3s and 1s in corners, two 3s side by side. Once you mark these without thinking, your times drop a lot. More patterns, with pictures, are on the Slitherlink guide page."
       }
     ],
-    "disclaimer": "PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster; the puzzles follow a public puzzle genre."
+    "disclaimer": "PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster; the puzzles follow a public puzzle genre.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Mark the 0s and 3s first",
+          "body": "Scan the whole board for 0s and 3s. Put ✕ on all four sides of every 0, and draw the other three sides of a 3 that sits next to a 0. These sure cells alone start to show the shape of the board."
+        },
+        {
+          "title": "Look at corners and edges",
+          "body": "A corner dot has only two sides, so a line that enters it must leave by the other one. That is why a 3 in a corner uses both outer sides and a 1 in a corner uses neither."
+        },
+        {
+          "title": "Follow the ends of your lines",
+          "body": "After drawing a line, check its ends. Every dot has zero or two lines, so once the ✕-blocked sides are removed there is often only one way to go. Most of the solve is this chain."
+        },
+        {
+          "title": "Use ✕ freely",
+          "body": "As soon as you are sure the loop cannot use a side, mark it ✕. The more ✕ you have, the more dots are left with a single way out, and the next line shows itself."
+        },
+        {
+          "title": "Finish by checking for one loop",
+          "body": "Near the end, be careful when joining two line ends. If joining them closes a loop while other lines are still left over, that join is wrong."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Treating empty cells as 0",
+          "body": "An empty cell means no information, not zero. The loop may use any number of its sides."
+        },
+        {
+          "title": "Making a branch",
+          "body": "Three lines at one dot can never be part of a loop. When you drag a long line, double-check the dots where it meets lines already drawn."
+        },
+        {
+          "title": "Ending up with two loops",
+          "body": "If every number is satisfied but the board does not complete, the loop has probably split in two. All the lines must form one single loop."
+        },
+        {
+          "title": "Drawing lines you are not sure of",
+          "body": "A guessed line makes it hard to find where things went wrong once a contradiction appears. Every board is solvable by logic, so when you are stuck, look for more sides to ✕ first."
+        }
+      ],
+      "aboutTitle": "Where Slitherlink comes from, and why it works",
+      "about": [
+        "Slitherlink is a pencil puzzle from Nikoli, the Japanese puzzle publisher. Nikoli refined many of its puzzles by printing new types sent in by readers and promoting the popular ones to regular features. It is also the company that gave sudoku its name.",
+        "The fun of it is that small certainties add up to the whole picture. Each number only talks about its own four sides, but together with “zero or two lines per dot” and “exactly one loop”, what you learn in one cell spreads across the board. A grid where only the 0s and 3s made sense suddenly joins up into one line, and that moment is why people keep coming back.",
+        "On PUZZLTHINK, warm up on the 9×9 practice board, then try the 11×11 challenge to claim maps. Clear a map within its owner's time and it becomes yours."
+      ]
+    }
   },
   "RegionWar": {
     "metaTitle": "PUZZLTHINK Region War — Fog Slither, Slitherlink and 3 Doors on one map | PUZZLTHINK",
@@ -8523,9 +8581,62 @@
       {
         "q": "Is it free? Do I need an account?",
         "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "How can I tell a stone breaks the rules?",
+        "a": "A stone the line passes correctly smiles; one that breaks the rules frowns with a red outline. Undo one step at a time with the undo button or Ctrl/⌘+Z."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Masyu is the name of a puzzle genre by Nikoli; this page is not affiliated with Nikoli."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Masyu is the name of a puzzle genre by Nikoli; this page is not affiliated with Nikoli.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Black stones near the walls",
+          "body": "A black stone's line must run two cells straight in both directions it turns to. It can't head towards a wall only one cell away, so its direction is often settled at once."
+        },
+        {
+          "title": "White stones on a wall",
+          "body": "A white stone on a wall runs straight along the wall, since it can't go straight into it."
+        },
+        {
+          "title": "Look at stones together",
+          "body": "No line passes between two adjacent black stones, and three white stones in a row are all crossed at right angles to that row."
+        },
+        {
+          "title": "Follow the ends of your lines",
+          "body": "After drawing a line, check its ends. Every cell has zero or two lines, so once ✕-blocked directions are removed there is often only one way to go."
+        },
+        {
+          "title": "Finish by checking for one loop",
+          "body": "The loop must not close while stones are left. If two line ends sit next to each other, ✕ the gap between them."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Turning right after a black stone",
+          "body": "Both arms of a black stone's turn must continue straight through the next cell. Turning again immediately breaks the rule."
+        },
+        {
+          "title": "Going straight on both sides of a white stone",
+          "body": "A white stone is crossed straight, but the line must turn in the cell just before or just after it. Three cells in a straight line is wrong."
+        },
+        {
+          "title": "Missing a stone",
+          "body": "The loop must pass every stone. If the loop seems closed but the board won't finish, look for a stone it skipped."
+        },
+        {
+          "title": "Skipping the ✕ marks",
+          "body": "Leaving places blank where the line can't go means re-checking them again and again. Mark the sure ones with ✕."
+        }
+      ],
+      "aboutTitle": "Why Masyu works",
+      "about": [
+        "Masyu has just two rules: turn on black stones, go straight through white ones. With no numbers and no arithmetic, the colours alone fix one single loop, and that is its charm.",
+        "Black stones need two straight cells on each side, so they claim a lot of space around them, while white stones must turn just before or after, which pins down the line's shape. Stones far apart pass hints to each other through these rules until, at some point, everything joins into one loop."
+      ]
+    }
   },
   "NonogramGuide": {
     "metaTitle": "Nonograms (Picross, Griddlers) – Play Free Online & Guide",
@@ -8632,9 +8743,62 @@
       {
         "q": "How are challenge records kept fair?",
         "a": "The server hands out the board and keeps the time. A clear is replayed on the server before it counts, each map can be tried once, and leaving the board stops the clock until you come back."
+      },
+      {
+        "q": "How do I undo a cell I shaded by mistake?",
+        "a": "Tap a shaded cell again to clear it. Start a drag on a shaded cell to clear several cells in that line at once."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Nonogram is a puzzle genre name and is not tied to any company's trademark.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Start with the big numbers",
+          "body": "Look first at numbers close to the line length. A 12 in a 15-cell line covers the middle 9 cells whether you push the block to the left end or the right end."
+        },
+        {
+          "title": "Clear the 0s and the full lines",
+          "body": "A line whose clue is 0 is all ✕. When the clues plus one gap between each block add up to the line length, there is only one way to place them, so fill it in one go."
+        },
+        {
+          "title": "Switch between rows and columns",
+          "body": "Every cell you settle in one line gives a new clue to the line crossing it. Don't stay on one direction; each time you shade a cell, look again at the line that crosses it."
+        },
+        {
+          "title": "Close finished lines with ✕",
+          "body": "When a line's numbers fade to green, fill its remaining cells with ✕. Left blank, they are easy to confuse with cells you have not decided yet."
+        },
+        {
+          "title": "Stuck? Look at the edges",
+          "body": "If the last cell of a line is shaded, the first block starts right there. Shade the block's length and close the next cell with ✕."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Ignoring the order of the clues",
+          "body": "“3 1” means a block of 3 and then a block of 1. The 1 can never come to the left of (or above) the 3."
+        },
+        {
+          "title": "Forgetting the gap between blocks",
+          "body": "Blocks in the same line need at least one empty cell between them. Shade a 3 and a 1 touching each other and you get a single block of 4."
+        },
+        {
+          "title": "Guessing the picture",
+          "body": "Once a shape appears, it is tempting to shade what the picture “should” be. Shade only cells the numbers prove. Every board is built to be solvable line by line with logic."
+        },
+        {
+          "title": "Skipping the ✕ marks",
+          "body": "If you leave cells you have ruled out blank, later you cannot tell them apart from cells you have not decided. Mark settled empty cells in ✕ mode."
+        }
+      ],
+      "aboutTitle": "Where nonograms come from, and why they work",
+      "about": [
+        "Nonograms were created in late-1980s Japan by two setters, Non Ishida and Tetsuya Nishio, each working independently. From 1990 The Sunday Telegraph in Britain printed them every week, which spread them worldwide, and Mario’s Picross for the Game Boy, released in Japan in 1995, made the name “Picross” widely known. That is why the same puzzle goes by Griddlers, Picross, Hanjie and more, depending on country and publisher.",
+        "Nonograms reward you twice. There is the puzzle itself, settling cells line by line with logic, and there is the picture that appears when you finish. Once a shape starts to show through the numbers, it is hard to put down."
+      ]
+    }
   },
   "HexSlitherGuide": {
     "metaTitle": "Hexagonal Slitherlink – Play Free Online, Hex Loop Puzzle",
@@ -8732,9 +8896,62 @@
       {
         "q": "Is it free? Do I need an account?",
         "a": "It is free with no sign-up or download: tap Play and a practice board opens (three honeycomb sizes). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Should I play square Slitherlink first?",
+        "a": "You don't have to. The rule is the same, so you can start right away. Patterns from the square board don't carry over directly, though, so get used to the 0s and the three-sided dots first."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK, based on the general rules of slitherlink-style puzzles; not affiliated with any publisher's official games."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK, based on the general rules of slitherlink-style puzzles; not affiliated with any publisher's official games.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "✕ the 0s first",
+          "body": "Mark all six sides of every 0 with ✕. On a hex board one 0 gives clues to several neighbouring cells at once."
+        },
+        {
+          "title": "Look at the three sides of each dot",
+          "body": "A dot on a hex board has only three sides. One line and one ✕ at a dot means the last side is a line; two ✕ means the last side is ✕ too. You will use this far more often than on a square board."
+        },
+        {
+          "title": "Settle the big numbers",
+          "body": "A 5 uses five of its six sides. You only need to find the one side that is not a line, and the neighbouring ✕ marks usually give it away quickly."
+        },
+        {
+          "title": "Stuck? Split inside and outside",
+          "body": "Think of each cell as inside or outside the loop. Everything beyond the board is outside; neighbours on the same side have no line between them, neighbours on different sides do."
+        },
+        {
+          "title": "Finish by checking for one loop",
+          "body": "Near the end, make sure the loop has not split in two. If joining two line ends closes a loop while other lines are left over, that join is wrong."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Thinking in squares",
+          "body": "Patterns from square Slitherlink do not carry over as they are. Remember first: six sides per cell, three sides per dot."
+        },
+        {
+          "title": "Drawing more lines than the number",
+          "body": "A cell with more lines than its number gets a red dotted ring. When you see one, suspect the last line you drew around that cell."
+        },
+        {
+          "title": "Making a branch",
+          "body": "Every dot has zero or two lines. Three lines at one dot turn it red."
+        },
+        {
+          "title": "Keeping empty cells empty",
+          "body": "A cell without a number may use any number of sides. There is no reason to keep lines away from it."
+        }
+      ],
+      "aboutTitle": "Where Hex Slitherlink comes from, and why it works",
+      "about": [
+        "Hex Slitherlink moves Nikoli's Slitherlink onto a honeycomb board. The rule is the same, draw one loop that uses as many sides as each number says, but with six sides per cell and three sides meeting at each dot, you think about it differently.",
+        "Where a square board's four-sided dots can take a while to resolve, a hex dot has only three sides, so once one side is decided the chain runs quickly. Each cell also has more neighbours, so a number carries more information, and splitting the board into inside and outside works especially well. How PUZZLTHINK builds these boards is written up in the dev blog."
+      ]
+    }
   },
   "KenKenGuide": {
     "metaTitle": "KenKen (Calcudoku) – Play Free Online, Rules & Guide",
@@ -8838,9 +9055,62 @@
       {
         "q": "Can I play with friends?",
         "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
+      },
+      {
+        "q": "How do notes work?",
+        "a": "Turn on notes (M on a keyboard) and numbers go into the cell as small candidates. Notes stay on this screen only and are not part of your record."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. KenKen® is a registered trademark of Nextoy, LLC; this game is not affiliated with Nextoy or the official KenKen games."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. KenKen® is a registered trademark of Nextoy, LLC; this game is not affiliated with Nextoy or the official KenKen games.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Fill the one-cell cages",
+          "body": "Start with cages whose number is the answer. Each one removes a candidate from the other cells in its row and column."
+        },
+        {
+          "title": "Note the cages with few combinations",
+          "body": "Two-cell cages with a large difference or quotient, and cages with a large product, allow only a few combinations. Turn on notes (M) and jot the candidates down."
+        },
+        {
+          "title": "Check 1 to N in every line",
+          "body": "If a number has only one possible spot in a row or column, it goes there. Re-check both lines every time you enter a number."
+        },
+        {
+          "title": "Use the line sum for the last cell",
+          "body": "A 4×4 line adds up to 10 and a 6×6 line to 21. When one cell is left in a line, subtract to get it."
+        },
+        {
+          "title": "Finish with the smiling stones",
+          "body": "A full cage with the right result smiles. If a stone frowns, look again at that cage or at a repeated number in its line."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Thinking cages can't repeat a number",
+          "body": "Numbers can't repeat within a row or column. A cage that bends across several lines may contain the same number twice."
+        },
+        {
+          "title": "Worrying about the order for − and ÷",
+          "body": "Subtraction and division always go from the larger number to the smaller one. A 2− cage is any pair with a difference of 2, like 3 and 1 or 4 and 2, in either order."
+        },
+        {
+          "title": "Splitting products like sums",
+          "body": "Break product cages into prime factors. 12× could be 3·4, 2·6 or 2·2·3; keep only the ones that fit the cage size and the board."
+        },
+        {
+          "title": "Keeping candidates in your head",
+          "body": "Bigger boards have many candidates, and memory alone means doing the same sums again. Notes don't count towards your record, so use them freely."
+        }
+      ],
+      "aboutTitle": "Where KenKen comes from, and why it works",
+      "about": [
+        "KenKen was created in 2004 by Tetsuya Miyamoto, a Japanese maths teacher, for his students. Like sudoku, each number appears once per row and column, but every boldly outlined cage carries a sum, difference, product or quotient.",
+        "Where sudoku uses numbers only as symbols, KenKen puts their properties to work. Factoring products, recalling pairs with a big difference and working out the last cell from the line sum turn into mental-maths practice without feeling like it. It suits anyone who likes calculation and logic together."
+      ]
+    }
   },
   "Kakuro": {
     "boardLabel": "Kakuro board",
@@ -8951,9 +9221,62 @@
       {
         "q": "Is there a ranking or challenge?",
         "a": "Yes. In the map challenge a new 10×10 map you solve first becomes yours, and you can take someone else’s map by solving it faster than their time. Whoever holds the most maps leads the ranking. You can also open a room to race friends on the same board."
+      },
+      {
+        "q": "What are the dots for?",
+        "a": "A dot marks a cell where you have decided there is no bulb. It doesn't affect the answer, but as dots pile up, cells with only one way to be lit become easy to spot."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Light Up (Akari) is the name of a widely played puzzle genre and is not affiliated with any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Light Up (Akari) is the name of a widely played puzzle genre and is not affiliated with any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Dot around the 0s",
+          "body": "The four cells next to a black 0 never hold a bulb. Dot them first and the remaining spots stand out."
+        },
+        {
+          "title": "Fill the full numbers",
+          "body": "When a number has exactly as many empty neighbours as its value, they are all bulbs. Look for a 2 in a corner, a 3 on an edge and any 4."
+        },
+        {
+          "title": "Dot the lit cells",
+          "body": "No other bulb can go where a bulb's light reaches. Follow the light and dot the empty cells it covers."
+        },
+        {
+          "title": "Cells with only one way to be lit",
+          "body": "If a dark cell has only one spot left that could light it, that spot is a bulb. Narrow cells boxed in by black cells often solve this way."
+        },
+        {
+          "title": "On harder boards, ask “what if?”",
+          "body": "On Normal and Hard you sometimes suppose a bulb in one spot; if a contradiction follows quickly, the opposite is true. That is also how you can see why the diagonal cells next to a 3 never hold a bulb."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Bulbs lighting each other",
+          "body": "Two bulbs in one line need a black cell between them. Bulbs that see each other are marked in red."
+        },
+        {
+          "title": "Reading meaning into plain black cells",
+          "body": "A black cell without a number only blocks light; it puts no limit on the bulbs next to it."
+        },
+        {
+          "title": "Letting light pass black cells",
+          "body": "Light stops at a black cell or the edge of the board. Cells behind a black cell need lighting from elsewhere."
+        },
+        {
+          "title": "Missing a dark cell",
+          "body": "If every bulb seems placed but the board won't finish, some cell is not lit yellow. Check corners and narrow gaps between black cells."
+        }
+      ],
+      "aboutTitle": "Where Light Up comes from, and why it works",
+      "about": [
+        "Light Up is a pencil puzzle made widely known by the Japanese puzzle magazine Nikoli, also called Akari, Japanese for “light”. On PUZZLTHINK the bulbs are glowing go stones.",
+        "One bulb lights a whole line, so a single move tidies up a large part of the board. At the same time, “no two bulbs may see each other” keeps shrinking the places a bulb can go. As the board turns yellow, the remaining darkness points to the next move, and stepping up from Easy 7×7 to Hard 14×14 keeps it fresh."
+      ]
+    }
   },
   "HitoriGuide": {
     "metaTitle": "Hitori – Play Free Online, Number Puzzle Rules & Guide",
@@ -9050,9 +9373,66 @@
       {
         "q": "Is it free? Do I need an account?",
         "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "Do I have to circle cells?",
+        "a": "Circles don't count towards the answer, but marking the cells you keep makes it easy to handle their neighbours and twins. Circling the same number twice in a line gets a red outline."
+      },
+      {
+        "q": "The board looks done but won't finish.",
+        "a": "A number still repeats, two stones touch, or the open cells are split. Look for purple underlines and frowning stones."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Hitori is the widely used name of a puzzle genre and is not linked to any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Hitori is the widely used name of a puzzle genre and is not linked to any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Circle the lonely numbers",
+          "body": "A number with no twin in its row or column never needs covering. Circle it and the board gets tidier straight away."
+        },
+        {
+          "title": "Keep the cell between two twins",
+          "body": "In 2 ? 2, keep the middle cell. Covering it would leave both 2s standing."
+        },
+        {
+          "title": "Deal with touching twins",
+          "body": "When two equal numbers touch, like 3 3, they can't both be covered, so one stays. That means every other 3 in the line is covered."
+        },
+        {
+          "title": "Keep neighbours of stones, cover twins of circles",
+          "body": "Circle the four cells around each stone, and cover the twins of every circled number. Most of the solve is this chain."
+        },
+        {
+          "title": "Don't split the open cells",
+          "body": "Keep any cell whose covering would cut the open cells in two. Watch especially for the last exit out of a corner."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Letting stones touch",
+          "body": "Covered cells may not touch side by side. Diagonal contact is fine."
+        },
+        {
+          "title": "Splitting the open cells",
+          "body": "A wall of stones can cut the open cells into two groups. Each time you place a stone, check that the circled cells still connect."
+        },
+        {
+          "title": "Covering a lonely number",
+          "body": "Only repeated numbers need covering. A number that is alone in its lines stays."
+        },
+        {
+          "title": "Ignoring the purple underlines",
+          "body": "Numbers that still repeat keep a purple underline. If the board looks full but doesn't finish, look for an underlined number."
+        }
+      ],
+      "aboutTitle": "Where Hitori comes from, and why it works",
+      "about": [
+        "Hitori is a pencil puzzle made widely known by the Japanese puzzle magazine Nikoli. Its name means “alone” in Japanese, which fits the rule that each number may be left standing alone once per line.",
+        "Most pencil puzzles fill an empty grid; Hitori starts full and takes away. Covering one cell keeps its neighbours, and a kept number covers its twin, so the solve runs like a chain. The rule that the open cells must stay connected keeps the tension up to the very end."
+      ]
+    }
   },
   "NurikabeGuide": {
     "metaTitle": "Nurikabe – Play Free Online, Island Puzzle Rules & Guide",
@@ -9150,9 +9530,66 @@
       {
         "q": "Is it free? Do I need an account?",
         "a": "It is free with no sign-up or download: tap Play and a practice board opens (6×6, 8×8 or 10×10). Sign in with Google only for the challenge, where you claim maps and appear in the ranking."
+      },
+      {
+        "q": "How do I mark sea and land?",
+        "a": "Tap a cell to cycle stone (sea) → dot (land) → clear. Drag from a cell to paint the same mark across the cells you pass."
+      },
+      {
+        "q": "How can I tell an island is finished?",
+        "a": "When an island reaches its size and is ringed by sea, its number smiles with a green outline. An island that is too big, or two numbers joined together, frown with a red outline."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Nurikabe is the widely used name of a puzzle genre and is not linked to any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Nurikabe is the widely used name of a puzzle genre and is not linked to any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Surround the 1s with sea",
+          "body": "A 1 is an island on its own, so the cells above, below, left and right are all sea. Find every 1 and ring it with stones."
+        },
+        {
+          "title": "Cells between two islands are sea",
+          "body": "A cell touching two numbered islands would join them if it were land, so it must be sea."
+        },
+        {
+          "title": "Clear the unreachable cells",
+          "body": "A cell no island can stretch to is sea. Look for cells more than (number − 1) steps from every number."
+        },
+        {
+          "title": "Guard the 2×2 rule and the sea's connection",
+          "body": "Three sea stones in an L make the fourth cell land. A trapped piece of sea with a single exit extends through that exit."
+        },
+        {
+          "title": "Close full islands",
+          "body": "When an island reaches its size, wall it in with sea. A number that smiles with a green outline marks a finished island."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Not counting the number cell",
+          "body": "The number is the island's size including its own cell. A 3 is the number cell plus two more."
+        },
+        {
+          "title": "Leaving the sea in pieces",
+          "body": "All sea cells must form one connected group. Make sure growing an island didn't cut off a pocket of sea."
+        },
+        {
+          "title": "Missing a 2×2 of sea",
+          "body": "Open areas easily end up with a 2×2 block of sea. If stones frown, one of those four cells has to be land."
+        },
+        {
+          "title": "Making an island with no number",
+          "body": "Every island has exactly one number. Land cells that can't reach any number are sea."
+        }
+      ],
+      "aboutTitle": "Where Nurikabe comes from, and why it works",
+      "about": [
+        "Nurikabe is a pencil puzzle made widely known by the Japanese puzzle magazine Nikoli. Its name is said to come from a wall spirit in Japanese folklore that blocks travellers' way. On PUZZLTHINK it is also called “Island Maker”, and the sea cells hold go stones.",
+        "The fun is that islands and sea decide each other. Growing an island squeezes the sea, and connecting the sea pushes islands back. Island sizes, one connected sea and no 2×2 blocks lock together, so every settled cell settles the next one."
+      ]
+    }
   },
   "StarBattleGuide": {
     "metaTitle": "Star Battle (Queens Puzzle) – Play Free Online & Guide",
@@ -9256,9 +9693,62 @@
       {
         "q": "Can I play with friends?",
         "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
+      },
+      {
+        "q": "How can I tell a stone is wrong?",
+        "a": "Two stones in the same line or region, or two stones touching, frown with a red outline. Undo one step at a time with the undo button or Ctrl/⌘+Z."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Star Battle is the common name of a puzzle genre; this page is not affiliated with any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Star Battle is the common name of a puzzle genre; this page is not affiliated with any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Find the smallest region",
+          "body": "Start with the coloured region that has the fewest cells. Its stone has only a few possible spots, so you can rule out any cell that touches all of them."
+        },
+        {
+          "title": "Find a region trapped in one line",
+          "body": "If a region lies entirely inside one row (or column), that row's stone belongs to the region. Every other cell in the row is ✕."
+        },
+        {
+          "title": "Clear around every stone you place",
+          "body": "When you settle a stone, immediately ✕ the rest of its row, column and region and the 8 cells around it. Drag across cells to mark many ✕ at once."
+        },
+        {
+          "title": "Count what is left",
+          "body": "A row, column or region with one cell left has its answer. Every time you add ✕, recount the cells left in the lines and region it belongs to."
+        },
+        {
+          "title": "See a frowning stone? Undo",
+          "body": "Two stones in one line or region, or stones that touch, frown with a red outline. When you see one, undo back from the last stone you placed."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Missing diagonal contact",
+          "body": "It is easy to check rows and columns and forget the diagonals. Stones may not touch even at a corner."
+        },
+        {
+          "title": "Misreading region borders",
+          "body": "Regions with similar colours side by side are easy to misread. Check which region a cell belongs to before you ✕ it."
+        },
+        {
+          "title": "Ruling cells out in your head",
+          "body": "Even when only a few candidates seem left, cells you don't mark get re-checked again and again. Mark every cell you are sure of right away."
+        },
+        {
+          "title": "Guessing a stone",
+          "body": "Every board has one answer and is solvable by logic, so there is no need to guess. When stuck, look again for small regions and regions trapped in one line."
+        }
+      ],
+      "aboutTitle": "Where Star Battle comes from, and why it works",
+      "about": [
+        "Star Battle is credited to Hans Eendebak of the Netherlands, who devised it for the 2003 World Puzzle Championship. It is played with stars (★), and larger boards often ask for two stars per row, column and region. The one-per-line version is now also widely known as the “queens puzzle”. On PUZZLTHINK you place our go-stone characters instead of stars.",
+        "The rule fits in one sentence, but the solving goes deep. One stone clears its row, its column, its region and the 8 cells around it all at once, so every move echoes across the board. A grid where nothing looks certain starts falling apart in a chain once one small region is settled."
+      ]
+    }
   },
   "ColorLinkGuide": {
     "metaTitle": "Color Link (Numberlink) — connect the colour pairs, free online",
@@ -9345,9 +9835,66 @@
       {
         "q": "How are challenge records kept fair?",
         "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
+      },
+      {
+        "q": "Every pair is joined but the board isn't finished.",
+        "a": "Some cells are still empty. The board ends only when every cell is covered by a line. Find the untinted cells and reroute a line next to them to fill them."
+      },
+      {
+        "q": "What if I draw a line wrong?",
+        "a": "Start a drag on a line and it acts as an eraser. You can also undo one step at a time with the undo button or Ctrl/⌘+Z."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Numberlink and Arukone are common names of a puzzle genre; this page is not affiliated with any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Numberlink and Arukone are common names of a puzzle genre; this page is not affiliated with any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Start with close pairs and wall pairs",
+          "body": "Pairs right next to each other, or side by side on the same wall, have almost fixed paths. Join them first and the rest of the board gets smaller."
+        },
+        {
+          "title": "Fill the corners",
+          "body": "An empty corner cell has only two neighbours, so the line through it must turn in the corner."
+        },
+        {
+          "title": "Find pairs with one way left",
+          "body": "Look for a pair whose other routes are already blocked by lines, and join it. Each pair you join narrows the routes of the others."
+        },
+        {
+          "title": "Cells left over? Take the long way",
+          "body": "If every pair is joined but cells are still empty, one of the lines next to them has to detour through them. There is only one way to fill the board."
+        },
+        {
+          "title": "Check the shaded cells",
+          "body": "Cells a line passes through are tinted in its colour. Any untinted cell means you are not done yet."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Always taking the shortest path",
+          "body": "Joining pairs by the shortest route often leaves empty cells. The board must be full, so some lines detour on purpose."
+        },
+        {
+          "title": "Trapping another pair",
+          "body": "If a line cuts the board in two, a pair split across the cut can never meet. Before drawing, check that no pair gets separated."
+        },
+        {
+          "title": "Branching or mixed lines",
+          "body": "Each pair is joined by one unbranched line. A branch, or a line that reaches a stone of another colour, makes the stones frown."
+        },
+        {
+          "title": "Staring at one pair",
+          "body": "If you can't see a pair's route, join other pairs first. Once other lines take their places, the remaining route often settles by itself."
+        }
+      ],
+      "aboutTitle": "Where Color Link comes from, and why it works",
+      "about": [
+        "Color Link takes the path-joining puzzle known as Numberlink or Arukone and plays it with coloured go stones. Pairs are marked by colour instead of numbers, so you can start the moment you see the board.",
+        "Anyone can join the first few pairs, but “fill every cell” is what makes you think over the last few. Watching one line's detour open or close the way for another pair is the heart of the puzzle."
+      ]
+    }
   },
   "OneStrokeGuide": {
     "metaTitle": "One Stroke Online Free — Visit Every Cell in Number Order | Map Ranking",
@@ -9432,9 +9979,66 @@
       {
         "q": "How are challenge records kept fair?",
         "a": "The server hands out the board and keeps the time. A clear is replayed on the server, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
+      },
+      {
+        "q": "Do I have to start over when I get stuck?",
+        "a": "No. Undo as many steps as you like with the undo button or Ctrl/⌘+Z, or start a drag on a line to erase just that part."
+      },
+      {
+        "q": "Is this the same as drawing a figure in one stroke?",
+        "a": "Not quite. The classic one-stroke drawing uses every line (edge) once; One Stroke visits every cell once. The first can be decided by counting odd points, but here you have to find the path itself."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Number path puzzles are a common genre; this page is not affiliated with any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Number path puzzles are a common genre; this page is not affiliated with any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Find the start and the end",
+          "body": "The path starts at 1 and ends at the last number. Look at where those two stones are, then sketch the order in which you will cover the space between them."
+        },
+        {
+          "title": "Corners first",
+          "body": "A corner cell that is neither the start nor the end has only two neighbours, so the path passes through both and turns in the corner. Check all four corners early."
+        },
+        {
+          "title": "Cells with two ways in",
+          "body": "A cell boxed in until only two sides are open must be entered and left through those two. New ones appear every time you draw, so keep checking."
+        },
+        {
+          "title": "Keep the numbers in order",
+          "body": "A path that would reach a later number before the next one is a dead end. Check that you can fill every cell between two numbers before moving on."
+        },
+        {
+          "title": "Keep the empty cells in one piece",
+          "body": "If a line splits the remaining empty cells into two separate areas, it is wrong. A visited cell cannot be crossed again, so one side could never be filled."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Leaving cells in a corner",
+          "body": "Racing through the early part often leaves one or two corner cells stranded at the end. Deal with corners and dead-end cells first."
+        },
+        {
+          "title": "Reaching a number too early",
+          "body": "If the path steps on a number out of order, it gets a red outline. Always keep in mind which number comes next."
+        },
+        {
+          "title": "Ignoring pieces cut off from 1",
+          "body": "Line pieces not connected to 1 are drawn faint. They must all join into one path in the end, so a faint piece means a connection to rethink."
+        },
+        {
+          "title": "Drawing start to finish in one go",
+          "body": "If you only ever draw forward from 1, it is hard to see where it went wrong when you get stuck. Drawing the sure corner routes first cuts down mistakes."
+        }
+      ],
+      "aboutTitle": "Where One Stroke comes from, and why it works",
+      "about": [
+        "A path that visits every cell exactly once is called a Hamiltonian path in mathematics, after the game Hamilton made in 1857 of visiting every corner of a dodecahedron once. Drawing every line exactly once can be decided just by counting the odd points, but visiting every cell once has no such shortcut, and in general it is known to be a hard problem.",
+        "That is why One Stroke keeps you thinking even though the rule is simple. The numbered stones act as signposts for the order, splitting a big board into a few short stretches you can solve one at a time. A board takes only a few minutes, which makes it a good daily puzzle."
+      ]
+    }
   },
   "BinairoGuide": {
     "metaTitle": "Takuzu / Binairo (Binary Puzzle) – Play Free Online",
@@ -9538,9 +10142,62 @@
       {
         "q": "Can I play with friends?",
         "a": "Yes. Make a room and share the link or 4-digit code, and 2–4 players race on the same board."
+      },
+      {
+        "q": "How can I tell a stone is wrong?",
+        "a": "Three of a colour in a row, too many of a colour in a line, or a broken = / × mark make the stone frown with a red outline. Undo with the undo button or Ctrl/⌘+Z."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Binairo and Takuzu are common names of a puzzle genre; this page is not affiliated with any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Binairo and Takuzu are common names of a puzzle genre; this page is not affiliated with any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Find pairs that touch",
+          "body": "Wherever two stones of the same colour touch, both ends take the opposite colour. One sweep of the board usually turns up several of these."
+        },
+        {
+          "title": "Find pairs one cell apart",
+          "body": "Black, empty, black: the cell in the middle must be white (and the same the other way round)."
+        },
+        {
+          "title": "Follow the = and ×",
+          "body": "Once you know one side of an = or × mark, the other side is settled. Chains of marks solve in a row."
+        },
+        {
+          "title": "Count each line",
+          "body": "When one colour fills half a line, every other cell in it is the opposite colour. Each time you place a stone, recount the row and column it sits in."
+        },
+        {
+          "title": "Stuck? Count the arrangements",
+          "body": "In a line with few empty cells, list the possible arrangements. A cell that gets the same colour in every one of them is settled."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Forgetting the columns",
+          "body": "It is easy to get a row right and make three in a column. Check both directions every time you place a stone."
+        },
+        {
+          "title": "Trying to change a given stone",
+          "body": "Stones with a blue dot were there from the start and cannot change. Work outwards from them."
+        },
+        {
+          "title": "Only counting",
+          "body": "A line can be half black and half white and still be wrong if three of a colour sit in a row. Both rules have to hold."
+        },
+        {
+          "title": "Reading × as “leave empty”",
+          "body": "= means the same colour and × means different colours. It is not a “don't shade” mark like the ✕ in nonograms."
+        }
+      ],
+      "aboutTitle": "Where Binairo comes from, and why it works",
+      "about": [
+        "Binairo also goes by Takuzu or the binary puzzle. It is usually credited to two Belgian setters in 2009, though other origin claims from around the same time exist. It was first played with 0s and 1s, hence “binary”; on PUZZLTHINK you place black and white stones.",
+        "Its two rules, no three in a row and half of each colour per line, prop each other up: settle one cell and its row and column start settling others. You can solve it fast on patterns alone, with no arithmetic, which makes it a good puzzle for waking your brain up in a few minutes."
+      ]
+    }
   },
   "LogicHub": {
     "metaTitle": "Free Logic Puzzles Online – Slitherlink, Nonograms & More",
@@ -9939,9 +10596,66 @@
       {
         "q": "How are challenge records kept fair?",
         "a": "The server hands out the board and keeps the time. A clear is replayed on the server from the starting board, and each board can be tried once. Leave for another tab or app and the clock stops until you come back."
+      },
+      {
+        "q": "I don't know which cells to swap first.",
+        "a": "Look at the line ends for two differences of the same size and opposite sign, such as +4 and −4. Swapping two numbers that differ by that much between those lines is the safest first move."
+      },
+      {
+        "q": "Can I undo a swap?",
+        "a": "Undo one swap at a time with the undo button or Ctrl/⌘+Z, or go back to the starting layout with the reset button."
       }
     ],
-    "disclaimer": "A free web puzzle made by PUZZLTHINK. Magic squares are an old mathematical puzzle and not tied to any company's game."
+    "disclaimer": "A free web puzzle made by PUZZLTHINK. Magic squares are an old mathematical puzzle and not tied to any company's game.",
+    "extra": {
+      "walkthroughTitle": "Your first board, step by step",
+      "walkthrough": [
+        {
+          "title": "Read the differences at the ends",
+          "body": "On the right and at the bottom, each line shows how far it is above (+) or below (−) the target sum. Start by separating the lines already ✓ from the ones that are off."
+        },
+        {
+          "title": "Pair a +d with a −d",
+          "body": "If one row is +4 and another is −4, swapping two numbers that differ by 4 between those rows can fix both at once."
+        },
+        {
+          "title": "Narrow it down with the columns",
+          "body": "Two cells in the same column can swap without changing that column's sum. Pick the pair that also fixes the column differences."
+        },
+        {
+          "title": "Lock correct cells with ✓",
+          "body": "Put ✓ on a cell whose row and column are both right and it can't be swapped by accident. The remaining candidates shrink quickly."
+        },
+        {
+          "title": "Diagonals last",
+          "body": "Swapping a cell on a diagonal changes the diagonal sum too. After every row and column is right, make sure the diagonals are ✓ as well."
+        }
+      ],
+      "mistakesTitle": "Common mistakes",
+      "mistakes": [
+        {
+          "title": "Forgetting the locks",
+          "body": "The three 🔒 cells are fixed. However good the arithmetic looks, a swap that involves a locked cell is impossible."
+        },
+        {
+          "title": "Swapping for one line only",
+          "body": "Fixing one line's difference often throws off the columns and diagonals those cells sit in. Check every line both cells belong to before swapping."
+        },
+        {
+          "title": "Trying to remember the original",
+          "body": "If the locked cells are in place and every line adds up, the board is solved even if it differs from the original. Follow the differences rather than chasing the original layout."
+        },
+        {
+          "title": "Using ✓ too early",
+          "body": "A ✓ on a cell that is right in only one direction can lock a swap you still need. Use ● on suspicious cells and save ✓ for cells right both ways."
+        }
+      ],
+      "aboutTitle": "Where magic squares come from, and why this works",
+      "about": [
+        "A magic square is a grid of numbers whose rows, columns and diagonals all share one sum, and many cultures have studied them for a very long time. Make a 3×3 square from 1 to 9 and the centre is always 5. An n×n square using 1 to n² has the target sum n(n²+1)÷2, which gives 65 for 5×5 and 175 for 7×7.",
+        "Magic Square Swap asks you to restore a scrambled square rather than build one from scratch. The + and − at the line ends work like clues left at a scene, and every swap moves several sums at once. The arithmetic is only addition, but narrowing down which two cells were switched feels like detective work."
+      ]
+    }
   },
   "Merge2048": {
     "legend_2048": "gold stone",

@@ -141,7 +141,8 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
           ))}
         </section>
 
-        <AdSlot placement="list" tone="dark" className="mt-14" />
+        {/* The picks above end in 지금 플레이 / 방송 규칙 buttons: a clear band keeps them ~150px away. */}
+        <AdSlot placement="list" tone="dark" className="pt-36" />
 
         <section id="faq" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{u.faq}</h2>

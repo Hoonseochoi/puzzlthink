@@ -1,7 +1,9 @@
 // /board-games: 보드게임 백과 hub — every encyclopedia article, grouped by category.
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
+import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { ARTICLES, CATEGORIES, WIKI_BASE, wikiLocale, wikiPath } from '@/content/encyclopedia';
 import { SITE_URL, breadcrumbJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
@@ -43,6 +45,10 @@ export default async function BoardGamesHub({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
   const loc = wikiLocale(locale);
+  // A unit about every two phone screens of cards (8 cards), between or inside the categories (src/components/AdBand.tsx).
+  const lists = CATEGORIES.map((cat) => ARTICLES.filter((a) => a.category === cat.id));
+  const offsets = lists.map((_, i) => lists.slice(0, i).reduce((n, l) => n + l.length, 0));
+  const total = offsets[offsets.length - 1] + lists[lists.length - 1].length;
   const c = COPY[loc];
 
   return (
@@ -63,23 +69,34 @@ export default async function BoardGamesHub({ params }: { params: Promise<{ loca
           {CATEGORIES.map((cat) => <a key={cat.id} href={`#${cat.id}`} className="rounded-full border border-white/15 px-3 py-1.5 text-white/70 hover:text-white" style={{ borderColor: `${cat.accent}66` }}>{cat[loc].title}</a>)}
         </nav>
 
-        {CATEGORIES.map((cat) => {
-          const list = ARTICLES.filter((a) => a.category === cat.id);
+        {CATEGORIES.map((cat, ci) => {
+          const list = lists[ci];
           if (!list.length) return null;
+          const runs = adRuns(list, offsets[ci], 8, total);
           return (
-            <section key={cat.id} id={cat.id} className="mt-14 scroll-mt-20" style={{ ['--accent' as string]: cat.accent }}>
+            <Fragment key={cat.id}>
+            {/* The band clears the last card's 읽기 link above; below it come a title and blurb (text) or a card's
+                title row, so its top padding does the work and a little bottom padding covers the card case. */}
+            {runs[0].bandBefore && <AdBand tone="dark" className="pb-8 pt-36" />}
+            <section id={cat.id} className="mt-14 scroll-mt-20" style={{ ['--accent' as string]: cat.accent }}>
               <h2 className="text-2xl font-black tracking-[-0.03em]"><span className="mr-2 inline-block h-3 w-3 rounded-full bg-(--accent)" />{cat[loc].title}</h2>
               <p className="mt-2 max-w-3xl break-keep text-sm leading-7 text-white/55">{cat[loc].blurb}</p>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {list.map((a) => (
-                  <li key={a.slug} className="flex flex-col rounded-[18px] border border-white/10 bg-white/[0.035] p-5">
-                    <h3 className="text-lg font-black"><Link href={wikiPath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
-                    <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
-                    <Link href={wikiPath(a.slug)} className="mt-auto pt-3 text-xs font-black text-(--accent) hover:underline">{c.read} →</Link>
-                  </li>
-                ))}
-              </ul>
+              {runs.map((run, ri) => (
+                <Fragment key={ri}>
+                  {ri > 0 && <AdBand tone="dark" className="pb-32 pt-36" />}
+                  <ul className={`${ri ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+                    {run.items.map((a) => (
+                      <li key={a.slug} className="flex flex-col rounded-[18px] border border-white/10 bg-white/[0.035] p-5">
+                        <h3 className="text-lg font-black"><Link href={wikiPath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
+                        <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
+                        <Link href={wikiPath(a.slug)} className="mt-auto pt-3 text-xs font-black text-(--accent) hover:underline">{c.read} →</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ))}
             </section>
+            </Fragment>
           );
         })}
       </div>

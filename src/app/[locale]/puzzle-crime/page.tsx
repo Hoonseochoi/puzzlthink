@@ -281,6 +281,10 @@ export default async function PuzzleCrimePage({ params }: { params: Promise<{ lo
           </ul>
         </section>
 
+        {/* A second unit near the end (the first sits above the case files, ~4 phone screens up): the 이런 분께 list
+            (text) above it, and its bottom band keeps the first FAQ row ~150px away. */}
+        <AdBand placement="inline" tone="dark" className="mt-12 pb-14" />
+
         <section className="mt-12">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">{c.faqTitle}</h2>
           <div className="mt-3 divide-y divide-white/10 overflow-hidden rounded-[18px] bg-white/[.04] ring-1 ring-white/10">

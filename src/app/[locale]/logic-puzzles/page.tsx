@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -65,8 +66,12 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
         <p className="mt-3 max-w-2xl break-keep text-sm leading-7 text-black/55">{t('intro')}</p>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {PUZZLES.map((p) => (
-            <article key={p.id} className="flex flex-col overflow-hidden rounded-[26px] border border-black/10 bg-[#f9f7f1] p-5 shadow-[0_18px_50px_rgba(30,38,36,0.06)]">
+          {PUZZLES.map((p, i) => (
+            <Fragment key={p.id}>
+            {/* One unit across the grid halfway down (whole rows on 2 columns), about two phone screens below the top.
+                The band clears the 플레이/공략 buttons of the cards above and the next card's title link. */}
+            {i > 0 && i === 2 * Math.floor(PUZZLES.length / 4) && <AdBand className="col-span-full pb-32 pt-32" />}
+            <article className="flex flex-col overflow-hidden rounded-[26px] border border-black/10 bg-[#f9f7f1] p-5 shadow-[0_18px_50px_rgba(30,38,36,0.06)]">
               <div className="flex items-center gap-4">
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center">
                   {p.art ?? <span className="flex h-20 w-20 items-center justify-center rounded-2xl text-2xl font-black text-white shadow-lg" style={{ background: colorOf(p) }}>{tc(p.common).slice(0, 1)}</span>}
@@ -82,6 +87,7 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
                 {p.rank && <Link href={p.rank} className="flex items-center gap-1.5 rounded-full border border-black/10 bg-white px-4 py-2 text-xs font-bold text-black/70"><Trophy size={13} />{t('ranking')}</Link>}
               </div>
             </article>
+            </Fragment>
           ))}
         </div>
 

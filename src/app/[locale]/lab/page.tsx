@@ -5,10 +5,11 @@
 // A reading page: no popups (LaunchPopup skips /lab), hidden in the Play app with the other article sections
 // (src/lib/playApp.ts). Share/like/comment belong to the article pages, not here.
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { ArrowRight, BookOpen, Clock, Grid3x3, Library, Lightbulb, NotebookPen, Sigma, Tv } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import LabMark from '@/components/LabMark';
 import LabArticleCard, { labDate } from '@/components/lab/LabArticleCard';
@@ -208,11 +209,12 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
         )}
 
         {/* one row per category */}
-        {categories.map((cat) => {
+        {categories.map((cat, ci) => {
           const m = CATEGORY[cat.id][l];
           const cards = cat.articles.filter((a) => a.key !== cover?.key).slice(0, ROW);
           return (
-            <section key={cat.id} id={cat.id} aria-labelledby={`lab-${cat.id}`} className="mt-12 scroll-mt-20" style={{ ['--accent' as string]: CATEGORY_ACCENT[cat.id] }}>
+            <Fragment key={cat.id}>
+            <section id={cat.id} aria-labelledby={`lab-${cat.id}`} className="mt-12 scroll-mt-20" style={{ ['--accent' as string]: CATEGORY_ACCENT[cat.id] }}>
               <div className="flex items-end justify-between gap-3 border-b border-black/10 pb-3">
                 <div className="min-w-0">
                   <h2 id={`lab-${cat.id}`} className="flex items-center gap-2 text-[22px] font-black tracking-[-0.04em]">
@@ -228,6 +230,10 @@ export default async function LabPage({ params }: { params: Promise<{ locale: st
                 ))}
               </ul>
             </section>
+            {/* A unit after every 2nd category row (about two phone screens), never after the last. The band clears the
+                row's cards above and the next row's 전체 보기 link, level with its title, below. */}
+            {ci % 2 === 0 && ci < categories.length - 1 && <AdBand className="pb-28 pt-36" />}
+            </Fragment>
           );
         })}
       </div>
