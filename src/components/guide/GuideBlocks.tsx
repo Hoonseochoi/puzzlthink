@@ -107,11 +107,13 @@ function Block({ block }: { block: GuideBlock }) {
   }
 }
 
-export function Section({ section, levelLabel, idPrefix = '' }: { section: GuideSection; levelLabel?: string; idPrefix?: string }) {
+export function Section({ section, levelLabel, idPrefix = '', icon }: { section: GuideSection; levelLabel?: string; idPrefix?: string; icon?: ReactNode }) {
   return (
     <section id={`${idPrefix}${section.id}`} className="mt-16 scroll-mt-20">
       {levelLabel && <span className="mb-3 inline-block rounded-full border border-(--accent)/50 bg-(--accent)/10 px-3 py-1 text-[11px] font-black text-(--accent)">{levelLabel}</span>}
-      <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>
+      {icon
+        ? <h2 className="flex items-start gap-2.5 text-2xl font-black tracking-[-0.03em] sm:text-[28px]"><span className="mt-0.5 shrink-0">{icon}</span><span className="min-w-0">{section.title}</span></h2>
+        : <h2 className="text-2xl font-black tracking-[-0.03em] sm:text-[28px]">{section.title}</h2>}
       {section.lead && <p className="mt-3 break-keep text-[15px] leading-7 text-white/55">{rich(section.lead)}</p>}
       <div className="mt-6 space-y-5">{section.blocks.map((block, i) => <Block key={i} block={block} />)}</div>
     </section>

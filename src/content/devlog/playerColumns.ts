@@ -21,6 +21,7 @@ export const PLAYER_COLUMNS: PlayerColumn[] = [
   { slug: 'ranker-hamster29', nickname: '불쌍한 햄스터29', ko: { game: '퍼즐·대전 올라운드', title: '불쌍한 햄스터29님의 퍼즐·대전 올라운드 공략법' }, en: { game: 'All-round', title: "불쌍한 햄스터29's all-round playbook" } },
   { slug: 'ranker-xogh', nickname: 'Xogh', ko: { game: '퍼즐 올라운드', title: 'Xogh님의 퍼즐 올라운드 공략법' }, en: { game: 'All-round puzzles', title: "Xogh's all-round puzzle playbook" } },
   { slug: 'ranker-jorilli', nickname: '조릴리', ko: { game: '컬러링크', title: '조릴리님의 컬러링크 공략법' }, en: { game: 'Color Link', title: "조릴리's Color Link playbook" } },
+  { slug: 'ranker-killer', nickname: '킬러', ko: { game: '퍼즐의 탑·매우 어려움 AI', title: '킬러님의 공략법' }, en: { game: 'Puzzle Tower & the hardest AIs', title: "킬러's playbook" } },
   { slug: 'ranker-baksudal', nickname: '박수달', ko: { game: '벽바둑2', title: '박수달님의 벽바둑2 공략법' }, en: { game: 'Wall Go 2', title: "박수달's Wall Go 2 playbook" } },
 ];
 

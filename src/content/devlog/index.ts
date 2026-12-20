@@ -51,6 +51,7 @@ import rankerHamster from './ranker-hamster29';
 import rankerXogh from './ranker-xogh';
 import rankerJorilli from './ranker-jorilli';
 import rankerBaksudal from './ranker-baksudal';
+import rankerKiller from './ranker-killer';
 
 const ARTICLES: DevlogArticle[] = [
   mastersHub, // 2026-12-20
@@ -61,6 +62,7 @@ const ARTICLES: DevlogArticle[] = [
   rankerHamster,
   rankerXogh,
   rankerJorilli,
+  rankerKiller,
   rankerBaksudal,
   fixingMapStealClock, // 2026-12-21
   makingHexSlitherlink, // 2026-12-20
