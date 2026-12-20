@@ -76,7 +76,7 @@ export function StackedRows({ title, rows, parts, note }: {
 }
 
 /** Single-series horizontal bars (shares), largest first as given. */
-export function Bars({ title, items, color = '#2a78d6', note }: { title: string; items: { label: string; value: number; sub?: string }[]; color?: string; note?: string }) {
+export function Bars({ title, items, color = '#2a78d6', note, unit = '%' }: { title: string; items: { label: string; value: number; sub?: string }[]; color?: string; note?: string; unit?: string }) {
   const max = Math.max(...items.map((i) => i.value), 1);
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4 sm:p-5">
@@ -86,7 +86,7 @@ export function Bars({ title, items, color = '#2a78d6', note }: { title: string;
           <div key={it.label} className="grid grid-cols-[minmax(0,150px)_1fr_44px] items-center gap-2 text-[12px] sm:grid-cols-[190px_1fr_48px]">
             <span className="truncate font-bold text-white/65" title={it.sub}>{it.label}</span>
             <span className="h-2.5 min-w-px rounded-r" style={{ width: `${(it.value / max) * 100}%`, background: color }} aria-hidden />
-            <span className="text-right font-mono font-bold tabular-nums text-white/75">{it.value}%</span>
+            <span className="text-right font-mono font-bold tabular-nums text-white/75">{it.value}{unit}</span>
           </div>
         ))}
       </div>

@@ -7,7 +7,11 @@ import { getSupabase } from '@/lib/supabase';
 
 export const COMMENT_MAX = 500;
 
-export type DevlogComment = { id: number; nickname: string | null; staff: boolean; body: string; at: number; mine: boolean };
+export type DevlogComment = {
+  id: number; nickname: string | null; staff: boolean; body: string; at: number; mine: boolean;
+  /** The member a 고수 칼럼 is about, commenting under it (20271231100000_column_subjects.sql); `stone` is theirs. */
+  is_subject?: boolean; stone?: string | null;
+};
 export type DevlogCommentPage = { count: number; items: DevlogComment[]; me: { member: boolean; staff: boolean; bannedUntil: number | null } };
 export type CommentRefusal =
   | 'login' | 'slug' | 'empty' | 'long' | 'banned' | 'fast' | 'rate' | 'repeat'

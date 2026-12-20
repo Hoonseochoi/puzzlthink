@@ -12,6 +12,7 @@ import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib
 import { anyGuidePath, gameHref, guideListings, guideLocale, guidePath } from '@/content/guides';
 import type { GameGuide } from '@/content/guides/types';
 import { Section, card, prose, rich } from './GuideBlocks';
+import RankerColumnsLinks from '@/components/devlog/RankerColumnsLinks';
 
 
 const UI = {
@@ -117,6 +118,8 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
             ))}
           </div>
         </section>
+
+        <RankerColumnsLinks game={guide.game} locale={locale} />
 
         <ArticleEngage section="guide" slug={href.slice(1)} locale={locale} title={c.title} path={path} />
 

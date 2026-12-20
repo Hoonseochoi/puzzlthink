@@ -221,7 +221,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
     case 'devlog': {
       const a = devlogBySlug(slug);
       if (!a) return null;
-      const c = a[l], over = { kicker: en ? 'PUZZLTHINK dev blog' : 'PUZZLTHINK 개발 blog', title: head(c.title), sub: c.lead, modes: [], badge: en ? 'Dev notes' : '개발기', hot: null };
+      const c = a[l], over = { kicker: en ? 'PUZZLTHINK dev blog' : 'PUZZLTHINK 개발 blog', title: head(c.title), sub: c.lead, modes: [], badge: a.category === 'players' ? (en ? 'Ranker analysis' : '랭커 분석') : en ? 'Dev notes' : '개발기', hot: null };
       return (await game(slugOf(a.games[0]), over)) ?? topicCard(ratio, over, { accent: '#79c0ff', glow: 'rgba(121,192,255,0.26)', art: <DevArt /> });
     }
     case 'wiki': {

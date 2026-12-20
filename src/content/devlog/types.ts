@@ -10,8 +10,9 @@ import type { GuideSection } from '@/content/guides/types';
 
 export type DevlogLocale = 'ko' | 'en';
 
-/** Hub grouping: behind-the-scenes stories told from the data, game AIs, site systems, or the site's story (timeline). */
-export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story';
+/** Hub grouping: behind-the-scenes stories told from the data, game AIs, site systems, the site's story (timeline), or
+ * how top-ranked players solve (one post per player, from their own aggregated records; public nickname only). */
+export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story' | 'players';
 
 export type DevlogCopy = {
   meta: { title: string; description: string; keywords: string[] };

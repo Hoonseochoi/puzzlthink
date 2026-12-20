@@ -1,0 +1,27 @@
+// 고수 칼럼 (category 'players'): the ranker play-analysis articles under /devlog/<slug>, for the home's 「고수들의 비법」
+// banner and the subject popup. Kept dependency-free so the home page never pulls in the article registry.
+// Which player each column is about is not in the repo: the database's column_subjects table holds that.
+
+export type PlayerColumn = {
+  slug: string;
+  /** As on the rankings: the default stone's colour when the database has not answered. */
+  nickname: string;
+  ko: { game: string; title: string };
+  en: { game: string; title: string };
+};
+
+/** The hub article that lists every column. */
+export const MASTERS_HUB_SLUG = 'masters-secrets';
+
+export const PLAYER_COLUMNS: PlayerColumn[] = [
+  { slug: 'ranker-guat', nickname: '구앗', ko: { game: '슬리더링크·안개 슬리더', title: '구앗님의 슬리더링크·안개 슬리더 공략법' }, en: { game: 'Slitherlink & Fog Slither', title: "구앗's Slitherlink & Fog Slither playbook" } },
+  { slug: 'ranker-simsimhan-panda95', nickname: '심심한 판다95', ko: { game: '슬리더링크', title: '심심한 판다95님의 슬리더링크 공략법' }, en: { game: 'Slitherlink', title: "심심한 판다95's Slitherlink playbook" } },
+  { slug: 'ranker-goguma', nickname: '고구마말랭이', ko: { game: '스타배틀', title: '고구마말랭이님의 스타배틀 공략법' }, en: { game: 'Star Battle', title: "고구마말랭이's Star Battle playbook" } },
+  { slug: 'ranker-geobuktokki', nickname: '거북토끼', ko: { game: '노노그램', title: '거북토끼님의 노노그램 공략법' }, en: { game: 'Nonogram', title: "거북토끼's Nonogram playbook" } },
+  { slug: 'ranker-hamster29', nickname: '불쌍한 햄스터29', ko: { game: '퍼즐·대전 올라운드', title: '불쌍한 햄스터29님의 퍼즐·대전 올라운드 공략법' }, en: { game: 'All-round', title: "불쌍한 햄스터29's all-round playbook" } },
+  { slug: 'ranker-xogh', nickname: 'Xogh', ko: { game: '퍼즐 올라운드', title: 'Xogh님의 퍼즐 올라운드 공략법' }, en: { game: 'All-round puzzles', title: "Xogh's all-round puzzle playbook" } },
+  { slug: 'ranker-jorilli', nickname: '조릴리', ko: { game: '컬러링크', title: '조릴리님의 컬러링크 공략법' }, en: { game: 'Color Link', title: "조릴리's Color Link playbook" } },
+  { slug: 'ranker-baksudal', nickname: '박수달', ko: { game: '벽바둑2', title: '박수달님의 벽바둑2 공략법' }, en: { game: 'Wall Go 2', title: "박수달's Wall Go 2 playbook" } },
+];
+
+export const playerColumn = (slug: string) => PLAYER_COLUMNS.find((c) => c.slug === slug) ?? null;

@@ -15,6 +15,7 @@ import SupporterThanks from '@/components/SupporterThanks';
 import ReportReplies from '@/components/ReportReplies';
 import PuzzleCrimeLaunchPopup from '@/components/puzzleCrime/LaunchPopup';
 import CrownLost from '@/components/CrownLost';
+import ColumnSubjectPopup from '@/components/ColumnSubjectPopup';
 import PlayTimeTracker from '@/components/PlayTimeTracker';
 import OpenResultCelebration from '@/components/OpenResultCelebration';
 import VsIntro from '@/components/match/VsIntro';
@@ -141,6 +142,7 @@ export default async function LocaleLayout({
           <Island name="ReportReplies"><ReportReplies /></Island>
           <Island name="PuzzleCrimeLaunchPopup"><PuzzleCrimeLaunchPopup /></Island>
           <Island name="CrownLost"><CrownLost /></Island>
+          <Island name="ColumnSubjectPopup"><ColumnSubjectPopup /></Island>
           <Island name="PlayTimeTracker"><PlayTimeTracker /></Island>
           <Island name="OpenResultCelebration"><OpenResultCelebration /></Island>
           <Island name="VsIntro"><VsIntro /></Island>
