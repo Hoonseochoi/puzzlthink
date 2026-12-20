@@ -22,6 +22,7 @@ import PoTable from './PoTable';
 import { PO_ACCENT, PO_INK, PoStone } from './PoParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const PATH = '/point-omok';
 
@@ -111,6 +112,7 @@ export default function PointOmokRoomView({ code }: { code: string }) {
               ) : <p className="text-center text-sm text-white/50">{mySeat === null ? t('roomFull') : t('waitingHost')}</p>}
             </div>
           </section>
+          <RoomLobbyAd grid />
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>

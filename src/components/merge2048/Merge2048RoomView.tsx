@@ -23,6 +23,7 @@ import { BlockFace, M2Board, M2MiniBoard, M2_ACCENT, M2_INK, StatBox, clock, use
 import { useM2Game } from './useM2Game';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const SEND_GAP_MS = 250; // snapshots go out at most four times a second
 const boardKey = (sid: string) => `puzzlthink_2048_room_${sid}`;
@@ -174,6 +175,8 @@ export default function Merge2048RoomView({ code }: { code: string }) {
               <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-white/65">{['room1', 'room2', 'room3', 'room4'].map((k, i) => <li key={k} className="flex gap-3"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{to(k)}</span></li>)}</ol>
             </section>
           </aside>
+          {/* after the side column: its settings buttons stay 150px+ above the ad on phones */}
+          <RoomLobbyAd className="lg:col-span-full" />
         </main>
       ) : (
         <PlayArea room={state} mySeat={mySeat} now={now} nameOf={nameOf}

@@ -9,6 +9,7 @@ import {
   setChatOff, setMuted, subscribeChat,
 } from '@/lib/roomChat';
 import { useChatBottom } from '@/hooks/useChatBottom';
+import { useOverAd } from '@/lib/useOverAd';
 
 const BUBBLE_MS = 4500;
 const noStatus = () => null;
@@ -41,6 +42,9 @@ export default function RoomChat() {
   const [sent, setSent] = useState(0);
   const [now, setNow] = useState(0);
   const vp = useViewport(!!room);
+  // The edge tab fades out and stops taking taps while an ad scrolls under it (room lobbies and play areas carry ads).
+  const tabRef = useRef<HTMLButtonElement>(null);
+  const tabOverAd = useOverAd(tabRef, !!room);
 
   // A quick tick keeps bubbles fading out on time, the clock running and bubbles following their boxes on scroll.
   useEffect(() => {
@@ -135,8 +139,8 @@ export default function RoomChat() {
       ))}
 
       {/* Tab on the right edge: opens the chat, shows the unread count and messages with no box to sit on. */}
-      <button type="button" onClick={() => toggle(!open)} aria-label={t('open')} aria-expanded={open}
-        className="fixed right-0 top-[60%] z-40 lg:top-[46%] flex flex-col items-center gap-1 rounded-l-xl border border-r-0 border-white/15 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_rgba(0,0,0,.35)] backdrop-blur">
+      <button ref={tabRef} type="button" onClick={() => toggle(!open)} aria-label={t('open')} aria-expanded={open}
+        className={`fixed right-0 top-[60%] z-40 lg:top-[46%] flex flex-col items-center gap-1 rounded-l-xl border border-r-0 border-white/15 bg-[#0d0d11]/95 px-2 py-3 text-[10px] font-black text-white shadow-[0_0_18px_rgba(0,0,0,.35)] backdrop-blur transition-opacity ${tabOverAd ? 'pointer-events-none opacity-0' : ''}`}>
         {prefs.off ? <MessageCircleOff size={14} className="text-white/45" /> : <MessageCircle size={14} className="text-(--accent,#e8b04a)" />}
         <span className="[writing-mode:vertical-rl]">{t('title')}</span>
         {unread > 0 && <span className="absolute -left-2 -top-2 min-w-5 rounded-full bg-[#ff4d5e] px-1 text-center text-[10px] font-black leading-5 text-white shadow-[0_0_10px_rgba(255,77,94,.5)]">{unread > 9 ? '9+' : unread}</span>}

@@ -25,6 +25,7 @@ import { GsbRules } from './GsbGame';
 import GsbTable from './GsbTable';
 import GsbResult, { gsbRevealText, useGsbReport } from './GsbResult';
 import { useGsbHostRelay, useGsbSeat, useRoomWithMine } from './useGsbServer';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 금은동 room with friends (2–4 people), or an open room. The stones are on the server (useGsbServer). */
 export default function GsbRoomView({ code }: { code: string }) {
@@ -136,6 +137,7 @@ function Lobby({ state, code, me, mySeat, online, t, copied, onCopy, onShare, na
           ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={!canStart} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{canStart ? t.start : t.needTwo}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={`${PANEL_TITLE} flex items-center gap-1.5`}><Scale size={11} />{t.fairTitle}</p>

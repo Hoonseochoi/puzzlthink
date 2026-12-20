@@ -28,6 +28,7 @@ import { CH_ACCENT, CH_ROOT_STYLE, chCopy } from './copy';
 import { type ChRoomCopy, chRoomCopy } from './roomCopy';
 import { useChHostRelay, useChSeat } from './useChServer';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** Records my place once the match is over: 1st is a win, anything else a loss (an open room is marked by reportGame). */
 function useChRoomReport(room: ChRoom | null, mySeat: number | null) {
@@ -129,7 +130,8 @@ export default function ChRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <ChoiceHoldemRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
@@ -168,6 +170,7 @@ export function ChRoomLobby({ state, code, me, mySeat, online, rt, copied, onCop
           ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={!canStart} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{canStart ? rt.start : rt.needTwo}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? rt.roomFull : rt.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={`${PANEL_TITLE} flex items-center gap-1.5`}><ShieldCheck size={11} />{rt.fairTitle}</p>

@@ -7,6 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
@@ -198,6 +199,7 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
                 {starting ? <Loader2 size={16} className="animate-spin" /> : seated >= 2 ? <Swords size={16} /> : <Lock size={15} />}{starting ? r.starting : seated >= 2 ? r.start : r.needFriend}
               </button>
             ) : <p className="text-center text-sm text-white/50">{mySeat === null ? r.roomFull : r.waitingHost}</p>}
+            <RoomLobbyAd />
           </div>
         ) : (
           <>

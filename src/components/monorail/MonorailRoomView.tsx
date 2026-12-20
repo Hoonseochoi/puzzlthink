@@ -24,6 +24,7 @@ import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
 import ResultLayer from '@/components/ui/ResultLayer';
 import { useChatStatus } from '@/hooks/useChatStatus';
@@ -139,6 +140,8 @@ export default function MonorailRoomView({ code }: { code: string }) {
             {playing && mySeat !== null && <button onClick={() => { if (window.confirm(tm('resignConfirm'))) dispatch({ t: 'resign' }); }} className={`${BTN} py-2.5 text-white/45`}><Flag size={13} />{tm('resign')}</button>}
           </aside>
         </main>
+        {/* phones: the play-area ad is desktop-only here (the phone dock), so the waiting room gets its own */}
+        {state.phase === 'lobby' && <RoomLobbyAd className="relative z-10 mx-auto max-w-[1180px] px-3 sm:px-4 lg:hidden" />}
         <PlayAreaAd only="desktop" className="relative z-10 mx-auto w-full max-w-[1180px] px-6" /></>
       )}
       <MonorailTurnDock active={myTurn} state={game} draft={draft} onCommit={commit} onImpossible={impossible} onProve={prove} onGiveUp={giveUp} />

@@ -27,6 +27,7 @@ import { useH13Replay } from './useH13Replay';
 import Heavy13Tutorial from './Heavy13Tutorial';
 import { H_ROOT_STYLE, SAND, SHARD_TINT } from './theme';
 import GameUpdates from '@/components/GameUpdates';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const LEVELS: AiLevel[] = ['easy', 'normal', 'hard'];
 
@@ -146,6 +147,8 @@ export default function Heavy13RoomView({ code }: { code: string }) {
               <ol className="space-y-3 text-xs leading-relaxed text-white/65">{['quick1', 'quick2', 'quick3', 'quick4', 'quick5'].map((k, i) => <li key={k} className="flex gap-3"><span className="font-mono text-(--accent)">0{i + 1}</span><span>{t(k)}</span></li>)}</ol>
             </section>
           </aside>
+          {/* after the side column: its settings buttons stay 150px+ above the ad on phones */}
+          <RoomLobbyAd className="lg:col-span-full" />
         </main>
       ) : (
         <main className="relative z-10 mx-auto w-full max-w-[1000px] px-3 py-3 sm:px-4 sm:py-5 lg:px-6 lg:py-8">

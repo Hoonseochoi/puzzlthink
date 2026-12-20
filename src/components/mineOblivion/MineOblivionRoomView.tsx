@@ -25,6 +25,7 @@ import MineOblivionReplay from './MineOblivionReplay';
 import { WalkerStone } from './MineStones';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 1:1 망각의 지뢰 room with a friend (or an open room). */
 export default function MineOblivionRoomView({ code }: { code: string }) {
@@ -133,6 +134,7 @@ function Lobby({ state, code, me, mySeat, online, humans, t, copied, onCopy, onS
           ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={humans < 2} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{humans < 2 ? t.needTwo : t.start}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={`${PANEL_TITLE} flex items-center gap-1.5`}><Scale size={11} />{t.fairTitle}</p>

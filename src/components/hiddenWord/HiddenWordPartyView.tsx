@@ -7,6 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
@@ -162,6 +163,7 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
               </button>
             ) : <p className="text-center text-sm text-white/50">{mySeat === null ? t.room.roomFull : t.room.waitingHost}</p>}
             {error && <p className="text-center text-xs font-bold text-[#ff8a9a]">{error}</p>}
+            <RoomLobbyAd />
           </div>
         ) : (
           <>

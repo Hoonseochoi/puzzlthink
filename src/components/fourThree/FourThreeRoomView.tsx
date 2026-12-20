@@ -24,6 +24,7 @@ import { FT_ACCENT, FT_INK } from './FourThreeParts';
 import FourThreeResult from './FourThreeResult';
 import FourThreeTable from './FourThreeTable';
 import GameUpdates from '@/components/GameUpdates';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** Friend / open room: two or three people (an ally AI fills the third seat) against the Special Guest AI. */
 export default function FourThreeRoomView({ code }: { code: string }) {
@@ -129,6 +130,8 @@ export default function FourThreeRoomView({ code }: { code: string }) {
               <ol className="mt-3 space-y-2.5 text-xs leading-relaxed text-white/65">{['quick1', 'quick2', 'quick3', 'quick4'].map((k, i) => <li key={k} className="flex gap-3"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{t(k)}</span></li>)}</ol>
             </section>
           </aside>
+          {/* after the side column: its settings buttons stay 150px+ above the ad on phones */}
+          <RoomLobbyAd className="lg:col-span-full" />
         </main>
       ) : (
         <main className="relative z-10 mx-auto w-full max-w-[860px] px-3 py-3 sm:px-4 sm:py-5 lg:py-8">

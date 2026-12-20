@@ -21,6 +21,7 @@ import { CjPiece } from './CjParts';
 import CjResult, { useCjReport } from './CjResult';
 import CjTable from './CjTable';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 export default function CardJanggiRoomView({ code }: { code: string }) {
   const locale = useLocale();
@@ -105,6 +106,7 @@ export default function CardJanggiRoomView({ code }: { code: string }) {
               ) : <p className="text-center text-sm text-white/50">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
             </div>
           </section>
+          <RoomLobbyAd grid />
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t.players}</h2><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>
@@ -148,7 +150,8 @@ export default function CardJanggiRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <CjRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
