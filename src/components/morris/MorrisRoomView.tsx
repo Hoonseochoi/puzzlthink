@@ -39,6 +39,8 @@ export default function MorrisRoomView({ code }: { code: string }) {
   const [nameDraft, setNameDraft] = useState('');
   const [waitedLong, setWaitedLong] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
+  // the match's result closed with 판 보기, by match (it opens again from the button under the board)
+  const [hiddenSid, setHiddenSid] = useState<string | number | null>(null);
   const alerts = usePresenceAlerts(peers, me?.id, status === 'online');
 
   useEffect(() => {
@@ -177,21 +179,33 @@ export default function MorrisRoomView({ code }: { code: string }) {
               <>
                 <div className="relative">
                   <MorrisBoard board={picker.board} marks={picker.marks} selected={picker.selected} last={game.last} onPoint={picker.onPoint} />
-                  {!playing && (
-                    <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]">
-                      <div className="bw-result w-full max-w-[320px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
+                  {/* a round's result sits on the board; the match's result is a full-screen layer that scrolls, so its
+                      medium ad fits above 다시 하기 (owner, 12/20), with 판 보기 to close it */}
+                  {!playing && !(state.phase === 'finished' && hiddenSid === state.sid) && (
+                    <div className={state.phase === 'finished'
+                      ? 'fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/60 p-4 backdrop-blur-[2px] [&>*]:my-auto [&>*]:shrink-0'
+                      : 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
+                      <div className="bw-result relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
+                        {state.phase === 'finished' && <button type="button" onClick={() => setHiddenSid(state.sid)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>}
                         <Trophy className="mx-auto text-(--accent)" size={28} />
                         <p className={`${KICKER} mt-3`}>{state.phase === 'finished' ? tm('matchKicker') : tm('roundKicker', { n: state.rounds.length })}</p>
                         <h2 className="mt-1 text-xl font-black">{state.phase === 'finished' ? matchText() : roundText()}</h2>
                         <p className="mt-3 font-mono text-3xl font-black">{state.wins[mySeat ?? 0]}<span className="mx-2 text-white/30">:</span>{state.wins[1 - (mySeat ?? 0)]}</p>
                         {state.phase === 'roundEnd' && <p className="mt-3 flex items-center justify-center gap-1 text-xs text-white/55"><ChevronRight size={13} />{t('nextIn', { n: breakLeft })}</p>}
-                        {state.phase === 'finished' && (me?.isHost
-                          ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
-                          : <p className="mt-3 text-[11px] text-white/45">{t('rematchWait')}</p>)}
+                        {state.phase === 'finished' && <>
+                          <ResultAd className="mt-1" />
+                          {me?.isHost
+                            ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
+                            : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
+                          <button type="button" onClick={() => setHiddenSid(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}>{tm('viewBoard')}</button>
+                        </>}
                       </div>
                     </div>
                   )}
                 </div>
+                {state.phase === 'finished' && hiddenSid === state.sid && <div className="mt-3 flex justify-center">
+                  <button type="button" onClick={() => setHiddenSid(null)} className={`${BTN} py-2.5`}><Trophy size={14} />{tc('replayShowResult')}</button>
+                </div>}
                 <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-white/45">
                   <span>{game.last ? t('lastMove', { move: moveLabel(game.last) }) : tm('firstHint')}</span>
                   {picker.selected !== null && myTurn && <button type="button" onClick={picker.cancel} className={`${BTN} py-1.5`}><X size={12} />{tm('cancel')}</button>}
@@ -241,8 +255,6 @@ export default function MorrisRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-        {/* the match is over: the result's medium banner takes the play-area ad's place */}
-        {state.phase === 'finished' && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 sm:px-4 lg:px-6" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />
       </>)}
     </div>

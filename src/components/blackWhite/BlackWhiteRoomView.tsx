@@ -164,6 +164,8 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
               </div>
             ) : finished ? (
               <Replay key={state.sid} rounds={rounds} me={me2} names={names} override={state.reason === 'score' ? null : resultText()}>
+                {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
+                <ResultAd />
                 {me?.isHost
                   ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('rematch')}</button>
                   : <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
@@ -234,8 +236,6 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-        {/* the match is over: the result's medium banner takes the play-area ad's place */}
-        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
       </>)}
     </div>

@@ -137,13 +137,14 @@ export default function GyulhapGame() {
               <div className="mt-3 rounded-md border border-white/10 bg-black/25 p-3"><p className="flex items-center gap-1.5 text-[10px] font-black tracking-[.14em] text-(--accent)"><Sparkles size={12} />{t('answerTipTitle')}</p><ul className="mt-2 space-y-1.5 text-[11px] leading-5 text-white/60">{(t.raw('answerRevealTips') as string[]).map((tip) => <li key={tip}>· {tip}</li>)}</ul></div>
               <button type="button" onClick={nextBoard} disabled={!!tower?.over} className={`${BTN_ACCENT} mt-3 w-full py-3 text-sm disabled:opacity-40`}><SkipForward size={14} />{t('nextBoard')}</button>
             </div>}
+            {/* the result's ad in 다시 하기's place, 다시 하기 under it */}
+            {finished && <ResultAd placement="puzzle" />}
             {!finished && !revealed ? <div className="grid grid-cols-3 gap-2">
               <button type="button" title={t('tooltips.hap')} disabled={selected.length !== 3} onClick={callHap} className={`${BTN_ACCENT} py-3 text-sm disabled:opacity-35`}>{t('hap')}</button>
               <button type="button" title={t('tooltips.gyeol')} onClick={callGyeol} className={`${BTN} py-3 text-sm`}>{t('gyeol')}</button>
               {mode === 'practice' ? <button type="button" onClick={() => revealAnswers(false)} className={`${BTN} py-3 text-sm`}><Eye size={14} />{t('answerCheck')}</button> : <button type="button" onClick={() => revealAnswers(true)} className={`${BTN} py-3 text-sm text-[#ffb2aa]`}><Flag size={14} />{t('giveUp')}</button>}
             </div> : finished && !tower ? <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={restart} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('again')}</button></div> : null}
             {mode !== 'practice' && (finished ? voided && <VoidedNotice game="gyulhap" nameKey="gyulhap" facts={{ mode, score, rounds: round }} /> : <BoardExitRule />)}
-            {finished && <ResultAd placement="puzzle" className="mt-4" />}
           </div>
         </section>
         <PlayAreaAd grid />

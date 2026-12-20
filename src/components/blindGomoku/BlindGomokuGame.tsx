@@ -171,8 +171,12 @@ export default function BlindGomokuGame() {
             onPlace={placeHuman}
           />
 
-          {phase === 'finished' && <ReplayBar moves={moves} replay={replay} />}
-          {phase === 'finished' && <ResultAd placement="result" className="mt-4" />}
+          {/* the result's ad, 새 게임 under it (owner, 12/20), then the replay controls */}
+          {phase === 'finished' && <>
+            <ResultAd placement="result" />
+            <button type="button" onClick={reset} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('newGame')}</button>
+            <ReplayBar moves={moves} replay={replay} />
+          </>}
         </section>
 
         <aside className="flex flex-col gap-4">

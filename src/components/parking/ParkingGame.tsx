@@ -718,14 +718,9 @@ function ResultPanel({ t, outcome, source, moves, min, ms, hints, signedIn, copi
           <div key={k} className={`rounded-xl border px-1 py-2 ${chip}`}><dt className={`text-[10px] font-bold ${muted}`}>{k}</dt><dd className={`font-mono text-[16px] font-black ${ink}`}>{v}</dd></div>
         ))}
       </dl>
-      {o && o.lots > 0 && (
-        <p className="mt-2 flex items-center justify-center gap-2 text-center text-[11.5px] font-black text-[#3ee8ff]">
-          {t('resStanding', { p: o.myPoints, lots: o.lots })}
-          {rankMoved ? <span className="pk-rank-up inline-flex items-center gap-0.5 rounded-full bg-[#7bff9e]/15 px-2 py-0.5 text-[#7bff9e]"><TrendingUp size={11} />{o.prevRank ? t('rankMove', { from: o.prevRank, to: o.rank ?? 0 }) : t('rankNew', { to: o.rank ?? 0 })}</span>
-            : o.rank ? <span className={muted}>{t('rankN', { n: o.rank })}</span> : null}
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap gap-1.5">
+      {/* the result's ad in 다음 / 다시 하기's place, the buttons under it (owner, 12/20); the standing (it loads late) after them */}
+      <ResultAd placement="puzzle" className="mt-1" />
+      <div className="flex flex-wrap gap-1.5">
         {onNext && <button type="button" onClick={onNext} className={`${accentBtn} bg-[#3ee8ff]`}><ChevronRight size={16} />{t('next')}</button>}
         {source.kind === 'lot' && <button type="button" onClick={onList} className={o?.won || o?.expired ? `${accentBtn} bg-[#3ee8ff]` : btn}><List size={15} />{t('backToList')}</button>}
         {!o?.expired && <button type="button" onClick={onAgain} className={onNext || o?.won || source.kind === 'lot' ? btn : `${accentBtn} bg-[#3ee8ff]`}><RotateCcw size={14} />{t('again')}</button>}
@@ -737,8 +732,14 @@ function ResultPanel({ t, outcome, source, moves, min, ms, hints, signedIn, copi
           {o?.lot.replay && !o.lot.mine && <button type="button" onClick={() => onReplay(false)} className={btn}><Crown size={14} className="text-[#ffd23e]" />{t('replayHolder')}</button>}
         </div>
       )}
+      {o && o.lots > 0 && (
+        <p className="mt-2 flex items-center justify-center gap-2 text-center text-[11.5px] font-black text-[#3ee8ff]">
+          {t('resStanding', { p: o.myPoints, lots: o.lots })}
+          {rankMoved ? <span className="pk-rank-up inline-flex items-center gap-0.5 rounded-full bg-[#7bff9e]/15 px-2 py-0.5 text-[#7bff9e]"><TrendingUp size={11} />{o.prevRank ? t('rankMove', { from: o.prevRank, to: o.rank ?? 0 }) : t('rankNew', { to: o.rank ?? 0 })}</span>
+            : o.rank ? <span className={muted}>{t('rankN', { n: o.rank })}</span> : null}
+        </p>
+      )}
       {source.kind === 'lot' && !signedIn && <div className="mt-3 flex justify-center"><AuthButton full source="parking" /></div>}
-      <ResultAd placement="puzzle" className="mt-4" />
     </div>
   );
 }

@@ -34,7 +34,7 @@ import BlockStackBoard from './BlockStackBoard';
 import MagicSwapTutorial from './MagicSwapTutorial';
 import LogicRulesTip from './LogicRulesTip';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -216,14 +216,14 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
             </div>
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
-              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
+              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
+              <ResultAd />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
+              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
             </div>
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}
       </section>
-      {/* the match is over: the result's medium banner takes the play-area ad's place */}
-      {state.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
       <PlayAreaAd grid />
 
       <aside className="flex flex-col gap-4">

@@ -163,6 +163,12 @@ button:disabled { cursor: default; }
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 /* a home grid row that only holds an ad (no gap left behind when Google sends none) */
 .ad-row:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+/* ResultAd (the medium banner over a result's 다시 하기): it collapses, padding and all, only on a no-fill that comes
+ * back in its first moments (before the player can be aiming at the button under it). A later no-fill keeps the
+ * reserved box (.ad-late), so 다시 하기 never jumps up under a finger. */
+.result-ad:not(.ad-late):has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+.result-ad.ad-late .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: flex; }
+.result-ad.ad-late ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 250px; }
 /* Sticky ads: AdSense allows them on desktop only, so the home rail sticks only on wide windows driven by a mouse
  * (not tablets). The article/list pages' right-margin unit checks the same in SideStickyAd. */
 @media (min-width: 1280px) and (hover: hover) and (pointer: fine) { .ad-sticky-xl { position: sticky; top: 6rem; } }

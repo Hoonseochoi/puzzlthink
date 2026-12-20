@@ -446,6 +446,13 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
       </div>
       {!inTower && <p className="mt-3 text-[12px] text-white/50">{view.recorded ? t.recorded : t.loginToRecord}{view.recorded && mine && <b className="ml-1.5 text-(--accent)">{mine.rank ? `#${mine.rank} · ` : ''}{t.rankScore(mine.score)} ({t.rankBreak(mine.avg, mine.bonus)}){!mine.rank && ` · ${t.rankNeed(mine.games, HW_RANK_MIN)}`}</b>}</p>}
       {!signedIn && !inTower && <div className="mt-3 flex justify-center"><AuthButton source="other" /></div>}
+      {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
+      <ResultAd placement="puzzle" className="mt-4" />
+      {!inTower && <div className="grid grid-cols-3 gap-2">
+        <HomeButton block className="!rounded-md !text-sm" />
+        <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
+        <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
+      </div>}
 
       <p className={`${PANEL_TITLE} mt-6 text-left`}>{t.history}</p>
       <ul className="mt-2 space-y-1.5 text-left">
@@ -464,15 +471,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
         })}
       </ul>
       {/* website members: 히든 워드 오픈 대전 is in the Play app only (the tester invitation) */}
-      {!inTower && <>
-        <AppOnlyOpenCard compact className="mt-5" />
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <HomeButton block className="!rounded-md !text-sm" />
-          <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
-          <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
-        </div>
-      </>}
-      <ResultAd placement="puzzle" className="mt-5" />
+      {!inTower && <AppOnlyOpenCard compact className="mt-5" />}
     </section>
   );
 }

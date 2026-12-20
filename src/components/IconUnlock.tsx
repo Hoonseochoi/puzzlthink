@@ -222,10 +222,10 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
 
         <p className="relative mt-4 break-keep text-xs leading-5 text-white/60">{t('popupDesc')}</p>
         {crown && <p className="relative mt-2 break-keep text-[11px] leading-4 text-white/45">{t('popupCrownNote')}</p>}
-        <Link href={{ pathname: '/records', hash: MY_ICON_ANCHOR }} onClick={close} className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] py-3 text-sm font-black transition hover:brightness-105" style={{ background: theme.accent, color: theme.ink }}>{t('confirm')}<ArrowRight size={16} /></Link>
-        <button type="button" onClick={close} className="relative mt-2 w-full rounded-[14px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/70 hover:bg-white/10">{t('close')}</button>
-        {/* after every button of the card, opening with its empty band */}
+        {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
         <ResultAd className="mt-2" />
+        <Link href={{ pathname: '/records', hash: MY_ICON_ANCHOR }} onClick={close} className="relative flex w-full items-center justify-center gap-2 rounded-[14px] py-3 text-sm font-black transition hover:brightness-105" style={{ background: theme.accent, color: theme.ink }}>{t('confirm')}<ArrowRight size={16} /></Link>
+        <button type="button" onClick={close} className="relative mt-2 w-full rounded-[14px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/70 hover:bg-white/10">{t('close')}</button>
       </div>
     </div>
   );

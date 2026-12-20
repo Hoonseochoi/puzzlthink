@@ -94,14 +94,14 @@ export default function OpenResultCelebration() {
           </div>
         )}
 
-        <div className="mt-5 grid gap-2">
+        {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
+        <ResultAd className="mt-2" />
+        <div className="grid gap-2">
           {open && after !== null && (up || top5) && <ShareButtons path={rankPath(locale, shown.game)} imagePath={rankImagePath(shown.game, locale)} fileName="puzzlthink-ranking.png" text={tc('shareOpenRank', { game, rank: after })} />}
           {open && after !== null && (up || top5) && <CelebrationSupport place="open_rank" />}
           {open && <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className={`rounded-[12px] py-3 text-sm font-black ${gold ? 'bg-[#ffd36e] text-[#2a2118] hover:bg-[#ffe09a]' : 'bg-white text-[#17201e] hover:bg-white/90'}`}>{t('viewRanking')}</button>}
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('close')}</button>
         </div>
-        {/* after every button of the card, opening with its empty band */}
-        <ResultAd className="mt-2" />
       </div>
     </div>
   );

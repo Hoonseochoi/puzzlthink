@@ -203,6 +203,11 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
           </section>
 
           <aside className="flex flex-col gap-4">
+            {/* the game is over: the result's ad first, 다시 하기 under it (owner, 12/20), then the next game's colour rule */}
+            {finished && <ResultAd />}
+            {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
+            {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
+            {finished && me?.isHost && colorRulePanel}
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>
               <div className="space-y-2">
@@ -241,9 +246,6 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
               </section>
             </>}
 
-            {finished && me?.isHost && colorRulePanel}
-            {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
-            {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
 
             <section className={NOTE}>
               <h2 className={PANEL_TITLE}>{tb('quickRules')}</h2>
@@ -254,8 +256,6 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
             )}
           </aside>
         </main>
-        {/* the match is over: the result's medium banner takes the play-area ad's place */}
-        {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-6 pt-20" />}
         <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-6" />
       </>)}
     </div>

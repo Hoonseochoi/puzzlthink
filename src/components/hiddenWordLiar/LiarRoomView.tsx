@@ -1140,15 +1140,16 @@ function Actions({ view, t, en, code, refresh, left = null, name = '' }: { view:
       <div className={`${box} hwl-pop`}>
         {!r.valid && r.outcome !== 'void' && <p className="mb-2 break-keep text-center text-[10px] text-white/40">{t.noReward}</p>}
         {me?.piecesToday != null && <p className="mb-2 text-center text-[11px] font-black text-[#ffd36e]">🧩 {t.todayLeft(Math.max(0, view.cfg.dailyCap - me.piecesToday), view.cfg.dailyCap)}</p>}
+        {/* the result's ad first, the share and invite buttons under it (owner, 12/20) */}
+        <ResultAd placement="result" />
         {me?.playing && r.outcome !== 'void' && <>
-          <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.share}</p>
+          <p className="mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.share}</p>
           <LiarShare compact url={`${url.replace(/\/room\/.*$/, '')}`} title={t.title} text={`${t.shareResult(iWasLiar, r.outcome)} · ${t.answer} ${r.answer}`} button={en ? 'Play' : '플레이하기'} en={en} />
         </>}
         {view.kind === 'house' && view.open && <p className="mt-3 break-keep text-center text-[11px] font-black text-[#7fe3a0]">{t.openAfter}</p>}
         <p className="mt-3 mb-1.5 text-[11px] font-black text-[#c9b6ff]">{t.invite}</p>
         <LiarShare compact url={url} title={t.title} text={t.inviteText(code.toUpperCase())} button={t.inviteButton} en={en} />
         <CallIn code={code} t={t} seats={Math.max(0, view.cfg.max - view.members.filter((m) => !m.gone).length)} />
-        <ResultAd placement="result" className="mt-4" />
       </div>
     );
   }

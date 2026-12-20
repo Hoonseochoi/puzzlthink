@@ -7,7 +7,7 @@ import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -192,15 +192,18 @@ export default function FlipOmokGame() {
   const lost = mode === 'ai' ? (win?.owner === 2 || resigned) : !!win || resigned;
   // The final board (and the line through the five) stays up a moment before the popup.
   const reveal = useEndReveal(over && `${gameNo}-${history.length}-${win ? 'w' : draw ? 'd' : 'r'}`);
-  const result = over && showResult && reveal.showResult && !frame && <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]">
-    <div className="relative w-full max-w-[300px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
+  // A full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기.
+  const result = over && showResult && reveal.showResult && !frame && <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/60 p-4 backdrop-blur-[1px] [&>*]:my-auto [&>*]:shrink-0">
+    <div className="relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
       <button type="button" onClick={() => setShowResult(false)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
       <Trophy className="mx-auto text-(--accent)" size={30} />
       <p className={`${KICKER} mt-3`}>RESULT</p>
       <h2 className="mt-1 text-2xl font-black">{status}</h2>
       <p className="mt-2 text-xs text-white/50">{t('movesPlayed', { n: history.length })} · {t('flipsUsed', { a: name(1), x: FLIP_CHARGES - charges[1], b: name(2), y: FLIP_CHARGES - charges[2] })}</p>
       {lost && <LossTip />}
-      <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => reset()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('again')}</button></div>
+      {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
+      <ResultAd className="mt-1" />
+      <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => reset()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('again')}</button></div>
       {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
       <button type="button" onClick={() => setShowResult(false)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{t('viewBoard')}</button>
     </div>
@@ -244,8 +247,6 @@ export default function FlipOmokGame() {
           </div>}
         </section>
 
-        {/* The result popup sits on the board and cannot scroll, so its ad goes under the board (PlayAreaAd's place). */}
-        {over && !frame && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
         <PlayAreaAd grid />
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={started && !over ? '' : undefined} className={PANEL}>

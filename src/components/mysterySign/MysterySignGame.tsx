@@ -295,6 +295,9 @@ export default function MysterySignGame() {
                   <div key={label} className="rounded-[10px] border border-white/10 bg-black/40 p-2.5"><p className="text-[10px] font-black tracking-widest text-white/35">{label}</p><p className={`mt-1 font-mono text-lg font-black ${tone}`}>{value}</p></div>
                 ))}
               </div>
+              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the problems after them */}
+              <ResultAd placement="puzzle" className="mt-2" />
+              <button type="button" disabled={busy} onClick={start} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.again}</button>
               <p className="mt-3 text-center text-xs text-white/45">{run.recorded ? c.recorded : user ? '' : c.notRecorded}{best > 0 ? ` · ${c.best(best)}` : ''}</p>
 
               <p className={`${PANEL_TITLE} mt-5`}>{c.problems}</p>
@@ -313,8 +316,6 @@ export default function MysterySignGame() {
                 ))}
               </ul>
               <p className="mt-3 text-center text-[11px] text-white/35">{c.noRulesShown}</p>
-              <button type="button" disabled={busy} onClick={start} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{c.again}</button>
-              <ResultAd placement="puzzle" className="mt-4" />
             </div>
           )}
         </section>

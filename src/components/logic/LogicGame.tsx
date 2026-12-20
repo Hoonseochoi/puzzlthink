@@ -671,7 +671,11 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                       <p className="text-xl font-black text-white/85">{phase === 'failed' && mode === 'beat' ? t('beatFail') : t('failTitle')}</p>
                       <p className="mt-1 text-xs text-white/50">{phase === 'gaveUp' ? t('gaveUpDesc') : t('failDesc')}</p>
                     </>}
-                  <div className={`mt-4 grid gap-2 ${practiceOnly ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                  {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20). Both appear once the result is
+                      known, together, so the headline settling never slides the ad into the buttons' spot. */}
+                  {(mode === 'practice' || result) && <>
+                  <ResultAd placement="puzzle" />
+                  <div className={`grid gap-2 ${practiceOnly ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     {mode === 'practice' ? <>
                       <button type="button" onClick={() => startPractice(size, true)} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('newBoard')}</button>
                       {!practiceOnly && <button type="button" onClick={() => switchMode('challenge')} className={`py-3 ${BTN}`}><Sparkles size={14} />{t('mode_challenge')}</button>}
@@ -680,6 +684,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                       <button type="button" onClick={() => switchMode('beat')} className={`py-3 ${BTN}`}><Swords size={14} />{t('mode_beat')}</button>
                     </>}
                   </div>
+                  </>}
                   {/* 블록쌓기: watch your own build again, and send the map to friends to beat. */}
                   {isBlock && phase === 'solved' && (
                     <div className="mt-3 space-y-2">
@@ -690,7 +695,6 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </div>
                   )}
                   {phase === 'solved' && <ResultSupportCard won className="mt-4" />}
-                  {done && <ResultAd placement="puzzle" className="mt-4" />}
                 </div>
               )}
             </>

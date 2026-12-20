@@ -122,17 +122,20 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
     : myTurn ? (picker.held !== null ? tf('choose') : t('yourTurn')) : t('waitingFor', { player: seatName(toMove) });
 
   const result = resultOpen && state && (
-    <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[1px]">
-      <div className="relative w-full max-w-[320px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
+    // a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기
+    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/55 p-4 backdrop-blur-[1px] [&>*]:my-auto [&>*]:shrink-0">
+      <div className="relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
         <button type="button" onClick={() => setHideResult(state.sid)} aria-label={tf('viewBoard')} title={tf('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
         <Trophy className="mx-auto text-(--accent)" size={28} />
         <p className={`${KICKER} mt-3`}>RESULT</p>
         <h2 className="mt-1 text-xl font-black">{resultText()}</h2>
         <p className="mt-3 font-mono text-3xl font-black">{state.score[mySeat ?? 0]}<span className="mx-2 text-white/30">:</span>{state.score[1 - (mySeat ?? 0)]}</p>
         {mySeat !== null && state.winner !== null && state.winner !== 'draw' && state.winner !== mySeat && <LossTip />}
+        {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
+        <ResultAd className="mt-1" />
         {me?.isHost
-          ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
-          : <p className="mt-3 text-[11px] text-white/45">{t('rematchWait')}</p>}
+          ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
+          : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
         {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
         <button type="button" onClick={() => setHideResult(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{tf('viewBoard')}</button>
       </div>
@@ -261,8 +264,6 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
           </aside>
         </main>
       )}
-      {/* the match is over: the result's medium banner takes the play-area ad's place */}
-      {finished && <ResultAd className="relative z-10 mx-auto max-w-[1180px] px-3 pt-20 sm:px-4 lg:px-6" />}
       {state && <PlayAreaAd className="relative z-10 mx-auto w-full max-w-[1180px] px-3 sm:px-4 lg:px-6" />}
     </div>
     </PieceOwners.Provider>

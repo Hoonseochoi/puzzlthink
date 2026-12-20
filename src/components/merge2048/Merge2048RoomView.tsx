@@ -219,7 +219,9 @@ export default function Merge2048RoomView({ code }: { code: string }) {
                 );
               })}
             </ol>
-            <div className="mt-5 grid grid-cols-2 gap-2">
+            {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
+            <ResultAd className="mt-2" />
+            <div className="grid grid-cols-2 gap-2">
               <HomeButton block className="!rounded-md" />
               {me?.isHost
                 ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={seated < M2_MIN_PLAYERS} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{to('rematch')}</button>
@@ -228,7 +230,6 @@ export default function Merge2048RoomView({ code }: { code: string }) {
             {me?.isHost && (
               <div className="mt-3 grid grid-cols-2 gap-2">{M2_MINUTE_OPTIONS.map((m) => <button key={m} type="button" onClick={() => dispatch({ t: 'config', minutes: m })} className={`py-2 ${seg(state.minutes === m)}`}>{to('minutes', { n: m })}</button>)}</div>
             )}
-            <ResultAd className="mt-4" />
           </div>
         </div>
       )}
