@@ -1,6 +1,6 @@
 import { TsoBoardArt } from './TsoStones';
 
-const BG = 'radial-gradient(120% 80% at 50% 0%, #4a3a66 0%, #221c33 45%, #0c0b10 85%)';
+const BG = 'radial-gradient(120% 80% at 50% 0%, rgba(245,184,61,.24) 0%, #17122a 45%, #08070c 85%)';
 
 /** The entry-screen picture: the tilted board with a few stacks. */
 export default function TsoPreview() {

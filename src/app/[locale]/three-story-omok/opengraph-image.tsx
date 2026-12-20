@@ -12,19 +12,24 @@ const COPY = {
   en: { kicker: 'The Bloody Game X · day 3', title: 'Three-Story Omok', sub: 'Place or stack: five from above, or own the third level', modes: ['AI · 3 levels', 'Friends', 'Open rooms'] },
 };
 
-const FACE = ['radial-gradient(circle at 38% 30%, #6b6f7a 0%, #24262c 55%, #0b0c0f 100%)', 'radial-gradient(circle at 38% 30%, #ffffff 0%, #eceae4 55%, #c9c5bb 100%)'];
-const SIDE = ['#101115', '#a9a497'];
-const W = 118, H = 70, D = 22;
+// Glossy character stones (rose, sky) as in the game; the top stone has eyes, third-level tops a gold rim.
+const FACE = ['radial-gradient(circle at 36% 30%, #ffc2cd 0%, #ff5470 45%, #a3173a 100%)', 'radial-gradient(circle at 36% 30%, #c4ebff 0%, #3fb8ff 45%, #0f5da3 100%)'];
+const SIDE = ['#b8213f', '#1a7cc4'];
+const GOLD = '#ffcf4a';
+const W = 96, H = 58, D = 24;
 
 /** A tower of stones (bottom → top) drawn with plain boxes, which the image renderer supports. */
 function tower(stack: number[]) {
+  const top = stack.length - 1;
   return (
     <div style={{ display: 'flex', position: 'relative', width: W, height: H + D * 3 + 8 }}>
       {stack.map((s, k) => (
         <div key={k} style={{ display: 'flex', position: 'absolute', left: 0, bottom: k * D, width: W, height: H + D }}>
           <div style={{ display: 'flex', position: 'absolute', left: 0, top: D, width: W, height: H, borderRadius: '50%', background: SIDE[s] }} />
           <div style={{ display: 'flex', position: 'absolute', left: 0, top: D / 2, width: W, height: H, background: SIDE[s] }} />
-          <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: '50%', backgroundImage: FACE[s], border: k === 2 && k === stack.length - 1 ? '5px solid #f5b83d' : '1px solid rgba(0,0,0,0.4)' }} />
+          <div style={{ display: 'flex', position: 'absolute', left: 0, top: 0, width: W, height: H, borderRadius: '50%', backgroundImage: FACE[s], border: k === 2 && k === top ? `5px solid ${GOLD}` : '2px solid rgba(255,255,255,0.6)', boxShadow: k === 2 && k === top ? '0 0 26px rgba(255,207,74,0.8)' : 'none' }} />
+          {k === top && <div style={{ display: 'flex', position: 'absolute', left: W * 0.31, top: H * 0.3, width: 9, height: 17, borderRadius: 999, background: '#fff' }} />}
+          {k === top && <div style={{ display: 'flex', position: 'absolute', left: W * 0.6, top: H * 0.3, width: 9, height: 17, borderRadius: 999, background: '#fff' }} />}
         </div>
       ))}
     </div>
@@ -36,11 +41,11 @@ export async function render({ params }: { params: Promise<{ locale: string }> }
   const fonts = await fontsFor(overText(over) + ogText(c, '0123456789'));
   return new ImageResponse(
     <GameOgCard ratio={ratio} over={over} {...c} accent="#f5b83d" glow="rgba(245,184,61,0.28)" art={
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, padding: '30px 26px 40px', borderRadius: 28, background: 'linear-gradient(160deg, #e3b878 0%, #c99353 55%, #8a5a2a 100%)', boxShadow: '0 18px 0 #5a3818' }}>
-        {tower([0])}
-        {tower([1, 0])}
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, padding: '28px 24px 36px', borderRadius: 28, background: 'linear-gradient(160deg, #241d40 0%, #120e22 100%)', border: '2px solid rgba(255,207,74,0.6)', boxShadow: '0 18px 0 #08070f' }}>
+        {tower([1])}
+        {tower([0, 1])}
+        {tower([1, 1, 0])}
         {tower([0, 1, 0])}
-        {tower([1, 1])}
       </div>
     } />,
     { ...THUMB_SIZE[ratio], fonts },

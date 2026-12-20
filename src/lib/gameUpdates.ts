@@ -210,8 +210,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/20', icon: Trophy,
-        ko: { title: '이어진 3층 셋이면 이겨요', desc: '이제 3층에 올린 내 돌 셋이 이웃으로 이어지기만 하면 일자든 꺾인 모양이든 이겨요. 방송 규칙(인접한 3개 3층)대로 고쳤고, 전에는 삼각형만 인정됐어요. AI도 일자·꺾인 셋을 노리고 막아요.' },
-        en: { title: 'Any three joined third-level stones win', desc: 'Three of your third-level stones now win whenever they are joined through neighbours: a straight line, a bend or a triangle, as on the show. Only triangles counted before. The AI plays for and blocks lines and bends too.' },
+        ko: { title: '이어진 3층 셋이면 승리 · 새 디자인', desc: '이제 3층에 올린 내 돌 셋이 이웃으로 이어지면 일자든 꺾인 모양이든 이겨요(방송 규칙대로, 전에는 삼각형만). 판과 돌도 새로 그려 3층 돌은 금빛으로 빛나고, 이어진 3층은 금줄로 이어져 보여요.' },
+        en: { title: 'Any three joined third-level stones win · new look', desc: 'Three of your third-level stones now win whenever they are joined through neighbours (a line, a bend or a triangle), as on the show; only triangles counted before. The board and stones are redrawn too: third-level stones glow gold and joined ones are linked by a gold bar.' },
       },
       {
         date: '12/11', icon: Flame,
