@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { ListViews } from '@/components/article/ArticleViews';
 import AdSlot from '@/components/AdSlot';
 import SectionAd from '@/components/article/SectionAd';
 import JsonLd from '@/components/JsonLd';
@@ -233,6 +234,7 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
                 </Link>
                 <div className="flex min-w-0 flex-col">
                   <h3 className="font-black"><Link href={variantPath(v.slug)} className="hover:text-(--accent)">{v[loc].name}</Link></h3>
+                  <ListViews section="lab-sudoku" slug={v.slug} locale={locale} className="mt-0.5" />
                   <p className="mt-1 break-keep text-[13px] leading-6 text-white/55">{v[loc].summary}</p>
                   <Link href={variantPath(v.slug)} className="mt-auto inline-flex items-center gap-1 pt-2 text-xs font-black text-(--accent) hover:underline"><BookOpen size={13} />{loc === 'ko' ? '읽기' : 'Read'}</Link>
                 </div>

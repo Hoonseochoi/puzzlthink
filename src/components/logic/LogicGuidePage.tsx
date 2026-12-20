@@ -4,6 +4,7 @@ import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL, thumbImages } from '@/lib/seo';
 import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
@@ -241,7 +242,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-2 text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <p className="mt-5 break-keep text-[15px] leading-8 text-white/60">{c.intro}</p>
-        <div className="mt-5"><LogicReplayButton game={game} variant="chip" /></div>
+        <div className="mt-5 flex flex-wrap items-center gap-3"><LogicReplayButton game={game} variant="chip" /><ArticleViews section="guide" slug={spec.path.slice(1)} locale={locale} /></div>
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={c.tocTitle}>
           <p className="text-[11px] font-black tracking-[0.14em] text-white/40">{c.tocTitle}</p>

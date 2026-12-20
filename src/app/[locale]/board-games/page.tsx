@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
+import { ListViews } from '@/components/article/ArticleViews';
 import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { ARTICLES, CATEGORIES, WIKI_BASE, wikiLocale, wikiPath } from '@/content/encyclopedia';
@@ -88,6 +89,7 @@ export default async function BoardGamesHub({ params }: { params: Promise<{ loca
                     {run.items.map((a) => (
                       <li key={a.slug} className="flex flex-col rounded-[18px] border border-white/10 bg-white/[0.035] p-5">
                         <h3 className="text-lg font-black"><Link href={wikiPath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
+                        <ListViews section="board-games" slug={a.slug} locale={locale} className="mt-1" />
                         <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
                         <Link href={wikiPath(a.slug)} className="mt-auto pt-3 text-xs font-black text-(--accent) hover:underline">{c.read} →</Link>
                       </li>

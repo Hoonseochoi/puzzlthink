@@ -12,6 +12,7 @@ import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import PlayAppGate from '@/components/playApp/PlayAppGate';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import GamePlayLinks from '@/components/devlog/GamePlayLinks';
 import { GAMES } from '@/lib/gameCatalog';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
@@ -80,6 +81,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {main && <Link href={main.href} className="inline-flex items-center gap-2 rounded-full bg-(--accent) px-5 py-2.5 text-sm font-black text-black/85 hover:brightness-110"><Play size={15} fill="currentColor" />{ui.play}</Link>}
           <p className="text-[11px] font-bold text-white/35">{ui.published} · {article.published}{article.updated !== article.published ? ` · ${ui.updated} · ${article.updated}` : ''}</p>
+          <ArticleViews section="devlog" slug={article.slug} locale={locale} />
         </div>
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>

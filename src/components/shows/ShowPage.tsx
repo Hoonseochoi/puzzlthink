@@ -6,6 +6,8 @@ import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews, { ListViews } from '@/components/article/ArticleViews';
+import { articleSlug } from '@/lib/articleEngage';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
@@ -55,6 +57,7 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
         </div>
         <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{s.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{rich(s.lead)}</p>
+        <ArticleViews section="show" slug={show.slug} locale={locale} className="mt-3" />
         <div className="mt-5 space-y-4">{s.intro.map((p, i) => <p key={i} className={`${prose} text-white/60`}>{rich(p)}</p>)}</div>
 
         {show.spoiler && (
@@ -94,6 +97,7 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold text-white/45">{g.when[loc]}{g.episode ? ` · ${g.episode[loc]}` : ''} · {KIND_LABEL[g.kind][loc]}</p>
                     <h3 className="mt-0.5 text-lg font-black"><Link href={gamePath(show, g)} className="hover:text-(--accent)">{g[loc].name}</Link></h3>
+                    <ListViews section="show-game" slug={articleSlug(show.slug, g.slug)} locale={locale} className="mt-0.5" />
                     <p className="mt-1 break-keep text-sm leading-6 text-white/55">{g[loc].summary}</p>
                   </div>
                   {site && <Link href={site.href} className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-(--accent) px-4 py-2 text-xs font-black text-black/85 hover:brightness-110 sm:self-center"><Play size={12} fill="currentColor" />{ui.play}<span className="sr-only"> — {ui.playName(g[loc].name)}</span></Link>}
