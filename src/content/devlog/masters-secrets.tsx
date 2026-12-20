@@ -10,15 +10,15 @@ import { type Loc, baseSources } from './masters-kit';
 
 /** One line per column: the KEY to remember. */
 const KEY: Record<string, { ko: string; en: string; rank: { ko: string; en: string } }> = {
-  'ranker-guat': { ko: '선을 긋기 전에 ✕로 길을 막아요.', en: 'Cross off the paths before you draw.', rank: { ko: '슬리더링크 6위 · 안개 슬리더 3위', en: '#6 Slitherlink · #3 Fog Slither' } },
-  'ranker-simsimhan-panda95': { ko: '0 둘레의 ✕가 판 전체의 첫 단추예요.', en: 'The crosses around the 0s come first.', rank: { ko: '슬리더링크 4위', en: '#4 Slitherlink' } },
-  'ranker-goguma': { ko: '자리가 하나 남는 순간, 기다리지 말고 별.', en: 'One spot left? Place the star now.', rank: { ko: '스타배틀 1위', en: '#1 Star Battle' } },
-  'ranker-geobuktokki': { ko: '여유 0인 줄을 찾는 3초가 판 전체를 빠르게 해요.', en: 'Three seconds finding zero-room lines speed up everything.', rank: { ko: '노노그램 2위', en: '#2 Nonogram' } },
-  'ranker-hamster29': { ko: '확실하지 않으면 별 대신 점.', en: 'Unsure? A dot, not a star.', rank: { ko: '누리카베 1위 · 러시아장기 2위', en: '#1 Nurikabe · #2 Russian Janggi' } },
-  'ranker-xogh': { ko: '어려운 규칙보다, 쉬운 규칙을 멈추지 말고.', en: 'Keep the easy rules going before hunting hard ones.', rank: { ko: '비나이로 1위 · 마슈 1위', en: '#1 Binairo · #1 Masyu' } },
-  'ranker-jorilli': { ko: '긋기 전에 길을 보고, 긋기 시작하면 끝까지.', en: 'See the route, then draw it to the end.', rank: { ko: '컬러링크 1위', en: '#1 Color Link' } },
-  'ranker-killer': { ko: '첫 수는 외워 두고, 생각은 중반에 써요.', en: 'Know the first moves by heart; think in the middle game.', rank: { ko: '퍼즐의 탑 1위 · 매우 어려움 AI 6종 승리', en: '#1 Puzzle Tower · beat 6 hardest AIs' } },
-  'ranker-baksudal': { ko: '지고 있어도, AI 말의 출구를 하나 더 막아요.', en: 'Even behind, close one more AI exit.', rank: { ko: '벽바둑 II 3위', en: '#3 Wall Go II' } },
+  'ranker-guat': { ko: "0 둘레 → 0에 닿은 모양 → 막다른 점 순서로 지워요.", en: "Around the 0s, then shapes touching them, then dead ends.", rank: { ko: '슬리더링크 6위 · 안개 슬리더 3위', en: '#6 Slitherlink · #3 Fog Slither' } },
+  'ranker-simsimhan-panda95': { ko: "짝지은 3은 보자마자, 선 끝은 갈 수 없는 쪽부터 지워요.", en: "Paired 3s on sight; at a line end, rule out where it can't go.", rank: { ko: '슬리더링크 4위', en: '#4 Slitherlink' } },
+  'ranker-goguma': { ko: "쉬운 규칙은 보자마자, 생각은 세기에.", en: "Simple rules on sight; save the thinking for counts.", rank: { ko: '스타배틀 1위', en: '#1 Star Battle' } },
+  'ranker-geobuktokki': { ko: "여유 0 → 큰 겹침 → 끝에서 밀기, 한 줄씩.", en: "Zero room, big overlaps, edge pushes, one line at a time.", rank: { ko: '노노그램 2위', en: '#2 Nonogram' } },
+  'ranker-hamster29': { ko: "칠해 놓고 지우기, 두 줄을 함께 보기, 막지 말고 덮기.", en: "Paint then carve, read two lines together, cover instead of blocking.", rank: { ko: '누리카베 1위 · 러시아장기 2위', en: '#1 Nurikabe · #2 Russian Janggi' } },
+  'ranker-xogh': { ko: "쉬운 모양은 보자마자, 막히면 \"반대로 두면 어디가 깨지나\".", en: "Easy shapes on sight; when stuck, ask what breaks the other way.", rank: { ko: '비나이로 1위 · 마슈 1위', en: '#1 Binairo · #1 Masyu' } },
+  'ranker-jorilli': { ko: "길이 하나뿐인 칸부터: 빈 구석, 방금 그은 선 옆.", en: "Draw where there is one way first: empty corners, cells by a fresh line.", rank: { ko: '컬러링크 1위', en: '#1 Color Link' } },
+  'ranker-killer': { ko: "두기 전에, 상대가 갈 수 있는 곳부터 세요.", en: "Before you move, count where the opponent can go.", rank: { ko: '퍼즐의 탑 1위 · 매우 어려움 AI 6종 승리', en: '#1 Puzzle Tower · beat 6 hardest AIs' } },
+  'ranker-baksudal': { ko: "AI 말이 빈 땅으로 가는 문을 세고, 마지막 하나는 벽으로 닫아요.", en: "Count an AI piece's doors into open land, and wall the last one.", rank: { ko: '벽바둑 II 3위', en: '#3 Wall Go II' } },
 };
 
 function Cards({ loc }: { loc: Loc }) {
@@ -187,7 +187,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         id: 'about',
         title: ko ? '이 글들을 만든 방법' : 'How these were made',
         blocks: [
-          { type: 'p', text: ko ? '순위표 상위권 가운데 기록이 충분하고, 기록 미인정 이력이 없는 플레이어를 골랐어요. 이름은 순위표에 보이는 닉네임만 쓰고, 숫자는 모두 집계예요. 지금 쓰이는 맵 판은 싣지 않았고, 복기는 끝난 시즌 판, 연습 판, AI 대국에서만 가져왔어요.' : 'We picked top-ranked players with enough records and no flagged runs. Names are the nicknames shown on the rankings, and every number is an aggregate. No map currently in play is shown; replays come only from finished seasons, practice boards and games against the AI.' },
+          { type: 'p', text: ko ? '순위표 상위권 가운데 기록이 충분한 플레이어를 골랐고, 사이트에 정상으로 남은 기록만 썼어요. 이름은 순위표에 보이는 닉네임만 써요. 끝난 시즌 판, 연습 판, AI 대국은 판 전체를 보여 주고, 지금 쓰이는 맵은 장면 둘레만 조금 잘라 보여 줘요.' : 'We picked top-ranked players with enough records, using only records the site kept as valid. Names are the nicknames shown on the rankings. Finished-season boards, practice boards and games against the AI are shown whole; maps still in play are shown only as a small crop around the moment.' },
           CONTACT[loc],
         ],
       },

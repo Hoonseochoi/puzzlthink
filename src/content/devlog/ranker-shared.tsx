@@ -143,20 +143,20 @@ export const HOW_READ: Record<Loc, GuideBlock> = {
 export function sources(loc: Loc, game: 'slither' | 'fog' | 'both'): string[] {
   const ko = loc === 'ko';
   const s = ko ? [
-    `슬리더링크 클리어 기록의 수 순서와 시간 (${TAKEN}, 읽기 전용 집계). 힌트를 쓴 판, 기록 미인정 판, 끝까지 정답으로 재생되지 않는 판은 빼고 셌어요.`,
-    `비교 표본: 기록 미인정 이력이 없는 다른 플레이어들의 11×11 점 클리어 ${SB.clears.toLocaleString('en-US')}판.`,
+    `슬리더링크 클리어 기록의 수 순서와 시간 (${TAKEN}, 읽기 전용 집계). 힌트를 쓴 판과 끝까지 정답으로 재생되지 않는 판은 빼고, 사이트에 정상으로 남은 기록만 셌어요.`,
+    `비교 표본: 다른 플레이어들의 11×11 점 클리어 ${SB.clears.toLocaleString('en-US')}판.`,
     '수의 종류를 나눈 규칙: scripts/devlog/slither-patterns.ts와 같은 규칙 목록 (개발 blog 「플레이 기록으로 본 슬리더링크 쉽게 푸는 법」).',
   ] : [
-    `Move order and timing of the Slitherlink clears (${TAKEN}, read-only aggregates). Hinted, flagged and clears that do not replay to the answer are left out.`,
-    `Comparison sample: ${SB.clears.toLocaleString('en-US')} 11×11-dot clears by other players with no flagged runs.`,
+    `Move order and timing of the Slitherlink clears (${TAKEN}, read-only aggregates). Hinted clears and clears that do not replay to the answer are left out; only records the site kept as valid were used.`,
+    `Comparison sample: ${SB.clears.toLocaleString('en-US')} 11×11-dot clears by other players.`,
     'Move kinds: the same rule list as scripts/devlog/slither-patterns.ts (the dev blog post on Slitherlink patterns from real clears).',
   ];
   const f = ko ? [
     `안개 슬리더 판마다 확정한 변의 순서·시간과 그때 보이던 숫자 (${TAKEN}, 읽기 전용 집계). 안개 슬리더는 12월 15일에 열려서 기록이 아직 일주일 치예요.`,
-    `비교 표본: 기록 미인정 이력이 없는 다른 플레이어들의 안개 슬리더 판 ${FB.runs.toLocaleString('en-US')}개 (클리어 ${FB.clears}판).`,
+    `비교 표본: 다른 플레이어들의 안개 슬리더 판 ${FB.runs.toLocaleString('en-US')}개 (클리어 ${FB.clears}판).`,
   ] : [
     `The order and timing of every settled edge in Fog Slither, with the numbers in sight at the time (${TAKEN}, read-only aggregates). Fog Slither opened on 15 December, so this is about a week of records.`,
-    `Comparison sample: ${FB.runs.toLocaleString('en-US')} Fog Slither runs (${FB.clears} clears) by other players with no flagged runs.`,
+    `Comparison sample: ${FB.runs.toLocaleString('en-US')} Fog Slither runs (${FB.clears} clears) by other players.`,
   ];
   return game === 'slither' ? s : game === 'fog' ? f : [...s, ...f];
 }

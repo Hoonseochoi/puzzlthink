@@ -207,8 +207,8 @@ export function baseSources(loc: Loc, what: string[]): string[] {
   return [
     ...what,
     ko
-      ? `모든 숫자는 ${TAKEN_AT} 기준 플레이 기록의 읽기 전용 집계예요. 기록 미인정 이력이 있는 플레이어와 판은 비교 표본에서 뺐어요.`
-      : `Every number is a read-only aggregate of the play records as of ${TAKEN_AT}. Players and runs with a flagged record are left out of the comparison samples.`,
+      ? `모든 숫자는 ${TAKEN_AT} 기준 플레이 기록의 읽기 전용 집계예요. 사이트에 정상으로 남은 기록만 썼어요.`
+      : `Every number is a read-only aggregate of the play records as of ${TAKEN_AT}. Only records the site kept as valid were used.`,
     ko
       ? '기록에는 수와 시간만 남고 생각은 남지 않아요. "왜 그렇게 뒀는지"는 기록으로 보이는 데까지만 짐작했고, 짐작인 곳은 "짐작이에요"라고 적었어요.'
       : 'The records hold moves and times, not thoughts. Any "why" is an inference from the record, and is marked as one.',
