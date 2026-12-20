@@ -1,8 +1,10 @@
 // /guides: every game that has a dedicated guide page (the shared route's guides and the 8 logic-puzzle guides).
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { guideListings, guideLocale } from '@/content/guides';
 import { GAMES } from '@/lib/gameCatalog';
@@ -62,8 +64,13 @@ export default async function GuidesHub({ params }: { params: Promise<{ locale: 
         <p className="mt-3 break-keep text-lg font-black text-white/80">{c.lead}</p>
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>
         <p className="mt-8 text-xs font-black tracking-[0.1em] text-white/40">{c.count(list.length)}</p>
+        {/* A unit every 12 guides (about two and a half phone screens). The band clears the last card's links above
+            and the next card's game-name row and title link below. */}
+        {adRuns(list, 0, 12, list.length).map((run, ri) => (
+        <Fragment key={ri}>
+        {ri > 0 && <AdBand tone="dark" className="pb-28 pt-36" />}
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-          {list.map((item) => {
+          {run.items.map((item) => {
             const game = GAMES.find((g) => g.id === item.game)!;
             return (
               <li key={item.game} data-play-game={item.game} className="flex flex-col rounded-[18px] border border-white/10 bg-white/[0.035] p-5" style={{ ['--accent' as string]: game.color }}>
@@ -78,6 +85,8 @@ export default async function GuidesHub({ params }: { params: Promise<{ locale: 
             );
           })}
         </ul>
+        </Fragment>
+        ))}
       </div>
     </main>
   );

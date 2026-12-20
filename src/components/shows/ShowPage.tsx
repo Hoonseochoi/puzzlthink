@@ -1,5 +1,6 @@
 // One show/season: what it is, how a day runs, and every game in broadcast order, each linking to its page
 // (and to the playable PUZZLTHINK version where there is one). Server-rendered.
+import { Fragment } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
@@ -82,8 +83,13 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
           <ol className="mt-6 space-y-3">
             {show.games.map((g, i) => {
               const site = g.site ? GAMES.find((x) => x.id === g.site) : undefined;
+              // A long list (8+ games, ~4 phone screens) gets one unit halfway down. Rows carry 플레이 buttons, so the
+              // unit sits in a clear band: its padding plus a row's own padding keep both neighbours' buttons ~150px away.
+              const midAd = show.games.length >= 8 && i === Math.floor(show.games.length / 2);
               return (
-                <li key={g.slug} data-play-game={g.site} className={`flex flex-col gap-3 p-5 sm:flex-row sm:items-center ${card}`}>
+                <Fragment key={g.slug}>
+                {midAd && <li className="list-none"><AdSlot placement="inline" tone="dark" className="pb-32 pt-32" /></li>}
+                <li data-play-game={g.site} className={`flex flex-col gap-3 p-5 sm:flex-row sm:items-center ${card}`}>
                   <span className="font-mono text-sm font-black text-(--accent)">{String(i + 1).padStart(2, '0')}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold text-white/45">{g.when[loc]}{g.episode ? ` · ${g.episode[loc]}` : ''} · {KIND_LABEL[g.kind][loc]}</p>
@@ -92,12 +98,14 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
                   </div>
                   {site && <Link href={site.href} className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-(--accent) px-4 py-2 text-xs font-black text-black/85 hover:brightness-110 sm:self-center"><Play size={12} fill="currentColor" />{ui.play}<span className="sr-only"> — {ui.playName(g[loc].name)}</span></Link>}
                 </li>
+                </Fragment>
               );
             })}
           </ol>
         </section>
 
-        <AdSlot placement="list" tone="dark" className="mt-14" />
+        {/* The rows above end in 플레이 buttons: a clear band keeps them ~150px away. */}
+        <AdSlot placement="list" tone="dark" className="pt-36" />
 
         {(s.extra ?? []).map((x) => <Section key={x.id} section={x} />)}
 

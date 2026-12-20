@@ -5,6 +5,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SectionAd from '@/components/article/SectionAd';
 import JsonLd from '@/components/JsonLd';
 import { card, prose } from '@/components/guide/GuideBlocks';
 import { richText } from '@/components/game-theory/GTBlocks';
@@ -158,6 +159,10 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
           </div>
         </section>
 
+        {/* A thin banner after the rule kinds (~2 phone screens in), clear of their variant chips above; the table's
+            title and lead (text) follow. */}
+        <SectionAd className="pt-36" />
+
         {/* Comparison table */}
         <section id="compare" className="mt-16 scroll-mt-20">
           <h2 className={h2}>{c.tableTitle}</h2>
@@ -235,6 +240,10 @@ export default async function SudokuLabIndex({ params }: { params: Promise<{ loc
             ))}
           </ul>
         </section>
+
+        {/* A unit after the variant cards (their 읽기 links ~150px above); the play section opens with a title and a
+            note before its buttons. */}
+        <AdSlot placement="inline" tone="dark" className="pt-36" />
 
         {/* Play */}
         <section id="play" data-play-game="sudoku" className="mt-16 scroll-mt-20">

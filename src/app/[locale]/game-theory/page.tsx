@@ -1,8 +1,10 @@
 // /game-theory: the hub of the 게임 이론 section, articles grouped by category (registry: src/content/game-theory).
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { BookOpen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GT_ACCENT } from '@/components/game-theory/GTArticlePage';
@@ -54,6 +56,10 @@ export default async function GameTheoryHub({ params }: { params: Promise<{ loca
   const loc = gtLocale(locale);
   const c = COPY[loc];
   const ARTICLES = gtArticles();
+  // A unit about every two phone screens of cards (8 cards), between or inside the categories (src/components/AdBand.tsx).
+  const lists = CATEGORIES.map((cat) => ARTICLES.filter((a) => a.category === cat.id));
+  const offsets = lists.map((_, i) => lists.slice(0, i).reduce((n, l) => n + l.length, 0));
+  const total = lists.reduce((n, l) => n + l.length, 0);
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: GT_ACCENT }}>
@@ -74,23 +80,33 @@ export default async function GameTheoryHub({ params }: { params: Promise<{ loca
           {CATEGORIES.map((cat) => <a key={cat.id} href={`#${cat.id}`} className="rounded-full border border-white/15 px-3 py-1 text-xs font-bold text-white/65 hover:border-(--accent) hover:text-(--accent)">{cat[loc].title}</a>)}
         </nav>
 
-        {CATEGORIES.map((cat) => {
-          const list = ARTICLES.filter((a) => a.category === cat.id);
+        {CATEGORIES.map((cat, ci) => {
+          const list = lists[ci];
           if (!list.length) return null;
+          const runs = adRuns(list, offsets[ci], 8, total);
           return (
-            <section key={cat.id} id={cat.id} className="mt-14 scroll-mt-20">
+            <Fragment key={cat.id}>
+            {/* The band clears the last card's 읽기 link above; below it, a title and lead (text) or a card. */}
+            {runs[0].bandBefore && <AdBand tone="dark" className="pb-8 pt-36" />}
+            <section id={cat.id} className="mt-14 scroll-mt-20">
               <h2 className="text-2xl font-black tracking-[-0.03em]">{cat[loc].title}</h2>
               <p className="mt-2 break-keep text-sm leading-7 text-white/50">{cat[loc].lead}</p>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {list.map((a) => (
-                  <li key={a.slug} className={`flex flex-col p-5 ${card}`}>
-                    <h3 className="text-lg font-black"><Link href={articlePath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
-                    <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
-                    <Link href={articlePath(a.slug)} className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-black text-(--accent) hover:underline"><BookOpen size={13} />{c.read}</Link>
-                  </li>
-                ))}
-              </ul>
+              {runs.map((run, ri) => (
+                <Fragment key={ri}>
+                  {ri > 0 && <AdBand tone="dark" className="pb-32 pt-36" />}
+                  <ul className={`${ri ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+                    {run.items.map((a) => (
+                      <li key={a.slug} className={`flex flex-col p-5 ${card}`}>
+                        <h3 className="text-lg font-black"><Link href={articlePath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
+                        <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
+                        <Link href={articlePath(a.slug)} className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-black text-(--accent) hover:underline"><BookOpen size={13} />{c.read}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </Fragment>
+              ))}
             </section>
+            </Fragment>
           );
         })}
       </div>

@@ -225,6 +225,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
   // A thin banner under the 목차, then one unit every 2 sections counting 규칙 as the first (SectionAd): the in-article
   // unit after the first technique section, thin banners after every 2nd one from there.
   const adAfter = sectionAdSpots(c.sections.length + 1).map((i) => i - 1);
+  const hasExample = !!c.example && frames.length > 0;
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: accent }}>
@@ -287,10 +288,14 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
               </div>
             </section>
             {si === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-12" /> : adAfter.includes(si) && <SectionAd />}
+            {/* No worked example (whose unit closes the techniques): a unit after the last technique section instead.
+                Short guides otherwise ran ~4,000px from the in-article unit to the multiplex (12/20 audit). Text and
+                the 실수/꿀팁 cards on both sides. */}
+            {!hasExample && si > 0 && si === c.sections.length - 1 && !adAfter.includes(si - 1) && <AdSlot placement="inline" tone="dark" className="mt-12" />}
           </div>
         ))}
 
-        {c.example && frames.length > 0 && (
+        {c.example && hasExample && (
           <section id="example" className="mt-16 scroll-mt-20">
             <h2 className="text-2xl font-black tracking-[-0.03em]">{c.example.title}</h2>
             <p className="mt-3 break-keep text-[15px] leading-7 text-white/55">{c.example.intro}</p>

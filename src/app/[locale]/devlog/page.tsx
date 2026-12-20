@@ -1,8 +1,10 @@
 // /devlog: the 개발 노트 hub — every developer-notes article, grouped by category.
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { NotebookPen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { DEVLOG_ACCENT } from '@/components/devlog/DevlogPage';
 import { DEVLOG_CATEGORIES, devlogArticles, devlogByCategory, devlogLocale, devlogPath } from '@/content/devlog';
@@ -55,6 +57,10 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const now = contentNow();
   const live = devlogArticles(now);
+  // A unit about every two phone screens of cards (8 cards), between or inside the categories (src/components/AdBand.tsx).
+  const lists = DEVLOG_CATEGORIES.map((cat) => devlogByCategory(cat.id, now));
+  const offsets = lists.map((_, i) => lists.slice(0, i).reduce((n, l) => n + l.length, 0));
+  const total = lists.reduce((n, l) => n + l.length, 0);
 
   return (
     <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: DEVLOG_ACCENT }}>
@@ -71,15 +77,23 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>
         <p className="mt-8 text-xs font-black tracking-[0.1em] text-white/40">{c.count(live.length)}</p>
 
-        {DEVLOG_CATEGORIES.map((cat) => {
-          const list = devlogByCategory(cat.id, now);
+        {DEVLOG_CATEGORIES.map((cat, ci) => {
+          const list = lists[ci];
           if (!list.length) return null;
+          const runs = adRuns(list, offsets[ci], 8, total);
           return (
-            <section key={cat.id} id={cat.id} className="mt-12 scroll-mt-20">
+            <Fragment key={cat.id}>
+            {/* The band clears the last card's 읽기 link above; below it, a title and lead (text) or a card's
+                game-name row before its title link. */}
+            {runs[0].bandBefore && <AdBand tone="dark" className="pb-8 pt-36" />}
+            <section id={cat.id} className="mt-12 scroll-mt-20">
               <h2 className="text-2xl font-black tracking-[-0.03em]">{cat[loc]}</h2>
               <p className="mt-2 break-keep text-sm leading-7 text-white/50">{loc === 'en' ? cat.enLead : cat.koLead}</p>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {list.map((a) => {
+              {runs.map((run, ri) => (
+              <Fragment key={ri}>
+              {ri > 0 && <AdBand tone="dark" className="pb-28 pt-36" />}
+              <ul className={`${ri ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+                {run.items.map((a) => {
                   const game = GAMES.find((g) => g.id === a.games[0]);
                   const accent = game?.color && game.color !== '#2b2b31' ? game.color : DEVLOG_ACCENT;
                   return (
@@ -98,7 +112,10 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
                   );
                 })}
               </ul>
+              </Fragment>
+              ))}
             </section>
+            </Fragment>
           );
         })}
       </div>

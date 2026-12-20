@@ -22,3 +22,21 @@ export default function AdBand({ placement = 'list', tone = 'light', className =
     </div>
   );
 }
+
+/**
+ * A hub page's list in runs with an AdBand between them: a band before item g (counted over the whole page, from
+ * `offset`) whenever g is a multiple of `every`, and not when fewer than every/2 items would follow it (the footer or a
+ * closing block is next). Pick `every` so that many items make about two phone screens; a page's sections each call
+ * it with their first item's page-wide index as `offset`. A band that falls on a section's first item goes before the
+ * section's title (`bandBefore` of the first run).
+ */
+export function adRuns<T>(items: T[], offset: number, every: number, total: number): { items: T[]; bandBefore: boolean }[] {
+  const out: { items: T[]; bandBefore: boolean }[] = [];
+  items.forEach((item, i) => {
+    const g = offset + i;
+    const band = g > 0 && g % every === 0 && total - g >= every / 2;
+    if (!out.length || band) out.push({ items: [], bandBefore: band });
+    out[out.length - 1].items.push(item);
+  });
+  return out;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -156,6 +156,7 @@ export default function RecordsClient() {
     const n = rec.win + rec.loss + rec.draw;
     return n ? `${Math.round((rec.win / n) * 100)}%` : '—';
   };
+  const hallGames = byGameOrder(GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id) && g.id !== 'hidden_word_liar'), (g) => g.id, (g) => hall.some((e) => e.game === g.id));
   const recordCards = (view: 'ai' | 'open') => {
     const pool = view === 'open' ? GAMES.filter((game) => game.id !== 'sudoku') : GAMES.filter((game) => !CHALLENGE_GAMES.has(game.id));
     const recordOf = (id: GameId) => (view === 'open' ? byGame[id].open : id === 'sudoku' ? byGame[id].solo : byGame[id].ai);
@@ -276,10 +277,14 @@ export default function RecordsClient() {
               <h2 className="flex items-center gap-2 text-xl font-black"><Trophy size={20} className="text-[#e8a33c]" />{t('hallTitle')}</h2>
               <p className="mt-1 text-xs text-black/45">{t('hallDesc')}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {byGameOrder(GAMES.filter((g) => !CHALLENGE_GAMES.has(g.id) && g.id !== 'hidden_word_liar'), (g) => g.id, (g) => hall.some((e) => e.game === g.id)).map((game) => {
+                {hallGames.map((game, gi) => {
                   const top = hall.filter((entry) => entry.game === game.id).sort((a, b) => a.rank - b.rank);
                   return (
-                    <section key={game.id} data-play-game={game.id} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">
+                    <Fragment key={game.id}>
+                    {/* A unit across the grid every 12 games (2 or 3 columns, so whole rows), about every two and a half
+                        phone screens of a long board. The cards hold names and counts, no controls. */}
+                    {gi > 0 && gi % 12 === 0 && hallGames.length - gi >= 6 && <AdBand className="col-span-full py-6" />}
+                    <section data-play-game={game.id} className="rounded-[24px] border border-black/10 bg-[#f9f7f1] p-4">
                       <div className="flex items-center justify-between"><h3 className="text-sm font-black">{tc(GAME_LABEL[game.id])}</h3><span className="h-2.5 w-2.5 rounded-full" style={{ background: game.color }} /></div>
                       <ol className="mt-3 space-y-2">
                         {[0, 1, 2].map((index) => {
@@ -293,6 +298,7 @@ export default function RecordsClient() {
                         })}
                       </ol>
                     </section>
+                    </Fragment>
                   );
                 })}
               </div>

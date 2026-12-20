@@ -2,10 +2,12 @@
 // first), each with its network, release dates, game count and how many of its games are playable here; then the show
 // games the site has made playable, and any shows still to be written up. Built from the registry alone, so a show
 // added to SHOW_LIST appears here with no change to this file.
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { card, prose, rich } from '@/components/guide/GuideBlocks';
 import { SHOW_UI } from '@/components/shows/ui';
@@ -79,6 +81,10 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
   const c = COPY[loc];
   const ui = SHOW_UI[loc];
   const tc = await getTranslations({ locale, namespace: 'Common' });
+  // A unit every 7 shows (about two and a half phone screens of cards), between or inside the years, and one halfway
+  // down the playable-games list (src/components/AdBand.tsx).
+  const yearOffsets = SHOWS_BY_YEAR.map((_, i) => SHOWS_BY_YEAR.slice(0, i).reduce((n, y) => n + y.shows.length, 0));
+  const showTotal = SHOWS_BY_YEAR.reduce((n, y) => n + y.shows.length, 0);
   const playable = SHOWS_WRITTEN.flatMap((show) => show.games.filter((g) => g.site).map((g) => ({ show, game: g, site: GAMES.find((x) => x.id === g.site)! })));
   const { list, games } = covered(loc);
 
@@ -125,11 +131,19 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
           </ul>
         </nav>
 
-        {SHOWS_BY_YEAR.map(({ year, shows }) => (
-          <section key={year} id={`y${year}`} className="mt-12 scroll-mt-20">
+        {SHOWS_BY_YEAR.map(({ year, shows }, yi) => {
+          const runs = adRuns(shows, yearOffsets[yi], 7, showTotal);
+          return (
+          <Fragment key={year}>
+          {/* The band clears the last card's link above; below it, a year title or a card's network line (text). */}
+          {runs[0].bandBefore && <AdBand tone="dark" className="pb-8 pt-36" />}
+          <section id={`y${year}`} className="mt-12 scroll-mt-20">
             <h2 className="flex items-baseline gap-3 border-b border-white/10 pb-2 text-2xl font-black tracking-[-0.03em]">{c.year(year)}<span className="text-xs font-bold text-white/40">{c.showsIn(shows.length)}</span></h2>
-            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-              {shows.map((show) => {
+            {runs.map((run, ri) => (
+            <Fragment key={ri}>
+            {ri > 0 && <AdBand tone="dark" className="pb-28 pt-36" />}
+            <ul className={`${ri ? 'mt-4' : 'mt-5'} grid gap-4 sm:grid-cols-2`}>
+              {run.items.map((show) => {
                 const s = show[loc];
                 const live = show.games.filter((g) => g.site);
                 return (
@@ -152,13 +166,21 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
                 );
               })}
             </ul>
+            </Fragment>
+            ))}
           </section>
-        ))}
+          </Fragment>
+          );
+        })}
 
         <section className="mt-16">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{ui.playableAll}</h2>
-          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-            {playable.map(({ show, game, site }) => (
+          {adRuns(playable, 0, Math.max(12, Math.ceil(playable.length / 2)), playable.length).map((run, ri) => (
+          <Fragment key={ri}>
+          {/* Rows carry links on both sides, so the band clears them by padding alone. */}
+          {ri > 0 && <AdBand tone="dark" className="pb-36 pt-36" />}
+          <ul className={`${ri ? 'mt-3' : 'mt-5'} grid gap-3 sm:grid-cols-2`}>
+            {run.items.map(({ show, game, site }) => (
               <li key={`${show.slug}/${game.slug}`} data-play-game={game.site} className={`flex items-center gap-3 p-4 ${card}`}>
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: site.color }} />
                 <div className="min-w-0 flex-1">
@@ -169,6 +191,8 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
               </li>
             ))}
           </ul>
+          </Fragment>
+          ))}
         </section>
 
         {SHOWS_PLANNED.length > 0 && (
