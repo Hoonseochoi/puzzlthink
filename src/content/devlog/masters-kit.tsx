@@ -52,6 +52,50 @@ export function keySection(loc: Loc, n: number, k: KeySpec): GuideSection {
   return { id: k.id, title: `${t.key(n)} · ${k.title}`, lead: k.lead, level: 'intermediate', blocks };
 }
 
+/** One 「결정적 장면」: a real moment of the player's game, the evidence the move is read from, the reasoning in plain
+ *  steps, the check with the site's own solver or AI engine, the pattern to take away, and a drill board. */
+export type MomentSpec = {
+  id: string;
+  title: string;
+  lead: string;
+  /** What was happening just before (a paragraph each). */
+  situation: string[];
+  /** The board (KeyMoment). */
+  figure: ReactNode;
+  caption?: string;
+  /** The reasoning, step by step. */
+  why: string[];
+  /** What the site's solver / AI engine says about the move (honest if it was not forced or not the best). */
+  engine: string;
+  /** 「이 모양이 보이면 → 이렇게」 */
+  pattern: { see: string; act: string };
+  /** 「따라 해 보기」 (MomentQuiz). */
+  drill?: ReactNode;
+  /** An extra remark, e.g. an inference marked as such. */
+  note?: string;
+};
+
+const ML = {
+  ko: { head: (n: number) => `결정적 장면 ${n}`, why: '왜 이 수인가요', engine: '엔진으로 확인', pattern: '이 모양이 보이면', see: '보이면', act: '이렇게', drill: '따라 해 보기' },
+  en: { head: (n: number) => `Key moment ${n}`, why: 'Why this move', engine: 'Checked with the engine', pattern: 'When you see this', see: 'See', act: 'Do', drill: 'Try it' },
+};
+
+export function momentSection(loc: Loc, n: number, m: MomentSpec): GuideSection {
+  const t = ML[loc];
+  const blocks: GuideBlock[] = [
+    ...m.situation.map((text): GuideBlock => ({ type: 'p', text })),
+    { type: 'figure', node: m.figure, caption: m.caption, wide: true },
+    { type: 'h3', text: t.why },
+    { type: 'list', ordered: true, items: m.why },
+    { type: 'callout', tone: 'note', title: t.engine, text: m.engine },
+  ];
+  if (m.note) blocks.push({ type: 'p', text: m.note });
+  if (m.drill) blocks.push({ type: 'h3', text: t.drill }, { type: 'figure', node: m.drill, wide: true });
+  // the takeaway closes the section, so a drill's buttons never sit right above the next section's ad
+  blocks.push({ type: 'callout', tone: 'tip', title: t.pattern, text: `**${t.see}** ${m.pattern.see} → **${t.act}** ${m.pattern.act}` });
+  return { id: m.id, title: `${t.head(n)} · ${m.title}`, lead: m.lead, level: 'intermediate', blocks };
+}
+
 /** A play-by-phase section: one h3 + paragraphs per phase. */
 export function phaseSection(id: string, title: string, lead: string, phases: { name: string; text: string[]; figure?: ReactNode; caption?: string }[]): GuideSection {
   const blocks: GuideBlock[] = [];
