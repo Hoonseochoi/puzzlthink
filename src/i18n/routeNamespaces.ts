@@ -17,6 +17,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'choice-holdem': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'color-link': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
   'color-link-duel': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
+  'devlog': ['GameGate', 'Home', 'HomeApp', 'Lab', 'Monorail', 'OpenMatch'],
   'equation-signal': ['BoardExit', 'BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'equation-tower': ['BoardExit', 'BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'flip-omok': ['BugReport', 'FlipOmok', 'FlipOmokOnline', 'FlipOmokTutorial', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],

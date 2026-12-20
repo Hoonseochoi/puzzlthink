@@ -5,6 +5,7 @@ import { DEVLOG_ACCENT } from '@/components/devlog/DevlogPage';
 import { DEVLOG_CATEGORIES, devlogByCategory, devlogLocale } from '@/content/devlog';
 import { GAMES } from '@/lib/gameCatalog';
 import { contentNow } from '@/lib/publishAt';
+import RouteMessages from '@/i18n/RouteMessages';
 
 export default async function DevlogLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -19,5 +20,5 @@ export default async function DevlogLayout({ children, params }: { children: Rea
       return { slug: a.slug, title: a[loc].title, date: a.published, accent: game?.color && game.color !== '#2b2b31' ? game.color : DEVLOG_ACCENT };
     }),
   })).filter((g) => g.items.length > 0);
-  return <BlogShell groups={groups} locale={loc}>{children}</BlogShell>;
+  return <RouteMessages route="devlog" locale={locale}><BlogShell groups={groups} locale={loc}>{children}</BlogShell></RouteMessages>;
 }
