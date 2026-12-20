@@ -8,7 +8,7 @@
 // run or board id. Only boards that are safe to publish are used (a finished season, a practice board, a game vs the AI).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
-import { type Loc, type ReplaySpec, FogView, GomokuView, JanggiView, SlitherView, WallgoView } from './boards';
+import { type Loc, type ReplaySpec, FogView, GomokuView, GridView, JanggiView, SlitherView, WallgoView } from './boards';
 
 /** A key moment: `at` is the step index, `tag` the chip's short label, `ko`/`en` the caption. */
 export type Moment = { at: number; ko: string; en: string; tag: { ko: string; en: string } };
@@ -27,7 +27,7 @@ const UI = {
 function timesOf(spec: ReplaySpec): number[] {
   if (spec.kind === 'slither') return spec.data.steps.map((s) => s[0]);
   if (spec.kind === 'fog') return spec.data.moves.map((m) => m[0]);
-  if (spec.kind === 'wallgo') return spec.data.frames.map((_, i) => i * FRAME_MS);
+  if (spec.kind === 'wallgo' || spec.kind === 'grid') return spec.data.frames.map((_, i) => i * FRAME_MS);
   return spec.data.moves.map((_, i) => (i + 1) * FRAME_MS);
 }
 
@@ -74,6 +74,7 @@ export default function ColumnReplay({ spec, moments, locale = 'ko', speed: init
         {spec.kind === 'wallgo' && <WallgoView data={spec.data} idx={Math.max(0, idx)} />}
         {spec.kind === 'janggi' && <JanggiView data={spec.data} idx={idx} />}
         {spec.kind === 'gomoku' && <GomokuView data={spec.data} idx={idx} locale={locale} />}
+        {spec.kind === 'grid' && <GridView data={spec.data} idx={Math.max(0, idx)} />}
       </div>
       <p className="mt-3 min-h-[44px] break-keep rounded-xl bg-white/[0.05] px-3 py-2 text-[13px] font-bold leading-5 text-white/80" aria-live="polite">
         {caption ? caption[locale] : moments[0]?.[locale]}
