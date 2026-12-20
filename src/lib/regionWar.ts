@@ -159,7 +159,8 @@ export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   const out = new Set<number>();
   if (!team) return out;
   for (const c of cells) {
-    if (c.retry || !c.owner || c.owner === team || neighbours(c.idx).some((n) => cells[n]?.owner === team)) out.add(c.idx);
+    // Since 12/20 (owner) any cell can be tried, wherever it is: no more 'next to your land' rule.
+    out.add(c.idx);
   }
   return out;
 }
