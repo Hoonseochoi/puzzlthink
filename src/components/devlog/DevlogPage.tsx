@@ -5,6 +5,7 @@ import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ColumnStone from './ColumnStone';
+import ColumnIconCollection from './ColumnIconCollection';
 import { playerColumn } from '@/content/devlog/playerColumns';
 import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
@@ -35,7 +36,8 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
   const path = devlogPath(article.slug);
   const category = DEVLOG_CATEGORIES.find((x) => x.id === article.category)!;
   const next = relatedDevlog(article);
-  // 고수 칼럼: the player's stone beside the title (which member it is stays in the database).
+  // 고수 칼럼: the player's equipped icon beside the title, the KEY sections and the record card, and their icon
+  // collection at the bottom (which member it is stays in the database).
   const subject = article.category === 'players' ? playerColumn(article.slug) : null;
   // A thin banner under the 목차, then one unit every 2 sections (SectionAd): the in-article unit at the first spot on
   // pages of 4+ sections, thin banners at the others.
@@ -83,7 +85,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
           <p className="text-[11px] font-black tracking-[0.14em] text-white/40">{ui.toc}</p>
           <ol className="mt-3 space-y-1.5 text-sm font-bold">
-            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), { id: 'sources', title: ui.sources }, ...((article.play ?? article.games).length || article.playExtras?.length ? [{ id: 'play', title: loc === 'en' ? 'Play the games' : '게임 해보러 가기' }] : []), { id: 'comments', title: ui.comments }].map((item, i) => (
+            {[...c.sections.map((s) => ({ id: s.id, title: s.title })), ...(subject ? [{ id: 'icons', title: loc === 'en' ? `${subject.nickname}'s icon collection` : `${subject.nickname}님의 아이콘 컬렉션` }] : []), { id: 'sources', title: ui.sources }, ...((article.play ?? article.games).length || article.playExtras?.length ? [{ id: 'play', title: loc === 'en' ? 'Play the games' : '게임 해보러 가기' }] : []), { id: 'comments', title: ui.comments }].map((item, i) => (
               <li key={item.id}><a href={`#${item.id}`} className="text-white/70 hover:text-(--accent)"><span className="mr-2 font-mono text-(--accent)">{String(i + 1).padStart(2, '0')}</span>{item.title}</a></li>
             ))}
           </ol>
@@ -93,10 +95,13 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
 
         {c.sections.map((section, i) => (
           <div key={section.id}>
-            <Section section={section} />
+            <Section section={section} icon={subject && /^(key-|numbers$|records$)/.test(section.id) ? <ColumnStone slug={article.slug} nickname={subject.nickname} size={30} /> : undefined} />
             {i === adAfter ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
           </div>
         ))}
+
+        {/* 고수 칼럼: every icon the player owns now, the one they have on outlined (column_subject_icons). */}
+        {subject && <ColumnIconCollection slug={article.slug} nickname={subject.nickname} locale={locale} />}
 
         <section id="sources" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{ui.sources}</h2>

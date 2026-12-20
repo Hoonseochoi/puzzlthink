@@ -2,7 +2,7 @@
 
 // 고수 칼럼's players (supabase/migrations/20271231100000_column_subjects.sql). Which member a column is about stays in
 // the database: the browser only gets nicknames and stones (column_subjects_public) and, for a signed-in subject, their
-// own unseen columns (my_column_popups → mark_column_popup_seen).
+// own unseen columns (my_column_popups → mark_column_popup_seen), and each column's icon collection (column_subject_icons).
 import { getSupabase } from '@/lib/supabase';
 
 export type ColumnSubject = { slug: string; nickname: string; stone: string | null };
@@ -43,4 +43,17 @@ export async function markColumnPopupSeen(slug: string): Promise<void> {
   const supabase = getSupabase();
   if (!supabase) return;
   try { await supabase.rpc('mark_column_popup_seen', { p_slug: slug }); } catch { /* shown again next visit */ }
+}
+
+export type ColumnIcon = { icon: string; equipped: boolean };
+
+/** Every profile icon a column's player owns now, and which one they have on (column_subject_icons). null when offline. */
+export async function loadColumnSubjectIcons(slug: string): Promise<ColumnIcon[] | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('column_subject_icons', { p_slug: slug });
+    if (error || !Array.isArray(data)) return null;
+    return (data as ColumnIcon[]).filter((r) => r && typeof r.icon === 'string').map((r) => ({ icon: r.icon, equipped: r.equipped === true }));
+  } catch { return null; }
 }

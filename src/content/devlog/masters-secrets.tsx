@@ -79,7 +79,7 @@ function Index({ loc }: { loc: Loc }) {
           <Link href={row.href} className="w-full text-[13px] font-black text-white/80 hover:text-(--accent) sm:w-44">{row.game[loc]}</Link>
           {row.slugs.map((s) => {
             const c = PLAYER_COLUMNS.find((x) => x.slug === s)!;
-            return <Link key={s} href={`/devlog/${s}`} className="text-[13px] font-bold text-(--accent) hover:underline">{c[loc].title} →</Link>;
+            return <Link key={s} href={`/devlog/${s}`} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-(--accent) hover:underline"><ColumnStone slug={s} nickname={c.nickname} size={20} />{c[loc].title} →</Link>;
           })}
         </div>
       ))}
@@ -181,7 +181,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
       {
         id: 'by-game',
         title: ko ? '게임별로 찾아보기' : 'Find by game',
-        blocks: [{ type: 'figure', node: <Index loc={loc} /> }],
+        blocks: [{ type: 'figure', node: <Index loc={loc} />, wide: true }],
       },
       {
         id: 'about',
