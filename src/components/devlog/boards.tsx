@@ -33,8 +33,10 @@ export type Hl = {
   move?: readonly (number | readonly number[])[];
   moveWalls?: readonly string[];
   moveEdges?: readonly number[];
-  /** Letters (quiz choices) or numbers (reasoning steps) on cells or walls. */
-  labels?: readonly { cell?: number | readonly number[]; wall?: string; edge?: number; text: string }[];
+  /** Dots (슬리더링크): the points a line can or can't pass, as row * (cols + 1) + col. */
+  dots?: readonly number[];
+  /** Letters (quiz choices) or numbers (reasoning steps) on cells, walls, edges or dots. */
+  labels?: readonly { cell?: number | readonly number[]; wall?: string; edge?: number; dot?: number; text: string; tone?: 'ev' | 'q'; /** dot labels: which side of the dot (default up-left) */ at?: 'nw' | 'ne' | 'sw' | 'se' }[];
   /** Hide the "last move" marks of the log (the highlight says what matters). */
   quiet?: boolean;
 };
@@ -42,6 +44,7 @@ export const EV = '#38d6ff';
 export const MV = '#ffcf3f';
 const AX = { fontSize: 9.5, fontWeight: 800, fill: 'rgba(255,255,255,.5)', textAnchor: 'middle' as const };
 const LETTERS = 'ABCDEFGHIJKLMNO';
+const OFF = { nw: [-9, -9], ne: [9, -9], sw: [-9, 9], se: [9, 9] } as const;
 const RAMP = ['#cde2fb', '#9ec5f4', '#86b6ef', '#5598e7', '#2a78d6', '#1c5cab', '#184f95', '#0d366b'];
 const rc = (v: number | readonly number[]) => (typeof v === 'number' ? [v, -1] : v);
 const hasCell = (list: Hl['cells'] | undefined, r: number, c: number) => !!list?.some((v) => { const [a, b] = rc(v); return a === r && b === c; });
@@ -55,8 +58,13 @@ function Label({ x, y, text, tone = 'ev' }: { x: number; y: number; text: string
   );
 }
 
+/** Column letters above and row numbers left of a grid of cells (drawn in the negative margin of the viewBox). */
+function Axes({ cols, rows, pad, cell }: { cols: number; rows: number; pad: number; cell: number }) {
+  return <>{Array.from({ length: Math.max(cols, rows) }, (_, i) => <g key={`ax${i}`}>{i < cols && <text x={pad + i * cell + cell / 2} y={-3} {...AX}>{LETTERS[i]}</text>}{i < rows && <text x={-6} y={pad + i * cell + cell / 2 + 3.5} {...AX}>{i + 1}</text>}</g>)}</>;
+}
+
 // ── 슬리더링크 ──────────────────────────────────────────────────────────────────────────────────────────────────────
-export function SlitherView({ data, idx, hl }: { data: SlitherData; idx: number; hl?: Hl }) {
+export function SlitherView({ data, idx, hl, coords }: { data: SlitherData; idx: number; hl?: Hl; coords?: boolean }) {
   const CELL = 30, PAD = 14;
   const g = useMemo(() => geometry(data.rows, data.cols), [data.rows, data.cols]);
   const w = data.cols * CELL + PAD * 2, h = data.rows * CELL + PAD * 2;
@@ -73,8 +81,9 @@ export function SlitherView({ data, idx, hl }: { data: SlitherData; idx: number;
   const cellXY = (i: number) => [PAD + (i % data.cols) * CELL, PAD + Math.floor(i / data.cols) * CELL];
   const edgeLine = (e: number, color: string, width: number, dash?: string) => { const [a, b] = g.ends[e]; const [x1, y1] = at(a), [x2, y2] = at(b); return <line key={`h${e}${color}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={dash} opacity=".9" />; };
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="block h-auto w-full rounded-xl" role="img" aria-label="slitherlink">
+    <svg viewBox={coords ? `-14 -14 ${w + 14} ${h + 14}` : `0 0 ${w} ${h}`} className="mx-auto block h-auto w-full rounded-xl" style={data.cols <= 5 ? { maxWidth: data.cols * 60 + 60 } : undefined} role="img" aria-label="slitherlink">
       <rect width={w} height={h} fill="#f7f6f1" />
+      {coords && <Axes cols={data.cols} rows={data.rows} pad={PAD} cell={CELL} />}
       {hl?.cells?.map((v) => { const [x, y] = cellXY(v as number); return <rect key={`c${v}`} x={x + 2} y={y + 2} width={CELL - 4} height={CELL - 4} rx="4" fill={EV} opacity=".28" stroke={EV} strokeWidth="1.5" />; })}
       {hl?.edges?.map((e) => edgeLine(e, EV, 9))}
       {hl?.moveEdges?.map((e) => edgeLine(e, MV, 11))}
@@ -93,13 +102,14 @@ export function SlitherView({ data, idx, hl }: { data: SlitherData; idx: number;
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, z = 4;
         return <path key={e} d={`M${mx - z} ${my - z}L${mx + z} ${my + z}M${mx + z} ${my - z}L${mx - z} ${my + z}`} stroke={e === last ? '#eb6834' : '#b0b5c0'} strokeWidth="1.6" />;
       })}
-      {hl?.labels?.map((l, k) => { if (l.cell !== undefined) { const [x, y] = cellXY(l.cell as number); return <Label key={k} x={x + CELL - 6} y={y + 6} text={l.text} />; } if (l.edge !== undefined) { const [a, b] = g.ends[l.edge]; const [x1, y1] = at(a), [x2, y2] = at(b); return <Label key={k} x={(x1 + x2) / 2} y={(y1 + y2) / 2} text={l.text} tone="q" />; } return null; })}
+      {hl?.dots?.map((d) => { const [x, y] = at(d); return <circle key={`d${d}`} cx={x} cy={y} r="6" fill="none" stroke={EV} strokeWidth="2.6" />; })}
+      {hl?.labels?.map((l, k) => { if (l.cell !== undefined) { const [x, y] = cellXY(l.cell as number); return <Label key={k} x={x + CELL - 6} y={y + 6} text={l.text} tone={l.tone} />; } if (l.edge !== undefined) { const [a, b] = g.ends[l.edge]; const [x1, y1] = at(a), [x2, y2] = at(b); return <Label key={k} x={(x1 + x2) / 2} y={(y1 + y2) / 2} text={l.text} tone={l.tone ?? 'q'} />; } if (l.dot !== undefined) { const [x, y] = at(l.dot); const [dx, dy] = OFF[l.at ?? 'nw']; return <Label key={k} x={x + dx} y={y + dy} text={l.text} tone={l.tone} />; } return null; })}
     </svg>
   );
 }
 
 // ── 안개 슬리더 ─────────────────────────────────────────────────────────────────────────────────────────────────────
-export function FogView({ data, idx }: { data: FogData; idx: number }) {
+export function FogView({ data, idx, hl, coords }: { data: FogData; idx: number; hl?: Hl; coords?: boolean }) {
   const n = data.n, CELL = 30, PAD = 14, H = (n + 1) * n;
   const size = n * CELL + PAD * 2;
   const shown = data.start.split('').map((c) => c !== '0');
@@ -119,15 +129,21 @@ export function FogView({ data, idx }: { data: FogData; idx: number }) {
     known.set(e, m);
     for (const c of cellsOf(e)) shown[c] = true;
   }
-  const last = idx >= 0 ? data.moves[idx] : undefined;
+  const last = idx >= 0 && !hl?.quiet ? data.moves[idx] : undefined;
   const dot = (r: number, c: number) => [PAD + c * CELL, PAD + r * CELL];
+  const dotAt = (d: number) => dot(Math.floor(d / (n + 1)), d % (n + 1));
+  const hlLine = (e: number, color: string, width: number) => { const [[x1, y1], [x2, y2]] = ends(e); return <line key={`h${e}${color}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={width} strokeLinecap="round" opacity=".9" />; };
   const ends = (e: number) => (e < H ? [dot(Math.floor(e / n), e % n), dot(Math.floor(e / n), (e % n) + 1)] : (() => { const j = e - H, r = Math.floor(j / (n + 1)), c = j % (n + 1); return [dot(r, c), dot(r + 1, c)]; })());
   return (
-    <svg viewBox={`0 0 ${size} ${size}`} className="block h-auto w-full rounded-xl" role="img" aria-label="fog slither">
+    <svg viewBox={coords ? `-14 -14 ${size + 14} ${size + 14}` : `0 0 ${size} ${size}`} className="block h-auto w-full rounded-xl" role="img" aria-label="fog slither">
       <defs>
         <radialGradient id="cr-fog" cx="50%" cy="45%" r="70%"><stop offset="0%" stopColor="#3a4150" /><stop offset="100%" stopColor="#20242e" /></radialGradient>
       </defs>
       <rect width={size} height={size} fill="#f2f1ec" />
+      {coords && <Axes cols={n} rows={n} pad={PAD} cell={CELL} />}
+      {hl?.cells?.map((v) => { const i = v as number; return <rect key={`c${i}`} x={PAD + (i % n) * CELL + 2} y={PAD + Math.floor(i / n) * CELL + 2} width={CELL - 4} height={CELL - 4} rx="4" fill={EV} opacity=".28" stroke={EV} strokeWidth="1.5" />; })}
+      {hl?.edges?.map((e) => hlLine(e, EV, 9))}
+      {hl?.moveEdges?.map((e) => hlLine(e, MV, 11))}
       {Array.from({ length: n * n }, (_, i) => {
         const x = PAD + (i % n) * CELL, y = PAD + Math.floor(i / n) * CELL, ch = data.clues[i];
         return shown[i]
@@ -142,6 +158,8 @@ export function FogView({ data, idx }: { data: FogData; idx: number }) {
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, z = 4;
         return <path key={e} d={`M${mx - z} ${my - z}L${mx + z} ${my + z}M${mx + z} ${my - z}L${mx - z} ${my + z}`} stroke={isLast ? '#eb6834' : '#9aa0ad'} strokeWidth="1.8" />;
       })}
+      {hl?.dots?.map((d) => { const [x, y] = dotAt(d); return <circle key={`d${d}`} cx={x} cy={y} r="6" fill="none" stroke={EV} strokeWidth="2.6" />; })}
+      {hl?.labels?.map((l, k) => { if (l.cell !== undefined) { const i = l.cell as number; return <Label key={k} x={PAD + (i % n) * CELL + CELL - 6} y={PAD + Math.floor(i / n) * CELL + 6} text={l.text} tone={l.tone} />; } if (l.edge !== undefined) { const [[x1, y1], [x2, y2]] = ends(l.edge); return <Label key={k} x={(x1 + x2) / 2} y={(y1 + y2) / 2} text={l.text} tone={l.tone ?? 'q'} />; } if (l.dot !== undefined) { const [x, y] = dotAt(l.dot); const [dx, dy] = OFF[l.at ?? 'nw']; return <Label key={k} x={x + dx} y={y + dy} text={l.text} tone={l.tone} />; } return null; })}
     </svg>
   );
 }
