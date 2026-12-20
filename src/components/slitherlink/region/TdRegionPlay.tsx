@@ -11,6 +11,7 @@ import { BTN, BTN_ACCENT, KICKER } from '@/components/ui/gameUi';
 import { Door, HellStoneArt, PutStone, TdRoom, themeFor } from '@/components/threeDoors/TdArt';
 import { TD_CSS } from '@/components/threeDoors/tdStyle';
 import { buzz, playHell, playOpen, playPass, playPick, unlockTdAudio } from '@/components/threeDoors/tdAudio';
+import ResultAd from '@/components/ResultAd';
 
 type Stage = 'idle' | 'pick' | 'open' | 'reveal' | 'enter' | 'hell';
 const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, Math.max(0, ms)));
@@ -175,10 +176,10 @@ export default function TdRegionPlay({ run: first, onExit }: { run: TdRegionRun;
           <p className="text-lg font-black">{t('tdOverTitle', { n: rooms })}</p>
           <p className="mt-1 break-keep text-[12.5px] font-bold text-white/65">{took ? t('tdOverTook', { n: rooms }) : t('tdOverMiss', { need })}</p>
           <p className="mt-1 font-mono text-[11px] text-white/40">{t('tdOverStat', { runs, best })}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <button type="button" onClick={onExit} className={`${BTN} py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
-            <button type="button" disabled={busy} onClick={() => void again()} className={`${BTN_ACCENT} py-3 text-sm`}><RotateCcw size={15} />{t('tdAgain')}</button>
-          </div>
+          {/* the result's ad in 다시 도전's place, 다시 도전 under it, then 지도로 (as every game end, owner 12/20) */}
+          <ResultAd placement="puzzle" className="mt-1" />
+          <button type="button" disabled={busy} onClick={() => void again()} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={15} />{t('tdAgain')}</button>
+          <button type="button" onClick={onExit} className={`${BTN} mt-2 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
         </div>
       ) : (
         <button type="button" onClick={onExit} className={`${BTN} mt-3 w-full py-2.5`}><ArrowLeft size={14} />{t('tdStop')}</button>
