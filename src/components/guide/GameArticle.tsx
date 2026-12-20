@@ -36,7 +36,8 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   // under the how-to ad: two ads ~230px apart on phones), thin banners after it. A lone section still gets the unit.
   // With the usual 4 sections that left one unit for the whole guide part (~4,500px on phones, 12/20 audit), so the
   // section before the last one gets a thin banner too (each section is over a phone screen tall there), and a unit
-  // closes the guide after the FAQ (see below).
+  // closes the guide after the FAQ (see below). Right after the in-article unit, sections are shorter on wide screens,
+  // so that banner keeps more room above it there (600px between units).
   const spots = sectionAdSpots(shown.length);
   if (shown.length >= 4 && !spots.includes(shown.length - 2)) spots.push(shown.length - 2);
   const mid = spots[0] ?? 0;
@@ -55,7 +56,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         {shown.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd />}
+            {i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd className={i === mid + 1 ? 'pt-14 sm:pt-36' : undefined} />}
           </Fragment>
         ))}
 

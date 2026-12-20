@@ -104,8 +104,8 @@ export default function ShowPage({ show, locale }: { show: Show; locale: string 
           </ol>
         </section>
 
-        {/* The rows above end in 플레이 buttons: a clear band keeps them ~150px away. */}
-        <AdSlot placement="list" tone="dark" className="pt-36" />
+        {/* The rows above end in 플레이 buttons, and the 참고 links may follow: a clear band keeps both ~150px away. */}
+        <AdSlot placement="list" tone="dark" className="pb-12 pt-36" />
 
         {(s.extra ?? []).map((x) => <Section key={x.id} section={x} />)}
 
