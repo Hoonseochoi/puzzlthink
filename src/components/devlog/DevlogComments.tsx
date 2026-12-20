@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, LogIn, MessageSquare, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
+import { Stone } from '@/components/StoneAvatar';
 import { COMMENT_MAX, type CommentApi, type CommentRefusal, type DevlogComment, type DevlogCommentPage, devlogApi } from '@/lib/devlogComments';
 
 const UI = {
@@ -12,7 +13,7 @@ const UI = {
     title: '댓글', lead: '읽은 소감이나 궁금한 점을 남겨 주세요. 로그인한 회원만 쓸 수 있고, 라운지와 같은 규칙(욕설·개인정보·외부 링크 금지)이 적용돼요.',
     placeholder: '댓글을 남겨 주세요', post: '등록', posting: '등록 중…', guest: '로그인하면 댓글을 남길 수 있어요.', signIn: '로그인',
     empty: '아직 댓글이 없어요. 첫 댓글을 남겨 주세요.', loading: '댓글을 불러오는 중…', offline: '댓글을 불러오지 못했어요.',
-    member: '회원', staff: '퍼띵 운영자', mine: '내 댓글', del: '삭제', delAsk: '이 댓글을 지울까요?', report: '신고', reportAsk: '이 댓글을 신고할까요? 서로 다른 세 명이 신고하면 가려져요.', reported: '신고했어요',
+    member: '회원', subject: '주인공', staff: '퍼띵 운영자', mine: '내 댓글', del: '삭제', delAsk: '이 댓글을 지울까요?', report: '신고', reportAsk: '이 댓글을 신고할까요? 서로 다른 세 명이 신고하면 가려져요.', reported: '신고했어요',
     banned: (until: string) => `채팅 제한 중이에요 (${until}까지). 라운지와 댓글을 쓸 수 없어요.`,
     err: {
       login: '로그인이 필요해요.', slug: '이 글에는 댓글을 달 수 없어요.', empty: '내용을 입력해 주세요.', long: `${COMMENT_MAX}자까지 쓸 수 있어요.`,
@@ -26,7 +27,7 @@ const UI = {
     title: 'Comments', lead: 'Thoughts or questions? Members can comment; the lounge rules apply (no abuse, personal details or outside links).',
     placeholder: 'Write a comment', post: 'Post', posting: 'Posting…', guest: 'Sign in to comment.', signIn: 'Sign in',
     empty: 'No comments yet. Be the first.', loading: 'Loading comments…', offline: 'Could not load the comments.',
-    member: 'Member', staff: 'PUZZLTHINK staff', mine: 'You', del: 'Delete', delAsk: 'Delete this comment?', report: 'Report', reportAsk: 'Report this comment? It is hidden once three different members report it.', reported: 'Reported',
+    member: 'Member', subject: 'Featured player', staff: 'PUZZLTHINK staff', mine: 'You', del: 'Delete', delAsk: 'Delete this comment?', report: 'Report', reportAsk: 'Report this comment? It is hidden once three different members report it.', reported: 'Reported',
     banned: (until: string) => `You are muted until ${until}. The lounge and comments are closed to you until then.`,
     err: {
       login: 'Please sign in.', slug: 'Comments are not open on this note.', empty: 'Write something first.', long: `Up to ${COMMENT_MAX} characters.`,
@@ -89,6 +90,8 @@ export default function DevlogComments({ slug, locale: loc, api: given, title, l
   const member = !!user;
   const bannedUntil = page?.me.bannedUntil ?? null;
   const count = page?.count ?? 0;
+  // A 고수 칼럼's own player is pinned above everyone else (oldest first among theirs, like the rest).
+  const items = page ? [...page.items.filter((c) => c.is_subject), ...page.items.filter((c) => !c.is_subject)] : [];
   return (
     <section id="comments" className={`${compact ? 'mt-8' : 'mt-16'} scroll-mt-20`} aria-labelledby="comments-title">
       <h2 id="comments-title" className={`flex items-center gap-2 ${compact ? 'text-lg' : 'text-2xl'} font-black tracking-[-0.03em]`}><MessageSquare size={compact ? 17 : 20} className="text-(--accent)" />{title ?? ui.title}{page ? <span className="font-mono text-base text-white/40">{count}</span> : null}</h2>
@@ -121,10 +124,17 @@ export default function DevlogComments({ slug, locale: loc, api: given, title, l
         {page === undefined && ready && <li className="px-1 text-[13px] font-bold text-white/40">{ui.loading}</li>}
         {page === null && <li className="px-1 text-[13px] font-bold text-white/40">{ui.offline}</li>}
         {page && page.items.length === 0 && <li className="px-1 text-[13px] font-bold text-white/40">{ui.empty}</li>}
-        {page?.items.map((c) => (
-          <li key={c.id} className="rounded-[16px] border border-white/[0.07] bg-white/[0.025] px-4 py-3">
+        {page && items.map((c) => (
+          <li key={c.id} className={c.is_subject
+            ? 'rounded-[16px] border border-[#e8c77a]/70 bg-[linear-gradient(160deg,rgba(255,214,110,.12),rgba(255,214,110,.03))] px-4 py-3 shadow-[0_0_22px_rgba(255,204,77,.22),inset_0_1px_0_rgba(255,236,170,.15)]'
+            : 'rounded-[16px] border border-white/[0.07] bg-white/[0.025] px-4 py-3'}>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
-              <span className={`font-black ${c.staff ? 'text-(--accent)' : 'text-white/85'}`}>{c.staff ? ui.staff : c.nickname ?? ui.member}</span>
+              {c.is_subject && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-0.5 pl-0.5 pr-2 text-[10.5px] font-black text-[#2a1d05]">
+                  <Stone name={c.nickname ?? ''} size={18} stone={c.stone ?? null} />{ui.subject}
+                </span>
+              )}
+              <span className={`font-black ${c.staff ? 'text-(--accent)' : c.is_subject ? 'text-[#ffe08a]' : 'text-white/85'}`}>{c.staff ? ui.staff : c.nickname ?? ui.member}</span>
               {c.mine && <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-black text-white/60">{ui.mine}</span>}
               <span className="font-mono text-[11px] text-white/35">{stamp(c.at, locale)}</span>
               <span className="ml-auto flex items-center gap-1">

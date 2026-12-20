@@ -4,6 +4,8 @@ import { NotebookPen, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
+import ColumnStone from './ColumnStone';
+import { playerColumn } from '@/content/devlog/playerColumns';
 import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
@@ -33,9 +35,14 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
   const path = devlogPath(article.slug);
   const category = DEVLOG_CATEGORIES.find((x) => x.id === article.category)!;
   const next = relatedDevlog(article);
+  // 고수 칼럼: the player's stone beside the title (which member it is stays in the database).
+  const subject = article.category === 'players' ? playerColumn(article.slug) : null;
   // A thin banner under the 목차, then one unit every 2 sections (SectionAd): the in-article unit at the first spot on
   // pages of 4+ sections, thin banners at the others.
-  const spots = sectionAdSpots(c.sections.length);
+  // 고수들의 비법 posts (owner 12/20: 4–6 units on phones, 3–4 on desktop, never next to the replay player's controls): one unit
+  // every 3 sections instead of 2, never right after a replay section (moved one section on), and no 목차 unit on desktop.
+  const columns = article.category === 'players';
+  const spots = columns ? columnAdSpots(c.sections.map((s) => s.id)) : sectionAdSpots(c.sections.length);
   const adAfter = c.sections.length > 3 ? spots[0] : -1;
 
   return (
@@ -60,7 +67,12 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
           <p className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><NotebookPen size={12} />DEV NOTE</p>
           {games.map((g) => <span key={g.id} className="rounded-full border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white/55">{tc(g.id)}</span>)}
         </div>
-        <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
+        {subject ? (
+          <div className="mt-3 flex items-center gap-3">
+            <ColumnStone slug={article.slug} nickname={subject.nickname} />
+            <h1 className="break-keep text-3xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
+          </div>
+        ) : <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>}
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <div className="mt-5 space-y-4">{c.intro.map((p, i) => <p key={i} className={`${prose} text-white/60`}>{rich(p)}</p>)}</div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -77,7 +89,7 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
           </ol>
         </nav>
 
-        <SectionAd />
+        <SectionAd className={columns ? 'pt-14 lg:hidden' : undefined} />
 
         {c.sections.map((section, i) => (
           <div key={section.id}>
@@ -122,4 +134,14 @@ export default async function DevlogPage({ article, locale }: { article: DevlogA
     </main>
     </PlayAppGate>
   );
+}
+
+/** Section indices a 고수 칼럼 puts a unit after: every 3rd, never after the last section or after a replay. */
+function columnAdSpots(ids: string[]): number[] {
+  const spots: number[] = [];
+  for (let i = 2; i < ids.length - 1; i += 3) {
+    const at = ids[i].startsWith('replay') ? i + 1 : i;
+    if (at < ids.length - 1 && !ids[at].startsWith('replay')) spots.push(at);
+  }
+  return spots;
 }

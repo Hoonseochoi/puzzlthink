@@ -1,4 +1,4 @@
-// Shared pieces of the 랭커 플레이 분석 posts (category 'players'): labels, charts and closing lines built from
+// Shared pieces of the 고수들의 비법 posts (category 'players'): labels, charts and closing lines built from
 // ./data/ranker-columns.ts. Every number on those pages comes from that file; nothing here is invented.
 import type { ReactNode } from 'react';
 import { GTBarChart } from '@/components/game-theory/GTCharts';

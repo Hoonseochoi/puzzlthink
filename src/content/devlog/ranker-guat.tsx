@@ -1,22 +1,200 @@
-// 랭커 플레이 분석: 구앗님의 슬리더링크와 안개 슬리더. Every number comes from ./data/ranker-columns.ts (aggregates of the
-// player's own clears, taken 2026-12-20). Inferences are marked as such in the text.
+// 고수들의 비법: 구앗님의 슬리더링크·안개 슬리더. Numbers come from ./data/ranker-columns.ts (aggregates of the player's
+// own clears, 2026-12-20). The two replays are safe to show: a slitherlink board from a finished 지역대전 season
+// (20261207) and a fog slither practice board, neither a live map. Inferences are marked in the text.
 import type { DevlogArticle } from './types';
+import LazyReplay from '@/components/devlog/LazyReplay';
+import type { Moment } from '@/components/devlog/ColumnReplay';
 import { PairedBars } from '@/components/devlog/figures';
-import { CONTACT, D, FB, FIG, HOW_READ, SB, TAKEN, boards, drop, mmss, phaseChart, r0, sources, vsTable, weekChart } from './ranker-shared';
+import { D, FB, FIG, SB, boards, drop, mmss, r0, sources } from './ranker-shared';
+import { GUAT_SLITHER as RS } from './data/replays/guat-slither';
+import { GUAT_FOG as RF } from './data/replays/guat-fog';
+import { type Loc, REPLAY_NOTE, closing, keySection, phaseSection, versus, weekly } from './masters-kit';
 
 const P = D.slither.guat;
 const F = D.fog.guat;
-const w = P.weeks;
+const W = P.weeks;
+const RANK = { slither: 6, fog: 3 };
+const secs = (ms: number, loc: Loc) => mmss(ms / 60000, loc);
+const firstLineS = Math.round(RS.steps[RS.moments.firstLine][0] / 1000);
 
-const fogBars = (loc: 'ko' | 'en') => (
+const SLITHER_MOMENTS: Moment[] = [
+  { at: 0, tag: { ko: '✕부터', en: '✕ first' }, ko: `처음 ${firstLineS}초 동안 ${RS.moments.firstLine}수, 모두 ✕예요. 선은 아직 하나도 없어요.`, en: `The first ${RS.moments.firstLine} moves, in ${firstLineS} s, are all ✕. Not one line yet.` },
+  { at: RS.moments.firstLine, tag: { ko: '첫 선', en: 'First line' }, ko: '첫 선이에요. ✕를 먼저 쳐 둔 판 위에 그어요.', en: 'The first line, drawn on a board already full of crosses.' },
+  { at: RS.moments.longest, tag: { ko: '가장 긴 멈춤', en: 'Longest pause' }, ko: `이 판에서 가장 길게 멈춘 곳(${(RS.moments.longestMs / 1000).toFixed(1)}초). 그 뒤로는 다시 같은 박자예요.`, en: `The longest pause on this board (${(RS.moments.longestMs / 1000).toFixed(1)} s). The beat picks up again right after.` },
+  { at: RS.moments.q50, tag: { ko: '절반', en: 'Halfway' }, ko: '고리의 절반이 그어졌어요.', en: 'Half the loop is drawn.' },
+  { at: RS.moments.end, tag: { ko: '끝', en: 'End' }, ko: `끝: ${secs(RS.ms, 'ko')}, ${RS.steps.length}수 가운데 ✕ ${RS.xs}개.`, en: `Done: ${secs(RS.ms, 'en')}, ${RS.steps.length} moves of which ${RS.xs} are ✕.` },
+];
+const FOG_MOMENTS: Moment[] = [
+  { at: 0, tag: { ko: '시작', en: 'Start' }, ko: '시작: 10×10 판에서 보이는 숫자는 몇 칸뿐이에요. 그 옆의 변을 정해 안개를 걷어요.', en: 'Start: only a few numbers show on the 10×10 board. Settling edges beside them lifts the fog.' },
+  { at: RF.moments.firstBlind, tag: { ko: '안개 속 첫 수', en: 'Into the fog' }, ko: `처음으로 양쪽 칸이 모두 안개인 변을 정해요. ${RF.moves.length}수 가운데 이런 수는 ${RF.blind}번뿐이에요.`, en: `The first edge with fog on both sides. Only ${RF.blind} of ${RF.moves.length} moves are like this.` },
+  { at: RF.moments.half, tag: { ko: '절반', en: 'Half clear' }, ko: '판의 절반이 걷혔어요.', en: 'Half the board is clear.' },
+  { at: RF.moments.end, tag: { ko: '끝', en: 'End' }, ko: `끝: ${secs(RF.ms, 'ko')}, 실수 0번, 새벽바람 0번.`, en: `Done: ${secs(RF.ms, 'en')}, no mistakes, no dawn wind.` },
+];
+
+const slitherReplay = (loc: Loc) => <LazyReplay title={loc === 'ko' ? '복기 불러오는 중' : 'Loading the replay'} locale={loc} spec={{ kind: 'slither', data: RS }} moments={SLITHER_MOMENTS} legend={REPLAY_NOTE[loc]} />;
+const fogReplay = (loc: Loc) => <LazyReplay title={loc === 'ko' ? '복기 불러오는 중' : 'Loading the replay'} locale={loc} spec={{ kind: 'fog', data: RF }} moments={FOG_MOMENTS} legend={REPLAY_NOTE[loc]} />;
+
+const fogBars = (loc: Loc) => (
   <PairedBars
     title={loc === 'ko' ? '안개 슬리더: 구앗님과 표본 (8×8 맵 클리어)' : 'Fog Slither: 구앗 and the sample (8×8 map clears)'}
-    bins={loc === 'ko' ? ['실수 없이 끝낸 판', '숫자가 보이는 칸 옆의 수', '안개 속 변(숫자 없이)', '수 가운데 ✕'] : ['Clears with no mistake', 'Moves beside a visible number', 'Moves on fogged edges', 'Moves that are ✕']}
-    a={[F.flawlessPct, F.byNumberPct, F.blindPct, F.xSharePct]}
-    b={[FB.flawlessPct, FB.byNumberPct, FB.blindPct, FB.xSharePct]}
+    bins={loc === 'ko' ? ['실수 없이 끝낸 판', '숫자가 보이는 칸 옆의 수', '양쪽이 안개인 변', '새벽바람을 쓴 판'] : ['Clears with no mistake', 'Moves beside a visible number', 'Edges with fog on both sides', 'Clears using dawn wind']}
+    a={[F.flawlessPct, F.byNumberPct, F.blindPct, F.hintUsePct]}
+    b={[FB.flawlessPct, FB.byNumberPct, FB.blindPct, FB.hintUsePct]}
     labels={loc === 'ko' ? ['구앗님', '표본'] : ['구앗', 'Sample']}
   />
 );
+
+function copy(loc: Loc): DevlogArticle['ko'] {
+  const ko = loc === 'ko';
+  const t0 = mmss(W[0][1], loc), t1 = mmss(W[W.length - 1][1], loc);
+  return {
+    meta: {
+      title: ko ? '구앗님의 슬리더링크·안개 슬리더 공략법 — ✕로 길을 막고, 틀리면 바로 고치고, 안개는 숫자 옆으로 | 고수들의 비법' : "구앗's Slitherlink & Fog Slither playbook: wall off with ✕, fix at once, walk the fog by its numbers | Masters' secrets",
+      description: ko
+        ? `슬리더링크 ${RANK.slither}위, 안개 슬리더 ${RANK.fog}위 구앗님의 기록과 복기. 슬리더링크 4주 만에 ${t0} → ${t1}, 안개 슬리더 실수 없는 판 ${r0(F.flawlessPct)}%. ✕로 길 막기, 한 수 만에 고치기, 숫자 옆으로 안개 걷기를 복기로 보여 드려요.`
+        : `#${RANK.slither} in Slitherlink and #${RANK.fog} in Fog Slither, with replays: ${t0} → ${t1} in four weeks, ${r0(F.flawlessPct)}% flawless fog clears. Wall off with ✕, fix in one move, lift the fog beside the numbers.`,
+      keywords: ko ? ['슬리더링크 공략', '안개 슬리더 공략', '안개 슬리더 잘하는 법', '슬리더링크 복기', '구앗', '새벽바람', '고수들의 비법'] : ['Slitherlink strategy', 'Fog Slither guide', 'Slitherlink replay', 'PUZZLTHINK'],
+    },
+    title: ko ? '구앗님의 슬리더링크·안개 슬리더 공략법' : "구앗's Slitherlink & Fog Slither playbook",
+    lead: ko ? '✕로 먼저 막고, 틀리면 바로 고치고, 안개 속은 숫자를 따라.' : 'Cross first, fix at once, and through the fog, follow the numbers.',
+    intro: ko ? [
+      `구앗님은 **슬리더링크 ${RANK.slither}위, 안개 슬리더 ${RANK.fog}위**예요. 이번에 고른 여덟 명 가운데 두 슬리더 순위표에 모두 이름이 있는 사람은 구앗님뿐이에요.`,
+      `슬리더링크는 4주 동안 주별 중앙값이 ${t0}에서 **${t1}**로 ${drop(W[0][1], W[W.length - 1][1])}% 줄었어요. 안개 슬리더는 8×8 맵 클리어의 **${r0(F.flawlessPct)}%**를 실수 없이 끝냈어요(다른 플레이어 ${r0(FB.flawlessPct)}%). 이 글에는 지난 지역대전 시즌 판과 안개 슬리더 연습 판, 두 판의 실제 복기가 들어 있어요.`,
+    ] : [
+      `구앗 is **#${RANK.slither} in Slitherlink and #${RANK.fog} in Fog Slither**, the only one of these eight players on both Slither rankings.`,
+      `Their Slitherlink weekly median fell from ${t0} to **${t1}** in four weeks, ${drop(W[0][1], W[W.length - 1][1])}% less. In Fog Slither, **${r0(F.flawlessPct)}%** of their 8×8 map clears had no mistake (others ${r0(FB.flawlessPct)}%). This post includes two real replays: a board from a finished region-war season and a Fog Slither practice board.`,
+    ],
+    summary: ko ? `슬리더링크 ${RANK.slither}위·안개 슬리더 ${RANK.fog}위. 4주 만에 ${t0} → ${t1}, 실수 없는 안개 판 ${r0(F.flawlessPct)}%. 복기 2판.` : `#${RANK.slither} Slitherlink, #${RANK.fog} Fog Slither: ${t0} → ${t1}, ${r0(F.flawlessPct)}% flawless fog clears. Two replays.`,
+    sections: [
+      {
+        id: 'numbers',
+        title: ko ? '숫자로 먼저 보기' : 'The numbers first',
+        blocks: [
+          { type: 'figure', node: versus([
+            { label: ko ? '슬리더링크: 정답에 없는 선 (한 판)' : 'Slitherlink: lines not in the answer (per board)', me: String(r0(P.wrongLinesPerRun)), all: String(r0(SB.wrongLinesPerRun)) },
+            { label: ko ? '슬리더링크: 수 가운데 ✕' : 'Slitherlink: share of moves that are ✕', me: `${r0(P.xSharePct)}%`, all: `${r0(SB.xSharePct)}%` },
+            { label: ko ? '안개 슬리더: 8×8 클리어 (중앙값)' : 'Fog Slither: 8×8 clear (median)', me: mmss(F.med8 ?? 0, loc), all: mmss(FB.med8 ?? 0, loc) },
+            { label: ko ? '안개 슬리더: 실수 없이 끝낸 판' : 'Fog Slither: clears with no mistake', me: `${r0(F.flawlessPct)}%`, all: `${r0(FB.flawlessPct)}%` },
+          ], ko ? ['구앗님', '다른 플레이어'] : ['구앗', 'others']) },
+        ],
+      },
+      keySection(loc, 1, ko ? {
+        id: 'key-cross', title: '✕로 먼저 길을 막아요', lead: '선을 긋기 전에, 선이 갈 수 없는 곳부터 지워요.',
+        explain: [
+          '슬리더링크의 선은 결국 하나의 고리예요. 갈 수 없는 변을 ✕로 먼저 지워 두면 남은 변이 적어져서, 선은 그 사이로 저절로 이어져요. 구앗님의 판은 앞부분이 거의 ✕예요.',
+          '다른 플레이어보다 ✕를 많이 쓰지만, 그만큼 정답에 없는 선을 긋는 일이 적어요. ✕ 하나는 틀려도 고리를 망가뜨리지 않지만, 틀린 선은 고리를 꼬이게 하니까요(짐작이에요).',
+        ],
+        evidence: `수의 **${r0(P.xSharePct)}%**가 ✕예요(다른 플레이어 ${r0(SB.xSharePct)}%). 판을 다섯 토막으로 나누면 ✕의 비율이 ${P.xBySlice.map((x) => `${r0(x)}%`).join(' → ')}로, 판 중반까지도 절반 가까이가 ✕예요. 정답에 없는 선은 한 판 평균 ${r0(P.wrongLinesPerRun)}개로 다른 플레이어(${r0(SB.wrongLinesPerRun)}개)의 3분의 1이에요.`,
+        figure: boards([[FIG.zero('0 둘레'), '0: 네 변 모두 ✕'], [FIG.dot2('두 선이 만난 점'), '두 선이 만난 점: 나머지 ✕'], [FIG.full('다 찬 숫자'), '선을 다 가진 숫자: 나머지 ✕']]),
+        caption: '✕가 생기는 세 가지 자리',
+        drill: ['다음 판은 선을 긋기 전에 ✕부터 20개를 쳐 보세요. 0 둘레, 다 찬 숫자 둘레, 두 선이 만난 점.', '✕를 칠 때마다 "이제 갈 길이 하나뿐인 선 끝이 생겼나?"를 봐요.', '생겼으면 그 선을 이어요.'],
+        mistake: '보이는 선을 먼저 길게 잇는 것. ✕로 막혀 있지 않은 곳에서 선은 쉽게 엉뚱한 쪽으로 가요.',
+      } : {
+        id: 'key-cross', title: 'Wall off the paths with ✕ first', lead: 'Before drawing lines, rule out where lines can\'t go.',
+        explain: [
+          'A Slitherlink answer is one loop. Cross out the impossible edges first and few are left, so the lines run on their own between them. The front of 구앗\'s boards is almost all ✕.',
+          'They use more ✕ than others, and draw far fewer lines that are not in the answer. A wrong ✕ doesn\'t wreck the loop; a wrong line tangles it (an inference).',
+        ],
+        evidence: `**${r0(P.xSharePct)}%** of their moves are ✕ (others ${r0(SB.xSharePct)}%). Cut a board into five parts and the ✕ share runs ${P.xBySlice.map((x) => `${r0(x)}%`).join(' → ')}: close to half even mid-board. Lines not in the answer: ${r0(P.wrongLinesPerRun)} per board, a third of the others' ${r0(SB.wrongLinesPerRun)}.`,
+        figure: boards([[FIG.zero('Around a 0'), '0: all four sides ✕'], [FIG.dot2('Two lines meet'), 'Two lines meet: the rest ✕'], [FIG.full('A full number'), 'A number with all its lines: the rest ✕']]),
+        caption: 'Three places crosses come from',
+        drill: ['Next board, put down 20 crosses before any line: around 0s, around full numbers, where two lines meet.', 'After each cross, ask whether a line end now has only one way to go.', 'If so, extend that line.'],
+        mistake: 'Drawing long visible lines first. Where nothing is crossed, lines easily wander the wrong way.',
+      }),
+      {
+        id: 'replay-slither',
+        title: ko ? '복기 1 — 슬리더링크 한 판' : 'Replay 1: a Slitherlink board',
+        lead: ko ? `지난 지역대전 시즌(12월 7일 시즌)의 11×11 점 판이에요. ${secs(RS.ms, 'ko')}에 끝냈어요.` : `An 11×11-dot board from a finished region-war season (the 7 December season), done in ${secs(RS.ms, 'en')}.`,
+        blocks: [
+          { type: 'figure', node: slitherReplay(loc), wide: true },
+          { type: 'p', text: ko ? '선 색은 그은 순서예요. 연한 파랑이 먼저, 진한 파랑이 나중이고, 주황은 방금 둔 수예요. 장면 1(✕부터)과 2(첫 선)를 차례로 눌러 보면 KEY 1이 바로 보여요.' : 'Line colour shows order: light blue first, dark blue last, orange the latest move. Press moments 1 (✕ first) and 2 (first line) to see KEY 1 in action.' },
+        ],
+      },
+      keySection(loc, 2, ko ? {
+        id: 'key-fix', title: '틀리면 바로, 한 수 안에 고쳐요', lead: '이상하다 싶으면 다음 수를 두기 전에 지워요.',
+        explain: [
+          '아무리 잘해도 가끔은 틀린 선을 그어요. 문제는 그 선 위에 다른 선을 쌓는 거예요. 몇 수 뒤에 알아차리면 쌓은 것까지 다 지워야 해요.',
+          '구앗님은 틀린 선을 대부분 바로 다음 수에 지워요. 판을 보는 눈이 손보다 반 박자 늦게 따라오며 확인하는 셈이에요(짐작이에요).',
+        ],
+        evidence: `정답에 없는 선이 판에 남아 있던 시간은 중앙값 **${P.wrongLifeS}초, ${P.wrongLifeMoves}수**예요. 지운 횟수는 한 판 평균 ${r0(P.erasesPerRun)}번으로 다른 플레이어(${r0(SB.erasesPerRun)}번)의 4분의 1쯤이에요. 고칠 게 적고, 고칠 때는 빨라요.`,
+        drill: ['선을 하나 그을 때마다 그 선 양 끝의 숫자를 한 번 봐요. 숫자보다 선이 많아졌나요?', '많아졌다면 다음 수를 두지 말고 바로 지워요.', '지운 뒤에는 그 자리에 ✕를 쳐 두면 같은 실수를 안 해요.'],
+        mistake: '틀린 걸 알면서 "나중에 고치지" 하고 넘어가는 것. 그 선 위로 쌓은 선이 모두 의심스러워져요.',
+      } : {
+        id: 'key-fix', title: 'Wrong? Fix it within one move', lead: 'If something looks off, erase it before the next move.',
+        explain: [
+          'Even the best draw a wrong line now and then. The trouble is building on it: notice a few moves later and you erase all that too.',
+          '구앗 removes most wrong lines on the very next move, as if their eye checks half a beat behind their hand (an inference).',
+        ],
+        evidence: `A line not in the answer stayed on the board for a median **${P.wrongLifeS} s, ${P.wrongLifeMoves} move**. They erase ${r0(P.erasesPerRun)} times per board, about a quarter of others (${r0(SB.erasesPerRun)}). Little to fix, and fixed fast.`,
+        drill: ['After each line, glance at the numbers at both ends. More lines than the number allows?', 'If so, erase it before anything else.', 'Then cross that edge so the mistake can\'t come back.'],
+        mistake: 'Knowing it\'s wrong and leaving it for later. Every line built on it becomes suspect.',
+      }),
+      keySection(loc, 3, ko ? {
+        id: 'key-fog', title: '안개 속은 숫자 옆으로만', lead: '보이는 숫자 옆의 변을 정해서, 안개를 한 칸씩 걷어요.',
+        explain: [
+          '안개 슬리더에서 변을 하나 정하면 그 양쪽 칸의 안개가 걷혀요. 그래서 "어느 변을 정하느냐"가 곧 "어디를 볼 수 있게 되느냐"예요. 구앗님은 숫자가 보이는 칸 옆의 변을 거의 벗어나지 않아요.',
+          '양쪽이 모두 안개인 변을 찍으면 맞아도 운이고, 틀리면 30초와 등불을 잃어요. 기록으로 보면 확실한 수가 없을 때는 찍는 대신 새벽바람(20초)을 써서 안개를 걷는 쪽을 고르는 것 같아요(짐작이에요).',
+        ],
+        evidence: `수의 **${r0(F.byNumberPct)}%**가 숫자가 보이는 칸 옆이었고, 양쪽이 안개인 변은 ${F.blindPct}%로 다른 플레이어(${FB.blindPct}%)의 절반이에요. 그마저 ${r0(F.blindForcedPct)}%는 이미 놓인 선이 정해 준 수였어요. 새벽바람을 쓴 판은 ${r0(F.hintUsePct)}%(다른 플레이어 ${r0(FB.hintUsePct)}%)로 더 자주 써요. 한 판 실수는 평균 ${F.mistakesPerClear}번(${FB.mistakesPerClear}번)이에요.`,
+        figure: fogBars(loc),
+        drill: ['판을 열면 보이는 숫자 가운데 0과 3부터 둘레 변을 정해요.', '변을 정할 때마다 새로 보인 숫자를 확인하고, 그 옆으로 이어 가요.', '보이는 것만으로 확실한 변이 없으면 찍지 말고 새벽바람을 써요.'],
+        mistake: '안개 속 변을 "아마 이쪽"으로 찍는 것. 새벽바람 20초보다 실수 30초와 등불 하나가 비싸요.',
+      } : {
+        id: 'key-fog', title: 'In the fog, only beside the numbers', lead: 'Settle edges beside visible numbers and lift the fog a cell at a time.',
+        explain: [
+          'In Fog Slither, settling an edge lifts the fog from the cells on both sides, so which edge you settle decides what you get to see. 구앗 rarely leaves the edges beside visible numbers.',
+          'Guessing an edge with fog on both sides is luck if right and costs 30 s and a lantern if wrong. The records suggest that with nothing certain in sight they spend dawn wind (20 s) to lift the fog rather than guess (an inference).',
+        ],
+        evidence: `**${r0(F.byNumberPct)}%** of their moves were beside a visible number; edges with fog on both sides were ${F.blindPct}%, half the others' ${FB.blindPct}%, and ${r0(F.blindForcedPct)}% of even those were forced by lines already on the board. They use dawn wind on ${r0(F.hintUsePct)}% of clears (others ${r0(FB.hintUsePct)}%). Mistakes: ${F.mistakesPerClear} per clear (others ${FB.mistakesPerClear}).`,
+        figure: fogBars(loc),
+        drill: ['When a board opens, settle the edges around visible 0s and 3s first.', 'After each edge, check the numbers it revealed and continue beside them.', 'If nothing visible makes an edge certain, don\'t guess: use dawn wind.'],
+        mistake: 'Guessing a fogged edge with "probably this way". 30 s and a lantern cost more than 20 s of dawn wind.',
+      }),
+      {
+        id: 'replay-fog',
+        title: ko ? '복기 2 — 안개 슬리더 연습 판' : 'Replay 2: a Fog Slither practice board',
+        lead: ko ? `10×10 연습 판이에요. 실수 없이, 새벽바람 없이 ${secs(RF.ms, 'ko')}에 끝냈어요. 안개가 걷히는 모습을 그대로 다시 보여 줘요.` : `A 10×10 practice board, done in ${secs(RF.ms, 'en')} with no mistakes and no dawn wind. The fog lifts just as it did.`,
+        blocks: [
+          { type: 'figure', node: fogReplay(loc), wide: true },
+          { type: 'p', text: ko ? `어두운 칸이 안개예요. ${RF.moves.length}수 가운데 ✕가 ${RF.xs}개, 양쪽이 모두 안개인 변을 정한 수는 ${RF.blind}번뿐이에요. 장면 2를 눌러 그 첫 수를 보세요.` : `Dark cells are fog. Of ${RF.moves.length} moves, ${RF.xs} are ✕ and only ${RF.blind} settle an edge with fog on both sides. Press moment 2 for the first of them.` },
+        ],
+      },
+      phaseSection('phases', ko ? '시작·퍼뜨리기·마무리' : 'Start, spread, finish', ko ? '두 게임 모두 같은 순서로 흘러가요.' : 'Both games flow in the same order.', ko ? [
+        { name: '시작 — ✕와 보이는 숫자', text: [`슬리더링크는 ✕로 시작해요(복기 1에서는 처음 ${RS.moments.firstLine}수가 모두 ✕). 안개 슬리더는 보이는 숫자 옆부터.`] },
+        { name: '퍼뜨리기 — 막힌 사이로 선 잇기', text: ['✕가 막아 둔 사이로 선을 이어요. 틀린 선은 다음 수에 지워요(KEY 2). 안개 슬리더에서는 새로 보인 숫자 옆으로 넓혀 가요(KEY 3).'] },
+        { name: '마무리 — 고리 닫기', text: [`남은 변이 적어서 고리가 빨리 닫혀요. 슬리더링크에서 ✕의 비율은 마지막 토막에서 가장 낮아요(${r0(P.xBySlice[4])}%).`] },
+      ] : [
+        { name: 'Start: crosses and visible numbers', text: [`Slitherlink opens with ✕ (in replay 1, the first ${RS.moments.firstLine} moves are all ✕). Fog Slither opens beside the visible numbers.`] },
+        { name: 'Spread: lines between the walls', text: ['Lines run between the crosses; a wrong one goes on the next move (KEY 2). In the fog, they widen beside newly revealed numbers (KEY 3).'] },
+        { name: 'Finish: close the loop', text: [`Few edges remain, so the loop closes quickly. The ✕ share is lowest in the last fifth (${r0(P.xBySlice[4])}%).`] },
+      ]),
+      {
+        id: 'growth',
+        title: ko ? '4주 동안의 변화 (슬리더링크)' : 'Four weeks of growth (Slitherlink)',
+        blocks: [
+          { type: 'figure', node: weekly(loc, ko ? '구앗님의 주별 풀이 시간 (11×11 점, 중앙값, 분)' : "구앗's solve time by week (11×11 dots, median, minutes)", W.map((w) => w[1]), { decimals: 1, x: ko ? '5판 이상 푼 주만, 처음부터 차례로' : 'weeks with 5+ clears, in order' }) },
+          { type: 'p', text: ko ? `처음 20판의 평균은 ${mmss(P.first20, 'ko')}, 마지막 20판은 ${mmss(P.last20, 'ko')}예요. 안개 슬리더는 12월 15일에 열려서 기록이 일주일 치라, 성장 그래프는 아직 그리지 않았어요.` : `The first 20 clears averaged ${mmss(P.first20, 'en')}, the last 20 ${mmss(P.last20, 'en')}. Fog Slither opened on 15 December, so with a week of records there is no growth chart for it yet.` },
+        ],
+      },
+      closing(loc, {
+        slug: 'ranker-guat',
+        key: ko ? '선을 긋기 전에 ✕로 길을 막아요.' : 'Cross off the paths before you draw.',
+        why: ko ? `구앗님 수의 ${r0(P.xSharePct)}%가 ✕예요. 길을 먼저 막아 두니 틀린 선이 다른 플레이어의 3분의 1이고, 안개 속에서도 확실한 수만 둬서 실수 없는 판이 ${r0(F.flawlessPct)}%예요.` : `${r0(P.xSharePct)}% of 구앗's moves are ✕. Walling off first leaves a third of the usual wrong lines, and only sure moves in the fog give ${r0(F.flawlessPct)}% flawless clears.`,
+        games: [
+          { href: '/slitherlink', label: ko ? '슬리더링크 하러 가기' : 'Play Slitherlink' },
+          { href: '/fog-slither', label: ko ? '안개 슬리더 하러 가기' : 'Play Fog Slither' },
+          { href: '/slitherlink/guide', label: ko ? '슬리더링크 공략' : 'Slitherlink guide' },
+          { href: '/fog-slither/guide', label: ko ? '안개 슬리더 공략' : 'Fog Slither guide' },
+        ],
+        related: ['ranker-simsimhan-panda95', 'ranker-geobuktokki'],
+      }),
+    ],
+    sources: [
+      ...sources(loc, 'both'),
+      ko ? '복기 1은 끝난 지역대전 시즌(12월 7일 시즌)의 판, 복기 2는 안개 슬리더 연습 판이에요. 지금 쓰이는 맵 판은 싣지 않았어요.' : 'Replay 1 is a board from a finished region-war season (the 7 December season); replay 2 is a Fog Slither practice board. No map currently in play is shown.',
+    ],
+  };
+}
 
 const article: DevlogArticle = {
   slug: 'ranker-guat',
@@ -24,164 +202,7 @@ const article: DevlogArticle = {
   games: ['slitherlink', 'fogSlither'],
   published: '2026-12-20',
   updated: '2026-12-20',
-  ko: {
-    meta: {
-      title: '구앗님의 슬리더링크·안개 슬리더 플레이 분석 — 틀리지 않는 수만 둬요 | 랭커 플레이 분석',
-      description: `슬리더링크와 안개 슬리더 두 순위표에 모두 오른 랭커 구앗님의 기록 분석. 슬리더링크 4주 만에 ${drop(w[0][1], w[w.length - 1][1])}% 빨라진 성장, 한 수 만에 고치는 실수, 안개 슬리더에서 실수 없이 끝낸 판 ${r0(F.flawlessPct)}%와 새벽바람을 쓰는 법까지 정리했어요.`,
-      keywords: ['슬리더링크 공략', '안개 슬리더 공략', '안개 슬리더 잘하는 법', '슬리더링크 랭커', '구앗', '새벽바람', 'PUZZLTHINK 랭킹'],
-    },
-    title: '구앗님의 슬리더링크·안개 슬리더 플레이 분석',
-    lead: '두 게임 모두, 틀리지 않는 수만 골라서 둬요. 안개 속에서도요.',
-    intro: [
-      `구앗님은 ${TAKEN} 기준 슬리더링크 순위 6위(맵 151개), 안개 슬리더 순위 4위(맵 57개)예요. 이번에 분석한 랭커 가운데 **두 순위표 상위권에 모두 이름이 있는** 사람은 구앗님뿐이에요.`,
-      `슬리더링크 클리어 ${P.clears}판과 안개 슬리더 클리어 ${F.clears}판을 따라가 보면, 두 게임에서 같은 습관이 보여요. 확실한 수만 두고, 틀렸으면 바로 고친다는 거예요.`,
-    ],
-    summary: `슬리더링크 4주 만에 ${mmss(w[0][1], 'ko')} → ${mmss(w[w.length - 1][1], 'ko')}. 안개 슬리더 8×8 중앙값 ${mmss(F.med8 ?? 0, 'ko')}, 실수 없이 끝낸 판 ${r0(F.flawlessPct)}%.`,
-    sections: [
-      {
-        id: 'glance',
-        title: '슬리더링크 기록 한눈에',
-        blocks: [
-          vsTable(P, 'ko'),
-          { type: 'p', text: `11×11 점 판 중앙값은 **${mmss(P.med11, 'ko')}**, 가장 빠른 판은 ${mmss(P.best11, 'ko')}이에요. 그런데 구앗님의 진짜 이야기는 평균보다 **변화**에 있어요.` },
-          HOW_READ.ko,
-        ],
-      },
-      {
-        id: 'growth',
-        title: '4주 동안 가장 크게 빨라졌어요',
-        blocks: [
-          { type: 'figure', node: weekChart(P, 'ko') },
-          { type: 'p', text: `주별 중앙값이 ${w.map((x) => mmss(x[1], 'ko')).join(' → ')}로 줄었어요. 4주째의 ${mmss(w[w.length - 1][1], 'ko')}은 이번에 본 랭커들의 모든 주 가운데 가장 빠른 주별 중앙값이에요. 처음 20판(${mmss(P.first20, 'ko')})과 마지막 20판(${mmss(P.last20, 'ko')})의 차이는 ${drop(P.first20, P.last20)}%예요.` },
-          { type: 'p', text: '거의 모든 클리어가 「맵 뺏기」였어요. 남의 기록을 넘어야 하는 판을 많을 때는 한 주에 70판 넘게 풀면서, 주마다 1분 안팎씩 줄였어요.' },
-        ],
-      },
-      {
-        id: 'slither-style',
-        title: '슬리더링크: 0과 ✕로 열고, 실수는 한 수 만에',
-        blocks: [
-          { type: 'figure', wide: true, node: phaseChart(P, 'ko', `첫 토막의 ${r0(P.slices[0][0])}%가 공짜 패턴이에요 (표본 ${r0(SB.slices[0][0])}%).`) },
-          { type: 'p', text: `처음 열 수의 ${r0(P.openTouch0)}%가 0에 닿은 변이고 ${r0(P.openX)}%가 ✕예요. ✕는 판 내내 넉넉히 써서 전체 수의 ${P.xSharePct}%가 ✕고, 두 선이 만난 점의 ✕(${P.rules.dot2}%)와 다 찬 숫자 둘레의 ✕(${P.rules.full}%)가 표본보다 많아요.` },
-          { type: 'figure', node: boards([[FIG.dot2('두 선이 만난 점'), '두 선이 만난 점의 나머지 변은 ✕'], [FIG.full('다 찬 숫자'), '다 찬 숫자의 나머지 변은 ✕'], [FIG.cont('선 끝'), '그러면 선 끝이 갈 곳이 보여요']]), caption: '✕로 막아 두면 다음 선이 바로 보여요.' },
-          { type: 'p', text: `정답에 없는 선은 한 판에 평균 ${P.wrongLinesPerRun}개로 표본(${SB.wrongLinesPerRun}개)의 3분의 1이에요. 눈에 띄는 건 고치는 속도예요. 틀린 선을 지울 때까지 중앙값 **${P.wrongLifeS}초**, 그 사이에 둔 수는 **${P.wrongLifeMoves}개**예요. 기록으로 보면 잘못 누른 변을 다음 수로 바로 고치는 경우가 대부분이에요. 틀린 선이 판에 남아 다른 추론을 흐리게 하는 일이 거의 없어요.` },
-        ],
-      },
-      {
-        id: 'fog',
-        title: '안개 슬리더: 보이는 숫자 옆에서만',
-        lead: '안개 슬리더는 12월 15일에 열려서 기록이 일주일 치예요.',
-        blocks: [
-          { type: 'p', text: `안개 슬리더 8×8 맵 클리어 ${F.n8}판의 중앙값은 **${mmss(F.med8 ?? 0, 'ko')}**, 가장 빠른 판은 ${mmss(F.best8 ?? 0, 'ko')}이에요. 표본의 8×8 중앙값(${mmss(FB.med8 ?? 0, 'ko')})보다 1분 넘게 빨라요.` },
-          { type: 'figure', wide: true, node: fogBars('ko') },
-          { type: 'p', text: `클리어의 **${r0(F.flawlessPct)}%**를 실수 없이(등불 하나 안 꺼뜨리고) 끝냈어요. 표본은 ${r0(FB.flawlessPct)}%예요. 한 판의 실수도 평균 ${F.mistakesPerClear}번으로 표본(${FB.mistakesPerClear}번)의 절반이 안 돼요.` },
-          { type: 'p', text: `비결은 어디에 두느냐에 있어요. 닿은 칸이 모두 아직 안개인 변, 그러니까 숫자를 하나도 못 보고 확정한 변이 전체 수의 ${F.blindPct}%뿐이에요(표본 ${FB.blindPct}%). 그나마 그런 수의 ${r0(F.blindForcedPct)}%는 이미 놓인 선이 정해 준 수(대부분 선 끝 잇기)였어요. 수의 ${r0(F.byNumberPct)}%가 숫자가 보이는 칸 옆에서 나왔어요. 안개 속을 더듬지 않고, 보이는 숫자를 따라 걸어가는 거예요.` },
-          { type: 'p', text: `그래서 멈출 일도 거의 없어요. 5초 넘게 멈춘 일은 한 판에 평균 ${F.pausesPerRun}번(표본 ${FB.pausesPerRun}번), 수와 수 사이는 중앙값 ${F.gapMedS}초(표본 ${FB.gapMedS}초)예요. 확정한 변의 ${r0(F.xSharePct)}%가 ✕로 표본(${r0(FB.xSharePct)}%)보다 많은데, 안개 슬리더에서는 ✕도 선과 똑같이 안개를 걷어 주니 ✕로 길을 넓혀 가는 셈이에요.` },
-        ],
-      },
-      {
-        id: 'wind',
-        title: '막히면 찍지 말고 새벽바람',
-        blocks: [
-          { type: 'p', text: `구앗님은 클리어의 ${r0(F.hintUsePct)}%에서 새벽바람(안개를 3×3 칸 걷어 주는 힌트)을 썼어요. 표본은 ${r0(FB.hintUsePct)}%예요. 새벽바람을 쓴 판에서는 대개 판의 중간쯤에 썼어요.` },
-          { type: 'p', text: '안개 슬리더의 기록은 걸린 시간에 **실수 1번당 30초**, **새벽바람 20초**를 더해요. 실수는 등불도 하나 꺼뜨리고요. 보이는 것만으로 확실한 수가 없을 때 찍으면 맞아도 운이고, 틀리면 30초와 등불을 잃어요. 기록으로 보면 구앗님은 그럴 때 찍는 대신 20초를 내고 안개를 걷는 쪽을 고르는 것으로 보여요. 그러고도 중앙값이 표본보다 1분 넘게 빨라요.' },
-        ],
-      },
-      {
-        id: 'lessons',
-        title: '따라 해 볼 것',
-        blocks: [
-          { type: 'list', ordered: true, items: [
-            '**틀린 선은 바로 지우세요.** 틀린 선이 판에 남아 있으면 그 위에 쌓은 추론도 틀려요. 이상하다 싶으면 그 자리에서 고치세요.',
-            '**안개 슬리더에서는 보이는 숫자 옆에서만.** 숫자가 보이는 칸 옆의 변, 또는 이미 놓인 선이 정해 주는 변(선 끝 잇기)만 확정하세요.',
-            '**✕도 안개를 걷어요.** 선을 그을 곳이 안 보이면, 확실한 ✕로 이웃 칸을 열어 보세요.',
-            '**막히면 새벽바람.** 찍어서 틀리면 30초와 등불, 새벽바람은 20초예요. 확실한 수가 없을 때는 새벽바람이 더 싸요.',
-          ] },
-          { type: 'callout', tone: 'tip', title: '연습법', text: '안개 슬리더 연습 판에서 "숫자가 보이는 칸 옆이 아니면 두지 않기"를 지켜 보세요. 처음엔 느려도, 실수 없이 끝내는 판이 늘면 기록은 저절로 줄어요.' },
-          CONTACT.ko,
-        ],
-      },
-    ],
-    sources: sources('ko', 'both'),
-  },
-  en: {
-    meta: {
-      title: "Guat's Slitherlink and Fog Slither, analysed — only moves that cannot be wrong | Ranker play analysis",
-      description: `Records of 구앗 (Guat), the one ranker here on both the Slitherlink and Fog Slither rankings: ${drop(w[0][1], w[w.length - 1][1])}% faster at Slitherlink in four weeks, mistakes fixed the very next move, ${r0(F.flawlessPct)}% of Fog Slither clears without a mistake, and how they use the dawn wind.`,
-      keywords: ['slitherlink strategy', 'fog slither strategy', 'fog slither tips', 'slitherlink ranker', 'dawn wind hint', 'PUZZLTHINK ranking'],
-    },
-    title: "구앗's Slitherlink and Fog Slither, analysed",
-    lead: 'In both games, only the moves that cannot be wrong. Even in the fog.',
-    intro: [
-      `구앗 (Guat) is 6th on the Slitherlink rankings (151 maps) and 4th on Fog Slither (57 maps) as of ${TAKEN}. Of the rankers in this series, **only 구앗 is near the top of both**.`,
-      `Their ${P.clears} Slitherlink clears and ${F.clears} Fog Slither clears show the same habit in both games: play only sure moves, and fix a mistake at once.`,
-    ],
-    summary: `Slitherlink: ${mmss(w[0][1], 'en')} → ${mmss(w[w.length - 1][1], 'en')} in four weeks. Fog Slither 8×8 median ${mmss(F.med8 ?? 0, 'en')}, ${r0(F.flawlessPct)}% of clears without a mistake.`,
-    sections: [
-      {
-        id: 'glance',
-        title: 'Slitherlink at a glance',
-        blocks: [
-          vsTable(P, 'en'),
-          { type: 'p', text: `Their median on 11×11-dot boards is **${mmss(P.med11, 'en')}** and their best ${mmss(P.best11, 'en')}. But 구앗's real story is less the average than the **change**.` },
-          HOW_READ.en,
-        ],
-      },
-      {
-        id: 'growth',
-        title: 'The biggest four-week gain',
-        blocks: [
-          { type: 'figure', node: weekChart(P, 'en') },
-          { type: 'p', text: `Weekly medians fell ${w.map((x) => mmss(x[1], 'en')).join(' → ')}. The fourth week's ${mmss(w[w.length - 1][1], 'en')} is the fastest weekly median of any ranker here in any week. First 20 clears against last 20: ${mmss(P.first20, 'en')} → ${mmss(P.last20, 'en')}, ${drop(P.first20, P.last20)}%.` },
-          { type: 'p', text: 'Almost every clear was a map challenge. Solving up to 70-odd boards a week, each one against someone else\'s time, they took about a minute off every week.' },
-        ],
-      },
-      {
-        id: 'slither-style',
-        title: 'Slitherlink: open with 0s and ✕, fix mistakes in one move',
-        blocks: [
-          { type: 'figure', wide: true, node: phaseChart(P, 'en', `${r0(P.slices[0][0])}% of the first fifth is free patterns (sample: ${r0(SB.slices[0][0])}%).`) },
-          { type: 'p', text: `${r0(P.openTouch0)}% of the first ten moves touch a 0 and ${r0(P.openX)}% are ✕. They use ✕ generously all the way — ${P.xSharePct}% of all moves — with more ✕ at dots where two lines meet (${P.rules.dot2}%) and around full numbers (${P.rules.full}%) than the sample.` },
-          { type: 'figure', node: boards([[FIG.dot2('Two lines at a dot'), "A dot's other edges are ✕"], [FIG.full('A satisfied number'), "A full number's other sides are ✕"], [FIG.cont('A line end'), 'Then the line end has one way out']]), caption: 'Block with ✕ and the next line shows itself.' },
-          { type: 'p', text: `They draw ${P.wrongLinesPerRun} lines not in the answer per board, a third of the sample (${SB.wrongLinesPerRun}). What stands out is how fast they are fixed: a median of **${P.wrongLifeS} s** and **${P.wrongLifeMoves}** move. From the record, most are a mistapped edge put right on the very next move, so a wrong line almost never stays on the board to cloud later reasoning.` },
-        ],
-      },
-      {
-        id: 'fog',
-        title: 'Fog Slither: only beside a number you can see',
-        lead: 'Fog Slither opened on 15 December, so this is a week of records.',
-        blocks: [
-          { type: 'p', text: `Their ${F.n8} clears of 8×8 maps have a median of **${mmss(F.med8 ?? 0, 'en')}** and a best of ${mmss(F.best8 ?? 0, 'en')} — over a minute faster than the sample's 8×8 median (${mmss(FB.med8 ?? 0, 'en')}).` },
-          { type: 'figure', wide: true, node: fogBars('en') },
-          { type: 'p', text: `**${r0(F.flawlessPct)}%** of their clears end without a single mistake (no lamp lost), against ${r0(FB.flawlessPct)}% in the sample. Their mistakes per clear, ${F.mistakesPerClear}, are under half the sample's ${FB.mistakesPerClear}.` },
-          { type: 'p', text: `The secret is where they play. Edges whose cells were all still in fog — settled without seeing a single number — are only ${F.blindPct}% of their moves (sample: ${FB.blindPct}%), and ${r0(F.blindForcedPct)}% of even those were already forced by lines on the board (mostly a line end with one way out). ${r0(F.byNumberPct)}% of their moves are beside a visible number. They do not feel around in the fog; they walk along the numbers they can see.` },
-          { type: 'p', text: `So they hardly ever stop: ${F.pausesPerRun} pauses over 5 s a board (sample: ${FB.pausesPerRun}), ${F.gapMedS} s between moves (sample: ${FB.gapMedS} s). ${r0(F.xSharePct)}% of their settled edges are ✕ (sample: ${r0(FB.xSharePct)}%) — and in Fog Slither an ✕ clears fog just like a line does, so ✕ widen the path.` },
-        ],
-      },
-      {
-        id: 'wind',
-        title: 'Stuck? Dawn wind, not a guess',
-        blocks: [
-          { type: 'p', text: `구앗 used the dawn wind (the hint that clears a 3×3 patch of fog) in ${r0(F.hintUsePct)}% of their clears, against ${r0(FB.hintUsePct)}% in the sample, usually around the middle of the board.` },
-          { type: 'p', text: 'A Fog Slither score is the time plus **30 s per mistake** and **20 s for the dawn wind** — and a mistake also costs a lamp. When nothing is certain from what you can see, a guess that lands is luck and a guess that misses costs 30 s and a lamp. From the record it looks like 구앗 pays the 20 s to clear the fog instead of guessing — and is still over a minute faster than the sample.' },
-        ],
-      },
-      {
-        id: 'lessons',
-        title: 'What to copy',
-        blocks: [
-          { type: 'list', ordered: true, items: [
-            '**Erase a wrong line at once.** Reasoning built on a wrong line is wrong too. If something looks off, fix it on the spot.',
-            '**In Fog Slither, play beside visible numbers.** Settle only edges next to a number you can see, or edges the lines already force (a line end with one way out).',
-            '**✕ clears fog too.** If you cannot see where a line goes, open a neighbouring cell with a sure ✕.',
-            '**Stuck? Use the dawn wind.** A wrong guess costs 30 s and a lamp; the wind costs 20 s. With no sure move, the wind is cheaper.',
-          ] },
-          { type: 'callout', tone: 'tip', title: 'A drill', text: 'On a Fog Slither practice board, never play an edge that is not beside a visible number. Slow at first — but as more boards end without a mistake, your times drop by themselves.' },
-          CONTACT.en,
-        ],
-      },
-    ],
-    sources: sources('en', 'both'),
-  },
+  ko: copy('ko'),
+  en: copy('en'),
 };
-
 export default article;

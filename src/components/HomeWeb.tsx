@@ -40,6 +40,7 @@ import StoneAvatar, { Stone } from './StoneAvatar';
 import { AppTesterStrip } from './AppTesterInvite';
 import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
+import MastersBanner from './MastersBanner';
 import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
@@ -201,6 +202,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             ) : <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-black/10">{signIn}</div>}
           </section>
         )}
+
+        {/* 「고수들의 비법」 (the ranker columns, one line) above the pick: under the event grid it would sit right on the top ad */}
+        <MastersBanner className="mt-3 lg:mt-5" />
 
         {/* today's pick + the event banners */}
         <section className="mt-3 grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 lg:mt-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-4">

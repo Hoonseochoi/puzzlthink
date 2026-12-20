@@ -1,12 +1,12 @@
-// 「랭커 플레이 분석」 links for a game's guide page: the dev-blog posts in category 'players' about this game (the hub
+// 「고수들의 비법」 links for a game's guide page: the dev-blog posts in category 'players' about this game (the hub
 // post first). Renders nothing when there are none. Server component.
 import { Link } from '@/i18n/routing';
 import { devlogArticles, devlogLocale, devlogPath } from '@/content/devlog';
 import type { GameId } from '@/lib/gameCatalog';
 
 const UI = {
-  ko: { title: '랭커 플레이 분석', lead: '순위표 위쪽 플레이어들의 실제 수 순서와 시간으로 본, 빨리 푸는 법이에요.' },
-  en: { title: 'How the rankers play', lead: 'How top-ranked players solve fast, from their real move order and timing.' },
+  ko: { title: '고수들의 비법', lead: '순위표 맨 위 플레이어들의 실제 기록으로 정리한 공략이에요.' },
+  en: { title: "Masters' secrets", lead: 'Playbooks from the real records of top-ranked players.' },
 };
 
 export default function RankerColumnsLinks({ game, locale }: { game: GameId; locale: string }) {
