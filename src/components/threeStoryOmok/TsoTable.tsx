@@ -10,6 +10,7 @@ import { BTN, BTN_ACCENT } from '../ui/gameUi';
 import type { TsoCopy } from './copy';
 import TsoBoard from './TsoBoard';
 import { StoneIcon } from './TsoStones';
+import { TSO_GOLD, TSO_SEAT } from './palette';
 import { playPlace, playRoundLose, playRoundWin, playStack, setTsoSound, tsoSoundOn } from './sound';
 
 export const tsoName = (room: TsoRoom, seat: TsoSeat, mySeat: number | null, t: TsoCopy) =>
@@ -23,11 +24,14 @@ export const lastAction = (log: LogStep[]) => {
 function SeatCard({ room, seat, mySeat, t, active, right }: { room: TsoRoom; seat: TsoSeat; mySeat: number | null; t: TsoCopy; active: boolean; right?: boolean }) {
   const m = room.match;
   const g = m.round;
+  const col = TSO_SEAT[seat].base;
   return (
-    <div className={`flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border px-2 py-1.5 transition ${right ? 'flex-row-reverse text-right' : ''} ${active ? 'border-(--accent)/70 bg-(--accent)/10 shadow-[0_0_18px_rgba(245,184,61,.2)]' : 'border-white/10 bg-black/30'}`} data-testid={`tso-seat-${seat}`}>
+    <div className={`relative flex min-w-0 flex-1 items-center gap-2 rounded-[12px] border px-2 py-1.5 transition ${right ? 'flex-row-reverse text-right' : ''} ${active ? 'bg-black/45' : 'border-white/10 bg-black/30'}`}
+      style={active ? { borderColor: col, boxShadow: `0 0 0 1px ${col}55, 0 0 22px ${col}55` } : undefined} data-testid={`tso-seat-${seat}`} data-active={active ? 1 : undefined}>
+      {active && <span className={`absolute -top-2 ${right ? 'left-2' : 'right-2'} rounded-full px-1.5 py-px text-[9px] font-black text-white shadow`} style={{ background: col }}>{t.turnChip}</span>}
       <StoneIcon seat={seat} size={30} glow={active} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[11px] font-bold text-white/75">{tsoName(room, seat, mySeat, t)}</p>
+        <p className="truncate text-[11px] font-bold text-white/80">{tsoName(room, seat, mySeat, t)}</p>
         <p className={`flex items-center gap-1.5 ${right ? 'justify-end' : ''}`}>
           <span className="flex gap-0.5" aria-label={`${m.wins[seat]} ${t.wins}`}>{[0, 1].map((i) => <i key={i} className={`h-2.5 w-2.5 rounded-full border ${i < m.wins[seat] ? 'border-(--accent) bg-(--accent)' : 'border-white/25'}`} />)}</span>
           <span className="font-mono text-[11px] text-white/55 tabular-nums">{t.inHand} <b className="text-white/90">{g.supply[seat]}</b>/{TSO_STONES}</span>
@@ -182,8 +186,9 @@ export default function TsoTable({ room, mySeat, onAction, t, rooms = false }: {
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-white/10 px-1 pt-2 text-[11px] text-white/50">
         <span className="flex items-center gap-1"><StoneIcon seat={0} size={14} /><StoneIcon seat={1} size={14} />{t.legendTop}</span>
-        <span className="flex items-center gap-1"><b className="rounded-full bg-[#1b1b22] px-1.5 font-mono text-[10px] text-white ring-1 ring-white/30">2</b>{t.legendHeight}</span>
-        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full border-2 border-(--accent) bg-[#24262c]" />{t.legendGold}</span>
+        <span className="flex items-center gap-1"><b className="rounded-full bg-[#14111f] px-1.5 font-mono text-[10px] text-white ring-1 ring-white/40">2F</b>{t.legendHeight}</span>
+        <span className="flex items-center gap-1"><i className="h-3 w-3 rounded-full border-2 shadow-[0_0_8px_rgba(255,207,74,.7)]" style={{ borderColor: TSO_GOLD, background: TSO_SEAT[0].base }} />{t.legendGold}</span>
+        <span className="flex items-center gap-1"><svg width="22" height="8" aria-hidden><line x1="2" y1="4" x2="20" y2="4" stroke={TSO_GOLD} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="1 4" /></svg>{t.legendLink}</span>
         <span className="ml-auto flex gap-1.5">
           <button type="button" onClick={() => { setTsoSound(!sound); setSound(!sound); }} className={`${BTN} px-2 py-1.5`} aria-label={t.sound}>{sound ? <Volume2 size={13} /> : <VolumeX size={13} />}</button>
           {me !== null && m.phase !== 'finished' && !room.ai[me] && (

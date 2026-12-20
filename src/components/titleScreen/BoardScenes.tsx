@@ -284,25 +284,48 @@ export function ColorLinkDuelArt() {
   );
 }
 
-// 3층 오목: stones stack on each other's; the top colours make five -----------------------------------------------------------------
-const TSO_W = '#f4efe4';
-function TsoStone({ x, y, c, lv = 1 }: { x: number; y: number; c: string; lv?: number }) {
+// 3층 오목: rose and sky characters stack into towers on a dark hex lattice; three rose third levels in a row link up and win -------
+const TSO_R = '#ff5470', TSO_B = '#3fb8ff', TSO_GD = '#ffcf4a';
+const tsoX = (q: number, r: number) => 150 + (q + r / 2) * 40;
+const tsoY = (q: number, r: number) => 156 + r * 40 * 0.866;
+/** A stack seen from above at a slight tilt: lower stones peek out under the top one; a floor chip on 2F / 3F. */
+function TsoTower({ q, r, cols }: { q: number; r: number; cols: string[] }) {
+  const x = tsoX(q, r), y = tsoY(q, r), h = cols.length;
   return <g>
-    {lv > 1 && <ellipse cx={omP(x)} cy={omP(y) + 5} rx={14} ry={6} fill="#000" opacity={0.35} />}
-    <circle cx={omP(x)} cy={omP(y) - (lv - 1) * 4} r={13} fill={c} stroke={c === TSO_W ? '#bdb5a3' : '#555a66'} strokeWidth={2} />
-    {lv > 1 && <text x={omP(x) + 11} y={omP(y) - 12} fontSize={9} fontWeight={900} fill="#ffcc33">{lv}F</text>}
+    <ellipse cx={x} cy={y + 5} rx={15} ry={7} fill="#000" opacity={0.45} />
+    {cols.map((c, k) => k < h - 1 && <circle key={k} cx={x} cy={y - k * 5} r={13} fill={c} stroke="#fff" strokeOpacity={0.45} strokeWidth={1.4} />)}
+    {h === 3 && <circle cx={x} cy={y - (h - 1) * 5} r={18} fill={TSO_GD} opacity={0.35} filter="blur(4px)" />}
+    <g transform={`translate(0 ${-(h - 1) * 5})`}><Face x={x} y={y} color={cols[h - 1]} r={13} /></g>
+    {h === 3 && <circle cx={x} cy={y - 10} r={13} fill="none" stroke={TSO_GD} strokeWidth={2.4} />}
+    {h > 1 && <g><rect x={x + 7} y={y - (h - 1) * 5 - 22} width={19} height={12} rx={6} fill={h === 3 ? TSO_GD : '#14111f'} stroke={h === 3 ? '#7a4d00' : 'rgba(255,255,255,.5)'} strokeWidth={1} />
+      <text x={x + 16.5} y={y - (h - 1) * 5 - 13} textAnchor="middle" fontSize={8.5} fontWeight={900} fill={h === 3 ? '#1a1206' : '#fff'}>{h}F</text></g>}
   </g>;
 }
 export function ThreeStoryOmokArt() {
-  const W = TSO_W, K = '#16171b';
-  const placed: [number, number, string][] = [[2, 4, K], [3, 3, W], [3, 4, K], [5, 5, W], [5, 4, W], [6, 4, K], [4, 3, W]];
+  const R = 3;
+  const pts: [number, number][] = [];
+  for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) if (Math.abs(q + r) <= R) pts.push([q, r]);
+  const hex = [[R, 0], [0, R], [-R, R], [-R, 0], [0, -R], [R, -R]].map(([q, r]) => `${tsoX(q * 1.28, r * 1.28).toFixed(1)},${tsoY(q * 1.28, r * 1.28).toFixed(1)}`).join(' ');
+  const lines: [number, number, number, number][] = [];
+  for (let k = -R; k <= R; k++) {
+    const a = Math.max(-R, -R - k), b = Math.min(R, R - k);
+    lines.push([tsoX(a, k), tsoY(a, k), tsoX(b, k), tsoY(b, k)]); // along q
+    lines.push([tsoX(k, a), tsoY(k, a), tsoX(k, b), tsoY(k, b)]); // along r
+    lines.push([tsoX(a, -k - a), tsoY(a, -k - a), tsoX(b, -k - b), tsoY(b, -k - b)]); // along q = -r - k
+  }
+  const towers: { q: number; r: number; cols: string[] }[] = [
+    { q: -2, r: 1, cols: [TSO_B] }, { q: 1, r: -2, cols: [TSO_R, TSO_B] }, { q: 2, r: 0, cols: [TSO_B, TSO_R, TSO_B] }, { q: -1, r: 2, cols: [TSO_R] },
+    { q: 0, r: 1, cols: [TSO_B, TSO_B] }, { q: -2, r: -1, cols: [TSO_R, TSO_B, TSO_R] }, { q: -1, r: -1, cols: [TSO_B, TSO_R, TSO_R] },
+  ];
   return (
     <Svg>
-      <OmokBoard bg="#c8955a" line="rgba(60,36,10,.5)" />
-      {placed.map(([x, y, c], i) => <g key={i} className="ka-pop" style={at(0.4 + i * 0.3)}><TsoStone x={x} y={y} c={c} /></g>)}
-      <g className="ka-drop" style={at(2.7)}><TsoStone x={5} y={4} c={K} lv={2} /></g>
-      <g className="ka-pop" style={at(3.2)}><TsoStone x={4} y={4} c={K} /></g>
-      <path className="ka-draw" style={draw(4 * OM.step, 3.6, 0.5)} d={`M${omP(2)} ${omP(4)}L${omP(6)} ${omP(4)}`} stroke="#ffcc33" strokeWidth={6} strokeLinecap="round" opacity={0.85} />
+      <polygon points={hex} fill="#130f22" stroke={TSO_GD} strokeOpacity={0.6} strokeWidth={2} />
+      {lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={TSO_GD} strokeOpacity={0.22} strokeWidth={1.2} />)}
+      {pts.map(([q, r]) => <circle key={`${q},${r}`} cx={tsoX(q, r)} cy={tsoY(q, r)} r={2} fill={TSO_GD} opacity={0.4} />)}
+      <path className="ka-draw" style={draw(80, 3.0, 0.6)} d={`M${tsoX(-2, -1)} ${tsoY(-2, -1) - 10}L${tsoX(0, -1)} ${tsoY(0, -1) - 10}`} stroke={TSO_GD} strokeWidth={14} strokeLinecap="round" opacity={0.35} filter="blur(4px)" />
+      <path className="ka-draw" style={draw(80, 3.0, 0.6)} d={`M${tsoX(-2, -1)} ${tsoY(-2, -1) - 10}L${tsoX(0, -1)} ${tsoY(0, -1) - 10}`} stroke="#fff6d6" strokeWidth={3.5} strokeLinecap="round" />
+      {towers.map((t, i) => <g key={i} className="ka-pop" style={at(0.3 + i * 0.28)}><TsoTower {...t} /></g>)}
+      <g className="ka-drop" style={at(2.4)}><TsoTower q={0} r={-1} cols={[TSO_B, TSO_B, TSO_R]} /></g>
     </Svg>
   );
 }
