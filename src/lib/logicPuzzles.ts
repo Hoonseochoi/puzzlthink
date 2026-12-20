@@ -199,7 +199,8 @@ export const progressOf = (marks: ArrayLike<number>, b?: LogicBoard) => b?.kind 
   : b?.kind === 'blockstack' || b?.kind === 'kenken' || b?.kind === 'kakuro' ? Array.prototype.filter.call(marks, (m: number) => m !== 0).length
   : Array.prototype.filter.call(marks, (m: number) => m === 1 || (m === 2 && b?.kind === 'binairo')).length;
 
-export const newSeed = () => 1 + Math.floor(Math.random() * 2_000_000_000);
+/** A fresh seed for practice and rooms. 컬러 잇기 draws from its unique range (boards proven to have one answer). */
+export const newSeed = (game?: LogicGameId) => (game === 'colorlink' ? colorlink.uniqueSeed() : 1 + Math.floor(Math.random() * 2_000_000_000));
 
 export const formatClock = (ms: number) => {
   const s = Math.max(0, Math.floor(ms / 1000));

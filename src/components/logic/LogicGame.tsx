@@ -240,7 +240,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     keepPractice();
     setSize(s); runRef.current = null; setRun(null);
     const kept = fresh ? null : readPractice(s);
-    if (!kept) { begin(buildBoard(game, s, newSeed())); keepPractice(); return; }
+    if (!kept) { begin(buildBoard(game, s, newSeed(game))); keepPractice(); return; }
     const b = buildBoard(game, s, kept.seed);
     const steps = kept.marks.flatMap((v, i) => (Number.isInteger(v) && v > 0 && v <= 9 && !(b.kind === 'kakuro' && b.puzzle.black[i]) ? [[i, v, 0] as LogicStep] : []));
     begin(b, { steps, elapsed: Math.max(0, Number(kept.elapsed) || 0), notes: kept.notes });
