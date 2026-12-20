@@ -6,7 +6,7 @@ import { BellRing, Check, Clock3, Copy, Crown, Hand, Loader2, Lock, RotateCcw, S
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -219,12 +219,12 @@ export default function NemoRoomView({ code }: { code: string }) {
                   </li>
                 ))}</ol>
                 <p className="mt-2 text-center text-[11px] text-white/40">{t('tieRule')}</p>
-                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="mt-4 text-center text-xs text-white/45">{t('rematchWait')}</p>}
+                {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
+                <ResultAd className="mt-1" />
+                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}
               </div>
             )}
           </section>
-          {/* the match is over: the result's medium banner takes the play-area ad's place */}
-          {state?.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
           {(state.phase === 'lobby' || problem) && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">

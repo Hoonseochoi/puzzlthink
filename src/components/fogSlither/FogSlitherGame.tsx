@@ -23,7 +23,7 @@ import FogBoard, { type FogLook, type FogTool, type Pencil as PencilMap } from '
 import { FogConfirmBar, FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './FogParts';
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 
@@ -596,14 +596,16 @@ export default function FogSlitherGame() {
               onCommit={commit} onPencil={onPencil} onWind={onWind} onTap={unlockFogAudio}
             />
             {/* a tower floor: the tower draws its own result (no again, no other size) */}
-            {over && !inTower && <ResultCard {...{ view, c, night, share, copied,
-              again: () => startPractice(view.n as FogSize), pick: toLobby,
-              newMap: () => { setMode('challenge'); setPhase('lobby'); void startMap(); }, toBeat: () => { setMode('beat'); setPhase('lobby'); setListTick((k) => k + 1); } }} />}
+            {over && !inTower && <ResultCard view={view} c={c} night={night} />}
             {toast && <p className="pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit max-w-[90%] rounded-full bg-black/75 px-4 py-2 text-center text-[12.5px] font-bold text-white shadow-lg">{toast}</p>}
             {tool === 'wind' && !over && <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-[#0b1426]/85 px-4 py-2 text-[12.5px] font-bold text-[#cfe0f5]"><Wind size={13} className="mr-1 inline" />{c.windPick}</p>}
           </div>
         </div>
 
+        {/* under the board, with the card: the result's ad, then its buttons (owner, 12/20) */}
+        {over && !inTower && <ResultBelow {...{ view, c, night, share, copied,
+          again: () => startPractice(view.n as FogSize), pick: toLobby,
+          newMap: () => { setMode('challenge'); setPhase('lobby'); void startMap(); }, toBeat: () => { setMode('beat'); setPhase('lobby'); setListTick((k) => k + 1); } }} />}
         {/* 두 번 눌러 확정: the candidates settle from here too (a drag only marks them) */}
         {safeTap && !over && !towerOver && tool !== 'wind' && <FogConfirmBar count={cands.length} mark={tool === 'cross' ? 'cross' : 'line'} dawn={!night}
           label={tool === 'cross' ? c.confirmCross : c.confirmLine} cancel={c.confirmCancel} hint={c.confirmHint} onCancel={() => setCands([])}
@@ -636,8 +638,6 @@ export default function FogSlitherGame() {
         </div>}
         {!over && view.mode === 'map' && <p className={`mt-1 text-[10.5px] font-bold ${muted}`}>{c.penalty} · {c.clockNote}</p>}
       </div>
-      {/* The result card floats on the board's bottom edge, so its ad goes under the board, not into the card. */}
-      {over && !inTower && <ResultAd placement="puzzle" tone={night ? 'dark' : 'light'} className={RESULT_AD_PLAY_SPOT} />}
       <PlayAreaAd grid tone={night ? 'dark' : 'light'} />
       <aside className="space-y-4">
         {rankingPanel}
@@ -721,13 +721,19 @@ function MapSeal({ id }: { id: string }) {
   );
 }
 
-function ResultCard({ view, c, night, share, copied, again, pick, newMap, toBeat }: {
-  view: FogView; c: FogCopy; night: boolean; share: () => void; copied: boolean;
-  again: () => void; pick: () => void; newMap: () => void; toBeat: () => void;
-}) {
-  const clear = view.result === 'clear';
+/** The result shows a beat after the end (the clear's light-up plays first); the card on the board and the ad and
+ *  buttons under it (ResultBelow) mount together, so they come up together. */
+function useShowAfter(ms: number) {
   const [show, setShow] = useState(false);
-  useEffect(() => { const t = window.setTimeout(() => setShow(true), clear ? 2300 : 1300); return () => window.clearTimeout(t); }, [clear]);
+  useEffect(() => { const t = window.setTimeout(() => setShow(true), ms); return () => window.clearTimeout(t); }, [ms]);
+  return show;
+}
+const resultDelay = (view: FogView) => (view.result === 'clear' ? 2300 : 1300);
+
+/** The result on the board's bottom edge: headline and numbers (its buttons are under the board, ResultBelow). */
+function ResultCard({ view, c, night }: { view: FogView; c: FogCopy; night: boolean }) {
+  const clear = view.result === 'clear';
+  const show = useShowAfter(resultDelay(view));
   if (!show) return null;
   const o = view.outcome;
   const map = view.mode === 'map';
@@ -741,7 +747,6 @@ function ResultCard({ view, c, night, share, copied, again, pick, newMap, toBeat
   else { title = c.failTitle; lead = c.failMap; }
   const card = night ? 'bg-[#0b1426]/88 text-[#e6ecf5] ring-white/15' : 'bg-white/90 text-[#1d2a3a] ring-[#1d2a3a]/10';
   const sub = night ? 'text-white/60' : 'text-[#1d2a3a]/60';
-  const ring = night ? 'ring-white/20' : 'ring-[#1d2a3a]/15';
   return (
     <div className="fog-rise absolute inset-x-3 bottom-3 rounded-[22px] p-4 shadow-[0_20px_60px_rgba(0,0,0,0.45)] ring-1 backdrop-blur-md sm:inset-x-8 sm:p-5">
       <div className={`absolute inset-0 -z-10 rounded-[22px] ${card}`} />
@@ -758,7 +763,24 @@ function ResultCard({ view, c, night, share, copied, again, pick, newMap, toBeat
           <div key={k} className={`rounded-xl px-1 py-2 ${night ? 'bg-white/[0.06]' : 'bg-[#1d2a3a]/[0.05]'}`}><dt className={`text-[10px] font-bold ${sub}`}>{k}</dt><dd className="font-mono text-[15px] font-black">{v}</dd></div>
         ))}
       </dl>
-      <div className={`mt-3 flex flex-wrap gap-2 ${night ? 'text-[#e6ecf5]' : 'text-[#1d2a3a]'}`}>
+    </div>
+  );
+}
+
+/** Under the board when a run ends: the result's medium ad in 다시 하기's place, the buttons under it (owner, 12/20). */
+function ResultBelow({ view, c, night, share, copied, again, pick, newMap, toBeat }: {
+  view: FogView; c: FogCopy; night: boolean; share: () => void; copied: boolean;
+  again: () => void; pick: () => void; newMap: () => void; toBeat: () => void;
+}) {
+  const clear = view.result === 'clear';
+  const map = view.mode === 'map';
+  const show = useShowAfter(resultDelay(view));
+  if (!show) return null;
+  const ring = night ? 'ring-white/20' : 'ring-[#1d2a3a]/15';
+  return (
+    <div className="fog-rise mt-1">
+      <ResultAd placement="puzzle" tone={night ? 'dark' : 'light'} />
+      <div className={`flex flex-wrap gap-2 ${night ? 'text-[#e6ecf5]' : 'text-[#1d2a3a]'}`}>
         {map ? <>
           {clear && <button type="button" onClick={share} className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#ffb547] py-2.5 text-[13px] font-black text-[#1a1206]">{copied ? <Check size={15} /> : <Copy size={14} />}{copied ? c.copied : c.share}</button>}
           <button type="button" onClick={newMap} className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2.5 text-[13px] font-black ${clear ? `ring-1 ${ring}` : 'bg-[#ffb547] text-[#1a1206]'}`}><Sparkles size={14} />{c.newAgain}</button>

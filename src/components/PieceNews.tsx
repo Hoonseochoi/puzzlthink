@@ -113,9 +113,9 @@ export function NewsCard({ news, name, onClose }: { news: News; name: string; on
             <p className="mt-2 break-keep text-xs leading-5 text-white/65">{t('newsFastDesc')}</p>
           </>
         )}
-        <button type="button" onClick={onClose} className="relative mt-5 w-full rounded-[14px] bg-[#ffd35c] py-3 text-sm font-black text-[#2a1460] transition hover:brightness-105">{t('ok')}</button>
-        {/* after every button of the card, opening with its empty band */}
-        <ResultAd className="mt-2" />
+        {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
+        <ResultAd className="mt-1" />
+        <button type="button" onClick={onClose} className="relative w-full rounded-[14px] bg-[#ffd35c] py-3 text-sm font-black text-[#2a1460] transition hover:brightness-105">{t('ok')}</button>
       </div>
     </div>
   );

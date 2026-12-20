@@ -66,13 +66,6 @@ export function Fireworks() {
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[101] h-full w-full" />;
 }
 
-/** The popup's ResultAd, rendered after the fireworks' last burst has fallen away (~3s): it sits below every
- *  button, so appearing late moves nothing the player is about to tap. */
-function LateAd() {
-  const [on, setOn] = useState(false);
-  useEffect(() => { const id = window.setTimeout(() => setOn(true), 3500); return () => window.clearTimeout(id); }, []);
-  return on ? <ResultAd className="mt-2" /> : null;
-}
 
 /** "You made the Hall of Fame" popup with fireworks, shown when a saved win lifts the player into the top 3. */
 export default function HallCelebration() {
@@ -106,15 +99,16 @@ export default function HallCelebration() {
         <h2 id="hall-congrats-title" className="mt-1 text-2xl font-black tracking-tight">{t('hallCongratsTitle')}</h2>
         <p className="mt-3 inline-block rounded-full bg-[#ffd36e] px-4 py-1.5 text-sm font-black text-[#2a2118]">{t('hallCongratsRank', { game: t(GAME_LABEL[shown.game]), rank: shown.rank })}</p>
         <p className="mt-3 text-xs leading-5 text-white/60">{t('hallCongratsDesc')}</p>
-        <div className="mt-6 grid gap-2">
+        {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20). Its box is held from the
+            start but the ad is placed only once the fireworks (drawn above the card) are over, so no confetti ever
+            falls across it and nothing moves when it comes. */}
+        <ResultAd className="mt-1" delayMs={3500} />
+        <div className="grid gap-2">
           <ShareButtons path={rankPath(locale, shown.game)} imagePath={rankImagePath(shown.game, locale)} fileName="puzzlthink-hall.png" text={t('shareHallRank', { game: t(GAME_LABEL[shown.game]), rank: shown.rank })} />
           <CelebrationSupport place="hall" />
           <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className="rounded-[12px] bg-[#ffd36e] py-3 text-sm font-black text-[#2a2118] hover:bg-[#ffe09a]">{t('hallCongratsView')}</button>
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('hallCongratsClose')}</button>
         </div>
-        {/* after every button of the card, opening with its empty band; only once the fireworks (drawn above the
-            card) are over, so no confetti ever falls across the ad */}
-        <LateAd />
       </div>
     </div>
   );

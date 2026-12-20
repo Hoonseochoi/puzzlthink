@@ -235,6 +235,10 @@ export function Replay({ rounds, me, names, override, children }: { rounds: BWRo
   const [truth, setTruth] = useState(true);
   const read = readGame(rounds, me);
   const done = step >= rounds.length;
+  // The result's ad and buttons (children) come in once the reveal has first reached the end, together, and stay: the
+  // headline and the numbers that appear at the end would otherwise push the ad into the buttons' spot mid-reveal.
+  const [ended, setEnded] = useState(false);
+  if (done && !ended) setEnded(true);
 
   useEffect(() => {
     if (!playing || done) return;
@@ -334,7 +338,7 @@ export function Replay({ rounds, me, names, override, children }: { rounds: BWRo
           </div>
         </div>
       )}
-      {children}
+      {ended && children}
     </div>
   );
 }

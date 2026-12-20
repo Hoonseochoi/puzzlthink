@@ -63,8 +63,8 @@ export default function GameUpdates({ game }: { game: string }) {
           </ul>
           {log.note && <p className="mt-3 break-keep text-center text-[11px] font-bold text-black/45">{en ? log.note.en : log.note.ko}</p>}
           <button type="button" onClick={() => setOpen(false)} className="mt-4 flex w-full items-center justify-center rounded-full bg-[#17201e] py-3 text-sm font-black text-white">{t.ok}</button>
-          {/* after the OK button, opening with its empty band; the close button stays at the top */}
-          <ResultAd tone="light" className="mt-2" />
+          {/* after the OK button, kept well clear of it (the result ads elsewhere sit above their buttons) */}
+          <ResultAd tone="light" className="mt-4" />
         </section>
       </div>,
       document.body,

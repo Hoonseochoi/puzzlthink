@@ -194,6 +194,10 @@ export function BW2Replay({ rounds, me, names, override, children }: { rounds: B
   const [truth, setTruth] = useState(true);
   const read = readBw2Game(rounds, me);
   const done = step >= rounds.length;
+  // The result's ad and buttons (children) come in once the reveal has first reached the end, together, and stay: the
+  // headline and the numbers that appear at the end would otherwise push the ad into the buttons' spot mid-reveal.
+  const [ended, setEnded] = useState(false);
+  if (done && !ended) setEnded(true);
 
   useEffect(() => {
     if (!playing || done) return;
@@ -236,7 +240,7 @@ export function BW2Replay({ rounds, me, names, override, children }: { rounds: B
         { label: t('statBait'), mine: read.cheapLosses[me], theirs: read.cheapLosses[opponent], hint: t('statBaitHint') },
         { label: t('statOver'), mine: read.overkills[me], theirs: read.overkills[opponent], hint: t('statOverHint') },
       ].map((stat) => <div key={stat.label} className="rounded-[12px] border border-white/10 bg-black/30 px-2 py-3 text-center" title={stat.hint}><p className="text-[10px] font-black text-white/45">{stat.label}</p><p className="mt-1 font-mono text-lg font-black text-[#f4efe4]">{stat.mine}<span className="mx-1 text-white/25">:</span><span className="text-white/60">{stat.theirs}</span></p><p className="mt-0.5 break-keep text-[9px] leading-3 text-white/35">{stat.hint}</p></div>)}</div>}
-      {children}
+      {ended && children}
     </div>
   );
 }

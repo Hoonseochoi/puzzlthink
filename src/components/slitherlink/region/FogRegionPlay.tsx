@@ -254,8 +254,9 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
                 facts={{ mode: 'region-fog', run: run.run, board: `fog ${run.season}-${run.idx}`, size: `${view.n}x${view.n}`, ms: view.ms, cell: run.idx, flag: 'left_board' }} />
             : view.ended === 'giveup' ? <><p className="text-lg font-black">{t('gaveUpTitle')}</p><p className="mt-1 break-keep text-xs text-white/50">{t('gaveUpDesc')}</p></>
             : result()}
-          <button type="button" onClick={onExit} className={`${BTN_ACCENT} mt-5 w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
-          <ResultAd placement="puzzle" className="mt-4" />
+          {/* the result's ad in 지도로's place, the button under it (owner, 12/20) */}
+          <ResultAd placement="puzzle" className="mt-1" />
+          <button type="button" onClick={onExit} className={`${BTN_ACCENT} w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>
         </div>
       )}
 

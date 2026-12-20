@@ -6735,7 +6735,8 @@
       "Two pieces left, or no piece that can move on your turn, loses the round.",
       "Once someone is down to three, ten turns each without a capture end the round: fewer pieces loses, equal is a draw.",
       "Best of three, and black/white swap every round. Friend games have a turn clock: on time out a move is made for you, and three in a row loses the round."
-    ]
+    ],
+    "viewBoard": "View board"
   },
   "MorrisOnline": {
     "metaTitle": "Nine Men's Morris with a friend",

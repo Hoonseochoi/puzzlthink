@@ -64,9 +64,9 @@ export default function HardClearCelebration() {
             <div className="mt-3 flex justify-center"><AuthButton full source="hard_clear" /></div>
           </div>
         )}
+        {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
+        <ResultAd className="mt-1" />
         <button type="button" onClick={close} className="mt-4 w-full rounded-[12px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/70 hover:bg-white/10">{t('close')}</button>
-        {/* after every button of the card, opening with its empty band */}
-        <ResultAd className="mt-2" />
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { BellRing, Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords, Trophy, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
@@ -239,12 +239,12 @@ export default function HexagonRoomView({ code }: { code: string }) {
                     <span className="min-w-0 flex-1 truncate text-right text-white/60">{h.answers.map((a) => (h.found.some((f) => f.line === a) ? `✓${a}` : a)).join(' ')}</span>
                   </li>
                 ))}</ul>
-                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="mt-4 text-center text-xs text-white/45">{t('rematchWait')}</p>}
+                {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
+                <ResultAd className="mt-1" />
+                {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}
               </div>
             )}
           </section>
-          {/* the match is over: the result's medium banner takes the play-area ad's place */}
-          {phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
           <PlayAreaAd grid />
 
           <aside className="flex flex-col gap-4">

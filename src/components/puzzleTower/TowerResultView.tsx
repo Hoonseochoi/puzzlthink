@@ -94,9 +94,10 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
           <p className="mt-3 break-keep text-sm font-bold text-white/75">{why}</p>
           {typeof result.rooms === 'number' && <p data-testid="tower-rooms" className="mt-1 text-xs font-bold text-[#ffcf7a]">{en ? `Best run this try: ${result.rooms} room${result.rooms === 1 ? '' : 's'} in a row` : `이번 도전 최고: ${result.rooms}개 방 연속 통과`}</p>}
           <p className="mt-1 text-xs text-white/45">{en ? 'Your highest floor is kept. Every try is a new board.' : '최고 층은 그대로예요. 다시 하면 새 판이 나와요.'}</p>
-          <button type="button" onClick={onRetry} data-testid="tower-retry" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3 text-sm font-black text-[#2a1903]"><RotateCcw size={16} />{en ? 'Try again' : '다시 도전'}</button>
+          {/* the result's ad in 다시 도전's place, the buttons under it (owner, 12/20) */}
+          <ResultAd placement="puzzle" tower className="mt-1" />
+          <button type="button" onClick={onRetry} data-testid="tower-retry" className="flex w-full items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3 text-sm font-black text-[#2a1903]"><RotateCcw size={16} />{en ? 'Try again' : '다시 도전'}</button>
           <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.07] py-3 text-sm font-bold text-white/75"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
-          <ResultAd placement="puzzle" tower className="mt-2" />
         </div>
       </div>
     );
@@ -166,9 +167,10 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
           <p className="tw-rise mt-7 flex items-center gap-1.5 text-sm font-black text-[#ffe9a8]"><Sparkles size={16} />{en ? 'You stand at the top of the tower.' : '탑의 꼭대기에 섰어요.'}</p>
         )}
 
-        {next && <button type="button" onClick={onNext} disabled={!reveal} data-testid="tower-next-go" className="mt-4 w-full rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3.5 text-base font-black text-[#2a1903] shadow-[0_8px_30px_-8px_#f5b83d] transition disabled:opacity-0">{en ? `Climb to ${next.floor}F` : `${next.floor}층 도전`}</button>}
+        {/* the result's ad in 다음 층's place, the buttons under it (owner, 12/20) */}
+        <ResultAd placement="puzzle" tower className="mt-1" />
+        {next && <button type="button" onClick={onNext} disabled={!reveal} data-testid="tower-next-go" className="w-full rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3.5 text-base font-black text-[#2a1903] shadow-[0_8px_30px_-8px_#f5b83d] transition disabled:opacity-0">{en ? `Climb to ${next.floor}F` : `${next.floor}층 도전`}</button>}
         <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.08] py-3 text-sm font-bold text-white/80"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
-        <ResultAd placement="puzzle" tower className="mt-2" />
       </div>
     </div>
   );

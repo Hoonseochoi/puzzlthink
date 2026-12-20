@@ -51,9 +51,9 @@ function RecordPrompt() {
 }
 
 /**
- * End-of-game panel: sign-in prompt (signed-out players), then quit / play again / share — share copies the game's page link.
- * Order: sponsor card, then `replay` (the screen's 복기 button and anything tied to it), then sign-in and the buttons,
- * so the card sits in the middle and players scroll past it to 복기 / 다시 하기.
+ * End-of-game panel: the result's ad, then quit / play again / share (share copies the game's page link), then
+ * `replay` (the screen's 복기 button and anything tied to it), the sign-in prompt (signed-out players) and the sponsor
+ * card. The ad takes 다시 하기's place and the buttons sit right under it (owner, 12/20).
  * `won` picks the sponsor card's copy (unknown → the winning line).
  * `gamePath` is the game page (e.g. "/heavy13"); 홈으로 (HomeButton) leaves for the home page.
  */
@@ -103,10 +103,11 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
     <>
       {/* Friend / open matches: the winner's icon, big (nothing in AI and solo games). */}
       <MatchWinner />
-      <ResultSupportCard won={won} className="mt-5" />
-      {replay}
-      <RecordPrompt />
-      <div className="mt-4 space-y-2">
+      {/* The result's ad in 다시 하기's place, the buttons right under it (owner, 12/20). Nothing between the two can
+          load late, so a fill or a collapse never moves a button under the player's finger (ResultAd). */}
+      <div>
+      <ResultAd placement="result" />
+      <div className="space-y-2">
         {!onAgain && waitingLabel && <p className="pb-1 text-center text-xs text-white/45">{waitingLabel}</p>}
         <div className={`grid gap-2 ${onAgain ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <HomeButton block onClick={clearPendingGame} />
@@ -117,10 +118,12 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
         </div>
         <KakaoPlayButton url={`/${locale}${gamePath}`} className="w-full rounded-[12px] py-3" />
       </div>
+      </div>
+      {replay}
+      <RecordPrompt />
+      <ResultSupportCard won={won} className="mt-5" />
       {/* Below the buttons (it loads the member's status first), so it never shifts them under the player's finger. */}
       <AppTesterCard className="mt-5" />
-      {/* Below the buttons so a late-loading ad never shifts them under the player's finger. */}
-      <ResultAd placement="result" className="mt-5" />
     </>
   );
 }

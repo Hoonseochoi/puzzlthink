@@ -18,7 +18,8 @@ import { answerChallenge, chooseMonorailAction, declareImpossible, giveUpChallen
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const AI_NAME = 'VICKY';
@@ -128,16 +129,19 @@ export default function MonorailGame() {
               : <MonorailBoard state={game} pending={myTurn ? draft.tiles : aiDraft} interactive={myTurn} onCell={draft.add} onPending={draft.remove} />}
             <EndRevealBanner show={reveal.revealing && !frame} text={`${result} · ${reason}`} onSkip={reveal.skip} />
             {over && showResult && reveal.showResult && !frame && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[18px] bg-[#19080d]/62 p-5 backdrop-blur-[2px]">
+              // a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기
+              <ResultLayer style={accentVars(MONORAIL_ACCENT, MONORAIL_INK)} tint="bg-[#19080d]/75">
                 <div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center shadow-[0_0_70px_rgba(243,182,74,.22)]">
                   <button type="button" onClick={() => setShowResult(false)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
                   <Trophy size={32} className="mx-auto text-[#f3b64a]" /><p className={`${KICKER} mt-3`}>{t('resultKicker')}</p>
                   <h2 className="mt-1 text-2xl font-black">{result}</h2><p className="mt-2 break-keep text-sm leading-6 text-white/60">{reason}</p>
                   {game.reason === 'gave-up' && game.proof && <p className="mt-3 rounded-md bg-[#f3b64a]/10 px-3 py-2 text-xs font-bold text-[#f6d58f]">{t('proofShown')}</p>}
-                  <div className="mt-5 grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => restart()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('rematch')}</button></div>
+                  {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
+                  <ResultAd className="mt-1" />
+                  <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => restart()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('rematch')}</button></div>
                   <ResultExtras canReplay={frames.length > 1} onReplay={() => setReplaying(true)} onViewBoard={() => setShowResult(false)} />
                 </div>
-              </div>
+              </ResultLayer>
             )}
           </div>
           {frame && <ReplayControls player={replay} onShowResult={() => { setReplaying(false); setShowResult(true); }} />}
@@ -148,8 +152,6 @@ export default function MonorailGame() {
           </div>}
           <div className="mt-3 flex min-h-8 items-center justify-between gap-2 px-1 text-[11px] text-white/40"><span>{t('lastMove')}: {last}</span><button type="button" onClick={() => setShowRules(true)} className="flex items-center gap-1 font-bold text-[#f3c86c]"><BookOpen size={12} />{t('rules')}</button></div>
         </section>
-        {/* The result popup sits on the board and cannot scroll, so its ad goes under the board. */}
-        {over && !frame && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={!over && game.moveNo > 0 ? '' : undefined} className={PANEL}>

@@ -177,8 +177,6 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
               )}
               {phase === 'finished' && <FinalStage state={state} mySeat={mySeat} name={name} t={t} p={p} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
             </div>
-            {/* the match is over: the result's medium banner takes the play-area ad's place */}
-            {phase === 'finished' && <ResultAd className="pt-20" />}
             <PlayAreaAd />
           </>
         )}
@@ -414,6 +412,13 @@ function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { 
           </li>
         ))}
       </ol>
+      {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
+      <ResultAd className="mt-1" />
+      {!isHost && <p className="mb-3 text-xs text-white/45">{t.room.rematchWait}</p>}
+      <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
+        <HomeButton block className="!rounded-md !text-sm" />
+        {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{t.room.rematch}</button>}
+      </div>
       <ul className="mt-4 space-y-1 text-left">
         {state.history.map((h, i) => (
           <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-3 py-1.5 text-[12px]">
@@ -422,11 +427,6 @@ function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { 
           </li>
         ))}
       </ul>
-      {!isHost && <p className="mt-5 text-xs text-white/45">{t.room.rematchWait}</p>}
-      <div className={`grid gap-2 ${isHost ? 'mt-5 grid-cols-[1fr_2fr]' : 'mt-3'}`}>
-        <HomeButton block className="!rounded-md !text-sm" />
-        {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{t.room.rematch}</button>}
-      </div>
     </section>
   );
 }

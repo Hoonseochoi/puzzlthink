@@ -7,7 +7,7 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
@@ -390,13 +390,13 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
                 ))}</ul>
                 {!state.answers.length && <p className="mt-2 text-center text-[11px] text-white/35">{c.answersLoading}</p>}
                 <p className="mt-3 text-center text-[11px] text-white/35">{c.noRulesShown}</p>
-                {isHost ? <button onClick={startGame} disabled={starting} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{starting ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}{c.rematch}</button> : <p className="mt-4 text-center text-xs text-white/45">{c.rematchWait}</p>}
+                {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
+                <ResultAd className="mt-1" />
+                {isHost ? <button onClick={startGame} disabled={starting} className={`${BTN_ACCENT} w-full py-3`}>{starting ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
                 {startError && <p className="mt-2 text-center text-xs text-[#ffb0ba]">{startError}</p>}
               </div>
             )}
           </section>
-          {/* the match is over: the result's medium banner takes the play-area ad's place */}
-          {phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
           {(phase === 'lobby' || phase === 'deal' || (phase !== 'finished' && problem)) && <PlayAreaAd grid />}
 
           <aside className="flex flex-col gap-4">

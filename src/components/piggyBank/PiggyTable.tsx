@@ -322,10 +322,11 @@ export function PiggyTable({ s, me: seat, onAct, onAgain, seatIds }: { s: PbStat
                 <span className="font-mono font-black">{s.players[seat].score}점</span>
               </li>))}
             </ol>
-            <button type="button" onClick={() => setReplay(true)} className={`${BTN} mt-5 w-full py-3`}>저금통 복기 보기</button>
-            {!onAgain && <p className="mt-2 text-[11px] text-white/40">방장이 다시 시작하면 새 판이 열려요</p>}
-            <div className={`mt-2 grid gap-2 ${onAgain ? 'grid-cols-[1fr_2fr]' : ''}`}><HomeButton block className="!rounded-md" />{onAgain && <button type="button" onClick={onAgain} className={`${BTN_ACCENT} w-full py-3`}>다시 하기</button>}</div>
-            <ResultAd placement="result" className="mt-4" />
+            {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
+            <ResultAd placement="result" className="mt-1" />
+            {!onAgain && <p className="mb-2 text-[11px] text-white/40">방장이 다시 시작하면 새 판이 열려요</p>}
+            <div className={`grid gap-2 ${onAgain ? 'grid-cols-[1fr_2fr]' : ''}`}><HomeButton block className="!rounded-md" />{onAgain && <button type="button" onClick={onAgain} className={`${BTN_ACCENT} w-full py-3`}>다시 하기</button>}</div>
+            <button type="button" onClick={() => setReplay(true)} className={`${BTN} mt-3 w-full py-3`}>저금통 복기 보기</button>
           </div>
         </div>
       )}

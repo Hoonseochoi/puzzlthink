@@ -24,7 +24,8 @@ import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
 const EMPTY_GAME = newMonorail();
@@ -117,7 +118,8 @@ export default function MonorailRoomView({ code }: { code: string }) {
               {frame && <ReplayHeader player={replay} caption={caption(frame)} onClose={() => setView((v) => ({ ...v, replaying: false }))} />}
               <div className="relative">{frame ? <MonorailBoard state={frame.state} /> : <MonorailBoard state={game} pending={draft.tiles} interactive={myTurn} onCell={draft.add} onPending={draft.remove} />}
                 <EndRevealBanner show={reveal.revealing && !frame} text={`${result} · ${reasonText}`} onSkip={reveal.skip} />
-                {finished && view.showResult && reveal.showResult && !frame && <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[18px] bg-[#19080d]/62 p-5 backdrop-blur-[2px]"><div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center"><button type="button" onClick={() => setResult(false)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button><Trophy size={30} className="mx-auto text-[#f3b64a]" /><h2 className="mt-3 text-2xl font-black">{result}</h2><p className="mt-2 text-sm text-white/55">{reasonText}</p>{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} mt-5 w-full py-3`}><RotateCcw size={14} />{tm('rematch')}</button> : <p className="mt-4 text-xs text-white/40">{t('rematchWait')}</p>}<ResultExtras canReplay={frames.length > 1} onReplay={() => setView((v) => ({ ...v, replaying: true }))} onViewBoard={() => setResult(false)} /></div></div>}
+                {/* a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기 */}
+                {finished && view.showResult && reveal.showResult && !frame && <ResultLayer style={accentVars(MONORAIL_ACCENT, MONORAIL_INK)} tint="bg-[#19080d]/75"><div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center"><button type="button" onClick={() => setResult(false)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button><Trophy size={30} className="mx-auto text-[#f3b64a]" /><h2 className="mt-3 text-2xl font-black">{result}</h2><p className="mt-2 text-sm text-white/55">{reasonText}</p><ResultAd className="mt-1" />{me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{tm('rematch')}</button> : <p className="text-xs text-white/40">{t('rematchWait')}</p>}<ResultExtras canReplay={frames.length > 1} onReplay={() => setView((v) => ({ ...v, replaying: true }))} onViewBoard={() => setResult(false)} /></div></ResultLayer>}
               </div>
               {frame && <ReplayControls player={replay} onShowResult={() => setResult(true)} />}
               {finished && !frame && !view.showResult && reveal.showResult && <div className="mx-auto mt-3 flex max-w-[440px] flex-wrap items-center justify-center gap-2">
@@ -129,8 +131,6 @@ export default function MonorailRoomView({ code }: { code: string }) {
               {mySeat === null && <p className="mt-2 flex items-center justify-center gap-2 text-xs text-white/45"><Eye size={14} />{t('spectating')}</p>}
             </>}
           </section>
-          {/* The result popup sits on the board and cannot scroll, so its ad goes under the board. */}
-          {finished && !frame && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
 
           <aside className="flex flex-col gap-4">
             <section className={PANEL}><div className="mb-2 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div><div className="space-y-2">{[0, 1].map((seat) => { const person = state.seats[seat]; return <div key={seat} data-chat-seat={person?.id} className={`${playerRow(playing && toMove === seat)} ${person ? '' : 'opacity-45'}`}><span className={`flex h-10 w-10 items-center justify-center rounded-full font-mono text-xs font-black ${colorOf(state, seat) === 0 ? 'bg-[#f3b64a] text-[#241607]' : 'bg-[#6d3140] text-[#ffd987]'}`}>{colorOf(state, seat) === 0 ? '1ST' : '2ND'}</span><div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><p className="truncate text-sm font-black">{person?.id === me?.id ? `${seatName(seat)} (${t('me')})` : seatName(seat)}</p>{seat === 0 && <Crown size={12} className="text-[#f3b64a]" />}{person && <i className={`h-1.5 w-1.5 rounded-full ${online.has(person.id) ? 'bg-[#3ddc97]' : 'bg-white/20'}`} />}</div><p className="text-[10px] text-white/40">{state.phase === 'lobby' ? person ? t('ready') : t('waiting') : colorOf(state, seat) === 0 ? tm('first') : tm('second')}</p></div></div>; })}</div>{state.phase !== 'lobby' && <div className="mt-4 border-t border-white/10 pt-4"><TileDeck used={game.tiles.length} /></div>}</section>

@@ -123,9 +123,12 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           ))}
         </div>
 
+        {/* the result's one medium banner in 다시 도전's place, 다시 도전 under it (owner, 12/20) */}
+        <ResultAd placement="puzzle" className="mt-1" />
+
         {/* again + share */}
         <button type="button" onClick={onAgain} autoFocus
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd25e] py-4 text-[17px] font-black text-[#2a1c00] shadow-[0_8px_30px_rgba(255,200,80,.35)] transition active:scale-[.98]">
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd25e] py-4 text-[17px] font-black text-[#2a1c00] shadow-[0_8px_30px_rgba(255,200,80,.35)] transition active:scale-[.98]">
           <RotateCcw size={19} />{c.again}
         </button>
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -152,11 +155,8 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           </div>
         )}
 
-        {/* the result's one medium banner: after the buttons and the records, opening with its empty band (ResultAd) */}
-        <ResultAd placement="puzzle" className="mt-2" />
-
-        {/* the ranking's tabs are buttons: well clear of the ad above. Its old second unit at the very end went: one ad per screen. */}
-        <TdRankingBoard className="mt-16" highlight={final.run} />
+        {/* the ranking (after the records, as before). Its old second unit at the very end went: one ad per screen. */}
+        <TdRankingBoard className="mt-8" highlight={final.run} />
       </div>
     </div>
   );

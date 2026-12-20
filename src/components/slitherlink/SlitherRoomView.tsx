@@ -20,7 +20,7 @@ import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import PlayAreaAd from '@/components/PlayAreaAd';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
 
 const COLORS = ['#8f7cff', '#ff6b8a', '#4ac9ff', '#8ce06b'];
 const ROOM_HINTS = 1;
@@ -170,14 +170,14 @@ export default function SlitherRoomView({ code }: { code: string }) {
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
               {mySolvedMs !== null && <SlitherShareCard puzzle={puzzle} theme={theme} ms={mySolvedMs} detail={`${state.dots}×${state.dots} · ${t('shareDetail', { n: state.playerCount })}`} path={`/${locale}/slitherlink`} shareText={ts('shareCardText', { size: `${state.dots}×${state.dots}`, time: formatClock(mySolvedMs) })} />}
-              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
+              {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
+              <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
+              <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
             </div>
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}
       </section>
-      {/* the match is over: the result's medium banner takes the play-area ad's place */}
-      {state.phase === 'finished' && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
       {(state.phase === 'lobby' || puzzle) && <PlayAreaAd grid />}
 
       <aside className="flex flex-col gap-4">

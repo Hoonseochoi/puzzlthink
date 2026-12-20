@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
-import ResultAd, { RESULT_AD_PLAY_SPOT } from '@/components/ResultAd';
+import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -25,12 +26,15 @@ const LEVELS: MorrisLevel[] = ['easy', 'normal', 'hard'];
 /** 1:1 against OTTO, best of three. You are black (first) in round one; the sides swap every round. */
 export default function MorrisGame() {
   const t = useTranslations('Morris');
+  const tc = useTranslations('Common');
   const [level, setLevel] = useState<MorrisLevel>('normal');
   const [game, setGame] = useState<MorrisState>(newMorris);
   const [human, setHuman] = useState<Player>(0);
   const nickname = useMyNickname();
   const [rounds, setRounds] = useState<Round[]>([]);
   const [matchNo, setMatchNo] = useState(0);
+  // the match's result closed with 판 보기 (it opens again from the button under the board)
+  const [hiddenMatch, setHiddenMatch] = useState<number | null>(null);
   const [showRules, setShowRules] = useState(false);
 
   const wins = { you: rounds.filter((r) => r.winner === 'you').length, ai: rounds.filter((r) => r.winner === 'ai').length };
@@ -112,29 +116,35 @@ export default function MorrisGame() {
 
           <div className="relative">
             <MorrisBoard board={picker.board} marks={picker.marks} selected={picker.selected} last={game.last} onPoint={picker.onPoint} />
-            {roundOver && (
-              <div className="absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]">
-                <div className="bw-result w-full max-w-[320px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
+            {/* a round's result sits on the board; the match's result is a full-screen layer that scrolls, so its
+                medium ad fits above 새 매치 (owner, 12/20), with 판 보기 to close it */}
+            {roundOver && !(matchOver && hiddenMatch === matchNo) && (
+              <ResultLayer style={accentVars(MORRIS_ACCENT, MORRIS_INK)} inline={!matchOver && 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
+                <div className="bw-result relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
+                  {matchOver && <button type="button" onClick={() => setHiddenMatch(matchNo)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>}
                   {matchOver ? <Trophy className="mx-auto text-(--accent)" size={30} /> : <Sparkles className="mx-auto text-(--accent)" size={26} />}
                   <p className={`${KICKER} mt-3`}>{matchOver ? t('matchKicker') : t('roundKicker', { n: rounds.length })}</p>
                   <h2 className="mt-1 text-2xl font-black">{matchOver ? (wins.you === wins.ai ? t('matchDraw') : wins.you > wins.ai ? t('matchWin') : t('matchLoss')) : status}</h2>
                   <p className="mt-1 text-xs text-white/50">{reasonText(game)}</p>
                   <p className="mt-3 font-mono text-3xl font-black">{wins.you}<span className="mx-2 text-white/30">:</span>{wins.ai}</p>
                   {matchOver
-                    ? <button type="button" onClick={newMatch} className={`${BTN_ACCENT} mt-4 w-full py-3`}><RotateCcw size={15} />{t('newMatch')}</button>
+                    ? <><ResultAd className="mt-1" /><button type="button" onClick={newMatch} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('newMatch')}</button>
+                      <button type="button" onClick={() => setHiddenMatch(matchNo)} className={`${BTN} mt-2 w-full py-2.5`}>{t('viewBoard')}</button></>
                     : <button type="button" onClick={nextRound} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{t('nextRound')}<ChevronRight size={15} /></button>}
                 </div>
-              </div>
+              </ResultLayer>
             )}
           </div>
+          {matchOver && hiddenMatch === matchNo && <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={() => setHiddenMatch(null)} className={`${BTN} py-2.5`}><Trophy size={14} />{tc('replayShowResult')}</button>
+            <button type="button" onClick={newMatch} className={`${BTN_ACCENT} py-2.5`}><RotateCcw size={14} />{t('newMatch')}</button>
+          </div>}
 
           <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-white/45">
             <span>{game.last ? t('lastMove', { who: game.turn === human ? 'OTTO' : t('you'), move: moveLabel(game.last) }) : t('firstHint')}</span>
             {picker.selected !== null && myTurn && <button type="button" onClick={picker.cancel} className={`${BTN} py-1.5`}><X size={12} />{t('cancel')}</button>}
           </div>
         </section>
-        {/* The result popup sits on the board and cannot scroll, so the match's ad goes under the board. */}
-        {matchOver && <ResultAd className={RESULT_AD_PLAY_SPOT} />}
 
         <aside className="flex flex-col gap-4">
           <section data-focus-hide={!matchOver && started ? '' : undefined} className={PANEL}>

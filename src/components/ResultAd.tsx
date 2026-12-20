@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useLocale } from 'next-intl';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import AdSlot from './AdSlot';
 
@@ -16,53 +17,79 @@ export function useResultAdShown(): boolean {
   return useSyncExternalStore(subscribe, () => shown > 0, () => false);
 }
 
-/**
- * ResultAd in PlayAreaAd's place (a direct child of the game's two-column play grid, after the board column): for
- * result popups that sit on the board and cannot hold an ad, and for room results. 80px on top of the band makes the
- * 200px PlayAreaAd keeps from the board; under both columns from lg.
- */
-export const RESULT_AD_PLAY_SPOT = 'pt-20 lg:order-last lg:col-span-full';
+/** How long after the result opens a no-fill may still collapse the box (see .result-ad in globals.css). By then
+ *  Google has nearly always answered, and the player has barely read the headline, let alone aimed at 다시 하기. */
+const COLLAPSE_MS = 1200;
+const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
 
 /**
  * The one medium banner (300×250 class) on a game's end screen or on a popup that opens after play (result modal,
- * level clear, ranking / crown / icon celebrations). Owner, 12/19: every game end and every such popup gets a
- * medium-size ad.
+ * level clear, ranking / crown / icon celebrations).
+ *
+ * Owner, 12/19: every game end and every such popup gets a medium-size ad. Owner, 12/20: it takes 다시 하기's place,
+ * with 다시 하기 under it ("so people actually see the ad"). Order on every result: headline (and the result itself)
+ * → this ad → 다시 하기 / next → the other buttons → records and the rest.
  *
  * - Reuses the existing `result` (multiplayer, AI and room games) and `puzzle` (solo puzzles) units; no new unit.
- * - Fixed box (300–336px wide, 250px tall, centered), so a late fill never moves the result or its buttons, and
- *   Google can always serve a 300×250. In a modal narrower than that (a 375px phone leaves ~287px inside MODAL's
- *   padding) the box spreads evenly into the card's padding, never past its edge, so an overflow-hidden card
- *   doesn't clip it.
- * - Opens with AdSlot's empty band (120px, the result-unit gap) and the 광고 label, so the ad sits well clear of
- *   the buttons above it. Place it AFTER the last button of the screen (다시 하기 / 홈 / 공유…), never between
- *   buttons, never over the board. In a modal it goes at the end of the scrollable body, so the close button and
- *   the actions stay at the top, reachable without scrolling past the ad.
- * - 40px under it (pb-10), so at the end of a scrolled modal it never sits on the fixed 축소 bar of 전체 모드 or on
- *   the next control below.
- * - Collapses with its band when Google sends no ad, shows nothing in the Google Play app, and stays visible in
- *   전체 모드 (result units are never focus-hidden).
+ * - Fixed 300×250 box (the smallest medium rectangle), centered and reserved before Google answers, so a fill never
+ *   moves the buttons under it (no layout shift under a finger). In a modal narrower than that (a 375px phone leaves
+ *   ~287px inside MODAL's padding) the box spreads evenly into the card's padding, never past its edge.
+ * - Kept tight (owner, 12/20: a big gap puts 다시 하기 too far away and makes the game a chore): 12px and the 광고
+ *   label above it, 16px under it, then the button, so on a phone 다시 하기 mostly stays on screen. A parent with its
+ *   own gap (space-y, gap) trims the padding (`!pb-…`) so the total stays ~16px. Put nothing that can load late or
+ *   move between this and the button under it. Never between two buttons of one row, never over the board, never
+ *   during play.
+ * - Collapses (padding too) only when Google says no-fill within COLLAPSE_MS of the result opening; a later no-fill
+ *   keeps the empty box, so 다시 하기 never jumps up. Shows nothing in the Google Play app, stays visible in 전체 모드
+ *   (result units are never focus-hidden).
+ * - `delayMs`: the box is reserved at once but the ad is placed only then (명예의 전당: its fireworks are drawn over
+ *   the card for the first seconds, and nothing may be drawn over an ad).
  * - While it is mounted, PlayAreaAd renders nothing (useResultAdShown), so a result never shows two ads at once.
  * - On a 퍼즐의 탑 floor the game's own result screen shows none: the tower's result (TowerResultView, `tower`) carries
  *   the one ad, over the game.
  */
-export default function ResultAd({ placement = 'result', tone = 'dark', className = '', tower = false }: {
+export default function ResultAd({ placement = 'result', tone = 'dark', className = '', tower = false, delayMs = 0 }: {
   placement?: 'result' | 'puzzle'; tone?: 'light' | 'dark'; className?: string;
   /** The tower's own result screen (the only ResultAd that shows on a tower floor). */
   tower?: boolean;
+  /** Place the ad this long after the box appears (the box's space is held from the start). */
+  delayMs?: number;
 }) {
   const skip = !!useTowerPlay() && !tower;
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(delayMs <= 0);
+  const [late, setLate] = useState(false);
+  const locale = useLocale();
   useEffect(() => {
     if (skip) return;
     shown += 1; emit();
     return () => { shown = Math.max(0, shown - 1); emit(); };
   }, [skip]);
+  useEffect(() => {
+    if (skip || delayMs <= 0) return;
+    const id = window.setTimeout(() => setOn(true), delayMs);
+    return () => window.clearTimeout(id);
+  }, [skip, delayMs]);
+  useEffect(() => {
+    if (skip || !on) return;
+    // Past the window: a no-fill no longer collapses the box. One that already came back keeps it collapsed.
+    const id = window.setTimeout(() => {
+      if (!ref.current?.querySelector('ins.adsbygoogle[data-ad-status="unfilled"]')) setLate(true);
+    }, COLLAPSE_MS);
+    return () => window.clearTimeout(id);
+  }, [skip, on]);
   if (skip) return null;
   return (
-    <AdSlot
-      placement={placement}
-      tone={tone}
-      size="w-full min-w-[min(300px,calc(100vw-24px))] max-w-[336px] h-[250px] rounded-xl"
-      className={`flex w-full flex-col items-center pb-10 ${className}`}
-    />
+    <div ref={ref} data-play-hide="ads" className={`result-ad relative flex w-full flex-col items-center pb-4 pt-3 ${late ? 'ad-late' : ''} ${className}`}>
+      {on ? (
+        <AdSlot placement={placement} tone={tone} thin size={BOX} className="flex w-full flex-col items-center" />
+      ) : (
+        // the same height as the label and the box, so placing the ad later moves nothing
+        <div aria-hidden className="flex w-full flex-col items-center">
+          <p className="invisible mb-1 text-[9px] font-bold uppercase tracking-[0.2em]">{locale === 'ko' ? '광고' : 'Advertisement'}</p>
+          <div className={BOX} />
+        </div>
+      )}
+    </div>
   );
 }

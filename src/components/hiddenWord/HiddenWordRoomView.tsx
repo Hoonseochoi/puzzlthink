@@ -215,8 +215,6 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
               {phase === 'finished' && <OverStage state={state} mySeat={mySeat} name={name} t={t} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
               {!playing && phase !== 'finished' && <p className="mt-3 text-center text-xs text-white/45">{r.spectating}</p>}
             </div>
-            {/* the match is over: the result's medium banner takes the play-area ad's place */}
-            {phase === 'finished' && <ResultAd className="pt-20" />}
             <PlayAreaAd />
           </>
         )}
@@ -520,6 +518,13 @@ function OverStage({ state, mySeat, name, t, isHost, starting, onAgain }: { stat
           </div>
         ))}
       </div>
+      {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
+      <ResultAd className="mt-1" />
+      {!isHost && <p className="mb-3 text-xs text-white/45">{r.rematchWait}</p>}
+      <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
+        <HomeButton block className="!rounded-md !text-sm" />
+        {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{r.rematch}</button>}
+      </div>
       <ul className="mt-4 space-y-1.5 text-left">
         {state.history.map((h, i) => (
           <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-3 py-2 text-[12px]">
@@ -530,11 +535,6 @@ function OverStage({ state, mySeat, name, t, isHost, starting, onAgain }: { stat
         ))}
       </ul>
       <AppOnlyOpenCard compact className="mt-5" />
-      {!isHost && <p className="mt-5 text-xs text-white/45">{r.rematchWait}</p>}
-      <div className={`grid gap-2 ${isHost ? 'mt-5 grid-cols-[1fr_2fr]' : 'mt-3'}`}>
-        <HomeButton block className="!rounded-md !text-sm" />
-        {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{r.rematch}</button>}
-      </div>
     </section>
   );
 }
