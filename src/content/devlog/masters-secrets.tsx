@@ -112,7 +112,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         id: 'columns',
         title: ko ? '9명의 공략' : 'The nine playbooks',
         lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY".',
-        blocks: [{ type: 'figure', node: <Cards loc={loc} /> }],
+        blocks: [{ type: 'figure', node: <Cards loc={loc} />, wide: true }],
       },
       {
         id: 'p1',
