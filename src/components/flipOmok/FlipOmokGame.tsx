@@ -8,6 +8,7 @@ import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
 import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -193,7 +194,7 @@ export default function FlipOmokGame() {
   // The final board (and the line through the five) stays up a moment before the popup.
   const reveal = useEndReveal(over && `${gameNo}-${history.length}-${win ? 'w' : draw ? 'd' : 'r'}`);
   // A full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기.
-  const result = over && showResult && reveal.showResult && !frame && <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/60 p-4 backdrop-blur-[1px] [&>*]:my-auto [&>*]:shrink-0">
+  const result = over && showResult && reveal.showResult && !frame && <ResultLayer style={accentVars(FLIP_ACCENT, FLIP_INK)}>
     <div className="relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
       <button type="button" onClick={() => setShowResult(false)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
       <Trophy className="mx-auto text-(--accent)" size={30} />
@@ -207,7 +208,7 @@ export default function FlipOmokGame() {
       {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
       <button type="button" onClick={() => setShowResult(false)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{t('viewBoard')}</button>
     </div>
-  </div>;
+  </ResultLayer>;
 
   return (
     <MyPieces seat={1}>

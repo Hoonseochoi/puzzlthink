@@ -102,7 +102,7 @@ export default function HallCelebration() {
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20). Its box is held from the
             start but the ad is placed only once the fireworks (drawn above the card) are over, so no confetti ever
             falls across it and nothing moves when it comes. */}
-        <ResultAd className="mt-3" delayMs={3500} />
+        <ResultAd className="mt-1" delayMs={3500} />
         <div className="grid gap-2">
           <ShareButtons path={rankPath(locale, shown.game)} imagePath={rankImagePath(shown.game, locale)} fileName="puzzlthink-hall.png" text={t('shareHallRank', { game: t(GAME_LABEL[shown.game]), rank: shown.rank })} />
           <CelebrationSupport place="hall" />

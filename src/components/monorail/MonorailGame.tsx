@@ -19,6 +19,7 @@ import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, Monorail
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import { useFocusPlay } from '@/components/focus/focusStore';
 
 const AI_NAME = 'VICKY';
@@ -129,7 +130,7 @@ export default function MonorailGame() {
             <EndRevealBanner show={reveal.revealing && !frame} text={`${result} · ${reason}`} onSkip={reveal.skip} />
             {over && showResult && reveal.showResult && !frame && (
               // a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기
-              <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-[#19080d]/75 p-4 backdrop-blur-[2px] [&>*]:my-auto [&>*]:shrink-0">
+              <ResultLayer style={accentVars(MONORAIL_ACCENT, MONORAIL_INK)} tint="bg-[#19080d]/75">
                 <div className="relative w-full max-w-sm rounded-[18px] border border-[#f3b64a]/45 bg-[#241016]/95 p-6 text-center shadow-[0_0_70px_rgba(243,182,74,.22)]">
                   <button type="button" onClick={() => setShowResult(false)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
                   <Trophy size={32} className="mx-auto text-[#f3b64a]" /><p className={`${KICKER} mt-3`}>{t('resultKicker')}</p>
@@ -140,7 +141,7 @@ export default function MonorailGame() {
                   <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => restart()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('rematch')}</button></div>
                   <ResultExtras canReplay={frames.length > 1} onReplay={() => setReplaying(true)} onViewBoard={() => setShowResult(false)} />
                 </div>
-              </div>
+              </ResultLayer>
             )}
           </div>
           {frame && <ReplayControls player={replay} onShowResult={() => { setReplaying(false); setShowResult(true); }} />}

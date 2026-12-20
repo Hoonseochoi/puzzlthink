@@ -114,7 +114,7 @@ export function NewsCard({ news, name, onClose }: { news: News; name: string; on
           </>
         )}
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
-        <ResultAd className="mt-2" />
+        <ResultAd className="mt-1" />
         <button type="button" onClick={onClose} className="relative w-full rounded-[14px] bg-[#ffd35c] py-3 text-sm font-black text-[#2a1460] transition hover:brightness-105">{t('ok')}</button>
       </div>
     </div>

@@ -76,7 +76,7 @@ export default function GyulhapRoomView({ code }: { code: string }) {
           {state.phase === 'playing' && <GyulFound cards={state.cards} found={state.found} title={tg('foundTitle')} empty={tg('foundEmpty')} className="lg:hidden" />}
           {state.phase === 'playing' && mySeat !== null && <div className="grid grid-cols-3 gap-2"><button title={tg('tooltips.hap')} disabled={!myTurn || selected.length !== 3} onClick={() => dispatch({ t: 'hap', picks: [...selected].sort((a, b) => a - b) as [number, number, number] })} className={`${BTN_ACCENT} py-3 disabled:opacity-35`}>{tg('hap')}</button><button title={tg('tooltips.gyeol')} disabled={!myTurn} onClick={() => dispatch({ t: 'gyeol' })} className={`${BTN} py-3`}>{tg('gyeol')}</button><button title={tg('tooltips.pass')} disabled={!myTurn} onClick={() => dispatch({ t: 'pass' })} className={`${BTN} py-3`}>{tg('pass')}</button></div>}
           {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
-          {state.phase === 'finished' && <ResultAd />}
+          {state.phase === 'finished' && <ResultAd className="!pb-1" />}
           {state.phase === 'finished' && (me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>)}
         </div>}
       </section>

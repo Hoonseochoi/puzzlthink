@@ -20,7 +20,7 @@ export function useResultAdShown(): boolean {
 /** How long after the result opens a no-fill may still collapse the box (see .result-ad in globals.css). By then
  *  Google has nearly always answered, and the player has barely read the headline, let alone aimed at 다시 하기. */
 const COLLAPSE_MS = 1200;
-const BOX = 'w-full min-w-[min(300px,calc(100vw-24px))] max-w-[336px] h-[250px] rounded-xl';
+const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
 
 /**
  * The one medium banner (300×250 class) on a game's end screen or on a popup that opens after play (result modal,
@@ -31,11 +31,14 @@ const BOX = 'w-full min-w-[min(300px,calc(100vw-24px))] max-w-[336px] h-[250px] 
  * → this ad → 다시 하기 / next → the other buttons → records and the rest.
  *
  * - Reuses the existing `result` (multiplayer, AI and room games) and `puzzle` (solo puzzles) units; no new unit.
- * - Fixed box (300–336px wide, 250px tall, centered), reserved before Google answers, so a fill never moves the
- *   buttons under it (no layout shift under a finger). In a modal narrower than that (a 375px phone leaves ~287px
- *   inside MODAL's padding) the box spreads evenly into the card's padding, never past its edge.
- * - 24px and the 광고 label above it; 48px under it, then the button. Put nothing that can load late or move between
- *   this and the button under it. Never between two buttons of one row, never over the board, never during play.
+ * - Fixed 300×250 box (the smallest medium rectangle), centered and reserved before Google answers, so a fill never
+ *   moves the buttons under it (no layout shift under a finger). In a modal narrower than that (a 375px phone leaves
+ *   ~287px inside MODAL's padding) the box spreads evenly into the card's padding, never past its edge.
+ * - Kept tight (owner, 12/20: a big gap puts 다시 하기 too far away and makes the game a chore): 12px and the 광고
+ *   label above it, 16px under it, then the button, so on a phone 다시 하기 mostly stays on screen. A parent with its
+ *   own gap (space-y, gap) trims the padding (`!pb-…`) so the total stays ~16px. Put nothing that can load late or
+ *   move between this and the button under it. Never between two buttons of one row, never over the board, never
+ *   during play.
  * - Collapses (padding too) only when Google says no-fill within COLLAPSE_MS of the result opening; a later no-fill
  *   keeps the empty box, so 다시 하기 never jumps up. Shows nothing in the Google Play app, stays visible in 전체 모드
  *   (result units are never focus-hidden).
@@ -77,7 +80,7 @@ export default function ResultAd({ placement = 'result', tone = 'dark', classNam
   }, [skip, on]);
   if (skip) return null;
   return (
-    <div ref={ref} data-play-hide="ads" className={`result-ad relative flex w-full flex-col items-center pb-12 pt-6 ${late ? 'ad-late' : ''} ${className}`}>
+    <div ref={ref} data-play-hide="ads" className={`result-ad relative flex w-full flex-col items-center pb-4 pt-3 ${late ? 'ad-late' : ''} ${className}`}>
       {on ? (
         <AdSlot placement={placement} tone={tone} thin size={BOX} className="flex w-full flex-col items-center" />
       ) : (

@@ -413,7 +413,7 @@ function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { 
         ))}
       </ol>
       {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
-      <ResultAd className="mt-2" />
+      <ResultAd className="mt-1" />
       {!isHost && <p className="mb-3 text-xs text-white/45">{t.room.rematchWait}</p>}
       <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
         <HomeButton block className="!rounded-md !text-sm" />

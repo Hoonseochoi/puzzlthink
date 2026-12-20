@@ -217,7 +217,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
           ) : state.phase === 'finished' ? (
             <div className="mx-auto mt-4 max-w-md space-y-2 text-center">
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
-              <ResultAd />
+              <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
               <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
             </div>

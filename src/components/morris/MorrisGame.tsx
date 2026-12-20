@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -118,9 +119,7 @@ export default function MorrisGame() {
             {/* a round's result sits on the board; the match's result is a full-screen layer that scrolls, so its
                 medium ad fits above 새 매치 (owner, 12/20), with 판 보기 to close it */}
             {roundOver && !(matchOver && hiddenMatch === matchNo) && (
-              <div className={matchOver
-                ? 'fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/60 p-4 backdrop-blur-[2px] [&>*]:my-auto [&>*]:shrink-0'
-                : 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
+              <ResultLayer style={accentVars(MORRIS_ACCENT, MORRIS_INK)} inline={!matchOver && 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
                 <div className="bw-result relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
                   {matchOver && <button type="button" onClick={() => setHiddenMatch(matchNo)} aria-label={t('viewBoard')} title={t('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>}
                   {matchOver ? <Trophy className="mx-auto text-(--accent)" size={30} /> : <Sparkles className="mx-auto text-(--accent)" size={26} />}
@@ -133,7 +132,7 @@ export default function MorrisGame() {
                       <button type="button" onClick={() => setHiddenMatch(matchNo)} className={`${BTN} mt-2 w-full py-2.5`}>{t('viewBoard')}</button></>
                     : <button type="button" onClick={nextRound} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{t('nextRound')}<ChevronRight size={15} /></button>}
                 </div>
-              </div>
+              </ResultLayer>
             )}
           </div>
           {matchOver && hiddenMatch === matchNo && <div className="mt-3 flex flex-wrap items-center justify-center gap-2">

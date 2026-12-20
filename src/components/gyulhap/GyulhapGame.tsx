@@ -138,7 +138,7 @@ export default function GyulhapGame() {
               <button type="button" onClick={nextBoard} disabled={!!tower?.over} className={`${BTN_ACCENT} mt-3 w-full py-3 text-sm disabled:opacity-40`}><SkipForward size={14} />{t('nextBoard')}</button>
             </div>}
             {/* the result's ad in 다시 하기's place, 다시 하기 under it */}
-            {finished && <ResultAd placement="puzzle" />}
+            {finished && <ResultAd placement="puzzle" className="!pb-1" />}
             {!finished && !revealed ? <div className="grid grid-cols-3 gap-2">
               <button type="button" title={t('tooltips.hap')} disabled={selected.length !== 3} onClick={callHap} className={`${BTN_ACCENT} py-3 text-sm disabled:opacity-35`}>{t('hap')}</button>
               <button type="button" title={t('tooltips.gyeol')} onClick={callGyeol} className={`${BTN} py-3 text-sm`}>{t('gyeol')}</button>

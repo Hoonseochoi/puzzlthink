@@ -124,7 +124,7 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
         </div>
 
         {/* the result's one medium banner in 다시 도전's place, 다시 도전 under it (owner, 12/20) */}
-        <ResultAd placement="puzzle" className="mt-2" />
+        <ResultAd placement="puzzle" className="mt-1" />
 
         {/* again + share */}
         <button type="button" onClick={onAgain} autoFocus

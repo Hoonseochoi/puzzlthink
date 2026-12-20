@@ -519,7 +519,7 @@ function OverStage({ state, mySeat, name, t, isHost, starting, onAgain }: { stat
         ))}
       </div>
       {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
-      <ResultAd className="mt-2" />
+      <ResultAd className="mt-1" />
       {!isHost && <p className="mb-3 text-xs text-white/45">{r.rematchWait}</p>}
       <div className={`grid gap-2 ${isHost ? 'grid-cols-[1fr_2fr]' : ''}`}>
         <HomeButton block className="!rounded-md !text-sm" />

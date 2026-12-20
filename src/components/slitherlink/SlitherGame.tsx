@@ -669,7 +669,7 @@ export default function SlitherGame() {
                   {/* the result's ad in 다음's place, the buttons under it (owner, 12/20); both only once the result is known
                       (never slid down by the headline settling) */}
                   {done && (phase !== 'solved' || mode === 'practice' || result) && <>
-                    <ResultAd placement="puzzle" className="mt-4" />
+                    <ResultAd placement="puzzle" className="mt-1" />
                     <div className="grid grid-cols-2 gap-2">
                       <button type="button" onClick={() => setReplaying(true)} disabled={!steps.length} className={`py-3 ${BTN} disabled:opacity-40`}><History size={14} />{t('replay')}</button>
                       <button type="button" onClick={() => (mode === 'practice' ? startPractice(size) : mode === 'challenge' ? startRun('challenge') : switchMode('beat'))} className={`py-3 ${BTN_ACCENT}`}>

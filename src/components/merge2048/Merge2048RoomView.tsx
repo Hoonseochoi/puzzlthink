@@ -220,7 +220,7 @@ export default function Merge2048RoomView({ code }: { code: string }) {
               })}
             </ol>
             {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
-            <ResultAd className="mt-2" />
+            <ResultAd className="mt-1" />
             <div className="grid grid-cols-2 gap-2">
               <HomeButton block className="!rounded-md" />
               {me?.isHost

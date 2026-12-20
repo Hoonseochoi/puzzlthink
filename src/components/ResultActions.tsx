@@ -105,6 +105,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
       <MatchWinner />
       {/* The result's ad in 다시 하기's place, the buttons right under it (owner, 12/20). Nothing between the two can
           load late, so a fill or a collapse never moves a button under the player's finger (ResultAd). */}
+      <div>
       <ResultAd placement="result" />
       <div className="space-y-2">
         {!onAgain && waitingLabel && <p className="pb-1 text-center text-xs text-white/45">{waitingLabel}</p>}
@@ -116,6 +117,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
           </button>
         </div>
         <KakaoPlayButton url={`/${locale}${gamePath}`} className="w-full rounded-[12px] py-3" />
+      </div>
       </div>
       {replay}
       <RecordPrompt />

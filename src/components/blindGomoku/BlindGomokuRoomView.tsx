@@ -204,7 +204,7 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
 
           <aside className="flex flex-col gap-4">
             {/* the game is over: the result's ad first, 다시 하기 under it (owner, 12/20), then the next game's colour rule */}
-            {finished && <ResultAd />}
+            {finished && <ResultAd className="!pb-0" />}
             {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
             {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
             {finished && me?.isHost && colorRulePanel}

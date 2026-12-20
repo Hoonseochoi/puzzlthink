@@ -271,7 +271,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
             ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} reasonText={flagReason === 'away' ? t('leftReason') : undefined} className="mt-1" facts={{ mode: 'region', run: run.run, board: run.challenge, size: `${run.dots}x${run.dots}`, ms: outcome.ms, cell: run.idx, flag: outcome.flag }} />
             : result(r, outcome.ms, margin))}
           {/* the result's ad in 지도로's place, the button under it (owner, 12/20) */}
-          {(phase === 'done' || phase === 'gaveUp') && <ResultAd placement="puzzle" className="mt-2" />}
+          {(phase === 'done' || phase === 'gaveUp') && <ResultAd placement="puzzle" className="mt-1" />}
           {(phase === 'done' || phase === 'gaveUp') && <button type="button" onClick={() => onExit(true)} className={`${BTN_ACCENT} w-full py-3 text-sm`}><ArrowLeft size={15} />{t('backToMap')}</button>}
         </div>
       )}

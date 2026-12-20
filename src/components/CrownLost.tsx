@@ -75,7 +75,7 @@ export function CrownLostCard({ loss, more, onNext, onClose }: { loss: CrownLoss
         {more > 0 && <p className="relative mt-1 text-[11px] font-bold text-white/40">{t('crownLostMore', { n: more })}</p>}
 
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
-        <ResultAd className="mt-2" />
+        <ResultAd className="mt-1" />
         <Link href={href} onClick={onClose} className="relative flex w-full items-center justify-center gap-2 rounded-[14px] bg-[#ff3355] py-3 text-sm font-black text-white transition hover:brightness-110"><Swords size={16} />{t('crownLostRevenge')}</Link>
         <Link href={{ pathname: '/records', hash: MY_ICON_ANCHOR }} onClick={onClose} className="relative mt-2 flex w-full items-center justify-center gap-2 rounded-[14px] border border-white/15 bg-white/5 py-2.5 text-xs font-bold text-white/80 transition hover:bg-white/10"><Settings2 size={14} />{t('crownLostIcons')}</Link>
         {more > 0 && <button type="button" onClick={onNext} className="relative mt-2 w-full py-1.5 text-[11px] font-bold text-white/45 hover:text-white/80">{t('crownLostNext')}</button>}

@@ -39,7 +39,7 @@ function FourThreeResultInner({ room, mySeat, onAgain, waitingLabel }: {
         {through.length > 2 && <p className="mt-2 text-[10px] text-white/40">{t('tieNote')}</p>}
         {mine && <p className={`mt-4 rounded-lg px-3 py-2 text-sm font-black ${mine === 'win' ? 'bg-(--accent) text-(--accent-ink)' : 'bg-white/10 text-white/70'}`}>{mine === 'win' ? t('youWin') : ok ? t('youMissed') : t('youLose')}</p>}
         {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20) */}
-        <ResultAd placement="result" className="mt-2" />
+        <ResultAd placement="result" className="mt-1" />
         <div className="grid grid-cols-2 gap-2">
           <HomeButton block className="!rounded-md" />
           {onAgain ? <button type="button" onClick={onAgain} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('again')}</button>

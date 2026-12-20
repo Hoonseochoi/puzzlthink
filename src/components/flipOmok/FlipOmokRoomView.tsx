@@ -10,6 +10,7 @@ import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/Repl
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
@@ -123,7 +124,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
 
   const result = resultOpen && state && (
     // a full-screen layer that scrolls (not a box on the board), so the result's medium ad fits above 다시 하기
-    <div className="fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/55 p-4 backdrop-blur-[1px] [&>*]:my-auto [&>*]:shrink-0">
+    <ResultLayer style={accentVars(FLIP_ACCENT, FLIP_INK)} tint="bg-black/55">
       <div className="relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(103,232,255,.25)]">
         <button type="button" onClick={() => setHideResult(state.sid)} aria-label={tf('viewBoard')} title={tf('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>
         <Trophy className="mx-auto text-(--accent)" size={28} />
@@ -139,7 +140,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
         {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
         <button type="button" onClick={() => setHideResult(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{tf('viewBoard')}</button>
       </div>
-    </div>
+    </ResultLayer>
   );
 
   return (

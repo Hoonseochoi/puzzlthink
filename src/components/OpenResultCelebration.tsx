@@ -95,7 +95,7 @@ export default function OpenResultCelebration() {
         )}
 
         {/* the popup's ad in its first button's place, the buttons under it (owner, 12/20) */}
-        <ResultAd className="mt-2" />
+        <ResultAd className="mt-1" />
         <div className="grid gap-2">
           {open && after !== null && (up || top5) && <ShareButtons path={rankPath(locale, shown.game)} imagePath={rankImagePath(shown.game, locale)} fileName="puzzlthink-ranking.png" text={tc('shareOpenRank', { game, rank: after })} />}
           {open && after !== null && (up || top5) && <CelebrationSupport place="open_rank" />}

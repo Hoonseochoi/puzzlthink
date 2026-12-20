@@ -474,7 +474,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
       {result.flag && <FlagNotice game="proposition_go" name={tc('propositionGo')} reason="fast" reasonText={result.flag === 'guesses' ? t('flaggedGuesses') : t('flagged')}
         facts={{ mode: 'daily', run: result.run, board: result.day, ms: result.ms, splits: result.splits.join(','), flag: result.flag }} />}
       {/* the result's ad in 다시 하기's place, the buttons under it; the week's top and the podium (they load late) after them */}
-      <ResultAd placement="puzzle" />
+      <ResultAd placement="puzzle" className="!pb-1" />
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={share} className="flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-(--accent) text-[14px] font-black text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] active:scale-[.98]"><Share2 size={16} />{copied ? t('copied') : t('share')}</button>
         <button type="button" onClick={onPractice} className={`${BTN} min-h-[48px] text-[13px]`}><RotateCcw size={15} />{t('practiceMore')}</button>

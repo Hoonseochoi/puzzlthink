@@ -240,7 +240,7 @@ export default function HexagonRoomView({ code }: { code: string }) {
                   </li>
                 ))}</ul>
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
-                <ResultAd className="mt-2" />
+                <ResultAd className="mt-1" />
                 {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>}
               </div>
             )}

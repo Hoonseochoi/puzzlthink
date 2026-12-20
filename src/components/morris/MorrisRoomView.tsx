@@ -23,6 +23,7 @@ import { ScoreDots } from './MorrisGame';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import ResultLayer from '@/components/ui/ResultLayer';
 import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -182,9 +183,7 @@ export default function MorrisRoomView({ code }: { code: string }) {
                   {/* a round's result sits on the board; the match's result is a full-screen layer that scrolls, so its
                       medium ad fits above 다시 하기 (owner, 12/20), with 판 보기 to close it */}
                   {!playing && !(state.phase === 'finished' && hiddenSid === state.sid) && (
-                    <div className={state.phase === 'finished'
-                      ? 'fixed inset-0 z-50 flex flex-col items-center overflow-y-auto overscroll-contain bg-black/60 p-4 backdrop-blur-[2px] [&>*]:my-auto [&>*]:shrink-0'
-                      : 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
+                    <ResultLayer style={accentVars(MORRIS_ACCENT, MORRIS_INK)} inline={state.phase !== 'finished' && 'absolute inset-0 z-20 flex items-center justify-center rounded-[14px] bg-black/55 p-4 backdrop-blur-[2px]'}>
                       <div className="bw-result relative w-full max-w-[340px] rounded-[16px] border border-(--accent)/40 bg-[#0e1316]/95 p-5 text-center shadow-[0_0_60px_rgba(62,201,214,.25)]">
                         {state.phase === 'finished' && <button type="button" onClick={() => setHiddenSid(state.sid)} aria-label={tm('viewBoard')} title={tm('viewBoard')} className="absolute right-2 top-2 rounded-md p-1.5 text-white/40 hover:bg-white/10 hover:text-white"><X size={15} /></button>}
                         <Trophy className="mx-auto text-(--accent)" size={28} />
@@ -200,7 +199,7 @@ export default function MorrisRoomView({ code }: { code: string }) {
                           <button type="button" onClick={() => setHiddenSid(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}>{tm('viewBoard')}</button>
                         </>}
                       </div>
-                    </div>
+                    </ResultLayer>
                   )}
                 </div>
                 {state.phase === 'finished' && hiddenSid === state.sid && <div className="mt-3 flex justify-center">

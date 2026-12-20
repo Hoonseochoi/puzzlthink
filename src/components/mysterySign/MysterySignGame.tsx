@@ -296,7 +296,7 @@ export default function MysterySignGame() {
                 ))}
               </div>
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the problems after them */}
-              <ResultAd placement="puzzle" className="mt-2" />
+              <ResultAd placement="puzzle" className="mt-1" />
               <button type="button" disabled={busy} onClick={start} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.again}</button>
               <p className="mt-3 text-center text-xs text-white/45">{run.recorded ? c.recorded : user ? '' : c.notRecorded}{best > 0 ? ` · ${c.best(best)}` : ''}</p>
 

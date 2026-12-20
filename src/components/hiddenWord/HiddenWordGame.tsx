@@ -447,7 +447,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
       {!inTower && <p className="mt-3 text-[12px] text-white/50">{view.recorded ? t.recorded : t.loginToRecord}{view.recorded && mine && <b className="ml-1.5 text-(--accent)">{mine.rank ? `#${mine.rank} · ` : ''}{t.rankScore(mine.score)} ({t.rankBreak(mine.avg, mine.bonus)}){!mine.rank && ` · ${t.rankNeed(mine.games, HW_RANK_MIN)}`}</b>}</p>}
       {!signedIn && !inTower && <div className="mt-3 flex justify-center"><AuthButton source="other" /></div>}
       {/* the result's ad in 다시 하기's place, the buttons under it (owner, 12/20); the rounds after them */}
-      <ResultAd placement="puzzle" className="mt-4" />
+      <ResultAd placement="puzzle" className="mt-1" />
       {!inTower && <div className="grid grid-cols-3 gap-2">
         <HomeButton block className="!rounded-md !text-sm" />
         <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
