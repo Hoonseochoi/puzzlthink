@@ -6,6 +6,7 @@ import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GTSectionView, richText } from '@/components/game-theory/GTBlocks';
@@ -95,6 +96,7 @@ export default function LabVariantPage({ variant, locale }: { variant: LabVarian
           <div className="flex gap-2"><dt>{ui.family}</dt><dd className="text-white/75">{family[loc].title}</dd></div>
           <div className="flex gap-2"><dt>{ui.effort}</dt><dd className="tracking-[0.1em] text-(--accent)" aria-label={`${variant.effort}/5`}>{effortDots(variant.effort)}</dd></div>
           <div className="flex gap-2"><dt>{ui.updated}</dt><dd className="text-white/75">{variant.updated}</dd></div>
+          <div className="flex gap-2"><ArticleViews section="lab-sudoku" slug={variant.slug} locale={locale} /></div>
         </dl>
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>

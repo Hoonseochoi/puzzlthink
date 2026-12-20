@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { NotebookPen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { ListViews } from '@/components/article/ArticleViews';
 import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { DEVLOG_ACCENT } from '@/components/devlog/DevlogPage';
@@ -101,6 +102,7 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
                       <p className="flex flex-wrap items-center gap-2 text-[11px] font-black text-white/45">
                         <span className="h-2.5 w-2.5 rounded-full bg-(--accent)" />
                         {a.games.length ? a.games.map((g) => tc(g)).join(' · ') : cat[loc]}
+                        <ListViews section="devlog" slug={a.slug} locale={locale} className="ml-auto" />
                       </p>
                       <h3 className="mt-2 text-lg font-black"><Link href={devlogPath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
                       <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>

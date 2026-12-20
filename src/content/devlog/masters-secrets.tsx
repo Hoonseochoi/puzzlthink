@@ -3,6 +3,8 @@
 import type { DevlogArticle } from './types';
 import { Link } from '@/i18n/routing';
 import ColumnStone from '@/components/devlog/ColumnStone';
+import { ListViews } from '@/components/article/ArticleViews';
+import HypeLines from '@/components/article/HypeLines';
 import { PairedBars } from '@/components/devlog/figures';
 import { PLAYER_COLUMNS, MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT } from './ranker-shared';
@@ -31,6 +33,7 @@ function Cards({ loc }: { loc: Loc }) {
             <span className="min-w-0">
               <span className="block text-[11px] font-black tracking-[0.08em] text-(--accent)">{KEY[c.slug].rank[loc]}</span>
               <span className="mt-0.5 block break-keep text-[15px] font-black text-white/90">{c[loc].title}</span>
+              <ListViews section="devlog" slug={c.slug} locale={loc} className="mt-1" />
               <span className="mt-1 block break-keep text-[13px] leading-6 text-white/55">{KEY[c.slug][loc]}</span>
             </span>
           </Link>
@@ -112,7 +115,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         id: 'columns',
         title: ko ? '9명의 공략' : 'The nine playbooks',
         lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY".',
-        blocks: [{ type: 'figure', node: <Cards loc={loc} />, wide: true }],
+        blocks: [{ type: 'figure', node: <HypeLines locale={loc} />, wide: true }, { type: 'figure', node: <Cards loc={loc} />, wide: true }],
       },
       {
         id: 'p1',
