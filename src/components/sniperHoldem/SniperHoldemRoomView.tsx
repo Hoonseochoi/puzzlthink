@@ -26,6 +26,7 @@ import { SniperHoldemReplay, useShReplayRecorder } from './SniperHoldemReplay';
 import SniperHoldemTable from './SniperHoldemTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 5-seat 스나이퍼 홀덤 table with friends (or an open room); seats nobody takes are played by the AI unless the host turns that off. */
 export default function SniperHoldemRoomView({ code }: { code: string }) {
@@ -100,7 +101,8 @@ export default function SniperHoldemRoomView({ code }: { code: string }) {
       {done && resultReady && closedKey !== resultKey && !replaying && state && <SniperHoldemResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost && finished ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} onReplay={() => setReplaying(true)} />}
       {rulesOpen && <SniperHoldemRules t={t} locale={locale} players={state && state.phase !== 'lobby' ? state.game.players : SH_SEATS} start={state?.chips ?? 60} rise={state && state.phase !== 'lobby' ? state.game.anteRule === 'rise' : (state?.anteRule ?? 'rise') === 'rise'} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
@@ -184,6 +186,7 @@ function Lobby({ state, code, me, mySeat, online, humans, t, en, copied, onCopy,
           ? <button type="button" onClick={onStart} disabled={!canStart} className={`mt-3 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{!canStart ? t.needTwo : fill ? (humans < SH_SEATS ? t.startWithAi(SH_SEATS - humans) : t.start) : t.startPeople(humans)}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={PANEL_TITLE}>{t.turnTime}</p>

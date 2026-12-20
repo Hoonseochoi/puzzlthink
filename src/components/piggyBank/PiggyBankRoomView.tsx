@@ -18,6 +18,7 @@ import { reportGame } from '@/lib/stats';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { GoldPig } from './PiggyParts';
 import { PiggyAside, PiggyTable } from './PiggyTable';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const ACCENT = '#ffd84a';
 const LEVELS: { id: PbLevel; label: string }[] = [{ id: 'easy', label: 'AI 쉬움' }, { id: 'normal', label: 'AI 보통' }, { id: 'hard', label: 'AI 어려움' }];
@@ -107,6 +108,7 @@ export default function PiggyBankRoomView({ code }: { code: string }) {
               ) : <p className="text-center text-sm text-white/50">{mySeat === null ? '방이 가득 차서 관전으로 들어왔어요.' : '방장이 시작하기를 기다리는 중…'}</p>}
             </div>
           </section>
+          <RoomLobbyAd grid />
           <aside className="flex flex-col gap-4">
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>플레이어</h2><span className={CHIP}><Users size={12} />{seated}/4</span></div>

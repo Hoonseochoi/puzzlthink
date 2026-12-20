@@ -24,6 +24,7 @@ import { LiarInviteButton, useLiarInvite } from '@/components/OpenInvite';
 import { type LiarChat, useLiarRoom } from './useLiarRoom';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const RUNNING = ['cards', 'clue', 'talk', 'vote', 'runoff', 'last', 'decide', 'guess'];
 type T = ReturnType<typeof liarCopy>;
@@ -315,6 +316,8 @@ export default function LiarRoomView({ code }: { code: string }) {
           {view.phase !== 'lobby' && (!show || show.over) && <Actions view={view} t={t} en={en} code={code} refresh={refresh} show={show} />}
           <ClueBoard view={view} t={t} />
           {view.phase === 'lobby' || !me?.playing ? <Rules t={t} /> : null}
+          {/* the waiting room's ad, at the end of the table column's scroll (under the rules, clear of the start button and chat) */}
+          {view.phase === 'lobby' && <RoomLobbyAd className="mx-auto max-w-[520px]" />}
         </div>
         <PinnedAgain view={view} t={t} code={code} refresh={refresh} show={show} now={now} skew={skew} />
         </div>

@@ -22,6 +22,7 @@ import { CLD_ACCENT, CLD_ROOT_STYLE, type CldCopy, cldCopy } from './copy';
 import GameUpdates from '@/components/GameUpdates';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 1:1 컬러 링크 room (friend link or open room). */
 export default function CldRoomView({ code }: { code: string }) {
@@ -91,7 +92,8 @@ export default function CldRoomView({ code }: { code: string }) {
       )}
       {rulesOpen && <CldRules t={t} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
@@ -130,6 +132,7 @@ function Lobby({ state, code, me, mySeat, online, t, copied, onCopy, onShare, na
           ? <button type="button" disabled={!full} onClick={onStart} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT}`}>{full ? t.start : t.waitingPlayer}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={PANEL_TITLE}>{t.turnTime}</p>

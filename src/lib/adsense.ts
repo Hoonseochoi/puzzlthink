@@ -12,7 +12,8 @@ export const AD_SLOTS = {
   inline: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INLINE?.trim() || '',
   /** Home page (640px and wider): a wide unit under the game grid. */
   home: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME?.trim() || '',
-  /** A game page's entry screen, under the ranking card, in its own zone between two rules (AdBand). */
+  /** A game page's entry screen, under the ranking card, in its own zone between two rules (AdBand), and a
+   *  friend/open room's waiting room (RoomLobbyAd). */
   intro: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INTRO?.trim() || '',
   /** A game page's how-to-play (tutorial) section, under the steps. */
   howto: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',

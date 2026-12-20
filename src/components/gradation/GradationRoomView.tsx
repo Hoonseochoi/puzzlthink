@@ -22,6 +22,7 @@ import GradationResult, { useGradationReport } from './GradationResult';
 import GradationTable from './GradationTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 const TITLE_CLASS = 'font-black [font-family:Georgia,serif] !text-[14px] !tracking-normal min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.08em]';
 
@@ -85,7 +86,8 @@ export default function GradationRoomView({ code }: { code: string }) {
       {state && finished && closedKey !== resultKey && <GradationResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <GradationRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
@@ -125,6 +127,7 @@ function Lobby({ state, code, me, mySeat, online, t, copied, onCopy, onShare, na
           ? <button type="button" disabled={!full} onClick={onStart} className={`mt-4 w-full py-3.5 text-sm ${BTN_ACCENT}`}>{full ? t.start : t.needTwo}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={PANEL_TITLE}>{t.turnTime}</p>

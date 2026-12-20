@@ -23,6 +23,7 @@ import { TimeAuctionRules, useTaHostClock } from './TimeAuctionGame';
 import TimeAuctionResult, { useTaReport } from './TimeAuctionResult';
 import TimeAuctionTable from './TimeAuctionTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 6-seat 시간 경매 room with friends (or an open room); empty seats can be AI. */
 export default function TimeAuctionRoomView({ code }: { code: string }) {
@@ -154,6 +155,7 @@ function Lobby({ state, code, me, mySeat, online, humans, t, en, copied, onCopy,
           ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={!canStart} className={`mt-3 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{!canStart ? t.needTwo : fill ? (humans < TA_MAX_PLAYERS ? t.startWithAi(TA_MAX_PLAYERS - humans) : t.start) : t.startPeople(humans)}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={`${PANEL_TITLE} flex items-center gap-1.5`}><Scale size={11} />{t.fairTitle}</p>

@@ -24,6 +24,7 @@ import HitStayResult, { hsMyPlace, useHitStayReport } from './HitStayResult';
 import HitStayTable from './HitStayTable';
 import { KakaoInviteButton } from '@/components/ui/KakaoShareButton';
 import DockGameAd from '@/components/DockGameAd';
+import RoomLobbyAd from '@/components/RoomLobbyAd';
 
 /** A 5-seat HIT, STAY table with friends (or an open room); seats nobody takes are played by the AI. */
 export default function HitStayRoomView({ code }: { code: string }) {
@@ -87,7 +88,8 @@ export default function HitStayRoomView({ code }: { code: string }) {
       {done && closedKey !== resultKey && <HitStayResult room={state} mySeat={mySeat} t={t} locale={locale} onAgain={me?.isHost && finished ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={t.rematchWait} onClose={() => setClosedKey(resultKey)} />}
       {rulesOpen && <HitStayRules t={t} locale={locale} onClose={() => setRulesOpen(false)} />}
     </div>
-    <DockGameAd />
+    {/* the waiting room has its own ad (RoomLobbyAd) */}
+    {state?.phase !== 'lobby' && <DockGameAd />}
     </>
   );
 }
@@ -138,6 +140,7 @@ function Lobby({ state, code, me, mySeat, online, humans, t, en, copied, onCopy,
           ? <button type="button" onClick={onStart} disabled={!canStart} className={`mt-3 w-full py-3.5 text-sm ${BTN_ACCENT} disabled:opacity-40`}>{!canStart ? t.needTwo : fill ? (humans < HS_PLAYERS ? t.startWithAi(HS_PLAYERS - humans) : t.start) : t.startPeople(humans)}</button>
           : <p className="mt-4 text-center text-sm text-white/40">{mySeat === null ? t.roomFull : t.waitingHost}</p>}
       </section>
+      <RoomLobbyAd grid />
       <aside className="space-y-4">
         <section className={PANEL}>
           <p className={PANEL_TITLE}>{t.turnTime}</p>
