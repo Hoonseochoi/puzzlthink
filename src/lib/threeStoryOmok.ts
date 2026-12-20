@@ -12,7 +12,8 @@
  *  - Wins, judged from above (a stack counts as its top stone; covered stones drop out of lines):
  *      five   — exactly five of your top stones in a line (six or more do not count);
  *      top5   — five of your stones on the third level anywhere;
- *      tri3   — your stones on the third level of three mutually adjacent cells.
+ *      tri3   — three of your third-level stones joined through neighbouring cells: a straight line, a bend or a
+ *               triangle (the show's 「인접한 3개 3층」). Until 12/20 only the triangle counted.
  *  - If one move completes both players' conditions, the mover wins.
  *  - Best of three rounds; the previous round's loser chooses who goes first.
  *
@@ -74,7 +75,7 @@ for (const [dq, dr] of AXES) {
     if (line.length >= 5) LINES.push(line);
   }
 }
-/** Every triangle of three mutually adjacent cells. */
+/** Every triangle of three mutually adjacent cells (geometry only: the tri3 win is any joined three, connectedThree). */
 export const TRIANGLES: [number, number, number][] = [];
 for (let i = 0; i < N_CELLS; i++) {
   const { q, r } = CELLS[i];
@@ -82,6 +83,18 @@ for (let i = 0; i < N_CELLS; i++) {
     const x = cellAt(q + a[0], r + a[1]); const y = cellAt(q + b[0], r + b[1]);
     if (x >= 0 && y >= 0) TRIANGLES.push([i, x, y]);
   }
+}
+
+/**
+ * Three cells of `own` joined through neighbours (a line, a bend or a triangle), or null. Any joined three has a
+ * middle cell next to the other two, so it is enough to find a cell of `own` with two neighbours in `own`.
+ */
+export function connectedThree(own: ReadonlySet<number>): number[] | null {
+  for (const m of own) {
+    const nb = NEIGHBOURS[m].filter((n) => own.has(n));
+    if (nb.length >= 2) return [nb[0], m, nb[1]];
+  }
+  return null;
 }
 
 // ── State ──
@@ -195,8 +208,8 @@ export function winFor(g: TsoRound, seat: TsoSeat): Win | null {
   if (t3.length >= 5) return { kind: 'top5', cells: t3 };
   if (t3.length >= 3) {
     const own = new Set(t3);
-    const tri = TRIANGLES.find((tr) => tr.every((c) => own.has(c)));
-    if (tri) return { kind: 'tri3', cells: [...tri] };
+    const three = connectedThree(own);
+    if (three) return { kind: 'tri3', cells: three };
   }
   return null;
 }

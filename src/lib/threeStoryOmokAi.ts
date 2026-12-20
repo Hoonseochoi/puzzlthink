@@ -11,7 +11,7 @@
  * Self-play (scripts/three-story-omok/sim.ts): hard beats normal ~90%, normal beats easy ~95%.
  */
 import {
-  type TsoAction, type TsoRound, type TsoSeat, LINES, N_CELLS, NEIGHBOURS, OPENING, TRIANGLES, CENTER, TSO_MAX_H, TSO_PLY_LIMIT, other, turnOf,
+  type TsoAction, type TsoRound, type TsoSeat, LINES, N_CELLS, NEIGHBOURS, OPENING, CENTER, TSO_MAX_H, TSO_PLY_LIMIT, other, turnOf,
 } from './threeStoryOmok';
 
 /** 'hell' (매우 어려움) is the deep search in threeStoryOmokHell.ts; here it plays as 'hard' (a stand-in that is never normally asked). */
@@ -74,7 +74,14 @@ class Board {
     let n = 0;
     for (let c = 0; c < N_CELLS; c++) if (this.h[c] === 3 && this.st[c * 3 + 2] === seat) n += 1;
     if (n >= 5) return true;
-    if (n >= 3) for (const [a, b, c] of TRIANGLES) if (this.third(a, seat) && this.third(b, seat) && this.third(c, seat)) return true;
+    if (n >= 3) {
+      // Three joined third-level stones (line, bend or triangle): a third-level stone with two such neighbours.
+      for (let c = 0; c < N_CELLS; c++) {
+        if (!this.third(c, seat)) continue;
+        let k = 0;
+        for (const x of NEIGHBOURS[c]) if (this.third(x, seat) && ++k >= 2) return true;
+      }
+    }
     return false;
   }
   third(c: number, seat: TsoSeat) { return this.h[c] === 3 && this.st[c * 3 + 2] === seat; }
@@ -113,16 +120,33 @@ function evaluate(b: Board, me: TsoSeat): number {
     } else score += sign * 1;
   }
   score += THIRD_W[Math.min(my3, 5)] - THIRD_W[Math.min(op3, 5)] * 1.15;
-  for (const [x, y, z] of TRIANGLES) {
-    const mine = +b.third(x, me) + +b.third(y, me) + +b.third(z, me);
-    const theirs = +b.third(x, op) + +b.third(y, op) + +b.third(z, op);
-    if (mine === 2 && theirs === 0) score += 45; else if (theirs === 2 && mine === 0) score -= 55;
-  }
+  score += thirdPairs(b, me) - thirdPairs(b, op) * 1.2;
   // Stones in hand are options.
   score += (b.supply[me] - b.supply[op]) * 0.6;
   return score;
 }
 const THIRD_W = [0, 22, 55, 110, 240, 0];
+
+/**
+ * Pairs of `seat`'s third-level stones that one more joined third-level stone would turn into a win: side by side
+ * (any third-level stone of `seat` next to either end wins), or one cell apart with the middle not topped at level
+ * three by the other side (a third-level stone in the middle wins).
+ */
+function thirdPairs(b: Board, seat: TsoSeat): number {
+  const mine: number[] = [];
+  for (let c = 0; c < N_CELLS; c++) if (b.third(c, seat)) mine.push(c);
+  if (mine.length < 2) return 0;
+  const op = other(seat);
+  let v = 0;
+  for (let i = 0; i < mine.length; i++) {
+    const nb = NEIGHBOURS[mine[i]];
+    for (let j = i + 1; j < mine.length; j++) {
+      if (nb.includes(mine[j])) { v += 70; continue; }
+      for (const m of nb) if (NEIGHBOURS[m].includes(mine[j]) && !b.third(m, op)) { v += 30; break; }
+    }
+  }
+  return v;
+}
 
 const WIN = 1e6;
 
@@ -171,7 +195,19 @@ export function chooseTsoAction(g: TsoRound, level: TsoLevel, rng: Rng = Math.ra
   const op = other(seat);
   const opening = g.ply < OPENING.length;
   const K = level === 'hard' || level === 'hell' ? (opening ? 10 : 56) : 24;
-  const candidates = all.filter((x) => x.s > -WIN).slice(0, K);
+  let candidates = all.filter((x) => x.s > -WIN).slice(0, K);
+  // Facing a win in one (a five, or a third-level stone joining two): look only at the actions that stop every such
+  // win, from the whole list. The best few by the one-ply score can all miss the one quiet move that blocks.
+  if (winningActions(b, op).length) {
+    const stops = all.filter((x) => {
+      if (x.s <= -WIN) return false;
+      b.apply(x.a, seat);
+      const safe = b.ply >= TSO_PLY_LIMIT || winningActions(b, op).length === 0;
+      b.undo(x.a, seat);
+      return safe;
+    });
+    if (stops.length) candidates = stops.slice(0, K);
+  }
   if (!candidates.length) return all[0].a;
   let best: TsoAction = candidates[0].a;
   let bestScore = -Infinity;

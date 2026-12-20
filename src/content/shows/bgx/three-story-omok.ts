@@ -7,7 +7,7 @@ const game: ShowGame = {
   when: { ko: '3일차', en: 'Day 3' },
   site: 'threeStoryOmok',
   related: ['fourThree', 'russianJanggi', 'pointOmok'],
-  updated: '2026-12-11',
+  updated: '2026-12-20',
   sources: [namuDay('3'), broadcast],
   ko: {
     meta: {
@@ -42,7 +42,7 @@ const game: ShowGame = {
       { type: 'list', items: [
         '**오목**: 위에서 봤을 때 내 돌이 한 줄로 정확히 5개 이어지면 이겨요(6개 이상은 인정하지 않아요).',
         '**3층 다섯**: 판 어디든 내 돌 5개가 3층에 있으면 이겨요.',
-        '**이웃한 3층 셋**: 서로 이웃한 세 칸의 3층을 내 돌이 모두 차지하면 이겨요.',
+        '**이웃한 3층 셋**: 이웃으로 이어진 세 칸의 3층을 내 돌이 모두 차지하면 이겨요. 일자든 꺾인 모양이든 삼각형이든 이어져 있으면 돼요(방송 자막 「인접한 3개 3층 완성」).',
         '3라운드 중 **먼저 2번 이긴 사람**이 데스매치에서 살아남아요.',
       ] },
     ],
@@ -111,7 +111,7 @@ const game: ShowGame = {
       { type: 'list', items: [
         '**Five**: seen from above, exactly five of your stones in a line (six or more do not count).',
         '**Five on top**: five of your stones on the third level anywhere.',
-        '**Three adjacent on top**: your stones on the third level of three mutually adjacent cells.',
+        '**Three adjacent on top**: your stones on the third level of three cells joined through neighbours, in a line, a bend or a triangle (the show’s caption: “three adjacent third levels”).',
         '**First to two round wins** (of three) survives.',
       ] },
     ],

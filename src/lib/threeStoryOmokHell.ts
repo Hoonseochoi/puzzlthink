@@ -11,7 +11,7 @@
  * Self-play (scripts/three-story-omok/hell.ts): 96–0 against 어려움 at 1 s a move, 48–0 at 0.25 s (about a slow phone).
  */
 import {
-  type TsoAction, type TsoRound, CENTER, LINES, N_CELLS, NEIGHBOURS, OPENING, TRIANGLES, TSO_PLY_LIMIT, TSO_STONES,
+  type TsoAction, type TsoRound, CENTER, LINES, N_CELLS, NEIGHBOURS, OPENING, TSO_PLY_LIMIT, TSO_STONES,
 } from './threeStoryOmok';
 
 // ── Geometry tables ──
@@ -23,8 +23,6 @@ WIN5.forEach((w, i) => w.forEach((c) => CELL_WIN[c].push(i)));
 /** The lines through each cell, with its place in them. */
 const CELL_LINES: { line: number[]; at: number }[][] = Array.from({ length: N_CELLS }, () => []);
 for (const line of LINES) line.forEach((c, at) => CELL_LINES[c].push({ line, at }));
-const CELL_TRI: [number, number][][] = Array.from({ length: N_CELLS }, () => []);
-for (const [a, b, c] of TRIANGLES) { CELL_TRI[a].push([b, c]); CELL_TRI[b].push([a, c]); CELL_TRI[c].push([a, b]); }
 
 // Window value from seat 0's side by [its stones][the other's stones]. A window holding both colours is weak, not dead: a stone can be covered.
 const PURE = [0, 1, 4, 13, 40, 0];
@@ -136,8 +134,16 @@ export class TsoEngine {
   private thirdWin(c: number, s: number) {
     if (this.third[s] >= 5) return true;
     if (this.third[s] < 3 || this.h[c] !== 3 || this.top[c] !== s) return false;
-    const tri = CELL_TRI[c];
-    for (let i = 0; i < tri.length; i++) { const [a, b] = tri[i]; if (this.h[a] === 3 && this.top[a] === s && this.h[b] === 3 && this.top[b] === s) return true; }
+    // Three joined third-level stones through c (line, bend or triangle): c in the middle, or c at one end.
+    const { h, top } = this, nb = NEIGHBOURS[c];
+    let k = 0;
+    for (let i = 0; i < nb.length; i++) {
+      const x = nb[i];
+      if (h[x] !== 3 || top[x] !== s) continue;
+      if (++k >= 2) return true;
+      const nx = NEIGHBOURS[x];
+      for (let j = 0; j < nx.length; j++) { const y = nx[j]; if (y !== c && h[y] === 3 && top[y] === s) return true; }
+    }
     return false;
   }
   /** Plays `m` for `me`: 1 it wins, -1 it hands the other player a win, 0 neither. The move stays on the board. */
@@ -221,7 +227,12 @@ export class TsoEngine {
         let pairs = 0;
         for (let i = 0; i < nb.length; i++) if (h[nb[i]] === 2) pairs++;
         v += sign * (140 + pairs * 110);
-      } else v += sign * 160;
+      } else {
+        v += sign * 160;
+        // Two joined third-level stones of one colour: any third joined to them wins (line, bend or triangle).
+        const nb = NEIGHBOURS[c];
+        for (let i = 0; i < nb.length; i++) { const x = nb[i]; if (x > c && h[x] === 3 && top[x] === top[c]) v += sign * 300; }
+      }
     }
     const a = this.third[0], b = this.third[1];
     if (a >= 2) v += (a - 1) * 350;

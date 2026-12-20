@@ -209,6 +209,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3층 오목', en: 'Three-Story Omok' },
     items: [
       {
+        date: '12/20', icon: Trophy,
+        ko: { title: '이어진 3층 셋이면 이겨요', desc: '이제 3층에 올린 내 돌 셋이 이웃으로 이어지기만 하면 일자든 꺾인 모양이든 이겨요. 방송 규칙(인접한 3개 3층)대로 고쳤고, 전에는 삼각형만 인정됐어요. AI도 일자·꺾인 셋을 노리고 막아요.' },
+        en: { title: 'Any three joined third-level stones win', desc: 'Three of your third-level stones now win whenever they are joined through neighbours: a straight line, a bend or a triangle, as on the show. Only triangles counted before. The AI plays for and blocks lines and bends too.' },
+      },
+      {
         date: '12/11', icon: Flame,
         ko: { title: 'AI 매우 어려움이 생겼어요', desc: '이어지는 공격을 여러 수 앞까지 읽는 가장 센 AI예요. 한 수에 2초쯤 생각해요. 블랙피스 경쟁전에는 들어가지 않아요.' },
         en: { title: 'Very Hard AI', desc: 'The strongest AI yet: it reads whole chains of attack several moves ahead and takes about 2 seconds a move. It does not count for the black-piece contest.' },

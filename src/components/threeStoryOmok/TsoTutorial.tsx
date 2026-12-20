@@ -25,7 +25,7 @@ const TEXT = {
     ['놓기 또는 옮기기', '그다음 차례마다 빈칸에 돌을 놓거나, 맨 위가 내 돌인 더미에서 그 돌을 이웃 칸으로 옮겨요. 돌이 있는 칸이면 그 위에 쌓여요.'],
     ['높이 규칙', '최대 3층. 지금 선 더미보다 높은 더미로는 못 가요. 1층 돌은 2층 더미에 못 오르고, 2층 돌은 2층 더미에 올라 3층이 돼요.'],
     ['위에서 본 정확히 5목', '맨 위 돌 색만 줄에 들어가요. 정확히 다섯이면 승리, 여섯 이상은 무효. 상대 돌을 덮으면 그 줄이 끊겨요.'],
-    ['3층 승리', '3층에 내 돌 5개, 또는 서로 이웃한 세 칸의 3층을 모두 차지해도 이겨요. 3판 2선승!'],
+    ['3층 승리', '3층에 내 돌 5개, 또는 이웃으로 이어진 3층 셋(일자·꺾인 모양·삼각형 모두)을 만들어도 이겨요. 3판 2선승!'],
   ],
   en: [
     ['Board and stones', 'Play on the 91 cells of a triangular grid: six neighbours each, 25 stones a player.'],
@@ -33,7 +33,7 @@ const TEXT = {
     ['Place or move', 'Then each turn place a stone on an empty cell, or move your top stone to a neighbouring cell, stacking it on whatever is there.'],
     ['Height rule', 'Three levels at most, and never onto a stack taller than yours: a level-1 stone cannot climb a two-high stack; a level-2 stone can, and stands on the third level.'],
     ['Exactly five, from above', 'Only top stones count. Exactly five wins; six or more do not. Covering a stone breaks its line.'],
-    ['Third-level wins', 'Five of your stones on the third level, or the third level of three mutually adjacent cells, also win. Best of three!'],
+    ['Third-level wins', 'Five of your stones on the third level, or three of them joined through neighbouring cells (a line, a bend or a triangle), also win. Best of three!'],
   ],
 } as const;
 
@@ -47,8 +47,8 @@ export function TsoTutorialSteps({ locale }: { locale: string }) {
   const s4 = stacks([[0, 0, [1, 0]], [1, 0, [1, 1]], [-1, 0, [0, 1]], [0, -1, [1, 1, 1]], [1, -1, [1]]]);
   const row = [-2, -1, 0, 1, 2].map((q) => at(q, 0));
   const s5 = stacks([[-2, 0, [0]], [-1, 0, [1, 0]], [0, 0, [0]], [1, 0, [1, 1, 0]], [2, 0, [0]], [0, -1, [1]], [1, 1, [0, 1]]]);
-  const tri = [at(0, 0), at(1, 0), at(0, 1)];
-  const s6 = stacks([[0, 0, [1, 1, 0]], [1, 0, [0, 1, 0]], [0, 1, [1, 0, 0]], [-1, 1, [0, 1]], [1, -1, [1]], [-1, 0, [1, 1]]]);
+  const tri = [at(-1, 0), at(0, 0), at(1, 0)]; // a straight three: lines and bends count as well as triangles
+  const s6 = stacks([[-1, 0, [1, 1, 0]], [0, 0, [0, 1, 0]], [1, 0, [1, 0, 0]], [-1, 1, [0, 1]], [1, -1, [1]], [0, 1, [1, 1]]]);
   const steps = [
     { title: tx[0][0], desc: tx[0][1], visual: <Mini view={{ stacks: s1 }} crop={around(0, 0)} /> },
     { title: tx[1][0], desc: tx[1][1], visual: <Mini view={{ stacks: s2, forbidden }} crop={around(0, 0)} /> },
