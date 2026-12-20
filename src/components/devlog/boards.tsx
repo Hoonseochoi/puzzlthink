@@ -344,7 +344,8 @@ export function GridView({ data, idx, hl }: { data: GridData; idx: number; hl?: 
   const C = 30, R = data.rows, K = data.cols;
   const f = data.frames[Math.max(0, Math.min(idx, data.frames.length - 1))];
   const dark = data.theme === 'dark';
-  const rowW = data.rowClues ? Math.max(...data.rowClues.map((t) => t.split(' ').length)) * 9 + 8 : 0;
+  const tok = (n: string) => n.length * 5.6 + 4.5; // width of one clue number in a row strip
+  const rowW = data.rowClues ? Math.max(...data.rowClues.map((t) => t.split(' ').reduce((w, n) => w + tok(n), 0))) + 6 : 0;
   const colH = data.colClues ? Math.max(...data.colClues.map((t) => t.split(' ').length)) * 10 + 6 : 0;
   const ox = 16 + rowW, oy = 16 + colH, W = ox + K * C + 4, H = oy + R * C + 4;
   const x = (i: number) => ox + (i % K) * C, y = (i: number) => oy + Math.floor(i / K) * C;
@@ -386,7 +387,7 @@ export function GridView({ data, idx, hl }: { data: GridData; idx: number; hl?: 
       {Array.from({ length: K }, (_, c) => <text key={`cl${c}`} x={ox + c * C + C / 2} y={10} {...AX}>{colLabel(c)}</text>)}
       {Array.from({ length: R }, (_, r) => <text key={`rl${r}`} x={7} y={oy + r * C + C / 2 + 3.5} {...AX}>{rowLabel(r)}</text>)}
       {data.colClues?.map((t, c) => t.split(' ').map((n, k, all) => <text key={`cc${c}-${k}`} x={ox + c * C + C / 2} y={oy - 6 - (all.length - 1 - k) * 10} textAnchor="middle" fontSize="9.5" fontWeight="800" fill="rgba(255,255,255,.75)">{n}</text>))}
-      {data.rowClues?.map((t, r) => t.split(' ').map((n, k, all) => <text key={`rc${r}-${k}`} x={ox - 6 - (all.length - 1 - k) * 9} y={oy + r * C + C / 2 + 3.5} textAnchor="end" fontSize="9.5" fontWeight="800" fill="rgba(255,255,255,.75)">{n}</text>))}
+      {data.rowClues?.map((t, r) => t.split(' ').map((n, k, all) => <text key={`rc${r}-${k}`} x={ox - 5 - all.slice(k + 1).reduce((w, m) => w + tok(m), 0)} y={oy + r * C + C / 2 + 3.5} textAnchor="end" fontSize="9.5" fontWeight="800" fill="rgba(255,255,255,.75)">{n}</text>))}
       <rect x={ox} y={oy} width={K * C} height={R * C} fill={dark ? '#2a2623' : '#f7f6f1'} />
       {f.cells.map((cell, i) => (cell?.fill ? <rect key={`f${i}`} x={x(i)} y={y(i)} width={C} height={C} fill={cell.fill} /> : null))}
       {Array.from({ length: R + 1 }, (_, r) => <line key={`gh${r}`} x1={ox} y1={oy + r * C} x2={ox + K * C} y2={oy + r * C} stroke={dark ? 'rgba(255,255,255,.18)' : '#cfd2d8'} strokeWidth="1" />)}
