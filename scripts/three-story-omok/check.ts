@@ -3,10 +3,12 @@
 // covered stones leaving lines, simultaneous wins, the match flow; then random legal games never break the rules.
 import assert from 'node:assert/strict';
 import {
-  type TsoRound, type TsoSeat, CENTER, N_CELLS, NEIGHBOURS, TRIANGLES, TSO_PLY_LIMIT, canMove, canPlace, cellAt, chooseOrder, fives, legalActions,
+  type TsoAction, type TsoRound, type TsoSeat, CENTER, N_CELLS, NEIGHBOURS, TRIANGLES, TSO_PLY_LIMIT, canMove, canPlace, cellAt, chooseOrder, fives, legalActions,
   newMatch, newRound, nextRound, play, playInMatch, resignMatch, turnOf, winFor, withRound,
 } from '../../src/lib/threeStoryOmok';
 import { createTsoRoom, reduceTsoRoom, tsoAutoAction, tsoHellTurn } from '../../src/lib/threeStoryOmokRoom';
+import { type TsoLevel, chooseTsoAction } from '../../src/lib/threeStoryOmokAi';
+import { chooseTsoHell } from '../../src/lib/threeStoryOmokHell';
 
 let checks = 0;
 const ok = (cond: unknown, msg: string) => { assert.ok(cond, msg); checks += 1; };
@@ -108,15 +110,42 @@ eq(TRIANGLES.length, 150, 'side-6 hexagon has 6·5² = 150 small triangles');
   const [x, y, z] = TRIANGLES[40];
   const tri = board({ [x]: [0, 1, 0], [y]: [1, 1, 0], [z]: [0, 0, 0] });
   eq(winFor(tri, 0)?.kind, 'tri3', 'three adjacent third-level stones win');
-  const line3 = board({ [at(0, 0)]: [1, 1, 0], [at(1, 0)]: [1, 1, 0], [at(2, 0)]: [1, 1, 0] });
-  eq(winFor(line3, 0), null, 'three in a straight line are not mutually adjacent');
+  // Since 12/20 any three joined through neighbours win, as on the show (「인접한 3개 3층」): line, bend, triangle.
+  const T = (cells: number[], extra: Record<number, TsoSeat[]> = {}) => board({ ...Object.fromEntries(cells.map((c) => [c, [1, 1, 0] as TsoSeat[]])), ...extra });
+  const line3 = T([at(0, 0), at(1, 0), at(2, 0)]);
+  eq(winFor(line3, 0)?.kind, 'tri3', 'three third-level stones in a straight line win');
+  eq(new Set(winFor(line3, 0)!.cells), new Set([at(0, 0), at(1, 0), at(2, 0)]), 'and the win shows those three');
+  eq(winFor(T([at(-1, 0), at(0, 0), at(1, -1)]), 0)?.kind, 'tri3', 'a bent three wins');
+  eq(winFor(T([at(0, -2), at(0, -1), at(0, 0)]), 0)?.kind, 'tri3', 'a straight three on another axis wins');
+  eq(winFor(T([at(0, 0), at(2, 0), at(4, 0)]), 0), null, 'three third-level stones not joined do not win');
+  eq(winFor(T([at(0, 0), at(1, 0), at(3, 0)]), 0), null, 'a pair and a stone one cell apart do not win');
+  eq(winFor(T([at(0, 0), at(1, 0)]), 0), null, 'two joined do not win');
+  eq(winFor(T([at(0, 0), at(2, 0)], { [at(1, 0)]: [0, 0, 1] }), 0), null, "the opponent's third-level stone in the middle breaks it");
+  eq(winFor(T([at(0, 0), at(2, 0)], { [at(1, 0)]: [0, 0] }), 0), null, 'a two-high stack in the middle does not count');
+  // Brute force on random third-level layouts: a win exactly when some three of them are joined.
+  {
+    let seed = 99; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const joined = (a: number, b: number, c: number) => {
+      const e = (x: number, y: number) => NEIGHBOURS[x].includes(y);
+      return +e(a, b) + +e(b, c) + +e(a, c) >= 2;
+    };
+    for (let k = 0; k < 4000; k++) {
+      const cells = [...new Set(Array.from({ length: 2 + Math.floor(r() * 3) }, () => Math.floor(r() * N_CELLS)))];
+      const near = cells.flatMap((c) => (r() < 0.6 ? [NEIGHBOURS[c][Math.floor(r() * NEIGHBOURS[c].length)]] : [])).filter((c) => !cells.includes(c));
+      const mine = [...new Set([...cells, ...near])].slice(0, 4);
+      const g = T(mine);
+      let want = false;
+      for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) for (let l = j + 1; l < mine.length; l++) if (joined(mine[i], mine[j], mine[l])) want = true;
+      eq(winFor(g, 0)?.kind === 'tri3', want, `joined-three check on ${mine.join(',')}`);
+    }
+  }
   const mixed = board({ [x]: [0, 1, 0], [y]: [1, 1, 0], [z]: [0, 0, 1] });
   eq(winFor(mixed, 0), null, "the third must be mine on top");
   // Building it: a level-2 stone climbs onto a neighbouring two-high stack.
   const pre = board({ [x]: [0, 1, 0], [y]: [1, 1, 0], [z]: [1, 0], [NEIGHBOURS[z].find((n) => ![x, y].includes(n))!]: [1, 0] });
   const src = NEIGHBOURS[z].find((n) => ![x, y].includes(n))!;
   const built = play(pre, { k: 'move', from: src, to: z })!;
-  eq(built.winner, 0, 'climbing to the third triangle cell wins');
+  eq(built.winner, 0, 'climbing to the third cell wins');
   eq(built.ending, 'tri3', 'by tri3');
 }
 
@@ -230,6 +259,35 @@ eq(TRIANGLES.length, 150, 'side-6 hexagon has 6·5² = 150 small triangles');
   eq(room.phase, 'finished', 'a 매우 어려움 match finishes');
   eq(room.logs?.length, room.match.rounds.length, 'every round is logged');
   ok(room.logs!.every((l) => l.moves.length > 5), 'logs hold the moves');
+}
+
+// ── The AIs know the joined-three win: they take one, and 보통 and up stop one ──
+{
+  const wins = (g: TsoRound, a: TsoAction | null) => { const n = a && play(g, a); return !!n && n.winner === turnOf(g); };
+  const oppWins = (g: TsoRound) => legalActions(g).some((a) => play(g, a)!.winner === turnOf(g));
+  const ai = (g: TsoRound, level: TsoLevel) => (level === 'hell' ? chooseTsoHell(g, 250, () => 0.5) : chooseTsoAction(g, level, () => 0.5));
+  // Seat 0 to move. Climbing from D (two-high, mine on top) onto C (two-high) makes C third-level next to A and B.
+  const take = (a: number, b: number, c: number, d: number) => board({ [a]: [1, 1, 0], [b]: [1, 1, 0], [c]: [0, 1], [d]: [1, 0] }); // C topped by the other side: no row of four
+  const straightEnd = take(at(-1, 0), at(0, 0), at(1, 0), at(2, 0)); // C at the end of a line
+  const straightMid = take(at(-1, 0), at(1, 0), at(0, 0), at(0, 1)); // C in the middle
+  const bent = take(at(-1, 0), at(0, 0), at(1, -1), at(2, -1)); // C bends the three
+  for (const [name, g] of [['line end', straightEnd], ['line middle', straightMid], ['bend', bent]] as const) {
+    ok(legalActions(g).some((a) => wins(g, a)), `${name}: a winning climb exists`);
+    for (const level of ['normal', 'hard', 'hell'] as TsoLevel[]) { const a = ai(g, level); ok(wins(g, a) && play(g, a!)!.ending === 'tri3', `${level} takes the ${name} three`); }
+  }
+  // Seat 1 threatens the same climb; seat 0 (to move) has a two-high stack E beside C and D to answer with.
+  const threat = (a: number, b: number, c: number, d: number, e: number) => board({ [a]: [0, 0, 1], [b]: [0, 0, 1], [c]: [1, 0], [d]: [0, 1], [e]: [1, 0] });
+  const blocks = [
+    ['line', threat(at(-1, 0), at(0, 0), at(1, 0), at(2, 0), at(1, 1))],
+    ['bend', threat(at(-1, 0), at(0, 0), at(1, -1), at(2, -1), at(2, -2))],
+  ] as const;
+  for (const [name, g] of blocks) {
+    ok(oppWins({ ...g, ply: g.ply + 1 }), `${name}: the threat is real`);
+    for (const level of ['normal', 'hard', 'hell'] as TsoLevel[]) {
+      const a = ai(g, level); const n = a && play(g, a);
+      ok(n && n.winner === null && !oppWins(n), `${level} stops the ${name} three`);
+    }
+  }
 }
 
 console.log(`3층 오목 checks: ${checks} passed`);

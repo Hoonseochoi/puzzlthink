@@ -8,7 +8,7 @@ import type { GameGuide } from './types';
 const guide: GameGuide = {
   game: 'threeStoryOmok',
   origin: { kind: 'show', show: 'bgx' },
-  updated: '2026-12-11',
+  updated: '2026-12-20',
   related: ['russianJanggi', 'fourThree', 'pointOmok', 'flipOmok'],
   ko: {
     meta: {
@@ -45,7 +45,7 @@ const guide: GameGuide = {
             '**차례**: 그다음부터 한 번씩 번갈아 둬요. 빈칸에 돌을 **놓거나**, 맨 위가 내 돌인 더미에서 그 돌을 이웃 칸으로 **옮겨요**. 옮긴 칸에 돌이 있으면 그 위에 쌓여요. 상대 돌 위도 돼요.',
             '**높이**: 더미는 **최대 3층**. 지금 서 있는 더미보다 **높은 더미로는 못 가요**. 1층 돌은 빈칸이나 1층 더미로, 2층 돌은 2층 더미까지 올라탈 수 있어요.',
             '**판정**: 위에서 본 맨 위 돌 색만 세요. 덮인 돌은 줄에서 빠지고, 위의 돌이 떠나면 다시 드러나요.',
-            '**승리**: 한 줄로 **정확히 5개**(6개 이상은 무효), **3층에 내 돌 5개**, 서로 이웃한 **세 칸의 3층을 모두** 내 돌로. 한 수로 두 사람의 조건이 함께 채워지면 **둔 사람이** 이겨요. 내 수 때문에 상대 조건만 채워지면(덮었던 돌을 드러내면) 상대가 이겨요.',
+            '**승리**: 한 줄로 **정확히 5개**(6개 이상은 무효), **3층에 내 돌 5개**, 또는 이웃으로 **이어진 3층 셋**(일자·꺾인 모양·삼각형 모두). 한 수로 두 사람의 조건이 함께 채워지면 **둔 사람이** 이겨요. 내 수 때문에 상대 조건만 채워지면(덮었던 돌을 드러내면) 상대가 이겨요.',
             '**매치**: 3판 2선승. 1라운드는 동전 던지기로 정한 사람이, 그다음은 **직전 라운드에서 진 사람이** 선공·후공을 골라요.',
           ] },
           { type: 'callout', tone: 'note', title: '사이트에서 정한 것', text: '판 크기(91칸), 1라운드 동전 던지기, 맨 위 돌만 옮기기, 둘 곳이 없으면 차례 넘기기, 한 라운드 양쪽 합쳐 **160수**를 넘기면 무승부(승수에 안 들어가고 최대 5라운드)는 방송에 없어서 사이트에서 정했어요.' },
@@ -75,9 +75,9 @@ const guide: GameGuide = {
             '1층 돌을 이웃 돌 위로 옮겨 **2층 더미**를 만들어요.',
             '그 옆에 2층 더미를 하나 더 만들어요.',
             '내 돌이 맨 위인 2층 더미의 돌을 옆 2층 더미로 옮기면 **3층**이 돼요(옮긴 쪽 더미는 1층으로 내려가요).',
-            '이웃한 3층 셋, 또는 어디든 3층 다섯을 만들면 승리.',
+            '이웃으로 이어진 3층 셋(일자·꺾인 모양·삼각형 모두), 또는 어디든 3층 다섯을 만들면 승리.',
           ] },
-          { type: 'callout', tone: 'warn', title: '상대의 2층 쌍을 보세요', text: '2층 더미 두 개가 나란히 생기면 다음 수에 3층이 생길 수 있어요. 이웃한 3층 두 개가 생긴 뒤에는 막기가 어려우니, 그 전에 한쪽 더미를 덮거나 흩어 두세요. AI 대국에서도 3층 승리는 열 판에 한두 번이지만, 나오면 대부분 막을 수 없는 쌍에서 나와요.' },
+          { type: 'callout', tone: 'warn', title: '상대의 2층 쌍을 보세요', text: '2층 더미 두 개가 나란히 생기면 다음 수에 3층이 생길 수 있어요. 이웃한 3층 두 개가 생기면 그 양 끝 어디에 3층이 하나만 더 붙어도 지니까, 그 전에 한쪽 더미를 덮거나 흩어 두세요. AI 대국에서도 3층 승리는 열 판에 한두 번이지만, 나오면 대부분 막을 수 없는 쌍에서 나와요.' },
         ],
       },
       {
@@ -148,7 +148,7 @@ const guide: GameGuide = {
             '**Turns**: then one action each in turn: **place** a stone on an empty cell, or **move** your top stone from a stack to a neighbouring cell, stacking it on whatever is there (either colour).',
             '**Height**: **three levels** at most, and never onto a stack **taller than the one you stand on**: a level-1 stone goes to an empty cell or a single stone; a level-2 stone may climb a two-high stack.',
             '**Judging**: only top stones count. Covered stones leave their lines and come back when the stone above leaves.',
-            '**Winning**: **exactly five** in a line (six or more do not count), **five of your stones on the third level**, or the third level of **three mutually adjacent cells**. If one move completes both players’ conditions, **the mover** wins; if your move completes only theirs (by uncovering a stone), they win.',
+            '**Winning**: **exactly five** in a line (six or more do not count), **five of your stones on the third level**, or **three third-level stones joined through neighbouring cells** (a line, a bend or a triangle). If one move completes both players’ conditions, **the mover** wins; if your move completes only theirs (by uncovering a stone), they win.',
             '**Match**: best of three. A coin toss picks who chooses the order in round 1; after that **the loser of the last round** chooses.',
           ] },
           { type: 'callout', tone: 'note', title: 'Site rules', text: 'The board size (91 cells), the round-1 coin toss, moving only top stones, passing with no legal action, and the **160-action** round limit (a draw that counts for nobody, five rounds at most) are this site’s choices.' },
@@ -178,9 +178,9 @@ const guide: GameGuide = {
             'Move a level-1 stone onto a neighbour: a **two-high stack**.',
             'Build a second one next to it.',
             'Move your top stone from one onto the other: **level three** (the stack you left drops to one).',
-            'Three adjacent third-level cells, or five anywhere, win.',
+            'Three third-level stones joined through neighbours (a line, a bend or a triangle), or five anywhere, win.',
           ] },
-          { type: 'callout', tone: 'warn', title: 'Watch their pairs of two-high stacks', text: 'Two two-high stacks side by side can make a third level next move, and once two adjacent third levels stand it is hard to stop. Break or cover one of the stacks early. In AI games third-level wins come once or twice in ten rounds, nearly always from a pair left alone.' },
+          { type: 'callout', tone: 'warn', title: 'Watch their pairs of two-high stacks', text: 'Two two-high stacks side by side can make a third level next move, and once two adjacent third levels stand, one more joined to either end wins. Break or cover one of the stacks early. In AI games third-level wins come once or twice in ten rounds, nearly always from a pair left alone.' },
         ],
       },
       {

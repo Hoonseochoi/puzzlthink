@@ -2356,7 +2356,7 @@
           "Opening: first 1 → second 2 → first 2 → second 1, never on the centre or next to your own stones.",
           "Then each turn place on an empty cell, or move your top stone from a stack to a neighbouring cell, stacking it there (on either colour).",
           "Three levels at most, and never onto a stack taller than yours. Only the top stone counts.",
-          "Win with exactly five in a row (six or more do not count), five of your stones on the third level, or the third level of three mutually adjacent cells. If both are met at once, the mover wins.",
+          "Win with exactly five in a row (six or more do not count), five of your stones on the third level, or three of your third-level stones joined through neighbouring cells (a line, a bend or a triangle). If both are met at once, the mover wins.",
           "Best of three. The loser of a round chooses who goes first next."
         ],
         "origin": "An unofficial fan version of Three-Story Omok, the day-3 death match of Wavve’s The Bloody Game X, with the show’s rules. The board size (91 cells), the round-1 coin toss and the 160-action round limit (a draw) are this site’s choices; there are no votes or eliminations."

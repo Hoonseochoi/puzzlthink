@@ -50,7 +50,7 @@ const selfChart = (loc: Loc) => (
 const article: GTArticle = {
   slug: 'three-story-omok-lines',
   category: 'puzzles',
-  updated: '2026-12-17',
+  updated: '2026-12-20',
   games: ['threeStoryOmok'],
   related: ['slitherlink-inside-outside', 'hitori-nurikabe-connectivity', 'light-up-np-complete', 'kenken-constraint-propagation'],
   ko: {
@@ -85,7 +85,7 @@ const article: GTArticle = {
           { type: 'figure', node: <TsoWindowsFigure label="3층 오목 91칸마다 지나는 다섯 칸 창의 수. 정중앙과 이웃 여섯 칸이 15, 테두리가 3~4" line={CENTRE_LINE} max={380} />, caption: `칸마다 그 칸을 지나는 다섯 칸 창의 수예요. 진할수록 많아요. 파란 테두리는 정중앙을 지나는 창 하나의 예예요.` },
           { type: 'table', caption: '중앙에서의 거리와 지나는 창의 수', head: ['위치', '칸 수', '지나는 창'], rows: ringRows('ko') },
           { type: 'p', text: `정중앙과 그 이웃 여섯 칸은 창 ${TSO_GT.centre}개가 지나지만, 테두리 칸은 3~4개뿐이에요. 네다섯 배 차이예요. 오목에서 "중앙이 좋다"는 감각이 숫자로는 이렇게 생겼어요. 그래서 3층 오목의 첫 배치는 **정중앙에 놓을 수 없고, 내 돌 옆에도 놓을 수 없어요.** 가장 값진 칸을 첫 수로 가져가지 못하게 하고, 처음부터 내 돌끼리 뭉쳐 줄을 만드는 것도 막는 규칙이에요.` },
-          { type: 'p', text: `또 하나, 3층 오목에는 줄 말고 승리 조건이 둘 더 있어요. 서로 붙은 세 칸(삼각형)이 판에 ${TSO_GT.triangles}개 있고, 그 세 칸 모두 내 3층 돌이면 이겨요. 하지만 같은 수준 AI끼리 둔 판은 대부분 다섯 줄로 끝났어요(보통 ${NORMAL.decided}판 중 ${NORMAL.ends.five}판, 어려움 ${HARD.decided}판 중 ${HARD.ends.five}판). 3층을 쌓으려면 돌 셋이 한 칸에 모여야 해서 느리거든요.` },
+          { type: 'p', text: `또 하나, 3층 오목에는 줄 말고 승리 조건이 둘 더 있어요. 3층에 내 돌 다섯이 있거나, 3층 돌 셋이 이웃으로 이어지면(일자·꺾인 모양·삼각형 모두) 이겨요. 하지만 같은 수준 AI끼리 둔 판은 대부분 다섯 줄로 끝났어요(보통 ${NORMAL.decided}판 중 ${NORMAL.ends.five}판, 어려움 ${HARD.decided}판 중 ${HARD.ends.five}판). 3층을 쌓으려면 돌 셋이 한 칸에 모여야 해서 느리거든요.` },
         ],
       },
       {
@@ -108,7 +108,7 @@ const article: GTArticle = {
         blocks: [
           { type: 'p', text: `PUZZLTHINK 3층 오목의 AI를 같은 수준끼리 맞붙였어요. 보통 AI(한 수 앞의 승리·패배를 보고 나머지는 점수에 약간의 무작위를 섞음)끼리 ${NORMAL.rounds}판, 어려움 AI(상대의 최선 응수까지 두 수를 읽음)끼리 ${HARD.rounds}판, 선후는 번갈아 바꿨어요.` },
           { type: 'figure', node: selfChart('ko') },
-          { type: 'p', text: `보통 AI끼리는 선수가 정확히 ${pct(NORMAL.firstShare)}를 이겼어요. 선후가 거의 상관없어 보여요. 그런데 어려움 AI끼리는 **${pct(HARD.firstShare)}**로 올라가요. 신뢰구간(${HARD.ci[0]}–${HARD.ci[1]}%)이 50%와 겹치지 않으니 우연으로 보기 어려워요. 판 길이는 둘 다 중앙값 ${NORMAL.medianPly}수로 같았어요.` },
+          { type: 'p', text: `보통 AI끼리는 선수가 ${pct(NORMAL.firstShare)}를 이겼어요(신뢰구간 ${NORMAL.ci[0]}–${NORMAL.ci[1]}%). 조금 유리한 정도예요. 그런데 어려움 AI끼리는 **${pct(HARD.firstShare)}**로 크게 올라가요. 신뢰구간(${HARD.ci[0]}–${HARD.ci[1]}%)이 50%와 한참 떨어져 있으니 우연으로 보기 어려워요. 판 길이 중앙값은 보통 ${NORMAL.medianPly}수, 어려움 ${HARD.medianPly}수였어요. (12/20 승리 규칙을 방송대로 고친 뒤, 이어진 3층 셋이면 이기는 규칙으로 다시 둔 결과예요.)` },
           { type: 'p', text: '해석은 이래요. 실수가 많은 수준에서는 먼저 둔 한 수의 이득이 실수에 묻혀요. 수준이 올라 실수가 줄면, 남는 차이는 **한 수 먼저**라는 것뿐이고 그게 승패로 드러나요. 오목에서 고수끼리 둘수록 흑의 이점을 줄이는 규칙(렌주의 금수 같은)이 필요해진 것과 같은 흐름이에요. 이 결과는 AI 대 AI라 사람끼리의 비율은 다를 수 있어요.' },
           { type: 'callout', tone: 'tip', title: '그래서 규칙이 이렇게 생겼어요', text: '3층 오목은 3판 2선승이고, **지난 판에서 진 사람이 선후를 골라요.** 선수가 유리하다면 진 쪽에게 그 몫을 주는 셈이라 승부가 한쪽으로 쏠리지 않아요. 첫 배치 1-2-2-1(선 1개, 후 2개, 선 2개, 후 1개)도 같은 목적이에요. 첫 돌의 이점을 뒤의 두 개로 갚는 방식은 육목(Connect6)의 "처음만 하나, 이후 둘씩"과 같은 생각이에요.' },
         ],
@@ -177,7 +177,7 @@ const article: GTArticle = {
           { type: 'figure', node: <TsoWindowsFigure label="Windows of five through each of the 91 points: 15 at the centre and its six neighbours, 3–4 on the rim" line={CENTRE_LINE} max={380} />, caption: 'Each point shows how many windows of five pass through it; darker means more. The blue rings mark one window through the centre.' },
           { type: 'table', caption: 'Distance from the centre and windows through a point', head: ['Position', 'Points', 'Windows through it'], rows: ringRows('en') },
           { type: 'p', text: `The centre and its six neighbours each lie on ${TSO_GT.centre} windows; rim points on 3 or 4, four to five times fewer. This is what the gomoku instinct "the centre is good" looks like in numbers. It is also why the Three-Story Omok opening **forbids the centre point and any point next to your own stone**: nobody takes the most valuable point with the first stone, and nobody starts with a clump of their own stones.` },
-          { type: 'p', text: `The game has two more ways to win besides lines. The board has ${TSO_GT.triangles} triangles of three touching points, and holding the third level on all three wins. Still, same-level AI rounds nearly all ended with five in a row (${NORMAL.ends.five} of ${NORMAL.decided} at normal, ${HARD.ends.five} of ${HARD.decided} at hard). Building a third level needs three stones on one point, which is slow.` },
+          { type: 'p', text: `The game has two more ways to win besides lines. Five of your stones on the third level win, and so do three third-level stones joined through neighbouring points (a line, a bend or a triangle). Still, same-level AI rounds nearly all ended with five in a row (${NORMAL.ends.five} of ${NORMAL.decided} at normal, ${HARD.ends.five} of ${HARD.decided} at hard). Building a third level needs three stones on one point, which is slow.` },
         ],
       },
       {
@@ -200,7 +200,7 @@ const article: GTArticle = {
         blocks: [
           { type: 'p', text: `We set PUZZLTHINK’s Three-Story Omok AI against itself at one level: ${NORMAL.rounds} rounds of the normal AI (it sees wins and losses one move ahead and adds a little randomness to its scores) and ${HARD.rounds} of the hard AI (it reads two moves, including the opponent’s best reply), alternating who went first.` },
           { type: 'figure', node: selfChart('en') },
-          { type: 'p', text: `Normal against normal, the first player won exactly ${pct(NORMAL.firstShare)}: who starts seems not to matter. Hard against hard it rose to **${pct(HARD.firstShare)}**. The interval (${HARD.ci[0]}–${HARD.ci[1]}%) does not touch 50%, so it is hard to call luck. Rounds were just as long in both (median ${NORMAL.medianPly} moves).` },
+          { type: 'p', text: `Normal against normal, the first player won ${pct(NORMAL.firstShare)} (interval ${NORMAL.ci[0]}–${NORMAL.ci[1]}%): a small edge. Hard against hard it rose to **${pct(HARD.firstShare)}**. That interval (${HARD.ci[0]}–${HARD.ci[1]}%) is far from 50%, so it is hard to call luck. Median round length was ${NORMAL.medianPly} moves at normal and ${HARD.medianPly} at hard. (Re-run on 12/20 after the win rule was fixed to match the show: any three joined third-level stones win.)` },
           { type: 'p', text: 'Our reading: at a level full of mistakes, the gain of moving first drowns in errors. As mistakes fade, the one difference left is **one move ahead**, and it shows in the results. It is the same story as gomoku, where stronger play called for rules that trim Black’s edge (like renju’s forbidden moves). These are AI-versus-AI numbers; between people the share may differ.' },
           { type: 'callout', tone: 'tip', title: 'Why the rules look like this', text: 'Three-Story Omok is best of three, and **the loser of the previous round chooses who goes first**. If moving first is an edge, it goes to the player who is behind, so a match does not run away. The 1-2-2-1 opening (first 1, second 2, first 2, second 1) serves the same goal: paying back the first stone with two, the same idea as Connect6’s "one stone first, then two each".' },
         ],

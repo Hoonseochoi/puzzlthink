@@ -120,37 +120,38 @@ export const TSO_GT = {
     {
       "level": "normal",
       "rounds": 400,
-      "decided": 396,
-      "draws": 4,
-      "firstWins": 198,
-      "firstShare": 0.5,
+      "decided": 398,
+      "draws": 2,
+      "firstWins": 226,
+      "firstShare": 0.5678,
       "ci": [
-        45.1,
-        54.9
+        51.9,
+        61.6
       ],
       "ends": {
-        "five": 377,
-        "tri3": 19,
-        "limit": 4
+        "five": 329,
+        "tri3": 67,
+        "top5": 2,
+        "limit": 2
       },
-      "medianPly": 35
+      "medianPly": 33
     },
     {
       "level": "hard",
       "rounds": 200,
       "decided": 200,
       "draws": 0,
-      "firstWins": 128,
-      "firstShare": 0.64,
+      "firstWins": 164,
+      "firstShare": 0.82,
       "ci": [
-        57.1,
-        70.3
+        76.1,
+        86.7
       ],
       "ends": {
-        "five": 196,
-        "tri3": 4
+        "five": 184,
+        "tri3": 16
       },
-      "medianPly": 35
+      "medianPly": 39
     }
   ]
 } as const;
