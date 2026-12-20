@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { List, NotebookPen, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { BlogSupportBanner } from '@/components/SupportLink';
+import { ListViews } from '@/components/article/ArticleViews';
 
 export type BlogGroup = { id: string; label: string; items: { slug: string; title: string; date: string; accent: string }[] };
 
@@ -33,7 +34,7 @@ function PostList({ groups, active, onPick, locale }: { groups: BlogGroup[]; act
                   <Link href={`/devlog/${it.slug}`} onClick={onPick} aria-current={on ? 'page' : undefined}
                     className={`flex gap-2.5 rounded-xl px-3 py-2 text-[13px] leading-5 transition ${on ? 'bg-white/10 font-black text-white' : 'font-bold text-white/55 hover:bg-white/[0.05] hover:text-white/85'}`}>
                     <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: it.accent }} />
-                    <span className="line-clamp-2 break-keep">{it.title}</span>
+                    <span className="min-w-0"><span className="line-clamp-2 break-keep">{it.title}</span><ListViews section="devlog" slug={it.slug} locale={locale} /></span>
                   </Link>
                 </li>
               );

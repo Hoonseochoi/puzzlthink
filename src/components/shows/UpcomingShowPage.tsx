@@ -8,6 +8,7 @@ import AdSlot from '@/components/AdSlot';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { GAMES } from '@/lib/gameCatalog';
@@ -69,6 +70,7 @@ export default async function UpcomingShowPage({ show, locale }: { show: Upcomin
         <p className="mt-6 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">{show.status[loc].toUpperCase()}</p>
         <h1 className="mt-2 break-keep text-[34px] font-black leading-tight tracking-[-0.05em] sm:text-5xl">{s.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{rich(s.lead)}</p>
+        <ArticleViews section="show" slug={show.slug} locale={locale} className="mt-3" />
 
         <aside className="mt-6 rounded-[16px] border border-(--accent)/40 bg-(--accent)/[0.06] p-4">
           <p className="text-xs font-black text-(--accent)">{u.unofficial}</p>

@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { BookOpen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { ListViews } from '@/components/article/ArticleViews';
 import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
@@ -98,6 +99,7 @@ export default async function GameTheoryHub({ params }: { params: Promise<{ loca
                     {run.items.map((a) => (
                       <li key={a.slug} className={`flex flex-col p-5 ${card}`}>
                         <h3 className="text-lg font-black"><Link href={articlePath(a.slug)} className="hover:text-(--accent)">{a[loc].title}</Link></h3>
+                        <ListViews section="game-theory" slug={a.slug} locale={locale} className="mt-1" />
                         <p className="mt-1.5 break-keep text-sm leading-7 text-white/55">{a[loc].summary}</p>
                         <Link href={articlePath(a.slug)} className="mt-auto inline-flex items-center gap-1 pt-4 text-xs font-black text-(--accent) hover:underline"><BookOpen size={13} />{c.read}</Link>
                       </li>

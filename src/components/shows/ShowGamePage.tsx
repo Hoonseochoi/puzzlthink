@@ -8,6 +8,7 @@ import AdSlot from '@/components/AdSlot';
 import SectionAd from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { anyGuidePath } from '@/content/guides';
@@ -74,6 +75,7 @@ export default async function ShowGamePage({ show, game, locale }: { show: Show;
         </div>
         <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{rich(c.lead)}</p>
+        <ArticleViews section="show-game" slug={articleSlug(show.slug, game.slug)} locale={locale} className="mt-3" />
 
         {show.spoiler && (
           <aside className="mt-6 rounded-[16px] border border-white/15 bg-white/[0.04] p-4">

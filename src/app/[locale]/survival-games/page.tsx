@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { ListViews } from '@/components/article/ArticleViews';
 import AdBand, { adRuns } from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import { card, prose, rich } from '@/components/guide/GuideBlocks';
@@ -114,6 +115,7 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
                 <li key={show.slug} className={`flex flex-col p-5 ${card}`} style={{ ['--accent' as string]: show.color }}>
                   <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-(--accent)">{show.status[loc].toUpperCase()}</p>
                   <h3 className="mt-1.5 break-keep text-xl font-black tracking-[-0.03em]"><Link href={upcomingPath(show)} className="hover:text-(--accent)">{show[loc].name}</Link></h3>
+                  <ListViews section="show" slug={show.slug} locale={locale} className="mt-1" />
                   <p className="mt-2.5 break-keep text-sm leading-6 text-white/60">{show[loc].summary}</p>
                   <Link href={upcomingPath(show)} className="mt-auto flex items-center gap-2 pt-4 text-sm font-black text-(--accent) hover:underline">{c.upcomingMore}<span aria-hidden>→</span></Link>
                 </li>
@@ -150,6 +152,7 @@ export default async function SurvivalGamesHub({ params }: { params: Promise<{ l
                   <li key={show.slug} className={`flex flex-col p-5 ${card}`} style={{ ['--accent' as string]: show.color }}>
                     <p className="font-mono text-[10px] font-bold tracking-[0.14em] text-(--accent)">{show.network[loc].toUpperCase()} · {ui.episodes(show.episodes)}</p>
                     <h3 className="mt-1.5 break-keep text-xl font-black tracking-[-0.03em]"><Link href={showPath(show)} className="hover:text-(--accent)">{s.name}</Link></h3>
+                    <ListViews section="show" slug={show.slug} locale={locale} className="mt-1" />
                     <p className="mt-1 font-mono text-[11px] text-white/45">{ui.aired} {airedRange(show)}</p>
                     <p className="mt-2.5 break-keep text-sm leading-6 text-white/60">{s.summary}</p>
                     {live.length > 0 && (

@@ -8,6 +8,7 @@ import AdSlot from '@/components/AdSlot';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import SideStickyAd from '@/components/SideStickyAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { Section, card, prose, rich } from '@/components/guide/GuideBlocks';
 import { anyGuidePath } from '@/content/guides';
@@ -74,7 +75,10 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         <h1 className="mt-2 break-keep text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <div className="mt-5 space-y-4">{c.intro.map((para, i) => <p key={i} className={`${prose} text-white/60`}>{rich(para)}</p>)}</div>
-        <p className="mt-5 text-[11px] font-bold text-white/35">{ui.updated} · {article.updated}</p>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p className="text-[11px] font-bold text-white/35">{ui.updated} · {article.updated}</p>
+          <ArticleViews section="board-games" slug={article.slug} locale={locale} />
+        </div>
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
           <p className="text-[11px] font-black tracking-[0.14em] text-white/40">{ui.toc}</p>

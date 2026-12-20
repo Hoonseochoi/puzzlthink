@@ -6,6 +6,7 @@ import AdSlot from '@/components/AdSlot';
 import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
+import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
 import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
@@ -80,6 +81,7 @@ export default async function GuidePage({ guide, locale }: { guide: GameGuide; l
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href={href} className="inline-flex items-center gap-2 rounded-full bg-(--accent) px-5 py-2.5 text-sm font-black text-black/85 hover:brightness-110"><Play size={15} fill="currentColor" />{ui.play}</Link>
           <p className="text-[11px] font-bold text-white/35">{ui.updated} · {guide.updated}</p>
+          <ArticleViews section="guide" slug={href.slice(1)} locale={locale} />
         </div>
 
         <nav className={`mt-8 p-5 ${card}`} aria-label={ui.toc}>
