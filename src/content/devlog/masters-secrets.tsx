@@ -1,4 +1,4 @@
-// 「고수들의 비법」 hub: the eight 고수 칼럼 compared, the principles they share and an index by game. Every number is the
+// 「고수들의 비법」 hub: the nine 고수 칼럼 compared, the principles they share and an index by game. Every number is the
 // same aggregate its column uses (2026-12-20); see each column's sources.
 import type { DevlogArticle } from './types';
 import { Link } from '@/i18n/routing';
@@ -17,6 +17,7 @@ const KEY: Record<string, { ko: string; en: string; rank: { ko: string; en: stri
   'ranker-hamster29': { ko: '확실하지 않으면 별 대신 점.', en: 'Unsure? A dot, not a star.', rank: { ko: '누리카베 1위 · 러시아장기 2위', en: '#1 Nurikabe · #2 Russian Janggi' } },
   'ranker-xogh': { ko: '어려운 규칙보다, 쉬운 규칙을 멈추지 말고.', en: 'Keep the easy rules going before hunting hard ones.', rank: { ko: '비나이로 1위 · 마슈 1위', en: '#1 Binairo · #1 Masyu' } },
   'ranker-jorilli': { ko: '긋기 전에 길을 보고, 긋기 시작하면 끝까지.', en: 'See the route, then draw it to the end.', rank: { ko: '컬러링크 1위', en: '#1 Color Link' } },
+  'ranker-killer': { ko: '첫 수는 외워 두고, 생각은 중반에 써요.', en: 'Know the first moves by heart; think in the middle game.', rank: { ko: '퍼즐의 탑 1위 · 매우 어려움 AI 6종 승리', en: '#1 Puzzle Tower · beat 6 hardest AIs' } },
   'ranker-baksudal': { ko: '지고 있어도, AI 말의 출구를 하나 더 막아요.', en: 'Even behind, close one more AI exit.', rank: { ko: '벽바둑 II 3위', en: '#3 Wall Go II' } },
 };
 
@@ -65,7 +66,9 @@ const INDEX: { game: { ko: string; en: string }; href: string; slugs: string[] }
   { game: { ko: '컬러링크', en: 'Color Link' }, href: '/color-link', slugs: ['ranker-jorilli'] },
   { game: { ko: '비나이로 · 마슈 · 라이트업', en: 'Binairo · Masyu · Light Up' }, href: '/binairo', slugs: ['ranker-xogh'] },
   { game: { ko: '누리카베 · 러시아장기', en: 'Nurikabe · Russian Janggi' }, href: '/nurikabe', slugs: ['ranker-hamster29'] },
-  { game: { ko: '벽바둑 II', en: 'Wall Go II' }, href: '/wallgo-2', slugs: ['ranker-baksudal'] },
+  { game: { ko: '벽바둑 II', en: 'Wall Go II' }, href: '/wallgo-2', slugs: ['ranker-baksudal', 'ranker-killer'] },
+  { game: { ko: '벽바둑 · 십이장기 · 블라인드 오목', en: 'Wall Go · 12 Janggi · Blind Gomoku' }, href: '/wallgo', slugs: ['ranker-killer'] },
+  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['ranker-killer'] },
 ];
 
 function Index({ loc }: { loc: Loc }) {
@@ -88,26 +91,26 @@ function copy(loc: Loc): DevlogArticle['ko'] {
   const ko = loc === 'ko';
   return {
     meta: {
-      title: ko ? '고수들의 비법 — 랭커 8명의 공략을 한눈에 | PUZZLTHINK' : "Masters' secrets: eight top players' playbooks at a glance | PUZZLTHINK",
+      title: ko ? '고수들의 비법 — 랭커 9명의 공략을 한눈에 | PUZZLTHINK' : "Masters' secrets: nine top players' playbooks at a glance | PUZZLTHINK",
       description: ko
-        ? '슬리더링크·안개 슬리더·스타배틀·노노그램·컬러링크·비나이로·누리카베·벽바둑 II 순위표 상위 8명의 플레이 기록으로 본 공략. 8명이 공통으로 지키는 원칙 다섯 가지와 게임별 목록.'
-        : "Playbooks from the play records of eight top-ranked players in Slitherlink, Fog Slither, Star Battle, Nonogram, Color Link, Binairo, Nurikabe and Wall Go II: five principles they share, and an index by game.",
+        ? '슬리더링크·안개 슬리더·스타배틀·노노그램·컬러링크·비나이로·누리카베·벽바둑·십이장기·블라인드 오목·퍼즐의 탑 순위표 상위 9명의 플레이 기록으로 본 공략. 9명이 공통으로 지키는 원칙 다섯 가지와 게임별 목록.'
+        : "Playbooks from the play records of nine top-ranked players in Slitherlink, Fog Slither, Star Battle, Nonogram, Color Link, Binairo, Nurikabe, Wall Go, 12 Janggi, Blind Gomoku and Puzzle Tower: five principles they share, and an index by game.",
       keywords: ko ? ['퍼즐 잘하는 법', '퍼즐 공략', '랭커 공략', '슬리더링크 공략', '스타배틀 공략', '노노그램 공략', '고수들의 비법'] : ['puzzle strategy', 'how to solve logic puzzles fast', 'top player tips', 'PUZZLTHINK'],
     },
     title: ko ? '고수들의 비법' : "Masters' secrets",
-    lead: ko ? '순위표 맨 위 8명은 무엇이 달랐을까요. 기록이 말하는 다섯 가지.' : 'What sets the top eight apart? Five things the records say.',
+    lead: ko ? '순위표 맨 위 9명은 무엇이 달랐을까요. 기록이 말하는 다섯 가지.' : 'What sets the top nine apart? Five things the records say.',
     intro: ko ? [
-      '순위표 상위권 플레이어 8명의 실제 플레이 기록(수 순서, 시간, 대국 복기)을 따라가 공략을 하나씩 정리했어요. 각 글에는 3~4개의 KEY, 따라 해 보기, 판의 단계별 운영이 있어요.',
-      '8명을 나란히 놓고 보니 게임이 달라도 겹치는 습관이 있었어요. 그리고 생각보다 **새로운 비기는 적었어요.** 고수들은 모두가 아는 기본을, 더 빨리 시작해서, 멈추지 않고, 틀리지 않게 해요.',
+      '순위표 상위권 플레이어 9명의 실제 플레이 기록(수 순서, 시간, 대국 복기)을 따라가 공략을 하나씩 정리했어요. 각 글에는 3~4개의 KEY, 따라 해 보기, 판의 단계별 운영이 있어요.',
+      '9명을 나란히 놓고 보니 게임이 달라도 겹치는 습관이 있었어요. 그리고 생각보다 **새로운 비기는 적었어요.** 고수들은 모두가 아는 기본을, 더 빨리 시작해서, 멈추지 않고, 틀리지 않게 해요.',
     ] : [
-      'We followed the real play records (move order, timing, match replays) of eight top-ranked players and wrote a playbook for each. Every column has 3–4 KEYs, drills, and play by phase.',
-      'Side by side, the eight share habits across very different games, and there are **fewer secret tricks than you would think.** The masters do the basics everyone knows: they start sooner, never stop, and don\'t make mistakes.',
+      'We followed the real play records (move order, timing, match replays) of nine top-ranked players and wrote a playbook for each. Every column has 3–4 KEYs, drills, and play by phase.',
+      'Side by side, the nine share habits across very different games, and there are **fewer secret tricks than you would think.** The masters do the basics everyone knows: they start sooner, never stop, and don\'t make mistakes.',
     ],
-    summary: ko ? '랭커 8명의 공략을 한눈에. 빠른 첫 수, 멈추지 않는 박자, 틀리지 않는 수, 같은 기본, 꾸준한 성장.' : 'Eight top players at a glance: a quick first move, no stopping, no mistakes, the same basics, steady growth.',
+    summary: ko ? '랭커 9명의 공략을 한눈에. 빠른 첫 수, 멈추지 않는 박자, 틀리지 않는 수, 같은 기본, 꾸준한 성장.' : 'Nine top players at a glance: a quick first move, no stopping, no mistakes, the same basics, steady growth.',
     sections: [
       {
         id: 'columns',
-        title: ko ? '8명의 공략' : 'The eight playbooks',
+        title: ko ? '9명의 공략' : 'The nine playbooks',
         lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY".',
         blocks: [{ type: 'figure', node: <Cards loc={loc} /> }],
       },
@@ -172,7 +175,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
             ['불쌍한 햄스터29', 'Star Battle', '1:06 (week one)', '0:23 (week five)'],
             ['박수달', 'Wall Go II vs hard AI', '59% wins (first days)', '76% (last days)'],
           ], caption: ko ? '조릴리님만 예외예요. 컬러링크는 처음 10판부터 12초였어요.' : '조릴리 is the exception: Color Link was 12 s from the first ten boards.' },
-          { type: 'p', text: ko ? '대전도 같아요. 박수달님은 어려움 AI와 2주를 둔 뒤에 매우 어려움에서 10승을 했고, 햄스터29님의 러시아장기 매우 어려움 승리는 첫 주 2승에서 둘째 주 9승이 됐어요. 늘 같은 첫 수(박수달님의 C5·F3, 햄스터29님의 가운데 큰 말)로 시작해 판마다 배운 게 쌓이게 한 것도 공통점이에요.' : 'Matches too: 박수달 played the hard AI for two weeks before winning ten times on the hardest level, and 햄스터29 went from 2 hardest-level Russian Janggi wins in week one to 9 in week two. Both always open the same way (C5 + F3; a large piece in the centre), so each game teaches something that carries over.' },
+          { type: 'p', text: ko ? '대전도 같아요. 박수달님은 어려움 AI와 2주를 둔 뒤에 매우 어려움에서 10승을 했고, 햄스터29님의 러시아장기 매우 어려움 승리는 첫 주 2승에서 둘째 주 9승이 됐어요. 늘 같은 첫 수(박수달님의 C5·F3, 햄스터29님의 가운데 큰 말)로 시작해 판마다 배운 게 쌓이게 한 것도 공통점이에요. 킬러님은 벽바둑 승리 24판을 모두 AI ○ 옆 배치로, 십이장기는 41수째까지 같은 수순으로 시작해요.' : 'Matches too: 박수달 played the hard AI for two weeks before winning ten times on the hardest level, and 햄스터29 went from 2 hardest-level Russian Janggi wins in week one to 9 in week two. Both always open the same way (C5 + F3; a large piece in the centre), so each game teaches something that carries over. 킬러 opened all 24 Wall Go wins beside the AI circles and plays the same 12 Janggi line up to ply 41.' },
         ],
       },
       {
@@ -196,7 +199,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
 const article: DevlogArticle = {
   slug: MASTERS_HUB_SLUG,
   category: 'players',
-  games: ['slitherlink', 'starbattle', 'nonogram', 'colorlink', 'binairo', 'wallgo2'],
+  games: ['slitherlink', 'starbattle', 'nonogram', 'colorlink', 'binairo', 'wallgo2', 'wallgo', 'janggi', 'blindGomoku'],
   published: '2026-12-20',
   updated: '2026-12-20',
   ko: copy('ko'),
