@@ -8,6 +8,7 @@ import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import SlitherDiagram from '@/components/slitherlink/SlitherDiagram';
 import LogicReplayButton from '@/components/logic/LogicReplay';
+import RankerColumnsLinks from '@/components/devlog/RankerColumnsLinks';
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata, SITE_URL, thumbImages } from '@/lib/seo';
 import { EXAMPLE, GUIDE_COPY, TECH_FIGURES } from '@/lib/slitherGuide';
 
@@ -143,6 +144,8 @@ export default async function SlitherGuidePage({ params }: { params: Promise<{ l
           <p className="mx-auto mt-2 max-w-md break-keep text-sm leading-7 text-white/85">{c.ctaBody}</p>
           <Link href="/slitherlink" className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-[#3b2a9e] hover:brightness-95"><Play size={16} fill="currentColor" />{c.ctaPlay}</Link>
         </section>
+
+        <RankerColumnsLinks game="slitherlink" locale={locale} />
 
         <section id="faq" className="mt-16 scroll-mt-20">
           <h2 className="text-2xl font-black tracking-[-0.03em]">{c.faqTitle}</h2>

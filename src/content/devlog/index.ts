@@ -41,8 +41,23 @@ import makingThreeMapPuzzles from './making-three-map-puzzles';
 import makingHexSlitherlink from './making-hex-slitherlink';
 import fixingMapStealClock from './fixing-map-steal-clock';
 import makingPuzzleTower from './making-puzzle-tower';
+// 랭커 플레이 분석 (category 'players'): the hub post first, then one post per player.
+import rankerHub from './how-rankers-solve-fast';
+import rankerPanda from './ranker-simsimhan-panda95';
+import rankerJamong from './ranker-jamong-sherbet';
+import rankerAmel from './ranker-amel';
+import rankerDasgwh from './ranker-dasgwh';
+import rankerGuat from './ranker-guat';
+import rankerMoru from './ranker-moru';
 
 const ARTICLES: DevlogArticle[] = [
+  rankerHub, // 2026-12-20
+  rankerPanda,
+  rankerJamong,
+  rankerAmel,
+  rankerDasgwh,
+  rankerGuat,
+  rankerMoru,
   fixingMapStealClock, // 2026-12-21
   makingHexSlitherlink, // 2026-12-20
   makingThreeMapPuzzles, // 2026-12-19
@@ -91,6 +106,7 @@ export const DEVLOG_CATEGORIES: { id: DevlogCategory; ko: string; en: string; ko
   { id: 'making', ko: '개발 이야기', en: 'Making of', koLead: '게임을 만들고 운영하면서 생긴 일을 실제 플레이 기록으로 따라가 본 글. 조금 수학적이에요.', enLead: 'Stories from building and running the games, followed through real play data — with a little maths.' },
   { id: 'ai', ko: 'AI 상대 만들기', en: 'Building the AI opponents', koLead: '난이도마다 AI가 수를 고르는 방법, 매우 어려움(헬모드) AI의 탐색, 그리고 사람이 파고들 수 있는 틈.', enLead: 'How each difficulty picks a move, how the Very Hard (hell) AIs search, and the gaps a human can use.' },
   { id: 'systems', ko: '사이트의 장치들', en: 'Site systems', koLead: '아이콘과 배지, 명예의 전당, 오픈 대전, 라운지 같은 게임 밖의 장치가 만들어진 과정.', enLead: 'How the things around the games were built: icons and badges, the Hall of Fame, open matches, the lounge.' },
+  { id: 'players', ko: '랭커 플레이 분석', en: 'How the rankers play', koLead: '순위표 위쪽 플레이어들의 실제 수 순서와 시간을 따라가, 어떻게 빨리 푸는지 정리하고 따라 할 수 있는 연습법으로 바꿨어요.', enLead: 'Top-ranked players\' real move order and timing, followed move by move: how they solve fast, turned into practice you can copy.' },
   { id: 'story', ko: '사이트 이야기', en: 'The site story', koLead: '커밋 기록으로 다시 짚어 본 PUZZLTHINK의 열흘.', enLead: "PUZZLTHINK's first days, retold from the commit history." },
 ];
 
