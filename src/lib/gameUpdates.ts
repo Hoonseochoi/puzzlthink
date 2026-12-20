@@ -30,6 +30,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/20', icon: MapIcon,
+        ko: { title: '이제 어느 칸이든 도전할 수 있어요', desc: '다른 지역 칸도 우리 땅과 붙어 있지 않아도 바로 도전할 수 있어요. 지도 어디든 기록을 넘으면 우리 땅이 되고, 5칸 한 줄 보너스는 그대로예요.' },
+        en: { title: 'Any cell can be tried now', desc: 'You no longer need land next to another region\'s cell to challenge it. Beat the record anywhere on the map to take it; the five-in-a-row bonus stays.' },
+      },
+      {
+        date: '12/20', icon: MapIcon,
         ko: { title: '퍼즐띵크 지역대전이 열렸어요', desc: '칸마다 안개 슬리더(8×8~11×11)·슬리더링크(11×11~13×13)·3개의 문 중 하나가 걸려 있고, 큰 판일수록 점수가 높아요. 3개의 문 칸은 한 번의 도전에서 5번째 방(또는 지금 기록보다 한 방 더)까지 가면 차지하고, 몇 번이든 다시 도전할 수 있어요.' },
         en: { title: 'The PUZZLTHINK Region War is open', desc: 'Every cell holds Fog Slither (8×8 to 11×11), Slitherlink (11×11 to 13×13) or 3 Doors, and bigger boards are worth more. A 3 Doors cell is yours when one run reaches room 5 (or one room past its record), with unlimited tries.' },
       },

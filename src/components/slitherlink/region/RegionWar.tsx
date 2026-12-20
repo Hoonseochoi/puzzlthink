@@ -71,7 +71,7 @@ function ago(at: string, now: string, t: ReturnType<typeof useTranslations>) {
 /**
  * 퍼즐띵크 지역대전 (PUZZLTHINK Region War; was 슬리더링크 대항전): an 11×11 board, empty when the season starts, each cell a
  * game for the week: 안개 슬리더, 슬리더링크 or 3개의 문 (PUZZLTHINK seasons deal them at random; older seasons were one
- * game). Win an empty cell first, or another region's cell next to your land with a better record, and it is your
+ * game). Win an empty cell first, or another region's cell anywhere with a better record, and it is your
  * region's; five in a line scores a bonus. The server decides every capture (20271217500000 … 20271230100000).
  */
 export default function RegionWar() {
