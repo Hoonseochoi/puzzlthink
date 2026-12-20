@@ -3,11 +3,20 @@
 // Boards cut a random Hamiltonian path into segments (so every cell is covered), and are kept only when a solver
 // finds that one filling and no other.
 //
+// Seeds from COLORLINK_UNIQUE_FROM up are checked by the exact counter. Older seeds (1…2,000,000,000, the whole
+// pool and every published board up to 12/2026) keep the old check, which could miss answers, so each of them still
+// builds the board it always did; some of those boards have more than one answer.
+//
 // Edges are numbered like 마슈: horizontals first (row-major, n-1 per row), then verticals.
 // Self-contained (no imports) so `scripts/logic-pool.ts` can run it in Node to build the puzzle pool.
 
 export const COLORLINK_SIZES = [5, 6, 7] as const;
 export const COLORLINK_CHALLENGE_SIZE = 7;
+/** First seed whose board is proven to have exactly one answer. Seeds run up to 2,147,483,647 (the pool's int column). */
+export const COLORLINK_UNIQUE_FROM = 2_000_000_001;
+const SEED_MAX = 2_147_483_647;
+/** A random seed in the unique range (practice and rooms). */
+export const uniqueSeed = (rand: () => number = Math.random) => COLORLINK_UNIQUE_FROM + Math.floor(rand() * (SEED_MAX - COLORLINK_UNIQUE_FROM + 1));
 
 /** `ends[cell]` = colour number (1…K) on the two stones of a pair, else 0. Edge marks: 0 empty, 1 line, 2 ✕. */
 export type ColorLinkPuzzle = { size: number; ends: number[] };
@@ -92,9 +101,18 @@ export function isSolved(p: ColorLinkPuzzle, marks: ArrayLike<number>): boolean 
 /**
  * Counts fillings up to `limit`: one colour at a time, a depth-first line from its first stone to its second,
  * pruned when an empty cell can no longer be passed through or a pair can no longer meet.
- * `cap` bounds the work (hitting it reports `limit`).
+ * Counts exactly what `isSolved` accepts. `cap` bounds the work (hitting it reports `limit`).
  */
 export function countSolutions(n: number, endsIn: number[], limit = 2, cap = 300_000): { count: number; sol: number[] | null } {
+  return search(n, endsIn, limit, cap, false);
+}
+
+/**
+ * `legacy` repeats the pre-12/2026 pruning: a pair whose two ends touch was taken as needing no empty cells, so an
+ * empty pocket only that line could fill (a detour out and back) was ruled out and real answers were missed.
+ * Only `generate` uses it, for old seeds, so they keep their boards.
+ */
+function search(n: number, endsIn: number[], limit: number, cap: number, legacy: boolean): { count: number; sol: number[] | null } {
   const { nbr } = geometry(n), N = n * n;
   const K = Math.max(...endsIn);
   const pairs: [number, number][] = [];
@@ -135,10 +153,12 @@ export function countSolutions(n: number, endsIn: number[], limit = 2, cap = 300
     }
     const touch = (cell: number) => { const set = new Set<number>(); for (const j of nbr[cell]) if (!occ[j]) set.add(region[j]); return set; };
     const served = new Uint8Array(regions);
+    // A pair whose ends touch can still join directly, or take a detour through any region touching both.
     const pairOk = (a: number, b: number) => {
-      if (nbr[a].includes(b)) return true;
+      const adjacent = nbr[a].includes(b);
+      if (legacy && adjacent) return true;
       const ta = touch(a), tb = touch(b);
-      let ok = false;
+      let ok = adjacent;
       for (const r of ta) if (tb.has(r)) { served[r] = 1; ok = true; }
       return ok;
     };
@@ -175,31 +195,47 @@ export function countSolutions(n: number, endsIn: number[], limit = 2, cap = 300
   return { count, sol };
 }
 
-/** A random Hamiltonian path: a serpentine, scrambled by backbite moves. */
+/**
+ * A random Hamiltonian path: a serpentine, scrambled by backbite moves.
+ * Works in place: `flip` stands for reversing the whole path, and a backbite reverses only the tail it cuts off,
+ * so each move costs the tail, not a copy of the path. Same draws and same path as the copying version it replaced.
+ */
 function randomPath(n: number, rand: () => number): number[] {
-  const { nbr } = geometry(n);
-  let path: number[] = [];
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) path.push(r * n + (r % 2 ? n - 1 - c : c));
-  const pos = new Int32Array(n * n);
-  for (let step = 0; step < n * n * 60; step++) {
-    if (rand() < 0.5) path.reverse();
-    path.forEach((cell, i) => { pos[cell] = i; });
-    const head = path[path.length - 1];
-    const options = nbr[head].filter((j) => j !== path[path.length - 2]);
+  const { nbr } = geometry(n), N = n * n;
+  const path = new Int32Array(N); // physical order; logical index i is path[flip ? N - 1 - i : i]
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) path[r * n + c] = r * n + (r % 2 ? n - 1 - c : c);
+  const pos = new Int32Array(N); // physical index of each cell
+  path.forEach((cell, i) => { pos[cell] = i; });
+  let flip = false;
+  const reverse = (lo: number, hi: number) => {
+    for (; lo < hi; lo++, hi--) {
+      const a = path[lo], b = path[hi];
+      path[lo] = b; pos[b] = lo; path[hi] = a; pos[a] = hi;
+    }
+  };
+  for (let step = 0; step < N * 60; step++) {
+    if (rand() < 0.5) flip = !flip;
+    const head = path[flip ? 0 : N - 1], before = path[flip ? 1 : N - 2];
+    const options = nbr[head].filter((j) => j !== before);
     const j = options[Math.floor(rand() * options.length)];
-    const k = pos[j];
-    path = path.slice(0, k + 1).concat(path.slice(k + 1).reverse());
+    const k = flip ? N - 1 - pos[j] : pos[j]; // logical index of j; the tail after it turns around
+    if (flip) reverse(0, N - 2 - k); else reverse(k + 1, N - 1);
   }
-  return path;
+  const out = Array.from(path);
+  return flip ? out.reverse() : out;
 }
 
 /** Board for (size, seed): coloured stone pairs and the answer as edge marks. Deterministic. */
 export function generate(n: number, seed: number): { ends: number[]; answer: number[] } {
   const N = n * n;
+  const exact = seed >= COLORLINK_UNIQUE_FROM;
   const colors = n <= 5 ? 5 : n === 6 ? 6 : 7;
+  let path: number[] = [];
   for (let attempt = 0; ; attempt++) {
     const rand = rng(seed * 7 + attempt * 7919 + n);
-    const path = randomPath(n, rand);
+    // Old seeds draw a new path every attempt. Unique-range seeds cut each path four ways first: fewer boards pass
+    // the exact check, and drawing the path is the slow part.
+    if (!exact || attempt % 4 === 0) path = randomPath(n, rand);
     // Cut points: K segments, each at least 3 cells long.
     const cuts: number[] = [];
     let room = N - colors * 3;
@@ -218,7 +254,7 @@ export function generate(n: number, seed: number): { ends: number[]; answer: num
     // Two stones of a pair side by side read as a mistake; skip those boards.
     const { nbr } = geometry(n);
     if (cuts.some((to, k) => nbr[path[k ? cuts[k - 1] : 0]].includes(path[to - 1]))) continue;
-    if (countSolutions(n, ends, 2).count === 1) return { ends, answer };
+    if (search(n, ends, 2, 300_000, !exact).count === 1) return { ends, answer };
   }
 }
 

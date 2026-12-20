@@ -50,7 +50,7 @@ function startRoom(state: LogicRoom): LogicRoom | null {
   if (occupied.length < 2 || occupied.length > maxPlayers(state.game)) return null;
   const n = occupied.length;
   return {
-    ...state, sid: newSid(), seats: occupied, phase: 'playing', playerCount: n, seed: newSeed(), startedAt: Date.now(),
+    ...state, sid: newSid(), seats: occupied, phase: 'playing', playerCount: n, seed: newSeed(state.game), startedAt: Date.now(),
     progress: Array(n).fill(0), solvedMs: Array(n).fill(null), gaveUp: Array(n).fill(false), winners: [],
   };
 }

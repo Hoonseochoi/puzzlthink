@@ -1710,6 +1710,16 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
   if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// 컬러 잇기 (src/lib/colorlink.ts): the uniqueness check now counts every answer, so new boards have exactly one (12/20).
+{
+  const log = GAME_UPDATES.colorlink;
+  if (log) log.items = [{
+    date: '12/20', icon: Wrench,
+    ko: { title: '이제 새 판은 답이 딱 하나예요', desc: '판을 만들 때 답이 하나뿐인지 빠짐없이 확인하도록 고쳤어요. 연습과 친구·공개 방은 바로, 새로운 맵은 판이 새로 채워지는 대로 적용돼요. 규칙대로 다 이으면 어떤 답이든 지금처럼 클리어예요.' },
+    en: { title: 'New boards now have exactly one answer', desc: 'Boards are now fully checked to have a single answer. Practice and friend/open rooms get them right away, new maps as the board pool is refilled. Any filling that follows the rules still clears, as before.' },
+  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 // Title screens (src/lib/gameTheme.ts TITLE_SCREEN): games that got the new first screen without a note of their own.
 const TITLE_SCREEN_NOTE: GameUpdate = {
   date: '12/17', icon: Sparkles,
