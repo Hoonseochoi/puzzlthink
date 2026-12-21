@@ -783,7 +783,8 @@ function ResultPanel({ t, outcome, soloOut, source, moves, min, ms, hints, signe
     lead = hints ? t('resHinted', { n: hints }) : atMin ? t('resPerfectLead', { n: count }) : t('resClearLead', { n: count, min, more: count - min, stars: s });
   } else if (source.kind === 'solo') {
     if (!so) { title = t('resClear'); lead = soloOut && !soloOut.ok ? t('resRejected') : t('resOffline'); }
-    else if (so.flag) { title = t('resFlagged'); lead = t('resFlaggedLead'); }
+    // 'below_min': fewer moves than the board's exact fewest — the server could not trust the count
+    else if (so.flag) { title = t('resFlagged'); lead = so.flag === 'below_min' ? t('resRejected') : t('resFlaggedLead'); }
     else if (so.newMin) { title = t('soloResMin'); lead = t('soloResMinLead', { n: so.moves, mins: so.mins }); }
     else if (so.atMin) { title = t('resPerfect'); lead = t('soloResMinAgain', { n: so.moves }); }
     else if (so.improved && so.prevBest !== null) { title = t('resBetter'); lead = t('soloResBetter', { n: so.moves, prev: so.prevBest, min: so.min, more: so.moves - so.min }); }
