@@ -22,6 +22,11 @@ export default function GlobalFooter() {
           <p className="mt-1 text-[11px] text-black/40">{t('tagline')}</p>
           <p className="mt-3 text-[11px] leading-5 text-black/50">{t('operationNotice')}</p>
           <p className="mt-2 max-w-sm text-[10px] leading-4 text-black/35">{t('unofficialNotice')}</p>
+          {/* Content rating from the IARC questionnaire (12/21). Rating only: no app download link here, since the app
+              carries no ads and the web is where they run. */}
+          <p className="mt-1 text-[10px] leading-4 text-black/35">{locale === 'en'
+            ? 'Content rating: IARC 3+ (all ages) · Rating ID 38a39726-5ab7-8afa-8630-3fdf1ddac86c'
+            : '콘텐츠 등급: 전체이용가 (IARC 3+) · 등급 ID 38a39726-5ab7-8afa-8630-3fdf1ddac86c'}</p>
           <p className="mt-1 text-[11px] text-black/45">{t('contactPartnership')} · <a href="mailto:contact@puzzlthink.com" className="font-bold hover:text-black">contact@puzzlthink.com</a></p>
         </div>
         <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] font-bold text-black/45">
