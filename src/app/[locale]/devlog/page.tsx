@@ -2,7 +2,7 @@
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { NotebookPen } from 'lucide-react';
+import { NotebookPen, Search } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { ListViews } from '@/components/article/ArticleViews';
 import AdBand, { adRuns } from '@/components/AdBand';
@@ -24,7 +24,7 @@ const COPY = {
       'PUZZLTHINK의 게임은 대부분 직접 짠 규칙 엔진과 AI 위에서 돌아가요. 이 노트는 그 안쪽 이야기예요. 처음엔 어떻게 만들었는지, 어떤 문제가 생겼는지, 그래서 무엇을 바꿨는지를 실제 코드와 커밋 기록을 따라가며 정리했어요.',
       'AI 글에는 난이도별로 AI가 실제로 하는 계산과 일부러 넣은 빈틈까지 그대로 적었어요. 이기고 싶은 분께는 공략이, 만드는 쪽이 궁금한 분께는 개발기가 될 거예요. 숫자는 모두 적어 둔 날짜에 집계한 값이에요.',
     ],
-    count: (n: number) => `글 ${n}개`, read: '읽기',
+    count: (n: number) => `글 ${n}개`, read: '읽기', jump: '카테고리', search: '연구소에서 글 찾기',
   },
   en: {
     metaTitle: 'Dev blog — how the PUZZLTHINK games and their AIs were built',
@@ -36,7 +36,7 @@ const COPY = {
       'Most PUZZLTHINK games run on rule engines and AIs written for this site. These notes are the inside story: how something was first built, what went wrong, and what was changed — following the actual code and commit history.',
       'The AI notes spell out what each difficulty really computes, including the gaps left in on purpose. If you want to win, read them as strategy; if you build things, read them as a dev diary. Every number is an aggregate taken on the date given.',
     ],
-    count: (n: number) => `${n} notes`, read: 'Read',
+    count: (n: number) => `${n} notes`, read: 'Read', jump: 'Categories', search: 'Search in the Game Lab',
   },
 } as const;
 
@@ -77,6 +77,15 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
         <p className="mt-3 break-keep text-lg font-black text-white/80">{c.lead}</p>
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>
         <p className="mt-8 text-xs font-black tracking-[0.1em] text-white/40">{c.count(live.length)}</p>
+        {/* Jump to a category, or search every post (and every other article) in 게임 연구소. */}
+        <nav aria-label={c.jump} className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {DEVLOG_CATEGORIES.map((cat, ci) => lists[ci].length > 0 && (
+            <a key={cat.id} href={`#${cat.id}`} className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 text-[12.5px] font-black text-white/75 hover:border-(--accent) hover:text-white">
+              {cat[loc]}<span className="font-mono text-[11px] text-white/35">{lists[ci].length}</span>
+            </a>
+          ))}
+          <Link href="/lab?c=devlog" className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-(--accent) px-3 text-[12.5px] font-black text-[#0a0b10] hover:brightness-110"><Search size={13} />{c.search}</Link>
+        </nav>
 
         {DEVLOG_CATEGORIES.map((cat, ci) => {
           const list = lists[ci];
