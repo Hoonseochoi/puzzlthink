@@ -9,7 +9,7 @@ import { Link } from '@/i18n/routing';
 import { GTBarChart } from '@/components/game-theory/GTCharts';
 import LogicDiagram from '@/components/logic/LogicDiagram';
 import { FIGURES } from '@/lib/logicGuide';
-import { PLAYER_COLUMNS, MASTERS_HUB_SLUG } from './playerColumns';
+import { PLAYER_COLUMNS, PLAYER_COUNT, MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT, type Loc } from './ranker-shared';
 
 export type { Loc };
@@ -163,7 +163,7 @@ export function versus(items: { label: string; me: string; all: string }[], head
 }
 
 type LinkItem = { href: string; label: string; sub?: string };
-function Links({ items }: { items: LinkItem[] }) {
+export function Links({ items }: { items: LinkItem[] }) {
   return (
     <ul className="grid gap-2 sm:grid-cols-2">
       {items.map((it) => (
@@ -186,7 +186,7 @@ export function closing(loc: Loc, o: { slug: string; key: string; why: string; g
   const ko = loc === 'ko';
   const cols: LinkItem[] = o.related.map((s) => PLAYER_COLUMNS.find((c) => c.slug === s)).filter((c) => c !== undefined)
     .map((c) => ({ href: `/devlog/${c.slug}`, label: c[loc].title, sub: c[loc].game }));
-  if (o.slug !== MASTERS_HUB_SLUG) cols.push({ href: `/devlog/${MASTERS_HUB_SLUG}`, label: ko ? '고수들의 비법 — 9명 한눈에 보기' : "Masters' secrets: all nine at a glance", sub: ko ? '공통 원칙과 게임별 목록' : 'Shared principles and an index by game' });
+  if (o.slug !== MASTERS_HUB_SLUG) cols.push({ href: `/devlog/${MASTERS_HUB_SLUG}`, label: ko ? `고수들의 비법 — ${PLAYER_COUNT}명 한눈에 보기` : `Masters' secrets: all ${PLAYER_COUNT} at a glance`, sub: ko ? '공통 원칙과 게임별 목록' : 'Shared principles and an index by game' });
   return {
     id: 'remember',
     title: ko ? '이 KEY 하나만 기억하세요' : 'If you remember one KEY',

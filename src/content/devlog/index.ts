@@ -52,9 +52,13 @@ import rankerXogh from './ranker-xogh';
 import rankerJorilli from './ranker-jorilli';
 import rankerBaksudal from './ranker-baksudal';
 import rankerKiller from './ranker-killer';
+import rankerDd from './ranker-dd';
+import killerTower100 from './killer-tower-100';
 
 const ARTICLES: DevlogArticle[] = [
   mastersHub, // 2026-12-20
+  killerTower100, // 2026-12-21
+  rankerDd, // 2026-12-21
   rankerGuat,
   rankerPanda,
   rankerGoguma,

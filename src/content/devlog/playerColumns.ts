@@ -8,12 +8,16 @@ export type PlayerColumn = {
   nickname: string;
   ko: { game: string; title: string };
   en: { game: string; title: string };
+  /** A tribute to a feat (not a play analysis): the subject popup says so. */
+  tribute?: boolean;
 };
 
 /** The hub article that lists every column. */
 export const MASTERS_HUB_SLUG = 'masters-secrets';
 
 export const PLAYER_COLUMNS: PlayerColumn[] = [
+  { slug: 'killer-tower-100', nickname: '킬러', tribute: true, ko: { game: '퍼즐의 탑 100층 첫 정복', title: '킬러님의 퍼즐의 탑 100층' }, en: { game: 'First to clear Puzzle Tower floor 100', title: "킬러's Puzzle Tower, floor 100" } },
+  { slug: 'ranker-dd', nickname: 'DD', ko: { game: '안개 슬리더', title: 'DD님의 안개 슬리더 공략법' }, en: { game: 'Fog Slither', title: "DD's Fog Slither playbook" } },
   { slug: 'ranker-guat', nickname: '구앗', ko: { game: '슬리더링크·안개 슬리더', title: '구앗님의 슬리더링크·안개 슬리더 공략법' }, en: { game: 'Slitherlink & Fog Slither', title: "구앗's Slitherlink & Fog Slither playbook" } },
   { slug: 'ranker-simsimhan-panda95', nickname: '심심한 판다95', ko: { game: '슬리더링크', title: '심심한 판다95님의 슬리더링크 공략법' }, en: { game: 'Slitherlink', title: "심심한 판다95's Slitherlink playbook" } },
   { slug: 'ranker-goguma', nickname: '고구마말랭이', ko: { game: '스타배틀', title: '고구마말랭이님의 스타배틀 공략법' }, en: { game: 'Star Battle', title: "고구마말랭이's Star Battle playbook" } },
@@ -24,5 +28,8 @@ export const PLAYER_COLUMNS: PlayerColumn[] = [
   { slug: 'ranker-killer', nickname: '킬러', ko: { game: '퍼즐의 탑·매우 어려움 AI', title: '킬러님의 공략법' }, en: { game: 'Puzzle Tower & the hardest AIs', title: "킬러's playbook" } },
   { slug: 'ranker-baksudal', nickname: '박수달', ko: { game: '벽바둑2', title: '박수달님의 벽바둑2 공략법' }, en: { game: 'Wall Go 2', title: "박수달's Wall Go 2 playbook" } },
 ];
+
+/** How many different players the columns are about (a player can have more than one column). */
+export const PLAYER_COUNT = new Set(PLAYER_COLUMNS.map((c) => c.nickname)).size;
 
 export const playerColumn = (slug: string) => PLAYER_COLUMNS.find((c) => c.slug === slug) ?? null;
