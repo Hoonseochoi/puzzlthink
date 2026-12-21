@@ -1,7 +1,8 @@
 // 오늘의 주차장 guide. Rules follow src/lib/parking.ts (the engine, the BFS solver, LEVEL_MOVES, stars) and
 // supabase/migrations/20271228100000_parking.sql (lots with owners: 30 new lots per KST day, 3 of them hidden stages
 // (hell), a 30-minute hold on a new lot, fewer moves steals, a tie keeps the owner, the fewest moves locks the lot, points
-// hard 1 / hell 3, ranking by points held). Solo mode (easy / normal / hard practice boards) has no points.
+// hard 1 / hell 3, ranking by points held). From 12/22 lots deal boards of 20–29 fewest moves and hidden stages 30+
+// (20271231150000_parking_20plus.sql). Solo mode (easy / normal / hard practice boards) has no points.
 // The worked example is DEMO in src/components/parking/ParkingArt.tsx (3 moves: C down 3, D up 1, the hypercar out).
 import type { GameGuide, GuideCard } from './types';
 import { DEMO, LotPicture } from '@/components/parking/ParkingArt';
@@ -15,7 +16,7 @@ const steps = (items: { title: string; body: string }[]): GuideCard[] => {
 const guide: GameGuide = {
   game: 'parking',
   origin: { kind: 'original' },
-  updated: '2026-12-18',
+  updated: '2026-12-22',
   related: ['kakuro', 'lightup', 'blockstack', 'slitherlink'],
   ko: {
     meta: {
@@ -60,8 +61,9 @@ const guide: GameGuide = {
           { type: 'table', head: ['난이도', '최소 수', '어디서', '느낌'], rows: [
             ['쉬움', '5~9수', '솔로 모드', '막은 차가 몇 대 안 돼요'],
             ['중간', '10~16수', '솔로 모드', '한 차를 빼려면 다른 차부터 비켜야 해요'],
-            ['어려움', '17~25수', '솔로 모드 · 챌린지 1점', '여러 차가 줄줄이 얽혀 있어요'],
-            ['히든 스테이지 : 헬모드', '26수 이상', '챌린지 3점', '하루 30곳 중 3곳, 같은 차를 여러 번 오가야 해요'],
+            ['어려움', '17~25수', '솔로 모드', '여러 차가 줄줄이 얽혀 있어요'],
+            ['챌린지 주차장', '20~29수', '챌린지 1점', '하루 30곳 중 27곳, 긴 사슬을 차례로 풀어야 해요'],
+            ['히든 스테이지 : 헬모드', '30수 이상', '챌린지 3점', '하루 30곳 중 3곳, 같은 차를 여러 번 오가야 해요'],
           ], caption: '솔로 모드는 로그인 없이 쉬움·중간·어려움을 풀어요. 최소 수로 풀면 ★3, 조금 넘기면 ★2, 풀기만 해도 ★1이에요.' },
         ],
       },
@@ -117,11 +119,11 @@ const guide: GameGuide = {
         title: '챌린지 — 새로운 맵, 뺏기, 잠금, 히든 스테이지',
         blocks: [
           { type: 'list', items: [
-            '**새로운 맵 받기**를 누르면 아직 주인 없는 오늘의 주차장 하나를 받아요. 새 주차장은 **한국 시간 하루 30곳**만 열리고, 어려움 주차장은 **1점**이에요.',
+            '**새로운 맵 받기**를 누르면 아직 주인 없는 오늘의 주차장 하나를 받아요. 새 주차장은 **한국 시간 하루 30곳**만 열리고, 모두 **최소 20수 이상**인 어려운 판이에요. 보통 주차장(20~29수)은 **1점**이에요.',
             '받은 주차장은 **30분** 동안 나만 풀 수 있어요. 30분 안에 빼면 첫 **주인**이 되고, 못 빼면 다른 사람에게 다시 풀려요. 한 번에 한 곳만 받아 둘 수 있어요.',
             '주인이 있는 주차장은 누구나 도전할 수 있어요. 주인보다 **적은 수**로 빼면 주차장과 점수를 뺏어요. 수가 같으면 먼저 뺀 주인이 지켜요. 빼앗기면 다음에 들어왔을 때 알려 드려요.',
             '누군가 **최소 수**로 빼면 그 주차장은 **잠겨요.** 더는 뺏을 수 없고, 주인의 풀이를 다시보기로 볼 수 있어요.',
-            '30곳 중 무작위 3곳은 숨겨진 **「히든 스테이지 : 헬모드」**예요. 받는 순간 화면이 붉게 바뀌며 드러나요. 최소 26수 이상으로 훨씬 어렵고, 차지하면 **3점**과 히든 스테이지 전용 아이콘을 받아요. 주인이 생기기 전에는 목록에 보통 주차장처럼 보이지 않아요.',
+            '30곳 중 무작위 3곳은 숨겨진 **「히든 스테이지 : 헬모드」**예요. 받는 순간 화면이 붉게 바뀌며 드러나요. 최소 **30수 이상**으로 훨씬 어렵고, 차지하면 **3점**과 히든 스테이지 전용 아이콘을 받아요. 주인이 생기기 전에는 목록에 보통 주차장처럼 보이지 않아요.',
             '오늘의 새 주차장이 다 나가면 남의 주차장을 뺏을 수밖에 없어요. 랭킹은 **가진 주차장의 점수 합계**, 같으면 먼저 도달한 사람이 앞서요. 1위는 왕관을 받아요.',
             '주차장에는 힌트가 없어요. 로그인하지 않아도 풀 수는 있지만 기록은 남지 않아요.',
           ] },
@@ -184,8 +186,9 @@ const guide: GameGuide = {
           { type: 'table', head: ['Level', 'Fewest moves', 'Where', 'Feel'], rows: [
             ['Easy', '5–9', 'Solo mode', 'Only a few cars in the way'],
             ['Normal', '10–16', 'Solo mode', 'One car has to wait for another to move'],
-            ['Hard', '17–25', 'Solo mode · Challenge 1 pt', 'Cars tangled in chains'],
-            ['Hidden Stage: Hell Mode', '26+', 'Challenge 3 pt', '3 of the 30 daily lots; some cars go back and forth'],
+            ['Hard', '17–25', 'Solo mode', 'Cars tangled in chains'],
+            ['Challenge lot', '20–29', 'Challenge 1 pt', '27 of the 30 daily lots; long chains to untangle in order'],
+            ['Hidden Stage: Hell Mode', '30+', 'Challenge 3 pt', '3 of the 30 daily lots; some cars go back and forth'],
           ], caption: 'Solo mode has Easy, Normal and Hard, no sign-in. The fewest moves earn ★3, a little over earns ★2, and any clear earns ★1.' },
         ],
       },
@@ -241,11 +244,11 @@ const guide: GameGuide = {
         title: 'Challenge — new lots, stealing, locking, hidden stages',
         blocks: [
           { type: 'list', items: [
-            'Tap **Get a new lot** to get one of today’s lots nobody owns yet. Only **30 open each day** (Korean time); a Hard lot is worth **1 pt**.',
+            'Tap **Get a new lot** to get one of today’s lots nobody owns yet. Only **30 open each day** (Korean time), and every one needs **20 or more moves**; a regular lot (20–29) is worth **1 pt**.',
             'A lot you take is yours alone for **30 minutes**. Get out in time and you become its first **owner**; otherwise it is freed for others. You can hold one at a time.',
             'Anyone can challenge an owned lot. Get out in **fewer moves** than the owner to steal the lot and its points. On a tie, the earlier owner keeps it. If yours is stolen, you’ll be told next time you visit.',
             'When someone gets out in **the fewest moves**, the lot **locks**: no one can steal it, and the owner’s solution can be replayed.',
-            'Three of the 30, at random, are a hidden **“Hidden Stage: Hell Mode”**. The screen turns red the moment you take one. They need 26 or more moves, and owning one gives **3 pt** and the hidden stage’s own icon. Until it has an owner it doesn’t show in the list.',
+            'Three of the 30, at random, are a hidden **“Hidden Stage: Hell Mode”**. The screen turns red the moment you take one. They need **30 or more moves**, and owning one gives **3 pt** and the hidden stage’s own icon. Until it has an owner it doesn’t show in the list.',
             'Once today’s new lots are gone, stealing is the only way to gain. The ranking adds up the **points of the lots you hold**; on a tie, whoever got there first leads. #1 wears the crown.',
             'Lots have no hints. You can play without signing in, but nothing is recorded.',
           ] },

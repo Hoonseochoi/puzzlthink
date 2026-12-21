@@ -3,10 +3,12 @@
 //   from crypto and are not written anywhere). Each random lot gives one board, to the level that is furthest from its
 //   count (hell first), so the scarce hell boards come as fast as the lots allow. Run several at once for speed, then
 //   merge:
-//     node scripts/parking/pool.ts gen <out.jsonl> [hard=1000] [hell=110]
+//     node scripts/parking/pool.ts gen <out.jsonl> [hard=1000] [hell=110] [hellmin=26]
+//       hellmin raises the fewest moves a hell board needs (hellmin=30: only boards the hidden stages deal since 12/22).
 //     node scripts/parking/pool.ts sql <out.sql> <in.jsonl>…      (INSERTs for public.parking_boards, duplicates dropped;
 //                                                                 only hard and hell rows: the challenge has no others)
-//   What is left on the server: scripts/parking/status.sh. One day uses 27 hard and 3 hell (「히든 스테이지 : 헬모드」).
+//   What is left on the server: scripts/parking/status.sh. Since 12/22 the server deals by fewest moves, not by level:
+//   27 boards of 20–29 and 3 of 30+ (「히든 스테이지 : 헬모드」) a day; boards under 20 are not dealt as lots.
 //   Practice boards (shipped with the page, src/lib/parkingPractice.json; not secret):
 //     node scripts/parking/pool.ts practice [easy=60] [normal=60] [hard=60]
 //   Distribution of fewest moves over random lots (the deepest board of each, for the report):
@@ -40,7 +42,9 @@ function practiceBoards(): Set<string> {
 if (cmd === 'gen') {
   const out = rest[0];
   if (!outside(out)) { console.error('usage: node scripts/parking/pool.ts gen <file outside the repository> [hard=…] [hell=…] [easy=0] [normal=0]'); process.exit(1); }
-  const want = { easy: 0, normal: 0, hard: 1000, hell: 110, ...kv(rest) } as Record<PoolLevel, number>;
+  const { hellmin, ...counts } = kv(rest);
+  const want = { easy: 0, normal: 0, hard: 1000, hell: 110, ...counts } as Record<PoolLevel, number>;
+  const range = (level: PoolLevel): [number, number] => level === 'hell' && hellmin ? [Math.max(hellmin, LEVEL_MOVES.hell[0]), LEVEL_MOVES.hell[1]] : LEVEL_MOVES[level];
   const have: Record<PoolLevel, number> = { easy: 0, normal: 0, hard: 0, hell: 0 };
   const avoid = practiceBoards();
   const t0 = Date.now();
@@ -52,7 +56,7 @@ if (cmd === 'gen') {
     if (!e) continue;
     for (const level of ['hell', 'hard', 'normal', 'easy'] as PoolLevel[]) {
       if (have[level] >= want[level]) continue;
-      const b = pickFrom(e, rand, LEVEL_MOVES[level][0], LEVEL_MOVES[level][1]);
+      const b = pickFrom(e, rand, ...range(level));
       if (!b) continue;
       if (avoid.has(b.board)) break;
       check(b.board, b.min);
