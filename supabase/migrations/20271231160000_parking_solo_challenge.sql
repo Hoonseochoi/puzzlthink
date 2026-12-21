@@ -9,7 +9,7 @@
 -- 2. Runs: parking_solo_start(no) starts a run on the server (a member's earlier open solo run is left: 'left');
 --    parking_solo_finish(run, steps) replays the move log with parking_replay, checks the timing with parking_pace (a
 --    flagged clear is kept with its flag and counts for nothing) and keeps the member's best (fewest) moves per board in
---    parking_solo_best. A count under the board's stored fewest means the pool's number was wrong: the clear sets it.
+--    parking_solo_best. A count under the board's fewest moves (exact, from a breadth-first search) is flagged 'below_min' and counts for nothing.
 -- 3. Record: 최소수 클리어 = boards whose best equals the board's fewest moves (worked out on read, so a corrected fewest
 --    counts right); also boards cleared at all. parking_solo_me / parking_solo_list (the numbered list with the caller's
 --    best per board, the fewest moves of each, never a solution).
@@ -45,7 +45,7 @@ create table if not exists public.parking_solo_runs (
   moves smallint,
   ms int,
   steps jsonb,                     -- the move log as sent: [[cell, delta, ms], …] (cell −1 = undo, −2 = restart)
-  flag text,                       -- a clear that does not count: 'fast' | 'rate'
+  flag text,                       -- a clear that does not count: 'fast' | 'rate' | 'below_min'
   pace jsonb
 );
 create index if not exists parking_solo_runs_open on public.parking_solo_runs (user_id) where finished_at is null;
@@ -152,7 +152,7 @@ begin
   select * into r from public.parking_solo_runs where id = p_run and user_id = uid and finished_at is null for update;
   if not found then raise exception 'not_found'; end if;
   v_took := (extract(epoch from clock_timestamp() - r.started_at) * 1000)::int;
-  select * into s from public.parking_solo_boards where no = r.no for update;
+  select * into s from public.parking_solo_boards where no = r.no;
   rep := public.parking_replay(s.board, p_steps, v_took);
   if not (coalesce((rep ->> 'ok')::boolean, false) and coalesce((rep ->> 'solved')::boolean, false)) then
     update public.parking_solo_runs set finished_at = clock_timestamp(), result = 'fail', ms = v_took, pace = rep - 'board',
@@ -162,14 +162,13 @@ begin
   end if;
   v_moves := (rep ->> 'moves')::int;
   v_flag := public.parking_pace(rep, v_took);
+  -- The pool's fewest moves come from a breadth-first search, so a count under it means a replay bug or a forged log:
+  -- kept with a flag, counts for nothing, and the board's number is left alone.
+  if v_flag is null and v_moves < s.min_moves then v_flag := 'below_min'; end if;
   st := public.parking_solo_stand(uid);
   before_mins := (st ->> 'mins')::int; before_rank := (st ->> 'rank')::int;
   select x.moves into prev from public.parking_solo_best x where x.user_id = uid and x.no = s.no for update;
   if v_flag is null then
-    if v_moves < s.min_moves then   -- the pool's number was wrong: the clear sets it
-      update public.parking_solo_boards set min_moves = v_moves where no = s.no returning * into s;
-      update public.parking_boards set min_moves = v_moves where id = s.board_id;
-    end if;
     if prev is null then
       insert into public.parking_solo_best (user_id, no, moves, ms, run, first_at, best_at)
       values (uid, s.no, v_moves, v_took, r.id, clock_timestamp(), clock_timestamp());
