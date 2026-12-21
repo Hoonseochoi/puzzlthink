@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '오늘의 주차장', en: 'Today’s Parking Lot' },
     items: [
       {
+        date: '12/22', icon: Target,
+        ko: { title: '솔로 챌린지가 열렸어요', desc: '최소 19수 이하 주차장들에 번호를 붙였어요. 뺏기 없이 원하는 판을 골라 풀고, 최소 수로 푼 판 수가 내 기록이 돼요. 그 수로 매기는 솔로 챌린지 랭킹도 있어요.' },
+        en: { title: 'Solo challenge is open', desc: 'A numbered list of lots that need 19 moves or fewer. Pick any board and play, no stealing; your record is how many you clear in the fewest moves, with a ranking of its own.' },
+      },
+      {
         date: '12/22', icon: Flame,
         ko: { title: '챌린지 주차장이 최소 20수 이상으로 어려워졌어요', desc: '오늘부터 새 주차장 30곳은 모두 최소 20수 이상인 판이에요. 보통 주차장은 20~29수(1점), 「히든 스테이지 : 헬모드」 3곳은 최소 30수 이상(3점)이에요. 어제까지 열린 주차장은 그대로예요.' },
         en: { title: 'Challenge lots now need 20+ moves', desc: 'From today all 30 new lots need at least 20 moves: regular lots 20–29 (1 pt), and the 3 “Hidden Stage: Hell Mode” lots 30 or more (3 pt). Lots opened before today stay as they were.' },
