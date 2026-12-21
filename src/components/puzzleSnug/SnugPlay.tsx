@@ -240,7 +240,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     const c = cellRef.current;
     let vmax = 0;
     for (let i = 1; i < d.samples.length; i++) { const a = d.samples[i - 1], z = d.samples[i]; vmax = Math.max(vmax, Math.abs(z.y - a.y) / Math.max(1, z.t - a.t)); }
-    if (dt <= 280 && Math.abs(dy) >= 18 && Math.abs(dy) >= 1.6 * Math.abs(dx) && Math.abs(dy) <= 2.6 * c && vmax >= 0.35) {
+    if (dt <= 320 && Math.abs(dy) >= 18 && Math.abs(dy) >= 1.6 * Math.abs(dx) && Math.abs(dy) <= 2.6 * c && vmax >= 0.35) {
       turn(d.p, 'flip', d.grab);
       return;
     }
