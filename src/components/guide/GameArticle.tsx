@@ -32,12 +32,13 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
   const flagged = c.sections.filter((s) => s.onGamePage);
   const shown = flagged.length ? flagged : c.sections.slice(0, 3);
   const rest = c.sections.filter((s) => !shown.includes(s));
-  // One unit every 2 sections (SectionAd): the in-article unit at the first spot (never at the top, which sits right
-  // under the how-to ad: two ads ~230px apart on phones), thin banners after it. A lone section still gets the unit.
+  // One unit every 2 sections (SectionAd): the in-article unit at the first spot (never at the top, right under the
+  // entry screen and tutorial), thin banners after it. A lone section still gets the unit.
   // With the usual 4 sections that left one unit for the whole guide part (~4,500px on phones, 12/20 audit), so the
-  // section before the last one gets a thin banner too (each section is over a phone screen tall there), and a unit
-  // closes the guide after the FAQ (see below). Right after the in-article unit, sections are shorter on wide screens,
-  // so that banner keeps more room above it there (600px between units).
+  // section before the last one gets a thin banner too (each section is over a phone screen tall there). Right after
+  // the in-article unit, sections are shorter on wide screens, so that banner keeps more room above it there (600px
+  // between units). No closing unit after the FAQ (dropped 12/21): it was the deepest unit on a game page, 8–13
+  // screens down, just above the other-games links, where readers mostly flick past to the end.
   const spots = sectionAdSpots(shown.length);
   if (shown.length >= 4 && !spots.includes(shown.length - 2)) spots.push(shown.length - 2);
   const mid = spots[0] ?? 0;
@@ -74,9 +75,6 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         <h2 className="mt-16 text-2xl font-black tracking-[-0.03em]">{ui.faq}</h2>
         <dl className="mt-5 space-y-5">{c.faq.map((f) => <div key={f.q}><dt className="font-black">{f.q}</dt><dd className="mt-1 break-keep text-sm leading-7 text-white/60">{rich(f.a)}</dd></div>)}</dl>
         {c.disclaimer && <p className="mt-12 text-[11px] leading-5 text-white/30">{c.disclaimer}</p>}
-        {/* Closing unit after the FAQ (text only above it). Its bottom band plus this section's padding keep the
-            "다른 게임도 해 보세요" links below about 150px away. */}
-        <AdSlot placement="inline" tone="dark" className="mt-14 pb-10" />
       </article>
     </section>
   );

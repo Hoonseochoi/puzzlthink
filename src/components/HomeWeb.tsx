@@ -352,7 +352,8 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             <FeedList items={feed} />
             <IconCollectionLink />
             <LabLink uid="lab-home-rail" />
-            {/* Sticky ads must be 300px wide or less and desktop-only (AdSense), so a fixed size and .ad-sticky-xl. */}
+            {/* Sticky ads must be 300px wide or less and desktop-only (AdSense), so a fixed size and .ad-sticky-xl, which
+                also hides it where it would not stick. */}
             <div className="ad-sticky-xl"><AdSlot placement="rail" size={STICKY_AD_SIZE} /></div>
           </aside>
         </div>

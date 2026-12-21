@@ -170,8 +170,11 @@ button:disabled { cursor: default; }
 .result-ad.ad-late .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: flex; }
 .result-ad.ad-late ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 250px; }
 /* Sticky ads: AdSense allows them on desktop only, so the home rail sticks only on wide windows driven by a mouse
- * (not tablets). The article/list pages' right-margin unit checks the same in SideStickyAd. */
-@media (min-width: 1280px) and (hover: hover) and (pointer: fine) { .ad-sticky-xl { position: sticky; top: 6rem; } }
+ * (not tablets). The article/list pages' right-margin unit checks the same in SideStickyAd. Elsewhere the rail unit is
+ * not shown at all (display:none, so never requested): unstuck, it sat at the foot of a long rail, below the profile
+ * card and the live feed, and was rarely scrolled to. */
+.ad-sticky-xl { display: none; }
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) { .ad-sticky-xl { display: block; position: sticky; top: 6rem; } }
 
 /* 뒤집기 오목: a captured stone hops and spins over from the old colour to the new one (rippling outward), the flip count pops up. */
 @keyframes flip-omok-turn {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from 'react';
+import { useOverAd } from '@/lib/useOverAd';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, LogOut, Maximize2 } from 'lucide-react';
 import {
@@ -12,12 +13,18 @@ import {
  *  - 전체 모드 on: a slim 축소 bar at the bottom (the game sits above it);
  *  - 전체 모드 off: a small 전체 모드 tab on the left edge brings it back;
  *  - leaving a game in progress (back past 전체 모드, a link, closing or reloading the tab) asks first.
+ * Both the bar and the tab fade out and take no taps while an ad scrolls under them (useOverAd): the play-area ad stays
+ * visible in 전체 모드, and a tap meant for either must never land on it, nor may either cover it (AdSense).
  * The rest of the logic lives in focusStore.ts.
  */
 export default function FocusLayer() {
   const t = useTranslations('FocusMode');
   const { active, playing, focus, dialog } = useFocusState();
   const stayRef = useRef<HTMLButtonElement>(null);
+  const barRef = useRef<HTMLButtonElement>(null);
+  const tabRef = useRef<HTMLButtonElement>(null);
+  const barOverAd = useOverAd(barRef, active && focus);
+  const tabOverAd = useOverAd(tabRef, active && !focus && playing);
 
   useEffect(() => {
     if (!active) return;
@@ -75,16 +82,16 @@ export default function FocusLayer() {
       {focus ? (
         <div data-focus-ui className="focus-bar fixed inset-x-0 bottom-0 z-[88] flex justify-center pb-[env(safe-area-inset-bottom)]">
           <button
-            type="button" onClick={exitFocus} aria-label={t('shrinkLabel')} title={t('shrinkLabel')}
-            className="flex h-[var(--focus-bar)] w-[132px] items-center justify-center gap-1 rounded-t-[10px] border border-b-0 border-white/12 bg-[#16161c]/90 text-[10px] font-black tracking-[0.06em] text-white/60 backdrop-blur transition hover:text-white"
+            ref={barRef} type="button" onClick={exitFocus} aria-label={t('shrinkLabel')} title={t('shrinkLabel')}
+            className={`flex h-[var(--focus-bar)] w-[132px] items-center justify-center gap-1 rounded-t-[10px] border border-b-0 border-white/12 bg-[#16161c]/90 text-[10px] font-black tracking-[0.06em] text-white/60 backdrop-blur transition hover:text-white ${barOverAd ? 'pointer-events-none opacity-0' : ''}`}
           >
             <ChevronDown size={12} />{t('shrink')}
           </button>
         </div>
       ) : playing && (
         <button
-          type="button" data-focus-ui onClick={enterFocus} aria-label={t('fullLabel')} title={t('fullLabel')}
-          className="focus-tab fixed left-0 top-[42%] z-[88] flex w-[19px] flex-col items-center gap-1 rounded-r-[8px] border border-l-0 border-white/15 bg-[#16161c]/85 py-2 text-[9px] font-black text-white/75 shadow-[0_6px_20px_rgba(0,0,0,.35)] backdrop-blur transition hover:text-white"
+          ref={tabRef} type="button" data-focus-ui onClick={enterFocus} aria-label={t('fullLabel')} title={t('fullLabel')}
+          className={`focus-tab fixed left-0 top-[42%] z-[88] flex w-[19px] flex-col items-center gap-1 rounded-r-[8px] border border-l-0 border-white/15 bg-[#16161c]/85 py-2 text-[9px] font-black text-white/75 shadow-[0_6px_20px_rgba(0,0,0,.35)] backdrop-blur transition hover:text-white ${tabOverAd ? 'pointer-events-none opacity-0' : ''}`}
         >
           <Maximize2 size={12} />
           <span className="[writing-mode:vertical-rl]">{t('full')}</span>

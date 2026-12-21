@@ -62,7 +62,7 @@ export default async function TextGuide({ locale, namespace, figure, game }: {
           ))}
         </div>
 
-        {/* Mid-article (before the strategies), not at the top: the top sat right under the how-to ad on phones. */}
+        {/* Mid-article (before the strategies), not at the top: the top sits right under the opening banner. */}
         <AdSlot placement="articleMid" tone="dark" className="mx-auto mt-14 max-w-3xl" />
 
         <h2 className="mt-14 text-xl font-extrabold">{t('strategyTitle')}</h2>
@@ -109,9 +109,6 @@ export default async function TextGuide({ locale, namespace, figure, game }: {
         <h2 className="mt-14 text-xl font-extrabold">{t('faqTitle')}</h2>
         <dl className="mt-4 space-y-5">{faq.map((item) => <div key={item.q}><dt className="text-sm font-extrabold">{item.q}</dt><dd className="mt-1 text-sm leading-7 text-white/55">{item.a}</dd></div>)}</dl>
         <p className="mt-12 text-[11px] leading-5 text-white/30">{t('disclaimer')}</p>
-        {/* Closing unit after the FAQ (text only above it). Its bottom band plus this section's padding keep the
-            "다른 게임도 해 보세요" links below about 150px away. */}
-        <AdSlot placement="inline" tone="dark" className="mt-14 pb-10" />
       </article>
     </section>
   );
