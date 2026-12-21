@@ -108,7 +108,8 @@ export default async function LabPage({ params, searchParams }: { params: Promis
     q: searchText([a.title, a.series?.title, CATEGORY[a.category][l].title, ...a.games.flatMap((g) => [gameNames.get(g), g]), ...a.keywords]),
   }));
   const series: LabSeriesMeta[] = seriesList.map((s) => ({ id: s.id, c: s.category, title: s.title, lead: s.lead, href: s.href, n: s.count }));
-  const frontSeries = SERIES_ORDER.filter((id) => (seriesList.find((s) => s.id === id)?.count ?? 0) >= 2);
+  // At most 8 tiles: two even rows on desktop, four on phones.
+  const frontSeries = SERIES_ORDER.filter((id) => (seriesList.find((s) => s.id === id)?.count ?? 0) >= 2).slice(0, 8);
   const gameCount = new Map<string, number>();
   for (const a of articles) for (const g of a.games) if (gameNames.has(g)) gameCount.set(g, (gameCount.get(g) ?? 0) + 1);
   const games: LabGameMeta[] = [...gameCount].map(([id, n]) => ({ id, name: gameNames.get(id)!, n }))

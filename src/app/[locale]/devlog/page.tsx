@@ -72,7 +72,7 @@ export default async function DevlogHub({ params }: { params: Promise<{ locale: 
       ] }} />
       <div className="mx-auto max-w-4xl">
         <Link href="/" className="text-xs font-bold text-white/45 hover:text-white">← PUZZLTHINK</Link>
-        <p className="mt-6 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><NotebookPen size={12} />PUZZLTHINK DEV BLOG</p>
+        <p className="mt-6 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)"><NotebookPen size={12} />PUZZLTHINK DEV BLOG</p>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{c.title}</h1>
         <p className="mt-3 break-keep text-lg font-black text-white/80">{c.lead}</p>
         <div className="mt-5 max-w-3xl space-y-4">{c.intro.map((p) => <p key={p} className="break-keep text-[15px] leading-8 text-white/60">{p}</p>)}</div>

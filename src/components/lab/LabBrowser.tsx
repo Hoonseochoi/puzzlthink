@@ -185,7 +185,7 @@ export default function LabBrowser({ locale, items, categories, series, frontSer
           {newest.length > 0 && (
             <section aria-labelledby="lab-new" className="mt-7">
               <h2 id="lab-new" className="flex items-center gap-1.5 text-[18px] font-black tracking-[-0.03em]"><Flame size={17} className="text-[#ff6b4a]" />{ui.newTitle}</h2>
-              <ul className="-mx-4 mt-3 flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+              <ul className="-mx-4 mt-3 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
                 {newest.map((k, i) => {
                   const a = byKey.get(k);
                   if (!a) return null;
@@ -334,7 +334,7 @@ export default function LabBrowser({ locale, items, categories, series, frontSer
               <Fragment key={`run-${start}`}>
                 {ri > 0 && <AdBand key={`band-${start}`} className="pb-28 pt-36" />}
                 <ul className={`${ri ? '' : 'mt-3'} divide-y divide-black/[0.07] overflow-hidden rounded-[18px] bg-white ring-1 ring-black/[0.06]`}>
-                  {visible.slice(start, end).map((a) => <Row key={a.k} a={a} c={cat(a.c)} series={a.s ? seriesById.get(a.s) : undefined} gameName={gameName} locale={locale} />)}
+                  {visible.slice(start, end).map((a) => <Row key={a.k} a={a} c={cat(a.c)} tag={!f.c} series={a.s ? seriesById.get(a.s) : undefined} gameName={gameName} locale={locale} />)}
                 </ul>
               </Fragment>
             );
@@ -351,8 +351,8 @@ export default function LabBrowser({ locale, items, categories, series, frontSer
   );
 }
 
-/** One compact row: section tag and series (text), the title (the link), then date, reading time, game and views. */
-function Row({ a, c, series, gameName, locale }: { a: LabItem; c: LabCatMeta; series?: LabSeriesMeta; gameName: Map<string, string>; locale: Loc }) {
+/** One compact row: section tag (left out when a section is chosen) and series (text), the title (the link), then date, reading time, game and views. */
+function Row({ a, c, tag, series, gameName, locale }: { a: LabItem; c: LabCatMeta; tag: boolean; series?: LabSeriesMeta; gameName: Map<string, string>; locale: Loc }) {
   const ui = UI[locale];
   const blog = a.c === 'devlog';
   const [section, slug] = a.v.split('/');
@@ -360,11 +360,11 @@ function Row({ a, c, series, gameName, locale }: { a: LabItem; c: LabCatMeta; se
   return (
     <li className="relative px-4 py-3 sm:px-5" style={{ ['--card' as string]: a.col }}>
       <span aria-hidden className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-(--card)" />
-      <p className="flex min-w-0 items-center gap-1.5 text-[11px] font-black">
-        <span className={`shrink-0 rounded-full px-2 py-px ${blog ? 'bg-[#0a0b10] text-[#ffcc4d]' : 'bg-black/[0.05] text-black/60'}`}>{c.tag}</span>
+      {(tag || series) && <p className="mb-1 flex min-w-0 items-center gap-1.5 text-[11px] font-black">
+        {tag && <span className={`shrink-0 rounded-full px-2 py-px ${blog ? 'bg-[#0a0b10] text-[#ffcc4d]' : 'bg-black/[0.05] text-black/60'}`}>{c.tag}</span>}
         {series && <span className="min-w-0 truncate text-black/40">{series.title}</span>}
-      </p>
-      <Link href={a.p} className="mt-1 block break-keep text-[15px] font-black leading-[1.4] tracking-[-0.02em] text-[#17201e] hover:underline hover:decoration-(--card) hover:decoration-2 hover:underline-offset-4 sm:text-[15.5px]">{a.t}</Link>
+      </p>}
+      <Link href={a.p} className="block break-keep text-[15px] font-black leading-[1.4] tracking-[-0.02em] text-[#17201e] hover:underline hover:decoration-(--card) hover:decoration-2 hover:underline-offset-4 sm:text-[15.5px]">{a.t}</Link>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] font-bold text-black/35">
         {a.d && <time dateTime={a.d}>{labDate(a.d)}</time>}
         {a.m != null && <span className="flex items-center gap-0.5"><Clock size={10} aria-hidden />{ui.minutes(a.m)}</span>}
