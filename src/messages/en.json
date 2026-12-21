@@ -12483,7 +12483,7 @@
     "errTried": "You already tried this map. Each map has one try.",
     "offline": "You’re offline. Check your connection.",
     "error": "Something went wrong. Please try again shortly.",
-    "myScore": "My score",
+    "myScore": "My total score",
     "pt": " pt",
     "mapsN": "{n} maps",
     "holesN": "{n} black hole",
@@ -12514,14 +12514,14 @@
     "lostLine": "{name} stole it in {time}",
     "lostNote": "You can’t retry a map you lost. Win some back on other maps!",
     "holesToday": "Today’s black holes",
-    "olderTitle": "Earlier maps",
+    "olderTitle": "Search all days",
     "filter": {
       "steal": "Can steal",
       "free": "Free",
       "mine": "Yours",
       "all": "All"
     },
-    "olderEmpty": "No earlier maps here.",
+    "olderEmpty": "No maps match here.",
     "mapNo": "{day} #{slot}",
     "mapKicker": "Challenge map",
     "holeName": "Black hole map",
@@ -12607,13 +12607,13 @@
     "resSlowerLead": "Cleared in {time}. Beat {holder}’s {h} to steal it.",
     "resStanding": "{maps} maps held · {p} pt",
     "resBadges": "{n} new icons unlocked!",
-    "rankingTitle": "Snug ranking",
+    "rankingTitle": "Snug ranking · all days",
     "rankingEmpty": "No map owners yet. Be the first!",
     "tipsTitle": "Rules at a glance",
     "tips": {
       "t1": "Fill every empty cell with the pieces. There is always exactly one answer.",
       "t2": "Tap to turn, flick up or down to flip. Mouse: wheel and right-click.",
-      "t3": "Thirty challenge maps a day, one try per map.",
+      "t3": "Thirty challenge maps open a day and never close. One try per map.",
       "t4": "The fastest clear owns a map. Faster steals; a tie keeps the owner.",
       "t5": "Three of the 30 are hidden black hole maps · 3 points!",
       "t6": "Friend and open battles: everyone gets the same board, first to fill it wins, then all solves replay together."
@@ -12780,6 +12780,17 @@
       "errPool": "Boards are being prepared. Try again shortly.",
       "errNetwork": "Connection is unstable. Please try again.",
       "errTaken": "This seat is already in use on another device."
-    }
+    },
+    "rankingNote": "Points of every map you hold now, over all days. Maps never close, so old maps can still be stolen either way.",
+    "more": "Show more",
+    "shownOf": "{n} of {total}",
+    "dayToday": "Today",
+    "dayStrip": "Maps by date",
+    "dayTitle": "Maps of {day}",
+    "dayFreeShort": "{n} free",
+    "dayMineShort": "{n} yours",
+    "holesDay": "Black holes of {day}",
+    "dayNote": "Maps never close. An earlier day’s map can still be claimed if it has no owner, or stolen if it has one.",
+    "dayEmpty": "Couldn’t load this day’s maps."
   }
 }

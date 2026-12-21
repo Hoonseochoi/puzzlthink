@@ -1,13 +1,21 @@
 "use client";
 
-// 퍼즐 스너그 챌린지 lobby: today's 30 maps as a star chart (5 × 6 worlds joined by faint constellation lines), the
-// chosen map's card (owner, time to beat, my run), maps lost lately, today's 블랙홀 owners and earlier days' maps.
-import { useEffect, useState } from 'react';
+// 퍼즐 스너그 챌린지 lobby: a strip of days (30 maps open a day and never close), the chosen day's 30 maps as a star
+// chart (5 × 6 worlds joined by faint constellation lines), the chosen map's card (owner, time to beat, my run), maps
+// lost lately, that day's 블랙홀 owners and a steal / free / mine search over every day.
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Crown, Flame, Lock, Play, Swords, Timer, Trophy, Users } from 'lucide-react';
+import { CalendarDays, ChevronDown, Crown, Flame, Lock, Play, Search, Swords, Timer, Trophy, Users } from 'lucide-react';
 import { Stone } from '@/components/StoneAvatar';
 import { fmtMs } from '@/lib/snug';
-import { snugList, whenLabel, type SnugFilter, type SnugLobby as Lobby, type SnugMap } from '@/lib/snugApi';
+import {
+  snugDayMaps, snugDays, snugList, snugMap, whenLabel,
+  type SnugDay, type SnugDayMaps, type SnugFilter, type SnugLobby as Lobby, type SnugMap,
+} from '@/lib/snugApi';
+
+const PAGE = 30;
+/** '2026-12-22' → '12/22'. */
+const dayLabel = (day: string) => day.slice(5).replace('-', '/');
 
 type T = ReturnType<typeof useTranslations<'PuzzleSnug'>>;
 
@@ -58,15 +66,76 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
 }) {
   const [filter, setFilter] = useState<SnugFilter>('steal');
   const [older, setOlder] = useState<{ total: number; maps: SnugMap[] } | null>(null);
+  const [moreBusy, setMoreBusy] = useState(false);
+  /** The day on the chart: null = today (the lobby's own maps). */
+  const [day, setDay] = useState<string | null>(null);
+  const [days, setDays] = useState<SnugDay[] | null>(null);
+  const [dayMaps, setDayMaps] = useState<SnugDayMaps | null>(null);
+  const [dayErr, setDayErr] = useState(false);
+  /** A chosen map found in none of the lists (an open run on a day not shown): fetched on its own. */
+  const [extra, setExtra] = useState<SnugMap | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const stamp = lobby?.now; // a new lobby (after a run, a sign-in) refreshes everything below
+
   useEffect(() => {
     let live = true;
-    void snugList(filter, 0, 30).then((r) => { if (live) setOlder(r.data ?? { total: 0, maps: [] }); });
+    void snugList(filter, 0, PAGE).then((r) => { if (live) setOlder(r.data ?? { total: 0, maps: [] }); });
     return () => { live = false; };
-  }, [filter, lobby?.day, signedIn]);
+  }, [filter, stamp, signedIn]);
+  useEffect(() => {
+    if (!stamp) return;
+    let live = true;
+    void snugDays().then((r) => { if (live && r.data) setDays(r.data); });
+    return () => { live = false; };
+  }, [stamp, signedIn]);
+  const past = day && lobby && day !== lobby.day ? day : null;
+  useEffect(() => {
+    if (!past) return;
+    let live = true;
+    void snugDayMaps(past).then((r) => {
+      if (!live) return;
+      setDayErr(!r.data);
+      setDayMaps(r.data && r.data.day === past ? r.data : null);
+    });
+    return () => { live = false; };
+  }, [past, stamp, signedIn]);
+
+  const shownMaps = past ? (dayMaps?.day === past ? dayMaps.maps : null) : lobby?.maps ?? null;
+  const found = (selected === null ? null
+    : lobby?.maps.find((m) => m.id === selected) ?? shownMaps?.find((m) => m.id === selected) ?? older?.maps.find((m) => m.id === selected)) ?? null;
+  useEffect(() => {
+    if (selected === null || found) return;
+    let live = true;
+    void snugMap(selected).then((r) => { if (live && r.data) setExtra(r.data.map); });
+    return () => { live = false; };
+  }, [selected, found]);
 
   if (!lobby) return <div className="flex aspect-square items-center justify-center rounded-[28px] border border-white/10 bg-[#0a0d2c]/70"><div className="ps-orbit-loader" /></div>;
-  const maps = lobby.maps;
-  const sel = maps.find((m) => m.id === selected) ?? older?.maps.find((m) => m.id === selected) ?? null;
+  const sel = found ?? (extra && extra.id === selected ? extra : null);
+  const maps = shownMaps ?? [];
+  const isToday = !past;
+  // the strip: today first (even before the index has it), then every earlier day
+  const strip: SnugDay[] = [
+    days?.find((d) => d.day === lobby.day) ?? { day: lobby.day, maps: lobby.maps.length, free: lobby.free, mine: lobby.maps.filter((m) => m.mine).length, holes: lobby.holes.length },
+    ...(days ?? []).filter((d) => d.day < lobby.day),
+  ];
+  const free = isToday ? lobby.free : dayMaps?.day === past ? dayMaps.free : null;
+  const holes = isToday ? lobby.holes : dayMaps?.day === past ? dayMaps.holes : [];
+  const pickDay = (d: string) => { setDay(d === lobby.day ? null : d); onSelect(null); };
+  const choose = (id: number) => {
+    onSelect(id);
+    window.setTimeout(() => cardRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+  };
+  const loadMore = async () => {
+    if (!older || moreBusy) return;
+    setMoreBusy(true);
+    const r = await snugList(filter, older.maps.length, PAGE);
+    setMoreBusy(false);
+    if (r.data) {
+      const seen = new Set(older.maps.map((m) => m.id));
+      setOlder({ total: r.data.total, maps: [...older.maps, ...r.data.maps.filter((m) => !seen.has(m.id))] });
+    }
+  };
   const cols = 5;
   const pos = (i: number) => ({ x: (i % cols) * 20 + 10 + ((Math.floor(i / cols) % 2) ? 3 : -3), y: Math.floor(i / cols) * 16.6 + 8.3 });
 
@@ -74,11 +143,32 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
     <div className="space-y-3">
       {signIn}
       <section className="rounded-[24px] border border-white/10 bg-[#0a0d2c]/75 p-3 sm:p-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-[15px] font-black tracking-[-0.03em] text-white">{t('todayTitle')}</h2>
-          <p className="text-[11.5px] font-bold text-white/55">{t('todayFree', { n: lobby.free })}</p>
+        {/* the days: newest first, sideways */}
+        <div className="-mx-3 mb-3 sm:-mx-4">
+          <p className="mb-1.5 flex items-center gap-1.5 px-3 text-[11px] font-black tracking-[0.06em] text-[#b49bff] sm:px-4"><CalendarDays size={12} />{t('dayStrip')}</p>
+          <div className="ps-days flex snap-x gap-1.5 overflow-x-auto px-3 pb-1 sm:px-4" role="tablist" aria-label={t('dayStrip')} data-snug-days>
+            {strip.map((d) => {
+              const on = d.day === (past ?? lobby.day);
+              return (
+                <button key={d.day} type="button" role="tab" aria-selected={on} onClick={() => pickDay(d.day)}
+                  className={`flex min-w-[68px] shrink-0 snap-start flex-col items-center rounded-2xl border px-2.5 py-1.5 transition active:scale-95 ${on ? 'border-transparent bg-[#b49bff] text-[#140f33] shadow-[0_0_18px_rgba(180,155,255,0.35)]' : 'border-white/12 bg-white/[0.03] text-white/80'}`}>
+                  <span className="text-[13px] font-black leading-4">{d.day === lobby.day ? t('dayToday') : dayLabel(d.day)}</span>
+                  <span className={`mt-0.5 text-[10px] font-bold leading-3 ${on ? 'text-[#140f33]/70' : d.free ? 'text-[#cfd8ff]/75' : 'text-white/35'}`}>{t('dayFreeShort', { n: d.free })}</span>
+                  {signedIn && d.mine > 0 && <span className={`mt-0.5 flex items-center gap-0.5 text-[10px] font-black leading-3 ${on ? 'text-[#5a3a00]' : 'text-[#ffd76a]'}`}><Crown size={9} />{t('dayMineShort', { n: d.mine })}</span>}
+                </button>
+              );
+            })}
+          </div>
         </div>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-black tracking-[-0.03em] text-white">{isToday ? t('todayTitle') : t('dayTitle', { day: dayLabel(past ?? '') })}</h2>
+          {free !== null && <p className="text-[11.5px] font-bold text-white/55">{t('todayFree', { n: free })}</p>}
+        </div>
+        {!isToday && <p className="mb-1 text-[11px] leading-4 text-white/45">{t('dayNote')}</p>}
         {/* the chart */}
+        {!shownMaps ? (
+          <div className="flex aspect-square w-full items-center justify-center">{dayErr ? <p className="text-[12px] text-white/45">{t('dayEmpty')}</p> : <div className="ps-orbit-loader" />}</div>
+        ) : (
         <div className="relative mx-auto aspect-[1/1] w-full max-w-[460px]">
           <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden>
             {maps.map((m, i) => i + 1 < maps.length && (i + 1) % cols !== 0 && (() => { const a = pos(i), b = pos(i + 1); return <line key={`h${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#8f7dff" strokeWidth=".25" strokeDasharray="1 1.2" opacity=".5" />; })())}
@@ -104,6 +194,7 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
             );
           })}
         </div>
+        )}
         <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-white/55">
           <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-full bg-[#dfe5ff]" />{t('legendFree')}</span>
           <span className="flex items-center gap-1"><i className="inline-block h-2.5 w-2.5 rounded-full bg-[#8f78ff]" />{t('legendSteal')}</span>
@@ -112,7 +203,7 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
         </div>
       </section>
 
-      {sel && <MapCard t={t} m={sel} signedIn={signedIn} busy={busy} onStart={onStart} onClose={() => onSelect(null)} />}
+      <div ref={cardRef} className="scroll-mt-20">{sel && <MapCard t={t} m={sel} signedIn={signedIn} busy={busy} onStart={onStart} onClose={() => onSelect(null)} />}</div>
 
       {lobby.lost.length > 0 && (
         <section className="rounded-[20px] border border-[#ff5c7a]/30 bg-[#2a0d1f]/60 p-3.5">
@@ -130,17 +221,17 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
         </section>
       )}
 
-      {lobby.holes.length > 0 && (
+      {holes.length > 0 && (
         <section className="ps-hole-card rounded-[20px] p-3.5">
-          <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#e6d2ff]"><Flame size={14} />{t('holesToday')}</h3>
+          <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#e6d2ff]"><Flame size={14} />{isToday ? t('holesToday') : t('holesDay', { day: dayLabel(past ?? '') })}</h3>
           <ul className="space-y-1">
-            {lobby.holes.map((h) => <li key={h.map} className="flex items-center gap-2 text-[12px] text-white/80"><span className="font-mono font-black">#{h.slot}</span><span className="min-w-0 flex-1 truncate">{h.holder}</span><span className="font-mono text-[#d9c6ff]">{fmtMs(h.ms)}</span></li>)}
+            {holes.map((h) => <li key={h.map} className="flex items-center gap-2 text-[12px] text-white/80"><span className="font-mono font-black">#{h.slot}</span><span className="min-w-0 flex-1 truncate">{h.holder}</span><span className="font-mono text-[#d9c6ff]">{fmtMs(h.ms)}</span></li>)}
           </ul>
         </section>
       )}
 
       <section className="rounded-[20px] border border-white/10 bg-[#0a0d2c]/75 p-3.5">
-        <h3 className="mb-2 text-[13px] font-black text-white">{t('olderTitle')}</h3>
+        <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-white"><Search size={13} className="text-[#b49bff]" />{t('olderTitle')}</h3>
         <div className="mb-2.5 flex gap-1.5">
           {(['steal', 'free', 'mine'] as SnugFilter[]).map((f) => (
             <button key={f} type="button" onClick={() => setFilter(f)} aria-pressed={filter === f}
@@ -151,7 +242,7 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
           <ul className="divide-y divide-white/[0.06]">
             {older.maps.map((m) => (
               <li key={m.id}>
-                <button type="button" onClick={() => onSelect(m.id)} className="flex w-full items-center gap-2.5 py-2 text-left">
+                <button type="button" onClick={() => choose(m.id)} className="flex w-full items-center gap-2.5 py-2 text-left">
                   <World m={m} size={30} on={m.id === selected} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[12.5px] font-black text-white">{t('mapNo', { day: m.day.slice(5).replace('-', '/'), slot: m.slot })}</span>
@@ -162,6 +253,17 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
               </li>
             ))}
           </ul>
+        )}
+        {older && older.maps.length > 0 && (
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+            <span className="font-mono text-[11px] font-bold text-white/40">{t('shownOf', { n: older.maps.length, total: older.total })}</span>
+            {older.maps.length < older.total && (
+              <button type="button" onClick={() => void loadMore()} disabled={moreBusy}
+                className="flex items-center gap-1 rounded-full border border-white/15 px-3.5 py-1.5 text-[12px] font-black text-white/80 transition active:scale-95 disabled:opacity-50">
+                <ChevronDown size={14} />{t('more')}
+              </button>
+            )}
+          </div>
         )}
       </section>
     </div>
