@@ -75,8 +75,10 @@ export const PLAY_APP_HIDDEN_GAMES: readonly string[] = [];
 
 /** Kinds of things hidden inside the Play app. Set one to false to show it in the app again. */
 export const PLAY_APP_HIDE = {
-  /** AdSense: the script is never loaded and no ad slot (or its space) is shown. */
-  ads: true,
+  /** AdSense: the script is never loaded and no ad slot (or its space) is shown. Off since the owner's call on 12/21
+   *  (app ads on, after Play approved the 광고 포함 declaration and the data-safety update): the app shows the same ad
+   *  units as the web, which runs in Chrome (TWA), not a WebView. */
+  ads: false,
   /** The directly sold 히든로그 banner and result card (and their impression/click counting). */
   hiddenlog: true,
   /**

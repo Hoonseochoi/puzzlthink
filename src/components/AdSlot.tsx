@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { usePathname } from '@/i18n/routing';
 import { ADSENSE_CLIENT, AD_KIND, AD_SLOTS, type AdPlacement } from '@/lib/adsense';
-import { isPlayApp } from '@/lib/playApp';
+import { isPlayApp, PLAY_APP_HIDE } from '@/lib/playApp';
 import Island from './Island';
 
 declare global {
@@ -61,7 +61,7 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
   useEffect(() => {
     const ins = ref.current;
     // Each <ins> may be filled only once; StrictMode re-runs effects, so skip already-claimed units.
-    if (!ins || ins.dataset.adsbygoogleStatus || isPlayApp()) return; // no AdSense inside the Google Play app
+    if (!ins || ins.dataset.adsbygoogleStatus || (PLAY_APP_HIDE.ads && isPlayApp())) return; // skipped in the Play app while PLAY_APP_HIDE.ads is on
     const fill = () => {
       if (ins.dataset.adsbygoogleStatus) return;
       // `element` pins the request to this unit; a bare push({}) fills the first unclaimed <ins> on the page,
