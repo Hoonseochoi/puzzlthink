@@ -62,6 +62,26 @@ export async function parkMe(): Promise<ParkMe | null> {
   const r = await rpc<ParkMe[]>('parking_me');
   return r.data?.[0] ?? null;
 }
+// ─── 솔로 챌린지 (members; supabase/migrations/20271231160000_parking_solo_challenge.sql) ─────────────────────────────────────────
+
+/** The caller's solo challenge record: boards cleared at the fewest (mins), cleared at all, rank (null until one min). */
+export type SoloStand = { mins: number; clears: number; rank: number | null; players: number; total: number; next: number | null };
+/** One board of the numbered list: its fewest moves and the caller's best (null if not cleared). */
+export type SoloCell = { no: number; min: number; best: number | null };
+export type SoloRun = { ok: true; run: string; no: number; board: string; min: number; best: number | null; total: number; now: string };
+export type SoloOutcome = ({
+  ok: true; no: number; moves: number; min: number; ms: number; flag: 'fast' | 'rate' | null; atMin: boolean; prevBest: number | null;
+  best: number | null; improved: boolean; newMin: boolean; prevMins: number; prevRank: number | null;
+} & SoloStand) | { ok: false; why: string };
+export type SoloRankRow = { rank: number; nickname: string; stone: string | null; mins: number; clears: number; is_me: boolean };
+
+export const SOLO_PAGE = 100;
+export const soloList = (offset: number, limit = SOLO_PAGE) => rpc<{ total: number; boards: SoloCell[] }>('parking_solo_list', { p_offset: offset, p_limit: limit });
+export const soloMe = () => rpc<SoloStand | null>('parking_solo_me');
+export const soloStart = (no: number) => rpc<SoloRun>('parking_solo_start', { p_no: no });
+export const soloFinish = (run: string, steps: Step[]) => rpc<SoloOutcome>('parking_solo_finish', { p_run: run, p_steps: steps });
+export const soloRanking = (limit = 10) => rpc<SoloRankRow[]>('parking_solo_ranking', { p_limit: limit });
+
 export const countParkPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'parking', p_mode: 'solo' }).then(() => {}, () => {}); };
 
 // ─── 솔로 모드 practice boards (this browser only) ───────────────────────────────────────────────────────────────────────────────

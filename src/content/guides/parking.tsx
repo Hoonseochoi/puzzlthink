@@ -2,7 +2,8 @@
 // supabase/migrations/20271228100000_parking.sql (lots with owners: 30 new lots per KST day, 3 of them hidden stages
 // (hell), a 30-minute hold on a new lot, fewer moves steals, a tie keeps the owner, the fewest moves locks the lot, points
 // hard 1 / hell 3, ranking by points held). From 12/22 lots deal boards of 20–29 fewest moves and hidden stages 30+
-// (20271231150000_parking_20plus.sql). Solo mode (easy / normal / hard practice boards) has no points.
+// (20271231150000_parking_20plus.sql). 솔로 챌린지 (members, 19 or fewer, records only): 20271231160000_parking_solo_challenge.sql.
+// Solo mode (easy / normal / hard practice boards) has no points.
 // The worked example is DEMO in src/components/parking/ParkingArt.tsx (3 moves: C down 3, D up 1, the hypercar out).
 import type { GameGuide, GuideCard } from './types';
 import { DEMO, LotPicture } from '@/components/parking/ParkingArt';
@@ -130,6 +131,20 @@ const guide: GameGuide = {
           { type: 'callout', tone: 'note', title: '수는 서버가 다시 세요', text: '끝내면 끌었던 순서가 그대로 서버로 가고, 서버가 같은 판에서 처음부터 다시 움직여 수를 세요. 화면의 숫자가 아니라 이 결과로 뺏기가 정해져요.' },
         ],
       },
+      {
+        id: 'solo-challenge',
+        onGamePage: true,
+        title: '솔로 챌린지 — 최소수 클리어 모으기',
+        blocks: [
+          { type: 'list', items: [
+            '로그인한 회원이 푸는 **번호가 붙은 고정 목록**이에요. 최소 **19수 이하** 주차장들이고, 챌린지 주차장으로 나간 적 없는 판만 모았어요.',
+            '**주인도 뺏기도 없어요.** 원하는 판을 골라 몇 번이든 풀 수 있고, 판마다 내 **최고 기록(가장 적은 수)**만 남아요.',
+            '그 판의 **최소 수로 풀면 최소수 클리어 1판**이에요. 목록에서 금색으로 바뀌어요. 최소 수보다 많게 풀면 파란색(클리어)이에요.',
+            '**솔로 챌린지 랭킹**은 최소수 클리어 판 수로 매기고, 같으면 먼저 도달한 사람이 앞서요. 챌린지 점수 랭킹·왕관과는 따로예요.',
+            '힌트와 풀이는 없어요. 끝내면 서버가 끌었던 순서를 다시 움직여 수를 세요. 로그인 없이 연습하려면 **솔로 모드**를 쓰세요.',
+          ] },
+        ],
+      },
     ],
     faq: [
       { q: '한 칸씩 끌면 수가 더 많아지나요?', a: '네. 한 번 끌 때마다 1수라서, 같은 차를 한 칸씩 세 번 끌면 3수예요. 한 번에 세 칸 끌면 1수예요.' },
@@ -253,6 +268,20 @@ const guide: GameGuide = {
             'Lots have no hints. You can play without signing in, but nothing is recorded.',
           ] },
           { type: 'callout', tone: 'note', title: 'The server recounts', text: 'When you finish, the order of your drags goes to the server, which replays them on the same lot from the start and counts the moves. That count, not the number on screen, decides the steal.' },
+        ],
+      },
+      {
+        id: 'solo-challenge',
+        onGamePage: true,
+        title: 'Solo challenge — collect fewest-move clears',
+        blocks: [
+          { type: 'list', items: [
+            'A **fixed, numbered list** for signed-in members: lots that need **19 moves or fewer**, none of which has ever been a challenge lot.',
+            '**No owners and no stealing.** Pick any board, play it as often as you like; each board keeps only your **best (fewest) count**.',
+            'Clear a board **in its fewest moves** and it counts: it turns gold in the list. A clear with more moves shows blue (cleared).',
+            'The **solo challenge ranking** goes by how many boards you cleared in the fewest; on a tie, whoever got there first leads. It is separate from the points ranking and its crown.',
+            'No hints, no solutions. When you finish, the server replays your drags to count the moves. To practise without signing in, use **solo mode**.',
+          ] },
         ],
       },
     ],
