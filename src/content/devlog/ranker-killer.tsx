@@ -520,8 +520,8 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         lead: ko ? `사흘 동안 ${TOWER.attempts}번 도전해서 ${TOWER.floor}층에 올랐어요.` : `${TOWER.attempts} attempts over three days to reach floor ${TOWER.floor}.`,
         blocks: [
           { type: 'p', text: ko
-            ? `퍼즐의 탑은 층마다 다른 게임이 나오는 100층짜리 탑이에요. 탑의 판은 공개하지 않아서 장면은 싣지 않았어요. 날짜별로 ${DAYS.map(([d, a, f]) => `${d} 도전 ${a}번 → ${f}층`).join(', ')}이에요. 대전 층은 장면 1·2와 같은 게임이에요(53층 벽바둑 어려움 12번, 64층 벽바둑 II 어려움 11번). 94층(3층 오목 매우 어려움)은 24번 도전했지만 아직 아무도 넘지 못했어요.`
-            : `Puzzle Tower has 100 floors, a different game on each. Tower boards are not published, so no moment comes from it. By day: ${DAYS.map(([d, a, f]) => `${d}: ${a} attempts → floor ${f}`).join(', ')}. The match floors are the games of moments 1 and 2 (floor 53, Wall Go on hard, 12 attempts; floor 64, Wall Go II on hard, 11). Floor 94 (Three-Story Omok, hardest AI) has taken 24 attempts; nobody has passed it yet.` },
+            ? `퍼즐의 탑은 층마다 다른 게임이 나오는 100층짜리 탑이에요. 탑의 판은 공개하지 않아서 장면은 싣지 않았어요. 날짜별로 ${DAYS.map(([d, a, f]) => `${d} 도전 ${a}번 → ${f}층`).join(', ')}이에요. 대전 층은 장면 1·2와 같은 게임이에요(53층 벽바둑 어려움 12번, 64층 벽바둑 II 어려움 11번). 94층(3층 오목 매우 어려움)은 이 글을 쓸 때까지 24번 도전했어요. 그 뒤 34번째 도전에 94층을 넘었고, 12/21 오후 100층에 처음으로 올랐어요. 그 이야기는 「킬러님의 퍼즐의 탑 100층」에 따로 썼어요.`
+            : `Puzzle Tower has 100 floors, a different game on each. Tower boards are not published, so no moment comes from it. By day: ${DAYS.map(([d, a, f]) => `${d}: ${a} attempts → floor ${f}`).join(', ')}. The match floors are the games of moments 1 and 2 (floor 53, Wall Go on hard, 12 attempts; floor 64, Wall Go II on hard, 11). Floor 94 (Three-Story Omok, hardest AI) had taken 24 attempts when this was written. The 34th attempt passed it, and on Dec 21 킬러 became the first to stand on floor 100: that story has its own column, “킬러's Puzzle Tower, floor 100”.` },
           { type: 'figure', caption: ko ? '킬러님이 가장 많이 다시 도전한 층' : 'The floors 킬러 retried most', node: (
             <div className="overflow-hidden rounded-2xl border border-white/10">
               <table className="w-full text-[13px]">
@@ -549,7 +549,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
           { href: '/wallgo-2/guide', label: ko ? '벽바둑 II 공략' : 'Wall Go II guide' },
           { href: '/janggi/guide', label: ko ? '십이장기 공략' : '12 Janggi guide' },
         ],
-        related: ['ranker-baksudal', 'ranker-hamster29'],
+        related: ['killer-tower-100', 'ranker-baksudal', 'ranker-hamster29'],
       }),
     ],
     sources: baseSources(loc, ko ? [
@@ -569,7 +569,7 @@ const article: DevlogArticle = {
   category: 'players',
   games: ['wallgo2', 'wallgo', 'janggi', 'blindGomoku', 'russianJanggi', 'colorLinkDuel'],
   published: '2026-12-20',
-  updated: '2026-12-20',
+  updated: '2026-12-21',
   ko: copy('ko'),
   en: copy('en'),
 };

@@ -17,10 +17,11 @@ const RETRY_MS = 2000;
 const MAX_TRIES = 20;
 
 /**
- * 「○○님의 플레이 분석이 도착했어요!」: once per member per 고수 칼럼, to the player the column is about
+ * 「○○님의 플레이 분석이 도착했어요!」 (a tribute column: 「○○님께 드리는 헌정 글이 도착했어요!」): once per member per 고수 칼럼, to the player the column is about
  * (my_column_popups; seen is recorded by mark_column_popup_seen, so once across devices). Not on game pages, not on the
  * column itself, and it waits while another dialog is up (any [role=dialog][aria-modal=true]), then gives up for this
- * page after ~40 s (it is still unseen, so it comes back on the next page).
+ * page after ~40 s (it is still unseen, so it comes back on the next page). It asks the subject to leave a 소감 in the
+ * comments, where their comment is pinned first with the 주인공 badge (article_comment_list is_subject).
  */
 export default function ColumnSubjectPopup() {
   const en = useLocale() === 'en';
@@ -69,10 +70,17 @@ export default function ColumnSubjectPopup() {
           <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 18px rgba(255,204,77,.45))' }}><Stone name={name} size={84} /></span>
         </div>
         <h2 id="column-subject-title" className="relative mt-4 break-keep text-[22px] font-black leading-tight tracking-[-0.03em]">
-          {en ? <>Your play analysis is here, <span className="text-[#ffe08a]">{name}</span>!</> : <><span className="text-[#ffe08a]">{name}</span>님의 플레이 분석이 도착했어요!</>}
+          {col.tribute
+            ? (en ? <>A tribute to you is here, <span className="text-[#ffe08a]">{name}</span>!</> : <><span className="text-[#ffe08a]">{name}</span>님께 드리는 헌정 글이 도착했어요!</>)
+            : (en ? <>Your play analysis is here, <span className="text-[#ffe08a]">{name}</span>!</> : <><span className="text-[#ffe08a]">{name}</span>님의 플레이 분석이 도착했어요!</>)}
         </h2>
         <p className="relative mt-2 break-keep text-[13px] leading-5 text-white/65">
-          {en ? `We studied your records and wrote it up: “${copy.title}”.` : `기록을 살펴보고 「${copy.title}」을 썼어요.`}
+          {col.tribute
+            ? (en ? `We counted every attempt and wrote it up: “${copy.title}”.` : `도전 기록을 하나하나 세어 「${copy.title}」을 썼어요.`)
+            : (en ? `We studied your records and wrote it up: “${copy.title}”.` : `기록을 살펴보고 「${copy.title}」을 썼어요.`)}
+        </p>
+        <p className="relative mt-2 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-5 text-[#ffe08a]/90">
+          {en ? 'When you have read it, please leave a few words in the comments. Yours shows first, marked as the featured player.' : '다 읽으셨다면 글 아래 댓글로 소감을 남겨 주세요. 주인공 표시와 함께 맨 위에 보여요.'}
         </p>
         <Link href={`/devlog/${col.slug}`} onClick={done}
           className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-3.5 text-[15px] font-black text-[#2a1d05] shadow-[0_10px_30px_rgba(232,176,74,.3)] transition hover:brightness-105">

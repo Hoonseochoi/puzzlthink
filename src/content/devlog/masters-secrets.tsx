@@ -1,4 +1,4 @@
-// 「고수들의 비법」 hub: the nine 고수 칼럼 compared, the principles they share and an index by game. Every number is the
+// 「고수들의 비법」 hub: every 고수 칼럼 compared, the principles they share and an index by game. Every number is the
 // same aggregate its column uses (2026-12-20); see each column's sources.
 import type { DevlogArticle } from './types';
 import { Link } from '@/i18n/routing';
@@ -6,12 +6,14 @@ import ColumnStone from '@/components/devlog/ColumnStone';
 import { ListViews } from '@/components/article/ArticleViews';
 import HypeLines from '@/components/article/HypeLines';
 import { PairedBars } from '@/components/devlog/figures';
-import { PLAYER_COLUMNS, MASTERS_HUB_SLUG } from './playerColumns';
+import { PLAYER_COLUMNS, PLAYER_COUNT, MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT } from './ranker-shared';
 import { type Loc, baseSources } from './masters-kit';
 
 /** One line per column: the KEY to remember. */
 const KEY: Record<string, { ko: string; en: string; rank: { ko: string; en: string } }> = {
+  'killer-tower-100': { ko: "454번 도전, 3일 8시간 46분. 퍼즐의 탑 꼭대기에 처음 선 기록.", en: "454 attempts in 3 days 8 hours: the first climb to the top of Puzzle Tower.", rank: { ko: '헌정 · 퍼즐의 탑 100층 첫 정복', en: 'Tribute · first to clear floor 100' } },
+  'ranker-dd': { ko: "확실한 곳이 보이면 바로, 5초 넘게 고민되면 다른 곳.", en: "Certain? Play it now. Over 5 seconds? Look elsewhere.", rank: { ko: '지역대전 안개 판 최다 클리어 · 8×8 최고 속도', en: 'Most region fog clears · fastest on 8×8' } },
   'ranker-guat': { ko: "0 둘레 → 0에 닿은 모양 → 막다른 점 순서로 지워요.", en: "Around the 0s, then shapes touching them, then dead ends.", rank: { ko: '슬리더링크 6위 · 안개 슬리더 3위', en: '#6 Slitherlink · #3 Fog Slither' } },
   'ranker-simsimhan-panda95': { ko: "짝지은 3은 보자마자, 선 끝은 갈 수 없는 쪽부터 지워요.", en: "Paired 3s on sight; at a line end, rule out where it can't go.", rank: { ko: '슬리더링크 4위', en: '#4 Slitherlink' } },
   'ranker-goguma': { ko: "쉬운 규칙은 보자마자, 생각은 세기에.", en: "Simple rules on sight; save the thinking for counts.", rank: { ko: '스타배틀 1위', en: '#1 Star Battle' } },
@@ -52,6 +54,7 @@ const FIRST = [
   { nick: 'Xogh', game: { ko: '비나이로', en: 'Binairo' }, me: 1.1, all: 1.4 },
   { nick: '조릴리', game: { ko: '컬러링크', en: 'Color Link' }, me: 1.1, all: 1.7 },
   { nick: '거북토끼', game: { ko: '노노그램', en: 'Nonogram' }, me: 2.5, all: 2.7 },
+  { nick: 'DD', game: { ko: '안개 슬리더', en: 'Fog Slither' }, me: 2.0, all: 2.8 },
 ];
 const PAUSES = [
   { nick: '심심한 판다95', me: 1.9, all: 16.3 },
@@ -59,11 +62,12 @@ const PAUSES = [
   { nick: '거북토끼', me: 7, all: 13.5 },
   { nick: '고구마말랭이', me: 1, all: 2 },
   { nick: 'Xogh', me: 0, all: 1 },
+  { nick: 'DD', me: 0.5, all: 4 },
 ];
 
 const INDEX: { game: { ko: string; en: string }; href: string; slugs: string[] }[] = [
   { game: { ko: '슬리더링크', en: 'Slitherlink' }, href: '/slitherlink', slugs: ['ranker-simsimhan-panda95', 'ranker-guat'] },
-  { game: { ko: '안개 슬리더', en: 'Fog Slither' }, href: '/fog-slither', slugs: ['ranker-guat'] },
+  { game: { ko: '안개 슬리더', en: 'Fog Slither' }, href: '/fog-slither', slugs: ['ranker-dd', 'ranker-guat'] },
   { game: { ko: '스타배틀', en: 'Star Battle' }, href: '/star-battle', slugs: ['ranker-goguma', 'ranker-hamster29'] },
   { game: { ko: '노노그램', en: 'Nonogram' }, href: '/nonogram', slugs: ['ranker-geobuktokki'] },
   { game: { ko: '컬러링크', en: 'Color Link' }, href: '/color-link', slugs: ['ranker-jorilli'] },
@@ -71,7 +75,7 @@ const INDEX: { game: { ko: string; en: string }; href: string; slugs: string[] }
   { game: { ko: '누리카베 · 러시아장기', en: 'Nurikabe · Russian Janggi' }, href: '/nurikabe', slugs: ['ranker-hamster29'] },
   { game: { ko: '벽바둑 II', en: 'Wall Go II' }, href: '/wallgo-2', slugs: ['ranker-baksudal', 'ranker-killer'] },
   { game: { ko: '벽바둑 · 십이장기 · 블라인드 오목', en: 'Wall Go · 12 Janggi · Blind Gomoku' }, href: '/wallgo', slugs: ['ranker-killer'] },
-  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['ranker-killer'] },
+  { game: { ko: '퍼즐의 탑', en: 'Puzzle Tower' }, href: '/puzzle-tower', slugs: ['killer-tower-100', 'ranker-killer'] },
 ];
 
 function Index({ loc }: { loc: Loc }) {
@@ -94,34 +98,34 @@ function copy(loc: Loc): DevlogArticle['ko'] {
   const ko = loc === 'ko';
   return {
     meta: {
-      title: ko ? '고수들의 비법 — 랭커 9명의 공략을 한눈에 | PUZZLTHINK' : "Masters' secrets: nine top players' playbooks at a glance | PUZZLTHINK",
+      title: ko ? `고수들의 비법 — 랭커 ${PLAYER_COUNT}명의 공략을 한눈에 | PUZZLTHINK` : `Masters' secrets: ${PLAYER_COUNT} top players' playbooks at a glance | PUZZLTHINK`,
       description: ko
-        ? '슬리더링크·안개 슬리더·스타배틀·노노그램·컬러링크·비나이로·누리카베·벽바둑·십이장기·블라인드 오목·퍼즐의 탑 순위표 상위 9명의 플레이 기록으로 본 공략. 9명이 공통으로 지키는 원칙 다섯 가지와 게임별 목록.'
-        : "Playbooks from the play records of nine top-ranked players in Slitherlink, Fog Slither, Star Battle, Nonogram, Color Link, Binairo, Nurikabe, Wall Go, 12 Janggi, Blind Gomoku and Puzzle Tower: five principles they share, and an index by game.",
+        ? `슬리더링크·안개 슬리더·스타배틀·노노그램·컬러링크·비나이로·누리카베·벽바둑·십이장기·블라인드 오목·퍼즐의 탑 순위표 상위 ${PLAYER_COUNT}명의 플레이 기록으로 본 공략. ${PLAYER_COUNT}명이 공통으로 지키는 원칙 다섯 가지와 게임별 목록.`
+        : `Playbooks from the play records of ${PLAYER_COUNT} top-ranked players in Slitherlink, Fog Slither, Star Battle, Nonogram, Color Link, Binairo, Nurikabe, Wall Go, 12 Janggi, Blind Gomoku and Puzzle Tower: five principles they share, and an index by game.`,
       keywords: ko ? ['퍼즐 잘하는 법', '퍼즐 공략', '랭커 공략', '슬리더링크 공략', '스타배틀 공략', '노노그램 공략', '고수들의 비법'] : ['puzzle strategy', 'how to solve logic puzzles fast', 'top player tips', 'PUZZLTHINK'],
     },
     title: ko ? '고수들의 비법' : "Masters' secrets",
-    lead: ko ? '순위표 맨 위 9명은 무엇이 달랐을까요. 기록이 말하는 다섯 가지.' : 'What sets the top nine apart? Five things the records say.',
+    lead: ko ? `순위표 맨 위 ${PLAYER_COUNT}명은 무엇이 달랐을까요. 기록이 말하는 다섯 가지.` : `What sets the top ${PLAYER_COUNT} apart? Five things the records say.`,
     intro: ko ? [
-      '순위표 상위권 플레이어 9명의 실제 플레이 기록(수 순서, 시간, 대국 복기)을 따라가 공략을 하나씩 정리했어요. 각 글에는 3~4개의 KEY, 따라 해 보기, 판의 단계별 운영이 있어요.',
-      '9명을 나란히 놓고 보니 게임이 달라도 겹치는 습관이 있었어요. 그리고 생각보다 **새로운 비기는 적었어요.** 고수들은 모두가 아는 기본을, 더 빨리 시작해서, 멈추지 않고, 틀리지 않게 해요.',
+      `순위표 상위권 플레이어 ${PLAYER_COUNT}명의 실제 플레이 기록(수 순서, 시간, 대국 복기)을 따라가 공략을 하나씩 정리했어요. 각 글에는 3~4개의 KEY, 따라 해 보기, 판의 단계별 운영이 있어요.`,
+      `${PLAYER_COUNT}명을 나란히 놓고 보니 게임이 달라도 겹치는 습관이 있었어요. 그리고 생각보다 **새로운 비기는 적었어요.** 고수들은 모두가 아는 기본을, 더 빨리 시작해서, 멈추지 않고, 틀리지 않게 해요.`,
     ] : [
-      'We followed the real play records (move order, timing, match replays) of nine top-ranked players and wrote a playbook for each. Every column has 3–4 KEYs, drills, and play by phase.',
-      'Side by side, the nine share habits across very different games, and there are **fewer secret tricks than you would think.** The masters do the basics everyone knows: they start sooner, never stop, and don\'t make mistakes.',
+      `We followed the real play records (move order, timing, match replays) of ${PLAYER_COUNT} top-ranked players and wrote a playbook for each. Every column has 3–4 KEYs, drills, and play by phase.`,
+      `Side by side, the ${PLAYER_COUNT} share habits across very different games, and there are **fewer secret tricks than you would think.** The masters do the basics everyone knows: they start sooner, never stop, and don't make mistakes.`,
     ],
-    summary: ko ? '랭커 9명의 공략을 한눈에. 빠른 첫 수, 멈추지 않는 박자, 틀리지 않는 수, 같은 기본, 꾸준한 성장.' : 'Nine top players at a glance: a quick first move, no stopping, no mistakes, the same basics, steady growth.',
+    summary: ko ? `랭커 ${PLAYER_COUNT}명의 공략을 한눈에. 빠른 첫 수, 멈추지 않는 박자, 틀리지 않는 수, 같은 기본, 꾸준한 성장.` : `${PLAYER_COUNT} top players at a glance: a quick first move, no stopping, no mistakes, the same basics, steady growth.`,
     sections: [
       {
         id: 'columns',
-        title: ko ? '9명의 공략' : 'The nine playbooks',
-        lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY".',
+        title: ko ? `${PLAYER_COUNT}명의 공략` : `The ${PLAYER_COUNT} playbooks`,
+        lead: ko ? '카드를 누르면 각 공략으로 가요. 한 줄은 그 글의 "이 KEY 하나만 기억하세요"예요. 맨 앞은 퍼즐의 탑 100층을 처음 넘은 킬러님께 드리는 헌정 글이에요.' : 'Tap a card for the full playbook. The line under each is its "If you remember one KEY". First comes a tribute to 킬러, the first to clear Puzzle Tower floor 100.',
         blocks: [{ type: 'figure', node: <HypeLines locale={loc} />, wide: true }, { type: 'figure', node: <Cards loc={loc} />, wide: true }],
       },
       {
         id: 'p1',
         title: ko ? '원칙 1 · 첫 수는 1~2초 안에' : 'Principle 1 · First move within a second or two',
         blocks: [
-          { type: 'p', text: ko ? '퍼즐 고수 7명 모두 첫 수가 다른 플레이어보다 빨랐어요. 판 전체를 읽고 시작하지 않고, 어디에나 있는 "확실한 한 칸"(0 둘레, 작은 영역, 가장자리 쌍, 여유 0인 줄)부터 둬요.' : 'All seven puzzle masters make their first move faster than other players. They don\'t read the whole board first; they start on the certain cell every board has (around a 0, a small region, an edge pair, a zero-room line).' },
+          { type: 'p', text: ko ? '퍼즐 고수 8명 모두 첫 수가 다른 플레이어보다 빨랐어요. 판 전체를 읽고 시작하지 않고, 어디에나 있는 "확실한 한 칸"(0 둘레, 작은 영역, 가장자리 쌍, 여유 0인 줄)부터 둬요.' : 'All eight puzzle masters make their first move faster than other players. They don\'t read the whole board first; they start on the certain cell every board has (around a 0, a small region, an edge pair, a zero-room line).' },
           { type: 'figure', node: <PairedBars title={ko ? '첫 수까지 걸린 시간 (중앙값)' : 'Time to the first move (median)'} bins={FIRST.map((f) => `${f.nick}`)} a={FIRST.map((f) => f.me)} b={FIRST.map((f) => f.all)} labels={ko ? ['고수', '같은 게임의 다른 플레이어'] : ['Master', 'Others in the same game']} unit={ko ? '초' : 's'} note={ko ? FIRST.map((f) => `${f.nick}: ${f.game.ko}`).join(' · ') : FIRST.map((f) => `${f.nick}: ${f.game.en}`).join(' · ')} /> },
         ],
       },
@@ -130,7 +134,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         title: ko ? '원칙 2 · 멈추지 않아요' : 'Principle 2 · They don\'t stop',
         blocks: [
           { type: 'p', text: ko ? '5초 넘게 멈추는 횟수가 모두 적었어요. 쉬운 수를 먼저 다 해 두니 다음 수가 늘 보이는 상태라서예요(짐작이에요). 판다95님은 한 판에 평균 1.9번, 다른 플레이어는 16.3번이에요.' : 'All of them pause over 5 s far less, likely because doing the easy moves first keeps the next move in view (an inference). 판다95 averages 1.9 such pauses per board; others 16.3.' },
-          { type: 'figure', node: <PairedBars title={ko ? '한 판에 5초 넘게 멈춘 횟수' : 'Pauses over 5 s per board'} bins={PAUSES.map((p) => p.nick)} a={PAUSES.map((p) => p.me)} b={PAUSES.map((p) => p.all)} labels={ko ? ['고수', '같은 게임의 다른 플레이어'] : ['Master', 'Others in the same game']} unit="" note={ko ? '판다95·구앗: 슬리더링크(평균) · 거북토끼: 노노그램 · 고구마말랭이: 스타배틀 · Xogh: 비나이로(중앙값)' : '판다95, 구앗: Slitherlink (mean) · 거북토끼: Nonogram · 고구마말랭이: Star Battle · Xogh: Binairo (median)'} /> },
+          { type: 'figure', node: <PairedBars title={ko ? '한 판에 5초 넘게 멈춘 횟수' : 'Pauses over 5 s per board'} bins={PAUSES.map((p) => p.nick)} a={PAUSES.map((p) => p.me)} b={PAUSES.map((p) => p.all)} labels={ko ? ['고수', '같은 게임의 다른 플레이어'] : ['Master', 'Others in the same game']} unit="" note={ko ? '판다95·구앗: 슬리더링크(평균) · 거북토끼: 노노그램 · 고구마말랭이: 스타배틀 · Xogh: 비나이로(중앙값) · DD: 안개 슬리더 8×8(평균)' : '판다95, 구앗: Slitherlink (mean) · 거북토끼: Nonogram · 고구마말랭이: Star Battle · Xogh: Binairo (median) · DD: Fog Slither 8×8 (mean)'} /> },
         ],
       },
       {
@@ -142,11 +146,13 @@ function copy(loc: Loc): DevlogArticle['ko'] {
             '구앗님: 슬리더링크 정답에 없는 선 한 판 16개(다른 플레이어 50개), 안개 슬리더 실수 없는 판 68%(34%).',
             '조릴리님: 컬러링크 지운 횟수 한 판 **0번**(다른 플레이어 1번).',
             '판다95님: 지운 횟수 한 판 78번(다른 플레이어 116번).',
+            'DD님: 지역대전 안개 판 실수 없는 판 46%(다른 플레이어 25%). 5초 넘게 고민한 수는 22%가 틀렸고, 0.5초 안에 둔 수는 0.2%만 틀렸어요.',
           ] : [
             '고구마말랭이 and 햄스터29: **zero** wrong stars per Star Battle board (median; others 1).',
             '구앗: 16 lines not in the answer per Slitherlink board (others 50); 68% flawless Fog Slither clears (others 34%).',
             '조릴리: **zero** erases per Color Link board (others 1).',
             '판다95: 78 erases per board (others 116).',
+            'DD: 46% flawless region Fog Slither clears (others 25%). Moves after a think of over 5 s were wrong 22% of the time; moves within 0.5 s, 0.2%.',
           ] },
           { type: 'p', text: ko ? '방법은 게임마다 달라요. 스타배틀은 점으로 좁히고, 슬리더링크는 ✕로 막고, 안개 슬리더는 찍는 대신 새벽바람을 써요. 원칙은 같아요. 확실해질 때까지 기다려요.' : 'The method differs by game: dots in Star Battle, crosses in Slitherlink, dawn wind instead of guessing in Fog Slither. The principle is one: wait until it is certain.' },
         ],
@@ -204,7 +210,7 @@ const article: DevlogArticle = {
   category: 'players',
   games: ['slitherlink', 'starbattle', 'nonogram', 'colorlink', 'binairo', 'wallgo2', 'wallgo', 'janggi', 'blindGomoku'],
   published: '2026-12-20',
-  updated: '2026-12-20',
+  updated: '2026-12-21',
   ko: copy('ko'),
   en: copy('en'),
 };
