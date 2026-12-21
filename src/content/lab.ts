@@ -1,25 +1,27 @@
 // 게임 연구소 (/[locale]/lab), the magazine: every article PUZZLTHINK has written, read from each section's own
-// registry and sorted into one set of categories and series. A new article joins the magazine (its row, its series,
-// the cover if it is the newest) with no edit here. Server-only, like the registries it reads.
+// registry and sorted into one set of categories and series. A new article joins the magazine (the list, its series,
+// the 새 글 strip if it is new) with no edit here. Server-only, like the registries it reads; the page hands the
+// client browser (src/components/lab/LabBrowser.tsx) a slim copy of each article (labItems).
 //
 // Scheduled publishing (src/lib/publishAt.ts): devlog and game-theory articles count only once live; /lab renders
 // per request, so a scheduled article appears on its day.
-import { GUIDES, guideListings, guideLocale, guidePath } from '@/content/guides';
+import { GUIDES, guideLocale, guidePath } from '@/content/guides';
+import { LEGACY_GUIDES } from '@/content/guides/legacy';
 import { DEVLOG_CATEGORIES, devlogArticles, devlogPath } from '@/content/devlog';
 import { CATEGORIES as GT_CATEGORIES, GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { ARTICLES as WIKI_ARTICLES, CATEGORIES as WIKI_CATEGORIES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SECTION_PATH as SHOWS_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, upcomingPath } from '@/content/shows';
-import { GAMES } from '@/lib/gameCatalog';
+import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { contentNow } from '@/lib/publishAt';
 import { SUDOKU_LAB_PATH, labVariants, variantPath } from '@/content/sudoku-lab';
+import type { LabCat } from '@/components/lab/labShared';
 
 export const LAB_PATH = '/lab';
 
 type Loc = 'ko' | 'en';
-type Bi = { ko: string; en: string };
 
-/** The magazine's categories, in the order the front page shows them. */
-export type LabCategoryId = 'guides' | 'gameTheory' | 'devlog' | 'boardGames' | 'shows' | 'sudoku';
+/** The magazine's categories, in the order the front page shows them (개발 blog first, owner 12/22). */
+export type LabCategoryId = LabCat;
 
 export type LabArticle = {
   /** Unique across the magazine: '<category>:<slug>'. */
@@ -32,13 +34,18 @@ export type LabArticle = {
   lead: string;
   /** 'YYYY-MM-DD': first published (devlog), live date (scheduled), otherwise the last revision. Undefined: no date. */
   date?: string;
-  /** Minutes to read, from the article's own text. */
-  minutes: number;
-  /** Accent for the card and cover: the article's first game's colour, else the category's. */
+  /** Minutes to read, from the article's own text (undefined for the old logic-puzzle guides, whose copy lives elsewhere). */
+  minutes?: number;
+  /** Accent for the row: the article's first game's colour, else the category's. */
   color: string;
+  /** Site games the article is about (the game filter). */
+  games: GameId[];
+  /** The article's 조회수 key, 'section/slug' as ArticleViews counts it (src/lib/articleViews.ts). */
+  views: string;
+  /** Search words besides the title: the article's SEO keywords. */
+  keywords: string[];
 };
 
-export type LabSeries = { id: string; category: LabCategoryId; title: string; lead: string; href: string; articles: LabArticle[] };
 
 export type LabCategory = {
   id: LabCategoryId;
@@ -107,6 +114,7 @@ function sudokuCategory(loc: Loc): LabCategory | null {
   const articles = newest(labVariants().map((v): LabArticle => ({
     key: `sudoku:${v.slug}`, category: 'sudoku', path: variantPath(v.slug), title: v[loc].title, lead: v[loc].summary, date: v.updated,
     minutes: readingMinutes(`sudoku:${v.slug}`, loc, v[loc]), color: CATEGORY_ACCENT.sudoku,
+    games: ['sudoku'], views: `lab-sudoku/${v.slug}`, keywords: v[loc].meta.keywords,
   })));
   return { id: 'sudoku', href: SUDOKU_LAB_PATH, count: articles.length, articles };
 }
@@ -115,13 +123,26 @@ function sudokuCategory(loc: Loc): LabCategory | null {
 export function labCategories(locale: string, now: number = contentNow()): LabCategory[] {
   const loc: Loc = guideLocale(locale);
 
-  const guides = newest(GUIDES.map((g): LabArticle => ({
-    key: `guides:${g.game}`, category: 'guides', path: guidePath(g.game), title: g[loc].title, lead: g[loc].summary, date: g.updated,
-    minutes: readingMinutes(`guides:${g.game}`, loc, g[loc]), color: gameColor(g.game, CATEGORY_ACCENT.guides),
-    series: g.origin.kind === 'show' ? { id: 'guides-show', title: loc === 'ko' ? '서바이벌 예능 게임' : 'Show games', href: '/guides' }
-      : g.origin.kind === 'original' ? { id: 'guides-original', title: 'PUZZLTHINK ORIGINAL', href: '/guides' }
-        : { id: 'guides-classic', title: loc === 'ko' ? '전통·클래식' : 'Classics', href: '/guides' },
-  })));
+  const viewSlug = (game: GameId) => GAMES.find((x) => x.id === game)?.href.slice(1) ?? game;
+  const guides = newest([
+    ...GUIDES.map((g): LabArticle => ({
+      key: `guides:${g.game}`, category: 'guides', path: guidePath(g.game), title: g[loc].title, lead: g[loc].summary, date: g.updated,
+      minutes: readingMinutes(`guides:${g.game}`, loc, g[loc]), color: gameColor(g.game, CATEGORY_ACCENT.guides),
+      series: g.origin.kind === 'show' ? { id: 'guides-show', title: loc === 'ko' ? '서바이벌 예능 게임' : 'Show games', href: '/guides' }
+        : g.origin.kind === 'original' ? { id: 'guides-original', title: 'PUZZLTHINK ORIGINAL', href: '/guides' }
+          : { id: 'guides-classic', title: loc === 'ko' ? '전통·클래식' : 'Classics', href: '/guides' },
+      games: [g.game], views: `guide/${viewSlug(g.game)}`, keywords: g[loc].meta.keywords,
+    })),
+    // The logic-puzzle guides written before src/content/guides (own routes, no revision date in the registry).
+    ...LEGACY_GUIDES.filter((l) => !GUIDES.some((g) => g.game === l.game)).map((l): LabArticle => {
+      const copy = l.copy(loc);
+      return {
+        key: `guides:${l.game}`, category: 'guides', path: l.path, title: copy.title, lead: copy.summary,
+        color: gameColor(l.game, CATEGORY_ACCENT.guides), series: { id: 'guides-logic', title: loc === 'ko' ? '로직 퍼즐' : 'Logic puzzles', href: '/guides' },
+        games: [l.game], views: `guide/${viewSlug(l.game)}`, keywords: [],
+      };
+    }),
+  ]);
 
   const gt = newest(gtArticles(now).map((a): LabArticle => {
     const cat = GT_CATEGORIES.find((c) => c.id === a.category);
@@ -129,6 +150,7 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
       key: `gt:${a.slug}`, category: 'gameTheory', path: gtArticlePath(a.slug), title: a[loc].title, lead: a[loc].summary, date: a.publishAt ?? a.updated,
       minutes: readingMinutes(`gt:${a.slug}`, loc, a[loc]), color: gameColor(a.games[0], CATEGORY_ACCENT.gameTheory),
       series: cat ? { id: `gt-${cat.id}`, title: cat[loc].title, href: `${GT_PATH}#${cat.id}` } : undefined,
+      games: a.games, views: `game-theory/${a.slug}`, keywords: a[loc].meta.keywords,
     };
   }));
 
@@ -138,6 +160,7 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
       key: `devlog:${a.slug}`, category: 'devlog', path: devlogPath(a.slug), title: a[loc].title, lead: a[loc].summary, date: a.published,
       minutes: readingMinutes(`devlog:${a.slug}`, loc, a[loc]), color: gameColor(a.games[0], CATEGORY_ACCENT.devlog),
       series: cat ? { id: `devlog-${cat.id}`, title: cat[loc], href: `/devlog#${cat.id}` } : undefined,
+      games: a.games, views: `devlog/${a.slug}`, keywords: a[loc].meta.keywords,
     };
   }));
 
@@ -147,6 +170,7 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
       key: `wiki:${a.slug}`, category: 'boardGames', path: wikiPath(a.slug), title: a[loc].title, lead: a[loc].summary, date: a.updated,
       minutes: readingMinutes(`wiki:${a.slug}`, loc, a[loc]), color: cat?.accent ?? CATEGORY_ACCENT.boardGames,
       series: cat ? { id: `wiki-${cat.id}`, title: cat[loc].title, href: `${WIKI_BASE}#${cat.id}` } : undefined,
+      games: a.games.map((x) => x.game), views: `board-games/${a.slug}`, keywords: a[loc].meta.keywords,
     };
   }));
 
@@ -156,17 +180,20 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
     ...SHOWS_UPCOMING.map((s): LabArticle => ({
       key: `shows:${s.slug}`, category: 'shows', path: upcomingPath(s), title: s[loc].name, lead: s[loc].summary, date: s.updated,
       minutes: readingMinutes(`shows:${s.slug}`, loc, s[loc]), color: s.color,
+      series: { id: 'shows-upcoming', title: loc === 'ko' ? '방영 예정' : 'Coming up', href: SHOWS_PATH },
+      games: [], views: `show/${s.slug}`, keywords: s[loc].meta.keywords,
     })),
     ...SHOWS_WRITTEN.map((s): LabArticle => ({
       key: `shows:${s.slug}`, category: 'shows', path: showPath(s), title: s[loc].name, lead: s[loc].summary, date: s.updated,
       minutes: readingMinutes(`shows:${s.slug}`, loc, s[loc]), color: s.color,
+      games: [], views: `show/${s.slug}`, keywords: s[loc].meta.keywords,
     })),
   ];
 
   const list: (LabCategory | null)[] = [
-    { id: 'guides', href: '/guides', count: guideListings(locale).length, articles: guides },
-    { id: 'gameTheory', href: GT_PATH, count: gt.length, articles: gt },
     { id: 'devlog', href: '/devlog', count: devlog.length, articles: devlog },
+    { id: 'guides', href: '/guides', count: guides.length, articles: guides },
+    { id: 'gameTheory', href: GT_PATH, count: gt.length, articles: gt },
     { id: 'boardGames', href: WIKI_BASE, count: wiki.length, articles: wiki },
     { id: 'shows', href: SHOWS_PATH, count: shows.length, sub: SHOWS_WRITTEN.reduce((n, s) => n + s.games.length, 0), articles: shows },
     sudokuCategory(loc),
@@ -175,53 +202,42 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
 }
 
 /**
- * The cover story: FEATURED when it is set and live, otherwise the newest dated article among the sections that
- * publish on a schedule (game theory, dev notes). Set FEATURED to an article key ('gt:<slug>', 'devlog:<slug>', …)
- * to pin one.
+ * 새 글: the newest articles of the sections that publish (dev blog, game theory) — their dates are first-publication
+ * days; the other sections only carry revision dates, which would make an old guide look new.
  */
-const FEATURED: string | null = null;
-export function coverStory(categories: LabCategory[]): LabArticle | null {
-  const all = categories.flatMap((c) => c.articles);
-  const pinned = FEATURED ? all.find((a) => a.key === FEATURED) : undefined;
-  if (pinned) return pinned;
-  return newest(all.filter((a) => a.category === 'gameTheory' || a.category === 'devlog'))[0] ?? null;
+export function newestArticles(categories: LabCategory[], limit = 8): LabArticle[] {
+  return newest(categories.flatMap((c) => c.articles).filter((a) => a.category === 'devlog' || a.category === 'gameTheory')).slice(0, limit);
 }
 
-/** Series worth following as a set, in this order (only those with two or more live articles are shown). */
-const SERIES_ORDER = ['gt-puzzles', 'devlog-ai', 'devlog-making', 'gt-basics', 'devlog-systems', 'wiki-lineage', 'gt-cooperation', 'gt-information'];
-const SERIES_LEAD: Record<string, Bi> = Object.fromEntries([
+/** Every article of the magazine in one list, newest first (undated last), for search and the 모든 글 list. */
+export function allArticles(categories: LabCategory[]): LabArticle[] {
+  return newest(categories.flatMap((c) => c.articles));
+}
+
+/**
+ * Series worth following as a set, in this order on the lab front (only those with two or more live articles are
+ * shown). Every other series still appears as a filter chip inside its category.
+ */
+export const SERIES_ORDER = ['gt-puzzles', 'devlog-ai', 'devlog-players', 'devlog-making', 'gt-basics', 'devlog-systems', 'wiki-lineage', 'gt-cooperation', 'gt-information'];
+
+const SERIES_LEAD: Record<string, { ko: string; en: string }> = Object.fromEntries([
   ...GT_CATEGORIES.map((c) => [`gt-${c.id}`, { ko: c.ko.lead, en: c.en.lead }]),
   ...DEVLOG_CATEGORIES.map((c) => [`devlog-${c.id}`, { ko: c.koLead, en: c.enLead }]),
   ...WIKI_CATEGORIES.map((c) => [`wiki-${c.id}`, { ko: c.ko.blurb, en: c.en.blurb }]),
 ]);
-export function labSeries(categories: LabCategory[], locale: string): LabSeries[] {
-  const loc: Loc = guideLocale(locale);
-  const all = categories.flatMap((c) => c.articles);
-  return SERIES_ORDER.flatMap((id) => {
-    const articles = all.filter((a) => a.series?.id === id);
-    if (articles.length < 2) return [];
-    const s = articles[0].series!;
-    return [{ id, category: articles[0].category, title: s.title, lead: SERIES_LEAD[id]?.[loc] ?? '', href: s.href, articles }];
-  });
-}
 
-/**
- * 처음이라면: a reading path for newcomers, from "what should I play" to how the site was built. Steps whose article
- * is not live (or was renamed) are skipped, so the path never shows a dead link.
- */
-const PATH: { key: string; why: Bi }[] = [
-  { key: 'wiki:what-to-play', why: { ko: '지금 상황에 맞는 게임부터 골라요.', en: 'Pick a game that fits the moment.' } },
-  { key: 'guides:wallgo', why: { ko: '사이트의 대표 게임, 벽바둑을 제대로 두는 법.', en: 'Play Wallgo, our flagship game, properly.' } },
-  { key: 'gt:nash-equilibrium', why: { ko: '모든 게임이론 글의 공통 언어.', en: 'The shared language of every game-theory article.' } },
-  { key: 'gt:prisoners-dilemma', why: { ko: '협력과 배신, 서바이벌 예능의 단골 구도.', en: 'Cooperation and betrayal, the survival-show classic.' } },
-  { key: 'gt:solving-black-white', why: { ko: '이론을 실제 게임에 적용해 끝까지 풀어 본 글.', en: 'The theory applied to a real game, solved to the end.' } },
-  { key: 'devlog:story-timeline', why: { ko: '그리고 이 모든 게 어떻게 만들어졌는지.', en: 'And how all of this was built.' } },
-];
-export function readingPath(categories: LabCategory[], locale: string): { article: LabArticle; why: string }[] {
+export type LabSeriesInfo = { id: string; category: LabCategoryId; title: string; lead: string; href: string; count: number };
+
+/** Every series with a live article: SERIES_ORDER first, then the rest by size (the filter chips' order). */
+export function labSeriesList(categories: LabCategory[], locale: string): LabSeriesInfo[] {
   const loc: Loc = guideLocale(locale);
-  const all = categories.flatMap((c) => c.articles);
-  return PATH.flatMap((p) => {
-    const article = all.find((a) => a.key === p.key);
-    return article ? [{ article, why: p.why[loc] }] : [];
-  });
+  const map = new Map<string, LabSeriesInfo>();
+  for (const a of categories.flatMap((c) => c.articles)) {
+    if (!a.series) continue;
+    const s = map.get(a.series.id);
+    if (s) s.count++;
+    else map.set(a.series.id, { id: a.series.id, category: a.category, title: a.series.title, lead: SERIES_LEAD[a.series.id]?.[loc] ?? '', href: a.series.href, count: 1 });
+  }
+  const rank = (id: string) => { const i = SERIES_ORDER.indexOf(id); return i < 0 ? SERIES_ORDER.length : i; };
+  return [...map.values()].sort((x, y) => rank(x.id) - rank(y.id) || y.count - x.count);
 }
