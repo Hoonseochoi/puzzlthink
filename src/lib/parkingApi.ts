@@ -70,7 +70,7 @@ export type SoloStand = { mins: number; clears: number; rank: number | null; pla
 export type SoloCell = { no: number; min: number; best: number | null };
 export type SoloRun = { ok: true; run: string; no: number; board: string; min: number; best: number | null; total: number; now: string };
 export type SoloOutcome = ({
-  ok: true; no: number; moves: number; min: number; ms: number; flag: 'fast' | 'rate' | null; atMin: boolean; prevBest: number | null;
+  ok: true; no: number; moves: number; min: number; ms: number; flag: 'fast' | 'rate' | 'below_min' | null; atMin: boolean; prevBest: number | null;
   best: number | null; improved: boolean; newMin: boolean; prevMins: number; prevRank: number | null;
 } & SoloStand) | { ok: false; why: string };
 export type SoloRankRow = { rank: number; nickname: string; stone: string | null; mins: number; clears: number; is_me: boolean };
