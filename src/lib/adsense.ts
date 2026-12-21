@@ -15,13 +15,14 @@ export const AD_SLOTS = {
   /** A game page's entry screen, under the ranking card, in its own zone between two rules (AdBand), and a
    *  friend/open room's waiting room (RoomLobbyAd). */
   intro: process.env.NEXT_PUBLIC_ADSENSE_SLOT_INTRO?.trim() || '',
-  /** A game page's how-to-play (tutorial) section, under the steps. */
-  howto: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
   /** Home page: a banner near the top, under the events (before the game list). */
   top: process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP?.trim() || '',
   /** Home page: a full-width row between the game cards (every three rows of cards). */
   feed: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED?.trim() || '',
-  /** Home page, desktop right rail (about 316px wide, sticks while scrolling). */
+  /** Home page, desktop right rail (about 316px wide, sticks while scrolling). Only on windows where it sticks
+   *  (.ad-sticky-xl); elsewhere it sat static at the foot of a long rail and was rarely reached.
+   *  (The how-to-play section's unit, `howto`, was taken off the page 12/21: almost never seen. Its AdSense unit is
+   *  left as it is.) */
   rail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RAIL?.trim() || '',
   /** In-article (native, fluid) unit between sections of long articles: guides, devlog, game theory, encyclopedia,
    *  survival-show pages and the guide part of game pages. */

@@ -9,8 +9,10 @@ import { useResultAdShown } from '@/components/ResultAd';
  *
  * Accidental-click guard: Google asks for ads at least 150px from game content; the unit carries 200px of empty
  * top padding (12/18: this unit drew half of all clicks at a fifth of the others' viewability, so a margin above the
- * minimum) (the 광고 label sits under it, then the ad). Put it directly after the last control a player uses while
- * playing; never between the board and its controls, never over the board, never fixed or sticky.
+ * minimum) (the 광고 label sits under it, then the ad), and 120px of empty bottom padding: in several games the side
+ * panel right under it starts with buttons (mode and difficulty pickers, sound, tips), which sat 33–60px below the ad
+ * on phones (12/21 audit at 375px); with the band they are 150px or more away. Put it directly after the last control
+ * a player uses while playing; never between the board and its controls, never over the board, never fixed or sticky.
  *
  * Desktop rule (same everywhere): where a side panel sits beside the board (lg:grid-cols-[...]), the ad goes under
  * the whole play grid, never in the side column next to the board.
@@ -24,7 +26,7 @@ import { useResultAdShown } from '@/components/ResultAd';
  * widths where that bar shows (the ad would scroll under the controls): Hit, Stay, card janggi, choice hold'em, color
  * link duel, gradation and sniper hold'em use DockGameAd instead (after the game's shell, clear of the dock); monorail's
  * dock is phone-only, so it shows `only="desktop"`.
- * Padding and all collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
+ * Both bands collapse with the unit when Google sends no ad, and the Play app shows none (AdSlot).
  * While a result screen or popup shows its medium banner (ResultAd), this unit is not rendered: one ad per screen.
  * Room views keep it in the lobby too (the waiting room before a match): there it falls after the lobby's last control
  * (invite, nickname, 시작) with the same 200px band, and it stays in place when the match starts, so nothing moves.
@@ -35,7 +37,7 @@ export default function PlayAreaAd({ tone = 'dark', grid = false, only, classNam
   const resultAd = useResultAdShown();
   if (resultAd) return null;
   const place = [
-    'w-full pt-[200px]',
+    'w-full pt-[200px] pb-[120px]',
     grid ? 'lg:order-last lg:col-span-full' : '',
     only === 'mobile' ? 'lg:hidden' : only === 'desktop' ? 'hidden lg:block' : '',
     className,

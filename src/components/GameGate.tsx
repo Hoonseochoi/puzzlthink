@@ -19,8 +19,8 @@ import { accentVars } from './ui/gameUi';
 import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
-import AdSlot from './AdSlot';
 import Island from './Island';
+import { useOverAd } from '@/lib/useOverAd';
 import { hasTitleScreen, gameTheme } from '@/lib/gameTheme';
 import { GENRE, GENRE_LABEL, moreGames } from '@/lib/gameGenre';
 import { TitleGateContext, type TitleGate } from './titleScreen/TitleActions';
@@ -66,6 +66,11 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const [roomTitle, setRoomTitle] = useState(''); // title for the open room about to be created
   const [menuOpen, setMenuOpen] = useState(false); // the bottom bar's start menu
   const menuRef = useRef<HTMLDivElement>(null);
+  // The start bar is fixed over the bottom of the screen while the entry screen's ad and the guide's units scroll
+  // past under it: it fades and takes no taps while one is under it (opacity only, so its box stays put for the check),
+  // so a tap meant for 시작 never lands on an ad and the bar never covers one. Not while its menu is open.
+  const gateBarRef = useRef<HTMLDivElement>(null);
+  const gateBarOverAd = useOverAd(gateBarRef, !menuOpen);
   const { user, configured, ready } = useAuth();
   const signedIn = !!user || !configured; // open rooms need an account so results are kept for both sides
   const locale = useLocale();
@@ -343,8 +348,9 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           <div className="mx-auto max-w-4xl">
             <p className="font-mono text-[10px] font-bold tracking-[0.2em] text-(--accent)">TUTORIAL</p>
             <h2 className="mt-2 text-2xl font-black tracking-[-0.03em] sm:text-3xl">{t('howToPlayTitle')}</h2>
+            {/* No ad here (12/21): a unit under the steps was almost never seen. Readers jump here from the entry card,
+                read the steps and go back up to start; the guide below has its own units. */}
             <div className="mt-6"><Island name="tutorial">{tutorial}</Island></div>
-            <AdSlot placement="howto" tone={dark ? 'dark' : 'light'} className="mx-auto mt-10 max-w-3xl" />
           </div>
         </section>
       )}
@@ -358,8 +364,8 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
 
 
       {/* Always-visible start while reading. */}
-      <div data-gate-bar aria-hidden={title && ctaShown ? true : undefined} inert={title && ctaShown ? true : undefined}
-        className={`fixed inset-x-0 bottom-0 ${menuOpen ? 'z-[60]' : 'z-30'} border-t px-4 py-3 backdrop-blur transition duration-300 ${title && ctaShown ? 'pointer-events-none translate-y-full opacity-0' : ''} ${dark ? 'border-white/10 bg-black/75' : 'border-black/10 bg-[#f3f0e8]/90'}`}>
+      <div ref={gateBarRef} data-gate-bar aria-hidden={title && ctaShown ? true : undefined} inert={title && ctaShown ? true : undefined}
+        className={`fixed inset-x-0 bottom-0 ${menuOpen ? 'z-[60]' : 'z-30'} border-t px-4 py-3 backdrop-blur transition duration-300 ${title && ctaShown ? 'pointer-events-none translate-y-full opacity-0' : gateBarOverAd ? 'pointer-events-none opacity-0' : ''} ${dark ? 'border-white/10 bg-black/75' : 'border-black/10 bg-[#f3f0e8]/90'}`}>
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
           <p className={`hidden text-xs font-bold sm:block ${muted}`}>{t('startHint')}</p>
           <div className="flex w-full gap-2 sm:w-auto">

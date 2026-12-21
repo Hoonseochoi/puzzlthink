@@ -14,14 +14,25 @@ declare global {
 const LABEL = { ko: '광고', en: 'Advertisement' } as const;
 
 /**
+ * How far outside the viewport (above or below) a unit is requested. 300px is under half a phone screen and about a
+ * third of a laptop's: at a reading scroll that is still several hundred ms before the unit enters, about what an
+ * ad call takes to fill, so a reader who keeps going finds it filled; one who stops short never triggers a request
+ * that would only count as an unseen impression. Fixed pixels rather than a share of the screen, so tall desktop
+ * windows don't reach further ahead. Units already on screen when they mount (result screens and popups, which
+ * stay visible in 전체 모드) intersect at once and are requested immediately, as before; every unit keeps its reserved
+ * height, so a fill that lands as it scrolls in moves nothing.
+ */
+const LAZY_MARGIN = '300px 0px';
+
+/**
  * One responsive AdSense display unit.
  * - `tone` matches the surrounding surface (dark game panels vs. the light site pages).
  * - `compact` caps the height for small spaces such as result panels.
  * - other units reserve 280px on phones so a late fill doesn't shift the page.
  * - in-article and multiplex placements (AD_KIND) get Google's fluid / autorelaxed code with a reserved min height.
  * Renders nothing when the publisher or slot ID is missing (except a placeholder in development),
- * and collapses itself if Google returns no ad. Requested from Google only when it comes within about a screen
- * of the viewport (lazy). Every unit's box (the <ins>, or the development placeholder) carries data-ad-box, so floating
+ * and collapses itself if Google returns no ad. Requested from Google only when it comes within 300px
+ * (LAZY_MARGIN) of the viewport (lazy). Every unit's box (the <ins>, or the development placeholder) carries data-ad-box, so floating
  * buttons can step aside while an ad scrolls under them (src/lib/useOverAd.ts).
  */
 function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, thin = false, className = '' }: {
@@ -58,14 +69,16 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       try { (window.adsbygoogle = window.adsbygoogle || []).push({ element: ins }); } catch { /* blocked by an ad blocker */ }
     };
     if (typeof IntersectionObserver === 'undefined') { fill(); return; }
-    // Ask Google for the ad only when the unit is about one screen away. Units far down a long page (home feed,
-    // article ends) were requested on load and mostly never seen, which lowers viewability and with it what
-    // advertisers bid. A hidden unit (display:none, e.g. 전체 모드) never intersects, so it is never requested.
+    // Ask Google for the ad only when the unit is about to scroll in (LAZY_MARGIN). Every requested unit counts as an
+    // impression, seen or not, and the share that is seen (Active View) sets what advertisers bid. A full screen of
+    // margin (12/16–12/20) still requested the play-area unit under a phone-height board and the next home/article
+    // unit on load, and most of those were never scrolled to. A hidden unit (display:none, e.g. 전체 모드) never
+    // intersects, so it is never requested.
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       fill();
-    }, { rootMargin: '100% 0px' });
+    }, { rootMargin: LAZY_MARGIN });
     io.observe(ins);
     return () => io.disconnect();
   }, [slot, pathname]);

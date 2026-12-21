@@ -4,7 +4,6 @@ import { pageMetadata, thumbImages } from '@/lib/seo';
 import HomeClient from '@/components/HomeClient';
 import JsonLd from '@/components/JsonLd';
 import { GAMES } from '@/lib/gameCatalog';
-import AdSlot from '@/components/AdSlot';
 import VisitCounter from '@/components/VisitCounter';
 import RouteMessages from '@/i18n/RouteMessages';
 
@@ -28,9 +27,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         { '@type': 'ItemList', name: t('seoTitle'), itemListElement: GAMES.map((game, i) => ({ '@type': 'ListItem', position: i + 1, url: `${BASE_URL}/${locale}${game.href}`, name: tc(game.id) })) },
       ] }} />
       <HomeClient />
-      {/* The long introduction lives on /about now; the home ends with the ad and the play counter. */}
+      {/* The long introduction lives on /about now; the home ends with the play counter. No ad here (12/21): on phones
+          it was the eighth unit, under the whole game list and its feed rows, and on wide screens it came right after the
+          `home` unit; few readers get that far. */}
       <section className="bg-[#f3f0e8] px-5 pb-10">
-        <AdSlot placement="inline" className="mx-auto mb-8 max-w-3xl" />
         <VisitCounter />
       </section>
     </RouteMessages>
