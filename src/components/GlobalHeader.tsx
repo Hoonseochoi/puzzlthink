@@ -17,10 +17,20 @@ import LabMark from './LabMark';
 const HIDE_ON = ['/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/nurikabe', '/hitori', '/kenken', '/light-up', '/kakuro', '/hex-slitherlink', '/binairo', '/one-stroke', '/color-link'];
 /** Game pages that open on a title screen (src/lib/gameTheme.ts) start with their key art, not the site header. */
 const TITLE_PATHS: readonly string[] = GAMES.filter((g) => hasTitleScreen(g.id)).map((g) => g.href);
-const NAV_LINK = 'whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-bold text-black/55 transition hover:bg-white/70 hover:text-black';
 const MOBILE_LINK = 'rounded-xl px-4 py-3 text-sm font-extrabold hover:bg-white';
+/**
+ * Desktop (lg+) is two rows. Row 1 is the sticky h-16 bar: logo on the left, 언어 / 로그인 / 바로 플레이 on the right.
+ * Row 2 holds the site links as plain text and scrolls away with the page, so the sticky height stays 4rem and every
+ * offset that depends on it (scroll-mt-20, top-20 toasts, top-24 / 6rem sticky ads) is unchanged.
+ * Only two links carry colour: ORIGINAL (a small flat chip) and 매우 어려움 (red text). The current page is marked.
+ */
+const ROW_LINK = 'relative flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[13px] font-bold transition after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full';
+const ROW_PLAIN = 'text-black/55 hover:text-black';
+const ROW_ACTIVE = 'text-black after:bg-black';
+/** PUZZLTHINK ORIGINAL on the desktop link row: the brand colours, flat (no glow, no ring). */
+const ORIGINAL_CHIP = 'rounded-full bg-[#1f1250] px-2.5 py-1 text-[11px] font-black tracking-[0.08em] text-[#ffe29a] transition group-hover:bg-[#2c1470]';
 /** '매우 어려움 하러가기' (AI 헬모드), shown once a hell AI is live. */
-/** PUZZLTHINK ORIGINAL (/originals, with 퍼즐 크라임): a dark violet chip with a gold wordmark, first in the nav. */
+/** PUZZLTHINK ORIGINAL (/originals, with 퍼즐 크라임): a dark violet chip with a gold wordmark (phone menu). */
 const ORIGINAL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#1a0f3a,#2c1470)] px-3.5 py-2 text-xs font-black tracking-[0.08em] text-[#ffe29a] ring-1 ring-[#c9b6ff]/60 transition hover:shadow-[0_0_16px_rgba(155,123,255,.5)]';
 const HELL_LINK = 'flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#07060a] px-3.5 py-2 text-xs font-black text-[#ff3355] shadow-[0_0_12px_rgba(255,51,85,.35)] ring-1 ring-[#ff3355]/50 transition hover:shadow-[0_0_20px_rgba(255,51,85,.6)]';
 
@@ -55,34 +65,27 @@ export default function GlobalHeader() {
   ] as const;
   const closeMenu = () => setOpen(false);
   // 게임 연구소 (/lab): every article section in one place, after the record links (hidden in the Play app by its link rule).
-  // On the desktop row it takes the 아이콘 컬렉션 spot (the row has no room for both): the icons are a sub-tab of 기록실
-  // (RecordsNav), as in the phone tab bar. The phone menu keeps both.
-  // The flask shows from xl on the desktop row (at lg the row is full) and always in the phone menu.
-  const lab = (className: string, size: number, uid: string, markClass = '') => (
-    <Link href="/lab" onClick={closeMenu} className={`${className} flex items-center gap-1.5`}><LabMark size={size} uid={uid} still className={markClass} />{t('gameLab')}</Link>
+  // The desktop link row skips 아이콘 컬렉션: the icons are a sub-tab of 기록실 (RecordsNav), as in the phone tab bar.
+  // The phone menu keeps both.
+  const lab = (className: string, size: number, uid: string) => (
+    <Link href="/lab" onClick={closeMenu} className={`${className} flex items-center gap-1.5`}><LabMark size={size} uid={uid} still />{t('gameLab')}</Link>
   );
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const rowLink = (href: string, extra = '') => `${ROW_LINK} ${isActive(href) ? ROW_ACTIVE : ROW_PLAIN} ${extra}`;
+  const current = (href: string) => (isActive(href) ? 'page' as const : undefined);
 
   return (
+    <>
     <header data-focus-hide className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#f3f0e8]/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5" onClick={closeMenu}>
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={closeMenu}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark, a fixed small PNG */}
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" decoding="async" />
-          <span className="text-sm font-black tracking-[-0.03em]">PUZZLTHINK</span>
+          <span className="whitespace-nowrap text-sm font-black tracking-[-0.03em]">PUZZLTHINK</span>
         </Link>
 
-        {/* No 게임 dropdown here: 바로 플레이 on the right already lists every game. */}
-        <nav className="hidden items-center gap-1 lg:flex">
-          <Link href="/originals" className={ORIGINAL_LINK}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
-          {HELL_LIVE.length > 0 && <Link href="/hell" className={HELL_LINK}><Skull size={13} />{t('hellMode')}</Link>}
-          {/* 게임소개 only once there is room (it stays in the phone menu and the footer). */}
-          {links.slice(0, 2).map((item) => <Link key={item.href} href={item.href} className={NAV_LINK}>{item.label}</Link>)}
-          {lab(NAV_LINK, 16, 'lab-nav', 'hidden xl:block')}
-          {links.slice(3).map((item) => <Link key={item.href} href={item.href} className={`${NAV_LINK} hidden xl:block`}>{item.label}</Link>)}
-        </nav>
-
+        {/* No 게임 dropdown in the link row: 바로 플레이 already lists every game. */}
         <div className="hidden items-center gap-2 lg:flex">
-          {headerCta}
           <LanguageSwitcher compact />
           <AuthButton source="header" />
           <GamesMenu variant="cta" align="right" />
@@ -120,5 +123,25 @@ export default function GlobalHeader() {
         </div>
       )}
     </header>
+
+    {/* Desktop link row (not sticky): every link fits from lg (1024px) in Korean and English. */}
+    <nav data-focus-hide aria-label={t('siteNav')} className="hidden border-b border-black/[0.07] bg-[#f3f0e8] lg:block">
+      <div className="mx-auto flex max-w-7xl items-center px-5">
+        <Link href="/originals" aria-current={current('/originals')} className={`${rowLink('/originals')} group`}>
+          <span className={ORIGINAL_CHIP}><span className="text-[#c9b6ff]">PUZZLTHINK</span> ORIGINAL</span>
+        </Link>
+        {HELL_LIVE.length > 0 && (
+          <Link href="/hell" aria-current={current('/hell')} className={`${ROW_LINK} ${isActive('/hell') ? 'text-[#d61f3c] after:bg-[#d61f3c]' : 'text-[#d61f3c]/85 hover:text-[#d61f3c]'}`}>
+            <Skull size={14} />{t('hellMode')}
+          </Link>
+        )}
+        <span aria-hidden className="mx-2 h-4 w-px bg-black/10" />
+        {links.slice(0, 2).map((item) => <Link key={item.href} href={item.href} aria-current={current(item.href)} className={rowLink(item.href)}>{item.label}</Link>)}
+        <Link href="/lab" aria-current={current('/lab')} className={rowLink('/lab')}><LabMark size={15} uid="lab-nav" still />{t('gameLab')}</Link>
+        {links.slice(3).map((item) => <Link key={item.href} href={item.href} aria-current={current(item.href)} className={rowLink(item.href)}>{item.label}</Link>)}
+        <Link href="/devlog" aria-current={current('/devlog')} className={rowLink('/devlog', 'ml-auto')}><NotebookPen size={14} className="text-[#c99a1e]" />{t('devBlog')}</Link>
+      </div>
+    </nav>
+    </>
   );
 }
