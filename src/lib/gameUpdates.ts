@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '오늘의 주차장', en: 'Today’s Parking Lot' },
     items: [
       {
+        date: '12/22', icon: Flame,
+        ko: { title: '챌린지 주차장이 최소 20수 이상으로 어려워졌어요', desc: '오늘부터 새 주차장 30곳은 모두 최소 20수 이상인 판이에요. 보통 주차장은 20~29수(1점), 「히든 스테이지 : 헬모드」 3곳은 최소 30수 이상(3점)이에요. 어제까지 열린 주차장은 그대로예요.' },
+        en: { title: 'Challenge lots now need 20+ moves', desc: 'From today all 30 new lots need at least 20 moves: regular lots 20–29 (1 pt), and the 3 “Hidden Stage: Hell Mode” lots 30 or more (3 pt). Lots opened before today stay as they were.' },
+      },
+      {
         date: '12/18', icon: Sparkles,
         ko: { title: 'PUZZLTHINK 오리지널 오늘의 주차장이 열렸어요', desc: '네온 주차장에서 차를 밀어 하이퍼카를 빼내는 퍼즐이에요. 새 주차장이 하루 30곳 열리고(어려움 1점), 주인보다 적은 수로 풀면 주차장과 점수를 뺏어요. 30곳 중 3곳은 숨겨진 「히든 스테이지 : 헬모드」(3점)예요. 솔로 모드는 로그인 없이 쉬움·중간·어려움.' },
         en: { title: 'New PUZZLTHINK original: Today’s Parking Lot', desc: 'Slide the cars in a neon lot to get the hypercar out. Thirty new lots open daily (Hard, 1 pt); beat the owner’s moves to steal the lot and its points. Three of them are a hidden “Hidden Stage: Hell Mode” (3 pt). Solo mode: Easy, Normal, Hard, no sign-in.' },
