@@ -6,7 +6,7 @@ import type { GameId } from './gameCatalog';
  * The switch is per game: take a game out of TITLE_SCREEN to put its page back as it was.
  */
 export const TITLE_SCREEN: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'parking', 'threeDoors',
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleSnug', 'parking', 'threeDoors',
   // still key art (src/components/titleScreen/StillArt.tsx)
   'hexslither', 'nonogram', 'starbattle', 'colorlink', 'onestroke', 'binairo', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'masyu', 'magicswap', 'blockstack', 'merge2048',
   'wallgo', 'janggi', 'russianJanggi', 'laserJanggi', 'cardJanggi', 'colorLinkDuel', 'pointOmok', 'flipOmok', 'blindGomoku', 'threeStoryOmok', 'nineMensMorris', 'monorail', 'fourThree', 'mineOblivion',
@@ -29,6 +29,7 @@ export type GameTheme = {
 
 export const GAME_THEME: Partial<Record<GameId, GameTheme>> = {
   slitherlink: { bg: '#0c0a1d', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #2a2160 0%, #151033 55%, transparent 100%)', loop: 10 },
+  puzzleSnug: { bg: '#050822', stage: 'radial-gradient(ellipse 60% 70% at 50% 42%, #3a2a8a 0%, #120f3e 55%, transparent 100%)', loop: 6 },
   parking: { bg: '#06070c', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a1640 0%, #0c0f1e 55%, transparent 100%)', loop: 7 },
   threeDoors: { bg: '#0b0806', stage: 'radial-gradient(ellipse 60% 70% at 50% 45%, #4a2e18 0%, #1c120a 55%, transparent 100%)', logo: 'lamp', loop: 6 },
   fogSlither: { bg: '#0b121d', stage: 'radial-gradient(ellipse 60% 70% at 50% 40%, #2a3b52 0%, #16202e 55%, transparent 100%)', logo: 'lamp', loop: 11 },

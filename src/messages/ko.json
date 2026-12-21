@@ -150,7 +150,8 @@
     "blockglass": "블록쌓기 · 유리",
     "fogSlither": "안개 슬리더",
     "parking": "오늘의 주차장",
-    "threeDoors": "3개의 문"
+    "threeDoors": "3개의 문",
+    "puzzleSnug": "퍼즐 스너그"
   },
   "BlindGomoku": {
     "metaTitle": "블라인드 오목 — 데블스플랜 그 게임 룰 + 기억력 오목 한판",
@@ -552,7 +553,9 @@
     "parkingMeta": "새 주차장 하루 30곳 · 히든 스테이지 · 솔로 챌린지",
     "threeDoorsDescription": "문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알. 문을 열고 들어가면 또 문 3개. 몇 번째 방까지 갈 수 있을까?",
     "threeDoorsMeta": "운 테스트 · 확률 자랑 · 오늘·전체 랭킹 · PUZZLTHINK ORIGINAL",
-    "podiumRooms": "{n}번째 방"
+    "podiumRooms": "{n}번째 방",
+    "puzzleSnugDescription": "행성 구슬 조각을 별자리 모양 판에 꼭 맞게. 가장 빨리 푼 사람이 맵의 주인, 더 빨리 풀면 뺏어요.",
+    "puzzleSnugMeta": "챌린지 맵 하루 30곳 · 블랙홀 맵 · 연습"
   },
   "WallGo": {
     "metaTitle": "벽바둑 — 온라인 무료로 바로 두기 | 데블스플랜2 벽바둑 규칙 1분 정리",
@@ -2033,7 +2036,9 @@
     "chBlockstack": "블록쌓기 맵 수집 (기본)",
     "chBlockglass": "블록쌓기 맵 수집 (유리)",
     "chFogSlither": "안개 슬리더 · 맵 모으기",
-    "chParking": "오늘의 주차장 · 점수"
+    "chParking": "오늘의 주차장 · 점수",
+    "chPuzzleSnug": "퍼즐 스너그 · 점수",
+    "mySnug": "{n}번 클리어 · 차지 {took}번 · 최고 {time}"
   },
   "RussianJanggi": {
     "metaTitle": "러시아장기 — 소사이어티 게임 그 덮는 틱택토, 룰 정리 + 바로 두기",
@@ -3217,6 +3222,23 @@
           "랭킹은 가진 주차장의 점수 합계예요. 수는 서버가 끌었던 순서를 다시 움직여 세요. 솔로 모드에는 힌트가 있어요."
         ],
         "origin": "차를 밀어 길을 여는 슬라이딩 블록 퍼즐 갈래를 바탕으로 PUZZLTHINK가 새로 만든 오리지널이에요. 판은 생성기가 만들고 최소 수를 모두 계산해 둬요."
+      },
+      "puzzleSnug": {
+        "tagline": "1~5칸짜리 행성 구슬 조각 21가지로 별자리 모양 판을 남김없이 채우는 퍼즐. 답은 언제나 하나. 가장 빨리 푼 사람이 맵의 주인이 되고, 더 빨리 풀면 뺏어요.",
+        "hook": "행성 조각을 별자리에 <b>꼭 맞게</b>, 더 빨리 풀면 남의 맵도 내 거예요.",
+        "players": "1명",
+        "pace": "한 판 1~8분",
+        "level": "연습 입문 5×5 · 쉬움 6×6 · 보통 7×7 · 어려움 9×9 · 챌린지 9×9 (+ 블랙홀 맵)",
+        "solo": "챌린지 (하루 30곳 · 뺏기 · 점수 랭킹) · 연습 (로그인 없이 · 힌트) · 튜토리얼",
+        "rules": [
+          "판의 빈칸을 트레이의 조각으로 남김없이 채워요. 조각은 모두 한 번씩, 점선 조각은 고정이에요. 답은 하나뿐이에요.",
+          "조각을 끌어 놓으면 가까운 맞는 자리로 들어가요. 탭하면 90° 회전, 위아래로 짧게 튕기면 뒤집기(마우스는 휠·오른쪽 클릭).",
+          "챌린지 맵은 한국 시간 하루 30곳 열려요(1점). 맵마다 도전은 한 번, 시작하면 서버 시계가 돌아요.",
+          "처음 푼 사람이 주인, 주인보다 빨리 풀면 뺏어요. 같은 시간이면 주인이 지켜요.",
+          "30곳 중 3곳은 시작해야 드러나는 블랙홀 맵이에요. 조각이 많은 어려운 판이고 3점이에요.",
+          "랭킹은 가진 맵의 점수 합계예요. 서버가 놓은 순서를 다시 놓아 보고 자기 시계로 시간을 재요."
+        ],
+        "origin": "폴리오미노 타일링 퍼즐 갈래를 바탕으로 PUZZLTHINK가 새로 만든 오리지널이에요. 판은 생성기가 만들고 답이 하나뿐인지 모두 따져 확인해요."
       }
     },
     "listLink": "그림으로 고르고 바로 시작하기",
@@ -3439,7 +3461,10 @@
     "fogPractice": "연습하기 (5×5 · 7×7 · 10×10 · 로그인 없이)",
     "parkingPractice": "솔로 모드 (3단계 · 로그인 없이)",
     "parkingToday": "챌린지 (새 주차장 하루 30곳 · 뺏기)",
-    "parkingSolo": "솔로 챌린지 (최소수 클리어 · 개인 기록)"
+    "parkingSolo": "솔로 챌린지 (최소수 클리어 · 개인 기록)",
+    "snugChallenge": "챌린지 (맵 하루 30곳 · 뺏기)",
+    "snugPractice": "연습 (4단계 · 로그인 없이)",
+    "snugTutorial": "튜토리얼 (조작 익히기)"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -7211,7 +7236,15 @@
     "tdCurseDesc": "첫 번째 문에서 {n}번 연속 탈락",
     "tdCurseOdds": "{x}명 중 1명 · {pct}%",
     "tdCrownDesc": "3개의 문 전체 랭킹 1위",
-    "tdCrownOdds": "단 1명"
+    "tdCrownOdds": "단 1명",
+    "psTitle": "퍼즐 스너그",
+    "psRule": "퍼즐 스너그에서 맵을 차지하면 받는 퍼즐 스너그만의 아이콘 · 영구 보유",
+    "psDesc_1": "맵을 처음 차지하기",
+    "psDesc_10": "서로 다른 맵 10곳 차지하기",
+    "psDesc_50": "서로 다른 맵 50곳 차지하기",
+    "psDesc_100": "서로 다른 맵 100곳 차지하기",
+    "psDesc_hole": "블랙홀 맵 차지하기",
+    "psDesc_flash": "챌린지 맵을 1분 안에 풀기"
   },
   "Icons": {
     "crownLostTitle": "{game} 1위를 {name}님께 빼앗겼어요",
@@ -7389,7 +7422,19 @@
     "tdOdds_curse": "{x}명 중 1명만 받는 악운 ({pct}%)",
     "popupTitleLuck": "행운의 아이콘을 얻었어요!",
     "popupTitleCurse": "악운도 운이에요!",
-    "popupTitleLuckCrown": "3개의 문 1위! 행운의 왕관을 얻었어요"
+    "popupTitleLuckCrown": "3개의 문 1위! 행운의 왕관을 얻었어요",
+    "ps_1": "첫 스너그",
+    "ps_10": "스너그 맵 10곳",
+    "ps_50": "스너그 맵 50곳",
+    "ps_100": "스너그 맵 100곳",
+    "ps_hole": "블랙홀",
+    "ps_flash": "1분 스너그",
+    "psLine_1": "첫 행성 조각이 꼭 맞았다.",
+    "psLine_10": "토성의 고리를 두르고 맵 10곳의 주인이 됐다.",
+    "psLine_50": "별자리 50곳에 오로라를 걸었다.",
+    "psLine_100": "맵 100곳, 은하를 거느린 스너그 마스터.",
+    "psLine_hole": "숨은 블랙홀 맵을 빈틈없이 메웠다.",
+    "psLine_flash": "혜성처럼 1분 안에 맵을 채웠다."
   },
   "PuzzleCrimeRanking": {
     "title": "추리 랭킹",
@@ -12064,7 +12109,8 @@
     "evCrimeRibbon": "회원 무료 공개",
     "evCrime1Title": "신개념 추리퍼즐, 퍼즐 크라임",
     "evCrime1Sub": "휴대폰 잠금은 퍼즐로, 범인은 증거로. 모바일 방탈출 EP.1 회원 무료 오픈!",
-    "evCrime1Cta": "지금 도전하기 »"
+    "evCrime1Cta": "지금 도전하기 »",
+    "newHook_puzzleSnug": "행성 조각을 별자리에 꼭 맞게"
   },
   "TabBar": {
     "label": "주요 메뉴",
@@ -12196,7 +12242,8 @@
     "line_luck_10": "3개의 문 10번째 방 · 58명 중 1명",
     "line_luck_15": "3개의 문 15번째 방 · 438명 중 1명",
     "line_luck_20": "3개의 문 20번째 방 · 3,325명 중 1명",
-    "line_luck_curse": "3개의 문 지옥의 네잎클로버 · 악운도 운"
+    "line_luck_curse": "3개의 문 지옥의 네잎클로버 · 악운도 운",
+    "line_snug": "별자리 맵의 주인"
   },
   "FocusMode": {
     "shrink": "축소",
@@ -12464,5 +12511,227 @@
     "again": "다시 풀기",
     "copied": "복사했어요",
     "share": "자랑하기"
+  },
+  "PuzzleSnug": {
+    "title": "퍼즐 스너그",
+    "soundOn": "소리 켜기",
+    "soundOff": "소리 끄기",
+    "close": "닫기",
+    "tab": {
+      "challenge": "챌린지",
+      "practice": "연습",
+      "tutorial": "튜토리얼"
+    },
+    "signInLead": "로그인하면 오늘의 맵 30곳에서 주인이 되고 남의 맵을 뺏을 수 있어요.",
+    "poolEmpty": "지금 낼 수 있는 판이 없어요. 잠시 뒤에 다시 해 주세요.",
+    "rate": "너무 빨리 많이 시작했어요. 잠시 뒤에 다시 해 주세요.",
+    "errMine": "내가 주인인 맵은 다시 도전할 수 없어요.",
+    "errTried": "이미 도전한 맵이에요. 맵마다 도전은 한 번뿐이에요.",
+    "offline": "연결이 끊겼어요. 인터넷을 확인해 주세요.",
+    "error": "문제가 생겼어요. 잠시 뒤에 다시 해 주세요.",
+    "myScore": "내 점수",
+    "pt": "점",
+    "mapsN": "맵 {n}곳",
+    "holesN": "블랙홀 {n}",
+    "rankN": "{n}위",
+    "rankFrom": "{n}위에서",
+    "ofN": "{n}명 중",
+    "rankMove": "{from}위 → {to}위",
+    "rankNew": "{to}위 진입",
+    "todayTitle": "오늘의 맵 30곳",
+    "todayFree": "빈 맵 {n}곳",
+    "mapAria": "{slot}번 맵, {state}",
+    "state": {
+      "open": "도전 중",
+      "mine": "내 맵",
+      "free": "주인 없음",
+      "steal": "뺏을 수 있음",
+      "cleared": "도전 완료",
+      "failed": "도전 실패"
+    },
+    "noOwnerShort": "빈 맵",
+    "noOwner": "아직 주인이 없어요",
+    "ownerLine": "{name} · {time}",
+    "legendFree": "빈 맵",
+    "legendSteal": "뺏을 수 있음",
+    "legendMine": "내 맵",
+    "legendTried": "도전함",
+    "lostTitle": "뺏긴 맵",
+    "lostLine": "{name}님이 {time}에 뺏었어요",
+    "lostNote": "뺏긴 맵은 다시 도전할 수 없어요. 다른 맵에서 되찾아요!",
+    "holesToday": "오늘의 블랙홀",
+    "olderTitle": "지난 맵",
+    "filter": {
+      "steal": "뺏을 수 있음",
+      "free": "빈 맵",
+      "mine": "내 맵",
+      "all": "전체"
+    },
+    "olderEmpty": "여기에 맞는 지난 맵이 없어요.",
+    "mapNo": "{day} #{slot}",
+    "mapKicker": "챌린지 맵",
+    "holeName": "블랙홀 맵",
+    "pts": "{n}점",
+    "piecesN": "조각 {n}개",
+    "owner": "주인",
+    "toBeat": "넘을 기록",
+    "tries": "도전",
+    "stealsN": "뺏김 {n}",
+    "triedClear": "{time}에 풀었어요 · 도전은 한 번뿐",
+    "triedFail": "도전에 실패한 맵이에요 · 도전은 한 번뿐",
+    "yoursNote": "내 맵이에요! 누가 더 빨리 풀면 뺏겨요.",
+    "startClaim": "도전해서 첫 주인 되기",
+    "startSteal": "도전해서 뺏기",
+    "resume": "이어서 풀기",
+    "onceNote": "맵마다 도전은 한 번! 시작하면 시계가 바로 돌아요.",
+    "resumeNote": "시계는 처음 시작한 때부터 계속 돌고 있어요.",
+    "openTitle": "풀던 맵이 있어요",
+    "openLead": "누르면 이어서 풀어요. 시계는 계속 돌고 있어요.",
+    "confirmTitle": "이 맵에 도전할까요?",
+    "confirmClock": "시작하면 판이 나타나고 서버 시계가 바로 돌아요.",
+    "confirmOnce": "맵마다 도전은 한 번뿐이에요. 나가거나 포기하면 다시 못 해요.",
+    "confirmSteal": "{name}님의 기록 {time}보다 빨리 풀면 맵을 뺏어요.",
+    "confirmClaim": "아직 주인이 없어요. 풀기만 하면 첫 주인이에요.",
+    "confirmLeaves": "풀던 다른 맵의 도전은 실패로 끝나요.",
+    "confirmGo": "시작",
+    "toMaps": "맵 목록",
+    "leaveNote": "다 풀거나 포기하면 목록으로 돌아가요. 도전은 계속 열려 있어요.",
+    "toBeatShort": "넘을 기록 {time}",
+    "firstClaim": "첫 주인 도전",
+    "checking": "서버가 확인하는 중…",
+    "holeFound": "블랙홀 맵!",
+    "holeFoundLead": "어려운 판이지만 차지하면 3점이에요",
+    "unsolved": "아직 다 채워지지 않았대요. 빈칸을 확인해 주세요.",
+    "clearBoard": "모두 빼기",
+    "giveup": "포기",
+    "giveupConfirm": "포기하면 이 맵은 다시 도전할 수 없어요. 포기할까요?",
+    "hint": "힌트",
+    "easyMode": "이지 모드",
+    "newBoard": "새 판",
+    "again": "다시 하기",
+    "restart": "처음부터",
+    "practice": "연습",
+    "practicePick": "난이도를 고르고 새 판을 받아요.",
+    "level": {
+      "intro": "입문",
+      "easy": "쉬움",
+      "normal": "보통",
+      "hard": "어려움"
+    },
+    "levelSize": {
+      "intro": "5×5",
+      "easy": "6×6",
+      "normal": "7×7",
+      "hard": "9×9"
+    },
+    "bestShort": "최고 {time}",
+    "noBest": "첫 기록 도전",
+    "resSnug": "꼭 맞았어요!",
+    "resBest": "최고 기록!",
+    "resPracticeLead": "{time}에 모든 조각을 맞췄어요.",
+    "resHinted": "힌트 {n}번으로 완성했어요. 힌트 없이 풀면 기록이 남아요.",
+    "levelUp": "{level} 단계로 올라가기 →",
+    "statTime": "시간",
+    "statPieces": "조각",
+    "statBest": "최고 기록",
+    "statBeat": "넘을 기록",
+    "statPoints": "내 점수",
+    "resGiveup": "포기했어요",
+    "resGiveupLead": "이 맵은 다시 도전할 수 없어요. 다른 맵에서 만나요!",
+    "resRejected": "기록되지 않았어요",
+    "resRejectedLead": "서버가 이 풀이를 확인하지 못했어요. 계속되면 버그 제보로 알려 주세요.",
+    "resFlagged": "확인이 필요한 풀이예요",
+    "resFlaggedLead": "사람 손으로 하기 어려울 만큼 빠른 풀이라 맵 주인은 바뀌지 않았어요.",
+    "resStolen": "{name}님의 맵을 뺏었어요!",
+    "resStolenLead": "{time}에 풀어 {prev} 기록을 넘었어요. +{p}점",
+    "resClaim": "첫 주인이 됐어요!",
+    "resHoleClaim": "블랙홀을 차지했어요!",
+    "resClaimLead": "{time}에 풀었어요. +{p}점",
+    "resTie": "같은 기록이에요",
+    "resTieLead": "{time}, 주인과 똑같아요. 같은 기록이면 주인이 지켜요.",
+    "resSlower": "꼭 맞췄지만 아쉽게 느렸어요",
+    "resSlowerLead": "{time}에 풀었어요. {holder}님의 {h}보다 빨라야 뺏어요.",
+    "resStanding": "가진 맵 {maps}곳 · {p}점",
+    "resBadges": "새 아이콘 {n}개를 받았어요!",
+    "rankingTitle": "스너그 랭킹",
+    "rankingEmpty": "아직 맵 주인이 없어요. 첫 주인이 되어 보세요!",
+    "tipsTitle": "규칙 한눈에",
+    "tips": {
+      "t1": "빈칸을 조각으로 남김없이 채우면 클리어. 답은 언제나 하나예요.",
+      "t2": "탭하면 회전, 위아래로 튕기면 뒤집기. 마우스는 휠·오른쪽 클릭.",
+      "t3": "챌린지 맵은 하루 30곳, 맵마다 도전은 한 번이에요.",
+      "t4": "가장 빨리 푼 사람이 주인. 더 빨리 풀면 뺏고, 같으면 주인이 지켜요.",
+      "t5": "30곳 중 3곳은 숨은 블랙홀 맵 · 3점!"
+    },
+    "trayLabel": "조각 트레이",
+    "boardLabel": "퍼즐 판",
+    "pieceLabel": "{name} ({n}칸)",
+    "tut": {
+      "lesson": "레슨 {n} / {total}",
+      "drag": {
+        "title": "끌어서 놓기",
+        "lead": "{piece} 조각을 끌어 판의 빈자리에 놓아 보세요. 근처에만 놓아도 쏙 들어가요.",
+        "done": "좋아요! 맞는 자리 근처에 놓으면 저절로 들어가요."
+      },
+      "tap": {
+        "title": "탭하면 회전",
+        "lead": "{piece} 조각을 톡 눌러 돌린 다음 판에 놓아 보세요.",
+        "touch": "조각을 톡 = 시계 방향 90°",
+        "mouse": "휠 또는 R 키",
+        "done": "탭 한 번에 90°씩 돌아요."
+      },
+      "flick": {
+        "title": "튕기면 뒤집기",
+        "lead": "{piece} 조각은 아무리 돌려도 자리에 안 맞아요. 위나 아래로 짧게 튕겨 뒤집어 보세요.",
+        "touch": "위·아래로 짧게 튕기기",
+        "mouse": "오른쪽 클릭 또는 F 키",
+        "done": "뒤집으면 거울에 비친 모양이 돼요."
+      },
+      "whole": {
+        "title": "작은 행성 채우기",
+        "lead": "고정된 북극성 옆에 조각 세 개를 모두 맞춰 보세요. 좁은 곳부터 채우는 게 요령이에요.",
+        "done": "완성! 이제 진짜 맵에 도전해 볼까요?"
+      },
+      "next": "다음",
+      "finish": "마치기",
+      "skip": "건너뛰기",
+      "doneTitle": "튜토리얼 끝!",
+      "doneLead": "챌린지 맵에서 가장 빨리 풀어 주인이 되거나, 연습에서 감을 더 익혀 보세요.",
+      "toChallenge": "오늘의 맵 보러 가기",
+      "toPractice": "연습하기",
+      "again": "튜토리얼 다시 보기"
+    },
+    "shape": {
+      "octagon": "팔각 행성",
+      "octaRing": "팔각 고리",
+      "hexagon": "육각 별",
+      "hexaRing": "육각 고리",
+      "planet": "행성",
+      "donut": "도넛 행성",
+      "moon": "초승달",
+      "saturn": "토성",
+      "tiltSaturn": "기운 토성",
+      "cross": "십자성",
+      "plusRing": "십자 고리",
+      "diamond": "다이아몬드",
+      "sparkle": "반짝별",
+      "star": "별",
+      "heart": "하트 성운",
+      "rocket": "로켓",
+      "ufo": "UFO",
+      "comet": "혜성",
+      "twinStars": "쌍둥이별",
+      "constellation": "별자리",
+      "moonIsland": "달섬",
+      "spiral": "소용돌이",
+      "galaxy": "은하",
+      "hourglass": "모래시계 성운",
+      "butterfly": "나비 성운",
+      "station": "우주 정거장",
+      "craters": "크레이터",
+      "frame": "액자",
+      "blackhole": "블랙홀",
+      "square": "네모 행성"
+    }
   }
 }

@@ -40,6 +40,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
   { game: 'three_doors', boards: ['three_doors'], kind: 'rooms' },
   { game: 'fog_slither', boards: ['fog_slither'], kind: 'maps' },
+  { game: 'puzzle_snug', boards: ['puzzle_snug'], kind: 'score' }, // points held (map 1 · 블랙홀 3)
   { game: 'parking', boards: ['parking'], kind: 'score' }, // points held (easy 1 · normal 2 · hard 3 · special 6)
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
   { game: 'hidden_word_plus', boards: ['hidden_word_plus'], kind: 'score' },

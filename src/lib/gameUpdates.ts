@@ -140,6 +140,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  puzzle_snug: {
+    name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
+    items: [
+      {
+        date: '12/22', icon: Sparkles,
+        ko: { title: 'PUZZLTHINK 오리지널 퍼즐 스너그가 열렸어요', desc: '행성 구슬 조각을 별자리 모양 판에 꼭 맞게 채우는 퍼즐이에요. 챌린지 맵이 하루 30곳 열리고, 가장 빨리 푼 사람이 주인이 되며 더 빨리 풀면 뺏어요. 숨은 블랙홀 맵 3곳은 3점!' },
+        en: { title: 'New PUZZLTHINK original: Puzzle Snug', desc: 'Fit pieces of planet balls snugly into star-shaped boards. Thirty challenge maps open daily: the fastest clear owns a map and a faster one steals it. Three hidden black hole maps are worth 3 points.' },
+      },
+    ],
+  },
   parking: {
     name: { ko: '오늘의 주차장', en: 'Today’s Parking Lot' },
     items: [
