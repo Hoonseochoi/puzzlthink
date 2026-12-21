@@ -17,6 +17,7 @@ import { type RegionTier, regionKey } from './SlitherRegionIcons';
 import type { GsbTier } from './goldSilverBronze/GsbIcons';
 import type { ChTier } from './choiceHoldem/ChIcons';
 import type { PkTier } from './parking/ParkingIcons';
+import type { PsTier } from './puzzleSnug/SnugIcons';
 import type { TdBadgeRooms } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import ResultAd from '@/components/ResultAd';
@@ -37,6 +38,7 @@ const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, w
 const CH_WEIGHT: Record<ChTier, number> = { five: 833, open: 381, win: 371 };
 /** 오늘의 주차장: the special clear and 100 lots with the region winners, 50 lots and the lock with the kill weight, then the counts. */
 const PK_WEIGHT: Record<PkTier, number> = { hell: 836, '100': 835, '50': 766, lock: 765, '10': 384, '1': 373 };
+const PS_WEIGHT: Record<PsTier, number> = { hole: 836, '100': 835, '50': 766, flash: 700, '10': 384, '1': 373 };
 /** 3개의 문: by how rare the room is — 20 rooms (1 in 3,325) next to the #1 crowns, 5 rooms with the first wins. */
 const TD_WEIGHT: Record<TdBadgeRooms, number> = { 20: 848, 15: 836, 10: 600, 5: 373 };
 
@@ -57,6 +59,7 @@ function weight(ref: IconRef | null): number {
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
     case 'parking': return PK_WEIGHT[ref.tier];
+    case 'snug': return PS_WEIGHT[ref.tier];
     case 'luck': return TD_WEIGHT[ref.rooms];
     case 'curse': return 720; // 1 in 243: between room 10 (1 in 58) and room 15 (1 in 438)
     case 'ptower': return ref.floor === 100 ? 870 : 320 + ref.floor * 5; // 퍼즐의 탑: 10F 370 … 90F 770, the summit with the #1 crowns
@@ -203,6 +206,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'snug' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`psLine_${heroRef.tier}`)}</p>}
         {lucky && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/80" style={{ animationDelay: '.55s' }}>{heroRef?.kind === 'curse' ? t('tdLine_curse', curseArgs) : t(heroRef?.kind === 'luck' ? `tdLine_${heroRef.rooms}` : 'tdLine_crown')}</p>}
         {heroRef?.kind === 'luck' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ffd25e]/15 px-3 py-1 text-[12px] font-black text-[#ffe9a0]" style={{ animationDelay: '.6s' }}>{t(`tdOdds_${heroRef.rooms}`)}</p>}
         {heroRef?.kind === 'curse' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ff3355]/20 px-3 py-1 text-[12px] font-black text-[#ffc2cb]" style={{ animationDelay: '.6s' }}>{t('tdOdds_curse', curseArgs)}</p>}

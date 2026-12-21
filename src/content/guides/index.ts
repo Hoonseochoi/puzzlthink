@@ -48,6 +48,7 @@ import fogSlither from './fog-slither';
 import threeDoors from './three-doors';
 import kakuro from './kakuro';
 import parking from './parking';
+import puzzleSnug from './puzzle-snug';
 import twoSidedPoker from './two-sided-poker';
 import blockStack from './block-stack';
 import wallgo from './wallgo';
@@ -80,6 +81,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   threeDoors,
   kakuro,
   parking,
+  puzzleSnug,
   indianPoker,
   janggi,
   laserJanggi,

@@ -50,6 +50,7 @@ import { prepareThreeStoryOmokRoom, useThreeStoryOmokRoom } from '@/hooks/useThr
 import { prepareChoiceHoldemRoom, useChoiceHoldemRoom } from '@/hooks/useChoiceHoldemRoom';
 import { prepareGoldSilverBronzeRoom, useGoldSilverBronzeRoom } from '@/hooks/useGoldSilverBronzeRoom';
 import { prepareMysterySignRoom, useMysterySignRoom } from '@/hooks/useMysterySignRoom';
+import { prepareSnugRoom, useSnugRoom } from '@/hooks/useSnugRoom';
 
 /** One way to start against the AI (or alone). `label` is a GameGate message key; `query` goes on the URL. */
 export type PlayOption = { label: string; query?: string };
@@ -141,6 +142,13 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 안개 슬리더: solo only, every move checked on the server (fog_*, src/lib/fogSlither.ts). Maps (new / steal, members) or practice.
   // 오늘의 주차장: today's lots (moves checked on the server: parking_*, src/lib/parkingApi.ts), 솔로 챌린지 (members' records)
   // or practice.
+  // 퍼즐 스너그: today's 30 maps (runs replayed on the server: snug_*, src/lib/snugApi.ts), practice, the tutorial.
+  // 퍼즐 스너그: the challenge and every 대결 board come from the server (snug_*, snug_bt_*); friend and open rooms seat
+  // 2–4 people on the same board (src/lib/snugRoom.ts), no AI seats.
+  puzzleSnug: {
+    path: '/puzzle-snug', solo: true, ai: [{ label: 'snugChallenge', query: 'mode=challenge' }, { label: 'snugPractice', query: 'mode=practice' }, { label: 'snugTutorial', query: 'mode=tutorial' }],
+    rooms: [{ label: 'snugRoom', create: prepareSnugRoom, openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useSnugRoom,
+  },
   parking: { path: '/parking', solo: true, ai: [{ label: 'parkingToday', query: 'mode=lots' }, { label: 'parkingSolo', query: 'mode=solo-challenge' }, { label: 'parkingPractice', query: 'mode=practice' }], rooms: [] },
   fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },
   // 3개의 문: solo luck runs, every door drawn on the server (td_*, src/lib/threeDoors.ts). No AI, no rooms.

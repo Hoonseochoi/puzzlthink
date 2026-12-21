@@ -481,6 +481,12 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#b9a8f0', '#2a1d5e', '#080716'], metal: 'platinum', gem: '#3ee8ff', glow: '#ff4fd8',
     pat: () => <><g stroke="#3ee8ff" strokeOpacity=".6" strokeWidth="1.8" strokeLinecap="round"><path d="M30 86 V94 M44 86 V94 M58 86 V94" /></g><rect x="71" y="61" width="4.4" height="24" rx="2.2" fill="#ff4fd8" /><rect x="69" y="61" width="8.4" height="24" rx="4.2" fill="#ff4fd8" opacity=".3" /><ellipse cx="46" cy="73" rx="22" ry="10" fill="#3ee8ff" opacity=".2" /><path d="M27 67 Q27 65 30 65 L58 66 Q64 68 64 73 Q64 78 58 80 L30 81 Q27 81 27 79 Z" fill="#f6f2ff" stroke={K} strokeWidth="1.4" /><path d="M39 67.4 L52 68 Q55 73 52 78 L39 78.6 Q37 73 39 67.4 Z" fill="#1c2340" /><path d="M29 73 H37 M55 73 H62" stroke="#e8a07a" strokeWidth="1.4" strokeLinecap="round" /><path d="M63.4 68.6 V77.4" stroke="#3ee8ff" strokeWidth="2" strokeLinecap="round" /><path d="M79 67.5 l5 5.5 -5 5.5" fill="none" stroke="#3ee8ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></>,
   },
+  // 퍼즐 스너그: a deep-space stone with Saturn's ring; an L of three planet balls (sun, ice world, rose nebula) sits snug
+  // in its lower corner, a little star above.
+  puzzle_snug: {
+    body: ['#c9b8ff', '#3a2a8a', '#07061e'], metal: 'gold', gem: '#ffc23d', glow: '#b49bff',
+    pat: () => <><ellipse cx={CX} cy={CY + 6} rx="40" ry="9" fill="none" stroke="#f0c060" strokeOpacity=".55" strokeWidth="2.4" transform={`rotate(-12 ${CX} ${CY})`} /><path d="M38 66 V84 H62" stroke={K} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" /><path d="M38 66 V84 H62" stroke="#d9d3ff" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />{([[38, 66, '#ffc23d'], [38, 84, '#8fdcf5'], [62, 84, '#ff7fb4']] as const).map(([x, y, c]) => <g key={`${x}-${y}`}><circle cx={x} cy={y} r="7.4" fill={c} stroke={K} strokeWidth="1.5" /><ellipse cx={x - 2.4} cy={y - 2.8} rx="2.8" ry="1.5" fill={W} opacity=".75" transform={`rotate(-30 ${x - 2.4} ${y - 2.8})`} /></g>)}<path d={spark(66, 58, 6)} fill={W} opacity=".9" /></>,
+  },
   // 3개의 문: an amber stone with three arched doors across it; the middle one stands open on a gold light and a little
   // 퍼띵 stone, the side ones shut (one hides the horned 헬 stone's red glint at its keyhole).
   // 3개의 문: drawn by TdCrownStone (the lucky crown, a step above the others); kept for the type.
