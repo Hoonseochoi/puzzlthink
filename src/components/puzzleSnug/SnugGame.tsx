@@ -381,6 +381,7 @@ export default function SnugGame() {
   const rankingPanel = (
     <section className={`rounded-[22px] border p-4 ${card}`}>
       <h2 className="mb-2.5 flex items-center gap-1.5 text-[14px] font-black text-white"><Crown size={15} className="text-[#ffd23e]" />{t('rankingTitle')}</h2>
+      <p className={`-mt-1.5 mb-2.5 text-[11px] leading-4 ${muted}`}>{t('rankingNote')}</p>
       {!ranking ? <p className={`py-3 text-center text-[12px] ${muted}`}>…</p> : ranking.length === 0 ? <p className={`py-3 text-center text-[12px] ${muted}`}>{t('rankingEmpty')}</p> : (
         <ol className="space-y-1">
           {ranking.map((r) => (

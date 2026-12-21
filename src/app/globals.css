@@ -698,6 +698,9 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 }
 @keyframes ps-fade-hold { 0%, 90% { opacity: 1; } 100% { opacity: 0; } }
 /* 퍼즐 스너그 대결: rivals' planets (SnugBattle). Tiers at 50 / 80 / 90 / 100 % — glow, sparks, heartbeat, galaxy. */
+/* 퍼즐 스너그 lobby: the sideways strip of days, no scrollbar */
+.ps-days { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ps-days::-webkit-scrollbar { display: none; }
 .ps-sat { transition: box-shadow .4s, border-color .4s; }
 .ps-sat-50 { border-color: color-mix(in srgb, var(--ps-c) 45%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--ps-c) 22%, transparent); }
 .ps-sat-80 { border-color: color-mix(in srgb, var(--ps-c) 70%, transparent); box-shadow: 0 0 26px color-mix(in srgb, var(--ps-c) 40%, transparent); }

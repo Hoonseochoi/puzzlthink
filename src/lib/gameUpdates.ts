@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
     items: [
       {
+        date: '12/22', icon: History,
+        ko: { title: '날짜별 맵: 지난 맵도 계속 열려 있어요', desc: '로비의 날짜 줄에서 오늘·지난 날짜를 골라 그날의 30곳을 볼 수 있어요. 맵은 닫히지 않아 지난 맵도 차지하거나 뺏을 수 있고, 점수는 모든 날짜를 합친 누적이에요.' },
+        en: { title: 'Maps by date: old maps stay open', desc: 'Pick today or any earlier day on the lobby’s date strip to see that day’s thirty maps. Maps never close, so you can still claim or steal old ones, and your score adds up over all days.' },
+      },
+      {
         date: '12/22', icon: Swords,
         ko: { title: '친구·오픈 대전과 복기, 배경 음악', desc: '2~4명이 같은 판을 동시에 풀어 먼저 채우는 사람이 이겨요. 끝나면 모두의 풀이가 2×2로 함께 재생되고, ? 버튼으로 언제든 조작법을 다시 볼 수 있어요.' },
         en: { title: 'Friend and open battles, replays and music', desc: '2–4 players race on the same board; first to fill it wins, then all solves replay together in a 2×2 view. The ? button reopens the controls tutorial any time.' },

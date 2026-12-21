@@ -1,4 +1,4 @@
-// 퍼즐 스너그: calls to the server (snug_* in supabase/migrations/20280101000000_puzzle_snug.sql) and what this browser
+// 퍼즐 스너그: calls to the server (snug_* in supabase/migrations/20280101000000_puzzle_snug.sql, days in …0200_puzzle_snug_days.sql) and what this browser
 // keeps (practice bests, the tutorial seen). The server replays every challenge run itself; the page only sends the
 // placement log.
 import type { Step } from './snug';
@@ -29,6 +29,9 @@ export type SnugLobby = {
   holes: { map: number; slot: number; holder: string; ms: number }[]; lost: SnugLost[];
 };
 export type SnugFilter = 'steal' | 'free' | 'mine' | 'all';
+/** A day that has maps (snug_days_index): 30 maps; free = no owner; mine = held by me; holes = 블랙홀 owned. */
+export type SnugDay = { day: string; maps: number; free: number; mine: number; holes: number };
+export type SnugDayMaps = { day: string; maps: SnugMap[]; free: number; mine: number; holes: SnugLobby['holes'] };
 export type SnugEvent = { kind: 'claim' | 'steal'; at: string; ms: number | null; who: string | null; rival: string | null };
 export type SnugRankRow = { rank: number; nickname: string; stone: string | null; points: number; maps: number; holes: number; best_ms: number | null; is_me: boolean; prev_rank: number | null };
 export type PracticeLevel = 'intro' | 'easy' | 'normal' | 'hard';
@@ -47,6 +50,8 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 
 export const snugLobby = () => rpc<SnugLobby>('snug_lobby');
 export const snugList = (filter: SnugFilter, offset = 0, limit = 40) => rpc<{ total: number; maps: SnugMap[] }>('snug_maps_list', { p_filter: filter, p_limit: limit, p_offset: offset });
+export const snugDays = () => rpc<SnugDay[]>('snug_days_index', { p_limit: 120 });
+export const snugDayMaps = (day: string) => rpc<SnugDayMaps>('snug_day_maps', { p_day: day });
 export const snugMap = (id: number) => rpc<{ map: SnugMap; events: SnugEvent[] } | null>('snug_map', { p_map: id });
 export const snugStart = (id: number) => rpc<SnugRun>('snug_start', { p_map: id });
 export const snugCurrent = () => rpc<SnugRun | null>('snug_current');

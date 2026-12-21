@@ -1,7 +1,8 @@
 // 퍼즐 스너그 guide. Rules follow src/lib/snug.ts (the 21 pieces, orientations, the board string) and
 // supabase/migrations/20280101000000_puzzle_snug.sql (30 maps per KST day, 3 of them 블랙홀 worth 3 points, one try
 // per member per map, the server's clock, fastest verified clear owns a map, a tie keeps the owner, the placement log
-// replayed on the server, ranking by points held). Practice levels: 5×5 입문, 6×6 쉬움, 7×7 보통, 9×9 어려움.
+// replayed on the server, ranking by points held over all days). Maps never close: 20280101000200_puzzle_snug_days.sql
+// lists them by date. Practice levels: 5×5 입문, 6×6 쉬움, 7×7 보통, 9×9 어려움.
 // Battles: supabase/migrations/20280101000100_puzzle_snug_battle.sql (2–4 seats, 8/10/15 min, 45 s after the first
 // finish, places by time then cells filled). The worked example is the demo planet in src/components/puzzleSnug/SnugArt.tsx (one solution).
 import type { GameGuide, GuideCard } from './types';
@@ -147,10 +148,11 @@ const guide: GameGuide = {
         blocks: [
           { type: 'list', items: [
             '챌린지 맵은 **한국 시간 하루 30곳**이 열려요. 모두 9×9 판이고 별·행성·도넛 같은 여러 모양이에요.',
+            '열린 맵은 **닫히지 않고 날짜별로 계속 쌓여요.** 로비의 날짜 줄에서 오늘, 어제, 그 전날을 골라 그날의 30곳을 볼 수 있고, 지난 맵도 주인이 없으면 차지하고 주인이 있으면 뺏을 수 있어요.',
             '맵마다 **도전은 한 번**이에요. 시작을 누르면 판이 나타나고 서버의 시계가 바로 돌아요. 도중에 다른 맵을 시작하면 앞의 도전은 실패로 끝나요.',
             '처음 푼 사람이 맵의 **주인**이 되고, 주인보다 **빨리** 풀면 그 맵을 뺏어요. 같은 시간이면 주인이 지켜요. 내 맵은 다시 도전할 수 없어요.',
             '30곳 중 3곳은 들어가 보기 전까지 모르는 **블랙홀 맵**이에요. 조각이 11개 이상인 어려운 판이고, 차지하면 **3점**이에요. 나머지 맵은 1점이에요.',
-            '순위는 지금 가진 맵의 점수 합으로 정해요. 1등은 퍼즐 스너그 왕관을 받고, 맵을 처음 차지하면·10곳·50곳·100곳·블랙홀·1분 안에 풀기에 아이콘을 받아요.',
+            '순위는 **모든 날짜에 걸쳐** 지금 가진 맵의 점수를 더한 누적 점수로 정해요. 1등은 퍼즐 스너그 왕관을 받고, 맵을 처음 차지하면·10곳·50곳·100곳·블랙홀·1분 안에 풀기에 아이콘을 받아요.',
           ] },
           { type: 'callout', tone: 'note', title: '시간은 서버가 재요', text: '판은 시작할 때만 서버에서 오고, 끝내면 조각을 놓은 순서가 서버로 가요. 서버가 같은 판에서 처음부터 다시 놓아 보고, 자기 시계로 잰 시간으로 뺏기를 정해요. 사람 손으로 불가능할 만큼 빠른 풀이는 기록되지 않아요.' },
         ],
@@ -181,6 +183,7 @@ const guide: GameGuide = {
       { q: '답이 정말 하나뿐인가요?', a: '네. 판을 만들 때 컴퓨터가 모든 조각의 모든 방향과 자리를 따져 답이 정확히 하나인 판만 남겨요.' },
       { q: '조각은 어떻게 돌리고 뒤집나요?', a: '터치로는 조각을 탭하면 90° 회전, 위아래로 짧게 튕기면 뒤집기예요. 마우스로는 휠로 회전, 오른쪽 클릭으로 뒤집기, 끄는 중 R·F 키도 돼요.' },
       { q: '챌린지 맵을 다시 풀 수 있나요?', a: '맵마다 도전은 한 번뿐이에요. 대신 날마다 새 맵 30곳이 열리고, 지난 맵 중 아직 도전하지 않은 맵에도 언제든 도전할 수 있어요.' },
+      { q: '지난 날짜의 맵은 사라지나요?', a: '아니요. 맵은 하루 30곳씩 열리고 닫히지 않아요. 로비의 날짜 줄에서 날짜를 고르면 그날의 맵이 나오고, 주인이 없으면 차지하고 주인이 있으면 뺏을 수 있어요. 점수와 순위도 모든 날짜를 합친 누적이에요.' },
       { q: '블랙홀 맵은 어떻게 찾나요?', a: '목록에서는 보통 맵과 똑같이 보여요. 시작해 봐야 블랙홀인지 알 수 있고, 누군가 차지한 블랙홀은 오늘의 블랙홀 목록에 나와요.' },
       { q: '친구와 대결할 수 있나요?', a: '네. 게임 시작 화면에서 친구 대전 방을 만들어 링크나 방 코드로 2~4명을 부르거나, 오픈 대전 방을 열어 누구나 들어오게 할 수 있어요. 끝나면 모두의 풀이를 함께 복기해요.' },
       { q: '조작법을 다시 보고 싶어요.', a: '게임 화면 오른쪽 위의 ? 버튼을 누르면 언제든 조작법 튜토리얼이 열려요. 웹(마우스)과 앱(터치) 조작이 함께 나와요.' },
@@ -313,10 +316,11 @@ const guide: GameGuide = {
         blocks: [
           { type: 'list', items: [
             '**Thirty challenge maps open every day** (Korea time). All are 9×9 boards in many shapes: stars, planets, rings and more.',
+            'Maps **never close; they pile up by date.** Pick today, yesterday or any earlier day on the lobby’s date strip to see that day’s thirty. An old map can still be claimed if it has no owner, or stolen if it has one.',
             '**One try per map.** Press start and the board appears with the server’s clock already running. Starting another map midway ends the earlier try as a fail.',
             'The first to clear a map becomes its **owner**; a **faster** clear steals it. A tie keeps the owner. You can’t replay a map you own.',
             'Three of the thirty are **black hole maps**, unknown until you go in. They have 11 or more pieces and are worth **3 points**; the others are worth 1.',
-            'The ranking is the points of the maps you hold now. The #1 gets the Puzzle Snug crown, and icons come with your first map, 10, 50 and 100 maps, a black hole and a clear under a minute.',
+            'The ranking is your total over **all days**: the points of every map you hold now. The #1 gets the Puzzle Snug crown, and icons come with your first map, 10, 50 and 100 maps, a black hole and a clear under a minute.',
           ] },
           { type: 'callout', tone: 'note', title: 'The server keeps the time', text: 'The board comes from the server only at the start, and when you finish the order you placed the pieces goes back to it. The server places them again on the same board and decides the steal by its own clock. Clears too fast for human hands are not recorded.' },
         ],
@@ -347,6 +351,7 @@ const guide: GameGuide = {
       { q: 'Is there really only one answer?', a: 'Yes. When a board is made, the computer tries every direction and position of every piece and keeps only boards with exactly one solution.' },
       { q: 'How do I turn and flip pieces?', a: 'On touch, tap a piece to turn it 90° and flick it up or down to flip it. With a mouse, use the wheel to turn and right-click to flip, or R and F while dragging.' },
       { q: 'Can I replay a challenge map?', a: 'Each map has one try. Thirty new maps open every day, and you can play any earlier map you haven’t tried yet.' },
+      { q: 'Do old days’ maps go away?', a: 'No. Thirty maps open a day and never close. Pick a date on the lobby’s date strip to see that day’s maps; claim one with no owner or steal one that has an owner. Points and the ranking add up over all days.' },
       { q: 'How do I find a black hole map?', a: 'In the list it looks like any other map. You only know when you start it; black holes someone owns appear in today’s black hole list.' },
       { q: 'Can I race my friends?', a: 'Yes. On the start screen, create a battle room and invite 2–4 players with the link or room code, or open an open room anyone can join. Afterwards everyone’s solves replay together.' },
       { q: 'How do I see the controls again?', a: 'Press the ? button at the top right of the game at any time to open the controls tutorial. It shows both mouse (web) and touch (app) controls.' },
