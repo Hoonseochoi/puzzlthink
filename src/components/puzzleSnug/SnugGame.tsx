@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeft, Check, Crown, Eye, EyeOff, Flag, GraduationCap, Lightbulb, List, Loader2, Play, RotateCcw, Sparkles, Swords, Timer, TrendingDown, TrendingUp, Trophy,
-  Volume2, VolumeX, X,
+  Music2, Volume2, VolumeX, X,
 } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -36,6 +36,8 @@ import SnugTutorial from './SnugTutorial';
 import { LOOK, SnugSky } from './SnugArt';
 import { setSnugSound, sfx, snugSoundOn } from './snugSound';
 import { PsIconStone } from './SnugIcons';
+import { SnugHelp } from './SnugTutorial';
+import { SnugMusicToggle, useSnugMusic } from './snugMusic';
 
 type Tab = 'challenge' | 'practice' | 'tutorial';
 type Practice = { level: PracticeLevel; n: number; shape: string; board: string; pieces: string; answer: string };
@@ -84,6 +86,7 @@ export default function SnugGame() {
   const [doneMs, setDoneMs] = useState(0);
   const ctl = useRef<SnugCtl>(null);
   const finishing = useRef(false);
+  const music = useSnugMusic('calm');
 
   const inChallenge = tab === 'challenge' && !!run;
   const inPractice = tab === 'practice' && !!practice;
@@ -233,7 +236,9 @@ export default function SnugGame() {
         </h1>
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <SnugHelp t={t} en={en} sound={sound} />
         <GameUpdates game="puzzle_snug" /><BugReport dark />
+        <SnugMusicToggle music={music} labels={{ on: t('musicOn'), off: t('musicOff') }} />
         <button type="button" aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')} aria-pressed={sound}
           onClick={() => { const v = !sound; setSound(v); setSnugSound(v); if (v) sfx('snap'); }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
@@ -396,8 +401,9 @@ export default function SnugGame() {
     <section className={`rounded-[22px] border p-4 ${card}`}>
       <h2 className="mb-2 text-[14px] font-black text-white">{t('tipsTitle')}</h2>
       <ul className="space-y-1.5 text-[12px] leading-5 text-white/65">
-        {(['t1', 't2', 't3', 't4', 't5'] as const).map((k) => <li key={k} className="flex gap-1.5"><span className="text-[#b49bff]">✦</span><span className="break-keep">{t(`tips.${k}`)}</span></li>)}
+        {(['t1', 't2', 't3', 't4', 't5', 't6'] as const).map((k) => <li key={k} className="flex gap-1.5"><span className="text-[#b49bff]">✦</span><span className="break-keep">{t(`tips.${k}`)}</span></li>)}
       </ul>
+      <p className="mt-3 flex items-center gap-1.5 border-t border-white/10 pt-2.5 text-[11px] text-white/40"><Music2 size={12} />{t('musicCredit')}</p>
     </section>
   );
 

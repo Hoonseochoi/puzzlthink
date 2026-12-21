@@ -2,7 +2,8 @@
 // supabase/migrations/20280101000000_puzzle_snug.sql (30 maps per KST day, 3 of them 블랙홀 worth 3 points, one try
 // per member per map, the server's clock, fastest verified clear owns a map, a tie keeps the owner, the placement log
 // replayed on the server, ranking by points held). Practice levels: 5×5 입문, 6×6 쉬움, 7×7 보통, 9×9 어려움.
-// The worked example is the demo planet in src/components/puzzleSnug/SnugArt.tsx (one solution).
+// Battles: supabase/migrations/20280101000100_puzzle_snug_battle.sql (2–4 seats, 8/10/15 min, 45 s after the first
+// finish, places by time then cells filled). The worked example is the demo planet in src/components/puzzleSnug/SnugArt.tsx (one solution).
 import type { GameGuide, GuideCard } from './types';
 import { BoardPicture, DEMO_BOARD, DEMO_FILL, DEMO_N } from '@/components/puzzleSnug/SnugArt';
 
@@ -34,7 +35,7 @@ const guide: GameGuide = {
       '챌린지에서는 **얼마나 빨리** 푸느냐가 중요해요. 맵마다 주인이 있고, 주인보다 빨리 풀면 그 맵과 점수를 뺏어요. 이 공략은 규칙과 조작, 빨리 푸는 생각법, 예제 풀이, 챌린지 규칙을 차례로 다뤄요.',
     ],
     gamePageTitle: '퍼즐 스너그 — 행성 조각을 별자리 판에 꼭 맞추는 폴리오미노 퍼즐',
-    summary: '규칙과 조작, 좁은 곳부터 채우기, 칸 수와 체스판 색칠, 큰 조각 먼저, 예제 풀이, 챌린지 맵·뺏기·블랙홀.',
+    summary: '규칙과 조작, 좁은 곳부터 채우기, 칸 수와 체스판 색칠, 조각별 자리, 예제 풀이, 챌린지 맵·뺏기·블랙홀, 친구·오픈 대전과 복기.',
     sections: [
       {
         id: 'background',
@@ -103,6 +104,28 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'shapes',
+        level: 'intermediate',
+        title: '조각마다 들어가는 자리가 정해져 있어요',
+        lead: '21조각의 성격을 알면 트레이를 보는 순간 자리가 보여요.',
+        blocks: [
+          { type: 'p', text: '같은 5칸이라도 들어갈 수 있는 자리의 수는 크게 달라요. **십자(X)**는 사방이 열린 한가운데 칸이 있어야 하고, **U**는 오목한 홈이나 고정 조각을 감싸는 자리, **W**는 계단 모양 테두리에만 들어가요. 반대로 **L·막대**처럼 길쭉한 조각은 테두리를 따라 어디든 들어가서 마지막에 쓰기 좋아요. 트레이를 볼 때 **까다로운 조각부터 "어디에만 들어가나"** 찾고, 쉬운 조각은 남겨 두세요.' },
+          { type: 'table', head: ['조각', '잘 맞는 자리', '언제 놓나'], rows: [
+            ['십자 X (5칸)', '네 방향이 모두 열린 칸', '가장 먼저: 자리가 한두 곳뿐'],
+            ['U (5칸)', '오목한 홈, 고정 조각 끝을 감싸는 곳', '일찍'],
+            ['W·Z·S 계단 (4~5칸)', '계단 모양 테두리, 대각선 가장자리', '일찍'],
+            ['T (4·5칸)', '벽에서 한 칸 튀어나온 홈', '중간'],
+            ['L·J·막대 (2~5칸)', '긴 테두리, 좁은 통로', '나중: 빈틈 메우기'],
+            ['태양 (1칸)·도미노 (2칸)', '마지막 남는 한두 칸', '맨 마지막'],
+          ], caption: '뒤집어야만 맞는 조각(S↔Z, L↔J, N, F 등)은 탭만으로는 절대 안 맞아요. 아무리 돌려도 어긋나면 튕겨서 뒤집으세요.' },
+          { type: 'cards', items: [
+            { title: '테두리를 따라가기', body: '바깥 테두리는 한쪽이 막힌 칸이 길게 이어진 곳이에요. 구석에서 시작해 테두리를 한 방향으로 돌며 채우면, 가운데에 넓고 다루기 쉬운 방 하나만 남아요.' },
+            { title: '홀짝으로 막다른 곳 찾기', body: '체스판처럼 칠했을 때 흰 칸과 검은 칸 수의 차이는 T자·F자 같은 조각이 맞춰 줘요. 차이를 만들 조각이 다 놓였는데 남은 방의 색이 안 맞으면, 방금 놓은 수부터 되돌리세요.' },
+            { title: '두 갈래면 둘 다 세어 보기', body: '어떤 칸에 들어갈 조각이 두 가지로 좁혀졌다면, 각각 놓았을 때 남는 방 크기를 세어 보세요. 한쪽은 거의 항상 남은 조각 칸 수와 안 맞아요.' },
+          ] },
+        ],
+      },
+      {
         id: 'example',
         level: 'beginner',
         title: '예제 풀이',
@@ -132,6 +155,26 @@ const guide: GameGuide = {
           { type: 'callout', tone: 'note', title: '시간은 서버가 재요', text: '판은 시작할 때만 서버에서 오고, 끝내면 조각을 놓은 순서가 서버로 가요. 서버가 같은 판에서 처음부터 다시 놓아 보고, 자기 시계로 잰 시간으로 뺏기를 정해요. 사람 손으로 불가능할 만큼 빠른 풀이는 기록되지 않아요.' },
         ],
       },
+      {
+        id: 'battle',
+        onGamePage: true,
+        title: '친구 대전과 오픈 대전',
+        lead: '모두에게 같은 판이 같은 순간 열리고, 먼저 채우는 사람이 이겨요.',
+        blocks: [
+          { type: 'list', items: [
+            '대전은 **2~4명**이 함께해요. 방장이 판 크기(6×6 쉬움 · 7×7 보통 · 9×9 어려움)를 고르고, 모두 같은 판을 받아요. 제한 시간은 8·10·15분이에요.',
+            '내 판은 가운데, 상대들은 둘레에 행성으로 보여요. 상대 판은 가려져 있고 **채운 비율(%)만** 실시간으로 보여요. 1등에게는 불꽃이 붙고 50·80·90%를 넘을 때마다 빛·불꽃·심장 박동 효과가 바뀌어요.',
+            '누군가 먼저 다 채우면 나머지에게 **45초**가 주어져요. 순위는 다 채운 시간, 못 채웠다면 **채운 칸 수**로 정해요.',
+            '끝나면 모두의 풀이가 **2×2 화면에서 동시에 다시 재생**돼요. 재생·일시 정지, 속도(×1~×8), 원하는 시점으로 넘기기도 돼요.',
+          ] },
+          { type: 'cards', items: [
+            { title: '상대 %에 흔들리지 않기', body: '%는 판 위에 놓인 조각의 칸 수예요. 틀린 자리에 큰 조각을 먼저 놓아도 %는 오르지만 결국 빼야 해요. 상대가 빨리 올라가도 좁은 곳부터 채우는 원칙을 지키세요.' },
+            { title: '45초가 시작되면', body: '다 채우기 어렵다면 남은 시간에는 **확실한 자리에 큰 조각부터** 놓아 칸 수를 늘리세요. 못 채운 사람끼리는 채운 칸 수로 순위를 가려요.' },
+            { title: '복기로 배우기', body: '1등이 어느 구석부터 손댔는지, 어디서 조각을 뺐다 놓았는지 복기 화면에서 비교해 보세요. 같은 판이라 차이가 바로 보여요.' },
+          ] },
+          { type: 'callout', tone: 'note', title: '대전도 서버가 판정해요', text: '판은 시작 순간 서버가 모두에게 같이 나눠 줘요. 조각을 놓을 때마다 놓은 순서가 서버로 가고, 서버가 같은 판에서 다시 놓아 보며 채운 칸 수와 완성 시간을 자기 시계로 기록해요. 화면의 %와 순위도 모두 서버가 센 값이에요.' },
+        ],
+      },
     ],
     faq: [
       { q: '퍼즐 스너그는 무료인가요?', a: '네. 연습과 튜토리얼은 로그인 없이 무료로 할 수 있고, 챌린지 맵을 차지하려면 로그인만 하면 돼요.' },
@@ -139,6 +182,9 @@ const guide: GameGuide = {
       { q: '조각은 어떻게 돌리고 뒤집나요?', a: '터치로는 조각을 탭하면 90° 회전, 위아래로 짧게 튕기면 뒤집기예요. 마우스로는 휠로 회전, 오른쪽 클릭으로 뒤집기, 끄는 중 R·F 키도 돼요.' },
       { q: '챌린지 맵을 다시 풀 수 있나요?', a: '맵마다 도전은 한 번뿐이에요. 대신 날마다 새 맵 30곳이 열리고, 지난 맵 중 아직 도전하지 않은 맵에도 언제든 도전할 수 있어요.' },
       { q: '블랙홀 맵은 어떻게 찾나요?', a: '목록에서는 보통 맵과 똑같이 보여요. 시작해 봐야 블랙홀인지 알 수 있고, 누군가 차지한 블랙홀은 오늘의 블랙홀 목록에 나와요.' },
+      { q: '친구와 대결할 수 있나요?', a: '네. 게임 시작 화면에서 친구 대전 방을 만들어 링크나 방 코드로 2~4명을 부르거나, 오픈 대전 방을 열어 누구나 들어오게 할 수 있어요. 끝나면 모두의 풀이를 함께 복기해요.' },
+      { q: '조작법을 다시 보고 싶어요.', a: '게임 화면 오른쪽 위의 ? 버튼을 누르면 언제든 조작법 튜토리얼이 열려요. 웹(마우스)과 앱(터치) 조작이 함께 나와요.' },
+      { q: '배경 음악은 무엇인가요?', a: '음악: AI 생성 (Google Gemini). 오른쪽 위 음표 버튼으로 끄고 켤 수 있고, 효과음과 따로 기억돼요.' },
     ],
     cta: { title: '지금 한 판 맞춰 볼까요?', body: '튜토리얼 네 판이면 조작을 다 익혀요. 그다음 오늘의 맵 30곳에서 주인을 노려 보세요.', button: '퍼즐 스너그 하러 가기' },
   },
@@ -155,7 +201,7 @@ const guide: GameGuide = {
       'In the challenge, **speed** matters. Every map has an owner, and a faster clear steals the map and its points. This guide covers the rules and controls, how to think faster, a worked example and the challenge rules.',
     ],
     gamePageTitle: 'Puzzle Snug — a polyomino puzzle: fit the planet pieces into the outline',
-    summary: 'Rules and controls, narrowest spots first, counting cells and checkerboard colouring, big pieces first, a worked example, challenge maps, steals and black holes.',
+    summary: 'Rules and controls, narrowest spots first, counting cells and checkerboard colouring, each piece’s spots, a worked example, challenge maps, steals, black holes, and friend battles with replays.',
     sections: [
       {
         id: 'background',
@@ -224,6 +270,28 @@ const guide: GameGuide = {
         ],
       },
       {
+        id: 'shapes',
+        level: 'intermediate',
+        title: 'Every piece has its kind of spot',
+        lead: 'Know the character of the 21 pieces and you see their spots the moment you look at the tray.',
+        blocks: [
+          { type: 'p', text: 'Pieces of the same size fit in very different numbers of places. The **X (plus)** needs a cell open on all four sides, the **U** wants a notch or the end of a fixed piece to wrap around, and the **W** only fits stair-shaped edges. Long pieces like the **L and the bars** fit almost anywhere along an edge, so keep them for last. When you look at the tray, ask **“where can only this go?”** for the awkward pieces first.' },
+          { type: 'table', head: ['Piece', 'Fits best', 'When to place'], rows: [
+            ['X plus (5)', 'A cell open on all four sides', 'First: only one or two spots'],
+            ['U (5)', 'A notch, around the end of a fixed piece', 'Early'],
+            ['W, Z, S stairs (4–5)', 'Stepped edges, diagonal borders', 'Early'],
+            ['T (4–5)', 'A one-cell bump off a wall', 'Middle'],
+            ['L, J, bars (2–5)', 'Long edges, narrow corridors', 'Late: filling gaps'],
+            ['Sun (1), domino (2)', 'The last one or two cells', 'Last'],
+          ], caption: 'Pieces that must be mirrored (S↔Z, L↔J, N, F…) never fit by turning alone. If it never lines up, flick to flip.' },
+          { type: 'cards', items: [
+            { title: 'Follow the border', body: 'The outer border is a long run of cells closed on one side. Start in a corner and work around the border in one direction; you end with one wide, easy room in the middle.' },
+            { title: 'Parity finds dead ends', body: 'Colour the board like a chessboard: pieces like the T and F make up the difference between light and dark cells. If those pieces are down and a room’s colours still don’t match, undo the last move.' },
+            { title: 'Two choices? Count both', body: 'When a cell is down to two pieces, count the rooms each would leave. One of them almost always leaves a room no remaining pieces can fill.' },
+          ] },
+        ],
+      },
+      {
         id: 'example',
         level: 'beginner',
         title: 'A worked example',
@@ -253,6 +321,26 @@ const guide: GameGuide = {
           { type: 'callout', tone: 'note', title: 'The server keeps the time', text: 'The board comes from the server only at the start, and when you finish the order you placed the pieces goes back to it. The server places them again on the same board and decides the steal by its own clock. Clears too fast for human hands are not recorded.' },
         ],
       },
+      {
+        id: 'battle',
+        onGamePage: true,
+        title: 'Friend battles and open battles',
+        lead: 'Everyone gets the same board at the same moment; the first to fill it wins.',
+        blocks: [
+          { type: 'list', items: [
+            'Battles are for **2–4 players**. The host picks the size (6×6 easy, 7×7 normal, 9×9 hard) and everyone gets the same board, with 8, 10 or 15 minutes.',
+            'Your board sits in the middle and your rivals orbit it as planets. Their boards stay hidden: you only see **how much each has filled**, live. The leader is on fire, and glow, sparks and a heartbeat kick in at 50, 80 and 90%.',
+            'Once someone fills the board, everyone else has **45 seconds**. Places go by finish time, then by **cells filled**.',
+            'At the end, every solve **replays together in a 2×2 view**, with play, pause, speed (×1 to ×8) and a scrubber.',
+          ] },
+          { type: 'cards', items: [
+            { title: 'Ignore their %', body: 'The % counts the cells of pieces on the board. A big piece in the wrong place still raises it, but it has to come out later. Keep filling the narrowest spots first.' },
+            { title: 'When the 45 seconds start', body: 'If you won’t finish, use the time to place **sure pieces, biggest first**. Among non-finishers, cells filled decide the order.' },
+            { title: 'Learn from the replay', body: 'Compare where the winner started and where they took pieces back out. Same board, so the difference is plain.' },
+          ] },
+          { type: 'callout', tone: 'note', title: 'The server judges battles too', text: 'The server deals the board to everyone at the start. Each move sends your placement order; the server replays it on the same board and records cells filled and finish time by its own clock. The % and places on screen are the server’s counts.' },
+        ],
+      },
     ],
     faq: [
       { q: 'Is Puzzle Snug free?', a: 'Yes. Practice and the tutorial are free without signing in; to own challenge maps you just need to sign in.' },
@@ -260,6 +348,9 @@ const guide: GameGuide = {
       { q: 'How do I turn and flip pieces?', a: 'On touch, tap a piece to turn it 90° and flick it up or down to flip it. With a mouse, use the wheel to turn and right-click to flip, or R and F while dragging.' },
       { q: 'Can I replay a challenge map?', a: 'Each map has one try. Thirty new maps open every day, and you can play any earlier map you haven’t tried yet.' },
       { q: 'How do I find a black hole map?', a: 'In the list it looks like any other map. You only know when you start it; black holes someone owns appear in today’s black hole list.' },
+      { q: 'Can I race my friends?', a: 'Yes. On the start screen, create a battle room and invite 2–4 players with the link or room code, or open an open room anyone can join. Afterwards everyone’s solves replay together.' },
+      { q: 'How do I see the controls again?', a: 'Press the ? button at the top right of the game at any time to open the controls tutorial. It shows both mouse (web) and touch (app) controls.' },
+      { q: 'What is the background music?', a: 'Music: AI-generated (Google Gemini). Turn it on or off with the note button at the top right; it is remembered apart from sound effects.' },
     ],
     cta: { title: 'Fit one now?', body: 'Four tutorial boards teach every control. Then go after the owners of today’s 30 maps.', button: 'Play Puzzle Snug' },
   },

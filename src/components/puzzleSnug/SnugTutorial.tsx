@@ -2,9 +2,10 @@
 
 // 퍼즐 스너그 tutorial: four small boards that each need one move to learn. 1 drag a piece in; 2 a tap turns it;
 // 3 a flick mirrors it (the S never becomes a Z by turning); 4 a whole little planet, three pieces, one way.
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslations } from 'next-intl';
-import { Check, ChevronRight, Hand, Lightbulb, MousePointer2, RotateCcw, Sparkles, Swords } from 'lucide-react';
+import { Check, ChevronRight, CircleHelp, Hand, Lightbulb, MousePointer2, RotateCcw, Sparkles, Swords, X } from 'lucide-react';
 import { cellsOf, orientOf, turnRaw, type Letter } from '@/lib/snug';
 import { TUTORIAL_KEY } from '@/lib/snugApi';
 import SnugPlay, { type SnugCtl } from './SnugPlay';
@@ -34,8 +35,10 @@ const LESSONS: Lesson[] = [
   { key: 'whole', board: '#s..#' + 'sss..' + '.s#..' + '.....' + '#..a#', pieces: 'hjr', answer: '#sjj#' + 'sssjj' + 'rs#jh' + 'rrhhh' + '#rra#' },
 ];
 
-export default function SnugTutorial({ t, en, sound, onPractice, onChallenge }: {
-  t: T; en: boolean; sound: boolean; onPractice: () => void; onChallenge: () => void;
+export default function SnugTutorial({ t, en, sound, onPractice, onChallenge, onClose }: {
+  t: T; en: boolean; sound: boolean; onPractice?: () => void; onChallenge?: () => void;
+  /** In the ? window: the last card offers to go back to the game instead. */
+  onClose?: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [cleared, setCleared] = useState<boolean[]>(() => LESSONS.map(() => false));
@@ -69,8 +72,9 @@ export default function SnugTutorial({ t, en, sound, onPractice, onChallenge }: 
           <h2 className="mt-2 text-[22px] font-black tracking-[-0.04em] text-white">{t('tut.doneTitle')}</h2>
           <p className="mx-auto mt-1 max-w-[340px] break-keep text-[13px] leading-6 text-white/60">{t('tut.doneLead')}</p>
           <div className="mx-auto mt-5 flex max-w-[360px] flex-col gap-2">
-            <button type="button" onClick={onChallenge} className="ps-cta flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#140f33]"><Swords size={17} />{t('tut.toChallenge')}</button>
-            <button type="button" onClick={onPractice} className="flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/[0.05] py-3 text-[14px] font-black text-white/80"><Sparkles size={15} />{t('tut.toPractice')}</button>
+            {onClose && <button type="button" onClick={onClose} className="ps-cta flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#140f33]"><Check size={17} />{t('tut.backToGame')}</button>}
+            {onChallenge && <button type="button" onClick={onChallenge} className="ps-cta flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#140f33]"><Swords size={17} />{t('tut.toChallenge')}</button>}
+            {onPractice && <button type="button" onClick={onPractice} className="flex items-center justify-center gap-2 rounded-2xl border border-white/12 bg-white/[0.05] py-3 text-[14px] font-black text-white/80"><Sparkles size={15} />{t('tut.toPractice')}</button>}
             <button type="button" onClick={() => go(0)} className="mt-1 text-[12px] font-bold text-white/45">{t('tut.again')}</button>
           </div>
         </div>
@@ -107,5 +111,42 @@ export default function SnugTutorial({ t, en, sound, onPractice, onChallenge }: 
         </>
       )}
     </section>
+  );
+}
+
+/** The ? button in every 퍼즐 스너그 header: the controls tutorial in a window, over whatever is on screen. */
+export function SnugHelp({ t, en, sound }: { t: T; en: boolean; sound: boolean }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [open]);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} aria-label={t('helpOpen')} title={t('helpOpen')} data-snug-help
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] text-white/70 hover:text-white">
+        <CircleHelp size={16} />
+      </button>
+      {/* drawn on <body>: the header's blur would otherwise hold a fixed window inside it */}
+      {open && createPortal(
+        <div className="fixed inset-0 z-[96] flex items-end justify-center bg-black/65 p-2 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t('helpTitle')} onClick={() => setOpen(false)}>
+          <div className="ps-rise max-h-[94vh] w-full max-w-[460px] overflow-y-auto rounded-[26px] bg-[#0b0f36] shadow-[0_20px_60px_rgba(0,0,0,0.6)]" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 flex items-center justify-between bg-[#0b0f36]/95 px-4 pb-1 pt-3">
+              <h2 className="text-[15px] font-black text-white">{t('helpTitle')}</h2>
+              <button type="button" onClick={() => setOpen(false)} aria-label={t('close')} className="flex h-8 w-8 items-center justify-center rounded-lg text-white/55"><X size={18} /></button>
+            </div>
+            <div className="p-2 pt-0">
+              <SnugTutorial t={t} en={en} sound={sound} onClose={() => setOpen(false)} />
+              <ul className="mt-2 grid grid-cols-1 gap-1 px-2 pb-2 text-[11.5px] leading-5 text-white/55 sm:grid-cols-2">
+                {(['k1', 'k2', 'k3', 'k4'] as const).map((k) => <li key={k} className="flex gap-1.5"><span className="text-[#b49bff]">✦</span><span className="break-keep">{t(`helpKeys.${k}`)}</span></li>)}
+              </ul>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }

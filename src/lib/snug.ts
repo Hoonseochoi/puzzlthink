@@ -158,7 +158,9 @@ export function replay(board: string, loose: string, steps: Step[]): { placed: P
   for (const [op, pi, at, o, ] of steps) {
     const p = letterAt(pi);
     if (!loose.includes(p)) return null;
-    if (op === 0) { delete placed[p]; continue; }
+    // lifted first, as the server does: a place moves a piece that is already down
+    delete placed[p];
+    if (op === 0) continue;
     if (op !== 1 || o < 0 || o > 7 || at < 0 || at >= b.n * b.n) return null;
     const occ = occupancy(b, placed);
     const r = Math.floor(at / b.n), c = at % b.n;

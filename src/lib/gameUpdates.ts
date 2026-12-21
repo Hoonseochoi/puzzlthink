@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
     items: [
       {
+        date: '12/22', icon: Swords,
+        ko: { title: '친구·오픈 대전과 복기, 배경 음악', desc: '2~4명이 같은 판을 동시에 풀어 먼저 채우는 사람이 이겨요. 끝나면 모두의 풀이가 2×2로 함께 재생되고, ? 버튼으로 언제든 조작법을 다시 볼 수 있어요.' },
+        en: { title: 'Friend and open battles, replays and music', desc: '2–4 players race on the same board; first to fill it wins, then all solves replay together in a 2×2 view. The ? button reopens the controls tutorial any time.' },
+      },
+      {
         date: '12/22', icon: Sparkles,
         ko: { title: 'PUZZLTHINK 오리지널 퍼즐 스너그가 열렸어요', desc: '행성 구슬 조각을 별자리 모양 판에 꼭 맞게 채우는 퍼즐이에요. 챌린지 맵이 하루 30곳 열리고, 가장 빨리 푼 사람이 주인이 되며 더 빨리 풀면 뺏어요. 숨은 블랙홀 맵 3곳은 3점!' },
         en: { title: 'New PUZZLTHINK original: Puzzle Snug', desc: 'Fit pieces of planet balls snugly into star-shaped boards. Thirty challenge maps open daily: the fastest clear owns a map and a faster one steals it. Three hidden black hole maps are worth 3 points.' },

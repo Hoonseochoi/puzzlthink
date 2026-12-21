@@ -182,12 +182,14 @@ begin
   return array_to_string(outv, '');
 end $$;
 
--- Replays a placement log on a board: { ok, solved, inputs, quick, last_t } or { ok: false, why }.
+-- Replays a placement log on a board: { ok, solved, filled, inputs, quick, last_t } or { ok: false, why }.
+-- filled = cells covered by loose pieces at the end (a 대결's progress).
 create or replace function public.snug_replay(p_board text, p_pieces text, p_steps jsonb, p_took integer)
  returns jsonb language plpgsql immutable
 as $$
 declare n int := round(sqrt(char_length(p_board)))::int; b text[]; occ text[]; st jsonb; op int; pi int; at int; o int; t int;
         last_t int := 0; prev_t int; letter text; cells int[]; k int; inputs int := 0; quick int := 0; v_full boolean := true;
+        v_filled int := 0;
 begin
   if n * n <> char_length(p_board) then return jsonb_build_object('ok', false, 'why', 'board'); end if;
   if p_steps is null or jsonb_typeof(p_steps) <> 'array' or jsonb_array_length(p_steps) not between 1 and 2000 then
@@ -221,9 +223,10 @@ begin
     prev_t := t;
   end loop;
   for k in 1 .. n * n loop
-    if b[k] = '.' and occ[k] = '' then v_full := false; exit; end if;
+    if b[k] = '.' and occ[k] = '' then v_full := false; end if;
+    if occ[k] <> '' then v_filled := v_filled + 1; end if;
   end loop;
-  return jsonb_build_object('ok', true, 'solved', v_full, 'inputs', inputs, 'quick', quick, 'last_t', last_t);
+  return jsonb_build_object('ok', true, 'solved', v_full, 'filled', v_filled, 'inputs', inputs, 'quick', quick, 'last_t', last_t);
 end $$;
 
 -- A clear that does not fit a person dragging pieces: null if it looks played by hand.

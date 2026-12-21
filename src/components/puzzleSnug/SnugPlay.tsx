@@ -11,7 +11,7 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  cellsOf, distinctOrients, fits, keyOf, occupancy, orientOf, parseBoard, pieceIndex, solved as isSolved, turnRaw,
+  cellsOf, distinctOrients, fits, keyOf, occupancy, orientOf, parseBoard, pieceIndex, replay, solved as isSolved, turnRaw,
   type Cell, type Letter, type Placed, type Step,
 } from '@/lib/snug';
 import { BoardPane, PieceGlyph, SnugDefs } from './SnugArt';
@@ -36,11 +36,15 @@ const nearestBall = (cs: readonly Cell[], fr: number, fc: number): Cell => {
   return best;
 };
 
-export default function SnugPlay({ board, pieces, answer, easy = false, locked = false, clock, sound = true, onSolved, onPlaced, ctl, gid = 'psp', maxCell = 54, labels }: {
+export default function SnugPlay({ board, pieces, answer, easy = false, locked = false, clock, sound = true, onSolved, onPlaced, onSteps, initialSteps, ctl, gid = 'psp', maxCell = 54, labels }: {
   board: string; pieces: string; answer?: string | null; easy?: boolean; locked?: boolean;
   /** clockNow() value that step times count from */
   clock: number; sound?: boolean;
   onSolved: (steps: Step[]) => void; onPlaced?: (count: number, total: number) => void;
+  /** Every change on the board, with the whole log so far (a 대결 sends it to the server). */
+  onSteps?: (steps: Step[]) => void;
+  /** A log to start from (a 대결 reopened after a reload): the pieces go where it left them. */
+  initialSteps?: Step[];
   ctl?: Ref<SnugCtl>; gid?: string; maxCell?: number;
   labels: { tray: string; board: string; piece: (p: Letter) => string };
 }) {
@@ -48,7 +52,12 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
   const n = b.n;
   const loose = useMemo(() => pieces.split('') as Letter[], [pieces]);
   const trayOrder = useMemo(() => [...loose].reverse(), [loose]);
-  const initial = useMemo<Record<string, PState>>(() => Object.fromEntries(loose.map((p) => [p, { o: 0, at: null }])), [loose]);
+  const initial = useMemo<Record<string, PState>>(() => {
+    const placed = initialSteps?.length ? replay(board, pieces, initialSteps)?.placed ?? {} : {};
+    return Object.fromEntries(loose.map((p) => { const v = placed[p]; return [p, v ? { o: v.o, at: { r: v.r, c: v.c } } : { o: 0, at: null }]; }));
+    // the starting log is read once, when the board is first drawn
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loose]);
   const [ps, setPs] = useState<Record<string, PState>>(initial);
   const psRef = useRef(initial);
   const [anim, setAnim] = useState<Record<string, Anim>>({});
@@ -58,7 +67,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
   const ghostRef = useRef<Ghost | null>(null);
   const [hinted, setHinted] = useState<Set<string>>(new Set());
   const [done, setDone] = useState(false);
-  const steps = useRef<Step[]>([]);
+  const steps = useRef<Step[]>(initialSteps?.slice() ?? []);
   const wrapRef = useRef<HTMLDivElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const floatRef = useRef<HTMLDivElement>(null);
@@ -105,6 +114,7 @@ export default function SnugPlay({ board, pieces, answer, easy = false, locked =
     }
     psRef.current = next;
     setPs(next);
+    onSteps?.(steps.current.slice());
     const placed = placedOf(next);
     onPlaced?.(Object.keys(placed).length, loose.length);
     if (isSolved(b, pieces, placed)) {

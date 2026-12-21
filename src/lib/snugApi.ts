@@ -79,3 +79,31 @@ export function whenLabel(at: string) {
   const d = new Date(new Date(at).getTime() + 9 * 3600_000);
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
+
+// ── 대결 (friend / open rooms): snug_bt_* in supabase/migrations/20280101000100_puzzle_snug_battle.sql ──
+export type BattleLevel = 'easy' | 'normal' | 'hard';
+export const BATTLE_LEVELS: BattleLevel[] = ['easy', 'normal', 'hard'];
+export type BattleSeat = { seat: number; name: string; filled: number; ms: number | null; gaveUp: boolean; flag: boolean; place: number | null; joined: boolean; at: number | null };
+/** A battle as everyone sees it (snug_bt_view). `replay` only once it is over. Times are the server's epoch ms. */
+export type BattleView = {
+  id: string; level: BattleLevel; n: number; total: number; pieces: number; startsAt: number; endsAt: number; firstAt: number | null; now: number;
+  over: boolean; winner: number | null; seats: BattleSeat[];
+  replay: { board: string; pieces: string; logs: Record<string, Step[]> } | null;
+};
+export type BattleJoin = BattleView & { token: string; seat: number; board: string; pieces: string; steps: Step[] };
+export type BattleStep = BattleView & { ok: boolean; why?: string; filled?: number; done?: boolean; flag?: string | null };
+export const snugBtOpen = (room: string, sid: string, level: BattleLevel, names: string[]) =>
+  rpc<BattleView>('snug_bt_open', { p_room: room, p_sid: sid, p_level: level, p_names: names });
+export const snugBtJoin = (battle: string, seat: number, secret: string) => rpc<BattleJoin>('snug_bt_join', { p_battle: battle, p_seat: seat, p_secret: secret });
+export const snugBtStep = (token: string, steps: Step[]) => rpc<BattleStep>('snug_bt_step', { p_token: token, p_steps: steps });
+export const snugBtState = (battle: string) => rpc<BattleView>('snug_bt_state', { p_battle: battle });
+export const snugBtGiveup = (token: string) => rpc<BattleView>('snug_bt_giveup', { p_token: token });
+/** This browser's secret for its seat in a battle (made once, kept so a reload claims the same seat). */
+export function battleSecret(battle: string): string {
+  const key = `puzzlthink_snug_bt_${battle}`;
+  try {
+    let s = localStorage.getItem(key);
+    if (!s) { s = crypto.randomUUID().replace(/-/g, ''); localStorage.setItem(key, s); }
+    return s;
+  } catch { return crypto.randomUUID().replace(/-/g, ''); }
+}
