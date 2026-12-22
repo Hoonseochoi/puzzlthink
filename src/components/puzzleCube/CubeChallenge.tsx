@@ -51,7 +51,8 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
     const { data, error } = await cubeStart();
     const cube = data && !data.error ? fromFacelets((data as { state: string }).state) : null;
     if (!data || data.error || !cube) {
-      const why = data?.error ?? (error?.includes('sign_in') ? 'sign_in' : error?.includes('not_ready') ? 'not_ready' : error?.includes('rate') ? 'rate' : 'network');
+      // a guest may not call cube_start at all: the server says "permission denied" before it can say sign_in
+      const why = data?.error ?? (/sign_in|permission denied|JWT/.test(error ?? '') ? 'sign_in' : error?.includes('not_ready') ? 'not_ready' : error?.includes('rate') ? 'rate' : 'network');
       setClosed({ why, wait: data?.error ? data.wait : undefined }); setPhase('closed');
       return;
     }
