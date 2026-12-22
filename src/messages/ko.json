@@ -7247,8 +7247,8 @@
     "psDesc_hole": "블랙홀 맵 차지하기",
     "psDesc_flash": "챌린지 맵을 1분 안에 풀기",
     "eventTitle": "EVENT",
-    "eventRule": "기간 한정 이벤트 아이콘",
-    "evShareDesc": "공유 이벤트(~2027.1.4): 스레드나 X에 퍼즐띵크를 소개하고 @puzzlthink 를 태그했어요.",
+    "eventRule": "S급 · 기간 한정 이벤트 아이콘",
+    "evShareDesc": "최고 등급 S급 아이콘. 공유 이벤트(~2027.1.4)에서 스레드나 X에 퍼즐띵크를 소개하고 @puzzlthink 를 태그했어요.",
     "evShareJoin": "참여하고 받기",
     "evShareEnded": "이벤트가 끝났어요"
   },
@@ -7442,8 +7442,9 @@
     "psLine_hole": "숨은 블랙홀 맵을 빈틈없이 메웠다.",
     "psLine_flash": "혜성처럼 1분 안에 맵을 채웠다.",
     "ev_share": "입소문 바둑알",
-    "popupTitleEvent": "이벤트 한정 아이콘이에요!",
-    "evLine_share": "퍼즐띵크를 소개해 주셔서 고마워요."
+    "sTier": "S급",
+    "popupTitleEvent": "S급 이벤트 한정 아이콘이에요!",
+    "evLine_share": "이벤트 기간에만 받을 수 있는 최고 등급 아이콘이에요. 퍼즐띵크를 소개해 주셔서 고마워요."
   },
   "PuzzleCrimeRanking": {
     "title": "추리 랭킹",
@@ -12253,7 +12254,7 @@
     "line_luck_20": "3개의 문 20번째 방 · 3,325명 중 1명",
     "line_luck_curse": "3개의 문 지옥의 네잎클로버 · 악운도 운",
     "line_snug": "별자리 맵의 주인",
-    "line_event": "이벤트 한정 아이콘"
+    "line_event": "S급 이벤트 한정 아이콘"
   },
   "FocusMode": {
     "shrink": "축소",
@@ -12855,7 +12856,7 @@
     "back": "이전",
     "iconLine": "이벤트 한정 아이콘 「입소문 바둑알」",
     "title": "퍼즐띵크를 소개해 주세요!",
-    "lead": "스레드나 X에 퍼즐띵크를 소개하고 <tag>@puzzlthink</tag> 를 태그해 주세요. 참여한 모든 분께 이벤트 한정 아이콘을 드려요.",
+    "lead": "스레드나 X에 퍼즐띵크를 소개하고 <tag>@puzzlthink</tag> 를 태그해 주세요. 참여한 모든 분께 S급 이벤트 한정 아이콘을 드려요.",
     "goThreads": "스레드에 쓰기",
     "goX": "X에 쓰기",
     "prefilled": "{tag} 태그와 #퍼즐띵크, 사이트 링크가 미리 들어가 있어요. 전체 공개로 올려 주세요.",
@@ -12886,12 +12887,13 @@
     "err_rate": "잠시 뒤에 다시 시도해 주세요.",
     "err_ended": "이벤트가 끝났어요. 참여해 주셔서 고마워요!",
     "err_failed": "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.",
-    "stripTitle": "공유 이벤트 · 한정 아이콘",
+    "stripTitle": "공유 이벤트 · S급 한정 아이콘",
     "stripSub": "스레드·X에 퍼즐띵크 소개하고 {tag} 태그",
     "stripGo": "참여",
     "momentTitle": "SNS에 공유해 주세요!",
     "momentSub": "이 순간을 X나 스레드에 자랑해 보세요.",
-    "momentEvent": "{tag} 태그된 글을 인증하면 이벤트 한정 아이콘을 드려요",
+    "momentEvent": "{tag} 태그된 글을 인증하면 S급 한정 아이콘 「입소문 바둑알」을 드려요",
+    "sTier": "S급",
     "momentThreads": "스레드",
     "momentNever": "다시 보지 않기",
     "momentClear": "{game} 클리어! 🎉",

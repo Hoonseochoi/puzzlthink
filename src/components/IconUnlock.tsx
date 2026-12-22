@@ -21,6 +21,7 @@ import type { PsTier } from './puzzleSnug/SnugIcons';
 import type { TdBadgeRooms } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import ResultAd from '@/components/ResultAd';
+import { STierChip } from './ShareEventIcon';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -49,7 +50,7 @@ function weight(ref: IconRef | null): number {
     case 'dev': return 2000;
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
-    case 'event': return 940; // 공유 이벤트: right below the tester icons
+    case 'event': return 1100; // 공유 이벤트 ev-share: S tier (owner, 12/22), above HIDDEN MISSION, below the developer's own
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
     case 'crown': return ref.game === 'blockglass' ? 880 : ref.game === 'three_doors' ? 860 : 850; // the crystal and lucky crowns above the other #1 crowns
     case 'liar': return 800;
@@ -126,10 +127,11 @@ const DEV: Theme = {
   ring: '#ffd86b', accent: '#ffd86b', ink: '#3a0a14', label: '#ffe08a',
 };
 
+/** 공유 이벤트 ev-share, S tier: a sunset-to-violet stage, holographic rays (gold, pink, cyan, violet), a gold ring. */
 const EVENT: Theme = {
-  kicker: 'EVENT', card: 'from-[#4a1a10] via-[#24120e] to-[#120c0b]', glow: 'rgba(255,107,74,.4)',
-  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,138,106,.55) 10deg 13deg, transparent 15deg 22deg, rgba(255,211,107,.5) 24deg 27deg, transparent 29deg 36deg)',
-  ring: '#ff8a6a', accent: '#ffb199', ink: '#2a0c06', label: '#ffc2ad',
+  kicker: 'S TIER · EVENT', card: 'from-[#5a1a2a] via-[#2a0f4a] to-[#0d0620]', glow: 'rgba(255,120,110,.55)',
+  rays: 'conic-gradient(from 0deg, transparent 0 6deg, rgba(255,227,138,.7) 8deg 11deg, transparent 13deg 18deg, rgba(255,79,139,.55) 20deg 23deg, transparent 25deg 30deg, rgba(124,243,255,.55) 32deg 35deg, transparent 37deg 42deg, rgba(183,139,255,.55) 44deg 47deg, transparent 49deg 54deg)',
+  ring: '#ffe38a', accent: 'linear-gradient(90deg,#ffe38a,#ffb36b 40%,#ff7aa8)', ink: '#2a0838', label: '#ffe9b8',
 };
 const TESTER: Theme = {
   kicker: 'PLAY TESTER', card: 'from-[#1d1060] via-[#120a3a] to-[#071a14]', glow: 'rgba(184,255,58,.35)',
@@ -212,6 +214,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'event' && <p className="icon-chip relative mt-2" style={{ animationDelay: '.5s' }}><STierChip label={t('sTier')} /></p>}
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'snug' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`psLine_${heroRef.tier}`)}</p>}
         {lucky && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/80" style={{ animationDelay: '.55s' }}>{heroRef?.kind === 'curse' ? t('tdLine_curse', curseArgs) : t(heroRef?.kind === 'luck' ? `tdLine_${heroRef.rooms}` : 'tdLine_crown')}</p>}

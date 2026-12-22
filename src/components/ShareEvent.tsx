@@ -15,7 +15,7 @@ import { markSignupSource } from '@/lib/signupSource';
 import { useAuth } from './AuthProvider';
 import { checkNewIcons } from './IconUnlock';
 import { refreshStoneChoices } from './StoneAvatar';
-import { EvShareStone } from './ShareEventIcon';
+import { EvShareStone, STierChip } from './ShareEventIcon';
 
 /**
  * 공유 이벤트 (src/lib/shareEvent.ts, supabase/migrations/20280101000500_share_event.sql):
@@ -130,13 +130,15 @@ function ShareEventDialog({ step, setStep, onClose }: { step: Step; setStep: (s:
         {step === 'claim' && (
           <button type="button" onClick={() => setStep('intro')} className="absolute left-3.5 top-3.5 z-10 flex items-center gap-1 rounded-md p-1.5 text-[11.5px] font-bold text-white/45 hover:text-white"><ArrowLeft size={14} />{t('back')}</button>
         )}
-        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#ffb199,#ff6b4a)] px-3 py-1 font-mono text-[10px] font-black tracking-[0.18em] text-[#2a0c06]"><AtSign size={11} strokeWidth={3} />{t('eyebrow')}</span>
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#ffe38a,#ffb36b_40%,#ff7aa8)] px-3 py-1 font-mono text-[10px] font-black tracking-[0.18em] text-[#2a0c06]"><AtSign size={11} strokeWidth={3} />{t('eyebrow')}</span>
 
-        <div className={`relative mx-auto flex items-center justify-center ${step === 'intro' ? 'mt-4 h-[132px] w-[132px]' : 'mt-3 h-[92px] w-[92px]'}`}>
-          <span className="icon-ring absolute inset-0 rounded-full border-2 border-[#ff8a6a]" />
-          <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 18px rgba(255,107,74,.5))' }}><ShareEventIconArt size={step === 'intro' ? 112 : 76} /></span>
+        {/* the S-tier icon on a stage: holographic rays turning, a gold ring */}
+        <div className={`relative mx-auto flex items-center justify-center ${step === 'intro' ? 'mt-4 h-[150px] w-[150px]' : 'mt-3 h-[96px] w-[96px]'}`}>
+          <span className="icon-rays absolute inset-[-22px] rounded-full opacity-80" style={{ background: 'conic-gradient(from 0deg, transparent 0 6deg, rgba(255,227,138,.7) 8deg 11deg, transparent 13deg 18deg, rgba(255,79,139,.55) 20deg 23deg, transparent 25deg 30deg, rgba(124,243,255,.55) 32deg 35deg, transparent 37deg 42deg, rgba(183,139,255,.55) 44deg 47deg, transparent 49deg 54deg)', maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' }} />
+          <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#ffe38a]" />
+          <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 20px rgba(255,130,110,.6))' }}><ShareEventIconArt size={step === 'intro' ? 128 : 80} /></span>
         </div>
-        <p className="relative mt-2 text-[11.5px] font-black text-[#ffc2ad]">{t('iconLine')}</p>
+        <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-black text-[#ffe9b8]"><STierChip label={t('sTier')} />{t('iconLine')}</p>
 
         {step === 'intro' ? (
           <>

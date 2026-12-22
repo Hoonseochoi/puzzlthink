@@ -54,6 +54,14 @@ button:disabled { cursor: default; }
 @keyframes iconChip { from { opacity: 0; transform: translateY(10px) scale(.9); } to { opacity: 1; transform: none; } }
 .icon-chip { animation: iconChip .45s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .icon-rays, .icon-ring, .icon-rise, .icon-chip { animation: none; } }
+/* ev-share 「입소문 바둑알」 (ShareEventIcon.tsx, 48px and up): the sunburst turns, a light sweeps the gem, the sparks twinkle. */
+@keyframes evsSpin { to { transform: rotate(360deg); } }
+.evs-spin { transform-box: view-box; transform-origin: 50px 57px; animation: evsSpin 22s linear infinite; }
+@keyframes evsSweep { 0% { transform: translateX(-20px); } 55%, 100% { transform: translateX(130px); } }
+.evs-sweep { animation: evsSweep 3.6s ease-in-out infinite; }
+@keyframes evsTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
+.evs-twinkle { transform-box: fill-box; transform-origin: center; animation: evsTwinkle 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .evs-spin, .evs-sweep, .evs-twinkle { animation: none; } .evs-sweep { display: none; } }
 /* Open-room invite card (OpenInvite.tsx): drops in from the top. */
 @keyframes invitePop { 0% { opacity: 0; transform: translateY(-120%) scale(.96); } 70% { opacity: 1; transform: translateY(4px); } 100% { transform: none; } }
 .invite-pop { animation: invitePop .45s cubic-bezier(.2,.9,.3,1.2) both; }
