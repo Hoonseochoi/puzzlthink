@@ -1,4 +1,5 @@
--- 공유 이벤트 (20280101000500_share_event.sql). Run on ms_test ONLY, never live postgres:
+-- 공유 이벤트 (20280101000500_share_event.sql + 20280101000600_share_event_tiers.sql: every verified claim → ev-share-a,
+-- the operator's 우수 게시글 pick → ev-share). Run on ms_test ONLY, never live postgres:
 --   docker exec -i supabase-db psql -U postgres -d ms_test -v ON_ERROR_STOP=1 -f - < supabase/tests/share_event/run.sql
 -- (run.sql = begin; the migration; this file; rollback — see run.sh). pg_net's worker only serves the live database, so the
 -- fetch answers are written into net._http_response by hand here, in the shapes X oEmbed and Threads really return.
@@ -68,9 +69,10 @@ set local role authenticated;
 select case when public.share_event_me() ->> 'status' = 'granted' then 'PASS x granted' else 'FAIL x granted ' || public.share_event_me()::text end;
 select case when public.share_event_claim('https://x.com/a/status/33333') ->> 'status' = 'granted' then 'PASS claim after grant just says granted' else 'FAIL after grant' end;
 reset role;
-select case when (select stone from public.stone_choices where user_id = '00000000-0000-0000-0000-00000005e001') = 'ev-share'
-             and (select not seen from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e001' and icon = 'ev-share')
-        then 'PASS icon granted, equipped, unseen' else 'FAIL icon row' end;
+select case when (select stone from public.stone_choices where user_id = '00000000-0000-0000-0000-00000005e001') = 'ev-share-a'
+             and (select not seen from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e001' and icon = 'ev-share-a')
+             and not exists (select 1 from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e001' and icon = 'ev-share')
+        then 'PASS A icon granted, equipped, unseen (no S)' else 'FAIL icon row' end;
 
 -- Member 2: the same post → taken. Then Threads with no tag → retry; then another post, a login wall → pending → operator approves.
 set local role authenticated;
@@ -93,7 +95,8 @@ select case when public.share_event_me() ->> 'status' = 'pending' then 'PASS no 
 select case when public.share_event_claim('https://www.threads.com/@b/post/AbCdE3') ->> 'error' = 'busy' then 'PASS busy while pending' else 'FAIL busy pending' end;
 reset role;
 select case when public.share_event_review('00000000-0000-0000-0000-00000005e002', true) = 'granted' then 'PASS operator approve says granted' else 'FAIL approve' end;
-select case when exists (select 1 from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e002' and icon = 'ev-share') then 'PASS operator approve grants the icon' else 'FAIL approve icon' end;
+select case when exists (select 1 from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e002' and icon = 'ev-share-a')
+             and not exists (select 1 from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e002' and icon = 'ev-share') then 'PASS operator approve grants the A icon' else 'FAIL approve icon' end;
 
 -- Member 3: no answer for 90 s → pending (timeout); operator rejects → retry/operator. A shown #1 crown stays on when granted.
 set local role authenticated;
@@ -128,6 +131,38 @@ begin
 end $$;
 reset role;
 
+-- 우수 게시글: the operator grants S. A member without a granted claim cannot get it; S goes on over A; a crown stays.
+select case when public.share_event_best('00000000-0000-0000-0000-00000005e004') = 'no granted claim'
+             and not exists (select 1 from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e004' and icon = 'ev-share')
+        then 'PASS best needs a granted claim' else 'FAIL best without claim' end;
+select case when public.share_event_best('00000000-0000-0000-0000-00000005e001') = 'granted S' then 'PASS best grants S' else 'FAIL best' end;
+select case when public.share_event_best('00000000-0000-0000-0000-00000005e001') = 'already S' then 'PASS best twice = already S' else 'FAIL best twice' end;
+select case when (select stone from public.stone_choices where user_id = '00000000-0000-0000-0000-00000005e001') = 'ev-share'
+             and (select not seen from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e001' and icon = 'ev-share')
+        then 'PASS S equipped over A, unseen' else 'FAIL S equip' end;
+select public.share_event_best('00000000-0000-0000-0000-00000005e003') = 'granted S';
+select case when (select stone from public.stone_choices where user_id = '00000000-0000-0000-0000-00000005e003') = 'c-wallgo' then 'PASS crown stays on over S' else 'FAIL crown replaced by S' end;
+set local role authenticated;
+do $$ begin
+  begin perform public.share_event_best('00000000-0000-0000-0000-00000005e002'); raise notice 'FAIL member can pick best';
+  exception when insufficient_privilege then raise notice 'PASS best is operator-only'; end;
+  begin perform public.grant_share_event_icon('00000000-0000-0000-0000-00000005e002', 'ev-share'); raise notice 'FAIL member can grant S';
+  exception when insufficient_privilege then raise notice 'PASS S grant is internal'; end;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000005e001', true);
+select case when (public.share_event_me() ->> 'has_a')::boolean and (public.share_event_me() ->> 'has_s')::boolean and public.share_event_me() ->> 'status' = 'granted'
+        then 'PASS state has_a + has_s' else 'FAIL state ' || public.share_event_me()::text end;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000005e002', true);
+select case when (public.share_event_me() ->> 'has_a')::boolean and not (public.share_event_me() ->> 'has_s')::boolean
+        then 'PASS state has_a only' else 'FAIL state A ' || public.share_event_me()::text end;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000005e004', true);
+select case when not (public.share_event_me() ->> 'has_a')::boolean and not (public.share_event_me() ->> 'has_s')::boolean
+        then 'PASS state neither' else 'FAIL state none ' || public.share_event_me()::text end;
+reset role;
+select case when (select count(*) from pg_constraint where conname in ('profile_icons_icon_check', 'stone_choices_stone_check')
+                    and pg_get_constraintdef(oid) like '%|ev-share|%' and pg_get_constraintdef(oid) like '%|ev-share-a)$%') = 2
+        then 'PASS both ids in both constraints' else 'FAIL constraints' end;
+
 -- Event over: claims refused; the icons stay.
 create or replace function public.share_event_end() returns timestamptz language plpgsql stable as $$ begin return timestamptz '2020-01-01 00:00:00+09'; end $$;
 set local role authenticated;
@@ -136,3 +171,6 @@ select case when public.share_event_claim('https://x.com/d/status/66666') ->> 'e
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000005e001', true);
 select case when public.share_event_me() ->> 'status' = 'granted' then 'PASS icon kept after the end' else 'FAIL icon after end' end;
 reset role;
+-- picks after the end still work
+delete from public.profile_icons where user_id = '00000000-0000-0000-0000-00000005e002' and icon = 'ev-share';
+select case when public.share_event_best('00000000-0000-0000-0000-00000005e002') = 'granted S' then 'PASS best after the end' else 'FAIL best after end' end;

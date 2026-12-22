@@ -15,7 +15,7 @@ import { markSignupSource } from '@/lib/signupSource';
 import { useAuth } from './AuthProvider';
 import { checkNewIcons } from './IconUnlock';
 import { refreshStoneChoices } from './StoneAvatar';
-import { EvShareStone, STierChip } from './ShareEventIcon';
+import { ATierChip, EvShareAStone, EvShareStone, STierChip } from './ShareEventIcon';
 
 /**
  * 공유 이벤트 (src/lib/shareEvent.ts, supabase/migrations/20280101000500_share_event.sql):
@@ -46,10 +46,37 @@ export function useShareEvent() {
   return { ...auth, uid, state };
 }
 
-/** The event icon, drawn as on a profile. */
-export function ShareEventIconArt({ size }: { size: number }) {
+/** The event icons, drawn as on a profile: S (ev-share, 우수 게시글) by default, or A (ev-share-a, every verified post). */
+export function ShareEventIconArt({ size, tier = 's' }: { size: number; tier?: 's' | 'a' }) {
   const id = useId().replace(/:/g, '');
-  return <EvShareStone id={`sei-${id}`} name="ev-share" size={size} />;
+  return tier === 'a' ? <EvShareAStone id={`sea-${id}`} name="ev-share-a" size={size} /> : <EvShareStone id={`sei-${id}`} name="ev-share" size={size} />;
+}
+
+const S_RAYS = 'conic-gradient(from 0deg, transparent 0 6deg, rgba(255,227,138,.7) 8deg 11deg, transparent 13deg 18deg, rgba(255,79,139,.55) 20deg 23deg, transparent 25deg 30deg, rgba(124,243,255,.55) 32deg 35deg, transparent 37deg 42deg, rgba(183,139,255,.55) 44deg 47deg, transparent 49deg 54deg)';
+const RAY_MASK = { maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' };
+
+/** The two rewards side by side: S 「입소문 바둑알」 for 우수 게시글 (the headline prize), A 「소문 바둑알」 for everyone. */
+function Prizes() {
+  const t = useTranslations('ShareEvent');
+  return (
+    <div className="relative mt-3 flex items-end justify-center gap-2" data-share-event-prizes>
+      <figure className="flex flex-col items-center">
+        <div className="relative flex h-[140px] w-[140px] items-center justify-center">
+          <span className="icon-rays absolute inset-[-18px] rounded-full opacity-80" style={{ background: S_RAYS, ...RAY_MASK }} />
+          <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#ffe38a]" />
+          <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 20px rgba(255,130,110,.6))' }}><ShareEventIconArt size={118} /></span>
+        </div>
+        <figcaption className="mt-1 flex flex-col items-center gap-1"><STierChip label={t('sTier')} /><b className="text-[11.5px] font-black leading-4 text-[#ffe9b8]">{t('prizeS')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameS')}</span></figcaption>
+      </figure>
+      <figure className="flex flex-col items-center pb-0.5">
+        <div className="relative flex h-[96px] w-[96px] items-center justify-center">
+          <span className="absolute inset-2 rounded-full border border-[#f2b5a5]/70" />
+          <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 14px rgba(242,170,155,.5))', animationDelay: '.25s' }}><ShareEventIconArt size={80} tier="a" /></span>
+        </div>
+        <figcaption className="mt-1 flex flex-col items-center gap-1"><ATierChip label={t('aTier')} /><b className="text-[11.5px] font-black leading-4 text-[#ffd9cf]">{t('prizeA')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameA')}</span></figcaption>
+      </figure>
+    </div>
+  );
 }
 
 export function XMark({ size = 14 }: { size?: number }) {
@@ -132,13 +159,16 @@ function ShareEventDialog({ step, setStep, onClose }: { step: Step; setStep: (s:
         )}
         <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(90deg,#ffe38a,#ffb36b_40%,#ff7aa8)] px-3 py-1 font-mono text-[10px] font-black tracking-[0.18em] text-[#2a0c06]"><AtSign size={11} strokeWidth={3} />{t('eyebrow')}</span>
 
-        {/* the S-tier icon on a stage: holographic rays turning, a gold ring */}
-        <div className={`relative mx-auto flex items-center justify-center ${step === 'intro' ? 'mt-4 h-[150px] w-[150px]' : 'mt-3 h-[96px] w-[96px]'}`}>
-          <span className="icon-rays absolute inset-[-22px] rounded-full opacity-80" style={{ background: 'conic-gradient(from 0deg, transparent 0 6deg, rgba(255,227,138,.7) 8deg 11deg, transparent 13deg 18deg, rgba(255,79,139,.55) 20deg 23deg, transparent 25deg 30deg, rgba(124,243,255,.55) 32deg 35deg, transparent 37deg 42deg, rgba(183,139,255,.55) 44deg 47deg, transparent 49deg 54deg)', maskImage: 'radial-gradient(circle, #000 30%, transparent 70%)', WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 70%)' }} />
-          <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#ffe38a]" />
-          <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 20px rgba(255,130,110,.6))' }}><ShareEventIconArt size={step === 'intro' ? 128 : 80} /></span>
-        </div>
-        <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-black text-[#ffe9b8]"><STierChip label={t('sTier')} />{t('iconLine')}</p>
+        {step === 'intro' ? <Prizes /> : (
+          // the claim step: the reward being claimed (A), or S once picked
+          <>
+            <div className="relative mx-auto mt-3 flex h-[96px] w-[96px] items-center justify-center">
+              <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#f2b5a5]" />
+              <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 16px rgba(242,170,155,.55))' }}><ShareEventIconArt size={80} tier={state?.hasS ? 's' : 'a'} /></span>
+            </div>
+            <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-black text-[#ffd9cf]">{state?.hasS ? <><STierChip label={t('sTier')} />{t('iconLineS')}</> : <><ATierChip label={t('aTier')} />{t('iconLine')}</>}</p>
+          </>
+        )}
 
         {step === 'intro' ? (
           <>
@@ -220,7 +250,7 @@ function ClaimStep({ uid, state, signIn, onGranted, onDone }: {
 
   return (
     <>
-      <h2 id="share-event-title" className="relative mt-2 break-keep text-[20px] font-black leading-tight tracking-[-0.03em]">{status === 'granted' ? t('grantedTitle') : t('claimTitle')}</h2>
+      <h2 id="share-event-title" className="relative mt-2 break-keep text-[20px] font-black leading-tight tracking-[-0.03em]">{status === 'granted' ? t(state?.hasS ? 'grantedTitleS' : 'grantedTitle') : t('claimTitle')}</h2>
       {status !== 'none' && <StatusCard state={state!} />}
       {status === 'granted' ? (
         <button type="button" onClick={onDone} className="relative mt-4 flex w-full items-center justify-center rounded-[14px] bg-white py-3 text-[14px] font-black text-[#2a0c06]">{t('ok')}</button>
@@ -257,7 +287,7 @@ function StatusCard({ state }: { state: ShareEventState }) {
     : 'border-[#ffd36b]/35 bg-[#ffd36b]/10 text-[#ffe6a8]';
   const Icon = status === 'granted' ? BadgeCheck : status === 'retry' ? RotateCcw : status === 'checking' ? Loader2 : Clock3;
   const label = status === 'granted' ? t('stGranted') : status === 'retry' ? t('stRetry') : t('stChecking');
-  const line = status === 'granted' ? t('lineGranted')
+  const line = status === 'granted' ? t(state.hasS ? 'lineGrantedS' : state.ended ? 'lineGrantedAfter' : 'lineGranted')
     : status === 'checking' ? t('lineChecking')
     : status === 'pending' ? t('linePending')
     : t(reason === 'not_found' ? 'lineNotFound' : reason === 'operator' ? 'lineOperator' : 'lineNoTag', { tag: SHARE_EVENT_HANDLE });
@@ -269,7 +299,7 @@ function StatusCard({ state }: { state: ShareEventState }) {
   );
 }
 
-/** Home: a small entry while the event runs (gone once the member has the icon). */
+/** Home: a small entry while the event runs (gone once the member has the A icon). The S icon leads, A sits beside it. */
 export function ShareEventStrip({ className = '' }: { className?: string }) {
   const t = useTranslations('ShareEvent');
   const { ready, uid, state } = useShareEvent();
@@ -281,7 +311,7 @@ export function ShareEventStrip({ className = '' }: { className?: string }) {
   return (
     <button type="button" onClick={() => openShareEvent(status === 'none' ? 'intro' : 'claim')} data-share-event-strip
       className={`group flex w-full items-center gap-3 rounded-[18px] border border-[#ff6b4a]/25 bg-[linear-gradient(110deg,#fff4ef,#ffffff_60%)] px-3.5 py-3 text-left text-[#17201e] shadow-[0_10px_30px_rgba(255,107,74,.10)] transition hover:border-[#ff6b4a]/50 ${className}`}>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center"><ShareEventIconArt size={44} /></span>
+      <span className="relative flex h-11 w-[52px] shrink-0 items-center justify-start"><ShareEventIconArt size={44} /><span className="absolute -bottom-1 right-0"><ShareEventIconArt size={24} tier="a" /></span></span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <b className="break-keep text-[13.5px] font-black leading-[18px] tracking-[-0.02em]">{t('stripTitle')}</b>
