@@ -1,0 +1,100 @@
+// The cube engine and the touch zones. Run: node --import ./scripts/puzzle-cube/ts.mjs --test scripts/puzzle-cube/*.test.ts
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  FACELET_PERM, HOME as HOMES, NORMAL, ROT, applied, cubiesInLayer, faceletText, faceInView, fromFacelets, invMoves, isSolved, mergedLength, moveInView,
+  moveOnScreen, mv, parseMoves, randomMoves, rotVec, solvedCube, turn, turnView, viewOfFace, viewWith, type Move, type Vec,
+} from '../../src/lib/cube/engine';
+import { gripFor, lockAxis, swipeMove, zoneAt, type Zone } from '../../src/lib/cube/gesture';
+
+const SOLVED = 'UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB';
+const order = (s: string) => { const ms = parseMoves(s), c = solvedCube(); let n = 0; do { for (const m of ms) turn(c, m); n++; } while (!isSolved(c) && n < 2000); return n; };
+
+test('24 rotations, a solved cube, and the standard facelets after one turn of each face', () => {
+  assert.equal(ROT.length, 24);
+  assert.equal(faceletText(solvedCube()), SOLVED);
+  // Kociemba's facelet order: known strings after single turns
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('U'))), 'UUUUUUUUUBBBRRRRRRRRRFFFFFFDDDDDDDDDFFFLLLLLLLLLBBBBBB');
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('R'))), 'UUFUUFUUFRRRRRRRRRFFDFFDFFDDDBDDBDDBLLLLLLLLLUBBUBBUBB');
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('F'))), 'UUUUUULLLURRURRURRFFFFFFFFFRRRDDDDDDLLDLLDLLDBBBBBBBBB');
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('D'))), 'UUUUUUUUURRRRRRFFFFFFFFFLLLDDDDDDDDDLLLLLLBBBBBBBBBRRR');
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('L'))), 'BUUBUUBUURRRRRRRRRUFFUFFUFFFDDFDDFDDLLLLLLLLLBBDBBDBBD');
+  assert.equal(faceletText(applied(solvedCube(), parseMoves('B'))), 'RRRUUUUUURRDRRDRRDFFFFFFFFFDDDDDDLLLULLULLULLBBBBBBBBB');
+});
+
+test('known orders and identities', () => {
+  assert.equal(order("R U R' U'"), 6);
+  assert.equal(order('R U'), 105);
+  assert.equal(order("R U2 D' B D'"), 1260); // the largest order there is
+  assert.equal(order("R U R' U R U2 R'"), 6);
+  assert.ok(isSolved(applied(solvedCube(), parseMoves("R U R' U' R' F R2 U' R' U' R U R' F' R U R' U' R' F R2 U' R' U' R U R' F'")))); // T perm twice
+});
+
+test('facelet permutations (what the server replays with) agree with the cubies', () => {
+  for (let k = 0; k < 200; k++) {
+    const ms = randomMoves(30);
+    let s = SOLVED;
+    for (const m of ms) for (let q = 0; q <= m % 3; q++) { const p = FACELET_PERM[Math.floor(m / 3)]; s = Array.from(p, (i) => s[i]).join(''); }
+    const c = applied(solvedCube(), ms);
+    assert.equal(faceletText(c), s);
+    const back = fromFacelets(s);
+    assert.ok(back);
+    assert.equal(faceletText(back), s);
+    assert.ok(isSolved(applied(back, invMoves(ms))));
+    assert.equal(cubiesInLayer(c, k % 6).length, 9);
+  }
+  assert.equal(fromFacelets('U'.repeat(54)), null);
+});
+
+test('mergedLength counts the turns a person made', () => {
+  const n = (s: string) => mergedLength(parseMoves(s));
+  assert.equal(n("R R"), 1); assert.equal(n("R R'"), 0); assert.equal(n("R L R"), 2); assert.equal(n("R L R'"), 1); assert.equal(n("R U R'"), 3); assert.equal(n('R L U R'), 4);
+});
+
+// ── the zone → move mapping, in all 24 ways of holding the cube, against the geometry itself ──
+test('a swipe moves the stickers under the finger the way the finger went, in every orientation', () => {
+  const zones: [Zone, number, number][] = [];
+  for (const col of [0, 1, 2] as const) for (const row of [0, 1, 2] as const) for (const [dx, dy] of [[60, 5], [-60, -5], [5, 60], [-5, -60]]) zones.push([{ col, row }, dx, dy]);
+  let layers = 0;
+  for (let view = 0; view < 24; view++) for (const [z, dx, dy] of zones) {
+    const m = swipeMove(z, dx, dy);
+    const horizontal = Math.abs(dx) > Math.abs(dy);
+    const wantsLayer = horizontal ? z.row !== 1 : z.col !== 1;
+    assert.equal(m !== 'cube', wantsLayer);
+    if (m === 'cube') continue;
+    layers++;
+    const body = moveInView(view, m as Move);
+    assert.equal(moveOnScreen(view, body), m);
+    // take the front sticker at the edge the player swiped on; after the turn, seen on screen, it must have left the
+    // front face towards the side the finger moved to
+    const start: Vec = horizontal ? [0, z.row === 0 ? 1 : -1, 1] : [z.col === 2 ? 1 : -1, 0, 1];
+    const inv = ROT.findIndex((_, r) => NORMAL.every((n) => { const w = rotVec(r, rotVec(view, n)); return w.every((x, i) => x === n[i]); }));
+    const c0 = solvedCube();
+    const bodySlot = rotVec(inv, start);
+    const cubie = cubiesInLayer(c0, Math.floor(body / 3)).find((c) => HOMES[c].every((x, i) => x === bodySlot[i]));
+    assert.notEqual(cubie, undefined, 'the swiped layer holds the sticker under the finger');
+    const after = turn(c0, body);
+    const now = rotVec(view, rotVec(after[cubie!], HOMES[cubie!]));
+    if (horizontal) assert.equal(Math.sign(now[0]), Math.sign(dx)); else assert.equal(Math.sign(now[1]), -Math.sign(dy));
+  }
+  assert.equal(layers, 24 * 24);
+});
+test('zones and direction lock', () => {
+  assert.deepEqual(zoneAt(10, 10, 375, 700), { col: 0, row: 0 });
+  assert.deepEqual(zoneAt(370, 690, 375, 700), { col: 2, row: 2 });
+  assert.deepEqual(zoneAt(187, 350, 375, 700), { col: 1, row: 1 });
+  assert.equal(lockAxis({ col: 2, row: 0 }, 3, 3), null);
+  assert.equal(lockAxis({ col: 2, row: 0 }, 6, 5.5), null); // slanted: wait
+  assert.equal(lockAxis({ col: 2, row: 0 }, 12, 11), 'x'); // but not for long
+  assert.equal(lockAxis({ col: 1, row: 0 }, 6, 8), 'x'); // top middle: a slanted swipe is still the top layer
+  assert.equal(lockAxis({ col: 1, row: 0 }, 1, 12), 'y'); // straight down there turns the cube
+  assert.deepEqual(gripFor({ col: 1, row: 1 }, 'x'), { kind: 'cube' });
+});
+
+test('turning the whole cube', () => {
+  const v = viewWith(3, 2); // yellow (D) on top, green in front
+  assert.equal(faceInView(v, 0), 3); assert.equal(faceInView(v, 2), 2); assert.equal(viewOfFace(v, 0), 3);
+  assert.equal(faceInView(turnView(0, 0, 1), 4), 2); // y: the front goes to the left
+  assert.equal(faceInView(turnView(0, 1, 1), 0), 2); // x: the front goes up
+  assert.equal(moveInView(turnView(0, 0, 1), mv(1, 1)), mv(5, 1)); // after y the right layer is B
+});
