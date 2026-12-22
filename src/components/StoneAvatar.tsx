@@ -14,6 +14,7 @@ import { RegionStone } from './SlitherRegionIcons';
 import { GsbIconStone } from './goldSilverBronze/GsbIcons';
 import { ChIconStone } from './choiceHoldem/ChIcons';
 import { PkIconStone } from './parking/ParkingIcons';
+import { CbIconStone } from './puzzleCube/CubeIcons';
 import { PsIconStone } from './puzzleSnug/SnugIcons';
 import { DevStone } from './DevIcons';
 import { FriendWinStone, HardClearStone, HellClearStone, OpenWinStone, PlayTimeStone } from './BadgeIcons';
@@ -269,6 +270,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'gsb') return <GsbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'choice') return <ChIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'parking') return <PkIconStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'cube') return <CbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'snug') return <PsIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'ptower') return <TowerIconStone id={id} name={name} size={size} floor={ref.floor} />;
   if (ref?.kind === 'luck') return <TdIconStone id={id} name={name} size={size} rooms={ref.rooms} />;

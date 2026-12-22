@@ -11,6 +11,7 @@ import type { ReplayGame } from '@/lib/logicReplay';
 import LogicReplayButton from '@/components/logic/LogicReplay';
 import GameRankCard from '@/components/GameRankCard';
 import AdBand from '@/components/AdBand';
+import { showsAds } from '@/lib/adFree';
 import BlockStackModeIntro from '@/components/logic/BlockStackModeIntro';
 import PropRankCard from '@/components/propositionGo/PropRankCard';
 import { GameUpdatesSection } from '@/components/GameUpdates';
@@ -105,7 +106,7 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
       {/* The intro ad: its own zone between two rules, under the ranking card (its rows hold no control) and above the
           description, so the start buttons, the ranking's 전체 보기 and the update notes all stay ~150px away (블록쌓기 has no
           description there, so a taller band). */}
-      <AdBand placement="intro" tone={tone} className={`mt-6 border-y pt-8 ${id === 'blockstack' ? 'pb-32' : 'pb-20'} ${dark ? 'border-white/10' : 'border-black/10'}`} />
+      {showsAds(id) && <AdBand placement="intro" tone={tone} className={`mt-6 border-y pt-8 ${id === 'blockstack' ? 'pb-32' : 'pb-20'} ${dark ? 'border-white/10' : 'border-black/10'}`} />}
 
       {/* What the game is. */}
       {id !== 'blockstack' && <p className={`mt-5 max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(`${key}.tagline`)}</p>}

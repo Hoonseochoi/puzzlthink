@@ -737,3 +737,45 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
   .ps-sat-90, .ps-mybar.ps-sat-90, .ps-sat-hit, .ps-sat-sparks, .ps-sat-galaxy, .ps-flame, .ps-heart-edge, .ps-last { animation: none; }
   .ps-feed { animation: ps-fade-hold 3.2s linear both; }
 }
+
+/* ── 퍼즐띵크 큐브 (src/components/puzzleCube) ─────────────────────────────────────────────────────────────── */
+/* While a cube fills the window nothing behind it may scroll, pull to refresh or swipe back. */
+html.pc-hold { overflow: hidden; overscroll-behavior: none; }
+.pc-screen { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.pc-hold .pc-screen[data-cube-screen] { overscroll-behavior: none; touch-action: none; }
+.pc-dot { background: rgba(255, 255, 255, .72); color: #1b2436; box-shadow: 0 3px 12px rgba(27, 36, 54, .12); }
+.pc-dot[aria-pressed='true'] { background: #1668e8; color: #fff; }
+.pc-btn { background: #edf2f6; color: #1b2436; }
+.pc-btn:hover { background: #e2e9ef; }
+.pc-cta { background: #1668e8; color: #fff; box-shadow: 0 8px 22px rgba(22, 104, 232, .34); transition: transform .12s, filter .12s; }
+.pc-cta:hover { filter: brightness(1.07); }
+.pc-cta:active { transform: scale(.975); }
+[data-night] .pc-dot { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; }
+[data-night] .pc-btn { background: rgba(255, 255, 255, .12); color: #fff; }
+.pc-rise { animation: pc-rise .26s cubic-bezier(.2, .9, .3, 1.12) both; }
+@keyframes pc-rise { from { opacity: 0; transform: translateY(18px); } }
+.pc-float { animation: pc-float 5s ease-in-out infinite; }
+@keyframes pc-float { 50% { transform: translateY(-7px) rotate(2.5deg); } }
+.pc-zone { background: rgba(22, 104, 232, .13); animation: pc-zone 1.5s ease-in-out infinite; }
+@keyframes pc-zone { 50% { background: rgba(22, 104, 232, .24); } }
+.pc-swipe { animation: 1.35s cubic-bezier(.4, 0, .2, 1) infinite; }
+.pc-swipe-left { animation-name: pc-swipe-left; }
+.pc-swipe-right { animation-name: pc-swipe-right; }
+.pc-swipe-up { animation-name: pc-swipe-up; }
+.pc-swipe-down { animation-name: pc-swipe-down; }
+.pc-swipe-cw { animation-name: pc-swipe-cw; }
+.pc-swipe-ccw { animation-name: pc-swipe-ccw; }
+@keyframes pc-swipe-left { 0% { transform: translateX(46px); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateX(-46px); opacity: 1; } 100% { transform: translateX(-46px); opacity: 0; } }
+@keyframes pc-swipe-right { 0% { transform: translateX(-46px); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateX(46px); opacity: 1; } 100% { transform: translateX(46px); opacity: 0; } }
+@keyframes pc-swipe-up { 0% { transform: translateY(46px); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateY(-46px); opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
+@keyframes pc-swipe-down { 0% { transform: translateY(-46px); opacity: 0; } 25% { opacity: 1; } 75% { transform: translateY(46px); opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+@keyframes pc-swipe-cw { 0% { transform: rotate(-70deg); opacity: 0; } 25% { opacity: 1; } 75% { transform: rotate(70deg); opacity: 1; } 100% { transform: rotate(70deg); opacity: 0; } }
+@keyframes pc-swipe-ccw { 0% { transform: rotate(70deg); opacity: 0; } 25% { opacity: 1; } 75% { transform: rotate(-70deg); opacity: 1; } 100% { transform: rotate(-70deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pc-rise, .pc-float, .pc-zone, .pc-swipe { animation: none; } }
+.pc-ka-frame { opacity: 0; animation: pc-ka-frame .3s linear both; }
+@keyframes pc-ka-frame { from { opacity: 1; transform: scale(.985); } 12% { transform: none; } 99% { opacity: 1; } to { opacity: 0; } }
+.pc-ka-frame[style] { animation-fill-mode: forwards; }
+.pc-ka-end { opacity: 0; animation: pc-ka-end .5s cubic-bezier(.2, .9, .3, 1.5) forwards; }
+@keyframes pc-ka-end { from { opacity: 1; transform: scale(.93) rotate(-3deg); } to { opacity: 1; transform: none; } }
+.pc-ka-spark { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pc-ka-spark .5s cubic-bezier(.2, .9, .3, 1.5) forwards; }
+@keyframes pc-ka-spark { from { opacity: 0; transform: scale(0) rotate(-40deg); } to { opacity: 1; transform: none; } }

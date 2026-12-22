@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { BookOpen } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import { showsAds } from '@/lib/adFree';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import { guideByGame, guideLocale, guidePath } from '@/content/guides';
 import type { GameId } from '@/lib/gameCatalog';
@@ -57,7 +58,7 @@ export default function GameArticle({ locale, game, extra }: { locale: string; g
         {shown.map((section, i) => (
           <Fragment key={section.id}>
             <Section section={section} idPrefix="guide-" levelLabel={section.level ? ui.level[section.level] : undefined} />
-            {i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd className={i === mid + 1 ? 'pt-14 sm:pt-36' : undefined} />}
+            {!showsAds(game) ? null : i === mid ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : spots.includes(i) && <SectionAd className={i === mid + 1 ? 'pt-14 sm:pt-36' : undefined} />}
           </Fragment>
         ))}
 

@@ -8,7 +8,8 @@ import { Link } from '@/i18n/routing';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { hellGames, hellHref } from '@/lib/hell';
 import { formatMs } from '@/lib/nemoCount';
-import { type GameRanking, fetchGameRanking, gameFromSlug, hasHall, hasOpen, rankImagePath, rankPath, rankSlug } from '@/lib/rankings';
+import { fmtCube } from '@/lib/cube/time';
+import { type GameRanking, fetchGameRanking, gameFromSlug, hasCrown, hasHall, hasOpen, rankImagePath, rankPath, rankSlug } from '@/lib/rankings';
 import { pageMetadata } from '@/lib/seo';
 import type { GameId } from '@/lib/stats';
 import RankMove from '@/components/RankMove';
@@ -102,13 +103,14 @@ export default async function RankingPage({ params }: Params) {
   if (!game) notFound();
   const t = await getTranslations({ locale, namespace: 'Ranking' });
   const name = CERT_GAMES[game][locale === 'en' ? 'en' : 'ko'];
+  const ads = game !== 'puzzle_cube'; // src/lib/adFree.ts
   const r: GameRanking = await fetchGameRanking(game);
   // The podium shows the game's main board: the map ranking, else the Hall of Fame, else the 30-minute challenge, else open matches.
   const nemoTop = r.nemo && (r.nemo.hard.length ? r.nemo.hard : r.nemo.normal.length ? r.nemo.normal : r.nemo.easy);
   const top: { title: string; rows: PodiumRow[] } = r.maps
     ? { title: t('mapsTitle'), rows: r.maps.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('maps', { n: x.score }) })) }
     : r.liar ? { title: t('liarTitle'), rows: r.liar.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('points', { n: x.points }) })) }
-    : r.scores ? { title: t(game === 'hidden_word' ? 'pointsTitle' : game === 'hidden_word_plus' ? 'pointsTitlePlus' : game === 'three_doors' ? 'roomsTitle' : 'scoresTitle'), rows: r.scores.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t(game === 'three_doors' ? 'rooms' : 'points', { n: x.score.toLocaleString() }), block: blockOfSub(x.sub) })) }
+    : r.scores ? { title: t(game === 'hidden_word' ? 'pointsTitle' : game === 'hidden_word_plus' ? 'pointsTitlePlus' : game === 'three_doors' ? 'roomsTitle' : game === 'puzzle_cube' ? 'cubeTitle' : 'scoresTitle'), rows: r.scores.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: game === 'puzzle_cube' ? `${fmtCube(x.score)} · #${x.sub}` : t(game === 'three_doors' ? 'rooms' : 'points', { n: x.score.toLocaleString() }), block: blockOfSub(x.sub) })) }
     : hasHall(game) && r.hall.length ? { title: t('hallTitle'), rows: r.hall.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: t('wins', { w: x.wins, g: x.games }) })) }
     : nemoTop ? { title: t('nemoTitle', { level: t(`level_${nemoTop === r.nemo!.hard ? 'hard' : nemoTop === r.nemo!.normal ? 'normal' : 'easy'}`) }), rows: nemoTop.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname, stat: `${x.correct}` })) }
     : hasOpen(game) && r.open.length ? { title: t('openTitle'), rows: r.open.slice(0, 3).map((x) => ({ rank: x.rank, name: x.nickname ?? 'Player', stat: t('wld', { w: x.wins, l: x.losses, d: x.draws }) })) }
@@ -120,7 +122,7 @@ export default async function RankingPage({ params }: Params) {
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name, path: CERT_GAMES[game].href }, { name: t('title', { game: name }), path: `/ranking/${slug}` }]),
       ] }} />
       <div className="relative mx-auto max-w-3xl">
-        <SideStickyAd tone="light" />
+        {ads && <SideStickyAd tone="light" />}
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RANKING</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title', { game: name })}</h1>
         <p className="mt-3 max-w-2xl break-keep text-sm leading-6 text-black/55">{t('intro', { game: name })}</p>
@@ -131,15 +133,15 @@ export default async function RankingPage({ params }: Params) {
         </div>
 
         <Podium rows={top.rows} color={CERT_GAMES[game].color} title={top.title} empty={t('podiumEmpty')} />
-        <CrownCard game={game} />
+        {hasCrown(game) && <CrownCard game={game} />}
 
         {/* Between the podium and the full boards: away from the share buttons at the bottom. */}
-        <AdSlot placement="list" card="h-[250px]" className="mt-6" />
+        {ads && <AdSlot placement="list" card="h-[250px]" className="mt-6" />}
 
         <div className="mt-6 grid gap-4">
           {r.scores && (
-            <Board title={t(game === 'hidden_word' ? 'pointsTitle' : game === 'hidden_word_plus' ? 'pointsTitlePlus' : game === 'three_doors' ? 'roomsTitle' : 'scoresTitle')} desc={game === 'merge2048' ? t('scoresDesc') : game === 'hidden_word' || game === 'hidden_word_plus' ? t('pointsDesc') : game === 'three_doors' ? t('roomsDesc') : t('scoresDescSolo')} icon={<InfinityIcon size={18} style={{ color: CERT_GAMES[game].color }} />} empty={t('emptyScores')}
-              rows={r.scores.map((x) => ({ rank: x.rank, name: x.nickname, stat: t(game === 'three_doors' ? 'rooms' : 'points', { n: x.score.toLocaleString() }), prev: x.prev_rank, pic: <RankBlock block={blockOfSub(x.sub)} name={x.nickname} size={30} /> }))} />
+            <Board title={t(game === 'hidden_word' ? 'pointsTitle' : game === 'hidden_word_plus' ? 'pointsTitlePlus' : game === 'three_doors' ? 'roomsTitle' : game === 'puzzle_cube' ? 'cubeTitle' : 'scoresTitle')} desc={game === 'merge2048' ? t('scoresDesc') : game === 'hidden_word' || game === 'hidden_word_plus' ? t('pointsDesc') : game === 'three_doors' ? t('roomsDesc') : game === 'puzzle_cube' ? t('cubeDesc') : t('scoresDescSolo')} icon={<InfinityIcon size={18} style={{ color: CERT_GAMES[game].color }} />} empty={t('emptyScores')}
+              rows={r.scores.map((x) => ({ rank: x.rank, name: x.nickname, stat: game === 'puzzle_cube' ? `${fmtCube(x.score)} · #${x.sub}` : t(game === 'three_doors' ? 'rooms' : 'points', { n: x.score.toLocaleString() }), prev: x.prev_rank, pic: <RankBlock block={blockOfSub(x.sub)} name={x.nickname} size={30} /> }))} />
           )}
           {r.maps && (
             <Board title={t('mapsTitle')} desc={t('mapsDesc')} icon={<MapIcon size={18} style={{ color: CERT_GAMES[game].color }} />} empty={t('emptyMaps')}

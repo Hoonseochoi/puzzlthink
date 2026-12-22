@@ -106,7 +106,11 @@ do $$ declare j jsonb; r public.cube_runs; begin
   perform pg_temp.ok(r.go_at - r.shown_at = interval '18 s', 'a late go counts from the end of the look');
   perform public.cube_go((j ->> 'id')::uuid);
   perform pg_temp.ok((select go_at = r.go_at from public.cube_runs where id = r.id), 'the clock starts once');
-  j := public.cube_start(); j := public.cube_start(); 
+  j := public.cube_start();
+  update public.cube_runs set shown_at = clock_timestamp() - interval '9 s' where id = (j ->> 'id')::uuid;
+  perform public.cube_go((j ->> 'id')::uuid, 4000);
+  perform pg_temp.ok((select go_at - shown_at between interval '4.9 s' and interval '5.1 s' from public.cube_runs where id = (j ->> 'id')::uuid), 'a go sent 4 s late still counts from the first turn');
+  j := public.cube_start();
   perform pg_temp.ok((select count(*) = 1 from public.cube_runs where user_id = pg_temp.kid(11) and finished_at is null), 'one open run at a time');
   perform pg_temp.ok((select count(distinct no) = 3 from public.cube_runs where user_id = pg_temp.kid(11)), 'numbers met least come first');
   j := public.cube_start(); j := public.cube_start();

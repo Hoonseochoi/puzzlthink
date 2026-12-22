@@ -3,7 +3,7 @@
 // 퍼즐띵크 큐브: the play area. Owns the canvas, the fingers, the keys and the frame loop; everything that changes many
 // times a second lives outside React here. A frame is drawn only while something moves, and input is handled in the
 // same frame it arrives in: pointer events of a frame run just before its animation callback, which draws them.
-import { useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { type Cube, type Move, type View, faceInView, isSolved, mv, randomMoves, solvedCube, turnView } from '@/lib/cube/engine';
 import { KEY_FACE, KEY_VIEW } from '@/lib/cube/gesture';
 import { Hands } from '@/lib/cube/hands';
@@ -20,6 +20,8 @@ export type CubeCtl = {
   /** Runs through turns quickly (a scramble or a demonstration), `each` ms apart; resolves when done. */
   run: (ms: Move[], each: number) => Promise<void>;
   view: () => View; setView: (v: View) => void;
+  /** Turns the whole cube a quarter, like a flick in the centre (or an arrow key). */
+  look: (face: 0 | 1, q: 1 | -1) => void;
   cube: () => Cube;
   /** Leans a layer back and forth to show the next turn (null = stop). */
   nudge: (m: Move | null) => void;
@@ -45,25 +47,31 @@ type Props = {
   label: string;
   className?: string;
   children?: ReactNode;
+  /** shown when the browser cannot draw the cube (no WebGL2) */
   noGL?: ReactNode;
   scale?: number;
+  /** moves the cube up by this share of the height, leaving room for a panel below */
+  lift?: number;
 };
 
-export default function CubeStage({ ref, design, marks = false, sensitivity = 1, live, keys = true, onTurn, onSolved, onLook, onGrip, label, className = '', children, scale = 1 }: Props) {
+export default function CubeStage({ ref, design, marks = false, sensitivity = 1, live, keys = true, onTurn, onSolved, onLook, onGrip, label, className = '', children, scale = 1, lift = 0, noGL }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const cb = useRef({ onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale });
+  const cb = useRef({ onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale, lift });
   const eng = useRef<Engine | null>(null);
-  useEffect(() => { cb.current = { onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale }; eng.current?.sync(); });
+  const [flat, setFlat] = useState(false); // no WebGL2 here: say so instead of an empty screen
+  useEffect(() => { cb.current = { onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale, lift }; eng.current?.sync(); });
 
   useEffect(() => {
     const e = new Engine(box.current!, canvas.current!, cb);
     eng.current = e;
+    setFlat(!e.drawn); // eslint-disable-line react-hooks/set-state-in-effect -- known only once the canvas is asked
     return () => { e.stop(); eng.current = null; };
   }, []);
   useEffect(() => { eng.current?.look(design, marks); }, [design, marks]);
   useImperativeHandle(ref, () => ({
     set: (c, v) => eng.current?.set(c, v), play: (m, q) => eng.current?.play(m, q ? 'page' : 'hand'), run: (ms, each) => eng.current?.run(ms, each) ?? Promise.resolve(),
     view: () => eng.current?.m.view ?? 0, setView: (v) => { eng.current?.m.setView(v); eng.current?.wake(); cb.current.onLook?.(v); },
+    look: (face, q) => { const e = eng.current; if (!e) return; e.m.setView(turnView(e.m.view, face, q)); e.wake(); cb.current.onLook?.(e.m.view); },
     cube: () => eng.current?.m.cube.slice() ?? solvedCube(),
     nudge: (m) => eng.current?.setNudge(m), glow: (g) => eng.current?.setGlow(g), celebrate: () => eng.current?.celebrate(),
     stats: () => eng.current?.stats ?? { frames: 0, slow: 0, worst: 0, delays: [], dpr: 1 },
@@ -73,12 +81,13 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
     <div ref={box} data-cube-stage role="application" aria-label={label} tabIndex={-1}
       className={`relative select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${className}`} style={{ touchAction: 'none' }}>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 block h-full w-full" />
+      {flat && noGL}
       {children}
     </div>
   );
 }
 
-type Live = { current: Pick<Props, 'onTurn' | 'onSolved' | 'onLook' | 'onGrip' | 'live' | 'keys' | 'sensitivity' | 'scale'> };
+type Live = { current: Pick<Props, 'onTurn' | 'onSolved' | 'onLook' | 'onGrip' | 'live' | 'keys' | 'sensitivity' | 'scale' | 'lift'> };
 
 class Engine {
   m = new Motion(); hands: Hands;
@@ -91,6 +100,7 @@ class Engine {
   private offs: (() => void)[] = [];
   private dpr = 1; private slowRun = 0;
   private runs = 0;
+  private liftNow = 0;
   stats: CubeStats = { frames: 0, slow: 0, worst: 0, delays: [], dpr: 1 };
   private box: HTMLElement; private canvas: HTMLCanvasElement; private cb: Live;
 
@@ -147,6 +157,7 @@ class Engine {
     ro.observe(box); this.offs.push(() => ro.disconnect());
     this.size();
   }
+  get drawn() { return !!this.gl; }
   private lost = (e: Event) => { e.preventDefault(); this.gl = null; };
   private back = () => { const look = this.lookNow; this.gl = CubeGL.create(this.canvas); if (this.gl) this.gl.look = look; this.size(); };
   private lookNow: CubeGL['look'] = { design: 'basic', marks: false };
@@ -155,8 +166,11 @@ class Engine {
     cancelAnimationFrame(this.raf); this.raf = 0; this.runs++;
     this.offs.forEach((f) => f());
     this.canvas.removeEventListener('webglcontextlost', this.lost); this.canvas.removeEventListener('webglcontextrestored', this.back);
+    // a page may hold only so many contexts: give this one back once the canvas is really gone
+    const gl = this.gl, canvas = this.canvas;
+    window.setTimeout(() => { if (!canvas.isConnected) gl?.dispose(); }, 200);
   }
-  sync() { this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
+  sync() { if ((this.cb.current.lift ?? 0) !== this.liftNow) this.wake(); this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
   look(design: DesignId, marks: boolean) { this.lookNow = { design, marks }; if (this.gl) this.gl.look = this.lookNow; this.wake(); }
   size() { const r = this.box.getBoundingClientRect(); this.hands.resize(r.width, r.height); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
 
@@ -199,7 +213,9 @@ class Engine {
     const dt = this.last ? (now - this.last) / 1000 : 1 / 60; // the first frame of a turn already moves it
     if (this.last) this.pace(now - this.last);
     this.last = now;
-    const moving = this.m.step(dt);
+    let moving = this.m.step(dt);
+    const to = this.cb.current.lift ?? 0;
+    if (Math.abs(to - this.liftNow) > 0.0005) { this.liftNow += (to - this.liftNow) * (1 - Math.exp(-dt * 12)); moving = true; } else this.liftNow = to;
     this.draw(now);
     if (this.waiting) { const d = performance.now() - this.waiting; if (this.stats.delays.push(d) > 2000) this.stats.delays.shift(); this.waiting = 0; }
     const alive = moving || this.nudge !== null || (this.party && now - this.party < 2600) || this.gl?.look.design === 'starlight';
@@ -225,7 +241,7 @@ class Engine {
       const u = (now - this.party) / 1000;
       if (u < 2.6) { pop = 0.22 * Math.sin(Math.min(1, u / 0.7) * Math.PI) ** 2; const v = Math.min(1, u / 2.2); spin = -(1 - (1 - v) ** 3) * Math.PI * 2; }
     }
-    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, scale: this.cb.current.scale });
+    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, scale: this.cb.current.scale, lift: this.liftNow });
   }
 }
 /** A new practice cube. */

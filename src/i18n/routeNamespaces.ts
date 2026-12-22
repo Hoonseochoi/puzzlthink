@@ -60,6 +60,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'point-omok': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PointOmok', 'PointOmokOnline', 'PointOmokTutorial', 'PropositionGo'],
   'proposition-go': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'puzzle-crime': ['PuzzleCrimeRanking', 'PuzzleCrimeRecords', 'PuzzleCrimeReviews'],
+  'puzzle-cube': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PropositionGo', 'PuzzleCube'],
   'puzzle-mansion': ['Logic', 'PuzzleCrimeRanking', 'PuzzleCrimeRecords', 'PuzzleCrimeReviews'],
   'puzzle-snug': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PropositionGo', 'PuzzleSnug'],
   'puzzle-tower': ['Kakuro', 'Logic'],

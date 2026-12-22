@@ -344,12 +344,15 @@ begin
   return jsonb_build_object('id', r.id, 'no', r.no, 'state', r.state, 'lookMs', 15000);
 end $$;
 
--- The clock starts: at the first turn, or when the look is over. A late call counts from where the look had to end.
-create or replace function public.cube_go(p_run uuid) returns jsonb
+-- The clock starts: at the first turn, or when the look is over. p_ago = how long before this call it started (a slow or
+-- repeated call must not shorten or refuse the solve): saying less than the truth is the same as calling late, saying
+-- more only makes the time longer. A late call counts from where the look had to end.
+create or replace function public.cube_go(p_run uuid, p_ago integer default 0) returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare r public.cube_runs;
 begin
-  update public.cube_runs set go_at = least(clock_timestamp(), shown_at + make_interval(secs => (15000 + public.cube_cfg('look_grace_ms'))::float8 / 1000))
+  update public.cube_runs set go_at = greatest(shown_at, least(clock_timestamp() - make_interval(secs => greatest(coalesce(p_ago, 0), 0)::float8 / 1000),
+                                                               shown_at + make_interval(secs => (15000 + public.cube_cfg('look_grace_ms'))::float8 / 1000)))
    where id = p_run and user_id = auth.uid() and finished_at is null and go_at is null returning * into r;
   return jsonb_build_object('ok', r.id is not null);
 end $$;
@@ -430,7 +433,7 @@ begin
   end loop;
 end $$;
 grant execute on function public.cube_lobby(), public.cube_ranking(integer, integer) to anon, authenticated;
-grant execute on function public.cube_start(), public.cube_go(uuid), public.cube_giveup(uuid), public.cube_finish(uuid, jsonb) to authenticated;
+grant execute on function public.cube_start(), public.cube_go(uuid, integer), public.cube_giveup(uuid), public.cube_finish(uuid, jsonb) to authenticated;
 
 -- ------------------------------------------------------------------ 4. shared lists
 do $$

@@ -190,6 +190,8 @@ export type DrawOpts = {
   nudge?: { face: number; a: number } | null;
   /** blocks pushed apart (the solved moment) and extra spin about the upright axis */
   pop?: number; spin?: number; scale?: number; shadow?: number;
+  /** moves the picture up, as a share of the height (room for a panel below) */
+  lift?: number;
 };
 export const TILT = { yaw: -0.52, pitch: 0.42 };
 
@@ -260,7 +262,7 @@ export class CubeGL {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // camera: a long lens; the cube fills the width of a phone and never spills over a short, wide area
     const aspect = this.w / this.h, fov = 0.42, dist = 1 / Math.tan(fov / 2), need = Math.max(2.52 / aspect, 2.75) / (o.scale ?? 1), z = need * dist;
-    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
+    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, -2 * (o.lift ?? 0), (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
     const yaw = this.tilt.yaw + (o.spin ?? 0), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(this.tilt.pitch), sp = Math.sin(this.tilt.pitch);
     // pitch · yaw, column by column
     const cam = [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
