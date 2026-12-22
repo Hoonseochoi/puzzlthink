@@ -115,7 +115,7 @@ export function SettingsSheet({ t, settings, set, allowed, until, sound, setSoun
         <Switch label={t('marks')} lead={t('marksLead', { marks: MARKS.join(' ') })} on={settings.marks} onChange={(v) => set({ ...settings, marks: v })} />
         <Switch label={t('zones')} lead={t('zonesLead')} on={settings.zones} onChange={(v) => set({ ...settings, zones: v })} />
         <Switch label={t('sound')} on={sound} onChange={(v) => { setSound(v); if (v) clickSound(0.7); }} />
-        {TRACK && <Switch label={t('music')} lead={t('musicLead', { name: (TRACK as { name: string }).name })} on={music.on} onChange={music.toggle} />}
+        <Switch label={t('music')} lead={t('musicLead', { name: TRACK.name })} on={music.on} onChange={music.toggle} />
         {canBuzz() && <Switch label={t('buzz')} on={buzzOn} onChange={(v) => { setBuzz(v); if (v) buzz(12); }} />}
         <label className="block py-3">
           <span className="flex items-baseline justify-between"><span className="text-[14px] font-black">{t('sensitivity')}</span><span className="font-mono text-[12.5px] font-black opacity-60">{Math.round(settings.sensitivity * 100)}%</span></span>

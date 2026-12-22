@@ -70,7 +70,9 @@ export default function CubeGame() {
     let seen = true;
     try { seen = !!localStorage.getItem(CUBE_TUTORIAL_KEY); } catch { /* private mode: straight in */ }
     // the first visit starts with the touch zones, whatever was asked for: its last sheet leads on to both modes
-    setScreen(seen ? screenOf(params.get('mode')) : 'tutorial');
+    const first = seen ? screenOf(params.get('mode')) : 'tutorial';
+    setScreen(first);
+    if (first !== 'lobby') wakeCubeSound(); // no tap before the first turn here: set up now, the first touch lets it sound
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -113,7 +115,7 @@ export default function CubeGame() {
         <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {icon(t('help'), () => setPanel('help'), <CircleHelp size={17} />)}
           <GameUpdates game="puzzle_cube" /><BugReport dark={false} />
-          {TRACK && icon(t('music'), music.toggle, <Music2 size={16} className={music.on ? 'text-[#1668e8]' : 'opacity-35'} />, music.on)}
+          {icon(t('music'), music.toggle, <Music2 size={16} className={music.on ? 'text-[#1668e8]' : 'opacity-35'} />, music.on)}
           {icon(t('sound'), () => { const v = !sound; setSound(v); setCubeSound(v); }, sound ? <Volume2 size={16} /> : <VolumeX size={16} className="opacity-45" />, sound)}
           {icon(t('settings'), () => setPanel('settings'), <Settings2 size={16} />)}
           <LanguageSwitcher compact />
@@ -200,7 +202,7 @@ export default function CubeGame() {
           )}
 
           <section className="rounded-[22px] bg-white p-4 shadow-[0_8px_26px_rgba(27,36,54,.08)]"><h2 className="mb-2.5 text-[15px] font-black">{t('columns')}</h2><ColumnLinks t={t} /></section>
-          {TRACK && <p className="px-1 text-center text-[11px] font-bold text-[#1b2436]/45">{t('musicCredit', { name: (TRACK as { name: string }).name })}</p>}
+          <p className="px-1 text-center text-[11px] font-bold text-[#1b2436]/45">{t('musicCredit', { name: TRACK.name })}</p>
         </div>
       </main>
 

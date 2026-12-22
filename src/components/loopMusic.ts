@@ -76,7 +76,7 @@ export function makeLoopMusic(SRC: string, KEY: string) {
     const onRef = useRef(true);
     const levelRef = useRef(level);
 
-    useEffect(() => { const v = readOn(); onRef.current = v; setOn(v); }, []);  
+    useEffect(() => { const v = readOn(); onRef.current = v; setOn(v); }, []);
     useEffect(() => { levelRef.current = level; if (onRef.current && engine) setLevel(level, 1.2); }, [level]);
 
     // start on the first tap or key, if music is on
