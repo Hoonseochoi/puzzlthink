@@ -12,7 +12,7 @@ export const GAME_THUMBS = [
   '2048', 'binairo', 'black-white-2', 'black-white', 'blind-gomoku', 'block-stack', 'card-janggi', 'choice-holdem', 'color-link-duel',
   'color-link', 'equation-signal', 'equation-tower', 'flip-omok', 'fog-slither', 'four-three', 'gold-silver-bronze', 'gradation',
   'gyulhap', 'heavy13', 'hell', 'hex-slitherlink', 'hexagon', 'hidden-word-liar', 'hidden-word-plus', 'hidden-word', 'hit-stay',
-  'hitori', 'indian-poker', 'janggi', 'kakuro', 'kenken', 'laser-janggi', 'light-up', 'magic-square', 'masyu', 'mine-of-oblivion', 'monorail', 'parking', 'puzzle-snug',
+  'hitori', 'indian-poker', 'janggi', 'kakuro', 'kenken', 'laser-janggi', 'light-up', 'magic-square', 'masyu', 'mine-of-oblivion', 'monorail', 'parking', 'puzzle-cube', 'puzzle-snug',
   'mystery-sign', 'nemo-count', 'nine-mens-morris', 'nonogram', 'nurikabe', 'one-stroke', 'piggy-bank', 'play', 'point-omok',
   'proposition-go', 'russian-janggi', 'russian-roulette', 'slitherlink', 'sniper-holdem', 'star-battle', 'three-doors', 'three-story-omok',
   'time-auction', 'two-sided-poker', 'wallgo-2', 'wallgo',
@@ -27,6 +27,7 @@ const HUB_SET: ReadonlySet<string> = new Set(HUB_THUMBS);
 export function thumbKeyForPath(path: string): string {
   const [a, b, c] = path.split(/[/?#]/).filter(Boolean);
   if (!a) return 'site~home';
+  if (a === 'puzzle-cube' && (b === 'guide' || b === 'formulas' || b === 'kinds')) return `cube~${b}`;
   if (GAME_SET.has(a)) return b === 'guide' ? `guide~${a}` : `game~${a}`;
   if (a === 'game-theory' && b) return `gt~${b}`;
   if (a === 'devlog' && b) return `devlog~${b}`;

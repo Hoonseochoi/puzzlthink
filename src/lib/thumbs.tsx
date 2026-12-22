@@ -5,6 +5,8 @@ import { ImageResponse } from 'next/og';
 import { GAMES, type GameId } from './gameCatalog';
 import { JanggiTile, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, ogText, type CardOver, type ThumbRatio } from './og';
 import { GAME_THUMBS, HUB_THUMBS } from './thumbKeys';
+import { cubeArticle } from '@/content/cube';
+import { guideByGame } from '@/content/guides';
 import { articleBySlug as gtBySlug } from '@/content/game-theory';
 import { devlogBySlug } from '@/content/devlog';
 import { articleBySlug as wikiBySlug } from '@/content/encyclopedia';
@@ -46,6 +48,7 @@ const GAME_RENDERS: Record<(typeof GAME_THUMBS)[number], () => Promise<Render>> 
   janggi: () => import('@/app/[locale]/janggi/opengraph-image').then((m) => m.render),
   kakuro: () => import('@/app/[locale]/kakuro/opengraph-image').then((m) => m.render),
   parking: () => import('@/app/[locale]/parking/opengraph-image').then((m) => m.render),
+  'puzzle-cube': () => import('@/app/[locale]/puzzle-cube/opengraph-image').then((m) => m.render),
   'puzzle-snug': () => import('@/app/[locale]/puzzle-snug/opengraph-image').then((m) => m.render),
   kenken: () => import('@/app/[locale]/kenken/opengraph-image').then((m) => m.render),
   'light-up': () => import('@/app/[locale]/light-up/opengraph-image').then((m) => m.render),
@@ -212,6 +215,10 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
     case 'site': return slug === 'home' ? homeCard(ratio, en) : null;
     case 'game': return game(slug);
     case 'guide': return game(slug, { kicker: en ? 'Strategy guide' : '완전 공략', badge: en ? 'GUIDE' : '공략', sub: en ? 'Rules, openings and winning plans in one page' : '규칙부터 첫 수, 이기는 법까지 한 페이지에', modes: [] });
+    case 'cube': { // 큐브 맞추는 법 (the guide), 큐브 공식, 큐브 종류
+      const a = slug === 'guide' ? guideByGame('puzzleCube') : cubeArticle(slug);
+      return a && game('puzzle-cube', { kicker: en ? 'Cube articles' : '큐브 칼럼', title: a[l].title.split(':')[0], sub: a[l].lead, modes: [], badge: slug === 'guide' ? (en ? 'GUIDE' : '공략') : en ? 'ARTICLE' : '칼럼', hot: null });
+    }
     case 'gt': {
       const a = gtBySlug(slug);
       if (!a) return null;

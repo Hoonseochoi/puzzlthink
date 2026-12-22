@@ -140,6 +140,16 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       },
     ],
   },
+  puzzle_cube: {
+    name: { ko: '퍼즐띵크 큐브', en: 'Puzzlthink Cube' },
+    items: [
+      {
+        date: '12/23', icon: Hand,
+        ko: { title: '퍼즐띵크 큐브가 열렸어요', desc: '화면을 밀어 돌리는 3D 3×3 큐브예요. 두 손으로 양쪽을 한꺼번에 돌릴 수도 있어요. 3일마다 새로 시작하는 챌린지 랭킹, 만들 모양과 돌릴 곳을 알려 주는 GUIDE ON 연습, 20초 튜토리얼이 있어요. 컴퓨터에서는 U D L R F B 키로도 돌려요.' },
+        en: { title: 'Puzzlthink Cube is open', desc: 'A 3D 3×3 cube you turn by swiping the screen, both sides at once if you like: a challenge ranking that starts over every three days, practice with GUIDE ON that shows the shape to make and where to turn, and a 20-second tutorial. On a computer the U D L R F B keys work too.' },
+      },
+    ],
+  },
   puzzle_snug: {
     name: { ko: '퍼즐 스너그', en: 'Puzzle Snug' },
     items: [

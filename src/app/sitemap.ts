@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { GAMES } from '@/lib/gameCatalog';
 import { HELL_LIVE } from '@/lib/hell';
 import { GUIDES, guidePath } from '@/content/guides';
+import { CUBE_ARTICLES, cubeArticlePath } from '@/content/cube';
 import { LEGACY_GUIDES } from '@/content/guides/legacy';
 import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
@@ -34,6 +35,8 @@ const pages = (): Page[] => [
   // Guide pages: the hub, then every guide (the 8 logic-puzzle pages and each one registered in src/content/guides).
   { path: '/guides', priority: 0.8, changeFrequency: 'weekly' },
   ...[...LEGACY_GUIDES.map((g) => g.path), ...GUIDES.map((g) => guidePath(g.game))].map((path) => ({ path, priority: 0.7, changeFrequency: 'monthly' as const })),
+  // 퍼즐띵크 큐브's other columns (큐브 공식, 큐브 종류).
+  ...CUBE_ARTICLES.map((a) => ({ path: cubeArticlePath(a.slug), priority: 0.7, changeFrequency: 'monthly' as const })),
   // 개발 노트: the hub and every article in src/content/devlog.
   { path: '/devlog', priority: 0.6, changeFrequency: 'weekly' },
   ...devlogArticles().map((a) => ({ path: devlogPath(a.slug), priority: 0.6, changeFrequency: 'monthly' as const })),

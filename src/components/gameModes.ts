@@ -149,6 +149,9 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
     path: '/puzzle-snug', solo: true, ai: [{ label: 'snugChallenge', query: 'mode=challenge' }, { label: 'snugPractice', query: 'mode=practice' }, { label: 'snugTutorial', query: 'mode=tutorial' }],
     rooms: [{ label: 'snugRoom', create: prepareSnugRoom, openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useSnugRoom,
   },
+  // 퍼즐띵크 큐브: the clock challenge (every turn replayed on the server: cube_*, src/lib/cubeApi.ts), practice with the
+  // guide and the tutorial run in the page.
+  puzzleCube: { path: '/puzzle-cube', solo: true, ai: [{ label: 'cubeChallenge', query: 'mode=challenge' }, { label: 'cubePractice', query: 'mode=practice' }, { label: 'cubeTutorial', query: 'mode=tutorial' }], rooms: [] },
   parking: { path: '/parking', solo: true, ai: [{ label: 'parkingToday', query: 'mode=lots' }, { label: 'parkingSolo', query: 'mode=solo-challenge' }, { label: 'parkingPractice', query: 'mode=practice' }], rooms: [] },
   fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },
   // 3개의 문: solo luck runs, every door drawn on the server (td_*, src/lib/threeDoors.ts). No AI, no rooms.

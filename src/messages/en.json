@@ -151,7 +151,8 @@
     "fogSlither": "Fog Slither",
     "parking": "Today’s Parking Lot",
     "threeDoors": "Three Doors",
-    "puzzleSnug": "Puzzle Snug"
+    "puzzleSnug": "Puzzle Snug",
+    "puzzleCube": "Puzzlthink Cube"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
@@ -528,7 +529,9 @@
     "threeDoorsMeta": "Luck test · brag your odds · daily & all-time ranking · PUZZLTHINK ORIGINAL",
     "podiumRooms": "Room {n}",
     "puzzleSnugDescription": "Fit planet-ball pieces snugly into star-shaped boards. The fastest clear owns a map; a faster one steals it.",
-    "puzzleSnugMeta": "30 challenge maps a day · black holes · practice"
+    "puzzleSnugMeta": "30 challenge maps a day · black holes · practice",
+    "puzzleCubeDescription": "A real 3D cube that turns at the flick of a finger. A time attack that starts over every three days, and a guide that gets anyone to the end.",
+    "puzzleCubeMeta": "3-day time attack · Guided practice · 3×3"
   },
   "WallGo": {
     "metaTitle": "Wall Go — The Devil's Plan 2 Rules & Play Online Free",
@@ -1968,7 +1971,9 @@
     "chFogSlither": "Fog Slither · map collection",
     "chParking": "Today’s Parking Lot · points",
     "chPuzzleSnug": "Puzzle Snug · points",
-    "mySnug": "{n} clears · {took} taken · best {time}"
+    "mySnug": "{n} clears · {took} taken · best {time}",
+    "chPuzzleCube": "Puzzlthink Cube · these 3 days",
+    "myCube": "{n} solved · best {time}"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi online — The Society Game 2 stacking tic-tac-toe",
@@ -3183,6 +3188,23 @@
           "The ranking adds up the points of the maps you hold. The server replays your placements and times them by its own clock."
         ],
         "origin": "A PUZZLTHINK original built on the polyomino tiling puzzle family. A generator makes the boards and proves each has exactly one answer."
+      },
+      "puzzleCube": {
+        "tagline": "A 3D 3×3 cube that turns at the flick of a finger. A time-attack ranking on numbered cubes starts over every three days, and the guide in practice shows the shape to make and where to turn, one step at a time.",
+        "hook": "<b>Flick</b> the layers with a fingertip. A cube time attack, new every three days.",
+        "players": "1",
+        "pace": "30 sec to 5 min a cube",
+        "level": "Guided practice (from zero) · Solve alone · Challenge",
+        "solo": "Challenge (3-day time attack) · Practice (GUIDE ON · no sign-in) · Tutorial",
+        "rules": [
+          "Bring all six faces to one colour each. The six centres never move, so they tell you each face’s colour.",
+          "Swipe the top, bottom, left or right of the screen to turn that layer, and the middle to turn the whole cube. On a computer: the U D L R F B keys and the arrows.",
+          "The challenge gives you one of the numbered cubes and 15 seconds to look. The clock runs from your first turn.",
+          "The ranking starts over every three days (Korean time). Only your fastest time counts.",
+          "1st place gets an icon, and the top 10 and top 5 get special cube designs, for the next three days.",
+          "The server replays your turns from the start to check every time."
+        ],
+        "origin": "A twisty puzzle of the family born in Hungary in the 1970s. The 3D cube, its controls and the guide are PUZZLTHINK’s own work, unrelated to any branded product."
       }
     },
     "listLink": "Pick from pictures and play",
@@ -3407,7 +3429,10 @@
     "snugChallenge": "Challenge (30 maps a day · steals)",
     "snugPractice": "Practice (4 levels · no sign-in)",
     "snugTutorial": "Tutorial (learn the controls)",
-    "snugRoom": "Create a battle room (2–4)"
+    "snugRoom": "Create a battle room (2–4)",
+    "cubeChallenge": "Challenge (3-day time attack)",
+    "cubePractice": "Practice (GUIDE ON · no sign-in)",
+    "cubeTutorial": "Tutorial (20 seconds)"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -6084,7 +6109,9 @@
     "viewRanking": "🏆 {game} ranking",
     "roomsTitle": "Best run ranking",
     "roomsDesc": "The farthest room reached while signed in. On a tie, whoever got there first ranks higher. The #1 holds this game's #1 icon.",
-    "rooms": "Room {n}"
+    "rooms": "Room {n}",
+    "cubeTitle": "Time attack of these 3 days",
+    "cubeDesc": "The fastest solves of the numbered cubes. It starts over every three days, and 1st place wears the Turning Stone icon for the next three."
   },
   "Slitherlink": {
     "hintHelpPaidToken": "Tap a spot: one Sage's Token goes first and the answer lines of the 3×3 around it are drawn. (tokens {t} · pieces {n})",
@@ -7180,7 +7207,11 @@
     "evShareJoin": "Join to get it",
     "evShareEnded": "The event is over",
     "evShareADesc": "A tier. Share event (until Jan 4, 2027): introduced PUZZLTHINK on Threads or X, tagging @puzzlthink.",
-    "evShareBest": "Join and compete"
+    "evShareBest": "Join and compete",
+    "cbTitle": "Puzzlthink Cube",
+    "cbRule": "Icons from the Puzzlthink Cube challenge · the 1st-place icon moves on every three days",
+    "cbDesc_clear": "Solve a challenge cube for the first time · kept for good",
+    "cbDesc_king": "1st place of a 3-day ranking · yours for the next 3 days"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7378,7 +7409,11 @@
     "popupTitleEventA": "An A-tier event icon!",
     "evLine_shareA": "Thanks for joining the share event. If your post is picked as a top post, you also get the S-tier “Word of Mouth”.",
     "popupTitleEvent": "An S-tier top-post icon!",
-    "evLine_share": "The top tier, only for posts picked as top posts. Thank you for such a great introduction to PUZZLTHINK."
+    "evLine_share": "The top tier, only for posts picked as top posts. Thank you for such a great introduction to PUZZLTHINK.",
+    "cb_clear": "First Cube",
+    "cb_king": "Turning Stone",
+    "cbLine_clear": "All six colours came home.",
+    "cbLine_king": "The fastest hands of three days."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -12083,7 +12118,8 @@
     "evCrime1Title": "Puzzle Crime: a new kind of mystery puzzle",
     "evCrime1Sub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 is now free for members!",
     "evCrime1Cta": "Play now »",
-    "newHook_puzzleSnug": "Fit planet pieces into the stars"
+    "newHook_puzzleSnug": "Fit planet pieces into the stars",
+    "newHook_puzzleCube": "A 3D cube that flicks"
   },
   "TabBar": {
     "label": "Main menu",
@@ -12218,7 +12254,8 @@
     "line_luck_curse": "Three Doors Hell Clover · bad luck is luck too",
     "line_snug": "Owner of the star maps",
     "line_eventA": "A-tier event-only icon",
-    "line_event": "S-tier top-post icon"
+    "line_event": "S-tier top-post icon",
+    "line_cube": "The fastest hands of three days"
   },
   "FocusMode": {
     "shrink": "Shrink",
@@ -12871,5 +12908,266 @@
     "grantedTitleS": "You got the S-tier icon too!",
     "lineGrantedAfter": "You have “Buzz”. Top posts are picked after the event for the S-tier “Word of Mouth”.",
     "lineGrantedS": "Your post was picked as a top post: the S-tier “Word of Mouth” is yours. You can switch icons in Records any time."
+  },
+  "PuzzleCube": {
+    "title": "Puzzlthink Cube",
+    "challenge": "Challenge",
+    "practice": "Practice",
+    "tutorial": "Tutorial",
+    "stageLabel": "A 3×3 cube you can turn",
+    "noGL": "This browser cannot draw the 3D cube. Please open the page in another browser.",
+    "leave": "Leave",
+    "lookLead": "Take a look around. The clock starts with your first turn.",
+    "dealing": "Fetching a cube",
+    "checking": "Checking your solve",
+    "leaveTitle": "Stop this cube?",
+    "leaveLead": "If you leave now, this try stays unfinished. Your best time so far is safe.",
+    "keepGoing": "Keep going",
+    "closed": {
+      "sign_in": "Sign in to take the challenge",
+      "not_ready": "The challenge is being set up",
+      "rate": "Take a short break",
+      "network": "The connection dropped",
+      "cooldown": "Just a moment until the next cube",
+      "day_limit": "That was your last try today"
+    },
+    "closedLead": {
+      "sign_in": "Times and ranks belong to an account, so the challenge needs one. Practice works without it.",
+      "not_ready": "It opens soon. Warm up in practice meanwhile.",
+      "rate": "Too many requests in a row. Try again in a little while.",
+      "network": "Check your connection and try again.",
+      "cooldown": "After you leave a cube there is a short wait, so nobody can keep redrawing for an easy one.",
+      "day_limit": "You can play again after midnight in Korea (KST). Practice stays open."
+    },
+    "waitN": "Starting in {n} s",
+    "retry": "Try again",
+    "toPractice": "Go to practice",
+    "toLobby": "Lobby",
+    "resultLabel": "Result",
+    "resendTitle": "Your time has not been sent yet",
+    "resendLead": "Keep this screen open, check your connection and send again. The clock has already stopped.",
+    "resend": "Send again",
+    "cubeNo": "Cube #{n}",
+    "resFlag": "We are checking this time",
+    "resFlagLead": "Something in it does not look hand-made, so it is not on the ranking. If that is wrong, please tell us with the bug report button.",
+    "resFirst": "You are 1st right now!",
+    "resBest": "Your best of this period!",
+    "resDone": "Solved!",
+    "rankOf": "{n} of {all}",
+    "rankMove": "{from} → {to}",
+    "cubeRecord": "Best on #{n}",
+    "statTurns": "Turns",
+    "statTps": "Turns / s",
+    "statBest": "Period best",
+    "recordBy": "Best on #{n} · {name} {time}",
+    "resBad": "This time could not be accepted",
+    "resBadLead": "The turns we received do not match the cube. The connection may have been unstable; please try a new cube.",
+    "nextCube": "New cube",
+    "mixing": "Mixing",
+    "settings": "Settings",
+    "help": "Help",
+    "goal": "Goal",
+    "goalWhite": "Goal, from white",
+    "stage": {
+      "petals": "White petals",
+      "cross": "White cross",
+      "corners": "White corners",
+      "middle": "Middle layer",
+      "ycross": "Yellow cross",
+      "yedges": "Cross sides",
+      "yplaces": "Yellow corners: places",
+      "yfaces": "Yellow corners: turned up"
+    },
+    "stray": "No problem! Going on from where the cube is now.",
+    "case": {
+      "petal": "Gather the white edge pieces around the yellow centre, one at a time. Four of them make a daisy.",
+      "drop": "Match a petal’s side colour with the centre of that colour, then turn that face twice to bring it down to white.",
+      "corner_right": "Put the white corner right above its place, then drop it in with one right-hand formula.",
+      "corner_left": "Put the white corner right above its place, then drop it in with one left-hand formula.",
+      "corner_top": "White is facing up. Repeat the right-hand formula three times and it goes in.",
+      "corner_stuck": "A white corner is stuck wrongly in the bottom layer. Take it out with the right-hand formula first.",
+      "middle_right": "Match an edge without yellow to the front centre, then put it in on the right.",
+      "middle_left": "Match an edge without yellow to the front centre, then put it in on the left.",
+      "middle_stuck": "An edge is stuck wrongly in the middle layer. Use the formula once to take it out.",
+      "ycross_dot": "No yellow edge faces up yet. One formula turns it into an L.",
+      "ycross_angle": "The yellow edges make an L. Hold it at the back and left, then use the formula.",
+      "ycross_line": "The yellow edges make a line. Hold it level, use the formula, and you have the cross.",
+      "yedges_side": "Turn the top to match the cross with the side centres. The formula swaps the two that do not match.",
+      "yedges_across": "Only two opposite edges match. Use the formula once; the next one finishes it.",
+      "yplaces_none": "No corner is in its place yet. One formula gives you one.",
+      "yplaces_one": "Keep the corner that is in its place at the front right, and cycle the other three with the formula.",
+      "yfaces": "Repeat the formula until yellow is on top at the front right, then turn only the top to bring the next corner. It looks messy halfway, and comes back together at the end."
+    },
+    "showMe": "Do it for me",
+    "undo": "Undo a turn",
+    "mix": "Mix again",
+    "mixTitle": "How should we mix it?",
+    "kind": {
+      "few": "Just a little",
+      "last": "Last layer only",
+      "full": "Properly"
+    },
+    "kindLead": {
+      "few": "Only four turns. Good for getting the feel of undoing them.",
+      "last": "The two lower layers stay solved and only the yellow one is mixed. Good for formulas.",
+      "full": "Twenty-five turns, fully mixed. Your practice best counts only here."
+    },
+    "pracBest": "A new practice best!",
+    "pracDone": "Solved!",
+    "pracHelped": "You went all the way with the guide. When it feels familiar, try with GUIDE off.",
+    "pracAlone": "Solved without the guide. Ready for the challenge?",
+    "again": "Once more",
+    "toChallenge": "Take the challenge",
+    "statTime": "Time",
+    "statMyBest": "My best",
+    "key": {
+      "left": "Press ← to turn the cube",
+      "right": "Press → to turn the cube",
+      "up": "Press ↑ to turn the cube",
+      "down": "Press ↓ to turn the cube"
+    },
+    "keyTurn": "Press {k}",
+    "keyBack": "Press Shift + {k}",
+    "keyTwice": "Press {k} twice",
+    "swipe": {
+      "top_left": "Swipe the top to the left",
+      "top_right": "Swipe the top to the right",
+      "bottom_left": "Swipe the bottom to the left",
+      "bottom_right": "Swipe the bottom to the right",
+      "left_up": "Swipe the left side up",
+      "left_down": "Swipe the left side down",
+      "right_up": "Swipe the right side up",
+      "right_down": "Swipe the right side down",
+      "centre_left": "Swipe the middle left to turn the cube",
+      "centre_right": "Swipe the middle right to turn the cube",
+      "centre_up": "Swipe the middle up to turn the cube",
+      "centre_down": "Swipe the middle down to turn the cube",
+      "front_cw": "Twist clockwise with two fingers in the middle",
+      "front_ccw": "Twist counterclockwise with two fingers in the middle"
+    },
+    "twice": "(twice)",
+    "skip": "Skip",
+    "good": "Nice!",
+    "or": "or",
+    "lesson": {
+      "top": "Swipe the top sideways",
+      "bottom": "Swipe the bottom sideways",
+      "left": "Swipe the left side up or down",
+      "right": "Swipe the right side up or down",
+      "centre": "Swipe the middle",
+      "tip": "Flick up from the bottom middle"
+    },
+    "lessonLead": {
+      "top": "Anywhere along the top of the screen turns the top layer. You do not have to touch the cube.",
+      "bottom": "Anywhere along the bottom, sideways, turns the bottom layer. The layer you hold lights up.",
+      "left": "The left of the screen is the left layer.",
+      "right": "The right of the screen is the right layer.",
+      "centre": "The whole cube turns. That is how you bring the back round to the front.",
+      "tip": "The hidden bottom comes to the front. A flick down from the top middle brings the top."
+    },
+    "tutDone": "You can turn the cube now!",
+    "tutDoneLead": "Never solved one? The guide in practice shows the shape to make and where to turn, one step at a time.",
+    "guidedPractice": "Practise with the guide",
+    "tutAgain": "Try again",
+    "left": "{time} left",
+    "spanDays": "{d}d {h}h",
+    "spanHours": "{h}h {m}m",
+    "spanMinutes": "{m}m",
+    "lobbyTitle": "The fastest hands of three days",
+    "lobbyLead": "You get one of {n} numbered cubes. Look for 15 seconds; the clock starts with your first turn.",
+    "myRank": "Rank",
+    "rankN": "#{n}",
+    "myTime": "My time",
+    "mySolves": "Solves",
+    "signInLead": "Sign in to keep challenge times and ranks. Practice and the tutorial are open to everyone.",
+    "soon": "Opening soon",
+    "start": "Start the challenge",
+    "practiceLead": "Shows the shape to make and where to turn, step by step. You can finish even your first cube.",
+    "freePlay": "Solve alone",
+    "rewards": "Rewards of this period",
+    "rewardsLead": "When the ranking closes, they are yours for the next three days. Then they move on.",
+    "prizeRank": {
+      "first": "1st",
+      "five": "Top 5",
+      "ten": "Top 10"
+    },
+    "prize": {
+      "king": "Turning stone icon",
+      "clear": "First cube"
+    },
+    "prizeClear": "An icon for your first solved challenge cube, yours for good.",
+    "designMine": "You can use a special design · {time} left",
+    "ranking": "This period",
+    "playersN": "{n, plural, one {# player} other {# players}}",
+    "noRanking": "No times yet. Be the first!",
+    "me": "Me",
+    "rankingNote": "Only your fastest time counts. The number after # is the cube it was set on. The server replays every turn to check it.",
+    "lastPeriod": "Last period",
+    "lastLead": "Using their rewards now · {time} left",
+    "myRuns": "My recent tries",
+    "allBest": "All-time best {time}",
+    "solvedN": "{n}/{all} solved",
+    "checkingRun": "checking",
+    "columns": "Cube articles",
+    "column": {
+      "guide": "How to solve a cube: 8 steps from start to finish",
+      "formulas": "Cube formulas: reading the notation, and the ones you need",
+      "kinds": "Kinds of cubes: from 2×2 to the odd ones"
+    },
+    "musicCredit": "Music “{name}” · made with Google Gemini (AI)",
+    "helpTitle": "How to turn the cube",
+    "helpTutorial": "Try it yourself (20 seconds)",
+    "helpTouch": "With your fingers",
+    "zone": {
+      "top": "Top: top layer",
+      "bottom": "Bottom: bottom layer",
+      "left": "Left: left layer",
+      "right": "Right: right layer",
+      "centre": "Middle: whole cube"
+    },
+    "helpTouchLead": "The screen is a 3×3 grid, and each part is the layer it covers. However the cube is held, the layer you see at the top, bottom, left or right is the one that turns. For the front and back, swipe the middle to bring them to the side first. A flick up from the bottom middle brings the bottom to the front.",
+    "helpTwist": "Once you are used to it: turn left and right (or top and bottom) at the same time with two thumbs. Two fingers twisted in the middle turn the front directly. Drag a layer back to where it was to cancel.",
+    "helpKeys": "Keyboard and mouse",
+    "face": {
+      "U": "Up (top)",
+      "D": "Down (bottom)",
+      "L": "Left",
+      "R": "Right",
+      "F": "Front",
+      "B": "Back"
+    },
+    "keyShift": "together: the other way",
+    "keyArrows": "turn the whole cube",
+    "helpMouse": "The mouse swipes just like a finger. The keys work with any keyboard layout.",
+    "helpRules": "Challenge rules",
+    "rules": [
+      "You are given one of a fixed set of cubes. You may look for 15 seconds; the clock starts with your first turn, or when the 15 seconds are over.",
+      "Turning the whole cube does not start the clock and does not count as a turn.",
+      "The ranking starts over every three days (Korean time). Only your fastest time counts, and past rankings are kept.",
+      "1st place gets an icon, the top 10 the Starlight cube and the top 5 the Celadon cube as well, for the next three days.",
+      "The server replays all of your turns from the start. Times that do not look hand-made are left out of the ranking."
+    ],
+    "design": "Cube design",
+    "designName": {
+      "basic": "Classic cube",
+      "starlight": "Starlight cube",
+      "celadon": "Celadon cube"
+    },
+    "designAll": "Everyone",
+    "designLeft": "{time} left",
+    "designWho": {
+      "starlight": "Last period’s top 10",
+      "celadon": "Last period’s top 5"
+    },
+    "marks": "A mark on every colour",
+    "marksLead": "For when colours are hard to tell apart. {marks}",
+    "zones": "Show the touch zones",
+    "zonesLead": "Faint 3×3 lines in practice.",
+    "sound": "Sound effects",
+    "music": "Music",
+    "musicLead": "“{name}” · AI music",
+    "buzz": "Vibration",
+    "sensitivity": "Finger sensitivity",
+    "sensitivityLead": "The higher it is, the shorter a swipe can be."
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import StoneAvatar from './StoneAvatar';
 import RankBlock from './merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
+import { fmtCube } from '@/lib/cube/time';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
 import { fetchHallOfFame, type GameId } from '@/lib/stats';
@@ -40,6 +41,7 @@ const CHALLENGES: { game: GameId; boards: string[]; kind: PodiumKind }[] = [
   { game: 'mystery_sign', boards: ['mystery_sign'], kind: 'score' },
   { game: 'three_doors', boards: ['three_doors'], kind: 'rooms' },
   { game: 'fog_slither', boards: ['fog_slither'], kind: 'maps' },
+  { game: 'puzzle_cube', boards: ['puzzle_cube'], kind: 'time' }, // this 3-day period's best times
   { game: 'puzzle_snug', boards: ['puzzle_snug'], kind: 'score' }, // points held (map 1 · 블랙홀 3)
   { game: 'parking', boards: ['parking'], kind: 'score' }, // points held (easy 1 · normal 2 · hard 3 · special 6)
   { game: 'merge2048', boards: ['merge2048'], kind: 'score' },
@@ -54,7 +56,7 @@ async function challengePodiums(): Promise<[string, GamePodium][]> {
   const tops = new Map(await Promise.all(boards.map(async (b) => {
     const { data } = await supabase.rpc('challenge_top', { p_board: b, p_limit: 3 });
     // Ties share a rank (two players on 15 maps are both 1st): the podium places them in list order instead.
-    return [b, ((data as { rank: number; nickname: string; score: number; sub: number | null }[] | null) ?? []).map((r, i) => ({ rank: i + 1, nickname: r.nickname, n: b === 'hidden_word' || b === 'hidden_word_plus' ? r.score / 10 : r.score, block: b === 'merge2048' ? blockOfSub(r.sub) : null }))] as const;
+    return [b, ((data as { rank: number; nickname: string; score: number; sub: number | null }[] | null) ?? []).map((r, i) => ({ rank: i + 1, nickname: r.nickname, n: b === 'hidden_word' || b === 'hidden_word_plus' ? r.score / 10 : r.score, block: b === 'merge2048' ? blockOfSub(r.sub) : null, ...(b === 'puzzle_cube' ? { label: fmtCube(r.score) } : {}) }))] as const;
   })));
   const out: [string, GamePodium][] = [];
   for (const c of CHALLENGES) {

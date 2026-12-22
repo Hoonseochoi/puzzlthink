@@ -6,6 +6,7 @@ import type { ReplayGame } from '@/lib/logicReplay';
 import LogicReplayButton from '@/components/logic/LogicReplay';
 import GameRankCard from '@/components/GameRankCard';
 import AdBand from '@/components/AdBand';
+import { showsAds } from '@/lib/adFree';
 import BlockStackModeIntro from '@/components/logic/BlockStackModeIntro';
 import PropRankCard from '@/components/propositionGo/PropRankCard';
 import { GameUpdatesSection } from '@/components/GameUpdates';
@@ -72,7 +73,7 @@ export default async function GameIntroHero({ locale, id, tone = 'dark', Title =
 
       {/* An ad under the ranking (above the key facts), in its own zone between two rules so the guide button by the
           title, the ranking's 전체 보기 and the update notes all stay ~150px away. */}
-      <AdBand placement="intro" tone={tone} className={`mt-5 border-y pt-10 pb-14 ${dark ? 'border-white/10' : 'border-black/10'}`} />
+      {showsAds(id) && <AdBand placement="intro" tone={tone} className={`mt-5 border-y pt-10 pb-14 ${dark ? 'border-white/10' : 'border-black/10'}`} />}
 
       {/* Key facts: one card, a row each when the column is narrow and three columns from 560px (container width). */}
       <dl className={`mt-3 grid grid-cols-1 divide-y overflow-hidden rounded-2xl border backdrop-blur @min-[560px]:grid-cols-3 @min-[560px]:divide-x @min-[560px]:divide-y-0 ${card} ${line}`}>

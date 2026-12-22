@@ -12,14 +12,15 @@ import RankMove from './RankMove';
 import { byGameOrder } from './recordOrder';
 import RankBlock from './merge2048/RankBlock';
 import { blockOfSub } from '@/lib/merge2048';
+import { fmtCube } from '@/lib/cube/time';
 
-type Board = 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
+type Board = 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'hidden_word' | 'hidden_word_plus' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'slither' | 'gyulhap10' | 'gyulhap5' | 'hexagon' | 'eqsignal' | 'eqtower' | 'mystery_sign' | 'fog_slither' | 'nemo_easy' | 'nemo_normal' | 'nemo_hard';
 type Row = { rank: number; nickname: string; avatar_url: string | null; score: number; sub: number | null; prev_rank?: number | null };
 type Card = { key: string; game: GameId; boards: Board[]; title: string };
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 const NEMO: Board[] = ['nemo_hard', 'nemo_normal', 'nemo_easy'];
-const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', 'fog_slither', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
+const BOARDS: Board[] = ['magicswap', 'blockstack', 'blockglass', 'slither', 'binairo', 'onestroke', 'colorlink', 'starbattle', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'masyu', 'nonogram', 'gyulhap10', 'gyulhap5', 'hexagon', 'eqsignal', 'eqtower', 'mystery_sign', 'three_doors', 'fog_slither', 'puzzle_cube', 'puzzle_snug', 'parking', 'merge2048', 'hidden_word', 'hidden_word_plus', ...NEMO];
 const clock = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor((ms % 60000) / 1000)).padStart(2, '0')}`;
 
 /** Solo challenges in 기록실: a top-3 board per challenge, then my own best runs. Games follow the site order; boards nobody is on yet go last. */
@@ -66,13 +67,14 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'mystery_sign', game: 'mystery_sign', boards: ['mystery_sign'], title: t('chMysterySign') },
     { key: 'three_doors', game: 'three_doors', boards: ['three_doors'], title: t('chThreeDoors') },
     { key: 'fog_slither', game: 'fog_slither', boards: ['fog_slither'], title: t('chFogSlither') },
+    { key: 'puzzle_cube', game: 'puzzle_cube', boards: ['puzzle_cube'], title: t('chPuzzleCube') },
     { key: 'puzzle_snug', game: 'puzzle_snug', boards: ['puzzle_snug'], title: t('chPuzzleSnug') },
     { key: 'parking', game: 'parking', boards: ['parking'], title: t('chParking') },
     { key: 'merge2048', game: 'merge2048', boards: ['merge2048'], title: t('chMerge2048') },
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'parking' || b === 'puzzle_snug' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? `${fmtCube(r.score)}${r.sub ? ` · #${r.sub}` : ''}` : b === 'parking' || b === 'puzzle_snug' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : b === 'three_doors' ? t('chRooms', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);
@@ -108,6 +110,12 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
         const wins = solo.filter((r) => r.game === 'fog_slither' && r.result === 'win' && r.detail.mode === 'map');
         const scores = wins.map((r) => num(r.detail.scoreMs)).filter((v) => Number.isFinite(v));
         return { clears: wins.length, fastest: scores.length ? Math.min(...scores) : null };
+      })(),
+      // 퍼즐띵크 큐브: numbered cubes solved, and the fastest
+      cube: (() => {
+        const wins = solo.filter((r) => r.game === 'puzzle_cube' && r.result === 'win' && !r.detail.flag && !r.detail.voided);
+        const times = wins.map((r) => num(r.detail.durationMs)).filter((v) => Number.isFinite(v));
+        return { clears: wins.length, fastest: times.length ? Math.min(...times) : null };
       })(),
       // 퍼즐 스너그: map clears, how many took a map, and the fastest of them
       snug: (() => {
@@ -157,6 +165,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { game: 'mystery_sign' as GameId, title: t('chMysterySign'), line: mine.mysterySign !== null ? t('chSolved', { n: mine.mysterySign }) : null },
     { game: 'three_doors' as GameId, title: t('chThreeDoors'), line: mine.threeDoors !== null ? t('chRooms', { n: mine.threeDoors }) : null },
     { game: 'fog_slither' as GameId, title: t('chFogSlither'), line: mine.fog.clears ? t('mySlither', { n: mine.fog.clears, time: mine.fog.fastest !== null ? clock(mine.fog.fastest) : '—' }) : null },
+    { game: 'puzzle_cube' as GameId, title: t('chPuzzleCube'), line: mine.cube.fastest !== null ? t('myCube', { n: mine.cube.clears, time: fmtCube(mine.cube.fastest) }) : null },
     { game: 'puzzle_snug' as GameId, title: t('chPuzzleSnug'), line: mine.snug.clears ? t('mySnug', { n: mine.snug.clears, took: mine.snug.took, time: mine.snug.fastest !== null ? clock(mine.snug.fastest) : '—' }) : null },
     { game: 'parking' as GameId, title: t('chParking'), line: mine.parking.days ? t('myParking', { n: mine.parking.days, took: mine.parking.took }) : null },
     { game: 'merge2048' as GameId, title: t('chMerge2048'), line: mine.merge2048 !== null ? t('chScore', { n: mine.merge2048 }) : null },
