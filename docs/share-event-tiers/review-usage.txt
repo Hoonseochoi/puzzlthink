@@ -1,0 +1,40 @@
+$ review.sh list
+    id    | channel | status  |   why   | claimed_kst |    nickname     |                   link                   
+----------+---------+---------+---------+-------------+-----------------+------------------------------------------
+ 00000000 | x       | pending | fetch   | 12-22 17:55 | (nickname) | https://x.com/i/status/111
+ 00000000 | threads | pending | no_text | 12-22 17:55 | (nickname)     | https://www.threads.com/@test/post/AbC12
+
+$ review.sh approve 00000000-0000-0000-0000-00000005e101 00000000-0000-0000-0000-00000005e102
+00000000-0000-0000-0000-00000005e101: granted
+00000000-0000-0000-0000-00000005e102: granted
+$ review.sh best 00000000-0000-0000-0000-00000005e103   # retry claim, not verified
+00000000-0000-0000-0000-00000005e103: no granted claim
+$ review.sh granted
+    id    | channel | s | granted_kst |    nickname     |                   link                   
+----------+---------+---+-------------+-----------------+------------------------------------------
+ 00000000 | x       |   | 12-22 17:55 | (nickname) | https://x.com/i/status/111
+ 00000000 | threads |   | 12-22 17:55 | (nickname)     | https://www.threads.com/@test/post/AbC12
+
+$ review.sh best 00000000-0000-0000-0000-00000005e102
+00000000-0000-0000-0000-00000005e102: granted S
+00000000-0000-0000-0000-00000005e102: already S
+$ review.sh best 0000
+0000: ambiguous, give more of the id
+$ review.sh granted
+    id    | channel | s | granted_kst |    nickname     |                   link                   
+----------+---------+---+-------------+-----------------+------------------------------------------
+ 00000000 | x       |   | 12-22 17:55 | (nickname) | https://x.com/i/status/111
+ 00000000 | threads | S | 12-22 17:55 | (nickname)     | https://www.threads.com/@test/post/AbC12
+
+$ review.sh stats
+ channel | status  | count 
+---------+---------+-------
+ threads | granted |     1
+ x       | granted |     1
+ x       | retry   |     1
+
+    what    | count 
+------------+-------
+ ev-share   |     1
+ ev-share-a |     2
+

@@ -2,7 +2,8 @@
 
 /**
  * 공유 이벤트 (supabase/migrations/20280101000500_share_event.sql): share PUZZLTHINK on Threads or X tagging @puzzlthink,
- * paste the post's link, get the event-only icon ev-share. The page side is src/components/ShareEvent.tsx.
+ * paste the post's link, get the A-tier icon ev-share-a 「소문 바둑알」; posts the operator picks as 우수 게시글 also get the
+ * S-tier ev-share 「입소문 바둑알」 (20280101000600_share_event_tiers.sql). The page side is src/components/ShareEvent.tsx.
  *
  *  - SHARE_EVENT_END is the page's copy of the end (the database's is share_event_end()): after it the popup and the
  *    home strip stop showing and claims are refused; icons already granted stay.
@@ -39,7 +40,8 @@ export function postLinkKind(raw: string): SocialChannel | null {
 }
 
 export type ShareEventStatus = 'none' | 'checking' | 'pending' | 'granted' | 'retry';
-export type ShareEventState = { status: ShareEventStatus; reason: string | null; channel: SocialChannel | null; seen: boolean; ended: boolean };
+/** status 'granted' = the A icon is held; hasS = picked as 우수 게시글 (the S icon). */
+export type ShareEventState = { status: ShareEventStatus; reason: string | null; channel: SocialChannel | null; seen: boolean; ended: boolean; hasA: boolean; hasS: boolean };
 export type ClaimError = 'ended' | 'invalid' | 'taken' | 'busy' | 'rate' | 'failed';
 
 const STATUSES: ShareEventStatus[] = ['none', 'checking', 'pending', 'granted', 'retry'];
@@ -53,6 +55,8 @@ function toState(data: unknown): ShareEventState | null {
     channel: d.channel === 'x' || d.channel === 'threads' ? d.channel : null,
     seen: d.seen === true,
     ended: d.ended === true,
+    hasA: d.has_a === true || status === 'granted',
+    hasS: d.has_s === true,
   };
 }
 
