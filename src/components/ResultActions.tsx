@@ -13,6 +13,7 @@ import ResultAd from './ResultAd';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
 import { KakaoPlayButton } from './ui/KakaoShareButton';
+import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { useFocusResult } from './focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
@@ -117,6 +118,7 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
           </button>
         </div>
         <KakaoPlayButton url={`/${locale}${gamePath}`} className="w-full rounded-[12px] py-3" />
+        <SocialShareButtons url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />
       </div>
       </div>
       {replay}

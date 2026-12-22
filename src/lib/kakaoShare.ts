@@ -103,24 +103,27 @@ export interface KakaoShareInput {
   kind?: 'invite' | 'play';
 }
 
-/** The KakaoTalk card's link carries utm tags, so KakaoTalk visits show as their own source (the in-app browser sends no referrer). */
-function tagged(url: string, kind: 'invite' | 'play'): string {
+/** A shared link carries utm tags, so visits from KakaoTalk / X / Threads show as their own source (in-app browsers send no referrer). */
+export function tagged(url: string, kind: 'invite' | 'play', source = 'kakao'): string {
   const u = new URL(url, window.location.origin);
   if (u.origin !== window.location.origin) return u.href;
-  u.searchParams.set('utm_source', 'kakao'); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', kind);
+  u.searchParams.set('utm_source', source); u.searchParams.set('utm_medium', 'share'); u.searchParams.set('utm_campaign', kind);
   return u.href;
 }
 
 const kindOf = (input: KakaoShareInput): 'invite' | 'play' => input.kind ?? (/참가|join/i.test(input.buttonTitle) ? 'invite' : 'play');
 
 /** Counts a share that went out (count_share: per day, channel, invite/play, game). No user, no IP kept. Never blocks. */
-function countShare(outcome: ShareOutcome, input: KakaoShareInput) {
-  if (outcome === 'none') return;
+export function countShareEvent(channel: 'kakao' | 'native' | 'copied' | 'x' | 'threads', kind: 'invite' | 'play', url: string) {
   try {
-    const seg = new URL(input.url, window.location.origin).pathname.split('/').filter(Boolean);
+    const seg = new URL(url, window.location.origin).pathname.split('/').filter(Boolean);
     const game = (seg[0] === 'ko' || seg[0] === 'en' ? seg[1] : seg[0]) ?? '';
-    getSupabase()?.rpc('count_share', { p_channel: outcome, p_kind: kindOf(input), p_game: game }).then(() => {}, () => {});
+    getSupabase()?.rpc('count_share', { p_channel: channel, p_kind: kind, p_game: game }).then(() => {}, () => {});
   } catch { /* counting is optional */ }
+}
+
+function countShare(outcome: ShareOutcome, input: KakaoShareInput) {
+  if (outcome !== 'none') countShareEvent(outcome, kindOf(input), input.url);
 }
 
 export type ShareOutcome = 'kakao' | 'native' | 'copied' | 'none';

@@ -11,6 +11,7 @@ import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import StoneAvatar from '@/components/StoneAvatar';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
+import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import {
   type TdFinal, type TdMe, type TdRanking, beaten, coinStreak, fmtOneIn, fmtPercent, nextGoal, oneIn, tdMe, tdRanking, topPercent,
 } from '@/lib/threeDoors';
@@ -136,6 +137,7 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           <KakaoShareButton label={c.kakao} get={() => ({ title: c.shareTitle(n, x), description: c.shareText(n, x, pct), imageUrl: `/api/three-doors/${final.run}?l=${en ? 'en' : 'ko'}`, url, buttonTitle: c.shareButton, kind: 'play' })} />
           <button type="button" onClick={() => void copy()} className="flex items-center justify-center gap-1.5 rounded-[10px] bg-white/10 px-3 py-2.5 text-xs font-black ring-1 ring-white/15 active:scale-[.98]">{copied ? <Check size={15} /> : <Link2 size={15} />}{copied ? c.copied : c.copy}</button>
         </div>
+        <SocialShareButtons url={url} text={c.shareTitle(n, x)} className="mt-2" />
 
         {/* records */}
         {user ? (

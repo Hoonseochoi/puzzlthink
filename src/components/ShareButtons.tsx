@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Download, Link2, Share2 } from 'lucide-react';
 import KakaoShareButton, { KakaoPlayButton } from './ui/KakaoShareButton';
+import SocialShareButtons from './ui/SocialShareButtons';
 
 /**
  * Share / save-image / copy-link buttons. `path` is a page on this site (its link preview is `imagePath`).
@@ -55,6 +56,7 @@ export default function ShareButtons({ path, text, imagePath, fileName = 'puzzlt
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={share} className={pill}><Share2 size={14} />{label ?? tc('shareNow')}</button>
         {kakao('')}
+        <SocialShareButtons inline url={path} text={text} />
         <button type="button" onClick={copy} className={pill} aria-live="polite">{copied ? <Check size={14} /> : <Link2 size={14} />}{copied ? t('copied') : t('copyLink')}</button>
       </div>
     );
@@ -63,6 +65,7 @@ export default function ShareButtons({ path, text, imagePath, fileName = 'puzzlt
     <div className="grid gap-2">
       <button type="button" onClick={share} className="flex items-center justify-center gap-2 rounded-[12px] bg-[#d9b25f] py-3 text-sm font-black text-[#1d1608] hover:bg-[#e8c477]"><Share2 size={15} />{label ?? tc('shareNow')}</button>
       {kakao('w-full rounded-[12px] py-3 text-sm')}
+      <SocialShareButtons url={path} text={text} buttonClassName="rounded-[12px]" />
       <div className={`grid gap-2 ${imagePath ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {imagePath && <button type="button" onClick={save} disabled={saving} className={`flex items-center justify-center gap-1.5 rounded-[12px] border py-2.5 text-xs font-bold disabled:opacity-50 ${secondary}`}><Download size={14} />{saving ? t('saving') : t('saveImage')}</button>}
         <button type="button" onClick={copy} className={`flex items-center justify-center gap-1.5 rounded-[12px] border py-2.5 text-xs font-bold ${secondary}`}>{copied ? <Check size={14} /> : <Link2 size={14} />}{copied ? t('copied') : t('copyLink')}</button>
