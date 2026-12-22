@@ -11,7 +11,7 @@ import { GOAL } from '@/lib/cube/goals';
 import { countCubePlay, fmtCube, readPracticeBest, savePracticeBest, type CubeSettings } from '@/lib/cubeApi';
 import CubeStage, { type CubeCtl } from './CubeStage';
 import { CubePicture, seenFrom } from './CubeArt';
-import { Brand, CubeScreen, Dot, Sheet } from './CubeScreen';
+import { Brand, CubeScreen, Dot, Sheet, useFoot, useShort } from './CubeScreen';
 import { SwipeHint, ZoneLines, swipeOf } from './CubeHints';
 import { tune } from './cubeSound';
 import type { CubeT } from './CubeChallenge';
@@ -63,8 +63,8 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
     setKind(k); setPicking(false); setDone(null); setMixing(true); setGuide(null); setCanUndo(false);
     ctl.current?.nudge(null); ctl.current?.glow(null);
     p.on = false; p.run = null; p.log = []; p.quiet = true;
-    // practising the last layer, the cube is held with yellow on top, as the guide wants it
-    ctl.current?.set(solvedCube(), k === 'last' ? GOAL.yfaces.view : 0);
+    // the guide's method is done with yellow on top, so that is how the cube is handed over
+    ctl.current?.set(solvedCube(), k === 'last' || guidedRef.current ? GOAL.yfaces.view : 0);
     await new Promise((r) => setTimeout(r, 350));
     if (id !== p.id) return;
     const ms = k === 'last' ? lastLayerMix() : randomMoves(k === 'few' ? 4 : 25);
@@ -128,6 +128,7 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
     if (a.kind === 'view') c.look(a.face, a.q); else c.play(moveInView(c.view(), a.move), true);
   };
 
+  const short = useShort(), [footRef, footH] = useFoot(guided && !!guide), foot = short ? 0 : footH;
   const night = settings.design === 'starlight';
   const swipe = guide?.act ? swipeOf(guide.act) : null;
   const stageNo = guide ? STAGES.indexOf(guide.step.stage) + 1 : 0;
@@ -135,10 +136,10 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
   return (
     <CubeScreen design={settings.design} label={t('practice')}>
       <CubeStage ref={ctl} design={settings.design} marks={settings.marks} sensitivity={settings.sensitivity} live={!mixing && !done} keys={!blocked && !picking && !done}
-        onTurn={turned} onLook={() => { if (guidedRef.current) show(); }} label={t('stageLabel')} className="absolute inset-0" lift={guided ? 0.085 : 0}
+        onTurn={turned} onLook={() => { if (guidedRef.current) show(); }} label={t('stageLabel')} className={short && guided ? 'absolute inset-y-0 left-0 right-[272px]' : 'absolute inset-0'} top={short ? 60 : guided ? 92 : 124} bottom={short ? 6 : guided ? foot : 124}
         noGL={<p className="absolute inset-x-6 top-1/2 text-center text-[14px] font-bold">{t('noGL')}</p>}>
         {settings.zones && <ZoneLines faint />}
-        {guide && swipe && !byKeys && <SwipeHint swipe={swipe} soft />}
+        {guide && swipe && !byKeys && <SwipeHint swipe={swipe} soft foot={foot} />}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 px-3 pt-[max(10px,env(safe-area-inset-top))]">
           <Dot label={t('leave')} onClick={onClose}><X size={19} /></Dot>
           <button type="button" onClick={toggleGuide} aria-pressed={guided} data-cube-guide
@@ -148,36 +149,36 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
           </button>
           <div className="flex gap-1.5"><Dot label={t('settings')} onClick={onSettings}><Settings2 size={18} /></Dot><Dot label={t('help')} onClick={onHelp}><CircleHelp size={19} /></Dot></div>
         </div>
-        <p className={`pointer-events-none absolute inset-x-0 text-center font-mono font-black tabular-nums tracking-[-0.04em] ${guided ? 'top-[max(62px,calc(env(safe-area-inset-top)+58px))] text-[18px] opacity-50' : 'top-[max(72px,9dvh)] text-[34px]'}`}><span ref={clock}>0.0</span></p>
+        <p className={`pointer-events-none absolute text-center font-mono font-black tabular-nums tracking-[-0.04em] ${short ? 'left-4 top-1/2 text-[20px] opacity-60' : guided ? 'inset-x-0 top-[max(62px,calc(env(safe-area-inset-top)+58px))] text-[18px] opacity-50' : 'inset-x-0 top-[max(72px,9dvh)] text-[34px]'}`}><span ref={clock}>0.0</span></p>
         {mixing && <p className="pointer-events-none absolute inset-x-0 top-[17dvh] flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('mixing')}</p>}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto max-w-[560px] px-3 pb-[max(10px,env(safe-area-inset-bottom))]">
-          {guided && guide && (
-            <div className={`pc-rise mb-2 rounded-[22px] p-3 shadow-[0_10px_34px_rgba(20,30,60,.18)] ${night ? 'bg-[#1a1640]/92' : 'bg-white/92'}`} data-cube-guide-panel data-stage={guide.step.stage} aria-live="polite">
-              <div className="flex items-center gap-1" aria-hidden>{STAGES.map((s, i) => <i key={s} className={`h-1.5 flex-1 rounded-full ${i + 1 < stageNo ? 'bg-[#12a150]' : i + 1 === stageNo ? 'bg-[#e8337a]' : 'bg-current/15'}`} />)}</div>
-              <div className="mt-2.5 flex gap-3">
-                <div className="w-[82px] shrink-0 text-center">
-                  <CubePicture seen={seenFrom(GOAL[guide.step.stage].stickers, GOAL[guide.step.stage].view)} gid="pcgoal" className="block h-auto w-full" />
-                  <p className="mt-0.5 text-[11px] font-black opacity-55">{t('goal')}</p>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-black tracking-[-0.02em]">{stageNo}/{STAGES.length} · {t(`stage.${guide.step.stage}`)}</p>
-                  <p className="mt-0.5 break-keep text-[12.5px] font-medium leading-[18px] opacity-75">{guide.stray ? t('stray') : t(`case.${guide.step.case.replace('.', '_')}`)}</p>
-                  <div className="mt-2 flex items-center gap-2">
-                    <p className="min-w-0 flex-1 break-keep text-[13.5px] font-black leading-[18px] text-[#d11f63]" data-cube-next>{next(t, guide.act, byKeys)}</p>
-                    <button type="button" onClick={step} className="pc-btn pointer-events-auto flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-black"><Eye size={14} />{t('showMe')}</button>
-                  </div>
+      </CubeStage>
+      <div ref={footRef} className={`pointer-events-none absolute bottom-0 ${short ? 'right-0 w-[272px]' : 'inset-x-0 mx-auto max-w-[560px]'} px-3 pb-[max(10px,env(safe-area-inset-bottom))]`}>
+        {guided && guide && (
+          <div className={`pc-rise mb-2 rounded-[22px] p-3 shadow-[0_10px_34px_rgba(20,30,60,.18)] ${night ? 'bg-[#1a1640]/92' : 'bg-white/92'}`} data-cube-guide-panel data-stage={guide.step.stage} aria-live="polite">
+            <div className="flex items-center gap-1" aria-hidden>{STAGES.map((s, i) => <i key={s} className={`h-1.5 flex-1 rounded-full ${i + 1 < stageNo ? 'bg-[#12a150]' : i + 1 === stageNo ? 'bg-[#e8337a]' : 'bg-current/15'}`} />)}</div>
+            <div className="mt-2.5 flex gap-3">
+              <div className={`${short ? 'w-[62px]' : 'w-[82px]'} shrink-0 text-center`}>
+                <CubePicture seen={seenFrom(GOAL[guide.step.stage].stickers, GOAL[guide.step.stage].view)} gid="pcgoal" className="block h-auto w-full" />
+                <p className="mt-0.5 text-[11px] font-black opacity-55">{t(GOAL[guide.step.stage].view === 0 ? 'goalWhite' : 'goal')}</p>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] font-black tracking-[-0.02em]">{stageNo}/{STAGES.length} · {t(`stage.${guide.step.stage}`)}</p>
+                <p className="mt-0.5 break-keep text-[12.5px] font-medium leading-[18px] opacity-75">{guide.stray ? t('stray') : t(`case.${guide.step.case.replace('.', '_')}`)}</p>
+                <div className={`mt-2 flex gap-2 ${short ? 'flex-col items-start' : 'items-center'}`}>
+                  <p className="min-w-0 flex-1 break-keep text-[13.5px] font-black leading-[18px] text-[#d11f63]" data-cube-next>{next(t, guide.act, byKeys)}</p>
+                  <button type="button" onClick={step} className="pc-btn pointer-events-auto flex h-10 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-black"><Eye size={14} />{t('showMe')}</button>
                 </div>
               </div>
             </div>
-          )}
-          <div className="flex items-center justify-between gap-2">
-            <Dot label={t('undo')} onClick={undo} className={canUndo ? '' : 'opacity-35'}><Undo2 size={18} /></Dot>
-            <Brand />
-            <Dot label={t('mix')} onClick={() => setPicking(true)}><Shuffle size={18} /></Dot>
           </div>
+        )}
+        <div className="flex items-center justify-between gap-2">
+          <Dot label={t('undo')} onClick={undo} className={canUndo ? '' : 'opacity-35'}><Undo2 size={18} /></Dot>
+          <Brand />
+          <Dot label={t('mix')} onClick={() => setPicking(true)}><Shuffle size={18} /></Dot>
         </div>
-      </CubeStage>
+      </div>
 
       {picking && (
         <Sheet label={t('mix')} onClose={() => setPicking(false)} night={night}>

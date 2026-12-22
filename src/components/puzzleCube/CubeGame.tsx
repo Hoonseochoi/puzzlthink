@@ -28,7 +28,7 @@ import { CbIconStone } from './CubeIcons';
 import { CubePicture, seenCube } from './CubeArt';
 import { ColumnLinks, HelpSheet, SettingsSheet } from './CubeSheets';
 import { TRACK, useCubeMusic } from './cubeMusic';
-import { cubeBuzzOn, cubeSoundOn, setCubeBuzz, setCubeSound } from './cubeSound';
+import { cubeBuzzOn, cubeSoundOn, setCubeBuzz, setCubeSound, wakeCubeSound } from './cubeSound';
 
 type Screen = 'lobby' | 'challenge' | 'practice' | 'tutorial';
 const SOLVED = seenCube(solvedCube());
@@ -56,7 +56,8 @@ export default function CubeGame() {
 
   const open = useCallback((s: Screen) => {
     setPanel(null); setScreen(s);
-    if (s !== 'lobby') requestGameFullscreen();
+    // sound is set up on this tap, not on the first turn (it costs a phone up to 0.2 s, once)
+    if (s !== 'lobby') { requestGameFullscreen(); wakeCubeSound(); }
     const u = new URL(window.location.href);
     if (s === 'lobby') u.searchParams.delete('mode'); else u.searchParams.set('mode', s);
     window.history.replaceState(null, '', u);
@@ -119,13 +120,13 @@ export default function CubeGame() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1040px] gap-4 px-4 pt-4 md:grid-cols-[1.05fr_1fr] md:gap-5 md:pt-7">
+      <main className="mx-auto grid max-w-[1040px] gap-4 px-4 pt-4 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:gap-5 md:pt-7">
         <div className="space-y-4">
           {/* the challenge */}
           <section className="overflow-hidden rounded-[26px] bg-[#13294a] text-white shadow-[0_18px_44px_rgba(19,41,74,.28)]" data-cube-lobby>
-            <div className="flex items-center gap-1 px-5 pt-5">
+            <div className="px-5 pt-5"><p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11.5px] font-black"><Hourglass size={12} className="text-[#ffd21a]" />{lobby ? <>{day(lobby.starts)}–{day(lobby.ends)} · {t('left', { time: leftText ?? '' })}</> : '…'}</p></div>
+            <div className="flex items-center gap-1 px-5">
               <div className="min-w-0 flex-1">
-                <p className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11.5px] font-black"><Hourglass size={12} className="text-[#ffd21a]" />{lobby ? <>{day(lobby.starts)}–{day(lobby.ends)} · {t('left', { time: leftText ?? '' })}</> : '…'}</p>
                 <h2 className="mt-2.5 break-keep text-[26px] font-black leading-[1.12] tracking-[-0.045em]">{t('lobbyTitle')}</h2>
                 <p className="mt-2 break-keep text-[13px] font-medium leading-[20px] text-white/70">{t('lobbyLead', { n: lobby?.cubes || 100 })}</p>
               </div>
@@ -169,7 +170,7 @@ export default function CubeGame() {
           </section>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 md:col-start-2 md:row-span-2 md:row-start-1">
           <section className="rounded-[22px] bg-white p-4 shadow-[0_8px_26px_rgba(27,36,54,.08)]">
             <h2 className="flex items-baseline justify-between"><span className="flex items-center gap-1.5 text-[15px] font-black"><Trophy size={16} className="text-[#1668e8]" />{t('ranking')}</span>{lobby && <span className="text-[12px] font-bold text-[#1b2436]/50">{t('playersN', { n: lobby.players })}</span>}</h2>
             {!lobby ? <p className="grid place-items-center py-12 text-[13px] font-bold text-[#1b2436]/55">{failed ? <button type="button" onClick={() => void load()} className="pc-btn rounded-full px-4 py-2.5">{t('retry')}</button> : <Loader2 size={20} className="animate-spin" />}</p>
@@ -186,6 +187,9 @@ export default function CubeGame() {
             </section>
           )}
 
+        </div>
+
+        <div className="space-y-4 md:col-start-1">
           {!!lobby?.runs.length && (
             <section className="rounded-[22px] bg-white p-4 shadow-[0_8px_26px_rgba(27,36,54,.08)]">
               <h2 className="flex items-baseline justify-between text-[15px] font-black">{t('myRuns')}{lobby.best && <span className="text-[12px] font-bold text-[#1b2436]/55">{t('allBest', { time: fmtCube(lobby.best.ms) })} · {t('solvedN', { n: lobby.solved, all: lobby.cubes })}</span>}</h2>

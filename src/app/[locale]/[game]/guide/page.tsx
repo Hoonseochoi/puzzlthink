@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import GuidePage from '@/components/guide/GuidePage';
+import CubeColumns, { CUBE_PRACTICE } from '@/components/puzzleCube/CubeColumns';
 import { GUIDES, gameHref, guideBySlug, guideLocale, guidePath } from '@/content/guides';
 import { pageMetadata } from '@/lib/seo';
 
@@ -29,5 +30,7 @@ export default async function GameGuideRoute({ params }: Params) {
   const guide = guideBySlug(game);
   if (!guide) notFound();
   setRequestLocale(locale);
+  // 큐브 맞추는 법 links the game's other columns, and its play buttons open practice with the guide.
+  if (guide.game === 'puzzleCube') return <GuidePage guide={guide} locale={locale} more={<CubeColumns locale={locale} except="guide" />} playHref={CUBE_PRACTICE} />;
   return <GuidePage guide={guide} locale={locale} />;
 }

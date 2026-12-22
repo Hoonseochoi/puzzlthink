@@ -2,12 +2,17 @@
 
 // 퍼즐띵크 큐브: the whole screen for the cube (challenge, practice, tutorial). Laid over the page in a portal, the page
 // under it held still: on a phone no swipe may scroll, pull to refresh or go back while a layer is being turned.
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { DESIGNS, type DesignId } from '@/lib/cube/designs';
 
 const none = () => () => {};
 export const useMounted = () => useSyncExternalStore(none, () => true, () => false);
+
+const SHORT = '(max-height: 480px) and (orientation: landscape)';
+const watchShort = (f: () => void) => { const m = window.matchMedia(SHORT); m.addEventListener('change', f); return () => m.removeEventListener('change', f); };
+/** A phone on its side: the clock and the panel go beside the cube instead of above and below it. */
+export const useShort = () => useSyncExternalStore(watchShort, () => window.matchMedia(SHORT).matches, () => false);
 
 /** Holds the page still. iOS Safari scrolls a page whose body is only overflow:hidden, so the body is pinned as well. */
 function useHoldPage() {
@@ -67,4 +72,18 @@ export function Dot({ label, onClick, on, children, className = '' }: { label: s
     <button type="button" aria-label={label} title={label} aria-pressed={on} onClick={onClick}
       className={`pc-dot pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full transition active:scale-95 ${className}`}>{children}</button>
   );
+}
+
+/** The height in px of a panel at the bottom, for the cube to stay clear of. It only grows, so the cube never bobs with the text. */
+export function useFoot(on: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [h, setH] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !on) return;
+    const ro = new ResizeObserver(() => { const now = Math.round(el.getBoundingClientRect().height); setH((was) => Math.max(was, now)); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [on]);
+  return [ref, on ? h : 0] as const;
 }

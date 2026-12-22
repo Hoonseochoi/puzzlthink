@@ -89,6 +89,8 @@ test('the centre turns the whole cube; layers then act on what is seen there', (
   assert.deepEqual(r.log, [moveInView(turnView(0, 0, 1), mv(1, 1))]); settled(r.m);
   const look = rig(); // a small slow look comes back to where it was
   run(look, [{ id: 1, from: [187, 350], to: [205, 340], at: 0, ms: 500 }]); assert.equal(look.m.view, 0);
+  const calm = rig(); // a calm drag that was clearly meant turns it, whatever the angle came to
+  run(calm, [{ id: 1, from: [150, 350], to: [225, 352], at: 0, ms: 500 }]); assert.equal(calm.m.view, turnView(0, 0, -1));
   const far = rig(); // dragged most of the way round to the back and let go: upright again, seen from there
   run(far, [{ id: 1, from: [130, 350], to: [350, 350], at: 0, ms: 900 }]); assert.equal(far.m.view, turnView(0, 0, -1));
 });

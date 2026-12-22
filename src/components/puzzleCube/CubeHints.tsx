@@ -32,12 +32,14 @@ export function ZoneLines({ faint = false }: { faint?: boolean }) {
   );
 }
 
-export function SwipeHint({ swipe, soft = false }: { swipe: Swipe; soft?: boolean }) {
+export function SwipeHint({ swipe, soft = false, foot = 0 }: { swipe: Swipe; soft?: boolean; foot?: number }) {
   const Icon = ICON[swipe.dir];
   // on the outer rim of its zone, so the cube itself stays in sight
-  const spot = { top: 'items-center justify-center pt-10', bottom: 'items-center justify-center pb-6', left: 'items-center justify-start pl-3', right: 'items-center justify-end pr-3', centre: 'items-center justify-center', front: 'items-center justify-center' }[swipe.zone];
+  const spot = { top: 'items-center justify-center pt-10', bottom: 'items-center justify-center pb-6', left: 'items-center justify-start pl-3 md:justify-end', right: 'items-center justify-end pr-3 md:justify-start', centre: 'items-center justify-center', front: 'items-center justify-center' }[swipe.zone];
+  // `foot`: a panel of this height covers the bottom; the arrow sits just above it
+  const above = foot && swipe.zone === 'bottom' ? { alignItems: 'flex-end', bottom: foot + 4, paddingBottom: 0 } : undefined;
   return (
-    <div className={`pointer-events-none absolute ${ZONE[swipe.zone]} flex ${spot} ${soft ? '' : 'pc-zone'}`} aria-hidden data-cube-hint={`${swipe.zone}-${swipe.dir}${swipe.twice ? '-2' : ''}`}>
+    <div style={above} className={`pointer-events-none absolute ${ZONE[swipe.zone]} flex ${spot} ${soft ? '' : 'pc-zone'}`} aria-hidden data-cube-hint={`${swipe.zone}-${swipe.dir}${swipe.twice ? '-2' : ''}`}>
       <span className={`pc-swipe pc-swipe-${swipe.dir} relative grid h-14 w-14 place-items-center rounded-full bg-[#e8337a] text-white shadow-[0_8px_24px_rgba(232,51,122,.45)] ring-4 ring-white/70`}>
         <Icon size={28} strokeWidth={3.2} />
         {swipe.twice && <b className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#1b2436] px-1 text-[12px] font-black">×2</b>}

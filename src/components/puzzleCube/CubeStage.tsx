@@ -49,22 +49,21 @@ type Props = {
   children?: ReactNode;
   /** shown when the browser cannot draw the cube (no WebGL2) */
   noGL?: ReactNode;
-  scale?: number;
-  /** moves the cube up by this share of the height, leaving room for a panel below */
-  lift?: number;
+  /** px at the top and the bottom that the cube leaves free (the clock, a panel): it is centred in the rest and fits there */
+  top?: number; bottom?: number;
 };
 
-export default function CubeStage({ ref, design, marks = false, sensitivity = 1, live, keys = true, onTurn, onSolved, onLook, onGrip, label, className = '', children, scale = 1, lift = 0, noGL }: Props) {
+export default function CubeStage({ ref, design, marks = false, sensitivity = 1, live, keys = true, onTurn, onSolved, onLook, onGrip, label, className = '', children, top = 0, bottom = 0, noGL }: Props) {
   const box = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
-  const cb = useRef({ onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale, lift });
+  const cb = useRef({ onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, top, bottom });
   const eng = useRef<Engine | null>(null);
   const [flat, setFlat] = useState(false); // no WebGL2 here: say so instead of an empty screen
-  useEffect(() => { cb.current = { onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, scale, lift }; eng.current?.sync(); });
+  useEffect(() => { cb.current = { onTurn, onSolved, onLook, onGrip, live, keys, sensitivity, top, bottom }; eng.current?.sync(); });
 
   useEffect(() => {
     const e = new Engine(box.current!, canvas.current!, cb);
     eng.current = e;
-    setFlat(!e.drawn); // eslint-disable-line react-hooks/set-state-in-effect -- known only once the canvas is asked
+    setFlat(!e.drawn);  
     return () => { e.stop(); eng.current = null; };
   }, []);
   useEffect(() => { eng.current?.look(design, marks); }, [design, marks]);
@@ -79,7 +78,7 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
 
   return (
     <div ref={box} data-cube-stage role="application" aria-label={label} tabIndex={-1}
-      className={`relative select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${className}`} style={{ touchAction: 'none' }}>
+      className={`select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${className}`} style={{ touchAction: 'none' }}>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 block h-full w-full" />
       {flat && noGL}
       {children}
@@ -87,7 +86,7 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
   );
 }
 
-type Live = { current: Pick<Props, 'onTurn' | 'onSolved' | 'onLook' | 'onGrip' | 'live' | 'keys' | 'sensitivity' | 'scale' | 'lift'> };
+type Live = { current: Pick<Props, 'onTurn' | 'onSolved' | 'onLook' | 'onGrip' | 'live' | 'keys' | 'sensitivity' | 'top' | 'bottom'> };
 
 class Engine {
   m = new Motion(); hands: Hands;
@@ -100,7 +99,7 @@ class Engine {
   private offs: (() => void)[] = [];
   private dpr = 1; private slowRun = 0;
   private runs = 0;
-  private liftNow = 0;
+  private free: [number, number] | null = null; // [top, bottom], eased
   stats: CubeStats = { frames: 0, slow: 0, worst: 0, delays: [], dpr: 1 };
   private box: HTMLElement; private canvas: HTMLCanvasElement; private cb: Live;
 
@@ -170,9 +169,11 @@ class Engine {
     const gl = this.gl, canvas = this.canvas;
     window.setTimeout(() => { if (!canvas.isConnected) gl?.dispose(); }, 200);
   }
-  sync() { if ((this.cb.current.lift ?? 0) !== this.liftNow) this.wake(); this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
+  private want(): [number, number] { return [this.cb.current.top ?? 0, this.cb.current.bottom ?? 0]; }
+  sync() { const w = this.want(); this.free ??= w; if (w[0] !== this.free[0] || w[1] !== this.free[1]) this.wake(); this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
   look(design: DesignId, marks: boolean) { this.lookNow = { design, marks }; if (this.gl) this.gl.look = this.lookNow; this.wake(); }
-  size() { const r = this.box.getBoundingClientRect(); this.hands.resize(r.width, r.height); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
+  private boxH = 1;
+  size() { const r = this.box.getBoundingClientRect(); this.boxH = Math.max(1, r.height); this.hands.resize(r.width, r.height); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
 
   set(c: Cube, v?: View) { this.runs++; this.hands.drop(); this.m.reset(c, v); this.party = 0; this.wake(); }
   play(move: Move, by: 'hand' | 'page') { this.hands.makeWay(Math.floor(move / 3)); this.playing = by; this.m.play(move); this.playing = 'hand'; this.wake(); }
@@ -214,8 +215,8 @@ class Engine {
     if (this.last) this.pace(now - this.last);
     this.last = now;
     let moving = this.m.step(dt);
-    const to = this.cb.current.lift ?? 0;
-    if (Math.abs(to - this.liftNow) > 0.0005) { this.liftNow += (to - this.liftNow) * (1 - Math.exp(-dt * 12)); moving = true; } else this.liftNow = to;
+    const free = this.free!, to = this.want();
+    for (const i of [0, 1] as const) { const d = to[i] - free[i]; if (Math.abs(d) > 0.4) { free[i] += d * (1 - Math.exp(-dt * 12)); moving = true; } else free[i] = to[i]; }
     this.draw(now);
     if (this.waiting) { const d = performance.now() - this.waiting; if (this.stats.delays.push(d) > 2000) this.stats.delays.shift(); this.waiting = 0; }
     const alive = moving || this.nudge !== null || (this.party && now - this.party < 2600) || this.gl?.look.design === 'starlight';
@@ -241,7 +242,7 @@ class Engine {
       const u = (now - this.party) / 1000;
       if (u < 2.6) { pop = 0.22 * Math.sin(Math.min(1, u / 0.7) * Math.PI) ** 2; const v = Math.min(1, u / 2.2); spin = -(1 - (1 - v) ** 3) * Math.PI * 2; }
     }
-    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, scale: this.cb.current.scale, lift: this.liftNow });
+    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, top: this.free![0] / this.boxH, bottom: this.free![1] / this.boxH });
   }
 }
 /** A new practice cube. */

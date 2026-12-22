@@ -189,9 +189,9 @@ export type DrawOpts = {
   glow?: Float32Array | null; blockGlow?: Float32Array | null;
   nudge?: { face: number; a: number } | null;
   /** blocks pushed apart (the solved moment) and extra spin about the upright axis */
-  pop?: number; spin?: number; scale?: number; shadow?: number;
-  /** moves the picture up, as a share of the height (room for a panel below) */
-  lift?: number;
+  pop?: number; spin?: number; shadow?: number;
+  /** shares of the height left free above and below: the cube is centred in the rest and fits there */
+  top?: number; bottom?: number;
 };
 export const TILT = { yaw: -0.52, pitch: 0.42 };
 
@@ -261,8 +261,8 @@ export class CubeGL {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // camera: a long lens; the cube fills the width of a phone and never spills over a short, wide area
-    const aspect = this.w / this.h, fov = 0.42, dist = 1 / Math.tan(fov / 2), need = Math.max(2.52 / aspect, 2.75) / (o.scale ?? 1), z = need * dist;
-    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, -2 * (o.lift ?? 0), (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
+    const aspect = this.w / this.h, fov = 0.42, dist = 1 / Math.tan(fov / 2), room = Math.max(0.3, 1 - (o.top ?? 0) - (o.bottom ?? 0)), need = Math.max(2.52 / aspect, 2.32 / room), z = need * dist;
+    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, (o.top ?? 0) - (o.bottom ?? 0), (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
     const yaw = this.tilt.yaw + (o.spin ?? 0), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(this.tilt.pitch), sp = Math.sin(this.tilt.pitch);
     // pitch · yaw, column by column
     const cam = [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];

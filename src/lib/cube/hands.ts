@@ -170,10 +170,13 @@ export class Hands {
     const m = this.motion, before = m.view;
     const a = f.trail[0], dt = Math.max(f.t - a.t, 4), vx = (f.x - a.x) / dt, vy = (f.y - a.y) / dt;
     const dx = f.x - f.x0, dy = f.y - f.y0;
-    // a flick turns it one quarter that way; a slower drag stops at the upright position nearest to what is on screen
+    // a flick turns it one quarter that way; a slower drag stops at the upright position nearest to what is on screen,
+    // and one that was clearly meant (a sixth of the screen, not pulled back) still turns it one quarter
+    const quarter = () => (Math.abs(dx) >= Math.abs(dy) ? turnView(before, 0, dx < 0 ? 1 : -1) : turnView(before, 1, dy < 0 ? 1 : -1));
+    const back = vx * dx + vy * dy < 0 && Math.hypot(vx, vy) > 0.15;
     const flick = f.t - f.t0 < 260 && Math.hypot(vx, vy) > 0.3 && Math.hypot(dx, dy) > 14;
-    if (flick) m.setView(Math.abs(dx) >= Math.abs(dy) ? turnView(m.view, 0, dx < 0 ? 1 : -1) : turnView(m.view, 1, dy < 0 ? 1 : -1));
-    else m.setView(m.nearestView());
+    const near = m.nearestView();
+    m.setView(flick || (near === before && !back && Math.hypot(dx, dy) > Math.min(this.w, this.h) / 6) ? quarter() : near);
     if (m.view !== before) this.onViewTurn();
   }
 

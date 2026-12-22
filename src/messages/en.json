@@ -12967,6 +12967,7 @@
     "settings": "Settings",
     "help": "Help",
     "goal": "Goal",
+    "goalWhite": "Goal, from white",
     "stage": {
       "petals": "White petals",
       "cross": "White cross",

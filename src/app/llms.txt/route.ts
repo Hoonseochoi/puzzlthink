@@ -3,6 +3,7 @@ import { GAMES } from '@/lib/gameCatalog';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { SITE_URL } from '@/lib/seo';
 import { HELL_LIVE } from '@/lib/hell';
+import { CUBE_ARTICLES, cubeArticlePath } from '@/content/cube';
 import { guideListings } from '@/content/guides';
 import { devlogArticles, devlogPath } from '@/content/devlog';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
@@ -74,6 +75,8 @@ export function GET() {
         return `  - [${g.ko.name} (${g.en.name})](${SITE_URL}/ko${gamePath(show, g)}): ${SITE_URL}/en${gamePath(show, g)}${play ? ` — play: ${SITE_URL}/en${play}` : ''}`;
       }),
     ]),
+    '## Cube articles',
+    ...CUBE_ARTICLES.map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${cubeArticlePath(a.slug)})`),
     '## Game theory',
     `- [게임 이론 (Game theory articles, with survival-show and PUZZLTHINK game examples)](${SITE_URL}/ko${GT_PATH})`,
     ...gtArticles().map((a) => `- [${a.ko.title} (${a.en.title})](${SITE_URL}/ko${gtArticlePath(a.slug)})`),

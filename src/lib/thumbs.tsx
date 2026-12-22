@@ -5,6 +5,7 @@ import { ImageResponse } from 'next/og';
 import { GAMES, type GameId } from './gameCatalog';
 import { JanggiTile, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, ogText, type CardOver, type ThumbRatio } from './og';
 import { GAME_THUMBS, HUB_THUMBS } from './thumbKeys';
+import { cubeArticle } from '@/content/cube';
 import { articleBySlug as gtBySlug } from '@/content/game-theory';
 import { devlogBySlug } from '@/content/devlog';
 import { articleBySlug as wikiBySlug } from '@/content/encyclopedia';
@@ -213,6 +214,10 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
     case 'site': return slug === 'home' ? homeCard(ratio, en) : null;
     case 'game': return game(slug);
     case 'guide': return game(slug, { kicker: en ? 'Strategy guide' : '완전 공략', badge: en ? 'GUIDE' : '공략', sub: en ? 'Rules, openings and winning plans in one page' : '규칙부터 첫 수, 이기는 법까지 한 페이지에', modes: [] });
+    case 'cube': {
+      const a = cubeArticle(slug);
+      return a && game('puzzle-cube', { kicker: en ? 'Cube articles' : '큐브 칼럼', title: head(a[l].title), sub: a[l].lead, modes: [], badge: en ? 'ARTICLE' : '칼럼', hot: null });
+    }
     case 'gt': {
       const a = gtBySlug(slug);
       if (!a) return null;

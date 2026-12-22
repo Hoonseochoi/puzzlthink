@@ -14,7 +14,7 @@ import { announceGameFinished } from '@/lib/gameFinished';
 import { fromFacelets, solvedCube, type Move } from '@/lib/cube/engine';
 import { countCubePlay, cubeFinish, cubeGiveup, cubeGo, cubeStart, fmtCube, type CubeOutcome, type CubeSettings } from '@/lib/cubeApi';
 import CubeStage, { type CubeCtl } from './CubeStage';
-import { Brand, CubeScreen, Dot, Sheet } from './CubeScreen';
+import { Brand, CubeScreen, Dot, Sheet, useShort } from './CubeScreen';
 import { tune } from './cubeSound';
 
 type Phase = 'dealing' | 'look' | 'run' | 'sending' | 'done' | 'closed';
@@ -61,7 +61,9 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
     setNo(d.no); setPhase('look');
     countCubePlay();
   }, []);
-  useEffect(() => { void deal(); }, [deal]); // eslint-disable-line react-hooks/set-state-in-effect -- deals the first cube as the screen opens
+  const dealt = useRef(false); // one cube a screen: a start asked for twice would leave the first one unfinished
+   
+  useEffect(() => { if (!dealt.current) { dealt.current = true; void deal(); } }, [deal]);
 
   // the look's countdown and the clock: written straight into the page
   useEffect(() => {
@@ -117,6 +119,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
   };
   const askLeave = () => { if (phase === 'look' || phase === 'run') setLeaving(true); else leave(); };
 
+  const short = useShort();
   const live = phase === 'look' || phase === 'run';
   const night = settings.design === 'starlight';
   const o = outcome?.ok ? outcome : null;
@@ -125,27 +128,27 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
   return (
     <CubeScreen design={settings.design} label={t('challenge')}>
       <CubeStage ref={ctl} design={settings.design} marks={settings.marks} sensitivity={settings.sensitivity} live={live} keys={!leaving && !sheet && phase !== 'closed'}
-        onTurn={turned} onSolved={solved} label={t('stageLabel')} className="absolute inset-0" noGL={<p className="absolute inset-x-6 top-1/2 text-center text-[14px] font-bold">{t('noGL')}</p>}>
+        onTurn={turned} onSolved={solved} label={t('stageLabel')} className="absolute inset-0" top={short ? 8 : 132} bottom={short ? 8 : 76} noGL={<p className="absolute inset-x-6 top-1/2 text-center text-[14px] font-bold">{t('noGL')}</p>}>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
           <Dot label={t('leave')} onClick={askLeave}><X size={19} /></Dot>
           <p className="mt-2.5 min-w-11 text-right font-mono text-[14px] font-black opacity-60">{no ? `#${no}` : ''}</p>
         </div>
-        <div className="pointer-events-none absolute inset-x-0 top-[max(58px,8dvh)] text-center">
+        <div className={`pointer-events-none absolute text-center ${short ? 'left-[max(12px,env(safe-area-inset-left))] top-[30%] w-[22%]' : 'inset-x-0 top-[max(58px,8dvh)]'}`}>
           {phase === 'look' ? (
             <div className="flex flex-col items-center">
               <span className="relative grid h-[74px] w-[74px] place-items-center">
                 <svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" strokeOpacity=".15" strokeWidth="2.6" /><circle ref={ring} cx="18" cy="18" r="15.9" fill="none" stroke="#e8337a" strokeWidth="2.6" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset="0" /></svg>
                 <span ref={look} className="font-mono text-[30px] font-black leading-none">15</span>
               </span>
-              <p className="mt-2 break-keep px-6 text-[13px] font-bold opacity-75">{t('lookLead')}</p>
+              <p className="mt-2 break-keep text-[13px] font-bold opacity-75 px-2">{t('lookLead')}</p>
             </div>
           ) : (
-            <p className="font-mono text-[clamp(44px,13vw,68px)] font-black leading-none tracking-[-0.05em] tabular-nums"><span ref={clock} data-cube-clock>{'0.00'}</span></p>
+            <p className={`font-mono ${short ? 'text-[34px]' : 'text-[clamp(44px,13vw,68px)]'} font-black leading-none tracking-[-0.05em] tabular-nums`}><span ref={clock} data-cube-clock>{'0.00'}</span></p>
           )}
           {phase === 'dealing' && <p className="mt-3 flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('dealing')}</p>}
           {phase === 'sending' && !resend && !sheet && <p className="mt-3 flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>}
         </div>
-        <Brand className="absolute inset-x-0 bottom-[max(18px,env(safe-area-inset-bottom))]" />
+        <Brand className={`absolute bottom-[max(18px,env(safe-area-inset-bottom))] ${short ? 'left-[max(16px,env(safe-area-inset-left))]' : 'inset-x-0'}`} />
       </CubeStage>
 
       {leaving && (
@@ -234,5 +237,5 @@ function Wait({ secs, onDone, label }: { secs: number; onDone: () => void; label
     const id = window.setInterval(() => setLeft((x) => { if (x <= 1) { window.clearInterval(id); window.setTimeout(() => done.current(), 0); return 0; } return x - 1; }), 1000);
     return () => window.clearInterval(id);
   }, []);
-  return <p className="mt-3 font-mono text-[28px] font-black">{label(left)}</p>;
+  return <p className="mt-3 text-[24px] font-black tabular-nums tracking-[-0.03em]">{label(left)}</p>;
 }

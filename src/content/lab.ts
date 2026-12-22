@@ -6,6 +6,7 @@
 // Scheduled publishing (src/lib/publishAt.ts): devlog and game-theory articles count only once live; /lab renders
 // per request, so a scheduled article appears on its day.
 import { GUIDES, guideLocale, guidePath } from '@/content/guides';
+import { CUBE_ARTICLES, cubeArticlePath } from '@/content/cube';
 import { LEGACY_GUIDES } from '@/content/guides/legacy';
 import { DEVLOG_CATEGORIES, devlogArticles, devlogPath } from '@/content/devlog';
 import { CATEGORIES as GT_CATEGORIES, GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
@@ -132,6 +133,12 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
         : g.origin.kind === 'original' ? { id: 'guides-original', title: 'PUZZLTHINK ORIGINAL', href: '/guides' }
           : { id: 'guides-classic', title: loc === 'ko' ? '전통·클래식' : 'Classics', href: '/guides' },
       games: [g.game], views: `guide/${viewSlug(g.game)}`, keywords: g[loc].meta.keywords,
+    })),
+    ...CUBE_ARTICLES.map((a): LabArticle => ({
+      key: `guides:puzzle-cube-${a.slug}`, category: 'guides', path: cubeArticlePath(a.slug), title: a[loc].title, lead: a[loc].summary, date: a.updated,
+      minutes: readingMinutes(`guides:puzzle-cube-${a.slug}`, loc, a[loc]), color: gameColor('puzzleCube', CATEGORY_ACCENT.guides),
+      series: { id: 'guides-classic', title: loc === 'ko' ? '전통·클래식' : 'Classics', href: '/guides' },
+      games: ['puzzleCube'], views: `guide/puzzle-cube-${a.slug}`, keywords: a[loc].meta.keywords,
     })),
     // The logic-puzzle guides written before src/content/guides (own routes, no revision date in the registry).
     ...LEGACY_GUIDES.filter((l) => !GUIDES.some((g) => g.game === l.game)).map((l): LabArticle => {

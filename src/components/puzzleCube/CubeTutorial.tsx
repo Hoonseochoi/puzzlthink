@@ -7,7 +7,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, X } from 'lucide-reac
 import { moveFace, moveOnScreen, solvedCube, type Move } from '@/lib/cube/engine';
 import { CUBE_TUTORIAL_KEY, type CubeSettings } from '@/lib/cubeApi';
 import CubeStage, { type CubeCtl } from './CubeStage';
-import { Brand, CubeScreen, Dot, Sheet } from './CubeScreen';
+import { Brand, CubeScreen, Dot, Sheet, useShort } from './CubeScreen';
 import { SwipeHint, ZoneLines, type Swipe } from './CubeHints';
 import { tune } from './cubeSound';
 import type { CubeT } from './CubeChallenge';
@@ -37,12 +37,13 @@ export default function CubeTutorial({ t, settings, onClose, onPractice, onChall
   };
   const turned = (m: Move) => { if (l.face !== null && moveFace(moveOnScreen(ctl.current?.view() ?? 0, m)) === l.face) right(); };
   const close = () => { seen(); onClose(); };
+  const short = useShort();
   const night = settings.design === 'starlight';
 
   return (
     <CubeScreen design={settings.design} label={t('tutorial')}>
       <CubeStage ref={ctl} design={settings.design} marks={settings.marks} sensitivity={settings.sensitivity} live={!over} keys={!over} onTurn={turned} onLook={() => { if (l.face === null) right(); }}
-        label={t('stageLabel')} className="absolute inset-0" noGL={<p className="absolute inset-x-6 top-1/2 text-center text-[14px] font-bold">{t('noGL')}</p>}>
+        label={t('stageLabel')} className="absolute inset-0" top={short ? 8 : 96} bottom={short ? 8 : 96} noGL={<p className="absolute inset-x-6 top-1/2 text-center text-[14px] font-bold">{t('noGL')}</p>}>
         {!over && <><ZoneLines />{!good && <SwipeHint swipe={l.swipe} />}</>}
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
           <Dot label={t('leave')} onClick={close}><X size={19} /></Dot>
@@ -50,7 +51,7 @@ export default function CubeTutorial({ t, settings, onClose, onPractice, onChall
           <button type="button" onClick={() => { seen(); setAt(LESSONS.length); }} className="pc-dot pointer-events-auto h-11 rounded-full px-4 text-[13px] font-black">{t('skip')}</button>
         </div>
         {!over && (
-          <div className={`pointer-events-none absolute inset-x-0 px-5 text-center ${l.key === 'top' ? 'bottom-[max(66px,9dvh)]' : 'top-[max(66px,9dvh)]'}`}>
+          <div className={`pointer-events-none absolute text-center ${short ? 'left-3 top-[66px] w-[230px]' : l.key === 'top' ? 'inset-x-0 bottom-[max(66px,9dvh)] px-5' : 'inset-x-0 top-[max(66px,9dvh)] px-5'}`}>
             <div key={at} className={`pc-rise mx-auto max-w-[360px] rounded-[20px] px-4 py-3 shadow-[0_10px_34px_rgba(20,30,60,.16)] ${night ? 'bg-[#1a1640]/92' : 'bg-white/92'}`} aria-live="polite">
               <p className="flex items-center justify-center gap-1.5 text-[17px] font-black tracking-[-0.03em]">{good ? <><Check size={18} strokeWidth={3.4} className="text-[#12a150]" />{t('good')}</> : t(`lesson.${l.key}`)}</p>
               <p className="mt-0.5 break-keep text-[12.5px] leading-[18px] opacity-70">{t(`lessonLead.${l.key}`)}</p>
@@ -58,7 +59,7 @@ export default function CubeTutorial({ t, settings, onClose, onPractice, onChall
             </div>
           </div>
         )}
-        <Brand className="absolute inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))]" />
+        <Brand className={`absolute bottom-[max(14px,env(safe-area-inset-bottom))] ${short ? 'left-4' : 'inset-x-0'}`} />
       </CubeStage>
       {over && (
         <Sheet label={t('tutDone')} night={night}>

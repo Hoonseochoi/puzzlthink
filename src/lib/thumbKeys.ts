@@ -27,6 +27,7 @@ const HUB_SET: ReadonlySet<string> = new Set(HUB_THUMBS);
 export function thumbKeyForPath(path: string): string {
   const [a, b, c] = path.split(/[/?#]/).filter(Boolean);
   if (!a) return 'site~home';
+  if (a === 'puzzle-cube' && (b === 'formulas' || b === 'kinds')) return `cube~${b}`;
   if (GAME_SET.has(a)) return b === 'guide' ? `guide~${a}` : `game~${a}`;
   if (a === 'game-theory' && b) return `gt~${b}`;
   if (a === 'devlog' && b) return `devlog~${b}`;
