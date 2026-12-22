@@ -20,68 +20,67 @@ export interface CatalogGame {
 }
 
 export const GAMES: readonly CatalogGame[] = [
-  // Order set by the owner on 12/02: by all-time plays (game_plays_daily; 서재 by ms_runs, 블록쌓기 with 블록 유리),
-  // most played first, with 금은동 pinned 4th and 초이스 홀덤 5th (both new on 12/02).
-  // 12/12: 육각 슬리더링크 pinned first by the owner. 12/16: 안개 슬리더 (ORIGINAL) right after it.
-  { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12; pinned first by the owner on 12/12
+  // Order set by the owner on 12/22: row 1 안개 슬리더 · 퍼즐 스너그 · 오늘의 주차장, row 2 슬리더링크 · 3개의 문 · 히든 워드 확장판,
+  // then every other game by plays over 12/19–12/21 KST (game_plays_daily; 서재 by ms_runs, 블록쌓기 with 블록 유리).
   { id: 'fogSlither', href: '/fog-slither', color: '#ffb547', hasGuide: true, original: true }, // new on 12/16
   { id: 'puzzleSnug', href: '/puzzle-snug', color: '#b49bff', hasGuide: true, original: true }, // new on 12/22 (퍼즐 스너그, ORIGINAL)
   { id: 'parking', href: '/parking', color: '#ff4fd8', hasGuide: true, original: true }, // new on 12/18 (오늘의 주차장, ORIGINAL)
-  { id: 'threeDoors', href: '/three-doors', color: '#ffcf7a', hasGuide: true, original: true }, // new on 12/18
   { id: 'slitherlink', href: '/slitherlink', color: '#8f7cff', hasGuide: true },
-  { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
+  { id: 'threeDoors', href: '/three-doors', color: '#ffcf7a', hasGuide: true, original: true }, // new on 12/18
   { id: 'hiddenWordPlus', href: '/hidden-word-plus', color: '#b79cff', hasGuide: true },
-  { id: 'goldSilverBronze', href: '/gold-silver-bronze', color: '#f2c14e', hasGuide: true },
-  { id: 'choiceHoldem', href: '/choice-holdem', color: '#4fe3c1', hasGuide: true },
-  { id: 'mysterySign', href: '/mystery-sign', color: '#ff5bd6', hasGuide: true }, // new on 12/05
-  { id: 'threeStoryOmok', href: '/three-story-omok', color: '#f5b83d', hasGuide: true }, // new on 12/11
+  { id: 'starbattle', href: '/star-battle', color: '#ffc23d', hasGuide: true },
+  { id: 'nonogram', href: '/nonogram', color: '#3fcf6a', hasGuide: true },
+  { id: 'colorlink', href: '/color-link', color: '#21c2b5', hasGuide: true },
+  { id: 'hiddenWord', href: '/hidden-word', color: '#a8ef70', hasGuide: true },
   { id: 'wallgo2', href: '/wallgo-2', color: '#e0283a', hasGuide: true, hell: { query: 'mode=two', live: true } },
-  { id: 'russianJanggi', href: '/russian-janggi', color: '#e2283c', hasGuide: true, hell: { live: true } },
-  { id: 'janggi', href: '/janggi', color: '#e8a33c', hasGuide: true, hell: { live: true } },
   { id: 'colorLinkDuel', href: '/color-link-duel', color: '#7c6cff', hasGuide: true, hell: { live: true } },
+  { id: 'onestroke', href: '/one-stroke', color: '#ff8a2b', hasGuide: true },
+  { id: 'janggi', href: '/janggi', color: '#e8a33c', hasGuide: true, hell: { live: true } },
+  { id: 'hitStay', href: '/hit-stay', color: '#6f7dff', hasGuide: true },
+  { id: 'hexslither', href: '/hex-slitherlink', color: '#9ad8ff', hasGuide: true }, // new on 12/12
   { id: 'wallgo', href: '/wallgo', color: '#ff6b4a', hasGuide: true, hell: { query: 'mode=two', live: true } },
   { id: 'heavy13', href: '/heavy13', color: '#c9a061', hasGuide: true },
-  { id: 'colorlink', href: '/color-link', color: '#21c2b5', hasGuide: true },
-  { id: 'hitStay', href: '/hit-stay', color: '#6f7dff', hasGuide: true },
-  { id: 'onestroke', href: '/one-stroke', color: '#ff8a2b', hasGuide: true },
-  { id: 'indianPoker', href: '/indian-poker', color: '#e6b94f', hasGuide: true },
-  { id: 'starbattle', href: '/star-battle', color: '#ffc23d', hasGuide: true },
-  { id: 'nurikabe', href: '/nurikabe', color: '#8fe05a', hasGuide: true }, // new on 12/11
-  { id: 'hitori', href: '/hitori', color: '#d977ff', hasGuide: true }, // new on 12/11
-  { id: 'kenken', href: '/kenken', color: '#f2e14a', hasGuide: true }, // new on 12/11
-  { id: 'lightup', href: '/light-up', color: '#ffd45e', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
-  { id: 'kakuro', href: '/kakuro', color: '#ff9a5c', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
   { id: 'pointOmok', href: '/point-omok', color: '#ff5d8f', hasGuide: true },
+  { id: 'lightup', href: '/light-up', color: '#ffd45e', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
+  { id: 'choiceHoldem', href: '/choice-holdem', color: '#4fe3c1', hasGuide: true },
   { id: 'equationSignal', href: '/equation-signal', color: '#b6e33a', hasGuide: true },
-  { id: 'blackWhite', href: '/black-white', color: '#2b2b31', hasGuide: true },
-  { id: 'nonogram', href: '/nonogram', color: '#3fcf6a', hasGuide: true },
-  { id: 'gradation', href: '/gradation', color: '#3fd67a', hasGuide: true },
-  { id: 'blindGomoku', href: '/blind-gomoku', color: '#d39b2f', hasGuide: true, hell: { live: true } },
-  { id: 'cardJanggi', href: '/card-janggi', color: '#b07cff', hasGuide: true },
-  { id: 'flipOmok', href: '/flip-omok', color: '#3fb8ff', hasGuide: true, original: true },
-  { id: 'twoSidedPoker', href: '/two-sided-poker', color: '#9b87ff', hasGuide: false },
-  { id: 'monorail', href: '/monorail', color: '#f3b64a', hasGuide: true },
-  { id: 'equationTower', href: '/equation-tower', color: '#f08c5a', hasGuide: true },
-  { id: 'propositionGo', href: '/proposition-go', color: '#9b7bff', hasGuide: true, original: true },
-  { id: 'blackWhite2', href: '/black-white-2', color: '#ef3340', hasGuide: true },
-  { id: 'russianRoulette', href: '/russian-roulette', color: '#238ca8', hasGuide: true },
-  { id: 'nemoCount', href: '/nemo-count', color: '#7d86a8', hasGuide: true },
-  { id: 'sudoku', href: '/play', color: '#4b7bff', hasGuide: true },
-  { id: 'binairo', href: '/binairo', color: '#3f8cff', hasGuide: true },
-  { id: 'merge2048', href: '/2048', color: '#ff8fa3', hasGuide: true },
-  { id: 'sniperHoldem', href: '/sniper-holdem', color: '#ff4f5e', hasGuide: true },
-  { id: 'blockstack', href: '/block-stack', color: '#8b6cff', hasGuide: true, original: true },
+  { id: 'russianJanggi', href: '/russian-janggi', color: '#e2283c', hasGuide: true, hell: { live: true } },
+  { id: 'indianPoker', href: '/indian-poker', color: '#e6b94f', hasGuide: true },
   { id: 'gyulhap', href: '/gyulhap', color: '#ffcf3f', hasGuide: true },
-  { id: 'hiddenWordLiar', href: '/hidden-word-liar', color: '#a98bff', hasGuide: true, original: true },
-  { id: 'nineMensMorris', href: '/nine-mens-morris', color: '#3ec9d6', hasGuide: true },
+  { id: 'equationTower', href: '/equation-tower', color: '#f08c5a', hasGuide: true },
+  { id: 'blackWhite', href: '/black-white', color: '#2b2b31', hasGuide: true },
+  { id: 'propositionGo', href: '/proposition-go', color: '#9b7bff', hasGuide: true, original: true },
+  { id: 'blindGomoku', href: '/blind-gomoku', color: '#d39b2f', hasGuide: true, hell: { live: true } },
+  { id: 'sniperHoldem', href: '/sniper-holdem', color: '#ff4f5e', hasGuide: true },
+  { id: 'gradation', href: '/gradation', color: '#3fd67a', hasGuide: true },
+  { id: 'threeStoryOmok', href: '/three-story-omok', color: '#f5b83d', hasGuide: true }, // new on 12/11
   { id: 'missingStudy', href: '/missing-study', color: '#e0a43a', hasGuide: true, original: true },
-  { id: 'laserJanggi', href: '/laser-janggi', color: '#28b9d7', hasGuide: true },
-  { id: 'mineOblivion', href: '/mine-of-oblivion', color: '#ffb020', hasGuide: true },
-  { id: 'masyu', href: '/masyu', color: '#ff4d5e', hasGuide: true },
-  { id: 'magicswap', href: '/magic-square', color: '#e45bd6', hasGuide: true, original: true },
+  { id: 'twoSidedPoker', href: '/two-sided-poker', color: '#9b87ff', hasGuide: false },
+  { id: 'mysterySign', href: '/mystery-sign', color: '#ff5bd6', hasGuide: true }, // new on 12/05
+  { id: 'monorail', href: '/monorail', color: '#f3b64a', hasGuide: true },
+  { id: 'sudoku', href: '/play', color: '#4b7bff', hasGuide: true },
+  { id: 'goldSilverBronze', href: '/gold-silver-bronze', color: '#f2c14e', hasGuide: true },
+  { id: 'nemoCount', href: '/nemo-count', color: '#7d86a8', hasGuide: true },
+  { id: 'blockstack', href: '/block-stack', color: '#8b6cff', hasGuide: true, original: true },
+  { id: 'blackWhite2', href: '/black-white-2', color: '#ef3340', hasGuide: true },
+  { id: 'flipOmok', href: '/flip-omok', color: '#3fb8ff', hasGuide: true, original: true },
+  { id: 'kakuro', href: '/kakuro', color: '#ff9a5c', hasGuide: true }, // new on 12/17; 맵 뺏기 from 12/18
+  { id: 'cardJanggi', href: '/card-janggi', color: '#b07cff', hasGuide: true },
+  { id: 'nurikabe', href: '/nurikabe', color: '#8fe05a', hasGuide: true }, // new on 12/11
+  { id: 'merge2048', href: '/2048', color: '#ff8fa3', hasGuide: true },
+  { id: 'hitori', href: '/hitori', color: '#d977ff', hasGuide: true }, // new on 12/11
+  { id: 'hiddenWordLiar', href: '/hidden-word-liar', color: '#a98bff', hasGuide: true, original: true },
+  { id: 'binairo', href: '/binairo', color: '#3f8cff', hasGuide: true },
   { id: 'timeAuction', href: '/time-auction', color: '#ff3b30', hasGuide: true },
+  { id: 'russianRoulette', href: '/russian-roulette', color: '#238ca8', hasGuide: true },
+  { id: 'nineMensMorris', href: '/nine-mens-morris', color: '#3ec9d6', hasGuide: true },
+  { id: 'kenken', href: '/kenken', color: '#f2e14a', hasGuide: true }, // new on 12/11
+  { id: 'laserJanggi', href: '/laser-janggi', color: '#28b9d7', hasGuide: true },
+  { id: 'masyu', href: '/masyu', color: '#ff4d5e', hasGuide: true },
   { id: 'fourThree', href: '/four-three', color: '#ffb52e', hasGuide: true },
+  { id: 'magicswap', href: '/magic-square', color: '#e45bd6', hasGuide: true, original: true },
   { id: 'hexagon', href: '/hexagon', color: '#e8b04a', hasGuide: true },
+  { id: 'mineOblivion', href: '/mine-of-oblivion', color: '#ffb020', hasGuide: true },
   { id: 'piggyBank', href: '/piggy-bank', color: '#e0a91c', hasGuide: true },
 ];
 
