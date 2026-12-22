@@ -5,7 +5,7 @@
 // (10 icons, 20 borders), the rules and the whole floor list.
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ChevronDown, Clock, Crown, Play, Trophy } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Crown, Play, Trophy } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import { useAuth } from '@/components/AuthProvider';
@@ -24,6 +24,7 @@ import { refreshTowerBorders } from './TowerBorder';
 
 const COPY = {
   ko: {
+    speech: { kicker: '100층 돌파 · 첫 정복자', title: '킬러님의 소감 및 비법 보기', sub: '454번의 도전 끝에 꼭대기에 선 이야기' },
     kicker: 'PUZZLTHINK ORIGINAL', title: '퍼즐의 탑', lead: '100층, 31가지 게임. 한 층에 한 판, 힌트 없이 실력만으로.',
     my: '내 최고 층', rank: '랭킹', climbing: '오르는 사람', climbers: (n: number) => `${n}명`, none: '아직 오르지 않았어요', limit: '제한',
     go: (n: number) => `${n}층 도전`, signin: '로그인하고 오르기', top: '정상 정복!',
@@ -41,6 +42,7 @@ const COPY = {
     all: '100층 전체 보기', floorN: (n: number) => `${n}층`,
   },
   en: {
+    speech: { kicker: 'FLOOR 100 · THE FIRST CLEAR', title: "Read 킬러's words and secrets", sub: 'The story of 454 attempts and the top of the tower' },
     kicker: 'PUZZLTHINK ORIGINAL', title: 'Puzzle Tower', lead: '100 floors, 31 games. One game per floor, no hints, skill only.',
     my: 'My best floor', rank: 'Rank', climbing: 'Climbing', climbers: (n: number) => `${n}`, none: 'Not started yet', limit: 'Limit',
     go: (n: number) => `Climb ${n}F`, signin: 'Sign in to climb', top: 'Summit reached!',
@@ -140,6 +142,19 @@ export default function TowerHub() {
             </div>
           </div>
         </div>
+
+        {/* the first player to clear floor 100: their 소감 and the record of the climb (devlog killer-tower-100) */}
+        <Link href="/devlog/killer-tower-100#key-speech" data-testid="tower-speech-banner"
+          className="group relative mt-6 flex items-center gap-3.5 overflow-hidden rounded-2xl bg-[linear-gradient(100deg,rgba(245,196,81,.22),rgba(143,124,255,.14)_55%,rgba(255,255,255,.04))] px-4 py-3.5 ring-1 ring-[#f5c451]/40 transition hover:ring-[#f5c451]/70 sm:px-5">
+          <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-28 w-28 rounded-full bg-[radial-gradient(closest-side,rgba(245,196,81,.35),transparent)]" />
+          <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(180deg,#fff1c2,#f5b83d)] text-[#2a1903] shadow-[0_6px_18px_-6px_#f5b83d]"><Crown size={20} /></span>
+          <span className="relative min-w-0 flex-1">
+            <span className="block text-[10.5px] font-black tracking-[0.22em] text-[#f5c451]">{c.speech.kicker}</span>
+            <span className="mt-0.5 block break-keep text-[16px] font-black leading-snug text-[#fff6d6]">{c.speech.title}</span>
+            <span className="mt-0.5 block break-keep text-[12.5px] text-white/55">{c.speech.sub}</span>
+          </span>
+          <ChevronRight size={20} className="relative shrink-0 text-[#ffe9a8] transition group-hover:translate-x-0.5" />
+        </Link>
 
         {/* the next floor and the way in */}
         {next && (
