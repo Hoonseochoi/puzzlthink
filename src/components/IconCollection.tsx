@@ -18,6 +18,7 @@ import { useChampName } from './useIconLabel';
 import { piecePeriodOf } from '@/lib/pieceWallet';
 import { MY_ICON_ANCHOR } from './StonePicker';
 import { RARITY_LOOK, rarityOf } from './match/rarity';
+import { STierChip } from './ShareEventIcon';
 import { M2048_TIERS } from './ProfileIcons';
 import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
@@ -260,10 +261,11 @@ export default function IconCollection() {
         </section>
 
         {/* EVENT: limited-time event icons (ev-share: 20280101000500_share_event.sql, src/components/ShareEvent.tsx) */}
-        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#ff8a6a]/35 bg-[radial-gradient(ellipse_at_50%_0%,#4a1a10,#120c0b_72%)] p-5 text-white sm:p-6">
-          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ff6b4a]/20 blur-3xl" />
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#ffe38a]/45 bg-[radial-gradient(ellipse_at_50%_0%,#5a1a2a,#2a0f4a_55%,#0d0620)] p-5 text-white sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ff7a59]/25 blur-3xl" />
+          <span className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-[#7cf3ff]/12 blur-3xl" />
           <h2 className="relative flex items-center gap-2 font-mono text-lg font-black tracking-[0.18em]"><Sparkles size={18} className="text-[#ff8a6a]" />{t('eventTitle')}</h2>
-          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffc2ad]">{t('eventRule')}</p>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffe9b8]">{t('eventRule')}</p>
           <ul className="relative mt-5 grid gap-3 sm:grid-cols-3">
             {(() => {
               const icon = 'ev-share';
@@ -272,14 +274,15 @@ export default function IconCollection() {
               const open = () => setDetail({ key: icon, icon, name, dark: true });
               return (
                 <li role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
-                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/30 ${mine ? 'border-[#ff8a6a]/70 bg-[#ff6b4a]/12' : 'border-white/10 bg-white/[0.04]'}`}>
-                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff8a6a] text-[#2a0c06]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
-                  <Stone name={name} size={96} icon={icon} />
-                  <span className="mt-3 text-sm font-black text-[#ffc2ad]">{name}</span>
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center shadow-[0_0_28px_rgba(255,140,110,.25)] transition hover:border-white/40 ${mine ? 'border-[#ffe38a]/80 bg-[linear-gradient(160deg,rgba(255,122,89,.18),rgba(183,139,255,.14))]' : 'border-[#ffe38a]/35 bg-white/[0.05]'}`}>
+                  <STierChip label={ti('sTier')} className="absolute left-2 top-2" />
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ffe38a] text-[#2a0838]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <Stone name={name} size={112} icon={icon} />
+                  <span className="mt-3 text-sm font-black text-[#ffe9b8]">{name}</span>
                   <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t('evShareDesc')}</span>
                   {holderLine(icon) && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffc2ad]"><Users size={10} />{holderLine(icon)}</span>}
                   {!mine && (shareEventOpen()
-                    ? <button type="button" onClick={(e) => { e.stopPropagation(); openShareEvent(); }} className="mt-2.5 rounded-full bg-[#ff6b4a] px-3 py-1 text-[11px] font-black text-white">{t('evShareJoin')}</button>
+                    ? <button type="button" onClick={(e) => { e.stopPropagation(); openShareEvent(); }} className="mt-2.5 rounded-full bg-[linear-gradient(90deg,#ffe38a,#ffb36b_40%,#ff7aa8)] px-3 py-1 text-[11px] font-black text-[#2a0838]">{t('evShareJoin')}</button>
                     : <span className="mt-2.5 text-[10.5px] font-bold text-white/40">{t('evShareEnded')}</span>)}
                 </li>
               );

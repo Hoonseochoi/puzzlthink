@@ -7175,8 +7175,8 @@
     "psDesc_hole": "Take a black hole map",
     "psDesc_flash": "Clear a challenge map in under a minute",
     "eventTitle": "EVENT",
-    "eventRule": "Limited-time event icons",
-    "evShareDesc": "Share event (until Jan 4, 2027): introduced PUZZLTHINK on Threads or X, tagging @puzzlthink.",
+    "eventRule": "S tier · limited-time event icons",
+    "evShareDesc": "Top-tier S icon. Share event (until Jan 4, 2027): introduced PUZZLTHINK on Threads or X, tagging @puzzlthink.",
     "evShareJoin": "Join to get it",
     "evShareEnded": "The event is over"
   },
@@ -7370,8 +7370,9 @@
     "psLine_hole": "Filled a hidden black hole without a gap.",
     "psLine_flash": "Filled a map in under a minute, like a comet.",
     "ev_share": "Word of Mouth",
-    "popupTitleEvent": "An event-only icon!",
-    "evLine_share": "Thank you for telling people about PUZZLTHINK."
+    "sTier": "S TIER",
+    "popupTitleEvent": "An S-tier event-only icon!",
+    "evLine_share": "The top tier, only during the event. Thank you for telling people about PUZZLTHINK."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -12210,7 +12211,7 @@
     "line_luck_20": "Three Doors room 20 · 1 in 3,325",
     "line_luck_curse": "Three Doors Hell Clover · bad luck is luck too",
     "line_snug": "Owner of the star maps",
-    "line_event": "Event-only icon"
+    "line_event": "S-tier event-only icon"
   },
   "FocusMode": {
     "shrink": "Shrink",
@@ -12808,7 +12809,7 @@
     "back": "Back",
     "iconLine": "Event-only icon “Word of Mouth”",
     "title": "Tell people about PUZZLTHINK!",
-    "lead": "Introduce PUZZLTHINK on Threads or X and tag <tag>@puzzlthink</tag>. Everyone who joins in gets an event-only icon.",
+    "lead": "Introduce PUZZLTHINK on Threads or X and tag <tag>@puzzlthink</tag>. Everyone who joins in gets an S-tier event-only icon.",
     "goThreads": "Post on Threads",
     "goX": "Post on X",
     "prefilled": "The {tag} tag, #퍼즐띵크 and the site link are filled in. Please post it publicly.",
@@ -12839,12 +12840,13 @@
     "err_rate": "Please try again in a little while.",
     "err_ended": "The event is over. Thank you for joining in!",
     "err_failed": "Could not send it. Please try again shortly.",
-    "stripTitle": "Share event · limited icon",
+    "stripTitle": "Share event · S-tier icon",
     "stripSub": "Introduce PUZZLTHINK on Threads or X, tag {tag}",
     "stripGo": "Join",
     "momentTitle": "Share it on social!",
     "momentSub": "Show off this moment on X or Threads.",
-    "momentEvent": "Verify a post tagging {tag} for the event-only icon",
+    "momentEvent": "Verify a post tagging {tag} for the S-tier icon “Word of Mouth”",
+    "sTier": "S TIER",
     "momentThreads": "Threads",
     "momentNever": "Don't show again",
     "momentClear": "Cleared {game}! 🎉",
