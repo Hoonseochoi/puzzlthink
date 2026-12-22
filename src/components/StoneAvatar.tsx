@@ -5,6 +5,7 @@ import { getSupabase } from '@/lib/supabase';
 import { CrownStone, HellStone, Tile2048, parseIcon, OpenStone } from './ProfileIcons';
 import { MissionStone } from './MissionIcons';
 import { TesterStone } from './TesterIcons';
+import { EvShareStone } from './ShareEventIcon';
 import { LiarStone } from './hiddenWordLiar/LiarArt';
 import { TowerStone } from './logic/TowerStone';
 import { DetectiveStone } from './DetectiveIcons';
@@ -274,6 +275,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'curse') return <TdCurseStone id={id} name={name} size={size} />;
   if (ref?.kind === 'dev') return <DevStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'tester') return <TesterStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'event') return <EvShareStone id={id} name={name} size={size} />;
   if (ref?.kind === 'play') return <PlayTimeStone id={id} name={name} size={size} hours={ref.hours} />;
   const ranker = pieceRank != null && pieceRank <= 10;
   const crown = ranker && pieceRank <= 3;

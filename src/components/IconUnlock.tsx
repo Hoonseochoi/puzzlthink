@@ -49,6 +49,7 @@ function weight(ref: IconRef | null): number {
     case 'dev': return 2000;
     case 'mission': return 1000 + (ref.mission === 'rank' ? 3 : ref.mission === 'hell' ? 2 : 1);
     case 'tester': return ref.tier === 'founder' ? 960 : ref.tier === '14d' ? 955 : 950;
+    case 'event': return 940; // 공유 이벤트: right below the tester icons
     case 'piece': case 'hell': case 'open': return 900 - ref.place;
     case 'crown': return ref.game === 'blockglass' ? 880 : ref.game === 'three_doors' ? 860 : 850; // the crystal and lucky crowns above the other #1 crowns
     case 'liar': return 800;
@@ -125,6 +126,11 @@ const DEV: Theme = {
   ring: '#ffd86b', accent: '#ffd86b', ink: '#3a0a14', label: '#ffe08a',
 };
 
+const EVENT: Theme = {
+  kicker: 'EVENT', card: 'from-[#4a1a10] via-[#24120e] to-[#120c0b]', glow: 'rgba(255,107,74,.4)',
+  rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(255,138,106,.55) 10deg 13deg, transparent 15deg 22deg, rgba(255,211,107,.5) 24deg 27deg, transparent 29deg 36deg)',
+  ring: '#ff8a6a', accent: '#ffb199', ink: '#2a0c06', label: '#ffc2ad',
+};
 const TESTER: Theme = {
   kicker: 'PLAY TESTER', card: 'from-[#1d1060] via-[#120a3a] to-[#071a14]', glow: 'rgba(184,255,58,.35)',
   rays: 'conic-gradient(from 0deg, transparent 0 8deg, rgba(184,255,58,.5) 10deg 13deg, transparent 15deg 22deg, rgba(169,139,255,.5) 24deg 27deg, transparent 29deg 36deg)',
@@ -178,7 +184,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
   const lucky = heroRef?.kind === 'luck' || heroRef?.kind === 'curse' || (heroRef?.kind === 'crown' && heroRef.game === 'three_doors');
   const curseArgs = { n: TD_CURSE_STREAK, x: curseOneIn().toLocaleString('en-US'), pct: (100 / curseOneIn()).toFixed(2) };
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : heroRef?.kind === 'curse' ? CURSE : lucky ? LUCK : GOLD;
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'event' ? EVENT : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : heroRef?.kind === 'curse' ? CURSE : lucky ? LUCK : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -190,7 +196,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : heroRef?.kind === 'luck' ? t('popupTitleLuck') : heroRef?.kind === 'curse' ? t('popupTitleCurse') : lucky ? t('popupTitleLuckCrown') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'event' ? t('popupTitleEvent') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : heroRef?.kind === 'luck' ? t('popupTitleLuck') : heroRef?.kind === 'curse' ? t('popupTitleCurse') : lucky ? t('popupTitleLuckCrown') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">
@@ -206,6 +212,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'snug' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`psLine_${heroRef.tier}`)}</p>}
         {lucky && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/80" style={{ animationDelay: '.55s' }}>{heroRef?.kind === 'curse' ? t('tdLine_curse', curseArgs) : t(heroRef?.kind === 'luck' ? `tdLine_${heroRef.rooms}` : 'tdLine_crown')}</p>}
         {heroRef?.kind === 'luck' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ffd25e]/15 px-3 py-1 text-[12px] font-black text-[#ffe9a0]" style={{ animationDelay: '.6s' }}>{t(`tdOdds_${heroRef.rooms}`)}</p>}
