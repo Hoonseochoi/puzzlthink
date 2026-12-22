@@ -201,6 +201,7 @@ def check(day, quiet=False):
     need(a.get("day") == day, "day 가 날짜와 달라요")
     need(a.get("mode") in ("daily", "backfill"), "mode 는 daily 또는 backfill")
     need(a.get("written_at"), "written_at 이 없어요")
+    need(quiet or (a.get("written_at") or "") <= now().strftime("%Y-%m-%d %H:%M"), "written_at 이 지금보다 뒤예요. date 로 확인한 시각을 적어 주세요")
     need(a.get("headline"), "headline 이 없어요")
     need(2 <= len(a.get("summary") or []) <= 5, "summary 는 2~5줄")
     for s in SECTIONS:
