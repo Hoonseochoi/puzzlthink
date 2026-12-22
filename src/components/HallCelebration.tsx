@@ -9,6 +9,7 @@ import { type GameId, HALL_RANK_EVENT, type HallRankDetail } from '@/lib/stats';
 import ShareButtons from './ShareButtons';
 import { CelebrationSupport } from './SupportLink';
 import ResultAd from '@/components/ResultAd';
+import { MomentCard } from './MomentShare';
 
 export const GAME_LABEL: Record<GameId, string> = { puzzle_snug: 'puzzleSnug', parking: 'parking', three_doors: 'threeDoors', fog_slither: 'fogSlither', mystery_sign: 'mysterySign', choice_holdem: 'choiceHoldem', hidden_word_liar: 'hiddenWordLiar', proposition_go: 'propositionGo', sniper_holdem: 'sniperHoldem', hidden_word: 'hiddenWord', hidden_word_plus: 'hiddenWordPlus', equation_signal: 'equationSignal', equation_tower: 'equationTower', gradation: 'gradation', card_janggi: 'cardJanggi', color_link_duel: 'colorLinkDuel', hit_stay: 'hitStay', time_auction: 'timeAuction', mine_oblivion: 'mineOblivion', three_story_omok: 'threeStoryOmok', gold_silver_bronze: 'goldSilverBronze', point_omok: 'pointOmok', merge2048: 'merge2048', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', four_three: 'fourThree', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram', two_sided_poker: 'twoSidedPoker', monorail: 'monorail', flip_omok: 'flipOmok', nine_mens_morris: 'nineMensMorris', wallgo2: 'wallgo2', slitherlink: 'slitherlink', gyulhap: 'gyulhap', indian_poker: 'indianPoker', wallgo: 'wallgo', heavy13: 'heavy13', janggi: 'janggi', russian_janggi: 'russianJanggi', russian_roulette: 'russianRoulette', blind_gomoku: 'blindGomoku', laser_janggi: 'laserJanggi', nemo_count: 'nemoCount', black_white: 'blackWhite', black_white_2: 'blackWhite2', piggy_bank: 'piggyBank', hexagon: 'hexagon', sudoku: 'sudoku' };
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -109,6 +110,8 @@ export default function HallCelebration() {
           <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className="rounded-[12px] bg-[#ffd36e] py-3 text-sm font-black text-[#2a2118] hover:bg-[#ffe09a]">{t('hallCongratsView')}</button>
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('hallCongratsClose')}</button>
         </div>
+        {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare) */}
+        <MomentCard key={`${shown.game}-${shown.rank}`} className="mt-4" moment={{ kind: 'rank', game: `hall:${shown.game}`, url: rankPath(locale, shown.game), text: t('shareHallRank', { game: t(GAME_LABEL[shown.game]), rank: shown.rank }) }} />
       </div>
     </div>
   );

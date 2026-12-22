@@ -12841,6 +12841,17 @@
     "err_failed": "Could not send it. Please try again shortly.",
     "stripTitle": "Share event · limited icon",
     "stripSub": "Introduce PUZZLTHINK on Threads or X, tag {tag}",
-    "stripGo": "Join"
+    "stripGo": "Join",
+    "momentTitle": "Share it on social!",
+    "momentSub": "Show off this moment on X or Threads.",
+    "momentEvent": "Verify a post tagging {tag} for the event-only icon",
+    "momentThreads": "Threads",
+    "momentNever": "Don't show again",
+    "momentClear": "Cleared {game}! 🎉",
+    "momentRecord": "New {game} record: {score}! 🔥",
+    "momentRank": "#{rank} on the {game} ranking! 🏆",
+    "momentRankTail": " Now #{rank} on the ranking! 🏆",
+    "momentFloor": "Cleared floor {floor} of the Puzzle Tower! 🗼",
+    "momentTimed": "Cleared {game} {detail} in {time}! 🎉"
   }
 }

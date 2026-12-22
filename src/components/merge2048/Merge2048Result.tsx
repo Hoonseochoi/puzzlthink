@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Infinity as InfinityIcon, Medal, X } from 'lucide-react';
 import { Fireworks } from '@/components/HallCelebration';
 import ResultActions from '@/components/ResultActions';
@@ -40,6 +40,8 @@ export default function Merge2048Result({ mode, score, max, moves, newBest, plac
   place: M2Place | null | 'loading'; onAgain: () => void; onChallenge: () => void; onClose: () => void;
 }) {
   const t = useTranslations('Merge2048');
+  const ts = useTranslations('ShareEvent');
+  const locale = useLocale();
   const ranked = mode === 'endless';
   const p = place && place !== 'loading' ? place : null;
   const podium = ranked && !!p && p.place <= 3;
@@ -64,7 +66,8 @@ export default function Merge2048Result({ mode, score, max, moves, newBest, plac
           ))}
         </dl>
 
-        <ResultActions won={podium || newBest} onAgain={onAgain} gamePath="/2048" primaryClass={RESULT_PRIMARY} replay={ranked ? (
+        <ResultActions won={podium || newBest} onAgain={onAgain} gamePath="/2048" primaryClass={RESULT_PRIMARY}
+          moment={newBest ? { kind: 'record', game: '/2048', text: ts('momentRecord', { game: '2048', score: score.toLocaleString(locale) }), url: `/${locale}/2048` } : undefined} replay={ranked ? (
           <div className="mt-3 rounded-[14px] border border-[#ffd36e]/30 bg-[#ffd36e]/[0.07] px-4 py-3 text-left">
             <p className="flex items-center gap-1.5 text-xs font-black text-[#ffd36e]"><Medal size={13} />{t('rankTitle')}</p>
             {place === 'loading' ? <p className="mt-2 text-sm text-white/45">{t('rankLoading')}</p>

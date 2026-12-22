@@ -12,7 +12,8 @@ import { ResultSupportCard } from './SupportLink';
 import ResultAd from './ResultAd';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
-import { KakaoPlayButton } from './ui/KakaoShareButton';
+import { KakaoPlayButton, useGameName } from './ui/KakaoShareButton';
+import MomentShare, { type Moment, useMomentShare } from './MomentShare';
 import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { useFocusResult } from './focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
@@ -57,16 +58,24 @@ function RecordPrompt() {
  * card. The ad takes 다시 하기's place and the buttons sit right under it (owner, 12/20).
  * `won` picks the sponsor card's copy (unknown → the winning line).
  * `gamePath` is the game page (e.g. "/heavy13"); 홈으로 (HomeButton) leaves for the home page.
+ * `moment`: the 「SNS에 공유해 주세요!」 card's moment (MomentShare), below the buttons; a win defaults to a clear
+ * ("{게임} 클리어!"), `null` turns it off. When the card shows, the plain X / 스레드 buttons step aside for it.
  */
-export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, replay }: {
+export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, replay, moment }: {
   onAgain?: () => void; waitingLabel?: string; gamePath: string; primaryClass: string; won?: boolean; replay?: React.ReactNode;
+  moment?: Moment | null;
 }) {
   const t = useTranslations('Common');
   const tp = useTranslations('OpenPractice');
+  const ts = useTranslations('ShareEvent');
   const locale = useLocale();
   const [copied, setCopied] = useState(false);
   const practice = usePractice();
   const tower = useTowerPlay();
+  const gameName = useGameName();
+  const shown: Moment | null = practice || tower ? null : moment !== undefined ? moment
+    : won && gameName ? { kind: 'clear', game: gamePath, text: ts('momentClear', { game: gameName }), url: `/${locale}${gamePath}` } : null;
+  const showMoment = useMomentShare(shown);
   useFocusResult(); // a result is showing: the game is over, leaving it costs nothing
 
   const share = async () => {
@@ -118,10 +127,11 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
           </button>
         </div>
         <KakaoPlayButton url={`/${locale}${gamePath}`} className="w-full rounded-[12px] py-3" />
-        <SocialShareButtons url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />
+        {!showMoment && <SocialShareButtons url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />}
       </div>
       </div>
       {replay}
+      <MomentShare moment={shown} show={showMoment} className="mt-5" />
       <RecordPrompt />
       <ResultSupportCard won={won} className="mt-5" />
       {/* Below the buttons (it loads the member's status first), so it never shifts them under the player's finger. */}

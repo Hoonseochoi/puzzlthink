@@ -13,6 +13,7 @@ import { BAND_COLOR, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
 import { TowerIconStone, isTowerIconFloor, towerIconNameKey } from './TowerIcons';
 import { TowerBorderPreview } from './TowerBorderPreview';
 import ResultAd from '@/components/ResultAd';
+import { MomentCard } from '@/components/MomentShare';
 
 const WHY: Record<'ko' | 'en', Record<string, string>> = {
   ko: {
@@ -79,6 +80,7 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
   const l = en ? 'en' : 'ko';
   const tc = useTranslations('Common');
   const ti = useTranslations('Icons');
+  const ts = useTranslations('ShareEvent');
   const [reveal, setReveal] = useState(false);
   useEffect(() => { const id = window.setTimeout(() => setReveal(true), result.ok && (floor % 5 === 0) ? 2600 : 1400); return () => window.clearTimeout(id); }, [result.ok, floor]);
 
@@ -171,6 +173,8 @@ export default function TowerResultView({ result, floor, nickname, stone, onNext
         <ResultAd placement="puzzle" tower className="mt-1" />
         {next && <button type="button" onClick={onNext} disabled={!reveal} data-testid="tower-next-go" className="w-full rounded-full bg-[linear-gradient(180deg,#ffe9a8,#f5b83d)] py-3.5 text-base font-black text-[#2a1903] shadow-[0_8px_30px_-8px_#f5b83d] transition disabled:opacity-0">{en ? `Climb to ${next.floor}F` : `${next.floor}층 도전`}</button>}
         <Link href="/puzzle-tower" className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-white/[0.08] py-3 text-sm font-bold text-white/80"><TowerControl size={16} />{en ? 'Back to the tower' : '탑으로'}</Link>
+        {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare) */}
+        <MomentCard className="mt-5 w-full" moment={{ kind: 'clear', game: 'puzzle-tower', url: `/${en ? 'en' : 'ko'}/puzzle-tower`, text: ts('momentFloor', { floor }) }} />
       </div>
     </div>
   );

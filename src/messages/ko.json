@@ -12888,6 +12888,17 @@
     "err_failed": "보내지 못했어요. 잠시 뒤 다시 시도해 주세요.",
     "stripTitle": "공유 이벤트 · 한정 아이콘",
     "stripSub": "스레드·X에 퍼즐띵크 소개하고 {tag} 태그",
-    "stripGo": "참여"
+    "stripGo": "참여",
+    "momentTitle": "SNS에 공유해 주세요!",
+    "momentSub": "이 순간을 X나 스레드에 자랑해 보세요.",
+    "momentEvent": "{tag} 태그된 글을 인증하면 이벤트 한정 아이콘을 드려요",
+    "momentThreads": "스레드",
+    "momentNever": "다시 보지 않기",
+    "momentClear": "{game} 클리어! 🎉",
+    "momentRecord": "{game} 새 기록 {score}! 🔥",
+    "momentRank": "{game} 랭킹 {rank}위 달성! 🏆",
+    "momentRankTail": " 랭킹 {rank}위! 🏆",
+    "momentFloor": "퍼즐의 탑 {floor}층 클리어! 🗼",
+    "momentTimed": "{game} {detail} {time} 클리어! 🎉"
   }
 }

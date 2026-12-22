@@ -12,6 +12,7 @@ import { useAuth } from '@/components/AuthProvider';
 import StoneAvatar from '@/components/StoneAvatar';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 import SocialShareButtons from '@/components/ui/SocialShareButtons';
+import { MomentCard } from '@/components/MomentShare';
 import {
   type TdFinal, type TdMe, type TdRanking, beaten, coinStreak, fmtOneIn, fmtPercent, nextGoal, oneIn, tdMe, tdRanking, topPercent,
 } from '@/lib/threeDoors';
@@ -138,6 +139,8 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           <button type="button" onClick={() => void copy()} className="flex items-center justify-center gap-1.5 rounded-[10px] bg-white/10 px-3 py-2.5 text-xs font-black ring-1 ring-white/15 active:scale-[.98]">{copied ? <Check size={15} /> : <Link2 size={15} />}{copied ? c.copied : c.copy}</button>
         </div>
         <SocialShareButtons url={url} text={c.shareTitle(n, x)} className="mt-2" />
+        {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare): a new best */}
+        {newBest && <MomentCard className="mt-4" moment={{ kind: 'record', game: 'three-doors', url, text: `${c.shareTitle(n, x)} · ${c.newBest}` }} />}
 
         {/* records */}
         {user ? (
