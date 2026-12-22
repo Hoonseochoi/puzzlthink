@@ -63,7 +63,7 @@ const guide: GameGuide = {
           { type: 'p', text: '노란 면을 위로 둔 채로, 윗층에서 흰색이 있는 꼭짓점을 찾아요. 흰색 말고 나머지 두 색을 보고, 그 두 색 가운데가 만나는 모서리 **바로 위**로 데려와요. 그다음 흰색이 어디를 보는지에 따라 골라요.' },
           { type: 'cards', items: [
             { title: '흰색이 오른쪽을 볼 때', body: `앞 오른쪽 위에 두고 ${alg('cornerRight')}`, figure: <BeforeFigure id="cornerRight" /> },
-            { title: '흰색이 왼쪽을 볼 때', body: `앞 왼쪽 위에 두고 ${alg('cornerLeft')}. 오른손 공식을 거울에 비춘 모양이에요.`, figure: <BeforeFigure id="cornerLeft" /> },
+            { title: '흰색이 왼쪽을 볼 때', body: `앞 왼쪽 위에 두고 ${alg('cornerLeft')}. 오른손 공식의 거울이고, 그림은 왼쪽 앞에서 본 모습이에요.`, figure: <BeforeFigure id="cornerLeft" /> },
           ] },
           { type: 'list', items: [
             `흰색이 **위를 보면** 앞 오른쪽 위에 두고 ${alg('cornerRight')}을 **세 번** 되풀이해요.`,
@@ -80,7 +80,7 @@ const guide: GameGuide = {
           { type: 'p', text: '윗층에서 **노란색이 없는 모서리**를 찾아 옆 색을 같은 색 가운데와 맞춰요. 앞면에 거꾸로 선 T 모양이 보여요. 이제 윗면에 보이는 색이 오른쪽 면 색인지 왼쪽 면 색인지 보고 골라요.' },
           { type: 'cards', items: [
             { title: '오른쪽 자리로', body: `${alg('middleRight')}`, figure: <BeforeFigure id="middleRight" /> },
-            { title: '왼쪽 자리로', body: `${alg('middleLeft')}`, figure: <BeforeFigure id="middleLeft" /> },
+            { title: '왼쪽 자리로', body: `${alg('middleLeft')} 그림은 왼쪽 앞에서 본 모습이에요.`, figure: <BeforeFigure id="middleLeft" /> },
           ] },
           { type: 'callout', tone: 'note', text: '윗층의 모서리에 모두 노란색이 있는데 가운데 층이 아직 안 맞았다면, 잘못 끼인 모서리가 있는 거예요. 그 자리를 앞 오른쪽에 두고 오른쪽 공식을 한 번 쓰면 밖으로 나와요.' },
         ],
@@ -90,8 +90,8 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: `아래 두 층이 끝났어요. 이제부터는 아래를 흐트러뜨리지 않는 공식만 써요. 윗면의 노란 **모서리**만 보고 모양을 고른 다음 ${alg('yellowCross')}를 써요.` },
           { type: 'cards', items: [
-            { title: '가로 한 줄이면 한 번', body: '줄이 가로로 오게 들고 공식을 쓰면 십자가 돼요.', figure: <TopFigure id="crossLine" yellow /> },
-            { title: 'ㄱ자면 두 번', body: '노란 모서리가 **뒤와 왼쪽**에 오게 들고 공식을 쓰면 가로줄이 돼요. 윗면을 맞춰 한 번 더 써요. 하나도 없으면 먼저 한 번 써서 ㄱ자를 만들어요.', figure: <TopFigure id="crossAngle" yellow /> },
+            { title: '가로 한 줄이면 한 번', body: '줄이 가로로 오게 들고 공식을 쓰면 십자가 돼요.', figure: <TopFigure id="crossLine" yellow="edges" /> },
+            { title: 'ㄱ자면 두 번', body: '노란 모서리가 **뒤와 왼쪽**에 오게 들고 공식을 쓰면 가로줄이 돼요. 윗면을 맞춰 한 번 더 써요. 하나도 없으면 먼저 한 번 써서 ㄱ자를 만들어요.', figure: <TopFigure id="crossAngle" yellow="edges" /> },
           ] },
           { type: 'p', text: `십자가 되면 윗면을 돌려 가며 십자의 옆 색을 가운데 색과 견줘요. 늘 두 개 이상 맞는 자리가 있어요. 맞은 둘이 **뒤와 오른쪽**에 오게 들고 ${alg('yellowEdges')}을 쓴 다음 윗면을 맞추면 네 옆 색이 모두 맞아요. 맞은 둘이 서로 마주 보면 아무 쪽에서나 한 번 쓰고 다시 찾아요.` },
           { type: 'figure', node: <StageFigure stage="yedges" gid="cge" />, caption: '6단계가 끝난 모습. 꼭짓점 네 개만 남았어요.' },
@@ -197,7 +197,7 @@ const guide: GameGuide = {
           { type: 'p', text: 'Keep yellow on top and find a corner with white in the top layer. Look at its other two colours, and bring it **right above** the place where those two centres meet. Then see which way white is facing.' },
           { type: 'cards', items: [
             { title: 'White faces right', body: `Hold it at the front right and do ${alg('cornerRight')}`, figure: <BeforeFigure id="cornerRight" /> },
-            { title: 'White faces left', body: `Hold it at the front left and do ${alg('cornerLeft')}, the mirror image of the first.`, figure: <BeforeFigure id="cornerLeft" /> },
+            { title: 'White faces left', body: `Hold it at the front left and do ${alg('cornerLeft')}, the mirror image of the first. The picture looks from the front left.`, figure: <BeforeFigure id="cornerLeft" /> },
           ] },
           { type: 'list', items: [
             `If white faces **up**, hold it at the front right and do ${alg('cornerRight')} **three times**.`,
@@ -214,7 +214,7 @@ const guide: GameGuide = {
           { type: 'p', text: 'Find an edge **without yellow** in the top layer and match its side colour with the centre of that colour. The front now shows an upside-down T. Look at the colour on top of the edge: does it belong to the right face or the left?' },
           { type: 'cards', items: [
             { title: 'In on the right', body: `${alg('middleRight')}`, figure: <BeforeFigure id="middleRight" /> },
-            { title: 'In on the left', body: `${alg('middleLeft')}`, figure: <BeforeFigure id="middleLeft" /> },
+            { title: 'In on the left', body: `${alg('middleLeft')} Seen from the front left.`, figure: <BeforeFigure id="middleLeft" /> },
           ] },
           { type: 'callout', tone: 'note', text: 'If every edge on top has yellow but the middle layer is not finished, one is stuck in the wrong place. Hold it at the front right and do the right-hand formula once to take it out.' },
         ],
@@ -224,8 +224,8 @@ const guide: GameGuide = {
         blocks: [
           { type: 'p', text: `Two layers are done. From here on every formula leaves them alone. Look only at the yellow **edges** on top, find the shape, and use ${alg('yellowCross')}.` },
           { type: 'cards', items: [
-            { title: 'A line: once', body: 'Hold the line level, use the formula, and you have the cross.', figure: <TopFigure id="crossLine" yellow /> },
-            { title: 'An L: twice', body: 'Hold the two yellow edges at the **back and left** and the formula makes a line; turn the top to level it and use it again. If no edge is up at all, use it once to get an L.', figure: <TopFigure id="crossAngle" yellow /> },
+            { title: 'A line: once', body: 'Hold the line level, use the formula, and you have the cross.', figure: <TopFigure id="crossLine" yellow="edges" /> },
+            { title: 'An L: twice', body: 'Hold the two yellow edges at the **back and left** and the formula makes a line; turn the top to level it and use it again. If no edge is up at all, use it once to get an L.', figure: <TopFigure id="crossAngle" yellow="edges" /> },
           ] },
           { type: 'p', text: `With the cross made, turn the top and compare the sides of the cross with the centres. There is always a position where at least two match. Hold those two at the **back and right**, do ${alg('yellowEdges')}, line up the top, and all four match. If the two are opposite each other, use the formula once from any side and look again.` },
           { type: 'figure', node: <StageFigure stage="yedges" gid="cgee" />, caption: 'The end of step 6. Only four corners to go.' },

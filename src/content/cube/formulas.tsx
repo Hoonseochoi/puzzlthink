@@ -5,7 +5,7 @@ import { PatternFigure, TopFigure, TurnGrid, BeforeFigure, alg } from '@/compone
 import type { GuideCard, GuideCopy } from '@/content/guides/types';
 import type { AlgId } from '@/lib/cube/formulas';
 
-const top = (id: AlgId, title: string, note: string, yellow = true): GuideCard => ({ title, body: `${alg(id)} ${note}`, figure: <TopFigure id={id} yellow={yellow} /> });
+const top = (id: AlgId, title: string, note: string, yellow: boolean | 'edges' = true): GuideCard => ({ title, body: `${alg(id)} ${note}`, figure: <TopFigure id={id} yellow={yellow} /> });
 const ALL = ['U', 'D', 'R', 'L', 'F', 'B'].flatMap((f) => [f, `${f}'`]);
 
 export const updated = '2026-12-23';
@@ -43,13 +43,13 @@ export const ko: GuideCopy = {
     },
     {
       id: 'basic', title: '먼저 외울 공식: 아래 두 층', level: 'beginner',
-      lead: '모두 노란 면을 위로 들고 써요. 왼쪽 공식은 오른쪽 공식의 거울이에요.',
+      lead: '모두 노란 면을 위로 들고 써요. 회색은 아직 신경 쓰지 않아도 되는 조각이에요. 왼쪽 공식은 오른쪽 공식의 거울이에요.',
       blocks: [
         { type: 'cards', items: [
           { title: '흰 꼭짓점, 오른쪽', body: `${alg('cornerRight')} 큐브에서 가장 많이 쓰는 네 번이에요. 여섯 번 되풀이하면 처음으로 돌아와요.`, figure: <BeforeFigure id="cornerRight" /> },
-          { title: '흰 꼭짓점, 왼쪽', body: `${alg('cornerLeft')} 왼손으로 같은 일을 해요.`, figure: <BeforeFigure id="cornerLeft" /> },
+          { title: '흰 꼭짓점, 왼쪽', body: `${alg('cornerLeft')} 왼손으로 같은 일을 해요. 그림은 왼쪽 앞에서 본 모습이에요.`, figure: <BeforeFigure id="cornerLeft" /> },
           { title: '가운데 층, 오른쪽으로', body: `${alg('middleRight')} 앞의 넷은 오른쪽, 뒤의 넷은 앞면을 써요.`, figure: <BeforeFigure id="middleRight" /> },
-          { title: '가운데 층, 왼쪽으로', body: `${alg('middleLeft')} 위 공식을 좌우로 뒤집은 모양이에요.`, figure: <BeforeFigure id="middleLeft" /> },
+          { title: '가운데 층, 왼쪽으로', body: `${alg('middleLeft')} 위 공식을 좌우로 뒤집은 모양이고, 그림은 왼쪽 앞에서 본 모습이에요.`, figure: <BeforeFigure id="middleLeft" /> },
         ] },
       ],
     },
@@ -58,9 +58,9 @@ export const ko: GuideCopy = {
       lead: '모서리 네 개의 노란색만 봐요. 그림은 위에서 내려다본 모습이고, 아래쪽이 앞이에요.',
       blocks: [
         { type: 'cards', items: [
-          top('crossLine', '가로 한 줄', '줄을 가로로 들어요.'),
-          top('crossAngle', 'ㄱ자', '노란 모서리를 뒤와 왼쪽에 두어요. 한 번에 십자가 돼요.'),
-          top('crossDot', '하나도 없을 때', '위의 두 공식을 이어 붙인 거예요. 사이에 U2만 들어가요.'),
+          top('crossLine', '가로 한 줄', '줄을 가로로 들어요.', 'edges'),
+          top('crossAngle', 'ㄱ자', '노란 모서리를 뒤와 왼쪽에 두어요. 한 번에 십자가 돼요.', 'edges'),
+          top('crossDot', '하나도 없을 때', '위의 두 공식을 이어 붙인 거예요. 사이에 U2만 들어가요.', 'edges'),
         ] },
       ],
     },
@@ -77,7 +77,7 @@ export const ko: GuideCopy = {
           top('ocH', '0개, 앞뒤로 두 개씩', '앞면과 뒷면에 노란색이 두 개씩 보이게 들어요. 네 번짜리 첫 공식을 세 번 잇고 앞뒤에 F와 F\'를 붙인 거예요.'),
           top('ocPi', '0개, 왼쪽에 두 개', '왼쪽 면에 노란색 두 개가 나란히 오게 들어요.'),
         ] },
-        { type: 'callout', tone: 'note', title: '셋만 먼저 외워도 돼요', text: '노란 꼭짓점 1개짜리 공식만 알아도, 다른 모양에서 그 공식을 한두 번 더 써서 노란 면을 끝낼 수 있어요. 자주 만나는 모양부터 하나씩 늘리세요.' },
+        { type: 'callout', tone: 'note', title: '두 개만 먼저 외워도 돼요', text: '노란 꼭짓점 1개짜리 공식만 알아도, 다른 모양에서 그 공식을 한두 번 더 써서 노란 면을 끝낼 수 있어요. 자주 만나는 모양부터 하나씩 늘리세요.' },
       ],
     },
     {
@@ -163,13 +163,13 @@ export const en: GuideCopy = {
     },
     {
       id: 'basic', title: 'Learn these first: the two lower layers', level: 'beginner',
-      lead: 'Hold yellow on top for all of them. The left-hand ones mirror the right-hand ones.',
+      lead: 'Hold yellow on top for all of them. Grey pieces do not matter yet. The left-hand ones mirror the right-hand ones.',
       blocks: [
         { type: 'cards', items: [
           { title: 'White corner, on the right', body: `${alg('cornerRight')} The four most-used turns in cubing. Six rounds bring you back to the start.`, figure: <BeforeFigure id="cornerRight" /> },
-          { title: 'White corner, on the left', body: `${alg('cornerLeft')} The same job with the left hand.`, figure: <BeforeFigure id="cornerLeft" /> },
+          { title: 'White corner, on the left', body: `${alg('cornerLeft')} The same job with the left hand, seen from the front left.`, figure: <BeforeFigure id="cornerLeft" /> },
           { title: 'Middle layer, to the right', body: `${alg('middleRight')} The first four turns use the right side, the last four the front.`, figure: <BeforeFigure id="middleRight" /> },
-          { title: 'Middle layer, to the left', body: `${alg('middleLeft')} The formula above, left and right swapped.`, figure: <BeforeFigure id="middleLeft" /> },
+          { title: 'Middle layer, to the left', body: `${alg('middleLeft')} The formula above with left and right swapped, seen from the front left.`, figure: <BeforeFigure id="middleLeft" /> },
         ] },
       ],
     },
@@ -178,9 +178,9 @@ export const en: GuideCopy = {
       lead: 'Look only at the yellow of the four edges. The pictures look down on the top, with the front at the bottom.',
       blocks: [
         { type: 'cards', items: [
-          top('crossLine', 'A line', 'Hold the line level.'),
-          top('crossAngle', 'An L', 'Yellow edges at the back and left. It makes the cross in one go.'),
-          top('crossDot', 'None at all', 'The two formulas above joined together, with a U2 in between.'),
+          top('crossLine', 'A line', 'Hold the line level.', 'edges'),
+          top('crossAngle', 'An L', 'Yellow edges at the back and left. It makes the cross in one go.', 'edges'),
+          top('crossDot', 'None at all', 'The two formulas above joined together, with a U2 in between.', 'edges'),
         ] },
       ],
     },

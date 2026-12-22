@@ -1,26 +1,39 @@
 // Pictures for the cube columns (server components). Every cube is a real state from the engine: a formula's picture is
 // the cube that the formula finishes, so a picture and its formula cannot drift apart.
 import type { ReactNode } from 'react';
-import { applied, faceletText, parseMoves, solvedCube, type View } from '@/lib/cube/engine';
+import { FACELET, HOME, IN_LAYER, applied, cubieKind, faceletText, parseMoves, slotOf, solvedCube, viewWith, type View } from '@/lib/cube/engine';
 import { GOAL } from '@/lib/cube/goals';
 import type { StageId } from '@/lib/cube/guide';
 import { ALGS, YELLOW_UP, beforeAlg, patternOf, type AlgId } from '@/lib/cube/formulas';
 import { CubePicture, TopPicture, seenCube, seenFrom } from './CubeArt';
 
 const block = 'mx-auto block h-auto w-full';
-/** The formula as bold text for a guide string. */
-export const alg = (id: AlgId) => `**${ALGS[id]}**`;
+/** The formula as bold text for a guide string, in wide spaces so that each turn stands apart. */
+export const alg = (id: AlgId) => `**${ALGS[id].replaceAll(' ', '\u2002')}**`;
 
 /** What a guide stage ends with. */
 export const StageFigure = ({ stage, gid }: { stage: StageId; gid: string }) => <CubePicture seen={seenFrom(GOAL[stage].stickers, GOAL[stage].view)} gid={gid} className={block} />;
 
-/** The top from above just before the formula. `yellow` colours only the yellow stickers (which way the pieces are turned). */
-export function TopFigure({ id, yellow = false }: { id: AlgId; yellow?: boolean }) {
-  const seen = seenFrom(faceletText(beforeAlg(id)), YELLOW_UP);
-  return <TopPicture seen={yellow ? seen.replace(/[^D]/g, '.') : seen} gid={`cf${id}`} className={`${block} max-w-[132px]`} />;
+/** The cube just before a formula as stickers, with the pieces that do not matter for it greyed out. */
+function before(id: AlgId, matters: (piece: number, colour: string) => boolean) {
+  const cube = beforeAlg(id), at = new Map(HOME.map((_, c) => [slotOf(cube, c), c])), text = faceletText(cube);
+  return FACELET.map(({ slot }, i) => (matters(at.get(slot)!, text[i]) ? text[i] : '.')).join('');
 }
-/** The cube just before the formula, everything else greyed out: `keep` = letters of the faces whose stickers stay coloured. */
-export const BeforeFigure = ({ id }: { id: AlgId }) => <CubePicture seen={seenCube(beforeAlg(id), YELLOW_UP)} gid={`cb${id}`} className={block} />;
+
+/**
+ * The top from above just before the formula. `yellow` colours only the yellow stickers (which way the pieces are
+ * turned): of all pieces, or of the edges alone for the cross.
+ */
+export function TopFigure({ id, yellow = false }: { id: AlgId; yellow?: boolean | 'edges' }) {
+  const seen = seenFrom(before(id, (c, colour) => !yellow || (colour === 'D' && (yellow !== 'edges' || cubieKind(c) !== 3))), YELLOW_UP);
+  return <TopPicture seen={seen} gid={`cf${id}`} className={`${block} max-w-[132px]`} />;
+}
+const FROM_LEFT = viewWith(3, 1); // the left-hand formulas' place, seen from the front left corner
+/** The first two layers just before the formula: the piece to put in and what is already done, the rest grey. */
+export function BeforeFigure({ id }: { id: 'cornerRight' | 'cornerLeft' | 'middleRight' | 'middleLeft' }) {
+  const corner = id.startsWith('corner');
+  return <CubePicture seen={seenFrom(before(id, (c) => cubieKind(c) === 1 || (corner ? IN_LAYER[0][c] : !IN_LAYER[3][c])), id.endsWith('Left') ? FROM_LEFT : YELLOW_UP)} gid={`cb${id}`} className={block} />;
+}
 export const PatternFigure = ({ id }: { id: AlgId }) => <CubePicture seen={seenCube(patternOf(id))} gid={`cp${id}`} className={`${block} max-w-[150px]`} />;
 /** One turn: the solved cube with its arrow. */
 export const TurnFigure = ({ turn, view = 0 }: { turn: string; view?: View }) => <CubePicture seen={seenCube(applied(solvedCube(), parseMoves(turn)), view)} arrow={turn} gid={`ct${turn.replace("'", 'i')}`} className={`${block} max-w-[120px]`} />;
