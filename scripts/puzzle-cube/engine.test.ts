@@ -1,4 +1,5 @@
 // The cube engine and the touch zones. Run: node --import ./scripts/puzzle-cube/ts.mjs --test scripts/puzzle-cube/*.test.ts
+import { gridOf } from '../../src/lib/cube/camera';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -80,13 +81,14 @@ test('a swipe moves the stickers under the finger the way the finger went, in ev
   assert.equal(layers, 24 * 24);
 });
 test('zones and direction lock', () => {
-  assert.deepEqual(zoneAt(10, 10, 375, 700), { col: 0, row: 0 });
-  assert.deepEqual(zoneAt(370, 690, 375, 700), { col: 2, row: 2 });
-  assert.deepEqual(zoneAt(187, 350, 375, 700), { col: 1, row: 1 });
+  assert.deepEqual(zoneAt(10, 10, gridOf(375, 700)), { col: 0, row: 0 });
+  assert.deepEqual(zoneAt(370, 690, gridOf(375, 700)), { col: 2, row: 2 });
+  assert.deepEqual(zoneAt(187, 350, gridOf(375, 700)), { col: 1, row: 1 });
   assert.equal(lockAxis({ col: 2, row: 0 }, 3, 3), null);
   assert.equal(lockAxis({ col: 2, row: 0 }, 6, 5.5), null); // slanted: wait
   assert.equal(lockAxis({ col: 2, row: 0 }, 12, 11), 'x'); // but not for long
-  assert.equal(lockAxis({ col: 1, row: 0 }, 6, 8), 'x'); // top middle: a slanted swipe is still the top layer
+  assert.equal(lockAxis({ col: 1, row: 0 }, 6, 8), null); // top middle, slanted: wait
+  assert.equal(lockAxis({ col: 1, row: 0 }, 11, 12), 'x'); // still slanted: the top layer, which is what that zone is for
   assert.equal(lockAxis({ col: 1, row: 0 }, 1, 12), 'y'); // straight down there turns the cube
   assert.deepEqual(gripFor({ col: 1, row: 1 }, 'x'), { kind: 'cube' });
 });

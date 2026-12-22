@@ -148,7 +148,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
           {phase === 'dealing' && <p className="mt-3 flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('dealing')}</p>}
           {phase === 'sending' && !resend && !sheet && <p className="mt-3 flex items-center justify-center gap-2 text-[13px] font-bold opacity-70"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>}
         </div>
-        <Brand className={`absolute bottom-[max(18px,env(safe-area-inset-bottom))] ${short ? 'left-[max(16px,env(safe-area-inset-left))]' : 'inset-x-0'}`} />
+        <Brand className={`absolute bottom-[max(14px,calc(env(safe-area-inset-bottom)-18px))] ${short ? 'left-[max(16px,env(safe-area-inset-left))]' : 'inset-x-0'}`} />
       </CubeStage>
 
       {leaving && (

@@ -4,13 +4,14 @@
 // times a second lives outside React here. A frame is drawn only while something moves, and input is handled in the
 // same frame it arrives in: pointer events of a frame run just before its animation callback, which draws them.
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
-import { type Cube, type Move, type View, faceInView, isSolved, mv, randomMoves, solvedCube, turnView } from '@/lib/cube/engine';
+import { type Cube, type Move, type View, faceInView, isSolved, mv, randomMoves, solvedCube } from '@/lib/cube/engine';
+import { camera, gridOf } from '@/lib/cube/camera';
 import { KEY_FACE, KEY_VIEW } from '@/lib/cube/gesture';
 import { Hands } from '@/lib/cube/hands';
 import { Motion } from '@/lib/cube/motion';
 import type { DesignId } from '@/lib/cube/designs';
 import { CubeGL, STICKERS } from './CubeGL';
-import { brushSound, buzz, clickSound, wakeCubeSound } from './cubeSound';
+import { buzz, clickSound, wakeCubeSound } from './cubeSound';
 
 export type CubeCtl = {
   /** Puts a cube in place (and, if given, how it is held). */
@@ -70,7 +71,7 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
   useImperativeHandle(ref, () => ({
     set: (c, v) => eng.current?.set(c, v), play: (m, q) => eng.current?.play(m, q ? 'page' : 'hand'), run: (ms, each) => eng.current?.run(ms, each) ?? Promise.resolve(),
     view: () => eng.current?.m.view ?? 0, setView: (v) => { eng.current?.m.setView(v); eng.current?.wake(); cb.current.onLook?.(v); },
-    look: (face, q) => { const e = eng.current; if (!e) return; e.m.setView(turnView(e.m.view, face, q)); e.wake(); cb.current.onLook?.(e.m.view); },
+    look: (face, q) => { eng.current?.hands.look(face, q); eng.current?.wake(); },
     cube: () => eng.current?.m.cube.slice() ?? solvedCube(),
     nudge: (m) => eng.current?.setNudge(m), glow: (g) => eng.current?.setGlow(g), celebrate: () => eng.current?.celebrate(),
     stats: () => eng.current?.stats ?? { frames: 0, slow: 0, worst: 0, delays: [], dpr: 1 },
@@ -80,6 +81,7 @@ export default function CubeStage({ ref, design, marks = false, sensitivity = 1,
     <div ref={box} data-cube-stage role="application" aria-label={label} tabIndex={-1}
       className={`select-none overflow-hidden outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] ${className}`} style={{ touchAction: 'none' }}>
       <canvas ref={canvas} aria-hidden className="absolute inset-0 block h-full w-full" />
+      <i data-safe aria-hidden className="pointer-events-none invisible absolute bottom-0 h-[env(safe-area-inset-bottom)] w-px" />
       {flat && noGL}
       {children}
     </div>
@@ -100,6 +102,8 @@ class Engine {
   private dpr = 1; private slowRun = 0;
   private runs = 0;
   private free: [number, number] | null = null; // [top, bottom], eased
+  private grab = new Float32Array(26); private lit = false;
+  private edge = 0; // the strip along the bottom that the phone keeps for its own swipes
   stats: CubeStats = { frames: 0, slow: 0, worst: 0, delays: [], dpr: 1 };
   private box: HTMLElement; private canvas: HTMLCanvasElement; private cb: Live;
 
@@ -110,12 +114,11 @@ class Engine {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.m.onCommit = (c) => {
       const t = performance.now(), by = this.playing;
-      brushSound(Math.abs(this.m.turns.at(-1)?.v ?? 12) || 12);
-      if (by === 'hand') buzz(7);
       this.cb.current.onTurn?.(c.move, t, by);
       if (by === 'hand' && isSolved(this.m.cube)) this.cb.current.onSolved?.(t);
     };
-    this.m.onLand = (t) => clickSound(Math.min(1, Math.abs(t.v) / 16));
+    // heard and felt when the layer snaps home, as hard as it does
+    this.m.onLand = (t) => { const hard = Math.min(1, Math.abs(t.v) / 20); clickSound(hard); if (t.by === 'hand') buzz(5 + Math.round(hard * 7)); };
     this.hands.onGrip = (k) => this.cb.current.onGrip?.(k);
     this.hands.onViewTurn = () => this.cb.current.onLook?.(this.m.view);
     this.sync();
@@ -146,6 +149,7 @@ class Engine {
     const stop = (e: Event) => { if (e.cancelable && !(e.target as HTMLElement).closest('button, a, input, [data-no-turn]')) e.preventDefault(); };
     on(box, 'touchstart', stop, { passive: false });
     on(box, 'touchmove', stop, { passive: false });
+    for (const g of ['gesturestart', 'gesturechange']) { box.addEventListener(g, stop, { passive: false }); this.offs.push(() => box.removeEventListener(g, stop)); } // Safari's own pinch
     on(box, 'contextmenu', (e) => e.preventDefault());
     on(window, 'keydown', (e) => this.key(e));
     const blur = () => { this.hands.drop(); this.wake(); };
@@ -170,13 +174,19 @@ class Engine {
     window.setTimeout(() => { if (!canvas.isConnected) gl?.dispose(); }, 200);
   }
   private want(): [number, number] { return [this.cb.current.top ?? 0, this.cb.current.bottom ?? 0]; }
-  sync() { const w = this.want(); this.free ??= w; if (w[0] !== this.free[0] || w[1] !== this.free[1]) this.wake(); this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
+  sync() { const w = this.want(); this.free ??= w; if (w[0] !== this.free[0] || w[1] !== this.free[1]) { this.lay(); this.wake(); } this.hands.layers = this.cb.current.live; this.hands.sensitivity = this.cb.current.sensitivity ?? 1; }
   look(design: DesignId, marks: boolean) { this.lookNow = { design, marks }; if (this.gl) this.gl.look = this.lookNow; this.wake(); }
-  private boxH = 1;
-  size() { const r = this.box.getBoundingClientRect(); this.boxH = Math.max(1, r.height); this.hands.resize(r.width, r.height); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
+  private boxW = 1; private boxH = 1;
+  /** The touch grid lies on the cube as it is shown; the page draws its lines from the same numbers. */
+  private lay() {
+    const [top, bottom] = this.want(), free = { top, bottom }, g = gridOf(this.boxW, this.boxH, free, this.edge);
+    this.hands.resize(this.boxW, this.boxH, g, camera(this.boxW, this.boxH, free).unit);
+    for (const k of ['x1', 'x2', 'y1', 'y2'] as const) this.box.style.setProperty(`--pc-${k}`, `${g[k].toFixed(1)}px`);
+  }
+  size() { const r = this.box.getBoundingClientRect(); this.boxH = Math.max(1, r.height); this.boxW = Math.max(1, r.width); this.edge = Math.max(12, this.box.querySelector<HTMLElement>('[data-safe]')?.offsetHeight ?? 0); this.lay(); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
 
   set(c: Cube, v?: View) { this.runs++; this.hands.drop(); this.m.reset(c, v); this.party = 0; this.wake(); }
-  play(move: Move, by: 'hand' | 'page') { this.hands.makeWay(Math.floor(move / 3)); this.playing = by; this.m.play(move); this.playing = 'hand'; this.wake(); }
+  play(move: Move, by: 'hand' | 'page') { this.hands.makeWay(Math.floor(move / 3)); this.playing = by; this.m.play(move, by); this.playing = 'hand'; this.wake(); }
   async run(ms: Move[], each: number) {
     const id = ++this.runs;
     for (const m of ms) { if (id !== this.runs) return; this.play(m, 'page'); await new Promise((r) => setTimeout(r, each)); }
@@ -200,7 +210,7 @@ class Engine {
     if (face === undefined && !turn) return;
     e.preventDefault();
     wakeCubeSound();
-    if (turn) { this.m.setView(turnView(this.m.view, turn[0], turn[1])); c.onLook?.(this.m.view); this.input(e.timeStamp); return; }
+    if (turn) { this.hands.look(turn[0], turn[1]); this.input(e.timeStamp); return; }
     if (!this.hands.layers) return;
     this.play(mv(faceInView(this.m.view, face), e.shiftKey ? -1 : 1), 'hand');
     this.input(e.timeStamp);
@@ -217,11 +227,22 @@ class Engine {
     let moving = this.m.step(dt);
     const free = this.free!, to = this.want();
     for (const i of [0, 1] as const) { const d = to[i] - free[i]; if (Math.abs(d) > 0.4) { free[i] += d * (1 - Math.exp(-dt * 12)); moving = true; } else free[i] = to[i]; }
+    if (this.hold(dt)) moving = true;
     this.draw(now);
     if (this.waiting) { const d = performance.now() - this.waiting; if (this.stats.delays.push(d) > 2000) this.stats.delays.shift(); this.waiting = 0; }
     const alive = moving || this.nudge !== null || (this.party && now - this.party < 2600) || this.gl?.look.design === 'starlight';
     if (alive) this.raf = requestAnimationFrame(this.frame); else this.last = 0;
   };
+  /** The layer in a hand lights up; the bottom one a little more, because its own face is never seen. */
+  private hold(dt: number) {
+    if (!this.lit && !this.m.held) return false;
+    const k = 1 - Math.exp(-dt * 22), low = faceInView(this.m.view, 3); let max = 0;
+    for (let c = 0; c < 26; c++) {
+      let to = 0; for (const t of this.m.turns) if (t.held && t.mask & (1 << c)) to = Math.max(to, t.face === low ? 1 : 0.6);
+      this.grab[c] += (to - this.grab[c]) * k; if (!to && this.grab[c] < 0.01) this.grab[c] = 0; max = Math.max(max, this.grab[c]);
+    }
+    return (this.lit = max > 0);
+  }
   /** A phone that cannot keep up gets a slightly softer picture instead of a slower cube. */
   private pace(ms: number) {
     this.stats.frames++; this.stats.worst = Math.max(this.stats.worst, ms); if (ms > 25) this.stats.slow++;
@@ -242,7 +263,7 @@ class Engine {
       const u = (now - this.party) / 1000;
       if (u < 2.6) { pop = 0.22 * Math.sin(Math.min(1, u / 0.7) * Math.PI) ** 2; const v = Math.min(1, u / 2.2); spin = -(1 - (1 - v) ** 3) * Math.PI * 2; }
     }
-    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, top: this.free![0] / this.boxH, bottom: this.free![1] / this.boxH });
+    this.gl.draw(this.m, { time, glow: this.glow, blockGlow: this.blockGlow, nudge, pop, spin, grab: this.lit ? this.grab : null, top: this.free![0], bottom: this.free![1] });
   }
 }
 /** A new practice cube. */

@@ -13054,14 +13054,16 @@
       "bottom": "Swipe the bottom sideways",
       "left": "Swipe the left side up or down",
       "right": "Swipe the right side up or down",
-      "centre": "Swipe the middle"
+      "centre": "Swipe the middle",
+      "tip": "Flick up from the bottom middle"
     },
     "lessonLead": {
       "top": "Anywhere along the top of the screen turns the top layer. You do not have to touch the cube.",
-      "bottom": "The bottom of the screen is the bottom layer.",
+      "bottom": "Anywhere along the bottom, sideways, turns the bottom layer. The layer you hold lights up.",
       "left": "The left of the screen is the left layer.",
       "right": "The right of the screen is the right layer.",
-      "centre": "The whole cube turns. That is how you bring the back round to the front."
+      "centre": "The whole cube turns. That is how you bring the back round to the front.",
+      "tip": "The hidden bottom comes to the front. A flick down from the top middle brings the top."
     },
     "tutDone": "You can turn the cube now!",
     "tutDoneLead": "Never solved one? The guide in practice shows the shape to make and where to turn, one step at a time.",
@@ -13123,8 +13125,8 @@
       "right": "Right: right layer",
       "centre": "Middle: whole cube"
     },
-    "helpTouchLead": "The screen is a 3×3 grid, and each part is the layer it covers. In a corner, the way you swipe decides which layer turns. For the front and back, swipe the middle to bring them to the side first.",
-    "helpTwist": "Once you are used to it: put two fingers in the middle and twist to turn the front directly.",
+    "helpTouchLead": "The screen is a 3×3 grid, and each part is the layer it covers. However the cube is held, the layer you see at the top, bottom, left or right is the one that turns. For the front and back, swipe the middle to bring them to the side first. A flick up from the bottom middle brings the bottom to the front.",
+    "helpTwist": "Once you are used to it: turn left and right (or top and bottom) at the same time with two thumbs. Two fingers twisted in the middle turn the front directly. Drag a layer back to where it was to cancel.",
     "helpKeys": "Keyboard and mouse",
     "face": {
       "U": "Up (top)",

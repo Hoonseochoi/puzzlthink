@@ -1,34 +1,35 @@
 // 퍼즐띵크 큐브: draws the cube with WebGL2 and nothing else (no 3D library: this file is the whole of it, a few KB).
 // 26 rounded blocks and 54 go stones set into them, two instanced draws a frame; the only thing sent per frame is one
 // quaternion per block. Colours, marks and glow are chosen in the shaders, so a design or the guide costs no geometry.
+import { camera, lookMatrix, TILT } from '@/lib/cube/camera';
 import { HOME, NORMAL } from '@/lib/cube/engine';
 import type { Motion, Quat } from '@/lib/cube/motion';
 import { DESIGNS, hexRgb, type DesignId } from '@/lib/cube/designs';
 
 const COMMON = `#version 300 es
 precision highp float;
-uniform mat4 uProj; uniform mat3 uCam; uniform vec3 uOff; uniform vec4 uView; uniform vec4 uQ[26]; uniform float uPop;
+uniform mat4 uProj; uniform mat3 uCam; uniform vec3 uOff; uniform vec4 uView; uniform vec4 uQ[26]; uniform float uPop; uniform float uGrab[26];
 vec3 qrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 `;
 const BODY_VS = `${COMMON}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aHome;
 uniform float uBlockGlow[26];
-out vec3 vN; out vec3 vP; out vec3 vL; out vec3 vLN; flat out vec3 vHome; flat out float vGlow;
+out vec3 vN; out vec3 vP; out vec3 vL; out vec3 vLN; flat out vec3 vHome; flat out float vGlow; flat out float vGrab;
 void main() {
   vec4 q = uQ[gl_InstanceID];
   vec3 p = qrot(uView, qrot(q, aPos + aHome * (1.0 + uPop)));
-  vP = uCam * p + uOff; vN = uCam * qrot(uView, qrot(q, aNor)); vL = aPos; vLN = aNor; vHome = aHome; vGlow = uBlockGlow[gl_InstanceID];
+  vP = uCam * p + uOff; vN = uCam * qrot(uView, qrot(q, aNor)); vL = aPos; vLN = aNor; vHome = aHome; vGlow = uBlockGlow[gl_InstanceID]; vGrab = uGrab[gl_InstanceID];
   gl_Position = uProj * vec4(vP, 1.0);
 }`;
 const STONE_VS = `${COMMON}
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aHome; layout(location=3) in vec2 aFace; // cubie, colour
 uniform mat3 uFace[6]; uniform float uGlow[54];
-out vec3 vN; out vec3 vP; out vec2 vUV; flat out int vColor; flat out float vGlow; flat out float vSeed;
+out vec3 vN; out vec3 vP; out vec2 vUV; flat out int vColor; flat out float vGlow; flat out float vSeed; flat out float vGrab;
 void main() {
   int c = int(aFace.x); int f = int(aFace.y);
   vec4 q = uQ[c];
   vec3 p = qrot(uView, qrot(q, uFace[f] * aPos + aHome * (1.0 + uPop)));
-  vP = uCam * p + uOff; vN = uCam * qrot(uView, qrot(q, uFace[f] * aNor)); vUV = aPos.xy; vColor = f; vGlow = uGlow[gl_InstanceID]; vSeed = float(gl_InstanceID) * 1.37;
+  vP = uCam * p + uOff; vN = uCam * qrot(uView, qrot(q, uFace[f] * aNor)); vUV = aPos.xy; vColor = f; vGlow = uGlow[gl_InstanceID]; vSeed = float(gl_InstanceID) * 1.37; vGrab = uGrab[c];
   gl_Position = uProj * vec4(vP, 1.0);
 }`;
 // one studio for every surface: a sky, a warm floor and two soft boxes that the polished stones mirror
@@ -62,7 +63,7 @@ vec3 finish(vec3 c) { c = c / (1.0 + max(max(c.r, c.g), c.b) * 0.10); return pow
 `;
 const BODY_FS = `#version 300 es
 precision highp float;
-in vec3 vN; in vec3 vP; in vec3 vL; in vec3 vLN; flat in vec3 vHome; flat in float vGlow; out vec4 o;
+in vec3 vN; in vec3 vP; in vec3 vL; in vec3 vLN; flat in vec3 vHome; flat in float vGlow; flat in float vGrab; out vec4 o;
 uniform vec3 uBody; uniform vec3 uSeat;
 ${LIGHT}
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
@@ -94,11 +95,13 @@ void main() {
   vec3 c = shade(base, n, v, gloss, f0, ao);
   if (vGlow < 0.0) c = mix(c, vec3(dot(c, vec3(0.3, 0.6, 0.1))) * 0.7, -vGlow * 0.6);
   else c += vec3(0.95, 0.80, 0.35) * vGlow * (0.10 + 0.55 * pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.0));
+  // the layer in the player's hand: its outer faces light up
+  c += vec3(1.0, 0.80, 0.42) * vGrab * outer * (0.10 + 0.30 * smoothstep(0.36, 0.49, max(abs(uv.x), abs(uv.y))));
   o = vec4(finish(c), 1.0);
 }`;
 const STONE_FS = `#version 300 es
 precision highp float;
-in vec3 vN; in vec3 vP; in vec2 vUV; flat in int vColor; flat in float vGlow; flat in float vSeed; out vec4 o;
+in vec3 vN; in vec3 vP; in vec2 vUV; flat in int vColor; flat in float vGlow; flat in float vSeed; flat in float vGrab; out vec4 o;
 uniform vec3 uStones[6]; uniform float uMarks;
 ${LIGHT}
 float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
@@ -125,6 +128,7 @@ void main() {
   if (uKind == 1) c += base * 0.22;
   if (vGlow < 0.0) { float g = dot(c, vec3(0.3, 0.6, 0.1)); c = mix(c, vec3(g * 0.32 + 0.06) * vec3(0.85, 0.95, 1.15), -vGlow * 0.93); }
   else if (vGlow > 0.0) { float r = length(vUV) / 0.39; c += (vec3(1.0, 0.86, 0.45) * smoothstep(0.62, 1.0, r) * 1.3 + base * 0.25) * vGlow; }
+  c *= 1.0 + 0.16 * vGrab;
   o = vec4(finish(c), 1.0);
 }`;
 const FLOOR_VS = `#version 300 es
@@ -188,13 +192,13 @@ export type DrawOpts = {
   /** per sticker (STICKERS order): −1 greyed out … 0 plain … 1 glowing */
   glow?: Float32Array | null; blockGlow?: Float32Array | null;
   nudge?: { face: number; a: number } | null;
+  /** per cubie: how lit it is because a finger holds its layer */
+  grab?: Float32Array | null;
   /** blocks pushed apart (the solved moment) and extra spin about the upright axis */
   pop?: number; spin?: number; shadow?: number;
-  /** shares of the height left free above and below: the cube is centred in the rest and fits there */
+  /** px left free above and below: the cube is centred in the rest and fits there */
   top?: number; bottom?: number;
 };
-export const TILT = { yaw: -0.52, pitch: 0.42 };
-
 export class CubeGL {
   private gl: WebGL2RenderingContext;
   private progs: Record<'body' | 'stone' | 'floor', { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }>;
@@ -260,13 +264,10 @@ export class CubeGL {
     motion.pose(this.q, o.nudge);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    // camera: a long lens; the cube fills the width of a phone and never spills over a short, wide area
-    const aspect = this.w / this.h, fov = 0.42, dist = 1 / Math.tan(fov / 2), room = Math.max(0.3, 1 - (o.top ?? 0) - (o.bottom ?? 0)), need = Math.max(2.52 / aspect, 2.32 / room), z = need * dist;
-    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, (o.top ?? 0) - (o.bottom ?? 0), (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
-    const yaw = this.tilt.yaw + (o.spin ?? 0), cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(this.tilt.pitch), sp = Math.sin(this.tilt.pitch);
-    // pitch · yaw, column by column
-    const cam = [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
-    const view: Quat = motion.viewQ;
+    const { aspect, dist, z, shift } = camera(this.w, this.h, { top: o.top ?? 0, bottom: o.bottom ?? 0 });
+    const n = z - 6, f = z + 6, P = [dist / aspect, 0, 0, 0, 0, dist, 0, 0, 0, shift, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
+    const cam = lookMatrix(this.tilt.yaw + (o.spin ?? 0), this.tilt.pitch);
+    const view: Quat = motion.drawnView();
     const set = (pr: { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }) => {
       gl.useProgram(pr.p);
       gl.uniformMatrix4fv(pr.u.uProj, false, P); gl.uniformMatrix3fv(pr.u.uCam, false, cam); gl.uniform3f(pr.u.uOff, 0, 0, -z);
@@ -280,7 +281,7 @@ export class CubeGL {
     }
     for (const k of ['body', 'stone'] as const) {
       const u = set(this.progs[k]);
-      gl.uniform4f(u.uView, view[0], view[1], view[2], view[3]); gl.uniform4fv(u.uQ, this.q); gl.uniform1f(u.uPop, o.pop ?? 0);
+      gl.uniform4f(u.uView, view[0], view[1], view[2], view[3]); gl.uniform4fv(u.uQ, this.q); gl.uniform1f(u.uPop, o.pop ?? 0); gl.uniform1fv(u.uGrab, o.grab ?? this.zeroGlow.subarray(0, 26));
       gl.uniform1f(u.uTime, o.time); gl.uniform1i(u.uKind, d.kind);
       if (k === 'body') { gl.uniform3fv(u.uBody, hexRgb(d.body)); gl.uniform3fv(u.uSeat, hexRgb(d.seat)); gl.uniform1fv(u.uBlockGlow, o.blockGlow ?? this.zeroGlow.subarray(0, 26)); }
       else { gl.uniformMatrix3fv(u.uFace, false, FACE_MATS); gl.uniform3fv(u.uStones, d.stones.flatMap(hexRgb)); gl.uniform1f(u.uMarks, this.look.marks ? 1 : 0); gl.uniform1fv(u.uGlow, o.glow ?? this.zeroGlow); }

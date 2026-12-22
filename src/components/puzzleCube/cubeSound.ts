@@ -1,5 +1,5 @@
-// 퍼즐띵크 큐브 sounds, all made here (no files). A turn is two sounds, like a real cube: the brush of the layer as it
-// starts and the click as it lands — a stone put down on wood. Eight clicks are baked ahead of time, so playing one is
+// 퍼즐띵크 큐브 sounds, all made here (no files). A turn sounds when its layer snaps into place — a stone put down on
+// wood: a quick turn clicks sharp and bright, a slow one softly, with the brush of the layer under it. Eight clicks are baked ahead of time, so playing one is
 // a buffer start (no work on the way), and no two in a row are the same.
 let ctx: AudioContext | null = null;
 let out: GainNode | null = null;
@@ -50,13 +50,13 @@ function shot(b: AudioBuffer | undefined, rate: number, gain: number) {
   s.buffer = b; s.playbackRate.value = rate; g.gain.value = gain;
   s.connect(g).connect(out); s.start();
 }
-/** A layer starts: `speed` in quarters a second. */
-export function brushSound(speed: number) { if (cubeSoundOn()) shot(brushes[Math.floor(Math.random() * brushes.length)], 0.9 + Math.min(1, speed / 24) * 0.7 + Math.random() * 0.1, 0.25 + Math.min(1, speed / 24) * 0.4); }
-/** A layer lands. */
+/** A layer snaps into place: `hard` 0 (laid down gently) … 1 (slammed). */
 export function clickSound(hard: number) {
   if (!cubeSoundOn() || !clicks.length) return;
+  const h = Math.max(0, Math.min(1, hard));
   let k = Math.floor(Math.random() * clicks.length); if (k === last) k = (k + 1) % clicks.length; last = k;
-  shot(clicks[k], 0.94 + Math.random() * 0.13, 0.42 + Math.min(1, hard) * 0.4);
+  shot(clicks[k], 0.86 + h * 0.24 + Math.random() * 0.08, 0.26 + h * 0.62);
+  shot(brushes[Math.floor(Math.random() * brushes.length)], 1 + h * 0.6, 0.12 + h * 0.2);
 }
 export function buzz(p: number | number[]) { if (!cubeBuzzOn()) return; try { navigator.vibrate?.(p); } catch { /* optional */ } }
 

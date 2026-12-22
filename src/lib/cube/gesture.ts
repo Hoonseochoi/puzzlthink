@@ -1,15 +1,16 @@
 // 퍼즐띵크 큐브: from a finger on the 3×3 touch grid to a turn. Pure, so every zone can be tested in every orientation.
 //
-// The play area is cut in thirds both ways. A swipe is read from the zone it STARTS in:
+// The play area is cut in three both ways, around the cube (camera.ts gridOf). A swipe is read from the zone it STARTS in:
 //   top row sideways → the top layer · bottom row sideways → the bottom layer
 //   right column up/down → the right layer · left column up/down → the left layer
-//   centre → turns the whole cube. An edge zone swiped the "wrong" way (say straight up in the top middle) also turns
-//   the whole cube, but only when it is clearly that way: a slanted swipe counts as the layer's own direction.
+//   centre → turns the whole cube. An edge's middle zone swiped the other way (straight up in the bottom middle: the
+//   bottom comes to the front) also turns the whole cube, but only when it is clearly that way.
+import type { Grid } from './camera';
 import { mv, type Move } from './engine';
 
 export type Zone = { col: 0 | 1 | 2; row: 0 | 1 | 2 };
-const third = (v: number, size: number) => (v < size / 3 ? 0 : v < (size * 2) / 3 ? 1 : 2) as 0 | 1 | 2;
-export const zoneAt = (x: number, y: number, w: number, h: number): Zone => ({ col: third(x, w), row: third(y, h) });
+const cut = (v: number, a: number, b: number) => (v < a ? 0 : v < b ? 1 : 2) as 0 | 1 | 2;
+export const zoneAt = (x: number, y: number, g: Grid): Zone => ({ col: cut(x, g.x1, g.x2), row: cut(y, g.y1, g.y2) });
 
 export type Axis = 'x' | 'y';
 /** What a drag from a zone along an axis does: turn a screen face (sign: +1 when dragging right / down turns it clockwise), or the whole cube. */
@@ -22,21 +23,23 @@ export function gripFor(z: Zone, axis: Axis): Grip {
   return { kind: 'cube' };
 }
 
-/** px a finger must move before its direction is read, and the px by which a slanted corner swipe is settled anyway. */
+/** px a finger must move before its direction is read, and the px by which a slanted swipe is settled anyway. */
 export const LOCK_PX = 7;
-export const LOCK_MAX_PX = 15;
-/** The direction of a drag so far, or null while it is still too short (or, in a corner, too slanted) to tell. */
-export function lockAxis(z: Zone, dx: number, dy: number, scale = 1): Axis | null {
+export const LOCK_MAX_PX = 16;
+/** The direction of a drag so far, or null while it is still too short or too slanted to tell. `last`: the finger is up, decide. */
+export function lockAxis(z: Zone, dx: number, dy: number, last = false): Axis | null {
   const ax = Math.abs(dx), ay = Math.abs(dy), d = Math.hypot(dx, dy);
-  if (d < LOCK_PX * scale) return null;
-  if (z.col === 1 && z.row === 1) return ax >= ay ? 'x' : 'y';
-  // an edge's middle zone has one direction of its own: the other must be clearly meant
-  if (z.col === 1) return ay > ax * 2 ? 'y' : 'x';
-  if (z.row === 1) return ax > ay * 2 ? 'x' : 'y';
-  // corners: both directions mean a layer, so a swipe near the diagonal is watched a little longer
-  const [hi, lo] = ax >= ay ? [ax, ay] : [ay, ax];
-  if (hi < lo * 1.35 && d < LOCK_MAX_PX * scale) return null;
-  return ax >= ay ? 'x' : 'y';
+  if (d < LOCK_PX) return null;
+  const near: Axis = ax >= ay ? 'x' : 'y', hi = Math.max(ax, ay), lo = Math.min(ax, ay), end = last || d >= LOCK_MAX_PX;
+  // the middle zone of an edge has a direction of its own (its layer); the other one, which turns the cube, must be meant
+  const own: Axis | null = z.col === 1 && z.row !== 1 ? 'x' : z.row === 1 && z.col !== 1 ? 'y' : null;
+  if (own) {
+    if (near === own && (hi >= lo * 1.2 || end)) return own;
+    if (near !== own && hi >= lo * 2) return near;
+    return end ? (hi >= lo * 1.3 ? near : own) : null;
+  }
+  // a corner or the centre: both directions mean something, so a swipe near the diagonal is watched a little longer
+  return hi >= lo * 1.35 || end ? near : null;
 }
 
 /** The screen move a finished swipe means (used by the tutorial, the guide and the tests). */

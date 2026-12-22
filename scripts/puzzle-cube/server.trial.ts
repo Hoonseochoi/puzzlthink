@@ -84,6 +84,16 @@ tryRun('odd', 5, 2, 90000, '[1, 2, 3]', `j ->> 'why' = 'steps'`, 'half a step is
 }
 tryRun('fast', 7, 3, 5000 + 3000, steps(solves[3], 40), `(j ->> 'flag')::boolean and j ->> 'rank' is null`, 'far too many turns a second never rank');
 tryRun('even', 8, 3, 200 * solves[3].length, steps(solves[3], 200, true), `(j ->> 'flag')::boolean`, 'a script\'s even rhythm never ranks');
+{
+  // two thumbs: left and right (up and down …) turned at the very same ms, again and again, inside a real solve
+  const pairs: Move[][] = [[3, 12], [5, 14], [0, 11], [2, 9], [3, 14], [5, 12], [2, 11], [0, 9]]; // each pair is undone by the next
+  const ms: number[] = []; let t = 0;
+  for (let i = 0; i < 24; i++) { for (const m of pairs[i % 8]) ms.push(m, t); t += 85 + Math.round(rnd() * 60); }
+  for (const m of solves[4]) { ms.push(m, t); t += 120 + Math.round(rnd() * 200); }
+  const end = ms[ms.length - 1];
+  tryRun('pairs', 12, 4, end + 300, JSON.stringify(ms), `(j ->> 'ok')::boolean and not (j ->> 'flag')::boolean and (j ->> 'ms')::int = ${end}`, 'two layers turned at the same moment: replayed to the same cube, not taken for a script');
+  say(`delete from public.cube_runs where user_id = pg_temp.kid(12);`);
+}
 say(`select pg_temp.ok((select count(*) = 2 from public.cube_rows(public.cube_now_period())), 'only the two real solves are in the ranking');`);
 
 // another's run, guests, no rights

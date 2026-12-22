@@ -154,11 +154,12 @@ $$;
 
 -- Replays [move, ms, …] on a sticker string: { ok, solved, n, turns, last, gaps…} or { ok: false, why }.
 --   turns = as a person counts them: neighbouring turns of one face joined, also across a turn of the opposite face
---   burst = the least time any p_burst_n turns in a row took; cv = how uneven the gaps are (deviation / mean)
+--   beats = turns, with two opposite layers turned together (two thumbs) counted once: what a pair of hands does in turn
+--   burst = the least time any p_burst_n beats in a row took; cv = how uneven the gaps are (deviation / mean)
 create or replace function public.cube_replay(p_state text, p_steps jsonb, p_took integer, p_max integer, p_burst_n integer) returns jsonb
 language plpgsql immutable as $$
 declare a int[]; n int; i int; m int; t int; last_t int := 0; s text := p_state; f int; k int; q int; tm int[] := '{}';
-        sf int[] := '{}'; sq int[] := '{}'; top int := 0; burst int; g numeric; sum numeric := 0; sq2 numeric := 0; cv numeric;
+        sf int[] := '{}'; sq int[] := '{}'; top int := 0; burst int; g numeric; b int := 0; pair boolean := true; sum numeric := 0; sq2 numeric := 0; cv numeric;
 begin
   if p_steps is null or jsonb_typeof(p_steps) <> 'array' or jsonb_array_length(p_steps) < 2 or jsonb_array_length(p_steps) % 2 = 1
      or jsonb_array_length(p_steps) > 2 * p_max then return jsonb_build_object('ok', false, 'why', 'steps'); end if;
@@ -173,11 +174,15 @@ begin
     if t < last_t or t > p_took then return jsonb_build_object('ok', false, 'why', 'time'); end if;
     -- solved already: a finished cube is not turned on
     if i > 1 and public.cube_solved(s) then return jsonb_build_object('ok', false, 'why', 'after'); end if;
-    s := public.cube_turn(s, m); tm := tm || t;
+    s := public.cube_turn(s, m); f := m / 3;
+    if not pair and t - last_t <= 150 and f = (a[2 * i - 3] / 3 + 3) % 6 then pair := true;
+    else
+      pair := false; b := b + 1; tm := tm || t;
+      if b >= p_burst_n and (burst is null or t - tm[b - p_burst_n + 1] < burst) then burst := t - tm[b - p_burst_n + 1]; end if;
+    end if;
     if i > 1 then g := t - last_t; sum := sum + g; sq2 := sq2 + g * g; end if;
-    if i >= p_burst_n and (burst is null or t - tm[i - p_burst_n + 1] < burst) then burst := t - tm[i - p_burst_n + 1]; end if;
     last_t := t;
-    f := m / 3; k := top; q := m % 3 + 1;
+    k := top; q := m % 3 + 1;
     if k > 1 and sf[k] = (f + 3) % 6 and sf[k - 1] = f then k := k - 1; end if;
     if k > 0 and sf[k] = f then
       sq[k] := (sq[k] + q) % 4;
@@ -188,7 +193,7 @@ begin
     else top := top + 1; sf[top] := f; sq[top] := q; end if;
   end loop;
   if n > 2 and sum > 0 then cv := round(sqrt(greatest(0, sq2 / (n - 1) - (sum / (n - 1)) ^ 2)) / (sum / (n - 1)), 4); end if;
-  return jsonb_build_object('ok', true, 'solved', public.cube_solved(s), 'n', n, 'turns', top, 'first', tm[1], 'last', last_t, 'burst', burst, 'cv', cv);
+  return jsonb_build_object('ok', true, 'solved', public.cube_solved(s), 'n', n, 'turns', top, 'beats', b, 'first', tm[1], 'last', last_t, 'burst', burst, 'cv', cv);
 end $$;
 
 -- A solve that does not fit a person's hands: null when it does.
@@ -197,7 +202,7 @@ language sql stable security definer set search_path = public as $$
   select case
     when (p_rep ->> 'turns')::int < public.cube_cfg('min_turns') then 'short'
     when p_ms < public.cube_cfg('min_ms') then 'fast'
-    when (p_rep ->> 'turns')::numeric * 1000 / greatest(p_ms, 1) > public.cube_cfg('max_tps')
+    when least((p_rep ->> 'turns')::int, (p_rep ->> 'beats')::int)::numeric * 1000 / greatest(p_ms, 1) > public.cube_cfg('max_tps')
       or (p_rep ->> 'burst')::numeric < public.cube_cfg('burst_ms') then 'rate'
     when (p_rep ->> 'n')::int >= public.cube_cfg('even_n') and (p_rep ->> 'cv')::numeric < public.cube_cfg('even_cv') then 'even' end
 $$;
@@ -511,6 +516,8 @@ begin
   if not (rep ->> 'solved')::boolean or (rep ->> 'turns')::int <> 2 or (rep ->> 'burst')::int <> 300 then raise exception 'puzzle_cube: replay %', rep; end if;
   if (public.cube_replay(solved, '[0, 100, 3, 50]'::jsonb, 5000, 100, 2) ->> 'ok')::boolean then raise exception 'puzzle_cube: time runs back'; end if;
   if (public.cube_replay(solved, '[3, 1, 12, 2, 5, 3]'::jsonb, 5000, 100, 2) ->> 'turns')::int <> 1 then raise exception 'puzzle_cube: R L R'' is one turn'; end if;
+  rep := public.cube_replay(public.cube_turn(public.cube_turn(solved, 5), 12), '[3, 100, 14, 100]'::jsonb, 5000, 100, 2);  -- both sides at the same moment
+  if not (rep ->> 'solved')::boolean or (rep ->> 'beats')::int <> 1 or rep -> 'burst' <> 'null'::jsonb then raise exception 'puzzle_cube: two layers at once %', rep; end if;
   if public.cube_period('2026-12-23') <> 1 or public.cube_period('2026-12-24') <> 2 or public.cube_period('2026-12-20') <> 0 or public.cube_period_start(2) <> '2026-12-24' then raise exception 'puzzle_cube: period'; end if;
 end $$;
 
