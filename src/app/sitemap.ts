@@ -68,6 +68,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified,
     changeFrequency,
     priority: locale === 'ko' ? priority : Math.round(priority * 0.9 * 10) / 10,
-    alternates: { languages: { ko: `${BASE_URL}/ko${path}`, en: `${BASE_URL}/en${path}`, 'x-default': `${BASE_URL}/ko${path}` } },
+    // Same hreflang set as the page <head> (src/lib/seo.ts): x-default is the English page.
+    alternates: { languages: { ko: `${BASE_URL}/ko${path}`, en: `${BASE_URL}/en${path}`, 'x-default': `${BASE_URL}/en${path}` } },
   })));
 }

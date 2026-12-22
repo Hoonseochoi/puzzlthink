@@ -27,7 +27,8 @@ export function pageMetadata({ locale, path = '', title, description, keywords, 
     keywords,
     alternates: {
       canonical: url,
-      languages: { ko: `${SITE_URL}/ko${path}`, en: `${SITE_URL}/en${path}`, 'x-default': `${SITE_URL}/ko${path}` },
+      // x-default is what Google shows searchers who are neither Korean nor English: give them English.
+      languages: { ko: `${SITE_URL}/ko${path}`, en: `${SITE_URL}/en${path}`, 'x-default': `${SITE_URL}/en${path}` },
     },
     openGraph: {
       type: 'website', url, siteName: SITE_NAME, title: ogTitle, description,

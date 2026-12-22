@@ -6,7 +6,12 @@ export const routing = defineRouting({
     locales: ['en', 'ko'],
     defaultLocale: 'ko',
     localePrefix: 'always',
-    localeDetection: true
+    localeDetection: true,
+    // No hreflang `Link` response header from the middleware. On Workers it was built from the request host, so
+    // vinext's inner render added a second set on http://127.0.0.1:<port>, and its x-default was the bare path,
+    // which sends anyone who isn't English to Korean. Every indexable page already lists its alternates in <head>
+    // (pageMetadata in src/lib/seo.ts), absolute on www and with x-default → /en: that is the one source now.
+    alternateLinks: false
 });
 
 const navigation = createNavigation(routing);
