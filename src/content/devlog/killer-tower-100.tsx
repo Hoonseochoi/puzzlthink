@@ -6,6 +6,7 @@ import type { DevlogArticle } from './types';
 import { Links, type Loc } from './masters-kit';
 import { PLAYER_COLUMNS, MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT } from './ranker-shared';
+import { KillerSpeech } from './data/killer-speech';
 
 const TAKEN = '2026-12-21';
 const T = { attempts: 454, clears: 100, fails: 20, restarts: 334, firstTry: 54, hours: 19, sittings: 13, players: 181, fifty: 15, next: 93 };
@@ -131,6 +132,12 @@ function copy(loc: Loc): DevlogArticle['ko'] {
     summary: ko ? `퍼즐의 탑 100층 첫 정복. 도전 ${T.attempts}번, 3일 8시간 46분. 히든 워드 확장판 68번, 3층 오목 34번의 벽과 하루 58개 층의 기록.` : `The first clear of Puzzle Tower floor 100: ${T.attempts} attempts in 3 days 8 hours. The walls, 58 floors in a day, and the last thirteen.`,
     sections: [
       {
+        id: 'key-speech',
+        title: ko ? '100층 첫 번째 달성자의 소감문' : 'In their own words: the first to floor 100',
+        lead: ko ? '킬러님이 이 글에 직접 남겨 주신 소감이에요. 댓글 일곱 개로 나눠 쓰신 것을 한 편으로 이어 그대로 옮겼어요.' : '킬러 left these words under this post, across seven comments. Here they are as one piece.',
+        blocks: [{ type: 'figure', node: <KillerSpeech loc={loc} />, wide: true }],
+      },
+      {
         id: 'records',
         title: ko ? '100층까지의 기록' : 'The record to floor 100',
         blocks: [
@@ -211,9 +218,9 @@ function copy(loc: Loc): DevlogArticle['ko'] {
           { type: 'p', text: ko
             ? `${T.attempts}번, 정말 고생 많으셨어요. 퍼즐의 탑을 끝까지 오른 첫 분이 나와서 저희도 정말 기뻐요. 1층 슬리더링크부터 100층 슬리더링크까지, 퍼즐과 AI 대전과 단어 게임을 가리지 않고 넘어 준 기록이 이 탑을 만든 저희에게도 큰 선물이에요.`
             : `${T.attempts} attempts: thank you, and well done. We are truly happy that someone has climbed Puzzle Tower all the way. From the Slitherlink on floor 1 to the Slitherlink on floor 100, through puzzles, AI matches and word games alike, this record is a gift to us who built the tower, too.` },
-          { type: 'callout', tone: 'tip', title: ko ? '킬러님, 100층에 선 소감을 들려주세요' : '킬러, tell us how it felt at the top', text: ko
-            ? '**이 글 아래 댓글에 소감을 남겨 주세요.** 어느 층이 가장 힘들었는지, 94층에서 무슨 생각을 했는지, 다음에 오를 분들께 하고 싶은 말도 좋아요. 킬러님의 댓글은 "주인공" 표시와 함께 맨 위에 보여요.'
-            : '**Leave a comment below this post.** Which floor was hardest, what went through your mind on floor 94, a word for the next climbers: anything. Your comment shows at the top, marked "Featured player".' },
+          { type: 'callout', tone: 'tip', title: ko ? '킬러님, 소감 정말 고마워요' : '킬러, thank you for your words', text: ko
+            ? '보내 주신 소감은 **이 글 맨 위에 그대로** 실었어요. 일곱 개로 나눠 쓰신 댓글도 아래에 하나로 모아 두었어요. 글을 읽으신 분들도 축하 댓글을 남겨 주세요.'
+            : 'Your words are now **at the top of this post**, just as you wrote them, and your seven comments below are joined into one. Readers, leave a word of congratulations too.' },
           { type: 'h3', text: ko ? '함께 보기' : 'More' },
           { type: 'figure', node: <Links items={[
             { href: '/puzzle-tower', label: ko ? '퍼즐의 탑 오르기' : 'Climb Puzzle Tower', sub: ko ? '100층짜리 탑, 층마다 다른 게임' : 'A hundred floors, a different game on each' },
@@ -243,7 +250,7 @@ const article: DevlogArticle = {
   category: 'players',
   games: ['slitherlink', 'threeStoryOmok', 'hiddenWordPlus', 'fogSlither', 'wallgo2'],
   published: '2026-12-21',
-  updated: '2026-12-21',
+  updated: '2026-12-22',
   ko: copy('ko'),
   en: copy('en'),
 };
