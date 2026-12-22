@@ -34,6 +34,7 @@ import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 
 type Mode = 'challenge' | 'beat' | 'practice';
@@ -83,6 +84,7 @@ const readMode = (): Mode => {
 export default function SlitherGame() {
   const t = useTranslations('Slitherlink');
   const tc = useTranslations('Common');
+  const ts = useTranslations('ShareEvent');
   const locale = useLocale();
   const { user, ready, configured, nickname } = useAuth();
   const { theme, motion } = useSlitherPrefs();
@@ -677,6 +679,12 @@ export default function SlitherGame() {
                       </button>
                     </div>
                   </>}
+                  {/* 「SNS에 공유해 주세요!」 below the ad and its buttons (MomentShare): a clear, or a clear that ranks */}
+                  {phase === 'solved' && (mode === 'practice' || (result?.ok && !flagReason)) && <MomentCard className="mt-4" moment={{
+                    kind: mode !== 'practice' && result?.rank ? 'rank' : 'clear', game: 'slitherlink', url: `/${locale}/slitherlink`,
+                    text: ts('momentTimed', { game: tc('slitherlink'), detail: `${dots}×${dots}`, time: formatClock(mode === 'practice' ? endMs : result?.ms ?? endMs) })
+                      + (mode !== 'practice' && result?.rank ? ts('momentRankTail', { rank: result.rank }) : ''),
+                  }} />}
                   {phase === 'solved' && (mode === 'practice' || result?.ok) && <ResultSupportCard won className="mt-4" />}
                 </div>
               )}

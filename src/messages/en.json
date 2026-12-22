@@ -7173,7 +7173,12 @@
     "psDesc_50": "Take 50 different maps",
     "psDesc_100": "Take 100 different maps",
     "psDesc_hole": "Take a black hole map",
-    "psDesc_flash": "Clear a challenge map in under a minute"
+    "psDesc_flash": "Clear a challenge map in under a minute",
+    "eventTitle": "EVENT",
+    "eventRule": "Limited-time event icons",
+    "evShareDesc": "Share event (until Jan 4, 2027): introduced PUZZLTHINK on Threads or X, tagging @puzzlthink.",
+    "evShareJoin": "Join to get it",
+    "evShareEnded": "The event is over"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7363,7 +7368,10 @@
     "psLine_50": "Hung the aurora over 50 constellations.",
     "psLine_100": "100 maps: a snug master with a galaxy in tow.",
     "psLine_hole": "Filled a hidden black hole without a gap.",
-    "psLine_flash": "Filled a map in under a minute, like a comet."
+    "psLine_flash": "Filled a map in under a minute, like a comet.",
+    "ev_share": "Word of Mouth",
+    "popupTitleEvent": "An event-only icon!",
+    "evLine_share": "Thank you for telling people about PUZZLTHINK."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -12201,7 +12209,8 @@
     "line_luck_15": "Three Doors room 15 · 1 in 438",
     "line_luck_20": "Three Doors room 20 · 1 in 3,325",
     "line_luck_curse": "Three Doors Hell Clover · bad luck is luck too",
-    "line_snug": "Owner of the star maps"
+    "line_snug": "Owner of the star maps",
+    "line_event": "Event-only icon"
   },
   "FocusMode": {
     "shrink": "Shrink",
@@ -12792,5 +12801,57 @@
     "holesDay": "Black holes of {day}",
     "dayNote": "Maps never close. An earlier day’s map can still be claimed if it has no owner, or stolen if it has one.",
     "dayEmpty": "Couldn’t load this day’s maps."
+  },
+  "ShareEvent": {
+    "eyebrow": "SHARE EVENT",
+    "close": "Close",
+    "back": "Back",
+    "iconLine": "Event-only icon “Word of Mouth”",
+    "title": "Tell people about PUZZLTHINK!",
+    "lead": "Introduce PUZZLTHINK on Threads or X and tag <tag>@puzzlthink</tag>. Everyone who joins in gets an event-only icon.",
+    "goThreads": "Post on Threads",
+    "goX": "Post on X",
+    "prefilled": "The {tag} tag, #퍼즐띵크 and the site link are filled in. Please post it publicly.",
+    "toClaim": "Verify and get the icon",
+    "later": "Later",
+    "until": "Until Jan 4, 2027, 23:59 KST",
+    "claimTitle": "Paste the link to your post",
+    "grantedTitle": "The icon is yours!",
+    "claimLead": "Paste the link to a post that tags {tag} and we check it right away.",
+    "placeholder": "Link to your x.com/… or threads.com/… post",
+    "send": "Verify",
+    "loginLead": "The icon goes to a member account. Sign in, then paste your post’s link.",
+    "loginClaim": "Sign in and verify",
+    "rules": "One post verifies one account · one icon per account · until Jan 4, 2027, 23:59 KST · the icon stays after the event.",
+    "ok": "OK",
+    "stGranted": "Granted",
+    "stChecking": "Checking",
+    "stRetry": "Please check again",
+    "lineGranted": "“Word of Mouth” is now your profile icon. You can switch it in Records any time.",
+    "lineChecking": "We are reading your post. Just a moment.",
+    "linePending": "The operator will look at your post and send the icon, usually within a day.",
+    "lineNoTag": "We could not find {tag} in the post. Paste the link to a post that tags it.",
+    "lineNotFound": "We could not find the post. Check that it is public and the link is right.",
+    "lineOperator": "The operator found the post did not meet the rules (tag, public). Please verify with another post.",
+    "err_invalid": "Paste a link to an X post (x.com …/status/…) or a Threads post (threads.com/@…/post/…).",
+    "err_taken": "Another account already verified this post.",
+    "err_busy": "We are still checking the post you sent. You can send another once it is done.",
+    "err_rate": "Please try again in a little while.",
+    "err_ended": "The event is over. Thank you for joining in!",
+    "err_failed": "Could not send it. Please try again shortly.",
+    "stripTitle": "Share event · limited icon",
+    "stripSub": "Introduce PUZZLTHINK on Threads or X, tag {tag}",
+    "stripGo": "Join",
+    "momentTitle": "Share it on social!",
+    "momentSub": "Show off this moment on X or Threads.",
+    "momentEvent": "Verify a post tagging {tag} for the event-only icon",
+    "momentThreads": "Threads",
+    "momentNever": "Don't show again",
+    "momentClear": "Cleared {game}! 🎉",
+    "momentRecord": "New {game} record: {score}! 🔥",
+    "momentRank": "#{rank} on the {game} ranking! 🏆",
+    "momentRankTail": " Now #{rank} on the ranking! 🏆",
+    "momentFloor": "Cleared floor {floor} of the Puzzle Tower! 🗼",
+    "momentTimed": "Cleared {game} {detail} in {time}! 🎉"
   }
 }

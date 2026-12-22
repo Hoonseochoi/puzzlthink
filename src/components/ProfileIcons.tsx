@@ -46,6 +46,7 @@ export type IconRef =
   | { kind: 'ptower'; floor: TowerIconFloor } // tw-10 … tw-100: 퍼즐의 탑, one per ten floors cleared (puzzleTower/TowerIcons)
   | { kind: 'luck'; rooms: TdBadgeRooms } // td-5 … td-20: 3개의 문, reached room 5 / 10 / 15 / 20 (threeDoors/TdIcons)
   | { kind: 'curse' } // td-curse: 3개의 문 「지옥의 네잎클로버」, first-door 헬 endings in a row (threeDoors/TdIcons)
+  | { kind: 'event'; event: 'share' } // ev-share: 공유 이벤트 (2026-12 ~ 2027-01-04), shared PUZZLTHINK tagging @puzzlthink (ShareEventIcon)
   | { kind: 'dev'; tier: 'founder' }; // dev-founder: the site's maker only, never listed (DevIcons)
 
 /** The 2048 block icons, smallest first: one per block from 2048 up to the biggest a 4×4 board can hold. */
@@ -85,6 +86,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   const pt = /^pt-(tester|14d|founder)$/.exec(stone);
   if (pt) return { kind: 'tester', tier: pt[1] as 'tester' | '14d' | 'founder' };
   if (stone === 'dev-founder') return { kind: 'dev', tier: 'founder' };
+  if (stone === 'ev-share') return { kind: 'event', event: 'share' };
   const t = /^t(\d{2,3})$/.exec(stone);
   if (t && Number(t[1]) % 10 === 0 && Number(t[1]) >= 10 && Number(t[1]) <= 100) return { kind: 'play', hours: Number(t[1]) };
   return null;

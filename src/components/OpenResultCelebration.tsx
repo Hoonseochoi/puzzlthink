@@ -10,6 +10,7 @@ import { Fireworks, GAME_LABEL } from './HallCelebration';
 import ShareButtons from './ShareButtons';
 import { CelebrationSupport } from './SupportLink';
 import ResultAd from '@/components/ResultAd';
+import { MomentCard } from './MomentShare';
 
 const SHOW_AFTER_MS = 1400; // let the result screen land first
 const RANK_FROM = 1; // wins needed to appear in the open ranking
@@ -102,6 +103,8 @@ export default function OpenResultCelebration() {
           {open && <button onClick={() => { close(); router.push(`/ranking/${rankSlug(shown.game)}`); }} className={`rounded-[12px] py-3 text-sm font-black ${gold ? 'bg-[#ffd36e] text-[#2a2118] hover:bg-[#ffe09a]' : 'bg-white text-[#17201e] hover:bg-white/90'}`}>{t('viewRanking')}</button>}
           <button onClick={close} className="rounded-[12px] border border-white/15 bg-white/5 py-3 text-xs font-bold text-white/75 hover:bg-white/10">{t('close')}</button>
         </div>
+        {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare): a ranking entry or a climb */}
+        {open && after !== null && (up || top5) && <MomentCard key={`${shown.game}-${after}`} className="mt-4" moment={{ kind: 'rank', game: `open:${shown.game}`, url: rankPath(locale, shown.game), text: tc('shareOpenRank', { game, rank: after }) }} />}
       </div>
     </div>
   );

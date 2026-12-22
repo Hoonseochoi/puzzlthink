@@ -33,6 +33,7 @@ import RankBlock from './merge2048/RankBlock';
 import { FitTile } from './OpenMatchCard';
 import StoneAvatar, { Stone } from './StoneAvatar';
 import { AppTesterStrip } from './AppTesterInvite';
+import { ShareEventStrip } from './ShareEvent';
 import OriginalsRow from './OriginalsRow';
 import HomeOriginalsStrip from './HomeOriginalsStrip';
 import OpenBar from './OpenBar';
@@ -600,9 +601,10 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         {/* every game's rules and description: the /games page (it used to be the 게임 tab) */}
         <Link href="/games" className="mt-3 flex items-center justify-center gap-0.5 rounded-2xl bg-white py-2.5 text-[12px] font-black text-black/60 ring-1 ring-black/10 active:scale-[.985]">{t('gamesGuide')}<ChevronRight size={13} /></Link>
 
-        {/* Below the game list: PUZZLTHINK ORIGINAL (the site's own games), then the tester's card. */}
+        {/* Below the game list: PUZZLTHINK ORIGINAL (the site's own games), then the tester's and the share event's cards. */}
         {cat === 'all' && <OriginalsRow Preview={Preview} isNew={(id) => NEW.includes(id)} onOpen={pushRecent} className="mt-5" />}
         <AppTesterStrip className="mt-4" />
+        <ShareEventStrip className="mt-4" />
 
         <div id="open-match" className="mt-6 scroll-mt-16">{openMatch}</div>
         <IconCollectionLink className="mt-4" />

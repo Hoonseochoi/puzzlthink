@@ -26,6 +26,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'piece': case 'hell': case 'open': return 'legend';
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
+    case 'event': return 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'true' || ref.tier === 'a' || ref.tier === 'b' ? 'rare' : null;
     case 'region': return ref.tier === 'throne' || ref.tier.startsWith('champ') ? 'legend' : ref.tier === 'king' ? 'epic' : ref.tier === 'win' ? 'rare' : null;
@@ -67,6 +68,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'mansion': return ref.tier.startsWith('r') ? 'line_mansion_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_mansion';
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
+    case 'event': return 'line_event';
     default: return null;
   }
 }

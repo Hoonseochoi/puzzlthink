@@ -33,6 +33,7 @@ import { TOWER_ICON_FLOORS, towerIconNameKey } from './puzzleTower/TowerIcons';
 import { TD_BADGE_ROOMS, tdIconNameKey } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import { AppTesterStrip } from './AppTesterInvite';
+import { openShareEvent, shareEventOpen } from '@/lib/shareEvent';
 import { SupporterCoverCard } from './SupporterCover';
 
 const CROWN_GAMES = (Object.keys(CERT_GAMES) as GameId[]).filter((g) => gameFromSlug(rankSlug(g)));
@@ -256,6 +257,34 @@ export default function IconCollection() {
             })}
           </ul>
           <AppTesterStrip className="relative mt-4" />
+        </section>
+
+        {/* EVENT: limited-time event icons (ev-share: 20280101000500_share_event.sql, src/components/ShareEvent.tsx) */}
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#ff8a6a]/35 bg-[radial-gradient(ellipse_at_50%_0%,#4a1a10,#120c0b_72%)] p-5 text-white sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#ff6b4a]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 font-mono text-lg font-black tracking-[0.18em]"><Sparkles size={18} className="text-[#ff8a6a]" />{t('eventTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffc2ad]">{t('eventRule')}</p>
+          <ul className="relative mt-5 grid gap-3 sm:grid-cols-3">
+            {(() => {
+              const icon = 'ev-share';
+              const mine = owned.has(icon);
+              const name = ti('ev_share');
+              const open = () => setDetail({ key: icon, icon, name, dark: true });
+              return (
+                <li role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                  className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/30 ${mine ? 'border-[#ff8a6a]/70 bg-[#ff6b4a]/12' : 'border-white/10 bg-white/[0.04]'}`}>
+                  {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff8a6a] text-[#2a0c06]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                  <Stone name={name} size={96} icon={icon} />
+                  <span className="mt-3 text-sm font-black text-[#ffc2ad]">{name}</span>
+                  <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t('evShareDesc')}</span>
+                  {holderLine(icon) && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffc2ad]"><Users size={10} />{holderLine(icon)}</span>}
+                  {!mine && (shareEventOpen()
+                    ? <button type="button" onClick={(e) => { e.stopPropagation(); openShareEvent(); }} className="mt-2.5 rounded-full bg-[#ff6b4a] px-3 py-1 text-[11px] font-black text-white">{t('evShareJoin')}</button>
+                    : <span className="mt-2.5 text-[10.5px] font-bold text-white/40">{t('evShareEnded')}</span>)}
+                </li>
+              );
+            })()}
+          </ul>
         </section>
 
         {/* 퍼즐 크라임 EP.1: clear and grades granted as a run finishes, the ranking places by refresh_ms_tops
