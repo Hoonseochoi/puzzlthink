@@ -100,8 +100,8 @@ export default function CubeGame() {
   const worn: CubeSettings = allowed.includes(settings.design) ? settings : { ...settings, design: 'basic' };
   const left = lobby ? Math.max(0, lobby.closesAt - now) : 0;
   const leftText = lobby ? span(left, t) : null;
-  const icon = (label: string, on: () => void, node: ReactNode, pressed?: boolean) => (
-    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={on} className="pc-btn grid h-9 w-9 place-items-center rounded-xl">{node}</button>
+  const icon = (label: string, on: () => void, node: ReactNode, pressed?: boolean, cls = 'grid') => (
+    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={on} className={`pc-btn ${cls} h-9 w-9 place-items-center rounded-xl`}>{node}</button>
   );
 
   return (
@@ -115,8 +115,9 @@ export default function CubeGame() {
         <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {icon(t('help'), () => setPanel('help'), <CircleHelp size={17} />)}
           <GameUpdates game="puzzle_cube" /><BugReport dark={false} />
-          {icon(t('music'), music.toggle, <Music2 size={16} className={music.on ? 'text-[#1668e8]' : 'opacity-35'} />, music.on)}
-          {icon(t('sound'), () => { const v = !sound; setSound(v); setCubeSound(v); }, sound ? <Volume2 size={16} /> : <VolumeX size={16} className="opacity-45" />, sound)}
+          {/* a narrow phone has room for the music only: both switches are in the settings too */}
+          {icon(t('music'), music.toggle, <Music2 size={16} className={music.on ? 'text-[#1668e8]' : 'opacity-35'} />, music.on, 'hidden min-[340px]:grid')}
+          {icon(t('sound'), () => { const v = !sound; setSound(v); setCubeSound(v); }, sound ? <Volume2 size={16} /> : <VolumeX size={16} className="opacity-45" />, sound, 'hidden min-[420px]:grid')}
           {icon(t('settings'), () => setPanel('settings'), <Settings2 size={16} />)}
           <LanguageSwitcher compact />
         </div>
