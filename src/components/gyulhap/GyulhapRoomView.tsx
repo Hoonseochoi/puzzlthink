@@ -6,6 +6,7 @@ import { Clock3, Copy, Crown, Flag, Info, Loader2, RotateCcw, Share2, Swords, Us
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -78,6 +79,7 @@ export default function GyulhapRoomView({ code }: { code: string }) {
           {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
           {state.phase === 'finished' && <ResultAd className="!pb-1" />}
           {state.phase === 'finished' && (me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>)}
+          {state.phase === 'finished' && <GameReviews game="gyulhap" />}
         </div>}
       </section>
       <aside className="flex flex-col gap-4">{state.phase === 'playing' && <GyulFound cards={state.cards} found={state.found} title={tg('foundTitle')} empty={tg('foundEmpty')} className="hidden lg:block" />}<section className={PANEL}><div className="mb-3 flex items-center justify-between"><p className={PANEL_TITLE}>{t('players')}</p><span className={CHIP}><Users size={12} />{activeCount}/4</span></div>{Array.from({ length: state.phase === 'lobby' ? 4 : state.playerCount }, (_, seat) => <div key={seat} data-chat-seat={state.seats[seat]?.id} className={`${playerRow(state.turn === seat && state.phase === 'playing')} mb-2`}><span className="h-3 w-3 rounded-full" style={{ background: COLORS[seat] }} /><span className="min-w-0 flex-1 truncate text-sm font-black">{seatName(seat)}</span>{seat === 0 && <Crown size={12} className="text-[#f2c14e]" />}</div>)}</section>

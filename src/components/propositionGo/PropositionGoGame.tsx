@@ -36,6 +36,7 @@ import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRankedTick, useWeek, useWeekRows } from './PropWeekly';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 
@@ -483,6 +484,7 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
       <KakaoPlayButton url={`/${locale}/proposition-go`} text={t('shareHead', { day })} className="w-full min-h-[44px] rounded-[12px]" />
       <SocialShareButtons url={`/${locale}/proposition-go`} text={t('shareHead', { day })} buttonClassName="rounded-[12px]" />
       <p className="text-center text-[11.5px] font-bold text-white/50">{t('nextSet', { t: `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` })}</p>
+      <GameReviews game="proposition_go" />
       <WeekTopBlock week={week} />
       <PropPodium day={result.day} />
       <div className="rounded-[14px] border border-white/10 bg-black/30 p-3 lg:hidden">
@@ -678,6 +680,7 @@ function Practice() {
           extra={<button type="button" onClick={() => setShown(puzzle.answer)} className="flex items-center gap-1 text-[11px] font-bold text-white/45 hover:text-white"><Eye size={12} />{t('showAnswer')}</button>} />
       )}
       <p className="text-center text-[10.5px] font-bold text-white/35">{t(`${TIER_KEY[tier]}Sub`)}</p>
+      {finish && !shown && <GameReviews game="proposition_go" />}
     </div>
   );
 }

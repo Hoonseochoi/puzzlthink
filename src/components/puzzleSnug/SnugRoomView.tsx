@@ -14,6 +14,7 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import InviteCode from '@/components/ui/InviteCode';
 import RoomAlerts from '@/components/RoomAlerts';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { useSnugRoom } from '@/hooks/useSnugRoom';
 import { setRoomPlaying } from '@/lib/roomChat';
@@ -398,6 +399,7 @@ export default function SnugRoomView({ code }: { code: string }) {
               <button type="button" onClick={() => dispatch({ t: 'lobby' })} className={cta}><RotateCcw size={14} />{t('bt.again')}</button>
             </div>
           ) : <p className={`text-center text-[12.5px] ${muted}`}>{t('bt.againWait')}</p>}
+          <GameReviews game="puzzle_snug" className="mt-4" />
         </section>
       </div>
       <aside className="min-w-0 lg:order-1">

@@ -10,6 +10,8 @@ import AuthButton from './AuthButton';
 import { clearPendingGame } from '@/lib/stats';
 import { ResultSupportCard } from './SupportLink';
 import ResultAd from './ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
+import { gamesOfPath } from './ResultTickets';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
 import { KakaoPlayButton, useGameName } from './ui/KakaoShareButton';
@@ -131,6 +133,8 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
       </div>
       </div>
       {replay}
+      {/* 게임 리뷰, below every button (its height is held from the start) */}
+      <GameReviews game={gamesOfPath(gamePath)[0]} className="mt-5" />
       <MomentShare moment={shown} show={showMoment} className="mt-5" />
       <RecordPrompt />
       <ResultSupportCard won={won} className="mt-5" />

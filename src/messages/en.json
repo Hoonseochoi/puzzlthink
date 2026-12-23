@@ -1974,6 +1974,7 @@
     "chPuzzleSnug": "Puzzle Snug · points",
     "mySnug": "{n} clears · {took} taken · best {time}",
     "chPuzzleCube": "Puzzlthink Cube · these 3 days",
+    "chPuzzleCubeLast": "Puzzlthink Cube · last 3 days",
     "myCube": "{n} solved · best {time}"
   },
   "RussianJanggi": {
@@ -13092,7 +13093,7 @@
     "designMine": "You can use a special design · {time} left",
     "ranking": "This period",
     "playersN": "{n, plural, one {# player} other {# players}}",
-    "noRanking": "No times yet. Be the first!",
+    "noRanking": "A new three-day ranking started on {date}. Be the first on it!",
     "me": "Me",
     "rankingNote": "Only your fastest time counts. The number after # is the cube it was set on. The server replays every turn to check it.",
     "lastPeriod": "Last period",

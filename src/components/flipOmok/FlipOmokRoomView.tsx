@@ -10,6 +10,7 @@ import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/Repl
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import StoneIconToggle from '@/components/StoneIconToggle';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
@@ -139,6 +140,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
           : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
         {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
         <button type="button" onClick={() => setHideResult(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{tf('viewBoard')}</button>
+        <GameReviews game="flip_omok" className="mt-4" />
       </div>
     </ResultLayer>
   );

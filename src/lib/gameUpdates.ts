@@ -1,4 +1,4 @@
-import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
+import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -143,6 +143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_cube: {
     name: { ko: '퍼즐띵크 큐브', en: 'Puzzlthink Cube' },
     items: [
+      {
+        date: '12/24', icon: Trophy,
+        ko: { title: '랭킹이 첫 화면에 보여요', desc: '휴대폰에서도 로비 맨 위에 1~3위가 보이고, 누르면 전체 순위로 내려가요. 3일 랭킹이 새로 시작한 직후에는 지난 순위를 보여 줘요.' },
+        en: { title: 'The ranking is on the first screen', desc: 'On a phone the top three now show at the top of the lobby; tap them for the full ranking. Right after a new three-day ranking starts, you see the last one.' },
+      },
       {
         date: '12/23', icon: Hand,
         ko: { title: '큐브 돌리기가 편해졌어요', desc: '이제 앞면 한가운데 블록을 밀 때만 큐브가 통째로 돌아가고, 다른 블록을 밀면 그 층이 바로 돌아가요. 층을 돌릴 수 있는 자리가 훨씬 넓어졌어요.' },
@@ -1829,6 +1834,23 @@ const FOCUS_NOTES: GameUpdate[] = [
   },
 ];
 for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+
+// 게임 리뷰 (src/components/reviews): one note for every game that has reviews.
+const REVIEW_NOTE: GameUpdate = {
+  date: '12/24', icon: MessageSquareText,
+  ko: { title: '게임이 끝나면 별점과 리뷰를 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별점을 고르고 짧은 리뷰를 써 보세요. 리뷰 옆에는 그 사람의 게임 기록이 함께 보여요.' },
+  en: { title: 'Rate and review a game when it ends', desc: 'Pick your stars and write a short review on the result screen or the game page. Each review shows its author\'s record in that game.' },
+};
+// 미스터리 사인 takes stars only (a text could give its hidden rule away).
+const STARS_NOTE: GameUpdate = {
+  ...REVIEW_NOTE,
+  ko: { title: '게임이 끝나면 별점을 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별점을 고를 수 있어요. 숨은 규칙이 알려지지 않게 이 게임은 별점만 받아요.' },
+  en: { title: 'Rate the game when it ends', desc: 'Pick your stars on the result screen or the game page. This game takes stars only, so the hidden rule stays hidden.' },
+};
+const NO_REVIEWS = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion']); // events, and 퍼즐 크라임 with reviews of its own
+for (const [key, log] of Object.entries(GAME_UPDATES)) {
+  if (!NO_REVIEWS.has(key)) log.items = [key === 'mystery_sign' ? STARS_NOTE : REVIEW_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.
 const LOG_KEY: Record<string, string> = { blackWhite2: 'black_white_2', nineMensMorris: 'nine_mens_morris' };

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Blocks, RotateCcw, SkipForward, Timer, Trophy, Undo2 } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -199,6 +200,7 @@ export default function EquationTowerGame() {
                   <span className={`w-8 text-right font-mono font-black ${p.points ? 'text-[#7ee2ae]' : 'text-white/35'}`}>{p.points ? `+${p.points}` : '0'}</span>
                 </li>
               ))}</ul>
+              <GameReviews game="equation_tower" className="mt-4" />
             </div>
           )}
 
@@ -236,6 +238,7 @@ export default function EquationTowerGame() {
                   <button type="button" onClick={next} disabled={building || !live} className={`${BTN_ACCENT} mt-3 w-full py-3 disabled:opacity-60`}><SkipForward size={14} />{building ? c.building : c.next}</button>
                 </div>
               )}
+              {phase === 'done' && last && mode === 'practice' && <GameReviews game="equation_tower" className="mt-4" />}
             </div>
           )}
         </section>

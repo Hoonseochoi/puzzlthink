@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Eye, RotateCcw, SkipForward, Target, Timer, Trophy } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -179,6 +180,7 @@ export default function EquationSignalGame() {
                   <span className={`font-mono font-black ${p.solved ? 'text-[#7ee2ae]' : 'text-white/35'}`}>{p.solved ? c.historyLine(p.guesses) : c.skipped}</span>
                 </li>
               ))}</ul>
+              <GameReviews game="equation_signal" className="mt-4" />
             </div>
           )}
 
@@ -204,6 +206,7 @@ export default function EquationSignalGame() {
                   <button type="button" onClick={newEquation} disabled={!live} className={`${BTN_ACCENT} mt-3 w-full py-3 disabled:opacity-40`}><SkipForward size={14} />{c.next}</button>
                 </div>
               )}
+              {phase === 'done' && last && mode === 'practice' && <GameReviews game="equation_signal" className="mt-4" />}
 
               {phase === 'play' && live && (
                 <div className="mt-3 space-y-2">

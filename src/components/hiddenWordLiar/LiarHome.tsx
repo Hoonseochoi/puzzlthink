@@ -14,6 +14,7 @@ import { LiarStone } from './LiarArt';
 import { useLiarQueue } from './LiarQueue';
 import { markMadeTable } from '@/lib/aiLobby';
 import { OpenTables, useLiarLobby } from './LiarHero';
+import GameReviews from '../reviews/GameReviews';
 import LiarTutorial, { TutorialButton } from './LiarTutorial';
 import { liarCopy } from './copy';
 
@@ -233,6 +234,7 @@ export default function LiarHome({ guide }: { guide?: ReactNode }) {
           </div>
         </aside>
       </main>
+      <div className="mx-auto max-w-[980px] px-4 pb-10"><GameReviews game="hidden_word_liar" place="page" /></div>
       {guide}
       <LiarTutorial />
     </div>

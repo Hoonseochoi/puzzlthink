@@ -49,6 +49,7 @@ import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
@@ -699,6 +700,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                         text={mode === 'practice' ? t('bs_sharePractice', { time: formatClock(endMs) }) : t('bs_shareMap', { time: formatClock(result?.ms ?? endMs) })} />
                     </div>
                   )}
+                  {(mode === 'practice' || result) && <GameReviews game={game} className="mt-4" />}
                   {/* 「SNS에 공유해 주세요!」 below the ad and its buttons (MomentShare): a clear, or a clear that ranks */}
                   {phase === 'solved' && (mode === 'practice' || (result?.ok && !unsure && !flagReason)) && <MomentCard className="mt-4" moment={{
                     kind: mode !== 'practice' && result?.rank ? 'rank' : 'clear', game, url: `/${locale}${spec.path}`,

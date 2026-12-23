@@ -9,6 +9,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -429,6 +430,7 @@ function FinalStage({ state, mySeat, name, t, p, isHost, starting, onAgain }: { 
           </li>
         ))}
       </ul>
+      <GameReviews game="hidden_word_plus" className="mt-5" />
     </section>
   );
 }

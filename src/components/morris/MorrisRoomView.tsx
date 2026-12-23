@@ -23,6 +23,7 @@ import { ScoreDots } from './MorrisGame';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
@@ -197,6 +198,7 @@ export default function MorrisRoomView({ code }: { code: string }) {
                             ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
                             : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
                           <button type="button" onClick={() => setHiddenSid(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}>{tm('viewBoard')}</button>
+                          <GameReviews game="nine_mens_morris" className="mt-4" />
                         </>}
                       </div>
                     </ResultLayer>
