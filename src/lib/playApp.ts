@@ -4,7 +4,7 @@
  *  - PLAY_APP_HIDDEN_GAMES — catalog ids of games the app does not offer (empty: every game is in the app). Add one
  *    id to hide a game everywhere in the app; its pages then show the neutral "웹에서 이용할 수 있어요" screen.
  *  - PLAY_APP_HIDE — whole kinds of things: ads, the 히든로그 banner, support links, the install prompt, the
- *    long-form article sections.
+ *    long-form article sections (ads and articles are shown in the app too since 12/2026).
  *
  * How it works, without a flash of web-only content and without making any page dynamic:
  *  1. Detection: the app's start URL carries `?app=play`, and Chrome gives the first page of every app launch (deep
@@ -91,9 +91,10 @@ export const PLAY_APP_HIDE = {
   /**
    * The long-form article sections: 게임 공략 (/guides and every /<game>/guide), 개발 노트, 보드게임 백과,
    * 서바이벌 게임 정리, 게임 이론 and 게임 연구소 (/lab, including 스도쿠 연구소 /lab/sudoku). Links and hubs are hidden; opening one shows the neutral screen. The short
-   * rules / FAQ on each game page stay.
+   * rules / FAQ on each game page stay. Off since the owner's call on 12/23: the app has the 연구소 tab, the 게시글 banner
+   * and every article like the web, except the ones about support (SUPPORT_PATHS).
    */
-  articles: true,
+  articles: false,
   /**
    * Content released on the web but not in the app yet (owner 12/12: EP.2 「퍼즐 저택 살인사건」 stays unreleased in the
    * app): its pages (UNRELEASED_PREFIXES) show the neutral screen, links to them are hidden, and anything marked
@@ -113,6 +114,8 @@ const FALLBACK_ROUTES: Record<string, string> = {};
 
 /** Hosts of the support/donation site (links to them are hidden in the app while PLAY_APP_HIDE.support). */
 const SUPPORT_HOSTS = ['https://ctee.kr'];
+/** Articles that tell how support is rewarded: not in the app either while PLAY_APP_HIDE.support. */
+const SUPPORT_PATHS = ['/devlog/sys-lounge-support'];
 
 type Catalog = readonly { id: string; href: string }[];
 
@@ -176,9 +179,12 @@ export function isUnreleasedPath(pathname: string): boolean {
   return UNRELEASED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
+/** Whether a path is about support, which the app leaves out (only while PLAY_APP_HIDE.support). */
+const isSupportPath = (pathname: string) => PLAY_APP_HIDE.support && SUPPORT_PATHS.includes(stripLocale(pathname).replace(/\/$/, ''));
+
 /** Whether the Play app shows the neutral "available on the web" screen for this path. */
 export function isBlockedInPlayApp(pathname: string, catalog: Catalog): boolean {
-  return isArticlePath(pathname) || isUnreleasedPath(pathname) || !!hiddenGameOfPath(pathname, catalog);
+  return isArticlePath(pathname) || isSupportPath(pathname) || isUnreleasedPath(pathname) || !!hiddenGameOfPath(pathname, catalog);
 }
 
 const sel = (s: string) => s.replace(/["\\]/g, '\\$&');
@@ -206,7 +212,10 @@ export function playAppCss(routes: readonly string[]): string {
     hide.push(`${A} a[href$="/guide"]`, `${A} a[href*="/guide?"]`, `${A} a[href*="/guide#"]`,
       `${A} li:has(> a[href$="/guide"])`, `${A} li:has(> a[href*="/guide#"])`);
   }
-  if (PLAY_APP_HIDE.support) for (const h of SUPPORT_HOSTS) hide.push(`${A} a[href^="${sel(h)}"]`);
+  if (PLAY_APP_HIDE.support) {
+    for (const h of SUPPORT_HOSTS) hide.push(`${A} a[href^="${sel(h)}"]`);
+    for (const p of SUPPORT_PATHS) hide.push(...linkRules(A, p));
+  }
   if (PLAY_APP_HIDE.unreleased) for (const p of UNRELEASED_PREFIXES) hide.push(...linkRules(A, p));
   return `html:not([data-app="${PLAY_APP_VALUE}"]) .play-only{display:none!important}`
     + (hide.length ? `${hide.join(',')}{display:none!important}` : '');
