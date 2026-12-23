@@ -60,6 +60,15 @@ export function pitchDue(now = Date.now()): boolean {
   try { return !localStorage.getItem(INSTALLED_KEY) && now - (Number(localStorage.getItem(REST_KEY)) || 0) >= REST_MS; } catch { return false; }
 }
 
+let launchFirst = false;
+/**
+ * Whether the app launch popup has this page load: the one-time announcements (퍼즐 크라임, the share event) then wait for the
+ * next one, so an Android visitor gets one popup at a time and this one first. True until the page is loaded again.
+ */
+export function launchPopupFirst(): boolean {
+  return (launchFirst ||= isStoreVisitor() && pitchDue());
+}
+
 type RelatedApp = { platform?: string; id?: string };
 let installed: Promise<boolean> | null = null;
 /** Whether Chrome sees the Play app on this phone. False where the browser cannot tell, or takes over 2 seconds. */

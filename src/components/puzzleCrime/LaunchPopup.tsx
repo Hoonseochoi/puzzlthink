@@ -14,6 +14,7 @@ import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { isGamePath } from '@/lib/siteBus';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
+import { launchPopupFirst } from '@/lib/appPitch';
 import { countPromo } from '@/lib/promoEvents';
 import KakaoShareButton from '@/components/ui/KakaoShareButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -38,7 +39,7 @@ export default function PuzzleCrimeLaunchPopup() {
   const skip = isGamePath(pathname) || SKIP.some((p) => pathname === p || pathname.startsWith(`${p}/`)) || pathname.endsWith('/guide');
 
   useEffect(() => {
-    if (skip || !ready) return;
+    if (skip || !ready || launchPopupFirst()) return;
     const key = uid ? `${MEMBER_KEY}:${uid}` : SEEN_KEY;
     try { if (localStorage.getItem(key)) return; } catch { return; }
     let alive = true;

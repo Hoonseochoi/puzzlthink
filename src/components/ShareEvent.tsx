@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, AtSign, BadgeCheck, ChevronRight, Clock3, Loader2, LogIn, RotateCcw, Send, X } from 'lucide-react';
 import { usePathname } from '@/i18n/routing';
+import { launchPopupFirst } from '@/lib/appPitch';
 import { isGamePath } from '@/lib/siteBus';
 import {
   type ClaimError, SHARE_EVENT_HANDLE, SHARE_EVENT_OPEN_EVENT, type ShareEventState, claimShareEvent, loadShareEvent,
@@ -113,7 +114,7 @@ export function ShareEventPopup() {
   const due = ready && loaded && shareEventOpen() && !skip && !seenLocally()
     && (!uid || (!!state && !state.seen && state.status !== 'granted' && !state.ended));
   useEffect(() => {
-    if (!due) return;
+    if (!due || launchPopupFirst()) return;
     let alive = true;
     let timer = 0;
     let tries = 0;

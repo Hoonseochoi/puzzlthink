@@ -67,7 +67,8 @@ export default function AppLaunchPopup() {
       if (document.visibilityState !== 'visible' || busy()) { timer = window.setTimeout(tryShow, RETRY_MS); return; }
       setOpen(true);
     };
-    hasPlayApp().then((has) => { if (alive && !has) timer = window.setTimeout(tryShow, FIRST_CHECK_MS); });
+    // The app is here already: nothing to tell, and the announcements that wait for this popup may go on the next load.
+    hasPlayApp().then((has) => { if (has) restPitch(); else if (alive) timer = window.setTimeout(tryShow, FIRST_CHECK_MS); });
     return () => { alive = false; window.clearTimeout(timer); };
   }, [skip, open]);
 
