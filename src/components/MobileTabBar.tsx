@@ -1,10 +1,9 @@
 "use client";
 
 import { useTranslations } from 'next-intl';
-import { Home, MessageCircle, Sparkles, Trophy } from 'lucide-react';
+import { Home, MessageCircle, Trophy } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { isGamePath, openLounge, useLoungeUnread, useOnlineCount } from '@/lib/siteBus';
-import { usePlayApp } from '@/components/playApp/usePlayApp';
 import LabMark from './LabMark';
 
 /**
@@ -13,22 +12,18 @@ import LabMark from './LabMark';
  * middle button: it opens the lounge drawer and shows how many are online), 기록실 (also lit on /icons: the 아이콘 컬렉션 is a sub-tab
  * of the records, RecordsNav), 연구소 (/lab, 게임 연구소: every article section in one place). Inside a game the bar is gone
  * (boards and their buttons reach the bottom edge) and the lounge is a handle on the right edge instead (LoungeChat).
- *
- * In the Play app /lab is an article section (hidden, src/lib/playApp.ts), so its tab is hidden by the link rule and the
- * old 아이콘 tab (.play-only) takes the slot; 기록실 then lights on /records only.
  */
 export default function MobileTabBar() {
   const t = useTranslations('TabBar');
   const pathname = usePathname();
   const online = useOnlineCount();
   const unread = useLoungeUnread();
-  const app = usePlayApp();
   if (isGamePath(pathname)) return null;
 
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const tab = (href: '/' | '/records' | '/icons' | '/lab', label: string, icon: React.ReactNode, on: boolean, className = '') => {
+  const tab = (href: '/' | '/records' | '/lab', label: string, icon: React.ReactNode, on: boolean) => {
     return (
-      <Link href={href} aria-current={on ? 'page' : undefined} className={`relative flex flex-col items-center gap-0.5 pt-2 text-[10px] font-black transition active:scale-95 ${on ? 'text-[#17201e]' : 'text-black/35'} ${className}`}>
+      <Link href={href} aria-current={on ? 'page' : undefined} className={`relative flex flex-col items-center gap-0.5 pt-2 text-[10px] font-black transition active:scale-95 ${on ? 'text-[#17201e]' : 'text-black/35'}`}>
         {on && <i className="absolute top-0 h-[3px] w-6 rounded-full bg-[#17201e]" />}
         {icon}{label}
       </Link>
@@ -51,9 +46,8 @@ export default function MobileTabBar() {
             {online != null ? <><span className="relative flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34c47c] opacity-70" /><span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#34c47c]" /></span>{t('online', { n: online.toLocaleString() })}</> : t('lounge')}
           </span>
         </button>
-        {tab('/records', t('records'), <Trophy size={20} />, under('/records') || (!app && under('/icons')))}
+        {tab('/records', t('records'), <Trophy size={20} />, under('/records') || under('/icons'))}
         {tab('/lab', t('lab'), <LabMark size={22} uid="lab-tab" className={`-my-px ${under('/lab') ? '' : 'opacity-75'}`} />, under('/lab'))}
-        {tab('/icons', t('icons'), <Sparkles size={20} />, under('/icons'), 'play-only')}
       </nav>
     </>
   );

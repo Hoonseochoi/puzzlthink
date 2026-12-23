@@ -7,7 +7,7 @@ import LabMark from './LabMark';
 
 /**
  * A shortcut card to 게임 연구소 (/lab), the same size and shape as IconCollectionLink, placed right under it on the home
- * page. Not in the Play app: /lab is an article section there (data-play-hide="articles", and the link rule in
+ * page. Hidden in the Play app only while PLAY_APP_HIDE.articles is on (data-play-hide="articles", and the link rule in
  * src/lib/playApp.ts hides it too). `uid` keeps the mark's SVG ids unique when the card appears twice on a page.
  */
 export default function LabLink({ tone = 'dark', uid = 'lab-card', className = '' }: { tone?: 'dark' | 'light'; uid?: string; className?: string }) {
