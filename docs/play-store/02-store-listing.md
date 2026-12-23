@@ -87,7 +87,7 @@ PUZZLTHINK puts 60 or so brain games in one app. Play free, on your own or with 
 • Play EP.1 "The Missing Puzzle Maker's Study" and EP.2 "Murder at the Puzzle Mansion" now.
 
 ■ Brain games seen on The Devil's Plan
-• Play Wallgo, Wallgo II, Heavy 13, Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay and Nemo Count online.
+• Play Wall Go, Wall Go II, Heavy 13, Hidden Word, Equation Traffic Light, Tower of Equations, Gradation, Card Janggi, Hit,Stay and Count the Rectangles online.
 • There are games from The Genius too, such as 12 Janggi and Monorail.
 • Take on the AI from easy to very hard, invite a friend with one link, or meet other players in open matches.
 
@@ -113,7 +113,7 @@ Contact: contact@puzzlthink.com
 - 한국어(기본, 방송 언급): `데블스플랜·더 지니어스에 나온 두뇌 게임과 논리 퍼즐을 AI·친구와 온라인으로`
 - 한국어(중립): `벽바둑·십이장기·슬리더링크·히든 워드… 40여 가지 두뇌 게임을 AI·친구와 바로`
 - English (show mention): `Brain games from The Devil's Plan and The Genius, online vs AI or friends`
-- English (neutral): `Wallgo, 12 Janggi, Slitherlink, Hidden Word… 40-odd brain games vs AI or friends`
+- English (neutral): `Wall Go, 12 Janggi, Slitherlink, Hidden Word… 40-odd brain games vs AI or friends`
 
 ## 자세한 설명 — 한국어 (기본)
 
@@ -162,8 +162,8 @@ Brain games that get better the more you think, all in one place.
 Play 40-odd games online for free: games seen on brain-survival shows such as The Devil's Plan and The Genius, plus classic logic puzzles.
 
 ■ Games
-• Versus: Wallgo, Wallgo II, 12 Janggi, Russian Janggi, Card Janggi, Laser Janggi, Blind Gomoku, Point Omok, Flip Omok, 4 Player 3 In a Row, Nine Men's Morris, Black & White, Black & White II, Color Link Duel
-• Mind games: Hidden Word (and its Expansion), Equation Signal, Tower of Equations, Gradation, Heavy 13, Nemo Count, Piggy Bank, Hexagon, Gyul! Hap!, Time Auction, Indian Poker, Two-Sided Poker, Hit,Stay, Sniper Hold'em, Russian Roulette
+• Versus: Wall Go, Wall Go II, 12 Janggi, Russian Janggi, Card Janggi, Laser Janggi, Blind Gomoku, Point Gomoku, Flip Omok, 4 Player 3 In a Row, Nine Men's Morris, Black & White, Black & White II, Color Link Duel
+• Mind games: Hidden Word (and its Expansion), Equation Traffic Light, Tower of Equations, Gradation, Heavy 13, Count the Rectangles, Piggy Bank, Hexagon, Gyul! Hap!, Time Auction, Indian Poker, Two-Sided Poker, Hit,Stay, Sniper Hold'em, Russian Roulette
 • Logic puzzles: Slitherlink, Nonogram, Star Battle, Masyu, Binairo, One Stroke, Color Link, Monorail, Magic Square Swap, Sudoku, 2048
 
 ■ Solo or with friends
