@@ -21,6 +21,7 @@ import importlib.util  # noqa: E402
 
 from common import ADS_FIRST_FULL_DAY, ARCHIVE_START, BIZ, KST, REPO, SERIES_START, day_path, days_between, load, now, parse_day, ratio, save, shift  # noqa: E402
 import make_report as mr  # noqa: E402
+import playapp  # noqa: E402
 import stock  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("dash_collect", os.path.join(HERE, "..", "dashboard", "collect.py"))
@@ -419,6 +420,7 @@ def day_facts(series, day, ga, gsc, errors):
         t["clear_rate"] = ratio(t["clears"], t["attempts"])
         for w in t.get("wall") or []:
             w["name"], w["rate"] = GAME_KO.get(w["game"], w["game"]), ratio(w["clears"], w["tries"])
+    f["app"] = playapp.facts(series, d, change)
     f["ads"] = ads_day(series, day)
     f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
     f["shipped"] = attempt("git", lambda: shipped(day))
@@ -466,6 +468,8 @@ def main():
     db = attempt("db", lambda: sql(SERIES_SQL.format(a=start, b=last))) or {}
     gs = (attempt("ga_series", lambda: ga_series(ga, start, last)) if ga else None) or {}
     sc = (attempt("gsc_series", lambda: gsc_series(gsc, start, last)) if gsc else None) or {}
+    app_o = (attempt("app_opens", lambda: playapp.opens(ga, SERIES_START, last, iso)) if ga else None) or {}
+    app_i = attempt("play_installs", lambda: playapp.installs(SERIES_START, last)) or {}
     ads = ads_series()
     for d in days_between(start, last):
         row = series.setdefault(d, {})
@@ -476,6 +480,10 @@ def main():
     for d, v in ads.items():
         if d in series:
             series[d]["ads"] = v
+    for src in (app_o, app_i):  # the whole range every time: Play fills its days in late
+        for d, v in src.items():
+            if d in series:
+                series[d]["app"] = {**(series[d].get("app") or {}), **v}
     save(path, dict(sorted(series.items())))
 
     # ---- the day's facts, once
@@ -503,6 +511,8 @@ def main():
             fin["ads"] = {**ads_day(series, d), "settled_on": str(now().date())}
         if "ga" not in fin and str(now().date()) >= shift(d, 3) and old["collected_at"][:10] < shift(d, 3) and _dig(series, (d, "ga", "users")):
             fin["ga"] = {"users": series[d]["ga"]["users"], "sessions": series[d]["ga"]["sessions"], "settled_on": str(now().date())}
+        if "app" not in fin and (old.get("app") or {}).get("store") and old["app"]["store"]["day"] != d and _dig(series, (d, "app", "active")) is not None:
+            fin["app"] = {**playapp.store(series, d, change), "settled_on": str(now().date())}
         if len(fin) > before:
             save(day_path(d, "final.json"), fin)
             print(f"[collect] {d}: settled {', '.join(fin)}")
