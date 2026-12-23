@@ -15,6 +15,7 @@ import { Brand, CubeScreen, Dot, Sheet, useFoot, useShort } from './CubeScreen';
 import { SwipeHint, ZoneLines, swipeOf } from './CubeHints';
 import { tune } from './cubeSound';
 import type { CubeT } from './CubeChallenge';
+import GameReviews from '@/components/reviews/GameReviews';
 
 type Kind = 'few' | 'last' | 'full';
 const KINDS: Kind[] = ['few', 'last', 'full'];
@@ -202,6 +203,7 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
             <button type="button" onClick={() => void mix(kind)} className="pc-cta rounded-2xl py-3.5 text-[14px] font-black">{t('again')}</button>
             <button type="button" onClick={onChallenge} className="rounded-2xl bg-white/10 py-3.5 text-[14px] font-black">{t('toChallenge')}</button>
           </div>
+          <GameReviews game="puzzle_cube" className="mt-4" />
         </Sheet>
       )}
     </CubeScreen>

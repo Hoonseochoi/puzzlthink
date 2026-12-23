@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Clock3, Crown, Loader2, RotateCcw, Trophy, TrendingUp, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { MomentCard } from '@/components/MomentShare';
+import GameReviews from '@/components/reviews/GameReviews';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
@@ -217,6 +218,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice }: { t:
                 <button type="button" onClick={() => void deal()} className="pc-cta flex items-center justify-center gap-1.5 rounded-2xl py-3.5 text-[14px] font-black"><RotateCcw size={15} />{t('nextCube')}</button>
                 <button type="button" onClick={onClose} className="rounded-2xl bg-white/10 py-3.5 text-[14px] font-black">{t('toLobby')}</button>
               </div>
+              <GameReviews game="puzzle_cube" className="mt-4" />
               {o && !o.flag && (
                 <MomentCard className="mt-4" moment={o.best && o.rank && o.rank <= 10
                   ? { kind: 'rank', game: 'puzzle-cube', url, text: `${ts('momentTimed', { game: tc('puzzleCube'), detail: `#${o.no}`, time: fmtCube(o.ms) })}${ts('momentRankTail', { rank: o.rank })}` }

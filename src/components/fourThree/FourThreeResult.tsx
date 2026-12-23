@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Crown, Gem, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import HomeButton from '@/components/ui/HomeButton';
 import { BTN_ACCENT, KICKER, MODAL_BACKDROP } from '@/components/ui/gameUi';
 import { type FtRoom, finalists, missionSucceeded, outcomeFor, playerRanking } from '@/lib/fourThreeRoom';
@@ -45,6 +46,7 @@ function FourThreeResultInner({ room, mySeat, onAgain, waitingLabel }: {
           {onAgain ? <button type="button" onClick={onAgain} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('again')}</button>
             : <span className="flex items-center justify-center text-[11px] text-white/45">{waitingLabel}</span>}
         </div>
+        <GameReviews game="four_three" className="mt-4" />
       </section>
     </div>
   );

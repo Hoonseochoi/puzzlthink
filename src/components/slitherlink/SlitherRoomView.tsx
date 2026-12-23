@@ -21,6 +21,7 @@ import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 
 const COLORS = ['#8f7cff', '#ff6b8a', '#4ac9ff', '#8ce06b'];
 const ROOM_HINTS = 1;
@@ -174,6 +175,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
               <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
               <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
+              <GameReviews game="slitherlink" className="!mt-4" />
             </div>
           ) : <p className="mt-3 text-center text-xs text-white/45">{t('watching')}</p>}
         </>}

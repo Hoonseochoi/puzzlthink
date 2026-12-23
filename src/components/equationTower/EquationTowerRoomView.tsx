@@ -6,6 +6,7 @@ import { BellRing, Check, Copy, Crown, Loader2, Lock, RotateCcw, Share2, Swords,
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import RoomAlerts from '@/components/RoomAlerts';
@@ -204,6 +205,7 @@ export default function EquationTowerRoomView({ code }: { code: string }) {
                 {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
                 <ResultAd className="mt-1" />
                 {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
+                <GameReviews game="equation_tower" className="mt-4" />
               </div>
             )}
           </section>

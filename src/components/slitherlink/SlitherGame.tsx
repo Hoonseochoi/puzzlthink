@@ -34,6 +34,7 @@ import { Link } from '@/i18n/routing';
 import RegionTag from '@/components/RegionTag';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import SlideList from '@/components/stealMaps/SlideList';
@@ -683,6 +684,7 @@ export default function SlitherGame() {
                         <SkipForward size={14} />{mode === 'practice' ? t('next') : mode === 'challenge' ? t('newAgain') : t('otherBoards')}
                       </button>
                     </div>
+                    <GameReviews game="slitherlink" className="mt-4" />
                   </>}
                   {/* 「SNS에 공유해 주세요!」 below the ad and its buttons (MomentShare): a clear, or a clear that ranks */}
                   {phase === 'solved' && (mode === 'practice' || (result?.ok && !flagReason)) && <MomentCard className="mt-4" moment={{

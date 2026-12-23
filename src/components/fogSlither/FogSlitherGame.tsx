@@ -24,6 +24,7 @@ import { FogConfirmBar, FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 import SlideList from '@/components/stealMaps/SlideList';
@@ -801,6 +802,7 @@ function ResultBelow({ view, c, night, share, copied, again, pick, newMap, toBea
           <button type="button" onClick={pick} className={`flex-1 rounded-full py-2.5 text-[13px] font-black ring-1 ${ring}`}>{c.otherSize}</button>
         </>}
       </div>
+      <GameReviews game="fog_slither" tone={night ? 'dark' : 'light'} className="mt-4" />
     </div>
   );
 }

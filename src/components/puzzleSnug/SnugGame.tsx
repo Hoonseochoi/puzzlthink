@@ -20,6 +20,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { Stone } from '@/components/StoneAvatar';
@@ -365,6 +366,7 @@ export default function SnugGame() {
             <button type="button" onClick={restartPractice} className={btn}><RotateCcw size={14} />{t('again')}</button>
           </div>
           {level !== 'hard' && !hints && <button type="button" onClick={() => void newPractice(PRACTICE_LEVELS[PRACTICE_LEVELS.indexOf(level) + 1])} className="mt-2 w-full text-center text-[12px] font-black text-[#b49bff]">{t('levelUp', { level: t(`level.${PRACTICE_LEVELS[PRACTICE_LEVELS.indexOf(level) + 1]}`) })}</button>}
+          <GameReviews game="puzzle_snug" className="mt-4" />
           {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare): a new best, or a clear */}
           <MomentCard className="mt-4" moment={newBest
             ? { kind: 'record', game: 'puzzle-snug', url: `/${en ? 'en' : 'ko'}/puzzle-snug`, text: ts('momentRecord', { game: `${tc('puzzleSnug')} ${t(`level.${practice.level}`)}`, score: fmtMs(doneMs) }) }
@@ -523,6 +525,7 @@ function ChallengeResult({ t, outcome, ms, prevRank, cta, btn, chip, card, muted
         </p>
       )}
       {o && o.badges.length > 0 && <p className="ps-pop mt-2 text-center text-[12px] font-black text-[#ffd76a]">{t('resBadges', { n: o.badges.length })}</p>}
+      <GameReviews game="puzzle_snug" className="mt-4" />
     </div>
   );
 }
