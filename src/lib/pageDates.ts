@@ -4,7 +4,7 @@
 
 /** English pages whose title or text was rewritten after their content file's date (the Korean page did not change). */
 const EN_REVISED: [date: string, paths: string[]][] = [
-  ['2026-12-23', [
+  ['2026-12-24', [
     '', '/games', '/game-list', '/survival-games', '/survival-games/devils-plan-1', '/survival-games/devils-plan-2', '/survival-games/devils-plan-3',
     // The first screen's plain answer, and the title.
     '/wallgo', '/wallgo-2', '/hit-stay', '/heavy13', '/hidden-word', '/nemo-count', '/equation-tower', '/equation-signal', '/color-link-duel', '/card-janggi',

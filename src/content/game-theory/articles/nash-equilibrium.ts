@@ -106,7 +106,7 @@ const article: GTArticle = {
       description: 'A Nash equilibrium is a set of choices where nobody gains by changing only their own. A plain definition, small payoff tables, and how to find one step by step.',
       keywords: ['Nash equilibrium', 'Nash equilibrium example', 'best response', 'game theory basics', 'mixed strategy equilibrium', 'focal point'],
     },
-    updated: '2026-12-23',
+    updated: '2026-12-24',
     title: 'Nash equilibrium: definition and examples',
     lead: 'The point where everyone thinks, "if they stay as they are, so should I."',
     intro: [

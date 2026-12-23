@@ -271,7 +271,7 @@ const guide: GameGuide = {
       'Wall Go II, or Wall Go 2, is a territory game for 2 or 3 players on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wall Go, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
       'This guide starts with exactly which squares each piece reaches, then covers the tricky situations, a 1:1 setup played out move by move, strategy by level, common mistakes and notes on the AI and friend rooms. Coordinates are columns A–G and rows 1–7 from the top. The diagrams draw every piece as a disc, so the text marks them □ (square) and ○ (round).',
     ],
-    updated: '2026-12-23',
+    updated: '2026-12-24',
     gamePageTitle: "How to play Wall Go II — the rules from The Devil's Plan 3",
     summary: 'Where each piece reaches, the tiebreak, 1:1 setup and closing gates, and the Very Hard AI.',
     sections: [

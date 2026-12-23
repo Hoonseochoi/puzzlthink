@@ -94,7 +94,7 @@ const article: WikiArticle = {
       description: 'A solved game is one whose result with perfect play is known. The list: tic-tac-toe, Connect Four, checkers, Othello, gomoku and more, and why chess is not.',
       keywords: ['solved games', 'solved game list', 'winning strategy proof', 'checkers solved', 'Othello solved', 'tic-tac-toe perfect play', 'Connect Four solved'],
     },
-    updated: '2026-12-23',
+    updated: '2026-12-24',
     title: 'What is a solved game? A list of solved board games',
     lead: 'Games where we already know who wins with perfect play. So why do we still play them?',
     intro: [

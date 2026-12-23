@@ -642,7 +642,7 @@
     "logCoWinners": "{players} share the win!",
     "coWin": "{players} share the win",
     "breakWallLabel": "break wall",
-    "v2MetaTitle": "Wall Go 2 — Play Wall Go II Online Free (Devil's Plan 3)",
+    "v2MetaTitle": "Wall Go 2 — Play the Wall Go II Board Game Online Free",
     "v2MetaDescription": "Play Wall Go 2 (Wall Go II) from The Devil's Plan 3 free online, no sign-up. Square pieces go straight, round ones turn, every move adds a wall. AI or friends.",
     "v2Keywords": [
       "Wall Go II",
@@ -2275,7 +2275,7 @@
       },
       "hitStay": {
         "tagline": "Bring your card total closest to the limit. Take one more (HIT) or stop (STAY), and decide how many chips to risk — a five-player survival betting game.",
-        "answer": "Hit, Stay is a five-player betting card game from the semifinal of The Devil's Plan 3. An eight-sided die sets a limit from 5 to 12, everyone gets three cards, and you take one more (hit) or stop (stay). The total closest to the limit without going over takes the pot, and the last player with chips wins. This unofficial fan-made version is free in your browser with no sign-up; AI players fill any empty seat.",
+        "answer": "Hit, Stay (some call it Hit or Stay) is a five-player betting card game from the semifinal of The Devil's Plan 3. An eight-sided die sets a limit from 5 to 12, everyone gets three cards, and you take one more (hit) or stop (stay). The total closest to the limit without going over takes the pot, and the last player with chips wins. This unofficial fan-made version is free in your browser with no sign-up; AI players fill any empty seat.",
         "hook": "Hit or stay, and land <b>closest to the limit</b>.",
         "players": "5 (empty seats are AI)",
         "pace": "10 s to show a card · 30 s per turn in rooms (then the AI takes over)",

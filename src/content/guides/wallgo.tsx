@@ -268,7 +268,7 @@ const guide: GameGuide = {
       'Wall Go is a territory game for 2 or 3 players on a 7×7 board. **On your turn you move one piece up to two squares, then build one wall beside it.** Little by little the walls cut the board apart, and when no two players share an area any more, whoever has the most **squares in the areas holding their pieces** wins. It is about territory like Go, but instead of placing stones you draw borders between squares.',
       'This page has the full rules first: setup, moving, walls, scoring and the tricky cases. After that comes strategy in three levels: placement, blocking, the fight over gates and endgame counting. Board diagrams use columns A–G and rows 1–7 from the top.',
     ],
-    updated: '2026-12-23',
+    updated: '2026-12-24',
     gamePageTitle: "Wall Go online — the Devil's Plan game, on the web",
     summary: 'Edge cases of the rules, placement, the gate fight and endgame counting.',
     sections: [
