@@ -144,6 +144,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐띵크 큐브', en: 'Puzzlthink Cube' },
     items: [
       {
+        date: '12/24', icon: Trophy,
+        ko: { title: '랭킹이 첫 화면에 보여요', desc: '휴대폰에서도 로비 맨 위에 1~3위가 보이고, 누르면 전체 순위로 내려가요. 3일 랭킹이 새로 시작한 직후에는 지난 순위를 보여 줘요.' },
+        en: { title: 'The ranking is on the first screen', desc: 'On a phone the top three now show at the top of the lobby; tap them for the full ranking. Right after a new three-day ranking starts, you see the last one.' },
+      },
+      {
         date: '12/23', icon: Hand,
         ko: { title: '큐브 돌리기가 편해졌어요', desc: '이제 앞면 한가운데 블록을 밀 때만 큐브가 통째로 돌아가고, 다른 블록을 밀면 그 층이 바로 돌아가요. 층을 돌릴 수 있는 자리가 훨씬 넓어졌어요.' },
         en: { title: 'Turning layers is easier', desc: 'Only the block right in the middle of the front turns the whole cube now. Swipe any other block and its layer turns, so there is much more room to turn layers.' },

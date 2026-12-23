@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, CircleHelp, Clock3, Crown, GraduationCap, Hourglass, Loader2, Music2, Settings2, Sparkles, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ChevronDown, CircleHelp, Clock3, Crown, GraduationCap, Hourglass, Loader2, Music2, Settings2, Sparkles, Timer, Trophy, Volume2, VolumeX } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -100,6 +100,7 @@ export default function CubeGame() {
   const worn: CubeSettings = allowed.includes(settings.design) ? settings : { ...settings, design: 'basic' };
   const left = lobby ? Math.max(0, lobby.closesAt - now) : 0;
   const leftText = lobby ? span(left, t) : null;
+  const top = lobby ? (lobby.ranking.length ? lobby.ranking : lobby.last).slice(0, 3) : [];
   const icon = (label: string, on: () => void, node: ReactNode, pressed?: boolean, cls = 'grid') => (
     <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={on} className={`pc-btn ${cls} h-9 w-9 place-items-center rounded-xl`}>{node}</button>
   );
@@ -140,6 +141,15 @@ export default function CubeGame() {
                 {[[t('myRank'), t('rankN', { n: lobby.me.rank })], [t('myTime'), fmtCube(lobby.me.ms)], [t('mySolves'), String(lobby.me.solves)]].map(([k, v]) => <div key={k} className="rounded-xl bg-white/10 px-1 py-2"><dt className="text-[11px] font-bold text-white/60">{k}</dt><dd className="mt-0.5 font-mono text-[18px] font-black">{v}</dd></div>)}
               </dl>
             )}
+            {/* a phone shows the ranking far below: its top three here, or the closed period's while nobody is on the new one */}
+            {(!lobby || !!top.length) && (
+              <button type="button" disabled={!lobby} onClick={() => document.getElementById('cube-ranking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-cube-top className="mx-5 mt-4 block min-h-[118px] w-[calc(100%-2.5rem)] rounded-2xl bg-white/10 px-3.5 py-2.5 text-left md:hidden">
+                {lobby && <>
+                  <span className="flex items-center justify-between text-[12px] font-black text-white/75"><span className="flex items-center gap-1.5"><Trophy size={13} className="text-[#ffd21a]" />{lobby.ranking.length ? t('ranking') : t('lastPeriod')}</span><ChevronDown size={15} /></span>
+                  {top.map((r) => <span key={r.rank} className="mt-1 flex h-6 items-center gap-2 text-[13px] font-bold"><span className="w-5 shrink-0 text-center">{MEDALS[r.rank - 1] ?? r.rank}</span><span className="min-w-0 flex-1 truncate">{r.name ?? '—'}</span><span className="shrink-0 font-mono font-black tabular-nums">{fmtCube(r.ms)}</span></span>)}
+                </>}
+              </button>
+            )}
             <div className="p-5 pt-4">
               {authReady && !user ? (
                 <div className="rounded-2xl bg-white/10 p-3.5"><p className="mb-2.5 break-keep text-[12.5px] font-bold leading-[18px] text-white/80">{t('signInLead')}</p><AuthButton full source="puzzle_cube" /></div>
@@ -174,10 +184,10 @@ export default function CubeGame() {
         </div>
 
         <div className="space-y-4 md:col-start-2 md:row-span-2 md:row-start-1">
-          <section className="rounded-[22px] bg-white p-4 shadow-[0_8px_26px_rgba(27,36,54,.08)]">
+          <section id="cube-ranking" className="scroll-mt-16 rounded-[22px] bg-white p-4 shadow-[0_8px_26px_rgba(27,36,54,.08)]">
             <h2 className="flex items-baseline justify-between"><span className="flex items-center gap-1.5 text-[15px] font-black"><Trophy size={16} className="text-[#1668e8]" />{t('ranking')}</span>{lobby && <span className="text-[12px] font-bold text-[#1b2436]/50">{t('playersN', { n: lobby.players })}</span>}</h2>
             {!lobby ? <p className="grid place-items-center py-12 text-[13px] font-bold text-[#1b2436]/55">{failed ? <button type="button" onClick={() => void load()} className="pc-btn rounded-full px-4 py-2.5">{t('retry')}</button> : <Loader2 size={20} className="animate-spin" />}</p>
-              : lobby.ranking.length ? <Rows rows={lobby.ranking.slice(0, 20)} /> : <p className="mt-3 break-keep rounded-xl bg-[#f1f5f8] px-4 py-8 text-center text-[13px] font-bold text-[#1b2436]/60">{t('noRanking')}</p>}
+              : lobby.ranking.length ? <Rows rows={lobby.ranking.slice(0, 20)} /> : <p className="mt-3 break-keep rounded-xl bg-[#f1f5f8] px-4 py-8 text-center text-[13px] font-bold text-[#1b2436]/60">{t('noRanking', { date: day(lobby.starts) })}</p>}
             {lobby?.me && lobby.me.rank > 20 && <div className="mt-1 border-t border-dashed border-[#1b2436]/15 pt-1"><Rows rows={[{ rank: lobby.me.rank, name: lobby.ranking.find((r) => r.me)?.name ?? t('me'), stone: null, ms: lobby.me.ms, no: lobby.me.no, me: true }]} /></div>}
             <p className="mt-2.5 break-keep text-[11.5px] leading-[17px] text-[#1b2436]/50">{t('rankingNote')}</p>
           </section>

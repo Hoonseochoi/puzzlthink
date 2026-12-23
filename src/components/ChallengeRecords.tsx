@@ -28,6 +28,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
   const t = useTranslations('Records');
   const tc = useTranslations('Common');
   const [tops, setTops] = useState<Partial<Record<Board, Row[]>>>({});
+  const [cubeLast, setCubeLast] = useState(false);
   const [nemoLevel, setNemoLevel] = useState<Board>('nemo_hard');
 
   useEffect(() => {
@@ -37,7 +38,19 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     Promise.all(BOARDS.map(async (b) => {
       const { data } = await supabase.rpc('challenge_top', { p_board: b, p_limit: 3 });
       return [b, (data as Row[] | null) ?? []] as const;
-    })).then((entries) => { if (alive) setTops(Object.fromEntries(entries)); });
+    })).then(async (entries) => {
+      if (!alive) return;
+      const all: Partial<Record<Board, Row[]>> = Object.fromEntries(entries);
+      setTops(all);
+      // the cube's ranking starts over every three days: until somebody is on the new one, show the one that just closed
+      if (all.puzzle_cube?.length) return;
+      const read = async (period: number | null) => (await supabase.rpc('cube_ranking', { p_period: period, p_limit: 3 })).data as { period: number; ranking: { rank: number; name: string; ms: number; no: number }[] } | null;
+      const now = await read(null);
+      const last = now && !now.ranking.length ? await read(now.period - 1) : null;
+      if (!alive || !last?.ranking.length) return;
+      setCubeLast(true);
+      setTops({ ...all, puzzle_cube: last.ranking.map((r) => ({ rank: r.rank, nickname: r.name, avatar_url: null, score: r.ms, sub: r.no })) });
+    });
     return () => { alive = false; };
   }, []);
 
@@ -67,7 +80,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'mystery_sign', game: 'mystery_sign', boards: ['mystery_sign'], title: t('chMysterySign') },
     { key: 'three_doors', game: 'three_doors', boards: ['three_doors'], title: t('chThreeDoors') },
     { key: 'fog_slither', game: 'fog_slither', boards: ['fog_slither'], title: t('chFogSlither') },
-    { key: 'puzzle_cube', game: 'puzzle_cube', boards: ['puzzle_cube'], title: t('chPuzzleCube') },
+    { key: 'puzzle_cube', game: 'puzzle_cube', boards: ['puzzle_cube'], title: t(cubeLast ? 'chPuzzleCubeLast' : 'chPuzzleCube') },
     { key: 'puzzle_snug', game: 'puzzle_snug', boards: ['puzzle_snug'], title: t('chPuzzleSnug') },
     { key: 'parking', game: 'parking', boards: ['parking'], title: t('chParking') },
     { key: 'merge2048', game: 'merge2048', boards: ['merge2048'], title: t('chMerge2048') },

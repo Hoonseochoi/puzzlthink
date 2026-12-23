@@ -2043,6 +2043,7 @@
     "chPuzzleSnug": "퍼즐 스너그 · 점수",
     "mySnug": "{n}번 클리어 · 차지 {took}번 · 최고 {time}",
     "chPuzzleCube": "퍼즐띵크 큐브 · 이번 3일",
+    "chPuzzleCubeLast": "퍼즐띵크 큐브 · 지난 3일",
     "myCube": "{n}번 완성 · 최고 {time}"
   },
   "RussianJanggi": {
@@ -13149,7 +13150,7 @@
     "designMine": "특별 디자인을 쓸 수 있어요 · {time} 남음",
     "ranking": "이번 기간 랭킹",
     "playersN": "{n}명",
-    "noRanking": "아직 기록이 없어요. 첫 번째 기록의 주인공이 되어 보세요!",
+    "noRanking": "새 3일 랭킹이 {date}에 시작했어요. 첫 번째 기록의 주인공이 되어 보세요!",
     "me": "나",
     "rankingNote": "한 사람의 가장 빠른 기록만 올라가요. #숫자는 그 기록을 세운 큐브 번호예요. 서버가 모든 회전을 다시 돌려 보고 확인해요.",
     "lastPeriod": "지난 기간 순위",
