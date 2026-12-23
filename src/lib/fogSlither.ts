@@ -5,6 +5,7 @@
 // Board strings from the server: `shown` per cell ('?' fog, '.' blank, '0'–'3'), `known` per edge ('.' open, '0' no line,
 // '1' line). Edges are numbered as src/lib/slitherlink.ts geometry() (horizontals row by row, then verticals).
 import { keepaliveRpc } from './keepaliveRpc';
+import { STEAL_LIST_SIZE } from './myMaps';
 import { geometry, type Geometry } from './slitherlink';
 import { getSupabase } from './supabase';
 
@@ -100,7 +101,8 @@ export async function fogAway(run: string, back: boolean) {
 }
 export async function fogRanking(limit = 10) { const res = await rpc<FogRankRow[]>('fog_ranking', { p_limit: limit }); return res.data ?? null; }
 export async function fogMe() { const res = await rpc<FogMe[]>('fog_me'); return res.data?.[0] ?? null; }
-export async function fogMaps(limit = 40, map?: string) { const res = await rpc<FogMapRow[]>('fog_maps_list', { p_limit: limit, p_map: map ?? null }); return res.data ?? null; }
+/** 맵 뺏기: the longest records first, 30 at most; signed in, only maps I can still challenge. With `map`, that one map (mine or tried too). */
+export async function fogMaps(limit = STEAL_LIST_SIZE, map?: string) { const res = await rpc<FogMapRow[]>('fog_maps_list', { p_limit: limit, p_map: map ?? null }); return res.data ?? null; }
 export async function fogMapHistory(map: string) { const res = await rpc<FogHistoryRow[]>('fog_map_history', { p_map: map }); return res.data ?? null; }
 export const countFogPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'fog_slither', p_mode: 'solo' }).then(() => {}, () => {}); };
 

@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CalendarDays, ChevronDown, Crown, Flame, Lock, Play, Search, Swords, Timer, Trophy, Users } from 'lucide-react';
+import SlideList from '@/components/stealMaps/SlideList';
 import { Stone } from '@/components/StoneAvatar';
 import { fmtMs } from '@/lib/snug';
 import {
@@ -238,10 +239,11 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
               className={`rounded-full border px-3 py-1 text-[11.5px] font-black transition ${filter === f ? 'border-transparent bg-[#b49bff] text-[#140f33]' : 'border-white/12 text-white/65'}`}>{t(`filter.${f}`)}</button>
           ))}
         </div>
-        {!older ? <p className="py-4 text-center text-[12px] text-white/40">…</p> : older.maps.length === 0 ? <p className="py-4 text-center text-[12px] text-white/45">{t('olderEmpty')}</p> : (
-          <ul className="divide-y divide-white/[0.06]">
+        {filter === 'steal' && <p className="mb-1 break-keep text-[11px] leading-4 text-white/45">{t('stealNote')}</p>}
+        {!older ? <p className="py-4 text-center text-[12px] text-white/40">…</p> : older.maps.length === 0 ? <p className="py-4 text-center text-[12px] text-white/45">{filter === 'steal' ? t('stealEmpty') : t('olderEmpty')}</p> : (
+          <SlideList name={`snug-${filter}`} order={older.maps.map((m) => m.id).join()} className="divide-y divide-white/[0.06]">
             {older.maps.map((m) => (
-              <li key={m.id}>
+              <li key={m.id} data-map={m.id}>
                 <button type="button" onClick={() => choose(m.id)} className="flex w-full items-center gap-2.5 py-2 text-left">
                   <World m={m} size={30} on={m.id === selected} />
                   <span className="min-w-0 flex-1">
@@ -252,7 +254,7 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
                 </button>
               </li>
             ))}
-          </ul>
+          </SlideList>
         )}
         {older && older.maps.length > 0 && (
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">

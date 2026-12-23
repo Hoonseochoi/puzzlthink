@@ -1,5 +1,6 @@
 // 슬리더링크 challenge: the server hands out the board (seed) and times the run, so records can't be typed in.
 import { keepaliveRpc } from './keepaliveRpc';
+import { STEAL_LIST_SIZE } from './myMaps';
 import { getSupabase } from './supabase';
 
 export { watchToken } from './keepaliveRpc';
@@ -91,7 +92,8 @@ export const boardPath = (locale: string, id: string) => `/${locale}/slitherlink
 /** One clear in a board's life: the first (NEW) and every takeover after, oldest first. */
 export type HistoryRow = { nth: number; kind: 'new' | 'beat'; nickname: string; ms: number; at: string; is_me: boolean };
 export const fetchHistory = (id: string) => call<HistoryRow[]>('slither_history', { p_id: id });
-export const fetchBoards = (limit = 30) => call<BoardRow[]>('slither_challenges_list', { p_limit: limit });
+/** The longest records first, 30 at most; signed in, only boards I can still challenge. */
+export const fetchBoards = (limit = STEAL_LIST_SIZE) => call<BoardRow[]>('slither_challenges_list', { p_limit: limit });
 
 /** Counts a finished practice board (no record). */
 export function countPractice() {
