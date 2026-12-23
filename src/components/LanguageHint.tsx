@@ -18,7 +18,8 @@ function readsEnglishOnly() {
   return !!langs[0]?.startsWith('en') && !langs.some((l) => l.startsWith('ko'));
 }
 const closedBefore = () => { try { return localStorage.getItem(CLOSED_KEY) !== null; } catch { return false; } };
-const remember = () => { try { localStorage.setItem(CLOSED_KEY, String(Date.now())); } catch { /* private mode */ } };
+/** Also called by the header's language button: whoever picks a language needs no hint. */
+export const closeLanguageHint = () => { try { localStorage.setItem(CLOSED_KEY, String(Date.now())); } catch { /* private mode */ } };
 
 /**
  * A small "this page is also in English" note on Korean pages, for people whose browser is set to English and not to
@@ -54,7 +55,7 @@ export default function LanguageHint() {
   }, [locale]);
 
   if (!shown) return null;
-  const done = () => { remember(); setOpen(false); };
+  const done = () => { closeLanguageHint(); setOpen(false); };
   return (
     <div data-focus-hide className="pointer-events-none fixed inset-x-0 top-[72px] z-40 flex justify-center px-4">
       <div ref={box} lang="en" role="note" className={`flex max-w-full items-center gap-1 rounded-full border border-white/15 bg-[#17201e] py-1 pl-4 pr-1 text-[13px] font-bold text-white shadow-[0_10px_30px_rgba(0,0,0,.35)] transition-opacity ${overAd ? 'pointer-events-none opacity-0' : 'pointer-events-auto'}`}>

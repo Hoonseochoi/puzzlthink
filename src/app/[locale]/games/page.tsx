@@ -71,7 +71,7 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
           {GAMES.map((game, index) => {
             const key = `games.${game.id}` as const;
             const rules = t.raw(`${key}.rules`) as string[];
-            const solo = game.id === 'puzzleCube' || game.id === 'puzzleSnug' || game.id === 'parking' || game.id === 'threeDoors' || game.id === 'kakuro' || game.id === 'fogSlither' || game.id === 'lightup' || game.id === 'sudoku' || game.id === 'blindGomoku' || game.id === 'propositionGo';
+            const solo = game.id === 'missingStudy' || game.id === 'puzzleCube' || game.id === 'puzzleSnug' || game.id === 'parking' || game.id === 'threeDoors' || game.id === 'kakuro' || game.id === 'fogSlither' || game.id === 'lightup' || game.id === 'sudoku' || game.id === 'blindGomoku' || game.id === 'propositionGo';
             return (
               <Fragment key={game.id}>
               <article id={game.id} data-play-game={game.id} className="scroll-mt-24 overflow-hidden rounded-[24px] border border-black/10 bg-[#f9f7f1] shadow-[0_18px_50px_rgba(30,38,36,0.08)] sm:rounded-[32px]">

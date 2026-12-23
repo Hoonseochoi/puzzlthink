@@ -55,7 +55,7 @@ export async function GET() {
     link('Sudoku variants', SUDOKU_LAB_PATH, 'rules and worked examples for killer, jigsaw, thermo, sandwich and more'),
     '',
     '## Show games by season',
-    ...seasons.map((s) => link(s.en.name, showPath(s), `all ${s.games.length} games in broadcast order with their rules`)),
+    ...seasons.map((s) => link(s.en.name, showPath(s), `${s.short.en}, all ${s.games.length} games in broadcast order with their rules`)),
     '',
     '## Good reads',
     ...ARTICLE_PICKS.flatMap((slug) => ARTICLES.filter((a) => a.slug === slug)).map((a) => link(a.en.title, wikiPath(a.slug), a.en.summary)),
