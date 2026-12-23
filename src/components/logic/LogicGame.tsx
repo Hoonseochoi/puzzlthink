@@ -52,6 +52,8 @@ import ResultAd from '@/components/ResultAd';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
+import SlideList from '@/components/stealMaps/SlideList';
+import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
 /** 육각 슬리더링크's tools, in 슬리더링크's order and icons. */
 const HEX_TOOLS: [HexTool, typeof PenLine, string][] = [['pen', PenLine, 'toolPen'], ['eraser', Eraser, 'toolEraser'], ['marker', X, 'toolMarker']];
@@ -300,13 +302,13 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     return () => window.clearInterval(id);
   }, []);
 
-  // Lobby lists: the ranking (boards owned), my place and the published boards.
+  // Lobby lists: the ranking (boards owned), my place and the maps to steal (read again after every run).
   useEffect(() => {
     if (mode === 'practice') return;
     let alive = true;
     fetchLogicRanking(game, 10).then(({ data }) => { if (alive) setRanking(data ?? []); });
     if (isBlock) fetchBlockTimes(game, 10).then(({ data }) => { if (alive) setTimes(data ?? []); });
-    if (mode === 'beat') fetchLogicBoards(game, 40).then(({ data }) => { if (alive) setBoards(data ?? []); });
+    if (mode === 'beat') fetchLogicBoards(game).then(({ data }) => { if (alive) setBoards((cur) => data ?? cur ?? []); });
     if (user) fetchLogicMe(game).then(({ data }) => { if (alive) setMe(data); });
     if (user) fetchLogicSaved(game).then(({ data }) => {
       if (!alive) return;
@@ -455,6 +457,22 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   }, [timeUp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signedIn = !!user;
+  /** One map in the 맵 뺏기 list (or among my maps): holder, record, tries; its history folds out. */
+  const boardRow = (b: LogicBoardRow) => (
+    <li key={b.id} data-map={b.id} className="rounded-xl border border-white/10 bg-white/[0.03]">
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <button type="button" onClick={() => setHistoryOf((cur) => (cur === b.id ? null : b.id))} aria-expanded={historyOf === b.id} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--accent)/15 font-mono text-[10px] font-black text-(--accent)">{b.id.slice(0, 3)}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-black">{t('holderMap', { name: b.holder })} · <span className="font-mono text-(--accent)">{minSec(b.holder_ms)}</span></span>
+            <span className="flex items-center gap-1 truncate text-[11px] text-white/45"><ClearRate ns="Logic" attempts={b.attempts} clears={b.takeovers} className="mr-0.5" /><span className="truncate">{t('boardMeta', { n: b.attempts, k: b.takeovers })}</span><ChevronDown size={11} className={`shrink-0 transition ${historyOf === b.id ? 'rotate-180' : ''}`} /></span>
+          </span>
+        </button>
+        <button type="button" disabled={b.tried || b.mine || !signedIn || phase === 'starting'} onClick={() => startRun('beat', b.id)} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5 disabled:opacity-40`}>{b.mine ? t('boardMine') : b.tried ? t('boardTried') : t('boardGo')}</button>
+      </div>
+      {historyOf === b.id && <div className="border-t border-white/10 px-2.5 py-2"><LogicHistory id={b.id} attempts={b.attempts} clears={b.takeovers} /></div>}
+    </li>
+  );
   const playing = phase !== 'lobby' && phase !== 'starting';
   const done = phase === 'solved' || phase === 'gaveUp' || phase === 'failed';
   // 전체 모드 from the first move of a board; leaving loses nothing (a challenge run pauses and can be resumed).
@@ -579,24 +597,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                   <p className="mb-2 break-keep text-xs leading-5 text-white/50">{t('beatDesc')}</p>
                   {!signedIn && configured && ready && <div className="mb-3 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"><p className="text-xs font-bold text-white/60">{t('needSignIn')}</p><AuthButton source={`${game}_beat`} /></div>}
                   {boards === null ? <p className="flex items-center gap-2 py-6 text-xs text-white/40"><Loader2 size={12} className="animate-spin" />{t('loading')}</p>
-                    : !boards.length ? <p className="rounded-xl border border-dashed border-white/15 p-6 text-center text-xs text-white/45">{t('boardsEmpty')}</p>
-                    : <ul className="space-y-1.5">
-                      {boards.map((b) => (
-                        <li key={b.id} className="rounded-xl border border-white/10 bg-white/[0.03]">
-                          <div className="flex items-center gap-3 px-3 py-2.5">
-                            <button type="button" onClick={() => setHistoryOf((cur) => (cur === b.id ? null : b.id))} aria-expanded={historyOf === b.id} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-(--accent)/15 font-mono text-[10px] font-black text-(--accent)">{b.id.slice(0, 3)}</span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-black">{t('holderMap', { name: b.holder })} · <span className="font-mono text-(--accent)">{minSec(b.holder_ms)}</span></span>
-                                <span className="flex items-center gap-1 truncate text-[11px] text-white/45"><ClearRate ns="Logic" attempts={b.attempts} clears={b.takeovers} className="mr-0.5" /><span className="truncate">{t('boardMeta', { n: b.attempts, k: b.takeovers })}</span><ChevronDown size={11} className={`shrink-0 transition ${historyOf === b.id ? 'rotate-180' : ''}`} /></span>
-                              </span>
-                            </button>
-                            <button type="button" disabled={b.tried || b.mine || !signedIn || phase === 'starting'} onClick={() => startRun('beat', b.id)} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5 disabled:opacity-40`}>{b.mine ? t('boardMine') : b.tried ? t('boardTried') : t('boardGo')}</button>
-                          </div>
-                          {historyOf === b.id && <div className="border-t border-white/10 px-2.5 py-2"><LogicHistory id={b.id} attempts={b.attempts} clears={b.takeovers} /></div>}
-                        </li>
-                      ))}
-                    </ul>}
+                    : !boards.length ? <div className="rounded-xl border border-dashed border-white/15 p-6 text-center"><p className="break-keep text-xs leading-5 text-white/55">{t('boardsEmpty')}</p><button type="button" onClick={() => switchMode('challenge')} className={`${BTN_ACCENT} mt-3 !px-4 !py-2`}><Sparkles size={14} />{t('mode_challenge')}</button></div>
+                    : <SlideList name={game} order={boards.map((b) => b.id).join()} className="space-y-1.5">{boards.map(boardRow)}</SlideList>}
+                  {signedIn && <MyMapsFold key={game} game={game} stamp={listTick} className="mt-4" listClassName="space-y-1.5" row={boardRow} />}
                 </div>
               )}
               {error && <p className="mt-3 text-center text-xs font-bold text-[#ff9a9a]">{error}</p>}

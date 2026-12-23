@@ -36,6 +36,8 @@ import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import SlideList from '@/components/stealMaps/SlideList';
+import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
 type Mode = 'challenge' | 'beat' | 'practice';
 type Step = { changes: [number, Mark][]; hint?: boolean; at?: [number, number]; t?: number };
@@ -260,12 +262,12 @@ export default function SlitherGame() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Lobby lists: the time ranking and the published boards.
+  // Lobby lists: the time ranking and the boards to beat (read again after every run).
   useEffect(() => {
     if (mode === 'practice') return;
     let alive = true;
     fetchRanking(10).then(({ data }) => { if (alive) setRanking(data ?? []); });
-    if (mode === 'beat') fetchBoards(40).then(({ data }) => { if (alive) setBoards(data ?? []); });
+    if (mode === 'beat') fetchBoards().then(({ data }) => { if (alive) setBoards((cur) => data ?? cur ?? []); });
     if (user) fetchMe().then(({ data }) => { if (alive) setMe(data?.[0] ?? null); });
     if (user) fetchRivals(5).then(({ data }) => { if (alive) setRivals(data ?? []); });
     if (user) fetchSaved().then(({ data }) => {
@@ -452,6 +454,22 @@ export default function SlitherGame() {
 
   const time = (ms: number) => { const s = Math.round(ms / 1000); return t('minSec', { m: Math.floor(s / 60), s: s % 60 }); };
   const signedIn = !!user;
+  /** One board in the 기존 챌린지 list (or among my maps): holder, record, tries; its history folds out. */
+  const boardRow = (b: BoardRow) => (
+    <li key={b.id} data-map={b.id} className="rounded-md border border-white/10 bg-black/30">
+      <div className="flex items-center gap-3 px-3 py-2.5">
+        <button type="button" onClick={() => setHistoryOf((cur) => (cur === b.id ? null : b.id))} aria-expanded={historyOf === b.id} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+          <Crown size={15} className="shrink-0 text-[#ffcf3f]" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-black">{t('boardHolder', { name: b.holder })} · <span className="font-mono text-(--accent)">{time(b.holder_ms)}</span></span>
+            <span className="flex items-center gap-1 truncate text-[11px] text-white/45"><ClearRate ns="Slitherlink" attempts={b.attempts} clears={b.takeovers} className="mr-0.5" /><span className="truncate">{t('boardMeta', { tries: b.attempts, wins: b.takeovers })}</span><ChevronDown size={11} className={`shrink-0 transition ${historyOf === b.id ? 'rotate-180' : ''}`} /></span>
+          </span>
+        </button>
+        <button type="button" disabled={b.tried || b.mine || !signedIn || phase === 'starting'} onClick={() => startRun('beat', b.id)} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5 disabled:opacity-40`}>{b.mine ? t('boardMine') : b.tried ? t('boardTried') : t('boardGo')}</button>
+      </div>
+      {historyOf === b.id && <div className="border-t border-white/10 px-2.5 py-2"><SlitherHistory id={b.id} attempts={b.attempts} clears={b.takeovers} /></div>}
+    </li>
+  );
   const myName = nickname || 'Player';
   const playing = phase === 'play' || phase === 'solved' || phase === 'reveal' || phase === 'gaveUp' || phase === 'failed';
   const done = phase === 'solved' || phase === 'gaveUp' || phase === 'failed';
@@ -550,23 +568,10 @@ export default function SlitherGame() {
                 <div className="mt-5 text-left">
                   <div className="mb-2 flex items-center justify-between"><p className={PANEL_TITLE}>{t('boardsTitle')}</p><button type="button" onClick={() => setListTick((n) => n + 1)} aria-label={t('refresh')} className="rounded-md p-1.5 text-white/45 hover:text-(--accent)"><RefreshCw size={14} /></button></div>
                   {boards === null ? <p className="flex items-center gap-2 text-xs text-white/45"><Loader2 size={13} className="animate-spin" />{t('loading')}</p>
-                    : boards.length === 0 ? <p className="rounded-md border border-dashed border-white/15 px-3 py-4 text-center text-xs text-white/45">{t('boardsEmpty')}</p>
-                      : <ul className="space-y-1.5">{boards.map((b) => (
-                        <li key={b.id} className="rounded-md border border-white/10 bg-black/30">
-                          <div className="flex items-center gap-3 px-3 py-2.5">
-                            <button type="button" onClick={() => setHistoryOf((cur) => (cur === b.id ? null : b.id))} aria-expanded={historyOf === b.id} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                              <Crown size={15} className="shrink-0 text-[#ffcf3f]" />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-black">{t('boardHolder', { name: b.holder })} · <span className="font-mono text-(--accent)">{time(b.holder_ms)}</span></span>
-                                <span className="flex items-center gap-1 truncate text-[11px] text-white/45"><ClearRate ns="Slitherlink" attempts={b.attempts} clears={b.takeovers} className="mr-0.5" /><span className="truncate">{t('boardMeta', { tries: b.attempts, wins: b.takeovers })}</span><ChevronDown size={11} className={`shrink-0 transition ${historyOf === b.id ? 'rotate-180' : ''}`} /></span>
-                              </span>
-                            </button>
-                            <button type="button" disabled={b.tried || !signedIn || phase === 'starting'} onClick={() => startRun('beat', b.id)} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5 disabled:opacity-40`}>{b.tried ? t('boardTried') : t('boardGo')}</button>
-                          </div>
-                          {historyOf === b.id && <div className="border-t border-white/10 px-2.5 py-2"><SlitherHistory id={b.id} attempts={b.attempts} clears={b.takeovers} /></div>}
-                        </li>
-                      ))}</ul>}
+                    : boards.length === 0 ? <div className="rounded-md border border-dashed border-white/15 px-3 py-5 text-center"><p className="break-keep text-xs leading-5 text-white/55">{t('boardsEmpty')}</p><button type="button" onClick={() => switchMode('challenge')} className={`${BTN_ACCENT} mt-3 !px-4 !py-2`}><Timer size={14} />{t('mode_challenge')}</button></div>
+                      : <SlideList name="slitherlink" order={boards.map((b) => b.id).join()} className="space-y-1.5">{boards.map(boardRow)}</SlideList>}
                   <p className="mt-2 text-[11px] leading-5 text-white/40">{t('beatRule')}</p>
+                  {signedIn && <MyMapsFold game="slitherlink" stamp={listTick} className="mt-3" listClassName="space-y-1.5" row={boardRow} />}
                 </div>
               )}
             </div>

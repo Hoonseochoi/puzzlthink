@@ -123,7 +123,7 @@ begin
   if position('?' in v ->> 'shown') > 0 then raise exception 'fog left after the clear'; end if;
   if (v -> 'outcome' ->> 'won')::boolean is not true or (v -> 'outcome' ->> 'maps')::int <> 1 or (v -> 'outcome' ->> 'rank')::int <> 1 then raise exception 'outcome: %', v -> 'outcome'; end if;
   if public.fog_current() is not null then raise exception 'current after the end'; end if;
-  select * into l from public.fog_maps_list(40, null);
+  select * into l from public.fog_maps_list(1, current_setting('fog.mapA'));
   if l.id <> current_setting('fog.mapA') or l.holder <> '안개1' or not l.mine or not l.tried then raise exception 'maps list: %', l; end if;
   if (select maps from public.fog_me()) <> 1 then raise exception 'fog_me'; end if;
   begin perform public.fog_map_beat(current_setting('fog.mapA')); raise exception 'beat own map'; exception when raise_exception then if sqlerrm <> 'mine' then raise; end if; end;

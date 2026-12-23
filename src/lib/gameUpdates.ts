@@ -1765,6 +1765,23 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
   }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
+// 맵 뺏기 lists (20280101000900_steal_lists_longest_first.sql): the longest records first, only maps still open to me (12/23).
+const stealListNote = (ko: string, en: string): GameUpdate => ({
+  date: '12/23', icon: Swords,
+  ko: { title: `${ko}: 오래 걸린 기록부터 30개를 보여 줘요`, desc: '기록이 가장 긴 맵이 맨 위에 와요. 내 맵과 이미 도전한 맵은 목록에서 빠지고, 한 맵에 도전하면 그다음으로 긴 맵이 올라와요. 내 맵과 도전한 맵은 목록 아래에서 따로 볼 수 있어요.' },
+  en: { title: `${en}: the 30 longest records come first`, desc: 'The map with the longest record is at the top. Your own maps and the ones you already tried are left out, and when you try a map the next longest one moves up. Your maps and the ones you tried are under the list.' },
+});
+for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram', 'nurikabe', 'hitori', 'kenken', 'hexslither', 'lightup', 'kakuro', 'fog_slither', 'slitherlink', 'puzzle_snug']) {
+  const log = GAME_UPDATES[key];
+  if (!log) continue;
+  const note = key === 'slitherlink' ? stealListNote('기존 챌린지 깨기', 'Beat a board') : stealListNote('맵 뺏기', 'Steal a map');
+  if (key === 'puzzle_snug') { // its own maps and tried maps stay where they were: the 내 맵 filter and the day chart
+    note.ko = { title: '뺏을 수 있는 맵: 오래 걸린 기록부터 30곳을 보여 줘요', desc: '「전체 날짜에서 찾기」의 「뺏을 수 있음」이 기록이 긴 맵부터 나와요. 한 맵에 도전하면 목록에서 빠지고 그다음으로 긴 맵이 올라와요.' };
+    note.en = { title: 'Maps you can steal: the 30 longest records come first', desc: '"Can steal" under "Search all days" now starts with the longest record. Once you try a map it leaves the list and the next longest one moves up.' };
+  }
+  log.items = [note, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
 // Title screens (src/lib/gameTheme.ts TITLE_SCREEN): games that got the new first screen without a note of their own.
 const TITLE_SCREEN_NOTE: GameUpdate = {
   date: '12/17', icon: Sparkles,

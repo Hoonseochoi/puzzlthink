@@ -26,6 +26,8 @@ import { fogCopy, type FogCopy } from './copy';
 import ResultAd from '@/components/ResultAd';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
+import SlideList from '@/components/stealMaps/SlideList';
+import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
 const LOOK_KEY = 'puzzlthink_fog_look';
 const SAFE_KEY = 'puzzlthink_fog_safe_tap';
@@ -88,6 +90,9 @@ export default function FogSlitherGame() {
   const [ranking, setRanking] = useState<FogRankRow[] | null>(null);
   const [me, setMe] = useState<FogMe | null>(null);
   const [maps, setMaps] = useState<FogMapRow[] | null>(null);
+  // the map a shared link opens (?map=): fetched on its own, since the list holds only 30 maps still open to me
+  const [linkId] = useState<string | null>(params.get('map'));
+  const [linked, setLinked] = useState<FogMapRow | null>(null);
   const [openRun, setOpenRun] = useState<FogView | null>(null);
   const [savedRun, setSavedRun] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -149,7 +154,8 @@ export default function FogSlitherGame() {
     if (mode === 'practice' || inTower) return;
     let live = true;
     void fogRanking(10).then((r) => { if (live) setRanking(r ?? []); });
-    void fogMaps(60).then((r) => { if (live) setMaps(r ?? []); });
+    void fogMaps().then((r) => { if (live) setMaps((cur) => r ?? cur ?? []); });
+    if (linkId && mode === 'beat') void fogMaps(1, linkId).then((r) => { if (live) setLinked(r?.[0] ?? null); });
     if (user) void fogMe().then((r) => { if (live) setMe(r); });
     return () => { live = false; };
   }, [mode, user?.id, listTick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -499,6 +505,10 @@ export default function FogSlitherGame() {
         <button type="button" onClick={() => setMode('practice')} className={`text-sm font-black underline-offset-4 hover:underline ${amber}`}>{c.tryPractice} →</button>
       </section>
     );
+    const rows = (maps ?? []).filter((m) => m.id !== linked?.id);
+    const mapRow = (m: FogMapRow) => (
+      <MapRow key={m.id} m={m} c={c} night={night} signedIn={!!user} busy={starting} focus={m.id === focusMap} onGo={() => startMap(m.id)} onFocus={() => setFocusMap(m.id === focusMap ? null : m.id)} />
+    );
     const main = mode === 'challenge' ? (
       <section className={`fog-rise relative overflow-hidden rounded-[22px] border p-6 backdrop-blur ${panel} ${ink}`}>
         <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(255,181,71,0.28),transparent_70%)]" />
@@ -518,13 +528,14 @@ export default function FogSlitherGame() {
       <section className={`fog-rise rounded-[22px] border p-5 backdrop-blur ${panel} ${ink}`}>
         <h2 className="flex items-center gap-2 text-lg font-black tracking-[-0.03em]"><Swords size={18} className="text-[#ffb547]" />{c.beatTitle}</h2>
         <p className={`mt-1 break-keep text-[12.5px] leading-5 ${muted}`}>{c.beatLead}</p>
+        {linked && <ul className="mt-4">{mapRow(linked)}</ul>}
         {maps === null ? <p className={`mt-4 text-xs ${muted}`}><Loader2 size={13} className="mr-1 inline animate-spin" /></p>
-          : !maps.length ? <p className={`mt-4 rounded-xl border border-dashed p-6 text-center text-xs ${night ? 'border-white/15' : 'border-[#1d2a3a]/15'} ${muted}`}>{c.beatEmpty}</p>
-          : <ul className="mt-4 space-y-2">
-            {[...maps].sort((a, b) => (a.id === focusMap ? -1 : b.id === focusMap ? 1 : 0)).map((m) => (
-              <MapRow key={m.id} m={m} c={c} night={night} signedIn={!!user} busy={starting} focus={m.id === focusMap} onGo={() => startMap(m.id)} onFocus={() => setFocusMap(m.id === focusMap ? null : m.id)} />
-            ))}
-          </ul>}
+          : !maps.length ? <div className={`mt-4 rounded-xl border border-dashed p-6 text-center ${night ? 'border-white/15' : 'border-[#1d2a3a]/15'}`}>
+            <p className={`break-keep text-xs leading-5 ${muted}`}>{c.beatEmpty}</p>
+            <button type="button" onClick={() => setMode('challenge')} className={`${primary} mt-3 px-5 py-2 text-[12.5px]`}><Sparkles size={14} />{c.modes.challenge}</button>
+          </div>
+          : <SlideList name="fog_slither" order={rows.map((m) => m.id).join()} className={`${linked ? 'mt-2' : 'mt-4'} space-y-2`}>{rows.map(mapRow)}</SlideList>}
+        {user && <MyMapsFold game="fog_slither" stamp={listTick} className="mt-4" listClassName="space-y-2" row={mapRow} />}
       </section>
     );
     body = <div className="mx-auto w-full max-w-[1060px]">
@@ -671,7 +682,7 @@ function MapRow({ m, c, night, signedIn, busy, focus, onGo, onFocus }: {
   }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   const muted = night ? 'text-white/50' : 'text-[#1d2a3a]/55';
   return (
-    <li className={`overflow-hidden rounded-2xl border transition ${focus ? 'border-[#ffb547]/50' : night ? 'border-white/10' : 'border-[#1d2a3a]/10'} ${night ? 'bg-white/[0.03]' : 'bg-white/60'}`}>
+    <li data-map={m.id} className={`overflow-hidden rounded-2xl border transition-colors ${focus ? 'border-[#ffb547]/50' : night ? 'border-white/10' : 'border-[#1d2a3a]/10'} ${night ? 'bg-white/[0.03]' : 'bg-white/60'}`}>
       <div className="flex items-center gap-3 px-3 py-2.5">
         <MapSeal id={m.id} />
         <div className="min-w-0 flex-1">
