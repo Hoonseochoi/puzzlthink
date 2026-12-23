@@ -150,7 +150,7 @@ const article: DevlogArticle = {
   en: {
     meta: {
       title: 'PUZZLTHINK’s first ten days — the site’s timeline from its commit history | Dev notes',
-      description: "From a single Sudoku to 38 games in ten days, starting with Wallgo on 16 November: when each game arrived, how daily visits and plays grew, and what changed along the way — a timeline built from some 370 commits.",
+      description: "From a single Sudoku to 38 games in ten days, starting with Wall Go on 16 November: when each game arrived, how daily visits and plays grew, and what changed along the way — a timeline built from some 370 commits.",
       keywords: ['PUZZLTHINK', 'web game development', "Devil's Plan games site", 'solo developer', 'site timeline', 'dev notes'],
     },
     title: 'PUZZLTHINK’s first ten days',
@@ -159,7 +159,7 @@ const article: DevlogArticle = {
       'By the afternoon of 26 November 2026 the PUZZLTHINK repository held 379 commits: 9 from 22 February and 370 from the eleven days starting 16 November. This timeline follows them in order — which game arrived when, and how the site changed.',
       'All times are Korea time (KST). Visits and plays are the site’s daily aggregates as of 2026-11-26 14:00 KST (26 November up to that time).',
     ],
-    summary: 'From a February Sudoku MVP to Wallgo on 16 November and 38 games ten days later: launches by date, visits and plays, and what changed.',
+    summary: 'From a February Sudoku MVP to Wall Go on 16 November and 38 games ten days later: launches by date, visits and plays, and what changed.',
     sections: [
       {
         id: 'feb',
@@ -170,23 +170,23 @@ const article: DevlogArticle = {
       },
       {
         id: 'nov16',
-        title: '16 November: Wallgo day (41 commits)',
+        title: '16 November: Wall Go day (41 commits)',
         blocks: [
-          { type: 'p', text: 'At 4:59 pm: "add playable Wallgo game". The Devil’s Plan’s Wallgo became the site’s first board game, and by midnight almost the whole skeleton of the site was there.' },
+          { type: 'p', text: 'At 4:59 pm: "add playable Wallgo game". The Devil’s Plan’s Wall Go became the site’s first board game, and by midnight almost the whole skeleton of the site was there.' },
           { type: 'table', head: ['Time', 'What'], rows: [
-            ['16:59', 'Wallgo'],
-            ['18:12', 'Wallgo 1:1 mode and illustrated guide'],
+            ['16:59', 'Wall Go'],
+            ['18:12', 'Wall Go 1:1 mode and illustrated guide'],
             ['18:28', 'Friend rooms over a link'],
             ['19:00', '12 Janggi (AI, friend rooms)'],
             ['20:29', 'Heavy 13 (AI, invite rooms, AI-filled seats)'],
             ['21:10', 'Google sign-in'],
             ['21:40', 'Profiles, game records, play time, records page, Hall of Fame'],
-            ['22:03', 'A smarter Wallgo AI (territory estimate, two-ply Hard)'],
+            ['22:03', 'A smarter Wall Go AI (territory estimate, two-ply Hard)'],
             ['22:08', 'Six-player Russian Roulette'],
             ['23:02', 'Russian Janggi (moving cups 24 minutes later)'],
             ['23:13', 'Post-game sign-in prompt, Hall of Fame celebration'],
           ] },
-          { type: 'p', text: 'Just after midnight Wallgo’s look (a dark stage, steel frames, tiny uppercase labels) was applied to every game. Day one had 416 visits and 112 plays.' },
+          { type: 'p', text: 'Just after midnight Wall Go’s look (a dark stage, steel frames, tiny uppercase labels) was applied to every game. Day one had 416 visits and 112 plays.' },
         ],
       },
       {
@@ -195,7 +195,7 @@ const article: DevlogArticle = {
         blocks: [
           { type: 'p', text: 'The day with the most commits. Before dawn 12 Janggi got the no-third-repetition rule (from a player’s report); in the morning every game’s entry screen became "guide first": the game opens only when you start it, starting adds #play to the address so Back returns to the entry screen and reload keeps you in the game, and the guide stays in the server HTML for search engines. That screen got "play the AI / play friends" and four-digit invite codes.' },
           { type: 'list', items: [
-            '11:03 Blind Gomoku, 12:01 neon Laser Janggi, 13:34 Nemo Count',
+            '11:03 Blind Gomoku, 12:01 neon Laser Janggi, 13:34 Count the Rectangles',
             '16:46 support link, 17:06 the AI plays the seats of players who drop out of friend games',
             '17:55 Black & White, 18:38 Black & White II',
             '19:09–19:44 open matches, revenge badges, open-match rankings, nicknames',
@@ -208,8 +208,8 @@ const article: DevlogArticle = {
         title: '18–19 November: certificates and Slitherlink',
         blocks: [
           { type: 'list', items: [
-            '**11/18** 00:22 Piggy Bank, 11:38 replays for Wallgo, Laser Janggi, Heavy 13 and Russian Roulette, 14:30 **Hard-clear certificates**, 15:51 Hexagon, 17:04 Gyulhap and Indian Poker. In the evening the ad slots on result screens were removed.',
-            '**11/19** 14:17 **Slitherlink** — practice and random map challenges, with a boards-owned ranking minutes later. 19:36 **Wallgo II** (square and round pieces from prison match episode 10).',
+            '**11/18** 00:22 Piggy Bank, 11:38 replays for Wall Go, Laser Janggi, Heavy 13 and Russian Roulette, 14:30 **Hard-clear certificates**, 15:51 Hexagon, 17:04 Gyulhap and Indian Poker. In the evening the ad slots on result screens were removed.',
+            '**11/19** 14:17 **Slitherlink** — practice and random map challenges, with a boards-owned ranking minutes later. 19:36 **Wall Go II** (square and round pieces from prison match episode 10).',
           ] },
         ],
       },
@@ -238,7 +238,7 @@ const article: DevlogArticle = {
         id: 'nov24',
         title: '24 November: AI hell mode',
         blocks: [
-          { type: 'p', text: '01:03 2048. Server work at 10 am, then between 12:49 and 13:09 four commits brought five **Very Hard (hell mode) AIs** — Wallgo and Wallgo II, Blind Gomoku, 12 Janggi and Russian Janggi — with the hell-mode page, the black piece contest and hell certificates. The first hell-mode game was recorded at 13:09 (Russian Janggi). At night: 23:12 Point Omok, 23:56 Hit,Stay.' },
+          { type: 'p', text: '01:03 2048. Server work at 10 am, then between 12:49 and 13:09 four commits brought five **Very Hard (hell mode) AIs** — Wall Go and Wall Go II, Blind Gomoku, 12 Janggi and Russian Janggi — with the hell-mode page, the black piece contest and hell certificates. The first hell-mode game was recorded at 13:09 (Russian Janggi). At night: 23:12 Point Gomoku, 23:56 Hit,Stay.' },
         ],
       },
       {
@@ -256,7 +256,7 @@ const article: DevlogArticle = {
         id: 'nov26',
         title: '26 November: today (57 commits by 2 pm)',
         blocks: [
-          { type: 'p', text: 'Just after midnight: Color Link’s Very Hard level, the second AI retune, and an "Updates" section on every game’s entry screen. 00:29 Equation Signal and Equation Tower, 00:32 Hidden Word — 38 games. Before dawn: achievement badges and HIDDEN MISSION, 24-hour lounge expiry, a bottom tab bar on phones. In the morning: the supporter cover, hints bought with pieces, a notice when your #1 crown is taken. In the afternoon: dedicated guide pages per game.' },
+          { type: 'p', text: 'Just after midnight: Color Link’s Very Hard level, the second AI retune, and an "Updates" section on every game’s entry screen. 00:29 Equation Traffic Light and Equation Tower, 00:32 Hidden Word — 38 games. Before dawn: achievement badges and HIDDEN MISSION, 24-hour lounge expiry, a bottom tab bar on phones. In the morning: the supporter cover, hints bought with pieces, a notice when your #1 crown is taken. In the afternoon: dedicated guide pages per game.' },
           { type: 'p', text: 'Today at 14:10, 193 users online — the highest since five-minute snapshots began.' },
         ],
       },
@@ -278,7 +278,7 @@ const article: DevlogArticle = {
             ['11/25', '30', '3,253', '14,823'],
             ['11/26', '57', '2,032', '11,883'],
           ] },
-          { type: 'p', text: 'Over the eleven days: 24,608 visits and 95,252 plays. The most played games: Slitherlink (15,189), Russian Janggi (9,636), Wallgo (8,750), Heavy 13 (7,749), Wallgo II (7,624) and 12 Janggi (7,266).' },
+          { type: 'p', text: 'Over the eleven days: 24,608 visits and 95,252 plays. The most played games: Slitherlink (15,189), Russian Janggi (9,636), Wall Go (8,750), Heavy 13 (7,749), Wall Go II (7,624) and 12 Janggi (7,266).' },
         ],
       },
     ],

@@ -9,7 +9,7 @@ export const alt = 'PUZZLTHINK Wallgo II';
 
 const COPY = {
   ko: { kicker: '감옥매치 10화 그 게임', hot: '요즘 인기', title: '벽바둑 II', sub: '사각 말은 곧게, 원형 말은 꺾어서', modes: ['무료 · 바로 플레이', 'AI 3인전 · 1:1', '친구와 링크 대전'] },
-  en: { kicker: "The Devil's Plan 3 · Ep. 10", hot: 'Trending', title: 'Wallgo II', sub: 'Squares go straight, circles turn', modes: ['Free · play now', 'vs AI · 3P or 1:1', 'Play a friend by link'] },
+  en: { kicker: "The Devil's Plan 3 · Ep. 10", hot: 'Trending', title: 'Wall Go II', sub: 'Squares go straight, circles turn', modes: ['Free · play now', 'vs AI · 3P or 1:1', 'Play a friend by link'] },
 };
 
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {

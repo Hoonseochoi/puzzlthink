@@ -115,8 +115,8 @@ const article: WikiArticle = {
       sec('two-deep', 'Two, seriously', [
         p('When you have time and want a real test of skill. Almost no luck, so a win is entirely yours.'),
         cards(
-          { title: 'Wallgo', tag: 'Territory', body: 'Move, then build a wall. Have the most space when the board splits. One-on-one and three-player modes.' },
-          { title: 'Wallgo II', tag: 'Territory', body: 'Square pieces go straight, round ones turn — the same wall fight with different movement.' },
+          { title: 'Wall Go', tag: 'Territory', body: 'Move, then build a wall. Have the most space when the board splits. One-on-one and three-player modes.' },
+          { title: 'Wall Go II', tag: 'Territory', body: 'Square pieces go straight, round ones turn — the same wall fight with different movement.' },
           { title: 'Card Janggi', tag: 'Reading', body: 'Secretly order five move cards and move only in that order. Chess about reading the next card.' },
           { title: 'Laser Janggi', tag: 'Design', body: 'Turn and move mirrors to route your beam into the enemy king first.' },
         ),
@@ -134,8 +134,8 @@ const article: WikiArticle = {
       sec('solo-brain', 'Solo arithmetic and memory training', [
         cards(
           { title: 'Hexagon', tag: 'Memory', body: 'Memorise 19 numbers in 30 seconds, then find three cells that sum to the target.' },
-          { title: 'Nemo Count', tag: 'Counting', body: 'Count every rectangle whose numbers sum to the target; a systematic habit is your score.' },
-          { title: 'Equation Signal', tag: 'Deduction', body: 'Find a hidden nine-cell equation from green, yellow and red signals.' },
+          { title: 'Count the Rectangles', tag: 'Counting', body: 'Count every rectangle whose numbers sum to the target; a systematic habit is your score.' },
+          { title: 'Equation Traffic Light', tag: 'Deduction', body: 'Find a hidden nine-cell equation from green, yellow and red signals.' },
           { title: 'Tower of Equations', tag: 'Calculation', body: 'Move and flip number and operator blocks to build a tower equal to the target.' },
         ),
       ]),
@@ -151,7 +151,7 @@ const article: WikiArticle = {
         ),
       ]),
       sec('newcomer', 'Playing with newcomers', [
-        p('Pick games with short explanations where a first-timer can still win. **Black & White**, **Gyul! Hap!** and **Piggy Bank** can be explained in a minute. Luck-free games like **Wallgo** or **12 Janggi** show experience directly, so it is more fun for everyone if a newcomer plays a few games against the AI first.'),
+        p('Pick games with short explanations where a first-timer can still win. **Black & White**, **Gyul! Hap!** and **Piggy Bank** can be explained in a minute. Luck-free games like **Wall Go** or **12 Janggi** show experience directly, so it is more fun for everyone if a newcomer plays a few games against the AI first.'),
         tip('If you cannot decide', 'Two of you: Black & White. Alone: Star Battle. A group: Heavy 13. Each has the shortest rules and fastest fun for its situation.'),
       ]),
     ],

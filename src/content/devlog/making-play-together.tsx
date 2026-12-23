@@ -24,16 +24,16 @@ const MIX = (loc: 0 | 1) => [
 
 // Share of a game's player-games played against people (friend + open), games with an AI and 150+ player-games.
 const HUMAN_TOP: [string, string, number][] = [
-  ['히든 워드 확장판', 'Hidden Word Plus', 51], ['Hit,Stay', 'Hit,Stay', 48], ['인디언 포커', 'Indian Poker', 36], ['포인트 오목', 'Point Omok', 32],
+  ['히든 워드 확장판', 'Hidden Word Plus', 51], ['Hit,Stay', 'Hit,Stay', 48], ['인디언 포커', 'Indian Poker', 36], ['포인트 오목', 'Point Gomoku', 32],
   ['무거운 13', 'Heavy 13', 31], ['그라데이션', 'Gradation', 29], ['히든 워드', 'Hidden Word', 27], ['러시안 룰렛', 'Russian Roulette', 25],
 ];
 const HUMAN_LOW: [string, string, number][] = [
   ['십이장기', '12 Janggi', 6], ['러시아장기', 'Russian Janggi', 7], ['카드 장기', 'Card Janggi', 9], ['블라인드 오목', 'Blind Gomoku', 11],
-  ['벽바둑', 'Wallgo', 11], ['뒤집기 오목', 'Flip Omok', 13], ['모노레일', 'Monorail', 13], ['벽바둑 II', 'Wallgo II', 16],
+  ['벽바둑', 'Wall Go', 11], ['뒤집기 오목', 'Flip Omok', 13], ['모노레일', 'Monorail', 13], ['벽바둑 II', 'Wall Go II', 16],
 ];
 
 // "One more": share of finished games followed by another of the same game and mode by the same player within 15 min.
-const RM_GAMES = (loc: 0 | 1) => [['Hit,Stay', 'Hit,Stay'], ['무거운 13', 'Heavy 13'], ['흑과 백', 'Black & White'], ['포인트 오목', 'Point Omok'], ['양면 포커', 'Two-Sided Poker'], ['컬러 링크', 'Color Link'], ['십이장기', '12 Janggi'], ['인디언 포커', 'Indian Poker'], ['벽바둑', 'Wallgo'], ['슬리더링크', 'Slitherlink'], ['러시아장기', 'Russian Janggi']].map((x) => x[loc]);
+const RM_GAMES = (loc: 0 | 1) => [['Hit,Stay', 'Hit,Stay'], ['무거운 13', 'Heavy 13'], ['흑과 백', 'Black & White'], ['포인트 오목', 'Point Gomoku'], ['양면 포커', 'Two-Sided Poker'], ['컬러 링크', 'Color Link'], ['십이장기', '12 Janggi'], ['인디언 포커', 'Indian Poker'], ['벽바둑', 'Wall Go'], ['슬리더링크', 'Slitherlink'], ['러시아장기', 'Russian Janggi']].map((x) => x[loc]);
 const RM_FRIEND = [33, 53, 61, 40, 61, 66, 64, 66, 36, 39, 83];
 const RM_OPEN = [16, 29, 35, 30, 50, 54, 59, 63, 37, 36, 92];
 
@@ -219,7 +219,7 @@ const article: DevlogArticle = {
         title: 'The kind of game chooses the opponent',
         blocks: [
           { type: 'p', text: 'The French sociologist Roger Caillois sorted play into four kinds: **agon** (competition of skill), **alea** (chance), **mimicry** (pretending, playing a role) and **ilinx** (vertigo). We grouped our games the same way and looked at whom they were played with.' },
-          { type: 'figure', wide: true, node: <StackedRows title="Whom each kind of game was played with (signed-in player-games)" rows={MIX(1)} parts={MIX_PARTS(1)} note="Strategy: 11 games such as Wallgo, 12 Janggi, Russian Janggi and Color Link. Hidden info: 13 games such as Indian Poker, Hit,Stay and Heavy 13. Words: the three Hidden Word games." /> },
+          { type: 'figure', wide: true, node: <StackedRows title="Whom each kind of game was played with (signed-in player-games)" rows={MIX(1)} parts={MIX_PARTS(1)} note="Strategy: 11 games such as Wall Go, 12 Janggi, Russian Janggi and Color Link. Hidden info: 13 games such as Indian Poker, Hit,Stay and Heavy 13. Words: the three Hidden Word games." /> },
           { type: 'list', items: [
             '**Agon (perfect-information strategy)** is 88% against the AI: games decided by skill alone.',
             '**Alea (luck)** and **hidden-information games** are a quarter with people.',
@@ -232,7 +232,7 @@ const article: DevlogArticle = {
         title: '① Games that are fun with friends',
         blocks: [
           { type: 'figure', wide: true, node: <Bars title="Games with the highest share played against people (games that also have an AI)" items={HUMAN_TOP.map(([, en, v]) => ({ label: en, value: v }))} note="The two Hidden Word games include their AI (MORA) matches." /> },
-          { type: 'p', text: 'The list has a common thread: Hidden Word Plus, Hit,Stay, Indian Poker, Point Omok and Heavy 13 are all games where **you must read what the other person is hiding**. Psychologists call the ability to guess others’ thoughts and intentions **theory of mind**, and in these games the guessing *is* the play. The better you know the person, the more fun the guessing: “they’re bluffing” landing right is a thrill no AI gives. As post 4 showed, this is exactly where AI is still weak.' },
+          { type: 'p', text: 'The list has a common thread: Hidden Word Plus, Hit,Stay, Indian Poker, Point Gomoku and Heavy 13 are all games where **you must read what the other person is hiding**. Psychologists call the ability to guess others’ thoughts and intentions **theory of mind**, and in these games the guessing *is* the play. The better you know the person, the more fun the guessing: “they’re bluffing” landing right is a thrill no AI gives. As post 4 showed, this is exactly where AI is still weak.' },
           { type: 'h3', text: 'With friends, it’s “one more”' },
           { type: 'figure', wide: true, node: <PairedBars title="One more (another game within 15 min): friend rooms vs open matches" bins={RM_GAMES(1)} a={RM_FRIEND} b={RM_OPEN} labels={['Friend room', 'Open match']} note="Games with 30+ player-games in both modes. In 9 of 11, friend rooms are equal or higher." /> },
           { type: 'p', text: 'With friends, 33% of Hit,Stay games are followed straight away by another; with strangers, 16%. Heavy 13: 53% vs 29%. Black & White: 61% vs 35%. This is what sociologists call **reciprocity**, the urge to give back what you got: losing to a friend all but obliges “just one more”. In friend rooms 6–12% of pairings met again on another day; in open matches, 0–4% (leaving out cells with few pairs).' },
@@ -252,7 +252,7 @@ const article: DevlogArticle = {
           { type: 'p', text: 'There is also a reason strangers are more fun here. You know a friend’s tells, so their lies are easy to spot; a stranger gives fewer clues, so **reading them is a tighter contest.** Liar’s open tables ran 8.8 games per sitting (friend rooms 7.5), and 60% of players came back the next day (friend rooms 51%).' },
           { type: 'p', text: 'In other games, though, open matches have a low “one more”. Strangers are often badly matched. By the Elo formula, which turns a rating gap into a chance of winning, a 200-point gap leaves the weaker side only 24%. People stay longest against near-even opponents, and open matches don’t yet pair people by skill.' },
           { type: 'figure', wide: true, node: <Formula note="A’s expected score: 50% for equal ratings R, about 9% for a 400-point gap.">{ELO}</Formula> },
-          { type: 'p', text: 'Curiously, open-match players were **more likely to return the next day**: in 11 of the 17 games that have both modes (Indian Poker 50% vs 36%, Point Omok 64% vs 44%). That may simply be because the people who enter open matches are keener to begin with.' },
+          { type: 'p', text: 'Curiously, open-match players were **more likely to return the next day**: in 11 of the 17 games that have both modes (Indian Poker 50% vs 36%, Point Gomoku 64% vs 44%). That may simply be because the people who enter open matches are keener to begin with.' },
         ],
       },
       {
@@ -267,7 +267,7 @@ const article: DevlogArticle = {
             ['12 Janggi: games per sitting', '7.5', '2.8', '2.5'],
             ['Russian Janggi: games per sitting', '10.2', '6.0', '12.6 (12 players, few)'],
           ] },
-          { type: 'p', text: 'Even among people who played both modes 5+ times, it holds: 12 Janggi (11 players) put 63% of their games against the AI, Russian Janggi (10) 64%, Wallgo II (15) 59%, Color Link (17) 59%. People who had tried human opponents still stayed longer with the AI.' },
+          { type: 'p', text: 'Even among people who played both modes 5+ times, it holds: 12 Janggi (11 players) put 63% of their games against the AI, Russian Janggi (10) 64%, Wall Go II (15) 59%, Color Link (17) 59%. People who had tried human opponents still stayed longer with the AI.' },
           { type: 'h3', text: 'Why the AI is more fun: flow' },
           { type: 'p', text: 'The psychologist Mihaly Csikszentmihalyi found that people are most absorbed when **the challenge matches their skill**: too easy is boring, too hard is anxious. Against the AI you choose the difficulty from Easy to Very Hard and restart instantly; as you improve you move up a step. It is an opponent that lets you walk the flow channel.' },
           { type: 'p', text: 'And **losing hurts less.** Losing to a person makes you wonder how they see you; losing to an AI is just an experiment. Research on **social facilitation** (Zajonc, 1965) found that being watched helps with easy tasks and hurts hard ones. Reading deep into a strategy game is a hard task, so alone you can think deeply and calmly.' },
@@ -279,9 +279,9 @@ const article: DevlogArticle = {
         title: 'In short',
         blocks: [
           { type: 'cards', items: [
-            { tag: 'With friends', title: 'Games of reading and paying back', body: 'Hidden Word Plus, Hit,Stay, Indian Poker, Point Omok, Heavy 13. The better you know them, the more fun the guessing, and a loss brings “just one more”.' },
+            { tag: 'With friends', title: 'Games of reading and paying back', body: 'Hidden Word Plus, Hit,Stay, Indian Poker, Point Gomoku, Heavy 13. The better you know them, the more fun the guessing, and a loss brings “just one more”.' },
             { tag: 'With strangers', title: 'Games that need a crowd', body: 'Hidden Word: Liar. It needs four or more, and a stranger’s lie is a tighter contest. Open tables make the game happen.' },
-            { tag: 'Alone with the AI', title: 'Games of pure skill', body: '12 Janggi, Russian Janggi, Wallgo, Color Link, Card Janggi. Pick a difficulty, get absorbed, lose without pressure.' },
+            { tag: 'Alone with the AI', title: 'Games of pure skill', body: '12 Janggi, Russian Janggi, Wall Go, Color Link, Card Janggi. Pick a difficulty, get absorbed, lose without pressure.' },
           ] },
           { type: 'p', text: 'It also shows what to build next: easier ways to call friends into mind games, skill-based pairing for open matches, and a finer difficulty ladder for strategy games.' },
         ],

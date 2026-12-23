@@ -151,8 +151,8 @@ const article: WikiArticle = {
         table(
           ['', 'No chance', 'Chance'],
           [
-            ['Perfect information', 'Wallgo, Wallgo II, 12 Janggi, Russian Janggi, Laser Janggi, Nine Men’s Morris, Flip Omok, Monorail, all logic puzzles', '2048'],
-            ['Imperfect information', 'Card Janggi, Blind Gomoku, Black & White, Black & White II, Gradation, Point Omok, Heavy 13', 'Indian Poker, Two-Sided Poker, Hit,Stay, Russian Roulette'],
+            ['Perfect information', 'Wall Go, Wall Go II, 12 Janggi, Russian Janggi, Laser Janggi, Nine Men’s Morris, Flip Omok, Monorail, all logic puzzles', '2048'],
+            ['Imperfect information', 'Card Janggi, Blind Gomoku, Black & White, Black & White II, Gradation, Point Gomoku, Heavy 13', 'Indian Poker, Two-Sided Poker, Hit,Stay, Russian Roulette'],
           ],
           'Solo logic puzzles have no opponent, but all clues are public and there is no chance, so they sit in the perfect information box.',
         ),

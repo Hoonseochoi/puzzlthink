@@ -8,11 +8,11 @@ const NAMES: Record<TowerGame, [ko: string, en: string]> = {
   binairo: ['비나이로', 'Binairo'], masyu: ['마슈', 'Masyu'], nurikabe: ['누리카베', 'Nurikabe'], hitori: ['히토리', 'Hitori'],
   kenken: ['켄켄', 'KenKen'], lightup: ['라이트업', 'Light Up'], kakuro: ['카쿠로', 'Kakuro'], fog_slither: ['안개 슬리더', 'Fog Slither'],
   hidden_word: ['히든 워드', 'Hidden Word'], hidden_word_plus: ['히든 워드 확장판', 'Hidden Word: Expansion'],
-  color_link_duel: ['컬러 링크', 'Color Link Duel'], wallgo2: ['벽바둑 II', 'Wallgo II'], hit_stay: ['Hit,Stay', 'Hit,Stay'],
-  gyulhap: ['결합', 'Gyul! Hap!'], heavy13: ['무거운 13', 'Heavy 13'], equation_signal: ['수식 신호등', 'Equation Signal'],
-  nemo_count: ['네모 세기', 'Nemo Count'], proposition_go: ['명제 바둑', 'Proposition Go'], wallgo: ['벽바둑', 'Wallgo'],
+  color_link_duel: ['컬러 링크', 'Color Link Duel'], wallgo2: ['벽바둑 II', 'Wall Go II'], hit_stay: ['Hit,Stay', 'Hit,Stay'],
+  gyulhap: ['결합', 'Gyul! Hap!'], heavy13: ['무거운 13', 'Heavy 13'], equation_signal: ['수식 신호등', 'Equation Traffic Light'],
+  nemo_count: ['네모 세기', 'Count the Rectangles'], proposition_go: ['명제 바둑', 'Proposition Go'], wallgo: ['벽바둑', 'Wall Go'],
   janggi: ['십이장기', '12 Janggi'], choice_holdem: ['초이스 홀덤', "Choice Hold'em"], equation_tower: ['수식의 탑', 'Tower of Equations'],
-  three_story_omok: ['3층 오목', 'Three-Story Omok'], point_omok: ['포인트 오목', 'Point Omok'],
+  three_story_omok: ['3층 오목', 'Three-Story Omok'], point_omok: ['포인트 오목', 'Point Gomoku'],
   three_doors: ['3개의 문', 'Three Doors'],
 };
 

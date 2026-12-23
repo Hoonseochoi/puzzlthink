@@ -113,7 +113,7 @@ const article: DevlogArticle = {
         id: 'records',
         title: 'Night one: records and the Hall of Fame',
         blocks: [
-          { type: 'p', text: 'At 9:40 pm on 16 November — the day Wallgo, 12 Janggi and Heavy 13 appeared — player profiles and game records went in. Signing in with Google creates a profile, every finished game saves a result, and the records page shows your record per game against the AI and friends plus total play time. A Hall of Fame showing each game’s top three came with it; your nickname and whether you appear there are your choice.' },
+          { type: 'p', text: 'At 9:40 pm on 16 November — the day Wall Go, 12 Janggi and Heavy 13 appeared — player profiles and game records went in. Signing in with Google creates a profile, every finished game saves a result, and the records page shows your record per game against the AI and friends plus total play time. A Hall of Fame showing each game’s top three came with it; your nickname and whether you appear there are your choice.' },
           { type: 'p', text: 'An hour and a half later result screens got a "keep this on record?" sign-in card: a game finished while signed out is saved once you sign in right there. The same commit set the Hall of Fame bar at **at least 5 wins**, with fireworks and a popup when a win lifts you into the top three.' },
         ],
       },
@@ -153,7 +153,7 @@ const article: DevlogArticle = {
         id: 'black',
         title: 'The black piece contest and the Russian Janggi cap',
         blocks: [
-          { type: 'p', text: 'The **black piece contest** opened with the Very Hard AIs on 24 November: each Very Hard win is a black piece (1:1 only for Wallgo and Wallgo II). The next day it went weekly too — week 1 from launch to 1 December, then 7 days each — and each week’s top three get hell-mode icons.' },
+          { type: 'p', text: 'The **black piece contest** opened with the Very Hard AIs on 24 November: each Very Hard win is a black piece (1:1 only for Wall Go and Wall Go II). The next day it went weekly too — week 1 from launch to 1 December, then 7 days each — and each week’s top three get hell-mode icons.' },
           { type: 'p', text: 'On the morning of 26 November Russian Janggi alone got a cap. As the Russian Janggi AI note explains, its Very Hard AI loses to a **first-player opening with a large cup in the centre**. In the words of the migration comment there is "a line that always wins", so wins in that one game could pile up black pieces without limit. Russian Janggi wins now count **up to 30 a week**; totals already past 30 stay, and earn no more that week.' },
         ],
       },
@@ -167,11 +167,11 @@ const article: DevlogArticle = {
             ['Hell certificates', '65', '48'],
           ] },
           { type: 'table', caption: 'Hard-clear certificates by game (top 8)', head: ['Game', 'Certificates'], rows: [
-            ['Indian Poker', '94'], ['Black & White', '85'], ['Wallgo II', '84'], ['Wallgo', '77'],
-            ['Monorail', '57'], ['Russian Janggi', '57'], ['Heavy 13', '55'], ['Point Omok', '46'],
+            ['Indian Poker', '94'], ['Black & White', '85'], ['Wall Go II', '84'], ['Wall Go', '77'],
+            ['Monorail', '57'], ['Russian Janggi', '57'], ['Heavy 13', '55'], ['Point Gomoku', '46'],
           ] },
           { type: 'table', caption: 'Hell certificates by game', head: ['Game', 'Certificates'], rows: [
-            ['Russian Janggi', '22'], ['Wallgo II', '15'], ['Wallgo', '9'], ['Color Link', '9'], ['12 Janggi', '4'], ['Blind Gomoku', '4'],
+            ['Russian Janggi', '22'], ['Wall Go II', '15'], ['Wall Go', '9'], ['Color Link', '9'], ['12 Janggi', '4'], ['Blind Gomoku', '4'],
           ] },
           { type: 'p', text: 'The first Hard clear on record dates from 2 am on 17 November — before certificates existed, but when past results were numbered it became number one.' },
         ],

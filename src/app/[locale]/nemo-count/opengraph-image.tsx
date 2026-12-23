@@ -9,7 +9,7 @@ export const alt = 'PUZZLTHINK Nemo Count';
 
 const COPY = {
   ko: { kicker: '데블스 플랜 3', title: '네모 세기', sub: '숫자 합이 타깃이 되는 네모는 몇 개?', modes: ['30분 챌린지', '친구 2~6명 버저 대결'] },
-  en: { kicker: "The Devil's Plan 3", title: 'Nemo Count', sub: 'How many rectangles make the target?', modes: ['30-min challenge', '2–6 player buzzer duel'] },
+  en: { kicker: "The Devil's Plan 3", title: 'Count the Rectangles', sub: 'How many rectangles make the target?', modes: ['30-min challenge', '2–6 player buzzer duel'] },
 };
 
 export async function render({ params }: { params: Promise<{ locale: string }> }, ratio: ThumbRatio = 'og', over?: CardOver) {

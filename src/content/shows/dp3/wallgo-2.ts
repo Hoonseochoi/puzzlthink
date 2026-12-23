@@ -8,7 +8,7 @@ const game: ShowGame = {
   site: 'wallgo2',
   related: ['wallgo2', 'wallgo', 'colorLinkDuel'],
   updated: '2026-11-26',
-  sources: [namuDay(4), namuRules, siteEngine({ ko: '벽바둑', en: 'Wallgo' }, 'src/lib/wallgo.ts'), broadcast],
+  sources: [namuDay(4), namuRules, siteEngine({ ko: '벽바둑', en: 'Wall Go' }, 'src/lib/wallgo.ts'), broadcast],
   ko: {
     meta: {
       title: '벽바둑 2 규칙 — 데블스플랜3 4일차 감옥매치, 사각 말·원형 말과 벽',
@@ -133,13 +133,13 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK’s Wallgo II (the site’s name for Wall Go II) implements the broadcast rules: square and round pieces, a wall after every move, the three-player round 1 (one wall break) and the 1:1 round 2 (four pieces, both round pieces on fixed squares, no wall break), and the largest-area tie-break. The board is 7×7.',
+        'PUZZLTHINK’s Wall Go II implements the broadcast rules: square and round pieces, a wall after every move, the three-player round 1 (one wall break) and the 1:1 round 2 (four pieces, both round pieces on fixed squares, no wall break), and the largest-area tie-break. The board is 7×7.',
         'Choose the three-player game or the 1:1, against AIs or friends, and review the game afterwards.',
-        'The site also has the earlier **Wallgo**, with a single kind of piece. It was the day-5 prison match of season 2 (Death Room); its pieces move 1–2 cells and may double back to where they started. The board game set out in season 3’s living quarters was this Wallgo II.',
+        'The site also has the earlier **Wall Go**, with a single kind of piece. It was the day-5 prison match of season 2 (Death Room); its pieces move 1–2 cells and may double back to where they started. The board game set out in season 3’s living quarters was this Wall Go II.',
       ] },
     ],
     similar: [
-      { name: 'Game of the Amazons', players: '2', alike: 'Every move is followed by a blocking shot that divides the board, and whoever has more room at the end wins — move and block in one turn, as in Wallgo.', differs: 'Amazons move like chess queens and arrows block whole cells; Wallgo builds walls between cells and counts territory.' },
+      { name: 'Game of the Amazons', players: '2', alike: 'Every move is followed by a blocking shot that divides the board, and whoever has more room at the end wins — move and block in one turn, as in Wall Go.', differs: 'Amazons move like chess queens and arrows block whole cells; Wall Go builds walls between cells and counts territory.' },
       { name: 'Quoridor', players: '2–4', alike: 'Move your pawn or place a wall between cells to block the others.', differs: 'It is a race to the far side, and a wall may never cut off someone’s path completely.' },
       { name: 'Go (baduk)', players: '2', alike: 'Divide the board and win by enclosing more territory.', differs: 'Stones are placed, not moved, and can be captured; Wall Go II pieces are never captured, only walled in.' },
     ],

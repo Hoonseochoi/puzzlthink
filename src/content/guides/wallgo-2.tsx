@@ -268,7 +268,7 @@ const guide: GameGuide = {
     title: 'Wall Go II (Wallgo II) rules and strategy guide',
     lead: 'Square pieces run straight, round pieces turn corners — and nobody gets to stand still.',
     intro: [
-      'Wallgo II is played on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wallgo, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
+      'Wall Go II is played on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wall Go, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
       'This guide starts with exactly which squares each piece reaches, then covers the tricky situations, a 1:1 setup played out move by move, strategy by level, common mistakes and notes on the AI and friend rooms. Coordinates are columns A–G and rows 1–7 from the top. The diagrams draw every piece as a disc, so the text marks them □ (square) and ○ (round).',
     ],
     gamePageTitle: "How to play Wall Go II — the rules from The Devil's Plan 3",
@@ -277,16 +277,16 @@ const guide: GameGuide = {
       {
         id: 'background',
         onGamePage: true,
-        title: 'What kind of game is Wallgo II?',
+        title: 'What kind of game is Wall Go II?',
         blocks: [
-          { type: 'p', text: 'Wallgo II is Wall Go II, the prison match in episode 10 of The Devil’s Plan: Dead Again (The Devil’s Plan 3). It builds on the earlier Wallgo and changes the pieces and how they move, the wall break and how ties are settled. On PUZZLTHINK you can play either of the show’s two rounds.' },
+          { type: 'p', text: 'Wall Go II, also called Wall Go 2, is the prison match in episode 10 of The Devil’s Plan: Dead Again (The Devil’s Plan 3). It builds on the earlier Wall Go and changes the pieces and how they move, the wall break and how ties are settled. On PUZZLTHINK you can play either of the show’s two rounds.' },
           { type: 'table', head: ['', 'Round 1 (3 players)', 'Round 2 (1:1)'], rows: [
             ['Your pieces', '1 □ + 1 ○', '2 □ + 2 ○'],
             ['Pieces you place', 'both', 'the 2 □ (the ○ start on fixed squares)'],
             ['Placement order', '1→2→3, then 3→2→1', 'first → second → second → first'],
             ['Wall break', 'once per player per game', 'none'],
           ] },
-          { type: 'p', text: 'Wallgo’s most common move — staying put and only building a wall — is gone. In Wallgo II, room to move is itself a resource: a piece that walks into a tight spot soon cannot move, and a piece that cannot move cannot be chosen.' },
+          { type: 'p', text: 'Wall Go’s most common move — staying put and only building a wall — is gone. In Wall Go II, room to move is itself a resource: a piece that walks into a tight spot soon cannot move, and a piece that cannot move cannot be chosen.' },
         ],
       },
       {
@@ -368,7 +368,7 @@ const guide: GameGuide = {
             { tag: 'GATE', title: 'A one-square gap goes to whoever reaches it', body: 'Walls run down the line between columns C and D, with only C4|D4 open. To close it you must stop on D4 or C4 and wall that side. Your □ on D6 goes straight through D5 to D4 — two squares — and closes it this turn. A ○ on the same square would stop on D5 or a diagonal and could not. Count the distance to a gap twice: straight two for □, bent two for ○.', figure: fig(GATE, 'A square piece closing the gap') },
           ] },
           { type: 'list', items: [
-            '**Make their pieces unpickable**: in Wallgo II a piece with nowhere to go cannot be used. Wall one in and the opponent must play with the rest, which cuts their choices sharply. Their area still scores for them, though, so trap pieces in small rooms.',
+            '**Make their pieces unpickable**: in Wall Go II a piece with nowhere to go cannot be used. Wall one in and the opponent must play with the rest, which cuts their choices sharply. Their area still scores for them, though, so trap pieces in small rooms.',
             '**Pieces in different rooms**: in 1:1, if all four of your pieces sit in one room, your score is just that room. Split too finely and the tiebreak goes against you. One big room plus one small room is easiest to handle.',
             '**Count turns**: in 1:1 every move of yours gets one reply. Threaten two gaps at once and they can close only one; give them two gaps at once and one will fall.',
             '**Cut both routes of a ○**: to stop an enemy ○ escaping diagonally you have to block both routes to that square. A wall across only one of them barely matters to a ○.',
@@ -402,7 +402,7 @@ const guide: GameGuide = {
         title: 'Common mistakes',
         blocks: [
           { type: 'list', items: [
-            '**Expecting to stay put, as in Wallgo**: there is no staying put. Even a perfectly placed piece must step aside when its turn comes. Leave room to shuttle at least two squares.',
+            '**Expecting to stay put, as in Wall Go**: there is no staying put. Even a perfectly placed piece must step aside when its turn comes. Leave room to shuttle at least two squares.',
             '**Trying to go two straight with a ○**: a ○ always turns on its second step. Only a □ can close a gap two squares away.',
             '**Parking a □ on the edge**: a □ cannot turn, so on an edge or in a corner it has only two directions. Two enemy walls make it unpickable.',
             '**Hoarding the wall break**: when everyone is separated the game ends regardless. If a break can take you into a big room, use it.',
@@ -446,14 +446,14 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: 'How is Wallgo II different from Wallgo?', a: 'Pieces are □ (1–2 straight) and ○ (1, then a turn for 1 more), and you can never stay put. The wall break crosses a wall on the path, and equal totals are settled by the largest area.' },
+      { q: 'How is Wall Go II different from Wall Go?', a: 'Pieces are □ (1–2 straight) and ○ (1, then a turn for 1 more), and you can never stay put. The wall break crosses a wall on the path, and equal totals are settled by the largest area.' },
       { q: 'Can a round piece move two squares straight?', a: 'No. A ○ must turn to take a second step, so it always ends on a neighbouring or a diagonal square.' },
       { q: 'What if all my pieces are stuck?', a: 'If no piece of yours can move, your turn is skipped automatically. When nobody can move, the game ends.' },
       { q: 'Who wins on equal scores?', a: 'Whoever has the larger single area. If that is equal as well, it is a shared win.' },
       { q: 'Where do the round pieces start in round 2?', a: 'Yours on B2 and F6, the opponent’s on F2 and B6. You place only your two □.' },
       { q: 'Is Very Hard available with three players?', a: 'No, Very Hard is 1:1 only. Three-player games offer Easy, Normal and Hard.' },
     ],
-    cta: { title: 'Ready to try both pieces?', body: 'Play the 1:1 setup from this guide. Cutting lanes with □ and slipping out with ○ clicks quickly.', button: 'Play Wallgo II' },
+    cta: { title: 'Ready to try both pieces?', body: 'Play the 1:1 setup from this guide. Cutting lanes with □ and slipping out with ○ clicks quickly.', button: 'Play Wall Go II' },
     disclaimer: 'PUZZLTHINK is an unofficial fan project and is not affiliated with Netflix or The Devil’s Plan. Show names are used only to describe the game.',
   },
 };

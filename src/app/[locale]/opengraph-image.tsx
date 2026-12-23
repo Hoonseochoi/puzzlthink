@@ -11,7 +11,7 @@ export const alt = 'PUZZLTHINK';
 const N = GAMES.length;
 const COPY = {
   ko: { tag: `데블스플랜·더 지니어스 두뇌 게임 ${N}종`, line1: '방송 속 그 게임,', line2: '지금 바로 한판', sub: '벽바둑 · 슬리더링크 · 무거운 13 · 네모 세기 · 러시안 룰렛', chips: ['무료 · 가입 없이', 'AI 3단계', '친구와 링크 하나로'] },
-  en: { tag: `${N} brain games from the shows`, line1: 'Games from the show,', line2: 'play one now', sub: 'Wallgo · Slitherlink · Heavy 13 · Nemo Count', chips: ['Free · no sign-up', '3 AI levels', 'Friends by link'] },
+  en: { tag: `${N} brain games from the shows`, line1: 'Games from the show,', line2: 'play one now', sub: 'Wall Go · Slitherlink · Heavy 13 · Count the Rectangles', chips: ['Free · no sign-up', '3 AI levels', 'Friends by link'] },
 };
 
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {

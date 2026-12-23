@@ -147,7 +147,7 @@ const article: WikiArticle = {
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
         p('PUZZLTHINK’s group games mostly use **simultaneous choices** or **fast turns**. In **Heavy 13**, 4–7 players play a card and a chip face down at once, and whoever pushes a stand to 13 or more takes penalties. **Hit,Stay** (five players) and **Russian Roulette** (six) are survival games, and AI fills empty seats so you can start even when short of people.'),
-        p('For speed there is **Gyul! Hap!**: finding three cards whose shape, shape colour and background colour are each all the same or all different puts it in the same family as SET. When you think every combination has been found, call “Gyul!” for bonus points. **Nemo Count** is a quiz-style duel where the first to the buzzer answers.'),
+        p('For speed there is **Gyul! Hap!**: finding three cards whose shape, shape colour and background colour are each all the same or all different puts it in the same family as SET. When you think every combination has been found, call “Gyul!” for bonus points. **Count the Rectangles** is a quiz-style duel where the first to the buzzer answers.'),
       ]),
     ],
   },

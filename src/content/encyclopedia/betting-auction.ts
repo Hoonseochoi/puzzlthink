@@ -152,7 +152,7 @@ const article: WikiArticle = {
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
         p('**Black & White II** is a sealed bid: 99 points split over up to nine rounds, and the points you bid are gone whether you win or lose. Budgeting — spending little on rounds you will lose and a lot on rounds you mean to win — is the core. The exact number is hidden; only black (0–9) or white (10+) and a gauge of remaining points show, so deduction joins in.'),
-        p('**Point Omok** combines gomoku with bidding. Each round you split 10 fresh points over three spots, and only half of what you do not spend carries over. Saving costs you, but lets you bid big next round, so “spend now or save?” comes up every time.'),
+        p('**Point Gomoku** combines gomoku with bidding. Each round you split 10 fresh points over three spots, and only half of what you do not spend carries over. Saving costs you, but lets you bid big next round, so “spend now or save?” comes up every time.'),
         p('**Hit,Stay** is a five-player push-your-luck game — get your card total close to a limit — with poker-style betting on top; **Indian Poker** and **Two-Sided Poker** are one-on-one games built around betting rounds.'),
         tip('In practice', 'In a bid where spent points vanish, trying to win every round is how you collapse. Decide at the start how many rounds you will win, and plan to bid close to zero on the rest. If your opponent has the same plan, the real fight is reading when they will give up a round.'),
       ]),

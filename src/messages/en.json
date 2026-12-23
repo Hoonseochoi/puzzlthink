@@ -16,16 +16,16 @@
     "choiceHoldem": "Choice Hold'em",
     "mysterySign": "Mystery Sign",
     "goldSilverBronze": "Gold Silver Bronze",
-    "equationSignal": "Equation Signal",
+    "equationSignal": "Equation Traffic Light",
     "equationTower": "Tower of Equations",
     "hellMode": "Very Hard",
     "hellModeGo": "Play Very Hard",
     "merge2048": "2048",
     "fourThree": "4 Player 3 In a Row",
-    "pointOmok": "Point Omok",
+    "pointOmok": "Point Gomoku",
     "monorail": "Monorail",
     "games": "Games",
-    "wallgo": "Wallgo",
+    "wallgo": "Wall Go",
     "blindGomoku": "Blind Gomoku",
     "laserJanggi": "Laser Janggi",
     "sudoku": "Sudoku",
@@ -72,7 +72,7 @@
     "logicHub": "Logic puzzles",
     "contactPartnership": "Contact & partnerships",
     "onlineNow": "{count} online now",
-    "nemoCount": "Nemo Count",
+    "nemoCount": "Count the Rectangles",
     "supportPrice": "₩3,000",
     "supportShort": "Cheer the dev",
     "awayMeTitle": "You were disconnected — the AI is playing for you",
@@ -134,7 +134,7 @@
     "starbattle": "Star Battle",
     "nonogram": "Nonogram",
     "slitherlink": "Slitherlink",
-    "wallgo2": "Wallgo II",
+    "wallgo2": "Wall Go II",
     "nineMensMorris": "Nine Men's Morris",
     "backupAddress": "Backup address if the site won't open",
     "flipOmok": "Flip Omok",
@@ -290,7 +290,7 @@
     "monorailDescription": "Place straight and curved tiles to close one loop. Fight for the final tile—or call Impossible.",
     "monorailMeta": "AI, friend & open 1v1",
     "metaTitle": "PUZZLTHINK — {count} free brain games from The Devil's Plan & The Genius",
-    "metaDescription": "{count} free browser games: brain games known from The Devil's Plan and The Genius (Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay, Wall Go, Monorail) and logic puzzles (Slitherlink, Nonograms, Star Battle, KenKen, Takuzu). Play the AI, friends or open matches, with rankings. Unofficial fan-made service.",
+    "metaDescription": "{count} free browser games: brain games known from The Devil's Plan and The Genius (Hidden Word, Equation Traffic Light, Tower of Equations, Gradation, Card Janggi, Hit,Stay, Wall Go, Monorail) and logic puzzles (Slitherlink, Nonograms, Star Battle, KenKen, Takuzu). Play the AI, friends or open matches, with rankings. Unofficial fan-made service.",
     "eyebrow": "BRAIN GAMES · WITH FRIENDS",
     "title1": "Games worth thinking about,",
     "title2": "with your friends",
@@ -362,7 +362,7 @@
       "Numberlink"
     ],
     "seoTitle": "Brain games from The Devil's Plan and The Genius, plus logic puzzles",
-    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go from The Devil's Plan 2; Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations, Point Omok and Hidden Word (the day 5 main match, episode 11), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, hex Slitherlink, Nonograms (Picross), Star Battle, Takuzu (Binairo), KenKen, Masyu, Nurikabe, Hitori, One Stroke and Color Link come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
+    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go from The Devil's Plan 2; Wall Go II, Count the Rectangles, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Traffic Light, Tower of Equations, Point Gomoku and Hidden Word (the day 5 main match, episode 11), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, hex Slitherlink, Nonograms (Picross), Star Battle, Takuzu (Binairo), KenKen, Masyu, Nurikabe, Hitori, One Stroke and Color Link come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
     "modeTitle": "Pick a mode and play",
     "modeThreeAi": "1:1:1",
     "modeThreeAiDesc": "vs 2 AI",
@@ -674,10 +674,10 @@
     "v2ModeThreeDesc": "Square + round · wall break",
     "v2ModeTwoDesc": "4 pieces · round fixed",
     "seriesNextKicker": "NEW · SEQUEL",
-    "seriesNextTitle": "Wallgo II — the prison match episode 10 game",
-    "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wallgo II now.",
+    "seriesNextTitle": "Wall Go II — the prison match episode 10 game",
+    "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wall Go II now.",
     "seriesPrevKicker": "ORIGINAL",
-    "seriesPrevTitle": "Wallgo — the original, from The Devil's Plan 2",
+    "seriesPrevTitle": "Wall Go — the original, from The Devil's Plan 2",
     "seriesPrevDesc": "Move 0–2 tiles with any piece, staying put allowed. Play the original vs AI or friends."
   },
   "Sudoku": {
@@ -869,7 +869,7 @@
       },
       {
         "title": "18 games from the shows",
-        "body": "The Devil's Plan: Wallgo, Wallgo II, Nemo Count, Heavy 13, Russian Roulette, Piggy Bank, 4 Player 3 In a Row, Hexagon, Blind Gomoku\nThe Genius: Monorail, Two-Sided Poker, Black & White, Black & White II, Laser Janggi, 12 Janggi, Indian Poker, Gyul! Hap!\nSociety Game 2: Russian Janggi\nReading the board, reading the room, memory and mind games: feel the tension you saw on screen."
+        "body": "The Devil's Plan: Wall Go, Wall Go II, Count the Rectangles, Heavy 13, Russian Roulette, Piggy Bank, 4 Player 3 In a Row, Hexagon, Blind Gomoku\nThe Genius: Monorail, Two-Sided Poker, Black & White, Black & White II, Laser Janggi, 12 Janggi, Indian Poker, Gyul! Hap!\nSociety Game 2: Russian Janggi\nReading the board, reading the room, memory and mind games: feel the tension you saw on screen."
       },
       {
         "title": "9 logic puzzles to go deep, solo",
@@ -920,8 +920,8 @@
   },
   "WallGoGuide": {
     "eyebrow": "WALLGO GUIDE",
-    "title": "Wallgo Online — the Devil's Plan game, on the web",
-    "intro": "Wallgo is a territory strategy game that became a fan favorite on Netflix's brain-survival show The Devil's Plan. If you enjoy shows like The Genius, it will feel right at home. PUZZLTHINK brings Wallgo to the web so anyone can play against two AI opponents right in the browser.",
+    "title": "Wall Go Online — the Devil's Plan game, on the web",
+    "intro": "Wall Go is a territory strategy game that became a fan favorite on Netflix's brain-survival show The Devil's Plan. If you enjoy shows like The Genius, it will feel right at home. PUZZLTHINK brings Wall Go to the web so anyone can play against two AI opponents right in the browser.",
     "rulesTitle": "3-player rules (round 1)",
     "rules": [
       "On a 7×7 board, each player places 2 pieces in the order 1→2→3→3→2→1.",
@@ -933,7 +933,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Where can I play Wallgo?",
+        "q": "Where can I play Wall Go?",
         "a": "Right here on PUZZLTHINK — in any desktop or mobile browser, with no sign-up or install."
       },
       {
@@ -958,7 +958,7 @@
       "The game ends when the two players are fully separated, and the larger territory wins."
     ],
     "strategyTitle": "Strategy by situation — with diagrams",
-    "strategyIntro": "In Wallgo, opening placement and the position of a single wall can decide the game. Here are common situations drawn on the board. Columns are A–G and rows are 1–7 from the top.",
+    "strategyIntro": "In Wall Go, opening placement and the position of a single wall can decide the game. Here are common situations drawn on the board. Columns are A–G and rows are 1–7 from the top.",
     "legend": [
       "Built wall",
       "Side an opponent can close",
@@ -1011,8 +1011,8 @@
     ]
   },
   "WallGoOnline": {
-    "metaTitle": "Play Wallgo with friends",
-    "metaDescription": "Play Wallgo live on the same board with friends who open your link.",
+    "metaTitle": "Play Wall Go with friends",
+    "metaDescription": "Play Wall Go live on the same board with friends who open your link.",
     "guest": "Guest",
     "me": "you",
     "emptySeat": "Open seat {n}",
@@ -1026,14 +1026,14 @@
     "connectionError": "Could not reach the live server. Please refresh.",
     "roomNotFound": "Room not found. Make sure the host is still online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "backToGame": "Back to Wallgo",
+    "backToGame": "Back to Wall Go",
     "lobbyTitle": "Waiting for friends",
     "inviteTitle": "Invite link",
     "inviteDesc": "Send this link to {count, plural, one {# friend} other {# friends}}. Anyone who opens it gets a seat right away.",
     "copy": "Copy",
     "copied": "Copied",
     "share": "Share",
-    "shareText": "Let's play Wallgo on PUZZLTHINK!",
+    "shareText": "Let's play Wall Go on PUZZLTHINK!",
     "nickname": "Nickname",
     "changeName": "Rename",
     "start": "Start game",
@@ -1064,8 +1064,8 @@
     "left": "{name} left",
     "startLockedHint": "The start button unlocks when every seat is filled",
     "startReady": "Everyone is here! Start the game",
-    "v2MetaTitle": "Up for a round of Wallgo II? 🧱",
-    "v2MetaDescription": "You're invited. Let's play Wallgo II on PUZZLTHINK!"
+    "v2MetaTitle": "Up for a round of Wall Go II? 🧱",
+    "v2MetaDescription": "You're invited. Let's play Wall Go II on PUZZLTHINK!"
   },
   "Janggi": {
     "metaTitle": "12 Janggi online — The Genius 3·4 mini chess vs AI or friends",
@@ -1874,9 +1874,9 @@
     "chSlither": "Slitherlink board collection",
     "chGyul10": "Gyul! Hap! 10-min challenge",
     "chGyul5": "Gyul! Hap! 5-min challenge",
-    "chNemo": "Nemo Count 30-min challenge",
+    "chNemo": "Count the Rectangles 30-min challenge",
     "chHexagon": "Hexagon challenge",
-    "chEqSignal": "Equation Signal 10-minute challenge",
+    "chEqSignal": "Equation Traffic Light 10-minute challenge",
     "chEqTower": "Tower of Equations 10-minute challenge",
     "chMysterySign": "Mystery Sign challenge",
     "chThreeDoors": "Three Doors",
@@ -2147,7 +2147,7 @@
   },
   "GameList": {
     "metaTitle": "Play The Devil's Plan games online — all {count} free games",
-    "metaDescription": "Every PUZZLTHINK game in one grid: {count} brain games from The Devil's Plan and The Genius plus logic puzzles. Hidden Word, Color Link Duel, Wall Go, Heavy 13, Nemo Count, Slitherlink and more. Free, no sign-up: tap one to play.",
+    "metaDescription": "Every PUZZLTHINK game in one grid: {count} brain games from The Devil's Plan and The Genius plus logic puzzles. Hidden Word, Color Link Duel, Wall Go, Heavy 13, Count the Rectangles, Slitherlink and more. Free, no sign-up: tap one to play.",
     "keywords": [
       "play The Devil's Plan games",
       "Devil's Plan games online",
@@ -2166,7 +2166,7 @@
   },
   "Games": {
     "metaTitle": "The Devil's Plan & The Genius game rules — all {count} games explained",
-    "metaDescription": "Rules for every PUZZLTHINK game on one page: Hidden Word, Color Link Duel, Wall Go, Heavy 13 and Nemo Count from The Devil's Plan, Monorail and Two-Sided Poker from The Genius, plus Slitherlink and Nonogram. Players, pace, modes and the show each comes from.",
+    "metaDescription": "Rules for every PUZZLTHINK game on one page: Hidden Word, Color Link Duel, Wall Go, Heavy 13 and Count the Rectangles from The Devil's Plan, Monorail and Two-Sided Poker from The Genius, plus Slitherlink and Nonogram. Players, pace, modes and the show each comes from.",
     "eyebrow": "GAME GUIDE",
     "title": "About the games",
     "intro": "Every PUZZLTHINK game on one page. See how many players it takes, how a game runs and what you need to know, then jump right in. All games are free with no sign-up.",
@@ -2441,7 +2441,7 @@
           "Each cell lights up. Green: right symbol, right place. Yellow: in the equation, another place. Red: not in it (or more copies than it has).",
           "Nine greens win. Powers come first, then × ÷, then + −, and no number in the answer starts with 0."
         ],
-        "origin": "An unofficial fan game based on Equation Signal, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play.",
+        "origin": "An unofficial fan game based on Equation Traffic Light, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play.",
         "series": "The Devil's Plan 3 · Final · Equation Traffic Light"
       },
       "equationTower": {
@@ -2492,7 +2492,7 @@
           "Only half of the points you keep (rounded down) carry over. Bid 3·1·1, keep 5, and 2 carry over: 12 points next round.",
           "After the three stones land, a player with a five wins. If both have one, more fives wins; the same number is a draw."
         ],
-        "origin": "An unofficial fan-made web version of Point Omok, the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of the longest survivor choosing first, the first chooser is drawn at random.",
+        "origin": "An unofficial fan-made web version of Point Gomoku, the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of the longest survivor choosing first, the first chooser is drawn at random.",
         "ai": "1:1 against a Normal or Hard AI whose bidding style changes every game (it never sees your bids)",
         "friend": "1:1 by link, 4-digit code or open room; 90 s to choose and to bid",
         "series": "The Devil's Plan 3 · Exile final · Point Gomoku"
@@ -2738,7 +2738,7 @@
           "Count how many rectangles have numbers adding up exactly to the target.",
           "Solo, see how many you solve in 30 minutes; with friends, whoever buzzes first answers within 10 seconds."
         ],
-        "origin": "Based on Nemo Count from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically.",
+        "origin": "Based on Count the Rectangles from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically.",
         "series": "The Devil's Plan 3 · Count the Rectangles"
       },
       "blackWhite": {
@@ -3041,7 +3041,7 @@
           "In round 1 only, each player may once break a wall on their path.",
           "When every piece is separated, the most tiles wins; ties go to the bigger single area."
         ],
-        "origin": "The follow-up to Wallgo: Wall Go II, the prison match in episode 10 of The Devil's Plan 3. Both round 1 (3 players) and round 2 (1:1) are here.",
+        "origin": "The follow-up to Wall Go: Wall Go II, the prison match in episode 10 of The Devil's Plan 3. Both round 1 (3 players) and round 2 (1:1) are here.",
         "series": "The Devil's Plan 3 · Day 4 prison match · Wall Go II"
       },
       "missingStudy": {
@@ -4066,7 +4066,7 @@
   "NemoCount": {
     "metaTitle": "Count the Rectangles — Devil's Plan 3 Rules & Play Online",
     "metaDescription": "Play Count the Rectangles (Nemo Count) from The Devil's Plan 3 free: find every rectangle that adds up to the target. Endless boards, rankings, duels.",
-    "title": "Nemo Count",
+    "title": "Count the Rectangles",
     "subtitle": "COUNT THE SQUARES",
     "restart": "Restart",
     "mode_challenge": "30-min challenge",
@@ -4149,15 +4149,15 @@
     "makeDuel": "Make the challenge",
     "creating": "Making it…",
     "duelReady": "Your challenge is ready — send it 👇",
-    "shareDuelText": "Nemo Count challenge! {level}, {n} boards: I got {correct} in {time}. Can you beat it?",
+    "shareDuelText": "Count the Rectangles challenge! {level}, {n} boards: I got {correct} in {time}. Can you beat it?",
     "duelWin": "You beat {name}! 🎉",
     "duelLose": "So close! {name} wins this one",
     "duelPlace": "#{rank} of {total} challengers",
     "duelBoard": "Challenge board",
     "duelSaving": "Saving your run…",
-    "shareResultText": "#{rank} of {total} on {name}'s Nemo Count challenge — your turn!",
+    "shareResultText": "#{rank} of {total} on {name}'s Count the Rectangles challenge — your turn!",
     "duelRetry": "Try again",
-    "duelMetaTitle": "{name}'s Nemo Count challenge — {correct}/{n} in {time}. Can you beat it?",
+    "duelMetaTitle": "{name}'s Count the Rectangles challenge — {correct}/{n} in {time}. Can you beat it?",
     "duelMetaDesc": "{level}, {n} boards, the same for everyone. More right or faster wins! {total} players so far.",
     "duelNotFound": "Challenge not found",
     "duelLimited": "You have made a lot of challenges. Please try again in a little while.",
@@ -4166,17 +4166,17 @@
     "runDone": "FINISHED"
   },
   "NemoOnline": {
-    "metaTitle": "Nemo Count with friends",
-    "metaDescription": "A Nemo Count buzzer duel with 2–6 friends who join by link or 4-digit code.",
+    "metaTitle": "Count the Rectangles with friends",
+    "metaDescription": "A Count the Rectangles buzzer duel with 2–6 friends who join by link or 4-digit code.",
     "guest": "Guest",
     "me": "me",
     "emptySeat": "Empty seat",
-    "shareText": "Let's play a Nemo Count buzzer duel on PUZZLTHINK!",
+    "shareText": "Let's play a Count the Rectangles buzzer duel on PUZZLTHINK!",
     "unconfigured": "The realtime server isn't set up yet.",
     "connectionError": "Couldn't reach the realtime server. Please reload.",
     "roomNotFound": "Room not found. Check that the host is online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "back": "Back to Nemo Count",
+    "back": "Back to Count the Rectangles",
     "connecting": "Connecting to the room…",
     "lobbyTitle": "Waiting for friends (2–6)",
     "finished": "Final ranking",
@@ -4250,8 +4250,8 @@
   },
   "NemoCountGuide": {
     "eyebrow": "NEMO COUNT GUIDE",
-    "title": "Nemo Count — the Devil's Plan counting game, and how to count fast",
-    "intro": "Nemo Count is the counting game from Netflix's The Devil's Plan: Dead Again (season 3). On a board of cells, count how many rectangles have numbers adding up to the target. The rule is simple, but missing one or counting one twice is a wrong answer, so a systematic way of counting decides it. PUZZLTHINK generates boards at random and computes every answer and solution, so there is always a new board.",
+    "title": "Count the Rectangles — the Devil's Plan counting game, and how to count fast",
+    "intro": "Count the Rectangles is the counting game from Netflix's The Devil's Plan: Dead Again (season 3). On a board of cells, count how many rectangles have numbers adding up to the target. The rule is simple, but missing one or counting one twice is a wrong answer, so a systematic way of counting decides it. PUZZLTHINK generates boards at random and computes every answer and solution, so there is always a new board.",
     "rulesTitle": "Rules",
     "rules": [
       "The board is made of square cells; some carry numbers. Blank cells are 0.",
@@ -4317,8 +4317,8 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Where can I play Nemo Count?",
-        "a": "On the PUZZLTHINK Nemo Count page, in any desktop or mobile browser, with no sign-up or install."
+        "q": "Where can I play Count the Rectangles?",
+        "a": "On the PUZZLTHINK Count the Rectangles page, in any desktop or mobile browser, with no sign-up or install."
       },
       {
         "q": "How many boards are there?",
@@ -4333,7 +4333,7 @@
         "a": "From 2 to 6. Create a room under Play with friends and send the link or 4-digit code."
       }
     ],
-    "disclaimer": "Nemo Count is PUZZLTHINK's web version of a game format seen on TV and is not affiliated with any broadcaster or producer."
+    "disclaimer": "Count the Rectangles is PUZZLTHINK's web version of a game format seen on TV and is not affiliated with any broadcaster or producer."
   },
   "BlackWhite": {
     "title": "Black & White",
@@ -6688,8 +6688,8 @@
   },
   "WallGo2Guide": {
     "eyebrow": "WALLGO II GUIDE",
-    "title": "Wallgo II — splitting the board with square and round pieces",
-    "intro": "Wallgo II is Wall Go II, the prison match in episode 10 of The Devil's Plan 3. As in Wallgo you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
+    "title": "Wall Go II — splitting the board with square and round pieces",
+    "intro": "Wall Go II (also written Wallgo 2) is the prison match in episode 10 of The Devil's Plan 3. As in Wall Go you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
     "rulesTitle": "Rules",
     "rules": [
       "Build walls on a 7×7 board to make your territory the largest.",
@@ -6706,7 +6706,7 @@
     "special": [
       {
         "title": "No staying put",
-        "body": "Unlike Wallgo, you must move. A piece with nowhere to go cannot be picked, and if neither of your pieces can move, your turn is skipped."
+        "body": "Unlike Wall Go, you must move. A piece with nowhere to go cannot be picked, and if neither of your pieces can move, your turn is skipped."
       },
       {
         "title": "Round pieces cannot go 2 straight",
@@ -6748,7 +6748,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "How is it different from Wallgo?",
+        "q": "How is it different from Wall Go?",
         "a": "There are square and round pieces that move differently, no staying put, the wall break works on the path, and ties are settled by the largest area."
       },
       {
@@ -10989,7 +10989,7 @@
     "ruleTitle": "Black piece race rules",
     "rule1": "1 win against the Very Hard AI = 1 black piece",
     "rule2": "No cap: they keep adding up",
-    "rule3": "Wallgo and Wallgo II count 1:1 games only",
+    "rule3": "Wall Go and Wall Go II count 1:1 games only",
     "rule4": "In the same game, a win counts only if it comes at least 1 minute after the previous one",
     "rule5": "Your first win in each game earns a numbered Very Hard certificate",
     "separate": "Black pieces are counted apart from the piece race and the Hard certificates. Only signed-in games are ranked.",
@@ -11163,7 +11163,7 @@
     "newGameConfirm": "End this game and start a new one?",
     "rules": "Rules",
     "rulesKicker": "HOW TO PLAY",
-    "rulesTitle": "Point Omok rules",
+    "rulesTitle": "Point Gomoku rules",
     "fullRules": [
       "1:1 on a 15×15 board. Every round is choose → bid → place.",
       "Within 90 seconds the chooser puts up three empty points in a row (across, down or diagonal). Round 1's chooser is random; then the players take turns.",
@@ -11246,8 +11246,8 @@
     "roundsPlayed": "{n} rounds"
   },
   "PointOmokOnline": {
-    "metaTitle": "Point Omok invite — play 1:1",
-    "metaDescription": "Open the link and play Point Omok 1:1: split your points in secret over three points, and the higher bid gets the stone. Free, no sign-up.",
+    "metaTitle": "Point Gomoku invite — play 1:1",
+    "metaDescription": "Open the link and play Point Gomoku 1:1: split your points in secret over three points, and the higher bid gets the stone. Free, no sign-up.",
     "guest": "Guest",
     "me": "me",
     "emptySeat": "Empty seat",
@@ -11259,13 +11259,13 @@
     "connectionError": "Could not reach the realtime server. Please reload.",
     "roomNotFound": "Room not found. Check that the host is still online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "back": "Back to Point Omok",
+    "back": "Back to Point Gomoku",
     "inviteTitle": "Invite link",
     "inviteDesc": "Send the link or tell your friend the 4-digit code. They take the other seat as soon as they join.",
     "copy": "Copy",
     "copied": "Copied",
     "share": "Share",
-    "shareText": "Let's play Point Omok on PUZZLTHINK!",
+    "shareText": "Let's play Point Gomoku on PUZZLTHINK!",
     "nickname": "Nickname",
     "rename": "Rename",
     "start": "Start",
@@ -11294,8 +11294,8 @@
   },
   "PointOmokGuide": {
     "eyebrow": "POINT OMOK · GUIDE",
-    "title": "Point Omok rules and strategy",
-    "intro": "Point Omok is an unofficial fan-made web version of the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of taking turns placing stones, each round three points are put up and both players bid for them in secret; the higher bid takes the point. It is gomoku plus bidding psychology and point management. Play it against the AI, or 1:1 with a friend by invite link, 4-digit code or open room.",
+    "title": "Point Gomoku rules and strategy",
+    "intro": "Point Gomoku is an unofficial fan-made web version of the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of taking turns placing stones, each round three points are put up and both players bid for them in secret; the higher bid takes the point. It is gomoku plus bidding psychology and point management. Play it against the AI, or 1:1 with a friend by invite link, 4-digit code or open room.",
     "rulesTitle": "Basic rules",
     "rules": [
       "Two players on a 15×15 board repeat choose → bid → place every round.",
@@ -11326,7 +11326,7 @@
       }
     ],
     "strategyTitle": "Tips — save, read, pile on",
-    "strategyIntro": "In Point Omok, when to bid matters as much as where. Here are common ideas.",
+    "strategyIntro": "In Point Gomoku, when to bid matters as much as where. Here are common ideas.",
     "strategies": [
       {
         "tag": "Budget",
@@ -11352,7 +11352,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "What is Point Omok?",
+        "q": "What is Point Gomoku?",
         "a": "A gomoku variant from the final match of the exile in The Devil's Plan season 3. Players bid in secret for three points; the higher bid gets the stone, and a five wins."
       },
       {
@@ -11380,7 +11380,7 @@
         "a": "It is 1:1: against the AI, with a friend by link or 4-digit code, or with someone new in an open room."
       }
     ],
-    "disclaimer": "Point Omok is PUZZLTHINK's own web remake inspired by a game shown on TV; it is not affiliated with any broadcaster or producer."
+    "disclaimer": "Point Gomoku is PUZZLTHINK's own web remake inspired by a game shown on TV; it is not affiliated with any broadcaster or producer."
   },
   "CardJanggi": {
     "metaTitle": "Card Janggi — The Devil's Plan 3 Final Rules & Play Online",
@@ -11851,8 +11851,8 @@
   },
   "EquationSignalGuide": {
     "eyebrow": "EQUATION SIGNAL GUIDE",
-    "title": "Equation Signal online — the Devil's Plan 3 final game, rules and tips",
-    "intro": "Equation Signal is the third game of the final of Netflix's The Devil's Plan: Dead Again. A 9-cell equation is hidden, and the green, yellow and red signal on each cell of your guess narrows it down. It plays like Nerdle, the equation version of Wordle, with powers (^) added. On PUZZLTHINK you can practise alone, take the 10-minute challenge, race 2–4 friends in friend and open rooms, or write puzzles for each other in a 1:1 duel.",
+    "title": "Equation Traffic Light online — the Devil's Plan 3 final game, rules and tips",
+    "intro": "Equation Traffic Light is the third game of the final of Netflix's The Devil's Plan: Dead Again. A 9-cell equation is hidden, and the green, yellow and red signal on each cell of your guess narrows it down. It plays like Nerdle, the equation version of Wordle, with powers (^) added. On PUZZLTHINK you can practise alone, take the 10-minute challenge, race 2–4 friends in friend and open rooms, or write puzzles for each other in a 1:1 duel.",
     "rulesTitle": "Rules",
     "rules": [
       "The answer has 9 cells. It may use digits 0–9 and the signs +, −, ×, ÷, = and ^ (power), any of them more than once.",
@@ -11918,7 +11918,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "What is Equation Signal?",
+        "q": "What is Equation Traffic Light?",
         "a": "The third game of the final of Netflix's The Devil's Plan: Dead Again (The Devil's Plan 3). You find a hidden 9-cell equation; each cell of your guess lights up green, yellow or red to show how close it is."
       },
       {
@@ -11935,10 +11935,10 @@
       },
       {
         "q": "Is it free? Do I need an account?",
-        "a": "It is free and needs no account. Sign in to put your 10-minute challenge on the ranking; the #1 gets the Equation Signal icon."
+        "a": "It is free and needs no account. Sign in to put your 10-minute challenge on the ranking; the #1 gets the Equation Traffic Light icon."
       }
     ],
-    "disclaimer": "Equation Signal is an unofficial fan game based on the rules of a game from Netflix's The Devil's Plan: Dead Again, and is not affiliated with Netflix or the producers."
+    "disclaimer": "Equation Traffic Light is an unofficial fan game based on the rules of a game from Netflix's The Devil's Plan: Dead Again, and is not affiliated with Netflix or the producers."
   },
   "EquationTowerGuide": {
     "eyebrow": "TOWER OF EQUATIONS GUIDE",

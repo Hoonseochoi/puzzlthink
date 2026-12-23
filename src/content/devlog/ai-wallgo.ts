@@ -109,24 +109,24 @@ const article: DevlogArticle = {
   },
   en: {
     meta: {
-      title: 'How the Wallgo AI plays — from Easy to Very Hard (hell mode) | Dev notes',
-      description: "A dev diary of the Wallgo and Wallgo II AIs: a day-one scoring formula, a reach-first territory estimate, a Hard level that reads the next reply, and a Very Hard alpha-beta search with a transposition table. With the gaps a human can use and real win rates.",
+      title: 'How the Wall Go AI plays — from Easy to Very Hard (hell mode) | Dev notes',
+      description: "A dev diary of the Wall Go and Wall Go II AIs: a day-one scoring formula, a reach-first territory estimate, a Hard level that reads the next reply, and a Very Hard alpha-beta search with a transposition table. With the gaps a human can use and real win rates.",
       keywords: ['Wallgo AI', 'Wallgo hell mode', "Devil's Plan Wallgo", 'alpha-beta search', 'Voronoi territory', 'game AI dev diary'],
     },
-    title: 'How the Wallgo AI plays',
+    title: 'How the Wall Go AI plays',
     lead: 'From one scoring formula to a search that reads to the end of the game.',
     intro: [
-      'Wallgo was the first board game built for PUZZLTHINK, and its AI was rewritten more often than any other. This note follows the commit history to explain what each Wallgo and Wallgo II difficulty actually computes, and why it changed.',
+      'Wall Go was the first board game built for PUZZLTHINK, and its AI was rewritten more often than any other. This note follows the commit history to explain what each Wall Go and Wall Go II difficulty actually computes, and why it changed.',
       "Nothing is hidden: every level's calculation is written out, including where the Very Hard AI stops reading. If you only want to win, skip to the last section, \"Gaps a human can use\".",
     ],
-    summary: 'From a reach-first territory estimate to alpha-beta with a transposition table: what each Wallgo AI level computes, and where it is weak.',
+    summary: 'From a reach-first territory estimate to alpha-beta with a transposition table: what each Wall Go AI level computes, and where it is weak.',
     sections: [
       {
         id: 'first-ai',
         title: 'Day one: a single formula',
         blocks: [
-          { type: 'p', text: 'Wallgo went live on the afternoon of 16 November, with a very simple AI. It tried every "move + wall" combination and scored the result with one formula: **closed territory × 7, largest own area × 2, minus the best rival’s territory × 3, plus a little for mobility**, plus some randomness. Easy picked any of them, Normal one of the top four, Hard the best.' },
-          { type: 'p', text: 'The trouble is that Wallgo areas hardly ever close before the end. A formula that only counts closed areas sees almost every opening and middle-game move as "no difference", so the random term was really choosing. Placement was the same: it only followed distance rules such as "keep my pieces apart, stay near the centre".' },
+          { type: 'p', text: 'Wall Go went live on the afternoon of 16 November, with a very simple AI. It tried every "move + wall" combination and scored the result with one formula: **closed territory × 7, largest own area × 2, minus the best rival’s territory × 3, plus a little for mobility**, plus some randomness. Easy picked any of them, Normal one of the top four, Hard the best.' },
+          { type: 'p', text: 'The trouble is that Wall Go areas hardly ever close before the end. A formula that only counts closed areas sees almost every opening and middle-game move as "no difference", so the random term was really choosing. Placement was the same: it only followed distance rules such as "keep my pieces apart, stay near the centre".' },
         ],
       },
       {
@@ -156,7 +156,7 @@ const article: DevlogArticle = {
       {
         id: 'hell',
         title: 'Very Hard: a search that reads to the end',
-        lead: 'The hell-mode AI added on 24 November, 1:1 only. Wallgo and Wallgo II share the engine.',
+        lead: 'The hell-mode AI added on 24 November, 1:1 only. Wall Go and Wall Go II share the engine.',
         blocks: [
           { type: 'p', text: 'Hard looks two plies deep: my move, then the reply. Very Hard was written from scratch to remove that limit, in the way chess engines are built: **iterative-deepening negamax with alpha-beta pruning and a transposition table**. Here one ply is a whole turn — a placement, or a move plus the wall that follows it. The placement phase is searched with the same tree.' },
           { type: 'steps', items: [
@@ -167,7 +167,7 @@ const article: DevlogArticle = {
           ] },
           { type: 'p', text: 'The evaluation was rewritten too. It still counts squares reached first, but gives 35% of the equidistant squares to the side to move, scores open sides (liberties) and trapped pieces separately, and during placement penalises pieces on the board edge. Finally a tiny per-position jitter (±0.175) makes equal moves vary from game to game.' },
           { type: 'p', text: 'It thinks for 1.5 s on a computer and 1 s on phones and tablets. The search runs in a Web Worker so the page never freezes, falling back to the main thread where workers are not available. If the next depth would not finish (55% of the time is gone), it stops and plays the best move of the last finished depth.' },
-          { type: 'callout', tone: 'tip', title: 'Checked by self-play', text: 'Before release, `scripts/wallgo-selfplay.ts` played Very Hard against Hard for 208 games per variant (1.5 s a move, seats and first move alternating). Very Hard won 95.7% in Wallgo and 98.6% in Wallgo II. The script also checks every Very Hard move against the rule engine’s list of legal moves.' },
+          { type: 'callout', tone: 'tip', title: 'Checked by self-play', text: 'Before release, `scripts/wallgo-selfplay.ts` played Very Hard against Hard for 208 games per variant (1.5 s a move, seats and first move alternating). Very Hard won 95.7% in Wall Go and 98.6% in Wall Go II. The script also checks every Very Hard move against the rule engine’s list of legal moves.' },
         ],
       },
       {
@@ -175,13 +175,13 @@ const article: DevlogArticle = {
         title: 'Real win rates',
         lead: 'Signed-in players’ games against the AI, aggregated on 2026-11-26 at 14:00 KST.',
         blocks: [
-          { type: 'table', caption: '1:1, the human’s win rate over all games', head: ['Level', 'Wallgo', 'Wallgo II'], rows: [
+          { type: 'table', caption: '1:1, the human’s win rate over all games', head: ['Level', 'Wall Go', 'Wall Go II'], rows: [
             ['Easy', '93.9% (33 games)', '77.3% (22 games)'],
             ['Normal', '49.1% (426)', '51.0% (392)'],
             ['Hard', '27.0% (477)', '31.2% (282)'],
             ['Very Hard', '7.6% (158)', '11.6% (155)'],
           ] },
-          { type: 'p', text: 'By then 9 players had beaten Very Hard Wallgo and 15 had beaten Very Hard Wallgo II, earning the hell certificate. Counting everyone, signed in or not, Wallgo had been played 8,750 times (7,636 against the AI) and Wallgo II 7,624 times (6,006 against the AI).' },
+          { type: 'p', text: 'By then 9 players had beaten Very Hard Wall Go and 15 had beaten Very Hard Wall Go II, earning the hell certificate. Counting everyone, signed in or not, Wall Go had been played 8,750 times (7,636 against the AI) and Wall Go II 7,624 times (6,006 against the AI).' },
         ],
       },
       {
@@ -204,7 +204,7 @@ const article: DevlogArticle = {
       '`src/lib/wallgo.ts` — the AI section (estimateTerritory, evaluatePosition, chooseBotAction, chooseBotPlacement)',
       '`src/lib/wallgoHell.ts`, `src/lib/wallgoHellClient.ts`, `src/lib/wallgoHell.worker.ts` — the Very Hard search',
       '`scripts/wallgo-selfplay.ts` — the self-play script',
-      'Commits 2930926 (11/16 first Wallgo), 3f3d32f (11/16 territory estimate, 2-ply Hard), a58d850 (11/19 Wallgo II), 230c126 (11/24 Very Hard and its self-play results), e227318 (11/26 1:1:1 Hard retune)',
+      'Commits 2930926 (11/16 first Wall Go), 3f3d32f (11/16 territory estimate, 2-ply Hard), a58d850 (11/19 Wall Go II), 230c126 (11/24 Very Hard and its self-play results), e227318 (11/26 1:1:1 Hard retune)',
       'DB aggregates (2026-11-26 14:22 KST): win rates from game_results (mode = ai) by game, player count and level; hell_clears per game; game_plays_daily totals by game and mode',
     ],
   },

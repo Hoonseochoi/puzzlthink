@@ -13,7 +13,7 @@ const COPY = {
   },
   en: {
     title: 'Puzzle Tower — a 100-floor puzzle and board game climb | PUZZLTHINK ORIGINAL',
-    description: 'A 100-floor tower built from 31 games: Slitherlink, Nonogram, Hidden Word, Wallgo II, Fog Slither and more. Climb floor by floor with no hints and take your place in the ranking.',
+    description: 'A 100-floor tower built from 31 games: Slitherlink, Nonogram, Hidden Word, Wall Go II, Fog Slither and more. Climb floor by floor with no hints and take your place in the ranking.',
     keywords: ['Puzzle Tower', '100 floor puzzle', 'brain game challenge', 'Slitherlink', 'Nonogram', 'PUZZLTHINK original'],
     name: 'Puzzle Tower',
   },

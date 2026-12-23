@@ -142,7 +142,7 @@ const article: DevlogArticle = {
         title: 'The supporter cover',
         blocks: [
           { type: 'p', text: 'On the morning of 26 November support first gave something back: a **supporter cover** over the profile icon of anyone who made the **₩3,000 server support**. The first wording said "₩3,000 or more"; eleven minutes later it became "the fixed ₩3,000 support for a solo developer". The old note saying support brings nothing in return was dropped.' },
-          { type: 'p', text: 'The cover was redrawn three times in about forty minutes: a showy holographic band with a light sweep, gold wings, a star and a ruby heart; then feathered wings spreading past the icon and flapping; then soft, rounded angel wings in three feather layers. On the Wallgo II board it is only a thin rainbow rim, so it never hides a piece. The first time a supporter visits after receiving it, a one-time thank-you popup appears.' },
+          { type: 'p', text: 'The cover was redrawn three times in about forty minutes: a showy holographic band with a light sweep, gold wings, a star and a ruby heart; then feathered wings spreading past the icon and flapping; then soft, rounded angel wings in three feather layers. On the Wall Go II board it is only a thin rainbow rim, so it never hides a piece. The first time a supporter visits after receiving it, a one-time thank-you popup appears.' },
           { type: 'p', text: 'Support is confirmed by hand: a small form under the support button sends the supporter’s name and site nickname, and the owner checks it and grants the cover to that nickname.' },
         ],
       },

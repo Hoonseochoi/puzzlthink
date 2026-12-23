@@ -195,7 +195,7 @@ async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; 
 
 const HOME_COPY = {
   ko: { kicker: `방송 속 두뇌 게임 ${GAMES.length}종`, title: '데블스플랜 게임, 지금 한판', sub: '벽바둑 · 슬리더링크 · 히든 워드부터 로직 퍼즐까지', modes: ['무료 · 가입 없이', 'AI 대전', '친구와 링크 하나로'] },
-  en: { kicker: `${GAMES.length} brain games from the shows`, title: 'Play the show games now', sub: 'Wallgo, Slitherlink, Hidden Word and logic puzzles', modes: ['Free, no sign-up', 'vs AI', 'Friends by link'] },
+  en: { kicker: `${GAMES.length} brain games from the shows`, title: 'Play the show games now', sub: 'Wall Go, Slitherlink, Hidden Word and logic puzzles', modes: ['Free, no sign-up', 'vs AI', 'Friends by link'] },
 };
 
 const homeCard = (ratio: ThumbRatio, en: boolean, over?: Partial<typeof HOME_COPY.ko> & { badge?: string }) =>

@@ -119,7 +119,7 @@ const article: GTArticle = {
   en: {
     meta: {
       title: 'The game theory of voting and coalitions — Condorcet’s paradox, the Shapley value and kingmakers | PUZZLTHINK',
-      description: 'Why can majority voting go round in circles? Condorcet’s paradox and the power of the agenda, the Shapley value showing why votes and real influence differ, and the kingmaker problem in three-player games such as three-player Wallgo.',
+      description: 'Why can majority voting go round in circles? Condorcet’s paradox and the power of the agenda, the Shapley value showing why votes and real influence differ, and the kingmaker problem in three-player games such as three-player Wall Go.',
       keywords: ["Condorcet paradox", 'Shapley value', 'Shapley–Shubik index', 'coalition game', 'kingmaker', 'survival game voting strategy'],
     },
     title: 'Voting and coalitions: Condorcet’s paradox and the Shapley value',
@@ -182,8 +182,8 @@ const article: GTArticle = {
             '**The kingmaker.** A player who can no longer win decides which of the other two does. With nothing at stake for them, feelings or relationships in the next game drive the decision.',
             '**Unstable alliances.** When two players pull down the leader, one of them becomes the new leader and the next target. Alliances among three keep shifting, the same shape as Condorcet’s cycle.',
           ] },
-          { type: 'h3', text: 'Three-player Wallgo' },
-          { type: 'p', text: 'In three-player [Wallgo](/wallgo) and [Wallgo II](/wallgo-2), three players each move two pieces and build walls to enlarge their own territory; the largest territory wins, and in the three-player game each player may knock down one wall. All three effects above appear.' },
+          { type: 'h3', text: 'Three-player Wall Go' },
+          { type: 'p', text: 'In three-player [Wall Go](/wallgo) and [Wall Go II](/wallgo-2), three players each move two pieces and build walls to enlarge their own territory; the largest territory wins, and in the three-player game each player may knock down one wall. All three effects above appear.' },
           { type: 'list', items: [
             'If you see a move that closes off a big territory with one wall, the other two see it too, and two players blocking you in turn is far more effective than one. **Not looking too far ahead too early** is basic three-player strategy.',
             'Conversely, when someone else leads, a move that **shrinks the leader’s territory** may in the end be better than the move that gains you most right now. The third player is thinking the same, so weigh whether they will block if you do not. Waiting for someone else to do the blocking is [a game of chicken](/game-theory/chicken-game).',
@@ -223,7 +223,7 @@ const article: GTArticle = {
       { title: 'L. S. Shapley, "A Value for n-Person Games", Contributions to the Theory of Games II, Princeton University Press, 1953' },
       { title: 'L. S. Shapley, Martin Shubik, "A Method for Evaluating the Distribution of Power in a Committee System", American Political Science Review 48(3), 1954' },
       { title: 'William H. Riker, The Theory of Political Coalitions, Yale University Press, 1962' },
-      { title: 'PUZZLTHINK Wallgo and Wallgo II three-player rules (shown in each game)' },
+      { title: 'PUZZLTHINK Wall Go and Wall Go II three-player rules (shown in each game)' },
     ],
   },
 };

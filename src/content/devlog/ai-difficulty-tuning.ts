@@ -123,7 +123,7 @@ const article: DevlogArticle = {
     lead: 'The target: human win rates of 80, 50 and 25%. The records told a different story each time.',
     intro: [
       'Making an AI strong is the comparatively easy part; making it *just right* is hard. On 20 and 26 November PUZZLTHINK retuned the AI levels of almost every game from real play records. This note describes the method and the failures that repeated across games.',
-      'Each game with a detailed AI story has its own note (Wallgo, 12 Janggi, Russian Janggi, Blind Gomoku, Black & White…). This one gathers the cases from other games and the lessons they share.',
+      'Each game with a detailed AI story has its own note (Wall Go, 12 Janggi, Russian Janggi, Blind Gomoku, Black & White…). This one gathers the cases from other games and the lessons they share.',
     ],
     summary: 'Retuning AIs toward human win rates of 80/50/25% from the records, and three recurring failures: too strong, two levels turning into one, and AIs that get memorised.',
     sections: [

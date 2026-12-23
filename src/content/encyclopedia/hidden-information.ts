@@ -133,7 +133,7 @@ const article: WikiArticle = {
         ),
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
-        p('PUZZLTHINK has all four kinds. **Black & White** and **Indian Poker** hide information in hand; **Heavy 13** and **Point Omok** use simultaneous choices; **Blind Gomoku** hides state on the board. **Card Janggi** and **Gradation** hide a plan made in advance, so the order or arrangement you choose at the start shapes your whole strategy.'),
+        p('PUZZLTHINK has all four kinds. **Black & White** and **Indian Poker** hide information in hand; **Heavy 13** and **Point Gomoku** use simultaneous choices; **Blind Gomoku** hides state on the board. **Card Janggi** and **Gradation** hide a plan made in advance, so the order or arrangement you choose at the start shapes your whole strategy.'),
         tip('A habit for every hidden information game', 'Each turn, sort things into what you know, what they know and what neither of you knows. That alone cuts down pointless bluffs and wasted deductions.'),
       ]),
     ],

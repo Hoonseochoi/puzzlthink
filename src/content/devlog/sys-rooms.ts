@@ -91,16 +91,16 @@ const article: DevlogArticle = {
     lead: 'From one shared link to a place to take on strangers.',
     intro: [
       'Most PUZZLTHINK games can be played against the AI or against people, and there are two ways to play people: **friend rooms**, where you send someone a link or a code, and **open matches**, rooms anyone can join.',
-      'This note follows the commits from "play Wallgo over a link" on the first afternoon to open matches, rankings, revenge badges and room chat.',
+      'This note follows the commits from "play Wall Go over a link" on the first afternoon to open matches, rankings, revenge badges and room chat.',
     ],
     summary: 'Realtime rooms run by the host’s browser, 4-digit codes, an AI for dropped seats, practice while waiting, revenge badges and open-match rankings.',
     sections: [
       {
         id: 'first-room',
-        title: 'Day one: Wallgo over a link',
+        title: 'Day one: Wall Go over a link',
         blocks: [
-          { type: 'p', text: 'The first friend room arrived in Wallgo at 6:28 pm on 16 November: creating a room gives an invite link (copy it or use the phone’s share sheet), and the lobby has nicknames, seats, spectators and rematches.' },
-          { type: 'p', text: 'The design is still the same. A room is one realtime channel (Supabase Realtime) and **the host’s browser holds the game state**. Other players’ moves go to the host, the host’s rule engine checks them, and everyone gets the new state. The turn clock (90 s in Wallgo) runs on the host too. With no game logic on a server, a new game’s rooms reuse exactly the rule code of its AI mode — 12 Janggi and Heavy 13 took the same approach that night.' },
+          { type: 'p', text: 'The first friend room arrived in Wall Go at 6:28 pm on 16 November: creating a room gives an invite link (copy it or use the phone’s share sheet), and the lobby has nicknames, seats, spectators and rematches.' },
+          { type: 'p', text: 'The design is still the same. A room is one realtime channel (Supabase Realtime) and **the host’s browser holds the game state**. Other players’ moves go to the host, the host’s rule engine checks them, and everyone gets the new state. The turn clock (90 s in Wall Go) runs on the host too. With no game logic on a server, a new game’s rooms reuse exactly the rule code of its AI mode — 12 Janggi and Heavy 13 took the same approach that night.' },
         ],
       },
       {
@@ -146,13 +146,13 @@ const article: DevlogArticle = {
         title: 'In numbers',
         lead: 'As of 2026-11-26, 14:00 KST.',
         blocks: [
-          { type: 'p', text: 'Signed-in players have 4,608 recorded games against people, 1,352 of them open matches, and 270 players have open-match records. Counting everyone, the games with the most friend and open plays are Slitherlink (2,985), Heavy 13 (2,071), Indian Poker (1,794), Wallgo II (1,618), One Stroke (1,190) and Wallgo (1,114).' },
+          { type: 'p', text: 'Signed-in players have 4,608 recorded games against people, 1,352 of them open matches, and 270 players have open-match records. Counting everyone, the games with the most friend and open plays are Slitherlink (2,985), Heavy 13 (2,071), Indian Poker (1,794), Wall Go II (1,618), One Stroke (1,190) and Wall Go (1,114).' },
         ],
       },
     ],
     sources: [
       '`src/lib/room.ts`, `src/lib/openRooms.ts`, `src/lib/roomAway.ts` (AWAY_AFTER_MS, MISSES_FOR_AWAY), `src/lib/roomChat.ts`',
-      'Commits a81ce52 (11/16 Wallgo friend rooms), 91ba80a (11/17 entry screen, 4-digit codes), 54a620f, 446ab44, 49cb638, 73e3584, 5948642 and d6dc3cd (11/17 open matches, sign-in, home card, revenge, rankings, nicknames), 3f050bb and 160740c (11/17 practice), aca18bf (11/18 ranking from 1 win), 7d7eb26 (11/20 room chat), d2dd35e and e149478 (11/21 peak-time fixes)',
+      'Commits a81ce52 (11/16 Wall Go friend rooms), 91ba80a (11/17 entry screen, 4-digit codes), 54a620f, 446ab44, 49cb638, 73e3584, 5948642 and d6dc3cd (11/17 open matches, sign-in, home card, revenge, rankings, nicknames), 3f050bb and 160740c (11/17 practice), aca18bf (11/18 ranking from 1 win), 7d7eb26 (11/20 room chat), d2dd35e and e149478 (11/21 peak-time fixes)',
       'DB aggregates (2026-11-26 14:22 KST): game_results (mode = friend) count, games and players with detail.open, game_plays_daily (mode = friend) totals by game',
     ],
   },

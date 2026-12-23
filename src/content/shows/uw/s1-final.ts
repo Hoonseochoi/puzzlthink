@@ -198,7 +198,7 @@ export const exitStrategy = uwGame({ season: S, slug: 'exit-strategy', kind: 'fi
   ],
   similar: [
     { name: 'Ricochet Robots', players: '1+', alike: 'Robots slide until blocked and use each other as stoppers to reach a target.', differs: 'Everyone races to solve the same puzzle; no teams or turns.' },
-    { name: 'Wallgo (PUZZLTHINK)', players: '2', alike: 'Movement and walls on a grid shape territory and paths.', differs: 'You build walls to claim area; there is no exit.' },
+    { name: 'Wall Go (PUZZLTHINK)', players: '2', alike: 'Movement and walls on a grid shape territory and paths.', differs: 'You build walls to claim area; there is no exit.' },
   ],
   note: 'Whether a move always slides until blocked or may stop anywhere is not clear from the written rules; this page reads it as stopping where blocked.',
 });

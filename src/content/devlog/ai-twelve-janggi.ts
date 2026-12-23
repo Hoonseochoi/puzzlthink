@@ -134,7 +134,7 @@ const article: DevlogArticle = {
         id: 'first',
         title: 'A search AI from the start',
         blocks: [
-          { type: 'p', text: '12 Janggi launched on the evening of 16 November, and unlike Wallgo its AI searched from day one: it tries each move, follows the replies to a fixed depth and keeps the move that leads to the best result — **iterative-deepening negamax with alpha-beta pruning**. On a 3×4 board there are few moves, so even deep searches finish quickly.' },
+          { type: 'p', text: '12 Janggi launched on the evening of 16 November, and unlike Wall Go its AI searched from day one: it tries each move, follows the replies to a fixed depth and keeps the move that leads to the best result — **iterative-deepening negamax with alpha-beta pruning**. On a 3×4 board there are few moves, so even deep searches finish quickly.' },
           { type: 'p', text: 'The evaluation is plain material: man 1, minister 3, general 4, feudal lord (侯, a promoted man) 4.5, and pieces in hand at 0.9 of that. The king scores **0.35 for every row it has advanced** instead, because a king that enters the enemy camp and survives wins. Captures of valuable pieces are searched first so alpha-beta cuts more.' },
           { type: 'p', text: 'At first the levels differed only in depth: Easy 1 ply, Normal 3, Hard 7 (within 0.9 s), each with a little noise added (2.5, 0.6 and 0.05) so games vary.' },
         ],

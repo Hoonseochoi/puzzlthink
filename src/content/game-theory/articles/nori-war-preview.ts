@@ -227,7 +227,7 @@ const article: GTArticle = {
             '**The referees**: what counts as “outside the rules” shows how open the producers left them.',
             '**The commentary**: how Jang reads a scene from survival-show experience and Gwedo from science.',
           ] },
-          { type: 'p', text: 'To warm up before it airs, try [Block Stack](/block-stack) for spatial sense, [Equation Signal](/equation-signal) for narrowing hypotheses from feedback, and [Count the Rectangles](/nemo-count) for systematic counting. The games commentator Jang Dong-min played himself are in [Four games Jang Dong-min played](/game-theory/jang-dong-min-games-to-play).' },
+          { type: 'p', text: 'To warm up before it airs, try [Block Stack](/block-stack) for spatial sense, [Equation Traffic Light](/equation-signal) for narrowing hypotheses from feedback, and [Count the Rectangles](/nemo-count) for systematic counting. The games commentator Jang Dong-min played himself are in [Four games Jang Dong-min played](/game-theory/jang-dong-min-games-to-play).' },
         ],
       },
     ],
