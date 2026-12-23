@@ -22,13 +22,14 @@ scripts/bizreport/run.sh publish                   # build, deploy, check that t
 |---|---|
 | `collect.py` | GA4, Search Console, AdSense (through `scripts/report/make_report.py`), the live DB (SELECT in a read-only transaction), merges to main and `gameUpdates.ts` notes |
 | `stock.py` | days left in each consumable puzzle pool; below 14 the page shows a warning and `check` wants "재고" in the summary |
+| `playapp.py` | the Play Store app: people who came in through it (GA referrer), installs, uninstalls and devices that have it (Play Console's files, about four days late) |
 | `impact.py` | before/after of each update: 3 vs 3 days, then 7 vs 7, ship day left out; usual swing, other games as a control, overlapping changes; results are written once |
 | `report.py` | brief, check, site build |
 | `publish.sh` | deploys the Worker `puzzlthink-bizreport`; `workers_dev` and preview URLs stay off |
 | `../../bizreport/` | page (`index.html`, `app.js`, `style.css`; charts and base styles come from `dashboard/`) and `worker.js` |
 
 Private folder: `series.json` (one row per day), `events.json` (site-wide events to keep in mind), `access.json`
-(`{"team","aud"}` of the Access application), `published.json` (hash of each published analysis; `publish` stops if one changed),
+(`{"team","aud"}` of the Access application), `play.json` (`{"bucket"}` of the Play Console reports), `published.json` (hash of each published analysis; `publish` stops if one changed),
 `days/<D>/facts.json`, `days/<D>/analysis.json`, `days/<D>/final.json` (numbers that settle late), `impact/<update id>.json`.
 
 ## Access
@@ -44,7 +45,8 @@ rule is ever removed.
   "day": "2026-12-21", "mode": "daily", "written_at": "2026-12-22 07:10",
   "headline": "한 문장",                       // the one thing to know
   "summary": ["…"],                            // 2–5 lines
-  "comments": { "traffic": "", "search": "", "engagement": "", "content": "", "ads": "", "impact": "" },
+  "comments": { "traffic": "", "search": "", "engagement": "", "content": "", "ads": "", "impact": "",
+                "app": "" },                       // required whenever the brief has a 플레이스토어 앱 section
   "updates": [{                                // what shipped that day, grouped the way a player or the owner would name it
     "id": "20261221-kebab-name", "title": "", "what": "", "category": "ads|game|content|seo|ux|event|infra",
     "prs": [603], "metrics": ["ads.viewability"]   // up to 4; what this change should move
@@ -61,6 +63,6 @@ rule is ever removed.
 
 Metric keys: `site.visits|signups|plays|members|return1|return7|newbie_return1` ·
 `ga.users|sessions|engage_min|users_en|users_kr` · `ga.page.region_war|puzzle_tower|puzzle_crime|ranking` ·
-`game.<id>.plays|members|return1` · `ads.revenue|page_rpm|imp_rpm|impressions|viewability|ctr|imp_per_page` ·
+`game.<id>.plays|members|return1` · `app.users|installs|uninstalls|active` · `ads.revenue|page_rpm|imp_rpm|impressions|viewability|ctr|imp_per_page` ·
 `ads.unit.<pt-…>.revenue|impressions|viewability|ctr|clicks|imp_rpm` · `search.clicks|impressions|ctr` ·
 `search.page.<path or prefix*>.clicks|impressions`

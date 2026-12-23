@@ -48,6 +48,8 @@ def merged(day):
     if fin.get("search"):
         f["search"] = fin["search"]
         f["headline"]["search_clicks"] = {**fin["search"]["total"], "day": day}
+    if fin.get("app") and f.get("app"):
+        f["app"]["store"] = {k: v for k, v in fin["app"].items() if k != "settled_on"}
     if fin.get("ads"):
         f["ads"] = fin["ads"]
         f["headline"]["revenue"]["value"] = fin["ads"]["total"]["earnings"]
@@ -120,6 +122,14 @@ def brief(day):
         P(f"- {n} ({e[k]['cohort']} 활동 {e[k]['base']}명): {ch(e[k], 'pct1')}")
     P(f"- 혼자/AI/친구: {e['modes']}")
     P("게임별 판 수 (오늘/전날/7일 평균/회원 수):\n" + "\n".join(f"  · [{g}] {x['name']}: {show(x['value'])} / {show(x['prev'])} / {show(x['avg7'], 'num1')} / {x['members']}" for g, x in list(e["games"].items())[:45]))
+    p = f.get("app")
+    if p:
+        P("\n## 플레이스토어 앱 (comments.app 에 분석 한 단락)")
+        P(f"- 앱으로 들어온 사용자 (GA): {ch(p['users'])}\n- 앱으로 들어온 방문: {ch(p['sessions'])}")
+        q = p["store"]
+        if q:
+            P(f"- 플레이 콘솔 숫자는 {q['day']} 기준이에요 (구글이 나흘쯤 늦게 올려요). 새로 설치한 사람 {ch(q['installs'])} · 지운 사람 {ch(q['uninstalls'])} · 앱이 깔린 기기 {ch(q['active'])}")
+        P("앱 3주 흐름 (날짜 · 들어온 사용자 · 새로 설치 · 지움 · 깔린 기기): " + "; ".join(f"{label_day(d)} " + " · ".join(show((series[d].get("app") or {}).get(k)) for k in ("users", "installs", "uninstalls", "active")) for d in sorted(series) if shift(day, -20) <= d <= day))
     c = f.get("content")
     if c:
         P("\n## 콘텐츠\n" + "\n".join(f"- {k}: {c[k]}" for k in ("piece", "region", "tower", "crime", "share", "pages")))
@@ -195,6 +205,7 @@ def known_numbers(day):
         if shift(day, -21) <= d <= day:
             walk({k: v for k, v in r.items() if k in ("visits", "signups", "members")})
             add(sum((r.get("games") or {}).values()))
+            walk(r.get("app") or {})
             for k in ("site.return1", "site.return7", "ga.users", "ga.users_en", "search.clicks", "search.impressions", "ads.revenue", "ads.page_rpm", "ads.imp_rpm", "ads.impressions", "ads.viewability", "ads.ctr"):
                 x = impact.parse(k)[3](r)
                 add(x[0] / x[1] if x and x[1] else None)
@@ -216,6 +227,7 @@ def check(day, quiet=False):
     need(2 <= len(a.get("summary") or []) <= 5, "summary 는 2~5줄")
     for s in SECTIONS:
         need((a.get("comments") or {}).get(s), f"comments.{s} 가 없어요")
+    need(not f.get("app") or (a.get("comments") or {}).get("app"), "comments.app 이 없어요 (플레이스토어 앱 분석 한 단락)")
     need(not (f.get("stock") or {}).get("low") or any("재고" in x for x in [a.get("headline") or "", *(a.get("summary") or [])]), "재고 경고가 있어요. summary 에 '재고'를 넣어 알려 주세요")
     ids = {u["id"]: d for d in report_days() if d != day for u in load(day_path(d, "analysis.json"))["updates"]}
     for u in a.get("updates", []):
@@ -322,7 +334,7 @@ def build():
         index.append({"day": d, "headline": a["headline"], "mode": a["mode"], "tiles": {k: v["value"] for k, v in f["headline"].items()}, "updates": len(a["updates"])})
     keys = {"visits": "site.visits", "users": "ga.users", "signups": "site.signups", "plays": "site.plays", "members": "site.members", "return1": "site.return1", "return7": "site.return7",
             "newbie": "site.newbie_return1", "users_en": "ga.users_en", "clicks": "search.clicks", "impressions": "search.impressions", "revenue": "ads.revenue", "page_rpm": "ads.page_rpm",
-            "imp_rpm": "ads.imp_rpm", "viewability": "ads.viewability", "engage": "ga.engage_min"}
+            "imp_rpm": "ads.imp_rpm", "viewability": "ads.viewability", "engage": "ga.engage_min", "app_users": "app.users", "app_installs": "app.installs", "app_active": "app.active"}
     ds = [d for d in sorted(series) if d <= days[-1]]
     out = {"dates": ds}
     for k, key in keys.items():
