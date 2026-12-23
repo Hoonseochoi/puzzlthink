@@ -60,8 +60,8 @@ const show: Show = {
   },
   en: {
     meta: {
-      title: "The Devil's Plan season 1 games — every main match, prize match, hidden stage and final game",
-      description: "All fifteen confirmed games of Netflix's The Devil's Plan season 1 (2023) in broadcast order, from The Virus Game, Rules Race, Secret Number, Zoo, Laying Grass and Equation High-Low to Blind Gomoku, 4 Player 3 in a Row and the final's Nine Men's Morris and Hexagon — four of them playable on PUZZLTHINK.",
+      title: "The Devil's Plan Season 1 Games: Full List & Rules",
+      description: "All 15 games of Netflix's The Devil's Plan season 1 in order, with rules in plain English: The Virus Game, Zoo, Blind Gomoku, Hexagon and more. Some playable free.",
       keywords: ["The Devil's Plan", "The Devil's Plan season 1 games", '데블스 플랜 시즌1', 'Korean survival show games'],
     },
     title: "The Devil's Plan season 1 games",

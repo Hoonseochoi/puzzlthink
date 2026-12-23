@@ -49,6 +49,8 @@ export type GTCopy = {
   sections: GTSection[];
   /** 참고 자료 / References, shown last. */
   refs: GTReference[];
+  /** 'YYYY-MM-DD', when this language's text was revised after the article's own `updated` date (the other language keeps that one). */
+  updated?: string;
 };
 
 export type GTArticle = {

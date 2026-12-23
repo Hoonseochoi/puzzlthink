@@ -143,7 +143,7 @@ const article: WikiArticle = {
         p('Anyone who wants to start without a rules lecture and enjoys short, sharp fights. Miss one threat and the game ends in a move, so focus matters, but games are short and decisive. Unlike go or chess, you do not need long study: learn to make two threats at once and you improve fast.'),
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
-        p('PUZZLTHINK has many games that put one extra mechanic on a gomoku skeleton. In **Flip Omok** you may flip flanked stones to your colour — only 3 times a game, and flipped stones lock — so the timing of each flip decides games; only exactly five wins and double threes are barred for both. **Point Omok** decides who gets each spot by a points bid, and in **Blind Gomoku** you cannot see whose stone is whose, so memory becomes skill.'),
+        p('PUZZLTHINK has many games that put one extra mechanic on a gomoku skeleton. In **Flip Omok** you may flip flanked stones to your colour — only 3 times a game, and flipped stones lock — so the timing of each flip decides games; only exactly five wins and double threes are barred for both. **Point Gomoku** decides who gets each spot by a points bid, and in **Blind Gomoku** you cannot see whose stone is whose, so memory becomes skill.'),
         p('For three in a row there is **4 Player 3 In a Row**, stacking on a 4×4 board; **Russian Janggi**, where big pieces cover small ones; and **Nine Men’s Morris**, where a line captures.'),
         tip('One habit for every n-in-a-row game', 'Each turn, first check where your opponent could make a four or an open three next move. Doing that check before attacking raises your win rate noticeably.'),
       ]),

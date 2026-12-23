@@ -95,7 +95,7 @@ const jigsaw: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Jigsaw sudoku (irregular sudoku) — rules, an example and the law of leftovers',
+      title: 'Jigsaw Sudoku (Irregular): Rules, Example & Leftovers Law',
       description: 'Jigsaw sudoku replaces the boxes with nine irregular regions. An original example and its first move, the law of leftovers explained with a diagram and a proof, and clue data.',
       keywords: ['jigsaw sudoku', 'irregular sudoku', 'law of leftovers', 'nonomino', 'sudoku variants'],
     },

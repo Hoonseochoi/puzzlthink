@@ -215,8 +215,8 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Nine Men’s Morris strategy guide — running mills, double mills, flying and the 10-turn rule | PUZZLTHINK',
-      description: 'A guide to Nine Men’s Morris as played in The Devil’s Plan final: the 24-point board and its 16 mills, the protected-mill rule, taking junctions while placing, a running mill move by move, double mills, flying at three, the 10-turn stall rule and the AI OTTO.',
+      title: 'Nine Men’s Morris: Rules, Strategy & How to Win',
+      description: 'Nine Men’s Morris rules and strategy: the 24-point board and its 16 mills, where to place first, running mills, double mills, flying at three and the stall rule.',
       keywords: ['Nine Men’s Morris strategy', 'Nine Men’s Morris rules', 'how to win nine mens morris', 'Devil’s Plan nine mens morris', 'mill board game', 'running mill'],
     },
     title: 'Nine Men’s Morris strategy guide',

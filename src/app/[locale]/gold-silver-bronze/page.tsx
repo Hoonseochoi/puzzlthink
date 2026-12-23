@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/gold-silver-bronze',
-    title: korean ? '금은동 게임 — 더 타임 호텔 금·은·동 게임, 룰 정리·온라인 무료' : 'Gold Silver Bronze — The Time Hotel’s weight bluffing game, play free online',
+    title: korean ? '금은동 게임 — 더 타임 호텔 금·은·동 게임, 룰 정리·온라인 무료' : 'Gold Silver Bronze — The Time Hotel Game, Play Online Free',
     description: korean
       ? '더 타임 호텔 체크아웃 게임·파이널의 금·은·동 게임을 바둑알로 무료로. 금 3g·은 2g·동 1g, 49g과 칩 40개, 선 3~12g·후 ±2g, 기본 베팅 3칩, 힛·스테이·다이, 금>은>동 족보, 킬 웨이트. AI 보통·어려움, 친구 방 2~4인, 한 기기 모드.'
       : "Play The Time Hotel's Gold, Silver, Bronze game free with go stones: gold 3 g, silver 2 g, bronze 1 g, 49 g and 40 chips each, the opener's 3–12 g and ±2 g to follow, a 3-chip ante, hit / stay / die, gold over silver over bronze, and kill weight. Normal and hard AI, friend rooms for 2–4, and a one-phone mode.",

@@ -103,7 +103,7 @@ const greaterThan: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Greater-than sudoku — rules, a one-digit example, and computing ranges from sign chains',
+      title: 'Greater-Than Sudoku: Rules, Example & Sign Chains',
       description: 'Greater-than sudoku puts a sign between every pair of neighbouring cells inside each box. An original example with a single digit, how to compute each cell’s range from chains of signs, how many random minimal puzzles needed no digits, and its relation to futoshiki.',
       keywords: ['greater than sudoku', 'inequality sudoku', 'futoshiki', 'comparison sudoku', 'sudoku variants'],
     },

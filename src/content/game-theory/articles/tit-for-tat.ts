@@ -102,7 +102,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Tit-for-tat and repeated games — Axelrod’s tournaments, generous tit-for-tat and why noise matters | PUZZLTHINK',
+      title: 'Tit for Tat: Repeated Games and Axelrod’s Tournaments',
       description: 'Why did tit-for-tat, which simply returns what it gets, win Axelrod’s computer tournaments? When cooperation survives in the repeated prisoner’s dilemma, its weakness when mistakes happen, and the generous, contrite and Pavlov fixes.',
       keywords: ['tit for tat', 'tit-for-tat strategy', 'Axelrod tournament', 'iterated prisoner’s dilemma', 'generous tit for tat', 'evolution of cooperation'],
     },

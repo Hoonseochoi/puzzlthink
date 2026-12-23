@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/fog-slither',
-    title: korean ? '안개 슬리더 — 숫자가 안개에 숨은 슬리더링크, 맵 차지·맵 뺏기 온라인 무료' : 'Fog Slither — a slitherlink with its numbers hidden in fog: claim and steal maps, free online',
+    title: korean ? '안개 슬리더 — 숫자가 안개에 숨은 슬리더링크, 맵 차지·맵 뺏기 온라인 무료' : 'Fog Slither — Slitherlink with Hidden Numbers, Free Online',
     description: korean
       ? '숫자 대부분이 안개에 가려진 새로운 슬리더링크. 선이나 ✕를 확정하면 닿은 칸의 숫자가 드러나고, 틀리면 등불이 꺼져요. 아무도 풀지 않은 맵을 차지하고 남의 맵을 더 빨리 풀어 뺏는 맵 개수 랭킹, 5×5·7×7·10×10 연습까지 무료. PUZZLTHINK 오리지널 퍼즐.'
       : 'A new slitherlink with most numbers hidden in fog. Settle a line or an ✕ and the cells it touches are revealed; a wrong move puts out a lamp. Claim maps nobody has solved, steal others by solving faster, ranked by maps held, plus 5×5 · 7×7 · 10×10 practice, free. A PUZZLTHINK original.',

@@ -144,7 +144,7 @@ const article: WikiArticle = {
         note('When you are short of players', 'Online games have the advantage that AI can fill empty seats, so you can learn a six-player game by starting alone.'),
       ]),
       sec('scale', 'Games that change with the head count', [
-        p('Well-made multiplayer games adjust some rules so they stay fun at different counts. Wallgo starts with two pieces each in three-player games and four each one-on-one, keeping the board similarly crowded. Heavy 13 plays from four to seven, but the more players, the faster rocks pile onto the same stand, so crossing 13 comes more often and less predictably.'),
+        p('Well-made multiplayer games adjust some rules so they stay fun at different counts. Wall Go starts with two pieces each in three-player games and four each one-on-one, keeping the board similarly crowded. Heavy 13 plays from four to seven, but the more players, the faster rocks pile onto the same stand, so crossing 13 comes more often and less predictably.'),
         p('So “how many players is best?” differs from person to person even for one game. If you enjoy calculation, fewer players may suit you; if you enjoy chaos and laughter, more. Playing one game at several counts shows you its different faces.'),
       ]),
       sec('table', 'PUZZLTHINK games by players and time', [
@@ -157,7 +157,7 @@ const article: WikiArticle = {
             ['2048', '1 (friend mode 2–4)', 'Until stuck; friend mode 5 or 10 minutes'],
             ['Black & White, Russian Janggi', '2', 'A few minutes'],
             ['Black & White II, Two-Sided Poker, Indian Poker', '2', 'About 5–10 minutes'],
-            ['Wallgo, Wallgo II', '2–3', '90 seconds a turn; varies by game'],
+            ['Wall Go, Wall Go II', '2–3', '90 seconds a turn; varies by game'],
             ['Monorail', '2', '5–15 minutes'],
             ['Piggy Bank', '4 (you + 3 AI)', '5–10 minutes'],
             ['4 Player 3 In a Row', '4', 'Four rounds'],
@@ -171,7 +171,7 @@ const article: WikiArticle = {
       sec('choose', 'Picking your numbers', [
         ul(
           '**A five-minute break**: 1–5 minute puzzles or two-player mini games',
-          '**Two, seriously**: two-player strategy like Wallgo, 12 Janggi or Nine Men’s Morris',
+          '**Two, seriously**: two-player strategy like Wall Go, 12 Janggi or Nine Men’s Morris',
           '**Three or more together**: simultaneous-choice games or multiplayer games where AI fills seats',
           '**Long solo focus**: large Slitherlink or Nonogram grids',
         ),

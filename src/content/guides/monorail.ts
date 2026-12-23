@@ -180,7 +180,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Monorail strategy guide — even loops, the three-in-a-row finish, calling Impossible | PUZZLTHINK',
+      title: 'Monorail (The Genius): Rules, Strategy & Impossible Calls',
       description: 'Monorail from The Genius: Rule Breaker, in depth: why every loop uses an even number of tiles, the six-tile shortest loop, the three-in-a-row finish and the four-in-a-row trap, detours that flip the tempo, calling Impossible, and an opening followed by coordinates.',
       keywords: ['Monorail strategy', 'Monorail board game', 'Venice Connection strategy', 'The Genius Monorail', 'Monorail rules', 'Monorail Impossible'],
     },

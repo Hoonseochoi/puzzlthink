@@ -88,7 +88,7 @@ const article: WikiArticle = {
   en: {
     meta: {
       title: 'Territory and connection games — claiming space and joining paths',
-      description: 'Territory games like go, where you surround space, and connection games like Hex, where you join two sides. How they work, why some cannot end in a draw, the skills they need, classic examples and PUZZLTHINK’s Wallgo, Monorail and Color Link.',
+      description: 'Territory games like go, where you surround space, and connection games like Hex, where you join two sides. How they work, why some cannot end in a draw, the skills they need, classic examples and PUZZLTHINK’s Wall Go, Monorail and Color Link.',
       keywords: ['territory games', 'area control board games', 'connection games', 'Hex board game', 'Wallgo', 'games like go'],
     },
     title: 'Territory and connection games',
@@ -97,7 +97,7 @@ const article: WikiArticle = {
       'Chess and janggi end when a king falls. But there are games you win without capturing anything: by **owning more of the board**, or by **joining one edge to another first**.',
       'The two look different but think alike. Both ask how one move changes the borders of the whole board. This article looks at territory games and connection games together.',
     ],
-    summary: 'Games won by claiming more space or connecting first rather than capturing. The way of thinking go and Hex — and Wallgo and Monorail — share.',
+    summary: 'Games won by claiming more space or connecting first rather than capturing. The way of thinking go and Hex — and Wall Go and Monorail — share.',
     sections: [
       sec('area', 'Territory games: drawing borders', [
         p('Territory games divide the board. The best known is go: surround empty points with stones and they become yours; whoever has more at the end wins. Othello is a territory game too, in a broad sense — it is decided by how many squares you hold.'),
@@ -120,7 +120,7 @@ const article: WikiArticle = {
             ['Length', 'Until the board is divided', 'Ends the moment a link is made'],
             ['Key sense', 'Where borders close', 'Paths that cannot be cut'],
             ['Draws', 'Possible on equal scores', 'Often impossible by design, as in Hex'],
-            ['Examples', 'Go, Othello, Wallgo', 'Hex, Monorail'],
+            ['Examples', 'Go, Othello, Wall Go', 'Hex, Monorail'],
           ],
         ),
       ]),
@@ -144,9 +144,9 @@ const article: WikiArticle = {
         p('People who like picturing space and prefer managing the flow of the whole board over single fights. These games feel less sharp than capture games, which suits players who find aggressive games stressful. On the other hand the result often stays unclear until the end, so practise estimating the position.'),
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
-        p('**Wallgo** packs the core of territory play into very short rules: move a piece 0–2 cells, then you must build a wall; when everyone’s spaces are separated, the cells in the spaces holding your pieces are your score. Each wall is a border, so you keep asking whose land it seals. **Wallgo II** gives each piece a different way of moving, so the same borders are fought over more finely.'),
+        p('**Wall Go** packs the core of territory play into very short rules: move a piece 0–2 cells, then you must build a wall; when everyone’s spaces are separated, the cells in the spaces holding your pieces are your score. Each wall is a border, so you keep asking whose land it seals. **Wall Go II** gives each piece a different way of moving, so the same borders are fought over more finely.'),
         p('**Monorail** is a connection game: players lay straight and curved track tiles, and whoever places the last tile of a loop leaving and returning to the station wins. The **Color Link Duel** is about keeping a board where every colour pair can still be joined, and the solo **Color Link** puzzle is a good way to train the feel for connections.'),
-        note('Worth knowing', 'Wallgo has a three-player mode and a one-on-one mode. With three, two players tend to hold back the leader, so a little politics joins the pure territory arithmetic.'),
+        note('Worth knowing', 'Wall Go has a three-player mode and a one-on-one mode. With three, two players tend to hold back the leader, so a little politics joins the pure territory arithmetic.'),
       ]),
     ],
   },

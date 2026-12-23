@@ -58,7 +58,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
           '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
-          dateModified: article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
+          dateModified: c.updated ?? article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           isPartOf: { '@type': 'CollectionPage', name: ui.hub, url: `${SITE_URL}/${locale}${WIKI_BASE}` },
           ...(article.sources.some((s) => s.url) ? { citation: article.sources.filter((s) => s.url).map((s) => s.url) } : {}),
         },
@@ -76,7 +76,7 @@ export default async function WikiArticlePage({ article, locale }: { article: Wi
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <div className="mt-5 space-y-4">{c.intro.map((para, i) => <p key={i} className={`${prose} text-white/60`}>{rich(para)}</p>)}</div>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="text-[11px] font-bold text-white/35">{ui.updated} · {article.updated}</p>
+          <p className="text-[11px] font-bold text-white/35">{ui.updated} · {c.updated ?? article.updated}</p>
           <ArticleViews section="board-games" slug={article.slug} locale={locale} />
         </div>
 

@@ -221,7 +221,7 @@ const guide: GameGuide = {
     title: 'Equation Traffic Light (Equation Signal) rules and strategy guide',
     lead: 'Sometimes two rows of signals leave only one equation.',
     intro: [
-      'Equation Signal is a deduction game about a hidden 9-cell equation. Fill nine cells, submit, and every cell lights up: **green** means that symbol is in that cell, **yellow** that it is in the equation somewhere else, **red** that it is not in the equation — or all its copies are already counted. Nine greens and you have it.',
+      'Equation Traffic Light is a deduction game about a hidden 9-cell equation. Fill nine cells, submit, and every cell lights up: **green** means that symbol is in that cell, **yellow** that it is in the equation somewhere else, **red** that it is not in the equation — or all its copies are already counted. Nine greens and you have it.',
       'This guide is about turning signals into information: what a red says about counts, which cells the equation’s grammar rules out, how the size of the result helps, and a worked example in which two submissions leave a single possible answer. It ends with tips for practice, the 10-minute challenge and rooms with friends.',
     ],
     gamePageTitle: "How to play Equation Traffic Light — final game 3 of The Devil's Plan 3",
@@ -232,7 +232,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is it?',
         blocks: [
-          { type: 'p', text: "Equation Signal was the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). It is close to Nerdle, the equation version of Wordle, with one extra symbol: **the power sign (^)**. On the show each finalist wrote the equation the other had to find; PUZZLTHINK generates the equations, so you can play alone or race 2–4 players on the same one. A **1:1 puzzle duel** room plays it the show's way: each of you writes the other's equation." },
+          { type: 'p', text: "Equation Traffic Light was the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). It is close to Nerdle, the equation version of Wordle, with one extra symbol: **the power sign (^)**. On the show each finalist wrote the equation the other had to find; PUZZLTHINK generates the equations, so you can play alone or race 2–4 players on the same one. A **1:1 puzzle duel** room plays it the show's way: each of you writes the other's equation." },
         ],
       },
       {
@@ -352,7 +352,7 @@ const guide: GameGuide = {
         blocks: [
           { type: 'table', head: ['Mode', 'Good to know'], rows: [
             ['Practice', 'Unlimited guesses. Stuck? Give up to see the answer and move on.'],
-            ['10-minute challenge', 'Your score is the number of equations solved in 10 minutes; skip to move on. Signed in, you are ranked and first place gets the Equation Signal icon. Switching to another tab or app 3 times or more voids the run for the ranking.'],
+            ['10-minute challenge', 'Your score is the number of equations solved in 10 minutes; skip to move on. Signed in, you are ranked and first place gets the Equation Traffic Light icon. Switching to another tab or app 3 times or more voids the run for the ranking.'],
             ['Friend and open rooms', '2–4 players solve the same equation at once: 3 or 5 rounds, 2, 3 or 5 minutes a round, up to 12 guesses a round.'],
             ['Room scoring', 'Points by finishing order: 4-3-2-1 with four players, 3-2-1 with three, 2-1 with two. You see everyone’s colours, but their symbols only after the round.'],
             ['1:1 puzzle duel', 'Each of you has 3 minutes to write a true 9-cell equation for the other (a random one if time runs out). Then you both find the other’s at once: 8 minutes, up to 12 guesses each. Solving wins; if both solve, fewer guesses wins, then the faster solve. Your equation stays on your device until the end, when both are revealed and checked against the signals.'],
@@ -370,21 +370,21 @@ const guide: GameGuide = {
             { term: 'Red', def: 'Not in the answer, or more copies played than it has.' },
             { term: 'Probe', def: 'A guess made to collect symbols, not to hit the answer. It does not have to be true.' },
             { term: 'Result', def: 'The number right of =. The cells it fills give its number of digits.' },
-            { term: 'Nerdle', def: 'The equation version of Wordle. Equation Signal plays like it with powers added.' },
+            { term: 'Nerdle', def: 'The equation version of Wordle. Equation Traffic Light plays like it with powers added.' },
           ] },
         ],
       },
     ],
     faq: [
-      { q: 'What is Equation Signal?', a: "A game from the third round of the final of Netflix's The Devil's Plan: Dead Again (season 3). You find a hidden 9-cell equation; every cell of your guess lights green, yellow or red to show how close it is." },
+      { q: 'What is Equation Traffic Light?', a: "A game from the third round of the final of Netflix's The Devil's Plan: Dead Again (season 3). You find a hidden 9-cell equation; every cell of your guess lights green, yellow or red to show how close it is." },
       { q: 'What do green, yellow and red mean?', a: 'Green: that digit or symbol is in the right cell. Yellow: it is in the equation, but elsewhere. Red: it is not in the equation — or you used it more times than the equation does.' },
       { q: 'Can I submit an equation that is not true?', a: 'Yes. Guesses need not be true and may even have operators side by side; only the answer is a proper equation. That is why your first one or two rows are best used as probes for new symbols.' },
       { q: 'How many guesses does it take?', a: 'Collecting symbols evenly, three or four guesses is common. If two rows reveal all nine different symbols, only their order is left, and grammar and arithmetic can pin the answer down.' },
-      { q: 'Is it free? Do I need an account?', a: 'It is free and needs no account. Sign in and your 10-minute challenge results go on the ranking, where first place earns the Equation Signal icon.' },
+      { q: 'Is it free? Do I need an account?', a: 'It is free and needs no account. Sign in and your 10-minute challenge results go on the ranking, where first place earns the Equation Traffic Light icon.' },
       { q: 'Can I write a puzzle for a friend?', a: 'Yes: open a 1:1 puzzle duel, as a friend room or an open room. Each of you writes an equation for the other in 3 minutes, then you both solve at once. Solving wins; if both solve, fewer guesses wins, then the faster solve.' },
     ],
-    cta: { title: 'Ready for the first signal?', body: 'Practise the two-row probe alone, then take on the 10-minute challenge.', button: 'Play Equation Signal' },
-    disclaimer: "Equation Signal is an unofficial fan game based on a game from Netflix's The Devil's Plan: Dead Again and is not affiliated with Netflix or the producers.",
+    cta: { title: 'Ready for the first signal?', body: 'Practise the two-row probe alone, then take on the 10-minute challenge.', button: 'Play Equation Traffic Light' },
+    disclaimer: "Equation Traffic Light is an unofficial fan game based on a game from Netflix's The Devil's Plan: Dead Again and is not affiliated with Netflix or the producers.",
   },
 };
 export default guide;

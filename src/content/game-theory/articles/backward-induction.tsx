@@ -106,7 +106,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Backward induction and the centipede game — reading a game from the end, and its limits | PUZZLTHINK',
+      title: 'Backward Induction and the Centipede Game Explained',
       description: 'Sequential games can be solved backwards from the last move. How backward induction works, Zermelo’s theorem, subgame-perfect equilibrium, and the centipede game and chain-store paradox, where theory and experiments part ways most sharply.',
       keywords: ['backward induction', 'centipede game', 'subgame perfect equilibrium', "Zermelo's theorem", 'game tree', 'chain store paradox'],
     },
@@ -159,7 +159,7 @@ const article: GTArticle = {
         title: 'Using it in games',
         blocks: [
           { type: 'list', items: [
-            '**Read endgames backwards.** In games where everything is public, such as [12 Janggi](/janggi) or one-on-one [Wallgo](/wallgo), backward induction works directly once few moves remain. Start from "what must the opponent do on the last move" and work back.',
+            '**Read endgames backwards.** In games where everything is public, such as [12 Janggi](/janggi) or one-on-one [Wall Go](/wallgo), backward induction works directly once few moves remain. Start from "what must the opponent do on the last move" and work back.',
             '**Hidden-information games become computable at the end.** In [Black & White](/black-white) numbers stay hidden, but tracking colours and results narrows the remaining tiles almost exactly in the last few rounds, and then you can compute those rounds backwards.',
             '**Do not assume your opponent is rational to the end.** In structures like the centipede, where cooperating helps both, if the other might think "let’s pass once more", taking straight away may not be best.',
             '**Knowing when the last round comes is power.** In repeated games with a known end, cooperation tends to unravel from the end (see [tit-for-tat](/game-theory/tit-for-tat)). Whoever works out the end first can defect one move earlier.',

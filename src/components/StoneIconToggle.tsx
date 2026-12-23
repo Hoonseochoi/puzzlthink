@@ -33,7 +33,7 @@ export function setBoardStoneIcons(on: boolean) {
 
 const COPY = {
   ko: { short: '아이콘', turnOff: '아이콘 끄기', turnOn: '아이콘 켜기', label: '게임 돌에 아이콘 표시', note: '끄면 벽바둑·오목·모리스 등 게임판의 돌이 모두 기본 돌로 보여요. 이 기기에서만 바뀌고, 상대 화면에는 영향이 없어요.' },
-  en: { short: 'Icons', turnOff: 'Icons off', turnOn: 'Icons on', label: 'Show icons on game stones', note: 'Off, every board (Wallgo, gomoku games, Morris…) draws plain stones for both sides. Only on this device; your opponent sees no change.' },
+  en: { short: 'Icons', turnOff: 'Icons off', turnOn: 'Icons on', label: 'Show icons on game stones', note: 'Off, every board (Wall Go, gomoku games, Morris…) draws plain stones for both sides. Only on this device; your opponent sees no change.' },
 };
 
 /** Header button for a board game (next to GameUpdates / BugReport): switches icon stones on the board on or off. */

@@ -721,7 +721,7 @@ export const sumDiffOmok = uwGame({ season: S, slug: 'sum-difference-omok', kind
   ],
   similar: [
     { name: 'Numerical Tic-Tac-Toe', players: '2', alike: 'Place numbers so a line sums to a fixed value.', differs: 'A 3×3 board aiming for 15, with no subtraction of the opponent’s numbers.' },
-    { name: 'Point Omok (PUZZLTHINK)', players: '2', alike: 'A gomoku variant with numbers (points) added.', differs: 'Stones are won by bidding; the goal is still five in a row.' },
+    { name: 'Point Gomoku (PUZZLTHINK)', players: '2', alike: 'A gomoku variant with numbers (points) added.', differs: 'Stones are won by bidding; the goal is still five in a row.' },
   ],
   note: 'Whether only a whole run of joined stones counts as a line, or any segment of it, could not be confirmed.',
 });

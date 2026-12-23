@@ -233,7 +233,7 @@ const guide: GameGuide = {
     title: 'Point Gomoku (Point Omok) rules and strategy guide',
     lead: 'You don’t place stones — you buy the points they land on.',
     intro: [
-      'Point Omok is about making five in a row on a 15×15 board, but nobody takes turns placing stones. Each round one player picks **three empty points in a row**, both players secretly split points over them, and **each point gets the stone of whoever bid more on it.** Gomoku reading meets bidding psychology and budgeting, so the right move on the same board depends on what is in your purse.',
+      'Point Gomoku is about making five in a row on a 15×15 board, but nobody takes turns placing stones. Each round one player picks **three empty points in a row**, both players secretly split points over them, and **each point gets the stone of whoever bid more on it.** Gomoku reading meets bidding psychology and budgeting, so the right move on the same board depends on what is in your purse.',
       'This guide starts by getting the point arithmetic exactly right: the most you can ever save up, the burden the tie rule puts on the chooser and the trap created by six in a row not counting. Then it plays out a deciding round and covers strategy by level and how the AI bids. Coordinates follow the board edge: columns A–P (no I) and rows 1–15 from the bottom. Black stones are you, white the opponent.',
     ],
     gamePageTitle: "How to play Point Gomoku — the exile final of The Devil's Plan 3",
@@ -242,9 +242,9 @@ const guide: GameGuide = {
       {
         id: 'background',
         onGamePage: true,
-        title: 'What kind of game is Point Omok?',
+        title: 'What kind of game is Point Gomoku?',
         blocks: [
-          { type: 'p', text: 'Point Omok is an unofficial fan version of the exile final in Netflix’s The Devil’s Plan: Dead Again (season 3). The goal is gomoku’s, but who gets each point is settled by a bid, which changes everything.' },
+          { type: 'p', text: 'Point Gomoku is an unofficial fan version of the exile final in Netflix’s The Devil’s Plan: Dead Again (season 3). The goal is gomoku’s, but who gets each point is settled by a bid, which changes everything.' },
           { type: 'p', text: 'Knowing the best point is not enough: you need the points to outbid the opponent for it, and you need to read how badly they want it. Strong gomoku players and strong bidders can both win.' },
         ],
       },
@@ -297,7 +297,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'Beginner strategy — rounds to save, rounds to spend',
         blocks: [
-          { type: 'p', text: 'The first skill in Point Omok is not trying to win every round. Only half your leftover carries over, but a few saved rounds still let you bid an amount the opponent cannot match when it matters.' },
+          { type: 'p', text: 'The first skill in Point Gomoku is not trying to win every round. Only half your leftover carries over, but a few saved rounds still let you bid an amount the opponent cannot match when it matters.' },
           { type: 'list', items: [
             '**Quiet rounds: 1·1·1**: if the three points have nothing to do with any five, bid the minimum. Giving away three stones costs nothing if they threaten nothing.',
             '**Go big where threes and fours are at stake**: when a point extends their line or yours, pile onto that one point. One each on the other two is enough.',
@@ -392,15 +392,15 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: 'What is Point Omok?', a: 'A gomoku variant from the exile final of The Devil’s Plan season 3. Players secretly split points over three chosen points, the higher bid gets its stone on each, and a five wins.' },
+      { q: 'What is Point Gomoku?', a: 'A gomoku variant from the exile final of The Devil’s Plan season 3. Players secretly split points over three chosen points, the higher bid gets its stone on each, and a five wins.' },
       { q: 'What happens to points I don’t spend?', a: 'Half of them (rounded down) carry over. Bid 3·1·1 and keep 5, and 2 carry over, so next round you have 12. However much you save, 16 is the most you can have in a round.' },
       { q: 'Who gets the stone on a tie?', a: 'The player who did not choose the three points that round.' },
       { q: 'Is six in a row a five?', a: 'No. Only exactly five counts; six or more (an overline) does not.' },
       { q: 'Does the AI see my bids?', a: 'No. It decides from the board, past round results and its own bids. The Hard AI bounds your points from the grant and carry rules and past results.' },
       { q: 'How many players?', a: 'It is 1:1: against the AI, with a friend by link or 4-digit code, or against a stranger in an open room.' },
     ],
-    cta: { title: 'Ready to save up?', body: 'Bid 1·1·1 in quiet rounds until you reach 16. You will feel what it is like to buy the one point that matters.', button: 'Play Point Omok' },
-    disclaimer: 'Point Omok is an unofficial fan remake by PUZZLTHINK, inspired by the game shown on the programme; it is not affiliated with the broadcaster or producers.',
+    cta: { title: 'Ready to save up?', body: 'Bid 1·1·1 in quiet rounds until you reach 16. You will feel what it is like to buy the one point that matters.', button: 'Play Point Gomoku' },
+    disclaimer: 'Point Gomoku is an unofficial fan remake by PUZZLTHINK, inspired by the game shown on the programme; it is not affiliated with the broadcaster or producers.',
   },
 };
 

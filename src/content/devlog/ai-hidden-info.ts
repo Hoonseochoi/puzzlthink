@@ -111,17 +111,17 @@ const article: DevlogArticle = {
   },
   en: {
     meta: {
-      title: 'Card Janggi and Point Omok AI dev notes — hidden cards and secret bids | Dev notes',
-      description: "Card Janggi from the Devil's Plan 3 final and Point Omok, a secret-bid gomoku: how the AI searches every possible world when it cannot see your choice, a beam search that grows its card order one card at a time, six bidding styles drawn per game, and real win rates by style.",
+      title: 'Card Janggi and Point Gomoku AI dev notes — hidden cards and secret bids | Dev notes',
+      description: "Card Janggi from the Devil's Plan 3 final and Point Gomoku, a secret-bid gomoku: how the AI searches every possible world when it cannot see your choice, a beam search that grows its card order one card at a time, six bidding styles drawn per game, and real win rates by style.",
       keywords: ['Card Janggi AI', 'Point Omok AI', "Devil's Plan 3 Card Janggi", 'secret bid game', 'imperfect information game AI', 'game AI dev diary'],
     },
-    title: 'Card Janggi and Point Omok AI dev notes',
+    title: 'Card Janggi and Point Gomoku AI dev notes',
     lead: 'When it cannot see your hand, the AI imagines every possibility.',
     intro: [
-      'Card Janggi and Point Omok both arrived on the nights of 24–25 November, and in both you play **without knowing what the other side chose**: in Card Janggi, the order of their face-down cards; in Point Omok, the points they bid in secret.',
+      'Card Janggi and Point Gomoku both arrived on the nights of 24–25 November, and in both you play **without knowing what the other side chose**: in Card Janggi, the order of their face-down cards; in Point Gomoku, the points they bid in secret.',
       'The first rule for a fair AI is the same in both: **it gets only what a player in that seat knows.** This note shows how each AI handles what it does not know.',
     ],
-    summary: 'A Card Janggi AI that searches every possible order of your face-down cards, and a Point Omok AI that narrows your budget, samples your bids and plays one of six styles per game.',
+    summary: 'A Card Janggi AI that searches every possible order of your face-down cards, and a Point Gomoku AI that narrows your budget, samples your bids and plays one of six styles per game.',
     sections: [
       {
         id: 'card-rules',
@@ -148,14 +148,14 @@ const article: DevlogArticle = {
       },
       {
         id: 'point-rules',
-        title: 'Point Omok: the rules',
+        title: 'Point Gomoku: the rules',
         blocks: [
-          { type: 'p', text: 'In Point Omok, each round the chooser marks three empty points in a row, and both players secretly split their points over them. Each point gets the stone of whoever bid more; a tie goes to the player who did not choose. You get 10 points a round, half of what is left (rounded down) carries over, and every point needs at least 1. More fives wins, and six or more in a row is not a five — a fix made separately right after launch.' },
+          { type: 'p', text: 'In Point Gomoku, each round the chooser marks three empty points in a row, and both players secretly split their points over them. Each point gets the stone of whoever bid more; a tie goes to the player who did not choose. You get 10 points a round, half of what is left (rounded down) carries over, and every point needs at least 1. More fives wins, and six or more in a row is not a five — a fix made separately right after launch.' },
         ],
       },
       {
         id: 'point-ai',
-        title: 'The Point Omok AI: narrowing budgets, and styles',
+        title: 'The Point Gomoku AI: narrowing budgets, and styles',
         blocks: [
           { type: 'p', text: 'The AI gets the board, the public record of each round (who chose, which points, whose stone landed where) and its own bids — never your bids or your points.' },
           { type: 'list', items: [
@@ -180,8 +180,8 @@ const article: DevlogArticle = {
         title: 'Real win rates',
         lead: 'Signed-in players’ games against the AI as of 2026-11-26, 14:00 KST.',
         blocks: [
-          { type: 'p', text: 'People won **18.8%** of 416 games against Card Janggi’s Hard — a little harder than the 25% target. In Point Omok they won 45.5% against Hard (233 games) and 56.1% against Normal (132).' },
-          { type: 'table', caption: 'Point Omok: human win rate by AI style (Normal and Hard together)', head: ['Style', 'Human win rate', 'Games'], rows: [
+          { type: 'p', text: 'People won **18.8%** of 416 games against Card Janggi’s Hard — a little harder than the 25% target. In Point Gomoku they won 45.5% against Hard (233 games) and 56.1% against Normal (132).' },
+          { type: 'table', caption: 'Point Gomoku: human win rate by AI style (Normal and Hard together)', head: ['Style', 'Human win rate', 'Games'], rows: [
             ['Bluffer', '36.0%', '75'],
             ['Saver', '46.4%', '56'],
             ['Sniper', '47.8%', '67'],
@@ -199,8 +199,8 @@ const article: DevlogArticle = {
           { type: 'cards', items: [
             { tag: 'Card Janggi', title: 'The trap of averages', body: 'The AI chooses by the average over all worlds. The rarer your actual order is among them, the thinner its preparation. Lay out your first cards unpredictably and its averages miss.' },
             { tag: 'Card Janggi', title: 'Outside its beam', body: 'Its own order is grown one card at a time keeping the best prefixes, so its first two or three cards are likely the "good right now" ones. Use its face-up first card to guess the rest.' },
-            { tag: 'Point Omok', title: 'Read the style early', body: 'Within a game, one style plays most rounds. Watch the size and piling of its first few bids, guess the style, and set your carry-over plan for the rest.' },
-            { tag: 'Point Omok', title: 'Quiet rounds', body: 'Styles show in rounds with no five at stake. Savers and Bluffers often bid low then — take your points cheaply.' },
+            { tag: 'Point Gomoku', title: 'Read the style early', body: 'Within a game, one style plays most rounds. Watch the size and piling of its first few bids, guess the style, and set your carry-over plan for the rest.' },
+            { tag: 'Point Gomoku', title: 'Quiet rounds', body: 'Styles show in rounds with no five at stake. Savers and Bluffers often bid low then — take your points cheaply.' },
           ] },
         ],
       },
@@ -208,8 +208,8 @@ const article: DevlogArticle = {
     sources: [
       '`src/lib/cardJanggi.ts` (rules and the show’s open calls), `src/lib/cardJanggiAi.ts` (worlds, beam search), `scripts/card-janggi-arena.ts`',
       '`src/lib/pointOmok.ts` (rules), `src/lib/pointOmokAi.ts` (PO_STYLES, STYLE, bidding)',
-      'Commits d915a97 (11/24 Point Omok, overline fix), 3e2be87 (11/24 Easy dropped, six styles, self-play), d8bb731 (11/25 Card Janggi)',
-      'DB aggregates (2026-11-26 14:22 KST): game_results (game = card_janggi, point_omok; mode = ai) win rate by level, Point Omok win rate by detail.style',
+      'Commits d915a97 (11/24 Point Gomoku, overline fix), 3e2be87 (11/24 Easy dropped, six styles, self-play), d8bb731 (11/25 Card Janggi)',
+      'DB aggregates (2026-11-26 14:22 KST): game_results (game = card_janggi, point_omok; mode = ai) win rate by level, Point Gomoku win rate by detail.style',
     ],
   },
 };

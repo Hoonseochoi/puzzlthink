@@ -199,7 +199,7 @@ export const exitStrategy2 = uwGame({ season: S, slug: 'exit-strategy-2', kind: 
   ],
   similar: [
     { name: 'Ricochet Robots', players: '1+', alike: 'Robots slide until blocked and use each other as stoppers.', differs: 'A solo race for the shortest path, with no opposing team.' },
-    { name: 'Wallgo (PUZZLTHINK)', players: '2', alike: 'Movement and walls block each other’s paths on a grid.', differs: 'You build walls to claim area.' },
+    { name: 'Wall Go (PUZZLTHINK)', players: '2', alike: 'Movement and walls block each other’s paths on a grid.', differs: 'You build walls to claim area.' },
   ],
   note: 'Whether the obstacle layout changed between rounds could not be confirmed.',
 });
@@ -581,7 +581,7 @@ export const equationLandGrab = uwGame({ season: S, slug: 'equation-land-grab', 
   ],
   similar: [
     { name: 'Equate (maths Scrabble)', players: '2–4', alike: 'Place digits and symbols in lines on a board to form equations and score squares.', differs: 'Any true equation counts, with no target or territory.' },
-    { name: 'Wallgo (PUZZLTHINK)', players: '2', alike: 'A territory game of growing your area and blocking theirs.', differs: 'Territory comes from pieces and walls, not equations.' },
+    { name: 'Wall Go (PUZZLTHINK)', players: '2', alike: 'A territory game of growing your area and blocking theirs.', differs: 'Territory comes from pieces and walls, not equations.' },
   ],
   note: 'How the target number is given (a new one each turn or otherwise) is not detailed in the written rules.',
 });

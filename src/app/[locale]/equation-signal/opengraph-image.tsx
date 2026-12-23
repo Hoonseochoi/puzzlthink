@@ -9,7 +9,7 @@ export const alt = 'PUZZLTHINK Equation Signal';
 
 const COPY = {
   ko: { kicker: '데블스 플랜 3 결승 3회전', title: '수식 신호등', sub: '숨은 9칸 수식, 초록·노랑·빨강 신호로 맞혀라', modes: ['연습', '10분 챌린지', '친구 2~4명'] },
-  en: { kicker: "The Devil's Plan 3 final", title: 'Equation Signal', sub: 'A hidden 9-cell equation. Read the green, yellow and red', modes: ['Practice', '10-min challenge', '2–4 friends'] },
+  en: { kicker: "The Devil's Plan 3 final", title: 'Equation Traffic Light', sub: 'A hidden 9-cell equation. Read the green, yellow and red', modes: ['Practice', '10-min challenge', '2–4 friends'] },
 };
 
 // Three guesses closing in on 6×7−12=30 (g/y/r as the game marks them).

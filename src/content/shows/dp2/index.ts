@@ -74,8 +74,8 @@ const show: Show = {
   },
   en: {
     meta: {
-      title: "The Devil's Plan 2 games — every main match, prison match and final of Death Room",
-      description: "All fifteen games of The Devil's Plan: Death Room (season 2) in broadcast order, from Corrupt Police to Remove One, Sniper Hold'em, Wallgo, Doubt and Bet and the final's Big Small, Bagh-Chal and Question and Truth: rules, what decides each one, and similar board games.",
+      title: "The Devil's Plan Season 2 Games: Full List & Rules",
+      description: "All 15 games of The Devil's Plan 2 (Death Room) in order, with rules in plain English: Wall Go, Sniper Hold'em, Time Auction and more. Some playable free online.",
       keywords: ["The Devil's Plan 2", "The Devil's Plan Death Room", "Devil's Plan season 2 games", "Devil's Plan Death Room rules"],
     },
     title: "The Devil's Plan 2 games — The Devil's Plan: Death Room",
@@ -83,7 +83,7 @@ const show: Show = {
     lead: 'Fourteen players, seven days, and pieces that are your life. The living quarters, the prison, and every night the Death Room — season 2 in broadcast order.',
     intro: [
       "The Devil's Plan: Death Room is the second season of Netflix's Korean brain-survival show The Devil's Plan. Its 12 episodes were released from 6 to 20 May 2025. Fourteen players live together for seven days and play a main match and a prison match every day.",
-      'This page lists the season’s fifteen games **in broadcast order**, each with its own page of rules, what decides it, and similar board games. **Wallgo**, one of its prison matches, can be played on PUZZLTHINK.',
+      'This page lists the season’s fifteen games **in broadcast order**, each with its own page of rules, what decides it, and similar board games. **Wall Go**, one of its prison matches, can be played on PUZZLTHINK.',
     ],
     summary: 'Season 2, released May 2025: six main matches, six Death Room prison matches and a three-game final, with zero pieces meaning instant elimination.',
     format: [
@@ -103,7 +103,7 @@ const show: Show = {
     ],
     extra: [
       { id: 'board-games', title: 'The board games in the quarters', blocks: [
-        { type: 'p', text: 'Two board games were set out in season 2’s living quarters and prison: **Wallgo** for 2–4 players and the solo puzzle **Knight’s Tour**. Wallgo became the day-5 prison match. The Knight’s Tour is the classic puzzle of visiting every square once with a chess knight.' },
+        { type: 'p', text: 'Two board games were set out in season 2’s living quarters and prison: **Wall Go** for 2–4 players and the solo puzzle **Knight’s Tour**. Wall Go became the day-5 prison match. The Knight’s Tour is the classic puzzle of visiting every square once with a chess knight.' },
       ] },
     ],
     disclaimer: DISCLAIMER.en,

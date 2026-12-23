@@ -197,7 +197,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Indian Poker strategy guide — win odds, deck counting and the 10-fold penalty | PUZZLTHINK',
+      title: 'Indian Poker: Rules, Win Odds & Strategy (The Genius)',
       description: "Indian Poker from The Genius, in depth: your win chance against every visible card, counting a 20-card deck that lasts exactly 10 hands, the expected cost of folding a hidden 10, reading your own card from their bets, and knowing it outright on a deck's last hand.",
       keywords: ['Indian Poker strategy', 'Indian Poker rules', 'Indian Poker odds', 'The Genius Indian Poker', 'blind man\'s bluff poker', 'how to win Indian Poker'],
     },

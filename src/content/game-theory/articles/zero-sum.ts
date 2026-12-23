@@ -94,7 +94,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Zero-sum and non-zero-sum games — dividing the pie vs growing it | PUZZLTHINK',
+      title: 'Zero-Sum vs Non-Zero-Sum Games, with Examples',
       description: 'Zero-sum games where my gain is your loss, and non-zero-sum games where both can gain or both can lose. How cooperation, talk and information change meaning between the two, why alliances never settle when three split a fixed pie, and the scoring of Piggy Bank and Hit,Stay.',
       keywords: ['zero-sum game', 'non-zero-sum game', 'zero sum meaning', 'constant-sum game', 'game theory basics', 'win-win game'],
     },

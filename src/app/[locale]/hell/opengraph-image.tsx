@@ -9,7 +9,7 @@ export const alt = 'PUZZLTHINK AI Hell Mode';
 
 const COPY = {
   ko: { kicker: 'AI HELL MODE', title: 'AI 헬모드', sub: '매우 어려움. 이길 수 있는 사람만.', games: ['벽바둑 II', '벽바둑', '십이장기', '러시아장기', '블라인드 오목'], rule: '1승 = 블랙피스 1개' },
-  en: { kicker: 'AI HELL MODE', title: 'AI Hell Mode', sub: 'Very Hard. Only if you can win.', games: ['Wallgo II', 'Wallgo', '12 Janggi', 'Russian Janggi', 'Blind Gomoku'], rule: '1 win = 1 black piece' },
+  en: { kicker: 'AI HELL MODE', title: 'AI Hell Mode', sub: 'Very Hard. Only if you can win.', games: ['Wall Go II', 'Wall Go', '12 Janggi', 'Russian Janggi', 'Blind Gomoku'], rule: '1 win = 1 black piece' },
 };
 
 /** Link preview: the black piece you win (a black stone with glowing red eyes) on a red neon stage; the five games as chips. */

@@ -91,7 +91,7 @@ const arrow: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Arrow sudoku — rules, an example, circle ranges and the repeated-digit trap',
+      title: 'Arrow Sudoku: Rules, Example & How to Solve It',
       description: 'In arrow sudoku the digit in a circle equals the sum along its arrow. With an original example: computing the circle’s minimum and maximum, when digits may repeat on an arrow, and clue data.',
       keywords: ['arrow sudoku', 'arrow sudoku rules', 'sudoku variants'],
     },

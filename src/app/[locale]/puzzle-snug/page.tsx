@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/puzzle-snug',
-    title: korean ? '퍼즐 스너그 — 행성 조각을 별자리 판에 꼭 맞게, 더 빨리 풀어 맵 뺏기 (무료 온라인 폴리오미노 퍼즐)' : 'Puzzle Snug — fit the planet pieces into the outline, steal maps with faster clears (free online polyomino puzzle)',
+    title: korean ? '퍼즐 스너그 — 행성 조각을 별자리 판에 꼭 맞게, 더 빨리 풀어 맵 뺏기 (무료 온라인 폴리오미노 퍼즐)' : 'Puzzle Snug — Polyomino Fitting Puzzle, Play Free Online',
     description: korean
       ? '1~5칸짜리 21가지 조각(폴리오미노)을 별자리·행성 모양 판에 남김없이 채우는 퍼즐. 답은 언제나 하나예요. 탭하면 회전, 튕기면 뒤집기. 챌린지 맵이 하루 30곳 열리고 가장 빨리 푼 사람이 주인, 더 빨리 풀면 뺏어요. 숨은 블랙홀 맵은 3점! 연습과 튜토리얼은 로그인 없이. PUZZLTHINK 오리지널, 무료.'
       : 'Fill a star- or planet-shaped board with all 21 pieces of one to five cells (polyominoes). There is always exactly one answer. Tap to turn, flick to flip. Thirty challenge maps open every day: the fastest clear owns a map, a faster one steals it, and hidden black hole maps are worth 3 points. Practice and tutorial without signing in. A PUZZLTHINK original, free.',

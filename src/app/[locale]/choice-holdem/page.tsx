@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/choice-holdem',
-    title: korean ? '초이스 홀덤 — 피의게임X 파이널 카드 게임, 룰 정리·온라인 무료' : "Choice Hold'em — The Bloody Game X final card game, rules and free online play",
+    title: korean ? '초이스 홀덤 — 피의게임X 파이널 카드 게임, 룰 정리·온라인 무료' : "Choice Hold'em — The Bloody Game X Rules & Play Online Free",
     description: korean
       ? '피의 게임X(피의게임X) 파이널의 1:1 카드 게임 초이스 홀덤을 무료로. 1–5 숫자 카드 20장, 칩 20개, 공유 카드 3장. 선이 두 장을 앞면·뒷면으로 나누면 후가 골라 가져가요. 보이는 카드로 정확히 센 확률 패널, 성향이 다른 AI 7명(어려움 5·중간 2).'
       : "Play Choice Hold'em, the 1:1 card game from the final of The Bloody Game X, free: twenty cards of 1–5, 20 chips, three shared cards. The first player splits two cards face up and face down; the other chooses. Exact odds from the cards you can see, seven AI regulars (5 Hard, 2 Medium).",

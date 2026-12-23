@@ -193,7 +193,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Black & White strategy guide — deduce their tiles from colours and results | PUZZLTHINK',
+      title: 'Black & White (The Genius): Rules, Tile Odds & Strategy',
       description: 'Black & White from The Genius: Rule Breaker, in depth: the five-black, four-white asymmetry, answer odds by colour, narrowing their tiles from wins, losses and draws, four rounds played out, throwaways and one-point wins, and the AI levels.',
       keywords: ['Black and White strategy', 'Black and White game rules', 'The Genius black and white', 'Rule Breaker black and white', 'black white tile game', 'how to win black and white'],
     },

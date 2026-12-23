@@ -214,7 +214,7 @@ const guide: GameGuide = {
     title: 'Count the Rectangles (Nemo Count) rules and strategy guide',
     lead: 'Order beats arithmetic: miss none, count none twice.',
     intro: [
-      'Nemo Count asks how many **rectangles of cells add up to the target number** on a board. Single cells, squares and long thin rectangles all count. Blank cells are 0. The answer is a single number, so missing one rectangle or counting one twice is just as wrong.',
+      'Count the Rectangles asks how many **rectangles of cells add up to the target number** on a board. Single cells, squares and long thin rectangles all count. Blank cells are 0. The answer is a single number, so missing one rectangle or counting one twice is just as wrong.',
       'This guide is about the order that leaves nothing out: counting by size, cutting off a direction once its sum overshoots, counting blank rectangles with a formula, and two boards — one numbered, one blank — counted step by step. It ends with tips for the 30-minute challenge and the buzzer game with friends.',
     ],
     gamePageTitle: "How to play Count the Rectangles — the Devil's Plan 3 counting game",
@@ -225,7 +225,7 @@ const guide: GameGuide = {
         onGamePage: true,
         title: 'What kind of game is it?',
         blocks: [
-          { type: 'p', text: "Nemo Count is a counting game from Netflix's The Devil's Plan: Dead Again (season 3). The show used a board of numbers and a board that was nearly all blank, and what separated the players was not mental arithmetic but **the order they counted in**. The tutorial lets you count the show's two boards yourself." },
+          { type: 'p', text: "Count the Rectangles is a counting game from Netflix's The Devil's Plan: Dead Again (season 3). The show used a board of numbers and a board that was nearly all blank, and what separated the players was not mental arithmetic but **the order they counted in**. The tutorial lets you count the show's two boards yourself." },
           { type: 'p', text: 'PUZZLTHINK generates a fresh board every time for easy, normal or hard, and the program computes the answer and solution by checking every rectangle on the board — so the answer is never wrong and there is always another board.' },
         ],
       },
@@ -376,14 +376,14 @@ const guide: GameGuide = {
       },
     ],
     faq: [
-      { q: 'Where can I play Nemo Count?', a: 'On PUZZLTHINK’s Nemo Count page, in any desktop or mobile browser, with no sign-up or install.' },
+      { q: 'Where can I play Count the Rectangles?', a: 'On PUZZLTHINK’s Count the Rectangles page, in any desktop or mobile browser, with no sign-up or install.' },
       { q: 'How many puzzles are there?', a: 'There is no fixed set: a new board is generated each time for easy, normal or hard. The program computes the answer and solution by checking every rectangle, so the answer is never wrong.' },
       { q: 'How do I count blank rectangles quickly?', a: 'A blank block a wide and b tall holds a(a+1)/2 × b(b+1)/2 rectangles. Count the rectangle around the whole board, then subtract the rectangles containing off-board or numbered cells.' },
       { q: 'Do I only count squares?', a: 'No. Every rectangle of cells counts whatever its proportions, including single cells.' },
       { q: 'How many friends can play?', a: 'Two to six. Create a room under Play with friends and send the invite link or 4-digit code. You can also send a challenge link so friends race on the same boards.' },
     ],
-    cta: { title: 'Ready to count the first board?', body: 'Learn counting by size with the practice replay, then take on the 30-minute challenge.', button: 'Play Nemo Count' },
-    disclaimer: 'Nemo Count is PUZZLTHINK’s web version of a game shown on the programme and is not affiliated with the broadcaster or producers.',
+    cta: { title: 'Ready to count the first board?', body: 'Learn counting by size with the practice replay, then take on the 30-minute challenge.', button: 'Play Count the Rectangles' },
+    disclaimer: 'Count the Rectangles is PUZZLTHINK’s web version of a game shown on the programme and is not affiliated with the broadcaster or producers.',
   },
 };
 export default guide;

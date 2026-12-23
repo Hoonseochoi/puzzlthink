@@ -92,7 +92,7 @@ const thermo: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Thermo sudoku (thermometer sudoku) — rules, an example and how to compute candidate ranges',
+      title: 'Thermo Sudoku (Thermometer): Rules, Example & Ranges',
       description: 'In thermo sudoku digits rise along thermometer-shaped lines. With an original example: computing candidate ranges from length and position, squeezing both ends around a given digit, and clue data.',
       keywords: ['thermo sudoku', 'thermometer sudoku', 'sudoku variants', 'thermo sudoku rules'],
     },

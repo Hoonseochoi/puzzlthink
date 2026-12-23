@@ -111,7 +111,7 @@ const killer: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Killer sudoku — rules, an example, the full cage combination table and the 45 rule',
+      title: 'Killer Sudoku: Rules, Combinations Table & the 45 Rule',
       description: 'Killer sudoku gives only the sums of dotted cages. Every sum and combination count for cages of 2–7 cells, computed exactly; the single-combination "magic" cages; the 45 rule with our example; and how often no digits are needed at all.',
       keywords: ['killer sudoku', 'killer sudoku combinations', 'killer sudoku cage table', 'how to solve killer sudoku', '45 rule', 'sudoku variants'],
     },

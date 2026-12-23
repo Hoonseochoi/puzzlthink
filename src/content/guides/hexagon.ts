@@ -191,7 +191,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Hexagon strategy guide — memorising 19 tiles, the 27 lines, a broadcast board solved | PUZZLTHINK',
+      title: "Hexagon (The Devil's Plan Final): Rules & Strategy Guide",
       description: "Hexagon from The Devil's Plan final, in depth: the A–S board and its 27 lines, why the centre tile J sits on 9 of them, chunking 19 numbers in 30 seconds, pre-computing the row sums, broadcast board 1 solved, the cost of a wrong call and buzzer tactics with friends.",
       keywords: ['Hexagon game strategy', "Devil's Plan Hexagon", "Devil's Plan final game", 'Hexagon memory game', 'Hexagon rules'],
     },

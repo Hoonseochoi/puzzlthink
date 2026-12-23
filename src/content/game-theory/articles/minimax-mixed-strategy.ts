@@ -92,7 +92,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Minimax and mixed strategies — computing the mix in rock–paper–scissors and penalty kicks | PUZZLTHINK',
+      title: 'Minimax and Mixed Strategies, Worked Out with Examples',
       description: 'In games where being read means losing, you must mix. Von Neumann’s minimax theorem, the equilibrium mix in a penalty-kick table, a rock–paper–scissors variant where a bonus for rock makes paper more common, and what real football data showed.',
       keywords: ['minimax', 'mixed strategy', 'rock paper scissors game theory', 'penalty kick game theory', 'minimax theorem', 'mixed strategy calculation'],
     },

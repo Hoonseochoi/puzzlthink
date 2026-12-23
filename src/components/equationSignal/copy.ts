@@ -109,9 +109,9 @@ const ko = {
 type Copy = typeof ko;
 
 const en: Copy = {
-  title: 'Equation Signal',
+  title: 'Equation Traffic Light',
   subtitle: 'EQUATION SIGNAL · 9 CELLS',
-  back: 'Equation Signal',
+  back: 'Equation Traffic Light',
   restart: 'Start over',
   modePractice: 'Practice',
   modeChallenge: '10-minute challenge',
@@ -159,7 +159,7 @@ const en: Copy = {
   inviteTitle: 'Invite',
   inviteDesc: 'Send the link or the 4-digit code. 2–4 players.',
   copy: 'Copy', copied: 'Copied', share: 'Share',
-  shareText: 'Play Equation Signal with me: first to find the hidden equation wins.',
+  shareText: 'Play Equation Traffic Light with me: first to find the hidden equation wins.',
   roundCount: 'Rounds',
   rounds: (n: number) => `${n} rounds`,
   roundTime: 'Time per round',

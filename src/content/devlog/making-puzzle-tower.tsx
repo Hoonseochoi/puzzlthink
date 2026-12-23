@@ -226,7 +226,7 @@ const article: DevlogArticle = {
         id: 'games',
         title: 'Which games, and how often',
         blocks: [
-          { type: 'p', text: 'The games were picked by **what people play most**. The most played, such as Slitherlink, Hidden Word, Nonogram, Color Link Duel and Wallgo II, appear most often and come back again and again up the tower. Climbing on familiar games and now and then meeting a new one felt like the right rhythm.' },
+          { type: 'p', text: 'The games were picked by **what people play most**. The most played, such as Slitherlink, Hidden Word, Nonogram, Color Link Duel and Wall Go II, appear most often and come back again and again up the tower. Climbing on familiar games and now and then meeting a new one felt like the right rhythm.' },
           { type: 'p', text: `Rarely played games went in once at most. ${andList(ONCE.map((g) => towerGameName(g, 'en')))} appear on one floor each. Some climbers will meet them for the first time there, so each one can be practised on its own page first.` },
           { type: 'p', text: 'Some games were left out: ones that do not make a single solo floor.' },
           { type: 'list', items: [

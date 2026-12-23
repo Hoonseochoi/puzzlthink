@@ -106,7 +106,7 @@ const article: WikiArticle = {
       'Sit down at a go board and both players see exactly the same thing. Nobody rolls dice, and nobody wonders what the other is holding. The game is decided by how far and how accurately each of you can see the next few moves. Games like this are called **abstract strategy games**.',
       'This article covers what makes a game abstract, where the fun comes from, which skills you build, the classics that define the genre, and the abstract games you can play on PUZZLTHINK right now.',
     ],
-    summary: 'The genre where reading ahead is everything: no dice, nothing hidden. From go and chess to Wallgo — what makes it fun and what it asks of you.',
+    summary: 'The genre where reading ahead is everything: no dice, nothing hidden. From go and chess to Wall Go — what makes it fun and what it asks of you.',
     sections: [
       sec('what', 'What counts as abstract strategy', [
         p('There is no single official definition, but a game is usually called abstract strategy when it has three properties.'),
@@ -127,7 +127,7 @@ const article: WikiArticle = {
         h3('Reading ahead'),
         p('“If I play here, where do they answer, and then what?” — followed several steps deep. You cannot check every possibility, so the real skill is picking a few meaningful candidates and reading those deeply.'),
         h3('Judging the position'),
-        p('When you cannot read to the end, you estimate who is better. In Wallgo that means “if every wall went up now, how many cells would be mine?”; in janggi it means weighing material against king safety.'),
+        p('When you cannot read to the end, you estimate who is better. In Wall Go that means “if every wall went up now, how many cells would be mine?”; in janggi it means weighing material against king safety.'),
         h3('Initiative'),
         p('A move your opponent must answer forces them to postpone their own plan. Go players call this sente; chess players talk about tempo. Between equal players, the one holding the initiative has a much easier game.'),
         h3('Pattern recognition'),
@@ -157,7 +157,7 @@ const article: WikiArticle = {
         p('If you want noise and dramatic comebacks, bluffing or party games may suit you better. When skill levels differ a lot, an abstract game is almost always won by the stronger player, which makes mixed groups hard.'),
       ]),
       sec('puzzlthink', 'Abstract games on PUZZLTHINK', [
-        p('PUZZLTHINK has several pure abstract games. In **Wallgo** and **Wallgo II** every move must end with a wall, so each turn is a fight over territory. **12 Janggi** and **Russian Janggi** are miniature games you can calculate almost to the end, and **Laser Janggi** has you design the path of a beam with mirrors.'),
+        p('PUZZLTHINK has several pure abstract games. In **Wall Go** and **Wall Go II** every move must end with a wall, so each turn is a fight over territory. **12 Janggi** and **Russian Janggi** are miniature games you can calculate almost to the end, and **Laser Janggi** has you design the path of a beam with mirrors.'),
         p('**Card Janggi**, by contrast, has you secretly order your move cards, so hidden information enters; **Blind Gomoku** hides which side each stone belongs to, so memory matters. Both are board-strategy games at heart, but strictly they sit at the outer edge of the genre. Knowing the difference makes it clearer what each game trains.'),
         tip('Starting out', 'Pick a game with short rules and play the AI. After each loss, find just the one decisive mistake. That habit improves you quickly in any abstract game.'),
       ]),

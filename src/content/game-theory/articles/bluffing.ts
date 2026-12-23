@@ -91,7 +91,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'When does bluffing pay? Working out the bluff ratio with a tiny poker model | PUZZLTHINK',
+      title: 'When Does Bluffing Pay? The Bluff Ratio in a Tiny Poker Model',
       description: 'Bluffing is a matter of ratios, not nerve. Compute the equilibrium bluffing and calling frequencies in a two-hand poker model, see what Kuhn poker shows, and use it in Indian Poker, Two-Sided Poker and Piggy Bank.',
       keywords: ['bluffing', 'bluffing strategy', 'poker game theory', 'Kuhn poker', 'Indian poker strategy', 'bluff frequency'],
     },

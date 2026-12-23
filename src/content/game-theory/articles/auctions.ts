@@ -104,7 +104,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Auction theory made simple — second-price auctions, the winner’s curse and the dollar auction | PUZZLTHINK',
+      title: 'Auction Theory Made Simple: Second-Price & Winner’s Curse',
       description: 'Why should you bid honestly when the winner pays the second-highest price? The four basic formats, the dominant strategy in a Vickrey auction, the winner’s curse, the dollar auction where a dollar sells for more than a dollar, and the all-pay structure of Black & White II.',
       keywords: ['auction theory', 'Vickrey auction', 'second-price auction', "winner's curse", 'dollar auction', 'all-pay auction'],
     },

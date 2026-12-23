@@ -130,8 +130,8 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The Monty Hall problem — why switching wins 2/3 of the time, with a simulator you can run | Luck and probability',
-      description: 'One car, two goats, and a host who opens a goat door: why switching wins two times in three. Three plain explanations, the Bayes calculation, a 1,000-game simulator, how the answer changes with the host’s rules, the Parade column and Monty Hall’s own experiment, and how it differs from our Three Doors game.',
+      title: 'The Monty Hall Problem Explained, with a Free Simulator',
+      description: 'One car, two goats: why switching doors wins 2 times in 3. Three plain explanations, a 1,000-game simulator to try, and how the host’s rules change the answer.',
       keywords: ['Monty Hall problem', 'Monty Hall problem explained', 'Monty Hall simulator', 'Monty Hall paradox', 'three doors probability puzzle', 'car and goats problem', 'should you switch doors', 'conditional probability example', 'Bayes theorem example'],
     },
     title: 'The Monty Hall problem: why switching wins 2/3 of the time',

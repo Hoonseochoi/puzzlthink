@@ -160,7 +160,7 @@ const BAND_COPY: Record<Loc, Record<TowerBand, BandCopy>> = {
     },
     hard: {
       title: 'Hard', lead: 'Hard AIs become common, and long board games mix with big puzzles.',
-      text: 'Long games such as 12 Janggi, Three-Story Omok and Point Omok come in, and more floors are played against the Hard AI. Puzzles start to pass 10×10. The first-place and margin challenges also live in this band.',
+      text: 'Long games such as 12 Janggi, Three-Story Omok and Point Gomoku come in, and more floors are played against the Hard AI. Puzzles start to pass 10×10. The first-place and margin challenges also live in this band.',
       tips: [
         'In long AI games, check the clock often. Winning on the board does not count once time is up.',
         'On first-place floors, second place is a loss. If you are behind, the risky choice beats the safe one. The challenge section above explains why.',
@@ -380,7 +380,7 @@ const article: GTArticle = {
         title: 'Which games, how often',
         lead: 'The more a game is played on the site, the more often it appears; rarely played games appear once.',
         blocks: [
-          { type: 'p', text: `Which games went in, and how often, followed what people play most on the site. So the most played games, such as Slitherlink, Hidden Word, Nonogram, Color Link Duel and Wallgo II, come back again and again through the tower, and ${ONCE.length} less played games (${join(ONCE.map((x) => nm(x.game, 'en')), 'en')}) appear on one floor each.` },
+          { type: 'p', text: `Which games went in, and how often, followed what people play most on the site. So the most played games, such as Slitherlink, Hidden Word, Nonogram, Color Link Duel and Wall Go II, come back again and again through the tower, and ${ONCE.length} less played games (${join(ONCE.map((x) => nm(x.game, 'en')), 'en')}) appear on one floor each.` },
           { type: 'p', text: 'When a game comes back, its board is bigger, its AI stronger, its clock shorter, or a challenge is added. Tap a game in the table to open its page: a good place to practise before you climb.' },
           { type: 'table', head: ['Game', 'Floors', 'Where'], rows: gameRows('en') },
           { type: 'callout', tone: 'note', title: 'Games not in the tower', text: 'Games that do not fit a single solo floor were left out: multiplayer-only Hidden Word: Liar, the story episodes of Puzzle Crime, the season map of the Slitherlink Region War and the rule-finding Mystery Sign. Some rarely played games are not in it either.' },

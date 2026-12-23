@@ -68,6 +68,8 @@ export type GuideCopy = {
   gamePageTitle?: string;
   /** Fan-project notice for show games; omit for classic/original games. */
   disclaimer?: string;
+  /** YYYY-MM-DD, when this language's text was revised after the guide's own `updated` date (the other language keeps that one). */
+  updated?: string;
 };
 
 export type GameGuide = {

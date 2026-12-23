@@ -109,7 +109,12 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
       {showsAds(id) && <AdBand placement="intro" tone={tone} className={`mt-6 border-y pt-8 ${id === 'blockstack' ? 'pb-32' : 'pb-20'} ${dark ? 'border-white/10' : 'border-black/10'}`} />}
 
       {/* What the game is. */}
-      {id !== 'blockstack' && <p className={`mt-5 max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(`${key}.tagline`)}</p>}
+      {id !== 'blockstack' && <>
+        {/* English only: a question heading over an answer that stands on its own (what it is, players, how to win, where
+            it is free), for search snippets and AI assistants. Games without one keep the plain tagline. */}
+        {t.has(`${key}.answer`) && <h2 className="mt-5 text-[17px] font-black tracking-[-0.02em] sm:text-lg">{t('whatIs', { game: tc(id) })}</h2>}
+        <p className={`${t.has(`${key}.answer`) ? 'mt-1.5' : 'mt-5'} max-w-2xl break-keep text-[15px] leading-[1.78] sm:text-base ${dark ? 'text-white/65' : 'text-black/60'}`}>{t(t.has(`${key}.answer`) ? `${key}.answer` : `${key}.tagline`)}</p>
+      </>}
       {extra && <div className="mt-3">{extra}</div>}
 
       {hasGameUpdates(id) && <div className="mt-4"><GameUpdatesSection game={id} tone={tone} /></div>}

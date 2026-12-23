@@ -116,7 +116,7 @@ const article: DevlogArticle = {
     title: 'Profile icons and badges dev notes',
     lead: 'How a small stone beside a ranking became a collection in six days.',
     intro: [
-      'Every PUZZLTHINK profile icon comes from one template: a round stone like the Wallgo pieces, with two pill-shaped eyes. Each is drawn in the same 100×100 box, so it can be swapped in anywhere a stone appears — rankings, the lounge, the top of a game.',
+      'Every PUZZLTHINK profile icon comes from one template: a round stone like the Wall Go pieces, with two pill-shaped eyes. Each is drawn in the same 100×100 box, so it can be swapped in anywhere a stone appears — rankings, the lounge, the top of a game.',
       'This note follows the commit history as that stone grew from a simple colour marker into crowns, contest rewards, achievement badges and hidden missions.',
     ],
     summary: 'From a coloured stone beside a ranking to per-game #1 crowns, contest rewards, achievement badges and HIDDEN MISSION — the icon order, the auto-equip rule, and who holds what so far.',

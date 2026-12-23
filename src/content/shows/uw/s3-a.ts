@@ -86,7 +86,7 @@ export const parallelEquations = uwGame({ season: S, slug: 'parallel-equations',
   ],
   similar: [
     { name: 'Math Memory card games', players: '1+', alike: 'Find equation cards with equal values.', differs: 'Cards are turned over from memory, not compared on two boards.' },
-    { name: 'Equation Signal (PUZZLTHINK)', players: '2', alike: 'Fast evaluation and comparison of equations.', differs: 'You build equations to meet a condition.' },
+    { name: 'Equation Traffic Light (PUZZLTHINK)', players: '2', alike: 'Fast evaluation and comparison of equations.', differs: 'You build equations to meet a condition.' },
   ],
 });
 

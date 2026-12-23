@@ -84,7 +84,7 @@ const oddEven: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Odd-even sudoku — rules, an example and solving by parity counts',
+      title: 'Odd-Even Sudoku: Rules, Example & Parity Counting',
       description: 'In odd-even sudoku, shaded cells take even digits and the rest odd. An original example and its first move, the parity-count technique, and data on how many clues parity information saves.',
       keywords: ['odd even sudoku', 'even odd sudoku', 'parity sudoku', 'sudoku variants', 'easy sudoku variant'],
     },

@@ -8,7 +8,7 @@ const game: ShowGame = {
   site: 'wallgo',
   related: ['wallgo', 'wallgo2', 'colorLinkDuel'],
   updated: '2026-11-26',
-  sources: [namuDay(5), namuRules, { label: { ko: 'PUZZLTHINK 벽바둑 규칙 구현 (src/lib/wallgo.ts)', en: "PUZZLTHINK's Wallgo rules engine (src/lib/wallgo.ts)" } }, broadcast],
+  sources: [namuDay(5), namuRules, { label: { ko: 'PUZZLTHINK 벽바둑 규칙 구현 (src/lib/wallgo.ts)', en: "PUZZLTHINK's Wall Go rules engine (src/lib/wallgo.ts)" } }, broadcast],
   ko: {
     meta: {
       title: '벽바둑 규칙 — 데블스플랜2(데스룸) 5일차 감옥매치, 말 옮기고 벽 하나',
@@ -72,12 +72,12 @@ const game: ShowGame = {
   },
   en: {
     meta: {
-      title: "Wallgo rules — The Devil's Plan 2 (Death Room), day 5 prison match",
-      description: "The rules of Wallgo (벽바둑), the day-5 prison match of The Devil's Plan: Death Room (season 2) and the board game in its living quarters: moving 1–2 cells and building a wall, the three-player round with a wall break, the 1:1 round, counting territory and ties — playable on PUZZLTHINK.",
+      title: "Wall Go rules — The Devil's Plan 2 (Death Room), day 5 prison match",
+      description: "The rules of Wall Go (벽바둑), the day-5 prison match of The Devil's Plan: Death Room (season 2) and the board game in its living quarters: moving 1–2 cells and building a wall, the three-player round with a wall break, the 1:1 round, counting territory and ties — playable on PUZZLTHINK.",
       keywords: ['Wallgo', 'Wall Go', "Devil's Plan 2 Wallgo", "Devil's Plan Death Room prison match", 'Wallgo online'],
     },
-    title: "Wallgo — The Devil's Plan 2, day 5 prison match",
-    name: 'Wallgo',
+    title: "Wall Go — The Devil's Plan 2, day 5 prison match",
+    name: 'Wall Go',
     lead: 'Move a piece one or two cells and build a wall beside it. When every piece is walled apart, the largest territory survives.',
     summary: 'Build a wall after every move and claim the largest territory: three players, then a 1:1.',
     setup: [
@@ -112,16 +112,16 @@ const game: ShowGame = {
     analysis: [
       { type: 'p', text: 'Moving and blocking are one action, so **to block someone your piece must be near them** — walls only appear beside the piece just moved.' },
       { type: 'cards', items: [
-        { title: 'Doubling back = staying put', body: 'Moving two cells and back is allowed, so a well-placed piece can in effect stay and wall in its surroundings. Defence is easier than in Wallgo II, where staying put is impossible.' },
+        { title: 'Doubling back = staying put', body: 'Moving two cells and back is allowed, so a well-placed piece can in effect stay and wall in its surroundings. Defence is easier than in Wall Go II, where staying put is impossible.' },
         { title: 'When to close the door', body: 'With two areas joined by a narrow passage, the player on the larger side closes it and the one on the smaller side must slip through first. Two pieces in different areas protect your score if one is trapped.' },
         { title: 'Only first place counts in round 1', body: 'Only the winner is safe, so the other two naturally gang up on the leader; the leader should lock in a large area early.' },
       ], columns: 1 },
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK’s Wallgo plays on a 7×7 board with the broadcast movement (0–2 cells, doubling back allowed), the wall after every move, the three-player round (two pieces, one wall break) and the 1:1 (four pieces, two fixed, no wall break), and the tie-break.',
+        'PUZZLTHINK’s Wall Go plays on a 7×7 board with the broadcast movement (0–2 cells, doubling back allowed), the wall after every move, the three-player round (two pieces, one wall break) and the 1:1 (four pieces, two fixed, no wall break), and the tie-break.',
         'Play the AI in the three-player game or 1:1, or friends by link; the 1:1 also has a very hard (Hell Mode) AI.',
-        'The sequel **Wallgo II**, with square and round pieces and no staying put, was a season-3 prison match and is also on PUZZLTHINK.',
+        'The sequel **Wall Go II**, with square and round pieces and no staying put, was a season-3 prison match and is also on PUZZLTHINK.',
       ] },
     ],
     similar: [

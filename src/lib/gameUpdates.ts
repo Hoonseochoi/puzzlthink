@@ -61,7 +61,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       {
         date: '12/19', icon: Target,
         ko: { title: '결합·등식 신호·네모 세기·등식의 탑 층에 목표 점수가 생겼어요', desc: '이제 1점만 내서는 통과하지 못해요. 16층 결합 20점, 49층 결합 33점처럼 층마다 목표 점수가 있고, 지금까지의 챌린지 기록을 보고 위층일수록 높게 정했어요.' },
-        en: { title: 'Gyul Hap, Equation Signal, Nemo Count and Equation Tower floors now have a target score', desc: 'One point no longer clears these floors. Each has a target (Gyul Hap: 20 on floor 16, 33 on floor 49), set from past challenge runs and higher the further up you go.' },
+        en: { title: 'Gyul Hap, Equation Traffic Light, Count the Rectangles and Equation Tower floors now have a target score', desc: 'One point no longer clears these floors. Each has a target (Gyul Hap: 20 on floor 16, 33 on floor 49), set from past challenge runs and higher the further up you go.' },
       },
       {
         date: '12/18', icon: Wrench,
@@ -81,7 +81,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       {
         date: '12/18', icon: Trophy,
         ko: { title: '새 오리지널 모드 퍼즐의 탑이 열렸어요', desc: '은하의 밤하늘로 솟은 100층 탑을 슬리더링크·히든 워드·벽바둑 II·안개 슬리더 등 30가지 게임으로 한 층씩 올라요. 힌트·정답 보기·이어하기 없이 시간 안에 깨면 다음 층이 열리고, 10층마다 별과 달의 탑 아이콘, 5층마다 프로필 테두리를 받아요.' },
-        en: { title: 'New original mode: Puzzle Tower', desc: 'Climb a 100-floor tower rising into a galaxy night, one game per floor from 30 games such as Slitherlink, Hidden Word, Wallgo II and Fog Slither. No hints, answer reveals or resuming: clear a floor in time to open the next, with a star-and-moon tower icon every 10 floors and a profile border every 5.' },
+        en: { title: 'New original mode: Puzzle Tower', desc: 'Climb a 100-floor tower rising into a galaxy night, one game per floor from 30 games such as Slitherlink, Hidden Word, Wall Go II and Fog Slither. No hints, answer reveals or resuming: clear a floor in time to open the next, with a star-and-moon tower icon every 10 floors and a profile border every 5.' },
       },
     ],
   },
@@ -972,7 +972,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     ],
   },
   equation_signal: {
-    name: { ko: '수식 신호등', en: 'Equation Signal' },
+    name: { ko: '수식 신호등', en: 'Equation Traffic Light' },
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
     items: [
       {
@@ -988,7 +988,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
       {
         date: '11/26', icon: Sparkles,
         ko: { title: '수식 신호등이 열렸어요', desc: '데블스 플랜 3 결승 3회전 게임이에요. 연습하기, 10분 챌린지(랭킹), 친구·공개방 2~4명 대결을 할 수 있어요.' },
-        en: { title: 'Equation Signal is open', desc: 'The third game of the Devil\'s Plan 3 final. Practice, a ranked 10-minute challenge, and friend or open rooms for 2–4.' },
+        en: { title: 'Equation Traffic Light is open', desc: 'The third game of the Devil\'s Plan 3 final. Practice, a ranked 10-minute challenge, and friend or open rooms for 2–4.' },
       },
     ],
   },
@@ -1476,7 +1476,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     ],
   },
   point_omok: {
-    name: { ko: '포인트 오목', en: 'Point Omok' },
+    name: { ko: '포인트 오목', en: 'Point Gomoku' },
     items: [
       {
         date: '11/27', icon: Trophy,
@@ -1506,7 +1506,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     ],
   },
   wallgo: {
-    name: { ko: '벽바둑', en: 'Wallgo' },
+    name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
         date: '11/27', icon: Trophy,
@@ -1526,7 +1526,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     ],
   },
   wallgo2: {
-    name: { ko: '벽바둑 II', en: 'Wallgo II' },
+    name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
       {
         date: '12/17', icon: Sparkles,
@@ -1684,16 +1684,16 @@ const STONE_ICON_GAMES = ['wallgo', 'wallgo2', 'flip_omok', 'blind_gomoku', 'nin
 const ROOM_GAMES: Record<string, { ko: string; en: string }> = {
   binairo: { ko: '비나이로', en: 'Binairo' }, black_white: { ko: '흑과 백', en: 'Black & White' }, black_white_2: { ko: '흑과 백 II', en: 'Black & White II' },
   blind_gomoku: { ko: '블라인드 오목', en: 'Blind Gomoku' }, card_janggi: { ko: '카드 장기', en: 'Card Janggi' }, color_link_duel: { ko: '컬러 링크', en: 'Color Link Duel' },
-  colorlink: { ko: '컬러 잇기', en: 'Color Link' }, equation_signal: { ko: '수식 신호등', en: 'Equation Signal' }, equation_tower: { ko: '수식의 탑', en: 'Tower of Equations' }, flip_omok: { ko: '뒤집기 오목', en: 'Flip Omok' }, four_three: { ko: '4인 3목', en: '4 Player 3 In a Row' },
+  colorlink: { ko: '컬러 잇기', en: 'Color Link' }, equation_signal: { ko: '수식 신호등', en: 'Equation Traffic Light' }, equation_tower: { ko: '수식의 탑', en: 'Tower of Equations' }, flip_omok: { ko: '뒤집기 오목', en: 'Flip Omok' }, four_three: { ko: '4인 3목', en: '4 Player 3 In a Row' },
   gradation: { ko: '그라데이션', en: 'Gradation' }, gyulhap: { ko: '결합', en: 'Gyul! Hap!' }, heavy13: { ko: '무거운 13', en: 'Heavy 13' },
   hexagon: { ko: '헥사곤', en: 'Hexagon' }, sniper_holdem: { ko: '스나이퍼 홀덤', en: "Sniper Hold'em" }, hit_stay: { ko: 'Hit,Stay', en: 'Hit,Stay' }, indian_poker: { ko: '인디언 포커', en: 'Indian Poker' },
   janggi: { ko: '십이장기', en: '12 Janggi' }, laser_janggi: { ko: '레이저 장기', en: 'Laser Janggi' }, magicswap: { ko: '마방진 스왑', en: 'Magic Square Swap' },
   blockstack: { ko: '블록쌓기', en: 'Block Stack' },
   masyu: { ko: '마슈', en: 'Masyu' }, merge2048: { ko: '2048', en: '2048' }, monorail: { ko: '모노레일', en: 'Monorail' },
-  nemo_count: { ko: '네모 세기', en: 'Nemo Count' }, nine_mens_morris: { ko: '나인 멘스 모리스', en: "Nine Men's Morris" }, nonogram: { ko: '노노그램', en: 'Nonogram' },
-  onestroke: { ko: '한붓길', en: 'One Stroke' }, piggy_bank: { ko: '돼지 저금통', en: 'Piggy Bank' }, point_omok: { ko: '포인트 오목', en: 'Point Omok' },
+  nemo_count: { ko: '네모 세기', en: 'Count the Rectangles' }, nine_mens_morris: { ko: '나인 멘스 모리스', en: "Nine Men's Morris" }, nonogram: { ko: '노노그램', en: 'Nonogram' },
+  onestroke: { ko: '한붓길', en: 'One Stroke' }, piggy_bank: { ko: '돼지 저금통', en: 'Piggy Bank' }, point_omok: { ko: '포인트 오목', en: 'Point Gomoku' },
   russian_janggi: { ko: '러시아장기', en: 'Russian Janggi' }, russian_roulette: { ko: '러시안 룰렛', en: 'Russian Roulette' }, slitherlink: { ko: '슬리더링크', en: 'Slitherlink' },
-  starbattle: { ko: '스타배틀', en: 'Star Battle' }, two_sided_poker: { ko: '양면포커', en: 'Two-Sided Poker' }, wallgo: { ko: '벽바둑', en: 'Wallgo' }, wallgo2: { ko: '벽바둑 II', en: 'Wallgo II' },
+  starbattle: { ko: '스타배틀', en: 'Star Battle' }, two_sided_poker: { ko: '양면포커', en: 'Two-Sided Poker' }, wallgo: { ko: '벽바둑', en: 'Wall Go' }, wallgo2: { ko: '벽바둑 II', en: 'Wall Go II' },
   time_auction: { ko: '시간 경매', en: 'Time Auction' }, mine_oblivion: { ko: '망각의 지뢰', en: 'Mine of Oblivion' }, gold_silver_bronze: { ko: '금은동', en: 'Gold Silver Bronze' },
   three_story_omok: { ko: '3층 오목', en: 'Three-Story Omok' },
 };

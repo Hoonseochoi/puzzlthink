@@ -16,16 +16,16 @@
     "choiceHoldem": "Choice Hold'em",
     "mysterySign": "Mystery Sign",
     "goldSilverBronze": "Gold Silver Bronze",
-    "equationSignal": "Equation Signal",
+    "equationSignal": "Equation Traffic Light",
     "equationTower": "Tower of Equations",
     "hellMode": "Very Hard",
     "hellModeGo": "Play Very Hard",
     "merge2048": "2048",
     "fourThree": "4 Player 3 In a Row",
-    "pointOmok": "Point Omok",
+    "pointOmok": "Point Gomoku",
     "monorail": "Monorail",
     "games": "Games",
-    "wallgo": "Wallgo",
+    "wallgo": "Wall Go",
     "blindGomoku": "Blind Gomoku",
     "laserJanggi": "Laser Janggi",
     "sudoku": "Sudoku",
@@ -73,7 +73,7 @@
     "logicHub": "Logic puzzles",
     "contactPartnership": "Contact & partnerships",
     "onlineNow": "{count} online now",
-    "nemoCount": "Nemo Count",
+    "nemoCount": "Count the Rectangles",
     "supportPrice": "₩3,000",
     "supportShort": "Cheer the dev",
     "awayMeTitle": "You were disconnected — the AI is playing for you",
@@ -135,7 +135,7 @@
     "starbattle": "Star Battle",
     "nonogram": "Nonogram",
     "slitherlink": "Slitherlink",
-    "wallgo2": "Wallgo II",
+    "wallgo2": "Wall Go II",
     "nineMensMorris": "Nine Men's Morris",
     "backupAddress": "Backup address if the site won't open",
     "flipOmok": "Flip Omok",
@@ -156,8 +156,8 @@
     "puzzleCube": "Puzzlthink Cube"
   },
   "BlindGomoku": {
-    "metaTitle": "Blind Gomoku online — The Devil's Plan 1 hidden-colour gomoku",
-    "metaDescription": "Play Blind Gomoku from The Devil's Plan (season 1) free. Stones look alike on top; black and white are hidden underneath. Win five in a row by memory: AI memory levels, colour rules, 1:1 with friends and a flip-board replay.",
+    "metaTitle": "Blind Gomoku — The Devil's Plan 1 Rules & Play Online Free",
+    "metaDescription": "Play Blind Gomoku from The Devil's Plan season 1 free: black and white are hidden under colours, and five in a row from memory wins. vs AI or a friend.",
     "title": "BLIND GOMOKU",
     "subtitle": "HIDDEN FIVE",
     "rules": "How to play",
@@ -291,7 +291,7 @@
     "monorailDescription": "Place straight and curved tiles to close one loop. Fight for the final tile—or call Impossible.",
     "monorailMeta": "AI, friend & open 1v1",
     "metaTitle": "PUZZLTHINK — {count} free brain games from The Devil's Plan & The Genius",
-    "metaDescription": "{count} free browser games: brain games known from The Devil's Plan and The Genius (Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay, Wall Go, Monorail) and logic puzzles (Slitherlink, Nonograms, Star Battle, KenKen, Takuzu). Play the AI, friends or open matches, with rankings. Unofficial fan-made service.",
+    "metaDescription": "{count} free browser games: the ones you saw on The Devil's Plan and The Genius, plus logic puzzles like Slitherlink and Nonogram. Unofficial fan site, no sign-up.",
     "eyebrow": "BRAIN GAMES · WITH FRIENDS",
     "title1": "Games worth thinking about,",
     "title2": "with your friends",
@@ -363,7 +363,7 @@
       "Numberlink"
     ],
     "seoTitle": "Brain games from The Devil's Plan and The Genius, plus logic puzzles",
-    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go from The Devil's Plan 2; Wall Go II, Nemo Count, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Signal, Tower of Equations, Point Omok and Hidden Word (the day 5 main match, episode 11), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, hex Slitherlink, Nonograms (Picross), Star Battle, Takuzu (Binairo), KenKen, Masyu, Nurikabe, Hitori, One Stroke and Color Link come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
+    "seoBody": "PUZZLTHINK is an unofficial fan-made service for deduction and strategy games known from brain-survival shows and for classic logic puzzles. Play Wall Go from The Devil's Plan 2; Wall Go II, Count the Rectangles, Heavy 13 and Russian Roulette from The Devil's Plan 3; Gradation, Card Janggi, Color Link Duel, Hit,Stay, Equation Traffic Light, Tower of Equations, Point Gomoku and Hidden Word (the day 5 main match, episode 11), also from The Devil's Plan 3; Monorail, Two-Sided Poker, Black & White, Laser Janggi, 12 Janggi and Indian Poker from The Genius; and Russian Janggi from The Society Game 2 against the AI or friends. Slitherlink, hex Slitherlink, Nonograms (Picross), Star Battle, Takuzu (Binairo), KenKen, Masyu, Nurikabe, Hitori, One Stroke and Color Link come as random boards with exactly one answer, with a challenge ranking where you claim new maps and steal others'. No sign-up or install: invite friends with a link or a 4-digit code, or join an open match. Not affiliated with, endorsed by or approved by any broadcaster or production company.",
     "modeTitle": "Pick a mode and play",
     "modeThreeAi": "1:1:1",
     "modeThreeAiDesc": "vs 2 AI",
@@ -535,8 +535,8 @@
     "puzzleCubeMeta": "3-day time attack · Guided practice · 3×3"
   },
   "WallGo": {
-    "metaTitle": "Wall Go — The Devil's Plan 2 Rules & Play Online Free",
-    "metaDescription": "Play Wall Go, the season 2 prison match of The Devil's Plan, free: move up to 2 squares, build a wall, claim the most territory. vs AI or friends by link.",
+    "metaTitle": "Wall Go Online — Play the Devil's Plan Board Game Free",
+    "metaDescription": "Play Wall Go free online, no sign-up: the board game from The Devil's Plan 2. Move up to 2 squares, build a wall, hold the most land. AI or friends by link.",
     "roundSolo": "ROUND 01 · SOLO",
     "placement": "Choose an empty tile for your character",
     "thinking": "{player} is thinking",
@@ -643,8 +643,8 @@
     "logCoWinners": "{players} share the win!",
     "coWin": "{players} share the win",
     "breakWallLabel": "break wall",
-    "v2MetaTitle": "Wall Go II — The Devil's Plan 3 Rules & Play Online Free",
-    "v2MetaDescription": "Play Wall Go II, the day 4 prison match of The Devil's Plan 3, free. Square pieces go straight, round ones turn: move, build a wall, claim the most area.",
+    "v2MetaTitle": "Wall Go 2 — Play the Wall Go II Board Game Online Free",
+    "v2MetaDescription": "Play Wall Go 2 (Wall Go II) from The Devil's Plan 3 free online, no sign-up. Square pieces go straight, round ones turn, every move adds a wall. AI or friends.",
     "v2Keywords": [
       "Wall Go II",
       "Wall Go 2",
@@ -675,10 +675,10 @@
     "v2ModeThreeDesc": "Square + round · wall break",
     "v2ModeTwoDesc": "4 pieces · round fixed",
     "seriesNextKicker": "NEW · SEQUEL",
-    "seriesNextTitle": "Wallgo II — the prison match episode 10 game",
-    "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wallgo II now.",
+    "seriesNextTitle": "Wall Go II — the prison match episode 10 game",
+    "seriesNextDesc": "Square pieces go straight, round pieces turn, and ties go to the bigger room. Play Wall Go II now.",
     "seriesPrevKicker": "ORIGINAL",
-    "seriesPrevTitle": "Wallgo — the original, from The Devil's Plan 2",
+    "seriesPrevTitle": "Wall Go — the original, from The Devil's Plan 2",
     "seriesPrevDesc": "Move 0–2 tiles with any piece, staying put allowed. Play the original vs AI or friends."
   },
   "Sudoku": {
@@ -870,7 +870,7 @@
       },
       {
         "title": "18 games from the shows",
-        "body": "The Devil's Plan: Wallgo, Wallgo II, Nemo Count, Heavy 13, Russian Roulette, Piggy Bank, 4 Player 3 In a Row, Hexagon, Blind Gomoku\nThe Genius: Monorail, Two-Sided Poker, Black & White, Black & White II, Laser Janggi, 12 Janggi, Indian Poker, Gyul! Hap!\nSociety Game 2: Russian Janggi\nReading the board, reading the room, memory and mind games: feel the tension you saw on screen."
+        "body": "The Devil's Plan: Wall Go, Wall Go II, Count the Rectangles, Heavy 13, Russian Roulette, Piggy Bank, 4 Player 3 In a Row, Hexagon, Blind Gomoku\nThe Genius: Monorail, Two-Sided Poker, Black & White, Black & White II, Laser Janggi, 12 Janggi, Indian Poker, Gyul! Hap!\nSociety Game 2: Russian Janggi\nReading the board, reading the room, memory and mind games: feel the tension you saw on screen."
       },
       {
         "title": "9 logic puzzles to go deep, solo",
@@ -921,8 +921,8 @@
   },
   "WallGoGuide": {
     "eyebrow": "WALLGO GUIDE",
-    "title": "Wallgo Online — the Devil's Plan game, on the web",
-    "intro": "Wallgo is a territory strategy game that became a fan favorite on Netflix's brain-survival show The Devil's Plan. If you enjoy shows like The Genius, it will feel right at home. PUZZLTHINK brings Wallgo to the web so anyone can play against two AI opponents right in the browser.",
+    "title": "Wall Go Online — the Devil's Plan game, on the web",
+    "intro": "Wall Go is a territory strategy game that became a fan favorite on Netflix's brain-survival show The Devil's Plan. If you enjoy shows like The Genius, it will feel right at home. PUZZLTHINK brings Wall Go to the web so anyone can play against two AI opponents right in the browser.",
     "rulesTitle": "3-player rules (round 1)",
     "rules": [
       "On a 7×7 board, each player places 2 pieces in the order 1→2→3→3→2→1.",
@@ -934,7 +934,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Where can I play Wallgo?",
+        "q": "Where can I play Wall Go?",
         "a": "Right here on PUZZLTHINK — in any desktop or mobile browser, with no sign-up or install."
       },
       {
@@ -959,7 +959,7 @@
       "The game ends when the two players are fully separated, and the larger territory wins."
     ],
     "strategyTitle": "Strategy by situation — with diagrams",
-    "strategyIntro": "In Wallgo, opening placement and the position of a single wall can decide the game. Here are common situations drawn on the board. Columns are A–G and rows are 1–7 from the top.",
+    "strategyIntro": "In Wall Go, opening placement and the position of a single wall can decide the game. Here are common situations drawn on the board. Columns are A–G and rows are 1–7 from the top.",
     "legend": [
       "Built wall",
       "Side an opponent can close",
@@ -1012,8 +1012,8 @@
     ]
   },
   "WallGoOnline": {
-    "metaTitle": "Play Wallgo with friends",
-    "metaDescription": "Play Wallgo live on the same board with friends who open your link.",
+    "metaTitle": "Play Wall Go with friends",
+    "metaDescription": "Play Wall Go live on the same board with friends who open your link.",
     "guest": "Guest",
     "me": "you",
     "emptySeat": "Open seat {n}",
@@ -1027,14 +1027,14 @@
     "connectionError": "Could not reach the live server. Please refresh.",
     "roomNotFound": "Room not found. Make sure the host is still online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "backToGame": "Back to Wallgo",
+    "backToGame": "Back to Wall Go",
     "lobbyTitle": "Waiting for friends",
     "inviteTitle": "Invite link",
     "inviteDesc": "Send this link to {count, plural, one {# friend} other {# friends}}. Anyone who opens it gets a seat right away.",
     "copy": "Copy",
     "copied": "Copied",
     "share": "Share",
-    "shareText": "Let's play Wallgo on PUZZLTHINK!",
+    "shareText": "Let's play Wall Go on PUZZLTHINK!",
     "nickname": "Nickname",
     "changeName": "Rename",
     "start": "Start game",
@@ -1065,12 +1065,12 @@
     "left": "{name} left",
     "startLockedHint": "The start button unlocks when every seat is filled",
     "startReady": "Everyone is here! Start the game",
-    "v2MetaTitle": "Up for a round of Wallgo II? 🧱",
-    "v2MetaDescription": "You're invited. Let's play Wallgo II on PUZZLTHINK!"
+    "v2MetaTitle": "Up for a round of Wall Go II? 🧱",
+    "v2MetaDescription": "You're invited. Let's play Wall Go II on PUZZLTHINK!"
   },
   "Janggi": {
-    "metaTitle": "12 Janggi online — The Genius 3·4 mini chess vs AI or friends",
-    "metaDescription": "Play 12 Janggi (Sibi Janggi) from The Genius seasons 3 and 4 free. Capture the king or march into the enemy camp on a 3×4 board, with captured pieces dropped back in. AI and link-based friend games, plus winning tips.",
+    "metaTitle": "12 Janggi — The Genius Mini Chess, Play Online Free",
+    "metaDescription": "Play 12 Janggi from The Genius free: capture the king or march into the enemy camp on a 3×4 board, and drop captured pieces back in. vs AI or friends.",
     "keywords": [
       "12 Janggi",
       "Sibi Janggi",
@@ -1875,9 +1875,9 @@
     "chSlither": "Slitherlink board collection",
     "chGyul10": "Gyul! Hap! 10-min challenge",
     "chGyul5": "Gyul! Hap! 5-min challenge",
-    "chNemo": "Nemo Count 30-min challenge",
+    "chNemo": "Count the Rectangles 30-min challenge",
     "chHexagon": "Hexagon challenge",
-    "chEqSignal": "Equation Signal 10-minute challenge",
+    "chEqSignal": "Equation Traffic Light 10-minute challenge",
     "chEqTower": "Tower of Equations 10-minute challenge",
     "chMysterySign": "Mystery Sign challenge",
     "chThreeDoors": "Three Doors",
@@ -1978,8 +1978,8 @@
     "myCube": "{n} solved · best {time}"
   },
   "RussianJanggi": {
-    "metaTitle": "Russian Janggi online — The Society Game 2 stacking tic-tac-toe",
-    "metaDescription": "Play Russian Janggi from The Society Game 2 free. Big cups cover small ones and pieces on the board can move in this 3×3 brain game. 1:1 vs AI at three levels or friends by link, plus winning tips.",
+    "metaTitle": "Russian Janggi — Stacking Tic-Tac-Toe, Play Online Free",
+    "metaDescription": "Play Russian Janggi from The Society Game 2 free: big cups cover small ones, and pieces on the 3×3 board can move. Three in a row wins. vs AI or friends.",
     "keywords": [
       "Russian Janggi",
       "The Society Game 2",
@@ -2147,8 +2147,8 @@
     "storeDone": "Already installed"
   },
   "GameList": {
-    "metaTitle": "Play The Devil's Plan games online — all {count} free games",
-    "metaDescription": "Every PUZZLTHINK game in one grid: {count} brain games from The Devil's Plan and The Genius plus logic puzzles. Hidden Word, Color Link Duel, Wall Go, Heavy 13, Nemo Count, Slitherlink and more. Free, no sign-up: tap one to play.",
+    "metaTitle": "All {count} Games: Free Brain Games & Logic Puzzles",
+    "metaDescription": "Pick from {count} free brain games and logic puzzles by picture and tap to play: mind games, board games, Slitherlink, Nonogram, Sudoku and more. No sign-up.",
     "keywords": [
       "play The Devil's Plan games",
       "Devil's Plan games online",
@@ -2166,17 +2166,19 @@
     "intro": "Tap a game to start."
   },
   "Games": {
-    "metaTitle": "The Devil's Plan & The Genius game rules — all {count} games explained",
-    "metaDescription": "Rules for every PUZZLTHINK game on one page: Hidden Word, Color Link Duel, Wall Go, Heavy 13 and Nemo Count from The Devil's Plan, Monorail and Two-Sided Poker from The Genius, plus Slitherlink and Nonogram. Players, pace, modes and the show each comes from.",
+    "metaTitle": "Devil's Plan Games Online: Full List, Rules & Free Play",
+    "metaDescription": "Every Devil's Plan game by season, plus The Genius and logic puzzles: rules, players and length for each, and free fan-made versions to play in your browser.",
     "eyebrow": "GAME GUIDE",
-    "title": "About the games",
-    "intro": "Every PUZZLTHINK game on one page. See how many players it takes, how a game runs and what you need to know, then jump right in. All games are free with no sign-up.",
+    "title": "The Devil's Plan games, and every other game here",
+    "intro": "Play games from The Devil's Plan and The Genius, plus logic puzzles, free in your browser with no sign-up. Below: the show games by season, then all of our games with their rules, players and length.",
+    "allGames": "All {count} games: rules, players and length",
     "jump": "Jump to",
     "players": "Players",
     "pace": "Pace",
     "level": "Difficulty",
     "modes": "Modes",
     "rules": "Core rules",
+    "whatIs": "What is {game}?",
     "origin": "Origin",
     "play": "Play",
     "guide": "Full guide",
@@ -2188,6 +2190,7 @@
     "games": {
       "cardJanggi": {
         "tagline": "Janggi played only as your five secret movement cards allow — rat, horse, monkey, elephant, giraffe. Read your opponent's next card, then take their king or reach its square first.",
+        "answer": "Card Janggi is a two-player chess-like game from the final of The Devil's Plan 3. On a 6×5 board each side has a king and three small pieces, and you may only move the way your next face-down card allows: rat, horse, monkey, elephant or giraffe. Take the enemy king, or walk your own king onto its starting square, to win. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Janggi where you move only in <b>your five secret cards' order</b>.",
         "players": "2 (1:1 against the AI or a friend)",
         "pace": "90 s to lay out cards · 90 s per move (miss it and your opponent moves for you)",
@@ -2206,6 +2209,7 @@
       },
       "colorLinkDuel": {
         "tagline": "A 1:1 duel on 13 boards, from the classic 7×7 to heart, donut and four rooms: take turns placing stones of 14 colors while every same-colored pair stays joinable without crossing. When your opponent breaks it, call it impossible!",
+        "answer": "Color Link is a two-player duel from the final of The Devil's Plan 3. You take turns placing coloured stones, and every same-coloured pair must still be joinable by a line of six or more cells that crosses no other line. Think your rival has made that impossible? Challenge them: they have two minutes to draw every line, and whoever is right wins. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Take turns placing colours, and when the board breaks, <b>call it impossible</b>!",
         "players": "2 (AI or a friend)",
         "pace": "1 min per placement · 2 min to prove · one round",
@@ -2223,6 +2227,7 @@
       },
       "hiddenWord": {
         "tagline": "Find the opponent's word from similarity numbers alone, and guard yours while still giving a 95% hint. Played with Korean words.",
+        "answer": "Hidden Word is a word-guessing duel from day 5 of The Devil's Plan 3. Each clue word comes with a similarity score that shows how close its meaning is to a secret word, and you find your rival's word before they find yours. A match lasts two rounds, about 5 to 8 minutes, and the higher score wins. It is played with Korean words, even on the English site. This unofficial fan-made version is free in your browser, against an AI or a friend.",
         "hook": "Find <b>your rival's word</b> from similarity scores, and keep yours hidden.",
         "players": "1 (vs the AI MORA) or a friend 1:1",
         "pace": "2 rounds · 5–8 min a match",
@@ -2271,6 +2276,7 @@
       },
       "hitStay": {
         "tagline": "Bring your card total closest to the limit. Take one more (HIT) or stop (STAY), and decide how many chips to risk — a five-player survival betting game.",
+        "answer": "Hit, Stay (some call it Hit or Stay) is a five-player betting card game from the semifinal of The Devil's Plan 3. An eight-sided die sets a limit from 5 to 12, everyone gets three cards, and you take one more (hit) or stop (stay). The total closest to the limit without going over takes the pot, and the last player with chips wins. This unofficial fan-made version is free in your browser with no sign-up; AI players fill any empty seat.",
         "hook": "Hit or stay, and land <b>closest to the limit</b>.",
         "players": "5 (empty seats are AI)",
         "pace": "10 s to show a card · 30 s per turn in rooms (then the AI takes over)",
@@ -2288,6 +2294,7 @@
       },
       "sniperHoldem": {
         "tagline": "A hold’em with four shared cards and two private ones — plus the snipe: name the exact hand someone holds, like \"9 straight\", and it ranks last. A survival betting game.",
+        "answer": "Sniper Hold'em is a poker variant for 2 to 5 players from The Devil's Plan 2 (Death Room). It uses number cards 1 to 10 with no suits: two private cards, four shared ones, and two rounds of betting. Before the showdown each player may \"snipe\" one exact hand, such as a 9-high straight, and that hand drops to last. The best hand left takes the pot. This unofficial fan-made version is free in your browser with no sign-up, against the AI or friends.",
         "hook": "<b>Snipe</b> someone's exact hand and it ranks last.",
         "players": "2–5 (5 on the show; empty seats are AI)",
         "pace": "No clock vs AI · 30 s per bet or snipe in rooms (then the AI takes over)",
@@ -2304,6 +2311,7 @@
       },
       "gradation": {
         "tagline": "Hide seven number cubes in a rack of shaded cups, rising and summing to 30 or less, then duel cup by cup seeing only shades.",
+        "answer": "Gradation is a two-player bluffing game from the day-6 prison match of The Devil's Plan 3. You hide seven number cubes in a row of shaded cups, rising from left to right and adding up to 30 or less. Then you duel cup by cup: your rival sees only the shade, and the higher number scores. After seven rounds the higher score wins. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Duel with hidden number cubes, seeing <b>only the shades</b>.",
         "players": "2 players (1:1)",
         "pace": "5 min to place · 30 s per cup in rooms",
@@ -2429,6 +2437,7 @@
       },
       "equationSignal": {
         "tagline": "A deduction game about a hidden 9-cell equation. Hand in any equation and each cell lights up green, yellow or red; nine greens solve it.",
+        "answer": "Equation Traffic Light is a deduction game from the final of The Devil's Plan 3, close to Nerdle but with powers. You find a hidden 9-cell equation: after each guess, green means right symbol and right place, yellow means right symbol in the wrong place, and red means not in the equation. An equation takes 1 to 3 minutes. This unofficial fan-made version is free in your browser with no sign-up, alone or with 2 to 4 friends.",
         "hook": "Read the green, yellow and red signals to crack <b>the hidden 9-cell equation</b>.",
         "players": "1 player, or 2–4 friends",
         "pace": "1–3 minutes an equation · 10-minute challenge",
@@ -2442,11 +2451,12 @@
           "Each cell lights up. Green: right symbol, right place. Yellow: in the equation, another place. Red: not in it (or more copies than it has).",
           "Nine greens win. Powers come first, then × ÷, then + −, and no number in the answer starts with 0."
         ],
-        "origin": "An unofficial fan game based on Equation Signal, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play.",
+        "origin": "An unofficial fan game based on Equation Traffic Light, the third game of the final of Netflix's The Devil's Plan: Dead Again (season 3). On the show the two finalists wrote each other's equations; here the equations are generated, so one to four can play.",
         "series": "The Devil's Plan 3 · Final · Equation Traffic Light"
       },
       "equationTower": {
         "tagline": "Move and flip number blocks across four stacks until a tower of the asked height is worth the target number. Fewer moves are better.",
+        "answer": "Tower of Equations is a mental-maths puzzle from the day-5 prison match of The Devil's Plan 3. Nine number blocks stand in four stacks. You move and flip bundles of blocks until one tower has the asked height and its formula, read from the top down, equals the target. A round takes 30 seconds to 2 minutes. This unofficial fan-made version is free in your browser with no sign-up, alone or with 2 to 4 friends.",
         "hook": "Move and flip number blocks into <b>a tower worth the target</b>.",
         "players": "1 player, or 2–4 friends",
         "pace": "30 seconds–2 minutes a round · 10-minute challenge",
@@ -2482,6 +2492,7 @@
       },
       "pointOmok": {
         "tagline": "Gomoku where you buy your stones with points. Read how much the other side will bid, and decide whether to save or spend.",
+        "answer": "Point Gomoku is five in a row with secret bidding, for two players. Each round one player picks three empty points in a line, both split 10 points over them in secret, and the higher bid places its stone on each. Half of what you keep carries over to the next round. The first five in a row wins. It was the last exile match of The Devil's Plan 3. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Gomoku where you <b>buy every stone with points</b>. Save or spend?",
         "players": "2 (1:1 against the AI or a friend)",
         "pace": "90 s to choose · 90 s to bid, each round",
@@ -2493,7 +2504,7 @@
           "Only half of the points you keep (rounded down) carry over. Bid 3·1·1, keep 5, and 2 carry over: 12 points next round.",
           "After the three stones land, a player with a five wins. If both have one, more fives wins; the same number is a draw."
         ],
-        "origin": "An unofficial fan-made web version of Point Omok, the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of the longest survivor choosing first, the first chooser is drawn at random.",
+        "origin": "An unofficial fan-made web version of Point Gomoku, the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of the longest survivor choosing first, the first chooser is drawn at random.",
         "ai": "1:1 against a Normal or Hard AI whose bidding style changes every game (it never sees your bids)",
         "friend": "1:1 by link, 4-digit code or open room; 90 s to choose and to bid",
         "series": "The Devil's Plan 3 · Exile final · Point Gomoku"
@@ -2534,6 +2545,7 @@
       },
       "monorail": {
         "tagline": "Use sixteen rail tiles to build one loop leaving the two stations and returning to them.",
+        "answer": "Monorail is a two-player tile game from The Genius season 2, based on the board game Venice Connection. Players take turns laying one to three rail tiles from a set of sixteen. Whoever completes a single loop through the two stations, using every tile on the table, wins; if you think no loop is possible, you can declare \"Impossible\" instead. A game takes 5 to 15 minutes. This unofficial fan-made version is free in your browser, against the AI or a friend.",
         "hook": "Lay sixteen rail tiles into <b>one loop through the stations</b>.",
         "players": "2 players (AI or friend)",
         "pace": "5–15 min · 30–90s turns online",
@@ -2550,6 +2562,7 @@
       },
       "nineMensMorris": {
         "tagline": "Nine pieces each, 24 points. Line up three to take your opponent's pieces one by one.",
+        "answer": "Nine Men's Morris is a classic two-player strategy board game. Each side places nine pieces on 24 points, then slides them along the lines. Every row of three, called a mill, removes an enemy piece, and a player with two pieces left or no legal move loses. It opened the final of The Devil's Plan season 1. Play it free in your browser with no sign-up, best of three against the AI or with a friend.",
         "hook": "Line up three to take <b>your opponent's pieces one by one</b>.",
         "players": "2 (1:1 with the AI or a friend)",
         "pace": "No limit vs AI · 30–90s turns with friends",
@@ -2566,6 +2579,7 @@
       },
       "gyulhap": {
         "tagline": "Read three attributes, find every Hap, then claim the final Gyul.",
+        "answer": "Gyul! Hap! is a pattern game from the final of The Genius season 1, similar to SET. Nine cards show a shape, a colour and a background. Call \"Hap\" on three cards that are all the same or all different in each of the three (+1), and call \"Gyul\" when no Hap is left (+3); a wrong call costs a point. This unofficial fan-made version is free in your browser, as a 5 or 10-minute solo challenge or with 2 to 4 friends.",
         "hook": "Read three attributes, find every <b>Hap</b>, then call <b>Gyul</b>.",
         "players": "Solo or 2–4 friends",
         "pace": "Solo 5/10 min · friend match 10 rounds",
@@ -2582,6 +2596,7 @@
       },
       "indianPoker": {
         "tagline": "See their card, never yours. Take every chip through betting and bluffing.",
+        "answer": "Indian Poker is a two-player betting game in which you see your rival's card but never your own. This version uses the rules from the final of The Genius season 1: 20 chips each, two sets of cards from 1 to 10, and a 10-chip penalty for folding a 10. Take every chip to win. It is unofficial, fan-made and free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Poker where you can't see your own card. Win every chip with <b>bets and bluffs</b>.",
         "players": "2 (AI or friend)",
         "pace": "Until one stack is empty · 20–45 s friend turns",
@@ -2614,6 +2629,7 @@
       },
       "blindGomoku": {
         "tagline": "Black and white hide behind color. Remember, deduce, and connect five first.",
+        "answer": "Blind Gomoku is five in a row with the sides hidden, for two players, from The Devil's Plan season 1. Every stone shows one of seven colours, not whether it is black or white, so you must remember which stones are yours. Twice per game you may flip the board and look for five seconds. The first five in a row wins. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "<b>Remember and deduce</b> the black and white behind the colours, and make five first.",
         "players": "2 (1:1 vs AI or a friend)",
         "pace": "No limit vs AI · 30–90 s turns with friends",
@@ -2629,6 +2645,7 @@
       },
       "wallgo": {
         "tagline": "Move your characters, build walls, and claim more territory than anyone else.",
+        "answer": "Wall Go is a territory board game for 2 or 3 players on a 7×7 board. Each turn you move one piece up to two squares, then build a wall next to it. Once the walls have separated every player, whoever holds the most squares wins. It comes from Netflix's The Devil's Plan 2 (Death Room). This unofficial fan-made version is free in your browser with no sign-up, against the AI or friends by link.",
         "hook": "Move two squares, build one wall, and claim <b>the most territory</b>.",
         "players": "2–3 (3-player · 1:1)",
         "pace": "90 s per turn",
@@ -2645,6 +2662,7 @@
       },
       "russianRoulette": {
         "tagline": "Track the loaded chambers, turn the muzzle, and survive the final trigger sequence.",
+        "answer": "Russian Roulette is a six-player logic and bluffing game from the day-2 prison match of The Devil's Plan 3. Two rounds are hidden in six chambers. With 16 secret credits each, players peek at chambers, turn the muzzle or swap chambers, and once three players run out the shots are fired in order; the two players hit are eliminated. It is a pretend board game, made by fans and unofficial, free in your browser with no sign-up.",
         "hook": "Track the chambers and <b>survive the last pull</b>.",
         "players": "6 (AI fills open seats)",
         "pace": "60 s per turn in friend rooms · no limit vs AI",
@@ -2662,6 +2680,7 @@
       },
       "heavy13": {
         "tagline": "Push a stand to 13 and take the penalty! A mind game for 4–7.",
+        "answer": "Heavy 13 is a hand-management mind game for 4 to 7 players, the first prison match of The Devil's Plan 3. Everyone secretly plays a rock card (0–6) and a chip that picks the stand it goes on. Push a stand to 13 or more and you take a penalty for each rock already there. After 14 rounds the fewest penalties wins. This unofficial fan-made version is free in your browser with no sign-up, against six AI players or with friends by link.",
         "hook": "Push a stand <b>past 13 and take the penalty</b>. Read the room!",
         "players": "7 vs AI · 4–7 with friends",
         "pace": "14 rounds · friend rooms: 90 s to submit, 20 s to place",
@@ -2679,6 +2698,7 @@
       },
       "janggi": {
         "tagline": "Capture the king or march into the enemy camp. A sharp duel on 12 squares.",
+        "answer": "12 Janggi is a miniature chess for two players on a 3×4 board, known from The Genius seasons 3 and 4. Each side has four pieces that move one square at a time, and a captured piece can be dropped back as your own. Capture the enemy king, or march your king into the enemy camp and survive a turn, to win. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "On 12 squares, <b>capture the king or march into its camp</b>.",
         "players": "2",
         "pace": "Friend rooms: 90, 60 or 30 s per turn",
@@ -2726,6 +2746,7 @@
       },
       "nemoCount": {
         "tagline": "Find every rectangle whose numbers add up to the target, without missing one.",
+        "answer": "Count the Rectangles (Nemo Count) is a number puzzle from The Devil's Plan 3. You get a grid with a few numbers on it and a target, and you count every rectangle whose numbers add up to exactly that target; single cells and squares count too, and blank cells are 0. Play alone, or race 2 to 6 friends to the buzzer. This unofficial fan-made version is free in your browser with no sign-up, and the boards are random.",
         "hook": "Count every rectangle that hits the target, <b>missing none</b>.",
         "players": "1, or 2–6 friends",
         "pace": "Challenge 30 min · friend games 1–5 min per problem or untimed",
@@ -2739,11 +2760,12 @@
           "Count how many rectangles have numbers adding up exactly to the target.",
           "Solo, see how many you solve in 30 minutes; with friends, whoever buzzes first answers within 10 seconds."
         ],
-        "origin": "Based on Nemo Count from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically.",
+        "origin": "Based on Count the Rectangles from Netflix's The Devil's Plan: Dead Again (season 3); boards are generated at random and every answer and solution is computed automatically.",
         "series": "The Devil's Plan 3 · Count the Rectangles"
       },
       "blackWhite": {
         "tagline": "Tiles 0–8, but only their colour shows. Read your rival's numbers and take rounds with the bigger tile.",
+        "answer": "Black & White is a two-player bluffing game from the death matches of The Genius season 2. Both players hold tiles numbered 0 to 8; even tiles are black and odd tiles are white. Each round your rival sees only the colour you played, and the higher number takes the point. After nine rounds the most points wins, in about 3 to 5 minutes. This unofficial fan-made version is free in your browser with no sign-up, against the AI or a friend.",
         "hook": "Only the colour shows. <b>Read your rival's number</b> and play bigger.",
         "players": "2 players (AI or friend)",
         "pace": "3–5 minutes a game · friend turns 15–60 s",
@@ -2777,6 +2799,7 @@
       },
       "piggyBank": {
         "tagline": "Remember the black and white coins in each piggy bank, answer right, and doubt wrong answers to score.",
+        "answer": "Piggy Bank is a four-player memory game from the day-3 prison match of The Devil's Plan 3. You drop black and white coins into piggy banks and pass them round; whoever receives one must say how many coins of one colour it holds, and others can doubt the answer. The first player to 5 points ends the game, usually in 5 to 10 minutes. This unofficial fan-made version is free in your browser with no sign-up, against three AI players.",
         "hook": "<b>Remember the coins</b> you saw, answer right and doubt the wrong answers.",
         "players": "4 players (you + 3 AI)",
         "pace": "5–10 minutes · put 30s · answer 20s · doubt 10s",
@@ -2794,6 +2817,7 @@
       },
       "hexagon": {
         "tagline": "Memorize 19 numbers, then name the lines of three that add up to the target by their letters.",
+        "answer": "Hexagon is a memory and mental-maths game from the final of The Devil's Plan season 1. You see 19 numbered tiles for 30 seconds, then they flip to letters. Name three tiles in a straight line whose hidden numbers add up to the target: a right answer scores +1, a wrong one −1. A game is ten rounds or a 10-minute challenge. This unofficial fan-made version is free in your browser with no sign-up, alone or with 2 to 4 friends.",
         "hook": "Memorize 19 numbers and name <b>the lines of three that hit the target</b>.",
         "players": "1 player or 2–4 friends",
         "pace": "1–2 min per round · 10 rounds or a 10-min challenge",
@@ -2811,6 +2835,7 @@
       },
       "masyu": {
         "tagline": "Draw one loop through the cell centers that passes every stone. Go straight through white and turn next to it; turn on black and go two cells each way. Two rules, endless thinking. Claim new maps, steal others' and race friends.",
+        "answer": "Masyu is a loop puzzle with two kinds of pearl. Draw one closed loop through the cell centres that passes every pearl: on a black pearl it turns and then runs straight for a cell both ways, and through a white pearl it goes straight and turns right before or after. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, one answer each, about 3 to 20 minutes. Practice needs no sign-up.",
         "hook": "Straight through white, turn on black: <b>one loop through every stone</b>.",
         "lede": "The pearl loop puzzle from Nikoli. Free, no sign-up: 6×6 to 10×10 boards with one answer each.",
         "players": "1 player or 2–4 friends",
@@ -2861,6 +2886,7 @@
       },
       "binairo": {
         "tagline": "Fill the board with black and white stones: never three of a colour in a row, every line half and half. Read the = and × hints and settle one cell at a time. 1–3 minutes a board. Claim new maps, steal others' and race friends.",
+        "answer": "Binairo, also called Takuzu or the binary puzzle, is a two-colour logic puzzle. Fill the grid with black and white stones so that no three of the same colour stand in a row and every line has as many black as white. Some boards also carry = (same) and × (different) hints between cells. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, about 1 to 3 minutes. Practice needs no sign-up.",
         "hook": "Never three in a row, and every line <b>half black, half white</b>.",
         "lede": "Also called Takuzu or the binary puzzle. Free, no sign-up: 6×6 to 10×10 boards, no guessing.",
         "players": "1 player or 2–4 friends",
@@ -2878,6 +2904,7 @@
       },
       "hexslither": {
         "tagline": "Draw along the sides of the hexagons to make one loop that never branches. A number counts how many of its cell's six sides the loop uses. Tap a side or drag from dot to dot to draw, and mark ✕. 3–12 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "answer": "Hexagonal Slitherlink is slitherlink on a honeycomb. You draw along the sides of the hexagons to make one closed loop, and each number tells you how many of its cell's six sides the loop uses. Here it is free in your browser: three board sizes, one answer each, about 3 to 12 minutes. Practice needs no sign-up.",
         "hook": "Draw along the hexagon sides, as many as each number says, into <b>one unbroken loop</b>.",
         "lede": "Slitherlink on a honeycomb. Free, no sign-up: three board sizes, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
@@ -2895,6 +2922,7 @@
       },
       "kenken": {
         "tagline": "Put 1 to N once in every row and column, and make each cage's target (+ − × ÷) in its corner. Tap a cell, enter a number, keep candidates as notes. 2–10 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "answer": "KenKen, also called Calcudoku or Mathdoku, is an arithmetic puzzle in the sudoku family. Every row and column holds each number once, and the numbers in each outlined cage must make its target with +, −, × or ÷. Here it is free in your browser: 4×4, 5×5 and 6×6 boards, one answer each, about 2 to 10 minutes. Practice needs no sign-up.",
         "hook": "1 to N in every line, and every cage <b>makes its sum</b>.",
         "lede": "Also called Calcudoku. Free, no sign-up: 4×4 to 6×6 boards with + − × ÷ cages, one answer each.",
         "players": "1 player or 2–4 friends",
@@ -2912,6 +2940,7 @@
       },
       "kakuro": {
         "tagline": "Fill the white cells with the digits 1 to 9 so that each run of cells across and each run down adds up to the number in the black cell before it. No digit may repeat within a run. Pencil marks and a sum-combination hint help you along; a board takes 3–15 minutes.",
+        "answer": "Kakuro, or cross sums, is a number puzzle laid out like a crossword. Fill the white cells with 1 to 9 so that each run adds up to the clue in front of it, with no digit repeated inside a run. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, one answer each, about 3 to 15 minutes, with a list of sum combinations to help. Practice needs no sign-up.",
         "hook": "Every run adds up to <b>its clue</b>, with no digit twice.",
         "players": "1 player",
         "pace": "3–15 min a board",
@@ -2926,6 +2955,7 @@
       },
       "lightup": {
         "tagline": "A logic puzzle where you place bulbs in white cells to light the whole board. A bulb shines along its row and column until a black cell stops it, and no two bulbs may shine on each other. A numbered black cell counts the bulbs next to it. 2–10 minutes a board, at three levels.",
+        "answer": "Light Up, also called Akari, is a logic puzzle about placing light bulbs. A bulb lights its row and column until a black cell stops it. Every white cell must be lit, no two bulbs may shine on each other, and a numbered black cell has exactly that many bulbs beside it. Here it is free in your browser: 7×7, 10×10 and 14×14 boards, one answer each, about 2 to 10 minutes. Practice needs no sign-up.",
         "hook": "Light every cell with bulbs, but <b>no bulb may shine on another</b>.",
         "players": "1 player",
         "pace": "2–10 min a board",
@@ -2942,6 +2972,7 @@
       },
       "hitori": {
         "tagline": "A board full of numbers: cover the repeats with stones so each row and column shows every number at most once. Stones never touch side by side, and the uncovered cells stay in one piece. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "answer": "Hitori is a number logic puzzle that starts with a full grid. You cover cells until no number appears twice in any row or column. Covered cells may not touch side by side, and the cells left open must stay connected. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, one answer each, about 2 to 8 minutes. Practice needs no sign-up.",
         "hook": "Cover the repeats so <b>every number shows once</b> per row and column.",
         "lede": "Free, no sign-up: 6×6 to 10×10 number grids, each with exactly one answer and no guessing.",
         "players": "1 player or 2–4 friends",
@@ -2959,6 +2990,7 @@
       },
       "nurikabe": {
         "tagline": "Every number is an island of that many cells; everything else is one connected sea, and no 2×2 block may be all sea. Tap to lay sea stones, dot the island cells. 2–8 minutes a board, with a challenge to claim and steal maps and races with friends.",
+        "answer": "Nurikabe is a logic puzzle about islands and the sea. Each number belongs to an island of exactly that many cells, and islands never touch side by side. Every other cell is sea, which must be one connected piece with no 2×2 block. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, one answer each, about 2 to 8 minutes. Practice needs no sign-up.",
         "hook": "Leave each number its island and paint the rest <b>one connected sea</b>.",
         "lede": "The island puzzle. Free, no sign-up: 6×6 to 10×10 boards, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
@@ -2976,6 +3008,7 @@
       },
       "starbattle": {
         "tagline": "Place stones on a board cut into coloured regions: exactly one per row, column and region, and no two touching. 1–5 minutes a board, one rule, and you'll want another. Claim new maps, steal others' and race friends.",
+        "answer": "Star Battle is a logic puzzle on a grid split into coloured regions; the one-star version is also known as Queens. Place one stone in every row, every column and every region, with no two stones touching, not even diagonally. Here it is free in your browser: 6×6, 8×8 and 10×10 boards, one answer each, about 1 to 5 minutes. Practice needs no sign-up.",
         "hook": "<b>Exactly one stone</b> in every row, column and region, and none touching.",
         "lede": "The queens-style puzzle. Free, no sign-up: 6×6 to 10×10 boards, each with exactly one answer.",
         "players": "1 player or 2–4 friends",
@@ -2993,6 +3026,7 @@
       },
       "nonogram": {
         "tagline": "Fill cells from the numbers beside each row and column to reveal a hidden picture, which lights up in our stone colours when done. Pure logic, no guessing, plus a challenge to claim and steal maps and races with friends.",
+        "answer": "A nonogram, also called Picross, Griddlers or Hanjie, is a picture logic puzzle. The numbers beside each row and column are the lengths of its runs of filled cells, in order, with at least one empty cell between runs. When every line matches, a picture appears. Here they are free in your browser: 5×5, 10×10 and 15×15 puzzles that never need a guess, about 2 to 20 minutes. Practice needs no sign-up.",
         "hook": "Fill cells by the row and column numbers to reveal <b>the hidden picture</b>.",
         "lede": "Also called Picross or Griddlers. Free, no sign-up: 5×5 to 15×15 pictures, solvable by logic alone.",
         "players": "1 player or 2–4 friends",
@@ -3011,6 +3045,7 @@
       },
       "slitherlink": {
         "tagline": "A logic puzzle: join the dots into one unbroken loop that runs along exactly as many sides as each number says.",
+        "answer": "Slitherlink is a logic puzzle played on a grid of dots. You join neighbouring dots into one closed loop that never branches or crosses, and each number tells you how many of its cell's four sides the loop uses. The puzzle is solved when every number is satisfied by a single loop. Here it is free in your browser: boards from 9×9 to 11×11 dots, one answer each, about 5 to 40 minutes. Practice needs no sign-up.",
         "hook": "Run a line round the numbers and close <b>one unbroken loop</b>.",
         "lede": "Free in your browser, no sign-up. Fresh 9×9 to 11×11 boards, each with exactly one answer.",
         "players": "1 player, or 2–4 friends",
@@ -3029,6 +3064,7 @@
       },
       "wallgo2": {
         "tagline": "The prison match from episode 10 of The Devil's Plan 3! Build walls with square and round pieces and claim the most ground.",
+        "answer": "Wall Go II (Wall Go 2) is a territory board game for 2 or 3 players on a 7×7 board, and the sequel to Wall Go. Square pieces move one or two squares straight, round pieces can turn a corner, and every move ends with a new wall. When the walls separate every player, the most squares wins. It was a prison match in The Devil's Plan 3. This unofficial fan-made version is free in your browser with no sign-up, against the AI or friends by link.",
         "hook": "Move your pieces and <b>build walls</b> to hold the most ground.",
         "players": "2–3 (3-player · 1:1)",
         "pace": "90 s per turn",
@@ -3042,7 +3078,7 @@
           "In round 1 only, each player may once break a wall on their path.",
           "When every piece is separated, the most tiles wins; ties go to the bigger single area."
         ],
-        "origin": "The follow-up to Wallgo: Wall Go II, the prison match in episode 10 of The Devil's Plan 3. Both round 1 (3 players) and round 2 (1:1) are here.",
+        "origin": "The follow-up to Wall Go: Wall Go II, the prison match in episode 10 of The Devil's Plan 3. Both round 1 (3 players) and round 2 (1:1) are here.",
         "series": "The Devil's Plan 3 · Day 4 prison match · Wall Go II"
       },
       "missingStudy": {
@@ -3211,6 +3247,9 @@
     },
     "listLink": "Pick from pictures and play",
     "keywords": [
+      "Devil's Plan games",
+      "Devil's Plan games online",
+      "Devil's Plan games list",
       "Devil's Plan game rules",
       "The Devil's Plan games explained",
       "The Genius game rules",
@@ -3831,8 +3870,8 @@
     "disclaimer": "Blind Gomoku is PUZZLTHINK's web version of a game format seen on TV and is not affiliated with any broadcaster or producer."
   },
   "LaserJanggi": {
-    "metaTitle": "Laser Janggi online — The Genius 2 death match vs AI or friends",
-    "metaDescription": "Play Laser Janggi from the death match in The Genius: Rule Breaker (season 2) free. Move and turn mirrors to hit the enemy king with your laser first. The broadcast setup, three AI levels and 1:1 friend games.",
+    "metaTitle": "Laser Janggi — The Genius 2 Laser Chess, Play Online Free",
+    "metaDescription": "Play Laser Janggi from The Genius season 2 free: move and turn mirrors to hit the enemy king with your laser first. Three AI levels, or a friend by link.",
     "title": "LASER JANGGI",
     "subtitle": "NEON BEAM TACTICS",
     "rules": "How to play",
@@ -4067,7 +4106,7 @@
   "NemoCount": {
     "metaTitle": "Count the Rectangles — Devil's Plan 3 Rules & Play Online",
     "metaDescription": "Play Count the Rectangles (Nemo Count) from The Devil's Plan 3 free: find every rectangle that adds up to the target. Endless boards, rankings, duels.",
-    "title": "Nemo Count",
+    "title": "Count the Rectangles",
     "subtitle": "COUNT THE SQUARES",
     "restart": "Restart",
     "mode_challenge": "30-min challenge",
@@ -4150,15 +4189,15 @@
     "makeDuel": "Make the challenge",
     "creating": "Making it…",
     "duelReady": "Your challenge is ready — send it 👇",
-    "shareDuelText": "Nemo Count challenge! {level}, {n} boards: I got {correct} in {time}. Can you beat it?",
+    "shareDuelText": "Count the Rectangles challenge! {level}, {n} boards: I got {correct} in {time}. Can you beat it?",
     "duelWin": "You beat {name}! 🎉",
     "duelLose": "So close! {name} wins this one",
     "duelPlace": "#{rank} of {total} challengers",
     "duelBoard": "Challenge board",
     "duelSaving": "Saving your run…",
-    "shareResultText": "#{rank} of {total} on {name}'s Nemo Count challenge — your turn!",
+    "shareResultText": "#{rank} of {total} on {name}'s Count the Rectangles challenge — your turn!",
     "duelRetry": "Try again",
-    "duelMetaTitle": "{name}'s Nemo Count challenge — {correct}/{n} in {time}. Can you beat it?",
+    "duelMetaTitle": "{name}'s Count the Rectangles challenge — {correct}/{n} in {time}. Can you beat it?",
     "duelMetaDesc": "{level}, {n} boards, the same for everyone. More right or faster wins! {total} players so far.",
     "duelNotFound": "Challenge not found",
     "duelLimited": "You have made a lot of challenges. Please try again in a little while.",
@@ -4167,17 +4206,17 @@
     "runDone": "FINISHED"
   },
   "NemoOnline": {
-    "metaTitle": "Nemo Count with friends",
-    "metaDescription": "A Nemo Count buzzer duel with 2–6 friends who join by link or 4-digit code.",
+    "metaTitle": "Count the Rectangles with friends",
+    "metaDescription": "A Count the Rectangles buzzer duel with 2–6 friends who join by link or 4-digit code.",
     "guest": "Guest",
     "me": "me",
     "emptySeat": "Empty seat",
-    "shareText": "Let's play a Nemo Count buzzer duel on PUZZLTHINK!",
+    "shareText": "Let's play a Count the Rectangles buzzer duel on PUZZLTHINK!",
     "unconfigured": "The realtime server isn't set up yet.",
     "connectionError": "Couldn't reach the realtime server. Please reload.",
     "roomNotFound": "Room not found. Check that the host is online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "back": "Back to Nemo Count",
+    "back": "Back to Count the Rectangles",
     "connecting": "Connecting to the room…",
     "lobbyTitle": "Waiting for friends (2–6)",
     "finished": "Final ranking",
@@ -4251,8 +4290,8 @@
   },
   "NemoCountGuide": {
     "eyebrow": "NEMO COUNT GUIDE",
-    "title": "Nemo Count — the Devil's Plan counting game, and how to count fast",
-    "intro": "Nemo Count is the counting game from Netflix's The Devil's Plan: Dead Again (season 3). On a board of cells, count how many rectangles have numbers adding up to the target. The rule is simple, but missing one or counting one twice is a wrong answer, so a systematic way of counting decides it. PUZZLTHINK generates boards at random and computes every answer and solution, so there is always a new board.",
+    "title": "Count the Rectangles — the Devil's Plan counting game, and how to count fast",
+    "intro": "Count the Rectangles is the counting game from Netflix's The Devil's Plan: Dead Again (season 3). On a board of cells, count how many rectangles have numbers adding up to the target. The rule is simple, but missing one or counting one twice is a wrong answer, so a systematic way of counting decides it. PUZZLTHINK generates boards at random and computes every answer and solution, so there is always a new board.",
     "rulesTitle": "Rules",
     "rules": [
       "The board is made of square cells; some carry numbers. Blank cells are 0.",
@@ -4318,8 +4357,8 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "Where can I play Nemo Count?",
-        "a": "On the PUZZLTHINK Nemo Count page, in any desktop or mobile browser, with no sign-up or install."
+        "q": "Where can I play Count the Rectangles?",
+        "a": "On the PUZZLTHINK Count the Rectangles page, in any desktop or mobile browser, with no sign-up or install."
       },
       {
         "q": "How many boards are there?",
@@ -4334,13 +4373,13 @@
         "a": "From 2 to 6. Create a room under Play with friends and send the link or 4-digit code."
       }
     ],
-    "disclaimer": "Nemo Count is PUZZLTHINK's web version of a game format seen on TV and is not affiliated with any broadcaster or producer."
+    "disclaimer": "Count the Rectangles is PUZZLTHINK's web version of a game format seen on TV and is not affiliated with any broadcaster or producer."
   },
   "BlackWhite": {
     "title": "Black & White",
     "subtitle": "BLACK & WHITE · 1:1",
-    "metaTitle": "Black & White — The Genius number-tile mind game online",
-    "metaDescription": "Play Black & White from The Genius online. Tiles 0–8, only black or white shows. Face a three-level AI or a friend 1:1, then turn every tile over to replay the mind game. Free, no install.",
+    "metaTitle": "Black & White — The Genius Rules & Play Online Free",
+    "metaDescription": "Play Black & White from The Genius free: tiles 0–8, and your rival sees only the colour. Nine rounds of bluffing vs the AI or a friend. No sign-up.",
     "keywords": [
       "Black and White game",
       "The Genius Black and White",
@@ -5318,8 +5357,8 @@
     "note": "Numbers follow the order in which signed-in players first won on Hard. Certificates show only the nickname. PUZZLTHINK is an unofficial fan site, not affiliated with any broadcaster or producer."
   },
   "Hexagon": {
-    "metaTitle": "Hexagon — The Devil's Plan final memory game online",
-    "metaDescription": "Play Hexagon from the final of The Devil's Plan season 1. Memorize 19 numbers in 30 seconds and find the lines of three that hit the target. Solo 10 rounds, a 10-minute challenge, 2–4 player buzzer rooms and the ten broadcast boards.",
+    "metaTitle": "Hexagon — The Devil's Plan 1 Final Rules & Play Online",
+    "metaDescription": "Play Hexagon from The Devil's Plan season 1 final free: memorise 19 numbers in 30 seconds, then name lines of three that hit the target. Solo or 2–4 friends.",
     "keywords": [
       "Hexagon game",
       "The Devil's Plan Hexagon",
@@ -5546,8 +5585,8 @@
     "disclaimer": "Hexagon is PUZZLTHINK's web version of a game shown on TV and is not affiliated with the broadcaster or producers."
   },
   "Gyulhap": {
-    "metaTitle": "Gyul! Hap! — 5/10-minute challenge and 2–4 friends",
-    "metaDescription": "Play Gyul! Hap! in 5/10-minute challenges, untimed practice, or a 2–4 player friend match.",
+    "metaTitle": "Gyul! Hap! — The Genius Pattern Game, Play Online Free",
+    "metaDescription": "Play Gyul! Hap! from The Genius free, no sign-up: find three cards that all match or all differ, like SET. 5 or 10-minute challenge, or 2–4 friends.",
     "keywords": [
       "Gyul Hap game",
       "The Genius games",
@@ -5769,8 +5808,8 @@
     "disclaimer": "An unofficial fan implementation inspired by a TV game; not affiliated with its broadcaster or producers."
   },
   "IndianPoker": {
-    "metaTitle": "Indian Poker — 1v1 mind game vs AI or friends",
-    "metaDescription": "Play The Genius-style Indian Poker with pot carryovers and the folded-10 penalty.",
+    "metaTitle": "Indian Poker Online — Play Free vs AI or a Friend",
+    "metaDescription": "Play Indian Poker free: you see your rival's card but never your own. The Genius rules, 20 chips each, and a 10-chip penalty for folding a 10. No sign-up.",
     "keywords": [
       "Indian Poker",
       "The Genius games",
@@ -6689,8 +6728,8 @@
   },
   "WallGo2Guide": {
     "eyebrow": "WALLGO II GUIDE",
-    "title": "Wallgo II — splitting the board with square and round pieces",
-    "intro": "Wallgo II is Wall Go II, the prison match in episode 10 of The Devil's Plan 3. As in Wallgo you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
+    "title": "Wall Go II — splitting the board with square and round pieces",
+    "intro": "Wall Go II (also written Wallgo 2) is the prison match in episode 10 of The Devil's Plan 3. As in Wall Go you move pieces and build walls to claim the largest territory, but there are now two kinds of piece and no staying put, so every move counts. Play 3-player or 1:1 vs AI, invite friends with a link or 4-digit code, or open a public room, and replay the game afterwards.",
     "rulesTitle": "Rules",
     "rules": [
       "Build walls on a 7×7 board to make your territory the largest.",
@@ -6707,7 +6746,7 @@
     "special": [
       {
         "title": "No staying put",
-        "body": "Unlike Wallgo, you must move. A piece with nowhere to go cannot be picked, and if neither of your pieces can move, your turn is skipped."
+        "body": "Unlike Wall Go, you must move. A piece with nowhere to go cannot be picked, and if neither of your pieces can move, your turn is skipped."
       },
       {
         "title": "Round pieces cannot go 2 straight",
@@ -6749,7 +6788,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "How is it different from Wallgo?",
+        "q": "How is it different from Wall Go?",
         "a": "There are square and round pieces that move differently, no staying put, the wall break works on the path, and ties are settled by the largest area."
       },
       {
@@ -6768,8 +6807,8 @@
     "disclaimer": "PUZZLTHINK is an unofficial fan project, not affiliated with Netflix or The Devil's Plan. Screens and AI are our own, built from the game's rules."
   },
   "Morris": {
-    "metaTitle": "Nine Men's Morris — play The Devil's Plan final board game free",
-    "metaDescription": "Play Nine Men's Morris from The Devil's Plan season 1 final in your browser. Form mills to take pieces — 1:1 vs AI or a friend, best of three. Free, no sign-up.",
+    "metaTitle": "Nine Men's Morris Online — Play Free vs AI or a Friend",
+    "metaDescription": "Play Nine Men's Morris free in your browser, no sign-up: form mills to take pieces, best of three. The classic board game from The Devil's Plan season 1 final.",
     "keywords": [
       "Nine Men's Morris",
       "Nine Mens Morris online",
@@ -7983,8 +8022,8 @@
     "disclaimer": "Flip Omok is an original game with rules made by PUZZLTHINK."
   },
   "Monorail": {
-    "metaTitle": "Monorail online — AI, friend rooms and open 1v1",
-    "metaDescription": "Play the Monorail tile strategy game free: sixteen double-sided rails, exact Impossible checks, Medium and Hard AI, friend rooms and open 1v1 matches.",
+    "metaTitle": "Monorail — The Genius Tile Game, Play Online Free",
+    "metaDescription": "Play Monorail from The Genius 2 free: lay one to three rails a turn and be the one to close the loop between the stations. vs AI, friends or open matches.",
     "keywords": [
       "Monorail board game",
       "Venice Connection online",
@@ -9234,8 +9273,8 @@
     "soundOff": "Sound off"
   },
   "LightUpGuide": {
-    "metaTitle": "Light Up (Akari) Online Free — Bulb Logic Puzzle | Easy, Normal, Hard",
-    "metaDescription": "Place bulbs to light every white cell in Light Up (Akari). No bulb may shine on another, and a number counts the bulbs next to it. Random 7×7 · 10×10 · 14×14 boards with one answer, free and without sign-up.",
+    "metaTitle": "Light Up (Akari) – Play Free Online, Rules & Guide",
+    "metaDescription": "Play Light Up (Akari) free, no sign-up: place bulbs to light every cell, and never let two shine on each other. 7×7, 10×10 and 14×14, one answer each.",
     "keywords": [
       "Light Up",
       "Akari",
@@ -9857,8 +9896,8 @@
     }
   },
   "ColorLinkGuide": {
-    "metaTitle": "Color Link (Numberlink) — connect the colour pairs, free online",
-    "metaDescription": "Join each pair of same-coloured stones and fill the board, no crossings: a solo 1–3 minute Numberlink (Arukone) puzzle. Random boards with one answer, a map-stealing ranking and races with 2–4 friends. The Devil's Plan 3 final is Color Link Duel.",
+    "metaTitle": "Color Link (Numberlink) – Play Free Online, Rules & Guide",
+    "metaDescription": "Play Numberlink (Arukone) free, no sign-up: join each pair of colours and fill the whole board without crossing lines. Random boards, one answer each.",
     "keywords": [
       "Color Link",
       "Numberlink",
@@ -10003,8 +10042,8 @@
     }
   },
   "OneStrokeGuide": {
-    "metaTitle": "One Stroke Online Free — Visit Every Cell in Number Order | Map Ranking",
-    "metaDescription": "One line from 1 through the numbers in order, visiting every cell once. A 1–3 minute number path puzzle: random boards with one answer, claim and steal maps for the ranking, race 2–4 friends. Free.",
+    "metaTitle": "One Stroke – Number Path Puzzle, Play Free Online",
+    "metaDescription": "Draw one line from 1 through the numbers in order and visit every cell once. A 1–3 minute number path puzzle with one answer per board. Free, no sign-up.",
     "keywords": [
       "One Stroke",
       "number path puzzle",
@@ -10382,8 +10421,8 @@
     ]
   },
   "FourThree": {
-    "metaTitle": "4 Player 3 In a Row — The Devil's Plan prize match, free online",
-    "metaDescription": "Play the Devil's Plan season 1 prize match 4 Player 3 In a Row in your browser. Stack and move pieces on a 4×4 board to show three in a row from above. Team up with ally AIs against the Special Guest, or play with 2–3 friends online. Free.",
+    "metaTitle": "4 Player 3 In a Row — The Devil's Plan 1, Play Online Free",
+    "metaDescription": "Stack and move pieces on a 4×4 board to show three in a row from above. The Devil's Plan season 1 prize match, free, with ally AIs or 2–3 friends.",
     "keywords": [
       "4 player 3 in a row",
       "four player tic tac toe",
@@ -10618,8 +10657,8 @@
     "s4Desc": "Mark tiles you're sure of with ✓ (they lock) and doubtful ones with ●. A long press cycles ✓ → ● → none. Undo and Start over are there too."
   },
   "MagicSwapGuide": {
-    "metaTitle": "Magic Square Swap Online Free — Number Sum Puzzle | Map Ranking",
-    "metaDescription": "Swap tiles back so every row, column and diagonal of the magic square adds up again. Random 5×5, 6×6 and 7×7 boards, claim and steal maps for the ranking, race 2–6 friends. Free.",
+    "metaTitle": "Magic Square Puzzle Online – Magic Square Swap, Free",
+    "metaDescription": "A few tiles of a magic square have been swapped: put them back so every row, column and diagonal adds up. 5×5 to 7×7 boards, free, no sign-up.",
     "keywords": [
       "magic square",
       "magic square puzzle",
@@ -10797,8 +10836,8 @@
     "seeAll": "All",
     "rankingEmpty": "No scores yet. Finish one run and you're first!",
     "rankingNote": "Each player's best score counts. Sign in to be recorded.",
-    "metaTitle": "2048 — a calm merge puzzle with characters · play 2048 with friends",
-    "metaDescription": "Slide and merge matching numbers in 2048, redrawn with PUZZLTHINK characters: squares that grow into stones. Relaxed free play with undo, an challenge-run score ranking (play until no move is left), and 5 or 10-minute races with 2–4 friends. Free, no sign-up.",
+    "metaTitle": "2048 — Play Free Online, Alone or with Friends",
+    "metaDescription": "Play 2048 free, no sign-up: slide and merge matching numbers, with undo in free play, a score ranking and 5 or 10-minute races against 2–4 friends.",
     "keywords": [
       "2048",
       "2048 game",
@@ -10995,7 +11034,7 @@
     "ruleTitle": "Black piece race rules",
     "rule1": "1 win against the Very Hard AI = 1 black piece",
     "rule2": "No cap: they keep adding up",
-    "rule3": "Wallgo and Wallgo II count 1:1 games only",
+    "rule3": "Wall Go and Wall Go II count 1:1 games only",
     "rule4": "In the same game, a win counts only if it comes at least 1 minute after the previous one",
     "rule5": "Your first win in each game earns a numbered Very Hard certificate",
     "separate": "Black pieces are counted apart from the piece race and the Hard certificates. Only signed-in games are ranked.",
@@ -11169,7 +11208,7 @@
     "newGameConfirm": "End this game and start a new one?",
     "rules": "Rules",
     "rulesKicker": "HOW TO PLAY",
-    "rulesTitle": "Point Omok rules",
+    "rulesTitle": "Point Gomoku rules",
     "fullRules": [
       "1:1 on a 15×15 board. Every round is choose → bid → place.",
       "Within 90 seconds the chooser puts up three empty points in a row (across, down or diagonal). Round 1's chooser is random; then the players take turns.",
@@ -11252,8 +11291,8 @@
     "roundsPlayed": "{n} rounds"
   },
   "PointOmokOnline": {
-    "metaTitle": "Point Omok invite — play 1:1",
-    "metaDescription": "Open the link and play Point Omok 1:1: split your points in secret over three points, and the higher bid gets the stone. Free, no sign-up.",
+    "metaTitle": "Point Gomoku invite — play 1:1",
+    "metaDescription": "Open the link and play Point Gomoku 1:1: split your points in secret over three points, and the higher bid gets the stone. Free, no sign-up.",
     "guest": "Guest",
     "me": "me",
     "emptySeat": "Empty seat",
@@ -11265,13 +11304,13 @@
     "connectionError": "Could not reach the realtime server. Please reload.",
     "roomNotFound": "Room not found. Check that the host is still online.",
     "hostOffline": "The host lost connection. If they are not back shortly, someone else takes over as host.",
-    "back": "Back to Point Omok",
+    "back": "Back to Point Gomoku",
     "inviteTitle": "Invite link",
     "inviteDesc": "Send the link or tell your friend the 4-digit code. They take the other seat as soon as they join.",
     "copy": "Copy",
     "copied": "Copied",
     "share": "Share",
-    "shareText": "Let's play Point Omok on PUZZLTHINK!",
+    "shareText": "Let's play Point Gomoku on PUZZLTHINK!",
     "nickname": "Nickname",
     "rename": "Rename",
     "start": "Start",
@@ -11300,8 +11339,8 @@
   },
   "PointOmokGuide": {
     "eyebrow": "POINT OMOK · GUIDE",
-    "title": "Point Omok rules and strategy",
-    "intro": "Point Omok is an unofficial fan-made web version of the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of taking turns placing stones, each round three points are put up and both players bid for them in secret; the higher bid takes the point. It is gomoku plus bidding psychology and point management. Play it against the AI, or 1:1 with a friend by invite link, 4-digit code or open room.",
+    "title": "Point Gomoku rules and strategy",
+    "intro": "Point Gomoku is an unofficial fan-made web version of the final match of the exile in Netflix's The Devil's Plan: Dead Again (season 3). Instead of taking turns placing stones, each round three points are put up and both players bid for them in secret; the higher bid takes the point. It is gomoku plus bidding psychology and point management. Play it against the AI, or 1:1 with a friend by invite link, 4-digit code or open room.",
     "rulesTitle": "Basic rules",
     "rules": [
       "Two players on a 15×15 board repeat choose → bid → place every round.",
@@ -11332,7 +11371,7 @@
       }
     ],
     "strategyTitle": "Tips — save, read, pile on",
-    "strategyIntro": "In Point Omok, when to bid matters as much as where. Here are common ideas.",
+    "strategyIntro": "In Point Gomoku, when to bid matters as much as where. Here are common ideas.",
     "strategies": [
       {
         "tag": "Budget",
@@ -11358,7 +11397,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "What is Point Omok?",
+        "q": "What is Point Gomoku?",
         "a": "A gomoku variant from the final match of the exile in The Devil's Plan season 3. Players bid in secret for three points; the higher bid gets the stone, and a five wins."
       },
       {
@@ -11386,7 +11425,7 @@
         "a": "It is 1:1: against the AI, with a friend by link or 4-digit code, or with someone new in an open room."
       }
     ],
-    "disclaimer": "Point Omok is PUZZLTHINK's own web remake inspired by a game shown on TV; it is not affiliated with any broadcaster or producer."
+    "disclaimer": "Point Gomoku is PUZZLTHINK's own web remake inspired by a game shown on TV; it is not affiliated with any broadcaster or producer."
   },
   "CardJanggi": {
     "metaTitle": "Card Janggi — The Devil's Plan 3 Final Rules & Play Online",
@@ -11765,8 +11804,8 @@
     "disclaimer": "Hidden Word on PUZZLTHINK is an unofficial fan game inspired by a televised game and is not affiliated with the programme or its producers."
   },
   "TimeAuctionPage": {
-    "metaTitle": "Time Auction — The Devil's Plan 2 (Death Room) prison match, rules and free online play",
-    "metaDescription": "Play Time Auction from The Devil's Plan: Death Room (season 2) free: ten minutes of time, nineteen auctions won by holding a button longest, with the broadcast rules. Six players: five AI, friends or open rooms.",
+    "metaTitle": "Time Auction — The Devil's Plan 2 Rules & Play Online Free",
+    "metaDescription": "Play Time Auction from The Devil's Plan 2 free: ten minutes of time, nineteen auctions, and the longest press of the button wins each. AI, friends or open rooms.",
     "keywords": [
       "Time Auction",
       "Time Auction game",
@@ -11857,8 +11896,8 @@
   },
   "EquationSignalGuide": {
     "eyebrow": "EQUATION SIGNAL GUIDE",
-    "title": "Equation Signal online — the Devil's Plan 3 final game, rules and tips",
-    "intro": "Equation Signal is the third game of the final of Netflix's The Devil's Plan: Dead Again. A 9-cell equation is hidden, and the green, yellow and red signal on each cell of your guess narrows it down. It plays like Nerdle, the equation version of Wordle, with powers (^) added. On PUZZLTHINK you can practise alone, take the 10-minute challenge, race 2–4 friends in friend and open rooms, or write puzzles for each other in a 1:1 duel.",
+    "title": "Equation Traffic Light online — the Devil's Plan 3 final game, rules and tips",
+    "intro": "Equation Traffic Light is the third game of the final of Netflix's The Devil's Plan: Dead Again. A 9-cell equation is hidden, and the green, yellow and red signal on each cell of your guess narrows it down. It plays like Nerdle, the equation version of Wordle, with powers (^) added. On PUZZLTHINK you can practise alone, take the 10-minute challenge, race 2–4 friends in friend and open rooms, or write puzzles for each other in a 1:1 duel.",
     "rulesTitle": "Rules",
     "rules": [
       "The answer has 9 cells. It may use digits 0–9 and the signs +, −, ×, ÷, = and ^ (power), any of them more than once.",
@@ -11924,7 +11963,7 @@
     "faqTitle": "FAQ",
     "faq": [
       {
-        "q": "What is Equation Signal?",
+        "q": "What is Equation Traffic Light?",
         "a": "The third game of the final of Netflix's The Devil's Plan: Dead Again (The Devil's Plan 3). You find a hidden 9-cell equation; each cell of your guess lights up green, yellow or red to show how close it is."
       },
       {
@@ -11941,10 +11980,10 @@
       },
       {
         "q": "Is it free? Do I need an account?",
-        "a": "It is free and needs no account. Sign in to put your 10-minute challenge on the ranking; the #1 gets the Equation Signal icon."
+        "a": "It is free and needs no account. Sign in to put your 10-minute challenge on the ranking; the #1 gets the Equation Traffic Light icon."
       }
     ],
-    "disclaimer": "Equation Signal is an unofficial fan game based on the rules of a game from Netflix's The Devil's Plan: Dead Again, and is not affiliated with Netflix or the producers."
+    "disclaimer": "Equation Traffic Light is an unofficial fan game based on the rules of a game from Netflix's The Devil's Plan: Dead Again, and is not affiliated with Netflix or the producers."
   },
   "EquationTowerGuide": {
     "eyebrow": "TOWER OF EQUATIONS GUIDE",
@@ -12264,8 +12303,8 @@
     "leave": "Leave"
   },
   "BlockStackGuide": {
-    "metaTitle": "Block Stack free online — stack cubes to match five views | inspired by Brick Build",
-    "metaDescription": "A spatial logic puzzle: stack coloured block characters to match the top, front, back, left and right drawings. 5×5 boards with one answer, a 2-board base mode and a glass mode, map ranking and friend races, free. Inspired by Brick Build from The Bloody Game 3.",
+    "metaTitle": "Block Stack – 3D Cube Views Puzzle, Free Online",
+    "metaDescription": "Stack coloured cubes to match the top, front, back, left and right views. 5×5 boards, one answer each. Free, no sign-up. Inspired by The Bloody Game 3.",
     "keywords": [
       "Block Stack",
       "cube stacking puzzle",

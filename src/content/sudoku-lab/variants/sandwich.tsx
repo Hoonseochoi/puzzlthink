@@ -94,7 +94,7 @@ const sandwich: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Sandwich sudoku — rules, an example, and the sandwich-sum distribution over all 362,880 rows',
+      title: 'Sandwich Sudoku: Rules, Example & How the Sums Work',
       description: 'Sandwich sudoku gives the sum of the digits between 1 and 9 in each line. With an original example: reading special sums like 0, 35 and 2, and the exact sum distribution and gap lengths over all 362,880 arrangements of 1–9.',
       keywords: ['sandwich sudoku', 'sandwich sudoku rules', 'sandwich sums', 'how to solve sandwich sudoku', 'sudoku variants'],
     },

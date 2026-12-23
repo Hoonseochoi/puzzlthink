@@ -513,7 +513,7 @@ export const traceOfDice = uwGame({ season: S, slug: 'trace-of-dice', kind: 'sel
   ],
   similar: [
     { name: 'Rolling-die mazes', players: '1', alike: 'Roll a die across a grid and follow its faces.', differs: 'The goal is usually to arrive with a given face up.' },
-    { name: 'Nemo Count (PUZZLTHINK)', players: '1', alike: 'Analyse a figure in your head to give an exact number.', differs: 'Counts rectangles in a still figure, with no movement.' },
+    { name: 'Count the Rectangles (PUZZLTHINK)', players: '1', alike: 'Analyse a figure in your head to give an exact number.', differs: 'Counts rectangles in a still figure, with no movement.' },
   ],
   note: 'The board shape and path lengths could not be confirmed.',
 });
@@ -615,7 +615,7 @@ export const relayMatch1 = uwGame({ season: S, slug: 'relay-match', kind: 'ace',
   ],
   similar: [
     { name: 'King-of-the-hill formats', players: 'Many', alike: 'The winner stays on to face the next challenger.', differs: 'Challengers usually come in order rather than being picked.' },
-    { name: 'Nemo Count (PUZZLTHINK)', players: '1', alike: 'Count shapes in a figure exactly.', differs: 'Rectangles on a plane, not stacked blocks.' },
+    { name: 'Count the Rectangles (PUZZLTHINK)', players: '1', alike: 'Count shapes in a figure exactly.', differs: 'Rectangles on a plane, not stacked blocks.' },
   ],
   note: 'How a single duel was decided (first correct answer or otherwise) and how wins were scored could not be confirmed.',
 });

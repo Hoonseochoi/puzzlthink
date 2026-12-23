@@ -90,15 +90,16 @@ const article: WikiArticle = {
   },
   en: {
     meta: {
-      title: 'Solved games — tic-tac-toe, Connect Four, checkers, Othello and more',
-      description: 'What does “solved” mean? Ultra-weak, weak and strong solutions; the results for tic-tac-toe, Connect Four, nine men’s morris, gomoku, checkers, Othello and Dobutsu shogi; why chess and go are unsolved; and why solved games are still fun.',
+      title: 'What Is a Solved Game? List of Solved Board Games',
+      description: 'A solved game is one whose result with perfect play is known. The list: tic-tac-toe, Connect Four, checkers, Othello, gomoku and more, and why chess is not.',
       keywords: ['solved games', 'solved game list', 'winning strategy proof', 'checkers solved', 'Othello solved', 'tic-tac-toe perfect play', 'Connect Four solved'],
     },
-    title: 'Solved games',
+    updated: '2026-12-24',
+    title: 'What is a solved game? A list of solved board games',
     lead: 'Games where we already know who wins with perfect play. So why do we still play them?',
     intro: [
-      'As computers advanced, some games had their “answer” found: if neither side ever makes a mistake, whether the result is a first-player win, a second-player win or a draw has been settled by calculation. These are called **solved games**.',
-      'This article covers what “solved” means and its levels, the best-known solved games, the ones still unsolved and why, and why solved games stay fun for people.',
+      'A **solved game** is a game whose result is known when both sides play perfectly: a win for the first player, a win for the second player, or a draw. Tic-tac-toe, checkers, nine men’s morris and Othello are draws. Connect Four and free-style gomoku are wins for the first player. Chess and go are not solved.',
+      'This article explains the three levels of “solved”, lists the best-known solved games with who solved them and when, shows what is still open and why, and ends with why solved games stay fun for people.',
     ],
     summary: 'Games whose perfect play is known: the three levels of solution, results from tic-tac-toe to checkers and Othello, and why chess and go remain open.',
     sections: [
@@ -138,6 +139,15 @@ const article: WikiArticle = {
       ]),
       sec('unsolved', 'Still unsolved', [
         p('Chess and go are unsolved, for a simple reason: **there are far too many positions**. Even now that computers play far better than people, nobody knows the result of perfect play from the start.'),
+        table(
+          ['Game', 'Status', 'What is known'],
+          [
+            ['Chess', 'Not solved', 'Every position with seven pieces or fewer is solved in endgame databases; the starting position is not.'],
+            ['Go (19×19)', 'Not solved', 'Only much smaller boards have been worked out.'],
+            ['Renju with opening rules', 'Not solved', 'Free-style gomoku, without those rules, is a first-player win.'],
+            ['Hex', 'Partly', 'The first player is proven to have a win, but the winning moves on a full-size board are not known.'],
+          ],
+        ),
         p('An important distinction: **playing better than humans** and **solving the game** are entirely different. AlphaGo beat humans at go, but it did not solve go. It found very strong moves, with no proof that they are perfect.'),
         note('Renju is still open', 'Free-style gomoku is solved, but renju with forbidden moves and tournament opening rules is not. A few lines of rules turned a solved game back into an open one.'),
       ]),

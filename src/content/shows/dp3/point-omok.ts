@@ -8,7 +8,7 @@ const game: ShowGame = {
   site: 'pointOmok',
   related: ['pointOmok', 'blackWhite2', 'blindGomoku'],
   updated: '2026-11-26',
-  sources: [namuExile, siteEngine({ ko: '포인트 오목', en: 'Point Omok' }, 'src/lib/pointOmok.ts'), broadcast],
+  sources: [namuExile, siteEngine({ ko: '포인트 오목', en: 'Point Gomoku' }, 'src/lib/pointOmok.ts'), broadcast],
   ko: {
     meta: {
       title: '포인트 오목 규칙 — 데블스플랜3 유배지 최종전, 포인트를 걸어 두는 오목',
@@ -122,7 +122,7 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'On the show it appeared briefly as the exile zone’s last duel, and the full rules could not be confirmed from the screen. **The details of PUZZLTHINK’s Point Omok, its version of Point Gomoku (15×15 board, 10 points a round, half of the rest carried over, ties to the non-chooser, no overlines, the draw conditions) were set by the site with its operator.**',
+        'On the show it appeared briefly as the exile zone’s last duel, and the full rules could not be confirmed from the screen. **The details of PUZZLTHINK’s Point Gomoku (15×15 board, 10 points a round, half of the rest carried over, ties to the non-chooser, no overlines, the draw conditions) were set by the site with its operator.**',
         'Play the AI (normal or hard) or a 1:1 with friends or in an open room.',
       ] },
     ],

@@ -28,7 +28,7 @@ const COPY = {
   },
   en: {
     metaTitle: 'Dev blog — how the PUZZLTHINK games and their AIs were built',
-    metaDescription: "Developer notes from building PUZZLTHINK: how the Wallgo, 12 Janggi and Blind Gomoku AIs choose a move, how the Very Hard (hell mode) AIs search, and how icons, the Hall of Fame and open matches came to be — told from the code and the commit history.",
+    metaDescription: "Developer notes from building PUZZLTHINK: how the Wall Go, 12 Janggi and Blind Gomoku AIs choose a move, how the Very Hard (hell mode) AIs search, and how icons, the Hall of Fame and open matches came to be — told from the code and the commit history.",
     keywords: ['dev notes', 'game AI', 'board game AI', 'Wallgo AI', 'alpha-beta search', 'hell mode AI', 'web game development', 'PUZZLTHINK'],
     title: 'Dev blog',
     lead: 'What happened while building the games, their AIs and the site.',

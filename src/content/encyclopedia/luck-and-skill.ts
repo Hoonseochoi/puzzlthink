@@ -98,7 +98,7 @@ const article: WikiArticle = {
             ['100% luck', 'Choices do not affect the result.', 'Roll-and-move race games'],
             ['Big luck, some choice', 'Luck swings hard, but choices shift the average.', 'Blackjack-style games, light party games'],
             ['Big skill, some luck', 'You can lose one game to luck, but over many, skill wins.', 'Poker, backgammon, 2048'],
-            ['0% luck', 'The result comes entirely from the players’ choices.', 'Go, chess, Wallgo'],
+            ['0% luck', 'The result comes entirely from the players’ choices.', 'Go, chess, Wall Go'],
           ],
         ),
         p('Even without luck, skill does not fully decide results — the same person makes mistakes on an off day. But those mistakes are still their own, which is different from luck.'),
@@ -126,7 +126,7 @@ const article: WikiArticle = {
         p('Too much luck makes choices meaningless; none at all makes it hard for players of very different strength to enjoy a game together. Good games set the balance to fit their purpose.'),
       ]),
       sec('puzzlthink', 'The spectrum on PUZZLTHINK', [
-        p('**Wallgo**, **12 Janggi** and the logic puzzles sit at the no-luck end. **2048** has input randomness in where new tiles appear, but skill — like the corner strategy — makes a big difference in absorbing it. **Hit,Stay** and **Indian Poker** put betting judgement on top of the luck of the next card, and **Russian Roulette** lets you shrink luck directly by checking and tampering.'),
+        p('**Wall Go**, **12 Janggi** and the logic puzzles sit at the no-luck end. **2048** has input randomness in where new tiles appear, but skill — like the corner strategy — makes a big difference in absorbing it. **Hit,Stay** and **Indian Poker** put betting judgement on top of the luck of the next card, and **Russian Roulette** lets you shrink luck directly by checking and tampering.'),
         tip('To improve at games with luck', 'Do not ride the highs and lows of single games; look at results ten games at a time. Whether the judgements you changed raised the average is the real report card.'),
       ]),
     ],

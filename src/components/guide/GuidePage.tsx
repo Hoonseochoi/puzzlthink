@@ -41,7 +41,7 @@ export default async function GuidePage({ guide, locale, column, more, playHref 
 }) {
   const loc = guideLocale(locale);
   const c = (column ?? guide)[loc];
-  const updated = column?.updated ?? guide.updated, ads = showsAds(guide.game);
+  const updated = c.updated ?? column?.updated ?? guide.updated, ads = showsAds(guide.game);
   const ui = UI[loc];
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const catalog = GAMES.find((g) => g.id === guide.game)!;

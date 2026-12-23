@@ -398,7 +398,7 @@ export const equationArchery = uwGame({ season: S, slug: 'equation-archery', kin
   ],
   similar: [
     { name: '24 Game', players: '1+', alike: 'Make a target from four numbers and arithmetic, faster than others.', differs: 'The target is always 24 and each number is used once.' },
-    { name: 'Equation Signal (PUZZLTHINK)', players: '2', alike: 'An arithmetic duel of building equations from numbers and symbols.', differs: 'No target board: you compete over whether an equation meets a signal condition.' },
+    { name: 'Equation Traffic Light (PUZZLTHINK)', players: '2', alike: 'An arithmetic duel of building equations from numbers and symbols.', differs: 'No target board: you compete over whether an equation meets a signal condition.' },
   ],
   note: 'How often numbers are re-chosen in a game, and any penalty for a wrong call, could not be confirmed.',
 });

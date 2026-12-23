@@ -8,7 +8,7 @@ const game: ShowGame = {
   site: 'equationSignal',
   related: ['equationSignal', 'equationTower', 'hiddenWord'],
   updated: '2026-11-26',
-  sources: [namuDay(7), siteEngine({ ko: '수식 신호등', en: 'Equation Signal' }, 'src/lib/equationSignal.ts'), broadcast],
+  sources: [namuDay(7), siteEngine({ ko: '수식 신호등', en: 'Equation Traffic Light' }, 'src/lib/equationSignal.ts'), broadcast],
   ko: {
     meta: {
       title: '수식 신호등 규칙 — 데블스플랜3 결승 3회전, 9칸 수식 맞히기',
@@ -121,7 +121,7 @@ const game: ShowGame = {
     ],
     siteDiff: [
       { type: 'list', items: [
-        'PUZZLTHINK’s Equation Signal keeps the nine cells, the symbol set, and the red/yellow/green feedback with its duplicate rule. ^ is evaluated first (right to left), then × ÷, then + −.',
+        'PUZZLTHINK’s Equation Traffic Light keeps the nine cells, the symbol set, and the red/yellow/green feedback with its duplicate rule. ^ is evaluated first (right to left), then × ÷, then + −.',
         'On the show each finalist wrote the other’s equation; **on the site the board writes it**, so you can play alone or with 2–4 friends solving the same equation at once.',
         'With friends, everyone sees the colours of every guess but only their own symbols, and points go by finishing order.',
       ] },

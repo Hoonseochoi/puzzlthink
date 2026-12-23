@@ -88,7 +88,7 @@ const show: Show = {
     intro: [
       'University War 2 (대학전쟁2) is the second season of Coupang Play’s brain-survival show. Episodes 1 and 2 came out together on 15 November 2024, then one each Friday until episode 8 on 27 December. Alongside five Korean universities, two overseas university teams appear in the first round, making seven.',
       'Compared with season 1, **each game weighs more**. Instead of quick mental arithmetic, many games make **gathering and interpreting information the game itself**: Blank Exam deduces an answer key from ten mock-exam totals, Signal Investigation 2 decodes an unknown language, and Code Breaking fires signals into a black box. Memory games shift from rote learning to finding rules that shrink the load (Rainbow Sequence, Blind Sudoku).',
-      'This page lists the season’s thirteen games **in broadcast order**. Each game page gives the rules, the flow, the win condition and PUZZLTHINK’s analysis in terms of counting and information. Blind Sudoku is easiest to compare with the site’s **Sudoku**, and Sum-Difference Omok with **Point Omok**.',
+      'This page lists the season’s thirteen games **in broadcast order**. Each game page gives the rules, the flow, the win condition and PUZZLTHINK’s analysis in terms of counting and information. Blind Sudoku is easiest to compare with the site’s **Sudoku**, and Sum-Difference Omok with **Point Gomoku**.',
     ],
     summary: 'Season 2, released November–December 2024: five Korean universities plus two overseas teams, three rounds, a semifinal and a final, thirteen games with more deduction.',
     format: [

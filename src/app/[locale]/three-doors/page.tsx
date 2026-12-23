@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const korean = locale !== 'en';
   return pageMetadata({
     locale, path: '/three-doors',
-    title: korean ? '3개의 문 — 몇 번째 방까지 갈 수 있을까? 운 테스트 게임 (확률·랭킹) 무료' : 'Three Doors — how many rooms can you get through? A free luck test with odds and rankings',
+    title: korean ? '3개의 문 — 몇 번째 방까지 갈 수 있을까? 운 테스트 게임 (확률·랭킹) 무료' : 'Three Doors — A Free Luck Test: How Many Rooms Can You Pass?',
     description: korean
       ? '문 3개 중 2개는 퍼띵 바둑알, 1개는 헬 바둑알. 문을 열고 들어가면 또 문 3개. 헬 바둑알을 만날 때까지 몇 번째 방까지 가는지 겨루는 초간단 운 테스트예요. 끝나면 로또·동전·주사위로 본 내 확률, 친구에게 자랑하기, 오늘·전체 랭킹. PUZZLTHINK 오리지널.'
       : 'Two of three doors hide a lucky stone, one hides the hell stone. Walk through and three more doors wait. A pure luck test: see your odds compared with lotteries, coins and dice, brag to friends, and climb the daily and all-time rankings. A PUZZLTHINK original.',

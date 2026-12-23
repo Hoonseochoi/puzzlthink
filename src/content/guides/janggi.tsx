@@ -258,7 +258,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: '12 Janggi strategy guide — the opening trade, drops and king entry | PUZZLTHINK',
+      title: '12 Janggi Rules & Strategy: Opening, Drops and King Entry',
       description: 'Know the rules of 12 Janggi from The Genius but keep losing? How every piece moves, the tricky rules, the opening pawn trade move by move, guarded pieces and the king, using captured pieces, reading king entries and what each AI level does.',
       keywords: ['12 Janggi strategy', '12 Janggi guide', 'Sibi Janggi', '12 Janggi rules', 'how to win 12 Janggi', 'The Genius 12 Janggi', 'mini janggi drops'],
     },

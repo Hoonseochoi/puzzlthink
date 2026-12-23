@@ -81,7 +81,7 @@ const consecutive: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Consecutive sudoku — rules, an example, the "no bar" clue and why one digit is always needed',
+      title: 'Consecutive Sudoku: Rules, Example & the “No Bar” Clue',
       description: 'In consecutive sudoku a bar marks every pair of neighbours that differ by 1. With an original example: cells with two bars, eliminating from cells with no bar, and a symmetry proof (with data) that even with every bar drawn at least one digit must be given.',
       keywords: ['consecutive sudoku', 'consecutive sudoku rules', 'sudoku variants'],
     },

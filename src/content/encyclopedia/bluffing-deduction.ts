@@ -149,7 +149,7 @@ const article: WikiArticle = {
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
         p('PUZZLTHINK has many games in this genre. In **Indian Poker** the one card you cannot see is your own, so your opponent’s betting is your one clue about it. In **Black & White** only a tile’s colour is revealed (even numbers black, odd white), so you need both deduction — counting which colours are gone — and bluffing — hiding the order of your tiles.'),
-        p('**Hidden Word** and **Equation Signal** lean toward deduction: similarity scores in one, per-cell signals in the other, narrow down the answer. **Gradation** and **Black & White II** are bluffing games where how you place or spend your hidden numbers is itself the deception.'),
+        p('**Hidden Word** and **Equation Traffic Light** lean toward deduction: similarity scores in one, per-cell signals in the other, narrow down the answer. **Gradation** and **Black & White II** are bluffing games where how you place or spend your hidden numbers is itself the deception.'),
         tip('In practice', 'After each hand of a bluffing game, ask “what did my opponent just learn about me?”. In a deduction game, ask “what will this guess rule out?” before you submit it. Both habits pay off quickly.'),
         note('Games from TV', 'Many games in this genre first became known through Korean brain-survival shows. The shows and their games are covered in a separate PUZZLTHINK section.'),
       ]),

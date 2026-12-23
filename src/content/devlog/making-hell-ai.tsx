@@ -17,8 +17,8 @@ const EXPECTI_EN = <>V(chance) = Σ<sub>i</sub> p<sub>i</sub> · V(outcome<sub>i
 // People's win rate against each 매우 어려움 AI (game_results, mode ai, level hell; 1:1 for 벽바둑), 11/24–12/02.
 const HELL_HUMAN: [string, string, number][] = [
   ['십이장기', '12 Janggi', 1.0],
-  ['벽바둑 II', 'Wallgo II', 7.4],
-  ['벽바둑', 'Wallgo', 9.9],
+  ['벽바둑 II', 'Wall Go II', 7.4],
+  ['벽바둑', 'Wall Go', 9.9],
   ['컬러 링크', 'Color Link', 10.7],
   ['러시아장기 (지금은 헬모드에서 빠짐)', 'Russian Janggi (since retired)', 17.4],
   ['블라인드 오목', 'Blind Gomoku', 24.4],
@@ -176,7 +176,7 @@ const article: DevlogArticle = {
   en: {
     meta: {
       title: 'How to build a strong AI opponent — search, win rates and Elo behind the Very Hard AIs | Making of',
-      description: 'How were the Very Hard (hell mode) AIs of 12 Janggi, Wallgo and Color Link built, and how do we know how strong they are? Alpha-beta search and branching factors, time limits, evaluation functions, AI-vs-AI arenas with confidence intervals, turning win rates into Elo, and why AIs are still weak at bluffing and hidden-information games — with real numbers.',
+      description: 'How were the Very Hard (hell mode) AIs of 12 Janggi, Wall Go and Color Link built, and how do we know how strong they are? Alpha-beta search and branching factors, time limits, evaluation functions, AI-vs-AI arenas with confidence intervals, turning win rates into Elo, and why AIs are still weak at bluffing and hidden-information games — with real numbers.',
       keywords: ['game AI', 'hell mode', 'alpha-beta search', 'minimax', 'Monte Carlo', 'Elo rating', 'win rate confidence interval', 'board game AI', 'making of'],
     },
     title: 'How to build a strong AI opponent',
@@ -191,14 +191,14 @@ const article: DevlogArticle = {
         id: 'search',
         title: 'Reading ahead: branching and depth',
         blocks: [
-          { type: 'p', text: 'In games where **everything is visible and nothing is luck**, such as Janggi or Wallgo, the AI does one thing: try every move, assume the reply that hurts most, then its own best answer, and so on down a tree (minimax). The trouble is the size of the tree. With b choices per move, reading d moves ahead means b^d positions.' },
+          { type: 'p', text: 'In games where **everything is visible and nothing is luck**, such as Janggi or Wall Go, the AI does one thing: try every move, assume the reply that hurts most, then its own best answer, and so on down a tree (minimax). The trouble is the size of the tree. With b choices per move, reading d moves ahead means b^d positions.' },
           { type: 'figure', wide: true, node: <Formula note="Alpha-beta pruning skips branches already known to be worse. The better the move ordering, the bigger the saving; at best it reads nearly twice as deep in the same time.">{AB}</Formula> },
           { type: 'p', text: 'Measured on our games: in randomly played games a position has **7.8 legal moves on average in 12 Janggi** and **25.2 in Russian Janggi**. The 12 Janggi hell engine looks at about 2.5 million positions a second and spends 1.5 s a move, about 3.75 million positions. Looking at everything, 8^7 ≈ 2.1 million caps it at 7 plies; alpha-beta at its best costs about 8^(d/2), which reaches around 14. The depth the engine actually logged was **13–19 plies** — just what the maths predicts (the rest comes from a table of positions already seen and good move ordering).' },
           { type: 'figure', wide: true, node: <TreeCalculator locale="en" /> },
           { type: 'p', text: 'So the same “Very Hard” means different things in different games.' },
           { type: 'list', items: [
             '**12 Janggi and Russian Janggi**: few branches, so a textbook engine works: iterative-deepening PVS (a form of alpha-beta), a table of seen positions (Zobrist hashing), good moves first, and a quiescence search that reads captures a little further.',
-            '**Wallgo**: one turn is “move a piece + build a wall”, so it branches far more. It keeps only the best few candidates by evaluation at each depth, then switches pruning off and reads to the end once only a few squares are contested.',
+            '**Wall Go**: one turn is “move a piece + build a wall”, so it branches far more. It keeps only the best few candidates by evaluation at each depth, then switches pruning off and reads to the end once only a few squares are contested.',
             '**Blind Gomoku**: every empty point of a 15×15 board is a candidate, close to 200 branches. Instead of reading everything it first follows only “answer this or lose” moves (threat-space search, VCF and VCT), then runs alpha-beta.',
             '**Color Link**: one move places several stones, and after each the board must still be solvable, checked by a puzzle solver. So the AI became a mix of solver and search.',
           ] },
@@ -217,7 +217,7 @@ const article: DevlogArticle = {
         id: 'evaluation',
         title: 'When you can’t read to the end: evaluation',
         blocks: [
-          { type: 'p', text: 'Most positions cannot be read to the end of the game, so where reading stops the AI scores how good the position is and for whom: the evaluation function. Wallgo estimates each side’s territory; Russian Janggi adds up weighted features such as two-in-a-row threats, the centre and big pieces still in hand.' },
+          { type: 'p', text: 'Most positions cannot be read to the end of the game, so where reading stops the AI scores how good the position is and for whom: the evaluation function. Wall Go estimates each side’s territory; Russian Janggi adds up weighted features such as two-in-a-row threats, the centre and big pieces still in hand.' },
           { type: 'p', text: 'The evaluation is the AI’s “feel”. With deep search a slightly wrong feel matters little; with shallow search the feel *is* the strength. And if the feel has a hole, people find it — more on that shortly.' },
         ],
       },
@@ -235,7 +235,7 @@ const article: DevlogArticle = {
             ['12 Janggi (1.5 s)', '400', '100%', '99.0–100%'],
             ['Blind Gomoku (1.5 s)', '240', '98.8%', '96.4–99.6%'],
             ['Russian Janggi (1.5 s)', '400', '98.3%', '—'],
-            ['Wallgo (1.5 s)', '208', '95.7%', '92.0–97.7%'],
+            ['Wall Go (1.5 s)', '208', '95.7%', '92.0–97.7%'],
             ['Color Link new hell vs old hell', '60', '63.3% (38–22)', '50.7–74.4%'],
           ] },
           { type: 'p', text: 'Look at the last row. 38–22 feels convincing, but over 60 games the interval is 50.7–74.4%: **only just above 50%**. To say a 60% AI differs from 50% with 95% confidence takes about 93 games. So arena results are reported with their game counts and checked again against the proxy and real people. The proxy’s win rate fell from 23% against the old hell (14 of 60) to 12% against the new one (7 of 60).' },
@@ -245,7 +245,7 @@ const article: DevlogArticle = {
           { type: 'figure', wide: true, node: <Formula note="A 400-point gap wins about 91%; 200 points, 76%.">{ELO_EN}</Formula> },
           { type: 'figure', wide: true, node: <EloCalculator locale="en" /> },
           { type: 'p', text: 'Color Link’s 63% is about **+95 Elo**; a proxy that wins only 12% means the AI is about **+350 Elo** above it. People winning 1% against the 12 Janggi hell AI puts it about **+800 Elo** above the average challenger — in chess terms, a club player against a national-team player (a rough comparison, since challengers vary).' },
-          { type: 'figure', wide: true, node: <Bars title="People’s win rate against each Very Hard AI (11/24–12/02, signed-in players)" color="#eb6834" items={hellBars(1)} note="12 Janggi 2,924 games, Wallgo II 713, Wallgo 517 (1:1), Color Link 1,979, Russian Janggi 2,554, Blind Gomoku 610." /> },
+          { type: 'figure', wide: true, node: <Bars title="People’s win rate against each Very Hard AI (11/24–12/02, signed-in players)" color="#eb6834" items={hellBars(1)} note="12 Janggi 2,924 games, Wall Go II 713, Wall Go 517 (1:1), Color Link 1,979, Russian Janggi 2,554, Blind Gomoku 610." /> },
         ],
       },
       {
@@ -267,7 +267,7 @@ const article: DevlogArticle = {
           { type: 'p', text: 'And here the numbers change. Over the same period, people did far better against these games’ Hard AIs than against any hell AI.' },
           { type: 'table', caption: 'People against the Hard AI (11/16–12/02)', head: ['Game', 'Games', 'People’s result'], rows: [
             ['Indian Poker', '809', '45.5% wins'],
-            ['Point Omok', '903', '43.0% wins'],
+            ['Point Gomoku', '903', '43.0% wins'],
             ['Two-Sided Poker', '289', '56.1% wins'],
             ['Hit,Stay (5 players)', '1,520', '1st 42.0% (20% by luck alone)'],
             ['Card Janggi', '1,535', '23.8% wins'],
@@ -284,7 +284,7 @@ const article: DevlogArticle = {
         title: 'Where AI is strong, and where it is still weak',
         blocks: [
           { type: 'cards', items: [
-            { tag: 'Strong', title: 'Small perfect-information games', body: '12 Janggi, Wallgo and Color Link have small boards with everything visible: they can be read deeply or solved outright. People win 1–11%. Being able to plug in a puzzle solver, as in Color Link, makes it stronger still.' },
+            { tag: 'Strong', title: 'Small perfect-information games', body: '12 Janggi, Wall Go and Color Link have small boards with everything visible: they can be read deeply or solved outright. People win 1–11%. Being able to plug in a puzzle solver, as in Color Link, makes it stronger still.' },
             { tag: 'Middle', title: 'Wide or long games', body: 'Blind Gomoku, with close to 200 candidates a move, cannot be read fully; it survives by following threats only. People win 24%, the most of any hell AI.' },
             { tag: 'Weak', title: 'Bluffing and reading people', body: 'Indian Poker, Two-Sided Poker, Hit,Stay and hold’em-style games: people win 40–56%, or twice what luck alone would give. That is why none of them has a hell mode yet.' },
             { tag: 'Weak', title: 'Words, association and hidden roles', body: 'Hidden Word’s AI reasons from word vectors; on 26 November people won 39% of 2,248 basic-edition matches against it. Hidden Word: Liar, built on lies and suspicion, has no AI seat at all yet — people only.' },
@@ -308,7 +308,7 @@ const article: DevlogArticle = {
     sources: [
       'Engines: head comments of `src/lib/janggiHell.ts`, `russianJanggiHell.ts`, `wallgoHell.ts`, `blindGomokuHell.ts`, `colorLinkDuelAi.ts` (hellPlace), `hitStay.ts`, `sniperHoldemAi.ts`',
       'AI vs AI: commits 230c126 (Wallgo, 208 games), eb8f15e (12 Janggi and Russian Janggi, 400 games each, ~2.5M positions/s, depth 13–19), 44f49a9 (Blind Gomoku, 240 games), PR #421 (Color Link, 60 games, time control, proxy, think time)',
-      'People’s win rates: game_results aggregates (AI matches, signed-in players), read-only, taken 2026-12-03. Wallgo 1:1 only.',
+      'People’s win rates: game_results aggregates (AI matches, signed-in players), read-only, taken 2026-12-03. Wall Go 1:1 only.',
       'Branching: `playableActions` in `src/lib/janggi.ts` and `legalActions` in `src/lib/russianJanggi.ts`, over 300 random games each.',
       'Russian Janggi leaving hell mode: the HELL_LAST_WEEK comment in `src/lib/hell.ts`. The line itself is not given.',
       'Hidden Word AI results: `scripts/hidden-word/README.md` (basic edition, 2,248 matches on 11/26).',

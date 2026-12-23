@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from '
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import PlayableShowGames from '@/components/shows/PlayableShowGames';
 import PtRegionBanner from '@/components/slitherlink/region/PtRegionBanner';
 import { GAMES } from '@/lib/gameCatalog';
 
@@ -55,6 +56,9 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
         {/* this week's event: 퍼즐띵크 지역대전 */}
         <PtRegionBanner locale={locale} className="mx-auto mt-8 max-w-2xl" />
 
+        {/* English: the TV-show games by season first (that is what people search for), then every game. */}
+        {locale === 'en' && <><PlayableShowGames locale={locale} /><h2 className="mt-14 text-center text-2xl font-black tracking-[-0.04em] sm:text-3xl">{t('allGames', { count: GAMES.length })}</h2></>}
+
         <nav aria-label={t('jump')} className="mt-8 flex flex-wrap justify-center gap-2">
           {GAMES.map((game) => (
             <a key={game.id} data-play-game={game.id} href={`#${game.id}`} className="flex items-center gap-2 rounded-full border border-black/10 bg-white/60 px-3.5 py-2 text-xs font-extrabold transition hover:bg-white">
@@ -67,7 +71,7 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
           {GAMES.map((game, index) => {
             const key = `games.${game.id}` as const;
             const rules = t.raw(`${key}.rules`) as string[];
-            const solo = game.id === 'puzzleCube' || game.id === 'puzzleSnug' || game.id === 'parking' || game.id === 'threeDoors' || game.id === 'kakuro' || game.id === 'fogSlither' || game.id === 'lightup' || game.id === 'sudoku' || game.id === 'blindGomoku' || game.id === 'propositionGo';
+            const solo = game.id === 'missingStudy' || game.id === 'puzzleCube' || game.id === 'puzzleSnug' || game.id === 'parking' || game.id === 'threeDoors' || game.id === 'kakuro' || game.id === 'fogSlither' || game.id === 'lightup' || game.id === 'sudoku' || game.id === 'blindGomoku' || game.id === 'propositionGo';
             return (
               <Fragment key={game.id}>
               <article id={game.id} data-play-game={game.id} className="scroll-mt-24 overflow-hidden rounded-[24px] border border-black/10 bg-[#f9f7f1] shadow-[0_18px_50px_rgba(30,38,36,0.08)] sm:rounded-[32px]">

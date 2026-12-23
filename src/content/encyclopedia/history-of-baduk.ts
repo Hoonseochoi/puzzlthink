@@ -134,7 +134,7 @@ const article: WikiArticle = {
       ]),
       sec('today', 'Enjoying go today', [
         p('If 19 lines feel daunting, the usual start is a 9×9 or 13×13 board. Games are short, and you learn capturing and making groups live quickly. Go’s core instincts — **drawing borders** and **keeping the initiative** — carry over to other territory games.'),
-        tip('Connecting it to PUZZLTHINK', 'Wallgo moves go’s idea of territory onto walls. Apply the go proverb “urgent before big”: close the border your opponent could break next move first, and your results improve.'),
+        tip('Connecting it to PUZZLTHINK', 'Wall Go moves go’s idea of territory onto walls. Apply the go proverb “urgent before big”: close the border your opponent could break next move first, and your results improve.'),
       ]),
     ],
   },

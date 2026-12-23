@@ -194,7 +194,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Gyul! Hap! strategy — The Genius pattern game, finding haps and timing Gyul | PUZZLTHINK',
+      title: 'Gyul! Hap! Rules & Strategy: The Genius Pattern Game',
       description: 'How to find haps fast and call Gyul at the right moment in Gyul! Hap! from The Genius: picking the third card from two, how many haps a board holds, a full board solved step by step, and turn counting in friend rooms.',
       keywords: ['Gyul Hap strategy', 'Gyul! Hap!', 'The Genius Gyul Hap', 'Gyul Hap rules', 'pattern recognition game', 'find the set game'],
     },

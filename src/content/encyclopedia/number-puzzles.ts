@@ -143,7 +143,7 @@ const article: WikiArticle = {
         note('On brain-training claims', 'Number puzzles are often said to make you smarter, but studies disagree on how far puzzle skill transfers to other abilities. What can be said for sure is that you get better at that puzzle.'),
       ]),
       sec('puzzlthink', 'On PUZZLTHINK', [
-        p('PUZZLTHINK has all three branches. Symbol: **Sudoku**. Calculation: **Magic Square Swap**, **Tower of Equations**, **Equation Signal**, **Nemo Count** and **Hexagon**. Growth: **2048**. Tower of Equations and Equation Signal in particular are PUZZLTHINK number games that need calculation and logic together. Nemo Count asks you to count every rectangle that sums to the target, so a systematic counting habit is the skill.'),
+        p('PUZZLTHINK has all three branches. Symbol: **Sudoku**. Calculation: **Magic Square Swap**, **Tower of Equations**, **Equation Traffic Light**, **Count the Rectangles** and **Hexagon**. Growth: **2048**. Tower of Equations and Equation Traffic Light in particular are PUZZLTHINK number games that need calculation and logic together. Count the Rectangles asks you to count every rectangle that sums to the target, so a systematic counting habit is the skill.'),
       ]),
     ],
   },

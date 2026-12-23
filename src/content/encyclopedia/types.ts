@@ -26,6 +26,8 @@ export type WikiCopy = {
   /** One or two lines for the hub card. */
   summary: string;
   sections: GuideSection[];
+  /** 'YYYY-MM-DD', when this language's text was revised after the article's own `updated` date (the other language keeps that one). */
+  updated?: string;
 };
 
 export type WikiArticle = {
