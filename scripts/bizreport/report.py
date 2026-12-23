@@ -133,6 +133,16 @@ def brief(day):
             P(f"영어권 합계: {line(a['english'])}")
     else:
         P("\n## 광고\n- 이 날짜의 애드센스 숫자가 없어요")
+    if "stock" in f:
+        P("\n## 퍼즐 재고 (남은 판 ÷ 최근 7일 중 가장 많이 쓴 날)")
+        k = f["stock"]
+        if not k:
+            P("!! 재고를 확인하지 못했어요. 오너에게 알려 주세요")
+        elif k["low"]:
+            P(f"!! {k['limit']}일치 아래로 떨어진 재고 {k['low']}개. summary 와 오너에게 보내는 요약에 꼭 넣고, 채우라고 조언해 주세요 (보고서 맨 위 경고는 저절로 떠요)")
+        for i, r in enumerate((k or {}).get("pools", [])):
+            if r["low"] or i < 5:
+                P(f"- {'[경고] ' if r['low'] else ''}{r['name']}: {show(r['left'])}판 남음 · 하루 {show(r['per_day'])}판 · {show(r['days'])}일치 · 바닥나면 {r['empty']}")
     P("\n## 이날 배포된 변경 (origin/main 머지)")
     for m in (f.get("shipped") or {}).get("merges", []):
         P(f"- {m['time']} {m['hash']} {m['subject']}" + (" [광고 파일]" if m.get("touches_ads") else "") + "".join(f"\n    · {x}" for x in m.get("commits", [])[:5]))
@@ -206,6 +216,7 @@ def check(day, quiet=False):
     need(2 <= len(a.get("summary") or []) <= 5, "summary 는 2~5줄")
     for s in SECTIONS:
         need((a.get("comments") or {}).get(s), f"comments.{s} 가 없어요")
+    need(not (f.get("stock") or {}).get("low") or any("재고" in x for x in [a.get("headline") or "", *(a.get("summary") or [])]), "재고 경고가 있어요. summary 에 '재고'를 넣어 알려 주세요")
     ids = {u["id"]: d for d in report_days() if d != day for u in load(day_path(d, "analysis.json"))["updates"]}
     for u in a.get("updates", []):
         need(re.fullmatch(day.replace("-", "") + r"-[a-z0-9-]+", u.get("id", "")), f"업데이트 id 는 {day.replace('-', '')}-영문이름: {u.get('id')}")

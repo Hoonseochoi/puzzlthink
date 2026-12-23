@@ -1,0 +1,56 @@
+"""퍼즐띵크 사업보고서 — how many days each consumable puzzle pool lasts.
+
+Only pools that run dry are listed. The pace is the busiest of the 7 days up to the report day (boards solved for the first
+time: a failed new map goes back to its pool), or the fixed number a day or a season takes. Below LIMIT days a pool is `low`:
+the page shows a warning on its own and `check` wants the analyst to mention it.
+"""
+LIMIT = 14
+FAIL, REPEAT = "새 판을 시작할 수 없어요", "이미 나온 판이 다시 나와요"
+
+SQL = r"""
+with days as (select generate_series(date '{d}' - 6, date '{d}', '1 day')::date d),
+span as (select (date '{d}' - 6)::timestamp at time zone 'Asia/Seoul' s, (date '{d}' + 1)::timestamp at time zone 'Asia/Seoul' e),
+used as (
+  select game, (published_at at time zone 'Asia/Seoul')::date d, count(*) n from public.logic_boards, span where published_at >= s and published_at < e group by 1, 2
+  union all
+  select 'fog_slither', (published_at at time zone 'Asia/Seoul')::date, count(*) from public.fog_maps, span where n = 8 and published_at >= s and published_at < e group by 1, 2),
+stock as (
+  select game, count(*) filter (where not used) n from public.logic_pool group by 1
+  union all select 'fog_slither', count(*) filter (where not used) from public.fog_boards where purpose = 'map' and n = 8),
+mix as (select (m->>1)::int size, (m->>2)::int cells from public.rw_settings, jsonb_array_elements(pt_mix) m where m->>0 = 'fog')
+select json_build_object(
+  'maps', (select json_agg(json_build_object('id', k.game, 'left', k.n, 'per_day', (select coalesce(max(u.n), 0) from used u where u.game = k.game))) from stock k),
+  'parking', (select json_agg(json_build_object('level', level, 'left', unused)) from public.parking_pool_status()),
+  'snug', (select json_agg(json_build_object('level', level, 'left', unused)) from public.snug_pool_status() where purpose = 'map'),
+  'prop', (select min(n) from (select count(*) filter (where used_on is null) n from public.prop_pool group by tier) t),
+  'region', (select json_agg(json_build_object('size', x.size, 'cells', x.cells, 'left', (select count(*) from public.fog_boards b where b.purpose = 'region' and b.n = x.size and not b.used))) from mix x))
+"""
+
+
+def pools(raw, names):
+    """Rows {id, name, left, per_day, days, low, empty}, shortest first. days is None while nobody uses the pool."""
+    out = []
+
+    def row(pid, name, left, per_day, empty):
+        days = 0 if not left else int(left / per_day) if per_day else None
+        out.append({"id": pid, "name": name, "left": left, "per_day": round(per_day, 1), "days": days, "low": days is not None and days < LIMIT, "empty": empty})
+
+    for m in raw["maps"]:
+        row(m["id"], f"{names.get(m['id'], m['id'])} 새로운 맵", m["left"], m["per_day"], FAIL)
+    for m in raw["parking"]:  # 27 + 3 lots a day (parking_pool_status)
+        if m["level"].startswith("lot"):
+            row("parking", "오늘의 주차장 20~29수", m["left"], 27, REPEAT)
+        elif m["level"].startswith("hidden"):
+            row("parking_hidden", "오늘의 주차장 히든", m["left"], 3, REPEAT)
+    for m in raw["snug"]:  # 27 + 3 maps a day (snug_pool_status)
+        row(f"snug_{m['level']}", "퍼즐 스너그 " + ("블랙홀" if m["level"] == "hole" else "기본"), m["left"], 3 if m["level"] == "hole" else 27, REPEAT)
+    row("prop", "명제 바둑", raw["prop"], 1, FAIL)
+    for m in raw["region"]:  # a season lasts about a week
+        row(f"region_fog_{m['size']}", f"지역대전 안개 슬리더 {m['size']}×{m['size']}", m["left"], m["cells"] / 7, "일반 맵 재고를 대신 써요" if m["size"] == 8 else "더 큰 판으로 대신 채워요")
+    out.sort(key=lambda r: (r["days"] is None, r["days"] or 0))
+    return out
+
+
+def collect(sql, day, names, as_of):
+    rows = pools(sql(SQL.format(d=day)), names)
+    return {"as_of": as_of, "limit": LIMIT, "low": sum(r["low"] for r in rows), "pools": rows}

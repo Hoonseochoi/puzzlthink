@@ -363,6 +363,21 @@
     return s;
   }
 
+  function stock(k) { // puzzle pools: a warning box when one runs low, else one line that says the check ran
+    if (k === undefined) return null; // reports from before the check
+    if (!k) return h('p', 'stock-ok', '퍼즐 재고를 확인하지 못했어요');
+    const low = k.pools.filter(r => r.low), next = k.pools.find(r => r.days !== null);
+    if (!low.length) return h('p', 'stock-ok', `✓ 퍼즐 재고는 모두 ${k.limit}일치 이상이에요` + (next ? ` · 가장 적은 건 ${next.name} ${C.fmt(next.days)}일치` : ''));
+    const box = h('section', 'stock-low'), ul = h('ul');
+    low.forEach(r => {
+      const li = h('li');
+      add(li, h('b', '', `${r.name} ${r.days ? `${C.fmt(r.days)}일치` : r.left ? '하루치도 안 돼요' : '바닥났어요'}`),
+        h('span', '', `${C.fmt(r.left)}판 남음 · 하루 ${C.fmt(Math.ceil(r.per_day))}판 · ${r.left ? '바닥나면' : '지금'} ${r.empty}`));
+      ul.appendChild(li);
+    });
+    return add(box, h('h3', '', `⚠ 퍼즐 재고 경고 ${low.length}개`), ul, h('p', '', `${k.as_of} 기준. 최근 7일 중 가장 많이 쓴 날의 속도로 ${k.limit}일을 못 버티는 재고예요.`));
+  }
+
   async function dayPage(day) {
     const D = await (await fetch(`/data/${day}.json`)).json(), f = D.facts, a = D.analysis;
     const days = IDX.days.map(d => d.day), i = days.indexOf(day);
@@ -388,7 +403,7 @@
     });
     const ev = IDX.events.filter(e => e.start <= day && (!e.end || e.end >= day));
     const note = `${a.written_at} 작성` + (a.mode === 'backfill' ? ' · 보고서를 처음 만들 때 지난 숫자로 되짚어 쓴 글이에요' : '') + (f.errors && Object.keys(f.errors).length ? ` · 못 가져온 자료: ${Object.keys(f.errors).join(', ')}` : '');
-    app.replaceChildren(nav, h('p', 'stamp', note), lead, tiles(day, f.headline));
+    app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock)].filter(Boolean), lead, tiles(day, f.headline));
     if (ev.length) { const c = card('숫자를 읽을 때 알아둘 것'), u = h('ul', 'imp-t'); ev.forEach(e => u.appendChild(h('li', '', e.label))); add(c, u); app.appendChild(c); }
     add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), ads(day, f, a), updates(day, D), advice(a));
     document.title = `${short(day)} · 퍼즐띵크 사업보고서`;

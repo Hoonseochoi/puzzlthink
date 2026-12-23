@@ -23,6 +23,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .todo ol { margin: 6px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: var(--text-primary); }
 .todo button { appearance: none; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 7px 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--text-muted); text-underline-offset: 4px; }
 
+/* puzzle stock */
+.stock-ok { text-align: center; font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px; line-height: 1.5; }
+.stock-low { background: var(--surface-1); border: 2px solid var(--bad); border-radius: 18px; padding: 14px 16px; margin: 0 0 12px; }
+.stock-low h3 { font-size: 16px; margin: 0; }
+.stock-low ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.stock-low li { padding: 7px 0; border-top: 1px solid var(--border); line-height: 1.5; }
+.stock-low li b, .stock-low li span { display: block; }
+.stock-low li b { font-size: 15px; }
+.stock-low li span, .stock-low p { font-size: 13px; color: var(--text-secondary); }
+.stock-low p { margin: 6px 0 0; line-height: 1.5; }
+
 /* section jump row */
 .jump { position: sticky; top: 0; z-index: 6; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 14px -14px 0; padding: 8px 14px; background: var(--surface-0); }
 .jump::-webkit-scrollbar { display: none; }
