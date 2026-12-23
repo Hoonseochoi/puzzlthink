@@ -7,7 +7,7 @@ the window has closed, and are never rewritten.
 Metric keys
   site.visits|signups|plays|members|return1|return7|newbie_return1
   ga.users|sessions|engage_min|users_en|users_kr          ga.page.<region_war|puzzle_tower|puzzle_crime|ranking>
-  game.<id>.plays|members|return1
+  game.<id>.plays|members|return1                          app.users|installs|uninstalls|active
   ads.revenue|page_rpm|imp_rpm|impressions|viewability|ctr|imp_per_page
   ads.unit.<pt-…>.revenue|impressions|viewability|ctr|clicks|imp_rpm
   search.clicks|impressions|ctr                            search.page.<path or prefix*>.clicks|impressions
@@ -21,6 +21,7 @@ WINDOWS = (3, 7)
 SITE = {"visits": "방문자", "signups": "가입", "plays": "전체 판 수", "members": "활동 회원", "return1": "회원 다음 날 재방문율",
         "return7": "회원 7일 안 재방문율", "newbie_return1": "새 회원 다음 날 재방문율"}
 GAF = {"users": "GA 사용자", "sessions": "GA 세션", "engage_min": "1인당 이용 시간(분)", "users_en": "영어권 사용자", "users_kr": "한국 사용자"}
+APPF = {"users": "앱으로 들어온 사용자", "installs": "앱을 새로 설치한 사람", "uninstalls": "앱을 지운 사람", "active": "앱이 깔린 기기"}
 PAGES = {"region_war": "지역대전 페이지 사용자", "puzzle_tower": "퍼즐의 탑 페이지 사용자", "puzzle_crime": "퍼즐 크라임 페이지 사용자", "ranking": "랭킹 페이지 사용자"}
 GAMEF = {"plays": "판 수", "members": "플레이한 회원", "return1": "다음 날 또 한 비율"}
 ADF = {"revenue": "광고 수익", "page_rpm": "페이지 RPM", "imp_rpm": "노출 RPM", "impressions": "광고 노출", "viewability": "조회가능률", "ctr": "광고 클릭률",
@@ -54,6 +55,8 @@ def parse(key):
               "engage_min": lambda r: _rat((g(r).get("eng_secs") or 0) / 60, g(r).get("users")),
               "users_en": lambda r: _one((g(r).get("regions") or {}).get("EN")), "users_kr": lambda r: _one((g(r).get("regions") or {}).get("KR"))}[f]
         return GAF[f], fmt, "site", fn
+    if p[0] == "app" and len(p) == 2 and f in APPF:
+        return APPF[f], "num", "site" if f == "users" else "play", lambda r: _one((r.get("app") or {}).get(f))
     if p[0] == "game" and len(p) == 3 and f in GAMEF:
         gid = p[1]
         if gid not in GAME_KO:
@@ -98,6 +101,8 @@ def last_known(key, family, upto):
         return shift(upto, -7 if key.endswith("return7") else -1)  # the cohort's window has to close first
     if family == "search":
         return shift(upto, -2)  # Search Console settles two days later than the rest
+    if family == "play":
+        return shift(upto, -5)  # Play writes its installs about four days late
     return upto
 
 

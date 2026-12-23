@@ -16,6 +16,98 @@
 | 웹사이트 | https://www.puzzlthink.com | |
 | 개인정보처리방침 | https://www.puzzlthink.com/ko/privacy-policy | https://www.puzzlthink.com/en/privacy-policy |
 
+## 현재 문구 (2026-12-23, 앱 광고 켠 뒤)
+
+오리지널 게임, 퍼즐 크라임, 데블스플랜 순서로 소개해요. 아래쪽의 옛 문구는 출시 전(광고 없음) 기록이에요.
+
+- 짧은 설명: `오리지널 퍼즐, 추리 방탈출 퍼즐 크라임, 데블스플랜에 나온 두뇌 게임까지 한 앱에서`
+- 출시 노트: `퍼즐띵크 앱 정식 출시! 오리지널 퍼즐, 퍼즐 크라임, 데블스플랜·더 지니어스 게임, 논리 퍼즐까지 앱으로 즐겨요.`
+
+```
+여기서만 할 수 있는 오리지널 퍼즐, 휴대폰으로 푸는 추리 방탈출, 데블스플랜에 나온 두뇌 게임까지.
+퍼즐띵크는 두뇌 게임 60여 가지를 한곳에 모은 앱이에요. 혼자서도, 친구와도 무료로 즐겨요.
+
+■ 퍼즐띵크 오리지널 — 규칙부터 직접 만든 게임
+• 안개 슬리더: 안개 속에 등불을 걸어 고리를 완성해요. 선을 확정할 때마다 숨은 숫자가 드러나요.
+• 퍼즐 스너그: 행성 구슬 조각을 별자리 모양 판에 꼭 맞게 채워요.
+• 오늘의 주차장: 꽉 막힌 주차장에서 빨간 차를 빼내요. 더 적은 수로 빼면 자리를 뺏어요.
+• 3개의 문: 문 셋 중 하나는 함정. 몇 번째 방까지 갈 수 있을까요?
+• 명제 바둑: 바둑알을 놓아 모든 명제를 참으로 만들어요. 단, 하나는 거짓말이에요.
+• 뒤집기 오목, 블록쌓기, 마방진 스왑, 히든 워드: 라이어도 있어요.
+
+■ 퍼즐 크라임 — 휴대폰 속 사건 현장
+• 사건 속 휴대폰의 메신저, 사진첩, 메모를 뒤져 숨은 증거를 모아요.
+• 잠긴 앱과 방에는 퍼즐 자물쇠가 걸려 있어요. 비밀번호는 주변 단서에 숨어 있어요.
+• 용의자의 거짓말을 증거로 무너뜨리고 범인을 지목하세요. 결말은 여러 갈래예요.
+• EP.1 「사라진 퍼즐 작가의 서재」, EP.2 「퍼즐 저택 살인사건」을 지금 할 수 있어요.
+
+■ 데블스플랜에 나온 두뇌 게임
+• 벽바둑, 벽바둑 II, 무거운 13, 히든 워드, 수식 신호등, 수식의 탑, 그라데이션, 카드 장기, Hit,Stay, 네모 세기를 온라인으로 즐겨요.
+• 십이장기, 모노레일 같은 더 지니어스 게임도 있어요.
+• 쉬움부터 '매우 어려움'까지 AI와 겨루거나, 링크 하나로 친구를 불러요. 오픈 대전에서는 다른 플레이어와 만나요.
+
+■ 논리 퍼즐과 매일 도전
+• 슬리더링크, 노노그램, 스타배틀, 스도쿠, 누리카베, 켄켄, 3D 큐브까지.
+• 남의 맵을 더 빨리 풀어 뺏는 맵 뺏기, 한 층씩 오르는 퍼즐의 탑, 함께 땅을 넓히는 지역대전.
+• 랭킹과 명예의 전당, 모으는 재미가 있는 바둑알 아이콘.
+
+■ 가볍게
+• 가입 없이 바로 시작해요. Google로 로그인하면 기록과 아이콘이 저장돼요.
+• 라운지에서 다른 플레이어와 이야기를 나눠요. 욕설과 개인정보는 자동으로 막고, 신고할 수 있어요.
+
+■ 안내
+PUZZLTHINK는 방송사·제작사와 관계없는 비공식 팬 프로젝트예요. 방송 이름은 게임의 출처를 밝히려고만 쓰고, 로고·영상·출연자는 쓰지 않아요. 오리지널 게임과 퍼즐 크라임은 퍼즐띵크가 직접 만들었어요.
+앱에는 광고가 있어요.
+베팅이 나오는 게임의 칩은 게임 안 점수일 뿐 돈이나 상품으로 바꿀 수 없고, 사고팔 수도 없어요.
+
+문의: contact@puzzlthink.com
+```
+
+## English text (2026-12-23; en-US, en-GB, en-AU, en-CA)
+
+- App name: `PUZZLTHINK - Brain Games`
+- Short description: `Original puzzles, a detective escape game and brain games from The Devil's Plan`
+
+```
+Original puzzles you can only play here, a detective escape game inside a phone, and brain games seen on The Devil's Plan.
+PUZZLTHINK puts 60 or so brain games in one app. Play free, on your own or with friends.
+
+■ PUZZLTHINK Originals: games we designed from the rules up
+• Fog Slither: hang lamps in the fog to close the loop. Settle an edge and hidden numbers appear.
+• Puzzle Snug: fit planet-ball pieces snugly into star-shaped boards.
+• Today's Parking Lot: slide the cars and get the red one out. Do it in fewer moves to steal the spot.
+• Three Doors: one of the three is a trap. How many rooms can you get through?
+• Proposition Go: place stones so every proposition is true. One of them is a lie.
+• Also Flip Omok, Block Stack, Magic Square Swap and Hidden Word: Liar.
+
+■ Puzzle Crime: a crime scene inside a phone
+• Search the messages, photos and notes on a phone from the case, and collect hidden evidence.
+• Apps and rooms are locked with puzzles. The passwords are hidden in the clues around you.
+• Break the suspects' lies with evidence and name the culprit. There is more than one ending.
+• Play EP.1 "The Missing Puzzle Maker's Study" and EP.2 "Murder at the Puzzle Mansion" now.
+
+■ Brain games seen on The Devil's Plan
+• Play Wallgo, Wallgo II, Heavy 13, Hidden Word, Equation Signal, Tower of Equations, Gradation, Card Janggi, Hit,Stay and Nemo Count online.
+• There are games from The Genius too, such as 12 Janggi and Monorail.
+• Take on the AI from easy to very hard, invite a friend with one link, or meet other players in open matches.
+
+■ Logic puzzles and daily challenges
+• Slitherlink, Nonogram, Star Battle, Sudoku, Nurikabe, KenKen and a 3D cube.
+• Solve another player's map faster to steal it, climb the Puzzle Tower floor by floor, or win ground with your team in the Region War.
+• Rankings, a hall of fame and go-stone icons to collect.
+
+■ Easy to start
+• No account needed. Sign in with Google to keep your records and icons.
+• Chat with other players in the Lounge. Abuse and personal details are filtered, and you can report messages.
+
+■ Note
+PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster or producer. Show names only say where a game comes from; we use no show logos, footage or cast. The Originals and Puzzle Crime are our own games.
+This app contains ads.
+Chips in betting games are in-game points only. They cannot be bought, sold or exchanged for money or prizes.
+
+Contact: contact@puzzlthink.com
+```
+
 ## 짧은 설명 (80자)
 
 - 한국어(기본, 방송 언급): `데블스플랜·더 지니어스에 나온 두뇌 게임과 논리 퍼즐을 AI·친구와 온라인으로`

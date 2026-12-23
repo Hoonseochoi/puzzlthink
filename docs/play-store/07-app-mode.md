@@ -5,11 +5,11 @@
 | 스위치 | 지금 값 | 하는 일 |
 |---|---|---|
 | `PLAY_APP_HIDDEN_GAMES` | `[]` (모든 게임 공개) | 넣은 게임 id는 앱 어디서도 안 보이고, 주소로 열면 "웹에서 이용할 수 있어요" 화면. 예비 목록: `'indianPoker'`, `'twoSidedPoker'`, `'hitStay'`, `'sniperHoldem'` (+ 총 그림 `'russianRoulette'`) |
-| `PLAY_APP_HIDE.ads` | `true` | AdSense 스크립트·광고 칸·자리 없음 |
+| `PLAY_APP_HIDE.ads` | `false` (12/23부터 앱에도 광고) | `true`면 AdSense 스크립트·광고 칸·자리 없음 |
 | `PLAY_APP_HIDE.hiddenlog` | `true` | 히든로그 배너·결과 카드 없음, 노출·클릭 집계 안 함 |
-| `PLAY_APP_HIDE.support` | `true` | 후원(CTEE) 링크·배너·카드, "후원자 커버 받기" 카드 없음 |
+| `PLAY_APP_HIDE.support` | `true` | 후원(CTEE) 링크·배너·카드, "후원자 커버 받기" 카드, 후원 보상을 설명하는 글(`SUPPORT_PATHS`) 없음 |
 | `PLAY_APP_HIDE.install` | `true` | "앱 설치" 띠·카드 없음 |
-| `PLAY_APP_HIDE.articles` | `true` | 게임 공략(`/guides`, 모든 `/<게임>/guide`), 개발 노트, 보드게임 백과, 서바이벌 게임 정리, 게임 이론 — 링크·허브·"공략 보기" 버튼 없음, 주소로 열면 중립 화면. 게임 페이지 아래 짧은 규칙·FAQ는 남음 |
+| `PLAY_APP_HIDE.articles` | `false` (12/23부터 앱에도 연구소 탭·게시글 배너·모든 글) | `true`면 숨김: 게임 공략(`/guides`, 모든 `/<게임>/guide`), 개발 노트, 보드게임 백과, 서바이벌 게임 정리, 게임 이론 — 링크·허브·"공략 보기" 버튼 없음, 주소로 열면 중립 화면. 게임 페이지 아래 짧은 규칙·FAQ는 남음 |
 | `PLAY_APP_FINGERPRINTS.playAppSigning` | `''` | **첫 업로드 후 Play 앱 서명 키 SHA-256을 넣고 배포** (`/.well-known/assetlinks.json`) |
 | `PLAY_APP_PACKAGE` | `com.puzzlthink.app` | `android/twa-manifest.json`의 `packageId`와 같아야 함 |
 

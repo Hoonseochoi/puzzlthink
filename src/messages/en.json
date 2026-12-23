@@ -13058,7 +13058,7 @@
       "bottom": "Anywhere along the bottom, sideways, turns the bottom layer. The layer you hold lights up.",
       "left": "The left of the screen is the left layer.",
       "right": "The right of the screen is the right layer.",
-      "centre": "The whole cube turns. That is how you bring the back round to the front.",
+      "centre": "Swipe the block right in the middle of the front and the whole cube turns. That is how you bring the back round to the front.",
       "tip": "The hidden bottom comes to the front. A flick down from the top middle brings the top."
     },
     "tutDone": "You can turn the cube now!",
@@ -13121,7 +13121,7 @@
       "right": "Right: right layer",
       "centre": "Middle: whole cube"
     },
-    "helpTouchLead": "The screen is a 3×3 grid, and each part is the layer it covers. However the cube is held, the layer you see at the top, bottom, left or right is the one that turns. For the front and back, swipe the middle to bring them to the side first. A flick up from the bottom middle brings the bottom to the front.",
+    "helpTouchLead": "Swipe a block you see on the front and its layer turns; swipe the block right in the middle and the whole cube turns. Swiping beside the cube turns the layer on that side. For the front and back, swipe the middle block to bring them to the side first. A flick up from the bottom middle brings the bottom to the front.",
     "helpTwist": "Once you are used to it: turn left and right (or top and bottom) at the same time with two thumbs. Two fingers twisted in the middle turn the front directly. Drag a layer back to where it was to cancel.",
     "helpKeys": "Keyboard and mouse",
     "face": {

@@ -5,7 +5,8 @@
 //    timing as the website's after-game card, InstallBanner): nothing at stake, no dialog open, no ad within 150px.
 //  - AppReviewCard: under the result, where the web shows the support card (hidden in the app). It stays away on a
 //    result the popup is about to come up on.
-// Google Play policy: no reward for a review, no asking for a rating, no "do you like it?" first, always easy to close.
+// Google Play policy: no reward for a review, no asking for a rating, the same buttons for everyone whatever they think of
+// the app (the title is a greeting, not a question that sorts people), always easy to close.
 // Counted with count_promo: banner_click (app-review-popup, app-review-result) for the store, app_shown
 // (app-review-popup) and app_click (app-review-later, app-review-done).
 import { useEffect, useRef, useState } from 'react';
@@ -23,16 +24,20 @@ import { usePlayApp } from './usePlayApp';
 
 const COPY = {
   ko: {
-    title: 'Play 스토어에 리뷰를 남겨 주세요',
-    body: '앱을 써 보니 어떠셨는지 한 줄만 적어 주셔도 큰 도움이 돼요.',
+    title: '플레이는 즐거우신가요?!',
+    body: '플레이하신 소감을 Play 스토어에 남겨 주세요. 한 줄이면 충분해요. 남겨 주신 리뷰로 앱을 더 다듬을게요!',
+    cardTitle: 'Play 스토어에 리뷰 한 줄 부탁드려요',
+    cardBody: '플레이하신 소감 한 줄이면 충분해요.',
     go: '리뷰 남기러 가기',
     done: '이미 남겼어요',
     later: '나중에',
     close: '닫기',
   },
   en: {
-    title: 'Leave a review on the Play Store',
-    body: 'Even one line about how the app has been for you helps a lot.',
+    title: 'Enjoying the games?!',
+    body: 'Tell us how the app feels on the Play Store. One line is plenty, and every review helps us polish the app!',
+    cardTitle: 'A one-line review on the Play Store helps a lot',
+    cardBody: 'Just tell us how the app feels.',
     go: 'Write a review',
     done: 'Already did',
     later: 'Later',
@@ -153,7 +158,7 @@ export function AppReviewCard({ className = '' }: { className?: string }) {
         <span className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[#ffb020]/20 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <AppIcon />
-          <div className="min-w-0"><p className="break-keep text-[15px] font-black leading-snug">{c.title}</p><p className="mt-0.5 break-keep text-[12px] leading-[1.6] text-white/60">{c.body}</p></div>
+          <div className="min-w-0"><p className="break-keep text-[15px] font-black leading-snug">{c.cardTitle}</p><p className="mt-0.5 break-keep text-[12px] leading-[1.6] text-white/60">{c.cardBody}</p></div>
         </div>
         <div className="relative mt-3"><GoButton source="app-review-result" onGo={() => setShow(false)} label={c.go} /></div>
         <button type="button" onClick={() => { countPromo('app_click', 'app-review-done'); markReviewed(user?.id ?? null); setShow(false); }} className="relative mt-1 w-full py-1.5 text-center text-[11.5px] font-bold text-white/45 hover:text-white/70">{c.done}</button>

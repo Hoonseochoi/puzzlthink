@@ -254,6 +254,29 @@
     return add(s, g);
   }
 
+  function playApp(day, f, a, settled) { // the Play Store app; reports from before it was collected have no such part
+    const x = f.app;
+    if (!x) return null;
+    const s = h('section', 'sec'); s.id = 'playapp';
+    add(s, h('h2', 'group', '플레이스토어 앱'), say(a.comments.app));
+    const b = h('div', 'tiles'), q = x.store, late = q && q.day !== day;
+    const tile = (n, v, note, o) => b.appendChild(add(h('div', 'tile'), h('p', 'k', n), h('p', 'v', show(v.value)), h('p', 'd', note),
+      add(h('p', 'd', '전날보다 '), chg(rel(v.value, v.prev), o)), add(h('p', 'd', '7일 평균보다 '), chg(rel(v.value, v.avg7), o))));
+    tile('앱으로 들어온 사용자', x.users, '그날 앱을 켠 사람, GA 기준');
+    if (q) {
+      const at = late ? `${short(q.day)} 기준` : '플레이 콘솔';
+      tile('새로 설치한 사람', q.installs, at);
+      tile('지운 사람', q.uninstalls, at, { lower: true });
+      tile('앱이 깔린 기기', q.active, at);
+    }
+    s.appendChild(b);
+    if (late) s.appendChild(h('p', 'group-desc', `구글이 설치 숫자를 나흘쯤 늦게 올려서 ${short(q.day)} 숫자를 보여요. ${short(day)} 숫자는 올라오면 이 보고서에 채워져요.`));
+    else if (q && settled.app) s.appendChild(h('p', 'group-desc', `설치 숫자는 ${short(settled.app)}에 채웠어요. 위 분석은 그 전에 쓴 글일 수 있어요.`));
+    const g = h('div', 'grid');
+    add(g, trend('앱으로 들어온 사용자와 깔린 기기', '최근 3주, 하루 숫자예요.', day, [['app_active', '깔린 기기', S2], ['app_users', '들어온 사용자', S1]]), trend('새로 설치한 사람', '최근 3주. 최근 며칠은 아직 안 올라와서 비어 있어요.', day, [['app_installs', '새로 설치', S1]]));
+    return add(s, g);
+  }
+
   function ads(day, f, a) {
     const s = h('section', 'sec'); s.id = 'ads';
     add(s, h('h2', 'group', '광고'), say(a.comments.ads));
@@ -396,7 +419,7 @@
     });
     add(todo, h('h3', '', '먼저 할 일'), ol); lead.appendChild(todo);
     const jump = h('nav', 'jump'); jump.setAttribute('aria-label', '항목 바로가기');
-    [['traffic', '유입'], ['search', '검색'], ['engagement', '이용·재방문'], ['content', '콘텐츠'], ['ads', '광고'], ['updates', '업데이트'], ['advice', '조언']].forEach(([id, n]) => {
+    [['traffic', '유입'], ['search', '검색'], ['engagement', '이용·재방문'], ['content', '콘텐츠'], ...(f.app ? [['playapp', '앱']] : []), ['ads', '광고'], ['updates', '업데이트'], ['advice', '조언']].forEach(([id, n]) => {
       const b = h('button', '', n); b.type = 'button';
       b.onclick = () => jumpTo(id);
       jump.appendChild(b);
@@ -405,7 +428,7 @@
     const note = `${a.written_at} 작성` + (a.mode === 'backfill' ? ' · 보고서를 처음 만들 때 지난 숫자로 되짚어 쓴 글이에요' : '') + (f.errors && Object.keys(f.errors).length ? ` · 못 가져온 자료: ${Object.keys(f.errors).join(', ')}` : '');
     app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock)].filter(Boolean), lead, tiles(day, f.headline));
     if (ev.length) { const c = card('숫자를 읽을 때 알아둘 것'), u = h('ul', 'imp-t'); ev.forEach(e => u.appendChild(h('li', '', e.label))); add(c, u); app.appendChild(c); }
-    add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), ads(day, f, a), updates(day, D), advice(a));
+    add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), playApp(day, f, a, D.settled), ads(day, f, a), updates(day, D), advice(a));
     document.title = `${short(day)} · 퍼즐띵크 사업보고서`;
     flush();
   }

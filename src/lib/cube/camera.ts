@@ -19,10 +19,25 @@ export function lookMatrix(yaw: number, pitch: number) {
   return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
 }
 
-/** Where the 3×3 touch grid is cut (px), and the strip at the very bottom that belongs to the phone. */
-export type Grid = { x1: number; x2: number; y1: number; y2: number; end: number };
-/** The middle row and column lie on the middle of the cube, so the top row is where the top is seen, whatever panels are open. */
+/** Where the touch grid is cut (px), and the strip at the very bottom that belongs to the phone.
+ *  y1 and y2 are the rows' cuts in the middle column; `bend` is how they run round the cube: [x, px lower there].
+ *  Above `up` (the top face) and below `down` (under the cube) the middle column reaches on to `wide`.
+ *  `twist`: where two fingers of one hand turn the front. */
+export type Grid = { x1: number; x2: number; y1: number; y2: number; end: number; up: number; down: number; wide: number; bend: [number, number][]; twist: { x: number; y: number; w: number; h: number } };
+/** The grid lies on the front face as it is seen: the middle cell is its centre block (left of and below the middle of the
+ *  picture, because the cube is seen from the right and from above), and every other block belongs to its own layer. */
 export function gridOf(w: number, h: number, free: Free = { top: 0, bottom: 0 }, strip = 0): Grid {
-  const c = camera(w, h, free), x = Math.min(w / 6, c.unit * 1.15), y = Math.min(h / 6, c.unit * 1.15);
-  return { x1: c.cx - x, x2: c.cx + x, y1: c.cy - y, y2: c.cy + y, end: h - strip };
+  const { cx, cy, unit: u } = camera(w, h, free);
+  return {
+    x1: cx - u, x2: cx - 0.2 * u, y1: cy + 0.11 * u, y2: cy + 1.02 * u, end: h - strip,
+    // the left end of the front, its edge with the right side, and the far end of that side
+    bend: [[cx - 2.05 * u, -0.34 * u], [cx + 0.56 * u, 0.27 * u], [cx + 2.05 * u, -0.79 * u]],
+    up: cy - 0.6 * u, down: cy + 2.15 * u, wide: cx + 0.6 * u,
+    twist: { x: cx, y: cy, w: Math.min(w / 6, u * 1.15), h: Math.min(h / 6, u * 1.15) },
+  };
+}
+/** px the rows' cuts lie lower at x than in the middle column. */
+export function rowBend(x: number, { bend: b }: Grid) {
+  const i = x < b[1][0] ? 0 : 1, u = Math.max(0, Math.min(1, (x - b[i][0]) / (b[i + 1][0] - b[i][0])));
+  return b[i][1] + (b[i + 1][1] - b[i][1]) * u;
 }

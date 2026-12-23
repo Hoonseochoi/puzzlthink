@@ -1,16 +1,19 @@
 // 퍼즐띵크 큐브: from a finger on the 3×3 touch grid to a turn. Pure, so every zone can be tested in every orientation.
 //
-// The play area is cut in three both ways, around the cube (camera.ts gridOf). A swipe is read from the zone it STARTS in:
+// The play area is cut in three both ways, along the blocks of the front face (camera.ts gridOf): only its centre block is
+// the centre, everything around it turns a layer. A swipe is read from the zone it STARTS in:
 //   top row sideways → the top layer · bottom row sideways → the bottom layer
 //   right column up/down → the right layer · left column up/down → the left layer
 //   centre → turns the whole cube. An edge's middle zone swiped the other way (straight up in the bottom middle: the
 //   bottom comes to the front) also turns the whole cube, but only when it is clearly that way.
-import type { Grid } from './camera';
+import { rowBend, type Grid } from './camera';
 import { mv, type Move } from './engine';
 
 export type Zone = { col: 0 | 1 | 2; row: 0 | 1 | 2 };
 const cut = (v: number, a: number, b: number) => (v < a ? 0 : v < b ? 1 : 2) as 0 | 1 | 2;
-export const zoneAt = (x: number, y: number, g: Grid): Zone => ({ col: cut(x, g.x1, g.x2), row: cut(y, g.y1, g.y2) });
+export const zoneAt = (x: number, y: number, g: Grid): Zone => ({ col: cut(x, g.x1, y < g.up || y > g.down ? g.wide : g.x2), row: cut(y - rowBend(x, g), g.y1, g.y2) });
+/** Whether a finger is set down where a twist with two fingers can begin (wider than the centre: two fingers need room). */
+export const inTwist = (x: number, y: number, { twist: t }: Grid) => Math.abs(x - t.x) <= t.w && Math.abs(y - t.y) <= t.h;
 
 export type Axis = 'x' | 'y';
 /** What a drag from a zone along an axis does: turn a screen face (sign: +1 when dragging right / down turns it clockwise), or the whole cube. */
