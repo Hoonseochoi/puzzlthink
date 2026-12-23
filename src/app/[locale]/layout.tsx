@@ -22,7 +22,7 @@ import OpenResultCelebration from '@/components/OpenResultCelebration';
 import VsIntro from '@/components/match/VsIntro';
 import OpenInvitePopup from '@/components/OpenInvite';
 import NicknamePrompt from '@/components/NicknamePrompt';
-import { AppTesterInstallPopup, AppTesterPopup } from '@/components/AppTesterInvite';
+import { AppTesterPopup } from '@/components/AppTesterInvite';
 import GlobalFooter from '@/components/GlobalFooter';
 import MobileTabBar from '@/components/MobileTabBar';
 import InstallBanner from '@/components/InstallBanner';
@@ -45,7 +45,9 @@ import { CHUNK_GUARD } from '@/lib/chunkGuard';
 import { GAMES } from '@/lib/gameCatalog';
 import { hiddenGameRoutes, playAppCss, playAppHeadScript } from '@/lib/playApp';
 import PlayAppGuard from '@/components/playApp/PlayAppGuard';
+import AppLaunchPopup from '@/components/playApp/AppLaunchPopup';
 import { AppReviewPopup } from '@/components/playApp/AppReviewAsk';
+import AppWelcomeGift from '@/components/playApp/AppWelcomeGift';
 
 // Google Play app mode (src/lib/playApp.ts): decided before the first paint; the stylesheet is inert on the web.
 const PLAY_APP_SCRIPT = playAppHeadScript(ADSENSE_CLIENT);
@@ -151,7 +153,8 @@ export default async function LocaleLayout({
           <Island name="OpenInvitePopup"><OpenInvitePopup /></Island>
           <Island name="NicknamePrompt"><NicknamePrompt /></Island>
           <Island name="AppTesterPopup"><AppTesterPopup /></Island>
-          <Island name="AppTesterInstallPopup"><AppTesterInstallPopup /></Island>
+          <Island name="AppLaunchPopup"><AppLaunchPopup /></Island>
+          <Island name="AppWelcomeGift"><AppWelcomeGift /></Island>
           <Island name="OnlineCount"><OnlineCount /></Island>
           <Island name="LiveIsland"><LiveIsland /></Island>
           <Island name="RoomChat"><RoomChat /></Island>

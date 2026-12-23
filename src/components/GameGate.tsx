@@ -77,7 +77,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const signedIn = !!user || !configured; // open rooms need an account so results are kept for both sides
   const locale = useLocale();
   // 히든 워드's open rooms are opened (hosted) only inside the Play app; anyone joins. Outside the app the create row is
-  // the tester card (AppOnlyOpenCard), and a banner under the title leads with it.
+  // the app card (AppOnlyOpenCard), and a banner under the title leads with it.
   const app = usePlayApp();
   const appOnly = isAppOnlyOpen(game);
   const locked = appOnly && !app;

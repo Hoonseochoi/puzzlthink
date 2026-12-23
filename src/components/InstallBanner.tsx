@@ -6,20 +6,26 @@ import { Download, Share, X } from 'lucide-react';
 import { usePathname } from '@/i18n/routing';
 import { useFocusState } from '@/components/focus/focusStore';
 import { GAME_FINISHED_EVENT, type GameFinishedDetail } from '@/lib/gameFinished';
-import { isPlayApp, PLAY_APP_HIDE } from '@/lib/playApp';
+import { isAndroid } from '@/lib/appTester';
+import { hasPlayApp, isStandalone, isStoreVisitor, markInstalled, pitchDue, restPitch } from '@/lib/appPitch';
+import { isPlayApp, PLAY_APP_HIDE, PLAY_STORE_URL } from '@/lib/playApp';
+import { countPromo } from '@/lib/promoEvents';
 import { isGamePath } from '@/lib/siteBus';
 import { getSupabase } from '@/lib/supabase';
+import { spotStyle, useAdClearSpot } from './useAdClearSpot';
 
 /**
- * "Add PUZZLTHINK to your home screen" (the web app, which shows ads; the Play app hides them) for phones in the
- * browser. Never in the Play app, never once installed (standalone).
+ * "Add PUZZLTHINK to your home screen" (the web app), or on Android in Korea "get the app", for phones in the browser.
+ * Never in the Play app, never once installed (standalone).
  *
  * Install routes (mode):
- *  - prompt: Android Chrome / Samsung Internet. The browser's own `beforeinstallprompt` is kept and the install button
- *    opens it (one tap). Android browsers that can't install (in-app browsers: Naver, Instagram, …) never send it,
- *    so nothing shows there.
+ *  - store: Android visitors in Korea, where the Google Play app is out: the after-game card leads to the Play Store and
+ *    the browser's own install prompt stays quiet. There is no top bar: the launch popup (playApp/AppLaunchPopup) has
+ *    that job, and the two share one 3-day rest (src/lib/appPitch.ts), so nobody gets both.
+ *  - Android anywhere else: nothing. The home-screen (web app) install is not offered on Android in any country or
+ *    language, and the browser's own prompt stays quiet there too.
  *  - ios: iPhone/iPad Safari, which has no prompt: the Share → 홈 화면에 추가 steps.
- *  - kakao: KakaoTalk's in-app browser (Android and iOS) can't install; the button hands the page to the real browser.
+ *  - kakao: KakaoTalk's in-app browser on iPhone/iPad can't install; the button hands the page to the real browser.
  *
  * Where:
  *  - top: a slim bar above the header, once (first visit), never on a game page.
@@ -32,12 +38,7 @@ import { getSupabase } from '@/lib/supabase';
  * Closing it rests it for 6 hours; from the second close on, for 3 days.
  */
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
-type Mode = 'prompt' | 'ios' | 'kakao' | null;
+type Mode = 'store' | 'ios' | 'kakao' | null;
 type Spot = 'top' | 'game';
 
 const HOUR = 3600_000;
@@ -47,12 +48,6 @@ const DISMISS_KEY = 'puzzlthink:install-dismissed'; // when it was last closed
 const CLOSES_KEY = 'puzzlthink:install-closes'; // how many times it was closed
 const SHOWN_KEY = 'puzzlthink:install-shown'; // spots shown once for good (the top bar)
 const GAME_AT_KEY = 'puzzlthink:install-game-at'; // when the after-game card last showed
-/** AdSense: ads at least 150px from anything the player taps. */
-const AD_CLEAR = 150;
-/** Ads, the dev placeholder of one, and the directly sold 히든로그 banner. */
-const AD_SELECTOR = 'ins.adsbygoogle, [data-play-hide~="ads"]:not(.ad-slot) > :last-child, [data-play-hide~="hiddenlog"]';
-/** Bars fixed to the bottom of the screen the card must stay above. */
-const BAR_SELECTOR = '[data-focus-dock], [data-focus-ui], [data-install-avoid]';
 // Pages the global header hides on (besides every game page): the top bar never pushes a board down.
 const HIDE_ON = ['/play', '/wallgo', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi'];
 
@@ -70,7 +65,7 @@ function dismissedRecently() {
 }
 const gameCardRested = () => Date.now() - num(GAME_AT_KEY) >= REST_MS;
 
-type AppEvent = 'shown_top' | 'shown_game' | 'click' | 'accepted' | 'installed' | 'open';
+type AppEvent = 'shown_top' | 'shown_game' | 'click' | 'installed' | 'open';
 const platform = () => (/Android/i.test(navigator.userAgent) ? 'android' : /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)) ? 'ios' : 'desktop');
 /** Daily counts for the install funnel and for opens of the installed app (no personal data). */
 function trackApp(event: AppEvent) {
@@ -78,48 +73,14 @@ function trackApp(event: AppEvent) {
 }
 const OPEN_DAY_KEY = 'puzzlthink:app-open-day';
 
-function isStandalone() {
-  return window.matchMedia('(display-mode: standalone)').matches
-    || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-}
-
-/** How much of the screen's bottom fixed bars cover (a game's dock, the 축소 bar, the tab bar). */
-function barsCover(): number {
-  const vh = window.innerHeight;
-  let cover = 0;
-  document.querySelectorAll<HTMLElement>(BAR_SELECTOR).forEach((bar) => {
-    const r = bar.getBoundingClientRect();
-    if (r.height === 0 || r.top < vh / 2 || getComputedStyle(bar).position !== 'fixed') return;
-    // What pokes up out of the bar counts too (the tab bar's raised 라운지 button).
-    let top = r.top;
-    bar.querySelectorAll('*').forEach((el) => { const t = el.getBoundingClientRect(); if (t.height > 0 && t.top < top) top = t.top; });
-    cover = Math.max(cover, vh - Math.max(top, vh / 2));
-  });
-  return Math.ceil(cover);
-}
-
-/** Whether any ad comes within 150px of the screen band from `from` to `to` (px from the top of the screen). */
-function adNear(from: number, to: number): boolean {
-  for (const el of document.querySelectorAll<HTMLElement>(AD_SELECTOR)) {
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 || r.height === 0) continue;
-    if (r.bottom > from - AD_CLEAR && r.top < to + AD_CLEAR) return true;
-  }
-  return false;
-}
-
 /** The "add to home screen" bar and after-game card on phones; registers the service worker everywhere. */
 export default function InstallBanner() {
   const t = useTranslations('Install');
   const pathname = usePathname();
   const focus = useFocusState();
   const [mode, setMode] = useState<Mode>(null);
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [showIosHelp, setShowIosHelp] = useState(false);
   const [spot, setSpot] = useState<Spot | null>(null); // where it is showing now
-  // Where the card sits: at the bottom (above `cover`, the fixed bars), at the top when an ad is near the bottom, or
-  // nowhere (null) while ads are near both.
-  const [place, setPlace] = useState<{ cover: number; at: 'bottom' | 'top' | null }>({ cover: 0, at: null });
   const cardRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef(focus);
   const gameRef = useRef<{ path: string; playing: boolean; counted: boolean } | null>(null); // the card now up
@@ -141,36 +102,36 @@ export default function InstallBanner() {
     // Inside the Google Play app the user already has the app: no install prompt.
     if (!mobile || isStandalone() || (PLAY_APP_HIDE.install && isPlayApp())) return () => window.removeEventListener('appinstalled', onAnyInstall);
 
-    // Android Chrome / Samsung Internet: keep the browser's install prompt for our own button (one tap to install).
-    const onPrompt = (e: Event) => {
-      e.preventDefault();
-      if (isPlayApp()) return;
-      setDeferred(e as BeforeInstallPromptEvent); setMode('prompt');
-    };
-    const onInstalled = () => { setMode(null); setSpot(null); };
+    // Android: the Play app where it is out (never once Chrome sees it installed), and no home-screen install anywhere.
+    const androidPhone = isAndroid();
+    const store = isStoreVisitor();
+    if (store) hasPlayApp().then((has) => { if (!has) setMode('store'); });
+
+    // Android browsers' own "add to home screen" bar stays quiet.
+    const onPrompt = (e: Event) => e.preventDefault();
+    const onInstalled = () => { if (!store) { setMode(null); setSpot(null); } };
     window.addEventListener('beforeinstallprompt', onPrompt);
     window.addEventListener('appinstalled', onInstalled);
 
-    // In-app browsers can't install; KakaoTalk (Android and iOS) can hand the page to the phone's real browser.
+    // In-app browsers can't install; KakaoTalk on iOS can hand the page to Safari.
     // iOS has no install prompt: Safari users add it from the Share sheet.
     const ios = /iPhone|iPad|iPod|Macintosh/.test(ua);
     const iosSafari = ios && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|Instagram|FBAN|FBAV|Line|NAVER|KAKAOTALK|DaumApps|everytimeApp|BAND/i.test(ua);
-    const fallback: Mode = /KAKAOTALK/i.test(ua) ? 'kakao' : iosSafari ? 'ios' : null;
-    // Shown a beat after load so the page paints first (and Android's own prompt event can win).
+    const fallback: Mode = androidPhone ? null : /KAKAOTALK/i.test(ua) ? 'kakao' : iosSafari ? 'ios' : null;
+    // Shown a beat after load so the page paints first.
     const timer = fallback ? window.setTimeout(() => setMode((m) => m ?? fallback), 800) : undefined;
     // First visit: the top bar, once.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- whether it was shown before lives in this browser
-    if (!shownSpots().includes('top') && !dismissedRecently()) setSpot('top');
+    if (!androidPhone && !shownSpots().includes('top') && !dismissedRecently()) setSpot('top');
 
     // After a finished game (any result): the card, once the result has landed. The rest is checked at that moment,
     // so a long session gets it again six hours later.
     let later: number | undefined;
     const tryShow = (tries: number) => {
-      if (isStandalone() || dismissedRecently() || !gameCardRested()) return;
+      if (isStandalone() || (store ? !pitchDue() : dismissedRecently() || !gameCardRested())) return;
       // Still at stake (the result screen is not up yet): look again shortly; give up if it never settles.
       if (focusRef.current.stake) { if (tries > 0) later = window.setTimeout(() => tryShow(tries - 1), 1500); return; }
       gameRef.current = { path: pathRef.current, playing: focusRef.current.playing, counted: false };
-      setPlace((p) => ({ ...p, at: null })); // measured before it is shown
       setSpot('game');
     };
     const onFinished = (e: Event) => {
@@ -199,32 +160,8 @@ export default function InstallBanner() {
     g.playing = focus.playing;
   }, [gameUp, focus.stake, focus.playing, pathname]);
 
-  // Where the card goes: above the fixed bars, and only while no ad is near it. Checked as the page scrolls,
-  // resizes and changes (ads fill late, docks come and go).
-  useEffect(() => {
-    if (!gameUp) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const vh = window.innerHeight;
-      const cover = barsCover();
-      const height = cardRef.current?.offsetHeight ?? 220;
-      // The bottom band runs to the screen's edge; the top one allows for a notch (safe area) above the card.
-      const at = !adNear(vh - cover - 12 - height, vh) ? 'bottom' : !adNear(0, 12 + 60 + height) ? 'top' : null;
-      setPlace((p) => (p.cover === cover && p.at === at ? p : { cover, at }));
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    const tick = window.setInterval(schedule, 1000);
-    schedule();
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-      window.clearInterval(tick);
-    };
-  }, [gameUp]);
+  // Above the fixed bars, and only while no ad is near it.
+  const place = useAdClearSpot(gameUp && !!mode, cardRef, mode === 'store');
 
   const onGamePage = isGamePath(pathname) || HIDE_ON.some((segment) => pathname.includes(segment));
   const topUp = !!mode && spot === 'top' && !onGamePage;
@@ -237,13 +174,14 @@ export default function InstallBanner() {
     const g = gameRef.current;
     if (!cardSeen || !g || g.counted) return;
     g.counted = true;
+    if (mode === 'store') { restPitch(); countPromo('app_shown', 'app-launch-card'); return; }
     markShown('game'); trackApp('shown_game');
-  }, [cardSeen]);
+  }, [cardSeen, mode]);
 
   if (!topUp && !cardUp) return null;
 
-  const android = mode === 'prompt';
   const dismiss = () => {
+    if (mode === 'store') { restPitch(); gameRef.current = null; setSpot(null); return; }
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
       localStorage.setItem(CLOSES_KEY, String(num(CLOSES_KEY) + 1));
@@ -252,19 +190,10 @@ export default function InstallBanner() {
     setSpot(null); // the install route (mode) stays, so it can come back after the rest
   };
 
-  const install = async () => {
+  const install = () => {
     trackApp('click');
-    if (mode === 'prompt' && deferred) {
-      await deferred.prompt();
-      const { outcome } = await deferred.userChoice;
-      setDeferred(null);
-      if (outcome === 'accepted') { trackApp('accepted'); setSpot(null); } else dismiss();
-      setMode(null); // a used prompt can't be reused; the browser sends a fresh one when it can be asked again
-    } else if (mode === 'kakao') {
-      window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(window.location.href)}`;
-    } else if (mode === 'ios') {
-      setShowIosHelp((v) => !v);
-    }
+    if (mode === 'kakao') window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(window.location.href)}`;
+    else if (mode === 'ios') setShowIosHelp((v) => !v);
   };
 
   const iosSteps = (
@@ -277,29 +206,35 @@ export default function InstallBanner() {
   if (cardUp) {
     return (
       <div
-        ref={cardRef} data-play-hide="install" role="dialog" aria-label={t('title')} aria-hidden={!cardSeen}
-        style={place.at === 'top' ? { top: 'calc(12px + env(safe-area-inset-top))' } : { bottom: place.cover ? `${place.cover + 12}px` : 'calc(12px + env(safe-area-inset-bottom))' }}
+        ref={cardRef} data-play-hide="install" role="dialog" aria-label={mode === 'store' ? t('storeTitle') : t('title')} aria-hidden={!cardSeen}
+        style={spotStyle(place)}
         className={`fixed inset-x-3 z-[60] mx-auto max-w-md rounded-[18px] border border-white/10 bg-[#17201e]/95 p-3.5 text-white shadow-[0_18px_50px_rgba(0,0,0,.45)] backdrop-blur transition-opacity duration-200 ${cardSeen ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
       >
         <div className="flex items-start gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 shrink-0 rounded-[11px] bg-white/10 p-1" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-black">{t('gameTitle')}</p>
-            <p className="mt-0.5 text-[11px] leading-4 text-white/65">{mode === 'kakao' ? t('kakaoDesc') : android ? t('gameDescAndroid') : t('gameDescIos')}</p>
+            <p className="text-[13px] font-black">{mode === 'store' ? t('storeTitle') : t('gameTitle')}</p>
+            <p className="mt-0.5 text-[11px] leading-4 text-white/65">{mode === 'store' ? t('storeDesc') : mode === 'kakao' ? t('kakaoDesc') : t('gameDescIos')}</p>
           </div>
           <button onClick={dismiss} aria-label={t('close')} className="-mr-1 -mt-1 shrink-0 p-1 text-white/45 hover:text-white"><X size={16} /></button>
         </div>
-        {mode !== 'kakao' && (
+        {mode === 'ios' && (
           <ul className="mt-2.5 flex flex-wrap gap-1.5 text-[10.5px] font-bold text-white/80">
-            {([android ? 'pointTap' : 'pointFull', 'pointSize', 'pointFree'] as const).map((k) => <li key={k} className="rounded-full bg-white/10 px-2 py-1">{t(k)}</li>)}
+            {(['pointFull', 'pointSize', 'pointFree'] as const).map((k) => <li key={k} className="rounded-full bg-white/10 px-2 py-1">{t(k)}</li>)}
           </ul>
         )}
-        {mode === 'ios' ? (
+        {mode === 'store' ? (
+          <>
+            <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" onClick={() => { countPromo('app_click', 'app-launch-card'); dismiss(); }}
+              className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white"><Download size={14} />{t('storeGo')}</a>
+            <button type="button" onClick={() => { countPromo('app_click', 'app-launch-card-installed'); markInstalled(); dismiss(); }} className="mx-auto mt-2 block text-[11.5px] font-bold text-white/50 hover:text-white">{t('storeDone')}</button>
+          </>
+        ) : mode === 'ios' ? (
           // iOS has no install button: the two steps are the whole install, so they are shown straight away.
           <div className="mt-2.5 rounded-[12px] bg-white/[0.07] px-3 py-2 text-[12px] leading-5 text-white/85">{iosSteps}</div>
         ) : (
-          <button onClick={install} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white"><Download size={14} />{mode === 'kakao' ? t('openBrowser') : t('gameInstall')}</button>
+          <button onClick={install} className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-[#ff6b4a] px-4 py-2.5 text-[13px] font-black text-white"><Download size={14} />{t('openBrowser')}</button>
         )}
       </div>
     );
@@ -312,7 +247,7 @@ export default function InstallBanner() {
         <img src="/icons/icon-192.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-[10px] bg-white/10 p-1" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13px] font-black">{t('title')}</p>
-          <p className="truncate text-[11px] text-white/55">{mode === 'kakao' ? t('kakaoDesc') : android ? t('descAndroid') : t('descIos')}</p>
+          <p className="truncate text-[11px] text-white/55">{mode === 'kakao' ? t('kakaoDesc') : t('descIos')}</p>
         </div>
         <button onClick={install} className="flex shrink-0 items-center gap-1 rounded-full bg-[#ff6b4a] px-3.5 py-2 text-xs font-black text-white">
           <Download size={13} />{mode === 'kakao' ? t('openBrowser') : t('install')}

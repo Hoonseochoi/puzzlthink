@@ -58,6 +58,7 @@ export function useIconLabel() {
     if (ref.kind === 'curse') return t('td_curse');
     if (ref.kind === 'dev') return t('dev_founder');
     if (ref.kind === 'event') return t(`ev_${ref.event}`);
+    if (ref.kind === 'app') return t('app_welcome');
     if (ref.kind === 'play') return t('playHours', { n: ref.hours });
     if (ref.game === 'blockglass') return t('crownCrystal');
     if (ref.game === 'three_doors') return t('crownLuck');

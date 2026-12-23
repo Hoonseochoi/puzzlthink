@@ -110,7 +110,7 @@ export default function OpenMatchCard({ previews }: { previews: Partial<Record<G
   // A full page load, so the game page reads #play and the open room from the URL as it mounts.
   const go = (game: GameId, code: string, variant: number) => { window.location.assign(new URL(`/${locale}${openRoomHref(game, code, variant)}`, window.location.origin)); };
   const create = async (game: GameId, variant: number) => {
-    // Website: hosting is for app testers; the game's entry screen has the card with the member's next step.
+    // Website: these rooms are opened in the app; the game's entry screen has the card that says so.
     if (isAppOnlyOpen(game) && !app) { window.location.assign(new URL(`/${locale}${GAME_MODES[game].path}#open-host`, window.location.origin)); return; }
     setCreating(`${game}-${variant}`);
     try {

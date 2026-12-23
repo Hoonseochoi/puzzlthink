@@ -35,6 +35,7 @@ import { TOWER_ICON_FLOORS, towerIconNameKey } from './puzzleTower/TowerIcons';
 import { TD_BADGE_ROOMS, tdIconNameKey } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import { AppTesterStrip } from './AppTesterInvite';
+import { usePlayApp } from './playApp/usePlayApp';
 import { openShareEvent, shareEventOpen } from '@/lib/shareEvent';
 import { SupporterCoverCard } from './SupporterCover';
 
@@ -53,6 +54,7 @@ export default function IconCollection() {
   const champ = useChampName();
   const locale = useLocale();
   const { user } = useAuth();
+  const app = usePlayApp();
   const [owned, setOwned] = useState<Set<string>>(new Set());
   const [holders, setHolders] = useState<Map<string, string>>(new Map());
   const [openTop, setOpenTop] = useState<Map<number, string>>(new Map());
@@ -91,6 +93,7 @@ export default function IconCollection() {
   }, [detailKey]);
 
   /** Under an icon: the holder's name when there is one holder, the number of holders when there are more. */
+  const openApp = () => setDetail({ key: 'app-welcome', icon: 'app-welcome', name: ti('app_welcome'), dark: true });
   const holderLine = (key: string) => {
     const c = counts.get(key);
     return !c || c.n === 0 ? null : c.n === 1 ? c.nickname : t('holdersCount', { n: c.n });
@@ -260,6 +263,23 @@ export default function IconCollection() {
           </ul>
           <AppTesterStrip className="relative mt-4" />
         </section>
+
+        {/* The Play app's welcome gift (20280101001100_app_welcome.sql). It is something a member finds inside the app, so the
+            website never advertises it (Google Play policy: no reward for installing): shown here once owned, or in the app. */}
+        {(owned.has('app-welcome') || app) && (
+          <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#a5efe9]/45 bg-[radial-gradient(ellipse_at_50%_0%,#12408f,#060f28_75%)] p-5 text-white sm:p-6">
+            <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#5fd9ff]/20 blur-3xl" />
+            <h2 className="relative flex items-center gap-2 font-mono text-lg font-black tracking-[0.18em]"><Sparkles size={18} className="text-[#a5efe9]" />{t('appTitle')}</h2>
+            <div role="button" tabIndex={0} onClick={openApp} onKeyDown={(e) => { if (e.key === 'Enter') openApp(); }}
+              className={`relative mx-auto mt-5 flex max-w-[260px] cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/40 ${owned.has('app-welcome') ? 'border-[#a5efe9]/70 bg-[#a5efe9]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+              {owned.has('app-welcome') && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#a5efe9] text-[#0b2a6b]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+              <Stone name={ti('app_welcome')} size={104} icon="app-welcome" />
+              <span className="mt-3 text-sm font-black text-[#d6f6ff]">{ti('app_welcome')}</span>
+              <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t('appWelcomeDesc')}</span>
+              {holderLine('app-welcome') && <span className="mt-1.5 flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#a5efe9]"><Users size={10} />{holderLine('app-welcome')}</span>}
+            </div>
+          </section>
+        )}
 
         {/* EVENT: limited-time event icons — ev-share (S, 우수 게시글) and ev-share-a (A, every verified post):
             20280101000500_share_event.sql, 20280101000600_share_event_tiers.sql, src/components/ShareEvent.tsx */}
