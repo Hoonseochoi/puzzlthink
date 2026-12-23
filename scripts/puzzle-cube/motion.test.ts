@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { applied, faceletText, mv, moveInView, randomMoves, solvedCube, turnView, type Move } from '../../src/lib/cube/engine';
 import { Motion } from '../../src/lib/cube/motion';
 import { Hands } from '../../src/lib/cube/hands';
+import { gridOf } from '../../src/lib/cube/camera';
 import { gripFor, type Zone } from '../../src/lib/cube/gesture';
 
 const W = 375, H = 700;
@@ -28,7 +29,8 @@ function run(r: ReturnType<typeof rig>, swipes: Swipe[], hz = 60, frame = 1000 /
   for (let t = 0; t < end; t += frame) ev.push({ t, f: () => r.m.step(frame / 1000) });
   ev.sort((a, b) => a.t - b.t).forEach((e) => e.f());
 }
-const mid = (z: Zone): [number, number] => [(z.col + 0.5) * W / 3, (z.row + 0.5) * H / 3];
+const G = gridOf(W, H), midX = (G.x1 + G.x2) / 2, midY = (G.y1 + G.y2) / 2;
+const mid = (z: Zone): [number, number] => [[G.x1 / 2, midX, (G.x2 + W) / 2][z.col], [G.y1 / 2, midY, (G.y2 + H) / 2][z.row]];
 /** A swipe of a random comfortable length for a screen move, from a random fitting zone. */
 function swipeFor(m: Move, id: number, at: number, ms: number, rnd: () => number): Swipe {
   const f = Math.floor(m / 3), cw = m % 3 === 0;
@@ -83,16 +85,16 @@ test('opposite layers turn together under two thumbs', () => {
 
 test('the centre turns the whole cube; layers then act on what is seen there', () => {
   const r = rig();
-  run(r, [{ id: 1, from: [230, 350], to: [150, 350], at: 0, ms: 110 }]); // flick left: y
+  run(r, [{ id: 1, from: [midX + 10, midY], to: [midX - 70, midY], at: 0, ms: 110 }]); // flick left: y
   assert.equal(r.m.view, turnView(0, 0, 1)); assert.deepEqual(r.log, []);
   run(r, [swipeFor(mv(1, 1), 1, 0, 80, rng(3))]);
   assert.deepEqual(r.log, [moveInView(turnView(0, 0, 1), mv(1, 1))]); settled(r.m);
   const look = rig(); // a small slow look comes back to where it was
-  run(look, [{ id: 1, from: [187, 350], to: [205, 340], at: 0, ms: 500 }]); assert.equal(look.m.view, 0);
+  run(look, [{ id: 1, from: [midX, midY], to: [midX + 18, midY - 10], at: 0, ms: 500 }]); assert.equal(look.m.view, 0);
   const calm = rig(); // a calm drag that was clearly meant turns it, whatever the angle came to
-  run(calm, [{ id: 1, from: [150, 350], to: [225, 352], at: 0, ms: 500 }]); assert.equal(calm.m.view, turnView(0, 0, -1));
+  run(calm, [{ id: 1, from: [midX - 20, midY], to: [midX + 55, midY + 2], at: 0, ms: 500 }]); assert.equal(calm.m.view, turnView(0, 0, -1));
   const far = rig(); // dragged most of the way round to the back and let go: upright again, seen from there
-  run(far, [{ id: 1, from: [130, 350], to: [350, 350], at: 0, ms: 900 }]); assert.equal(far.m.view, turnView(0, 0, -1));
+  run(far, [{ id: 1, from: [midX - 20, midY], to: [midX + 200, midY], at: 0, ms: 900 }]); assert.equal(far.m.view, turnView(0, 0, -1));
 });
 
 test('a two-finger twist in the centre turns the front; two thumbs in the side columns never do', () => {

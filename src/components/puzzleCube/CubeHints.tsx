@@ -32,7 +32,7 @@ export function ZoneLines({ faint = false }: { faint?: boolean }) {
   const line = `absolute border-current ${faint ? 'opacity-[.13]' : 'opacity-35'} border-dashed`;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden data-cube-zones>
-      <i className={`${line} inset-x-0 border-t-2`} style={{ top: 'var(--pc-y1)' }} /><i className={`${line} inset-x-0 border-t-2`} style={{ top: 'var(--pc-y2)' }} />
+      {['var(--pc-row-y1)', 'var(--pc-row-y2)'].map((clipPath) => <i key={clipPath} className={`absolute inset-0 ${faint ? 'opacity-[.13]' : 'opacity-35'}`} style={{ clipPath, background: 'repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 10px)' }} />)}
       <i className={`${line} inset-y-0 border-l-2`} style={{ left: 'var(--pc-x1)' }} /><i className={`${line} inset-y-0 border-l-2`} style={{ left: 'var(--pc-x2)' }} />
     </div>
   );
@@ -44,8 +44,10 @@ export function SwipeHint({ swipe, soft = false, foot = 0 }: { swipe: Swipe; sof
   const spot = { top: 'items-center justify-center pt-10', bottom: 'items-center justify-center pb-6', left: 'items-center justify-start pl-3 md:justify-end', right: 'items-center justify-end pr-3 md:justify-start', centre: 'items-center justify-center', front: 'items-center justify-center' }[swipe.zone];
   // `foot`: a panel of this height covers the bottom; the arrow sits just above it
   const above = foot && swipe.zone === 'bottom' ? { alignItems: 'flex-end', bottom: foot + 4, paddingBottom: 0 } : undefined;
+  // straight up or down from an edge is for the middle column only
+  const column = (swipe.zone === 'top' || swipe.zone === 'bottom') && (swipe.dir === 'up' || swipe.dir === 'down') ? { left: ZONE.centre.left, right: 'auto', width: ZONE.centre.width } : undefined;
   return (
-    <div style={{ ...ZONE[swipe.zone], ...above }} className={`pointer-events-none absolute flex ${spot} ${soft ? '' : 'pc-zone'}`} aria-hidden data-cube-hint={`${swipe.zone}-${swipe.dir}${swipe.twice ? '-2' : ''}`}>
+    <div style={{ ...ZONE[swipe.zone], ...above, ...column }} className={`pointer-events-none absolute flex ${spot} ${soft ? '' : 'pc-zone'}`} aria-hidden data-cube-hint={`${swipe.zone}-${swipe.dir}${swipe.twice ? '-2' : ''}`}>
       <span className={`pc-swipe pc-swipe-${swipe.dir} relative grid h-14 w-14 place-items-center rounded-full bg-[#e8337a] text-white shadow-[0_8px_24px_rgba(232,51,122,.45)] ring-4 ring-white/70`}>
         <Icon size={28} strokeWidth={3.2} />
         {swipe.twice && <b className="absolute -right-2 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#1b2436] px-1 text-[12px] font-black">×2</b>}

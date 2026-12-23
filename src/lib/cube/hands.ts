@@ -8,7 +8,7 @@
 //     the first is decided, and when it is decided itself, the first is finished at once. No swipe is dropped.
 import { gridOf, type Grid } from './camera';
 import { faceInView, turnView } from './engine';
-import { gripFor, lockAxis, zoneAt, LOCK_PX, type Axis, type Zone } from './gesture';
+import { gripFor, inTwist, lockAxis, zoneAt, LOCK_PX, type Axis, type Zone } from './gesture';
 import type { Motion, Turning } from './motion';
 
 type Finger = {
@@ -51,7 +51,7 @@ export class Hands {
   private twist: { ids: [number, number]; from: number; turn: Turning | null; last: number; t: number; v: number } | null = null;
   private now = 0;
   w = 1; h = 1; unit = 70;
-  grid: Grid = { x1: 0, x2: 1, y1: 0, y2: 1, end: 1 };
+  grid: Grid = gridOf(1, 1);
   /** Players' own setting: 1 = normal; more = less finger travel for a turn. */
   sensitivity = 1;
   /** Layers can be turned (off while a result is shown); the whole cube can always be looked at. */
@@ -72,11 +72,11 @@ export class Hands {
     const zone = zoneAt(x, y, this.grid);
     const f: Finger = { x0: x, y0: y, t0: t, x, y, t, zone, mode: 'wait', axis: 'x', sign: 1, face: 0, turn: null, bx: x, by: y, trail: [{ x, y, t }] };
     this.fingers.set(id, f);
-    // two fingers both set down in the centre: a twist, which turns the front layer. Two thumbs at play start in the
-    // outer zones, so this can never be read out of ordinary swipes.
-    if (zone.col === 1 && zone.row === 1 && this.layers && !this.twist) {
+    // two fingers set down together around the centre, neither on its way with a layer: a twist, which turns the front
+    // layer. Two thumbs at play start further out.
+    if (inTwist(x, y, this.grid) && this.layers && !this.twist) {
       for (const [oid, o] of this.fingers) {
-        if (oid === id || o.zone.col !== 1 || o.zone.row !== 1 || !['wait', 'cube', 'later'].includes(o.mode) || t - o.t0 > 300) continue;
+        if (oid === id || !inTwist(o.x0, o.y0, this.grid) || !['wait', 'cube', 'later'].includes(o.mode) || t - o.t0 > 300) continue;
         if (o.mode === 'cube') this.motion.setView(this.motion.view);
         o.mode = 'twist'; f.mode = 'twist';
         this.twist = { ids: [oid, id], from: Math.atan2(f.y - o.y, f.x - o.x), turn: null, last: 0, t, v: 0 };

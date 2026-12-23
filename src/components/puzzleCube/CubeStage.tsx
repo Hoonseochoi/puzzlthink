@@ -5,7 +5,7 @@
 // same frame it arrives in: pointer events of a frame run just before its animation callback, which draws them.
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import { type Cube, type Move, type View, faceInView, isSolved, mv, randomMoves, solvedCube } from '@/lib/cube/engine';
-import { camera, gridOf } from '@/lib/cube/camera';
+import { camera, gridOf, rowBend } from '@/lib/cube/camera';
 import { KEY_FACE, KEY_VIEW } from '@/lib/cube/gesture';
 import { Hands } from '@/lib/cube/hands';
 import { Motion } from '@/lib/cube/motion';
@@ -182,6 +182,9 @@ class Engine {
     const [top, bottom] = this.want(), free = { top, bottom }, g = gridOf(this.boxW, this.boxH, free, this.edge);
     this.hands.resize(this.boxW, this.boxH, g, camera(this.boxW, this.boxH, free).unit);
     for (const k of ['x1', 'x2', 'y1', 'y2'] as const) this.box.style.setProperty(`--pc-${k}`, `${g[k].toFixed(1)}px`);
+    // the rows' cuts as they run round the cube, 2 px thick
+    const xs = [0, ...g.bend.map((b) => b[0]), this.boxW], line = (y: number) => xs.map((x) => `${x.toFixed(1)}px ${(y + rowBend(x, g)).toFixed(1)}px`);
+    for (const k of ['y1', 'y2'] as const) this.box.style.setProperty(`--pc-row-${k}`, `polygon(${[...line(g[k]), ...line(g[k] + 2).reverse()].join(', ')})`);
   }
   size() { const r = this.box.getBoundingClientRect(); this.boxH = Math.max(1, r.height); this.boxW = Math.max(1, r.width); this.edge = Math.max(12, this.box.querySelector<HTMLElement>('[data-safe]')?.offsetHeight ?? 0); this.lay(); this.gl?.resize(r.width, r.height, this.dpr); this.stats.dpr = this.dpr; this.wake(); this.draw(performance.now()); }
 

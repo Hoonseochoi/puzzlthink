@@ -2,7 +2,7 @@
 // through the camera that draws them, and the layer and its direction are read off the picture.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TILT, camera, gridOf, lookMatrix } from '../../src/lib/cube/camera';
+import { TILT, camera, gridOf, lookMatrix, rowBend } from '../../src/lib/cube/camera';
 import { HOME, applied, faceInView, faceletText, mv, randomMoves, solvedCube, type Cube, type Move } from '../../src/lib/cube/engine';
 import { KEY_FACE } from '../../src/lib/cube/gesture';
 import { Hands } from '../../src/lib/cube/hands';
@@ -69,7 +69,7 @@ const SWIPES: Swipe[] = [0, 1, 2].flatMap((col) => [0, 1, 2].flatMap((row) => ([
 const isLayer = (s: Swipe) => (s.axis === 'x' ? s.row !== 1 : s.col !== 1);
 const sideOf = (s: Swipe) => (s.axis === 'x' ? (s.row === 0 ? 'top' : 'bottom') : s.col === 0 ? 'left' : 'right');
 const LAYERS = SWIPES.filter(isLayer), ROUND = SWIPES.filter((s) => !isLayer(s));
-const goOf = (s: Swipe, id: number, at: number, ms: number, len = 118): Go => { const x = cx[s.col], y = cy[s.row], d = (len / 2) * s.dir; return s.axis === 'x' ? { id, at, ms, from: [x - d, y], to: [x + d, y] } : { id, at, ms, from: [x, y - d], to: [x, y + d] }; };
+const goOf = (s: Swipe, id: number, at: number, ms: number, len = 118): Go => { const d = (len / 2) * s.dir, x = cx[s.col], y = cy[s.row] + rowBend(s.axis === 'x' ? x - d : x, G); return s.axis === 'x' ? { id, at, ms, from: [x - d, y], to: [x + d, y] } : { id, at, ms, from: [x, y - d], to: [x, y + d] }; };
 const same = (a: Quat, b: Quat) => Math.abs(a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3]) > 0.99999;
 const poseOf = (m: Motion) => { const o = new Float32Array(104); m.pose(o); return o; };
 /** What is drawn is the cube, upright, at the usual tilt. */
@@ -131,7 +131,7 @@ test('any drag of the whole cube, however crooked, ends upright, a quarter this 
   const rnd = rng(5); let stayed = 0;
   for (let i = 0; i < 1500; i++) {
     const v = Math.floor(rnd() * 24), r = rig(solvedCube(), v), p = (): [number, number] => [30 + rnd() * 315, 60 + rnd() * 680];
-    const from: [number, number] = [cx[1] + (rnd() - 0.5) * 90, cy[1] + (rnd() - 0.5) * 120], before = picture(r.m);
+    const from: [number, number] = [cx[1] + (rnd() - 0.5) * 50, cy[1] + (rnd() - 0.5) * 50], before = picture(r.m);
     run(r, [{ id: 1, from, via: p(), to: p(), at: 0, ms: 60 + rnd() * 900 }], 700);
     atRest(r); assert.deepEqual(r.log, [], 'crossing other zones never turns a layer');
     const now = picture(r.m), turnedX = now.every((q, c) => Math.abs(q.at[0] - before[c].at[0]) < 0.01), turnedY = now.every((q, c) => Math.abs(q.at[1] - before[c].at[1]) < 0.01);
