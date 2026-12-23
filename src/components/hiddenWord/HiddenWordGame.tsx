@@ -24,6 +24,7 @@ import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTra
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 
@@ -470,6 +471,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
           );
         })}
       </ul>
+      <GameReviews game={level === 'plus' ? 'hidden_word_plus' : 'hidden_word'} className="mt-5" />
       {/* website members: 히든 워드 오픈 대전 is in the Play app only (the tester invitation) */}
       {!inTower && <AppOnlyOpenCard compact className="mt-5" />}
     </section>

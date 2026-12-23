@@ -14,6 +14,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
@@ -869,6 +870,7 @@ function ResultPanel({ t, outcome, soloOut, source, moves, min, ms, hints, signe
         </p>
       )}
       {source.kind === 'lot' && !signedIn && <div className="mt-3 flex justify-center"><AuthButton full source="parking" /></div>}
+      <GameReviews game="parking" className="mt-4" />
     </div>
   );
 }

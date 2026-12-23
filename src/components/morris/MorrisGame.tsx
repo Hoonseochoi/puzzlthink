@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -129,7 +130,7 @@ export default function MorrisGame() {
                   <p className="mt-3 font-mono text-3xl font-black">{wins.you}<span className="mx-2 text-white/30">:</span>{wins.ai}</p>
                   {matchOver
                     ? <><ResultAd className="mt-1" /><button type="button" onClick={newMatch} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={15} />{t('newMatch')}</button>
-                      <button type="button" onClick={() => setHiddenMatch(matchNo)} className={`${BTN} mt-2 w-full py-2.5`}>{t('viewBoard')}</button></>
+                      <button type="button" onClick={() => setHiddenMatch(matchNo)} className={`${BTN} mt-2 w-full py-2.5`}>{t('viewBoard')}</button><GameReviews game="nine_mens_morris" className="mt-4" /></>
                     : <button type="button" onClick={nextRound} className={`${BTN_ACCENT} mt-4 w-full py-3`}>{t('nextRound')}<ChevronRight size={15} /></button>}
                 </div>
               </ResultLayer>

@@ -9,6 +9,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
 import HomeButton from '@/components/ui/HomeButton';
@@ -214,7 +215,7 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
                 <TurnStage key={`${state.sid}-${state.round}-${state.turnNo}`} state={state} turn={turn} mySeat={mySeat} name={name} seconds={seconds} t={t}
                   onHint={(word, s, rev) => dispatch({ t: 'hint', word, s, rev })} onGuess={(words, s, ok) => dispatch({ t: 'guess', words, s, ...(ok === undefined ? {} : { ok }) })} onNext={() => dispatch({ t: 'next' })} />
               )}
-              {phase === 'finished' && <OverStage state={state} mySeat={mySeat} name={name} t={t} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
+              {phase === 'finished' && <OverStage state={state} mySeat={mySeat} name={name} t={t} plus={plus} isHost={!!me?.isHost} starting={starting} onAgain={() => void start()} />}
               {!playing && phase !== 'finished' && <p className="mt-3 text-center text-xs text-white/45">{r.spectating}</p>}
             </div>
             <PlayAreaAd />
@@ -504,7 +505,7 @@ function TurnEnd({ state, turn, name, t, canNext, onNext }: { state: HwrRoom; tu
   );
 }
 
-function OverStage({ state, mySeat, name, t, isHost, starting, onAgain }: { state: HwrRoom; mySeat: number | null; name: (s: number) => string; t: HwCopy; isHost: boolean; starting: boolean; onAgain: () => void }) {
+function OverStage({ state, mySeat, name, t, plus, isHost, starting, onAgain }: { state: HwrRoom; mySeat: number | null; name: (s: number) => string; t: HwCopy; plus: boolean; isHost: boolean; starting: boolean; onAgain: () => void }) {
   const r = t.room;
   const [a, b] = state.scores;
   const winner = a === b ? null : a > b ? 0 : 1;
@@ -536,6 +537,7 @@ function OverStage({ state, mySeat, name, t, isHost, starting, onAgain }: { stat
           </li>
         ))}
       </ul>
+      <GameReviews game={plus ? 'hidden_word_plus' : 'hidden_word'} className="mt-5" />
       <AppOnlyOpenCard compact className="mt-5" />
     </section>
   );

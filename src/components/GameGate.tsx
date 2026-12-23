@@ -6,7 +6,7 @@ import { BookOpen, Bot, ChevronRight, ChevronUp, DoorOpen, Flame, House, KeyRoun
 import { Link, useRouter } from '@/i18n/routing';
 import { GAMES, isOriginal, type GameId } from '@/lib/gameCatalog';
 import { isRoomCode } from '@/lib/room';
-import { type OpenRoomRow, isAppOnlyOpen, listOpenRooms, saveTitle } from '@/lib/openRooms';
+import { type OpenRoomRow, isAppOnlyOpen, listOpenRooms, saveTitle, statsId } from '@/lib/openRooms';
 import { joinLobby } from '@/lib/aiLobby';
 import { AppHostBanner, AppOnlyOpenCard } from './AppTesterInvite';
 import { usePlayApp } from './playApp/usePlayApp';
@@ -20,6 +20,8 @@ import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 import Island from './Island';
+import GameReviews from './reviews/GameReviews';
+import { useBlockMode } from './logic/blockStackMode';
 import { useOverAd } from '@/lib/useOverAd';
 import { hasTitleScreen, gameTheme } from '@/lib/gameTheme';
 import { GENRE, GENRE_LABEL, moreGames } from '@/lib/gameGenre';
@@ -80,6 +82,7 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
   const appOnly = isAppOnlyOpen(game);
   const locked = appOnly && !app;
   const variants = openVariants(game);
+  const blockMode = useBlockMode(); // 유리 블록 is reviewed apart from 블록쌓기
 
   // Open rooms waiting for players: refreshed every 10 s while the entry screen is showing.
   useEffect(() => {
@@ -340,6 +343,9 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
           )}
 
           {tutorial && <a href="#how-to-play" className={`mt-4 inline-flex items-center gap-2 text-sm font-bold underline-offset-4 hover:underline ${muted}`}><BookOpen size={15} />{t('howToPlay')}</a>}
+
+          {/* 게임 리뷰: what players say, with their records (the picked mode's in 블록쌓기) */}
+          {game !== 'missingStudy' && <GameReviews game={game === 'blockstack' ? blockMode : statsId(game)} place="page" tone={tone} className="mt-4" />}
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowLeftRight, Check, ChevronDown, Flag, GraduationCap, Loader2, Megaphone, RotateCcw, SkipForward, Target, Trophy, WifiOff, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -316,6 +317,7 @@ export default function MysterySignGame() {
                 ))}
               </ul>
               <p className="mt-3 text-center text-[11px] text-white/35">{c.noRulesShown}</p>
+              <GameReviews game="mystery_sign" className="mt-4" />
             </div>
           )}
         </section>

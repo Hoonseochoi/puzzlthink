@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Eye, Flag, Hexagon, RotateCcw, SkipForward, Timer, Trophy, Tv, Shuffle, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
@@ -206,6 +207,7 @@ export default function HexagonGame() {
                   <span className={`w-10 text-right font-mono font-black ${p.found.length - p.wrong > 0 ? 'text-[#7ee2ae]' : p.found.length - p.wrong < 0 ? 'text-[#ff9b94]' : 'text-white/40'}`}>{p.found.length - p.wrong > 0 ? '+' : ''}{p.found.length - p.wrong}</span>
                 </li>
               ))}</ul>
+              <GameReviews game="hexagon" className="mt-4" />
             </div>
           )}
 

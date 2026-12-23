@@ -26,6 +26,7 @@ import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
 
 const ACCENT = '#ffd166';
 
@@ -208,6 +209,7 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
             {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
             {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
             {finished && me?.isHost && colorRulePanel}
+            {finished && <GameReviews game="blind_gomoku" />}
             <section className={PANEL}>
               <div className="mb-3 flex items-center justify-between"><h2 className={PANEL_TITLE}>{t('players')}</h2><span className={CHIP}><Users size={12} />{state.seats.filter(Boolean).length}/2</span></div>
               <div className="space-y-2">
