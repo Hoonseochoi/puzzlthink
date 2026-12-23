@@ -2,7 +2,8 @@
 
 // Google Play app only (src/lib/playApp.ts): ask for a Play Store review. Who and how often: src/lib/appReview.ts.
 //  - AppReviewPopup: a card after a finished game, at most once a day, once the result has landed (the same signal and
-//    timing as the website's after-game card, InstallBanner): nothing at stake, no dialog open, no ad within 150px.
+//    timing as the website's after-game card, InstallBanner): nothing at stake, no dialog open, no ad within 150px. With no
+//    clear spot on the result, it waits for the page the player goes to next.
 //  - AppReviewCard: under the result, where the web shows the support card (hidden in the app). It stays away on a
 //    result the popup is about to come up on.
 // Google Play policy: no reward for a review, no asking for a rating, the same buttons for everyone whatever they think of
@@ -14,12 +15,13 @@ import { useLocale } from 'next-intl';
 import { PenLine, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useFocusState } from '@/components/focus/focusStore';
-import { modalOpen, spotStyle, useAdClearSpot } from '@/components/useAdClearSpot';
+import { spotStyle, useAdClearSpot } from '@/components/useAdClearSpot';
 import { usePathname } from '@/i18n/routing';
 import { markAskedToday, markReviewed, popupDueToday, reviewed, syncReviewed } from '@/lib/appReview';
 import { GAME_FINISHED_EVENT, type GameFinishedDetail } from '@/lib/gameFinished';
 import { PLAY_STORE_URL, isPlayApp } from '@/lib/playApp';
 import { countPromo } from '@/lib/promoEvents';
+import { isGamePath } from '@/lib/siteBus';
 import { usePlayApp } from './usePlayApp';
 
 const COPY = {
@@ -71,11 +73,13 @@ export function AppReviewPopup() {
   const uid = user?.id ?? null;
   const focus = useFocusState();
   const pathname = usePathname();
-  const [up, setUp] = useState(false);
+  // A game has ended and the ask is due. `result`: the page whose result is still up (null once the next game starts there).
+  const [armed, setArmed] = useState<{ result: string | null } | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const focusRef = useRef(focus);
   const pathRef = useRef(pathname);
-  const from = useRef<{ path: string; playing: boolean; counted: boolean } | null>(null); // the result it came up on
+  const playingRef = useRef(false); // `playing` as the result came up: some games keep it on under their result
+  const asked = useRef(false);
   useEffect(() => { focusRef.current = focus; pathRef.current = pathname; });
 
   useEffect(() => { if (app && uid) void syncReviewed(uid); }, [app, uid]);
@@ -83,43 +87,45 @@ export function AppReviewPopup() {
   useEffect(() => {
     if (!app) return;
     let timer: number | undefined;
-    const tryShow = (tries: number) => {
+    const arm = (tries: number) => {
       if (!popupDueToday()) return;
-      // The result is not up yet, or a celebration is on: look again shortly, give up if it never settles.
-      if (focusRef.current.stake || modalOpen()) { if (tries > 0) timer = window.setTimeout(() => tryShow(tries - 1), 1500); return; }
-      from.current = { path: pathRef.current, playing: focusRef.current.playing, counted: false };
-      setUp(true);
+      // The result is not up yet: look again shortly, give up if it never settles.
+      if (focusRef.current.stake) { if (tries > 0) timer = window.setTimeout(() => arm(tries - 1), 1500); return; }
+      playingRef.current = focusRef.current.playing;
+      asked.current = false;
+      setArmed({ result: pathRef.current });
     };
     const onFinished = (e: Event) => {
       const delay = (e as CustomEvent<GameFinishedDetail>).detail?.delayMs ?? 0;
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => tryShow(12), Math.max(2500, delay + 1800));
+      timer = window.setTimeout(() => arm(6), Math.max(2500, delay + 1800));
     };
     window.addEventListener(GAME_FINISHED_EVENT, onFinished);
     return () => { window.clearTimeout(timer); window.removeEventListener(GAME_FINISHED_EVENT, onFinished); };
   }, [app]);
 
-  // It leaves when the next game starts or the page changes. Not seen by then (an ad or a dialog in the way the whole
-  // time): not counted as asked, so the next result tries again.
+  // On the result, or on the page the player goes to next: many results have an ad in the middle of the screen, or are a
+  // dialog themselves, and leave no spot. Never on a game page past that result. Once seen, any move ends it.
+  const onResult = !!armed && armed.result === pathname;
   useEffect(() => {
-    const g = from.current;
-    if (!up || !g) return;
-    if (focus.stake || pathname !== g.path || (focus.playing && !g.playing)) { from.current = null; setUp(false); return; }
-    g.playing = focus.playing;
-  }, [up, focus.stake, focus.playing, pathname]);
+    if (!armed || armed.result === null) return;
+    const moved = pathname !== armed.result || focus.stake || (focus.playing && !playingRef.current);
+    if (moved) setArmed(asked.current ? null : { result: null });
+    else playingRef.current = focus.playing;
+  }, [armed, focus.stake, focus.playing, pathname]);
+  const up = !!armed && !focus.stake && (onResult || (armed.result === null && !isGamePath(pathname)));
 
   const place = useAdClearSpot(up, cardRef, true);
   const seen = up && !!place.at;
   useEffect(() => {
-    const g = from.current;
-    if (!seen || !g || g.counted) return;
-    g.counted = true;
+    if (!seen || asked.current) return;
+    asked.current = true;
     markAskedToday();
     countPromo('app_shown', 'app-review-popup');
   }, [seen]);
 
   if (!up) return null;
-  const close = () => { from.current = null; setUp(false); };
+  const close = () => setArmed(null);
   const later = () => { countPromo('app_click', 'app-review-later'); close(); };
   return (
     <div ref={cardRef} role="dialog" aria-label={c.title} aria-hidden={!seen} data-app-review style={spotStyle(place)}

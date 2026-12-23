@@ -44,15 +44,21 @@ export const modalOpen = () => !!document.querySelector('[role="dialog"][aria-mo
 export type AdClearSpot = { cover: number; at: 'bottom' | 'top' | null };
 const NOWHERE: AdClearSpot = { cover: 0, at: null };
 
+const SETTLE_MS = 500;
+const TICK_MS = 300;
+
 /**
  * The spot for a card while `up`: checked as the page scrolls, resizes and changes (ads fill late, docks come and go).
- * `yieldToModal`: nowhere while a dialog is open, too. Starts at null: the card is measured before it is shown.
+ * `yieldToModal`: nowhere while a dialog is open, too. Starts at null: the card is measured before it is shown, and a new
+ * spot has to hold for half a second (a page still drawing, or one being scrolled, moves its ads). Leaving one is at once.
  */
 export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>, yieldToModal = false): AdClearSpot {
   const [place, setPlace] = useState<AdClearSpot>(NOWHERE);
   useEffect(() => {
     if (!up) return;
     let frame = 0;
+    let shown = NOWHERE;
+    let next = { ...NOWHERE, since: 0 };
     const measure = () => {
       frame = 0;
       const vh = window.innerHeight;
@@ -61,12 +67,16 @@ export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>,
       // The bottom band runs to the screen's edge; the top one allows for a notch (safe area) above the card.
       const at = yieldToModal && modalOpen() ? null
         : !adNear(vh - cover - 12 - height, vh) ? 'bottom' : !adNear(0, 12 + 60 + height) ? 'top' : null;
-      setPlace((p) => (p.cover === cover && p.at === at ? p : { cover, at }));
+      const now = performance.now();
+      if (at !== next.at || cover !== next.cover) next = { cover, at, since: now };
+      if (at === shown.at && (cover === shown.cover || !at)) return;
+      shown = !at || now - next.since >= SETTLE_MS ? { cover, at } : NOWHERE;
+      setPlace((p) => (p.cover === shown.cover && p.at === shown.at ? p : shown));
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-    const tick = window.setInterval(schedule, 1000);
+    const tick = window.setInterval(schedule, TICK_MS);
     schedule();
     return () => {
       if (frame) cancelAnimationFrame(frame);

@@ -96,7 +96,7 @@ export default function AppLaunchPopup() {
       <span aria-hidden="true" className="absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,.35)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.35)_1px,transparent_1px)] [background-size:30px_30px] [mask-image:linear-gradient(225deg,#000,transparent_65%)]" />
       <div className="relative h-[128px] overflow-hidden">
         <PhonePreview />
-        <div className="flex h-full flex-col justify-center pl-4 pr-[132px]">
+        <div className="flex h-full flex-col justify-center pl-4 pr-[146px]">
           {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon, a fixed small file */}
           <img src="/icons/maskable-192.png" alt="" width={38} height={38} className="h-[38px] w-[38px] rounded-[11px] shadow-[0_6px_14px_rgba(0,0,0,.4)] ring-1 ring-white/80" />
           <h2 id="app-launch-title" className="mt-2 break-keep text-[18px] font-black leading-[22px] tracking-[-0.04em]">{c.title}</h2>
@@ -122,7 +122,7 @@ export default function AppLaunchPopup() {
 function PhonePreview() {
   const stone = (x: number, y: number, r: number, fill: string) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={fill} />;
   return (
-    <svg viewBox="0 0 190 220" width="190" height="220" aria-hidden="true" className="absolute right-4 top-4 h-auto w-[104px] rotate-[5deg] overflow-visible drop-shadow-[0_12px_20px_rgba(0,0,0,.45)]">
+    <svg viewBox="0 0 190 220" width="190" height="220" aria-hidden="true" className="absolute right-9 top-4 h-auto w-[100px] rotate-[5deg] overflow-visible drop-shadow-[0_12px_20px_rgba(0,0,0,.45)]">
       <rect x="0" y="0" width="190" height="260" rx="26" fill="#0a0d0e" />
       <rect x="1.5" y="1.5" width="187" height="257" rx="24.5" fill="none" stroke="#ffffff" strokeOpacity=".28" strokeWidth="1.5" />
       <rect x="7" y="7" width="176" height="246" rx="20" fill="#f3f0e8" />
