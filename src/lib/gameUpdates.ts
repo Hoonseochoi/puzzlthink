@@ -1837,7 +1837,7 @@ for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...l
 
 // 게임 리뷰 (src/components/reviews): one note for every game that has reviews.
 const REVIEW_NOTE: GameUpdate = {
-  date: '12/23', icon: MessageSquareText,
+  date: '12/24', icon: MessageSquareText,
   ko: { title: '게임이 끝나면 별점과 리뷰를 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별점을 고르고 짧은 리뷰를 써 보세요. 리뷰 옆에는 그 사람의 게임 기록이 함께 보여요.' },
   en: { title: 'Rate and review a game when it ends', desc: 'Pick your stars and write a short review on the result screen or the game page. Each review shows its author\'s record in that game.' },
 };
