@@ -6,6 +6,7 @@ import { CrownStone, HellStone, Tile2048, parseIcon, OpenStone } from './Profile
 import { MissionStone } from './MissionIcons';
 import { TesterStone } from './TesterIcons';
 import { EvShareAStone, EvShareStone } from './ShareEventIcon';
+import { AppWelcomeStone } from './playApp/AppWelcomeStone';
 import { LiarStone } from './hiddenWordLiar/LiarArt';
 import { TowerStone } from './logic/TowerStone';
 import { DetectiveStone } from './DetectiveIcons';
@@ -278,6 +279,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'dev') return <DevStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'tester') return <TesterStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'event') return ref.event === 'shareA' ? <EvShareAStone id={id} name={name} size={size} /> : <EvShareStone id={id} name={name} size={size} />;
+  if (ref?.kind === 'app') return <AppWelcomeStone id={id} name={name} size={size} />;
   if (ref?.kind === 'play') return <PlayTimeStone id={id} name={name} size={size} hours={ref.hours} />;
   const ranker = pieceRank != null && pieceRank <= 10;
   const crown = ranker && pieceRank <= 3;

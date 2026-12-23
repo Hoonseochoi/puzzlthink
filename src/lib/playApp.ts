@@ -42,20 +42,16 @@ export const PLAY_APP_FINGERPRINTS = {
 } as const;
 
 /**
- * The closed test's opt-in link (Play Console → Test and release → Closed testing → Testers → "Join on the web" /
- * "Copy link", https://play.google.com/apps/testing/com.puzzlthink.app). Empty: members who signed up as testers
- * (src/components/AppTesterInvite.tsx) are told the install link will appear once the test opens. Set: they get an
- * "앱 받기" button to it, "테스트 앱 설치" in the phone menu (the header keeps 개발자 응원하기), and an install popup opens on every
- * visit until "이미 설치했어요" (Android; elsewhere one "Android only" line). Testers are invited by email; list them
- * with scripts/play/testers.sh.
+ * The app's Play Store page (public since 2026-12-21, Korea only). Android hands this link to the Play Store app. Every
+ * "앱 받기" on the website uses it, former testers' included: the closed test's opt-in link is gone.
  */
-export const PLAY_TESTER_OPT_IN_URL = 'https://play.google.com/apps/testing/com.puzzlthink.app';
+export const PLAY_STORE_URL = `https://play.google.com/store/apps/details?id=${PLAY_APP_PACKAGE}`;
 
 /**
  * Whether new members can still sign up as testers. false (2026-11-28, the owner closed it at 237 testers): the recruit
  * popup, cards and strip are gone for everyone who has not joined, and app_tester_join refuses new sign-ups
- * (supabase/migrations/20271202200000_app_testers_closed.sql). Members who already joined keep everything: the install
- * button and popup, their records row and the withdraw control.
+ * (supabase/migrations/20271202200000_app_testers_closed.sql). Members who already joined keep their
+ * icons, their records row and the withdraw control.
  */
 export const PLAY_TESTER_RECRUIT_OPEN: boolean = false;
 

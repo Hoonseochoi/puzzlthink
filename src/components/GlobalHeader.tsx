@@ -118,7 +118,7 @@ export default function GlobalHeader() {
             {links.slice(0, 3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
             {lab(MOBILE_LINK, 20, 'lab-menu')}
             {links.slice(3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
-            <div className="mt-2 flex flex-col gap-2 border-t border-black/[0.07] pt-3">{tester && <HeaderTesterButton full />}<HeaderSupportButton full /><AuthButton full source="header_menu" /><LanguageSwitcher /></div>
+            <div className="mt-2 flex flex-col gap-2 border-t border-black/[0.07] pt-3">{tester && <HeaderTesterButton />}<HeaderSupportButton full /><AuthButton full source="header_menu" /><LanguageSwitcher /></div>
           </nav>
         </div>
       )}

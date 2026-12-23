@@ -10,7 +10,7 @@ import { parseIcon } from '../ProfileIcons';
  * - crystal: 블록쌓기 유리 블록's #1 (c-blockglass, the crystal crown), above the other #1 crowns
  * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
  * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
- * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, 퍼즐 크라임 TRUE END, A and B grades
+ * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, the Play app's welcome gift (app-welcome), 퍼즐 크라임 TRUE END, A and B grades
  *   (EP.2 「퍼즐 저택」 pm-* the same way, its star box / all endings / full map badges rare too)
  * - null:   colours and the common badges (friend/open win, play time, 퍼즐 크라임 clear and C grade)
  */
@@ -29,6 +29,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'm2048': return ref.tier >= 8192 ? 'epic' : 'rare';
     case 'tester': return ref.tier === 'founder' ? 'epic' : 'rare';
     case 'event': return ref.event === 'shareA' ? 'atier' : 'sclass';
+    case 'app': return 'rare';
     case 'detective': return ref.tier === 'r1' || ref.tier === 'r2' || ref.tier === 'r3' ? 'legend' : ref.tier === 's' || ref.tier === 'r10' ? 'epic'
       : ref.tier === 'true' || ref.tier === 'a' || ref.tier === 'b' ? 'rare' : null;
     case 'region': return ref.tier === 'throne' || ref.tier.startsWith('champ') ? 'legend' : ref.tier === 'king' ? 'epic' : ref.tier === 'win' ? 'rare' : null;
@@ -73,6 +74,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'm2048': return ref.tier >= 8192 ? 'line_m2048' : null;
     case 'tester': return ref.tier === 'founder' ? 'line_founder' : null;
     case 'event': return ref.event === 'shareA' ? 'line_eventA' : 'line_event';
+    case 'app': return 'line_app';
     default: return null;
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Google Play 앱 테스터 모집 (supabase/migrations/20271130000000_app_testers.sql). A member taps "동의하고 참여" and
  * the address Google Play invites (their Google sign-in email, or one they type) is stored by consent. The UI is
- * src/components/AppTesterInvite.tsx: the one-time popup, the result-screen card, the home strip and the records row.
+ * src/components/AppTesterInvite.tsx. Sign-up is closed (PLAY_TESTER_RECRUIT_OPEN): what is left is the records row.
  *
  * One small store per tab keeps every place in step: joining in the popup hides the home strip at once.
  */
@@ -13,8 +13,7 @@ export type TesterStatus =
   /** The RPCs are not there (migration not applied yet) or failed: show nothing. */
   | { kind: 'unavailable' }
   | { kind: 'not' }
-  /** `listed`: the email is on the Play Console tester list, so the Play opt-in page opens for them. */
-  | { kind: 'joined'; email: string; listed: boolean };
+  | { kind: 'joined'; email: string };
 
 type Entry = { uid: string; status: TesterStatus };
 let entry: Entry | null = null;
@@ -29,8 +28,8 @@ export function testerSnapshot(uid: string | null): TesterStatus {
   return uid && entry?.uid === uid ? entry.status : LOADING;
 }
 
-type Rpc = { joined?: boolean; email?: string | null; listed?: boolean } | null;
-const fromRpc = (data: Rpc): TesterStatus => data?.joined && data.email ? { kind: 'joined', email: data.email, listed: data.listed !== false } : { kind: 'not' };
+type Rpc = { joined?: boolean; email?: string | null } | null;
+const fromRpc = (data: Rpc): TesterStatus => data?.joined && data.email ? { kind: 'joined', email: data.email } : { kind: 'not' };
 
 /** Loads the signed-in member's status once per tab (again after sign-in as someone else). */
 export function loadTester(uid: string) {
@@ -116,37 +115,7 @@ export function takePending(): boolean {
   } catch { return false; }
 }
 
-// ── The install popup (joined testers, once the closed test is open: PLAY_TESTER_OPT_IN_URL set) ──────────────────
-// Android: once per browser tab session ("나중에" brings it back next visit) until "이미 설치했어요", which stops it on
-// this device for good (the web cannot see whether the app is installed). Elsewhere (iPhone/iPad, desktop) a one-line
-// "Android only" note, at most once per device.
-const INSTALLED_KEY = 'puzzlthink:app-tester-installed';
-const INSTALL_SHOWN_KEY = 'puzzlthink:app-tester-install-shown';
-const ELSEWHERE_SHOWN_KEY = 'puzzlthink:app-tester-elsewhere-shown';
-/** The header button opens the popup on demand (on any device) with this event. */
-export const TESTER_INSTALL_OPEN_EVENT = 'puzzlthink:tester-install-open';
-
 export const isAndroid = () => typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
-/** iPhone/iPad (iPadOS reports itself as a Mac with touch): there is no app for them, so no tester or install pitch. */
+/** iPhone/iPad (iPadOS reports itself as a Mac with touch): there is no app for them, so no tester pitch. */
 export const isIOS = () => typeof navigator !== 'undefined'
   && (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
-
-const read = (s: () => Storage, k: string) => { try { return s().getItem(k); } catch { return null; } };
-const write = (s: () => Storage, k: string) => { try { s().setItem(k, '1'); } catch { /* private mode: it may come back */ } };
-const local = () => localStorage;
-const session = () => sessionStorage;
-
-/** Whether the install popup is due on this visit (Android) or ever again (elsewhere). */
-export function installPopupDue(android = isAndroid()): boolean {
-  return android
-    ? !read(local, INSTALLED_KEY) && !read(session, INSTALL_SHOWN_KEY)
-    : !read(local, ELSEWHERE_SHOWN_KEY);
-}
-/** Marked when the popup opens on its own, so it waits for the next visit (or, elsewhere, never comes back). */
-export function markInstallShown(android = isAndroid()) {
-  write(android ? session : local, android ? INSTALL_SHOWN_KEY : ELSEWHERE_SHOWN_KEY);
-}
-/** "이미 설치했어요". */
-export function markInstalled() { write(local, INSTALLED_KEY); }
-/** Whether this device said "이미 설치했어요" (the header then stops pitching the install). */
-export const markedInstalled = () => !!read(local, INSTALLED_KEY);

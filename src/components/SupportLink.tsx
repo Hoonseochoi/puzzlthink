@@ -46,7 +46,7 @@ export function ResultSupportCard({ won, className = '' }: { won?: boolean; clas
   const chips = [t('supportChipFree'), t('supportChipServer')];
   return (
     <>
-    {/* Google Play app: support is hidden there, so the same spot asks testers for a Play Store review instead. */}
+    {/* Google Play app: support is hidden there, so the same spot asks for a Play Store review instead. */}
     <AppReviewCard className={className} />
     <div data-play-hide="support"
       className={`rounded-[20px] bg-gradient-to-br from-[#ff3d81]/70 via-[#ff6b4a]/50 to-[#ffc46b]/40 p-px shadow-[0_10px_34px_-12px_rgba(255,61,129,.55)] transition duration-500 ease-out motion-reduce:transition-none ${shown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'} ${className}`}>

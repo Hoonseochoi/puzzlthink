@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { PLAY_APP_PACKAGE, PLAY_STORE_URL } from '@/lib/playApp';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -13,6 +14,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#f3f0e8',
     theme_color: '#f3f0e8',
     lang: 'ko',
+    // Lets Chrome on Android tell the site that the Play app is installed (getInstalledRelatedApps, src/lib/appPitch.ts).
+    // No prefer_related_applications: that would take the home-screen install away from everyone the app is not out for.
+    related_applications: [{ platform: 'play', id: PLAY_APP_PACKAGE, url: PLAY_STORE_URL }],
     categories: ['games', 'puzzle', 'entertainment'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

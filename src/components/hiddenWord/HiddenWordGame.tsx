@@ -470,7 +470,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
           );
         })}
       </ul>
-      {/* website members: 히든 워드 오픈 대전 is in the Play app only (the tester invitation) */}
+      {/* website members: 히든 워드 오픈 대전 is in the Play app only (former testers get a line about it) */}
       {!inTower && <AppOnlyOpenCard compact className="mt-5" />}
     </section>
   );
