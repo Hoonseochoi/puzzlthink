@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Menu, NotebookPen, Skull, X } from 'lucide-react';
+import { ChevronDown, Download, Menu, NotebookPen, Skull, X } from 'lucide-react';
 import { usePathname, Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
+import { INSTALLED_EVENT, hasPlayApp, isStandalone, isStoreVisitor, markedInstalled } from '@/lib/appPitch';
 import { HELL_LIVE } from '@/lib/hell';
+import { PLAY_STORE_URL } from '@/lib/playApp';
+import { countPromo } from '@/lib/promoEvents';
 import { hasTitleScreen } from '@/lib/gameTheme';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthButton from './AuthButton';
@@ -46,15 +49,50 @@ function HeaderBlogButton({ label, onClick }: { label: string; onClick?: () => v
   );
 }
 
+/**
+ * 앱 설치: the Play Store page, in the blog button's spot on phones that can get the app. Same height and width as the blog
+ * button, so the swap after mount moves nothing. A plain link: no gift or reward is promised here (Google Play policy).
+ */
+function HeaderAppButton({ label, blog }: { label: string; blog: string }) {
+  return (
+    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-header-app onClick={() => countPromo('app_click', 'app-header', false)}
+      className="relative flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[linear-gradient(135deg,#ff6a5e,#e92c3c)] pl-2.5 pr-3 text-[12.5px] font-black leading-none tracking-[-0.02em] text-white shadow-[0_4px_14px_rgba(233,44,60,.3)] transition active:scale-[.98]">
+      {/* the blog button's own content, unseen: it sets the width in every language */}
+      <span aria-hidden className="invisible flex items-center gap-2"><NotebookPen size={15} className="shrink-0" />{blog}</span>
+      <span className="absolute inset-0 flex items-center justify-center gap-1.5"><Download size={15} className="shrink-0" />{label}</span>
+    </a>
+  );
+}
+
+/**
+ * Whether the phone header offers 앱 설치: visitors the app is out for, in the browser (not the app, not the home-screen
+ * version), until "이미 설치했어요" or Chrome says the app is there. The popup's 3-day rest does not touch it. False on the
+ * server and the first render.
+ */
+function useAppShortcut() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!isStoreVisitor() || isStandalone() || markedInstalled()) return;
+    let alive = true;
+    hasPlayApp().then((has) => { if (alive && !has && !markedInstalled()) setOn(true); });
+    const off = () => setOn(false);
+    window.addEventListener(INSTALLED_EVENT, off);
+    return () => { alive = false; window.removeEventListener(INSTALLED_EVENT, off); };
+  }, []);
+  return on;
+}
+
 export default function GlobalHeader() {
   const pathname = usePathname();
   const t = useTranslations('Common');
   const [open, setOpen] = useState(false);
   const [gamesOpen, setGamesOpen] = useState(true);
-  // The header's highlighted spot is the 개발 blog (owner, 12/02). 개발자 응원하기 moved to the top of the blog and
-  // stays in the phone menu and the footer. Testers find "테스트 앱 설치" in the phone menu.
+  // The header's highlighted spot is the 개발 blog (owner, 12/02), or 앱 설치 on Android phones that can get the app
+  // (owner, 12/24); the blog is in the phone menu for them. 개발자 응원하기 moved to the top of the blog and stays in the
+  // phone menu and the footer.
   const tester = useTesterHeader();
-  const headerCta = <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
+  const appShortcut = useAppShortcut();
+  const headerCta = appShortcut ? <HeaderAppButton label={t('getApp')} blog={t('devBlog')} /> : <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
   if (HIDE_ON.some((segment) => pathname.includes(segment)) || TITLE_PATHS.includes(pathname)) return null;
 
   const links = [
@@ -91,7 +129,7 @@ export default function GlobalHeader() {
           <GamesMenu variant="cta" align="right" />
         </div>
 
-        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발 blog beside the menu button. */}
+        {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발 blog (or 앱 설치) beside the menu button. */}
         <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>
         <button type="button" aria-label={t('menu')} aria-expanded={open} onClick={() => setOpen((value) => !value)} className="rounded-xl p-2 transition hover:bg-white lg:hidden">{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
@@ -118,6 +156,7 @@ export default function GlobalHeader() {
             {links.slice(0, 3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
             {lab(MOBILE_LINK, 20, 'lab-menu')}
             {links.slice(3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
+            <Link href="/devlog" onClick={closeMenu} className={`${MOBILE_LINK} flex items-center gap-1.5`}><NotebookPen size={17} className="text-[#c99a1e]" />{t('devBlog')}</Link>
             <div className="mt-2 flex flex-col gap-2 border-t border-black/[0.07] pt-3">{tester && <HeaderTesterButton />}<HeaderSupportButton full /><AuthButton full source="header_menu" /><LanguageSwitcher /></div>
           </nav>
         </div>
