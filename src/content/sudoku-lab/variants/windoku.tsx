@@ -95,7 +95,7 @@ const windoku: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Windoku (Hyper sudoku) — rules, an example and a proof of the five hidden regions',
+      title: 'Windoku (Hyper Sudoku): Rules, Example & Hidden Regions',
       description: 'Windoku adds four window-shaped boxes. We prove the five "hidden regions" those windows force and confirm them on 300 random grids, with an original example, its first moves and clue data.',
       keywords: ['windoku', 'hyper sudoku', 'NRC sudoku', 'four square sudoku', 'sudoku variants'],
     },

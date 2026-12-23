@@ -84,8 +84,8 @@ const article: WikiArticle = {
   },
   en: {
     meta: {
-      title: 'Gomoku and renju — history, the forbidden moves, and whether gomoku is solved',
-      description: 'How did five-in-a-row on a go board become the tournament game renju? The origin of the name, why only Black has forbidden moves (double three, double four, overline), the Renju International Federation, and what computers have proven about gomoku and renju.',
+      title: 'Gomoku vs Renju: Rules, History and Is Gomoku Solved?',
+      description: 'Gomoku is five in a row; renju is the tournament form that bars Black from double threes, double fours and overlines. Where they came from, and what is solved.',
       keywords: ['history of gomoku', 'renju', 'renju rules', 'gomoku forbidden moves', 'double three rule', 'gomoku solved', 'gomoku rule variants'],
     },
     title: 'Gomoku and renju',

@@ -100,7 +100,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The tragedy of the commons and the public goods game — why free riding happens and how to stop it | PUZZLTHINK',
+      title: 'Tragedy of the Commons and the Public Goods Game',
       description: 'If everyone chipped in a little, everyone would gain, so why does nobody? The public goods game in numbers, the declining-contribution pattern in experiments, the effect of punishment, Hardin’s tragedy of the commons and Ostrom’s answer, and Russian Roulette’s hidden manipulation fund.',
       keywords: ['tragedy of the commons', 'public goods game', 'free rider problem', 'Elinor Ostrom', 'cooperation game theory', 'Russian roulette game'],
     },

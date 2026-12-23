@@ -97,7 +97,7 @@ const kropki: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Kropki sudoku — white and black dot rules, an example, and why no digits are needed',
+      title: 'Kropki Sudoku: White and Black Dot Rules, with an Example',
       description: 'In kropki sudoku a white dot means "differ by 1" and a black dot "one is double the other". With an original example: which digits can touch a black dot, black-dot chains, using the borders without dots, and data showing most random minimal puzzles need zero digits.',
       keywords: ['kropki sudoku', 'dots sudoku', 'kropki sudoku rules', 'white and black dots sudoku', 'sudoku variants'],
     },

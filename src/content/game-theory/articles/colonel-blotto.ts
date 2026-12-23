@@ -99,7 +99,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The Colonel Blotto game — where to put a limited budget, read through Black & White | PUZZLTHINK',
+      title: 'The Colonel Blotto Game: Rules, Strategy & Examples',
       description: 'Split your troops across several battlefields and win more of them: the Colonel Blotto game. Why there is no "right" split, the value of throwaway rounds and narrow wins, and the Blotto structure hidden in Black & White and Black & White II.',
       keywords: ['Colonel Blotto', 'Blotto game', 'resource allocation game', 'Black and White strategy', 'The Genius Black and White', 'allocation strategy'],
     },

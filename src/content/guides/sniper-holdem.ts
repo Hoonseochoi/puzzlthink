@@ -229,7 +229,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Sniper Hold'em guide — The Devil's Plan 2 prison match rules, hand odds, how to snipe | PUZZLTHINK",
+      title: "Sniper Hold'em: The Devil's Plan 2 Rules, Odds & Strategy",
       description: "A guide to Sniper Hold'em from The Devil's Plan: Death Room (season 2): hand odds on the 40-card deck, how snipes are called and ties broken, the 75-chip survival math, a broadcast round replayed, and how hidden pairs and self-snipes win.",
       keywords: ["Sniper Hold'em guide", "Sniper Hold'em rules", "Devil's Plan 2 Sniper Hold'em", "Devil's Plan Death Room prison match", 'snipe poker strategy'],
     },

@@ -109,7 +109,7 @@ const classic: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Classic sudoku — rules, first moves, and what 1,000 puzzles say about difficulty and clue counts',
+      title: 'Classic Sudoku Rules: How to Play, with a Solved Start',
       description: 'The rules of 9×9 sudoku and the two ways to find a first move, shown on our own example; then 1,000 generated puzzles solved in human technique order to count which techniques are needed and whether the clue count predicts difficulty.',
       keywords: ['sudoku', 'sudoku rules', 'how to solve sudoku', 'sudoku difficulty', 'sudoku number of clues', '17 clue sudoku', 'sudoku techniques', 'hidden single', 'x-wing'],
     },

@@ -145,8 +145,8 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'How to Solve a 3×3 Cube: 8 Steps for Beginners, with Pictures | PUZZLTHINK',
-      description: 'How to solve a 3×3 cube from start to finish in eight steps: the daisy, the white cross and corners, the middle layer and the yellow layer, each with a picture of the goal and its formula. Stuck? Follow along in your browser with GUIDE ON.',
+      title: 'How to Solve a 3×3 Cube: 8 Steps for Beginners, with Pictures',
+      description: 'How to solve a 3×3 cube in eight steps: the daisy, white cross, corners, middle layer and yellow layer, each with a picture and its moves. Follow along in 3D.',
       keywords: ['how to solve a cube', 'how to solve a 3x3 cube', '3x3 cube for beginners', 'cube solving steps', 'beginner method cube', 'white cross', 'layer by layer method', 'last layer cube', 'cube tutorial'],
     },
     title: 'How to solve a cube: 8 steps from start to finish',

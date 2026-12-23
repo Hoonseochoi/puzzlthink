@@ -108,7 +108,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The prisoner’s dilemma — why two smart choices make both worse off | PUZZLTHINK',
+      title: 'The Prisoner’s Dilemma Explained, with Payoff Tables',
       description: 'The prisoner’s dilemma worked out with payoff tables: why defecting is a dominant strategy, when the dilemma dissolves, how real people behave in experiments, and the split-or-steal structure in survival games.',
       keywords: ["prisoner's dilemma", "prisoner's dilemma example", 'dominant strategy', 'cooperation game theory', 'split or steal', 'survival game betrayal'],
     },

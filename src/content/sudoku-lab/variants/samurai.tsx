@@ -92,7 +92,7 @@ const samurai: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Samurai sudoku — rules, an example and a solving order for five overlapping grids',
+      title: 'Samurai Sudoku: Rules, Example & Where to Start',
       description: 'Samurai sudoku (gattai-5) overlaps five 9×9 grids at their corner boxes. An original 369-cell example, a first move that needs two grids at once, a solving order that uses the shared boxes as bridges, and clue data.',
       keywords: ['samurai sudoku', 'gattai 5', 'gattai sudoku', 'big sudoku', 'sudoku variants'],
     },

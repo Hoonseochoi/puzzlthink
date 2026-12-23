@@ -97,7 +97,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The stag hunt — when the cooperation problem is trust, not temptation | PUZZLTHINK',
+      title: 'The Stag Hunt: Trust, Payoffs and Two Equilibria',
       description: 'Together you get a stag, alone a hare. Rousseau’s stag hunt, unlike the prisoner’s dilemma, has cooperation as an equilibrium, yet without trust everyone chases hares. Payoff and risk dominance, the 75% belief threshold and the minimum-effort experiments.',
       keywords: ['stag hunt', 'stag hunt game theory', 'coordination game', 'risk dominance', 'trust game theory', 'cooperation and trust'],
     },

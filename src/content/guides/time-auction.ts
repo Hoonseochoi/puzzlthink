@@ -224,7 +224,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "Time Auction strategy — The Devil's Plan 2 prison match rules, safety line, reading prices | PUZZLTHINK",
+      title: "Time Auction: The Devil's Plan 2 Rules & Strategy",
       description: "A guide to Time Auction from The Devil's Plan: Death Room (season 2): how an all-pay auction works, how many tokens keep you safe, counting rivals' time from winning prices, and how the broadcast match played out.",
       keywords: ['Time Auction strategy', "Devil's Plan 2 Time Auction", "Devil's Plan Death Room", 'Time Auction rules', 'all-pay auction game'],
     },

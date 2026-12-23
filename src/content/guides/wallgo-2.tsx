@@ -261,16 +261,17 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: "How to Play Wall Go II — Devil's Plan 3 Rules & Strategy",
+      title: "Wall Go 2 Rules & Strategy — How to Play Wall Go II",
       description: "Wall Go II rules from The Devil's Plan 3 in plain English: how square and round pieces move, walls, the wall break, the tiebreak, then strategy and the AI.",
       keywords: ['Wall Go 2 strategy', 'Wall Go 2 rules', 'Wallgo II strategy', 'Wallgo 2 rules', 'Wallgo 2 guide', 'Devil’s Plan 3 Wallgo 2', 'Wallgo round piece', 'Wallgo square piece', 'how to win Wallgo 2'],
     },
-    title: 'Wall Go II (Wallgo II) rules and strategy guide',
+    title: 'Wall Go 2 (Wall Go II): rules and strategy',
     lead: 'Square pieces run straight, round pieces turn corners — and nobody gets to stand still.',
     intro: [
-      'Wall Go II is played on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wall Go, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
+      'Wall Go II, or Wall Go 2, is a territory game for 2 or 3 players on a 7×7 board: move a piece, build a wall beside it, and end with the largest territory. The skeleton is the same as Wall Go, but three changes transform the game: **there are square and round pieces, you can never stay put, and a tie goes to whoever has the biggest single room.** One square more or less of movement turns straight into territory.',
       'This guide starts with exactly which squares each piece reaches, then covers the tricky situations, a 1:1 setup played out move by move, strategy by level, common mistakes and notes on the AI and friend rooms. Coordinates are columns A–G and rows 1–7 from the top. The diagrams draw every piece as a disc, so the text marks them □ (square) and ○ (round).',
     ],
+    updated: '2026-12-23',
     gamePageTitle: "How to play Wall Go II — the rules from The Devil's Plan 3",
     summary: 'Where each piece reaches, the tiebreak, 1:1 setup and closing gates, and the Very Hard AI.',
     sections: [
@@ -285,6 +286,14 @@ const guide: GameGuide = {
             ['Pieces you place', 'both', 'the 2 □ (the ○ start on fixed squares)'],
             ['Placement order', '1→2→3, then 3→2→1', 'first → second → second → first'],
             ['Wall break', 'once per player per game', 'none'],
+          ] },
+          { type: 'table', caption: 'Wall Go vs Wall Go 2', head: ['', 'Wall Go', 'Wall Go 2 (Wall Go II)'], rows: [
+            ['Show', 'The Devil’s Plan 2 (Death Room)', 'The Devil’s Plan 3 (Dead Again)'],
+            ['Pieces', 'one kind', 'square □ and round ○'],
+            ['Moving', '0–2 squares, may turn', '□ 1–2 straight; ○ 1, then a turn for 1 more'],
+            ['Staying put', 'allowed', 'never'],
+            ['Wall break (3 players)', 'before you move: one wall next to your piece', 'as you move: one wall on your path'],
+            ['Equal totals', 'shared win', 'larger single area wins'],
           ] },
           { type: 'p', text: 'Wall Go’s most common move — staying put and only building a wall — is gone. In Wall Go II, room to move is itself a resource: a piece that walks into a tight spot soon cannot move, and a piece that cannot move cannot be chosen.' },
         ],

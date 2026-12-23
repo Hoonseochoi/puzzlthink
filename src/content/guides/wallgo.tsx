@@ -258,17 +258,18 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Wall Go strategy guide — rules, openings, gates and endgame counting | PUZZLTHINK',
-      description: "Know the Wall Go rules from The Devil's Plan but keep losing? The edge cases of moving and walls, placement for 3-player and 1:1, the fight over the last gate, cutting off your own land, endgame counting and what each AI level does.",
-      keywords: ['Wallgo strategy', 'Wallgo guide', 'Wallgo rules', 'how to win Wallgo', 'Wallgo 1v1', "Devil's Plan Wallgo", 'Wallgo wall break'],
+      title: 'How to Play Wall Go — Rules, Setup & Strategy',
+      description: "Wall Go rules from Netflix's The Devil's Plan in plain English: setup for 2 or 3 players, moving, walls and scoring, then strategy for openings, gates and endgames.",
+      keywords: ['Wall Go rules', 'how to play Wall Go', 'Wall Go strategy', 'Wallgo strategy', 'Wallgo guide', 'Wallgo rules', 'how to win Wallgo', 'Wallgo 1v1', "Devil's Plan Wallgo", 'Wallgo wall break'],
     },
-    title: 'Wall Go strategy guide',
+    title: 'How to play Wall Go: rules and strategy',
     lead: 'One wall makes a home; one wall makes a prison.',
     intro: [
-      'Wall Go is a territory game on a 7×7 board: you move a piece, then build one wall next to that piece, and little by little the players cut the board apart. At the end, whoever has the most **squares in the areas holding their pieces** wins. It is about territory like Go, but instead of placing stones you draw borders between squares.',
-      'This guide assumes you have read the short notes under the board and goes further. First the edge cases of the rules, then strategy in three levels: placement, blocking, the fight over gates and endgame counting. Board diagrams use columns A–G and rows 1–7 from the top.',
+      'Wall Go is a territory game for 2 or 3 players on a 7×7 board. **On your turn you move one piece up to two squares, then build one wall beside it.** Little by little the walls cut the board apart, and when no two players share an area any more, whoever has the most **squares in the areas holding their pieces** wins. It is about territory like Go, but instead of placing stones you draw borders between squares.',
+      'This page has the full rules first: setup, moving, walls, scoring and the tricky cases. After that comes strategy in three levels: placement, blocking, the fight over gates and endgame counting. Board diagrams use columns A–G and rows 1–7 from the top.',
     ],
-    gamePageTitle: "Wall Go Online — the Devil's Plan game, on the web",
+    updated: '2026-12-23',
+    gamePageTitle: "Wall Go online — the Devil's Plan game, on the web",
     summary: 'Edge cases of the rules, placement, the gate fight and endgame counting.',
     sections: [
       {
@@ -277,7 +278,7 @@ const guide: GameGuide = {
         title: 'What kind of game is Wall Go?',
         blocks: [
           { type: 'p', text: "Wall Go became known as the day 5 prison match of the Netflix brain-survival show The Devil's Plan: Death Room (season 2). PUZZLTHINK's Wall Go keeps the core rules seen on the show — moving, building walls and scoring territory — in a fan-made web version you can play alone or with friends." },
-          { type: 'p', text: 'There are two modes: a **3-player game** with 2 pieces each (with a wall break), and a **1:1 duel** with 4 pieces each (no wall break). A sequel, Wall Go II, splits the pieces into two kinds and removes staying put; this guide covers the original Wall Go.' },
+          { type: 'p', text: 'There are two modes: a **3-player game** with 2 pieces each (with a wall break), and a **1:1 duel** with 4 pieces each (no wall break). The sequel, **Wall Go II (Wall Go 2)** from season 3, has square and round pieces and no staying put, and has its own page and guide; this guide covers the original Wall Go.' },
           { type: 'p', text: 'The game is interesting because **walls are compulsory**. Every turn you must build one, so as the board shrinks you end up building walls you would rather not. Where you make your opponent build matters as much as where you build.' },
         ],
       },
@@ -435,6 +436,9 @@ const guide: GameGuide = {
       },
     ],
     faq: [
+      { q: 'How do you play Wall Go?', a: 'Place your pieces on the 7×7 board. Each turn, move one piece 0–2 squares and build a wall on one open side of it. The game ends when every area holds pieces of only one player, and the most squares wins.' },
+      { q: 'How many players is Wall Go for?', a: 'Two or three. The 3-player game gives each player 2 pieces and one wall break; the 1:1 duel gives each player 4 pieces and no wall break.' },
+      { q: 'Where can I play Wall Go online?', a: 'On PUZZLTHINK, free in the browser with no sign-up: against the AI at four levels, or with friends by link or 4-digit code. It is a fan-made version and not an official one.' },
       { q: 'How many squares do I need to win Wall Go?', a: 'In 1:1, 25 of the 49 squares always wins. Areas that belong to nobody lower that number. In the 3-player game there is no fixed number; you need more than the larger of your two opponents.' },
       { q: 'Can I build a wall anywhere?', a: 'No. Only on an open side of the piece you moved (or kept in place) this turn, and never along the board edge.' },
       { q: 'What happens if a piece cannot move at all?', a: 'It can neither stay nor build. If none of your pieces can move, your turn is skipped automatically.' },

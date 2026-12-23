@@ -35,10 +35,10 @@ const COPY = {
     upcomingMore: '공개 전 정보 보기',
   },
   en: {
-    metaTitle: (shows: string) => `Brain-survival show games — ${shows}: every game explained`,
-    metaDescription: (shows: string, games: number) => `The ${games} games of ${shows}, grouped by year. Each game: players and components, how a round goes, how to win, edge cases, what decides it, and similar board games.`,
+    metaTitle: () => 'Korean Brain-Survival Shows: Every Game and Its Rules',
+    metaDescription: (shows: string, games: number) => `${games} games from ${shows}, by year: players, how a round goes, how to win and what decides it.`,
     keywords: ['Korean brain survival show games', 'Korean survival game shows', 'game show board games'],
-    eyebrow: 'BRAIN SURVIVAL SHOWS', title: 'Brain-survival show games',
+    eyebrow: 'BRAIN SURVIVAL SHOWS', title: 'Korean brain-survival show games',
     lead: 'The game you saw on the show — rules to the deciding moves, on one page.',
     stats: (shows: number, games: number, playable: number) => [`${shows} shows`, `${games} games`, `${playable} playable here`],
     intro: [

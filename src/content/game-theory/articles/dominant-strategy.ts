@@ -92,7 +92,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Dominant and dominated strategies — discard the moves to discard first, and the two-thirds game | PUZZLTHINK',
+      title: 'Dominant Strategy: Definition, Examples & Dominated Moves',
       description: 'A dominant strategy is better whatever the opponent does; a dominated one is always worse. Solving games by deleting dominated strategies step by step, strict versus weak dominance, and how many steps people really reason in "guess two-thirds of the average".',
       keywords: ['dominant strategy', 'dominated strategy', 'iterated elimination', 'two-thirds game', 'Keynesian beauty contest', 'level-k reasoning'],
     },

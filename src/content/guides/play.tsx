@@ -249,8 +249,8 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Sudoku strategy — from the basics to naked pairs and X-wings, solved step by step | PUZZLTHINK',
-      description: 'New to Sudoku or stuck on Hard? Cross-hatching, single-candidate cells, notes and naked pairs, pointing pairs and the X-wing, each with a diagram, plus the first eight cells of a real puzzle solved move by move, the difficulty levels, and the mistake and hint rules.',
+      title: 'Sudoku Strategy: From the Basics to Naked Pairs and X-Wings',
+      description: 'Sudoku strategies with a diagram each: cross-hatching, notes, naked pairs, pointing pairs and the X-wing, then the first cells of a real puzzle, move by move.',
       keywords: ['Sudoku strategy', 'how to solve Sudoku', 'Sudoku tips', 'Sudoku rules', 'Sudoku for beginners', 'Sudoku X-wing', 'online Sudoku'],
     },
     title: 'Sudoku strategy guide',

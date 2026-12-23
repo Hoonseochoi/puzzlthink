@@ -197,8 +197,8 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: '2048 strategy — the corner method, merge rules and how scoring works | PUZZLTHINK',
-      description: 'Want to get better at 2048? Why each block merges only once a move, why the biggest block lives in a corner, the snake pattern, a chain merge played out on a real board, how the score adds up, and tips for friend races and the challenge.',
+      title: '2048 Strategy: The Corner Method, Merge Rules & Scoring',
+      description: 'How to get better at 2048: keep the biggest tile in a corner, use the snake pattern, know the merge rules and how the score adds up, played out on a real board.',
       keywords: ['2048 strategy', 'how to win 2048', '2048 tips', '2048 corner strategy', '2048 rules', '2048 score', '2048 multiplayer'],
     },
     title: '2048 strategy guide',

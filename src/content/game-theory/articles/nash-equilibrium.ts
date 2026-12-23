@@ -102,13 +102,15 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Nash equilibrium explained — the point where nobody wants to switch alone | PUZZLTHINK',
-      description: 'A Nash equilibrium is a set of choices where nobody gains by changing their own choice while the others stay put. Find equilibria in small payoff tables by marking best responses, and meet multiple and mixed equilibria.',
+      title: 'Nash Equilibrium: Simple Definition, Examples & How to Find It',
+      description: 'A Nash equilibrium is a set of choices where nobody gains by changing only their own. A plain definition, small payoff tables, and how to find one step by step.',
       keywords: ['Nash equilibrium', 'Nash equilibrium example', 'best response', 'game theory basics', 'mixed strategy equilibrium', 'focal point'],
     },
-    title: 'Nash equilibrium',
+    updated: '2026-12-23',
+    title: 'Nash equilibrium: definition and examples',
     lead: 'The point where everyone thinks, "if they stay as they are, so should I."',
     intro: [
+      'A **Nash equilibrium** is a set of choices, one for each player, in which nobody can do better by changing only their own choice. Two drivers who both keep to the right are in one: whoever switched sides alone would only crash.',
       'Play enough mind games and you will catch yourself thinking: "If I know they will play that, I should play this. But they know I think that, so…" The reasoning seems to spin forever, but game theory has a name for the place where it stops: the **Nash equilibrium**.',
       'This article covers what a Nash equilibrium is, how to find one in a payoff table, and why an equilibrium is not the same thing as a good outcome.',
     ],

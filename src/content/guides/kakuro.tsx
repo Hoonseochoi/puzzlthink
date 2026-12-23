@@ -183,8 +183,8 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'How to play Kakuro — combination tables, crossing cells, what to do when stuck | PUZZLTHINK',
-      description: 'How to play Kakuro (cross sums) and how to solve it: the rules, full combination tables for 2- and 3-cell runs, narrowing the cell where an across run meets a down run, the last empty cell of a run, big and small sums, and where to look when you are stuck.',
+      title: 'How to Play Kakuro: Rules, Combinations Chart & Tips',
+      description: 'Kakuro (cross sums) rules, combination charts for 2- and 3-cell runs, and how to use the cell where two runs cross, big and small sums, and the last empty cell.',
       keywords: ['Kakuro', 'how to play Kakuro', 'Kakuro rules', 'Kakuro strategy', 'Kakuro combinations', 'cross sums', 'Kakuro tips'],
     },
     title: 'How to play Kakuro',

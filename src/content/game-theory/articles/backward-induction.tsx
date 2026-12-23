@@ -106,7 +106,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'Backward induction and the centipede game — reading a game from the end, and its limits | PUZZLTHINK',
+      title: 'Backward Induction and the Centipede Game Explained',
       description: 'Sequential games can be solved backwards from the last move. How backward induction works, Zermelo’s theorem, subgame-perfect equilibrium, and the centipede game and chain-store paradox, where theory and experiments part ways most sharply.',
       keywords: ['backward induction', 'centipede game', 'subgame perfect equilibrium', "Zermelo's theorem", 'game tree', 'chain store paradox'],
     },

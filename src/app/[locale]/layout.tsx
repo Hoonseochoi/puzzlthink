@@ -34,6 +34,7 @@ import ResultTickets from '@/components/ResultTickets';
 import LoungeChat from '@/components/LoungeChat';
 import RoomHostNotice from '@/components/RoomHostNotice';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
+import LanguageHint from '@/components/LanguageHint';
 import Island from '@/components/Island';
 import { routing } from '@/i18n/routing';
 import { pickMessages } from '@/i18n/clientMessages';
@@ -134,6 +135,7 @@ export default async function LocaleLayout({
           <Island name="page">{children}</Island>
           <Island name="GlobalFooter"><GlobalFooter /></Island>
           <Island name="MobileTabBar"><MobileTabBar /></Island>
+          <Island name="LanguageHint"><LanguageHint /></Island>
           <Island name="HallCelebration"><HallCelebration /></Island>
           <Island name="HardClearCelebration"><HardClearCelebration /></Island>
           <Island name="HellClearCelebration"><HellClearCelebration /></Island>

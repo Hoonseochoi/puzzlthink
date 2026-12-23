@@ -74,8 +74,8 @@ const show: Show = {
   },
   en: {
     meta: {
-      title: "The Devil's Plan 2 games — every main match, prison match and final of Death Room",
-      description: "All fifteen games of The Devil's Plan: Death Room (season 2) in broadcast order, from Corrupt Police to Remove One, Sniper Hold'em, Wall Go, Doubt and Bet and the final's Big Small, Bagh-Chal and Question and Truth: rules, what decides each one, and similar board games.",
+      title: "The Devil's Plan Season 2 Games: Full List & Rules",
+      description: "All 15 games of The Devil's Plan 2 (Death Room) in order, with rules in plain English: Wall Go, Sniper Hold'em, Time Auction and more. Some playable free online.",
       keywords: ["The Devil's Plan 2", "The Devil's Plan Death Room", "Devil's Plan season 2 games", "Devil's Plan Death Room rules"],
     },
     title: "The Devil's Plan 2 games — The Devil's Plan: Death Room",

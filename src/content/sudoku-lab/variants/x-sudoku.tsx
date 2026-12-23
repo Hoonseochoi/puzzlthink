@@ -89,7 +89,7 @@ const xSudoku: LabVariant = {
   },
   en: {
     meta: {
-      title: 'X sudoku (diagonal sudoku) — rules, an example and the diagonal techniques',
+      title: 'X Sudoku (Diagonal Sudoku): Rules, Example & Techniques',
       description: 'X sudoku adds 1–9 once on both long diagonals. An original example with its first move, the box/diagonal elimination, and data on how many clues the two diagonals save.',
       keywords: ['X sudoku', 'diagonal sudoku', 'sudoku X', 'sudoku variants', 'types of sudoku'],
     },

@@ -233,7 +233,7 @@ const guide: GameGuide = {
   },
   en: {
     meta: {
-      title: 'Blind Gomoku strategy guide — reading colour pairs, memory tricks and peeks | PUZZLTHINK',
+      title: "Blind Gomoku (The Devil's Plan): Rules & Strategy",
       description: 'A guide to Blind Gomoku from The Devil’s Plan: white copying black’s colour, reading owners from colour pairs, the 2–7 colour and no-repeat settings, when to use your two 5-second peeks, AI memory (3, 8 and 36 moves) and Very Hard.',
       keywords: ['Blind Gomoku strategy', 'Blind Gomoku rules', 'Devil’s Plan blind gomoku', 'memory gomoku', 'how to win Blind Gomoku'],
     },

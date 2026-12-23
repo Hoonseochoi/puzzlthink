@@ -80,7 +80,7 @@ const show: Show = {
   },
   en: {
     meta: {
-      title: "The Devil's Plan 3 (Dead Again) Games — Rules & Play Online",
+      title: "The Devil's Plan Season 3 Games: Full List & Rules",
       description: "All 17 games of The Devil's Plan: Dead Again (season 3) explained in plain English, from Either Or to the final. Play 13 of them free online, no sign-up.",
       keywords: ["The Devil's Plan 3 games", "The Devil's Plan Dead Again games", "The Devil's Plan season 3 games list", "Devil's Plan 3 rules", "how to play Devil's Plan games", "play Devil's Plan games online", "Devil's Plan main match", "Devil's Plan prison match", "Devil's Plan 3 final"],
     },

@@ -96,7 +96,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The game of chicken — whoever swerves first loses, and the hawk–dove model | PUZZLTHINK',
+      title: 'The Game of Chicken in Game Theory: Payoffs & Hawk–Dove',
       description: 'Both hold on and both crash; swerve first and lose face. Why chicken has two equilibria, the crash probability in the mixed equilibrium, biology’s hawk–dove game, and the power and danger of making yourself unable to back down.',
       keywords: ['game of chicken', 'chicken game theory', 'hawk dove game', 'brinkmanship', 'war of attrition', 'commitment strategy'],
     },

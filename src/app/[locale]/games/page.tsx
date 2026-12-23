@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from '
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import PlayableShowGames from '@/components/shows/PlayableShowGames';
 import PtRegionBanner from '@/components/slitherlink/region/PtRegionBanner';
 import { GAMES } from '@/lib/gameCatalog';
 
@@ -54,6 +55,9 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
 
         {/* this week's event: 퍼즐띵크 지역대전 */}
         <PtRegionBanner locale={locale} className="mx-auto mt-8 max-w-2xl" />
+
+        {/* English: the TV-show games by season first (that is what people search for), then every game. */}
+        {locale === 'en' && <><PlayableShowGames locale={locale} /><h2 className="mt-14 text-center text-2xl font-black tracking-[-0.04em] sm:text-3xl">{t('allGames', { count: GAMES.length })}</h2></>}
 
         <nav aria-label={t('jump')} className="mt-8 flex flex-wrap justify-center gap-2">
           {GAMES.map((game) => (

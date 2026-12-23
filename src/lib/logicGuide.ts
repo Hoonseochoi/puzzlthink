@@ -180,10 +180,10 @@ const MASYU_KO: GuideCopy = {
 };
 
 const MASYU_EN: GuideCopy = {
-  metaTitle: 'Masyu Guide — Black & White Pearl Rules and Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Masyu? The black and white pearl rules, edge patterns, three whites in a row, no small loops and more, explained with pictures.',
+  metaTitle: 'How to Solve Masyu: Rules, Pearl Patterns & Techniques',
+  metaDescription: 'Masyu rules in plain words, then the patterns that solve it: pearls at the edge, three whites in a row, black pearls side by side and the no-small-loops rule, in pictures.',
   keywords: ['Masyu', 'Masyu guide', 'how to solve Masyu', 'pearl puzzle', 'Nikoli puzzle', 'logic puzzle'],
-  back: 'Back to Masyu', eyebrow: 'MASYU GUIDE', title: 'Masyu Guide', lead: 'Go straight through white, turn on black.',
+  back: 'Back to Masyu', eyebrow: 'MASYU GUIDE', title: 'How to Solve Masyu', lead: 'Go straight through white, turn on black.',
   intro: 'Masyu is a logic puzzle: draw one loop through the centers of the cells so it passes every pearl. The rules fit in two lines, but the pearls give each other clues until every line is forced. Learn the patterns below and the 10×10 challenge is yours.',
   tocTitle: 'Contents', rulesTitle: 'Rules',
   rules: [
@@ -294,11 +294,11 @@ const NONO_KO: GuideCopy = {
 };
 
 const NONO_EN: GuideCopy = {
-  metaTitle: 'Nonogram Guide — From Overlap to Advanced Techniques | PUZZLTHINK',
-  metaDescription: 'New to nonograms? Reading the clues, overlap, full lines, edge pushing, unreachable cells and more, explained with pictures.',
+  metaTitle: 'How to Solve Nonograms (Picross): Rules & Techniques',
+  metaDescription: 'How to solve nonograms without guessing: read the clues, use overlap, push from the edges and cross out unreachable cells. Every step is shown in pictures.',
   keywords: ['Nonogram', 'Picross', 'Griddler', 'nonogram guide', 'how to solve nonograms', 'logic puzzle', 'picture puzzle'],
-  back: 'Back to Nonogram', eyebrow: 'NONOGRAM GUIDE', title: 'Nonogram Guide', lead: 'Find the picture from numbers alone.',
-  intro: 'A nonogram hides a picture: the numbers beside each row and column tell you which cells to fill. Fill only the cells that are certain, one line at a time, and you never need to guess. The techniques below are how you find those cells.',
+  back: 'Back to Nonogram', eyebrow: 'NONOGRAM GUIDE', title: 'How to Solve Nonograms', lead: 'Find the picture from numbers alone.',
+  intro: 'To solve a nonogram, take one row or column at a time and fill only the cells that are filled in every possible placement of its numbers, then cross out the cells that must stay empty and move to the lines that changed. A nonogram, also called Picross, Griddlers or Hanjie, hides a picture behind the numbers beside each row and column. The techniques below are how you find the certain cells without guessing.',
   tocTitle: 'Contents', rulesTitle: 'Rules',
   rules: [
     'The numbers of a line are the lengths of its runs of filled cells, in order. "3 1" means a run of 3, a gap, then a run of 1.',
@@ -343,7 +343,8 @@ const NONO_EN: GuideCopy = {
   ctaTitle: 'Ready to try?', ctaBody: 'Warm up on 5×5 practice, then claim new maps in the 15×15 challenge. Solve someone else\'s map faster than them and it becomes yours.', ctaPlay: 'Play Nonogram',
   faqTitle: 'FAQ',
   faq: [
-    { q: 'Are Picross and nonograms the same?', a: 'Yes. Nonogram, Picross, Griddlers and Paint by Numbers are names for the same puzzle.' },
+    { q: 'Are Picross and nonograms the same?', a: 'Yes. Nonogram, Picross, Griddlers, Hanjie and Paint by Numbers are names for the same puzzle.' },
+    { q: 'Where do I start on a nonogram?', a: 'With the longest runs. In a line of 10 cells, a run of 7 always covers the middle 4 cells wherever it sits, so those can be filled at once. Lines whose numbers and gaps take up the whole line can be filled completely.' },
     { q: 'Do I ever need to guess?', a: 'No. Every nonogram here is solvable line by line with logic alone, and has exactly one answer.' },
     { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
   ],
@@ -406,10 +407,10 @@ const STAR_KO: GuideCopy = {
 };
 
 const STAR_EN: GuideCopy = {
-  metaTitle: 'Star Battle Guide — Rules and Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Star Battle? One per row, column and region, no touching, then small regions, regions stuck in a row, two regions in two rows and more, explained with pictures.',
+  metaTitle: 'How to Solve Star Battle (Queens): Rules & Techniques',
+  metaDescription: 'Star Battle rules and six techniques that solve it without guessing: small regions, regions stuck in one row, two regions in two rows and more, in pictures.',
   keywords: ['Star Battle', 'Star Battle guide', 'how to solve Star Battle', 'queens puzzle tips', 'Two Not Touch', 'logic puzzle'],
-  back: 'Back to Star Battle', eyebrow: 'STAR BATTLE GUIDE', title: 'Star Battle Guide', lead: 'Find where stones can\'t go first.',
+  back: 'Back to Star Battle', eyebrow: 'STAR BATTLE GUIDE', title: 'How to Solve Star Battle Puzzles', lead: 'Find where stones can\'t go first.',
   intro: 'Star Battle asks for one stone in every row, column and region. Good solvers look for where a stone cannot go before where it can: as ✕ marks pile up, each stone is left with a single place. The six techniques below are enough to solve the 10×10 challenge without guessing.',
   tocTitle: 'Contents', rulesTitle: 'Rules',
   rules: [
@@ -515,10 +516,10 @@ const BIN_KO: GuideCopy = {
 };
 
 const BIN_EN: GuideCopy = {
-  metaTitle: 'Binairo Guide — Black & White Stone Rules and Techniques | PUZZLTHINK',
-  metaDescription: 'New to Binairo (Takuzu)? No three in a row, half and half, reading = and × signs and more, explained with stone pictures.',
+  metaTitle: 'How to Solve Takuzu (Binairo): Rules & Techniques',
+  metaDescription: 'Takuzu, also called Binairo or the binary puzzle, step by step: no three in a row, half and half, and how to read = and × signs, explained in pictures.',
   keywords: ['Binairo', 'Takuzu', 'binary puzzle', 'Binairo guide', 'how to solve Takuzu', 'logic puzzle'],
-  back: 'Back to Binairo', eyebrow: 'BINAIRO GUIDE', title: 'Binairo Guide', lead: 'Never three, always half.',
+  back: 'Back to Binairo', eyebrow: 'BINAIRO GUIDE', title: 'How to Solve Takuzu (Binairo)', lead: 'Never three, always half.',
   intro: 'Binairo fills a board with black and white stones: never three of a colour in a row, and every line half black, half white. Two rules, and a few patterns decide the cells one by one. Every board here is solvable by logic alone.',
   tocTitle: 'Contents', rulesTitle: 'Rules',
   rules: [
@@ -618,7 +619,7 @@ const PATH_KO: GuideCopy = {
 };
 
 const PATH_EN: GuideCopy = {
-  metaTitle: 'One Stroke Guide — Visit Every Cell in Number Order | PUZZLTHINK',
+  metaTitle: 'One Stroke Guide: Visit Every Cell in Number Order',
   metaDescription: 'New to number path puzzles? Start and end, corners, dead ends, number order and keeping the board in one piece, explained with pictures.',
   keywords: ['One Stroke', 'number path puzzle', 'Hamiltonian path puzzle', 'visit every cell', 'path puzzle', 'logic puzzle'],
   back: 'Back to One Stroke', eyebrow: 'ONE STROKE GUIDE', title: 'One Stroke Guide', lead: 'From 1 to the end, every cell once.',
@@ -716,10 +717,10 @@ const LINK_KO: GuideCopy = {
 };
 
 const LINK_EN: GuideCopy = {
-  metaTitle: 'Color Link Guide — Connect the Colour Pairs, Fill Every Cell | PUZZLTHINK',
+  metaTitle: 'How to Solve Numberlink (Color Link): Rules & Techniques',
   metaDescription: 'New to Numberlink (Arukone)? Pairs along walls, corners, leaving no empty cell and not blocking other pairs, explained with pictures.',
   keywords: ['Color Link', 'Numberlink', 'Arukone', 'connect the dots puzzle', 'colour pairs puzzle', 'logic puzzle'],
-  back: 'Back to Color Link', eyebrow: 'COLOR LINK GUIDE', title: 'Color Link Guide', lead: 'Same colours together, no cell left empty.',
+  back: 'Back to Color Link', eyebrow: 'COLOR LINK GUIDE', title: 'How to Solve Color Link (Numberlink)', lead: 'Same colours together, no cell left empty.',
   intro: 'Join each pair of same-coloured stones with a line. Lines never cross or branch, and together they must fill every cell. Anyone gets the rules at once, and the fill rule is what makes each board have exactly one answer.',
   tocTitle: 'Contents', rulesTitle: 'Rules',
   rules: [
@@ -814,7 +815,7 @@ const MAGIC_KO: GuideCopy = {
 };
 
 const MAGIC_EN: GuideCopy = {
-  metaTitle: 'Magic Square Swap Guide — How to Find the Swapped Numbers | PUZZLTHINK',
+  metaTitle: 'Magic Square Swap Guide: Find the Swapped Numbers',
   metaDescription: 'New to Magic Square Swap? Where +d meets −d, swaps inside one line, checking the diagonals and locking what is right, explained with pictures.',
   keywords: ['magic square', 'magic square swap', 'magic square puzzle', 'how to solve magic square', 'number puzzle', 'logic puzzle'],
   back: 'Back to Magic Square Swap', eyebrow: 'MAGIC SQUARE GUIDE', title: 'Magic Square Swap Guide', lead: 'The lines that are off point at the culprits.',
@@ -934,10 +935,10 @@ const NURI_KO: GuideCopy = {
 };
 
 const NURI_EN: GuideCopy = {
-  metaTitle: 'Nurikabe Guide — Island and Sea Rules, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Nurikabe? One island per number, one connected sea, no 2×2 pools. Learn the real techniques with pictures: around the 1s, between two islands, unreachable cells, islands with one way out, and a 6×6 solved step by step.',
+  metaTitle: 'How to Solve Nurikabe: Rules, Techniques & Example',
+  metaDescription: 'Nurikabe rules and seven techniques in pictures: around the 1s, between two islands, unreachable cells and no 2×2 pools, then a 6×6 solved step by step.',
   keywords: ['Nurikabe', 'Nurikabe guide', 'how to solve Nurikabe', 'island puzzle', 'Nikoli puzzle', 'logic puzzle'],
-  back: 'Back to Nurikabe', eyebrow: 'NURIKABE GUIDE', title: 'Nurikabe Guide', lead: 'Islands as big as their numbers, one sea.',
+  back: 'Back to Nurikabe', eyebrow: 'NURIKABE GUIDE', title: 'How to Solve Nurikabe', lead: 'Islands as big as their numbers, one sea.',
   intro: 'In Nurikabe every number grows an island of exactly that many cells, and every other cell is sea, laid with stones. Good solvers look at the sea first: fill the cells that can\'t be island and the islands appear by themselves. These seven techniques and one worked example take you through a 10×10 challenge without a single guess.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
@@ -1075,11 +1076,11 @@ const HITORI_KO: GuideCopy = {
 };
 
 const HITORI_EN: GuideCopy = {
-  metaTitle: 'Hitori Guide — Covering Repeated Numbers, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Hitori? Each number once per row and column, no two stones touching, the rest in one piece. Learn the real techniques with pictures: lone numbers, sandwiches, adjacent pairs, cells that must not be cut, and a 6×6 solved step by step.',
+  metaTitle: 'How to Solve Hitori: Rules, Techniques & Example',
+  metaDescription: 'Hitori rules and seven techniques in pictures: lone numbers, sandwiches, adjacent pairs and cells you must not cut off, then a 6×6 solved step by step.',
   keywords: ['Hitori', 'Hitori guide', 'how to solve Hitori', 'number puzzle', 'Nikoli puzzle', 'logic puzzle'],
-  back: 'Back to Hitori', eyebrow: 'HITORI GUIDE', title: 'Hitori Guide', lead: 'Cover the repeats, keep the rest in one piece.',
-  intro: 'Hitori starts with a board full of numbers. Cover repeated numbers with stones until every row and column has each number at most once. The name is Japanese for "alone". Good solvers look for the cells that stay before the cells to cover: once a cell stays, the cells to cover follow. These seven techniques and one worked example take you through a 10×10 challenge without a single guess.',
+  back: 'Back to Hitori', eyebrow: 'HITORI GUIDE', title: 'How to Solve Hitori', lead: 'Cover the repeats, keep the rest in one piece.',
+  intro: 'To solve a Hitori, cover repeated numbers until every row and column has each number at most once, without letting two covered cells touch side by side or cutting the open cells apart. The name is Japanese for "alone". Good solvers look for the cells that stay before the cells to cover: once a cell stays, the cells to cover follow. These seven techniques and one worked example take you through a 10×10 challenge without a single guess.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'No number may be left twice in any row or column. Cover the repeats with stones.',
@@ -1138,6 +1139,7 @@ const HITORI_EN: GuideCopy = {
   ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a 6×6 practice board, then claim new maps in the 10×10 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play Hitori',
   faqTitle: 'FAQ',
   faq: [
+    { q: 'What are the rules of Hitori?', a: 'Three rules. No number may be left twice in a row or column, covered cells may not touch side by side (corners are fine), and all the open cells must stay connected.' },
     { q: 'What is Hitori?', a: 'A shading logic puzzle made famous by Japanese puzzle magazines. True to its name ("alone"), the goal is to leave every number alone in its lines. On PUZZLTHINK you cover cells with stones instead of shading them.' },
     { q: 'Will I ever have to guess?', a: 'No. Every map is checked by computer to have one answer, and to be solvable to the end with the rules a person uses.' },
     { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
@@ -1215,11 +1217,11 @@ const KEN_KO: GuideCopy = {
 };
 
 const KEN_EN: GuideCopy = {
-  metaTitle: 'KenKen Guide — Cage Arithmetic and Line Rules, Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to KenKen? Every number once per row and column, and every cage makes its sum, difference, product or quotient. Learn the real techniques with pictures: one-cell cages, big differences, splitting products, line sums, hidden singles, and a 4×4 solved step by step.',
+  metaTitle: 'KenKen Rules & Strategies: How to Solve KenKen Puzzles',
+  metaDescription: 'KenKen rules in four lines, then eight strategies in pictures: one-cell cages, big differences, splitting products, line sums and pairs. Ends with a solved 4×4.',
   keywords: ['KenKen', 'KenKen guide', 'how to solve KenKen', 'math puzzle', 'arithmetic puzzle', 'logic puzzle'],
-  back: 'Back to KenKen', eyebrow: 'KENKEN GUIDE', title: 'KenKen Guide', lead: 'Lines like sudoku, cages by arithmetic.',
-  intro: 'In KenKen every row and column holds the numbers 1 to N once, and the cells in each cage (the thick outlines) make the target in its corner. The line rule is sudoku\'s, but the first clues come from the arithmetic: think of the fillings each cage allows, note the candidates, and the board unravels. These eight techniques and one worked example take you through a 6×6 challenge.',
+  back: 'Back to KenKen', eyebrow: 'KENKEN GUIDE', title: 'How to Solve KenKen Puzzles', lead: 'Lines like sudoku, cages by arithmetic.',
+  intro: 'To solve a KenKen, fill the one-cell cages first, then the cages with only one possible set of numbers, and use the "once per row and column" rule to place them. In KenKen every row and column holds the numbers 1 to N once, and the cells in each cage (the thick outlines) make the target in its corner with +, −, × or ÷. The eight strategies and the worked example below take you from a 4×4 to a 6×6 challenge without guessing.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
     'Every row and every column holds each number from 1 to N once (N is the board size).',
@@ -1278,7 +1280,11 @@ const KEN_EN: GuideCopy = {
   ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a 4×4 practice board, then claim new maps in the 6×6 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play KenKen',
   faqTitle: 'FAQ',
   faq: [
-    { q: 'What is KenKen?', a: 'An arithmetic logic puzzle created by a Japanese math teacher. Like sudoku, each line holds every number once; on top of that, each cage makes its target with +, −, × or ÷. On PUZZLTHINK the numbers sit on stone characters.' },
+    { q: 'What is KenKen?', a: 'An arithmetic logic puzzle created in 2004 by the Japanese math teacher Tetsuya Miyamoto. Like sudoku, each line holds every number once; on top of that, each cage makes its target with +, −, × or ÷. On PUZZLTHINK the numbers sit on stone characters.' },
+    { q: 'What are the rules of KenKen?', a: 'Two rules. Every row and every column holds each number from 1 to the board size once, and the numbers in each outlined cage make the target in its corner with the sign shown. A cage of one cell is simply its number.' },
+    { q: 'Can a number repeat in a KenKen cage?', a: 'Yes, as long as the two cells are not in the same row or column. The two ends of an L-shaped cage can hold the same number.' },
+    { q: 'Is KenKen the same as Calcudoku or Mathdoku?', a: 'The puzzle is the same. KenKen is a trademarked name, so other publishers call their versions Calcudoku or Mathdoku.' },
+    { q: 'How is KenKen different from sudoku?', a: 'Both put each number once in every row and column. Sudoku adds boxes and gives you some numbers to start with; KenKen has no boxes and usually no given numbers, and uses cages with arithmetic targets instead.' },
     { q: 'Will I ever have to guess?', a: 'No. Every map is checked by computer to have one answer, and to be solvable to the end with the rules a person uses.' },
     { q: 'How does the challenge ranking work?', a: 'Clear a new map and it is yours. If someone solves it faster than your time, they take it. The ranking counts the maps you own.' },
   ],
@@ -1362,10 +1368,10 @@ const HEX_KO: GuideCopy = {
 };
 
 const HEX_EN: GuideCopy = {
-  metaTitle: 'Hex Slitherlink Guide — Rules, Inside/Outside Colouring and Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to hex slitherlink? Join the sides of the hexagons into one loop; each number counts the lines around its cell. Learn the real techniques with pictures: 0s and 5s, following a dot, colouring inside and outside, the one-loop rule, and a ⬡4 solved step by step.',
+  metaTitle: 'How to Solve Hexagonal Slitherlink: Rules & Techniques',
+  metaDescription: 'Slitherlink on hexagons: what 0s and 5s tell you, following a dot, colouring inside and outside, the one-loop rule, and a full board solved step by step.',
   keywords: ['hex slitherlink', 'hexagonal slitherlink', 'slitherlink guide', 'how to solve slitherlink', 'loop puzzle', 'logic puzzle'],
-  back: 'Back to Hex Slitherlink', eyebrow: 'HEX SLITHERLINK GUIDE', title: 'Hex Slitherlink Guide', lead: 'One loop along the sides; each number counts its lines.',
+  back: 'Back to Hex Slitherlink', eyebrow: 'HEX SLITHERLINK GUIDE', title: 'How to Solve Hexagonal Slitherlink', lead: 'One loop along the sides; each number counts its lines.',
   intro: 'In hex slitherlink you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number in a cell says how many of its six sides the loop uses. Unlike square slitherlink only three sides meet at each dot, so one dot often decides the next side. The strongest tool is colouring each cell inside or outside the loop. These techniques and one worked example take you through a ⬡6 challenge.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [
@@ -1511,10 +1517,10 @@ const LIGHT_KO: GuideCopy = {
 };
 
 const LIGHT_EN: GuideCopy = {
-  metaTitle: 'Light Up (Akari) Guide — Rules and Solving Techniques | PUZZLTHINK',
-  metaDescription: 'New to Light Up (Akari)? Light every cell with bulbs, never let two bulbs see each other, and match the numbers. Learn the techniques with pictures: 0s, full numbers, the only cell that can light a dark cell, and a 6×6 solved step by step.',
+  metaTitle: 'How to Solve Light Up (Akari): Rules & Techniques',
+  metaDescription: 'Light Up (Akari) rules and six techniques in pictures: 0s, full numbers and the only bulb that can light a dark cell, then a 6×6 solved step by step.',
   keywords: ['Light Up', 'Akari', 'Light Up puzzle', 'how to solve Akari', 'Akari strategy', 'Light Up rules', 'bulb puzzle', 'Nikoli puzzle', 'logic puzzle'],
-  back: 'Back to Light Up', eyebrow: 'LIGHT UP GUIDE', title: 'Light Up (Akari) Guide', lead: 'Place bulbs from the numbers, then work back from the dark.',
+  back: 'Back to Light Up', eyebrow: 'LIGHT UP GUIDE', title: 'How to Solve Light Up (Akari)', lead: 'Place bulbs from the numbers, then work back from the dark.',
   intro: 'In Light Up you place bulbs in white cells until the whole board is lit. In Japan it is called Akari ("light"). A bulb shines along its row and column until a black cell stops it, and no two bulbs may shine on each other. Clues come from two places: the numbered cells (how many bulbs touch them) and the cells still dark (who could possibly light them). These six techniques and one worked example take you from Easy to Hard without a single guess.',
   tocTitle: 'Contents', rulesTitle: 'The rules',
   rules: [

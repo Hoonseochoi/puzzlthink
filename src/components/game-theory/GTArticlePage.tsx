@@ -45,7 +45,7 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         {
           '@type': 'Article', headline: c.title, description: c.meta.description, inLanguage: locale, url: `${SITE_URL}/${locale}${path}`, image: thumbImages(locale, path),
-          dateModified: article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
+          dateModified: c.updated ?? article.updated, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL },
           about: { '@type': 'Thing', name: loc === 'ko' ? '게임 이론' : 'Game theory' }, articleSection: category[loc].title,
         },
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: ui.hub, path: GT_PATH }, { name: c.title, path }]),
@@ -62,7 +62,7 @@ export default async function GTArticlePage({ article, locale }: { article: GTAr
         <p className="mt-3 break-keep text-lg font-black text-white/80 sm:text-xl">{c.lead}</p>
         <div className="mt-5 space-y-4">{c.intro.map((p, i) => <p key={i} className="break-keep text-[15px] leading-8 text-white/60">{richText(p)}</p>)}</div>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <p className="text-[11px] font-bold text-white/35">{ui.updated} · {article.updated}</p>
+          <p className="text-[11px] font-bold text-white/35">{ui.updated} · {c.updated ?? article.updated}</p>
           <ArticleViews section="game-theory" slug={article.slug} locale={locale} />
         </div>
 

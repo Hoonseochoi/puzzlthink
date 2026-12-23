@@ -99,7 +99,7 @@ const mini: LabVariant = {
   },
   en: {
     meta: {
-      title: 'Mini sudoku 6×6 and 4×4 — rules, examples, and the grid counts and fewest clues, counted',
+      title: 'Mini Sudoku 6×6 and 4×4: Rules, Examples & How Many Grids',
       description: 'Rules and examples for 6×6 (2×3 boxes) and 4×4 (2×2 boxes) sudoku. We counted all 288 4×4 grids and 28,200,960 6×6 grids, and checked every case to show a 4×4 puzzle needs only 4 digits.',
       keywords: ['mini sudoku', '6x6 sudoku', '4x4 sudoku', 'sudoku for kids', 'easy sudoku', 'beginner sudoku', 'number of sudoku grids'],
     },

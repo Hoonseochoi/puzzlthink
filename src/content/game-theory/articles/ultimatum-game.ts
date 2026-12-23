@@ -89,7 +89,7 @@ const article: GTArticle = {
   },
   en: {
     meta: {
-      title: 'The ultimatum and dictator games — why people turn down free money | PUZZLTHINK',
+      title: 'The Ultimatum Game and the Dictator Game Explained',
       description: 'Theory says take even a penny, but in experiments people reject unfair offers. The backward-induction prediction of the ultimatum game and what really happens, what the dictator game reveals, and how to use it when splitting a prize.',
       keywords: ['ultimatum game', 'dictator game', 'fairness experiment', 'behavioral economics games', 'bargaining game theory', 'splitting a prize'],
     },
