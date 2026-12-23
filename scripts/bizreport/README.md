@@ -21,6 +21,7 @@ scripts/bizreport/run.sh publish                   # build, deploy, check that t
 | File | What it does |
 |---|---|
 | `collect.py` | GA4, Search Console, AdSense (through `scripts/report/make_report.py`), the live DB (SELECT in a read-only transaction), merges to main and `gameUpdates.ts` notes |
+| `stock.py` | days left in each consumable puzzle pool; below 14 the page shows a warning and `check` wants "재고" in the summary |
 | `impact.py` | before/after of each update: 3 vs 3 days, then 7 vs 7, ship day left out; usual swing, other games as a control, overlapping changes; results are written once |
 | `report.py` | brief, check, site build |
 | `publish.sh` | deploys the Worker `puzzlthink-bizreport`; `workers_dev` and preview URLs stay off |

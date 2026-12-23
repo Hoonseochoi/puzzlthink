@@ -21,6 +21,7 @@ import importlib.util  # noqa: E402
 
 from common import ADS_FIRST_FULL_DAY, ARCHIVE_START, BIZ, KST, REPO, SERIES_START, day_path, days_between, load, now, parse_day, ratio, save, shift  # noqa: E402
 import make_report as mr  # noqa: E402
+import stock  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("dash_collect", os.path.join(HERE, "..", "dashboard", "collect.py"))
 dash = importlib.util.module_from_spec(_spec)
@@ -419,6 +420,7 @@ def day_facts(series, day, ga, gsc, errors):
         for w in t.get("wall") or []:
             w["name"], w["rate"] = GAME_KO.get(w["game"], w["game"]), ratio(w["clears"], w["tries"])
     f["ads"] = ads_day(series, day)
+    f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
     f["shipped"] = attempt("git", lambda: shipped(day))
     f["errors"] = errors
     return f
