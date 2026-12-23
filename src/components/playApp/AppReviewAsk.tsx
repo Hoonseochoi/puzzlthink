@@ -20,20 +20,20 @@ const SESSION_KEY = 'ptk_app_review_asked';
 
 const COPY = {
   ko: {
-    kicker: 'PUZZLTHINK 앱 테스트',
-    title: '테스터분들의 리뷰가 필요해요',
-    body: '앱을 써 보신 소감을 Play 스토어에 남겨 주세요. 한 줄이면 충분해요. 남겨 주신 리뷰로 앱을 더 다듬을게요!',
-    cardTitle: '오늘 판 어떠셨어요? 리뷰 한 줄 부탁해요',
+    kicker: 'PUZZLTHINK 앱',
+    title: '플레이는 즐거우신가요?!',
+    body: '플레이하신 소감을 Play 스토어에 남겨 주세요. 한 줄이면 충분해요. 남겨 주신 리뷰로 앱을 더 다듬을게요!',
+    cardTitle: 'Play 스토어에 리뷰 한 줄 부탁드려요',
     go: '리뷰 남기러 가기',
     done: '이미 남겼어요',
     later: '나중에 할게요',
     close: '닫기',
   },
   en: {
-    kicker: 'PUZZLTHINK APP TEST',
-    title: 'We need your tester review',
+    kicker: 'PUZZLTHINK APP',
+    title: 'Enjoying the games?!',
     body: 'Tell us how the app feels on the Play Store. One line is plenty, and every review helps us polish the app!',
-    cardTitle: 'How was that game? A one-line review helps',
+    cardTitle: 'A one-line review on the Play Store helps a lot',
     go: 'Write a review',
     done: 'Already did',
     later: 'Later',
