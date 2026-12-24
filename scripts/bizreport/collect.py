@@ -1,4 +1,5 @@
-"""퍼즐띵크 사업보고서 — collector. Read-only on every source; aggregates only (no ids, nicknames, emails, IPs).
+"""퍼즐띵크 사업보고서 — collector. Read-only on every source; aggregates only (no ids, nicknames, emails, IPs),
+plus the texts of new game reviews without their authors.
 
   scripts/bizreport/run.sh collect [--day YYYY-MM-DD]      (default: yesterday, KST)
 
@@ -22,6 +23,7 @@ import importlib.util  # noqa: E402
 from common import ADS_FIRST_FULL_DAY, ARCHIVE_START, BIZ, KST, REPO, SERIES_START, day_path, days_between, load, now, parse_day, ratio, save, shift  # noqa: E402
 import make_report as mr  # noqa: E402
 import playapp  # noqa: E402
+import reviews  # noqa: E402
 import stock  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("dash_collect", os.path.join(HERE, "..", "dashboard", "collect.py"))
@@ -51,10 +53,12 @@ act as (select distinct user_id, day from public.activity_days where day between
 gm as (select distinct user_id, game, (played_at at time zone 'Asia/Seoul')::date d from public.game_results
         where played_at >= (date '{a}')::timestamp at time zone 'Asia/Seoul'),
 su as (select id, (created_at at time zone 'Asia/Seoul')::date d from public.profiles
-        where created_at >= (date '{a}' - 1)::timestamp at time zone 'Asia/Seoul')
+        where created_at >= (date '{a}' - 1)::timestamp at time zone 'Asia/Seoul'),
+rv as (select (c at time zone 'Asia/Seoul')::date d from (""" + reviews.ROWS + r""") x)
 select json_object_agg(s.d, json_build_object(
   'visits', (select count from public.daily_visits v where v.day = s.d),
   'signups', (select count(*) from su where su.d = s.d),
+  'reviews', (select count(*) from rv where rv.d = s.d),
   'signups_back1', (select count(*) from su where su.d = s.d and exists (select 1 from act a where a.user_id = su.id and a.day = s.d + 1)),
   'members', (select count(*) from act where day = s.d),
   'member_secs', (select sum(seconds) from public.activity_days a where a.day = s.d),
@@ -421,6 +425,7 @@ def day_facts(series, day, ga, gsc, errors):
         for w in t.get("wall") or []:
             w["name"], w["rate"] = GAME_KO.get(w["game"], w["game"]), ratio(w["clears"], w["tries"])
     f["app"] = playapp.facts(series, d, change)
+    f["reviews"] = attempt("reviews", lambda: reviews.collect(sql, d, GAME_KO, change(series, d, dig("reviews"))))
     f["ads"] = ads_day(series, day)
     f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
     f["shipped"] = attempt("git", lambda: shipped(day))

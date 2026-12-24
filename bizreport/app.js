@@ -277,6 +277,42 @@
     return add(s, g);
   }
 
+  const FEEL = { good: '좋은 말', bad: '아쉬운 말', ask: '바라는 점' };
+  function reviews(day, f, a) { // stars and reviews left that day; reports from before they were collected have no such part
+    const x = f.reviews;
+    if (!x) return null;
+    const s = h('section', 'sec'); s.id = 'reviews';
+    add(s, h('h2', 'group', '별점과 리뷰'), say(a.comments.reviews));
+    const b = h('div', 'tiles'), tile = (n, v, note) => b.appendChild(add(h('div', 'tile'), h('p', 'k', n), h('p', 'v', v), note ? h('p', 'd', note) : null));
+    b.appendChild(add(h('div', 'tile'), h('p', 'k', '새로 남긴 별점'), h('p', 'v', show(x.new.value)), h('p', 'd', `전날 ${show(x.new.prev)}개`), h('p', 'd', `7일 평균 ${show(x.new.avg7, 'num1')}개`)));
+    tile('평균 별점', x.avg === null ? '—' : show(x.avg, 'num1'), '이날 새로 남긴 것');
+    tile('글이 있는 리뷰', show(x.text), `별점만 ${C.fmt(x.stars_only)}개`);
+    tile('지금까지 모두', show(x.total), `평균 ${show(x.total_avg, 'num1')}점`);
+    s.appendChild(b);
+    if (x.edited) s.appendChild(h('p', 'group-desc', `전에 쓴 리뷰를 고친 것이 ${C.fmt(x.edited)}개 더 있어요. 새 별점 개수에는 넣지 않았어요.`));
+    const fresh = x.games.filter(g => g.new), g = card('게임별 새 별점', '점수 칸은 그 점수를 준 사람 수예요.');
+    if (fresh.length) g.appendChild(folded(['게임', '개수', '평균', '5점', '4점', '3점', '2점', '1점', '글'], fresh.map(r => [r.name, show(r.new), show(r.avg, 'num1'), ...r.dist.map(n => (n ? show(n) : '·')), r.text ? show(r.text) : '·']), [1, 2, 3, 4, 5, 6, 7, 8], 12, '게임'));
+    else g.appendChild(h('p', 'empty', '이날 새로 남긴 별점이 없어요'));
+    s.appendChild(g);
+    if (x.texts.length) {
+      const t = card('내용별 개수', '리뷰 글을 읽고 내용으로 나눴어요. 두 가지를 말한 글은 두 곳에 세요.');
+      const topics = [...(a.review_topics || [])].sort((p, q) => q.items.length - p.items.length);
+      t.appendChild(wide(['내용', '종류', '개수'], topics.map(p => {
+        const nm = h('span', '', p.name); nm.appendChild(h('small', '', [...new Set(p.items.map(i => x.texts[i].game))].join(', ')));
+        return [node(nm), FEEL[p.feel], show(p.items.length)];
+      }), [2]));
+      s.appendChild(t);
+      const l = card('리뷰 글', '쓴 사람은 저장하지 않아요.'), ul = h('ul', 'rv');
+      x.texts.forEach(r => ul.appendChild(add(h('li'), h('b', '', `${r.game} · ${r.stars}점${r.edited ? ' · 고친 글' : ''}`), h('span', '', r.body))));
+      l.appendChild(ul); s.appendChild(l);
+    }
+    const all = card('게임별 누적', '지금까지 남은 별점이 많은 순서예요.');
+    if (x.games.length) all.appendChild(folded(['게임', '모두', '평균'], [...x.games].sort((p, q) => q.total - p.total).map(r => [r.name, show(r.total), show(r.total_avg, 'num1')]), [1, 2], 6, '게임'));
+    s.appendChild(all);
+    s.appendChild(trend('새로 남긴 별점', '최근 3주, 하루 개수예요. 12월 24일 전에는 퍼즐 크라임에만 리뷰가 있었어요.', day, [['reviews', '새 별점', S1]]));
+    return s;
+  }
+
   function ads(day, f, a) {
     const s = h('section', 'sec'); s.id = 'ads';
     add(s, h('h2', 'group', '광고'), say(a.comments.ads));
@@ -419,7 +455,7 @@
     });
     add(todo, h('h3', '', '먼저 할 일'), ol); lead.appendChild(todo);
     const jump = h('nav', 'jump'); jump.setAttribute('aria-label', '항목 바로가기');
-    [['traffic', '유입'], ['search', '검색'], ['engagement', '이용·재방문'], ['content', '콘텐츠'], ...(f.app ? [['playapp', '앱']] : []), ['ads', '광고'], ['updates', '업데이트'], ['advice', '조언']].forEach(([id, n]) => {
+    [['traffic', '유입'], ['search', '검색'], ['engagement', '이용·재방문'], ['content', '콘텐츠'], ...(f.reviews ? [['reviews', '리뷰']] : []), ...(f.app ? [['playapp', '앱']] : []), ['ads', '광고'], ['updates', '업데이트'], ['advice', '조언']].forEach(([id, n]) => {
       const b = h('button', '', n); b.type = 'button';
       b.onclick = () => jumpTo(id);
       jump.appendChild(b);
@@ -428,7 +464,7 @@
     const note = `${a.written_at} 작성` + (a.mode === 'backfill' ? ' · 보고서를 처음 만들 때 지난 숫자로 되짚어 쓴 글이에요' : '') + (f.errors && Object.keys(f.errors).length ? ` · 못 가져온 자료: ${Object.keys(f.errors).join(', ')}` : '');
     app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock)].filter(Boolean), lead, tiles(day, f.headline));
     if (ev.length) { const c = card('숫자를 읽을 때 알아둘 것'), u = h('ul', 'imp-t'); ev.forEach(e => u.appendChild(h('li', '', e.label))); add(c, u); app.appendChild(c); }
-    add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), playApp(day, f, a, D.settled), ads(day, f, a), updates(day, D), advice(a));
+    add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), reviews(day, f, a), playApp(day, f, a, D.settled), ads(day, f, a), updates(day, D), advice(a));
     document.title = `${short(day)} · 퍼즐띵크 사업보고서`;
     flush();
   }
