@@ -29,7 +29,7 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '산타의 빙판 배달', en: "Santa's Ice Delivery" },
     items: [
       {
-        date: '12/25', icon: Sparkles,
+        date: '12/24', icon: Sparkles,
         ko: { title: '산타의 빙판 배달이 열렸어요', desc: '한 번 밀면 쭉 미끄러지는 산타로 모든 집에 선물을 배달해요. 매일 33곳의 배달길과 우주산타, 12월 31일까지만 받는 크리스마스 아이콘 두 개가 있어요.' },
         en: { title: "Santa's Ice Delivery is open", desc: 'Push Santa and he slides all the way: get a present to every house. 33 houses a day, Space Santa, and two Christmas icons you can earn until Dec 31.' },
       },
