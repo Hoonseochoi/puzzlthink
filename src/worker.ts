@@ -5,7 +5,10 @@
 // billing-and-limitations/#range-requests). Every path already runs the Worker first (cloudflare.config.ts), so a GET
 // or HEAD for a .mp4 / .webm under public/ is answered here: the file comes from env.ASSETS, and a single bytes range
 // is cut out of it into a 206 with Content-Range. Anything else, and any range we don't serve, goes to vinext as before.
+//
+// It also answers POST /api/push/run, the database's wake-up call for web push (src/lib/push).
 import handler from 'vinext/server/fetch-handler';
+import { PUSH_RUN, pushRun } from './lib/push/route';
 
 export * from 'vinext/server/fetch-handler';
 
@@ -53,6 +56,7 @@ async function video(req: Request, env: Env): Promise<Response | null> {
 const worker = {
   ...base,
   async fetch(req: Request, env: Env, ctx: unknown) {
+    if (req.method === 'POST' && new URL(req.url).pathname === PUSH_RUN) return pushRun(req, env, ctx as { waitUntil?: (p: Promise<unknown>) => void });
     try {
       const v = await video(req, env);
       if (v) return v;

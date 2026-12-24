@@ -22,6 +22,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
 import { ResultReview } from './Reviews';
+import PushSlot from '../push/PushSlot';
 import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { CombineBench, type CombineOutcome } from './CombineBench';
 import { TrueRankingBoard } from './TrueRanking';
@@ -613,6 +614,7 @@ export function ResultCard({ result, member, skipped, onReplay, onRanking, onRed
         <button type="button" onClick={onRanking} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3.5 text-[14px] font-black"><Trophy size={16} style={{ color: tone }} />랭킹</button>
         {result.ending === 'true' && <button type="button" onClick={onReplay} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#e0a43a] py-3.5 text-[14px] font-black text-[#2b2118]"><RotateCcw size={16} />처음부터</button>}
       </div>
+      <PushSlot ending={result.ending} />
     </div>
   );
 }

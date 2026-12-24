@@ -21,6 +21,7 @@ import { useWallet } from '@/lib/pieceWallet';
 import { MS_CSS } from '../missingStudy/motion';
 import { NumberLock } from '../missingStudy/NumberLock';
 import { ClueViewer, EndingPlayer, HintSheet, Magnifiers } from '../missingStudy/Panels';
+import PushSlot from '../push/PushSlot';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
 import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
@@ -884,6 +885,7 @@ function Result({ result, onReplay, onRestart }: { result: MsResult; onReplay: (
           <button type="button" onClick={onRestart} className="ms-press rounded-xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">처음부터 다시</button>
         </div>
         <p className="mt-6 text-[11.5px] font-bold text-white/40">초안이에요. 기록판과 엔딩 모음은 아직 없어요.</p>
+        <PushSlot ending={result.ending} />
       </div>
     </div>
   );

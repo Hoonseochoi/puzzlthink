@@ -784,43 +784,47 @@
         "body": "Local game records, tutorial status, nickname, last game settings, sign-in state and visit date are stored in your browser's local storage. You can delete them at any time by clearing site data in your browser settings; this resets local records and settings and signs you out."
       },
       {
-        "title": "9. Retention and deletion",
-        "body": "• Account information, profile, game results and play time: kept until you ask us to delete them, then deleted without delay.\n• Bug reports: kept as long as needed to investigate and reply, and deleted without delay on request.\n• Google Play app tester email: kept until the closed test ends or you withdraw; deleted at once when you withdraw.\n• Emails: kept as long as needed to reply or review a proposal, and deleted without delay on request.\nElectronic records are deleted so that they cannot be restored."
+        "title": "9. Notifications (web and app push)",
+        "body": "We send notifications only to signed-in members who turned them on; everything starts off. All games work the same without them.\n• What: the push address and encryption keys of the device you turned them on for (made by your browser), the kind of device (Android, iPhone, computer, app), language, when it was last confirmed, which kinds you turned on, and the kind, content and time of each notification sent and whether it was opened. For new-game news and word of the next Puzzle Crime episode (advertising messages) we also store, for each of the two, when you gave or withdrew consent, and the screen and wording it was given on.\n• Why: to send the notifications you chose (a map of yours was taken, today's cube and new maps, the last day and result of the region war, new-game news, the next Puzzle Crime episode), to keep to the daily limit and the quiet hours, and to show that consent to advertising messages was given.\n• How long: a device's data is deleted at once when you sign out on it, when you turn every notification off, or when its push address stops working, and also after a year without a visit. Records of sent notifications are deleted after 90 days. Your settings and the record of consent to advertising messages are deleted when you delete your account.\n• Delivery: notifications travel through the push service your browser uses (Google, Apple, Mozilla or Microsoft). The content is encrypted, so these companies cannot read it, and it never contains another player's nickname or email.\n• How to stop: turn each kind off at any time in Notification settings (https://www.puzzlthink.com/en/notifications, also in Records). Advertising messages (new-game news and the next Puzzle Crime episode) can also be stopped, both at once and without signing in, with the \"Stop advertising messages\" button on the notification. You can block notifications in your browser or phone settings, too.\nHow often we offered notifications, and what was chosen, is counted only as numbers that cannot identify anyone."
       },
       {
-        "title": "10. What is public, and sharing with third parties",
+        "title": "10. Retention and deletion",
+        "body": "• Account information, profile, game results and play time: kept until you ask us to delete them, then deleted without delay.\n• Bug reports: kept as long as needed to investigate and reply, and deleted without delay on request.\n• Google Play app tester email: kept until the closed test ends or you withdraw; deleted at once when you withdraw.\n• Notifications: kept as described in section 9.\n• Emails: kept as long as needed to reply or review a proposal, and deleted without delay on request.\nElectronic records are deleted so that they cannot be restored."
+      },
+      {
+        "title": "11. What is public, and sharing with third parties",
         "body": "If you are signed in, have the Hall of Fame option on and make the top ranks, your nickname, profile photo, wins and games played are visible to anyone on the Records page. Your email is never shown, and turning the option off on the Records page removes you immediately. Otherwise we do not sell or share personal information with third parties, except when legally required through due process."
       },
       {
-        "title": "11. Service providers and international transfer",
-        "body": "We rely on the providers below, whose servers are outside Korea (Supabase in the Asia-Pacific region, the others mainly in the United States). Information is sent over the network when you use the Service, and each provider uses it only for the work we give them.\n• Supabase (Asia-Pacific region servers): sign-in, database (profiles, game results, bug reports, statistics, app tester sign-ups) and real-time play\n• Vercel: website hosting and delivery (including access logs)\n• Google: Google sign-in, Google AdSense ads, Google Analytics visit statistics and the operator's inbox (Gmail) and Google Play Console (registering app testers)\n• Web3Forms: relays bug reports to the operator's email\n• Forward Email: forwards mail sent to contact@puzzlthink.com to the operator's inbox\nIf you do not want your information transferred abroad, you can play without signing in or sending reports, or ask us to delete it. All games remain available either way."
+        "title": "12. Service providers and international transfer",
+        "body": "We rely on the providers below, whose servers are outside Korea (Supabase in the Asia-Pacific region, the others mainly in the United States). Information is sent over the network when you use the Service, and each provider uses it only for the work we give them.\n• Supabase (Asia-Pacific region servers): sign-in, database (profiles, game results, bug reports, statistics, app tester sign-ups) and real-time play\n• Vercel: website hosting and delivery (including access logs)\n• Google: Google sign-in, Google AdSense ads, Google Analytics visit statistics and the operator's inbox (Gmail) and Google Play Console (registering app testers)\n• Web3Forms: relays bug reports to the operator's email\n• Your browser's push service (Google, Apple, Mozilla or Microsoft): delivers the notifications you turned on (content encrypted)\n• Forward Email: forwards mail sent to contact@puzzlthink.com to the operator's inbox\nIf you do not want your information transferred abroad, you can play without signing in or sending reports, or ask us to delete it. All games remain available either way."
       },
       {
-        "title": "12. Your rights",
+        "title": "13. Your rights",
         "body": "You can ask at any time to see, correct, delete or stop the processing of your personal information. You can change your nickname and Hall of Fame visibility yourself on the Records page; for anything else, email contact@puzzlthink.com and we will act without delay once we confirm it is you. Legal guardians of children under 14 have the same rights. You can delete your account yourself while signed in at https://www.puzzlthink.com/en/account-deletion (in the app: account menu → Delete account); the account, game records, comments and reviews are deleted at once."
       },
       {
-        "title": "13. Ads and cookies",
+        "title": "14. Ads and cookies",
         "body": "The Service may show ads through Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. Google's use of advertising cookies enables it to serve ads based on your visits to this and other sites.\nWe also use Google Analytics to collect visit statistics (pages viewed, time on page, referring site, device and browser type, approximate location). It tells browsers apart with a cookie but is not linked to your name or email, and we use it only to improve the Service. To opt out, install the browser add-on at https://tools.google.com/dlpage/gaoptout or block cookies in your browser."
       },
       {
-        "title": "14. Opting out of personalized ads",
+        "title": "15. Opting out of personalized ads",
         "body": "You can turn off personalized ads in Google Ads Settings (https://adssettings.google.com) and opt out of third-party vendors' cookies for personalized advertising at www.aboutads.info. To learn how Google uses data, see https://policies.google.com/technologies/partner-sites. Users in the EEA, the UK and Switzerland are asked for consent before cookies are used."
       },
       {
-        "title": "15. Security",
+        "title": "16. Security",
         "body": "All traffic is encrypted with HTTPS. The database uses row-level access control so you can see only your own records; bug reports and statistics can only be written through fixed functions and cannot be read by other users. Only the operator can access the admin tools."
       },
       {
-        "title": "16. Children's privacy",
+        "title": "17. Children's privacy",
         "body": "The Service does not knowingly collect personal information from children under 14. If we learn that a child under 14 has sent personal information through Google sign-in or a bug report, we delete it without delay."
       },
       {
-        "title": "17. Privacy officer and contact",
+        "title": "18. Privacy officer and contact",
         "body": "Privacy officer: the PUZZLTHINK operator\nContact: contact@puzzlthink.com\nFor help with a privacy complaint in Korea you can also contact the Personal Information Infringement Report Center (privacy.kisa.or.kr, 118) or the Personal Information Dispute Mediation Committee (www.kopico.go.kr, 1833-6972)."
       },
       {
-        "title": "18. Changes to this policy",
+        "title": "19. Changes to this policy",
         "body": "When this policy changes, we update the last updated date on this page."
       }
     ],

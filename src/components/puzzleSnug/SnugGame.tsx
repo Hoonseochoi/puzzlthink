@@ -28,6 +28,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import { cellsOf, fmtMs, orientBoard, type Letter, type Step } from '@/lib/snug';
 import {
   EASY_KEY, PRACTICE_LEVELS, TUTORIAL_KEY, countSnugPlay, readBest, saveBest, snugFinish, snugGiveup, snugLobby, snugPractice, snugRanking, snugStart,
@@ -67,7 +68,7 @@ export default function SnugGame() {
   const [toast, setToast] = useState<string | null>(null);
   // challenge
   const [lobby, setLobby] = useState<Lobby | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => Number(params.get('map')) || null); // ?map=: one map's card (a notification)
   const [confirm, setConfirm] = useState<SnugMap | null>(null);
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<SnugRun | null>(null);
@@ -146,7 +147,7 @@ export default function SnugGame() {
   const switchTab = (m: Tab) => {
     setTab(m);
     const u = new URL(window.location.href);
-    u.searchParams.set('mode', m);
+    u.searchParams.set('mode', m); u.searchParams.delete('map');
     window.history.replaceState(null, '', u);
     if (m === 'practice' && !practice) void newPractice(level);
   };
@@ -168,6 +169,12 @@ export default function SnugGame() {
   };
   const ask = (m: SnugMap) => { if (m.myResult === 'open') void begin(m); else setConfirm(m); };
 
+  /** Notifications: this map if it is mine now, or, after the day's last map, the next day's. */
+  const askPush = (won: boolean) => {
+    const last = !!lobby?.maps.some((m) => m.id === run?.map.id) && lobby.maps.every((m) => m.tried || m.mine || m.id === run?.map.id);
+    offerPush([...(won ? ['map-taken' as const] : []), ...(last ? ['maps-done' as const] : [])], 600);
+  };
+
   const onSolvedChallenge = async (steps: Step[]) => {
     if (!run || finishing.current) return;
     finishing.current = true;
@@ -184,6 +191,7 @@ export default function SnugGame() {
       if (o.badges.length) checkNewIcons(2200);
       announceGameFinished(o.won ? 'win' : 'loss', 600);
     }
+    askPush(!!o?.ok && o.won);
     void loadLobby(); void loadRanking();
   };
 
@@ -196,6 +204,7 @@ export default function SnugGame() {
     setDoneMs(r.data?.ms ?? elapsed);
     setPhase('done');
     announceGameFinished('loss', 300);
+    askPush(false);
     void loadLobby();
   };
   const toLobby = () => { setRun(null); setOutcome(null); setPhase('idle'); void loadLobby(); };

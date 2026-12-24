@@ -35,6 +35,7 @@ import RoomHostNotice from '@/components/RoomHostNotice';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
 import LanguageHint from '@/components/LanguageHint';
 import Island from '@/components/Island';
+import PushAsk from '@/components/push/PushAsk';
 import { routing } from '@/i18n/routing';
 import { pickMessages } from '@/i18n/clientMessages';
 import { SHELL_NAMESPACES } from '@/i18n/routeNamespaces';
@@ -165,6 +166,7 @@ export default async function LocaleLayout({
           <Island name="LiarQueueListener"><LiarQueueListener /></Island>
           <Island name="PlayAppGuard"><PlayAppGuard /></Island>
           <Island name="AppReviewPopup"><AppReviewPopup /></Island>
+          <Island name="PushAsk"><PushAsk /></Island>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

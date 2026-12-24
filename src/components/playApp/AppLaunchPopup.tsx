@@ -20,7 +20,7 @@ import { countPromo } from '@/lib/promoEvents';
 import { isGamePath } from '@/lib/siteBus';
 
 const SKIP = ['/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/sleepless', '/puzzle-tower', '/region-war',
-  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/account-deletion'];
+  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/account-deletion', '/notifications'];
 const FIRST_CHECK_MS = 2500;
 const RETRY_MS = 1000;
 /** On screen this long, it counts as told: it rests even if it is never closed (a page change, a game opened). */
@@ -47,8 +47,8 @@ const COPY = {
   },
 } as const;
 
-/** Not the moment: a game at stake, typing, or another dialog. */
-const busy = () => !!stakeNow() || modalOpen() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
+/** Not the moment: a game at stake, typing, another dialog, or the notification ask (push/PushAsk). */
+const busy = () => !!stakeNow() || modalOpen() || !!document.querySelector('[data-push-ask]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
 
 export default function AppLaunchPopup() {
   const c = COPY[useLocale() === 'en' ? 'en' : 'ko'];

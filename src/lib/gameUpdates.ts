@@ -39,6 +39,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐띵크 지역대전', en: 'PUZZLTHINK Region War' },
     items: [
       {
+        date: '12/25', icon: BellRing,
+        ko: { title: '지역대전 마감과 결과를 알림으로 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면 끝나는 날 저녁과 결과가 나왔을 때, 한 시즌에 두 번 알려 드려요.' },
+        en: { title: 'Get notified of the last day and the result', desc: 'Turn it on in Records → Notification settings: twice a season, on the last evening and when the result is in.' },
+      },
+      {
         date: '12/24', icon: MapIcon,
         ko: { title: '지금 뺏기 쉬운 땅을 알려 드려요', desc: '지도 위에 판 크기에 비해 기록이 느린 칸 세 곳을 보여 드려요. 이미 도전한 칸과 우리 땅은 빼고 골라요.' },
         en: { title: 'See the easiest cells to take', desc: 'Three cells whose records are slow for their board size are now shown above the map. Cells you have already tried and your own region\'s land are left out.' },
@@ -163,6 +168,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_cube: {
     name: { ko: '퍼즐띵크 큐브', en: 'Puzzlthink Cube' },
     items: [
+      {
+        date: '12/25', icon: BellRing,
+        ko: { title: '오늘의 큐브가 열리면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면 하루 한 번 아침에 알려 드려요. 이미 풀었거나 밤 시간이면 보내지 않아요.' },
+        en: { title: 'Get a notification when the daily cube opens', desc: 'Turn it on in Records → Notification settings: once a day, in the morning, Korean time. Never at night, and never if you already played.' },
+      },
       {
         date: '12/24', icon: CalendarDays,
         ko: { title: '오늘의 큐브가 시작돼요', desc: '이제 하루에 한 번 모두에게 같은 큐브가 나와요. 하루 3번 도전하고 가장 빠른 기록이 로비 맨 위 「오늘 순위」에 올라가요. 3일 랭킹과 보상은 그대로예요. 맞춘 기록은 카카오톡으로 친구에게 보낼 수 있고, 친구는 내 기록을 보고 바로 도전할 수 있어요. 도전을 다 쓴 날에는 오늘 큐브를 기록 없이 다시 풀어 볼 수 있어요.' },
@@ -403,6 +413,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/25', icon: BellRing,
+        ko: { title: '다음 편이 나오면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면, 다음 편이 모두에게 열렸을 때 한 번 알려 드려요. 처음에는 꺼져 있어요.' },
+        en: { title: 'Get told when the next episode is out', desc: 'Turn it on in Records → Notification settings and we tell you once, when the next episode opens to everyone. It starts off.' },
+      },
       {
         date: '12/17', icon: DoorOpen,
         ko: { title: 'EP.2 회원 모두 공개, 후기를 남기면 EP.3 먼저', desc: '이제 EP.1을 깨지 않아도 로그인한 회원이면 누구나 EP.2를 플레이할 수 있어요. EP.2를 끝까지 풀고 후기를 남기면 EP.3가 나올 때 먼저 플레이할 수 있어요.' },
@@ -1154,6 +1169,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '슬리더링크', en: 'Slitherlink' },
     note: { ko: '플레이어분이 보내주신 의견을 반영했어요. 고맙습니다!', en: "Made from players' feedback. Thank you!" },
     items: [
+      {
+        date: '12/25', icon: BellRing,
+        ko: { title: '내 맵을 뺏기면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면, 누가 내 맵을 가져갔을 때 휴대폰이나 PC로 알려 드려요. 처음에는 꺼져 있고, 다른 맵 뺏기 게임의 맵도 함께 알려 드려요.' },
+        en: { title: 'Get a notification when your map is taken', desc: 'Turn it on in Records → Notification settings and we tell you on your phone or PC when someone takes your map. It starts off, and covers your maps in the other steal-the-map games too.' },
+      },
       {
         date: '12/17', icon: Sparkles,
         ko: { title: '슬리더링크만의 첫 화면', desc: '들어오면 고리가 저절로 그려지는 판과 큰 「바로 플레이」 버튼이 먼저 보여요. 새로운 챌린지·지역대항전·연습은 버튼 아래 칩으로 골라요.' },

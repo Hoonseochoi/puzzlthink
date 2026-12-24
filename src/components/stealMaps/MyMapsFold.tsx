@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { type MyMapRow, type MyMapsKind, fetchMyMaps } from '@/lib/myMaps';
+import { offerPush } from '@/lib/push/offer';
 
 const COPY = {
   ko: { mine: '내 맵', tried: '도전한 맵', mineEmpty: '아직 가진 맵이 없어요.', triedEmpty: '아직 도전한 맵이 없어요.', failed: '불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.', note: (n: number) => `최근 ${n}개까지 보여요.` },
@@ -23,7 +24,11 @@ export default function MyMapsFold({ game, stamp, className = '', listClassName 
   useEffect(() => {
     if (!open) return;
     let live = true;
-    void fetchMyMaps(game, open, LIMIT).then((rows) => { if (live) setGot({ kind: open, rows }); });
+    void fetchMyMaps(game, open, LIMIT).then((rows) => {
+      if (!live) return;
+      setGot({ kind: open, rows });
+      if (open === 'mine' && rows?.length) offerPush('my-maps');
+    });
     return () => { live = false; };
   }, [game, open, stamp]);
   const shown = got && got.kind === open ? got : null;

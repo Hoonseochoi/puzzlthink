@@ -29,6 +29,7 @@ import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PuzzleLobbyAd from '@/components/PuzzleLobbyAd';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import SlideList from '@/components/stealMaps/SlideList';
 import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
@@ -258,6 +259,7 @@ export default function FogSlitherGame() {
     if (v.result === 'clear') { window.setTimeout(() => { playClear(); buzz('clear'); }, 250); }
     else window.setTimeout(playFail, 500);
     announceGameFinished(v.result === 'clear' ? 'win' : 'loss');
+    if (v.mode === 'map' && v.outcome?.won) offerPush('map-taken');
     try { localStorage.removeItem(pencilKey(v.id)); } catch { /* optional */ }
     if (v.mode === 'map') window.setTimeout(() => setListTick((k) => k + 1), 600);
   }, []);

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { History, Sparkles, X } from 'lucide-react';
 import { GAME_UPDATES, updateLogKey } from '@/lib/gameUpdates';
+import PushSettingsLink from './push/PushSettingsLink';
 import ResultAd from './ResultAd';
 
 const COPY = {
@@ -45,7 +46,7 @@ export default function GameUpdates({ game }: { game: string }) {
             <h3 className="flex items-center gap-2 text-lg font-black"><Sparkles size={18} />{t.title(name)}</h3>
             <button type="button" onClick={() => setOpen(false)} className="rounded-md p-2 text-black/40 hover:text-black" aria-label={t.close}><X size={16} /></button>
           </div>
-          <p className="mt-1 text-[11px] font-bold text-black/40">{t.latest(log.items[0].date)}</p>
+          <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[11px] font-bold text-black/40">{t.latest(log.items[0].date)}<PushSettingsLink look="line" /></p>
           <ul className="mt-4 space-y-2.5">
             {log.items.map((item, i) => {
               const Icon = item.icon;

@@ -111,6 +111,15 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
     return () => { live = false; };
   }, [selected, found]);
 
+  // a map from a link (?map=) is on screen as soon as its card is there
+  const [linked] = useState(selected);
+  const linkUp = !!lobby && linked !== null && selected === linked && (!!found || extra?.id === selected);
+  useEffect(() => {
+    if (!linkUp) return;
+    const id = window.setTimeout(() => cardRef.current?.scrollIntoView({ block: 'center' }), 250);
+    return () => window.clearTimeout(id);
+  }, [linkUp]);
+
   if (!lobby) return <div className="flex aspect-square items-center justify-center rounded-[28px] border border-white/10 bg-[#0a0d2c]/70"><div className="ps-orbit-loader" /></div>;
   const sel = found ?? (extra && extra.id === selected ? extra : null);
   const maps = shownMaps ?? [];

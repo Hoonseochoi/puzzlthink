@@ -14,6 +14,7 @@
 | [05-target-audience-ads.md](05-target-audience-ads.md) | 타깃 연령·가족 정책·광고·광고 ID·결제 정책 |
 | [06-privacy-and-account-deletion.md](06-privacy-and-account-deletion.md) | 방침·약관 변경, 회원탈퇴, 라운지 규칙, **DB 마이그레이션 적용법** |
 | [07-app-mode.md](07-app-mode.md) | 앱 모드 스위치, 동작 방식, .aab 다시 빌드, 키 위치 |
+| [08-push.md](08-push.md) | 앱에서 알림(푸시) 켜기: 지금 버전과 새 버전의 차이, 켜는 순서 |
 | [assets/README.md](assets/README.md) | 그림 파일 ↔ 콘솔 칸 |
 
 ## 심사 위험 목록 (가능성 높은 순)

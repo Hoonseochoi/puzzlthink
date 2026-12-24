@@ -90,7 +90,9 @@ export function HatStone({ name, stone, size }: { name: string; stone: string | 
   );
 }
 
-export default function IceRoute({ t, maps, preview, onPick, busy, onRanking }: {
+export default function IceRoute({ t, maps, preview, show = null, onPick, busy, onRanking }: {
+  /** a map to open the road at instead of at Santa (from a notification) */
+  show?: number | null;
   t: T; maps: IceMap[]; preview?: boolean; onPick: (m: IceMap) => void; busy: boolean; onRanking: () => void;
 }) {
   const nHard = maps.filter((m) => m.level === 'hard').length || 30;
@@ -129,13 +131,14 @@ export default function IceRoute({ t, maps, preview, onPick, busy, onRanking }: 
   }, [dayKey, next, maps.length, preview, stopAt]);
 
   // the stretch of road shown: five houses either side of Santa (or of the 우주산타 stops), more on request, or all
-  const [view, setView] = useState<{ at: 'santa' | 'space'; up: number; down: number; all: boolean }>({ at: 'santa', up: 0, down: 0, all: false });
-  const mid = view.at === 'space' ? Math.min(n - 1, nHard) : next;
+  const [linked] = useState(() => maps.findIndex((m) => m.id === show));
+  const [view, setView] = useState<{ at: 'santa' | 'space' | 'link'; up: number; down: number; all: boolean }>({ at: linked < 0 ? 'santa' : 'link', up: 0, down: 0, all: false });
+  const mid = view.at === 'link' ? linked : view.at === 'space' ? Math.min(n - 1, nHard) : next;
   const lo = view.all ? 0 : Math.max(0, mid - NEAR - view.down), hi = view.all ? n - 1 : Math.min(n - 1, mid + NEAR + view.up);
   const yTop = hi >= n - 1 ? 0 : Math.max(0, pts[hi].y - EDGE_TOP), yEnd = lo <= 0 ? H : pts[lo].y + EDGE;
 
   // bring a place into view once the stretch it is on is drawn (on entering: Santa, moving the page as little as possible)
-  const [goal, setGoal] = useState<{ sel: string; block: ScrollLogicalPosition } | null>(preview ? null : { sel: '[data-santa]', block: 'nearest' });
+  const [goal, setGoal] = useState<{ sel: string; block: ScrollLogicalPosition } | null>(preview ? null : linked >= 0 ? { sel: `[data-stop="${linked + 1}"]`, block: 'center' } : { sel: '[data-santa]', block: 'nearest' });
   useEffect(() => {
     if (!goal) return;
     const id = window.setTimeout(() => box.current?.querySelector<HTMLElement>(goal.sel)?.scrollIntoView({ block: goal.block, behavior: 'smooth' }), 120);
@@ -258,7 +261,7 @@ export default function IceRoute({ t, maps, preview, onPick, busy, onRanking }: 
             <div key={i} className="absolute" style={{ ...pct(p.x, p.y), transform: 'translate(-50%, -50%)' }} data-stop={i + 1} {...(space && i === nHard ? { 'data-space': '' } : {})}>
               <button type="button" disabled={!m || busy || preview} onClick={() => m && onPick(m)}
                 aria-label={m ? `${lbl} · ${t('targetN', { n: m.target })}${m.holder ? ` · ${m.holder}` : ''}` : lbl}
-                className={`group relative flex h-[66px] w-[66px] items-center justify-center rounded-full transition active:scale-95 ${st === 'mine' ? 'ice-stop-mine' : st === 'open' ? 'ice-stop-open' : ''}`}>
+                className={`group relative flex h-[66px] w-[66px] items-center justify-center rounded-full transition active:scale-95 ${st === 'mine' ? 'ice-stop-mine' : st === 'open' || i === linked ? 'ice-stop-open' : ''}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img} alt="" className={`h-[62px] w-[62px] max-w-none drop-shadow-[0_6px_6px_rgba(10,30,60,0.28)] ${litHouse ? '' : 'saturate-[.8]'}`} />
                 <span className={`absolute -left-1 -top-1 flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 font-mono text-[11px] font-black shadow ${space ? 'bg-[#2a1f6b] text-[#ffe7a0] ring-1 ring-[#ffe7a0]/60' : 'bg-white text-[#1b2440]'}`}>{space ? `★${i - nHard + 1}` : m?.slot ?? i + 1}</span>
