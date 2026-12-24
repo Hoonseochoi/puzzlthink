@@ -2,10 +2,13 @@
 
 // 퍼즐띵크 큐브 연습: the player's own cube, no clock pressure and no sign-in. GUIDE ON reads the cube (src/lib/cube/guide.ts)
 // and shows the shape to aim for, the pieces that matter and the next swipe, and follows whatever the player really does.
+// `today`: today's cube again as the challenge dealt it (once the day's tries are used up), never a practice best.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CircleHelp, Eye, Loader2, Settings2, Shuffle, Undo2, X } from 'lucide-react';
 import { announceGameFinished } from '@/lib/gameFinished';
-import { applied, cubieKind, invMove, mergedLength, moveInView, moveName, parseMoves, randomMoves, solvedCube, type Move } from '@/lib/cube/engine';
+import { applied, cubieKind, invMove, mergedLength, moveInView, moveName, parseMoves, randomMoves, solvedCube, type Cube, type Move } from '@/lib/cube/engine';
+import { cubeDayLabel } from '@/lib/cube/daily';
+import { useLocale } from 'next-intl';
 import { FORMULAS, GuideRun, STAGES, stageOf, type Act, type Step } from '@/lib/cube/guide';
 import { GOAL } from '@/lib/cube/goals';
 import { countCubePlay, fmtCube, readPracticeBest, savePracticeBest, type CubeSettings } from '@/lib/cubeApi';
@@ -17,7 +20,7 @@ import { tune } from './cubeSound';
 import type { CubeT } from './CubeChallenge';
 import GameReviews from '@/components/reviews/GameReviews';
 
-type Kind = 'few' | 'last' | 'full';
+type Kind = 'few' | 'last' | 'full' | 'today';
 const KINDS: Kind[] = ['few', 'last', 'full'];
 /** Turns that mix the yellow layer only and leave the other two whole: the guide's own last-layer formulas, in any order. */
 function lastLayerMix(): Move[] {
@@ -30,12 +33,14 @@ function lastLayerMix(): Move[] {
 
 type Guide = { step: Step; act: Act | null; left: number; pos: number; stray: boolean };
 
-export default function CubePractice({ t, settings, guideOn, onClose, onHelp, onSettings, blocked, onChallenge }: {
-  t: CubeT; settings: CubeSettings; guideOn: boolean; onClose: () => void; onHelp: () => void; onSettings: () => void;
+export default function CubePractice({ t, settings, guideOn, today = null, onClose, onHelp, onSettings, blocked, onChallenge }: {
+  t: CubeT; settings: CubeSettings; guideOn: boolean; today?: { cube: Cube; day: string } | null; onClose: () => void; onHelp: () => void; onSettings: () => void;
   /** a window of the page is open over the cube */
   blocked: boolean; onChallenge: () => void;
 }) {
-  const [kind, setKind] = useState<Kind>('full');
+  const en = useLocale() === 'en';
+  const [kind, setKind] = useState<Kind>(today ? 'today' : 'full');
+  const kinds: Kind[] = today ? ['today', ...KINDS] : KINDS;
   const [mixing, setMixing] = useState(true);
   const [picking, setPicking] = useState(false);
   const [guided, setGuided] = useState(guideOn);
@@ -68,8 +73,11 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
     ctl.current?.set(solvedCube(), k === 'last' || guidedRef.current ? GOAL.yfaces.view : 0);
     await new Promise((r) => setTimeout(r, 350));
     if (id !== p.id) return;
-    const ms = k === 'last' ? lastLayerMix() : randomMoves(k === 'few' ? 4 : 25);
-    await ctl.current?.run(ms, k === 'few' ? 130 : k === 'last' ? 26 : 52);
+    if (k === 'today' && today) ctl.current?.set(today.cube, guidedRef.current ? GOAL.yfaces.view : 0);
+    else {
+      const ms = k === 'last' ? lastLayerMix() : randomMoves(k === 'few' ? 4 : 25);
+      await ctl.current?.run(ms, k === 'few' ? 130 : k === 'last' ? 26 : 52);
+    }
     if (id !== p.id) return;
     await new Promise((r) => setTimeout(r, 180));
     if (id !== p.id) return;
@@ -77,8 +85,9 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
     p.run = new GuideRun(ctl.current!.cube());
     if (clock.current) clock.current.textContent = '0.0';
     setMixing(false); show(); countCubePlay();
-  }, [show]);
-  useEffect(() => { void mix('full'); const p = play.current; return () => { p.id++; }; }, [mix]); // eslint-disable-line react-hooks/set-state-in-effect -- mixes the first cube as the screen opens
+  }, [show, today]);
+  const first = useRef<Kind>(today ? 'today' : 'full');
+  useEffect(() => { void mix(first.current); const p = play.current; return () => { p.id++; }; }, [mix]); // mixes the first cube as the screen opens
 
   // A finger cannot turn the front or the back; keys can. The guide speaks to whichever was used last.
   useEffect(() => {
@@ -176,7 +185,7 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
         )}
         <div className="flex items-center justify-between gap-2">
           <Dot label={t('undo')} onClick={undo} className={canUndo ? '' : 'opacity-35'}><Undo2 size={18} /></Dot>
-          <Brand />
+          {kind === 'today' && today ? <span className="min-w-0 truncate rounded-full bg-current/10 px-3 py-1.5 text-[12px] font-black" data-cube-today-practice>{t('practiceToday', { date: cubeDayLabel(today.day, en) })}</span> : <Brand />}
           <Dot label={t('mix')} onClick={() => setPicking(true)}><Shuffle size={18} /></Dot>
         </div>
       </div>
@@ -185,7 +194,7 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
         <Sheet label={t('mix')} onClose={() => setPicking(false)} night={night}>
           <h2 className="text-[19px] font-black tracking-[-0.03em]">{t('mixTitle')}</h2>
           <div className="mt-3 space-y-2">
-            {KINDS.map((k) => (
+            {kinds.map((k) => (
               <button key={k} type="button" onClick={() => void mix(k)} aria-pressed={k === kind} className={`pc-btn block w-full rounded-2xl px-4 py-3 text-left ${k === kind ? 'ring-2 ring-[#1668e8]' : ''}`}>
                 <span className="block text-[14.5px] font-black">{t(`kind.${k}`)}</span><span className="mt-0.5 block break-keep text-[12.5px] opacity-65">{t(`kindLead.${k}`)}</span>
               </button>
@@ -201,7 +210,7 @@ export default function CubePractice({ t, settings, guideOn, onClose, onHelp, on
           <Stats ms={done.ms} turns={done.turns} t={t} />
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => void mix(kind)} className="pc-cta rounded-2xl py-3.5 text-[14px] font-black">{t('again')}</button>
-            <button type="button" onClick={onChallenge} className="rounded-2xl bg-white/10 py-3.5 text-[14px] font-black">{t('toChallenge')}</button>
+            <button type="button" onClick={onChallenge} className="rounded-2xl bg-white/10 py-3.5 text-[14px] font-black">{t(today ? 'toLobby' : 'toChallenge')}</button>
           </div>
           <GameReviews game="puzzle_cube" className="mt-4" />
         </Sheet>

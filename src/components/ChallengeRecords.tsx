@@ -44,7 +44,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
       setTops(all);
       // the cube's ranking starts over every three days: until somebody is on the new one, show the one that just closed
       if (all.puzzle_cube?.length) return;
-      const read = async (period: number | null) => (await supabase.rpc('cube_ranking', { p_period: period, p_limit: 3 })).data as { period: number; ranking: { rank: number; name: string; ms: number; no: number }[] } | null;
+      const read = async (period: number | null) => (await supabase.rpc('cube_ranking', { p_period: period, p_limit: 3 })).data as { period: number; ranking: { rank: number; name: string; ms: number; no: number | null }[] } | null;
       const now = await read(null);
       const last = now && !now.ranking.length ? await read(now.period - 1) : null;
       if (!alive || !last?.ranking.length) return;
@@ -87,7 +87,7 @@ export default function ChallengeRecords({ results, signedIn }: { results: Resul
     { key: 'hidden_word', game: 'hidden_word', boards: ['hidden_word'], title: t('chHiddenWord') },
     { key: 'hidden_word_plus', game: 'hidden_word_plus', boards: ['hidden_word_plus'], title: t('chHiddenWordPlus') },
   ];
-  const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? `${fmtCube(r.score)}${r.sub ? ` · #${r.sub}` : ''}` : b === 'parking' || b === 'puzzle_snug' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
+  const stat = (b: Board, r: Row) => b === 'puzzle_cube' ? fmtCube(r.score) : b === 'parking' || b === 'puzzle_snug' ? t('chParkPts', { n: r.score }) : b === 'slither' || b === 'binairo' || b === 'onestroke' || b === 'colorlink' || b === 'magicswap' || b === 'blockstack' || b === 'blockglass' || b === 'starbattle' || b === 'nurikabe' || b === 'hitori' || b === 'kenken' || b === 'hexslither' || b === 'lightup' || b === 'kakuro' || b === 'fog_slither' || b === 'masyu' || b === 'nonogram' ? t('chMaps', { n: r.score })
     : b.startsWith('nemo') ? t('chCorrect', { n: r.score }) : b === 'hidden_word' || b === 'hidden_word_plus' ? t('chRankScore', { n: (r.score / 10).toFixed(1) }) : b === 'mystery_sign' ? t('chSolved', { n: r.score }) : b === 'three_doors' ? t('chRooms', { n: r.score }) : t('chScore', { n: r.score });
   const filled = (c: Card) => c.boards.some((b) => (tops[b]?.length ?? 0) > 0);
   const ordered = byGameOrder(cards, (c) => c.game, filled);

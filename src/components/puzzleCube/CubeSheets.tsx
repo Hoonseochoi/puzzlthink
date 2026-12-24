@@ -42,7 +42,8 @@ export function ColumnLinks({ t }: { t: CubeT }) {
   );
 }
 
-export function HelpSheet({ t, onClose, onTutorial }: { t: CubeT; onClose: () => void; onTutorial: () => void }) {
+/** `daily`: the rules of 오늘의 큐브; otherwise those of the numbered cubes (before the daily cube starts). */
+export function HelpSheet({ t, daily = false, onClose, onTutorial }: { t: CubeT; daily?: boolean; onClose: () => void; onTutorial: () => void }) {
   const [keys, setKeys] = useState(false);
   useEffect(() => { setKeys(window.matchMedia('(hover: hover) and (pointer: fine)').matches); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- the kind of device, read once
   const touch = (
@@ -71,7 +72,7 @@ export function HelpSheet({ t, onClose, onTutorial }: { t: CubeT; onClose: () =>
       {keys ? <>{board}{touch}</> : <>{touch}{board}</>}
       <section className="mt-5">
         <h3 className="text-[14.5px] font-black">{t('helpRules')}</h3>
-        <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-[21px] opacity-80">{(t.raw('rules') as string[]).map((r) => <li key={r} className="break-keep">{r}</li>)}</ul>
+        <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-[21px] opacity-80">{(t.raw(daily ? 'rulesDaily' : 'rules') as string[]).map((r) => <li key={r} className="break-keep">{r}</li>)}</ul>
       </section>
       <section className="mt-5"><h3 className="mb-2 text-[14.5px] font-black">{t('columns')}</h3><ColumnLinks t={t} /></section>
     </Over>
