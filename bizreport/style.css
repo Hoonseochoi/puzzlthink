@@ -89,3 +89,10 @@ table small { display: block; color: var(--text-muted); font-size: 11.5px; }
 .arc .hl { margin: 4px 0 8px; font-size: 15.5px; font-weight: 700; line-height: 1.5; }
 .arc .nums { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.6; font-variant-numeric: tabular-nums; }
 .month { margin: 26px 2px 0; font-size: 16px; }
+
+/* review texts */
+.rv { list-style: none; margin: 4px 0 0; padding: 0; }
+.rv li { padding: 9px 0; border-top: 1px solid var(--border); line-height: 1.6; }
+.rv li:first-child { border-top: 0; }
+.rv b { display: block; font-size: 12.5px; color: var(--text-secondary); }
+.rv span { font-size: 14px; overflow-wrap: anywhere; }

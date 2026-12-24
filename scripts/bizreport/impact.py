@@ -5,7 +5,7 @@ arithmetic, so the page never shows an effect that was typed in by hand. Results
 the window has closed, and are never rewritten.
 
 Metric keys
-  site.visits|signups|plays|members|return1|return7|newbie_return1
+  site.visits|signups|plays|members|reviews|return1|return7|newbie_return1
   ga.users|sessions|engage_min|users_en|users_kr          ga.page.<region_war|puzzle_tower|puzzle_crime|ranking>
   game.<id>.plays|members|return1                          app.users|installs|uninstalls|active
   ads.revenue|page_rpm|imp_rpm|impressions|viewability|ctr|imp_per_page
@@ -18,7 +18,7 @@ import os
 from common import ADS_FIRST_FULL_DAY, BIZ, day_path, days_between, load, report_days, save, shift
 
 WINDOWS = (3, 7)
-SITE = {"visits": "방문자", "signups": "가입", "plays": "전체 판 수", "members": "활동 회원", "return1": "회원 다음 날 재방문율",
+SITE = {"visits": "방문자", "signups": "가입", "plays": "전체 판 수", "members": "활동 회원", "reviews": "새 별점·리뷰", "return1": "회원 다음 날 재방문율",
         "return7": "회원 7일 안 재방문율", "newbie_return1": "새 회원 다음 날 재방문율"}
 GAF = {"users": "GA 사용자", "sessions": "GA 세션", "engage_min": "1인당 이용 시간(분)", "users_en": "영어권 사용자", "users_kr": "한국 사용자"}
 APPF = {"users": "앱으로 들어온 사용자", "installs": "앱을 새로 설치한 사람", "uninstalls": "앱을 지운 사람", "active": "앱이 깔린 기기"}
@@ -42,7 +42,7 @@ def parse(key):
         return r.get("games") or None
 
     if p[0] == "site" and len(p) == 2 and f in SITE:
-        fn = {"visits": lambda r: _one(r.get("visits")), "signups": lambda r: _one(r.get("signups")), "members": lambda r: _one(r.get("members")),
+        fn = {"visits": lambda r: _one(r.get("visits")), "signups": lambda r: _one(r.get("signups")), "members": lambda r: _one(r.get("members")), "reviews": lambda r: _one(r.get("reviews")),
               "plays": lambda r: _one(sum(games(r).values())) if games(r) else None,
               "return1": lambda r: _rat(r.get("back1"), r.get("members")), "return7": lambda r: _rat(r.get("back7"), r.get("members")),
               "newbie_return1": lambda r: _rat(r.get("signups_back1"), r.get("signups"))}[f]
