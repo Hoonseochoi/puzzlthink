@@ -20,9 +20,7 @@ export const AD_SLOTS = {
   /** Home page: a full-width row between the game cards (every three rows of cards). */
   feed: process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED?.trim() || '',
   /** Home page, desktop right rail (about 316px wide, sticks while scrolling). Only on windows where it sticks
-   *  (.ad-sticky-xl); elsewhere it sat static at the foot of a long rail and was rarely reached.
-   *  (The how-to-play section's unit, `howto`, was taken off the page 12/21: almost never seen. Its AdSense unit is
-   *  left as it is.) */
+   *  (.ad-sticky-xl); elsewhere it sat static at the foot of a long rail and was rarely reached. */
   rail: process.env.NEXT_PUBLIC_ADSENSE_SLOT_RAIL?.trim() || '',
   /** In-article (native, fluid) unit between sections of long articles: guides, devlog, game theory, encyclopedia,
    *  survival-show pages and the guide part of game pages. */
@@ -32,9 +30,12 @@ export const AD_SLOTS = {
   /** Display unit on list pages: the game list, ranking pages, a show's game list, and the hubs (게임 설명, 오리지널,
    *  논리 퍼즐, 기록실, 헬, 퍼즐의 탑) through AdBand. */
   list: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST?.trim() || '',
-  /** Wide desktop only: a 300px-wide unit that sticks in the right margin of article and list pages (SideStickyAd).
-   *  AdSense unit pt-sticky-top. */
+  /** Desktop only: a unit (300px or 160px wide) in the right margin of article, list and game entry pages, the tower
+   *  and puzzle lobbies (SideStickyAd). AdSense unit pt-sticky-top. */
   stickySide: process.env.NEXT_PUBLIC_ADSENSE_SLOT_STICKY?.trim() || '',
+  /** A solo puzzle's lobby on phones, under the 새로운 맵 start button (PuzzleLobbyAd). It reuses AdSense unit pt-howto,
+   *  which had no place since the how-to-play section's ad was taken off (12/21: almost never seen). */
+  lobby: process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOWTO?.trim() || '',
 } as const;
 
 export type AdPlacement = keyof typeof AD_SLOTS;

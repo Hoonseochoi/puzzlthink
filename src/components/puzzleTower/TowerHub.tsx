@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown, ChevronRight, Clock, Crown, Play, Trophy } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
+import SideStickyAd from '@/components/SideStickyAd';
 import { useAuth } from '@/components/AuthProvider';
 import GameUpdates from '@/components/GameUpdates';
 import { Stone } from '@/components/StoneAvatar';
@@ -116,6 +117,7 @@ export default function TowerHub() {
     <main className="relative min-h-screen bg-[#090c2a] pb-24 text-[#eef0f6]">
       <TowerSky />
       <div className="relative mx-auto max-w-3xl px-5 pt-5 sm:px-8 sm:pt-8">
+        <SideStickyAd clear />
         <div className="mb-4 flex justify-end"><GameUpdates game="puzzle_tower" /></div>
         {/* hero */}
         <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-10">

@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, ChevronRight, Play } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
+import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import { GamePreview } from '@/components/HomeClient';
 import { FitTile } from '@/components/OpenMatchCard';
@@ -92,7 +93,8 @@ export default async function OriginalsPage({ params }: { params: Promise<{ loca
         breadcrumbJsonLd(locale, [{ name: 'PUZZLTHINK', path: '' }, { name: c.title, path: '/originals' }]),
       ] }} />
 
-      <div className="mx-auto max-w-3xl px-4 pt-6 sm:px-5 sm:pt-10">
+      <div className="relative mx-auto max-w-3xl px-4 pt-6 sm:px-5 sm:pt-10">
+        <SideStickyAd clear />
         <header className="flex flex-col items-start">
           <h1 className="bg-[linear-gradient(100deg,#fff_10%,#ffe29a_40%,#c9b6ff_70%,#fff_95%)] bg-clip-text text-[34px] font-black leading-none tracking-[-0.05em] text-transparent sm:text-5xl">{c.title}</h1>
           <p className="mt-2 break-keep text-[15px] font-black text-white/75">{c.lead}</p>

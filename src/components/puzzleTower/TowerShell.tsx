@@ -12,6 +12,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2, Lock, Play, Sparkles, Target } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
+import SideStickyAd from '@/components/SideStickyAd';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { armGame, type GameId } from '@/lib/stats';
 import { watchToken } from '@/lib/keepaliveRpc';
@@ -283,6 +284,8 @@ function ReadyView({ phase, floor, me, error, onStart, onSignIn }: {
   const ch = challengeText(floor.challenge, floor.limitSec, en);
   return (
     <div className="relative mx-auto max-w-lg px-5 pt-5">
+      {/* Desktop only, off to the side of the floor card; gone the moment the floor starts. */}
+      <SideStickyAd clear top={24} />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_28%,transparent),transparent_70%)]" />
       <Link href="/puzzle-tower" className="relative flex items-center gap-1.5 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} />{c.back}</Link>
       <div data-testid="tower-ready" className="relative mt-6 overflow-hidden rounded-[22px] border border-[#f5c451]/25 bg-[linear-gradient(180deg,#171d52,#0b0e2c)] p-6 text-center shadow-[0_0_60px_-20px_#f5c45166]">
