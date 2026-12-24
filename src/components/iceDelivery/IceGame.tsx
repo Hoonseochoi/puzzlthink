@@ -34,7 +34,7 @@ import {
   type IceDay, type IceLobby as Lobby, type IceMap, type IceOutcome, type IceRun, type PracticeLevel,
 } from '@/lib/iceApi';
 import IceStage, { type IceCtl, type Push, type StageInfo } from './IceStage';
-import IceRoute, { HatStone, RouteJumps } from './IceRoute';
+import IceRoute, { HatStone } from './IceRoute';
 import IceTutorial, { IceHelp } from './IceTutorial';
 import { IceIconStone } from './IceIcons';
 import { IceSky } from './IceSky';
@@ -92,6 +92,7 @@ export default function IceGame() {
   const finishing = useRef(false);
   const rankRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
+  const playRef = useRef<HTMLDivElement>(null);
 
   const inChallenge = tab === 'challenge' && !!run;
   const inPractice = tab === 'practice' && !!practice;
@@ -122,10 +123,11 @@ export default function IceGame() {
     if (!authReady) return;
     void loadLobby(day); // eslint-disable-line react-hooks/set-state-in-effect
   }, [authReady, user?.id, day, loadLobby]);
+  const delivered = lobby?.maps.filter((m) => m.my?.state === 'done').length ?? 0;
   useEffect(() => {
     if (!authReady || tab !== 'challenge') return;
     void iceDays().then((r) => setDays(r.data ?? []));
-  }, [authReady, user?.id, tab, lobby?.cleared]);
+  }, [authReady, user?.id, tab, lobby?.cleared, delivered]);
 
   // ── the clock: the server's for a challenge run (it keeps running while away), this page's for practice ──
   useEffect(() => {
@@ -135,6 +137,14 @@ export default function IceGame() {
     const id = window.setInterval(tick, 100);
     return () => window.clearInterval(id);
   }, [phase, run, base, clock, tab, fun]);
+
+  // a board opened from far down the road (or from the result card) must be on screen at once: its clock is running
+  useEffect(() => {
+    const el = playRef.current;
+    if (!el || round === 0) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.35) el.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [round]);
 
   // once the celebration on the board has played, bring the result card up
   useEffect(() => {
@@ -173,8 +183,19 @@ export default function IceGame() {
     setDonePushes(pushes.length);
     if (fun) { setDoneMs(clockNow() - clock); setPhase('done'); announceGameFinished('win', 900); return; }
     setDoneMs(base.ms + clockNow() - base.at);
+    await send(pushes);
+  };
+  const unsent = useRef<Push[]>([]);
+  const send = async (pushes: Push[]) => {
+    if (!run) return;
+    unsent.current = pushes;
     setPhase('sending');
-    const r = await iceFinish(run.id, pushes);
+    let r = await iceFinish(run.id, pushes);
+    // a dropped connection must not lose the run: the server takes the same finish only once
+    for (let k = 0; k < 4 && r.error && !/rate|sign_in|not_found|not_ready/.test(r.error); k++) {
+      await new Promise((ok) => window.setTimeout(ok, 700 * (k + 1)));
+      r = await iceFinish(run.id, pushes);
+    }
     const o = r.data;
     if (o && !o.ok && o.why === 'unsolved') { finishing.current = false; setPhase('play'); showToast(t('unsolved')); return; }
     setOutcome(o ?? { ok: false, why: r.error ?? 'network' });
@@ -310,7 +331,7 @@ export default function IceGame() {
   const result = phase === 'done' ? (
     inChallenge ? (
       <ChallengeResult t={t} outcome={fun ? null : outcome} fun={fun} ms={doneMs} pushes={donePushes} target={target} cta={cta} btn={btn} chip={chip} card={card} muted={muted}
-        onRoute={toLobby} onNext={nextMap} onAgain={() => { setFun(true); again(); }}
+        onResend={() => void send(unsent.current)} onRoute={toLobby} onNext={nextMap} onAgain={() => { setFun(true); again(); }}
         share={(o) => ({ kind: 'clear' as const, game: 'ice-delivery', url: `/${en ? 'en' : 'ko'}/ice-delivery`, text: ts('momentTimed', { game: tc('iceDelivery'), detail: run!.map.level === 'space' ? t('spaceName') : t('mapName', { n: run!.map.slot }), time: fmtMs(o.score) }) })} />
     ) : inPractice ? (
       <div className={`ice-rise mt-3 rounded-[22px] border p-4 ${card}`}>
@@ -446,14 +467,14 @@ export default function IceGame() {
   );
 
   const route = lobby && (
-    <IceRoute t={t} maps={lobby.open ? lobby.maps : []} preview={!lobby.open} busy={busy} onPick={ask}
-      header={lobby.open ? <div className="pointer-events-none sticky top-2 z-20 flex justify-center px-2 pt-2"><RouteJumps t={t} onRanking={() => rankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} /></div> : null} />
+    <IceRoute key={lobby.day} t={t} maps={lobby.open ? lobby.maps : []} preview={!lobby.open} busy={busy} onPick={ask}
+      onRanking={() => rankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
   );
 
   const body = tab === 'tutorial' ? (
     <IceTutorial t={t} onPractice={() => switchTab('practice')} onChallenge={() => switchTab('challenge')} />
   ) : (inChallenge || inPractice) ? (
-    <>{strip}{board}{controls}{keysHint}<div ref={resultRef} className="scroll-mb-4">{result}</div></>
+    <><div ref={playRef} className="scroll-mt-3">{strip}{board}</div>{controls}{keysHint}<div ref={resultRef} className="scroll-mb-4">{result}</div></>
   ) : phase === 'loading' ? (
     <div className={`flex aspect-[8/9] flex-col items-center justify-center gap-3 rounded-[28px] border ${card}`}><div className="ice-loader" /><p className={`text-[12px] ${muted}`}>{tab === 'practice' ? t('making') : t('loading')}</p></div>
   ) : tab === 'practice' ? (
@@ -467,7 +488,7 @@ export default function IceGame() {
 
   const showAside = !(inChallenge || inPractice) || phase === 'done';
   return (
-    <div className="relative min-h-screen overflow-hidden text-white">
+    <div className="relative min-h-screen overflow-clip text-white">
       <IceSky look={look} />
       <div className="relative z-10">
         {header}
@@ -538,15 +559,16 @@ function ScoreGrid({ t, ms, pushes, target, chip, muted, extra }: { t: T; ms: nu
 }
 
 /** Under the board once a challenge run is over: what the server made of it. */
-function ChallengeResult({ t, outcome, fun, ms, pushes, target, cta, btn, chip, card, muted, onRoute, onNext, onAgain, share }: {
+function ChallengeResult({ t, outcome, fun, ms, pushes, target, cta, btn, chip, card, muted, onResend, onRoute, onNext, onAgain, share }: {
   t: T; outcome: IceOutcome | null; fun: boolean; ms: number; pushes: number; target: number; cta: string; btn: string; chip: string; card: string; muted: string;
-  onRoute: () => void; onNext: () => void; onAgain: () => void; share: (o: Extract<IceOutcome, { ok: true }>) => Parameters<typeof MomentCard>[0]['moment'];
+  onResend: () => void; onRoute: () => void; onNext: () => void; onAgain: () => void; share: (o: Extract<IceOutcome, { ok: true }>) => Parameters<typeof MomentCard>[0]['moment'];
 }) {
   const o = outcome && outcome.ok ? outcome : null;
   const why = outcome && !outcome.ok ? outcome.why : null;
+  const lost = why === 'network' || why === 'offline' || !!why?.includes('fetch');   // the finish never reached the server
   let title: string, lead: string, tone: 'gold' | 'win' | 'plain' | 'bad' = 'plain';
   if (fun) { title = pushes <= target ? t('resPerfect') : t('resDone'); lead = t('funLead'); }
-  else if (!o) { title = t('resRejected'); lead = why === 'network' || why === 'offline' ? t('offline') : t('resRejectedLead'); tone = 'bad'; }
+  else if (!o) { title = t(lost ? 'resUnsent' : 'resRejected'); lead = t(lost ? 'resUnsentLead' : 'resRejectedLead'); tone = 'bad'; }
   else if (o.flag) { title = t('resFlagged'); lead = t('resFlaggedLead'); tone = 'bad'; }
   else if (!o.counted) { title = t('resPastDone'); lead = t('resPastLead', { s: fmtMs(o.score) }); }
   else if (o.won && o.stolen) { title = t('resStolen', { name: o.rival ?? '' }); lead = t('resStolenLead', { s: fmtMs(o.score), prev: fmtMs(o.prevScore ?? 0), p: o.points }); tone = o.points > 1 ? 'gold' : 'win'; }
@@ -569,9 +591,10 @@ function ChallengeResult({ t, outcome, fun, ms, pushes, target, cta, btn, chip, 
       {o && o.badges.length > 0 && <p className="ice-pop mt-2 text-center text-[12px] font-black text-[#ffd76a]">{t('resBadges')}</p>}
       <ResultAd placement="puzzle" className="mt-1" />
       <div className="flex flex-wrap gap-1.5">
-        <button type="button" onClick={onNext} className={cta}><Play size={15} className="fill-current" />{t('nextHouse')}</button>
+        {lost ? <button type="button" onClick={onResend} className={cta}><RotateCcw size={15} />{t('resend')}</button>
+          : <button type="button" onClick={onNext} className={cta}><Play size={15} className="fill-current" />{t('nextHouse')}</button>}
         <button type="button" onClick={onRoute} className={btn}><MapIcon size={14} />{t('toRoute')}</button>
-        <button type="button" onClick={onAgain} className={btn}><RotateCcw size={14} />{t('playFun')}</button>
+        {!lost && <button type="button" onClick={onAgain} className={btn}><RotateCcw size={14} />{t('playFun')}</button>}
       </div>
       {o && !o.flag && <MomentCard className="mt-4" moment={share(o)} />}
       <GameReviews game="ice_delivery" className="mt-4" />

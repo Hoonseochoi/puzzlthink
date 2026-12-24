@@ -4,11 +4,12 @@
 // (stops 1–30, 어려움) and leaves the ground for the Milky Way at its end (stops 31–33, 우주산타). A stop is a house:
 // dark until someone delivers there, lit with its owner (the best score) and their icon in a Santa hat once someone has.
 // Santa and Rudolph wait at my next house I have not delivered; the road behind them is lit. Every stop can be opened
-// in any order: the road is a guide, not a lock. The scene is one SVG (scenery as <use> of a few symbols) with the stops
+// in any order: the road is a guide, not a lock. It opens on a stretch of the road, five houses either side of Santa (as
+// 퍼즐의 탑 opens around my floor); more of it unfolds at either end, or all 33 at once. The scene is one SVG (scenery as <use> of a few symbols) with the stops
 // as buttons over it, so 33 icons and the falling snow scroll smoothly on a phone.
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check, Crown, Rocket, Timer, Trophy, Users } from 'lucide-react';
+import { Check, ChevronsDown, ChevronsUp, Crown, Maximize2, Minimize2, Rocket, Timer, Trophy, Users } from 'lucide-react';
 import { Stone } from '@/components/StoneAvatar';
 import { ROUTE_KEY, fmtMs, type IceMap } from '@/lib/iceApi';
 import { toDataUrl } from './art';
@@ -16,8 +17,11 @@ import { THEME } from './theme';
 
 type T = ReturnType<typeof useTranslations<'IceDelivery'>>;
 const VW = 400;
-const BOTTOM = 150, STEP = 98, SKY_GAP = 200, SPACE_STEP = 128, TOP = 190;
+const BOTTOM = 150, STEP = 86, SKY_GAP = 200, SPACE_STEP = 128, TOP = 190;
 const LX = 96, RX = 304;
+/** Houses shown on each side of Santa's, and the room (viewBox units) kept below and above them (the
+ *  buttons lie over the top). */
+const NEAR = 5, EDGE = 74, EDGE_TOP = 142;
 
 /** Where each stop sits in the scene (viewBox units), bottom (1) to top (33). */
 function layout(n: number, nHard: number) {
@@ -86,8 +90,8 @@ export function HatStone({ name, stone, size }: { name: string; stone: string | 
   );
 }
 
-export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
-  t: T; maps: IceMap[]; preview?: boolean; onPick: (m: IceMap) => void; busy: boolean; header?: ReactNode;
+export default function IceRoute({ t, maps, preview, onPick, busy, onRanking }: {
+  t: T; maps: IceMap[]; preview?: boolean; onPick: (m: IceMap) => void; busy: boolean; onRanking: () => void;
 }) {
   const nHard = maps.filter((m) => m.level === 'hard').length || 30;
   const n = maps.length || 33;
@@ -124,16 +128,27 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
     return () => cancelAnimationFrame(raf);
   }, [dayKey, next, maps.length, preview, stopAt]);
 
-  // on entering, bring Santa into view
+  // the stretch of road shown: five houses either side of Santa (or of the 우주산타 stops), more on request, or all
+  const [view, setView] = useState<{ at: 'santa' | 'space'; up: number; down: number; all: boolean }>({ at: 'santa', up: 0, down: 0, all: false });
+  const mid = view.at === 'space' ? Math.min(n - 1, nHard) : next;
+  const lo = view.all ? 0 : Math.max(0, mid - NEAR - view.down), hi = view.all ? n - 1 : Math.min(n - 1, mid + NEAR + view.up);
+  const yTop = hi >= n - 1 ? 0 : Math.max(0, pts[hi].y - EDGE_TOP), yEnd = lo <= 0 ? H : pts[lo].y + EDGE;
+
+  // bring a place into view once the stretch it is on is drawn (on entering: Santa, moving the page as little as possible)
+  const [goal, setGoal] = useState<{ sel: string; block: ScrollLogicalPosition } | null>(preview ? null : { sel: '[data-santa]', block: 'nearest' });
   useEffect(() => {
-    const el = box.current?.querySelector<HTMLElement>('[data-santa]');
-    if (!el) return;
-    const id = window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250);
+    if (!goal) return;
+    const id = window.setTimeout(() => box.current?.querySelector<HTMLElement>(goal.sel)?.scrollIntoView({ block: goal.block, behavior: 'smooth' }), 120);
     return () => window.clearTimeout(id);
-  }, [dayKey, preview]);
+  }, [goal]);
+  const jump = (at: 'santa' | 'space') => {
+    if (!view.all) setView({ at, up: 0, down: 0, all: false });
+    setGoal({ sel: at === 'santa' ? '[data-santa]' : '[data-space]', block: 'center' });
+  };
+  const toggleAll = () => { setView({ at: 'santa', up: 0, down: 0, all: !view.all }); setGoal({ sel: '[data-santa]', block: 'center' }); };
 
   // he waits on the road just short of the house (the house and its labels stay readable)
-  const santaIx = walk ?? (allMine ? samples.length - 1 : Math.max(0, (stopAt[next] ?? 0) - 13));
+  const santaIx = walk ?? (allMine ? samples.length - 1 : Math.max(0, (stopAt[next] ?? 0) - (next ? 13 : 17)));
   const santa = samples[Math.min(samples.length - 1, Math.max(0, santaIx))];
   const lit = samples.slice(0, santaIx + 1);
   const A = art();
@@ -158,9 +173,20 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
   }, [H, samples, pts, skyY]);
 
   return (
-    <div ref={box} className="ice-route relative overflow-hidden rounded-[28px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
-      {header}
-      <div className="relative" style={{ aspectRatio: `${VW} / ${H}` }}>
+    <div ref={box} className={`ice-route relative overflow-clip rounded-[28px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ${hi >= nHard - 1 ? 'bg-[#070a28]' : 'bg-[#e4eff9]'}`}>
+      {!preview && maps.length > 0 && (
+        <div className="pointer-events-none sticky top-0 z-20 flex flex-wrap justify-center gap-1 px-1.5 py-2 [&>button]:!px-2 [&>button]:!text-[11.5px] sm:gap-1.5">
+          <button type="button" onClick={() => jump('santa')} className="ice-chip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={A.santa} alt="" className="-my-1 h-[18px] w-[18px]" />{t('jumpSanta')}
+          </button>
+          <button type="button" onClick={() => jump('space')} className="ice-chip"><Rocket size={13} />{t('jumpSpace')}</button>
+          <button type="button" onClick={onRanking} className="ice-chip"><Trophy size={13} />{t('jumpRanking')}</button>
+          <button type="button" onClick={toggleAll} aria-pressed={view.all} className="ice-chip">{view.all ? <Minimize2 size={13} /> : <Maximize2 size={13} />}{t(view.all ? 'showNear' : 'showAll')}</button>
+        </div>
+      )}
+      <div className="relative overflow-hidden" style={{ aspectRatio: `${VW} / ${yEnd - yTop}` }}>
+      <div className="absolute inset-x-0" style={{ aspectRatio: `${VW} / ${H}`, top: `${(-yTop / (yEnd - yTop)) * 100}%` }}>
         <svg viewBox={`0 0 ${VW} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden preserveAspectRatio="none">
           <defs>
             <linearGradient id="irSky" x1="0" y1="0" x2="0" y2="1">
@@ -170,9 +196,9 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
               <stop offset={Math.max(0.03, (skyY + 200) / H)} stopColor="#cfe4f6" />
               <stop offset="1" stopColor="#eef6fd" />
             </linearGradient>
-            <linearGradient id="irMilky" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#8a7dff" stopOpacity="0" /><stop offset=".45" stopColor="#b9a8ff" stopOpacity=".32" />
-              <stop offset=".55" stopColor="#ffd6f0" stopOpacity=".22" /><stop offset="1" stopColor="#7fd8ff" stopOpacity="0" />
+            <linearGradient id="irMilky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#8a7dff" stopOpacity="0" /><stop offset=".3" stopColor="#8a7dff" stopOpacity=".2" /><stop offset=".47" stopColor="#ffd6f0" stopOpacity=".34" />
+              <stop offset=".56" stopColor="#cfc4ff" stopOpacity=".3" /><stop offset=".75" stopColor="#7fb0ff" stopOpacity=".14" /><stop offset="1" stopColor="#7fd8ff" stopOpacity="0" />
             </linearGradient>
             <radialGradient id="irMoon" cx="38%" cy="34%" r="70%"><stop offset="0" stopColor="#fffdf2" /><stop offset=".7" stopColor="#fbefc4" /><stop offset="1" stopColor="#e6d49a" /></radialGradient>
             <radialGradient id="irMoonGlow"><stop offset=".45" stopColor="#fff3c4" stopOpacity=".28" /><stop offset="1" stopColor="#fff3c4" stopOpacity="0" /></radialGradient>
@@ -186,7 +212,7 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
           </defs>
           <rect width={VW} height={H} fill="url(#irSky)" />
           {/* the Milky Way over the top of the road */}
-          <path d={`M-40 ${skyY - 30} C 120 ${skyY - 260}, 260 ${skyY - 380}, 460 ${Math.max(20, skyY - 640)}`} stroke="url(#irMilky)" strokeWidth="150" fill="none" />
+          <rect x={-440} y={skyY - 445} width="1300" height="220" fill="url(#irMilky)" transform={`rotate(-50.7 210 ${skyY - 335})`} />
           {scene.stars.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#fff" className={s.tw ? 'ice-twinkle' : undefined} style={s.tw ? { animationDelay: `${(i % 7) * 0.4}s` } : undefined} opacity={s.tw ? 0.9 : 0.7} />)}
           <circle cx="318" cy={Math.max(60, skyY - 520)} r="58" fill="url(#irMoonGlow)" />
           <circle cx="318" cy={Math.max(60, skyY - 520)} r="30" fill="url(#irMoon)" />
@@ -221,6 +247,7 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
         <div className="ice-snowfall pointer-events-none absolute inset-0" aria-hidden />
         {/* the stops */}
         {pts.map((p, i) => {
+          if (i < lo || i > hi) return null;
           const m = maps[i];
           const space = i >= nHard;
           const st = m ? stopState(m) : 'new';
@@ -262,7 +289,7 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
         })}
         {/* Santa and Rudolph at my next house */}
         {!preview && santa && (
-          <div data-santa className="pointer-events-none absolute z-10" style={{ ...pct(santa.x, santa.y), transform: 'translate(-50%, -88%)' }}>
+          <div data-santa className="pointer-events-none absolute z-10 scroll-mb-24 scroll-mt-24" style={{ ...pct(santa.x, santa.y), transform: 'translate(-50%, -88%)' }}>
             <div className={`relative h-[48px] w-[70px] ${walk !== null ? 'ice-walk' : 'ice-bob'}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={A.rudolph} alt="" className="absolute bottom-0 left-0 h-[36px] w-[36px] max-w-none drop-shadow-[0_3px_3px_rgba(10,30,60,0.3)]" />
@@ -277,21 +304,18 @@ export default function IceRoute({ t, maps, preview, onPick, busy, header }: {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-/** The quick jumps over the route: to Santa, to the 우주산타 stops, to the ranking. */
-export function RouteJumps({ t, onRanking }: { t: T; onRanking: () => void }) {
-  const go = (sel: string) => document.querySelector<HTMLElement>(sel)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  return (
-    <div className="pointer-events-auto flex gap-1.5">
-      <button type="button" onClick={() => go('[data-santa]')} className="ice-chip">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={art().santa} alt="" className="-my-1 h-[18px] w-[18px]" />{t('jumpSanta')}
-      </button>
-      <button type="button" onClick={() => go('[data-space]')} className="ice-chip"><Rocket size={13} />{t('jumpSpace')}</button>
-      <button type="button" onClick={onRanking} className="ice-chip"><Trophy size={13} />{t('jumpRanking')}</button>
+        {/* the road goes on past what is shown */}
+        {!preview && hi < n - 1 && (
+          <div className={`pointer-events-none absolute inset-x-0 top-0 z-10 flex h-16 justify-center bg-gradient-to-b ${hi >= nHard - 1 ? 'from-[#070a28]' : 'from-[#e4eff9]'} to-transparent`}>
+            <button type="button" onClick={() => setView((v) => ({ ...v, up: v.up + NEAR }))} className="ice-chip h-fit"><ChevronsUp size={13} />{t('moreHouses', { n: n - 1 - hi })}</button>
+          </div>
+        )}
+        {!preview && lo > 0 && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-16 items-end justify-center bg-gradient-to-t from-[#e4eff9] to-transparent pb-2">
+            <button type="button" onClick={() => setView((v) => ({ ...v, down: v.down + NEAR }))} className="ice-chip h-fit"><ChevronsDown size={13} />{t('moreHouses', { n: lo })}</button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

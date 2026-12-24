@@ -13428,6 +13428,12 @@
     "previewNote": "When the route opens, 33 houses line up here.",
     "jumpSanta": "Santa",
     "jumpSpace": "Space",
+    "showAll": "Show all",
+    "showNear": "Nearby",
+    "resUnsent": "Your run has not been sent yet",
+    "resUnsentLead": "The connection dropped. Check it and send your run again. The time until it arrives counts too. If you leave this screen, the run is lost.",
+    "resend": "Send again",
+    "moreHouses": "{n} more",
     "jumpRanking": "Ranking",
     "tut": {
       "lesson": "Lesson {n}/{total}",

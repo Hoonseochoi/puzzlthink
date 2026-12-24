@@ -13436,6 +13436,12 @@
     "previewNote": "배달길이 열리면 여기 33곳의 집이 이어져요.",
     "jumpSanta": "산타에게",
     "jumpSpace": "우주산타",
+    "showAll": "전체 보기",
+    "showNear": "앞뒤만 보기",
+    "resUnsent": "기록을 아직 못 보냈어요",
+    "resUnsentLead": "인터넷 연결이 끊겼어요. 연결을 확인하고 다시 보내 주세요. 보낼 때까지 걸린 시간도 기록에 들어가요. 이 화면을 나가면 배달 기록이 사라져요.",
+    "resend": "다시 보내기",
+    "moreHouses": "{n}곳 더 있어요",
     "jumpRanking": "순위",
     "tut": {
       "lesson": "레슨 {n}/{total}",

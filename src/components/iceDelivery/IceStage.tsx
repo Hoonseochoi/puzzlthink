@@ -91,6 +91,8 @@ type P = { k: number; x: number; y: number; vx: number; vy: number; life: number
 type Trail = { ix: number; x0: number; y0: number; x1: number; y1: number; t0: number; dur: number; done: boolean };
 type Ghost = { x: number; y: number; face: Face; flip: boolean; t: number; space: boolean };
 
+/** A star bridge's constellation: x, y and size of each star, in cells. */
+const BRIDGE = [[0.18, 0.34, 0.075], [0.38, 0.66, 0.1], [0.53, 0.38, 0.13], [0.7, 0.7, 0.09], [0.84, 0.3, 0.08]] as const;
 const KEYS: Record<string, Dir> = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
 const K_P = { snow: 0, chip: 1, spark: 2, smoke: 3, drop: 4, dust: 5, ring: 6, comet: 7, confetti: 8, shard: 9, star: 10 };
 const ARMS: Arms[] = ['down', 'out', 'up', 'push'];
@@ -804,15 +806,25 @@ class Stage {
           g.restore();
           continue;
         }
-        // a bridge of stars: little stars linked by thin light
-        const pts = this.thinCracks.get(tc)!.slice(0, 6).map(([ax, ay]) => [px + ax * c, py + ay * c]);
-        const flick = cracked !== undefined ? 0.55 + 0.45 * Math.sin(now / 40 + tc) : 1;
+        // a bridge of stars: a pane of golden light with a small constellation across it (turned per cell)
+        const flick = cracked !== undefined ? 0.6 + 0.4 * Math.sin(now / 40 + tc) : 1, turn = tc % 4;
+        const pts = BRIDGE.map(([a, b, r]) => {
+          const u = turn & 1 ? 1 - a : a, v = turn & 2 ? 1 - b : b;
+          return [px + u * c, py + v * c, r * (0.9 + 0.1 * Math.sin(now / 420 + a * 9 + tc))] as const;
+        });
         g.save();
-        g.fillStyle = `rgba(255,214,120,${0.10 * flick})`; rr(g, px + 2, py + 2, c - 4, c - 4, c * 0.16); g.fill();
-        g.strokeStyle = `rgba(255,220,140,${0.55 * flick})`; g.lineWidth = 1.1;
+        const pane = g.createLinearGradient(px, py, px + c, py + c);
+        pane.addColorStop(0, `rgba(255,226,150,${0.34 * flick})`); pane.addColorStop(0.5, `rgba(255,196,96,${0.14 * flick})`); pane.addColorStop(1, `rgba(255,170,90,${0.28 * flick})`);
+        g.fillStyle = pane; rr(g, px + 2.5, py + 2.5, c - 5, c - 5, c * 0.18); g.fill();
+        g.strokeStyle = `rgba(255,224,140,${0.85 * flick})`; g.lineWidth = 1.5; g.setLineDash([c * 0.12, c * 0.07]); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = `rgba(255,240,200,${0.8 * flick})`; g.lineWidth = 1.3; g.lineJoin = 'round';
         g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(a, b) : g.moveTo(a, b))); g.stroke();
-        g.globalCompositeOperation = 'lighter';
-        for (const [a, b] of pts) { star(g, a, b, c * 0.07 * flick, '#ffe7a0'); }
+        for (const [a, b, r] of pts) {
+          const halo = g.createRadialGradient(a, b, 0, a, b, c * r * 2.1);
+          halo.addColorStop(0, `rgba(255,220,130,${0.6 * flick})`); halo.addColorStop(1, 'rgba(255,200,90,0)');
+          g.fillStyle = halo; g.beginPath(); g.arc(a, b, c * r * 2.1, 0, Math.PI * 2); g.fill();
+          star(g, a, b, c * r * 1.35, '#fff6d0');
+        }
         g.restore();
         continue;
       }
