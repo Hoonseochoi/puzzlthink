@@ -1,4 +1,4 @@
-import { BellRing, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
+import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -148,6 +148,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_cube: {
     name: { ko: '퍼즐띵크 큐브', en: 'Puzzlthink Cube' },
     items: [
+      {
+        date: '12/24', icon: CalendarDays,
+        ko: { title: '오늘의 큐브가 시작돼요', desc: '이제 하루에 한 번 모두에게 같은 큐브가 나와요. 하루 3번 도전하고 가장 빠른 기록이 로비 맨 위 「오늘 순위」에 올라가요. 3일 랭킹과 보상은 그대로예요. 맞춘 기록은 카카오톡으로 친구에게 보낼 수 있고, 친구는 내 기록을 보고 바로 도전할 수 있어요. 도전을 다 쓴 날에는 오늘 큐브를 기록 없이 다시 풀어 볼 수 있어요.' },
+        en: { title: 'Today\'s cube is here', desc: 'Once a day everyone now gets the same cube. You have 3 tries a day, and your fastest goes on today\'s ranking at the top of the lobby. The 3-day ranking and its rewards stay as they were. Send your time to friends on KakaoTalk so they can try to beat it, and once your tries are used up you can solve the day\'s cube again without a record.' },
+      },
       {
         date: '12/24', icon: Trophy,
         ko: { title: '랭킹이 첫 화면에 보여요', desc: '휴대폰에서도 로비 맨 위에 1~3위가 보이고, 누르면 전체 순위로 내려가요. 3일 랭킹이 새로 시작한 직후에는 지난 순위를 보여 줘요.' },

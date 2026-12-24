@@ -9,8 +9,8 @@ export const generateStaticParams = () => [{ locale: 'ko' }, { locale: 'en' }];
 export const alt = 'PUZZLTHINK Cube';
 
 const COPY = {
-  ko: { kicker: '3×3 큐브 · CUBE', title: '퍼즐띵크 큐브', sub: '손끝으로 휙휙 돌리는 타임어택', modes: ['3일 랭킹', '단계별 가이드', '로그인 없이 연습'] },
-  en: { kicker: '3×3 CUBE', title: 'Puzzlthink Cube', sub: 'A time attack at your fingertips', modes: ['3-day ranking', 'Step-by-step guide', 'Free practice'] },
+  ko: { kicker: '3×3 큐브 · CUBE', title: '퍼즐띵크 큐브', sub: '손끝으로 휙휙 돌리는 타임어택', modes: ['오늘의 큐브', '단계별 가이드', '로그인 없이 연습'] },
+  en: { kicker: '3×3 CUBE', title: 'Puzzlthink Cube', sub: 'A time attack at your fingertips', modes: ["Today's cube", 'Step-by-step guide', 'Free practice'] },
 };
 const MIXED = seenCube(applied(solvedCube(), parseMoves("R U R' U' F")));
 
