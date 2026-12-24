@@ -21,7 +21,6 @@ import type { PsTier } from './puzzleSnug/SnugIcons';
 import type { TdBadgeRooms } from './threeDoors/TdIcons';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import ResultAd from '@/components/ResultAd';
-import { ATierChip, STierChip } from './ShareEventIcon';
 
 /** Ask for this after something may have earned an icon (e.g. 2048 just made a 2048 block). */
 export const ICONS_CHECK_EVENT = 'puzzlthink:icons-check';
@@ -132,13 +131,13 @@ const DEV: Theme = {
 
 /** 공유 이벤트 ev-share, S tier: a sunset-to-violet stage, holographic rays (gold, pink, cyan, violet), a gold ring. */
 const EVENT: Theme = {
-  kicker: 'S TIER · EVENT', card: 'from-[#5a1a2a] via-[#2a0f4a] to-[#0d0620]', glow: 'rgba(255,120,110,.55)',
+  kicker: 'SHARE EVENT', card: 'from-[#5a1a2a] via-[#2a0f4a] to-[#0d0620]', glow: 'rgba(255,120,110,.55)',
   rays: 'conic-gradient(from 0deg, transparent 0 6deg, rgba(255,227,138,.7) 8deg 11deg, transparent 13deg 18deg, rgba(255,79,139,.55) 20deg 23deg, transparent 25deg 30deg, rgba(124,243,255,.55) 32deg 35deg, transparent 37deg 42deg, rgba(183,139,255,.55) 44deg 47deg, transparent 49deg 54deg)',
   ring: '#ffe38a', accent: 'linear-gradient(90deg,#ffe38a,#ffb36b 40%,#ff7aa8)', ink: '#2a0838', label: '#ffe9b8',
 };
 /** 공유 이벤트 ev-share-a, A tier: a rose-gold stage, pearl and blush rays, a rose-gold ring (a step below S). */
 const EVENT_A: Theme = {
-  kicker: 'A TIER · EVENT', card: 'from-[#4a1e2c] via-[#24141f] to-[#100a10]', glow: 'rgba(242,170,155,.45)',
+  kicker: 'SHARE EVENT', card: 'from-[#4a1e2c] via-[#24141f] to-[#100a10]', glow: 'rgba(242,170,155,.45)',
   rays: 'conic-gradient(from 0deg, transparent 0 9deg, rgba(255,217,207,.6) 11deg 14deg, transparent 16deg 26deg, rgba(217,226,238,.5) 28deg 31deg, transparent 33deg 45deg)',
   ring: '#f2b5a5', accent: 'linear-gradient(90deg,#fff0ea,#f2b5a5 55%,#e3c0d0)', ink: '#3a1430', label: '#ffd9cf',
 };
@@ -229,7 +228,6 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
-        {heroRef?.kind === 'event' && <p className="icon-chip relative mt-2" style={{ animationDelay: '.5s' }}>{heroRef.event === 'shareA' ? <ATierChip label={t('aTier')} /> : <STierChip label={t('sTier')} />}</p>}
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'app' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('appLine')}</p>}
         {heroRef?.kind === 'cube' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`cbLine_${heroRef.tier}`)}</p>}
