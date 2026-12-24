@@ -12,6 +12,7 @@ import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
@@ -460,6 +461,7 @@ export default function ParkingGame() {
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <GameUpdates game="parking" /><BugReport dark />
+        <GameMusic game="parking" playing={playing} timed={source?.kind === 'lot'} />
         <button type="button" aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')} aria-pressed={sound}
           onClick={() => { const v = !sound; setSound(v); setSoundOn(v); if (v) sfx('grab'); }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>

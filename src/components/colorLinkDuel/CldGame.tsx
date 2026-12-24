@@ -11,6 +11,7 @@ import { type CldRoom, CLD_COIN_MS, createCldRoom, isPlaying, reduceCldRoom } fr
 import type { CldTier } from '@/lib/colorLinkDuelBoards';
 import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
 import { BTN, BTN_ACCENT, SHELL } from '../ui/gameUi';
@@ -145,7 +146,7 @@ export default function CldGame() {
     <div className={SHELL} style={CLD_ROOT_STYLE}>
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/color-link-duel" backLabel={t.back} title={t.title} subtitle={`AI · ${level === 'hell' ? 'VERY HARD' : level.toUpperCase()}`}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
-        <GameUpdates game="color_link_duel" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="color_link_duel" playing={!!state && isPlaying(state)} /><GameUpdates game="color_link_duel" /><BugReport /><LanguageSwitcher compact dark />
         {state && isPlaying(state)
           ? <button type="button" onClick={() => { if (window.confirm(t.resignConfirm)) dispatch({ t: 'resign' }); }} className={BTN} aria-label={t.resign}><Flag size={14} /><span className="hidden sm:inline">{t.resign}</span></button>
           : <button type="button" onClick={again} className={BTN_ACCENT} aria-label={t.again}><RotateCcw size={14} /><span className="hidden sm:inline">{t.again}</span></button>}

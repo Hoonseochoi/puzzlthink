@@ -14,6 +14,7 @@ import { ArrowLeft, FastForward, Volume2, VolumeX } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import GameBackLink from '@/components/ui/GameBackLink';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -230,7 +231,7 @@ export default function ThreeDoorsGame() {
         </div>
       </div>
       <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tower ? <TowerClock /> : <><GameUpdates game="three_doors" /><BugReport dark /></>}
+        {tower ? <TowerClock /> : <><GameUpdates game="three_doors" /><BugReport dark /><GameMusic game="three_doors" playing={phase === 'play'} /></>}
         <button type="button" aria-pressed={fast} aria-label={c.fast} title={c.fast}
           onClick={() => { const on = !fast; setFast(on); try { localStorage.setItem(FAST_KEY, on ? '1' : '0'); } catch { /* optional */ } }}
           className={`flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border px-2 text-[11px] font-black ${fast ? 'border-[#ffcf7a]/60 bg-[#ffcf7a]/15 text-[#ffcf7a]' : `${chip} ${muted}`}`}><FastForward size={14} /><span className="hidden sm:inline">{c.fast}</span></button>

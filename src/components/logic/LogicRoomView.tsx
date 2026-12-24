@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Boxes, Check, Clock3, Copy, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic, { isMusicGame } from '@/components/gameMusic';
 import GameHeader from '@/components/ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
 import InviteCode from '@/components/ui/InviteCode';
@@ -151,7 +152,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   return <div className={SHELL} style={shell}>
     {xmas.motion && <SlitherSnow />}
     {game === 'magicswap' && <MagicSwapTutorial />}
-    <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}>{xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
+    <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}>{xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}{isMusicGame(game) && <GameMusic game={game} playing={playing} timed />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
     {!hostOnline && !me?.isHost && <p className="mx-auto mt-3 max-w-[1180px] px-4 text-xs text-[#ffb3aa]">{t('hostOffline')}</p>}
     <main className={MAIN}>
       <section className={STAGE}>
