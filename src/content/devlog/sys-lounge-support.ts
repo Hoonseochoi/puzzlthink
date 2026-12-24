@@ -5,7 +5,7 @@ const article: DevlogArticle = {
   category: 'systems',
   games: [],
   published: '2026-11-26',
-  updated: '2026-11-26',
+  updated: '2026-12-25',
   ko: {
     meta: {
       title: '라운지 채팅과 서포터 커버 개발기 — 1인 사이트의 대화방과 후원 | 개발 노트',
@@ -16,6 +16,7 @@ const article: DevlogArticle = {
     lead: '게임 밖에서 사람들이 만나는 자리, 그리고 그 자리를 유지하는 비용.',
     intro: [
       '방 채팅은 같은 방에 있는 사람끼리의 대화예요. 하지만 게임을 고르는 중이거나 AI와 두는 중인 사람들도 서로 이야기할 곳이 필요했어요. 그게 11월 23일 밤에 생긴 **라운지**예요.',
+      '**라운지는 2026년 12월 25일에 문을 닫았어요.** 방 채팅은 그대로예요. 아래는 라운지가 열려 있던 한 달의 기록이에요.',
       '라운지가 생기기 전부터 사이트에는 "자율 후원" 버튼이 있었어요. 이 글은 사이트 전체 채팅을 만든 원칙과, 후원 버튼이 광고·서버비·서포터 커버로 모양을 바꿔 온 과정을 함께 정리했어요.',
     ],
     summary: '사이트 전체 채팅 라운지를 만든 원칙과 24시간 뒤 사라지게 한 이유, 광고를 걷어 내고 ₩3,000 서포터 커버에 이른 후원 이야기.',
@@ -90,6 +91,7 @@ const article: DevlogArticle = {
     lead: 'A place for people to meet outside the games, and what it costs to keep it.',
     intro: [
       'Room chat is for people in the same room. But people choosing a game or playing the AI needed somewhere to talk too — the **lounge**, added on the night of 23 November.',
+      '**The lounge closed on 25 December 2026.** Room chat stays as it was. What follows is the record of the month it was open.',
       'Before the lounge, the site already had a "voluntary support" button. This note covers the principles of the site-wide chat, and how the support button changed shape — ads, server costs, a supporter cover.',
     ],
     summary: 'The principles behind the site-wide lounge, why its messages vanish after 24 hours, and how support went from removing ads to a ₩3,000 supporter cover.',

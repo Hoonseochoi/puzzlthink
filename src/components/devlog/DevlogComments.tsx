@@ -1,7 +1,7 @@
 "use client";
 
 // Comments under a 개발 노트 article (src/lib/devlogComments.ts). Anyone can read; members write, delete their own and
-// report others (3 reports hide a comment). The server applies the 라운지 rules; this only shows why a post was refused.
+// report others (3 reports hide a comment). The server applies the writing rules; this only shows why a post was refused.
 import { useCallback, useEffect, useState } from 'react';
 import { Flag, LogIn, MessageSquare, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
@@ -10,11 +10,11 @@ import { COMMENT_MAX, type CommentApi, type CommentRefusal, type DevlogComment, 
 
 const UI = {
   ko: {
-    title: '댓글', lead: '읽은 소감이나 궁금한 점을 남겨 주세요. 로그인한 회원만 쓸 수 있고, 라운지와 같은 규칙(욕설·개인정보·외부 링크 금지)이 적용돼요.',
+    title: '댓글', lead: '읽은 소감이나 궁금한 점을 남겨 주세요. 로그인한 회원만 쓸 수 있고, 욕설·개인정보·외부 링크는 올릴 수 없어요.',
     placeholder: '댓글을 남겨 주세요', post: '등록', posting: '등록 중…', guest: '로그인하면 댓글을 남길 수 있어요.', signIn: '로그인',
     empty: '아직 댓글이 없어요. 첫 댓글을 남겨 주세요.', loading: '댓글을 불러오는 중…', offline: '댓글을 불러오지 못했어요.',
     member: '회원', subject: '주인공', staff: '퍼띵 운영자', mine: '내 댓글', del: '삭제', delAsk: '이 댓글을 지울까요?', report: '신고', reportAsk: '이 댓글을 신고할까요? 서로 다른 세 명이 신고하면 가려져요.', reported: '신고했어요',
-    banned: (until: string) => `채팅 제한 중이에요 (${until}까지). 라운지와 댓글을 쓸 수 없어요.`,
+    banned: (until: string) => `글쓰기가 제한됐어요 (${until}까지). 그동안은 댓글을 쓸 수 없어요.`,
     err: {
       login: '로그인이 필요해요.', slug: '이 글에는 댓글을 달 수 없어요.', empty: '내용을 입력해 주세요.', long: `${COMMENT_MAX}자까지 쓸 수 있어요.`,
       banned: '채팅 제한 중이라 댓글을 쓸 수 없어요.', fast: '조금만 기다렸다가 다시 써 주세요.', rate: '댓글을 너무 자주 쓰고 있어요. 잠시 뒤에 다시 써 주세요.',
@@ -24,11 +24,11 @@ const UI = {
     } satisfies Record<CommentRefusal, string>,
   },
   en: {
-    title: 'Comments', lead: 'Thoughts or questions? Members can comment; the lounge rules apply (no abuse, personal details or outside links).',
+    title: 'Comments', lead: 'Thoughts or questions? Members can comment. No abuse, personal details or outside links.',
     placeholder: 'Write a comment', post: 'Post', posting: 'Posting…', guest: 'Sign in to comment.', signIn: 'Sign in',
     empty: 'No comments yet. Be the first.', loading: 'Loading comments…', offline: 'Could not load the comments.',
     member: 'Member', subject: 'Featured player', staff: 'PUZZLTHINK staff', mine: 'You', del: 'Delete', delAsk: 'Delete this comment?', report: 'Report', reportAsk: 'Report this comment? It is hidden once three different members report it.', reported: 'Reported',
-    banned: (until: string) => `You are muted until ${until}. The lounge and comments are closed to you until then.`,
+    banned: (until: string) => `You are muted until ${until}. Comments are closed to you until then.`,
     err: {
       login: 'Please sign in.', slug: 'Comments are not open on this note.', empty: 'Write something first.', long: `Up to ${COMMENT_MAX} characters.`,
       banned: 'You are muted, so you cannot comment right now.', fast: 'Wait a moment before posting again.', rate: 'Too many comments in a short time. Try again later.',

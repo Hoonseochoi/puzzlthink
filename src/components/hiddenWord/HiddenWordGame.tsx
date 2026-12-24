@@ -12,7 +12,6 @@ import { AppOnlyOpenCard } from '@/components/AppTesterInvite';
 import AuthButton from '@/components/AuthButton';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
-import { setRoomPlaying } from '@/lib/roomChat';
 import { useBackClose } from '@/hooks/useBackClose';
 import { type HwAction, type HwEntry, type HwLevel, type HwRankRow, type HwTurn, type HwView, hwAct, hwClean, hwRanking, hwStart, hwState, hwTimeline, isHwWord, HW_ENVELOPES, HW_RANK_MIN } from '@/lib/hiddenWord';
 import LanguageSwitcher from '../LanguageSwitcher';
@@ -74,7 +73,6 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
   // 전체 모드 while a match is on. No exit guard: the match is kept on the server and picks up again on return.
   useFocusPlay(!!view && view.phase !== 'over', false);
 
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
   const accept = useCallback((next: HwView) => {
     setClock({ offset: next.now - Date.now(), now: Date.now() });

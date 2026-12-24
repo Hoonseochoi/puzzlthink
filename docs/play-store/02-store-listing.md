@@ -53,7 +53,7 @@
 
 ■ 가볍게
 • 가입 없이 바로 시작해요. Google로 로그인하면 기록과 아이콘이 저장돼요.
-• 라운지에서 다른 플레이어와 이야기를 나눠요. 욕설과 개인정보는 자동으로 막고, 신고할 수 있어요.
+• 대전 방에서 함께 두는 사람과 채팅할 수 있어요. 불편한 사람은 차단할 수 있어요.
 
 ■ 안내
 PUZZLTHINK는 방송사·제작사와 관계없는 비공식 팬 프로젝트예요. 방송 이름은 게임의 출처를 밝히려고만 쓰고, 로고·영상·출연자는 쓰지 않아요. 오리지널 게임과 퍼즐 크라임은 퍼즐띵크가 직접 만들었어요.
@@ -98,7 +98,7 @@ PUZZLTHINK puts 60 or so brain games in one app. Play free, on your own or with 
 
 ■ Easy to start
 • No account needed. Sign in with Google to keep your records and icons.
-• Chat with other players in the Lounge. Abuse and personal details are filtered, and you can report messages.
+• Chat with the people in your match room, and block anyone you do not want to hear from.
 
 ■ Note
 PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster or producer. Show names only say where a game comes from; we use no show logos, footage or cast. The Originals and Puzzle Crime are our own games.
@@ -134,7 +134,7 @@ Contact: contact@puzzlthink.com
 ■ 가볍게
 • 가입 없이 바로 플레이. Google로 로그인하면 기록·랭킹이 저장돼요.
 • 앱에는 광고가 없어요.
-• 라운지에서 다른 플레이어와 이야기를 나눌 수 있어요(욕설·개인정보 자동 차단, 신고·차단 기능).
+• 대전 방에서 함께 두는 사람과 채팅할 수 있어요(차단 기능).
 
 ■ 안내
 PUZZLTHINK는 방송사·제작사와 관계없는 비공식 팬 프로젝트예요. 게임 규칙을 참고해 직접 만든 웹 게임이며, 방송의 이름·로고·영상은 쓰지 않아요.
@@ -174,7 +174,7 @@ Play 40-odd games online for free: games seen on brain-survival shows such as Th
 ■ Light and simple
 • Play straight away, no account needed. Sign in with Google to keep records and rankings.
 • No ads in the app.
-• Chat with other players in the Lounge (abuse and personal details are filtered; report and block on every message).
+• Chat with the people in your match room (with a block button).
 
 ■ Note
 PUZZLTHINK is an unofficial fan project, not affiliated with any broadcaster or producer. The games are our own web versions written from the rules; no show names as branding, logos or footage are used.

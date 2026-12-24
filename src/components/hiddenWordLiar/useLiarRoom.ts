@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
-import { CHAT_KEEP, cleanChat, floodCheck, setRoomPlaying } from '@/lib/roomChat';
+import { CHAT_KEEP, cleanChat, floodCheck } from '@/lib/roomChat';
 import { type LiarView, beatLiar, chatLiar, chatSince, joinLiar, tickLiar, viewLiar } from '@/lib/hiddenWordLiar';
 import { liarCopy } from './copy';
 
@@ -108,8 +108,7 @@ export function useLiarRoom(code: string, name: string) {
       })
       .subscribe();
     channel.current = ch;
-    setRoomPlaying(true); // the lounge chat stays out of the way
-    return () => { alive = false; channel.current = null; void supabase.removeChannel(ch); setRoomPlaying(false); };
+    return () => { alive = false; channel.current = null; void supabase.removeChannel(ch); };
   }, [code, name, refresh, pullChat]);
 
   // clocks: nudge the server just after a deadline (it checks its own time), and poll slowly as a safety net

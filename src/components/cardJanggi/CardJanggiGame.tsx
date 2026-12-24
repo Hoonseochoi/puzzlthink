@@ -10,7 +10,6 @@ import { CJ_ROOM } from '@/hooks/useCardJanggiRoom';
 import { type CjGame, type CjSeat, other, redactGame } from '@/lib/cardJanggi';
 import { chooseLayout, chooseMove } from '@/lib/cardJanggiAi';
 import { type CjRoom, CJ_COIN_MS, createCjRoom, reduceCjRoom } from '@/lib/cardJanggiRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -86,8 +85,6 @@ export default function CardJanggiGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task, state?.sid, state?.round, g?.ply, g?.phase, g?.cycle[AI], state?.proxy]);
 
-  // The site lounge button would sit over the cards and the dock: hidden while the board is open.
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
   const again = () => { setClosedKey(null); reset(); };
   const started = !!state && (state.round > 1 || state.game.ply > 0);

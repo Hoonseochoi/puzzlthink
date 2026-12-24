@@ -8,7 +8,6 @@ import BugReport from '@/components/BugReport';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { useColorLinkDuelRoom } from '@/hooks/useColorLinkDuelRoom';
 import { type CldRoom, CLD_PROOF_SEC, CLD_TURN_SEC, isPlaying } from '@/lib/colorLinkDuelRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import RoomAlerts from '../RoomAlerts';
@@ -45,9 +44,7 @@ export default function CldRoomView({ code }: { code: string }) {
     const late = window.setTimeout(() => setWaitedLong(true), 6000);
     return () => { window.clearTimeout(timer); window.clearTimeout(late); };
   }, [code, locale]);
-  // The lounge button would cover the dock while a match is on.
   const live = !!state && isPlaying(state);
-  useEffect(() => { if (!live) return; setRoomPlaying(true); return () => setRoomPlaying(false); }, [live]);
 
   const online = new Set(peers.map((peer) => peer.id));
   const copyLink = async () => { try { await navigator.clipboard.writeText(shareUrl); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } };
