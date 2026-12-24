@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import { Bell, ChevronRight } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { Link } from '@/i18n/routing';
+import { anyOn } from '@/lib/push/askRules';
 import { pushMe, pushOffered, pushSupport } from '@/lib/push/device';
 
 /** row: under the account in 기록실 · line: a small link in the update notes. */
@@ -18,7 +19,7 @@ export default function PushSettingsLink({ look, className = '' }: { look: 'row'
     let live = true;
     void pushMe(uid).then((m) => {
       if (!live || !m) return;
-      const any = !!(m.steal || m.daily || m.region || m.news);
+      const any = anyOn(m);
       if (any || (pushOffered(m) && pushSupport() !== 'none')) setShow({ any });
     });
     return () => { live = false; };

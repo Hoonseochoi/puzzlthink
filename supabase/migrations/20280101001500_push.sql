@@ -16,9 +16,10 @@
 -- A push must never touch a takeover: the trigger does one small insert and swallows every error, and nothing in the
 -- game's transaction talks to the network.
 --
--- (ad) New-game news is advertising (정보통신망법 제50조): its own kind, off until the member turns it on by itself, never
--- merged with another kind, each consent and withdrawal logged with its time and wording in push_news_log, and it can be
--- turned off without signing in (push_stop). It goes only to devices that can show the 「광고성 정보 수신거부」 button.
+-- (ad) New-game news ('news') and word of the next 퍼즐 크라임 episode ('episode') are advertising (정보통신망법 제50조): two
+-- kinds, each off until the member agrees to that very one, never merged with another kind or with each other, each consent
+-- and withdrawal logged with its kind, time and wording in push_news_log. The 「광고성 정보 수신거부」 button on such a push
+-- stops both, without signing in (push_stop 'ads'); they go only to devices that can show that button.
 
 -- ── settings ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 create table public.push_config (key text primary key, value text not null, note text);
@@ -36,7 +37,7 @@ insert into public.push_config (key, value, note) values
   ('steal_keep_hours', '48', 'a taken map not sent by then is dropped'),
   ('daily_hour', '8', 'KST hour of the daily reminder'),
   ('closing_hour', '19', 'KST hour of the last-day region war notice'),
-  ('news_month_cap', '2', 'news texts in any 30 days'),
+  ('news_month_cap', '2', 'texts of one ad kind (news, episode) in any 30 days'),
   ('news_contact', '', 'the sender''s phone number or address shown in every ad push (시행령 별표 6); nothing is sent while empty'),
   ('max_devices', '10', 'devices per member'),
   ('device_keep_days', '365', 'a device not seen this long is removed'),
@@ -51,9 +52,9 @@ insert into public.push_config (key, value, note) values
 -- null = never asked or never answered, false = turned off (that kind is not asked about again).
 create table public.push_prefs (
   user_id uuid primary key references auth.users (id) on delete cascade,
-  steal boolean, daily boolean, region boolean, news boolean,
-  news_at timestamptz,          -- the last yes or no to news
-  news_checked_at timestamptz,  -- the last time the consent was given or confirmed
+  steal boolean, daily boolean, region boolean, news boolean, episode boolean,
+  news_at timestamptz, episode_at timestamptz,                  -- the last yes or no to that ad kind
+  news_checked_at timestamptz, episode_checked_at timestamptz,  -- the last time the consent was given or confirmed
   updated_at timestamptz not null default now()
 );
 create table public.push_devices (
@@ -70,6 +71,7 @@ create index push_devices_user on public.push_devices (user_id);
 create table public.push_news_log (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('news', 'episode')),
   action text not null check (action in ('agree', 'withdraw', 'renew')),
   at timestamptz not null default now(), place text, locale text, wording text
 );
@@ -89,7 +91,7 @@ create index push_messages_claimed on public.push_messages (claimed_at) where st
 create table public.push_queue (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('steal', 'daily', 'region', 'news', 'renew', 'test')),
+  kind text not null check (kind in ('steal', 'daily', 'region', 'news', 'episode', 'renew', 'renew_episode', 'test')),
   item jsonb not null, dedupe text not null,
   created_at timestamptz not null default now(), due_at timestamptz not null, expires_at timestamptz not null
 );
@@ -97,6 +99,8 @@ create unique index push_queue_once on public.push_queue (user_id, dedupe);
 create index push_queue_due on public.push_queue (due_at);
 create table public.push_news (
   id bigint generated always as identity primary key,
+  kind text not null default 'news' check (kind in ('news', 'episode')),
+  episode text check ((kind = 'episode') = (episode is not null)),  -- 'ep3': which one opened
   title_ko text not null, body_ko text not null, title_en text not null, body_en text not null, path text not null,
   created_at timestamptz not null default now(), approved_at timestamptz, sent_at timestamptz, queued integer
 );
@@ -165,7 +169,8 @@ end $$;
 /** Whether the member turned this kind on. */
 create function public.push_wants(p_user uuid, p_kind text) returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $$
   select p_kind = 'test' or coalesce((select case p_kind when 'steal' then p.steal when 'daily' then p.daily when 'region' then p.region
-                                         when 'news' then p.news when 'renew' then p.news end
+                                         when 'news' then p.news when 'renew' then p.news
+                                         when 'episode' then p.episode when 'renew_episode' then p.episode end
                        from public.push_prefs p where p.user_id = p_user), false)
 $$;
 
@@ -275,11 +280,14 @@ begin
     on conflict (user_id, dedupe) do nothing;
   end if;
 
-  -- once a day: the two-year confirmation of news consent, and old rows
+  -- once a day: the two-year confirmation of each ad consent, and old rows
   if public.push_awake(p_now) and public.push_mark('care', d::text) then
     insert into public.push_queue (user_id, kind, item, dedupe, due_at, expires_at)
-    select p.user_id, 'renew', jsonb_build_object('t', 'renew', 'since', public.push_day(p.news_at)), 'renew', p_now, p_now + interval '7 days'
+    select p.user_id, 'renew', jsonb_build_object('t', 'renew', 'kind', 'news', 'since', public.push_day(p.news_at)), 'renew', p_now, p_now + interval '7 days'
       from public.push_prefs p where p.news and p.news_checked_at < p_now - make_interval(months => public.push_num('renew_months'))
+    union all
+    select p.user_id, 'renew_episode', jsonb_build_object('t', 'renew', 'kind', 'episode', 'since', public.push_day(p.episode_at)), 'renew_episode', p_now, p_now + interval '7 days'
+      from public.push_prefs p where p.episode and p.episode_checked_at < p_now - make_interval(months => public.push_num('renew_months'))
     on conflict (user_id, dedupe) do nothing;
     delete from public.push_queue where expires_at < p_now;
     delete from public.push_messages where created_at < p_now - make_interval(days => public.push_num('message_keep_days'));
@@ -331,7 +339,7 @@ create function public.push_message_json(m public.push_messages, p_now timestamp
     -- a phone that is off keeps the message only until the quiet hours begin
     'ttl', greatest(60, extract(epoch from public.push_at(public.push_day(p_now), public.push_num('quiet_from')) - p_now)::integer),
     'devices', (select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'e', d.endpoint, 'p', d.p256dh, 'a', d.auth, 'l', d.locale)), '[]'::jsonb)
-                  from public.push_devices d where d.user_id = m.user_id and (d.actions or m.kinds <> array['news'])))
+                  from public.push_devices d where d.user_id = m.user_id and (d.actions or not m.kinds && array['news', 'episode'])))
 $$;
 
 create function public.push_claim_at(p_now timestamptz, p_limit integer) returns jsonb language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
@@ -356,12 +364,14 @@ begin
     if exists (select 1 from public.push_queue q where q.user_id = u and q.kind = 'test' and q.due_at <= p_now) then v_kinds := array['test'];
     elsif v_mode <> 'on' then continue;
     elsif exists (select 1 from public.push_queue q where q.user_id = u and q.kind in ('steal', 'region', 'daily') and q.due_at <= p_now) then v_kinds := array['steal', 'region', 'daily'];
-    elsif exists (select 1 from public.push_queue q where q.user_id = u and q.kind = 'renew' and q.due_at <= p_now) then v_kinds := array['renew'];
-    elsif exists (select 1 from public.push_queue q where q.user_id = u and q.kind = 'news' and q.due_at <= p_now) then v_kinds := array['news'];
-    else continue; end if;
-    if v_kinds = array['news'] then
-      v_items := (select jsonb_build_array(q.item) from public.push_queue q where q.user_id = u and q.kind = 'news' and q.due_at <= p_now order by q.due_at limit 1);
-      delete from public.push_queue q where q.id = (select x.id from public.push_queue x where x.user_id = u and x.kind = 'news' and x.due_at <= p_now order by x.due_at limit 1);
+    else
+      v_kinds := (select array[q.kind] from public.push_queue q where q.user_id = u and q.kind in ('renew', 'renew_episode', 'news', 'episode') and q.due_at <= p_now
+                   order by q.kind not like 'renew%', q.due_at, q.id limit 1);
+      if v_kinds is null then continue; end if;
+    end if;
+    if v_kinds && array['news', 'episode'] then  -- one text a message
+      delete from public.push_queue q where q.id = (select x.id from public.push_queue x where x.user_id = u and x.kind = v_kinds[1] and x.due_at <= p_now order by x.due_at, x.id limit 1)
+        returning jsonb_build_array(q.item) into v_items;
     else
       select jsonb_agg(q.item order by q.created_at desc, q.id desc), array_agg(distinct q.kind) into v_items, v_kinds
         from public.push_queue q where q.user_id = u and q.kind = any (v_kinds);
@@ -391,9 +401,11 @@ begin
     update public.push_messages set state = 'sent', sent_at = now() where id = (r ->> 'm')::uuid and state = 'claimed' returning * into m;
     if not found then continue; end if;
     foreach k in array m.kinds loop perform public.push_stat('sent', null, k); end loop;
-    if 'renew' = any (m.kinds) then
-      update public.push_prefs set news_checked_at = now() where user_id = m.user_id;
-      insert into public.push_news_log (user_id, action, place) values (m.user_id, 'renew', 'push');
+    if m.kinds && array['renew', 'renew_episode'] then
+      k := case when 'renew' = any (m.kinds) then 'news' else 'episode' end;
+      update public.push_prefs set news_checked_at = case k when 'news' then now() else news_checked_at end,
+             episode_checked_at = case k when 'episode' then now() else episode_checked_at end where user_id = m.user_id;
+      insert into public.push_news_log (user_id, kind, action, place) values (m.user_id, k, 'renew', 'push');
     end if;
   end loop;
 end $$;
@@ -409,10 +421,18 @@ begin
     'waits', (select jsonb_agg(w::integer) from unnest(string_to_array(public.push_cfg('ask_waits'), ',')) w),
     'shownRest', public.push_num('ask_shown_rest'), 'afterYes', public.push_num('ask_after_yes'), 'samePlace', public.push_num('ask_same_place'),
     'cap', public.push_num('daily_cap'), 'quietFrom', public.push_num('quiet_from'), 'quietTo', public.push_num('quiet_to'), 'dailyHour', public.push_num('daily_hour'),
-    'steal', p.steal, 'daily', p.daily, 'region', p.region, 'news', p.news, 'newsAt', p.news_at,
+    'steal', p.steal, 'daily', p.daily, 'region', p.region, 'news', p.news, 'newsAt', p.news_at, 'episode', p.episode, 'episodeAt', p.episode_at,
     'here', p_endpoint is not null and exists (select 1 from public.push_devices d where d.endpoint = p_endpoint and d.user_id = uid),
     'devices', (select count(*)::integer from public.push_devices d where d.user_id = uid));
 end $$;
+
+/** Whether an episode of 퍼즐 크라임 after this one is open to the caller already (then nobody asks about the next one). Says
+ *  true to anything odd, so the card stays away. */
+create function public.push_later_episode(p_episode text) returns boolean language sql stable security definer set search_path to 'public', 'pg_temp' as $$
+  select case when coalesce(p_episode, '') !~ '^ep[0-9]{1,3}$' then true else exists (
+    select 1 from public.ms_episode_cfg c
+     where nullif(substring(c.episode from '^ep([0-9]{1,3})$'), '')::integer > substring(p_episode from '[0-9]+')::integer and public.ms_episode_open(c.episode)) end
+$$;
 
 /** This device, for this member. A browser that changed hands moves to the member signed in now. */
 create function public.push_on(p_endpoint text, p_p256dh text, p_auth text, p_locale text, p_platform text, p_actions boolean) returns void
@@ -432,7 +452,7 @@ begin
     (select id from public.push_devices where user_id = uid order by seen_at desc, created_at desc limit public.push_num('max_devices'));
 end $$;
 
-/** One switch. News is advertising: the answer, its time, the place and the words shown are logged. */
+/** One switch. News and episode are advertising: the answer, its time, the place and the words shown are logged. */
 create function public.push_set(p_kind text, p_on boolean, p_place text default null, p_locale text default null, p_wording text default null) returns jsonb
 language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare uid uuid := public.push_member();
@@ -445,26 +465,29 @@ create function public.push_set_for(p_user uuid, p_kind text, p_on boolean, p_pl
 language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare v_was boolean; v_place text := case when coalesce(p_place, '') ~ '^[a-z-]{1,24}$' then p_place else 'other' end;
 begin
-  if p_kind not in ('steal', 'daily', 'region', 'news') or p_on is null then raise exception 'kind'; end if;
+  if p_kind not in ('steal', 'daily', 'region', 'news', 'episode') or p_on is null then raise exception 'kind'; end if;
   insert into public.push_prefs (user_id) values (p_user) on conflict (user_id) do nothing;
-  select case p_kind when 'steal' then steal when 'daily' then daily when 'region' then region else news end into v_was
+  select case p_kind when 'steal' then steal when 'daily' then daily when 'region' then region when 'news' then news else episode end into v_was
     from public.push_prefs where user_id = p_user for update;
   if v_was is not distinct from p_on then return false; end if;
   update public.push_prefs set
     steal = case when p_kind = 'steal' then p_on else steal end, daily = case when p_kind = 'daily' then p_on else daily end,
     region = case when p_kind = 'region' then p_on else region end, news = case when p_kind = 'news' then p_on else news end,
+    episode = case when p_kind = 'episode' then p_on else episode end,
     news_at = case when p_kind = 'news' then now() else news_at end,
-    news_checked_at = case when p_kind = 'news' then (case when p_on then now() end) else news_checked_at end, updated_at = now()
+    news_checked_at = case when p_kind = 'news' then (case when p_on then now() end) else news_checked_at end,
+    episode_at = case when p_kind = 'episode' then now() else episode_at end,
+    episode_checked_at = case when p_kind = 'episode' then (case when p_on then now() end) else episode_checked_at end, updated_at = now()
    where user_id = p_user;
-  if p_kind = 'news' and (p_on or v_was) then
-    insert into public.push_news_log (user_id, action, place, locale, wording)
-    values (p_user, case when p_on then 'agree' else 'withdraw' end, v_place, left(p_locale, 5), left(p_wording, 600));
+  if p_kind in ('news', 'episode') and (p_on or v_was) then
+    insert into public.push_news_log (user_id, kind, action, place, locale, wording)
+    values (p_user, p_kind, case when p_on then 'agree' else 'withdraw' end, v_place, left(p_locale, 5), left(p_wording, 600));
   end if;
   if not p_on then
-    delete from public.push_queue where user_id = p_user and (kind = p_kind or (p_kind = 'news' and kind = 'renew'));
+    delete from public.push_queue where user_id = p_user and (kind = p_kind or (p_kind = 'news' and kind = 'renew') or (p_kind = 'episode' and kind = 'renew_episode'));
     -- everything off: the devices are not needed any more
     delete from public.push_devices d using public.push_prefs p where d.user_id = p_user and p.user_id = p_user
-       and not (coalesce(p.steal, false) or coalesce(p.daily, false) or coalesce(p.region, false) or coalesce(p.news, false));
+       and not (coalesce(p.steal, false) or coalesce(p.daily, false) or coalesce(p.region, false) or coalesce(p.news, false) or coalesce(p.episode, false));
   end if;
   if p_on or v_was then perform public.push_stat(case when p_on then 'on' else 'off' end, v_place, p_kind); end if;
   return true;
@@ -478,18 +501,18 @@ create function public.push_key_user(p_key text) returns uuid language sql stabl
 $$;
 /** Which kinds are on, for the settings page of a device that is signed out. */
 create function public.push_peek(p_key text) returns jsonb language sql stable security definer set search_path to 'public', 'pg_temp' as $$
-  select jsonb_build_object('steal', coalesce(p.steal, false), 'daily', coalesce(p.daily, false), 'region', coalesce(p.region, false), 'news', coalesce(p.news, false))
+  select jsonb_build_object('steal', coalesce(p.steal, false), 'daily', coalesce(p.daily, false), 'region', coalesce(p.region, false), 'news', coalesce(p.news, false), 'episode', coalesce(p.episode, false))
     from public.push_prefs p where p.user_id = public.push_key_user(p_key)
 $$;
-/** Turns one kind (or 'all') off. The answer carries the time, for the confirmation on screen. */
+/** Turns one kind off, or 'ads' (both ad kinds: the 수신거부 button on either), or 'all'. The answer carries the time, for the confirmation on screen. */
 create function public.push_stop(p_key text, p_kind text, p_place text default 'push', p_locale text default null) returns jsonb
 language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare u uuid := public.push_key_user(p_key); k text;
 begin
   if u is null then return jsonb_build_object('ok', false); end if;
-  if p_kind not in ('steal', 'daily', 'region', 'news', 'all') then raise exception 'kind'; end if;
-  foreach k in array case when p_kind = 'all' then array['steal', 'daily', 'region', 'news'] else array[p_kind] end loop
-    if p_kind <> 'all' or public.push_wants(u, k) then perform public.push_set_for(u, k, false, p_place, p_locale, null); end if;
+  if p_kind not in ('steal', 'daily', 'region', 'news', 'episode', 'ads', 'all') then raise exception 'kind'; end if;
+  foreach k in array case p_kind when 'all' then array['steal', 'daily', 'region', 'news', 'episode'] when 'ads' then array['news', 'episode'] else array[p_kind] end loop
+    if p_kind not in ('ads', 'all') or public.push_wants(u, k) then perform public.push_set_for(u, k, false, p_place, p_locale, null); end if;
   end loop;
   return jsonb_build_object('ok', true, 'kind', p_kind, 'at', now());
 end $$;
@@ -516,13 +539,13 @@ end $$;
 create function public.push_count(p_event text, p_place text, p_kind text) returns void language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 begin
   if p_event not in ('shown', 'yes', 'later', 'refused', 'dismissed', 'failed', 'howto') or coalesce(p_place, '') !~ '^[a-z-]{1,24}$'
-     or p_kind not in ('steal', 'daily', 'region', 'news') then return; end if;
+     or p_kind not in ('steal', 'daily', 'region', 'news', 'episode') then return; end if;
   if not public.rate_ok(public.rate_ip_key('push'), 120, interval '1 hour') then return; end if;
-  if p_event = 'shown' and p_place not in ('map-taken', 'my-maps', 'cube-done', 'maps-done', 'region-try') then return; end if;
+  if p_event = 'shown' and p_place not in ('map-taken', 'my-maps', 'cube-done', 'maps-done', 'region-try', 'new-done', 'episode-done') then return; end if;
   perform public.push_stat(p_event, p_place, p_kind);
 end $$;
 
--- ── 4. new-game news, by hand (scripts/push/news.sh) ─────────────────────────────────────────────────────────────────
+-- ── 4. the ads, by hand (scripts/push/news.sh) ─────────────────────────────────────────────────────────────────
 create function public.push_news_send(p_id bigint, p_now timestamptz default now()) returns integer language plpgsql security definer set search_path to 'public', 'pg_temp' as $$
 declare n public.push_news; v_n integer;
 begin
@@ -532,13 +555,21 @@ begin
   if n.sent_at is not null then raise exception 'already sent at %', n.sent_at; end if;
   if public.push_cfg('sending') <> 'on' then raise exception 'sending is off'; end if;
   if public.push_cfg('news_contact') = '' then raise exception 'news_contact is empty: the law asks for the sender''s phone number or address'; end if;
-  if (select count(*) from public.push_news where sent_at > p_now - interval '30 days') >= public.push_num('news_month_cap') then
+  if (select count(*) from public.push_news where kind = n.kind and sent_at > p_now - interval '30 days') >= public.push_num('news_month_cap') then
     raise exception 'news_month_cap reached: % in the last 30 days', public.push_num('news_month_cap');
   end if;
+  -- a next episode is news only once every member can play it
+  if n.kind = 'episode' and not (exists (select 1 from public.ms_episode_cfg c where c.episode = n.episode and c.access = 'series')
+      and exists (select 1 from public.puzzle_crime_cfg c where c.id and (c.open_to_all or c.open_to_members))) then
+    raise exception '% is not open to every member yet', n.episode;
+  end if;
   insert into public.push_queue (user_id, kind, item, dedupe, due_at, expires_at)
-  select p.user_id, 'news', jsonb_build_object('t', 'news', 'id', n.id, 'ko', jsonb_build_array(n.title_ko, n.body_ko), 'en', jsonb_build_array(n.title_en, n.body_en), 'path', n.path, 'contact', public.push_cfg('news_contact')),
+  select p.user_id, n.kind, jsonb_build_object('t', 'news', 'kind', n.kind, 'id', n.id, 'ko', jsonb_build_array(n.title_ko, n.body_ko), 'en', jsonb_build_array(n.title_en, n.body_en), 'path', n.path, 'contact', public.push_cfg('news_contact')),
          'news:' || n.id, p_now, p_now + interval '3 days'
-    from public.push_prefs p where p.news and exists (select 1 from public.push_devices d where d.user_id = p.user_id and d.actions)
+    from public.push_prefs p
+   where public.push_wants(p.user_id, n.kind) and exists (select 1 from public.push_devices d where d.user_id = p.user_id and d.actions)
+     -- not to those who played it early
+     and (n.kind <> 'episode' or not exists (select 1 from public.ms_runs r where r.user_id = p.user_id and r.episode = n.episode))
   on conflict (user_id, dedupe) do nothing;
   get diagnostics v_n = row_count;
   update public.push_news set sent_at = p_now, queued = v_n where id = n.id;
@@ -552,7 +583,7 @@ begin
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
   end loop;
 end $$;
-grant execute on function public.push_me(text), public.push_on(text, text, text, text, text, boolean), public.push_set(text, boolean, text, text, text) to authenticated;
+grant execute on function public.push_me(text), public.push_later_episode(text), public.push_on(text, text, text, text, text, boolean), public.push_set(text, boolean, text, text, text) to authenticated;
 grant execute on function public.push_peek(text), public.push_stop(text, text, text, text), public.push_drop(text), public.push_swap(text, text, text, text),
   public.push_opened(uuid), public.push_count(text, text, text), public.push_claim(text, integer), public.push_done(text, jsonb) to anon, authenticated;
 

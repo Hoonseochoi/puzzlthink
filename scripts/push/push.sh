@@ -70,7 +70,7 @@ status)
 select value as sending, (select value from public.push_config where key = 'asks') as asks, (select value from public.push_config where key = 'asks_app') as asks_app,
        (select count(*) from public.push_queue) as waiting from public.push_config where key = 'sending';
 select platform, locale, count(*) as devices, count(distinct user_id) as members from public.push_devices group by 1, 2 order by 3 desc;
-select count(*) filter (where steal) as steal, count(*) filter (where daily) as daily, count(*) filter (where region) as region, count(*) filter (where news) as news from public.push_prefs;
+select count(*) filter (where steal) as steal, count(*) filter (where daily) as daily, count(*) filter (where region) as region, count(*) filter (where news) as news, count(*) filter (where episode) as episode from public.push_prefs;
 select day, state, kinds, count(*), count(opened_at) as opened from public.push_messages where day >= public.push_day(now()) - 2 group by 1, 2, 3 order by 1 desc, 4 desc;
 select event, place, kind, sum(count) as last_14_days from public.push_stats_daily where day >= public.push_day(now()) - 14 group by 1, 2, 3 order by 1, 4 desc;
 SQL

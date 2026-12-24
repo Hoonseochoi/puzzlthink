@@ -17,6 +17,7 @@ import { checkNewIcons } from '@/components/IconUnlock';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider } from '@/lib/missingStudy/episodeContext';
 import { ResultReview } from '../missingStudy/Reviews';
+import PushSlot from '../push/PushSlot';
 import { EPISODE2, LOCK2, ROOM2 } from '@/lib/missingStudy/episode2';
 import { type MsResult, clock, msCombine, msEvent, msPicks, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
@@ -1324,5 +1325,6 @@ function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult;
     </div>
     {/* the review ask (stars, a line, share), as on EP.1's result: it opens once by itself for a finished member */}
     <ResultReview ending={result.ending} grade={g?.grade} />
+    <PushSlot ending={result.ending} />
   </div>;
 }

@@ -67,6 +67,10 @@ test('words and links', () => {
   for (const g of Object.keys(PUSH_GAMES)) for (const l of ['ko', 'en']) assert.match(compose(ID, [steal(g, '7')], l).u, new RegExp(`^/${l}/[a-z-]+\\?[^#]*7#play$`));
 });
 test('advertising: (광고) in title and body, sender, contact, and the refusal button', () => {
+  for (const kind of ['news', 'episode'] as const) for (const locale of ['ko', 'en'] as const) {
+    const r = compose(ID, [{ t: 'renew', kind, since: '2027-01-01' }], locale);
+    assert.equal(r.k, kind); assert.equal(/퍼즐 크라임|Puzzle Crime/.test(r.b), kind === 'episode');
+  }
   const item: PushItem = { t: 'news', ko: ['새 게임', '내용'], en: ['New game', 'Body'], path: '/puzzle-cube', contact: '02-000-0000' };
   for (const l of ['ko', 'en']) {
     const m = compose(ID, [item], l);

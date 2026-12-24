@@ -30,10 +30,10 @@ async function open(path) {
   await self.clients.openWindow(url.href);
 }
 
-/** 「광고성 정보 수신거부」: works without opening the site or signing in, and answers with who, when and the result. */
+/** 「광고성 정보 수신거부」: stops both ad kinds (new games, next episodes); works without opening the site or signing in, and answers with who, when and the result. */
 async function refuse(d) {
   const en = d.l === 'en'; let at = null;
-  try { const r = await post('stop', { key: d.i, kind: d.k, locale: d.l }).then((x) => x.json()); if (r && r.ok) at = new Date(r.at); } catch { /* told below */ }
+  try { const r = await post('stop', { key: d.i, kind: 'ads', locale: d.l }).then((x) => x.json()); if (r && r.ok) at = new Date(r.at); } catch { /* told below */ }
   const day = at && at.toLocaleDateString(en ? 'en-US' : 'ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
   await self.registration.showNotification(
     at ? (en ? 'Advertising messages stopped' : '광고성 정보 수신거부 처리 결과') : (en ? 'That did not go through' : '수신거부를 처리하지 못했어요'),

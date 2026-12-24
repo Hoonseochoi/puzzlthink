@@ -1,11 +1,11 @@
 // This device and web push: what it can do, turning it on, and letting go of it at sign-out. Browser only.
 import { isPlayApp } from '@/lib/playApp';
 import { getSupabase } from '@/lib/supabase';
-import type { AskNumbers, PushKind } from './askRules';
+import { anyOn, type AskNumbers, type PushKind } from './askRules';
 
 /** push_me: the member's switches, whether this device is registered (`here`), and the numbers of push_config. */
 export type PushMe = AskNumbers & Record<PushKind, boolean | null> & {
-  asks: boolean; asksApp: boolean; key: string; cap: number; quietFrom: number; quietTo: number; dailyHour: number; newsAt: string | null; here: boolean; devices: number;
+  asks: boolean; asksApp: boolean; key: string; cap: number; quietFrom: number; quietTo: number; dailyHour: number; newsAt: string | null; episodeAt: string | null; here: boolean; devices: number;
 };
 
 const IN_APP = /KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|FB_IAB|\bLine\/|DaumApps|everytimeApp|BAND\/|TikTok|musical_ly|Snapchat|Twitter|; wv\)/i;
@@ -114,8 +114,13 @@ export async function touchPush(uid: string | null, locale: string): Promise<voi
   if (who === uid ? day === kstDay() && lang === locale : !back) return;
   const m = await pushMe(uid, true);
   if (!m?.key) return;
-  if (!(m.steal || m.daily || m.region || m.news)) { await dropPush(); write(WAS_KEY, null); return; } // everything is off
+  if (!anyOn(m)) { await dropPush(); write(WAS_KEY, null); return; } // everything is off
   try { await register(uid, m.key, locale); } catch { /* the next visit */ }
+}
+
+/** Whether a later 퍼즐 크라임 episode is open to this member already. Not reachable counts as yes: nothing is asked then. */
+export async function laterEpisodeOpen(episode: string): Promise<boolean> {
+  try { const { data, error } = await getSupabase()?.rpc('push_later_episode', { p_episode: episode }) ?? { error: true, data: null }; return !!error || data !== false; } catch { return true; }
 }
 
 export function countPush(event: string, place: string, kind: PushKind) {

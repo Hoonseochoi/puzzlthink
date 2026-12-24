@@ -163,6 +163,39 @@ select pg_temp.ok((select jsonb_array_length(j) = 2 and not exists (select 1 fro
 select pg_temp.ok((select count(*) = 1 from push_queue where kind = 'news' and user_id = :a3), 'news: waits behind the player''s own messages');
 select (push_news_send(id, pg_temp.at(1, '12:05'))) from nid where k = 2;
 select pg_temp.ok(pg_temp.raises((select format('select push_news_send(%s)', id) from nid where k = 3)) like 'news_month_cap%', 'news: at most two in 30 days');
+-- the next episode: a consent of its own
+insert into ms_episode_cfg (episode, access) values ('ep91', 'off'), ('ep92', 'series') on conflict (episode) do update set access = excluded.access;
+insert into puzzle_crime_cfg (id, open_to_members) values (true, true) on conflict (id) do update set open_to_members = true;
+select push_set_for(:a5, 'episode', true, 'episode-done', 'ko', '다음 편 동의');
+select pg_temp.ok((select episode and news is null and steal is null from push_prefs where user_id = :a5)
+  and (select count(*) = 1 and bool_and(kind = 'episode' and action = 'agree' and place = 'episode-done' and wording = '다음 편 동의') from push_news_log where user_id = :a5), 'episode: its own consent, no other kind turned on');
+insert into push_news (kind, episode, title_ko, body_ko, title_en, body_en, path, approved_at) values ('episode', 'ep91', 't', 'b', 't', 'b', '/puzzle-crime', now()), ('episode', 'ep92', 't', 'b', 't', 'b', '/puzzle-crime', now()), ('episode', 'ep93', 't', 'b', 't', 'b', '/puzzle-crime', now());
+select pg_temp.ok((select bool_and(pg_temp.raises(format('select push_news_send(%s)', id)) like '%not open to every member yet') from push_news where episode in ('ep91', 'ep93')), 'episode: refused while its door is not open to everyone');
+select pg_temp.device(:a5, 'a5b') where not exists (select 1 from push_devices where user_id = :a5);
+create temp table sent as select push_news_send(id, pg_temp.at(1, '12:00')) as n from push_news where episode = 'ep92';
+select pg_temp.ok((select n = 1 from sent) and (select bool_and(user_id = :a5 and kind = 'episode' and item ->> 'kind' = 'episode') from push_queue where kind = 'episode'), 'episode: only to those who agreed to it (the news cap does not count)');
+set local session_replication_role = replica; insert into ms_runs (episode, user_id) values ('ep92', :a5); set local session_replication_role = origin;
+update push_news set sent_at = null where episode = 'ep92'; delete from push_queue where kind = 'episode';
+select pg_temp.ok((select push_news_send(id, pg_temp.at(1, '12:00')) from push_news where episode = 'ep92') = 0, 'episode: not to someone who played it early');
+select pg_temp.ok(pg_temp.raises($$insert into push_news (kind, title_ko, body_ko, title_en, body_en, path) values ('episode', 't', 'b', 't', 'b', '/x')$$) like '%check constraint%', 'episode: a text has to say which one');
+select set_config('request.jwt.claim.sub', :a5, true), set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a5"}', true);
+set local role authenticated;
+select pg_temp.ok(push_later_episode('ep90') and push_later_episode('ep91') and not push_later_episode('ep92') and not push_later_episode('ep93') and push_later_episode('x') and push_later_episode(null), 'episode: asked about only when no later one is open to me');
+reset role;
+-- both ads waiting: one text a message, and the button on either stops both
+update push_prefs set news = true, news_at = now(), news_checked_at = now() where user_id = :a5;
+select pg_temp.queue(:a5, 'news', 'n1', pg_temp.at(8, '09:00')), pg_temp.queue(:a5, 'episode', 'e1', pg_temp.at(8, '09:00'));
+create temp table c5 as select x as j from jsonb_array_elements(push_claim_at(pg_temp.at(8, '09:01'), 40)) x;
+select pg_temp.ok((select count(*) = 1 and bool_and(jsonb_array_length(j -> 'kinds') = 1 and jsonb_array_length(j -> 'items') = 1) from c5 where (select user_id = :a5 from push_messages where id::text = j ->> 'm')), 'episode: never in one message with news');
+select push_stop(m.id::text, 'ads') from push_messages m where m.user_id = :a5 order by m.created_at desc limit 1;
+select pg_temp.ok((select not news and not episode from push_prefs where user_id = :a5) and not exists (select 1 from push_queue where user_id = :a5)
+  and (select count(*) = 2 from push_news_log where user_id = :a5 and action = 'withdraw'), 'ads: the refusal button stops both, each logged');
+update push_prefs set episode = true, episode_at = now(), episode_checked_at = now() - interval '24 months' where user_id = :a5;
+select pg_temp.device(:a5, 'a5c'), push_plan(pg_temp.at(9, '10:00'));
+select pg_temp.done(push_claim_at(pg_temp.at(9, '10:01'), 40));
+select pg_temp.ok((select episode_checked_at = now() from push_prefs where user_id = :a5) and exists (select 1 from push_news_log where user_id = :a5 and kind = 'episode' and action = 'renew'), 'episode: confirmed again before two years');
+update push_config set value = 'x' where key = 'mark_care'; delete from push_queue where user_id = :a5; delete from push_messages where user_id = :a5; update push_prefs set episode = false where user_id = :a5;
+
 -- turned off with the message's id alone, signed out
 grant select on c3 to anon;
 set local role anon;

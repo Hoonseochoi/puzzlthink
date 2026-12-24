@@ -4,6 +4,8 @@
 
 export type PushItem = {
   t: 'steal' | 'daily' | 'closing' | 'result' | 'renew' | 'news' | 'test';
+  /** news and renew: which of the two ad kinds (news: new games, episode: the next 퍼즐 크라임 episode) */
+  kind?: 'news' | 'episode';
   game?: string; map?: string; day?: string; hour?: number; place?: number; since?: string; path?: string; contact?: string;
   ko?: [string, string]; en?: [string, string];
 };
@@ -89,7 +91,7 @@ export function compose(id: string, items: PushItem[], lang: string): PushPayloa
   const [news] = of('news');
   if (news) {
     const [title, body] = (en ? news.en : news.ko) ?? ['', ''];
-    return out('news', {
+    return out(news.kind ?? 'news', {
       title: `(광고) ${title}`,
       body: `(광고) ${SENDER} ${news.contact ?? ''}\n${body}\n${en ? 'Free opt-out: the “Stop advertising messages” button' : '무료 수신거부: ‘광고성 정보 수신거부’ 버튼'}`,
       path: news.path || '/',
@@ -98,10 +100,11 @@ export function compose(id: string, items: PushItem[], lang: string): PushPayloa
   const [renew] = of('renew');
   if (renew) {
     const d = day(renew.since ?? '2026-01-01', en);
-    return out('news', {
+    const what = renew.kind === 'episode' ? (en ? 'the next Puzzle Crime episode' : '퍼즐 크라임 다음 편 소식') : en ? 'new-game news' : '새 게임 소식';
+    return out(renew.kind ?? 'news', {
       title: en ? 'Your consent to advertising messages' : '광고성 정보 수신동의 확인 안내',
-      body: en ? `From ${SENDER}: on ${d} you agreed to receive advertising messages (new-game news). Nothing to do to keep it. To stop, use the button or the notification settings, free of charge.`
-        : `${SENDER}에서 보내요. ${d}에 광고성 정보(새 게임 소식) 수신에 동의하셨어요. 그대로 두시면 동의가 유지돼요. 그만 받으시려면 버튼이나 알림 설정에서 무료로 끌 수 있어요.`,
+      body: en ? `From ${SENDER}: on ${d} you agreed to receive advertising messages (${what}). Nothing to do to keep it. To stop, use the button or the notification settings, free of charge.`
+        : `${SENDER}에서 보내요. ${d}에 광고성 정보(${what}) 수신에 동의하셨어요. 그대로 두시면 동의가 유지돼요. 그만 받으시려면 버튼이나 알림 설정에서 무료로 끌 수 있어요.`,
       path: `/notifications?m=${id}`,
     }, refuse);
   }

@@ -414,6 +414,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/25', icon: BellRing,
+        ko: { title: '다음 편이 나오면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면, 다음 편이 모두에게 열렸을 때 한 번 알려 드려요. 처음에는 꺼져 있어요.' },
+        en: { title: 'Get told when the next episode is out', desc: 'Turn it on in Records → Notification settings and we tell you once, when the next episode opens to everyone. It starts off.' },
+      },
+      {
         date: '12/17', icon: DoorOpen,
         ko: { title: 'EP.2 회원 모두 공개, 후기를 남기면 EP.3 먼저', desc: '이제 EP.1을 깨지 않아도 로그인한 회원이면 누구나 EP.2를 플레이할 수 있어요. EP.2를 끝까지 풀고 후기를 남기면 EP.3가 나올 때 먼저 플레이할 수 있어요.' },
         en: { title: 'EP.2 open to every member, and reviewers play EP.3 first', desc: 'Any signed-in member can now play EP.2, no EP.1 clear needed. Finish EP.2 and leave a review to play EP.3 first when it comes out.' },

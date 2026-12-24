@@ -1,20 +1,20 @@
 "use client";
 
-// 알림 설정 (/notifications): the four switches, always there whatever the ask cards do. New-game news is advertising
-// (정보통신망법 제50조): its own box with the required words, off until it is turned on here, and every answer to it is
-// confirmed with who, what and the date. Signed out, a device that gets notifications can still turn them off: the key is
+// 알림 설정 (/notifications): one switch a kind, always there whatever the ask cards do. New games and the next 퍼즐
+// 크라임 episode are advertising (정보통신망법 제50조): a box of their own with the required words, each switch a consent to that
+// one kind only, off until it is turned on, and every answer confirmed with who, what and the date. Signed out, a device that gets notifications can still turn them off: the key is
 // the id of the message it came from (?m=) or this device's own push address (push_peek, push_stop).
 import { useCallback, useEffect, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { Box, Flag, Loader2, Megaphone, Share, ShieldAlert, SquarePlus } from 'lucide-react';
+import { Box, Fingerprint, Flag, Loader2, Megaphone, Share, ShieldAlert, SquarePlus } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { isPlayApp } from '@/lib/playApp';
-import type { PushKind } from '@/lib/push/askRules';
+import { AD_KINDS, type AdKind, isAd, PUSH_KINDS, type PushKind } from '@/lib/push/askRules';
 import { currentSub, enablePush, pushButtons, pushDenied, type PushMe, pushMe, pushOffered, pushSupport, setPush } from '@/lib/push/device';
 import { getSupabase } from '@/lib/supabase';
-import { hours } from './pushText';
+import { AD_CONSENT, AD_WHAT, adWording, adWords, hours, kstDate } from './pushText';
 
 const COPY = {
   ko: {
@@ -22,9 +22,8 @@ const COPY = {
     daily: ['오늘의 큐브와 새 맵', '최근에 한 오늘의 게임이 열리면 하루 한 번 알려 드려요. 이미 풀었으면 보내지 않아요.'],
     region: ['지역대전 마감과 결과', '끝나는 날 저녁과 결과가 나왔을 때 알려 드려요.'],
     news: ['새 게임 소식', '새 게임이 나왔을 때 보내 드려요. 한 달에 두 번까지예요.'],
-    consent: '[선택] 광고성 정보 수신동의',
-    wording: '보내는 사람: PUZZLTHINK. 내용: 새 게임 소식 등 광고성 정보. 방법: 알림을 켠 기기로 보내는 웹·앱 푸시. 동의하지 않아도 게임과 다른 알림은 그대로 쓸 수 있어요. 언제든 이 스위치나 알림에 있는 ‘광고성 정보 수신거부’ 버튼으로 무료로 그만 받을 수 있어요.',
-    noButtons: '이 브라우저는 알림에 수신거부 버튼을 넣을 수 없어서, 새 게임 소식은 이 기기로 보내지 않아요.',
+    episode: ['퍼즐 크라임 다음 편 소식', '다음 편이 모두에게 열렸을 때 한 번 보내 드려요.'],
+    noButtons: '이 브라우저는 알림에 수신거부 버튼을 넣을 수 없어서, 위의 두 가지 소식은 이 기기로 보내지 않아요.',
     allOff: '모두 끄기', on: '켜짐', off: '꺼짐',
     soon: '알림 기능을 준비하고 있어요. 조금만 기다려 주세요.', failed: '바꾸지 못했어요. 잠시 뒤에 다시 해 주세요.', load: '불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.',
     signIn: '로그인하면 알림을 켤 수 있어요.', signedOut: '로그인하지 않아도 이 기기로 오는 알림을 여기서 끌 수 있어요. 다시 켜려면 로그인해 주세요.',
@@ -38,16 +37,15 @@ const COPY = {
     },
     iosTitle: '홈 화면에 추가하면 알림을 받을 수 있어요', ios: ['Safari의', '공유 버튼을 눌러요', '홈 화면에 추가를 골라요', '홈 화면에서 PUZZLTHINK를 열고 로그인한 다음, 이 화면에서 켜요'],
     dismissed: '브라우저 창에서 ‘허용’을 눌러야 알림을 켤 수 있어요.',
-    result: '처리 결과 안내', sender: '보낸 곳', date: '처리한 날', what: '처리 내용', agreed: '광고성 정보 수신동의', withdrawn: '광고성 정보 수신동의 철회(수신거부)', ok: '확인',
+    result: '처리 결과 안내', sender: '보낸 곳', date: '처리한 날', what: '처리 내용', agreed: (what: string) => `광고성 정보(${what}) 수신동의`, withdrawn: (what: string) => `광고성 정보(${what}) 수신동의 철회(수신거부)`, ok: '확인',
   },
   en: {
     steal: ['When a map of mine is taken', 'We tell you when someone takes your map. Several at once come as one message.'],
     daily: ['Today’s cube and new maps', 'Once a day when the daily game you last played opens. Never if you already played it.'],
     region: ['Region war: last day and result', 'On its last evening, and when the result is in.'],
     news: ['New-game news', 'When a new game comes out. Twice a month at most.'],
-    consent: '[Optional] Consent to advertising messages',
-    wording: 'Sender: PUZZLTHINK. Content: advertising messages such as new-game news. How: web and app push to the devices you turned notifications on for. The games and the other notifications work the same without it. You can stop at any time, free of charge, with this switch or the “Stop advertising messages” button on the notification.',
-    noButtons: 'This browser cannot put an opt-out button on a notification, so new-game news is not sent to this device.',
+    episode: ['Next Puzzle Crime episode', 'Once, when the next episode opens to everyone.'],
+    noButtons: 'This browser cannot put an opt-out button on a notification, so neither of these two is sent to this device.',
     allOff: 'Turn all off', on: 'On', off: 'Off',
     soon: 'Notifications are on their way. Please check back soon.', failed: 'That did not go through. Please try again in a moment.', load: 'Could not load. Please open this again in a moment.',
     signIn: 'Sign in to turn notifications on.', signedOut: 'You can turn off the notifications of this device here without signing in. To turn them on again, sign in.',
@@ -61,19 +59,19 @@ const COPY = {
     },
     iosTitle: 'Add PUZZLTHINK to your home screen to get notifications', ios: ['Tap the', 'Share button in Safari', 'Choose Add to Home Screen', 'Open PUZZLTHINK from the home screen, sign in, and turn them on here'],
     dismissed: 'Notifications turn on once you choose “Allow” in the browser’s window.',
-    result: 'Your choice was processed', sender: 'Sender', date: 'Date', what: 'Processed', agreed: 'Consent to advertising messages', withdrawn: 'Consent to advertising messages withdrawn', ok: 'OK',
+    result: 'Your choice was processed', sender: 'Sender', date: 'Date', what: 'Processed', agreed: (what: string) => `Consent to advertising messages (${what})`, withdrawn: (what: string) => `Consent to advertising messages (${what}) withdrawn`, ok: 'OK',
   },
 } as const;
 
 const KINDS = ['steal', 'daily', 'region'] as const;
-const ICONS = { steal: ShieldAlert, daily: Box, region: Flag, news: Megaphone };
+const ICONS = { steal: ShieldAlert, daily: Box, region: Flag, news: Megaphone, episode: Fingerprint };
+const NONE: On = { steal: false, daily: false, region: false, news: false, episode: false };
 type On = Record<PushKind, boolean>;
 type View = { state: 'load' } | { state: 'error' } | { state: 'none' } | { state: 'member'; me: PushMe } | { state: 'device'; key: string; on: On };
-const onOf = (v: View): On | null => (v.state === 'device' ? v.on : v.state === 'member' ? { steal: !!v.me.steal, daily: !!v.me.daily, region: !!v.me.region, news: !!v.me.news } : null);
-const dayText = (iso: string | null, en: boolean) => new Date(iso ?? Date.now()).toLocaleDateString(en ? 'en-US' : 'ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric' });
+const onOf = (v: View): On | null => (v.state === 'device' ? v.on : v.state === 'member' ? { steal: !!v.me.steal, daily: !!v.me.daily, region: !!v.me.region, news: !!v.me.news, episode: !!v.me.episode } : null);
 
 export default function PushSettings() {
-  const locale = useLocale() === 'en' ? 'en' : 'ko'; const en = locale === 'en';
+  const locale = useLocale() === 'en' ? 'en' : 'ko';
   const c = COPY[locale];
   const { user, ready } = useAuth();
   const uid = user?.id ?? null;
@@ -81,7 +79,7 @@ export default function PushSettings() {
   const [view, setView] = useState<View>({ state: 'load' });
   const [busy, setBusy] = useState<PushKind | 'here' | 'all' | null>(null);
   const [say, setSay] = useState<string | null>(null);
-  const [told, setTold] = useState<{ agree: boolean; day: string } | null>(null);
+  const [told, setTold] = useState<{ agree: boolean; kinds: AdKind[]; day: string } | null>(null);
   const [device, setDevice] = useState<{ support: 'ok' | 'ios-install' | 'none'; denied: boolean; buttons: boolean; how: 'android' | 'desktop' | 'ios' | 'app' } | null>(null);
 
   const load = useCallback(async (): Promise<View> => {
@@ -126,28 +124,28 @@ export default function PushSettings() {
     if (view.state === 'device') {
       if (!to) { const { data } = await getSupabase()?.rpc('push_stop', { p_key: view.key, p_kind: kind, p_place: 'settings', p_locale: locale }) ?? {}; const r = data as { ok?: boolean; at?: string } | null; ok = !!r?.ok; at = r?.at ?? null; }
     } else if (uid && (!to || await turnHere())) {
-      ok = await setPush(uid, kind, to, 'settings', locale, kind === 'news' ? `${c.consent} ${c.wording}` : undefined);
+      ok = await setPush(uid, kind, to, 'settings', locale, isAd(kind) ? adWording(kind, AD_KINDS, locale) : undefined);
     } else { setBusy(null); return; }
     const next = await load();
-    if (next.state === 'member') at = next.me.newsAt;
+    if (next.state === 'member') at = kind === 'episode' ? next.me.episodeAt : next.me.newsAt;
     // the message key stays good after everything is off; a push address does not, and says so with "none"
     if (ok) setView(next.state === 'none' && view.state === 'device' ? { ...view, on: { ...view.on, [kind]: false } } : next);
-    if (!ok) setSay(c.failed); else if (kind === 'news') setTold({ agree: to, day: dayText(at, en) });
+    if (!ok) setSay(c.failed); else if (isAd(kind)) setTold({ agree: to, kinds: [kind], day: kstDate(at, locale) });
     setBusy(null);
   };
   const allOff = async () => {
     if (!on) return;
     setBusy('all'); setSay(null);
-    const news = on.news; let ok = true;
+    const ads = AD_KINDS.filter((k) => on[k]); let ok = true;
     if (view.state === 'device') {
       const { data } = await getSupabase()?.rpc('push_stop', { p_key: view.key, p_kind: 'all', p_place: 'settings', p_locale: locale }) ?? {};
       ok = !!(data as { ok?: boolean } | null)?.ok;
-      if (ok) setView({ ...view, on: { steal: false, daily: false, region: false, news: false } });
+      if (ok) setView({ ...view, on: NONE });
     } else if (uid) {
-      for (const k of [...KINDS, 'news'] as const) if (on[k]) ok = await setPush(uid, k, false, 'settings', locale, k === 'news' ? c.consent : undefined) && ok;
+      for (const k of PUSH_KINDS) if (on[k]) ok = await setPush(uid, k, false, 'settings', locale, isAd(k) ? adWording(k, AD_KINDS, locale) : undefined) && ok;
       setView(await load());
     }
-    if (!ok) setSay(c.failed); else if (news) setTold({ agree: false, day: dayText(null, en) });
+    if (!ok) setSay(c.failed); else if (ads.length) setTold({ agree: false, kinds: ads, day: kstDate(null, locale) });
     setBusy(null);
   };
 
@@ -177,10 +175,10 @@ export default function PushSettings() {
       )}
       <div className="divide-y divide-black/[0.07] rounded-[22px] border border-black/10 bg-white">{KINDS.map(row)}</div>
       <div className="rounded-[22px] border border-black/10 bg-white">
-        {row('news')}
+        <div className="divide-y divide-black/[0.07]">{AD_KINDS.map(row)}</div>
         <div className="border-t border-black/[0.07] px-4 py-3.5 sm:px-5">
-          <p className="text-[12.5px] font-black text-black/75">{c.consent}</p>
-          <p className="mt-1 break-keep text-[12.5px] leading-[1.7] text-black/65">{c.wording}</p>
+          <p className="text-[12.5px] font-black text-black/75">{AD_CONSENT[locale]}</p>
+          <p className="mt-1 break-keep text-[12.5px] leading-[1.7] text-black/65">{adWords(AD_KINDS, locale)}</p>
           {me && device.support === 'ok' && !device.buttons && <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-[1.7] text-black/65">{c.noButtons}</p>}
         </div>
       </div>
@@ -195,7 +193,7 @@ export default function PushSettings() {
             <p className="text-[17px] font-black">{c.result}</p>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13.5px] leading-6">
               <dt className="text-black/55">{c.sender}</dt><dd className="font-bold">PUZZLTHINK</dd>
-              <dt className="text-black/55">{c.what}</dt><dd className="break-keep font-bold">{told.agree ? c.agreed : c.withdrawn}</dd>
+              <dt className="text-black/55">{c.what}</dt><dd className="break-keep font-bold">{(told.agree ? c.agreed : c.withdrawn)(told.kinds.map((k) => AD_WHAT[locale][k]).join(', '))}</dd>
               <dt className="text-black/55">{c.date}</dt><dd className="font-bold">{told.day}</dd>
             </dl>
             <button type="button" autoFocus onClick={() => setTold(null)} className="mt-4 w-full rounded-full bg-[#17201e] py-3 text-sm font-black text-white">{c.ok}</button>
