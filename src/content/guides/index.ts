@@ -50,6 +50,7 @@ import kakuro from './kakuro';
 import parking from './parking';
 import puzzleCube from './puzzle-cube';
 import puzzleSnug from './puzzle-snug';
+import iceDelivery from './ice-delivery';
 import twoSidedPoker from './two-sided-poker';
 import blockStack from './block-stack';
 import wallgo from './wallgo';
@@ -84,6 +85,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   parking,
   puzzleCube,
   puzzleSnug,
+  iceDelivery,
   indianPoker,
   janggi,
   laserJanggi,

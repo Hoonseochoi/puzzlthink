@@ -33,6 +33,7 @@ import { KakuroPreview } from './kakuro/KakuroArt';
 import { ParkingPreview } from './parking/ParkingArt';
 import { CubePreview } from './puzzleCube/CubeShowcase';
 import { SnugPreview } from './puzzleSnug/SnugShowcase';
+import { IcePreview } from './iceDelivery/IceShowcase';
 import { HiddenWordPlusTile } from './hiddenWord/HiddenWordPlusArt';
 import { LiarTile } from './hiddenWordLiar/LiarHero';
 import { CjTile } from './cardJanggi/CjPreview';
@@ -224,6 +225,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'kakuro': return <KakuroPreview />;
     case 'puzzleCube': return <CubePreview />;
     case 'puzzleSnug': return <SnugPreview />;
+    case 'iceDelivery': return <IcePreview />;
     case 'parking': return <ParkingPreview />;
     case 'hexslither': return <HexSlitherPreview />;
     case 'masyu': return <MasyuPreview />;

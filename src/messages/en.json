@@ -153,7 +153,8 @@
     "parking": "Today’s Parking Lot",
     "threeDoors": "Three Doors",
     "puzzleSnug": "Puzzle Snug",
-    "puzzleCube": "Puzzlthink Cube"
+    "puzzleCube": "Puzzlthink Cube",
+    "iceDelivery": "Santa's Ice Delivery"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku — The Devil's Plan 1 Rules & Play Online Free",
@@ -532,7 +533,9 @@
     "puzzleSnugDescription": "Fit planet-ball pieces snugly into star-shaped boards. The fastest clear owns a map; a faster one steals it.",
     "puzzleSnugMeta": "30 challenge maps a day · black holes · practice",
     "puzzleCubeDescription": "A real 3D cube that turns at the flick of a finger. Today's cube, the same for everyone each day, and a guide that gets anyone to the end.",
-    "puzzleCubeMeta": "Daily cube · Guided practice · 3×3"
+    "puzzleCubeMeta": "Daily cube · Guided practice · 3×3",
+    "iceDeliveryDescription": "Push Santa and he slides all the way. Deliver a present to every house: 33 houses a day, the fastest delivery owns each one, and Space Santa under the Milky Way.",
+    "iceDeliveryMeta": "33 a day · Space Santa · Practice"
   },
   "WallGo": {
     "metaTitle": "Wall Go Online — Play the Devil's Plan Board Game Free",
@@ -1975,7 +1978,8 @@
     "mySnug": "{n} clears · {took} taken · best {time}",
     "chPuzzleCube": "Puzzlthink Cube · these 3 days",
     "chPuzzleCubeLast": "Puzzlthink Cube · last 3 days",
-    "myCube": "{n} solved · best {time}"
+    "myCube": "{n} solved · best {time}",
+    "chIceDelivery": "Santa's Ice Delivery · today's points"
   },
   "RussianJanggi": {
     "metaTitle": "Russian Janggi — Stacking Tic-Tac-Toe, Play Online Free",
@@ -3243,6 +3247,23 @@
           "The server replays your turns from the start to check every time."
         ],
         "origin": "A twisty puzzle of the family born in Hungary in the 1970s. The 3D cube, its controls and the guide are PUZZLTHINK’s own work, unrelated to any branded product."
+      },
+      "iceDelivery": {
+        "tagline": "Push Santa and he slides until something stops him: deliver a present to every house. 33 houses open every day and the fastest delivery owns each one.",
+        "hook": "One push and he slides <b>all the way</b>. Get a present to every house.",
+        "players": "1 player",
+        "pace": "1–5 min a map",
+        "level": "Practice Easy 6×7 · Normal 7×8 · Hard 8×9 · Space Santa · Challenge 30 hard + 3 Space Santa",
+        "solo": "Challenge (33 a day · steal · points ranking) · Practice (no sign-in) · Tutorial",
+        "rules": [
+          "One push and Santa slides until he meets the edge, a tree, a house or broken ice.",
+          "Bump a house to deliver its present. Deliver to every house to finish.",
+          "Cracked ice breaks once he has crossed it and then blocks like a wall, so the order matters.",
+          "Each map shows its fewest pushes as the target. Score = time + 5 s for each push over it.",
+          "The challenge opens 33 houses each KST day (30 hard, 3 Space Santa). The lowest score owns a house and a lower one takes it. Only your first finished run counts.",
+          "The ranking adds the points of the houses you own (1, or 3 for Space Santa). The server replays your pushes and keeps the time itself."
+        ],
+        "origin": "A PUZZLTHINK Christmas original built on the ice-sliding puzzle genre. Every map's fewest pushes is proved by a solver."
       }
     },
     "listLink": "Pick from pictures and play",
@@ -3473,7 +3494,10 @@
     "snugRoom": "Create a battle room (2–4)",
     "cubeChallenge": "Today's cube (3 tries a day)",
     "cubePractice": "Practice (GUIDE ON · no sign-in)",
-    "cubeTutorial": "Tutorial (20 seconds)"
+    "cubeTutorial": "Tutorial (20 seconds)",
+    "iceChallenge": "Challenge (33 houses a day · steals)",
+    "icePractice": "Practice (no sign-in · 4 levels)",
+    "iceTutorial": "Tutorial"
   },
   "RussianRouletteGuide": {
     "eyebrow": "RUSSIAN ROULETTE GUIDE",
@@ -7260,7 +7284,11 @@
     "cbTitle": "Puzzlthink Cube",
     "cbRule": "Icons from the Puzzlthink Cube challenge · the 1st-place icon moves on every three days",
     "cbDesc_clear": "Solve a challenge cube for the first time · kept for good",
-    "cbDesc_king": "1st place of a 3-day ranking · yours for the next 3 days"
+    "cbDesc_king": "1st place of a 3-day ranking · yours for the next 3 days",
+    "sdTitle": "Santa's Ice Delivery",
+    "sdRule": "Christmas icons you can earn until Dec 31 only · kept for good",
+    "sdDesc_clear": "Deliver your first challenge house · kept for good",
+    "sdDesc_first": "No.1 when a day's ranking closes · kept for good"
   },
   "Icons": {
     "crownLostTitle": "{name} took your #1 in {game}",
@@ -7465,7 +7493,11 @@
     "cb_clear": "First Cube",
     "cb_king": "Turning Stone",
     "cbLine_clear": "All six colours came home.",
-    "cbLine_king": "The fastest hands of three days."
+    "cbLine_king": "The fastest hands of three days.",
+    "sd_clear": "Ice Courier",
+    "sd_first": "Santa's No.1",
+    "sdLine_clear": "One long glide across the ice, and the first present was in.",
+    "sdLine_first": "That night, the Santa who lit the most houses."
   },
   "PuzzleCrimeRanking": {
     "title": "Deduction ranking",
@@ -12171,7 +12203,8 @@
     "evCrime1Sub": "Unlock the phone with puzzles, name the culprit with evidence. EP.1 is now free for members!",
     "evCrime1Cta": "Play now »",
     "newHook_puzzleSnug": "Fit planet pieces into the stars",
-    "newHook_puzzleCube": "A 3D cube that flicks"
+    "newHook_puzzleCube": "A 3D cube that flicks",
+    "newHook_iceDelivery": "Slide Santa to every house"
   },
   "TabBar": {
     "label": "Main menu",
@@ -13259,5 +13292,179 @@
       "The 3-day ranking takes your fastest time of those three days. 1st gets an icon, the top 10 the Starry Night cube and the top 5 the Celadon cube too, for the next three days.",
       "The server replays your turns from the start to check them. Times that do not look hand-made stay off the rankings."
     ]
+  },
+  "IceDelivery": {
+    "title": "Santa's Ice Delivery",
+    "tab": {
+      "challenge": "Challenge",
+      "practice": "Practice",
+      "tutorial": "Tutorial"
+    },
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "musicOn": "Music on",
+    "musicOff": "Music off",
+    "close": "Close",
+    "helpOpen": "Help",
+    "helpTitle": "How to push Santa",
+    "helpKeys": {
+      "k1": "Swipe anywhere on the board toward where he should go. Keyboard: arrow keys or WASD.",
+      "k2": "Santa stops only at the edge, a tree, a house or broken ice. Bump a house to deliver its present.",
+      "k3": "Cracked ice breaks once he has crossed it, then it is a wall.",
+      "k4": "Undo (Z) is free and unlimited. Only the clock runs."
+    },
+    "boardLabel": "Santa and the houses on the ice. Swipe or use the arrow keys.",
+    "signInLead": "Sign in to take on challenge maps and own houses.",
+    "offline": "You're offline. Please try again in a moment.",
+    "error": "Something went wrong. Please try again.",
+    "errRate": "Too fast. Please wait a moment.",
+    "errNotFound": "This map can't be found.",
+    "errNotReady": "Today's route is being prepared. Please come back soon.",
+    "loading": "Loading the route…",
+    "making": "Freezing a new rink…",
+    "checking": "Checking the delivery…",
+    "unsolved": "Some houses are still waiting for their present.",
+    "practice": "Practice",
+    "practicePick": "Pick a level and start.",
+    "newBoard": "New rink",
+    "level": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard",
+      "space": "Space Santa"
+    },
+    "levelSize": {
+      "easy": "6×7 · 2 houses",
+      "normal": "7×8 · 3 houses",
+      "hard": "8×9 · 4 houses",
+      "space": "galaxy · 20+"
+    },
+    "undo": "Undo",
+    "restart": "Restart",
+    "again": "Again",
+    "keysHint": "Arrows/WASD to push · Z to undo",
+    "mapName": "House {n}",
+    "spaceName": "Space Santa",
+    "funTag": "for fun",
+    "housesN": "Delivered {done}/{all}",
+    "pushesOf": "{n} / target {target}",
+    "sec": "s",
+    "toBeat": "owner {s}",
+    "firstOwner": "be the first owner",
+    "bestShort": "best {s}",
+    "targetN": "target {n}",
+    "toRoute": "Route",
+    "nextHouse": "Next house",
+    "playFun": "Play for fun",
+    "funNote": "You've delivered here already. Playing again for fun, with no record.",
+    "funLead": "Only your first finished run counts. This one is just for fun!",
+    "statTime": "Time",
+    "statPushes": "Pushes",
+    "statScore": "Score",
+    "statBest": "Best",
+    "resPerfect": "Delivered on target!",
+    "resDone": "All delivered!",
+    "resBest": "New personal best!",
+    "resPerfectLead": "Every house got its present within {n} pushes.",
+    "resOverLead": "You pushed {n} times, more than the target {target}, so {s} s were added.",
+    "resClaim": "This house is yours!",
+    "resClaimLead": "Score {s}. You own this house now (+{p} pt).",
+    "resStolen": "You took {name}'s house!",
+    "resStolenLead": "Your {s} beat {prev} (+{p} pt).",
+    "resSlower": "All delivered!",
+    "resSlowerLead": "Score {s}. To take it you need to beat the owner's {h}.",
+    "resPastDone": "Past route delivered!",
+    "resPastLead": "Score {s}. Past days keep your record but are not ranked.",
+    "resFlagged": "Checking your record",
+    "resFlaggedLead": "That was very fast, so we'll take one more look before it is ranked.",
+    "resRejected": "Couldn't confirm the delivery",
+    "resRejectedLead": "The server couldn't confirm this run. Please open it again from the route.",
+    "resBadges": "You got a new icon! 🎁",
+    "rankMove": "Rank {from} → {to}",
+    "rankNew": "Today's rank {to}",
+    "today": "Today",
+    "todayRoute": "Santa's route, {d}",
+    "pastRoute": "Route of {d} (past)",
+    "pastLead": "Past days' houses are open any time, without ranking.",
+    "closesIn": "Today's ranking closes in {h}h {m}m",
+    "notOpenTitle": "The route is coming",
+    "notOpenLead": "33 houses open every day from {d}. Warm up in practice until then!",
+    "myDeliveries": "mine",
+    "myRank": "My rank {n} · {p} pt",
+    "rankingAll": "Full ranking",
+    "rankingTitle": "Today's ranking",
+    "rankingPast": "Final ranking, {d}",
+    "rankingNote": "Points of the houses you own: 1 for a house, 3 for Space Santa. Ties go to whoever took theirs first.",
+    "rankingEmpty": "No owners yet. Be the first!",
+    "pt": " pt",
+    "housesShort": "{n} houses",
+    "yesterdayWinner": "No.1 on {d}",
+    "iconClearNote": "Deliver any challenge house by Dec 31 to earn the Ice Courier icon. It's yours for good.",
+    "iconFirstNote": "Be No.1 when a day's ranking closes, by Dec 31, to earn Santa's No.1 icon. It's yours for good.",
+    "tipsTitle": "Delivery tips",
+    "tips": {
+      "t1": "One push and Santa slides until something stops him. Find where he'll stop first.",
+      "t2": "He has to bump a house to deliver. A house that got its present is just a wall.",
+      "t3": "Cracked ice breaks once crossed. If you need the way back, cross it last.",
+      "t4": "Score = time + 5 s for each push over the target. Undo is free.",
+      "t5": "Only your first finished run counts. The server clock starts when you open a map and keeps running if you leave."
+    },
+    "musicCredit": "Music: “{a}” and “{b}” (AI-generated with Google Gemini)",
+    "confirmTitle": "Start this delivery?",
+    "confirmClock": "The server starts the clock the moment you begin.",
+    "confirmAway": "The clock keeps running if you leave. Open it again to carry on.",
+    "confirmFirst": "Your record here is your first finished run only. After that you can replay it just for fun.",
+    "confirmScore": "Score = time + 5 s for each push over the target of {n}. Undo and restart are free.",
+    "confirmSteal": "The owner is {name} ({s}). A lower score takes the house.",
+    "confirmClaim": "No owner yet. Finish it and it's yours.",
+    "confirmPast": "This is a past day: owners and ranking stay as they were. Your record and icons still count.",
+    "confirmGo": "Start delivery",
+    "routeStart": "Santa's start",
+    "stopN": "House {n}",
+    "stopSpace": "Space Santa {n}",
+    "stopOpen": "in progress",
+    "stopDone": "delivered",
+    "stopMine": "mine",
+    "previewNote": "When the route opens, 33 houses line up here.",
+    "jumpSanta": "Santa",
+    "jumpSpace": "Space",
+    "jumpRanking": "Ranking",
+    "tut": {
+      "lesson": "Lesson {n}/{total}",
+      "next": "Next",
+      "finish": "Finish",
+      "skip": "Skip",
+      "again": "Watch again from the start",
+      "how": "Swipe anywhere on the board or press an arrow key.",
+      "doneTitle": "Ready to deliver!",
+      "doneLead": "Reading where he slides is all there is. Shall we try today's route?",
+      "backToGame": "Back to the game",
+      "toChallenge": "To the challenge route",
+      "toPractice": "Warm up in practice",
+      "push": {
+        "title": "One push, all the way",
+        "lead": "Swipe right. Santa slides until something stops him.",
+        "stuck": "Let's start over: swipe right.",
+        "done": "Bump a house and the present drops in!"
+      },
+      "stop": {
+        "title": "A tree stops him",
+        "lead": "He stops on the cell just before a tree. From there, push down.",
+        "stuck": "That went elsewhere. Undo to come back.",
+        "done": "Picking where he stops is the trick."
+      },
+      "two": {
+        "title": "Two houses",
+        "lead": "Every house needs its present. Can you do it in three?",
+        "stuck": "Lost the way? Undo is free.",
+        "done": "A good order saves pushes."
+      },
+      "thin": {
+        "title": "Cracked ice",
+        "lead": "Cracked ice turns to water once he crosses it. Go for the right house first and he can't come back!",
+        "stuck": "The ice broke and blocked the way. Undo and take the left house first.",
+        "done": "Cross breaking ice last. The order is everything!"
+      }
+    }
   }
 }

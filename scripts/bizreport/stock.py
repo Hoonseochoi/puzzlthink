@@ -26,6 +26,9 @@ select json_build_object(
   'region', (select json_agg(json_build_object('size', x.size, 'cells', x.cells, 'left', (select count(*) from public.fog_boards b where b.purpose = 'region' and b.n = x.size and not b.used))) from mix x))
 """
 
+# 산타의 빙판 배달 (its own query, so the rest still works before the migration is on the database)
+ICE_SQL = "select json_agg(json_build_object('level', level, 'left', unused)) from public.ice_pool_status() where purpose = 'map'"
+
 
 def pools(raw, names):
     """Rows {id, name, left, per_day, days, low, empty}, shortest first. days is None while nobody uses the pool."""
@@ -44,6 +47,8 @@ def pools(raw, names):
             row("parking_hidden", "오늘의 주차장 히든", m["left"], 3, REPEAT)
     for m in raw["snug"]:  # 27 + 3 maps a day (snug_pool_status)
         row(f"snug_{m['level']}", "퍼즐 스너그 " + ("블랙홀" if m["level"] == "hole" else "기본"), m["left"], 3 if m["level"] == "hole" else 27, REPEAT)
+    for m in raw.get("ice") or []:  # 30 + 3 maps a day (ice_pool_status)
+        row(f"ice_{m['level']}", "산타의 빙판 배달 " + ("우주산타" if m["level"] == "space" else "어려움"), m["left"], 3 if m["level"] == "space" else 30, REPEAT)
     row("prop", "명제 바둑", raw["prop"], 1, FAIL)
     for m in raw["region"]:  # a season lasts about a week
         row(f"region_fog_{m['size']}", f"지역대전 안개 슬리더 {m['size']}×{m['size']}", m["left"], m["cells"] / 7, "일반 맵 재고를 대신 써요" if m["size"] == 8 else "더 큰 판으로 대신 채워요")
@@ -52,5 +57,10 @@ def pools(raw, names):
 
 
 def collect(sql, day, names, as_of):
-    rows = pools(sql(SQL.format(d=day)), names)
+    raw = sql(SQL.format(d=day))
+    try:
+        raw["ice"] = sql(ICE_SQL)
+    except Exception:  # noqa: BLE001 — not on the database yet
+        raw["ice"] = None
+    rows = pools(raw, names)
     return {"as_of": as_of, "limit": LIMIT, "low": sum(r["low"] for r in rows), "pools": rows}

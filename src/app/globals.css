@@ -651,6 +651,71 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 @keyframes pk-ka-move { from { transform: none; } to { transform: var(--to); } }
 @keyframes pk-ka-out { 0% { transform: none; } 12% { transform: translateX(-14px); } 100% { transform: var(--to); } }
 @keyframes pk-ka-gate { from { opacity: 0; } to { opacity: 1; } }
+/* 산타의 빙판 배달 (src/components/iceDelivery) */
+.ice-cta { background: linear-gradient(100deg, #ff7a7e, #e8343c 52%, #c41e2a); box-shadow: 0 8px 26px rgba(232,52,60,.35), inset 0 0 0 1px rgba(255,255,255,.28), inset 0 2px 0 rgba(255,255,255,.25); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.ice-tab-on { background: linear-gradient(180deg, rgba(255,122,126,.32), rgba(232,52,60,.2)); box-shadow: inset 0 0 0 1px rgba(255,160,160,.45); }
+.ice-gold-card { position: relative; isolation: isolate; }
+.ice-gold-card::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--ice-a, 0deg), #ffd23e, #ff7a7e, #9fe3ff, #ffd23e); animation: ice-spin-a 4s linear infinite; }
+.ice-gold-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(160deg, #3a1020, #0b1634 65%); }
+@property --ice-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ice-rise { animation: ice-rise .42s cubic-bezier(.2,.9,.3,1) both; }
+.ice-pop { animation: ice-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.ice-loader { width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgba(159,227,255,.2); border-top-color: #ff7a7e; animation: ice-turn .9s linear infinite; }
+.ice-chip { pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 900; color: #0d1b36; background: rgba(255,255,255,.92); box-shadow: 0 4px 14px rgba(10,22,54,.28); white-space: nowrap; }
+.ice-chip:active { transform: scale(.96); }
+.ice-stop-mine { box-shadow: 0 0 0 3px #ffd23e, 0 0 22px rgba(255,210,62,.6); }
+.ice-stop-open { box-shadow: 0 0 0 3px #ff5a5f; animation: ice-open 1.6s ease-in-out infinite; }
+.ice-pulse { animation: ice-pulse 1.2s ease-in-out infinite; }
+.ice-bob { animation: ice-bob 2.4s ease-in-out infinite; }
+.ice-walk { animation: ice-walk .32s ease-in-out infinite; }
+.ice-twinkle { animation: ice-twinkle 3.2s ease-in-out infinite; }
+.ice-snowfall, .ice-snow-far, .ice-snow-near {
+  background-image: radial-gradient(1.6px 1.6px at 20px 30px, #fff 50%, transparent 52%), radial-gradient(2px 2px at 90px 120px, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 160px 60px, #fff 50%, transparent 52%), radial-gradient(2.4px 2.4px at 60px 170px, rgba(255,255,255,.9) 50%, transparent 52%), radial-gradient(1.5px 1.5px at 140px 190px, #fff 50%, transparent 52%);
+  background-size: 200px 200px; opacity: .55; animation: ice-snow 18s linear infinite;
+}
+.ice-snow-far { background-size: 140px 140px; opacity: .35; animation-duration: 30s; }
+.ice-snow-near { background-size: 260px 260px; opacity: .7; animation-duration: 12s; filter: blur(.3px); }
+.ice-sky-stars-far { background-image: radial-gradient(1px 1px at 30px 40px, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 120px 80px, #dfe9ff 50%, transparent 52%), radial-gradient(1px 1px at 200px 20px, #fff 50%, transparent 52%); background-size: 240px 160px; mask-image: linear-gradient(180deg, #000 0%, transparent 60%); }
+.ice-milky { background: linear-gradient(115deg, transparent 32%, rgba(140,120,255,.10) 42%, rgba(255,220,240,.16) 49%, rgba(150,200,255,.14) 55%, rgba(120,90,220,.08) 62%, transparent 72%); filter: blur(6px); animation: ice-drift 90s linear infinite alternate; }
+.ice-stars-1, .ice-stars-2, .ice-stars-3 { background-repeat: repeat; }
+.ice-stars-1 { background-image: radial-gradient(1px 1px at 10px 20px, #fff 50%, transparent 52%), radial-gradient(1px 1px at 80px 60px, #cfd8ff 50%, transparent 52%), radial-gradient(1px 1px at 140px 130px, #fff 50%, transparent 52%), radial-gradient(1px 1px at 40px 150px, #ffe9c2 50%, transparent 52%); background-size: 170px 170px; opacity: .55; animation: ice-par 160s linear infinite; }
+.ice-stars-2 { background-image: radial-gradient(1.5px 1.5px at 30px 50px, #fff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 190px 120px, #bfe4ff 50%, transparent 52%), radial-gradient(1.6px 1.6px at 110px 220px, #fff 50%, transparent 52%); background-size: 260px 260px; opacity: .75; animation: ice-par 100s linear infinite, ice-twinkle 5s ease-in-out infinite; }
+.ice-stars-3 { background-image: radial-gradient(2.2px 2.2px at 60px 80px, #fff 50%, transparent 52%), radial-gradient(2px 2px at 300px 260px, #ffe7a0 50%, transparent 52%); background-size: 380px 380px; opacity: .9; animation: ice-par 60s linear infinite; filter: drop-shadow(0 0 3px rgba(255,255,255,.8)); }
+.ice-ka-santa { animation: ice-ka-santa 5s cubic-bezier(.3,0,.25,1) both; }
+.ice-ka-trail { animation: ice-ka-trail .7s ease-out both; }
+.ice-ka-show { opacity: 0; animation: ice-ka-show .35s ease-out both; }
+.ice-ka-gift { opacity: 0; animation: ice-ka-gift .6s ease-out both; }
+.ice-ka-gift-r { opacity: 0; animation: ice-ka-gift-r .6s ease-out both; }
+.ice-ka-hop { animation: ice-ka-hop .8s cubic-bezier(.3,1.6,.5,1) both; transform-box: fill-box; transform-origin: bottom center; }
+.ice-ka-glow { animation: ice-twinkle 4s ease-in-out infinite; }
+@keyframes ice-spin-a { to { --ice-a: 360deg; } }
+@keyframes ice-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ice-pop { 0% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: none; } }
+@keyframes ice-turn { to { transform: rotate(360deg); } }
+@keyframes ice-open { 0%, 100% { box-shadow: 0 0 0 3px #ff5a5f, 0 0 0 rgba(255,90,95,0); } 50% { box-shadow: 0 0 0 3px #ff5a5f, 0 0 18px rgba(255,90,95,.7); } }
+@keyframes ice-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes ice-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes ice-walk { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-2px) rotate(2deg); } }
+@keyframes ice-twinkle { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes ice-snow { from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0; } to { background-position: 40px 200px, -30px 200px, 20px 200px, -10px 200px, 30px 200px; } }
+@keyframes ice-drift { from { transform: translate(-2%, -1%) rotate(0deg); } to { transform: translate(2%, 1%) rotate(2deg); } }
+@keyframes ice-par { from { background-position: 0 0; } to { background-position: -600px 300px; } }
+@keyframes ice-ka-santa {
+  0%, 10% { transform: translate(0, 0); }
+  17%, 26% { transform: translate(-48px, 0); }
+  36%, 46% { transform: translate(-48px, 96px); }
+  55%, 63% { transform: translate(-48px, 0); }
+  80%, 100% { transform: translate(96px, 0); }
+}
+@keyframes ice-ka-trail { to { stroke-dashoffset: 0; } }
+@keyframes ice-ka-show { to { opacity: 1; } }
+@keyframes ice-ka-gift { 0% { opacity: 1; transform: translateY(0); } 60% { opacity: 1; transform: translateY(-14px); } 100% { opacity: 0; transform: translateY(26px) scale(.6); } }
+@keyframes ice-ka-gift-r { 0% { opacity: 1; transform: translateX(0); } 60% { opacity: 1; transform: translate(14px, -18px); } 100% { opacity: 0; transform: translate(30px, -4px) scale(.6); } }
+@keyframes ice-ka-hop { 0% { transform: translateY(0); } 40% { transform: translateY(-14px) rotate(-4deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ice-snowfall, .ice-snow-far, .ice-snow-near, .ice-milky, .ice-stars-1, .ice-stars-2, .ice-stars-3, .ice-twinkle, .ice-bob, .ice-walk, .ice-pulse, .ice-stop-open, .ice-gold-card::before, .ice-ka-glow { animation: none !important; }
+}
+
 /* 퍼즐 스너그 (src/components/puzzleSnug) */
 .ps-piece { pointer-events: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .ps-piece svg * { pointer-events: none; }

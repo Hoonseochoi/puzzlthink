@@ -12,6 +12,7 @@ import { chNameKey } from './choiceHoldem/ChIcons';
 import { pkNameKey } from './parking/ParkingIcons';
 import { cbNameKey } from './puzzleCube/CubeIcons';
 import { psNameKey } from './puzzleSnug/SnugIcons';
+import { sdNameKey } from './iceDelivery/IceIcons';
 import { towerIconNameKey } from './puzzleTower/TowerIcons';
 import { tdIconNameKey } from './threeDoors/TdIcons';
 
@@ -52,6 +53,7 @@ export function useIconLabel() {
     if (ref.kind === 'choice') return t(chNameKey(ref.tier));
     if (ref.kind === 'parking') return t(pkNameKey(ref.tier));
     if (ref.kind === 'cube') return t(cbNameKey(ref.tier));
+    if (ref.kind === 'santa') return t(sdNameKey(ref.tier));
     if (ref.kind === 'snug') return t(psNameKey(ref.tier));
     if (ref.kind === 'ptower') return t(towerIconNameKey(ref.floor));
     if (ref.kind === 'luck') return t(tdIconNameKey(ref.rooms));
