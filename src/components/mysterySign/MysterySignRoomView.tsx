@@ -71,6 +71,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
 
   // ---- host relay: the server works out hints, confirms answers, closes rounds, gives the answers at the end
   const busyRef = useRef('');
+  const [again, setAgain] = useState(0); // asks the server once more after a hint did not come
   useEffect(() => {
     if (!isHost || !state || (!state.match && phase !== 'deal')) return;
     const key = `${phase}-${stepKey}-${state.buzzer}-${state.hints.length}`;
@@ -86,12 +87,19 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
       busyRef.current = key;
       (async () => {
         const list: { x: number; y: number; c: string; by: [number, number] }[] = [];
+        let at = 0;
+        let over = false; // the server gives no more hints for this round
         for (const req of stepRequests(state)) {
-          const res = await msnMatchHint(state.match, state.index, req.x, req.y);
-          if (res.data?.c !== undefined) list.push({ x: req.x, y: req.y, c: res.data.c, by: req.by });
+          const res = await Promise.race([msnMatchHint(state.match, state.index, req.x, req.y), new Promise<null>((r) => window.setTimeout(() => r(null), 8000))]);
+          if (res?.data?.c !== undefined) { list.push({ x: req.x, y: req.y, c: res.data.c, by: req.by }); at = res.data.n ?? at; }
+          else if (res?.data?.error && ['closed', 'full', 'round', 'missing'].includes(res.data.error)) { over = true; break; }
         }
-        if (list.length) dispatch({ t: 'hints', list });
-        else window.setTimeout(() => { busyRef.current = ''; }, 2000); // try again
+        if (list.length) { dispatch({ t: 'hints', list, at }); return; }
+        if (over) {
+          const { data } = await msnMatchChecks(state.match, state.index);
+          if (data) { dispatch({ t: 'settle', seat: data.find((k) => k.ok)?.seat ?? null }); return; }
+        }
+        window.setTimeout(() => { if (busyRef.current === key) { busyRef.current = ''; setAgain((n) => n + 1); } }, 1500);
       })();
     } else if (phase === 'judge' && state.buzzer !== null) {
       busyRef.current = key;
@@ -99,7 +107,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
       (async () => {
         for (let attempt = 0; attempt < 3; attempt += 1) {
           const res = await msnMatchChecks(state.match, state.index);
-          const mine = (res.data ?? []).find((k) => k.seat === seat && k.at === state.hints.length);
+          const mine = (res.data ?? []).find((k) => k.seat === seat && k.at === (state.at || state.hints.length));
           if (mine) { dispatch({ t: 'verdict', ok: !!mine.ok }); return; }
           await new Promise((r) => window.setTimeout(r, 900));
         }
@@ -116,7 +124,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
         if (res.data) dispatch({ t: 'answers', list: res.data });
       })();
     }
-  }, [isHost, state, phase, stepKey, dispatch]);
+  }, [isHost, state, phase, stepKey, dispatch, again]);
 
   // Record each finished game once per player.
   useEffect(() => {
@@ -185,7 +193,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
       key: `${round}-${i}`, x, y, c: h.c, mine,
       tag: <span className="block max-w-[74px] truncate text-right font-sans text-[9px] font-bold text-white/35">{name(h.by[0])}·{name(h.by[1])}</span>,
     };
-  }, [mySeat, myPicks]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [mySeat, myPicks, state?.seats]); // eslint-disable-line react-hooks/exhaustive-deps -- name() reads the seats
   const rows = useMemo(() => (state ? state.hints.map((h, i) => toRow(h, state.index, i, state.sid)).reverse() : []), [state, toRow]);
   const flash = state?.flash && now - state.flash.at < 1800 ? state.flash : null;
   const mood: MarkMood = flash?.t === 'right' ? 'right' : flash?.t === 'wrong' ? 'wrong' : phase === 'buzz' ? 'zap' : 'idle';

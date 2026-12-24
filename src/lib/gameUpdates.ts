@@ -319,6 +319,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '미스터리 사인', en: 'Mystery Sign' },
     items: [
       {
+        date: '12/25', icon: Hand,
+        ko: { title: '방 대결이 힌트 계산에서 멈추지 않아요', desc: '친구와 대결하다가 「힌트를 계산하는 중」에서 게임이 멈추던 문제를 고쳤어요. 시간이 끝나기 직전에 낸 정답도 이제 정답으로 인정돼요.' },
+        en: { title: 'Room duels no longer freeze on a hint', desc: 'Fixed duels getting stuck on “Working out the hint…”. A right answer sent just before time runs out now counts too.' },
+      },
+      {
         date: '12/05', icon: Hand,
         ko: { title: '문제에 나온 수는 부를 수 없어요', desc: '문제에 나온 두 수는 이제 내 수로 부를 수 없고, 랜덤 짝 수나 대결에서 대신 골라 주는 수로도 나오지 않아요. 문제 숫자를 그대로 넣어 답을 엿보는 길을 막았어요.' },
         en: { title: 'The puzzle’s numbers are off limits', desc: 'You can no longer call either number shown in the puzzle, and neither the random partner nor the numbers filled in for you in duels will ever be one of them.' },

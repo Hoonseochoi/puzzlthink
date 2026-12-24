@@ -162,8 +162,21 @@ for (let n = 2; n <= 6; n += 1) {
   s = act(s, { t: 'buzz' }, 1);
   now = s.deadline + 1;
   s = act(s, { t: 'timeout' }, 0, true);
+  eq(s.phase, 'judge', 'out of time: the host asks the server for a last-moment answer first');
+  s = act(s, { t: 'verdict', ok: false }, 0, true);
   eq(s.scores[1], -1, 'no answer in time = wrong');
   eq(s.phase, 'buzz', 'the other player may still buzz');
+
+  // The answer was right after all and closed the round on the server: the next hint never comes, the round is settled.
+  s = act(s, { t: 'pass' }, 0);
+  ok(refused(s, { t: 'settle', seat: 1 }, 0, true), 'settled only while waiting for a hint');
+  s = pickAll(s);
+  eq(s.phase, 'fetch', 'waiting for the hint');
+  ok(refused(s, { t: 'settle', seat: 1 }, 1), 'only the host settles');
+  const lost = act(s, { t: 'settle', seat: null }, 0, true);
+  eq([lost.phase, lost.solvedBy, lost.scores[1]], ['reveal', null, -1], 'no right answer: the round ends with nobody');
+  s = act(s, { t: 'settle', seat: 1 }, 0, true);
+  eq([s.phase, s.solvedBy, s.scores[1], s.wrong], ['reveal', 1, 1, []], 'the point is given and the penalty taken back');
 }
 
 // ---------- items ----------

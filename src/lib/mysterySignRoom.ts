@@ -47,6 +47,7 @@ export type MsnRoom = BaseRoom & {
   index: number; // round, 0-based
   step: number; // hint step in this round, 0-based
   hints: MsnRoomHint[]; // this round
+  at?: number; // the server's own count of this round's hints: more than hints.length when a reply got lost on the way
   callers: [number, number][]; // this step's [front, back] pairs
   picks: (number | null)[]; // by seat, this step (0 = picked, for guests)
   buzzer: number | null;
@@ -76,7 +77,8 @@ export type MsnRoomAction =
   | { t: 'item'; item: MsnItem; on: boolean }
   | { t: 'ready' }
   | { t: 'pick'; n: number }
-  | { t: 'hints'; list: { x: number; y: number; c: string; by: [number, number] }[] }
+  | { t: 'hints'; list: { x: number; y: number; c: string; by: [number, number] }[]; at?: number }
+  | { t: 'settle'; seat: number | null }
   | { t: 'buzz' }
   | { t: 'pass' }
   | { t: 'answered' }
@@ -150,7 +152,7 @@ function beginStep(state: MsnRoom): MsnRoom {
 
 function beginRound(state: MsnRoom, index: number): MsnRoom {
   const next: MsnRoom = {
-    ...state, index, step: 0, hints: [], callers: [], picks: blank(() => null), buzzer: null, out: [], passed: [],
+    ...state, index, step: 0, hints: [], at: 0, callers: [], picks: blank(() => null), buzzer: null, out: [], passed: [],
     on: blank(noItems), ready: [], secretDone: [], solvedBy: null, wrong: [], flash: null, base: [...state.scores],
   };
   return anyItemsLeft(next) ? timed(next, 'items', ITEMS_SEC * 1000) : beginStep(next);
@@ -187,6 +189,17 @@ function judge(state: MsnRoom, seat: number, ok: boolean): MsnRoom {
   const waiting = after.players.filter((s) => !after.out.includes(s) && !after.passed.includes(s));
   if (!waiting.length) return endBuzz(after);
   return timed(after, 'buzz', Math.max(state.buzzLeft, BUZZ_RESUME_MS));
+}
+
+/** The server gives no more hints for this round (it is closed, or 16 are out there) while the room still waits for one.
+ *  Closed by a right answer: that player's answer got there, but the room timed it out as wrong. They get the round, and
+ *  the points the timeout took are given back. Otherwise the round ends with nobody. */
+function settle(state: MsnRoom, seat: number | null): MsnRoom {
+  if (seat === null || !state.players.includes(seat)) return endRound(state, null);
+  const i = state.wrong.lastIndexOf(seat);
+  if (i < 0) return judge(state, seat, true);
+  const back = state.on[seat].safe ? 0 : 1;
+  return judge({ ...state, wrong: state.wrong.filter((_, k) => k !== i), scores: state.scores.map((n, k) => (k === seat ? n + back : n)) }, seat, true);
 }
 
 export function reduceMsnRoom(state: MsnRoom, action: MsnRoomAction, seat: number | null, isHost: boolean): MsnRoom | null {
@@ -253,9 +266,13 @@ export function reduceMsnRoom(state: MsnRoom, action: MsnRoomAction, seat: numbe
         });
         return { x: h.x, y: h.y, c: String(h.c), by: h.by, step: state.step, ...(hide.length ? { hide } : {}) };
       });
-      next = timed({ ...state, hints: [...state.hints, ...added].slice(0, MSN_MAX_HINTS), secretDone, out: [], passed: [], flash: null }, 'buzz', state.buzzSec * 1000);
+      next = timed({ ...state, hints: [...state.hints, ...added].slice(0, MSN_MAX_HINTS), at: Math.max(action.at ?? 0, state.hints.length + added.length), secretDone, out: [], passed: [], flash: null }, 'buzz', state.buzzSec * 1000);
       break;
     }
+    case 'settle':
+      if (!isHost || state.phase !== 'fetch' || !problemOf(state)) break;
+      next = settle(state, action.seat);
+      break;
     case 'buzz':
       if (!canBuzz(state, seat)) break;
       next = { ...timed(state, 'answer', ANSWER_SEC * 1000), buzzer: seat, buzzLeft: Math.max(0, state.phaseEnd - now) };
@@ -291,6 +308,8 @@ export function reduceMsnRoom(state: MsnRoom, action: MsnRoomAction, seat: numbe
         }
         next = timed({ ...state, picks }, 'fetch', 15_000);
       } else if (state.phase === 'buzz') next = endBuzz(state);
+      // Out of time to answer: an answer sent at the last moment may already be with the server, so the host asks it first.
+      else if (state.phase === 'answer' && state.buzzer !== null) next = timed(state, 'judge', JUDGE_MS);
       else if (state.phase === 'answer' || state.phase === 'judge') next = state.buzzer === null ? endBuzz(state) : judge(state, state.buzzer, false);
       else if (state.phase === 'reveal') next = state.index + 1 >= state.rounds ? { ...state, phase: 'finished', deadline: 0, flash: null } : beginRound(state, state.index + 1);
       else if (state.phase === 'fetch') next = { ...state, deadline: now + 15_000, phaseEnd: now + 15_000 }; // the host is still asking: wait on
