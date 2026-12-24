@@ -41,6 +41,7 @@ export async function GET() {
     '',
     '## Start here',
     link("The Devil's Plan games", '/games', "every playable game from The Devil's Plan and The Genius by season, then all games with rules, players and length"),
+    link('Games by TV show', '/shows', "The Devil's Plan, The Genius, The Society Game and other shows, season by season: which games can be played here and the rules of the rest"),
     link('All games', '/game-list', 'pick by picture'),
     link('Logic puzzles', '/logic-puzzles', 'every logic puzzle, with board sizes'),
     link('Game guides', '/guides', 'rules and strategy for each game'),

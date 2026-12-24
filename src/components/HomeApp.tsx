@@ -36,6 +36,7 @@ import { AppTesterStrip } from './AppTesterInvite';
 import { ShareEventStrip } from './ShareEvent';
 import OriginalsRow from './OriginalsRow';
 import HomeOriginalsStrip from './HomeOriginalsStrip';
+import HomeShowsStrip from './HomeShowsStrip';
 import OpenBar from './OpenBar';
 import MastersBanner from './MastersBanner';
 import { InvitesOffNote } from './OpenInvite';
@@ -512,7 +513,7 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
         </div>
         <div className="mt-2 flex justify-center gap-1.5">{events.map((e, i) => <i key={e.key} className={`h-1.5 rounded-full transition-all ${i === ev ? 'w-4 bg-[#17201e]' : 'w-1.5 bg-black/20'}`} />)}</div>
         {/* 「고수들의 비법」: the ranker columns, one line (owner 12/20); the first ad is far below (under today's pick) */}
-        <div className="px-4"><MastersBanner className="mt-2" /><OpenBar className="mt-2" /><InvitesOffNote className="mt-2" /></div>
+        <div className="px-4"><MastersBanner className="mt-2" /><OpenBar className="mt-2" /><InvitesOffNote className="mt-2" /><HomeShowsStrip className="mt-3" /></div>
         <LiveFeed items={feed} />
       </section>
 

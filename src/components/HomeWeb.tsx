@@ -41,6 +41,7 @@ import { AppTesterStrip } from './AppTesterInvite';
 import { ShareEventStrip } from './ShareEvent';
 import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
+import HomeShowsStrip from './HomeShowsStrip';
 import MastersBanner from './MastersBanner';
 import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
@@ -259,6 +260,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
         </section>
         <OpenBar className="mt-3 !h-12 lg:mt-4" />
         <InvitesOffNote className="mt-2" />
+        <HomeShowsStrip className="mt-4 lg:mt-5" />
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
         <AdSlot placement="top" card="h-[90px]" className="mt-4" />
 

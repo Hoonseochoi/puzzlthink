@@ -47,6 +47,7 @@ export function GET() {
     '',
     '## Hubs',
     `- [게임 소개 (All games with rules)](${SITE_URL}/ko/games)`,
+    `- [방송별 게임 (Games by TV show: The Devil's Plan, The Genius, The Society Game and more, by season, with the playable ones first)](${SITE_URL}/ko/shows): ${SITE_URL}/en/shows`,
     `- [PUZZLTHINK ORIGINAL (games PUZZLTHINK made itself)](${SITE_URL}/ko/originals)`,
     `- [퍼즐의 탑 (Puzzle Tower: a 100-floor climb through 30 PUZZLTHINK games, one game per floor, no hints, ranked by highest floor)](${SITE_URL}/ko/puzzle-tower): ${SITE_URL}/en/puzzle-tower`,
     `- [퍼즐 크라임 (Puzzle Crime: mobile-web escape room / detective series inspired by Crime Scene and Unlock!, unofficial)](${SITE_URL}/ko/puzzle-crime)`,

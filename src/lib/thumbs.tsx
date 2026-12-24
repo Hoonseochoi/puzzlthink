@@ -174,6 +174,22 @@ function StageArt({ name, color }: { name?: string; color: string }) {
   );
 }
 
+/** /shows: its three doors, each in its show's colours, a stone waiting in front of each. */
+function DoorsArt() {
+  const door = (bg: string, edge: string, radius: string, tone: string, h: number) => (
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', width: 132, height: h, paddingBottom: 22, borderRadius: radius, border: `5px solid ${edge}`, backgroundImage: bg }}>
+      <Stone size={92} tone={tone} />
+    </div>
+  );
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16, width: 430 }}>
+      {door('linear-gradient(180deg, #2a070d 0%, #a01526 62%, #ff6a3a 100%)', '#ff4a38', '66px 66px 10px 10px', 'black', 330)}
+      {door('linear-gradient(180deg, #0a2a1e 0%, #1f6a4c 100%)', '#d9ac52', '10px', 'white', 380)}
+      {door('linear-gradient(180deg, #ffc22e 0%, #f6e7c4 100%)', '#16130f', '4px', '#19a58f', 330)}
+    </div>
+  );
+}
+
 /** The home picture: four boards from the most played games in a 2×2. */
 function HomeArt() {
   return (
@@ -267,6 +283,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
       const H: Record<string, () => Promise<Response | null>> = {
         guides: () => game('wallgo', { kicker: 'PUZZLTHINK GUIDES', title: en ? 'Game guides' : '게임 공략', sub: en ? 'A long guide for every game: rules, openings, endgames' : '게임마다 따로 쓴 긴 공략. 규칙부터 첫 수, 끝내기까지', modes: [], badge: en ? 'GUIDE' : '공략', hot: null }),
         'logic-puzzles': () => game('hex-slitherlink', { kicker: 'LOGIC PUZZLES', title: en ? 'Logic puzzles' : '로직 퍼즐', sub: en ? 'One-answer puzzles, steal-a-map rankings and friend duels' : '정답이 하나뿐인 무작위 퍼즐, 맵 뺏기 랭킹과 친구 대결', modes: en ? ['Free', 'No sign-up'] : ['무료', '가입 없이'], hot: null }),
+        shows: () => topicCard(ratio, { kicker: en ? 'Games by TV show' : '방송별 게임', title: en ? 'Which show brought you here?' : '어떤 방송 보고 오셨어요?', sub: en ? 'The Devil’s Plan, The Genius and The Society Game, season by season' : '데블스 플랜 · 더 지니어스 · 소사이어티 게임, 시즌별로 바로 하기', modes: [] }, { accent: '#ffd36e', glow: 'rgba(255,211,110,0.22)', art: <DoorsArt /> }),
         originals: () => game('proposition-go', { kicker: 'PUZZLTHINK ORIGINAL', title: 'ORIGINAL', sub: en ? 'Puzzle Crime and the games PUZZLTHINK made itself' : '퍼즐 크라임과 PUZZLTHINK가 직접 만든 게임', modes: [], hot: null }),
         'game-list': () => homeCard(ratio, en, { kicker: en ? `All ${GAMES.length} games` : `전체 게임 ${GAMES.length}종`, title: en ? 'Every game, one list' : '모든 게임 한눈에' }),
         games: () => homeCard(ratio, en, { kicker: en ? 'Rules at a glance' : '게임 룰 한눈에', title: en ? 'Every game explained' : '모든 게임 룰 정리', modes: [] }),
