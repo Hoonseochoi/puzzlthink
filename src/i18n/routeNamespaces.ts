@@ -2,7 +2,7 @@
 // Message namespaces each page sends to the browser. SHELL: the root layout's own components, sent on every page.
 // ROUTE: what a route's code adds (the key is its folder in src/app/[locale], '' the home page), sent by
 // <RouteMessages> in that route's layout.tsx (the home page: in page.tsx).
-export const SHELL_NAMESPACES: readonly string[] = ['AppTester', 'Auth', 'Cert', 'Common', 'Deadline', 'FocusMode', 'Hell', 'Icons', 'Install', 'Live', 'Lounge', 'Match', 'Nickname', 'OpenInvite', 'OpenResult', 'Records', 'RoomChat', 'ShareEvent', 'SupporterCover', 'TabBar', 'Tokens'];
+export const SHELL_NAMESPACES: readonly string[] = ['AppTester', 'Auth', 'Cert', 'Common', 'Deadline', 'FocusMode', 'Hell', 'Icons', 'Install', 'Live', 'Match', 'Nickname', 'OpenInvite', 'OpenResult', 'Records', 'RoomChat', 'ShareEvent', 'SupporterCover', 'TabBar', 'Tokens'];
 
 export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   '2048': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Merge2048', 'Merge2048Online', 'Merge2048Tutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
@@ -70,6 +70,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'region-war': ['BugReport', 'FlagNotice', 'PlayerStrip', 'RegionWar'],
   'russian-janggi': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'RussianJanggi', 'RussianJanggiGuide', 'RussianJanggiOnline'],
   'russian-roulette': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'RussianRoulette', 'RussianRouletteOnline', 'RussianRouletteTutorial'],
+  'shows': ['GameGate', 'Home', 'HomeApp', 'Lab', 'Monorail', 'OpenMatch'],
   'sleepless': ['PuzzleCrimeRanking', 'PuzzleCrimeRecords', 'PuzzleCrimeReviews'],
   'slitherlink': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'SlitherOnline', 'Slitherlink'],
   'sniper-holdem': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],

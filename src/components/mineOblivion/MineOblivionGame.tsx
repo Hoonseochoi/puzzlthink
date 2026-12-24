@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, History, RotateCcw, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -12,7 +12,6 @@ import { type MoLevel } from '@/lib/mineOblivionAi';
 import { MO_MOVE_LIMIT } from '@/lib/mineOblivion';
 import { type MoRoom, createMoRoom } from '@/lib/mineOblivionRoom';
 import { type MoSoloAction, reduceMoSolo } from '@/lib/mineOblivionSolo';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { EndRevealBanner } from '../ui/EndReveal';
@@ -59,7 +58,6 @@ export default function MineOblivionGame() {
   const resultKey = state && finished ? `mo-${state.game.gid}` : null;
   const reveal = useEndReveal(resultKey);
   useMoReport(state, 0, 'ai');
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   const again = () => { setClosedKey(null); setReplaying(false); reset(); };
 
   return (

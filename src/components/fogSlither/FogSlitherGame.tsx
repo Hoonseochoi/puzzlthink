@@ -27,6 +27,7 @@ import { fogCopy, type FogCopy } from './copy';
 import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import PuzzleLobbyAd from '@/components/PuzzleLobbyAd';
 import { announceGameFinished } from '@/lib/gameFinished';
 import { offerPush } from '@/lib/push/offer';
 import SlideList from '@/components/stealMaps/SlideList';
@@ -543,10 +544,11 @@ export default function FogSlitherGame() {
         {user && <MyMapsFold game="fog_slither" stamp={listTick} className="mt-4" listClassName="space-y-2" row={mapRow} />}
       </section>
     );
-    body = <div className="mx-auto w-full max-w-[1060px]">
+    body = <div className="relative mx-auto w-full max-w-[1060px]">
       {tabs}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4">{openCard}{signIn}{main}</div>
+        {user && <PuzzleLobbyAd mobile={mode === 'challenge'} tone={night ? 'dark' : 'light'} />}
         <aside className="space-y-4">{rankingPanel}{tips}</aside>
       </div>
     </div>;

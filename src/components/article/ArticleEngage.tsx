@@ -11,7 +11,7 @@
  *   ('<show>--<game>'). A new section needs no migration — pick a name and keep it forever (it keys the comments).
  * - `path` is the page without the locale ('/devlog/<slug>'); `title` is what KakaoTalk and the share sheet show.
  * - Counts load in the browser (pages are prerendered). Hearts: members one per article, guests one per device.
- *   Comments: members only, the 라운지 rules, enforced by the database (DevlogComments shows the reasons).
+ *   Comments: members only, the site's writing rules, enforced by the database (DevlogComments shows the reasons).
  * - Never under a live board: it is for reading pages only.
  */
 import { useEffect, useState } from 'react';

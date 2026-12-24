@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, RotateCcw, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -10,7 +10,6 @@ import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { useGradationChampion } from '@/hooks/useGradationChampion';
 import { GR_PERSONA, GR_STYLES } from '@/lib/gradation';
 import { createGradationRoom } from '@/lib/gradationRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -36,7 +35,6 @@ export default function GradationGame() {
   const finished = state?.phase === 'finished';
   const resultKey = state ? `${state.game.gid}-${finished}` : '';
   useGradationReport(state, 0, 'ai');
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   const persona = state?.style ? GR_PERSONA[state.style] : null;
   const again = () => { setClosedKey(null); reset(); };
 

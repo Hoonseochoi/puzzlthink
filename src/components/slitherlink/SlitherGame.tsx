@@ -39,6 +39,7 @@ import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import PuzzleLobbyAd from '@/components/PuzzleLobbyAd';
 import SlideList from '@/components/stealMaps/SlideList';
 import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
@@ -702,6 +703,7 @@ export default function SlitherGame() {
           )}
         </section>
         {puzzle && playing && <PlayAreaAd grid />}
+        {!playing && mode !== 'practice' && signedIn && <PuzzleLobbyAd mobile={mode === 'challenge'} starting={phase === 'starting'} />}
 
         {/* Rankings, rivals and rules: off in 전체 모드 while a board is being solved. */}
         <aside className="flex flex-col gap-4" data-focus-hide={phase === 'play' ? '' : undefined}>

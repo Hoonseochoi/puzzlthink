@@ -16,6 +16,7 @@ import GamesMenu from './GamesMenu';
 import { HeaderSupportButton } from './SupportLink';
 import { HeaderTesterButton, useTesterHeader } from './AppTesterInvite';
 import LabMark from './LabMark';
+import ShowMark from './ShowMark';
 
 const HIDE_ON = ['/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/nurikabe', '/hitori', '/kenken', '/light-up', '/kakuro', '/hex-slitherlink', '/binairo', '/one-stroke', '/color-link'];
 /** Game pages that open on a title screen (src/lib/gameTheme.ts) start with their key art, not the site header. */
@@ -152,6 +153,7 @@ export default function GlobalHeader() {
               </ul>
             )}
             <Link href="/originals" onClick={closeMenu} className={`${ORIGINAL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><span className="text-[#c9b6ff]">PUZZLTHINK</span>ORIGINAL</Link>
+            <Link href="/shows" onClick={closeMenu} className={`${MOBILE_LINK} flex items-center gap-1.5`}><ShowMark size={20} />{t('showGames')}</Link>
             {HELL_LIVE.length > 0 && <Link href="/hell" onClick={closeMenu} className={`${HELL_LINK} my-1 w-fit !px-4 !py-3 !text-sm`}><Skull size={15} />{t('hellModeGo')}</Link>}
             {links.slice(0, 3).map((item) => <Link key={item.href} href={item.href} onClick={closeMenu} className={MOBILE_LINK}>{item.label}</Link>)}
             {lab(MOBILE_LINK, 20, 'lab-menu')}
@@ -169,6 +171,7 @@ export default function GlobalHeader() {
         <Link href="/originals" aria-current={current('/originals')} className={`${rowLink('/originals')} group`}>
           <span className={ORIGINAL_CHIP}><span className="text-[#c9b6ff]">PUZZLTHINK</span> ORIGINAL</span>
         </Link>
+        <Link href="/shows" aria-current={current('/shows')} className={rowLink('/shows')}><ShowMark size={16} />{t('showGames')}</Link>
         {HELL_LIVE.length > 0 && (
           <Link href="/hell" aria-current={current('/hell')} className={`${ROW_LINK} ${isActive('/hell') ? 'text-[#d61f3c] after:bg-[#d61f3c]' : 'text-[#d61f3c]/85 hover:text-[#d61f3c]'}`}>
             <Skull size={14} />{t('hellMode')}

@@ -15,6 +15,7 @@ import AuthButton from '../AuthButton';
 import { BlackPiece, BlackPieceCount } from './BlackPiece';
 import BlackPieceBoard, { useBlackPieceRanking } from './BlackPieceBoard';
 import AdBand from '@/components/AdBand';
+import SideStickyAd from '@/components/SideStickyAd';
 
 /** The rules, as short lines (shared by the hell page and the home banner). */
 export const HELL_RULES = ['rule1', 'rule2', 'rule3', 'rule4', 'rule5'] as const;
@@ -51,7 +52,8 @@ export default function HellPageClient() {
 
   return (
     <main className="hell-surface min-h-screen px-4 pb-24 pt-8 text-white sm:px-5 sm:pt-14">
-      <div className="mx-auto max-w-5xl">
+      <div className="relative mx-auto max-w-5xl">
+        <SideStickyAd clear />
         {/* Hero */}
         <section className="hell-scan relative overflow-hidden rounded-[28px] border border-[#ff3355]/30 bg-black/40 px-5 py-9 text-center sm:px-10 sm:py-14">
           <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ff2448]/10 blur-3xl" />

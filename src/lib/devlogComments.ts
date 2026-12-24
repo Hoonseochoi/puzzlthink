@@ -1,7 +1,7 @@
 "use client";
 
 // 개발 노트 comments (supabase/migrations/20271219600000_devlog_comments.sql). Anyone can read; members can write,
-// delete their own and report others. Every rule (the 라운지 word and personal-info filter, chat bans, rate limits,
+// delete their own and report others. Every rule (the word and personal-info filter kept from the closed 라운지, writing bans, rate limits,
 // repeats, report → hide) is enforced by the database; the browser only shows the reason.
 import { getSupabase } from '@/lib/supabase';
 

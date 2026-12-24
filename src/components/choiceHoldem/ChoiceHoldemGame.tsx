@@ -8,7 +8,6 @@ import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import { type ChAction, type ChSeat, type ChState, CH_CATS, chHand, chStep, chView, newChoiceHoldem } from '@/lib/choiceHoldem';
 import { CH_PERSONAS, type ChLevel, type ChPersonaId, chAiDecide, isChPersona, personasOf } from '@/lib/choiceHoldemAi';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import type { PersonaSay } from '../ui/AiPersona';
@@ -85,7 +84,6 @@ export default function ChoiceHoldemGame() {
     setSound(chSoundOn());
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [level, inTower]);
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   useEffect(() => {
     if (!match || inTower) return;
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(match)); } catch { /* optional */ }

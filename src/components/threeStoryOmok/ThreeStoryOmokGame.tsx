@@ -11,7 +11,6 @@ import { useEndReveal } from '@/hooks/useEndReveal';
 import { type TsoLevel } from '@/lib/threeStoryOmokAi';
 import { createTsoRoom, tsoHellTurn } from '@/lib/threeStoryOmokRoom';
 import { requestTsoHell } from '@/lib/threeStoryOmokHellClient';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { EndRevealBanner } from '../ui/EndReveal';
@@ -54,7 +53,6 @@ export default function ThreeStoryOmokGame() {
     tower.report({ result: m.winner === null ? 'draw' : m.winner === 0 ? 'win' : 'loss', detail: { level, wins: m.wins[0], losses: m.wins[1], rounds: m.rounds.length, endings: m.rounds.map((r) => r.ending) } });
   }, [tower, state, level]);
   const act = useCallback((a: Parameters<typeof dispatch>[0]) => { if (!tower?.over) dispatch(a); }, [tower?.over, dispatch]);
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   // 매우 어려움 thinks in a Web Worker: ask once per turn, and answer no sooner than the usual pause.
   const hellKey = state && tsoHellTurn(state) ? `${state.match.gid}-${state.match.rounds.length}-${state.match.round.ply}` : null;
   useEffect(() => {

@@ -1,6 +1,7 @@
 // Draws the preview picture of any page key (src/lib/thumbKeys.ts) at any size: game pages use their own card
 // (the `render` their opengraph-image.tsx exports); guides, articles and show pages put their own words on the card
 // of the game they are about; pages with no game get a topic drawing. Server only: /api/thumb uses it.
+import { DevilEmblem, GeniusEmblem, SocietyEmblem } from '@/components/showHub/Emblems';
 import { ImageResponse } from 'next/og';
 import { GAMES, type GameId } from './gameCatalog';
 import { JanggiTile, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, ogText, type CardOver, type ThumbRatio } from './og';
@@ -174,6 +175,26 @@ function StageArt({ name, color }: { name?: string; color: string }) {
   );
 }
 
+/** What each card size scales a drawing to (CardArt in src/lib/og.tsx). */
+const DOORS_BOX: Record<ThumbRatio, number> = { og: 470.4, '16x9': 504, '1x1': 760, '4x3': 580 };
+/**
+ * /shows: its three doors, each in its show's colours, with the show's own stone (src/components/showHub/Emblems.tsx).
+ * Drawn at the card's final size: an SVG inside a scaled box is cut to its unscaled place by the image library.
+ */
+function DoorsArt({ box }: { box: number }) {
+  const k = box / 440, px = (n: number) => Math.round(n * k);
+  const door = (bg: string, edge: string, top: number, r: number, h: number, emblem: React.ReactNode) => (
+    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', width: px(138), height: px(h), paddingBottom: px(14), borderRadius: `${px(top)}px ${px(top)}px ${px(r)}px ${px(r)}px`, border: `${px(5)}px solid ${edge}`, backgroundImage: bg }}>{emblem}</div>
+  );
+  return (
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: px(10) }}>
+      {door('linear-gradient(180deg, #1d0509 0%, #8c1022 60%, #ff6a3a 100%)', '#ff4a38', 69, 10, 330, DevilEmblem({ uid: 'og-d', size: px(122) }))}
+      {door('linear-gradient(180deg, #0a2a1e 0%, #2a7d5b 100%)', '#e6bd66', 10, 10, 384, GeniusEmblem({ uid: 'og-g', size: px(122) }))}
+      {door('linear-gradient(180deg, #ffc22e 0%, #f6e7c4 100%)', '#16130f', 4, 4, 330, SocietyEmblem({ uid: 'og-s', size: px(116) }))}
+    </div>
+  );
+}
+
 /** The home picture: four boards from the most played games in a 2×2. */
 function HomeArt() {
   return (
@@ -189,9 +210,9 @@ function HomeArt() {
 }
 
 /** A card with a topic drawing instead of a game's. */
-async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; sub: string; modes: string[]; badge?: string }, look: { accent: string; glow: string; art: React.ReactNode; hanja?: string; extra?: string }) {
+async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; sub: string; modes: string[]; badge?: string }, look: { accent: string; glow: string; art: React.ReactNode; hanja?: string; extra?: string; artBox?: number }) {
   const fonts = await fontsFor(ogText(c, `${c.badge ?? ''}${look.extra ?? ''}0123456789,`), look.hanja ?? '');
-  return new ImageResponse(<ThumbCard ratio={ratio} {...c} accent={look.accent} glow={look.glow} art={look.art} />, { ...THUMB_SIZE[ratio], fonts });
+  return new ImageResponse(<ThumbCard ratio={ratio} {...c} accent={look.accent} glow={look.glow} art={look.art} artBox={look.artBox} />, { ...THUMB_SIZE[ratio], fonts });
 }
 
 const HOME_COPY = {
@@ -267,6 +288,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
       const H: Record<string, () => Promise<Response | null>> = {
         guides: () => game('wallgo', { kicker: 'PUZZLTHINK GUIDES', title: en ? 'Game guides' : '게임 공략', sub: en ? 'A long guide for every game: rules, openings, endgames' : '게임마다 따로 쓴 긴 공략. 규칙부터 첫 수, 끝내기까지', modes: [], badge: en ? 'GUIDE' : '공략', hot: null }),
         'logic-puzzles': () => game('hex-slitherlink', { kicker: 'LOGIC PUZZLES', title: en ? 'Logic puzzles' : '로직 퍼즐', sub: en ? 'One-answer puzzles, steal-a-map rankings and friend duels' : '정답이 하나뿐인 무작위 퍼즐, 맵 뺏기 랭킹과 친구 대결', modes: en ? ['Free', 'No sign-up'] : ['무료', '가입 없이'], hot: null }),
+        shows: () => topicCard(ratio, { kicker: en ? 'Games by TV show' : '방송별 게임', title: en ? 'Play the games you watched' : '방송에서 본 그 게임', sub: en ? 'The Devil’s Plan, The Genius, The Society Game' : '데블스 플랜, 더 지니어스, 소사이어티 게임', modes: [] }, { accent: '#c9b6ff', glow: 'rgba(155,123,255,0.22)', art: <DoorsArt box={DOORS_BOX[ratio]} />, artBox: DOORS_BOX[ratio] }),
         originals: () => game('proposition-go', { kicker: 'PUZZLTHINK ORIGINAL', title: 'ORIGINAL', sub: en ? 'Puzzle Crime and the games PUZZLTHINK made itself' : '퍼즐 크라임과 PUZZLTHINK가 직접 만든 게임', modes: [], hot: null }),
         'game-list': () => homeCard(ratio, en, { kicker: en ? `All ${GAMES.length} games` : `전체 게임 ${GAMES.length}종`, title: en ? 'Every game, one list' : '모든 게임 한눈에' }),
         games: () => homeCard(ratio, en, { kicker: en ? 'Rules at a glance' : '게임 룰 한눈에', title: en ? 'Every game explained' : '모든 게임 룰 정리', modes: [] }),

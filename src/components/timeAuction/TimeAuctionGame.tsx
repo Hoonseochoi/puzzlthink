@@ -11,7 +11,6 @@ import { TA_FORMAT_IDS, type TaFormatId } from '@/lib/timeAuction';
 import { TA_PERSONA, TA_STYLES, type TaLevel } from '@/lib/timeAuctionAi';
 import { Stone } from '../StoneAvatar';
 import { type TaRoom, type TaRoomAction, createTaRoom, taNextEventAt } from '@/lib/timeAuctionRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -40,7 +39,6 @@ export default function TimeAuctionGame() {
   const finished = state?.phase === 'finished';
   const resultKey = state ? state.game.gid : '';
   useTaReport(state, 0, 'ai');
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   const onAction = useCallback((a: TaRoomAction) => dispatch(a), [dispatch]);
 
   // The host's precise clock: look at the room exactly when the next thing is due (AI let-go, settle, next auction).

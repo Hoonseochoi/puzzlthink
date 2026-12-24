@@ -20,6 +20,8 @@ import { GameExitContext } from './ui/GameBackLink';
 import { leaveGame, requestGameFullscreen, useFocusSession } from './focus/focusStore';
 import { focusKindFor, focusFullscreen } from './focus/focusGames';
 import Island from './Island';
+import SideStickyAd from './SideStickyAd';
+import { showsAds } from '@/lib/adFree';
 import GameReviews from './reviews/GameReviews';
 import { useBlockMode } from './logic/blockStackMode';
 import { useOverAd } from '@/lib/useOverAd';
@@ -236,7 +238,10 @@ export default function GameGate({ game, hero, tutorial, guide, children, accent
       {/* A soft wash of the game's colour behind the title. */}
       <div aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,color-mix(in_srgb,var(--accent)_22%,transparent),transparent_70%)] ${dark ? '' : 'opacity-60'}`} />
       <section className="relative px-4 pb-10 pt-4 sm:px-5 sm:pt-6">
-        <div className="mx-auto max-w-4xl">
+        <div className="relative mx-auto max-w-4xl">
+          {/* Desktop: an ad in the empty right margin, 150px clear of the entry screen's buttons. It ends with this
+              section, before the guide and its own units, and is gone once the game opens. */}
+          {showsAds(game) && <SideStickyAd clear top={24} tone={tone} />}
           {/* Shared game links land here with the site header hidden: one tap back to every other game. */}
           <Link href="/" aria-label={tc('home')} title={tc('home')} className={`${title ? 'relative z-10 mb-3' : 'mb-6'} inline-flex items-center gap-2 rounded-full border py-1.5 pl-2 pr-3.5 text-xs font-black tracking-[-0.02em] transition sm:mb-8 ${dark ? 'border-white/12 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white' : 'border-black/10 bg-white/70 text-black/75 hover:bg-white hover:text-black'}`}>
             <span className={`grid h-6 w-6 place-items-center rounded-full ${dark ? 'bg-white/10' : 'bg-black/[0.06]'}`}><House size={13} /></span>

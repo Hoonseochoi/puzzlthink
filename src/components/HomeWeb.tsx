@@ -41,6 +41,7 @@ import { AppTesterStrip } from './AppTesterInvite';
 import { ShareEventStrip } from './ShareEvent';
 import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
+import HomeShowsStrip from './HomeShowsStrip';
 import MastersBanner from './MastersBanner';
 import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
@@ -257,6 +258,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => (e.key === 'tower' ? <div key={e.key} className="col-span-2 flex lg:col-span-1 [&>a]:flex-1">{eventCard(e, false)}</div> : eventCard(e, false)))}
           </div>
         </section>
+        <HomeShowsStrip className="mt-4 lg:mt-5" />
         <OpenBar className="mt-3 !h-12 lg:mt-4" />
         <InvitesOffNote className="mt-2" />
         <LiveFeed items={feed} className="mt-3 lg:hidden" />

@@ -16,6 +16,7 @@ import OpenRankingBoard from './OpenRankingBoard';
 import RankMove from './RankMove';
 import ChallengeRecords from './ChallengeRecords';
 import AdBand from './AdBand';
+import SideStickyAd from './SideStickyAd';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
 import { hellLabel } from '@/lib/hell';
@@ -185,7 +186,8 @@ export default function RecordsClient() {
 
   return (
     <main className="min-h-screen bg-[#f3f0e8] px-4 pb-20 pt-10 text-[#17201e] sm:px-5 sm:pt-14">
-      <div className="mx-auto max-w-5xl">
+      <div className="relative mx-auto max-w-5xl">
+        <SideStickyAd clear tone="light" />
         <RecordsNav current="records" />
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RECORDS</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title')}</h1>

@@ -9,7 +9,7 @@ import { cryptoReady, deriveKey, makeKeyPair, open, seal } from '@/lib/roomCrypt
 import { setRoomOpen, setRoomOpponents } from '@/lib/stats';
 import { isOpenRoom, pingLiveRoom } from '@/lib/openRooms';
 import { gameOfChannel, setMatch } from '@/lib/matchStore';
-import { type ChatBlock, cleanChat, closeChat, floodCheck, openChat, pushChat, setChatBase, setChatPeers, setRoomPlaying } from '@/lib/roomChat';
+import { type ChatBlock, cleanChat, closeChat, floodCheck, openChat, pushChat, setChatBase, setChatPeers } from '@/lib/roomChat';
 import { pushHostNotice } from '@/lib/roomHost';
 
 /**
@@ -514,11 +514,6 @@ export function useRealtimeRoom<S extends BaseRoom, A>(engine: RoomEngine<S, A>,
   useEffect(() => {
     if (state && chatTokenRef.current) setChatBase(chatTokenRef.current, baseChatStatus(engine, state));
   }, [state, engine]);
-  // The site-wide lounge hides while the match is on (it shows again in the lobby, next to the room chat).
-  useEffect(() => {
-    setRoomPlaying(started);
-    return () => setRoomPlaying(false);
-  }, [started]);
   // The shared match pieces (VS intro, winner on the result screen): who is seated, once the match has begun.
   // Whether this client saw the match begin: it saw the lobby, or the match is a later one than the first it saw.
   const firstSeen = useRef<{ lobby: boolean; key: string }>({ lobby: false, key: '' });

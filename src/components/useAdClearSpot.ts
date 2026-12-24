@@ -19,7 +19,7 @@ function barsCover(): number {
   document.querySelectorAll<HTMLElement>(BAR_SELECTOR).forEach((bar) => {
     const r = bar.getBoundingClientRect();
     if (r.height === 0 || r.top < vh / 2 || getComputedStyle(bar).position !== 'fixed') return;
-    // What pokes up out of the bar counts too (the tab bar's raised 라운지 button).
+    // What pokes up out of the bar counts too (the tab bar's raised ORIGINAL button).
     let top = r.top;
     bar.querySelectorAll('*').forEach((el) => { const t = el.getBoundingClientRect(); if (t.height > 0 && t.top < top) top = t.top; });
     cover = Math.max(cover, vh - Math.max(top, vh / 2));

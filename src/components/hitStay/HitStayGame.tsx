@@ -10,7 +10,6 @@ import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { HS_PERSONA, HS_STYLES } from '@/lib/hitStay';
 import { PERSONAS } from '@/lib/aiPersona';
 import { createHitStayRoom } from '@/lib/hitStayRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import GameHeader from '../ui/GameHeader';
@@ -49,8 +48,6 @@ export default function HitStayGame() {
     const chips = state.game.chips;
     tower.report({ result: myPlace === 1 ? 'win' : 'loss', place: myPlace, me: chips[0], opp: Math.max(...chips.slice(1)), detail: { rounds: state.game.round, chips: chips[0] } });
   }, [tower, state, myPlace]);
-  // The site lounge button would sit over the hand and the action dock: hidden while the table is open.
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
   return (
     <>
