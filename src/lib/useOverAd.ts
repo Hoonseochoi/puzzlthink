@@ -7,7 +7,7 @@ const MARGIN = 12;
 
 /**
  * True while a display ad (any element with data-ad-box: AdSlot's <ins>, or its development placeholder) lies under or
- * right next to `ref`'s element. For buttons and pills fixed to the screen edge (the lounge handle, the online count):
+ * right next to `ref`'s element. For buttons and tabs fixed to the screen edge (the room chat tab, a game's start bar):
  * they fade out and stop taking taps while an ad scrolls under them, so they never cover an ad and a tap meant for
  * them never lands on it (AdSense: ads must not be obscured or placed where they draw accidental clicks).
  *

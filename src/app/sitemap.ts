@@ -23,6 +23,8 @@ const pages = (): Page[] => [
   ...GAMES.map((game) => ({ path: game.href, priority: 0.9, changeFrequency: 'weekly' as const, updated: guideByGame(game.id) ?? undefined })),
   { path: '/games', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/game-list', priority: 0.7, changeFrequency: 'weekly' },
+  // 방송별 게임: every show's games by season, playable ones first (built from the show registry).
+  { path: '/shows', priority: 0.8, changeFrequency: 'weekly' },
   { path: '/originals', priority: 0.7, changeFrequency: 'weekly' },
   // 퍼즐 크라임: the series page of the mobile-web escape games (its episodes are game pages, listed from the catalog).
   { path: '/puzzle-crime', priority: 0.8, changeFrequency: 'weekly' },

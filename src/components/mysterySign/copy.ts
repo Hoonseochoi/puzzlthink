@@ -164,7 +164,7 @@ const ko = {
   callsUsed: (n: number, max: number) => `${n}/${max}번`,
   prevProblem: '이전 문제', nextProblem: '다음 문제', play: '재생', pause: '일시정지',
   commentsTitle: '댓글',
-  commentsLead: '풀이를 보고 느낀 점을 남겨 주세요. 로그인한 회원만 쓸 수 있고, 라운지와 같은 규칙(욕설·개인정보·외부 링크 금지)이 적용돼요. 규칙을 알려 주는 댓글은 다른 사람의 재미를 위해 삼가 주세요.',
+  commentsLead: '풀이를 보고 느낀 점을 남겨 주세요. 로그인한 회원만 쓸 수 있고, 욕설·개인정보·외부 링크는 올릴 수 없어요. 규칙을 알려 주는 댓글은 다른 사람의 재미를 위해 삼가 주세요.',
 };
 
 export type MsnCopy = typeof ko;
@@ -317,7 +317,7 @@ const en: MsnCopy = {
   callsUsed: (n: number, max: number) => `${n}/${max} calls`,
   prevProblem: 'Previous puzzle', nextProblem: 'Next puzzle', play: 'Play', pause: 'Pause',
   commentsTitle: 'Comments',
-  commentsLead: 'Thoughts on the replays? Members can comment; the lounge rules apply (no abuse, personal details or outside links). Please do not give the rules away.',
+  commentsLead: 'Thoughts on the replays? Members can comment. No abuse, personal details or outside links. Please do not give the rules away.',
 };
 
 export const msnCopy = (locale: string): MsnCopy => (locale === 'en' ? en : ko);

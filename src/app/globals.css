@@ -27,6 +27,13 @@ body {
 @font-face { font-family: 'Noto Serif KR Fallback'; src: local("Times New Roman"); ascent-override: 95.04%; descent-override: 23.62%; line-gap-override: 0.00%; size-adjust: 121.11%; }
 @font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700 900; font-display: swap; src: url('../fonts/cinzel-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Cinzel Fallback'; src: local("Times New Roman"); ascent-override: 71.31%; descent-override: 27.18%; line-gap-override: 0.00%; size-adjust: 136.86%; }
+/* /shows only: one Korean and one Latin face per show, 2-8 KB each, cut to the headlines' letters (scripts/fonts/show-hub-fonts.sh; licences in src/fonts/SHOW-FONTS-LICENSE.txt). */
+@font-face { font-family: 'PT Show Devil KO'; font-display: swap; src: url('../fonts/show-devil-ko.woff2') format('woff2'); }
+@font-face { font-family: 'PT Show Devil EN'; font-display: swap; src: url('../fonts/show-devil-en.woff2') format('woff2'); }
+@font-face { font-family: 'PT Show Genius KO'; font-display: swap; src: url('../fonts/show-genius-ko.woff2') format('woff2'); }
+@font-face { font-family: 'PT Show Genius EN'; font-display: swap; src: url('../fonts/show-genius-en.woff2') format('woff2'); }
+@font-face { font-family: 'PT Show Society KO'; font-display: swap; src: url('../fonts/show-society-ko.woff2') format('woff2'); }
+@font-face { font-family: 'PT Show Society EN'; font-display: swap; src: url('../fonts/show-society-en.woff2') format('woff2'); }
 .font-hanja { font-family: 'Noto Serif KR', 'Noto Serif KR Fallback'; font-weight: 900; font-style: normal; }
 .font-cinzel { font-family: 'Cinzel', 'Cinzel Fallback'; font-style: normal; }
 
@@ -430,7 +437,7 @@ html[data-focus] body > * { animation: focus-fade .22s ease-out; }
 
 /* Mobile tab bar: the ORIGINAL tab's holo bar and the glint that crosses its card every few seconds. */
 .tab-holo { background: linear-gradient(90deg, #e8c77a, #ff9ed8, #8fd0ff, #9b7bff); }
-@keyframes tab-glint { 0%, 70% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(56px) skewX(-20deg); } }
+@keyframes tab-glint { 0%, 70% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(84px) skewX(-20deg); } }
 .tab-glint { animation: tab-glint 3.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .tab-glint { animation: none; opacity: 0; } }
 

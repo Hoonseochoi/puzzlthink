@@ -26,12 +26,11 @@ import { AppTesterPopup } from '@/components/AppTesterInvite';
 import GlobalFooter from '@/components/GlobalFooter';
 import MobileTabBar from '@/components/MobileTabBar';
 import InstallBanner from '@/components/InstallBanner';
-import OnlineCount from '@/components/OnlineCount';
+import OnlinePing from '@/components/OnlinePing';
 import LiveIsland from '@/components/LiveIsland';
 import RoomChat from '@/components/RoomChat';
 import FocusLayer from '@/components/focus/FocusLayer';
 import ResultTickets from '@/components/ResultTickets';
-import LoungeChat from '@/components/LoungeChat';
 import RoomHostNotice from '@/components/RoomHostNotice';
 import LiarQueueListener from '@/components/hiddenWordLiar/LiarQueue';
 import LanguageHint from '@/components/LanguageHint';
@@ -157,12 +156,11 @@ export default async function LocaleLayout({
           <Island name="AppTesterPopup"><AppTesterPopup /></Island>
           <Island name="AppLaunchPopup"><AppLaunchPopup /></Island>
           <Island name="AppWelcomeGift"><AppWelcomeGift /></Island>
-          <Island name="OnlineCount"><OnlineCount /></Island>
+          <Island name="OnlinePing"><OnlinePing /></Island>
           <Island name="LiveIsland"><LiveIsland /></Island>
           <Island name="RoomChat"><RoomChat /></Island>
           <Island name="FocusLayer"><FocusLayer /></Island>
           <Island name="ResultTickets"><ResultTickets /></Island>
-          <Island name="LoungeChat"><LoungeChat /></Island>
           <Island name="RoomHostNotice"><RoomHostNotice /></Island>
           <Island name="LiarQueueListener"><LiarQueueListener /></Island>
           <Island name="PlayAppGuard"><PlayAppGuard /></Island>

@@ -97,7 +97,7 @@ Sorted by strength, at most nine.
 
 ## Known gaps
 
-- 라운지: the DB keeps only the last 50 messages and ten minutes of send log, so past daily volume cannot be rebuilt.
+- 라운지: closed on 2026-12-25 (no new messages from then on). The DB keeps only the last 50 messages and ten minutes of send log, so past daily volume cannot be rebuilt.
   The collector snapshots the message-id counter each morning (`history.json`); the daily chart fills in from the
   second run onward (each value ≈ 07:00 → 07:00).
 - GA4 holds data from 2026-02-23 but only a handful of test visits before 11/16; the charts start at the first day

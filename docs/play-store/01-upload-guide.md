@@ -34,7 +34,7 @@ Play Console → **앱 만들기(Create app)**
 | 항목 | 답 | 문서 |
 |---|---|---|
 | 개인정보처리방침 | `https://www.puzzlthink.com/ko/privacy-policy` | [06](06-privacy-and-account-deletion.md) |
-| 앱 액세스 권한(App access) | "모든 기능을 특별한 액세스 없이 이용 가능" — 로그인 없이 거의 모든 게임을 할 수 있고, 로그인(누구나 Google로 가능)은 기록·랭킹·라운지·히든 워드 확장판용. 심사자용 계정은 필요 없어요. | |
+| 앱 액세스 권한(App access) | "모든 기능을 특별한 액세스 없이 이용 가능" — 로그인 없이 거의 모든 게임을 할 수 있고, 로그인(누구나 Google로 가능)은 기록·랭킹·댓글·히든 워드 확장판용. 심사자용 계정은 필요 없어요. | |
 | 광고(Ads) | **아니요, 광고 없음** (앱 모드에서 AdSense·히든로그·후원 배너 모두 꺼짐) | [05](05-target-audience-ads.md) |
 | 콘텐츠 등급 | IARC 설문 (변형 A) | [03](03-content-rating.md) |
 | 타깃층 및 콘텐츠 | 만 13세 이상(13–15, 16–17, 18+), 아동 대상 아님 | [05](05-target-audience-ads.md) |

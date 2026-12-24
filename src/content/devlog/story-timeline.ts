@@ -89,7 +89,7 @@ const article: DevlogArticle = {
         blocks: [
           { type: 'list', items: [
             '**11/22** 00:36 양면 포커, 05:16 마슈·노노그램, 12:24 스타배틀, 14:18 비나이로·한붓길·컬러 잇기, 14:28 여섯 논리 퍼즐의 플레이 영상, 18:09 4인 3목. 하루에 게임 여덟 개가 들어왔어요.',
-            '**11/23** 11:31 마방진 스왑, 22:50 **라운지 채팅**과 후속 수정 여덟 개.',
+            '**11/23** 11:31 마방진 스왑, 22:50 **라운지 채팅**과 후속 수정 여덟 개. (라운지는 12월 25일에 닫았어요.)',
           ] },
         ],
       },
@@ -230,7 +230,7 @@ const article: DevlogArticle = {
         blocks: [
           { type: 'list', items: [
             '**11/22** 00:36 Two-Sided Poker, 05:16 Masyu and Nonogram, 12:24 Star Battle, 14:18 Binairo, One Stroke and Color Link, 14:28 solve replays for the six logic puzzles, 18:09 4 Player 3 in a Row — eight games in one day.',
-            '**11/23** 11:31 Magic Square Swap, 22:50 **lounge chat** and eight follow-ups.',
+            '**11/23** 11:31 Magic Square Swap, 22:50 **lounge chat** and eight follow-ups. (The lounge closed on 25 December.)',
           ] },
         ],
       },

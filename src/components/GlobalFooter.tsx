@@ -32,11 +32,12 @@ export default function GlobalFooter() {
         <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] font-bold text-black/45">
           <Link href="/games" className="hover:text-black">{locale === 'en' ? 'All games explained' : '모든 게임 설명'}</Link>
           <Link href="/originals" className="hover:text-black">PUZZLTHINK ORIGINAL</Link>
+          <Link href="/shows" className="hover:text-black">{t('showGames')}</Link>
           <Link href="/puzzle-crime" className="hover:text-black">{locale === 'en' ? 'Puzzle Crime' : '퍼즐 크라임'}</Link>
           <Link href="/guides" className="hover:text-black">{t('guides')}</Link>
           <Link href="/devlog" className="hover:text-black">{locale === 'en' ? 'Dev blog' : '개발 blog'}</Link>
           <Link href="/board-games" className="hover:text-black">{locale === 'en' ? 'Board game encyclopedia' : '보드게임 백과'}</Link>
-          <Link href="/survival-games" className="hover:text-black">{locale === 'en' ? 'Show games' : '서바이벌 게임 정리'}</Link>
+          <Link href="/survival-games" className="hover:text-black">{locale === 'en' ? 'Show rules archive' : '서바이벌 게임 정리'}</Link>
           <Link href="/game-theory" className="hover:text-black">{locale === 'en' ? 'Game theory' : '게임 이론'}</Link>
           <Link href="/lab" className="hover:text-black">{locale === 'en' ? 'Game Lab' : '게임 연구소'}</Link>
           <Link href="/about" className="hover:text-black">{t('about')}</Link>

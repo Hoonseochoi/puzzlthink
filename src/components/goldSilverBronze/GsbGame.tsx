@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, LockKeyhole, Minus, Plus, RotateCcw, Smartphone, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -12,7 +12,6 @@ import { useEndReveal } from '@/hooks/useEndReveal';
 import type { GsbLevel } from '@/lib/goldSilverBronzeAi';
 import { gsbCovers } from '@/lib/goldSilverBronzePeek';
 import { createGsbRoom } from '@/lib/goldSilverBronzeRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { EndRevealBanner } from '../ui/EndReveal';
@@ -46,7 +45,6 @@ export default function GsbGame() {
   const [opts, setOpts] = useState<Opts>(readOptions);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [names, setNames] = useState<string[] | null>(null);
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   const play = (level: GsbLevel) => {
     window.history.replaceState(null, '', `${window.location.pathname}?difficulty=${level}${window.location.hash}`);
     setOpts({ mode: 'ai', level, size: 2 });

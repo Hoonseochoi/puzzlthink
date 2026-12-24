@@ -2,7 +2,7 @@
 
 Play Console → 앱 콘텐츠 → **데이터 보안**. 앱은 www.puzzlthink.com을 여는 Trusted Web Activity라서, 사이트가 처리하는 데이터가 곧 앱의 데이터예요. 2026-11-27 코드 기준으로 정리했어요.
 
-근거가 된 코드: Google 로그인·프로필(`src/components/AuthProvider.tsx`, `touch_profile`), 게임 기록(`game_results` 등), 이용 시간(`track_activity`), 라운지(`src/lib/lounge.ts`), 오류 제보(`src/components/BugReport.tsx`, Web3Forms로 메일 전달), Google Analytics 4(`src/lib/analytics.ts`), 방문 수·접속자 수(`record_visit`, `online_ping` — 익명 집계). 앱에서는 AdSense와 히든로그 배너가 꺼져 있어 광고 데이터는 없어요. APK의 Android 권한은 앱 자체 내부 권한 하나뿐이고 광고 ID 권한이 없어요.
+근거가 된 코드: Google 로그인·프로필(`src/components/AuthProvider.tsx`, `touch_profile`), 게임 기록(`game_results` 등), 이용 시간(`track_activity`), 댓글·후기(`src/lib/devlogComments.ts`), 오류 제보(`src/components/BugReport.tsx`, Web3Forms로 메일 전달), Google Analytics 4(`src/lib/analytics.ts`), 방문 수·접속자 수(`record_visit`, `online_ping` — 익명 집계). 앱에서는 AdSense와 히든로그 배너가 꺼져 있어 광고 데이터는 없어요. APK의 Android 권한은 앱 자체 내부 권한 하나뿐이고 광고 ID 권한이 없어요.
 
 ## 첫 화면 질문
 
@@ -25,7 +25,7 @@ Play Console → 앱 콘텐츠 → **데이터 보안**. 앱은 www.puzzlthink.c
 | 개인 정보 → **이메일 주소** | 예 | 아니요 | 임시 아님 | 선택(로그인할 때, 오류 제보 시 답장 주소) | 계정 관리, 개발자 커뮤니케이션 |
 | 개인 정보 → **사용자 ID** | 예 | 아니요 | 임시 아님 | 선택 | 계정 관리, 앱 기능 |
 | 개인 정보 → 기타 정보 | 예 (닉네임, Google 프로필 사진 주소) | 아니요 | | 선택 | 앱 기능, 계정 관리 |
-| 메시지 → **기타 인앱 메시지** | 예 (라운지 채팅, 방 이모트) | 아니요 | | 선택 | 앱 기능 (다른 사용자에게 공개), 사기 방지·보안(신고 처리) |
+| 메시지 → **기타 인앱 메시지** | 예 (댓글·후기, 방 이모트) | 아니요 | | 선택 | 앱 기능 (다른 사용자에게 공개), 사기 방지·보안(신고 처리) |
 | 앱 활동 → **앱 상호작용** | 예 (게임 기록, 이용 시간, 방문 통계) | 아니요 | | 필수 아님(로그인 시 저장) / 통계는 자동 | 앱 기능, 분석 |
 | 앱 활동 → **기타 사용자 생성 콘텐츠** | 예 (닉네임, 방 제목, 오류 제보 내용) | 아니요 | | 선택 | 앱 기능, 개발자 커뮤니케이션 |
 | 앱 정보 및 성능 → 진단 | 예 (오류 제보에 함께 보내는 브라우저 정보·화면 크기) | 아니요 | | 선택 | 분석(버그 수정) |
@@ -37,5 +37,5 @@ Play Console → 앱 콘텐츠 → **데이터 보안**. 앱은 www.puzzlthink.c
 > 판단이 갈리는 곳: GA의 "대략적인 위치"는 적지 않는 앱도 많지만, 적어서 문제가 되는 일은 없고 빠뜨리면 지적받을 수 있어 넣었어요. 나중에 Google Analytics를 앱에서 끄면(지금은 웹과 똑같이 켜져 있음) "기기 ID·대략적 위치·분석 목적"을 빼면 돼요.
 
 ## 보관과 삭제 (방침과 같은 내용)
-- 계정·기록·라운지 메시지: 회원탈퇴 즉시 삭제(공유 기록은 이름만 지움 — [06](06-privacy-and-account-deletion.md)).
+- 계정·기록·댓글·후기: 회원탈퇴 즉시 삭제(공유 기록은 이름만 지움 — [06](06-privacy-and-account-deletion.md)).
 - 오류 제보: 메일 주소와 계정 연결을 지운 채 내용만 보관.

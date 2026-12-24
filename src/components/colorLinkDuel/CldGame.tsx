@@ -9,7 +9,6 @@ import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { CLD_HELL_THINK_MS, type CldAiAnswer, type CldAiRequest, type CldLevel, aiGoesFirst, cldAiAnswer, isCldLevel } from '@/lib/colorLinkDuelAi';
 import { type CldRoom, CLD_COIN_MS, createCldRoom, isPlaying, reduceCldRoom } from '@/lib/colorLinkDuelRoom';
 import type { CldTier } from '@/lib/colorLinkDuelBoards';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import GameHeader from '../ui/GameHeader';
@@ -78,8 +77,6 @@ export default function CldGame() {
     towerReported.current = true;
     tower.report({ result: state.winner === 0 ? 'win' : 'loss', me: state.score[0], opp: state.score[1], detail: { reason: state.reason, end: state.log[state.log.length - 1]?.reason, layout: state.layout, level: state.level } });
   }, [tower, state]);
-  // The site lounge button would sit over the dock: hidden while the table is open.
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
 
   // The AI's turn: call 불가능 or place; its proof (drawn line by line); its pick of the opener.
   const aiTurn = state?.phase === 'place' && state.turn === AI;

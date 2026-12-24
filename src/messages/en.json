@@ -72,7 +72,6 @@
     "footerGames": "All games",
     "logicHub": "Logic puzzles",
     "contactPartnership": "Contact & partnerships",
-    "onlineNow": "{count} online now",
     "nemoCount": "Count the Rectangles",
     "supportPrice": "₩3,000",
     "supportShort": "Cheer the dev",
@@ -154,7 +153,8 @@
     "threeDoors": "Three Doors",
     "puzzleSnug": "Puzzle Snug",
     "puzzleCube": "Puzzlthink Cube",
-    "iceDelivery": "Santa's Ice Delivery"
+    "iceDelivery": "Santa's Ice Delivery",
+    "showGames": "Games by show"
   },
   "BlindGomoku": {
     "metaTitle": "Blind Gomoku — The Devil's Plan 1 Rules & Play Online Free",
@@ -747,7 +747,7 @@
   },
   "Legal": {
     "legal": "LEGAL",
-    "lastUpdated": "Last updated: November 28, 2026",
+    "lastUpdated": "Last updated: December 25, 2026",
     "privacyTitle": "Privacy Policy",
     "privacyDescription": "The PUZZLTHINK privacy policy.",
     "privacySections": [
@@ -757,7 +757,7 @@
       },
       {
         "title": "2. When you sign in with Google",
-        "body": "• Account: your Google email address, name, profile photo and the unique ID Google issues — used to sign you in and run the Records page. Messages a signed-in user writes in the Lounge (chat) are shown to other users with their nickname and stored for moderation and handling reports. Reports and the reported messages are kept as well.\n• Profile: the nickname you set on the Records page, whether you appear in the Hall of Fame, when you joined and when you were last seen.\n• Game results: the game, mode (AI, friends or solo), win/loss or placing, per-game details such as difficulty, score or time, and when you played — used for your records and Hall of Fame ranking. For a signed-in member's challenge runs (New map, Steal) and Proposition Go daily runs, the inputs during the run (which cells, when, the input type and times you left the board) are kept with the record so its fairness can be checked later.\n• Play time: total and per-day time, counted in one-minute steps while a game tab is visible.\nIf a game ends while you are signed out, its result is kept briefly in the browser's session storage so that signing in on the result screen can save that one game. It is cleared when you close the tab or press Quit or Play again."
+        "body": "• Account: your Google email address, name, profile photo and the unique ID Google issues — used to sign you in and run the Records page. Comments and reviews a signed-in user leaves on articles and games are shown to other users with their nickname and stored for moderation and handling reports. Reports and the reported posts are kept as well (including reports made in the Lounge, which closed on December 25, 2026). Chat in match rooms is not stored.\n• Profile: the nickname you set on the Records page, whether you appear in the Hall of Fame, when you joined and when you were last seen.\n• Game results: the game, mode (AI, friends or solo), win/loss or placing, per-game details such as difficulty, score or time, and when you played — used for your records and Hall of Fame ranking. For a signed-in member's challenge runs (New map, Steal) and Proposition Go daily runs, the inputs during the run (which cells, when, the input type and times you left the board) are kept with the record so its fairness can be checked later.\n• Play time: total and per-day time, counted in one-minute steps while a game tab is visible.\nIf a game ends while you are signed out, its result is kept briefly in the browser's session storage so that signing in on the result screen can save that one game. It is cleared when you close the tab or press Quit or Play again."
       },
       {
         "title": "3. When you send a bug report",
@@ -773,7 +773,7 @@
       },
       {
         "title": "6. Statistics that cannot identify you",
-        "body": "For everyone, we count visitors per day and plays per game and mode as plain numbers. These counts contain no name, email, IP address or anything else that identifies you. To avoid counting the same visit twice in a day, the date of your visit is stored in your browser. To show how many people are online right now, a randomly generated device identifier and the time of your last visit are recorded in our database (Supabase) about every 45 seconds while a page is open. It cannot identify you and is deleted automatically 10 minutes after you leave. In Hidden Word, the words you type as hints and answers, with their similarity scores, are kept without any account information, grouped only by match, to improve the word data."
+        "body": "For everyone, we count visitors per day and plays per game and mode as plain numbers. These counts contain no name, email, IP address or anything else that identifies you. To avoid counting the same visit twice in a day, the date of your visit is stored in your browser. To count how many people are online at the same time, for our own statistics, a randomly generated device identifier and the time of your last visit are recorded in our database (Supabase) about every 2 minutes while a page is open. It cannot identify you and is deleted automatically 10 minutes after you leave. In Hidden Word, the words you type as hints and answers, with their similarity scores, are kept without any account information, grouped only by match, to improve the word data."
       },
       {
         "title": "7. Playing with friends (real-time)",
@@ -797,7 +797,7 @@
       },
       {
         "title": "12. Your rights",
-        "body": "You can ask at any time to see, correct, delete or stop the processing of your personal information. You can change your nickname and Hall of Fame visibility yourself on the Records page; for anything else, email contact@puzzlthink.com and we will act without delay once we confirm it is you. Legal guardians of children under 14 have the same rights. You can delete your account yourself while signed in at https://www.puzzlthink.com/en/account-deletion (in the app: account menu → Delete account); the account, game records and Lounge messages are deleted at once."
+        "body": "You can ask at any time to see, correct, delete or stop the processing of your personal information. You can change your nickname and Hall of Fame visibility yourself on the Records page; for anything else, email contact@puzzlthink.com and we will act without delay once we confirm it is you. Legal guardians of children under 14 have the same rights. You can delete your account yourself while signed in at https://www.puzzlthink.com/en/account-deletion (in the app: account menu → Delete account); the account, game records, comments and reviews are deleted at once."
       },
       {
         "title": "13. Ads and cookies",
@@ -852,8 +852,8 @@
         "body": "The service is provided as is. We do not guarantee uninterrupted availability or protection from local data loss."
       },
       {
-        "title": "7. Lounge (chat) and nicknames",
-        "body": "Lounge messages and nicknames are shown to other users. By sending a message or choosing a nickname you agree to these rules.\n• No abuse, hate or discrimination, harassment, threats, sexual content, promotion of illegal activity or gambling, ads or spam.\n• No personal information such as phone numbers, emails, messenger IDs or ID numbers, and no outside links.\n• Do not impersonate other people or the operators.\nThe Service filters such content automatically and does not send it. You can flag a message with ‘Report’ and hide a user's messages with ‘Block’. Accounts reported by several users are restricted from chatting automatically, and the operators may delete messages that break the rules or restrict chat or account use. Reports and questions are also welcome at contact@puzzlthink.com; we act on them without delay."
+        "title": "7. Comments, reviews, room chat and nicknames",
+        "body": "Comments, reviews, room chat and nicknames are shown to other users. By posting, sending a message or choosing a nickname you agree to these rules.\n• No abuse, hate or discrimination, harassment, threats, sexual content, promotion of illegal activity or gambling, ads or spam.\n• No personal information such as phone numbers, emails, messenger IDs or ID numbers, and no outside links.\n• Do not impersonate other people or the operators.\nComments, reviews and nicknames with such content are filtered automatically and not published. You can flag a comment or review with ‘Report’, and hide a user's messages in room chat with ‘Block’. Posts reported by several users are hidden automatically, and the operators may delete posts that break the rules or restrict posting or account use. Reports and questions are also welcome at contact@puzzlthink.com; we act on them without delay."
       },
       {
         "title": "8. Contact",
@@ -1937,7 +1937,7 @@
     },
     "stoneSaving": "Saving…",
     "stoneError": "Couldn't save. Tap again.",
-    "stoneSavedNote": "Changes at once. Rankings, the lounge and everywhere else show this icon.",
+    "stoneSavedNote": "Changes at once. Rankings, match rooms and everywhere else show this icon.",
     "stoneAutoNote": "Not picked yet: your colour comes from your nickname for now.",
     "rewardBadge": "Week {n} reward preview",
     "rewardTitle": "Win a Week {n} Hall of Fame profile!",
@@ -5030,50 +5030,6 @@
     "playing": "Game on",
     "newBelow": "New messages"
   },
-  "Lounge": {
-    "title": "Lounge",
-    "desc": "Everyone on PUZZLTHINK · messages vanish after 24 hours",
-    "open": "Open the lounge",
-    "close": "Close",
-    "turnOff": "Off",
-    "turnOn": "On",
-    "offDesc": "The lounge is off. You won't receive anyone's messages.",
-    "empty": "No messages yet. Find someone to play with!",
-    "placeholder": "Message (200 chars)",
-    "send": "Send",
-    "hostName": "Viky",
-    "hostBadge": "Lounge host",
-    "hide": "Hide the lounge button",
-    "show": "Show the lounge button",
-    "staffBadge": "PUZZLTHINK staff",
-    "pieces": "{n} pieces",
-    "hostHello": "This is the PUZZLTHINK lounge. Find people for open matches or chat freely about the games! Messages are deleted automatically after 24 hours (up to the last 50 are shown). Spamming or swearing can get your chat restricted.",
-    "login": "Sign in to chat in the lounge.",
-    "banned": "You're muted for now. You can send again in {m} min.",
-    "bannedRepeat": "You're muted for repeating yourself. You can send again in {m} min.",
-    "bannedReports": "You're muted after reports from several players. You can send again in {m} min.",
-    "mute": "Mute {name}",
-    "mutedHere": "Hiding messages from {n} muted player(s)",
-    "unmuteAll": "Unmute all",
-    "report": "Report",
-    "reportedOne": "Reported. When 3 players report someone, they're muted for 10 minutes.",
-    "block_login": "Sign in to send messages.",
-    "block_empty": "Type a message.",
-    "block_long": "Messages can be up to 200 characters.",
-    "block_fast": "One message every 3 seconds. Try again in {s} s.",
-    "block_quota": "Up to 10 messages per minute. Try again in {s} s.",
-    "block_repeat": "You can't send the same thing again within 5 minutes. Once more means a 1-hour mute.",
-    "block_banned": "You're muted for now.",
-    "block_spam": "You repeated yourself, so you're muted for 1 hour.",
-    "block_profanity": "That message contains swearing.",
-    "block_sexual": "That message contains sexual language.",
-    "block_phone": "Phone numbers can't be sent.",
-    "block_rrn": "ID numbers can't be sent.",
-    "block_email": "Email addresses can't be sent.",
-    "block_contact": "Messenger IDs (KakaoTalk etc.) can't be sent.",
-    "block_link": "Links to other sites can't be sent.",
-    "block_error": "Couldn't send. Please try again shortly."
-  },
   "OpenInvite": {
     "sendWait": "Invite sent · send again in {s}s",
     "sendDone": "All invites for this room are sent",
@@ -7103,7 +7059,7 @@
     "confirmMissing": "Please fill in both your supporter name and nickname.",
     "confirmFailed": "Could not send. Try again shortly or write to contact@puzzlthink.com.",
     "title": "Supporter icon cover",
-    "desc": "PUZZLTHINK is built and run by one developer. Chip in ₩3,000 for the servers and, as a thank-you, your icon gets a cover around it, shown everywhere: rankings, the lounge and rooms.",
+    "desc": "PUZZLTHINK is built and run by one developer. Chip in ₩3,000 for the servers and, as a thank-you, your icon gets a cover around it, shown everywhere: rankings, Records and rooms.",
     "ownedDesc": "Thank you for your support! The cover goes around whichever icon you pick.",
     "owned": "Cover on your profile",
     "on": "On",
@@ -7127,7 +7083,7 @@
     "metaTitle": "Icon collection — PUZZLTHINK profile icons",
     "metaDescription": "Hard clears for every game, friend and open match wins, 10 to 100 hours of play, contest champions, 2048 and every game's #1: all profile icons by theme, with how to get each.",
     "title": "Icon collection",
-    "intro": "Your profile icon shows on rankings, the lounge and Records. A new icon is switched on as soon as you earn it, and you can change it in Records any time.",
+    "intro": "Your profile icon shows on rankings, match rooms and Records. A new icon is switched on as soon as you earn it, and you can change it in Records any time.",
     "pick": "Pick my icon",
     "ownedCount": "{n} owned",
     "owned": "Owned",
@@ -12202,7 +12158,12 @@
     "evCrime1Cta": "Play now »",
     "newHook_puzzleSnug": "Fit planet pieces into the stars",
     "newHook_puzzleCube": "A 3D cube that flicks",
-    "newHook_iceDelivery": "Slide Santa to every house"
+    "newHook_iceDelivery": "Slide Santa to every house",
+    "showsTitle": "Games by show",
+    "showsAll": "See all",
+    "showDevil": "Devil's Plan",
+    "showGenius": "The Genius",
+    "showSociety": "Society Game"
   },
   "TabBar": {
     "label": "Main menu",
@@ -12210,11 +12171,11 @@
     "games": "Games",
     "original": "ORIGINAL",
     "originalLabel": "PUZZLTHINK Originals",
-    "lounge": "Lounge",
-    "online": "{n} online",
     "records": "Records",
     "icons": "Icons",
-    "lab": "Lab"
+    "lab": "Lab",
+    "shows": "Shows",
+    "showsLabel": "Games by TV show"
   },
   "Lab": {
     "link": "Game Lab",

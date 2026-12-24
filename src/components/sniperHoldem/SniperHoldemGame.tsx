@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { BookOpen, History, RotateCcw, Trophy, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
@@ -10,7 +10,6 @@ import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import { type ShChips, SH_CHIPS_QUICK, SH_CHIPS_SHOW, shTarget } from '@/lib/sniperHoldem';
 import { type ShLevel, SH_PERSONA, SH_STYLES } from '@/lib/sniperHoldemAi';
 import { createSniperHoldemRoom } from '@/lib/sniperHoldemRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -51,7 +50,6 @@ export default function SniperHoldemGame() {
   const seen = useShReplayRecorder(state?.game, 0, true);
   const again = () => { setClosedKey(null); setReplaying(false); reset(); };
   useSniperHoldemReport(state, 0, 'ai');
-  useEffect(() => { setRoomPlaying(true); return () => setRoomPlaying(false); }, []);
   const subtitle = `AI ${opts.size - 1} · ${t.levelName[opts.level]}${opts.chips === SH_CHIPS_QUICK ? ` · ${opts.chips}` : ''}`;
 
   return (

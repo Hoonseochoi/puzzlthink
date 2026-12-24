@@ -17,7 +17,6 @@ import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { useSnugRoom } from '@/hooks/useSnugRoom';
-import { setRoomPlaying } from '@/lib/roomChat';
 import { reportGame } from '@/lib/stats';
 import { cellsOf, fmtMs, type Letter, type Step } from '@/lib/snug';
 import {
@@ -168,7 +167,6 @@ export default function SnugRoomView({ code }: { code: string }) {
   }, [view, over, state, me?.isHost, mySeat, mine, dispatch, sound]);
 
   const live = state?.phase === 'playing' && !over;
-  useEffect(() => { if (!live) return; setRoomPlaying(true); return () => setRoomPlaying(false); }, [live]);
   useEffect(() => { music.setIntense(!!live); }, [live, music]);
 
   // ── my placements go to the server (the latest log wins; one call at a time) ──
