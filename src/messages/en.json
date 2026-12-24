@@ -6465,6 +6465,11 @@
     }
   },
   "RegionWar": {
+    "targetTitle": "Easiest cells to take now",
+    "targetLead": "Their records are slow for the board size. Beat one and the cell is your region's.",
+    "targetBeat": "Beat {time}",
+    "targetEmpty": "Solve it, take it",
+    "targetRooms": "Pass {n} rooms",
     "metaTitle": "PUZZLTHINK Region War — Fog Slither, Slitherlink and 3 Doors on one map | PUZZLTHINK",
     "metaDescription": "Each cell of an 11×11 region map hides Fog Slither, Slitherlink or 3 Doors. Win an empty cell first to take it; take another region's cell anywhere by beating its record. Five in a row scores +5. Nine regions clash every week.",
     "title": "PUZZLTHINK Region War",

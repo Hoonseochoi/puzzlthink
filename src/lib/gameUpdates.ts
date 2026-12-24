@@ -29,6 +29,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐띵크 지역대전', en: 'PUZZLTHINK Region War' },
     items: [
       {
+        date: '12/24', icon: MapIcon,
+        ko: { title: '지금 뺏기 쉬운 땅을 알려 드려요', desc: '지도 위에 판 크기에 비해 기록이 느린 칸 세 곳을 보여 드려요. 이미 도전한 칸과 우리 땅은 빼고 골라요.' },
+        en: { title: 'See the easiest cells to take', desc: 'Three cells whose records are slow for their board size are now shown above the map. Cells you have already tried and your own region\'s land are left out.' },
+      },
+      {
         date: '12/20', icon: MapIcon,
         ko: { title: '이제 어느 칸이든 도전할 수 있어요', desc: '다른 지역 칸도 우리 땅과 붙어 있지 않아도 바로 도전할 수 있어요. 지도 어디든 기록을 넘으면 우리 땅이 되고, 5칸 한 줄 보너스는 그대로예요.' },
         en: { title: 'Any cell can be tried now', desc: 'You no longer need land next to another region\'s cell to challenge it. Beat the record anywhere on the map to take it; the five-in-a-row bonus stays.' },
