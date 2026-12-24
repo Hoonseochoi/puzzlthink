@@ -59,9 +59,9 @@ const TileStone = memo(function TileStone({ name, stone }: { name: string | null
  * 퍼즐띵크 지역대전 (`pt`): each cell shows its game's mark (안개 슬리더, 슬리더링크, 3개의 문) and one pip per point; a taken
  * tile keeps a small mark in its corner. Every region's lines of 5+ (the line bonus) are drawn through their cells.
  */
-export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons, pt = false, lines = [], gameNames }: {
+export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, label, emptyLabel, completeTitle, completeLine, icons, pt = false, lines = [], gameNames, targets = [] }: {
   cells: Cell[]; myTeam: TeamId | null; open: Set<number>; sel: number | null; onPick: (idx: number) => void; locale: string; label: string; emptyLabel: string;
-  completeTitle: string; completeLine: string; icons: boolean; pt?: boolean; lines?: { team: TeamId; line: Line }[]; gameNames?: Record<CellGame, string>;
+  completeTitle: string; completeLine: string; icons: boolean; pt?: boolean; lines?: { team: TeamId; line: Line }[]; gameNames?: Record<CellGame, string>; /** 지금 뺏기 쉬운 땅, easiest first */ targets?: number[];
 }) {
   const stones = useStoneChoiceMap();
   const complete = cells.length === SIZE * SIZE && cells.every((c) => c.owner);
@@ -173,6 +173,17 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
           </g>;
         })}
 
+        {/* the easiest cells to take now, numbered like the cards over the map */}
+        {targets.map((idx, i) => {
+          const [r, c] = rowCol(idx);
+          const x = at(c), y = at(r);
+          return <g key={`t-${idx}`} data-testid="rw-target-mark">
+            <rect x={x + 0.2} y={y + 0.2} width={U - 0.4} height={U - 0.4} rx="1.7" fill="none" stroke="#fff36b" strokeWidth="1" filter={`url(#rb-glow-${id})`} className="rw-target" />
+            <circle cx={x + U - 1.2} cy={y + 1.2} r="2.1" fill="#fff36b" stroke="#0b0b12" strokeWidth=".4" />
+            <text x={x + U - 1.2} y={y + 2.35} textAnchor="middle" fontSize="3.3" fontWeight="900" fill="#0b0b12">{i + 1}</text>
+          </g>;
+        })}
+
         {sel !== null && (() => { const [r, c] = rowCol(sel); return <rect x={at(c) - 0.3} y={at(r) - 0.3} width={U + 0.6} height={U + 0.6} rx="1.6" fill="none" stroke="#ffffff" strokeWidth=".7" filter={`url(#rb-glow-${id})`} />; })()}
       </svg>
 
@@ -193,7 +204,7 @@ export default function RegionBoard({ cells, myTeam, open, sel, onPick, locale, 
         })}
       </div>
     </div>
-    <style>{`.rw-line{animation:rw-line 1.6s linear infinite}@keyframes rw-line{to{stroke-dashoffset:-5.4}}@media (prefers-reduced-motion:reduce){.rw-line{animation:none}}`}</style>
+    <style>{`.rw-line{animation:rw-line 1.6s linear infinite}@keyframes rw-line{to{stroke-dashoffset:-5.4}}.rw-target{animation:rw-target 1.8s ease-in-out infinite}@keyframes rw-target{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.rw-line,.rw-target{animation:none}}`}</style>
     {complete && (
       <p className="mt-2 flex items-center justify-center gap-2 text-center text-[11.5px] font-bold text-white/60" data-testid="rw-complete">
         <span className="rounded-full bg-[#ffd36b] px-2 py-0.5 text-[10.5px] font-black text-[#2a1d00]">{completeTitle}</span>{completeLine}
