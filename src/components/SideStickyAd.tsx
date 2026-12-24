@@ -19,9 +19,9 @@ const GAP = { near: 48, clear: 150 } as const;
 const EDGE = { near: 24, clear: 12 } as const;
 /** The 광고 label over the unit. */
 const LABEL_H = 18;
-/** The lounge button and the online count sit fixed in the window's bottom right corner (higher over a game entry
- *  screen's start bar). They hide while an ad is under them, so an ad that stays put must never reach them. */
-const CORNER_W = 190, CORNER_H = 100, CORNER_H_GATE = 170;
+/** A game's entry screen has a fixed start bar along the bottom (GameGate). It hides while an ad is under it, so an ad
+ *  that stays put must end above it. */
+const GATE_BAR_H = 100;
 
 /**
  * A desktop-only ad that sticks in the empty right margin of a page while the reader scrolls it.
@@ -55,8 +55,8 @@ export default function SideStickyAd({ tone = 'dark', clear = false, top = clear
       const vw = document.documentElement.clientWidth, vh = window.innerHeight;
       const left = column.getBoundingClientRect().right + GAP[mode];
       const wide = (w: number) => desktop.matches && left + w <= vw - EDGE[mode];
-      const corner = vh - (document.querySelector('[data-gate-bar]') ? CORNER_H_GATE : CORNER_H);
-      const room = (s: { w: number; h: number }) => wide(s.w) && (left + s.w <= vw - CORNER_W || top + LABEL_H + s.h <= corner) && top + LABEL_H + s.h <= vh;
+      const bottom = vh - (document.querySelector('[data-gate-bar]') ? GATE_BAR_H : 0);
+      const room = (s: { w: number; h: number }) => wide(s.w) && top + LABEL_H + s.h <= bottom;
       if (!picked.current) {
         picked.current = !clear && wide(300) ? { w: 300, cls: STICKY_AD_SIZE }
           : clear ? [SIZES.wide, SIZES.slim, SIZES.box].find(room) ?? null

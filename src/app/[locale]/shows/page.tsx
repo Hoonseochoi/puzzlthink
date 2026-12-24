@@ -225,7 +225,8 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
               {w.similar.length > 0 && <p className="mx-auto mt-6 max-w-xl break-keep border-l-4 border-[color:var(--hot)] bg-[color:var(--card)] px-3.5 py-3 text-[13.5px] font-bold leading-[21px]">{c.few(w.playable.length, w.total)}</p>}
               <div className="relative">
                 {/* the page's one side ad (wide desktop windows), beside the longest and first show */}
-                {wi === 0 && <SideStickyAd />}
+                {/* 138: below the header (64) and the show switch stuck under it (58), so nothing covers the ad or its label */}
+                {wi === 0 && <SideStickyAd top={138} />}
                 {w.seasons.map((s, i) => <div key={s.show.slug}>{ad(s.show.slug, w.id === 'society' ? 'light' : 'dark')}{seasonBlock(w, s, i)}</div>)}
               </div>
               {ad(`${w.id}-similar`, 'light')}
