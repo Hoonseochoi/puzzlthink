@@ -15,7 +15,7 @@ import { hours } from './pushText';
 const COPY = {
   ko: {
     ask: {
-      'map-taken': ['이 맵을 뺏기면 알려 드릴까요?', '다른 사람이 내 맵을 가져가면 알림을 보내 드려요.'],
+      'map-taken': ['방금 차지한 맵을 뺏기면 알려 드릴까요?', '다른 사람이 내 맵을 가져가면 알림을 보내 드려요.'],
       'my-maps': ['내 맵을 뺏기면 알려 드릴까요?', '다른 사람이 내 맵을 가져가면 알림을 보내 드려요.'],
       'cube-done': ['내일 큐브가 열리면 알려 드릴까요?', '하루에 한 번만 보내고, 그날 이미 풀었으면 보내지 않아요.'],
       'maps-done': ['내일 새 맵이 열리면 알려 드릴까요?', '하루에 한 번만 보내고, 그날 이미 풀었으면 보내지 않아요.'],
@@ -30,7 +30,7 @@ const COPY = {
   },
   en: {
     ask: {
-      'map-taken': ['Want to know if this map gets taken?', 'We’ll send a notification when someone takes your map.'],
+      'map-taken': ['Want to know if someone takes the map you just won?', 'We’ll send a notification when someone takes your map.'],
       'my-maps': ['Want to know when a map of yours is taken?', 'We’ll send a notification when someone takes your map.'],
       'cube-done': ['Want a note when tomorrow’s cube opens?', 'Once a day at most, and never if you already played that day.'],
       'maps-done': ['Want a note when tomorrow’s maps open?', 'Once a day at most, and never if you already played that day.'],

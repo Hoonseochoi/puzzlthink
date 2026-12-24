@@ -105,8 +105,8 @@ export default function PushSettings() {
   if (view.state === 'error') return <p className="mt-8 text-sm font-bold text-black/60">{c.load}</p>;
   const on = onOf(view);
   const any = !!on && Object.values(on).some(Boolean);
-  if (view.state === 'none') return <Panel><p className="break-keep text-sm leading-6 text-black/70">{c.signIn}</p><div className="mt-3"><AuthButton source="other" /></div></Panel>;
-  if (view.state === 'member' && !pushOffered(view.me) && !any) return <Panel><p className="break-keep text-sm leading-6 text-black/70">{c.soon}</p></Panel>;
+  if (view.state === 'none') return <div className="mt-7"><Panel><p className="break-keep text-sm leading-6 text-black/70">{c.signIn}</p><div className="mt-3"><AuthButton source="other" /></div></Panel></div>;
+  if (view.state === 'member' && !pushOffered(view.me) && !any) return <div className="mt-7"><Panel><p className="break-keep text-sm leading-6 text-black/70">{c.soon}</p></Panel></div>;
 
   const me = view.state === 'member' ? view.me : null;
   const here = !!me?.here && !device.denied;
@@ -207,7 +207,7 @@ export default function PushSettings() {
 }
 
 function Panel({ tone = 'plain', children }: { tone?: 'plain' | 'warn'; children: React.ReactNode }) {
-  return <div className={`mt-7 rounded-[22px] border p-4 first:mt-0 sm:p-5 ${tone === 'warn' ? 'border-[#e8a33c]/50 bg-[#fdf6e6]' : 'border-black/10 bg-white'}`}>{children}</div>;
+  return <div className={`rounded-[22px] border p-4 sm:p-5 ${tone === 'warn' ? 'border-[#e8a33c]/50 bg-[#fdf6e6]' : 'border-black/10 bg-white'}`}>{children}</div>;
 }
 
 function Row({ kind, title, body, on, busy, disabled, label, onChange }: { kind: PushKind; title: string; body: string; on: boolean; busy: boolean; disabled: boolean; label: string; onChange: (v: boolean) => void }) {

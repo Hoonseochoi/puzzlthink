@@ -28,7 +28,7 @@ const SEEN_KEY = 'pc_open_popup_v1';
 const MEMBER_KEY = 'pt_member_popup_v1'; // + ':' + the member's id (kept in this browser only)
 type Kind = 'crime' | 'ep2' | 'tower';
 const SKIP = ['/missing-study', '/puzzle-crime', '/puzzle-mansion',
-  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms'];
+  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/notifications'];
 
 export default function PuzzleCrimeLaunchPopup() {
   const pathname = usePathname();
