@@ -148,7 +148,7 @@ export default function CubeGame() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1040px] gap-4 px-4 pt-4 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:gap-5 md:pt-7">
+      <main className="mx-auto grid max-w-[1040px] grid-cols-1 gap-4 px-4 pt-4 md:grid-cols-[1.05fr_1fr] md:grid-rows-[auto_1fr] md:gap-5 md:pt-7">
         <div className="space-y-4">
           {/* the challenge: today's cube, or (before it starts) the numbered cubes */}
           {daily ? <DailyCard t={t} en={en} lobby={lobby!} daily={daily} guest={authReady && !user} beat={beat} now={now} design={worn.design}
@@ -321,9 +321,9 @@ function DailyCard({ t, en, lobby, daily, guest, beat, now, design, onStart, onA
   const top = (yesterday ? daily.yesterday : daily.ranking).slice(0, 3);
   return (
     <section className="overflow-hidden rounded-[26px] bg-[#13294a] text-white shadow-[0_18px_44px_rgba(19,41,74,.28)]" data-cube-lobby data-cube-daily>
-      <div className="flex items-start gap-1 px-5 pt-5">
+      <div className="px-5 pt-5"><p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11.5px] font-black"><CalendarDays size={12} className="shrink-0 text-[#ffd21a]" /><span className="truncate">{t('dayCube', { date: cubeDayLabel(daily.day, en) })} · {t('nextIn', { time: next })}</span></p></div>
+      <div className="flex items-start gap-1 px-5">
         <div className="min-w-0 flex-1">
-          <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11.5px] font-black"><CalendarDays size={12} className="shrink-0 text-[#ffd21a]" /><span className="truncate">{t('dayCube', { date: cubeDayLabel(daily.day, en) })} · {t('nextIn', { time: next })}</span></p>
           <h2 className="mt-2.5 break-keep text-[26px] font-black leading-[1.12] tracking-[-0.045em]">{t('todayTitle')}</h2>
           <p className="mt-1.5 break-keep text-[13px] font-medium leading-[20px] text-white/70">{t('todayLead', { n: daily.tries })}</p>
         </div>
