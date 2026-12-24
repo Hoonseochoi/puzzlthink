@@ -167,7 +167,7 @@ const ROWS: Row[] = [
   ['wallgo', 'hell', m(20)],                  // 91
   ['kenken', 9, m(18)],                       // 92
   ['slitherlink', 14, m(22), NOMISS],         // 93
-  ['three_story_omok', 'hell', m(25)],        // 94
+  ['three_story_omok', 'hard', m(3), T],      // 94 (12/25: was the 매우 어려움 AI, 50 min; next to nobody beats it, so climbers stopped at 93F)
   ['colorlink', 7, m(2), T],                  // 95
   ['wallgo2', 'hell', m(20), SECOND],         // 96
   ['nonogram', 15, m(7), T],                  // 97

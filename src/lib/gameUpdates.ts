@@ -69,6 +69,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/25', icon: Wrench,
+        ko: { title: '94층 난이도를 낮췄어요', desc: '3층 오목의 매우 어려움 AI가 너무 강해서 93층에서 멈춘 분이 많았어요. 이제 어려움 AI를 4분 30초 안에 이기면 클리어예요.' },
+        en: { title: 'Floor 94 is easier', desc: 'The Very hard Three-Story Omok AI was too strong and kept climbers at floor 93. Now you clear it by beating the Hard AI within 4 min 30 s.' },
+      },
+      {
         date: '12/19', icon: DoorOpen,
         ko: { title: '88층이 3개의 문 층으로 바뀌었어요', desc: '십이장기 매우 어려움 AI 대신 3개의 문을 해요. 제한 시간 20분 안에 한 번의 도전에서 10번째 방까지 연속으로 통과하면 클리어예요. 헬 바둑알을 만나면 바로 1번째 방부터 다시 시작해요.' },
         en: { title: 'Floor 88 is now a Three Doors floor', desc: 'Three Doors replaces the Very hard 12 Janggi AI. Pass 10 rooms in a row in one run within 20 minutes to clear it; meet the hell stone and a new run starts at room 1.' },
