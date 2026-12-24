@@ -1,0 +1,580 @@
+"use client";
+
+// 산타의 빙판 배달 — push Santa across the ice; he slides until something stops him. Deliver to every house.
+//   챌린지: 33 maps every KST day (30 어려움 + 3 우주산타), the same for everybody, shown as Santa's delivery route.
+//           The best score owns a map (time + 5 s per push over the target); a better one takes it. A member's record
+//           on a map is their first completed run: the server starts the clock when the map is first shown and it keeps
+//           running if they leave. After that the map can be played again for fun. Past days stay open, unranked.
+//   연습: endless boards of four levels made in this browser, no sign-in, best scores kept here.
+//   튜토리얼: four little boards (IceTutorial).
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import {
+  ArrowLeft, CalendarDays, Check, Clock, Crown, Flag, GraduationCap, Loader2, Map as MapIcon, Music2, Play, RotateCcw, Sparkles, Swords, Timer, TrendingUp,
+  Trophy, Undo2, Volume2, VolumeX, X,
+} from 'lucide-react';
+import AuthButton from '@/components/AuthButton';
+import { useAuth } from '@/components/AuthProvider';
+import BugReport from '@/components/BugReport';
+import GameUpdates from '@/components/GameUpdates';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameBackLink from '@/components/ui/GameBackLink';
+import ResultAd from '@/components/ResultAd';
+import GameReviews from '@/components/reviews/GameReviews';
+import { MomentCard } from '@/components/MomentShare';
+import PlayAreaAd from '@/components/PlayAreaAd';
+import { checkNewIcons } from '@/components/IconUnlock';
+import { useFocusPlay } from '@/components/focus/focusStore';
+import { announceGameFinished } from '@/lib/gameFinished';
+import { scoreOf, type Board } from '@/lib/ice/engine';
+import { makePractice } from '@/lib/ice/practice';
+import {
+  PRACTICE_LEVELS, TUTORIAL_KEY, countIcePlay, dayLabel, fmtMs, iceDays, iceFinish, iceLobby, iceStart, readBest, saveBest,
+  type IceDay, type IceLobby as Lobby, type IceMap, type IceOutcome, type IceRun, type PracticeLevel,
+} from '@/lib/iceApi';
+import IceStage, { type IceCtl, type Push, type StageInfo } from './IceStage';
+import IceRoute, { HatStone, RouteJumps } from './IceRoute';
+import IceTutorial, { IceHelp } from './IceTutorial';
+import { IceIconStone } from './IceIcons';
+import { IceSky } from './IceSky';
+import { iceSoundOn, play, setIceSound, wakeIceSound } from './iceSound';
+import { IceMusicToggle, useIceMusic } from './iceMusic';
+import { THEME, type Look } from './theme';
+import { toDataUrl } from './art';
+
+type Tab = 'challenge' | 'practice' | 'tutorial';
+type Phase = 'idle' | 'loading' | 'play' | 'sending' | 'done';
+type Practice = { level: PracticeLevel; board: Board; target: number };
+const LEVEL_KEY = 'puzzlthink_ice_level';
+const readLs = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
+const writeLs = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* optional */ } };
+const modeOf = (m: string | null): Tab => (m === 'practice' ? 'practice' : m === 'tutorial' ? 'tutorial' : 'challenge');
+const clockNow = () => performance.now();
+const HAT = toDataUrl(THEME.hat('ttl'));
+
+export default function IceGame() {
+  const t = useTranslations('IceDelivery');
+  const tc = useTranslations('Common');
+  const ts = useTranslations('ShareEvent');
+  const en = useLocale() === 'en';
+  const params = useSearchParams();
+  const { user, ready: authReady } = useAuth();
+  const [tab, setTab] = useState<Tab>(modeOf(params.get('mode')));
+  const [sound, setSound] = useState(true);
+  const [toast, setToast] = useState<string | null>(null);
+  // challenge
+  const [day, setDay] = useState<string | null>(null);      // null = today
+  const [lobby, setLobby] = useState<Lobby | null>(null);
+  const [days, setDays] = useState<IceDay[] | null>(null);
+  const [confirm, setConfirm] = useState<IceMap | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [run, setRun] = useState<IceRun | null>(null);
+  // the server's clock for this run: its elapsed time when ice_start answered, and when that was here (performance.now)
+  const [base, setBase] = useState({ ms: 0, at: 0 });
+  const [outcome, setOutcome] = useState<IceOutcome | null>(null);
+  const [fun, setFun] = useState(false);                     // a finished map played again for fun
+  // practice
+  const [level, setLevel] = useState<PracticeLevel>('easy');
+  const [practice, setPractice] = useState<Practice | null>(null);
+  const [best, setBest] = useState<Partial<Record<PracticeLevel, number>>>({});
+  const [newBest, setNewBest] = useState(false);
+  const making = useRef<{ cancelled: boolean } | null>(null);
+  // play
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [clock, setClock] = useState(0);
+  const [round, setRound] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [info, setInfo] = useState<StageInfo>({ pushes: 0, delivered: 0, houses: 0, done: false });
+  const [doneMs, setDoneMs] = useState(0);
+  const [donePushes, setDonePushes] = useState(0);
+  const ctl = useRef<IceCtl>(null);
+  const finishing = useRef(false);
+  const rankRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const inChallenge = tab === 'challenge' && !!run;
+  const inPractice = tab === 'practice' && !!practice;
+  const playing = phase === 'play' && (inChallenge || inPractice);
+  const look: Look = inChallenge ? (run!.map.level === 'space' ? 'space' : 'snow') : inPractice ? (practice!.level === 'space' ? 'space' : 'snow') : 'snow';
+  const music = useIceMusic(look, playing);
+  useFocusPlay(playing && info.pushes > 0, false);
+
+  useEffect(() => {
+    setSound(iceSoundOn()); // eslint-disable-line react-hooks/set-state-in-effect
+    setBest(readBest());
+    const lv = readLs(LEVEL_KEY);
+    if (lv && (PRACTICE_LEVELS as string[]).includes(lv)) setLevel(lv as PracticeLevel);
+    if (!params.get('mode') && !readLs(TUTORIAL_KEY)) setTab('tutorial');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const showToast = useCallback((text: string) => { setToast(text); window.setTimeout(() => setToast((x) => (x === text ? null : x)), 2800); }, []);
+  const errText = useCallback((e: string) => (e.includes('rate') ? t('errRate') : e.includes('sign_in') ? t('signInLead') : e.includes('not_found') ? t('errNotFound')
+    : e.includes('not_ready') ? t('errNotReady') : e === 'network' || e === 'offline' ? t('offline') : t('error')), [t]);
+
+  // ── the lobby ──
+  const loadLobby = useCallback(async (d: string | null) => {
+    const r = await iceLobby(d);
+    if (r.data) setLobby(r.data);
+    else if (r.error) showToast(errText(r.error));
+  }, [errText, showToast]);
+  useEffect(() => {
+    if (!authReady) return;
+    void loadLobby(day); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [authReady, user?.id, day, loadLobby]);
+  useEffect(() => {
+    if (!authReady || tab !== 'challenge') return;
+    void iceDays().then((r) => setDays(r.data ?? []));
+  }, [authReady, user?.id, tab, lobby?.cleared]);
+
+  // ── the clock: the server's for a challenge run (it keeps running while away), this page's for practice ──
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const tick = () => setElapsed(run && tab === 'challenge' && !fun ? base.ms + clockNow() - base.at : clockNow() - clock);
+    tick();
+    const id = window.setInterval(tick, 100);
+    return () => window.clearInterval(id);
+  }, [phase, run, base, clock, tab, fun]);
+
+  // once the celebration on the board has played, bring the result card up
+  useEffect(() => {
+    if (phase !== 'done') return;
+    const id = window.setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 1500);
+    return () => window.clearTimeout(id);
+  }, [phase]);
+
+  const switchTab = (m: Tab) => {
+    setTab(m);
+    const u = new URL(window.location.href);
+    u.searchParams.set('mode', m);
+    window.history.replaceState(null, '', u);
+    if (m === 'practice' && !practice) void newPractice(level);
+  };
+
+  // ── challenge ──
+  const begin = async (m: IceMap) => {
+    if (!user) { showToast(t('signInLead')); return; }
+    setConfirm(null); setBusy(true); setPhase('loading'); setOutcome(null); setFun(false);
+    const r = await iceStart(m.id);
+    setBusy(false);
+    if (!r.data) { setPhase('idle'); showToast(errText(r.error ?? '')); void loadLobby(day); return; }
+    const v = r.data;
+    setBase({ ms: Math.max(0, v.now - v.startedAt), at: clockNow() });
+    setRun(v); setFun(v.over); setClock(clockNow()); setRound((x) => x + 1); setPhase('play');
+    finishing.current = false;
+    if (!v.over && !m.my) countIcePlay();
+    if (v.over) showToast(t('funNote'));
+  };
+  const ask = (m: IceMap) => { if (m.my) void begin(m); else if (!user) showToast(t('signInLead')); else setConfirm(m); };
+
+  const onDoneChallenge = async (pushes: Push[]) => {
+    if (!run || finishing.current) return;
+    finishing.current = true;
+    setDonePushes(pushes.length);
+    if (fun) { setDoneMs(clockNow() - clock); setPhase('done'); announceGameFinished('win', 900); return; }
+    setDoneMs(base.ms + clockNow() - base.at);
+    setPhase('sending');
+    const r = await iceFinish(run.id, pushes);
+    const o = r.data;
+    if (o && !o.ok && o.why === 'unsolved') { finishing.current = false; setPhase('play'); showToast(t('unsolved')); return; }
+    setOutcome(o ?? { ok: false, why: r.error ?? 'network' });
+    setPhase('done');
+    if (o?.ok) {
+      setDoneMs(o.ms);
+      if (o.badges.length) checkNewIcons(2400);
+      announceGameFinished(o.won ? 'win' : 'loss', 1200);
+    }
+    void loadLobby(day);
+  };
+  const toLobby = () => { setRun(null); setOutcome(null); setPhase('idle'); setFun(false); void loadLobby(day); };
+  const nextMap = () => {
+    if (!lobby) return toLobby();
+    const i = lobby.maps.findIndex((m) => m.id === run?.map.id);
+    const after = [...lobby.maps.slice(i + 1), ...lobby.maps.slice(0, i)].find((m) => !m.my);
+    if (after) { setRun(null); setOutcome(null); setConfirm(after); setPhase('idle'); } else toLobby();
+  };
+
+  // ── practice ──
+  const newPractice = async (lv: PracticeLevel) => {
+    setLevel(lv); writeLs(LEVEL_KEY, lv);
+    if (making.current) making.current.cancelled = true;
+    const stop = { cancelled: false };
+    making.current = stop;
+    setPhase('loading'); setPractice(null); setNewBest(false);
+    const p = await makePractice(lv, undefined, stop);
+    if (stop.cancelled) return;
+    if (!p) { setPhase('idle'); showToast(t('error')); return; }
+    setPractice({ level: lv, board: p.board, target: p.target });
+    setClock(clockNow()); setRound((x) => x + 1); setPhase('play');
+    countIcePlay();
+  };
+  const onDonePractice = (pushes: Push[]) => {
+    const ms = clockNow() - clock;
+    setDoneMs(ms); setDonePushes(pushes.length); setPhase('done');
+    if (practice) { const sc = scoreOf(ms, pushes.length, practice.target); const nb = saveBest(practice.level, Math.round(sc)); setNewBest(nb); if (nb) setBest(readBest()); }
+    announceGameFinished('win', 900);
+  };
+  const again = () => { setClock(clockNow()); setRound((x) => x + 1); setPhase('play'); setNewBest(false); finishing.current = false; };
+
+  // ── what is drawn ──
+  const muted = 'text-white/60';
+  const chip = 'border-white/12 bg-white/[0.06]';
+  const card = 'border-white/10 bg-[#0b1634]/80';
+  const btn = `flex flex-1 items-center justify-center gap-1.5 rounded-2xl border py-3 text-[13px] font-black text-white transition active:scale-[0.97] disabled:opacity-35 ${chip}`;
+  const cta = 'ice-cta flex flex-1 items-center justify-center gap-1.5 rounded-2xl py-3 text-[14px] font-black text-white transition active:scale-[0.97]';
+
+  const header = (
+    <header className="relative z-10 flex min-h-14 items-center justify-between gap-2 border-b border-white/10 bg-[#081230]/75 px-3 py-2 backdrop-blur md:px-6">
+      <div className="flex min-w-[92px] shrink-[1000] items-center gap-2 overflow-hidden">
+        <GameBackLink href="/ice-delivery" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:opacity-100`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink>
+        <span className="hidden h-5 w-px shrink-0 bg-white/15 sm:block" />
+        <h1 className="min-w-0 truncate text-[16px] font-black tracking-[-0.04em] text-white sm:text-[18px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={HAT} alt="" aria-hidden className="mr-1 hidden h-6 w-6 -translate-y-[2px] align-middle sm:inline-block" />{t('title')}
+        </h1>
+      </div>
+      <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <IceHelp t={t} />
+        <GameUpdates game="ice_delivery" /><BugReport dark />
+        <IceMusicToggle music={music} labels={{ on: t('musicOn'), off: t('musicOff') }} />
+        <button type="button" aria-label={t(sound ? 'soundOff' : 'soundOn')} title={t(sound ? 'soundOff' : 'soundOn')} aria-pressed={sound}
+          onClick={() => { const v = !sound; setSound(v); setIceSound(v); wakeIceSound(); if (v) play('nudge'); }}
+          className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
+        <LanguageSwitcher compact dark />
+      </div>
+    </header>
+  );
+
+  const tabs = (
+    <div className={`mb-3 grid grid-cols-3 gap-1 rounded-2xl border p-1 ${chip}`} role="tablist">
+      {(['challenge', 'practice', 'tutorial'] as Tab[]).map((m) => {
+        const on = tab === m;
+        const Icon = m === 'challenge' ? Swords : m === 'practice' ? Sparkles : GraduationCap;
+        return (
+          <button key={m} type="button" role="tab" aria-selected={on} onClick={() => switchTab(m)}
+            className={`flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-2 text-[12.5px] font-black tracking-[-0.02em] transition ${on ? 'ice-tab-on text-white' : muted}`}>
+            <Icon size={14} className="hidden shrink-0 min-[400px]:block" /><span className="truncate">{t(`tab.${m}`)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  // ── the strip over a board ──
+  const target = inChallenge ? run!.target : practice?.target ?? 0;
+  const shownMs = phase === 'done' ? doneMs : elapsed;
+  const over = Math.max(0, info.pushes - target);
+  const strip = (inChallenge || inPractice) ? (
+    <div className="mb-2 flex items-center gap-2">
+      {inChallenge ? (
+        <button type="button" onClick={toLobby} className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11.5px] font-black ${chip} ${muted}`}><MapIcon size={13} />{t('toRoute')}</button>
+      ) : null}
+      <div className="min-w-0 flex-1 leading-4">
+        <p className="truncate text-[12px] font-black text-[#ffd6d6]">
+          {inChallenge ? `${run!.map.level === 'space' ? t('spaceName') : t('mapName', { n: run!.map.slot })} · ${dayLabel(run!.map.day)}${fun ? ` · ${t('funTag')}` : ''}` : `${t('practice')} · ${t(`level.${practice!.level}`)}`}
+        </p>
+        <p className="mt-0.5 flex items-center gap-2 text-[11px] font-bold text-white/55">
+          <span>{t('housesN', { done: info.delivered, all: info.houses })}</span>
+          <span className={over ? 'text-[#ff9aa0]' : ''}>{t('pushesOf', { n: info.pushes, target })}{over ? ` (+${over * 5}${t('sec')})` : ''}</span>
+        </p>
+      </div>
+      <div className="text-right font-mono leading-4">
+        <p className="text-[19px] font-black text-white"><Timer size={13} className="mr-1 inline -translate-y-px" />{fmtMs(shownMs)}</p>
+        <p className="text-[10.5px] font-bold text-white/45">
+          {inChallenge && !fun ? (run!.map.holderScore !== null && !run!.map.mine ? t('toBeat', { s: fmtMs(run!.map.holderScore) }) : t('firstOwner')) : inPractice && best[practice!.level] ? t('bestShort', { s: fmtMs(best[practice!.level]!) }) : t('targetN', { n: target })}
+        </p>
+      </div>
+    </div>
+  ) : null;
+
+  const board = inChallenge ? (
+    <div className="relative">
+      <IceStage key={`c${run!.id}-${round}`} ref={ctl} board={run!.board} look={look} live={phase === 'play'} clock={() => (fun ? clockNow() - clock : base.ms + clockNow() - base.at)}
+        onChange={setInfo} onDone={(p) => void onDoneChallenge(p)} label={t('boardLabel')} />
+      {phase === 'sending' && <div className="pointer-events-none absolute inset-x-0 top-3 mx-auto flex w-fit items-center gap-2 rounded-full bg-black/70 px-4 py-2 text-[12.5px] font-bold text-white"><Loader2 size={14} className="animate-spin" />{t('checking')}</div>}
+    </div>
+  ) : inPractice ? (
+    <IceStage key={`p${round}`} ref={ctl} board={practice!.board} look={look} live={phase === 'play'} clock={() => clockNow() - clock}
+      onChange={setInfo} onDone={onDonePractice} label={t('boardLabel')} />
+  ) : null;
+
+  const controls = phase === 'play' && (inChallenge || inPractice) ? (
+    <div className="mt-3 flex gap-1.5">
+      <button type="button" onClick={() => { wakeIceSound(); ctl.current?.undo(); }} disabled={info.pushes === 0} className={btn}><Undo2 size={15} />{t('undo')}</button>
+      <button type="button" onClick={() => { wakeIceSound(); ctl.current?.restart(); }} disabled={info.pushes === 0} className={btn}><RotateCcw size={14} />{t('restart')}</button>
+      {inPractice && <button type="button" onClick={() => void newPractice(level)} className={btn}><Sparkles size={14} />{t('newBoard')}</button>}
+    </div>
+  ) : null;
+  const keysHint = phase === 'play' && (inChallenge || inPractice) && <p className="mt-2 hidden text-center text-[11px] text-white/40 md:block">{t('keysHint')}</p>;
+
+  const result = phase === 'done' ? (
+    inChallenge ? (
+      <ChallengeResult t={t} outcome={fun ? null : outcome} fun={fun} ms={doneMs} pushes={donePushes} target={target} cta={cta} btn={btn} chip={chip} card={card} muted={muted}
+        onRoute={toLobby} onNext={nextMap} onAgain={() => { setFun(true); again(); }}
+        share={(o) => ({ kind: 'clear' as const, game: 'ice-delivery', url: `/${en ? 'en' : 'ko'}/ice-delivery`, text: ts('momentTimed', { game: tc('iceDelivery'), detail: run!.map.level === 'space' ? t('spaceName') : t('mapName', { n: run!.map.slot }), time: fmtMs(o.score) }) })} />
+    ) : inPractice ? (
+      <div className={`ice-rise mt-3 rounded-[22px] border p-4 ${card}`}>
+        <div className="flex items-start gap-3">
+          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${newBest ? 'bg-[#ffd23e] text-[#1d1606]' : 'bg-[#ff5a5f] text-white'}`}>{newBest ? <Trophy size={22} /> : <Check size={22} />}</div>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[18px] font-black tracking-[-0.03em] text-white">{newBest ? t('resBest') : donePushes <= target ? t('resPerfect') : t('resDone')}</h3>
+            <p className={`mt-0.5 break-keep text-[12.5px] leading-5 ${muted}`}>{donePushes <= target ? t('resPerfectLead', { n: target }) : t('resOverLead', { n: donePushes, target, s: (donePushes - target) * 5 })}</p>
+          </div>
+        </div>
+        <ScoreGrid t={t} ms={doneMs} pushes={donePushes} target={target} chip={chip} muted={muted} extra={[t('statBest'), best[practice!.level] ? fmtMs(best[practice!.level]!) : '—']} />
+        <ResultAd placement="puzzle" className="mt-1" />
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => void newPractice(level)} className={cta}><Sparkles size={15} />{t('newBoard')}</button>
+          <button type="button" onClick={again} className={btn}><RotateCcw size={14} />{t('again')}</button>
+        </div>
+        <GameReviews game="ice_delivery" className="mt-4" />
+        <MomentCard className="mt-4" moment={newBest
+          ? { kind: 'record', game: 'ice-delivery', url: `/${en ? 'en' : 'ko'}/ice-delivery`, text: ts('momentRecord', { game: `${tc('iceDelivery')} ${t(`level.${practice!.level}`)}`, score: fmtMs(scoreOf(doneMs, donePushes, target)) }) }
+          : { kind: 'clear', game: 'ice-delivery', url: `/${en ? 'en' : 'ko'}/ice-delivery`, text: ts('momentTimed', { game: tc('iceDelivery'), detail: t(`level.${practice!.level}`), time: fmtMs(scoreOf(doneMs, donePushes, target)) }) }} />
+      </div>
+    ) : null
+  ) : null;
+
+  const levelPicker = tab === 'practice' && (
+    <div className="mb-3 grid grid-cols-4 gap-1">
+      {PRACTICE_LEVELS.map((lv) => (
+        <button key={lv} type="button" onClick={() => void newPractice(lv)} aria-pressed={level === lv}
+          className={`rounded-xl border px-1 py-1.5 text-center transition ${level === lv ? 'border-[#ff8f8f]/70 bg-[#ff5a5f]/15' : chip}`}>
+          <span className={`block text-[12px] font-black ${level === lv ? 'text-white' : 'text-white/70'}`}>{t(`level.${lv}`)}</span>
+          <span className="block font-mono text-[9.5px] font-bold text-white/45">{t(`levelSize.${lv}`)}</span>
+        </button>
+      ))}
+    </div>
+  );
+
+  // ── challenge lobby parts ──
+  const opensLabel = lobby?.opensOn ? dayLabel(lobby.opensOn) : '';
+  const viewing = lobby?.day ?? null;
+  const isToday = !!lobby && lobby.day === lobby.today;
+  const dayStrip = lobby?.open && days && days.length > 0 && (
+    <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {days.map((d) => {
+        const on = viewing === d.day;
+        return (
+          <button key={d.day} type="button" onClick={() => setDay(d.day === lobby.today ? null : d.day)} aria-pressed={on}
+            className={`flex shrink-0 flex-col items-center rounded-xl border px-2.5 py-1 ${on ? 'border-[#ff8f8f]/70 bg-[#ff5a5f]/18 text-white' : `${chip} text-white/70`}`}>
+            <span className="text-[11.5px] font-black">{d.day === lobby.today ? t('today') : dayLabel(d.day)}</span>
+            <span className="font-mono text-[9.5px] font-bold text-white/50">{d.done}/{d.maps}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const summary = lobby && (
+    <div className={`mb-3 rounded-[22px] border p-3.5 ${card}`}>
+      <div className="flex items-center gap-3">
+        <CalendarDays size={18} className="shrink-0 text-[#ff8f8f]" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] font-black text-white">{!lobby.open ? t('notOpenTitle') : isToday ? t('todayRoute', { d: dayLabel(lobby.day) }) : t('pastRoute', { d: dayLabel(lobby.day) })}</p>
+          <p className={`text-[11.5px] leading-4 ${muted}`}>{!lobby.open ? t('notOpenLead', { d: opensLabel }) : isToday ? <CloseClock t={t} at={lobby.closesAt} now={lobby.now} /> : t('pastLead')}</p>
+        </div>
+        {lobby.open && <div className="text-right"><p className="font-mono text-[18px] font-black text-white">{lobby.maps.filter((m) => m.my?.state === 'done').length}<span className="text-[12px] text-white/45">/{lobby.maps.length}</span></p><p className={`text-[10px] font-bold ${muted}`}>{t('myDeliveries')}</p></div>}
+      </div>
+      {/* the day's ranking at a glance: top three and me */}
+      {lobby.open && (
+        <button type="button" onClick={() => rankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="mt-3 flex w-full items-center gap-2 rounded-2xl bg-white/[0.05] px-2.5 py-2 text-left">
+          <Trophy size={15} className="shrink-0 text-[#ffd23e]" />
+          <span className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+            {lobby.ranking.slice(0, 3).map((r) => (
+              <span key={r.rank + r.nickname} className="flex min-w-0 items-center gap-1">
+                <span className={`font-mono text-[11px] font-black ${r.rank === 1 ? 'text-[#ffd23e]' : 'text-white/60'}`}>{r.rank}</span>
+                <span className="min-w-0 max-w-[72px] truncate text-[11.5px] font-black text-white">{r.nickname}</span>
+                <span className="font-mono text-[10.5px] font-bold text-[#ffb3b3]">{r.points}</span>
+              </span>
+            ))}
+            {lobby.ranking.length === 0 && <span className={`text-[11.5px] ${muted}`}>{t('rankingEmpty')}</span>}
+          </span>
+          <span className="shrink-0 rounded-full bg-[#ff5a5f]/20 px-2 py-0.5 text-[11px] font-black text-[#ffd6d6]">{lobby.me?.rank ? t('myRank', { n: lobby.me.rank, p: lobby.me.points }) : t('rankingAll')}</span>
+        </button>
+      )}
+      {lobby.winner && isToday && (
+        <p className="mt-2 flex items-center gap-1.5 text-[11.5px] font-bold text-white/70"><Crown size={13} className="text-[#ffd23e]" />{t('yesterdayWinner', { d: dayLabel(lobby.winner.day) })}<HatStone name={lobby.winner.nickname} stone={lobby.winner.stone} size={18} /><span className="truncate font-black text-white">{lobby.winner.nickname}</span></p>
+      )}
+    </div>
+  );
+
+  const signIn = authReady && !user && (
+    <div className={`mb-3 flex items-center gap-3 rounded-2xl border px-3 py-2.5 ${card}`}>
+      <Swords size={18} className="shrink-0 text-[#ff8f8f]" />
+      <p className="min-w-0 flex-1 text-[12px] font-bold leading-5 text-white">{t('signInLead')}</p>
+      <AuthButton source="ice_delivery" />
+    </div>
+  );
+
+  const rankingPanel = (
+    <section ref={rankRef} className={`scroll-mt-4 rounded-[22px] border p-4 ${card}`}>
+      <h2 className="mb-1 flex items-center gap-1.5 text-[14px] font-black text-white"><Crown size={15} className="text-[#ffd23e]" />{lobby && !isToday ? t('rankingPast', { d: dayLabel(lobby.day) }) : t('rankingTitle')}</h2>
+      <p className={`mb-2.5 text-[11px] leading-4 ${muted}`}>{t('rankingNote')}</p>
+      {!lobby ? <p className={`py-3 text-center text-[12px] ${muted}`}>…</p> : lobby.ranking.length === 0 ? <p className={`py-3 text-center text-[12px] ${muted}`}>{t('rankingEmpty')}</p> : (
+        <ol className="space-y-1">
+          {lobby.ranking.map((r) => (
+            <li key={r.rank + r.nickname} className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${r.me ? 'bg-[#ff5a5f]/15' : ''}`}>
+              <span className={`w-5 text-center font-mono text-[12px] font-black ${r.rank <= 3 ? 'text-[#ffd23e]' : 'text-white/50'}`}>{r.rank}</span>
+              <HatStone name={r.nickname} stone={r.stone} size={22} />
+              <span className="min-w-0 flex-1 truncate text-[12.5px] font-bold text-white">{r.nickname}</span>
+              <span className="font-mono text-[12px] font-black text-[#ffc2c2]">{r.points}{t('pt')}</span>
+              <span className="w-14 text-right font-mono text-[10.5px] text-white/40">{t('housesShort', { n: r.maps })}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3">
+        <IceIconStone id="icrk1" tier="first" size={34} />
+        <p className="min-w-0 flex-1 break-keep text-[11px] leading-4 text-white/65">{t('iconFirstNote')}</p>
+      </div>
+    </section>
+  );
+
+  const tips = (
+    <section className={`rounded-[22px] border p-4 ${card}`}>
+      <h2 className="mb-2 text-[14px] font-black text-white">{t('tipsTitle')}</h2>
+      <ul className="space-y-1.5 text-[12px] leading-5 text-white/70">
+        {(['t1', 't2', 't3', 't4', 't5'] as const).map((k) => <li key={k} className="flex gap-1.5"><span className="text-[#ff8f8f]">❄</span><span className="break-keep">{t(`tips.${k}`)}</span></li>)}
+      </ul>
+      <div className="mt-3 flex items-center gap-2 border-t border-white/10 pt-3">
+        <IceIconStone id="icclr1" tier="clear" size={34} />
+        <p className="min-w-0 flex-1 break-keep text-[11px] leading-4 text-white/65">{t('iconClearNote')}</p>
+      </div>
+      <p className="mt-3 flex items-center gap-1.5 border-t border-white/10 pt-2.5 text-[11px] text-white/40"><Music2 size={12} />{t('musicCredit', { a: THEME.musicTitle.snow, b: THEME.musicTitle.space })}</p>
+    </section>
+  );
+
+  const route = lobby && (
+    <IceRoute t={t} maps={lobby.open ? lobby.maps : []} preview={!lobby.open} busy={busy} onPick={ask}
+      header={lobby.open ? <div className="pointer-events-none sticky top-2 z-20 flex justify-center px-2 pt-2"><RouteJumps t={t} onRanking={() => rankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} /></div> : null} />
+  );
+
+  const body = tab === 'tutorial' ? (
+    <IceTutorial t={t} onPractice={() => switchTab('practice')} onChallenge={() => switchTab('challenge')} />
+  ) : (inChallenge || inPractice) ? (
+    <>{strip}{board}{controls}{keysHint}<div ref={resultRef} className="scroll-mb-4">{result}</div></>
+  ) : phase === 'loading' ? (
+    <div className={`flex aspect-[8/9] flex-col items-center justify-center gap-3 rounded-[28px] border ${card}`}><div className="ice-loader" /><p className={`text-[12px] ${muted}`}>{tab === 'practice' ? t('making') : t('loading')}</p></div>
+  ) : tab === 'practice' ? (
+    <div className={`flex aspect-[8/9] flex-col items-center justify-center gap-3 rounded-[28px] border ${card}`}>
+      <p className={`text-[13px] ${muted}`}>{t('practicePick')}</p>
+      <button type="button" onClick={() => void newPractice(level)} className="ice-cta rounded-2xl px-6 py-3 text-[14px] font-black text-white">{t('newBoard')}</button>
+    </div>
+  ) : (
+    <>{signIn}{summary}{dayStrip}{route ?? <div className={`flex aspect-[8/9] items-center justify-center rounded-[28px] border ${card}`}><div className="ice-loader" /></div>}</>
+  );
+
+  const showAside = !(inChallenge || inPractice) || phase === 'done';
+  return (
+    <div className="relative min-h-screen overflow-hidden text-white">
+      <IceSky look={look} />
+      <div className="relative z-10">
+        {header}
+        <main className="relative px-3 py-4 sm:px-5 sm:py-6">
+          <div className="mx-auto grid w-full max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,560px)_340px] lg:justify-center">
+            <div className="min-w-0">
+              {!(inChallenge || inPractice) || phase === 'done' ? tabs : null}
+              {levelPicker}
+              {body}
+            </div>
+            {!playing && <PlayAreaAd grid tone="dark" />}
+            <aside className={`space-y-4 ${showAside ? '' : 'hidden lg:block'}`}>{tab === 'challenge' && rankingPanel}{tips}</aside>
+          </div>
+        </main>
+      </div>
+      {confirm && (
+        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center" role="dialog" aria-modal="true" aria-label={t('confirmTitle')} onClick={() => setConfirm(null)}>
+          <div className="ice-rise w-full max-w-[410px] rounded-[26px] border border-[#ff8f8f]/35 bg-[#0d1838] p-5" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-[11px] font-black text-[#ff9aa0]">{confirm.level === 'space' ? t('spaceName') : t('mapName', { n: confirm.slot })} · {t('targetN', { n: confirm.target })}</p>
+                <h2 className="text-[19px] font-black tracking-[-0.03em] text-white">{t('confirmTitle')}</h2>
+              </div>
+              <button type="button" onClick={() => setConfirm(null)} aria-label={t('close')} className="text-white/45"><X size={18} /></button>
+            </div>
+            <ul className="mt-3 space-y-2 text-[13px] leading-5 text-white/80">
+              <li className="flex gap-2"><Timer size={15} className="mt-0.5 shrink-0 text-[#ff8f8f]" /><span className="break-keep">{t('confirmClock')}</span></li>
+              <li className="flex gap-2"><Clock size={15} className="mt-0.5 shrink-0 text-[#ff8f8f]" /><span className="break-keep">{t('confirmAway')}</span></li>
+              <li className="flex gap-2"><Flag size={15} className="mt-0.5 shrink-0 text-[#ff8f8f]" /><span className="break-keep">{t('confirmFirst')}</span></li>
+              <li className="flex gap-2"><Trophy size={15} className="mt-0.5 shrink-0 text-[#ffd23e]" /><span className="break-keep">{t('confirmScore', { n: confirm.target })}</span></li>
+              <li className="flex gap-2"><Crown size={15} className="mt-0.5 shrink-0 text-[#ffd23e]" /><span className="break-keep">{confirm.holder ? t('confirmSteal', { name: confirm.holder, s: fmtMs(confirm.holderScore ?? 0) }) : t('confirmClaim')}</span></li>
+              {lobby && !isToday && <li className="flex gap-2 text-[#ffd6a0]"><CalendarDays size={15} className="mt-0.5 shrink-0" /><span className="break-keep">{t('confirmPast')}</span></li>}
+            </ul>
+            <button type="button" disabled={busy} onClick={() => void begin(confirm)} className="ice-cta mt-4 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-white"><Play size={17} className="fill-current" />{t('confirmGo')}</button>
+          </div>
+        </div>
+      )}
+      {toast && <p className="pointer-events-none fixed inset-x-0 bottom-6 z-[95] mx-auto w-fit max-w-[90%] rounded-full bg-black/85 px-4 py-2 text-center text-[12.5px] font-bold text-white shadow-lg">{toast}</p>}
+    </div>
+  );
+}
+
+type T = ReturnType<typeof useTranslations<'IceDelivery'>>;
+
+function CloseClock({ t, at, now: server }: { t: T; at: number; now: number }) {
+  // counts down from the server's time when the lobby came (this device's clock may be off)
+  const [now, setNow] = useState(server);
+  useEffect(() => {
+    const t0 = performance.now();
+    const id = window.setInterval(() => setNow(server + performance.now() - t0), 1000);
+    return () => window.clearInterval(id);
+  }, [server]);
+  const left = Math.max(0, at - now), h = Math.floor(left / 3600000), m = Math.floor((left % 3600000) / 60000);
+  return <>{t('closesIn', { h, m })}</>;
+}
+
+function ScoreGrid({ t, ms, pushes, target, chip, muted, extra }: { t: T; ms: number; pushes: number; target: number; chip: string; muted: string; extra?: [string, string] }) {
+  const over = Math.max(0, pushes - target);
+  const cells: [string, string][] = [[t('statTime'), fmtMs(ms)], [t('statPushes'), `${pushes}${over ? ` (+${over})` : ''}`], [t('statScore'), fmtMs(scoreOf(ms, pushes, target))]];
+  if (extra) cells.push(extra);
+  return (
+    <dl className={`mt-3 grid gap-1.5 text-center ${cells.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+      {cells.map(([k, v]) => (
+        <div key={k} className={`rounded-xl border px-1 py-2 ${chip}`}><dt className={`text-[10px] font-bold ${muted}`}>{k}</dt><dd className="font-mono text-[15px] font-black text-white">{v}</dd></div>
+      ))}
+    </dl>
+  );
+}
+
+/** Under the board once a challenge run is over: what the server made of it. */
+function ChallengeResult({ t, outcome, fun, ms, pushes, target, cta, btn, chip, card, muted, onRoute, onNext, onAgain, share }: {
+  t: T; outcome: IceOutcome | null; fun: boolean; ms: number; pushes: number; target: number; cta: string; btn: string; chip: string; card: string; muted: string;
+  onRoute: () => void; onNext: () => void; onAgain: () => void; share: (o: Extract<IceOutcome, { ok: true }>) => Parameters<typeof MomentCard>[0]['moment'];
+}) {
+  const o = outcome && outcome.ok ? outcome : null;
+  const why = outcome && !outcome.ok ? outcome.why : null;
+  let title: string, lead: string, tone: 'gold' | 'win' | 'plain' | 'bad' = 'plain';
+  if (fun) { title = pushes <= target ? t('resPerfect') : t('resDone'); lead = t('funLead'); }
+  else if (!o) { title = t('resRejected'); lead = why === 'network' || why === 'offline' ? t('offline') : t('resRejectedLead'); tone = 'bad'; }
+  else if (o.flag) { title = t('resFlagged'); lead = t('resFlaggedLead'); tone = 'bad'; }
+  else if (!o.counted) { title = t('resPastDone'); lead = t('resPastLead', { s: fmtMs(o.score) }); }
+  else if (o.won && o.stolen) { title = t('resStolen', { name: o.rival ?? '' }); lead = t('resStolenLead', { s: fmtMs(o.score), prev: fmtMs(o.prevScore ?? 0), p: o.points }); tone = o.points > 1 ? 'gold' : 'win'; }
+  else if (o.won) { title = t('resClaim'); lead = t('resClaimLead', { s: fmtMs(o.score), p: o.points }); tone = o.points > 1 ? 'gold' : 'win'; }
+  else { title = t('resSlower'); lead = t('resSlowerLead', { s: fmtMs(o.score), h: fmtMs(o.prevScore ?? 0) }); }
+  const moved = !!o?.won && !!o.rank && o.prevRank !== o.rank;
+  return (
+    <div className={`ice-rise mt-3 rounded-[22px] border p-4 ${tone === 'gold' ? 'ice-gold-card border-transparent' : card}`}>
+      <div className="flex items-start gap-3">
+        {o?.won ? <IceIconStone id="icres" tier={tone === 'gold' ? 'first' : 'clear'} size={52} /> : (
+          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${tone === 'bad' ? 'bg-[#ff2d55]/20 text-[#ff7a92]' : 'bg-white/10 text-white'}`}>{tone === 'bad' ? <Flag size={20} /> : <Check size={22} />}</div>
+        )}
+        <div className="min-w-0 flex-1">
+          <h3 className="break-keep text-[18px] font-black tracking-[-0.03em] text-white">{title}</h3>
+          <p className={`mt-0.5 break-keep text-[12.5px] leading-5 ${muted}`}>{lead}</p>
+        </div>
+      </div>
+      <ScoreGrid t={t} ms={o?.ms ?? ms} pushes={o?.pushes ?? pushes} target={o?.target ?? target} chip={chip} muted={muted} />
+      {o && moved && <p className="mt-2 flex items-center justify-center gap-1 text-[12px] font-black text-[#7bff9e]"><TrendingUp size={13} />{o.prevRank ? t('rankMove', { from: o.prevRank, to: o.rank ?? 0 }) : t('rankNew', { to: o.rank ?? 0 })}</p>}
+      {o && o.badges.length > 0 && <p className="ice-pop mt-2 text-center text-[12px] font-black text-[#ffd76a]">{t('resBadges')}</p>}
+      <ResultAd placement="puzzle" className="mt-1" />
+      <div className="flex flex-wrap gap-1.5">
+        <button type="button" onClick={onNext} className={cta}><Play size={15} className="fill-current" />{t('nextHouse')}</button>
+        <button type="button" onClick={onRoute} className={btn}><MapIcon size={14} />{t('toRoute')}</button>
+        <button type="button" onClick={onAgain} className={btn}><RotateCcw size={14} />{t('playFun')}</button>
+      </div>
+      {o && !o.flag && <MomentCard className="mt-4" moment={share(o)} />}
+      <GameReviews game="ice_delivery" className="mt-4" />
+    </div>
+  );
+}

@@ -63,6 +63,7 @@ function weight(ref: IconRef | null): number {
     case 'choice': return CH_WEIGHT[ref.tier];
     case 'parking': return PK_WEIGHT[ref.tier];
     case 'cube': return ref.tier === 'king' ? 852 : 374; // the 3-day 1st place sits with the #1 crowns, the clear with the first wins
+    case 'santa': return ref.tier === 'first' ? 845 : 372; // the day's 1st sits with the #1 crowns, the clear with the first wins
     case 'snug': return PS_WEIGHT[ref.tier];
     case 'luck': return TD_WEIGHT[ref.rooms];
     case 'curse': return 720; // 1 in 243: between room 10 (1 in 58) and room 15 (1 in 438)
@@ -232,6 +233,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'app' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('appLine')}</p>}
         {heroRef?.kind === 'cube' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`cbLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'santa' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`sdLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'snug' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`psLine_${heroRef.tier}`)}</p>}
         {lucky && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/80" style={{ animationDelay: '.55s' }}>{heroRef?.kind === 'curse' ? t('tdLine_curse', curseArgs) : t(heroRef?.kind === 'luck' ? `tdLine_${heroRef.rooms}` : 'tdLine_crown')}</p>}
         {heroRef?.kind === 'luck' && <p className="icon-chip relative mt-2 inline-flex items-center gap-1 rounded-full bg-[#ffd25e]/15 px-3 py-1 text-[12px] font-black text-[#ffe9a0]" style={{ animationDelay: '.6s' }}>{t(`tdOdds_${heroRef.rooms}`)}</p>}

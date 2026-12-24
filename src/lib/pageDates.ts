@@ -12,7 +12,7 @@ const EN_REVISED: [date: string, paths: string[]][] = [
     '/blind-gomoku', '/hexagon', '/nine-mens-morris', '/slitherlink', '/nonogram', '/star-battle', '/binairo', '/masyu', '/nurikabe', '/hitori', '/kenken',
     '/hex-slitherlink', '/light-up', '/kakuro',
     '/one-stroke', '/color-link', '/magic-square', '/2048', '/block-stack', '/russian-janggi', '/laser-janggi', '/four-three', '/time-auction', '/three-doors',
-    '/parking', '/puzzle-snug', '/fog-slither', '/puzzle-cube', '/choice-holdem', '/gold-silver-bronze',
+    '/ice-delivery', '/parking', '/puzzle-snug', '/fog-slither', '/puzzle-cube', '/choice-holdem', '/gold-silver-bronze',
     // Guides and articles.
     '/slitherlink/guide', '/masyu/guide', '/nonogram/guide', '/star-battle/guide', '/binairo/guide', '/nurikabe/guide', '/hitori/guide', '/kenken/guide',
     '/hex-slitherlink/guide', '/light-up/guide', '/color-link/guide', '/one-stroke/guide', '/magic-square/guide',

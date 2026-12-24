@@ -36,6 +36,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'hidden-word-plus': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'hit-stay': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'hitori': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
+  'ice-delivery': ['BugReport', 'GameGate', 'IceDelivery', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PropositionGo'],
   'icons': ['IconCollection', 'Lab'],
   'indian-poker': ['BugReport', 'GameGate', 'IndianPoker', 'IndianPokerOnline', 'IndianPokerTutorial', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'janggi': ['BugReport', 'GameGate', 'Janggi', 'JanggiGuide', 'JanggiOnline', 'JanggiTutorial', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],

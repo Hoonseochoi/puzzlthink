@@ -18,6 +18,7 @@ export function makeLoopMusic(SRC: string, KEY: string) {
   const writeOn = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* optional */ } };
   let engine: Engine | null = null;
   let loading: Promise<void> | null = null;
+  let armed = false; // the player has tapped: a track held at 0 (another one is playing) may now boot when raised
 
   /** Plays the buffer from `at`, fading in and, FADE before its end, out while the next copy fades in. */
   function schedule(e: Engine, at: number) {
@@ -77,12 +78,19 @@ export function makeLoopMusic(SRC: string, KEY: string) {
     const levelRef = useRef(level);
 
     useEffect(() => { const v = readOn(); onRef.current = v; setOn(v); }, []);
-    useEffect(() => { levelRef.current = level; if (onRef.current && engine) setLevel(level, 1.2); }, [level]);
+    useEffect(() => {
+      levelRef.current = level;
+      if (!onRef.current) return;
+      if (engine) setLevel(level, 1.2);
+      else if (armed && level > 0) void boot().then(() => { if (engine && onRef.current) { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
+    }, [level]);
 
     // start on the first tap or key, if music is on
     useEffect(() => {
       const first = () => {
-        if (!onRef.current) return;
+        armed = true;
+        // a track held at 0 is not fetched until it is wanted (산타의 빙판 배달 keeps two, one per look)
+        if (!onRef.current || levelRef.current <= 0) return;
         void boot().then(() => { if (engine && onRef.current && document.visibilityState === 'visible') { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
       };
       window.addEventListener('pointerdown', first, { once: true });
@@ -118,7 +126,7 @@ export function makeLoopMusic(SRC: string, KEY: string) {
         onRef.current = v;
         setOn(v);
         writeOn(v);
-        if (v) void boot().then(() => { if (engine) { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
+        if (v && (engine || levelRef.current > 0)) void boot().then(() => { if (engine) { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
         else if (engine) { const e = engine; setLevel(0, 0.5); window.setTimeout(() => { if (!onRef.current) void e.ctx.suspend(); }, 600); }
       },
     }), [on]);

@@ -53,6 +53,7 @@ const GAMES: { path: string; id: string; label: string }[] = [
   { path: '/three-doors', id: 'three_doors', label: 'threeDoors' },
   { path: '/fog-slither', id: 'fog_slither', label: 'fogSlither' },
   { path: '/puzzle-cube', id: 'puzzle_cube', label: 'puzzleCube' },
+  { path: '/ice-delivery', id: 'ice_delivery', label: 'iceDelivery' },
   { path: '/puzzle-snug', id: 'puzzle_snug', label: 'puzzleSnug' },
   { path: '/parking', id: 'parking', label: 'parking' },
   { path: '/mystery-sign', id: 'mystery_sign', label: 'mysterySign' },

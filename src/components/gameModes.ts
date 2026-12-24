@@ -145,6 +145,9 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 퍼즐 스너그: today's 30 maps (runs replayed on the server: snug_*, src/lib/snugApi.ts), practice, the tutorial.
   // 퍼즐 스너그: the challenge and every 대결 board come from the server (snug_*, snug_bt_*); friend and open rooms seat
   // 2–4 people on the same board (src/lib/snugRoom.ts), no AI seats.
+  iceDelivery: {
+    path: '/ice-delivery', solo: true, ai: [{ label: 'iceChallenge', query: 'mode=challenge' }, { label: 'icePractice', query: 'mode=practice' }, { label: 'iceTutorial', query: 'mode=tutorial' }], rooms: [],
+  },
   puzzleSnug: {
     path: '/puzzle-snug', solo: true, ai: [{ label: 'snugChallenge', query: 'mode=challenge' }, { label: 'snugPractice', query: 'mode=practice' }, { label: 'snugTutorial', query: 'mode=tutorial' }],
     rooms: [{ label: 'snugRoom', create: prepareSnugRoom, openMin: 2, play: 'mode=practice', fillAi: false }], useRoom: useSnugRoom,

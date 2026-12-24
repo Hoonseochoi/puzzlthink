@@ -6,6 +6,7 @@ import { KakuroKeyArt } from '@/components/kakuro/KakuroKeyArt';
 import { ParkingKeyArt } from '@/components/parking/ParkingArt';
 import { CubeKeyArt } from '@/components/puzzleCube/CubeShowcase';
 import { SnugKeyArt } from '@/components/puzzleSnug/SnugShowcase';
+import { IceKeyArt } from '@/components/iceDelivery/IceShowcase';
 import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, LightUpArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
 import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt, WallGoArt } from './BoardScenes';
 import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySignArt, NemoCountArt, PiggyBankKeyArt } from './BrainScenes';
@@ -19,7 +20,7 @@ import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, Gr
  */
 /** Games whose key art below is animated (the others show their still art: StillArt.tsx). */
 export const ANIMATED_ART: ReadonlySet<GameId> = new Set<GameId>([
-  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors',
+  'slitherlink', 'fogSlither', 'wallgo2', 'hiddenWord', 'puzzleCube', 'puzzleSnug', 'parking', 'threeDoors', 'iceDelivery',
   'nonogram', 'starbattle', 'binairo', 'colorlink', 'onestroke', 'masyu', 'sudoku', 'kenken', 'lightup', 'kakuro',
   'nurikabe', 'hitori', 'magicswap', 'merge2048', 'hexslither', 'blockstack', 'propositionGo', 'equationTower',
   'flipOmok', 'blindGomoku', 'pointOmok', 'nineMensMorris', 'laserJanggi', 'monorail', 'wallgo',
@@ -48,6 +49,7 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'parking': return <ParkingKeyArt />;
     case 'puzzleCube': return <CubeKeyArt />;
     case 'puzzleSnug': return <SnugKeyArt />;
+    case 'iceDelivery': return <IceKeyArt />;
     case 'nurikabe': return <NurikabeArt />;
     case 'hitori': return <HitoriArt />;
     case 'magicswap': return <MagicSwapArt />;
