@@ -1848,14 +1848,14 @@ for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...l
 // 게임 리뷰 (src/components/reviews): one note for every game that has reviews.
 const REVIEW_NOTE: GameUpdate = {
   date: '12/24', icon: MessageSquareText,
-  ko: { title: '게임이 끝나면 별점과 리뷰를 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별점을 고르고 짧은 리뷰를 써 보세요. 리뷰 옆에는 그 사람의 게임 기록이 함께 보여요.' },
-  en: { title: 'Rate and review a game when it ends', desc: 'Pick your stars and write a short review on the result screen or the game page. Each review shows its author\'s record in that game.' },
+  ko: { title: '게임이 끝나면 별점과 리뷰를 남길 수 있어요', desc: '결과 화면이나 게임 페이지에서 별을 누르면 바로 등록되고, 짧은 글도 덧붙일 수 있어요. 리뷰 옆에는 그 사람의 게임 기록이 함께 보여요.' },
+  en: { title: 'Rate and review a game when it ends', desc: 'Tap your stars on the result screen or the game page and they are posted at once; add a short text if you like. Each review shows its author\'s record in that game.' },
 };
 // 미스터리 사인 takes stars only (a text could give its hidden rule away).
 const STARS_NOTE: GameUpdate = {
   ...REVIEW_NOTE,
-  ko: { title: '게임이 끝나면 별점을 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별점을 고를 수 있어요. 숨은 규칙이 알려지지 않게 이 게임은 별점만 받아요.' },
-  en: { title: 'Rate the game when it ends', desc: 'Pick your stars on the result screen or the game page. This game takes stars only, so the hidden rule stays hidden.' },
+  ko: { title: '게임이 끝나면 별점을 남길 수 있어요', desc: '결과 화면과 게임 페이지에서 별을 누르면 바로 등록돼요. 숨은 규칙이 알려지지 않게 이 게임은 별점만 받아요.' },
+  en: { title: 'Rate the game when it ends', desc: 'Tap your stars on the result screen or the game page and they are posted at once. This game takes stars only, so the hidden rule stays hidden.' },
 };
 const NO_REVIEWS = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion']); // events, and 퍼즐 크라임 with reviews of its own
 for (const [key, log] of Object.entries(GAME_UPDATES)) {

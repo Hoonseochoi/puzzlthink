@@ -1,9 +1,9 @@
 "use client";
 
 // The inside of a 게임 리뷰 card (GameReviews loads it when the card is near the screen): the average, my review or the
-// stars to tap, and the newest reviews. Everything before a tap has a fixed height, so loading moves nothing.
+// stars to tap (a tap posts them), and the newest reviews. Everything before a tap has a fixed height, so loading moves nothing.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, Eye, EyeOff, Flag, LogIn, PenLine, Star, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Eye, EyeOff, Flag, LogIn, PenLine, Star, Trash2 } from 'lucide-react';
 import { useAuth } from '../AuthProvider';
 import { Stone } from '../StoneAvatar';
 import {
@@ -15,10 +15,10 @@ import type { GameId } from '@/lib/stats';
 
 const UI = {
   ko: {
-    star: (n: number) => `별 ${n}개`, words: ['', '별로예요', '아쉬워요', '괜찮아요', '재밌어요', '최고예요'], tap: '별을 눌러 리뷰를 남겨 주세요',
+    star: (n: number) => `별 ${n}개`, words: ['', '별로예요', '아쉬워요', '괜찮아요', '재밌어요', '최고예요'], tap: '별을 누르면 바로 등록돼요', saving: '등록 중…', saved: '별점을 등록했어요',
     count: (n: number) => `리뷰 ${n.toLocaleString('ko-KR')}개`, none: '아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요.', loading: '리뷰를 불러오는 중…', failed: '리뷰를 불러오지 못했어요.', retry: '다시 불러오기',
     guest: '로그인하면 리뷰를 남길 수 있어요', signIn: '로그인', notYet: '한 판을 끝내면 리뷰를 남길 수 있어요', banned: (t: string) => `채팅 제한 중이라 ${t}까지 리뷰를 쓸 수 없어요`,
-    placeholder: '어떤 점이 좋았거나 아쉬웠나요? (안 써도 돼요)', starsOnlyNote: '이 게임은 숨은 규칙이 알려지지 않게 별점만 받아요.', post: '등록', posting: '등록 중…', cancel: '취소',
+    placeholder: '한 줄 더 남겨 주세요. 어떤 점이 좋았나요? (안 써도 돼요)', starsOnlyNote: '이 게임은 숨은 규칙이 알려지지 않게 별점만 받아요.', post: '글 등록', posting: '등록 중…', close: '닫기',
     mine: '내 리뷰', edit: '수정', del: '삭제', delAsk: '내 리뷰를 지울까요?', delFailed: '지우지 못했어요. 잠시 뒤에 다시 해 주세요.', hiddenMine: '신고로 가려져 나에게만 보여요', hidden: '가려진 리뷰',
     member: '회원', staff: '퍼띵 운영자', starsOnly: '별점만 남겼어요', more: '더 보기', moreLoading: '불러오는 중…',
     report: '신고', reportAsk: '이 리뷰를 신고할까요? 서로 다른 세 명이 신고하면 가려져요.', reported: '신고했어요', hide: '가리기', show: '다시 보이기',
@@ -30,10 +30,10 @@ const UI = {
     } satisfies Record<ReviewRefusal, string>,
   },
   en: {
-    star: (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`, words: ['', 'Not for me', 'Could be better', 'Okay', 'Fun', 'Loved it'], tap: 'Tap a star to leave a review',
+    star: (n: number) => `${n} ${n === 1 ? 'star' : 'stars'}`, words: ['', 'Not for me', 'Could be better', 'Okay', 'Fun', 'Loved it'], tap: 'Tap a star and it is posted', saving: 'Posting…', saved: 'Your stars are posted',
     count: (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'review' : 'reviews'}`, none: 'No reviews yet. Be the first.', loading: 'Loading reviews…', failed: 'Could not load the reviews.', retry: 'Try again',
     guest: 'Sign in to leave a review', signIn: 'Sign in', notYet: 'Finish one game to leave a review', banned: (t: string) => `You are muted, so no reviews until ${t}`,
-    placeholder: 'What did you like or miss? (optional)', starsOnlyNote: 'Stars only here, so the hidden rule stays hidden.', post: 'Post', posting: 'Posting…', cancel: 'Cancel',
+    placeholder: 'Add a line? What did you like or miss? (optional)', starsOnlyNote: 'Stars only here, so the hidden rule stays hidden.', post: 'Post text', posting: 'Posting…', close: 'Close',
     mine: 'My review', edit: 'Edit', del: 'Delete', delAsk: 'Delete your review?', delFailed: 'Could not delete it. Please try again shortly.', hiddenMine: 'Hidden after reports; only you see it', hidden: 'Hidden review',
     member: 'Member', staff: 'PUZZLTHINK staff', starsOnly: 'Stars only', more: 'Show more', moreLoading: 'Loading…',
     report: 'Report', reportAsk: 'Report this review? It is hidden once three different members report it.', reported: 'Reported', hide: 'Hide', show: 'Show again',
@@ -73,6 +73,9 @@ export default function ReviewPanel({ game, place, dark, en }: { game: GameId; p
   const [draft, setDraft] = useState<{ stars: number; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [starState, setStarState] = useState<'saving' | 'saved' | null>(null);
+  const wanted = useRef<number | null>(null); // the last star tapped and not sent yet
+  const sending = useRef<Promise<void> | null>(null);
   const starsOnly = STARS_ONLY.has(game);
 
   // One more than the rows shown: my own review sits above the list, not in it.
@@ -100,23 +103,49 @@ export default function ReviewPanel({ game, place, dark, en }: { game: GameId; p
   const others = (page?.items ?? []).filter((r) => !r.mine);
   const canWrite = !!me?.member && !me.banned_until && (place === 'result' || me.can_write || !!mine);
 
-  const pick = (stars: number) => { setErr(null); setDraft((d) => ({ stars, body: d?.body ?? '' })); };
+  // One tap posts the stars (owner, 12/24); the text is an extra. The first tap goes out at once, and stars changed after
+  // it are sent together once the finger rests, since the server allows only a few saves a day.
+  const sendStars = async (body: string) => {
+    for (let first = true; ; first = false) {
+      if (!first) await new Promise((done) => window.setTimeout(done, 700));
+      const stars = wanted.current;
+      if (stars === null) break;
+      wanted.current = null;
+      const refused = await saveGameReview(game, stars, body, place === 'result');
+      if (refused) { wanted.current = null; setStarState(null); setErr(ui.err[refused] ?? ui.err.error); return; }
+      if (wanted.current === null) setStarState('saved');
+      await load();
+    }
+  };
+  const pick = (stars: number) => {
+    setErr(null);
+    setDraft((d) => ({ stars, body: d?.body ?? '' }));
+    if (starState && draft?.stars === stars) return; // on its way or saved already
+    setStarState('saving');
+    wanted.current = stars;
+    sending.current ??= sendStars(starsOnly ? '' : mine?.body ?? '').finally(() => { sending.current = null; });
+  };
+  const close = () => { setDraft(null); setErr(null); setStarState(null); };
   const submit = async () => {
     if (!draft || busy) return;
     setBusy(true); setErr(null);
-    const refused = await saveGameReview(game, draft.stars, starsOnly ? '' : draft.body.trim(), place === 'result');
+    wanted.current = null; // this save carries the stars too
+    await sending.current;
+    const refused = await saveGameReview(game, draft.stars, draft.body.trim(), place === 'result');
     setBusy(false);
     if (refused) { setErr(ui.err[refused] ?? ui.err.error); return; }
-    setDraft(null);
+    close();
     await load();
   };
   const remove = async () => {
     if (busy || !window.confirm(ui.delAsk)) return;
     setBusy(true);
+    wanted.current = null;
+    await sending.current;
     const ok = await deleteGameReview(game);
     setBusy(false);
     if (!ok) { setErr(ui.delFailed); return; }
-    setDraft(null); setErr(null);
+    close();
     await load();
   };
   const more = async () => {
@@ -192,7 +221,11 @@ export default function ReviewPanel({ game, place, dark, en }: { game: GameId; p
               })}
             </div>
             <div className="flex h-[28px] items-center justify-between gap-2">
-              <p className={`min-w-0 truncate text-[12px] font-bold ${dim}`}>{draft ? ui.words[draft.stars] : hint}</p>
+              {/* closed before the stars were refused: say so here, the text box is gone */}
+              <p role={err && !draft ? 'alert' : 'status'} className={`flex min-w-0 items-center gap-1 text-[12px] font-bold ${err && !draft ? (dark ? 'text-[#ff9b8f]' : 'text-[#c2410c]') : dim}`}>
+                {draft && starState === 'saved' && <Check size={13} strokeWidth={3} className={`shrink-0 ${dark ? 'text-[#7ff0bf]' : 'text-[#0f8a5f]'}`} />}
+                <span className="truncate">{!draft ? err ?? hint : starState ? ui[starState] : ui.words[draft.stars]}</span>
+              </p>
               {page && !me?.member && ready && configured && <button type="button" onClick={() => { markSignupSource(place === 'result' ? 'result' : 'other'); void signIn(); }} className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[12px] font-black ${dark ? 'bg-white text-[#0a0b10]' : 'bg-[#17201e] text-white'}`}><LogIn size={13} />{ui.signIn}</button>}
             </div>
             {draft && (
@@ -205,8 +238,8 @@ export default function ReviewPanel({ game, place, dark, en }: { game: GameId; p
                 <p role={err ? 'alert' : undefined} className={`mt-1 min-h-5 break-keep text-[12px] font-bold leading-5 ${err ? (dark ? 'text-[#ff9b8f]' : 'text-[#c2410c]') : dim}`}>{err ?? (starsOnly ? '' : `${draft.body.length} / ${REVIEW_MAX}`)}</p>
                 <div className="mt-1 flex items-center gap-2">
                   {mine && <button type="button" disabled={busy} onClick={remove} className={`${small} !px-3 !py-2`}><Trash2 size={13} />{ui.del}</button>}
-                  <button type="button" disabled={busy} onClick={() => { setDraft(null); setErr(null); }} className={`${small} ml-auto !px-3.5 !py-2`}>{ui.cancel}</button>
-                  <button type="button" disabled={busy} onClick={submit} className="rounded-full bg-[#ffc23d] px-5 py-2 text-[13px] font-black text-[#2b1d00] transition hover:brightness-110 disabled:opacity-50">{busy ? ui.posting : ui.post}</button>
+                  <button type="button" disabled={busy} onClick={close} className={`${small} ml-auto !px-3.5 !py-2`}>{ui.close}</button>
+                  {!starsOnly && <button type="button" disabled={busy || (!draft.body.trim() && !mine?.body && !err)} onClick={submit} className="rounded-full bg-[#ffc23d] px-5 py-2 text-[13px] font-black text-[#2b1d00] transition hover:brightness-110 disabled:opacity-50">{busy ? ui.posting : ui.post}</button>}
                 </div>
               </div>
             )}
