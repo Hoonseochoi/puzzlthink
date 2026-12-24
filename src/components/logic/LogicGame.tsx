@@ -53,6 +53,7 @@ import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import SlideList from '@/components/stealMaps/SlideList';
 import MyMapsFold from '@/components/stealMaps/MyMapsFold';
 
@@ -383,7 +384,8 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     setUnsure(cleared && !data);
     setResult(data ?? { ok: false, ms: at, rank: null, total: null, maps: null });
     if (data) reportGame(`${game}-${r.run}`, game, 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms });
-    else announceGameFinished(cleared ? 'win' : 'loss'); // no answer from the server: the run still ended here
+    if (data?.ok && !data.flagged) offerPush('map-taken');
+    if (!data) announceGameFinished(cleared ? 'win' : 'loss'); // no answer from the server: the run still ended here
     setListTick((n) => n + 1);
   };
 

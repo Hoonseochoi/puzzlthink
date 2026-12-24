@@ -21,6 +21,7 @@ import { ResultSupportCard } from '@/components/SupportLink';
 import { SLITHER_SIZES, type Mark, type SlitherSize, type Puzzle, formatClock, generatePuzzle, hintEdges, isSolved, loopOrder, newSeed } from '@/lib/slitherlink';
 import { type BoardRow, type FinishResult, type RankRow, type ReplayStep, type RivalRow, type SavedRun, type SlitherRun, boardPath, countPractice, fetchBoard, fetchBoards, fetchMe, fetchRanking, fetchSaved, fetchWallet, fetchRivals, finishCleared, finishRun, pauseRun, payHint, resumeRun, startBeat, startNew, watchToken, beatRun, BEAT_MS } from '@/lib/slitherChallenge';
 import { reportGame } from '@/lib/stats';
+import { offerPush } from '@/lib/push/offer';
 import SlitherHistory from './SlitherHistory';
 import ClearRate from '../ClearRate';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from './SlitherBoard';
@@ -335,6 +336,7 @@ export default function SlitherGame() {
     dropSave('run');
     setResult(data ?? { ok: false, ms: clockNow() - startRef.current, rank: null, total: null });
     if (data) reportGame(`slitherlink-${r.run}`, 'slitherlink', 'solo', data.ok ? 'win' : 'loss', { kind: mode === 'beat' ? 'beat' : 'new', ms: data.ms, hints: hintsRef.current });
+    if (data?.ok && !data.flagged) offerPush('map-taken');
     setListTick((n) => n + 1);
   };
 

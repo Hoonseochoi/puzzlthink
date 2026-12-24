@@ -408,6 +408,7 @@ begin
     'asks', public.push_cfg('asks') = 'on', 'asksApp', public.push_cfg('asks_app') = 'on', 'key', public.push_cfg('vapid_public'),
     'waits', (select jsonb_agg(w::integer) from unnest(string_to_array(public.push_cfg('ask_waits'), ',')) w),
     'shownRest', public.push_num('ask_shown_rest'), 'afterYes', public.push_num('ask_after_yes'), 'samePlace', public.push_num('ask_same_place'),
+    'cap', public.push_num('daily_cap'), 'quietFrom', public.push_num('quiet_from'), 'quietTo', public.push_num('quiet_to'), 'dailyHour', public.push_num('daily_hour'),
     'steal', p.steal, 'daily', p.daily, 'region', p.region, 'news', p.news, 'newsAt', p.news_at,
     'here', p_endpoint is not null and exists (select 1 from public.push_devices d where d.endpoint = p_endpoint and d.user_id = uid),
     'devices', (select count(*)::integer from public.push_devices d where d.user_id = uid));

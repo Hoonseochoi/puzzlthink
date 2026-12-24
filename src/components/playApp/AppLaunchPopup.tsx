@@ -47,8 +47,8 @@ const COPY = {
   },
 } as const;
 
-/** Not the moment: a game at stake, typing, or another dialog. */
-const busy = () => !!stakeNow() || modalOpen() || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
+/** Not the moment: a game at stake, typing, another dialog, or the notification ask (push/PushAsk). */
+const busy = () => !!stakeNow() || modalOpen() || !!document.querySelector('[data-push-ask]') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
 
 export default function AppLaunchPopup() {
   const c = COPY[useLocale() === 'en' ? 'en' : 'ko'];

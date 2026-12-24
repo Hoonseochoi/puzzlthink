@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { dropPush } from '@/lib/push/device';
 import { getSupabase } from '@/lib/supabase';
 import { flushPendingGame } from '@/lib/stats';
 import { takeSignupSource } from '@/lib/signupSource';
@@ -143,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    await dropPush(); // this device gets no more of the member's notifications
     await getSupabase()?.auth.signOut();
     setUser(null);
   }, []);

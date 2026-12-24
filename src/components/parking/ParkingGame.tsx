@@ -20,6 +20,7 @@ import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import { LEVELS, apply, firstCell, hint as bestMove, isSolved, replay as replayLog, stars as starsFor, type Level, type Move, type Step, type Vehicle } from '@/lib/parking';
 import {
   countParkPlay, fmtClock, loadPractice, parkClaim, parkDrop, parkFinish, parkList, parkLobby, parkLot, parkNew, parkRanking, parkHells, parkStart, parkSteps,
@@ -339,6 +340,7 @@ export default function ParkingGame() {
       }
       setPhase('done');
       announceGameFinished('win', 400);
+      if (o?.ok && o.won && !o.locked) offerPush('map-taken', 400);
     }, motion ? 1250 : 200);
   }, [source, hints, min, motion, play]);
 

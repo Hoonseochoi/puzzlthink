@@ -19,6 +19,7 @@ import AdBand from './AdBand';
 import CompetitionBoard from './CompetitionBoard';
 import BlackPieceBoard from './hell/BlackPieceBoard';
 import { hellLabel } from '@/lib/hell';
+import PushSettingsLink from './push/PushSettingsLink';
 import { byGameOrder } from './recordOrder';
 import { AppTesterSettings } from './AppTesterInvite';
 
@@ -236,6 +237,7 @@ export default function RecordsClient() {
               </div>
 
               <AppTesterSettings className="mt-3" />
+              <PushSettingsLink look="row" className="mt-3" />
 
               <section className="mt-3 rounded-[24px] border border-[#d9b25f]/40 bg-[#fbf5e6] p-5">
                 <h3 className="flex items-center gap-1.5 text-sm font-black"><Award size={16} className="text-[#b8892e]" />{tc('myCerts')}</h3>

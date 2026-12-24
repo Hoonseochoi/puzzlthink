@@ -27,6 +27,7 @@ import PlayAreaAd from '@/components/PlayAreaAd';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import { scoreOf, type Board } from '@/lib/ice/engine';
 import { makePractice } from '@/lib/ice/practice';
 import {
@@ -67,6 +68,7 @@ export default function IceGame() {
   const [day, setDay] = useState<string | null>(null);      // null = today
   const [lobby, setLobby] = useState<Lobby | null>(null);
   const [days, setDays] = useState<IceDay[] | null>(null);
+  const [linkMap] = useState(() => Number(params.get('map')) || null); // ?map=: one stop of today's road (a notification)
   const [confirm, setConfirm] = useState<IceMap | null>(null);
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<IceRun | null>(null);
@@ -156,7 +158,7 @@ export default function IceGame() {
   const switchTab = (m: Tab) => {
     setTab(m);
     const u = new URL(window.location.href);
-    u.searchParams.set('mode', m);
+    u.searchParams.set('mode', m); u.searchParams.delete('map');
     window.history.replaceState(null, '', u);
     if (m === 'practice' && !practice) void newPractice(level);
   };
@@ -204,6 +206,9 @@ export default function IceGame() {
       setDoneMs(o.ms);
       if (o.badges.length) checkNewIcons(2400);
       announceGameFinished(o.won ? 'win' : 'loss', 1200);
+      // the day's last map: whether to be told when the next ones open
+      const last = !!lobby && lobby.maps.every((m) => m.my || m.id === run.map.id);
+      offerPush([...(o.won ? ['map-taken' as const] : []), ...(last ? ['maps-done' as const] : [])], 1200);
     }
     void loadLobby(day);
   };
@@ -467,7 +472,7 @@ export default function IceGame() {
   );
 
   const route = lobby && (
-    <IceRoute key={lobby.day} t={t} maps={lobby.open ? lobby.maps : []} preview={!lobby.open} busy={busy} onPick={ask}
+    <IceRoute key={lobby.day} t={t} maps={lobby.open ? lobby.maps : []} preview={!lobby.open} show={linkMap} busy={busy} onPick={ask}
       onRanking={() => rankRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />
   );
 

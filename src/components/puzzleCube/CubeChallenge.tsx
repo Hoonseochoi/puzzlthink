@@ -13,6 +13,7 @@ import GameReviews from '@/components/reviews/GameReviews';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
+import { offerPush } from '@/lib/push/offer';
 import { fromFacelets, solvedCube, type Move } from '@/lib/cube/engine';
 import { countCubePlay, cubeFinish, cubeGiveup, cubeGo, cubeStart, fmtCube, type CubeOutcome, type CubeSettings } from '@/lib/cubeApi';
 import { beatUrl, cubeDayLabel, cubeDayShort, nextKstMidnight, spanText } from '@/lib/cube/daily';
@@ -110,6 +111,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice, onPrac
     if (o.ok && clock.current) clock.current.textContent = fmtCube(o.ms);
     if (o.ok && o.badges.length) checkNewIcons(2600);
     announceGameFinished(o.ok && !o.flag ? 'win' : 'loss', 1200);
+    if (o.left !== undefined && (o.ok || o.left === 0)) offerPush('cube-done', 1200);
   }, []);
 
   const turned = (m: Move, at: number, by: 'hand' | 'page') => {

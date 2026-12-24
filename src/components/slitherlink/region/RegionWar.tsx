@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, CloudFog, RotateCcw, Crown, Flag, Infinity as InfinityIcon, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Swords, Target, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -27,6 +27,7 @@ import TdRegionPlay from './TdRegionPlay';
 import { PtRegionMark } from '@/components/SlitherRegionIcons';
 import { fogAway } from '@/lib/fogSlither';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import { offerPush } from '@/lib/push/offer';
 import AdBand from '@/components/AdBand';
 
 const ACCENT = '#8f7cff';
@@ -116,6 +117,13 @@ export default function RegionWar() {
     setFairSeen(id);
     try { localStorage.setItem('rw-fair-seen', id); } catch { /* private mode: it shows again next time */ }
   };
+
+  // Back on the map after a try: a good moment to offer the last-day and result notices.
+  const triedRef = useRef(false);
+  useEffect(() => {
+    if (playing) triedRef.current = true;
+    else if (triedRef.current) { triedRef.current = false; offerPush('region-try'); }
+  }, [playing]);
 
   // The map, now and every 30 s while the page is in view (not while a board is being solved).
   useEffect(() => {
