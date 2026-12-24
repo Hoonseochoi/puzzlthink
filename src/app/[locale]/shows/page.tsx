@@ -63,7 +63,7 @@ const COPY = {
     faq: (dp: [number, number]) => [
       { q: "Where can I play the games from The Devil's Plan season 3?", a: `Right here, under The Devil’s Plan, season 3. ${dp[0]} of the season’s ${dp[1]} games are playable in a phone or desktop browser, with nothing to install and nothing to pay.` },
       { q: 'Can I play the games from The Genius alone?', a: 'Yes. Death-match games such as Black and White, Indian Poker and Twelve Janggi have an AI opponent, and you can also send a friend a link and play each other.' },
-      { q: 'Are the rules the same as on the show?', a: 'They are based on the rules as aired. Where we changed something to make it work in a browser, the game’s “Show rules” page says so.' },
+      { q: 'Are the rules the same as on the show?', a: 'They are based on the rules as aired. Where we changed something to make it work in a browser, the game’s “TV rules” page says so.' },
       { q: 'Is this an official site?', a: 'No. PUZZLTHINK is an unofficial fan site with no ties to the broadcasters or producers. The art and lettering on this page are our own.' },
     ],
   },
@@ -73,7 +73,7 @@ const COPY = {
 function layout(n: number, i: number): { big: boolean; className: string } {
   if (n % 2 === 0) return { big: false, className: n % 4 === 2 && i < 2 ? 'lg:col-span-2' : '' };
   if (i > 0) return { big: false, className: '' };
-  return { big: true, className: n === 1 ? 'col-span-2 lg:col-span-4 lg:!flex-row lg:[&>.sh-pic]:w-1/2 lg:[&>.sh-body]:w-1/2 lg:[&>.sh-body]:justify-center' : `col-span-2 ${n >= 5 && n % 4 === 1 ? 'lg:row-span-2' : ''}` };
+  return { big: true, className: n === 1 ? 'col-span-2 lg:col-span-4 lg:!flex-row lg:[&>.sh-pic]:!min-h-[270px] lg:[&>.sh-pic]:!flex-[2] lg:[&>.sh-body]:!flex-[3] lg:[&>.sh-body]:!p-8' : `col-span-2 ${n >= 5 && n % 4 === 1 ? 'lg:row-span-2' : ''}` };
 }
 
 const SHELL = 'mx-auto max-w-6xl px-4 sm:px-6 lg:px-8';
@@ -95,7 +95,9 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
   const th = await getTranslations({ locale, namespace: 'Home' });
   const worlds = buildWorlds(loc), others = otherShows(loc);
   const total = playableIds(loc);
-  const name = (id: GameId) => tc(id), desc = (id: GameId) => th(`${id}Description`);
+  const name = (id: GameId) => tc(id);
+  // a few games have no home-page line; their show summary stands in
+  const desc = (card: PlayCard) => (th.has(`${card.id}Description`) ? th(`${card.id}Description`) : card.game[loc].summary);
   const hrefOf = (id: GameId) => GAMES.find((g) => g.id === id)?.href ?? '/';
   const dp3 = worlds[0].seasons[0];
   const faq = c.faq([dp3.play.length + dp3.again.length, dp3.show.games.length]);
@@ -103,7 +105,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
 
   const cards = (list: PlayCard[], season?: SeasonBlock) => (
     <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
-      {list.map((card, i) => { const l = layout(list.length, i); return <GameCard key={card.id} card={card} show={season?.show} loc={loc} siteName={name(card.id)} desc={l.big ? desc(card.id) : undefined} big={l.big} className={l.className} />; })}
+      {list.map((card, i) => { const l = layout(list.length, i); return <GameCard key={card.id} card={card} show={season?.show} loc={loc} siteName={name(card.id)} desc={l.big ? desc(card) : undefined} big={l.big} className={l.className} />; })}
     </ul>
   );
 
@@ -121,7 +123,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
         {s.play.length > 0 && cards(s.play, s)}
         {s.again.length > 0 && <AgainRow cards={s.again} title={c.again} names={name} />}
         <ReadRow articles={s.reads} title={w.copy.reads} loc={loc} world={w.id} uid={s.show.slug} />
-        <RuleList show={s.show} games={s.rules} loc={loc} title={w.copy.rules} note={c.rulesNote} head={w.playable.length < 4 ? 6 : 4} />
+        <RuleList show={s.show} games={s.rules} loc={loc} title={w.copy.rules} note={c.rulesNote} head={w.playable.length < 4 ? 6 : 3} />
       </section>
     );
   };
@@ -141,9 +143,9 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
         <div className={`${SHELL} pb-7 pt-6 sm:pb-12 sm:pt-12`}>
           <h1 className="text-center">
             <span className="block text-[12.5px] font-black text-[#ffd36e] sm:text-[14px]">{c.kicker}</span>
-            <span className="mt-1 block break-keep text-[27px] font-black leading-[1.15] tracking-[-0.055em] sm:text-[46px]">{c.title}</span>
+            <span className="mt-1 block text-balance break-keep text-[27px] font-black leading-[1.15] tracking-[-0.055em] sm:text-[46px]">{c.title}</span>
           </h1>
-          <p className="mx-auto mt-2 max-w-md break-keep text-center text-[13.5px] font-medium leading-[21px] text-white/65 sm:text-[16px] sm:leading-7">{c.lead(total.length)}</p>
+          <p className="mx-auto mt-2 max-w-md break-keep text-center text-[13.5px] sm:max-w-2xl font-medium leading-[21px] text-white/65 sm:text-[16px] sm:leading-7">{c.lead(total.length)}</p>
           <ul className="mx-auto mt-6 grid max-w-4xl grid-cols-3 gap-3 sm:mt-10 sm:gap-8">
             {worlds.map((w) => (
               <li key={w.id}>
@@ -223,16 +225,14 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
           <AdBand className="pb-4 pt-24" />
           <h2 id="more-t" className="pt-12 text-[30px] font-black tracking-[-0.055em] sm:text-[42px]">{c.moreTitle}</h2>
           <p className="mt-1.5 break-keep text-[14px] font-medium leading-[22px] text-[color:var(--sub)]">{c.moreLead}</p>
-          <div className="mt-6 grid gap-3 lg:grid-cols-2 lg:gap-4">
+          <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
             {others.filter((o) => o.play.length).map((o) => (
               <section key={o.key} aria-label={o.name} className="overflow-hidden rounded-[20px] bg-white p-3.5 ring-1 ring-black/10 sm:p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="flex min-w-0 items-center gap-2 text-[19px] font-black tracking-[-0.045em]"><i className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: o.color }} /><span className="truncate">{o.name}</span></h3>
                   <Link href={o.shows.length > 1 ? SECTION_PATH : showPath(o.shows[0])} data-play-hide="articles" className="flex min-h-11 shrink-0 items-center text-[12px] font-black text-black/50 hover:text-black">{c.rulesOf(o.total)}<ChevronRight size={13} /></Link>
                 </div>
-                <ul className="mt-1 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {o.play.map((p) => <GameCard key={p.id} card={p} loc={loc} siteName={name(p.id)} />)}
-                </ul>
+                <div className="mt-1"><AgainRow cards={o.play} names={name} /></div>
                 {o.shows.length > 1 && (
                   <ul className="mt-3 flex flex-wrap gap-1.5" data-play-hide="articles">
                     {o.shows.map((s) => <li key={s.slug}><Link href={showPath(s)} className="flex min-h-9 items-center rounded-full bg-[#f3f0e8] px-3 text-[12px] font-extrabold text-black/65 hover:text-black">{s.short[loc]}</Link></li>)}
@@ -242,10 +242,10 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
             ))}
           </div>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-2" data-play-hide="articles">
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2" data-play-hide="articles">
             <div>
               <h3 className="text-[17px] font-black tracking-[-0.04em]">{c.soon}</h3>
-              <ul className="mt-2.5 grid gap-2.5">
+              <ul className="mt-2.5 grid grid-cols-1 gap-2.5">
                 {SHOWS_UPCOMING.map((s) => (
                   <li key={s.slug}>
                     <Link href={upcomingPath(s)} className="flex items-center gap-3 rounded-[16px] bg-[#17201e] p-4 text-white">

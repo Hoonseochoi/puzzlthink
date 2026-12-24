@@ -26,8 +26,8 @@ export default function HomeShowsStrip({ className = '' }: { className?: string 
         {DOORS.map((d) => (
           <li key={d.hash}>
             <Link href={{ pathname: '/shows', hash: d.hash }} onClick={() => countPromo('banner_click', `home-shows-${d.world}`, false)}
-              className={`flex h-[52px] items-center justify-center gap-1.5 rounded-[12px] px-1 text-[12px] font-black leading-[14px] tracking-[-0.045em] ring-[1.5px] ring-inset transition hover:-translate-y-0.5 active:scale-[.98] sm:text-[14px] lg:h-[60px] lg:gap-2.5 lg:text-[17px] ${d.skin}`}>
-              <MiniMark world={d.world} size={24} /><span className="min-w-0 break-keep">{t(d.key)}</span>
+              className={`flex h-[52px] items-center justify-center gap-1 rounded-[12px] px-1 text-[11.5px] font-black leading-[14px] tracking-[-0.045em] ring-[1.5px] ring-inset transition hover:-translate-y-0.5 active:scale-[.98] sm:text-[14px] lg:h-[60px] lg:gap-2.5 lg:text-[17px] ${d.skin}`}>
+              <MiniMark world={d.world} size={20} /><span className="min-w-0 break-keep">{t(d.key)}</span>
             </Link>
           </li>
         ))}

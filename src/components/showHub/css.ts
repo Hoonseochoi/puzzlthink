@@ -10,9 +10,9 @@ export const SHOW_HUB_CSS = `
 .sh-society{background-image:radial-gradient(rgba(242,89,42,.2) 1.6px,transparent 1.9px),radial-gradient(rgba(25,165,143,.2) 1.6px,transparent 1.9px);background-size:16px 16px;background-position:0 0,8px 8px}
 
 .sh-let{font-weight:400;font-synthesis:none;word-break:keep-all}
-.sh-let.f-devil{font-family:'PT Show Devil EN','PT Show Devil KO','Noto Serif KR',serif}
-.sh-let.f-genius{font-family:'PT Show Genius EN','PT Show Genius KO','Noto Serif KR',serif}
-.sh-let.f-society{font-family:'PT Show Society EN','PT Show Society KO',sans-serif}
+.sh-let.f-devil{font-family:'PT Show Devil KO','PT Show Devil EN','Noto Serif KR',serif}
+.sh-let.f-genius{font-family:'PT Show Genius KO','PT Show Genius EN','Noto Serif KR',serif}
+.sh-let.f-society{font-family:'PT Show Society KO','PT Show Society EN',sans-serif}
 .sh-ink-devil{background:linear-gradient(180deg,#fff0e4 0%,#ffb38f 30%,#ff3d2c 62%,#8c0b1c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sh-ink-genius{background:linear-gradient(180deg,#fffbe9 0%,#f2d489 38%,#c4913a 60%,#f4dc9c 78%,#a87a2c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
@@ -30,7 +30,7 @@ export const SHOW_HUB_CSS = `
 .sh-cover::after{content:'';position:absolute;inset:0;z-index:1}
 .sh-cover:focus-visible::after{outline:3px solid var(--hot);outline-offset:-3px}
 @media (hover:hover){.sh-card:hover{transform:translateY(-4px)}.sh-card:hover .sh-pic>div{transform:scale(1.045)}}
-.sh-pic>div{transition:transform .35s}
+.sh-pic>div{position:absolute;inset:0;height:auto;width:auto;aspect-ratio:auto;transition:transform .35s}
 .sh-play{display:inline-flex;align-items:center;gap:4px;font-weight:900;white-space:nowrap;background:var(--hot);color:var(--on)}
 
 .sh-devil .sh-card{clip-path:polygon(0 14px,14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);background:linear-gradient(180deg,#ff5a40,#6b1019);padding:1.5px}

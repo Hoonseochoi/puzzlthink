@@ -97,10 +97,10 @@ export function buildWorlds(loc: ShowLocale): WorldBlock[] {
   const used = new Set<string>();
   /**
    * The articles beside a season: its own round-up first, then the best match from each other section (game theory, a
-   * guide, a dev note), by the season's playable games and by the show's name in the title or keywords. An article about
+   * guide, a dev note; the newest season gets one more), by the season's playable games and by the show's name in the title or keywords. An article about
    * many games at once says little about this show, so it scores low. No article appears twice on the page.
    */
-  const pickReads = (world: World, show: Show, ids: ReadonlySet<GameId>): LabArticle[] => {
+  const pickReads = (world: World, show: Show, ids: ReadonlySet<GameId>, most: number): LabArticle[] => {
     const roundup = articles.find((a) => a.key === `shows:${show.slug}`);
     const scored = articles.filter((a) => a.category !== 'shows' && a.category !== 'sudoku' && !used.has(a.key)).map((a) => {
       const hit = a.games.filter((g) => ids.has(g)).length;
@@ -113,7 +113,7 @@ export function buildWorlds(loc: ShowLocale): WorldBlock[] {
     const out: LabArticle[] = [];
     for (const cat of ['gameTheory', 'guides', 'devlog', 'boardGames'] as const) {
       const best = scored.find((x) => x.a.category === cat);
-      if (best && out.length < 3) out.push(best.a);
+      if (best && out.length < most) out.push(best.a);
     }
     const list = [...(roundup ? [roundup] : []), ...out];
     list.forEach((a) => used.add(a.key));
@@ -123,7 +123,7 @@ export function buildWorlds(loc: ShowLocale): WorldBlock[] {
   return WORLDS.map((world) => {
     const shows = SHOWS_WRITTEN.filter((s) => s.series === world.series && seasonNo(s));
     const seen = new Set<GameId>();
-    const seasons = shows.map((show): SeasonBlock => {
+    const seasons = shows.map((show, i): SeasonBlock => {
       const no = seasonNo(show) as number;
       const cards = toCards(show, loc);
       const play = cards.filter((c) => !seen.has(c.id));
@@ -132,7 +132,7 @@ export function buildWorlds(loc: ShowLocale): WorldBlock[] {
       const sub = /[:：]\s*(.+)$/.exec(tidy(show[loc].name))?.[1];
       return {
         show, no, year: showYear(show), title: sub ?? (loc === 'ko' ? `시즌 ${no}` : `Season ${no}`), play, again,
-        rules: show.games.filter((g) => !g.site), reads: pickReads(world, show, new Set((play.length ? play : cards).map((c) => c.id))),
+        rules: show.games.filter((g) => !g.site), reads: pickReads(world, show, new Set((play.length ? play : cards).map((c) => c.id)), i ? 2 : 3),
       };
     });
     return {

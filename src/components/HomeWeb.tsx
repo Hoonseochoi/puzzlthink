@@ -258,9 +258,9 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             {events.filter((e) => !FEATURED_EVENTS.has(e.key)).map((e) => (e.key === 'tower' ? <div key={e.key} className="col-span-2 flex lg:col-span-1 [&>a]:flex-1">{eventCard(e, false)}</div> : eventCard(e, false)))}
           </div>
         </section>
+        <HomeShowsStrip className="mt-4 lg:mt-5" />
         <OpenBar className="mt-3 !h-12 lg:mt-4" />
         <InvitesOffNote className="mt-2" />
-        <HomeShowsStrip className="mt-4 lg:mt-5" />
         <LiveFeed items={feed} className="mt-3 lg:hidden" />
         <AdSlot placement="top" card="h-[90px]" className="mt-4" />
 

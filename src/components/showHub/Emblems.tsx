@@ -2,12 +2,12 @@
 // logo, set or poster. Plain SVG with no hooks, drawn by the server. `uid` keeps gradient ids unique on the page.
 import type { WorldId } from './worlds';
 
-type P = { uid: string; className?: string };
+type P = { uid: string; className?: string; /** Pixel size, where no stylesheet applies (the preview picture, src/lib/thumbs.tsx). */ size?: number };
 
 /** 데블스 플랜: a black stone with small red horns, eyes that glow and a crooked grin. */
-export function DevilEmblem({ uid, className }: P) {
+export function DevilEmblem({ uid, className, size }: P) {
   return (
-    <svg viewBox="0 0 160 160" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 160 160" width={size} height={size} aria-hidden="true" className={className}>
       <defs>
         <radialGradient id={`${uid}-s`} cx=".36" cy=".26" r=".85"><stop offset="0" stopColor="#6a4a50" /><stop offset=".34" stopColor="#2a1519" /><stop offset="1" stopColor="#070304" /></radialGradient>
         <linearGradient id={`${uid}-h`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffb08a" /><stop offset=".35" stopColor="#ff4a38" /><stop offset="1" stopColor="#7a0a16" /></linearGradient>
@@ -29,8 +29,8 @@ export function DevilEmblem({ uid, className }: P) {
   );
 }
 
-/** A cut red gem, centred on (0,0), about 40 wide. */
-function Gem({ uid, x, y, s = 1, r = 0 }: { uid: string; x: number; y: number; s?: number; r?: number }) {
+/** A cut red gem, centred on (0,0), about 40 wide. Called, not mounted: the preview picture's SVG cannot hold components. */
+function gem({ uid, x, y, s = 1, r = 0 }: { uid: string; x: number; y: number; s?: number; r?: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s}) rotate(${r})`}>
       <path d="M-20-6-11-17H11L20-6 0 19Z" fill={`url(#${uid}-g)`} />
@@ -42,9 +42,9 @@ function Gem({ uid, x, y, s = 1, r = 0 }: { uid: string; x: number; y: number; s
 }
 
 /** 더 지니어스: half black, half white (흑과 백), a brass monocle and a garnet on its collar. */
-export function GeniusEmblem({ uid, className }: P) {
+export function GeniusEmblem({ uid, className, size }: P) {
   return (
-    <svg viewBox="0 0 160 160" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 160 160" width={size} height={size} aria-hidden="true" className={className}>
       <defs>
         <radialGradient id={`${uid}-b`} cx=".4" cy=".25" r=".9"><stop offset="0" stopColor="#55605b" /><stop offset=".4" stopColor="#1b2320" /><stop offset="1" stopColor="#060908" /></radialGradient>
         <radialGradient id={`${uid}-w`} cx=".55" cy=".22" r=".95"><stop offset="0" stopColor="#fff" /><stop offset=".55" stopColor="#f3ead4" /><stop offset="1" stopColor="#c0ab80" /></radialGradient>
@@ -64,13 +64,13 @@ export function GeniusEmblem({ uid, className }: P) {
       <path d="M122 84c8 14 5 30-9 42" fill="none" stroke={`url(#${uid}-br)`} strokeWidth="2" strokeDasharray="3.4 2.6" strokeLinecap="round" />
       <path d="M92 60c3-3.6 7-5.4 11-5.6" fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="2.8" strokeLinecap="round" />
       <path d="M80 126 47 113c-4-1.6-7 1-7 5v18c0 4 3 6.4 7 5Zm0 0 33-13c4-1.6 7 1 7 5v18c0 4-3 6.4-7 5Z" fill="#0c2a1f" stroke={`url(#${uid}-br)`} strokeWidth="2.6" strokeLinejoin="round" />
-      <Gem uid={uid} x={80} y={127} s={0.78} />
+      {gem({ uid, x: 80, y: 127, s: 0.78 })}
     </svg>
   );
 }
 
 /** 소사이어티 게임: two stones, one from each village, nose to nose over their own flag. */
-export function SocietyEmblem({ uid, className }: P) {
+export function SocietyEmblem({ uid, className, size }: P) {
   const stone = (cx: number, fill: string, dir: 1 | -1) => (
     <g>
       <circle cx={cx + 4} cy="84" r="37" fill="#16130f" />
@@ -85,7 +85,7 @@ export function SocietyEmblem({ uid, className }: P) {
     </g>
   );
   return (
-    <svg viewBox="0 0 160 160" aria-hidden="true" className={className} data-uid={uid}>
+    <svg viewBox="-3 -3 168 166" width={size} height={size} aria-hidden="true" className={className} data-uid={uid}>
       <path d="m80 6 6.2 17.4 18.4-2.7-12 14.2 12 14.2-18.4-2.7L80 63.8 73.8 46.4l-18.4 2.7 12-14.2-12-14.2 18.4 2.7Z" fill="#ffc22e" stroke="#16130f" strokeWidth="4" strokeLinejoin="round" />
       {stone(41, '#f2592a', 1)}
       {stone(119, '#19a58f', -1)}
@@ -95,6 +95,6 @@ export function SocietyEmblem({ uid, className }: P) {
   );
 }
 
-export function Emblem({ world, uid, className }: P & { world: WorldId }) {
-  return world === 'devil' ? <DevilEmblem uid={uid} className={className} /> : world === 'genius' ? <GeniusEmblem uid={uid} className={className} /> : <SocietyEmblem uid={uid} className={className} />;
+export function Emblem({ world, ...p }: P & { world: WorldId }) {
+  return world === 'devil' ? <DevilEmblem {...p} /> : world === 'genius' ? <GeniusEmblem {...p} /> : <SocietyEmblem {...p} />;
 }

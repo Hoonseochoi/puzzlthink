@@ -19,7 +19,7 @@ export function Lettering({ world, text, className = '', stack = false }: { worl
     // 'The Society Game' keeps its article with the next word, so there are two blocks in both languages
     const blocks = words.length > 2 ? [words.slice(0, -1).join(' '), words[words.length - 1]] : words;
     return (
-      <span className={`sh-let f-society ${stack ? 'flex flex-col items-center' : 'inline-flex flex-wrap items-center gap-x-1'} ${className}`}>
+      <span className={`sh-let f-society ${stack ? 'flex flex-col items-center' : 'inline-flex flex-wrap items-center justify-center gap-x-1'} ${className}`}>
         {blocks.map((w, i) => (
           <span key={i} className={`inline-block border-[.06em] border-[#16130f] px-[.22em] pb-[.1em] pt-[.12em] leading-none ${i % 2 ? 'rotate-2 bg-[#19a58f] text-white' : '-rotate-2 bg-[#f2592a] text-white'} ${stack && i ? '-mt-[.06em]' : ''}`}>{w}</span>
         ))}
@@ -42,8 +42,8 @@ export function GameCard({ card, show, loc, siteName, desc, big = false, classNa
   const ko = loc === 'ko';
   return (
     <li data-play-game={card.id} className={`sh-card ${className}`}>
-      <div className={`sh-pic ${big ? 'aspect-[16/10] lg:aspect-auto lg:min-h-[250px] lg:flex-1' : 'aspect-[5/4]'}`}><Tile id={card.id} title={siteName} /></div>
-      <div className={`sh-body flex flex-col ${big ? 'p-3.5 sm:p-4' : 'flex-1 p-2.5 sm:p-3.5'}`}>
+      <div className={`sh-pic ${big ? 'aspect-[16/10] lg:aspect-auto lg:min-h-[250px] lg:flex-1' : 'aspect-[5/4] lg:aspect-auto lg:min-h-[205px] lg:flex-1'}`}><Tile id={card.id} title={siteName} /></div>
+      <div className={`sh-body flex flex-col ${big ? 'p-3.5 sm:p-4' : 'flex-1 p-2.5 sm:p-3.5 lg:flex-none'}`}>
         <p className={`truncate font-extrabold text-[color:var(--sub)] ${big ? 'text-[12px]' : 'text-[10.5px] sm:text-[11.5px]'}`}>{card.when}</p>
         <h4 className={`mt-0.5 break-keep font-black leading-tight tracking-[-0.04em] ${big ? 'text-[22px] sm:text-[24px]' : 'text-[15.5px] sm:text-[17px]'}`}>
           <Link href={card.href} className="sh-cover outline-none">{card.name}</Link>
@@ -51,19 +51,19 @@ export function GameCard({ card, show, loc, siteName, desc, big = false, classNa
         {desc && <p className="mt-1 line-clamp-2 break-keep text-[12.5px] font-medium leading-[18px] text-[color:var(--sub)]">{desc}</p>}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
           <span aria-hidden className={`sh-play ${big ? 'px-4 py-2 text-[13.5px]' : 'px-2.5 py-1.5 text-[11.5px]'}`}><Play size={big ? 13 : 10} className="fill-current" />{ko ? '플레이' : 'Play'}</span>
-          {show && <Link href={gamePath(show, card.game)} aria-label={ko ? `${card.name} 방송 규칙` : `${card.name}: rules on the show`} className="relative z-[2] -my-2 flex min-h-11 items-center px-1 text-[11.5px] font-extrabold text-[color:var(--sub)] underline-offset-4 hover:underline">{ko ? '방송 규칙' : 'Show rules'}</Link>}
+          {show && <Link href={gamePath(show, card.game)} aria-label={ko ? `${card.name} 방송 규칙` : `${card.name}: rules on the show`} className="relative z-[2] -my-2 flex min-h-11 items-center whitespace-nowrap px-1 text-[11.5px] font-extrabold text-[color:var(--sub)] underline-offset-4 hover:underline">{ko ? '방송 규칙' : 'TV rules'}</Link>}
         </div>
       </div>
     </li>
   );
 }
 
-/** Playable games this season shares with a newer one: a slim row, still one tap to play. */
-export function AgainRow({ cards, title, names }: { cards: PlayCard[]; title: string; names: (id: GameId) => string }) {
+/** Playable games as slim rows, still one tap to play: those a season shares with a newer one, and the other shows'. */
+export function AgainRow({ cards, title, names }: { cards: PlayCard[]; title?: string; names: (id: GameId) => string }) {
   return (
-    <div className="mt-4">
-      <h4 className="text-[12.5px] font-black text-[color:var(--sub)]">{title}</h4>
-      <ul className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div className={title ? 'mt-4' : ''}>
+      {title && <h4 className="mb-2 text-[12.5px] font-black text-[color:var(--sub)]">{title}</h4>}
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {cards.map((c) => (
           <li key={c.id} data-play-game={c.id}>
             <Link href={c.href} className="flex min-h-[58px] items-center gap-2.5 rounded-[10px] border border-[color:var(--line)] bg-[color:var(--card)] p-1.5 pr-2 transition active:scale-[.98]">
@@ -92,9 +92,10 @@ function RuleRow({ show, game, loc }: { show: Show; game: ShowGame; loc: ShowLoc
 }
 
 /** Games with rules but no playable version: a plain list, nothing like the picture cards. The first few show, the rest open. */
-export function RuleList({ show, games, loc, title, note, head = 4 }: { show: Show; games: ShowGame[]; loc: ShowLocale; title: string; note: string; head?: number }) {
+export function RuleList({ show, games, loc, title, note, head = 3 }: { show: Show; games: ShowGame[]; loc: ShowLocale; title: string; note: string; head?: number }) {
   if (!games.length) return null;
-  const ko = loc === 'ko', first = games.slice(0, head), rest = games.slice(head);
+  // never a button for a single row
+  const ko = loc === 'ko', cut = games.length <= head + 1 ? games.length : head, first = games.slice(0, cut), rest = games.slice(cut);
   return (
     <div className="mt-7" data-play-hide="articles">
       <h4 className="flex items-baseline gap-2 text-[15px] font-black tracking-[-0.03em]">{title}<span className="text-[11.5px] font-bold text-[color:var(--sub)]">{note}</span></h4>
@@ -138,7 +139,7 @@ export function ReadRow({ articles, title, loc, world, uid }: { articles: LabArt
   return (
     <div className="mt-8" data-play-hide="articles">
       <h4 className="text-[15px] font-black tracking-[-0.03em]">{title}</h4>
-      <ul className="mt-2.5 grid gap-2.5 md:grid-cols-2">{articles.map((a, i) => <ReadCard key={a.key} a={a} loc={loc} world={world} uid={`${uid}-r${i}`} />)}</ul>
+      <ul className={`mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2 ${articles.length === 3 ? 'lg:grid-cols-3' : ''}`}>{articles.map((a, i) => <ReadCard key={a.key} a={a} loc={loc} world={world} uid={`${uid}-r${i}`} />)}</ul>
     </div>
   );
 }
