@@ -12,6 +12,7 @@ import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import ShareButtons from '@/components/ShareButtons';
 import RankMove from '@/components/RankMove';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
@@ -503,7 +504,7 @@ export default function SlitherGame() {
       <Shards tint="#2a2450" />
       {theme.effects.snow && motion && <SlitherSnow />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} subtitle={t('subtitle')}>
-        <SlitherThemePicker className="hidden sm:block" /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
+        <SlitherThemePicker className="hidden sm:block" /><GameMusic game="slitherlink" playing={phase === 'play' || phase === 'starting'} timed={mode !== 'practice'} /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>
 

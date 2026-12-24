@@ -1,4 +1,4 @@
-import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, type LucideIcon } from 'lucide-react';
+import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, Music2, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -1890,6 +1890,35 @@ const STARS_NOTE: GameUpdate = {
 const NO_REVIEWS = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion']); // events, and 퍼즐 크라임 with reviews of its own
 for (const [key, log] of Object.entries(GAME_UPDATES)) {
   if (!NO_REVIEWS.has(key)) log.items = [key === 'mystery_sign' ? STARS_NOTE : REVIEW_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// Background music for the most-played games (src/components/gameMusic.tsx): one switch for all of them (12/25).
+const MUSIC_MOOD: Record<string, { ko: string; en: string }> = {
+  fog_slither: { ko: '물안개 낀 새벽 호수 같은', en: 'like a misty lake at dawn' },
+  slitherlink: { ko: '선을 긋는 데 집중하기 좋은', en: 'made for following one long line' },
+  hexslither: { ko: '선을 긋는 데 집중하기 좋은', en: 'made for following one long line' },
+  onestroke: { ko: '선을 긋는 데 집중하기 좋은', en: 'made for following one long line' },
+  starbattle: { ko: '별이 뜬 밤하늘 같은', en: 'like a sky full of stars' },
+  three_doors: { ko: '문 앞에서 숨을 고르게 되는', en: 'for holding your breath at a door' },
+  colorlink: { ko: '가볍고 산뜻한', en: 'light and bright' },
+  nonogram: { ko: '가볍고 산뜻한', en: 'light and bright' },
+  hidden_word: { ko: '따뜻하고 포근한', en: 'warm and cosy' },
+  hidden_word_plus: { ko: '따뜻하고 포근한', en: 'warm and cosy' },
+  parking: { ko: '밤의 도시를 달리는 듯한', en: 'a light night-city groove' },
+  wallgo: { ko: '조용히 맞서는 대국 같은', en: 'quiet and tense, like a real match' },
+  wallgo2: { ko: '조용히 맞서는 대국 같은', en: 'quiet and tense, like a real match' },
+  color_link_duel: { ko: '조용히 맞서는 대국 같은', en: 'quiet and tense, like a real match' },
+  janggi: { ko: '조용히 맞서는 대국 같은', en: 'quiet and tense, like a real match' },
+  hit_stay: { ko: '늦은 밤 라운지 같은', en: 'like a late-night lounge' },
+  heavy13: { ko: '늦은 밤 라운지 같은', en: 'like a late-night lounge' },
+};
+for (const [key, mood] of Object.entries(MUSIC_MOOD)) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [{
+    date: '12/25', icon: Music2,
+    ko: { title: '배경음악이 생겼어요', desc: `${mood.ko} 음악이 잔잔하게 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 생긴 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)` },
+    en: { title: 'Background music', desc: `Soft music, ${mood.en}. The note button at the top turns it off or on, and off stays off in the other games that got music today. Music: AI-generated (Google Gemini)` },
+  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.

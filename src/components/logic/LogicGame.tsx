@@ -9,6 +9,7 @@ import BugReport from '@/components/BugReport';
 import FlagNotice, { type FlagReason } from '@/components/FlagNotice';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic, { isMusicGame } from '@/components/gameMusic';
 import RankMove from '@/components/RankMove';
 import Shards from '@/components/WallGoShards';
 import { ResultSupportCard } from '@/components/SupportLink';
@@ -539,6 +540,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
         {xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}
+        {isMusicGame(game) && <GameMusic game={game} playing={phase === 'play' || phase === 'starting'} timed={mode !== 'practice'} />}
         <GameUpdates game={game} /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size, true)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>

@@ -12,6 +12,7 @@ import { reportGame } from '@/lib/stats';
 import { H13_ROOM} from '@/hooks/useHeavy13Room';
 import { useLocalRoom } from '@/hooks/useRealtimeRoom';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import WallGoShards from '../WallGoShards';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -72,7 +73,7 @@ export default function Heavy13Game() {
       <WallGoShards tint={SHARD_TINT} />
       <GameHeader players={roomPlayers(state, true)} me={0} backHref="/" backLabel="PUZZLTHINK" title={t('title')} subtitle="HEAVY 13">
         <button onClick={() => setShowTutorial(true)} className={BTN}><BookOpen size={14} /><span className="hidden sm:inline">{t('howToPlay')}</span></button>
-        <GameUpdates game="heavy13" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="heavy13" playing={state?.phase === 'playing'} /><GameUpdates game="heavy13" /><BugReport /><LanguageSwitcher compact dark />
         <button onClick={reset} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newGame')}</span></button>
       </GameHeader>
       <main className={MAIN}>

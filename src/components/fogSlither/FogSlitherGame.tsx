@@ -9,6 +9,7 @@ import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import GameBackLink from '@/components/ui/GameBackLink';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { TowerActions, TowerBackLink, TowerTitle } from '@/components/puzzleTower/TowerHeaderBits';
@@ -421,6 +422,7 @@ export default function FogSlitherGame() {
       {/* 퍼즐의 탑: the actions give way to the floor's clock */}
       <TowerActions><div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <GameUpdates game="fog_slither" /><BugReport dark={night} />
+        <GameMusic game="fog_slither" playing={phase === 'play' && !!view && !view.over} timed={view?.mode === 'map'} dark={night} />
         <button type="button" aria-label={c.sound} title={c.sound} onClick={() => { const on = !sound; setSound(on); setFogSound(on); if (on) { unlockFogAudio(); playLamp(4); } }}
           className={`flex h-8 w-8 items-center justify-center rounded-lg border ${chip} ${muted}`}>{sound ? <Volume2 size={15} /> : <VolumeX size={15} />}</button>
         <button type="button" aria-label={c.look(night)} title={c.look(night)} onClick={() => setLook(night ? 'dawn' : 'night')}

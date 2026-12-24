@@ -16,6 +16,7 @@ import AwayBanner from '../ui/AwayBanner';
 import { reportGame } from '@/lib/stats';
 import { ranking } from '@/lib/heavy13';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import WallGoShards from '../WallGoShards';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -86,7 +87,7 @@ export default function Heavy13RoomView({ code }: { code: string }) {
       <RoomAlerts alerts={alerts} accent={SAND} joinText={(name) => to('joined', { name })} leaveText={(name) => to('left', { name })} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/heavy13" backLabel={t('title')} title={t('title')} subtitle={`ONLINE · ${code.toUpperCase()}`}>
         <button onClick={() => setShowTutorial(true)} className={BTN}><BookOpen size={14} /><span className="hidden sm:inline">{t('howToPlay')}</span></button>
-        <GameUpdates game="heavy13" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="heavy13" playing={state?.phase === 'playing'} /><GameUpdates game="heavy13" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
       {notice && <p className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffb3a8] lg:px-6"><WifiOff size={14} />{notice}</p>}
       {state?.phase === 'playing' && <AwayBanner seats={state.seats} away={state.away} mySeat={mySeat} onRejoin={() => dispatch({ t: 'rejoin' })} />}

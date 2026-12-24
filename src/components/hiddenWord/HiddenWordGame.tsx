@@ -16,6 +16,7 @@ import { setRoomPlaying } from '@/lib/roomChat';
 import { useBackClose } from '@/hooks/useBackClose';
 import { type HwAction, type HwEntry, type HwLevel, type HwRankRow, type HwTurn, type HwView, hwAct, hwClean, hwRanking, hwStart, hwState, hwTimeline, isHwWord, HW_ENVELOPES, HW_RANK_MIN } from '@/lib/hiddenWord';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import GameHeader from '../ui/GameHeader';
 import HomeButton from '../ui/HomeButton';
 import { BTN, BTN_ACCENT, INPUT, MODAL, MODAL_BACKDROP, MODAL_CLOSE, PANEL_TITLE, SHELL, STAGE } from '../ui/gameUi';
@@ -165,6 +166,7 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
       <GameHeader ai backHref={plus ? '/hidden-word-plus' : '/hidden-word'} backLabel={t.back} title={plus ? <>{t.title}<EditionMark label={t.edition} /></> : t.title} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={t.subtitle}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
         <button type="button" onClick={() => setRankOpen(true)} className={BTN} aria-label={t.ranking}><Trophy size={14} /><span className="hidden sm:inline">{t.ranking}</span></button>
+        <GameMusic game={plus ? 'hidden_word_plus' : 'hidden_word'} playing={!!view && view.phase !== 'over'} />
         <span className="hidden sm:contents"><GameUpdates game={plus ? 'hidden_word_plus' : 'hidden_word'} /><BugReport /><LanguageSwitcher compact dark /></span>
         <button type="button" onClick={() => void begin(true)} className={BTN_ACCENT} aria-label={t.again}><RotateCcw size={14} /><span className="hidden sm:inline">{t.again}</span></button>
       </GameHeader>

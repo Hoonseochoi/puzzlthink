@@ -18,6 +18,7 @@ import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from './RoomAlerts';
 import { reportGame } from '@/lib/stats';
 import LanguageSwitcher from './LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import WallGoBoard from './WallGoBoard';
 import ResultActions from './ResultActions';
 import { EndRevealGate } from './ui/EndReveal';
@@ -159,13 +160,13 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
       <RoomAlerts alerts={alerts} accent="#ff4d5e" joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
       
       <header className="relative z-10 flex min-h-16 items-center justify-between gap-3 border-b border-white/10 bg-black/50 px-4 py-2 backdrop-blur md:px-8">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link href={PATH} className="flex items-center gap-2 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} /><span className="hidden sm:inline">{tc(GAME)}</span></Link>
-          <span className="h-5 w-px bg-white/15" />
-          <strong className={`${locale === 'ko' ? 'font-black' : cinzel.className} ${STEEL_TEXT} text-xl tracking-[0.12em]`}>{locale === 'ko' ? tc(GAME) : v2 ? 'WALLGO II' : 'WALLGO'}</strong>
-          <span className="hidden text-[9px] font-bold tracking-[0.16em] text-[#ff4d5e]/70 sm:inline">ONLINE · {mode ? `${mode.id === 'two' ? '1:1' : '1:1:1'} · ` : ''}{code.toUpperCase()}</span>
+        <div className="flex min-w-[17px] shrink-[1000] items-center gap-3 overflow-hidden">
+          <Link href={PATH} className="flex shrink-0 items-center gap-2 text-sm font-bold text-white/70 hover:text-white"><ArrowLeft size={17} /><span className="hidden sm:inline">{tc(GAME)}</span></Link>
+          <span className="h-5 w-px shrink-0 bg-white/15" />
+          <strong className={`min-w-0 truncate ${locale === 'ko' ? 'font-black' : cinzel.className} ${STEEL_TEXT} text-xl tracking-[0.12em]`}>{locale === 'ko' ? tc(GAME) : v2 ? 'WALLGO II' : 'WALLGO'}</strong>
+          <span className="hidden shrink-0 text-[9px] font-bold tracking-[0.16em] text-[#ff4d5e]/70 sm:inline">ONLINE · {mode ? `${mode.id === 'two' ? '1:1' : '1:1:1'} · ` : ''}{code.toUpperCase()}</span>
         </div>
-        <GameUpdates game={GAME} /><BugReport /><StoneIconToggle /><LanguageSwitcher compact dark />
+        <div className="-my-2 -ml-1.5 -mr-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1.5 pr-2 sm:gap-1.5 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><GameMusic game={GAME} playing={state?.phase === 'placement' || state?.phase === 'playing'} /><GameUpdates game={GAME} /><BugReport /><StoneIconToggle tight /><LanguageSwitcher compact dark /></div>
       </header>
       <PlayerStrip players={roomPlayers(state)} me={mySeat} />
 

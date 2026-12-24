@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Check, Copy, Crown, Loader2, Lock, RotateCcw, Sen
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
@@ -157,6 +158,7 @@ export default function HiddenWordRoomView({ code, level = 'basic' }: { code: st
       <RoomAlerts alerts={alerts} accent={plus ? HWP_ACCENT : HW_ACCENT} joinText={r.joined} leaveText={r.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref={path} backLabel={t.back} title={plus ? <>{t.title}<EditionMark label={t.edition} /></> : t.title} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={`${r.subtitle} · ${code.toUpperCase()}`}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
+        <GameMusic game={plus ? 'hidden_word_plus' : 'hidden_word'} playing={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
         <span className="hidden sm:contents"><GameUpdates game={plus ? 'hidden_word_plus' : 'hidden_word'} /><BugReport /><LanguageSwitcher compact dark /></span>
       </GameHeader>
       {notice && <div className="relative z-10 mx-auto mt-3 flex max-w-[640px] items-center gap-2 px-4 text-xs text-[#ffc2b5]"><WifiOff size={14} />{notice}</div>}
