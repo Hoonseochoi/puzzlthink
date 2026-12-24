@@ -9,6 +9,8 @@ import { BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import SideStickyAd from '@/components/SideStickyAd';
+import { planAds, type Block } from '@/components/showHub/adPlan';
 import { SHOW_HUB_CSS } from '@/components/showHub/css';
 import { Emblem } from '@/components/showHub/Emblems';
 import { AgainRow, GameCard, Lettering, Pips, ReadRow, RuleList, Tile } from '@/components/showHub/Parts';
@@ -76,6 +78,32 @@ function layout(n: number, i: number): { big: boolean; className: string } {
   return { big: true, className: n === 1 ? 'col-span-2 lg:col-span-4 lg:!flex-row lg:[&>.sh-pic]:!min-h-[270px] lg:[&>.sh-pic]:!flex-[2] lg:[&>.sh-body]:!flex-[3] lg:[&>.sh-body]:!p-8' : `col-span-2 ${n >= 5 && n % 4 === 1 ? 'lg:row-span-2' : ''}` };
 }
 
+/** A long row of cards in two parts, so an ad can stand between them; the second part is even, which fills its rows. */
+const parts = (list: PlayCard[]): PlayCard[][] => { const n = list.length % 2 ? 5 : 6; return list.length >= 9 ? [list.slice(0, n), list.slice(n)] : [list]; };
+
+/** The page's blocks in order with their rough heights, for the ad plan: a card row, an article or a rule row each. */
+function blocksOf(worlds: WorldBlock[], others: number): Block[] {
+  const cardRows = (n: number) => ({ phone: (n % 2 ? 390 : 0) + Math.floor(n / 2) * 240, desk: (n === 5 ? 2 : Math.ceil((n + (n % 2 ? 1 : 0)) / 4)) * 330 });
+  const half = (n: number) => Math.ceil(n / 2);
+  const out: Block[] = [];
+  for (const w of worlds) {
+    out.push({ key: w.id, phone: 690, desk: 780 });
+    w.seasons.forEach((s) => {
+      const k = s.show.slug, few = w.playable.length < 4 ? 6 : 3, rules = Math.min(s.rules.length, few + 1);
+      out.push({ key: k, phone: 170, desk: 150, spot: 'pb-[30px]' });
+      parts(s.play).forEach((p, j) => out.push({ key: `${k}-${j}`, ...cardRows(p.length), spot: j ? 'pb-[136px]' : undefined }));
+      if (s.again.length) out.push({ key: `${k}-again`, phone: 40 + half(s.again.length) * 66, desk: 100 });
+      if (s.reads.length) out.push({ key: `${k}-reads`, phone: 60 + s.reads.length * 100, desk: 60 + half(s.reads.length) * 100, spot: 'pb-[94px]' });
+      if (rules) out.push({ key: `${k}-rules`, phone: 60 + rules * 45 + 45, desk: 60 + half(rules) * 45 + 45, spot: 'pb-[94px]' });
+    });
+    if (w.similar.length) out.push({ key: `${w.id}-similar`, phone: 130 + half(w.similar.length) * 180, desk: 350, spot: 'pb-[24px]' });
+  }
+  out.push({ key: 'more', phone: 130 + others * 230, desk: 160 + half(others) * 200, spot: 'pb-[24px]' });
+  out.push({ key: 'soon', phone: 640, desk: 330, spot: 'pb-[94px]' });
+  out.push({ key: 'faq', phone: 420, desk: 420, spot: 'pb-[70px]' });
+  return out;
+}
+
 const SHELL = 'mx-auto max-w-6xl px-4 sm:px-6 lg:px-8';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -103,6 +131,11 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
   const faq = c.faq([dp3.play.length + dp3.again.length, dp3.show.games.length]);
   const items: SwitchItem[] = [...worlds.map((w) => ({ anchor: w.anchor, label: w.copy.name.replace(/^The /, ''), world: w.id })), { anchor: 'more', label: c.more, world: 'more' }];
 
+  const playable = others.filter((o) => o.play.length);
+  const plan = planAds(blocksOf(worlds, playable.length));
+  /** The ad before a block, where the plan puts one. */
+  const ad = (key: string, tone: 'light' | 'dark') => { const cls = plan.get(key); return cls ? <AdBand tone={tone} className={cls} /> : null; };
+
   const cards = (list: PlayCard[], season?: SeasonBlock) => (
     <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
       {list.map((card, i) => { const l = layout(list.length, i); return <GameCard key={card.id} card={card} show={season?.show} loc={loc} siteName={name(card.id)} desc={l.big ? desc(card) : undefined} big={l.big} className={l.className} />; })}
@@ -110,7 +143,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
   );
 
   const seasonBlock = (w: WorldBlock, s: SeasonBlock, i: number) => {
-    const on = s.play.length + s.again.length;
+    const on = s.play.length + s.again.length, k = s.show.slug, tone = w.id === 'society' ? 'light' : 'dark';
     return (
       <section key={s.show.slug} id={s.show.slug} aria-labelledby={`${s.show.slug}-t`} className={`scroll-mt-[136px] ${i ? 'pt-14' : 'pt-10'}`}>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[color:var(--line)] pb-4">
@@ -120,9 +153,11 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
           </h3>
           <Pips on={on} total={s.show.games.length} label={c.pips(on, s.show.games.length)} />
         </div>
-        {s.play.length > 0 && cards(s.play, s)}
+        {s.play.length > 0 && parts(s.play).map((p, j) => <div key={j}>{ad(`${k}-${j}`, tone)}{cards(p, s)}</div>)}
         {s.again.length > 0 && <AgainRow cards={s.again} title={c.again} names={name} />}
+        {ad(`${k}-reads`, tone)}
         <ReadRow articles={s.reads} title={w.copy.reads} loc={loc} world={w.id} uid={s.show.slug} />
+        {ad(`${k}-rules`, tone)}
         <RuleList show={s.show} games={s.rules} loc={loc} title={w.copy.rules} note={c.rulesNote} head={w.playable.length < 4 ? 6 : 3} />
       </section>
     );
@@ -169,9 +204,6 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
 
       {worlds.map((w, wi) => (
         <div key={w.id}>
-          {/* An ad between two shows, on a strip of its own: the rule list above ends 144px away, and the next show opens
-              with a painted scene, so nothing to tap is near it. */}
-          {wi > 0 && <div className={`sh-${worlds[wi - 1].id}`}><div className={SHELL}><AdBand tone={worlds[wi - 1].id === 'society' ? 'light' : 'dark'} className="pb-12 pt-32" /></div></div>}
           <section id={w.anchor} aria-labelledby={`${w.anchor}-t`} className={`sh-${w.id} scroll-mt-[120px] pb-14`}>
             <div className="relative h-[290px] overflow-hidden sm:h-[430px]">
               <Scene world={w.id} uid={`sc-${w.id}`} className="absolute inset-0 h-full w-full" />
@@ -191,13 +223,12 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
                 </ul>
               </div>
               {w.similar.length > 0 && <p className="mx-auto mt-6 max-w-xl break-keep border-l-4 border-[color:var(--hot)] bg-[color:var(--card)] px-3.5 py-3 text-[13.5px] font-bold leading-[21px]">{c.few(w.playable.length, w.total)}</p>}
-              {w.seasons.map((s, i) => (
-                <div key={s.show.slug}>
-                  {/* a long show gets one more ad, before its second season (144px clear above, the season's heading below) */}
-                  {i === 1 && w.playable.length >= 8 && <AdBand tone="dark" className="pb-10 pt-32" />}
-                  {seasonBlock(w, s, i)}
-                </div>
-              ))}
+              <div className="relative">
+                {/* the page's one side ad (wide desktop windows), beside the longest and first show */}
+                {wi === 0 && <SideStickyAd />}
+                {w.seasons.map((s, i) => <div key={s.show.slug}>{ad(s.show.slug, w.id === 'society' ? 'light' : 'dark')}{seasonBlock(w, s, i)}</div>)}
+              </div>
+              {ad(`${w.id}-similar`, 'light')}
               {w.similar.length > 0 && (
                 <section className="pt-14">
                   <h3 className="text-[22px] font-black tracking-[-0.045em]">{c.similar}</h3>
@@ -220,13 +251,13 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
       ))}
 
       {/* every other show, smaller */}
-      <div className="sh-more"><div className={SHELL}><AdBand className="pb-4 pt-24" /></div></div>
+      <div className="sh-more"><div className={SHELL}>{ad('more', 'light')}</div></div>
       <section id="more" aria-labelledby="more-t" className="sh-more scroll-mt-[120px] pb-20">
         <div className={SHELL}>
           <h2 id="more-t" className="pt-12 text-[30px] font-black tracking-[-0.055em] sm:text-[42px]">{c.moreTitle}</h2>
           <p className="mt-1.5 break-keep text-[14px] font-medium leading-[22px] text-[color:var(--sub)]">{c.moreLead}</p>
           <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
-            {others.filter((o) => o.play.length).map((o) => (
+            {playable.map((o) => (
               <section key={o.key} aria-label={o.name} className="overflow-hidden rounded-[20px] bg-white p-3.5 ring-1 ring-black/10 sm:p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="flex min-w-0 items-center gap-2 text-[19px] font-black tracking-[-0.045em]"><i className="h-5 w-1.5 shrink-0 rounded-full" style={{ background: o.color }} /><span className="truncate">{o.name}</span></h3>
@@ -242,6 +273,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
             ))}
           </div>
 
+          {ad('soon', 'light')}
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2" data-play-hide="articles">
             <div>
               <h3 className="text-[17px] font-black tracking-[-0.04em]">{c.soon}</h3>
@@ -273,6 +305,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
             <ChevronRight size={18} className="shrink-0" />
           </Link>
 
+          {ad('faq', 'light')}
           <section aria-labelledby="faq-t" className="mx-auto mt-12 max-w-3xl">
             <h2 id="faq-t" className="text-[20px] font-black tracking-[-0.045em]">{c.faqTitle}</h2>
             <div className="mt-2">
