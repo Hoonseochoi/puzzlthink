@@ -10,6 +10,7 @@ import { useColorLinkDuelRoom } from '@/hooks/useColorLinkDuelRoom';
 import { type CldRoom, CLD_PROOF_SEC, CLD_TURN_SEC, isPlaying } from '@/lib/colorLinkDuelRoom';
 import { setRoomPlaying } from '@/lib/roomChat';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import RoomAlerts from '../RoomAlerts';
 import GameHeader from '../ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
@@ -66,7 +67,7 @@ export default function CldRoomView({ code }: { code: string }) {
       <RoomAlerts alerts={alerts} accent={CLD_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/color-link-duel" backLabel={t.back} title={t.title} subtitle={<span className="font-mono">{t.online} · {code}</span>}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
-        <GameUpdates game="color_link_duel" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="color_link_duel" playing={live} /><GameUpdates game="color_link_duel" /><BugReport /><LanguageSwitcher compact dark />
         {live && mySeat !== null && <button type="button" onClick={() => { if (window.confirm(t.resignConfirm)) dispatch({ t: 'resign' }); }} className={BTN} aria-label={t.resign}><Flag size={14} /><span className="hidden sm:inline">{t.resign}</span></button>}
       </GameHeader>
       {notice && <p className="relative z-10 mx-auto mt-3 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ff948d]"><WifiOff size={14} />{notice}</p>}

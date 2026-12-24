@@ -36,8 +36,9 @@ const COPY = {
   en: { short: 'Icons', turnOff: 'Icons off', turnOn: 'Icons on', label: 'Show icons on game stones', note: 'Off, every board (Wall Go, gomoku games, Morris…) draws plain stones for both sides. Only on this device; your opponent sees no change.' },
 };
 
-/** Header button for a board game (next to GameUpdates / BugReport): switches icon stones on the board on or off. */
-export default function StoneIconToggle({ dark = true }: { dark?: boolean }) {
+/** Header button for a board game (next to GameUpdates / BugReport): switches icon stones on the board on or off.
+ *  `tight`: no word on phones, only the icon and ON/OFF (벽바둑's header has one button more). */
+export default function StoneIconToggle({ dark = true, tight = false }: { dark?: boolean; tight?: boolean }) {
   const t = useLocale() === 'en' ? COPY.en : COPY.ko;
   const on = useBoardStoneIcons();
   const label = on ? t.turnOff : t.turnOn;
@@ -51,7 +52,7 @@ export default function StoneIconToggle({ dark = true }: { dark?: boolean }) {
         {on ? <CircleUserRound size={14} /> : <Circle size={14} />}
         {!on && <span aria-hidden className="absolute left-1/2 top-1/2 h-[1.5px] w-[17px] -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-current" />}
       </span>
-      <span>{t.short}</span>
+      <span className={tight ? 'hidden sm:inline' : undefined}>{t.short}</span>
       <span className={`rounded px-1 py-px text-[9px] font-black leading-none ${on ? (dark ? 'bg-white/15 text-white' : 'bg-black/10 text-black/70') : (dark ? 'bg-white/5 text-white/40' : 'bg-black/5 text-black/35')}`}>{on ? 'ON' : 'OFF'}</span>
     </button>
   );

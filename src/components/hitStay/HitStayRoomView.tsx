@@ -12,6 +12,7 @@ import type { HitStayRoom } from '@/lib/hitStayRoom';
 import { HS_PICK_SEC, HS_TURN_SEC } from '@/lib/hitStayRoom';
 import { HS_PERSONA, HS_PLAYERS, HS_STYLES } from '@/lib/hitStay';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import RoomAlerts from '../RoomAlerts';
 import AwayBanner from '../ui/AwayBanner';
 import GameHeader from '../ui/GameHeader';
@@ -64,7 +65,7 @@ export default function HitStayRoomView({ code }: { code: string }) {
       <RoomAlerts alerts={alerts} accent={HS_ACCENT} joinText={t.joined} leaveText={t.left} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/hit-stay" backLabel={t.back} title={t.title} titleClass="font-black [font-family:Georgia,serif] !text-[14px] !tracking-[0.02em] min-[400px]:!text-lg sm:!text-xl sm:!tracking-[0.06em]" subtitle={<span className="font-mono">{t.online} · {code}</span>}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
-        <GameUpdates game="hit_stay" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="hit_stay" playing={state?.phase === 'playing'} /><GameUpdates game="hit_stay" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
       {notice && <p className="relative z-10 mx-auto mt-3 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ff948d]"><WifiOff size={14} />{notice}</p>}
       {state?.phase === 'playing' && <AwayBanner seats={state.seats} away={state.away} mySeat={mySeat} onRejoin={() => dispatch({ t: 'rejoin' })} />}

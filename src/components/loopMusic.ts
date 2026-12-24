@@ -3,22 +3,31 @@
 // Background music for a game: one AI-made track, looped with a crossfade. Nothing is fetched until the player's first tap
 // or key (browsers block sound before that, and the page should not wait on a 2 MB file); silent while the tab is hidden;
 // on/off is kept in localStorage under the game's own key, apart from its sound effects toggle.
-// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx) and 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx).
+// Used by 퍼즐 스너그 (puzzleSnug/snugMusic.tsx), 퍼즐띵크 큐브 (puzzleCube/cubeMusic.tsx), 산타의 빙판 배달
+// (iceDelivery/iceMusic.tsx) and, as one group with a shared switch, the most-played games (gameMusic.tsx).
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 const FADE = 2.5; // seconds of crossfade at the loop point
 const FADE_IN = 1.8;
+const TAP_WAIT = 1200; // ms from a tap to the fetch in a grouped game: that tap may be the one that starts a timed run (hold)
+const FREE_AFTER = 20_000; // ms after leaving a grouped game before its decoded track (~60 MB) is dropped
 
 type Engine = { ctx: AudioContext; master: GainNode; buffer: AudioBuffer | null; timer: number; next: number };
 export type LoopMusic = { on: boolean; toggle: () => void };
+/** Tracks of which only one is kept at a time: opening one closes the one before it (decoded audio is big). */
+export type LoopGroup = { free: (() => void) | null };
 
 /** One track's player and the hook that runs it. Call at module level: the track goes on across screens of the game. */
-export function makeLoopMusic(SRC: string, KEY: string) {
+export function makeLoopMusic(SRC: string, KEY: string, group?: LoopGroup) {
   const readOn = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
   const writeOn = (on: boolean) => { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch { /* optional */ } };
   let engine: Engine | null = null;
   let loading: Promise<void> | null = null;
   let armed = false; // the player has tapped: a track held at 0 (another one is playing) may now boot when raised
+  let users = 0; // mounted hooks: going between two games that share a track, the new one takes over from the old
+  let held = false; // a run's clock has just started: do not fetch or decode now
+  let release: (() => void) | null = null;
+  let freeTimer = 0;
 
   /** Plays the buffer from `at`, fading in and, FADE before its end, out while the next copy fades in. */
   function schedule(e: Engine, at: number) {
@@ -41,22 +50,48 @@ export function makeLoopMusic(SRC: string, KEY: string) {
     e.timer = window.setTimeout(() => { if (engine === e) schedule(e, e.next); }, Math.max(0, (e.next - e.ctx.currentTime - 4) * 1000));
   }
 
+  /** The audio context alone, nothing fetched. Made inside a tap when it can be: iOS keeps one made elsewhere silent. */
+  function open(): Engine | null {
+    if (engine) return engine;
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    if (group) { group.free?.(); group.free = close; }
+    const ctx = new AC();
+    const master = ctx.createGain();
+    master.gain.value = 0;
+    master.connect(ctx.destination);
+    engine = { ctx, master, buffer: null, timer: 0, next: 0 };
+    return engine;
+  }
+
+  /** Fades the track out and lets its audio go; the next open() starts over (the file comes from the browser's cache). */
+  function close() {
+    const e = engine;
+    if (group && group.free === close) group.free = null;
+    if (!e) return;
+    setLevel(0, 0.4);
+    engine = null;
+    loading = null;
+    window.clearTimeout(e.timer);
+    window.setTimeout(() => { void e.ctx.close(); }, 500);
+  }
+
+  const calm = () => (held ? new Promise<void>((done) => { release = done; }) : Promise.resolve());
+
   async function boot(): Promise<void> {
-    if (engine) return;
     if (loading) return loading;
+    const e = open();
+    if (!e) return;
     loading = (async () => {
-      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AC) return;
-      const ctx = new AC();
-      const master = ctx.createGain();
-      master.gain.value = 0;
-      master.connect(ctx.destination);
-      const e: Engine = { ctx, master, buffer: null, timer: 0, next: 0 };
-      engine = e;
       try {
         const res = await fetch(SRC);
-        e.buffer = await ctx.decodeAudioData(await res.arrayBuffer());
-        schedule(e, ctx.currentTime + 0.05);
+        const data = await res.arrayBuffer();
+        await calm();
+        if (engine !== e) return;
+        const buffer = await e.ctx.decodeAudioData(data);
+        if (engine !== e) return;
+        e.buffer = buffer;
+        schedule(e, e.ctx.currentTime + 0.05);
       } catch { /* no music then */ }
     })();
     return loading;
@@ -71,31 +106,63 @@ export function makeLoopMusic(SRC: string, KEY: string) {
     e.master.gain.linearRampToValueAtTime(target, now + secs);
   }
 
-  /** The music for one screen of the game, at `level` (0–1). */
-  return function useLoopMusic(level: number): LoopMusic {
+  /** The music for one screen of the game, at `level` (0–1). While `hold` is true nothing is fetched or decoded; a track
+   *  that is already in goes on playing. */
+  return function useLoopMusic(level: number, hold = false): LoopMusic {
     const [on, setOn] = useState(true);
     const onRef = useRef(true);
     const levelRef = useRef(level);
+    const mounted = useRef(false);
+
+    /** Brings the track in if it is wanted now: loads it the first time, then fades it up. */
+    const start = useRef(() => {
+      if (!mounted.current || !armed || !onRef.current || levelRef.current <= 0 || (held && !loading)) return;
+      void boot().then(() => {
+        if (!engine || !mounted.current || !onRef.current || document.visibilityState !== 'visible') return;
+        void engine.ctx.resume();
+        setLevel(levelRef.current, FADE_IN);
+      });
+    });
 
     useEffect(() => { const v = readOn(); onRef.current = v; setOn(v); }, []);
     useEffect(() => {
+      users++;
+      mounted.current = true;
+      window.clearTimeout(freeTimer);
+      // in from another page of the site or the title screen's play button: that tap counts
+      if (group && navigator.userActivation?.hasBeenActive) armed = true;
+      return () => { users--; mounted.current = false; };
+    }, []);
+    useEffect(() => {
+      held = hold;
+      if (!hold) { release?.(); release = null; start.current(); }
+      return () => { held = false; release?.(); release = null; };
+    }, [hold]);
+    useEffect(() => {
       levelRef.current = level;
       if (!onRef.current) return;
-      if (engine) setLevel(level, 1.2);
-      else if (armed && level > 0) void boot().then(() => { if (engine && onRef.current) { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
+      if (engine?.buffer) {
+        if (level > 0 && document.visibilityState === 'visible') void engine.ctx.resume();
+        setLevel(level, 1.2);
+      } else start.current();
     }, [level]);
 
-    // start on the first tap or key, if music is on
+    // start on the first tap or key, if music is on; later ones only wake a context the browser kept asleep
     useEffect(() => {
-      const first = () => {
+      const tap = (ev: Event) => {
+        if ((ev.target as Element | null)?.closest?.('[data-music-toggle]')) return; // its own click decides
         armed = true;
         // a track held at 0 is not fetched until it is wanted (산타의 빙판 배달 keeps two, one per look)
         if (!onRef.current || levelRef.current <= 0) return;
-        void boot().then(() => { if (engine && onRef.current && document.visibilityState === 'visible') { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
+        if (engine?.buffer && engine.ctx.state === 'running') return;
+        const e = open();
+        if (e && e.ctx.state !== 'running' && document.visibilityState === 'visible') void e.ctx.resume();
+        if (group) window.setTimeout(() => start.current(), TAP_WAIT); else start.current();
       };
-      window.addEventListener('pointerdown', first, { once: true });
-      window.addEventListener('keydown', first, { once: true });
-      return () => { window.removeEventListener('pointerdown', first); window.removeEventListener('keydown', first); };
+      window.addEventListener('pointerdown', tap);
+      window.addEventListener('click', tap); // on touch screens pointerdown alone does not unlock sound
+      window.addEventListener('keydown', tap);
+      return () => { window.removeEventListener('pointerdown', tap); window.removeEventListener('click', tap); window.removeEventListener('keydown', tap); };
     }, []);
 
     // hidden tab: stop; back: fade in again
@@ -111,12 +178,13 @@ export function makeLoopMusic(SRC: string, KEY: string) {
       return () => document.removeEventListener('visibilitychange', vis);
     }, []);
 
-    // leaving the game: fade out and sleep
+    // leaving the game: fade out and sleep, unless the next page plays the same track
     useEffect(() => () => {
       const e = engine;
       if (!e) return;
       setLevel(0, 0.4);
-      window.setTimeout(() => { if (e.master.gain.value < 0.01) void e.ctx.suspend(); }, 500);
+      window.setTimeout(() => { if (users === 0) void e.ctx.suspend().catch(() => { /* closed */ }); }, 500);
+      if (group) freeTimer = window.setTimeout(() => { if (users === 0) close(); }, FREE_AFTER);
     }, []);
 
     return useMemo(() => ({
@@ -126,9 +194,11 @@ export function makeLoopMusic(SRC: string, KEY: string) {
         onRef.current = v;
         setOn(v);
         writeOn(v);
-        if (v && (engine || levelRef.current > 0)) void boot().then(() => { if (engine) { void engine.ctx.resume(); setLevel(levelRef.current, FADE_IN); } });
-        else if (engine) { const e = engine; setLevel(0, 0.5); window.setTimeout(() => { if (!onRef.current) void e.ctx.suspend(); }, 600); }
+        if (v) {
+          armed = true;
+          if (levelRef.current > 0) { const e = open(); if (e) void e.ctx.resume(); start.current(); }
+        } else if (engine) { const e = engine; setLevel(0, 0.5); window.setTimeout(() => { if (!onRef.current) void e.ctx.suspend().catch(() => { /* closed */ }); }, 600); }
       },
     }), [on]);
-  }
+  };
 }

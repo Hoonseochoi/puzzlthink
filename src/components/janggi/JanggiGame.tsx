@@ -8,6 +8,7 @@ import { type Action, type Difficulty, type JanggiState, type Side, HANJA, cellN
 import { requestHellAction } from '@/lib/janggiHellClient';
 import { reportGame } from '@/lib/stats';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import JanggiTable from './JanggiTable';
 import JanggiTutorial from './JanggiTutorial';
 import JanggiResult, { janggiEndText } from './JanggiResult';
@@ -181,7 +182,7 @@ export default function JanggiGame() {
       {showTutorial && <JanggiTutorial onClose={closeTutorial} />}
       <GameHeader ai backHref="/" backLabel="PUZZLTHINK" title="十二將棋" titleClass={hanjaFont.className} subtitle={t('subtitle')}>
         <button onClick={() => setShowTutorial(true)} className={BTN}><BookOpen size={14} /><span className="hidden sm:inline">{t('howToPlay')}</span></button>
-        <GameUpdates game="janggi" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="janggi" playing={!over} /><GameUpdates game="janggi" /><BugReport /><LanguageSwitcher compact dark />
         <button onClick={() => newGame()} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newGame')}</span></button>
       </GameHeader>
 

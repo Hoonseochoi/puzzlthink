@@ -13,6 +13,7 @@ import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from '../RoomAlerts';
 import { reportGame } from '@/lib/stats';
 import LanguageSwitcher from '../LanguageSwitcher';
+import GameMusic from '@/components/gameMusic';
 import JanggiPiece from './JanggiPiece';
 import JanggiResult, { janggiEndText } from './JanggiResult';
 import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
@@ -94,7 +95,7 @@ export default function JanggiRoomView({ code }: { code: string }) {
       <WallGoShards tint="#4a3812" />
       <RoomAlerts alerts={alerts} accent={GOLD} joinText={(name) => t('joined', { name })} leaveText={(name) => t('left', { name })} />
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/janggi" backLabel={tc('janggi')} title="十二將棋" titleClass={hanjaFont.className} subtitle={`ONLINE · 1:1 · ${code.toUpperCase()}`}>
-        <GameUpdates game="janggi" /><BugReport /><LanguageSwitcher compact dark />
+        <GameMusic game="janggi" playing={state?.phase === 'playing'} /><GameUpdates game="janggi" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
 
       {notice && <div className="relative z-10 mx-auto mt-4 flex max-w-[1180px] items-center gap-2 px-4 text-xs text-[#ffc2b5] lg:px-6"><WifiOff size={14} />{notice}</div>}
