@@ -220,9 +220,9 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
       ))}
 
       {/* every other show, smaller */}
+      <div className="sh-more"><div className={SHELL}><AdBand className="pb-4 pt-24" /></div></div>
       <section id="more" aria-labelledby="more-t" className="sh-more scroll-mt-[120px] pb-20">
         <div className={SHELL}>
-          <AdBand className="pb-4 pt-24" />
           <h2 id="more-t" className="pt-12 text-[30px] font-black tracking-[-0.055em] sm:text-[42px]">{c.moreTitle}</h2>
           <p className="mt-1.5 break-keep text-[14px] font-medium leading-[22px] text-[color:var(--sub)]">{c.moreLead}</p>
           <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
