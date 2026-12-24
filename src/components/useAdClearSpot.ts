@@ -27,11 +27,13 @@ function barsCover(): number {
   return Math.ceil(cover);
 }
 
-/** Whether any ad comes within 150px of the screen band from `from` to `to` (px from the top of the screen). */
-export function adNear(from: number, to: number): boolean {
+/** Whether any ad comes within 150px of the screen band from `from` to `to` (px from the top of the screen). With `card`,
+ *  an ad at least 150px to its left or right (the side ads of wide windows) does not count. */
+export function adNear(from: number, to: number, card?: DOMRect): boolean {
   for (const el of document.querySelectorAll<HTMLElement>(AD_SELECTOR)) {
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
+    if (card && card.width > 0 && (r.left >= card.right + AD_CLEAR || r.right <= card.left - AD_CLEAR)) continue;
     if (r.bottom > from - AD_CLEAR && r.top < to + AD_CLEAR) return true;
   }
   return false;
@@ -62,8 +64,9 @@ const TICK_MS = 300;
  * spot has to hold for half a second (a page still drawing, or one being scrolled, moves its ads). Leaving one is at once.
  * `below`: a selector (a result's buttons); while any such element is drawn, only the bottom spot, and only once all of them
  * end above the card. The game's own result is then no dialog to wait for.
+ * `sides`: an ad that is 150px or more to the left or right of the card is far enough (else only above and below count).
  */
-export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>, yieldToModal = false, below = ''): AdClearSpot {
+export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>, yieldToModal = false, below = '', sides = false): AdClearSpot {
   const [place, setPlace] = useState<AdClearSpot>(NOWHERE);
   useEffect(() => {
     if (!up) return;
@@ -76,10 +79,11 @@ export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>,
       const cover = barsCover();
       const height = card.current?.offsetHeight ?? 220;
       const ends = below ? lowest(below) : null;
+      const span = sides ? card.current?.getBoundingClientRect() : undefined;
       // The bottom band runs to the screen's edge; the top one allows for a notch (safe area) above the card.
       const at = yieldToModal && modalOpen(!!below) ? null
-        : ends !== null ? (ends <= vh - cover - 12 - height && !adNear(vh - cover - 12 - height, vh) ? 'bottom' : null)
-        : !adNear(vh - cover - 12 - height, vh) ? 'bottom' : !adNear(0, 12 + 60 + height) ? 'top' : null;
+        : ends !== null ? (ends <= vh - cover - 12 - height && !adNear(vh - cover - 12 - height, vh, span) ? 'bottom' : null)
+        : !adNear(vh - cover - 12 - height, vh, span) ? 'bottom' : !adNear(0, 12 + 60 + height, span) ? 'top' : null;
       const now = performance.now();
       if (at !== next.at || cover !== next.cover) next = { cover, at, since: now };
       if (at === shown.at && (cover === shown.cover || !at)) return;
@@ -98,7 +102,7 @@ export function useAdClearSpot(up: boolean, card: RefObject<HTMLElement | null>,
       window.clearInterval(tick);
       setPlace(NOWHERE); // measured afresh the next time it comes up
     };
-  }, [up, card, yieldToModal, below]);
+  }, [up, card, yieldToModal, below, sides]);
   return place;
 }
 

@@ -81,7 +81,7 @@ export default function PushAskCard({ uid, locale, place, me, howto, game, moved
   const [step, setStep] = useState<Step>('ask');
   const ref = useRef<HTMLDivElement>(null);
   const told = useRef(false);
-  const spot = useAdClearSpot(!slot, ref, true, moved ? '' : RESULT_BUTTONS);
+  const spot = useAdClearSpot(!slot, ref, true, moved ? '' : RESULT_BUTTONS, true);
   const inView = useInView(!!slot, ref);
   const seen = slot ? inView : !!spot.at;
 
