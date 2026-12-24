@@ -24,6 +24,7 @@ import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import SideStickyAd from '@/components/SideStickyAd';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { announceGameFinished } from '@/lib/gameFinished';
@@ -493,7 +494,9 @@ export default function IceGame() {
       <div className="relative z-10">
         {header}
         <main className="relative px-3 py-4 sm:px-5 sm:py-6">
-          <div className="mx-auto grid w-full max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,560px)_340px] lg:justify-center">
+          <div className="relative mx-auto grid w-full max-w-[1100px] grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,560px)_340px] lg:justify-center">
+            {/* the map list on desktop: an ad in the empty right margin. Gone while a board is open; the other tabs open one. */}
+            {tab === 'challenge' && !run && user && <SideStickyAd clear />}
             <div className="min-w-0">
               {!(inChallenge || inPractice) || phase === 'done' ? tabs : null}
               {levelPicker}

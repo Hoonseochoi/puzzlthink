@@ -5,6 +5,7 @@ import { pageMetadata, thumbImages } from '@/lib/seo';
 import { ArrowRight, BookOpen, Bot, Clock, Gauge, UserRound, UsersRound } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
+import SideStickyAd from '@/components/SideStickyAd';
 import JsonLd from '@/components/JsonLd';
 import PlayableShowGames from '@/components/shows/PlayableShowGames';
 import PtRegionBanner from '@/components/slitherlink/region/PtRegionBanner';
@@ -45,7 +46,8 @@ export default async function GamesPage({ params }: { params: Promise<{ locale: 
         image: thumbImages(locale, '/games'),
         itemListElement: GAMES.map((game, index) => ({ '@type': 'ListItem', position: index + 1, name: tc(game.id), url: `${BASE_URL}/${locale}${game.href}` })),
       }} />
-      <div className="mx-auto max-w-5xl">
+      <div className="relative mx-auto max-w-5xl">
+        <SideStickyAd clear tone="light" />
         <header className="mx-auto max-w-2xl text-center">
           <p className="text-[10px] font-black tracking-[0.2em] text-black/45">{t('eyebrow')}</p>
           <h1 className="mt-3 text-4xl font-black tracking-[-0.05em] sm:text-5xl">{t('title')}</h1>

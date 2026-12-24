@@ -17,6 +17,7 @@ import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
+import SideStickyAd from '@/components/SideStickyAd';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
@@ -717,7 +718,9 @@ export default function ParkingGame() {
       <div className="relative z-10">
         {header}
         <main className="relative px-3 py-4 sm:px-5 sm:py-6">
-          <div className="mx-auto grid w-full max-w-[1100px] gap-4 lg:grid-cols-[minmax(0,560px)_340px] lg:justify-center">
+          <div className="relative mx-auto grid w-full max-w-[1100px] gap-4 lg:grid-cols-[minmax(0,560px)_340px] lg:justify-center">
+            {/* the lobby on desktop: an ad in the empty right margin, gone while a board is open */}
+            {!inPlay && user && <SideStickyAd clear />}
             <div className="min-w-0">
               {tabs}
               {levelPicker}
