@@ -19,6 +19,10 @@ say('begin;');
 const sql = readFileSync(new URL('../../supabase/migrations/20280101000800_puzzle_cube.sql', import.meta.url), 'utf8')
   .replace(/^begin;$/m, '').replace(/^commit;$/m, '').replace(/^notify .*$/m, '');
 say(sql); say(sql); // twice: the second run changes nothing
+// 오늘의 큐브 on top, but not switched on (no daily_from): everything below must work as it did (daily.trial.ts tries it on)
+const daily = readFileSync(new URL('../../supabase/migrations/20280101001200_daily_cube.sql', import.meta.url), 'utf8')
+  .replace(/^begin;$/m, '').replace(/^commit;$/m, '').replace(/^notify .*$/m, '');
+say(daily); say(daily);
 
 say(`create function pg_temp.ok(p boolean, what text) returns void language plpgsql as $$ begin if p is not true then raise exception 'FAIL: %', what; end if; raise notice 'ok  %', what; end $$;`);
 say(`insert into public.cube_config values ('look_grace_ms', 3000), ('slack_ms', 2000), ('early_ms', 2000), ('max_run_ms', 1800000), ('max_turns', 800), ('min_ms', 3000), ('min_turns', 25),
@@ -103,7 +107,7 @@ say(`do $$ begin perform public.cube_finish((select id from public.cube_runs whe
 say(`select pg_temp.be(null);`);
 say(`do $$ begin perform public.cube_start(); raise exception 'FAIL: guest start'; exception when others then if sqlerrm <> 'sign_in' then raise; end if; raise notice 'ok  guests cannot start a challenge'; end $$;`);
 say(`select pg_temp.ok(not has_function_privilege('anon', 'public.cube_start()', 'execute') and has_function_privilege('authenticated', 'public.cube_finish(uuid, jsonb)', 'execute')
-  and not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cube\\_%' and p.proname not in ('cube_lobby', 'cube_ranking', 'cube_start', 'cube_go', 'cube_giveup', 'cube_finish') and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')))
+  and not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'cube\\_%' and p.proname not in ('cube_lobby', 'cube_ranking', 'cube_start', 'cube_go', 'cube_giveup', 'cube_finish', 'cube_daily_practice') and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')))
   and not exists (select 1 from pg_class c where c.relname like 'cube\\_%' and c.relkind = 'r' and (has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select'))), 'helpers and tables are closed to clients');`);
 
 // the look, the limits
