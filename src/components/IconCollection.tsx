@@ -18,7 +18,6 @@ import { useChampName } from './useIconLabel';
 import { piecePeriodOf } from '@/lib/pieceWallet';
 import { MY_ICON_ANCHOR } from './StonePicker';
 import { RARITY_LOOK, rarityOf } from './match/rarity';
-import { ATierChip, STierChip } from './ShareEventIcon';
 import { M2048_TIERS } from './ProfileIcons';
 import { PLAY_HOURS } from './BadgeIcons';
 import { MISSIONS, type Mission } from './MissionIcons';
@@ -301,7 +300,6 @@ export default function IconCollection() {
                   className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-3 pb-4 pt-5 text-center transition hover:border-white/40 ${s
                     ? `shadow-[0_0_28px_rgba(255,140,110,.25)] ${mine ? 'border-[#ffe38a]/80 bg-[linear-gradient(160deg,rgba(255,122,89,.18),rgba(183,139,255,.14))]' : 'border-[#ffe38a]/35 bg-white/[0.05]'}`
                     : mine ? 'border-[#f2b5a5]/70 bg-[linear-gradient(160deg,rgba(242,181,165,.16),rgba(217,226,238,.08))]' : 'border-[#f2b5a5]/30 bg-white/[0.04]'}`}>
-                  {s ? <STierChip label={ti('sTier')} className="absolute left-2 top-2" /> : <ATierChip label={ti('aTier')} className="absolute left-2 top-2" />}
                   {mine && <span className={`absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full text-[#2a0838] ${s ? 'bg-[#ffe38a]' : 'bg-[#f2b5a5]'}`} title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
                   <Stone name={name} size={s ? 112 : 96} icon={icon} />
                   <span className={`mt-3 text-sm font-black ${s ? 'text-[#ffe9b8]' : 'text-[#ffd9cf]'}`}>{name}</span>

@@ -16,7 +16,7 @@ import { markSignupSource } from '@/lib/signupSource';
 import { useAuth } from './AuthProvider';
 import { checkNewIcons } from './IconUnlock';
 import { refreshStoneChoices } from './StoneAvatar';
-import { ATierChip, EvShareAStone, EvShareStone, STierChip } from './ShareEventIcon';
+import { EvShareAStone, EvShareStone } from './ShareEventIcon';
 
 /**
  * 공유 이벤트 (src/lib/shareEvent.ts, supabase/migrations/20280101000500_share_event.sql):
@@ -67,14 +67,14 @@ function Prizes() {
           <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#ffe38a]" />
           <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 20px rgba(255,130,110,.6))' }}><ShareEventIconArt size={118} /></span>
         </div>
-        <figcaption className="mt-1 flex flex-col items-center gap-1"><STierChip label={t('sTier')} /><b className="text-[11.5px] font-black leading-4 text-[#ffe9b8]">{t('prizeS')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameS')}</span></figcaption>
+        <figcaption className="mt-1 flex flex-col items-center gap-1"><b className="text-[11.5px] font-black leading-4 text-[#ffe9b8]">{t('prizeS')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameS')}</span></figcaption>
       </figure>
       <figure className="flex flex-col items-center pb-0.5">
         <div className="relative flex h-[96px] w-[96px] items-center justify-center">
           <span className="absolute inset-2 rounded-full border border-[#f2b5a5]/70" />
           <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 14px rgba(242,170,155,.5))', animationDelay: '.25s' }}><ShareEventIconArt size={80} tier="a" /></span>
         </div>
-        <figcaption className="mt-1 flex flex-col items-center gap-1"><ATierChip label={t('aTier')} /><b className="text-[11.5px] font-black leading-4 text-[#ffd9cf]">{t('prizeA')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameA')}</span></figcaption>
+        <figcaption className="mt-1 flex flex-col items-center gap-1"><b className="text-[11.5px] font-black leading-4 text-[#ffd9cf]">{t('prizeA')}</b><span className="text-[10.5px] font-bold leading-3 text-white/50">{t('nameA')}</span></figcaption>
       </figure>
     </div>
   );
@@ -167,7 +167,7 @@ function ShareEventDialog({ step, setStep, onClose }: { step: Step; setStep: (s:
               <span className="icon-ring absolute inset-1 rounded-full border-2 border-[#f2b5a5]" />
               <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 16px rgba(242,170,155,.55))' }}><ShareEventIconArt size={80} tier={state?.hasS ? 's' : 'a'} /></span>
             </div>
-            <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-black text-[#ffd9cf]">{state?.hasS ? <><STierChip label={t('sTier')} />{t('iconLineS')}</> : <><ATierChip label={t('aTier')} />{t('iconLine')}</>}</p>
+            <p className="relative mt-2 flex items-center justify-center gap-1.5 text-[11.5px] font-black text-[#ffd9cf]">{t(state?.hasS ? 'iconLineS' : 'iconLine')}</p>
           </>
         )}
 

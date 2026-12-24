@@ -5,15 +5,15 @@
  *  - the stone: a holographic sunset gem (coral → magenta → violet, an iridescent sheen and facets) in a gold rim,
  *    with the family's happy eyes; never a medal or seal;
  *  - its trait, talk that spreads: a gold speech-bubble crest with a ruby @ on top, folded paper-plane wings, and a
- *    holo sunburst turning behind it;
- *  - an S plaque, as the #1 crowns carry their 1.
+ *    holo sunburst turning behind it.
  * From 48px up it moves (the sunburst turns, a light sweeps the gem, the sparks twinkle: globals.css .evs-*, off under
  * prefers-reduced-motion); smaller copies (lists, plates) stay still. Drawn in the 100×100 box every stone icon
  * shares (body centre 50,57, radius 34).
+ * S and A are names for us only (owner, 12/25): never write a tier on the icon, a chip or in the copy.
  *
  * ev-share-a 「소문 바둑알」 / "Buzz" (A tier, 20280101000600_share_event_tiers.sql): what every verified post gets; the S
  * icon is for 우수 게시글 only. The same family a clear step below: a rose-gold rim, one pair of pearl-silver paper wings,
- * eight short still rays, a softer coral-rose gem, a rose-gold @ crest and an A plaque. Only its sparks twinkle.
+ * eight short still rays, a softer coral-rose gem, a rose-gold @ crest. Only its sparks twinkle.
  */
 
 const CX = 50, CY = 57, R = 34;
@@ -121,26 +121,12 @@ export function EvShareStone({ id, name, size }: { id: string; name: string; siz
         <path d="M52.1 11.4 V15.2 q0 2.1 1.9 1.9 q2.4 -.3 2.4 -3.3 a6.9 6.9 0 1 0 -3 5.6" />
       </g>
 
-      {/* S plaque */}
-      <rect x="37" y={CY + 19} width="26" height="16" rx="6" fill="#1e0a4a" stroke={`url(#${g('gold')})`} strokeWidth="2.4" />
-      <rect x="37" y={CY + 19} width="26" height="16" rx="6" fill="none" stroke={INK} strokeWidth=".8" />
-      <text x={CX} y={CY + 31.6} textAnchor="middle" fontSize="13.5" fontWeight="900" fontFamily="system-ui, sans-serif" fill={`url(#${g('gold')})`} stroke="#fff3c4" strokeWidth=".4">S</text>
-
       {/* sparks */}
       {spark(88, 12, 5.2, '#ffffff', live ? 'evs-twinkle' : undefined)}
       {spark(10, 16, 4, '#7cf3ff', live ? 'evs-twinkle' : undefined, '.7s')}
       {spark(93, 90, 3.6, '#ff9ad5', live ? 'evs-twinkle' : undefined, '1.3s')}
       {spark(7, 86, 3.2, '#ffe36b', live ? 'evs-twinkle' : undefined, '1.9s')}
     </svg>
-  );
-}
-
-/** The S-tier chip shown with ev-share wherever it is presented (popup, unlock reveal, collection). */
-export function STierChip({ className = '', label = 'S TIER' }: { className?: string; label?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-0.5 rounded-full border border-[#ffe38a]/80 bg-[linear-gradient(90deg,#ffe38a,#ff7a59_35%,#ff4f8b_60%,#b78bff_85%,#7cf3ff)] px-2 py-0.5 text-[10.5px] font-black leading-[14px] tracking-[0.04em] text-[#2a0838] shadow-[0_0_14px_rgba(255,140,110,.55)] ${className}`}>
-      <b className="text-[12px] leading-none">S</b>{label.replace(/^S\s*/, '')}
-    </span>
   );
 }
 
@@ -216,24 +202,10 @@ export function EvShareAStone({ id, name, size }: { id: string; name: string; si
         <path d="M51.9 12.6 V16 q0 2 1.8 1.8 q2.2 -.3 2.2 -3.1 a6.4 6.4 0 1 0 -2.8 5.2" />
       </g>
 
-      {/* A plaque */}
-      <rect x="38" y={CY + 19} width="24" height="15" rx="5.5" fill="#3a1430" stroke={`url(#${g('rose')})`} strokeWidth="2.2" />
-      <rect x="38" y={CY + 19} width="24" height="15" rx="5.5" fill="none" stroke={A_INK} strokeWidth=".8" />
-      <text x={CX} y={CY + 30.8} textAnchor="middle" fontSize="12.5" fontWeight="900" fontFamily="system-ui, sans-serif" fill="#ffd9cf">A</text>
-
       {/* sparks */}
       {spark(86, 16, 4.2, '#ffffff', live ? 'evs-twinkle' : undefined)}
       {spark(13, 20, 3.4, '#ffd2c8', live ? 'evs-twinkle' : undefined, '.9s')}
       {spark(90, 88, 3, '#c9d6e8', live ? 'evs-twinkle' : undefined, '1.6s')}
     </svg>
-  );
-}
-
-/** The A-tier chip (ev-share-a). */
-export function ATierChip({ className = '', label = 'A TIER' }: { className?: string; label?: string }) {
-  return (
-    <span className={`inline-flex items-center gap-0.5 rounded-full border border-[#ffd9cf]/80 bg-[linear-gradient(90deg,#fff0ea,#f2b5a5_45%,#d9e2ee)] px-2 py-0.5 text-[10.5px] font-black leading-[14px] tracking-[0.04em] text-[#3a1430] ${className}`}>
-      <b className="text-[12px] leading-none">A</b>{label.replace(/^A\s*/, '')}
-    </span>
   );
 }
