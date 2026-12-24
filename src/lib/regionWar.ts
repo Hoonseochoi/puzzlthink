@@ -165,6 +165,31 @@ export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   return out;
 }
 
+/** About how long a clear takes on each board, in ms, by dots: what a record is measured against in easyTargets. */
+const USUAL_MS: Record<'fog' | 'slither', Record<number, number>> = {
+  fog: { 9: 160_000, 10: 190_000, 11: 250_000, 12: 340_000 },
+  slither: { 11: 420_000, 12: 500_000, 13: 520_000, 14: 700_000 },
+};
+/**
+ * 「지금 뺏기 쉬운 땅」: the `n` cells I could take most easily now, easiest first. A record counts as easy when it is slow for
+ * its board (a slow time on a big board may still be a good one), so times are read against USUAL_MS; an empty cell comes
+ * before any record. Left out: my region's cells and the ones I have used my try on. One 안개 and one 슬리더링크 cell are
+ * always among them while there is one; 3개의 문 cells (won by luck, any number of runs) only fill what is left.
+ */
+export function easyTargets(cells: Cell[], team: TeamId | null, n = 3): Cell[] {
+  const can = cells.filter((c) => !(team && c.owner === team) && (!c.tried || c.retry));
+  const ease = (c: Cell) => (c.game === 'td' ? 0 : c.ms === null || !c.owner ? 1000 - c.dots : c.ms / (USUAL_MS[c.game][c.dots] ?? USUAL_MS[c.game][12]));
+  const timed = can.filter((c) => c.game !== 'td').sort((a, b) => ease(b) - ease(a) || b.score - a.score || a.idx - b.idx);
+  const picks = timed.slice(0, n);
+  for (const game of ['fog', 'slither'] as const) {
+    if (picks.length < 2 || picks.some((c) => c.game === game)) continue;
+    const best = timed.find((c) => c.game === game);
+    if (best) picks[picks.length - 1] = best;
+  }
+  const doors = can.filter((c) => c.game === 'td').sort((a, b) => (a.ms ?? 0) - (b.ms ?? 0) || a.idx - b.idx);
+  return [...picks, ...doors.slice(0, n - picks.length)];
+}
+
 /** Board size → difficulty label key (older seasons: 11 dots = the usual board on the edge, 12 the inner rings, 13 the throne). */
 export const tierKey = (dots: number) => (dots >= 13 ? 'tierThrone' : dots === 12 ? 'tierHard' : 'tierNormal');
 /** A cell's board as players read it: '8×8' (cells per side), or '' for 3개의 문. */
