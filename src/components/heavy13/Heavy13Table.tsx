@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Bot, Check, Clock3, Crown, Hand, Info, X } from 'lucide-react';
 import { type Chip, type Color, type LogEntry, CHIPS, COLORS, LIMIT, ROUNDS, canPass, sum } from '@/lib/heavy13';
 import type { H13Action, H13Room } from '@/lib/heavy13Room';
-import { ChipToken, CubeStack, RockCard } from './Bits';
+import { ChipToken, Crumble, CubeStack, RockCard } from './Bits';
 import { STAND, SAND, SAND_INK } from './theme';
 import TurnDrawer from '../ui/TurnDrawer';
 import { BTN_ACCENT, DIAMOND, accentVars, HEADING, KICKER, PANEL, PANEL_TITLE, WELL, timer } from '../ui/gameUi';
@@ -35,7 +35,6 @@ export default function Heavy13Table({ room, mySeat, onAction, online }: {
   // Each of my turns gets a key; a new one opens the drawer again (a pass brings a second placement turn).
   const turnKey = me && g.phase === 'submit' && !iSubmitted ? `s-${g.round}` : myTurn && mySub ? `p-${g.round}-${g.resolvingPasses ? 'r' : 'm'}` : null;
   const drawerOpen = turnKey !== null && closedFor !== turnKey;
-  const lastLog = g.log[0];
   // `g.passed` is consumed again while deferred players place, so derive the complete
   // current-round pass history from the immutable log for display.
   const roundStart = g.log.findIndex((entry) => entry.k === 'round' && entry.round === g.round);
@@ -43,7 +42,10 @@ export default function Heavy13Table({ room, mySeat, onAction, online }: {
     .filter((entry): entry is Extract<LogEntry, { k: 'pass' }> => entry.k === 'pass')
     .reverse()
     .map((entry) => entry.seat);
-  const fresh = (c: Color) => lastLog && (lastLog.k === 'place' || lastLog.k === 'collapse') && lastLog.color === c;
+  // The latest rock on a stand (or the collapse it caused), with a key of its own so its motion runs once.
+  const lastRock = g.log.find((e) => e.k === 'place' || e.k === 'collapse');
+  const rockKey = lastRock ? `${g.round}-${lastRock.seat}-${lastRock.color}-${lastRock.k}` : '';
+  const fresh = (c: Color) => lastRock?.color === c;
   const status = g.phase === 'finished' ? t('finished') : g.phase === 'submit' ? (iSubmitted || mySeat === null ? t('waitingSubmit', { n: room.submitted.filter(Boolean).length, total: g.players.length }) : t('chooseSubmit'))
     : myTurn ? t('yourPlacement') : t('placing', { player: name(g.current ?? 0) });
 
@@ -89,8 +91,10 @@ export default function Heavy13Table({ room, mySeat, onAction, online }: {
           const cubes = g.stands[c];
           const total = sum(cubes);
           const danger = total >= 10;
+          const collapsed = lastRock?.k === 'collapse' && lastRock.color === c && lastRock.count > 0;
           return (
-            <section key={c} className="flex flex-col rounded-[14px] border p-2.5 sm:p-3" style={{ borderColor: `${STAND[c].main}55`, background: STAND[c].soft }}>
+            <section key={c} className={`relative flex flex-col rounded-[14px] border p-2.5 transition-shadow duration-500 sm:p-3 ${collapsed ? 'h13-shake' : ''}`}
+              style={{ borderColor: `${STAND[c].main}${danger ? 'cc' : '55'}`, background: `radial-gradient(ellipse 90% 60% at 50% 100%, ${STAND[c].main}38, transparent 75%), linear-gradient(180deg, rgba(0,0,0,.28), rgba(0,0,0,.05) 45%, rgba(0,0,0,.22)), ${STAND[c].soft}`, boxShadow: danger ? `inset 0 0 26px ${STAND[c].main}40` : 'inset 0 1px 0 rgba(255,255,255,.06)' }}>
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5 text-[11px] font-black" style={{ color: STAND[c].main }}><ChipToken chip={c} size={14} />{t(`stand_${c}`)}</span>
                 <span className="text-[10px] font-bold text-white/45">{t('cubes', { n: cubes.length })}</span>
@@ -99,7 +103,10 @@ export default function Heavy13Table({ room, mySeat, onAction, online }: {
               <div className="mt-1.5 flex h-1.5 gap-[2px]">
                 {Array.from({ length: LIMIT - 1 }).map((_, i) => <span key={i} className="flex-1 rounded-[1px]" style={{ background: i < total ? (i >= 9 ? '#ff6b5a' : STAND[c].main) : 'rgba(255,255,255,0.08)' }} />)}
               </div>
-              <CubeStack cubes={cubes} color={STAND[c].main} freshLast={!!fresh(c)} className="mt-2 min-h-[110px] sm:mt-3 sm:min-h-[150px]" />
+              <CubeStack key={fresh(c) ? `stack-${rockKey}` : 'stack'} cubes={cubes} color={STAND[c].main} freshLast={!!fresh(c)} className={`relative z-[1] mt-2 min-h-[110px] sm:mt-3 sm:min-h-[150px] ${fresh(c) && !collapsed ? 'h13-give' : ''}`} />
+              {/* The stone base the cubes stand on, in the card's own bottom padding. */}
+              <span aria-hidden className="absolute inset-x-[7%] bottom-[3px] h-2 rounded-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_3px_6px_rgba(0,0,0,.5)]" style={{ background: `linear-gradient(180deg, ${STAND[c].main}, ${STAND[c].deep})` }} />
+              {collapsed && <Crumble key={`rocks-${rockKey}`} color={STAND[c].main} />}
             </section>
           );
         })}
