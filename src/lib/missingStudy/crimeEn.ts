@@ -231,7 +231,7 @@ export const CRIME_EN: Record<string, string> = {
   '나': 'Me',
   'EVIDENCE · 증거물': 'EVIDENCE',
   '보너스': 'Bonus',
-  '11월': 'Calendar',
+  '{0}월': 'Month {0}',
   '방문 기록': 'History',
   '우표': 'STAMP',
   '삭제된 메시지입니다.': 'This message was deleted.',

@@ -489,7 +489,8 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // break → the walkthrough, once per act, a moment after the screen has settled
   const combosLeft = (st?.combinable ?? []).filter((id) => held(id)).length >= 2;
   const codesLeft = openTargets.some((t) => t !== 'testimony' && t !== 'report' && t !== 'door');
-  const coachWho = goalWho ?? sheets.find((x) => x.lines.some((l) => !l.broken))?.who ?? null;
+  // (a line that stands may simply be true: only a person the server still counts a lie for is pointed at)
+  const coachWho = goalWho ?? sheets.find((x) => x.lines.some((l) => !l.broken) && (!st?.lies || (st.lies[x.who] ?? 0) > 0))?.who ?? null;
   const coachKey = `guide:testimony:${act.no}`;
   const coachReady = !!st && inside && !st.finished && !!coachWho && newRooms === 0 && !codesLeft && !combosLeft && !save.seen.includes(coachKey);
   // ── 진술 뒤집기 후보 (owner 12/12: act 1 dragged once everything was found; "찍어서라도 맞추게"): once nothing is
