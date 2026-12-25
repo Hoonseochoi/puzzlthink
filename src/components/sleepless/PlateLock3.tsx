@@ -7,7 +7,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { LockSpec, Plate3Board } from '@/lib/missingStudy/types';
-import { sudoku4Solutions } from '@/lib/missingStudy/puzzles2';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { isSolved as hitoriSolved, encodeCells as hitoriCode } from '@/lib/hitori';
 import { isSolved as lightSolved, encodeCells as lightCode } from '@/lib/lightup';
@@ -122,7 +121,17 @@ function Sudoku4Pad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { t
   const filled = (m: number[]) => {
     const g = givens.map((v, i) => v || m[i]);
     if (g.some((v) => !v)) return null;
-    return sudoku4Solutions(g, 1).length === 1 ? g.join('') : null;
+    // the board's own rules: 1…4 once in every row, column and 2×2 box
+    for (let k = 0; k < 4; k++) {
+      const row = new Set<number>(), col = new Set<number>(), box = new Set<number>();
+      const br = (k >> 1) * 2, bc = (k & 1) * 2;
+      for (let i = 0; i < 4; i++) {
+        row.add(g[k * 4 + i]); col.add(g[i * 4 + k]);
+        box.add(g[(br + (i >> 1)) * 4 + bc + (i & 1)]);
+      }
+      if (row.size !== 4 || col.size !== 4 || box.size !== 4) return null;
+    }
+    return g.join('');
   };
   const { marks, apply, clear } = useMarks(16, filled, onFilled, done);
   const [at, setAt] = useState<number | null>(null);

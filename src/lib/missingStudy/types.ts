@@ -661,9 +661,10 @@ export type Ep1EndingId = 'true' | 'normal' | 'bad' | 'suicide' | 'lost';
 /** EP.2 has seven endings; their ids say nothing of the story (the CHECK on ms_runs.ending lists them). */
 export type EndingId = Ep1EndingId | 'normal2' | 'bad2' | 'bad3' | 'bad4';
 export type EndingScene = {
-  /** EP.1's drawn scenes, `m-<picture>` for EP.2's (public/puzzle-mansion/bg/<picture>.webp), `s-<picture>` for
-   *  EP.3's (public/sleepless/<picture>.webp). */
-  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' | `m-${string}` | `s-${string}`;
+  /** EP.1's drawn scenes, `m-<picture>` for EP.2's (public/puzzle-mansion/bg/<picture>.webp), `s-<picture>` for the
+   *  earlier EP.3 draft (public/sleepless/<picture>.webp), `pc-<picture>` for EP.3 v8
+   *  (public/puzzle-contest/<picture>.webp). */
+  bg: 'seaside' | 'study' | 'night' | 'police' | 'dawn' | `m-${string}` | `s-${string}` | `pc-${string}`;
   cast?: { id: CharId; expr: Expr }[];
   lines: { who?: CharId; text: string }[];
 };
