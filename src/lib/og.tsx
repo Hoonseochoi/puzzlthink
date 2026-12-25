@@ -131,14 +131,16 @@ export function SudokuMini({ size = 260 }: { size?: number }) {
  * Sizes of the pictures a page offers. `og` is the link preview (KakaoTalk, Threads, Facebook); the other three go in
  * the JSON-LD `image` list, the ratios Google asks for (search thumbnails, Discover, image search).
  */
-export type ThumbRatio = 'og' | '1x1' | '4x3' | '16x9';
-export const THUMB_RATIOS: readonly ThumbRatio[] = ['og', '1x1', '4x3', '16x9'];
+export type ThumbRatio = 'og' | '1x1' | '4x3' | '16x9' | 'tile';
+export const THUMB_RATIOS: readonly ThumbRatio[] = ['og', '1x1', '4x3', '16x9', 'tile'];
 export const THUMB_SIZE: Record<ThumbRatio, { width: number; height: number }> = {
   og: OG_SIZE, '1x1': { width: 1200, height: 1200 }, '4x3': { width: 1200, height: 900 }, '16x9': { width: 1200, height: 675 },
+  // Only the game's drawing on its stage, no words: the picture of the game on a 나의 퍼즐 결산 card.
+  tile: { width: 480, height: 480 },
 };
 
 /** What a guide, article or show page writes on a game's card in place of the game's own words. */
-export type CardOver = { kicker?: string; title?: string; sub?: string; modes?: string[]; badge?: string; hot?: string | null };
+export type CardOver = { kicker?: string; title?: string; sub?: string; modes?: string[]; badge?: string; hot?: string | null; /** Another drawing and its colour. */ art?: React.ReactNode; accent?: string };
 /** The text an override adds to a card, for loading those glyphs too. */
 export const overText = (o?: CardOver) => (o ? [o.kicker, o.title, o.sub, o.badge, o.hot ?? '', ...(o.modes ?? [])].filter(Boolean).join('') : '');
 
@@ -230,6 +232,7 @@ export function ThumbCard(props: CardProps) {
   const { width: W, height: H } = THUMB_SIZE[ratio];
   const stage = `radial-gradient(circle at 50% 32%, ${mixHex(accent, '#ffffff', 0.1)}, ${mixHex(accent, '#0b0c10', 0.3)} 52%, ${mixHex(accent, '#0b0c10', 0.72)} 100%)`;
   const chipInk = inkOn(accent);
+  if (ratio === 'tile') return <div style={{ display: 'flex', position: 'relative', width: W, height: H, background: stage, fontFamily: 'Noto Sans KR', color: '#f4f6fa', overflow: 'hidden' }}><CardArt art={art} artBox={artBox} box={W * 0.88} /></div>;
   if (ratio === '1x1' || ratio === '4x3') {
     const sq = ratio === '1x1';
     const band = sq ? 250 : 210, one = fitFont(title, W - 120, sq ? 132 : 112, 60, 1);

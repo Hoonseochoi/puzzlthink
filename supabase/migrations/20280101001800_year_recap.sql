@@ -11,7 +11,8 @@
 --    not flagged, not void. Browser-timed games (sudoku) have no best time here, as in the rankings.
 --  * Cost: the count reads one member's rows through game_results_user_idx. The result is kept per member in
 --    year_recap_cache: 10 minutes while 2026 is running, 6 hours once it is over (the numbers no longer grow then; the
---    refresh only picks up voided games). Rows go with the account (ON DELETE CASCADE).
+--    refresh only picks up voided games). Under 50 games the count is a handful of rows, so it is always fresh: a
+--    member who comes back after a first game sees it. Rows go with the account (ON DELETE CASCADE).
 --
 -- Apply by hand on the live DB (safe before or after the frontend: the page shows a retry until the function is there):
 --   docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/migrations/20280101001800_year_recap.sql
@@ -121,7 +122,7 @@ begin
   end if;
 
   select k.data, k.at into c from public.year_recap_cache k where k.user_id = p_user;
-  if found and c.at <= p_at and (case when c.at >= w.year_to then p_at < c.at + interval '6 hours'
+  if found and (c.data ->> 'plays')::int >= 50 and c.at <= p_at and (case when c.at >= w.year_to then p_at < c.at + interval '6 hours'
                                       else p_at < w.year_to and p_at < c.at + interval '10 minutes' end) then
     v := c.data;
   else

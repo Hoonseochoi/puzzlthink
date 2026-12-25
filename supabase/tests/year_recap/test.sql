@@ -80,17 +80,23 @@ do $$
 declare b uuid := '00000000-0000-0000-0000-0000000eca02';
 begin
   delete from public.year_recap_cache;
+  raise notice '% under 50 games: counted every time', case when public.year_recap_for(b, '2026-12-31 11:00+09', false) ->> 'plays' = '1' then 'PASS' else 'FAIL' end;
+  update public.year_recap_cache set data = jsonb_set(data, '{plays}', '49') where user_id = b;
+  raise notice '% under 50 games: the kept row is not used', case when public.year_recap_for(b, '2026-12-31 11:01+09', false) ->> 'plays' = '1' then 'PASS' else 'FAIL' end;
+  set local session_replication_role = replica; -- 49 more: 50 games
+  insert into public.game_results (id, user_id, game, mode, result, detail, played_at) select gen_random_uuid(), b, 'janggi', 'ai', 'loss', '{}', '2026-12-30 12:00+09' from generate_series(1, 49);
+  set local session_replication_role = origin;
   perform public.year_recap_for(b, '2026-12-31 12:00+09', false);
   set local session_replication_role = replica;
   insert into public.game_results (id, user_id, game, mode, result, detail, played_at) values (gen_random_uuid(), b, 'janggi', 'ai', 'win', '{}', '2026-12-31 12:01+09');
   set local session_replication_role = origin;
-  raise notice '% kept for 10 minutes', case when public.year_recap_for(b, '2026-12-31 12:09+09', false) ->> 'plays' = '1' then 'PASS' else 'FAIL' end;
-  raise notice '% counted again after them', case when public.year_recap_for(b, '2026-12-31 12:10+09', false) ->> 'plays' = '2' then 'PASS' else 'FAIL' end;
+  raise notice '% kept for 10 minutes', case when public.year_recap_for(b, '2026-12-31 12:09+09', false) ->> 'plays' = '50' then 'PASS' else 'FAIL' end;
+  raise notice '% counted again after them', case when public.year_recap_for(b, '2026-12-31 12:10+09', false) ->> 'plays' = '51' then 'PASS' else 'FAIL' end;
   update public.year_recap_cache set data = jsonb_set(data, '{plays}', '99'), at = '2026-12-31 23:59+09' where user_id = b;
-  raise notice '% a row from before the new year is not kept past it', case when public.year_recap_for(b, '2027-01-01 00:01+09', false) ->> 'plays' = '2' then 'PASS' else 'FAIL' end;
+  raise notice '% a row from before the new year is not kept past it', case when public.year_recap_for(b, '2027-01-01 00:01+09', false) ->> 'plays' = '51' then 'PASS' else 'FAIL' end;
   update public.year_recap_cache set data = jsonb_set(data, '{plays}', '99') where user_id = b;
   raise notice '% after it: kept for 6 hours', case when public.year_recap_for(b, '2027-01-01 05:59+09', false) ->> 'plays' = '99'
-    and public.year_recap_for(b, '2027-01-01 06:01+09', false) ->> 'plays' = '2' then 'PASS' else 'FAIL' end;
+    and public.year_recap_for(b, '2027-01-01 06:01+09', false) ->> 'plays' = '51' then 'PASS' else 'FAIL' end;
   delete from auth.users where id = b;
   raise notice '% the kept row goes with the account', case when not exists (select 1 from public.year_recap_cache where user_id = b) then 'PASS' else 'FAIL' end;
 end $$;

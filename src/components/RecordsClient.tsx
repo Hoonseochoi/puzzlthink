@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
+import RecapStrip from './yearRecap/RecapStrip';
 import { type GameId, type HallEntry, type Profile, type ResultRow, fetchHallOfFame, fetchMyRecords, isNicknameRefused, isNicknameTaken, NICKNAME_REFUSED, saveProfile } from '@/lib/stats';
 import { clearLabel } from '@/lib/hardClear';
 import { getSupabase } from '@/lib/supabase';
@@ -192,6 +193,7 @@ export default function RecordsClient() {
         <span className="text-[10px] font-black tracking-[0.2em] text-[#ff6b4a]">RECORDS</span>
         <h1 className="mt-2 text-4xl font-black tracking-[-0.04em] sm:text-5xl">{t('title')}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-black/55">{t('intro')}</p>
+        <RecapStrip className="mt-5" />
         {needsSetup && <p className="mt-4 rounded-2xl border border-[#ff6b4a]/30 bg-[#fff0eb] px-4 py-3 text-xs font-bold text-[#c2410c]">{t('setupNeeded')}</p>}
 
         {/* Account and nickname stay above every record view. */}
