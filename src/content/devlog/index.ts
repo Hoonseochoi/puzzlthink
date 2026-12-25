@@ -54,8 +54,18 @@ import rankerBaksudal from './ranker-baksudal';
 import rankerKiller from './ranker-killer';
 import rankerDd from './ranker-dd';
 import killerTower100 from './killer-tower-100';
+import whyWeLose from './why-we-lose';
+import loseWallgo from './lose-wallgo';
+import loseWallgo2 from './lose-wallgo-2';
+import loseSlitherlink from './lose-slitherlink';
+import loseHexSlitherlink from './lose-hex-slitherlink';
+import loseFogSlither from './lose-fog-slither';
+import loseStarBattle from './lose-star-battle';
+import loseNonogram from './lose-nonogram';
+import lose12Janggi from './lose-12-janggi';
 
 const ARTICLES: DevlogArticle[] = [
+  whyWeLose, loseWallgo, loseWallgo2, loseSlitherlink, loseHexSlitherlink, loseFogSlither, loseStarBattle, loseNonogram, lose12Janggi,
   mastersHub, // 2026-12-20
   killerTower100, // 2026-12-21
   rankerDd, // 2026-12-21
@@ -117,6 +127,7 @@ export const DEVLOG_CATEGORIES: { id: DevlogCategory; ko: string; en: string; ko
   { id: 'ai', ko: 'AI 상대 만들기', en: 'Building the AI opponents', koLead: '난이도마다 AI가 수를 고르는 방법, 매우 어려움(헬모드) AI의 탐색, 그리고 사람이 파고들 수 있는 틈.', enLead: 'How each difficulty picks a move, how the Very Hard (hell) AIs search, and the gaps a human can use.' },
   { id: 'systems', ko: '사이트의 장치들', en: 'Site systems', koLead: '아이콘과 배지, 명예의 전당, 오픈 대전, 라운지 같은 게임 밖의 장치가 만들어진 과정.', enLead: 'How the things around the games were built: icons and badges, the Hall of Fame, open matches, the lounge.' },
   { id: 'players', ko: '고수들의 비법', en: "Masters' secrets", koLead: '순위표 맨 위 플레이어들의 실제 수 순서와 시간, 대국 복기를 따라가 공략으로 정리했어요. KEY마다 따라 해 보기가 있어요.', enLead: "Top-ranked players' real move order, timing and match replays, turned into playbooks. Every KEY comes with a drill." },
+  { id: 'losing', ko: '왜 질까', en: 'Why we lose', koLead: '게임마다 사람들이 지는 자리를 플레이 기록과 모의 대국으로 찾아 판 위에 그렸어요. 두기 전에 볼 체크리스트가 있어요.', enLead: 'Where players go wrong in each game, found in play records and simulation and drawn on the board, with a checklist to use before you move.' },
   { id: 'story', ko: '사이트 이야기', en: 'The site story', koLead: '커밋 기록으로 다시 짚어 본 PUZZLTHINK의 열흘.', enLead: "PUZZLTHINK's first days, retold from the commit history." },
 ];
 

@@ -225,7 +225,7 @@ export function allArticles(categories: LabCategory[]): LabArticle[] {
  * Series worth following as a set, in this order on the lab front (only those with two or more live articles are
  * shown). Every other series still appears as a filter chip inside its category.
  */
-export const SERIES_ORDER = ['gt-puzzles', 'devlog-ai', 'devlog-players', 'devlog-making', 'gt-basics', 'devlog-systems', 'wiki-lineage', 'gt-cooperation', 'gt-information'];
+export const SERIES_ORDER = ['gt-puzzles', 'devlog-ai', 'devlog-players', 'devlog-losing', 'devlog-making', 'gt-basics', 'devlog-systems', 'wiki-lineage', 'gt-cooperation', 'gt-information'];
 
 const SERIES_LEAD: Record<string, { ko: string; en: string }> = Object.fromEntries([
   ...GT_CATEGORIES.map((c) => [`gt-${c.id}`, { ko: c.ko.lead, en: c.en.lead }]),
