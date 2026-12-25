@@ -13,7 +13,7 @@ import type { Races } from './homeData';
 import { useHomeEvents } from './homeData';
 import { homeClick } from './homeClick';
 import HomeMansionSlides from './HomeMansionSlides';
-import { useTimeLeft } from './HomeDaily';
+import { useTimeLeft } from './dailyEntries';
 
 type Href = '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
 type Card = { key: string; href: Href; hash?: string; icon: ReactNode; tag: string; title: string; sub: string; subLong?: string; leader?: ReactNode; cta: string; bg: string; accent: string; ink: string; decor: ReactNode; art: ReactNode };
