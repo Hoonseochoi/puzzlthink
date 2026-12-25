@@ -52,7 +52,7 @@ const article: DevlogArticle = {
     ],
     summary: '새로 시작한 선은 5 옆이면 97%, 1 옆이면 55%만 맞아요. 작은 숫자는 선보다 ✕로 쓰는 게 좋아요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'small-number', title: '작은 숫자 옆에서 시작해요', lead: '숫자가 작을수록 첫 선은 도박에 가까워요.',
         text: ['숫자는 다 힌트니까 어디서 시작해도 비슷할 것 같죠. 하지만 1은 "여섯 변 중 다섯은 아니다"라는 말이고, 5는 "여섯 변 중 다섯은 맞다"라는 말이에요.'],
         basis: [['rec', '새로 시작한 선이 맞은 비율은 5 옆 97%, 4 옆 91%, 3 옆 81%, 2 옆 70%, 1 옆 55%였어요. 푼 판과 그만둔 판 모두 이 순서가 그대로였어요.']],
@@ -61,7 +61,7 @@ const article: DevlogArticle = {
         why: ['1이나 2도 숫자라서 "단서가 있는 곳"으로 보여요. 그런데 그 단서는 선보다 **✕를 그으라는 단서**에 가까워요.'],
         instead: ['판을 열면 0과 5부터 찾아요. 둘이 붙어 있으면 그 자리가 시작점이에요.', '작은 숫자에는 이미 선이 있는지 봐요. 1에 선이 하나 있으면 나머지 다섯 변은 모두 ✕예요.', '1 옆에 선부터 긋고 싶어지면, 옆 칸의 큰 숫자로 눈을 옮겨요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'no-cross', title: '✕를 안 긋고 갈림길을 만나요', lead: '육각판의 갈림길은 ✕ 하나면 끝나요.',
         text: ['육각판에서는 한 점에 변이 셋만 모여요. 선 끝이 점에 닿으면 남은 길은 많아야 둘이에요. 그중 하나에 ✕가 있으면 답은 저절로 정해져요.'],
         basis: [
@@ -97,7 +97,7 @@ const article: DevlogArticle = {
     ],
     summary: 'A fresh line beside a 5 is right 97% of the time, beside a 1 only 55%. Use small numbers for crosses, not lines.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'small-number', title: 'Starting beside a small number', lead: 'The smaller the number, the closer a first line is to gambling.',
         text: ['All numbers are clues, so any start might seem as good as another. But a 1 says "five of these six sides are wrong", and a 5 says "five of these six are right".'],
         basis: [['rec', 'Fresh lines were right 97% of the time beside a 5, 91% beside a 4, 81% beside a 3, 70% beside a 2 and 55% beside a 1. Solved and abandoned boards show the same order.']],
@@ -106,7 +106,7 @@ const article: DevlogArticle = {
         why: ['A 1 or a 2 is a number too, so it looks like a place with a clue. That clue mostly tells you **where to put a ✕**.'],
         instead: ['On opening the board, find the 0s and 5s. Where they touch is your start.', 'Check whether a small number already has its line. A 1 with one line makes its other five sides ✕.', 'Tempted to draw beside a 1? Look at the bigger number next door.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'no-cross', title: 'Meeting a fork without crosses', lead: 'On a hex board one ✕ ends a fork.',
         text: ['Only three sides meet at each dot. When a line reaches a dot, at most two ways are left. If one has a ✕, the answer is given.'],
         basis: [

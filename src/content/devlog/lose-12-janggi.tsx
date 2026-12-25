@@ -11,7 +11,7 @@ const greedy = (loc: Loc) => {
     <MistakeBoard locale={loc} views={[
       { label: ko ? '상황' : 'Position', spec: bad, idx: jgGreedy.at, hl: { cells: [8, 10] }, caption: ko ? '아래쪽 차례예요. B2의 相으로 A3의 子를 잡을 수 있어요. 그런데 C2에 상대 相이 와 있어요.' : 'The lower side moves. The 相 on B2 can take the 子 on A3. But an enemy 相 stands on C2.' },
       { label: ko ? '흔한 실수' : 'The mistake', tone: 'bad', spec: bad, idx: jgGreedy.at + 1, hl: { move: [3], cells: [8, 10] }, caption: ko ? 'A3을 잡았어요. 말 하나를 벌었지만, C2의 相이 B1의 王을 겨누고 있는 건 그대로예요.' : 'Taken. One piece up, but the 相 on C2 is still aimed at the 王 on B1.' },
-      { label: ko ? '바로 다음 수' : 'Next move', tone: 'bad', spec: bad, idx: jgGreedy.at + 2, hl: { move: [10] }, caption: ko ? '王이 잡혔어요. 끝이에요.' : 'The 王 is captured. Game over.' },
+      { label: ko ? '다음 수' : 'Next move', tone: 'bad', spec: bad, idx: jgGreedy.at + 2, hl: { move: [10] }, caption: ko ? '王이 잡혔어요. 끝이에요.' : 'The 王 is captured. Game over.' },
       { label: ko ? '이렇게' : 'Better', tone: 'good', spec: { kind: 'janggi', data: jgGreedy.good }, idx: jgGreedy.at + 1, hl: { move: [8] }, caption: ko ? '王으로 C2의 相을 잡아요. 이 자리에서 지지 않는 수는 이것 하나뿐이었어요.' : 'The 王 takes the 相 on C2. In this position it is the only move that doesn\'t lose.' },
     ]} />
   );
@@ -58,7 +58,7 @@ const article: DevlogArticle = {
     ],
     summary: '보이는 말을 무조건 잡으면 승률이 51%에서 15%로. 진 판 넷 중 하나는 상대 왕이 걸어 들어온 판이에요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'greedy', title: '눈앞의 말을 무조건 잡아요', lead: '잡기는 좋은 수예요. 王을 확인한 다음에만요.',
         text: ['잡을 말이 보이면 손이 먼저 나가요. 십이장기에서는 잡은 말이 내 말이 되니 더 달콤하고요.'],
         basis: [['sim', '잡을 수 있으면 무조건 잡게 했더니 이긴 판이 51%에서 15%로 떨어졌어요. 그런데 "잡은 뒤 王이 바로 잡히면 참기" 하나만 더하니 54%로 돌아왔어요. 잡는 게 문제가 아니라 **안 보고** 잡는 게 문제예요.']],
@@ -67,7 +67,7 @@ const article: DevlogArticle = {
         why: ['말을 잡는 건 눈에 보이는 이득이고, 王이 위험한 건 상대 말의 길을 따라가 봐야 보여요. 특히 相의 대각선은 놓치기 쉬워요.'],
         instead: ['잡기 전에 상대 말 하나하나가 **내 王에 닿는지** 먼저 봐요. 말이 적어서 5초면 돼요.', '내 王이 위험하면 후보는 셋뿐이에요. 그 말을 잡거나, 王이 피하거나, 사이를 막거나.', '王이 안전하면 마음껏 잡아요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'hand', title: '잡은 말을 손에 쥐고만 있어요', lead: '손에 있는 말은 판 어디든 갈 수 있는 말이에요.',
         text: ['막혔을 때 우리는 판 위의 말만 봐요. 하지만 포로는 상대 진영을 뺀 빈칸이면 어디든 놓을 수 있어서, 먼 칸을 한 번에 지켜요.'],
         basis: [['sim', '포로를 한 번도 안 놓게 했더니 이긴 판이 51%에서 23%로 떨어졌어요.']],
@@ -76,7 +76,7 @@ const article: DevlogArticle = {
         why: ['포로는 판 밖에 있어서 수를 고를 때 후보에서 빠지기 쉬워요. "더 좋은 때 쓰자"고 아끼다가 판이 끝나기도 해요.'],
         instead: ['수를 고를 때 판 위의 말, 그다음 **손에 있는 말** 순서로 꼭 한 번씩 훑어요.', '王 옆 빈칸이 공격받으면 포로로 막을 수 있는지부터 봐요.', '놓을 칸은 내 다른 말이 지켜 주는 칸이 좋아요.'],
       }),
-      waySection('ko', 3, {
+      waySection('ko', {
         id: 'king-entry', title: '상대 王이 걸어 들어오는 걸 놓쳐요', lead: '공격만 보다가 문이 열려요.',
         text: ['상대 王이 내 진영에 들어와 한 차례를 버티면 져요. 상대 王은 잡을 대상이라고만 생각하기 쉬워서, 다가오는 게 위협으로 안 보여요.'],
         basis: [
@@ -96,7 +96,7 @@ const article: DevlogArticle = {
     sources: losingSources('ko', [
       '모의 대국: 세 수 앞을 읽는 같은 프로그램끼리, 습관마다 400판(선공을 번갈아).',
       '그림의 판: 프로그램끼리 둔 자리에서 가능한 수를 모두 매우 어려움 AI의 탐색으로 확인했어요.',
-      '`src/lib/janggi.ts` — 규칙, 포로 놓기, 입성 판정',
+      'src/lib/janggi.ts — 규칙, 포로 놓기, 입성 판정',
     ]),
   },
   en: {
@@ -113,7 +113,7 @@ const article: DevlogArticle = {
     ],
     summary: 'Capturing on sight cuts wins from 51% to 15%. And one loss in four is the enemy king walking in.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'greedy', title: 'Taking whatever is in reach', lead: 'Capturing is good, once you have checked your king.',
         text: ['A piece comes within reach and the hand moves first. In 12 Janggi it is sweeter still, because what you capture becomes yours.'],
         basis: [['sim', 'A side that always captured when it could fell from 51% wins to 15%. Add one condition, "not if my king is taken next", and it was back at 54%. The capture isn\'t the problem. Capturing **without looking** is.']],
@@ -122,7 +122,7 @@ const article: DevlogArticle = {
         why: ['A capture is a gain you can see. Danger to the king only shows if you trace each enemy piece\'s path, and the diagonals of the 相 (minister) are easy to miss.'],
         instead: ['Before capturing, check whether any enemy piece **reaches your king**. With so few pieces it takes five seconds.', 'If one does, you have three options: take it, move the king, or block.', 'If the king is safe, capture away.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'hand', title: 'Sitting on captured pieces', lead: 'A piece in hand is a piece that can be anywhere.',
         text: ['In trouble we look only at the pieces on the board. But a prisoner can be dropped on any empty square outside the enemy camp, so it can guard a distant square at once.'],
         basis: [['sim', 'A side that never dropped its prisoners fell from 51% to 23% wins.']],
@@ -131,7 +131,7 @@ const article: DevlogArticle = {
         why: ['Prisoners sit off the board, so they drop out of your list of moves. Or you save them for a better moment, and the game ends first.'],
         instead: ['When choosing, go through the pieces on the board and then **the pieces in hand**, every time.', 'If a square beside your king is attacked, see first whether a drop can block it.', 'Drop where another piece of yours protects it.'],
       }),
-      waySection('en', 3, {
+      waySection('en', {
         id: 'king-entry', title: 'Missing the king that walks in', lead: 'The door opens while you attack.',
         text: ['If the enemy king enters your camp and survives a turn, you lose. We think of that king as a target, so its approach doesn\'t look like a threat.'],
         basis: [
@@ -151,7 +151,7 @@ const article: DevlogArticle = {
     sources: losingSources('en', [
       'Simulation: two copies of a program that reads three moves ahead, 400 games per habit with the first move alternating.',
       "Boards: positions from program games; every legal move was checked with the Very Hard AI's search.",
-      '`src/lib/janggi.ts` — rules, drops, king entry',
+      'src/lib/janggi.ts — rules, drops, king entry',
     ]),
   },
 };

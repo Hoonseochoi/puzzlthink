@@ -54,7 +54,7 @@ const article: DevlogArticle = {
     ],
     summary: '진 사람도 19칸은 가져가요. 몇 칸을 새게 하는 습관은 노는 말, 방향 없는 벽, 너무 이른 방이에요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'same-piece', title: '움직이던 말만 또 움직여요', lead: '가장 비싼 습관이에요. 나머지 말은 서 있는 동안 땅을 잃어요.',
         text: ['벽바둑은 말이 닿는 칸이 곧 땅이에요. 한 말만 계속 옮기면 그 말 둘레는 튼튼해지지만, 다른 세 말 둘레는 상대 벽이 하나씩 들어와요.'],
         basis: [['sim', '한쪽이 말 하나만 쓰게 하면 이긴 판이 47%에서 4%로 떨어졌어요. 둘만 쓰면 6%, 셋을 써도 27%였어요. 말 하나를 놀리는 것만으로도 승률이 절반 가까이 줄어요.']],
@@ -64,7 +64,7 @@ const article: DevlogArticle = {
         why: ['방금 옮긴 말에 눈이 머물기 때문일 거예요(짐작이에요). 그 말로 하던 계획을 잇고 싶어지죠. 하지만 다음에 좋은 수는 대개 **가장 오래 쉰 말** 쪽에 있어요.'],
         instead: ['두기 전에 네 말을 한 번씩 눈으로 짚어요.', '나갈 길이 두 개 이하로 줄어든 말이 있으면 그 말이 먼저예요.', '같은 말을 세 번 이어서 움직였다면, 이번 차례는 다른 말로 생각해 봐요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'wall-side', title: '자리는 골랐는데 벽은 대충 세워요', lead: '좋은 칸에 가고도 벽 하나로 판이 뒤집혀요.',
         text: ['한 차례는 이동과 벽, 두 번의 결정이에요. 이동은 오래 고민하고 벽은 바로 누르기 쉬워요.'],
         basis: [['sim', '좋은 칸으로 가되 벽만 아무 방향에 세우게 했더니 이긴 판이 47%에서 8%로 떨어졌어요. 이동을 잘해도 벽을 막 세우면 거의 다 진다는 뜻이에요.']],
@@ -73,7 +73,7 @@ const article: DevlogArticle = {
         why: ['벽은 상대만 막는 게 아니라 **내 말도** 막아요. 옮긴 말 바로 옆에 서니까, 방향을 안 보면 내 길부터 줄어요.'],
         instead: ['벽을 누르기 전에 "이 벽은 누구의 길을 막지?"를 한 번 물어요.', '벽을 세운 뒤 내 말이 나갈 길이 둘 이상 남는지 세요.', '상대 말과 내 말 사이에 세울 수 있으면 그 방향이 첫 후보예요.'],
       }),
-      waySection('ko', 3, {
+      waySection('ko', {
         id: 'early-room', title: '작은 방을 너무 일찍 닫아요', lead: '확실한 3칸이 불확실한 10칸보다 싸요.',
         text: ['내 말만 있는 방을 만들면 안심이 돼요. 하지만 방을 닫는 데 쓴 차례와 말은 그동안 가운데 싸움에서 빠져요.'],
         basis: [
@@ -93,8 +93,8 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('ko', [
       '모의 대국: 사이트의 형세 판단과 같은 식을 쓰는 프로그램끼리, 습관마다 400판(선공을 번갈아).',
-      '그림의 판: 모의 대국에서 나온 자리를 `src/lib/wallgoHell.ts`(매우 어려움 AI)로 확인하고 양쪽 수마다 16번씩 이어 두게 했어요.',
-      '`src/lib/wallgo.ts` — 규칙, 이동, 땅 계산',
+      '그림의 판: 모의 대국에서 나온 자리를 src/lib/wallgoHell.ts(매우 어려움 AI)로 확인하고 양쪽 수마다 16번씩 이어 두게 했어요.',
+      'src/lib/wallgo.ts — 규칙, 이동, 땅 계산',
     ]),
   },
   en: {
@@ -111,7 +111,7 @@ const article: DevlogArticle = {
     ],
     summary: 'Even losers keep about 19 squares. The few that leak away go to idle pieces, aimless walls and rooms closed too soon.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'same-piece', title: 'Moving the same piece again', lead: 'The most expensive habit. The others lose land while they stand still.',
         text: ['In Wall Go, the squares your pieces can reach are your land. Keep moving one piece and its surroundings get solid, while enemy walls creep in around the other three.'],
         basis: [['sim', 'With one side limited to a single piece, its wins fell from 47% to 4%. With two pieces it won 6%, with three 27%. Leaving just one piece idle nearly halves the win rate.']],
@@ -121,7 +121,7 @@ const article: DevlogArticle = {
         why: ['Probably because the eye stays on the piece you just moved (a guess). You want to finish its plan. The next good move is usually with **the piece that has rested longest**.'],
         instead: ['Before moving, look at each of your four pieces once.', 'If one is down to two exits or fewer, it comes first.', 'Moved the same piece three times running? Plan this turn with another one.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'wall-side', title: 'Choosing the square, not the wall', lead: 'A good square can still lose the game by one wall.',
         text: ['A turn is two decisions, a move and a wall. It is easy to think long about the move and tap the wall at once.'],
         basis: [['sim', 'A side that moved to good squares but built its walls in a random direction dropped from 47% to 8% wins. Good moves with careless walls lose nearly everything.']],
@@ -130,7 +130,7 @@ const article: DevlogArticle = {
         why: ['A wall blocks **your own piece** as well as the rival\'s. It stands right beside the piece you moved, so without looking you cut your own way first.'],
         instead: ['Before you tap a wall, ask whose way it blocks.', 'Count that your piece still has two ways out afterwards.', 'If a wall can stand between a rival piece and yours, try that side first.'],
       }),
-      waySection('en', 3, {
+      waySection('en', {
         id: 'early-room', title: 'Closing a small room too soon', lead: 'Three sure squares are worth less than ten open ones.',
         text: ['A room with only your piece in it feels safe. But the turn and the piece that closed it are missing from the fight in the middle.'],
         basis: [
@@ -150,8 +150,8 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('en', [
       "Simulation: programs using the site's own position formula, 400 games per habit with the first move alternating.",
-      'Boards: positions from those games, checked with `src/lib/wallgoHell.ts` (the Very Hard AI) and played out 16 times for each choice.',
-      '`src/lib/wallgo.ts` — rules, moves, territory',
+      'Boards: positions from those games, checked with src/lib/wallgoHell.ts (the Very Hard AI) and played out 16 times for each choice.',
+      'src/lib/wallgo.ts — rules, moves, territory',
     ]),
   },
 };

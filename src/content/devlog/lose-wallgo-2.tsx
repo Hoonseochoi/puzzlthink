@@ -60,7 +60,7 @@ const article: DevlogArticle = {
     ],
     summary: '매우 어려움을 이긴 사람들은 방을 늦게 닫았어요. 이른 방, 한 종류만 쓰는 말, 내 말을 가두는 벽이 땅을 새게 해요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'early-room', title: '방부터 잠가요', lead: '확실한 세 칸을 챙기는 동안 가운데가 넘어가요.',
         text: ['내 말만 있는 방이 생기면 마음이 놓여요. 하지만 방은 나중에도 닫을 수 있고, 길목은 지금 아니면 못 막아요.'],
         basis: [
@@ -73,7 +73,7 @@ const article: DevlogArticle = {
         why: ['세 칸은 바로 셀 수 있지만, 상대 길을 끊어 얻는 땅은 몇 차례 뒤에야 보여요. 그래서 앞의 것이 더 커 보여요.'],
         instead: ['방을 닫기 전에 "상대가 다음 차례에 여기로 들어올 수 있나?"를 봐요. 못 들어오면 미뤄요.', '미룬 차례는 나갈 길이 가장 적은 상대 말에게 써요.', '중간에 밀려 보여도 방의 수 말고 길의 수를 비교해요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'one-kind', title: '한 종류의 말만 써요', lead: '네모는 곧게, 둥근 말은 꺾어서. 둘은 하는 일이 달라요.',
         text: ['네모 말은 같은 방향으로 두 칸까지, 둥근 말은 한 칸 간 뒤 옆으로 꺾어 한 칸 더 가요. 그래서 모퉁이 뒤의 칸은 둥근 말만 한 번에 닿아요.'],
         basis: [['sim', '둥근 말만 쓰게 하면 이긴 판이 50%에서 6%로, 네모 말만 쓰게 하면 15%로 떨어졌어요.']],
@@ -83,7 +83,7 @@ const article: DevlogArticle = {
         why: ['곧은 길은 눈에 바로 들어오는데, 꺾이는 길은 한 번 더 생각해야 보여요.'],
         instead: ['갇히기 직전인 상대 말을 찾고, 남은 문 칸에 **어느 말이** 닿는지 두 종류로 나눠 세요.', '긴 줄을 가로막을 땐 네모, 모퉁이 문을 닫을 땐 둥근 말이 먼저예요.', '내 말이 갇힐 때도 같아요. 둥근 말에게 꺾을 자리가 남았는지 봐요.'],
       }),
-      waySection('ko', 3, {
+      waySection('ko', {
         id: 'self-trap', title: '내 벽에 내 말이 갇혀요', lead: '벽바둑 II에서는 제자리에 머무를 수 없어서 더 아파요.',
         text: ['벽은 방금 옮긴 말 바로 옆에 서요. 좁은 곳에서 방향을 잘못 고르면 그 말의 마지막 문을 내 손으로 닫게 돼요.'],
         basis: [
@@ -103,8 +103,8 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('ko', [
       '모의 대국: 사이트의 형세 판단과 같은 식을 쓰는 프로그램끼리, 습관마다 400판(선공을 번갈아).',
-      '그림의 판: 모의 대국에서 나온 자리를 `src/lib/wallgoHell.ts`(매우 어려움 AI)로 확인하고 양쪽 수마다 12번씩 이어 두게 했어요.',
-      '`src/lib/wallgo.ts` — 네모·둥근 말의 이동, 땅 계산',
+      '그림의 판: 모의 대국에서 나온 자리를 src/lib/wallgoHell.ts(매우 어려움 AI)로 확인하고 양쪽 수마다 12번씩 이어 두게 했어요.',
+      'src/lib/wallgo.ts — 네모·둥근 말의 이동, 땅 계산',
     ]),
   },
   en: {
@@ -121,7 +121,7 @@ const article: DevlogArticle = {
     ],
     summary: 'People who beat Very Hard closed their rooms late. Early rooms, one kind of piece and self-made traps are where land leaks away.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'early-room', title: 'Locking the room first', lead: 'While you pocket three sure squares, the middle goes.',
         text: ['A room with only your piece in it is a relief. But a room can be closed later; a gate often can\'t.'],
         basis: [
@@ -134,7 +134,7 @@ const article: DevlogArticle = {
         why: ['Three squares can be counted now. Land won by cutting a way shows up only a few turns later, so the first looks bigger.'],
         instead: ['Before closing, ask whether the rival can step in next turn. If not, wait.', 'Spend the turn you saved on the rival piece with the fewest ways out.', 'If you seem behind at half time, compare ways out, not finished rooms.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'one-kind', title: 'Using only one kind of piece', lead: 'Squares go straight, rounds turn the corner. They do different jobs.',
         text: ['A square piece goes up to two squares in one direction; a round piece goes one and may turn to go one more. Only a round piece reaches the square behind a corner in one turn.'],
         basis: [['sim', 'Using only round pieces cut wins from 50% to 6%; only square pieces, to 15%.']],
@@ -144,7 +144,7 @@ const article: DevlogArticle = {
         why: ['Straight paths jump out at you. A path that bends takes a second thought.'],
         instead: ['Find the rival piece that is nearly shut in, then check **which kind** can reach its last door.', 'Squares for blocking long lines, rounds for shutting a door round a corner.', 'The same goes for your own piece in trouble: does the round one still have room to turn?'],
       }),
-      waySection('en', 3, {
+      waySection('en', {
         id: 'self-trap', title: 'Trapped by your own wall', lead: 'It hurts more in Wall Go II, where a piece may not stay put.',
         text: ['A wall goes up right beside the piece you moved. In a tight spot the wrong side shuts that piece\'s last door.'],
         basis: [
@@ -164,8 +164,8 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('en', [
       "Simulation: programs using the site's own position formula, 400 games per habit with the first move alternating.",
-      'Boards: positions from those games, checked with `src/lib/wallgoHell.ts` (the Very Hard AI) and played out 12 times for each choice.',
-      '`src/lib/wallgo.ts` — moves of the square and round pieces, territory',
+      'Boards: positions from those games, checked with src/lib/wallgoHell.ts (the Very Hard AI) and played out 12 times for each choice.',
+      'src/lib/wallgo.ts — moves of the square and round pieces, territory',
     ]),
   },
 };

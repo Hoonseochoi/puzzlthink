@@ -11,8 +11,8 @@ const fork = (loc: Loc) => {
   return (
     <MistakeBoard locale={loc} views={[
       { label: ko ? '상황' : 'Position', spec: { kind: 'slither', data: slFork.on }, idx: slFork.base, hl: { dots: [slFork.dot], labels: [{ edge: slFork.good, text: 'A', tone: 'q' }, { edge: slFork.bad, text: 'B', tone: 'q' }] }, caption: ko ? '선이 두 3(A3·B3) 사이 아래 점에서 멈췄어요. 위로 가는 A와 오른쪽으로 가는 B, 둘 다 돼 보여요.' : 'The line stops at the dot below the two 3s (A3 and B3). Up (A) or right (B): both look possible.' },
-      { label: ko ? '흔한 실수' : 'The mistake', tone: 'bad', spec: { kind: 'slither', data: slFork.wrong }, idx: slFork.base + 1, hl: { moveEdges: [slFork.bad], cells: [[2, 0], [2, 1]] }, caption: ko ? 'B로 그으면 B3의 3은 끝나요. 하지만 A3에 남은 선은 윗변뿐이고, 그걸 그으면 두 칸만 두른 작은 고리가 닫혀요.' : 'B finishes the 3 on B3. But then A3 can only take its top side, and that closes a tiny loop around the two cells.' },
-      { label: ko ? '이렇게' : 'Better', tone: 'good', spec: { kind: 'slither', data: slFork.right }, idx: slFork.base + 1, hl: { moveEdges: [slFork.good], cells: [[2, 0], [2, 1]] }, caption: ko ? 'A로 올라가면 두 3이 한 번에 채워지고 선은 밖으로 계속 이어져요.' : 'A fills both 3s at once and the line stays open to the rest of the board.' },
+      { label: ko ? '흔한 실수' : 'The mistake', tone: 'bad', spec: { kind: 'slither', data: slFork.wrong }, idx: slFork.base + 1, hl: { moveEdges: [slFork.bad], cells: [10, 11] }, caption: ko ? 'B로 그으면 B3의 3은 끝나요. 하지만 A3에 남은 선은 윗변뿐이고, 그걸 그으면 두 칸만 두른 작은 고리가 닫혀요.' : 'B finishes the 3 on B3. But then A3 can only take its top side, and that closes a tiny loop around the two cells.' },
+      { label: ko ? '이렇게' : 'Better', tone: 'good', spec: { kind: 'slither', data: slFork.right }, idx: slFork.base + 1, hl: { moveEdges: [slFork.good], cells: [10, 11] }, caption: ko ? 'A로 올라가면 두 3이 한 번에 채워지고 선은 밖으로 계속 이어져요.' : 'A fills both 3s at once and the line stays open to the rest of the board.' },
     ]} />
   );
 };
@@ -21,7 +21,7 @@ const far = (loc: Loc) => {
   return (
     <MistakeBoard locale={loc} views={[
       { label: ko ? '찍은 순간' : 'The guess', spec: { kind: 'slither', data: slFar.wrong }, idx: slFar.base + 1, hl: { moveEdges: [slFar.bad], dots: [slFar.dot] }, caption: ko ? '오른쪽 아래 3의 모서리에서 나온 선을 왼쪽으로 이었어요. 사실은 위로 꺾였어야 해요. 이상한 점은 안 보여요.' : 'From the 3 in the corner the line was carried on to the left. It should have turned up. Nothing looks wrong.' },
-      { label: ko ? '열 줄 뒤' : 'Ten lines on', tone: 'bad', spec: { kind: 'slither', data: slFar.wrong }, idx: slFar.base + 11, hl: { edges: [slFar.bad] }, caption: ko ? '규칙대로 열 줄을 더 그었어요. 숫자도 맞고, 끊긴 선도, 일찍 닫힌 고리도 없어요. 여전히 멀쩡해 보여요.' : 'Ten more lines, each forced by a rule. The numbers fit, nothing is cut off, no loop has closed. It still looks fine.' },
+      { label: ko ? '열 줄 뒤' : 'Ten lines on', tone: 'bad', spec: { kind: 'slither', data: slFar.wrong }, idx: slFar.base + 11, hl: { edges: [slFar.bad] }, caption: ko ? '규칙대로 열 줄을 더 그었어요. 숫자도 맞고, 막다른 선도, 일찍 닫힌 고리도 없어요. 여전히 멀쩡해 보여요.' : 'Ten more lines, each forced by a rule. The numbers fit, nothing is cut off, no loop has closed. It still looks fine.' },
       { label: ko ? '스무 줄 뒤' : 'Twenty lines on', tone: 'bad', spec: { kind: 'slither', data: slFar.wrong }, idx: slFar.base + 21, hl: { edges: [slFar.bad], dots: [23] }, caption: ko ? '이제야 오른쪽에서 선 하나가 갈 곳을 잃어요. 틀린 곳은 여기가 아니라 스무 줄 전의 그 선이에요.' : 'Only now does a line on the right run out of places to go. The error is not here. It is the line drawn twenty lines ago.' },
     ]} />
   );
@@ -49,7 +49,7 @@ const article: DevlogArticle = {
     ],
     summary: '길이 하나인 자리는 98% 맞아요. 막힌 판은 둘 중 하나를 고른 자리에서 이미 틀려 있고, 티는 한참 뒤에 나요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'fork', title: '갈림길에서 찍어요', lead: '선 끝에서 갈 곳이 둘이면, 이어 긋고 싶은 마음부터 의심해요.',
         text: ['그리던 선의 끝은 눈길을 끌어요. 갈 곳이 하나면 당연히 그으면 되고, 둘이면 "아마 이쪽"이 돼요. 문제는 바로 그 "아마"예요.'],
         basis: [['rec', '갈 길이 하나뿐인 선 끝에서는 98%가 맞았어요. 길이 둘이면 끝까지 푼 판에서 83%, 그만둔 판에서 77%로 떨어져요. 갈림길 다섯 번에 한 번꼴로 틀린다는 뜻이에요.']],
@@ -59,11 +59,11 @@ const article: DevlogArticle = {
         why: ['3 하나만 보면 A도 B도 맞아요. 틀린 이유는 **옆 칸을 같이 보지 않아서**예요. 선 끝에 집중할수록 시야가 그 점 하나로 좁아져요.'],
         instead: ['갈 길이 둘이면 긋지 말고, 한쪽을 골랐을 때 **옆 숫자의 다음 선**이 어디가 되는지 봐요.', '작은 고리가 닫히거나 숫자가 넘치면 그쪽은 ✕예요. 남은 쪽이 답이에요.', '한 수 앞으로도 안 갈리면 그대로 두고 다른 데로 가요. 다른 곳의 선이나 ✕ 하나가 갈림길을 풀어 줘요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'quiet-error', title: '틀린 줄 모르고 계속 가요', lead: '실수보다 비싼 건, 실수한 자리를 잊는 거예요.',
         text: ['틀린 선을 그으면 바로 이상해질 것 같지만, 그렇지 않아요. 그 선을 바탕으로 다음 선이 규칙대로 척척 이어지기도 해요.'],
         basis: [
-          ['rec', '30번 넘게 두고 그만둔 판의 59%에 틀린 선이 남아 있었어요. 그런데 숫자가 넘치거나 선이 끊기는 등 **눈에 보이는 모순**이 있던 판은 22%뿐이에요. 열 판 중 네 판 가까이는 틀렸는데 멀쩡해 보였어요.'],
+          ['rec', '30번 넘게 두고 그만둔 판의 59%에 틀린 선이 남아 있었어요. 그런데 숫자가 넘치거나 선이 막다른 곳에 닿는 등 **눈에 보이는 모순**이 있던 판은 22%뿐이에요. 열 판 중 네 판 가까이는 틀렸는데 멀쩡해 보였어요.'],
           ['read', '그림의 판은 틀린 선 하나를 그은 뒤 쉬운 규칙만 따라 이어 그은 거예요. 스무 줄을 더 긋고서야 처음으로 모순이 보여요.'],
         ],
         figure: far('ko'),
@@ -97,7 +97,7 @@ const article: DevlogArticle = {
     ],
     summary: 'With one way on, 98% are right. Stuck boards went wrong earlier, at a choice of two, and show it much later.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'fork', title: 'Guessing at the fork', lead: 'When a line end has two ways on, distrust the urge to keep drawing.',
         text: ['The end of the line you are drawing pulls the eye. With one way on, you simply draw it. With two, it becomes "probably this way", and that "probably" is the problem.'],
         basis: [['rec', 'At a line end with one way on, 98% of lines were right. With two ways it falls to 83% on finished boards and 77% on abandoned ones: about one fork in five goes wrong.']],
@@ -107,7 +107,7 @@ const article: DevlogArticle = {
         why: ['Looking at one 3 alone, A and B both work. The mistake is **not reading the next cell with it**. The harder you stare at the line end, the smaller your view gets.'],
         instead: ['With two ways, don\'t draw. Pick one in your head and see where the **neighbouring number\'s next line** would go.', 'If a small loop closes or a number overflows, that way is a ✕ and the other is the answer.', 'If one step ahead doesn\'t settle it, leave it. A line or ✕ from elsewhere will.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'quiet-error', title: 'Carrying on without knowing', lead: 'Forgetting where you guessed costs more than guessing wrong.',
         text: ['You would expect a wrong line to look odd at once. It doesn\'t. The next lines may follow from it smoothly, rule after rule.'],
         basis: [

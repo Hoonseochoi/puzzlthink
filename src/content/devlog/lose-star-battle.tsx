@@ -57,7 +57,7 @@ const article: DevlogArticle = {
     ],
     summary: '마지막 남은 자리는 98% 맞아요. 못 푼 판은 자리가 여럿일 때 돌부터 놓았고, 틀려도 티가 안 났어요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'too-soon', title: '자리가 좁혀지기 전에 돌을 놓아요', lead: '둘 중 하나를 고르면 정말로 반반이에요.',
         text: ['돌을 놓으면 나아간 느낌이 들어요. ✕가 우수수 생기니까요. 하지만 틀린 돌이 만든 ✕는 전부 틀린 정보예요.'],
         basis: [['rec', '푼 판에서는 돌 열 개 중 여덟 개가 자리가 하나로 좁혀진 뒤에 놓였어요. 못 푼 새 맵에서는 열 개 중 네 개뿐이었어요. 그리고 못 푼 판의 틀린 돌은 절반 넘게(57%) **첫 번째나 두 번째 돌**이었어요.']],
@@ -66,7 +66,7 @@ const article: DevlogArticle = {
         why: ['작은 구역은 "여기부터"라는 신호로 보여요. 맞는 말이에요. 다만 작은 구역에서 먼저 얻을 건 돌이 아니라 **✕**예요.'],
         instead: ['구역의 남은 칸이 모두 한 행이나 한 열에 있으면, 그 줄의 다른 칸을 ✕로 지워요.', '남은 칸 전부에 닿는 바깥 칸도 ✕예요.', '돌은 행·열·구역 중 하나라도 자리가 하나로 줄었을 때 놓아요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'no-clash', title: '안 부딪치니까 맞다고 믿어요', lead: '틀린 돌은 대부분 아무와도 부딪치지 않아요.',
         text: ['규칙을 어긴 돌은 바로 보여요. 그래서 안 어긋난 돌은 맞는 돌처럼 느껴져요.'],
         basis: [['rec', '틀린 돌 중 놓자마자 다른 돌과 부딪친 건 열에 하나꼴(7~12%)이었어요. 못 푼 새 맵의 38%에는 끝까지 틀린 돌이 남아 있었는데, 눈에 보이게 부딪친 판은 9%뿐이었어요.']],
@@ -75,7 +75,7 @@ const article: DevlogArticle = {
         why: ['눈은 놓은 돌을 따라가요. 그런데 이 퍼즐의 모순은 돌이 있는 곳이 아니라 **돌이 없는 줄**에서 먼저 생겨요.'],
         instead: ['돌을 놓을 때마다 새로 생긴 ✕ 때문에 자리가 0이 된 행·열·구역이 없는지 훑어요.', '빈 줄이 나오면 마지막 돌이 아니라 **좁혀지지 않았을 때 놓은 돌**부터 의심해요.', '찍어야 한다면 그 돌을 기억해 둬요.'],
       }),
-      waySection('ko', 3, {
+      waySection('ko', {
         id: 'drag-cross', title: '✕를 끌다가 답을 지워요', lead: '돌만 틀리는 게 아니에요. ✕도 틀려요.',
         text: ['✕는 끌어서 한 번에 여러 개를 그을 수 있어요. 빠른 만큼 한두 칸 더 가기도 쉬워요.'],
         basis: [['rec', '못 푼 판의 셋 중 하나쯤에는 돌이 들어갈 칸에 ✕가 있었어요. 그중 절반 넘게가 끌어서 그은 ✕였어요.']],
@@ -108,7 +108,7 @@ const article: DevlogArticle = {
     ],
     summary: 'The last open square is right 98% of the time. Unsolved boards placed stones earlier, and the errors stayed quiet.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'too-soon', title: 'Placing before the spots narrow', lead: 'Choosing one of two really is a coin toss.',
         text: ['A stone feels like progress because crosses spread out from it. But every ✕ made by a wrong stone is wrong information.'],
         basis: [['rec', 'On solved boards eight stones in ten went down after the choice had narrowed to one. On unsolved new maps only four in ten did. And over half (57%) of the wrong stones on unsolved boards were the **first or second stone**.']],
@@ -117,7 +117,7 @@ const article: DevlogArticle = {
         why: ['A small region looks like a sign saying "start here", and it is. But what it gives first is **crosses**, not a stone.'],
         instead: ['If a region\'s open squares all lie in one row or column, cross out the rest of that line.', 'Outside squares that touch every open square of the region are ✕ too.', 'Place a stone when a row, column or region is down to a single square.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'no-clash', title: 'No clash, so it must be right', lead: 'Most wrong stones clash with nothing.',
         text: ['A stone that breaks a rule is seen at once. So one that doesn\'t feels correct.'],
         basis: [['rec', 'Only about one wrong stone in ten (7–12%) clashed with another when placed. Of unsolved new maps, 38% still held a wrong stone at the end, but just 9% showed a visible clash.']],
@@ -126,7 +126,7 @@ const article: DevlogArticle = {
         why: ['Your eyes follow the stones. In this puzzle the contradiction shows up first in **the line that has none**.'],
         instead: ['After each stone, scan for a row, column or region that the new crosses left with no square.', 'If you find one, suspect **the stone you placed before it had narrowed**, not the last one.', 'If you must guess, remember which stone it was.'],
       }),
-      waySection('en', 3, {
+      waySection('en', {
         id: 'drag-cross', title: 'Dragging a cross over the answer', lead: 'Stones aren\'t the only thing you get wrong.',
         text: ['You can drag to cross out several squares at once. It is fast, and it is easy to go a square or two too far.'],
         basis: [['rec', 'On about a third of unsolved boards, a square that needed a stone had a ✕ on it. More than half of those crosses were made by dragging.']],

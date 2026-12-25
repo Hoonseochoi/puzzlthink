@@ -37,11 +37,11 @@ const L = {
   },
 } as const;
 
-export function waySection(loc: Loc, n: number, w: Way): GuideSection {
+export function waySection(loc: Loc, w: Way): GuideSection {
   const t = L[loc];
   const p = (text: string): GuideBlock => ({ type: 'p', text });
   return {
-    id: w.id, title: `${n}. ${w.title}`, lead: w.lead,
+    id: w.id, title: w.title, lead: w.lead,
     blocks: [
       ...w.text.map(p),
       ...w.basis.map(([k, text]): GuideBlock => ({ type: 'callout', tone: 'note', title: t[k], text })),

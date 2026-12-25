@@ -48,7 +48,7 @@ const article: DevlogArticle = {
     ],
     summary: '정해진 칸은 98% 맞아요. 틀린 표시는 짐작한 칸과, 묶음 끝에서 한 칸 더 칠한 칸에서 나와요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'guess-fill', title: '아직 모르는 칸을 짐작으로 칠해요', lead: '그럴듯한 칸과 정해진 칸은 달라요.',
         text: ['거의 다 채운 줄을 보면 남은 한두 칸을 마저 칠하고 싶어져요. 어디쯤일지 감도 오고요. 그 감이 꽤 자주 틀려요.'],
         basis: [
@@ -61,7 +61,7 @@ const article: DevlogArticle = {
         why: ['지금 보는 줄을 끝내고 싶어서예요. 그런데 그 줄이 안 풀리는 건 대개 **교차하는 줄**에서 올 정보가 아직 안 왔기 때문이에요.'],
         instead: ['한 줄에서 더 알 수 있는 게 없으면 바로 떠나요. 남은 칸은 다른 줄이 채워 줘요.', '방금 칠한 칸이 지나는 세로줄(가로줄)로 옮겨 가요. 새 정보는 거기 있어요.', '"아마 여기"라는 말이 떠오르면 그 칸은 비워 둬요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'one-too-many', title: '묶음 끝에서 한 칸 더 칠해요', lead: '아는데도 틀리는, 손의 실수예요.',
         text: ['이미 다 찬 묶음 바로 옆 칸은 반드시 ✕예요. 누구나 알아요. 그런데 이 칸을 칠한 실수가 꽤 많아요.'],
         basis: [['rec', '틀린 표시 중 이 "한 칸 더"가 그만둔 판에서 22%, 푼 판에서는 31%였어요. 잘 푸는 사람도 손은 미끄러져요. 실수는 보통 2초면 고치지만, 30초를 넘기면 다시 찾는 데 2분쯤 걸렸어요.']],
@@ -78,7 +78,7 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('ko', [
       '15×15 판의 저장된 수순을 다시 놓고, 표시하는 순간마다 그 칸이 가로줄이나 세로줄의 숫자만으로 정해지는지 확인했어요.',
-      '`src/lib/nonogram.ts` — 한 줄 풀이만으로 끝까지 풀리는 판만 만드는 생성기',
+      'src/lib/nonogram.ts — 한 줄 풀이만으로 끝까지 풀리는 판만 만드는 생성기',
       '그림의 10×10 판은 같은 생성기로 새로 만든 연습판이에요. 28칸은 짐작한 칸을 둔 채 줄마다 정해지는 칸을 차례로 채운 결과예요.',
     ]),
   },
@@ -96,7 +96,7 @@ const article: DevlogArticle = {
     ],
     summary: 'Decided squares are 98% right. Wrong marks come from guesses and from running one square past a finished block.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'guess-fill', title: 'Filling a square you don\'t know yet', lead: 'Plausible and decided are not the same.',
         text: ['A line that is almost done begs for its last square or two, and you have a feeling where they go. That feeling is wrong quite often.'],
         basis: [
@@ -109,7 +109,7 @@ const article: DevlogArticle = {
         why: ['You want to finish the line you are on. But a line that won\'t finish is usually waiting for news from **the lines that cross it**.'],
         instead: ['When a line has nothing more to tell you, leave. Other lines will fill it.', 'Move to the lines crossing the squares you just marked. The new information is there.', 'If the word "probably" comes to mind, leave the square empty.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'one-too-many', title: 'One square past the block', lead: 'You know the rule. Your hand doesn\'t.',
         text: ['The square next to a finished block is always a ✕. Everybody knows it, and yet filling it is a common mistake.'],
         basis: [['rec', '"One too many" made up 22% of wrong marks on abandoned boards and 31% on solved ones, so strong solvers slip too. Most slips are fixed in about two seconds. Once one survives thirty seconds, finding it takes around two minutes.']],
@@ -126,7 +126,7 @@ const article: DevlogArticle = {
     ],
     sources: losingSources('en', [
       'Saved solves on 15×15 boards were replayed; at each mark we checked whether the numbers of its row or column alone decided the square.',
-      '`src/lib/nonogram.ts` — the generator keeps only boards that solve line by line',
+      'src/lib/nonogram.ts — the generator keeps only boards that solve line by line',
       'The 10×10 board is a new practice board from the same generator. The 28 marks are what the lines decide, one after another, once the guess is in place.',
     ]),
   },

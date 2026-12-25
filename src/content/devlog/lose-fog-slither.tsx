@@ -11,8 +11,8 @@ const fork = (loc: Loc) => {
   return (
     <MistakeBoard locale={loc} views={[
       { label: ko ? '상황' : 'Position', spec: { kind: 'fog', data: fogFork.on }, idx: last(fogFork), hl: { dots: [fogFork.dot], labels: [{ edge: fogFork.good, text: 'A', tone: 'q' }, { edge: fogFork.bad, text: 'B', tone: 'q' }] }, caption: ko ? 'C3 왼쪽 위에서 선이 멈췄어요. 아래(A)도 왼쪽(B)도 열려 있어요. 여기서 고르면 반반의 도박이에요.' : 'The line stops at the top left of C3. Down (A) and left (B) are both open. Choosing now is a gamble.' },
-      { label: ko ? '다른 곳 보기' : 'Look elsewhere', tone: 'good', spec: { kind: 'fog', data: fogFork.next }, idx: last(fogFork) + 1, hl: { moveEdges: [fogFork.safe], cells: [[3, 1], [3, 2]] }, caption: ko ? '아래 C4의 2는 위가 ✕, 오른쪽은 0의 변이에요. 그래서 왼쪽 변은 확실한 선. 걸었더니 B4의 안개가 걷히고 1이 나왔어요.' : 'Below, the 2 on C4 has a ✕ on top and a 0 on its right, so its left side is certain. Settling it lifts the fog from B4: a 1.' },
-      { label: ko ? '갈림길 풀림' : 'Fork solved', tone: 'good', spec: { kind: 'fog', data: fogFork.next }, idx: last(fogFork) + 1, hl: { cells: [[3, 1]], moveEdges: [fogFork.good], edges: [fogFork.safe] }, caption: ko ? 'B4의 1은 이미 찼어요. 그 선이 이어질 곳은 위쪽뿐이라 A가 답이 돼요. 등불은 하나도 안 썼어요.' : 'The 1 on B4 is already full, so that line can only run up: A is the answer. Not one lamp spent.' },
+      { label: ko ? '다른 곳 보기' : 'Look elsewhere', tone: 'good', spec: { kind: 'fog', data: fogFork.next }, idx: last(fogFork) + 1, hl: { moveEdges: [fogFork.safe], cells: [16, 17] }, caption: ko ? '아래 C4의 2는 위가 ✕, 오른쪽은 0의 변이에요. 그래서 왼쪽 변은 확실한 선. 걸었더니 B4의 안개가 걷히고 1이 나왔어요.' : 'Below, the 2 on C4 has a ✕ on top and a 0 on its right, so its left side is certain. Settling it lifts the fog from B4: a 1.' },
+      { label: ko ? '갈림길 풀림' : 'Fork solved', tone: 'good', spec: { kind: 'fog', data: fogFork.next }, idx: last(fogFork) + 1, hl: { cells: [16], moveEdges: [fogFork.good], edges: [fogFork.safe] }, caption: ko ? 'B4의 1은 이미 찼어요. 그 선이 이어질 곳은 위쪽뿐이라 A가 답이 돼요. 등불은 하나도 안 썼어요.' : 'The 1 on B4 is already full, so that line can only run up: A is the answer. Not one lamp spent.' },
     ]} />
   );
 };
@@ -21,8 +21,8 @@ const lamp = (loc: Loc) => {
   return (
     <MistakeBoard locale={loc} views={[
       { label: ko ? '마지막 등불' : 'Last lamp', spec: { kind: 'fog', data: fogLast.on }, idx: last(fogLast), hl: { dots: [fogLast.dot], labels: [{ edge: fogLast.good, text: 'A', tone: 'q' }, { edge: fogLast.bad, text: 'B', tone: 'q' }] }, caption: ko ? '등불이 하나 남았다고 해 봐요. D3 왼쪽 위에서 선이 멈췄고 왼쪽(A)과 아래(B)가 열려 있어요. 틀리면 끝이에요.' : 'Say one lamp is left. The line stops at the top left of D3, with left (A) and down (B) open. Wrong means over.' },
-      { label: ko ? '10초만 더' : 'Ten seconds more', tone: 'good', spec: { kind: 'fog', data: fogLast.next }, idx: last(fogLast) + 1, hl: { moveEdges: [fogLast.safe], cells: [[2, 3]] }, caption: ko ? '바로 옆, E2의 2 아래를 지나온 선은 D3의 오른쪽으로 내려갈 수밖에 없어요. 걸면 D3의 1이 보여요.' : 'Right beside it, the line under the 2 on E2 can only turn down the right side of D3. Settle it and D3 shows a 1.' },
-      { label: ko ? '답이 나옴' : 'The answer', tone: 'good', spec: { kind: 'fog', data: fogLast.next }, idx: last(fogLast) + 1, hl: { cells: [[2, 3]], edges: [fogLast.safe], moveEdges: [fogLast.good] }, caption: ko ? 'D3의 1은 오른쪽 변으로 찼으니 왼쪽 변(B)은 ✕. 선은 A로 가요. 찍을 필요가 없는 자리였어요.' : 'That right side fills the 1 on D3, so its left side (B) is a ✕ and the line goes A. There was nothing to guess.' },
+      { label: ko ? '10초만 더' : 'Ten seconds more', tone: 'good', spec: { kind: 'fog', data: fogLast.next }, idx: last(fogLast) + 1, hl: { moveEdges: [fogLast.safe], cells: [13] }, caption: ko ? '바로 옆, E2의 2 아래를 지나온 선은 D3의 오른쪽으로 내려갈 수밖에 없어요. 걸면 D3의 1이 보여요.' : 'Right beside it, the line under the 2 on E2 can only turn down the right side of D3. Settle it and D3 shows a 1.' },
+      { label: ko ? '답이 나옴' : 'The answer', tone: 'good', spec: { kind: 'fog', data: fogLast.next }, idx: last(fogLast) + 1, hl: { cells: [13], edges: [fogLast.safe], moveEdges: [fogLast.good] }, caption: ko ? 'D3의 1은 오른쪽 변으로 찼으니 왼쪽 변(B)은 ✕. 선은 A로 가요. 찍을 필요가 없는 자리였어요.' : 'That right side fills the 1 on D3, so its left side (B) is a ✕ and the line goes A. There was nothing to guess.' },
     ]} />
   );
 };
@@ -48,7 +48,7 @@ const article: DevlogArticle = {
     ],
     summary: '틀린 확정의 절반은 두 갈래 길에서 나와요. 그때마다 거의 항상 다른 곳에 확실한 변이 있었어요.',
     sections: [
-      waySection('ko', 1, {
+      waySection('ko', {
         id: 'fog-fork', title: '안개 앞 갈림길에서 골라요', lead: '선을 끝까지 따라가고 싶은 마음이 등불을 꺼요.',
         text: ['선 끝에서 갈 길이 둘인데, 그걸 정해 줄 숫자는 안개 속에 있어요. 정보가 없으니 아무리 오래 봐도 답이 안 나와요. 그런데도 고르게 돼요.'],
         basis: [
@@ -60,7 +60,7 @@ const article: DevlogArticle = {
         why: ['방금 이은 선 끝에 눈이 가 있으니까요. 확실한 변은 대개 멀리 있고, 거기로 눈을 옮기는 건 흐름이 끊기는 일처럼 느껴져요.'],
         instead: ['선 끝의 길이 둘이고 옆 칸이 안개면, 그 자리는 **지금 풀 문제가 아니에요**. 손을 떼요.', '보이는 숫자를 한 바퀴 돌며 꽉 찼거나 남은 변이 딱 맞는 칸을 찾아요.', '확실한 변이 여러 개면 갈림길 옆 안개를 걷는 변부터 걸어요.'],
       }),
-      waySection('ko', 2, {
+      waySection('ko', {
         id: 'last-lamp', title: '등불을 잃고 바로 또 잃어요', lead: '마지막 등불이 가장 오래 버텨야 하는데, 가장 빨리 꺼져요.',
         text: ['등불이 줄면 더 조심할 것 같죠. 기록은 반대예요. 같은 사람들이 등불이 줄수록 **더 자주** 틀렸어요.'],
         basis: [['rec', '진 판에서 세 번째 등불은 절반 가까이가 두 번째를 잃고 **10초 안에** 꺼졌어요. 반면 끝까지 푼 판에서는 두 실수 사이가 보통 38초였어요. 한 번도 안 틀리고 푼 판은 셋 중 하나가 안 돼요. 실수는 해도 돼요. 이어서 하지만 않으면요.']],
@@ -94,7 +94,7 @@ const article: DevlogArticle = {
     ],
     summary: 'Half of all wrong settles come from two-way forks, and almost every time a certain side was open elsewhere.',
     sections: [
-      waySection('en', 1, {
+      waySection('en', {
         id: 'fog-fork', title: 'Choosing at a fork in the fog', lead: 'The urge to follow the line to its end puts lamps out.',
         text: ['A line end has two ways on, and the number that would decide it is under the fog. No amount of staring helps, because the information isn\'t there. People choose anyway.'],
         basis: [
@@ -106,7 +106,7 @@ const article: DevlogArticle = {
         why: ['Your eyes are on the end you just drew. The certain side is usually far away, and going there feels like breaking your flow.'],
         instead: ['Two ways on and fog beside them: this is **not a problem to solve now**. Let go of it.', 'Tour the visible numbers for one that is full, or whose open sides exactly match what it still needs.', 'With several certain sides, take the one that lifts fog beside the fork first.'],
       }),
-      waySection('en', 2, {
+      waySection('en', {
         id: 'last-lamp', title: 'Losing the next lamp right away', lead: 'The last lamp has to last longest, and goes out fastest.',
         text: ['You would think fewer lamps means more care. The records say the opposite: the same people were wrong **more often** as their lamps ran down.'],
         basis: [['rec', 'On lost boards, nearly half of the third lamps went out **within ten seconds** of the second. On solved boards the two mistakes were typically 38 seconds apart. Fewer than one solved board in three was free of mistakes. Mistakes are fine, as long as they don\'t come in a row.']],
