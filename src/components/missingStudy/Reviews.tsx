@@ -261,7 +261,7 @@ export function ResultReview({ ending, grade }: { ending?: string | null; grade?
         return {
           title: grade ? `${base} (${t('shareGrade', { grade })})` : base,
           description: t('shareBody'),
-          url: href,
+          url: en ? `/en${href}` : href,
           imageUrl: image,
           buttonTitle: en ? 'Play' : '플레이하기',
           kind: 'invite',

@@ -22,10 +22,10 @@ const COPY = {
     chips: ['1인 플레이', '모바일 웹', '3막 구성', '자동 저장'],
   },
   en: {
-    title: 'Puzzle Crime EP.2 — Murder at the Puzzle Mansion',
-    description: 'A puzzle mansion cut off by snow on a mountainside. A puzzle lock on every door, a phone for everyone in the house, and three hours until noon. PUZZLTHINK original detective escape game, EP.2.',
+    title: 'Murder at the Puzzle Mansion · Puzzle Crime EP.2 — a free murder mystery escape game | PUZZLTHINK ORIGINAL',
+    description: 'A mansion cut off by snow, its owner dead in bed, and three hours until the police arrive. Open the puzzle locks, get into every phone and prove who did it. A free murder mystery escape game in your browser, no download.',
     kicker: 'PUZZLTHINK ORIGINAL · PUZZLE CRIME EP.2',
-    lead: 'December 23rd. Snow has cut off the puzzle mansion on the mountainside, and Chairman Choi of the Puzzle Group, who sent you the invitation, lies dead in his bedroom. The police arrive at noon. Open the chairman’s puzzle locks, unlock everyone’s phone, and reach the truth in three hours.',
+    lead: 'The morning of December 23. Overnight snow has cut off the Puzzle Mansion, halfway up a mountain, and Chairman Choi of the Puzzle Group, the man who invited you, has been found dead in his bedroom. The police can’t get here before noon. Open the Chairman’s puzzle locks, get into every phone in the house, and reach the truth in three hours.',
     chips: ['Single player', 'Mobile web', 'Three acts', 'Autosave'],
   },
 } as const;
