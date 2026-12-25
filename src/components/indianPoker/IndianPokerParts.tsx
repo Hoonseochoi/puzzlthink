@@ -13,7 +13,7 @@ export function PokerCard({ value, hidden = false, label, compact = false, dealK
   value: number; hidden?: boolean; label?: string; compact?: boolean; dealKey?: string; wobble?: boolean; tone?: 'plain' | 'win' | 'lose';
 }) {
   const size = compact ? 'h-16 w-11 text-2xl' : 'h-32 w-[5.5rem] text-6xl sm:h-44 sm:w-28';
-  const ring = tone === 'win' ? 'ring-2 ring-[#ffcf3f] shadow-[0_0_34px_rgba(255,207,63,.65)]' : tone === 'lose' ? 'opacity-55 saturate-50' : 'shadow-[0_12px_32px_rgba(0,0,0,.38)]';
+  const ring = tone === 'win' ? 'ring-2 ring-[#ffcf3f] shadow-[0_0_34px_rgba(255,207,63,.65)]' : tone === 'lose' ? 'opacity-55 saturate-50' : 'shadow-[0_2px_0_rgba(0,0,0,.35),0_12px_32px_rgba(0,0,0,.38)]';
   return (
     <div className="text-center [perspective:700px]">
       <motion.div key={dealKey} initial={dealKey ? { y: -40, opacity: 0, rotate: -8 } : false} animate={{ y: 0, opacity: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 20 }}>
@@ -23,7 +23,7 @@ export function PokerCard({ value, hidden = false, label, compact = false, dealK
               ? 'border-[#e6b94f]/55 bg-[repeating-linear-gradient(45deg,#3b2a0c_0_7px,#291d08_7px_14px)] text-[#e6b94f]'
               : 'bg-[linear-gradient(145deg,#fffdf6,#dfd7c7)] text-[#18191d]'}`}>
             {hidden ? <span className={`flex items-center justify-center rounded-[10px] border border-[#e6b94f]/40 bg-black/35 ${compact ? 'h-10 w-7 text-xl' : 'h-20 w-14 text-4xl sm:h-28 sm:w-[4.5rem] sm:text-5xl'}`}>?</span> : value}
-            {!hidden && !compact && <><span className="absolute left-2 top-1.5 text-sm">{value}</span><span className="absolute bottom-1.5 right-2 rotate-180 text-sm">{value}</span></>}
+            {!hidden && !compact && <><span aria-hidden className="absolute inset-[5px] rounded-[10px] border border-[#b79a5a]/35" /><span className="absolute left-2.5 top-2 text-sm">{value}</span><span className="absolute bottom-2 right-2.5 rotate-180 text-sm">{value}</span></>}
           </motion.div>
         </div>
       </motion.div>
@@ -53,10 +53,33 @@ function useCountUp(value: number, reduced: boolean) {
   return shown;
 }
 
+/** One chip seen from the side: a coloured edge with pale notches, and the face of the top chip. */
+function EdgeChip({ color, bottom, top = false, dim = false, left = 0 }: { color: string; bottom: number; top?: boolean; dim?: boolean; left?: number }) {
+  return (
+    <i className="absolute h-2 w-9 rounded-full border border-black/45" style={{ left, bottom, opacity: dim ? 0.25 : 1, background: `linear-gradient(180deg, rgba(255,255,255,.28), transparent 45%, rgba(0,0,0,.28)), repeating-linear-gradient(90deg, ${color} 0 6px, rgba(255,250,235,.9) 6px 8.5px)` }}>
+      {top && <i className="absolute inset-x-[3px] top-[0.5px] h-[4.5px] rounded-full border border-white/45" style={{ background: color }} />}
+    </i>
+  );
+}
+
+/** The pot on the felt: up to three low piles, one chip drawn for every two in the pot. The box keeps its size, so nothing moves as it grows. */
+function PotPile({ pot }: { pot: number }) {
+  const n = Math.min(15, Math.ceil(pot / 2));
+  const piles = [Math.ceil(n / 3), Math.ceil((n - 1) / 3), Math.ceil((n - 2) / 3)];
+  return (
+    <span aria-hidden className={`relative mt-2 block h-6 w-[68px] transition-opacity duration-300 ${pot > 0 ? '' : 'opacity-0'}`}>
+      {[1, 2, 0].map((p) => Array.from({ length: Math.max(0, piles[p]) }, (_, i) => (
+        <EdgeChip key={`${p}-${i}`} color={i % 2 ? CHIP_COLOR.red : CHIP_COLOR.pot} left={[16, 0, 32][p]} bottom={(p === 0 ? 0 : 5) + i * 2.6} top={i === piles[p] - 1} />
+      )))}
+    </span>
+  );
+}
+
 export function ChipStack({ count, tone = 'gold', reduced = false, bare = false }: { count: number; tone?: 'gold' | 'red'; reduced?: boolean; bare?: boolean }) {
   const shown = useCountUp(count, reduced);
   const color = tone === 'gold' ? '#ffcf3f' : '#ff5568';
-  return <span className="relative inline-block h-7 w-9" title={String(count)}>{Array.from({ length: Math.min(8, Math.max(1, Math.ceil(shown / 3))) }).map((_, i) => <i key={i} className="absolute left-0 h-2 w-9 rounded-full border border-black/40" style={{ bottom: i * 2.4, background: color, opacity: shown ? 1 : 0.25 }} />)}{!bare && <b className="absolute -right-7 top-1 font-mono text-xs text-white">{shown}</b>}</span>;
+  const height = Math.min(8, Math.max(1, Math.ceil(shown / 3)));
+  return <span className="relative inline-block h-7 w-9" title={String(count)}>{Array.from({ length: height }).map((_, i) => <EdgeChip key={i} color={color} bottom={i * 2.4} top={i === height - 1} dim={!shown} />)}{!bare && <b className="absolute -right-7 top-1 font-mono text-xs text-white">{shown}</b>}</span>;
 }
 
 const CHIP_COLOR = { gold: '#ffcf3f', red: '#ff5568', pot: '#f2c14e' } as const;
@@ -241,7 +264,9 @@ export function PokerStage({ view, names, canAct, onBet, onFold, kicker, waitTex
       </div>
       <div className="space-y-3">
         <div title={t('tooltips.table')} className={`relative overflow-hidden rounded-[28px] border border-[#bd8d38]/35 bg-[radial-gradient(ellipse_at_center,#195744,#0b2c26_72%)] px-3 pb-5 pt-8 shadow-[inset_0_0_70px_rgba(0,0,0,.55),0_18px_50px_rgba(0,0,0,.25)] sm:px-8 sm:pb-7 sm:pt-11 ${tension ? 'ip-tension' : ''}`}>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+          <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[27px] shadow-[inset_0_0_0_5px_#3a2716,inset_0_0_0_6px_rgba(230,196,122,.35)]" />
+          <span aria-hidden className="pointer-events-none absolute inset-[14px] rounded-[18px] border border-[#e6c47a]/12" />
+          <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
             {seat(0)}
             <div className="flex min-w-[84px] flex-col items-center text-center">
               {(allInLive || bigPot) && <span className={`mb-1 rounded-full px-2 py-0.5 text-[9px] font-black tracking-[.18em] ${allInLive ? 'bg-[#ff3d5a] text-white' : 'bg-[#ffcf3f]/20 text-[#ffcf3f]'}`}>{allInLive ? 'ALL-IN' : 'BIG POT'}</span>}
@@ -249,6 +274,7 @@ export function PokerStage({ view, names, canAct, onBet, onFold, kicker, waitTex
               <motion.p key={pot} initial={{ scale: 1.35 }} animate={{ scale: 1 }} className={`font-mono text-3xl font-black text-[#ffcf3f] drop-shadow-[0_0_14px_rgba(242,193,78,.45)] sm:text-4xl ${tension ? 'ip-beat' : ''}`}>{pot}</motion.p>
               {phase === 'playing' && <p className="mt-1 font-mono text-[10px] text-white/45"><span className="text-[#ffcf3f]">{bets[0]}</span> : <span className="text-[#ff8a96]">{bets[1]}</span></p>}
               {carry > 0 && phase === 'playing' && <p className="mt-0.5 text-[10px] font-bold text-[#ffcf3f]/75">{t('fx.carryNote', { n: carry })}</p>}
+              <PotPile pot={pot} />
             </div>
             {seat(1)}
           </div>

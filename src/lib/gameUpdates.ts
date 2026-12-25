@@ -814,6 +814,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '명제 바둑', en: 'Proposition Go' },
     items: [
       {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '명제가 참이 되면 더 잘 보여요', desc: '돌을 놓아 명제가 참이 되는 순간, 카드에 초록빛이 지나가고 체크가 톡 튀어나와요.' },
+        en: { title: 'See a proposition turn true', desc: 'The moment a stone makes a proposition true, a green light runs across its card and the check mark pops.' },
+      },
+      {
         date: '11/29', icon: ShieldCheck,
         ko: { title: '오답은 +20초, 5번이면 그날 도전 끝', desc: '서버의 정답과 다른 배치를 보내면 랭킹 시간에 20초가 더해지고, 한 판에 오답이 5번이면 그날 도전이 끝나요. 게임판은 카드가 모두 맞는 배치만 보내니, 직접 풀면 오답이 나올 일은 없어요.' },
         en: { title: 'Wrong answers add 20 s; 5 end the day\'s run', desc: 'A placement that doesn\'t match the server\'s answer adds 20 s to your ranked time, and a 5th wrong answer ends the day\'s run. The board only sends a placement that fits every card, so solving it yourself never sends a wrong one.' },
@@ -1688,6 +1693,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   indian_poker: {
     name: { ko: '인디언 포커', en: 'Indian Poker' },
     items: [
+      {
+        date: '12/25', icon: Coins,
+        ko: { title: '칩과 테이블이 더 진짜 같아요', desc: '팟에 건 칩이 테이블 가운데에 쌓이고, 칩마다 무늬와 두께가 생겼어요. 테이블에는 나무 테두리를 둘렀어요.' },
+        en: { title: 'Chips and a table that feel real', desc: 'Chips you bet now pile up in the middle of the table, each with its own notches and edge, and the table has a wooden rim.' },
+      },
       {
         date: '11/27', icon: Users,
         ko: { title: 'AI 상대가 열 가지 성향으로 나와요', desc: '판마다 블러퍼·신중형·추격자 등 열 명 중 한 명이 나와 베팅 크기와 블러프 빈도가 달라요. 판단력은 모두 같고, 이제 공개된 카드로 내 베팅 버릇도 읽어요. 어려움은 일부러 하는 실수 없이 둬요.' },
