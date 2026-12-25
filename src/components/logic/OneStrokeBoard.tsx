@@ -15,7 +15,7 @@ const GRID = '#e6dccb';
 const DOT = '#cfc3ae';
 const LINE = '#ff8a2b';
 const SOLUTION = '#f2b630';
-/** Galaxy: the numbered stones are worlds, in turn (dark enough for the white numbers). */
+/** Galaxy: the numbered stones are worlds, in turn (their light side is too pale for white numbers, so those get a dark outline). */
 const WORLDS = [['#c79bff', '#6a3be0', '#24106b'], ['#ff9fe0', '#c22a93', '#4f0a45'], ['#8fe6ff', '#1b7fb8', '#0a2f5e'], ['#9df5cf', '#16845f', '#063a30']] as const;
 
 /**
@@ -104,7 +104,7 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
             {galaxy && k === last && <PlanetRing cx={cx} cy={cy} r={0.32} color="#ffd98a" part="back" />}
             <circle cx={cx} cy={cy + 0.03} r={0.33} fill="rgba(40,24,10,.18)" />
             <circle cx={cx} cy={cy} r={0.33} fill={solved ? 'url(#os-gold)' : festive && !end ? 'url(#os-pine)' : galaxy ? `url(#os-world-${k % WORLDS.length})` : 'url(#os-stone)'} stroke={skin?.rim ?? 'none'} strokeWidth={0.03} />
-            <text x={cx} y={cy + 0.12} textAnchor="middle" fontSize={0.34} fontWeight={900} fill={solved ? '#3a2600' : '#ffffff'} fontFamily="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif">{k}</text>
+            <text x={cx} y={cy + 0.12} textAnchor="middle" fontSize={0.34} fontWeight={900} fill={solved ? '#3a2600' : '#ffffff'} {...(galaxy && !solved ? { stroke: 'rgba(14,6,44,.9)', strokeWidth: 0.07, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {})} fontFamily="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif">{k}</text>
             {galaxy && k === last && <PlanetRing cx={cx} cy={cy + 0.05} r={0.32} color="#ffd98a" part="front" />}
             {galaxy && k === 1 && <Rocket cx={cx} cy={cy} r={0.33} />}
             {festive && (k === 1 ? <SantaHat cx={cx} cy={cy} r={0.33} /> : k !== last && <OrnamentCap cx={cx} cy={cy} r={0.33} />)}

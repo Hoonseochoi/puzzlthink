@@ -2041,8 +2041,8 @@ for (const [key, look] of Object.entries(GALAXY_LOOK)) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [{
     date: '01/01', from: GALAXY_FROM, icon: Orbit,
-    ko: { title: '1월 시즌 테마 「은하」', desc: `${look.ko}${key === 'region_war' ? '' : ' 위쪽 「테마」 버튼으로 언제든 바꿀 수 있고, 직접 골라 둔 테마는 그대로예요.'} 규칙과 기록은 바뀌지 않아요.` },
-    en: { title: 'January season look: Galaxy', desc: `${look.en}${key === 'region_war' ? '' : ' The Theme button at the top changes it any time, and a theme you picked yourself stays.'} Rules and records are unchanged.` },
+    ko: { title: '1월 시즌 테마 「은하」', desc: `${look.ko}${key === 'region_war' ? '' : key === 'slitherlink' ? ' 위쪽 「테마」 버튼으로 언제든 바꿀 수 있고, 직접 골라 둔 테마는 그대로예요.' : ' 위쪽 「테마」 버튼으로 언제든 바꿀 수 있어요.'} 규칙과 기록은 바뀌지 않아요.` },
+    en: { title: 'January season look: Galaxy', desc: `${look.en}${key === 'region_war' ? '' : key === 'slitherlink' ? ' The Theme button at the top changes it any time, and a theme you picked yourself stays.' : ' The Theme button at the top changes it any time.'} Rules and records are unchanged.` },
   }, ...log.items].sort(newestFirst);
 }
 

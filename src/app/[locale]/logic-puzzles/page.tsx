@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, Play, Trophy } from 'lucide-react';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import SeasonHexArt from '@/components/titleScreen/SeasonHexArt';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, LightUpPreview, HexSlitherPreview } from '@/components/logic/LogicPreview';
 import { KakuroPreview } from '@/components/kakuro/KakuroArt';
 import { Link } from '@/i18n/routing';
@@ -18,7 +19,7 @@ const colorOf = (p: Puzzle) => p.color ?? CERT_GAMES[p.id as GameId].color;
 
 // The logic puzzles: 육각 슬리더링크 pinned first (owner 12/12), then easiest rules first. Sudoku's guide is the long guide on its own page.
 const PUZZLES: Puzzle[] = [
-  { id: 'hexslither', common: 'hexslither', desc: 'hexslitherDescription', href: '/hex-slitherlink', guide: '/hex-slitherlink/guide', rank: '/ranking/hex-slitherlink', art: <HexSlitherPreview /> },
+  { id: 'hexslither', common: 'hexslither', desc: 'hexslitherDescription', href: '/hex-slitherlink', guide: '/hex-slitherlink/guide', rank: '/ranking/hex-slitherlink', art: <SeasonHexArt card><HexSlitherPreview /></SeasonHexArt> },
   { id: 'magicswap', common: 'magicswap', desc: 'magicswapDescription', href: '/magic-square', guide: '/magic-square/guide', rank: '/ranking/magic-square', art: <MagicSwapPreview /> },
   { id: 'blockstack', common: 'blockstack', desc: 'blockstackDescription', href: '/block-stack', guide: '/block-stack/guide', rank: '/ranking/block-stack', art: <BlockStackPreview /> },
   { id: 'binairo', common: 'binairo', desc: 'binairoDescription', href: '/binairo', guide: '/binairo/guide', rank: '/ranking/binairo', art: <BinairoPreview /> },
