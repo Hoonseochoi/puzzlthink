@@ -25,6 +25,7 @@ import { ScoreDots } from './MorrisGame';
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import { PieceOwners, useMyNickname } from '../PieceStone';
@@ -218,6 +219,7 @@ export default function MorrisRoomView({ code }: { code: string }) {
                           {me?.isHost
                             ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
                             : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
+                          <GuideNudge path="/nine-mens-morris" lost={mySeat !== null && state.wins[1 - mySeat] > state.wins[mySeat]} className="mt-2" />
                           <button type="button" onClick={() => setHiddenSid(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}>{tm('viewBoard')}</button>
                           <GameReviews game="nine_mens_morris" className="mt-4" />
                         </>}

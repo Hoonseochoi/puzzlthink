@@ -27,6 +27,7 @@ import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 
 const ACCENT = '#ffd166';
@@ -210,6 +211,7 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
             {finished && <ResultAd className="!pb-0" />}
             {finished && me?.isHost && <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{t('rematch')}</button>}
             {finished && !me?.isHost && <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
+            {finished && <GuideNudge path="/blind-gomoku" lost={mySeat !== null && state?.winner !== 'draw' && state?.winner !== (iAmBlack ? 'black' : 'white')} />}
             {finished && me?.isHost && colorRulePanel}
             {finished && <GameReviews game="blind_gomoku" />}
             <section className={PANEL}>

@@ -31,7 +31,7 @@ export default function Heavy13Result({ room, mySeat, onAgain, waitingLabel, onR
             </li>
           ))}
         </ol>
-        <ResultActions replay={onReplay && <ReplayButton onClick={onReplay} />} won={mySeat === null ? undefined : rankOf(mySeat) === 1} onAgain={onAgain} waitingLabel={waitingLabel} gamePath="/heavy13" primaryClass={RESULT_PRIMARY} />
+        <ResultActions replay={onReplay && <ReplayButton onClick={onReplay} />} won={mySeat === null ? undefined : rankOf(mySeat) === 1} lost={mySeat !== null && order.indexOf(mySeat) >= order.length - 2} onAgain={onAgain} waitingLabel={waitingLabel} gamePath="/heavy13" primaryClass={RESULT_PRIMARY} />
       </div>
     </div>
   );

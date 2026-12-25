@@ -6,6 +6,7 @@ import { Clock3, Copy, Crown, Flag, Info, Loader2, RotateCcw, Share2, Swords, Us
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameHeader from '@/components/ui/GameHeader';
@@ -79,6 +80,7 @@ export default function GyulhapRoomView({ code }: { code: string }) {
           {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20) */}
           {state.phase === 'finished' && <ResultAd className="!pb-1" />}
           {state.phase === 'finished' && (me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-center text-xs text-white/45">{t('rematchWait')}</p>)}
+          {state.phase === 'finished' && <GuideNudge path="/gyulhap" lost={mySeat !== null && mySeat < state.playerCount && !state.winners.includes(mySeat)} />}
           {state.phase === 'finished' && <GameReviews game="gyulhap" />}
         </div>}
       </section>

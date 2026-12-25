@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Eye, EyeOff, RotateCcw, ShieldQuestion, Sparkles } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import BugReport from '@/components/BugReport';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -178,6 +179,7 @@ export default function BlindGomokuGame() {
           {phase === 'finished' && <>
             <ResultAd placement="result" />
             <button type="button" onClick={reset} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('newGame')}</button>
+            <GuideNudge path="/blind-gomoku" lost={winner === 'white'} />
             <ReplayBar moves={moves} replay={replay} />
             <GameReviews game="blind_gomoku" />
           </>}

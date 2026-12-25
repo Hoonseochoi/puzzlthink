@@ -8,6 +8,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import RoomAlerts from '@/components/RoomAlerts';
 import Shards from '@/components/WallGoShards';
@@ -403,6 +404,7 @@ function RoomScreen({ code, room, c }: { code: string; room: MsnRoomHook; c: Msn
                 <ResultAd className="mt-1" />
                 {isHost ? <button onClick={startGame} disabled={starting} className={`${BTN_ACCENT} w-full py-3`}>{starting ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}{c.rematch}</button> : <p className="text-center text-xs text-white/45">{c.rematchWait}</p>}
                 {startError && <p className="mt-2 text-center text-xs text-[#ffb0ba]">{startError}</p>}
+                <GuideNudge path="/mystery-sign" lost={mySeat !== null && state.players.includes(mySeat) && state.scores[mySeat] !== state.scores[ranking[0]]} className="mt-2" />
                 <GameReviews game="mystery_sign" className="mt-4" />
               </div>
             )}

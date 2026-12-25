@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Check, Eye, Flag, Hexagon, RotateCcw, SkipForward, Timer, Trophy, Tv, Shuffle, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -199,6 +200,7 @@ export default function HexagonGame() {
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the rounds after them */}
               <ResultAd placement="puzzle" className="mt-1" />
               <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => start()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('again')}</button></div>
+              <GuideNudge path="/hexagon" lost={score <= 0} className="mt-2" />
               {mode === 'challenge' && <p className="mt-3 text-center text-xs text-white/40">{t('bestScore', { n: best })}</p>}
               <ul className="mt-4 space-y-1.5">{played.map((p, i) => (
                 <li key={p.round.id + i} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-2.5 py-1.5 text-[11px]">

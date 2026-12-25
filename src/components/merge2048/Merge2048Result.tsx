@@ -66,7 +66,7 @@ export default function Merge2048Result({ mode, score, max, moves, newBest, plac
           ))}
         </dl>
 
-        <ResultActions won={podium || newBest} onAgain={onAgain} gamePath="/2048" primaryClass={RESULT_PRIMARY}
+        <ResultActions won={podium || newBest} lost={max < 2048} onAgain={onAgain} gamePath="/2048" primaryClass={RESULT_PRIMARY}
           moment={newBest ? { kind: 'record', game: '/2048', text: ts('momentRecord', { game: '2048', score: score.toLocaleString(locale) }), url: `/${locale}/2048` } : undefined} replay={ranked ? (
           <div className="mt-3 rounded-[14px] border border-[#ffd36e]/30 bg-[#ffd36e]/[0.07] px-4 py-3 text-left">
             <p className="flex items-center gap-1.5 text-xs font-black text-[#ffd36e]"><Medal size={13} />{t('rankTitle')}</p>

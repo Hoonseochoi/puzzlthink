@@ -10,6 +10,7 @@ import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/Repl
 import BugReport from '@/components/BugReport';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import StoneIconToggle from '@/components/StoneIconToggle';
@@ -144,6 +145,7 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
         {me?.isHost
           ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button>
           : <p className="text-[11px] text-white/45">{t('rematchWait')}</p>}
+        <GuideNudge path="/flip-omok" lost={mySeat !== null && state.winner !== null && state.winner !== 'draw' && state.winner !== mySeat} className="mt-2" />
         {frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-2" />}
         <button type="button" onClick={() => setHideResult(state.sid)} className={`${BTN} mt-2 w-full py-2.5`}><Eye size={14} />{tf('viewBoard')}</button>
         <GameReviews game="flip_omok" className="mt-4" />

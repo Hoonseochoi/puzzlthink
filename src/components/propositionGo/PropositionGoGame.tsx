@@ -31,11 +31,11 @@ import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
 import PropPlayfield, { type Finish, type TraceInput } from './PropPlayfield';
 import { OriginalMark, PG_ACCENT, PG_INK, PgDefs, PgStone } from './PropParts';
-import { KakaoPlayButton } from '@/components/ui/KakaoShareButton';
 import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { BoardTabs, PG_RANKED_EVENT, WeekRanking, WeekRule, WeekTopBlock, useRankedTick, useWeek, useWeekRows } from './PropWeekly';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
@@ -481,8 +481,8 @@ function DailyResult({ result, today, week, onPractice, rankTick }: { result: Pg
         <button type="button" onClick={share} className="flex min-h-[48px] items-center justify-center gap-2 rounded-[12px] bg-(--accent) text-[14px] font-black text-(--accent-ink) shadow-[0_0_20px_var(--accent-glow)] active:scale-[.98]"><Share2 size={16} />{copied ? t('copied') : t('share')}</button>
         <button type="button" onClick={onPractice} className={`${BTN} min-h-[48px] text-[13px]`}><RotateCcw size={15} />{t('practiceMore')}</button>
       </div>
-      <KakaoPlayButton url={`/${locale}/proposition-go`} text={t('shareHead', { day })} className="w-full min-h-[44px] rounded-[12px]" />
-      <SocialShareButtons url={`/${locale}/proposition-go`} text={t('shareHead', { day })} buttonClassName="rounded-[12px]" />
+      <GuideNudge path="/proposition-go" lost={!clear} clear={clear && !result.flag && result.total ? { game: 'proposition_go', ms: result.total } : null} />
+      <SocialShareButtons kakao url={`/${locale}/proposition-go`} text={t('shareHead', { day })} buttonClassName="rounded-[12px]" />
       <p className="text-center text-[11.5px] font-bold text-white/50">{t('nextSet', { t: `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` })}</p>
       <GameReviews game="proposition_go" />
       <WeekTopBlock week={week} />

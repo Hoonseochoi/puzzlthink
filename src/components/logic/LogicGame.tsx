@@ -54,6 +54,7 @@ import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { boardNow } from '@/lib/boardClock';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -701,6 +702,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                     </>}
                   </div>
                   </>}
+                  {(mode === 'practice' || result) && <GuideNudge className="mt-2" path={spec.path}
+                    lost={mode === 'practice' ? phase !== 'solved' : !!result && !result.ok && !unsure && !flagReason}
+                    clear={phase !== 'solved' ? null : mode === 'practice' ? { game, level: board?.size, ms: endMs } : mode === 'challenge' && result?.ok && !unsure ? { game, level: board?.size, ms: result.ms } : null} />}
                   {/* 블록쌓기: watch your own build again, and send the map to friends to beat. */}
                   {isBlock && phase === 'solved' && (
                     <div className="mt-3 space-y-2">

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Bot, Crosshair, History, RotateCcw, ShieldQuestion, Sparkles } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import BugReport from '@/components/BugReport';
 import { reportGame } from '@/lib/stats';
@@ -141,7 +142,7 @@ export default function LaserJanggiGame() {
         </div>
         {frame && <ReplayControls player={replay} onShowResult={() => setReplaying(false)} />}
         {/* the result's ad in 새 게임's place, the buttons under it (owner, 12/20) */}
-        {over && !frame && <div className="mx-auto mt-2 flex max-w-[440px] flex-col items-center gap-2"><ResultAd placement="result" className="!pb-2" /><div className="flex gap-2"><HomeButton className="!py-2.5" /><button type="button" onClick={reset} className={`${BTN_ACCENT} px-6 py-2.5`}><RotateCcw size={14} />{t('newGame')}</button></div>{shot && <button type="button" onClick={() => setShotKey((k) => k + 1)} className={`${BTN} w-full justify-center py-2.5`}><Sparkles size={14} />{t('replayFinal')}</button>}{frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-0" />}<GameReviews game="laser_janggi" className="mt-2" /></div>}
+        {over && !frame && <div className="mx-auto mt-2 flex max-w-[440px] flex-col items-center gap-2"><ResultAd placement="result" className="!pb-2" /><div className="flex gap-2"><HomeButton className="!py-2.5" /><button type="button" onClick={reset} className={`${BTN_ACCENT} px-6 py-2.5`}><RotateCcw size={14} />{t('newGame')}</button></div><GuideNudge path="/laser-janggi" lost={winner === 1} />{shot && <button type="button" onClick={() => setShotKey((k) => k + 1)} className={`${BTN} w-full justify-center py-2.5`}><Sparkles size={14} />{t('replayFinal')}</button>}{frames.length > 1 && <ReplayButton onClick={() => setReplaying(true)} className="!mt-0" />}<GameReviews game="laser_janggi" className="mt-2" /></div>}
         {myTurn && !frame && <DangerNote play={play} />}
         {myTurn && !frame && <LaserActionBar play={play} />}
         {myTurn && !selected && !frame && <p className="mx-auto mt-3 max-w-[700px] text-center text-[11px] text-white/40">{t('selectHint')}</p>}

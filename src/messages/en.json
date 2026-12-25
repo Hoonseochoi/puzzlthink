@@ -2,6 +2,8 @@
   "Common": {
     "guides": "Game guides",
     "fullGuide": "Read the full guide",
+    "guideNudgeLead": "Read the guide and try again?",
+    "guideNudgeCta": "Open the guide",
     "cardJanggi": "Card Janggi",
     "colorLinkDuel": "Color Link Duel",
     "hiddenWord": "Hidden Word",

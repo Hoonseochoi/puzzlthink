@@ -10,6 +10,7 @@ import GameMusic from '@/components/gameMusic';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import RoomAlerts from '@/components/RoomAlerts';
 import GameHeader from '@/components/ui/GameHeader';
@@ -530,6 +531,7 @@ function OverStage({ state, mySeat, name, t, plus, isHost, starting, onAgain }: 
         <HomeButton block className="!rounded-md !text-sm" />
         {isHost && <button type="button" disabled={starting} onClick={onAgain} className={`${BTN_ACCENT} w-full !py-3.5 !text-sm`}>{starting ? <Loader2 size={15} className="animate-spin" /> : <RotateCcw size={15} />}{r.rematch}</button>}
       </div>
+      <GuideNudge path={plus ? '/hidden-word-plus' : '/hidden-word'} lost={winner !== null && (mySeat === 0 || mySeat === 1) && winner !== mySeat} className="mt-2" />
       <ul className="mt-4 space-y-1.5 text-left">
         {state.history.map((h, i) => (
           <li key={i} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-3 py-2 text-[12px]">

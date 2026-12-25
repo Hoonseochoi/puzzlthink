@@ -20,6 +20,7 @@ import { BWTile, Hand, MemoPad, OpponentTrack, Replay, RoundLog, Scoreboard, Tab
 import GameUpdates from '@/components/GameUpdates';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -170,6 +171,7 @@ export default function BlackWhiteRoomView({ code }: { code: string }) {
                 {me?.isHost
                   ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('rematch')}</button>
                   : <p className="text-center text-[11px] text-white/40">{t('rematchWait')}</p>}
+                <GuideNudge path="/black-white" lost={mySeat !== null && state.winner !== 'draw' && state.winner !== mySeat} />
                 <GameReviews game="black_white" />
               </Replay>
             ) : (

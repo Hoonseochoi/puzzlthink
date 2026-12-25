@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import { AtSign } from 'lucide-react';
 import { playCopy } from '@/lib/kakaoShare';
 import { shareSocial, type SocialChannel } from '@/lib/socialShare';
-import { useGameName } from './KakaoShareButton';
+import { KakaoPlayButton, useGameName } from './KakaoShareButton';
 
 /** X's mark, inline (no image request). */
 function XMark({ size = 13 }: { size?: number }) {
@@ -23,19 +23,24 @@ const LABEL: Record<SocialChannel, { ko: string; en: string }> = { x: { ko: 'X',
 /**
  * 「X」 and 「스레드」: open each network's composer with the share text and link (src/lib/socialShare.ts).
  * `text` defaults to the game-play line ("{게임} 한 판 할래요?"); `url` is a page on this site.
+ * `kakao` puts 「카카오톡」 first in the same row, three equal columns (a game's result screen; owner, 12/26).
  */
-export default function SocialShareButtons({ url, text, game, className = '', buttonClassName = '', inline = false }: {
+export default function SocialShareButtons({ url, text, game, className = '', buttonClassName = '', inline = false, kakao = false }: {
   url: string; text?: string; game?: string; className?: string; buttonClassName?: string;
   /** Two loose buttons (for a flex row of pills) instead of a two-column grid. */
   inline?: boolean;
+  kakao?: boolean;
 }) {
   const en = useLocale() === 'en';
   const pathGame = useGameName();
   const go = (channel: SocialChannel) => shareSocial(channel, { text: text || playCopy({ game: game || pathGame, en }).title, url });
-  const btn = `flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0f1014] px-3 py-2.5 text-xs font-black text-white ring-1 ring-white/15 transition hover:bg-black active:scale-[.98] ${buttonClassName}`;
+  // Three to a row on a 360px phone: less side padding, so 「KakaoTalk」 keeps to one line.
+  const fit = kakao ? 'min-h-[44px] !gap-1 !px-1 whitespace-nowrap max-[379px]:!text-[11px] [&>svg]:shrink-0' : '';
+  const btn = `flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0f1014] px-3 py-2.5 text-xs font-black text-white ring-1 ring-white/15 transition hover:bg-black active:scale-[.98] ${fit} ${buttonClassName}`;
   const buttons = (<>
     <button type="button" onClick={() => go('x')} className={btn} data-social-share="x"><XMark />{LABEL.x[en ? 'en' : 'ko']}</button>
     <button type="button" onClick={() => go('threads')} className={btn} data-social-share="threads"><ThreadsMark />{LABEL.threads[en ? 'en' : 'ko']}</button>
   </>);
+  if (kakao) return <div className={`grid grid-cols-3 gap-2 ${className}`}><KakaoPlayButton url={url} text={text} game={game} className={`${fit} ${buttonClassName}`} />{buttons}</div>;
   return inline ? buttons : <div className={`grid grid-cols-2 gap-2 ${className}`}>{buttons}</div>;
 }

@@ -25,6 +25,7 @@ import { FogConfirmBar, FogSky, FogWordmark, Keeper, Lamp, FOG_ACCENT } from './
 import { buzz, fogSoundOn, playClear, playCross, playFail, playLamp, playReveal, playWind, playWrong, setFogSound, unlockFogAudio } from './fogAudio';
 import { fogCopy, type FogCopy } from './copy';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import PuzzleLobbyAd from '@/components/PuzzleLobbyAd';
@@ -808,6 +809,8 @@ function ResultBelow({ view, c, night, share, copied, again, pick, newMap, toBea
           <button type="button" onClick={pick} className={`flex-1 rounded-full py-2.5 text-[13px] font-black ring-1 ${ring}`}>{c.otherSize}</button>
         </>}
       </div>
+      <GuideNudge path="/fog-slither" className="mt-2" lost={view.result === 'fail'}
+        clear={clear && !(view.kind === 'beat' && view.outcome?.won) ? { game: 'fog_slither', level: view.level, ms: view.ms } : null} />
       <GameReviews game="fog_slither" tone={night ? 'dark' : 'light'} className="mt-4" />
     </div>
   );

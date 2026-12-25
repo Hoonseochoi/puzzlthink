@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Clock3, Eye, Flag, Info, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -145,6 +146,7 @@ export default function GyulhapGame() {
               <button type="button" title={t('tooltips.gyeol')} onClick={callGyeol} className={`${BTN} py-3 text-sm`}>{t('gyeol')}</button>
               {mode === 'practice' ? <button type="button" onClick={() => revealAnswers(false)} className={`${BTN} py-3 text-sm`}><Eye size={14} />{t('answerCheck')}</button> : <button type="button" onClick={() => revealAnswers(true)} className={`${BTN} py-3 text-sm text-[#ffb2aa]`}><Flag size={14} />{t('giveUp')}</button>}
             </div> : finished && !tower ? <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={restart} className={`${BTN_ACCENT} w-full py-3 text-sm`}><RotateCcw size={14} />{t('again')}</button></div> : null}
+            {finished && <GuideNudge path="/gyulhap" lost={score <= 0} />}
             {mode !== 'practice' && (finished ? voided && <VoidedNotice game="gyulhap" nameKey="gyulhap" facts={{ mode, score, rounds: round }} /> : <BoardExitRule />)}
             {finished && <GameReviews game="gyulhap" />}
           </div>

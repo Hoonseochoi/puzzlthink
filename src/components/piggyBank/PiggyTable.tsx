@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Crown, Hand, RotateCcw, Send } from 'lucide-react';
 import { BTN, BTN_ACCENT, HEADING, KICKER, PANEL, PANEL_TITLE, STAGE } from '@/components/ui/gameUi';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import HomeButton from '@/components/ui/HomeButton';
@@ -327,6 +328,7 @@ export function PiggyTable({ s, me: seat, onAct, onAgain, seatIds }: { s: PbStat
             <ResultAd placement="result" className="mt-1" />
             {!onAgain && <p className="mb-2 text-[11px] text-white/40">방장이 다시 시작하면 새 판이 열려요</p>}
             <div className={`grid gap-2 ${onAgain ? 'grid-cols-[1fr_2fr]' : ''}`}><HomeButton block className="!rounded-md" />{onAgain && <button type="button" onClick={onAgain} className={`${BTN_ACCENT} w-full py-3`}>다시 하기</button>}</div>
+            <GuideNudge path="/piggy-bank" lost={!spectator && ranking(s)[0] !== me} className="mt-2" />
             <button type="button" onClick={() => setReplay(true)} className={`${BTN} mt-3 w-full py-3`}>저금통 복기 보기</button>
             <GameReviews game="piggy_bank" className="mt-4" />
           </div>

@@ -268,7 +268,7 @@ export default function EquationSignalDuelView({ code, room }: { code: string; r
                   );
                 })}
               </div>
-              <ResultActions won={inGame ? result.winner === mySeat : undefined} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={d.rematchWait} gamePath="/equation-signal" primaryClass={RESULT_PRIMARY} />
+              <ResultActions won={inGame ? result.winner === mySeat : undefined} lost={inGame && result.winner !== null && result.winner !== mySeat} onAgain={me?.isHost ? () => dispatch({ t: 'start' }) : undefined} waitingLabel={d.rematchWait} gamePath="/equation-signal" primaryClass={RESULT_PRIMARY} />
             </div>
           )}
 

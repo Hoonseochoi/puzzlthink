@@ -18,6 +18,7 @@ import { fromFacelets, solvedCube, type Move } from '@/lib/cube/engine';
 import { countCubePlay, cubeFinish, cubeGiveup, cubeGo, cubeStart, fmtCube, type CubeOutcome, type CubeSettings } from '@/lib/cubeApi';
 import { beatUrl, cubeDayLabel, cubeDayShort, nextKstMidnight, spanText } from '@/lib/cube/daily';
 import { CubeKakaoButton } from './CubeShare';
+import GuideNudge from '@/components/GuideNudge';
 import CubeStage, { type CubeCtl } from './CubeStage';
 import { Brand, CubeScreen, Dot, Sheet, useShort } from './CubeScreen';
 import { tune } from './cubeSound';
@@ -257,6 +258,7 @@ export default function CubeChallenge({ t, settings, onClose, onPractice, onPrac
                   : <button type="button" onClick={() => void deal()} className="pc-cta flex items-center justify-center gap-1.5 rounded-2xl py-3.5 text-[14px] font-black"><RotateCcw size={15} />{today && leftNow !== null ? t('againLeft', { n: leftNow }) : t('nextCube')}</button>}
                 <button type="button" onClick={onClose} className="rounded-2xl bg-white/10 py-3.5 text-[14px] font-black">{t('toLobby')}</button>
               </div>
+              <GuideNudge path="/puzzle-cube" className="mt-2" clear={o && !o.flag ? { game: 'puzzle_cube', ms: o.ms } : null} />
               <GameReviews game="puzzle_cube" className="mt-4" />
               {o && !o.flag && (
                 <MomentCard className="mt-4" moment={(dayOut ? dayOut.dayRank === 1 || (o.best && o.rank && o.rank <= 10) : o.best && o.rank && o.rank <= 10)

@@ -6,6 +6,7 @@ import { Check, Clock3, Flag, GraduationCap, Infinity as InfinityIcon, ListCheck
 import { useAuth } from '@/components/AuthProvider';
 import ShareButtons from '@/components/ShareButtons';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -280,6 +281,7 @@ export default function NemoGame({ duel: initialDuel = null }: { duel?: Duel | n
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the duel board (it loads late) after them */}
               <ResultAd placement="puzzle" className="mt-1" />
               {!tower && <div className="grid grid-cols-[1fr_2fr] gap-2"><HomeButton block className="!rounded-md" /><button type="button" onClick={() => startChallenge(duel ? null : limit)} className={`${BTN} w-full py-3`}><RotateCcw size={14} />{duel ? t('duelRetry') : t('again')}</button></div>}
+              <GuideNudge path="/nemo-count" lost={!summary.some((a) => a.correct)} className="mt-2" />
               {limit === null && !tower && <p className="mt-3 text-center text-xs text-white/40">{t('bestScore', { level: t(`level_${difficulty}`), n: best[difficulty] ?? 0 })}</p>}
               <GameReviews game="nemo_count" className="mt-4" />
 

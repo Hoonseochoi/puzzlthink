@@ -21,6 +21,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -604,6 +605,7 @@ function ChallengeResult({ t, outcome, fun, ms, pushes, target, cta, btn, chip, 
         <button type="button" onClick={onRoute} className={btn}><MapIcon size={14} />{t('toRoute')}</button>
         {!lost && <button type="button" onClick={onAgain} className={btn}><RotateCcw size={14} />{t('playFun')}</button>}
       </div>
+      <GuideNudge path="/ice-delivery" className="mt-2" clear={o && !fun && !o.flag && !o.stolen ? { game: 'ice_delivery', level: o.map?.level, ms: o.ms } : null} />
       {o && !o.flag && <MomentCard className="mt-4" moment={share(o)} />}
       <GameReviews game="ice_delivery" className="mt-4" />
     </div>

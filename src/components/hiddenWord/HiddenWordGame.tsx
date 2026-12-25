@@ -24,6 +24,7 @@ import { EditionMark, Envelope, MoraFace, RichText, SecretCard, SimRow, StageTra
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { useTowerPlay } from '@/lib/puzzleTower/towerContext';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import { announceGameFinished } from '@/lib/gameFinished';
@@ -455,6 +456,7 @@ function OverStage({ view, level, t, signedIn, inTower, onAgain, onRank }: { vie
         <button type="button" onClick={onRank} className={`${BTN} !py-3 !text-sm`}><Trophy size={15} />{t.ranking}</button>
         <button type="button" onClick={onAgain} className={`${BTN_ACCENT} !py-3 !text-sm`}><RotateCcw size={15} />{t.again}</button>
       </div>}
+      <GuideNudge path={level === 'plus' ? '/hidden-word-plus' : '/hidden-word'} lost={view.me < view.ai} className="mt-2" />
 
       <p className={`${PANEL_TITLE} mt-6 text-left`}>{t.history}</p>
       <ul className="mt-2 space-y-1.5 text-left">

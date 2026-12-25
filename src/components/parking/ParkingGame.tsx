@@ -15,6 +15,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import SideStickyAd from '@/components/SideStickyAd';
@@ -856,6 +857,7 @@ function ResultPanel({ t, outcome, soloOut, source, moves, min, ms, hints, signe
         {!o?.expired && <button type="button" onClick={onAgain} className={onNext || o?.won || source.kind === 'lot' || source.kind === 'solo' ? btn : `${accentBtn} bg-[#3ee8ff]`}><RotateCcw size={14} />{t('again')}</button>}
         {o && !o.expired && <button type="button" onClick={onShare} className={btn}>{copied ? <Check size={15} /> : <Copy size={14} />}{copied ? t('copied') : t('share')}</button>}
       </div>
+      <GuideNudge path="/parking" className="mt-2" clear={o && !o.flag && !o.expired && !o.stolen ? { game: 'parking', level: o.lot.level, ms: o.ms } : null} />
       {source.kind === 'lot' && signedIn && (
         <div className="mt-1.5 flex flex-wrap gap-1.5">
           <button type="button" onClick={() => onReplay(true)} className={btn}><Play size={14} />{t('replayMine')}</button>
