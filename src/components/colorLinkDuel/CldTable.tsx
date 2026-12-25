@@ -258,7 +258,7 @@ function ScoreBar({ room, me, names, t, clockSeat, seconds }: { room: CldRoom; m
             <span className="truncate">{names[seat]}</span>
           </p>
           <div className={`mt-1 flex gap-1 ${seat === me ? '' : 'justify-end'}`}>
-            {Array.from({ length: CLD_TARGET }, (_, i) => <i key={i} className={`h-2 w-4 rounded-full ${i < room.score[seat] ? 'bg-(--accent) shadow-[0_0_8px_var(--accent-glow)]' : 'bg-white/12'}`} />)}
+            {Array.from({ length: CLD_TARGET }, (_, i) => <i key={i} className={`h-2 w-2 rounded-full ${i < room.score[seat] ? 'bg-(--accent) shadow-[0_0_8px_var(--accent-glow)]' : 'ring-1 ring-inset ring-white/35'}`} />)}
           </div>
         </div>
         {on && seconds !== null && (

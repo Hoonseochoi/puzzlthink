@@ -74,6 +74,7 @@ export default function RJTable({ game, viewer, canAct, onAction, names }: {
                       />
                     );
                   })}
+                  {game.last?.to === cell && game.last.covered && <span key={`ring${game.ply}`} aria-hidden className="gm-ring pointer-events-none absolute inset-[4%] rounded-full border-[3px]" style={{ borderColor: SIDE_COLORS[game.last.owner] }} />}
                   {stack.length > 1 && <span className="absolute right-1.5 top-1.5 rounded-[3px] bg-black/60 px-1.5 text-[9px] font-black text-white/70">×{stack.length}</span>}
                   {target && size !== null && (
                     <RJPiece

@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from 'react';
 import { CELLS, COLS, ROWS, type HandType, type JanggiState, type Side, cellName, inCamp } from '@/lib/janggi';
 import JanggiPiece from './JanggiPiece';
-import { SIDE_COLORS, SIDE_SOFT } from './theme';
+import { dropPiece, ringCell, slidePiece, useIsoLayoutEffect } from '../ui/pieceMotion';
+import { BOARD_WOOD, CELL_WOOD, SIDE_COLORS, SIDE_SOFT } from './theme';
 
 export type Selection = { kind: 'cell'; index: number } | { kind: 'hand'; type: HandType } | null;
 
@@ -17,6 +19,17 @@ export default function JanggiBoard({ game, viewer, selection, targets, onCell, 
 }) {
   const order = Array.from({ length: CELLS }, (_, i) => (viewer === 0 ? i : CELLS - 1 - i));
   const last = game.last;
+  // The piece that just moved slides over (a drop falls in), with a ring where it took something. Not when the board first shows.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const before = useRef<JanggiState | null>(null);
+  useIsoLayoutEffect(() => {
+    const was = before.current, root = gridRef.current;
+    before.current = game;
+    if (!was || !root || !game.last || game.ply !== was.ply + 1) return;
+    if (game.last.kind === 'drop') { dropPiece(root, game.last.to); return; }
+    slidePiece(root, game.last.from, game.last.to);
+    if (was.board[game.last.to]) ringCell(root, game.last.to, SIDE_COLORS[was.turn]);
+  }, [game]);
   const lastCells = last ? (last.kind === 'move' ? [last.from, last.to] : [last.to]) : [];
   // Once the game is decided: the piece that took the 王 (or the 王 that held the enemy camp) is ringed in the
   // winner's colour, the 王 it took is shown fading on that square, and the deciding move gets an arrow.
@@ -31,8 +44,8 @@ export default function JanggiBoard({ game, viewer, selection, targets, onCell, 
   return (
     <div data-focus-board style={{ '--focus-reserve': '330px', '--focus-aspect': '.75' } as React.CSSProperties} className="relative mx-auto w-full max-w-[440px] rounded-[8px] bg-gradient-to-br from-[#8d95a8] via-[#24252d] to-[#8d95a8] p-[2px] shadow-[0_20px_50px_rgba(0,0,0,0.7)]">
       {['-left-1.5 -top-1.5', '-right-1.5 -top-1.5', '-bottom-1.5 -left-1.5', '-bottom-1.5 -right-1.5'].map((corner) => <span key={corner} aria-hidden className={`absolute z-30 h-3 w-3 rotate-45 border border-[#b9c1d3] bg-[#0b0b0e] ${corner}`} />)}
-      <div className="rounded-[6px] bg-[#0e0e12] p-3 sm:p-4">
-        <div className="relative grid gap-2 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
+      <div className="rounded-[6px] p-3 sm:p-4" style={BOARD_WOOD}>
+        <div ref={gridRef} className="relative grid gap-2 sm:gap-2.5" style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}>
           {arrow && (
             <svg viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none" className="end-reveal-stroke pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
               <line x1={(arrow.from % COLS) + 0.5} y1={Math.floor(arrow.from / COLS) + 0.5} x2={(arrow.to % COLS) + 0.5} y2={Math.floor(arrow.to / COLS) + 0.5}
@@ -48,14 +61,14 @@ export default function JanggiBoard({ game, viewer, selection, targets, onCell, 
             const wasLast = lastCells.includes(i);
             return (
               <button
-                key={i} type="button" onClick={() => onCell(i)} aria-label={`${cellName(i)}${piece ? '' : ''}`}
-                className={`group relative aspect-square rounded-[6px] border transition ${selected ? 'border-[#e8c170] shadow-[0_0_0_2px_rgba(232,193,112,.5),0_0_24px_rgba(232,193,112,.35)]' : wasLast ? 'border-[#e8c170]/40' : 'border-[#2a2c35]'} ${target ? 'cursor-pointer' : ''}`}
-                style={{ background: camp !== null ? SIDE_SOFT[camp] : 'rgba(255,255,255,0.025)' }}
+                key={i} data-cell={i} type="button" onClick={() => onCell(i)} aria-label={`${cellName(i)}${piece ? '' : ''}`}
+                className={`group relative aspect-square rounded-[6px] border transition ${selected ? 'border-[#e8c170] shadow-[0_0_0_2px_rgba(232,193,112,.5),0_0_24px_rgba(232,193,112,.35)]' : wasLast ? 'border-[#e8c170]/55' : 'border-black/50'} ${target ? 'cursor-pointer' : ''}`}
+                style={{ backgroundImage: camp !== null ? `linear-gradient(${SIDE_SOFT[camp]}, ${SIDE_SOFT[camp]}), ${CELL_WOOD}` : CELL_WOOD }}
               >
                 {camp !== null && position % COLS === 0 && !piece && (
                   <span className="pointer-events-none absolute left-2 top-1.5 text-[8px] font-black tracking-[0.2em]" style={{ color: SIDE_COLORS[camp], opacity: 0.55 }}>{campLabel}</span>
                 )}
-                {piece && <JanggiPiece type={piece.type} owner={piece.owner} flipped={piece.owner !== viewer} className={`absolute inset-[7%] h-[86%] w-[86%] transition ${selected ? '-translate-y-1 scale-[1.04]' : ''}`} />}
+                {piece && <span data-piece="" className={`absolute inset-[7%] z-[1] h-[86%] w-[86%] transition ${selected ? '-translate-y-1 scale-[1.04]' : ''}`}><JanggiPiece type={piece.type} owner={piece.owner} flipped={piece.owner !== viewer} className="h-full w-full" /></span>}
                 {target && !capture && <span className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rotate-45 border-2 border-[#0b0b0e] bg-[#e8c170] shadow-[0_0_14px_rgba(232,193,112,.8)] sm:h-5 sm:w-5" />}
                 {capture && <span className="pointer-events-none absolute inset-1 rounded-[5px] border-2 border-[#ff5b3a] shadow-[0_0_18px_rgba(255,91,58,.7)]" />}
                 {i === ringAt && winner !== null && <span className="end-reveal-pulse pointer-events-none absolute inset-0 z-10 rounded-[6px]" style={{ ['--reveal' as string]: SIDE_COLORS[winner] }} />}

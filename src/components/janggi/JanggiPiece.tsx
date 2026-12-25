@@ -20,8 +20,10 @@ export default function JanggiPiece({ type, owner, flipped = false, x, y, size, 
         <linearGradient id={`${id}-face`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffdf7" /><stop offset="1" stopColor="#efe5cf" /></linearGradient>
         <linearGradient id={`${id}-edge`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.95" /><stop offset="1" stopColor={color} stopOpacity="0.55" /></linearGradient>
       </defs>
-      <g transform={flipped ? 'rotate(180 50 50)' : undefined}>
-        <rect x="4" y="6" width="92" height="92" rx="18" fill="#000" opacity="0.28" />
+      {/* Shadow and thickness stay at the foot of the tile whichever way it faces. */}
+      <rect x="4" y="8" width="92" height="92" rx="18" fill="#000" opacity="0.28" />
+      <rect x="4" y="6.5" width="92" height="92" rx="18" fill="#c4b18a" />
+      <g transform={flipped ? 'rotate(180 50 49)' : undefined}>
         <rect x="4" y="3" width="92" height="92" rx="18" fill={`url(#${id}-face)`} />
         <rect x="10" y="9" width="80" height="80" rx="13" fill="none" stroke={`url(#${id}-edge)`} strokeWidth={promoted ? 3.2 : 2} />
         {promoted && <rect x="14.5" y="13.5" width="71" height="71" rx="10" fill="none" stroke={color} strokeOpacity="0.35" strokeWidth="1" />}
