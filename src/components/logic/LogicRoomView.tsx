@@ -2,22 +2,24 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Boxes, Check, Clock3, Copy, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
+import { Boxes, Check, Copy, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameMusic, { isMusicGame } from '@/components/gameMusic';
 import GameHeader from '@/components/ui/GameHeader';
 import { roomPlayers } from '@/components/ui/PlayerStrip';
 import InviteCode from '@/components/ui/InviteCode';
-import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, playerRow, seg } from '@/components/ui/gameUi';
+import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, fog, playerRow, seg } from '@/components/ui/gameUi';
 import { useUndoKey } from '@/components/slitherlink/SlitherBoard';
 import { useLogicRoom } from '@/hooks/useLogicRoom';
 import { type LogicGameId, LOGIC, emptyMarks, encodeMarks, formatClock, progressOf, sizeLabel, solved } from '@/lib/logicPuzzles';
 import { maxPlayers, roomBoard } from '@/lib/logicRoom';
 import { reportGame } from '@/lib/stats';
-import XmasToggle from '@/components/xmas/XmasToggle';
+import BoardSkinPicker from './BoardSkinPicker';
+import WinBurst from '@/components/ui/WinBurst';
+import { ClockPill } from '@/components/ui/PuzzleHud';
 import SlitherSnow from '@/components/slitherlink/SlitherSnow';
-import { useXmas, xmasShell } from '@/lib/xmasTheme';
+import { skinShell, useBoardSkin } from '@/lib/boardSkin';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
 import StarBoard from './StarBoard';
@@ -56,7 +58,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const locale = useLocale();
   const name = tc(spec.catalog);
   const max = maxPlayers(game);
-  const xmas = useXmas(game);
+  const look = useBoardSkin(game);
   const [defaultName] = useState(() => `${t('guest')} ${Math.floor(1000 + Math.random() * 9000)}`);
   const { status, state, hostOnline, me, mySeat, dispatch, rename } = useLogicRoom(game, code, defaultName);
   const [now, setNow] = useState(0);
@@ -90,7 +92,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
 
   const copy = async () => { try { await navigator.clipboard.writeText(shareUrl); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { /* blocked */ } };
   const share = async () => { if (navigator.share) { try { await navigator.share({ title: name, url: shareUrl }); return; } catch { return; } } copy(); };
-  const shell = xmas.on ? xmasShell(spec.accent, spec.ink) : { ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) };
+  const shell = skinShell(look.id, spec.accent, spec.ink, fog(spec.fog));
 
   if (!state) {
     return <div className={SHELL} style={shell}>
@@ -105,6 +107,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const activeCount = state.phase === 'lobby' ? state.seats.filter(Boolean).length : state.playerCount;
   const elapsed = playing ? Math.max(0, now - state.startedAt) : 0;
   const winner = state.phase === 'finished' ? state.winners[0] ?? null : null;
+  const iWon = state.phase === 'finished' && winner === mySeat;
 
   const apply = (changes: [number, number][], gesture: number, undoing = false) => {
     if (!board || !iPlay) return;
@@ -150,15 +153,15 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const marks = local.marks.length && board ? local.marks : board ? emptyMarks(board) : [];
 
   return <div className={SHELL} style={shell}>
-    {xmas.motion && <SlitherSnow />}
+    {look.motion && <SlitherSnow />}
     {game === 'magicswap' && <MagicSwapTutorial />}
-    <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}>{xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}{isMusicGame(game) && <GameMusic game={game} playing={playing} timed />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
+    <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}><BoardSkinPicker id={look.id} options={look.options} onPick={look.pick} accent={spec.accent} ink={spec.ink} />{isMusicGame(game) && <GameMusic game={game} playing={playing} timed />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
     {!hostOnline && !me?.isHost && <p className="mx-auto mt-3 max-w-[1180px] px-4 text-xs text-[#ffb3aa]">{t('hostOffline')}</p>}
     <main className={MAIN}>
       <section className={STAGE}>
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
           <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : sizeLabel(game, state.size)}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
-          {playing && <div className="flex items-center gap-1.5"><LogicRulesTip game={game} running /><p className="flex items-center gap-1 font-mono text-sm font-bold text-white/70"><Clock3 size={14} />{formatClock(elapsed)}</p></div>}
+          {playing && <div className="flex items-center gap-1.5"><LogicRulesTip game={game} running /><ClockPill text={formatClock(elapsed)} /></div>}
           {state.phase === 'finished' && winner !== null && state.solvedMs[winner] !== null && <p className="font-mono text-sm font-black text-(--accent)">{formatClock(state.solvedMs[winner]!)}</p>}
         </div>
 
@@ -169,33 +172,36 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
             ? <><button disabled={activeCount < 2} onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3 disabled:opacity-35`}><Swords size={15} />{activeCount >= 2 ? t('startCount', { n: activeCount }) : t('startLocked')}</button><p className="text-center text-[11px] text-white/40">{t('startHint')}</p></>
             : <p className="text-center text-sm text-white/45">{mySeat === null ? t('roomFull', { max }) : t('waitingHost')}</p>}
         </div> : board && <>
+          <div className={`relative ${iWon ? 'bd-win' : ''}`}>
+          {iWon && <WinBurst sheen={game !== 'hexslither' && !isBlock} />}
           {board.kind === 'masyu'
-            ? <MasyuBoard board={board} solved={state.phase === 'finished' && winner === mySeat} festive={xmas.on} motion={xmas.motion} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} />
+            ? <MasyuBoard board={board} solved={iWon} festive={look.festive} motion={look.motion} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} />
             : board.kind === 'nonogram'
-              ? <NonogramBoard board={board} festive={xmas.on} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={showAnswer} solvedGlow={state.phase === 'finished' && winner === mySeat} />
+              ? <NonogramBoard board={board} festive={look.festive} skin={look.skin} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay} showAnswer={showAnswer} solvedGlow={iWon} />
               : board.kind === 'nurikabe'
-                ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'hitori'
-                ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <HitoriBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'kenken'
-                ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <KenKenBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'lightup'
-                ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <LightUpBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'kakuro'
-                ? <KakuroLogicBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <KakuroLogicBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'hexslither'
-                ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <HexSlitherBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
               : board.kind === 'starbattle'
-                ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                ? <StarBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
                 : board.kind === 'binairo'
-                  ? <BinairoBoard board={board} festive={xmas.on} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || (state.phase === 'finished' && winner === mySeat)} />
+                  ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || iWon} />
                   : board.kind === 'onestroke'
-                    ? <OneStrokeBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                    ? <OneStrokeBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
                     : board.kind === 'magicswap'
-                      ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
+                      ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
                       : board.kind === 'blockstack'
-                        ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={state.phase === 'finished' && winner === mySeat} />
-                        : <ColorLinkBoard board={board} festive={xmas.on} motion={xmas.motion} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || (state.phase === 'finished' && winner === mySeat)} />}
+                        ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                        : <ColorLinkBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || iWon} />}
+          </div>
           {iPlay ? (
             <div className="mx-auto mt-3 max-w-[560px] space-y-2">
               <div className={`grid gap-1.5 ${game === 'hexslither' ? 'grid-cols-5' : game === 'nonogram' || isBlock ? 'grid-cols-4' : 'grid-cols-2'}`}>

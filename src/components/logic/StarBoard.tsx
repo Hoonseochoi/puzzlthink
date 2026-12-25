@@ -5,6 +5,7 @@ import { STAR_TINTS, conflicts } from '@/lib/starbattle';
 import type { StarBoard as Board } from '@/lib/logicPuzzles';
 import { SantaHat } from '@/components/xmas/XmasPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
+import type { BoardSkin } from '@/lib/boardSkin';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 const INK = '#2a2620';
@@ -15,14 +16,15 @@ const SOLUTION = '#f2b630';
  * Tap a cell to cycle ✕ → stone → empty; drag across cells to lay ✕ marks (starting on a ✕ erases them).
  * A stone that breaks a rule frowns with a red ring; once the board is solved every stone smiles.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
- * `festive` draws the Christmas look (looks only).
+ * `festive` draws the Christmas look, `skin` a picked one (looks only).
  */
-export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false }: {
+export default function StarBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, skin = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null;
 }) {
   const n = board.size;
-  const EDGE = festive ? XMAS.pineDark : INK;
+  const EDGE = festive ? XMAS.pineDark : skin?.star.edge ?? INK;
+  const tints = skin?.star.tints ?? STAR_TINTS;
   const prefix = `sb${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const live = useRef(marks);
@@ -84,17 +86,17 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
     <svg
       ref={svgRef} viewBox={`-0.06 -0.06 ${n + 0.12} ${n + 0.12}`} role="img" aria-label="board"
       className={`mx-auto block aspect-square w-full max-w-[min(100%,calc(100svh-300px))] touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45)] lg:max-w-[min(100%,calc(100svh-250px))] ${readOnly ? '' : 'cursor-pointer'}`}
-      style={{ background: EDGE, ...(festive ? { boxShadow: XMAS_FRAME } : {}) }}
+      style={{ background: EDGE, ...(festive ? { boxShadow: XMAS_FRAME } : skin ? { boxShadow: skin.frame } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
       {board.regions.map((g, cell) => {
         const r = Math.floor(cell / n), c = cell % n;
-        return <rect key={`c${cell}`} x={c} y={r} width={1} height={1} fill={STAR_TINTS[g % STAR_TINTS.length]} />;
+        return <rect key={`c${cell}`} x={c} y={r} width={1} height={1} fill={tints[g % tints.length]} />;
       })}
       {/* Thin grid, then the region borders on top. */}
       {Array.from({ length: n - 1 }, (_, i) => (
-        <g key={`g${i}`} stroke="rgba(42,38,32,.16)" strokeWidth={0.02}>
+        <g key={`g${i}`} stroke={skin?.star.grid ?? 'rgba(42,38,32,.16)'} strokeWidth={0.02}>
           <line x1={i + 1} y1={0} x2={i + 1} y2={n} />
           <line x1={0} y1={i + 1} x2={n} y2={i + 1} />
         </g>
@@ -104,16 +106,16 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
       {marks.map((m, cell) => {
         if (m !== 2 || stoneAt(cell)) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5, s = 0.13;
-        return <path key={`x${cell}`} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke="rgba(42,38,32,.42)" strokeWidth={0.06} strokeLinecap="round" />;
+        return <path key={`x${cell}`} className={readOnly ? undefined : 'bd-x'} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={skin?.star.cross ?? 'rgba(42,38,32,.42)'} strokeWidth={0.06} strokeLinecap="round" />;
       })}
       {Array.from({ length: n * n }, (_, cell) => {
         if (!stoneAt(cell)) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         const missed = showAnswer && marks[cell] !== 1;
         return (
-          <g key={`s${cell}`} style={{ transition: 'opacity .2s' }}>
-            {missed && <circle cx={cx} cy={cy} r={0.44} fill="none" stroke={SOLUTION} strokeWidth={0.07} />}
-            <StoneFace prefix={prefix} kind="black" cx={cx} cy={cy} r={0.33} mood={!showAnswer && bad.has(cell) ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} />
+          <g key={`s${cell}`} className={readOnly ? undefined : 'bd-pop'}>
+            {missed && <circle cx={cx} cy={cy} r={0.44} fill="none" stroke={skin?.solution ?? SOLUTION} strokeWidth={0.07} />}
+            <StoneFace prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={cx} cy={cy} r={0.33} mood={!showAnswer && bad.has(cell) ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} />
             {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
           </g>
         );

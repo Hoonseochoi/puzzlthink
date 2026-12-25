@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, Clock3, Copy, Crown, Eraser, Eye, Flag, Lightbulb, Loader2, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
+import { Check, Copy, Crown, Eraser, Eye, Flag, Lightbulb, Loader2, PenLine, RotateCcw, Share2, Swords, Trash2, Undo2, Users, WifiOff, X } from 'lucide-react';
 import BugReport from '@/components/BugReport';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
@@ -19,6 +19,8 @@ import SlitherBoard, { type Tool, undoOf, useUndoKey } from './SlitherBoard';
 import SlitherThemePicker from './SlitherThemePicker';
 import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
+import WinBurst from '@/components/ui/WinBurst';
+import { ClockPill } from '@/components/ui/PuzzleHud';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
@@ -137,7 +139,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
         <div className="mb-3 flex items-end justify-between gap-3 px-1">
           <div><p className={KICKER}>{state.phase === 'lobby' ? 'LOBBY' : `${state.dots}×${state.dots}`}</p><h1 className={`mt-1 ${HEADING}`}>{heading}</h1></div>
           <div className="flex items-center gap-2">
-            {playing && <p className="flex items-center gap-1 font-mono text-sm font-bold text-white/70"><Clock3 size={14} />{formatClock(elapsed)}</p>}
+            {playing && <ClockPill text={formatClock(elapsed)} />}
             <SlitherThemePicker className="sm:hidden" withLabel />
           </div>
           {state.phase === 'finished' && winner !== null && state.solvedMs[winner] !== null && <p className="font-mono text-sm font-black text-(--accent)">{formatClock(state.solvedMs[winner]!)}</p>}
@@ -150,12 +152,15 @@ export default function SlitherRoomView({ code }: { code: string }) {
             ? <><button disabled={activeCount < 2} onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3 disabled:opacity-35`}><Swords size={15} />{activeCount >= 2 ? t('startCount', { n: activeCount }) : t('startLocked')}</button><p className="text-center text-[11px] text-white/40">{t('startHint')}</p></>
             : <p className="text-center text-sm text-white/45">{mySeat === null ? t('roomFull') : t('waitingHost')}</p>}
         </div> : puzzle && <>
+          <div className={`relative ${mySolvedMs !== null ? 'bd-win' : ''}`}>
+          {mySolvedMs !== null && !theme.effects.celebrate && <WinBurst />}
           <SlitherBoard
             puzzle={puzzle} marks={local.marks.length ? local.marks : new Array<Mark>(puzzle.solution.length).fill(0)} locked={lockedSet} tool={tool}
             readOnly={!iPlay} onEdges={(changes) => apply(changes)} onHint={takeHint}
             dimLines={showAnswer} solutionUpTo={showAnswer ? loopOrder(puzzle) : null}
             theme={theme} motion={motion} celebrate={mySolvedMs !== null && !showAnswer}
           />
+          </div>
           {iPlay ? (
             <div className="mx-auto mt-3 max-w-[560px] space-y-2">
               <div className="grid grid-cols-5 gap-1.5">

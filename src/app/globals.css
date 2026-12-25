@@ -329,6 +329,33 @@ button:disabled { cursor: default; }
   .slx-burst, .slx-ring { display: none; }
 }
 
+/* Puzzle boards (logic puzzles and 슬리더링크): a line grows out of its middle, a stone or cell drops in, a ✕ fades in.
+ * Put on marks as they mount, so each runs once per move. Transform and opacity only; nothing moves under reduced motion. */
+.bd-line, .bd-pop, .bd-x { transform-box: fill-box; transform-origin: center; }
+.bd-line { animation: bd-line .15s ease-out; }
+.bd-pop { animation: bd-pop .2s cubic-bezier(.2,1.5,.45,1); }
+.bd-x { animation: bd-x .13s ease-out; }
+.bd-clue { transition: opacity .25s ease, fill .25s ease; }
+.bd-win { animation: logic-pop .6s ease; }
+.bd-stamp { animation: bd-stamp .45s cubic-bezier(.2,1.5,.45,1) .1s backwards; }
+@keyframes bd-line { from { opacity: .35; transform: scale(.3); } }
+@keyframes bd-pop { from { opacity: 0; transform: scale(.55); } }
+@keyframes bd-x { from { opacity: 0; transform: scale(.5); } }
+@keyframes bd-stamp { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } }
+/* A board solved (src/components/ui/WinBurst.tsx). */
+.bd-burst { container-type: size; }
+.bd-hop { position: absolute; left: 50%; bottom: -26px; opacity: 0; animation: bd-hop-x 1.35s linear var(--bd) both; }
+.bd-hop > i { display: block; width: 100%; height: 100%; border-radius: 50%; animation: bd-hop-y 1.35s linear var(--bd) both; }
+.bd-sheen { position: absolute; inset: -20% auto -20% -45%; width: 38%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent); animation: bd-sheen .9s ease-out .05s both; }
+@keyframes bd-hop-x { 0% { opacity: 0; transform: translateX(0); } 6%, 82% { opacity: 1; } 100% { opacity: 0; transform: translateX(var(--bx)); } }
+@keyframes bd-hop-y { 0% { transform: translateY(0) rotate(0); animation-timing-function: cubic-bezier(.15,.7,.35,1); } 48% { transform: translateY(var(--by)) rotate(calc(var(--br) * .5)); animation-timing-function: cubic-bezier(.6,0,.85,.4); } 100% { transform: translateY(0) rotate(var(--br)); } }
+@keyframes bd-sheen { to { transform: translateX(520%) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .bd-line, .bd-pop, .bd-x, .bd-win, .bd-stamp { animation: none; }
+  .bd-clue { transition: none; }
+  .bd-burst { display: none; }
+}
+
 /* End reveal (useEndReveal): the final position stays up a moment before the result popup. */
 @keyframes endRevealStroke { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .end-reveal-stroke line { stroke-dasharray: 100; animation: endRevealStroke .75s .1s cubic-bezier(.2,.8,.2,1) both; }
@@ -428,6 +455,11 @@ html[data-focus] [data-focus-hide] { display: none !important; }
 html[data-focus] body { padding-bottom: calc(var(--focus-bar) + env(safe-area-inset-bottom)); }
 html[data-focus] [data-focus-dock] { bottom: calc(var(--focus-bar) + env(safe-area-inset-bottom)) !important; padding-bottom: .5rem !important; }
 html[data-focus] [data-focus-board] { width: 100%; max-width: max(300px, calc((100svh - var(--focus-reserve, 300px)) * var(--focus-aspect, 1))); margin-inline: auto; }
+/* data-focus-stage: the card with the board while the side column is hidden: it takes the middle instead of staying left. */
+@media (min-width: 64rem) { html[data-focus] [data-focus-stage] { grid-column: 1 / -1; width: 100%; max-width: 760px; margin-inline: auto; } }
+/* Solved: the side column is back and the card goes left again (half of the column and its gap); the board glides there. */
+@keyframes bd-home { from { transform: translateX(172px); } }
+@media (min-width: 75rem) and (prefers-reduced-motion: no-preference) { html[data-focus] [data-focus-board].bd-win { animation: bd-home .55s cubic-bezier(.3,.7,.2,1); } }
 /* The room chat's bottom sheet (RoomChat) takes the bottom instead: no 축소 bar under it, its own padding. */
 html[data-focus][data-room-chat="sheet"] body { padding-bottom: var(--room-chat-h, 0px); }
 html[data-room-chat="sheet"] .focus-bar { display: none; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useCallback, useSyncExternalStore } from 'react';
+import { NIGHT_FRAME, NIGHT_PAPER, WOOD_FRAME, WOOD_PAPER } from '@/lib/boardPaper';
 import { accentVars, fog } from '@/components/ui/gameUi';
 
 /**
@@ -13,7 +14,7 @@ import { accentVars, fog } from '@/components/ui/gameUi';
  * - clueStates: colour a clue once its count is met (satisfied) or passed (over). Classic keeps the show's look, without.
  * - effects: what the optional effects layer may do (snowfall behind the board, flourishes, the clear celebration).
  */
-export type SlitherThemeId = 'classic' | 'christmas';
+export type SlitherThemeId = 'classic' | 'wood' | 'night' | 'christmas';
 
 export type SlitherTheme = {
   id: SlitherThemeId;
@@ -22,8 +23,11 @@ export type SlitherTheme = {
   /** The page background under the fog (CSS background), and the fog glow colour (r, g, b). */
   page: string | null; fogRgb: string;
   board: {
-    bg: string; bg2?: string; dot: string; num: string; line: string; cross: string;
+    /** `bg` / `bg2` paint the share card too; `css` is a richer background for the board on the page, `frame` its shadow. */
+    bg: string; bg2?: string; css?: string; frame?: string; dot: string; num: string; line: string; cross: string;
     hint: string; solution: string; track: string; wrong: string;
+    /** A soft light under the player's lines. */
+    glow?: string;
     /** Clue colours for the satisfied / over states (themes with clueStates). */
     numDone?: string; numOver?: string;
     /** Fairy-light colours along a garland line, in turn. */
@@ -63,6 +67,30 @@ export const SLITHER_THEMES: SlitherTheme[] = [
     numerals: 'serif', line: 'plain', clueStates: false,
     effects: { snow: false, celebrate: false },
     card: { bg: ['#1b1838', '#0b0b0e'], glow: 'rgba(143,124,255,0.42)', accent: '#8f7cff', text: '#f2f4f8', sub: 'rgba(242,244,248,0.6)' },
+  },
+  {
+    id: 'wood',
+    accent: '#e0a45c', ink: '#2a1708',
+    page: 'linear-gradient(180deg, #1b130c 0%, #120d09 55%, #0d0b0a 100%)', fogRgb: '224, 164, 92',
+    board: {
+      bg: '#ecc582', bg2: '#dcab62', css: WOOD_PAPER, frame: WOOD_FRAME, dot: '#5a3416', num: '#4a2810', line: '#3a1d0c', cross: '#94632f',
+      hint: '#1f6fd1', solution: '#1f6fd1', track: '#1c8a4d', wrong: '#c4222b',
+    },
+    numerals: 'serif', line: 'plain', clueStates: false,
+    effects: { snow: false, celebrate: false },
+    card: { bg: ['#3a2614', '#120d09'], glow: 'rgba(224,164,92,0.36)', accent: '#f0c07c', text: '#fff6e6', sub: 'rgba(255,246,230,0.62)' },
+  },
+  {
+    id: 'night',
+    accent: '#7fb0ff', ink: '#0a1230',
+    page: 'linear-gradient(180deg, #0b1126 0%, #090d1c 55%, #0a0b12 100%)', fogRgb: '110, 150, 255',
+    board: {
+      bg: '#17214a', bg2: '#0d1430', css: NIGHT_PAPER, frame: NIGHT_FRAME, dot: '#8fa6e6', num: '#e3eaff', line: '#74dcff', cross: '#7686bd',
+      hint: '#ffc94d', solution: '#ffc94d', track: '#2fd08a', wrong: '#ff6b72', glow: '#74dcff',
+    },
+    numerals: 'serif', line: 'plain', clueStates: false,
+    effects: { snow: false, celebrate: false },
+    card: { bg: ['#16204a', '#090d1c'], glow: 'rgba(110,150,255,0.40)', accent: '#9cc4ff', text: '#f0f4ff', sub: 'rgba(227,234,255,0.62)' },
   },
 ];
 

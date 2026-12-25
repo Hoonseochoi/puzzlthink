@@ -52,11 +52,11 @@ export function Keeper({ size = 64, lit = true, className = '', style }: { size?
 }
 
 /** The game's wordmark: 안개 슬리더 with the dot of 'i'/stroke picked out as a lamp. */
-export function FogWordmark({ en, className = '' }: { en: boolean; className?: string }) {
+export function FogWordmark({ en, night = true, className = '' }: { en: boolean; night?: boolean; className?: string }) {
   return (
     <span className={`inline-flex items-baseline gap-2 font-black tracking-[-0.04em] ${className}`}>
-      <span className="bg-[linear-gradient(180deg,#fff7e6_0%,#ffd38a_55%,#d38a2c_100%)] bg-clip-text text-transparent">{en ? 'Fog' : '안개'}</span>
-      <span className="text-[#dfe7f2]">{en ? 'Slither' : '슬리더'}</span>
+      <span className={`bg-clip-text text-transparent ${night ? 'bg-[linear-gradient(180deg,#fff7e6_0%,#ffd38a_55%,#d38a2c_100%)]' : 'bg-[linear-gradient(180deg,#d98a1f_0%,#9a4f05_100%)]'}`}>{en ? 'Fog' : '안개'}</span>
+      <span className={night ? 'text-[#dfe7f2]' : 'text-[#1d2a3a]'}>{en ? 'Slither' : '슬리더'}</span>
     </span>
   );
 }

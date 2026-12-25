@@ -24,14 +24,15 @@ export function StoneDefs({ prefix }: { prefix: string }) {
   );
 }
 
-export function StoneFace({ prefix, kind, cx, cy, r, mood = 'idle' }: { prefix: string; kind: StoneKind; cx: number; cy: number; r: number; mood?: StoneMood }) {
+/** `rim`: a light ring round a black stone, for boards that are dark themselves. */
+export function StoneFace({ prefix, kind, cx, cy, r, mood = 'idle', rim }: { prefix: string; kind: StoneKind; cx: number; cy: number; r: number; mood?: StoneMood; rim?: string }) {
   const tone = STONE_TONES[kind];
   const ew = r * 0.2, eh = r * 0.38, ex = r * 0.3, ey = cy - r * 0.12;
   return (
     <g>
       {mood === 'worried' && <circle cx={cx} cy={cy} r={r * 1.22} fill="none" stroke="#ff4d5e" strokeWidth={r * 0.14} opacity={0.9} />}
       <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(40,24,10,.18)" />
-      <circle cx={cx} cy={cy} r={r} fill={`url(#${prefix}-${kind})`} stroke={tone.rim} strokeWidth={r * 0.05} />
+      <circle cx={cx} cy={cy} r={r} fill={`url(#${prefix}-${kind})`} stroke={rim && kind === 'black' ? rim : tone.rim} strokeWidth={r * (rim && kind === 'black' ? 0.09 : 0.05)} />
       {mood === 'happy' ? (
         <g fill="none" stroke={tone.eye} strokeWidth={r * 0.13} strokeLinecap="round">
           <path d={`M${cx - ex - ew * 0.9} ${ey + eh * 0.15} Q${cx - ex} ${ey - eh * 0.55} ${cx - ex + ew * 0.9} ${ey + eh * 0.15}`} />

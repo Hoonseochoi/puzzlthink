@@ -6,6 +6,7 @@ import type { HexSlitherBoard as Board } from '@/lib/logicPuzzles';
 import { HEX_DIGITS } from '@/lib/hexslitherDigits';
 import { DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
 import { XMAS } from '@/lib/xmasTheme';
+import type { BoardSkin } from '@/lib/boardSkin';
 import { Bulb, GoldStar } from '@/components/xmas/XmasPieces';
 import { playLogicChime, playLogicTok } from '@/lib/gameAudio';
 
@@ -41,15 +42,15 @@ function Snowflake({ x, y, r }: { x: number; y: number; r: number }) {
  * passes (started on a line, it erases lines); the eraser clears a side, and only the marker toggles ✕.
  * Corners with three lines and clues with too many lines turn red; a clue whose count is met fades (Christmas: a
  * little gold star).
- * `festive` = the Christmas look (looks only), `motion` lets its lights move. `onMarks` gets [side, value] pairs with a
+ * `festive` = the Christmas look, `skin` = a picked one (looks only); `motion` lets the Christmas lights move. `onMarks` gets [side, value] pairs with a
  * gesture id (one undo step per tap or drag).
  */
-export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false }: {
+export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null }: {
   board: Board; marks: number[]; tool?: HexTool; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
 }) {
   const g = geometry(board.size);
-  const look = festive ? LOOKS.xmas : LOOKS.ice;
+  const look = festive ? LOOKS.xmas : skin?.hex ?? LOOKS.ice;
   const svgRef = useRef<SVGSVGElement>(null);
   const gestures = useRef(0);
   const live = useRef(marks);
@@ -138,9 +139,9 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
     return Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${(x + Math.sin(a) * r).toFixed(3)} ${(y - Math.cos(a) * r).toFixed(3)}`; }).join('') + 'Z';
   };
   const mid = (e: number) => { const a = g.verts[g.edges[e].u], b = g.verts[g.edges[e].v]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-  const seg = (e: number, color: string, width: number, key: string, opacity = 1) => {
+  const seg = (e: number, color: string, width: number, key: string, opacity = 1, moves = !readOnly) => {
     const a = g.verts[g.edges[e].u], b = g.verts[g.edges[e].v];
-    return <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
+    return <line key={key} className={moves ? 'bd-line' : undefined} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
   };
   const rim = useMemo(() => g.edges.flatMap((ed, i) => (ed.b < 0 ? [i] : [])), [g]);
   // The star sits on the loop's topmost side once it is solved.
@@ -169,9 +170,9 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
       </defs>
       {/* frame: a wide stroke along the rim, half of it hidden under the cells */}
       <g filter={`url(#hx-shadow-${board.seed})`}>
-        {rim.map((e) => seg(e, look.frame, festive ? 0.62 : 0.5, `f${e}`))}
+        {rim.map((e) => seg(e, look.frame, festive ? 0.62 : 0.5, `f${e}`, 1, false))}
       </g>
-      {festive && rim.map((e) => seg(e, look.frame2, 0.5, `f2${e}`, 0.8))}
+      {festive && rim.map((e) => seg(e, LOOKS.xmas.frame2, 0.5, `f2${e}`, 0.8, false))}
       {festive && rim.map((e) => {
         const a = g.verts[g.edges[e].u], b = g.verts[g.edges[e].v];
         return <line key={`cc${e}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={XMAS.red} strokeWidth={0.42} strokeDasharray="0.16 0.16" />;
@@ -182,7 +183,7 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
       })}
       {g.edges.map((ed, i) => {
         const a = g.verts[ed.u], b = g.verts[ed.v];
-        return <line key={`h${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={festive ? '#dbe6dc' : '#cfe0ee'} strokeWidth={0.025} data-edge={i} />;
+        return <line key={`h${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={festive ? '#dbe6dc' : skin?.hex.grid ?? '#cfe0ee'} strokeWidth={0.025} data-edge={i} />;
       })}
       {festive && corners.map((q, k) => <Snowflake key={`sf${k}`} x={q.x} y={q.y} r={0.3} />)}
       {/* clues */}
@@ -204,7 +205,7 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
         return (
           <g key={`n${c}`} pointerEvents="none" data-clue={k}>
             {over && <circle cx={x} cy={y} r={0.5} fill="none" stroke={WRONG} strokeWidth={0.06} strokeDasharray="0.12 0.09" />}
-            <text x={x} y={y + 0.27} textAnchor="middle" fontSize={0.78} fontWeight={900} fontFamily="ui-rounded, system-ui, sans-serif" fill={over ? WRONG : look.num} opacity={met ? 0.38 : 1}>{k}</text>
+            <text x={x} y={y + 0.27} textAnchor="middle" fontSize={0.78} fontWeight={900} fontFamily="ui-rounded, system-ui, sans-serif" className="bd-clue" fill={over ? WRONG : look.num} opacity={met ? 0.38 : 1}>{k}</text>
           </g>
         );
       })}
@@ -212,12 +213,13 @@ export default function HexSlitherBoard({ board, marks, tool = 'pen', onMarks, r
       {!showAnswer && marks.map((m, e) => {
         if (m !== 2) return null;
         const q = mid(e), s = 0.12;
-        return <path key={`x${e}`} d={`M${q.x - s} ${q.y - s}L${q.x + s} ${q.y + s}M${q.x + s} ${q.y - s}L${q.x - s} ${q.y + s}`} stroke={look.cross} strokeWidth={0.06} strokeLinecap="round" pointerEvents="none" />;
+        return <path key={`x${e}`} className={readOnly ? undefined : 'bd-x'} d={`M${q.x - s} ${q.y - s}L${q.x + s} ${q.y + s}M${q.x + s} ${q.y - s}L${q.x - s} ${q.y + s}`} stroke={look.cross} strokeWidth={0.06} strokeLinecap="round" pointerEvents="none" />;
       })}
       {/* lines */}
       <g pointerEvents="none">
         {showAnswer && marks.map((m, e) => (m === 1 ? seg(e, look.line, 0.2, `pl${e}`, 0.22) : null))}
-        {shown.map((m, e) => (m === 1 ? seg(e, showAnswer ? SOLUTION : look.line, festive ? 0.17 : 0.22, `l${e}`) : null))}
+        {skin?.glow && !showAnswer && <g opacity={0.24}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.46, `w${e}`) : null))}</g>}
+        {shown.map((m, e) => (m === 1 ? seg(e, showAnswer ? skin?.solution ?? SOLUTION : look.line, festive ? 0.17 : 0.22, `l${e}`) : null))}
         {festive && !showAnswer && marks.map((m, e) => {
           if (m !== 1) return null;
           const q = mid(e);

@@ -6153,6 +6153,10 @@
     "theme_classic": "Classic",
     "themeDesc_christmas": "Candy-cane numbers, fairy-light lines, a snowy night",
     "themeDesc_classic": "Just like the show, lilac board",
+    "theme_wood": "Wood",
+    "theme_night": "Night sky",
+    "themeDesc_wood": "A wooden go board with dark lines",
+    "themeDesc_night": "Lines glowing blue in the dark",
     "themeEffects": "Snow & sparkle effects",
     "themeEffectsDesc": "Snowfall, lights on a clear",
     "themeEffectsReduced": "Your device asks for reduced motion, so they show without moving",
@@ -6168,6 +6172,8 @@
     "shareCleared": "Cleared!",
     "shareKicker_christmas": "MERRY CHRISTMAS",
     "shareKicker_classic": "PUZZLTHINK PUZZLE",
+    "shareKicker_wood": "PUZZLTHINK PUZZLE",
+    "shareKicker_night": "PUZZLTHINK PUZZLE",
     "shareTimeLabel": "Clear time",
     "shareHints": "{n, plural, one {# hint} other {# hints}}",
     "shareCardText": "Solved a {size} Slitherlink in {time} 🎄 Can you?",
@@ -6230,7 +6236,7 @@
     "quick1": "Draw one closed loop through the dots. No branches, no loose ends.",
     "quick2": "Number = how many of the cell’s four sides the loop uses.",
     "quick3": "A 0 has no line around it; a 3 has lines on three sides.",
-    "quick4": "You are not told whether your path is right; the board is checked the moment the loop is complete. The Christmas theme only shows each number's line count (green once met, a dashed ring if passed); Classic shows nothing, like the show.",
+    "quick4": "You are not told whether your path is right; the board is checked the moment the loop is complete. Board themes only change the look: they all show the same information.",
     "mode_challenge": "New challenge",
     "mode_beat": "Beat a board",
     "mode_practice": "Practice",
@@ -12335,10 +12341,20 @@
     "hoursShort": "{h}h {m}m left",
     "minutesShort": "{m}m left"
   },
+  "BoardSkin": {
+    "button": "Theme",
+    "title": "Board theme",
+    "classic": "Classic",
+    "classicDesc": "The board you know",
+    "wood": "Wood",
+    "woodDesc": "A wooden go board",
+    "night": "Night sky",
+    "nightDesc": "Glowing stones and lines in the dark",
+    "xmas": "Christmas",
+    "xmasDesc": "Santa hats, fairy lights, a snowy night"
+  },
   "Xmas": {
     "name": "Christmas",
-    "turnOn": "Turn on the Christmas look",
-    "turnOff": "Turn off the Christmas look",
     "clearCheer": "MERRY CHRISTMAS · Solved"
   },
   "Parking": {
