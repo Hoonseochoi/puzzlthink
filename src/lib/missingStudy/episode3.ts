@@ -110,7 +110,7 @@ export const actOf3 = (id: Ep3LockId) => ACT_OF.get(id) ?? (id.startsWith('a3-')
 
 /** The intro's picture per page (under public/puzzle-contest/), then the room a questioning happens in. */
 export const INTRO_ART3 = ['sb/cold-open-snow', 'sb/desk-0940', 'bg/lounge'] as const;
-export const INTERROGATION_ART3 = '/puzzle-contest/bg/ops.webp';
+export const INTERROGATION_ART3 = '/puzzle-contest/bg/office.webp';
 
 /** The story clock at each step (the investigator is on the mountain from 09:40; forensics are due at noon). An
  *  optional step and a pair slot keep the clock where it was. */
