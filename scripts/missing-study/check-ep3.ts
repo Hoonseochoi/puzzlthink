@@ -5,7 +5,7 @@
 // node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/check-ep3.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { EPISODE3 } from '../../src/lib/missingStudy/episode3';
+import { EPISODE3, canFile } from '../../src/lib/missingStudy/episode3';
 import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
@@ -130,6 +130,35 @@ const cardAt = new Map<string, string>();
     ok(both.length === 2 && both[1] === `${b}+${a}`, `${p.id}: 두 장을 어느 쪽으로 놓아도 돼요`);
   }
   ok(broken.length === 0, `쌍마다 두 장이 제때 손에 들어와요${list(broken)}`);
+
+  // A pair whose gate asks for MORE than the steps its two cards come from would answer a player who already holds
+  // both the same way it answers a wrong pair (ms_pair returns `miss` either way). So a player who reasoned correctly
+  // would be told they are wrong. The gate must never outrun what the cards themselves require.
+  const lies: string[] = [];
+  for (const p of pairs) {
+    const [a, b] = (answers[p.id]?.[0] ?? '').split('+');
+    const from = [a, b].map((x) => cardAt.get(x)).filter(Boolean) as string[];
+    // every step the gate asks for must be one the cards already force, or earlier than it
+    const forced = new Set<string>();
+    const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!forced.has(r)) { forced.add(r); walk(r); } };
+    for (const f of from) { forced.add(f); walk(f); }
+    for (const need of byId.get(p.id)?.requires ?? []) if (!forced.has(need)) lies.push(`${p.id}→${need}`);
+  }
+  ok(lies.length === 0, `두 장을 다 쥐었는데 '아니에요'라고 답하는 쌍이 없어요${list(lies)}`);
+}
+
+// ── 9. 영장은 세 칸을 다 채워야 나가요 ────────────────────────────────────────────────────────────────────────────
+// ms_report2 scores a field by its WEAKEST cited card, so an empty slot would score better than a weak one. The
+// scoring is shared with EP.1 and EP.2, so the screen is what holds this: the button must stay off until the three
+// slots are filled with three different cards.
+{
+  const who = 'someone';
+  ok(!canFile(null, ['a', 'b', 'c']), '지목하지 않으면 청구가 안 돼요');
+  ok(!canFile(who, ['a', '', 'c']), '가운데 칸이 비면 청구가 안 돼요');
+  ok(!canFile(who, ['a', 'b']), '칸이 모자라면 청구가 안 돼요');
+  ok(!canFile(who, ['', '', '']), '세 칸이 다 비면 청구가 안 돼요');
+  ok(!canFile(who, ['a', 'a', 'c']), '같은 카드를 두 칸에 놓으면 청구가 안 돼요');
+  ok(canFile(who, ['a', 'b', 'c']), '세 칸을 다른 카드로 채우면 청구가 돼요');
 }
 
 // ── 5. 용의자 판이 다 채워지나 ────────────────────────────────────────────────────────────────────────────────────
