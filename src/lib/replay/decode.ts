@@ -137,7 +137,7 @@ export function decodeThreeStory(x: unknown): { me: T.TsoSeat; frames: TsoFrame[
       const next = T.play(s, n < 91 ? { k: 'place', to: n } : { k: 'move', from: Math.floor((n - 91) / 91), to: (n - 91) % 91 });
       if (!next) return null;
       s = next;
-      frames.push({ round: i + 1, state: s, last: s.log.findLast((l) => l.k !== 'pass') ?? null });
+      frames.push({ round: i + 1, state: s, last: [...s.log].reverse().find((l) => l.k !== 'pass') ?? null });
     }
     if (g.e && !s.ending) frames[frames.length - 1].state = { ...s, winner: g.w, ending: g.e as T.Ending };
   }
