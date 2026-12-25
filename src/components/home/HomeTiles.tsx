@@ -5,9 +5,10 @@ import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { CatalogGame, GameId } from '@/lib/gameCatalog';
-import { useXmasCards } from '@/lib/xmasTheme';
+import { useSeasonCards } from '@/lib/useSeason';
+import { PlanetFace } from '../galaxy/GalaxyPieces';
 import { FitTile } from '../FitTile';
-import { XMAS_CARD, pushRecent, tint } from './homeData';
+import { SEASON_CARD, pushRecent, tint } from './homeData';
 import { type HomeSection, homeClick } from './homeClick';
 
 // The pictures of every game are most of the old home's script. FitTile draws one only in the browser, when its tile
@@ -19,13 +20,14 @@ export const GameArt = ({ id }: { id: GameId }) => <Suspense fallback={null}><Ar
 /** Side room of a section's own lines: phones keep 16px, the desktop container has it already. */
 export const PAD = 'px-4 sm:px-6 lg:px-0';
 
-/** A game's picture in its frame: the game's tint (or the season's candy stripes) round the dark board. */
+/** A game's picture in its frame: the game's tint (or the season's frame) round the dark board. */
 export function Picture({ game, className = '', children, inset = 'inset-[7%]', radius = 'rounded-[24px]' }: { game: CatalogGame; className?: string; children?: ReactNode; inset?: string; radius?: string }) {
   const tc = useTranslations('Common');
-  const xmas = useXmasCards()(game.id);
+  const season = useSeasonCards()(game.id);
   return (
-    <span className={`relative block aspect-square overflow-hidden ${radius} ${className}`} style={xmas ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(game.color, 0.5)} 0%, ${tint(game.color, 0.2)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(game.color, 0.3)}` }}>
+    <span className={`relative block aspect-square overflow-hidden ${radius} ${className}`} style={season ? SEASON_CARD[season] : { background: `linear-gradient(160deg, ${tint(game.color, 0.5)} 0%, ${tint(game.color, 0.2)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(game.color, 0.3)}` }}>
       <span className={`absolute ${inset} overflow-hidden rounded-[22%] bg-[#17201e]`}><FitTile title={tc(game.id)} className="h-full w-full"><GameArt id={game.id} /></FitTile></span>
+      {season === 'galaxy' && <PlanetFace className="absolute bottom-[1.5%] right-[1.5%] h-[25%] w-[25%]" />}
       {children}
     </span>
   );

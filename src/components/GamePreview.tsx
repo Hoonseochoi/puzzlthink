@@ -5,7 +5,11 @@ import RJPiece, { CUP_RATIO } from './russianJanggi/RJPiece';
 import { Heavy13Art, IndianPokerArt, PiggyBankArt } from './GameArt';
 import type { GameId } from '@/lib/gameCatalog';
 import TwoSidedPokerPreview from './twoSidedPoker/TwoSidedPokerPreview';
+import { GALAXY, GALAXY_PAPER, GEMS } from '@/lib/galaxyTheme';
+import { useSeason } from '@/lib/useSeason';
+import { PlanetTopper, glintPath } from './galaxy/GalaxyPieces';
 import { BinairoPreview, ColorLinkPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, OneStrokePreview, StarBattlePreview, BlockStackPreview, NurikabePreview, HitoriPreview, KenKenPreview, LightUpPreview, HexSlitherPreview } from './logic/LogicPreview';
+import SeasonHexArt from './titleScreen/SeasonHexArt';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, starPath } from '@/lib/slitherDigits';
 import { MonorailBoard } from './monorail/MonorailParts';
 import { FtBoard } from './fourThree/FourThreeParts';
@@ -114,32 +118,43 @@ function HexagonPreview() {
   </div>;
 }
 
-// 슬리더링크's card for the Christmas season: the Christmas theme's board (cream paper in a pine frame, candy-cane
-// numbers, a fairy-light loop with a star on top). The loop is a real one and the numbers are counted from it.
-const XMAS_LOOP: [number, number][] = [[1, 0], [4, 0], [4, 1], [5, 1], [5, 4], [3, 4], [3, 5], [1, 5], [1, 3], [0, 3], [0, 1], [1, 1]];
-const XMAS_SHOWN = new Set(['0,0', '2,0', '4,0', '1,1', '3,1', '0,2', '2,2', '4,2', '1,3', '3,3', '0,4', '2,4', '4,4']);
-const XMAS_BULBS = ['#ff4d5e', '#ffc23d', '#46b4ff', '#ff86c8', '#7be07f'];
-const XMAS_EDGES = XMAS_LOOP.flatMap(([x, y], i) => {
-  const [nx, ny] = XMAS_LOOP[(i + 1) % XMAS_LOOP.length], steps = Math.abs(nx - x) + Math.abs(ny - y), dx = Math.sign(nx - x), dy = Math.sign(ny - y);
+// 슬리더링크's card: a solved board in the season's theme (Christmas: candy-cane numbers and a fairy-light loop; Galaxy:
+// neon numbers and a loop of stars in deep space), or the show's lilac board out of season. The numbers are counted from the loop.
+const SL_CARD_LOOP: [number, number][] = [[1, 0], [4, 0], [4, 1], [5, 1], [5, 4], [3, 4], [3, 5], [1, 5], [1, 3], [0, 3], [0, 1], [1, 1]];
+const SL_CARD_SHOWN = new Set(['0,0', '2,0', '4,0', '1,1', '3,1', '0,2', '2,2', '4,2', '1,3', '3,3', '0,4', '2,4', '4,4']);
+const SL_CARD_EDGES = SL_CARD_LOOP.flatMap(([x, y], i) => {
+  const [nx, ny] = SL_CARD_LOOP[(i + 1) % SL_CARD_LOOP.length], steps = Math.abs(nx - x) + Math.abs(ny - y), dx = Math.sign(nx - x), dy = Math.sign(ny - y);
   return Array.from({ length: steps }, (_, k) => ({ x1: x + dx * k, y1: y + dy * k, x2: x + dx * (k + 1), y2: y + dy * (k + 1) }));
 });
-const xmasClue = (c: number, r: number) => XMAS_EDGES.filter((e) => (e.y1 === e.y2 ? (e.y1 === r || e.y1 === r + 1) && Math.min(e.x1, e.x2) === c : (e.x1 === c || e.x1 === c + 1) && Math.min(e.y1, e.y2) === r)).length;
-const XMAS_SNOW = [[8, 10, 1.6], [26, 4, 1.1], [52, 9, 1.4], [78, 5, 1.2], [93, 14, 1.6], [4, 46, 1.2], [96, 52, 1.3], [7, 86, 1.5], [90, 90, 1.2], [60, 96, 1.1], [34, 93, 1.4]];
+const slCardClue = (c: number, r: number) => SL_CARD_EDGES.filter((e) => (e.y1 === e.y2 ? (e.y1 === r || e.y1 === r + 1) && Math.min(e.x1, e.x2) === c : (e.x1 === c || e.x1 === c + 1) && Math.min(e.y1, e.y2) === r)).length;
+const SL_CARD_FLECKS = [[8, 10, 1.6], [26, 4, 1.1], [52, 9, 1.4], [78, 5, 1.2], [93, 14, 1.6], [4, 46, 1.2], [96, 52, 1.3], [7, 86, 1.5], [90, 90, 1.2], [60, 96, 1.1], [34, 93, 1.4]];
+const SL_CARD = {
+  christmas: { frame: 'bg-gradient-to-br from-[#1f6b47] via-[#124a31] to-[#0c3524] ring-[#ffd66b]/40', board: 'linear-gradient(180deg, #fffaf0, #f3f7f2)', shade: 'inset 0 0 10px rgba(31,107,71,.22)', line: '#1f6b47', dot: '#1f5b3f', num: '#e23b4e', bulbs: ['#ff4d5e', '#ffc23d', '#46b4ff', '#ff86c8', '#7be07f'] },
+  galaxy: { frame: 'bg-gradient-to-br from-[#ff7ad9] via-[#6a2be8] to-[#1f9fd0] ring-[#ffd6fb]/60', board: GALAXY_PAPER, shade: 'inset 0 0 12px rgba(8,2,30,.7)', line: GALAXY.line, dot: GALAXY.dot, num: GALAXY.num, bulbs: GEMS },
+  classic: { frame: 'bg-gradient-to-br from-[#a99bff] to-[#5b45c9] ring-white/30', board: '#eceeff', shade: 'none', line: '#2c1f78', dot: '#5b45c9', num: '#5b45c9', bulbs: null },
+};
 
 function SlitherPreview() {
+  const season = useSeason(), k = SL_CARD[season ?? 'classic'];
   const n = 5, pad = 0.55, size = n + pad * 2;
-  return <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#1f6b47] via-[#124a31] to-[#0c3524] p-1.5 shadow-xl ring-1 ring-[#ffd66b]/40 sm:w-[66%] sm:rounded-2xl sm:p-3 sm:shadow-2xl">
-    <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">{XMAS_SNOW.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} fill="#fff" opacity={0.75} />)}</svg>
-    <svg viewBox={`${-pad} ${-pad} ${size} ${size}`} className="relative block w-full rounded-[4px] bg-gradient-to-b from-[#fffaf0] to-[#f3f7f2] shadow-[inset_0_0_10px_rgba(31,107,71,.22)]">
-      <path d={`M${XMAS_LOOP.map(([x, y]) => `${x} ${y}`).join('L')}Z`} fill="none" stroke="#1f6b47" strokeWidth={0.13} strokeLinejoin="round" />
-      {XMAS_EDGES.map((e, i) => <circle key={i} cx={(e.x1 + e.x2) / 2} cy={(e.y1 + e.y2) / 2} r={0.13} fill={XMAS_BULBS[i % XMAS_BULBS.length]} stroke="#fff" strokeWidth={0.03} />)}
-      {Array.from({ length: (n + 1) * (n + 1) }, (_, i) => <circle key={i} cx={i % (n + 1)} cy={Math.floor(i / (n + 1))} r={0.075} fill="#1f5b3f" />)}
-      {Array.from({ length: n * n }, (_, i) => { const c = i % n, r = Math.floor(i / n); return XMAS_SHOWN.has(`${c},${r}`) ? (
+  const loop = `M${SL_CARD_LOOP.map(([x, y]) => `${x} ${y}`).join('L')}Z`;
+  return <div className={`relative w-full overflow-hidden rounded-xl p-1.5 shadow-xl ring-1 sm:w-[66%] sm:rounded-2xl sm:p-3 sm:shadow-2xl ${k.frame}`}>
+    {season && <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">{SL_CARD_FLECKS.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={season === 'galaxy' ? r * 0.6 : r} fill="#fff" opacity={0.75} />)}</svg>}
+    <svg viewBox={`${-pad} ${-pad} ${size} ${size}`} className="relative block w-full rounded-[4px]" style={{ background: k.board, boxShadow: k.shade }}>
+      {season === 'galaxy' && <path d={loop} fill="none" stroke={GALAXY.glow} strokeWidth={0.36} strokeLinejoin="round" opacity={0.34} />}
+      <path d={loop} fill="none" stroke={k.line} strokeWidth={0.13} strokeLinejoin="round" />
+      {k.bulbs && SL_CARD_EDGES.map((e, i) => season === 'galaxy'
+        ? <path key={i} transform={`translate(${(e.x1 + e.x2) / 2} ${(e.y1 + e.y2) / 2})`} d={glintPath(0.24, 0.7)} fill="#fff" stroke={k.bulbs![i % 5]} strokeWidth={0.05} />
+        : <circle key={i} cx={(e.x1 + e.x2) / 2} cy={(e.y1 + e.y2) / 2} r={0.13} fill={k.bulbs![i % 5]} stroke="#fff" strokeWidth={0.03} />)}
+      {Array.from({ length: (n + 1) * (n + 1) }, (_, i) => <circle key={i} cx={i % (n + 1)} cy={Math.floor(i / (n + 1))} r={0.075} fill={k.dot} />)}
+      {Array.from({ length: n * n }, (_, i) => { const c = i % n, r = Math.floor(i / n); return !SL_CARD_SHOWN.has(`${c},${r}`) ? null
+        : !season ? <text key={i} x={c + 0.5} y={r + 0.74} textAnchor="middle" fontSize={0.7} fontWeight={700} fontFamily="Georgia, 'Times New Roman', serif" fill={k.num}>{slCardClue(c, r)}</text> : (
         <g key={i} transform={`translate(${c + 0.5} ${r + 0.5}) scale(1.75)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path d={CUTE_DIGITS[xmasClue(c, r)]} stroke="#e23b4e" strokeWidth={DIGIT_PEN} />
-          <path d={CUTE_DIGITS[xmasClue(c, r)]} stroke="#fff" strokeWidth={DIGIT_STRIPE} strokeDasharray={DIGIT_STRIPE_DASH} />
-        </g>) : null; })}
-      <path d={starPath(0.3)} transform="translate(2.5 0)" fill="#ffc23d" stroke="#fff" strokeWidth={0.04} strokeLinejoin="round" />
+          <path d={CUTE_DIGITS[slCardClue(c, r)]} stroke={k.num} strokeWidth={DIGIT_PEN} />
+          <path d={CUTE_DIGITS[slCardClue(c, r)]} stroke="#fff" strokeWidth={DIGIT_STRIPE} strokeDasharray={season === 'galaxy' ? undefined : DIGIT_STRIPE_DASH} />
+        </g>); })}
+      {season === 'christmas' && <path d={starPath(0.3)} transform="translate(2.5 0)" fill="#ffc23d" stroke="#fff" strokeWidth={0.04} strokeLinejoin="round" />}
+      {season === 'galaxy' && <PlanetTopper x={2.5} y={0.02} r={0.34} motion={false} />}
     </svg>
   </div>;
 }
@@ -222,7 +237,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'puzzleSnug': return <SnugPreview />;
     case 'iceDelivery': return <IcePreview />;
     case 'parking': return <ParkingPreview />;
-    case 'hexslither': return <HexSlitherPreview />;
+    case 'hexslither': return <SeasonHexArt card><HexSlitherPreview /></SeasonHexArt>;
     case 'masyu': return <MasyuPreview />;
     case 'nonogram': return <NonogramPreview />;
     case 'twoSidedPoker': return <TwoSidedPokerPreview />;

@@ -439,10 +439,11 @@ const HX = (() => {
 export function HexSlitherArt() {
   return (
     <Svg>
-      {HX.hexes.map((h) => <polygon key={h.k} points={h.poly} fill="#f4efe2" stroke="#1f6b47" strokeWidth={2} strokeOpacity={0.5} />)}
-      {HX.hexes.map((h) => h.clue !== null && <text key={`t${h.k}`} x={h.ct[0]} y={h.ct[1] + 8} textAnchor="middle" fontSize={22} fontWeight={900} fill="#d7263d">{h.clue}</text>)}
-      <path className="ka-draw" style={draw(HX.len, 0.6, 3.6)} d={HX.d} fill="none" stroke="#ff7d8c" strokeWidth={14} strokeLinejoin="round" opacity={0.4} filter="blur(5px)" />
-      <path className="ka-draw" style={draw(HX.len, 0.6, 3.6)} d={HX.d} fill="none" stroke="#1f8a5a" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
+      {/* the season's colours come from SeasonHexArt */}
+      {HX.hexes.map((h) => <polygon key={h.k} points={h.poly} style={{ fill: 'var(--hx-cell)', stroke: 'var(--hx-edge)' }} strokeWidth={2} strokeOpacity={0.5} />)}
+      {HX.hexes.map((h) => h.clue !== null && <text key={`t${h.k}`} x={h.ct[0]} y={h.ct[1] + 8} textAnchor="middle" fontSize={22} fontWeight={900} style={{ fill: 'var(--hx-num)' }}>{h.clue}</text>)}
+      <path className="ka-draw" style={{ ...draw(HX.len, 0.6, 3.6), stroke: 'var(--hx-glow)' }} d={HX.d} fill="none" strokeWidth={14} strokeLinejoin="round" opacity={0.45} filter="blur(5px)" />
+      <path className="ka-draw" style={{ ...draw(HX.len, 0.6, 3.6), stroke: 'var(--hx-line)' }} d={HX.d} fill="none" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
     </Svg>
   );
 }

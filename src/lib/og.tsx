@@ -1,3 +1,6 @@
+import { glintPath } from '@/components/galaxy/GalaxyPieces';
+import { GALAXY, GEMS } from './galaxyTheme';
+import { seasonAt } from './season';
 import { ImageResponse } from 'next/og';
 import { CUTE_DIGITS, DIGIT_PEN, bulbIndex, starPath } from './slitherGlyphs';
 
@@ -322,7 +325,7 @@ export function TrendOgCard(props: CardProps & { hot: string }) {
 }
 
 /**
- * The Christmas-theme board (the game's default look): cream board, the game's own rounded numerals, the finished
+ * The Christmas-theme board: cream board, the game's own rounded numerals, the finished
  * loop as a lit fairy-light garland and a star on top. One inline SVG.
  */
 export function SlitherXmasBoardArt({ size = 430 }: { size?: number }) {
@@ -350,6 +353,49 @@ export function SlitherXmasBoardArt({ size = 430 }: { size?: number }) {
     </div>
   );
 }
+
+/**
+ * The same board in the Galaxy look: deep space with nebulae, neon numbers, a beam of light set with stars and a ringed
+ * planet on top. One inline SVG.
+ */
+export function SlitherGalaxyBoardArt({ size = 430 }: { size?: number }) {
+  const loop = SL_LOOP.map(([h, r, c]) => `M${c + 0.5} ${r + 0.5}${h ? 'h1' : 'v1'}`).join('');
+  const digits = SL_CLUES.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '.' ? [] : [{ k: `${r}${c}`, d: CUTE_DIGITS[Number(ch)], at: `translate(${c + 1} ${r + 1})` }])));
+  const ring = (half: 0 | 1) => [['#2a0f5c', 0.13], ['#ff9bee', 0.085]].map(([stroke, w]) => <path key={stroke} transform="translate(2 0.53) rotate(-14)" d={`M-.5 0A.5 .15 0 0 ${half} .5 0`} fill="none" stroke={stroke as string} strokeWidth={w as number} strokeLinecap="round" />);
+  return (
+    <div style={{ display: 'flex', padding: 12, borderRadius: 24, background: 'linear-gradient(135deg, #ff9bee, #7a3df0 45%, #4fd6ff)', boxShadow: '0 0 70px rgba(214,70,255,0.45)' }}>
+      <svg width={size} height={size} viewBox="0 0 8 8">
+        <defs>
+          <linearGradient id="gbg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stopColor="#1f0d52" /><stop offset="0.5" stopColor="#120736" /><stop offset="1" stopColor="#0a0524" /></linearGradient>
+          <radialGradient id="gn1"><stop offset="0" stopColor="#ec3ace" stopOpacity={0.55} /><stop offset="1" stopColor="#ec3ace" stopOpacity={0} /></radialGradient>
+          <radialGradient id="gn2"><stop offset="0" stopColor="#18bed6" stopOpacity={0.45} /><stop offset="1" stopColor="#18bed6" stopOpacity={0} /></radialGradient>
+          {GEMS.map((c, i) => <radialGradient key={c} id={`gg${i}`}><stop offset="0" stopColor={c} stopOpacity={0.8} /><stop offset="1" stopColor={c} stopOpacity={0} /></radialGradient>)}
+          <radialGradient id="gp" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#fff6cf" /><stop offset="0.5" stopColor="#ffc23d" /><stop offset="1" stopColor="#c2560a" /></radialGradient>
+        </defs>
+        <rect width={8} height={8} rx={0.2} fill="url(#gbg)" />
+        <circle cx={7.6} cy={0.3} r={4} fill="url(#gn1)" /><circle cx={0.3} cy={7.8} r={3.8} fill="url(#gn2)" />
+        {digits.map((n) => <path key={`n${n.k}`} d={n.d} transform={n.at} fill="none" stroke={GALAXY.num} strokeWidth={DIGIT_PEN} strokeLinecap="round" strokeLinejoin="round" />)}
+        <path d={loop} fill="none" stroke={GALAXY.glow} strokeOpacity={0.34} strokeWidth={0.28} strokeLinecap="round" />
+        <path d={loop} fill="none" stroke={GALAXY.line} strokeWidth={0.1} strokeLinecap="round" />
+        {SL_LOOP.map(([h, r, c], i) => {
+          const x = h ? c + 1 : c + 0.5, y = h ? r + 0.5 : r + 1, k = bulbIndex(!!h, r, c, GEMS.length);
+          return <g key={`s${i}`}><circle cx={x} cy={y} r={0.32} fill={`url(#gg${k})`} /><path d={glintPath(0.19, 0.9)} transform={`translate(${x} ${y})`} fill="#ffffff" stroke={GEMS[k]} strokeWidth={0.025} /></g>;
+        })}
+        {Array.from({ length: 64 }, (_, i) => <circle key={`d${i}`} cx={(i % 8) + 0.5} cy={Math.floor(i / 8) + 0.5} r={0.055} fill={GALAXY.dot} />)}
+        <circle cx={2} cy={0.5} r={0.75} fill="url(#gg0)" />
+        {ring(1)}<circle cx={2} cy={0.5} r={0.33} fill="url(#gp)" />{ring(0)}
+      </svg>
+    </div>
+  );
+}
+
+/** The season right now, for pictures drawn on request (their cache keys carry it, so they change over with it). */
+export const ogSeason = () => seasonAt(Date.now());
+/** 슬리더링크's board in the season's look; the show's lilac board out of season. */
+export const SlitherSeasonArt = ({ size }: { size?: number }) => {
+  const season = ogSeason();
+  return season === 'christmas' ? <SlitherXmasBoardArt size={size} /> : season === 'galaxy' ? <SlitherGalaxyBoardArt size={size} /> : <SlitherBoardArt size={size} />;
+};
 
 export const trendText = (c: { kicker: string; hot: string; title: string; sub: string; modes: string[] }) => `PUZZLTHINK puzzlthink.com${c.kicker}${c.hot}${c.title}${c.sub}${c.modes.join('')}`;
 

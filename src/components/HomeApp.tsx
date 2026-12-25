@@ -35,7 +35,7 @@ import OpenBar from './OpenBar';
 import MastersBanner from './MastersBanner';
 import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
-import { useXmasCards } from '@/lib/xmasTheme';
+import { useSeasonCards } from '@/lib/useSeason';
 import RegionHero from './slitherlink/region/RegionHero';
 import NewGamesBanner from './NewGamesBanner';
 import TowerBanner from './puzzleTower/TowerBanner';
@@ -44,14 +44,14 @@ import AdSlot from './AdSlot';
 import SkinDecor from './BannerSkin';
 import { NEW } from '@/lib/gameGroups';
 
-import { XMAS_CARD, TODAY_PICK, CATS, newestGames, inCat, tint, shade, pushRecent, useMe, useRaces, useFeed, LiveFeed, MEDAL, PODIUM_STAT, TopOne, MyRank, useHomeEvents, type Cat } from './home/homeData';
+import { SEASON_CARD, TODAY_PICK, CATS, newestGames, inCat, tint, shade, pushRecent, useMe, useRaces, useFeed, LiveFeed, MEDAL, PODIUM_STAT, TopOne, MyRank, useHomeEvents, type Cat } from './home/homeData';
 
 // The classic web home (HomeWeb) reads these from here.
-export { NEW, XMAS_CARD, TODAY_PICK, CATS, newestGames, inCat, tint, shade, pushRecent, useMe, useRaces, RacePodium, FEED_STYLE, useFeed, LiveFeed, MEDAL, PODIUM_STAT, TopOne, MyRank, useHomeEvents } from './home/homeData';
+export { NEW, SEASON_CARD, TODAY_PICK, CATS, newestGames, inCat, tint, shade, pushRecent, useMe, useRaces, RacePodium, FEED_STYLE, useFeed, LiveFeed, MEDAL, PODIUM_STAT, TopOne, MyRank, useHomeEvents } from './home/homeData';
 export type { Cat, Me, RaceRow, Races, FeedKind, FeedItem } from './home/homeData';
 
 export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Preview: ComponentType<{ id: GameId }>; openMatch: ReactNode; /** 'p' while the desktop layout (with its own h1) is in the same HTML */ Heading?: 'h1' | 'p' }) {
-  const xmasCard = useXmasCards();
+  const seasonCard = useSeasonCards();
   const t = useTranslations('Home');
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
@@ -204,10 +204,11 @@ export default function HomeApp({ Preview, openMatch, Heading = 'h1' }: { Previe
             {/* an off-screen card skips painting (big hi-dpi phones and foldables left some blank) */}
             <li className="[contain-intrinsic-size:auto_170px] [content-visibility:auto]">
               <Link href={g.href} onClick={() => pushRecent(g.href)} className="block active:scale-95">
-                <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={xmasCard(g.id) ? XMAS_CARD : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
+                <span className="relative block aspect-square overflow-hidden rounded-[20px]" style={seasonCard(g.id) ? SEASON_CARD[seasonCard(g.id)!] : { background: `linear-gradient(160deg, ${tint(g.color, 0.3)} 0%, ${tint(g.color, 0.12)} 100%)`, boxShadow: `inset 0 0 0 1px ${tint(g.color, 0.28)}` }}>
                   <span className="absolute inset-[9%] overflow-hidden rounded-[14px] bg-[#17201e]/90"><FitTile title={tc(g.id)} className="h-full w-full"><Preview id={g.id} /></FitTile></span>
                   {g.id === 'hiddenWordPlus' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-[#2a1a04]">NEW+</span>
-                    : xmasCard(g.id) ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
+                    : seasonCard(g.id) === 'christmas' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#e23b4e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(226,59,78,.5)]">🎄 X-MAS</span>
+                          : seasonCard(g.id) === 'galaxy' ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#7a3df0] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.04em] text-white shadow-[0_0_10px_rgba(222,54,200,.6)]">🪐 GALAXY</span>
                           : CHANGED_TAG[g.id] ? <span className="absolute left-1.5 top-1.5 rounded-full bg-[#3fb8ff] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.02em] text-[#04263a] shadow-[0_0_10px_rgba(63,184,255,.5)]">{tc(CHANGED_TAG[g.id]!)}</span>
                           : NEW.includes(g.id) && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#ff4d5e] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.08em] text-white">NEW</span>}
                   {g.id === 'hiddenWordPlus' && <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-[#7c5cff] px-1.5 py-0.5 text-[8.5px] font-black tracking-[0.02em] text-white shadow-[0_0_10px_rgba(124,92,255,.55)]">{t('partyOpenTag')}</span>}

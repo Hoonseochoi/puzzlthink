@@ -158,21 +158,26 @@ export function KenKenPreview() {
   </div>;
 }
 
-/** Home card art: a solved ⬡4 육각 슬리더링크 (Christmas): paper hexes, the loop as a fairy-light garland, red numbers. */
+/**
+ * Home card art: a solved ⬡4 육각 슬리더링크. Its colours are the season's (Christmas, Galaxy, the everyday ice): CSS
+ * variables set by <SeasonHexArt card>, which is also its frame, so the drawing itself can stay on the server.
+ */
 export function HexSlitherPreview() {
   const b = buildBoard('hexslither', 4, 20271212);
   if (b.kind !== 'hexslither') return null;
-  const g = hexGeometry(4), pad = 0.55, bulbs = ['#ff4d5e', '#ffc23d', '#46b4ff', '#ff86c8', '#7be07f'];
-  const hex = (x: number, y: number) => Array.from({ length: 6 }, (_, k) => { const a = (Math.PI / 3) * k; return `${k ? 'L' : 'M'}${(x + Math.sin(a)).toFixed(3)} ${(y - Math.cos(a)).toFixed(3)}`; }).join('') + 'Z';
+  const g = hexGeometry(4), pad = 0.55;
+  const hex = (x: number, y: number) => Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i; return `${i ? 'L' : 'M'}${(x + Math.sin(a)).toFixed(3)} ${(y - Math.cos(a)).toFixed(3)}`; }).join('') + 'Z';
   const end = (e: number) => [g.verts[g.edges[e].u], g.verts[g.edges[e].v]];
-  return <div className="w-full -rotate-2 rounded-xl bg-gradient-to-br from-[#ff7d8c] via-[#d7263d] to-[#1f6b47] p-1.5 shadow-xl sm:w-[66%] sm:rounded-[22px] sm:p-3 sm:shadow-2xl">
-    <svg viewBox={`${g.box.x0 - pad} ${g.box.y0 - pad} ${g.box.x1 - g.box.x0 + pad * 2} ${g.box.y1 - g.box.y0 + pad * 2}`} className="block w-full rounded-[6px] bg-[#0f2a22] sm:rounded-[14px]">
-      {g.cells.map((c, i) => <path key={`c${i}`} d={hex(c.x, c.y)} fill={['#fffaf0', '#eef5f3', '#fdf3e3'][(((c.q - c.r) % 3) + 3) % 3]} stroke="#dbe6dc" strokeWidth={0.05} />)}
-      {b.answer.map((v, e) => { if (!v) return null; const [a, z] = end(e); return <line key={`l${e}`} x1={a.x} y1={a.y} x2={z.x} y2={z.y} stroke="#1e6b47" strokeWidth={0.2} strokeLinecap="round" />; })}
-      {b.answer.map((v, e) => { if (!v) return null; const [a, z] = end(e); return <circle key={`b${e}`} cx={(a.x + z.x) / 2} cy={(a.y + z.y) / 2} r={0.13} fill={bulbs[(e * 3) % 5]} stroke="#ffffff" strokeWidth={0.04} />; })}
-      {b.clues.map((k, i) => (k < 0 ? null : <text key={`n${i}`} x={g.cells[i].x} y={g.cells[i].y + 0.3} textAnchor="middle" fontSize={0.86} fontWeight={900} fill="#d7263d" fontFamily="ui-rounded, system-ui, sans-serif">{k}</text>))}
+  const loop = b.answer.map((v, e) => { if (!v) return ''; const [a, z] = end(e); return `M${a.x.toFixed(3)} ${a.y.toFixed(3)}L${z.x.toFixed(3)} ${z.y.toFixed(3)}`; }).join('');
+  return (
+    <svg viewBox={`${g.box.x0 - pad} ${g.box.y0 - pad} ${g.box.x1 - g.box.x0 + pad * 2} ${g.box.y1 - g.box.y0 + pad * 2}`} className="block w-full rounded-[6px] sm:rounded-[14px]" style={{ background: 'var(--hx-bg)' }}>
+      {g.cells.map((c, i) => <path key={`c${i}`} d={hex(c.x, c.y)} style={{ fill: `var(--hx-c${(((c.q - c.r) % 3) + 3) % 3})`, stroke: 'var(--hx-grid)' }} strokeWidth={0.05} />)}
+      <path d={loop} fill="none" style={{ stroke: 'var(--hx-halo)' }} strokeWidth={0.5} strokeLinecap="round" />
+      <path d={loop} fill="none" style={{ stroke: 'var(--hx-line)' }} strokeWidth={0.2} strokeLinecap="round" />
+      <g style={{ display: 'var(--hx-bulbs)' }}>{b.answer.map((v, e) => { if (!v) return null; const [a, z] = end(e); return <circle key={`b${e}`} cx={(a.x + z.x) / 2} cy={(a.y + z.y) / 2} r={0.13} style={{ fill: `var(--hx-b${(e * 3) % 5})` }} stroke="#ffffff" strokeWidth={0.04} />; })}</g>
+      {b.clues.map((v, i) => (v < 0 ? null : <text key={`n${i}`} x={g.cells[i].x} y={g.cells[i].y + 0.3} textAnchor="middle" fontSize={0.86} fontWeight={900} style={{ fill: 'var(--hx-num)' }} fontFamily="ui-rounded, system-ui, sans-serif">{v}</text>))}
     </svg>
-  </div>;
+  );
 }
 
 /** Home card art: a solved 6×6 비나이로, black and white stones smiling in a blue frame. */

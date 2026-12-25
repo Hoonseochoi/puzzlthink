@@ -8,6 +8,7 @@ import { CubeKeyArt } from '@/components/puzzleCube/CubeShowcase';
 import { SnugKeyArt } from '@/components/puzzleSnug/SnugShowcase';
 import { IceKeyArt } from '@/components/iceDelivery/IceShowcase';
 import { BinairoArt, BlockStackArt, ColorLinkArt, EquationTowerArt, HexSlitherArt, HitoriArt, KenKenArt, LightUpArt, MagicSwapArt, MasyuArt, Merge2048Art, NonogramArt, NurikabeArt, OneStrokeArt, PropositionGoArt, StarBattleArt, SudokuArt } from './LogicScenes';
+import SeasonHexArt from './SeasonHexArt';
 import { BlindGomokuArt, CardJanggiArt, ColorLinkDuelArt, FlipOmokArt, FourThreeArt, JanggiArt, LaserJanggiArt, MineOblivionArt, MonorailArt, MorrisArt, PointOmokArt, RussianJanggiArt, ThreeStoryOmokArt, WallGoArt } from './BoardScenes';
 import { EquationSignalArt, GyulhapArt, HexagonArt, HiddenWordPlusArt, MysterySignArt, NemoCountArt, PiggyBankKeyArt } from './BrainScenes';
 import { BlackWhite2Art, BlackWhiteArt, ChoiceHoldemArt, GoldSilverBronzeArt, GradationArt, Heavy13KeyArt, HitStayArt, IndianPokerKeyArt, RussianRouletteArt, SniperHoldemKeyArt, TimeAuctionArt, TwoSidedPokerArt } from './MindScenes';
@@ -54,7 +55,7 @@ export function KeyArt({ id }: { id: GameId }): ReactNode {
     case 'hitori': return <HitoriArt />;
     case 'magicswap': return <MagicSwapArt />;
     case 'merge2048': return <Merge2048Art />;
-    case 'hexslither': return <HexSlitherArt />;
+    case 'hexslither': return <SeasonHexArt><HexSlitherArt /></SeasonHexArt>;
     case 'blockstack': return <BlockStackArt />;
     case 'propositionGo': return <PropositionGoArt />;
     case 'equationTower': return <EquationTowerArt />;
