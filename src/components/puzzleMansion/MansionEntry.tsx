@@ -10,7 +10,7 @@ import { useLocale } from 'next-intl';
 import { DoorOpen, Heart, LogIn, Lock } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { trackSupportClick, useSupportUrl } from '@/components/SupportLink';
-import { episodeOpen } from '@/lib/missingStudy/client';
+import { episodeLangReady, episodeOpen } from '@/lib/missingStudy/client';
 import { EPISODE2_ID } from '@/lib/missingStudy/episode2';
 import { puzzleCrimeEpisode } from '@/lib/puzzleCrime';
 import MansionGame from './MansionGame';
@@ -41,11 +41,20 @@ const COPY = {
 
 export default function MansionEntry() {
   const { user, ready, signIn } = useAuth();
-  const c = COPY[useLocale() === 'en' ? 'en' : 'ko'];
+  const en = useLocale() === 'en';
+  const c = COPY[en ? 'en' : 'ko'];
   const supportUrl = useSupportUrl();
   const [open, setOpen] = useState<boolean | null>(null);
   const [asked, setAsked] = useState(false);
   const [playing, setPlaying] = useState(false);
+  // the game's English (undefined: not known yet; null: the game opens in Korean)
+  const [words, setWords] = useState<Record<string, string> | null | undefined>(en ? undefined : null);
+  useEffect(() => {
+    if (!en) return;
+    let alive = true;
+    episodeLangReady(EPISODE2_ID, 'en').then((ok) => (ok ? import('@/lib/missingStudy/crimeEn').then((m) => m.CRIME_EN) : null)).catch(() => null).then((d) => { if (alive) setWords(d); });
+    return () => { alive = false; };
+  }, [en]);
   useEffect(() => {
     if (!ready) return;
     let alive = true;
@@ -71,7 +80,7 @@ export default function MansionEntry() {
     setPlaying(false);
   }, []);
 
-  if (playing && open) return <MansionGame onExit={exit} />;
+  if (playing && open && words !== undefined) return <MansionGame onExit={exit} words={words} />;
 
   const badge = (icon: React.ReactNode, text: string, tone: string) => <p className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black tracking-widest ${tone}`}>{icon}{text}</p>;
   return (

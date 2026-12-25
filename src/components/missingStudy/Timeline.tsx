@@ -13,6 +13,7 @@ import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
 import { Portrait } from './Cast';
 import { kindOf } from './ClueCard';
+import { say, sayAll, sayX } from '@/lib/missingStudy/say';
 
 /** Which conclusions are uncovered (ms_peek), and paying to uncover one. buy answers an error line, or null. */
 export type Peek = {
@@ -55,20 +56,20 @@ function parse(at: string): { day: string; min: number | null } {
   return { day: `${y}-${mo}-${d}`, min: h === undefined ? null : Number(h) * 60 + Number(mi) };
 }
 const dayLabel = (day: string) => {
-  if (!day) return { short: '날짜 미상', long: '날짜 미상' };
+  if (!day) return { short: say('날짜 미상'), long: say('날짜 미상') };
   const [y, m, d] = day.split('-').map(Number);
-  const w = WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  return { short: `${m}/${d} ${w}`, long: `${m}월 ${d}일 ${w}요일` };
+  const w = sayAll(WEEK)[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return { short: `${m}/${d} ${w}`, long: say('{0}월 {1}일 {2}요일', m, d, w) };
 };
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 const partOf = (min: number) => {
   const h = Math.floor(min / 60);
-  return h < 6 ? '새벽' : h < 12 ? '오전' : h < 18 ? '오후' : h < 21 ? '저녁' : '밤';
+  return h < 6 ? say('새벽') : h < 12 ? say('오전') : h < 18 ? say('오후') : h < 21 ? say('저녁') : say('밤');
 };
 const isNight = (min: number) => min < 6 * 60 || min >= 21 * 60;
 const gapLabel = (min: number) => {
   const h = Math.floor(min / 60), m = min % 60;
-  return `${h ? `${h}시간` : ''}${h && m ? ' ' : ''}${m ? `${m}분` : ''} 뒤`;
+  return say('{0}{1}{2} 뒤', h ? say('{0}시간', h) : '', h && m ? ' ' : '', m ? say('{0}분', m) : '');
 };
 const dayId = (day: string) => `ms-tl-${day || 'unknown'}`;
 
@@ -127,16 +128,15 @@ export function Timeline({ clues, fresh, onOpen, peek }: { clues: Clue[]; fresh:
       {/* the filter stays in reach while the days scroll under it */}
       {/* -top-3: a sticky box stops inside the scroll area's padding, so pull it up over the pt-3 */}
       <div className="sticky -top-3 z-10 -mx-3 -mt-3 bg-[#1a1410]/95 px-3 pb-2 pt-3 shadow-[0_8px_14px_-10px_rgba(0,0,0,.8)] backdrop-blur">
-        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="사람별로 보기">
+        <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={say('사람별로 보기')}>
           <Chip on={!who} onClick={() => { setWho(null); play('tap'); }} count={all.length}>
-            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/15"><Users size={13} /></span>전체
-          </Chip>
+            <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white/15"><Users size={13} /></span>{say('전체')}</Chip>
           {characters.map((c) => <Chip key={c.id} on={who === c.id} dim={!counts.get(c.id)} count={counts.get(c.id) ?? 0}
             onClick={() => { setWho(who === c.id ? null : c.id); play('tap'); }}>
             <span className="overflow-hidden rounded-full" style={{ background: `${c.color}55` }}><Portrait id={c.id} size={22} /></span>{c.name}
           </Chip>)}
         </div>
-        {days.length > 1 && <div className="-mx-3 flex gap-1 overflow-x-auto px-3 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="날짜로 이동">
+        {days.length > 1 && <div className="-mx-3 flex gap-1 overflow-x-auto px-3 pt-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={say('날짜로 이동')}>
           {days.map((d) => <button key={d.day} type="button" onClick={() => jump(d.day)}
             className="ms-press relative shrink-0 rounded-md bg-[#d9c08c]/90 px-2 py-1 font-mono text-[11px] font-black text-[#3a2a14] shadow-[0_2px_0_rgba(0,0,0,.35)]">
             {dayLabel(d.day).short}<span className="ml-1 font-sans text-[10px] text-[#3a2a14]/55">{d.count}</span>
@@ -150,13 +150,11 @@ export function Timeline({ clues, fresh, onOpen, peek }: { clues: Clue[]; fresh:
           <span className="overflow-hidden rounded-xl" style={{ background: `linear-gradient(160deg, ${person.color}66, #2a2520)` }}><Portrait id={person.id} size={48} /></span>
           <span className="min-w-0 flex-1">
             <b className="block text-[15px] leading-tight">{person.name}<span className="ml-1.5 text-[11.5px] font-bold text-[#f3e7d0]/55">{person.role}</span></b>
-            <span className="mt-0.5 block text-[11.5px] font-bold leading-snug text-[#f3e7d0]/60">{days.reduce((n, d) => n + d.count, 0) ? `이 사람이 나오는 순간만 시간 순서로 모았어요.` : '아직 이 사람이 나오는 기록이 없어요. 단서를 더 모아 보세요.'}</span>
+            <span className="mt-0.5 block text-[11.5px] font-bold leading-snug text-[#f3e7d0]/60">{days.reduce((n, d) => n + d.count, 0) ? say('이 사람이 나오는 순간만 시간 순서로 모았어요.') : say('아직 이 사람이 나오는 기록이 없어요. 단서를 더 모아 보세요.')}</span>
           </span>
         </div>
       ) : (
-        <p className="mt-2 px-1 text-[11.5px] font-bold leading-relaxed text-[#f3e7d0]/55">
-          단서 {cards}장에서 찾은 순간 {all.length}개. 같은 시각의 기록은 한데 묶였어요. 사람을 고르면 그 사람의 움직임만 볼 수 있어요.
-        </p>
+        <p className="mt-2 px-1 text-[11.5px] font-bold leading-relaxed text-[#f3e7d0]/55">{sayX('단서 {0}장에서 찾은 순간 {1}개. 같은 시각의 기록은 한데 묶였어요. 사람을 고르면 그 사람의 움직임만 볼 수 있어요.', cards, all.length)}</p>
       )}
 
       <div className="mt-3 space-y-5">
@@ -183,7 +181,7 @@ function DayPage({ d, fresh, who, onOpen }: { d: Day; fresh: string[]; who: Char
       {/* a case-file tab on top of the day's page */}
       <div className="flex items-end justify-between px-1">
         <span className="rounded-t-lg bg-[#d9c08c] px-3 pb-1 pt-1.5 text-[13px] font-black text-[#3a2a14]">{label.long}</span>
-        <span className="pb-1 text-[11px] font-bold text-[#f3e7d0]/45">기록 {d.count}</span>
+        <span className="pb-1 text-[11px] font-bold text-[#f3e7d0]/45">{sayX('기록 {0}', d.count)}</span>
       </div>
       <div className="rounded-[16px] rounded-tl-none bg-[#fbf6ec] px-2 py-2 text-[#2b2118] shadow-[0_10px_24px_rgba(0,0,0,.35)] ring-1 ring-[#d8c8a8]">
         {d.slots.map((s, i) => {
@@ -220,7 +218,7 @@ function SlotRow({ s, first, last, fresh, who, onOpen }: { s: Slot; first: boole
     <div className={GRID}>
       <div className="pt-2 text-right">
         {s.min === null
-          ? <p className="text-[11px] font-black leading-tight text-[#7a6a54]">하루 중</p>
+          ? <p className="text-[11px] font-black leading-tight text-[#7a6a54]">{say('하루 중')}</p>
           : <>
             <p className="font-mono text-[13.5px] font-black leading-tight tracking-tight">{hhmm(s.min)}</p>
             <p className={`mt-0.5 inline-flex items-center gap-0.5 text-[9.5px] font-bold ${night ? 'text-[#4a5a8a]' : 'text-[#2b2118]/45'}`}>{night && <Moon size={9} strokeWidth={3} />}{partOf(s.min)}</p>
@@ -234,7 +232,7 @@ function SlotRow({ s, first, last, fresh, who, onOpen }: { s: Slot; first: boole
       <div className="min-w-0 py-1">
         {clash
           ? <div className="rounded-[14px] border-2 border-dashed border-[#b8292c]/45 bg-[#b8292c]/[.04] p-1.5">
-            <p className="mb-1 flex items-center gap-1 px-1 text-[10.5px] font-black text-[#b8292c]"><Clock size={11} strokeWidth={3} />같은 시각 · {s.items.length}건</p>
+            <p className="mb-1 flex items-center gap-1 px-1 text-[10.5px] font-black text-[#b8292c]"><Clock size={11} strokeWidth={3} />{sayX('같은 시각 · {0}건', s.items.length)}</p>
             <div className="space-y-1.5">{s.items.map((m) => <Entry key={m.key} m={m} fresh={fresh.includes(m.clue.id)} who={who} onOpen={onOpen} />)}</div>
           </div>
           : <div className="space-y-1.5">{s.items.map((m) => <Entry key={m.key} m={m} fresh={fresh.includes(m.clue.id)} who={who} onOpen={onOpen} />)}</div>}
@@ -252,13 +250,13 @@ function Entry({ m, fresh, who, onOpen }: { m: Moment; fresh: boolean; who: Char
   const faces = (m.who ?? []).filter((id) => id !== who && CHAR[id]);
   return (
     <div className={`relative rounded-xl px-2.5 py-2 ${ded ? 'border-l-[4px] border-[#b8292c] bg-[#fff1ec] shadow-[0_2px_6px_rgba(184,41,44,.15)] ring-1 ring-[#b8292c]/25' : 'bg-white shadow-[0_1px_3px_rgba(0,0,0,.08)] ring-1 ring-black/5'}`}>
-      {ded && <p className="mb-0.5 flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Link2 size={11} strokeWidth={3} />추리 · 결론</p>}
+      {ded && <p className="mb-0.5 flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Link2 size={11} strokeWidth={3} />{say('추리 · 결론')}</p>}
       <p className={`pr-3 text-[13.5px] leading-snug ${ded ? 'font-black' : 'font-bold'}`}>{m.text}</p>
       <div className="mt-1.5 flex items-center justify-between gap-2">
         <Source clue={m.clue} no={m.no} onOpen={onOpen} />
         {faces.length > 0 && <span className="flex shrink-0 -space-x-1.5">{faces.slice(0, 4).map((id) => <span key={id} className="overflow-hidden rounded-full ring-2 ring-white" style={{ background: `${CHAR[id].color}55` }}><Portrait id={id} size={22} title={CHAR[id].name} /></span>)}</span>}
       </div>
-      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label="새 단서" />}
+      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label={say('새 단서')} />}
     </div>
   );
 }
@@ -267,7 +265,7 @@ function Entry({ m, fresh, who, onOpen }: { m: Moment; fresh: boolean; who: Char
 function Source({ clue, no, onOpen }: { clue: Clue; no: number; onOpen: (id: string) => void }) {
   const k = kindOf(clue.kind);
   return (
-    <button type="button" onClick={() => onOpen(clue.id)} aria-label={`${clue.title} 단서 열기`}
+    <button type="button" onClick={() => onOpen(clue.id)} aria-label={say('{0} 단서 열기', clue.title)}
       className="ms-press inline-flex min-h-[28px] min-w-0 max-w-full items-center gap-1 rounded-full py-1 pl-1.5 pr-2 text-[10.5px] font-black text-[#2b2118]/80 ring-1"
       style={{ background: `${k.tint}1c`, ['--tw-ring-color' as string]: `${k.tint}66` }}>
       <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-white" style={{ background: k.tint }}><k.icon size={10} strokeWidth={2.6} /></span>
@@ -298,12 +296,12 @@ function Covered({ m, fresh, peek }: { m: Moment; fresh: boolean; peek: Peek }) 
   };
   return (
     <div className="relative rounded-xl border-l-[4px] border-[#b8292c] bg-[repeating-linear-gradient(135deg,#fff3ee_0_9px,#fbe8e1_9px_18px)] px-2.5 py-2 ring-1 ring-[#b8292c]/25">
-      <p className="flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Lock size={11} strokeWidth={3} />추리 · 결론은 가려 뒀어요</p>
-      <div className="mt-1.5 space-y-1.5" role="img" aria-label="가려진 결론">
+      <p className="flex items-center gap-1 text-[10px] font-black tracking-[0.12em] text-[#b8292c]"><Lock size={11} strokeWidth={3} />{say('추리 · 결론은 가려 뒀어요')}</p>
+      <div className="mt-1.5 space-y-1.5" role="img" aria-label={say('가려진 결론')}>
         {lines.map((w, i) => <span key={i} className="block h-[13px] rounded-[3px] bg-[#2b2118]/80" style={{ width: `${w}%` }} />)}
       </div>
       {from.length > 0 && <>
-        <p className="mt-2.5 text-[11px] font-bold leading-snug text-[#2b2118]/60">이 두 단서를 이 시각에 놓고 직접 추리해 보세요.</p>
+        <p className="mt-2.5 text-[11px] font-bold leading-snug text-[#2b2118]/60">{say('이 두 단서를 이 시각에 놓고 직접 추리해 보세요.')}</p>
         <div className="mt-1 space-y-1">
           {from.map((f, i) => <div key={f.clue.id} className="flex min-w-0 items-center gap-1"><span className="w-3 shrink-0 text-center text-[12px] font-black text-[#b8292c]">{i > 0 ? '+' : ''}</span><Source clue={f.clue} no={f.no} onOpen={onOpen} /></div>)}
         </div>
@@ -311,22 +309,22 @@ function Covered({ m, fresh, peek }: { m: Moment; fresh: boolean; peek: Peek }) 
       {!ask ? (
         <button type="button" disabled={!can} onClick={() => { setAsk(true); setErr(null); play('tap'); }}
           className="ms-press mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#2b2118] py-2.5 text-[12.5px] font-black text-[#ffd98a] disabled:opacity-40">
-          <Search size={13} strokeWidth={3} />결론 보기 · {pay === 'token' ? '돋보기 1개' : '피스 1개'}
+          <Search size={13} strokeWidth={3} />{sayX('결론 보기 · {0}', pay === 'token' ? say('돋보기 1개') : say('피스 1개'))}
         </button>
       ) : (
         <div className="ms-fade-up mt-2.5 rounded-lg bg-[#2b2118] p-2.5 text-center text-[#f3e7d0]">
           <p className="text-[12px] font-bold leading-snug">{pay === 'token'
-            ? <>돋보기 1개를 써서 결론을 볼까요?<span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">남은 돋보기 {peek.tokens}개 · 남은 돋보기는 하나에 50점</span></>
-            : <>돋보기가 없어요. 피스 1개로 볼까요?{peek.pieces !== null && <span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">보유 피스 {peek.pieces}개</span>}</>}</p>
+            ? <>{say('돋보기 1개를 써서 결론을 볼까요?')}<span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">{sayX('남은 돋보기 {0}개 · 남은 돋보기는 하나에 50점', peek.tokens)}</span></>
+            : <>{sayX('돋보기가 없어요. 피스 1개로 볼까요?{0}', peek.pieces !== null && <span className="mt-0.5 block text-[10.5px] text-[#f3e7d0]/55">{sayX('보유 피스 {0}개', peek.pieces)}</span>)}</>}</p>
           <div className="mt-2 flex gap-1.5">
-            <button type="button" onClick={() => { setAsk(false); play('tap'); }} className="ms-press flex-1 rounded-md bg-white/10 py-2 text-[12px] font-black">그만두기</button>
-            <button type="button" disabled={busy} onClick={go} className="ms-press flex-1 rounded-md bg-[#e0a43a] py-2 text-[12px] font-black text-[#2b2118] disabled:opacity-50">{busy ? '여는 중…' : '결론 보기'}</button>
+            <button type="button" onClick={() => { setAsk(false); play('tap'); }} className="ms-press flex-1 rounded-md bg-white/10 py-2 text-[12px] font-black">{say('그만두기')}</button>
+            <button type="button" disabled={busy} onClick={go} className="ms-press flex-1 rounded-md bg-[#e0a43a] py-2 text-[12px] font-black text-[#2b2118] disabled:opacity-50">{busy ? say('여는 중…') : say('결론 보기')}</button>
           </div>
         </div>
       )}
-      {!can && <p className="mt-1.5 text-[10.5px] font-bold leading-snug text-[#2b2118]/55">돋보기가 없어요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 볼 수 있어요)</p>}
+      {!can && <p className="mt-1.5 text-[10.5px] font-bold leading-snug text-[#2b2118]/55">{say('돋보기가 없어요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 볼 수 있어요)')}</p>}
       {err && <p className="mt-1.5 text-center text-[11.5px] font-black text-[#b8292c]">{err}</p>}
-      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label="새 단서" />}
+      {fresh && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#d0473f] ring-2 ring-white" aria-label={say('새 단서')} />}
     </div>
   );
 }
@@ -335,8 +333,8 @@ function Empty() {
   return (
     <div className="mx-auto mt-6 max-w-[320px] rounded-[18px] bg-[#fbf6ec] px-5 pb-6 pt-5 text-center text-[#2b2118] shadow-[0_10px_24px_rgba(0,0,0,.35)] ring-1 ring-[#d8c8a8] [transform:rotate(-.6deg)]">
       <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#d9c08c] text-[#3a2a14]"><Clock size={24} strokeWidth={2.6} /></span>
-      <p className="mt-3 text-[15px] font-black leading-snug">단서를 모으면 여기<br />시간 순서로 쌓여요</p>
-      <p className="mt-2 text-[12px] font-bold leading-relaxed text-[#2b2118]/60">단서에 적힌 시각이 날짜별로 정리돼요. 같은 시각의 기록은 나란히 놓이니, 서로 어긋나는 곳을 찾아보세요.</p>
+      <p className="mt-3 text-[15px] font-black leading-snug">{sayX('단서를 모으면 여기{0}시간 순서로 쌓여요', <br />)}</p>
+      <p className="mt-2 text-[12px] font-bold leading-relaxed text-[#2b2118]/60">{say('단서에 적힌 시각이 날짜별로 정리돼요. 같은 시각의 기록은 나란히 놓이니, 서로 어긋나는 곳을 찾아보세요.')}</p>
       <div className="mx-auto mt-4 w-[200px] space-y-2 opacity-40" aria-hidden>
         {[70, 52, 84].map((w, i) => <div key={i} className="flex items-center gap-2"><span className="w-9 font-mono text-[10px] font-black">--:--</span><span className="h-2 w-2 rounded-full bg-[#c9884a]" /><span className="h-2 rounded-full bg-[#2b2118]/25" style={{ width: `${w}%` }} /></div>)}
       </div>

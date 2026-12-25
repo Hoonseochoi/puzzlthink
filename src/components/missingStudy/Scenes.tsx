@@ -2,6 +2,7 @@
 // Portrait 100 × 170, cropped to fill.
 import { StudyArt } from './StudyArt';
 import { Pic, SCENE } from './Art';
+import { say } from '@/lib/missingStudy/say';
 
 const INK = '#2b2118';
 
@@ -106,13 +107,13 @@ function SceneBgSvg({ bg }: { bg: Bg }) {
       <rect x="6" y="14" width="46" height="34" fill="#a57a48" stroke="#3a2816" strokeWidth=".8" />
       {[[10, 18, '#e8e2d4'], [24, 20, '#f2ece0'], [38, 17, '#e8e2d4'], [14, 32, '#fff6c8'], [31, 33, '#f2ece0']].map(([x, y, c], i) => <g key={i} transform={`rotate(${i % 2 ? 4 : -4} ${x} ${y})`}><rect x={x as number} y={y as number} width="10" height="11" fill={c as string} /><rect x={(x as number) + 1} y={(y as number) + 1} width="8" height="7" fill={i === 1 ? '#5d5548' : '#4a5a7a'} opacity=".7" /><circle cx={(x as number) + 5} cy={(y as number) + 0.6} r=".9" fill="#c0392b" /></g>)}
       <path d="M 15 18.6 L 29 20.6 L 43 17.6 M 29 20.6 L 19 32.6 M 29 20.6 L 36 33.6" stroke="#c0392b" strokeWidth=".5" fill="none" />
-      <rect x="20" y="4" width="60" height="7" rx="1.4" fill="#f4ead6" /><text x="50" y="9.2" fontSize="4.2" fontWeight="900" textAnchor="middle" fill="#1d1d22">솔밭경찰서 · 수사과</text>
+      <rect x="20" y="4" width="60" height="7" rx="1.4" fill="#f4ead6" /><text x="50" y="9.2" fontSize="4.2" fontWeight="900" textAnchor="middle" fill="#1d1d22">{say('솔밭경찰서 · 수사과')}</text>
       {/* desk with a lamp, files, a mug */}
       <rect x="0" y="104" width="100" height="66" fill="#211b18" />
       <ellipse cx="72" cy="104" rx="34" ry="22" fill="url(#ms-desklamp)" />
       <path d="M 0 104 L 100 104" stroke="#5a4636" strokeWidth="1.2" />
       <rect x="10" y="98" width="22" height="6" fill="#c9a24a" stroke="#3a2816" strokeWidth=".5" /><rect x="12" y="95" width="20" height="3.6" fill="#e8d9b0" stroke="#3a2816" strokeWidth=".4" />
-      <text x="21" y="102.4" fontSize="2.4" fontWeight="900" textAnchor="middle" fill="#3a2816">사건 파일 No.01</text>
+      <text x="21" y="102.4" fontSize="2.4" fontWeight="900" textAnchor="middle" fill="#3a2816">{say('사건 파일 No.01')}</text>
       <path d="M 66 104 L 70 90 L 74 90 L 72 104 Z" fill="#2a2d36" /><path d="M 64 90 C 64 84 80 84 80 90 Z" fill="#2f5a46" stroke="#0a0a0a" strokeWidth=".4" />
       <rect x="84" y="97" width="6" height="7" rx="1" fill="#e6dfcf" />
       <rect width="100" height="170" fill="#0a1020" opacity=".15" />

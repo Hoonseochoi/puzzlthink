@@ -17,6 +17,7 @@ import type { LockFeedback } from '../missingStudy/Locks';
 import OneStrokeBoard from '../logic/OneStrokeBoard';
 import HitoriBoard from '../logic/HitoriBoard';
 import { Note, RulesButton } from './Locks2';
+import { say, sayAll } from '@/lib/missingStudy/say';
 
 const GOLD = '#d4b06a';
 
@@ -38,7 +39,7 @@ export function LogicLock({ spec, board, onSubmit, onRules }: { spec: LockSpec; 
     if (r === 'open') { play('unlock'); buzz([20, 40, 80]); }
     if (r === 'wrong') { play('wrong'); window.setTimeout(() => setState('idle'), 1200); }
   };
-  const retry = sent && state === 'idle' ? <button type="button" onClick={() => void send(sent)} className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 보내기</button> : null;
+  const retry = sent && state === 'idle' ? <button type="button" onClick={() => void send(sent)} className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f]" style={{ background: GOLD }}>{say('다시 보내기')}</button> : null;
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
@@ -47,9 +48,9 @@ export function LogicLock({ spec, board, onSubmit, onRules }: { spec: LockSpec; 
         ? <TrailPad board={board} label={spec.title} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />
         : board.type === 'onestroke' ? <StrokeBoard board={board} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />
           : <HitoriPad board={board} done={state === 'open' || state === 'busy'} onFilled={(code) => void send(code)} />}
-      <p className="text-center text-[11px] font-bold text-white/55">{HOW[board.type]}</p>
+      <p className="text-center text-[11px] font-bold text-white/55">{sayAll(HOW)[board.type]}</p>
       <div className="flex items-center gap-2"><RulesButton onRules={onRules} />{retry}</div>
-      <Note state={state} wrong="규칙은 맞는데 열리지 않는다. 다시 살펴보자" />
+      <Note state={state} wrong={say('규칙은 맞는데 열리지 않는다. 다시 살펴보자')} />
     </div>
   );
 }
@@ -175,21 +176,21 @@ function TrailPad({ board, label, done, onFilled }: { board: Extract<Logic2Board
       {/* taps */}
       {Array.from({ length: n * n }, (_, i) => i).filter((i) => walkable(board, i) && !fixed(i)).map((i) => {
         const { x, y } = xy(i);
-        return <rect key={`t${i}`} role="button" aria-label={`눈 ${Math.floor(i / n)}-${i % n}${marked[i] ? ' · 발자국' : ''}`} x={x - TC / 2} y={y - TC / 2} width={TC} height={TC} fill="transparent" onClick={() => toggle(i)} />;
+        return <rect key={`t${i}`} role="button" aria-label={say('눈 {0}-{1}{2}', Math.floor(i / n), i % n, marked[i] ? say(' · 발자국') : '')} x={x - TC / 2} y={y - TC / 2} width={TC} height={TC} fill="transparent" onClick={() => toggle(i)} />;
       })}
     </svg>
     <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-white/60">
-      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><Print x={0} y={0} deep color="#c9d8ef" /></svg>남은 자국</span>
-      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><ellipse rx={10} ry={8} fill="none" stroke="#c9d8ef" strokeWidth={2} strokeDasharray="3 3" /></svg>헤집은 자리</span>
-      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={6} fill="#2d2a26" /><circle r={3.5} fill="#ffe7a8" /></svg>가로등</span>
-      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={9} fill="#857b70" /><circle r={6} fill="#f4f6f8" /></svg>돌 화분</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><Print x={0} y={0} deep color="#c9d8ef" /></svg>{say('남은 자국')}</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><ellipse rx={10} ry={8} fill="none" stroke="#c9d8ef" strokeWidth={2} strokeDasharray="3 3" /></svg>{say('헤집은 자리')}</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={6} fill="#2d2a26" /><circle r={3.5} fill="#ffe7a8" /></svg>{say('가로등')}</span>
+      <span className="inline-flex items-center gap-1"><svg viewBox="-13 -13 26 26" className="h-4 w-4"><circle r={9} fill="#857b70" /><circle r={6} fill="#f4f6f8" /></svg>{say('돌 화분')}</span>
     </div>
     {!done && <ClearButton onClear={() => setMarked(new Array(n * n).fill(false))} />}
   </div>;
 }
 
 function ClearButton({ onClear }: { onClear: () => void }) {
-  return <button type="button" onClick={() => { play('whoosh'); onClear(); }} className="ms-press inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white/75"><RotateCcw size={11} />지우기</button>;
+  return <button type="button" onClick={() => { play('whoosh'); onClear(); }} className="ms-press inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-[11px] font-bold text-white/75"><RotateCcw size={11} />{say('지우기')}</button>;
 }
 
 function StrokeBoard({ board, done, onFilled }: { board: Extract<Logic2Board, { type: 'onestroke' }>; done: boolean; onFilled: (code: string) => void }) {
@@ -241,7 +242,7 @@ export function KnifeSlotsLock({ spec, onSubmit, onRules }: { spec: LockSpec; on
   const [inSlot, setInSlot] = useState<(string | null)[]>(() => KNIFE_SLOTS.map(() => null));
   const [held, setHeld] = useState<string | null>(null);
   const [state, setState] = useState<LockFeedback>('idle');
-  const tray = KNIVES.filter((k) => !inSlot.includes(k.id));
+  const tray = sayAll(KNIVES).filter((k) => !inSlot.includes(k.id));
   const busy = state === 'busy' || state === 'open';
   const send = async (slots: (string | null)[]) => {
     setState('busy');
@@ -258,7 +259,7 @@ export function KnifeSlotsLock({ spec, onSubmit, onRules }: { spec: LockSpec; on
     const next = inSlot.map((x, k) => (k === i ? held : x));
     play('line'); buzz(10);
     setInSlot(next); setHeld(null);
-    if (KNIVES.every((k) => next.includes(k.id))) void send(next);
+    if (sayAll(KNIVES).every((k) => next.includes(k.id))) void send(next);
   };
   const W = 300, H = 476, trayTop = 246;
   return (
@@ -272,32 +273,32 @@ export function KnifeSlotsLock({ spec, onSubmit, onRules }: { spec: LockSpec; on
         </defs>
         <rect x={10} y={TOP - 8} width={W - 20} height={DEPTH + 22} rx={10} fill="url(#kb-wood)" stroke="#3b1f0c" strokeWidth={2} />
         {KNIFE_SLOTS.map((slot, i) => {
-          const knife = KNIVES.find((k) => k.id === inSlot[i]);
-          return <g key={i} onClick={() => tapSlot(i)} className={busy ? '' : 'cursor-pointer'} role="button" aria-label={`${i + 1}번 칸${knife ? ` · ${knife.label}` : ''}`}>
+          const knife = sayAll(KNIVES).find((k) => k.id === inSlot[i]);
+          return <g key={i} onClick={() => tapSlot(i)} className={busy ? '' : 'cursor-pointer'} role="button" aria-label={say('{0}번 칸{1}', i + 1, knife ? ` · ${knife.label}` : '')}>
             <rect x={SLOT_X(i) - 26} y={TOP - 56} width={52} height={DEPTH + 66} fill="transparent" />
             <path d={bladePath(SLOT_X(i), TOP, slot)} fill="#1a0f07" stroke={held && !knife ? '#ffe29a' : '#2c1708'} strokeWidth={held && !knife ? 1.6 : 1} strokeDasharray={held && !knife ? '4 3' : undefined} />
             {knife && <><path d={bladePath(SLOT_X(i), TOP, knife)} fill="url(#kb-steel)" opacity={0.92} /><Handle cx={SLOT_X(i)} bottom={TOP - 6} /></>}
             <text x={SLOT_X(i)} y={TOP + DEPTH + 10} textAnchor="middle" fontSize={10} fontWeight={800} fill="#f3d9a8" opacity={0.8}>{i + 1}</text>
           </g>;
         })}
-        <text x={W / 2} y={trayTop - 8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#ffffff" opacity={0.55}>건조대의 칼</text>
+        <text x={W / 2} y={trayTop - 8} textAnchor="middle" fontSize={11} fontWeight={800} fill="#ffffff" opacity={0.55}>{say('건조대의 칼')}</text>
         {tray.map((k, j) => {
           const cx = 75 + j * 75, on = held === k.id;
-          return <g key={k.id} onClick={() => { if (busy) return; play('tap'); setHeld(on ? null : k.id); }} className={busy ? '' : 'cursor-pointer'} role="button" aria-label={`${k.label}${on ? ' · 고름' : ''}`}>
+          return <g key={k.id} onClick={() => { if (busy) return; play('tap'); setHeld(on ? null : k.id); }} className={busy ? '' : 'cursor-pointer'} role="button" aria-label={`${k.label}${on ? say(' · 고름') : ''}`}>
             <rect x={cx - 32} y={trayTop} width={64} height={H - trayTop - 4} rx={12} fill={on ? 'rgba(212,176,106,.22)' : 'rgba(255,255,255,.05)'} stroke={on ? GOLD : 'rgba(255,255,255,.12)'} strokeWidth={on ? 2 : 1} />
             <Handle cx={cx} bottom={trayTop + 54} lift={on} />
             <path d={bladePath(cx, trayTop + 56, k)} fill="url(#kb-steel)" />
             <text x={cx} y={H - 12} textAnchor="middle" fontSize={11} fontWeight={900} fill={on ? '#ffe29a' : '#ffffff'} opacity={on ? 1 : 0.75}>{k.label}</text>
           </g>;
         })}
-        {tray.length === 0 && <text x={W / 2} y={trayTop + 100} textAnchor="middle" fontSize={12} fontWeight={800} fill="#ffffff" opacity={0.45}>남은 칼을 다 꽂았다</text>}
+        {tray.length === 0 && <text x={W / 2} y={trayTop + 100} textAnchor="middle" fontSize={12} fontWeight={800} fill="#ffffff" opacity={0.45}>{say('남은 칼을 다 꽂았다')}</text>}
       </svg>
-      <p className="text-center text-[11px] font-bold text-white/55">{held ? '꽂을 칸을 누르세요' : '칼을 고른 뒤 칸을 누르면 꽂힌다 · 꽂힌 칼을 누르면 뽑힌다'}</p>
+      <p className="text-center text-[11px] font-bold text-white/55">{held ? say('꽂을 칸을 누르세요') : say('칼을 고른 뒤 칸을 누르면 꽂힌다 · 꽂힌 칼을 누르면 뽑힌다')}</p>
       <div className="flex items-center gap-2">
         <RulesButton onRules={onRules} />
-        <button type="button" disabled={busy} onClick={() => { play('whoosh'); setInSlot(KNIFE_SLOTS.map(() => null)); setHeld(null); }} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15 disabled:opacity-40"><RotateCcw size={12} />다시</button>
+        <button type="button" disabled={busy} onClick={() => { play('whoosh'); setInSlot(KNIFE_SLOTS.map(() => null)); setHeld(null); }} className="ms-press inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/15 disabled:opacity-40"><RotateCcw size={12} />{say('다시')}</button>
       </div>
-      <Note state={state} wrong="칼이 칸에 맞지 않는다. 날의 길이와 폭을 다시 보자" />
+      <Note state={state} wrong={say('칼이 칸에 맞지 않는다. 날의 길이와 폭을 다시 보자')} />
     </div>
   );
 }

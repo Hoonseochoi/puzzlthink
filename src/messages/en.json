@@ -7495,6 +7495,8 @@
     "helpShort": "Help {n}"
   },
   "PuzzleCrimeRecords": {
+    "unseen": "{sub}, not seen yet",
+    "gradeSeal": "Detective grade {grade}",
     "title": "My case records",
     "endings": "Ending collection",
     "guest": "Sign in to keep the endings you have seen and your detective grade.",

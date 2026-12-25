@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl';
 import type { ArtId, CharId, Clue, EndingScene, Expr, HintTarget, ReportField, Sealed, StatementView } from '@/lib/missingStudy/types';
 import { CHAR, EPISODE, LOCK } from '@/lib/missingStudy/episode1';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
-import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, type Why, msRanking } from '@/lib/missingStudy/client';
+import { clock, type Evidence, type MsResult, type RankRow, type ReportAnswers, type Why, msRanking, nickIn } from '@/lib/missingStudy/client';
 import { HalfBody, Portrait } from './Cast';
 import { ClueFace, ClueTile, LetterLine } from './ClueCard';
 import { type Peek, Timeline } from './Timeline';
@@ -27,6 +27,7 @@ import { CardFilter, type CardFilterState, passes } from './CardFilter';
 import { CombineBench, type CombineOutcome } from './CombineBench';
 import { TrueRankingBoard } from './TrueRanking';
 import EvidenceAd, { EVIDENCE_AD_EVERY, adAfter } from './EvidenceAd';
+import { crimeLang, say, sayAll, sayX } from '@/lib/missingStudy/say';
 
 // ── Intro ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -193,12 +194,12 @@ export function ClueViewer({ clue, no, pinned, onPin, onClose, titleOf, extra }:
         <div className={`${extra ? 'max-h-[44dvh]' : 'max-h-[66dvh]'} overflow-y-auto rounded-[18px]`}><ClueFace clue={clue} no={no} titleOf={titleOf} /></div>
         {extra}
         <div className="mt-3 rounded-2xl bg-[#231a14] p-3 ring-1 ring-white/10">
-          <p className="mb-2 flex items-center gap-1 text-[12px] font-black text-[#f3e7d0]/70"><Pin size={12} />누구에 관한 단서일까? 핀으로 붙이기</p>
+          <p className="mb-2 flex items-center gap-1 text-[12px] font-black text-[#f3e7d0]/70"><Pin size={12} />{say('누구에 관한 단서일까? 핀으로 붙이기')}</p>
           <div className="grid grid-cols-4 gap-2">{order.map((s) => <button key={s.id} type="button" onClick={() => { onPin(pinned === s.id ? null : s.id); play('tap'); buzz(8); }}
             className={`ms-press flex flex-col items-center rounded-2xl p-1.5 ${pinned === s.id ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/5 text-[#f3e7d0]'}`}>
             <Portrait id={s.id} size={40} expr={pinned === s.id ? 'nervous' : 'neutral'} /><span className="mt-0.5 text-[10.5px] font-black">{s.name}</span></button>)}</div>
         </div>
-        <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl bg-white/10 py-3.5 text-[14px] font-black text-white">닫기</button>
+        <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl bg-white/10 py-3.5 text-[14px] font-black text-white">{say('닫기')}</button>
         {/* the evidence banner: below 닫기, past a wide empty band (./EvidenceAd) */}
         <EvidenceAd gap="end" />
       </div>
@@ -264,7 +265,7 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
 }) {
   const { id: episode, LOCK: locks, hintFree } = useEpisode();
   // EP.1's chips have their own short names; a later episode names a target by its lock's title
-  const nameOf = (t: HintTarget) => (episode === 'ep1' ? TARGET_NAME[t] : locks[t]?.title ?? (t === 'report' ? '신고' : t === 'testimony' ? '진술' : t));
+  const nameOf = (t: HintTarget) => (episode === 'ep1' ? sayAll(TARGET_NAME)[t] : locks[t]?.title ?? (t === 'report' ? say('신고') : t === 'testimony' ? say('진술') : t));
   const next = texts.length + 1;
   const free = locks[target]?.freeHints ?? hintFree[target] ?? 0;
   const costOf = (tier: number) => (tier <= free ? 0 : tier);
@@ -275,7 +276,7 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
       <div className="ms-sheet w-full max-w-[460px] rounded-t-[28px] bg-[#231a14] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-[#f3e7d0] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-white/20" />
         <div className="flex items-center justify-between">
-          <p className="flex items-center gap-1.5 text-[17px] font-black"><Lightbulb size={18} className="text-[#ffd56a]" />힌트</p>
+          <p className="flex items-center gap-1.5 text-[17px] font-black"><Lightbulb size={18} className="text-[#ffd56a]" />{say('힌트')}</p>
           <Magnifiers n={tokens} />
         </div>
         <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1">{open.map((t) => <button key={t} type="button" onClick={() => setTarget(t)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-black ${t === target ? 'bg-[#e0a43a] text-[#2b2118]' : 'bg-white/8 text-[#f3e7d0]/70 ring-1 ring-white/10'}`}>{nameOf(t)}</button>)}</div>
@@ -284,20 +285,20 @@ export function HintSheet({ target, setTarget, open, texts, tokens, member, piec
             const got = texts[tier - 1];
             return <li key={tier} className={`rounded-2xl p-3.5 ${got ? 'bg-[#f9f2e4] text-[#2b2118]' : 'bg-white/5 ring-1 ring-white/10'}`}>
               <p className={`flex items-center justify-between text-[12px] font-black ${got ? 'text-[#8a5c12]' : 'text-[#f3e7d0]/60'}`}>
-                <span>{['①', '②', '③'][tier - 1]} {['어디를 볼까', '무엇을 할까', '정답'][tier - 1]}</span><span>{costOf(tier) ? `돋보기 ${tier}개` : '무료'}</span>
+                <span>{['①', '②', '③'][tier - 1]} {[say('어디를 볼까'), say('무엇을 할까'), say('정답')][tier - 1]}</span><span>{costOf(tier) ? say('돋보기 {0}개', tier) : say('무료')}</span>
               </p>
               {got ? <p className="ms-fade-up mt-1 text-[14px] font-bold leading-relaxed">{got}</p> : tier === next ? (
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" disabled={busy || short > 0} onClick={() => onBuy(tier, 'token')} className="ms-press flex-1 rounded-xl bg-[#e0a43a] py-3 text-[13.5px] font-black text-[#2b2118] disabled:opacity-35">{cost ? `돋보기 ${cost}개로 보기` : '무료로 보기'}</button>
-                  {short > 0 && (member ? <button type="button" disabled={busy || (pieces !== null && pieces < short)} onClick={() => onBuy(tier, 'piece')} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[13px] font-black text-white ring-1 ring-white/20 disabled:opacity-35">모자란 {short}개를 피스 {short}개로{pieces !== null ? ` (보유 ${pieces})` : ''}</button>
-                    : <p className="w-full text-[11.5px] font-bold text-[#f3e7d0]/55">돋보기가 모자라요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 살 수 있어요)</p>)}
+                  <button type="button" disabled={busy || short > 0} onClick={() => onBuy(tier, 'token')} className="ms-press flex-1 rounded-xl bg-[#e0a43a] py-3 text-[13.5px] font-black text-[#2b2118] disabled:opacity-35">{cost ? say('돋보기 {0}개로 보기', cost) : say('무료로 보기')}</button>
+                  {short > 0 && (member ? <button type="button" disabled={busy || (pieces !== null && pieces < short)} onClick={() => onBuy(tier, 'piece')} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[13px] font-black text-white ring-1 ring-white/20 disabled:opacity-35">{sayX('모자란 {0}개를 피스 {1}개로{2}', short, short, pieces !== null ? say(' (보유 {0})', pieces) : '')}</button>
+                    : <p className="w-full text-[11.5px] font-bold text-[#f3e7d0]/55">{say('돋보기가 모자라요. 잠금을 풀거나 숨은 단서를 찾으면 늘어나요. (로그인하면 피스로 살 수 있어요)')}</p>)}
                 </div>
-              ) : <p className="mt-1 text-[12px] text-[#f3e7d0]/35">앞 단계를 먼저 보세요</p>}
+              ) : <p className="mt-1 text-[12px] text-[#f3e7d0]/35">{say('앞 단계를 먼저 보세요')}</p>}
             </li>;
           })}
         </ol>
         {error && <p className="mt-2 text-center text-[12px] font-black text-[#ff9a9a]">{error}</p>}
-        <p className="mt-3 text-center text-[11px] font-bold text-[#f3e7d0]/45">남은 돋보기는 하나에 50점. 힌트 없이 풀수록 점수가 높아요.</p>
+        <p className="mt-3 text-center text-[11px] font-bold text-[#f3e7d0]/45">{say('남은 돋보기는 하나에 50점. 힌트 없이 풀수록 점수가 높아요.')}</p>
       </div>
     </div>
   );
@@ -442,10 +443,10 @@ export function Report({ clues, picks, decisive, draft, setDraft, onSubmit, onBa
 /** A turning point: one line, full screen, on black, until tapped. */
 export function MomentCutIn({ text, onClose }: { text: string; onClose: () => void }) {
   return (
-    <button type="button" onClick={onClose} className="ms-cutin fixed inset-0 z-[118] flex flex-col items-center justify-center bg-[#07050a]/95 px-8 text-center" aria-label="계속">
+    <button type="button" onClick={onClose} className="ms-cutin fixed inset-0 z-[118] flex flex-col items-center justify-center bg-[#07050a]/95 px-8 text-center" aria-label={say('계속')}>
       <span className="ms-cutin-strip mb-6 h-px w-40 bg-[#b8292c]" />
       <p className="ms-cutin-line break-keep text-[24px] font-black leading-relaxed text-[#fff1e6] [text-shadow:0_0_24px_rgba(184,41,44,.6)]">{text}</p>
-      <span className="mt-8 text-[11px] font-black tracking-[0.3em] text-white/40">눌러서 계속</span>
+      <span className="mt-8 text-[11px] font-black tracking-[0.3em] text-white/40">{say('눌러서 계속')}</span>
     </button>
   );
 }
@@ -493,11 +494,11 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
   const ln = sc.lines[line];
   const speaker = ln?.who;
   return (
-    <button type="button" onClick={advance} className="relative flex h-full w-full flex-col overflow-hidden text-left" aria-label="다음">
+    <button type="button" onClick={advance} className="relative flex h-full w-full flex-col overflow-hidden text-left" aria-label={say('다음')}>
       <div key={i} className="ms-fade absolute inset-0"><SceneBg bg={sc.bg} /></div>
       {i === 0 && line === 0 && <div className="ms-title-card pointer-events-none absolute inset-x-0 top-[18%] z-20 text-center">
         <p className="text-[11px] font-black tracking-[0.4em] text-[#ffd98a]">{result.script.sub}</p>
-        <p className="mt-1 text-[34px] font-black text-white drop-shadow-[0_4px_12px_rgba(0,0,0,.6)]">「{result.script.title}」</p>
+        <p className="mt-1 text-[34px] font-black text-white drop-shadow-[0_4px_12px_rgba(0,0,0,.6)]">{sayX('「{0}」', result.script.title)}</p>
       </div>}
       <div className="relative z-10 mt-auto flex items-end justify-center gap-2 px-4">
         {sc.cast?.map((c) => <span key={c.id} className={`transition duration-300 ${speaker && speaker !== c.id ? 'opacity-60 saturate-50' : 'ms-bob'}`}><HalfBody id={c.id} expr={c.expr as Expr} height={330} /></span>)}
@@ -505,7 +506,7 @@ export function EndingPlayer({ result, onDone }: { result: MsResult; onDone: () 
       <div className="relative z-20 mx-3 mb-[max(env(safe-area-inset-bottom),14px)] rounded-3xl bg-[#140f0b]/92 p-4 ring-1 ring-white/10 backdrop-blur">
         {speaker && <p className="mb-1 flex items-center gap-2"><Portrait id={speaker} expr={(sc.cast?.find((c) => c.id === speaker)?.expr ?? 'neutral') as Expr} size={40} /><span className="inline-block rounded-full px-3 py-0.5 text-[12px] font-black text-[#2b2118]" style={{ background: people[speaker]?.color ?? "#d4b06a" }}>{people[speaker]?.name ?? ""}</span></p>}
         <p key={`${i}-${line}`} className={`ms-type text-[16px] font-bold leading-relaxed ${speaker ? 'text-white' : 'text-[#f3e7d0]/90 italic'}`}>{ln?.text}</p>
-        <p className="mt-2 text-right text-[11px] font-black text-white/40">눌러서 계속 ▸</p>
+        <p className="mt-2 text-right text-[11px] font-black text-white/40">{say('눌러서 계속 ▸')}</p>
       </div>
     </button>
   );
@@ -631,8 +632,8 @@ export function RankingSheet({ onClose }: { onClose: () => void }) {
   const [rows, setRows] = useState<RankRow[] | null>(null);
   const { id: episode } = useEpisode();
   useEffect(() => { msRanking(episode, 30).then(({ data }) => setRows(data ?? [])); }, [episode]);
-  return <RankingFrame onClose={onClose} title={tab === 'all' ? '명탐정 랭킹' : t('title')}
-    sub={tab === 'all' ? '회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순' : t('rule')}>
+  return <RankingFrame onClose={onClose} title={tab === 'all' ? say('명탐정 랭킹') : t('title')}
+    sub={tab === 'all' ? say('회원마다 처음 끝까지 푼 기록 하나 · 점수 높은 순, 같으면 빠른 순') : t('rule')}>
     {/* 종합 랭킹 (ms_ranking, first runs) | 추리 랭킹 (ms_true_ranking: TRUE END only, 첫 플레이 | 재도전) */}
     <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-black/30 p-1" role="tablist">
       {(['all', 'true'] as const).map((k) => (
@@ -653,7 +654,7 @@ function RankingFrame({ children, onClose, title, sub }: { children: ReactNode; 
           <p className="flex items-center gap-1.5 text-[17px] font-black"><Trophy size={18} className="text-[#ffd98a]" />{title}</p>
           <p className="mt-0.5 break-keep text-[11.5px] font-bold text-[#f3e7d0]/50">{sub}</p>
         </div>
-        <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label="닫기"><X size={17} /></button>
+        <button type="button" onClick={onClose} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10" aria-label={say('닫기')}><X size={17} /></button>
       </div>
       {children}
     </div>
@@ -662,8 +663,8 @@ function RankingFrame({ children, onClose, title, sub }: { children: ReactNode; 
 const MEDAL = ['#f2c53d', '#c9d2dc', '#d39a62'];
 const ENDING_CHIP = (e: string) => e === 'true' ? { bg: '#ffd98a', label: 'TRUE' } : e === 'normal' ? { bg: '#9fc4ff', label: 'NORMAL' } : { bg: '#ff9a9a', label: 'BAD' };
 export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: boolean }) {
-  if (!rows) return <p className="py-6 text-center text-[13px] opacity-60">불러오는 중…</p>;
-  if (!rows.length) return <p className="py-6 text-center text-[13px] opacity-60">아직 기록이 없어요. 첫 번째 탐정이 되어 보세요.</p>;
+  if (!rows) return <p className="py-6 text-center text-[13px] opacity-60">{say('불러오는 중…')}</p>;
+  if (!rows.length) return <p className="py-6 text-center text-[13px] opacity-60">{say('아직 기록이 없어요. 첫 번째 탐정이 되어 보세요.')}</p>;
   return <ol className="space-y-1.5">{rows.map((r, i) => {
     const chip = ENDING_CHIP(r.ending);
     const gap = i > 0 && r.rank > rows[i - 1].rank + 1;
@@ -673,8 +674,8 @@ export function RankingList({ rows, light }: { rows: RankRow[] | null; light?: b
         <span className="flex w-7 shrink-0 justify-center font-mono text-[15px] font-black">{r.rank <= 3 ? <span className="flex h-6 w-6 items-center justify-center rounded-full text-[12px] text-[#2b2118]" style={{ background: MEDAL[r.rank - 1] }}>{r.rank}</span> : r.rank}</span>
         {r.grade ? <GradeSeal grade={r.grade} size={26} /> : <span className="h-[26px] w-[26px] shrink-0" />}
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
-          <span className="truncate text-[14px] font-black">{r.nickname}</span>
-          {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">나</span>}
+          <span className="truncate text-[14px] font-black">{nickIn(r.nickname, crimeLang())}</span>
+          {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">{say('나')}</span>}
         </span>
         <span className="shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-black" style={{ background: chip.bg, color: '#2b2118' }}>{chip.label}</span>
         <span className="flex w-[52px] shrink-0 flex-col items-end leading-tight">

@@ -6,7 +6,7 @@
 // endings and its 「그 후」. The server (ms_* RPCs, episode 'ep2') checks every code, every place looked at, every card
 // held up and every combination, and sends what each opens; this file draws the screens on top of the shared run
 // (lib/missingStudy/useCrimeRun) and the shared pieces of components/missingStudy.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { forgetLayer, hasLayer, popLayerThen, pushLayer } from '@/lib/backStack';
 import { ArrowLeft, Archive, BookOpen, Check, ChevronRight, Clock, Eye, Gavel, Hourglass, KeyRound, Lightbulb, Lock, Mail, Map as MapIcon, Menu, MessageCircle, RotateCcw, Search, Smartphone, Snowflake, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useWallet } from '@/lib/pieceWallet';
@@ -41,6 +41,7 @@ import { BellsLock, BlocksLock, CipherLock, GyulhapLock, HiddenWordLock, MagicLo
 import { CHOI_PHONE_GYULHAP, CHOI_PHONE_HAPS, CAMERA2, LOGIC2, PARK_SAFE, STUDY_BLOCKSTACK } from '@/lib/missingStudy/puzzles2';
 import { KnifeSlotsLock, LogicLock } from './LogicLock';
 import { CameraLock } from './CameraLock';
+import { say, sayAll, sayX, setCrimeLang } from '@/lib/missingStudy/say';
 
 const INK = '#15110d', GOLD = '#d4b06a';
 const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -49,8 +50,12 @@ type Sheet = { kind: 'lock'; id: LockId } | { kind: 'obj'; room: Room['id']; obj
 const PHONE_LOCK: Record<Phone, LockId | null> = { son: 'son-phone', ahn: null, park: 'park-phone', choi: 'choi-phone', kim: 'kim-phone' };
 const PHONE_NAME: Record<Phone, string> = { son: '도련님 폰', ahn: '가정부 폴더폰', park: '박비서 폰', choi: '회장 폰', kim: '김변호사 폰' };
 
-export default function MansionGame({ onExit }: { onExit: () => void }) {
-  return <EpisodeProvider episode={EPISODE2}><Mansion onExit={onExit} /></EpisodeProvider>;
+/** words: the dictionary of the game's language (lib/missingStudy/say); null is Korean, as it is written. */
+export default function MansionGame({ onExit, words = null }: { onExit: () => void; words?: Record<string, string> | null }) {
+  useState(() => setCrimeLang(words ? 'en' : 'ko', words)); // before the first screen is drawn
+  // a layout effect: it is back before the run's own effects ask the server for its words
+  useLayoutEffect(() => { setCrimeLang(words ? 'en' : 'ko', words); return () => setCrimeLang('ko', null); }, [words]);
+  return <EpisodeProvider episode={sayAll(EPISODE2)}><Mansion onExit={onExit} /></EpisodeProvider>;
 }
 
 function Mansion({ onExit }: { onExit: () => void }) {
@@ -58,16 +63,16 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const toast = useCallback((text: string) => setToast({ key: Date.now(), text }), []);
   const [moment, setMoment] = useState<string | null>(null);
   const pendingOpen = useRef<string | null>(null);
-  const run = useCrimeRun(EPISODE2.id, {
+  const run = useCrimeRun(sayAll(EPISODE2).id, {
     onReveal: (lock, r) => {
-      const look = LOCK2[lock]?.kind === 'look';
+      const look = sayAll(LOCK2)[lock]?.kind === 'look';
       // 1막's hand puzzles stand where a look was: they hand over its card the same way (and a 돋보기, as any lock)
-      const hand = LOCK2[lock]?.kind === 'logic' || LOCK2[lock]?.kind === 'slots';
+      const hand = sayAll(LOCK2)[lock]?.kind === 'logic' || sayAll(LOCK2)[lock]?.kind === 'slots';
       // a look that hands over a card says what was found and where it went
       const got = look ? r.clues?.find((c) => !c.side) ?? r.clues?.[0] : hand ? r.clues?.find((c) => !c.side) : undefined;
-      if (got) { window.setTimeout(() => { toast(`찾았다! 「${got.title}」 · 증거함에 넣었다${hand ? ' · 돋보기 +1' : ''}`); play('clue'); buzz(15); }, hand ? 500 : 0); }
-      else if (r.toast) window.setTimeout(() => { toast(look ? r.toast! : `${r.toast} · 돋보기 +1`); play(look ? 'clue' : 'token'); }, look ? 0 : 500);
-      if (r.act?.title) window.setTimeout(() => setMoment(`${r.act!.no}막 · ${r.act!.title}`), 900);
+      if (got) { window.setTimeout(() => { toast(say('찾았다! 「{0}」 · 증거함에 넣었다{1}', got.title, hand ? say(' · 돋보기 +1') : '')); play('clue'); buzz(15); }, hand ? 500 : 0); }
+      else if (r.toast) window.setTimeout(() => { toast(look ? r.toast! : say('{0} · 돋보기 +1', r.toast)); play(look ? 'clue' : 'token'); }, look ? 0 : 500);
+      if (r.act?.title) window.setTimeout(() => setMoment(say('{0}막 · {1}', r.act!.no, r.act!.title)), 900);
       const first = r.clues?.[0];
       // the notepad: rub it first, the card after
       if (r.rubbing) { window.setTimeout(() => setSheet({ kind: 'rub' }), 300); return; }
@@ -171,7 +176,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // every card this run can show: public, revealed by a lock, a broken line, a caught move, or made by combining
   const registry = useMemo(() => {
     const m = new Map<string, Clue>();
-    for (const c of EPISODE2.clues) m.set(c.id, c);
+    for (const c of sayAll(EPISODE2).clues) m.set(c.id, c);
     for (const r of Object.values(st?.reveals ?? {})) for (const c of r?.clues ?? []) m.set(c.id, c);
     for (const s of st?.statements ?? []) for (const l of s.lines) if (l.gives) m.set(l.gives.id, l.gives);
     for (const w of st?.watch ?? []) if (w.card) m.set(w.card.id, w.card);
@@ -219,13 +224,13 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (r.error) toast(r.error);
     const phone = (Object.entries(PHONE_LOCK).find(([, l]) => l === lock)?.[0] ?? null) as Phone | null;
     const back: Sheet = lock === 'phonebox' ? { kind: 'phones' } : phone ? { kind: 'phone', who: phone } : lock === 'son-proto' ? { kind: 'phone', who: 'son' } : null;
-    if (r.fb === 'open' && LOCK2[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? back : s)), 1200);
+    if (r.fb === 'open' && sayAll(LOCK2)[lock]?.kind !== 'look') window.setTimeout(() => setSheet((s) => (s?.kind === 'lock' && s.id === lock ? back : s)), 1200);
     return r;
   };
   const look = async (lock: LockId) => {
     if (solved.has(lock)) { const c = st?.reveals[lock]?.clues?.[0]; if (c) openCard(registry.get(c.id) ?? c); else play('tap'); return; }
     const fb = await tryLock(lock, '');
-    if (fb !== 'open') toast('아직 볼 수 없다');
+    if (fb !== 'open') toast(say('아직 볼 수 없다'));
   };
   const enterRoom = (r: Room) => {
     play('whoosh'); setRoom(r.id); setLastFloor(r.floor === 2 ? 2 : 1); setVisitNew([]);
@@ -233,7 +238,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (r.id === 'stairs' && !solved.has('look-stairs')) void run.tryLock('look-stairs', '');
   };
   const spotTap = (lock: LockId) => {
-    const spec = LOCK2[lock];
+    const spec = sayAll(LOCK2)[lock];
     if (!spec) return;
     if (spec.kind === 'look') { void look(lock); return; }
     play('tap');
@@ -321,7 +326,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   // ── hints ───────────────────────────────────────────────────────────────────────────────────────────────────────
   const openTargets: HintTarget[] = useMemo(() => {
     if (!inside) return ['door'];
-    const codes = EPISODE2.locks.filter((l) => l.kind !== 'look' && !solved.has(l.id) && l.requires.every((r) => held(r))).map((l) => l.id as HintTarget);
+    const codes = sayAll(EPISODE2).locks.filter((l) => l.kind !== 'look' && !solved.has(l.id) && l.requires.every((r) => held(r))).map((l) => l.id as HintTarget);
     return [...codes, ...(st?.statements?.length ? ['testimony' as HintTarget] : []), 'report'];
   }, [inside, solved, st?.statements, held]);
   // the hint for what is in front of the player, as EP.1 does: the lock on screen, then a code lock of the thing or
@@ -329,7 +334,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const hintHere = (): HintTarget => {
     const open = (id: string | undefined) => id && openTargets.includes(id as HintTarget) ? (id as HintTarget) : null;
     if (sheet?.kind === 'lock' && open(sheet.id)) return sheet.id as HintTarget;
-    const here = sheet?.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room) : current;
+    const here = sheet?.kind === 'obj' ? sayAll(EPISODE2).rooms.find((r) => r.id === sheet.room) : current;
     if (here) {
       const spots = visibleSpots(here, held).filter((x) => (sheet?.kind !== 'obj' || x.at === sheet.obj) && !solved.has(x.lock));
       const lock = spots.map((x) => open(x.lock)).find(Boolean);
@@ -352,7 +357,7 @@ function Mansion({ onExit }: { onExit: () => void }) {
     const { data, error } = await msReport2(st.run, draft.answers, draft.evidence);
     setReportBusy(false);
     const refused = (data as unknown as { error?: string } | null)?.error;
-    if (!data || refused) { toast(refused === 'locked' || error === 'locked' ? REPORT_SHUT : '다시 시도해 주세요'); return; }
+    if (!data || refused) { toast(refused === 'locked' || error === 'locked' ? sayAll(REPORT_SHUT) : say('다시 시도해 주세요')); return; }
     run.patch((p) => (p ? { ...p, finished: true, result: data } : p));
     setReport(false); setEnding('play'); play('stamp');
   };
@@ -360,13 +365,13 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const reportOpen = !st || st.report_open !== false;
   const openReport = () => {
     play('tap');
-    if (!reportOpen) { toast(REPORT_SHUT); return; }
+    if (!reportOpen) { toast(sayAll(REPORT_SHUT)); return; }
     setReport(true);
     if (st) void msPicks(st.run).then(({ data }) => setReportPicks(data?.ok && data.picks ? (data.picks as Record<string, string[]>) : null));
   };
   const wasOpen = useRef(reportOpen);
   useEffect(() => {
-    if (st && !st.finished && !wasOpen.current && reportOpen) toast('신고가 열렸다. 신고하면 사건이 끝난다.');
+    if (st && !st.finished && !wasOpen.current && reportOpen) toast(say('신고가 열렸다. 신고하면 사건이 끝난다.'));
     wasOpen.current = reportOpen;
   }, [reportOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   // a run already finished (a reload): straight to its result
@@ -380,19 +385,19 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (c.id.startsWith('words-')) return [];
     const box = { clue: c, no: i + 1, act: save.acts?.[c.id] ?? 1 };
     if (!tours.length || !tours.includes(c)) return [box];
-    if (c === tours[0]) return [{ ...box, clue: { ...c, title: `평면도 조각 ${tours.length}/7`, summary: `${c.title} · ${c.summary}`, stackLabel: '조각' } }];
+    if (c === tours[0]) return [{ ...box, clue: { ...c, title: say('평면도 조각 {0}/7', tours.length), summary: `${c.title} · ${c.summary}`, stackLabel: say('조각') } }];
     return [{ ...box, clue: { ...c, stack: tours[0].id } }];
   });
   // 회장의 말: the invitation's postscript is the first of seven (bible 17-4), the rest are words-2 … words-7
   const invite = registry.get('invite');
-  const words = [...(invite && heldIds.has('invite') ? [{ ...invite, title: '회장의 말 ① · 초대장 추신', summary: `"${EPISODE2.letter.ps}"` }] : []),
+  const words = [...(invite && heldIds.has('invite') ? [{ ...invite, title: say('회장의 말 ① · 초대장 추신'), summary: `"${sayAll(EPISODE2).letter.ps}"` }] : []),
     ...cards.filter((c) => c.id.startsWith('words-')).sort((a, b) => a.id.localeCompare(b.id))];
   const sheets = (st?.statements ?? []) as StatementView[];
   const heard = save.heard ?? [];
   const newLines = (s: StatementView) => s.lines.filter((l) => !heard.includes(l.id)).length;
   // rooms that still have something to look at or open (the map's gold glow): the dock's map badge
-  const newRooms = EPISODE2.rooms.filter((r) => r.act <= act.no && (!r.hidden || (!!r.key && held(r.key)))
-    && ((!!r.key && !held(r.key) && !!LOCK2[r.key] && !solved.has(r.key as LockId)) || visibleSpots(r, held).some((x) => !solved.has(x.lock)))).length;
+  const newRooms = sayAll(EPISODE2).rooms.filter((r) => r.act <= act.no && (!r.hidden || (!!r.key && held(r.key)))
+    && ((!!r.key && !held(r.key) && !!sayAll(LOCK2)[r.key] && !solved.has(r.key as LockId)) || visibleSpots(r, held).some((x) => !solved.has(x.lock)))).length;
   // ── what is NEW (owner 12/03: everything lit up at once, so what had just opened was lost) ─────────────────────
   // A spot is seen once the player has stood in its room while it was there (save.seen 'spot:<room>:<spot>'). Strong
   // marks (a pulse and a NEW tag) go only on what came since: a spot that turned up in a room already visited, a room
@@ -404,12 +409,12 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const hotRoom = (r: Room) => roomOpen(r) && (seenSet.has(`room:${r.id}`)
     ? openSpots(r).some((x) => !seenSet.has(spotKey(r, x))) : (!!r.key || r.act > 1) && openSpots(r).length > 0);
   const marksReady = !!st && inside && seenSet.has('spots:v1');
-  const hotRooms = marksReady ? EPISODE2.rooms.filter(hotRoom) : [];
+  const hotRooms = marksReady ? sayAll(EPISODE2).rooms.filter(hotRoom) : [];
   const hotKey = hotRooms.map((r) => r.id).join();
   // a save from before these marks: what was already there counts as seen, once
   useEffect(() => {
     if (!st || seenSet.has('spots:v1')) return;
-    const keys = EPISODE2.rooms.filter((r) => seenSet.has(`room:${r.id}`)).flatMap((r) => openSpots(r).map((x) => spotKey(r, x)));
+    const keys = sayAll(EPISODE2).rooms.filter((r) => seenSet.has(`room:${r.id}`)).flatMap((r) => openSpots(r).map((x) => spotKey(r, x)));
     setSave((p) => ({ ...p, seen: [...new Set([...p.seen, ...keys, 'spots:v1'])] }));
   }, [st, seenSet]); // eslint-disable-line react-hooks/exhaustive-deps
   // the spots that turned up in the room the player is in, during this visit: NEW there until the room is left
@@ -454,9 +459,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const goalSub = !st || st.finished ? null : st.goal_sub?.text ?? null;
   const goal = (() => {
     if (!st) return '';
-    if (st.finished) return '사건 종결';
+    if (st.finished) return say('사건 종결');
     if (st.goal?.text) return st.goal.text;
-    return newRooms ? `새로 볼 것이 있는 방 ${newRooms}곳을 살피고, 진술의 거짓을 깨자` : '증거를 맞춰 보고, 준비되면 신고하자';
+    return newRooms ? say('새로 볼 것이 있는 방 {0}곳을 살피고, 진술의 거짓을 깨자', newRooms) : say('증거를 맞춰 보고, 준비되면 신고하자');
   })();
   // a goal that is someone's statement (its done ids are lines on their sheet, not broken yet): the goal line gets a
   // button to that person, and a player who stays on it a minute without talking to them hears the goal as a thought
@@ -517,10 +522,10 @@ function Mansion({ onExit }: { onExit: () => void }) {
     if (coach?.step === 'dock') { markCoach(coach.key); setCoach({ step: 'pick', key: coach.key }); }
   };
 
-  if (run.locked) return <Shell><Notice title="아직 열리지 않은 사건이에요" body="로그인한 회원이면 누구나 들어갈 수 있어요. 로그인한 뒤 이 페이지에서 다시 시작해 주세요." /></Shell>;
-  if (run.error) return <Shell><Notice title="잠시 문제가 있어요" body={run.error} /></Shell>;
+  if (run.locked) return <Shell><Notice title={say('아직 열리지 않은 사건이에요')} body={say('로그인한 회원이면 누구나 들어갈 수 있어요. 로그인한 뒤 이 페이지에서 다시 시작해 주세요.')} /></Shell>;
+  if (run.error) return <Shell><Notice title={say('잠시 문제가 있어요')} body={run.error} /></Shell>;
 
-  const current = room ? EPISODE2.rooms.find((r) => r.id === room)! : null;
+  const current = room ? sayAll(EPISODE2).rooms.find((r) => r.id === room)! : null;
   const result = (st?.result ?? null) as MsResult | null;
 
   // A lock's own screen, by kind: in its sheet, or inside the close-up of the thing it is on. A code lock the player
@@ -529,22 +534,22 @@ function Mansion({ onExit }: { onExit: () => void }) {
   const phoneBox = <PhoneBox solved={solved} held={held} cards={registry} onPhone={(who) => setSheet({ kind: 'phone', who })} onLock={(id) => setSheet({ kind: 'lock', id })} onLook={(id) => void look(id)} onCard={(c) => openCard(c)} />;
   const renderLock = (id: LockId) => {
     const el = renderLockBody(id);
-    if (!el || !st || LOCK2[id]?.kind === 'look' || solved.has(id)) return el;
-    const near = (LOCK2[id]?.near ?? []).map((c) => registry.get(c)).filter((c): c is Clue => !!c);
-    return <>{el}{near.length > 0 && <NearCards cards={near} onCard={openCard} />}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(LOCK2[id]?.freeHints ?? 0) > 0} hand={LOCK2[id]?.kind === 'logic' || LOCK2[id]?.kind === 'slots'} camera={LOCK2[id]?.kind === 'camera'}
+    if (!el || !st || sayAll(LOCK2)[id]?.kind === 'look' || solved.has(id)) return el;
+    const near = (sayAll(LOCK2)[id]?.near ?? []).map((c) => registry.get(c)).filter((c): c is Clue => !!c);
+    return <>{el}{near.length > 0 && <NearCards cards={near} onCard={openCard} />}<StuckNudge key={id} wrongs={st.wrongs?.[id] ?? 0} free={(sayAll(LOCK2)[id]?.freeHints ?? 0) > 0} hand={sayAll(LOCK2)[id]?.kind === 'logic' || sayAll(LOCK2)[id]?.kind === 'slots'} camera={sayAll(LOCK2)[id]?.kind === 'camera'}
       onHint={() => { setHintError(null); setHintFor(openTargets.includes(id as HintTarget) ? (id as HintTarget) : hintHere()); }} /></>;
   };
   const renderLockBody = (id: LockId) => {
     if (!st) return null;
-          const spec = LOCK2[id];
-          const rulesPage = EPISODE2.rulebook.find((p) => p.locks?.includes(id))?.page;
+          const spec = sayAll(LOCK2)[id];
+          const rulesPage = sayAll(EPISODE2).rulebook.find((p) => p.locks?.includes(id))?.page;
           const onRules = rulesPage ? () => setSheet({ kind: 'rules', page: rulesPage }) : undefined;
           if (spec.kind === 'owners') { const n = held('phonebox-note') ? registry.get('phonebox-note') : undefined;
-            return <OwnersLock spec={spec} ep={EPISODE2} onSubmit={(c) => tryLockFull(id, c)} onRules={onRules}
+            return <OwnersLock spec={spec} ep={sayAll(EPISODE2)} onSubmit={(c) => tryLockFull(id, c)} onRules={onRules}
               note={n ? { title: n.meta ?? n.title, lines: n.lines ?? [] } : null} onNote={() => void look('look-phonebox-note')} />; }
-          if (spec.kind === 'pattern') return <PatternLock spec={spec} owner="최도련님" hint={EPISODE2.starPattern} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'pattern') return <PatternLock spec={spec} owner={say('최도련님')} hint={sayAll(EPISODE2).starPattern} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
           const src = spec.from ? st.reveals[spec.from as LockId] : undefined;
-          const notYet = <p className="text-center text-[13px] font-bold text-white/55">아직 풀 수 있는 단서가 모자라다.</p>;
+          const notYet = <p className="text-center text-[13px] font-bold text-white/55">{say('아직 풀 수 있는 단서가 모자라다.')}</p>;
           if (spec.kind === 'hidden') return <HiddenWordLock spec={spec} run={st.run} words={words.map((w) => ({ id: w.id, title: w.title, text: w.summary }))} wrongs={st.wrongs?.[id] ?? 0} onTry={(c) => tryLockFull(id, c)} onRules={onRules} />;
           if (spec.kind === 'gyulhap') return <GyulhapLock spec={spec} cards={CHOI_PHONE_GYULHAP} need={CHOI_PHONE_HAPS} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
           if (spec.kind === 'bells') return src?.recording ? <BellsLock spec={spec} rec={src.recording} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
@@ -553,11 +558,11 @@ function Mansion({ onExit }: { onExit: () => void }) {
           if (spec.kind === 'magic') return src?.magic ? <MagicLock spec={spec} start={src.magic} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet;
           if (spec.kind === 'blocks') return <BlocksLock spec={spec} puzzle={STUDY_BLOCKSTACK} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
           if (spec.kind === 'sudoku') return <SafeLock spec={spec} givens={PARK_SAFE.givens} pencil={held('scribble') ? pencilOf(registry.get('scribble')?.rows) : undefined} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
-          if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">먼저 우체통 상자를 열어 보세요.</p>; }
+          if (spec.kind === 'cipher') { const data = st.reveals['look-mailbox']?.cipher; return data ? <CipherLock spec={spec} data={data} stage={id === 'mailbox2' ? 2 : 1} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">{say('먼저 우체통 상자를 열어 보세요.')}</p>; }
           if (spec.kind === 'logic') { const board = LOGIC2[id]; return board ? <LogicLock key={`logic:${id}`} spec={spec} board={board} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : notYet; }
           if (spec.kind === 'slots') return <KnifeSlotsLock spec={spec} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
-          if (spec.kind === 'camera' && CAMERA2[id]) return <CameraLock spec={spec} board={CAMERA2[id]} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
-          if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">기준이 될 기계 기록이 필요해요.</p>; }
+          if (spec.kind === 'camera' && sayAll(CAMERA2)[id]) return <CameraLock spec={spec} board={sayAll(CAMERA2)[id]} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
+          if (spec.kind === 'timefix') { const rows = st.reveals['look-garage']?.timefix; return rows ? <TimeFix spec={spec} rows={rows} onSubmit={(c) => tryLock(id, c)} onRules={onRules} /> : <p className="text-center text-[13px] font-bold text-white/55">{say('기준이 될 기계 기록이 필요해요.')}</p>; }
           return <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(id, c)} onRules={onRules} />;
   };
 
@@ -565,14 +570,14 @@ function Mansion({ onExit }: { onExit: () => void }) {
     <CardArtContext.Provider value={artLoader}>
     <Shell bg={current?.bg ?? (inside ? 'hall' : 'intro')}>
       <header className="relative z-10 flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else leave(); }} aria-label={room ? '저택 지도로' : '나가기'} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
+        <button type="button" onClick={() => { if (room) { play('tap'); setRoom(null); } else leave(); }} aria-label={room ? say('저택 지도로') : say('나가기')} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><ArrowLeft size={18} /></button>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? `EP.2 · ${act.no}막` : 'PUZZLE CRIME · EP.2'}</p>
-          <p className="truncate text-[14px] font-black">{inside && act.title ? act.title : '퍼즐 저택 살인사건'}</p>
+          <p className="truncate text-[10.5px] font-black tracking-[0.18em]" style={{ color: GOLD }}>{inside ? say('EP.2 · {0}막', act.no) : 'PUZZLE CRIME · EP.2'}</p>
+          <p className="truncate text-[14px] font-black">{inside && act.title ? act.title : say('퍼즐 저택 살인사건')}</p>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title="이야기 시각 · 정오에 경찰이 도착한다"><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/8 px-2.5 py-1 font-mono text-[12px] font-bold ring-1 ring-white/12" title={say('이야기 시각 · 정오에 경찰이 도착한다')}><Snowflake size={13} className="text-[#a8c8e8]" />{hhmm(storyMin)}</span>
         {st && <Magnifiers n={st.tokens} />}
-        {st && inside && <button type="button" onClick={() => { play('tap'); setMenu(true); }} aria-label="메뉴" className="ms-press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><Menu size={18} /></button>}
+        {st && inside && <button type="button" onClick={() => { play('tap'); setMenu(true); }} aria-label={say('메뉴')} className="ms-press grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/8 ring-1 ring-white/12"><Menu size={18} /></button>}
         {st && <span className="hidden items-center gap-1 font-mono text-[12px] font-bold text-white/60 min-[400px]:inline-flex"><Clock size={13} />{clock(run.clockMs)}</span>}
       </header>
       {/* a timed absence: its countdown under the top bar, or at the very top over an open sheet (a lock, the phones) */}
@@ -582,14 +587,14 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {/* 목표: the whole width under the top bar, up to two lines, and the bonus line under it */}
       {inside && <div className="relative z-10 mx-auto -mt-0.5 w-full max-w-[560px] px-4 pb-2">
         <div className="flex items-start gap-2">
-          <p key={goal} className="ms-fade-up line-clamp-2 min-w-0 flex-1 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>목표</span>{goal}</p>
+          <p key={goal} className="ms-fade-up line-clamp-2 min-w-0 flex-1 text-[13px] font-black leading-[1.3]"><span className="mr-1.5 rounded px-1 align-[1px] text-[10px] text-[#1d160f]" style={{ background: GOLD }}>{say('목표')}</span>{goal}</p>
           {goalWho && <button type="button" onClick={() => openTalk(goalWho)} className="ms-press ms-fade-up inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 py-0.5 pl-0.5 pr-2 text-[11.5px] font-black ring-1 ring-[#d4b06a]/60">
-            <span className="overflow-hidden rounded-full"><Portrait id={goalWho} size={22} /></span>심문하기</button>}
+            {sayX('{0}심문하기', <span className="overflow-hidden rounded-full"><Portrait id={goalWho} size={22} /></span>)}</button>}
         </div>
-        {!!st?.flips && <p className="ms-fade-up mt-1 inline-flex items-center gap-1 rounded-full bg-[#ffe29a]/12 px-2 py-0.5 text-[11px] font-black text-[#ffe29a] ring-1 ring-[#ffe29a]/30"><MessageCircle size={11} />이 목표까지 뒤집을 진술 {st.flips}개</p>}
+        {!!st?.flips && <p className="ms-fade-up mt-1 inline-flex items-center gap-1 rounded-full bg-[#ffe29a]/12 px-2 py-0.5 text-[11px] font-black text-[#ffe29a] ring-1 ring-[#ffe29a]/30"><MessageCircle size={11} />{sayX('이 목표까지 뒤집을 진술 {0}개', st.flips)}</p>}
         {goalSub && <GoalSub text={goalSub} />}
         {candidates.length > 0 && <div className="ms-fade-up mt-2">
-          <p className="text-[11px] font-black tracking-wide text-[#ffe29a]">진술 뒤집기 후보 {candidates.length} · 찾을 건 다 찾았다. 하나를 골라 카드를 내밀어 보자</p>
+          <p className="text-[11px] font-black tracking-wide text-[#ffe29a]">{sayX('진술 뒤집기 후보 {0} · 찾을 건 다 찾았다. 하나를 골라 카드를 내밀어 보자', candidates.length)}</p>
           <div className="-mx-4 mt-1.5 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
             {candidates.map((l) => <button key={l.id} type="button" onClick={() => openTalk(l.who, l.id)}
               className={`ms-press flex w-[200px] shrink-0 snap-start items-start gap-2 rounded-2xl p-2 text-left ring-1 ${(st?.goal?.done ?? []).includes(l.id) ? 'bg-[#ffe29a]/12 ring-[#ffe29a]/60' : 'bg-black/45 ring-white/12'}`}>
@@ -601,9 +606,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
       </div>}
 
       <main className="relative z-0 min-h-0 flex-1 overflow-y-auto px-4 pb-28">
-        {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">저택으로 가는 길…</p>
+        {!st ? <p className="mt-24 text-center text-[13px] font-bold text-white/50">{say('저택으로 가는 길…')}</p>
           : !inside && !save.letter ? <Invitation onRead={readLetter} />
-          : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(EPISODE2.clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
+          : !inside ? <Porch onSubmit={(c) => tryLock('door', c)} run={st.run} onHint={() => { setHintError(null); setHintFor('door'); }} onLetter={() => openCard(sayAll(EPISODE2).clues[0])} onRules={() => setSheet({ kind: 'rules', page: 3 })} />
           : current ? <RoomView key={current.id} room={current} held={held} solved={solved} seen={seenSet} fresh={visitNew} onSeen={markSeen} onSpot={spotTap} early={!solved.has('look-wound')} guide={!save.seen.includes('guide:find')}
               onObject={(obj) => { play('tap'); if (!save.seen.includes('guide:find')) setSave((p) => ({ ...p, seen: [...p.seen, 'guide:find'] })); setSheet({ kind: 'obj', room: current.id, obj }); }} onDoor={(id) => { play('tap'); setSheet({ kind: 'lock', id }); }} />
           : <HouseMap act={act.no} held={held} solved={solved} seen={save.seen} hot={hotRooms} floor={lastFloor} onRoom={enterRoom} />}
@@ -613,20 +618,20 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {notice && inside && !st?.finished && <button key={notice[0].id} type="button" onClick={() => { const r = notice[0]; setNotice(null); setRoom(null); enterRoom(r); }}
         className="ms-fade-up absolute inset-x-3 bottom-[92px] z-20 mx-auto flex max-w-[520px] items-center gap-2.5 rounded-2xl bg-[#f9f2e4] px-3.5 py-2.5 text-left text-[#1d160f] shadow-[0_10px_30px_rgba(0,0,0,.55)] ring-2 ring-[#ff5a4e]">
         <NewTag />
-        <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]">{notice[0].name}{notice.length > 1 ? ` 외 ${notice.length - 1}곳` : ''}</b>
-          <span className="block truncate text-[11.5px] font-bold text-[#5a4030]">{notice[0].floor === 2 ? '2층' : '1층'} · {save.seen.includes(`room:${notice[0].id}`) ? '새로 살펴볼 곳이 생겼다' : '새로 열렸다'}</span></span>
-        <span className="shrink-0 rounded-xl bg-[#1d160f] px-3 py-2 text-[12px] font-black text-[#ffe29a]">가 보기</span>
+        <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]">{notice[0].name}{notice.length > 1 ? say(' 외 {0}곳', notice.length - 1) : ''}</b>
+          <span className="block truncate text-[11.5px] font-bold text-[#5a4030]">{notice[0].floor === 2 ? say('2층') : say('1층')} · {save.seen.includes(`room:${notice[0].id}`) ? say('새로 살펴볼 곳이 생겼다') : say('새로 열렸다')}</span></span>
+        <span className="shrink-0 rounded-xl bg-[#1d160f] px-3 py-2 text-[12px] font-black text-[#ffe29a]">{say('가 보기')}</span>
       </button>}
 
       {/* the 진술 coach, step 1: the screen dims, the dock's 진술 stays lit and the bubble points down at it */}
       {coach?.step === 'dock' && <div className="ms-fade absolute inset-0 z-[60] bg-black/70 [animation-duration:.3s]" onClick={endCoach}>
         <div className="absolute inset-x-4 bottom-[104px] mx-auto max-w-[400px]" onClick={(e) => e.stopPropagation()}>
           <div className="ms-zoom-in rounded-3xl bg-[#f9f2e4] p-4 text-center text-[#1d160f] shadow-[0_14px_40px_rgba(0,0,0,.6)]">
-            <p className="text-[11px] font-black tracking-[0.18em] text-[#9a6a1c]">수사 노트</p>
-            <p className="mt-1 break-keep text-[16px] font-black leading-snug">찾을 증거는 다 찾았고, 조합도 끝났다</p>
-            <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-[#5a4030]">이제 남은 건 사람들의 말. 진술 속 거짓에 맞는 카드를 내밀어 말을 바꾸게 하자.{st?.flips ? ` 이 목표까지 뒤집을 진술은 ${st.flips}개.` : liesLeft ? ` 들은 말 중 뒤집을 거짓은 ${liesLeft}개.` : ''}</p>
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1d160f] px-3.5 py-1.5 text-[13px] font-black text-[#ffe29a]"><MessageCircle size={14} />아래 「진술」을 눌러 보세요</p>
-            <button type="button" onClick={() => { play('tap'); endCoach(); }} className="mt-2 block w-full text-[11.5px] font-bold text-[#5a4030]/70 underline-offset-2 hover:underline">나중에 할게요</button>
+            <p className="text-[11px] font-black tracking-[0.18em] text-[#9a6a1c]">{say('수사 노트')}</p>
+            <p className="mt-1 break-keep text-[16px] font-black leading-snug">{say('찾을 증거는 다 찾았고, 조합도 끝났다')}</p>
+            <p className="mt-1.5 break-keep text-[12.5px] font-bold leading-relaxed text-[#5a4030]">{sayX('이제 남은 건 사람들의 말. 진술 속 거짓에 맞는 카드를 내밀어 말을 바꾸게 하자.{0}', st?.flips ? say(' 이 목표까지 뒤집을 진술은 {0}개.', st.flips) : liesLeft ? say(' 들은 말 중 뒤집을 거짓은 {0}개.', liesLeft) : '')}</p>
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#1d160f] px-3.5 py-1.5 text-[13px] font-black text-[#ffe29a]"><MessageCircle size={14} />{say('아래 「진술」을 눌러 보세요')}</p>
+            <button type="button" onClick={() => { play('tap'); endCoach(); }} className="mt-2 block w-full text-[11.5px] font-bold text-[#5a4030]/70 underline-offset-2 hover:underline">{say('나중에 할게요')}</button>
           </div>
           <span className="ms-bob mx-auto mt-1 block h-0 w-0 border-x-[11px] border-t-[13px] border-x-transparent border-t-[#f9f2e4]" aria-hidden />
         </div>
@@ -635,63 +640,63 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {/* the dock, in thumb reach, as EP.1's: map · evidence · statements · hint · report */}
       {st && inside && <nav className={`absolute inset-x-0 bottom-0 ${coach?.step === 'dock' ? 'z-[61]' : 'z-10'} flex justify-center px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-3`}>
         <div className="grid w-full max-w-[520px] grid-cols-5 gap-1 rounded-[22px] bg-[#0f0b08]/90 p-1.5 shadow-[0_-8px_30px_rgba(0,0,0,.5)] ring-1 ring-white/10 backdrop-blur">
-          <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label="지도" badge={hotRooms.length} hot faded={coach?.step === 'dock'} />
-          <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label="증거함" badge={recent.length || save.fresh.length} hot={recent.length > 0} faded={coach?.step === 'dock'} />
+          <DockBtn on={!room} onClick={() => { play('tap'); setRoom(null); }} icon={<MapIcon size={20} />} label={say('지도')} badge={hotRooms.length} hot faded={coach?.step === 'dock'} />
+          <DockBtn on={false} onClick={() => { play('tap'); setBox(true); }} icon={<Archive size={20} />} label={say('증거함')} badge={recent.length || save.fresh.length} hot={recent.length > 0} faded={coach?.step === 'dock'} />
           <div className={`relative ${coach?.step === 'dock' ? 'z-[62] rounded-[16px] bg-[#2a1f14] outline outline-2 outline-[#ffe29a] ms-hot-glow' : ''}`}>
             {coach?.step === 'dock' && <span className="ms-ping pointer-events-none absolute inset-1 rounded-[14px] bg-[#ffe29a]/25" aria-hidden />}
-            <DockBtn on={false} onClick={openPeople} icon={<MessageCircle size={20} />} label="진술" badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
+            <DockBtn on={false} onClick={openPeople} icon={<MessageCircle size={20} />} label={say('진술')} badge={sheets.reduce((n, x) => n + newLines(x), 0)} />
           </div>
-          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(hintHere()); }} icon={<Lightbulb size={20} />} label="힌트" faded={coach?.step === 'dock'} />
-          <DockBtn on={false} red={reportOpen} dim={!reportOpen} onClick={openReport} icon={reportOpen ? <Gavel size={19} /> : <Lock size={17} />} label="신고" faded={coach?.step === 'dock'} />
+          <DockBtn on={false} onClick={() => { setHintError(null); setHintFor(hintHere()); }} icon={<Lightbulb size={20} />} label={say('힌트')} faded={coach?.step === 'dock'} />
+          <DockBtn on={false} red={reportOpen} dim={!reportOpen} onClick={openReport} icon={reportOpen ? <Gavel size={19} /> : <Lock size={17} />} label={say('신고')} faded={coach?.step === 'dock'} />
         </div>
       </nav>}
       {boards === 'records' && <RecordsSheet onClose={() => setBoards(null)} />}
       {boards === 'ranking' && <RankingSheet onClose={() => setBoards(null)} />}
-      {menu && <SheetFrame onClose={() => setMenu(false)} title="메뉴">
+      {menu && <SheetFrame onClose={() => setMenu(false)} title={say('메뉴')}>
         <div className="grid gap-2">
-          <MenuRow onClick={() => { const m = !muted; setMuted(m); setMute(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? '소리 · 진동 꺼짐' : '소리 · 진동 켜짐'} />
-          <MenuRow onClick={() => { setMenu(false); setSheet({ kind: 'rules' }); }} icon={<BookOpen size={18} />} label="회장의 퍼즐 수첩 (규칙)" />
+          <MenuRow onClick={() => { const m = !muted; setMuted(m); setMute(m); if (!m) play('tap'); }} icon={muted ? <VolumeX size={18} /> : <Volume2 size={18} />} label={muted ? say('소리 · 진동 꺼짐') : say('소리 · 진동 켜짐')} />
+          <MenuRow onClick={() => { setMenu(false); setSheet({ kind: 'rules' }); }} icon={<BookOpen size={18} />} label={say('회장의 퍼즐 수첩 (규칙)')} />
           {/* owner 12/13: the records (four-step icons) and the rankings, as in EP.1 */}
-          <MenuRow onClick={() => { setMenu(false); setBoards('records'); }} icon={<Search size={18} />} label="내 기록 · 단계별 클리어" />
-          <MenuRow onClick={() => { setMenu(false); setBoards('ranking'); }} icon={<Trophy size={18} />} label="랭킹" />
-          <MenuRow onClick={() => { setMenu(false); setConfirmRestart(true); }} icon={<RotateCcw size={18} />} label="처음부터 다시 하기" />
-          <p className="px-1 text-[11px] font-bold text-white/45">진행은 자동으로 저장돼요. {st?.member ? '로그인한 계정에 이어서 저장돼요.' : '로그인하면 다른 기기에서도 이어 해요.'}</p>
+          <MenuRow onClick={() => { setMenu(false); setBoards('records'); }} icon={<Search size={18} />} label={say('내 기록 · 단계별 클리어')} />
+          <MenuRow onClick={() => { setMenu(false); setBoards('ranking'); }} icon={<Trophy size={18} />} label={say('랭킹')} />
+          <MenuRow onClick={() => { setMenu(false); setConfirmRestart(true); }} icon={<RotateCcw size={18} />} label={say('처음부터 다시 하기')} />
+          <p className="px-1 text-[11px] font-bold text-white/45">{sayX('진행은 자동으로 저장돼요. {0}', st?.member ? say('로그인한 계정에 이어서 저장돼요.') : say('로그인하면 다른 기기에서도 이어 해요.'))}</p>
         </div>
       </SheetFrame>}
 
-      {sheet && st && <SheetFrame onClose={() => setSheet(null)} onHint={(sheet.kind === 'lock' || sheet.kind === 'obj') && hintHere() !== openTargets[openTargets.length - 1] ? () => { setHintError(null); setHintFor(hintHere()); } : undefined} title={sheet.kind === 'lock' ? LOCK2[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? EPISODE2.rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? '책상 메모장' : sheet.kind === 'phones' ? '휴대폰 보관함' : sheet.kind === 'phone' ? PHONE_NAME[sheet.who] : '회장의 퍼즐 수첩'}>
+      {sheet && st && <SheetFrame onClose={() => setSheet(null)} onHint={(sheet.kind === 'lock' || sheet.kind === 'obj') && hintHere() !== openTargets[openTargets.length - 1] ? () => { setHintError(null); setHintFor(hintHere()); } : undefined} title={sheet.kind === 'lock' ? sayAll(LOCK2)[sheet.id]?.title ?? '' : sheet.kind === 'obj' ? sayAll(EPISODE2).rooms.find((r) => r.id === sheet.room)?.scene?.find((o) => o.id === sheet.obj)?.label ?? '' : sheet.kind === 'rub' ? say('책상 메모장') : sheet.kind === 'phones' ? say('휴대폰 보관함') : sheet.kind === 'phone' ? sayAll(PHONE_NAME)[sheet.who] : say('회장의 퍼즐 수첩')}>
         {sheet.kind === 'lock' && renderLock(sheet.id)}
         {sheet.kind === 'phones' && phoneBox}
         {sheet.kind === 'phone' && <PhoneScreen
           cards={(sheet.who === 'son' ? [...(st.reveals['son-phone']?.clues ?? []), ...(st.reveals['son-proto']?.clues ?? []), registry.get('silver-sms')] : sheet.who === 'choi' ? [...(st.reveals['choi-phone']?.clues ?? []), ...(st.reveals.spotdiff?.clues ?? [])]
             : sheet.who === 'kim' ? st.reveals['kim-phone']?.clues ?? [] : sheet.who === 'park' ? [...(st.reveals['park-phone']?.clues ?? []), ...(st.reveals['park-phone']?.trash ?? []).flatMap((x) => st.reveals[x.lock as LockId]?.clues ?? [])] : (st.reveals.phonebox?.clues ?? []).filter((c) => c.file === 'ahn' || c.id === 'dinner-small')).filter((c): c is Clue => !!c)}
           trash={sheet.who === 'park' ? (st.reveals['park-phone']?.trash ?? []).map((x) => ({ ...x, done: solved.has(x.lock) })) : []} onRecover={(lock) => void look(lock as LockId)} fresh={save.fresh} onCard={openCard}
-          album={sheet.who === 'choi' ? { label: '공유 앨범 「우리 집」 · 저녁 사진 원본', done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) }
-            : sheet.who === 'son' && LOCK2['son-proto'] ? { label: '폴더 · 퍼즐 게임 시제품 「첫 판」', done: solved.has('son-proto'), onOpen: () => setSheet({ kind: 'lock', id: 'son-proto' }) } : undefined} />}
+          album={sheet.who === 'choi' ? { label: say('공유 앨범 「우리 집」 · 저녁 사진 원본'), done: solved.has('spotdiff'), onOpen: () => setSheet({ kind: 'lock', id: 'spotdiff' }) }
+            : sheet.who === 'son' && sayAll(LOCK2)['son-proto'] ? { label: say('폴더 · 퍼즐 게임 시제품 「첫 판」'), done: solved.has('son-proto'), onOpen: () => setSheet({ kind: 'lock', id: 'son-proto' }) } : undefined} />}
         {sheet.kind === 'rules' && <Rulebook focus={sheet.page} act={act.no} />}
-        {sheet.kind === 'obj' && <ObjectView room={EPISODE2.rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} heldArt={heldArt} solved={solved} onSpot={spotTap} lockUI={renderLock} inside={{ phonebox: phoneBox }} />}
+        {sheet.kind === 'obj' && <ObjectView room={sayAll(EPISODE2).rooms.find((r) => r.id === sheet.room)!} obj={sheet.obj} held={held} heldArt={heldArt} solved={solved} onSpot={spotTap} lockUI={renderLock} inside={{ phonebox: phoneBox }} />}
         {sheet.kind === 'rub' && <RubbingPad lines={st.reveals['look-rubbing']?.rubbing ?? []} onDone={() => { play('clue'); setSheet(null); const c = registry.get('rubbing'); if (c) openCard(c); }} />}
       </SheetFrame>}
 
-      {box && <EvidenceBox cards={boxCards} fresh={save.fresh} recent={recent} people={EPISODE2.characters.filter((c) => c.id !== 'lee')} files={save.pins} stars={save.stars ?? []} tried={save.tried ?? []} sealed={st?.sealed ?? []} combinable={st?.combinable} topics={st?.card_topics} words={words}
-        rules={<Rulebook act={act.no} />} map={<RelationMap links={st?.links ?? []} people={EPISODE2.characters} />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
+      {box && <EvidenceBox cards={boxCards} fresh={save.fresh} recent={recent} people={sayAll(EPISODE2).characters.filter((c) => c.id !== 'lee')} files={save.pins} stars={save.stars ?? []} tried={save.tried ?? []} sealed={st?.sealed ?? []} combinable={st?.combinable} topics={st?.card_topics} words={words}
+        rules={<Rulebook act={act.no} />} map={<RelationMap links={st?.links ?? []} people={sayAll(EPISODE2).characters} />} timeline={<Timeline clues={cards} fresh={save.fresh} onOpen={(id) => { const c = registry.get(id); if (c) openCard(c); }} />}
         onOpen={openCard} onStar={(id) => setSave((p) => ({ ...p, stars: (p.stars ?? []).includes(id) ? (p.stars ?? []).filter((x) => x !== id) : [...(p.stars ?? []), id] }))}
         onCombine={combine} reportOpen={reportOpen} onReport={() => { if (reportOpen) setBox(false); openReport(); }} onClose={() => setBox(false)} />}
 
       {people && <div className="fixed inset-0 z-[91] flex items-end justify-center bg-black/70" onClick={closePeople}>
         <div className="ms-sheet w-full max-w-[520px] rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-          <p className="text-[16px] font-black">사람들의 진술</p>
-          <p className="mt-0.5 text-[12px] font-bold text-white/55">진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다. 틀리면 10초.</p>
-          {st?.lies && <p className="mt-1.5 text-[12.5px] font-black text-[#ffe29a]">{liesLeft ? `지금까지 들은 말 중 뒤집을 거짓 ${liesLeft}개` : '지금까지 들은 말 중 남은 거짓은 없다. 더 살피면 새 진술이 나온다.'}</p>}
-          {coach?.step === 'pick' && <p className="ms-fade-up mt-2 rounded-xl bg-[#ffe29a]/12 px-3 py-2 text-[12.5px] font-black leading-snug text-[#ffe29a] ring-1 ring-[#ffe29a]/35">빛나는 사람을 눌러 심문해 보세요. 진술 한 줄을 고르고, 그 말이 거짓임을 보여 주는 카드를 내밀면 돼요.</p>}
-          <div className="mt-3 grid gap-2">{EPISODE2.characters.filter((c) => c.suspect).map((c) => {
+          <p className="text-[16px] font-black">{say('사람들의 진술')}</p>
+          <p className="mt-0.5 text-[12px] font-bold text-white/55">{say('진술 한 줄에 맞는 카드를 내밀면 말이 바뀐다. 틀리면 10초.')}</p>
+          {st?.lies && <p className="mt-1.5 text-[12.5px] font-black text-[#ffe29a]">{liesLeft ? say('지금까지 들은 말 중 뒤집을 거짓 {0}개', liesLeft) : say('지금까지 들은 말 중 남은 거짓은 없다. 더 살피면 새 진술이 나온다.')}</p>}
+          {coach?.step === 'pick' && <p className="ms-fade-up mt-2 rounded-xl bg-[#ffe29a]/12 px-3 py-2 text-[12.5px] font-black leading-snug text-[#ffe29a] ring-1 ring-[#ffe29a]/35">{say('빛나는 사람을 눌러 심문해 보세요. 진술 한 줄을 고르고, 그 말이 거짓임을 보여 주는 카드를 내밀면 돼요.')}</p>}
+          <div className="mt-3 grid gap-2">{sayAll(EPISODE2).characters.filter((c) => c.suspect).map((c) => {
             const s = sheets.find((x) => x.who === c.id);
             const lit = coach?.step === 'pick' && c.id === coachWho;
             return <button key={c.id} type="button" disabled={!s} onClick={() => { play('tap'); setCoach(null); setPeople(false); setTalkLine(null); setTalk(c.id); }} className={`ms-press flex items-center gap-3 rounded-2xl p-2.5 text-left disabled:opacity-40 ${lit ? 'ms-hot-glow bg-[#ffe29a]/10 outline outline-2 outline-[#ffe29a]' : `bg-white/[.06] ring-1 ring-white/10 ${coach?.step === 'pick' ? 'opacity-55' : ''}`}`}>
               <span className="overflow-hidden rounded-full" style={{ boxShadow: `0 0 0 2px ${c.color}` }}><Portrait id={c.id} size={44} /></span>
-              <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? `진술 ${s.lines.length}줄${s.lines.filter((l) => l.broken).length ? ` · 깨진 말 ${s.lines.filter((l) => l.broken).length}` : ''}` : '아직 말을 나누지 않았다'}{s && st?.lies && <b className={(st.lies[c.id] ?? 0) ? 'text-[#ffd98a]' : 'text-white/40'}>{` · ${(st.lies[c.id] ?? 0) ? `거짓 ${st.lies[c.id]}개 남음` : '남은 거짓 없음'}`}</b>}</span></span>
-              {lit ? <span className="rounded-full bg-[#ffe29a] px-2 py-0.5 text-[10.5px] font-black text-[#1d160f]">여기부터</span>
-                : s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">새 진술</span>}
+              <span className="min-w-0 flex-1"><b className="block text-[14px]">{c.name}</b><span className="block truncate text-[11.5px] font-bold text-white/55">{s ? say('진술 {0}줄{1}', s.lines.length, s.lines.filter((l) => l.broken).length ? say(' · 깨진 말 {0}', s.lines.filter((l) => l.broken).length) : '') : say('아직 말을 나누지 않았다')}{s && st?.lies && <b className={(st.lies[c.id] ?? 0) ? 'text-[#ffd98a]' : 'text-white/40'}>{` · ${(st.lies[c.id] ?? 0) ? say('거짓 {0}개 남음', st.lies[c.id]) : say('남은 거짓 없음')}`}</b>}</span></span>
+              {lit ? <span className="rounded-full bg-[#ffe29a] px-2 py-0.5 text-[10.5px] font-black text-[#1d160f]">{say('여기부터')}</span>
+                : s && newLines(s) > 0 && <span className="rounded-full bg-[#e5483e] px-2 py-0.5 text-[10.5px] font-black">{say('새 진술')}</span>}
               {s && <ChevronRight size={16} className="text-white/40" />}
             </button>;
           })}</div>
@@ -703,11 +708,11 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {shownWatch && watchNow && watchNow.id === shownWatch && <WatchMoment ev={watchNow} onCatch={catchMove} />}
       {awayCut && awayNow && awayNow.id === awayCut && <AwayCutIn show={awayNow.show} card={awayNow.card} left={awayLeft}
         onPhones={() => { setAwayCut(null); play('tap'); setSheet({ kind: 'phones' }); }}
-        onRoom={awayNow.show.room && ROOM2[awayNow.show.room] ? () => { setAwayCut(null); setSheet(null); enterRoom(ROOM2[awayNow.show.room!]); } : undefined}
+        onRoom={awayNow.show.room && sayAll(ROOM2)[awayNow.show.room] ? () => { setAwayCut(null); setSheet(null); enterRoom(sayAll(ROOM2)[awayNow.show.room!]); } : undefined}
         onCard={(c) => { setAwayCut(null); openCard(c); }} onClose={() => setAwayCut(null)} />}
       {awayBack && awayNow && <AwayReturn ev={awayNow.back} late={!awaySave?.ok} onDone={comeBack} />}
       {thought && !talk && <ThoughtNudge text={thought.text} who={thought.who} onTalk={() => openTalk(thought.who)} onClose={() => setThought(null)} />}
-      {report && st && <Report2 fields={EPISODE2.report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} picks={reportPicks} />}
+      {report && st && <Report2 fields={sayAll(EPISODE2).report} cards={cards} draft={draft} setDraft={(d) => setSave((p) => ({ ...p, draft2: d }))} busy={reportBusy} onSubmit={submitReport} onBack={() => setReport(false)} onHint={() => { setHintError(null); setHintFor('report'); }} picks={reportPicks} />}
       {endingNow === 'play' && result && <EndingPlayer result={result} onDone={() => setEnding(result.script?.explain?.length ? 'explain' : 'result')} />}
       {endingNow === 'explain' && result?.script?.explain && <ExplainViewer pages={result.script.explain} onDone={() => setEnding('result')} />}
       {endingNow === 'result' && result && <ResultView result={result} onExplain={result.script?.explain?.length ? () => setEnding('explain') : undefined} onReplay={async () => { if (await run.restart()) { setEnding(null); setRoom(null); play('whoosh'); } }} onExit={leave} />}
@@ -719,9 +724,9 @@ function Mansion({ onExit }: { onExit: () => void }) {
       {moment && <MomentCutIn text={moment} onClose={() => setMoment(null)} />}
       {brief !== null && <ActBrief act={brief} title={act.no === brief ? act.title : undefined} goal={goal} flips={st?.flips} lies={st?.lies ? liesLeft : undefined}
         rooms={hotRooms.map((r) => r.name)} who={goalWho} onTalk={goalWho ? () => { endBrief(); openTalk(goalWho); } : undefined} onClose={() => { play('tap'); endBrief(); }} />}
-      {exitAsk && <Confirm closing={exitAsk === 'closing'} title="저택에서 나갈까요?" body="지금까지의 수사는 자동 저장돼요. 다시 들어오면 이어서 할 수 있어요." no="계속하기" yes="나가기" onNo={() => { play('tap'); closeExitAsk(); }} onYes={leave} />}
-      {confirmRestart && <Confirm title="처음부터 다시 할까요?" body="지금까지 연 자물쇠와 모은 카드가 사라져요." no="계속하기" yes="처음부터" onNo={() => setConfirmRestart(false)} onYes={async () => { setConfirmRestart(false); if (await run.restart()) { setRoom(null); play('whoosh'); toast('새 수사를 시작했어요'); } }} />}
-      {run.askResume && st && !st.finished && <Confirm title="이어서 수사할까요?" body={`자물쇠 ${st.solved.length}개 · 카드 ${cards.length}장 · ${clock(st.active_ms + st.penalty_ms)}`} no="처음부터" yes="이어하기" onNo={async () => { if (await run.restart()) play('whoosh'); }} onYes={() => { run.setAskResume(false); play('tap'); }} />}
+      {exitAsk && <Confirm closing={exitAsk === 'closing'} title={say('저택에서 나갈까요?')} body={say('지금까지의 수사는 자동 저장돼요. 다시 들어오면 이어서 할 수 있어요.')} no={say('계속하기')} yes={say('나가기')} onNo={() => { play('tap'); closeExitAsk(); }} onYes={leave} />}
+      {confirmRestart && <Confirm title={say('처음부터 다시 할까요?')} body={say('지금까지 연 자물쇠와 모은 카드가 사라져요.')} no={say('계속하기')} yes={say('처음부터')} onNo={() => setConfirmRestart(false)} onYes={async () => { setConfirmRestart(false); if (await run.restart()) { setRoom(null); play('whoosh'); toast(say('새 수사를 시작했어요')); } }} />}
+      {run.askResume && st && !st.finished && <Confirm title={say('이어서 수사할까요?')} body={say('자물쇠 {0}개 · 카드 {1}장 · {2}', st.solved.length, cards.length, clock(st.active_ms + st.penalty_ms))} no={say('처음부터')} yes={say('이어하기')} onNo={async () => { if (await run.restart()) play('whoosh'); }} onYes={() => { run.setAskResume(false); play('tap'); }} />}
       {toastText && <div key={toastText.key} className="ms-toast pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),64px)] z-[120] flex justify-center px-4" onAnimationEnd={() => setToast(null)}>
         <p className="rounded-full bg-[#f6efe2] px-4 py-2.5 text-[13px] font-black text-[#1d160f] shadow-[0_10px_30px_rgba(0,0,0,.5)]">{toastText.text}</p>
       </div>}
@@ -762,16 +767,16 @@ function ActBrief({ act, title, goal, flips, lies, rooms, who, onTalk, onClose }
     <span className="mt-0.5 shrink-0 text-[#ffe29a]">{icon}</span><span className="min-w-0"><b className="block text-[11px] tracking-wide text-[#ffe29a]/80">{head}</b><span className="block break-keep text-[13.5px] font-bold leading-snug">{body}</span></span></li>;
   return <div className="fixed inset-0 z-[96] grid place-items-center bg-black/75 p-5" onClick={onClose}>
     <div className="ms-zoom-in w-full max-w-[380px] rounded-3xl bg-[#231a14] p-5 ring-1 ring-[#d4b06a]/40" onClick={(e) => e.stopPropagation()}>
-      <p className="text-center text-[11px] font-black tracking-[0.22em]" style={{ color: GOLD }}>{act}막{title ? ` · ${title}` : ''}</p>
-      <p className="mt-1 text-center text-[19px] font-black">이제 할 일</p>
+      <p className="text-center text-[11px] font-black tracking-[0.22em]" style={{ color: GOLD }}>{sayX('{0}막{1}', act, title ? ` · ${title}` : '')}</p>
+      <p className="mt-1 text-center text-[19px] font-black">{say('이제 할 일')}</p>
       <ul className="mt-4 grid gap-2">
-        {row(<Search size={16} />, '목표', goal)}
-        {(!!flips || lies !== undefined) && row(<MessageCircle size={16} />, '진술', flips ? `이 목표까지 뒤집을 진술 ${flips}개${lies ? ` · 들은 말 중 남은 거짓 ${lies}개` : ''}` : lies ? `들은 말 중 뒤집을 거짓 ${lies}개. 「진술」에서 사람마다 남은 수를 볼 수 있다.` : '들은 말 중 남은 거짓은 없다. 새 방을 살피면 새 진술이 나온다.')}
-        {rooms.length > 0 && row(<MapIcon size={16} />, '새로 열린 곳', rooms.join(' · '))}
+        {row(<Search size={16} />, say('목표'), goal)}
+        {(!!flips || lies !== undefined) && row(<MessageCircle size={16} />, say('진술'), flips ? say('이 목표까지 뒤집을 진술 {0}개{1}', flips, lies ? say(' · 들은 말 중 남은 거짓 {0}개', lies) : '') : lies ? say('들은 말 중 뒤집을 거짓 {0}개. 「진술」에서 사람마다 남은 수를 볼 수 있다.', lies) : say('들은 말 중 남은 거짓은 없다. 새 방을 살피면 새 진술이 나온다.'))}
+        {rooms.length > 0 && row(<MapIcon size={16} />, say('새로 열린 곳'), rooms.join(' · '))}
       </ul>
       <div className="mt-4 flex gap-2">
-        {onTalk && who && <button type="button" onClick={onTalk} className="ms-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3 text-[14px] font-black"><span className="overflow-hidden rounded-full"><Portrait id={who} size={20} /></span>심문하기</button>}
-        <button type="button" onClick={onClose} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>확인</button>
+        {onTalk && who && <button type="button" onClick={onTalk} className="ms-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-white/10 py-3 text-[14px] font-black">{sayX('{0}심문하기', <span className="overflow-hidden rounded-full"><Portrait id={who} size={20} /></span>)}</button>}
+        <button type="button" onClick={onClose} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>{say('확인')}</button>
       </div>
     </div>
   </div>;
@@ -793,7 +798,7 @@ function Confirm({ title, body, no, yes, onNo, onYes, closing }: { title: string
 function SheetFrame({ title, children, onClose, onHint }: { title: string; children: React.ReactNode; onClose: () => void; onHint?: () => void }) {
   return <div className="fixed inset-0 z-[88] flex items-end justify-center bg-black/70" onClick={onClose}>
     <div className="ms-sheet max-h-[92dvh] w-full max-w-[520px] overflow-y-auto rounded-t-[28px] bg-[#1f1914] p-4 pb-[max(env(safe-area-inset-bottom),16px)] ring-1 ring-white/10" onClick={(e) => e.stopPropagation()}>
-      <div className="mb-3 flex items-center justify-between gap-2"><p className="min-w-0 flex-1 truncate text-[16px] font-black">{title}</p>{onHint && <button type="button" onClick={onHint} className="ms-press inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 text-[12px] font-black"><Lightbulb size={13} className="text-[#ffd56a]" />힌트</button>}<button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button></div>
+      <div className="mb-3 flex items-center justify-between gap-2"><p className="min-w-0 flex-1 truncate text-[16px] font-black">{title}</p>{onHint && <button type="button" onClick={onHint} className="ms-press inline-flex shrink-0 items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 text-[12px] font-black"><Lightbulb size={13} className="text-[#ffd56a]" />{say('힌트')}</button>}<button type="button" onClick={onClose} aria-label={say('닫기')} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/8"><X size={17} /></button></div>
       {children}
     </div>
   </div>;
@@ -802,28 +807,28 @@ function SheetFrame({ title, children, onClose, onHint }: { title: string; child
 // ── The invitation and the front door ──────────────────────────────────────────────────────────────────────────────
 function Invitation({ onRead }: { onRead: () => void }) {
   const [open, setOpen] = useState(false);
-  const L = EPISODE2.letter;
+  const L = sayAll(EPISODE2).letter;
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-5 py-6">
-      <p className="ms-fade text-center text-[12.5px] font-bold leading-6 text-white/65">12월 23일 아침, 밤새 내린 눈으로 길이 끊긴 안개봉 중턱.<br />초대장 한 장을 들고 고개에서 눈길을 걸어 올라왔다.</p>
+      <p className="ms-fade text-center text-[12.5px] font-bold leading-6 text-white/65">{sayX('12월 23일 아침, 밤새 내린 눈으로 길이 끊긴 안개봉 중턱.{0}초대장 한 장을 들고 고개에서 눈길을 걸어 올라왔다.', <br />)}</p>
       {!open ? (
         <button type="button" onClick={() => { play('flip'); setOpen(true); }} className="ms-press ms-zoom group relative flex flex-col items-center">
           <span className="relative block h-[200px] w-[300px] max-w-[86vw] rounded-[6px] bg-[#efe4cf] shadow-[0_24px_60px_rgba(0,0,0,.55)] [background-image:linear-gradient(155deg,transparent_49.5%,#d9c9ab_50%,transparent_50.5%),linear-gradient(25deg,transparent_49.5%,#d9c9ab_50%,transparent_50.5%)]">
             <span className="absolute left-1/2 top-[46%] grid h-14 w-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#8a1f1a] text-[20px] font-black text-[#f3d9a8] shadow-[inset_0_-3px_6px_rgba(0,0,0,.35)]">★</span>
-            <span className="absolute bottom-3 left-4 font-serif text-[13px] font-bold text-[#5a4030]">탐정님께</span>
-            <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#3d5a8a]/60 px-2 py-2 text-center text-[9.5px] font-black leading-tight text-[#3d5a8a]/75">안개봉<br />12.21</span>
+            <span className="absolute bottom-3 left-4 font-serif text-[13px] font-bold text-[#5a4030]">{say('탐정님께')}</span>
+            <span className="absolute right-3 top-3 -rotate-12 rounded-full border-2 border-[#3d5a8a]/60 px-2 py-2 text-center text-[9.5px] font-black leading-tight text-[#3d5a8a]/75">{sayX('안개봉{0}12.21', <br />)}</span>
           </span>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Mail size={16} />초대장 뜯기</span>
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Mail size={16} />{say('초대장 뜯기')}</span>
         </button>
       ) : (
         <div className="ms-letter ms-fade-up w-full max-w-[380px] rounded-[6px] bg-[#f6eedd] p-5 font-serif text-[#33271d] shadow-[0_20px_50px_rgba(0,0,0,.5)] [background-image:repeating-linear-gradient(#f6eedd_0_27px,#e6d9bf_27px_28px)]">
           {L.body.map((l, i) => <p key={i} className={`text-[14.5px] leading-[28px] ${i === L.body.length - 1 ? 'mt-2 text-right' : ''}`}><LetterLine text={l} /></p>)}
           <p className="text-right text-[14.5px] leading-[28px]">{L.from} <span className="ml-1 inline-grid h-6 w-6 -rotate-6 place-items-center rounded-[4px] border-2 border-[#b3261e]/75 align-middle font-sans text-[9px] font-black text-[#b3261e]/80">崔</span></p>
-          <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#7a2a1e]"><LetterLine text={`추신. ${L.ps}`} /></p>
-          <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">소인: {L.postmark}</p>
+          <p className="mt-2 text-[14px] font-bold leading-[28px] text-[#7a2a1e]"><LetterLine text={say('추신. {0}', L.ps)} /></p>
+          <p className="mt-2 font-sans text-[11px] font-bold text-[#7a6a54]">{sayX('소인: {0}', L.postmark)}</p>
         </div>
       )}
-      {open && <button type="button" onClick={onRead} className="ms-press ms-fade-up inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}>현관 앞으로</button>}
+      {open && <button type="button" onClick={onRead} className="ms-press ms-fade-up inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}>{say('현관 앞으로')}</button>}
     </div>
   );
 }
@@ -832,14 +837,14 @@ function Porch({ onSubmit, run, onHint, onLetter, onRules }: { onSubmit: (code: 
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-4 py-6">
       <div className="ms-fade relative w-full max-w-[380px] overflow-hidden rounded-[22px] p-4 ring-1 ring-white/10" style={{ background: 'linear-gradient(180deg,#3a2c20,#1e1712)' }}>
-        <p className="text-[11px] font-black tracking-[0.2em]" style={{ color: GOLD }}>현관 · 퍼즐 자물쇠</p>
-        <p className="mt-1.5 text-[13px] font-bold leading-6 text-white/70">묵직한 참나무 문에 회장이 만든 네 칸짜리 퍼즐 자물쇠가 달려 있다. 문 옆 머릿돌에는 눈이 소복이 쌓였다.</p>
+        <p className="text-[11px] font-black tracking-[0.2em]" style={{ color: GOLD }}>{say('현관 · 퍼즐 자물쇠')}</p>
+        <p className="mt-1.5 text-[13px] font-bold leading-6 text-white/70">{say('묵직한 참나무 문에 회장이 만든 네 칸짜리 퍼즐 자물쇠가 달려 있다. 문 옆 머릿돌에는 눈이 소복이 쌓였다.')}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          <button type="button" onClick={onLetter} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Mail size={13} />초대장 다시 보기</button>
-          <button type="button" onClick={onHint} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Lightbulb size={13} className="text-[#ffd56a]" />힌트 ① 무료</button>
+          <button type="button" onClick={onLetter} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Mail size={13} />{say('초대장 다시 보기')}</button>
+          <button type="button" onClick={onHint} className="ms-press inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[12px] font-black ring-1 ring-white/15"><Lightbulb size={13} className="text-[#ffd56a]" />{say('힌트 ① 무료')}</button>
         </div>
       </div>
-      <div className="w-full max-w-[380px]"><NumberLock spec={LOCK2.door} run={run} onSubmit={onSubmit} onRules={onRules} /></div>
+      <div className="w-full max-w-[380px]"><NumberLock spec={sayAll(LOCK2).door} run={run} onSubmit={onSubmit} onRules={onRules} /></div>
     </div>
   );
 }
@@ -850,7 +855,7 @@ const REPORT_SHUT = '아직 신고할 때가 아니다. 증거가 한 사람을 
 /** badge: a count over the button; hot: it is new (red, with a ring that pulses), else a calm grey count. */
 function DockBtn({ on, onClick, icon, label, badge, hot, red, dim, faded }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; badge?: number; hot?: boolean; red?: boolean; dim?: boolean; faded?: boolean }) {
   return (
-    <button type="button" onClick={onClick} aria-current={on} aria-disabled={dim || undefined} aria-label={dim ? `${label} · 아직 열리지 않음` : badge ? `${label} · 새것 ${badge}` : label}
+    <button type="button" onClick={onClick} aria-current={on} aria-disabled={dim || undefined} aria-label={dim ? say('{0} · 아직 열리지 않음', label) : badge ? say('{0} · 새것 {1}', label, badge) : label}
       className={`relative flex h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] text-[11px] font-black transition active:scale-95 ${faded ? 'pointer-events-none opacity-25' : ''} ${on ? 'text-[#1d160f]' : red ? 'bg-[#b8292c] text-white' : dim ? 'text-[#f3ece0]/35' : 'text-[#f3ece0]/80'}`} style={on ? { background: GOLD } : undefined}>
       {icon}{label}
       {!!badge && <span className={`absolute right-2 top-1 min-w-[18px] rounded-full px-1 text-[10px] leading-[18px] ${hot ? 'bg-[#e5483e] text-white' : 'bg-white/20 text-white/85'}`}>
@@ -867,13 +872,13 @@ function HouseMap({ act, held, solved, seen, hot, floor, onRoom }: { act: number
     if (r.act > act) return 'later';
     if (hot.includes(r)) return 'hot';
     const locked = !!r.key && !held(r.key);
-    if (locked && r.key && LOCK2[r.key] && !solved.has(r.key)) return 'door';
+    if (locked && r.key && sayAll(LOCK2)[r.key] && !solved.has(r.key)) return 'door';
     const spots = visibleSpots(r, held);
     if (spots.some((x) => !solved.has(x.lock))) return 'new';
     if (locked) return 'locked';
     return spots.length ? 'done' : 'empty';
   };
-  const rooms = EPISODE2.rooms.filter((r) => !r.hidden || (!!r.key && held(r.key)));
+  const rooms = sayAll(EPISODE2).rooms.filter((r) => !r.hidden || (!!r.key && held(r.key)));
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
       <FloorPlan key={floor} rooms={rooms} stateOf={stateOf} visited={(r) => seen.includes(`room:${r.id}`)} floor={floor} onRoom={onRoom} />
@@ -904,7 +909,7 @@ function RoomView({ room, held, solved, seen, fresh: visit, onSeen, onSpot, onOb
   guide?: boolean }) {
   const locked = !!room.key && !held(room.key);
   // a door that is itself a code lock (박비서 방's door lock), not a key
-  const doorLock = locked && room.key && LOCK2[room.key] ? (room.key as LockId) : null;
+  const doorLock = locked && room.key && sayAll(LOCK2)[room.key] ? (room.key as LockId) : null;
   const spots = visibleSpots(room, held);
   // spots that turned up since the player last stood here: NEW for this visit (then recorded as seen)
   const unseen = spots.filter((x) => !solved.has(x.lock) && !seen.has(spotKey(room, x))).map((x) => spotKey(room, x));
@@ -930,26 +935,26 @@ function RoomView({ room, held, solved, seen, fresh: visit, onSeen, onSpot, onOb
   return (
     <div className="mx-auto w-full max-w-[520px] py-3">
       <div className="flex items-baseline justify-between gap-2 px-1"><p className="text-[19px] font-black">{room.name}</p></div>
-      {!locked && all.length > 0 && <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-black/35 px-3 py-2 ring-1 ring-[#ffe29a]/25" role="status" aria-label={`살펴본 곳 ${found}/${all.length}`}>
+      {!locked && all.length > 0 && <div className="mt-1.5 flex items-center gap-2 rounded-xl bg-black/35 px-3 py-2 ring-1 ring-[#ffe29a]/25" role="status" aria-label={say('살펴본 곳 {0}/{1}', found, all.length)}>
         <Search size={14} className="shrink-0 text-[#ffe29a]" />
-        <p className="min-w-0 flex-1 text-[12px] font-black leading-snug text-[#ffe29a]">{found < all.length ? '사진 속 ✦ 표시를 눌러 살펴보세요' : '이 방은 다 살펴봤다'}<span className="block text-[10.5px] font-bold text-white/50">{found < all.length ? '새 단서가 생기면 살펴볼 곳이 늘기도 해요' : '새 단서가 생기면 다시 와 보세요'}</span></p>
+        <p className="min-w-0 flex-1 text-[12px] font-black leading-snug text-[#ffe29a]">{found < all.length ? say('사진 속 ✦ 표시를 눌러 살펴보세요') : say('이 방은 다 살펴봤다')}<span className="block text-[10.5px] font-bold text-white/50">{found < all.length ? say('새 단서가 생기면 살펴볼 곳이 늘기도 해요') : say('새 단서가 생기면 다시 와 보세요')}</span></p>
         <span className="flex shrink-0 items-center gap-1" aria-hidden>{all.map((d, i) => <span key={i} className={`h-2 w-2 rounded-full ${d ? 'bg-[#8ff0c0]' : 'bg-white/20'}`} />)}</span>
         <span className="shrink-0 font-mono text-[13px] font-black">{found}/{all.length}</span>
       </div>}
-      <p className="mt-1 px-1 text-[12.5px] font-bold leading-6 text-white/65">{doorLock ? `문에 숫자 도어락이 달려 있다. ${LOCK2[doorLock].prompt.replace(/^.*·\s*/, '')} 번호의 실마리는 이 집 안 어딘가에 있다.${atDoor.length ? ' 문 앞부터 살펴보자.' : ''}` : locked ? (room.peek ? '문이 잠겨 있다. 틈으로 안이 조금 보인다.' : '문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.') : room.line ?? ''}</p>
+      <p className="mt-1 px-1 text-[12.5px] font-bold leading-6 text-white/65">{doorLock ? say('문에 숫자 도어락이 달려 있다. {0} 번호의 실마리는 이 집 안 어딘가에 있다.{1}', sayAll(LOCK2)[doorLock].prompt.replace(/^.*·\s*/, ''), atDoor.length ? say(' 문 앞부터 살펴보자.') : '') : locked ? (room.peek ? say('문이 잠겨 있다. 틈으로 안이 조금 보인다.') : say('문이 잠겨 있다. 열쇠가 있어야 들어갈 수 있다.')) : room.line ?? ''}</p>
       {/* a door with a code lock: the lock first, where it is seen, not under the shut room's picture */}
-      {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press ms-hot-glow mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-white/[.1] p-3.5 text-left ring-1 ring-[#d4b06a]/60"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/25 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{LOCK2[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/55">{LOCK2[doorLock].prompt} · 눌러서 번호 넣기</span></span><ChevronRight size={16} className="text-white/45" /></button>}
+      {doorLock && <button type="button" onClick={() => onDoor(doorLock)} className="ms-press ms-hot-glow mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-white/[.1] p-3.5 text-left ring-1 ring-[#d4b06a]/60"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#d4b06a]/25 text-[#ffe29a]"><KeyRound size={15} /></span><span className="min-w-0 flex-1"><b className="block text-[14px]">{sayAll(LOCK2)[doorLock].title}</b><span className="block text-[11.5px] font-bold text-white/55">{sayX('{0} · 눌러서 번호 넣기', sayAll(LOCK2)[doorLock].prompt)}</span></span><ChevronRight size={16} className="text-white/45" /></button>}
       {atDoor.length > 0 && <div className="mt-2 grid gap-2">{atDoor.map((x) => <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} onTap={() => onSpot(x.lock)} />)}</div>}
       <div className="ms-fade relative mt-2.5 w-full overflow-hidden rounded-[22px] bg-black ring-1 ring-white/10" style={{ aspectRatio: tall ? '9 / 16' : '2 / 3' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ */}
         {room.bg && <img src={`${MANSION_ART}/bg/${room.bg}.webp`} alt="" className={`absolute inset-0 h-full w-full object-cover ${locked && !room.peek ? 'opacity-40 blur-[2px]' : ''}`} />}
         {objects.map(({ o, spots: ss }) => {
           const done = ss.every((x) => solved.has(x.lock));
-          const lock = ss.some((x) => LOCK2[x.lock]?.kind !== 'look' && !solved.has(x.lock));
+          const lock = ss.some((x) => sayAll(LOCK2)[x.lock]?.kind !== 'look' && !solved.has(x.lock));
           const dim = dimmed(`o:${o.id}`, done);
           // NEW: something here just turned up (a pulse and a tag); still to do: a calm gold ring; done: a check
           const fresh = !dim && ss.some(isNew);
-          return <button key={o.id} type="button" onClick={() => onObject(o.id)} aria-label={`${o.label}${done ? ' · 살펴봤다' : fresh ? ' · 새로 살펴볼 것' : ''}`}
+          return <button key={o.id} type="button" onClick={() => onObject(o.id)} aria-label={`${o.label}${done ? say(' · 살펴봤다') : fresh ? say(' · 새로 살펴볼 것') : ''}`}
             className={`ms-press absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center ${fresh ? 'z-10' : ''} ${dim ? 'opacity-45' : ''}`} style={{ left: `${o.x}%`, top: `${o.y}%` }}>
             {fresh && <NewTag className="mb-0.5" />}
             <span className={`relative grid h-10 w-10 place-items-center rounded-full ring-2 ${done ? 'bg-[#1f7a4d]/60 ring-[#8ff0c0]/70' : fresh ? 'ms-twinkle bg-black/45 ring-[#ff8a5e]' : 'bg-black/45 ring-[#ffe29a]/80'}`}>
@@ -959,12 +964,12 @@ function RoomView({ room, held, solved, seen, fresh: visit, onSeen, onSpot, onOb
             <span className={`mt-0.5 whitespace-nowrap rounded-full px-1.5 py-px text-[10px] font-black shadow ${done ? 'bg-black/55 text-white/65' : fresh ? 'bg-[#f9f2e4] text-[#1d160f]' : 'bg-[#1d160f]/80 text-[#ffe29a]'}`}>{o.label}</span>
           </button>;
         })}
-        {guide && found < all.length && objects.length > 0 && <p className="ms-fade-up pointer-events-none absolute inset-x-3 bottom-3 rounded-2xl bg-[#f9f2e4] px-3.5 py-2.5 text-center text-[12.5px] font-black leading-snug text-[#2b2118] shadow-xl ring-2 ring-[#e0a43a]">반짝이는 ✦ 표시가 살펴볼 수 있는 물건이에요. 눌러서 가까이 보고, 찾은 것은 증거함에 들어가요.</p>}
+        {guide && found < all.length && objects.length > 0 && <p className="ms-fade-up pointer-events-none absolute inset-x-3 bottom-3 rounded-2xl bg-[#f9f2e4] px-3.5 py-2.5 text-center text-[12.5px] font-black leading-snug text-[#2b2118] shadow-xl ring-2 ring-[#e0a43a]">{say('반짝이는 ✦ 표시가 살펴볼 수 있는 물건이에요. 눌러서 가까이 보고, 찾은 것은 증거함에 들어가요.')}</p>}
       </div>
       {loose.length > 0 && <div className="mt-3 grid gap-2">
         {loose.map((x) => { const dim = dimmed(`s:${x.id}`, solved.has(x.lock)); return <SpotRow key={x.id} spot={x} done={solved.has(x.lock)} fresh={!dim && isNew(x)} dim={dim} onTap={() => onSpot(x.lock)} />; })}
       </div>}
-      {!locked && !spots.length && <p className="mt-3 rounded-2xl bg-white/[.04] p-3.5 text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 곳이 없다.</p>}
+      {!locked && !spots.length && <p className="mt-3 rounded-2xl bg-white/[.04] p-3.5 text-[12.5px] font-bold text-white/45">{say('지금은 더 살펴볼 곳이 없다.')}</p>}
     </div>
   );
 }
@@ -987,7 +992,7 @@ function GoalSub({ text }: { text: string }) {
  *  card the player had to go and reopen. */
 function NearCards({ cards, onCard }: { cards: Clue[]; onCard: (c: Clue) => void }) {
   return <div className="mt-3 grid gap-1.5">
-    <p className="text-[11px] font-black text-white/45">곁에 있는 단서</p>
+    <p className="text-[11px] font-black text-white/45">{say('곁에 있는 단서')}</p>
     {cards.map((c) => <button key={c.id} type="button" onClick={() => { play('tap'); onCard(c); }}
       className="ms-press flex w-full items-start gap-2 rounded-xl bg-[#f6eedd] px-3 py-2 text-left text-[#33271d] ring-1 ring-[#d4b06a]/40">
       <span className="min-w-0 flex-1"><b className="block text-[12.5px]">{c.title}</b><span className="block text-[12px] font-bold leading-snug text-[#33271d]/80">{c.summary}</span></span>
@@ -1004,8 +1009,8 @@ function StuckNudge({ wrongs, free, hand, camera, onHint }: { wrongs: number; fr
   if (wrongs < 3 && !late) return null;
   return <div className="ms-fade-up mt-3 flex items-center gap-2 rounded-2xl bg-[#f9f2e4] px-3 py-2.5 text-[#2b2118] ring-2 ring-[#e0a43a]">
     <Lightbulb size={16} className="shrink-0 text-[#b07a12]" />
-    <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug">{camera ? '막혔나요? 이형사가 부탁한 세 가지를 하나씩 찍어 보세요. 사진 한 장에 한 가지예요.' : hand ? '막혔나요? 「규칙」으로 수첩 쪽을 펴 보세요. 첫 수는 힌트 ①이 알려 줘요.' : '막혔나요? 화면 위 목표 줄을 다시 읽어 보세요. 번호가 어디서 오는지 힌트 ①이 알려 줘요.'}</p>
-    <button type="button" onClick={onHint} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">힌트{free && <span className="ml-1 text-[#8ff0c0]">① 무료</span>}</button>
+    <p className="min-w-0 flex-1 text-[12.5px] font-black leading-snug">{camera ? say('막혔나요? 이형사가 부탁한 세 가지를 하나씩 찍어 보세요. 사진 한 장에 한 가지예요.') : hand ? say('막혔나요? 「규칙」으로 수첩 쪽을 펴 보세요. 첫 수는 힌트 ①이 알려 줘요.') : say('막혔나요? 화면 위 목표 줄을 다시 읽어 보세요. 번호가 어디서 오는지 힌트 ①이 알려 줘요.')}</p>
+    <button type="button" onClick={onHint} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">{sayX('힌트{0}', free && <span className="ml-1 text-[#8ff0c0]">{say('① 무료')}</span>)}</button>
   </div>;
 }
 
@@ -1033,9 +1038,9 @@ function AwayCutIn({ show, card, left, onPhones, onRoom, onCard, onClose }: { sh
     </div>
     {card && <div className="ms-fade-up mt-5 w-[150px] text-left [animation-delay:1.6s]"><ClueTile clue={card} no={0} fresh onOpen={() => onCard(card)} /></div>}
     <div className="ms-fade-up mt-6 grid w-full max-w-[340px] gap-2 [animation-delay:1.8s]">
-      <button type="button" onClick={onPhones} className="ms-press flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Smartphone size={17} />휴대폰 보관함 보기</button>
-      {onRoom && <button type="button" onClick={onRoom} className="ms-press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 text-[14px] font-black ring-1 ring-white/20"><KeyRound size={15} />{show.room ? ROOM2[show.room]?.name : ''}</button>}
-      <button type="button" onClick={onClose} className="ms-press py-2 text-[12px] font-black text-white/45">닫고 둘러보기</button>
+      <button type="button" onClick={onPhones} className="ms-press flex items-center justify-center gap-2 rounded-2xl py-3.5 text-[15px] font-black text-[#1d160f]" style={{ background: GOLD }}><Smartphone size={17} />{say('휴대폰 보관함 보기')}</button>
+      {onRoom && <button type="button" onClick={onRoom} className="ms-press flex items-center justify-center gap-2 rounded-2xl bg-white/10 py-3 text-[14px] font-black ring-1 ring-white/20"><KeyRound size={15} />{show.room ? sayAll(ROOM2)[show.room]?.name : ''}</button>}
+      <button type="button" onClick={onClose} className="ms-press py-2 text-[12px] font-black text-white/45">{say('닫고 둘러보기')}</button>
     </div>
   </div>;
 }
@@ -1054,7 +1059,7 @@ function AwayReturn({ ev, late, onDone }: { ev: WatchView; late: boolean; onDone
         : <div key={l} className="ms-fade-up flex items-end gap-1.5">{who && <Portrait id={who} size={28} />}<p className="max-w-[82%] rounded-2xl rounded-bl-md bg-white/10 px-3 py-2 text-[13.5px] font-bold leading-snug">{l}</p></div>)}
       </div>
       {(late ? ev.show.late : ev.show.ok) && <p className={`mt-3 text-[13px] font-bold leading-relaxed ${late ? 'text-[#ffd98a]' : 'text-[#8ff0c0]'}`}>{late ? ev.show.late : ev.show.ok}</p>}
-      <button type="button" disabled={busy} onClick={() => { setBusy(true); onDone(late); }} className={`ms-press mt-3 w-full rounded-2xl py-3.5 text-[14px] font-black ${late ? 'bg-white/12 ring-1 ring-white/20' : 'text-[#1d160f]'}`} style={late ? undefined : { background: GOLD }}>{late ? '계속 · +30초' : '계속'}</button>
+      <button type="button" disabled={busy} onClick={() => { setBusy(true); onDone(late); }} className={`ms-press mt-3 w-full rounded-2xl py-3.5 text-[14px] font-black ${late ? 'bg-white/12 ring-1 ring-white/20' : 'text-[#1d160f]'}`} style={late ? undefined : { background: GOLD }}>{late ? say('계속 · +30초') : say('계속')}</button>
     </div>
   </div>;
 }
@@ -1066,18 +1071,18 @@ function ThoughtNudge({ text, who, onTalk, onClose }: { text: string; who: CharI
     <div className="flex w-full max-w-[460px] items-center gap-2.5 rounded-2xl bg-[#f9f2e4] p-2.5 text-[#2b2118] shadow-[0_14px_40px_rgba(0,0,0,.5)] ring-2 ring-[#e0a43a]">
       <span className="shrink-0 overflow-hidden rounded-full ring-2 ring-[#e0a43a]/60"><Portrait id={who} size={40} /></span>
       <p className="min-w-0 flex-1 text-[12.5px] font-black italic leading-snug">{text}</p>
-      <button type="button" onClick={onTalk} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">심문하기</button>
-      <button type="button" onClick={onClose} aria-label="닫기" className="ms-press grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#2b2118]/50"><X size={15} /></button>
+      <button type="button" onClick={onTalk} className="ms-press shrink-0 rounded-xl bg-[#2b2118] px-3 py-2 text-[12px] font-black text-[#ffe29a]">{say('심문하기')}</button>
+      <button type="button" onClick={onClose} aria-label={say('닫기')} className="ms-press grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#2b2118]/50"><X size={15} /></button>
     </div>
   </div>;
 }
 
 function SpotRow({ spot, done, fresh, dim, onTap }: { spot: NonNullable<Room['spots']>[number]; done: boolean; fresh?: boolean; dim?: boolean; onTap: () => void }) {
-  const code = LOCK2[spot.lock]?.kind !== 'look';
+  const code = sayAll(LOCK2)[spot.lock]?.kind !== 'look';
   return <button type="button" onClick={onTap} className={`ms-press relative flex items-center gap-3 rounded-2xl p-3.5 text-left ring-1 ${dim ? 'opacity-50' : ''} ${done ? 'bg-white/[.04] ring-white/10' : fresh ? 'ms-hot-glow bg-white/[.1] ring-[#ff8a5e]/70' : 'bg-white/[.08] ring-[#d4b06a]/35'}`}>
     {fresh && <NewTag className="absolute -top-1.5 left-3" />}
     <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${done ? 'bg-[#1f7a4d]/40 text-[#8ff0c0]' : code ? 'bg-[#d4b06a]/20 text-[#ffe29a]' : 'bg-white/10 text-white/80'}`}>{done ? <Check size={16} /> : code ? <Lock size={15} /> : <Search size={15} />}</span>
-    <span className="min-w-0 flex-1"><b className="block text-[14px]">{spot.label}</b><span className="block text-[11.5px] font-bold text-white/50">{done ? (code ? '열었다 · 다시 보기' : '살펴봤다 · 다시 보기') : code ? LOCK2[spot.lock]?.prompt : '살펴보기'}</span></span>
+    <span className="min-w-0 flex-1"><b className="block text-[14px]">{spot.label}</b><span className="block text-[11.5px] font-bold text-white/50">{done ? (code ? say('열었다 · 다시 보기') : say('살펴봤다 · 다시 보기')) : code ? sayAll(LOCK2)[spot.lock]?.prompt : say('살펴보기')}</span></span>
     <ChevronRight size={16} className="text-white/35" />
   </button>;
 }
@@ -1090,25 +1095,25 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI, inside }
   const o = room.scene?.find((x) => x.id === obj);
   const spots = visibleSpots(room, held).filter((s) => s.at === obj);
   if (!o) return null;
-  const looks = spots.filter((x) => LOCK2[x.lock]?.kind === 'look');
-  const codes = spots.filter((x) => LOCK2[x.lock]?.kind !== 'look');
+  const looks = spots.filter((x) => sayAll(LOCK2)[x.lock]?.kind === 'look');
+  const codes = spots.filter((x) => sayAll(LOCK2)[x.lock]?.kind !== 'look');
   const first = looks.find((x) => !solved.has(x.lock)) ?? looks[0];
   const more = looks.filter((x) => x !== looks[0]);
   const fresh = first && !solved.has(first.lock);
   const shown = codes.some((x) => solved.has(x.lock) && inside?.[x.lock]);
   return <div className="grid gap-3">
     <ObjectArt room={room} obj={o} heldArt={heldArt} onTap={first ? () => onSpot(first.lock) : undefined} compact={shown}
-      label={first ? (solved.has(first.lock) ? '다시 보기' : '눌러서 살펴보기') : o.label} />
-    {fresh && <button type="button" onClick={() => onSpot(first.lock)} className="ms-press ms-hot-glow flex items-center justify-center gap-2 rounded-2xl bg-[#d4b06a] py-3.5 text-[15px] font-black text-[#1d160f]"><Search size={17} />{first.label && first.label !== '살펴보기' ? first.label : `${o.label} 살펴보기`}</button>}
-    {spots.length > 1 && <p className="text-center text-[11.5px] font-black text-white/55">이 물건에서 살펴본 것 {spots.filter((x) => solved.has(x.lock)).length}/{spots.length}</p>}
+      label={first ? (solved.has(first.lock) ? say('다시 보기') : say('눌러서 살펴보기')) : o.label} />
+    {fresh && <button type="button" onClick={() => onSpot(first.lock)} className="ms-press ms-hot-glow flex items-center justify-center gap-2 rounded-2xl bg-[#d4b06a] py-3.5 text-[15px] font-black text-[#1d160f]"><Search size={17} />{first.label && first.label !== say('살펴보기') ? first.label : say('{0} 살펴보기', o.label)}</button>}
+    {spots.length > 1 && <p className="text-center text-[11.5px] font-black text-white/55">{sayX('이 물건에서 살펴본 것 {0}/{1}', spots.filter((x) => solved.has(x.lock)).length, spots.length)}</p>}
     {/* a look that still waits on clues (the 명제 바둑 board): how many of them the player has, as lamps */}
     {looks.filter((x) => !solved.has(x.lock)).map((x) => {
-      const need = (LOCK2[x.lock]?.requires ?? []).filter((r) => !(x.needs ?? []).includes(r));
+      const need = (sayAll(LOCK2)[x.lock]?.requires ?? []).filter((r) => !(x.needs ?? []).includes(r));
       const have = need.filter(held).length;
       if (!need.length || have === need.length) return null;
       return <p key={`dark-${x.id}`} className="flex items-center gap-2 rounded-2xl bg-white/[.05] px-3 py-2.5 text-[12.5px] font-bold text-white/70 ring-1 ring-white/10">
         <span className="flex gap-1" aria-hidden>{need.map((r, i) => <span key={r} className={`h-2.5 w-2.5 rounded-full ${i < have ? 'bg-[#ffd86b] shadow-[0_0_6px_#ffd86b]' : 'bg-white/15'}`} />)}</span>
-        <span>{x.label} · 아직 단서가 모자라다 {have}/{need.length}</span>
+        <span>{sayX('{0} · 아직 단서가 모자라다 {1}/{2}', x.label, have, need.length)}</span>
       </p>;
     })}
     {more.length > 0 && <div className="flex flex-wrap gap-1.5">{more.map((x) => {
@@ -1117,13 +1122,13 @@ function ObjectView({ room, obj, held, heldArt, solved, onSpot, lockUI, inside }
         {done ? <Check size={12} /> : <Search size={12} />}{x.label}</button>;
     })}</div>}
     {codes.map((x) => solved.has(x.lock)
-      ? inside?.[x.lock] ? <section key={x.id}><p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#8ff0c0]"><Check size={13} />{x.label} · 열었다</p>{inside[x.lock]}</section>
+      ? inside?.[x.lock] ? <section key={x.id}><p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#8ff0c0]"><Check size={13} />{sayX('{0} · 열었다', x.label)}</p>{inside[x.lock]}</section>
         : <SpotRow key={x.id} spot={x} done onTap={() => onSpot(x.lock)} />
       : <section key={x.id} className="rounded-2xl bg-white/[.04] p-3 ring-1 ring-[#d4b06a]/25">
         <p className="mb-2 flex items-center gap-1.5 text-[12.5px] font-black text-[#ffe29a]"><Lock size={13} />{x.label}</p>
         {lockUI(x.lock)}
       </section>)}
-    {!spots.length && <p className="text-[12.5px] font-bold text-white/45">지금은 더 살펴볼 것이 없다.</p>}
+    {!spots.length && <p className="text-[12.5px] font-bold text-white/45">{say('지금은 더 살펴볼 것이 없다.')}</p>}
   </div>;
 }
 
@@ -1145,7 +1150,7 @@ function PhoneArt({ who, open }: { who: Phone | null; open?: boolean }) {
     // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
     return <img src={`${MANSION_ART}/ev/phone-${who}.webp`} alt="" draggable={false} className="h-full w-full object-cover" />;
   }
-  const color = who ? EPISODE2.characters.find((c) => c.id === who)?.color ?? '#6b4a2a' : '#6b4a2a';
+  const color = who ? sayAll(EPISODE2).characters.find((c) => c.id === who)?.color ?? '#6b4a2a' : '#6b4a2a';
   const tilt = who === 'son' ? -9 : who === 'park' ? 3 : who === 'kim' ? 0 : -3;
   return <svg viewBox="0 0 100 100" className="h-full w-full" aria-hidden>
     <defs>
@@ -1184,54 +1189,54 @@ function PhoneArt({ who, open }: { who: Phone | null; open?: boolean }) {
 /** The opened phone box: a picture tile per compartment, its owner and whether the phone is open. Shown in the locker's
  *  close-up once it is open, and in the 「휴대폰 보관함」 sheet. */
 function PhoneBox({ solved, held, cards, onPhone, onLock, onLook, onCard }: { solved: Set<string>; held: (id: string) => boolean; cards: Map<string, Clue>; onPhone: (who: Phone) => void; onLock: (id: LockId) => void; onLook: (id: LockId) => void; onCard: (c: Clue) => void }) {
-  const parkReady = (LOCK2['park-phone']?.requires ?? []).every(held);
+  const parkReady = (sayAll(LOCK2)['park-phone']?.requires ?? []).every(held);
   // owner 12/12: the first tap on her phone shows the phone and its case (the card with the lock's clue), then the lock
   const parkLooked = solved.has('look-park-case');
-  const choiReady = (LOCK2['choi-phone']?.requires ?? []).every(held);
+  const choiReady = (sayAll(LOCK2)['choi-phone']?.requires ?? []).every(held);
   const kimInHand = held('kim-phone-grab');
-  const doors = EPISODE2.phonebox;
+  const doors = sayAll(EPISODE2).phonebox;
   const tour = cards.get('tour-2');
   type Tile = { slot: number; who: Phone | null; owner: CharId; name: string; state: PhoneState; sub: string; onTap: (() => void) | null; mark: React.ReactNode };
   const tiles: Tile[] = [
-    { slot: 1, who: 'choi', owner: 'choi', name: '최회장', state: solved.has('choi-phone') ? 'open' : choiReady ? 'locked' : 'shut',
-      sub: solved.has('choi-phone') ? '눌러서 보기' : choiReady ? '결합 잠금 · 합을 모두 찾고 결!' : '카드 아홉 장 잠금 · 아직 풀 수 없다',
+    { slot: 1, who: 'choi', owner: 'choi', name: say('최회장'), state: solved.has('choi-phone') ? 'open' : choiReady ? 'locked' : 'shut',
+      sub: solved.has('choi-phone') ? say('눌러서 보기') : choiReady ? say('결합 잠금 · 합을 모두 찾고 결!') : say('카드 아홉 장 잠금 · 아직 풀 수 없다'),
       onTap: solved.has('choi-phone') ? () => onPhone('choi') : choiReady ? () => onLock('choi-phone') : null, mark: doors[0].icon },
     kimInHand
-      ? { slot: 2, who: 'kim', owner: 'kim', name: '김변호사', state: solved.has('kim-phone') ? 'open' : 'locked', sub: solved.has('kim-phone') ? '눌러서 보기 · 거실 탁자에서' : '네 자리 잠금 · 거실 탁자에서 집어 왔다',
+      ? { slot: 2, who: 'kim', owner: 'kim', name: say('김변호사'), state: solved.has('kim-phone') ? 'open' : 'locked', sub: solved.has('kim-phone') ? say('눌러서 보기 · 거실 탁자에서') : say('네 자리 잠금 · 거실 탁자에서 집어 왔다'),
         onTap: () => (solved.has('kim-phone') ? onPhone('kim') : onLock('kim-phone')), mark: doors[1].icon }
-      : { slot: 2, who: null, owner: 'kim', name: '김변호사', state: 'empty', sub: '비어 있다', onTap: null, mark: doors[1].icon },
-    { slot: 3, who: 'park', owner: 'park', name: '박비서', state: solved.has('park-phone') ? 'open' : parkReady ? 'locked' : 'shut',
-      sub: solved.has('park-phone') ? '눌러서 보기' : parkReady ? (parkLooked ? '여섯 자리 잠금' : '눌러서 폰과 케이스 살펴보기') : '여섯 자리 잠금 · 아직 단서가 없다',
+      : { slot: 2, who: null, owner: 'kim', name: say('김변호사'), state: 'empty', sub: say('비어 있다'), onTap: null, mark: doors[1].icon },
+    { slot: 3, who: 'park', owner: 'park', name: say('박비서'), state: solved.has('park-phone') ? 'open' : parkReady ? 'locked' : 'shut',
+      sub: solved.has('park-phone') ? say('눌러서 보기') : parkReady ? (parkLooked ? say('여섯 자리 잠금') : say('눌러서 폰과 케이스 살펴보기')) : say('여섯 자리 잠금 · 아직 단서가 없다'),
       onTap: solved.has('park-phone') ? () => onPhone('park') : parkReady ? () => (parkLooked ? onLock('park-phone') : onLook('look-park-case')) : null, mark: doors[2].icon },
-    { slot: 4, who: 'son', owner: 'son', name: '최도련님', state: solved.has('son-phone') ? 'open' : 'locked', sub: solved.has('son-phone') ? '눌러서 보기' : '패턴 잠금',
-      onTap: () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), mark: <StarPicture path={EPISODE2.starPattern} size={16} /> },
-    { slot: 5, who: 'ahn', owner: 'ahn', name: '안가정부', state: 'free', sub: '폴더폰 · 눌러서 보기', onTap: () => onPhone('ahn'), mark: doors[4].icon },
+    { slot: 4, who: 'son', owner: 'son', name: say('최도련님'), state: solved.has('son-phone') ? 'open' : 'locked', sub: solved.has('son-phone') ? say('눌러서 보기') : say('패턴 잠금'),
+      onTap: () => (solved.has('son-phone') ? onPhone('son') : onLock('son-phone')), mark: <StarPicture path={sayAll(EPISODE2).starPattern} size={16} /> },
+    { slot: 5, who: 'ahn', owner: 'ahn', name: say('안가정부'), state: 'free', sub: say('폴더폰 · 눌러서 보기'), onTap: () => onPhone('ahn'), mark: doors[4].icon },
   ];
   return <div className="grid gap-2">
     <div className="grid grid-cols-3 gap-2">
-      {tiles.map((t) => <button key={t.slot} type="button" disabled={!t.onTap} onClick={() => t.onTap?.()} aria-label={`${t.slot}번 칸 · ${t.name} · ${PHONE_STATE[t.state].label}`}
+      {tiles.map((t) => <button key={t.slot} type="button" disabled={!t.onTap} onClick={() => t.onTap?.()} aria-label={say('{0}번 칸 · {1} · {2}', t.slot, t.name, sayAll(PHONE_STATE)[t.state].label)}
         className={`ms-press flex min-w-0 flex-col overflow-hidden rounded-2xl text-left ring-1 disabled:cursor-default ${t.state === 'open' || t.state === 'free' ? 'bg-white/[.07] ring-[#8ff0c0]/25' : t.state === 'locked' ? 'bg-white/[.07] ring-[#d4b06a]/45' : 'bg-white/[.03] ring-white/10'}`}>
         <span className={`relative block aspect-square w-full ${t.state === 'shut' || t.state === 'empty' ? 'opacity-70' : ''}`}>
           <PhoneArt who={t.who} open={t.state === 'open' || t.state === 'free'} />
           <span className="absolute left-1.5 top-1.5 inline-flex h-6 items-center gap-1 rounded-full bg-black/65 px-1.5 text-[11px] font-black text-white/85 ring-1 ring-white/15">{t.slot}<span className="grid h-4 place-items-center text-[12px] leading-none">{t.mark}</span></span>
-          <span className={`absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-black ${PHONE_STATE[t.state].cls}`}>
-            {t.state === 'open' || t.state === 'free' ? <Check size={10} strokeWidth={3} /> : t.state === 'empty' ? null : <Lock size={10} strokeWidth={3} />}{PHONE_STATE[t.state].label}</span>
+          <span className={`absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-black ${sayAll(PHONE_STATE)[t.state].cls}`}>
+            {t.state === 'open' || t.state === 'free' ? <Check size={10} strokeWidth={3} /> : t.state === 'empty' ? null : <Lock size={10} strokeWidth={3} />}{sayAll(PHONE_STATE)[t.state].label}</span>
         </span>
         <span className="flex min-w-0 items-center gap-1.5 px-2 pt-1.5"><span className="shrink-0 overflow-hidden rounded-full"><Portrait id={t.owner} size={20} /></span><b className="truncate text-[13px]">{t.name}</b></span>
         <span className="line-clamp-2 px-2 pb-2 pt-0.5 text-[10.5px] font-bold leading-[1.35] text-white/55">{t.sub}</span>
       </button>)}
       {/* the 6th door: the guest's own compartment (the 「손님」 card in it) */}
-      <button type="button" disabled={!tour} onClick={() => { if (tour) onCard(tour); }} aria-label="6번 칸 · 손님 칸"
+      <button type="button" disabled={!tour} onClick={() => { if (tour) onCard(tour); }} aria-label={say('6번 칸 · 손님 칸')}
         className="ms-press flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white/[.03] text-left ring-1 ring-white/10 disabled:cursor-default">
         <span className="relative grid aspect-square w-full place-items-center" style={{ background: 'linear-gradient(135deg,#4a301a,#1c120a)' }}>
           <span className="text-[34px] opacity-80">{doors[5].icon}</span>
           <span className="absolute left-1.5 top-1.5 inline-flex h-6 items-center rounded-full bg-black/65 px-2 text-[11px] font-black text-white/85 ring-1 ring-white/15">6</span>
         </span>
-        <span className="px-2 pt-1.5 text-[13px] font-black">손님 칸</span>
-        <span className="line-clamp-2 px-2 pb-2 pt-0.5 text-[10.5px] font-bold leading-[1.35] text-white/55">{tour ? tour.title : '비어 있다'}</span>
+        <span className="px-2 pt-1.5 text-[13px] font-black">{say('손님 칸')}</span>
+        <span className="line-clamp-2 px-2 pb-2 pt-0.5 text-[10.5px] font-bold leading-[1.35] text-white/55">{tour ? tour.title : say('비어 있다')}</span>
       </button>
     </div>
-    {!kimInHand && <p className="rounded-xl bg-white/[.04] px-3 py-2 text-[11.5px] font-bold leading-relaxed text-white/55">2번 칸이 비어 있다. 안가정부: &ldquo;변호사님이 아침에 신고하신다고 꺼내 가셨어요.&rdquo;</p>}
+    {!kimInHand && <p className="rounded-xl bg-white/[.04] px-3 py-2 text-[11.5px] font-bold leading-relaxed text-white/55">{say('2번 칸이 비어 있다. 안가정부: “변호사님이 아침에 신고하신다고 꺼내 가셨어요.”')}</p>}
   </div>;
 }
 
@@ -1245,12 +1250,12 @@ function PhoneScreen({ cards, trash = [], onRecover, fresh, onCard, album }: { c
     {album && !album.done && <button type="button" onClick={() => { play('tap'); album.onOpen(); }} className="ms-press mt-3 flex w-full items-center justify-between rounded-2xl bg-white/[.06] px-3 py-3 text-left text-[13px] font-black ring-1 ring-white/10">
       <span className="truncate">{album.label}</span><ChevronRight size={16} className="text-white/40" /></button>}
     {trash.length > 0 && <section className="mt-3 rounded-2xl bg-white/[.04] p-2.5 ring-1 ring-white/10">
-      <p className="text-[11.5px] font-black text-white/60">휴지통 · 30일 보관함 <span className="font-bold text-white/40">· 길게 눌러 복구</span></p>
+      <p className="text-[11.5px] font-black text-white/60">{sayX('휴지통 · 30일 보관함 {0}', <span className="font-bold text-white/40">{say('· 길게 눌러 복구')}</span>)}</p>
       <div className="mt-2 grid gap-1.5">{trash.map((x) => <button key={x.lock} type="button" disabled={x.done}
         onPointerDown={() => { press.current = window.setTimeout(() => { press.current = null; buzz(30); onRecover?.(x.lock); }, 550); }}
         onPointerUp={() => { if (press.current) { window.clearTimeout(press.current); press.current = null; } }} onPointerLeave={() => { if (press.current) { window.clearTimeout(press.current); press.current = null; } }}
         onContextMenu={(e) => e.preventDefault()}
-        className="flex items-center justify-between rounded-xl bg-black/30 px-3 py-2.5 text-left text-[12.5px] font-bold text-white/70 select-none disabled:opacity-45"><span className="truncate">{x.label}</span><span className="ml-2 shrink-0 font-mono text-[11px] text-white/40">{x.done ? '복구됨' : x.t}</span></button>)}</div>
+        className="flex items-center justify-between rounded-xl bg-black/30 px-3 py-2.5 text-left text-[12.5px] font-bold text-white/70 select-none disabled:opacity-45"><span className="truncate">{x.label}</span><span className="ml-2 shrink-0 font-mono text-[11px] text-white/40">{x.done ? say('복구됨') : x.t}</span></button>)}</div>
     </section>}
   </div>;
 }
@@ -1260,12 +1265,12 @@ function Rulebook({ focus, act = 1 }: { focus?: number; act?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => { if (focus) ref.current?.querySelector(`[data-page="${focus}"]`)?.scrollIntoView({ block: 'start' }); }, [focus]);
   return <div ref={ref} className="space-y-2">
-    {EPISODE2.rulebook.filter((p) => (p.act ?? 1) <= act || p.page === focus).map((p) => (
+    {sayAll(EPISODE2).rulebook.filter((p) => (p.act ?? 1) <= act || p.page === focus).map((p) => (
       <section key={p.page} data-page={p.page} className={`rounded-2xl bg-[#f6eedd] p-3.5 font-serif text-[#33271d] ${focus === p.page ? 'ring-2 ring-[#d4b06a]' : ''}`}>
-        <p className="flex items-baseline justify-between"><b className="text-[15px]">{p.title}</b><span className="font-mono text-[11px] font-bold text-[#7a6a54]">{p.page}쪽</span></p>
+        <p className="flex items-baseline justify-between"><b className="text-[15px]">{p.title}</b><span className="font-mono text-[11px] font-bold text-[#7a6a54]">{sayX('{0}쪽', p.page)}</span></p>
         <p className="mt-1 text-[13px] font-bold">{p.goal}</p>
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[12.5px] leading-6">{p.rules.map((r) => <li key={r}>{r}</li>)}</ul>
-        {p.mistake && <p className="mt-1.5 text-[12px] font-bold text-[#8a3a2a]">자주 하는 실수 · {p.mistake}</p>}
+        {p.mistake && <p className="mt-1.5 text-[12px] font-bold text-[#8a3a2a]">{sayX('자주 하는 실수 · {0}', p.mistake)}</p>}
         {p.note && <p className="mt-1.5 text-right text-[12px] italic text-[#5a4030]">— {p.note}</p>}
       </section>
     ))}
@@ -1280,14 +1285,14 @@ function ExplainViewer({ pages, onDone }: { pages: NonNullable<Ending['explain']
   return <div className="fixed inset-0 z-[94] flex flex-col bg-[#15110d] text-[#f3ece0]">
     <div key={i} className="ms-fade absolute inset-0"><SceneBg bg={p.bg} /></div>
     <div className="relative z-10 flex items-center justify-between px-4 pt-[max(env(safe-area-inset-top),14px)]">
-      <p className="text-[11px] font-black tracking-[0.3em] text-[#ffd98a]">사건 해설 · {i + 1} / {pages.length}</p>
-      <button type="button" onClick={onDone} className="ms-press rounded-full bg-black/40 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/20">건너뛰기</button>
+      <p className="text-[11px] font-black tracking-[0.3em] text-[#ffd98a]">{sayX('사건 해설 · {0} / {1}', i + 1, pages.length)}</p>
+      <button type="button" onClick={onDone} className="ms-press rounded-full bg-black/40 px-3 py-1.5 text-[12px] font-black ring-1 ring-white/20">{say('건너뛰기')}</button>
     </div>
-    <button type="button" onClick={next} className="relative z-10 mt-auto w-full p-4 pb-[max(env(safe-area-inset-bottom),18px)] text-left" aria-label="다음 쪽">
+    <button type="button" onClick={next} className="relative z-10 mt-auto w-full p-4 pb-[max(env(safe-area-inset-bottom),18px)] text-left" aria-label={say('다음 쪽')}>
       <div key={i} className="ms-fade-up mx-auto max-w-[560px] rounded-3xl bg-[#1b1510]/92 p-5 ring-1 ring-[#d4b06a]/30">
         <p className="text-[20px] font-black leading-snug">{p.title}</p>
         <div className="mt-2.5 space-y-2">{p.lines.map((l, k) => <p key={k} className={`break-keep text-[14.5px] font-bold leading-7 ${i === pages.length - 1 && k === p.lines.length - 1 ? 'mt-3 text-[13px] text-[#ffd98a]' : 'text-white/85'}`}>{l}</p>)}</div>
-        <p className="mt-3 text-right text-[11.5px] font-bold text-white/45">{i + 1 < pages.length ? '눌러서 다음 쪽' : '눌러서 마치기'} ▸</p>
+        <p className="mt-3 text-right text-[11.5px] font-bold text-white/45">{i + 1 < pages.length ? say('눌러서 다음 쪽') : say('눌러서 마치기')} ▸</p>
       </div>
     </button>
   </div>;
@@ -1302,25 +1307,25 @@ function ResultView({ result, onReplay, onExit, onExplain }: { result: MsResult;
   return <div className="fixed inset-0 z-[93] flex flex-col items-center overflow-y-auto bg-[#15110d]/95 p-6">
     <div className="ms-zoom-in my-auto w-full max-w-[380px] shrink-0 rounded-3xl bg-[#231a14] p-5 text-center ring-1 ring-white/10">
       <p className="text-[11px] font-black tracking-[0.24em] text-[#d4b06a]">{result.script?.sub}</p>
-      <p className="mt-1 text-[24px] font-black">「{result.script?.title}」</p>
+      <p className="mt-1 text-[24px] font-black">{sayX('「{0}」', result.script?.title)}</p>
       <div className="mt-4 grid grid-cols-3 gap-2 text-left">
-        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">등급</p><p className="font-mono text-[22px] font-black text-[#ffd98a]">{g?.grade ?? '-'}</p></div>
-        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">점수</p><p className="font-mono text-[22px] font-black">{result.score}</p></div>
-        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">기록</p><p className="font-mono text-[22px] font-black">{clock(result.time_ms)}</p></div>
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">{say('등급')}</p><p className="font-mono text-[22px] font-black text-[#ffd98a]">{g?.grade ?? '-'}</p></div>
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">{say('점수')}</p><p className="font-mono text-[22px] font-black">{result.score}</p></div>
+        <div className="rounded-2xl bg-white/[.06] p-3"><p className="text-[11px] font-black text-white/50">{say('기록')}</p><p className="font-mono text-[22px] font-black">{clock(result.time_ms)}</p></div>
       </div>
-      {g?.next && g.need.length > 0 && <p className="mt-2 text-[11.5px] font-bold text-white/55">{g.next}등급까지: {g.need.map((n) => (n === 'bonus' ? '별 상자 열기' : GRADE_NEED[n])).join(' · ')}</p>}
-      {result.collection && <div className="mt-4 text-left"><p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">엔딩 {result.collection.seen} / {result.collection.total}</p>
+      {g?.next && g.need.length > 0 && <p className="mt-2 text-[11.5px] font-bold text-white/55">{sayX('{0}등급까지: {1}', g.next, g.need.map((n) => (n === 'bonus' ? say('별 상자 열기') : sayAll(GRADE_NEED)[n])).join(' · '))}</p>}
+      {result.collection && <div className="mt-4 text-left"><p className="mb-1.5 text-[11px] font-black tracking-[0.2em] text-white/45">{sayX('엔딩 {0} / {1}', result.collection.seen, result.collection.total)}</p>
         <EndingShelf collection={result.collection} current={result.ending} fresh={result.first_ending} /></div>}
-      {onExplain && <button type="button" onClick={onExplain} className="ms-press mt-4 w-full rounded-2xl bg-white/[.08] py-3 text-[13.5px] font-black ring-1 ring-[#d4b06a]/40">사건 해설 다시 보기</button>}
+      {onExplain && <button type="button" onClick={onExplain} className="ms-press mt-4 w-full rounded-2xl bg-white/[.08] py-3 text-[13.5px] font-black ring-1 ring-[#d4b06a]/40">{say('사건 해설 다시 보기')}</button>}
       {/* short of TRUE: what the report missed, as a direction; the solution stays shut until TRUE */}
       {!onExplain && result.ending !== 'true' && <div className="mt-4 rounded-2xl bg-white/[.06] p-3.5 text-left ring-1 ring-white/10">
-        {result.script?.missed && <><p className="text-[11px] font-black tracking-[0.2em] text-[#ffd98a]">놓친 것</p>
+        {result.script?.missed && <><p className="text-[11px] font-black tracking-[0.2em] text-[#ffd98a]">{say('놓친 것')}</p>
           <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-white/85">{result.script.missed}</p></>}
-        <p className={`${result.script?.missed ? 'mt-2' : ''} text-[11.5px] font-bold text-white/50`}>사건 해설은 TRUE END를 보면 열려요. 다시 수사해서 진실에 닿아 보세요.</p>
+        <p className={`${result.script?.missed ? 'mt-2' : ''} text-[11.5px] font-bold text-white/50`}>{say('사건 해설은 TRUE END를 보면 열려요. 다시 수사해서 진실에 닿아 보세요.')}</p>
       </div>}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={onExit} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">나가기</button>
-        <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 수사하기</button>
+        <button type="button" onClick={onExit} className="ms-press flex-1 rounded-2xl bg-white/10 py-3 text-[14px] font-black">{say('나가기')}</button>
+        <button type="button" onClick={onReplay} className="ms-press flex-1 rounded-2xl py-3 text-[14px] font-black text-[#1d160f]" style={{ background: GOLD }}>{say('다시 수사하기')}</button>
       </div>
     </div>
     {/* the review ask (stars, a line, share), as on EP.1's result: it opens once by itself for a finished member */}

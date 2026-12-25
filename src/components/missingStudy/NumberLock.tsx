@@ -8,6 +8,7 @@ import { BookOpen, Delete, LockOpen } from 'lucide-react';
 import type { LockSpec } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { Padlock, type LockFeedback } from './Locks';
+import { say, sayAll } from '@/lib/missingStudy/say';
 
 const SHAPE: Record<NonNullable<LockSpec['shape']>, string> = { year: '연도 4자리 (예: 1998)', mmdd: '월일 4자리 (예: 1225)', yymmdd: '6자리 YYMMDD (예: 981225)' };
 type Tried = { code: string; ok: boolean };
@@ -57,9 +58,9 @@ export function NumberLock({ spec, run, onSubmit, onRules, penaltyNote }: {
     <div className="flex flex-col items-center gap-3">
       <Padlock state={state} />
       <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>
-      {spec.shape && <p className="rounded-full bg-white/8 px-3 py-1 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-white/10">{SHAPE[spec.shape]}</p>}
+      {spec.shape && <p className="rounded-full bg-white/8 px-3 py-1 text-[11.5px] font-black text-[#ffd98a] ring-1 ring-white/10">{sayAll(SHAPE)[spec.shape]}</p>}
       {/* the last tries: wrong ones struck through */}
-      {tried.length > 0 && <div className="flex flex-wrap justify-center gap-1.5" aria-label="최근 넣은 번호">
+      {tried.length > 0 && <div className="flex flex-wrap justify-center gap-1.5" aria-label={say('최근 넣은 번호')}>
         {tried.slice(0, 5).map((x) => <span key={x.code} className={`rounded-md px-2 py-0.5 font-mono text-[12px] font-black ${x.ok ? 'bg-[#1f7a4d]/40 text-[#8ff0c0]' : 'bg-[#ff7a7a]/12 text-[#ff9a9a] line-through decoration-2'}`}>{x.code}</span>)}
       </div>}
       <div className={`flex justify-center gap-2 ${state === 'wrong' ? 'ms-shake' : ''}`}>
@@ -69,13 +70,13 @@ export function NumberLock({ spec, run, onSubmit, onRules, penaltyNote }: {
       </div>
       <div className="grid w-full max-w-[300px] grid-cols-3 gap-2">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <Key key={d} onPress={() => press(d)}>{d}</Key>)}
-        {onRules ? <Key onPress={() => { play('tap'); onRules(); }} label="규칙"><BookOpen size={20} /></Key> : <div />}
+        {onRules ? <Key onPress={() => { play('tap'); onRules(); }} label={say('규칙')}><BookOpen size={20} /></Key> : <div />}
         <Key onPress={() => press('0')}>0</Key>
-        <Key onPress={back} label="지우기"><Delete size={22} /></Key>
+        <Key onPress={back} label={say('지우기')}><Delete size={22} /></Key>
       </div>
       <p className={`min-h-[18px] text-[12px] font-black ${again ? 'text-[#ffd98a]' : state === 'wrong' ? 'text-[#ff9a9a]' : state === 'open' ? 'text-[#8ff0c0]' : 'text-white/50'}`}>
-        {again ? '이미 넣어 본 번호예요' : state === 'open' ? <span className="inline-flex items-center gap-1"><LockOpen size={13} />열렸다</span>
-          : state === 'wrong' ? (penaltyNote ?? '맞지 않아요') : state === 'slow' ? '잠깐, 천천히 다시' : state === 'busy' ? '확인 중…' : ''}
+        {again ? say('이미 넣어 본 번호예요') : state === 'open' ? <span className="inline-flex items-center gap-1"><LockOpen size={13} />{say('열렸다')}</span>
+          : state === 'wrong' ? (penaltyNote ?? say('맞지 않아요')) : state === 'slow' ? say('잠깐, 천천히 다시') : state === 'busy' ? say('확인 중…') : ''}
       </p>
     </div>
   );

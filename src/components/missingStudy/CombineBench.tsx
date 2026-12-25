@@ -14,6 +14,7 @@ import type { CharId, Clue, Sealed } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
 import { ClueTile } from './ClueCard';
 import { CardFilter, type CardFilterState, passes } from './CardFilter';
+import { say, sayX } from '@/lib/missingStudy/say';
 
 export type CombineOutcome = { status: 'made' | 'again' | 'none' | 'slow'; id?: string };
 
@@ -61,38 +62,36 @@ export function CombineBench({ cards, fresh, pins = {}, sealed, combinable, topi
     setBusy(true);
     const r = await onCombine(picks[0], picks[1]);
     setBusy(false);
-    if (r.status === 'made' || r.status === 'again') { setPicks([]); setTarget(null); setNote(r.status === 'made' ? { text: '새 추리 카드!' } : { text: '이미 만든 추리예요' }); if (r.id) onOpen(r.id); return; }
-    setNote(r.status === 'slow' ? { text: '잠깐, 천천히 다시.' } : { text: '두 단서는 이어지지 않는다 · +10초', bad: true });
+    if (r.status === 'made' || r.status === 'again') { setPicks([]); setTarget(null); setNote(r.status === 'made' ? { text: say('새 추리 카드!') } : { text: say('이미 만든 추리예요') }); if (r.id) onOpen(r.id); return; }
+    setNote(r.status === 'slow' ? { text: say('잠깐, 천천히 다시.') } : { text: say('두 단서는 이어지지 않는다 · +10초'), bad: true });
   };
   const bar = picks.length > 0 || target !== null;
 
   return <div className="space-y-5">
     <section>
-      <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Lock size={14} strokeWidth={2.8} />봉인된 추리 <span className="text-white/45">남은 {shut}장</span></h3>
-      <p className="mb-2.5 text-[11.5px] font-bold leading-relaxed text-white/60">
-        두 단서의 번호를 더하면 ??? 카드의 번호가 돼요.{topics ? ' 주제가 같은 단서끼리 이어질 수 있어요.' : ''} ??? 카드를 누르거나, 아래에서 두 장을 바로 골라도 돼요.
-      </p>
+      <h3 className="mb-1.5 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Lock size={14} strokeWidth={2.8} />{sayX('봉인된 추리 {0}', <span className="text-white/45">{sayX('남은 {0}장', shut)}</span>)}</h3>
+      <p className="mb-2.5 text-[11.5px] font-bold leading-relaxed text-white/60">{sayX('두 단서의 번호를 더하면 ??? 카드의 번호가 돼요.{0} ??? 카드를 누르거나, 아래에서 두 장을 바로 골라도 돼요.', topics ? say(' 주제가 같은 단서끼리 이어질 수 있어요.') : '')}</p>
       {sealed.length ? <div className="grid grid-cols-4 gap-1.5">
         {sealed.map((x) => {
           const card = x.made ? madeNum(x.n) : undefined;
           const on = target === x.n;
-          return <button key={x.n} type="button" aria-pressed={on} aria-label={x.made ? `${x.n}번 · ${card?.title ?? '열림'}` : `${x.n}번 봉인된 추리 · ${x.topic}`}
+          return <button key={x.n} type="button" aria-pressed={on} aria-label={x.made ? say('{0}번 · {1}', x.n, card?.title ?? say('열림')) : say('{0}번 봉인된 추리 · {1}', x.n, x.topic)}
             onClick={() => { if (x.made) { if (card) onOpen(card.id); return; } setTarget(on ? null : x.n); setPicks([]); setNote(null); play('flip'); }}
             className={`ms-press relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden rounded-xl p-1 text-center shadow-[0_6px_14px_rgba(0,0,0,.35)] transition ${x.made ? 'bg-[#f9f2e4] text-[#2b2118]' : on ? 'bg-[#b8292c] text-white ring-4 ring-[#ffd98a]' : 'bg-[#2a1f18] text-[#f3e7d0] ring-1 ring-[#b8292c]/50 [background-image:repeating-linear-gradient(135deg,rgba(184,41,44,.12)_0_6px,transparent_6px_12px)]'}`}>
             <span className={`font-mono text-[17px] font-black leading-none ${x.made ? 'text-[#b8292c]' : ''}`}>{x.n}</span>
-            {x.made ? <span className="mt-1 line-clamp-2 text-[9.5px] font-black leading-tight">{card?.title ?? '열림'}</span>
+            {x.made ? <span className="mt-1 line-clamp-2 text-[9.5px] font-black leading-tight">{card?.title ?? say('열림')}</span>
               : <><span className="mt-0.5 text-[15px] font-black leading-none opacity-70">???</span><span className={`mt-1 max-w-full truncate rounded-full px-1.5 py-0.5 text-[9px] font-black ${on ? 'bg-white/20' : 'bg-white/10 text-[#ffd98a]'}`}>{x.topic}</span></>}
             {x.made && <Check size={12} className="absolute right-1 top-1 text-[#2f9e6a]" strokeWidth={3} />}
           </button>;
         })}
-      </div> : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-white/50">조사가 진행되면 ??? 카드가 나타나요.</p>}
+      </div> : <p className="rounded-2xl bg-white/5 py-8 text-center text-[12.5px] font-bold text-white/50">{say('조사가 진행되면 ??? 카드가 나타나요.')}</p>}
     </section>
 
     <section ref={listRef} className="scroll-mt-2">
       <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Puzzle size={14} strokeWidth={2.8} />
-        {target !== null ? <><span className="font-mono">{target}</span> = ? + ?{targetTopic && <span className="rounded-full bg-white/10 px-1.5 text-[11px]">{targetTopic}</span>}</> : '조합할 수 있는 단서'}
-        <span className="text-white/45">{pickable.length}장 · 번호순</span></h3>
-      {target !== null && pickable.length > 0 && !reachable(target) && <p className="mb-2.5 break-keep rounded-2xl bg-[#e0a43a]/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-[#ffd98a]">지금 모은 단서로는 합이 {target}인 두 장을 만들 수 없어요. 아직 모으지 못한 단서가 있어요.{place === 'dock' ? ' 휴대폰 속 대화방이나 앱은 열어 본 화면의 단서만 노트에 들어와요.' : ''}</p>}
+        {target !== null ? <><span className="font-mono">{target}</span> = ? + ?{targetTopic && <span className="rounded-full bg-white/10 px-1.5 text-[11px]">{targetTopic}</span>}</> : say('조합할 수 있는 단서')}
+        <span className="text-white/45">{sayX('{0}장 · 번호순', pickable.length)}</span></h3>
+      {target !== null && pickable.length > 0 && !reachable(target) && <p className="mb-2.5 break-keep rounded-2xl bg-[#e0a43a]/15 px-3 py-2.5 text-[12px] font-bold leading-relaxed text-[#ffd98a]">{sayX('지금 모은 단서로는 합이 {0}인 두 장을 만들 수 없어요. 아직 모으지 못한 단서가 있어요.{1}', target, place === 'dock' ? say(' 휴대폰 속 대화방이나 앱은 열어 본 화면의 단서만 노트에 들어와요.') : '')}</p>}
       {pickable.length > 0 && <CardFilter cards={pickable} value={filter} onChange={setFilter} />}
       {shown.length ? <div className="grid grid-cols-2 gap-2.5 min-[480px]:grid-cols-3">{shown.map((c) => {
         const on = picks.includes(c.id);
@@ -104,33 +103,33 @@ export function CombineBench({ cards, fresh, pins = {}, sealed, combinable, topi
           {on && <span className="pointer-events-none absolute -left-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#b8292c] text-[12px] font-black text-white">{picks.indexOf(c.id) + 1}</span>}
         </div>;
       })}</div>
-        : pickable.length ? <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-white/50">이 조건의 단서가 없어요.</p>
-        : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold leading-relaxed text-white/55">지금은 조합할 수 있는 단서가 없어요.<br />더 살펴보면 ??? 카드와 단서가 늘어나요.</p>}
+        : pickable.length ? <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-white/50">{say('이 조건의 단서가 없어요.')}</p>
+        : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold leading-relaxed text-white/55">{sayX('지금은 조합할 수 있는 단서가 없어요.{0}더 살펴보면 ??? 카드와 단서가 늘어나요.', <br />)}</p>}
     </section>
 
     <section>
-      <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Sparkles size={14} />조합으로 밝혀낸 것 <span className="text-white/45">{made.length}개</span></h3>
+      <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-black text-[#ffd98a]"><Sparkles size={14} />{sayX('조합으로 밝혀낸 것 {0}', <span className="text-white/45">{sayX('{0}개', made.length)}</span>)}</h3>
       {made.length ? <div className="space-y-2">{made.map((c) => <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ms-press block w-full rounded-2xl bg-[#f9f2e4] p-3 text-left text-[#2b2118] shadow-[0_6px_16px_rgba(0,0,0,.3)]">
         {c.from && <span className="flex flex-wrap items-center gap-1 text-[11px] font-black text-[#b8292c]">
           <span className="max-w-[40%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{numOf(c.from[0]) || ''} {titleOf(c.from[0])}</span>+<span className="max-w-[40%] truncate rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{numOf(c.from[1]) || ''} {titleOf(c.from[1])}</span>{c.num && <span className="font-mono">= {c.num}</span>}
         </span>}
         <span className="mt-1.5 flex items-start gap-1.5"><ArrowRight size={15} className="mt-0.5 shrink-0 text-[#b8292c]" /><span><b className="block text-[13.5px] leading-snug">{c.title}</b><span className="mt-0.5 block text-[11px] font-bold leading-snug text-[#2b2118]/55">{c.summary}</span></span></span>
       </button>)}</div>
-        : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-white/50">아직 연 ??? 카드가 없어요.</p>}
+        : <p className="rounded-2xl bg-white/5 py-6 text-center text-[12.5px] font-bold text-white/50">{say('아직 연 ??? 카드가 없어요.')}</p>}
     </section>
 
     {bar && <div className={place === 'dock' ? 'h-[170px]' : 'h-2'} aria-hidden />}
     {bar && <div className={place === 'dock' ? 'fixed inset-x-0 bottom-[150px] z-[76] flex justify-center px-4' : 'sticky bottom-0 z-10 -mx-3 bg-[#1f1914]/95 px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 backdrop-blur'}>
       <div className={`w-full max-w-[420px] rounded-2xl bg-[#140f0b]/95 p-3 ring-1 ring-[#b8292c]/60 backdrop-blur ${place === 'sheet' ? 'mx-auto' : ''} ${note?.bad ? 'ms-shake' : ''}`}>
         <p className="flex items-center justify-center gap-1.5 text-center text-[13px] font-black text-[#f3e7d0]">
-          <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[0] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[0])}</b><span className="truncate">{titleOf(picks[0])}</span></> : '단서 1'}</span>+
-          <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[1] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[1])}</b><span className="truncate">{titleOf(picks[1])}</span></> : '단서 2'}</span>
+          <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[0] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[0])}</b><span className="truncate">{titleOf(picks[0])}</span></> : say('단서 1')}</span>+
+          <span className="flex max-w-[38%] items-center gap-1 truncate rounded bg-white/10 px-2 py-1">{picks[1] ? <><b className="font-mono text-[#ffd98a]">{numOf(picks[1])}</b><span className="truncate">{titleOf(picks[1])}</span></> : say('단서 2')}</span>
           =<b className="font-mono text-[15px] text-[#ffd98a]">{sum ?? (target ?? '?')}</b>
         </p>
         <p className={`mt-1 text-center text-[12px] font-black ${note?.bad || (sum !== null && !hit) ? 'text-[#ff9a9a]' : 'text-[#f3e7d0]/70'}`}>
-          {note ? note.text : wasTried ? '이미 해 본 조합이에요' : sum === null ? (target !== null ? `더해서 ${target}번 ??? 카드가 되는 두 장을 고르세요` : '두 장을 고르면 번호를 더해 봐요') : hit ? `${hit.n}번 ??? 카드와 맞아요` : target !== null && sum !== target ? `합 ${sum} · ${target}번이 아니에요` : `합 ${sum} · 이 번호의 ??? 카드는 없어요`}
+          {note ? note.text : wasTried ? say('이미 해 본 조합이에요') : sum === null ? (target !== null ? say('더해서 {0}번 ??? 카드가 되는 두 장을 고르세요', target) : say('두 장을 고르면 번호를 더해 봐요')) : hit ? say('{0}번 ??? 카드와 맞아요', hit.n) : target !== null && sum !== target ? say('합 {0} · {1}번이 아니에요', sum, target) : say('합 {0} · 이 번호의 ??? 카드는 없어요', sum)}
         </p>
-        <button type="button" disabled={!hit || busy || wasTried} onClick={run} className="ms-press mt-2 w-full rounded-xl bg-[#b8292c] py-3 text-[14px] font-black text-white disabled:opacity-35">{hit ? `${hit.n}번 ??? 열기` : '조합하기'}</button>
+        <button type="button" disabled={!hit || busy || wasTried} onClick={run} className="ms-press mt-2 w-full rounded-xl bg-[#b8292c] py-3 text-[14px] font-black text-white disabled:opacity-35">{hit ? say('{0}번 ??? 열기', hit.n) : say('조합하기')}</button>
       </div>
     </div>}
   </div>;

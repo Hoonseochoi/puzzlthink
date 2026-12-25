@@ -2,6 +2,7 @@
 // episode1.ts use the same coordinates). Night and rain; a cool moonlight shaft from the window crosses a warm desk
 // lamp; damask wallpaper over panelled wainscot, a perspective floor, cast shadows under every object, film grain.
 import { useId } from 'react';
+import { say } from '@/lib/missingStudy/say';
 
 const INK = '#1f150f';
 
@@ -96,7 +97,7 @@ export function StudyArt({ lampOn = true, boxOpen = false, drawerOpen = true }: 
       <rect x="73" y="11" width="20" height="23" rx=".6" fill="#000" opacity=".3" transform="translate(.8 .8)" />
       <rect x="72" y="10" width="20" height="23" rx=".6" fill="#f3ebdc" stroke={INK} strokeWidth=".3" />
       <rect x="72" y="10" width="20" height="5" rx=".6" fill="#b8392f" /><path d="M 72 14.6 L 92 14.6" stroke="#7a221b" strokeWidth=".4" />
-      <text x="82" y="13.8" fontSize="2.8" fontWeight="900" fill="#fff" textAnchor="middle">11월</text>
+      <text x="82" y="13.8" fontSize="2.8" fontWeight="900" fill="#fff" textAnchor="middle">{say('11월')}</text>
       {Array.from({ length: 30 }, (_, i) => <rect key={i} x={73.4 + (i % 7) * 2.6} y={16.6 + Math.floor(i / 7) * 3.1} width="2" height="2.2" fill={i === 13 ? '#e0a43a' : i === 16 ? '#3aa6a0' : '#e1d5c0'} />)}
       <circle cx={74.4 + 2 * 2.6} cy="17.7" r="1.6" fill="none" stroke="#b8392f" strokeWidth=".45" />
       <path d="M 78 8.6 L 78 11 M 86 8.6 L 86 11" stroke="#555" strokeWidth=".6" strokeLinecap="round" />
@@ -120,7 +121,7 @@ export function StudyArt({ lampOn = true, boxOpen = false, drawerOpen = true }: 
       <path d="M 30.5 48 L 32 47.1 L 33 48.2 L 34.6 47.1 L 36 48.3 L 37.4 47.1 L 39 48.2 L 40.5 47.2" fill="none" stroke="#a89878" strokeWidth=".35" />
       {[51, 53, 55, 57, 59].map((y) => <path key={y} d={`M 31.4 ${y} L ${37.6 + (y % 3)} ${y}`} stroke="#7f705a" strokeWidth=".38" />)}
       <rect x="33" y="45" width="5" height="2" rx=".5" fill="#c8c2b6" stroke={INK} strokeWidth=".3" />
-      <text x="35.5" y="50" fontSize="1.4" fontWeight="900" fill="#5a4a36" textAnchor="middle">관리 일지</text>
+      <text x="35.5" y="50" fontSize="1.4" fontWeight="900" fill="#5a4a36" textAnchor="middle">{say('관리 일지')}</text>
 
       {/* ── bookshelf ── */}
       <path d="M 96 44 L 99 46 L 99 114 L 96 112 Z" fill="#000" opacity=".35" />

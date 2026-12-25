@@ -4,6 +4,7 @@
 // each, exported to public/puzzle-mansion/characters/<id>/<expr>.webp and full.webp. No text in any image. Until an
 // image is there (or when it fails to load) a plain medallion with the person's colour and first syllable stands in.
 import { useState } from 'react';
+import { crimeLang, say } from '@/lib/missingStudy/say';
 import type { CharId, Ep2CharId, Expr } from '@/lib/missingStudy/types';
 import { CAST2 } from '@/lib/missingStudy/cast2';
 
@@ -30,9 +31,9 @@ function Img({ src, alt, className, style, fallback }: { src: string; alt?: stri
 function Medallion({ id, size, className, title }: { id: Ep2CharId; size: number; className?: string; title?: string }) {
   const c = CAST2[id];
   return (
-    <span role="img" aria-label={title ?? c?.name} className={`grid shrink-0 place-items-center rounded-full font-black text-white ${className ?? ''}`}
+    <span role="img" aria-label={title ?? say(c?.name ?? '')} className={`grid shrink-0 place-items-center rounded-full font-black text-white ${className ?? ''}`}
       style={{ width: size, height: size, fontSize: size * 0.42, background: `radial-gradient(circle at 35% 30%, ${c?.color ?? '#888'}, #1a1410)` }}>
-      {c?.initial ?? (c?.name ?? '?').slice(0, 1)}
+      {(crimeLang() === 'en' ? say(c?.name ?? '?').split(' ').pop() : c?.initial ?? c?.name ?? '?')!.slice(0, 1)}
     </span>
   );
 }
@@ -40,7 +41,7 @@ function Medallion({ id, size, className, title }: { id: Ep2CharId; size: number
 export function MansionPortrait({ id, expr = 'neutral', size = 64, className, title }: { id: CharId; expr?: Expr; size?: number; className?: string; title?: string }) {
   const pid = id as Ep2CharId;
   const fb = <Medallion id={pid} size={size} className={className} title={title} />;
-  return <Img src={mansionFace(pid, expr)} alt={title ?? CAST2[pid]?.name} fallback={fb} className={`block shrink-0 rounded-full object-cover ${className ?? ''}`} style={{ width: size, height: size }} />;
+  return <Img src={mansionFace(pid, expr)} alt={title ?? say(CAST2[pid]?.name ?? '')} fallback={fb} className={`block shrink-0 rounded-full object-cover ${className ?? ''}`} style={{ width: size, height: size }} />;
 }
 
 export function MansionHalfBody({ id, expr = 'neutral', height = 220, className }: { id: CharId; expr?: Expr; height?: number; className?: string }) {
@@ -48,5 +49,5 @@ export function MansionHalfBody({ id, expr = 'neutral', height = 220, className 
   const fb = <span className={`flex items-end justify-center ${className ?? ''}`} style={{ height, width: height * 0.5 }}><Medallion id={pid} size={height * 0.45} /></span>;
   // the full body stands in for every expression; the face changes in the medallion beside the line
   void expr;
-  return <Img src={`${MANSION_ART}/characters/${pid}/full.webp`} alt={CAST2[pid]?.name} fallback={fb} className={`block w-auto max-w-none ${className ?? ''}`} style={{ height }} />;
+  return <Img src={`${MANSION_ART}/characters/${pid}/full.webp`} alt={say(CAST2[pid]?.name ?? '')} fallback={fb} className={`block w-auto max-w-none ${className ?? ''}`} style={{ height }} />;
 }

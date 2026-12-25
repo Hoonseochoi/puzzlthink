@@ -4,7 +4,7 @@
 // five-slot ending collection, and the 기록 panel shown on the entry page and from the in-game menu. The server works
 // out every grade and slot; an unseen ending comes without its id or title, so nothing here can spoil one.
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, LogIn, MessageSquareQuote, Search, Sparkles, Trophy, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
@@ -26,8 +26,9 @@ export const GRADE_LOOK: Record<Grade, { fill: string; ring: string; ink: string
 /** A round rubber stamp with the grade letter. */
 export function GradeSeal({ grade, size = 64, stamp }: { grade: Grade; size?: number; stamp?: boolean }) {
   const k = GRADE_LOOK[grade];
+  const t = useTranslations('PuzzleCrimeRecords');
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full ${stamp ? 'ms-stamp' : ''}`} style={{ width: size, height: size, background: k.fill, boxShadow: `0 0 0 ${Math.max(2, size / 22)}px ${k.ring}, 0 0 ${size / 2.5}px ${k.glow}`, transform: stamp ? 'rotate(-8deg)' : undefined }} aria-label={`탐정 등급 ${grade}`}>
+    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-full ${stamp ? 'ms-stamp' : ''}`} style={{ width: size, height: size, background: k.fill, boxShadow: `0 0 0 ${Math.max(2, size / 22)}px ${k.ring}, 0 0 ${size / 2.5}px ${k.glow}`, transform: stamp ? 'rotate(-8deg)' : undefined }} aria-label={t('gradeSeal', { grade })}>
       <span className="absolute rounded-full" style={{ inset: size / 10, border: `${Math.max(1, size / 40)}px dashed ${k.ring}`, opacity: 0.55 }} />
       <span className="font-serif font-black leading-none" style={{ fontSize: size * 0.56, color: k.ink }}>{grade}</span>
     </span>
@@ -51,6 +52,7 @@ const SLOT_TONE = (s: EndingSlot) => s.sub.startsWith('TRUE') ? '#ffd98a' : s.su
  *  marks this run's ending. Up to five sit in one row; more go in two rows. */
 export function EndingShelf({ collection, current, fresh, light }: { collection: MsCollection; current?: string | null; fresh?: boolean; light?: boolean }) {
   const n = collection.slots.length;
+  const t = useTranslations('PuzzleCrimeRecords');
   return (
     <ol className={`grid gap-1.5 ${n > 5 ? 'grid-cols-4' : 'grid-cols-5'}`}>
       {collection.slots.map((s, i) => {
@@ -58,7 +60,7 @@ export function EndingShelf({ collection, current, fresh, light }: { collection:
         const here = !!current && s.id === current;
         return (
           <li key={i} className={`relative flex min-h-[86px] flex-col items-center justify-start overflow-hidden rounded-xl px-1 pb-1.5 pt-2 text-center ${s.seen ? (light ? 'bg-white ring-1 ring-black/10' : 'bg-white/10 ring-1 ring-white/15') : light ? 'bg-black/[0.06]' : 'bg-black/30 ring-1 ring-white/5'}`}
-            style={here ? { boxShadow: `0 0 0 2px ${tone}` } : undefined} aria-label={s.seen ? `${s.sub} ${s.title ?? ''}` : `${s.sub} 미확인`}>
+            style={here ? { boxShadow: `0 0 0 2px ${tone}` } : undefined} aria-label={s.seen ? `${s.sub} ${s.title ?? ''}` : t('unseen', { sub: s.sub })}>
             {here && fresh && <span className="absolute right-0.5 top-0.5 rounded-full bg-[#d0473f] px-1 text-[8px] font-black leading-[13px] text-white">NEW</span>}
             {s.seen ? <>
               <span className="flex h-8 w-8 items-center justify-center rounded-full text-[15px] font-black" style={{ background: tone, color: '#2b2118' }}>{s.bonus ? <Sparkles size={15} /> : i + 1}</span>
@@ -88,12 +90,13 @@ function useRecords() {
   const { user, ready } = useAuth();
   const [rec, setRec] = useState<MsRecords | null>(null);
   const { id: episode } = useEpisode();
+  const locale = useLocale();
   useEffect(() => {
     if (!ready) return;
     let alive = true;
-    msRecords(episode).then(({ data }) => { if (alive) setRec(data ?? { member: !!user, collection: null, runs: 0, best: null, first: null, icons: [] }); });
+    msRecords(episode, locale === 'en' ? 'en' : 'ko').then(({ data }) => { if (alive) setRec(data ?? { member: !!user, collection: null, runs: 0, best: null, first: null, icons: [] }); });
     return () => { alive = false; };
-  }, [ready, user?.id, episode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, user?.id, episode, locale]); // eslint-disable-line react-hooks/exhaustive-deps
   return rec;
 }
 
