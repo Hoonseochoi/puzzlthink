@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Boxes, Car, Box, Orbit, Castle, Check, DoorOpen, ChevronDown, Clock, Eye, Crown, Gamepad2, KeyRound, Map as MapIcon, Medal, Palette, Scale, Search, Snowflake, Spade, Skull, Sparkles, Swords, Trophy, Users, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -24,6 +24,9 @@ import { MISSIONS, type Mission } from './MissionIcons';
 import { TESTER_TIERS, type TesterTier } from './TesterIcons';
 import { DETECTIVE_CASE, DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from './DetectiveIcons';
 import { MANSION_BADGES, MANSION_CASE, MANSION_GRADES, MANSION_RANKS, mansionNameKey } from './MansionIcons';
+import { CONTEST_BADGES, CONTEST_CASE, CONTEST_GRADES, CONTEST_RANKS, contestNameKey } from './ContestIcons';
+import { useMaker } from './sleepless/useMaker';
+import { OWNER_DRAFT_EPISODES } from '@/lib/puzzleCrime';
 import { REGION_TIERS, regionKey, regionNameKey } from './SlitherRegionIcons';
 import { GSB_TIERS, gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { CH_TIERS, chNameKey } from './choiceHoldem/ChIcons';
@@ -40,6 +43,11 @@ import { openShareEvent, shareEventOpen } from '@/lib/shareEvent';
 import { SupporterCoverCard } from './SupporterCover';
 
 const CROWN_GAMES = (Object.keys(CERT_GAMES) as GameId[]).filter((g) => hasCrown(g) && gameFromSlug(rankSlug(g)));
+
+/** EP.3's icons: for everyone once the episode leaves its draft (stage in lib/puzzleCrime), for the maker alone until then. */
+const EP3_DRAFT = OWNER_DRAFT_EPISODES.some((e) => e.no === 3);
+function MakerOnly({ children }: { children: ReactNode }) { return useMaker('ep3') ? children : null; }
+const ContestGate = ({ children }: { children: ReactNode }) => (EP3_DRAFT ? <MakerOnly>{children}</MakerOnly> : children);
 
 /**
  * 아이콘 컬렉션 (/icons): every profile icon by theme with a one-line condition for getting it — the free colours,
@@ -378,6 +386,41 @@ export default function IconCollection() {
             </div>
           ))}
         </section>
+
+        {/* 퍼즐 크라임 EP.3 「퍼즐대회 살인사건」: its own set (20280101002300_puzzle_crime_ep3_icons.sql); while the episode is a
+            draft only the maker sees this section */}
+        <ContestGate>
+        <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#f9d45c]/40 bg-[radial-gradient(ellipse_at_50%_0%,#24497f,#0a1428_72%)] p-5 text-[#eef3ff] sm:p-6">
+          <span className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#f9d45c]/20 blur-3xl" />
+          <h2 className="relative flex items-center gap-2 text-lg font-black"><Trophy size={18} className="text-[#f9d45c]" />{t('contestTitle')}</h2>
+          <p className="relative mt-1.5 inline-flex break-keep rounded-full bg-white/10 px-3 py-1 text-[11px] font-black text-[#ffe9a8]">{t('contestRule')}</p>
+          {([['crimeCase', 'crimeCaseNote', CONTEST_CASE, 'grid-cols-2'], ['contestGrade', 'crimeGradeNote', CONTEST_GRADES, 'grid-cols-2 sm:grid-cols-4'],
+            ['crimeRank', 'crimeRankNote', CONTEST_RANKS, 'grid-cols-2 sm:grid-cols-4'], ['contestBadge', 'contestBadgeNote', CONTEST_BADGES, 'grid-cols-3']] as const).map(([title, note, tiers, cols]) => (
+            <div key={title} className="relative mt-5">
+              <p className="flex flex-wrap items-baseline gap-x-2 text-[13px] font-black text-[#ffe9a8]">{t(title)}<span className="text-[11px] font-bold text-white/45">{t(note)}</span></p>
+              <ul className={`mt-2.5 grid gap-2.5 ${cols}`}>
+                {tiers.map((tier) => {
+                  const icon = `pg-${tier}`;
+                  const mine = owned.has(icon);
+                  const name = ti(contestNameKey(tier));
+                  const open = () => setDetail({ key: icon, icon, name, href: '/puzzle-contest', dark: true });
+                  const who = holderLine(icon);
+                  return (
+                    <li key={tier} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }}
+                      className={`relative flex cursor-pointer flex-col items-center rounded-2xl border px-2 pb-3.5 pt-4 text-center transition hover:border-white/30 ${mine ? 'border-[#f9d45c]/70 bg-[#f9d45c]/10' : 'border-white/10 bg-white/[0.04]'}`}>
+                      {mine && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#f9d45c] text-[#1c1503]" title={t('owned')}><Check size={12} strokeWidth={3} /></span>}
+                      <Stone name={name} size={tiers === CONTEST_CASE ? 88 : 76} icon={icon} />
+                      <span className="mt-2.5 break-keep text-[13px] font-black leading-tight text-[#ffe9a8]">{name}</span>
+                      <span className="mt-1 break-keep text-[11px] font-bold leading-4 text-white/60">{t(`contestDesc_${tier}`)}</span>
+                      {(who || tiers === CONTEST_RANKS) && <span className="mt-1.5 flex max-w-full items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-black text-[#ffe9a8]"><Users size={10} className="shrink-0" /><span className="truncate">{who ?? t('noHolder')}</span></span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+        </ContestGate>
 
         {/* 슬리더링크 대항전: its own set (20271217500000_slither_region_war.sql) */}
         <section className="relative mt-6 overflow-hidden rounded-[26px] border border-[#8f7cff]/40 bg-[radial-gradient(ellipse_at_50%_0%,#2c2170,#0d0a24_72%)] p-5 text-[#ecebff] sm:p-6">

@@ -6,6 +6,7 @@ import { parseIcon } from './ProfileIcons';
 import { championEdition } from './StoneAvatar';
 import { detectiveNameKey } from './DetectiveIcons';
 import { mansionNameKey } from './MansionIcons';
+import { contestNameKey } from './ContestIcons';
 import { regionNameKey } from './SlitherRegionIcons';
 import { gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { chNameKey } from './choiceHoldem/ChIcons';
@@ -48,6 +49,7 @@ export function useIconLabel() {
     if (ref.kind === 'tower') return t('towerN', { n: ref.tier });
     if (ref.kind === 'detective') return t(detectiveNameKey(ref.tier));
     if (ref.kind === 'mansion') return t(mansionNameKey(ref.tier));
+    if (ref.kind === 'contest') return t(contestNameKey(ref.tier));
     if (ref.kind === 'region') return t(regionNameKey(ref.tier));
     if (ref.kind === 'gsb') return t(gsbNameKey(ref.tier));
     if (ref.kind === 'choice') return t(chNameKey(ref.tier));

@@ -31,7 +31,7 @@ export type MsResult = {
   collection?: MsCollection;
   /** this run is the first time this member reached its ending */
   first_ending?: boolean;
-  /** the episode's 퍼즐 크라임 icons the member now holds (EP.1 pc-*, EP.2 pm-*: clear, true, grades, places, EP.2's badges) */
+  /** the episode's 퍼즐 크라임 icons the member now holds (EP.1 pc-*, EP.2 pm-*, EP.3 pg-*: clear, true, grades, places, the later episodes' badges) */
   icons?: string[];
 };
 export type Grade = 'S' | 'A' | 'B' | 'C';

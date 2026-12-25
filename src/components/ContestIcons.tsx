@@ -1,14 +1,14 @@
 /**
  * 퍼즐 크라임 EP.3 「퍼즐대회 살인사건」 profile icons (pg-*, G for the Grand Puzzle Masters; pk-* was taken by the
- * parking lot), all granted on the server (20271227000000_puzzle_crime_ep3_icons.sql).
+ * parking lot), all granted on the server (20280101002300_puzzle_crime_ep3_icons.sql).
  * The site's own stone family: a round glossy stone with its eyes, and EP.3's world planted in it. The world is the
  * hotel's Art Deco: brass blades fanned into a crown, cut gems, green velvet, the cabinet's four puzzle plates, snow
  * and the mountain at night. Only what the episode's cover already shows; nothing here points at the case.
  *
  * 사건   pg-clear  a snow globe: the hotel lit on its ridge inside the stone, snow on its head, a brass foot
  *        pg-true   the cabinet as a stone: two mahogany doors opening on a blaze of light
- * 등급   pg-c  an ivory stone in a green knit hat, out in the snow · pg-b  a green velvet stone with a gold cord and
- *        tassel · pg-a  a stone of stained glass tiles in a brass bezel · pg-s  a cut emerald in a gold setting, under
+ * 등급   pg-c  an ivory stone in a green knit hat, out in the snow · pg-b  a mint stone in black
+ *        tie, its bow in brass · pg-a  a stone of stained glass tiles in a brass bezel · pg-s  a cut emerald in a gold setting, under
  *        the deco crown. The grade's letter sits on a small square tile, in the in-game seal's colours.
  * 랭킹   pg-r1 / r2 / r3  onyx and gold / midnight and silver / mahogany and bronze: the deco fan inlaid in the stone,
  *        the four plates lit in a row, the place on a plaque; the crown shrinks with the place · pg-r10  a slate stone
@@ -28,13 +28,13 @@ export const isContestTier = (s: string): s is ContestTier => (CONTEST_TIERS as 
 /** The Icons message key of a tier's name. */
 export const contestNameKey = (tier: ContestTier) => `contest_${tier}`;
 
-export const CX = 50, CY = 57, R = 34, RI = 37;
+const CX = 50, CY = 57, R = 34, RI = 37;
 const f1 = (n: number) => Math.round(n * 10) / 10;
 /** A point on a circle round the stone's centre, as "x y"; 0° right, -90° up. */
-export const pt = (deg: number, r: number) => { const a = (deg * Math.PI) / 180; return `${f1(CX + r * Math.cos(a))} ${f1(CY + r * Math.sin(a))}`; };
+const pt = (deg: number, r: number) => { const a = (deg * Math.PI) / 180; return `${f1(CX + r * Math.cos(a))} ${f1(CY + r * Math.sin(a))}`; };
 const poly = (...p: string[]) => `M${p.join('L')}Z`;
-export const spark = (x: number, y: number, s: number) => `M${x} ${y - s}L${f1(x + s * 0.24)} ${f1(y - s * 0.24)}L${x + s} ${y}L${f1(x + s * 0.24)} ${f1(y + s * 0.24)}L${x} ${y + s}L${f1(x - s * 0.24)} ${f1(y + s * 0.24)}L${x - s} ${y}L${f1(x - s * 0.24)} ${f1(y - s * 0.24)}Z`;
-export const T = (x: number, y: number, s: string, size: number, fill: string) => (
+const spark = (x: number, y: number, s: number) => `M${x} ${y - s}L${f1(x + s * 0.24)} ${f1(y - s * 0.24)}L${x + s} ${y}L${f1(x + s * 0.24)} ${f1(y + s * 0.24)}L${x} ${y + s}L${f1(x - s * 0.24)} ${f1(y + s * 0.24)}L${x - s} ${y}L${f1(x - s * 0.24)} ${f1(y - s * 0.24)}Z`;
+const T = (x: number, y: number, s: string, size: number, fill: string) => (
   <text x={x} y={y} textAnchor="middle" fontSize={size} fontWeight="900" fontFamily="ui-rounded, system-ui, sans-serif" fill={fill}>{s}</text>
 );
 
@@ -44,9 +44,9 @@ const GRADE_LOOK: Record<'C' | 'B' | 'A' | 'S', { fill: string; ring: string; in
   B: { fill: '#8fe0b8', ring: '#2f9e6a', ink: '#0c3a24' }, C: { fill: '#d8c8b4', ring: '#7a6a54', ink: '#3a2c22' },
 };
 
-export type MetalKey = 'gold' | 'silver' | 'bronze' | 'gunmetal';
+type MetalKey = 'gold' | 'silver' | 'bronze' | 'gunmetal';
 /** c: the ring's sweep, light to dark and back twice, so it reads as polished metal; hi / mid / lo: a cut blade's faces. */
-export const METALS: Record<MetalKey, { c: string[]; hi: string; mid: string; lo: string; line: string }> = {
+const METALS: Record<MetalKey, { c: string[]; hi: string; mid: string; lo: string; line: string }> = {
   gold: { c: ['#fff9d8', '#f9d45c', '#b27a12', '#ffeda6', '#dea42a', '#7d5008'], hi: '#fff0a8', mid: '#f3c440', lo: '#a8700e', line: '#3f2703' },
   silver: { c: ['#ffffff', '#d9e2f0', '#7c899f', '#fbfdff', '#aab6c9', '#525d72'], hi: '#ffffff', mid: '#cfd9e8', lo: '#77849a', line: '#232b3a' },
   bronze: { c: ['#ffe9d2', '#e6a066', '#8a4719', '#ffd2a6', '#c67a40', '#5c2a0c'], hi: '#ffd9b4', mid: '#dd935a', lo: '#8a4719', line: '#341604' },
@@ -56,7 +56,7 @@ export const METALS: Record<MetalKey, { c: string[]; hi: string; mid: string; lo
 // ─── parts ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** One blade of the deco crown, standing on the ring at `deg`: a cut bar with a lit and a shaded face. */
-export function Blade({ deg, tip, w, metal, base = RI + 1 }: { deg: number; tip: number; w: number; metal: MetalKey; base?: number }) {
+function Blade({ deg, tip, w, metal, base = RI + 1 }: { deg: number; tip: number; w: number; metal: MetalKey; base?: number }) {
   const m = METALS[metal], b = CY - base, t = CY - tip, s = w * 0.8;
   return <g transform={`rotate(${deg} ${CX} ${CY})`} strokeLinejoin="round">
     <path d={`M${f1(CX - w * 0.8)} ${b}L${f1(CX - w)} ${f1(t + s)}L${CX} ${t}L${f1(CX + w)} ${f1(t + s)}L${f1(CX + w * 0.8)} ${b}Z`} fill={m.mid} stroke={m.line} strokeWidth="1.5" />
@@ -65,13 +65,13 @@ export function Blade({ deg, tip, w, metal, base = RI + 1 }: { deg: number; tip:
   </g>;
 }
 
-export type GemKey = 'emerald' | 'ruby' | 'sapphire' | 'ice' | 'amber';
+type GemKey = 'emerald' | 'ruby' | 'sapphire' | 'ice' | 'amber';
 const GEMS: Record<GemKey, [string, string, string, string]> = {
   emerald: ['#d6ffe8', '#35d98a', '#0b8a4c', '#04391f'], ruby: ['#ffd9dc', '#ff5361', '#b4132a', '#4a0410'],
   sapphire: ['#dbe9ff', '#4f8dff', '#1a46b8', '#08194f'], ice: ['#ffffff', '#c4ecff', '#6fb5e0', '#1c4a75'], amber: ['#fff4c8', '#ffc23d', '#c9760a', '#4f2703'],
 };
 /** A cut gem: a lozenge with four faces and a table. */
-export function Gem({ x, y, w, h, gem, line }: { x: number; y: number; w: number; h: number; gem: GemKey; line?: string }) {
+function Gem({ x, y, w, h, gem, line }: { x: number; y: number; w: number; h: number; gem: GemKey; line?: string }) {
   const [a, b, c, d] = GEMS[gem];
   return <g strokeLinejoin="round">
     <path d={`M${x} ${y - h}L${x + w} ${y}L${x} ${y + h}L${x - w} ${y}Z`} fill={b} stroke={line ?? d} strokeWidth="1.3" />
@@ -98,7 +98,7 @@ function Plate({ n, x, y, s, rim, line }: { n: number; x: number; y: number; s: 
 }
 
 /** The hotel: a stepped deco tower with lit windows, its foot at (x, y), u units per step. */
-export function Hotel({ x, y, u, wall, light, line }: { x: number; y: number; u: number; wall: string; light: string; line?: string }) {
+function Hotel({ x, y, u, wall, light, line }: { x: number; y: number; u: number; wall: string; light: string; line?: string }) {
   const p = (dx: number, dy: number) => `${f1(x + dx * u)} ${f1(y - dy * u)}`;
   return <g>
     <path d={`M${[p(-10, 0), p(-10, 4.5), p(-6, 4.5), p(-6, 7), p(-3.4, 7), p(-3.4, 11), p(-1.6, 11), p(-1.6, 13), p(0, 14.6), p(1.6, 13), p(1.6, 11), p(3.4, 11), p(3.4, 7), p(6, 7), p(6, 4.5), p(10, 4.5), p(10, 0)].join('L')}Z`} fill={wall} stroke={line} strokeWidth={line ? 1.1 : 0} strokeLinejoin="round" />
@@ -106,12 +106,6 @@ export function Hotel({ x, y, u, wall, light, line }: { x: number; y: number; u:
     {[-8.6, -6, -3.9, 2.7, 4.8, 7.4].map((dx, i) => <rect key={dx} x={f1(x + dx * u)} y={f1(y - (i === 0 || i === 5 ? 3.4 : 5.4) * u)} width={f1(1.2 * u)} height={f1((i === 0 || i === 5 ? 2 : 4) * u)} fill={light} />)}
   </g>;
 }
-
-/** Thin wedges of light or inlay spreading from (x, y). */
-export const fan = (x: number, y: number, r: number, from: number, to: number, n: number, half: number) => Array.from({ length: n }, (_, i) => {
-  const a = ((from + ((to - from) * i) / (n - 1)) * Math.PI) / 180, h = (half * Math.PI) / 180;
-  return `M${x} ${y}L${f1(x + r * Math.cos(a - h))} ${f1(y + r * Math.sin(a - h))}L${f1(x + r * Math.cos(a + h))} ${f1(y + r * Math.sin(a + h))}Z`;
-}).join('');
 
 /** The emerald's brilliant cut: every facet's outline and how much light it takes (-1 dark … 1 bright). */
 const FACETS: { d: string; l: number }[] = (() => {
@@ -131,7 +125,7 @@ const facetFill = (l: number) => (l > 0.75 ? '#c9ffe2' : l > 0.45 ? '#74efb0' : 
 
 // ─── the thirteen ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-export type Look = {
+type Look = {
   /** highlight · middle · shade */
   body: [string, string, string];
   glow?: string;
@@ -335,7 +329,7 @@ export function ContestStone({ id, name, size, tier }: { id: string; name: strin
 }
 
 /** One stone of the set. x: the spare gradient a pattern may fill with (gpx-…). */
-export function ContestSvg({ id, name, size, k, x }: { id: string; name: string; size: number; k: Look; x: [string, string] }) {
+function ContestSvg({ id, name, size, k, x }: { id: string; name: string; size: number; k: Look; x: [string, string] }) {
   const metal = k.metal ? METALS[k.metal] : null;
   const m = `url(#gpm-${id})`;
   const g = k.grade ? GRADE_LOOK[k.grade] : null;
@@ -385,10 +379,11 @@ export function ContestSvg({ id, name, size, k, x }: { id: string; name: string;
       {k.prop?.()}
       {/* the place, on a plaque */}
       {k.plaque && metal && (() => {
-        const w = k.plaque.length > 2 ? 34 : 19, y = CY + 29.4;
+        const text = k.plaque === 'TOP 10' && size < 40 ? '10' : k.plaque; // too small to read in full
+        const w = text.length > 2 ? 34 : 19, y = CY + 29.4;
         return <g><path d={`M${50 - w / 2} ${y}h${w}l4 6 -4 6h-${w}l-4 -6z`} fill={m} stroke={metal.line} strokeWidth="1.6" strokeLinejoin="round" />
           <path d={`M${50 - w / 2 + 0.6} ${y + 1.6}h${w - 1.2}`} stroke="#fff" strokeOpacity=".8" strokeWidth="1.2" strokeLinecap="round" />
-          {T(50, y + (k.plaque.length > 2 ? 9.2 : 9.9), k.plaque, k.plaque.length > 2 ? 8.6 : 11, metal.line)}</g>;
+          {T(50, y + (text.length > 2 ? 9.2 : 9.9), text, text.length > 2 ? 8.6 : 11, metal.line)}</g>;
       })()}
       {/* the grade, on a puzzle tile */}
       {g && k.grade && <g transform="rotate(-8 22 84)">
