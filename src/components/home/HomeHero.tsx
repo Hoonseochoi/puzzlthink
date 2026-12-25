@@ -31,7 +31,7 @@ const PropBoard = () => (
 );
 
 /**
- * The one hero: today's picks as cards to swipe: 퍼즐 크라임 EP.2 (Korean home), then the events the home already knows (region
+ * The one hero: today's picks as cards to swipe: 퍼즐 크라임 EP.2, then the events the home already knows (region
  * war while a season runs, then useHomeEvents). The row never turns by itself, and only the first card's picture is in the
  * server HTML.
  */
@@ -51,10 +51,9 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const ends = left(region);
   const cards: Card[] = [];
-  // 퍼즐 크라임 EP.2 first (owner 12/25), with its slideshow. The game itself is in Korean only, so the English home keeps its
-  // order. Fixed colours: this card is in the stored HTML. It opens at the game's own door (#enter), where a guest signs in.
-  const mansionFirst = locale === 'ko';
-  if (mansionFirst) cards.push({
+  // 퍼즐 크라임 EP.2 first (owner 12/25), with its slideshow, on both homes: the game is in Korean and in English.
+  // Fixed colours: this card is in the stored HTML. It opens at the game's own door (#enter), where a guest signs in.
+  cards.push({
     key: 'ep2-slides', href: '/puzzle-mansion', hash: 'enter', icon: <Search size={13} />, tag: t('mansionTag'), title: t('crimeTitle'), sub: t('mansionSub'), subLong: t('mansionSubLong'), cta: user ? t('crimeCta') : t('mansionCta'),
     bg: '#120f12', accent: '#f0c46a', ink: '#1b1206', decor: null, art: <HomeMansionSlides />,
   });
@@ -66,15 +65,10 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   });
   const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 sm:right-8 sm:[zoom:1.25] lg:right-6 xl:right-10 xl:[zoom:1.75]';
   // The stored HTML can be days old, and these cards change by the week and the day: they come with the browser.
-  for (const e of ready || !cards.length ? events : []) {
+  for (const e of ready ? events : []) {
     const base = { key: e.key, icon: e.icon, tag: e.eyebrow, title: e.title, bg: e.bg, accent: e.accent, ink: e.skin.ink, decor: <SkinDecor skin={e.skin} />, leader: 'leader' in e ? e.leader : undefined };
     if (e.key === 'tower') cards.push({ ...base, href: '/puzzle-tower', tag: 'ORIGINAL', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: t('towerCta'),
       art: <span className="absolute -bottom-4 -right-5 block h-[200px] w-[200px] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] sm:right-2 sm:h-[270px] sm:w-[270px] lg:-bottom-6 lg:right-0 lg:h-[310px] lg:w-[310px] xl:right-4 xl:h-[380px] xl:w-[380px]"><TowerArt still id="hero" /></span> });
-    if (e.key === 'puzzlecrime' && !mansionFirst) cards.push({ ...base, href: '/puzzle-mansion', title: t('crimeTitle'), sub: t('crimeSub'), cta: t('crimeCta'), decor: null,
-      art: <span className="absolute inset-y-0 right-0 w-[66%] [mask-image:linear-gradient(90deg,transparent,#000_52%)]">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp (46 KB), only once the card comes near */}
-        <img src="/puzzle-mansion/home-hero.webp" alt="" width={520} height={448} loading="lazy" decoding="async" className="h-full w-full object-cover object-[46%_40%]" />
-      </span> });
     if (e.key === 'propgo') cards.push({ ...base, href: '/proposition-go', tag: e.eyebrow.split(' · ').pop() ?? e.eyebrow, title: tc('propositionGo'), sub: t('propSub'), cta: t('propCta'), art: <PropBoard /> });
     if (e.key === 'hell') cards.push({ ...base, href: '/hell', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: e.cta, art: <span className={PODIUM}>{e.side}</span> });
     if (e.key === 'piece') cards.push({ ...base, href: '/records', hash: 'competition', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: e.cta, art: <span className={PODIUM}>{e.side}</span> });
