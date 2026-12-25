@@ -13,6 +13,7 @@ import { MY_ICON_ANCHOR } from './StonePicker';
 import { useIconLabel } from './useIconLabel';
 import type { DetectiveTier } from './DetectiveIcons';
 import type { MansionTier } from './MansionIcons';
+import type { ContestTier } from './ContestIcons';
 import { type RegionTier, regionKey } from './SlitherRegionIcons';
 import type { GsbTier } from './goldSilverBronze/GsbIcons';
 import type { ChTier } from './choiceHoldem/ChIcons';
@@ -30,6 +31,8 @@ export const checkNewIcons = (delayMs = 0) => window.dispatchEvent(new CustomEve
 const DETECTIVE_WEIGHT: Record<DetectiveTier, number> = { r1: 853, r2: 852, r3: 851, r10: 845, s: 820, a: 805, true: 790, b: 775, c: 765, clear: 760 };
 /** 퍼즐 크라임 EP.2: the same steps just above EP.1's, the bonus badges with the grades below TRUE END. */
 const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852, r10: 846, s: 821, a: 806, true: 791, star: 788, b: 776, ends: 770, map: 769, c: 766, clear: 761 };
+/** 퍼즐 크라임 EP.3: the same steps just above EP.2's. */
+const CONTEST_WEIGHT: Record<ContestTier, number> = { r1: 855, r2: 854, r3: 853, r10: 847, s: 822, a: 807, true: 792, full: 789, b: 777, ends: 771, lock: 770, c: 767, clear: 762 };
 /** 지역대전: the throne with the #1 crowns, the PUZZLTHINK #1 region just above the winning region, the king and the winning region above the grades, the badge with the clears. */
 const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, pt1: 833, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
 /** 금은동: the 3-player final with the region winners, kill weight above the clears, the two wins with friend/open wins. */
@@ -57,6 +60,7 @@ function weight(ref: IconRef | null): number {
     case 'tower': return 320 + ref.tier;
     case 'detective': return DETECTIVE_WEIGHT[ref.tier];
     case 'mansion': return MANSION_WEIGHT[ref.tier];
+    case 'contest': return CONTEST_WEIGHT[ref.tier];
     case 'region': return REGION_WEIGHT[ref.tier];
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
@@ -93,6 +97,12 @@ const MANSION: Theme = {
   kicker: 'PUZZLE MANSION', card: 'from-[#1f4a37] via-[#10261c] to-[#0a140f]', glow: 'rgba(233,196,106,.42)',
   rays: 'conic-gradient(from 0deg, transparent 0 9deg, rgba(233,196,106,.5) 11deg 14deg, transparent 16deg 30deg)',
   ring: '#e9c46a', accent: '#e9c46a', ink: '#1a1208', label: '#f6e3b0',
+};
+/** 퍼즐 크라임 EP.3 「퍼즐대회 살인사건」: a winter night, gold deco rays and snow-blue ones between them. */
+const CONTEST: Theme = {
+  kicker: 'PUZZLE CONTEST', card: 'from-[#1b3a6b] via-[#0c1c3a] to-[#060d1c]', glow: 'rgba(143,190,255,.45)',
+  rays: 'conic-gradient(from 0deg, transparent 0 7deg, rgba(249,212,92,.6) 9deg 12deg, transparent 14deg 22deg, rgba(173,214,255,.45) 24deg 26deg, transparent 28deg 36deg)',
+  ring: '#f9d45c', accent: '#f9d45c', ink: '#1c1503', label: '#ffe9a8',
 };
 
 /** 슬리더링크 대항전: the map's violet night and the nine regions' colours turning round the stage. */
@@ -200,7 +210,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
   const crystal = heroRef?.kind === 'crown' && heroRef.game === 'blockglass';
   const lucky = heroRef?.kind === 'luck' || heroRef?.kind === 'curse' || (heroRef?.kind === 'crown' && heroRef.game === 'three_doors');
   const curseArgs = { n: TD_CURSE_STREAK, x: curseOneIn().toLocaleString('en-US'), pct: (100 / curseOneIn()).toFixed(2) };
-  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'event' ? (heroRef.event === 'shareA' ? EVENT_A : EVENT) : heroRef?.kind === 'app' ? APP : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : heroRef?.kind === 'curse' ? CURSE : lucky ? LUCK : GOLD;
+  const theme = heroRef?.kind === 'dev' ? DEV : heroRef?.kind === 'mission' ? MISSION : heroRef?.kind === 'tester' ? TESTER : heroRef?.kind === 'event' ? (heroRef.event === 'shareA' ? EVENT_A : EVENT) : heroRef?.kind === 'app' ? APP : heroRef?.kind === 'mansion' ? MANSION : heroRef?.kind === 'contest' ? CONTEST : heroRef?.kind === 'region' ? REGION : crystal ? CRYSTAL : heroRef?.kind === 'curse' ? CURSE : lucky ? LUCK : GOLD;
   const crown = icons.some((i) => parseIcon(i)?.kind === 'crown');
 
   return (
@@ -212,7 +222,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         <button type="button" onClick={close} aria-label={t('close')} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
 
         <span className="relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] font-black tracking-[0.22em]" style={{ background: theme.accent, color: theme.ink }}><Sparkles size={11} />{theme.kicker}</span>
-        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'event' ? t(heroRef.event === 'shareA' ? 'popupTitleEventA' : 'popupTitleEvent') : heroRef?.kind === 'app' ? t('popupTitleApp') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : heroRef?.kind === 'luck' ? t('popupTitleLuck') : heroRef?.kind === 'curse' ? t('popupTitleCurse') : lucky ? t('popupTitleLuckCrown') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
+        <h2 id="icon-unlock-title" className="relative mt-3 break-keep text-[26px] font-black leading-tight tracking-[-0.03em]">{heroRef?.kind === 'dev' ? t('popupTitleDev') : heroRef?.kind === 'mission' ? t('popupTitleMission') : heroRef?.kind === 'tester' ? t('popupTitleTester') : heroRef?.kind === 'event' ? t(heroRef.event === 'shareA' ? 'popupTitleEventA' : 'popupTitleEvent') : heroRef?.kind === 'app' ? t('popupTitleApp') : heroRef?.kind === 'mansion' ? t('popupTitleMansion') : heroRef?.kind === 'contest' ? t('popupTitleContest') : heroRef?.kind === 'region' ? t('popupTitleRegion') : crystal ? t('popupTitleCrystal') : heroRef?.kind === 'luck' ? t('popupTitleLuck') : heroRef?.kind === 'curse' ? t('popupTitleCurse') : lucky ? t('popupTitleLuckCrown') : icons.length > 1 ? t('popupTitleN', { n: icons.length }) : t('popupTitle')}</h2>
 
         {/* the stage: turning rays, a pulsing ring, the icon rising in */}
         <div className="relative mx-auto mt-4 flex h-[200px] w-[200px] items-center justify-center">
@@ -224,6 +234,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
 
         <p className="icon-chip relative mt-1 break-keep text-lg font-black leading-tight" style={{ color: theme.label, animationDelay: '.45s' }}>{label(hero)}</p>
         {heroRef?.kind === 'mansion' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`mansionLine_${heroRef.tier}`)}</p>}
+        {heroRef?.kind === 'contest' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`contestLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'region' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`regionLine_${regionKey(heroRef.tier)}`)}</p>}
         {heroRef?.kind === 'gsb' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`gsbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'choice' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`chLine_${heroRef.tier}`)}</p>}

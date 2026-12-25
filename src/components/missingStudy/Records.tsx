@@ -11,6 +11,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { DETECTIVE_GRADES, DETECTIVE_RANKS, detectiveNameKey } from '@/components/DetectiveIcons';
 import { mansionNameKey, type MansionTier } from '@/components/MansionIcons';
+import { contestNameKey, type ContestTier } from '@/components/ContestIcons';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { ReviewSheet } from './Reviews';
@@ -121,10 +122,10 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
   const { signIn } = useAuth();
   const col = rec?.collection ?? EMPTY;
   const [review, setReview] = useState(false);
-  // EP.2 has its own icon set (pm-*, MansionIcons) on the same four steps: clear → TRUE END → grade → ranking
-  const ep2 = useEpisode().id === 'ep2';
-  const pre = ep2 ? 'pm' : 'pc';
-  const tierName = (tier: string) => ti(ep2 ? mansionNameKey(tier as MansionTier) : detectiveNameKey(tier as Parameters<typeof detectiveNameKey>[0]));
+  // EP.2 (pm-*, MansionIcons) and EP.3 (pg-*, ContestIcons) have their own icon sets on the same four steps: clear → TRUE END → grade → ranking
+  const ep = useEpisode().id;
+  const pre = ep === 'ep2' ? 'pm' : ep === 'ep3' ? 'pg' : 'pc';
+  const tierName = (tier: string) => ti(ep === 'ep2' ? mansionNameKey(tier as MansionTier) : ep === 'ep3' ? contestNameKey(tier as ContestTier) : detectiveNameKey(tier as Parameters<typeof detectiveNameKey>[0]));
   return (
     <div className="text-[#f3e7d0]">
       <div className="flex items-baseline justify-between">
@@ -164,7 +165,7 @@ export function RecordsBody({ rec }: { rec: MsRecords | null }) {
             const icon = `${pre}-${tier}`, mine = !!rec?.icons.includes(icon), name = tierName(tier);
             return <span key={need} className={`flex min-w-0 flex-col items-center gap-0.5 text-center ${mine ? '' : 'opacity-35 grayscale'}`} title={name}>
               <Stone name="" size={36} icon={icon} />
-              <span className="line-clamp-2 break-keep text-[10px] font-black leading-tight">{mine ? name : need === 'needTrue' ? 'TRUE END' : t(ep2 && need === 'needClear' ? 'needClear2' : need)}</span>
+              <span className="line-clamp-2 break-keep text-[10px] font-black leading-tight">{mine ? name : need === 'needTrue' ? 'TRUE END' : t(need !== 'needClear' ? need : ep === 'ep2' ? 'needClear2' : ep === 'ep3' ? 'needClear3' : need)}</span>
             </span>;
           })}
         </div>

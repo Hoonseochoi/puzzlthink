@@ -11,6 +11,7 @@ import { CERT_GAMES } from '@/lib/hardClear';
 import { liarEmblem } from './hiddenWordLiar/LiarArt';
 import { type DetectiveTier, isDetectiveTier } from './DetectiveIcons';
 import { type MansionTier, isMansionTier } from './MansionIcons';
+import { type ContestTier, isContestTier } from './ContestIcons';
 import { type RegionTier, isRegionTier } from './SlitherRegionIcons';
 import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
@@ -40,6 +41,7 @@ export type IconRef =
   | { kind: 'tower'; tier: 1 | 3 | 5 } // bt-1 / bt-3 / bt-5: 블록쌓기 「내 블록 탑」 (1, 5, 20 clears)
   | { kind: 'detective'; tier: DetectiveTier } // pc-*: 퍼즐 크라임 EP.1 clear, TRUE END, grades C–S, ranking (DetectiveIcons)
   | { kind: 'mansion'; tier: MansionTier } // pm-*: 퍼즐 크라임 EP.2 「퍼즐 저택」 clear, TRUE END, grades, ranking, bonus badges (MansionIcons)
+  | { kind: 'contest'; tier: ContestTier } // pg-*: 퍼즐 크라임 EP.3 「퍼즐대회 살인사건」, the same steps (ContestIcons)
   | { kind: 'region'; tier: RegionTier } // rw-*: 슬리더링크 대항전 badge, winning region, 지역왕, 왕좌 (SlitherRegionIcons)
   | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
@@ -76,6 +78,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (bt) return { kind: 'tower', tier: Number(bt[1]) as 1 | 3 | 5 };
   if (stone.startsWith('pc-') && isDetectiveTier(stone.slice(3))) return { kind: 'detective', tier: stone.slice(3) as DetectiveTier };
   if (stone.startsWith('pm-') && isMansionTier(stone.slice(3))) return { kind: 'mansion', tier: stone.slice(3) as MansionTier };
+  if (stone.startsWith('pg-') && isContestTier(stone.slice(3))) return { kind: 'contest', tier: stone.slice(3) as ContestTier };
   if (stone.startsWith('rw-') && isRegionTier(stone.slice(3))) return { kind: 'region', tier: stone.slice(3) as RegionTier };
   if (stone.startsWith('gs-') && isGsbTier(stone.slice(3))) return { kind: 'gsb', tier: stone.slice(3) as GsbTier };
   if (stone.startsWith('ch-') && isChTier(stone.slice(3))) return { kind: 'choice', tier: stone.slice(3) as ChTier };
