@@ -113,7 +113,14 @@ export function playBlockChime(kind: 'ding' | 'cheer') {
 
 // 누리카베 · 히토리 · 켄켄: the same soft "tok" and chimes as 블록쌓기, with their own mute switch (one for these puzzles).
 const LOGIC_MUTE_KEY = 'puzzlthink_logic_mute';
-export function logicSoundOn() { try { return localStorage.getItem(LOGIC_MUTE_KEY) !== '1'; } catch { return true; } }
+/** A screen that embeds these boards and plays its own sound (퍼즐 크라임's plates) takes them over while it is open,
+ *  so one switch rules there instead of two. It is set by that screen and cleared when it closes. */
+let logicHandedOver = false;
+export function setLogicSoundHost(on: boolean) { logicHandedOver = on; }
+export function logicSoundOn() {
+  if (logicHandedOver) return false;
+  try { return localStorage.getItem(LOGIC_MUTE_KEY) !== '1'; } catch { return true; }
+}
 export function setLogicSound(on: boolean) { try { localStorage.setItem(LOGIC_MUTE_KEY, on ? '0' : '1'); } catch { /* Optional. */ } }
 /** A stone or mark lands (`step` raises the pitch a little; `off`: taken away, lower). */
 export function playLogicTok(step: number, off = false) {

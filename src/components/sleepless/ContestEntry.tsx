@@ -17,7 +17,7 @@ const SleeplessGame = dynamic(() => import('./SleeplessGame'), { ssr: false });
 const PLAY = '#play';
 const EP = puzzleCrimeEpisode(3)!;
 
-export default function SleeplessEntry() {
+export default function ContestEntry() {
   const { user, ready, signIn } = useAuth();
   const maker = useMaker(EP.door ?? 'ep3');
   const [playing, setPlaying] = useState(false);
@@ -61,8 +61,8 @@ export default function SleeplessEntry() {
         <h1 className="mt-2 text-[30px] font-black tracking-[-0.04em] sm:text-[38px]">{EP.ko.title}</h1>
         <p className="mt-3 break-keep text-[14px] leading-7 text-white/70">{EP.ko.logline}</p>
         <section className="mt-6 rounded-2xl border border-[#7fd8ff]/30 bg-[#0b1220]/85 p-4">
-          <p className="break-keep text-[13px] leading-6 text-white/65">1막은 처음부터 끝까지 돌아가요. 2막부터는 「초안: 여기까지」 화면에서 멈춰요. 진행은 이 초안 런에만 저장돼요.</p>
-          <button type="button" onClick={() => { window.location.hash = PLAY; }} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7fd8ff] px-5 py-3 text-[15px] font-black text-[#0b1220] sm:w-auto"><Play size={16} className="fill-current" />분석실로 들어가기</button>
+          <p className="break-keep text-[13px] leading-6 text-white/65">아직 초안이에요. 그림과 소리가 비어 있는 자리가 있고, 진행은 이 초안 런에만 저장돼요.</p>
+          <button type="button" onClick={() => { window.location.hash = PLAY; }} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#7fd8ff] px-5 py-3 text-[15px] font-black text-[#0b1220] sm:w-auto"><Play size={16} className="fill-current" />호텔로 올라가기</button>
         </section>
       </div>
     </div>

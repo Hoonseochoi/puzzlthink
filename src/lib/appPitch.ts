@@ -18,10 +18,10 @@ const INSTALLED_KEY = 'puzzlthink:app-tester-installed';
 const REST_MS = 3 * 24 * 3600_000;
 
 /**
- * Countries the app is released in on Google Play. ONE LINE to change when Google approves more (the UK waits for its
- * ad-consent rules).
+ * Countries the app is released in on Google Play. ONE LINE to change when Google approves more: the app is in review for
+ * the US, Canada and Australia, so then ['KR', 'US', 'CA', 'AU'].
  */
-export const STORE_COUNTRIES: readonly StoreCountry[] = ['KR', 'US', 'CA', 'AU'];
+export const STORE_COUNTRIES: readonly StoreCountry[] = ['KR'];
 
 type StoreCountry = keyof typeof IN_COUNTRY;
 /** The pages are static, so the phone's time zone tells the country (the browser's "en-US" is used all over the world). */

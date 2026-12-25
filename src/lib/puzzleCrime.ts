@@ -9,12 +9,12 @@ export const PUZZLE_CRIME_ART = '/puzzle-crime';
 export const PUZZLE_CRIME_NAME = { ko: '퍼즐 크라임', en: 'Puzzle Crime' } as const;
 
 export interface PuzzleCrimeSuspect { id: 'doha' | 'jaemin' | 'mikyung' | 'haneul' | 'no' | 'choi' | 'kim' | 'park' | 'son' | 'ahn'
-  | 'serin' | 'jaeyoon' | 'hyunji' | 'minhyuk' | 'gibeom' | 'narae'; ko: string; en: string; roleKo: string; roleEn: string }
+  | 'dogyeom' | 'yoonjae' | 'sea' | 'siu' | 'seoyul' | 'rahee'; ko: string; en: string; roleKo: string; roleEn: string }
 
 export interface PuzzleCrimeEpisode {
   no: number;
   /** Route of the playable page, or null while the episode is still being written. */
-  href: '/missing-study' | '/puzzle-mansion' | '/sleepless' | null;
+  href: '/missing-study' | '/puzzle-mansion' | '/puzzle-contest' | null;
   /** How the episode is shown, next to its server door (ms_episode_cfg):
    *  'dark'    in no list; its page is reachable but kept out of search
    *  'testing' listed with the 「테스트중」 and 「후원자 우선」 tags; its page stays out of search (owner 11/30: EP.2
@@ -91,30 +91,30 @@ const ALL_EPISODES: readonly PuzzleCrimeEpisode[] = [
   },
   {
     no: 3,
-    href: '/sleepless',
+    href: '/puzzle-contest',
     // owner 12/13: a draft only the owner can play (ms_episode_cfg 'ep3' = 'off'); no banner, notes or icons yet.
     // Owner 12/17: once it is done its door goes to 'early', and EP.2 reviewers play it first.
     stage: 'owner',
     door: 'ep3',
     reviewFirst: 2,
-    cover: { src: '/sleepless/bg/yacht-night.webp', w: 1920, h: 1080, ko: '해무 속에 떠 있는 밤의 요트', en: 'A yacht at night in the sea fog', focus: '50% 50%' },
-    firstTag: { ko: '실종', en: 'MISSING' },
+    cover: { src: '/puzzle-contest/key/cover.webp', w: 1920, h: 1080, ko: '눈보라에 갇힌 산 위의 호텔', en: 'A mountain hotel shut in by the snow', focus: '50% 50%' },
+    firstTag: { ko: '사망', en: 'VICTIM' },
     ko: {
-      title: '잠들지 않는 비서',
-      logline: '바다에서 건진 대표의 폰. 그 폰의 AI 비서가 말을 건다. 여섯 대의 폰, 하룻밤의 요트, 모두에게 동기가 있다.',
+      title: '퍼즐대회 살인사건',
+      logline: '눈보라에 갇힌 산 위의 호텔, 결승 전야. 퍼즐의 황제가 자기 검수 책상 앞에서 죽었다. 남은 건 4단 퍼즐 자물쇠 하나와, 그 밤의 기록.',
     },
     en: {
-      title: 'Sleepless',
-      logline: 'A CEO’s phone pulled from the sea, and the AI assistant inside it starts to talk. Six phones, one night on a yacht, and everyone had a reason.',
+      title: 'Murder at the Puzzle Championship',
+      logline: 'A mountain hotel closed in by snow, the night before the final. The emperor of puzzles dies at his own proofing desk, leaving a four-stage puzzle lock and one night of records.',
     },
-    minutes: '120–150', // a draft estimate
+    minutes: '150–180', // an estimate
     cast: [
-      { id: 'serin', ko: '차세린', en: 'Cha Serin', roleKo: '모아랩스 대표', roleEn: 'CEO of Moa Labs' },
-      { id: 'jaeyoon', ko: '오재윤', en: 'Oh Jaeyoon', roleKo: '남편 · 요트 주인', roleEn: 'Husband, yacht owner' },
-      { id: 'hyunji', ko: '마현지', en: 'Ma Hyunji', roleKo: '투자사 심사역', roleEn: 'Venture investor' },
-      { id: 'minhyuk', ko: '류민혁', en: 'Ryu Minhyuk', roleKo: 'CTO · 공동창업자', roleEn: 'CTO and co-founder' },
-      { id: 'gibeom', ko: '탁기범', en: 'Tak Gibeom', roleKo: '선장', roleEn: 'Captain' },
-      { id: 'narae', ko: '채나래', en: 'Chae Narae', roleKo: '비서실장', roleEn: 'Chief of staff' },
+      { id: 'dogyeom', ko: '백도겸', en: 'Baek Dogyeom', roleKo: '출제위원장', roleEn: 'Head of the setting committee' },
+      { id: 'yoonjae', ko: '도윤재', en: 'Do Yoonjae', roleKo: '결승 진출자 · 약사', roleEn: 'Finalist, pharmacist' },
+      { id: 'sea', ko: '유세아', en: 'Yu Sea', roleKo: '디펜딩 챔피언', roleEn: 'Defending champion' },
+      { id: 'siu', ko: '반시우', en: 'Ban Siu', roleKo: '기계 퍼즐 장인', roleEn: 'Mechanical puzzle maker' },
+      { id: 'seoyul', ko: '한서율', en: 'Han Seoyul', roleKo: '대회 디렉터', roleEn: 'Contest director' },
+      { id: 'rahee', ko: '윤라희', en: 'Yun Rahee', roleKo: '후원사 대표', roleEn: 'Sponsor’s chief executive' },
     ],
   },
 ];
@@ -129,5 +129,5 @@ export const puzzleCrimeEpisode = (no: number) => ALL_EPISODES.find((e) => e.no 
 export const reviewUnlocks = (no: number) => ALL_EPISODES.find((e) => e.reviewFirst === no);
 
 const EP2_CAST = new Set<PuzzleCrimeSuspect['id']>(['choi', 'kim', 'park', 'son', 'ahn']);
-const EP3_CAST = new Set<PuzzleCrimeSuspect['id']>(['serin', 'jaeyoon', 'hyunji', 'minhyuk', 'gibeom', 'narae']);
-export const castArt = (id: PuzzleCrimeSuspect['id']) => (EP2_CAST.has(id) ? `/puzzle-mansion/characters/${id}/neutral.webp` : EP3_CAST.has(id) ? `/sleepless/char/${id}.webp` : `${PUZZLE_CRIME_ART}/${id}.webp`);
+const EP3_CAST = new Set<PuzzleCrimeSuspect['id']>(['dogyeom', 'yoonjae', 'sea', 'siu', 'seoyul', 'rahee']);
+export const castArt = (id: PuzzleCrimeSuspect['id']) => (EP2_CAST.has(id) ? `/puzzle-mansion/characters/${id}/neutral.webp` : EP3_CAST.has(id) ? `/puzzle-contest/char/${id}.webp` : `${PUZZLE_CRIME_ART}/${id}.webp`);

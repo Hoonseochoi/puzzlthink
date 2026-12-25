@@ -23,9 +23,11 @@ const EDGE = '#150f1b';
  * with an orchid ring, and everything smiles once the board is solved.
  * `onMarks` gets [cell, value] pairs with a gesture id (one undo step per tap or drag).
  */
-export default function HitoriBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false }: {
+export default function HitoriBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, embedded = false }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
   readOnly?: boolean; solved?: boolean; showAnswer?: boolean;
+  /** The screen around it plays the sound and shows the switch (see gameAudio.setLogicSoundHost). */
+  embedded?: boolean;
 }) {
   const t = useTranslations('Logic');
   const n = board.size;
@@ -138,7 +140,7 @@ export default function HitoriBoard({ board, marks, onMarks, readOnly = false, s
           );
         })}
       </svg>
-      {!readOnly && (
+      {!readOnly && !embedded && (
         <button type="button" onClick={() => { setLogicSound(!sound); setSound(!sound); }} aria-label={t(sound ? 'vs_soundOff' : 'vs_soundOn')} aria-pressed={sound}
           className="absolute -top-2 -right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white/60 ring-1 ring-white/15">
           {sound ? <Volume2 size={13} /> : <VolumeX size={13} />}

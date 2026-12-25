@@ -1,0 +1,217 @@
+// Re-checks episode 3 from scratch against its private episode3.secret.ts (see ./secret.ts): the fixed boards have
+// exactly the answer the case needs and the stored code is that answer, every lock has answers and three hints, every
+// pair joins two cards that some step really turns up, every card has a home, the suspect board fills completely, and
+// no answer leaks into the public files (the repo is public). Fails clearly when this machine has no secret.
+// node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/check-ep3.ts
+import fs from 'node:fs';
+import path from 'node:path';
+import { EPISODE3 } from '../../src/lib/missingStudy/episode3';
+import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
+import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
+import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
+import { countSolutions as kenCount, isSolved as kenSolved, encodeCells as kenCode } from '../../src/lib/kenken';
+import type { Clue, Plate3Board, Reveal, Suspects3 } from '../../src/lib/missingStudy/types';
+import { fileURLToPath } from 'node:url';
+import { loadSecret } from './secret';
+
+/** The checkout this script belongs to (scripts/missing-study/… → up two), NOT the one the private folder sits in. */
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+const { SECRET, dir } = await loadSecret('ep3');
+const answers = SECRET.answers as Record<string, string[] | undefined>;
+const hints = SECRET.hints as Record<string, string[] | undefined>;
+const reveals = SECRET.reveals as Record<string, Reveal | undefined>;
+/** How many of each thing, and which names, the case is meant to have. Kept in the private seed, because writing the
+ *  numbers and the names here would set out the case's shape in a public file. This script only compares. */
+const SHAPE = (SECRET as { shape?: Record<string, unknown> }).shape ?? {};
+const want = (k: string) => Number(SHAPE[k]);
+const wantMap = (k: string) => (SHAPE[k] ?? {}) as Record<string, number>;
+if (Object.keys(SHAPE).length === 0) { console.log('BAD  비공개 시드에 기대값(shape)이 없어요'); process.exit(1); }
+let bad = 0;
+const ok = (cond: boolean, what: string) => { console.log(`${cond ? 'ok ' : 'BAD'}  ${what}`); if (!cond) bad++; };
+const list = (ids: string[]) => (ids.length ? ` (${ids.slice(0, 8).join(', ')}${ids.length > 8 ? ` +${ids.length - 8}` : ''})` : '');
+
+const LOCKS = EPISODE3.locks;
+const byId = new Map<string, (typeof LOCKS)[number]>(LOCKS.map((l) => [l.id as string, l]));
+
+// ── 1. 판 네 개와 다시 채점할 한 판 ───────────────────────────────────────────────────────────────────────────────
+// Each board must have ONE answer (else a player who keeps the rules could still be refused) and the code stored in
+// the seed must be that answer.
+{
+  const plates: Record<string, Plate3Board> = {};
+  for (const r of Object.values(reveals)) Object.assign(plates, r?.ep3?.plates ?? {});
+  ok(Object.keys(plates).length === want('plates'), `손으로 푸는 판의 수가 시드와 같아요 (${Object.keys(plates).length})`);
+  for (const [id, p] of Object.entries(plates)) {
+    const code = answers[id]?.[0] ?? '';
+    if (p.type === 'sudoku4') {
+      const sol = sudoku4Solutions(p.givens, 2);
+      ok(sol.length === 1, `${id}: 4×4 판의 답이 하나예요 (${sol.length})`);
+      ok(sol[0]?.join('') === code, `${id}: 시드의 답이 그 판의 답이에요`);
+    } else if (p.type === 'hitori') {
+      const puz = { size: p.size, grid: p.grid };
+      ok(hitoriCount(p.size, p.grid, 2).count === 1, `${id}: 히토리 판의 답이 하나예요`);
+      const marks = code.split('').map(Number);
+      ok(marks.length === p.size * p.size && hitoriSolved(puz, marks), `${id}: 시드의 답이 규칙을 지켜요`);
+      ok(hitoriCode(marks) === code, `${id}: 부호가 판과 같은 방식이에요`);
+    } else if (p.type === 'lightup') {
+      const puz = { size: p.size, cells: p.cells };
+      ok(lightCount(p.size, p.cells, 2).count === 1, `${id}: 라이트업 판의 답이 하나예요`);
+      const marks = code.split('').map(Number);
+      ok(marks.length === p.size * p.size && lightSolved(puz, marks), `${id}: 시드의 답이 규칙을 지켜요`);
+      ok(lightCode(marks) === code, `${id}: 부호가 판과 같은 방식이에요`);
+    } else {
+      const puz = { size: p.size, cages: p.cages };
+      ok(kenCount(puz, 2).count === 1, `${id}: 켄켄 판의 답이 하나예요`);
+      const marks = code.split('').map(Number);
+      ok(marks.length === p.size * p.size && kenSolved(puz, marks), `${id}: 시드의 답이 규칙을 지켜요`);
+      ok(kenCode(marks) === code, `${id}: 부호가 판과 같은 방식이에요`);
+    }
+  }
+}
+
+// ── 2. 겹쳐 보는 문제지 ───────────────────────────────────────────────────────────────────────────────────────────
+{
+  const grids: Record<string, { n: number; sheet: (number | null)[]; key: (number | null)[] }> = {};
+  for (const r of Object.values(reveals)) Object.assign(grids, r?.ep3?.grids ?? {});
+  for (const [id, g] of Object.entries(grids)) {
+    const n = g.n * g.n;
+    ok(g.sheet.length === n && g.key.length === n, `${id}: 두 장이 같은 크기예요`);
+    const differ = g.sheet.map((v, i) => (v !== g.key[i] ? i : -1)).filter((i) => i >= 0);
+    ok(differ.length === wantMap('overlay')[id], `${id}: 어긋난 칸의 수가 시드와 같아요 (${differ.length})`);
+    const code = answers[id]?.[0] ?? '';
+    ok(code === g.sheet.map((v, i) => (v !== g.key[i] ? '1' : '0')).join(''), `${id}: 시드의 답이 어긋난 칸 그대로예요`);
+    // the key sheet must be a real answer sheet, or a careful player would find a second mismatch
+    const rows = new Set(Array.from({ length: g.n }, (_, r) => new Set(g.key.slice(r * g.n, r * g.n + g.n)).size));
+    ok(rows.size === 1 && rows.has(g.n), `${id}: 해답지의 가로줄마다 숫자가 한 번씩이에요`);
+    const colsOk = Array.from({ length: g.n }, (_, c) => new Set(Array.from({ length: g.n }, (_, r) => g.key[r * g.n + c])).size === g.n);
+    ok(colsOk.every(Boolean), `${id}: 해답지의 세로줄마다 숫자가 한 번씩이에요`);
+  }
+}
+
+// ── 3. 자물쇠마다 답과 힌트 ───────────────────────────────────────────────────────────────────────────────────────
+{
+  const noAnswer = LOCKS.filter((l) => !answers[l.id] || answers[l.id]!.length === 0).map((l) => l.id);
+  ok(noAnswer.length === 0, `자물쇠마다 답이 있어요${list(noAnswer)}`);
+  const needHint = LOCKS.filter((l) => l.kind !== 'look').map((l) => l.id);
+  const noHint = needHint.filter((id) => (hints[id] ?? []).length !== 3);
+  ok(noHint.length === 0, `손을 쓰는 단계마다 힌트가 세 단이에요${list(noHint)}`);
+  const noReveal = LOCKS.filter((l) => !reveals[l.id]).map((l) => l.id);
+  ok(noReveal.length === 0, `자물쇠마다 드러나는 것이 있어요 (빈 것이라도)${list(noReveal)}`);
+  const badReq = LOCKS.flatMap((l) => l.requires.filter((r) => !byId.has(r)).map((r) => `${l.id}→${r}`));
+  ok(badReq.length === 0, `앞선 단계가 전부 있는 단계예요${list(badReq)}`);
+  ok(LOCKS[0]?.id === 'door', '첫 자물쇠가 door예요 (엔진이 공개 단서를 여기 매달아요)');
+}
+
+// ── 4. 카드와 쌍 ──────────────────────────────────────────────────────────────────────────────────────────────────
+const cardAt = new Map<string, string>();
+{
+  for (const [id, r] of Object.entries(reveals)) for (const cl of (r?.clues ?? []) as Clue[]) {
+    if (cardAt.has(cl.id)) ok(false, `카드 ${cl.id}가 두 군데서 나와요 (${cardAt.get(cl.id)}, ${id})`);
+    cardAt.set(cl.id, id);
+  }
+  console.log(`     카드 ${cardAt.size}장`);
+  const pairs = LOCKS.filter((l) => l.kind === 'pair');
+  ok(pairs.length === want('pairs'), `쌍의 수가 시드와 같아요 (${pairs.length})`);
+  const broken: string[] = [];
+  for (const p of pairs) {
+    const [a, b] = (answers[p.id]?.[0] ?? '').split('+');
+    if (!a || !b) { broken.push(`${p.id}: 두 장이 아니에요`); continue; }
+    for (const x of [a, b]) if (!cardAt.has(x)) broken.push(`${p.id}→${x}`);
+    // both cards must be in hand by the time the slot opens: their steps are this pair's requires, or earlier
+    for (const x of [a, b]) {
+      const step = cardAt.get(x);
+      if (!step) continue;
+      const reach = new Set<string>();
+      const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!reach.has(r)) { reach.add(r); walk(r); } };
+      walk(p.id);
+      if (step !== p.id && !reach.has(step)) broken.push(`${p.id}: ${x}는 ${step}에서 나오는데 그 전에 안 열려요`);
+    }
+    const both = answers[p.id] ?? [];
+    ok(both.length === 2 && both[1] === `${b}+${a}`, `${p.id}: 두 장을 어느 쪽으로 놓아도 돼요`);
+  }
+  ok(broken.length === 0, `쌍마다 두 장이 제때 손에 들어와요${list(broken)}`);
+}
+
+// ── 5. 용의자 판이 다 채워지나 ────────────────────────────────────────────────────────────────────────────────────
+{
+  const cols: string[] = []; const badges: string[] = [];
+  const marks: Record<string, Record<string, string>> = {}; const lit: Record<string, Set<string>> = {};
+  for (const l of LOCKS) {
+    const s: Suspects3 | undefined = reveals[l.id]?.ep3?.suspects;
+    if (!s) continue;
+    for (const c of s.cols ?? []) if (!cols.includes(c.id)) cols.push(c.id);
+    for (const b of s.badges ?? []) if (!badges.includes(b.id)) badges.push(b.id);
+    for (const [who, m] of Object.entries(s.marks ?? {})) Object.assign(marks[who] ??= {}, m);
+    for (const [who, ids] of Object.entries(s.lit ?? {})) for (const id of ids) (lit[who] ??= new Set()).add(id);
+  }
+  const people = Object.keys(marks);
+  ok(people.length === want('people'), `판에 선 사람의 수가 시드와 같아요 (${people.length})`);
+  ok(cols.length === want('cols'), `칸의 수가 시드와 같아요 (${cols.length})`);
+  ok(badges.length === want('badges'), `얼굴 옆 표의 수가 시드와 같아요 (${badges.length})`);
+  const holes = people.flatMap((p) => cols.filter((c) => !marks[p]?.[c]).map((c) => `${p}/${c}`));
+  ok(holes.length === 0, `판의 ${people.length * cols.length}칸이 전부 증거로 채워져요${list(holes)}`);
+  // which badge lights for how many people is the case's shape: the seed says, this only counts
+  const litWrong = Object.entries(wantMap('badgeLit'))
+    .map(([b, n]) => [b, Object.values(lit).filter((s) => s.has(b)).length, n] as const)
+    .filter(([, got, n]) => got !== n);
+  ok(litWrong.length === 0, `표마다 켜진 사람 수가 시드와 같아요${list(litWrong.map(([b, got]) => `${b}:${got}`))}`);
+}
+
+// ── 6. 엔딩과 심사 ────────────────────────────────────────────────────────────────────────────────────────────────
+{
+  const endings = SECRET.endings as Record<string, { id: string; scenes: unknown[] }>;
+  const ids = Object.keys(endings);
+  const wantEndings = (SHAPE.endings ?? []) as string[];
+  ok(ids.length === wantEndings.length, `엔딩의 수가 시드와 같아요 (${ids.length})`);
+  ok(ids.every((id) => wantEndings.includes(id)), '엔딩 id가 시드가 말하는 것들이에요 (이미 있는 id라 마이그레이션이 없어요)');
+  const judge = (SECRET as { judge?: { rules?: { answer: Record<string, string>; ending: string }[]; fields?: Record<string, { key: string[] }> } }).judge;
+  const field = String(SHAPE.judgeField ?? '');
+  const picks = (judge?.rules ?? []).map((r) => r.answer[field]).filter(Boolean);
+  ok(picks.length === want('judgeRules'), `지목마다 엔딩이 정해져 있어요 (${picks.length})`);
+  ok((judge?.rules ?? []).every((r) => ids.includes(r.ending)), '심사가 가리키는 엔딩이 전부 있어요');
+}
+
+// ── 7. 공개 파일에 답이 새지 않나 ─────────────────────────────────────────────────────────────────────────────────
+{
+  const repo = REPO;
+  const pub = ['src/lib/missingStudy/episode3.ts', 'src/lib/puzzleCrime.ts', 'src/components/sleepless/SleeplessGame.tsx',
+    'src/components/sleepless/PlateLock3.tsx', 'src/components/sleepless/GridOverlay3.tsx', 'src/components/sleepless/SuspectBoard3.tsx']
+    .map((f) => path.join(repo, f)).filter((f) => fs.existsSync(f));
+  const text = pub.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  // matched as a whole word: one answer is an ordinary English word, and the engine's own `solved` must not read as
+  // that answer sitting in a public file. A real leak would be the word standing on its own.
+  const whole = (a: string) => new RegExp(`(^|[^A-Za-z0-9가-힣])${a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Za-z0-9가-힣]|$)`).test(text);
+  const leaks = [...new Set(Object.values(answers).flatMap((a) => a ?? []))]
+    .filter((a) => a.length >= 3 && !a.includes('+') && whole(a));
+  ok(leaks.length === 0, `공개 파일에 답이 없어요${list(leaks)}`);
+  const cards = [...cardAt.keys()].filter((id) => text.includes(id));
+  ok(cards.length === 0, `공개 파일에 증거 id가 없어요${list(cards)}`);
+}
+
+// ── 8. 공개 폴더에 답을 말하는 파일 이름이 없나 ───────────────────────────────────────────────────────────────────
+// Anything under public/ is fetchable by URL by anyone, so a file there must not give the case away — not in what it
+// shows and not in its name. A picture that does give it away belongs in ms_art, where the server only sends it to a
+// run that holds the card.
+{
+  const dirPath = path.join(REPO, 'public/puzzle-contest');
+  const walk = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
+  const files = walk(dirPath).map((f) => path.relative(dirPath, f));
+  // words that would tell a passer-by how it ends, or who did it
+  const telling = /(^|[/_-])(true|real|answer|killer|culprit|guilty|wrong|bad|ending|spoiler|solution|solved)([/_.-]|$)/i;
+  // a check over nothing is not a check: say where it looked when the folder is not there
+  ok(files.length > 0, `공개 그림 폴더에 파일이 있어요 (${dirPath})`);
+  const named = files.filter((f) => telling.test(f));
+  ok(named.length === 0, `공개 폴더의 파일 이름이 결말을 말하지 않아요 (${files.length}개 검사)${list(named)}`);
+  // the cards whose pictures carry the case are served through ms_art, never from public/. The seed names each card's
+  // file, so the file name itself is what is looked for — a card id would collide with unrelated pictures that happen
+  // to share a word (the card c-lock and the scene cut-in cut/lock.webp are not the same picture).
+  const art = (SECRET as { art?: Record<string, string> }).art ?? {};
+  const base = (f: string) => path.basename(f).toLowerCase();
+  const pubNames = new Set(files.map(base));
+  const inPublic = Object.entries(art).filter(([, file]) => pubNames.has(base(file))).map(([card]) => card);
+  ok(inPublic.length === 0, `증거 그림은 서버가 쥐고 있어요 (공개 폴더에 없어요)${list(inPublic)}`);
+}
+
+console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
+process.exit(bad ? 1 : 0);

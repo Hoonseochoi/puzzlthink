@@ -32,7 +32,7 @@ _spec.loader.exec_module(dash)
 
 GAME_KO = {**mr.GAME_KO, "missing_study": "퍼즐 크라임", "region_war": "지역대전"}
 EN = {"US": "미국", "CA": "캐나다", "GB": "영국", "AU": "호주", "NZ": "뉴질랜드", "IE": "아일랜드"}
-CONTENT_PAGES = {"region_war": "region-war", "puzzle_tower": "puzzle-tower", "puzzle_crime": "(puzzle-crime|missing-study|sleepless)", "ranking": "ranking"}
+CONTENT_PAGES = {"region_war": "region-war", "puzzle_tower": "puzzle-tower", "puzzle_crime": "(puzzle-crime|missing-study|sleepless|puzzle-contest)", "ranking": "ranking"}
 
 
 # ---------------------------------------------------------------- DB (read-only)

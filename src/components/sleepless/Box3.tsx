@@ -4,7 +4,7 @@
 // where the case is reasoned out. Every card found sits here, newest first; the cards a case is built on sit on top and
 // the background folds away. Putting cards together works like EP.2's sealed cards: once the player holds both cards
 // of a pair, the server lists it (pair_slots) and it shows on top as a slot, with its topic, a question and its two
-// cards; 「합치기」 opens it (ms_pair) and the new fact shows. No guessing across cards. 모아 is a hint button here: for
+// cards; 「합치기」 opens it (ms_pair) and the new fact shows. No guessing across cards. 「서윤에게 묻기」 is the hint button here: for
 // a pair not showing yet she names its two cards, then where each turns up; never what they mean. The warrant opens
 // from here when the case allows it.
 import { Fragment, useMemo, useState } from 'react';
@@ -127,7 +127,7 @@ export function Box3({ cards, fresh, side, facts, cardOf, made, total, busy, onO
 
       <div className="mx-auto w-full max-w-[560px] px-3 pb-2">
         <div className="flex gap-2">
-          <button type="button" data-moa-hint onClick={onHint} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/[0.08] py-2.5 text-[13px] font-black text-[#ffd56a]"><Sparkles size={15} />모아에게 묻기</button>
+          <button type="button" data-ask-guide onClick={onHint} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-white/[0.08] py-2.5 text-[13px] font-black text-[#ffd56a]"><Sparkles size={15} />서윤에게 묻기</button>
           {warrant && <button type="button" data-warrant onClick={warrant} className="ms-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#ff9a9a]/15 py-2.5 text-[13px] font-black text-[#ffb3b3] ring-1 ring-[#ff9a9a]/40"><FileSignature size={15} />영장 청구</button>}
         </div>
       </div>

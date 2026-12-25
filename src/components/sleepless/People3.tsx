@@ -2,7 +2,7 @@
 
 // EP.3: the 「인물」 tab (owner 12/15: evidence gathered person by person, crime-scene style). On top, the relation map:
 // the people round a circle, a plain line for a tie everyone sees, 「?」 for a tie not known yet, a dashed gold line for
-// one 모아 suspects, and a red line once it is known. Under it, one face per person; a face opens that person's file:
+// one the two of them suspect, and a red line once it is known. Under it, one face per person; a face opens that person's file:
 // their statements (said so far, the broken ones marked), the devices that are theirs, and every card about them,
 // newest first. 「모든 증거」 opens every card in one list (the old 증거함). Who is in the case, the ties and what the
 // cards say all come from the data (the episode's characters and the reveals), so a different cast or culprit only
