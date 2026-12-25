@@ -8,16 +8,19 @@ import { useMemo, useState } from 'react';
 import { Check, ChevronLeft, Search, X } from 'lucide-react';
 import type { Clue, ReportField2 } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
+import { WARRANT_SLOTS3, canFile } from '@/lib/missingStudy/episode3';
 import { kindOf } from '../missingStudy/ClueCard';
 import { Portrait } from '../missingStudy/Cast';
 
 type Fix = { option: string; card: string; text: string };
 
 /** The three cards the warrant asks for. ms_report2 reads them as a set, not a list — it asks that every cited card
- *  is held and that at least one carries the field, then scores the field by its WEAKEST cited card. So the order
- *  does not reach the judging, but the same card must not sit in two slots: it would read as three pieces of evidence
- *  while being one. A slot may be left empty on purpose (weak evidence still files, as the copy says). */
-const SLOTS = [{ id: 'motive', label: '동기' }, { id: 'method', label: '방법' }, { id: 'chance', label: '기회' }] as const;
+ *  is held and that at least one carries the field, then scores the field by its WEAKEST cited card.
+ *  Two things follow, and `canFile` below holds both: the same card must not sit in two slots (it would read as three
+ *  pieces of evidence while being one), and no slot may be left empty — because scoring by the weakest card means an
+ *  empty slot would beat a weak one, so filing short would be the cleverer move. The engine's scoring is shared with
+ *  EP.1 and EP.2 and is not ours to change, so the screen is where this is held. */
+const SLOTS = WARRANT_SLOTS3;
 
 export function Warrant3({ field, cards, side, fixes, busy, onSubmit, onClose, onOpenCard }: {
   /** The 「누가」 field: its options are the faces (and a two-person option). */
@@ -78,7 +81,7 @@ export function Warrant3({ field, cards, side, fixes, busy, onSubmit, onClose, o
           <p className="flex-1 text-[18px] font-black">체포영장 청구</p>
           <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={17} /></button>
         </div>
-        <p className="mt-1 break-keep text-[12.5px] font-bold text-white/55">한 번만 낼 수 있어요. 약한 증거를 내도 지목이 맞으면 영장은 나와요 — 점수만 깎여요.</p>
+        <p className="mt-1 break-keep text-[12.5px] font-bold text-white/55">한 번만 낼 수 있어요. 세 칸을 다 채워야 하고, 약한 증거를 내도 지목이 맞으면 영장은 나와요 — 점수만 깎여요.</p>
 
         <p className="mt-5 text-[13px] font-black text-[#ffd56a]">누가</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
@@ -99,18 +102,17 @@ export function Warrant3({ field, cards, side, fixes, busy, onSubmit, onClose, o
             {ev[i] && <button type="button" aria-label={`${slot.label} 증거 빼기`} data-warrant-clear={i} onClick={() => { play('tap'); setEv((p) => { const n = [...p]; n[i] = ''; return n; }); }}
               className="ms-press grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/10 text-white/50"><X size={13} /></button>}
           </div>)}
-          {ev.filter(Boolean).length < SLOTS.length && <p className="break-keep px-1 text-[11.5px] font-bold text-white/40">빈 칸이 있어도 청구할 수 있어요. 세 칸 모두 채우면 점수가 올라가요.</p>}
+          {!canFile(who, ev) && <p className="break-keep px-1 text-[11.5px] font-bold text-white/45">{!who ? '먼저 누구인지 지목해요.' : '세 칸을 모두 채워야 청구할 수 있어요. 같은 카드는 한 칸에만 놓을 수 있어요.'}</p>}
         </div>
 
         <p className="mt-5 text-[13px] font-black text-[#ffd56a]">무엇으로 · 언제</p>
         <div className="mt-2 grid gap-2">{fixRow('무엇으로', fixes.cause)}{fixRow('언제', fixes.time)}</div>
 
-        <button type="button" data-warrant-submit disabled={!who || busy} onClick={() => {
-          if (!who) return;
+        <button type="button" data-warrant-submit disabled={!canFile(who, ev) || busy} onClick={() => {
+          if (!who || !canFile(who, ev)) return;
           if (!window.confirm('이대로 영장을 청구할까요? 한 번만 낼 수 있어요.')) return;
           const answers: Record<string, string> = { [field.id]: who };
-          // an empty slot is left out: ms_report2 reads the cards as a set and asks that each is held, so an empty id
-          // would fail the whole field. What stays keeps the player's order, which the judging does not read anyway.
+          // all three are filled by now (canFile), and the judging reads them as a set
           const evidence: Record<string, string[]> = { [field.id]: ev.filter(Boolean) };
           if (fixes.cause) { answers.cause = fixes.cause.option; evidence.cause = [fixes.cause.card]; }
           if (fixes.time) { answers.time = fixes.time.option; evidence.time = [fixes.time.card]; }

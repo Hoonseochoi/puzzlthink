@@ -5,7 +5,7 @@
 // node --import ./scripts/missing-study/resolve-ts.mjs scripts/missing-study/check-ep3.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { EPISODE3 } from '../../src/lib/missingStudy/episode3';
+import { EPISODE3, canFile } from '../../src/lib/missingStudy/episode3';
 import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
@@ -130,6 +130,35 @@ const cardAt = new Map<string, string>();
     ok(both.length === 2 && both[1] === `${b}+${a}`, `${p.id}: 두 장을 어느 쪽으로 놓아도 돼요`);
   }
   ok(broken.length === 0, `쌍마다 두 장이 제때 손에 들어와요${list(broken)}`);
+
+  // A pair whose gate asks for MORE than the steps its two cards come from would answer a player who already holds
+  // both the same way it answers a wrong pair (ms_pair returns `miss` either way). So a player who reasoned correctly
+  // would be told they are wrong. The gate must never outrun what the cards themselves require.
+  const lies: string[] = [];
+  for (const p of pairs) {
+    const [a, b] = (answers[p.id]?.[0] ?? '').split('+');
+    const from = [a, b].map((x) => cardAt.get(x)).filter(Boolean) as string[];
+    // every step the gate asks for must be one the cards already force, or earlier than it
+    const forced = new Set<string>();
+    const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!forced.has(r)) { forced.add(r); walk(r); } };
+    for (const f of from) { forced.add(f); walk(f); }
+    for (const need of byId.get(p.id)?.requires ?? []) if (!forced.has(need)) lies.push(`${p.id}→${need}`);
+  }
+  ok(lies.length === 0, `두 장을 다 쥐었는데 '아니에요'라고 답하는 쌍이 없어요${list(lies)}`);
+}
+
+// ── 9. 영장은 세 칸을 다 채워야 나가요 ────────────────────────────────────────────────────────────────────────────
+// ms_report2 scores a field by its WEAKEST cited card, so an empty slot would score better than a weak one. The
+// scoring is shared with EP.1 and EP.2, so the screen is what holds this: the button must stay off until the three
+// slots are filled with three different cards.
+{
+  const who = 'someone';
+  ok(!canFile(null, ['a', 'b', 'c']), '지목하지 않으면 청구가 안 돼요');
+  ok(!canFile(who, ['a', '', 'c']), '가운데 칸이 비면 청구가 안 돼요');
+  ok(!canFile(who, ['a', 'b']), '칸이 모자라면 청구가 안 돼요');
+  ok(!canFile(who, ['', '', '']), '세 칸이 다 비면 청구가 안 돼요');
+  ok(!canFile(who, ['a', 'a', 'c']), '같은 카드를 두 칸에 놓으면 청구가 안 돼요');
+  ok(canFile(who, ['a', 'b', 'c']), '세 칸을 다른 카드로 채우면 청구가 돼요');
 }
 
 // ── 5. 용의자 판이 다 채워지나 ────────────────────────────────────────────────────────────────────────────────────
@@ -186,6 +215,33 @@ const cardAt = new Map<string, string>();
   ok(leaks.length === 0, `공개 파일에 답이 없어요${list(leaks)}`);
   const cards = [...cardAt.keys()].filter((id) => text.includes(id));
   ok(cards.length === 0, `공개 파일에 증거 id가 없어요${list(cards)}`);
+}
+
+// ── 10. S등급을 받을 수 있나 ──────────────────────────────────────────────────────────────────────────────────────
+// ms_grade's S asks for `bonus`, and an episode without one can never be awarded it. It also has to be worth earning:
+// every step the bonus names must be one the warrant does NOT need, or S would come free with the true ending.
+{
+  const j = (SECRET as { judge?: { bonus?: string[]; after?: string[]; grade?: Record<string, number | string> } }).judge;
+  const bonus = j?.bonus ?? [];
+  ok(bonus.length > 0, `S등급에 필요한 보너스가 정해져 있어요 (${bonus.length}단계)`);
+  ok(bonus.every((id) => byId.has(id)), `보너스가 가리키는 단계가 전부 있어요${list(bonus.filter((id) => !byId.has(id)))}`);
+
+  // what the warrant cannot be filed without: the warrant step's requires, and everything under them
+  const needed = new Set<string>();
+  const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!needed.has(r)) { needed.add(r); walk(r); } };
+  walk('a3-warrant');
+  for (const id of j?.after ?? []) { needed.add(id); walk(id); }
+  const free = bonus.filter((id) => needed.has(id));
+  ok(free.length === 0, `보너스 단계는 영장에 필요 없는 것들이에요 (그래서 S가 거저 안 나와요)${list(free)}`);
+
+  // and each one must be reachable: its own requires have to sit somewhere in the case
+  const unreachable = bonus.filter((id) => (byId.get(id)?.requires ?? []).some((r) => !byId.has(r)));
+  ok(unreachable.length === 0, `보너스 단계마다 앞선 단계가 전부 있어요${list(unreachable)}`);
+
+  const g = j?.grade ?? {};
+  const num = (k: string) => Number(g[k]);
+  ok(Object.keys(g).length > 0, 'S·A 기준이 이 사건 길이에 맞게 정해져 있어요');
+  ok(num('s_help') <= num('a_help') && num('s_min') <= num('a_min'), 'S 기준이 A 기준보다 느슨하지 않아요');
 }
 
 // ── 8. 공개 폴더에 답을 말하는 파일 이름이 없나 ───────────────────────────────────────────────────────────────────

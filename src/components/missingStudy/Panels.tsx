@@ -17,7 +17,7 @@ import { Pic, SCENE } from './Art';
 import { PhotoArt } from './PhotoArt';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { CodeLock, type LockFeedback } from './Locks';
-import { EndingShelf, GRADE_NEED, GradeSeal, gradeLine } from './Records';
+import { EndingShelf, GradeSeal, gradeLine, gradeNeedText } from './Records';
 import { Stone } from '@/components/StoneAvatar';
 import { checkNewIcons } from '@/components/IconUnlock';
 import { useIconLabel } from '@/components/useIconLabel';
@@ -562,7 +562,7 @@ export function ResultCard({ result, member, skipped, onReplay, onRanking, onRed
           {g && <div className="mt-3 rounded-2xl bg-white p-3 ring-1 ring-black/5">
             <p className="flex items-center gap-2 text-[13px] font-black"><GradeSeal grade={g.grade} size={22} />{g.grade}등급 <span className="font-mono text-[12px] font-bold text-[#2b2118]/55">{gradeLine(g)}</span></p>
             {capped && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60">증거 수사를 건너뛴 판이에요. 등급은 B까지, 시간에 +30분이 더해졌어요.</p>}
-            {!capped && g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => GRADE_NEED[n]).join(' · ')}</p>}
+            {!capped && g.next && g.need.length > 0 && <p className="mt-1.5 break-keep text-[12px] font-bold text-[#2b2118]/60"><b className="text-[#8a5c12]">{g.next}등급까지</b> {g.need.map((n) => gradeNeedText(n, g.limits)).join(' · ')}</p>}
             {!g.next && !capped && <p className="mt-1.5 text-[12px] font-black text-[#8a5c12]">최고 등급이에요. 완벽한 수사!</p>}
           </div>}
           {why ? <div className="mt-4">

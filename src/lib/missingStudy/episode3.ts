@@ -84,12 +84,12 @@ export const LOCKS3: LockSpec[] = [
     ['a3-mail', 'filter', ['a3-tablet']],
     ['a3-ledger', 'filter', ['a3-open']],
     ['a3-hinge', 'zoom', ['a3-open']],
-    ['p-11', 'pair', ['a3-open']],
+    ['p-11', 'pair', ['a1-lock', 'a1-prelim']],
     ['p-12', 'pair', ['a3-window', 'a3-notes']],
     ['p-13', 'pair', ['a3-phonebox']],
     ['p-14', 'pair', ['a3-tablet']],
     ['p-15', 'pair', ['a3-mail']],
-    ['p-16', 'pair', ['p-14']],
+    ['p-16', 'pair', ['a2-seat', 'a2-stage']],
     ['p-17', 'pair', ['a3-ledger']],
     ['p-18', 'pair', ['a3-hinge', 'a3-ledger']],
     ['p-19', 'pair', ['a3-ledger']],
@@ -106,6 +106,20 @@ function plain(act: number, i: number, title: string, id: Ep3LockId, kind: LockS
 /** The act a step belongs to, and the acts' names. */
 /** A plain stand-in only. The real titles come from the seed with the run (Ep3Reveal.actTitle): a title can give the
  *  act's turn away, and this file is public. */
+/** The three cards the warrant asks for, in the order the screen draws them. */
+export const WARRANT_SLOTS3 = [{ id: 'motive', label: '동기' }, { id: 'method', label: '방법' }, { id: 'chance', label: '기회' }] as const;
+
+/** Whether the warrant may be filed: someone is named, every slot is filled, and no card is cited twice.
+ *  ms_report2 scores a field by its WEAKEST cited card, so an empty slot would score better than a weak one — filing
+ *  short would be the cleverer move. That scoring is shared with EP.1 and EP.2 and is not ours to change, so this is
+ *  where it is held. Kept out of the screen so the check script can prove the button stays off without React. */
+export function canFile(who: string | null, ev: readonly string[]): boolean {
+  if (!who) return false;
+  const filled = ev.filter(Boolean);
+  if (filled.length !== WARRANT_SLOTS3.length) return false;
+  return new Set(filled).size === filled.length;
+}
+
 export const ACT_TITLES3: Record<number, string> = { 1: '1막', 2: '2막', 3: '3막' };
 // the act a step belongs to: its section in LOCKS3 (an older draft's ids carry theirs in the name)
 export const actOf3 = (id: Ep3LockId) => ACT_OF.get(id) ?? (id.startsWith('a3-') || id.startsWith('s3-') ? 3 : id.startsWith('a2-') || id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
