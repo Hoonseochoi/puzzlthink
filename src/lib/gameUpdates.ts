@@ -1,5 +1,5 @@
 import { GALAXY_FROM } from './season';
-import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
+import { BellRing, Languages, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -435,6 +435,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   puzzle_mansion: {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
+      {
+        date: '12/25', icon: Languages,
+        ko: { title: '영어로도 플레이할 수 있어요', desc: '사이트 언어를 English로 바꾸면 이야기와 퍼즐, 결말까지 모두 영어로 나와요. 진행 상황은 두 언어가 같이 써서 하던 곳부터 이어져요.' },
+        en: { title: 'Now fully playable in English', desc: 'The story, the puzzles and every ending are in English on the English site. Both languages share one save, so you pick up where you left off.' },
+      },
       {
         date: '12/25', icon: BellRing,
         ko: { title: '다음 편이 나오면 알림을 받을 수 있어요', desc: '기록실의 알림 설정에서 켜면, 다음 편이 모두에게 열렸을 때 한 번 알려 드려요. 처음에는 꺼져 있어요.' },

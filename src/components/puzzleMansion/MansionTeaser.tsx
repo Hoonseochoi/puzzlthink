@@ -9,12 +9,13 @@ import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { countPromo } from '@/lib/promoEvents';
 
-const SRC = '/puzzle-mansion/trailer-ep2.mp4';
-const POSTER = '/puzzle-mansion/trailer-ep2-poster.webp';
+// one cut per language: the captions and the locks' own words are part of the picture
+const CUT = { ko: '/puzzle-mansion/trailer-ep2', en: '/puzzle-mansion/trailer-ep2-en' };
 const SOURCE = 'ep2-trailer';
 
 export default function MansionTeaser({ className = '' }: { className?: string }) {
   const en = useLocale() === 'en';
+  const cut = CUT[en ? 'en' : 'ko'];
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function MansionTeaser({ className = '' }: { className?: string }
         <video
           ref={ref}
           className="block aspect-[9/16] w-full bg-black object-cover"
-          src={SRC} poster={POSTER}
+          src={`${cut}.mp4`} poster={`${cut}-poster.webp`}
           controls playsInline muted preload="metadata"
           aria-label={en ? 'Puzzle Crime EP.2 trailer: real puzzles from the game' : '퍼즐 크라임 EP.2 트레일러 영상 · 실제 게임 속 퍼즐'}
           onPlay={() => countPromo('trailer_play', SOURCE)}

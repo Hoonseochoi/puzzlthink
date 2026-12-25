@@ -45,10 +45,13 @@ export const thumbUrl = (locale: string, ratio: string, key: string) => `${ORIGI
 /** 퍼즐 크라임 pages keep the series' painted key art (never a drawing that could hint at a case). */
 const CRIME_PAGES: ReadonlySet<string> = new Set(['puzzle-crime', 'missing-study', 'puzzle-mansion', 'sleepless']);
 export const CRIME_ART = `${ORIGIN}/puzzle-crime/og.jpg`;
-const isCrime = (path: string) => CRIME_PAGES.has(path.split(/[/?#]/).filter(Boolean)[0] ?? '');
+const crimePage = (path: string) => path.split(/[/?#]/).filter(Boolean)[0] ?? '';
+const isCrime = (path: string) => CRIME_PAGES.has(crimePage(path));
+/** EP.2 plays in English, so its English page has a picture in English. */
+const crimeArt = (locale: string, path: string) => (locale === 'en' && crimePage(path) === 'puzzle-mansion' ? `${ORIGIN}/puzzle-mansion/og-en.jpg` : CRIME_ART);
 
 /** A page's og:image (1200×630). */
-export const ogImageUrl = (locale: string, path: string) => (isCrime(path) ? CRIME_ART : thumbUrl(locale, 'og', thumbKeyForPath(path)));
+export const ogImageUrl = (locale: string, path: string) => (isCrime(path) ? crimeArt(locale, path) : thumbUrl(locale, 'og', thumbKeyForPath(path)));
 
 /** The JSON-LD `image` list of a page: the same picture at 1:1, 4:3 and 16:9 (what Google asks for). */
-export const thumbImages = (locale: string, path: string) => (isCrime(path) ? [CRIME_ART] : THUMB_RATIOS_LD.map((r) => thumbUrl(locale, r, thumbKeyForPath(path))));
+export const thumbImages = (locale: string, path: string) => (isCrime(path) ? [crimeArt(locale, path)] : THUMB_RATIOS_LD.map((r) => thumbUrl(locale, r, thumbKeyForPath(path))));
