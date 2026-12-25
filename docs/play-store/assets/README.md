@@ -1,36 +1,34 @@
 # 스토어 그림 — 파일 ↔ Play Console 칸
 
-영어 휴대전화 스크린샷과 영어 피처 그래픽을 뺀 나머지는 모두 2026-11-27 로컬 Workers 빌드의 **앱 모드**에서 찍었어요. 랭킹·소식의 닉네임은 실제 사용자 대신 데모 이름(퍼즐러, 벽돌장인…)으로 바꿔 찍었고, 아바타 사진은 빼고, 지나가는 알림 팝업은 가렸어요. PNG, 알파 없음(아이콘 제외).
+휴대전화·태블릿 스크린샷과 피처 그래픽은 한국어와 영어 모두 2026-12-26에 새로 만들었어요. 방송에서 본 게임, 오리지널, 퍼즐 크라임, 퍼즐의 탑, 랭킹 순서로 보여 줘요. 그림 속 화면은 로그인하지 않은 라이브 사이트의 연습·AI 대전에서 찍었어요.
+
+- **닉네임·기록:** 랭킹, 탑, 지역대전 화면의 이름, 아이콘, 숫자, 지도는 모두 지어낸 데모예요(퍼즐러, 벽돌장인… / PuzzleFan, BrickMaker…).
+- **방송:** 방송 이름, 로고, 출연자는 없어요. "방송에서 본 두뇌 게임"이라고만 써요.
+- **퍼즐 크라임:** 표지 그림과 사건 파일 제목만 있어요. 단서와 비밀번호는 없어요.
+- **그 밖:** 광고, 가격, 순위 자랑, 설치 권유 문구는 없어요. PNG, 알파 없음(아이콘 제외).
 
 | Play Console 칸 | 규격 | 파일 |
 |---|---|---|
 | 앱 아이콘 | 512×512 PNG (Play가 모서리를 둥글게 깎음) | `icon-512.png` (= `icons/a-stone/store-icon-512.png`) |
-| 피처 그래픽 | 1024×500 | 한국어 `feature-graphic-ko.png` · 영어 번역 `feature-graphic-en.png` |
-| 휴대전화 스크린샷 (2–8장) | 1080×1920 (9:16) | `screenshots/phone/ko/01…08.png` · 영어 `screenshots/phone/en/` |
-| 7인치 태블릿 스크린샷 | 1200×1920 | `screenshots/tablet7/ko/01…06.png` · `…/en/` |
-| 10인치 태블릿 스크린샷 | 1600×2560 | `screenshots/tablet10/ko/01…06.png` · `…/en/` |
+| 피처 그래픽 | 1024×500 | 한국어 `feature-graphic-ko.png` · 영어 `feature-graphic-en.png` |
+| 휴대전화 스크린샷 (2–8장) | 1080×1920 (9:16) | `screenshots/phone/ko/01…08` · `screenshots/phone/en/01…08` |
+| 7인치 태블릿 스크린샷 | 1200×1920 | `screenshots/tablet7/ko/01…06` · `…/en/` |
+| 10인치 태블릿 스크린샷 | 1600×2560 | `screenshots/tablet10/ko/01…06` · `…/en/` |
 
-스크린샷 순서와 캡션 (한국어 휴대전화와 태블릿 ko·en, 위쪽 띠):
-1. 홈 — 게임 40여 가지, 한 앱에서 바로
-2. 벽바둑 — 방송에서 본 두뇌 게임을 AI·친구와 직접
-3. 슬리더링크 — 매일 새로 열리는 논리 퍼즐
-4. 히든 워드 — 숨은 단어를 찾는 추리 게임
-5. AI 헬모드 — 더 강한 상대를 원하면
-6. 기록실 — 기록과 랭킹, 명예의 전당
-7. 시간 경매 — 새 게임이 계속 늘어나요 (휴대전화만)
-8. 아이콘 — 플레이할수록 모이는 아이콘 (휴대전화만)
+파일 이름은 두 언어와 모든 크기에서 같아요. 태블릿은 1~6번만 있어요.
 
-영어 휴대전화(`screenshots/phone/en/`)와 영어 피처 그래픽은 2026-12-24에 새로 만들었어요. 로그인하지 않은 라이브 영어 화면의 연습·AI 대전에서 찍었고, 닉네임·랭킹·광고·방송 이름은 없어요. 순서와 캡션:
-1. `01-home` — 60+ brain games in one app (게임 타이틀 그림 12개에 영어 이름을 붙인 것)
-2. `02-fog-slither` — Light up the loop, clear the fog
-3. `03-originals` — Fit every piece, free every car (Puzzle Snug, Today’s Parking Lot)
-4. `04-puzzle-crime` — Search the house, crack the case (표지 그림만, 단서 없음)
-5. `05-wallgo` — Outwit the AI or your friends
-6. `06-brain-battles` — Stack the stones, capture the king (Heavy 13, 12 Janggi)
-7. `07-logic-and-cube` — Classic logic, and a 3D cube (Nonogram, Star Battle, Puzzlthink Cube)
-8. `08-tower-and-region-war` — Climb the tower, win the map
+| 순서 | 파일 | 한국어 캡션 | English caption | 보이는 것 |
+|---|---|---|---|---|
+| 1 | `01-tv-brain-games` | 방송에서 본 두뇌 게임, 이제 내가 할 차례 | Brain games seen on TV. Now it’s your turn. | 벽바둑, 십이장기, 무거운 13 |
+| 2 | `02-originals` | 어디에도 없던 퍼즐, 규칙부터 새로 만들었어요 | Puzzles you won’t find anywhere else | 안개 슬리더, 퍼즐 스너그, 오늘의 주차장, 3개의 문, 명제 바둑 |
+| 3 | `03-puzzle-crime` | 사건 현장을 뒤지고 범인을 찾아내세요 | Search the scene. Name the culprit. | EP.2 표지 그림, 사건 파일 두 개의 제목 |
+| 4 | `04-puzzle-tower` | 한 층에 한 판, 100층까지 올라가요 | One puzzle a floor. 100 floors to climb. | 탑 그림, 층별 게임 이름, 데모 랭킹 |
+| 5 | `05-rankings` | 랭킹에 이름을 올리고 명예의 전당까지 | Climb the rankings, join the Hall of Fame | 기록실의 주간 경쟁전 시상대(데모) |
+| 6 | `06-daily-logic` | 매일 새로 열리는 논리 퍼즐 | Fresh logic puzzles, every single day | 슬리더링크, 오늘의 큐브, 스타배틀, 노노그램 |
+| 7 | `07-region-war` | 기록을 깨면 우리 지역 땅이 돼요 | Beat the record, take the land | 지역대전 지도(지어낸 판) |
+| 8 | `08-all-games` | 두뇌 게임 60여 가지, 앱 하나로 다 해요 | 60+ brain games, all in one app | 게임 타이틀 그림 12개 |
 
-캡션에는 방송 이름을 넣지 않았어요. 한국어 2번 화면 안의 게임 소개 문구("데블스플랜3 그 게임!")는 사이트 그대로예요; 중립 버전이 필요하면 2번을 빼고 올리세요.
+피처 그래픽 문구: `생각할수록 재밌는 두뇌 게임` / `Brain games for curious minds`.
 
 ## 아이콘 3안 — `icons/`
 
