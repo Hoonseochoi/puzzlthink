@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState } from 'react';
+import { getSupabase } from '@/lib/supabase';
+import { useNow } from '@/lib/useNow';
+import { useAuth } from '../AuthProvider';
+
+/** What home_board() answers (supabase/migrations/20280101001900_home_board.sql). */
+export type HomeBoard = {
+  day: string;
+  /** Stats ids, most played first. */
+  chart: string[];
+  region: { ends: string } | null;
+  ice: boolean;
+  /** Today's own clears; null for a guest. */
+  me: {
+    cube: { ms: number | null; left: number } | null;
+    prop: 'running' | 'clear' | 'giveup' | 'timeout' | null;
+    parking: number; ice: number; iceMaps: number; fog: number; region: number | null;
+  } | null;
+};
+
+const REFRESH_MS = 120_000;
+const kstDay = (at: number) => new Date(at + 9 * 3_600_000).toISOString().slice(0, 10);
+
+/**
+ * The home's one status request, after the first paint: the play order and what I have done today. undefined = not known
+ * yet, null = not available (the page keeps its built-in order and shows no progress). Asked again when the tab comes
+ * back after two minutes, and when the KST day turns (yesterday's marks are dropped at once).
+ */
+export function useHomeBoard(): HomeBoard | null | undefined {
+  const { user, ready } = useAuth();
+  const uid = user?.id ?? null;
+  const [got, setGot] = useState<{ uid: string | null; board: HomeBoard | null }>();
+  const now = useNow();
+  const today = now ? kstDay(now) : '';
+  useEffect(() => {
+    if (!ready) return;
+    let alive = true, at = 0;
+    const load = () => {
+      at = Date.now();
+      const supabase = getSupabase();
+      if (!supabase) { Promise.resolve().then(() => { if (alive) setGot({ uid, board: null }); }); return; }
+      supabase.rpc('home_board').then(({ data, error }) => {
+        if (!alive) return;
+        // a failed refresh keeps what is on the page
+        if (error || !data) setGot((v) => (v?.uid === uid ? v : { uid, board: null }));
+        else setGot({ uid, board: data as HomeBoard });
+      }, () => { if (alive) setGot((v) => v ?? { uid, board: null }); });
+    };
+    load();
+    const back = () => { if (document.visibilityState === 'visible' && Date.now() - at > REFRESH_MS) load(); };
+    document.addEventListener('visibilitychange', back);
+    return () => { alive = false; document.removeEventListener('visibilitychange', back); };
+  }, [ready, uid, today]);
+  if (!got) return undefined;
+  const { board } = got;
+  if (!board) return null;
+  return got.uid === uid && (!today || board.day === today) ? board : { ...board, me: null };
+}

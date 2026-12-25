@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronDown, Download, Menu, NotebookPen, Skull, X } from 'lucide-react';
+import { ChevronDown, Download, Menu, NotebookPen, Search, Skull, X } from 'lucide-react';
 import { usePathname, Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
 import { INSTALLED_EVENT, hasPlayApp, isStandalone, isStoreVisitor, markedInstalled } from '@/lib/appPitch';
@@ -10,6 +10,8 @@ import { HELL_LIVE } from '@/lib/hell';
 import { PLAY_STORE_URL } from '@/lib/playApp';
 import { countPromo } from '@/lib/promoEvents';
 import { hasTitleScreen } from '@/lib/gameTheme';
+import { HOME_TODAY, openHomeSearch } from '@/lib/homeToday';
+import { useAuth } from './AuthProvider';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthButton from './AuthButton';
 import GamesMenu from './GamesMenu';
@@ -17,6 +19,7 @@ import { HeaderSupportButton } from './SupportLink';
 import { HeaderTesterButton, useTesterHeader } from './AppTesterInvite';
 import LabMark from './LabMark';
 import ShowMark from './ShowMark';
+import { Stone } from './StoneAvatar';
 
 const HIDE_ON = ['/hidden-word', '/hidden-word-plus', '/equation-signal', '/equation-tower', '/card-janggi', '/point-omok', '/2048', '/magic-square', '/play', '/four-three', '/monorail', '/flip-omok', '/nine-mens-morris', '/hexagon', '/piggy-bank', '/wallgo', '/blind-gomoku', '/black-white', '/laser-janggi', '/nemo-count', '/slitherlink', '/janggi', '/heavy13', '/russian-roulette', '/russian-janggi', '/two-sided-poker', '/masyu', '/nonogram', '/star-battle', '/nurikabe', '/hitori', '/kenken', '/light-up', '/kakuro', '/hex-slitherlink', '/binairo', '/one-stroke', '/color-link'];
 /** Game pages that open on a title screen (src/lib/gameTheme.ts) start with their key art, not the site header. */
@@ -65,6 +68,28 @@ function HeaderAppButton({ label, blog }: { label: string; blog: string }) {
   );
 }
 
+/** The same link on the home, where the header also holds the search and the profile: small, and it goes in beside the logo. */
+function HomeAppButton({ label }: { label: string }) {
+  return (
+    <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" data-header-app onClick={() => countPromo('app_click', 'app-header', false)}
+      className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-[linear-gradient(135deg,#ff6a5e,#e92c3c)] px-2.5 text-[11.5px] font-black leading-none tracking-[-0.03em] text-white transition active:scale-[.98]">
+      <Download size={13} className="shrink-0" />{label}
+    </a>
+  );
+}
+
+/** The home's profile spot on phones: my stone, or 로그인. One fixed width, so nothing beside it moves when the account is known. */
+function HomeProfile() {
+  const t = useTranslations('Common');
+  const { user, ready, nickname } = useAuth();
+  return (
+    <span className="flex h-11 w-[52px] shrink-0 items-center justify-center">
+      {ready && (user ? <Link href={{ pathname: '/records', hash: 'my-icon' }} aria-label={t('records')} className="flex h-11 w-11 items-center justify-center active:scale-95"><Stone name={nickname?.trim() || 'me'} size={34} /></Link>
+        : <Link href="/records" className="flex h-9 w-full items-center justify-center rounded-full bg-[#17201e] text-[11.5px] font-black tracking-[-0.03em] text-white active:scale-95">{t('signInShort')}</Link>)}
+    </span>
+  );
+}
+
 /**
  * Whether the phone header offers 앱 설치: visitors the app is out for, in the browser (not the app, not the home-screen
  * version), until "이미 설치했어요" or Chrome says the app is there. The popup's 3-day rest does not touch it. False on the
@@ -93,6 +118,7 @@ export default function GlobalHeader() {
   // phone menu and the footer.
   const tester = useTesterHeader();
   const appShortcut = useAppShortcut();
+  const home = HOME_TODAY && pathname === '/';
   const headerCta = appShortcut ? <HeaderAppButton label={t('getApp')} blog={t('devBlog')} /> : <HeaderBlogButton label={t('devBlog')} onClick={() => setOpen(false)} />;
   if (HIDE_ON.some((segment) => pathname.includes(segment)) || TITLE_PATHS.includes(pathname)) return null;
 
@@ -120,18 +146,26 @@ export default function GlobalHeader() {
         <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={closeMenu}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark, a fixed small PNG */}
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" decoding="async" />
-          <span className="whitespace-nowrap text-sm font-black tracking-[-0.03em]">PUZZLTHINK</span>
+          <span className={`whitespace-nowrap text-sm font-black tracking-[-0.03em] ${home ? appShortcut ? 'max-[399px]:hidden' : 'max-[339px]:hidden' : ''}`}>PUZZLTHINK</span>
         </Link>
 
         {/* No 게임 dropdown in the link row: 바로 플레이 already lists every game. */}
         <div className="hidden items-center gap-2 lg:flex">
           <LanguageSwitcher compact />
           <AuthButton source="header" />
-          <GamesMenu variant="cta" align="right" />
+          {home ? (
+            <button type="button" onClick={openHomeSearch} className="order-first mr-1 flex h-10 w-[260px] items-center gap-2 rounded-full bg-white px-4 text-left text-[13px] font-bold text-black/55 ring-1 ring-black/10 transition hover:text-black hover:ring-black/30"><Search size={15} />{t('gameSearchHint')}</button>
+          ) : <GamesMenu variant="cta" align="right" />}
         </div>
 
         {/* Phones, foldables: 기록실 is in the bottom tab bar, so the header keeps 개발 blog (or 앱 설치) beside the menu button. */}
-        <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>
+        {home ? (
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            {appShortcut && <HomeAppButton label={t('getApp')} />}
+            <button type="button" aria-label={t('gameSearch')} onClick={openHomeSearch} className="flex h-11 w-11 items-center justify-center active:scale-95"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-black/10"><Search size={17} strokeWidth={2.6} /></span></button>
+            <HomeProfile />
+          </div>
+        ) : <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>}
         <button type="button" aria-label={t('menu')} aria-expanded={open} onClick={() => setOpen((value) => !value)} className="rounded-xl p-2 transition hover:bg-white lg:hidden">{open ? <X size={20} /> : <Menu size={20} />}</button>
       </div>
 
