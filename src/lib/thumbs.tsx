@@ -4,7 +4,8 @@
 import { DevilEmblem, GeniusEmblem, SocietyEmblem } from '@/components/showHub/Emblems';
 import { ImageResponse } from 'next/og';
 import { GAMES, type GameId } from './gameCatalog';
-import { JanggiTile, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, ogText, type CardOver, type ThumbRatio } from './og';
+import { JanggiTile, SlitherBoardArt, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, loadFont, ogText, type CardOver, type ThumbRatio } from './og';
+import { RECAP_INK, recapScene } from './recapScene';
 import { GAME_THUMBS, HUB_THUMBS } from './thumbKeys';
 import { cubeArticle } from '@/content/cube';
 import { guideByGame } from '@/content/guides';
@@ -176,7 +177,7 @@ function StageArt({ name, color }: { name?: string; color: string }) {
 }
 
 /** What each card size scales a drawing to (CardArt in src/lib/og.tsx). */
-const DOORS_BOX: Record<ThumbRatio, number> = { og: 470.4, '16x9': 504, '1x1': 760, '4x3': 580 };
+const DOORS_BOX: Record<ThumbRatio, number> = { tile: 420, og: 470.4, '16x9': 504, '1x1': 760, '4x3': 580 };
 /**
  * /shows: its three doors, each in its show's colours, with the show's own stone (src/components/showHub/Emblems.tsx).
  * Drawn at the card's final size: an SVG inside a scaled box is cut to its unscaled place by the image library.
@@ -215,6 +216,36 @@ async function topicCard(ratio: ThumbRatio, c: { kicker: string; title: string; 
   return new ImageResponse(<ThumbCard ratio={ratio} {...c} accent={look.accent} glow={look.glow} art={look.art} artBox={look.artBox} />, { ...THUMB_SIZE[ratio], fonts });
 }
 
+/** 나의 퍼즐 결산: one picture for everybody (the numbers of a member are only ever drawn in their own browser). */
+async function recapCard(ratio: ThumbRatio, en: boolean) {
+  const { width: w, height: h } = THUMB_SIZE[ratio], u = Math.min(w / 1200, h / 630);
+  const title = en ? 'My Puzzle Year' : '나의 퍼즐 결산', sub = en ? 'How many games did you play this year?' : '올해 몇 판이나 했을까요?';
+  const horizon = h * 0.8, side = w * 0.5;
+  const scene = recapScene({
+    w, h, look: 'guest', horizon, sun: { x: side, y: horizon - 52 * u, r: 124 * u },
+    bursts: [[w * 0.1, h * 0.26, 104 * u], [w * 0.9, h * 0.24, 112 * u], [w * 0.2, h * 0.62, 62 * u], [w * 0.81, h * 0.6, 70 * u]],
+    crowd: [[side - 330 * u, horizon + 52 * u, 46 * u, 0], [side - 224 * u, horizon + 66 * u, 36 * u, 1], [side + 330 * u, horizon + 52 * u, 46 * u, 1], [side + 224 * u, horizon + 66 * u, 36 * u, 0]],
+  });
+  const text = `2026 ${title}${sub}PUZZLTHINK`;
+  const [face, fonts] = await Promise.all([loadFont('Black Han Sans', 400, text), fontsFor(text)]);
+  const all = face ? [...fonts, { name: 'Black Han Sans', data: face, weight: 400 as const, style: 'normal' as const }] : fonts;
+  const size = Math.min((en ? 124 : 142) * u, w * 0.11);
+  const edge = (px: number) => [[-px, 0], [px, 0], [0, -px], [0, px], [-px * 0.7, -px * 0.7], [px * 0.7, -px * 0.7], [-px * 0.7, px * 0.7], [px * 0.7, px * 0.7], [0, px * 1.7]].map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px 0 ${RECAP_INK}`).join(', ');
+  return new ImageResponse(
+    <div style={{ display: 'flex', position: 'relative', width: w, height: h, fontFamily: face ? 'Black Han Sans' : 'Noto Sans KR', color: '#ffffff' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn by ImageResponse, not a page */}
+      <img src={`data:image/svg+xml;base64,${btoa(scene)}`} width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }} />
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'absolute', left: 0, top: h * 0.055, width: w }}>
+        <div style={{ display: 'flex', fontSize: size * 0.42, lineHeight: 1.1, color: '#ffd84d', textShadow: edge(4 * u) }}>2026</div>
+        <div style={{ display: 'flex', fontSize: size, lineHeight: 1.14, textShadow: edge(7 * u) }}>{title}</div>
+        <div style={{ display: 'flex', fontSize: 46 * u, lineHeight: 1.3, color: '#fff2b8', textShadow: edge(4 * u) }}>{sub}</div>
+      </div>
+      <div style={{ display: 'flex', position: 'absolute', left: 0, bottom: 26 * u, width: w, justifyContent: 'center', fontSize: 34 * u, textShadow: edge(3.5 * u) }}>PUZZLTHINK</div>
+    </div>,
+    { width: w, height: h, fonts: all },
+  );
+}
+
 const HOME_COPY = {
   ko: { kicker: `방송 속 두뇌 게임 ${GAMES.length}종`, title: '데블스플랜 게임, 지금 한판', sub: '벽바둑 · 슬리더링크 · 히든 워드부터 로직 퍼즐까지', modes: ['무료 · 가입 없이', 'AI 대전', '친구와 링크 하나로'] },
   en: { kicker: `${GAMES.length} brain games from the shows`, title: 'Play the show games now', sub: 'Wall Go, Slitherlink, Hidden Word and logic puzzles', modes: ['Free, no sign-up', 'vs AI', 'Friends by link'] },
@@ -232,6 +263,9 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
   const en = locale === 'en', l = en ? 'en' : 'ko';
   const props: Params = { params: Promise.resolve({ locale: l }) };
   const game = async (s: string | null, over?: CardOver) => (s && hasCard(s) ? (await GAME_RENDERS[s]())(props, ratio, over) : null);
+
+  // A tile is a game's drawing alone; 슬리더링크 wears its everyday board there, not the Christmas one of its card.
+  if (ratio === 'tile') return kind === 'game' ? game(slug, slug === 'slitherlink' ? { art: <SlitherBoardArt size={430} />, accent: '#8f7cff' } : undefined) : null;
 
   switch (kind) {
     case 'site': return slug === 'home' ? homeCard(ratio, en) : null;
@@ -286,6 +320,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
     case 'hub': {
       if (!(HUB_THUMBS as readonly string[]).includes(slug)) return null;
       const H: Record<string, () => Promise<Response | null>> = {
+        recap: () => recapCard(ratio, en),
         guides: () => game('wallgo', { kicker: 'PUZZLTHINK GUIDES', title: en ? 'Game guides' : '게임 공략', sub: en ? 'A long guide for every game: rules, openings, endgames' : '게임마다 따로 쓴 긴 공략. 규칙부터 첫 수, 끝내기까지', modes: [], badge: en ? 'GUIDE' : '공략', hot: null }),
         'logic-puzzles': () => game('hex-slitherlink', { kicker: 'LOGIC PUZZLES', title: en ? 'Logic puzzles' : '로직 퍼즐', sub: en ? 'One-answer puzzles, steal-a-map rankings and friend duels' : '정답이 하나뿐인 무작위 퍼즐, 맵 뺏기 랭킹과 친구 대결', modes: en ? ['Free', 'No sign-up'] : ['무료', '가입 없이'], hot: null }),
         shows: () => topicCard(ratio, { kicker: en ? 'Games by TV show' : '방송별 게임', title: en ? 'Play the games you watched' : '방송에서 본 그 게임', sub: en ? 'The Devil’s Plan, The Genius, The Society Game' : '데블스 플랜, 더 지니어스, 소사이어티 게임', modes: [] }, { accent: '#c9b6ff', glow: 'rgba(155,123,255,0.22)', art: <DoorsArt box={DOORS_BOX[ratio]} />, artBox: DOORS_BOX[ratio] }),

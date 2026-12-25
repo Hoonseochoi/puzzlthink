@@ -20,7 +20,7 @@ export const GAME_THUMBS = [
 const GAME_SET: ReadonlySet<string> = new Set(GAME_THUMBS);
 
 /** Hub pages with a picture of their own; any other page (about, terms…) gets the home picture. */
-export const HUB_THUMBS = ['guides', 'logic-puzzles', 'game-list', 'games', 'shows', 'originals', 'records', 'game-theory', 'devlog', 'board-games', 'survival-games', 'lab', 'sudoku-lab'] as const;
+export const HUB_THUMBS = ['guides', 'logic-puzzles', 'game-list', 'games', 'shows', 'originals', 'records', 'game-theory', 'devlog', 'board-games', 'survival-games', 'lab', 'sudoku-lab', 'recap'] as const;
 const HUB_SET: ReadonlySet<string> = new Set(HUB_THUMBS);
 
 /** The picture key of a page path such as '/wallgo', '/wallgo/guide' or '/game-theory/nash-equilibrium'. */
