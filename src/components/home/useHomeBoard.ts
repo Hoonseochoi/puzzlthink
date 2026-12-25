@@ -24,19 +24,22 @@ export type HomeBoard = {
 const REFRESH_MS = 120_000;
 const kstDay = (at: number) => new Date(at + 9 * 3_600_000).toISOString().slice(0, 10);
 
+/** A board as of now: another KST day's own marks are dropped. */
+export const boardNow = (board: HomeBoard, now: number): HomeBoard => (!now || board.day === kstDay(now) ? board : { ...board, me: null });
+
 /**
  * The home's one status request, after the first paint: the play order and what I have done today. undefined = not known
  * yet, null = not available (the page keeps its built-in order and shows no progress). Asked again when the tab comes
- * back after two minutes, and when the KST day turns (yesterday's marks are dropped at once).
+ * back after two minutes, and when the KST day turns (yesterday's marks are dropped at once). `on` = false asks nothing.
  */
-export function useHomeBoard(): HomeBoard | null | undefined {
+export function useHomeBoard(on = true): HomeBoard | null | undefined {
   const { user, ready } = useAuth();
   const uid = user?.id ?? null;
   const [got, setGot] = useState<{ uid: string | null; board: HomeBoard | null }>();
   const now = useNow();
   const today = now ? kstDay(now) : '';
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !on) return;
     let alive = true, at = 0;
     const load = () => {
       at = Date.now();
@@ -53,7 +56,7 @@ export function useHomeBoard(): HomeBoard | null | undefined {
     const back = () => { if (document.visibilityState === 'visible' && Date.now() - at > REFRESH_MS) load(); };
     document.addEventListener('visibilitychange', back);
     return () => { alive = false; document.removeEventListener('visibilitychange', back); };
-  }, [ready, uid, today]);
+  }, [ready, uid, today, on]);
   if (!got) return undefined;
   const { board } = got;
   if (!board) return null;

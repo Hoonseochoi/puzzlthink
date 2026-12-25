@@ -7,7 +7,7 @@ export function homeClick(section: HomeSection, target: string) {
   tap('home', section, target);
 }
 
-export type MenuSection = 'open' | 'search' | 'me' | 'recent' | 'daily' | 'kind' | 'all' | 'place' | 'foot';
+export type MenuSection = 'open' | 'search' | 'me' | 'main' | 'history' | 'icons' | 'guide' | 'recent' | 'daily' | 'kind' | 'all' | 'place' | 'foot';
 /** The same for the phone menu ('menu-place-records'). */
 export const menuClick = (section: MenuSection, target = '') => tap('menu', section, target);
 

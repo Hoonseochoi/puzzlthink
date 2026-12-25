@@ -68,6 +68,17 @@ function clock(ms: number): string {
 }
 const LEVEL = { ko: { hard: '어려움', normal: '보통', easy: '쉬움' }, en: { hard: 'hard', normal: 'normal', easy: 'easy' } } as const;
 
+/** "최고 0:48", "최고 4,200점", "최소 이동 12판": the best a member has done in a game. */
+export function bestLine(game: GameId, b: NonNullable<ReviewRecord['best']>, en: boolean): string {
+  const n = (x: number) => x.toLocaleString(en ? 'en-US' : 'ko-KR');
+  if (b.t === 'ms') { const time = game === 'puzzle_cube' ? fmtCube(b.v) : clock(b.v); return en ? `best ${time}` : `최고 ${time}`; }
+  if (b.t === 'rooms') return en ? `best ${n(b.v)} rooms` : `최고 ${n(b.v)}개 방`;
+  if (b.t === 'mins') return en ? `${n(b.v)} in the fewest moves` : `최소 이동 ${n(b.v)}판`;
+  const solved = game === 'mystery_sign' || game === 'equation_signal' || game === 'nemo_count'; // counted in problems, not points
+  const level = b.level ? ` (${LEVEL[en ? 'en' : 'ko'][b.level]})` : '';
+  return en ? `best ${n(b.v)}${solved ? ' solved' : ' pts'}${level}` : `최고 ${n(b.v)}${solved ? '문제' : '점'}${level}`;
+}
+
 /** "12전 8승 · 승률 67%", "24번 클리어 · 최고 0:48", "31판 · 최고 4,200점". Null when there is nothing to say. */
 export function recordLine(game: GameId, r: ReviewRecord | null, en: boolean): string | null {
   if (!r || r.plays < 1) return null;
@@ -78,16 +89,6 @@ export function recordLine(game: GameId, r: ReviewRecord | null, en: boolean): s
       : r.kind === 'clears' && r.wins > 0 ? (en ? `${n(r.wins)} ${r.wins === 1 ? 'clear' : 'clears'}` : `${n(r.wins)}번 클리어`)
       : plays,
   ];
-  const b = r.best;
-  if (b) {
-    if (b.t === 'ms') { const time = game === 'puzzle_cube' ? fmtCube(b.v) : clock(b.v); parts.push(en ? `best ${time}` : `최고 ${time}`); }
-    else if (b.t === 'rooms') parts.push(en ? `best ${n(b.v)} rooms` : `최고 ${n(b.v)}개 방`);
-    else if (b.t === 'mins') parts.push(en ? `${n(b.v)} in the fewest moves` : `최소 이동 ${n(b.v)}판`);
-    else {
-      const solved = game === 'mystery_sign' || game === 'equation_signal' || game === 'nemo_count'; // counted in problems, not points
-      const level = b.level ? ` (${LEVEL[en ? 'en' : 'ko'][b.level]})` : '';
-      parts.push(en ? `best ${n(b.v)}${solved ? ' solved' : ' pts'}${level}` : `최고 ${n(b.v)}${solved ? '문제' : '점'}${level}`);
-    }
-  }
+  if (r.best) parts.push(bestLine(game, r.best, en));
   return parts.join(' · ');
 }

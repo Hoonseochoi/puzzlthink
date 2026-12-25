@@ -1,14 +1,17 @@
 "use client";
 
 /**
- * The phone menu (behind the header's ☰, under 1024px): a map of the site in about two screens. Search and close stay on
- * top; then who I am, the games played last, what renews today, a few popular games of every genre, the places, and the
- * small things. Not a list of every game: 게임 리스트 and the search are that.
+ * The phone menu (behind the header's ☰, under 1024px), in about two and a half screens. Search and close stay on top.
+ * - Signed out, a map of the site: sign-in, the games played last, what renews today, a few popular games of every genre,
+ *   the places and the small things. Not a list of every game: 게임 리스트 and the search are that.
+ * - Signed in, my page (owner, 12/25): my record, my games in the order I play them, my last results, my icons, guides of
+ *   my games; then today and the places in short. A member with nothing played yet gets the map, plus the icons to earn.
+ * One banner sits in the middle of either (MenuAd).
  * Links keep plain <a> tags inside <li>, so the Play app's link rules (src/lib/playApp.ts) hide them as everywhere else.
  */
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { BookOpen, Check, ChevronRight, Download, Fingerprint, Heart, Languages, NotebookPen, Search, Skull, TowerControl, Trophy, X } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Download, Fingerprint, Heart, Languages, LayoutGrid, NotebookPen, Search, Skull, TowerControl, Trophy, X } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/routing';
 import { dropLayer, forgetLayer, hasLayer, pushLayer } from '@/lib/backStack';
 import type { CatalogGame } from '@/lib/gameCatalog';
@@ -35,19 +38,24 @@ import { Stone } from '../StoneAvatar';
 import { trackSupportClick, useSupportUrl } from '../SupportLink';
 import { useDailyEntries } from '../home/dailyEntries';
 import { menuClick } from '../home/homeClick';
-import { useHomeBoard } from '../home/useHomeBoard';
+import { boardNow, useHomeBoard } from '../home/useHomeBoard';
+import MenuAd from './MenuAd';
+import { MyGames, MyGuides, MyHistory, MyIcons, MyLoading, useMyLine } from './MyPage';
+import { CARD, FOCUS, MORE, Section } from './parts';
+import { useMyPage } from './useMyPage';
 
 const PER_ROW = 4;
-const CARD = 'rounded-[20px] bg-white ring-1 ring-black/[.07]';
-const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-[#17201e]';
+/** With fewer games of my own than this, my page still shows the genres to pick from. */
+const FEW = 3;
 
 /**
  * The games played last, newest first: this browser's own list, and for a member on a new device the results the site
- * keeps. undefined while those are on their way, so their row holds its place.
+ * keeps (`ask`: only when my_menu_page(), which has them, could not be read). undefined while those are on their way, so
+ * their row holds its place.
  */
-function useRecentGames(games: readonly CatalogGame[]): CatalogGame[] | undefined {
+function useRecentGames(games: readonly CatalogGame[], ask: boolean): CatalogGame[] | undefined {
   const { user, ready } = useAuth();
-  const uid = user?.id ?? null;
+  const uid = (ask && user?.id) || null;
   const [local] = useState(readRecent);
   const [played, setPlayed] = useState<{ uid: string; games: string[] }>();
   const enough = local.length >= PER_ROW;
@@ -66,20 +74,6 @@ function useRecentGames(games: readonly CatalogGame[]): CatalogGame[] | undefine
   const list = local.map((href) => games.find((g) => g.href === href));
   for (const id of mine ?? []) list.push(games.find((g) => g.id !== 'missingStudy' && STATS_ID[g.id] === id));
   return [...new Set(list)].filter((g): g is CatalogGame => !!g).slice(0, PER_ROW);
-}
-
-function Section({ title, note, action, children }: { title: string; note?: ReactNode; action?: ReactNode; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="mt-5">
-      <div className="mb-2 flex min-h-6 items-center gap-2 px-1">
-        <h2 id={id} className="text-[16px] font-black leading-6 tracking-[-0.05em]">{title}</h2>
-        {note && <span className="text-[12px] font-extrabold tracking-[-0.02em] text-black/60">{note}</span>}
-        {action && <span className="ml-auto">{action}</span>}
-      </div>
-      {children}
-    </section>
-  );
 }
 
 /** Four pictures with their names; the names may take two lines. */
@@ -130,8 +124,11 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
   const supportUrl = useSupportUrl();
   const now = useNow();
   const all = useAppGames();
-  const board = useHomeBoard();
-  const recent = useRecentGames(all);
+  const my = useMyPage();
+  // my_menu_page() brings home_board()'s answer with it; everyone else asks for that alone
+  const asked = useHomeBoard(my === null);
+  const board = my ? boardNow(my.board, now) : asked;
+  const recent = useRecentGames(all, my === null);
   const daily = useDailyEntries(board, board ? board.region?.ends ?? null : undefined);
   const box = useRef<HTMLDivElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
@@ -173,10 +170,13 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
   }, []);
 
   const go = (count: () => void) => () => { count(); left.current = true; onClose(); };
-  const play = (section: 'recent' | 'kind') => (g: CatalogGame) => go(() => { pushRecent(g.href); menuClick(section, g.href); })();
+  const play = (section: 'main' | 'recent' | 'kind') => (g: CatalogGame) => go(() => { pushRecent(g.href); menuClick(section, g.href); })();
   const toList = (genre: Genre | null) => go(() => { menuClick('all', genre ?? 'games'); pickGenre(genre); });
 
   const done = daily.filter((e) => e.done).length;
+  const mine = my && my.top.length > 0 ? my : null;
+  const waiting = !!user && my === undefined;
+  const myLine = useMyLine();
   const places = [
     { href: '/puzzle-tower', name: t('tower'), sub: t('towerSub'), skin: 'bg-[linear-gradient(160deg,#1d2470,#060a24)] text-[#f5c451]', icon: <TowerControl size={20} /> },
     { href: '/records', name: tc('records'), sub: t('recordsSub'), skin: 'bg-[#ffe7a3] text-[#7a5200]', icon: <Trophy size={19} /> },
@@ -192,7 +192,59 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
   const small = [{ href: '/guides', name: tc('guides') }, { href: '/about', name: t('about') }, { href: '/contact', name: tc('contact') }] as const;
   const FOOT = `flex min-h-12 w-full items-center gap-3 px-4 text-left text-[14px] font-extrabold tracking-[-0.03em] transition active:bg-black/[.04] ${FOCUS}`;
   const SMALL = `flex min-h-11 min-w-11 items-center justify-center px-2.5 text-[12.5px] font-bold text-black/60 ${FOCUS}`;
-  const MORE = `-my-2.5 flex min-h-11 items-center gap-0.5 rounded-lg px-1 text-[12.5px] font-extrabold tracking-[-0.02em] text-black/60 ${FOCUS}`;
+
+  // The parts both layouts place, each in its own spot.
+  const icons = my ? <MyIcons page={my} onOpen={go(() => menuClick('icons', 'icons'))} /> : null;
+  const last = recent !== undefined && !recent.length ? null : (
+    <Section title={t('recent')}>
+      <div className={`${CARD} min-h-[96px] p-1.5`}>{recent && <GameRow games={recent} onPick={play('recent')} />}</div>
+    </Section>
+  );
+  const todays = (
+    <Section title={td('daily')} note={board?.me ? done === daily.length ? <span className="text-[#0b7a4b]">{td('dailyAll')}</span> : td('dailyDone', { n: done, m: daily.length }) : null}>
+      <ul className="grid grid-cols-2 gap-2">
+        {daily.map((e) => {
+          const game = all.find((g) => g.id === e.game);
+          return (
+            <li key={e.key} data-play-game={e.game} className="min-w-0 odd:last:col-span-2">
+              <Link href={e.href} onClick={go(() => { if (e.game) pushRecent(e.href); menuClick('daily', e.href); })} className={`flex min-h-[56px] items-center gap-2.5 rounded-[18px] bg-white px-2 py-1.5 ring-1 transition active:scale-[.98] ${e.done ? 'ring-[#16a566]/50' : 'ring-black/[.07]'} ${FOCUS}`}>
+                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#0a0817]" style={game ? { boxShadow: `0 0 0 2px ${game.color}` } : undefined}>
+                  {e.game ? <FitTile title={e.name} className="h-full w-full bg-[#17201e]"><GameArt id={e.game} /></FitTile> : <RegionMark />}
+                  {e.done && <span className="absolute inset-0 flex items-center justify-center bg-[#0a3c28]/65 text-white"><Check size={20} strokeWidth={3.6} aria-label={td('done')} /></span>}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <b className="block truncate text-[13.5px] font-black leading-[18px] tracking-[-0.05em]">{e.name}</b>
+                  <span className={`block truncate text-[11.5px] font-bold leading-4 tracking-[-0.03em] ${e.done ? 'text-[#0b7a4b]' : 'text-black/60'}`}>{e.sub}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+  const kinds = (
+    <Section title={t('kinds')} action={<Link href="/game-list" onClick={toList(null)} className={MORE}>{t('allGames', { n: all.length })}<ChevronRight size={14} /></Link>}>
+      <div className={`${CARD} divide-y divide-black/[.07]`}>
+        {GENRES.map((genre) => {
+          const kind = GENRE_LABEL[genre][lang];
+          const list = games.filter((g) => GENRE[g.id] === genre);
+          return (
+            <div key={genre} className="px-1.5 pb-1 pt-0.5">
+              {/* a genre that is all here has nothing more to open */}
+              <h3>{list.length > PER_ROW ? (
+                <Link href={{ pathname: '/game-list', hash: genre }} onClick={toList(genre)} aria-label={t('seeKind', { kind })} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-2 ${FOCUS}`}>
+                  <b className={KIND}>{kind}</b><span className="text-[12px] font-extrabold text-black/60">{all.filter((g) => GENRE[g.id] === genre).length}</span>
+                  <span className="ml-auto flex items-center gap-0.5 text-[12px] font-extrabold tracking-[-0.02em] text-black/60">{t('seeAll')}<ChevronRight size={14} /></span>
+                </Link>
+              ) : <b className={`flex min-h-10 items-center px-2 ${KIND}`}>{kind}</b>}</h3>
+              <GameRow games={list.slice(0, PER_ROW)} onPick={play('kind')} />
+            </div>
+          );
+        })}
+      </div>
+    </Section>
+  );
 
   return (
     <div data-focus-hide className="fixed inset-0 z-[55] bg-black/40 lg:hidden" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -210,13 +262,13 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
           {configured && (
             <div className={`${CARD} ${user ? '' : 'min-h-[92px]'}`}>
               {!ready ? null : user ? (
-                <Link href={{ pathname: '/records', hash: 'my-icon' }} onClick={go(() => menuClick('me', 'records'))} className={`flex min-h-[60px] items-center gap-3 rounded-[20px] px-3 py-2 transition active:bg-black/[.03] ${FOCUS}`}>
-                  <Stone name={nickname?.trim() || 'me'} size={42} />
+                <Link href="/records" onClick={go(() => menuClick('me', 'records'))} className={`flex min-h-[72px] items-center gap-3 rounded-[20px] bg-[#17201e] px-3.5 py-2.5 text-white transition active:scale-[.99] ${FOCUS} focus-visible:ring-offset-2`}>
+                  <Stone name={nickname?.trim() || 'me'} size={48} />
                   <span className="min-w-0 flex-1">
-                    <b className="block truncate text-[16px] font-black leading-5 tracking-[-0.04em]">{nickname?.trim() || t('noName')}</b>
-                    <span className="block text-[12px] font-bold leading-4 tracking-[-0.02em] text-black/60">{t('mine')}</span>
+                    <b className="block truncate text-[17px] font-black leading-[22px] tracking-[-0.04em]">{nickname?.trim() || t('noName')}</b>
+                    <span className="block break-keep text-[12px] font-bold leading-4 tracking-[-0.03em] text-white/75">{mine ? myLine(mine) : waiting ? '\u00a0' : t('mine')}</span>
                   </span>
-                  <ChevronRight size={17} className="shrink-0 text-black/35" />
+                  <ChevronRight size={17} className="shrink-0 text-white/50" />
                 </Link>
               ) : (
                 <div className="flex flex-col items-center gap-1.5 px-3 pb-2 pt-3">
@@ -227,73 +279,64 @@ export default function PhoneMenu({ app, tester, onClose, onSearch }: {
             </div>
           )}
 
-          {recent !== undefined && !recent.length ? null : (
-            <Section title={t('recent')}>
-              <div className={`${CARD} min-h-[96px] p-1.5`}>{recent && <GameRow games={recent} onPick={play('recent')} />}</div>
-            </Section>
+          {waiting ? <MyLoading /> : mine ? (
+            <>
+              <MyGames page={mine} onPick={play('main')} />
+              <MyHistory page={mine} onMore={go(() => menuClick('history', 'records'))} />
+              <MenuAd />
+              {icons}
+              <MyGuides page={mine} onOpen={(path) => go(() => menuClick('guide', path.replace(/\/guide$/, '')))()} />
+              {todays}
+              {mine.top.length < FEW ? kinds : (
+                <Link href="/game-list" onClick={toList(null)} className={`${CARD} mt-5 flex min-h-[52px] items-center gap-2.5 px-3.5 transition active:scale-[.99] ${FOCUS}`}>
+                  <LayoutGrid size={18} className="shrink-0 text-[#e92c3c]" />
+                  <b className={`flex-1 ${KIND}`}>{t('everyGame')}</b><span className="text-[12px] font-extrabold tracking-[-0.02em] text-black/60">{all.length}</span>
+                  <ChevronRight size={15} className="shrink-0 text-black/35" />
+                </Link>
+              )}
+              <Section title={t('places')}>
+                <ul className={`${CARD} grid grid-cols-5 gap-y-1 p-1.5`}>
+                  {places.map((p) => {
+                    const here = pathname === p.href;
+                    return (
+                      <li key={p.href} className="min-w-0">
+                        <Link href={p.href} aria-current={here ? 'page' : undefined} onClick={go(() => menuClick('place', p.href))} className={`flex min-h-[76px] flex-col items-center rounded-2xl px-0.5 pb-1 pt-1.5 text-center transition active:scale-95 ${here ? 'bg-black/[.06]' : ''} ${FOCUS}`}>
+                          <span className={`${PLACE_ICON} ${p.skin}`}>{p.icon}</span>
+                          <span className="mt-1.5 line-clamp-2 break-keep text-[11.5px] font-extrabold leading-[14px] tracking-[-0.06em]">{p.name}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            </>
+          ) : (
+            <>
+              {last}
+              {todays}
+              {kinds}
+              <MenuAd />
+              {my && icons}
+              <Section title={t('places')}>
+                <ul className="grid grid-cols-2 gap-2">
+                  {places.map((p) => {
+                    const here = pathname === p.href;
+                    return (
+                      <li key={p.href} className="min-w-0 odd:last:col-span-2">
+                        <Link href={p.href} aria-current={here ? 'page' : undefined} onClick={go(() => menuClick('place', p.href))} className={`flex min-h-[56px] items-center gap-2.5 rounded-[18px] bg-white px-2.5 py-1.5 ring-1 transition active:scale-[.98] ${here ? 'ring-2 ring-[#17201e]' : 'ring-black/[.07]'} ${FOCUS}`}>
+                          <span className={`${PLACE_ICON} ${p.skin}`}>{p.icon}</span>
+                          <span className="min-w-0 flex-1">
+                            <b className="block truncate text-[13.5px] font-black leading-[18px] tracking-[-0.05em]">{p.name}</b>
+                            <span className="block truncate text-[11.5px] font-bold leading-4 tracking-[-0.04em] text-black/60">{p.sub}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Section>
+            </>
           )}
-
-          <Section title={td('daily')} note={board?.me ? done === daily.length ? <span className="text-[#0b7a4b]">{td('dailyAll')}</span> : td('dailyDone', { n: done, m: daily.length }) : null}>
-            <ul className="grid grid-cols-2 gap-2">
-              {daily.map((e) => {
-                const game = all.find((g) => g.id === e.game);
-                return (
-                  <li key={e.key} data-play-game={e.game} className="min-w-0 odd:last:col-span-2">
-                    <Link href={e.href} onClick={go(() => { if (e.game) pushRecent(e.href); menuClick('daily', e.href); })} className={`flex min-h-[56px] items-center gap-2.5 rounded-[18px] bg-white px-2 py-1.5 ring-1 transition active:scale-[.98] ${e.done ? 'ring-[#16a566]/50' : 'ring-black/[.07]'} ${FOCUS}`}>
-                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-[#0a0817]" style={game ? { boxShadow: `0 0 0 2px ${game.color}` } : undefined}>
-                        {e.game ? <FitTile title={e.name} className="h-full w-full bg-[#17201e]"><GameArt id={e.game} /></FitTile> : <RegionMark />}
-                        {e.done && <span className="absolute inset-0 flex items-center justify-center bg-[#0a3c28]/65 text-white"><Check size={20} strokeWidth={3.6} aria-label={td('done')} /></span>}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[13.5px] font-black leading-[18px] tracking-[-0.05em]">{e.name}</b>
-                        <span className={`block truncate text-[11.5px] font-bold leading-4 tracking-[-0.03em] ${e.done ? 'text-[#0b7a4b]' : 'text-black/60'}`}>{e.sub}</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-
-          <Section title={t('kinds')} action={<Link href="/game-list" onClick={toList(null)} className={MORE}>{t('allGames', { n: all.length })}<ChevronRight size={14} /></Link>}>
-            <div className={`${CARD} divide-y divide-black/[.07]`}>
-              {GENRES.map((genre) => {
-                const kind = GENRE_LABEL[genre][lang];
-                const list = games.filter((g) => GENRE[g.id] === genre);
-                return (
-                  <div key={genre} className="px-1.5 pb-1 pt-0.5">
-                    {/* a genre that is all here has nothing more to open */}
-                    <h3>{list.length > PER_ROW ? (
-                      <Link href={{ pathname: '/game-list', hash: genre }} onClick={toList(genre)} aria-label={t('seeKind', { kind })} className={`flex min-h-11 items-center gap-1.5 rounded-xl px-2 ${FOCUS}`}>
-                        <b className={KIND}>{kind}</b><span className="text-[12px] font-extrabold text-black/60">{all.filter((g) => GENRE[g.id] === genre).length}</span>
-                        <span className="ml-auto flex items-center gap-0.5 text-[12px] font-extrabold tracking-[-0.02em] text-black/60">{t('seeAll')}<ChevronRight size={14} /></span>
-                      </Link>
-                    ) : <b className={`flex min-h-10 items-center px-2 ${KIND}`}>{kind}</b>}</h3>
-                    <GameRow games={list.slice(0, PER_ROW)} onPick={play('kind')} />
-                  </div>
-                );
-              })}
-            </div>
-          </Section>
-
-          <Section title={t('places')}>
-            <ul className="grid grid-cols-2 gap-2">
-              {places.map((p) => {
-                const here = pathname === p.href;
-                return (
-                  <li key={p.href} className="min-w-0 odd:last:col-span-2">
-                    <Link href={p.href} aria-current={here ? 'page' : undefined} onClick={go(() => menuClick('place', p.href))} className={`flex min-h-[56px] items-center gap-2.5 rounded-[18px] bg-white px-2.5 py-1.5 ring-1 transition active:scale-[.98] ${here ? 'ring-2 ring-[#17201e]' : 'ring-black/[.07]'} ${FOCUS}`}>
-                      <span className={`${PLACE_ICON} ${p.skin}`}>{p.icon}</span>
-                      <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[13.5px] font-black leading-[18px] tracking-[-0.05em]">{p.name}</b>
-                        <span className="block truncate text-[11.5px] font-bold leading-4 tracking-[-0.04em] text-black/60">{p.sub}</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
 
           <div className="mt-5">
             {tester ? <div data-play-hide="install" className="mb-2"><HeaderTesterButton /></div> : null}
