@@ -43,7 +43,6 @@ import OriginalsRow from './OriginalsRow';
 import OpenBar from './OpenBar';
 import HomeShowsStrip from './HomeShowsStrip';
 import MastersBanner from './MastersBanner';
-import RecapStrip from './yearRecap/RecapStrip';
 import { InvitesOffNote } from './OpenInvite';
 import LiarHero from './hiddenWordLiar/LiarHero';
 import { useXmasCards } from '@/lib/xmasTheme';
@@ -206,7 +205,6 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
           </section>
         )}
 
-        <RecapStrip className="mt-3 lg:mt-5" />
         {/* 「고수들의 비법」 (the ranker columns, one line) above the pick: under the event grid it would sit right on the top ad */}
         <MastersBanner className="mt-3 lg:mt-5" />
 
