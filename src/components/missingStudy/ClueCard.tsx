@@ -118,7 +118,7 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
       <Lines lines={clue.lines} />
     </div>;
     case 'calendar': return <div className="overflow-hidden rounded-lg ring-1 ring-black/10">
-      <div className="bg-[#d0473f] py-1 text-center text-[12px] font-black text-white">{say('11월')}</div>
+      <div className="bg-[#d0473f] py-1 text-center text-[12px] font-black text-white">{calendarHead(clue.rows)}</div>
       {clue.rows?.map(([a, b]) => <p key={a} className="flex gap-3 border-b border-black/5 bg-white px-3 py-1.5 text-[13px]"><span className="font-mono font-black text-[#d0473f]">{a}</span><span className="font-bold">{b}</span></p>)}
     </div>;
     case 'taxi': return <div className="space-y-1.5">
@@ -151,7 +151,7 @@ function Body({ clue, titleOf = (id) => id }: { clue: Clue; titleOf?: (id: strin
       {clue.from && <p className="mb-2 flex flex-wrap items-center gap-1 text-[11px] font-black text-[#b8292c]"><span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(clue.from[0])}</span>+<span className="rounded bg-white px-1.5 py-0.5 ring-1 ring-[#b8292c]/30">{titleOf(clue.from[1])}</span></p>}
       {clue.lines?.map((l, i) => <p key={i} className="text-[14px] font-black leading-snug">{l}</p>)}
     </div>;
-    case 'memo': return <div className="rounded-md bg-[#fff3b8] p-3 text-[14px] font-bold leading-7 text-[#4a3a14] shadow-[2px_3px_0_rgba(0,0,0,.08)] [transform:rotate(.6deg)]">{clue.lines?.map((l, i) => <p key={i}>{crimeLang() === 'en' && l.includes('~~') ? <Struck text={l} /> : l}</p>)}</div>;
+    case 'memo': return <div className="rounded-md bg-[#fff3b8] p-3 text-[14px] font-bold leading-7 text-[#4a3a14] shadow-[2px_3px_0_rgba(0,0,0,.08)] [transform:rotate(.6deg)]">{clue.lines?.map((l, i) => <p key={i}>{l.includes('~~') ? <Struck text={l} /> : l}</p>)}</div>;
     default: return <Lines lines={clue.lines} />;
   }
 }
@@ -190,6 +190,12 @@ function CardPic({ pic, hands }: { pic: string; hands?: Clue['picHands'] }) {
       <circle cx={hands.x} cy={cy} r={hands.r * 0.06} fill="#7a5a2a" />
     </svg>}
   </div>;
+}
+
+/** A calendar card's red strip: the month its first date is in ('MM/DD …' → MM월), or plainly "달력" when the date is written another way (as in English). */
+function calendarHead(rows: Clue['rows']) {
+  const month = /^(\d{1,2})\//.exec(rows?.[0]?.[0] ?? '')?.[1];
+  return month ? say('{0}월', Number(month)) : say('달력');
 }
 
 /** Text between ~~ is crossed out (EP.2's notepad rubbing: the words the chairman struck through). */

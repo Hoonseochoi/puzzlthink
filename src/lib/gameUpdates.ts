@@ -436,6 +436,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐 저택 살인사건', en: 'Murder at the Puzzle Mansion' },
     items: [
       {
+        date: '12/25', icon: Wrench,
+        ko: { title: '번호가 같은 ??? 카드를 따로 고를 수 있어요', desc: '번호가 같은 봉인된 추리 두 장이 한꺼번에 눌리던 문제를 고쳤어요. 앞뒤가 맞지 않던 이야기 몇 줄과 카드 표시도 바로잡았어요.' },
+        en: { title: '??? cards with the same number no longer get mixed up', desc: 'Two sealed deductions sharing a number used to light up together; now you pick them one at a time. A few story lines and card details that did not add up are fixed too.' },
+      },
+      {
         date: '12/25', icon: Languages,
         ko: { title: '영어로도 플레이할 수 있어요', desc: '사이트 언어를 English로 바꾸면 이야기와 퍼즐, 결말까지 모두 영어로 나와요. 진행 상황은 두 언어가 같이 써서 하던 곳부터 이어져요.' },
         en: { title: 'Now fully playable in English', desc: 'The story, the puzzles and every ending are in English on the English site. Both languages share one save, so you pick up where you left off.' },

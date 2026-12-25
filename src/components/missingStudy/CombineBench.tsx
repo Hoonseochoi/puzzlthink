@@ -33,14 +33,18 @@ export function CombineBench({ cards, fresh, pins = {}, sealed, combinable, topi
   place: 'dock' | 'sheet';
 }) {
   const [picks, setPicks] = useState<string[]>([]);
-  const [target, setTarget] = useState<number | null>(null);
+  const [targetKey, setTarget] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState<CardFilterState>({ kind: null, who: null });
   const listRef = useRef<HTMLElement>(null);
   // choosing a ??? card brings the cards to pick from into view
-  useEffect(() => { if (target !== null) window.setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, [target]);
+  useEffect(() => { if (targetKey !== null) window.setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); }, [targetKey]);
 
+  // two ??? cards may carry the same number (two pairs with the same sum): the topic tells them apart
+  const keyOf = (x: Sealed) => `${x.n}:${x.topic}`;
+  const targetCard = targetKey !== null ? sealed.find((x) => keyOf(x) === targetKey) : undefined;
+  const target = targetCard?.n ?? null;
   const numOf = (id: string) => cards.find((c) => c.id === id)?.num ?? 0;
   const titleOf = (id: string) => cards.find((c) => c.id === id)?.title ?? id;
   const sum = picks.length === 2 ? numOf(picks[0]) + numOf(picks[1]) : null;
@@ -48,9 +52,10 @@ export function CombineBench({ cards, fresh, pins = {}, sealed, combinable, topi
   const pair = picks.length === 2 ? [...picks].sort().join('+') : null;
   const wasTried = !!pair && tried.includes(pair);
   const made = cards.filter((c) => c.from);
-  const madeNum = (n: number) => cards.find((c) => c.from && c.num === n);
+  // the opened card behind a ??? tile; tiles with the same number each show their own one
+  const madeCard = (x: Sealed) => made.filter((c) => c.num === x.n)[sealed.filter((y) => y.made && y.n === x.n).indexOf(x)];
   const shut = sealed.filter((x) => !x.made).length;
-  const targetTopic = target !== null ? sealed.find((x) => x.n === target)?.topic : undefined;
+  const targetTopic = targetCard?.topic;
   const pickable = cards.filter((c) => !c.from && c.kind !== 'deduction' && (!combinable || combinable.includes(c.id)))
     .sort((p, q) => Number(!!targetTopic && !!topics?.[q.id]?.includes(targetTopic)) - Number(!!targetTopic && !!topics?.[p.id]?.includes(targetTopic)) || (p.num ?? 0) - (q.num ?? 0));
   const shown = pickable.filter(passes(filter));
@@ -73,10 +78,10 @@ export function CombineBench({ cards, fresh, pins = {}, sealed, combinable, topi
       <p className="mb-2.5 text-[11.5px] font-bold leading-relaxed text-white/60">{sayX('두 단서의 번호를 더하면 ??? 카드의 번호가 돼요.{0} ??? 카드를 누르거나, 아래에서 두 장을 바로 골라도 돼요.', topics ? say(' 주제가 같은 단서끼리 이어질 수 있어요.') : '')}</p>
       {sealed.length ? <div className="grid grid-cols-4 gap-1.5">
         {sealed.map((x) => {
-          const card = x.made ? madeNum(x.n) : undefined;
-          const on = target === x.n;
-          return <button key={x.n} type="button" aria-pressed={on} aria-label={x.made ? say('{0}번 · {1}', x.n, card?.title ?? say('열림')) : say('{0}번 봉인된 추리 · {1}', x.n, x.topic)}
-            onClick={() => { if (x.made) { if (card) onOpen(card.id); return; } setTarget(on ? null : x.n); setPicks([]); setNote(null); play('flip'); }}
+          const card = x.made ? madeCard(x) : undefined;
+          const on = targetCard === x;
+          return <button key={keyOf(x)} type="button" aria-pressed={on} aria-label={x.made ? say('{0}번 · {1}', x.n, card?.title ?? say('열림')) : say('{0}번 봉인된 추리 · {1}', x.n, x.topic)}
+            onClick={() => { if (x.made) { if (card) onOpen(card.id); return; } setTarget(on ? null : keyOf(x)); setPicks([]); setNote(null); play('flip'); }}
             className={`ms-press relative flex aspect-[4/5] flex-col items-center justify-center overflow-hidden rounded-xl p-1 text-center shadow-[0_6px_14px_rgba(0,0,0,.35)] transition ${x.made ? 'bg-[#f9f2e4] text-[#2b2118]' : on ? 'bg-[#b8292c] text-white ring-4 ring-[#ffd98a]' : 'bg-[#2a1f18] text-[#f3e7d0] ring-1 ring-[#b8292c]/50 [background-image:repeating-linear-gradient(135deg,rgba(184,41,44,.12)_0_6px,transparent_6px_12px)]'}`}>
             <span className={`font-mono text-[17px] font-black leading-none ${x.made ? 'text-[#b8292c]' : ''}`}>{x.n}</span>
             {x.made ? <span className="mt-1 line-clamp-2 text-[9.5px] font-black leading-tight">{card?.title ?? say('열림')}</span>
