@@ -220,6 +220,10 @@ button:disabled { cursor: default; }
 .result-ad:not(.ad-late):has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 .result-ad.ad-late .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: flex; }
 .result-ad.ad-late ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 250px; }
+/* The phone menu's banner (MenuAd) keeps its reserved box when Google sends none: it is on screen by then, and the rows
+ * under it must not move up under a finger. */
+.menu-ad .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: block; visibility: hidden; }
+.menu-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 100px; }
 /* Sticky ads: AdSense allows them on desktop only, so the home rail sticks only on wide windows driven by a mouse
  * (not tablets). The article/list pages' right-margin unit checks the same in SideStickyAd. Elsewhere the rail unit is
  * not shown at all (display:none, so never requested): unstuck, it sat at the foot of a long rail, below the profile
