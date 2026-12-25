@@ -5,6 +5,7 @@ import { Home, Trophy } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { isGamePath } from '@/lib/siteBus';
 import LabMark from './LabMark';
+import OriginalFace from './OriginalFace';
 import ShowMark from './ShowMark';
 
 /**
@@ -58,17 +59,7 @@ function OriginalTab({ on, label, aria }: { on: boolean; label: string; aria: st
         ? 'bg-[linear-gradient(135deg,#fff0bf,#e0a83a_45%,#ffe9a6_70%,#b8801f)] shadow-[0_8px_26px_rgba(124,92,255,.75)]'
         : 'bg-[conic-gradient(from_210deg,#e8c77a,#ff9ed8,#8fd0ff,#9b7bff,#e8c77a)] shadow-[0_8px_20px_rgba(44,20,112,.42)]'}`}>
         <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[radial-gradient(90%_90%_at_32%_18%,#5b37c9_0%,#2c1470_48%,#120a2c_100%)]">
-          <svg viewBox="0 0 48 48" width={51} height={51} aria-hidden="true">
-            <defs>
-              <linearGradient id="tab-orig-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe29a" /><stop offset=".42" stopColor="#ffb3dc" /><stop offset=".74" stopColor="#a9d8ff" /><stop offset="1" stopColor="#b49cff" /></linearGradient>
-            </defs>
-            <ellipse cx="24" cy="38.6" rx="11" ry="2.2" fill="#000" opacity=".28" />
-            {/* the PUZZLTHINK mark (a round face with two tilted eyes, as in /icons/icon-192.png) in the holo colours */}
-            <circle cx="24" cy="24" r="13.6" fill="url(#tab-orig-g)" />
-            <path d="M13.6 19.4A11.4 11.4 0 0 1 21 13.1" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.8" strokeLinecap="round" />
-            <rect x="23.2" y="16.3" width="4" height="7.8" rx="2" transform="rotate(-24 25.2 20.2)" fill="#1a0f3a" />
-            <rect x="30.2" y="15.5" width="4" height="7.8" rx="2" transform="rotate(-24 32.2 19.4)" fill="#1a0f3a" />
-          </svg>
+          <OriginalFace size={51} uid="tab-orig-g" />
           <i className="tab-glint pointer-events-none absolute inset-y-0 -left-5 w-3.5 bg-white/45 blur-[2px]" />
         </span>
       </span>

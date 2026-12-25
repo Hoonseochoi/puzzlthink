@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import { rememberChart } from '@/lib/homeToday';
 import { getSupabase } from '@/lib/supabase';
 import { useNow } from '@/lib/useNow';
 import { useAuth } from '../AuthProvider';
@@ -45,7 +46,7 @@ export function useHomeBoard(): HomeBoard | null | undefined {
         if (!alive) return;
         // a failed refresh keeps what is on the page
         if (error || !data) setGot((v) => (v?.uid === uid ? v : { uid, board: null }));
-        else setGot({ uid, board: data as HomeBoard });
+        else { const next = data as HomeBoard; if (next.chart?.length) rememberChart(next.chart); setGot({ uid, board: next }); }
       }, () => { if (alive) setGot((v) => v ?? { uid, board: null }); });
     };
     load();

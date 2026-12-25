@@ -37,7 +37,7 @@ async function sha256Hex(text: string) {
  * so Google's screen shows puzzlthink.com rather than the Supabase project domain.
  * Calls `onFallback` if the Google script cannot load (then the redirect flow is used).
  */
-export default function GoogleSignInButton({ width, onError, onFallback }: { width?: number; onError: (message: string) => void; onFallback: () => void }) {
+export default function GoogleSignInButton({ width, large = false, onError, onFallback }: { width?: number; /** Google's 40px button instead of the 32px one. */ large?: boolean; onError: (message: string) => void; onFallback: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const locale = useLocale();
   const [failed, setFailed] = useState(false);
@@ -61,7 +61,7 @@ export default function GoogleSignInButton({ width, onError, onFallback }: { wid
           },
         });
         window.google.accounts.id.renderButton(ref.current, {
-          type: 'standard', theme: 'outline', size: 'medium', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale, ...(width ? { width } : {}),
+          type: 'standard', theme: 'outline', size: large ? 'large' : 'medium', shape: 'pill', text: 'signin_with', logo_alignment: 'left', locale, ...(width ? { width } : {}),
         });
       } catch {
         if (alive) { setFailed(true); onFallback(); }
@@ -69,8 +69,8 @@ export default function GoogleSignInButton({ width, onError, onFallback }: { wid
     })();
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, width]);
+  }, [locale, width, large]);
 
   if (failed) return null;
-  return <div ref={ref} className="flex min-h-[32px] min-w-[120px] items-center justify-center" />;
+  return <div ref={ref} className={`flex ${large ? 'min-h-[44px]' : 'min-h-[32px]'} min-w-[120px] items-center justify-center`} />;
 }

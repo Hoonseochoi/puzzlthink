@@ -4,6 +4,14 @@ export type HomeSection = 'hero' | 'daily' | 'quick' | 'chart' | 'shows' | 'new'
 
 /** Counts a tap on the home by section and target ('home-daily-puzzle-cube'): names of places and games only, never a person. */
 export function homeClick(section: HomeSection, target: string) {
+  tap('home', section, target);
+}
+
+export type MenuSection = 'open' | 'search' | 'me' | 'recent' | 'daily' | 'kind' | 'all' | 'place' | 'foot';
+/** The same for the phone menu ('menu-place-records'). */
+export const menuClick = (section: MenuSection, target = '') => tap('menu', section, target);
+
+function tap(where: string, section: string, target: string) {
   const slug = target.toLowerCase().replace(/^\//, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'home';
-  countPromo('banner_click', `home-${section}-${slug}`.slice(0, 40), false);
+  countPromo('banner_click', `${where}-${section}-${slug}`.slice(0, 40), false);
 }
