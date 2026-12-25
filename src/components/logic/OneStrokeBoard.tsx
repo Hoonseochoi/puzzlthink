@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { walk, wrongNumbers } from '@/lib/onestroke';
 import type { OneStrokeBoard as Board } from '@/lib/logicPuzzles';
 import { GoldStar, OrnamentCap, SantaHat } from '@/components/xmas/XmasPieces';
+import { PlanetRing, Rocket, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { edgeCells } from './edgeGeometry';
@@ -14,16 +15,18 @@ const GRID = '#e6dccb';
 const DOT = '#cfc3ae';
 const LINE = '#ff8a2b';
 const SOLUTION = '#f2b630';
+/** Galaxy: the numbered stones are worlds, in turn (dark enough for the white numbers). */
+const WORLDS = [['#c79bff', '#6a3be0', '#24106b'], ['#ff9fe0', '#c22a93', '#4f0a45'], ['#8fe6ff', '#1b7fb8', '#0a2f5e'], ['#9df5cf', '#16845f', '#063a30']] as const;
 
 /**
  * The 한붓길 board: cream paper, numbered black stones, the line in orange between cell centers.
  * The part of the line that runs unbroken from stone 1 glows; numbers passed out of order get a red ring.
  * Drag from cell to cell to draw (starting on a line erases), or tap between two cells to cycle line → ✕ → empty.
- * `festive` draws the Christmas look, `skin` a picked one (looks only).
+ * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets Galaxy's stars light up in turn.
  */
-export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, skin = null }: {
+export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false, solved = false, showAnswer = false, festive = false, motion = false, skin = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; skin?: BoardSkin | null;
+  readOnly?: boolean; solved?: boolean; showAnswer?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
 }) {
   const n = board.size;
   const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.red, cross: XMAS.cross } : skin ? { bg: skin.paper, grid: skin.grid, dot: skin.dot, line: skin.line, cross: skin.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
@@ -38,6 +41,7 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
     return set;
   }, [p, marks]);
   const last = Math.max(...board.numbers);
+  const galaxy = skin?.id === 'galaxy';
 
   const seg = (e: number, color: string, width: number, key: string, opacity = 1) => {
     const [a, b] = edgeCells(n, e);
@@ -58,6 +62,7 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
       <defs>
         <radialGradient id="os-stone" cx="35%" cy="30%" r="75%"><stop offset="0%" stopColor="#62656f" /><stop offset="55%" stopColor="#22242b" /><stop offset="100%" stopColor="#060608" /></radialGradient>
         <radialGradient id="os-gold" cx="35%" cy="30%" r="75%"><stop offset="0%" stopColor="#ffe9a3" /><stop offset="55%" stopColor="#f2b630" /><stop offset="100%" stopColor="#b77d0a" /></radialGradient>
+        {galaxy && WORLDS.map(([hi, mid, lo], i) => <radialGradient key={i} id={`os-world-${i}`} cx="35%" cy="30%" r="78%"><stop offset="0%" stopColor={hi} /><stop offset="42%" stopColor={mid} /><stop offset="100%" stopColor={lo} /></radialGradient>)}
         {festive && <radialGradient id="os-pine" cx="35%" cy="30%" r="75%"><stop offset="0%" stopColor="#4fae7d" /><stop offset="55%" stopColor="#1e6b47" /><stop offset="100%" stopColor="#0c3524" /></radialGradient>}
       </defs>
       {Array.from({ length: n - 1 }, (_, i) => (
@@ -80,6 +85,12 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
           </g>
         );
       })}
+      {galaxy && !showAnswer && marks.map((m, e) => {
+        if (m !== 1) return null;
+        const [a, b] = edgeCells(n, e);
+        const r = Math.floor(a / n), c = a % n;
+        return <StarBead key={`b${e}`} x={(c + (b % n)) / 2 + 0.5} y={(r + Math.floor(b / n)) / 2 + 0.5} k={r * 3 + c * 2 + (b - a === 1 ? 1 : 0)} r={0.1} lit={solved} motion={motion} delay={(r + c) * 70} />;
+      })}
       {showAnswer && board.answer.map((v, e) => (v ? seg(e, skin?.solution ?? SOLUTION, 0.2, `s${e}`) : null))}
       {board.numbers.map((k, cell) => {
         if (!k) return null;
@@ -90,9 +101,12 @@ export default function OneStrokeBoard({ board, marks, onMarks, readOnly = false
             {wrong.has(cell) && !showAnswer && <circle cx={cx} cy={cy} r={0.42} fill="none" stroke="#ff4d5e" strokeWidth={0.06} />}
             {end && <circle cx={cx} cy={cy} r={0.4} fill="none" stroke={look.line} strokeWidth={0.05} opacity={0.8} />}
             {festive && k === last && <GoldStar cx={cx} cy={cy} r={0.5} />}
+            {galaxy && k === last && <PlanetRing cx={cx} cy={cy} r={0.32} color="#ffd98a" part="back" />}
             <circle cx={cx} cy={cy + 0.03} r={0.33} fill="rgba(40,24,10,.18)" />
-            <circle cx={cx} cy={cy} r={0.33} fill={solved ? 'url(#os-gold)' : festive && !end ? 'url(#os-pine)' : 'url(#os-stone)'} stroke={skin?.rim ?? 'none'} strokeWidth={0.03} />
+            <circle cx={cx} cy={cy} r={0.33} fill={solved ? 'url(#os-gold)' : festive && !end ? 'url(#os-pine)' : galaxy ? `url(#os-world-${k % WORLDS.length})` : 'url(#os-stone)'} stroke={skin?.rim ?? 'none'} strokeWidth={0.03} />
             <text x={cx} y={cy + 0.12} textAnchor="middle" fontSize={0.34} fontWeight={900} fill={solved ? '#3a2600' : '#ffffff'} fontFamily="ui-rounded, 'SF Pro Rounded', system-ui, sans-serif">{k}</text>
+            {galaxy && k === last && <PlanetRing cx={cx} cy={cy + 0.05} r={0.32} color="#ffd98a" part="front" />}
+            {galaxy && k === 1 && <Rocket cx={cx} cy={cy} r={0.33} />}
             {festive && (k === 1 ? <SantaHat cx={cx} cy={cy} r={0.33} /> : k !== last && <OrnamentCap cx={cx} cy={cy} r={0.33} />)}
           </g>
         );

@@ -23,6 +23,8 @@ import BoardSkinPicker from './BoardSkinPicker';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill, TimeBar, WinHeadline } from '@/components/ui/PuzzleHud';
 import SlitherSnow from '@/components/slitherlink/SlitherSnow';
+import GalaxySky from '@/components/galaxy/GalaxySky';
+import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import { skinShell, useBoardSkin } from '@/lib/boardSkin';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
@@ -508,7 +510,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
         : board.kind === 'binairo'
           ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />
           : board.kind === 'onestroke'
-            ? <OneStrokeBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+            ? <OneStrokeBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
             : board.kind === 'magicswap'
               ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
               : board.kind === 'blockstack'
@@ -539,7 +541,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   return (
     // 블록쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
     <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={skinShell(look.id, spec.accent, spec.ink, fog(spec.fog))}>
-      {look.motion && <SlitherSnow />}
+      {look.id === 'galaxy' ? <GalaxySky motion={look.motion} /> : look.motion && <SlitherSnow />}
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
@@ -632,7 +634,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
               {game === 'magicswap' && mode === 'practice' && phase === 'play' && <MagicReplayTip />}
               <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={`relative ${phase === 'solved' ? 'bd-win' : ''}`}>
-                {phase === 'solved' && <WinBurst sheen={game !== 'hexslither' && !isBlock} />}
+                {phase === 'solved' && (look.id === 'galaxy' ? <GalaxyBurst /> : <WinBurst sheen={game !== 'hexslither' && !isBlock} />)}
                 {pausedAt !== null && phase === 'play' ? (
                   // Paused: the board is not on the page at all until the player is back.
                   <div data-testid="logic-paused" className="mx-auto flex aspect-square w-full max-w-[560px] flex-col items-center justify-center gap-3 rounded-[18px] border border-white/10 bg-black/60 p-6 text-center">
@@ -665,7 +667,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">
-                  {look.festive && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="xmas-cheer">{tx('clearCheer')}</p>}
+                  {(look.festive || look.id === 'galaxy') && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className={`mb-1 text-xs font-black tracking-[0.14em] ${look.festive ? 'text-[#ffc23d]' : 'text-[#ffb3f3]'}`} data-testid="season-cheer">{tx(look.festive ? 'clearCheer' : 'clearCheerGalaxy')}</p>}
                   {mode === 'practice' ? (phase === 'solved' ? <>
                     <WinHeadline tone="clear" icon={<Check size={22} strokeWidth={3} />}>{t('solvedTitle', { time: formatClock(endMs) })}</WinHeadline>
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: sizeLabel(game, board?.size) })}</p>

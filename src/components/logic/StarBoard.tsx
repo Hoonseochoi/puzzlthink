@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import { STAR_TINTS, conflicts } from '@/lib/starbattle';
 import type { StarBoard as Board } from '@/lib/logicPuzzles';
 import { SantaHat } from '@/components/xmas/XmasPieces';
+import { GalaxyDefs, StarRays } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { StoneDefs, StoneFace } from './StoneFace';
@@ -24,6 +25,7 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
 }) {
   const n = board.size;
   const EDGE = festive ? XMAS.pineDark : skin?.star.edge ?? INK;
+  const galaxy = skin?.id === 'galaxy';
   const tints = skin?.star.tints ?? STAR_TINTS;
   const prefix = `sb${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -90,6 +92,7 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
+      {galaxy && <GalaxyDefs prefix={prefix} />}
       {board.regions.map((g, cell) => {
         const r = Math.floor(cell / n), c = cell % n;
         return <rect key={`c${cell}`} x={c} y={r} width={1} height={1} fill={tints[g % tints.length]} />;
@@ -111,11 +114,13 @@ export default function StarBoard({ board, marks, onMarks, readOnly = false, sol
       {Array.from({ length: n * n }, (_, cell) => {
         if (!stoneAt(cell)) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
-        const missed = showAnswer && marks[cell] !== 1;
+        const missed = showAnswer && marks[cell] !== 1, broken = !showAnswer && bad.has(cell);
         return (
           <g key={`s${cell}`} className={readOnly ? undefined : 'bd-pop'}>
             {missed && <circle cx={cx} cy={cy} r={0.44} fill="none" stroke={skin?.solution ?? SOLUTION} strokeWidth={0.07} />}
-            <StoneFace prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={cx} cy={cy} r={0.33} mood={!showAnswer && bad.has(cell) ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} />
+            {/* Galaxy: a placed stone is a star with rays; a broken one loses them, so its red ring stands clear. */}
+            {galaxy && !broken && <StarRays prefix={prefix} cx={cx} cy={cy} r={0.31} />}
+            <StoneFace prefix={prefix} kind={skin?.star.stone ?? 'black'} cx={cx} cy={cy} r={galaxy && !broken ? 0.25 : 0.33} mood={broken ? 'worried' : solved || showAnswer ? 'happy' : 'idle'} ringCase={galaxy ? '#12052e' : undefined} />
             {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
           </g>
         );

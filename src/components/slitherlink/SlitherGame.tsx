@@ -31,6 +31,8 @@ import SlitherThemePicker from './SlitherThemePicker';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill, TimeBar, WinHeadline } from '@/components/ui/PuzzleHud';
 import SlitherSnow from './SlitherSnow';
+import GalaxySky from '@/components/galaxy/GalaxySky';
+import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import GameUpdates from '@/components/GameUpdates';
@@ -506,7 +508,7 @@ export default function SlitherGame() {
   return (
     <div className={SHELL} style={themeShellStyle(theme)}>
       <Shards tint="#2a2450" />
-      {theme.effects.snow && motion && <SlitherSnow />}
+      {theme.effects.sky === 'space' ? <GalaxySky motion={motion} /> : theme.effects.sky === 'snow' && motion && <SlitherSnow />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={t('title')} subtitle={t('subtitle')}>
         <SlitherThemePicker className="hidden sm:block" /><GameMusic game="slitherlink" playing={phase === 'play' || phase === 'starting'} timed={mode !== 'practice'} /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
@@ -614,7 +616,7 @@ export default function SlitherGame() {
               )}
 
               <div data-focus-board className={`relative ${phase === 'solved' ? 'bd-win' : ''}`} style={{ '--focus-reserve': '330px' } as React.CSSProperties}>
-              {phase === 'solved' && !theme.effects.celebrate && <WinBurst />}
+              {phase === 'solved' && (theme.id === 'galaxy' ? motion && <GalaxyBurst /> : !theme.effects.celebrate && <WinBurst />)}
               <SlitherBoard
                 puzzle={puzzle}
                 marks={frame ? frame.marks : marks}
@@ -649,7 +651,7 @@ export default function SlitherGame() {
                 </div>
               ) : (
                 <div className="mx-auto mt-4 max-w-[440px] text-center">
-                  {phase === 'solved' && theme.effects.celebrate && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="slither-celebrate">{t(`clearCheer_${theme.id}`)}</p>}
+                  {phase === 'solved' && theme.effects.celebrate && (mode === 'practice' || result?.ok) && <p className={`mb-1 text-xs font-black tracking-[0.14em] ${theme.id === 'galaxy' ? 'text-[#ffb3f3]' : 'text-[#ffc23d]'}`} data-testid="slither-celebrate">{t(`clearCheer_${theme.id}`)}</p>}
                   {phase === 'solved' && mode === 'practice' && <>
                     <WinHeadline tone="clear" icon={<Check size={22} strokeWidth={3} />}>{t('solvedTitle', { time: formatClock(endMs) })}</WinHeadline>
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: `${dots}×${dots}`, hints })}</p>

@@ -5,6 +5,7 @@ import { doneLines } from '@/lib/nonogram';
 import type { NonoBoard as Board } from '@/lib/logicPuzzles';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
+import { glintPath } from '@/components/galaxy/GalaxyPieces';
 
 export type NonoTool = 'fill' | 'cross';
 
@@ -17,6 +18,8 @@ const GRID5 = '#b9ab93';
 const MOSAIC = ['#ff5b45', '#ff8a2b', '#ffd23f', '#3fcf6a', '#21c2b5', '#3f8cff', '#8b5cf6', '#f05aa8'];
 /** The Christmas picture: gift boxes in these papers. */
 const GIFTS = ['#d7263d', '#1e8a56', '#ffb52e', '#3f8cff', '#f05aa8', '#2fa869'];
+/** The Galaxy picture: a nebula, corner to corner. */
+const NEBULA = ['#ff5fc8', '#ff8ad0', '#ffb36b', '#ffd45e', '#8ff0c0', '#4fd6ff', '#7f9bff', '#b57bff'];
 
 /**
  * The 노노그램 board: numbers on top and on the left, cells as dark glossy stones on cream paper.
@@ -32,7 +35,8 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
   const n = board.size;
   const ink = skin?.ink ?? INK, met = skin?.done ?? '#3fa865', strip = skin?.clue ?? CLUE_BG, glow = skin?.nono.hover ?? '#3fcf6a';
   const stone = skin?.nono.stone ?? ['#4a4d57', '#22242b', '#0b0b0e'], stoneId = `nono-stone${skin ? `-${skin.id}` : ''}`;
-  const mosaic = festive ? GIFTS : MOSAIC;
+  const galaxy = skin?.id === 'galaxy';
+  const mosaic = festive ? GIFTS : galaxy ? NEBULA : MOSAIC;
   const { rows, cols } = board.clues;
   const R = Math.max(1, ...rows.map((r) => r.length || 1));
   const C = Math.max(1, ...cols.map((c) => c.length || 1));
@@ -146,6 +150,14 @@ export default function NonogramBoard({ board, marks, tool, onMarks, readOnly = 
           const color = solvedGlow ? mosaic[(r + c) % mosaic.length] : showAnswer && marks[cell] !== 1 ? skin?.solution ?? '#f2b630' : undefined;
           const box = <rect key={cell} className={readOnly ? undefined : 'bd-pop'} x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={festive ? 0.12 : 0.2}
             style={{ fill: color ?? (festive ? 'url(#nono-gift)' : `url(#${stoneId})`), transition: `fill .35s ease ${solvedGlow ? (r + c) * 35 : 0}ms` }} />;
+          // Galaxy: a cut crystal, lit from the top left, with a glint in every other one.
+          if (galaxy) return (
+            <g key={cell}>
+              {box}
+              <path d={`M${x + 0.16} ${y + 0.62}V${y + 0.3}Q${x + 0.16} ${y + 0.16} ${x + 0.3} ${y + 0.16}H${x + 0.66}Z`} fill="#ffffff" opacity={0.3} />
+              {(r * 2 + c) % 3 === 0 && <path transform={`translate(${x + 0.68} ${y + 0.66})`} d={glintPath(0.17, 0.5)} fill="#ffffff" opacity={0.95} />}
+            </g>
+          );
           if (!festive) return box;
           // A gift box: ribbon both ways and a bow.
           return (

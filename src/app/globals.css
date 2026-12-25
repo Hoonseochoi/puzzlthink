@@ -380,6 +380,12 @@ button:disabled { cursor: default; }
   .bd-burst { display: none; }
 }
 
+/* Galaxy (January, src/components/galaxy): the spiral that opens over a solved board, and shooting stars across it. */
+.gx-bloom { position: absolute; left: 50%; top: 50%; width: 165%; aspect-ratio: 1; opacity: 0; animation: gx-bloom 1.9s cubic-bezier(.16,.8,.3,1) both; }
+.gx-shot { position: absolute; width: 46%; height: 3px; border-radius: 99px; opacity: 0; transform-origin: 0 50%; background: linear-gradient(90deg, #fff, #ff9bee 26%, transparent); animation: gx-shot .85s ease-in both; }
+@keyframes gx-bloom { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(-150deg) scale(.08); } 30% { opacity: .9; } 60% { opacity: .55; } 100% { opacity: 0; transform: translate(-50%, -50%) rotate(40deg) scale(1.15); } }
+@keyframes gx-shot { 0% { opacity: 0; transform: translate(0, 0) rotate(-38deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-95cqw, 74cqh) rotate(-38deg); } }
+
 /* End reveal (useEndReveal): the final position stays up a moment before the result popup. */
 @keyframes endRevealStroke { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 .end-reveal-stroke line { stroke-dasharray: 100; animation: endRevealStroke .75s .1s cubic-bezier(.2,.8,.2,1) both; }

@@ -1,4 +1,5 @@
-import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
+import { GALAXY_FROM } from './season';
+import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Orbit, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -13,6 +14,8 @@ import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximiz
 
 export type GameUpdate = {
   date: string; // 'MM/DD'
+  /** Not shown before this moment (ms), for a change that starts by itself later than its deploy (GameUpdates.tsx). */
+  from?: number;
   icon: LucideIcon;
   ko: { title: string; desc: string };
   en: { title: string; desc: string };
@@ -23,6 +26,10 @@ export type GameUpdateLog = {
   note?: { ko: string; en: string };
   items: GameUpdate[]; // newest first
 };
+
+/** The notes began in November 2026, so 'MM/DD' before November is 2027: '01/01' comes after '12/31'. (By November 2027 a date needs its year.) */
+const dateKey = (d: string) => `${d < '11' ? 1 : 0}/${d}`;
+const newestFirst = (a: GameUpdate, b: GameUpdate) => dateKey(b.date).localeCompare(dateKey(a.date));
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   ice_delivery: {
@@ -1820,14 +1827,14 @@ const ROOM_GAMES: Record<string, { ko: string; en: string }> = {
 
 for (const [key, name] of Object.entries(ROOM_GAMES)) {
   const log = (GAME_UPDATES[key] ??= { name, items: [] });
-  // 'MM/DD' sorts by date; the sort is stable, so a game's own notes keep their order within a day.
-  log.items = [...ROOM_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  // The sort is stable, so a game's own notes keep their order within a day.
+  log.items = [...ROOM_NOTES, ...log.items].sort(newestFirst);
 }
 // 히든 워드 and its expansion keep their own logs (not in ROOM_GAMES); the room chat change reaches them too.
 for (const key of ['hidden_word', 'hidden_word_plus']) GAME_UPDATES[key]?.items.unshift(ROOM_CHAT_NOTE);
 for (const key of STONE_ICON_GAMES) {
   const log = GAME_UPDATES[key];
-  if (log) log.items = [...STONE_ICON_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [...STONE_ICON_NOTES, ...log.items].sort(newestFirst);
 }
 
 // Games whose results the anti-cheat checks can leave uncounted (src/components/FlagNotice.tsx): the result now offers an appeal.
@@ -1841,7 +1848,7 @@ const FLAG_APPEAL_NOTES: GameUpdate[] = [
 const FLAG_APPEAL_GAMES = ['slitherlink', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram', 'proposition_go', 'gyulhap', 'hexagon', 'nemo_count', 'equation_signal', 'equation_tower'];
 for (const key of FLAG_APPEAL_GAMES) {
   const log = GAME_UPDATES[key];
-  if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [...FLAG_APPEAL_NOTES, ...log.items].sort(newestFirst);
 }
 
 // The logic map challenges (src/components/logic/LogicGame.tsx): leaving the board pauses the run (12/04).
@@ -1854,7 +1861,7 @@ const LOGIC_PAUSE_NOTES: GameUpdate[] = [
 ];
 for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
   const log = GAME_UPDATES[key];
-  if (log) log.items = [...LOGIC_PAUSE_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [...LOGIC_PAUSE_NOTES, ...log.items].sort(newestFirst);
 }
 
 // The logic map challenges' clock (src/lib/boardClock.ts, 20271219900000_logic_timing_fix): players' reports, 12/06.
@@ -1882,7 +1889,7 @@ const LOGIC_TIMING_NOTES: GameUpdate[] = [
 ];
 for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack', 'starbattle', 'masyu', 'nonogram']) {
   const log = GAME_UPDATES[key];
-  if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [...LOGIC_TIMING_NOTES, ...log.items].sort(newestFirst);
 }
 
 // 컬러 잇기 (src/lib/colorlink.ts): the uniqueness check now counts every answer, so new boards have exactly one (12/20).
@@ -1892,7 +1899,7 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
     date: '12/20', icon: Wrench,
     ko: { title: '이제 새 판은 답이 딱 하나예요', desc: '판을 만들 때 답이 하나뿐인지 빠짐없이 확인하도록 고쳤어요. 연습과 친구·공개 방은 바로, 새로운 맵은 판이 새로 채워지는 대로 적용돼요. 규칙대로 다 이으면 어떤 답이든 지금처럼 클리어예요.' },
     en: { title: 'New boards now have exactly one answer', desc: 'Boards are now fully checked to have a single answer. Practice and friend/open rooms get them right away, new maps as the board pool is refilled. Any filling that follows the rules still clears, as before.' },
-  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  }, ...log.items].sort(newestFirst);
 }
 
 // 맵 뺏기 lists (20280101000900_steal_lists_longest_first.sql): the longest records first, only maps still open to me (12/23).
@@ -1909,7 +1916,7 @@ for (const key of ['binairo', 'onestroke', 'colorlink', 'magicswap', 'blockstack
     note.ko = { title: '뺏을 수 있는 맵: 오래 걸린 기록부터 30곳을 보여 줘요', desc: '「전체 날짜에서 찾기」의 「뺏을 수 있음」이 기록이 긴 맵부터 나와요. 한 맵에 도전하면 목록에서 빠지고 그다음으로 긴 맵이 올라와요.' };
     note.en = { title: 'Maps you can steal: the 30 longest records come first', desc: '"Can steal" under "Search all days" now starts with the longest record. Once you try a map it leaves the list and the next longest one moves up.' };
   }
-  log.items = [note, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  log.items = [note, ...log.items].sort(newestFirst);
 }
 
 // Title screens (src/lib/gameTheme.ts TITLE_SCREEN): games that got the new first screen without a note of their own.
@@ -1924,7 +1931,7 @@ const TITLE_SCREEN_GAMES = ['hexslither', 'nonogram', 'starbattle', 'colorlink',
   'indian_poker', 'two_sided_poker', 'sniper_holdem', 'choice_holdem', 'hit_stay', 'heavy13', 'time_auction', 'gold_silver_bronze', 'russian_roulette', 'black_white', 'black_white_2', 'gradation'];
 for (const key of TITLE_SCREEN_GAMES) {
   const log = GAME_UPDATES[key];
-  if (log) log.items = [TITLE_SCREEN_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [TITLE_SCREEN_NOTE, ...log.items].sort(newestFirst);
 }
 
 // Christmas look for the logic puzzles (src/lib/xmasTheme.ts): on until the end of 12/31.
@@ -1942,7 +1949,7 @@ for (const [key, look] of Object.entries(XMAS_LOOK)) {
     date: '12/11', icon: TreePine,
     ko: { title: '크리스마스 테마가 열렸어요', desc: `${look.ko} 12월 31일까지 볼 수 있고, 위쪽 「테마」 버튼으로 언제든 바꿀 수 있어요. 규칙과 기록은 그대로예요.` },
     en: { title: 'The Christmas look is here', desc: `${look.en} It stays until December 31, and the Theme button at the top changes it any time. Rules and records are unchanged.` },
-  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  }, ...log.items].sort(newestFirst);
 }
 
 // Notes for every game at once: 전체 모드 and the exit guard (src/components/focus). Added to every game that has a log.
@@ -1953,7 +1960,7 @@ const FOCUS_NOTES: GameUpdate[] = [
     en: { title: 'Full mode when a game starts · no accidental exits', desc: 'A game now opens in full mode with just the board (Shrink at the bottom for the normal page, Full mode on the left edge to go back). Back leaves full mode first, and leaving a game in progress asks first.' },
   },
 ];
-for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+for (const log of Object.values(GAME_UPDATES)) log.items = [...FOCUS_NOTES, ...log.items].sort(newestFirst);
 
 // 게임 리뷰 (src/components/reviews): one note for every game that has reviews.
 const REVIEW_NOTE: GameUpdate = {
@@ -1969,7 +1976,7 @@ const STARS_NOTE: GameUpdate = {
 };
 const NO_REVIEWS = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion']); // events, and 퍼즐 크라임 with reviews of its own
 for (const [key, log] of Object.entries(GAME_UPDATES)) {
-  if (!NO_REVIEWS.has(key)) log.items = [key === 'mystery_sign' ? STARS_NOTE : REVIEW_NOTE, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (!NO_REVIEWS.has(key)) log.items = [key === 'mystery_sign' ? STARS_NOTE : REVIEW_NOTE, ...log.items].sort(newestFirst);
 }
 
 // Background music for the most-played games (src/components/gameMusic.tsx): one switch for all of them (12/25).
@@ -1998,7 +2005,7 @@ for (const [key, mood] of Object.entries(MUSIC_MOOD)) {
     date: '12/25', icon: Music2,
     ko: { title: '배경음악이 생겼어요', desc: `${mood.ko} 음악이 잔잔하게 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 생긴 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)` },
     en: { title: 'Background music', desc: `Soft music, ${mood.en}. The note button at the top turns it off or on, and off stays off in the other games that got music today. Music: AI-generated (Google Gemini)` },
-  }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  }, ...log.items].sort(newestFirst);
 }
 
 // New boards for the puzzles (src/lib/boardSkin.ts, slitherTheme.ts) and livelier play in every logic puzzle (12/25).
@@ -2015,7 +2022,28 @@ const NEW_BOARDS: GameUpdate = {
 for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'colorlink', 'onestroke', 'binairo', 'masyu', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'magicswap', 'blockstack']) {
   const log = GAME_UPDATES[key];
   const skinned = !['nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'magicswap', 'blockstack'].includes(key);
-  if (log) log.items = [...(skinned ? [NEW_BOARDS] : []), PLAY_FEEL, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+  if (log) log.items = [...(skinned ? [NEW_BOARDS] : []), PLAY_FEEL, ...log.items].sort(newestFirst);
+}
+
+// The January season look, 은하 / Galaxy (src/lib/season.ts): it starts by itself at 2027-01-01 00:00 KST, and so do its notes.
+const GALAXY_LOOK: Record<string, { ko: string; en: string }> = {
+  slitherlink: { ko: '그은 선은 별이 박힌 빛줄기가 되고, 고리를 완성하면 별이 차례로 켜지며 은하가 펼쳐져요. 공유 카드도 은하로 바뀌어요.', en: 'Your lines are beams set with stars; close the loop and they light up in turn as a galaxy opens. Share cards change too.' },
+  region_war: { ko: '슬리더링크 칸의 판이 별이 박힌 은하로 바뀌어요. 테마는 슬리더링크에서 고른 것을 따라가요.', en: 'Slitherlink squares are played on a galaxy set with stars. The board follows the theme you use in Slitherlink.' },
+  hexslither: { ko: '벌집 칸이 보랏빛 우주가 되고, 고리를 완성하면 별이 차례로 켜져요.', en: 'The honeycomb turns to violet space, and closing the loop lights its stars one by one.' },
+  masyu: { ko: '흑돌은 개기 일식, 백돌은 보름달이 됐어요.', en: 'Black stones are eclipses and white stones are full moons.' },
+  binairo: { ko: '흑돌은 개기 일식, 백돌은 보름달이 됐어요.', en: 'Black stones are eclipses and white stones are full moons.' },
+  colorlink: { ko: '돌은 고리를 두른 행성이 되고, 이은 선에는 별이 박혀요.', en: 'The stones are ringed planets and the lines are set with stars.' },
+  onestroke: { ko: '로켓을 단 1번 별에서 고리 행성까지, 지나간 길이 빛줄기가 돼요.', en: 'From the rocket at stone 1 to the ringed planet, your path is a beam of light.' },
+  starbattle: { ko: '놓는 돌마다 빛나는 별이 돼요.', en: 'Every stone you place is a shining star.' },
+  nonogram: { ko: '칠한 칸이 자수정이 되고, 다 풀면 그림이 성운 빛으로 물들어요.', en: 'Filled cells are amethysts, and a solved picture takes the colours of a nebula.' },
+};
+for (const [key, look] of Object.entries(GALAXY_LOOK)) {
+  const log = GAME_UPDATES[key];
+  if (log) log.items = [{
+    date: '01/01', from: GALAXY_FROM, icon: Orbit,
+    ko: { title: '1월 시즌 테마 「은하」', desc: `${look.ko}${key === 'region_war' ? '' : ' 위쪽 「테마」 버튼으로 언제든 바꿀 수 있고, 직접 골라 둔 테마는 그대로예요.'} 규칙과 기록은 바뀌지 않아요.` },
+    en: { title: 'January season look: Galaxy', desc: `${look.en}${key === 'region_war' ? '' : ' The Theme button at the top changes it any time, and a theme you picked yourself stays.'} Rules and records are unchanged.` },
+  }, ...log.items].sort(newestFirst);
 }
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.

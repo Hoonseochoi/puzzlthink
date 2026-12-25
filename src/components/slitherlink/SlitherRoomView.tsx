@@ -18,6 +18,8 @@ import GameUpdates from '@/components/GameUpdates';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from './SlitherBoard';
 import SlitherThemePicker from './SlitherThemePicker';
 import SlitherSnow from './SlitherSnow';
+import GalaxySky from '@/components/galaxy/GalaxySky';
+import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import SlitherShareCard from './SlitherShareCard';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill } from '@/components/ui/PuzzleHud';
@@ -75,7 +77,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
   const share = async () => { if (navigator.share) { try { await navigator.share({ title: ts('title'), url: shareUrl }); return; } catch { return; } } copy(); };
 
   if (!state) {
-    return <div className={SHELL} style={{ ...themeShellStyle(theme), backgroundImage: theme.page ?? undefined }}>
+    return <div className={SHELL} style={theme.id === 'galaxy' ? themeShellStyle(theme) : { ...themeShellStyle(theme), backgroundImage: theme.page ?? undefined }}>
       <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/slitherlink" backLabel={tc('slitherlink')} title={ts('title')} subtitle={`ONLINE · ${code}`} />
       <main className="flex min-h-[70vh] items-center justify-center">{status === 'online' ? <Loader2 className="animate-spin" /> : <p className="flex items-center gap-2 text-sm text-white/50"><WifiOff size={15} />{t(status === 'error' ? 'connectionError' : 'connecting')}</p>}</main>
     </div>;
@@ -131,7 +133,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
   const mySolvedMs = mySeat !== null && state.phase !== 'lobby' ? state.solvedMs[mySeat] ?? null : null;
 
   return <div className={SHELL} style={themeShellStyle(theme)}>
-    {theme.effects.snow && motion && <SlitherSnow />}
+    {theme.effects.sky === 'space' ? <GalaxySky motion={motion} /> : theme.effects.sky === 'snow' && motion && <SlitherSnow />}
     <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/slitherlink" backLabel={tc('slitherlink')} title={ts('title')} subtitle={`ONLINE · 2–4 · ${code}`}><SlitherThemePicker className="hidden sm:block" /><GameMusic game="slitherlink" playing={playing} timed /><GameUpdates game="slitherlink" /><BugReport /><LanguageSwitcher compact dark /></GameHeader>
     {!hostOnline && !me?.isHost && <p className="mx-auto mt-3 max-w-[1180px] px-4 text-xs text-[#ffb3aa]">{t('hostOffline')}</p>}
     <main className={MAIN}>
@@ -153,7 +155,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
             : <p className="text-center text-sm text-white/45">{mySeat === null ? t('roomFull') : t('waitingHost')}</p>}
         </div> : puzzle && <>
           <div className={`relative ${mySolvedMs !== null ? 'bd-win' : ''}`}>
-          {mySolvedMs !== null && !theme.effects.celebrate && <WinBurst />}
+          {mySolvedMs !== null && (theme.id === 'galaxy' ? motion && <GalaxyBurst /> : !theme.effects.celebrate && <WinBurst />)}
           <SlitherBoard
             puzzle={puzzle} marks={local.marks.length ? local.marks : new Array<Mark>(puzzle.solution.length).fill(0)} locked={lockedSet} tool={tool}
             readOnly={!iPlay} onEdges={(changes) => apply(changes)} onHint={takeHint}

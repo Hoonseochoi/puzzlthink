@@ -19,6 +19,8 @@ import BoardSkinPicker from './BoardSkinPicker';
 import WinBurst from '@/components/ui/WinBurst';
 import { ClockPill } from '@/components/ui/PuzzleHud';
 import SlitherSnow from '@/components/slitherlink/SlitherSnow';
+import GalaxySky from '@/components/galaxy/GalaxySky';
+import GalaxyBurst from '@/components/galaxy/GalaxyBurst';
 import { skinShell, useBoardSkin } from '@/lib/boardSkin';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
@@ -153,7 +155,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
   const marks = local.marks.length && board ? local.marks : board ? emptyMarks(board) : [];
 
   return <div className={SHELL} style={shell}>
-    {look.motion && <SlitherSnow />}
+    {look.id === 'galaxy' ? <GalaxySky motion={look.motion} /> : look.motion && <SlitherSnow />}
     {game === 'magicswap' && <MagicSwapTutorial />}
     <GameHeader players={roomPlayers(state)} me={mySeat} backHref={spec.path} backLabel={name} title={name} subtitle={`ONLINE · 2–${max} · ${code}`}><BoardSkinPicker id={look.id} options={look.options} onPick={look.pick} accent={spec.accent} ink={spec.ink} />{isMusicGame(game) && <GameMusic game={game} playing={playing} timed />}<BugReport /><LanguageSwitcher compact dark /></GameHeader>
     {!hostOnline && !me?.isHost && <p className="mx-auto mt-3 max-w-[1180px] px-4 text-xs text-[#ffb3aa]">{t('hostOffline')}</p>}
@@ -173,7 +175,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
             : <p className="text-center text-sm text-white/45">{mySeat === null ? t('roomFull', { max }) : t('waitingHost')}</p>}
         </div> : board && <>
           <div className={`relative ${iWon ? 'bd-win' : ''}`}>
-          {iWon && <WinBurst sheen={game !== 'hexslither' && !isBlock} />}
+          {iWon && (look.id === 'galaxy' ? <GalaxyBurst /> : <WinBurst sheen={game !== 'hexslither' && !isBlock} />)}
           {board.kind === 'masyu'
             ? <MasyuBoard board={board} solved={iWon} festive={look.festive} motion={look.motion} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} />
             : board.kind === 'nonogram'
@@ -195,7 +197,7 @@ export default function LogicRoomView({ game, code }: { game: LogicGameId; code:
                 : board.kind === 'binairo'
                   ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={showAnswer ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} solved={showAnswer || iWon} />
                   : board.kind === 'onestroke'
-                    ? <OneStrokeBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
+                    ? <OneStrokeBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
                     : board.kind === 'magicswap'
                       ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={!iPlay || showAnswer} showAnswer={showAnswer} solved={iWon} />
                       : board.kind === 'blockstack'
