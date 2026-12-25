@@ -28,7 +28,7 @@ const UI = {
   en: { before: 'Before · the evidence', after: 'After', ev: 'Evidence', mv: 'The move', right: 'Right', wrong: 'Not quite', show: 'Show the answer', retry: 'Try again' },
 } as const;
 
-function Frame({ spec, idx, hl, locale, square }: { spec: ReplaySpec; idx: number; hl?: Hl; locale: Loc; square: boolean }) {
+export function Frame({ spec, idx, hl, locale, square }: { spec: ReplaySpec; idx: number; hl?: Hl; locale: Loc; square: boolean }) {
   const [ref, near] = useNear<HTMLDivElement>();
   const hold = <div className={`${square ? 'aspect-square' : 'aspect-[3/5]'} w-full rounded-xl bg-white/[0.04]`} />;
   return (
@@ -38,7 +38,7 @@ function Frame({ spec, idx, hl, locale, square }: { spec: ReplaySpec; idx: numbe
   );
 }
 
-const Swatch = ({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) => (
+export const Swatch = ({ color, label, dashed }: { color: string; label: string; dashed?: boolean }) => (
   <span className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-[3px]" style={{ border: `2px ${dashed ? 'dashed' : 'solid'} ${color}`, background: dashed ? 'transparent' : `${color}40` }} />{label}</span>
 );
 

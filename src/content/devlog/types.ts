@@ -11,8 +11,9 @@ import type { GuideSection } from '@/content/guides/types';
 export type DevlogLocale = 'ko' | 'en';
 
 /** Hub grouping: behind-the-scenes stories told from the data, game AIs, site systems, the site's story (timeline), or
- * how top-ranked players solve (one post per player, from their own aggregated records; public nickname only). */
-export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story' | 'players';
+ * how top-ranked players solve (one post per player, from their own aggregated records; public nickname only), or why players
+ * lose a game ('losing': one post per game, claims labelled as records, simulation or reading; shares only, no counts). */
+export type DevlogCategory = 'making' | 'ai' | 'systems' | 'story' | 'players' | 'losing';
 
 export type DevlogCopy = {
   meta: { title: string; description: string; keywords: string[] };
