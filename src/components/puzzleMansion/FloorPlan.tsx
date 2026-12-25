@@ -10,6 +10,7 @@
 import { useState } from 'react';
 import type { Room } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
+import { say, sayX } from '@/lib/missingStudy/say';
 
 const ART = '/puzzle-mansion';
 type Box = { x: number; y: number; w: number; h: number; outside?: boolean };
@@ -41,17 +42,17 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
         {([1, 2] as const).map((f) => (
           <button key={f} type="button" onClick={() => { play('tap'); buzz(5); setFloor(f); }} aria-pressed={floor === f}
             className={`ms-press relative rounded-full px-4 py-1.5 text-[13px] font-black ring-1 ${floor === f ? 'bg-[#e9c46a] text-[#1a1208] ring-[#e9c46a]' : 'bg-white/8 text-white/75 ring-white/15'}`}>
-            {f}층{news(f) > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 place-items-center rounded-full bg-[#ff5a4e] px-1 text-[9px] tracking-[0.06em] text-white">NEW</span>}
+            {sayX('{0}층{1}', f, news(f) > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-4 place-items-center rounded-full bg-[#ff5a4e] px-1 text-[9px] tracking-[0.06em] text-white">NEW</span>)}
           </button>
         ))}
         <span className="ml-auto flex items-center gap-2.5 text-[10.5px] font-bold text-white/55">
-          <span className="flex items-center gap-1"><span className="rounded-full bg-[#ff5a4e] px-1 text-[8.5px] font-black leading-[13px] text-white">NEW</span>새로</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#ffd86b]/70" />볼 것</span>
-          <span className="flex items-center gap-1"><LockGlyph size={10} />잠김</span>
-          <span className="flex items-center gap-1"><span className="text-[#8ff0c0]">✓</span>다 봄</span>
+          <span className="flex items-center gap-1">{sayX('{0}새로', <span className="rounded-full bg-[#ff5a4e] px-1 text-[8.5px] font-black leading-[13px] text-white">NEW</span>)}</span>
+          <span className="flex items-center gap-1">{sayX('{0}볼 것', <span className="h-2 w-2 rounded-full bg-[#ffd86b]/70" />)}</span>
+          <span className="flex items-center gap-1"><LockGlyph size={10} />{say('잠김')}</span>
+          <span className="flex items-center gap-1">{sayX('{0}다 봄', <span className="text-[#8ff0c0]">✓</span>)}</span>
         </span>
       </div>
-      <svg viewBox={floor === 1 ? '-33 4 400 314' : '-33 4 400 252'} className="mt-2 w-full select-none rounded-[22px] bg-[#1c140e] ring-1 ring-white/10" role="group" aria-label={`${floor}층 평면도`}>
+      <svg viewBox={floor === 1 ? '-33 4 400 314' : '-33 4 400 252'} className="mt-2 w-full select-none rounded-[22px] bg-[#1c140e] ring-1 ring-white/10" role="group" aria-label={say('{0}층 평면도', floor)}>
         <defs>
           <pattern id="fp-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#e9c46a" strokeOpacity=".06" strokeWidth=".6" /></pattern>
           <filter id="fp-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
@@ -75,7 +76,7 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
           const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
           const go = () => { if (later) { buzz(20); return; } onRoom(r); };
           return (
-            <g key={r.id} role="button" tabIndex={later ? -1 : 0} aria-label={`${name}${s === 'locked' ? ' · 잠김' : s === 'hot' ? ' · 새로 볼 것' : s === 'new' || s === 'door' ? ' · 볼 것 남음' : s === 'done' ? ' · 다 봄' : ''}`}
+            <g key={r.id} role="button" tabIndex={later ? -1 : 0} aria-label={`${name}${s === 'locked' ? say(' · 잠김') : s === 'hot' ? say(' · 새로 볼 것') : s === 'new' || s === 'door' ? say(' · 볼 것 남음') : s === 'done' ? say(' · 다 봄') : ''}`}
               aria-disabled={later} onClick={go} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }}
               className={later ? 'cursor-not-allowed' : 'cursor-pointer'} style={{ outline: 'none' }}>
               <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={later ? '#120d09' : b.outside ? '#26303a' : '#3a2a1c'} stroke="#c9a35a" strokeOpacity={later ? 0.25 : 0.6} strokeWidth="1.6" strokeDasharray={b.outside ? '5 4' : undefined} />
@@ -94,7 +95,7 @@ export function FloorPlan({ rooms, stateOf, visited, onRoom, floor: floor0 }: {
                 <rect x="-15" y="-7" width="30" height="14" rx="7" fill="#ff5a4e" stroke="#1c140e" strokeWidth="1.2" />
                 <text y="3.6" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#fff" letterSpacing="0.6">NEW</text></g>}
               {s === 'done' && <text x={cx} y={cy + 22 + (words.length - 1) * 7} textAnchor="middle" fontSize="12" fontWeight="900" fill="#8ff0c0">✓</text>}
-              {later && <text x={cx} y={cy + 20} textAnchor="middle" fontSize="10" fontWeight="800" fill="#6a5a4a">{r.act}막</text>}
+              {later && <text x={cx} y={cy + 20} textAnchor="middle" fontSize="10" fontWeight="800" fill="#6a5a4a">{sayX('{0}막', r.act)}</text>}
               {/* footprints: rooms the player has stood in */}
               {visited(r) && !later && <circle cx={b.x + b.w - 9} cy={b.y + 9} r="3.4" fill="#e9c46a" opacity=".85" />}
             </g>

@@ -11,6 +11,7 @@ import type { CameraBoard } from '@/lib/missingStudy/puzzles2';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import type { LockFeedback } from '../missingStudy/Locks';
 import { Note, RulesButton } from './Locks2';
+import { say } from '@/lib/missingStudy/say';
 
 const GOLD = '#d4b06a';
 
@@ -63,17 +64,17 @@ export function CameraLock({ spec, board, onSubmit, onRules }: { spec: LockSpec;
       </div>
       <div className="flex w-full items-center justify-center gap-1.5">
         {Array.from({ length: board.need }, (_, i) => shots[i]).map((id, i) => id
-          ? <button key={id} type="button" disabled={done} onClick={() => { play('tap'); setShots(shots.filter((s) => s !== id)); }} aria-label={`사진 ${i + 1} · ${label(id)} · 빼기`}
+          ? <button key={id} type="button" disabled={done} onClick={() => { play('tap'); setShots(shots.filter((s) => s !== id)); }} aria-label={say('사진 {0} · {1} · 빼기', i + 1, label(id))}
               className="ms-press inline-flex items-center gap-1 rounded-full bg-[#3b2716] px-2.5 py-1 text-[11.5px] font-black text-[#ffe29a] ring-1 ring-[#6b4a2a]">{label(id)}{!done && <X size={11} />}</button>
           : <span key={`e${i}`} className="inline-flex items-center gap-1 rounded-full border border-dashed border-white/20 px-2.5 py-1 text-[11.5px] font-bold text-white/35"><Camera size={11} />{i + 1}</span>)}
       </div>
-      <p className="text-center text-[11px] font-bold text-white/55">사진에서 찍을 곳을 누르면 찍힌다 · 찍힌 곳을 다시 누르면 지워진다</p>
+      <p className="text-center text-[11px] font-bold text-white/55">{say('사진에서 찍을 곳을 누르면 찍힌다 · 찍힌 곳을 다시 누르면 지워진다')}</p>
       <div className="flex items-center gap-2">
         <RulesButton onRules={onRules} />
         <button type="button" disabled={shots.length < board.need || done} onClick={() => void send()}
-          className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-35" style={{ background: GOLD }}>이형사에게 보내기</button>
+          className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f] disabled:opacity-35" style={{ background: GOLD }}>{say('이형사에게 보내기')}</button>
       </div>
-      <Note state={state} wrong='이형사: "상처랑 상관없는 사진이 섞였어요. 다시 골라 주세요."' />
+      <Note state={state} wrong={say('이형사: "상처랑 상관없는 사진이 섞였어요. 다시 골라 주세요."')} />
     </div>
   );
 }

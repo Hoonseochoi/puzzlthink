@@ -7528,6 +7528,8 @@
     "helpShort": "도움 {n}"
   },
   "PuzzleCrimeRecords": {
+    "unseen": "{sub} 미확인",
+    "gradeSeal": "탐정 등급 {grade}",
     "title": "내 사건 기록",
     "endings": "엔딩 컬렉션",
     "guest": "로그인하면 본 엔딩과 탐정 등급이 기록으로 남아요.",

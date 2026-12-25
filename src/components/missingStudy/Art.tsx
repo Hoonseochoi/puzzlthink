@@ -5,6 +5,7 @@
 // code-drawn SVG it replaced is shown instead (the `fallback`).
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { ArtId, Ep1CharId, Ep1Expr } from '@/lib/missingStudy/types';
+import { sayAll } from '@/lib/missingStudy/say';
 
 export const ART_BASE = '/missing-study';
 
@@ -67,7 +68,7 @@ export const PHOTO: Partial<Record<ArtId, { src: string; labels?: Label[] }>> = 
  * shape (the feed's 4:3, the story's 3:4, the album's squares).
  */
 export function PhotoPic({ art, fallback, className, text }: { art: ArtId; fallback: ReactNode; className?: string; text?: Record<string, string> }) {
-  const p = PHOTO[art];
+  const p = sayAll(PHOTO)[art];
   const [bad, setBad] = useState(false);
   if (!p || bad) return <div className={className}>{fallback}</div>;
   return (

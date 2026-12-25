@@ -24,7 +24,7 @@ type EpisodeLike = Pick<EpisodeBase, 'id' | 'title' | 'characters' | 'locks' | '
 
 export function episodeView(e: EpisodeLike): EpisodeView {
   return {
-    id: e.id, title: e.title, characters: e.characters, town: e.letter.postmark.match(/(\S+)우체국/)?.[1] ?? '',
+    id: e.id, title: e.title, characters: e.characters, town: e.letter.postmark.match(/(\S+)(?:우체국| Post Office)/)?.[1] ?? '',
     CHAR: Object.fromEntries(e.characters.map((c) => [c.id, c])),
     LOCK: Object.fromEntries(e.locks.map((l) => [l.id, l])),
     hintFree: e.hintFree ?? {},

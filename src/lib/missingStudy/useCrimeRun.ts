@@ -9,6 +9,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { walletChanged } from '@/lib/pieceWallet';
 import type { CharId, HintTarget, LockId, Reveal } from './types';
 import { type LocalSave, type MsState, type WordScore, emptySave, loadSave, msHint, msPing, msStart, msState, msPair, msTry, writeSave } from './client';
+import { say } from './say';
 
 export type LockFeedback = 'idle' | 'busy' | 'wrong' | 'open' | 'slow';
 /** Someone's word on a wrong pick, as the server tells it when it marks the pick wrong (ms_try `react`). */
@@ -76,7 +77,7 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
       if (!alive) return;
       if (data) { take(data); if (!data.finished && hasProgress(data)) setAskResume(true); }
       else if (e === 'puzzle_crime_locked') setLocked(true);
-      else setError(e === 'offline' ? '서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.' : '게임을 불러오지 못했어요. 새로고침해 주세요.');
+      else setError(e === 'offline' ? say('서버에 연결할 수 없어요. 잠시 후 다시 열어 주세요.') : say('게임을 불러오지 못했어요. 새로고침해 주세요.'));
     })();
     return () => { alive = false; };
   }, [ready, user?.id, episode, take]);
@@ -109,10 +110,10 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     const cur = stRef.current;
     if (!cur) return { fb: 'idle' };
     const { data, error: e } = await msTry(cur.run, lock, code);
-    if (!data) return { fb: 'idle', error: e === 'offline' ? '연결이 끊겼어요' : '다시 시도해 주세요' };
+    if (!data) return { fb: 'idle', error: e === 'offline' ? say('연결이 끊겼어요') : say('다시 시도해 주세요') };
     syncedAt.current = Date.now();
     if (data.error === 'slow') return { fb: 'slow' };
-    if (data.error) return { fb: 'idle', error: data.error === 'locked' ? '아직 열 수 없어요' : '다시 시도해 주세요' };
+    if (data.error) return { fb: 'idle', error: data.error === 'locked' ? say('아직 열 수 없어요') : say('다시 시도해 주세요') };
     if (!data.ok) { setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, wrongs: data.wrongs ?? p.wrongs } : p)); return { fb: 'wrong', score: data.score, react: data.react ?? undefined }; }
     const reveal = data.reveal ?? {};
     setSt((p) => (p ? { ...p, tokens: data.tokens, penalty_ms: data.penalty_ms, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
@@ -127,9 +128,9 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
     const cur = stRef.current;
     if (!cur) return { fb: 'idle' };
     const { data, error: e } = await msPair(cur.run, a, b);
-    if (!data) return { fb: 'idle', error: e === 'offline' ? '연결이 끊겼어요' : '다시 시도해 주세요' };
+    if (!data) return { fb: 'idle', error: e === 'offline' ? say('연결이 끊겼어요') : say('다시 시도해 주세요') };
     syncedAt.current = Date.now();
-    if (!data.ok || !data.lock) return { fb: data.error ? 'idle' : 'miss', error: data.error ? '다시 시도해 주세요' : undefined };
+    if (!data.ok || !data.lock) return { fb: data.error ? 'idle' : 'miss', error: data.error ? say('다시 시도해 주세요') : undefined };
     const lock = data.lock as LockId;
     const reveal = data.reveal ?? {};
     setSt((p) => (p ? { ...p, solved: p.solved.includes(lock) ? p.solved : [...p.solved, lock], reveals: { ...p.reveals, [lock]: reveal } } : p));
@@ -140,10 +141,10 @@ export function useCrimeRun(episode: string, opts: { onReveal?: (lock: LockId, r
 
   const buyHint = useCallback(async (target: HintTarget, tier: number, pay: 'token' | 'piece'): Promise<string | null> => {
     const cur = stRef.current;
-    if (!cur) return '다시 시도해 주세요';
+    if (!cur) return say('다시 시도해 주세요');
     const { data } = await msHint(cur.run, target, tier, pay);
-    if (!data) return '다시 시도해 주세요';
-    if (!data.ok) return ({ tokens: '돋보기가 모자라요', funds: '피스가 모자라요', signin: '로그인하면 피스로 살 수 있어요', order: '앞 단계를 먼저 보세요' } as Record<string, string>)[data.error as string] ?? '다시 시도해 주세요';
+    if (!data) return say('다시 시도해 주세요');
+    if (!data.ok) return ({ tokens: say('돋보기가 모자라요'), funds: say('피스가 모자라요'), signin: say('로그인하면 피스로 살 수 있어요'), order: say('앞 단계를 먼저 보세요') } as Record<string, string>)[data.error as string] ?? say('다시 시도해 주세요');
     setSt((p) => (p ? { ...p, tokens: data.tokens, hints: { ...p.hints, [target]: data.texts ?? [] } } : p));
     if (pay === 'piece') walletChanged();
     return null;

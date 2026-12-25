@@ -6,12 +6,12 @@
 // [첫 플레이 | 재도전] switch. The server sends no user id and nothing about the case
 // beyond the fact that the run reached the TRUE END.
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Eye, Lightbulb, Search, X } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
-import { type TrueBoard, type TrueRankRow, clock, msTrueRanking } from '@/lib/missingStudy/client';
+import { type TrueBoard, type TrueRankRow, clock, msTrueRanking, nickIn } from '@/lib/missingStudy/client';
 import { GradeSeal } from './Records';
 
 const MEDAL = ['#f2c53d', '#c9d2dc', '#d39a62'];
@@ -55,6 +55,7 @@ function day(ms: number) {
 /** The rows. `compact`: one line each (the top-5 cards); otherwise the counts and the date sit under the name. */
 export function TrueRankingList({ rows, compact, board = 'first' }: { rows: TrueRankRow[] | null; compact?: boolean; board?: TrueBoard }) {
   const t = useTranslations('PuzzleCrimeRanking');
+  const locale = useLocale();
   if (!rows) return <p className="py-6 text-center text-[13px] text-[#f3e7d0]/60">{t('loading')}</p>;
   if (!rows.length) return (
     <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#e0a43a]/35 bg-black/20 px-4 py-6 text-center">
@@ -73,7 +74,7 @@ export function TrueRankingList({ rows, compact, board = 'first' }: { rows: True
         <Stone name={r.nickname} size={compact ? 28 : 32} stone={r.stone} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[14px] font-black">{r.nickname}</span>
+            <span className="truncate text-[14px] font-black">{nickIn(r.nickname, locale)}</span>
             {r.is_me && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">{t('me')}</span>}
             {board === 'second' && r.run_no ? <span className="shrink-0 rounded-full bg-[#f3e7d0]/12 px-1.5 py-px text-[9.5px] font-black text-[#f3e7d0]/80 ring-1 ring-[#f3e7d0]/25">{t('runClear', { n: r.run_no })}</span> : null}
           </span>

@@ -16,6 +16,8 @@ import { PUZZLE_CRIME_ART, puzzleCrimeEpisode, reviewUnlocks } from '@/lib/puzzl
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { type MyReview, type ReviewItem, type ReviewPage, REVIEW_MAX, myReview, onReviewSaved, reviewList, reviewSaved, saveReview } from '@/lib/missingStudy/reviews';
+import { nickIn } from '@/lib/missingStudy/client';
+import { say } from '@/lib/missingStudy/say';
 
 const GOLD = '#ffd98a';
 const LATER_KEY = 'ms_review_later';
@@ -263,7 +265,7 @@ export function ResultReview({ ending, grade }: { ending?: string | null; grade?
           description: t('shareBody'),
           url: href,
           imageUrl: image,
-          buttonTitle: en ? 'Play' : '플레이하기',
+          buttonTitle: en ? 'Play' : say('플레이하기'),
           kind: 'invite',
         };
       }} />
@@ -283,6 +285,7 @@ function useDate() {
 }
 
 function ReviewCard({ r }: { r: ReviewItem }) {
+  const locale = useLocale();
   const t = useTranslations('PuzzleCrimeReviews');
   const date = useDate();
   const [open, setOpen] = useState(!r.spoiler);
@@ -292,7 +295,7 @@ function ReviewCard({ r }: { r: ReviewItem }) {
         <Stone name={r.nickname} size={36} />
         <div className="min-w-0 flex-1">
           <p className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-[13.5px] font-black text-white">{r.nickname}</span>
+            <span className="truncate text-[13.5px] font-black text-white">{nickIn(r.nickname, locale)}</span>
             {r.mine && <span className="shrink-0 rounded-full bg-[#e0a43a] px-1.5 py-px text-[9.5px] font-black text-[#2b2118]">{t('me')}</span>}
           </p>
           <p className="mt-0.5 flex items-center gap-2"><Stars n={r.stars} size={12} label={(n) => t('starsLabel', { n })} /><span className="font-mono text-[10.5px] font-bold text-white/40">{date(r.at)}</span></p>

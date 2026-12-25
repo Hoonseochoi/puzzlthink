@@ -4,6 +4,7 @@ import { useId, type ReactNode } from 'react';
 import type { ArtId } from '@/lib/missingStudy/types';
 import { Figure } from './Characters';
 import { PhotoPic } from './Art';
+import { sayAll } from '@/lib/missingStudy/say';
 
 const INK = '#2b2118';
 
@@ -278,5 +279,5 @@ const ART: Record<ArtId, (text?: Record<string, string>) => ReactNode> = {
 
 /** A story photo: the illustration with its live text, or the code-drawn scene (bank scan, chat capture, or a failed load). */
 export function PhotoArt({ art, className, text }: { art: ArtId; className?: string; text?: Record<string, string> }) {
-  return <PhotoPic art={art} className={className} text={text} fallback={ART[art]?.(text) ?? null} />;
+  return <PhotoPic art={art} className={className} text={text} fallback={sayAll(ART)[art]?.(text) ?? null} />;
 }

@@ -4,6 +4,7 @@
 // The server keeps the run (what is solved, tokens, hints, time); the browser keeps only the run id and what the
 // player looked at, pinned and read, so a reload or another day resumes where they left off.
 import { getSupabase } from '@/lib/supabase';
+import { crimeLang } from './say';
 import type { CaseLink, CharId, Clue, Ending, EndingId, HintTarget, LockId, Nature, ReportField, Reveal, Sealed, StatementView, WatchView } from './types';
 
 export type Checks = { nature: boolean; culprit: boolean; motive: boolean; place: boolean; drawer: boolean };
@@ -143,10 +144,25 @@ export async function episodeMaker(episode: string): Promise<boolean> {
   return !error && data === true;
 }
 
-async function call<T>(name: string, args: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
+/** May this episode be played in this language? Its words live on the server (ms_l10n*, 20280101002000_puzzle_crime_l10n.sql);
+ *  until they are all there the game opens in Korean. False when it cannot be asked. */
+export async function episodeLangReady(episode: string, lang: string): Promise<boolean> {
+  const supabase = getSupabase();
+  if (!supabase) return false;
+  const { data, error } = await supabase.rpc('ms_lang_ready', { p_episode: episode, p_lang: lang });
+  return !error && data === true;
+}
+
+/** The calls that carry the episode's words. In another language they go through ms_in_lang, which runs the very same
+ *  call and gives its strings back in that language (and takes a typed word in it). The rest carry ids and numbers. */
+const WORDED = new Set(['ms_start', 'ms_state', 'ms_try', 'ms_present', 'ms_combine', 'ms_event', 'ms_hint', 'ms_report2', 'ms_skip', 'ms_redo', 'ms_records']);
+
+async function call<T>(name: string, args: Record<string, unknown>, lang: string = crimeLang()): Promise<{ data: T | null; error: string | null }> {
   const supabase = getSupabase();
   if (!supabase) return { data: null, error: 'offline' };
-  const { data, error } = await supabase.rpc(name, args);
+  const worded = lang !== 'ko' && WORDED.has(name);
+  let { data, error } = await (worded ? supabase.rpc('ms_in_lang', { p_lang: lang, p_fn: name, p_args: args }) : supabase.rpc(name, args));
+  if (worded && error?.code === 'PGRST202') ({ data, error } = await supabase.rpc(name, args)); // a server without ms_in_lang yet
   if (error) return { data: null, error: error.message };
   const d = data as { error?: string } | null;
   if (d && typeof d === 'object' && !Array.isArray(d) && typeof d.error === 'string' && !('ok' in d)) return { data: null, error: d.error };
@@ -192,7 +208,10 @@ export const msReport2 = (run: string, answers: Record<string, string>, evidence
   call<MsResult>('ms_report2', { p_run: run, p_answers: answers, p_evidence: evidence });
 export const msRanking = (episode: string, limit = 20) => call<RankRow[]>('ms_ranking', { p_episode: episode, p_limit: limit });
 export const msTrueRanking = (episode: string, limit = 50, board: TrueBoard = 'first') => call<TrueRankRow[]>('ms_true_ranking', { p_episode: episode, p_limit: limit, p_board: board });
-export const msRecords = (episode: string) => call<MsRecords>('ms_records', { p_episode: episode });
+/** lang: the page's language (the records are also shown outside the game). */
+export const msRecords = (episode: string, lang?: string) => call<MsRecords>('ms_records', { p_episode: episode }, lang);
+/** The server's stand-in for a member without a nickname, in the page's language. */
+export const nickIn = (nickname: string, locale: string) => (locale === 'en' && nickname === '탐정' ? 'Detective' : nickname);
 
 // ── Local save ───────────────────────────────────────────────────────────────────────────────────────────────────
 
