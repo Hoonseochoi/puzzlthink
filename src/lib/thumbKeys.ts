@@ -43,7 +43,7 @@ export const THUMB_RATIOS_LD = ['1x1', '4x3', '16x9'] as const;
 export const thumbUrl = (locale: string, ratio: string, key: string) => `${ORIGIN}/api/thumb/${locale === 'en' ? 'en' : 'ko'}/${ratio}/${key}?v=${THUMB_VERSION}`;
 
 /** 퍼즐 크라임 pages keep the series' painted key art (never a drawing that could hint at a case). */
-const CRIME_PAGES: ReadonlySet<string> = new Set(['puzzle-crime', 'missing-study', 'puzzle-mansion', 'sleepless']);
+const CRIME_PAGES: ReadonlySet<string> = new Set(['puzzle-crime', 'missing-study', 'puzzle-mansion', 'sleepless', 'puzzle-contest']);
 export const CRIME_ART = `${ORIGIN}/puzzle-crime/og.jpg`;
 const crimePage = (path: string) => path.split(/[/?#]/).filter(Boolean)[0] ?? '';
 const isCrime = (path: string) => CRIME_PAGES.has(crimePage(path));

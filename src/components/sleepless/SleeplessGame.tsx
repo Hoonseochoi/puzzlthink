@@ -3,13 +3,13 @@
 // 퍼즐 크라임 EP.3, the draft (owner only), on the shared engine. The run lives on the server (useCrimeRun with 'ep3':
 // ms_start · ms_try · ms_hint · ms_present); what the player has found lives in this browser. Five tabs along the
 // bottom (owner 12/15): 「현장」 the analyst's desk and the places (pictures to tap around in), 「폰」 the seized
-// devices, 「모아」 the links 모아 makes and where to look next, 「인물」 the relation map and each person's file, and
+// devices, 「증거함」 the links the two of them draw and where to look next, 「인물」 the relation map and each person's file, and
 // 「추리판」 the theory boards, one of which is handed in at the end. Each tab keeps its own place, and back steps back
 // inside the tab in front only. Locks (a phone, a folder, a hatch) are met where they are, inside the tab. Every scene,
 // spot, card, link, tie and line comes with a lock's reveal; the public file knows only the steps by plain names. The
 // board handed in is judged by ms_report2 and ends the run with one of the endings.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3 } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -24,11 +24,10 @@ import { ClueViewer, EndingPlayer, HintSheet, Magnifiers } from '../missingStudy
 import PushSlot from '../push/PushSlot';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
-import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
+import { LookLock, MatchLock } from './Locks3';
 import { FilterLock, ZoomLock } from './Locks3b';
 import { KeypadLock } from './Keypads3';
 import { CodeLock } from '../missingStudy/Locks';
-import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
 import { type Action3, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
 import { ActCard3, type ActItem } from './Act3';
@@ -38,6 +37,11 @@ import { TabBar3, type Tab3 } from './Tabs3';
 import { type Grade3, People3 } from './People3';
 import { Box3, type Fact3, type Slot3 } from './Box3';
 import { Warrant3 } from './Warrant3';
+import GridOverlay3 from './GridOverlay3';
+import PlateLock3 from './PlateLock3';
+import MasterLock3, { type Plate3 } from './MasterLock3';
+import SuspectBoard3, { EMPTY_BOARD3, foldSuspects } from './SuspectBoard3';
+import { type MusicId, useContestMusic, useContestSfx } from './contestAudio';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
 /** What this browser has found in the run: cards filed (in order), spots looked at, devices taken out, questions seen,
@@ -48,8 +52,16 @@ const NO_FOUND: Found = { cards: [], spots: [], devices: [], asks: [], fresh: []
 const foundKey = (run: string) => `ms-ep3-found:${run}`;
 /** Kinds a player opens where they are (a code, a pattern, a photo, a record, a turn of the story). A pair is made in
  *  the evidence box. */
-const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter', 'slide']);
-const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'serin').map((c) => c.id);
+const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter', 'slide', 'grid', 'sudoku', 'logic', 'lightup', 'kenken']);
+/** The hand puzzles drawn by PlateLock3, from a board the server sends (Ep3Reveal.plates). */
+const PLATE_KINDS = new Set<LockSpec['kind']>(['sudoku', 'logic', 'lightup', 'kenken']);
+const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'dogyeom').map((c) => c.id);
+/** The people the suspect board lists, victim included, in the cast's own order. */
+const SUSPECTS3 = CHARACTERS3.filter((c) => c.suspect);
+/** The plates of the cabinet, top to bottom. They are pressed in any order: each is its own lock. */
+const PLATE_LOCKS = ['a1-lock1', 'a1-lock2', 'a1-lock3', 'a1-lock4'] as const;
+/** The track an act plays where the room itself does not name one (Place3.music). */
+const ACT_MUSIC: Record<number, MusicId> = { 1: 'still-room', 2: 'night-before', 3: 'cold-light' };
 
 function readFound(run: string): Found {
   try { const raw = localStorage.getItem(foundKey(run)); return raw ? { ...NO_FOUND, ...(JSON.parse(raw) as Found) } : NO_FOUND; } catch { return NO_FOUND; }
@@ -143,7 +155,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the sheets, devices, places and questions the reveals so far carry, in story order (a later device or place with
   // the same id replaces the earlier one)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters' | 'keypads'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, keypads: {}, steps: {} };
+    const out: Required<Pick<Ep3Reveal, 'matches' | 'zooms' | 'filters' | 'keypads' | 'grids' | 'plates'>> & { steps: Record<string, Step3Info> } = { matches: {}, zooms: {}, filters: {}, keypads: {}, grids: {}, plates: {}, steps: {} };
+    let suspects = EMPTY_BOARD3;
     const devices = new Map<string, Device3>();
     const places = new Map<string, Place3>();
     const links = new Map<string, Link3>();
@@ -154,9 +167,10 @@ function Desk({ onExit }: { onExit: () => void }) {
     for (const l of LOCKS3) {
       const e = reveals[l.id]?.ep3;
       if (!e) continue;
-      Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
-      Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
+      Object.assign(out.matches, e.matches); Object.assign(out.steps, e.steps);
       Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters); Object.assign(out.keypads, e.keypads);
+      Object.assign(out.grids, e.grids); Object.assign(out.plates, e.plates);
+      suspects = foldSuspects(suspects, e.suspects);
       Object.assign(answers, e.answers);
       for (const d of e.devices ?? []) devices.set(d.id, d);
       for (const p of e.places ?? []) places.set(p.id, p);
@@ -165,7 +179,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       for (const t of e.ties ?? []) ties.set(t.id, t);
       for (const o of e.outside ?? []) outside.set(o.id, o);
     }
-    return { ...out, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], fixes };
+    return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], fixes };
   }, [reveals]);
   const reportFields = useMemo<ReportField2[] | null>(() => {
     let f: ReportField2[] | null = null;
@@ -196,9 +210,15 @@ function Desk({ onExit }: { onExit: () => void }) {
   const ready = (id: string) => lockOf(id)?.requires.every(held) ?? false;
   const named = (l: LockSpec): LockSpec => { const n = ep3.steps[l.id]; return n ? { ...l, title: n.title, prompt: n.prompt } : l; };
   const open = LOCKS3.filter((l) => !solved.has(l.id) && ready(l.id));
-  // the clock: the story's first step not done and ready, else the last one done
+  // the clock: the story's first step not done and ready, else how far the night has got. It never goes back — steps
+  // can be done out of order (the four plates, any order), so the furthest time reached is taken, not the last id in
+  // the list, which could be an earlier hour than one already shown.
   const next = LOCKS3.find((l) => !l.optional && !solved.has(l.id)) ?? null;
-  const at = (next && ready(next.id) && CLOCK3[next.id as Ep3LockId] ? next.id : [...LOCKS3].reverse().find((l) => solved.has(l.id) && CLOCK3[l.id as Ep3LockId])?.id ?? LOCKS3[0].id) as Ep3LockId;
+  const hour = (id: string) => CLOCK3[id as Ep3LockId];
+  const furthest = LOCKS3.reduce<Ep3LockId | null>((best, l) => (
+    solved.has(l.id) && hour(l.id) && (!best || hour(l.id)! > hour(best)!) ? l.id as Ep3LockId : best), null);
+  const pending = next && ready(next.id) && hour(next.id) ? next.id as Ep3LockId : null;
+  const at = (pending && (!furthest || hour(pending)! > hour(furthest)!) ? pending : furthest ?? LOCKS3[0].id) as Ep3LockId;
   const now = CLOCK3[at] ?? '09:00';
   const [tick, setTick] = useState<{ from: string; to: string } | null>(null);
   // the game fills the screen: the site's own live toasts (other games' news) stay hidden while it is open
@@ -218,6 +238,12 @@ function Desk({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(t);
   }, [now, st]);
   const act = actOf3(at);
+  // Sound. Kept here, above every early return, so the hooks run on each render. The track is the room's own
+  // (Place3.music), the evidence box's, else the act's; `music` is the one switch the whole episode's sound runs off.
+  const musicId = (tab === 'box' ? 'loose-threads'
+    : (ep3.places.find((pl) => pl.id === place?.id)?.music as MusicId | undefined) ?? ACT_MUSIC[act] ?? 'night-before') as MusicId;
+  const music = useContestMusic(musicId);
+  useContestSfx();
   useEffect(() => { actNow.current = act; }, [act]);
   // the act each card came with (a card filed before the act was noted), each device and place was handed over in,
   // and each act's goal
@@ -226,6 +252,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     const dev = new Map<string, number>();
     const place = new Map<string, number>();
     const goal: Record<number, string> = {};
+    const title: Record<number, string> = {};
     for (const l of LOCKS3) {
       const r = reveals[l.id];
       if (!r) continue;
@@ -234,8 +261,9 @@ function Desk({ onExit }: { onExit: () => void }) {
       for (const d of r.ep3?.devices ?? []) if (!dev.has(d.id)) dev.set(d.id, n);
       for (const p of r.ep3?.places ?? []) place.set(p.id, n);
       if (r.ep3?.goal) goal[n] = r.ep3.goal;
+      if (r.ep3?.actTitle) title[n] = r.ep3.actTitle;
     }
-    return { card, dev, place, goal };
+    return { card, dev, place, goal, title };
   }, [reveals]);
 
   // ── the places, scenes and spots ──
@@ -366,7 +394,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     const rest = open.filter((l) => l.kind !== 'look' && l.optional).map((l) => l.id as HintTarget);
     return [...new Set([...need, ...(sheets.length ? ['testimony' as HintTarget] : []), ...rest, ...(reportFields ? ['report' as HintTarget] : [])])];
   };
-  // 모아에게 묻기 (in the evidence box): the next pair not showing yet (a ready one is a slot on top already), else
+  // 서윤에게 묻기 (in the evidence box): the next pair not showing yet (a ready one is a slot on top already), else
   // whatever the hint list starts with
   const pairTargets = (): HintTarget[] => {
     const ready = new Set((st?.pair_slots ?? []).map((x) => x.id));
@@ -475,7 +503,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   if (run.locked) return <Shell onExit={onExit}><Center title="이 사건 파일은 아직 열 수 없어요" body="초안은 만든 사람만 볼 수 있어요." /></Shell>;
   if (run.error) return <Shell onExit={onExit}><Center title="불러오지 못했어요" body={run.error} /></Shell>;
-  if (!st) return <Shell onExit={onExit}><Center title="분석실 불을 켜는 중…" body="" /></Shell>;
+  if (!st) return <Shell onExit={onExit}><Center title="불을 켜는 중…" body="" /></Shell>;
 
   if (!save.letter) return <Shell onExit={onExit}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
   if (st.finished && result) {
@@ -491,14 +519,11 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'digits' && ep3.keypads[spec.id]) return <KeypadLock skin={ep3.keypads[spec.id]} spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} />;
     if (spec.kind === 'digits') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
       <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} penaltyNote="맞지 않아요" /></div>;
-    if (spec.kind === 'board') { const b = ep3.boards[spec.id]; return b ? <BoardLock spec={spec} board={b} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 보드" />; }
     if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'choice') { const ch = ep3.choices[spec.id]; return ch ? <ChoiceLock choice={ch} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 비교" />; }
-    if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
-    if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
     if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 사진" />; }
     if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 기록" />; }
+    if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 문제지" />; }
+    if (PLATE_KINDS.has(spec.kind)) { const pl = ep3.plates[spec.id]; return pl ? <PlateLock3 spec={spec} plate={pl} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 판" />; }
     if (spec.kind === 'word') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><CodeLock spec={spec} wrongs={0} onSubmit={async (c) => (await trySheet(spec.id as Ep3LockId, c)).fb} /></div>;
     return <DraftGap what="이 화면" />;
   };
@@ -513,7 +538,17 @@ function Desk({ onExit }: { onExit: () => void }) {
   ));
   const openDev = device ? ep3.devices.find((d) => d.id === device.id) ?? null : null;
   const openPlace = place ? ep3.places.find((p) => p.id === place.id) ?? null : null;
+  // the cabinet: the place its plates are at, and each plate as the run has it (any order, so none waits on another)
+  const platePlace = (ep3.steps[PLATE_LOCKS[0]]?.at ?? '').replace(/^@/, '').split('/')[0] || null;
+  const plates3: Plate3[] = PLATE_LOCKS.flatMap((id): Plate3[] => {
+    const l = LOCKS3.find((x) => x.id === id);
+    if (!l) return [];
+    const n = ep3.steps[id];
+    return [{ id, label: n?.title ?? l.title, note: n?.todo, solved: solved.has(id), open: ready(id) }];
+  });
   const goal = actsOf.goal[act];
+  // the seed's title where the run carries one, else the public file's plain 「n막」
+  const actTitle = actsOf.title[act] ?? ACT_TITLES3[act];
   // what opened with this act, for its opening card: devices handed over, places (or a place's new rooms)
   const actItems: ActItem[] = actCard ? [
     ...ep3.devices.filter((d) => actsOf.dev.get(d.id) === act).map((d): ActItem => ({ key: `dev:${d.id}`, label: devName(d), who: d.owner,
@@ -545,10 +580,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   // a lock, met in the tab it was opened in
   const lockPanel = spec && sheetHere ? <div data-lock={spec.id} className="absolute inset-0 overflow-y-auto">
-    {spec.kind === 'digits' && !solved.has(spec.id) && ep3.phones[spec.id]
-      ? <PhoneLock inline spec={spec} phone={ep3.phones[spec.id]} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} onClose={() => setSheet(null)}
-        onHint={() => { setHintError(null); setHintFor(spec.id as HintTarget); }} />
-      : <div className="mx-auto w-full max-w-[520px] px-4 pb-8 pt-3">
+    {<div className="mx-auto w-full max-w-[520px] px-4 pb-8 pt-3">
         <div className="mb-3 flex items-center gap-2">
           <button type="button" aria-label="잠금 닫기" data-lock-back onClick={() => setSheet(null)} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ChevronLeft size={18} /></button>
           <p className="flex-1 text-[17px] font-black">{spec.title}</p>
@@ -562,15 +594,16 @@ function Desk({ onExit }: { onExit: () => void }) {
     ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
       room={place?.room ?? null} onRoom={(r) => setPlace((p) => (p ? { ...p, room: r } : p))} box={null}
       roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
-      {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div> : undefined}
+      {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>
+        : openPlace.id === platePlace ? <MasterLock3 plates={plates3} onOpen={(id) => openLock(id, 'scene')} /> : undefined}
     </PlaceView></div>
     : <div className="absolute inset-0 overflow-y-auto"><div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-3">
-      <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{ACT_TITLES3[act]}」</p>
+      <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{actTitle}」</p>
       {goal && <p data-goal className="mt-1 break-keep text-[13px] font-bold leading-snug text-white/75">{goal}</p>}
       {nextUp && <button type="button" data-next onClick={nextUp.go} className="ms-press mt-2 flex w-full items-center gap-2 rounded-2xl bg-[#ffe29a]/[0.08] px-3 py-2.5 text-left ring-1 ring-[#ffe29a]/35">
         <span className="ms-twinkle h-2 w-2 shrink-0 rounded-full bg-[#ffe29a]" /><span className="min-w-0 flex-1 break-keep text-[13px] font-black leading-snug text-[#ffe29a]">{nextUp.text}</span><ChevronRight size={16} className="shrink-0 text-[#ffe29a]/70" /></button>}
       {/* the desk itself: a picture to look around in */}
-      {desk?.scene && <div className="mt-2"><SceneView scene={desk.scene} art={SLEEPLESS_ART} stateOf={spotState} onSpot={tapSpot} title="분석실 책상" /></div>}
+      {desk?.scene && <div className="mt-2"><SceneView scene={desk.scene} art={SLEEPLESS_ART} stateOf={spotState} onSpot={tapSpot} title="확인용 책상" /></div>}
       {places.length > 0 && <>
         <p className="mt-5 text-[12px] font-black text-white/55">현장</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
@@ -618,7 +651,9 @@ function Desk({ onExit }: { onExit: () => void }) {
       </div>
     </div></div>);
 
-  const peopleTab = lockPanel ?? (<div className="absolute inset-0 overflow-y-auto"><People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
+  const peopleTab = lockPanel ?? (<div className="absolute inset-0 overflow-y-auto">
+    {!!ep3.suspects.cols.length && <div className="mx-auto w-full max-w-[560px] px-4 pt-3"><SuspectBoard3 board={ep3.suspects} people={SUSPECTS3} onWho={setWho} /></div>}
+    <People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
 
   const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} facts={facts} cardOf={(id) => registry.get(id)}
@@ -629,8 +664,10 @@ function Desk({ onExit }: { onExit: () => void }) {
   return (
     <CardArtContext.Provider value={artLoader}>
     <Shell onExit={onExit} bar={<>
-      <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-17 {now}</span>
+      <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-10 {now}</span>
       <Magnifiers n={st.tokens} />
+      {!music.dataOff && <button type="button" aria-label={music.on ? '소리 끄기' : '소리 켜기'} aria-pressed={music.on} onClick={music.toggle} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10">
+        {music.on ? <Volume2 size={17} className="text-white/70" /> : <VolumeX size={17} className="text-white/40" />}</button>}
       <button type="button" aria-label="힌트" onClick={() => { const t = hintTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><Lightbulb size={17} className="text-[#ffd56a]" /></button>
     </>} tabs={<TabBar3 tab={tab} onTab={(t) => {
       // the tab in front, tapped again, goes back to its own first screen (the phone list, the desk, the people)
@@ -680,7 +717,7 @@ function Desk({ onExit }: { onExit: () => void }) {
         tokens={st.tokens} member={run.member} pieces={wallet?.pieces ?? null} busy={hintBusy} error={hintError}
         onBuy={async (tier, pay) => { setHintBusy(true); setHintError(await run.buyHint(hintFor, tier, pay)); setHintBusy(false); }} onClose={() => setHintFor(null)} />}
 
-      {actCard && <ActCard3 act={act} title={ACT_TITLES3[act]} clock={now} goal={goal} items={actItems} asks={0}
+      {actCard && <ActCard3 act={act} title={actTitle} clock={now} goal={goal} items={actItems} asks={0}
         onNotebook={() => { seenAct(act); setTab('box'); }} onDone={() => seenAct(act)} />}
       {cuts.length > 0 && !pairShow && <CutScene key={cuts.length} cut={cuts[0]} art={SLEEPLESS_ART} onDone={() => setCuts((p) => p.slice(1))} />}
       {cuts.length === 0 && !pairShow && talk.length > 0 && <TalkOverlay lines={talk} onDone={() => setTalk([])} tick={tick} after={null} />}
@@ -716,9 +753,9 @@ function Shell({ children, onExit, bar, tabs }: { children: React.ReactNode; onE
     <div className="ms-root fixed inset-0 z-[90] flex flex-col overflow-hidden bg-[#070b14] text-white">
       <style>{MS_CSS + EP3_CSS}</style>
       {/* eslint-disable-next-line @next/next/no-img-element -- the lab, a fixed webp with no text in it */}
-      <img src={`${SLEEPLESS_ART}/bg/lab.webp`} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" />
+      <img src={`${SLEEPLESS_ART}/bg/lounge.webp`} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
       <div className="relative flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" aria-label="나가기" onClick={() => { if (window.confirm('분석실을 나갈까요? 하던 데는 저장돼요.')) onExit(); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={18} /></button>
+        <button type="button" aria-label="나가기" onClick={() => { if (window.confirm('나갈까요? 하던 데는 저장돼요.')) onExit(); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={18} /></button>
         <span className="flex-1" />
         {bar}
       </div>
@@ -797,10 +834,10 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
         {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : `${l.who === 'moa' ? '✦ ' : ''}${CHAR[l.who]?.name}`}</p>
+          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : CHAR[l.who]?.name}</p>
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>
           {last && after ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); after.onGo(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-left">
-            <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">모아</span><ChevronRight size={16} />
+            <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">서윤</span><ChevronRight size={16} />
           </button> : <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{lines.length} ▸</span></p>}
         </div>
       </div>
@@ -828,7 +865,7 @@ function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => 
       {l && <div key={i} className="ms-fade-up mx-auto -mt-24 flex w-full max-w-[460px] items-start gap-3 px-5 pb-[max(env(safe-area-inset-bottom),28px)]">
         {l.who === 'sys' ? null : <Portrait id={l.who} expr={l.expr} size={44} />}
         <div className="min-w-0 flex-1">
-          {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'moa' ? '✦ ' : ''}{CHAR[l.who]?.name}</p>}
+          {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{CHAR[l.who]?.name}</p>}
           <p className={`mt-1 break-keep font-bold leading-relaxed ${l.who === 'sys' ? 'text-[16px] text-white/80' : 'text-[16px]'}`}>{l.text}</p>
           <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{cut.lines.length} ▸</span></p>
         </div>
