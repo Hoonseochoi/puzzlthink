@@ -38,6 +38,8 @@ const PG_CSS = `
 @keyframes pg-hop { 0% { transform: translateY(0) } 35% { transform: translateY(-18%) scale(1.04, .96) } 70% { transform: translateY(0) scale(.97, 1.03) } 100% { transform: none } }
 @keyframes pg-shake { 0%, 100% { transform: none } 20% { transform: translateX(-7%) rotate(-6deg) } 45% { transform: translateX(6%) rotate(5deg) } 70% { transform: translateX(-3%) } }
 @keyframes pg-pop { 0% { transform: scale(.96) } 55% { transform: scale(1.035) } 100% { transform: none } }
+@keyframes pg-sweep { 0% { transform: translateX(-110%) } 100% { transform: translateX(260%) } }
+@keyframes pg-mark { 0% { transform: scale(.3) rotate(-40deg) } 60% { transform: scale(1.35) } 100% { transform: none } }
 @keyframes pg-nudge { 0%, 100% { transform: none } 25% { transform: translateX(-3px) } 60% { transform: translateX(3px) } }
 @keyframes pg-stamp { 0% { transform: scale(2.2) rotate(-14deg); opacity: 0 } 60% { transform: scale(.92) rotate(-9deg); opacity: 1 } 100% { transform: scale(1) rotate(-9deg); opacity: 1 } }
 @keyframes pg-rise { 0% { transform: translateY(14px); opacity: 0 } 100% { transform: none; opacity: 1 } }
@@ -48,6 +50,8 @@ const PG_CSS = `
 .pg-hop { animation: pg-hop .42s cubic-bezier(.3,.7,.4,1); }
 .pg-shake { animation: pg-shake .42s ease-in-out; }
 .pg-pop { animation: pg-pop .34s cubic-bezier(.3,.7,.4,1); }
+.pg-sweep { transform: translateX(-110%); animation: pg-sweep .6s ease-out; }
+.pg-mark { animation: pg-mark .4s cubic-bezier(.3,.7,.4,1); }
 .pg-nudge { animation: pg-nudge .3s ease-in-out; }
 .pg-stamp { animation: pg-stamp .5s cubic-bezier(.2,.9,.3,1.2) both; }
 .pg-rise { animation: pg-rise .38s cubic-bezier(.2,.8,.3,1) both; }
@@ -55,7 +59,7 @@ const PG_CSS = `
 .pg-glow { animation: pg-glow 1.8s ease-in-out infinite; }
 .pg-float { animation: pg-float 2.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .pg-eyes, .pg-hop, .pg-shake, .pg-pop, .pg-nudge, .pg-rise, .pg-spark, .pg-glow, .pg-float { animation: none !important; }
+  .pg-eyes, .pg-hop, .pg-shake, .pg-pop, .pg-sweep, .pg-mark, .pg-nudge, .pg-rise, .pg-spark, .pg-glow, .pg-float { animation: none !important; }
   .pg-stamp { animation: none !important; transform: rotate(-9deg); }
   .pg-move { transition: none !important; }
 }
@@ -199,8 +203,9 @@ export const PropCard = memo(function PropCard({ prop, stones, locale, state, hi
   return (
     <button type="button" onClick={onPress} aria-pressed={focused} aria-label={label}
       className={`relative w-full overflow-hidden rounded-[11px] border text-left transition-[border-color,background-color,box-shadow] duration-200 ${CARD_TONE[state]} ${hint ? 'ring-1 ring-[#ffd36e]/70' : ''} ${focused ? 'shadow-[0_0_0_2px_#9b7bff,0_6px_18px_rgba(155,123,255,.25)]' : 'shadow-[0_2px_0_rgba(0,0,0,.35)]'} active:translate-y-[1px]`}>
-      <span key={flash} className={`flex min-h-[38px] items-center gap-1.5 px-2 py-1 ${anim}`}>
-        <span className={`flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${markTone}`}>{mark}</span>
+      {flash > 0 && state === 'true' && <span key={`s${flash}`} aria-hidden className="pg-sweep pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(90deg,transparent,rgba(120,255,175,.38),transparent)]" />}
+      <span key={flash} className={`relative flex min-h-[38px] items-center gap-1.5 px-2 py-1 ${anim}`}>
+        <span className={`flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${markTone} ${flash && state === 'true' ? 'pg-mark' : ''}`}>{mark}</span>
         <span className="min-w-0 flex-1 break-keep text-[12px] font-bold leading-[16px] text-white/[0.88]"><PropLine prop={prop} stones={stones} locale={locale} chip={13} />{hint && <span className="ml-1 inline-flex items-center gap-0.5 rounded-full bg-[#ffd36e]/20 px-1 align-[1px] text-[8.5px] font-black tracking-[0.06em] text-[#ffd36e]"><Gem size={8} />PIECE</span>}</span>
       </span>
       {state === 'lie' && <span className="pg-stamp pointer-events-none absolute right-1.5 top-1/2 -mt-[11px] rounded-[4px] border-2 border-[#ff4d5e] bg-[#1b0a10]/90 px-1.5 text-[12px] font-black leading-[18px] tracking-[0.04em] text-[#ff6b7a]">{locale === 'ko' ? '거짓!' : 'LIE!'}</span>}

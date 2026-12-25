@@ -53,7 +53,8 @@ export function IndianPokerResultModal({ winner, chips, reason, rounds, names, o
   const stats = matchStats(rounds);
   return (
     <div className={MODAL_BACKDROP} role="dialog" aria-modal="true" aria-labelledby="ip-result-title">
-      {won && <Fireworks />}
+      {/* its own layer under the card, so no confetti falls across the card's ad */}
+      {won && <div aria-hidden className="pointer-events-none fixed inset-0 z-0"><Fireworks /></div>}
       <div className={`${MODAL} hall-pop max-h-[92vh] overflow-y-auto`}>
         <button type="button" onClick={onClose} aria-label={t('end.close')} className={MODAL_CLOSE}><X size={16} /></button>
         <p className="font-mono text-[10px] font-bold tracking-[0.3em] text-(--accent)">{winner === 'draw' ? 'DRAW' : won ? 'WIN' : 'LOSE'}</p>
