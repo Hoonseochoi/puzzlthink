@@ -28,7 +28,9 @@ const MAP = join(root, 'src/i18n/routeNamespaces.ts');
 const DYNAMIC = { 'src/components/ClearRate.tsx': ['Logic', 'Slitherlink'] };
 // Files whose imports are not followed: the page that uses them sends those namespaces itself. 퍼즐의 탑's floor page
 // plays one game of many and sends that game's own route namespaces (puzzle-tower/play/[game]/layout.tsx).
-const OWN_MESSAGES = new Set(['src/components/puzzleTower/towerGames.tsx']);
+// GamePreview draws every game's picture out of the games' own parts; the pictures themselves have no words beyond Common,
+// and the header shows them on every page, so what else those parts could say is not sent for them.
+const OWN_MESSAGES = new Set(['src/components/puzzleTower/towerGames.tsx', 'src/components/GamePreview.tsx']);
 const write = process.argv.includes('--write');
 const problems = [];
 

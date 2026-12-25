@@ -9,10 +9,10 @@ import { GENRE, GENRE_LABEL } from '@/lib/gameGenre';
 import { GAME_NAMES, matchName } from '@/lib/gameSearch';
 import { byChart, isNewGame } from '@/lib/homeToday';
 import { useNow } from '@/lib/useNow';
+import { pushRecent } from '@/lib/recentGames';
 import { FitTile } from '../FitTile';
-import { pushRecent } from './homeData';
+import { GameArt } from '../GamePicture';
 import { homeClick } from './homeClick';
-import { GameArt } from './HomeTiles';
 
 /** Not in the catalogue, but what people look for by name too. */
 const PLACES = [

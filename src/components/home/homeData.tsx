@@ -2,7 +2,7 @@
 
 /** What the home pages share: the event cards, the races, the live feed and the podium pieces (HomeApp, HomeWeb and the
  *  rebuilt HomeToday read them from here). */
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Crown, Flame, Lightbulb, Play, Puzzle, Skull, Swords, Trophy, Zap, Search, TowerControl } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -26,13 +26,11 @@ import { clock as propClock } from '@/lib/propositionGoClient';
 import { chipStyle, useSkinWeeks } from '../BannerSkin';
 import { NEW, PUZZLE } from '@/lib/gameGroups';
 import { bannerSkin } from '@/lib/bannerSkins';
-import { GALAXY_CARD } from '@/lib/galaxyTheme';
-import type { SeasonId } from '@/lib/season';
+import { pushRecent, readRecent } from '@/lib/recentGames';
+import { SEASON_CARD, shade, tint } from '../GamePicture';
 
-export { NEW };
+export { NEW, SEASON_CARD, pushRecent, shade, tint };
 /** 오늘의 추천 on the phone home: set by the site owner. */
-/** The home card of a puzzle dressed for the season (useSeasonCards) instead of the game's tint: candy-cane stripes, then deep space. */
-export const SEASON_CARD: Record<SeasonId, CSSProperties> = { galaxy: GALAXY_CARD, christmas: { background: 'repeating-linear-gradient(135deg, #e23b4e 0 9px, #fff7f2 9px 18px)', boxShadow: 'inset 0 0 0 1px rgba(226,59,78,.45)' } };
 export const TODAY_PICK: GameId = 'slitherlink'; // 슬리더링크 지역대항전 (owner 12/01: takes 히든 워드: 라이어's place; the liar keeps its other entries); was 'hiddenWordLiar'
 export const CATS = ['all', 'new', 'original', 'versus', 'puzzle', 'hell'] as const;
 export type Cat = (typeof CATS)[number];
@@ -42,15 +40,6 @@ const HOME_HIDDEN: GameId[] = ['missingStudy'];
 export const newestGames = (games: readonly CatalogGame[]) => NEW.map((id) => games.find((g) => g.id === id)).filter((g): g is CatalogGame => !!g && !HOME_HIDDEN.includes(g.id));
 export const inCat = (g: CatalogGame, cat: Cat) => !HOME_HIDDEN.includes(g.id) && (
   cat === 'all' || (cat === 'new' && NEW.includes(g.id)) || (cat === 'original' && !!g.original) || (cat === 'puzzle' && PUZZLE.includes(g.id)) || (cat === 'versus' && !PUZZLE.includes(g.id)) || (cat === 'hell' && isHellNow(g.id)));
-
-const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-export const tint = (hex: string, a: number) => `rgba(${rgb(hex).join(', ')}, ${a})`;
-/** Mix a colour toward another (0 = itself, 1 = the other). */
-export const shade = (hex: string, t: number, to: string) => { const a = rgb(hex), b = rgb(to); return `rgb(${a.map((v, i) => Math.round(v * (1 - t) + b[i] * t)).join(', ')})`; };
-
-const RECENT_KEY = 'puzzlthink:home-recent';
-const readRecent = (): string[] => { try { const v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch { return []; } };
-export const pushRecent = (href: string) => { try { localStorage.setItem(RECENT_KEY, JSON.stringify([href, ...readRecent().filter((h) => h !== href)].slice(0, 8))); } catch { /* private mode */ } };
 
 export type Me = { ranks: Map<string, number>; recent: string[] };
 const NO_ME: Me = { ranks: new Map(), recent: [] };

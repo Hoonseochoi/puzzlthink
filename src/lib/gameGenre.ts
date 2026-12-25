@@ -35,6 +35,13 @@ export const GENRE_LABEL: Record<Genre, { ko: string; en: string }> = {
   word: { ko: '단어 게임', en: 'Word game' },
 };
 
+/** The order the genres are listed in (the phone menu, 게임 리스트, 바로 플레이): the most played first. */
+export const GENRES: readonly Genre[] = ['logic', 'board', 'mind', 'brain', 'word'];
+/** 게임 리스트 on one genre: '/game-list#board'. Already on that page, a link there changes the hash without telling anyone, so the menu says it too. */
+export const GENRE_EVENT = 'puzzlthink:genre';
+export const pickGenre = (genre: Genre | null) => { window.dispatchEvent(new CustomEvent(GENRE_EVENT, { detail: genre })); };
+export const genreOfHash = (hash: string): Genre | null => GENRES.find((g) => `#${g}` === hash) ?? null;
+
 const rank = (id: GameId) => { const i = POPULAR.indexOf(id); return i < 0 ? POPULAR.length : i; };
 const byPlays = (a: CatalogGame, b: CatalogGame) => rank(a.id) - rank(b.id);
 

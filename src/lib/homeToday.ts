@@ -41,6 +41,11 @@ export function byChart(games: readonly CatalogGame[], chart: readonly string[] 
   return games.map((g, i) => ({ g, k: at.get(g.id) ?? 1000 + i })).sort((a, b) => a.k - b.k).map((x) => x.g);
 }
 
+/** The last live order this page has seen, for a list that must not reorder under a finger: the phone menu keeps the order it opened with. */
+let lastChart: readonly string[] | undefined;
+export const rememberChart = (chart: readonly string[]) => { lastChart = chart; };
+export const knownChart = () => lastChart;
+
 /** 바로 한 판: where 혼자 풀기 and AI와 대전 lead. Fixed, so the target never changes under a finger. */
 export const QUICK: { solo: CatalogGame; ai: CatalogGame } = {
   solo: GAMES.find((g) => g.id === 'slitherlink') ?? GAMES[0],

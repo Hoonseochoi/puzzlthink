@@ -1,10 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ChevronDown, Grid2X2 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { GAMES } from '@/lib/gameCatalog';
+import { GENRE, GENRES, GENRE_LABEL } from '@/lib/gameGenre';
+import { byChart } from '@/lib/homeToday';
+
+/** By genre, each in play order; ↑ ↓ follow the same order. */
+const GROUPS = GENRES.map((genre) => ({ genre, games: byChart(GAMES.filter((g) => GENRE[g.id] === genre), undefined) }));
+/** A column each; the longest genre takes two, and short ones share. */
+const COLUMNS = GROUPS.reduce<(typeof GROUPS)[]>((cols, g) => {
+  const last = cols[cols.length - 1];
+  if (last && last.reduce((n, x) => n + x.games.length, g.games.length) <= 12) last.push(g); else cols.push([g]);
+  return cols;
+}, []);
+const ORDER = new Map(GROUPS.flatMap((g) => g.games).map((g, i) => [g.id, i]));
 
 type Variant = 'nav' | 'cta';
 
@@ -13,9 +25,10 @@ const TRIGGER: Record<Variant, string> = {
   cta: 'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#17201e] px-4 py-2.5 text-xs font-extrabold text-white transition hover:-translate-y-0.5',
 };
 
-/** Desktop dropdown listing every game. Closes on outside click, Esc, Tab and selection. */
+/** Desktop dropdown listing every game by genre, in columns. Closes on outside click, Esc, Tab and selection. */
 export default function GamesMenu({ variant, align = 'left' }: { variant: Variant; align?: 'left' | 'right' }) {
   const t = useTranslations('Common');
+  const lang = useLocale() === 'en' ? 'en' : 'ko';
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -89,21 +102,33 @@ export default function GamesMenu({ variant, align = 'left' }: { variant: Varian
           role="menu"
           aria-label={t('games')}
           onKeyDown={onMenuKey}
-          className={`absolute top-full z-50 mt-2 w-60 rounded-2xl border border-black/[0.08] bg-[#f8f6ef] p-1.5 shadow-[0_18px_50px_rgba(30,38,36,0.16)] ${align === 'right' ? 'right-0' : 'left-0'}`}
+          className={`absolute top-full z-50 mt-2 max-h-[calc(100dvh-6rem)] w-[min(960px,calc(100vw-4rem))] overflow-y-auto rounded-2xl border border-black/[0.08] bg-[#f8f6ef] p-3 shadow-[0_18px_50px_rgba(30,38,36,0.16)] ${align === 'right' ? 'right-0' : 'left-0'}`}
         >
-          {GAMES.map((game, index) => (
-            <Link
-              key={game.id}
-              ref={(node) => { itemRefs.current[index] = node; }}
-              href={game.href}
-              role="menuitem"
-              onClick={() => close()}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-extrabold text-[#17201e] outline-none transition hover:bg-white focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-[#17201e]/20"
-            >
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: game.color }} />
-              {t(game.id)}
-            </Link>
-          ))}
+          <div className="grid grid-cols-5 gap-x-2">
+            {COLUMNS.map((groups) => (
+              <div key={groups[0].genre} className={groups[0].games.length > 18 ? 'col-span-2' : ''}>
+                {groups.map(({ genre, games }) => (
+                  <div key={genre} role="group" aria-label={GENRE_LABEL[genre][lang]} className="mb-3">
+                    <p className="px-2.5 pb-1 pt-1.5 text-[12px] font-black tracking-[-0.02em] text-black/60">{GENRE_LABEL[genre][lang]}</p>
+                    <div className={games.length > 18 ? 'columns-2 gap-2' : ''}>
+                      {games.map((game) => (
+                        <Link
+                          key={game.id}
+                          ref={(node) => { itemRefs.current[ORDER.get(game.id)!] = node; }}
+                          href={game.href}
+                          role="menuitem"
+                          onClick={() => close()}
+                          className="flex break-inside-avoid items-center gap-2 rounded-lg px-2.5 py-[5px] text-[13px] font-extrabold leading-5 tracking-[-0.03em] text-[#17201e] outline-none transition hover:bg-white focus-visible:bg-white focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#17201e]/30"
+                        >
+                          <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: game.color }} /><span className="truncate" title={t(game.id)}>{t(game.id)}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
           <div className="mt-1 border-t border-black/[0.07] pt-1">
             <Link
               ref={(node) => { itemRefs.current[GAMES.length] = node; }}
