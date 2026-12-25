@@ -4,7 +4,6 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import AdBand from '@/components/AdBand';
-import SideStickyAd from '@/components/SideStickyAd';
 import { Tile } from '@/components/showHub/Parts';
 import RecapClient, { type RecapPick } from '@/components/yearRecap/RecapClient';
 import { RECAP_COPY } from '@/components/yearRecap/copy';
@@ -30,7 +29,7 @@ export default async function RecapPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[#f3f0e8] pb-20 text-[#17201e]">
       <RecapClient picks={picks} gameCount={GAMES.length} />
-      <div className="relative mx-auto max-w-5xl px-4"><SideStickyAd clear tone="light" /><AdBand className="pt-36" /></div>
+      <div className="mx-auto max-w-5xl px-4"><AdBand className="pt-36" /></div>
     </main>
   );
 }

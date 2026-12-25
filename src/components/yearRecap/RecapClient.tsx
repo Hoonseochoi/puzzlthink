@@ -56,6 +56,13 @@ function useRecap(): { state: State; retry: () => void } {
     return () => { alive = false; };
   }, [key, early]);
   const retry = () => setRound((n) => n + 1);
+  // This clock says open, the database's still says not yet (a device a little fast at 12/30 00:00): ask again shortly.
+  const tooEarly = phase === 'open' && !!key && got?.key === key && got.value === 'before';
+  useEffect(() => {
+    if (!tooEarly) return;
+    const id = setTimeout(() => setRound((n) => n + 1), 15_000);
+    return () => clearTimeout(id);
+  }, [tooEarly]);
   if (DEV && preview && preview !== '1') {
     if (!now) return { state: 'loading', retry };
     if (SAMPLES[preview]) return { state: SAMPLES[preview], retry };

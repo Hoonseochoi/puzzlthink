@@ -45,7 +45,7 @@ export const BOARD_SKINS: Record<BoardSkin['id'], BoardSkin> = {
     star: { edge: '#4a2810', grid: 'rgba(74,40,16,.2)', tints: STAR_TINTS.map((c) => mix(c, '#d9a55c', 0.3)), cross: 'rgba(58,29,12,.5)', stone: 'black' },
     nono: { stone: ['#5a4632', '#2c1c10', '#140b05'], hover: '#2f8f4e' },
     binairo: { bg: '#8a5a2c', cells: ['#ecc88c', '#e6bf80'], fixed: '#cf9f60', ring: '#a3211c' },
-    hex: { cells: ['#eeca8e', '#e6bd7c', '#f3d5a0'], frame: '#8a5526', dot: '#6b3f1c', num: '#3a1d0c', line: '#a3211c', cross: '#94683a', grid: '#c99a58' },
+    hex: { cells: ['#eeca8e', '#e6bd7c', '#f3d5a0'], frame: '#8a5526', dot: '#6b3f1c', num: '#3a1d0c', line: '#3a1d0c', cross: '#94683a', grid: '#c99a58' },
   },
   night: {
     id: 'night', paper: NIGHT_PAPER, frame: NIGHT_FRAME,

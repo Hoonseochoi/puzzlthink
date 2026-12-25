@@ -11,7 +11,7 @@ import { useAuth } from './AuthProvider';
 import { Stone } from './StoneAvatar';
 
 // Pages that are a game in progress even though they are not a catalogue game (as PieceNews / LaunchPopup skip them).
-const SKIP = ['/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-tower'];
+const SKIP = ['/recap', '/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-tower'];
 const FIRST_CHECK_MS = 3500; // after the new-icon, piece-news and crown popups had their turn
 const RETRY_MS = 2000;
 const MAX_TRIES = 20;

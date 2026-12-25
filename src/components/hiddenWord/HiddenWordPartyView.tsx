@@ -115,7 +115,7 @@ export default function HiddenWordPartyView({ code }: { code: string }) {
   return (
     <div className={SHELL} style={hwRootStyle('plus')} data-hw="plus">
       <RoomAlerts alerts={alerts} accent={HWP_ACCENT} joinText={t.room.joined} leaveText={t.room.left} />
-      <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/hidden-word-plus" backLabel={t.back} title={<>{t.title}<EditionMark label={t.edition} /></>} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={`${p.subtitle} · ${code.toUpperCase()}`}>
+      <GameHeader players={roomPlayers(state)} me={mySeat} backHref="/hidden-word-plus" backLabel={t.back} title={<>{t.title}<EditionMark label={t.edition} className="hidden sm:inline-block" /></>} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={`${p.subtitle} · ${code.toUpperCase()}`}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
         <GameMusic game="hidden_word_plus" playing={!!state && state.phase !== 'lobby' && state.phase !== 'finished'} />
         <span className="hidden sm:contents"><GameUpdates game="hidden_word_plus" /><BugReport /><LanguageSwitcher compact dark /></span>

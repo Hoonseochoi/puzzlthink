@@ -143,7 +143,7 @@ export default function GlobalHeader() {
     <>
     <header data-focus-hide className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#f3f0e8]/90 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" onClick={closeMenu}>
+        <Link href="/" aria-label="PUZZLTHINK" className="flex shrink-0 items-center gap-2.5" onClick={closeMenu}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark, a fixed small PNG */}
           <img src="/icons/icon-192.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0" decoding="async" />
           <span className={`whitespace-nowrap text-sm font-black tracking-[-0.03em] ${home ? appShortcut ? 'max-[399px]:hidden' : 'max-[339px]:hidden' : ''}`}>PUZZLTHINK</span>

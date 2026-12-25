@@ -28,7 +28,15 @@ export default function FriendSheet({ games, onClose }: { games: CatalogGame[]; 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab' || !box.current) return; // Tab stays inside, as in GameSearch
+      const all = [...box.current.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input')].filter((el) => el.offsetParent);
+      const first = all[0], last = all[all.length - 1];
+      if (!first) return;
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === box.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
     document.addEventListener('keydown', key);
     const { overflow } = document.body.style;
     document.body.style.overflow = 'hidden';

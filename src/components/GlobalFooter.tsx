@@ -46,7 +46,8 @@ export default function GlobalFooter() {
           <Link href="/privacy-policy" className="hover:text-black">{t('privacy')}</Link>
           <Link href="/terms" className="hover:text-black">{t('terms')}</Link>
           <Link href="/account-deletion" className="hover:text-black">{locale === 'en' ? 'Delete account' : '회원탈퇴'}</Link>
-          <span>© {new Date().getFullYear()}</span>
+          {/* the page's HTML may be older than the year (built at deploy): keep its text instead of a hydration error */}
+          <span suppressHydrationWarning>© {new Date().getFullYear()}</span>
         </div>
       </div>
     </footer>

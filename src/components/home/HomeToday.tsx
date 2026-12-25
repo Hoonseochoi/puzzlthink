@@ -67,12 +67,13 @@ function DateLine() {
   const locale = useLocale();
   const now = useNow();
   const text = !now ? ' ' : locale === 'ko' ? new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'long', timeZone: 'Asia/Seoul' }).format(now)
-    : new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(now);
+    : new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(now);
   return <p className="h-[18px] text-[12.5px] font-extrabold leading-[18px] tracking-[-0.02em] text-black/55 lg:text-[13.5px]">{text}</p>;
 }
 
-/** Desktop rail: my icon, name and this week's pieces, and the games played last; signed out, the way in. */
-function MyCard({ races }: { races: Races }) {
+/** My icon, name and this week's pieces, and the games played last; signed out, the way in. On the desktop rail always;
+ *  on phones and tablets for a signed-in member only (above 지금): the header already has the way in. */
+function MyCard({ races, className = '' }: { races: Races; className?: string }) {
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
   const { user, ready, nickname } = useAuth();
@@ -81,7 +82,7 @@ function MyCard({ races }: { races: Races }) {
   const name = nickname?.trim() || '';
   const piece = races.piece.find((r) => r.is_me), black = races.black.find((r) => r.is_me);
   return (
-    <section className="min-h-[98px] rounded-[24px] bg-white p-4 ring-1 ring-black/[.07]">
+    <section className={`min-h-[98px] rounded-[24px] bg-white p-4 ring-1 ring-black/[.07] ${ready && user ? '' : 'max-lg:hidden'} ${className}`}>
       {!ready ? null : user ? (
         <Link href={{ pathname: '/records', hash: 'my-icon' }} onClick={() => homeClick('me', 'records')} className="flex items-center gap-3 transition hover:opacity-85">
           <Stone name={name || 'me'} size={54} />
@@ -266,7 +267,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
 
         {/* the rail; on phones only 지금 is left of it, further down */}
         <aside className="contents lg:col-start-2 lg:row-start-1 lg:flex xl:row-span-2 lg:min-w-0 lg:flex-col lg:gap-6 lg:pt-6">
-          <div className="hidden lg:block"><MyCard races={races} /></div>
+          <MyCard races={races} className="order-6 mx-4 mt-7 sm:mx-6 lg:order-none lg:mx-0 lg:mt-0" />
           <section className="order-6 mt-7 lg:order-none lg:mt-0"><HomeNow rooms={rooms} /></section>
           <CrimeCard className="hidden lg:block" />
           {/* Sticky ads must be 300px wide or less and desktop-only (AdSense), so a fixed size and .ad-sticky-xl, which

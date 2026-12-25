@@ -64,7 +64,7 @@ export function Fireworks() {
     frame = window.requestAnimationFrame(tick);
     return () => { shots.forEach((s) => window.clearTimeout(s)); window.cancelAnimationFrame(frame); window.removeEventListener('resize', resize); };
   }, []);
-  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[101] h-full w-full" />;
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-0 h-full w-full" />;
 }
 
 

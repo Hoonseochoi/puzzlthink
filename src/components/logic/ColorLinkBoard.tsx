@@ -50,6 +50,12 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
       {Array.from({ length: n - 1 }, (_, i) => (
         <g key={`g${i}`} stroke={festive ? XMAS.grid : skin?.grid ?? '#e6dccb'} strokeWidth={0.02}><line x1={i + 1} y1={0} x2={i + 1} y2={n} /><line x1={0} y1={i + 1} x2={n} y2={i + 1} /></g>
       ))}
+      {/* On wood the greens, oranges and yellows are close to the board's own colour: a dark casing keeps every line readable. */}
+      {skin?.id === 'wood' && marks.map((m, e) => {
+        if (m !== 1) return null;
+        const [a, b] = edgeCells(n, e);
+        return <line key={`c${e}`} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke="#3a1d0c" strokeOpacity={0.6} strokeWidth={0.38} strokeLinecap="round" />;
+      })}
       {marks.map((m, e) => {
         const [a, b] = edgeCells(n, e);
         const x1 = (a % n) + 0.5, y1 = Math.floor(a / n) + 0.5, x2 = (b % n) + 0.5, y2 = Math.floor(b / n) + 0.5;

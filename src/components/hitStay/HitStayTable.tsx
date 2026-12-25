@@ -295,7 +295,7 @@ function Seat({ g, seat, name, persona, t, mySeat, acting, away, stamp }: {
         </div>
       </div>
       {/* the padding keeps the seat as tall as it was with smaller cards, so the ad under the table stays where it is */}
-      <div className="@container"><div className="flex flex-wrap gap-[2px] pb-4 pt-[18px] @min-[96px]:gap-[3px] @min-[96px]:py-3 sm:@min-[96px]:py-[17px] sm:@min-[186px]:pb-[13px] sm:@min-[186px]:pt-3">
+      <div className="@container"><div className="flex flex-wrap gap-[2px] pb-4 pt-[21px] @min-[90px]:pt-[18px] @min-[122px]:gap-[3px] @min-[122px]:py-3 sm:@min-[122px]:py-[17px] sm:@min-[186px]:pb-[13px] sm:@min-[186px]:pt-3">
         {hand.map((c, i) => <HsCard key={`${g.round}-${i}`} value={visible[i]} size="seat" delay={i < 3 ? i * 0.05 : 0} />)}
       </div></div>
       <p className="mt-1 flex items-center justify-between gap-1 truncate text-[9.5px] font-bold sm:text-[10px]">
