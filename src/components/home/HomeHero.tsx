@@ -2,15 +2,17 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ChevronLeft, ChevronRight, Swords } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, teamName, teamOf } from '@/lib/regionWar';
+import { useAuth } from '../AuthProvider';
 import SkinDecor, { SkinPattern, useHeroSkin } from '../BannerSkin';
 import { MiniBoard } from '../slitherlink/region/MiniBoard';
 import TowerArt from '../puzzleTower/TowerArt';
 import type { Races } from './homeData';
 import { useHomeEvents } from './homeData';
 import { homeClick } from './homeClick';
+import HomeMansionSlides from './HomeMansionSlides';
 import { useTimeLeft } from './HomeDaily';
 
 type Href = '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
@@ -29,14 +31,16 @@ const PropBoard = () => (
 );
 
 /**
- * The one hero: today's picks as cards to swipe, built from the events the home already knows (region war while a season
- * runs, then useHomeEvents). It never turns by itself, and only the first card's picture is in the server HTML.
+ * The one hero: today's picks as cards to swipe: 퍼즐 크라임 EP.2 (Korean home), then the events the home already knows (region
+ * war while a season runs, then useHomeEvents). The row never turns by itself, and only the first card's picture is in the
+ * server HTML.
  */
 export default function HomeHero({ races, glance, region }: { races: Races; glance: Glance | null; region: string | null | undefined }) {
   const t = useTranslations('HomeToday');
   const tc = useTranslations('Common');
   const locale = useLocale();
   const left = useTimeLeft();
+  const { user } = useAuth();
   const war = useHeroSkin('region');
   const events = useHomeEvents(races);
   const [at, setAt] = useState(0);
@@ -47,6 +51,13 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const ends = left(region);
   const cards: Card[] = [];
+  // 퍼즐 크라임 EP.2 first (owner 12/25), with its slideshow. The game itself is in Korean only, so the English home keeps its
+  // order. Fixed colours: this card is in the stored HTML. It opens at the game's own door (#enter), where a guest signs in.
+  const mansionFirst = locale === 'ko';
+  if (mansionFirst) cards.push({
+    key: 'ep2-slides', href: '/puzzle-mansion', hash: 'enter', icon: <Search size={13} />, tag: t('mansionTag'), title: t('crimeTitle'), sub: t('mansionSub'), subLong: t('mansionSubLong'), cta: user ? t('crimeCta') : t('mansionCta'),
+    bg: '#120f12', accent: '#f0c46a', ink: '#1b1206', decor: null, art: <HomeMansionSlides />,
+  });
   if (region !== null) cards.push({
     key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: ends ?? t('picks'), title: t('regionTitle'), sub: t('regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
     bg: war.bg, accent: '#ffd36e', ink: '#17201e', decor: <SkinPattern look={war.look} />,
@@ -59,7 +70,7 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
     const base = { key: e.key, icon: e.icon, tag: e.eyebrow, title: e.title, bg: e.bg, accent: e.accent, ink: e.skin.ink, decor: <SkinDecor skin={e.skin} />, leader: 'leader' in e ? e.leader : undefined };
     if (e.key === 'tower') cards.push({ ...base, href: '/puzzle-tower', tag: 'ORIGINAL', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: t('towerCta'),
       art: <span className="absolute -bottom-4 -right-5 block h-[200px] w-[200px] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] sm:right-2 sm:h-[270px] sm:w-[270px] lg:-bottom-6 lg:right-0 lg:h-[310px] lg:w-[310px] xl:right-4 xl:h-[380px] xl:w-[380px]"><TowerArt still id="hero" /></span> });
-    if (e.key === 'puzzlecrime') cards.push({ ...base, href: '/puzzle-mansion', title: t('crimeTitle'), sub: t('crimeSub'), cta: t('crimeCta'), decor: null,
+    if (e.key === 'puzzlecrime' && !mansionFirst) cards.push({ ...base, href: '/puzzle-mansion', title: t('crimeTitle'), sub: t('crimeSub'), cta: t('crimeCta'), decor: null,
       art: <span className="absolute inset-y-0 right-0 w-[66%] [mask-image:linear-gradient(90deg,transparent,#000_52%)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp (46 KB), only once the card comes near */}
         <img src="/puzzle-mansion/home-hero.webp" alt="" width={520} height={448} loading="lazy" decoding="async" className="h-full w-full object-cover object-[46%_40%]" />
@@ -89,7 +100,7 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
               {c.leader ? <span className="mt-1.5 flex w-full min-w-0 lg:mt-3 lg:[zoom:1.2]">{c.leader}</span>
                 : <span className="mt-1.5 line-clamp-2 break-keep text-[12.5px] font-bold leading-[17px] text-white/80 xl:hidden lg:text-[14px] lg:leading-5">{c.sub}</span>}
               <span className="mt-3 hidden max-w-[440px] break-keep text-[15px] font-bold leading-[23px] text-white/80 xl:line-clamp-2">{c.subLong ?? c.sub}</span>
-              <span className="mt-auto inline-flex h-[42px] max-w-full items-center gap-1.5 rounded-full px-[18px] text-[14px] font-black tracking-[-0.03em] shadow-[0_8px_20px_rgba(0,0,0,.28)] transition group-hover:gap-2.5 lg:h-[52px] lg:px-7 lg:text-[16.5px]" style={{ background: c.accent, color: c.ink }}><span className="truncate">{c.cta}</span><ArrowRight size={16} strokeWidth={2.8} className="shrink-0" /></span>
+              <span className="mt-auto inline-flex h-[42px] max-w-full items-center max-[359px]:max-w-none gap-1.5 rounded-full px-[18px] text-[14px] font-black tracking-[-0.03em] shadow-[0_8px_20px_rgba(0,0,0,.28)] transition group-hover:gap-2.5 lg:h-[52px] lg:px-7 lg:text-[16.5px]" style={{ background: c.accent, color: c.ink }}><span className="truncate">{c.cta}</span><ArrowRight size={16} strokeWidth={2.8} className="shrink-0" /></span>
             </span>
           </Link>
         ))}
