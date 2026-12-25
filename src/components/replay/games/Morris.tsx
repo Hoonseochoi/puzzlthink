@@ -23,9 +23,13 @@ export default function MorrisViewer({ match }: ViewerProps) {
         const line = (many ? `${t('round', { n: f.round })} · ` : '') + t('at', { who: name(at, frames[at - 1].state.turn), at: moveLabel(f.state.last) });
         return f.state.winner !== null && at < last ? `${line} · ${f.state.winner === 'draw' ? t('roundDraw') : t('roundWin', { who: name(at, f.state.winner) })}` : line;
       }}
+      better={(p) => (p.better.g === 'nine_mens_morris' ? moveLabel(p.better.a) : '')}
       turn={(at) => (frames[at].state.winner !== null ? null : name(at, frames[at].state.turn))}
       extra={(at) => <div className="mx-auto mt-3 grid max-w-[440px] grid-cols-2 gap-3 text-[11px] font-bold text-white/60">{([0, 1] as Player[]).map((p) => <div key={p}><p className="mb-1">{name(at, p)} · {t('hand')} {frames[at].state.hand[p]}</p><HandRow color={p} count={frames[at].state.hand[p]} /></div>)}</div>}>
-      {(at) => <MorrisBoard board={frames[at].state.board} last={frames[at].state.last} />}
+      {(at, hint) => {
+        const a = hint?.better.g === 'nine_mens_morris' ? hint.better.a : null, board = frames[at].state.board;
+        return <MorrisBoard board={board} last={a ? { ...a, remove: null } : frames[at].state.last} selected={a?.from} marks={a ? board.map((_, i) => (i === a.to ? 'target' : i === a.remove ? 'remove' : null)) : undefined} />;
+      }}
     </ReplayShell>
   );
 }

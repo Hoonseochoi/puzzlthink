@@ -11,7 +11,9 @@ import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { BTN, BTN_ACCENT, PANEL, SHELL, accentVars } from '@/components/ui/gameUi';
 import { type MatchReplay, fetchMatchReplay, matchGame } from '@/lib/matchRecords';
+import type { ReplayTips } from '@/lib/replay/tips';
 import type { GameId } from '@/lib/stats';
+import { ReplayTipsContext } from './ReplayAdvice';
 
 export type ViewerProps = { match: MatchReplay };
 
@@ -32,7 +34,7 @@ const VIEWERS: Partial<Record<GameId, ComponentType<ViewerProps>>> = {
 
 type State = { for: string; match: MatchReplay | null; failed: boolean };
 
-export default function ReplayClient() {
+export default function ReplayClient({ tips }: { tips: ReplayTips }) {
   const t = useTranslations('Replay');
   const { user, ready } = useAuth();
   const [state, setState] = useState<State | null>(null);
@@ -50,7 +52,7 @@ export default function ReplayClient() {
   if (state?.failed) return <Notice text={t('failed')}><button type="button" onClick={load} className={BTN_ACCENT}>{t('retry')}</button></Notice>;
   if (!state?.match) return <Notice text={t('missing')} />;
   const Viewer = state.match.moves || state.match.legacy ? VIEWERS[state.match.game] : undefined;
-  return Viewer ? <Viewer match={state.match} /> : <NoMoves match={state.match} />;
+  return Viewer ? <ReplayTipsContext.Provider value={tips}><Viewer match={state.match} /></ReplayTipsContext.Provider> : <NoMoves match={state.match} />;
 }
 
 /** A game that ended before moves were kept (or whose moves went when newer games came in). */

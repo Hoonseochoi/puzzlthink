@@ -23,9 +23,11 @@ export default function ThreeStoryOmokViewer({ match }: ViewerProps) {
         const line = round + t(f.last.k === 'move' ? 'tsoMove' : 'tsoPlace', { who: names[turnOf(frames[at - 1].state)] });
         return f.state.ending && at < last ? `${line} · ${f.state.winner === null ? t('roundDraw') : t('roundWin', { who: names[f.state.winner] })}` : line;
       }}
+      better={(p) => (p.better.g === 'three_story_omok' ? t(p.better.a.k === 'move' ? 'rvTsoMove' : 'rvTsoPlace') : '')}
       turn={(at) => (frames[at].state.ending ? null : names[turnOf(frames[at].state)])}>
-      {(at) => {
-        const { state: s, last: l } = frames[at];
+      {(at, hint) => {
+        const { state: s, last: l } = frames[at], a = hint?.better.g === 'three_story_omok' ? hint.better.a : null;
+        if (a) return <TsoBoard view={{ stacks: s.stacks, heights: true, selected: a.k === 'move' ? a.from : null, targets: [a.to], ghost: { cell: a.to, seat: me } }} />;
         return <TsoBoard view={{ stacks: s.stacks, heights: true, last: l && l.k !== 'pass' ? { from: l.k === 'move' ? l.from : undefined, to: l.to } : null, win: s.win?.cells ?? [] }} />;
       }}
     </ReplayShell>

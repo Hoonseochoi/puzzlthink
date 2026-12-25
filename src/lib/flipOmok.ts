@@ -378,6 +378,14 @@ function vct(board: Board, me: Player, charges: Charges, depth: number, deadline
   return null;
 }
 
+/** A win `me` (to move) can force from here, as its first move, or null when none was found in `budgetMs`. For the advice in 복기. */
+export function findForcedWin(board: Board, me: Player, charges: Charges, budgetMs = 200): FlipMove | null {
+  const five = fivePoints(board, me)[0];
+  if (five !== undefined) return { at: five, flip: false };
+  const start = Date.now();
+  return vcf(board, me, charges, 6, start + budgetMs * 0.5) ?? vct(board, me, charges, 2, start + budgetMs);
+}
+
 /** COCO's move for `me` with `charges` left (pass zero charges for `me` to forbid a 뒤집기, e.g. a timed-out turn). */
 export function chooseMove(board: Board, me: Player, charges: Charges, difficulty: FlipDifficulty = 'normal'): FlipMove {
   const foe = other(me);

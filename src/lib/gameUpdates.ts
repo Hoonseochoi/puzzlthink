@@ -321,9 +321,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3층 오목', en: 'Three-Story Omok' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/20', icon: Trophy,
@@ -1371,9 +1371,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '컬러 링크', en: 'Color Link Duel' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/25', icon: Sparkles,
@@ -1401,9 +1401,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '뒤집기 오목', en: 'Flip Omok' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/28', icon: Bot,
@@ -1461,9 +1461,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '레이저 장기', en: 'Laser Janggi' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/29', icon: Bot,
@@ -1501,9 +1501,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '모노레일', en: 'Monorail' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/27', icon: Trophy,
@@ -1521,9 +1521,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '나인 멘스 모리스', en: "Nine Men's Morris" },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/26', icon: Sparkles,
@@ -1541,9 +1541,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '러시아장기', en: 'Russian Janggi' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/25', icon: Sparkles,
@@ -1576,9 +1576,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '십이장기', en: '12 Janggi' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/25', icon: Sparkles,
@@ -1641,9 +1641,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '포인트 오목', en: 'Point Gomoku' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/27', icon: Trophy,
@@ -1676,9 +1676,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/25', icon: Sparkles,
@@ -1706,9 +1706,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '12/25', icon: Sparkles,
@@ -1741,9 +1741,9 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '블라인드 오목', en: 'Blind Gomoku' },
     items: [
       {
-        date: '12/25', icon: History,
-        ko: { title: '기록실에서 지난 대국을 복기할 수 있어요', desc: '로그인하고 둔 판은 기록실의 「내 대전 기록」에 모이고, 복기 버튼으로 첫 수부터 마지막 수까지 한 수씩 다시 볼 수 있어요. 지금부터 두는 판이 최근 50판까지 남아요.' },
-        en: { title: 'Replay your past games in Records', desc: 'Games you play signed in are collected under “My matches” in Records, where Replay steps through them from the first move to the last. Games from now on are kept, up to your latest 50.' },
+        date: '12/26', icon: History,
+        ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
+        en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
       },
       {
         date: '11/26', icon: Sparkles,
