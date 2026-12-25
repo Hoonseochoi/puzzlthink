@@ -19,8 +19,8 @@ const SEEN_EVENT = 'game-updates-seen';
 const subscribe = (fn: () => void) => { window.addEventListener(SEEN_EVENT, fn); return () => window.removeEventListener(SEEN_EVENT, fn); };
 const readSeen = (game: string) => { try { return localStorage.getItem(seenKey(game)); } catch { return null; } };
 
-/** "업데이트" badge for a game's header: tap for that game's update notes (src/lib/gameUpdates.ts). Nothing when it has none. */
-export default function GameUpdates({ game }: { game: string }) {
+/** "업데이트" badge for a game's header (`wide`: keeps its word on phones, where a header has no room for it): tap for that game's update notes (src/lib/gameUpdates.ts). Nothing when it has none. */
+export default function GameUpdates({ game, wide = false }: { game: string; wide?: boolean }) {
   const log = GAME_UPDATES[game];
   const en = useLocale() === 'en';
   const t = en ? COPY.en : COPY.ko;
@@ -37,7 +37,7 @@ export default function GameUpdates({ game }: { game: string }) {
   return <>
     <button type="button" data-focus-hide onClick={show} className="relative inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#3ddc97] to-[#2bb8ff] px-2.5 py-1 text-[10px] font-black tracking-[0.12em] text-[#06231a] shadow-[0_0_16px_rgba(61,220,151,.45)] transition hover:brightness-110 active:scale-95">
       {seen !== stamp && <span className="absolute -right-0.5 -top-0.5 flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#ff4d5e] opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-[#ff4d5e]" /></span>}
-      <Sparkles size={11} />{t.tag}
+      <Sparkles size={11} className={wide ? undefined : 'max-sm:h-3.5 max-sm:w-3.5'} /><span className={wide ? undefined : 'max-sm:sr-only'}>{t.tag}</span>
     </button>
     {open && createPortal(
       <div role="dialog" aria-modal="true" aria-label={t.title(name)} className="fixed inset-0 z-[60] flex items-end justify-center bg-black/55 p-0 backdrop-blur-sm sm:items-center sm:p-4" onClick={() => setOpen(false)}>
@@ -88,7 +88,7 @@ export function GameUpdatesSection({ game, tone = 'dark' }: { game: string; tone
     <section className={`flex flex-col rounded-2xl border p-4 sm:p-5 ${dark ? 'border-white/10 bg-white/[0.035]' : 'border-black/10 bg-white/70'}`}>
       <div className="flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-[15px] font-black"><History size={16} className="text-(--accent)" />{en ? 'Updates' : '업데이트'}</h3>
-        <GameUpdates game={key} />
+        <GameUpdates game={key} wide />
       </div>
       <ul className="mt-3 space-y-1.5">
         {latest.map((item, i) => {

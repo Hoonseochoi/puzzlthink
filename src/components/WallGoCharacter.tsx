@@ -14,6 +14,7 @@ export default function WallGoCharacter({ player, selected = false, label, class
   const colors = useContext(WallGoVariant) === 2 ? V2_PLAYER_COLORS : PLAYER_COLORS;
   return (
     <span
+      data-piece=""
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

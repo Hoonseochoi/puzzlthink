@@ -48,6 +48,18 @@ button:disabled { cursor: default; }
 @keyframes roomAlertIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes readyGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.0), 0 0 18px var(--ready-glow, rgba(232,193,112,.45)); } 50% { box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 34px var(--ready-glow, rgba(232,193,112,.7)); } }
 @keyframes rjDrop { 0% { opacity: 0; transform: translateY(-55%); } 55% { opacity: 1; transform: translateY(4%); } 75% { transform: translateY(-3%); } 100% { transform: none; } }
+/* Board games (벽바둑, 컬러 링크, 러시아장기): a wall grows from its middle and glints, a stone pops in, a covered cup rings. Once per move. */
+@keyframes gmWallX { 0% { transform: scaleX(0); filter: brightness(1.9); } 45% { transform: none; filter: brightness(1.9); } 100% { transform: none; filter: none; } }
+@keyframes gmWallY { 0% { transform: scaleY(0); filter: brightness(1.9); } 45% { transform: none; filter: brightness(1.9); } 100% { transform: none; filter: none; } }
+@keyframes gmPop { 0% { opacity: 0; transform: scale(.4); } 65% { opacity: 1; transform: scale(1.1); } 100% { transform: none; } }
+@keyframes gmFade { from { opacity: 0; } }
+@keyframes gmRing { 0% { opacity: 0; transform: scale(.55); } 30% { opacity: .9; } 100% { opacity: 0; transform: scale(1.12); } }
+.gm-wall-x { animation: gmWallX .5s ease-out; }
+.gm-wall-y { animation: gmWallY .5s ease-out; }
+.gm-pop { transform-box: fill-box; transform-origin: center; animation: gmPop .2s ease-out; }
+.gm-fade { animation: gmFade .4s ease-out; }
+.gm-ring { opacity: 0; animation: gmRing .5s .16s ease-out; }
+@media (prefers-reduced-motion: reduce) { .gm-wall-x, .gm-wall-y, .gm-pop, .gm-fade, .gm-ring { animation: none; } }
 @keyframes h13PassPop { 0% { opacity: 0; transform: translateY(4px) scale(.72); } 65% { opacity: 1; transform: translateY(-2px) scale(1.08); } 100% { transform: none; } }
 .h13-pass-pop { animation: h13PassPop .38s cubic-bezier(.2,.9,.3,1.2) both; }
 @keyframes heartPop { 0% { transform: scale(1); } 30% { transform: scale(1.45) rotate(-8deg); } 55% { transform: scale(.88); } 80% { transform: scale(1.08); } 100% { transform: none; } }

@@ -1324,6 +1324,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '컬러 링크', en: 'Color Link Duel' },
     items: [
       {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '판이 도톰해지고 말이 톡 놓여요', desc: '판 모양의 가장자리에 종이 두께가 보여서 빈 곳과 칸이 또렷하게 나뉘고, 말을 놓을 때 톡 튀어나와요.' },
+        en: { title: 'A thicker board, and stones that pop in', desc: 'The edge of the paper now shows, so cells and gaps are easy to tell apart, and stones pop in as they are placed.' },
+      },
+      {
         date: '12/02', icon: Flame,
         ko: { title: 'HELL UPDATE: 매우 어려움 AI가 모든 수를 읽어요', desc: '매우 어려움 AI가 이제 둘 수 있는 모든 배치를 읽고, 상대가 둘 곳이 가장 적게 남는 수를 골라요. 상대가 끝낼 수 있는 수는 미리 읽어서 피하니, 한 수 한 수 더 조심해서 두세요.' },
         en: { title: 'HELL UPDATE: Very Hard now reads every move', desc: 'The Very Hard AI now reads every placement and picks the one that leaves you the fewest places to go. It reads ahead and steers clear of moves that would let you finish it, so every stone counts.' },
@@ -1464,6 +1469,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '러시아장기', en: 'Russian Janggi' },
     items: [
       {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '덮으면 테두리가 번쩍여요', desc: '큰 말로 작은 말을 덮으면 그 자리에 덮은 쪽 색 테두리가 번져서, 어디가 덮였는지 바로 보여요.' },
+        en: { title: 'A ring shows where a cup was covered', desc: 'When a bigger cup goes over a smaller one, a ring in the mover’s color spreads on that cell, so you can see what was covered.' },
+      },
+      {
         date: '12/02', icon: Scale,
         ko: { title: '매우 어려움이 헬모드에서 빠졌어요', desc: '늘 이기는 수순이 발견돼서, 블랙피스 경쟁전 2W(12/2)부터 러시아장기는 헬모드 목록과 블랙피스 집계에서 빠져요. 1W 기록과 인증서, 아이콘은 그대로 남아요.' },
         en: { title: 'Very Hard leaves Hell Mode', desc: 'A line that always beats it was found, so from black piece week 2 (12/2) Russian Janggi is off the Hell Mode list and the black piece count. Week 1 records, certificates and icons stay.' },
@@ -1488,6 +1498,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   janggi: {
     name: { ko: '십이장기', en: '12 Janggi' },
     items: [
+      {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '나무판에서 두고, 말이 움직여요', desc: '판이 검은 바탕에서 나무판으로 바뀌었어요. 말은 미끄러져 옮겨 가고, 말을 잡으면 그 칸에 테두리가 번쩍여요.' },
+        en: { title: 'A wooden board, and pieces that move', desc: 'The black board is now wood. Pieces glide to their new cell, and a ring flashes where one is captured.' },
+      },
       {
         date: '11/27', icon: Trophy,
         ko: { title: '王을 잡은 수가 표시된 뒤 결과가 떠요', desc: '대국이 끝나면 王을 잡은 말에 테두리가, 잡힌 王과 마지막 이동에 표시가 나타나요. 적진에 들어가 이긴 王도 빛나요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
@@ -1569,6 +1584,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '판이 석판으로 바뀌고 말이 움직여요', desc: '칸마다 입체감이 생겼고, 말은 미끄러지듯 옮겨 가고 새 벽은 반짝이며 세워져요. AI가 어디에 벽을 세웠는지 바로 보여요.' },
+        en: { title: 'A slate board, and pieces that move', desc: 'The tiles have depth, pieces glide to their new cell, and a new wall glints as it goes up, so you can see where the AI built.' },
+      },
+      {
         date: '11/27', icon: Trophy,
         ko: { title: '마지막 판을 본 뒤 결과가 떠요', desc: '게임이 끝나면 마지막 벽이 세워진 판이 잠깐 보인 뒤 결과가 떠요. 잠깐 기다리거나 화면을 누르면 결과 창이 열려요.' },
         en: { title: 'See the final board before the result', desc: 'When the game ends the board with its last walls stays up for a moment before the result. Wait a moment or tap anywhere to open the result.' },
@@ -1588,6 +1608,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '판에 입체감이 생기고 말이 움직여요', desc: '칸과 나무 테두리에 깊이가 생겼고, 말은 미끄러지듯 옮겨 가고 새 벽은 반짝이며 세워져요. AI가 어디에 벽을 세웠는지 바로 보여요.' },
+        en: { title: 'A deeper board, and pieces that move', desc: 'The tiles and the wooden frame have depth, pieces glide to their new cell, and a new wall glints as it goes up, so you can see where the AI built.' },
+      },
       {
         date: '12/17', icon: Sparkles,
         ko: { title: '벽바둑 II만의 첫 화면', desc: '들어오면 말이 움직이고 벽이 세워지는 판과 큰 「AI와 바로 대전」 버튼이 먼저 보여요. 3인전·1:1은 버튼 아래 칩으로 골라요.' },

@@ -19,7 +19,7 @@ export default function LanguageSwitcher({ compact = false, dark = false }: { co
       onClick={() => { closeLanguageHint(); router.replace(pathname, { locale: nextLocale }); }}
       className={dark ? 'inline-flex items-center gap-2 rounded-md border border-white/15 bg-white/5 px-3 py-2 text-xs font-extrabold uppercase text-white/80 transition hover:bg-white/10' : 'inline-flex items-center gap-2 rounded-full border border-black/10 bg-white/70 px-3 py-2 text-xs font-extrabold uppercase shadow-sm transition hover:bg-white'}
     >
-      <Languages size={14} />
+      <Languages size={14} className={compact && dark ? 'hidden sm:block' : undefined} />
       {compact ? nextLocale : `${locale} · ${nextLocale}`}
     </button>
   );

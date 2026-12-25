@@ -66,14 +66,23 @@ export default function CldBoard({ board, draft = [], lastCells = [], paths, bad
       onPointerUp={(event) => { if (dragging.current) { dragging.current = false; onStroke?.('end', cellAt(event)); } }}
       onPointerCancel={() => { if (dragging.current) { dragging.current = false; onStroke?.('end', -1); } }}
     >
-      <rect x={-0.12} y={-0.12} width={span + 0.24} height={span + 0.24} rx={0.3} fill="#2a2470" />
-      <rect x={0} y={0} width={span} height={span} rx={0.12} fill="#f7f2e8" />
+      <defs>
+        <linearGradient id="cld-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3b3392" /><stop offset=".5" stopColor="#2a2470" /><stop offset="1" stopColor="#1e1a55" /></linearGradient>
+        <radialGradient id="cld-paper" cx="32%" cy="18%" r="100%"><stop offset="0" stopColor="#fffcf4" /><stop offset=".55" stopColor="#f7f2e8" /><stop offset="1" stopColor="#ece2cd" /></radialGradient>
+      </defs>
+      <rect x={-0.12} y={-0.12} width={span + 0.24} height={span + 0.24} rx={0.3} fill="url(#cld-frame)" />
+      <rect x={0} y={0.05} width={span} height={span} rx={0.12} fill="#14113c" opacity={0.6} />
+      <rect x={0} y={0} width={span} height={span} rx={0.12} fill="url(#cld-paper)" />
       {Array.from({ length: span - 1 }, (_, i) => (
         <g key={`g${i}`} stroke="#e1d6c2" strokeWidth={0.025}><line x1={i + 1} y1={0} x2={i + 1} y2={span} /><line x1={0} y1={i + 1} x2={span} y2={i + 1} /></g>
       ))}
       {/* Cells outside the board's shape: gaps in the paper. */}
       {board.map((k, cell) => (k === CLD_WALL && cell % CLD_N < span && Math.floor(cell / CLD_N) < span
         ? <rect key={`w${cell}`} x={cell % CLD_N - 0.012} y={Math.floor(cell / CLD_N) - 0.012} width={1.024} height={1.024} fill="#2a2470" />
+        : null))}
+      {/* The paper has a thickness: its lower edge shows wherever a gap lies under a cell. */}
+      {board.map((k, cell) => (k === CLD_WALL && cell >= CLD_N && board[cell - CLD_N] !== CLD_WALL && cell % CLD_N < span && Math.floor(cell / CLD_N) < span
+        ? <g key={`e${cell}`}><rect x={cell % CLD_N} y={Math.floor(cell / CLD_N)} width={1} height={0.2} fill="#14113c" opacity={0.45} /><rect x={cell % CLD_N} y={Math.floor(cell / CLD_N)} width={1} height={0.09} fill="#cdbf9f" /></g>
         : null))}
       {/* Lines: a light tint under each cell they use, then the line itself. */}
       {paths && paths.map((p, k) => {
@@ -110,7 +119,7 @@ export default function CldBoard({ board, draft = [], lastCells = [], paths, bad
       {board.map((k, cell) => {
         if (k <= 0) return null;
         const [cx, cy] = center(cell);
-        return <ColorStone key={`s${cell}`} id="cld" k={k} cx={cx} cy={cy} r={0.39} mood={bad.includes(k) ? 'worried' : 'idle'} color={cldColor(k)} label={letterOf(k)} />;
+        return <g key={`s${cell}`} className="gm-pop"><ColorStone id="cld" k={k} cx={cx} cy={cy} r={0.39} mood={bad.includes(k) ? 'worried' : 'idle'} color={cldColor(k)} label={letterOf(k)} /></g>;
       })}
       {draft.map(([cell, k]) => {
         const [cx, cy] = center(cell);
@@ -119,7 +128,7 @@ export default function CldBoard({ board, draft = [], lastCells = [], paths, bad
             <circle cx={cx} cy={cy} r={0.47} fill="none" stroke="#7c6cff" strokeWidth={0.05} strokeDasharray="0.14 0.08">
               <animateTransform attributeName="transform" type="rotate" from={`0 ${cx} ${cy}`} to={`360 ${cx} ${cy}`} dur="6s" repeatCount="indefinite" />
             </circle>
-            <ColorStone id="cld" k={k} cx={cx} cy={cy} r={0.39} mood="happy" color={cldColor(k)} label={letterOf(k)} />
+            <g className="gm-pop"><ColorStone id="cld" k={k} cx={cx} cy={cy} r={0.39} mood="happy" color={cldColor(k)} label={letterOf(k)} /></g>
           </g>
         );
       })}
