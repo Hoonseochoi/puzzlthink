@@ -7,6 +7,7 @@ import { useLocale } from 'next-intl';
 import { BookOpen, Check, Crown, Link2, RotateCcw, Share2 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -134,12 +135,15 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd25e] py-4 text-[17px] font-black text-[#2a1c00] shadow-[0_8px_30px_rgba(255,200,80,.35)] transition active:scale-[.98]">
           <RotateCcw size={19} />{c.again}
         </button>
+        <GuideNudge path="/three-doors" lost={n === 0} className="mt-3" />
         <div className="mt-3 grid grid-cols-3 gap-2">
+          <KakaoShareButton className="min-h-[44px] !gap-1 !px-1 whitespace-nowrap" label={c.kakao} get={() => ({ title: c.shareTitle(n, x), description: c.shareText(n, x, pct), imageUrl: `/api/three-doors/${final.run}?l=${en ? 'en' : 'ko'}`, url, buttonTitle: c.shareButton, kind: 'play' })} />
+          <SocialShareButtons inline url={url} text={c.shareTitle(n, x)} buttonClassName="min-h-[44px] !gap-1 !px-1 whitespace-nowrap" />
+        </div>
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => void nativeShare()} className="flex items-center justify-center gap-1.5 rounded-[10px] bg-white/10 px-3 py-2.5 text-xs font-black ring-1 ring-white/15 active:scale-[.98]"><Share2 size={15} />{c.share}</button>
-          <KakaoShareButton label={c.kakao} get={() => ({ title: c.shareTitle(n, x), description: c.shareText(n, x, pct), imageUrl: `/api/three-doors/${final.run}?l=${en ? 'en' : 'ko'}`, url, buttonTitle: c.shareButton, kind: 'play' })} />
           <button type="button" onClick={() => void copy()} className="flex items-center justify-center gap-1.5 rounded-[10px] bg-white/10 px-3 py-2.5 text-xs font-black ring-1 ring-white/15 active:scale-[.98]">{copied ? <Check size={15} /> : <Link2 size={15} />}{copied ? c.copied : c.copy}</button>
         </div>
-        <SocialShareButtons url={url} text={c.shareTitle(n, x)} className="mt-2" />
         <GameReviews game="three_doors" className="mt-4" />
         {/* 「SNS에 공유해 주세요!」 below the ad and the buttons (MomentShare): a new best */}
         {newBest && <MomentCard className="mt-4" moment={{ kind: 'record', game: 'three-doors', url, text: `${c.shareTitle(n, x)} · ${c.newBest}` }} />}

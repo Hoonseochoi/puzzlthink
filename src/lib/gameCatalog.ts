@@ -8,7 +8,7 @@ export interface CatalogGame {
   href: '/ice-delivery' | '/puzzle-cube' | '/puzzle-snug' | '/parking' | '/three-doors' | '/fog-slither' | '/mystery-sign' | '/choice-holdem' | '/missing-study' | '/hidden-word-liar' | '/proposition-go' | '/sniper-holdem' | '/hidden-word' | '/hidden-word-plus' | '/equation-signal' | '/equation-tower' | '/gradation' | '/card-janggi' | '/color-link-duel' | '/hit-stay' | '/time-auction' | '/mine-of-oblivion' | '/three-story-omok' | '/gold-silver-bronze' | '/point-omok' | '/2048' | '/magic-square' | '/block-stack' | '/four-three' | '/binairo' | '/one-stroke' | '/color-link' | '/star-battle' | '/nurikabe' | '/hitori' | '/kenken' | '/light-up' | '/kakuro' | '/hex-slitherlink' | '/masyu' | '/nonogram' | '/two-sided-poker' | '/monorail' | '/flip-omok' | '/nine-mens-morris' | '/wallgo-2' | '/slitherlink' | '/gyulhap' | '/indian-poker' | '/hexagon' | '/piggy-bank' | '/nemo-count' | '/black-white' | '/black-white-2' | '/laser-janggi' | '/blind-gomoku' | '/wallgo' | '/russian-roulette' | '/heavy13' | '/janggi' | '/russian-janggi' | '/play';
   /** Accent color, matching the home page cards. */
   color: string;
-  /** Whether the game page renders a long-form guide below the board (anchored at #guide). */
+  /** Whether the game page renders a long-form guide below the board (anchored at #guide) and has its own page at `${href}/guide`. */
   hasGuide: boolean;
   /**
    * AI 헬모드 ('매우 어려움', difficulty id 'hell'). `query` is put before `difficulty=hell` on the start link

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Eye, RotateCcw, SkipForward, Target, Timer, Trophy } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -173,6 +174,7 @@ export default function EquationSignalGame() {
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the rounds after them */}
               <ResultAd placement="puzzle" className="mt-1" />
               {!tower && <button type="button" onClick={() => start()} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.again}</button>}
+              <GuideNudge path="/equation-signal" lost={score <= 0} className="mt-2" />
               {!tower && <p className="mt-3 text-center text-xs text-white/40">{c.best(best)}</p>}
               <ul className="mt-4 space-y-1.5">{played.map((p, i) => (
                 <li key={`${p.answer}-${i}`} className="flex items-center justify-between gap-2 rounded-md bg-black/25 px-2.5 py-1.5 text-[11px]">

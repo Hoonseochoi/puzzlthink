@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowLeftRight, Check, ChevronDown, Flag, GraduationCap, Loader2, Megaphone, RotateCcw, SkipForward, Target, Trophy, WifiOff, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import BugReport from '@/components/BugReport';
@@ -299,6 +300,7 @@ export default function MysterySignGame() {
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); the problems after them */}
               <ResultAd placement="puzzle" className="mt-1" />
               <button type="button" disabled={busy} onClick={start} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{c.again}</button>
+              <GuideNudge path="/mystery-sign" lost={run.solved === 0} className="mt-2" />
               <p className="mt-3 text-center text-xs text-white/45">{run.recorded ? c.recorded : user ? '' : c.notRecorded}{best > 0 ? ` · ${c.best(best)}` : ''}</p>
 
               <p className={`${PANEL_TITLE} mt-5`}>{c.problems}</p>

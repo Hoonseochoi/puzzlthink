@@ -20,6 +20,7 @@ import GameUpdates from '@/components/GameUpdates';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import GameBackLink from '@/components/ui/GameBackLink';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import { MomentCard } from '@/components/MomentShare';
 import PlayAreaAd from '@/components/PlayAreaAd';
@@ -529,6 +530,7 @@ function ChallengeResult({ t, outcome, ms, prevRank, cta, btn, chip, card, muted
       <div className="flex flex-wrap gap-1.5">
         <button type="button" onClick={onList} className={o?.won ? cta : btn}><List size={15} />{t('toMaps')}</button>
       </div>
+      <GuideNudge path="/puzzle-snug" className="mt-2" lost={why === 'giveup'} clear={o && !o.flag && !o.stolen ? { game: 'puzzle_snug', level: o.hole ? 'hole' : 'normal', ms: o.ms } : null} />
       {o && o.maps > 0 && (
         <p className="mt-2 flex items-center justify-center gap-2 text-center text-[11.5px] font-black text-[#cfc4ff]">
           {t('resStanding', { p: o.myPoints, maps: o.maps })}

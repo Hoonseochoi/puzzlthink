@@ -2095,6 +2095,23 @@ for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'color
   if (log) log.items = [...(skinned ? [NEW_BOARDS] : []), PLAY_FEEL, ...log.items].sort(newestFirst);
 }
 
+// 「공략 보시고 다시 해볼까요?」 on the result screens (src/components/GuideNudge.tsx, 12/26): every game whose own result has it.
+const NO_GUIDE_NUDGE = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion', 'hidden_word_liar', 'two_sided_poker']);
+const TIMED_NUDGE = new Set(['slitherlink', 'fog_slither', 'masyu', 'nonogram', 'starbattle', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'nurikabe', 'hitori', 'kenken',
+  'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'ice_delivery', 'sudoku']);
+const CLEAR_ONLY = new Set(['puzzle_cube', 'parking', 'ice_delivery']); // nothing there counts as a loss
+for (const [key, log] of Object.entries(GAME_UPDATES)) {
+  if (NO_GUIDE_NUDGE.has(key)) continue;
+  const when = CLEAR_ONLY.has(key) ? { ko: '평균보다 오래 걸려 클리어하면', en: 'When you clear a board slower than average' }
+    : TIMED_NUDGE.has(key) ? { ko: '클리어하지 못했거나 평균보다 오래 걸려 클리어하면', en: 'When you miss a clear, or clear slower than average' }
+      : { ko: '아쉽게 진 판에는', en: 'After a loss' };
+  log.items = [{
+    date: '12/26', icon: Lightbulb,
+    ko: { title: '결과 화면에서 바로 공략 보기', desc: `${when.ko} 결과 화면에 이 게임의 공략으로 가는 파란 버튼이 나와요. 공략을 보고 다시 도전해 보세요.` },
+    en: { title: 'The guide, right on the result screen', desc: `${when.en}, the result screen shows a blue button to this game's guide. Read it and try again.` },
+  } satisfies GameUpdate, ...log.items].sort(newestFirst);
+}
+
 // The January season look, 은하 / Galaxy (src/lib/season.ts): it starts by itself at 2027-01-01 00:00 KST, and so do its notes.
 const GALAXY_LOOK: Record<string, { ko: string; en: string }> = {
   slitherlink: { ko: '그은 선은 별이 박힌 빛줄기가 되고, 고리를 완성하면 별이 차례로 켜지며 은하가 펼쳐져요. 공유 카드도 은하로 바뀌어요.', en: 'Your lines are beams set with stars; close the loop and they light up in turn as a galaxy opens. Share cards change too.' },

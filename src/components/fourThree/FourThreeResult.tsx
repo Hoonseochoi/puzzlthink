@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Crown, Gem, RotateCcw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import HomeButton from '@/components/ui/HomeButton';
 import { BTN_ACCENT, KICKER, MODAL_BACKDROP } from '@/components/ui/gameUi';
@@ -46,6 +47,7 @@ function FourThreeResultInner({ room, mySeat, onAgain, waitingLabel }: {
           {onAgain ? <button type="button" onClick={onAgain} className={`py-3 ${BTN_ACCENT}`}><RotateCcw size={14} />{t('again')}</button>
             : <span className="flex items-center justify-center text-[11px] text-white/45">{waitingLabel}</span>}
         </div>
+        <GuideNudge path="/four-three" lost={mine === 'loss'} className="mt-2" />
         <GameReviews game="four_three" className="mt-4" />
       </section>
     </div>

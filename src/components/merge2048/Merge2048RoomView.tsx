@@ -23,6 +23,7 @@ import { BlockFace, M2Board, M2MiniBoard, M2_ACCENT, M2_INK, StatBox, clock, use
 import { useM2Game } from './useM2Game';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 import RoomLobbyAd from '@/components/RoomLobbyAd';
 
@@ -231,6 +232,7 @@ export default function Merge2048RoomView({ code }: { code: string }) {
                 ? <button type="button" onClick={() => dispatch({ t: 'start' })} disabled={seated < M2_MIN_PLAYERS} className={`${BTN_ACCENT} py-3`}><RotateCcw size={14} />{to('rematch')}</button>
                 : <button type="button" onClick={() => setResultOpen(false)} className={`${BTN} py-3`}>{to('rematchWait')}</button>}
             </div>
+            <GuideNudge path="/2048" lost={mySeat !== null && m2Outcome(state, mySeat) === 'loss'} className="mt-2" />
             {me?.isHost && (
               <div className="mt-3 grid grid-cols-2 gap-2">{M2_MINUTE_OPTIONS.map((m) => <button key={m} type="button" onClick={() => dispatch({ t: 'config', minutes: m })} className={`py-2 ${seg(state.minutes === m)}`}>{to('minutes', { n: m })}</button>)}</div>
             )}

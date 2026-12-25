@@ -26,6 +26,7 @@ import { ClockPill } from '@/components/ui/PuzzleHud';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
 import PlayAreaAd from '@/components/PlayAreaAd';
 import ResultAd from '@/components/ResultAd';
+import GuideNudge from '@/components/GuideNudge';
 import GameReviews from '@/components/reviews/GameReviews';
 
 const COLORS = ['#8f7cff', '#ff6b8a', '#4ac9ff', '#8ce06b'];
@@ -182,6 +183,7 @@ export default function SlitherRoomView({ code }: { code: string }) {
               {/* the result's ad in 다시 하기's place, 다시 하기 under it (owner, 12/20); 정답 보기 after */}
               <ResultAd className="!pb-2" />
               {me?.isHost ? <button onClick={() => dispatch({ t: 'start' })} className={`${BTN_ACCENT} w-full py-3`}><RotateCcw size={14} />{t('rematch')}</button> : <p className="text-xs text-white/45">{t('rematchWait')}</p>}
+              <GuideNudge path="/slitherlink" lost={mySeat !== null && mySeat < state.playerCount && state.winners.length > 0 && !state.winners.includes(mySeat)} />
               <button type="button" onClick={() => setShowAnswer((v) => !v)} className={`${BTN} w-full py-2.5`}><Eye size={14} />{showAnswer ? t('hideAnswer') : t('showAnswer')}</button>
               <GameReviews game="slitherlink" className="!mt-4" />
             </div>

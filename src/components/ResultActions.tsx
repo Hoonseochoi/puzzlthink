@@ -14,7 +14,8 @@ import GameReviews from '@/components/reviews/GameReviews';
 import { gamesOfPath } from './ResultTickets';
 import { AppTesterCard } from './AppTesterInvite';
 import MatchWinner from './match/MatchWinner';
-import { KakaoPlayButton, useGameName } from './ui/KakaoShareButton';
+import { useGameName } from './ui/KakaoShareButton';
+import GuideNudge from './GuideNudge';
 import MomentShare, { type Moment, useMomentShare } from './MomentShare';
 import SocialShareButtons from '@/components/ui/SocialShareButtons';
 import { useFocusResult } from './focus/focusStore';
@@ -55,16 +56,19 @@ function RecordPrompt() {
 }
 
 /**
- * End-of-game panel: the result's ad, then quit / play again / share (share copies the game's page link), then
+ * End-of-game panel: the result's ad, then quit / play again / share (share copies the game's page link), the guide after a
+ * loss, 카카오톡 / X / 스레드 in one row, then
  * `replay` (the screen's 복기 button and anything tied to it), the sign-in prompt (signed-out players) and the sponsor
  * card. The ad takes 다시 하기's place and the buttons sit right under it (owner, 12/20).
  * `won` picks the sponsor card's copy (unknown → the winning line).
+ * `lost`: the game is on the record as a loss, which offers the game's guide under the buttons (GuideNudge). Defaults to
+ *  `won === false`; pass it where that is also a draw or a middle place.
  * `gamePath` is the game page (e.g. "/heavy13"); 홈으로 (HomeButton) leaves for the home page.
  * `moment`: the 「SNS에 공유해 주세요!」 card's moment (MomentShare), below the buttons; a win defaults to a clear
- * ("{게임} 클리어!"), `null` turns it off. When the card shows, the plain X / 스레드 buttons step aside for it.
+ * ("{게임} 클리어!"), `null` turns it off. The 카카오톡 / X / 스레드 row stays where it is either way (owner, 12/26).
  */
-export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, replay, moment }: {
-  onAgain?: () => void; waitingLabel?: string; gamePath: string; primaryClass: string; won?: boolean; replay?: React.ReactNode;
+export default function ResultActions({ onAgain, waitingLabel, gamePath, primaryClass, won, lost, replay, moment }: {
+  onAgain?: () => void; waitingLabel?: string; gamePath: string; primaryClass: string; won?: boolean; lost?: boolean; replay?: React.ReactNode;
   moment?: Moment | null;
 }) {
   const t = useTranslations('Common');
@@ -128,8 +132,8 @@ export default function ResultActions({ onAgain, waitingLabel, gamePath, primary
             {copied ? <Check size={14} /> : <Share2 size={14} />}{copied ? t('linkCopied') : t('share')}
           </button>
         </div>
-        <KakaoPlayButton url={`/${locale}${gamePath}`} className="w-full rounded-[12px] py-3" />
-        {!showMoment && <SocialShareButtons url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />}
+        <GuideNudge path={gamePath} lost={lost ?? won === false} />
+        <SocialShareButtons kakao url={`/${locale}${gamePath}`} buttonClassName="rounded-[12px]" />
       </div>
       </div>
       {replay}
