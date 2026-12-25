@@ -1,4 +1,4 @@
-import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, Music2, type LucideIcon } from 'lucide-react';
+import { BellRing, CalendarDays, Play, Camera, GraduationCap, Lightbulb, Maximize2, Bot, MessageCircle, Coins, DoorOpen, Crosshair, Crown, Flame, History, MousePointerClick, PenLine, Scale, MessageSquareText, Settings2, Share2, ShieldCheck, Sparkles, Swords, Timer, TreePine, Trophy, Undo2, Users, Wrench, Save, Percent, Eye, FastForward, Hand, Smartphone, Map as MapIcon, Gavel, Target, Music2, Palette, type LucideIcon } from 'lucide-react';
 
 // Update notes for players: the "업데이트" badge in a game's header opens these (src/components/GameUpdates.tsx).
 //
@@ -133,6 +133,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   fog_slither: {
     name: { ko: '안개 슬리더', en: 'Fog Slither' },
     items: [
+      {
+        date: '12/25', icon: Eye,
+        ko: { title: '새벽 화면의 글자가 또렷해졌어요', desc: '밝은 새벽 화면에서 흐리게 보이던 게임 이름, 난이도, 순위와 기록 숫자를 진한 색으로 바꿨어요.' },
+        en: { title: 'Clearer text in the dawn look', desc: 'The game name, levels, ranks and times that looked faint on the light dawn screen are now drawn in darker colours.' },
+      },
       {
         date: '12/20', icon: Hand,
         ko: { title: '안전 터치에서 끌어 그린 선도 확인 후에 그어져요', desc: '안전 터치를 켜면 끌어서 고른 변들이 후보로 표시되고, 판 아래 「선 확정하기」(또는 후보를 한 번 더 누르기)로 한꺼번에 확정해요. 「취소」로 후보를 지울 수 있어요.' },
@@ -1875,8 +1880,8 @@ for (const [key, look] of Object.entries(XMAS_LOOK)) {
   const log = GAME_UPDATES[key];
   if (log) log.items = [{
     date: '12/11', icon: TreePine,
-    ko: { title: '크리스마스 테마가 열렸어요', desc: `${look.ko} 12월 31일까지 볼 수 있고, 위쪽 나무 버튼으로 언제든 끄고 켤 수 있어요. 규칙과 기록은 그대로예요.` },
-    en: { title: 'The Christmas look is here', desc: `${look.en} It stays until December 31, and the tree button at the top turns it off or on. Rules and records are unchanged.` },
+    ko: { title: '크리스마스 테마가 열렸어요', desc: `${look.ko} 12월 31일까지 볼 수 있고, 위쪽 「테마」 버튼으로 언제든 바꿀 수 있어요. 규칙과 기록은 그대로예요.` },
+    en: { title: 'The Christmas look is here', desc: `${look.en} It stays until December 31, and the Theme button at the top changes it any time. Rules and records are unchanged.` },
   }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -1934,6 +1939,23 @@ for (const [key, mood] of Object.entries(MUSIC_MOOD)) {
     ko: { title: '배경음악이 생겼어요', desc: `${mood.ko} 음악이 잔잔하게 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 생긴 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)` },
     en: { title: 'Background music', desc: `Soft music, ${mood.en}. The note button at the top turns it off or on, and off stays off in the other games that got music today. Music: AI-generated (Google Gemini)` },
   }, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// New boards for the puzzles (src/lib/boardSkin.ts, slitherTheme.ts) and livelier play in every logic puzzle (12/25).
+const PLAY_FEEL: GameUpdate = {
+  date: '12/25', icon: Sparkles,
+  ko: { title: '두는 느낌과 클리어 순간이 좋아졌어요', desc: '선과 돌이 놓일 때 살짝 움직이고, 다 풀면 바둑알이 튀어 올라요. 맵 뺏기에서는 남은 시간이 막대로도 보이고, PC에서는 푸는 동안 판이 화면 가운데에 와요. 규칙과 기록은 그대로예요.' },
+  en: { title: 'Better feel, better finish', desc: 'Lines and stones move a little as you place them, and go stones hop out when you solve a board. Map steals also show the time left as a bar, and on a computer the board sits in the middle while you play. Rules and records are unchanged.' },
+};
+const NEW_BOARDS: GameUpdate = {
+  date: '12/25', icon: Palette,
+  ko: { title: '보드 테마 「원목」과 「밤하늘」', desc: '위쪽 「테마」 버튼에서 나뭇결 바둑판과 어두운 밤하늘 보드를 고를 수 있어요. 고른 테마는 이 기기에 저장되고, 모양만 바뀌어요.' },
+  en: { title: 'Two new boards: Wood and Night sky', desc: 'Pick a wooden go board or a dark night sky with the Theme button at the top. Your choice is kept on this device, and only the look changes.' },
+};
+for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'colorlink', 'onestroke', 'binairo', 'masyu', 'nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'magicswap', 'blockstack']) {
+  const log = GAME_UPDATES[key];
+  const skinned = !['nurikabe', 'hitori', 'kenken', 'lightup', 'kakuro', 'magicswap', 'blockstack'].includes(key);
+  if (log) log.items = [...(skinned ? [NEW_BOARDS] : []), PLAY_FEEL, ...log.items].sort((a, b) => b.date.localeCompare(a.date));
 }
 
 // Catalog ids are camelCase, update logs are keyed by the records id (snake_case): 'colorLinkDuel' → 'color_link_duel'.

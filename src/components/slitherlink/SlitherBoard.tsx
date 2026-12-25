@@ -147,12 +147,12 @@ export default function SlitherBoard({ puzzle, marks, tool, locked, onEdges, onH
   const lineFor = (edge: number, color: string, width: number, key: string, opacity = 1) => {
     const { horizontal, r, c } = edgeAt(g, edge);
     const x1 = c + 0.5, y1 = r + 0.5;
-    return <line key={key} x1={x1} y1={y1} x2={horizontal ? x1 + 1 : x1} y2={horizontal ? y1 : y1 + 1} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
+    return <line key={key} className={readOnly ? undefined : 'bd-line'} x1={x1} y1={y1} x2={horizontal ? x1 + 1 : x1} y2={horizontal ? y1 : y1 + 1} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
   };
   const crossFor = (edge: number, key: string, color: string) => {
     const { horizontal, r, c } = edgeAt(g, edge);
     const cx = horizontal ? c + 1 : c + 0.5, cy = horizontal ? r + 0.5 : r + 1, s = 0.09;
-    return <path key={key} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={color} strokeWidth={0.045} strokeLinecap="round" />;
+    return <path key={key} className={readOnly ? undefined : 'bd-x'} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={color} strokeWidth={0.045} strokeLinecap="round" />;
   };
 
   const shown = preview ? marks.map((m, i) => preview.get(i) ?? m) : marks;
@@ -210,18 +210,20 @@ function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSe
     <svg
       ref={svgRef} viewBox={`0 0 ${n} ${n}`} role="img" aria-label="board" data-theme={theme.id}
       className={`mx-auto block aspect-square w-full max-w-[min(100%,calc(100svh-290px))] lg:max-w-[min(100%,calc(100svh-250px))] touch-none select-none rounded-[10px] ${readOnly ? '' : tool === 'hint' ? 'cursor-help' : 'cursor-pointer'}`}
-      style={{ background: b.bg2 ? `linear-gradient(160deg, ${b.bg} 0%, ${b.bg} 45%, ${b.bg2} 100%)` : b.bg, boxShadow: 'inset 0 0 0 1px rgba(30,107,71,0.18)' }}
+      style={{ background: b.css ?? (b.bg2 ? `linear-gradient(160deg, ${b.bg} 0%, ${b.bg} 45%, ${b.bg2} 100%)` : b.bg), boxShadow: b.frame ?? 'inset 0 0 0 1px rgba(30,107,71,0.18)' }}
       {...handlers}
     >
       {area && <rect x={area.c + 0.5 - 0.18} y={area.r + 0.5 - 0.18} width={2.36} height={2.36} rx={0.18} fill={b.hint} opacity={0.16} stroke={b.hint} strokeWidth={0.04} />}
       {puzzle.clues.map((v, cell) => {
         if (v < 0) return null;
         const r = Math.floor(cell / puzzle.cols), c = cell % puzzle.cols;
+        if (theme.numerals === 'serif') return <text key={`n${cell}`} x={c + 1} y={r + 1.03} textAnchor="middle" dominantBaseline="middle" fontSize={0.56} fontFamily="Georgia, 'Times New Roman', serif" fontWeight={600} fill={b.num}>{v}</text>;
         // On a clear every clue is met, a 0 included.
-        const state = celebrate && theme.numerals === 'cute' ? 'done' : !theme.clueStates ? 'normal' : clueState(v, cellCount(g, shown, cell));
+        const state = celebrate ? 'done' : !theme.clueStates ? 'normal' : clueState(v, cellCount(g, shown, cell));
         return <CuteClue key={`n${cell}-${state}`} x={c + 1} y={r + 1} value={v} state={state} theme={theme} pop={pop} />;
       })}
       {answerTrack && puzzle.solution.map((on, edge) => on ? lineFor(edge, b.track, 0.26, `t${edge}`, 0.32) : null)}
+      {b.glow && !dimLines && !answerTrack && <g opacity={0.24}>{shown.map((m, edge) => m === 1 && !locked?.has(edge) ? lineFor(edge, b.glow!, 0.26, `w${edge}`) : null)}</g>}
       {shown.map((m, edge) => m === 1 ? lineFor(edge, locked?.has(edge) ? b.hint : answerTrack && !puzzle.solution[edge] ? b.wrong : b.line, 0.1, `l${edge}`, dimLines ? 0.25 : 1) : null)}
       {garland && <g opacity={dimLines ? 0.25 : 1}><GarlandBulbs g={g} edges={bulbEdges} theme={theme} lit={celebrate} order={order} motion={motion} /></g>}
       {shown.map((m, edge) => m === 2 ? crossFor(edge, `x${edge}`, locked?.has(edge) ? b.hint : answerTrack && puzzle.solution[edge] ? b.wrong : b.cross) : null)}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Boxes, Check, ChevronDown, Clock3, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, Pause, PenLine, Play, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
+import { Boxes, Check, ChevronDown, Crown, Eraser, Eye, Flag, Loader2, PaintBucket, Pause, PenLine, Play, RotateCcw, Sparkles, Swords, Timer, Trash2, Trophy, Undo2, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -14,14 +14,16 @@ import RankMove from '@/components/RankMove';
 import Shards from '@/components/WallGoShards';
 import { ResultSupportCard } from '@/components/SupportLink';
 import GameHeader from '@/components/ui/GameHeader';
-import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, seg } from '@/components/ui/gameUi';
+import { BTN, BTN_ACCENT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, fog, seg } from '@/components/ui/gameUi';
 import { type LogicBoard, type LogicGameId, LOGIC, buildBoard, emptyMarks, formatClock, newSeed, sizeLabel, solved, startSteps } from '@/lib/logicPuzzles';
 import { type BlockTimeRow, type LogicBoardRow, type LogicFinish, type LogicRankRow, type LogicRun, type LogicSaved, type LogicStep, fetchBlockTimes, fetchLogicBoard, fetchLogicBoards, fetchLogicMe, fetchLogicRanking, fetchLogicSaved, finishMap, pauseMap, resumeMap, startBeatMap, startNewMap, watchToken, beatMap, BEAT_MS } from '@/lib/logicChallenge';
 import { type LogicTraceRecorder, startLogicTrace } from '@/lib/logicTrace';
 import { reportGame } from '@/lib/stats';
-import XmasToggle from '@/components/xmas/XmasToggle';
+import BoardSkinPicker from './BoardSkinPicker';
+import WinBurst from '@/components/ui/WinBurst';
+import { ClockPill, TimeBar, WinHeadline } from '@/components/ui/PuzzleHud';
 import SlitherSnow from '@/components/slitherlink/SlitherSnow';
-import { useXmas, xmasShell } from '@/lib/xmasTheme';
+import { skinShell, useBoardSkin } from '@/lib/boardSkin';
 import MasyuBoard from './MasyuBoard';
 import NonogramBoard, { type NonoTool } from './NonogramBoard';
 import StarBoard from './StarBoard';
@@ -103,7 +105,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const ts = useTranslations('ShareEvent');
   const tx = useTranslations('Xmas');
   const name = tc(spec.catalog);
-  const xmas = useXmas(game);
+  const look = useBoardSkin(game);
   const { user, ready, configured } = useAuth();
   const [mode, setMode] = useState<Mode>('challenge');
   const [size, setSize] = useState<number>(spec.sizes[1]);
@@ -454,6 +456,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
+  const urgent = phase === 'play' && limitMs !== null && limitMs - elapsed < 30000;
   useEffect(() => {
     // The render that saw the time run out may come before the effect: a last input that solved the board in between
     // has already sent the clear (phaseRef is 'solved'), and the clear stands (12/14).
@@ -485,9 +488,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
   const answerLines = useMemo(() => (board?.kind === 'masyu' && phase === 'gaveUp' ? board.answer.flatMap((v, e) => (v ? [e] : [])) : null), [board, phase]);
 
   const boardView = board && (board.kind === 'masyu'
-    ? <MasyuBoard board={board} solved={phase === 'solved'} festive={xmas.on} motion={xmas.motion} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solutionLines={answerLines} dimLines={phase === 'gaveUp'} />
+    ? <MasyuBoard board={board} solved={phase === 'solved'} festive={look.festive} motion={look.motion} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solutionLines={answerLines} dimLines={phase === 'gaveUp'} />
     : board.kind === 'nonogram'
-      ? <NonogramBoard board={board} festive={xmas.on} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solvedGlow={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+      ? <NonogramBoard board={board} festive={look.festive} skin={look.skin} marks={marks} tool={tool} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solvedGlow={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'nurikabe'
         ? <NurikabeBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hitori'
@@ -499,18 +502,18 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
       : board.kind === 'kakuro'
         ? <KakuroLogicBoard board={board} marks={marks} notes={notes} onNotes={changeNotes} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'hexslither'
-        ? <HexSlitherBoard board={board} festive={xmas.on} motion={xmas.motion} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+        ? <HexSlitherBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} tool={hexTool} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
       : board.kind === 'starbattle'
-        ? <StarBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+        ? <StarBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
         : board.kind === 'binairo'
-          ? <BinairoBoard board={board} festive={xmas.on} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />
+          ? <BinairoBoard board={board} festive={look.festive} skin={look.skin} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />
           : board.kind === 'onestroke'
-            ? <OneStrokeBoard board={board} festive={xmas.on} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
+            ? <OneStrokeBoard board={board} festive={look.festive} skin={look.skin} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
             : board.kind === 'magicswap'
               ? <MagicSwapBoard board={board} marks={marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
               : board.kind === 'blockstack'
                 ? <BlockStackBoard key={`${board.size}-${board.seed}`} board={board} marks={marks} onMarks={(c, g) => apply(c, g)} onPickColour={() => setTool('fill')} erase={tool === 'cross'} readOnly={phase !== 'play'} solved={phase === 'solved'} showAnswer={phase === 'gaveUp'} />
-                : <ColorLinkBoard board={board} festive={xmas.on} motion={xmas.motion} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
+                : <ColorLinkBoard board={board} festive={look.festive} motion={look.motion} skin={look.skin} marks={phase === 'gaveUp' ? board.answer : marks} onMarks={(c, g) => apply(c, g)} readOnly={phase !== 'play'} solved={phase === 'solved' || phase === 'gaveUp'} />);
 
   const rankingPanel = (
     <section className={PANEL}>
@@ -535,19 +538,20 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
 
   return (
     // 블록쌓기 keeps its views on screen with a sticky strip, which needs the page clipped, not overflow-hidden.
-    <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={xmas.on ? xmasShell(spec.accent, spec.ink) : { ...accentVars(spec.accent, spec.ink), backgroundImage: fog(spec.fog) }}>
-      {xmas.motion && <SlitherSnow />}
+    <div className={isBlock ? SHELL.replace('overflow-hidden', 'overflow-x-clip') : SHELL} style={skinShell(look.id, spec.accent, spec.ink, fog(spec.fog))}>
+      {look.motion && <SlitherSnow />}
       <Shards tint={spec.shard} />
       {game === 'magicswap' && <MagicSwapTutorial />}
       <GameHeader backHref="/" backLabel="PUZZLTHINK" title={name} subtitle={spec.latin}>
-        {xmas.available && <XmasToggle on={xmas.on} onChange={xmas.setOn} />}
+        <BoardSkinPicker id={look.id} options={look.options} onPick={look.pick} accent={spec.accent} ink={spec.ink} />
         {isMusicGame(game) && <GameMusic game={game} playing={phase === 'play' || phase === 'starting'} timed={mode !== 'practice'} />}
         <GameUpdates game={game} /><BugReport /><LanguageSwitcher compact dark />
         {mode === 'practice' && <button type="button" onClick={() => startPractice(size, true)} className={BTN_ACCENT}><RotateCcw size={14} /><span className="hidden sm:inline">{t('newBoard')}</span></button>}
       </GameHeader>
 
       <main className={MAIN}>
-        <section className={STAGE}>
+        <section className={`relative z-[1] ${STAGE}`} data-focus-stage={phase === 'play' ? '' : undefined}>
+          {limitMs !== null && phase === 'play' && <TimeBar part={1 - elapsed / limitMs} urgent={urgent} />}
           {topSlot && phase !== 'play' && topSlot}
           {!practiceOnly && <div className="mb-3 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
             {MODES.map((m) => (
@@ -621,15 +625,14 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">
                   <LogicRulesTip game={game} running={mode !== 'practice' && phase === 'play'} />
-                  <p className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-sm font-black ${limitMs !== null && phase === 'play' && limitMs - elapsed < 30000 ? 'animate-pulse bg-(--accent) text-(--accent-ink)' : 'bg-black/50 text-white/85 ring-1 ring-white/10'}`}>
-                    {limitMs !== null ? <Timer size={14} /> : <Clock3 size={14} />}{formatClock(limitMs !== null && phase === 'play' ? Math.max(0, limitMs - elapsed) : elapsed)}
-                  </p>
+                  <ClockPill text={formatClock(limitMs !== null && phase === 'play' ? Math.max(0, limitMs - elapsed) : elapsed)} limited={limitMs !== null} urgent={urgent} />
                 </div>
               </div>
               {backNote && phase === 'play' && <div role="status" className="pointer-events-none fixed left-1/2 top-20 z-50 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-(--accent)/50 bg-black/85 px-4 py-2 text-xs font-black text-white/90 shadow-2xl"><Play size={12} className="text-(--accent)" />{t('backNote')}</div>}
 
               {game === 'magicswap' && mode === 'practice' && phase === 'play' && <MagicReplayTip />}
-              <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={phase === 'solved' ? 'animate-[logic-pop_.6s_ease]' : ''}>
+              <div data-focus-board style={{ '--focus-reserve': '300px', ...(isBlock ? { '--focus-aspect': 1.8 } : {}) } as React.CSSProperties} className={`relative ${phase === 'solved' ? 'bd-win' : ''}`}>
+                {phase === 'solved' && <WinBurst sheen={game !== 'hexslither' && !isBlock} />}
                 {pausedAt !== null && phase === 'play' ? (
                   // Paused: the board is not on the page at all until the player is back.
                   <div data-testid="logic-paused" className="mx-auto flex aspect-square w-full max-w-[560px] flex-col items-center justify-center gap-3 rounded-[18px] border border-white/10 bg-black/60 p-6 text-center">
@@ -662,9 +665,9 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                 </div>
               ) : done && (
                 <div className="mx-auto mt-4 max-w-[460px] text-center">
-                  {xmas.on && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="xmas-cheer">{tx('clearCheer')}</p>}
+                  {look.festive && phase === 'solved' && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="xmas-cheer">{tx('clearCheer')}</p>}
                   {mode === 'practice' ? (phase === 'solved' ? <>
-                    <p className="flex items-center justify-center gap-2 text-2xl font-black"><Check size={24} className="text-[#7ee2ae]" />{t('solvedTitle', { time: formatClock(endMs) })}</p>
+                    <WinHeadline tone="clear" icon={<Check size={22} strokeWidth={3} />}>{t('solvedTitle', { time: formatClock(endMs) })}</WinHeadline>
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: sizeLabel(game, board?.size) })}</p>
                   </> : <p className="flex items-center justify-center gap-2 text-lg font-black text-white/80"><Eye size={18} />{t('answerShown')}</p>)
                     : !result ? <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={15} className="animate-spin" />{t('checking')}</p>
@@ -673,7 +676,7 @@ export default function LogicGame({ game, topSlot }: { game: LogicGameId; /** Ab
                       <p className="mt-1 break-keep text-xs leading-5 text-white/50">{t('unsureDesc')}</p>
                     </>
                     : result.ok ? <>
-                      <p className="flex items-center justify-center gap-2 text-2xl font-black"><Crown size={24} className="text-[#f2c14e]" />{mode === 'beat' ? t('tookTitle') : t('claimTitle')}</p>
+                      <WinHeadline tone="crown" icon={<Crown size={20} strokeWidth={2.5} />}>{mode === 'beat' ? t('tookTitle') : t('claimTitle')}</WinHeadline>
                       <p className="mt-1 text-sm text-white/70">{t('clearLine', { time: formatClock(result.ms) })}{result.rival ? ` · ${t('tookFrom', { name: result.rival })}` : ''}</p>
                       {result.rank && <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-(--accent)/15 px-3 py-1 text-xs font-black text-(--accent)"><Trophy size={12} />{t('rankLine', { rank: result.rank, total: result.total ?? 0, maps: result.maps ?? 0 })}</p>}
                     </> : flagReason ? <FlagNotice game={game} name={name} reason={flagReason}

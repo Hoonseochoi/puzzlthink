@@ -5,6 +5,7 @@ import { brokenPearls, edgeAt, geometry, hEdge, vEdge } from '@/lib/masyu';
 import type { MasyuBoard as Board } from '@/lib/logicPuzzles';
 import { Bulb, SantaHat } from '@/components/xmas/XmasPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
+import type { BoardSkin } from '@/lib/boardSkin';
 import { StoneDefs, StoneFace } from './StoneFace';
 
 const BG = '#f7f2e8';
@@ -20,14 +21,14 @@ type Point = { x: number; y: number };
  * (they smile once their rule is kept, frown when it is broken).
  * Tap between two cell centers to cycle line → ✕ → empty; or drag from cell to cell to draw (dragging over a line erases).
  * `onMarks` gets [edge, value] pairs with a gesture id (one undo step per tap or drag).
- * `festive` draws the Christmas look (looks only), `motion` lets its lights move.
+ * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the Christmas lights move.
  */
-export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false }: {
+export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false, skin = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
-  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean; solved?: boolean; festive?: boolean; motion?: boolean;
+  readOnly?: boolean; solutionLines?: number[] | null; dimLines?: boolean; solved?: boolean; festive?: boolean; motion?: boolean; skin?: BoardSkin | null;
 }) {
   const n = board.size;
-  const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.pine, cross: XMAS.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
+  const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.pine, cross: XMAS.cross } : skin ? { bg: skin.paper, grid: skin.grid, dot: skin.dot, line: skin.line, cross: skin.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
   const g = geometry(n);
   const prefix = `ms${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
@@ -108,19 +109,19 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
   const seg = (edge: number, color: string, width: number, key: string, opacity = 1) => {
     const { horizontal, r, c } = edgeAt(n, edge);
     const x1 = c + 0.5, y1 = r + 0.5;
-    return <line key={key} x1={x1} y1={y1} x2={horizontal ? x1 + 1 : x1} y2={horizontal ? y1 : y1 + 1} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
+    return <line key={key} className={readOnly ? undefined : 'bd-line'} x1={x1} y1={y1} x2={horizontal ? x1 + 1 : x1} y2={horizontal ? y1 : y1 + 1} stroke={color} strokeWidth={width} strokeLinecap="round" opacity={opacity} />;
   };
   const cross = (edge: number) => {
     const { horizontal, r, c } = edgeAt(n, edge);
     const cx = horizontal ? c + 1 : c + 0.5, cy = horizontal ? r + 0.5 : r + 1, s = 0.08;
-    return <path key={`x${edge}`} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={look.cross} strokeWidth={0.04} strokeLinecap="round" />;
+    return <path key={`x${edge}`} className={readOnly ? undefined : 'bd-x'} d={`M${cx - s} ${cy - s}L${cx + s} ${cy + s}M${cx + s} ${cy - s}L${cx - s} ${cy + s}`} stroke={look.cross} strokeWidth={0.04} strokeLinecap="round" />;
   };
 
   return (
     <svg
       ref={svgRef} viewBox={`0 0 ${n} ${n}`} role="img" aria-label="board"
       className={`mx-auto block aspect-square w-full max-w-[min(100%,calc(100svh-300px))] touch-none select-none rounded-[18px] shadow-[0_18px_50px_rgba(0,0,0,.45),inset_0_0_0_1px_rgba(255,255,255,.6)] lg:max-w-[min(100%,calc(100svh-250px))] ${readOnly ? '' : 'cursor-pointer'}`}
-      style={{ background: look.bg, ...(festive ? { boxShadow: XMAS_FRAME } : {}) }}
+      style={{ background: look.bg, ...(festive ? { boxShadow: XMAS_FRAME } : skin ? { boxShadow: skin.frame } : {}) }}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
@@ -132,20 +133,21 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
       ))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.045} fill={look.dot} />)}
       {marks.map((m, e) => (m === 2 ? cross(e) : null))}
+      {skin?.glow && !dimLines && <g opacity={0.24}>{marks.map((m, e) => (m === 1 ? seg(e, skin.glow!, 0.36, `w${e}`) : null))}</g>}
       {marks.map((m, e) => (m === 1 ? seg(e, look.line, festive ? 0.12 : 0.17, `l${e}`, dimLines ? 0.25 : 1) : null))}
       {festive && !dimLines && marks.map((m, e) => {
         if (m !== 1) return null;
         const { horizontal, r, c } = edgeAt(n, e);
         return <Bulb key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;
       })}
-      {solutionLines && solutionLines.map((e) => seg(e, SOLUTION, 0.17, `s${e}`))}
+      {solutionLines && solutionLines.map((e) => seg(e, skin?.solution ?? SOLUTION, 0.17, `s${e}`))}
       {board.pearls.map((p, cell) => {
         if (!p) return null;
         const mood = broken.has(cell) ? 'worried' : degree[cell] === 2 ? 'happy' : 'idle';
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`p${cell}`}>
-            <StoneFace prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={cx} cy={cy} r={0.33} mood={mood} />
+            <StoneFace prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={cx} cy={cy} r={0.33} mood={mood} rim={skin?.rim} />
             {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
           </g>
         );

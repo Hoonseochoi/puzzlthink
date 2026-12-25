@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Check, ChevronDown, ChevronRight, Map as MapIcon, Clock3, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Map as MapIcon, Crown, Eraser, Flag, History, Infinity as InfinityIcon, Lightbulb, Loader2, PenLine, Play, RefreshCw, RotateCcw, SkipForward, Undo2, Swords, Timer, Trash2, Trophy, X } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import { Piece } from '@/components/CompetitionBoard';
@@ -28,6 +28,8 @@ import ClearRate from '../ClearRate';
 import SlitherBoard, { type Tool, undoOf, useUndoKey } from './SlitherBoard';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import SlitherThemePicker from './SlitherThemePicker';
+import WinBurst from '@/components/ui/WinBurst';
+import { ClockPill, TimeBar, WinHeadline } from '@/components/ui/PuzzleHud';
 import SlitherSnow from './SlitherSnow';
 import SlitherShareCard from './SlitherShareCard';
 import { themeShellStyle, useSlitherPrefs } from '@/lib/slitherTheme';
@@ -449,6 +451,7 @@ export default function SlitherGame() {
     : result.ms <= 3 * 3600 * 1000 && (mode !== 'beat' || (limitMs !== null && result.ms <= limitMs + 1500)) ? 'board' : null;
   const elapsed = phase === 'play' ? Math.max(0, (pausedAt ?? now) - startedAt) : endMs;
   const timeUp = phase === 'play' && limitMs !== null && elapsed >= limitMs;
+  const urgent = phase === 'play' && limitMs !== null && limitMs - elapsed < 60_000;
   useEffect(() => {
     if (!timeUp) return;
     setEndMs(limitMs ?? 0); setPhaseNow('failed'); endRun(false); // eslint-disable-line react-hooks/set-state-in-effect -- the clock ran out
@@ -510,7 +513,8 @@ export default function SlitherGame() {
       </GameHeader>
 
       <main className={MAIN}>
-        <section className={STAGE}>
+        <section className={`relative z-[1] ${STAGE}`} data-focus-stage={phase === 'play' ? '' : undefined}>
+          {limitMs !== null && phase === 'play' && <TimeBar part={1 - elapsed / limitMs} urgent={urgent} />}
           <div className="mb-4 grid grid-cols-3 gap-1.5" data-focus-hide={phase === 'play' ? '' : undefined}>
             {MODES.map((m) => {
               const Icon = m === 'challenge' ? Timer : m === 'beat' ? Swords : InfinityIcon;
@@ -584,14 +588,12 @@ export default function SlitherGame() {
 
           {puzzle && playing && (
             <>
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                 <div>
                   <p className={KICKER}>{mode === 'practice' ? t('practiceKicker', { size: `${dots}×${dots}` }) : mode === 'challenge' ? t('newKicker') : t('beatKicker', { name: run?.holder ?? '' })}</p>
-                  <p className="mt-1 flex items-center gap-3 font-mono text-xs text-white/60">
-                    {limitMs !== null
-                      ? <span className={`flex items-center gap-1 font-black ${limitMs - elapsed < 60_000 ? 'text-[#ff7b71]' : 'text-(--accent)'}`}><Timer size={13} />{formatClock(Math.max(0, limitMs - elapsed))}</span>
-                      : <span className="flex items-center gap-1"><Clock3 size={13} />{formatClock(elapsed)}</span>}
-                    <span className="flex items-center gap-1"><Lightbulb size={13} />{mode === 'practice' ? t('hintsUsed', { n: hints }) : t('hintsLeft', { n: Math.max(0, hintsLeft) })}</span>
+                  <p className="mt-0.5 flex items-center gap-1.5 lg:mt-0">
+                    <ClockPill className="!py-0.5" text={formatClock(limitMs !== null ? Math.max(0, limitMs - elapsed) : elapsed)} limited={limitMs !== null} urgent={urgent} />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-0.5 text-xs font-black leading-5 text-white/75 ring-1 ring-white/10"><Lightbulb size={13} className="text-[#ffcf3f]" />{mode === 'practice' ? t('hintsUsed', { n: hints }) : t('hintsLeft', { n: Math.max(0, hintsLeft) })}</span>
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
@@ -611,7 +613,8 @@ export default function SlitherGame() {
                 </div>
               )}
 
-              <div data-focus-board style={{ '--focus-reserve': '330px' } as React.CSSProperties}>
+              <div data-focus-board className={`relative ${phase === 'solved' ? 'bd-win' : ''}`} style={{ '--focus-reserve': '330px' } as React.CSSProperties}>
+              {phase === 'solved' && !theme.effects.celebrate && <WinBurst />}
               <SlitherBoard
                 puzzle={puzzle}
                 marks={frame ? frame.marks : marks}
@@ -648,15 +651,15 @@ export default function SlitherGame() {
                 <div className="mx-auto mt-4 max-w-[440px] text-center">
                   {phase === 'solved' && theme.effects.celebrate && (mode === 'practice' || result?.ok) && <p className="mb-1 text-xs font-black tracking-[0.14em] text-[#ffc23d]" data-testid="slither-celebrate">{t(`clearCheer_${theme.id}`)}</p>}
                   {phase === 'solved' && mode === 'practice' && <>
-                    <p className="flex items-center justify-center gap-2 text-2xl font-black"><Check size={24} className="text-[#7ee2ae]" />{t('solvedTitle', { time: formatClock(endMs) })}</p>
+                    <WinHeadline tone="clear" icon={<Check size={22} strokeWidth={3} />}>{t('solvedTitle', { time: formatClock(endMs) })}</WinHeadline>
                     <p className="mt-1 text-xs text-white/50">{t('solvedDesc', { size: `${dots}×${dots}`, hints })}</p>
                     <SlitherShareCard puzzle={puzzle} theme={theme} ms={endMs} detail={`${dots}×${dots} · ${t('mode_practice')}`} extra={t('shareHints', { n: hints })} path={`/${locale}/slitherlink`} shareText={t('shareCardText', { size: `${dots}×${dots}`, time: formatClock(endMs) })} />
                   </>}
                   {phase === 'solved' && mode !== 'practice' && (!result ? <p className="flex items-center justify-center gap-2 text-sm text-white/60"><Loader2 size={14} className="animate-spin" />{t('saving')}</p> : <>
                     {flagReason ? <FlagNotice game="slitherlink" name={tc('slitherlink')} reason={flagReason} className="mt-1"
                       facts={{ mode: mode === 'beat' ? 'beat' : 'challenge', run: run?.run, board: run?.challenge, size: `${dots}x${dots}`, ms: result.ms, hints, limit_ms: run?.limit_ms, flag: result.flag }} />
-                    : <p className="flex items-center justify-center gap-2 text-2xl font-black">{result.ok ? <Check size={24} className="text-[#7ee2ae]" /> : <X size={24} className="text-[#ff8f8f]" />}
-                      {result.ok ? (mode === 'beat' ? t('beatWin') : t('solvedTitle', { time: time(result.ms) })) : t('tooSlow')}</p>}
+                    : result.ok ? <WinHeadline tone={mode === 'beat' ? 'crown' : 'clear'} icon={mode === 'beat' ? <Crown size={20} strokeWidth={2.5} /> : <Check size={22} strokeWidth={3} />}>{mode === 'beat' ? t('beatWin') : t('solvedTitle', { time: time(result.ms) })}</WinHeadline>
+                    : <p className="flex items-center justify-center gap-2 text-2xl font-black"><X size={24} className="text-[#ff8f8f]" />{t('tooSlow')}</p>}
                     {result.ok && result.rank && <p className="mt-2 inline-block rounded-full bg-(--accent)/15 px-4 py-1.5 text-sm font-black text-(--accent)">{t('rankNow', { rank: result.rank, total: result.total ?? result.rank, n: result.maps ?? 1 })}</p>}
                     {result.ok && <p className="mt-3 flex items-center justify-center gap-1.5 text-base font-black text-[#ffcf3f]"><Crown size={17} />{t('ownerNow', { name: myName })}</p>}
                     {result.ok && result.rival && result.took_n ? (

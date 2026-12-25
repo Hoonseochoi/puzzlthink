@@ -416,7 +416,7 @@ export default function FogSlitherGame() {
         <TowerBackLink><GameBackLink href="/fog-slither" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:opacity-100`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink></TowerBackLink>
         <span className={`h-5 w-px shrink-0 ${night ? 'bg-white/15' : 'bg-black/10'}`} />
         <div className="min-w-0 truncate">
-          <TowerTitle /><FogWordmark en={en} className="text-[19px]" />
+          <TowerTitle /><FogWordmark en={en} night={night} className="text-[19px]" />
           <span className={`ml-2 hidden text-[9px] font-bold tracking-[0.16em] sm:inline ${night ? 'text-[#ffb547]/70' : 'text-[#9a4f05]/70'}`}>{c.subtitle}</span>
         </div>
       </div>
@@ -455,7 +455,7 @@ export default function FogSlitherGame() {
         : <ol className="mt-3 space-y-1">
           {ranking.map((r) => (
             <li key={`${r.rank}-${r.nickname}`} className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] ${r.is_me ? 'bg-[#ffb547]/15 ring-1 ring-[#ffb547]/40' : ''}`}>
-              <span className={`w-6 text-right font-mono text-[11px] font-black ${r.rank <= 3 ? 'text-[#ffb547]' : muted}`}>{r.rank}</span>
+              <span className={`w-6 text-right font-mono text-[11px] font-black ${r.rank <= 3 ? amber : muted}`}>{r.rank}</span>
               {r.rank === 1 && <Crown size={13} className="shrink-0 text-[#ffb547]" />}
               <span className={`min-w-0 flex-1 truncate font-bold ${ink}`}>{r.nickname}</span>
               <span className={`font-mono text-[12px] font-black ${ink}`}>{c.maps(r.maps)}</span>
@@ -566,7 +566,7 @@ export default function FogSlitherGame() {
             <button type="button" onClick={() => startPractice(s)} className={`group flex w-full flex-col items-start gap-1 rounded-[20px] border p-4 text-left backdrop-blur transition hover:-translate-y-0.5 hover:border-[#ffb547]/60 ${panel} ${ink}`}>
               <span className="flex w-full items-center justify-between">
                 <span className="font-mono text-2xl font-black tracking-[-0.04em]">{c.size(s)}</span>
-                <span className="rounded-full bg-[#ffb547]/15 px-2 py-0.5 text-[11px] font-black text-[#ffb547]">{c.levels[s === 5 ? 'easy' : s === 7 ? 'normal' : 'hard']}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-black ${night ? 'bg-[#ffb547]/15 text-[#ffb547]' : 'bg-[#ffb547]/25 text-[#9a4f05]'}`}>{c.levels[s === 5 ? 'easy' : s === 7 ? 'normal' : 'hard']}</span>
               </span>
               <span className={`break-keep text-[12.5px] ${muted}`}>{c.sizeDesc[s]}</span>
             </button>
@@ -646,7 +646,7 @@ export default function FogSlitherGame() {
         </div>}
         {!over && !towerOver && <div className={`mt-2 flex items-center justify-between gap-2 text-[11.5px] font-bold ${muted}`}>
           <button type="button" onClick={() => { const on = !safeTap; setSafeTap(on); try { localStorage.setItem(SAFE_KEY, on ? '1' : '0'); } catch { /* optional */ } }} className="flex items-center gap-1.5">
-            <Hand size={13} />{c.safeTap} <span className={safeTap ? 'text-[#ffb547]' : ''}>{safeTap ? c.safeTapOn : c.safeTapOff}</span>
+            <Hand size={13} />{c.safeTap} <span className={safeTap ? amber : ''}>{safeTap ? c.safeTapOn : c.safeTapOff}</span>
           </button>
           <button type="button" onClick={giveUp} className={`text-right ${confirmGiveUp ? 'text-[#ef7a6a]' : ''}`}>
             {/* in the tower giving up ends the floor and shows no answer */}
@@ -693,7 +693,7 @@ function MapRow({ m, c, night, signedIn, busy, focus, onGo, onFocus }: {
       <div className="flex items-center gap-3 px-3 py-2.5">
         <MapSeal id={m.id} />
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 truncate text-[13.5px] font-black">{m.mine && <Crown size={13} className="shrink-0 text-[#ffb547]" />}{m.holder}<span className="font-mono text-[12.5px] text-[#ffb547]">{fmtClock(m.holder_ms)}</span></p>
+          <p className="flex items-center gap-1.5 truncate text-[13.5px] font-black">{m.mine && <Crown size={13} className="shrink-0 text-[#ffb547]" />}{m.holder}<span className={`font-mono text-[12.5px] ${night ? 'text-[#ffb547]' : 'text-[#9a4f05]'}`}>{fmtClock(m.holder_ms)}</span></p>
           <p className={`truncate text-[11px] font-bold ${muted}`}>{c.mapLine(m.attempts, m.takeovers)} · {c.first(m.first_name)}</p>
         </div>
         <button type="button" onClick={onFocus} aria-label={c.history} aria-expanded={focus} className={`shrink-0 rounded-md p-1.5 ${muted} hover:opacity-100`}><History size={15} /></button>
@@ -710,7 +710,7 @@ function MapRow({ m, c, night, signedIn, busy, focus, onGo, onFocus }: {
             : <ol className="space-y-1">{hist.map((h) => (
               <li key={h.nth} className={`flex items-center gap-2 text-[12px] ${h.is_me ? 'font-black' : 'font-bold'}`}>
                 <span className={`w-5 text-right font-mono text-[10.5px] ${muted}`}>{h.nth}</span>
-                <span className={`rounded px-1.5 py-px text-[9.5px] font-black ${h.took ? 'bg-[#ffb547]/20 text-[#ffb547]' : night ? 'bg-white/10' : 'bg-[#1d2a3a]/8'}`}>{h.kind === 'new' ? c.historyNew : h.took ? c.historyBeat : c.historyClear}</span>
+                <span className={`rounded px-1.5 py-px text-[9.5px] font-black ${h.took ? (night ? 'bg-[#ffb547]/20 text-[#ffb547]' : 'bg-[#ffb547]/25 text-[#9a4f05]') : night ? 'bg-white/10' : 'bg-[#1d2a3a]/8'}`}>{h.kind === 'new' ? c.historyNew : h.took ? c.historyBeat : c.historyClear}</span>
                 <span className="min-w-0 flex-1 truncate">{h.nickname}</span>
                 <span className="font-mono">{fmtClock(h.ms)}</span>
               </li>

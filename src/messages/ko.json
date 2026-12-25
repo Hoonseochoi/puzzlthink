@@ -6186,6 +6186,10 @@
     "theme_classic": "기본",
     "themeDesc_christmas": "사탕 지팡이 숫자, 꼬마전구 선, 눈 내리는 밤",
     "themeDesc_classic": "방송 그대로, 연보라 보드",
+    "theme_wood": "원목",
+    "theme_night": "밤하늘",
+    "themeDesc_wood": "나뭇결 바둑판 위에 짙은 선",
+    "themeDesc_night": "어두운 밤에 푸르게 빛나는 선",
     "themeEffects": "눈·반짝임 효과",
     "themeEffectsDesc": "눈 내림, 클리어 불빛",
     "themeEffectsReduced": "기기에서 '동작 줄이기'가 켜져 있어 움직임 없이 보여요",
@@ -6201,6 +6205,8 @@
     "shareCleared": "클리어!",
     "shareKicker_christmas": "MERRY CHRISTMAS",
     "shareKicker_classic": "PUZZLTHINK PUZZLE",
+    "shareKicker_wood": "PUZZLTHINK PUZZLE",
+    "shareKicker_night": "PUZZLTHINK PUZZLE",
     "shareTimeLabel": "클리어 기록",
     "shareHints": "힌트 {n}개",
     "shareCardText": "슬리더링크 {size} 클리어! 기록 {time} 🎄 너도 풀 수 있어?",
@@ -6266,7 +6272,7 @@
     "quick1": "점과 점을 이어 닫힌 고리 하나를 그려요. 갈림길·끊김은 안 돼요.",
     "quick2": "숫자 = 그 칸을 둘러싼 네 변 중 선이 지나가는 변의 수.",
     "quick3": "0인 칸 둘레엔 선이 없고, 3인 칸은 세 변을 지나가요.",
-    "quick4": "길이 맞는지는 알려 주지 않고, 고리가 완성되면 바로 판정돼요. 크리스마스 테마에서는 숫자 칸의 선 개수만 표시돼요(채우면 초록색, 넘치면 점선 고리). 기본 테마는 방송처럼 아무것도 표시하지 않아요.",
+    "quick4": "길이 맞는지는 알려 주지 않고, 고리가 완성되면 바로 판정돼요. 보드 테마는 모양만 바뀌고, 보여 주는 정보는 모두 같아요.",
     "mode_challenge": "새로운 챌린지",
     "mode_beat": "기존 챌린지 깨기",
     "mode_practice": "연습",
@@ -12337,10 +12343,20 @@
     "hoursShort": "{h}시간 {m}분 남음",
     "minutesShort": "{m}분 남음"
   },
+  "BoardSkin": {
+    "button": "테마",
+    "title": "보드 테마",
+    "classic": "기본",
+    "classicDesc": "늘 보던 보드",
+    "wood": "원목",
+    "woodDesc": "나뭇결 바둑판",
+    "night": "밤하늘",
+    "nightDesc": "어두운 밤, 빛나는 돌과 선",
+    "xmas": "크리스마스",
+    "xmasDesc": "산타 모자와 꼬마전구, 눈 내리는 밤"
+  },
   "Xmas": {
     "name": "크리스마스",
-    "turnOn": "크리스마스 테마 켜기",
-    "turnOff": "크리스마스 테마 끄기",
     "clearCheer": "MERRY CHRISTMAS · 다 풀었어요"
   },
   "Parking": {
