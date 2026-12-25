@@ -149,8 +149,11 @@ export async function episodeMaker(episode: string): Promise<boolean> {
 export async function episodeLangReady(episode: string, lang: string): Promise<boolean> {
   const supabase = getSupabase();
   if (!supabase) return false;
-  const { data, error } = await supabase.rpc('ms_lang_ready', { p_episode: episode, p_lang: lang });
-  return !error && data === true;
+  for (let i = 0; i < 2; i++) { // one more try: a dropped request should not open an English player's game in Korean
+    const { data, error } = await supabase.rpc('ms_lang_ready', { p_episode: episode, p_lang: lang });
+    if (!error) return data === true;
+  }
+  return false;
 }
 
 /** The calls that carry the episode's words. In another language they go through ms_in_lang, which runs the very same

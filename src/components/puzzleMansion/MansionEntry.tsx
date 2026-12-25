@@ -52,8 +52,11 @@ export default function MansionEntry() {
   useEffect(() => {
     if (!en) return;
     let alive = true;
-    episodeLangReady(EPISODE2_ID, 'en').then((ok) => (ok ? import('@/lib/missingStudy/crimeEn').then((m) => m.CRIME_EN) : null)).catch(() => null).then((d) => { if (alive) setWords(d); });
-    return () => { alive = false; };
+    // whichever comes first settles it: the answer, or 8 s (a hung request must not keep the door shut: Korean then)
+    const settle = (d: Record<string, string> | null) => { if (alive) setWords((w) => (w === undefined ? d : w)); };
+    episodeLangReady(EPISODE2_ID, 'en').then((ok) => (ok ? import('@/lib/missingStudy/crimeEn').then((m) => m.CRIME_EN) : null)).catch(() => null).then(settle);
+    const late = window.setTimeout(() => settle(null), 8000);
+    return () => { alive = false; window.clearTimeout(late); };
   }, [en]);
   useEffect(() => {
     if (!ready) return;
@@ -69,11 +72,11 @@ export default function MansionEntry() {
     return () => window.removeEventListener('hashchange', sync);
   }, []);
   useEffect(() => {
-    if (!playing || !open) return;
+    if (!playing || !open || words === undefined) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
-  }, [playing, open]);
+  }, [playing, open, words]);
   const start = () => { window.location.hash = PLAY; };
   const exit = useCallback(() => {
     if (window.location.hash === PLAY) window.history.back();
@@ -91,7 +94,7 @@ export default function MansionEntry() {
           <div className="flex flex-wrap items-center gap-2">{badge(<DoorOpen size={12} />, c.openBadge, 'bg-[#2a1a05] text-[#ffcf6e] ring-1 ring-[#f0a531]/50')}<GameUpdates game="puzzle_mansion" /></div>
           <h3 className="mt-3 break-keep text-lg font-black text-white">{c.openTitle}</h3>
           <p className="mt-1.5 break-keep text-[13px] leading-6 text-white/65">{c.openBody}</p>
-          <button type="button" onClick={start} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4b06a] px-5 py-3 text-[15px] font-black text-[#1d160f] sm:w-auto"><DoorOpen size={17} />{c.start}</button>
+          <button type="button" onClick={start} disabled={playing} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#d4b06a] px-5 py-3 text-[15px] font-black text-[#1d160f] disabled:opacity-70 sm:w-auto"><DoorOpen size={17} />{playing ? c.checking : c.start}</button>
         </> : OPEN_TO_MEMBERS && !user ? <>
           {/* every signed-in member plays (owner 12/17): a guest signs in here */}
           {badge(<Lock size={12} />, c.memberBadge, 'bg-[#1b1206] text-[#ffe29a] ring-1 ring-[#e8c77a]/60')}

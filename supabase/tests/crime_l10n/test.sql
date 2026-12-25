@@ -44,3 +44,9 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 set local role anon;
 select pg_temp.ok('a guest cannot skip or redo through it', (select pg_temp.refused(format($q$select public.ms_in_lang('en', 'ms_skip', '{"p_run":"%s","p_dry":true}')$q$, run)) and pg_temp.refused(format($q$select public.ms_in_lang('en', 'ms_redo', '{"p_run":"%s"}')$q$, run)) from t));
 reset role;
+-- turned off (or not whole yet), the door answers in Korean
+delete from public.ms_l10n_ready where episode = 'zz';
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000a1","role":"authenticated"}', true);
+set local role authenticated;
+select pg_temp.ok('turned off, the door answers in Korean', (select public.ms_in_lang('en', 'ms_state', jsonb_build_object('p_run', run)) #>> '{reveals,gate,toast}' = '문이 열렸다' from t));
+reset role;

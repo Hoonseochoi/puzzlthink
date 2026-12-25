@@ -946,7 +946,7 @@ export const CRIME_EN: Record<string, string> = {
   '지금 09:00. 고개에서 걸어 올라와 08:40에 대문에 닿았다.': 'It is 09:00 now. You walked up from the pass and reached the gate at 08:40.',
   '화면의 시각: 12/23(수) 09:00': 'The time on the screen: Wed, Dec 23, 09:00',
   '08:40 대문 도착 (지도 앱 기록)': '08:40 reached the gate (map app history)',
-  '산 아래는 폭설 경보. 제설차는 정오쯤.': 'Heavy snow warning below the mountain. The snowplow should come around noon.',
+  '산 아래는 폭설 경보. 제설차는 정오쯤.': 'Heavy snow warning below the mountain. The snowplough should come around noon.',
   '탐정, 고개에서 걸어 올라와 대문에 도착': 'The Detective walks up from the pass and reaches the gate',
   '내 휴대폰 09:00 · 수사 시작': 'My phone, 09:00 · the investigation begins',
   // ── Words a screen makes by itself

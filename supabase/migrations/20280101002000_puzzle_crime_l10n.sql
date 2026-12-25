@@ -109,6 +109,8 @@ begin
   if v is null and p_fn not in ('ms_start', 'ms_state', 'ms_try', 'ms_present', 'ms_combine', 'ms_event', 'ms_hint', 'ms_report2', 'ms_skip', 'ms_redo', 'ms_records') then
     raise exception 'ms_in_lang: % is not a call of the game', left(p_fn, 40) using errcode = '22023';
   end if;
+  -- a language that is not whole yet (or was turned off) answers in Korean, whoever asks
+  if not public.ms_lang_ready(ep, p_lang) then return v; end if;
   return public.ms_l10n_say(ep, p_lang, v);
 end $$;
 
