@@ -59,8 +59,8 @@ const DOORS = [
 export type ShowCounts = Record<'devil' | 'genius' | 'society', number>;
 
 const SEC = 'mt-7 lg:mt-10';
-/** Below the first screens: not painted until it comes near (its last height is kept, so nothing jumps). */
-const LATER = '[content-visibility:auto] [contain-intrinsic-size:auto_300px]';
+/** Phones and tablets, below the first screens: not painted until it comes near. (Not on desktop: it would clip the shelves' arrows.) */
+const LATER = 'max-lg:[content-visibility:auto] max-lg:[contain-intrinsic-size:auto_300px]';
 
 /** 12월 25일 금요일. The server HTML is stored for days, so the date comes with the browser; its line is there from the start. */
 function DateLine() {
@@ -109,6 +109,9 @@ function MyCard({ races }: { races: Races }) {
     </section>
   );
 }
+
+/** Desktop: the game's board peeking in from the corner of its 바로 한 판 card. */
+const QuickArt = ({ id }: { id: GameId }) => <span aria-hidden className="absolute -bottom-6 right-4 hidden h-[104px] w-[104px] rotate-[8deg] overflow-hidden rounded-[22px] bg-[#17201e] shadow-[0_8px_20px_rgba(23,32,30,.18)] transition duration-300 group-hover:-translate-y-1.5 xl:block"><FitTile title="" className="h-full w-full"><GameArt id={id} /></FitTile></span>;
 
 /** 퍼즐 크라임: the series card with a door to each episode. */
 function CrimeCard({ className = '' }: { className?: string }) {
@@ -181,9 +184,9 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
     requestAnimationFrame(() => document.getElementById('all-games')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   const more = (cat: Pick['cat'], from: 'puzzle' | 'versus' | 'new') => <button type="button" onClick={() => openAll(cat, from)} className={`${MORE} text-black/60 hover:text-black`}>{t('more')}<ChevronRight size={14} /></button>;
-  const quick = 'relative flex h-[86px] min-w-0 flex-col items-start rounded-[20px] p-3 text-left transition active:scale-[.97] lg:h-[92px] lg:p-4 lg:hover:-translate-y-0.5';
+  const quick = 'group relative flex h-[86px] overflow-hidden min-w-0 flex-col items-start rounded-[20px] p-3 text-left transition active:scale-[.97] lg:h-[92px] lg:p-4 lg:hover:-translate-y-0.5';
   const quickTitle = 'block max-w-full truncate text-[14.5px] font-black leading-5 tracking-[-0.05em] lg:text-[18px] lg:leading-6';
-  const quickSub = 'mt-0.5 line-clamp-2 break-keep text-[11px] font-bold leading-[14px] tracking-[-0.03em] lg:text-[13px] lg:leading-[18px]';
+  const quickSub = 'mt-0.5 line-clamp-2 break-keep text-[11px] font-bold leading-[14px] tracking-[-0.03em] lg:text-[13px] lg:leading-[18px] xl:max-w-[138px]';
 
   return (
     <main className="overflow-x-clip bg-[#f3f0e8] pb-8 text-[#17201e]">
@@ -208,19 +211,26 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
             <div className={`mt-3 grid grid-cols-3 gap-2 lg:gap-3.5 ${PAD}`}>
               <Link href={QUICK.solo.href} onClick={() => { pushRecent(QUICK.solo.href); homeClick('quick', 'solo'); }} className={`${quick} bg-white ring-1 ring-black/[.08]`}>
                 <b className={quickTitle}>{t('solo')}</b><span className={`${quickSub} text-black/60`}>{t('soloSub', { game: tc(QUICK.solo.id) })}</span>
+                <QuickArt id={QUICK.solo.id} />
                 <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] lg:h-8 lg:w-8"><Play size={11} className="ml-px fill-current" /></span>
               </Link>
               <Link href={QUICK.ai.href} onClick={() => { pushRecent(QUICK.ai.href); homeClick('quick', 'ai'); }} className={`${quick} bg-white ring-1 ring-black/[.08]`}>
                 <b className={quickTitle}>{t('ai')}</b><span className={`${quickSub} text-black/60`}>{t('aiSub', { game: tc(QUICK.ai.id) })}</span>
+                <QuickArt id={QUICK.ai.id} />
                 <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] lg:h-8 lg:w-8"><Play size={11} className="ml-px fill-current" /></span>
               </Link>
               <button type="button" onClick={() => { setFriends(true); homeClick('quick', 'friends'); }} className={`${quick} bg-[#17201e] text-white`}>
                 <b className={quickTitle}>{t('friends')}</b><span className={`${quickSub} text-white/70`}>{t('friendsSub')}</span>
+                <span aria-hidden className="absolute -bottom-5 right-12 hidden transition duration-300 group-hover:-translate-y-1.5 xl:flex">{['#ff5c77', '#5ff0ff'].map((c, i) => <i key={c} className={`relative h-[64px] w-[64px] rounded-full shadow-[inset_0_-8px_0_rgba(0,0,0,.18)] ${i ? '-ml-4 mt-1.5' : ''}`} style={{ background: c }}><i className="absolute left-[32%] top-[30%] h-[22%] w-[9%] rounded-full bg-[#17201e]" /><i className="absolute right-[32%] top-[30%] h-[22%] w-[9%] rounded-full bg-[#17201e]" /></i>)}</span>
                 <span className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#ffd36e] text-[#17201e] lg:h-8 lg:w-8"><Plus size={14} strokeWidth={3} /></span>
               </button>
             </div>
           </section>
 
+        </div>
+
+        {/* between 1024 and 1280px the rail has no ad and is short: these rows go full width under both */}
+        <div className="contents lg:col-span-2 lg:row-start-2 lg:block lg:min-w-0 xl:col-span-1 xl:col-start-1">
           {/* what others play: an order, never a number */}
           <section className={SEC}>
             <SectionHead title={t('chart')} note={t('chartNote')} />
@@ -255,7 +265,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
         </div>
 
         {/* the rail; on phones only 지금 is left of it, further down */}
-        <aside className="contents lg:col-start-2 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-6 lg:pt-6">
+        <aside className="contents lg:col-start-2 lg:row-start-1 lg:flex xl:row-span-2 lg:min-w-0 lg:flex-col lg:gap-6 lg:pt-6">
           <div className="hidden lg:block"><MyCard races={races} /></div>
           <section className="order-6 mt-7 lg:order-none lg:mt-0"><HomeNow rooms={rooms} /></section>
           <CrimeCard className="hidden lg:block" />
@@ -294,7 +304,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
 
         <section className="order-7 mt-8 lg:order-none lg:col-span-2 lg:mt-12"><HomeCatalogue games={all} pick={pick} /></section>
 
-        <section className="order-8 mx-4 mt-4 grid gap-3 sm:mx-6 sm:grid-cols-2 lg:order-none lg:col-span-2 lg:mx-0 lg:mt-6 lg:gap-4">
+        <section className="order-8 mx-4 mt-4 grid gap-3 sm:mx-6 sm:grid-cols-2 lg:order-none lg:col-span-2 lg:mx-0 lg:mt-6 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-4">
           <IconCollectionLink />
           <LabLink uid="lab-home-today" />
           <ShareEventStrip />

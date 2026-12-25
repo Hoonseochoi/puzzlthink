@@ -37,7 +37,7 @@ export const NewBadge = ({ className = 'left-2 top-2' }: { className?: string })
 export function SectionHead({ id, title, note, action, dark = false }: { id?: string; title: ReactNode; note?: ReactNode; action?: ReactNode; dark?: boolean }) {
   return (
     <div className={`flex items-baseline gap-2 ${PAD}`}>
-      <h2 id={id} className="text-[19px] font-black leading-6 tracking-[-0.05em] lg:text-[23px] lg:leading-7">{title}</h2>
+      <h2 id={id} className="shrink-0 text-[19px] font-black leading-6 tracking-[-0.05em] lg:text-[23px] lg:leading-7">{title}</h2>
       {note && <span className={`min-w-0 truncate text-[12px] font-extrabold tracking-[-0.02em] lg:text-[13px] ${dark ? 'text-white/60' : 'text-black/55'}`}>{note}</span>}
       {action && <span className="ml-auto shrink-0">{action}</span>}
     </div>

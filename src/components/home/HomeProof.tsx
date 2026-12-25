@@ -37,7 +37,7 @@ export default function HomeProof({ live }: { live: LiveRoomRow[] | null }) {
   return (
     <p className="flex h-[18px] items-center gap-2 text-[12.5px] font-extrabold leading-[18px] tracking-[-0.02em] text-black/60 lg:h-10 lg:text-[14px]">
       {today !== null && today > 0 && <>
-        <i className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#19c37d] shadow-[0_0_0_3px_rgba(25,195,125,.2)]" />
+        <i className="ml-[3px] h-[7px] w-[7px] shrink-0 rounded-full bg-[#19c37d] shadow-[0_0_0_3px_rgba(25,195,125,.2)]" />
         <span className="truncate">{t('proofPlays', { n: today.toLocaleString() })}{playing > 0 && ` · ${t('proofLive', { n: playing })}`}</span>
       </>}
     </p>

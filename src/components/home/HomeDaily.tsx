@@ -51,13 +51,13 @@ export default function HomeDaily({ board, region, owners }: { board: HomeBoard 
   return (
     <>
       <SectionHead title={t('daily')} note={note} />
-      <Shelf label={t('daily')} gap="gap-2.5 sm:gap-5 lg:gap-0" className="mt-2 [&>ul]:py-1.5 lg:[&>ul]:justify-between lg:[&>ul]:px-2">
+      <Shelf label={t('daily')} gap="gap-2 sm:gap-5 lg:gap-0" className="mt-2 [&>ul]:py-1.5 lg:[&>ul]:justify-between lg:[&>ul]:px-2">
         {entries.map((e) => {
           const color = GAMES.find((g) => g.id === e.game)?.color ?? '#8f7cff';
           return (
-            <li key={e.key} data-play-game={e.game} className="w-[82px] shrink-0 snap-start sm:w-[96px] lg:w-[116px]">
+            <li key={e.key} data-play-game={e.game} className="w-[77px] shrink-0 snap-start sm:w-[96px] xl:w-[116px]">
               <Link href={e.href} onClick={() => { if (e.game) pushRecent(e.href); homeClick('daily', e.href); }} className="group block text-center transition active:scale-95">
-                <span className={`relative mx-auto block h-[74px] w-[74px] rounded-full p-[3px] ring-[2.5px] transition group-hover:-translate-y-0.5 sm:h-[86px] sm:w-[86px] lg:h-[96px] lg:w-[96px] ${e.done ? 'ring-[#16a566]' : 'ring-[#17201e]'}`}>
+                <span className={`relative mx-auto block h-[72px] w-[72px] rounded-full p-[3px] ring-[2.5px] transition group-hover:-translate-y-0.5 sm:h-[86px] sm:w-[86px] xl:h-[96px] xl:w-[96px] ${e.done ? 'ring-[#16a566]' : 'ring-[#17201e]'}`}>
                   <span className="relative block h-full w-full overflow-hidden rounded-full" style={{ background: e.game ? `linear-gradient(160deg, ${tint(color, 0.75)}, #17201e 90%)` : '#0a0817' }}>
                     {e.game ? <span className="absolute inset-[7%]"><FitTile title={t(`d_${e.key}`)} className="h-full w-full"><GameArt id={e.game} /></FitTile></span>
                       : <MiniBoard owners={owners} className="absolute left-1/2 top-1/2 h-[118%] w-[118%] -translate-x-1/2 -translate-y-1/2" />}

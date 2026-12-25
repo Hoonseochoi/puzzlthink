@@ -19,7 +19,7 @@ type Card = { key: string; href: Href; hash?: string; icon: ReactNode; tag: stri
 const STONES = ['#ff5c77', null, '#5ff0ff', null, '#ffd36e', null, '#9b7bff', '#5ff0ff', null];
 /** 명제 바둑's board: a few coloured stones with their eyes. */
 const PropBoard = () => (
-  <span className="absolute -bottom-3 -right-3 grid h-[158px] w-[158px] rotate-[7deg] grid-cols-3 gap-1.5 rounded-[26px] bg-[#1b1240] p-3 shadow-[0_18px_40px_rgba(0,0,0,.45)] ring-1 ring-[#c9b6ff]/40 lg:-bottom-6 lg:right-10 lg:h-[290px] lg:w-[290px] lg:gap-3 lg:rounded-[42px] lg:p-6">
+  <span className="absolute -bottom-3 -right-3 grid h-[158px] w-[158px] rotate-[7deg] grid-cols-3 gap-1.5 rounded-[26px] bg-[#1b1240] p-3 shadow-[0_18px_40px_rgba(0,0,0,.45)] ring-1 ring-[#c9b6ff]/40 sm:right-8 sm:h-[212px] sm:w-[212px] lg:-bottom-6 lg:right-6 lg:h-[250px] lg:w-[250px] xl:right-10 xl:h-[290px] xl:w-[290px] lg:gap-3 lg:rounded-[42px] lg:p-6">
     {STONES.map((c, i) => (
       <span key={i} className="flex aspect-square items-center justify-center rounded-[9px] bg-white/[.07] lg:rounded-2xl">
         {c && <span className="relative h-[78%] w-[78%] rounded-full shadow-[inset_0_-3px_0_rgba(0,0,0,.22)]" style={{ background: c }}><i className="absolute left-[30%] top-[30%] h-[26%] w-[11%] rounded-full bg-[#140a33]" /><i className="absolute right-[30%] top-[30%] h-[26%] w-[11%] rounded-full bg-[#140a33]" /></span>}
@@ -34,6 +34,7 @@ const PropBoard = () => (
  */
 export default function HomeHero({ races, glance, region }: { races: Races; glance: Glance | null; region: string | null | undefined }) {
   const t = useTranslations('HomeToday');
+  const tc = useTranslations('Common');
   const locale = useLocale();
   const left = useTimeLeft();
   const war = useHeroSkin('region');
@@ -47,22 +48,23 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const ends = left(region);
   const cards: Card[] = [];
   if (region !== null) cards.push({
-    key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: ends ? `${t('picks')} · ${ends}` : t('picks'), title: t('regionTitle'), sub: t('regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
+    key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: ends ?? t('picks'), title: t('regionTitle'), sub: t('regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
     bg: war.bg, accent: '#ffd36e', ink: '#17201e', decor: <SkinPattern look={war.look} />,
     leader: glance && (leader ? <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-black lg:text-[14px]"><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color }} /><span className="truncate">{t('regionTop', { team: teamName(leader.id, locale), score: glance.leader?.score ?? 0 })}</span></span> : <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span>),
-    art: <MiniBoard owners={glance?.owners ?? null} className="absolute -bottom-3 -right-3 h-[168px] w-[168px] rotate-[7deg] lg:-bottom-8 lg:right-10 lg:h-[330px] lg:w-[330px]" />,
+    art: <MiniBoard owners={glance?.owners ?? null} className="absolute -bottom-4 -right-6 h-[160px] w-[160px] rotate-[7deg] sm:right-6 sm:h-[236px] sm:w-[236px] lg:-bottom-8 lg:right-4 lg:h-[270px] lg:w-[270px] xl:right-10 xl:h-[330px] xl:w-[330px]" />,
   });
-  const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 lg:right-16 lg:[zoom:1.75]';
-  for (const e of events) {
+  const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 sm:right-8 sm:[zoom:1.25] lg:right-6 xl:right-10 xl:[zoom:1.75]';
+  // The stored HTML can be days old, and these cards change by the week and the day: they come with the browser.
+  for (const e of ready || !cards.length ? events : []) {
     const base = { key: e.key, icon: e.icon, tag: e.eyebrow, title: e.title, bg: e.bg, accent: e.accent, ink: e.skin.ink, decor: <SkinDecor skin={e.skin} />, leader: 'leader' in e ? e.leader : undefined };
-    if (e.key === 'tower') cards.push({ ...base, href: '/puzzle-tower', tag: 'PUZZLTHINK ORIGINAL', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: t('towerCta'),
-      art: <span className="absolute -bottom-4 -right-5 block h-[200px] w-[200px] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] lg:-bottom-6 lg:right-4 lg:h-[380px] lg:w-[380px]"><TowerArt still id="hero" /></span> });
+    if (e.key === 'tower') cards.push({ ...base, href: '/puzzle-tower', tag: 'ORIGINAL', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: t('towerCta'),
+      art: <span className="absolute -bottom-4 -right-5 block h-[200px] w-[200px] [mask-image:radial-gradient(closest-side,#000_72%,transparent)] sm:right-2 sm:h-[270px] sm:w-[270px] lg:-bottom-6 lg:right-0 lg:h-[310px] lg:w-[310px] xl:right-4 xl:h-[380px] xl:w-[380px]"><TowerArt still id="hero" /></span> });
     if (e.key === 'puzzlecrime') cards.push({ ...base, href: '/puzzle-mansion', title: t('crimeTitle'), sub: t('crimeSub'), cta: t('crimeCta'), decor: null,
       art: <span className="absolute inset-y-0 right-0 w-[66%] [mask-image:linear-gradient(90deg,transparent,#000_52%)]">
         {/* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-sized webp (46 KB), only once the card comes near */}
         <img src="/puzzle-mansion/home-hero.webp" alt="" width={520} height={448} loading="lazy" decoding="async" className="h-full w-full object-cover object-[46%_40%]" />
       </span> });
-    if (e.key === 'propgo') cards.push({ ...base, href: '/proposition-go', sub: t('propSub'), cta: t('propCta'), art: <PropBoard /> });
+    if (e.key === 'propgo') cards.push({ ...base, href: '/proposition-go', tag: e.eyebrow.split(' · ').pop() ?? e.eyebrow, title: tc('propositionGo'), sub: t('propSub'), cta: t('propCta'), art: <PropBoard /> });
     if (e.key === 'hell') cards.push({ ...base, href: '/hell', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: e.cta, art: <span className={PODIUM}>{e.side}</span> });
     if (e.key === 'piece') cards.push({ ...base, href: '/records', hash: 'competition', sub: ('subShort' in e && e.subShort) || e.sub, subLong: e.sub, cta: e.cta, art: <span className={PODIUM}>{e.side}</span> });
   }
@@ -77,15 +79,16 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
         className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 [scrollbar-width:none] sm:scroll-px-6 sm:px-6 lg:scroll-px-0 lg:gap-4 lg:rounded-[30px] lg:px-0">
         {cards.map((c, i) => (
           <Link key={c.key} href={c.hash ? { pathname: c.href, hash: c.hash } : c.href} onClick={() => homeClick('hero', c.key)}
-            className={`group relative h-[212px] shrink-0 snap-start overflow-hidden rounded-[26px] text-white transition active:scale-[.99] sm:h-[248px] lg:h-[344px] lg:rounded-[30px] ${cards.length > 1 ? 'w-[calc(100%-14px)] lg:w-full' : 'w-full'}`} style={{ background: c.bg }}>
-            {c.decor}
+            className={`group relative h-[212px] shrink-0 snap-start overflow-hidden rounded-[26px] text-white transition active:scale-[.99] sm:h-[248px] lg:h-[344px] lg:rounded-[30px] ${cards.length > 1 ? 'w-[calc(100%-14px)] lg:w-full' : 'w-full'}`} style={{ background: '#17201e' }}>
+            {/* the week's colours: a stored page may carry last week's, so the layer is made anew once the browser knows */}
+            <span key={ready ? 'now' : 'html'} suppressHydrationWarning className="absolute inset-0" style={{ background: c.bg }}>{ready && c.decor}</span>
             {(i === 0 || ready) && c.art}
             <span className="absolute inset-y-0 left-0 flex w-[60%] flex-col items-start p-[18px] lg:w-[58%] lg:p-9">
               <span className="flex max-w-full items-center gap-1.5 rounded-full bg-black/30 px-2.5 py-[5px] text-[10.5px] font-black leading-none tracking-[0.02em] lg:text-[12px]" style={{ color: c.accent }}><span className="shrink-0">{c.icon}</span><span className="truncate">{c.tag}</span></span>
-              <b className="mt-2.5 line-clamp-2 break-keep text-[24px] font-black leading-[1.12] tracking-[-0.06em] [text-shadow:0_2px_14px_rgba(0,0,0,.35)] lg:mt-4 lg:text-[44px]">{c.title}</b>
+              <b className={`mt-2.5 line-clamp-2 break-keep text-[24px] font-black leading-[1.12] tracking-[-0.06em] [text-shadow:0_2px_14px_rgba(0,0,0,.35)] lg:mt-4 sm:text-[30px] lg:text-[36px] ${locale === 'ko' ? 'xl:text-[44px]' : ''}`}>{c.title}</b>
               {c.leader ? <span className="mt-1.5 flex w-full min-w-0 lg:mt-3 lg:[zoom:1.2]">{c.leader}</span>
-                : <span className="mt-1.5 line-clamp-2 break-keep text-[12.5px] font-bold leading-[17px] text-white/80 lg:hidden">{c.sub}</span>}
-              <span className="mt-3 hidden max-w-[440px] break-keep text-[15px] font-bold leading-[23px] text-white/80 lg:line-clamp-2">{c.subLong ?? c.sub}</span>
+                : <span className="mt-1.5 line-clamp-2 break-keep text-[12.5px] font-bold leading-[17px] text-white/80 xl:hidden lg:text-[14px] lg:leading-5">{c.sub}</span>}
+              <span className="mt-3 hidden max-w-[440px] break-keep text-[15px] font-bold leading-[23px] text-white/80 xl:line-clamp-2">{c.subLong ?? c.sub}</span>
               <span className="mt-auto inline-flex h-[42px] max-w-full items-center gap-1.5 rounded-full px-[18px] text-[14px] font-black tracking-[-0.03em] shadow-[0_8px_20px_rgba(0,0,0,.28)] transition group-hover:gap-2.5 lg:h-[52px] lg:px-7 lg:text-[16.5px]" style={{ background: c.accent, color: c.ink }}><span className="truncate">{c.cta}</span><ArrowRight size={16} strokeWidth={2.8} className="shrink-0" /></span>
             </span>
           </Link>
