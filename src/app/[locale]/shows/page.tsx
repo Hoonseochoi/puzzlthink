@@ -4,6 +4,7 @@
 // Which game was on which show, and which article belongs where, comes from src/content/showHub.ts (the show and article
 // registries), so a new game or article joins by itself. The archive (/survival-games) keeps the rules of every show.
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { BookOpen, ChevronDown, ChevronRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -20,23 +21,24 @@ import { SHOWS_HUB_PATH, buildWorlds, otherShows, type PlayCard, type SeasonBloc
 import { SECTION_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showLocale, showPath, upcomingPath } from '@/content/shows';
 import type { ShowLocale } from '@/content/shows/types';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
+import { PUZZLE_CRIME_EPISODES, PUZZLE_CRIME_PATH } from '@/lib/puzzleCrime';
 import { SITE_URL, breadcrumbJsonLd, faqJsonLd, pageMetadata, thumbImages } from '@/lib/seo';
 
 const COPY = {
   ko: {
     metaTitle: '방송별 게임 — 데블스플랜3·더 지니어스·소사이어티 게임 바로 하기',
-    metaDescription: (n: number) => `데블스플랜3·2·1, 더 지니어스 시즌 1~4, 소사이어티 게임, 피의 게임에 나온 게임을 방송과 시즌별로 모았어요. 벽바둑, 히든 워드, 흑과 백, 십이장기 등 ${n}개를 설치 없이 무료로 하고, 나머지는 규칙으로 볼 수 있어요.`,
-    keywords: ['방송별 게임', '데블스플랜3 게임', '데블스플랜 게임', '더지니어스 게임', '소사이어티게임', '피의 게임', '두뇌 서바이벌 게임'],
+    metaDescription: (n: number) => `데블스플랜3·2·1, 더 지니어스 시즌 1~4, 소사이어티 게임, 피의 게임, 더 타임 호텔에 나온 게임을 방송과 시즌별로 모았어요. 벽바둑, 히든 워드, 흑과 백, 십이장기 등 ${n}개를 설치 없이 무료로 하고, 나머지는 규칙으로 볼 수 있어요.`,
+    keywords: ['방송별 게임', '데블스플랜3 게임', '데블스플랜 게임', '더지니어스 게임', '소사이어티게임', '피의 게임', '더 타임 호텔 게임', '두뇌 서바이벌 게임'],
     kicker: '방송별 게임', title: '어떤 방송 보고 오셨어요?',
     lead: (n: number) => `방송에 나온 게임 ${n}개를 시즌별로 모았어요. 문을 골라 들어가면 바로 할 수 있어요.`,
     play: (n: number) => `${n}개 플레이`, switchLabel: '방송 고르기', more: '그 밖',
     season: (n: number) => `SEASON ${n}`,
     pips: (on: number, all: number) => (on ? <>게임 {all}개 중 <b className="text-[color:var(--hot)]">{on}개</b>를 여기서 할 수 있어요</> : <>게임 {all}개를 규칙으로 정리했어요</>),
-    again: '새 시즌에도 나온 게임', rulesNote: '규칙만 있어요',
+    again: '새 시즌에도 나온 게임', grown: '여기서 더 키운 게임 · 방송에는 안 나왔어요', grownFrom: (n: string) => `${n}에서 출발`, rulesNote: '규칙만 있어요',
     few: (n: number, all: number) => `방송 챌린지 ${all}개 대부분이 몸으로 겨루는 팀 대항전이라, 웹에서 할 수 있는 건 아직 ${n}개예요. 나머지는 규칙으로 읽고, 아래에서 비슷한 게임을 해 보세요.`,
     similar: '머리 쓰는 방식이 비슷한 게임', similarNote: '이 방송에 나온 게임은 아니에요. PUZZLTHINK에 있는 게임 중에서 골랐어요.',
-    moreTitle: '그 밖의 방송', moreLead: '피의 게임부터 대학전쟁까지, 다른 두뇌 서바이벌에 나온 게임이에요.',
-    rulesOf: (n: number) => `규칙 ${n}개`, onlyRules: '규칙으로 볼 수 있는 방송', soon: '곧 시작하는 방송',
+    moreTitle: '그 밖의 방송', moreLead: '피의 게임부터 더 타임 호텔까지, 다른 두뇌 서바이벌에 나온 게임이에요.',
+    rulesOf: (n: number) => `규칙 ${n}개`, onlyRules: '규칙으로 볼 수 있는 방송', crime: '추리·방탈출 방송을 좋아한다면', crimeTitle: '퍼즐 크라임', crimeText: '크라임씬, 대탈출, 여고추리반, 미스터리 수사단처럼 현장을 뒤지고 단서를 맞추는 오리지널 게임이에요. 방송에 나온 게임은 아니에요.', soon: '곧 시작하는 방송',
     archive: '서바이벌 게임 정리', archiveSub: (s: number, g: number) => `방송 ${s}편, 게임 ${g}개의 규칙을 한곳에서`,
     faqTitle: '자주 묻는 질문',
     faq: (dp: [number, number]) => [
@@ -48,18 +50,18 @@ const COPY = {
   },
   en: {
     metaTitle: 'Games by TV Show — Play The Devil’s Plan, The Genius and Society Game',
-    metaDescription: (n: number) => `Every game from The Devil’s Plan seasons 1–3, The Genius seasons 1–4, The Society Game and The Bloody Game, sorted by show and season. Play ${n} of them free in your browser, from Wall Go to Black and White, and read the rules of the rest.`,
-    keywords: ['games by TV show', "Devil's Plan games", "Devil's Plan season 3 games", 'The Genius games', 'Society Game', 'The Bloody Game', 'Korean survival show games'],
+    metaDescription: (n: number) => `Every game from The Devil’s Plan seasons 1–3, The Genius seasons 1–4, The Society Game, The Bloody Game and The Time Hotel, sorted by show and season. Play ${n} of them free in your browser, from Wall Go to Black and White, and read the rules of the rest.`,
+    keywords: ['games by TV show', "Devil's Plan games", "Devil's Plan season 3 games", 'The Genius games', 'Society Game', 'The Bloody Game', 'The Time Hotel', 'Korean survival show games'],
     kicker: 'Games by show', title: 'Which show brought you here?',
     lead: (n: number) => `${n} games you saw on screen, sorted by show and season. Pick a door and start playing.`,
     play: (n: number) => (n === 1 ? '1 to play' : `${n} to play`), switchLabel: 'Pick a show', more: 'More',
     season: (n: number) => `SEASON ${n}`,
     pips: (on: number, all: number) => (on ? <><b className="text-[color:var(--hot)]">{on}</b> of {all} games playable here</> : <>All {all} games, explained</>),
-    again: 'Also in a later season', rulesNote: 'rules only',
+    again: 'Also in a later season', grown: 'Grown from these games here, not on the show', grownFrom: (n: string) => `from ${n}`, rulesNote: 'rules only',
     few: (n: number, all: number) => `Most of the ${all} challenges were physical team events, so only ${n === 1 ? 'one is' : `${n} are`} playable in a browser so far. Read the rules of the others, or try the similar games below.`,
     similar: 'Games that think the same way', similarNote: 'These were not on the show. They are our picks from the rest of PUZZLTHINK.',
-    moreTitle: 'More shows', moreLead: 'From The Bloody Game to University War: games from other brain-survival shows.',
-    rulesOf: (n: number) => `${n} rule pages`, onlyRules: 'Shows to read about', soon: 'Coming up',
+    moreTitle: 'More shows', moreLead: 'From The Bloody Game to The Time Hotel: games from other brain-survival shows.',
+    rulesOf: (n: number) => `${n} rule pages`, onlyRules: 'Shows to read about', crime: 'If you like mystery and escape shows', crimeTitle: 'Puzzle Crime', crimeText: 'Our own game of searching a scene and piecing clues together, for fans of shows like Crime Scene, Great Escape and Agents of Mystery. It was not on any of them.', soon: 'Coming up',
     archive: 'The show rules archive', archiveSub: (s: number, g: number) => `${g} games from ${s} seasons and shows, explained`,
     faqTitle: 'Questions people ask',
     faq: (dp: [number, number]) => [
@@ -93,12 +95,13 @@ function blocksOf(worlds: WorldBlock[], others: number): Block[] {
       out.push({ key: k, phone: 170, desk: 150, spot: 'pb-[30px]' });
       parts(s.play).forEach((p, j) => out.push({ key: `${k}-${j}`, ...cardRows(p.length), spot: j ? 'pb-[136px]' : undefined }));
       if (s.again.length) out.push({ key: `${k}-again`, phone: 40 + half(s.again.length) * 66, desk: 100 });
+      if (s.grown.length) out.push({ key: `${k}-grown`, phone: 40 + half(s.grown.length) * 66, desk: 100 + (s.grown.length > 3 ? 66 : 0) });
       if (s.reads.length) out.push({ key: `${k}-reads`, phone: 60 + s.reads.length * 100, desk: 60 + half(s.reads.length) * 100, spot: 'pb-[94px]' });
       if (rules) out.push({ key: `${k}-rules`, phone: 60 + rules * 45 + 45, desk: 60 + half(rules) * 45 + 45, spot: 'pb-[94px]' });
     });
     if (w.similar.length) out.push({ key: `${w.id}-similar`, phone: 130 + half(w.similar.length) * 180, desk: 350, spot: 'pb-[24px]' });
   }
-  out.push({ key: 'more', phone: 130 + others * 230, desk: 160 + half(others) * 200, spot: 'pb-[24px]' });
+  out.push({ key: 'more', phone: 290 + others * 230, desk: 310 + half(others) * 200, spot: 'pb-[24px]' });
   out.push({ key: 'soon', phone: 640, desk: 330, spot: 'pb-[94px]' });
   out.push({ key: 'faq', phone: 420, desk: 420, spot: 'pb-[70px]' });
   return out;
@@ -131,6 +134,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
   const faq = c.faq([dp3.play.length + dp3.again.length, dp3.show.games.length]);
   const items: SwitchItem[] = [...worlds.map((w) => ({ anchor: w.anchor, label: w.copy.name.replace(/^The /, ''), world: w.id })), { anchor: 'more', label: c.more, world: 'more' }];
 
+  const crime = PUZZLE_CRIME_EPISODES[0];
   const playable = others.filter((o) => o.play.length);
   const plan = planAds(blocksOf(worlds, playable.length));
   /** The ad before a block, where the plan puts one. */
@@ -155,6 +159,7 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
         </div>
         {s.play.length > 0 && parts(s.play).map((p, j) => <div key={j}>{ad(`${k}-${j}`, tone)}{cards(p, s)}</div>)}
         {s.again.length > 0 && <AgainRow cards={s.again} title={c.again} names={name} />}
+        {s.grown.length > 0 && <AgainRow cards={s.grown.map((g) => ({ ...g, name: name(g.id), when: c.grownFrom(g.name) }))} title={c.grown} names={name} />}
         {ad(`${k}-reads`, tone)}
         <ReadRow articles={s.reads} title={w.copy.reads} loc={loc} world={w.id} uid={s.show.slug} />
         {ad(`${k}-rules`, tone)}
@@ -273,6 +278,12 @@ export default async function ShowsPage({ params }: { params: Promise<{ locale: 
               </section>
             ))}
           </div>
+
+          <Link href={PUZZLE_CRIME_PATH} className="mt-4 flex items-center gap-3.5 rounded-[20px] bg-[#17201e] p-3.5 text-white transition active:scale-[.99] sm:p-4">
+            <Image src={crime.cover.src} alt="" width={crime.cover.w} height={crime.cover.h} sizes="80px" className="h-[104px] w-[72px] shrink-0 rounded-[12px] object-cover" />
+            <span className="min-w-0 flex-1"><span className="block text-[12px] font-black text-[#ffd36e]">{c.crime}</span><b className="mt-0.5 block text-[19px] font-black tracking-[-0.045em]">{c.crimeTitle}</b><span className="mt-1 block break-keep text-[12.5px] font-medium leading-[18px] text-white/70">{c.crimeText}</span></span>
+            <ChevronRight size={18} className="shrink-0 text-white/50" />
+          </Link>
 
           {ad('soon', 'light')}
           <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2" data-play-hide="articles">

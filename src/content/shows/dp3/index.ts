@@ -16,6 +16,7 @@ import towerOfEquations from './tower-of-equations';
 import hitStay from './hit-stay';
 import gradation from './gradation';
 import pointOmok from './point-omok';
+import fenceBuilding from './fence-building';
 import cardJanggi from './card-janggi';
 import colorLink from './color-link';
 import equationTrafficLight from './equation-traffic-light';
@@ -30,8 +31,8 @@ const show: Show = {
   episodes: 14,
   color: '#e0283a',
   spoiler: true,
-  updated: '2026-11-26',
-  games: [eitherOr, countTheRectangles, heavy13, mysteryStockMarket, russianRoulette, gemBlackMarket, piggyBank, auctionBingo, wallgo2, hiddenWord, towerOfEquations, hitStay, gradation, pointOmok, cardJanggi, colorLink, equationTrafficLight],
+  updated: '2026-12-25',
+  games: [eitherOr, countTheRectangles, heavy13, mysteryStockMarket, russianRoulette, gemBlackMarket, piggyBank, auctionBingo, wallgo2, hiddenWord, towerOfEquations, hitStay, gradation, fenceBuilding, pointOmok, cardJanggi, colorLink, equationTrafficLight],
   sources: [
     netflixTeaser,
     { label: { ko: '코리아넷 — 「데블스 플랜: 데드 어게인」 11월 10일 첫 공개, 14부작 3주 공개 보도', en: "Korea.net — The Devil's Plan: Dead Again premieres 10 November, 14 episodes over three weeks" }, url: 'https://www.korea.net/NewsFocus/Culture/view?articleId=302597' },
@@ -52,7 +53,7 @@ const show: Show = {
       '「데블스 플랜: 데드 어게인」은 넷플릭스 두뇌 서바이벌 「데블스 플랜」의 세 번째 시즌이에요. 2026년 11월 10일부터 24일까지 매주 화요일 공개됐고 모두 14부작이에요. 참가자 16명이 6박 7일 동안 합숙하면서 매일 게임을 치러요.',
       '이 페이지는 시즌 3에 나온 게임을 **방송 순서대로** 정리한 목차예요. 게임마다 따로 페이지를 두고 규칙, 승부를 가르는 지점, 비슷한 보드게임을 담았어요. PUZZLTHINK에서 직접 만들어 둔 게임은 **지금 플레이** 버튼으로 바로 해 볼 수 있어요.',
     ],
-    summary: '2026년 11월 공개된 시즌 3. 메인 매치 6개, 감옥 매치 6개, 유배지 최종전과 결승 3판까지 방송 순서대로 정리했어요.',
+    summary: '2026년 11월 공개된 시즌 3. 메인 매치 6개, 감옥 매치 6개, 유배지의 울타리 치기와 최종전, 결승 3판까지 방송 순서대로 정리했어요.',
     format: [
       { type: 'p', text: '시즌 3은 하루에 두 번 게임을 치러요. 낮의 **메인 매치**에는 살아 있는 모든 참가자가 나오고, 밤의 **감옥 매치**에는 감옥동에 있는 사람들만 나와요.' },
       { type: 'table', head: ['구분', '누가', '결과'], rows: [
@@ -73,7 +74,7 @@ const show: Show = {
     extra: [
       { id: 'mini', title: '메인 매치 안의 작은 게임들', blocks: [
         { type: 'p', text: '첫날 메인 매치 양자택일 안에는 미니게임 네 판(큐브 세기, 네모 세기, 잔디 깔기, 기억 포커)이 들어 있어요. 그중 네모 세기는 유배지 매치에서도 같은 규칙으로 다시 나와서 따로 페이지를 두었고, 나머지는 양자택일 페이지에 함께 정리했어요.' },
-        { type: 'p', text: '유배지 매치에는 퍼즐과 기억력 문제(피스 퍼즐, 달라진 그림 찾기, 비밀 코드, 울타리 치기, 대칭 퍼즐, 만국기 등)도 나왔지만, 방송에서 규칙이 자세히 소개되지 않은 것이 많아 이 목록에는 넣지 않았어요.' },
+        { type: 'p', text: '유배지 매치에는 퍼즐과 기억력 문제(피스 퍼즐, 달라진 그림 찾기, 비밀 코드, 대칭 퍼즐, 만국기 등)도 나왔어요. 널리 알려진 퍼즐 슬리더링크인 울타리 치기만 따로 페이지를 두었고, 나머지는 방송에서 규칙이 자세히 소개되지 않은 것이 많아 이 목록에는 넣지 않았어요.' },
       ] },
     ],
     disclaimer: DISCLAIMER.ko,
@@ -81,18 +82,18 @@ const show: Show = {
   en: {
     meta: {
       title: "The Devil's Plan Season 3 Games: Full List & Rules",
-      description: "All 17 games of The Devil's Plan: Dead Again (season 3) explained in plain English, from Either Or to the final. Play 13 of them free online, no sign-up.",
+      description: "All 18 games of The Devil's Plan: Dead Again (season 3) explained in plain English, from Either Or to the final. Play 14 of them free online, no sign-up.",
       keywords: ["The Devil's Plan 3 games", "The Devil's Plan Dead Again games", "The Devil's Plan season 3 games list", "Devil's Plan 3 rules", "how to play Devil's Plan games", "play Devil's Plan games online", "Devil's Plan main match", "Devil's Plan prison match", "Devil's Plan 3 final"],
     },
-    title: "The Devil's Plan 3 games — all 17 rules in plain English",
+    title: "The Devil's Plan 3 games — all 18 rules in plain English",
     name: "The Devil's Plan: Dead Again",
     lead: 'Sixteen players, seven days, a main match and a prison match every day. Every game of season 3 in broadcast order, explained in a line or two, with a link to play the ones we have built.',
     intro: [
       "The Devil's Plan: Dead Again is the third season of Netflix's Korean brain-survival show The Devil's Plan. Its 14 episodes were released on Tuesdays from 10 to 24 November 2026. Sixteen players live together for seven days and play games every day.",
       'This page lists the season’s games **in broadcast order**, under the names used in Netflix’s English subtitles (Wall Go II, Hit, Stay, Equation Traffic Light…). Each has its own page with the full rules, what decides it, and similar board games.',
-      'If the rule screens went by too fast while you watched, the rules here are written fresh in plain English. **13 of the 17 games** can also be played free in your browser — against the AI or with friends, no sign-up — with the **Play now** button next to each one.',
+      'If the rule screens went by too fast while you watched, the rules here are written fresh in plain English. **14 of the 18 games** can also be played free in your browser — against the AI or with friends, no sign-up — with the **Play now** button next to each one.',
     ],
-    summary: 'Season 3, released November 2026: six main matches, six prison matches, the exile final and the three games of the final, in broadcast order.',
+    summary: 'Season 3, released November 2026: six main matches, six prison matches, Fence Building and the final duel of the exile zone, and the three games of the final, in broadcast order.',
     format: [
       { type: 'p', text: 'Season 3 plays two games a day. Every surviving player takes part in the daytime **main match**; only the players in prison play the evening **prison match**.' },
       { type: 'table', head: ['Match', 'Who', 'Result'], rows: [
@@ -113,12 +114,12 @@ const show: Show = {
     extra: [
       { id: 'mini', title: 'The small games inside a main match', blocks: [
         { type: 'p', text: 'Day 1’s main match Either Or contains four mini-games (Count the Cubes, Count the Rectangles, Lay the Grass, Memory Poker). Count the Rectangles came back with the same rules as an exile match, so it has its own page; the others are covered on the Either Or page.' },
-        { type: 'p', text: 'The exile matches also included puzzles and memory tests (a piece puzzle, spot the difference, a secret code, fence building, a symmetry puzzle, world flags and more), but many of their rules were not shown in detail, so they are not listed here.' },
+        { type: 'p', text: 'The exile matches also included puzzles and memory tests (a piece puzzle, spot the difference, a secret code, a symmetry puzzle, world flags and more). Only Fence Building, the well-known puzzle Slitherlink, has its own page; many of the others’ rules were not shown in detail, so they are not listed here.' },
       ] },
     ],
     faq: [
-      { q: "What games are in The Devil's Plan 3?", a: "In broadcast order: Either Or (with the mini-game Count the Rectangles), Heavy 13, Mystery Stock Market, Russian Roulette, Gem Black Market, Piggy Bank, Auction Bingo, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation and Point Gomoku, then the three final games: Card Janggi, Color Link and Equation Traffic Light. That is 17 games with their own rule pages." },
-      { q: "Which Devil's Plan 3 games can I play online?", a: "PUZZLTHINK has built 13 of them as free browser games: Count the Rectangles, Heavy 13, Russian Roulette, Piggy Bank, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation, Point Gomoku, Card Janggi, Color Link and Equation Traffic Light. You can play the AI or invite friends with a link, without signing up. Hidden Word uses Korean words; the others need no Korean." },
+      { q: "What games are in The Devil's Plan 3?", a: "In broadcast order: Either Or (with the mini-game Count the Rectangles), Heavy 13, Mystery Stock Market, Russian Roulette, Gem Black Market, Piggy Bank, Auction Bingo, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation, Fence Building and Point Gomoku, then the three final games: Card Janggi, Color Link and Equation Traffic Light. That is 18 games with their own rule pages." },
+      { q: "Which Devil's Plan 3 games can I play online?", a: "PUZZLTHINK has built 14 of them as free browser games: Count the Rectangles, Heavy 13, Russian Roulette, Piggy Bank, Wall Go II, Hidden Word, Tower of Equations, Hit, Stay, Gradation, Fence Building (Slitherlink), Point Gomoku, Card Janggi, Color Link and Equation Traffic Light. You can play the AI or invite friends with a link, without signing up. Hidden Word uses Korean words; the others need no Korean." },
       { q: "What were the final games of The Devil's Plan 3?", a: "The last two players met in three games: Card Janggi (janggi moved by five secret movement cards), Color Link (placing colored stones so every pair can still be joined) and Equation Traffic Light (finding a hidden nine-cell equation from green, yellow and red signals). The first to win two games took the season." },
       { q: 'What is the difference between a main match and a prison match?', a: 'Everyone still in the game plays the daytime main match: at least the last-placed player is eliminated, the top finishers go to the living quarters and the rest to prison. Only the players in prison play the evening prison match, which eliminates at least one more.' },
       { q: "What is the exile zone in The Devil's Plan: Dead Again?", a: 'Eliminated players can choose exile instead of going home. From there they can return by completing a 7×7 magic square within an hour, or by surviving the exile matches and winning the last duel, Point Gomoku.' },

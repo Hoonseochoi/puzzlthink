@@ -1,4 +1,5 @@
 // 더 타임 호텔, days 1–4: 2:2 가위바위보, 코인 시세 조작, 금·은·동 게임, 타임 이즈 골드, 침묵의 오트리오, 전승 가위바위보.
+import type { ShowGame } from '../types';
 import { thGame } from './shared';
 
 export const rps22 = thGame('rock-paper-scissors-2v2', 'kairos', { ko: '1일차', en: 'Day 1' }, ['1'], ['indianPoker', 'twoSidedPoker', 'russianRoulette'], {
@@ -229,7 +230,7 @@ export const coinRigging = thGame('coin-rigging', 'kairos', { ko: '2일차', en:
   ],
 });
 
-export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '2·5일차, 파이널 2라운드', en: 'Days 2 and 5, final round 2' }, ['2', '5', '8'], ['goldSilverBronze', 'indianPoker', 'hitStay'], {
+export const goldSilverBronze: ShowGame = { ...thGame('gold-silver-bronze', 'checkout', { ko: '2·5일차, 파이널 2라운드', en: 'Days 2 and 5, final round 2' }, ['2', '5', '8'], ['goldSilverBronze', 'indianPoker', 'hitStay'], {
   meta: {
     title: '금·은·동 게임 규칙 — 더 타임 호텔 체크아웃 게임, 토끼 무게로 거는 베팅',
     description: '더 타임 호텔 체크아웃 게임이자 파이널 2라운드인 금·은·동 게임의 규칙을 정리했어요. 금토끼 3g·은토끼 2g·동토끼 1g, 12g 한도와 2g 차이, 기본 베팅 3칩, 레이즈·콜·폴드, 금>은>동 족보, 남은 토끼의 칩 환산, 파이널 3인전 변경점까지.',
@@ -353,7 +354,7 @@ export const goldSilverBronze = thGame('gold-silver-bronze', 'checkout', { ko: '
       'Normal and hard AI, a tutorial with coach Chuchu, friend rooms for 2–4 (30 s a move, AI in empty seats) and a one-phone mode.',
     ] },
   ],
-});
+}), site: 'goldSilverBronze' };
 
 export const timeIsGold = thGame('time-is-gold', 'kairos', { ko: '3·7일차', en: 'Days 3 and 7' }, ['3', '7'], ['wallgo', 'hexagon', 'piggyBank'], {
   meta: {

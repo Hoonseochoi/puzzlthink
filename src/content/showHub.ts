@@ -61,6 +61,12 @@ export const airWhen = (game: ShowGame, loc: ShowLocale) => {
   return when.toLowerCase().includes(kind.toLowerCase()) ? when : `${when} · ${kind}`;
 };
 
+/** Games grown here out of a show's game. They were never on air, so they stand in a row of their own that says so. */
+const GROWN: Partial<Record<GameId, readonly GameId[]>> = {
+  hiddenWord: ['hiddenWordPlus', 'hiddenWordLiar'],
+  slitherlink: ['fogSlither', 'hexslither'],
+};
+
 export type PlayCard = { id: GameId; href: string; color: string; name: string; when: string; /** The game's rule page, as aired. */ game: ShowGame };
 export type SeasonBlock = {
   show: Show; no: number; year: number; title: string;
@@ -68,6 +74,8 @@ export type SeasonBlock = {
   play: PlayCard[];
   /** Playable games this season shares with a newer one: a short row instead of the same card again. */
   again: PlayCard[];
+  /** This site's own games grown from this season's (see GROWN); `when` names the game they come from. */
+  grown: PlayCard[];
   rules: ShowGame[];
   reads: LabArticle[];
 };
@@ -130,8 +138,12 @@ export function buildWorlds(loc: ShowLocale): WorldBlock[] {
       const again = cards.filter((c) => seen.has(c.id));
       cards.forEach((c) => seen.add(c.id));
       const sub = /[:：]\s*(.+)$/.exec(tidy(show[loc].name))?.[1];
+      const grown = play.flatMap((c) => (GROWN[c.id] ?? []).flatMap((id): PlayCard[] => {
+        const cat = GAMES.find((g) => g.id === id);
+        return cat ? [{ ...c, id, href: cat.href, color: cat.color }] : [];
+      }));
       return {
-        show, no, year: showYear(show), title: sub ?? (loc === 'ko' ? `시즌 ${no}` : `Season ${no}`), play, again,
+        show, no, year: showYear(show), title: sub ?? (loc === 'ko' ? `시즌 ${no}` : `Season ${no}`), play, again, grown,
         rules: show.games.filter((g) => !g.site), reads: pickReads(world, show, new Set((play.length ? play : cards).map((c) => c.id)), i ? 2 : 3),
       };
     });
