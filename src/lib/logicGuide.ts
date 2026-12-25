@@ -1353,8 +1353,8 @@ const HEX_KO: GuideCopy = {
   tipsTitle: '빠르게 푸는 꿀팁',
   tips: [
     '펜으로 변을 탭하면 선, 한 번 더 탭하면 지워져요. 점에서 점으로 끌면 한 번에 여러 변을 그어요(선 위에서 시작하면 지워요). ✕는 마커로, 지우개로는 한 변씩 지워요.',
-    '선이 셋 모인 점은 빨갛게, 선이 숫자보다 많은 칸은 빨간 점선으로 알려 줘요. 숫자를 맞춘 칸은 옅어지고, 크리스마스 에디션에서는 금별이 붙어요.',
-    '크리스마스 에디션에서는 그은 선이 전구 줄이 돼요. 고리를 완성하면 전구가 차례로 켜지고 맨 위에 별이 떠요.',
+    '선이 셋 모인 점은 빨갛게, 선이 숫자보다 많은 칸은 빨간 점선으로 알려 줘요. 숫자를 맞춘 칸은 옅어져요.',
+    '위쪽 「테마」 버튼에서 판의 모양을 고를 수 있어요. 시즌 테마에서는 고리를 완성하면 선을 따라 불이 차례로 켜져요.',
     '0부터 ✕를 치고, 가장자리 칸에서 안팎을 정해 안쪽으로 들어오세요. 막히면 하나의 고리 규칙을 떠올려요.',
   ],
   ctaTitle: '이제 직접 풀어 볼까요?', ctaBody: '연습 ⬡4로 감을 잡고, ⬡6 챌린지에서 새 맵을 차지해 보세요. 남의 맵을 그 사람보다 빨리 풀면 뺏을 수도 있어요.', ctaPlay: '육각 슬리더링크 하러 가기',
@@ -1430,8 +1430,8 @@ const HEX_EN: GuideCopy = {
   tipsTitle: 'Tips for speed',
   tips: [
     'With the pen, tap a side for a line and tap again to clear it. Drag from dot to dot to draw several sides at once (start on a line to erase). ✕ comes from the marker; the eraser clears one side.',
-    'A dot with three lines turns red, and a cell with too many lines gets a red dashed ring. A met number fades (a little gold star in the Christmas edition).',
-    'In the Christmas edition your lines become a string of fairy lights. Close the loop and they light up one by one, with a star on top.',
+    'A dot with three lines turns red, and a cell with too many lines gets a red dashed ring. A met number fades.',
+    'The Theme button at the top changes the look of the board. In a seasonal theme, closing the loop lights up your line bit by bit.',
     'Cross the 0s first, then settle edge cells inside or outside and work inwards. When stuck, think of the one-loop rule.',
   ],
   ctaTitle: 'Ready to play?', ctaBody: 'Warm up on a ⬡4 practice board, then claim new maps in the ⬡6 challenge. Solve someone else\'s map faster than they did and it\'s yours.', ctaPlay: 'Play Hex Slitherlink',

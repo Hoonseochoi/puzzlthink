@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { paint, unfilledAfterLinking } from '@/lib/colorlink';
 import type { ColorLinkBoard as Board } from '@/lib/logicPuzzles';
 import { Bulb, OrnamentCap } from '@/components/xmas/XmasPieces';
+import { PlanetRing, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { ColorStone, LINK_COLORS } from './ColorStone';
@@ -15,7 +16,7 @@ import { useEdgeInput } from './useEdgeInput';
  * The 컬러 잇기 board: coloured stone pairs on cream paper. A line takes the colour of the stone it leaves from,
  * and the cells it fills are tinted. Stones whose line branches or meets the wrong colour frown; all smile when solved.
  * Drag from cell to cell to draw (starting on a line erases), or tap between two cells to cycle line → ✕ → empty.
- * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the Christmas lights move.
+ * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the season's lights move.
  */
 export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false, solved = false, festive = false, motion = false, skin = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
@@ -24,6 +25,7 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
   const n = board.size;
   const { svgRef, handlers } = useEdgeInput(n, marks, onMarks, readOnly);
   const t = useTranslations('Logic');
+  const galaxy = skin?.id === 'galaxy';
   const { color, broken } = useMemo(() => paint({ size: n, ends: board.ends }, marks), [board, marks, n]);
   // Every pair joined but cells left over: the puzzle isn't done until every cell is filled, so say so.
   const unfilled = useMemo(() => (readOnly || solved ? null : unfilledAfterLinking({ size: n, ends: board.ends }, marks)), [board, marks, n, readOnly, solved]);
@@ -50,11 +52,13 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
       {Array.from({ length: n - 1 }, (_, i) => (
         <g key={`g${i}`} stroke={festive ? XMAS.grid : skin?.grid ?? '#e6dccb'} strokeWidth={0.02}><line x1={i + 1} y1={0} x2={i + 1} y2={n} /><line x1={0} y1={i + 1} x2={n} y2={i + 1} /></g>
       ))}
-      {/* On wood the greens, oranges and yellows are close to the board's own colour: a dark casing keeps every line readable. */}
-      {skin?.id === 'wood' && marks.map((m, e) => {
+      {/* On wood the greens, oranges and yellows are close to the board's own colour: a dark casing keeps every line readable.
+          In deep space the violet and blue are: a bright edge in the line's own colour. */}
+      {(skin?.id === 'wood' || galaxy) && marks.map((m, e) => {
         if (m !== 1) return null;
         const [a, b] = edgeCells(n, e);
-        return <line key={`c${e}`} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke="#3a1d0c" strokeOpacity={0.6} strokeWidth={0.38} strokeLinecap="round" />;
+        const k = color[a] && color[a] === color[b] ? color[a] : 0;
+        return <line key={`c${e}`} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke={!galaxy ? '#3a1d0c' : k ? LINK_COLORS[(k - 1) % LINK_COLORS.length].hi : '#d9d0f5'} strokeOpacity={galaxy ? 1 : 0.6} strokeWidth={galaxy ? 0.37 : 0.38} strokeLinecap="round" />;
       })}
       {marks.map((m, e) => {
         const [a, b] = edgeCells(n, e);
@@ -74,13 +78,21 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
         const r = Math.floor(a / n), c = a % n;
         return <Bulb key={`b${e}`} x={(c + (b % n)) / 2 + 0.5} y={(r + Math.floor(b / n)) / 2 + 0.5} color="#fff0c2" lit={solved} motion={motion} delay={(r + c) * 70} />;
       })}
+      {galaxy && marks.map((m, e) => {
+        if (m !== 1) return null;
+        const [a, b] = edgeCells(n, e);
+        const r = Math.floor(a / n), c = a % n;
+        return <StarBead key={`b${e}`} x={(c + (b % n)) / 2 + 0.5} y={(r + Math.floor(b / n)) / 2 + 0.5} color="#ffffff" r={0.1} lit={solved} motion={motion} delay={(r + c) * 70} />;
+      })}
       {board.ends.map((k, cell) => {
         if (!k) return null;
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`s${cell}`}>
-            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} />
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={LINK_COLORS[(k - 1) % LINK_COLORS.length].hi} part="back" />}
+            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={galaxy ? 0.3 : 0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} />
             {festive && <OrnamentCap cx={cx} cy={cy} r={0.34} />}
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={LINK_COLORS[(k - 1) % LINK_COLORS.length].hi} part="front" />}
           </g>
         );
       })}

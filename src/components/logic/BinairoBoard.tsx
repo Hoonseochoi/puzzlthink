@@ -4,6 +4,7 @@ import { useId, useMemo, useRef } from 'react';
 import { conflicts } from '@/lib/binairo';
 import type { BinairoBoard as Board } from '@/lib/logicPuzzles';
 import { Carrot, SantaHat } from '@/components/xmas/XmasPieces';
+import { Corona, Craters, GalaxyDefs } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { StoneDefs, StoneFace } from './StoneFace';
@@ -21,6 +22,7 @@ export default function BinairoBoard({ board, marks, onMarks, readOnly = false, 
   const n = board.size;
   const sign = festive ? { ring: XMAS.pine, text: XMAS.pineDark } : skin ? { ring: skin.binairo.ring, text: '#17201e' } : { ring: '#3f8cff', text: '#1b56b8' };
   const cells = skin?.binairo ?? { bg: '#dfe8f5', cells: ['#f6f9fd', '#eef3fa'], fixed: '#c3d2e8' };
+  const galaxy = skin?.id === 'galaxy';
   const prefix = `bn${useId().replace(/[:«»]/g, '')}`;
   const bad = useMemo(() => conflicts({ size: n, givens: board.givens, signs: board.signs }, marks), [board, marks, n]);
   const gestures = useRef(0);
@@ -38,6 +40,7 @@ export default function BinairoBoard({ board, marks, onMarks, readOnly = false, 
       style={{ background: cells.bg, ...(festive ? { boxShadow: XMAS_FRAME } : skin ? { boxShadow: skin.frame } : {}) }}
     >
       <StoneDefs prefix={prefix} />
+      {galaxy && <GalaxyDefs prefix={prefix} />}
       {Array.from({ length: n * n }, (_, cell) => {
         const r = Math.floor(cell / n), c = cell % n;
         const fixed = board.givens[cell] !== 0;
@@ -52,8 +55,10 @@ export default function BinairoBoard({ board, marks, onMarks, readOnly = false, 
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`s${cell}`} className={readOnly || board.givens[cell] ? undefined : 'bd-pop'} pointerEvents="none">
-            <StoneFace prefix={prefix} kind={v === 1 ? 'black' : 'white'} cx={cx} cy={cy} r={0.34} mood={bad.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} rim={skin?.rim} />
+            {galaxy && !bad.has(cell) && <Corona prefix={prefix} cx={cx} cy={cy} r={0.34} kind={v === 1 ? 'black' : 'white'} />}
+            <StoneFace prefix={prefix} kind={v === 1 ? 'black' : 'white'} cx={cx} cy={cy} r={0.34} mood={bad.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} rim={skin?.rim} ringCase={galaxy ? '#12052e' : undefined} />
             {festive && (v === 1 ? <SantaHat cx={cx} cy={cy} r={0.34} /> : <Carrot cx={cx} cy={cy} r={0.34} />)}
+            {galaxy && v !== 1 && <Craters cx={cx} cy={cy} r={0.34} />}
             {board.givens[cell] !== 0 && <circle cx={cx + 0.27} cy={cy + 0.27} r={0.07} fill={sign.ring} stroke="#ffffff" strokeWidth={0.025} />}
           </g>
         );

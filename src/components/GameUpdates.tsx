@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from 'next-intl';
 import { History, Sparkles, X } from 'lucide-react';
-import { GAME_UPDATES, updateLogKey } from '@/lib/gameUpdates';
+import { GAME_UPDATES, type GameUpdate, updateLogKey } from '@/lib/gameUpdates';
+import { BUILT_AT } from '@/lib/season';
+import { subscribeSeason } from '@/lib/useSeason';
 import PushSettingsLink from './push/PushSettingsLink';
 import ResultAd from './ResultAd';
 
@@ -19,15 +21,25 @@ const SEEN_EVENT = 'game-updates-seen';
 const subscribe = (fn: () => void) => { window.addEventListener(SEEN_EVENT, fn); return () => window.removeEventListener(SEEN_EVENT, fn); };
 const readSeen = (game: string) => { try { return localStorage.getItem(seenKey(game)); } catch { return null; } };
 
+const NONE: GameUpdate[] = [];
+/** A game's notes without those whose day has not come (`from`); a stored page shows what had come when it was built. */
+function useNotes(game: string): GameUpdate[] {
+  const items = GAME_UPDATES[game]?.items ?? NONE;
+  // The latest `from` that has passed: a number, so it changes only when a waiting note comes due.
+  const due = (at: number) => items.reduce((m, i) => (i.from && i.from <= at && i.from > m ? i.from : m), 0);
+  const come = useSyncExternalStore(subscribeSeason, () => due(Date.now()), () => due(BUILT_AT));
+  return useMemo(() => (items.some((i) => (i.from ?? 0) > come) ? items.filter((i) => (i.from ?? 0) <= come) : items), [items, come]);
+}
+
 /** "업데이트" badge for a game's header (`wide`: keeps its word on phones, where a header has no room for it): tap for that game's update notes (src/lib/gameUpdates.ts). Nothing when it has none. */
 export default function GameUpdates({ game, wide = false }: { game: string; wide?: boolean }) {
-  const log = GAME_UPDATES[game];
+  const log = GAME_UPDATES[game], items = useNotes(game);
   const en = useLocale() === 'en';
   const t = en ? COPY.en : COPY.ko;
   const [open, setOpen] = useState(false);
-  const stamp = log ? `${log.items[0]?.date}:${log.items.length}` : '';
+  const stamp = items.length ? `${items[0].date}:${items.length}` : '';
   const seen = useSyncExternalStore(subscribe, () => readSeen(game), () => stamp);
-  if (!log?.items.length) return null;
+  if (!log || !items.length) return null;
   const name = en ? log.name.en : log.name.ko;
   const show = () => {
     setOpen(true);
@@ -46,9 +58,9 @@ export default function GameUpdates({ game, wide = false }: { game: string; wide
             <h3 className="flex items-center gap-2 text-lg font-black"><Sparkles size={18} />{t.title(name)}</h3>
             <button type="button" onClick={() => setOpen(false)} className="rounded-md p-2 text-black/40 hover:text-black" aria-label={t.close}><X size={16} /></button>
           </div>
-          <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[11px] font-bold text-black/40">{t.latest(log.items[0].date)}<PushSettingsLink look="line" /></p>
+          <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[11px] font-bold text-black/40">{t.latest(items[0].date)}<PushSettingsLink look="line" /></p>
           <ul className="mt-4 space-y-2.5">
-            {log.items.map((item, i) => {
+            {items.map((item, i) => {
               const Icon = item.icon;
               const text = en ? item.en : item.ko;
               return (
@@ -79,11 +91,11 @@ export default function GameUpdates({ game, wide = false }: { game: string; wide
  */
 export function GameUpdatesSection({ game, tone = 'dark' }: { game: string; tone?: 'dark' | 'light' }) {
   const key = updateLogKey(game);
-  const log = GAME_UPDATES[key];
+  const items = useNotes(key);
   const en = useLocale() === 'en';
-  if (!log?.items.length) return null;
+  if (!items.length) return null;
   const dark = tone === 'dark';
-  const latest = log.items.slice(0, 2);
+  const latest = items.slice(0, 2);
   return (
     <section className={`flex flex-col rounded-2xl border p-4 sm:p-5 ${dark ? 'border-white/10 bg-white/[0.035]' : 'border-black/10 bg-white/70'}`}>
       <div className="flex items-center justify-between gap-3">

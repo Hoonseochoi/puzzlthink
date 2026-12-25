@@ -4,6 +4,7 @@
 import type { CSSProperties } from 'react';
 import { type Geometry, edgeAt } from '@/lib/slitherlink';
 import type { SlitherTheme } from '@/lib/slitherTheme';
+import { PlanetTopper, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { CUTE_DIGITS, DIGIT_PEN, DIGIT_STRIPE, DIGIT_STRIPE_DASH, bulbIndex, starPath } from '@/lib/slitherGlyphs';
 
 export type ClueState = 'normal' | 'done' | 'over';
@@ -24,7 +25,7 @@ export function CuteClue({ x, y, value, state, theme, pop }: { x: number; y: num
       {state === 'over' && <circle r={0.3} fill="none" stroke={b.wrong} strokeWidth={0.035} strokeDasharray="0.07 0.055" strokeLinecap="round" opacity={0.9} />}
       <g className={state === 'over' && pop ? 'slx-shake' : undefined}>
         <path d={d} fill="none" stroke={color} strokeWidth={DIGIT_PEN} strokeLinecap="round" strokeLinejoin="round" />
-        {state === 'normal' && <path d={d} fill="none" stroke="#ffffff" strokeWidth={DIGIT_STRIPE} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={DIGIT_STRIPE_DASH} opacity={0.75} />}
+        {state === 'normal' && <path d={d} fill="none" stroke="#ffffff" strokeWidth={DIGIT_STRIPE} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={theme.digits === 'neon' ? undefined : DIGIT_STRIPE_DASH} opacity={theme.digits === 'neon' ? 0.92 : 0.75} />}
       </g>
       {state === 'done' && (
         <g transform="translate(0.215 -0.2)">
@@ -43,6 +44,12 @@ export function GarlandBulbs({ g, edges, theme, lit, order, motion }: {
   const colors = theme.board.bulbs ?? ['#ff4d5e'];
   const rank = lit ? new Map(order.map((e, i) => [e, i])) : null;
   const step = order.length ? Math.min(45, 1500 / order.length) : 0;
+  if (theme.line === 'stars') {
+    return <g>{edges.map((edge) => {
+      const { horizontal, r, c } = edgeAt(g, edge);
+      return <StarBead key={`b${edge}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={bulbIndex(horizontal, r, c, colors.length)} lit={lit} motion={motion} delay={(rank?.get(edge) ?? 0) * step} />;
+    })}</g>;
+  }
   return (
     <g>
       {lit && <defs>{colors.map((c, i) => (
@@ -72,8 +79,9 @@ const BURST = Array.from({ length: 18 }, (_, i) => {
   return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist * 0.85 + 0.6, r: 0.05 + (i % 4) * 0.018, gold: i % 5 === 0, delay: (i % 6) * 40 };
 });
 
-/** The clear: a star on top of the loop and (with motion) a burst of snow from it. */
-export function ClearStar({ x, y, motion }: { x: number; y: number; motion: boolean }) {
+/** The clear: a star on top of the loop and (with motion) a burst of snow from it; in the Galaxy theme a ringed planet. */
+export function ClearStar({ x, y, motion, kind = 'star' }: { x: number; y: number; motion: boolean; kind?: 'star' | 'planet' }) {
+  if (kind === 'planet') return <PlanetTopper x={x} y={y} motion={motion} />;
   return (
     <g transform={`translate(${x} ${y})`} pointerEvents="none">
       {motion && BURST.map((f, i) => (

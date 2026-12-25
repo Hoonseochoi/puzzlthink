@@ -2,17 +2,15 @@
 
 import { type CSSProperties, useCallback, useSyncExternalStore } from 'react';
 import { accentVars } from '@/components/ui/gameUi';
+import { useSeason } from '@/lib/useSeason';
 
 /**
  * The Christmas look for the logic puzzles (슬리더링크 has its own theme table in slitherTheme.ts).
- * It is on by default until the season ends, each player can switch it off (kept per browser), and it goes away by
+ * It is on by default in its season (season.ts), each player can switch it off (kept per browser), and it goes away by
  * itself afterwards. Looks only: a board must never show more about the answer than its everyday look does.
  */
 export const XMAS_LOGIC: ReadonlySet<string> = new Set(['masyu', 'colorlink', 'onestroke', 'starbattle', 'binairo', 'nonogram', 'hexslither']);
-/** The home cards wearing the candy-cane frame (catalog ids). */
-const XMAS_CARDS: ReadonlySet<string> = new Set(['slitherlink', ...XMAS_LOGIC]);
 
-const SEASON_END = Date.UTC(2026, 11, 31, 15); // 2027-01-01 00:00 KST
 const KEY = 'puzzlthink_xmas';
 const EVENT = 'puzzlthink-xmas';
 
@@ -34,25 +32,17 @@ const subscribeMotion = (cb: () => void) => {
   mq.addEventListener('change', cb);
   return () => mq.removeEventListener('change', cb);
 };
-const inSeason = () => Date.now() < SEASON_END;
 const isOff = () => { try { return localStorage.getItem(KEY) === 'off'; } catch { return false; } };
-const yes = () => true, no = () => false;
+const no = () => false;
 
-/** The season for one logic game: `available` shows the switch, `on` draws the theme, `motion` lets it move. */
+/** Christmas for one logic game: `available` in its season, `on` draws it, `off` = the player switched it off; `reduced` = no motion asked for. */
 export function useXmas(game: string) {
-  const season = useSyncExternalStore(subscribe, inSeason, yes);
+  const season = useSeason();
   const off = useSyncExternalStore(subscribe, isOff, no);
   const reduced = useSyncExternalStore(subscribeMotion, () => window.matchMedia('(prefers-reduced-motion: reduce)').matches, no);
   const setOn = useCallback((on: boolean) => { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ } window.dispatchEvent(new Event(EVENT)); }, []);
-  const available = season && XMAS_LOGIC.has(game);
-  const on = available && !off;
-  return { available, on, setOn, motion: on && !reduced };
-}
-
-/** Which home cards are in their Christmas frame now. */
-export function useXmasCards() {
-  const season = useSyncExternalStore(subscribe, inSeason, yes);
-  return useCallback((id: string) => season && XMAS_CARDS.has(id), [season]);
+  const available = season === 'christmas' && XMAS_LOGIC.has(game);
+  return { available, on: available && !off, off, setOn, reduced };
 }
 
 /** The page behind a festive board: a night-green sky with a red glow. The game keeps its own accent. */

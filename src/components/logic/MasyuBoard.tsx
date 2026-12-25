@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef } from 'react';
 import { brokenPearls, edgeAt, geometry, hEdge, vEdge } from '@/lib/masyu';
 import type { MasyuBoard as Board } from '@/lib/logicPuzzles';
 import { Bulb, SantaHat } from '@/components/xmas/XmasPieces';
+import { Corona, Craters, GalaxyDefs, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
 import { StoneDefs, StoneFace } from './StoneFace';
@@ -21,7 +22,7 @@ type Point = { x: number; y: number };
  * (they smile once their rule is kept, frown when it is broken).
  * Tap between two cell centers to cycle line → ✕ → empty; or drag from cell to cell to draw (dragging over a line erases).
  * `onMarks` gets [edge, value] pairs with a gesture id (one undo step per tap or drag).
- * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the Christmas lights move.
+ * `festive` draws the Christmas look, `skin` a picked one (looks only); `motion` lets the season's lights move.
  */
 export default function MasyuBoard({ board, marks, onMarks, readOnly = false, solutionLines = null, dimLines = false, solved = false, festive = false, motion = false, skin = null }: {
   board: Board; marks: number[]; onMarks?: (changes: [number, number][], gesture: number) => void;
@@ -30,6 +31,7 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
   const n = board.size;
   const look = festive ? { bg: XMAS.paper, grid: XMAS.grid, dot: XMAS.dot, line: XMAS.pine, cross: XMAS.cross } : skin ? { bg: skin.paper, grid: skin.grid, dot: skin.dot, line: skin.line, cross: skin.cross } : { bg: BG, grid: GRID, dot: DOT, line: LINE, cross: '#a89d8a' };
   const g = geometry(n);
+  const galaxy = skin?.id === 'galaxy';
   const prefix = `ms${useId().replace(/[:«»]/g, '')}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const press = useRef<{ start: Point; last: number; value: number | null; moved: boolean; gesture: number } | null>(null);
@@ -125,6 +127,7 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { press.current = null; }}
     >
       <StoneDefs prefix={prefix} />
+      {galaxy && <GalaxyDefs prefix={prefix} />}
       {Array.from({ length: n - 1 }, (_, i) => (
         <g key={`g${i}`} stroke={look.grid} strokeWidth={0.02}>
           <line x1={i + 1} y1={0} x2={i + 1} y2={n} />
@@ -140,6 +143,11 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
         const { horizontal, r, c } = edgeAt(n, e);
         return <Bulb key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;
       })}
+      {galaxy && !dimLines && marks.map((m, e) => {
+        if (m !== 1) return null;
+        const { horizontal, r, c } = edgeAt(n, e);
+        return <StarBead key={`b${e}`} x={horizontal ? c + 1 : c + 0.5} y={horizontal ? r + 0.5 : r + 1} k={r * 3 + c * 2 + (horizontal ? 1 : 0)} lit={solved} motion={motion} delay={(r + c) * 70} />;
+      })}
       {solutionLines && solutionLines.map((e) => seg(e, skin?.solution ?? SOLUTION, 0.17, `s${e}`))}
       {board.pearls.map((p, cell) => {
         if (!p) return null;
@@ -147,8 +155,10 @@ export default function MasyuBoard({ board, marks, onMarks, readOnly = false, so
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`p${cell}`}>
-            <StoneFace prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={cx} cy={cy} r={0.33} mood={mood} rim={skin?.rim} />
+            {galaxy && mood !== 'worried' && <Corona prefix={prefix} cx={cx} cy={cy} r={0.33} kind={p === 2 ? 'black' : 'white'} />}
+            <StoneFace prefix={prefix} kind={p === 2 ? 'black' : 'white'} cx={cx} cy={cy} r={0.33} mood={mood} rim={skin?.rim} ringCase={galaxy ? '#12052e' : undefined} />
             {festive && <SantaHat cx={cx} cy={cy} r={0.33} />}
+            {galaxy && p !== 2 && <Craters cx={cx} cy={cy} r={0.33} />}
           </g>
         );
       })}

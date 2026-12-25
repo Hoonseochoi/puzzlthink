@@ -24,12 +24,13 @@ export function StoneDefs({ prefix }: { prefix: string }) {
   );
 }
 
-/** `rim`: a light ring round a black stone, for boards that are dark themselves. */
-export function StoneFace({ prefix, kind, cx, cy, r, mood = 'idle', rim }: { prefix: string; kind: StoneKind; cx: number; cy: number; r: number; mood?: StoneMood; rim?: string }) {
+/** `rim`: a light ring round a black stone, for boards that are dark themselves. `ringCase`: a dark edge on both sides of the red ring, for coloured cells. */
+export function StoneFace({ prefix, kind, cx, cy, r, mood = 'idle', rim, ringCase }: { prefix: string; kind: StoneKind; cx: number; cy: number; r: number; mood?: StoneMood; rim?: string; ringCase?: string }) {
   const tone = STONE_TONES[kind];
   const ew = r * 0.2, eh = r * 0.38, ex = r * 0.3, ey = cy - r * 0.12;
   return (
     <g>
+      {mood === 'worried' && ringCase && <circle cx={cx} cy={cy} r={r * 1.22} fill="none" stroke={ringCase} strokeWidth={r * 0.34} />}
       {mood === 'worried' && <circle cx={cx} cy={cy} r={r * 1.22} fill="none" stroke="#ff4d5e" strokeWidth={r * 0.14} opacity={0.9} />}
       <circle cx={cx} cy={cy + r * 0.08} r={r} fill="rgba(40,24,10,.18)" />
       <circle cx={cx} cy={cy} r={r} fill={`url(#${prefix}-${kind})`} stroke={rim && kind === 'black' ? rim : tone.rim} strokeWidth={r * (rim && kind === 'black' ? 0.09 : 0.05)} />

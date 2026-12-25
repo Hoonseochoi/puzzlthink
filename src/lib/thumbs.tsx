@@ -4,7 +4,7 @@
 import { DevilEmblem, GeniusEmblem, SocietyEmblem } from '@/components/showHub/Emblems';
 import { ImageResponse } from 'next/og';
 import { GAMES, type GameId } from './gameCatalog';
-import { JanggiTile, SlitherBoardArt, SlitherXmasBoardArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, loadFont, ogText, type CardOver, type ThumbRatio } from './og';
+import { JanggiTile, SlitherBoardArt, SlitherSeasonArt, SudokuMini, THUMB_SIZE, ThumbCard, WallGoBoardArt, fontsFor, loadFont, ogText, type CardOver, type ThumbRatio } from './og';
 import { RECAP_INK, recapScene } from './recapScene';
 import { GAME_THUMBS, HUB_THUMBS } from './thumbKeys';
 import { cubeArticle } from '@/content/cube';
@@ -200,7 +200,7 @@ function DoorsArt({ box }: { box: number }) {
 function HomeArt() {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', width: 430, gap: 20 }}>
-      <div style={{ display: 'flex', width: 205, height: 205, alignItems: 'center', justifyContent: 'center' }}><SlitherXmasBoardArt size={176} /></div>
+      <div style={{ display: 'flex', width: 205, height: 205, alignItems: 'center', justifyContent: 'center' }}><SlitherSeasonArt size={176} /></div>
       <div style={{ display: 'flex', width: 205, height: 205, alignItems: 'center', justifyContent: 'center' }}><WallGoBoardArt size={176} /></div>
       <div style={{ display: 'flex', width: 205, height: 205, alignItems: 'center', justifyContent: 'center' }}><SudokuMini size={184} /></div>
       <div style={{ display: 'flex', flexWrap: 'wrap', width: 205, height: 205, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 14, borderRadius: 18, background: '#0f1116', border: '3px solid rgba(232,193,112,0.6)' }}>
@@ -264,7 +264,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
   const props: Params = { params: Promise.resolve({ locale: l }) };
   const game = async (s: string | null, over?: CardOver) => (s && hasCard(s) ? (await GAME_RENDERS[s]())(props, ratio, over) : null);
 
-  // A tile is a game's drawing alone; 슬리더링크 wears its everyday board there, not the Christmas one of its card.
+  // A tile is a game's drawing alone; 슬리더링크 wears its everyday board there, not the season's one of its card.
   if (ratio === 'tile') return kind === 'game' ? game(slug, slug === 'slitherlink' ? { art: <SlitherBoardArt size={430} />, accent: '#8f7cff' } : undefined) : null;
 
   switch (kind) {

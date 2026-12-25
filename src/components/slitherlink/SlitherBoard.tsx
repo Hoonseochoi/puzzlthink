@@ -202,7 +202,7 @@ function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSe
   const b = theme.board;
   const order = useMemo(() => loopOrder(puzzle), [puzzle]);
   const star = useMemo(() => starSpot(g, puzzle.solution), [g, puzzle]);
-  const garland = theme.line === 'garland' && !answerTrack;
+  const garland = theme.line !== 'plain' && !answerTrack;
   // Bulbs on the player's own lines (hint lines stay plain gold so they read as given).
   const bulbEdges = garland ? shown.flatMap((m, e) => (m === 1 && !locked?.has(e) ? [e] : [])) : [];
   const pop = motion && !readOnly;
@@ -229,7 +229,7 @@ function FestiveBoard({ puzzle, shown, locked, answerTrack, dimLines, solutionSe
       {shown.map((m, edge) => m === 2 ? crossFor(edge, `x${edge}`, locked?.has(edge) ? b.hint : answerTrack && puzzle.solution[edge] ? b.wrong : b.cross) : null)}
       {solutionSet && [...solutionSet].map((edge) => lineFor(edge, b.solution, 0.12, `s${edge}`))}
       {Array.from({ length: n * n }, (_, i) => <circle key={`d${i}`} cx={(i % n) + 0.5} cy={Math.floor(i / n) + 0.5} r={0.07} fill={b.dot} />)}
-      {celebrate && theme.effects.celebrate && star && <ClearStar x={star.x} y={star.y} motion={motion} />}
+      {celebrate && theme.effects.celebrate && star && <ClearStar x={star.x} y={star.y} motion={motion} kind={theme.effects.celebrate} />}
     </svg>
   );
 }

@@ -476,7 +476,7 @@
     "onestrokeMeta": "Challenge · steal maps · 2–4 friends",
     "binairoDescription": "Takuzu with black and white stones: never three in a row, every line half and half. A 1–3 minute puzzle. Claim new maps, steal others'.",
     "binairoMeta": "Challenge · steal maps · 2–4 friends",
-    "hexslitherDescription": "Join the sides of a honeycomb of hexagons into one loop; each number counts the lines around its cell. A Christmas edition where closing the loop lights the fairy lights. One answer per board: claim new maps, steal others'.",
+    "hexslitherDescription": "Join the sides of a honeycomb of hexagons into one loop; each number counts the lines around its cell. Close the loop and the board lights up. One answer per board: claim new maps, steal others'.",
     "kenkenDescription": "Every number once per row and column, and every thick-outlined cage makes its sum, difference, product or quotient. Sudoku with arithmetic (also called Calcudoku), one answer per board. Claim new maps, steal others'.",
     "lightupDescription": "Place bulbs to light every white cell! Bulbs shine along their row and column, and no bulb may shine on another. A number counts the bulbs next to it. 7×7 · 10×10 · 14×14 boards with one answer.",
     "hitoriDescription": "Cover repeated numbers with stones until each number is left once per row and column. Stones never touch, and the rest stays in one piece. One answer per board. Claim new maps, steal others'.",
@@ -493,7 +493,7 @@
     "nonogramMeta": "Challenge · steal maps · 2–4 friends",
     "tag_logicPuzzle": "Logic puzzle",
     "slitherlinkDescription": "Join the dots into one loop that matches every number. Boards from 9×9 up to 11×11, the size seen on the show.",
-    "slitherlinkMeta": "🎄 Christmas theme · challenge · take boards",
+    "slitherlinkMeta": "Seasonal board themes · challenge · take boards",
     "modeSlitherNew": "Challenge",
     "modeSlitherNewDesc": "Claim a new board",
     "modeSlitherBeat": "Take boards",
@@ -6149,6 +6149,10 @@
     "hintPaidToken": "Hint · 1 token",
     "themeButton": "Theme",
     "themeTitle": "Board theme",
+    "theme_galaxy": "Galaxy",
+    "themeDesc_galaxy": "A loop of stars in a glowing nebula",
+    "clearCheer_galaxy": "GALAXY · a new constellation is up",
+    "shareKicker_galaxy": "GALAXY EDITION",
     "theme_christmas": "Christmas",
     "theme_classic": "Classic",
     "themeDesc_christmas": "Candy-cane numbers, fairy-light lines, a snowy night",
@@ -6157,8 +6161,8 @@
     "theme_night": "Night sky",
     "themeDesc_wood": "A wooden go board with dark lines",
     "themeDesc_night": "Lines glowing blue in the dark",
-    "themeEffects": "Snow & sparkle effects",
-    "themeEffectsDesc": "Snowfall, lights on a clear",
+    "themeEffects": "Moving effects",
+    "themeEffectsDesc": "A moving backdrop, a show on a clear",
     "themeEffectsReduced": "Your device asks for reduced motion, so they show without moving",
     "clearCheer_christmas": "MERRY CHRISTMAS · the loop lights up",
     "clearCheer_classic": "Cleared!",
@@ -6176,7 +6180,7 @@
     "shareKicker_night": "PUZZLTHINK PUZZLE",
     "shareTimeLabel": "Clear time",
     "shareHints": "{n, plural, one {# hint} other {# hints}}",
-    "shareCardText": "Solved a {size} Slitherlink in {time} 🎄 Can you?",
+    "shareCardText": "Solved a {size} Slitherlink in {time}. Can you?",
     "hintPaid": "Hint · 1 piece",
     "hintHelpPaid": "Tap a spot: 1 piece is spent and the 3×3 area around it is filled in. (You have {n})",
     "hintNoPiece": "A challenge hint costs 1 piece. Beat a hard AI to earn pieces.",
@@ -8971,7 +8975,7 @@
     ],
     "eyebrow": "HEX SLITHERLINK GUIDE",
     "title": "Hex Slitherlink — one loop along the sides",
-    "intro": "Hex slitherlink is a logic puzzle where you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number says how many of its cell's six sides the loop uses. Only three sides meet at a dot, so it thinks differently from square slitherlink. In the Christmas edition your lines become fairy lights that switch on when the loop closes. Every board is checked to have exactly one answer.",
+    "intro": "Hex slitherlink is a logic puzzle where you draw along the sides of a honeycomb of hexagons to make one loop that never breaks or branches. A number says how many of its cell's six sides the loop uses. Only three sides meet at a dot, so it thinks differently from square slitherlink. The board changes its look with the season, too. Every board is checked to have exactly one answer.",
     "rulesTitle": "Rules",
     "rules": [
       "Draw lines along the sides between dots to make one closed loop.",
@@ -8987,11 +8991,11 @@
       },
       {
         "title": "Mistake markers",
-        "body": "A dot with three lines turns red, and a cell with more lines than its number gets a red dashed ring. A met number fades (in the Christmas edition it gets a little gold star)."
+        "body": "A dot with three lines turns red, and a cell with more lines than its number gets a red dashed ring. A met number fades."
       },
       {
-        "title": "Christmas edition",
-        "body": "Until the year ends the board dresses up: your lines become fairy lights, the frame a candy cane, and closing the loop lights the bulbs one by one with a star on top. The switch at the top turns it off."
+        "title": "Seasonal boards",
+        "body": "The board dresses up for the season: Christmas in December, Galaxy in January. Close the loop and its lights come on one by one. The Theme button at the top changes it to Classic, Wood or Night sky any time."
       },
       {
         "title": "Claim and steal maps",
@@ -12351,11 +12355,14 @@
     "night": "Night sky",
     "nightDesc": "Glowing stones and lines in the dark",
     "xmas": "Christmas",
-    "xmasDesc": "Santa hats, fairy lights, a snowy night"
+    "xmasDesc": "Santa hats, fairy lights, a snowy night",
+    "galaxy": "Galaxy",
+    "galaxyDesc": "Stones as planets, a glowing nebula"
   },
   "Xmas": {
     "name": "Christmas",
-    "clearCheer": "MERRY CHRISTMAS · Solved"
+    "clearCheer": "MERRY CHRISTMAS · Solved",
+    "clearCheerGalaxy": "GALAXY · you lit it up"
   },
   "Parking": {
     "title": "Today’s Parking Lot",

@@ -2,6 +2,7 @@ import { TdTile } from '@/components/threeDoors/TdParts';
 import type { ReactNode } from 'react';
 import type { GameId } from '@/lib/gameCatalog';
 import { BinairoPreview, BlockStackPreview, ColorLinkPreview, HexSlitherPreview, HitoriPreview, KenKenPreview, LightUpPreview, MagicSwapPreview, MasyuPreview, NonogramPreview, NurikabePreview, OneStrokePreview, StarBattlePreview } from '@/components/logic/LogicPreview';
+import SeasonHexArt from './SeasonHexArt';
 import { KakuroPreview } from '@/components/kakuro/KakuroArt';
 import Merge2048Preview from '@/components/merge2048/Merge2048Preview';
 import { JanggiTile, LaserJanggiTile, PointOmokTile, WallGoTile } from '@/components/tiles/BoardTiles';
@@ -30,7 +31,7 @@ import { BlackWhitePreview, BlindGomokuPreview, FlipOmokPreview, FourThreePrevie
  * drawn at the stage's full width. The pictures come from their own modules, never from HomeClient.
  */
 const STILL: Partial<Record<GameId, () => ReactNode>> = {
-  hexslither: HexSlitherPreview,
+  hexslither: () => <SeasonHexArt card><HexSlitherPreview /></SeasonHexArt>,
   nonogram: NonogramPreview,
   starbattle: StarBattlePreview,
   colorlink: ColorLinkPreview,
