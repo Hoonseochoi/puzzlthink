@@ -171,5 +171,25 @@ const cardAt = new Map<string, string>();
   ok(cards.length === 0, `공개 파일에 증거 id가 없어요${list(cards)}`);
 }
 
+// ── 8. 공개 폴더에 답을 말하는 파일 이름이 없나 ───────────────────────────────────────────────────────────────────
+// Anything under public/ is fetchable by URL by anyone, so a file there must not give the case away — not in what it
+// shows and not in its name. A picture that does give it away belongs in ms_art, where the server only sends it to a
+// run that holds the card.
+{
+  const repo = path.resolve(path.dirname(secretDir('ep3')), '..');
+  const dirPath = path.join(repo, 'public/puzzle-contest');
+  const walk = (d: string): string[] => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : []);
+  const files = walk(dirPath).map((f) => path.relative(dirPath, f));
+  // words that would tell a passer-by how it ends, or who did it
+  const telling = /(^|[/_-])(true|real|answer|killer|culprit|guilty|wrong|bad|ending|spoiler|solution|solved)([/_.-]|$)/i;
+  const named = files.filter((f) => telling.test(f));
+  ok(named.length === 0, `공개 폴더의 파일 이름이 결말을 말하지 않아요 (${files.length}개 검사)${list(named)}`);
+  // the cards whose pictures carry the case are served through ms_art, never from public/
+  const art = (SECRET as { art?: Record<string, string> }).art ?? {};
+  const inPublic = Object.keys(art).filter((card) => files.some((f) => f.includes(card.replace(/^c-/, ''))));
+  ok(inPublic.length === 0, `증거 그림은 서버가 쥐고 있어요 (공개 폴더에 없어요)${list(inPublic)}`);
+}
+
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
 process.exit(bad ? 1 : 0);
