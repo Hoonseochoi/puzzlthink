@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Award, Bot, Clock3, Crown, DoorOpen, Flame, Gamepad2, LogOut, Medal, Skull, Swords, Trophy, UserX } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import RecordsNav from './RecordsNav';
+import MatchRecords from './records/MatchRecords';
 import RecapStrip from './yearRecap/RecapStrip';
 import { type GameId, type HallEntry, type Profile, type ResultRow, fetchHallOfFame, fetchMyRecords, isNicknameRefused, isNicknameTaken, NICKNAME_REFUSED, saveProfile } from '@/lib/stats';
 import { clearLabel } from '@/lib/hardClear';
@@ -268,6 +269,8 @@ export default function RecordsClient() {
             </>
           )}
         </section>
+
+        <MatchRecords />
 
         <span id="black-piece" className="block scroll-mt-24" aria-hidden />
         <div id="competition" className="mt-10 scroll-mt-24 rounded-[22px] border border-black/10 bg-[#e9e5dc] p-1.5" role="tablist" aria-label={t('recordTabsLabel')}>

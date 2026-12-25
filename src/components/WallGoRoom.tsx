@@ -17,6 +17,8 @@ import { accentVars, MODAL_BACKDROP } from './ui/gameUi';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from './RoomAlerts';
 import { reportGame } from '@/lib/stats';
+import { encodeWallGo } from '@/lib/replay/encode';
+import { takeSeq, useSeqLog } from '@/lib/replay/log';
 import LanguageSwitcher from './LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import WallGoBoard from './WallGoBoard';
@@ -65,12 +67,18 @@ export default function WallGoRoom({ code, variant = 1 }: { code: string; varian
   const replay = useReplayPlayer(Math.max(0, frames.length - 1), showReplay);
   const frame = showReplay ? frames[replay.at] : null;
 
+  // The same steps kept through a refresh, for 복기 in 기록실.
+  const logKey = inGame ? `${GAME}-${code}` : null;
+  useSeqLog(logKey, inGame ? `${inGame.pieces.map((p) => `${p.player}${p.row}${p.col}`).join()}|${inGame.walls.join()}` : '', inGame && { pieces: inGame.pieces, walls: inGame.walls },
+    !!inGame && !inGame.walls.length && inGame.pieces.length === modesOf(inGame.variant ?? variant)[inGame.mode].fixedPieces.length);
+
   // Report a finished game once, when the room moves into "finished".
   const prevPhase = useRef<string | null>(null);
   useEffect(() => {
     const phase = state?.phase ?? null;
     if (phase === 'finished' && prevPhase.current && prevPhase.current !== 'finished' && mySeat !== null && state) {
-      reportGame(`${GAME}-friend-${crypto.randomUUID()}`, GAME, 'friend', (state.winners ?? [state.winner]).includes(mySeat) ? ((state.winners?.length ?? 1) > 1 ? 'draw' : 'win') : 'loss', { players: state.seats.length });
+      reportGame(`${GAME}-friend-${crypto.randomUUID()}`, GAME, 'friend', (state.winners ?? [state.winner]).includes(mySeat) ? ((state.winners?.length ?? 1) > 1 ? 'draw' : 'win') : 'loss', { players: state.seats.length },
+        { moves: encodeWallGo(takeSeq(`${GAME}-${code}`), { mode: state.mode, me: mySeat, winners: state.winners ?? (state.winner === null ? [] : [state.winner]), fixed: modesOf(state.variant ?? variant)[state.mode].fixedPieces.length }) });
     }
     prevPhase.current = phase;
   });

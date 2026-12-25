@@ -19,6 +19,7 @@ import { useMonorailRoom } from '@/hooks/useMonorailRoom';
 import { inChallenge, moveText, newMonorail } from '@/lib/monorail';
 import { MONORAIL_TURN_OPTIONS, colorOf, seatToMove, winnerSeat } from '@/lib/monorailRoom';
 import { reportGame } from '@/lib/stats';
+import { encodeMonorail } from '@/lib/replay/encode';
 import { useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { ChallengeBanner, MONORAIL_ACCENT, MONORAIL_INK, MonorailBoard, MonorailTurnDock, ResultExtras, TileDeck, TurnControls, monorailFrames, useFrameCaption, useMonorailDraft } from './MonorailParts';
@@ -61,7 +62,7 @@ export default function MonorailRoomView({ code }: { code: string }) {
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null) return;
     const winner = winnerSeat(state);
-    reportGame(`monorail-friend-${state.sid}`, 'monorail', 'friend', winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, moves: state.game.moveNo, turnSec: state.turnSec });
+    reportGame(`monorail-friend-${state.sid}`, 'monorail', 'friend', winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, moves: state.game.moveNo, turnSec: state.turnSec }, { moves: encodeMonorail(state.game, mySeat === state.first ? 0 : 1) });
   }, [state, mySeat]);
 
   const full = !!state && state.seats.every(Boolean);

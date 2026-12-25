@@ -15,8 +15,10 @@ import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL
 import { useMorrisRoom } from '@/hooks/useMorrisRoom';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { reportGame } from '@/lib/stats';
+import { type MorrisPart, encodeMorris, morrisMove, readMorrisMove } from '@/lib/replay/encode';
+import { keepPart, takeParts, takeSeq, useSeqLog } from '@/lib/replay/log';
 import { Link } from '@/i18n/routing';
-import { flying, moveLabel, newMorris, onBoard, placing, stallLeft, type Player } from '@/lib/morris';
+import { flying, moveLabel, newMorris, onBoard, placing, play, stallLeft, type MorrisState, type Player } from '@/lib/morris';
 import { MORRIS_TURN_OPTIONS, colorOf, matchWinner, seatToMove } from '@/lib/morrisRoom';
 import { HandRow, MORRIS_ACCENT, MORRIS_INK, MorrisBoard, MorrisStone, useMorrisPicker } from './MorrisParts';
 import { ScoreDots } from './MorrisGame';
@@ -27,6 +29,13 @@ import GameReviews from '@/components/reviews/GameReviews';
 import ResultLayer from '@/components/ui/ResultLayer';
 import { PieceOwners, useMyNickname } from '../PieceStone';
 import { useChatStatus } from '@/hooks/useChatStatus';
+
+/** Whether these moves, from an empty board, lead to `end`. */
+function samePosition(moves: number[], end: MorrisState) {
+  let s = newMorris();
+  for (const n of moves) s = play(s, readMorrisMove(n));
+  return s.board.join() === end.board.join() && s.hand.join() === end.hand.join();
+}
 
 export default function MorrisRoomView({ code }: { code: string }) {
   const t = useTranslations('MorrisOnline');
@@ -53,12 +62,24 @@ export default function MorrisRoomView({ code }: { code: string }) {
     return () => { window.clearInterval(tick); window.clearTimeout(slow); };
   }, [code, locale]);
 
+  // For 복기: each move as it arrives, and each round once it is over. The room state has no move number, so a round's
+  // moves are played through again and dropped if they do not end on the board everyone sees.
+  const roundKey = state && state.phase !== 'lobby' ? `morris-${state.sid}-${state.rounds.length + (state.phase === 'playing' ? 1 : 0)}` : null;
+  useSeqLog(roundKey, state ? `${state.game.board.join()}|${state.game.hand.join()}` : '', state?.game.last ? morrisMove(state.game.last) : null);
+  useEffect(() => {
+    if (!state || !roundKey || mySeat === null || state.game.winner === null || !state.rounds.length) return;
+    const m = takeSeq<number>(roundKey);
+    const part: MorrisPart = { c: colorOf(state, mySeat), w: state.game.winner, r: state.game.reason, m };
+    keepPart(`morris-${state.sid}`, state.rounds.length, samePosition(m, state.game) ? part : null);
+  }, [state, mySeat, roundKey]);
+
   // Record a finished match once for each player.
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null) return;
     const w = matchWinner(state);
     reportGame(`morris-friend-${state.sid}-${state.rounds.length}`, 'nine_mens_morris', 'friend', w === 'draw' ? 'draw' : w === mySeat ? 'win' : 'loss',
-      { rounds: state.rounds.length, score: `${state.wins[mySeat]}-${state.wins[1 - mySeat]}`, turnSec: state.turnSec });
+      { rounds: state.rounds.length, score: `${state.wins[mySeat]}-${state.wins[1 - mySeat]}`, turnSec: state.turnSec },
+      { moves: encodeMorris(takeParts(`morris-${state.sid}`, state.rounds.length), w === 'draw' || w === null ? null : w === mySeat ? 0 : 1) });
   }, [state, mySeat]);
 
   const game = state?.game ?? newMorris();

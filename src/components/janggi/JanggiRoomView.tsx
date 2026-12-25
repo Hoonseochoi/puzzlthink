@@ -12,6 +12,7 @@ import { useJanggiRoom } from '@/hooks/useJanggiRoom';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from '../RoomAlerts';
 import { reportGame } from '@/lib/stats';
+import { encodeJanggi } from '@/lib/replay/encode';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import JanggiPiece from './JanggiPiece';
@@ -50,7 +51,7 @@ export default function JanggiRoomView({ code }: { code: string }) {
   useEffect(() => {
     const phase = state?.phase ?? null;
     if (phase === 'finished' && prevPhase.current && prevPhase.current !== 'finished' && mySeat !== null && state) {
-      reportGame(`janggi-friend-${crypto.randomUUID()}`, 'janggi', 'friend', state.game.winner === null ? 'draw' : state.game.winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, turnSec: state.turnSec }, { revealDelayMs: REVEAL_MS + 300 });
+      reportGame(`janggi-friend-${crypto.randomUUID()}`, 'janggi', 'friend', state.game.winner === null ? 'draw' : state.game.winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, turnSec: state.turnSec }, { revealDelayMs: REVEAL_MS + 300, moves: encodeJanggi(state.game, mySeat) });
     }
     prevPhase.current = phase;
   });

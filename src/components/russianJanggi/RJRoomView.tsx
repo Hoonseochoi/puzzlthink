@@ -9,6 +9,7 @@ import { Link } from '@/i18n/routing';
 import type { Side } from '@/lib/russianJanggi';
 import { useRussianJanggiRoom } from '@/hooks/useRussianJanggiRoom';
 import { reportGame } from '@/lib/stats';
+import { encodeRussianJanggi } from '@/lib/replay/encode';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import RoomAlerts from '../RoomAlerts';
 import LanguageSwitcher from '../LanguageSwitcher';
@@ -50,7 +51,7 @@ export default function RJRoomView({ code }: { code: string }) {
   useEffect(() => {
     const phase = state?.phase ?? null;
     if (phase === 'finished' && prevPhase.current && prevPhase.current !== 'finished' && mySeat !== null && state) {
-      reportGame(`russian_janggi-friend-${crypto.randomUUID()}`, 'russian_janggi', 'friend', state.game.winner === null ? 'draw' : state.game.winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, moves: state.game.ply }, { revealDelayMs: REVEAL_MS + 300 });
+      reportGame(`russian_janggi-friend-${crypto.randomUUID()}`, 'russian_janggi', 'friend', state.game.winner === null ? 'draw' : state.game.winner === mySeat ? 'win' : 'loss', { reason: state.game.reason, moves: state.game.ply }, { revealDelayMs: REVEAL_MS + 300, moves: encodeRussianJanggi(state.game, mySeat) });
     }
     prevPhase.current = phase;
   });

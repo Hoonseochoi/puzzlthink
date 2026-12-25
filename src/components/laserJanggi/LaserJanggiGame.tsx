@@ -7,6 +7,7 @@ import ResultAd from '@/components/ResultAd';
 import GameReviews from '@/components/reviews/GameReviews';
 import BugReport from '@/components/BugReport';
 import { reportGame } from '@/lib/stats';
+import { encodeLaser, laserMove } from '@/lib/replay/encode';
 import { useReplayFrames, useReplayPlayer } from '@/hooks/useReplayFrames';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
 import { LASER_MAX_TURNS } from '@/lib/laserJanggiRoom';
@@ -60,7 +61,8 @@ export default function LaserJanggiGame() {
     const over = result.winner !== null || turn >= LASER_MAX_TURNS;
     if (over) {
       reportGame(`laser_janggi-ai-${gameRef.current}-${Date.now()}`, 'laser_janggi', 'ai', result.winner === null ? 'draw' : result.winner === 0 ? 'win' : 'loss',
-        { difficulty, turns: turn, pieces: result.pieces.filter((item) => item.owner === 0).length });
+        { difficulty, turns: turn, pieces: result.pieces.filter((item) => item.owner === 0).length },
+        { moves: encodeLaser([...shots, result.shot].flatMap((s) => (s.action ? [laserMove(s.action)] : [])), 0, 0, result.winner, null) });
     }
     const game = gameRef.current;
     // The turn passes once the beam and its hits have played out.

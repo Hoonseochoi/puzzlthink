@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pause, Play, Trophy, X } from 'lucide-react';
 import { type JanggiState, type Side, replayStates } from '@/lib/janggi';
 import JanggiTable from './JanggiTable';
-import { describeAction } from './JanggiGame';
+import { describeAction } from './describe';
 
 const STEP_MS = 1100;
 

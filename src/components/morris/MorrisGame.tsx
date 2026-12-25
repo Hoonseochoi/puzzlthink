@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, ChevronRight, Flag, RotateCcw, ShieldQuestion, Sparkles, Trophy, X } from 'lucide-react';
 import ResultAd from '@/components/ResultAd';
@@ -14,6 +14,7 @@ import Shards from '@/components/WallGoShards';
 import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, HEADING, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, playerRow, seg } from '@/components/ui/gameUi';
 import { reportGame } from '@/lib/stats';
+import { type MorrisPart, encodeMorris, morrisMove } from '@/lib/replay/encode';
 import { type Move, type MorrisLevel, type MorrisState, type Player, chooseMorrisMove, flying, moveLabel, newMorris, onBoard, placing, play, stallLeft } from '@/lib/morris';
 import { MORRIS_MAX_ROUNDS, MORRIS_WINS } from '@/lib/morrisRoom';
 import { HandRow, MORRIS_ACCENT, MORRIS_INK, MorrisBoard, MorrisStone, useMorrisPicker } from './MorrisParts';
@@ -47,19 +48,27 @@ export default function MorrisGame() {
   // 전체 모드 for the whole match; once a stone is down, leaving loses it (src/components/focus).
   useFocusPlay(!matchOver, !matchOver && started ? 'game' : false);
 
+  // For 복기: the moves of the round being played, and the rounds already over.
+  const roundMoves = useRef<number[]>([]);
+  const parts = useRef<MorrisPart[]>([]);
+
   const finishRound = (state: MorrisState) => {
+    parts.current.push({ c: human, w: state.winner, r: state.reason, m: roundMoves.current });
+    roundMoves.current = [];
     const winner: Round['winner'] = state.winner === 'draw' ? 'draw' : state.winner === human ? 'you' : 'ai';
     const next = [...rounds, { human, winner }];
     setRounds(next);
     const you = next.filter((r) => r.winner === 'you').length, ai = next.filter((r) => r.winner === 'ai').length;
     if (you >= MORRIS_WINS || ai >= MORRIS_WINS || next.length >= MORRIS_MAX_ROUNDS) {
       reportGame(`morris-ai-${matchNo}-${Date.now()}`, 'nine_mens_morris', 'ai', you === ai ? 'draw' : you > ai ? 'win' : 'loss',
-        { difficulty: level, rounds: next.length, score: `${you}-${ai}` });
+        { difficulty: level, rounds: next.length, score: `${you}-${ai}` },
+        { moves: encodeMorris(parts.current, you === ai ? null : you > ai ? 0 : 1) });
     }
   };
 
   const apply = (move: Move) => {
     const next = play(game, move);
+    roundMoves.current.push(morrisMove(move));
     setGame(next);
     if (next.winner !== null) finishRound(next);
   };
@@ -79,7 +88,7 @@ export default function MorrisGame() {
   }, [game, aiColor, roundOver]);
 
   const nextRound = () => { setHuman((h) => (1 - h) as Player); setGame(newMorris()); };
-  const newMatch = () => { setRounds([]); setHuman(0); setGame(newMorris()); setMatchNo((n) => n + 1); };
+  const newMatch = () => { roundMoves.current = []; parts.current = []; setRounds([]); setHuman(0); setGame(newMorris()); setMatchNo((n) => n + 1); };
   const resign = () => { if (!roundOver && window.confirm(t('resignConfirm'))) { const next = { ...game, winner: aiColor, reason: 'resign' as const }; setGame(next); finishRound(next); } };
 
   const reasonText = (state: MorrisState) => t(`reason.${state.reason ?? 'pieces'}`);

@@ -22,6 +22,8 @@ import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, PANEL, PANEL_TITLE
 import { useFlipOmokRoom } from '@/hooks/useFlipOmokRoom';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { reportGame } from '@/lib/stats';
+import { encodeFlipOmok, flipMove } from '@/lib/replay/encode';
+import { takeParts, useMoveLog } from '@/lib/replay/log';
 import { Link } from '@/i18n/routing';
 import { FLIP_RULES_VERSION, coordinateLabel, emptyBoard, owner, type Charges, type Player } from '@/lib/flipOmok';
 import { FLIP_TURN_OPTIONS, colorOf, hostIsCurrent, roomCharges, seatToMove } from '@/lib/flipOmokRoom';
@@ -62,11 +64,15 @@ export default function FlipOmokRoomView({ code }: { code: string }) {
     return () => { window.clearInterval(tick); window.clearTimeout(slow); };
   }, [code, locale]);
 
+  // For 복기: a stone turned over means a 뒤집기 was spent (the current rules only; an old host's games are not kept).
+  useMoveLog(state && state.phase !== 'lobby' && hostIsCurrent(state) ? `flip-${state.sid}` : null, state?.moves ?? 0, state && state.last !== null ? flipMove(state.last, state.flipped.length > 0) : null);
+
   // Record a finished game once for each player.
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null) return;
     reportGame(`flip_omok-friend-${state.sid}`, 'flip_omok', 'friend', state.winner === 'draw' ? 'draw' : state.winner === mySeat ? 'win' : 'loss',
-      { moves: state.moves, reason: state.reason, turnSec: state.turnSec, rules: hostIsCurrent(state) ? FLIP_RULES_VERSION : 1 }, { revealDelayMs: REVEAL_MS + 300 });
+      { moves: state.moves, reason: state.reason, turnSec: state.turnSec, rules: hostIsCurrent(state) ? FLIP_RULES_VERSION : 1 },
+      { revealDelayMs: REVEAL_MS + 300, moves: encodeFlipOmok(takeParts(`flip-${state.sid}`, state.moves), colorOf(state, mySeat), state.winner === 'draw' || state.winner === null ? null : colorOf(state, state.winner), state.reason) });
   }, [state, mySeat]);
 
   const playing = state?.phase === 'playing';

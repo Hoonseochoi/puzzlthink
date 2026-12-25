@@ -18,6 +18,7 @@ import GameHeader from '@/components/ui/GameHeader';
 import { BTN, BTN_ACCENT, KICKER, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog } from '@/components/ui/gameUi';
 import HomeButton from '@/components/ui/HomeButton';
 import { reportGame } from '@/lib/stats';
+import { encodeFlipOmok, flipMove } from '@/lib/replay/encode';
 import { FLIP_CHARGES, FLIP_RULES_VERSION, chooseMove, coordinateLabel, emptyBoard, fullCharges, isFull, other, owner, play, type Board, type Charges, type FlipDifficulty, type FlipMove, type Line, type Player } from '@/lib/flipOmok';
 import { ChargeDiamonds, Dot, FLIP_ACCENT, FLIP_INK, FlipOmokBoard, FlipPanel, STONE_HEX, flipSoundOn, setFlipSound, useFlipMoment, useFlipPicker } from './FlipOmokParts';
 import GameUpdates from '@/components/GameUpdates';
@@ -121,6 +122,9 @@ export default function FlipOmokGame() {
   useEffect(() => { try { setRulesCard(localStorage.getItem(RULES_SEEN_KEY) !== '1'); } catch { /* optional */ } }, []);
   const closeRulesCard = () => { setRulesCard(false); try { localStorage.setItem(RULES_SEEN_KEY, '1'); } catch { /* optional */ } };
 
+  // The moves so far (undone ones are gone from `history`): each is the last stone of the position after it.
+  const playedMoves = () => [...history.slice(1), { last, flipped }].flatMap((h) => (h.last === null ? [] : [flipMove(h.last, h.flipped.length > 0)]));
+
   const apply = ({ at, flip }: FlipMove, p: Player) => {
     const res = play(board, at, p, flip);
     const nextCharges = [...charges] as Charges;
@@ -136,7 +140,8 @@ export default function FlipOmokGame() {
     else setTurn(other(p));
     if ((res.win || isFull(res.board)) && mode === 'ai') {
       reportGame(`flip_omok-ai-${gameNo}-${history.length + 1}`, 'flip_omok', 'ai', !res.win ? 'draw' : res.win.owner === 1 ? 'win' : 'loss',
-        { difficulty, moves: history.length + 1, rules: FLIP_RULES_VERSION, flips: FLIP_CHARGES - nextCharges[1] }, { revealDelayMs: REVEAL_MS + 300 });
+        { difficulty, moves: history.length + 1, rules: FLIP_RULES_VERSION, flips: FLIP_CHARGES - nextCharges[1] },
+        { revealDelayMs: REVEAL_MS + 300, moves: encodeFlipOmok([...playedMoves(), flipMove(at, res.flipped.length > 0)], 1, res.win?.owner ?? null, null) });
     }
   };
 
@@ -173,7 +178,8 @@ export default function FlipOmokGame() {
   const resign = () => {
     if (over || !history.length || !window.confirm(t('resignConfirm'))) return;
     setResigned(true);
-    if (mode === 'ai') reportGame(`flip_omok-ai-${gameNo}-${history.length}-resign`, 'flip_omok', 'ai', 'loss', { difficulty, moves: history.length, resign: true, rules: FLIP_RULES_VERSION, flips: FLIP_CHARGES - charges[1] }, { revealDelayMs: REVEAL_MS + 300 });
+    if (mode === 'ai') reportGame(`flip_omok-ai-${gameNo}-${history.length}-resign`, 'flip_omok', 'ai', 'loss', { difficulty, moves: history.length, resign: true, rules: FLIP_RULES_VERSION, flips: FLIP_CHARGES - charges[1] },
+      { revealDelayMs: REVEAL_MS + 300, moves: encodeFlipOmok(playedMoves(), 1, 2, 'resign') });
   };
 
   // 복기: every position of this game, from the empty board to the last move.
