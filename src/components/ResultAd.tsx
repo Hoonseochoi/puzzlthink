@@ -20,6 +20,9 @@ export function useResultAdShown(): boolean {
 /** How long after the result opens a no-fill may still collapse the box (see .result-ad in globals.css). By then
  *  Google has nearly always answered, and the player has barely read the headline, let alone aimed at 다시 하기. */
 const COLLAPSE_MS = 1200;
+/** The match result (`result`) opens under a finger that was still playing: its ad comes this long after the panel, so
+ *  the last tap of the game cannot land on it (owner, 12/25). */
+const MATCH_DELAY_MS = 500;
 const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
 
 /**
@@ -42,13 +45,14 @@ const BOX = 'w-[min(300px,calc(100vw-24px))] h-[250px] rounded-xl';
  * - Collapses (padding too) only when Google says no-fill within COLLAPSE_MS of the result opening; a later no-fill
  *   keeps the empty box, so 다시 하기 never jumps up. Shows nothing in the Google Play app, stays visible in 전체 모드
  *   (result units are never focus-hidden).
- * - `delayMs`: the box is reserved at once but the ad is placed only then (명예의 전당: its fireworks are drawn over
- *   the card for the first seconds, and nothing may be drawn over an ad).
+ * - `delayMs`: the box is reserved at once but the ad is placed only then. The `result` unit waits MATCH_DELAY_MS by
+ *   default, `puzzle` does not wait, and 명예의 전당 waits longer (its fireworks are drawn over the card for the first
+ *   seconds, and nothing may be drawn over an ad).
  * - While it is mounted, PlayAreaAd renders nothing (useResultAdShown), so a result never shows two ads at once.
  * - On a 퍼즐의 탑 floor the game's own result screen shows none: the tower's result (TowerResultView, `tower`) carries
  *   the one ad, over the game.
  */
-export default function ResultAd({ placement = 'result', tone = 'dark', className = '', tower = false, delayMs = 0 }: {
+export default function ResultAd({ placement = 'result', tone = 'dark', className = '', tower = false, delayMs = placement === 'result' ? MATCH_DELAY_MS : 0 }: {
   placement?: 'result' | 'puzzle'; tone?: 'light' | 'dark'; className?: string;
   /** The tower's own result screen (the only ResultAd that shows on a tower floor). */
   tower?: boolean;

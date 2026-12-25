@@ -105,7 +105,7 @@ const ROWS: Row[] = [
   ['hexslither', 5, m(8)],                    // 32
   ['heavy13', 'normal', m(12), FIRST],        // 33
   ['fog_slither', 7, m(8)],                   // 34
-  ['janggi', 'normal', m(25)],                // 35
+  ['janggi', 'easy', m(25)],                  // 35 (12/25: was the 보통 AI; one try in eight won, against one in three on 34F and nine in ten on 36F)
   ['colorlink', 7, m(5)],                     // 36
   ['hidden_word', 'basic', m(20), by(5)],     // 37
   ['starbattle', 8, m(10), NOMISS],           // 38
