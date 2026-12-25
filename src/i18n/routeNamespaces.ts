@@ -6,7 +6,7 @@ export const SHELL_NAMESPACES: readonly string[] = ['AppTester', 'Auth', 'Cert',
 
 export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   '2048': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Merge2048', 'Merge2048Online', 'Merge2048Tutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
-  '': ['GameGate', 'Home', 'HomeApp', 'Lab', 'Monorail', 'OpenMatch'],
+  '': ['GameGate', 'Home', 'HomeApp', 'HomeToday', 'Lab', 'Monorail', 'OpenMatch'],
   'binairo': ['BugReport', 'FlagNotice', 'GameGate', 'Kakuro', 'Logic', 'LogicOnline', 'MagicSwapTutorial', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'Slitherlink', 'Xmas'],
   'black-white': ['BlackWhite', 'BlackWhiteOnline', 'BlackWhiteTutorial', 'BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
   'black-white-2': ['BlackWhite2', 'BlackWhite2Online', 'BlackWhite2Tutorial', 'BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo'],
