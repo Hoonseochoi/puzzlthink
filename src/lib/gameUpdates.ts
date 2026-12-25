@@ -2096,7 +2096,7 @@ for (const key of ['slitherlink', 'hexslither', 'starbattle', 'nonogram', 'color
 }
 
 // 「공략 보시고 다시 해볼까요?」 on the result screens (src/components/GuideNudge.tsx, 12/26): every game whose own result has it.
-const NO_GUIDE_NUDGE = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion', 'hidden_word_liar', 'two_sided_poker']);
+const NO_GUIDE_NUDGE = new Set(['region_war', 'puzzle_tower', 'missing_study', 'puzzle_mansion', 'hidden_word_liar']);
 const TIMED_NUDGE = new Set(['slitherlink', 'fog_slither', 'masyu', 'nonogram', 'starbattle', 'binairo', 'onestroke', 'colorlink', 'magicswap', 'nurikabe', 'hitori', 'kenken',
   'hexslither', 'lightup', 'kakuro', 'blockstack', 'blockglass', 'proposition_go', 'puzzle_cube', 'parking', 'puzzle_snug', 'ice_delivery', 'sudoku']);
 const CLEAR_ONLY = new Set(['puzzle_cube', 'parking', 'ice_delivery']); // nothing there counts as a loss

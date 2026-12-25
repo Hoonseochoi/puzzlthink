@@ -35,7 +35,7 @@ export default function SocialShareButtons({ url, text, game, className = '', bu
   const pathGame = useGameName();
   const go = (channel: SocialChannel) => shareSocial(channel, { text: text || playCopy({ game: game || pathGame, en }).title, url });
   // Three to a row on a 360px phone: less side padding, so 「KakaoTalk」 keeps to one line.
-  const fit = kakao ? 'min-h-[44px] !gap-1 !px-1 whitespace-nowrap' : '';
+  const fit = kakao ? 'min-h-[44px] !gap-1 !px-1 whitespace-nowrap max-[379px]:!text-[11px] [&>svg]:shrink-0' : '';
   const btn = `flex items-center justify-center gap-1.5 rounded-[10px] bg-[#0f1014] px-3 py-2.5 text-xs font-black text-white ring-1 ring-white/15 transition hover:bg-black active:scale-[.98] ${fit} ${buttonClassName}`;
   const buttons = (<>
     <button type="button" onClick={() => go('x')} className={btn} data-social-share="x"><XMark />{LABEL.x[en ? 'en' : 'ko']}</button>

@@ -57,7 +57,7 @@ export const GAMES: readonly CatalogGame[] = [
   { id: 'gradation', href: '/gradation', color: '#3fd67a', hasGuide: true },
   { id: 'threeStoryOmok', href: '/three-story-omok', color: '#f5b83d', hasGuide: true }, // new on 12/11
   { id: 'missingStudy', href: '/missing-study', color: '#e0a43a', hasGuide: true, original: true },
-  { id: 'twoSidedPoker', href: '/two-sided-poker', color: '#9b87ff', hasGuide: false },
+  { id: 'twoSidedPoker', href: '/two-sided-poker', color: '#9b87ff', hasGuide: true },
   { id: 'mysterySign', href: '/mystery-sign', color: '#ff5bd6', hasGuide: true }, // new on 12/05
   { id: 'monorail', href: '/monorail', color: '#f3b64a', hasGuide: true },
   { id: 'sudoku', href: '/play', color: '#4b7bff', hasGuide: true },

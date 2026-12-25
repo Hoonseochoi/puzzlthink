@@ -139,8 +139,8 @@ export function guideListings(locale: string): GuideListing[] {
   });
 }
 
-// `hasGuide` in the catalog is what client code links by (GuideNudge, /originals): it must never point at a missing page.
-for (const g of GAMES) if (g.hasGuide && !REGISTRY[g.id] && !LEGACY_GUIDES.some((l) => l.game === g.id)) throw new Error(`${g.id} says hasGuide but has no guide page`);
+// `hasGuide` in the catalog is what client code links by (GuideNudge, /originals): it must say exactly which games have a guide page.
+for (const g of GAMES) if (g.hasGuide !== !!(REGISTRY[g.id] || LEGACY_GUIDES.some((l) => l.game === g.id))) throw new Error(`${g.id}: hasGuide does not match its guide page`);
 
 /** Path of any guide page for `game` (new or legacy), or null. */
 export const anyGuidePath = (game: GameId) => (REGISTRY[game] ? guidePath(game) : LEGACY_GUIDES.find((l) => l.game === game)?.path ?? null);
