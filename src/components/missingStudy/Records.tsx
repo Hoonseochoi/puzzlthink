@@ -14,7 +14,7 @@ import { mansionNameKey, type MansionTier } from '@/components/MansionIcons';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { dropLayer, pushLayer } from '@/lib/backStack';
 import { ReviewSheet } from './Reviews';
-import { type EndingSlot, type Grade, type GradeNeed, type MsCollection, type MsGrade, type MsRecords, clock, msRecords } from '@/lib/missingStudy/client';
+import { type EndingSlot, type Grade, type GradeNeed, type MsCollection, type MsGrade, type MsGradeLimits, type MsRecords, clock, msRecords } from '@/lib/missingStudy/client';
 
 export const GRADE_LOOK: Record<Grade, { fill: string; ring: string; ink: string; glow: string }> = {
   S: { fill: '#f5cf4a', ring: '#a8740c', ink: '#3a2606', glow: 'rgba(245,207,74,.55)' },
@@ -38,6 +38,20 @@ export function GradeSeal({ grade, size = 64, stamp }: { grade: Grade; size?: nu
 /** "힌트 0 · 엿보기 0 · 오답 1 · 31분" */
 export function gradeLine(g: MsGrade) {
   return `힌트 ${g.hints} · 엿보기 ${g.peeks} · 오답 ${g.wrongs} · ${Math.max(1, Math.round(g.time_ms / 60000))}분`;
+}
+/** What a run still lacks, worded with the numbers it was actually graded against. The codes name the KIND of gap;
+ *  the number comes from the run, because a longer case is held to its own limits. With none given, every line reads
+ *  exactly as it always has. */
+export function gradeNeedText(n: GradeNeed, limits?: MsGradeLimits): string {
+  const L = limits;
+  if (!L) return GRADE_NEED[n];
+  if (n === 'bonus' && L.bonus_label) return L.bonus_label;
+  if (n === 'help0' && L.s_help != null) return L.s_help === 0 ? GRADE_NEED.help0 : `힌트·엿보기 ${L.s_help}개 이하`;
+  if (n === 'wrongs3' && L.s_wrongs != null) return `오답 ${L.s_wrongs}번 이하`;
+  if (n === 'time45' && L.s_min != null) return `${L.s_min}분 이내`;
+  if (n === 'help3' && L.a_help != null) return `힌트·엿보기 ${L.a_help}개 이하`;
+  if (n === 'time75' && L.a_min != null) return `${L.a_min}분 이내`;
+  return GRADE_NEED[n];
 }
 export const GRADE_NEED: Record<GradeNeed, string> = {
   true: 'TRUE END', bonus: '보너스(서랍)까지 증명', culprit: '진범 지목', help0: '힌트·엿보기 0',

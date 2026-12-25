@@ -217,6 +217,33 @@ const cardAt = new Map<string, string>();
   ok(cards.length === 0, `공개 파일에 증거 id가 없어요${list(cards)}`);
 }
 
+// ── 10. S등급을 받을 수 있나 ──────────────────────────────────────────────────────────────────────────────────────
+// ms_grade's S asks for `bonus`, and an episode without one can never be awarded it. It also has to be worth earning:
+// every step the bonus names must be one the warrant does NOT need, or S would come free with the true ending.
+{
+  const j = (SECRET as { judge?: { bonus?: string[]; after?: string[]; grade?: Record<string, number | string> } }).judge;
+  const bonus = j?.bonus ?? [];
+  ok(bonus.length > 0, `S등급에 필요한 보너스가 정해져 있어요 (${bonus.length}단계)`);
+  ok(bonus.every((id) => byId.has(id)), `보너스가 가리키는 단계가 전부 있어요${list(bonus.filter((id) => !byId.has(id)))}`);
+
+  // what the warrant cannot be filed without: the warrant step's requires, and everything under them
+  const needed = new Set<string>();
+  const walk = (id: string) => { for (const r of byId.get(id)?.requires ?? []) if (!needed.has(r)) { needed.add(r); walk(r); } };
+  walk('a3-warrant');
+  for (const id of j?.after ?? []) { needed.add(id); walk(id); }
+  const free = bonus.filter((id) => needed.has(id));
+  ok(free.length === 0, `보너스 단계는 영장에 필요 없는 것들이에요 (그래서 S가 거저 안 나와요)${list(free)}`);
+
+  // and each one must be reachable: its own requires have to sit somewhere in the case
+  const unreachable = bonus.filter((id) => (byId.get(id)?.requires ?? []).some((r) => !byId.has(r)));
+  ok(unreachable.length === 0, `보너스 단계마다 앞선 단계가 전부 있어요${list(unreachable)}`);
+
+  const g = j?.grade ?? {};
+  const num = (k: string) => Number(g[k]);
+  ok(Object.keys(g).length > 0, 'S·A 기준이 이 사건 길이에 맞게 정해져 있어요');
+  ok(num('s_help') <= num('a_help') && num('s_min') <= num('a_min'), 'S 기준이 A 기준보다 느슨하지 않아요');
+}
+
 // ── 8. 공개 폴더에 답을 말하는 파일 이름이 없나 ───────────────────────────────────────────────────────────────────
 // Anything under public/ is fetchable by URL by anyone, so a file there must not give the case away — not in what it
 // shows and not in its name. A picture that does give it away belongs in ms_art, where the server only sends it to a
