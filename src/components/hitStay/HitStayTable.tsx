@@ -9,7 +9,7 @@ import { type HitStayRoom, type HitStayRoomAction, HS_SHOWDOWN_MS, HS_TURN_SEC, 
 import { DIAMOND, PANEL, PANEL_TITLE } from '../ui/gameUi';
 import { HS_ACCENT, HS_HIT, HS_INK, type HsCopy } from './copy';
 import { accentVars } from '../ui/gameUi';
-import { HsAvatar, HsCard, HsChip, HsDie } from './HitStayParts';
+import { HsAvatar, HsCard, HsChip, HsDie, HsPile } from './HitStayParts';
 import HitStayHands from './HitStayHands';
 import { useChatStatus } from '@/hooks/useChatStatus';
 
@@ -178,6 +178,7 @@ function BetBoard({ g, room, nameOf, mySeat, waiting, t, pot, onHands }: {
               <span className={`w-2 shrink-0 text-[9px] ${acting ? 'text-(--accent)' : 'text-transparent'}`}>▶</span>
               <span className={`min-w-0 flex-1 truncate ${g.folded[s] && !gone ? 'line-through decoration-white/40' : ''} ${s === mySeat ? 'text-(--accent)' : ''}`}>{nameOf(s)}</span>
               {s === g.first && !gone && <span className="rounded-[3px] bg-[#ffd36b] px-1 text-[8px] font-black leading-[13px] text-[#2a1d00]">{t.first}</span>}
+              {!gone && <HsPile key={g.round} n={g.bets[s]} />}
               <span className="w-7 shrink-0 text-right font-mono text-[12px] font-black text-white">{gone ? '—' : g.bets[s]}</span>
             </li>
           );
@@ -290,15 +291,13 @@ function Seat({ g, seat, name, persona, t, mySeat, acting, away, stamp }: {
         <HsAvatar name={name} color={persona?.color} persona={persona?.id} size={22} active={acting} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[11px] font-black leading-4 text-white sm:text-[12px]">{name}</p>
-          <HsChip n={g.chips[seat]} className="text-[10px] leading-3 text-white/70" />
+          <p className="flex items-center gap-1"><HsChip n={g.chips[seat]} className="text-[10px] leading-3 text-white/70" />{seat === g.first && !out && <span className="ml-auto shrink-0 rounded-[3px] bg-[#ffd36b] px-1 text-[8px] font-bold leading-[12px] text-[#2a1d00]">{t.first}</span>}</p>
         </div>
       </div>
-      <p className="mt-1 flex items-center gap-1 truncate text-[9px] font-bold leading-3">
-        {seat === g.first && !out && <span className="rounded-[3px] bg-[#ffd36b] px-1 text-[8px] leading-[12px] text-[#2a1d00]">{t.first}</span>}
-      </p>
-      <div className="mt-1.5 flex min-h-[30px] flex-wrap gap-[2px] sm:gap-[3px]">
+      {/* the padding keeps the seat as tall as it was with smaller cards, so the ad under the table stays where it is */}
+      <div className="@container"><div className="flex flex-wrap gap-[2px] pb-4 pt-[18px] @min-[96px]:gap-[3px] @min-[96px]:py-3 sm:@min-[96px]:py-[17px] sm:@min-[186px]:pb-[13px] sm:@min-[186px]:pt-3">
         {hand.map((c, i) => <HsCard key={`${g.round}-${i}`} value={visible[i]} size="seat" delay={i < 3 ? i * 0.05 : 0} />)}
-      </div>
+      </div></div>
       <p className="mt-1 flex items-center justify-between gap-1 truncate text-[9.5px] font-bold sm:text-[10px]">
         <span className={entry?.bust && allShown ? 'text-[#ff7a8f]' : 'text-white/50'}>{out ? t.out : folded ? t.fold : allShown ? `${hsTotal(visible)}${entry?.bust ? ` · ${t.bust}` : ''}` : t.openSum(shownSum)}</span>
         {g.stayed[seat] && !folded && g.phase === 'hit' && <span className="text-[#b9c3ff]">STAY</span>}

@@ -226,7 +226,7 @@ export default function ThreeDoorsGame() {
         <TowerBackLink><GameBackLink href="/three-doors" className={`flex shrink-0 items-center gap-2 text-sm font-bold ${muted} hover:text-white`}><ArrowLeft size={17} /><span className="hidden sm:inline">PUZZLTHINK</span></GameBackLink></TowerBackLink>
         <span className="h-5 w-px shrink-0 bg-white/15" />
         <div className="min-w-0 truncate">
-          <TowerTitle /><span className="text-[18px] font-black tracking-[-0.03em] text-white">{c.title}</span>
+          <TowerTitle /><span className="text-[15px] font-black tracking-[-0.03em] text-white sm:text-[18px]">{c.title}</span>
           <span className="ml-2 hidden text-[9px] font-bold tracking-[0.18em] text-[#ffcf7a]/75 sm:inline">{c.subtitle}</span>
         </div>
       </div>
@@ -287,6 +287,8 @@ export default function ThreeDoorsGame() {
           ))}
         </div>
       </div>
+      {/* wide screens: the room's floor fades into the page instead of ending in a hard edge */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-44 bg-gradient-to-b from-transparent to-[#07060a] md:block" />
       <div className="td-flash" data-on={stage === 'zoom' ? '' : undefined} style={{ '--ox': origin.x, '--oy': origin.y } as React.CSSProperties} />
       <div className="td-red" data-on={stage === 'hell' ? '' : undefined} />
 

@@ -3,7 +3,7 @@
 import { type PersonaId } from '@/lib/aiPersona';
 import { PersonaFace } from '@/components/ui/AiPersona';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { HS_DIE } from '@/lib/hitStay';
 
 const SERIF = "Georgia, 'Times New Roman', serif";
@@ -14,7 +14,8 @@ export function HsCard({ value, size = 'md', lifted = false, tag, dim = false, d
 }) {
   const box = {
     xs: 'h-[27px] w-[19px] rounded-[4px] text-[11px]',
-    seat: 'h-[27px] w-[19px] rounded-[4px] text-[11px] sm:h-[40px] sm:w-[28px] sm:rounded-[5px] sm:text-[15px]',
+    // as large as the seat has room for (the seat is the size container)
+    seat: 'h-[30px] w-[21px] rounded-[4px] text-[13px] @min-[96px]:h-[40px] @min-[96px]:w-[28px] @min-[96px]:rounded-[5px] @min-[96px]:text-[16px] @min-[186px]:h-[49px] @min-[186px]:w-[34px] @min-[186px]:rounded-[6px] @min-[186px]:text-[20px]',
     sm: 'h-[40px] w-[28px] rounded-[5px] text-[15px]',
     md: 'h-[66px] w-[47px] rounded-[8px] text-[26px]',
     hand: 'h-[86px] w-[61px] rounded-[9px] text-[36px] sm:h-[112px] sm:w-[80px] sm:text-[46px]',
@@ -92,6 +93,19 @@ export function HsAvatar({ name, color, size = 32, active = false, persona }: { 
       style={{ width: size, height: size, fontSize: size * 0.42, background: `linear-gradient(150deg, ${color ?? 'var(--accent)'}, color-mix(in srgb, ${color ?? 'var(--accent)'} 55%, #000))` }}
     >
       {name.slice(0, 1)}
+    </span>
+  );
+}
+
+/** The chips a player has put in, side by side (eight at most: the number beside them is exact). A new one drops in. */
+export function HsPile({ n }: { n: number }) {
+  const still = useReducedMotion();
+  return (
+    <span aria-hidden className="flex shrink-0 items-center pl-1">
+      {Array.from({ length: Math.min(8, Math.max(0, n)) }, (_, i) => (
+        <motion.i key={i} initial={still ? false : { y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 24, delay: i * 0.03 }}
+          className="-ml-1 inline-block h-3 w-3 rounded-full border-2 border-dashed border-[#ffd36b] bg-[#c98a1d] shadow-[1px_1px_2px_rgba(0,0,0,.6)]" />
+      ))}
     </span>
   );
 }

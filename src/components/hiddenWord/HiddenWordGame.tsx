@@ -161,7 +161,7 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
 
   return (
     <div className={SHELL} style={hwRootStyle(level)} data-hw={level}>
-      <GameHeader ai backHref={plus ? '/hidden-word-plus' : '/hidden-word'} backLabel={t.back} title={plus ? <>{t.title}<EditionMark label={t.edition} /></> : t.title} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={t.subtitle}>
+      <GameHeader ai backHref={plus ? '/hidden-word-plus' : '/hidden-word'} backLabel={t.back} title={plus ? <>{t.title}<EditionMark label={t.edition} className="hidden sm:inline-block" /></> : t.title} titleClass="font-black !text-[13px] !tracking-[0.04em] min-[400px]:!text-[15px] sm:!text-xl sm:!tracking-[0.12em]" subtitle={t.subtitle}>
         <button type="button" onClick={() => setRulesOpen(true)} className={BTN} aria-label={t.rules}><BookOpen size={14} /><span className="hidden sm:inline">{t.rules}</span></button>
         <button type="button" onClick={() => setRankOpen(true)} className={BTN} aria-label={t.ranking}><Trophy size={14} /><span className="hidden sm:inline">{t.ranking}</span></button>
         <GameMusic game={plus ? 'hidden_word_plus' : 'hidden_word'} playing={!!view && view.phase !== 'over'} />
@@ -177,9 +177,10 @@ export default function HiddenWordGame({ level = 'basic' }: { level?: HwLevel })
               <p className="max-w-[320px] break-keep text-sm leading-6 text-white/60">{t.membersDesc}</p>
               <button type="button" onClick={() => { markSignupSource('hidden_word_plus'); void signIn(); }} className={BTN_ACCENT}>{t.membersSignIn}</button>
             </> : failed ? <>
+              <MoraFace size={64} />
               <p className="text-sm text-white/70">{t.offline}</p>
               <button type="button" onClick={() => void begin(false)} className={BTN_ACCENT}><RotateCcw size={14} />{t.retry}</button>
-            </> : <><Loader2 className="animate-spin text-(--accent)" size={26} /><p className="text-sm text-white/55">{t.loading}</p></>}
+            </> : <><MoraFace size={64} thinking /><p className="text-sm text-white/55">{t.loading}</p></>}
           </div>
         ) : (
           <>

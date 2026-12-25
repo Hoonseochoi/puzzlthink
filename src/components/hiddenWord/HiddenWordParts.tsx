@@ -135,8 +135,8 @@ export function MoraFace({ size = 28, thinking = false }: { size?: number; think
 }
 
 /** The gold "확장판" mark beside the game's name. */
-export function EditionMark({ label }: { label: string }) {
-  return <span className="ml-2 inline-block translate-y-[-2px] rounded-[5px] bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-0.5 align-middle font-sans text-[10px] font-black tracking-[0.06em] text-[#2a1a04] [-webkit-text-fill-color:#2a1a04] shadow-[0_0_12px_rgba(255,214,107,.35)] sm:text-[11px]">{label}</span>;
+export function EditionMark({ label, className = 'inline-block' }: { label: string; className?: string }) {
+  return <span className={`ml-2 ${className} translate-y-[-2px] rounded-[5px] bg-[linear-gradient(135deg,#ffe9a6,#e0a83a)] px-1.5 py-0.5 align-middle font-sans text-[10px] font-black tracking-[0.06em] text-[#2a1a04] [-webkit-text-fill-color:#2a1a04] shadow-[0_0_12px_rgba(255,214,107,.35)] sm:text-[11px]`}>{label}</span>;
 }
 
 /** Copy with **bold** spans. */

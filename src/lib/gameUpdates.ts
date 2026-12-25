@@ -119,6 +119,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '3개의 문', en: 'Three Doors' },
     items: [
       {
+        date: '12/25', icon: DoorOpen,
+        ko: { title: '휴대폰 제목과 넓은 화면을 다듬었어요', desc: '휴대폰에서 잘리던 제목이 다 보여요. PC에서는 방 바닥이 화면 아래로 자연스럽게 이어져요.' },
+        en: { title: 'Tidier on phones and wide screens', desc: 'The title is no longer cut off on phones. On a computer the floor of the room now fades out instead of ending in a hard line.' },
+      },
+      {
         date: '12/19', icon: Flame,
         ko: { title: '새 아이콘: 지옥의 네잎클로버', desc: '첫 번째 문에서 헬 바둑알을 5번 연속 만나면(243명 중 1명) 지옥의 네잎클로버를 받아요. 악운도 운이에요! 결과 화면에서 지금 몇 연속인지 보여 줘요.' },
         en: { title: 'New icon: Hell Clover', desc: 'Meet the hell stone behind the very first door 5 times in a row (1 in 243) and the Hell Clover is yours. Bad luck is luck too! The result screen shows your current streak.' },
@@ -884,6 +889,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '히든 워드 확장판', en: 'Hidden Word: Expansion' },
     items: [
       {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '제목이 잘리지 않아요', desc: '휴대폰에서 끝이 잘리던 제목이 다 보여요. 대전을 준비하는 동안에는 모라가 기다려 줘요.' },
+        en: { title: 'The title fits now', desc: 'The title is no longer cut off on phones, and MORA waits with you while a match is being set up.' },
+      },
+      {
         date: '11/29', icon: DoorOpen,
         ko: { title: '파티 방: 봉투 고르기에서 나간 사람을 기다리지 않아요', desc: '봉투를 고르는 중에 20초 넘게 연결이 끊긴 사람은 기다리지 않고 바로 시작해요. 그 사람 차례는 다른 차례처럼 시간 초과로 넘어가요.' },
         en: { title: 'Party rooms: the envelope pick no longer waits for leavers', desc: 'Someone disconnected for over 20 s while picking envelopes is no longer waited for, so the match starts. Their turns time out like any other.' },
@@ -959,6 +969,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   hidden_word: {
     name: { ko: '히든 워드', en: 'Hidden Word' },
     items: [
+      {
+        date: '12/25', icon: Sparkles,
+        ko: { title: '모라가 기다려 줘요', desc: '대전을 준비하거나 연결이 끊겼을 때, 빈 상자 대신 모라가 보여요.' },
+        en: { title: 'MORA waits with you', desc: 'While a match is being set up, or when the connection drops, you now see MORA instead of an empty box.' },
+      },
       {
         date: '12/17', icon: Sparkles,
         ko: { title: '히든 워드만의 첫 화면', desc: '들어오면 유사도 막대가 차오르는 장면과 큰 「AI와 바로 대전」 버튼이 먼저 보여요. 친구와 하기·공략도 바로 아래, 규칙은 그대로 아래에 있어요.' },
@@ -1128,6 +1143,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: 'Hit,Stay', en: 'Hit,Stay' },
     note: { ko: '의견은 언제든 버그 제보로 보내주세요. 고맙습니다!', en: 'Send us your thoughts any time with the bug report button. Thank you!' },
     items: [
+      {
+        date: '12/25', icon: Coins,
+        ko: { title: '베팅한 칩이 쌓여 보여요', desc: '베팅 현황에 낸 만큼 칩이 놓여요. 상대 카드가 커지고, 선 표시가 있어도 카드 줄이 나란해요.' },
+        en: { title: 'See the chips go in', desc: "The bet board now lays out the chips each player has put in. Opponents' cards are larger and line up, whoever goes first." },
+      },
       {
         date: '12/11', icon: Bot,
         ko: { title: 'AI가 올인에 무조건 포기하지 않아요', desc: '매번 끝까지 올리는 사람을 AI가 알아보고, 둘만 남으면 좋은 패로 받아요. 올인만 반복하는 전략은 이제 손해예요.' },
@@ -1523,6 +1543,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   heavy13: {
     name: { ko: 'HEAVY 13', en: 'HEAVY 13' },
     items: [
+      {
+        date: '12/25', icon: Scale,
+        ko: { title: '큐브에 무게가 생겼어요', desc: '큐브가 받침대로 떨어져 내려앉고, 합이 13 이상이 되면 받침대가 흔들리며 큐브가 무너져요. 합이 10 이상인 받침대는 테두리가 밝아져요.' },
+        en: { title: 'The cubes have weight', desc: 'Cubes drop and settle on the stand, and at 13 or more the stand shakes and they tumble off. A stand at 10 or more gets a brighter edge.' },
+      },
       {
         date: '11/26', icon: Scale,
         ko: { title: '보통 AI가 쉬워졌어요', desc: '보통과 어려움의 결과가 거의 같았어요(6명 중 평균 3.5등). 보통 AI는 절반의 턴에서 앞을 내다보지 않고 내요.' },

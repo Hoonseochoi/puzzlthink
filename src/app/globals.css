@@ -47,6 +47,18 @@ button:disabled { cursor: default; }
 @keyframes rjDrop { 0% { opacity: 0; transform: translateY(-55%); } 55% { opacity: 1; transform: translateY(4%); } 75% { transform: translateY(-3%); } 100% { transform: none; } }
 @keyframes h13PassPop { 0% { opacity: 0; transform: translateY(4px) scale(.72); } 65% { opacity: 1; transform: translateY(-2px) scale(1.08); } 100% { transform: none; } }
 .h13-pass-pop { animation: h13PassPop .38s cubic-bezier(.2,.9,.3,1.2) both; }
+/* 무거운 13: a cube drops onto its stand and settles, the stand gives under it; a collapse shakes the stand and throws its rocks out. */
+@keyframes h13Drop { 0% { opacity: 0; transform: translateY(-90px) rotate(-7deg); animation-timing-function: cubic-bezier(.5,0,.9,.6); } 52% { opacity: 1; transform: none; } 66% { transform: scale(1.08,.9); } 82% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes h13Give { 0%, 45% { transform: none; } 58% { transform: translateY(3px); } 100% { transform: none; } }
+@keyframes h13Shake { 0%, 100% { transform: none; } 15% { transform: translateX(-5px) rotate(-.7deg); } 35% { transform: translateX(5px) rotate(.7deg); } 55% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes h13Rock { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--h13-x), var(--h13-y)) rotate(var(--h13-r)); } }
+@keyframes h13Flash { 0% { opacity: .55; } 100% { opacity: 0; } }
+.h13-drop { transform-origin: bottom; animation: h13Drop .46s both; }
+.h13-give { animation: h13Give .5s ease-out; }
+.h13-shake { animation: h13Shake .45s ease-out; }
+.h13-rock { opacity: 0; animation: h13Rock .85s cubic-bezier(.2,.6,.5,1); }
+.h13-flash { opacity: 0; animation: h13Flash .7s ease-out; }
+@media (prefers-reduced-motion: reduce) { .h13-drop, .h13-give, .h13-shake, .h13-rock, .h13-flash { animation: none; } }
 @keyframes heartPop { 0% { transform: scale(1); } 30% { transform: scale(1.45) rotate(-8deg); } 55% { transform: scale(.88); } 80% { transform: scale(1.08); } 100% { transform: none; } }
 .heart-pop { animation: heartPop .45s cubic-bezier(.2,.9,.3,1.2); }
 @media (prefers-reduced-motion: reduce) { .heart-pop { animation: none; } }

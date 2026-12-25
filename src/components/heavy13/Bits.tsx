@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Chip } from '@/lib/heavy13';
 import { RAINBOW, STAND } from './theme';
 
@@ -26,8 +27,8 @@ export function RockCard({ value, size = 'md', dim = false, selected = false }: 
 /** A stone cube on a stand: a square block with its weight. */
 export function Cube({ value, color, fresh = false }: { value: number; color: string; fresh?: boolean }) {
   return (
-    <span className={`relative flex aspect-square items-center justify-center rounded-[22%] text-sm font-black text-[#2a2118] sm:text-lg shadow-[inset_0_-4px_0_rgba(0,0,0,.2),inset_0_2px_0_rgba(255,255,255,.55),0_4px_10px_rgba(0,0,0,.4)] ${fresh ? 'ring-2 ring-white/90' : ''}`}
-      style={{ background: 'linear-gradient(160deg, #f1e6cf 0%, #cdb791 60%, #ad9671 100%)' }}>
+    <span className={`relative flex aspect-square items-center justify-center rounded-[22%] text-sm font-black text-[#2a2118] sm:text-lg shadow-[inset_0_-5px_0_rgba(70,48,20,.32),inset_0_2px_0_rgba(255,255,255,.6),inset_-3px_0_4px_rgba(70,48,20,.18),0_5px_10px_rgba(0,0,0,.45)] ${fresh ? 'h13-drop ring-2 ring-white/90' : ''}`}
+      style={{ background: 'radial-gradient(circle at 72% 70%, rgba(70,48,20,.16) 0 7%, transparent 8%), radial-gradient(circle at 24% 78%, rgba(70,48,20,.13) 0 5%, transparent 6%), linear-gradient(160deg, #f6ecd8 0%, #d3be98 55%, #a98f66 100%)' }}>
       <span className="absolute left-[12%] top-[12%] h-[14%] w-[14%] rounded-full" style={{ background: color }} />
       {value}
     </span>
@@ -45,6 +46,21 @@ export function CubeStack({ cubes, color, freshLast = false, className = '' }: {
     </div>
   );
 }
+
+/** The rocks a collapsing stand throws out (decoration: mounted once per collapse). */
+export function Crumble({ color }: { color: string }) {
+  return (
+    <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[13px]">
+      <span className="h13-flash absolute inset-0" style={{ background: color }} />
+      {ROCKS.map(([left, x, y, r, size], i) => (
+        <span key={i} className="h13-rock absolute bottom-[18%] rounded-[24%]" style={{ left: `${left}%`, width: size, height: size, background: 'linear-gradient(160deg, #f1e6cf, #ad9671)', animationDelay: `${i * 0.02}s`, '--h13-x': `${x}px`, '--h13-y': `${y}px`, '--h13-r': `${r}deg` } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+const ROCKS: [left: number, x: number, y: number, r: number, size: number][] = [
+  [18, -46, -52, -160, 15], [30, -24, -88, 120, 11], [42, -8, -64, -90, 17], [50, 10, -100, 200, 10], [58, 20, -58, 90, 16], [68, 34, -84, -140, 12], [76, 50, -46, 170, 14], [48, 2, -30, 60, 20],
+];
 
 /** A small porter stand for diagrams. */
 export function StandMini({ color, cubes, label, glow }: { color: 'r' | 'g' | 'b'; cubes: number[]; label: string; glow?: boolean }) {
