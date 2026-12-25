@@ -269,6 +269,9 @@ export function turningPointAt(game: RJState, index: number, budgetMs = 300): Tu
   return { index, before, played: game.moves[index], better: best.action, outcome: best.value >= 900 ? 'win' : 'save' };
 }
 
+/** Every legal move's value for the side to move (>= 900 a forced win, <= -900 a forced loss), for the advice in 복기. */
+export const scoreActions = (state: RJState, budgetMs = 300, maxDepth = 12) => rootScores(state, budgetMs, maxDepth);
+
 /** easy / normal / hard. 'hell' is played by russianJanggiHell.ts; asked here it plays like hard. */
 export function chooseAiAction(state: RJState, difficulty: Difficulty): Action {
   const side = state.turn;

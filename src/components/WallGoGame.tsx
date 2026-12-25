@@ -8,6 +8,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, BookOpen, Check, Clock3, RotateCcw, ShieldOff, Sparkles } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { reportGame } from '@/lib/stats';
+import { encodeWallGo } from '@/lib/replay/encode';
 import { useReplayFrames, useReplayPlayer } from '@/hooks/useReplayFrames';
 import {
   type AiDifficulty,
@@ -147,7 +148,8 @@ export default function WallGoGame({ variant = 1 }: { variant?: Variant }) {
   const saveRecord = (result: PlayerId[], resultTerritory: ReturnType<typeof getTerritory>, finalPieces: Piece[], finalWalls: Set<string>) => {
     const record: MatchRecord = { id: Date.now(), won: result.includes(0), score: resultTerritory.scores[0], difficulty, date: new Date().toISOString(), mode: modeId };
     const outcome = !result.includes(0) ? 'loss' : result.length > 1 ? 'draw' : 'win';
-    reportGame(`${GAME}-ai-${record.id}`, GAME, 'ai', outcome, { players: MODES[modeId].players.length, difficulty, score: resultTerritory.scores[0], replay: wallgoReplay([...frames, { pieces: finalPieces, walls: [...finalWalls] }]) });
+    reportGame(`${GAME}-ai-${record.id}`, GAME, 'ai', outcome, { players: MODES[modeId].players.length, difficulty, score: resultTerritory.scores[0], replay: wallgoReplay([...frames, { pieces: finalPieces, walls: [...finalWalls] }]) },
+      { moves: encodeWallGo([...frames, { pieces: finalPieces, walls: [...finalWalls] }], { mode: modeId, me: 0, winners: result, fixed: MODES[modeId].fixedPieces.length }) });
     if (tower) {
       // The floor's margin is my territory against the AI's (best other seat, should a 3-player game ever be a floor).
       if (!towerReported.current) {

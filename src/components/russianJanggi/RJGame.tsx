@@ -7,6 +7,7 @@ import { Check, Clock3, Flag, Flame, Infinity, RotateCcw, Sparkles } from 'lucid
 import { type Action, type Difficulty, type RJState, type Side, TURN_SECONDS, applyAction, chooseAiAction, finish, initialState, isOver } from '@/lib/russianJanggi';
 import { requestHellAction } from '@/lib/russianJanggiHellClient';
 import { reportGame } from '@/lib/stats';
+import { encodeRussianJanggi } from '@/lib/replay/encode';
 import LanguageSwitcher from '../LanguageSwitcher';
 import WallGoShards from '../WallGoShards';
 import GameHeader from '../ui/GameHeader';
@@ -128,7 +129,7 @@ export default function RJGame() {
     const record: MatchRecord = { won: game.winner === 0, draw: game.winner === null, difficulty, date: new Date().toISOString() };
     const timer = window.setTimeout(() => {
       setSaved(true);
-      reportGame(`russian_janggi-ai-${record.date}`, 'russian_janggi', 'ai', record.draw ? 'draw' : record.won ? 'win' : 'loss', { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300 });
+      reportGame(`russian_janggi-ai-${record.date}`, 'russian_janggi', 'ai', record.draw ? 'draw' : record.won ? 'win' : 'loss', { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300, moves: encodeRussianJanggi(game, 0) });
       setRecords((current) => {
         const next = [record, ...current].slice(0, 50);
         try { localStorage.setItem(RECORD_KEY, JSON.stringify(next)); } catch { /* Optional. */ }
@@ -136,7 +137,7 @@ export default function RJGame() {
       });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [over, saved, game.winner, game.reason, game.ply, game.first, game.moves, difficulty]);
+  }, [over, saved, game, difficulty]);
 
   const wins = records.filter((r) => r.won).length;
   const status = over ? t('gameOver') : game.turn === 0 ? t('yourTurn') : t('aiThinking');

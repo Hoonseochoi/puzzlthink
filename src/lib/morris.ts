@@ -232,6 +232,15 @@ export function chooseMorrisMove(s: MorrisState, level: MorrisLevel = 'normal'):
   return scored[0].m;
 }
 
+/**
+ * Every legal move's value for the side to move, best first and without the AI's random choice, for the advice in 복기.
+ * A piece is worth 1000 and a won round 100 000. `nodes` is shared evenly, as in chooseMorrisMove.
+ */
+export function scoreMorrisMoves(s: MorrisState, depth = DEPTH.hard, nodes = 300_000): { move: Move; value: number }[] {
+  const moves = order(legalMoves(s)), share = Math.ceil(nodes / Math.max(1, moves.length));
+  return moves.map((move) => ({ move, value: search(play(s, move), depth - 1, -Infinity, Infinity, s.turn, { n: share }) })).sort((a, b) => b.value - a.value);
+}
+
 /** A random legal move (used when a player's clock runs out). */
 export function randomMove(s: MorrisState): Move | null {
   const moves = legalMoves(s);

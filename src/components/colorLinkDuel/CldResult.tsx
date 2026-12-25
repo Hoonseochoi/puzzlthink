@@ -6,6 +6,8 @@ import { X } from 'lucide-react';
 import type { CldRoom, CldSeat } from '@/lib/colorLinkDuelRoom';
 import { other } from '@/lib/colorLinkDuelRoom';
 import { reportGame } from '@/lib/stats';
+import { encodeColorLink } from '@/lib/replay/encode';
+import { takeParts, useMoveLog } from '@/lib/replay/log';
 import { REVEAL_MS } from '@/hooks/useEndReveal';
 import { EndRevealGate } from '../ui/EndReveal';
 import ResultActions from '../ResultActions';
@@ -23,11 +25,17 @@ export function useCldReport(room: CldRoom | null, mySeat: CldSeat | null, mode:
   // Games saved before AI levels existed were played against the full AI on a board tier: they stay recorded by tier.
   const difficulty = room?.level ?? room?.tier ?? 'hard';
   const layout = room?.layout;
+  // For 복기: the cells of each placement (a player who gives up mid-round leaves them as they are).
+  const placed = room && room.phase !== 'lobby' && room.phase !== 'choose' ? room.placements : 0;
+  useMoveLog(sid && placed ? `cld-${sid}` : null, placed, room?.last?.cells ?? null);
   useEffect(() => {
     if (!finished || !sid || mySeat === null || winner === null || winner === undefined) return;
     reportGame(`color_link_duel-${mode}-${sid}-${mySeat}`, 'color_link_duel', mode, winner === mySeat ? 'win' : 'loss',
       // The AI game's difficulty is the AI's level: 'hell' (매우 어려움) is the full AI, the one that earns black pieces.
-      { score, rounds, reason, board: layout, ...(mode === 'ai' ? { difficulty } : {}) }, { revealDelayMs: REVEAL_MS + 300 });
+      { score, rounds, reason, board: layout, ...(mode === 'ai' ? { difficulty } : {}) },
+      { revealDelayMs: REVEAL_MS + 300, moves: encodeColorLink(room, mySeat, takeParts(`cld-${sid}`, placed)) });
+    // Reported once per game: the first finished state holds everything.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished, sid, mySeat, winner, mode, score, rounds, reason, difficulty, layout]);
 }
 

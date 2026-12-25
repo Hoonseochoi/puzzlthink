@@ -14,6 +14,8 @@ import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL
 import { useLaserJanggiRoom } from '@/hooks/useLaserJanggiRoom';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { reportGame } from '@/lib/stats';
+import { encodeLaser, laserMove } from '@/lib/replay/encode';
+import { takeParts, useMoveLog } from '@/lib/replay/log';
 import { useGameCounter, useReplayFrames, useReplayPlayer } from '@/hooks/useReplayFrames';
 import { ReplayButton, ReplayControls, ReplayHeader } from '@/components/ui/ReplayBar';
 import { Link } from '@/i18n/routing';
@@ -62,12 +64,17 @@ export default function LaserJanggiRoomView({ code }: { code: string }) {
     return () => { window.clearInterval(tick); window.clearTimeout(slow); };
   }, [code, locale]);
 
+  // For 복기. The turn number moves on with each action, except the one that ends the game by its beam or the turn limit.
+  const played = !state ? 0 : state.phase === 'finished' && (state.reason === 'king' || state.reason === 'turn-limit') ? state.turn : state.turn - 1;
+  useMoveLog(state && state.phase !== 'lobby' ? `laser-${state.sid}` : null, played, state?.lastAction ? laserMove(state.lastAction) : null);
+
   // Record each finished game once per player (reportGame ignores a key it has already sent).
   useEffect(() => {
     if (!state || state.phase !== 'finished' || mySeat === null) return;
     reportGame(`laser_janggi-friend-${state.sid}-${state.turn}-${state.reason}`, 'laser_janggi', 'friend',
-      state.winner === null ? 'draw' : state.winner === mySeat ? 'win' : 'loss', { reason: state.reason, turns: state.turn, turnSec: state.turnSec });
-  }, [state, mySeat]);
+      state.winner === null ? 'draw' : state.winner === mySeat ? 'win' : 'loss', { reason: state.reason, turns: state.turn, turnSec: state.turnSec },
+      { moves: encodeLaser(takeParts(`laser-${state.sid}`, played), mySeat, state.first, state.winner, state.reason) });
+  }, [state, mySeat, played]);
 
   const copyLink = async () => { try { await navigator.clipboard.writeText(shareUrl); setCopied(true); window.setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } };
   const shareLink = async () => { if (navigator.share) { try { await navigator.share({ title: tg('title'), text: t('shareText'), url: shareUrl }); return; } catch { /* cancelled */ } } copyLink(); };

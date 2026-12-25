@@ -4,6 +4,7 @@ import { setMatchResult } from './matchStore';
 import { announceGameFinished } from './gameFinished';
 import { HARD_CLEAR_EVENT, type HardClearDetail, isHardClear } from './hardClear';
 import { HELL_CLEAR_EVENT, type HellClearDetail, isHellClear } from './hell';
+import type { MatchMoves } from './replay/encode';
 
 export type GameId = 'ice_delivery' | 'puzzle_cube' | 'puzzle_snug' | 'parking' | 'three_doors' | 'fog_slither' | 'mystery_sign' | 'choice_holdem' | 'hidden_word_liar' | 'proposition_go' | 'sniper_holdem' | 'hidden_word' | 'hidden_word_plus' | 'equation_signal' | 'equation_tower' | 'gradation' | 'card_janggi' | 'color_link_duel' | 'hit_stay' | 'time_auction' | 'mine_oblivion' | 'three_story_omok' | 'gold_silver_bronze' | 'point_omok' | 'merge2048' | 'magicswap' | 'blockstack' | 'blockglass' | 'four_three' | 'binairo' | 'onestroke' | 'colorlink' | 'starbattle' | 'nurikabe' | 'hitori' | 'kenken' | 'hexslither' | 'lightup' | 'kakuro' | 'masyu' | 'nonogram' | 'two_sided_poker' | 'monorail' | 'flip_omok' | 'nine_mens_morris' | 'wallgo2' | 'slitherlink' | 'gyulhap' | 'indian_poker' | 'wallgo' | 'janggi' | 'heavy13' | 'sudoku' | 'russian_roulette' | 'russian_janggi' | 'blind_gomoku' | 'laser_janggi' | 'nemo_count' | 'black_white' | 'black_white_2' | 'piggy_bank' | 'hexagon';
 /** Wins needed before a player can appear in the Hall of Fame (same number as the SQL function). */
@@ -42,7 +43,7 @@ export type OpenResultDetail = {
   before: number | null; after: number | null; near: RankRow[];
 };
 const PENDING_KEY = 'puzzlthink_pending_game';
-type Pending = { key: string; game: GameId; mode: GameMode; result: GameResult; detail: Record<string, unknown>; ticket?: string | null };
+type Pending = { key: string; game: GameId; mode: GameMode; result: GameResult; detail: Record<string, unknown>; ticket?: string | null; moves?: MatchMoves | null };
 type Supabase = NonNullable<ReturnType<typeof getSupabase>>;
 
 /*
@@ -98,23 +99,27 @@ async function myHallRank(supabase: Supabase, game: GameId): Promise<number | nu
   return error || typeof data !== 'number' ? null : data;
 }
 
-/** Sends one result with its ticket. False if the server refused it (e.g. a ticket from before the page was reloaded). */
-async function saveResult(supabase: Supabase, userId: string, ticket: string | null, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown>) {
+/** Sends one result with its ticket. The saved result's id, or null if the server refused it (e.g. a ticket from before the page was reloaded). */
+async function saveResult(supabase: Supabase, userId: string, ticket: string | null, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown>): Promise<string | null> {
   if (ticket) {
     const { data, error } = await supabase.rpc('report_game_result', { p_ticket: ticket, p_game: game, p_mode: mode, p_result: result, p_detail: detail, p_key: clientKey() });
     // PGRST202: the server is older than this page (report_game_result not there yet): fall through to the old insert.
-    if (!error) return !!(data as { ok?: boolean } | null)?.ok;
-    if (error.code !== 'PGRST202') return false;
+    if (!error) return (data as { ok?: boolean } | null)?.ok ? ticket : null; // a result is saved under its ticket's id
+    if (error.code !== 'PGRST202') return null;
   }
-  const { error } = await supabase.from('game_results').insert({ id: crypto.randomUUID(), user_id: userId, game, mode, result, detail });
-  return !error;
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from('game_results').insert({ id, user_id: userId, game, mode, result, detail });
+  return error ? null : id;
 }
 
 /** Saves one result. A win that counts for the Hall of Fame and lifts the player into (or up) the top 3 fires HALL_RANK_EVENT. */
-async function insertResult(supabase: Supabase, userId: string, ticket: string | null, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown>, delayMs = 900) {
+async function insertResult(supabase: Supabase, userId: string, ticket: string | null, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown>, delayMs = 900, moves: MatchMoves | null = null) {
   const counts = result === 'win' && (mode === 'ai' || (game === 'sudoku' && mode === 'solo'));
   const before = counts ? await myHallRank(supabase, game) : null;
-  if (!(await saveResult(supabase, userId, ticket, game, mode, result, detail))) return false;
+  const id = await saveResult(supabase, userId, ticket, game, mode, result, detail);
+  if (!id) return false;
+  // The moves, for this player's own 복기 in 기록실. On their own call: whatever happens to it, the result stands.
+  if (moves) supabase.rpc('my_match_save', { p_result: id, p_game: game, p_moves: moves }).then(() => {}, () => {});
   // A friend or open-match win may have earned the 친구 대전 / 오픈 대전 icon (given by a trigger): let IconUnlock look.
   if (mode === 'friend' && result === 'win') window.dispatchEvent(new CustomEvent('puzzlthink:icons-check', { detail: { delayMs: delayMs + 2500 } }));
   // First hard clear in this game: a numbered certificate ("N번째 클리어").
@@ -143,8 +148,9 @@ async function insertResult(supabase: Supabase, userId: string, ticket: string |
 /**
  * Records one finished game. `key` prevents double reports of the same game in this tab.
  * Signed out: the game is kept as "pending" (latest one only) so signing in from the result screen still saves it.
+ * `moves`: the game's moves for 복기 (src/lib/replay/encode.ts), kept beside the result and never part of it.
  */
-export async function reportGame(key: string, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown> = {}, opts: { revealDelayMs?: number } = {}) {
+export async function reportGame(key: string, game: GameId, mode: GameMode, result: GameResult, detail: Record<string, unknown> = {}, opts: { revealDelayMs?: number; moves?: MatchMoves | null } = {}) {
   if (isOpenRoomPractice()) return;
   if (reported.has(key)) return;
   // 복기 (`detail.replay`) is kept only for a human win against the 매우 어려움 AI; every other result drops it.
@@ -170,11 +176,11 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
     // Signed out: show the certificate teaser now; signing in from it saves this game and gives the number.
     if (isHardClear(game, mode, result, detail)) window.dispatchEvent(new CustomEvent<HardClearDetail>(HARD_CLEAR_EVENT, { detail: { game, delayMs: (opts.revealDelayMs ?? 900) + 300 } }));
     if (isHellClear(game, mode, result, detail)) window.dispatchEvent(new CustomEvent<HellClearDetail>(HELL_CLEAR_EVENT, { detail: { game, delayMs: (opts.revealDelayMs ?? 900) + 300 } }));
-    const pending: Pending = { key, game, mode, result, detail, ticket: await ticket };
+    const pending: Pending = { key, game, mode, result, detail, ticket: await ticket, moves: opts.moves ?? null };
     try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending)); } catch { /* storage optional */ }
     return;
   }
-  if (!opponents.length && !open) { await insertResult(supabase, user.id, await ticket, game, mode, result, detail, opts.revealDelayMs); return; }
+  if (!opponents.length && !open) { await insertResult(supabase, user.id, await ticket, game, mode, result, detail, opts.revealDelayMs, opts.moves); return; }
 
   // Versus games: note revenge matches and the open-ranking place before saving, then compare after.
   const [lastResults, before] = await Promise.all([
@@ -182,7 +188,7 @@ export async function reportGame(key: string, game: GameId, mode: GameMode, resu
     open ? myOpenPlace(game) : Promise.resolve(null),
   ]);
   const owed = opponents.filter((_, i) => lastResults[i] === 'loss'); // the last game against them was a loss
-  const saved = await insertResult(supabase, user.id, await ticket, game, mode, result, detail, opts.revealDelayMs);
+  const saved = await insertResult(supabase, user.id, await ticket, game, mode, result, detail, opts.revealDelayMs, opts.moves);
   if (!saved) return;
   const after = open ? await myOpenPlace(game) : null;
   const revenge = owed.length && result !== 'draw' ? { status: result === 'win' ? 'success' as const : 'fail' as const, names: owed.map((o) => o.name) } : null;
@@ -231,7 +237,7 @@ export async function flushPendingGame(): Promise<boolean> {
   const { data } = (await supabase?.auth.getSession()) ?? { data: null };
   const user = data?.session?.user;
   if (!supabase || !user) return false;
-  return insertResult(supabase, user.id, pending.ticket ?? null, pending.game, pending.mode, pending.result, pending.detail, 300);
+  return insertResult(supabase, user.id, pending.ticket ?? null, pending.game, pending.mode, pending.result, pending.detail, 300, pending.moves);
 }
 
 /** Forgets the signed-out game (e.g. the player starts another one instead of signing in). */

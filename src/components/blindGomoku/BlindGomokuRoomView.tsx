@@ -14,6 +14,7 @@ import InviteCode from '@/components/ui/InviteCode';
 import { BTN, BTN_ACCENT, CHIP, HEADING, INPUT, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, playerRow, seg, timer } from '@/components/ui/gameUi';
 import { useBlindGomokuRoom } from '@/hooks/useBlindGomokuRoom';
 import { reportGame } from '@/lib/stats';
+import { encodeBlindGomoku } from '@/lib/replay/encode';
 import { usePresenceAlerts } from '@/hooks/usePresenceAlerts';
 import { Link } from '@/i18n/routing';
 import { STONE_COLORS, colorsInPlay, findWinningLine, type StoneColor } from '@/lib/blindGomoku';
@@ -68,7 +69,8 @@ export default function BlindGomokuRoomView({ code }: { code: string }) {
     const mine = ownerOf(state, mySeat);
     reportGame(`blind_gomoku-friend-${state.sid}-${state.first}-${state.moves.length}-${state.reason}`, 'blind_gomoku', 'friend',
       state.winner === 'draw' ? 'draw' : state.winner === mine ? 'win' : 'loss',
-      { reason: state.reason, colors: state.colorCount ?? 7, mustChange: !!state.mustChange, moves: state.moves.length, turnSec: state.turnSec });
+      { reason: state.reason, colors: state.colorCount ?? 7, mustChange: !!state.mustChange, moves: state.moves.length, turnSec: state.turnSec },
+      { moves: encodeBlindGomoku(state.moves, mine === 'black' ? 0 : 1, state.winner, state.reason) });
   }, [state, mySeat]);
 
   const seatName = (seat: number) => state?.seats[seat]?.name ?? t('emptySeat');

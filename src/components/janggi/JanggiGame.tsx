@@ -4,9 +4,10 @@ import BugReport from '@/components/BugReport';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Check, Clock3, Flag, Flame, Infinity, RotateCcw, Sparkles } from 'lucide-react';
-import { type Action, type Difficulty, type JanggiState, type Side, HANJA, cellName, chooseAiAction, finish, initialState, playableActions, playAction } from '@/lib/janggi';
+import { type Action, type Difficulty, type JanggiState, type Side, chooseAiAction, finish, initialState, playableActions, playAction } from '@/lib/janggi';
 import { requestHellAction } from '@/lib/janggiHellClient';
 import { reportGame } from '@/lib/stats';
+import { encodeJanggi } from '@/lib/replay/encode';
 import LanguageSwitcher from '../LanguageSwitcher';
 import GameMusic from '@/components/gameMusic';
 import JanggiTable from './JanggiTable';
@@ -18,6 +19,7 @@ import JanggiReplay from './JanggiReplay';
 import WallGoShards from '../WallGoShards';
 import GameHeader from '../ui/GameHeader';
 import { BTN, BTN_ACCENT, CHIP, DIAMOND, HEADING, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, seg, timer } from '../ui/gameUi';
+import { describeAction } from './describe';
 import { GOLD, JANGGI_FOG, SIDE_COLORS, hanjaFont } from './theme';
 import { HELL_HINT, hellSeg } from './hellStyle';
 import GameUpdates from '@/components/GameUpdates';
@@ -41,15 +43,6 @@ const linkedDifficulty = (): Difficulty | null => {
   } catch { return null; }
 };
 type MatchRecord = { won: boolean; draw: boolean; difficulty: Difficulty; date: string };
-
-export function describeAction(t: (key: string, values?: Record<string, string | number>) => string, before: JanggiState, action: Action, player: string) {
-  if (action.kind === 'drop') return t('logDrop', { player, piece: HANJA[action.type], cell: cellName(action.to) });
-  const piece = before.board[action.from]!;
-  const captured = before.board[action.to];
-  return captured
-    ? t('logCapture', { player, piece: HANJA[piece.type], target: HANJA[captured.type], cell: cellName(action.to) })
-    : t('logMove', { player, piece: HANJA[piece.type], cell: cellName(action.to) });
-}
 
 export default function JanggiGame() {
   const t = useTranslations('Janggi');
@@ -159,7 +152,7 @@ export default function JanggiGame() {
     const timer = window.setTimeout(() => {
       setSaved(true);
       const result = game.winner === null ? 'draw' : game.winner === 0 ? 'win' : 'loss';
-      reportGame(`janggi-ai-${record.date}`, 'janggi', 'ai', result, { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300 });
+      reportGame(`janggi-ai-${record.date}`, 'janggi', 'ai', result, { difficulty, reason: game.reason, moves: game.ply, replay: { first: game.first, moves: game.moves ?? [] } }, { revealDelayMs: REVEAL_MS + 300, moves: encodeJanggi(game, 0) });
       // `saved` makes this run once per game, and a tower floor is one game: report it, keep nothing on the device.
       if (tower) { tower.report({ result, detail: { level: difficulty, reason: game.reason, moves: game.ply, first: game.first } }); return; }
       setRecords((current) => {

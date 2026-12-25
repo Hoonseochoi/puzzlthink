@@ -12,6 +12,7 @@ import { useReplayPlayer } from '@/hooks/useReplayFrames';
 import { BTN, BTN_ACCENT, HEADING, KICKER, MAIN, NOTE, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fog, playerRow, seg } from '@/components/ui/gameUi';
 import HomeButton from '@/components/ui/HomeButton';
 import { reportGame } from '@/lib/stats';
+import { encodeMonorail } from '@/lib/replay/encode';
 import { REVEAL_MS, useEndReveal } from '@/hooks/useEndReveal';
 import { EndRevealBanner } from '@/components/ui/EndReveal';
 import { answerChallenge, chooseMonorailAction, declareImpossible, giveUpChallenge, inChallenge, moveText, newMonorail, playMonorail, proveCompletion, type MonorailLevel, type MonorailState, type RailTile } from '@/lib/monorail';
@@ -75,7 +76,7 @@ export default function MonorailGame() {
   useEffect(() => {
     if (game.winner === null || reportedMatch.current) return;
     reportedMatch.current = true;
-    reportGame(`monorail-ai-${Date.now()}-${game.moveNo}`, 'monorail', 'ai', game.winner === 0 ? 'win' : 'loss', { difficulty: level, reason: game.reason, moves: game.moveNo }, { revealDelayMs: REVEAL_MS + 300 });
+    reportGame(`monorail-ai-${Date.now()}-${game.moveNo}`, 'monorail', 'ai', game.winner === 0 ? 'win' : 'loss', { difficulty: level, reason: game.reason, moves: game.moveNo }, { revealDelayMs: REVEAL_MS + 300, moves: encodeMonorail(game, 0) });
   }, [game.winner]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const restart = (nextLevel = level) => {
