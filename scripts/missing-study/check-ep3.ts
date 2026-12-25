@@ -217,6 +217,27 @@ const cardAt = new Map<string, string>();
   ok(cards.length === 0, `공개 파일에 증거 id가 없어요${list(cards)}`);
 }
 
+// ── 11. 그림을 가리키는데 그 그림이 없나 ──────────────────────────────────────────────────────────────────────────
+// A zoom's `src` is not a path: it is fetched as an ms_art row by that id, so it needs an ART entry pointing at a real
+// file. Without one the lock draws nothing to tap and cannot be solved — and nothing failed at build time to say so.
+{
+  const art = (SECRET as { art?: Record<string, string> }).art ?? {};
+  // the zooms ride on a reveal (reveals['a1-diary'].ep3.zooms), not on SECRET itself
+  const zooms: Record<string, { src?: string }> = {};
+  for (const r of Object.values(SECRET.reveals ?? {}) as { ep3?: { zooms?: Record<string, { src?: string }> } }[])
+    Object.assign(zooms, r.ep3?.zooms ?? {});
+  ok(Object.keys(zooms).length > 0, `확대 그림을 읽어 왔어요 (${Object.keys(zooms).length}개)`);
+  const srcs = Object.entries(zooms).map(([id, z]) => [id, z.src ?? ''] as const);
+  const noEntry = srcs.filter(([, src]) => src && !src.startsWith('/') && !art[src]);
+  ok(noEntry.length === 0, noEntry.length === 0
+    ? '확대 그림마다 ART 항목이 있어요'
+    : `확대 그림 ${noEntry.length}개가 아직 안 왔어요 — 그림이 오는 대로 ART에 넣어야 눌 자리가 생겨요. `
+      + `그때까지 이 자물쇠들은 못 풀어요 (코드 문제가 아니라 그림 대기예요)${list(noEntry.map(([id, src]) => `${id}:${src}`))}`);
+
+  const gone = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)));
+  ok(gone.length === 0, `ART이 가리키는 파일이 전부 있어요${list(gone.map(([c, f]) => `${c}:${f}`))}`);
+}
+
 // ── 10. S등급을 받을 수 있나 ──────────────────────────────────────────────────────────────────────────────────────
 // ms_grade's S asks for `bonus`, and an episode without one can never be awarded it. It also has to be worth earning:
 // every step the bonus names must be one the warrant does NOT need, or S would come free with the true ending.
