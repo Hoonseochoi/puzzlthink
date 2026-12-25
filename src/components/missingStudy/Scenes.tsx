@@ -41,14 +41,10 @@ type Bg = 'seaside' | 'study' | 'night' | 'police' | 'dawn';
 
 /** An ending background: the illustration (the study dimmed), or the code-drawn scene if it fails to load. EP.2's scenes
  *  are `m-<picture>`: its room pictures under public/puzzle-mansion/bg. */
-export function SceneBg({ bg }: { bg: Bg | `m-${string}` | `s-${string}` | `pc-${string}` }) {
+export function SceneBg({ bg }: { bg: Bg | `m-${string}` | `pc-${string}` }) {
   if (bg.startsWith('pc-')) {
     // EP.3 v8 is built while its pictures are still being drawn: a missing one leaves the dark room, not a broken image.
     return <div className="h-full w-full bg-[#0b0e16]"><Art3 src={`/puzzle-contest/${bg.slice(3)}.webp`} className="h-full w-full object-cover" fallback={null} /></div>;
-  }
-  if (bg.startsWith('s-')) {
-    // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/
-    return <div className="h-full w-full bg-[#070b14]"><img src={`/sleepless/${bg.slice(2)}.webp`} alt="" className="h-full w-full object-cover" style={{ filter: 'brightness(.62)' }} /></div>;
   }
   if (bg.startsWith('m-')) {
     // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/

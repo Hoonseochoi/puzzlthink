@@ -131,7 +131,7 @@ export function DeviceView({ device, cards, fresh, actions, app, onApp, clock, b
   onAction: (id: string) => void; onOpenCard: (c: Clue) => void; onSeen: (ids: string[]) => void; onClose: () => void;
 }) {
   // a wallpaper is a held card's picture, or a plain public picture when it is a path ('wall/…')
-  const pub = device.wall?.includes('/') ? `/sleepless/${device.wall}.webp` : null;
+  const pub = device.wall?.includes('/') ? `/puzzle-contest/${device.wall}.webp` : null;
   const held = useHeldSrc(pub ? null : device.wall);
   const wall = pub ?? held;
   const { CHAR } = useEpisode();

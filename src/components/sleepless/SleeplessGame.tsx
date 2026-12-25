@@ -24,11 +24,10 @@ import { ClueViewer, EndingPlayer, HintSheet, Magnifiers } from '../missingStudy
 import PushSlot from '../push/PushSlot';
 import { Interrogation, type PresentOutcome } from '../missingStudy/Interrogation';
 import { Portrait } from '../missingStudy/Cast';
-import { BoardLock, ChoiceLock, FormLock, LookLock, MatchLock, PatternLock3, SlideLock } from './Locks3';
+import { LookLock, MatchLock } from './Locks3';
 import { FilterLock, ZoomLock } from './Locks3b';
 import { KeypadLock } from './Keypads3';
 import { CodeLock } from '../missingStudy/Locks';
-import { PhoneLock } from './PhoneLock';
 import { SLEEPLESS_ART } from './Cast3';
 import { type Action3, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
 import { ActCard3, type ActItem } from './Act3';
@@ -156,7 +155,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the sheets, devices, places and questions the reveals so far carry, in story order (a later device or place with
   // the same id replaces the earlier one)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters' | 'keypads' | 'grids' | 'plates'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, keypads: {}, grids: {}, plates: {}, steps: {} };
+    const out: Required<Pick<Ep3Reveal, 'matches' | 'zooms' | 'filters' | 'keypads' | 'grids' | 'plates'>> & { steps: Record<string, Step3Info> } = { matches: {}, zooms: {}, filters: {}, keypads: {}, grids: {}, plates: {}, steps: {} };
     let suspects = EMPTY_BOARD3;
     const devices = new Map<string, Device3>();
     const places = new Map<string, Place3>();
@@ -168,8 +167,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     for (const l of LOCKS3) {
       const e = reveals[l.id]?.ep3;
       if (!e) continue;
-      Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
-      Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
+      Object.assign(out.matches, e.matches); Object.assign(out.steps, e.steps);
       Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters); Object.assign(out.keypads, e.keypads);
       Object.assign(out.grids, e.grids); Object.assign(out.plates, e.plates);
       suspects = foldSuspects(suspects, e.suspects);
@@ -513,12 +511,7 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'digits' && ep3.keypads[spec.id]) return <KeypadLock skin={ep3.keypads[spec.id]} spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} />;
     if (spec.kind === 'digits') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
       <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} penaltyNote="맞지 않아요" /></div>;
-    if (spec.kind === 'board') { const b = ep3.boards[spec.id]; return b ? <BoardLock spec={spec} board={b} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 보드" />; }
     if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'choice') { const ch = ep3.choices[spec.id]; return ch ? <ChoiceLock choice={ch} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 비교" />; }
-    if (spec.kind === 'form') { const f = ep3.forms[spec.id]; return f ? <FormLock spec={spec} form={f} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'slide') { const sl = ep3.slides[spec.id]; return sl ? <SlideLock spec={spec} slide={sl} run={st.run} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 시계판" />; }
-    if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
     if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 사진" />; }
     if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 기록" />; }
     if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 문제지" />; }
@@ -577,10 +570,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   // a lock, met in the tab it was opened in
   const lockPanel = spec && sheetHere ? <div data-lock={spec.id} className="absolute inset-0 overflow-y-auto">
-    {spec.kind === 'digits' && !solved.has(spec.id) && ep3.phones[spec.id]
-      ? <PhoneLock inline spec={spec} phone={ep3.phones[spec.id]} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} onClose={() => setSheet(null)}
-        onHint={() => { setHintError(null); setHintFor(spec.id as HintTarget); }} />
-      : <div className="mx-auto w-full max-w-[520px] px-4 pb-8 pt-3">
+    {<div className="mx-auto w-full max-w-[520px] px-4 pb-8 pt-3">
         <div className="mb-3 flex items-center gap-2">
           <button type="button" aria-label="잠금 닫기" data-lock-back onClick={() => setSheet(null)} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ChevronLeft size={18} /></button>
           <p className="flex-1 text-[17px] font-black">{spec.title}</p>
@@ -834,7 +824,7 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
         {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : `${l.who === 'moa' ? '✦ ' : ''}${CHAR[l.who]?.name}`}</p>
+          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : CHAR[l.who]?.name}</p>
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>
           {last && after ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); after.onGo(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-left">
             <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">모아</span><ChevronRight size={16} />
@@ -865,7 +855,7 @@ function CutScene({ cut, art, onDone }: { cut: Cut3; art: string; onDone: () => 
       {l && <div key={i} className="ms-fade-up mx-auto -mt-24 flex w-full max-w-[460px] items-start gap-3 px-5 pb-[max(env(safe-area-inset-bottom),28px)]">
         {l.who === 'sys' ? null : <Portrait id={l.who} expr={l.expr} size={44} />}
         <div className="min-w-0 flex-1">
-          {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'moa' ? '✦ ' : ''}{CHAR[l.who]?.name}</p>}
+          {l.who !== 'sys' && <p className="text-[12px] font-black text-[#7fd8ff]">{CHAR[l.who]?.name}</p>}
           <p className={`mt-1 break-keep font-bold leading-relaxed ${l.who === 'sys' ? 'text-[16px] text-white/80' : 'text-[16px]'}`}>{l.text}</p>
           <p className="mt-2 flex items-center justify-between text-[11px] font-bold text-white/40"><BackLine onBack={back} /><span>{i + 1}/{cut.lines.length} ▸</span></p>
         </div>
