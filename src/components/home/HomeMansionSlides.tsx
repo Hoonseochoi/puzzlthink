@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 /** Real screens of EP.2 from its first minutes, nothing solved in them (public/puzzle-mansion/hero, 600×516). */
 const FRAMES = ['front', 'door', 'map', 'hall', 'lockers', 'garage'] as const;
+/** The three with words in the picture have an English copy (hero/en), taken from the English game. */
+const WORDED: ReadonlySet<string> = new Set(['door', 'map', 'hall']);
 const STAY = 2800;
 
 /**
@@ -15,6 +17,7 @@ const STAY = 2800;
  */
 export default function HomeMansionSlides() {
   const t = useTranslations('HomeToday');
+  const en = useLocale() === 'en';
   const box = useRef<HTMLSpanElement>(null);
   const [at, setAt] = useState(0);
   const [on, setOn] = useState(false);
@@ -62,7 +65,7 @@ export default function HomeMansionSlides() {
       <span className="absolute inset-0 [mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55)_26%,#000_52%)]">
         {FRAMES.slice(0, asked).map((f, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- fixed, pre-sized webps (11 to 30 KB)
-          <img key={f} src={`/puzzle-mansion/hero/${f}.webp`} alt="" width={600} height={516} decoding="async" fetchPriority={i === 0 ? 'high' : 'low'}
+          <img key={f} src={`/puzzle-mansion/hero/${en && WORDED.has(f) ? 'en/' : ''}${f}.webp`} alt="" width={600} height={516} decoding="async" fetchPriority={i === 0 ? 'high' : 'low'}
             onLoad={() => setReady((s) => (s.has(i) ? s : new Set(s).add(i)))}
             className={`absolute inset-0 h-full w-full object-cover object-[50%_12%] transition-opacity duration-700 motion-reduce:transition-none ${i === at ? 'opacity-100' : 'opacity-0'}`} />
         ))}
