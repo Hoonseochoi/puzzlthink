@@ -5,7 +5,8 @@
 import { useEffect } from 'react';
 
 const PREFIX = 'puzzlthink_moves:';
-const KEEP = 12; // games remembered in this tab
+const KEEP = 12; // games remembered in this tab, reloads included
+const ORDER = 'puzzlthink_moves_order'; // their keys, the one played last at the end
 const mem = new Map<string, unknown[]>();
 
 function load(key: string): unknown[] {
@@ -13,13 +14,21 @@ function load(key: string): unknown[] {
   if (!list) {
     try { const saved = JSON.parse(sessionStorage.getItem(PREFIX + key) ?? '[]'); list = Array.isArray(saved) ? saved : []; } catch { list = []; }
     mem.set(key, list);
-    if (mem.size > KEEP) {
-      const old = mem.keys().next().value!;
-      mem.delete(old);
-      try { sessionStorage.removeItem(PREFIX + old); } catch { /* storage optional */ }
-    }
+    if (mem.size > KEEP) mem.delete(mem.keys().next().value!);
   }
   return list;
+}
+
+/** Marks `key` as the game played last and drops all but the newest KEEP, whichever page load wrote them. */
+function touch(key: string) {
+  let order: string[] = [];
+  try { const saved = JSON.parse(sessionStorage.getItem(ORDER) ?? '[]'); if (Array.isArray(saved)) order = saved.filter((k) => typeof k === 'string'); } catch { /* start again */ }
+  if (order.at(-1) === key) return;
+  const stored = Object.keys(sessionStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+  // Keys the list does not know (written before it existed) count as the oldest.
+  order = [...stored.filter((k) => !order.includes(k)), ...order].filter((k) => k !== key).concat(key);
+  for (const old of order.splice(0, Math.max(0, order.length - KEEP))) { mem.delete(old); sessionStorage.removeItem(PREFIX + old); }
+  sessionStorage.setItem(ORDER, JSON.stringify(order));
 }
 
 /** Move number `no` (1-based) of the game `key`. */
@@ -27,7 +36,7 @@ export function keepPart(key: string, no: number, part: unknown) {
   const list = load(key);
   if (JSON.stringify(list[no - 1]) === JSON.stringify(part)) return;
   list[no - 1] = part;
-  try { sessionStorage.setItem(PREFIX + key, JSON.stringify(list)); } catch { /* storage optional */ }
+  try { touch(key); sessionStorage.setItem(PREFIX + key, JSON.stringify(list)); } catch { /* storage optional */ }
 }
 
 /** Moves 1…n of the game `key`, or null when one of them is missing. */

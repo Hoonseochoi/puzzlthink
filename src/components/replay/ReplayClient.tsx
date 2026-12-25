@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AuthButton from '@/components/AuthButton';
+import Island from '@/components/Island';
 import { useAuth } from '@/components/AuthProvider';
 import { BTN, BTN_ACCENT, PANEL, SHELL, accentVars } from '@/components/ui/gameUi';
 import { type MatchReplay, fetchMatchReplay, matchGame } from '@/lib/matchRecords';
@@ -52,7 +53,13 @@ export default function ReplayClient({ tips }: { tips: ReplayTips }) {
   if (state?.failed) return <Notice text={t('failed')}><button type="button" onClick={load} className={BTN_ACCENT}>{t('retry')}</button></Notice>;
   if (!state?.match) return <Notice text={t('missing')} />;
   const Viewer = state.match.moves || state.match.legacy ? VIEWERS[state.match.game] : undefined;
-  return Viewer ? <ReplayTipsContext.Provider value={tips}><Viewer match={state.match} /></ReplayTipsContext.Provider> : <NoMoves match={state.match} />;
+  if (!Viewer) return <NoMoves match={state.match} />;
+  // Moves that pass the checks of decode.ts and still make no real game must end in the notice, not in the error page.
+  return (
+    <Island key={state.match.id} name="replay" fallback={<NoMoves match={state.match} />}>
+      <ReplayTipsContext.Provider value={tips}><Viewer match={state.match} /></ReplayTipsContext.Provider>
+    </Island>
+  );
 }
 
 /** A game that ended before moves were kept (or whose moves went when newer games came in). */

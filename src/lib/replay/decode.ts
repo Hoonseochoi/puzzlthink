@@ -12,7 +12,7 @@ import * as M from '../morris';
 import { type LogEntry, type MonorailState, type Player, type RailTile, newMonorail } from '../monorail';
 import { type CldBoard, type CldPaths, place as cldPlace } from '../colorLinkDuel';
 import { CLD_LAYOUTS, layoutBoard } from '../colorLinkDuelBoards';
-import { type ModeId, type Piece, type PieceKind, type PlayerId, type Variant, modesOf, nextPlayerOf } from '../wallgo';
+import { type ModeId, type Piece, type PieceKind, type PlayerId, type Variant, getMoveOptions, modesOf, nextPlayerOf } from '../wallgo';
 import { BLIND_COLORS, JANGGI_HAND, LASER_IDS, RAILS, RAIL_KINDS, encodeWallGo, readMorrisMove } from './encode';
 
 type Obj = Record<string, unknown>;
@@ -194,7 +194,10 @@ export function decodeMonorail(x: unknown): { me: Player; game: MonorailState } 
     if (!Array.isArray(e) || !int(e[0], 0, 1) || !int(e[1], 0, 3) || !int(e[2], 0, 16)) throw new Error('log');
     return { by: e[0] as Player, kind: RAIL_KINDS[e[1]], n: e[2] };
   });
-  return { me: seat(x.me), game: { ...newMonorail(), tiles: x.t.map(tile), log, moveNo: log.length, winner: winnerOf(x.w), reason: text(x.r) as MonorailState['reason'], proof: Array.isArray(x.p) ? x.p.map(tile) : null } };
+  const tiles = x.t.map(tile);
+  // Every tile belongs to one move of the log, on a square of its own.
+  if (log.reduce((n, e) => n + e.n, 0) !== tiles.length || new Set(tiles.map((t) => `${t.r},${t.c}`)).size !== tiles.length) return null;
+  return { me: seat(x.me), game: { ...newMonorail(), tiles, log, moveNo: log.length, winner: winnerOf(x.w), reason: text(x.r) as MonorailState['reason'], proof: Array.isArray(x.p) ? x.p.map(tile) : null } };
 }
 
 // ── 컬러 링크 대결 ── the placements, then the call and its proof as one more step.
@@ -227,13 +230,27 @@ export function decodeWallGo(x: unknown, variant: Variant): WallGoReplayData | n
   const mode = modesOf(variant)[x.o];
   const frames: WallGoFrame[] = [{ pieces: mode.fixedPieces, walls: [], by: null, kind: null }];
   let turn: PlayerId = 0, built = true; // `built`: the last turn ended with its wall
+  const broken = new Set<PlayerId>(); // who has used their one wall break
+  /** Who changed `edges` without moving a piece, with `from` next in turn: players who cannot move are passed over, as in the game. */
+  const stayed = (from: PlayerId, at: WallGoFrame, edges: string[]): PlayerId => {
+    const walls = new Set(at.walls), next = [from];
+    while (next.length < mode.players.length) next.push(nextPlayerOf(mode, next[next.length - 1]));
+    const able = next.filter((p) => getMoveOptions(at.pieces, walls, p, mode.wallBreak && !broken.has(p), variant).length > 0);
+    const beside = (p: PlayerId) => at.pieces.some((q) => q.player === p && edges.every((e) => e.split('|').includes(`${q.row},${q.col}`)));
+    return able.find(beside) ?? able[0] ?? from;
+  };
   for (const step of x.m) {
     const n = ints(step, 4097), before = frames[frames.length - 1];
     if (!n) return null;
+    const edges: string[] = [];
     let pieces = before.pieces, walls = before.walls, by: PlayerId | null = null, moved = false, placed = false, broke = false, wall = false;
     for (const c of n) {
-      if (c >= 4000) { walls = walls.filter((w) => w !== wallKey(c - 4000)); broke = true; }
-      else if (c >= 3000) { if (c >= 3098) return null; walls = [...walls, wallKey(c - 3000)]; wall = true; }
+      if (c >= 4000) { const w = wallKey(c - 4000); walls = walls.filter((k) => k !== w); edges.push(w); broke = true; }
+      else if (c >= 3000) {
+        const w = wallKey(c - 3000);
+        if (c >= 3098 || /7/.test(w) || walls.includes(w)) return null; // off the board, or there already
+        walls = [...walls, w]; edges.push(w); wall = true;
+      }
       else if (c >= 2000) {
         const i = Math.floor((c - 2000) / 49), cell = (c - 2000) % 49;
         if (!pieces[i]) return null;
@@ -247,8 +264,9 @@ export function decodeWallGo(x: unknown, variant: Variant): WallGoReplayData | n
       } else return null;
     }
     if (new Set(pieces.map((p) => p.row * 7 + p.col)).size !== pieces.length) return null;
-    // A wall on its own: the player who just moved, or the next one, who stayed put. The first to place plays first.
-    if (by === null) by = built ? (frames.length - 1 === mode.totalPieces - mode.fixedPieces.length ? frames[1].by ?? 0 : nextPlayerOf(mode, turn)) : turn;
+    // A wall on its own: the player who just moved, or the next one able to move, who stayed put. The first to place plays first.
+    if (by === null) by = built ? stayed(frames.length - 1 === mode.totalPieces - mode.fixedPieces.length ? frames[1].by ?? 0 : nextPlayerOf(mode, turn), before, edges) : turn;
+    if (broke) broken.add(by);
     turn = by; built = wall || placed;
     frames.push({ pieces, walls, by, kind: placed ? 'place' : moved && wall ? 'both' : wall ? 'wall' : broke ? 'break' : 'move' });
   }

@@ -46,6 +46,16 @@ test('the largest drop is the turning point, and a win kept is no miss', () => {
   assert.equal(run([turn(1, v(1, 0.5)), turn(3, v(0.5, 0.5))]).points[0].kind, 'win');
 });
 
+test('a move that cannot be judged is left out, and a game with none left fails', () => {
+  const v: Verdict = { best: 0.6, mine: 0.2, better: { g: 'blind_gomoku', at: 0 }, topic: () => 'unsure' };
+  const bad = (at: number): Turn => ({ at, from: at - 1, judge: () => { throw new Error('bad move'); } });
+  let looks = 0;
+  const later: Turn = { at: 5, from: 4, judge: () => { if (looks++) throw new Error('only the longer look fails'); return v; } };
+  const r = run([bad(1), { at: 3, from: 2, judge: () => v }, later]);
+  assert.deepEqual([r.points.map((p) => p.at), r.turning, r.judged, r.total], [[3], 0, 1, 3]);
+  assert.throws(() => run([bad(1), bad(3)]));
+});
+
 test('every tip is there in both languages', () => {
   for (const [game, [guide, refs]] of Object.entries(TIP_REFS)) for (const [topic, ref] of Object.entries(refs)) for (const lang of ['ko', 'en'] as const) {
     const tip = readTip(guide, lang, ref);
