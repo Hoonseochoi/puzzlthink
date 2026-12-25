@@ -159,12 +159,15 @@ test('wallgo', () => times(80, (i) => {
     pieces = [...pieces, { id: `${p}-${pieces.length}`, player: p, ...at, ...(variant === 2 ? { kind: 'square' as const } : {}) }]; snap(); who.push(p);
   }
   let p = order[0];
-  for (let turn = 0; turn < 40; turn++) {
-    const options = getMoveOptions(pieces, walls, p, mode.wallBreak, variant);
-    if (!options.length) break;
+  const broke = new Set<PlayerId>();
+  for (let turn = 0, passed = 0; turn < 60 && passed < mode.players.length; turn++) {
+    const options = getMoveOptions(pieces, walls, p, mode.wallBreak && !broke.has(p), variant);
+    if (!options.length) { p = nextPlayerOf(mode, p); passed++; continue; } // nobody's move: the turn passes, as in the game
+    passed = 0;
     if (rnd() < 0.3) { const before = { pieces, walls }; ({ pieces, walls } = applyMove(pieces, walls, pick(options))); const changed = same(before.pieces, before.walls); if (!changed) snap(); ({ pieces, walls } = before); if (!changed) snap(); } // taken back
     const move = pick(options), was = pieces, wasWalls = walls;
     ({ pieces, walls } = applyMove(pieces, walls, move));
+    if (move.brokenWall) broke.add(p);
     if (!same(was, wasWalls)) { snap(); who.push(p); }
     // (Breaking a wall, staying put and building it again reads as a move taken back: the position is the same.)
     const wall = getWallOptions(pieces, walls, move.pieceId).filter((w) => w.key !== move.brokenWall);
@@ -179,6 +182,28 @@ test('wallgo', () => times(80, (i) => {
   if (mode.id === 'two') assert.equal(D.decodeWallGo(frames.map((f) => ({ p: f.pieces.map((q) => [q.player, q.kind ?? null, q.row, q.col]), w: f.walls })), variant)!.frames.length, d.frames.length);
   assert.equal(E.encodeWallGo(frames.slice(2), { mode: mode.id, me: 0, winners: [], fixed: mode.fixedPieces.length }), null);
 }));
+
+test('a wall on its own after a skipped player belongs to the next one who can move', () => {
+  const at = (r: number, c: number, r2: number, c2: number) => E.wallNo(edgeKey({ row: r, col: c }, { row: r2, col: c2 }));
+  const wall = (...w: [number, number, number, number]) => 3000 + at(...w), broke = (...w: [number, number, number, number]) => 4000 + at(...w);
+  const spots: [number, number][][] = [[[3, 2], [6, 6]], [[0, 0], [0, 1]], [[3, 5], [6, 0]]], put = [0, 0, 0];
+  const opening = placementOrder(modesOf(1).three, 0).map((p) => { const [r, c] = spots[p][put[p]++]; return [1000 + p * 3 * 49 + r * 7 + c]; });
+  // Everyone stays put and builds. Player 1 closes the corner in on both own pieces, the one wall break spent on the way.
+  const turns: [number, number[]][] = [
+    [0, [wall(3, 2, 4, 2)]], [1, [wall(0, 1, 0, 2)]], [2, [wall(3, 5, 4, 5)]],
+    [0, [wall(2, 2, 3, 2)]], [1, [wall(0, 0, 1, 0)]], [2, [wall(2, 5, 3, 5)]],
+    [0, [wall(3, 1, 3, 2)]], [1, [broke(0, 1, 0, 2), wall(0, 1, 1, 1)]], [2, [wall(3, 5, 3, 6)]],
+    [0, [wall(5, 6, 6, 6)]], [1, [wall(0, 1, 0, 2)]], [2, [wall(5, 0, 6, 0)]],
+    [0, [wall(6, 5, 6, 6)]], /* player 1 cannot move */ [2, [wall(3, 4, 3, 5)]], [0, [wall(3, 2, 3, 3)]],
+  ];
+  const d = D.decodeWallGo({ v: 1, o: 'three', me: 0, m: [...opening, ...turns.map(([, m]) => m)] }, 1)!;
+  assert.deepEqual(d.frames.slice(1 + opening.length).map((f) => f.by), turns.map(([p]) => p));
+});
+
+test('rows that are in range but make no real game are turned away', () => {
+  for (const x of [{ v: 1, t: [5, 5], m: [[0, 0, 2]] }, { v: 1, t: [5, 50], m: [[0, 0, 1]] }, { v: 1, t: [5], m: [[0, 0, 3]] }]) assert.equal(D.decodeMonorail(x), null);
+  for (const m of [[[1000], [3000 + 97]], [[1000], [3000], [3000]]]) assert.equal(D.decodeWallGo({ v: 1, o: 'three', m }, 1), null);
+});
 
 test('a wall key is written as the game writes it', () => {
   for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) for (const [a, b] of [[0, 1], [1, 0]]) if (r + a < 7 && c + b < 7) {
