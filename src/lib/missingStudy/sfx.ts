@@ -3,7 +3,13 @@
 // Light sound effects (WebAudio, nothing to download) and haptics for the mystery game. Muted state is kept in
 // localStorage. Vibration only runs after the player has touched the page (browsers warn otherwise) and is skipped
 // when reduced motion is asked for.
-type Sfx = 'tap' | 'open' | 'clue' | 'unlock' | 'wrong' | 'flip' | 'token' | 'type' | 'stamp' | 'whoosh' | 'line' | 'notify';
+export type Sfx = 'tap' | 'open' | 'clue' | 'unlock' | 'wrong' | 'flip' | 'token' | 'type' | 'stamp' | 'whoosh' | 'line' | 'notify';
+
+/** An episode that ships recorded sound can take an effect over (EP.3, components/sleepless/contestAudio): the
+ *  function is asked first and returns true when it played the effect itself. It is never asked while muted, so one
+ *  switch still covers everything. Set back to null when that episode leaves the screen. */
+let override: ((kind: Sfx) => boolean) | null = null;
+export const setSfxOverride = (f: ((kind: Sfx) => boolean) | null) => { override = f; };
 
 let ctx: AudioContext | null = null;
 const MUTE_KEY = 'puzzlthink:missing-study:mute';
@@ -35,6 +41,7 @@ function hiss(c: AudioContext, d: number, v: number, delay = 0, freq = 2400) {
 
 export function play(kind: Sfx) {
   if (isMuted()) return;
+  if (override?.(kind)) return;
   const c = ac();
   if (!c) return;
   switch (kind) {

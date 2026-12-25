@@ -17,8 +17,10 @@
 export type Ep1CharId = 'doha' | 'yunhee' | 'jaemin' | 'mikyung' | 'haneul' | 'no';
 /** EP.2 「퍼즐 저택 살인사건」 (illustrated sheets, components/puzzleMansion). */
 export type Ep2CharId = 'choi' | 'kim' | 'park' | 'son' | 'ahn' | 'lee';
-/** EP.3 (draft): the people of the case, the partner detective and the assistant app (components/sleepless). */
-export type Ep3CharId = 'serin' | 'jaeyoon' | 'hyunji' | 'minhyuk' | 'gibeom' | 'narae' | 'seoyun' | 'moa';
+/** EP.3: the people of the case and the partner detective (components/sleepless). The earlier draft's ids stay so its
+ *  seed and its saved runs still read. */
+export type Ep3CharId = 'dogyeom' | 'yoonjae' | 'sea' | 'siu' | 'seoyul' | 'rahee' | 'seoyun'
+  | 'serin' | 'jaeyoon' | 'hyunji' | 'minhyuk' | 'gibeom' | 'narae' | 'moa';
 /** Character ids are unique across episodes, so a card or a statement names its person without its episode. */
 export type CharId = Ep1CharId | Ep2CharId | Ep3CharId;
 /** EP.1's seven expressions; EP.2's sheets add stern (최회장), cold (김변호사) and worried (안가정부). */
@@ -391,6 +393,13 @@ export type Ep3Reveal = {
   /** How a non-phone number lock is drawn (a safe, a deck keypad, a code screen, an album or a note lock). */
   keypads?: Record<string, 'safe' | 'deck' | 'sms' | 'album' | 'memo'>;
   filters?: Record<string, Filter3>;
+  /** EP.3 v8: two sheets to lay over each other, by lock id (drawn by components/sleepless/GridOverlay3). */
+  grids?: Record<string, Grid3>;
+  /** EP.3 v8: the logic boards of the cabinet's plates and of any other hand puzzle, by lock id (PlateLock3). */
+  plates?: Record<string, Plate3Board>;
+  /** EP.3 v8: what the always-on suspect board shows now. A later reveal adds to or replaces what it names, so the
+   *  board fills as evidence comes in and nothing on it is ever rubbed out. */
+  suspects?: Suspects3;
   /** What the steps are called (the public lock list keeps plain names), where each one is done (a device, a device's
    *  app 'dev/app', a place '@place'), the line at the top of the desk while it is next (`todo`), and the line while it
    *  waits on a statement (`wait`). */
@@ -497,6 +506,9 @@ export type Device3 = {
 /** EP.3: a place on the desk (the yacht, the interview room…). A place with a `map` opens on its plan: rooms to tap,
  *  each holding the cards and steps whose spot is '@<place>/<room>'. */
 export type Place3 = { id: string; label: string; icon: Icon3; note?: string; bg?: string; map?: Map3;
+  /** EP.3 v8: the room track that plays here (components/sleepless/contestAudio's MusicId). With none, the act's own
+   *  track plays. Left to the seed so the sound is set beside the room, not in the code. */
+  music?: string;
   /** A place that is itself one picture to look around in (the desk, the exam room). */
   scene?: Scene3 };
 /** EP.3: a place's plan: a picture (public art, no words on it) and its rooms as boxes in % of the picture. */
@@ -510,6 +522,35 @@ export type Room3 = { id: string; label: string; /** On the plan when the box is
   after?: string };
 /** EP.3: a short cut between scenes: one picture (public art or a held card's), where and when, a line or two. */
 export type Cut3 = { pic?: string; card?: string; place?: string; clock?: string; lines: { who: CharId | 'sys'; text: string; expr?: Expr }[] };
+/** EP.3 v8: a plate of the cabinet, as one of the site's logic boards. Only the puzzle is here — never its answer:
+ *  the browser checks the board's own rules and the server compares the filled board (see PlateLock3). `pic` is a
+ *  picture shown over the board (public/puzzle-contest/ev/<pic>.webp); the board draws without it until its file is
+ *  there. 'lightup' cells hold WHITE (-1), WALL (-2) or a wall's number 0…4, as src/lib/lightup has them. */
+export type Plate3Board =
+  | { type: 'sudoku4'; givens: number[]; pic?: string }
+  | { type: 'lightup'; size: number; cells: number[]; pic?: string }
+  | { type: 'kenken'; size: number; cages: { cells: number[]; op: '+' | '-' | '×' | '÷' | '='; target: number }[]; pic?: string }
+  | { type: 'hitori'; size: number; grid: number[]; pic?: string };
+
+/** EP.3 v8: two sheets of the same size laid over each other (a checked answer sheet and its key). The player marks
+ *  the cells that differ; what the marks draw is the point, so nothing here says what shape it is. `n` is the side,
+ *  and each sheet is n*n cells read left to right, top to bottom (null = an empty cell). */
+export type Grid3 = { n: number; sheet: (number | null)[]; key: (number | null)[]; label?: string; keyLabel?: string; note?: string };
+
+/** EP.3 v8: the suspect board that stays on screen. Sent in pieces as evidence comes in: a reveal adds columns, sets
+ *  marks, or lights a badge, and what it does not name is left as it was. A column with `after` is drawn but dark
+ *  until that column is opened by a later reveal naming it in `cols`. */
+export type Suspects3 = {
+  /** Columns to add (or replace, by id), in order. */
+  cols?: { id: string; label: string; short?: string }[];
+  /** Marks to set: person id → column id → mark. */
+  marks?: Record<string, Record<string, 'o' | 'x'>>;
+  /** The small badges beside a face, to add (or replace, by id). */
+  badges?: { id: string; label: string }[];
+  /** Badges to light: person id → badge ids. */
+  lit?: Record<string, string[]>;
+};
+
 /** EP.3: a phone notification that drops in (with a sound and a buzz); tapping it goes to `at` (a spot). */
 export type Notify3 = { from: string; text: string; at?: string };
 
@@ -522,9 +563,11 @@ export type Ep1LockId = 'door' | 'lockbox' | 'phone' | 'map' | 'parking' | 'albu
 export type Ep2LockId = 'door' | 'phonebox' | 'son-phone' | 'timefix' | 'skibag' | 'send-photo' | 'kitchen-tablet' | 'park-vanity' | 'park-laptop' | 'park-musicbox' | `look-${string}`
   | 'park-door' | 'mailbox1' | 'park-phone' | 'park-safe' | 'park-drawer' | 'mailbox2' | 'recover'
   | 'choi-phone' | 'spotdiff' | 'bells' | 'briefcase' | 'toolbox' | 'propgo' | 'blockstack' | 'kim-phone' | 'starbox' | 'son-proto';
-/** EP.3's draft locks (components/sleepless): the ids say where, never what opens them. */
+/** EP.3's locks (components/sleepless): the ids say where, never what opens them. 'a1-' / 'a2-' / 'a3-' are the steps
+ *  of each act, 'p-' the two-card slots. The older 's2-' / 's3-' and the named act-1 ids are the earlier draft's. */
 export type Ep3LockId = 'door' | 'serin-phone' | 'board-1' | 'hidden-album' | 'clutch' | 'call-jaeyoon' | 'act1-end'
-  | `s2-${string}` | 'act2-end' | `s3-${string}` | `p-${string}`;
+  | `s2-${string}` | 'act2-end' | `s3-${string}` | `p-${string}`
+  | `a1-${string}` | `a2-${string}` | `a3-${string}`;
 export type LockId = Ep1LockId | Ep2LockId | Ep3LockId;
 /** 'decisive': hints for the 결정적 증거 deduction (no code: a hint-only row on the server, like 'report'). */
 export type HintTarget = LockId | 'report' | 'decisive' | 'testimony';
@@ -557,7 +600,13 @@ export type LockSpec = {
     | 'form' | 'slide'
     /** EP.3 v3: a photo looked at up close (the code is the grid cell tapped, Zoom3) and a long record narrowed by
      *  filters until one row is left (the code is the row tapped, Filter3). Both words on the server. */
-    | 'zoom' | 'filter';
+    | 'zoom' | 'filter'
+    /** EP.3 v8: two more of the site's logic boards, drawn like 'logic' from a fixed board. 켄켄 sends its filled
+     *  board as digits; 라이트업 sends which cells hold a light, as 0/1 per cell (stored like 'slither'). */
+    | 'kenken' | 'lightup'
+    /** EP.3 v8: two sheets laid over each other, the player marking the cells that differ (the code is the marks, 0/1
+     *  per cell, stored like 'slither'). The board carries both sheets — the same two papers the player is holding. */
+    | 'grid';
   title: string;
   /** The line on the lock itself. */
   prompt: string;

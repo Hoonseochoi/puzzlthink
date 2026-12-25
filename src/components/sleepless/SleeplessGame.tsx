@@ -9,7 +9,7 @@
 // spot, card, link, tie and line comes with a lock's reveal; the public file knows only the steps by plain names. The
 // board handed in is judged by ms_report2 and ends the run with one of the endings.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, RotateCcw, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3 } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
@@ -38,6 +38,11 @@ import { TabBar3, type Tab3 } from './Tabs3';
 import { type Grade3, People3 } from './People3';
 import { Box3, type Fact3, type Slot3 } from './Box3';
 import { Warrant3 } from './Warrant3';
+import GridOverlay3 from './GridOverlay3';
+import PlateLock3 from './PlateLock3';
+import MasterLock3, { type Plate3 } from './MasterLock3';
+import SuspectBoard3, { EMPTY_BOARD3, foldSuspects } from './SuspectBoard3';
+import { type MusicId, useContestMusic, useContestSfx } from './contestAudio';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
 /** What this browser has found in the run: cards filed (in order), spots looked at, devices taken out, questions seen,
@@ -48,8 +53,16 @@ const NO_FOUND: Found = { cards: [], spots: [], devices: [], asks: [], fresh: []
 const foundKey = (run: string) => `ms-ep3-found:${run}`;
 /** Kinds a player opens where they are (a code, a pattern, a photo, a record, a turn of the story). A pair is made in
  *  the evidence box. */
-const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter', 'slide']);
-const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'serin').map((c) => c.id);
+const MET_KINDS = new Set(['digits', 'pattern', 'look', 'word', 'zoom', 'filter', 'slide', 'grid', 'sudoku', 'logic', 'lightup', 'kenken']);
+/** The hand puzzles drawn by PlateLock3, from a board the server sends (Ep3Reveal.plates). */
+const PLATE_KINDS = new Set<LockSpec['kind']>(['sudoku', 'logic', 'lightup', 'kenken']);
+const PEOPLE: CharId[] = CHARACTERS3.filter((c) => c.suspect || c.id === 'dogyeom').map((c) => c.id);
+/** The people the suspect board lists, victim included, in the cast's own order. */
+const SUSPECTS3 = CHARACTERS3.filter((c) => c.suspect);
+/** The plates of the cabinet, top to bottom. They are pressed in any order: each is its own lock. */
+const PLATE_LOCKS = ['a1-lock1', 'a1-lock2', 'a1-lock3', 'a1-lock4'] as const;
+/** The track an act plays where the room itself does not name one (Place3.music). */
+const ACT_MUSIC: Record<number, MusicId> = { 1: 'still-room', 2: 'night-before', 3: 'cold-light' };
 
 function readFound(run: string): Found {
   try { const raw = localStorage.getItem(foundKey(run)); return raw ? { ...NO_FOUND, ...(JSON.parse(raw) as Found) } : NO_FOUND; } catch { return NO_FOUND; }
@@ -143,7 +156,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the sheets, devices, places and questions the reveals so far carry, in story order (a later device or place with
   // the same id replaces the earlier one)
   const ep3 = useMemo(() => {
-    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters' | 'keypads'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, keypads: {}, steps: {} };
+    const out: Required<Pick<Ep3Reveal, 'boards' | 'matches' | 'choices' | 'phones' | 'forms' | 'slides' | 'patterns' | 'zooms' | 'filters' | 'keypads' | 'grids' | 'plates'>> & { steps: Record<string, Step3Info> } = { boards: {}, matches: {}, choices: {}, phones: {}, forms: {}, slides: {}, patterns: {}, zooms: {}, filters: {}, keypads: {}, grids: {}, plates: {}, steps: {} };
+    let suspects = EMPTY_BOARD3;
     const devices = new Map<string, Device3>();
     const places = new Map<string, Place3>();
     const links = new Map<string, Link3>();
@@ -157,6 +171,8 @@ function Desk({ onExit }: { onExit: () => void }) {
       Object.assign(out.boards, e.boards); Object.assign(out.matches, e.matches); Object.assign(out.choices, e.choices); Object.assign(out.phones, e.phones);
       Object.assign(out.forms, e.forms); Object.assign(out.slides, e.slides); Object.assign(out.patterns, e.patterns); Object.assign(out.steps, e.steps);
       Object.assign(out.zooms, e.zooms); Object.assign(out.filters, e.filters); Object.assign(out.keypads, e.keypads);
+      Object.assign(out.grids, e.grids); Object.assign(out.plates, e.plates);
+      suspects = foldSuspects(suspects, e.suspects);
       Object.assign(answers, e.answers);
       for (const d of e.devices ?? []) devices.set(d.id, d);
       for (const p of e.places ?? []) places.set(p.id, p);
@@ -165,7 +181,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       for (const t of e.ties ?? []) ties.set(t.id, t);
       for (const o of e.outside ?? []) outside.set(o.id, o);
     }
-    return { ...out, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], fixes };
+    return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], fixes };
   }, [reveals]);
   const reportFields = useMemo<ReportField2[] | null>(() => {
     let f: ReportField2[] | null = null;
@@ -218,6 +234,12 @@ function Desk({ onExit }: { onExit: () => void }) {
     return () => window.clearTimeout(t);
   }, [now, st]);
   const act = actOf3(at);
+  // Sound. Kept here, above every early return, so the hooks run on each render. The track is the room's own
+  // (Place3.music), the evidence box's, else the act's; `music` is the one switch the whole episode's sound runs off.
+  const musicId = (tab === 'box' ? 'loose-threads'
+    : (ep3.places.find((pl) => pl.id === place?.id)?.music as MusicId | undefined) ?? ACT_MUSIC[act] ?? 'night-before') as MusicId;
+  const music = useContestMusic(musicId);
+  useContestSfx();
   useEffect(() => { actNow.current = act; }, [act]);
   // the act each card came with (a card filed before the act was noted), each device and place was handed over in,
   // and each act's goal
@@ -499,6 +521,8 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'pattern') { const pt = ep3.patterns[spec.id]; return pt ? <PatternLock3 pattern={pt} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 잠금" />; }
     if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 사진" />; }
     if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 기록" />; }
+    if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 문제지" />; }
+    if (PLATE_KINDS.has(spec.kind)) { const pl = ep3.plates[spec.id]; return pl ? <PlateLock3 spec={spec} plate={pl} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 판" />; }
     if (spec.kind === 'word') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><CodeLock spec={spec} wrongs={0} onSubmit={async (c) => (await trySheet(spec.id as Ep3LockId, c)).fb} /></div>;
     return <DraftGap what="이 화면" />;
   };
@@ -513,6 +537,14 @@ function Desk({ onExit }: { onExit: () => void }) {
   ));
   const openDev = device ? ep3.devices.find((d) => d.id === device.id) ?? null : null;
   const openPlace = place ? ep3.places.find((p) => p.id === place.id) ?? null : null;
+  // the cabinet: the place its plates are at, and each plate as the run has it (any order, so none waits on another)
+  const platePlace = (ep3.steps[PLATE_LOCKS[0]]?.at ?? '').replace(/^@/, '').split('/')[0] || null;
+  const plates3: Plate3[] = PLATE_LOCKS.flatMap((id): Plate3[] => {
+    const l = LOCKS3.find((x) => x.id === id);
+    if (!l) return [];
+    const n = ep3.steps[id];
+    return [{ id, label: n?.title ?? l.title, note: n?.todo, solved: solved.has(id), open: ready(id) }];
+  });
   const goal = actsOf.goal[act];
   // what opened with this act, for its opening card: devices handed over, places (or a place's new rooms)
   const actItems: ActItem[] = actCard ? [
@@ -562,7 +594,8 @@ function Desk({ onExit }: { onExit: () => void }) {
     ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
       room={place?.room ?? null} onRoom={(r) => setPlace((p) => (p ? { ...p, room: r } : p))} box={null}
       roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
-      {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div> : undefined}
+      {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>
+        : openPlace.id === platePlace ? <MasterLock3 plates={plates3} onOpen={(id) => openLock(id, 'scene')} /> : undefined}
     </PlaceView></div>
     : <div className="absolute inset-0 overflow-y-auto"><div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-3">
       <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{ACT_TITLES3[act]}」</p>
@@ -618,7 +651,9 @@ function Desk({ onExit }: { onExit: () => void }) {
       </div>
     </div></div>);
 
-  const peopleTab = lockPanel ?? (<div className="absolute inset-0 overflow-y-auto"><People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
+  const peopleTab = lockPanel ?? (<div className="absolute inset-0 overflow-y-auto">
+    {!!ep3.suspects.cols.length && <div className="mx-auto w-full max-w-[560px] px-4 pt-3"><SuspectBoard3 board={ep3.suspects} people={SUSPECTS3} onWho={setWho} /></div>}
+    <People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
       who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
 
   const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} facts={facts} cardOf={(id) => registry.get(id)}
@@ -629,8 +664,10 @@ function Desk({ onExit }: { onExit: () => void }) {
   return (
     <CardArtContext.Provider value={artLoader}>
     <Shell onExit={onExit} bar={<>
-      <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-17 {now}</span>
+      <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-10 {now}</span>
       <Magnifiers n={st.tokens} />
+      {!music.dataOff && <button type="button" aria-label={music.on ? '소리 끄기' : '소리 켜기'} aria-pressed={music.on} onClick={music.toggle} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10">
+        {music.on ? <Volume2 size={17} className="text-white/70" /> : <VolumeX size={17} className="text-white/40" />}</button>}
       <button type="button" aria-label="힌트" onClick={() => { const t = hintTargets(); if (t.length) { setHintError(null); setHintFor(t[0]); } }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><Lightbulb size={17} className="text-[#ffd56a]" /></button>
     </>} tabs={<TabBar3 tab={tab} onTab={(t) => {
       // the tab in front, tapped again, goes back to its own first screen (the phone list, the desk, the people)

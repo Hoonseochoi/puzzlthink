@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import type { Scene3, Spot3 } from '@/lib/missingStudy/types';
 import { useHeldSrc } from './Phone3';
+import { Art3, ArtGap } from './Art3';
 
 /** What the desk knows about a spot: shown at all, holding evidence, already found, and what it holds is here yet. */
 export type SpotState = { shown: boolean; evidence: boolean; found: boolean; ready: boolean };
@@ -41,8 +42,8 @@ export function SceneView({ scene, art, stateOf, onSpot, title }: {
           {left ? <Search size={12} /> : <Check size={12} />}찾은 증거 {got}/{ev.length}</span>}
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-black ring-1 ring-white/10" data-scene>
-        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
-        {src ? <img src={src} alt="" className="block w-full select-none" draggable={false} /> : <div className="grid aspect-[4/3] place-items-center text-[12px] font-bold text-white/40">사진을 불러오는 중…</div>}
+        {src ? <Art3 src={src} className="block w-full select-none" draggable={false} fallback={<ArtGap />} />
+          : <div className="grid aspect-[4/3] place-items-center text-[12px] font-bold text-white/40">사진을 불러오는 중…</div>}
         {spots.map(({ s, st }) => {
           const hit = (e: React.MouseEvent) => {
             e.stopPropagation();

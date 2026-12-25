@@ -20,6 +20,7 @@ import { play } from '@/lib/missingStudy/sfx';
 import { Portrait } from '../missingStudy/Cast';
 import { HeldPicture } from './Locks3';
 import { SceneView, type SpotState } from './Scene3';
+import { Art3, ArtGap } from './Art3';
 
 const ICONS: Record<Icon3, typeof Lock> = {
   chat: MessageCircle, photo: ImageIcon, note: StickyNote, calendar: CalendarDays, phone: Phone, search: Search, mic: Mic, heart: HeartPulse,
@@ -234,8 +235,7 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
     <div data-place-view={place.id} className={inline ? 'flex h-full justify-center' : 'fixed inset-0 z-[91] flex items-end justify-center bg-black/75'} onClick={inline ? undefined : onClose}>
       <div className={`relative flex w-full max-w-[560px] flex-col overflow-hidden bg-[#0b1220] text-white ${inline ? 'h-full' : 'ms-sheet max-h-[94dvh] rounded-t-[26px] ring-1 ring-white/10'}`} onClick={(e) => e.stopPropagation()} {...swipe}>
         {pic && !(map && !room) && <>
-          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL from the server) with no text in it */}
-          <img src={pic} alt="" className="absolute inset-x-0 top-0 h-48 w-full object-cover opacity-70" />
+          <Art3 src={pic} className="absolute inset-x-0 top-0 h-48 w-full object-cover opacity-70" fallback={null} />
           <span className="absolute inset-x-0 top-0 h-48 bg-[linear-gradient(180deg,transparent_30%,#0b1220)]" />
         </>}
         <div className={`relative flex items-center gap-2 px-4 pb-2 ${pic && !(map && !room) ? 'pt-32' : 'pt-4'}`}>
@@ -280,8 +280,7 @@ function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: 
   return <div>
     {all.total > 0 && <p className="mb-1.5 text-right text-[11.5px] font-black text-white/60">이 배에서 찾은 증거 {all.got}/{all.total}</p>}
     <div className="relative overflow-hidden rounded-2xl bg-[#081226] ring-1 ring-[#7fd8ff]/25">
-      {/* eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ with no text in it */}
-      <img src={`${art}/${map.pic}.webp`} alt="" className="block w-full select-none" draggable={false} />
+      <Art3 src={`${art}/${map.pic}.webp`} className="block w-full select-none" draggable={false} fallback={<ArtGap className="aspect-[3/2] w-full" label="평면도 준비 중" />} />
       {map.rooms.map((r) => {
         const st = stateOf(r);
         const left = st.total - st.got;
