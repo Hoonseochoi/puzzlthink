@@ -22,6 +22,7 @@ import OpenResultCelebration from '@/components/OpenResultCelebration';
 import VsIntro from '@/components/match/VsIntro';
 import OpenInvitePopup from '@/components/OpenInvite';
 import NicknamePrompt from '@/components/NicknamePrompt';
+import AccountNotice from '@/components/AccountNotice';
 import { AppTesterPopup } from '@/components/AppTesterInvite';
 import GlobalFooter from '@/components/GlobalFooter';
 import MobileTabBar from '@/components/MobileTabBar';
@@ -153,6 +154,7 @@ export default async function LocaleLayout({
           <Island name="OpenResultCelebration"><OpenResultCelebration /></Island>
           <Island name="VsIntro"><VsIntro /></Island>
           <Island name="OpenInvitePopup"><OpenInvitePopup /></Island>
+          <Island name="AccountNotice"><AccountNotice /></Island>
           <Island name="NicknamePrompt"><NicknamePrompt /></Island>
           <Island name="AppTesterPopup"><AppTesterPopup /></Island>
           <Island name="AppLaunchPopup"><AppLaunchPopup /></Island>

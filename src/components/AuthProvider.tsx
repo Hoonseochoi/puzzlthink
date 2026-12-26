@@ -7,6 +7,10 @@ import { getSupabase } from '@/lib/supabase';
 import { flushPendingGame } from '@/lib/stats';
 import { takeSignupSource } from '@/lib/signupSource';
 
+export type AccountNoticeKind = 'withdrawn' | 'blocked';
+/** What GoTrue answers for a withdrawn account. Only 회원탈퇴 sets that ban (withdraw_my_account). */
+export const USER_BANNED = 'user_banned';
+
 type AuthState = {
   user: User | null;
   ready: boolean;
@@ -15,6 +19,11 @@ type AuthState = {
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
   clearError: () => void;
+  /** Shown over any page (AccountNotice): 'withdrawn' right after 회원탈퇴, 'blocked' when a withdrawn account tries to sign in. */
+  notice: AccountNoticeKind | null;
+  clearNotice: () => void;
+  /** 회원탈퇴 for the signed-in member (withdraw_my_account), then signed out here. False: it did not go through. */
+  withdraw: () => Promise<boolean>;
   setError: (message: string) => void;
   /** The player's nickname from their profile (null until loaded or signed out). */
   nickname: string | null;
@@ -28,6 +37,7 @@ type AuthState = {
 const AuthContext = createContext<AuthState>({
   user: null, ready: false, configured: false, error: null,
   signIn: async () => {}, signOut: async () => {}, clearError: () => {}, setError: () => {},
+  notice: null, clearNotice: () => {}, withdraw: async () => false,
   nickname: null, nicknameSet: null, prefillNickname: null, saveNickname: async () => null,
 });
 
@@ -45,7 +55,9 @@ export const avatarUrl = (user: User | null) => (user?.user_metadata?.avatar_url
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setErrorText] = useState<string | null>(null);
+  const [notice, setNotice] = useState<AccountNoticeKind | null>(null);
+  const setError = useCallback((message: string) => { if (message === USER_BANNED) setNotice('blocked'); else setErrorText(message); }, []);
   const [configured, setConfigured] = useState(false);
 
   useEffect(() => {
@@ -66,7 +78,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (data.session) setConfigured(true);
       setUser(data.session?.user ?? null);
       setReady(true);
-      if (oauthError) setError(decodeURIComponent(oauthError.replace(/\+/g, ' ')));
+      if (oauthError) setError(url.searchParams.get('error_code') === USER_BANNED || url.hash.includes(`error_code=${USER_BANNED}`) ? USER_BANNED : decodeURIComponent(oauthError.replace(/\+/g, ' ')));
       // Drop the one-time OAuth parameters from the address bar.
       if (url.searchParams.has('code') || oauthError) {
         ['code', 'error', 'error_code', 'error_description', 'state'].forEach((k) => url.searchParams.delete(k));
@@ -80,14 +92,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
     return () => { alive = false; sub.subscription.unsubscribe(); };
-  }, []);
+  }, [setError]);
 
   // Keep the Supabase profile fresh and count online time while a tab is visible.
   useEffect(() => {
     if (!user) return;
     const supabase = getSupabase();
     if (!supabase) return;
-    supabase.rpc('touch_profile', { p_full_name: displayName(user) || null, p_avatar_url: avatarUrl(user) || null }).then(() => {});
+    supabase.rpc('touch_profile', { p_full_name: displayName(user) || null, p_avatar_url: avatarUrl(user) || null }).then(({ error: e }) => {
+      // Withdrawn on another device, and withdrawn_gate() is on: this one signs out now, not when its token runs out.
+      if (e?.message !== 'account_withdrawn') return;
+      supabase.auth.signOut({ scope: 'local' });
+      setNotice('blocked');
+    });
     // A game finished while signed out (sign-in prompt on the result screen) is saved now.
     flushPendingGame().then((saved) => { if (saved) window.dispatchEvent(new Event('puzzlthink:game-saved')); });
     const beat = () => { if (document.visibilityState === 'visible') supabase.rpc('track_activity', { p_seconds: 120 }).then(() => {}); };
@@ -141,7 +158,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try { if (window.location.hash) sessionStorage.setItem(AUTH_HASH_KEY, window.location.hash); else sessionStorage.removeItem(AUTH_HASH_KEY); } catch { /* no storage */ }
     const { error: e } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } });
     if (e) setError(e.message);
-  }, []);
+  }, [setError]);
 
   const signOut = useCallback(async () => {
     await dropPush(); // this device gets no more of the member's notifications
@@ -149,10 +166,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }, []);
 
+  const withdraw = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return false;
+    const { error: e } = await supabase.rpc('withdraw_my_account', { p_confirm: 'WITHDRAW' });
+    // Already withdrawn (the first answer was lost, or another tab was quicker): the same as done.
+    if (e && e.message !== 'account_withdrawn') return false;
+    await dropPush();
+    await supabase.auth.signOut({ scope: 'local' }); // the server has ended every session already
+    setUser(null);
+    setNotice('withdrawn');
+    return true;
+  }, []);
+
   const value = useMemo(() => ({
-    user, ready, configured, error, signIn, signOut, clearError: () => setError(null), setError,
+    user, ready, configured, error, signIn, signOut, clearError: () => setErrorText(null), setError,
+    notice, clearNotice: () => setNotice(null), withdraw,
     nickname: mine?.nickname ?? null, nicknameSet: mine ? mine.set : null, prefillNickname: mine?.existing ? mine.nickname : null, saveNickname,
-  }), [user, ready, configured, error, signIn, signOut, mine, saveNickname]);
+  }), [user, ready, configured, error, signIn, signOut, setError, notice, withdraw, mine, saveNickname]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

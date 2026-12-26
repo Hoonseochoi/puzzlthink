@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { getSupabase } from '@/lib/supabase';
+import { USER_BANNED } from './AuthProvider';
 
 // Public OAuth client ID (also visible in Google's sign-in URL). Env var overrides it.
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '910472181276-d02627nr5sodsaaabdv7l84eshn9p7j6.apps.googleusercontent.com';
@@ -57,7 +58,7 @@ export default function GoogleSignInButton({ width, large = false, onError, onFa
           use_fedcm_for_button: true,
           callback: async ({ credential }: { credential: string }) => {
             const { error } = await getSupabase()!.auth.signInWithIdToken({ provider: 'google', token: credential, nonce: raw });
-            if (error) onError(error.message);
+            if (error) onError(error.code === USER_BANNED ? USER_BANNED : error.message);
           },
         });
         window.google.accounts.id.renderButton(ref.current, {
