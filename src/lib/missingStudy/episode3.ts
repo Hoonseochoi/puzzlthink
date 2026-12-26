@@ -42,14 +42,16 @@ export const LOCKS3: LockSpec[] = [
     ['a1-lock4', 'logic', ['a1-desk']],
     ['a1-lock', 'look', ['a1-lock1', 'a1-lock2', 'a1-lock3', 'a1-lock4']],
     ['a1-prelim', 'filter', ['a1-lock']],
-    ['a1-yoonjae', 'zoom', ['a1-prelim']],
-    ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
-    ['p-04', 'pair', ['a1-yoonjae'], undefined, true],
-    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim', 'a1-yoonjae', 'p-01', 'p-02', 'p-03']],
+    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim', 'p-01', 'p-02']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   // Act 2. The rooms are open all at once and searched in any order; only act2-end waits for the lot.
   ...([
     ['a2-open', 'look', ['act1-end']],
+    // this one is found in a room that opens in act 2. While closing act 1 required it, act 1 could
+    // not be closed by playing at all: it sat behind the very door that closing act 1 would open.
+    ['a1-yoonjae', 'zoom', ['a2-open']],
+    ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
+    ['p-04', 'pair', ['a1-yoonjae'], undefined, true],
     ['a2-frames', 'filter', ['a2-open']],
     ['a2-sea-memo', 'zoom', ['a2-open']],
     ['a2-sea-room', 'digits', ['a2-open'], 4],

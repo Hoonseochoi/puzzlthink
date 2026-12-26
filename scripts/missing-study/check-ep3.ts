@@ -392,6 +392,22 @@ const cardAt = new Map<string, string>();
   ok(ghostLock.length === 0 && ghostRoom.length === 0, ghostLock.length === 0 && ghostRoom.length === 0
     ? '자리가 가리키는 자물쇠와 방이 전부 있어요' : `없는 걸 가리키는 자리${list([...ghostLock, ...ghostRoom])}`);
 
+  // A lock you must open to close an act has to sit in a room that is open DURING that act. Get this
+  // wrong and the act can never be closed by playing: the room that holds the last clue only unlocks
+  // in the act that the close would have started. The bot never saw it, because it opens locks by
+  // address and never asks whether a player could walk to one.
+  const actOfLock = new Map<string, number>();
+  { let a = 1; for (const l of LOCKS) { actOfLock.set(l.id, a); if (l.id === 'act1-end') a = 2; else if (l.id === 'act2-end') a = 3; } }
+  const roomActOfLock = new Map<string, { room: string; act: number }>();
+  for (const { r } of rooms) for (const sp of (r.scene?.spots ?? [])) if (sp.lock) roomActOfLock.set(sp.lock, { room: r.id, act: r.act ?? 1 });
+  const walledIn: string[] = [];
+  for (const [lockId, lockAct] of actOfLock) {
+    const where = roomActOfLock.get(lockId);
+    if (!where) continue;
+    if (where.act > lockAct) walledIn.push(`${lockId}: ${lockAct}막 자물쇠인데 방 ${where.room}은 ${where.act}막에 열려요`);
+  }
+  ok(walledIn.length === 0, `막을 닫는 데 필요한 자물쇠는 모두 그 막에 들어갈 수 있는 방에 있어요${walledIn.length ? ` — ${walledIn.join(' / ')}` : ''}`);
+
   // a room whose picture is not there draws 「그림 준비 중」 — the very thing we are replacing lists with
   const scenePics = [...new Set([...rooms.map(({ r }) => r.scene?.pic), ...places.map((pl) => pl.map?.pic), ...places.map((pl) => pl.bg)].filter(Boolean) as string[])];
   const artDir = path.join(REPO, 'public/puzzle-contest');
