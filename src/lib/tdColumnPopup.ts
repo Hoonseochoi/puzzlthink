@@ -9,7 +9,9 @@
 //   done         shown, or the column was opened: never again here
 import { getSupabase } from '@/lib/supabase';
 
-export const TD_COLUMN_PATH = '/game-theory/three-doors-real-runs';
+/** The column, as am_column_subject() is asked about it. */
+export const TD_COLUMN_ARTICLE = 'game-theory/three-doors-real-runs';
+export const TD_COLUMN_PATH = `/${TD_COLUMN_ARTICLE}`;
 /** The popup ends by itself at this moment: 14 days after shipping on 2026-12-27. ONE LINE to move if it ships later. */
 const ENDS_AT = Date.parse('2027-01-11T00:00:00+09:00');
 const KEY = 'puzzlthink:td-column-popup:';

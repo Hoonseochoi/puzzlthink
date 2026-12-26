@@ -6,7 +6,7 @@ import { ArrowRight, Sparkles, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
 import { isGamePath } from '@/lib/siteBus';
 import { type ColumnPopup, markColumnPopupSeen, myColumnPopups } from '@/lib/columnSubjects';
-import { playerColumn } from '@/content/devlog/playerColumns';
+import { columnPath, subjectColumn } from '@/content/devlog/playerColumns';
 import { useAuth } from './AuthProvider';
 import { Stone } from './StoneAvatar';
 
@@ -38,7 +38,7 @@ export default function ColumnSubjectPopup() {
     let tries = 0;
     const tryShow = (rows: ColumnPopup[]) => {
       if (!alive) return;
-      const fresh = rows.filter((r) => playerColumn(r.slug) && window.location.pathname.split('/').pop() !== r.slug);
+      const fresh = rows.filter((r) => { const c = subjectColumn(r.slug); return !!c && !window.location.pathname.endsWith(columnPath(c)); });
       if (!fresh.length) return;
       if (document.querySelector('[role="dialog"][aria-modal="true"]')) {
         if (++tries <= MAX_TRIES) timer = window.setTimeout(() => tryShow(rows), RETRY_MS);
@@ -52,7 +52,7 @@ export default function ColumnSubjectPopup() {
 
   const head = queue[0];
   if (!head || !uid || skip) return null;
-  const col = playerColumn(head.slug);
+  const col = subjectColumn(head.slug);
   if (!col) return null;
   const name = head.nickname?.trim() || nickname?.trim() || col.nickname;
   const copy = en ? col.en : col.ko;
@@ -64,7 +64,7 @@ export default function ColumnSubjectPopup() {
       <div className="hall-pop relative my-auto w-full max-w-sm overflow-hidden rounded-[28px] border border-[#e8c77a]/35 bg-gradient-to-b from-[#2a2212] via-[#17201e] to-[#0f130f] px-6 pb-5 pt-7 text-center text-white shadow-[0_0_120px_rgba(255,204,77,.28),inset_0_1px_0_rgba(255,255,255,.12)]" onClick={(e) => e.stopPropagation()}>
         <span className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#ffcc4d]/20 blur-3xl" />
         <button type="button" onClick={done} aria-label={en ? 'Close' : '닫기'} className="absolute right-4 top-4 z-10 text-white/40 hover:text-white"><X size={18} /></button>
-        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] px-3 py-1 font-mono text-[10px] font-black tracking-[0.2em] text-[#2a1d05]"><Sparkles size={11} />{en ? "MASTERS' SECRETS" : '고수들의 비법'}</span>
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] px-3 py-1 font-mono text-[10px] font-black tracking-[0.2em] text-[#2a1d05]"><Sparkles size={11} />{col.badge ? (en ? col.badge.en : col.badge.ko) : en ? "MASTERS' SECRETS" : '고수들의 비법'}</span>
         <div className="relative mx-auto mt-5 flex h-[112px] w-[112px] items-center justify-center">
           <span className="icon-ring absolute inset-0 rounded-full border-2 border-[#ffcc4d]" />
           <span className="icon-rise relative" style={{ filter: 'drop-shadow(0 0 18px rgba(255,204,77,.45))' }}><Stone name={name} size={84} /></span>
@@ -82,7 +82,7 @@ export default function ColumnSubjectPopup() {
         <p className="relative mt-2 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-5 text-[#ffe08a]/90">
           {en ? 'When you have read it, please leave a few words in the comments. Yours shows first, marked as the featured player.' : '다 읽으셨다면 글 아래 댓글로 소감을 남겨 주세요. 주인공 표시와 함께 맨 위에 보여요.'}
         </p>
-        <Link href={`/devlog/${col.slug}`} onClick={done}
+        <Link href={columnPath(col)} onClick={done}
           className="relative mt-5 flex w-full items-center justify-center gap-2 rounded-[14px] bg-[linear-gradient(135deg,#ffe29a,#e8b04a)] py-3.5 text-[15px] font-black text-[#2a1d05] shadow-[0_10px_30px_rgba(232,176,74,.3)] transition hover:brightness-105">
           {en ? 'Read it' : '보러 가기'}<ArrowRight size={16} />
         </Link>

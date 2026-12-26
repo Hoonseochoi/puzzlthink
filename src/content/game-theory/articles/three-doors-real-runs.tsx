@@ -1,6 +1,6 @@
 // 운과 확률 5: what 13,961 real runs of 3개의 문 look like (2026-12-18 to 2026-12-27 00:20 KST). The records, and the arithmetic
 // behind every figure worked out from them, are in ../data/three-doors-runs.ts (each function there lists what it comes to);
-// a number written into a sentence below has its arithmetic in the comment block under this one. No nicknames here: the
+// a number written into a sentence below has its arithmetic in the comment block under this one. No nicknames in this file: the
 // top three's names on the podium and in the congratulations come from the database (TdCheers).
 //
 // In the text:
@@ -63,7 +63,7 @@ const article: GTArticle = {
     lead: '가장 많이 도전한 분은 2,020판. 운과 확률이 실제로 남긴 숫자를 모두 세어 봤어요.',
     intro: [
       '[3개의 문](/three-doors)은 문 세 개 중 하나를 고르는 게임이에요. 두 개는 통과, 하나는 헬 바둑알. 실력도 공략도 없고 오직 운만 있어요. 그런 게임에서 회원 295명과 로그인하지 않은 손님들이 문을 4만 번 넘게 골랐어요.',
-      '그래서 궁금했어요. 1등은 도대체 몇 판을 했을까요? 많이 하면 정말 유리할까요? 확률은 책에 나온 대로 움직였을까요? 12월 18일 공개부터 **2026년 12월 27일 0시 20분**까지의 기록을 전부 세었어요. 닉네임은 적지 않았고, 아래 숫자는 모두 그 시점에 멈춘 기록이에요.',
+      '그래서 궁금했어요. 1등은 도대체 몇 판을 했을까요? 많이 하면 정말 유리할까요? 확률은 책에 나온 대로 움직였을까요? 12월 18일 공개부터 **2026년 12월 27일 0시 20분**까지의 기록을 전부 세었어요. 닉네임은 랭킹에 보이는 1·2·3등만 적었고, 아래 숫자는 모두 그 시점에 멈춘 기록이에요.',
     ],
     summary: '실제 13,961판을 세어 본 기록. 1등은 16판 만에, 최다 도전은 2,020판. 확률 분포와 거의 아무도 못 본 문 디자인 10종까지.',
     sections: [
@@ -165,7 +165,7 @@ const article: GTArticle = {
       },
     ],
     refs: [
-      { title: 'PUZZLTHINK, 3개의 문 서버 기록 (2026-12-18 ~ 2026-12-27 0시 20분, 한국 시간)', note: '판과 선택의 수만 센 집계예요. 개인을 알아볼 수 있는 정보는 쓰지 않았어요.' },
+      { title: 'PUZZLTHINK, 3개의 문 서버 기록 (2026-12-18 ~ 2026-12-27 0시 20분, 한국 시간)', note: '판과 선택의 수를 센 집계예요. 이름은 랭킹에 보이는 1·2·3등의 닉네임만 썼어요.' },
       { title: 'William Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley, 1968', note: '독립 시행과 기하분포' },
     ],
   },
@@ -179,7 +179,7 @@ const article: GTArticle = {
     lead: 'The most persistent player needed 2,020 and still fell short. We counted everything luck left behind.',
     intro: [
       '[Three Doors](/three-doors) asks you to pick one door out of three. Two let you through; one hides the hell stone. There is no skill and no strategy, only luck. Even so, 295 members and a good number of guests have picked more than 40,000 doors.',
-      'That made us curious. How many runs did first place take? Does playing more really help? Did probability behave the way the textbooks say? We counted every record from the opening on 18 December to **27 December 2026, 00:20 Korean time**. There are no nicknames here, and every figure is frozen at that moment.',
+      'That made us curious. How many runs did first place take? Does playing more really help? Did probability behave the way the textbooks say? We counted every record from the opening on 18 December to **27 December 2026, 00:20 Korean time**. The only nicknames here are those of the top three, as the ranking shows them, and every figure is frozen at that moment.',
     ],
     summary: 'Every one of 13,961 real runs, counted. First place came on run 16; the most persistent player has 2,020. The real distribution, and the ten door designs almost nobody has seen.',
     sections: [
@@ -281,7 +281,7 @@ const article: GTArticle = {
       },
     ],
     refs: [
-      { title: 'PUZZLTHINK, server records of Three Doors (18 December 2026 to 27 December 2026, 00:20 KST)', note: 'Counts of runs and picks only. Nothing that identifies a person was used.' },
+      { title: 'PUZZLTHINK, server records of Three Doors (18 December 2026 to 27 December 2026, 00:20 KST)', note: 'Counts of runs and picks. The only names used are the nicknames of the top three, as the ranking shows them.' },
       { title: 'William Feller, An Introduction to Probability Theory and Its Applications, Vol. 1, 3rd ed., Wiley, 1968', note: 'independent trials and the geometric distribution' },
     ],
   },

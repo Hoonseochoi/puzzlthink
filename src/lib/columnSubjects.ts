@@ -45,6 +45,17 @@ export async function markColumnPopupSeen(slug: string): Promise<void> {
   try { await supabase.rpc('mark_column_popup_seen', { p_slug: slug }); } catch { /* shown again next visit */ }
 }
 
+/** Whether this article ('<section>/<slug>') is about me (20280101003500_column_feats.sql). null: could not ask (try again on another page). */
+export async function amColumnSubject(article: string): Promise<boolean | null> {
+  const supabase = getSupabase();
+  if (!supabase) return null;
+  try {
+    const { data, error } = await supabase.rpc('am_column_subject', { p_article: article });
+    if (error) return error.code === 'PGRST202' ? false : null; // PGRST202: the migration is not applied yet
+    return data === true;
+  } catch { return null; }
+}
+
 export type ColumnIcon = { icon: string; equipped: boolean };
 
 /** Every profile icon a column's player owns now, and which one they have on (column_subject_icons). null when offline. */

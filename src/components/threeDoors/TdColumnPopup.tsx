@@ -11,7 +11,8 @@ import { usePathname } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { stakeNow } from '@/components/focus/focusStore';
 import { launchPopupFirst } from '@/lib/appPitch';
-import { TD_COLUMN_PATH, finishTdColumnPopup, hasPassedTdRoom, tdColumnPopupDone, tdColumnPopupOpen } from '@/lib/tdColumnPopup';
+import { amColumnSubject } from '@/lib/columnSubjects';
+import { TD_COLUMN_ARTICLE, TD_COLUMN_PATH, finishTdColumnPopup, hasPassedTdRoom, tdColumnPopupDone, tdColumnPopupOpen } from '@/lib/tdColumnPopup';
 
 const TdColumnCard = lazy(() => import('./TdColumnCard'));
 
@@ -48,7 +49,11 @@ export default function TdColumnPopup() {
       setShow(true);
     };
     timer = window.setTimeout(async () => {
-      if (await hasPassedTdRoom(uid)) tryShow();
+      if (!(await hasPassedTdRoom(uid))) return;
+      // The column's own 1·2·3등 get the tribute popup (ColumnSubjectPopup) and never this one.
+      const subject = await amColumnSubject(TD_COLUMN_ARTICLE);
+      if (subject) finishTdColumnPopup(uid);
+      else if (subject === false) tryShow();
     }, FIRST_CHECK_MS);
     return () => { alive = false; window.clearTimeout(timer); setShow(false); };
   }, [ready, uid, here, path]);
