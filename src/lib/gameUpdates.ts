@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '산타의 빙판 배달', en: "Santa's Ice Delivery" },
     items: [
       {
+        date: '12/26', icon: Crown,
+        ko: { title: '랭킹은 모든 날의 집을 합쳐요', desc: '랭킹과 기록실의 산타 배달 순위가 오늘 것만이 아니라 지금까지 가진 집 전부의 점수로 매겨져요. 게임 안의 하루 순위와 하루 1등 아이콘은 그대로예요.' },
+        en: { title: 'The ranking adds up every day', desc: 'The Santa delivery board in Rankings and Records now counts every house you hold, not just today’s. The day ranking inside the game and the daily No.1 icon are unchanged.' },
+      },
+      {
         date: '12/24', icon: Sparkles,
         ko: { title: '산타의 빙판 배달이 열렸어요', desc: '한 번 밀면 쭉 미끄러지는 산타로 모든 집에 선물을 배달해요. 매일 33곳의 배달길과 우주산타, 12월 31일까지만 받는 크리스마스 아이콘 두 개가 있어요.' },
         en: { title: "Santa's Ice Delivery is open", desc: 'Push Santa and he slides all the way: get a present to every house. 33 houses a day, Space Santa, and two Christmas icons you can earn until Dec 31.' },
