@@ -13,11 +13,15 @@ export type HomeBoard = {
   chart: string[];
   region: { ends: string } | null;
   ice: boolean;
+  /** 오늘의 하프 has started; absent on an older database. */
+  halfOpen?: boolean;
   /** Who holds a chart game's #1 (stats id → nickname and their profile icon); absent on an older database. */
   tops?: Record<string, { name: string; stone: string | null }>;
   /** Today's own clears; null for a guest. */
   me: {
     cube: { ms: number | null; left: number } | null;
+    /** 퍼즐하프: cuts made today and, after the tenth, the accuracy in hundredths; absent on an older database. */
+    halfMe?: { n: number; acc: number | null } | null;
     prop: 'running' | 'clear' | 'giveup' | 'timeout' | null;
     parking: number; ice: number; iceMaps: number; fog: number; region: number | null;
   } | null;

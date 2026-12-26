@@ -5,6 +5,7 @@ import type { GameId as CatalogId } from './gameCatalog';
 import { fmtCube } from './cube/time';
 import { statsId } from './openRooms';
 import { serverJson } from './serverFetch';
+import { accOf } from '@/lib/half/share';
 
 export type HallRow = { game: GameId; rank: number; nickname: string; avatar_url: string | null; wins: number; games: number; prev_rank?: number | null };
 export type OpenRow = { rank: number; nickname: string | null; wins: number; losses: number; draws: number; prev_rank?: number | null };
@@ -15,7 +16,7 @@ export type LiarRow = { rank: number; nickname: string; liar_wins: number; citiz
 export type GameRanking = { game: GameId; hall: HallRow[]; open: OpenRow[]; nemo: Record<'hard' | 'normal' | 'easy', NemoRow[]> | null; maps: MapRow[] | null; scores: MapRow[] | null; liar: LiarRow[] | null };
 /** Logic puzzles ranked by maps owned (새로운 맵 · 맵 뺏기); the value is their challenge board. */
 /** Games ranked by their best solo score (2048 챌린지 도전, 결합 10분 챌린지, 헥사곤 챌린지, 수식 신호등·수식의 탑 10분 챌린지); the value is their challenge board. */
-export const SCORE_BOARD: Partial<Record<GameId, string>> = { hidden_word: 'hidden_word', hidden_word_plus: 'hidden_word_plus', merge2048: 'merge2048', gyulhap: 'gyulhap10', hexagon: 'hexagon', equation_signal: 'eqsignal', equation_tower: 'eqtower', mystery_sign: 'mystery_sign', three_doors: 'three_doors', puzzle_cube: 'puzzle_cube' };
+export const SCORE_BOARD: Partial<Record<GameId, string>> = { hidden_word: 'hidden_word', hidden_word_plus: 'hidden_word_plus', merge2048: 'merge2048', gyulhap: 'gyulhap10', hexagon: 'hexagon', equation_signal: 'eqsignal', equation_tower: 'eqtower', mystery_sign: 'mystery_sign', three_doors: 'three_doors', puzzle_cube: 'puzzle_cube', puzzle_half: 'puzzle_half' };
 export const MAP_BOARD: Partial<Record<GameId, string>> = { slitherlink: 'slither', fog_slither: 'fog_slither', parking: 'parking', puzzle_snug: 'puzzle_snug', ice_delivery: 'ice_delivery', binairo: 'binairo', onestroke: 'onestroke', colorlink: 'colorlink', magicswap: 'magicswap', blockstack: 'blockstack', blockglass: 'blockglass', starbattle: 'starbattle', nurikabe: 'nurikabe', hitori: 'hitori', kenken: 'kenken', hexslither: 'hexslither', lightup: 'lightup', kakuro: 'kakuro', masyu: 'masyu', nonogram: 'nonogram' };
 
 /** URL slug of a game (same as its page path; Sudoku lives at /play). */
@@ -25,11 +26,11 @@ export const gameFromSlug = (slug: string): GameId | null =>
 export const rankPath = (locale: string, game: GameId) => `/${locale}/ranking/${rankSlug(game)}`;
 export const rankImagePath = (game: GameId, locale: string) => `/api/ranking/${rankSlug(game)}?l=${locale === 'en' ? 'en' : 'ko'}`;
 /** Games ranked by wins against AI (네모 세기 and 결합 use solo challenges instead; 라이어 has no AI, it has its 공개방 승점 ranking). */
-export const hasHall = (game: GameId) => game !== 'ice_delivery' && game !== 'puzzle_cube' && game !== 'parking' && game !== 'puzzle_snug' && game !== 'three_doors' && game !== 'fog_slither' && game !== 'hidden_word_liar' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'nemo_count' && game !== 'gyulhap' && game !== 'slitherlink' && game !== 'blockstack' && game !== 'blockglass' && game !== 'masyu' && game !== 'nonogram' && game !== 'starbattle' && game !== 'nurikabe' && game !== 'hitori' && game !== 'kenken' && game !== 'hexslither' && game !== 'lightup' && game !== 'kakuro' && game !== 'binairo' && game !== 'onestroke' && game !== 'colorlink' && game !== 'magicswap' && game !== 'merge2048' && game !== 'equation_signal' && game !== 'equation_tower' && game !== 'mystery_sign';
+export const hasHall = (game: GameId) => game !== 'puzzle_half' && game !== 'ice_delivery' && game !== 'puzzle_cube' && game !== 'parking' && game !== 'puzzle_snug' && game !== 'three_doors' && game !== 'fog_slither' && game !== 'hidden_word_liar' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'nemo_count' && game !== 'gyulhap' && game !== 'slitherlink' && game !== 'blockstack' && game !== 'blockglass' && game !== 'masyu' && game !== 'nonogram' && game !== 'starbattle' && game !== 'nurikabe' && game !== 'hitori' && game !== 'kenken' && game !== 'hexslither' && game !== 'lightup' && game !== 'kakuro' && game !== 'binairo' && game !== 'onestroke' && game !== 'colorlink' && game !== 'magicswap' && game !== 'merge2048' && game !== 'equation_signal' && game !== 'equation_tower' && game !== 'mystery_sign';
 /** Games whose all-time 1st holds the c-{game} icon. 퍼즐띵크 큐브's ranking starts over every three days: its 1st gets cb-king instead. */
-export const hasCrown = (game: GameId) => game !== 'puzzle_cube' && game !== 'ice_delivery';
+export const hasCrown = (game: GameId) => game !== 'puzzle_half' && game !== 'puzzle_cube' && game !== 'ice_delivery';
 /** Open-match ranking (every game but Sudoku and the solo-only ones). */
-export const hasOpen = (game: GameId) => game !== 'ice_delivery' && game !== 'puzzle_cube' && game !== 'parking' && game !== 'puzzle_snug' && game !== 'three_doors' && game !== 'fog_slither' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'sudoku';
+export const hasOpen = (game: GameId) => game !== 'puzzle_half' && game !== 'ice_delivery' && game !== 'puzzle_cube' && game !== 'parking' && game !== 'puzzle_snug' && game !== 'three_doors' && game !== 'fog_slither' && game !== 'proposition_go' && game !== 'hidden_word' && game !== 'hidden_word_plus' && game !== 'sudoku';
 
 async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -73,7 +74,7 @@ export async function fetchGameRanking(game: GameId): Promise<GameRanking> {
 export function podium(r: GameRanking): { name: string; stat: string }[] {
   if (r.maps) return r.maps.slice(0, 3).map((x) => ({ name: x.nickname, stat: `${x.score}` }));
   if (r.liar) return r.liar.slice(0, 3).map((x) => ({ name: x.nickname, stat: `${x.points}P` }));
-  if (r.scores?.length) return r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: r.game === 'puzzle_cube' ? fmtCube(x.score) : x.score.toLocaleString() }));
+  if (r.scores?.length) return r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: r.game === 'puzzle_cube' ? fmtCube(x.score) : r.game === 'puzzle_half' ? accOf(x.score) : x.score.toLocaleString() }));
   if (r.hall.length) return r.hall.slice(0, 3).map((x) => ({ name: x.nickname, stat: `${x.wins}W` }));
   if (r.nemo) {
     const list = r.nemo.hard.length ? r.nemo.hard : r.nemo.normal.length ? r.nemo.normal : r.nemo.easy;

@@ -486,6 +486,11 @@ const LOOKS: Record<GameId, Look> = {
     body: ['#ffb4b0', '#d4202c', '#4c0408'], metal: 'gold', gem: '#9fe3ff', glow: '#ff7a7e',
     pat: () => <path d="M20 84 C34 90 66 90 80 84" fill="none" stroke="#ffd23e" strokeOpacity=".8" strokeWidth="2.4" strokeLinecap="round" />,
   },
+  // 퍼즐하프: never given (its day's 1st gets hf-first: puzzleHalf/HalfIcons); kept for the type.
+  puzzle_half: {
+    body: ['#ffc9bd', '#a8325a', '#1a0a2a'], metal: 'gold', gem: '#3f8cff', glow: '#ff6b57',
+    pat: () => <path d="M50 24 V92" stroke="#ffd84a" strokeOpacity=".8" strokeWidth="2.4" strokeLinecap="round" />,
+  },
   // 퍼즐띵크 큐브: never given (its 1st place holds cb-king for three days: puzzleCube/CubeIcons); kept for the type.
   puzzle_cube: {
     body: ['#9fc4ff', '#1d3f86', '#060d24'], metal: 'gold', gem: '#ffd21a', glow: '#5aa2ff',

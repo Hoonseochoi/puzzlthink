@@ -54,6 +54,7 @@ const GAME_RENDERS: Record<(typeof GAME_THUMBS)[number], () => Promise<Render>> 
   janggi: () => import('@/app/[locale]/janggi/opengraph-image').then((m) => m.render),
   kakuro: () => import('@/app/[locale]/kakuro/opengraph-image').then((m) => m.render),
   parking: () => import('@/app/[locale]/parking/opengraph-image').then((m) => m.render),
+  'puzzle-half': () => import('@/app/[locale]/puzzle-half/opengraph-image').then((m) => m.render),
   'puzzle-cube': () => import('@/app/[locale]/puzzle-cube/opengraph-image').then((m) => m.render),
   'ice-delivery': () => import('@/app/[locale]/ice-delivery/opengraph-image').then((m) => m.render),
   'puzzle-snug': () => import('@/app/[locale]/puzzle-snug/opengraph-image').then((m) => m.render),

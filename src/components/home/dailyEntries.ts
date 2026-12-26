@@ -5,8 +5,9 @@ import type { GameId } from '@/lib/gameCatalog';
 import { ICE_SEASON_END } from '@/lib/homeToday';
 import { timeLeft, useNow } from '@/lib/useNow';
 import type { HomeBoard } from './useHomeBoard';
+import { accOf } from '@/lib/half/share';
 
-export type DailyEntry = { key: string; href: '/puzzle-cube' | '/proposition-go' | '/parking' | '/ice-delivery' | '/fog-slither' | '/region-war'; game?: GameId; name: string; done: boolean; sub: string };
+export type DailyEntry = { key: string; href: '/puzzle-half' | '/puzzle-cube' | '/proposition-go' | '/parking' | '/ice-delivery' | '/fog-slither' | '/region-war'; game?: GameId; name: string; done: boolean; sub: string };
 
 /** "2일 남음" / "3시간 남음" / "12분 남음". */
 export function useTimeLeft() {
@@ -30,6 +31,7 @@ export function useDailyEntries(board: HomeBoard | null | undefined, region: str
   const me = board?.me ?? null;
   const cube = me?.cube;
   const entries: Omit<DailyEntry, 'name'>[] = [
+    ...(board?.halfOpen ? [{ key: 'half', href: '/puzzle-half', game: 'puzzleHalf', done: me?.halfMe?.acc != null, sub: me?.halfMe?.acc != null ? t('halfDone', { n: accOf(me.halfMe.acc) }) : me?.halfMe?.n ? t('halfLeft', { n: 10 - me.halfMe.n }) : t('s_half') } as const] : []),
     { key: 'cube', href: '/puzzle-cube', game: 'puzzleCube', done: cube?.ms != null, sub: cube?.ms != null ? t('cubeDone', { s: (cube.ms / 1000).toFixed(1) }) : cube?.left === 0 ? t('cubeOut') : cube && cube.left < 3 ? t('cubeLeft', { n: cube.left }) : t('s_cube') },
     { key: 'prop', href: '/proposition-go', game: 'propositionGo', done: me?.prop === 'clear', sub: me?.prop === 'clear' ? t('propDone') : me?.prop === 'running' ? t('propRunning') : me?.prop ? t('propOut') : t('s_prop') },
     { key: 'parking', href: '/parking', game: 'parking', done: !!me?.parking, sub: me?.parking ? t('parkingDone', { n: me.parking }) : t('s_parking') },
