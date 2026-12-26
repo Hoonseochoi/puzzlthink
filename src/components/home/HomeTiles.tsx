@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import type { CatalogGame } from '@/lib/gameCatalog';
 import { pushRecent } from '@/lib/recentGames';
 import { GameArt, NewBadge, Picture } from '../GamePicture';
+import { Stone } from '../StoneAvatar';
 import { type HomeSection, homeClick } from './homeClick';
 
 export { GameArt, NewBadge, Picture };
@@ -71,8 +72,11 @@ export function GameTile({ game, section, sub, isNew = false, dark = false, widt
 
 const NUMERAL: CSSProperties = { WebkitTextStroke: '4px #17201e', paintOrder: 'stroke fill', fontFamily: 'Georgia, "Times New Roman", serif' };
 
-/** A place in the chart: the picture with its number standing on the corner. */
-export function ChartTile({ game, place, sub }: { game: CatalogGame; place: number; sub: string }) {
+/**
+ * A place in the chart: the picture with its number standing on the corner. Under the name, who holds the game's #1 now
+ * (their own profile icon and nickname, from home_board's `tops`); until that is known, or for a game with no #1, its genre.
+ */
+export function ChartTile({ game, place, sub, top }: { game: CatalogGame; place: number; sub: string; top?: { name: string; stone: string | null } }) {
   const tc = useTranslations('Common');
   const t = useTranslations('HomeToday');
   return (
@@ -84,7 +88,14 @@ export function ChartTile({ game, place, sub }: { game: CatalogGame; place: numb
         </span>
         <span className={`mt-2 block ${place > 9 ? 'pl-[58px] lg:pl-[68px]' : 'pl-[38px] lg:pl-[46px]'}`}>
           <b className="block truncate text-[13.5px] font-black leading-[18px] tracking-[-0.04em] lg:text-[15.5px] lg:leading-5"><span className="sr-only">{t('rank', { n: place })} </span>{tc(game.id)}</b>
-          <span className="block truncate text-[11px] font-bold leading-4 tracking-[-0.02em] text-black/55 lg:text-[12.5px]">{sub}</span>
+          {top ? (
+            <span data-chart-top className="flex h-4 items-center gap-1 text-[11px] font-bold leading-4 tracking-[-0.02em] text-black/65 lg:text-[12.5px]">
+              <Crown size={10} aria-hidden className="shrink-0 fill-[#f2c53d] text-[#b97c0c]" />
+              {/* the icon home_board sent: no look-up of everyone's icons, covers or borders on the home page */}
+              <Stone name={top.name} size={16} stone={top.stone} cover={false} border={0} />
+              <span className="min-w-0 truncate"><span className="sr-only">{t('topHolder')} </span>{top.name}</span>
+            </span>
+          ) : <span className="block truncate text-[11px] font-bold leading-4 tracking-[-0.02em] text-black/55 lg:text-[12.5px]">{sub}</span>}
         </span>
       </Link>
     </li>

@@ -13,6 +13,8 @@ export type HomeBoard = {
   chart: string[];
   region: { ends: string } | null;
   ice: boolean;
+  /** Who holds a chart game's #1 (stats id → nickname and their profile icon); absent on an older database. */
+  tops?: Record<string, { name: string; stone: string | null }>;
   /** Today's own clears; null for a guest. */
   me: {
     cube: { ms: number | null; left: number } | null;
