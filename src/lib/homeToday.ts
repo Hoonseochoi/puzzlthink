@@ -41,6 +41,13 @@ export function byChart(games: readonly CatalogGame[], chart: readonly string[] 
   return games.map((g, i) => ({ g, k: at.get(g.id) ?? 1000 + i })).sort((a, b) => a.k - b.k).map((x) => x.g);
 }
 
+/** home_board()'s `tops` (by stats id) by catalog id. */
+export function topsByGame<T>(tops: Record<string, T> | undefined): Map<GameId, T> {
+  const out = new Map<GameId, T>();
+  for (const [stats, top] of Object.entries(tops ?? {})) { const id = CATALOG_ID.get(stats); if (id) out.set(id, top); }
+  return out;
+}
+
 /** The last live order this page has seen, for a list that must not reorder under a finger: the phone menu keeps the order it opened with. */
 let lastChart: readonly string[] | undefined;
 export const rememberChart = (chart: readonly string[]) => { lastChart = chart; };

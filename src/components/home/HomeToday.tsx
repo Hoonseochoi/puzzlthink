@@ -6,7 +6,7 @@
  * a single column (`order` puts the rail's 지금 in its place), from 1024px a main column with a rail beside it and
  * full-width rows under both. src/lib/homeToday.ts has the switch back to the old home (HomeClient).
  */
-import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, Play, Plus } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -14,7 +14,7 @@ import { joinLobby } from '@/lib/aiLobby';
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { GENRE, GENRE_LABEL } from '@/lib/gameGenre';
 import { PUZZLE } from '@/lib/gameGroups';
-import { HOME_SEARCH_EVENT, ICE_SEASON_END, QUICK, byChart, isNewGame, newGames, releaseDay } from '@/lib/homeToday';
+import { HOME_SEARCH_EVENT, ICE_SEASON_END, QUICK, byChart, isNewGame, newGames, releaseDay, topsByGame } from '@/lib/homeToday';
 import { PUZZLE_CRIME_ART } from '@/lib/puzzleCrime';
 import { type Glance, fetchGlance } from '@/lib/regionWar';
 import { useNow } from '@/lib/useNow';
@@ -173,6 +173,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
   // 퍼즐 크라임's first episode is in the catalogue but has its own card; 산타's game leaves the rows with its season
   const all = useAppGames().filter((g) => g.id !== 'missingStudy' && (g.id !== 'iceDelivery' || now < ICE_SEASON_END));
   const chart = byChart(all, board?.chart);
+  const tops = useMemo(() => topsByGame(board?.tops), [board?.tops]);
   const fresh = newGames(all, now);
   const originals = chart.filter((g) => g.original);
   // the shelves leave out what stands right above them: the chart's first three and the ORIGINAL band
@@ -235,7 +236,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
           {/* what others play: an order, never a number */}
           <section className={SEC}>
             <SectionHead title={t('chart')} note={t('chartNote')} />
-            <Shelf label={t('chart')} className="mt-2.5 [&>ul]:pb-0">{chart.slice(0, 10).map((g, i) => <ChartTile key={g.id} game={g} place={i + 1} sub={genre(g.id)} />)}</Shelf>
+            <Shelf label={t('chart')} className="mt-2.5 [&>ul]:pb-0">{chart.slice(0, 10).map((g, i) => <ChartTile key={g.id} game={g} place={i + 1} sub={genre(g.id)} top={tops.get(g.id)} />)}</Shelf>
           </section>
 
           {/* the shows */}
