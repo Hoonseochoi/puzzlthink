@@ -11,6 +11,16 @@ export const LINK_COLORS = [
   { fill: '#f05aa8', hi: '#ff9fcf', lo: '#a82a6b', eye: '#ffffff' },
 ];
 
+/** More than seven pairs (지역대전's big boards): 24 colours, told apart by the letter on each stone as well. */
+const HUES = [4, 214, 46, 140, 268, 26, 326, 184, 84, 236, 350, 160, 300, 200, 62, 116, 14, 252, 36, 172, 336, 100, 284, 226];
+export const WIDE_COLORS = HUES.map((h, i) => {
+  const deep = i >= 12, light = (h > 40 && h < 95) || h === 116; // the second dozen is darker, so near hues differ in depth too
+  const l = (light ? 56 : 58) - (deep ? 18 : 0);
+  return { fill: `hsl(${h} ${deep ? 62 : 84}% ${l}%)`, hi: `hsl(${h} 90% ${l + 20}%)`, lo: `hsl(${h} 70% ${l - 22}%)`, eye: light && !deep ? '#2a2000' : '#ffffff' };
+});
+/** The letter on pair k's stones (1 = A). */
+export const pairLetter = (k: number) => String.fromCharCode(64 + k);
+
 export type StoneColor = { fill: string; hi: string; lo: string; eye: string };
 
 /**

@@ -4,15 +4,16 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ChevronLeft, ChevronRight, Scissors, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { type Glance, teamName, teamOf } from '@/lib/regionWar';
+import { type Glance, NY27_END, NY27_FROM, teamName, teamOf } from '@/lib/regionWar';
 import { type HalfTop, halfTop3 } from '@/lib/halfApi';
 import { accOf } from '@/lib/half/share';
 import { useAuth } from '../AuthProvider';
 import { Stone } from '../StoneAvatar';
 import SkinDecor, { SkinPattern, useHeroSkin } from '../BannerSkin';
-import { MiniBoard } from '../slitherlink/region/MiniBoard';
+import RegionArt, { RegionArtStyle } from '../slitherlink/region/RegionArt';
 import TowerArt from '../puzzleTower/TowerArt';
 import { HalfHeroArt } from '../puzzleHalf/HalfArt';
+import { useNow } from '@/lib/useNow';
 import type { Races } from './homeData';
 import { useHomeEvents } from './homeData';
 import { homeClick } from './homeClick';
@@ -46,6 +47,7 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const left = useTimeLeft();
   const { user } = useAuth();
   const war = useHeroSkin('region');
+  const today = useNow();
   const events = useHomeEvents(races);
   const [at, setAt] = useState(0);
   const [ready, setReady] = useState(false);
@@ -84,11 +86,14 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
     key: 'ep2-slides', href: '/puzzle-mansion', hash: 'enter', icon: <Search size={13} />, tag: t('mansionTag'), title: t('crimeTitle'), sub: t('mansionSub'), subLong: t('mansionSubLong'), cta: user ? t('crimeCta') : t('mansionCta'),
     bg: '#120f12', accent: '#f0c46a', ink: '#1b1206', decor: null, art: <HomeMansionSlides />,
   });
+  // 지역대전: the eight games on the lit map; the 2027 New Year season's sky from the evening before it until it ends (the
+  // stored HTML can be days old, so the dates are read only once the browser has the card)
+  const ny = ready && today > NY27_FROM - 86_400_000 && today < NY27_END, soon = ny && today < NY27_FROM;
   if (region !== null) cards.push({
-    key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: ends ?? t('picks'), title: t('regionTitle'), sub: t('regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
-    bg: war.bg, accent: '#ffd36e', ink: '#17201e', decor: <SkinPattern look={war.look} />,
-    leader: glance && (leader ? <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-black lg:text-[14px]"><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color }} /><span className="truncate">{t('regionTop', { team: teamName(leader.id, locale), score: glance.leader?.score ?? 0 })}</span></span> : <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span>),
-    art: <MiniBoard owners={glance?.owners ?? null} className="absolute -bottom-4 -right-6 h-[160px] w-[160px] rotate-[7deg] sm:right-6 sm:h-[236px] sm:w-[236px] lg:-bottom-8 lg:right-4 lg:h-[270px] lg:w-[270px] xl:right-10 xl:h-[330px] xl:w-[330px]" />,
+    key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: soon ? t('regionNySoon') : ends ?? t('picks'), title: t(ny ? 'regionNyTitle' : 'regionTitle'), sub: t(ny ? 'regionNySub' : 'regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
+    bg: ny ? 'radial-gradient(80% 120% at 78% 55%, rgba(255,150,50,.5), transparent 68%), linear-gradient(180deg, #14062c 0%, #4a0c34 52%, #8f1424 100%)' : war.bg, accent: '#ffd36e', ink: '#17201e', decor: ny ? null : <SkinPattern look={war.look} />,
+    leader: !ny && glance && (leader ? <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-black lg:text-[14px]"><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color }} /><span className="truncate">{t('regionTop', { team: teamName(leader.id, locale), score: glance.leader?.score ?? 0 })}</span></span> : <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span>),
+    art: <><RegionArtStyle /><RegionArt id="rwhero" shape="square" newYear={ny} className="absolute -bottom-4 -right-[30px] h-[196px] w-[196px] overflow-visible sm:-right-1 sm:h-[256px] sm:w-[256px] lg:-bottom-3 lg:right-3 lg:h-[350px] lg:w-[350px] xl:right-16 xl:h-[356px] xl:w-[356px]" /></>,
   });
   const PODIUM = 'absolute right-3 top-1/2 -translate-y-1/2 sm:right-8 sm:[zoom:1.25] lg:right-6 xl:right-10 xl:[zoom:1.75]';
   // The stored HTML can be days old, and these cards change by the week and the day: they come with the browser.

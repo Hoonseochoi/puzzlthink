@@ -70,7 +70,7 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   'puzzle-tower': ['Kakuro', 'Logic'],
   'recap': ['GameGate', 'Home', 'HomeApp', 'Lab', 'OpenMatch'],
   'records': ['Lab', 'MatchText', 'OpenRanking'],
-  'region-war': ['BugReport', 'FlagNotice', 'PlayerStrip', 'RegionWar'],
+  'region-war': ['BugReport', 'FlagNotice', 'Logic', 'PlayerStrip', 'PuzzleSnug', 'RegionWar'],
   'replay': ['FlipOmok', 'Janggi', 'LaserJanggi', 'MatchText', 'Monorail', 'Replay', 'RussianJanggi', 'WallGo'],
   'russian-janggi': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'RussianJanggi', 'RussianJanggiGuide', 'RussianJanggiOnline'],
   'russian-roulette': ['BugReport', 'GameGate', 'Kakuro', 'Logic', 'Monorail', 'OpenPractice', 'OpenRoom', 'PlayerStrip', 'PropositionGo', 'RussianRoulette', 'RussianRouletteOnline', 'RussianRouletteTutorial'],

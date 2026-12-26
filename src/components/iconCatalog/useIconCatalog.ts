@@ -12,6 +12,7 @@ import { shareEventOpen } from '@/lib/shareEvent';
 import { ICE_SEASON_END } from '@/lib/homeToday';
 import { BUILT_AT } from '@/lib/season';
 import { subscribeSeason } from '@/lib/useSeason';
+import { NY27_END } from '@/lib/regionWar';
 import { TD_CURSE_STREAK, curseOneIn } from '@/lib/threeDoors';
 import { MY_ICON_ANCHOR } from '../StonePicker';
 import { STONE_COLORS } from '../StoneAvatar';
@@ -63,21 +64,23 @@ export const CROWN_GAMES = inListOrder((Object.keys(CERT_GAMES) as GameId[]).fil
 const HARD = inListOrder(HARD_GAMES);
 
 /** Low → high, as the icons themselves rank (IconUnlock's weights). */
-const REGION_ORDER: RegionTier[] = ['join', 'badge', 'king', 'pt1', 'champ-3', 'champ-2', 'champ-1', 'throne'];
+const REGION_ORDER: RegionTier[] = ['join', 'badge', 'king', 'pt1', 'ny27', 'ny27-1', 'champ-3', 'champ-2', 'champ-1', 'throne'];
 /**
  * rw-win: only seasons before 퍼즐띵크 지역대전 (from 2026-12-21) gave it; every season since gives rw-pt1 in its place
  * (rw_settings.pt_from in 20271230100000_pt_region_war.sql). The browser has no copy of that date, so it is written here.
  */
 const REGION_OVER: RegionTier[] = REGION_TIERS.filter((tier) => tier === 'win');
+/** The 2027 New Year season's two: earned until it ends. */
+const REGION_NY27: RegionTier[] = ['ny27', 'ny27-1'];
 const lowToHigh = <T,>(podium: readonly T[]) => [...podium].reverse();
 const PLACES = [3, 2, 1] as const;
 
 /** What can be earned at a moment: the 피스 경쟁전 week, and whether the two dated events still run. */
-const windowsAt = (ms: number) => `${piecePeriodOf(ms)}|${shareEventOpen(ms) ? 1 : 0}|${ms < ICE_SEASON_END ? 1 : 0}`;
+const windowsAt = (ms: number) => `${piecePeriodOf(ms)}|${shareEventOpen(ms) ? 1 : 0}|${ms < ICE_SEASON_END ? 1 : 0}|${ms < NY27_END ? 1 : 0}`;
 /** Read on the player's clock; while hydrating, as of the build, like every dated thing on a stored page (useSeason). */
 function useWindows() {
-  const [week, share, ice] = useSyncExternalStore(subscribeSeason, () => windowsAt(Date.now()), () => windowsAt(BUILT_AT)).split('|').map(Number);
-  return { week, share: share === 1, ice: ice === 1 };
+  const [week, share, ice, ny27] = useSyncExternalStore(subscribeSeason, () => windowsAt(Date.now()), () => windowsAt(BUILT_AT)).split('|').map(Number);
+  return { week, share: share === 1, ice: ice === 1, ny27: ny27 === 1 };
 }
 
 /**
@@ -92,7 +95,7 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
   const tr = useTranslations('Records');
   const champ = useChampName();
   const en = useLocale() === 'en';
-  const { week, share, ice } = useWindows();
+  const { week, share, ice, ny27 } = useWindows();
 
   return useMemo(() => {
     const keep = t('noteKeep');
@@ -128,7 +131,7 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       row('crime1', t('rowCrime', { n: 1 }), crime('pc', 'crimeDesc', detectiveNameKey, '/missing-study', { base: DETECTIVE_CASE, grades: DETECTIVE_GRADES, badges: [], ranks: DETECTIVE_RANKS })),
       row('crime2', t('rowCrime', { n: 2 }), crime('pm', 'mansionDesc', mansionNameKey, '/puzzle-mansion', { base: MANSION_CASE, grades: MANSION_GRADES, badges: MANSION_BADGES, ranks: MANSION_RANKS })),
       ...(ep3 ? [row('crime3', t('rowCrime', { n: 3 }), crime('pg', 'contestDesc', contestNameKey, '/puzzle-contest', { base: CONTEST_CASE, grades: CONTEST_GRADES, badges: CONTEST_BADGES, ranks: CONTEST_RANKS }))] : []),
-      row('region', t('rowRegion'), REGION_ORDER.map((x) => icon(`rw-${x}`, ti(regionNameKey(x)), t(`regionDesc_${regionKey(x)}`), [{ label: t('goRegion'), href: '/region-war' }]))),
+      row('region', t('rowRegion'), REGION_ORDER.filter((x) => ny27 || !REGION_NY27.includes(x)).map((x) => icon(`rw-${x}`, ti(regionNameKey(x)), t(`regionDesc_${regionKey(x)}`), [{ label: t('goRegion'), href: '/region-war' }]))),
       row('parking', t('rowParking'), PK_TIERS.map((x) => icon(`pk-${x}`, ti(pkNameKey(x)), t(`pkDesc_${x}`), [game('/parking')]))),
       row('snug', t('rowSnug'), PS_TIERS.map((x) => icon(`ps-${x}`, ti(psNameKey(x)), t(`psDesc_${x}`), [game('/puzzle-snug')]))),
       row('doors', t('rowDoors'), [
@@ -189,6 +192,7 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       ...(week > 1 ? [row('pastPiece', t('rowPastPiece'), Array.from({ length: week - 1 }, (_, i) => week - 1 - i)
         .flatMap((w) => PLACES.map((place) => gone(piece(w, place, t('howPastPiece', { week: w, place }), '')))))] : []),
       row('pastRegion', t('rowPastRegion'), REGION_OVER.map((x) => gone(icon(`rw-${x}`, ti(regionNameKey(x)), t('howPastRegionWin'), [{ label: t('goRegion'), href: '/region-war' }])))),
+      ...(ny27 ? [] : [row('pastRegionNy27', t('rowPastRegion'), REGION_NY27.map((x) => gone(icon(`rw-${x}`, ti(regionNameKey(x)), t(`regionDesc_${regionKey(x)}`), [{ label: t('goRegion'), href: '/region-war' }]))))]),
       ...(ice ? [] : [row('santa', t('rowSanta'), santaIcons.map(gone))]),
       ...(share ? [] : [row('share', t('rowShare'), shareIcons.map(gone))]),
       ...(PLAY_TESTER_RECRUIT_OPEN ? [] : [row('tester', t('rowTester'), testerIcons.map(gone))]),
@@ -205,5 +209,5 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       { id: 'over', title: t('secOver'), rows: hide(over) },
     ];
     return sections.filter((s) => s.rows.length > 0);
-  }, [t, ti, tr, champ, en, week, share, ice, appGift, ep3]);
+  }, [t, ti, tr, champ, en, week, share, ice, ny27, appGift, ep3]);
 }
