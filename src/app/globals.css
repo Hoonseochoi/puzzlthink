@@ -938,3 +938,36 @@ html.pc-hold .pc-screen[data-cube-screen] { overscroll-behavior: none; touch-act
 @keyframes pc-ka-end { from { opacity: 1; transform: scale(.93) rotate(-3deg); } to { opacity: 1; transform: none; } }
 .pc-ka-spark { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pc-ka-spark .5s cubic-bezier(.2, .9, .3, 1.5) forwards; }
 @keyframes pc-ka-spark { from { opacity: 0; transform: scale(0) rotate(-40deg); } to { opacity: 1; transform: none; } }
+
+/* ── 퍼즐하프 (puzzleHalf/*): a dark stage lit coral from the left and blue from the right, the two halves of every cut ── */
+.hf-bg { background: radial-gradient(70% 55% at 0% 38%, rgba(255, 107, 87, .24), transparent 70%), radial-gradient(70% 55% at 100% 62%, rgba(63, 140, 255, .26), transparent 70%), #150e1f; }
+html.hf-hold { overflow: hidden; overscroll-behavior: none; }
+.hf-screen { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+html.hf-hold .hf-screen.overflow-hidden { touch-action: none; overscroll-behavior: none; }
+.hf-cta { background: linear-gradient(100deg, #ff6b57 0%, #ff5470 100%); color: #fff; box-shadow: 0 10px 26px rgba(255, 90, 90, .32), inset 0 1.5px 0 rgba(255, 255, 255, .38); transition: transform .12s, filter .12s; }
+.hf-cta:hover { filter: brightness(1.07); }
+.hf-cta:active { transform: scale(.975); }
+.hf-lean { transition: width .75s cubic-bezier(.3, 1.9, .45, 1); }
+.hf-pip { animation: hf-pip .5s cubic-bezier(.3, 1.8, .5, 1) both; }
+@keyframes hf-pip { from { transform: scale(.4, 3.4); filter: brightness(2); } }
+.hf-now { animation: hf-now 1.4s ease-in-out infinite; }
+@keyframes hf-now { 50% { opacity: .35; } }
+.hf-rise { animation: hf-rise .26s cubic-bezier(.2, .9, .3, 1.12) both; }
+@keyframes hf-rise { from { opacity: 0; transform: translateY(18px); } }
+.hf-stamp { animation: hf-stamp .42s cubic-bezier(.2, 1.5, .4, 1) both; transform-origin: 0 60%; }
+@keyframes hf-stamp { from { opacity: 0; transform: scale(2.1) rotate(-9deg); } }
+.hf-pop { animation: hf-pop .4s cubic-bezier(.25, 1.6, .45, 1) both; }
+@keyframes hf-pop { from { opacity: 0; transform: scale(.55) translateY(12px); } }
+.hf-float { animation: hf-float 5s ease-in-out infinite; }
+@keyframes hf-float { 50% { transform: translateY(-6px) rotate(2deg); } }
+.hf-hand { offset-path: path('M57 6 L43 94'); animation: hf-hand 2.2s cubic-bezier(.5, 0, .3, 1) infinite; }
+@keyframes hf-hand { 0%, 12% { offset-distance: 0%; opacity: 0; } 20% { opacity: 1; } 78% { offset-distance: 100%; opacity: 1; } 90%, 100% { offset-distance: 100%; opacity: 0; } }
+/* the title screen: the blade crosses, the heart falls in two, the numbers come up; it stays cut */
+.hf-ka-whole { animation: hf-ka-whole 1s linear both; }
+@keyframes hf-ka-whole { 0%, 99% { opacity: 1; } to { opacity: 0; } }
+.hf-ka-blade { stroke-dasharray: 1; animation: hf-ka-blade .7s .66s cubic-bezier(.6, 0, .3, 1) both; }
+@keyframes hf-ka-blade { from { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+.hf-ka-half { transform-box: view-box; transform-origin: 5000px 5000px; transform: translate(var(--hx), var(--hy)) rotate(var(--hr)); animation: hf-ka-half .7s .98s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+@keyframes hf-ka-half { from { opacity: 0; transform: none; } 1% { opacity: 1; } }
+.hf-ka-num { transform-box: fill-box; transform-origin: center; animation: hf-pop .45s 1.5s cubic-bezier(.25, 1.6, .45, 1) both; }
+@media (prefers-reduced-motion: reduce) { .hf-lean { transition: none; } .hf-pip, .hf-now, .hf-rise, .hf-stamp, .hf-pop, .hf-float, .hf-hand, .hf-ka-half, .hf-ka-num { animation: none; } .hf-ka-whole, .hf-ka-blade { animation: none; opacity: 0; } }

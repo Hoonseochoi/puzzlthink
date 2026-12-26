@@ -6,6 +6,7 @@
 import { getSupabase } from '@/lib/supabase';
 import { fmtCube } from '@/lib/cube/time';
 import type { GameId } from '@/lib/stats';
+import { accOf } from '@/lib/half/share';
 
 export const REVIEW_MAX = 300;
 /** Games that take stars only: a text could give 미스터리 사인's hidden rule away (the server refuses it too). */
@@ -13,7 +14,7 @@ export const STARS_ONLY: ReadonlySet<GameId> = new Set<GameId>(['mystery_sign'])
 
 export type ReviewRecord = {
   kind: 'versus' | 'clears' | 'plays'; plays: number; wins: number;
-  best: { t: 'ms' | 'score' | 'rooms' | 'mins'; v: number; level?: 'hard' | 'normal' | 'easy' } | null;
+  best: { t: 'ms' | 'acc' | 'score' | 'rooms' | 'mins'; v: number; level?: 'hard' | 'normal' | 'easy' } | null;
 };
 export type GameReview = {
   id: number; nickname: string | null; staff: boolean; stone: string | null; stars: number; body: string; at: number;
@@ -72,6 +73,7 @@ const LEVEL = { ko: { hard: '어려움', normal: '보통', easy: '쉬움' }, en:
 export function bestLine(game: GameId, b: NonNullable<ReviewRecord['best']>, en: boolean): string {
   const n = (x: number) => x.toLocaleString(en ? 'en-US' : 'ko-KR');
   if (b.t === 'ms') { const time = game === 'puzzle_cube' ? fmtCube(b.v) : clock(b.v); return en ? `best ${time}` : `최고 ${time}`; }
+  if (b.t === 'acc') return en ? `best accuracy ${accOf(b.v)}` : `최고 정확도 ${accOf(b.v)}`; // 퍼즐하프
   if (b.t === 'rooms') return en ? `best ${n(b.v)} rooms` : `최고 ${n(b.v)}개 방`;
   if (b.t === 'mins') return en ? `${n(b.v)} in the fewest moves` : `최소 이동 ${n(b.v)}판`;
   const solved = game === 'mystery_sign' || game === 'equation_signal' || game === 'nemo_count'; // counted in problems, not points

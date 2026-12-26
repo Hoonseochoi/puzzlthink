@@ -12,6 +12,7 @@ import { regionNameKey } from './SlitherRegionIcons';
 import { gsbNameKey } from './goldSilverBronze/GsbIcons';
 import { chNameKey } from './choiceHoldem/ChIcons';
 import { pkNameKey } from './parking/ParkingIcons';
+import { hfNameKey } from './puzzleHalf/HalfIcons';
 import { cbNameKey } from './puzzleCube/CubeIcons';
 import { psNameKey } from './puzzleSnug/SnugIcons';
 import { sdNameKey } from './iceDelivery/IceIcons';
@@ -55,6 +56,7 @@ export function useIconLabel() {
     if (ref.kind === 'gsb') return t(gsbNameKey(ref.tier));
     if (ref.kind === 'choice') return t(chNameKey(ref.tier));
     if (ref.kind === 'parking') return t(pkNameKey(ref.tier));
+    if (ref.kind === 'half') return t(hfNameKey(ref.tier));
     if (ref.kind === 'cube') return t(cbNameKey(ref.tier));
     if (ref.kind === 'santa') return t(sdNameKey(ref.tier));
     if (ref.kind === 'snug') return t(psNameKey(ref.tier));
