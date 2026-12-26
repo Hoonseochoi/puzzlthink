@@ -294,14 +294,16 @@ function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: 
       })}
     </div>
     {map.caption && <p className="mt-1.5 text-[11px] font-bold text-white/45">{map.caption}</p>}
-    <div className="mt-2.5 grid grid-cols-3 gap-1.5">{map.rooms.map((r) => {
+    {/* only the rooms you can walk into. The plan above already shows the closed ones as dark, and repeating them here
+      *  as 「???」 turns the screen back into the list of locked doors we replaced. */}
+    <div className="mt-2.5 grid grid-cols-3 gap-1.5">{map.rooms.filter((r) => isOpen(r)).map((r) => {
       const st = stateOf(r);
       const left = st.total - st.got;
-      return <button key={r.id} type="button" data-room-btn={r.id} disabled={st.later} onClick={() => onRoom(r)}
-        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${st.later ? 'bg-white/[0.03] text-white/30 ring-white/5' : left > 0 || st.lock || st.fresh ? 'bg-[#101c30] ring-[#ffe29a]/40' : 'bg-[#101c30] ring-white/10'}`}>
+      return <button key={r.id} type="button" data-room-btn={r.id} onClick={() => onRoom(r)}
+        className={`ms-press relative rounded-xl px-2 py-2 text-left text-[12px] font-black ring-1 ${left > 0 || st.lock || st.fresh ? 'bg-[#101c30] ring-[#ffe29a]/40' : 'bg-[#101c30] ring-white/10'}`}>
         {st.fresh && <span className="absolute right-1.5 top-1.5 rounded-full bg-[#ffe29a] px-1 text-[8.5px] font-black tracking-wider text-[#1d160f]">NEW</span>}
-        <span className="block truncate pr-7">{st.later ? '???' : r.label}</span>
-        <span className={`block text-[10px] font-bold ${!st.later && st.total && !left ? 'text-[#8ff0c0]' : !st.later && (left > 0 || st.lock) ? 'text-[#ffe29a]' : 'text-white/45'}`}>{st.later ? laterText(r) : left > 0 ? `못 찾은 증거 ${left}` : st.lock ? '할 일이 있어요' : st.total ? `다 찾음 ${st.got}` : '둘러보기'}</span>
+        <span className="block truncate pr-7">{r.label}</span>
+        <span className={`block text-[10px] font-bold ${st.total && !left ? 'text-[#8ff0c0]' : left > 0 || st.lock ? 'text-[#ffe29a]' : 'text-white/45'}`}>{left > 0 ? `못 찾은 증거 ${left}` : st.lock ? '할 일이 있어요' : st.total ? `다 찾음 ${st.got}` : '둘러보기'}</span>
       </button>;
     })}</div>
   </div>;

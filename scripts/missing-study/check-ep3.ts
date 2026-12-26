@@ -392,6 +392,14 @@ const cardAt = new Map<string, string>();
   ok(ghostLock.length === 0 && ghostRoom.length === 0, ghostLock.length === 0 && ghostRoom.length === 0
     ? '자리가 가리키는 자물쇠와 방이 전부 있어요' : `없는 걸 가리키는 자리${list([...ghostLock, ...ghostRoom])}`);
 
+  // a room whose picture is not there draws 「그림 준비 중」 — the very thing we are replacing lists with
+  const scenePics = [...new Set([...rooms.map(({ r }) => r.scene?.pic), ...places.map((pl) => pl.map?.pic), ...places.map((pl) => pl.bg)].filter(Boolean) as string[])];
+  const artDir = path.join(REPO, 'public/puzzle-contest');
+  const missingPic = scenePics.filter((v) => !fs.existsSync(path.join(artDir, `${v}.webp`)));
+  ok(missingPic.length === 0, missingPic.length === 0
+    ? `방과 평면도 그림 ${scenePics.length}장이 전부 공개 폴더에 있어요`
+    : `그림이 없어서 「준비 중」이 뜰 자리${list(missingPic)}`);
+
   // boxes stay on the picture
   const offPlan = rooms.filter(({ r }) => r.x < 0 || r.y < 0 || r.x + r.w > 100 || r.y + r.h > 100).map(({ r }) => r.id);
   const offPic = spots.filter(({ s }) => s.x < 0 || s.y < 0 || s.x + s.w > 100 || s.y + s.h > 100).map(({ s }) => s.id);
