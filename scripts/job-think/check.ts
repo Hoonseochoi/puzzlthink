@@ -38,6 +38,10 @@ ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length,
 const keys = new Map<string, number[]>();
 for (const q of ALL_QUESTIONS) { const k = `${q.exam}/${q.type}`; keys.set(k, [...(keys.get(k) ?? []), q.answer]); }
 const share = [...keys].map(([k, a]) => { const top = Math.max(...[0, 1, 2, 3, 4].map((i) => a.filter((x) => x === i).length)); ok(`places ${k}`, top <= Math.round(a.length * 0.4), `one place holds ${top} of ${a.length} keys`); return top / a.length; });
+// The number of questions written in a set's title and description.
+const { JOB_TYPES, setOf } = await import('../../src/content/job/info');
+const { practiceOf } = await import('../../src/content/job/index');
+for (const t of JOB_TYPES) for (const text of [t.meta.title, t.meta.description]) ok(`copy ${setOf(t)}`, Number(text.match(/(\d+)(문제|개)/)?.[1]) === practiceOf(setOf(t)).length, `says ${text.match(/(\d+)(문제|개)/)?.[0]}, has ${practiceOf(setOf(t)).length}`);
 // The members' PDFs are made from the print pages by pdf.ts: a mock changed since then needs new ones, uploaded again.
 // The files are not in git; they are compared only where they are.
 const { MOCKS } = await import('../../src/content/job/mocks');
