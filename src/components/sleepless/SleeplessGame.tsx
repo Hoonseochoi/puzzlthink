@@ -584,7 +584,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     const l = LOCKS3.find((x) => x.id === id);
     if (!l) return [];
     const n = ep3.steps[id];
-    return [{ id, label: n?.title ?? l.title, note: n?.todo, solved: solved.has(id), open: ready(id) }];
+    // met: pressed on the door in the picture at least once, so the panel may give it a row
+    const sp = spotOfLock.get(id);
+    return [{ id, label: n?.title ?? l.title, note: n?.todo, solved: solved.has(id), open: ready(id), met: !!sp && found.spots.includes(sp) }];
   });
   const goal = actsOf.goal[act];
   // the seed's title where the run carries one. Acts are how WE cut the story; a player is never shown 「n막」,
@@ -708,7 +710,14 @@ function Desk({ onExit }: { onExit: () => void }) {
   return (
     <CardArtContext.Provider value={artLoader}>
     <Shell onExit={leave} {...exitAsk} bar={<>
-      <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-10 {now}</span>
+      {/* The clock says the time moved in its own chip. A pill floating over the screen had nowhere to go that was
+          not already someone's — the bar's chips at the top, a title under them, a room's list at the bottom — and
+          the one place the news belongs is the clock it is news about. The chip keeps its spot in the row, so
+          nothing moves around it; it only widens for the moment the old time is still being struck out. */}
+      <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff] transition-colors ${tick ? 'bg-[#0b1220] ring-1 ring-[#7fd8ff]/60' : 'bg-black/40'}`}>
+        <Clock size={13} />
+        {tick ? <><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={13} className="text-white/45" />{tick.to}</> : <>01-10 {now}</>}
+      </span>
       <Magnifiers n={st.tokens} />
       {!music.dataOff && <button type="button" aria-label={music.on ? '소리 끄기' : '소리 켜기'} aria-pressed={music.on} onClick={music.toggle} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10">
         {music.on ? <Volume2 size={17} className="text-white/70" /> : <VolumeX size={17} className="text-white/40" />}</button>}
@@ -772,9 +781,6 @@ function Desk({ onExit }: { onExit: () => void }) {
           right and cut the magnifier count in half on a phone. Every row up there is spoken for — the bar, then a
           screen's title — so it says its piece from the bottom, the same place the other passing notices use, just
           above the toast line so the two can stack rather than sit on each other. */}
-      {tick && !talk.length && !cuts.length && !talkTo && !actCard && <div className="ms-fade-up pointer-events-none fixed inset-x-0 bottom-[132px] z-[99] mx-auto flex w-fit items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 font-mono text-[12px] font-black ring-1 ring-[#7fd8ff]/60">
-        <Clock size={14} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={14} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span>
-      </div>}
       {run.askResume && <Sheet title="이어서 할까요?" onClose={() => run.setAskResume(false)}>
         <p className="text-[13.5px] font-bold text-white/70">지난번에 하던 데서 이어서 할 수 있어요.</p>
         <div className="mt-4 flex gap-2">
