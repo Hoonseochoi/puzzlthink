@@ -1,32 +1,41 @@
 import { prepare } from './prepare';
+import { PAPERS } from './papers';
 import type { JobDraft, JobExamId, JobQ, JobSetId, JobTypeId } from './types';
-import { syllogism, syllogismMock } from './questions/syllogism';
-import { condition, conditionMock } from './questions/condition';
-import { figure, figureMock } from './questions/figure';
-import { codes, codesMock } from './questions/code';
+import { syllogism } from './questions/syllogism';
+import { condition } from './questions/condition';
+import { figure } from './questions/figure';
+import { codes } from './questions/code';
 import { sequence } from './questions/sequence';
-import { verbal, verbalMock } from './questions/verbal';
-import { math, mathMock } from './questions/math';
-import { data, dataMock } from './questions/data';
-import { ncsProblem, ncsProblemMock } from './questions/ncsProblem';
-import { ncsData, ncsDataMock, ncsMath, ncsMathMock } from './questions/ncsMath';
-import { ncsVerbal, ncsVerbalMock } from './questions/ncsVerbal';
+import { verbal } from './questions/verbal';
+import { math } from './questions/math';
+import { data } from './questions/data';
+import { ncsProblem } from './questions/ncsProblem';
+import { ncsData, ncsMath } from './questions/ncsMath';
+import { ncsVerbal } from './questions/ncsVerbal';
+import { q as syllogism2 } from './questions/more/syllogism';
+import { q as condition2 } from './questions/more/condition';
+import { q as figure2 } from './questions/more/figure';
+import { q as codes2 } from './questions/more/code';
+import { q as sequence2 } from './questions/more/sequence';
+import { q as verbal2 } from './questions/more/verbal';
+import { q as math2 } from './questions/more/math';
+import { q as data2 } from './questions/more/data';
+import { q as document2 } from './questions/more/document';
+import { q as ncsMath2 } from './questions/more/ncsMath';
+import { q as ncsData2 } from './questions/more/ncsData';
+import { q as problem2 } from './questions/more/problem';
 
-type Pool = Partial<Record<JobSetId, JobQ[]>>;
-const pool = (exam: JobExamId, sets: Partial<Record<JobTypeId, JobDraft[]>>): Pool =>
-  Object.fromEntries(Object.entries(sets).map(([type, drafts]) => [`${exam}/${type}`, prepare(exam, type as JobTypeId, drafts)]));
+type Packs = Partial<Record<JobSetId, JobQ[][]>>;
+const packs = (exam: JobExamId, sets: Partial<Record<JobTypeId, JobDraft[][]>>): Packs =>
+  Object.fromEntries(Object.entries(sets).map(([type, list]) => [`${exam}/${type}`, list.map((drafts) => prepare(exam, type as JobTypeId, drafts))]));
 
-/** Practice questions by exam and type, in the order they are solved. */
-export const PRACTICE: Pool = {
-  ...pool('gsat', { syllogism, condition, figure, code: codes, sequence, verbal, math, data }),
-  ...pool('ncs', { document: ncsVerbal, math: ncsMath, data: ncsData, problem: ncsProblem }),
+/** Practice questions by exam and type, in 묶음 of about ten, each from easy to hard. */
+const PRACTICE: Packs = {
+  ...packs('gsat', { syllogism: [syllogism, syllogism2], condition: [condition, condition2], figure: [figure, figure2], code: [codes, codes2], sequence: [sequence, sequence2], verbal: [verbal, verbal2], math: [math, math2], data: [data, data2] }),
+  ...packs('ncs', { document: [ncsVerbal, document2], math: [ncsMath, ncsMath2], data: [ncsData, ncsData2], problem: [ncsProblem, problem2] }),
 };
-/** The rest of the same pool: questions kept for the mock exams, so that a mock is not a set solved before. */
-export const MOCK_Q: Pool = {
-  ...pool('gsat', { syllogism: syllogismMock, condition: conditionMock, figure: figureMock, code: codesMock, verbal: verbalMock, math: mathMock, data: dataMock }),
-  ...pool('ncs', { document: ncsVerbalMock, math: ncsMathMock, data: ncsDataMock, problem: ncsProblemMock }),
-};
-export const practiceOf = (set: JobSetId): JobQ[] => PRACTICE[set] ?? [];
-export const mockOf = (set: JobSetId): JobQ[] => MOCK_Q[set] ?? [];
-export const ALL_QUESTIONS: JobQ[] = [...Object.values(PRACTICE), ...Object.values(MOCK_Q)].flat();
+export const packsOf = (set: JobSetId): JobQ[][] => PRACTICE[set] ?? [];
+export const practiceOf = (set: JobSetId): JobQ[] => packsOf(set).flat();
+/** Questions kept for the mock exams are not in the practice sets, so that a mock is not a set solved before. */
+export const ALL_QUESTIONS: JobQ[] = [...Object.values(PRACTICE).flat(2), ...Object.values(PAPERS).flatMap((p) => p.flatMap((s) => s.questions))];
 export const questionById = (id: string) => ALL_QUESTIONS.find((q) => q.id === id);

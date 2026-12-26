@@ -30,7 +30,6 @@ export type JobExam = {
   look: JobLook;
   /** Areas in page order; the sets of each come from info.ts (`area`). */
   areas: { name: string; note: string }[];
-  mocks: string[];
   /** Article slugs, the most useful first. */
   reads: string[];
   dates: { note: string; rows: { when: string; what: string; from?: string; to?: string; url?: string }[] };
@@ -51,7 +50,6 @@ export const EXAMS: JobExam[] = [
       { name: '추리', note: '조건을 맞추고 규칙을 찾는 영역. 문항이 더 많아요.' },
       { name: '수리', note: '계산기 없이 표와 식을 다루는 영역이에요.' },
     ],
-    mocks: ['gsat-1'],
     reads: ['gsat-guide', 'gsat-reasoning', 'condition-drawing', 'gsat-math'],
     dates: {
       note: '2027년 상반기 일정은 아직 발표되지 않았어요. 아래는 지난 두 번의 일정이에요.',
@@ -75,7 +73,6 @@ export const EXAMS: JobExam[] = [
       { name: '수리', note: '업무에 나오는 계산과 작은 표를 다뤄요.' },
       { name: '문제해결', note: '규정과 표로 결정을 내리는 영역이에요.' },
     ],
-    mocks: ['ncs-1'],
     reads: ['ncs-guide', 'ncs-shapes', 'ncs-styles', 'ncs-areas'],
     dates: {
       note: '발표된 날짜만 적었어요. 큰 기관의 2027년 필기 날짜는 아직 나오지 않은 곳이 많아요.',
@@ -92,7 +89,8 @@ export const EXAMS: JobExam[] = [
   },
 ];
 export const examById = (id: string) => EXAMS.find((e) => e.id === id);
-export const examMocks = (e: JobExam) => e.mocks.map((id) => MOCKS.find((m) => m.id === id)!);
+/** Its mocks, by round. */
+export const examMocks = (e: JobExam) => MOCKS.filter((m) => m.exam === e.id);
 export const examReads = (e: JobExam) => e.reads.map((slug) => JOB_ARTICLES.find((a) => a.slug === slug)!);
 /** Names of an exam's sets by format, for the mock's report. */
 export const typeNames = (exam: JobExamId) => Object.fromEntries(typesOf(exam).map((t) => [t.id, t.name]));

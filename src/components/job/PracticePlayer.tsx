@@ -13,16 +13,20 @@ import { clock, jobRecords, recordAnswer, shuffled } from './store';
 const MEMO: ReadonlySet<string> = new Set(['math', 'data', 'problem', 'condition', 'sequence', 'code']);
 type Done = { right: boolean; sec: number };
 
-export default function PracticePlayer({ set, questions, next, mock }: { set: JobSetId; questions: JobQ[]; next: { href: string; name: string }; mock: { href: string; name: string } }) {
+/** `packs`: the set in 묶음 of about ten, each solved as one run. */
+export default function PracticePlayer({ set, packs, next, mock }: { set: JobSetId; packs: JobQ[][]; next: { href: string; name: string }; mock: { href: string; name: string } }) {
+  const [pack, setPack] = useState(0);
+  const questions = packs[pack];
   const [run, setRun] = useState<{ qs: JobQ[]; n: number }>({ qs: questions, n: 0 });
   const [at, setAt] = useState(0);
   const [done, setDone] = useState<Record<string, Done>>({});
   const [memo, setMemo] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const store = useSyncExternalStore(jobRecords.subscribe, jobRecords.get, jobRecords.server);
-  const before = useMemo(() => Object.values(store[set] ?? {}), [store, set]);
+  const kept = useMemo(() => packs.map((qs) => qs.map((q) => store[set]?.[q.id]).filter((r) => r !== undefined)), [store, set, packs]);
   const { qs } = run;
   const start = (list: JobQ[]) => { setRun((r) => ({ qs: list, n: r.n + 1 })); setAt(0); setDone({}); top.current?.scrollIntoView({ block: 'start' }); };
+  const turn = (i: number) => { setPack(i); start(packs[i]); };
   const go = (i: number) => { setAt(i); top.current?.scrollIntoView({ block: 'start' }); };
   const finished = at >= qs.length;
   const results = qs.map((q) => done[q.id]);
@@ -31,6 +35,16 @@ export default function PracticePlayer({ set, questions, next, mock }: { set: Jo
 
   return (
     <div ref={top} className="scroll-mt-20">
+      {packs.length > 1 && (
+        <div role="group" aria-label="묶음 고르기" className="mb-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${packs.length}, minmax(0, 1fr))` }}>
+          {packs.map((qs, i) => (
+            <button key={qs[0].id} type="button" aria-pressed={i === pack} onClick={() => { if (i !== pack) turn(i); }} className={`flex min-h-13 flex-col items-center justify-center rounded-2xl py-1.5 leading-tight ${i === pack ? 'bg-[#17306f] text-white' : 'bg-white text-[#14203a]/75 ring-1 ring-black/10'}`}>
+              <b className="text-[15px] font-black tracking-[-0.03em]">{i + 1}묶음</b>
+              <span className="mt-0.5 text-[12px] font-bold tabular-nums opacity-80">{kept[i].length ? `${qs.length}문제 중 ${kept[i].filter((r) => r.r).length}개 정답` : `${qs.length}문제`}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mb-3 flex flex-wrap items-center gap-1.5" role="group" aria-label="답안지">
         {qs.map((q, i) => {
           const r = done[q.id];
@@ -38,7 +52,6 @@ export default function PracticePlayer({ set, questions, next, mock }: { set: Jo
         })}
         <button type="button" onClick={(e) => start(shuffled(questions, Math.round(e.timeStamp * 1000)))} className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-white px-3 text-[12px] font-black"><Shuffle size={13} />섞어 풀기</button>
       </div>
-      {before.length > 0 && <p className="mb-3 text-[12px] font-bold text-black/55">이 브라우저에 남은 기록: 푼 문제 {before.length}개 중 {before.filter((b) => b.r).length}개 정답</p>}
 
       {/* Every question stays mounted once opened, so going back to one keeps its board and its explanation. */}
       {qs.map((q, i) => (i === at || done[q.id]) && (
@@ -61,6 +74,7 @@ export default function PracticePlayer({ set, questions, next, mock }: { set: Jo
           </ol>
           <div className="mt-5 flex flex-wrap gap-2">
             {ok < qs.length && <button type="button" onClick={() => start(qs.filter((q) => !done[q.id]?.right))} className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#14203a] px-4 text-[14px] font-black text-white"><RotateCcw size={15} />틀린 문제만 다시</button>}
+            {pack + 1 < packs.length && <button type="button" onClick={() => turn(pack + 1)} className="inline-flex h-11 items-center gap-2 rounded-2xl bg-[#2f5bd3] px-4 text-[14px] font-black text-white">{pack + 2}묶음 이어서 풀기<ArrowRight size={15} /></button>}
             <button type="button" onClick={() => start(questions)} className="h-11 rounded-2xl border border-black/20 px-4 text-[14px] font-black">처음부터 다시</button>
             <Link href={next.href} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-black/20 px-4 text-[14px] font-black">다음 유형: {next.name}<ArrowRight size={15} /></Link>
             <Link href={mock.href} className="inline-flex h-11 items-center gap-2 rounded-2xl border border-black/20 px-4 text-[14px] font-black">{mock.name}<ArrowRight size={15} /></Link>

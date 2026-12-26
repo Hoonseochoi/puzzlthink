@@ -119,9 +119,14 @@ export type JobMock = {
   samples: string[];
   /** Why this shape: counts, time and where they come from. */
   shape: string[];
+  /** What this round is about, in a line of its page: tells the rounds apart without giving a question away. */
+  topics?: string;
   refs: GTReference[];
   sections: { name: string; minutes: number; questions: JobQ[] }[];
 };
+
+/** What the cover of a mock needs to know, without its questions. `sections`: '수리 20'. */
+export type MockCard = Pick<JobMock, 'id' | 'exam' | 'round' | 'title' | 'pdf'> & { n: number; minutes: number; sections: string[] };
 
 export type JobArticle = {
   slug: string;

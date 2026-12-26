@@ -9,7 +9,8 @@ export function checkForm(qs: JobQ[]) {
     ok(q.id, n === 5 || n === 4, `${n} choices`);
     if (!q.figs) ok(q.id, new Set(q.choices.map((c) => c.replace(/\s/g, ''))).size === n, 'repeated choice');
     ok(q.id, q.why.length > 0 && q.why.every((w) => w.trim()), 'no explanation');
-    ok(q.id, ![...q.why, q.tip ?? ''].some((w) => /[①②③④⑤]|[1-5]번 보기|보기 [1-5]번/.test(w)), 'the explanation names a choice by its number (the order is shuffled)');
+    const own = [...(q.passage ?? []), ...(q.given ?? []), q.intro ?? ''].some((t) => /[①-⑤]/.test(t)); // the text's own ① ②
+    ok(q.id, ![...q.why, q.tip ?? ''].some((w) => (!own && /[①②③④⑤]/.test(w)) || /[1-5]번 보기|보기 [1-5]번/.test(w)), 'the explanation names a choice by its number (the order is shuffled)');
     ok(q.id, ((q.why.join('') + (q.tip ?? '')).match(/\*\*/g)?.length ?? 0) % 2 === 0, 'unpaired **');
     for (const t of q.tables ?? []) ok(q.id, t.rows.every((r) => r.length === t.head.length), 'a table row has the wrong number of cells');
     for (const c of q.charts ?? []) ok(q.id, c.series.every((s) => s.v.length === c.x.length), 'a chart series has the wrong number of values');

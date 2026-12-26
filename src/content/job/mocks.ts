@@ -1,7 +1,7 @@
-import { mockOf } from './index';
-import type { JobMock } from './types';
+import { PAPERS } from './papers';
+import type { JobExamId, JobMock, MockCard } from './types';
 
-export const MOCKS: JobMock[] = [
+const FIRST: JobMock[] = [
   {
     id: 'gsat-1', exam: 'gsat', round: 1, title: 'GSAT 무료 모의고사 제1회',
     meta: {
@@ -23,10 +23,7 @@ export const MOCKS: JobMock[] = [
       { title: '뉴스투데이, 2020-10-30 온라인 GSAT 기사', url: 'https://www.news2day.co.kr/article/20201030163225', note: '영역마다 30분' },
       { title: '링커리어 커뮤니티, GSAT 유형 정리 글', url: 'https://community.linkareer.com/employment_data/6498397', note: '유형별 문항 수. 수험생 자료이며 공식 값이 아님' },
     ],
-    sections: [
-      { name: '수리', minutes: 30, questions: [...mockOf('gsat/math'), ...mockOf('gsat/data')] },
-      { name: '추리', minutes: 30, questions: [...mockOf('gsat/syllogism'), ...mockOf('gsat/condition'), ...mockOf('gsat/figure'), ...mockOf('gsat/code'), ...mockOf('gsat/verbal')] },
-    ],
+    sections: PAPERS['gsat-1'],
   },
   {
     id: 'ncs-1', exam: 'ncs', round: 1, title: 'NCS 무료 모의고사 제1회',
@@ -48,7 +45,50 @@ export const MOCKS: JobMock[] = [
       { title: '국민건강보험공단 2026년 채용 공고 (잡알리오)', url: 'https://job.alio.go.kr/recruitview.do?idx=305006', note: 'NCS 60문항 60분' },
       { title: '국민연금공단 2026년 채용 공고 (잡알리오)', url: 'https://job.alio.go.kr/recruitview.do?idx=304656', note: '6급 NCS 60문항 60분' },
     ],
-    sections: [{ name: '직업기초능력', minutes: 30, questions: [...mockOf('ncs/document'), ...mockOf('ncs/math'), ...mockOf('ncs/data'), ...mockOf('ncs/problem')] }],
+    sections: PAPERS['ncs-1'],
   },
 ];
+/** What only this round has. `topics` is what its questions are about, `samples` come from the practice sets. */
+type Later = { round: number; topics: string; samples: string[]; pdf: { pages: number; kb: number; of: string } };
+const LATER: Record<JobExamId, Later[]> = {
+  gsat: [
+    { round: 2, topics: '', samples: ['syl-13', 'cond-12', 'data-12'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 3, topics: '', samples: ['code-11', 'math-12', 'verb-14'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 4, topics: '', samples: ['fig-13', 'cond-14', 'data-14'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 5, topics: '', samples: ['verb-12', 'data-16', 'fig-17'], pdf: { pages: 0, kb: 0, of: '' } },
+  ],
+  ncs: [
+    { round: 2, topics: '', samples: ['nv-11', 'nd-07', 'np-11'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 3, topics: '', samples: ['nv-13', 'nc-14', 'np-13'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 4, topics: '', samples: ['nv-12', 'nd-09', 'np-12'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 5, topics: '', samples: ['nv-15', 'nc-16', 'np-15'], pdf: { pages: 0, kb: 0, of: '' } },
+  ],
+};
+/** Rounds 2 and on: the same shape as round 1, whose page holds the reasons for it. */
+const later = (first: JobMock, { round, topics, samples, pdf }: Later): JobMock => {
+  const id = `${first.exam}-${round}`, name = first.exam.toUpperCase(), gsat = first.exam === 'gsat', title = `${name} 무료 모의고사 제${round}회`;
+  const size = gsat ? '수리 20문항 30분, 추리 30문항 30분' : '의사소통 10, 수리 10, 문제해결 10문항을 30분';
+  return {
+    id, exam: first.exam, round, title, topics, samples, refs: first.refs, sections: PAPERS[id],
+    meta: {
+      title: `${name} 모의고사 ${round}회 — ${gsat ? '수리 20·추리 30문항' : '30문항 30분'} 무료 풀이와 해설 | 취업띵크`,
+      description: `${name} 무료 모의고사 제${round}회예요. ${size}${gsat ? '을' : '에'} 가입 없이 온라인으로 풀고 바로 채점해요. ${topics} 문제지와 해설 PDF는 로그인 후 무료예요.`,
+      keywords: [`${name} 모의고사 ${round}회`, `${name} 무료 모의고사`, `${name} 온라인 모의고사`, `${name} 모의고사 PDF`],
+    },
+    lead: gsat ? `${size}, 모두 50문항 60분이에요. 다른 회차와 겹치는 문제는 없어요.` : '의사소통 10, 수리 10, 문제해결 10문항이 한 시험지에 이어지고 모두 30문항 30분이에요. 다른 회차와 겹치는 문제는 없어요.',
+    pdf: { file: `${first.exam}-mock-${round}.pdf`, name: `${title} (취업띵크).pdf`, ...pdf },
+    shape: gsat ? [
+      '제1회와 같은 모양이에요. 유형별 문항 수(응용수리 2·자료해석 18, 명제 3·조건추리 11·도형추리 3·도식추리 4·단어 유추 2·논리추론 7)와 난이도의 비율을 회차마다 똑같이 맞췄어요. 그래서 점수가 오르면 문제가 쉬워서가 아니라 실력이 는 거라고 볼 수 있어요.',
+      '문항 수와 시간은 회사가 공개한 값이 아니라 언론 기사와 수험생 자료가 전하는 구성이에요. 근거는 [제1회 안내](/job/mock/gsat-1)에 자세히 적었어요. 50문항은 모두 취업띵크가 새로 만든 창작 문제이고, 표와 그래프의 수치는 지어낸 값이에요.',
+    ] : [
+      '제1회와 같은 모양이에요. 한국철도공사 2026년 공고의 NCS 30문항을 본떴고, 1문항에 1분꼴이에요. 회차마다 난이도의 비율을 똑같이 맞춰서 점수를 견주어 볼 수 있어요.',
+      '기관마다 문항 수와 시간, 보는 영역이 달라요. 근거로 삼은 공고는 [제1회 안내](/job/mock/ncs-1)와 아래 자료에 있어요. 30문항은 모두 취업띵크가 새로 만든 창작 문제예요.',
+    ],
+  };
+};
+export const MOCKS: JobMock[] = FIRST.flatMap((m) => [m, ...LATER[m.exam].map((x) => later(m, x))]);
+export const mockCard = (m: JobMock): MockCard => ({
+  id: m.id, exam: m.exam, round: m.round, title: m.title, pdf: m.pdf,
+  n: m.sections.reduce((k, s) => k + s.questions.length, 0), minutes: m.sections.reduce((k, s) => k + s.minutes, 0), sections: m.sections.map((s) => `${s.name} ${s.questions.length}`),
+});
 export const mockById = (id: string) => MOCKS.find((m) => m.id === id);

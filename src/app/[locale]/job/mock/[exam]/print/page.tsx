@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
 import PrintRoom from '@/components/job/PrintRoom';
-import { MOCKS, mockById } from '@/content/job/mocks';
+import { MOCKS, mockById, mockCard } from '@/content/job/mocks';
 import { jobMetadata, koOnly, mockPath } from '@/content/job/paths';
 
 type Params = { params: Promise<{ locale: string; exam: string }> };
@@ -22,5 +22,5 @@ export default async function JobMockPrintPage({ params }: Params) {
   if (!m) notFound();
   koOnly(locale, `${mockPath(m.id)}/print`);
   setRequestLocale(locale);
-  return <main className="min-h-screen bg-[#dde5f3] pb-20 pt-6"><PrintRoom mock={m.id} pages={m.pdf.pages} /></main>;
+  return <main className="min-h-screen bg-[#dde5f3] pb-20 pt-6"><PrintRoom mock={mockCard(m)} /></main>;
 }

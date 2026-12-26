@@ -46,7 +46,7 @@ export const answers = (flows: CodeFlow[], ask: CodeFlow) => {
   return all;
 };
 
-type Group = { rules: Record<string, Rule>; flows: string[][]; asks: { id: string; ops: string[]; back?: boolean }[] };
+type Group = { rules: Record<string, Rule>; flows: string[][]; asks: { id: string; ops: string[]; back?: boolean }[]; /** Another stretch of the made-up words, for groups whose names give the same one. */ salt?: number };
 const P = (s: string): Rule => ({ p: [...s].map((c) => +c - 1) });
 const V = (...v: number[]): Rule => ({ v });
 export const GROUPS: Record<string, Group> = {
@@ -54,16 +54,23 @@ export const GROUPS: Record<string, Group> = {
   'code-b': { rules: { '●': V(1, -1, 1, -1), '■': P('3412'), '▲': P('2341') }, flows: [['●', '■'], ['▲', '●'], ['■', '▲']], asks: [{ id: 'code-04', ops: ['■', '●'] }, { id: 'code-05', ops: ['●', '▲'], back: true }, { id: 'code-06', ops: ['▲', '■', '●'] }] },
   'code-c': { rules: { '●': V(2, 0, -1, 1), '■': V(-1, 1, 2, -2), '◆': P('4231'), '▲': P('1324') }, flows: [['●', '◆'], ['▲', '●'], ['◆', '■'], ['■', '▲']], asks: [{ id: 'code-07', ops: ['◆', '●'] }, { id: 'code-08', ops: ['●', '■'], back: true }, { id: 'code-09', ops: ['▲', '■', '◆'] }, { id: 'code-10', ops: ['■', '▲', '●'], back: true }] },
   'gm1-code': { rules: { '●': V(1, 2, -1, -2), '■': P('4321'), '◆': V(2, 1, 1, 2), '▲': P('2143') }, flows: [['●', '■'], ['■', '◆'], ['◆', '▲'], ['▲', '●']], asks: [{ id: 'gm1-code-1', ops: ['■', '●'] }, { id: 'gm1-code-2', ops: ['▲', '◆'], back: true }, { id: 'gm1-code-3', ops: ['◆', '●', '■'] }, { id: 'gm1-code-4', ops: ['●', '▲', '◆'], back: true }] },
+  'code-d': { rules: { '●': P('4123'), '■': V(-1, -1, -1, -1), '◆': P('3412') }, flows: [['■'], ['●', '■'], ['■', '◆']], asks: [{ id: 'code-11', ops: ['■', '●'] }, { id: 'code-12', ops: ['◆', '■'] }, { id: 'code-13', ops: ['●', '◆'], back: true }] },
+  'code-e': { rules: { '●': V(2, 2, -1, -1), '◆': P('4321'), '▲': P('1432') }, flows: [['◆', '●'], ['●', '▲'], ['▲', '◆']], asks: [{ id: 'code-14', ops: ['●', '◆'] }, { id: 'code-15', ops: ['▲', '●'], back: true }, { id: 'code-16', ops: ['◆', '●', '▲'] }] },
+  'code-f': { rules: { '●': V(1, 0, 2, -1), '■': P('3412'), '◆': V(-2, 1, 0, 1), '▲': P('3214') }, flows: [['■', '●'], ['●', '▲'], ['◆', '■'], ['▲', '◆']], asks: [{ id: 'code-17', ops: ['●', '■'] }, { id: 'code-18', ops: ['◆', '●'], back: true }, { id: 'code-19', ops: ['■', '◆', '▲'] }, { id: 'code-20', ops: ['▲', '●', '■'], back: true }] },
+  'gm2-code': { salt: 2, rules: { '●': P('2341'), '■': V(2, -1, 1, -2), '◆': P('4231'), '▲': V(1, 1, -1, 2) }, flows: [['●', '■'], ['▲', '●'], ['■', '◆'], ['◆', '▲']], asks: [{ id: 'gm2-code-1', ops: ['■', '●'] }, { id: 'gm2-code-2', ops: ['▲', '◆'], back: true }, { id: 'gm2-code-3', ops: ['●', '▲', '◆'] }, { id: 'gm2-code-4', ops: ['◆', '■', '●'], back: true }] },
+  'gm3-code': { salt: 3, rules: { '●': V(-1, 2, -2, 1), '■': P('3412'), '◆': P('1324'), '▲': V(2, 0, 1, -1) }, flows: [['■', '▲'], ['●', '◆'], ['▲', '◆'], ['■', '●']], asks: [{ id: 'gm3-code-1', ops: ['▲', '■'] }, { id: 'gm3-code-2', ops: ['◆', '●'], back: true }, { id: 'gm3-code-3', ops: ['●', '■', '▲'] }, { id: 'gm3-code-4', ops: ['◆', '▲', '■'], back: true }] },
+  'gm4-code': { salt: 4, rules: { '●': V(1, 1, -2, -2), '■': P('4123'), '◆': V(-1, 2, 0, 1), '▲': P('3214') }, flows: [['▲', '●'], ['●', '■'], ['■', '◆'], ['◆', '▲']], asks: [{ id: 'gm4-code-1', ops: ['●', '▲'] }, { id: 'gm4-code-2', ops: ['◆', '■'], back: true }, { id: 'gm4-code-3', ops: ['▲', '■', '●'] }, { id: 'gm4-code-4', ops: ['■', '●', '◆'], back: true }] },
+  'gm5-code': { salt: 5, rules: { '●': P('2143'), '■': V(-2, 1, 2, -1), '◆': V(1, -1, 0, 2), '▲': P('1432') }, flows: [['●', '◆'], ['■', '▲'], ['▲', '●'], ['◆', '■']], asks: [{ id: 'gm5-code-1', ops: ['◆', '●'] }, { id: 'gm5-code-2', ops: ['▲', '■'], back: true }, { id: 'gm5-code-3', ops: ['■', '●', '◆'] }, { id: 'gm5-code-4', ops: ['●', '▲', '■'], back: true }] },
 };
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 export type CodeItem = { group: string; flows: CodeFlow[]; ask: CodeFlow; choices: string[]; steps: string[] };
 export function buildCodes(): Record<string, CodeItem> {
   const out: Record<string, CodeItem> = {};
-  for (const [g, { rules, flows, asks }] of Object.entries(GROUPS)) {
+  for (const [g, { rules, flows, asks, salt = 0 }] of Object.entries(GROUPS)) {
     for (let seed = 1; ; seed++) {
       if (seed > 4000) throw new Error(`no flows for ${g}`);
-      const rand = rng(seed * 104729 + g.length * 17 + g.charCodeAt(g.length - 1));
+      const rand = rng(seed * 104729 + g.length * 17 + g.charCodeAt(g.length - 1) + salt * 7793);
       // letters D–V and digits 3–6 keep the worked examples from wrapping around; four different characters
       const word = (digits: number): string => { const cs = Array.from({ length: 4 }, (_, i) => (i < digits ? String(3 + Math.floor(rand() * 4)) : String.fromCharCode(68 + Math.floor(rand() * 19)))).sort(() => rand() - 0.5); return new Set(cs).size === 4 ? cs.join('') : word(digits); };
       const fl = flows.map((ops): CodeFlow => { const from = word(rand() < 0.5 ? 1 : 2); return { from, ops, to: ops.reduce((s, o) => apply(rules[o], s), from) }; });

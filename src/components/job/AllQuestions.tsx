@@ -12,7 +12,7 @@ export default function AllQuestions({ questions, uid }: { questions: JobQ[]; ui
           <details className="group rounded-2xl border border-black/10 bg-white">
             <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 px-4 py-3 [&::-webkit-details-marker]:hidden">
               <b className="w-6 shrink-0 font-mono text-[14px] text-[#2349b3]">{k + 1}</b>
-              <h3 className="min-w-0 flex-1 break-keep text-[14px] font-bold leading-[1.5]">{q.ask}</h3>
+              <h4 className="min-w-0 flex-1 break-keep text-[14px] font-bold leading-[1.5]">{q.ask}</h4>
               <span className="shrink-0 text-[12px] font-bold text-black/55 group-open:hidden">펼치기</span>
               <span className="hidden shrink-0 text-[12px] font-bold text-black/55 group-open:inline">접기</span>
             </summary>

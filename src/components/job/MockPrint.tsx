@@ -5,8 +5,9 @@ import QuestionBody, { MARKS, rich } from './QuestionBody';
 import { FigureView } from './figures';
 import PrintBar from './PrintBar';
 
-const HEAD = (m: JobMock) => `PUZZLTHINK 모의고사 제${m.round}회`;
-const CSS = (m: JobMock) => `
+type Printed = Pick<JobMock, 'id' | 'exam' | 'round' | 'sections'>;
+const HEAD = (m: Printed) => `PUZZLTHINK 모의고사 제${m.round}회`;
+const CSS = (m: Printed) => `
 .jp{background:#fff;color:#111;font-size:10.2pt;line-height:1.62}
 .jp *{word-break:keep-all;overflow-wrap:break-word}
 .jp .jp-cols{columns:2;column-gap:9mm;column-rule:.3mm solid #999}
@@ -44,7 +45,7 @@ function Question({ q, no }: { q: JobQ; no: number }) {
   );
 }
 
-function Title({ m, part }: { m: JobMock; part: string }) {
+function Title({ m, part }: { m: Printed; part: string }) {
   return (
     <div className="mb-[6mm] border-y-[.8mm] border-[#111] py-[3mm] text-center">
       <p className="text-[8.5pt] font-bold tracking-[.12em]">{m.exam.toUpperCase()}형 · 취업띵크</p>
@@ -54,7 +55,7 @@ function Title({ m, part }: { m: JobMock; part: string }) {
   );
 }
 
-export default function MockPrint({ mock }: { mock: JobMock }) {
+export default function MockPrint({ mock }: { mock: Printed }) {
   return (
     <div className="jp" data-paper="on" data-omr="on" data-key="on">
       <style dangerouslySetInnerHTML={{ __html: CSS(mock) }} />

@@ -8,12 +8,14 @@ import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { Link } from '@/i18n/routing';
 import { countJobLogin, markPrintVia, takePrintVia } from '@/lib/jobLogin';
+import type { MockCard } from '@/content/job/types';
 import PaperGate from './PaperGate';
 
 const Wait = () => <p className="py-24 text-center text-[14px] font-bold text-black/50">시험지를 펼치고 있어요</p>;
 const Paper = dynamic(() => import('./PrintPaper'), { ssr: false, loading: Wait });
 
-export default function PrintRoom({ mock, pages }: { mock: string; pages: number }) {
+export default function PrintRoom({ mock: card }: { mock: MockCard }) {
+  const mock = card.id, pages = card.pdf.pages;
   const { user, ready } = useAuth();
   const counted = useRef(false), guest = ready && !user;
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function PrintRoom({ mock, pages }: { mock: string; pages: number
     countJobLogin('printed', takePrintVia() ? 'job_print' : 'job_member', mock);
   }, [guest, ready, mock]);
   if (!ready) return <Wait />;
-  if (user) return <Paper mock={mock} />;
+  if (user) return <Paper mock={card} />;
   return (
     <div className="mx-auto max-w-md px-4 text-[#14203a]">
       <Link href={`/job/mock/${mock}`} className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-black text-black/60"><ArrowLeft size={14} />모의고사로 돌아가기</Link>

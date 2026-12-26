@@ -16,6 +16,7 @@ import { Unofficial } from '@/components/job/Shell';
 import { EXAMS, examById, examMocks, examReads } from '@/content/job/exams';
 import { EXAM_FAQ } from '@/content/job/faq';
 import { setOf, typesOf } from '@/content/job/info';
+import { mockCard } from '@/content/job/mocks';
 import { JOB_NAME, JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, examPath, itemList, jobMetadata, koOnly, mockPath, setPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 
@@ -56,7 +57,7 @@ export default async function JobExamPage({ params }: Params) {
             </div>
           </header>
           <p className="mb-5 mt-4 max-w-2xl break-keep text-[15px] font-bold leading-[1.65] sm:text-[17px]">{e.what}</p>
-          <div className="max-w-3xl space-y-4">{examMocks(e).map((m) => <MockEntry key={m.id} mock={m} name={e.name} />)}</div>
+          <div className="max-w-3xl"><MockEntry mocks={examMocks(e).map(mockCard)} name={e.name} /></div>
 
           <h2 className={`${H2} mt-11`}>유형별 연습</h2>
           <p className="mt-1 break-keep text-[13.5px] font-bold leading-[1.6] text-(--sub)">휴대폰으로 한 문제씩 풀기 좋아요. 푼 기록은 이 브라우저에만 남아요.</p>

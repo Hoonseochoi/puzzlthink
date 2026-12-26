@@ -2,7 +2,7 @@ import type { Fig, JobDraft } from '../types';
 import { FIGURES } from './figures.data';
 
 const ASK = '도형이 바뀌는 규칙을 찾아, ‘?’에 들어갈 도형을 골라 주세요.';
-const fig = (id: string, d: Omit<JobDraft, 'id' | 'ask' | 'choices' | 'matrix' | 'figs'>): JobDraft => {
+export const fig = (id: string, d: Omit<JobDraft, 'id' | 'ask' | 'choices' | 'matrix' | 'figs'>): JobDraft => {
   const x = FIGURES[id];
   const draw = (s: string): Fig => ({ f: x.f, s });
   return { id, ask: ASK, choices: [], matrix: [...x.m.map(draw), null], figs: x.c.map(draw), ...d };

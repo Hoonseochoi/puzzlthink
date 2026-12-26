@@ -21,7 +21,9 @@ import { addMockDone, clock, loadMock, saveMock, type MockState } from './store'
 
 type TypeName = Partial<Record<JobTypeId, string>>;
 
-export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNames: TypeName }) {
+type Next = { id: string; round: number };
+
+export default function MockPlayer({ mock, typeNames, next }: { mock: JobMock; typeNames: TypeName; next?: Next }) {
   const [st, setSt] = useState<MockState | null>(null);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -52,7 +54,7 @@ export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNam
 
   return (
     <>
-      {st?.done ? <MockReport mock={mock} st={st} typeNames={typeNames} onAgain={begin} rank={rank} guest={guest ? () => { markSignupSource('job_mock_result'); return signIn(); } : undefined} /> : (
+      {st?.done ? <MockReport mock={mock} st={st} typeNames={typeNames} next={next} onAgain={begin} rank={rank} guest={guest ? () => { markSignupSource('job_mock_result'); return signIn(); } : undefined} /> : (
         <div className="rounded-[24px] border-2 border-[#14203a] bg-white p-5 sm:p-7">
           <dl className="grid grid-cols-3 divide-x divide-black/10 text-center">
             {[['문항', `${total}문항`], ['시간', `${minutes}분`], [mock.sections.length === 1 ? '유형' : '영역', `${mock.sections.length === 1 ? new Set(mock.sections[0].questions.map((q) => q.type)).size : mock.sections.length}개`]].map(([k, v]) => <div key={k}><dt className="text-[11.5px] font-bold text-black/50">{k}</dt><dd className="mt-0.5 text-[20px] font-black tracking-[-0.03em]">{v}</dd></div>)}
@@ -188,7 +190,7 @@ const Bubble = ({ n, on }: { n: number; on: boolean }) => <span className={`flex
 type Row = { name: string; type?: JobTypeId; right: number; n: number; spent: number; guide: number };
 const tally = (qs: JobQ[], st: MockState): Omit<Row, 'name'> => ({ right: qs.filter((q) => st.ans[q.id] === q.answer).length, n: qs.length, spent: qs.reduce((n, q) => n + (st.spent[q.id] ?? 0), 0), guide: qs.reduce((n, q) => n + q.sec, 0) });
 
-function MockReport({ mock, st, typeNames, onAgain, rank, guest }: { mock: JobMock; st: MockState; typeNames: TypeName; onAgain: () => void; rank: JobMockResult | 'sending' | 'failed' | null; guest?: () => Promise<void> }) {
+function MockReport({ mock, st, typeNames, next, onAgain, rank, guest }: { mock: JobMock; st: MockState; typeNames: TypeName; next?: Next; onAgain: () => void; rank: JobMockResult | 'sending' | 'failed' | null; guest?: () => Promise<void> }) {
   const all = useMemo(() => mock.sections.flatMap((s) => s.questions), [mock]);
   const sum = tally(all, st);
   const types = useMemo(() => [...new Set(all.map((q) => q.type))].map((t): Row => ({ name: typeNames[t] ?? t, type: t, ...tally(all.filter((q) => q.type === t), st) })), [all, st, typeNames]);
@@ -261,7 +263,8 @@ function MockReport({ mock, st, typeNames, onAgain, rank, guest }: { mock: JobMo
           })}
         </div>
       ))}
-      <button type="button" onClick={onAgain} className="mt-8 h-12 w-full rounded-2xl border border-black/20 bg-white text-[14px] font-black">이 모의고사 처음부터 다시 풀기</button>
+      {next && <Link href={`/job/mock/${next.id}`} className="mt-8 flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#2f5bd3] text-[15px] font-black text-white">제{next.round}회 모의고사로 가기<ArrowRight size={17} /></Link>}
+      <button type="button" onClick={onAgain} className={`${next ? 'mt-2.5' : 'mt-8'} h-12 w-full rounded-2xl border border-black/20 bg-white text-[14px] font-black`}>이 모의고사 처음부터 다시 풀기</button>
     </div>
   );
 }
