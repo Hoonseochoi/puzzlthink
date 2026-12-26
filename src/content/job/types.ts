@@ -77,9 +77,10 @@ export type JobQ = {
 /**
  * How a question is written down: the right choice FIRST, then the wrong ones. `prepare` (./prepare.ts) puts them in the
  * order the reader sees: 'mix' shuffles by the question's id (always the same way), 'num' sorts numbers, 'set' sorts
- * ㄱㄴㄷ sets by size, 'keep' leaves them (then `answer` must be given).
+ * ㄱㄴㄷ sets by size, 'keep' leaves them (then `answer` must be given). `at` fixes the right answer's place (from 0)
+ * in a 'mix', where the ids would leave one place holding too many of a type's answers.
  */
-export type JobDraft = Omit<JobQ, 'answer' | 'type' | 'exam'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number };
+export type JobDraft = Omit<JobQ, 'answer' | 'type' | 'exam'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number; at?: number };
 
 /** What a set needs besides reading: nothing, the board on screen, or the memo pad (figures to work out). */
 export type JobWork = 'eye' | 'board' | 'memo';
