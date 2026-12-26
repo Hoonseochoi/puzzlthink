@@ -13922,7 +13922,7 @@
     "soloStat": "{n} · {acc}",
     "pieces": "{n}",
     "soloClear": "Cleared!",
-    "soloLater": "Within 5 points clears. It will come back",
+    "soloLater": "Over 5 points off. It comes back",
     "soloRanking": "Solo ranking",
     "noSoloRanking": "Nobody has cleared a shape yet. Be the first.",
     "soloRankNote": "Most shapes cleared first. On a tie, the higher accuracy wins. Accuracy is the average of every solo cut.",
