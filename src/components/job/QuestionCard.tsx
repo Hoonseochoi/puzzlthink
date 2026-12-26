@@ -23,7 +23,7 @@ function useSeconds(running: boolean) {
   return s;
 }
 
-export default function QuestionCard({ q, no, tools, onDone, footer }: { q: JobQ; no?: string; /** Beside the choices while the question is open (메모지). */ tools?: React.ReactNode; onDone?: (right: boolean, sec: number) => void; footer?: React.ReactNode }) {
+export default function QuestionCard({ q, no, tools, onDone, footer }: { q: JobQ; no?: string; /** In the top row while the question is open (메모지). */ tools?: React.ReactNode; onDone?: (right: boolean, sec: number) => void; footer?: React.ReactNode }) {
   const [pick, setPick] = useState<number | null>(null);
   const [out, setOut] = useState<Record<number, boolean>>({});
   const [checked, setChecked] = useState(false);
@@ -66,19 +66,19 @@ export default function QuestionCard({ q, no, tools, onDone, footer }: { q: JobQ
 
   return (
     <div className="rounded-[24px] border border-black/10 bg-[#f8faff] p-3 text-[#14203a] sm:p-6" data-job-q={q.id}>
-      <div className="flex items-center gap-2 text-[11.5px] font-black">
+      <div className="flex items-center gap-1.5 text-[12.5px] font-black">
         {no && <span className="font-mono text-[#2349b3]">{no}</span>}
         <span className="rounded-full bg-black/[0.06] px-2 py-0.5">{LEVEL[q.level]}</span>
-        <span className="ml-auto flex items-center gap-2 tabular-nums" aria-label={`걸린 시간 ${clock(sec)}, 기준 ${q.sec}초`}>
-          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-black/10"><span className={`block h-full rounded-full transition-[width] duration-1000 ease-linear ${over ? 'bg-[#c93a2c]' : 'bg-[#2f5bd3]'}`} style={{ width: `${Math.min(100, (sec / q.sec) * 100)}%` }} /></span>
-          <span className={over ? 'text-[#c93a2c]' : ''}>{clock(sec)}</span><span className="text-black/45">/ 기준 {clock(q.sec)}</span>
+        {!checked && tools}
+        <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap tabular-nums" aria-label={`걸린 시간 ${clock(sec)}, 기준 ${q.sec}초`}>
+          <span className={`h-1.5 w-16 overflow-hidden rounded-full bg-black/10 ${tools ? 'hidden sm:block' : ''}`}><span className={`block h-full rounded-full transition-[width] duration-1000 ease-linear ${over ? 'bg-[#c93a2c]' : 'bg-[#2f5bd3]'}`} style={{ width: `${Math.min(100, (sec / q.sec) * 100)}%` }} /></span>
+          <span className={over ? 'text-[#c93a2c]' : ''}>{clock(sec)}</span><span className="text-black/60">/ 기준 {clock(q.sec)}</span>
         </span>
       </div>
-      <h3 className="mb-3 mt-3 break-keep text-[16.5px] font-black leading-[1.6] tracking-[-0.02em]">{q.ask}</h3>
+      <h3 className="mb-3 mt-2.5 break-keep text-[16.5px] font-black leading-[1.6] tracking-[-0.02em]">{q.ask}</h3>
       <QuestionBody q={q} uid={`q-${q.id}`} slots={slots} put={q.figs && pick !== null ? q.figs[checked ? q.answer : pick] : undefined} />
       {q.board && <div className="mt-3"><BoardPlay board={q.board} reveal={checked} /></div>}
 
-      {tools && !checked && <div className="-mb-1.5 mt-3 flex justify-end">{tools}</div>}
       <div role="radiogroup" aria-label="보기" className={`mt-4 ${choiceGrid(q)}`}>
         {q.figs ? q.figs.map((f, i) => (
           <button key={i} type="button" role="radio" aria-checked={pick === i} aria-label={`${i + 1}번 도형`} disabled={checked} onClick={() => setPick(i)} className={`rounded-xl border-2 p-1.5 ${look[state(i)]}`}>

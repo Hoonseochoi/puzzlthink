@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdSlot from '@/components/AdSlot';
+import SideStickyAd from '@/components/SideStickyAd';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import ArticleViews from '@/components/article/ArticleViews';
@@ -30,7 +31,8 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
           author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL }, articleSection: JOB_NAME },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: a.title, path }]),
       ] }} />
-      <article className="mx-auto max-w-3xl">
+      <article className="relative mx-auto max-w-3xl">
+        <SideStickyAd />
         <Crumbs here={a.tag === '공통' ? '수험 글' : a.tag} dark />
         <h1 className="mt-6 break-keep text-[32px] font-black leading-[1.2] tracking-[-0.05em] sm:text-[44px]">{a.title}</h1>
         <p className="mt-3 break-keep text-lg font-black leading-[1.5] text-white/80 sm:text-xl">{a.lead}</p>
@@ -69,7 +71,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
             <ul className="mt-5 space-y-2 text-sm leading-7 text-white/60">{a.refs.map((r) => <li key={r.title} className="break-keep">{r.url ? <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-white/85 underline decoration-white/25 underline-offset-4 hover:text-(--accent)">{r.title}</a> : r.title}{r.note && ` — ${r.note}`}</li>)}</ul>
           </section>
         )}
-        <AdSlot placement="inline" tone="dark" className="mt-12" />
+        <AdSlot placement="inline" tone="dark" className="mb-10 mt-32" />
         <ArticleEngage section="job" slug={a.slug} locale="ko" title={a.title} path={path} />
 
         {related.length > 0 && <section className="mt-14">
@@ -77,6 +79,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
           <ul className="mt-3 divide-y divide-white/10 border-y border-white/10">{related.map((r) => <li key={r.slug}><Link href={readPath(r.slug)} className="block py-4 hover:text-(--accent)"><b className="break-keep text-[16px] font-black">{r.title}</b><span className="mt-0.5 block break-keep text-[13px] leading-6 text-white/55">{r.summary}</span></Link></li>)}</ul>
         </section>}
         <Unofficial dark className="mt-10" />
+        <AdSlot placement="multiplex" tone="dark" className="mt-14" />
       </article>
     </main>
   );

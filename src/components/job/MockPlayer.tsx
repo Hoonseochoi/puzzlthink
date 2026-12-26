@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Flag, Grid3X3, Printer, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import AdSlot from '@/components/AdSlot';
+import AdBand from '@/components/AdBand';
 import { useAuth } from '@/components/AuthProvider';
 import { jobMockFinish, jobMockStart, type JobMockResult } from '@/lib/jobApi';
 import type { JobMock, JobQ, JobTypeId } from '@/content/job/types';
@@ -77,7 +77,8 @@ function Exam({ mock, st, update, onDone, onClose }: { mock: JobMock; st: MockSt
   const [memo, setMemo] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const live = useRef(st);
-  useEffect(() => { live.current = st; }, [st]);
+  const doneFn = useRef(onDone);
+  useEffect(() => { live.current = st; doneFn.current = onDone; }, [st, onDone]);
   const q = section.questions[Math.min(i, section.questions.length - 1)];
   const left = Math.ceil((st.endsAt - now) / 1000);
   const answered = section.questions.filter((x) => st.ans[x.id] != null).length;
@@ -89,9 +90,9 @@ function Exam({ mock, st, update, onDone, onClose }: { mock: JobMock; st: MockSt
     const next = last ? { ...s, used, done: true } : { ...s, used, sec: s.sec + 1, endsAt: atTime + mock.sections[s.sec + 1].minutes * 60000 };
     live.current = next;
     update(next); setI(0); setPanel(null); body.current?.scrollTo(0, 0);
-    if (last) onDone(next);
+    if (last) doneFn.current(next);
     if (last) requestAnimationFrame(() => document.getElementById('mock-report')?.scrollIntoView());
-  }, [mock.sections, update, onDone]);
+  }, [mock.sections, update]);
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -228,7 +229,7 @@ function MockReport({ mock, st, typeNames, onAgain, rank, guest }: { mock: JobMo
         )}
       </div>
 
-      <AdSlot placement="articleMid" className="my-10" />
+      <AdBand placement="list" className="pb-28 pt-40" />
 
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[20px] font-black tracking-[-0.03em]">문제별 해설</h2>

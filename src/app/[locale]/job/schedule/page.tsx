@@ -85,6 +85,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
           </Box>
         </section>
 
+        <AdBand className="pb-10 pt-24" />
         <section className="mt-12">
           <h2 className={`mb-3 ${H2}`}>일정을 놓치지 않으려면</h2>
           <Prose items={[

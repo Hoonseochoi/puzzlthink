@@ -5,6 +5,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
+import SideStickyAd from '@/components/SideStickyAd';
 import MockPlayer from '@/components/job/MockPlayer';
 import { Crumbs, Prose, Refs, Unofficial } from '@/components/job/Shell';
 import { examById, typeNames } from '@/content/job/exams';
@@ -38,7 +39,8 @@ export default async function JobMockPage({ params }: Params) {
         { '@type': 'Quiz', name: m.title, description: m.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, dateModified: JOB_UPDATED, timeRequired: `PT${minutes}M`, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: e.name, path: examPath(e.id) }, { name: m.title, path }]),
       ] }} />
-      <div className="mx-auto max-w-3xl">
+      <div className="relative mx-auto max-w-3xl">
+        <SideStickyAd clear tone="light" />
         <Crumbs here={`모의고사 제${m.round}회`} up={{ name: e.name, href: examPath(e.id) }} />
         <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">{m.title}</h1>
         <p className="mb-6 mt-1.5 break-keep text-[14.5px] font-bold leading-[1.7] text-black/65">{m.lead}</p>
@@ -60,7 +62,7 @@ export default async function JobMockPage({ params }: Params) {
           <h2 className="mb-3 mt-10 text-[16px] font-black">참고한 자료</h2>
           <Refs refs={m.refs} />
         </section>
-        <AdBand className="pb-28 pt-28" />
+        <AdBand className="pb-36 pt-28" />
         <Link href={mockPath(other.id)} className="flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#14203a] bg-white px-5 text-[15px] font-black">{other.title}<span aria-hidden>→</span></Link>
         <Unofficial className="mt-8" />
       </div>

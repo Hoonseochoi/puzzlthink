@@ -23,6 +23,7 @@ import { menuClick } from './home/homeClick';
 import PhoneMenu from './menu/PhoneMenu';
 import ShowMark from './ShowMark';
 import { Stone } from './StoneAvatar';
+import JobMark from './job/JobMark';
 import { JobLinkRow } from './job/JobTabBar';
 
 /** Loads with the first tap. If its code cannot load, it closes again and the button still works. */
@@ -83,8 +84,8 @@ function HomeAppButton({ label }: { label: string }) {
   );
 }
 
-/** 취업띵크 pages: the section's name in the header's highlighted spot, instead of the red buttons. */
-const JobWord = () => <span className="px-2 text-[14px] font-black tracking-[-0.04em] text-[#a9c4ff]">취업띵크</span>;
+/** 취업띵크 pages: the way to the section's own front, in the header's highlighted spot (the tab bar's 홈 leaves for the site's home). */
+const JobWord = () => <Link href="/job" className="flex h-9 items-center gap-1 rounded-full bg-white/12 pl-1.5 pr-3 text-[14px] font-black tracking-[-0.04em] text-white"><JobMark size={24} uid="job-word" tone="dark" />취업띵크</Link>;
 
 /** The home's profile spot on phones: my stone, or 로그인. One fixed width, so nothing beside it moves when the account is known. */
 function HomeProfile() {

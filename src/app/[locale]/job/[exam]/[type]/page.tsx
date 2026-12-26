@@ -9,7 +9,9 @@ import AdBand from '@/components/AdBand';
 import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import PracticePlayer from '@/components/job/PracticePlayer';
+import SideStickyAd from '@/components/SideStickyAd';
 import { Crumbs, Unofficial } from '@/components/job/Shell';
+import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import { GTSectionView } from '@/components/game-theory/GTBlocks';
 import { practiceOf } from '@/content/job';
 import { JOB_ARTICLES } from '@/content/job/articles';
@@ -24,7 +26,7 @@ type Params = { params: Promise<{ locale: string; exam: string; type: string }> 
 /** What to have at hand, said before the first question. */
 const WORK: Record<JobWork, string> = {
   eye: '휴대폰 화면만으로 풀 수 있어요. 종이는 없어도 돼요.',
-  board: '종이 대신 화면의 판에 놓아 가며 풀어요.',
+  board: '종이가 없어도 돼요.',
   memo: '계산기는 없어요. ‘메모지’를 펴면 문제를 보면서 손가락으로 계산할 수 있어요.',
 };
 
@@ -53,7 +55,8 @@ export default async function JobTypePage({ params }: Params) {
         { '@type': 'Quiz', name: `${e.name} ${t.name} 연습문제`, description: t.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, dateModified: JOB_UPDATED, educationalUse: 'practice', about: { '@type': 'Thing', name: `${e.name} ${t.area}` }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: e.name, path: examPath(e.id) }, { name: t.name, path }]),
       ] }} />
-      <div className="mx-auto max-w-3xl px-3 pt-5 sm:px-5 sm:pt-8">
+      <div className="relative mx-auto max-w-3xl px-3 pt-5 sm:px-5 sm:pt-8">
+        <SideStickyAd clear tone="light" />
         <div className="px-1">
           <Crumbs here={t.name} up={{ name: e.name, href: examPath(e.id) }} />
           <h1 className="mt-3 break-keep text-[28px] font-black leading-[1.15] tracking-[-0.05em] sm:text-[38px]"><span className="text-[#2349b3]">{e.name}</span> {t.name}</h1>
@@ -71,7 +74,7 @@ export default async function JobTypePage({ params }: Params) {
 
       <div className="bg-[#0b1224] px-5 pb-20 pt-4 text-[#eceff4]" style={{ ['--accent' as string]: '#8fb2ff' }}>
         <div className="mx-auto max-w-3xl">
-          {t.sections.map((s, i) => <div key={s.id}><GTSectionView section={s} />{i === 0 && <AdSlot placement="articleMid" tone="dark" className="mt-14" />}</div>)}
+          {t.sections.map((s, i) => <div key={s.id}><GTSectionView section={s} />{i === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : sectionAdSpots(t.sections.length - 1).includes(i - 1) && <SectionAd />}</div>)}
           <section className="mt-16">
             <h2 className="text-2xl font-black tracking-[-0.03em]">이어서 볼 것</h2>
             <ul className="mt-4 divide-y divide-white/10 border-y border-white/10 text-[15px] font-bold">
@@ -80,6 +83,7 @@ export default async function JobTypePage({ params }: Params) {
             </ul>
           </section>
           <Unofficial dark className="mt-10" />
+          <AdSlot placement="multiplex" tone="dark" className="mt-14" />
         </div>
       </div>
     </main>

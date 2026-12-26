@@ -43,7 +43,7 @@ export default function PracticePlayer({ set, questions, next, mock }: { set: Jo
       {/* Every question stays mounted once opened, so going back to one keeps its board and its explanation. */}
       {qs.map((q, i) => (i === at || done[q.id]) && (
         <div key={`${run.n}-${q.id}`} hidden={i !== at}>
-          <QuestionCard q={q} tools={MEMO.has(q.type) && <MemoButton on={memo} onClick={() => setMemo((v) => !v)} />} no={`${String(i + 1).padStart(2, '0')} / ${qs.length}`} onDone={(right, sec) => { setDone((d) => ({ ...d, [q.id]: { right, sec } })); recordAnswer(set, q.id, right, sec); }}
+          <QuestionCard q={q} tools={MEMO.has(q.type) && <MemoButton on={memo} onClick={() => setMemo((v) => !v)} className="!h-9" />} no={`${String(i + 1).padStart(2, '0')} / ${qs.length}`} onDone={(right, sec) => { setDone((d) => ({ ...d, [q.id]: { right, sec } })); recordAnswer(set, q.id, right, sec); }}
             footer={<button type="button" onClick={() => go(nextOpen())} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#2f5bd3] text-[15px] font-black text-white active:scale-[.99]">{tried >= qs.length ? '결과 보기' : '다음 문제'}<ArrowRight size={17} /></button>} />
         </div>
       ))}

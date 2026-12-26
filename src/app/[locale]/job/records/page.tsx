@@ -2,6 +2,7 @@
 // noindex like the site's other ranking pages.
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import AdBand from '@/components/AdBand';
 import { Crumbs, Unofficial } from '@/components/job/Shell';
 import RecordsBoard, { type RecordsExam } from '@/components/job/RecordsBoard';
 import { practiceOf } from '@/content/job';
@@ -29,6 +30,7 @@ export default async function JobRecordsPage({ params }: { params: Promise<{ loc
         <Crumbs here="기록실" />
         <h1 className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em] sm:text-[42px]">기록실</h1>
         <RecordsBoard exams={exams} />
+        <AdBand className="mx-auto max-w-3xl pb-4 pt-36" />
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
       </div>
     </main>

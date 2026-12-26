@@ -12,7 +12,7 @@ export const choiceGrid = (q: JobQ) => (q.figs ? 'grid grid-cols-5 gap-1.5' : q.
 
 /** `**bold**` in explanations. */
 export const rich = (t: string): ReactNode => t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-black text-[#14203a]">{p}</strong> : <Fragment key={i}>{p}</Fragment>));
-const cellText = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('en-US') : v);
+const cellText = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('en-US') : v.replace(/만 원$/, '만\u00a0원'));
 
 export function TableView({ table, marked, onMark }: { table: JobTable; marked?: Set<string>; onMark?: (cell: string) => void }) {
   return (

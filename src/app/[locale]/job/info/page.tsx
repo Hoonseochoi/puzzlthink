@@ -1,9 +1,11 @@
 // /ko/job/info: 시험정보, the third tab of the section: what is coming up, then every article by exam.
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import { setRequestLocale } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
+import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import DDay from '@/components/job/DDay';
 import { ExamMark, lookVars } from '@/components/job/ExamArt';
@@ -48,17 +50,20 @@ export default async function JobInfoPage({ params }: { params: Promise<{ locale
         </section>
 
         {EXAMS.map((e) => (
-          <section key={e.id} aria-labelledby={`info-${e.id}`} className="mt-11">
+          <Fragment key={e.id}>
+          <section aria-labelledby={`info-${e.id}`} className="mt-11">
             <div className="mb-3 flex items-center gap-3"><span style={lookVars(e.look)} className="flex h-12 w-12 items-center justify-center rounded-2xl"><ExamMark look={e.look} uid={`i-${e.id}`} size={38} /></span><h2 id={`info-${e.id}`} className={`${H2} flex-1`}>{e.name}</h2><Link href={examPath(e.id)} className="inline-flex min-h-11 items-center gap-1 text-[14px] font-black text-[#2349b3]">문제 풀기<ArrowRight size={15} /></Link></div>
             <Reads list={JOB_ARTICLES.filter((a) => a.tag === e.name)} />
           </section>
+          <AdBand className="pb-24 pt-32" />
+          </Fragment>
         ))}
-        <AdBand className="pb-4 pt-12" />
         <section aria-labelledby="info-both" className="mt-8">
           <h2 id="info-both" className={`${H2} mb-3`}>공부법과 시험 당일</h2>
           <Reads list={both} />
         </section>
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
+        <AdSlot placement="multiplex" className="mt-14" />
       </div>
     </main>
   );

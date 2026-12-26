@@ -10,8 +10,8 @@ import { FlowView } from './figures';
 
 const btn = 'rounded-lg border font-black transition active:scale-95';
 export const JobTool = ({ title, onReset, children }: { title: string; onReset?: () => void; children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-dashed border-black/25 bg-[#f1f5fd] p-3">
-    <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-black text-black/60">
+  <div className="rounded-2xl border border-dashed border-black/25 bg-[#f1f5fd] p-2.5 sm:p-3">
+    <div className="mb-2 flex items-center justify-between gap-2 text-[12.5px] font-black text-black/65">
       <span className="break-keep">{title}</span>
       {onReset && <button type="button" onClick={onReset} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 hover:bg-black/5"><RotateCcw size={12} />비우기</button>}
     </div>
@@ -42,8 +42,8 @@ function SlotsPlay({ board, reveal }: { board: Slots; reveal: boolean }) {
   const slot = (i: number, cls = '', style?: React.CSSProperties) => (
     <button key={i} type="button" onClick={() => tap(i)} style={style} aria-label={`${board.slots[i]} 자리${shown[i] ? `, ${shown[i]}` : ', 비어 있음'}`}
       className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border-2 px-1 py-1 ${shown[i] ? 'border-[#14203a] bg-white' : held ? 'border-[#2f5bd3] bg-[#2f5bd3]/[0.06]' : 'border-dashed border-black/25 bg-white/60'} ${cls}`}>
-      <span className="text-[10px] font-bold leading-none text-black/50">{board.slots[i]}</span>
-      <b className="mt-1 text-[13px] font-black leading-none">{shown[i] ?? '\u00a0'}</b>
+      <span className="text-[12px] font-bold leading-none text-black/60">{board.slots[i]}</span>
+      <b className="mt-1 text-[13.5px] font-black leading-none">{shown[i] ?? '\u00a0'}</b>
     </button>
   );
   const n = board.slots.length;
@@ -55,7 +55,7 @@ function SlotsPlay({ board, reveal }: { board: Slots; reveal: boolean }) {
           {board.slots.map((_, i) => { const a = (i / n) * Math.PI * 2; return slot(i, 'absolute h-[50px] w-[58px] -translate-x-1/2 -translate-y-1/2 !bg-white', { left: `${50 + 38 * Math.sin(a)}%`, top: `${50 - 38 * Math.cos(a)}%` }); })}
         </div>
       ) : board.layout === 'stack' ? (
-        <div className="mx-auto grid max-w-[190px] gap-1">{board.slots.map((_, i) => slot(i, '!flex-row !justify-start gap-3 px-3 [&>b]:mt-0'))}</div>
+        <div className="mx-auto grid max-w-[190px] gap-1">{board.slots.map((_, i) => slot(i, '!min-h-10 !flex-row !justify-start gap-3 px-3 [&>b]:mt-0'))}</div>
       ) : (
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${board.layout === 'rows' ? board.cols : n > 6 ? Math.ceil(n / 2) : n},minmax(0,1fr))` }}>{board.slots.map((_, i) => slot(i))}</div>
       )}
@@ -74,15 +74,15 @@ function GridPlay({ board, reveal }: { board: Grid; reveal: boolean }) {
   return (
     <JobTool title={reveal ? '완성한 표예요' : '칸을 누를 때마다 ○ → ✕ → 빈칸으로 바뀌어요.'} onReset={reveal ? undefined : () => setV({})}>
       <div className="overflow-x-auto">
-        <table className="mx-auto border-separate border-spacing-1 text-center text-[12px]">
-          <thead><tr><th />{board.cols.map((c) => <th key={c} scope="col" className="break-keep px-0.5 font-black">{c}</th>)}</tr></thead>
+        <table className={`mx-auto border-separate text-center text-[12.5px] ${n > 5 ? 'w-full max-w-md table-fixed border-spacing-[3px]' : 'border-spacing-1'}`}>
+          <thead><tr><th className={n > 5 ? 'w-[46px]' : undefined} />{board.cols.map((c) => <th key={c} scope="col" className="break-keep px-0.5 font-black">{c}</th>)}</tr></thead>
           <tbody>
             {board.rows.map((r, y) => (
               <tr key={r}>
                 <th scope="row" className="whitespace-nowrap pr-1 text-right font-black">{r}</th>
                 {board.cols.map((c, x) => {
                   const id = `${y}:${x}`, s = reveal && board.done ? board.done[y * n + x] : v[id];
-                  return <td key={c} className="p-0"><button type="button" disabled={reveal} aria-label={`${r} ${c} ${s === 'O' ? '맞음' : s === 'X' ? '아님' : '빈칸'}`} onClick={() => setV((o) => ({ ...o, [id]: o[id] === 'O' ? 'X' : o[id] === 'X' ? undefined : 'O' }))} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[15px] font-black ${s === 'O' ? 'border-[#14203a] bg-[#14203a] text-white' : s === 'X' ? 'border-black/10 bg-white text-black/35' : 'border-black/20 bg-white'}`}>{s === 'O' ? '○' : s === 'X' ? '✕' : ''}</button></td>;
+                  return <td key={c} className="p-0"><button type="button" disabled={reveal} aria-label={`${r} ${c} ${s === 'O' ? '맞음' : s === 'X' ? '아님' : '빈칸'}`} onClick={() => setV((o) => ({ ...o, [id]: o[id] === 'O' ? 'X' : o[id] === 'X' ? undefined : 'O' }))} className={`flex h-9 ${n > 5 ? 'w-full' : 'w-9'} items-center justify-center rounded-lg border text-[15px] font-black ${s === 'O' ? 'border-[#14203a] bg-[#14203a] text-white' : s === 'X' ? 'border-black/10 bg-white text-black/35' : 'border-black/20 bg-white'}`}>{s === 'O' ? '○' : s === 'X' ? '✕' : ''}</button></td>;
                 })}
               </tr>
             ))}
@@ -103,7 +103,7 @@ export function FlipCards({ given, flip }: { given: string[]; flip: (string | nu
         const some = g.includes('어떤');
         return other ? (
           <button key={i} type="button" onClick={() => setOn((o) => ({ ...o, [i]: !o[i] }))} className={`block w-full break-keep rounded-2xl border-2 px-4 py-3 text-left transition active:scale-[.99] ${back ? 'border-[#14203a] bg-[#14203a] text-white' : 'border-black/10 bg-white'}`}>
-            <span className={`mb-1 flex items-center justify-between text-[10.5px] font-black ${back ? 'text-[#8fb2ff]' : 'text-black/45'}`}><span>{back ? (some ? '앞뒤를 바꾼 말 (뜻이 같아요)' : '대우 (뜻이 같아요)') : g.startsWith('결론') ? '결론' : `전제 ${i + 1}`}</span><span>↻ 뒤집기</span></span>
+            <span className={`mb-1 flex items-center justify-between text-[12px] font-black ${back ? 'text-[#8fb2ff]' : 'text-black/60'}`}><span>{back ? (some ? '앞뒤를 바꾼 말 (뜻이 같아요)' : '대우 (뜻이 같아요)') : g.startsWith('결론') ? '결론' : `전제 ${i + 1}`}</span><span>↻ 뒤집기</span></span>
             {back ? other : g.replace(/^결론: /, '')}
           </button>
         ) : <p key={i} className={`break-keep rounded-2xl border-2 px-4 py-3 ${g.startsWith('결론') ? 'border-[#2f5bd3]/40 bg-[#2f5bd3]/[0.05]' : 'border-black/10 bg-white'}`}>{g}</p>;

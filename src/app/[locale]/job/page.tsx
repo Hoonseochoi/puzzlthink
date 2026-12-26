@@ -3,9 +3,11 @@
 // Korean only (koOnly).
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
+import { Fragment } from 'react';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
+import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import EmbedQuestion from '@/components/job/EmbedQuestion';
 import { ExamGround, ExamMark, lookVars } from '@/components/job/ExamArt';
@@ -63,8 +65,11 @@ export default async function JobHome({ params }: Params) {
       </header>
 
       {/* a block per exam, in its colours */}
-      {EXAMS.map((e) => (
-        <section key={e.id} id={e.id} aria-labelledby={`${e.id}-t`} style={lookVars(e.look)} className="relative scroll-mt-16 overflow-hidden">
+      {EXAMS.map((e, i) => (
+        <Fragment key={e.id}>
+        {/* between two blocks: the text of facts above, the next exam's title below, no control near */}
+        {i > 0 && <div className="mx-auto max-w-3xl px-4"><AdBand className="py-10" /></div>}
+        <section id={e.id} aria-labelledby={`${e.id}-t`} style={lookVars(e.look)} className="relative scroll-mt-16 overflow-hidden">
           <ExamGround look={e.look} uid={`g-${e.id}`} />
           <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
             <div className="flex items-center gap-4">
@@ -86,6 +91,7 @@ export default async function JobHome({ params }: Params) {
             <div className="mt-8"><Facts e={e} /></div>
           </div>
         </section>
+        </Fragment>
       ))}
 
       <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 sm:pt-16">
@@ -100,6 +106,7 @@ export default async function JobHome({ params }: Params) {
           <Link href="/job/info" className="mt-3 inline-flex h-12 items-center gap-2 rounded-2xl border-2 border-[#14203a] px-5 text-[15px] font-black">시험정보와 채용 일정 보기<ArrowRight size={16} /></Link>
         </section>
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
+        <AdSlot placement="multiplex" className="mt-14" />
       </div>
     </main>
   );

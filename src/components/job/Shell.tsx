@@ -26,4 +26,4 @@ export function Refs({ refs }: { refs: GTReference[] }) {
   );
 }
 
-export const Prose = ({ items }: { items: string[] }) => <div className="space-y-3 text-[14.5px] leading-[1.9] text-[#14203a]/80" style={{ '--accent': '#2349b3' } as React.CSSProperties}>{items.map((t, i) => <p key={i} className="break-keep">{richText(t)}</p>)}</div>;
+export const Prose = ({ items }: { items: string[] }) => <div className="space-y-3 text-[14.5px] leading-[1.9] text-[#14203a]/80 [&_b]:!text-[#14203a] [&_strong]:!text-[#14203a]" style={{ '--accent': '#2349b3' } as React.CSSProperties}>{items.map((t, i) => <p key={i} className="break-keep">{richText(t)}</p>)}</div>;
