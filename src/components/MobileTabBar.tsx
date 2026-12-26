@@ -22,6 +22,7 @@ export default function MobileTabBar() {
 
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const shows = under('/shows') || under('/survival-games');
+  const lab = under('/lab') || under('/job');
   const tab = (href: '/' | '/shows' | '/records' | '/lab', label: string, icon: React.ReactNode, on: boolean, aria?: string) => {
     return (
       <Link href={href} aria-current={on ? 'page' : undefined} aria-label={aria} className={`relative flex flex-col items-center gap-0.5 pt-2 text-[10px] font-black transition active:scale-95 ${on ? 'text-[#17201e]' : 'text-black/35'}`}>
@@ -40,7 +41,7 @@ export default function MobileTabBar() {
         {tab('/shows', t('shows'), <ShowMark size={22} className={`-my-px ${shows ? '' : 'opacity-45'}`} />, shows, t('showsLabel'))}
         <OriginalTab on={pathname.startsWith('/originals') || pathname.startsWith('/puzzle-crime')} label={t('original')} aria={t('originalLabel')} />
         {tab('/records', t('records'), <Trophy size={20} />, under('/records') || under('/icons'))}
-        {tab('/lab', t('lab'), <LabMark size={22} uid="lab-tab" className={`-my-px ${under('/lab') ? '' : 'opacity-75'}`} />, under('/lab'))}
+        {tab('/lab', t('lab'), <LabMark size={22} uid="lab-tab" className={`-my-px ${lab ? '' : 'opacity-75'}`} />, lab)}
       </nav>
     </>
   );

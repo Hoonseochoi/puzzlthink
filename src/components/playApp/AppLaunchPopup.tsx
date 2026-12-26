@@ -20,7 +20,7 @@ import { countPromo } from '@/lib/promoEvents';
 import { isGamePath } from '@/lib/siteBus';
 
 const SKIP = ['/recap', '/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/sleepless', '/puzzle-contest', '/puzzle-tower', '/region-war',
-  '/devlog', '/guides', '/game-theory', '/lab', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/account-deletion', '/notifications'];
+  '/devlog', '/guides', '/game-theory', '/lab', '/job', '/board-games', '/survival-games', '/about', '/contact', '/privacy-policy', '/terms', '/account-deletion', '/notifications'];
 const FIRST_CHECK_MS = 2500;
 const RETRY_MS = 1000;
 /** On screen this long, it counts as told: it rests even if it is never closed (a page change, a game opened). */

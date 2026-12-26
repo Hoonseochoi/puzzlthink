@@ -15,6 +15,8 @@ import { SECTION_PATH as SHOWS_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, up
 import { GAMES, type GameId } from '@/lib/gameCatalog';
 import { contentNow } from '@/lib/publishAt';
 import { SUDOKU_LAB_PATH, labVariants, variantPath } from '@/content/sudoku-lab';
+import { JOB_ARTICLES } from '@/content/job/articles';
+import { JOB_PATH, readPath } from '@/content/job/paths';
 import type { LabCat } from '@/components/lab/labShared';
 
 export const LAB_PATH = '/lab';
@@ -92,7 +94,7 @@ const gameColor = (id: string | undefined, fallback: string) => {
 };
 
 export const CATEGORY_ACCENT: Record<LabCategoryId, string> = {
-  guides: '#ff6b4a', gameTheory: '#7c5cff', devlog: '#d99a12', boardGames: '#3b82f6', shows: '#e0283a', sudoku: '#12a594',
+  guides: '#ff6b4a', gameTheory: '#7c5cff', devlog: '#d99a12', boardGames: '#3b82f6', shows: '#e0283a', sudoku: '#12a594', job: '#e4572e',
 };
 
 /**
@@ -118,6 +120,17 @@ function sudokuCategory(loc: Loc): LabCategory | null {
     games: ['sudoku'], views: `lab-sudoku/${v.slug}`, keywords: v[loc].meta.keywords,
   })));
   return { id: 'sudoku', href: SUDOKU_LAB_PATH, count: articles.length, articles };
+}
+
+/** 취업띵크 (/job): its reading room, on the Korean lab only (the section has no English pages). */
+function jobCategory(loc: Loc): LabCategory | null {
+  if (loc !== 'ko') return null;
+  const articles = newest(JOB_ARTICLES.map((a): LabArticle => ({
+    key: `job:${a.slug}`, category: 'job', path: readPath(a.slug), title: a.title, lead: a.summary, date: a.updated,
+    minutes: readingMinutes(`job:${a.slug}`, loc, [a.intro, a.sections]), color: CATEGORY_ACCENT.job,
+    games: [], views: `job/${a.slug}`, keywords: a.meta.keywords,
+  })));
+  return { id: 'job', href: JOB_PATH, count: articles.length, articles };
 }
 
 /** Every category of the magazine with its articles, newest first. Categories with nothing published are left out. */
@@ -204,6 +217,7 @@ export function labCategories(locale: string, now: number = contentNow()): LabCa
     { id: 'boardGames', href: WIKI_BASE, count: wiki.length, articles: wiki },
     { id: 'shows', href: SHOWS_PATH, count: shows.length, sub: SHOWS_WRITTEN.reduce((n, s) => n + s.games.length, 0), articles: shows },
     sudokuCategory(loc),
+    jobCategory(loc),
   ];
   return list.filter((c): c is LabCategory => !!c && c.count > 0);
 }

@@ -1,0 +1,223 @@
+'use client';
+
+// The mock exam on screen: a full-screen sheet over the page (no header, no ads), one clock per section, no way back to
+// a finished section, then a result report on the page. State is kept in localStorage, clock included, so a reload or a
+// dropped tab does not lose the test.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowLeft, ArrowRight, Flag, Grid3X3, Printer, X } from 'lucide-react';
+import { Link } from '@/i18n/routing';
+import AdSlot from '@/components/AdSlot';
+import type { JobMock, JobQ, JobTypeId } from '@/content/job/types';
+import QuestionBody, { MARKS, rich } from './QuestionBody';
+import { FigureView } from './figures';
+import { clock, loadMock, saveMock, type MockState } from './store';
+
+type TypeName = Partial<Record<JobTypeId, string>>;
+
+export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNames: TypeName }) {
+  const [st, setSt] = useState<MockState | null>(null);
+  const [open, setOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { queueMicrotask(() => { setSt(loadMock(mock.id)); setReady(true); }); }, [mock.id]);
+  const update = useCallback((next: MockState | null) => { setSt(next); saveMock(mock.id, next); }, [mock.id]);
+  const begin = () => { update({ sec: 0, endsAt: Date.now() + mock.sections[0].minutes * 60000, ans: {}, spent: {}, used: [], flag: [], done: false, at: new Date().toISOString() }); setOpen(true); };
+  const total = mock.sections.reduce((n, s) => n + s.questions.length, 0), minutes = mock.sections.reduce((n, s) => n + s.minutes, 0);
+  const running = st && !st.done;
+
+  return (
+    <>
+      {st?.done ? <MockReport mock={mock} st={st} typeNames={typeNames} onAgain={begin} /> : (
+        <div className="rounded-[24px] border-2 border-[#17201e] bg-white p-5 sm:p-7">
+          <dl className="grid grid-cols-3 divide-x divide-black/10 text-center">
+            {[['문항', `${total}문항`], ['시간', `${minutes}분`], ['영역', `${mock.sections.length === 1 ? 3 : mock.sections.length}개`]].map(([k, v]) => <div key={k}><dt className="text-[11.5px] font-bold text-black/50">{k}</dt><dd className="mt-0.5 text-[20px] font-black tracking-[-0.03em]">{v}</dd></div>)}
+          </dl>
+          <ul className="mt-5 space-y-1.5 border-t border-black/10 pt-4 text-[13px] font-bold leading-[1.7] text-black/65">
+            <li>시작하면 화면 전체가 시험지로 바뀌고 시계가 흘러요. 멈출 수는 없어요.</li>
+            {mock.sections.length > 1 && <li>한 영역을 끝내면 앞 영역으로 돌아갈 수 없어요. 시간이 다 되면 자동으로 다음 영역으로 넘어가요.</li>}
+            <li>정답과 해설은 끝난 다음에 보여 드려요. 종이와 펜을 옆에 두고 푸는 걸 권해요.</li>
+          </ul>
+          <button type="button" disabled={!ready} onClick={() => (running ? setOpen(true) : begin())} className="mt-5 h-14 w-full rounded-2xl bg-[#e4572e] text-[17px] font-black text-white active:scale-[.99] disabled:opacity-60">{running ? '이어서 풀기' : '시험 시작'}</button>
+          {running && <p className="mt-2 text-center text-[12px] font-bold text-black/50">풀던 시험이 남아 있어요. 그동안에도 시계는 흘렀어요. <button type="button" onClick={begin} className="font-black underline underline-offset-2">처음부터 다시</button></p>}
+          <Link href={`/job/mock/${mock.id}/print`} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-black/20 text-[14px] font-black"><Printer size={16} />종이로 풀기 (A4 문제지·답안지·해설)</Link>
+        </div>
+      )}
+      {open && running && createPortal(<Exam mock={mock} st={st} update={update} onClose={() => setOpen(false)} />, document.body)}
+    </>
+  );
+}
+
+function Exam({ mock, st, update, onClose }: { mock: JobMock; st: MockState; update: (s: MockState) => void; onClose: () => void }) {
+  const section = mock.sections[st.sec];
+  const [i, setI] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
+  const [panel, setPanel] = useState<'sheet' | 'end' | 'leave' | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const live = useRef(st);
+  useEffect(() => { live.current = st; }, [st]);
+  const q = section.questions[Math.min(i, section.questions.length - 1)];
+  const left = Math.ceil((st.endsAt - now) / 1000);
+  const answered = section.questions.filter((x) => st.ans[x.id] != null).length;
+
+  const endSection = useCallback((atTime: number) => {
+    const s = live.current, sec = mock.sections[s.sec];
+    const used = [...s.used, Math.min(sec.minutes * 60, Math.max(0, Math.round(sec.minutes * 60 - (s.endsAt - atTime) / 1000)))];
+    const last = s.sec + 1 >= mock.sections.length;
+    const next = last ? { ...s, used, done: true } : { ...s, used, sec: s.sec + 1, endsAt: atTime + mock.sections[s.sec + 1].minutes * 60000 };
+    live.current = next;
+    update(next); setI(0); setPanel(null); body.current?.scrollTo(0, 0);
+    if (last) requestAnimationFrame(() => document.getElementById('mock-report')?.scrollIntoView());
+  }, [mock.sections, update]);
+
+  useEffect(() => {
+    const t = setInterval(() => {
+      const n = Date.now(); setNow(n);
+      const s = live.current;
+      if (s.done) return;
+      if (n >= s.endsAt) { endSection(s.endsAt); return; }
+      if (!document.hidden) { s.spent[q.id] = (s.spent[q.id] ?? 0) + 1; }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [q.id, endSection]);
+  useEffect(() => { const o = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; return () => { document.documentElement.style.overflow = o; }; }, []);
+
+  const go = (n: number) => { setI(Math.max(0, Math.min(section.questions.length - 1, n))); setPanel(null); body.current?.scrollTo(0, 0); update({ ...live.current }); };
+  const mark = (k: number) => { const ans = { ...st.ans }; if (ans[q.id] === k) delete ans[q.id]; else ans[q.id] = k; update({ ...st, ans }); };
+  const flag = () => update({ ...st, flag: st.flag.includes(q.id) ? st.flag.filter((x) => x !== q.id) : [...st.flag, q.id] });
+  const last = i >= section.questions.length - 1;
+  const lastSection = st.sec + 1 >= mock.sections.length;
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={mock.title} className="fixed inset-0 z-[400] flex flex-col bg-[#f3f0e8] text-[#17201e]">
+      <header className="border-b border-black/10 bg-white pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-3 px-3">
+          <button type="button" aria-label="시험 화면 닫기" onClick={() => setPanel('leave')} className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-black/5"><X size={18} /></button>
+          <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[14px] font-black">{section.name}</b><span className="text-[11px] font-bold text-black/50">{answered} / {section.questions.length} 답함</span></span>
+          <span className={`font-mono text-[22px] font-black tabular-nums ${left <= 60 ? 'text-[#c4421d]' : ''}`} aria-label={`남은 시간 ${clock(left)}`}>{clock(left)}</span>
+          <button type="button" aria-label="답안지 보기" onClick={() => setPanel(panel === 'sheet' ? null : 'sheet')} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#17201e] text-white"><Grid3X3 size={16} /></button>
+        </div>
+        <span className="block h-1 bg-black/10"><span className="block h-full bg-[#e4572e] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(100, (left / (section.minutes * 60)) * 100))}%` }} /></span>
+      </header>
+
+      <div ref={body} className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-3xl px-4 pb-10 pt-5">
+          <h2 className="break-keep text-[16.5px] font-black leading-[1.6] tracking-[-0.02em]"><span className="mr-2 font-mono text-[#c4421d]">{i + 1}.</span>{q.ask}</h2>
+          <div className="mt-3"><QuestionBody q={q} uid={`m-${q.id}`} /></div>
+          <div role="radiogroup" aria-label="보기" className={`mt-4 ${q.figs ? 'grid grid-cols-5 gap-1.5' : 'space-y-1.5'}`}>
+            {(q.figs ?? q.choices).map((c, k) => {
+              const on = st.ans[q.id] === k;
+              const cls = `rounded-xl border-2 ${on ? 'border-[#17201e] bg-white ring-2 ring-[#17201e]/15' : 'border-black/10 bg-white'}`;
+              return typeof c === 'string'
+                ? <button key={k} type="button" role="radio" aria-checked={on} onClick={() => mark(k)} className={`flex min-h-[46px] w-full items-center gap-2.5 px-3 py-2 text-left ${cls}`}><Bubble n={k + 1} on={on} /><span className="min-w-0 flex-1 break-keep text-[14px] font-bold leading-[1.55]">{c}</span></button>
+                : <button key={k} type="button" role="radio" aria-checked={on} aria-label={`${k + 1}번 도형`} onClick={() => mark(k)} className={`p-1.5 ${cls}`}><FigureView fig={c} className="w-full" /><span className="mt-1.5 flex justify-center"><Bubble n={k + 1} on={on} /></span></button>;
+            })}
+          </div>
+        </div>
+      </div>
+
+      <footer className="border-t border-black/10 bg-white pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto flex h-16 max-w-3xl items-center gap-2 px-3">
+          <button type="button" disabled={i === 0} onClick={() => go(i - 1)} className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-black/15 px-4 text-[14px] font-black disabled:opacity-35"><ArrowLeft size={16} />이전</button>
+          <button type="button" onClick={flag} aria-pressed={st.flag.includes(q.id)} className={`inline-flex h-11 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-black ${st.flag.includes(q.id) ? 'border-[#e4572e] bg-[#e4572e]/10 text-[#c4421d]' : 'border-black/15'}`}><Flag size={14} />다시 볼 문제</button>
+          {last
+            ? <button type="button" onClick={() => setPanel('end')} className="ml-auto h-11 rounded-xl bg-[#e4572e] px-4 text-[14px] font-black text-white">{lastSection ? '제출' : `${section.name} 끝내기`}</button>
+            : <button type="button" onClick={() => go(i + 1)} className="ml-auto inline-flex h-11 items-center gap-1.5 rounded-xl bg-[#17201e] px-5 text-[14px] font-black text-white">다음<ArrowRight size={16} /></button>}
+        </div>
+      </footer>
+
+      {panel && (
+        <div className="absolute inset-0 z-10 flex items-end justify-center bg-black/45 sm:items-center" onClick={() => setPanel(null)}>
+          <div className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-[24px] bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-[24px]" onClick={(e) => e.stopPropagation()}>
+            {panel === 'sheet' ? <>
+              <p className="text-[15px] font-black">{section.name} 답안지</p>
+              <div className="mt-3 grid grid-cols-5 gap-2">
+                {section.questions.map((x, k) => <button key={x.id} type="button" onClick={() => go(k)} aria-label={`${k + 1}번${st.ans[x.id] != null ? ', 답함' : ', 비어 있음'}`} className={`relative flex h-12 flex-col items-center justify-center rounded-xl border-2 text-[12px] font-black ${k === i ? 'border-[#e4572e]' : 'border-black/10'} ${st.ans[x.id] != null ? 'bg-[#17201e] text-white' : 'bg-white'}`}>{k + 1}<span className="text-[11px] leading-none">{st.ans[x.id] != null ? MARKS[st.ans[x.id]] : '·'}</span>{st.flag.includes(x.id) && <Flag size={11} className="absolute right-1 top-1 text-[#e4572e]" fill="currentColor" />}</button>)}
+              </div>
+              <button type="button" onClick={() => setPanel('end')} className="mt-4 h-12 w-full rounded-2xl bg-[#e4572e] text-[14px] font-black text-white">{lastSection ? '제출하기' : `${section.name} 끝내기`}</button>
+            </> : panel === 'end' ? <>
+              <p className="text-[16px] font-black">{lastSection ? '시험을 제출할까요?' : `${section.name}을 끝낼까요?`}</p>
+              <p className="mt-1.5 break-keep text-[13.5px] font-bold leading-[1.7] text-black/60">{answered < section.questions.length ? `아직 답하지 않은 문제가 ${section.questions.length - answered}개 있어요. ` : ''}{lastSection ? '제출하면 답을 고칠 수 없어요.' : '끝내면 이 영역으로 돌아올 수 없고, 다음 영역의 시계가 바로 시작돼요.'}</p>
+              <div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={() => setPanel(null)} className="h-12 rounded-2xl border border-black/20 text-[14px] font-black">더 볼게요</button><button type="button" onClick={() => endSection(Date.now())} className="h-12 rounded-2xl bg-[#e4572e] text-[14px] font-black text-white">{lastSection ? '제출하기' : '끝내기'}</button></div>
+            </> : <>
+              <p className="text-[16px] font-black">시험 화면을 닫을까요?</p>
+              <p className="mt-1.5 break-keep text-[13.5px] font-bold leading-[1.7] text-black/60">답은 이 브라우저에 남지만 시계는 계속 흘러요. ‘이어서 풀기’로 돌아올 수 있어요.</p>
+              <div className="mt-4 grid grid-cols-2 gap-2"><button type="button" onClick={() => setPanel(null)} className="h-12 rounded-2xl bg-[#17201e] text-[14px] font-black text-white">계속 풀기</button><button type="button" onClick={onClose} className="h-12 rounded-2xl border border-black/20 text-[14px] font-black">닫기</button></div>
+            </>}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Bubble = ({ n, on }: { n: number; on: boolean }) => <span className={`flex h-6 w-[18px] shrink-0 items-center justify-center rounded-full border-2 font-mono text-[11px] font-black ${on ? 'border-[#17201e] bg-[#17201e] text-white' : 'border-black/30 text-black/60'}`}>{n}</span>;
+
+type Row = { name: string; type?: JobTypeId; right: number; n: number; spent: number; guide: number };
+const tally = (qs: JobQ[], st: MockState): Omit<Row, 'name'> => ({ right: qs.filter((q) => st.ans[q.id] === q.answer).length, n: qs.length, spent: qs.reduce((n, q) => n + (st.spent[q.id] ?? 0), 0), guide: qs.reduce((n, q) => n + q.sec, 0) });
+
+function MockReport({ mock, st, typeNames, onAgain }: { mock: JobMock; st: MockState; typeNames: TypeName; onAgain: () => void }) {
+  const all = useMemo(() => mock.sections.flatMap((s) => s.questions), [mock]);
+  const sum = tally(all, st);
+  const types = useMemo(() => [...new Set(all.map((q) => q.type))].map((t): Row => ({ name: typeNames[t] ?? t, type: t, ...tally(all.filter((q) => q.type === t), st) })), [all, st, typeNames]);
+  const weak = [...types].sort((a, b) => a.right / a.n - b.right / b.n).filter((t) => t.right / t.n < 0.7).slice(0, 3);
+  const [only, setOnly] = useState(true);
+  return (
+    <div id="mock-report" className="scroll-mt-20">
+      <div className="rounded-[24px] border-2 border-[#17201e] bg-white p-5 sm:p-7">
+        <p className="text-[12.5px] font-black text-[#c4421d]">{mock.title} 성적표</p>
+        <p className="mt-1 text-[40px] font-black leading-none tracking-[-0.05em]">{sum.right}<span className="text-[22px] text-black/45"> / {sum.n}</span></p>
+        <p className="mt-2 text-[13px] font-bold text-black/60">답하지 않은 문제 {all.filter((q) => st.ans[q.id] == null).length}개 · 쓴 시간 {clock(st.used.reduce((a, b) => a + b, 0))} / {mock.sections.reduce((n, s) => n + s.minutes, 0)}:00</p>
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[300px] border-collapse text-[13px] tabular-nums">
+            <thead><tr className="text-left text-[11.5px] text-black/50"><th className="pb-2 font-bold">{mock.sections.length > 1 ? '영역과 유형' : '영역'}</th><th className="pb-2 font-bold">맞은 수</th><th className="pb-2 text-right font-bold">쓴 시간 / 기준</th></tr></thead>
+            <tbody>
+              {mock.sections.map((s, k) => {
+                const mine = types.filter((t) => s.questions.some((q) => q.type === t.type)), t = tally(s.questions, st);
+                return [
+                  mock.sections.length > 1 && <tr key={s.name} className="border-t-2 border-[#17201e]"><th className="py-2 text-left text-[15px] font-black">{s.name}</th><td className="py-2 text-[15px] font-black">{t.right} / {t.n}</td><td className="py-2 text-right font-black">{clock(st.used[k] ?? 0)} / {s.minutes}:00</td></tr>,
+                  ...mine.map((r) => <tr key={r.name} className="border-t border-black/10"><th className="py-2 pr-2 text-left font-bold">{r.name}</th><td className="py-2 pr-2"><span className="flex items-center gap-2"><span className="h-2 w-16 overflow-hidden rounded-full bg-black/10"><span className="block h-full rounded-full bg-[#17201e]" style={{ width: `${(r.right / r.n) * 100}%` }} /></span><b className="font-black">{r.right}/{r.n}</b></span></td><td className={`py-2 text-right ${r.spent > r.guide ? 'font-black text-[#c4421d]' : 'text-black/60'}`}>{clock(r.spent)} / {clock(r.guide)}</td></tr>),
+                ];
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 break-keep text-[11.5px] font-bold leading-[1.6] text-black/50">‘기준’은 문항마다 우리가 정한 풀이 시간을 더한 값이에요. 실제 시험의 합격선이나 채점 방식과는 관계가 없어요.</p>
+        {weak.length > 0 && (
+          <div className="mt-5 rounded-2xl bg-[#e4572e]/[0.07] p-4">
+            <p className="text-[14px] font-black">먼저 보강할 유형</p>
+            <ul className="mt-2 flex flex-wrap gap-2">{weak.map((w) => <li key={w.name}><Link href={`/job/practice/${w.type}`} className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[13.5px] font-black ring-1 ring-black/10">{w.name} 연습 <ArrowRight size={14} /></Link></li>)}</ul>
+          </div>
+        )}
+      </div>
+
+      <AdSlot placement="articleMid" className="my-10" />
+
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[20px] font-black tracking-[-0.03em]">문제별 해설</h2>
+        <label className="flex items-center gap-2 text-[13px] font-bold"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} className="h-4 w-4 accent-[#e4572e]" />틀린 문제만</label>
+      </div>
+      {mock.sections.map((s) => (
+        <div key={s.name} className="mt-4 space-y-2">
+          {mock.sections.length > 1 && <h3 className="text-[14px] font-black text-black/60">{s.name}</h3>}
+          {s.questions.map((q, k) => {
+            const mine = st.ans[q.id], good = mine === q.answer;
+            if (only && good) return null;
+            return (
+              <details key={q.id} className="group rounded-2xl border border-black/10 bg-white">
+                <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-3 text-[13.5px] font-bold"><b className={`w-6 font-mono ${good ? '' : 'text-[#c4421d]'}`}>{k + 1}</b><span className="min-w-0 flex-1 truncate">{q.ask}</span><span className="shrink-0 text-[12px] text-black/55">{mine == null ? '빈칸' : `내 답 ${MARKS[mine]}`} · 정답 {MARKS[q.answer]}</span></summary>
+                <div className="border-t border-black/10 p-4">
+                  <p className="mb-3 break-keep text-[15px] font-black leading-[1.6]">{q.ask}</p>
+                  <QuestionBody q={q} uid={`r-${q.id}`} put={q.figs?.[q.answer]} />
+                  {q.figs ? <div className="mt-3 grid max-w-sm grid-cols-5 gap-1.5">{q.figs.map((f, n) => <span key={n} className={`rounded-lg border-2 p-1 text-center text-[12px] font-black ${n === q.answer ? 'border-[#0c7a5f]' : n === mine ? 'border-[#e4572e]' : 'border-black/10'}`}><FigureView fig={f} className="w-full" />{MARKS[n]}</span>)}</div>
+                    : <ol className="mt-3 space-y-1 text-[13.5px]">{q.choices.map((c, n) => <li key={n} className={`break-keep rounded-lg px-2.5 py-1.5 ${n === q.answer ? 'bg-[#0c7a5f]/10 font-black' : n === mine ? 'bg-[#e4572e]/10' : ''}`}>{MARKS[n]} {c}</li>)}</ol>}
+                  <div className="mt-3 space-y-2 border-t border-dashed border-black/15 pt-3 text-[13.5px] leading-[1.8]">{q.why.map((w, n) => <p key={n} className="break-keep">{rich(w)}</p>)}</div>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      ))}
+      <button type="button" onClick={onAgain} className="mt-8 h-12 w-full rounded-2xl border border-black/20 bg-white text-[14px] font-black">이 모의고사 처음부터 다시 풀기</button>
+    </div>
+  );
+}

@@ -9,6 +9,8 @@ import { ARTICLES, wikiPath } from '@/content/encyclopedia';
 import { SHOWS_UPCOMING, SHOWS_WRITTEN, gamePath, showPath, upcomingPath } from '@/content/shows';
 import { articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
+import { JOB_ARTICLES } from '@/content/job/articles';
+import { readPath } from '@/content/job/paths';
 import { articleSlug } from '@/lib/articleEngage';
 
 export const dynamic = 'force-static';
@@ -35,6 +37,7 @@ export function GET() {
     for (const g of s.games) put('show-game', articleSlug(s.slug, g.slug), { path: gamePath(s, g), ko: `${s.ko.name} · ${g.ko.name}`, en: `${s.en.name} · ${g.en.name}` });
   }
   for (const v of labVariants()) put('lab-sudoku', v.slug, { path: labVariantPath(v.slug), ko: v.ko.title, en: v.en.title });
+  for (const a of JOB_ARTICLES) put('job', a.slug, { path: readPath(a.slug), ko: a.title, en: a.title });
 
   return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
 }
