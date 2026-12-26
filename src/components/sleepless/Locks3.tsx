@@ -43,15 +43,15 @@ export function MatchLock({ spec, match, run, onSubmit }: { spec: LockSpec; matc
     <div className="text-white">
       <p className="break-keep text-[13px] font-bold leading-relaxed text-white/75">{match.lead}</p>
       <div className="mt-3 space-y-2">{match.items.map((i) => <div key={i.id} className="rounded-2xl bg-[#0d1626] p-2.5 ring-1 ring-white/10">
-        <button type="button" onClick={() => setOpen(open === i.id ? null : i.id)} className="ms-press flex w-full items-center gap-2 text-left">
+        <button type="button" data-match-item={i.id} onClick={() => setOpen(open === i.id ? null : i.id)} className="ms-press flex w-full items-center gap-2 text-left">
           <span className="min-w-0 flex-1"><span className="block break-keep text-[14px] font-black">{i.label}</span>{i.sub && <span className="block text-[11.5px] font-bold text-white/50">{i.sub}</span>}</span>
           {picks[i.id] ? <span className="flex items-center gap-1 rounded-full bg-white/10 py-0.5 pl-0.5 pr-2 text-[12px] font-black"><Portrait id={picks[i.id]} size={24} />{CHAR[picks[i.id]]?.name}</span>
             : <span className="rounded-full bg-[#7fd8ff]/15 px-2.5 py-1 text-[11.5px] font-black text-[#7fd8ff]">누구?</span>}
         </button>
-        {open === i.id && <div className="ms-fade-up mt-2 grid grid-cols-5 gap-1.5">{match.people.map((p) => <button key={p} type="button" onClick={() => { setPicks((x) => ({ ...x, [i.id]: p })); setOpen(null); play('tap'); }}
+        {open === i.id && <div className="ms-fade-up mt-2 grid grid-cols-5 gap-1.5">{match.people.map((p) => <button key={p} type="button" data-match-person={p} onClick={() => { setPicks((x) => ({ ...x, [i.id]: p })); setOpen(null); play('tap'); }}
           className={`ms-press flex flex-col items-center rounded-xl p-1 ${picks[i.id] === p ? 'bg-[#7fd8ff] text-[#0b1220]' : 'bg-white/5'}`}><Portrait id={p} size={36} /><span className="mt-0.5 text-[10.5px] font-black">{CHAR[p]?.name}</span></button>)}</div>}
       </div>)}</div>
-      <button type="button" disabled={!ready || fb === 'busy'} onClick={send} className="ms-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />정리 끝</button>
+      <button type="button" data-match-go disabled={!ready || fb === 'busy'} onClick={send} className="ms-press mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#7fd8ff] py-3 text-[14.5px] font-black text-[#0b1220] disabled:opacity-35"><Check size={16} />정리 끝</button>
       <Verdict fb={fb} wrong="서윤: 몇 개는 다른 사람 일정 같은데요." />
     </div>
   );
