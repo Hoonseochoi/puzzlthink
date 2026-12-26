@@ -13,7 +13,7 @@ import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock,
 import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3 } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
-import { ACT_TITLES3, CHARACTERS3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
+import { CHARACTERS3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
 import { type MsResult, msPresent, msReport2 } from '@/lib/missingStudy/client';
 import { type LockFeedback, type Tried, useCrimeRun } from '@/lib/missingStudy/useCrimeRun';
 import { buzz, play } from '@/lib/missingStudy/sfx';
@@ -563,8 +563,9 @@ function Desk({ onExit }: { onExit: () => void }) {
     return [{ id, label: n?.title ?? l.title, note: n?.todo, solved: solved.has(id), open: ready(id) }];
   });
   const goal = actsOf.goal[act];
-  // the seed's title where the run carries one, else the public file's plain 「n막」
-  const actTitle = actsOf.title[act] ?? ACT_TITLES3[act];
+  // the seed's title where the run carries one. Acts are how WE cut the story; a player is never shown 「n막」,
+  // so a missing title, or a stand-in that is only a number, shows nothing
+  const actTitle = /^\s*\d+\s*막\s*$/.test(actsOf.title[act] ?? '') ? '' : actsOf.title[act] ?? '';
   // what opened with this act, for its opening card: devices handed over, places (or a place's new rooms)
   const actItems: ActItem[] = actCard ? [
     ...ep3.devices.filter((d) => actsOf.dev.get(d.id) === act).map((d): ActItem => ({ key: `dev:${d.id}`, label: devName(d), who: d.owner,
@@ -607,14 +608,14 @@ function Desk({ onExit }: { onExit: () => void }) {
   </div> : null;
 
   const sceneTab = lockPanel ?? (openPlace
-    ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
+    ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt}
       room={place?.room ?? null} onRoom={(r) => setPlace((p) => ({ id: p?.id ?? openPlace.id, room: r }))} box={null}
       roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(onlyPlace ? { id: onlyPlace.id, room: null } : null)}>
       {hereRoom === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>
         : hereAt && hereAt === plateAt ? <MasterLock3 plates={plates3} onOpen={(id) => openLock(id, 'scene')} /> : undefined}
     </PlaceView></div>
     : <div className="absolute inset-0 overflow-y-auto"><div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-3">
-      <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{actTitle}」</p>
+      <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT{actTitle ? ` · 「${actTitle}」` : ''}</p>
       {goal && <p data-goal className="mt-1 break-keep text-[13px] font-bold leading-snug text-white/75">{goal}</p>}
       {nextUp && <button type="button" data-next onClick={nextUp.go} className="ms-press mt-2 flex w-full items-center gap-2 rounded-2xl bg-[#ffe29a]/[0.08] px-3 py-2.5 text-left ring-1 ring-[#ffe29a]/35">
         <span className="ms-twinkle h-2 w-2 shrink-0 rounded-full bg-[#ffe29a]" /><span className="min-w-0 flex-1 break-keep text-[13px] font-black leading-snug text-[#ffe29a]">{nextUp.text}</span><ChevronRight size={16} className="shrink-0 text-[#ffe29a]/70" /></button>}

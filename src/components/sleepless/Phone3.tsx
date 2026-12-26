@@ -202,8 +202,8 @@ export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) 
 /** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
  *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
  *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
-export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks, inline }: {
-  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[]; act: number;
+export function PlaceView({ place, cards, fresh, actionsAt, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks, inline }: {
+  place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[];
   /** Drawn in a tab (the 「현장」 tab) instead of over everything: a back arrow in place of the ✕. */
   inline?: boolean;
   /** The open room of a place with a plan (null: the plan), kept by the desk so every back takes the same step. */
@@ -248,7 +248,7 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
           {!inline && <button type="button" aria-label="닫기" onClick={onClose} className="ms-press grid h-8 w-8 place-items-center rounded-full bg-white/10"><X size={16} /></button>}
         </div>
         <div className="relative flex-1 space-y-2.5 overflow-y-auto px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-2">
-          {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} isOpen={roomOpen} isNew={roomNew} onRoom={(r) => goRoom(r.id)} />}
+          {map && !room && <PlanView place={place} art={art} count={hooks.count} actionsAt={actionsAt} isOpen={roomOpen} isNew={roomNew} onRoom={(r) => goRoom(r.id)} />}
           {scene && <SceneView key={spot} scene={scene} art={art} stateOf={hooks.stateOf} onSpot={hooksHere.onSpot} />}
           {actions.map((a) => <ActionButton key={a.id} a={a} onGo={onAction} />)}
           {/* rooms carry panels of their own now (the cabinet's plates sit in one room, not on the plan), so
@@ -266,9 +266,9 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
 
 /** A place's plan: the picture with its rooms on it, and the same rooms as a row of buttons under it (easy to hit). A
  *  room with evidence not found yet glows like a spot in a picture; a room that opened in this act says NEW until it is
- *  entered; a room not open yet is dark. */
-function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: {
-  place: Place3; act: number; art: string; count: SceneHooks['count']; actionsAt: (spot: string) => Action3[];
+ *  entered; a room not open yet is dark with a lock, and never says when it opens (acts are not shown to players). */
+function PlanView({ place, art, count, actionsAt, isOpen, isNew, onRoom }: {
+  place: Place3; art: string; count: SceneHooks['count']; actionsAt: (spot: string) => Action3[];
   isOpen: (r: Room3) => boolean; isNew: (r: Room3) => boolean; onRoom: (r: Room3) => void;
 }) {
   const map = place.map!;
@@ -277,7 +277,6 @@ function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: 
     const c = r.scene ? count(r.scene) : { got: 0, total: 0 };
     return { later: false, ...c, lock: actionsAt(`@${place.id}/${r.id}`).length > 0, fresh: isNew(r) };
   };
-  const laterText = (r: Room3) => ((r.act ?? 1) > act ? `${r.act}막에 열려요` : '아직 닫혀 있어요');
   const all = map.rooms.map(stateOf).reduce((a, x) => ({ got: a.got + x.got, total: a.total + x.total }), { got: 0, total: 0 });
   return <div>
     {all.total > 0 && <p className="mb-1.5 text-right text-[11.5px] font-black text-white/60">지금까지 찾은 증거 {all.got}/{all.total}</p>}
@@ -287,10 +286,10 @@ function PlanView({ place, act, art, count, actionsAt, isOpen, isNew, onRoom }: 
         const st = stateOf(r);
         const left = st.total - st.got;
         const hot = left > 0 || st.lock || st.fresh;
-        return <button key={r.id} type="button" data-room={r.id} data-new={st.fresh ? '1' : undefined} aria-label={st.later ? `${r.label} · ${laterText(r)}` : r.label} disabled={st.later} onClick={() => onRoom(r)}
+        return <button key={r.id} type="button" data-room={r.id} data-new={st.fresh ? '1' : undefined} aria-label={st.later ? '아직 닫혀 있어요' : r.label} disabled={st.later} onClick={() => onRoom(r)}
           style={{ left: `${r.x}%`, top: `${r.y}%`, width: `${r.w}%`, height: `${r.h}%` }}
           className={`absolute grid place-items-center rounded-md border transition ${st.later ? 'border-white/10 bg-[#050a14]/75' : hot ? 'border-dashed border-[#ffe29a]/70 bg-[#ffe29a]/10' : st.total ? 'border-[#8ff0c0]/50 bg-[#8ff0c0]/8' : 'border-white/15 bg-black/20'}`}>
-          <span className={`max-w-full truncate rounded px-[3px] text-[9px] font-black leading-tight sm:text-[10.5px] ${st.later ? 'text-white/35' : 'bg-black/55 text-white'}`}>{st.later ? ((r.act ?? 1) > act ? `${r.act}막` : '?') : r.short ?? r.label}</span>
+          <span className={`max-w-full truncate rounded px-[3px] text-[9px] font-black leading-tight sm:text-[10.5px] ${st.later ? 'text-white/35' : 'bg-black/55 text-white'}`}>{st.later ? <Lock size={10} aria-hidden /> : r.short ?? r.label}</span>
           {hot && <span className="ms-twinkle pointer-events-none absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-[#ffe29a]" />}
         </button>;
       })}

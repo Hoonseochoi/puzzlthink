@@ -1,6 +1,7 @@
 "use client";
 
-// EP.3: the card that opens an act. Once the act's opening scene has played, it says which act it is and what the act
+// EP.3: the card that opens an act. Acts are our own division: the player is never told a number, only the act's
+// title when the seed gives one. Once the act's opening scene has played, it says what the act
 // is after (the goal comes with the act's opening reveal), lists what opened with it (a phone handed over, a room of the
 // yacht photographed, a place to go) as buttons that go there, and points at the notebook's new questions. Shown once
 // per act; everything on it comes from the reveals.
@@ -20,8 +21,7 @@ export function ActCard3({ act, title, clock, goal, items, asks, onNotebook, onD
   return (
     <div data-act-card={act} className="ms-fade-up fixed inset-0 z-[96] flex items-center justify-center overflow-y-auto bg-[#050912]/92 p-5 backdrop-blur-sm">
       <div className="my-auto w-full min-w-0 max-w-[420px]">
-        <p className="font-mono text-[12px] font-black tracking-[0.35em] text-[#7fd8ff]/80">ACT {act}</p>
-        <p className="mt-1 text-[28px] font-black leading-tight">「{title}」</p>
+        {title && <p className="text-[28px] font-black leading-tight">「{title}」</p>}
         <p className="mt-1 flex items-center gap-1 font-mono text-[13px] font-black text-white/55"><Clock size={13} />01-17 {clock}</p>
         {goal && <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-white/[0.05] p-3 ring-1 ring-white/10">
           <Portrait id="seoyun" size={34} />
