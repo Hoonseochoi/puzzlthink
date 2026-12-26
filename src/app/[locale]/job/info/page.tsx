@@ -38,8 +38,8 @@ export default async function JobInfoPage({ params }: { params: Promise<{ locale
       ] }} />
       <div className="mx-auto max-w-5xl">
         <Crumbs here="시험정보" />
-        <h1 className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em] sm:text-[42px]">시험정보</h1>
-        <p className="mt-1 break-keep text-[14.5px] font-bold leading-[1.65] text-[#14203a]/70">다가오는 일정과 준비 글을 모았어요. 확인한 자료는 출처를 적었어요.</p>
+        <h1 className="mt-4 text-[32px] font-black leading-tight tracking-[-0.05em] sm:text-[42px]">GSAT · NCS 시험정보</h1>
+        <p className="mt-1 break-keep text-[14.5px] font-bold leading-[1.65] text-[#14203a]/70">GSAT와 NCS 시험정보를 다가오는 일정, 구성, 공부법으로 나눠 모았어요. 확인한 자료는 출처를 적었어요.</p>
 
         <section aria-labelledby="info-days" className="mt-6 rounded-[22px] bg-[#17306f] p-5 text-white sm:p-7">
           <h2 id="info-days" className={H2}>다가오는 일정</h2>

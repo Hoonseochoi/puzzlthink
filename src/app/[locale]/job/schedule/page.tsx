@@ -6,15 +6,15 @@ import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import DDay from '@/components/job/DDay';
 import { Crumbs, Prose, Unofficial } from '@/components/job/Shell';
-import { AGENCIES, CHECKED, COMPANIES, EVENTS, SAMSUNG, dayKo } from '@/content/job/schedule';
+import { AGENCIES, alioUrl, CHECKED, COMPANIES, EVENTS, SAMSUNG, dayKo } from '@/content/job/schedule';
 import { JOB_NAME, JOB_PATH, SCHEDULE_PATH, jobMetadata, koOnly, readPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
-const TITLE = '2027년 GSAT·NCS 채용 일정 — 발표된 날짜와 지난 시험 날짜 정리 | 취업띵크';
-const DESC = '2027년에 발표된 공공기관 필기, PSAT, 국가직 공채 날짜를 출처와 함께 모았어요. 아직 안 나온 삼성 공채와 대형 공기업은 최근 회차가 언제였는지 그대로 보여 드려요.';
+const TITLE = '2027 상반기 GSAT 일정 · 공기업 필기 일정 정리 | 취업띵크';
+const DESC = '2027 상반기 GSAT 일정은 아직 발표 전이에요. 2027년에 발표된 공공기관 필기, PSAT, 국가직 공채 날짜를 출처와 함께 모았고, 삼성 공채와 대형 공기업은 최근 회차가 언제였는지 보여 드려요.';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return jobMetadata({ path: SCHEDULE_PATH, title: TITLE, description: DESC, keywords: ['2027 GSAT 일정', '2027 상반기 공채 일정', 'NCS 시험 일정 2027', '삼성 공채 일정', '공기업 필기 일정', '2027 PSAT 일정'] });
+  return jobMetadata({ path: SCHEDULE_PATH, title: TITLE, description: DESC, keywords: ['2027 GSAT 일정', '2027 상반기 GSAT 일정', '2027 공기업 필기 일정', '2027 공기업 채용 일정', '삼성 공채 일정', '2027 PSAT 일정'] });
 }
 
 const H2 = 'break-keep text-[22px] font-black tracking-[-0.04em] sm:text-[26px]';
@@ -29,13 +29,13 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
   return (
     <main className="min-h-screen bg-[#eaf0fb] px-4 pb-24 pt-5 text-[#14203a] sm:px-5 sm:pt-8">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Article', headline: '2027년 GSAT·NCS 채용 일정', description: DESC, inLanguage: 'ko', url: `${SITE_URL}/ko${SCHEDULE_PATH}`, image: thumbImages('ko', SCHEDULE_PATH), datePublished: CHECKED, dateModified: CHECKED, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
+        { '@type': 'Article', headline: '2027 상반기 GSAT 일정과 공기업 필기 일정', description: DESC, inLanguage: 'ko', url: `${SITE_URL}/ko${SCHEDULE_PATH}`, image: thumbImages('ko', SCHEDULE_PATH), datePublished: CHECKED, dateModified: CHECKED, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: '채용 일정', path: SCHEDULE_PATH }]),
       ] }} />
       <div className="mx-auto max-w-3xl">
         <Crumbs here="채용 일정" />
-        <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">2027년 채용 일정</h1>
-        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">회사나 기관이 발표한 날짜를 출처와 함께 실었어요. 기사에서 옮긴 날짜는 따로 표시했어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
+        <h1 className="mt-4 break-keep text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">2027 상반기 GSAT 일정과 공기업 필기 일정</h1>
+        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">2027 상반기 GSAT 일정은 {CHECKED} 기준으로 아직 발표되지 않았고, 공기업 필기는 날짜가 나온 곳부터 적었어요. 회사나 기관이 발표한 날짜를 출처와 함께 실었어요. 기사에서 옮긴 날짜는 따로 표시했어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
         <p className="mt-2 text-[13px] font-black">확인일 {CHECKED}</p>
 
         <section className="mt-9">
@@ -46,7 +46,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
                 <div>
                   <p className="text-[13px] font-black text-[#2349b3]">{dayKo(e.from)}{e.to && ` ~ ${dayKo(e.to)}`}</p>
                   <p className="mt-0.5 break-keep text-[15.5px] font-black">{e.what}</p>
-                  <p className="mt-0.5 break-keep text-[13px] leading-[1.7] text-black/60">{e.note} <Src href={e.url}>출처: {e.src}</Src></p>
+                  <p className="mt-0.5 break-keep text-[13px] leading-[1.7] text-black/60">{e.note} <Src href={e.url}>출처: {e.src}</Src>{e.also && <>, <Src href={e.also.url}>{e.also.src}</Src></>}</p>
                 </div>
                 <DDay from={e.from} to={e.to} />
               </li>
@@ -71,10 +71,10 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
           <h2 className={H2}>대형 공공기관의 2026년 필기 날짜</h2>
           <p className="mt-2 break-keep text-[14.5px] leading-[1.9] text-black/75">아래 여덟 기관의 2027년 필기 날짜는 아직 찾지 못했어요. 2026년에는 상반기가 3월 말에서 5월 중순, 하반기가 9월 초에서 10월 말에 몰려 있었어요. 다른 기관과 같은 날 겹치기도 해요. 2026년 9월 19일에는 근로복지공단, 한국석유공사, 서울시 통합채용의 필기가 함께 있었어요. 공고가 나오면 날짜부터 견줘 보세요.</p>
           <Box>
-            <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th><th className={TH}>공고</th></tr></thead>
-            <tbody>{AGENCIES.map(([n, a, b, idx]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{a}</td><td className={`${TD} whitespace-nowrap`}>{b}</td><td className={`${TD} whitespace-nowrap`}><Src href={`https://job.alio.go.kr/recruitview.do?idx=${idx}`}>하반기 공고</Src></td></tr>)}</tbody>
+            <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th></tr></thead>
+            <tbody>{AGENCIES.map(([n, a, ai, b, bi]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{ai ? <Src href={alioUrl(ai)}>{a}</Src> : a}</td><td className={`${TD} whitespace-nowrap`}><Src href={alioUrl(bi)}>{b}</Src></td></tr>)}</tbody>
           </Box>
-          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">하반기 날짜는 연결된 공고에 적힌 예정일이에요. 상반기 날짜에는 공고 링크를 달지 못했어요. 모두 지난 날짜이니 시기를 가늠하는 데만 쓰세요. 나중에 바뀌었는지는 확인하지 않았고, 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
+          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">날짜를 누르면 잡알리오의 공고로 이어져요. 날짜는 그 공고에 첨부된 공고문에 적힌 예정일이에요. 모두 지난 날짜이니 시기를 가늠하는 데만 쓰세요. 나중에 바뀌었는지는 확인하지 않았고, 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
         </section>
 
         <section className="mt-12">

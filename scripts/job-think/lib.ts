@@ -1,4 +1,5 @@
 // Shared by the 취업띵크 checkers: lets node import the site's TypeScript (no extensions, '@/' paths), and collects results.
+import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -36,3 +37,6 @@ export function tuples(n: number, k: number): number[][] {
   for (let i = 0; i < n; i++) out = out.flatMap((t) => Array.from({ length: k }, (_, x) => [...t, x]));
   return out;
 }
+
+/** Names the exam a PDF was made from: changes with any question, choice or explanation of the mock (JobMock.pdf.of). */
+export const mockHash = (m: { sections: unknown }) => createHash('sha1').update(JSON.stringify(m.sections)).digest('hex').slice(0, 10);

@@ -15,6 +15,7 @@ import { SHOWS, SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib
 import { anyGuidePath, gameHref, guideListings, guideLocale, guidePath } from '@/content/guides';
 import type { GameGuide, GuideCopy } from '@/content/guides/types';
 import { Section, card, prose, rich } from './GuideBlocks';
+import JobGuideLink from '@/components/job/JobGuideLink';
 import RankerColumnsLinks from '@/components/devlog/RankerColumnsLinks';
 
 
@@ -133,6 +134,7 @@ export default async function GuidePage({ guide, locale, column, more, playHref 
 
         {more}
         <RankerColumnsLinks game={guide.game} locale={locale} />
+        <JobGuideLink game={guide.game} locale={locale} />
 
         <ArticleEngage section="guide" slug={views} locale={locale} title={c.title} path={path} />
 

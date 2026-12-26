@@ -41,6 +41,7 @@ export default function GlobalFooter() {
           <Link href="/survival-games" className="hover:text-black">{locale === 'en' ? 'Show rules archive' : '서바이벌 게임 정리'}</Link>
           <Link href="/game-theory" className="hover:text-black">{locale === 'en' ? 'Game theory' : '게임 이론'}</Link>
           <Link href="/lab" className="hover:text-black">{locale === 'en' ? 'Game Lab' : '게임 연구소'}</Link>
+          {locale !== 'en' && <Link href="/job" data-play-hide="articles" className="hover:text-black">취업띵크 (GSAT·NCS)</Link>}
           <Link href="/about" className="hover:text-black">{t('about')}</Link>
           <Link href="/contact" className="hover:text-black">{t('contact')}</Link>
           <SupportLink />

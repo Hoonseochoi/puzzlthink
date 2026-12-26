@@ -15,6 +15,10 @@ export const mockPath = (id: string) => `${JOB_PATH}/mock/${id}`;
 export const readPath = (slug: string) => `${JOB_PATH}/read/${slug}`;
 export const SCHEDULE_PATH = `${JOB_PATH}/schedule`;
 
+export const MOCKS_PATH = `${JOB_PATH}/mock`;
+/** An ItemList of pages of the section. */
+export const itemList = (items: { name: string; path: string }[]) => ({ '@type': 'ItemList', numberOfItems: items.length, itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE_URL}/ko${x.path}` })) });
+
 export function koOnly(locale: string, path: string) {
   if (locale !== 'ko') redirect(`/ko${path}`);
 }

@@ -77,9 +77,10 @@ export type JobQ = {
 /**
  * How a question is written down: the right choice FIRST, then the wrong ones. `prepare` (./prepare.ts) puts them in the
  * order the reader sees: 'mix' shuffles by the question's id (always the same way), 'num' sorts numbers, 'set' sorts
- * ㄱㄴㄷ sets by size, 'keep' leaves them (then `answer` must be given).
+ * ㄱㄴㄷ sets by size, 'keep' leaves them (then `answer` must be given). `at` fixes the right answer's place (from 0)
+ * in a 'mix', where the ids would leave one place holding too many of a type's answers.
  */
-export type JobDraft = Omit<JobQ, 'answer' | 'type' | 'exam'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number };
+export type JobDraft = Omit<JobQ, 'answer' | 'type' | 'exam'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number; at?: number };
 
 /** What a set needs besides reading: nothing, the board on screen, or the memo pad (figures to work out). */
 export type JobWork = 'eye' | 'board' | 'memo';
@@ -90,6 +91,8 @@ export type JobTypeInfo = {
   /** An area of the exam (exams.ts). */
   area: string;
   name: string;
+  /** The search it answers ('GSAT 조건추리 문제'): the H1 and the head of the title. */
+  query: string;
   /** One line for cards. */
   short: string;
   /** Shown above the questions: what is asked, and the usual trap. */
@@ -110,6 +113,10 @@ export type JobMock = {
   title: string;
   meta: { title: string; description: string; keywords: string[] };
   lead: string;
+  /** The printable file in the private bucket job-pdf (members only). `of` is the exam it was made from (scripts/job-think/pdf.ts). */
+  pdf: { file: string; name: string; pages: number; kb: number; of: string };
+  /** Practice questions shown on its page as samples: never questions of the mock itself. */
+  samples: string[];
   /** Why this shape: counts, time and where they come from. */
   shape: string[];
   refs: GTReference[];

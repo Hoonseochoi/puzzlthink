@@ -2,22 +2,26 @@
 // nothing here is a forecast. Unannounced dates stay unannounced.
 export const CHECKED = '2026-12-26';
 
-export type JobEvent = { from: string; to?: string; what: string; who: string; kind: '공공기관' | '공무원' | '행사'; note?: string; url: string; src: string };
+/** `also`: a second page, for what the first one does not show (the separate 공채 application of a PSAT round). */
+export type JobEvent = { from: string; to?: string; what: string; who: string; kind: '공공기관' | '공무원' | '행사'; note?: string; url: string; src: string; also?: { url: string; src: string } };
 
-const MPM = { url: 'https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease/?cntId=4360&mode=view', src: '인사혁신처' };
-const alio = (idx: number) => ({ url: `https://job.alio.go.kr/recruitview.do?idx=${idx}`, src: '잡알리오 공고' });
+// The card news carries every date (PSAT and 9급 applications, 7급 2차); the press release carries the substitute-score rule.
+const CARD = { url: 'https://www.korea.kr/multi/visualNewsView.do?newsId=148975475', src: '정책브리핑 카드뉴스' };
+const MPM = { url: 'https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease/?cntId=4360&mode=view', src: '인사혁신처 보도자료' };
+export const alioUrl = (idx: number) => `https://job.alio.go.kr/recruitview.do?idx=${idx}`;
+const alio = (idx: number) => ({ url: alioUrl(idx), src: '잡알리오 공고' });
 export const EVENTS: JobEvent[] = [
   { from: '2026-12-29', to: '2027-01-06', what: '한국남동발전 신입 채용 접수', who: '한국남동발전', kind: '공공기관', note: '마감은 1월 6일 오전 10시예요. 사무 직군의 필기 과목은 새 표준인 직업공통능력 이름을 따라요.', ...alio(308291) },
   { from: '2027-01-16', what: '한전원자력연료 필기시험', who: '한전원자력연료', kind: '공공기관', note: '접수는 끝났어요.', ...alio(307733) },
-  { from: '2027-01-18', to: '2027-01-22', what: 'PSAT 심화 원서 접수', who: '인사혁신처', kind: '공무원', note: '5급 공채 1차를 대신하는 시험이에요. 5급 공채 원서는 3월 4일~8일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...MPM },
+  { from: '2027-01-18', to: '2027-01-22', what: 'PSAT 심화 원서 접수', who: '인사혁신처', kind: '공무원', note: '5급 공채 1차를 대신하는 시험이에요. 5급 공채 원서는 3월 4일~8일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...CARD, also: MPM },
   { from: '2027-01-19', to: '2027-01-21', what: '2027 공공기관 채용정보박람회', who: '재정경제부', kind: '행사', note: '서울 양재 aT센터, 10시~18시. 마지막 날은 17시까지예요.', url: 'https://www.publicjob.kr/expo/expo_01', src: '박람회 누리집' },
-  { from: '2027-01-25', to: '2027-01-29', what: '국가직 9급 공채 원서 접수', who: '인사혁신처', kind: '공무원', ...MPM },
+  { from: '2027-01-25', to: '2027-01-29', what: '국가직 9급 공채 원서 접수', who: '인사혁신처', kind: '공무원', ...CARD },
   { from: '2027-02-13', what: '한국남동발전 신입 필기시험', who: '한국남동발전', kind: '공공기관', note: '사무 50문항 60분, 기술 55문항 60분.', ...alio(308291) },
-  { from: '2027-02-27', what: 'PSAT 심화 시험', who: '인사혁신처', kind: '공무원', ...MPM },
-  { from: '2027-03-27', what: '국가직 9급 공채 필기시험', who: '인사혁신처', kind: '공무원', ...MPM },
-  { from: '2027-05-17', to: '2027-05-21', what: 'PSAT 기본 원서 접수', who: '인사혁신처', kind: '공무원', note: '7급 공채 1차를 대신하는 시험이에요. 7급 공채 원서는 7월 12일~16일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...MPM },
-  { from: '2027-07-10', what: 'PSAT 기본 시험', who: '인사혁신처', kind: '공무원', ...MPM },
-  { from: '2027-10-02', what: '국가직 7급 공채 2차 필기시험', who: '인사혁신처', kind: '공무원', ...MPM },
+  { from: '2027-02-27', what: 'PSAT 심화 시험', who: '인사혁신처', kind: '공무원', ...CARD },
+  { from: '2027-03-27', what: '국가직 9급 공채 필기시험', who: '인사혁신처', kind: '공무원', ...CARD },
+  { from: '2027-05-17', to: '2027-05-21', what: 'PSAT 기본 원서 접수', who: '인사혁신처', kind: '공무원', note: '7급 공채 1차를 대신하는 시험이에요. 7급 공채 원서는 7월 12일~16일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...CARD, also: MPM },
+  { from: '2027-07-10', what: 'PSAT 기본 시험', who: '인사혁신처', kind: '공무원', ...CARD },
+  { from: '2027-10-02', what: '국가직 7급 공채 2차 필기시험', who: '인사혁신처', kind: '공무원', ...CARD },
 ];
 
 const room = (path: string) => `https://news.samsung.com/kr/${path}`;
@@ -31,16 +35,17 @@ export const SAMSUNG: [string, string, string, string, string, string][] = [
   ['2026 하반기', '9/8~9/15', '10/24~25', '11월', room('삼성-2026년-하반기-공채-실시'), room('삼성-2026년-하반기-삼성직무적성검사gsat-실시')],
 ];
 
-/** 2026 written tests of large agencies: [기관, 상반기, 하반기, 공고 번호]. '-' where no notice was found. */
-export const AGENCIES: [string, string, string, number][] = [
-  ['한국철도공사', '3/28(토)', '9/12(토)', 303642],
-  ['국민건강보험공단', '4/4(토)', '10/24(토)', 305006],
-  ['한국전력공사', '4/11(토)', '10/17(토)', 304551],
-  ['한국수력원자력', '4/18(토)', '9/5(토)', 302968],
-  ['국민연금공단', '5/2(토)', '10/31(토)', 304656],
-  ['근로복지공단', '5/9(토)', '9/19(토)', 303549],
-  ['한국토지주택공사', '5/17(일)', '10/25(일)', 304958],
-  ['인천국제공항공사', '-', '10/4(일)', 304492],
+/** 2026 written tests of large agencies: [기관, 상반기, its notice, 하반기, its notice]. Each date was read in the notice attached to
+ *  that 잡알리오 page. '-' where no notice was found. */
+export const AGENCIES: [string, string, number, string, number][] = [
+  ['한국철도공사', '3/28(토)', 297210, '9/12(토)', 303642],
+  ['국민건강보험공단', '4/4(토)', 297077, '10/24(토)', 305006],
+  ['한국전력공사', '4/11(토)', 297941, '10/17(토)', 304551],
+  ['한국수력원자력', '4/18(토)', 305493, '9/5(토)', 302968],
+  ['국민연금공단', '5/2(토)', 297933, '10/31(토)', 304656],
+  ['근로복지공단', '5/9(토)', 298455, '9/19(토)', 303549],
+  ['한국토지주택공사', '5/17(일)', 299031, '10/25(일)', 304958],
+  ['인천국제공항공사', '-', 0, '10/4(일)', 304492],
 ];
 
 /** Other companies in the second half of 2026: [이름, 시험, 접수, 메모, 주소]. */

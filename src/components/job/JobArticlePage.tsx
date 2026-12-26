@@ -25,7 +25,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
   const adAfter = sectionAdSpots(a.sections.length, { closing: true });
   const related = a.related.map(articleBySlug).filter((x) => x !== undefined);
   return (
-    <main className="min-h-screen bg-[#0b1224] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#8fb2ff' }}>
+    <main className="min-h-screen bg-[#0b1224] [&_table:not(:has(th:nth-child(3)))]:min-w-0 px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#8fb2ff' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'Article', headline: a.title, description: a.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), datePublished: a.published, dateModified: a.updated,
           author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL }, articleSection: JOB_NAME },

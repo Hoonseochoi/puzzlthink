@@ -5,12 +5,15 @@
 // dropped tab does not lose the test.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ArrowRight, Flag, Grid3X3, Printer, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Flag, Grid3X3, X } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import AdBand from '@/components/AdBand';
 import { useAuth } from '@/components/AuthProvider';
 import { jobMockFinish, jobMockStart, type JobMockResult } from '@/lib/jobApi';
+import { countJobLogin } from '@/lib/jobLogin';
+import { markSignupSource } from '@/lib/signupSource';
 import type { JobMock, JobQ, JobTypeId } from '@/content/job/types';
+import PaperButtons from './PaperButtons';
 import MemoPad, { MemoButton } from './MemoPad';
 import QuestionBody, { MARKS, choiceGrid, rich } from './QuestionBody';
 import { FigureView } from './figures';
@@ -44,10 +47,12 @@ export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNam
   };
   const total = mock.sections.reduce((n, s) => n + s.questions.length, 0), minutes = mock.sections.reduce((n, s) => n + s.minutes, 0);
   const running = st && !st.done;
+  const guest = known && configured && !user, shown = st?.done ? 'job_mock_result' : 'job_mock_start';
+  useEffect(() => { if (ready && guest) countJobLogin('shown', shown); }, [ready, guest, shown]);
 
   return (
     <>
-      {st?.done ? <MockReport mock={mock} st={st} typeNames={typeNames} onAgain={begin} rank={rank} guest={known && configured && !user ? signIn : undefined} /> : (
+      {st?.done ? <MockReport mock={mock} st={st} typeNames={typeNames} onAgain={begin} rank={rank} guest={guest ? () => { markSignupSource('job_mock_result'); return signIn(); } : undefined} /> : (
         <div className="rounded-[24px] border-2 border-[#14203a] bg-white p-5 sm:p-7">
           <dl className="grid grid-cols-3 divide-x divide-black/10 text-center">
             {[['문항', `${total}문항`], ['시간', `${minutes}분`], [mock.sections.length === 1 ? '유형' : '영역', `${mock.sections.length === 1 ? new Set(mock.sections[0].questions.map((q) => q.type)).size : mock.sections.length}개`]].map(([k, v]) => <div key={k}><dt className="text-[11.5px] font-bold text-black/50">{k}</dt><dd className="mt-0.5 text-[20px] font-black tracking-[-0.03em]">{v}</dd></div>)}
@@ -57,11 +62,11 @@ export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNam
             {mock.sections.length > 1 && <li>한 영역을 끝내면 앞 영역으로 돌아갈 수 없어요. 시간이 다 되면 자동으로 다음 영역으로 넘어가요.</li>}
             <li>정답과 해설은 끝난 다음에 보여 드려요. 계산기는 없어요.</li>
             <li className="text-[#2349b3]">실제 시험처럼 재 보려면 PC로 보거나 A4로 인쇄하고, 종이와 펜을 옆에 두세요. 휴대폰에서는 화면의 메모지에 계산할 수 있어요.</li>
-            <li>{known && configured && !user ? <><button type="button" onClick={() => void signIn()} className="font-black text-[#2349b3] underline underline-offset-2">로그인</button>하고 시작하면 랭킹에 올라가요. 처음 응시한 한 번만 올라가요.</> : '처음 응시한 한 번이 랭킹에 올라가요. 다시 풀면 내 기록에만 남아요.'}</li>
+            <li>{guest ? <><button type="button" onClick={() => { markSignupSource('job_mock_start'); void signIn(); }} className="font-black text-[#2349b3] underline underline-offset-2">로그인</button>하고 시작하면 랭킹에 올라가요. 처음 응시한 한 번만 올라가요.</> : '처음 응시한 한 번이 랭킹에 올라가요. 다시 풀면 내 기록에만 남아요.'}</li>
           </ul>
           <button type="button" disabled={!ready} onClick={() => (running ? setOpen(true) : begin())} className="mt-5 h-14 w-full rounded-2xl bg-[#2f5bd3] text-[17px] font-black text-white active:scale-[.99] disabled:opacity-60">{running ? '이어서 풀기' : '시험 시작'}</button>
           {running && <p className="mt-2 text-center text-[12px] font-bold text-black/50">풀던 시험이 남아 있어요. 그동안에도 시계는 흘렀어요. <button type="button" onClick={begin} className="font-black underline underline-offset-2">처음부터 다시</button></p>}
-          <Link href={`/job/mock/${mock.id}/print`} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-black/20 text-[14px] font-black"><Printer size={16} />종이로 풀기 (A4 문제지·답안지·해설)</Link>
+          <PaperButtons mock={mock.id} pdf={mock.pdf} look="card" />
         </div>
       )}
       {open && running && createPortal(<Exam mock={mock} st={st} update={update} onDone={finish} onClose={() => setOpen(false)} />, document.body)}

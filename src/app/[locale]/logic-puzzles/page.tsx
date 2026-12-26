@@ -109,6 +109,12 @@ export default async function LogicPuzzlesPage({ params }: { params: Promise<{ l
             {faq.map((f) => <details key={f.q} className="rounded-[18px] border border-black/10 bg-white/70 p-5"><summary className="cursor-pointer list-none font-black">{f.q}</summary><p className="mt-2 break-keep text-sm leading-7 text-black/55">{f.a}</p></details>)}
           </div>
         </section>
+
+        {locale === 'ko' && (
+          <p data-play-hide="articles" className="mt-10 break-keep border-t border-black/10 pt-5 text-sm leading-7 text-black/60">
+            조건으로 자리를 맞추는 문제를 더 풀고 싶다면 취업띵크의 <Link href="/job/gsat/condition" className="font-black text-[#17201e] underline underline-offset-4">GSAT 조건추리 문제</Link>와 <Link href="/job/gsat/syllogism" className="font-black text-[#17201e] underline underline-offset-4">GSAT 명제 문제</Link>도 있어요.
+          </p>
+        )}
       </div>
     </main>
   );

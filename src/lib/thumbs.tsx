@@ -347,7 +347,8 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
         : read ? { title: read.title, sub: read.lead, badge: '수험 글' }
           : part === 'info' ? { title: '시험정보', sub: 'GSAT · NCS 구성, 공부법, 채용 일정', badge: '정보' }
           : part === 'schedule' ? { title: '2027년 채용 일정', sub: '발표된 날짜만, 출처와 함께', badge: '일정' }
-            : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'}형 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'A4 인쇄' } : null;
+            : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'} 무료 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'PDF' }
+              : part === 'mock' && !id ? { title: '인적성 무료 모의고사 모음', sub: 'GSAT · NCS, 온라인 풀이와 PDF', badge: '모의고사' } : null;
       return c && topicCard(ratio, { kicker: '취업띵크', modes: [], ...c }, { ...JOB_LOOK, art: <JobArt /> });
     }
     case 'hub': {
@@ -366,7 +367,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
         'board-games': () => topicCard(ratio, { kicker: 'PUZZLTHINK ENCYCLOPEDIA', title: en ? 'Board game encyclopedia' : '보드게임 백과', sub: en ? 'Genres, history and the ideas behind board games' : '장르, 역사, 개념으로 보는 보드게임의 세계', modes: [] }, { accent: '#e7c27a', glow: 'rgba(231,194,122,0.26)', art: <ShelfArt />, hanja: '將卒' }),
         'survival-games': () => topicCard(ratio, { kicker: en ? 'Survival show games' : '서바이벌 예능 게임', title: en ? 'Every show game' : '방송 속 게임 총정리', sub: en ? 'Rules, strategy and the games you can play here' : '규칙과 전략, 여기서 직접 해볼 수 있는 게임까지', modes: [] }, { accent: '#ff4d5e', glow: 'rgba(255,77,94,0.24)', art: <StageArt color="#e0283a" /> }),
         lab: () => game('play', { kicker: 'PUZZLTHINK GAME LAB', title: en ? 'Game Lab' : '게임 연구소', sub: en ? 'Guides, sudoku variants, game theory and dev notes' : '공략, 스도쿠 변형, 게임 이론과 개발 이야기', modes: [], badge: 'LAB', hot: null }),
-        job: () => topicCard(ratio, { kicker: 'PUZZLTHINK', title: '취업띵크', sub: 'GSAT · NCS 연습문제와 인쇄용 모의고사', modes: ['무료', '가입 없이'] }, { ...JOB_LOOK, art: <JobArt /> }),
+        job: () => topicCard(ratio, { kicker: 'PUZZLTHINK', title: '취업띵크', sub: 'GSAT · NCS 연습문제와 무료 모의고사', modes: ['무료', '가입 없이'] }, { ...JOB_LOOK, art: <JobArt /> }),
         'sudoku-lab': () => game('play', { kicker: 'PUZZLTHINK SUDOKU LAB', title: en ? 'Sudoku Lab' : '스도쿠 연구소', sub: en ? 'Killer, jigsaw, sandwich, thermo and more, compared' : '킬러·직소·샌드위치·서모까지 변형 스도쿠 총정리', modes: [], badge: 'LAB', hot: null }),
       };
       return H[slug]();
