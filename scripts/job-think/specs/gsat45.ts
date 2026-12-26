@@ -1,6 +1,6 @@
 // Specs for more/data and round4–5 math, data (see ../numbers.ts for the kinds of spec and the helpers).
 import { C, T, colOf, down, names, rowOf, sum, top, up, type NumSpec } from '../numbers.ts';
-import { perms, tuples } from '../lib.ts';
+import { tuples } from '../lib.ts';
 import type { JobQ } from '../../../src/content/job/types';
 
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
@@ -18,7 +18,6 @@ const span = (a: number[]) => Math.max(...a) - Math.min(...a);
 const whole = (x: number) => { if (Math.abs(x - Math.round(x)) > 1e-6) throw new Error(`not whole: ${x}`); return Math.round(x); };
 /** The value to `d` places; refuses one that does not end there. */
 const exact = (x: number, d = 1) => { const k = 10 ** d; if (Math.abs(x * k - Math.round(x * k)) > 1e-6) throw new Error(`not exact: ${x}`); return Math.round(x * k) / k; };
-const frac = (a: number, b: number) => { const g = (x: number, y: number): number => (y ? g(y, x % y) : x); return `${a / g(a, b)}/${b / g(a, b)}`; };
 
 // materials used by more than one spec
 const recycle = (q: JobQ, n: string) => sum(rowOf(q, n));
@@ -66,8 +65,8 @@ export const GSAT45: Record<string, NumSpec> = {
     'C의 용적률이 B와 같아지려면 C의 연면적이 30㎡ 늘어나야 한다.': (q) => near((T(q, 'C', '연면적') + 30) / T(q, 'C', '대지 면적'), T(q, 'B', '연면적') / T(q, 'B', '대지 면적')) } },
 
   // ── round 4 ──
-  'gm4-math-1': { value: () => { const list = 5000 * 1.3; return whole(150 * list + 50 * list * 0.8 - 200 * 5000); } },
-  'gm4-math-2': { value: () => perms(5).filter((p) => p.indexOf(0) < p.indexOf(1) && ![0, 4].includes(p.indexOf(2))).length },
+  'gm4-math-1': { value: () => { let left = 8 * 6 * 10, day = 0; while (left > 0) { left -= day < 5 ? 8 * 6 : 5 * 8; day++; } if (left) throw new Error('not whole days'); return day; } },
+  'gm4-math-2': { value: () => tuples(7, 2).filter((t) => sum(t) === 3 && !(sum(t.slice(0, 3)) === 1)).length }, // 1 = a block north; the closed crossing (2 east, 1 north) is reached after three blocks
   'gm4-data-1': { ask: 'wrong', s: {
     '수거량 중 종이의 비율은 A구가 B구보다 낮다.': (q) => T(q, 'A', '종이') / recycle(q, 'A') < T(q, 'B', '종이') / recycle(q, 'B'),
     '네 구 모두 종이를 가장 많이 수거했다.': (q) => names(q).every((n) => top(['종이', '플라스틱', '캔·고철', '유리'], rowOf(q, n)) === '종이'),
@@ -121,13 +120,13 @@ export const GSAT45: Record<string, NumSpec> = {
 
   // ── round 5 ──
   'gm5-math-1': { value: () => whole(((400 * 0.12 + 80 * 0.05) / (400 - 80 + 80)) * 100) },
-  'gm5-math-2': { text: () => { const win = [1, 2, 3], of = [2, 3, 4]; let n = 0; for (const t of tuples(3, 2)) if (sum(t) === 2) n += t.reduce((p, hit, i) => p * (hit ? win[i] : of[i] - win[i]), 1); return frac(n, 24); } },
+  'gm5-math-2': { value: () => { let wet = 1; for (let day = 0; day < 2; day++) wet = wet * 0.6 + (1 - wet) * 0.2; return whole(wet * 100); } },
   'gm5-data-1': { ask: 'right', s: {
     '네 작물의 재배 면적 합은 40ha 늘었다.': (q) => sum(colOf(q, '2025 면적(ha)')) - sum(colOf(q, '2024 면적(ha)')) === 40,
     '재배 면적이 늘어난 작물은 세 가지이다.': (q) => minus(colOf(q, '2025 면적(ha)'), colOf(q, '2024 면적(ha)')).filter((x) => x > 0).length === 3,
     '네 작물 모두 수확량이 2024년보다 늘었다.': (q) => minus(colOf(q, '2025 수확량(톤)'), colOf(q, '2024 수확량(톤)')).every((x) => x > 0),
-    '2025년 배추의 재배 면적은 2024년보다 20% 늘었다.': (q) => near(T(q, '배추', '2025 면적(ha)') / T(q, '배추', '2024 면적(ha)'), 1.2),
-    '2025년에 수확량이 가장 많은 작물은 양파이다.': (q) => top(names(q), colOf(q, '2025 수확량(톤)')) === '양파' } },
+    '2025년 토마토의 재배 면적은 2024년보다 20% 늘었다.': (q) => near(T(q, '토마토', '2025 면적(ha)') / T(q, '토마토', '2024 면적(ha)'), 1.2),
+    '2025년 수확량은 오이가 가장 많다.': (q) => top(names(q), colOf(q, '2025 수확량(톤)')) === '오이' } },
   'gm5-data-2': { text: (q) => { const d = whole(sum(names(q).map((n) => (T(q, n, '2024 수확량(톤)') / T(q, n, '2024 면적(ha)')) * T(q, n, '2025 면적(ha)') - T(q, n, '2025 수확량(톤)')))); return `${Math.abs(d).toLocaleString('en-US')}톤 ${d > 0 ? '많았다' : '적었다'}.`; } },
   'gm5-data-3': { ask: 'right', s: {
     '3분기 하루 평균 판매 객실은 나 호텔이 60실 더 많다.': (q) => near(sold(q, '나 호텔')[2] - sold(q, '가 호텔')[2], 60),

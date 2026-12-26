@@ -54,14 +54,14 @@ const LATER: Record<JobExamId, Later[]> = {
   gsat: [
     { round: 2, topics: '자료해석은 태양광 발전량과 웨이퍼 수율, 데이터 센터 용량을, 논리추론은 플래시 메모리와 선인장의 기공, 터치 화면을 다뤄요.', samples: ['syl-13', 'cond-12', 'data-12'], pdf: { pages: 0, kb: 0, of: '' } },
     { round: 3, topics: '자료해석은 공항 이용객과 공유 자전거, 화물차 연료를, 논리추론은 해시 함수와 지진파, 인덕션을 다뤄요.', samples: ['code-11', 'math-12', 'verb-14'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 4, topics: '', samples: ['fig-13', 'cond-14', 'data-14'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 5, topics: '', samples: ['verb-12', 'data-16', 'fig-17'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 4, topics: '자료해석은 진료 대기 시간과 전기차 충전소, 섬 관광객을, 논리추론은 감광액과 철근 콘크리트, 하프시코드를 다뤄요.', samples: ['fig-13', 'cond-14', 'data-14'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 5, topics: '자료해석은 호텔 객실과 앱 이용 시간, 누적 강수량을, 논리추론은 양자점과 파일 압축, 박쥐의 메아리를 다뤄요.', samples: ['verb-12', 'data-16', 'fig-17'], pdf: { pages: 0, kb: 0, of: '' } },
   ],
   ncs: [
-    { round: 2, topics: '', samples: ['nv-11', 'nd-07', 'np-11'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 3, topics: '', samples: ['nv-13', 'nc-14', 'np-13'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 4, topics: '', samples: ['nv-12', 'nd-09', 'np-12'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 5, topics: '', samples: ['nv-15', 'nc-16', 'np-15'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 2, topics: '의사소통은 공용 차량 규정과 압력솥, 장난감 나눔터를, 문제해결은 운송 번호와 행사장 취소 수수료를 다뤄요.', samples: ['nv-11', 'nd-07', 'np-11'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 3, topics: '의사소통은 방문증 규정과 온돌, 지하철 노선도를, 문제해결은 통근비 지원과 카메라 대여 요금을 다뤄요.', samples: ['nv-13', 'nc-14', 'np-13'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 4, topics: '의사소통은 휴양림 안내문과 결로, 여행 가방의 바퀴를, 문제해결은 결재 단계와 공항 가는 길을 다뤄요.', samples: ['nv-12', 'nd-09', 'np-12'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 5, topics: '의사소통은 동호회 지원 규정과 염화칼슘, 우표를, 문제해결은 휴가 규정과 차량 공유 요금을 다뤄요.', samples: ['nv-15', 'nc-16', 'np-15'], pdf: { pages: 0, kb: 0, of: '' } },
   ],
 };
 /** Rounds 2 and on: the same shape as round 1, whose page holds the reasons for it. */
