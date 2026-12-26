@@ -1,0 +1,163 @@
+"use client";
+
+// EP.3: how each hand puzzle is played, as a bottom sheet that opens by itself the first time a kind of board is met
+// (owner, 2026-12-26: the boards were unfriendly without it) and again from 「규칙 보기」. Rules and moves only, each
+// with a tiny made-up board: nothing here comes from the episode's own boards, and nothing says what a board opens.
+import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { GraduationCap, X } from 'lucide-react';
+import type { Plate3Board } from '@/lib/missingStudy/types';
+import { useBackClose } from '@/hooks/useBackClose';
+
+type Kind = Plate3Board['type'];
+type Step = { fig: ReactNode; text: string };
+
+const GOLD = '#d4b06a';
+const PAPER = '#f3ead6';
+const INK = '#1d160f';
+const WARN = '#ff8a7a';
+
+const SEEN = (k: Kind) => `pc3-rules-seen:${k}`;
+/** Whether this kind of board has had its rules shown on this device. */
+export function rulesSeen(k: Kind) {
+  try { return window.localStorage.getItem(SEEN(k)) === '1'; } catch { return true; }
+}
+export function markRulesSeen(k: Kind) {
+  try { window.localStorage.setItem(SEEN(k), '1'); } catch { /* private mode: the sheet just opens again next time */ }
+}
+
+// ── tiny boards ───────────────────────────────────────────────────────────────────────────────────────────────
+
+type Cell = { bg?: string; text?: string | number; ink?: string; bulb?: boolean; dot?: boolean; ring?: string; small?: string };
+/** An n×n board of unit cells; `thick` are heavy lines in cell units [x1, y1, x2, y2]. */
+function Mini({ n, cell, thick = [], label }: { n: number; cell: (i: number) => Cell; thick?: [number, number, number, number][]; label: string }) {
+  return (
+    <svg viewBox={`-0.06 -0.06 ${n + 0.12} ${n + 0.12}`} role="img" aria-label={label} className="mx-auto block w-full max-w-[92px]">
+      {Array.from({ length: n * n }, (_, i) => {
+        const x = i % n, y = Math.floor(i / n), c = cell(i);
+        return (
+          <g key={i}>
+            <rect x={x} y={y} width={1} height={1} fill={c.bg ?? PAPER} stroke={INK} strokeWidth={0.04} />
+            {c.ring && <rect x={x + 0.07} y={y + 0.07} width={0.86} height={0.86} rx={0.12} fill="none" stroke={c.ring} strokeWidth={0.09} />}
+            {c.bulb && <circle cx={x + 0.5} cy={y + 0.5} r={0.27} fill="#fff6c8" stroke="#b8860b" strokeWidth={0.07} />}
+            {c.dot && <circle cx={x + 0.5} cy={y + 0.5} r={0.08} fill={INK} opacity={0.55} />}
+            {c.small && <text x={x + 0.1} y={y + 0.34} fontSize={0.3} fontWeight={900} fill={c.ink ?? INK}>{c.small}</text>}
+            {c.text !== undefined && <text x={x + 0.5} y={y + (c.small ? 0.8 : 0.69)} textAnchor="middle" fontSize={c.small ? 0.46 : 0.56} fontWeight={900} fill={c.ink ?? INK}>{c.text}</text>}
+          </g>
+        );
+      })}
+      {thick.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={0.13} strokeLinecap="round" />)}
+      <rect x={0} y={0} width={n} height={n} fill="none" stroke={INK} strokeWidth={0.13} rx={0.04} />
+    </svg>
+  );
+}
+
+const HI = '#ffe29a';
+
+// 4×4 sudoku, finished
+const SUDOKU = [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1];
+const BOX_LINES: [number, number, number, number][] = [[2, 0, 2, 4], [0, 2, 4, 2]];
+const sudokuFig = (on: (i: number) => boolean, label: string) =>
+  <Mini n={4} label={label} thick={BOX_LINES} cell={(i) => ({ text: SUDOKU[i], bg: on(i) ? HI : PAPER })} />;
+
+// light up 3×3: walls by index (null = no number), bulbs by index; light runs along rows and columns up to a wall
+function lightFig(walls: Record<number, number | null>, bulbs: number[], label: string, bad: number[] = []) {
+  const n = 3, lit = new Set<number>(bulbs);
+  for (const b of bulbs) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    let x = (b % n) + dx, y = Math.floor(b / n) + dy;
+    while (x >= 0 && x < n && y >= 0 && y < n && !(y * n + x in walls)) { lit.add(y * n + x); x += dx; y += dy; }
+  }
+  return <Mini n={n} label={label} cell={(i) => (i in walls
+    ? { bg: '#0f0c08', text: walls[i] ?? undefined, ink: PAPER }
+    : { bg: lit.has(i) ? '#f6e08a' : '#8c8473', bulb: bulbs.includes(i), ring: bad.includes(i) ? WARN : undefined })} />;
+}
+
+// kenken: a 3×3 that keeps the rows and columns, and single cages
+const LATIN = [1, 2, 3, 2, 3, 1, 3, 1, 2];
+const cageFig = (tag: string, a: number, b: number, label: string) =>
+  <Mini n={2} label={label} thick={[[0, 1, 2, 1]]} cell={(i) => (i < 2 ? { small: i === 0 ? tag : undefined, text: i === 0 ? a : b, bg: HI } : { bg: '#cfc4a8' })} />;
+
+// hitori 3×3: two cells go dark
+const HITORI = [1, 1, 2, 2, 3, 1, 3, 2, 2];
+const hitoriFig = (dark: number[], mark: number[], label: string) =>
+  <Mini n={3} label={label} cell={(i) => (dark.includes(i) ? { bg: '#0f0c08', text: HITORI[i], ink: '#6f6756' } : { text: HITORI[i], ring: mark.includes(i) ? WARN : undefined })} />;
+
+function rulesOf(plate: Plate3Board): { title: string; steps: Step[]; note: string } {
+  switch (plate.type) {
+    case 'sudoku4': return {
+      title: '4×4 숫자 판',
+      steps: [
+        { fig: sudokuFig((i) => i < 4, '가로 한 줄'), text: '가로 한 줄에 1, 2, 3, 4가 한 번씩 들어가요. 세로 한 줄도 마찬가지예요.' },
+        { fig: sudokuFig((i) => i % 4 < 2 && i < 8, '작은 네모'), text: '굵은 선으로 나뉜 작은 네모 안에서도 1~4가 한 번씩이에요.' },
+      ],
+      note: '빈 칸을 누른 다음 아래 숫자를 눌러요. 같은 숫자를 한 번 더 누르면 지워져요.',
+    };
+    case 'lightup': return {
+      title: '등 켜기 (라이트업)',
+      steps: [
+        { fig: lightFig({ 5: null }, [3], '등 하나가 비추는 칸'), text: '칸에 등을 놓으면 가로·세로로 벽에 닿을 때까지 밝아져요.' },
+        { fig: lightFig({ 4: null }, [0, 2], '서로 비추는 등', [0, 2]), text: '등끼리 서로 비추면 안 돼요. 사이에 벽이 있으면 괜찮아요.' },
+        { fig: lightFig({ 4: 2 }, [1, 3], '숫자 벽'), text: '벽에 적힌 숫자는 그 벽의 위·아래·왼쪽·오른쪽에 붙은 등의 개수예요.' },
+        { fig: lightFig({ 4: 2 }, [1, 3, 8], '다 밝아진 판'), text: '벽이 아닌 칸이 전부 밝아지면 풀린 거예요.' },
+      ],
+      note: '칸을 누를 때마다 등 → 점(여긴 등 없음 표시) → 빈칸으로 바뀌어요.',
+    };
+    case 'kenken': return {
+      title: '셈 묶음 판 (켄켄)',
+      steps: [
+        { fig: <Mini n={3} label="줄마다 한 번씩" cell={(i) => ({ text: LATIN[i], bg: i < 3 ? HI : PAPER })} />, text: `가로 한 줄, 세로 한 줄에 같은 수가 두 번 올 수 없어요. 이 판에는 1부터 ${plate.size}까지를 써요.` },
+        { fig: cageFig('5+', 2, 3, '더하기 묶음'), text: '굵은 선으로 묶인 칸의 수들을 왼쪽 위 기호대로 셈하면 적힌 수가 나와야 해요. 5+ 는 더해서 5, 6× 는 곱해서 6이에요.' },
+        { fig: cageFig('1−', 3, 2, '빼기 묶음'), text: '− 는 큰 수에서 작은 수를 뺀 값, ÷ 는 큰 수를 작은 수로 나눈 값이에요. 칸 순서는 상관없어요.' },
+      ],
+      note: '칸을 누른 다음 아래 숫자를 눌러요. 「메모」를 켜면 후보를 작게 적어 둘 수 있어요.',
+    };
+    case 'hitori': return {
+      title: '지우는 판 (히토리)',
+      steps: [
+        { fig: hitoriFig([], [0, 1, 6, 8, 2], '겹치는 수'), text: '가로줄이나 세로줄에 같은 수가 둘 이상 있으면, 하나만 남기고 나머지를 칠해요.' },
+        { fig: hitoriFig([0, 8], [], '칠한 칸'), text: '칠한 칸끼리는 옆으로도 위아래로도 붙을 수 없어요.' },
+        { fig: hitoriFig([0, 8], [], '이어진 칸'), text: '남은 칸은 끊기지 않고 전부 한 덩어리로 이어져 있어야 해요.' },
+      ],
+      note: '칸을 누를 때마다 검은 돌(칠함) → 동그라미(남김 표시) → 빈칸으로 바뀌어요.',
+    };
+  }
+}
+
+/** The sheet. Closing it is remembered for this kind of board, so it opens by itself only once. */
+export default function PlateRules3({ plate, onClose }: { plate: Plate3Board; onClose: () => void }) {
+  useBackClose(true, onClose);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  const r = rulesOf(plate);
+  return createPortal(
+    <div className="fixed inset-0 z-[99] flex items-end justify-center bg-black/70" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={`규칙 · ${r.title}`} data-plate-rules onClick={(e) => e.stopPropagation()}
+        className="ms-sheet max-h-[90dvh] w-full max-w-[460px] overflow-y-auto rounded-t-[28px] bg-[#17120b] p-4 pb-[max(env(safe-area-inset-bottom),16px)] text-left text-[#f3ead6] shadow-2xl ring-1 ring-[#d4b06a]/25">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-[11px] font-black tracking-widest" style={{ color: GOLD }}><GraduationCap size={14} />이 판의 규칙</p>
+            <p className="mt-0.5 text-[17px] font-black">{r.title}</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-full p-1.5 opacity-60 hover:opacity-100"><X size={18} /></button>
+        </div>
+        <ol className="mt-3 space-y-2">
+          {r.steps.map((s, i) => (
+            <li key={i} className="flex items-center gap-3 rounded-2xl bg-white/[0.06] p-2.5">
+              <span className="w-[100px] shrink-0">{s.fig}</span>
+              <p className="min-w-0 flex-1 break-keep text-[13px] font-bold leading-[1.5]">
+                <span className="mr-1.5 inline-flex h-[18px] w-[18px] items-center justify-center rounded-full align-[1px] text-[10.5px] font-black text-[#17120b]" style={{ background: GOLD }}>{i + 1}</span>
+                {s.text}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 break-keep text-center text-[12px] font-bold text-white/60">{r.note}</p>
+        <button type="button" onClick={onClose} data-plate-rules-ok className="mt-3 w-full rounded-2xl py-3 text-[14px] font-black text-[#17120b] active:scale-[.98]" style={{ background: GOLD }}>알겠어요</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}

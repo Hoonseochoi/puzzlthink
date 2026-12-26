@@ -4,8 +4,8 @@
 // is one of the site's own logic boards, which is the point: these are things a puzzle contest would really have. The
 // board is checked by its own rules in the browser and sends itself the moment it keeps them; every board here has one
 // answer, so the rules are enough and no answer is ever shipped. The server compares what arrives.
-import { useEffect, useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { GraduationCap, RotateCcw } from 'lucide-react';
 import type { LockSpec, Plate3Board } from '@/lib/missingStudy/types';
 import { buzz, play } from '@/lib/missingStudy/sfx';
 import { setLogicSoundHost } from '@/lib/gameAudio';
@@ -17,16 +17,9 @@ import type { LockFeedback } from '../missingStudy/Locks';
 import HitoriBoard from '../logic/HitoriBoard';
 import LightUpBoard from '../logic/LightUpBoard';
 import KenKenBoard from '../logic/KenKenBoard';
+import PlateRules3, { markRulesSeen, rulesSeen } from './PlateRules3';
 
 const GOLD = '#d4b06a';
-
-/** How to play, one line under each board. */
-const HOW: Record<Plate3Board['type'], string> = {
-  sudoku4: '빈 칸을 눌러 1~4를 넣기 · 가로·세로·작은 네모에 같은 수가 두 번 오면 안 된다',
-  lightup: '칸을 누를 때마다 등 → 점(등 없음) → 빈칸 · 모든 흰 칸이 밝아야 하고 등끼리 마주 보면 안 된다',
-  kenken: '칸을 눌러 수를 넣기 · 굵은 테두리 안의 수들이 왼쪽 위에 적힌 셈이 되어야 한다',
-  hitori: '칸을 누를 때마다 검은 돌 → 동그라미(남김) → 빈칸 · 같은 줄에 같은 수가 둘이면 하나는 칠한다',
-};
 
 /** Marks for a board, with the site's [index, value] change lists. Once the marks keep the rules (`filled` gives a
  *  code), it goes once; edited away from a filled board, it may go again. */
@@ -53,12 +46,15 @@ function useMarks(count: number, filled: (marks: number[]) => string | null, onF
   return { marks, apply, clear: () => setMarks(new Array(count).fill(0)) };
 }
 
-export default function PlateLock3({ spec, plate, onSubmit, onRules }: {
+export default function PlateLock3({ spec, plate, onSubmit }: {
   spec: LockSpec; plate: Plate3Board;
   onSubmit: (code: string) => Promise<LockFeedback>;
-  onRules?: () => void;
 }) {
   const [state, setState] = useState<LockFeedback>('idle');
+  // the rules open by themselves the first time this kind of board is met, and from the button after that
+  const [rules, setRules] = useState(false);
+  useEffect(() => { if (!rulesSeen(plate.type)) setRules(true); }, [plate.type]); // eslint-disable-line react-hooks/set-state-in-effect -- read what this device has seen, after the first paint
+  const closeRules = () => { markRulesSeen(plate.type); setRules(false); };
   const [sent, setSent] = useState<string | null>(null);
   // one switch rules here: the boards stop making their own sound and stop drawing their own button
   useEffect(() => { setLogicSoundHost(true); return () => setLogicSoundHost(false); }, []);
@@ -77,48 +73,54 @@ export default function PlateLock3({ spec, plate, onSubmit, onRules }: {
   return (
     <div className="flex flex-col items-center gap-2.5">
       {spec.prompt && <p className="text-center text-[13px] font-bold text-white/75">{spec.prompt}</p>}
+      <button type="button" data-plate-rules-open onClick={() => { play('tap'); setRules(true); }} aria-haspopup="dialog"
+        className="ms-press flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black text-white/85 ring-1 ring-white/15"><GraduationCap size={13} />규칙 보기</button>
       {plate.type === 'sudoku4' ? <Sudoku4Pad plate={plate} done={done} onFilled={onFilled} />
         : plate.type === 'hitori' ? <HitoriPad plate={plate} done={done} onFilled={onFilled} />
           : plate.type === 'lightup' ? <LightUpPad plate={plate} done={done} onFilled={onFilled} />
             : <KenKenPad plate={plate} done={done} onFilled={onFilled} />}
-      <p className="max-w-[330px] break-keep text-center text-[11px] font-bold leading-4 text-white/55">{HOW[plate.type]}</p>
       <div className="flex items-center gap-2">
-        {onRules && <button type="button" onClick={onRules} className="ms-press rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black text-white/70">규칙 보기</button>}
         {sent && state === 'idle' && <button type="button" onClick={() => void send(sent)} className="ms-press rounded-full px-4 py-2 text-[13px] font-black text-[#1d160f]" style={{ background: GOLD }}>다시 보내기</button>}
       </div>
       {state === 'wrong' && <p className="text-center text-[12px] font-black text-[#ff9a9a]">규칙은 맞는데 걸쇠가 안 풀려요. 다시 살펴봐요.</p>}
       {state === 'slow' && <p className="text-center text-[12px] font-bold text-white/60">잠깐만요, 한 번에 하나씩 확인해요.</p>}
+      {rules && <PlateRules3 plate={plate} onClose={closeRules} />}
     </div>
   );
 }
 
+// A board from the site (src/components/logic) forgets the picked cell and its notes when it is handed a new `board`
+// object, and this screen is redrawn whenever the clock above it moves: each pad keeps one object per plate.
 function ClearButton({ onClear }: { onClear: () => void }) {
-  return <button type="button" onClick={() => { play('tap'); onClear(); }} className="ms-press flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black text-white/70"><RotateCcw size={13} />지우기</button>;
+  return <button type="button" onClick={() => { play('tap'); onClear(); }} className="ms-press flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[12px] font-black text-white/70"><RotateCcw size={13} />처음부터</button>;
 }
 
 function HitoriPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { type: 'hitori' }>; done: boolean; onFilled: (code: string) => void }) {
   const p = { size: plate.size, grid: plate.grid };
+  const board = useMemo(() => ({ kind: 'hitori' as const, size: plate.size, seed: 0, grid: plate.grid, answer: [] }), [plate.size, plate.grid]);
   const { marks, apply, clear } = useMarks(plate.size * plate.size, (m) => (hitoriSolved(p, m) ? hitoriCode(m) : null), onFilled, done);
   return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
-    <HitoriBoard board={{ kind: 'hitori', size: plate.size, seed: 0, grid: plate.grid, answer: [] }} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
+    <HitoriBoard board={board} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
     {!done && <ClearButton onClear={clear} />}
   </div>;
 }
 
 function LightUpPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { type: 'lightup' }>; done: boolean; onFilled: (code: string) => void }) {
   const p = { size: plate.size, cells: plate.cells };
+  const board = useMemo(() => ({ kind: 'lightup' as const, size: plate.size, seed: 0, cells: plate.cells, answer: [] }), [plate.size, plate.cells]);
   const { marks, apply, clear } = useMarks(plate.size * plate.size, (m) => (lightSolved(p, m) ? lightCode(m) : null), onFilled, done);
   return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
-    <LightUpBoard board={{ kind: 'lightup', size: plate.size, seed: 0, cells: plate.cells, answer: [] }} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
+    <LightUpBoard board={board} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
     {!done && <ClearButton onClear={clear} />}
   </div>;
 }
 
 function KenKenPad({ plate, done, onFilled }: { plate: Extract<Plate3Board, { type: 'kenken' }>; done: boolean; onFilled: (code: string) => void }) {
   const p = { size: plate.size, cages: plate.cages };
+  const board = useMemo(() => ({ kind: 'kenken' as const, size: plate.size, seed: 0, cages: plate.cages, answer: [] }), [plate.size, plate.cages]);
   const { marks, apply, clear } = useMarks(plate.size * plate.size, (m) => (kenSolved(p, m) ? kenCode(m) : null), onFilled, done);
   return <div className="flex w-full max-w-[320px] flex-col items-center gap-2">
-    <KenKenBoard board={{ kind: 'kenken', size: plate.size, seed: 0, cages: plate.cages, answer: [] }} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
+    <KenKenBoard board={board} marks={marks} readOnly={done} solved={done} onMarks={apply} embedded />
     {!done && <ClearButton onClear={clear} />}
   </div>;
 }
