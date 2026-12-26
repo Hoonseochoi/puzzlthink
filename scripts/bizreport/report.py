@@ -139,6 +139,11 @@ def brief(day):
         P("게임별 (새 리뷰 · 평균 · 5/4/3/2/1점 · 글 · 지금까지):\n" + ("\n".join(f"  · {g['name']}: {g['new']} · {show(g['avg'], 'num1')} · {'/'.join(map(str, g['dist']))} · {g['text']} · {g['total']}" for g in rv["games"] if g["new"]) or "  · 없음"))
         if rv["texts"]:
             P("리뷰 글 (번호를 review_topics 의 items 에 내용별로 나눠 넣기):\n" + "\n".join(f"  [{i}] {t['game']} · {t['stars']}점{' · 고친 글' if t['edited'] else ''}: {t['body']!r}" for i, t in enumerate(rv["texts"])))
+    jl = f.get("job_login")
+    if jl:
+        P("\n## 취업띵크 로그인 경로 (버튼별: 안내 뜸 → 로그인 누름 → 새 회원 / 기존 회원 로그인 → 인쇄 화면 / PDF 받음)")
+        P("\n".join(f"  · {x['name']}: {x['shown']} → {x['tapped']} → {x['signed_in_new']} / {x['signed_in_returning']} → {x['printed']} / {x['downloaded']}" for x in jl))
+        P(f"- 합계: 새 회원 {sum(x['signed_in_new'] for x in jl)} · 기존 회원 로그인 {sum(x['signed_in_returning'] for x in jl)} · 인쇄 {sum(x['printed'] for x in jl)} · PDF {sum(x['downloaded'] for x in jl)}")
     c = f.get("content")
     if c:
         P("\n## 콘텐츠\n" + "\n".join(f"- {k}: {c[k]}" for k in ("piece", "region", "tower", "crime", "share", "pages")))

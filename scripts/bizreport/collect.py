@@ -358,6 +358,21 @@ def change(series, day, get):
     return {"value": val(str(day)), "prev": val(shift(day, -1)), "avg7": round(sum(week) / len(week), 4) if week else None}
 
 
+JOB_LOGIN_KO = {"job_print": "인쇄 버튼", "job_pdf": "PDF 버튼", "job_mock_start": "모의고사 시작 화면", "job_mock_result": "모의고사 결과 화면",
+                "job_records": "기록실", "job_other": "머리줄·메뉴 등", "job_member": "이미 로그인한 회원"}
+
+
+def job_login(d):
+    """취업띵크 sign-ins of the day by button and step (job_login_daily, counts only). None before the table exists."""
+    rows = sql(f"""select coalesce(json_agg(json_build_object('source', source, 'event', event, 'count', count)), '[]'::json)
+                   from public.job_login_daily where day = date '{d}'""")
+    out = {}
+    for r in rows:
+        out.setdefault(r["source"], {})[r["event"]] = r["count"]
+    steps = ("shown", "tapped", "signed_in_new", "signed_in_returning", "printed", "downloaded")
+    return [{"source": k, "name": JOB_LOGIN_KO.get(k, k), **{e: v.get(e, 0) for e in steps}} for k, v in sorted(out.items())]
+
+
 def day_facts(series, day, ga, gsc, errors):
     d = str(day)
     s = series[d]
@@ -426,6 +441,7 @@ def day_facts(series, day, ga, gsc, errors):
             w["name"], w["rate"] = GAME_KO.get(w["game"], w["game"]), ratio(w["clears"], w["tries"])
     f["app"] = playapp.facts(series, d, change)
     f["reviews"] = attempt("reviews", lambda: reviews.collect(sql, d, GAME_KO, change(series, d, dig("reviews"))))
+    f["job_login"] = attempt("job_login", lambda: job_login(d))
     f["ads"] = ads_day(series, day)
     f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
     f["shipped"] = attempt("git", lambda: shipped(day))
