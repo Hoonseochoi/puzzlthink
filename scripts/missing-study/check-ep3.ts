@@ -10,7 +10,7 @@ import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
 import { countSolutions as kenCount, isSolved as kenSolved, encodeCells as kenCode } from '../../src/lib/kenken';
-import type { Clue, Plate3Board, Reveal, Suspects3 } from '../../src/lib/missingStudy/types';
+import type { Clue, Place3, Plate3Board, Reveal, Spot3, Suspects3 } from '../../src/lib/missingStudy/types';
 import { fileURLToPath } from 'node:url';
 import { loadSecret } from './secret';
 
@@ -350,6 +350,86 @@ const cardAt = new Map<string, string>();
   ok(pointing.length === 0, pointing.length === 0
     ? '비밀번호 자물쇠의 안내문이 답의 자리를 가리키지 않아요'
     : `답의 자리를 가리키는 안내문이 있어요${list(pointing)}`);
+}
+
+// ── 14. 평면도와 방, 그리고 눈으로 찾는 자리 ──
+// 「현장」이 목록이 아니라 평면도가 되면서, 자물쇠는 방 안의 **자리**를 통해서만 닿아요.
+// 자리가 빠진 자물쇠는 화면 어디에도 없는 거예요 — 봇은 통과하니까 사람 눈으로는 안 잡혀요.
+{
+  const places: Place3[] = [];
+  for (const r of Object.values(reveals)) for (const pl of r?.ep3?.places ?? []) if (!places.some((x) => x.id === pl.id)) places.push(pl as Place3);
+  ok(places.length > 0, `평면도가 있는 장소 ${places.length}곳을 읽어 왔어요`);
+  const rooms = places.flatMap((pl) => (pl.map?.rooms ?? []).map((r) => ({ pl, r })));
+  ok(rooms.length > 0, `방 ${rooms.length}개가 평면도에 올라가 있어요`);
+
+  const dupRoom = rooms.map(({ r }) => r.id).filter((id, i, a) => a.indexOf(id) !== i);
+  ok(dupRoom.length === 0, dupRoom.length === 0 ? '방 id가 겹치지 않아요' : `같은 id의 방: ${list(dupRoom)}`);
+
+  const spots = rooms.flatMap(({ pl, r }) => (r.scene?.spots ?? []).map((s) => ({ at: `@${pl.id}/${r.id}`, r, s })));
+  const dupSpot = spots.map(({ s }) => s.id).filter((id, i, a) => a.indexOf(id) !== i);
+  ok(dupSpot.length === 0, dupSpot.length === 0 ? '자리 id가 겹치지 않아요' : `같은 id의 자리: ${list(dupSpot)}`);
+
+  // every lock that says where it is must have a spot there
+  const steps2: Record<string, { at?: string }> = {};
+  for (const r of Object.values(reveals)) Object.assign(steps2, r?.ep3?.steps ?? {});
+  const placed = Object.entries(steps2).filter(([, st]) => (st?.at ?? '').startsWith('@'));
+  const onSpot = new Set(spots.map(({ s }) => s.lock).filter(Boolean) as string[]);
+  const unreachable = placed.filter(([id]) => !onSpot.has(id)).map(([id]) => id);
+  ok(unreachable.length === 0, unreachable.length === 0
+    ? `자리에 놓인 자물쇠 ${placed.length}개 — 빠진 것 없어요`
+    : `방에 있다는데 눈으로 찾을 자리가 없는 자물쇠${list(unreachable)}`);
+
+  // and a spot must sit in the room its lock claims
+  const wrongRoom = spots.filter(({ at, s }) => s.lock && (steps2[s.lock]?.at ?? at) !== at).map(({ s }) => `${s.lock}@${s.id}`);
+  ok(wrongRoom.length === 0, wrongRoom.length === 0 ? '자리와 자물쇠가 같은 방을 가리켜요' : `다른 방에 놓인 자리${list(wrongRoom)}`);
+
+  // a spot points at a card, a lock, another room, or says a line — never at nothing, never at a ghost
+  const empty = spots.filter(({ s }) => !s.lock && !s.card && !s.room && !s.say).map(({ s }) => s.id);
+  ok(empty.length === 0, empty.length === 0 ? '아무 일도 안 하는 자리는 없어요' : `눌러도 아무것도 없는 자리${list(empty)}`);
+  const ghostLock = spots.filter(({ s }) => s.lock && !byId.has(s.lock)).map(({ s }) => `${s.id}→${s.lock}`);
+  const roomIds = new Set(rooms.map(({ r }) => r.id));
+  const ghostRoom = spots.filter(({ s }) => s.room && !roomIds.has(s.room)).map(({ s }) => `${s.id}→${s.room}`);
+  ok(ghostLock.length === 0 && ghostRoom.length === 0, ghostLock.length === 0 && ghostRoom.length === 0
+    ? '자리가 가리키는 자물쇠와 방이 전부 있어요' : `없는 걸 가리키는 자리${list([...ghostLock, ...ghostRoom])}`);
+
+  // a room whose picture is not there draws 「그림 준비 중」 — the very thing we are replacing lists with
+  const scenePics = [...new Set([...rooms.map(({ r }) => r.scene?.pic), ...places.map((pl) => pl.map?.pic), ...places.map((pl) => pl.bg)].filter(Boolean) as string[])];
+  const artDir = path.join(REPO, 'public/puzzle-contest');
+  const missingPic = scenePics.filter((v) => !fs.existsSync(path.join(artDir, `${v}.webp`)));
+  ok(missingPic.length === 0, missingPic.length === 0
+    ? `방과 평면도 그림 ${scenePics.length}장이 전부 공개 폴더에 있어요`
+    : `그림이 없어서 「준비 중」이 뜰 자리${list(missingPic)}`);
+
+  // boxes stay on the picture
+  const offPlan = rooms.filter(({ r }) => r.x < 0 || r.y < 0 || r.x + r.w > 100 || r.y + r.h > 100).map(({ r }) => r.id);
+  const offPic = spots.filter(({ s }) => s.x < 0 || s.y < 0 || s.x + s.w > 100 || s.y + s.h > 100).map(({ s }) => s.id);
+  ok(offPlan.length === 0 && offPic.length === 0, offPlan.length === 0 && offPic.length === 0
+    ? '방과 자리가 전부 그림 안에 있어요' : `그림 밖으로 나간 것${list([...offPlan, ...offPic])}`);
+
+  // two boxes over one another make a tap a coin toss. Boxes that lead to the same place may overlap
+  // freely (the locked door and its keypad are one lock); boxes that lead elsewhere may not.
+  const leadsTo = (sp: Spot3) => sp.lock ?? sp.card ?? sp.room ?? sp.say ?? sp.id;
+  const clashes: string[] = [];
+  for (const { r } of rooms) {
+    const here = r.scene?.spots ?? [];
+    for (let i = 0; i < here.length; i++) for (let j = i + 1; j < here.length; j++) {
+      const a = here[i], b = here[j];
+      if (leadsTo(a) === leadsTo(b)) continue;
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ox <= 0 || oy <= 0) continue;
+      const share = (ox * oy) / Math.min(a.w * a.h, b.w * b.h);
+      if (share > 0.2) clashes.push(`${r.id}: ${a.id}/${b.id} ${Math.round(share * 100)}%`);
+    }
+  }
+  ok(clashes.length === 0, clashes.length === 0
+    ? '서로 다른 걸 주는 자리끼리 겹치지 않아요'
+    : `자리가 겹쳐서 어느 쪽이 눌릴지 몰라요${list(clashes)}`);
+
+  // a room you can never enter is a room nobody will see
+  const reachable = new Set(rooms.filter(({ r }) => (r.x > 0 || r.y > 0) && r.w > 0 && r.h > 0).map(({ r }) => r.id));
+  ok(reachable.size === rooms.length, reachable.size === rooms.length
+    ? '평면도에서 못 누르는 방은 없어요' : '평면도에 자리를 못 잡은 방이 있어요');
 }
 
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
