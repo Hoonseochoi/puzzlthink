@@ -120,6 +120,7 @@ export function FilterLock({ filter, onSubmit }: { filter: Filter3; onSubmit: (c
             {r.cells.map((c, i) => <td key={i} className="whitespace-nowrap px-2 py-1.5 font-bold text-white/85">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>}
+      {n === 0 && <p data-filter-start className="mt-1.5 break-keep text-[12px] font-bold text-white/60">줄이 너무 많아 다 볼 수 없어요. 위의 거름 버튼을 눌러 줄여 봐요.</p>}
       {n > 0 && hits.length === 0 && <p className="mt-2 text-[12.5px] font-bold text-white/45">맞는 줄이 없어요. 거름 하나를 빼 봐요.</p>}
       {n > 0 && hits.length > 0 && hits.length <= show && <p className="mt-1.5 text-[11.5px] font-bold text-white/40">찾는 줄을 눌러요.</p>}
       <Verdict fb={fb} wrong="그 줄은 아닌 것 같아요." />
