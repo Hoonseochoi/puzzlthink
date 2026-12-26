@@ -13,6 +13,8 @@ export const choiceGrid = (q: JobQ) => (q.figs ? 'grid grid-cols-5 gap-1.5' : q.
 /** `**bold**` in explanations. */
 export const rich = (t: string): ReactNode => t.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i} className="font-black text-[#14203a]">{p}</strong> : <Fragment key={i}>{p}</Fragment>));
 const cellText = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('en-US') : v.replace(/만 원$/, '만\u00a0원'));
+/** A column head breaks before its unit, never inside it: 매출액 / (억 원). */
+const headText = (h: string) => h.replace(/\(([^)]*)\)/g, (u) => `\u200b${u.replace(/ /g, '\u00a0')}`);
 
 export function TableView({ table, marked, onMark }: { table: JobTable; marked?: Set<string>; onMark?: (cell: string) => void }) {
   return (
@@ -22,7 +24,7 @@ export function TableView({ table, marked, onMark }: { table: JobTable; marked?:
       </figcaption>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full border-collapse text-[13px] leading-[1.45] tabular-nums">
-          <thead><tr>{table.head.map((h, i) => <th key={i} scope="col" className="break-keep border-y-2 border-black/70 bg-[#e9effb] px-1 py-1.5 text-center font-black sm:px-1.5">{h}</th>)}</tr></thead>
+          <thead><tr>{table.head.map((h, i) => <th key={i} scope="col" className="break-keep border-y-2 border-black/70 bg-[#e9effb] px-1 py-1.5 text-center font-black sm:px-1.5">{headText(h)}</th>)}</tr></thead>
           <tbody>
             {table.rows.map((r, y) => (
               <tr key={y}>

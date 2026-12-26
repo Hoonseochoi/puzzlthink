@@ -14,7 +14,7 @@ import PaperGate from './PaperGate';
 
 const size = (kb: number) => (kb >= 1000 ? `${(kb / 1000).toFixed(1)}MB` : `${kb}KB`);
 const LOOK = {
-  cover: { box: 'grid grid-cols-2 gap-2', btn: 'min-h-14 rounded-2xl border-2 border-(--cink) px-2 text-[14px]', print: 'A4로 인쇄하기' },
+  cover: { box: 'grid grid-cols-2 gap-2', btn: 'min-h-14 rounded-2xl border-2 border-(--cink) px-1.5 text-[13px] whitespace-nowrap min-[390px]:text-[14px]', print: 'A4로 인쇄하기' },
   card: { box: 'mt-2 grid gap-2', btn: 'min-h-13 w-full rounded-2xl border border-black/20 px-3 text-[14px]', print: '종이로 풀기 (A4 문제지·답안지·해설)' },
 };
 
@@ -48,7 +48,7 @@ export default function PaperButtons({ mock, pdf, look }: { mock: string; pdf: J
     setAsk(act);
   };
   const close = useCallback(() => { forgetPaper(); setAsk(null); }, []);
-  const c = LOOK[look], btn = `flex items-center justify-center gap-2 py-2 font-black leading-tight active:scale-[.99] ${c.btn}`;
+  const c = LOOK[look], btn = `flex items-center justify-center gap-1.5 py-2 font-black leading-tight active:scale-[.99] ${c.btn}`;
   const guest = !(ready && user) && <span className="mt-0.5 block text-[11.5px] font-bold opacity-65">로그인 후 이용</span>;
   return (
     <div className={look === 'cover' ? 'col-span-2' : ''}>
