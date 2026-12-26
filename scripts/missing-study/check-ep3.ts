@@ -234,6 +234,15 @@ const cardAt = new Map<string, string>();
     : `확대 그림 ${noEntry.length}개가 아직 안 왔어요 — 그림이 오는 대로 ART에 넣어야 눌 자리가 생겨요. `
       + `그때까지 이 자물쇠들은 못 풀어요 (코드 문제가 아니라 그림 대기예요)${list(noEntry.map(([id, src]) => `${id}:${src}`))}`);
 
+  // ms_art.data has a 400 KB check constraint, so an oversize picture is not a slow page — it cannot be seeded
+  // at all, and the apply file dies halfway. Catch it here, where the message can say which file.
+  const LIMIT = 400_000;
+  const heavy = Object.entries(art)
+    .filter(([, f]) => fs.existsSync(path.join(dir, f)) && fs.statSync(path.join(dir, f)).size > LIMIT)
+    .map(([id, f]) => `${id} ${(fs.statSync(path.join(dir, f)).size / 1000).toFixed(0)}KB`);
+  ok(heavy.length === 0, heavy.length === 0
+    ? `그림이 전부 ${LIMIT / 1000}KB 아래예요 (ms_art 제약)`
+    : `ms_art에 안 들어가는 큰 그림이 있어요 — 다시 뽑아야 해요${list(heavy)}`);
   const gone = Object.entries(art).filter(([, f]) => !fs.existsSync(path.join(dir, f)));
   ok(gone.length === 0, `ART이 가리키는 파일이 전부 있어요${list(gone.map(([c, f]) => `${c}:${f}`))}`);
 }
@@ -288,6 +297,29 @@ const cardAt = new Map<string, string>();
   const pubNames = new Set(files.map(base));
   const inPublic = Object.entries(art).filter(([, file]) => pubNames.has(base(file))).map(([card]) => card);
   ok(inPublic.length === 0, `증거 그림은 서버가 쥐고 있어요 (공개 폴더에 없어요)${list(inPublic)}`);
+}
+
+// ── 12. 힌트 사다리 ──────────────────────────────────────────────────────────────────────────────────────────────
+// A ladder is: where to look, how to read it, then the answer. The first rungs were once one generated sentence
+// repeated nineteen times, which told a player nothing about which lock they were stuck on — so they must differ.
+// Nothing here knows the case: it compares the strings the seed already holds.
+{
+  const ladders = Object.entries(hints).filter(([, h]) => (h?.length ?? 0) > 0) as [string, string[]][];
+  ok(ladders.length > 20, `힌트가 붙은 자물쇠 ${ladders.length}개를 읽어 왔어요`);
+  const short = ladders.filter(([, h]) => h.length < 3).map(([id]) => id);
+  ok(short.length === 0, `사다리가 전부 세 단 이상이에요${list(short)}`);
+  const seen = new Map<string, string>();
+  const dup: string[] = [];
+  for (const [id, h] of ladders) {
+    const first = h[0].trim();
+    if (seen.has(first)) dup.push(`${seen.get(first)}=${id}`); else seen.set(first, id);
+  }
+  ok(dup.length === 0, dup.length === 0
+    ? '첫 단이 자물쇠마다 달라요 (같은 문장을 돌려 쓰지 않아요)'
+    : `첫 단이 똑같은 자물쇠가 있어요${list(dup)}`);
+  // a rung must not hand over the shape of the code — that is what makes guessing cheap
+  const fmt = ladders.flatMap(([id, h]) => h.filter((r) => /[네세두한다섯여섯]\s*자리|자릿수|\d\s*자리/.test(r)).map(() => id));
+  ok(fmt.length === 0, fmt.length === 0 ? '어느 단도 자릿수를 알려 주지 않아요' : `자릿수를 말하는 단이 있어요${list([...new Set(fmt)])}`);
 }
 
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
