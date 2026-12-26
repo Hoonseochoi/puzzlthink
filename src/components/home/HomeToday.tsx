@@ -26,6 +26,7 @@ import { Piece } from '../CompetitionBoard';
 import { FitTile } from '../FitTile';
 import IconCollectionLink from '../IconCollectionLink';
 import LabLink from '../LabLink';
+import JobLink from '../job/JobLink';
 import OpenMatchCard from '../OpenMatchCard';
 import { ShareEventStrip } from '../ShareEvent';
 import { STICKY_AD_SIZE } from '../SideStickyAd';
@@ -309,6 +310,7 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
         <section className="order-8 mx-4 mt-4 grid gap-3 sm:mx-6 sm:grid-cols-2 lg:order-none lg:col-span-2 lg:mx-0 lg:mt-6 lg:grid-cols-[repeat(auto-fit,minmax(300px,1fr))] lg:gap-4">
           <IconCollectionLink />
           <LabLink uid="lab-home-today" />
+          <JobLink uid="job-home-today" />
           <ShareEventStrip />
           <AppTesterStrip />
         </section>

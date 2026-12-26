@@ -113,8 +113,8 @@ export function RuleList({ show, games, loc, title, note, head = 3 }: { show: Sh
 }
 
 const CATEGORY = {
-  ko: { shows: '시즌 총정리', guides: '공략', gameTheory: '게임 이론', devlog: '개발 노트', boardGames: '보드게임 백과', sudoku: '스도쿠' },
-  en: { shows: 'Season guide', guides: 'Strategy guide', gameTheory: 'Game theory', devlog: 'Dev notes', boardGames: 'Encyclopedia', sudoku: 'Sudoku' },
+  ko: { shows: '시즌 총정리', guides: '공략', gameTheory: '게임 이론', devlog: '개발 노트', boardGames: '보드게임 백과', sudoku: '스도쿠', job: '취업띵크' },
+  en: { shows: 'Season guide', guides: 'Strategy guide', gameTheory: 'Game theory', devlog: 'Dev notes', boardGames: 'Encyclopedia', sudoku: 'Sudoku', job: 'Job tests' },
 } as const;
 
 /** An article beside the games: picture, section, title and one line. A season round-up carries the show's emblem. */

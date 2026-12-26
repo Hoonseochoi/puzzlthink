@@ -4,6 +4,7 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNod
 import { useTranslations } from 'next-intl';
 import { Download, Menu, NotebookPen, Search, Skull } from 'lucide-react';
 import { usePathname, Link } from '@/i18n/routing';
+import { inJob } from '@/content/job/tabs';
 import { GAMES } from '@/lib/gameCatalog';
 import { INSTALLED_EVENT, hasPlayApp, isStandalone, isStoreVisitor, markedInstalled } from '@/lib/appPitch';
 import { HELL_LIVE } from '@/lib/hell';
@@ -22,6 +23,8 @@ import { menuClick } from './home/homeClick';
 import PhoneMenu from './menu/PhoneMenu';
 import ShowMark from './ShowMark';
 import { Stone } from './StoneAvatar';
+import JobMark from './job/JobMark';
+import { JobLinkRow } from './job/JobTabBar';
 
 /** Loads with the first tap. If its code cannot load, it closes again and the button still works. */
 const GameSearch = lazy<(p: { onClose: () => void }) => ReactNode>(() => import('./home/GameSearch').catch(() => ({ default: SearchGone })));
@@ -80,6 +83,9 @@ function HomeAppButton({ label }: { label: string }) {
     </a>
   );
 }
+
+/** 취업띵크 pages: the way to the section's own front, in the header's highlighted spot (the tab bar's 홈 leaves for the site's home). */
+const JobWord = () => <Link href="/job" className="flex h-9 items-center gap-1 rounded-full bg-white/12 pl-1.5 pr-3 text-[14px] font-black tracking-[-0.04em] text-white"><JobMark size={24} uid="job-word" tone="dark" />취업띵크</Link>;
 
 /** The home's profile spot on phones: my stone, or 로그인. One fixed width, so nothing beside it moves when the account is known. */
 function HomeProfile() {
@@ -141,12 +147,13 @@ export default function GlobalHeader() {
   // The desktop link row skips 아이콘 컬렉션: the icons are a sub-tab of 기록실 (RecordsNav), as in the phone tab bar.
   // The phone menu has both.
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const job = inJob(pathname); // 취업띵크 wears blue, and its own links in the desktop row
   const rowLink = (href: string, extra = '') => `${ROW_LINK} ${isActive(href) ? ROW_ACTIVE : ROW_PLAIN} ${extra}`;
   const current = (href: string) => (isActive(href) ? 'page' as const : undefined);
 
   return (
     <>
-    <header data-focus-hide className="sticky top-0 z-50 border-b border-black/[0.07] bg-[#f3f0e8]/90 backdrop-blur-xl">
+    <header data-focus-hide className={`sticky top-0 z-50 border-b backdrop-blur-xl ${job ? 'border-white/10 bg-[#17306f]/95 text-white' : 'border-black/[0.07] bg-[#f3f0e8]/90'}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
         <Link href="/" aria-label="PUZZLTHINK" className="flex shrink-0 items-center gap-2.5" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- the brand mark, a fixed small PNG */}
@@ -170,8 +177,8 @@ export default function GlobalHeader() {
             <button type="button" aria-label={t('gameSearch')} onClick={openHomeSearch} className="flex h-11 w-11 items-center justify-center active:scale-95"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-black/10"><Search size={17} strokeWidth={2.6} /></span></button>
             <HomeProfile />
           </div>
-        ) : <div className="ml-auto mr-1 lg:hidden">{headerCta}</div>}
-        <button ref={opener} type="button" aria-label={t('menu')} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'phone-menu' : undefined} onClick={() => { setOpen(true); menuClick('open', 'menu'); }} className="-mr-3 flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-white lg:hidden"><Menu size={20} /></button>
+        ) : <div className="ml-auto mr-1 lg:hidden">{job ? <JobWord /> : headerCta}</div>}
+        <button ref={opener} type="button" aria-label={t('menu')} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? 'phone-menu' : undefined} onClick={() => { setOpen(true); menuClick('open', 'menu'); }} className="-mr-3 flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-white/20 lg:hidden"><Menu size={20} /></button>
       </div>
 
     </header>
@@ -180,8 +187,9 @@ export default function GlobalHeader() {
     {open && <PhoneMenu app={appShortcut} tester={tester} onClose={closeMenu} onSearch={openSearch} />}
     {searching && <Suspense fallback={null}><GameSearch onClose={closeSearch} /></Suspense>}
 
+    {job && <JobLinkRow path={pathname} />}
     {/* Desktop link row (not sticky): every link fits from lg (1024px) in Korean and English. */}
-    <nav data-focus-hide aria-label={t('siteNav')} className="hidden border-b border-black/[0.07] bg-[#f3f0e8] lg:block">
+    <nav data-focus-hide aria-label={t('siteNav')} className={`hidden border-b border-black/[0.07] bg-[#f3f0e8] ${job ? '' : 'lg:block'}`}>
       <div className="mx-auto flex max-w-7xl items-center px-5">
         <Link href="/originals" aria-current={current('/originals')} className={`${rowLink('/originals')} group`}>
           <span className={ORIGINAL_CHIP}><span className="text-[#c9b6ff]">PUZZLTHINK</span> ORIGINAL</span>

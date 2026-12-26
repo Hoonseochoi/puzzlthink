@@ -1,7 +1,7 @@
 // Shared by the /lab page (server) and its browser (LabBrowser, client): the slim article shape the page hands the
 // client, the URL filter state, and date formatting. No imports from the registries here (client-safe).
 
-export type LabCat = 'guides' | 'gameTheory' | 'devlog' | 'boardGames' | 'shows' | 'sudoku';
+export type LabCat = 'guides' | 'gameTheory' | 'devlog' | 'boardGames' | 'shows' | 'sudoku' | 'job';
 
 /** One article as the client sees it (src/content/lab.ts LabArticle, trimmed: no lead, keywords folded into `q`). */
 export type LabItem = {
@@ -35,7 +35,7 @@ export type LabSort = 'new' | 'popular';
 /** The list's filters, as kept in the URL (?c=devlog&s=devlog-ai&g=wallgo&q=…&sort=popular). */
 export type LabFilter = { c: LabCat | null; s: string | null; g: string | null; q: string; sort: LabSort };
 
-export const LAB_CATS: LabCat[] = ['devlog', 'guides', 'gameTheory', 'boardGames', 'shows', 'sudoku'];
+export const LAB_CATS: LabCat[] = ['devlog', 'guides', 'gameTheory', 'boardGames', 'shows', 'sudoku', 'job'];
 
 /** Reads the filters from the URL's query (unknown values are dropped). */
 export function parseLabFilter(sp: Record<string, string | string[] | undefined>): LabFilter {

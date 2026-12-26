@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import JsonLd from '@/components/JsonLd';
 import LabMark from '@/components/LabMark';
+import JobLink from '@/components/job/JobLink';
 import LabBrowser from '@/components/lab/LabBrowser';
 import { type LabCatMeta, type LabGameMeta, type LabItem, type LabSeriesMeta, labDate, parseLabFilter, searchText } from '@/components/lab/labShared';
 import { CATEGORY_ACCENT, LAB_PATH, SERIES_ORDER, type LabCategoryId, allArticles, labCategories, labSeriesList, newestArticles } from '@/content/lab';
@@ -67,6 +68,10 @@ const CATEGORY: Record<LabCategoryId, { ko: CatCopy; en: CatCopy }> = {
   sudoku: {
     ko: { title: '스도쿠 연구소', tag: '스도쿠', desc: '스도쿠 풀이 기법을 단계별로.' },
     en: { title: 'Sudoku Lab', tag: 'Sudoku', desc: 'Sudoku solving techniques, step by step.' },
+  },
+  job: {
+    ko: { title: '취업띵크', tag: '취업띵크', desc: 'GSAT · NCS 연습문제와 모의고사, 수험 글, 채용 일정.' },
+    en: { title: 'Job test practice', tag: 'Job tests', desc: 'Korean aptitude-test practice (Korean only).' },
   },
 };
 
@@ -137,6 +142,8 @@ export default async function LabPage({ params, searchParams }: { params: Promis
           <p className="shrink-0 text-right font-mono text-[10.5px] font-bold leading-[1.5] text-black/40 sm:text-[11px]">{c.total(total)}{lastDay && <><br />{c.updated(labDate(lastDay))}</>}</p>
         </header>
         <p className="mt-3 break-keep text-[14px] font-bold text-black/60 sm:text-[15px]">{c.lead}</p>
+
+        <JobLink uid="job-lab" className="mt-4 sm:max-w-md" />
 
         <LabBrowser locale={l} items={items} categories={catMeta} series={series} frontSeries={frontSeries} games={games}
           newest={newest.map((a) => a.key)} fresh={fresh} initial={initial} />

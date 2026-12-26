@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl';
 import { Home, Trophy } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/routing';
+import { inJob } from '@/content/job/tabs';
 import { isGamePath } from '@/lib/siteBus';
+import JobTabBar from './job/JobTabBar';
 import LabMark from './LabMark';
 import OriginalFace from './OriginalFace';
 import ShowMark from './ShowMark';
@@ -13,15 +15,17 @@ import ShowMark from './ShowMark';
  * games by the TV show they come from; also lit on /survival-games, the shows' rule archive), ORIGINAL (the raised middle
  * button, /originals: the site's own games and 퍼즐 크라임), 기록실 (also lit on /icons: the 아이콘 컬렉션 is a sub-tab of the
  * records, RecordsNav), 연구소 (/lab, 게임 연구소: every article section in one place). Inside a game the bar is gone (boards
- * and their buttons reach the bottom edge).
+ * and their buttons reach the bottom edge). 취업띵크 (/job) has a bar of its own, JobTabBar.
  */
 export default function MobileTabBar() {
   const t = useTranslations('TabBar');
   const pathname = usePathname();
   if (isGamePath(pathname)) return null;
+  if (inJob(pathname)) return <JobTabBar path={pathname} />;
 
   const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const shows = under('/shows') || under('/survival-games');
+  const lab = under('/lab');
   const tab = (href: '/' | '/shows' | '/records' | '/lab', label: string, icon: React.ReactNode, on: boolean, aria?: string) => {
     return (
       <Link href={href} aria-current={on ? 'page' : undefined} aria-label={aria} className={`relative flex flex-col items-center gap-0.5 pt-2 text-[10px] font-black transition active:scale-95 ${on ? 'text-[#17201e]' : 'text-black/35'}`}>
@@ -40,7 +44,7 @@ export default function MobileTabBar() {
         {tab('/shows', t('shows'), <ShowMark size={22} className={`-my-px ${shows ? '' : 'opacity-45'}`} />, shows, t('showsLabel'))}
         <OriginalTab on={pathname.startsWith('/originals') || pathname.startsWith('/puzzle-crime')} label={t('original')} aria={t('originalLabel')} />
         {tab('/records', t('records'), <Trophy size={20} />, under('/records') || under('/icons'))}
-        {tab('/lab', t('lab'), <LabMark size={22} uid="lab-tab" className={`-my-px ${under('/lab') ? '' : 'opacity-75'}`} />, under('/lab'))}
+        {tab('/lab', t('lab'), <LabMark size={22} uid="lab-tab" className={`-my-px ${lab ? '' : 'opacity-75'}`} />, lab)}
       </nav>
     </>
   );

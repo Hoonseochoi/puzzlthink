@@ -9,11 +9,16 @@ import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SECTION_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, upcomingPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
+import { JOB_ARTICLES } from '@/content/job/articles';
+import { EXAMS } from '@/content/job/exams';
+import { JOB_TYPES, setOf } from '@/content/job/info';
+import { JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, examPath, mockPath, readPath, setPath } from '@/content/job/paths';
+import { CHECKED as SCHEDULE_CHECKED } from '@/content/job/schedule';
 import { lastChanged } from '@/lib/pageDates';
 
 const BASE_URL = 'https://www.puzzlthink.com';
 const locales = ['ko', 'en'] as const;
-type Page = { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly'; /** Content date(s), 'YYYY-MM-DD'. */ updated?: Dated | Dated[] };
+type Page = { path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' | 'yearly'; /** Content date(s), 'YYYY-MM-DD'. */ updated?: Dated | Dated[]; /** No English page: listed once, without an English alternate. */ koOnly?: true };
 /** A content file: its date, and the English copy's own date when that text was revised later. */
 type Dated = { updated: string; en?: object };
 // Built per request (sitemap.xml is not prerendered on this stack), so scheduled articles join on their publishAt day.
@@ -60,6 +65,16 @@ const pages = (): Page[] => [
   // 스도쿠 연구소: the index and every variant page in src/content/sudoku-lab.
   { path: SUDOKU_LAB_PATH, priority: 0.7, changeFrequency: 'monthly', updated: labVariants() },
   ...labVariants().map((v) => ({ path: labVariantPath(v.slug), priority: 0.6, changeFrequency: 'monthly' as const, updated: v })),
+  // 취업띵크: aptitude-test practice, mock exams, articles and the hiring calendar. Korean only; the print pages are noindex.
+  ...[
+    { path: JOB_PATH, priority: 0.8, updated: [{ updated: JOB_UPDATED }, ...JOB_ARTICLES] },
+    ...EXAMS.map((e) => ({ path: examPath(e.id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
+    { path: `${JOB_PATH}/info`, priority: 0.7, updated: [{ updated: SCHEDULE_CHECKED }, ...JOB_ARTICLES] },
+    ...['gsat-1', 'ncs-1'].map((id) => ({ path: mockPath(id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
+    ...JOB_TYPES.map((t) => ({ path: setPath(setOf(t)), priority: 0.7, updated: { updated: JOB_UPDATED } })),
+    { path: SCHEDULE_PATH, priority: 0.7, updated: { updated: SCHEDULE_CHECKED } },
+    ...JOB_ARTICLES.map((a) => ({ path: readPath(a.slug), priority: 0.6, updated: { updated: a.updated } })),
+  ].map((p) => ({ ...p, changeFrequency: 'monthly' as const, koOnly: true as const })),
   { path: '/records', priority: 0.5, changeFrequency: 'daily' },
   { path: '/icons', priority: 0.4, changeFrequency: 'daily' },
   // /ranking/<game> (nickname lists) is noindex,follow and not listed.
@@ -75,13 +90,13 @@ const datesOf = (updated: Page['updated'], locale: string) => [updated ?? []].fl
 });
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return pages().flatMap(({ path, priority, changeFrequency, updated }) => locales.map((locale) => ({
+  return pages().flatMap(({ path, priority, changeFrequency, updated, koOnly }) => (koOnly ? (['ko'] as const) : locales).map((locale) => ({
     url: `${BASE_URL}/${locale}${path}`,
     // Only a date the page really changed on (src/lib/pageDates.ts); left out when none is known, never the request time.
     lastModified: lastChanged(path, locale, ...datesOf(updated, locale)),
     changeFrequency,
     priority: locale === 'ko' ? priority : Math.round(priority * 0.9 * 10) / 10,
     // Same hreflang set as the page <head> (src/lib/seo.ts): x-default is the English page.
-    alternates: { languages: { ko: `${BASE_URL}/ko${path}`, en: `${BASE_URL}/en${path}`, 'x-default': `${BASE_URL}/en${path}` } },
+    alternates: { languages: koOnly ? { ko: `${BASE_URL}/ko${path}` } : { ko: `${BASE_URL}/ko${path}`, en: `${BASE_URL}/en${path}`, 'x-default': `${BASE_URL}/en${path}` } },
   })));
 }

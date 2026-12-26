@@ -29,6 +29,7 @@ const SECTION_NAME: Record<string, { ko: string; en: string }> = {
   show: { ko: '두뇌 서바이벌', en: 'Brain survival shows' },
   'show-game': { ko: '두뇌 서바이벌 게임 해설', en: 'Brain survival games' },
   'lab-sudoku': { ko: '스도쿠 연구소', en: 'Sudoku lab' },
+  job: { ko: '취업띵크', en: 'Job test practice' },
 };
 
 const UI = {

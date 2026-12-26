@@ -34,6 +34,7 @@ import {
 } from './HomeApp';
 import IconCollectionLink from './IconCollectionLink';
 import LabLink from './LabLink';
+import JobLink from './job/JobLink';
 import RankBlock from './merge2048/RankBlock';
 import { FitTile } from './OpenMatchCard';
 import StoneAvatar, { Stone } from './StoneAvatar';
@@ -331,6 +332,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             </section>
             <IconCollectionLink className="mt-4 lg:hidden" />
             <LabLink uid="lab-home-fold" className="mt-3 lg:hidden" />
+            <JobLink uid="job-home-fold" className="mt-3 lg:hidden" />
           </div>
 
           {/* desktop rail */}
@@ -357,6 +359,7 @@ export default function HomeWeb({ Preview, openMatch, className = '' }: { Previe
             <FeedList items={feed} />
             <IconCollectionLink />
             <LabLink uid="lab-home-rail" />
+            <JobLink uid="job-home-rail" />
             {/* Sticky ads must be 300px wide or less and desktop-only (AdSense), so a fixed size and .ad-sticky-xl, which
                 also hides it where it would not stick. */}
             <div className="ad-sticky-xl"><AdSlot placement="rail" size={STICKY_AD_SIZE} /></div>

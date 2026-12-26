@@ -103,7 +103,7 @@ export const PLAY_APP_HIDE = {
 const UNRELEASED_PREFIXES = ['/puzzle-mansion'];
 
 /** Article sections blocked while PLAY_APP_HIDE.articles (path prefixes without the locale). /<game>/guide too. */
-const ARTICLE_PREFIXES = ['/guides', '/devlog', '/board-games', '/survival-games', '/game-theory', '/lab'];
+const ARTICLE_PREFIXES = ['/guides', '/devlog', '/board-games', '/survival-games', '/game-theory', '/lab', '/job'];
 
 /** Routes of hidden games the catalog does not know (yet); ids found in the catalog use their catalog href. */
 const FALLBACK_ROUTES: Record<string, string> = {};

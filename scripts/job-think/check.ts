@@ -1,0 +1,41 @@
+// Recomputes the key of every 취업띵크 question from its own text and data. Run after any change to a question:
+//   node scripts/job-think/check.ts
+import { ok, results } from './lib.ts';
+import { checkSyllogism } from './syllogism.ts';
+import { checkCondition } from './condition.ts';
+import { COND } from './condition-specs.ts';
+import { checkFigure } from './figure.ts';
+import { checkCode } from './code.ts';
+import { NUMS, checkNumbers, checkSequence } from './numbers.ts';
+import { NCS, checkGrid, checkReading } from './ncs.ts';
+
+const { ALL_QUESTIONS } = await import('../../src/content/job/index');
+/** Questions of these sets ('ncs/data'), or of a type in every exam ('figure'). */
+const of = (...sets: string[]) => ALL_QUESTIONS.filter((q) => sets.includes(q.type) || sets.includes(`${q.exam}/${q.type}`));
+checkSyllogism(of('syllogism'));
+checkCondition(of('condition'), COND);
+checkFigure(of('figure'));
+checkCode(of('code'));
+checkSequence(of('sequence'));
+checkNumbers(of('gsat/math', 'gsat/data'), NUMS);
+checkNumbers(of('ncs/math', 'ncs/data'), NCS);
+const READ = ['np-06', 'np-09'];
+const reading = [...of('verbal', 'document'), ...of('problem').filter((q) => READ.includes(q.id))];
+checkNumbers(of('problem').filter((q) => !READ.includes(q.id)), NCS);
+checkReading(reading);
+checkGrid(ALL_QUESTIONS.find((q) => q.id === 'np-03')!);
+for (const q of ALL_QUESTIONS) {
+  const n = q.figs?.length ?? q.choices.length;
+  ok(q.id, q.answer >= 0 && q.answer < n, 'answer out of range');
+  ok(q.id, n === 5 || n === 4, `${n} choices`);
+  if (!q.figs) ok(q.id, new Set(q.choices).size === n, 'repeated choice');
+  ok(q.id, q.why.length > 0, 'no explanation');
+}
+ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length, 'repeated id');
+let bad = 0;
+for (const [id, errs] of results) if (errs.length) { bad++; console.log(`✗ ${id}: ${errs.join(' | ')}`); }
+const count = new Map<string, number>();
+for (const q of ALL_QUESTIONS) { const set = `${q.exam}/${q.type}`; count.set(set, (count.get(set) ?? 0) + 1); };
+console.log([...count].map(([t, n]) => `${t} ${n}`).join(' · '));
+console.log(`${ALL_QUESTIONS.length} questions, ${bad} failed (${ALL_QUESTIONS.length - reading.length} keys recomputed, ${reading.length} reading questions checked for form only)`);
+process.exit(bad ? 1 : 0);

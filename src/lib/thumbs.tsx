@@ -14,6 +14,9 @@ import { devlogBySlug } from '@/content/devlog';
 import { articleBySlug as wikiBySlug } from '@/content/encyclopedia';
 import { gameBySlugs, showBySlug, upcomingBySlug } from '@/content/shows';
 import { variantBySlug } from '@/content/sudoku-lab';
+import { articleBySlug as jobArticle } from '@/content/job/articles';
+import { examById as jobExam } from '@/content/job/exams';
+import { typeInfo as jobType } from '@/content/job/info';
 
 type Params = { params: Promise<{ locale: string }> };
 type Render = (props: Params, ratio?: ThumbRatio, over?: CardOver) => Promise<Response>;
@@ -161,6 +164,25 @@ function ShelfArt() {
     </div>
   );
 }
+
+/** 취업띵크: an OMR answer card with one bubble taken by our black stone. */
+function JobArt() {
+  return (
+    <div style={{ display: 'flex', position: 'relative', width: 400, height: 420, paddingLeft: 40 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', width: 320, height: 420, borderRadius: 26, background: '#fffdf6', border: '5px solid #14203a', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.45)' }}>
+        <div style={{ display: 'flex', height: 62, background: '#2f5bd3' }} />
+        {[0, 1, 2, 3].map((r) => (
+          <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 20, height: 84, paddingRight: 20 }}>
+            <div style={{ display: 'flex', width: 26, height: 12, background: '#14203a' }} />
+            {[0, 1, 2, 3, 4].map((c) => <div key={c} style={{ display: 'flex', width: 30, height: 52, borderRadius: 20, border: '4px solid #2f5bd3', background: (r === 0 && c === 1) || (r === 3 && c === 2) ? '#14203a' : '#fffdf6' }} />)}
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', position: 'absolute', right: 6, top: 150 }}><Stone size={150} tone="black" /></div>
+    </div>
+  );
+}
+const JOB_LOOK = { accent: '#8fb2ff', glow: 'rgba(47,91,211,0.34)' };
 
 /** 서바이벌 게임: three stones under a spotlight on a stage, the show or game name on the floor. */
 function StageArt({ name, color }: { name?: string; color: string }) {
@@ -317,6 +339,17 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
       const c = v[l];
       return game('play', { kicker: en ? 'PUZZLTHINK Sudoku Lab' : 'PUZZLTHINK 스도쿠 연구소', title: c.title, sub: c.lead, modes: [], badge: en ? 'Variant' : '변형 스도쿠' });
     }
+    case 'job': {
+      const [part, id = ''] = slug.split('.');
+      const exam = jobExam(part), type = exam && jobType(`${part}/${id}`), read = part === 'read' ? jobArticle(id) : undefined;
+      const c = type ? { title: `${exam!.name} ${type.name}`, sub: type.short, badge: '연습문제' }
+        : exam && !id ? { title: `${exam.name} 유형별 연습`, sub: exam.areas.map((a) => a.name).join(' · '), badge: '무료 모의고사' }
+        : read ? { title: read.title, sub: read.lead, badge: '수험 글' }
+          : part === 'info' ? { title: '시험정보', sub: 'GSAT · NCS 구성, 공부법, 채용 일정', badge: '정보' }
+          : part === 'schedule' ? { title: '2027년 채용 일정', sub: '발표된 날짜만, 출처와 함께', badge: '일정' }
+            : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'}형 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'A4 인쇄' } : null;
+      return c && topicCard(ratio, { kicker: '취업띵크', modes: [], ...c }, { ...JOB_LOOK, art: <JobArt /> });
+    }
     case 'hub': {
       if (!(HUB_THUMBS as readonly string[]).includes(slug)) return null;
       const H: Record<string, () => Promise<Response | null>> = {
@@ -333,6 +366,7 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
         'board-games': () => topicCard(ratio, { kicker: 'PUZZLTHINK ENCYCLOPEDIA', title: en ? 'Board game encyclopedia' : '보드게임 백과', sub: en ? 'Genres, history and the ideas behind board games' : '장르, 역사, 개념으로 보는 보드게임의 세계', modes: [] }, { accent: '#e7c27a', glow: 'rgba(231,194,122,0.26)', art: <ShelfArt />, hanja: '將卒' }),
         'survival-games': () => topicCard(ratio, { kicker: en ? 'Survival show games' : '서바이벌 예능 게임', title: en ? 'Every show game' : '방송 속 게임 총정리', sub: en ? 'Rules, strategy and the games you can play here' : '규칙과 전략, 여기서 직접 해볼 수 있는 게임까지', modes: [] }, { accent: '#ff4d5e', glow: 'rgba(255,77,94,0.24)', art: <StageArt color="#e0283a" /> }),
         lab: () => game('play', { kicker: 'PUZZLTHINK GAME LAB', title: en ? 'Game Lab' : '게임 연구소', sub: en ? 'Guides, sudoku variants, game theory and dev notes' : '공략, 스도쿠 변형, 게임 이론과 개발 이야기', modes: [], badge: 'LAB', hot: null }),
+        job: () => topicCard(ratio, { kicker: 'PUZZLTHINK', title: '취업띵크', sub: 'GSAT · NCS 연습문제와 인쇄용 모의고사', modes: ['무료', '가입 없이'] }, { ...JOB_LOOK, art: <JobArt /> }),
         'sudoku-lab': () => game('play', { kicker: 'PUZZLTHINK SUDOKU LAB', title: en ? 'Sudoku Lab' : '스도쿠 연구소', sub: en ? 'Killer, jigsaw, sandwich, thermo and more, compared' : '킬러·직소·샌드위치·서모까지 변형 스도쿠 총정리', modes: [], badge: 'LAB', hot: null }),
       };
       return H[slug]();

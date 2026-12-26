@@ -20,7 +20,7 @@ export const GAME_THUMBS = [
 const GAME_SET: ReadonlySet<string> = new Set(GAME_THUMBS);
 
 /** Hub pages with a picture of their own; any other page (about, terms…) gets the home picture. */
-export const HUB_THUMBS = ['guides', 'logic-puzzles', 'game-list', 'games', 'shows', 'originals', 'records', 'game-theory', 'devlog', 'board-games', 'survival-games', 'lab', 'sudoku-lab', 'recap'] as const;
+export const HUB_THUMBS = ['guides', 'logic-puzzles', 'game-list', 'games', 'shows', 'originals', 'records', 'game-theory', 'devlog', 'board-games', 'survival-games', 'lab', 'sudoku-lab', 'recap', 'job'] as const;
 const HUB_SET: ReadonlySet<string> = new Set(HUB_THUMBS);
 
 /** The picture key of a page path such as '/wallgo', '/wallgo/guide' or '/game-theory/nash-equilibrium'. */
@@ -34,6 +34,7 @@ export function thumbKeyForPath(path: string): string {
   if (a === 'board-games' && b) return `wiki~${b}`;
   if (a === 'survival-games' && b) return c ? `showgame~${b}.${c}` : `show~${b}`;
   if (a === 'lab' && b === 'sudoku') return c ? `sudoku~${c}` : 'hub~sudoku-lab';
+  if (a === 'job' && b) return c ? `job~${b}.${c}` : `job~${b}`;
   if (HUB_SET.has(a)) return `hub~${a}`;
   return 'site~home';
 }
