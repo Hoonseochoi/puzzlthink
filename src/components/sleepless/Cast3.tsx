@@ -34,8 +34,15 @@ export function SleeplessPortrait({ id, expr, size = 64, className, title }: { i
   const pid = id as Ep3CharId;
   const fb = <span role="img" aria-label={title ?? NAME[pid]} className={`grid shrink-0 place-items-center rounded-full font-black text-white ${className ?? ''}`}
     style={{ width: size, height: size, fontSize: size * 0.42, background: `radial-gradient(circle at 35% 30%, ${COLOR[pid] ?? '#888'}, #0b1020)` }}>{(NAME[pid] ?? '?').slice(-2, -1)}</span>;
-  return <Img key={faceSrc(pid, expr)} src={faceSrc(pid, expr)} alt={title ?? NAME[pid] ?? ''} fallback={fb}
-    className={`block shrink-0 rounded-full object-cover object-[50%_18%] ${className ?? ''}`} style={{ width: size, height: size }} />;
+  const cls = `block shrink-0 rounded-full object-cover object-[50%_18%] ${className ?? ''}`;
+  const box = { width: size, height: size };
+  const face = faceSrc(pid, expr);
+  const plain = `${SLEEPLESS_ART}/char/${pid}.webp`;
+  // An expression whose file is not there must not drop the person to a letter in a circle: fall back to their own
+  // portrait first, and only then to the letter. Every face we have is reached that way, drawn for that expression
+  // or not.
+  const person = <Img key={plain} src={plain} alt={title ?? NAME[pid] ?? ''} fallback={fb} className={cls} style={box} />;
+  return <Img key={face} src={face} alt={title ?? NAME[pid] ?? ''} fallback={face === plain ? fb : person} className={cls} style={box} />;
 }
 
 export function SleeplessHalfBody({ id, expr, height = 220, className }: { id: CharId; expr?: Expr; height?: number; className?: string }) {

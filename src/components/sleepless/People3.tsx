@@ -53,7 +53,10 @@ export function RelationMap3({ people, ties, outside = [] }: { people: CharId[];
         {people.map((id) => { const p = pos(id); return <span key={id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
           <Portrait id={id} size={40} /><span className="mt-0.5 rounded bg-black/60 px-1 text-[10px] font-black">{CHAR[id]?.name}</span></span>; })}
         {inner.map((o) => { const p = pos(o.id); return <span key={o.id} data-outside={o.id} className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1b2740] text-[12px] font-black text-white/75 ring-1 ring-white/25">{o.name.slice(0, 1)}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full bg-[#1b2740] ring-1 ring-white/25" aria-label={o.name}>
+            {/* someone off the cast has no portrait: a figure, never a bare letter — a letter reads as a missing picture */}
+            <svg viewBox="0 0 24 24" aria-hidden className="h-[18px] w-[18px] fill-white/55"><circle cx="12" cy="8.2" r="3.9" /><path d="M4.2 21c0-4.3 3.5-6.9 7.8-6.9s7.8 2.6 7.8 6.9z" /></svg>
+          </span>
           <span className="mt-0.5 rounded bg-black/60 px-1 text-[9.5px] font-black text-white/70">{o.name}</span></span>; })}
       </div>
       {picked ? <p data-tie-note className="mx-1 mb-1 break-keep rounded-xl bg-white/[0.06] px-3 py-2 text-[12.5px] font-bold leading-snug">
