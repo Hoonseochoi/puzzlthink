@@ -57,7 +57,7 @@ const article: GTArticle = {
   category: 'luck',
   updated: '2026-12-19',
   games: ['threeDoors'],
-  related: ['three-doors-odds', 'what-is-luck', 'monty-hall-problem', 'russian-roulette-odds'],
+  related: ['three-doors-real-runs', 'three-doors-odds', 'what-is-luck', 'monty-hall-problem'],
   ko: {
     meta: {
       title: '3개의 문 행운 아이콘은 얼마나 희귀할까 — 1/7.6부터 1/3,325까지, 기하분포로 계산 | 운과 확률',

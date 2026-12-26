@@ -62,9 +62,9 @@ function crowdTable(loc: Loc): GTBlock {
 const article: GTArticle = {
   slug: 'three-doors-odds',
   category: 'luck',
-  updated: '2026-12-18',
+  updated: '2026-12-27',
   games: ['threeDoors'],
-  related: ['monty-hall-problem', 'what-is-luck', 'three-doors-lucky-icons', 'russian-roulette-odds'],
+  related: ['three-doors-real-runs', 'monty-hall-problem', 'what-is-luck', 'three-doors-lucky-icons'],
   ko: {
     meta: {
       title: '3개의 문 확률표 — n번째 방까지 갈 확률 1~40, 로또·동전·벼락과 비교 | 운과 확률',
@@ -132,7 +132,7 @@ const article: GTArticle = {
         blocks: [
           crowdTable('ko'),
           { type: 'p', text: '1만 명이 한 판씩 하면 10번째 방을 통과하는 사람은 약 173명, 20번째 방은 약 3명이에요. 100만 명이 한 판씩 하면 34번째 방까지 가는 사람이 평균 1명쯤 나오고, 그런 사람이 **적어도 1명** 있을 확률은 64%예요.' },
-          { type: 'p', text: '그러니까 랭킹 꼭대기의 기록은 "한 사람이 얼마나 운이 좋은가"만큼이나 "얼마나 많은 판이 열렸는가"에 달려 있어요. 많이 할수록 최고 기록이 어떻게 오르는지는 [운이 좋다는 건 무엇일까](/game-theory/what-is-luck)에서 표로 계산했어요.' },
+          { type: 'p', text: '그러니까 랭킹 꼭대기의 기록은 "한 사람이 얼마나 운이 좋은가"만큼이나 "얼마나 많은 판이 열렸는가"에 달려 있어요. 많이 할수록 최고 기록이 어떻게 오르는지는 [운이 좋다는 건 무엇일까](/game-theory/what-is-luck)에서 표로 계산했고, 실제로는 어땠는지는 [진짜 기록 13,961판](/game-theory/three-doors-real-runs)에서 세어 봤어요.' },
         ],
       },
       {
@@ -221,7 +221,7 @@ const article: GTArticle = {
         blocks: [
           crowdTable('en'),
           { type: 'p', text: 'If 10,000 people play one run each, about 173 get through 10 rooms and about 3 get through 20. With a million players, on average about one gets through 34 rooms, and the chance that **at least one** does is 64%.' },
-          { type: 'p', text: 'So the record at the top of a ranking depends as much on how many runs were played as on how lucky one person is. How the best record climbs with the number of runs is worked out in [What does it mean to be lucky?](/game-theory/what-is-luck).' },
+          { type: 'p', text: 'So the record at the top of a ranking depends as much on how many runs were played as on how lucky one person is. How the best record climbs with the number of runs is worked out in [What does it mean to be lucky?](/game-theory/what-is-luck), and what really happened is counted in [13,961 real runs](/game-theory/three-doors-real-runs).' },
         ],
       },
       {

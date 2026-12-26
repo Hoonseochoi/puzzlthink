@@ -45,7 +45,7 @@ const article: GTArticle = {
   category: 'luck',
   updated: '2026-12-18',
   games: ['threeDoors'],
-  related: ['three-doors-odds', 'monty-hall-problem', 'three-doors-lucky-icons', 'tournament-incentives'],
+  related: ['three-doors-real-runs', 'three-doors-odds', 'monty-hall-problem', 'three-doors-lucky-icons'],
   ko: {
     meta: {
       title: '운이 좋다는 건 무엇일까 — 기댓값 2, 도박사의 오류, 핫핸드, 판 수와 최고 기록 | 운과 확률',
