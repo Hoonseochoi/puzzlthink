@@ -784,8 +784,8 @@ function Desk({ onExit }: { onExit: () => void }) {
       {run.askResume && <Sheet title="이어서 할까요?" onClose={() => run.setAskResume(false)}>
         <p className="text-[13.5px] font-bold text-white/70">지난번에 하던 데서 이어서 할 수 있어요.</p>
         <div className="mt-4 flex gap-2">
-          <button type="button" onClick={() => run.setAskResume(false)} className="ms-press flex-1 rounded-xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">이어서</button>
-          <button type="button" onClick={() => void run.restart()} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[14px] font-black">처음부터</button>
+          <button type="button" data-resume-go onClick={() => run.setAskResume(false)} className="ms-press flex-1 rounded-xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">이어서</button>
+          <button type="button" data-resume-restart onClick={() => void run.restart()} className="ms-press flex-1 rounded-xl bg-white/10 py-3 text-[14px] font-black">처음부터</button>
         </div>
       </Sheet>}
     </Shell>
