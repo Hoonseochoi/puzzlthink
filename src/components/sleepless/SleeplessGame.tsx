@@ -31,7 +31,7 @@ import { CodeLock } from '../missingStudy/Locks';
 import { SLEEPLESS_ART } from './Cast3';
 import { type Action3, DeviceView, Icon3View, PlaceView, type SceneHooks, useHeldSrc } from './Phone3';
 import { ActCard3, type ActItem } from './Act3';
-import { dropLayer, forgetLayer, pushLayer } from '@/lib/backStack';
+import { forgetLayer, popLayerThen, pushLayer } from '@/lib/backStack';
 import { SceneView, type SpotState } from './Scene3';
 import { TabBar3, type Tab3 } from './Tabs3';
 import { type Grade3, People3 } from './People3';
@@ -39,6 +39,7 @@ import { Box3, type Fact3, type Slot3 } from './Box3';
 import { Warrant3 } from './Warrant3';
 import GridOverlay3 from './GridOverlay3';
 import PlateLock3 from './PlateLock3';
+import { HowTo3 } from './PlateRules3';
 import MasterLock3, { type Plate3 } from './MasterLock3';
 import SuspectBoard3, { EMPTY_BOARD3, foldSuspects } from './SuspectBoard3';
 import { type MusicId, useContestMusic, useContestSfx } from './contestAudio';
@@ -431,10 +432,12 @@ function Desk({ onExit }: { onExit: () => void }) {
   const seenAct = (n: number) => setFound((p) => ((p.acts ?? []).includes(n) ? p : { ...p, acts: [...(p.acts ?? []), n] }));
   const actCard = act > 1 && !(found.acts ?? []).includes(act) && quiet && !autoIds && !notes.length;
   const sheetHere = !!sheet && sheetTab === tab;
-  const tabDepth = sheetHere ? 1 : tab === 'scene' ? (place ? 1 : 0) : tab === 'phone' ? (device ? 1 : 0) : tab === 'people' ? (who ? 1 : 0) : 0;
-  const anyOpen = !!(actCard || hintFor || viewer || talkTo || warrantOpen || pairShow || tabDepth);
+  // nothing left to close: the back press asks before it leaves (owner, 2026-12-26: "뒤로가기로는 못 나가게")
+  const [askExit, setAskExit] = useState(false);
   const backOne = () => {
-    if (actCard) seenAct(act);
+    if (askExit) setAskExit(false);
+    else if (ending === 'play') setEnding('result');
+    else if (actCard) seenAct(act);
     else if (pairShow) setPairShow(null);
     else if (hintFor) setHintFor(null);
     else if (viewer) setViewer(null);
@@ -444,18 +447,26 @@ function Desk({ onExit }: { onExit: () => void }) {
     else if (tab === 'phone' && device?.app) setDevice({ ...device, app: null });
     else if (tab === 'phone' && device) setDevice(null);
     else if (tab === 'scene' && place?.room && ep3.places.find((p) => p.id === place.id)?.map) setPlace({ ...place, room: null });
-    else if (tab === 'scene' && place) setPlace(null);
+    // a case with one place shows its plan as the scene tab itself: there is nothing behind the plan to go back to
+    else if (tab === 'scene' && place && places.length !== 1) setPlace(null);
     else if (tab === 'people' && who) setWho(null);
+    else setAskExit(true);
   };
   const backRef = useRef(backOne);
   useEffect(() => { backRef.current = backOne; });
   const guard = useRef<number | null>(null);
   const [pops, setPops] = useState(0);
+  // the entry is always there while the game is up, so a back press never leaves by itself; it is put back after
+  // every press (next tick: a dev-mode double mount must not push twice)
   useEffect(() => {
-    if (anyOpen && guard.current === null) guard.current = pushLayer(() => { guard.current = null; backRef.current(); setPops((n) => n + 1); });
-    else if (!anyOpen && guard.current !== null) { dropLayer(guard.current); guard.current = null; }
-  }, [anyOpen, pops]);
+    if (guard.current !== null) return;
+    const timer = window.setTimeout(() => { guard.current = pushLayer(() => { guard.current = null; backRef.current(); setPops((n) => n + 1); }); }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pops]);
   useEffect(() => () => { forgetLayer(guard.current); guard.current = null; }, []);
+  // leaving for real: take our own entry out first, then let the page drop #play
+  const leave = () => { const id = guard.current; guard.current = null; if (!popLayerThen(id, onExit)) onExit(); };
+  const exitAsk = { asking: askExit, setAsking: setAskExit };
 
   // ── what is new: a screen opened is noted, and what opened in this act stays marked until then ──
   const visits = useMemo(() => new Set(found.visits ?? []), [found.visits]);
@@ -501,14 +512,14 @@ function Desk({ onExit }: { onExit: () => void }) {
     return null;
   })();
 
-  if (run.locked) return <Shell onExit={onExit}><Center title="이 사건 파일은 아직 열 수 없어요" body="초안은 만든 사람만 볼 수 있어요." /></Shell>;
-  if (run.error) return <Shell onExit={onExit}><Center title="불러오지 못했어요" body={run.error} /></Shell>;
-  if (!st) return <Shell onExit={onExit}><Center title="불을 켜는 중…" body="" /></Shell>;
+  if (run.locked) return <Shell onExit={leave} {...exitAsk}><Center title="이 사건 파일은 아직 열 수 없어요" body="초안은 만든 사람만 볼 수 있어요." /></Shell>;
+  if (run.error) return <Shell onExit={leave} {...exitAsk}><Center title="불러오지 못했어요" body={run.error} /></Shell>;
+  if (!st) return <Shell onExit={leave} {...exitAsk}><Center title="불을 켜는 중…" body="" /></Shell>;
 
-  if (!save.letter) return <Shell onExit={onExit}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
+  if (!save.letter) return <Shell onExit={leave} {...exitAsk}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
   if (st.finished && result) {
     if (ending === 'play') return <div className="ms-root fixed inset-0 z-[95] bg-black text-white"><style>{MS_CSS}</style><EndingPlayer result={result} onDone={() => setEnding('result')} /></div>;
-    return <Shell onExit={onExit}><Result result={result} onReplay={() => setEnding('play')} onRestart={async () => { if (await run.restart()) setEnding(null); }} /></Shell>;
+    return <Shell onExit={leave} {...exitAsk}><Result result={result} onReplay={() => setEnding('play')} onRestart={async () => { if (await run.restart()) setEnding(null); }} /></Shell>;
   }
 
   const spec = sheet ? named(lockOf(sheet)!) : null;
@@ -519,10 +530,10 @@ function Desk({ onExit }: { onExit: () => void }) {
     if (spec.kind === 'digits' && ep3.keypads[spec.id]) return <KeypadLock skin={ep3.keypads[spec.id]} spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} />;
     if (spec.kind === 'digits') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
       <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} penaltyNote="맞지 않아요" /></div>;
-    if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 정리판" />; }
-    if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 사진" />; }
-    if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 기록" />; }
-    if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 문제지" />; }
+    if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <><HowTo3 kind="match" /><MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 정리판" />; }
+    if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <><HowTo3 kind="zoom" /><ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 사진" />; }
+    if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <><HowTo3 kind="filter" /><FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 기록" />; }
+    if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <><HowTo3 kind="grid" /><GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 문제지" />; }
     if (PLATE_KINDS.has(spec.kind)) { const pl = ep3.plates[spec.id]; return pl ? <PlateLock3 spec={spec} plate={pl} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 판" />; }
     if (spec.kind === 'word') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><CodeLock spec={spec} wrongs={0} onSubmit={async (c) => (await trySheet(spec.id as Ep3LockId, c)).fb} /></div>;
     return <DraftGap what="이 화면" />;
@@ -668,7 +679,7 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   return (
     <CardArtContext.Provider value={artLoader}>
-    <Shell onExit={onExit} bar={<>
+    <Shell onExit={leave} {...exitAsk} bar={<>
       <span className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 font-mono text-[12px] font-black text-[#7fd8ff]"><Clock size={13} />01-10 {now}</span>
       <Magnifiers n={st.tokens} />
       {!music.dataOff && <button type="button" aria-label={music.on ? '소리 끄기' : '소리 켜기'} aria-pressed={music.on} onClick={music.toggle} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10">
@@ -753,19 +764,29 @@ const EP3_CSS = `
 @media (prefers-reduced-motion: reduce) { .ms-cut-zoom, .ms-drop { animation: none } }
 `;
 
-function Shell({ children, onExit, bar, tabs }: { children: React.ReactNode; onExit: () => void; bar?: React.ReactNode; tabs?: React.ReactNode }) {
+function Shell({ children, onExit, asking, setAsking, bar, tabs }: { children: React.ReactNode; onExit: () => void; asking: boolean; setAsking: (v: boolean) => void; bar?: React.ReactNode; tabs?: React.ReactNode }) {
   return (
     <div className="ms-root fixed inset-0 z-[90] flex flex-col overflow-hidden bg-[#070b14] text-white">
       <style>{MS_CSS + EP3_CSS}</style>
       {/* eslint-disable-next-line @next/next/no-img-element -- the lab, a fixed webp with no text in it */}
       <img src={`${SLEEPLESS_ART}/bg/lounge.webp`} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
       <div className="relative flex items-center gap-2 px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <button type="button" aria-label="나가기" onClick={() => { if (window.confirm('나갈까요? 하던 데는 저장돼요.')) onExit(); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={18} /></button>
+        <button type="button" aria-label="나가기" onClick={() => { play('tap'); setAsking(true); }} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><X size={18} /></button>
         <span className="flex-1" />
         {bar}
       </div>
       <div className={`relative flex-1 ${tabs ? 'overflow-hidden' : 'overflow-y-auto'}`}>{children}</div>
       {tabs}
+      {asking && <div className="absolute inset-0 z-[99] grid place-items-center bg-black/70 px-6" onClick={() => setAsking(false)}>
+        <div role="alertdialog" aria-modal="true" aria-label="나가시겠어요?" data-exit-ask onClick={(e) => e.stopPropagation()} className="ms-pop w-full max-w-[320px] rounded-3xl bg-[#101c30] p-5 text-center shadow-2xl ring-1 ring-white/15">
+          <p className="text-[17px] font-black">나가시겠어요?</p>
+          <p className="mt-1.5 text-[13px] font-bold text-white/60">하던 데는 저장돼요. 다시 들어오면 이어서 할 수 있어요.</p>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button type="button" data-exit-stay onClick={() => setAsking(false)} className="ms-press rounded-2xl bg-[#7fd8ff] py-3 text-[14px] font-black text-[#0b1220]">계속하기</button>
+            <button type="button" data-exit-go onClick={onExit} className="ms-press rounded-2xl bg-white/10 py-3 text-[14px] font-black text-white/80">나가기</button>
+          </div>
+        </div>
+      </div>}
     </div>
   );
 }
