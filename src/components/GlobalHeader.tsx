@@ -163,7 +163,8 @@ export default function GlobalHeader() {
 
         {/* No 게임 dropdown in the link row: 바로 플레이 already lists every game. */}
         <div className="hidden items-center gap-2 lg:flex">
-          <LanguageSwitcher compact />
+          {/* 취업띵크 is Korean only: the switch would only bounce back. */}
+          {!job && <LanguageSwitcher compact />}
           <AuthButton source="header" />
           {home ? (
             <button type="button" onClick={openHomeSearch} className="order-first mr-1 flex h-10 w-[260px] items-center gap-2 rounded-full bg-white px-4 text-left text-[13px] font-bold text-black/55 ring-1 ring-black/10 transition hover:text-black hover:ring-black/30"><Search size={15} />{t('gameSearchHint')}</button>

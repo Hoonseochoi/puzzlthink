@@ -96,6 +96,13 @@ button:disabled { cursor: default; }
 @keyframes evsTwinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.6); } }
 .evs-twinkle { transform-box: fill-box; transform-origin: center; animation: evsTwinkle 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .evs-spin, .evs-sweep, .evs-twinkle { animation: none; } .evs-sweep { display: none; } }
+/* 취업띵크 home banner (job/JobBanner.tsx): the open cell breathes, the mark bobs, a light crosses the card now and then. */
+@keyframes jbQ { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+.jb-q { animation: jbQ 1.6s ease-in-out infinite; }
+.jb-bob { animation: devBob 2.6s ease-in-out infinite; }
+@keyframes jbShine { 0%, 62% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(620%) skewX(-12deg); } }
+.jb-shine { animation: jbShine 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .jb-q, .jb-bob, .jb-shine { animation: none; } .jb-shine { display: none; } }
 /* app-welcome 「반가운 바둑알」 (playApp/AppWelcomeStone.tsx, 48px and up): it nods, blinks, its bow sways, a light crosses it. */
 @keyframes apwNod { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2.4deg) translateY(-1.2px); } }
 .apw-nod { transform-box: view-box; transform-origin: 50px 92px; animation: apwNod 3.6s ease-in-out infinite; }

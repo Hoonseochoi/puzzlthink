@@ -1,6 +1,6 @@
 import { countPromo } from '@/lib/promoEvents';
 
-export type HomeSection = 'hero' | 'daily' | 'quick' | 'chart' | 'shows' | 'new' | 'original' | 'puzzle' | 'versus' | 'now' | 'all' | 'search' | 'me';
+export type HomeSection = 'hero' | 'daily' | 'quick' | 'chart' | 'shows' | 'new' | 'original' | 'puzzle' | 'versus' | 'now' | 'all' | 'search' | 'me' | 'job';
 
 /** Counts a tap on the home by section and target ('home-daily-puzzle-cube'): names of places and games only, never a person. */
 export function homeClick(section: HomeSection, target: string) {
