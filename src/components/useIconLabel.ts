@@ -1,5 +1,6 @@
 "use client";
 
+import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CERT_GAMES } from '@/lib/hardClear';
 import { parseIcon } from './ProfileIcons';
@@ -20,11 +21,11 @@ import { tdIconNameKey } from './threeDoors/TdIcons';
 /** A 피스 경쟁전 champion stone's name ('다이아몬드', '루비'…): 1W and 2W have their own, later weeks their edition's. */
 export function useChampName() {
   const tr = useTranslations('Records');
-  return (week: number, place: 1 | 2 | 3) => {
+  return useCallback((week: number, place: 1 | 2 | 3) => {
     if (tr.has(`stoneChampName.w${week}_${place}`)) return tr(`stoneChampName.w${week}_${place}`);
     const e = championEdition(week);
     return e === null ? '' : tr(`stoneChampName.e${e}_${place}`);
-  };
+  }, [tr]);
 }
 
 /** A readable name for an icon id: '피스 2W 1위 · 다이아몬드', '2048 달성', '벽바둑 1위', '십이장기 어려움 클리어', '플레이 30시간'… */
