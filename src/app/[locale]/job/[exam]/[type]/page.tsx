@@ -72,7 +72,7 @@ export default async function JobTypePage({ params }: Params) {
         <AdBand className="pb-14 pt-40" />
       </div>
 
-      <div className="bg-[#0b1224] px-5 pb-20 pt-4 text-[#eceff4]" style={{ ['--accent' as string]: '#8fb2ff' }}>
+      <div className="bg-[#0b1224] [&_table:not(:has(th:nth-child(3)))]:min-w-0 px-5 pb-20 pt-4 text-[#eceff4]" style={{ ['--accent' as string]: '#8fb2ff' }}>
         <div className="mx-auto max-w-3xl">
           {t.sections.map((s, i) => <div key={s.id}><GTSectionView section={s} />{i === 0 ? <AdSlot placement="articleMid" tone="dark" className="mt-14" /> : sectionAdSpots(t.sections.length - 1).includes(i - 1) && <SectionAd />}</div>)}
           <section className="mt-16">

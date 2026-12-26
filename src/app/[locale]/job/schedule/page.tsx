@@ -6,7 +6,7 @@ import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import DDay from '@/components/job/DDay';
 import { Crumbs, Prose, Unofficial } from '@/components/job/Shell';
-import { AGENCIES, CHECKED, COMPANIES, EVENTS, SAMSUNG, dayKo } from '@/content/job/schedule';
+import { AGENCIES, alioUrl, CHECKED, COMPANIES, EVENTS, SAMSUNG, dayKo } from '@/content/job/schedule';
 import { JOB_NAME, JOB_PATH, SCHEDULE_PATH, jobMetadata, koOnly, readPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
@@ -46,7 +46,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
                 <div>
                   <p className="text-[13px] font-black text-[#2349b3]">{dayKo(e.from)}{e.to && ` ~ ${dayKo(e.to)}`}</p>
                   <p className="mt-0.5 break-keep text-[15.5px] font-black">{e.what}</p>
-                  <p className="mt-0.5 break-keep text-[13px] leading-[1.7] text-black/60">{e.note} <Src href={e.url}>출처: {e.src}</Src></p>
+                  <p className="mt-0.5 break-keep text-[13px] leading-[1.7] text-black/60">{e.note} <Src href={e.url}>출처: {e.src}</Src>{e.also && <>, <Src href={e.also.url}>{e.also.src}</Src></>}</p>
                 </div>
                 <DDay from={e.from} to={e.to} />
               </li>
@@ -71,10 +71,10 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
           <h2 className={H2}>대형 공공기관의 2026년 필기 날짜</h2>
           <p className="mt-2 break-keep text-[14.5px] leading-[1.9] text-black/75">아래 여덟 기관의 2027년 필기 날짜는 아직 찾지 못했어요. 2026년에는 상반기가 3월 말에서 5월 중순, 하반기가 9월 초에서 10월 말에 몰려 있었어요. 다른 기관과 같은 날 겹치기도 해요. 2026년 9월 19일에는 근로복지공단, 한국석유공사, 서울시 통합채용의 필기가 함께 있었어요. 공고가 나오면 날짜부터 견줘 보세요.</p>
           <Box>
-            <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th><th className={TH}>공고</th></tr></thead>
-            <tbody>{AGENCIES.map(([n, a, b, idx]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{a}</td><td className={`${TD} whitespace-nowrap`}>{b}</td><td className={`${TD} whitespace-nowrap`}><Src href={`https://job.alio.go.kr/recruitview.do?idx=${idx}`}>하반기 공고</Src></td></tr>)}</tbody>
+            <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th></tr></thead>
+            <tbody>{AGENCIES.map(([n, a, ai, b, bi]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{ai ? <Src href={alioUrl(ai)}>{a}</Src> : a}</td><td className={`${TD} whitespace-nowrap`}><Src href={alioUrl(bi)}>{b}</Src></td></tr>)}</tbody>
           </Box>
-          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">하반기 날짜는 연결된 공고에 적힌 예정일이에요. 상반기 날짜에는 공고 링크를 달지 못했어요. 모두 지난 날짜이니 시기를 가늠하는 데만 쓰세요. 나중에 바뀌었는지는 확인하지 않았고, 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
+          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">날짜를 누르면 잡알리오의 공고로 이어져요. 날짜는 그 공고에 첨부된 공고문에 적힌 예정일이에요. 모두 지난 날짜이니 시기를 가늠하는 데만 쓰세요. 나중에 바뀌었는지는 확인하지 않았고, 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
         </section>
 
         <section className="mt-12">

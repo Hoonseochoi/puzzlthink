@@ -32,10 +32,15 @@ for (const q of ALL_QUESTIONS) {
   ok(q.id, q.why.length > 0, 'no explanation');
 }
 ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length, 'repeated id');
+// No answer place may hold more than about 40% of a type's keys (practice and mock together), or guessing it pays.
+const keys = new Map<string, number[]>();
+for (const q of ALL_QUESTIONS) { const k = `${q.exam}/${q.type}`; keys.set(k, [...(keys.get(k) ?? []), q.answer]); }
+const share = [...keys].map(([k, a]) => { const top = Math.max(...[0, 1, 2, 3, 4].map((i) => a.filter((x) => x === i).length)); ok(`places ${k}`, top <= Math.round(a.length * 0.4), `one place holds ${top} of ${a.length} keys`); return top / a.length; });
 let bad = 0;
 for (const [id, errs] of results) if (errs.length) { bad++; console.log(`✗ ${id}: ${errs.join(' | ')}`); }
 const count = new Map<string, number>();
 for (const q of ALL_QUESTIONS) { const set = `${q.exam}/${q.type}`; count.set(set, (count.get(set) ?? 0) + 1); };
 console.log([...count].map(([t, n]) => `${t} ${n}`).join(' · '));
+console.log(`answer places: the fullest holds ${Math.round(Math.max(...share) * 100)}% of its type's keys`);
 console.log(`${ALL_QUESTIONS.length} questions, ${bad} failed (${ALL_QUESTIONS.length - reading.length} keys recomputed, ${reading.length} reading questions checked for form only)`);
 process.exit(bad ? 1 : 0);
