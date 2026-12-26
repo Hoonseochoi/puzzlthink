@@ -135,8 +135,10 @@ export const INTERROGATION_ART3 = '/puzzle-contest/bg/office.webp';
 export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
   door: '09:40', 'a1-diary': '09:45', 'a1-desk': '09:50', 'a1-cap': '09:55', 'a1-sheet': '10:00', 'a1-bottle': '10:05',
   'a1-lock1': '10:10', 'a1-lock2': '10:12', 'a1-lock3': '10:14', 'a1-lock4': '10:16', 'a1-lock': '10:20', 'a1-prelim': '10:25',
-  'a1-yoonjae': '10:30', 'act1-end': '10:35',
-  'a2-open': '10:40', 'a2-frames': '10:43', 'a2-sea-memo': '10:45', 'a2-sea-room': '10:47', 'a2-signature': '10:50',
+  'act1-end': '10:35',
+  // this one moved into act 2 with its room, so its time moves with it; left where it was the clock
+  // would run backwards on screen — 10:30 shown after the 10:40 that opened the act.
+  'a2-open': '10:40', 'a1-yoonjae': '10:42', 'a2-frames': '10:43', 'a2-sea-memo': '10:45', 'a2-sea-room': '10:47', 'a2-signature': '10:50',
   'a2-notebook': '10:52', 'a2-counter': '10:55', 'a2-seat': '10:58', 'a2-infirmary': '11:00', 'a2-rahee': '11:02',
   'a2-doorlog': '11:05', 'a2-bar': '11:07', 'a2-stage': '11:08', 'a2-regrade': '11:10', 'a2-laptop': '11:13', 'act2-end': '11:15',
   'a3-open': '11:20', 'a3-window': '11:23', 'a3-notes': '11:26', 'a3-phonebox': '11:29', 'a3-tablet': '11:33',
