@@ -22,7 +22,7 @@ export function ActCard3({ act, title, clock, goal, items, asks, onNotebook, onD
     <div data-act-card={act} className="ms-fade-up fixed inset-0 z-[96] flex items-center justify-center overflow-y-auto bg-[#050912]/92 p-5 backdrop-blur-sm">
       <div className="my-auto w-full min-w-0 max-w-[420px]">
         {title && <p className="text-[28px] font-black leading-tight">「{title}」</p>}
-        <p className="mt-1 flex items-center gap-1 font-mono text-[13px] font-black text-white/55"><Clock size={13} />01-17 {clock}</p>
+        <p className="mt-1 flex items-center gap-1 font-mono text-[13px] font-black text-white/55"><Clock size={13} />01-10 {clock}</p>
         {goal && <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-white/[0.05] p-3 ring-1 ring-white/10">
           <Portrait id="seoyun" size={34} />
           <p className="min-w-0 flex-1 break-keep text-[14px] font-bold leading-snug text-white/90">{goal}</p>

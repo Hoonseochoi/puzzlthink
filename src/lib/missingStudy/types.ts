@@ -328,8 +328,8 @@ export type Ep3Reveal = {
   /** The people's ties, for the relation map: a later reveal's tie with the same id replaces the earlier one, so a tie
    *  can go from unknown to suspected to known as the case goes on. */
   ties?: Tie3[];
-  /** The act's title, sent with the run: a title can give the act's turn away, so the public file keeps a plain one
-   *  (ACT_TITLES3) and this is what the player is shown when the seed has it. */
+  /** The act's title, sent with the run: a title can give the act's turn away, so it is kept out of the public file.
+   *  Drawn on its own, with no act number beside it — the player never learns the case is cut into acts. */
   actTitle?: string;
   /** The act's 「지금까지 정리」: lines, and a row a person (what they keep back, what has no evidence yet). */
   checkpoint?: { title?: string; lines: string[]; rows?: { who: CharId; hides: string; gap: string; held?: boolean }[] };
