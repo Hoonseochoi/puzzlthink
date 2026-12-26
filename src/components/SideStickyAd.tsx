@@ -79,4 +79,4 @@ export default function SideStickyAd({ tone = 'dark', clear = false, top = clear
 }
 
 /** Windows driven by a mouse: AdSense allows sticky ads on desktop only, never phones or tablets. */
-const DESKTOP = '(min-width: 1280px) and (hover: hover) and (pointer: fine)';
+export const DESKTOP = '(min-width: 1280px) and (hover: hover) and (pointer: fine)';

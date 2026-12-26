@@ -231,6 +231,8 @@ button:disabled { cursor: default; }
  * under it must not move up under a finger. */
 .menu-ad .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: block; visibility: hidden; }
 .menu-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 100px; }
+/* The mock exam covers the whole window (job/MockPlayer): the page's side ad must not stay loaded under it. */
+html[data-exam] main [data-side-ad] { display: none; }
 /* Sticky ads: AdSense allows them on desktop only, so the home rail sticks only on wide windows driven by a mouse
  * (not tablets). The article/list pages' right-margin unit checks the same in SideStickyAd. Elsewhere the rail unit is
  * not shown at all (display:none, so never requested): unstuck, it sat at the foot of a long rail, below the profile
