@@ -448,5 +448,27 @@ const cardAt = new Map<string, string>();
     ? '평면도에서 못 누르는 방은 없어요' : '평면도에 자리를 못 잡은 방이 있어요');
 }
 
+{
+  // The acts are OUR division of the case. A player must never meet one: no 「1막」, no "ACT 2", and no step that
+  // says it opens or closes one. Only strings the game can draw are looked at — every string the seed and the public
+  // step list hold — so code comments, which talk about acts freely, are out of reach of this by construction.
+  // Ordinary words keep their 막: 「얇은 막」, 「막히면」, 「현수막」, 「마지막」 never match a digit-then-막.
+  const ACTWORD = /(\d\s*막)|(\bact\s*\d)|(막을\s*(열|닫))|(제\s*\d\s*막)/i;
+  const said: string[] = [];
+  const seen = new Set<unknown>();
+  const gather = (v: unknown): void => {
+    if (typeof v === 'string') { said.push(v); return; }
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    for (const x of Array.isArray(v) ? v : Object.values(v)) gather(x);
+  };
+  gather(SECRET);
+  for (const l of LOCKS) { gather(l.title); gather(l.prompt); }
+  const leaks = said.filter((t) => ACTWORD.test(t));
+  ok(leaks.length === 0, leaks.length === 0
+    ? `플레이어가 읽는 글 ${said.length}개 어디에도 막·ACT가 없어요`
+    : `플레이어가 막·ACT를 보게 돼요 — ${leaks.slice(0, 4).map((t) => `「${t.slice(0, 40)}」`).join(' / ')}`);
+}
+
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
 process.exit(bad ? 1 : 0);

@@ -26,7 +26,7 @@ const ACT_OF = new Map<string, number>();
  *  story and opens by itself once what it needs is met. A 'pair' step is a sealed two-card slot: ms_try never takes a
  *  code for it, only ms_pair, and it is listed once both its cards are held and its requires are met. */
 export const LOCKS3: LockSpec[] = [
-  L({ id: 'door', kind: 'look', title: '1막 · 0', prompt: '', requires: [] }),
+  L({ id: 'door', kind: 'look', title: '잠긴 단계', prompt: '', requires: [] }),
   // Act 1. The four plates of the cabinet open in any order: each one only needs the place to be open.
   ...([
     ['a1-diary', 'digits', ['door'], 3],
@@ -101,13 +101,13 @@ export const LOCKS3: LockSpec[] = [
 type Step3 = [Ep3LockId, LockSpec['kind'], string[], number?, boolean?];
 function plain(act: number, i: number, title: string, id: Ep3LockId, kind: LockSpec['kind'], requires: string[], length?: number, optional?: boolean): LockSpec {
   ACT_OF.set(id, act);
-  return L({ id, kind, requires, title: title || `${act}막 · ${i}`, prompt: '', ...(length ? { length } : {}),
+  return L({ id, kind, requires, title: title || '잠긴 단계', prompt: '', ...(length ? { length } : {}),
     ...(optional ? { optional } : {}), ...(kind === 'look' ? {} : kind === 'pair' ? { freeHints: 1 } : { puzzle: true, freeHints: 1, wrongMs: 0 }) });
 }
 
-/** The act a step belongs to, and the acts' names. */
-/** A plain stand-in only. The real titles come from the seed with the run (Ep3Reveal.actTitle): a title can give the
- *  act's turn away, and this file is public. */
+/** The act a step belongs to. The acts are how WE cut the case up; the player is never shown them, so nothing here
+ *  names one. A step's real title comes from the seed with the run, and the stand-in above is only for a step the
+ *  seed somehow has no title for — it says nothing, by design. */
 /** The three cards the warrant asks for, in the order the screen draws them. */
 export const WARRANT_SLOTS3 = [{ id: 'motive', label: '동기' }, { id: 'method', label: '방법' }, { id: 'chance', label: '기회' }] as const;
 
@@ -122,7 +122,6 @@ export function canFile(who: string | null, ev: readonly string[]): boolean {
   return new Set(filled).size === filled.length;
 }
 
-export const ACT_TITLES3: Record<number, string> = { 1: '1막', 2: '2막', 3: '3막' };
 // the act a step belongs to: its section in LOCKS3 (an older draft's ids carry theirs in the name)
 export const actOf3 = (id: Ep3LockId) => ACT_OF.get(id) ?? (id.startsWith('a3-') || id.startsWith('s3-') ? 3 : id.startsWith('a2-') || id.startsWith('s2-') || id === 'act2-end' ? 2 : 1);
 
