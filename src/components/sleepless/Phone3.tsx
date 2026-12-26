@@ -251,11 +251,13 @@ export function PlaceView({ place, cards, fresh, actionsAt, act, room: roomId, o
           {map && !room && <PlanView place={place} act={act} art={art} count={hooks.count} actionsAt={actionsAt} isOpen={roomOpen} isNew={roomNew} onRoom={(r) => goRoom(r.id)} />}
           {scene && <SceneView key={spot} scene={scene} art={art} stateOf={hooks.stateOf} onSpot={hooksHere.onSpot} />}
           {actions.map((a) => <ActionButton key={a.id} a={a} onGo={onAction} />)}
-          {!room && children}
+          {/* rooms carry panels of their own now (the cabinet's plates sit in one room, not on the plan), so
+            *  children render inside a room too. The caller decides where its panel belongs by the room's address. */}
+          {children}
           {here.length > 0 && scene && <p className="pt-1 text-[11.5px] font-black text-white/50">여기서 받은 기록</p>}
           {here.map((c) => <Item3 key={c.id} c={c} fresh={fresh.has(c.id)} onOpen={onOpenCard} />)}
           {!map && !scene && !actions.length && !here.length && !children && <p className="py-10 text-center text-[13px] font-bold text-white/40">아직 여기서 할 일은 없어요.</p>}
-          {room && !scene && !actions.length && !here.length && <p className="py-10 text-center text-[13px] font-bold text-white/40">여긴 아직 찍힌 게 없어요.</p>}
+          {room && !scene && !actions.length && !here.length && !children && <p className="py-10 text-center text-[13px] font-bold text-white/40">여긴 아직 찍힌 게 없어요.</p>}
         </div>
       </div>
     </div>
