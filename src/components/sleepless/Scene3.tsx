@@ -95,6 +95,8 @@ export function SceneView({ scene, art, stateOf, onSpot, title }: {
 
   // the corner of the picture being looked at close up, if any
   const [near, setNear] = useState<string | null>(null);
+  const [art3, setArt3] = useState<{ w: number; h: number } | null>(null);
+  const noteSize = (w: number, h: number) => setArt3((p) => (p && p.w === w && p.h === h ? p : { w, h }));
   const closeups = scene.closeups ?? [];
   // A close-up's name is its own; walking into another room simply finds none by that name, and the room is shown.
   const shown = closeups.find((c) => c.id === near) ?? null;
@@ -102,9 +104,12 @@ export function SceneView({ scene, art, stateOf, onSpot, title }: {
   const all = scene.spots.map((s) => ({ s, st: stateOf(s) })).filter((x) => x.st.shown);
   // in a close-up only what lives there; in the room everything that is not kept for one
   const spots = all.filter((x) => (shown ? x.s.in === shown.id : !x.s.in)).map((x) => ({ ...x, v: frame(x.s, shown) }));
-  // The pictures are 16:9, so a percentage of the height is worth about half as much as one of the width. A close-up
-  // of a tall narrow corner is the other way about: its own shape decides what its percentages are worth.
-  const reaches = reach(spots.map((x) => x.v), shown ? (shown.w / shown.h) * (16 / 9) : 16 / 9);
+  // What a percentage of the height is worth against one of the width depends on the shape of what is drawn, and the
+  // pictures are not all one shape — the rooms of the lodge are 16:9, the bedrooms 3:2. Guessing it got the bedrooms
+  // wrong in both directions, so the picture is asked its own size as it comes in; until it answers, the common shape
+  // stands in. A close-up is the crop's shape, not the whole picture's.
+  const ratio = (art3 ? art3.w / art3.h : 16 / 9) * (shown ? shown.w / shown.h : 1);
+  const reaches = reach(spots.map((x) => x.v), ratio);
   const ev = all.filter((x) => x.st.evidence && x.st.ready);
   const got = ev.filter((x) => x.st.found).length;
   const left = ev.length - got;
@@ -124,12 +129,12 @@ export function SceneView({ scene, art, stateOf, onSpot, title }: {
           {left ? <Search size={12} /> : <Check size={12} />}찾은 증거 {got}/{ev.length}</span>}
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-black ring-1 ring-white/10" data-scene
-        style={shown ? { aspectRatio: `${shown.w * 16} / ${shown.h * 9}` } : undefined}>
+        style={shown ? { aspectRatio: `${shown.w * (art3?.w ?? 16)} / ${shown.h * (art3?.h ?? 9)}` } : undefined}>
         {/* Close up, the same picture is blown up and slid so that only the corner in question is in the frame. */}
         {src ? (shown
-          ? <div className="absolute inset-0"><Art3 src={src} className="absolute max-w-none select-none" draggable={false} fallback={<ArtGap />}
+          ? <div className="absolute inset-0"><Art3 src={src} onSize={noteSize} className="absolute max-w-none select-none" draggable={false} fallback={<ArtGap />}
             style={{ width: `${(100 / shown.w) * 100}%`, left: `${(-shown.x / shown.w) * 100}%`, top: `${(-shown.y / shown.h) * 100}%` }} /></div>
-          : <Art3 src={src} className="block w-full select-none" draggable={false} fallback={<ArtGap />} />)
+          : <Art3 src={src} onSize={noteSize} className="block w-full select-none" draggable={false} fallback={<ArtGap />} />)
           : <div className="grid aspect-[4/3] place-items-center text-[12px] font-bold text-white/40">사진을 불러오는 중…</div>}
         {/* A corner too crowded to pick things out of at this size: the whole of it is one tap, and it opens on its own. */}
         {!shown && closeups.map((c) => {
@@ -167,15 +172,18 @@ export function SceneView({ scene, art, stateOf, onSpot, title }: {
             {!st.found && <span className={`pointer-events-none absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ${fresh ? 'ms-twinkle bg-[#ffe29a]' : 'bg-white/35'}`} />}
           </button>;
         })}
-        {/* The names of what has been found, drawn over the picture instead of inside each box. A box is as big as the
-         *  thing it marks and some of those are a few pixels across, so a name held inside one was measured against it
-         *  and spilled out of its own background — the word ran past the rounded edge behind it. Out here a name is
-         *  measured in its own right, wraps when it must, and is kept clear of the picture's edges so none of it is
-         *  cut off: the furthest a name's middle may sit from the centre leaves half its widest form still inside. */}
-        {spots.filter((x) => x.st.found).map(({ s, v }) => (
-          <span key={`name-${s.id}`} className="pointer-events-none absolute z-[5] flex max-w-[140px] -translate-x-1/2 -translate-y-1/2 items-center gap-1 break-keep rounded-full bg-black/70 px-1.5 py-[2px] text-center text-[10px] font-black leading-tight text-white ring-1 ring-[#8ff0c0]/50"
+        {/* What has been found, marked over the picture rather than inside each box. In the room only a check: a box is
+         *  as big as the thing it marks, and a roomful of names written across small things close together buries the
+         *  picture they are drawn on — the cabinet disappeared behind its own five labels. Up close there is room, so
+         *  there the name is written out. Either mark is measured in its own right, wraps when it must, and is kept
+         *  clear of the picture's edges: the furthest its middle may sit from the centre leaves half of it inside. */}
+        {spots.filter((x) => x.st.found).map(({ s, v }) => (shown
+          ? <span key={`name-${s.id}`} className="pointer-events-none absolute z-[5] flex max-w-[140px] -translate-x-1/2 -translate-y-1/2 items-center gap-1 break-keep rounded-full bg-black/70 px-1.5 py-[2px] text-center text-[10px] font-black leading-tight text-white ring-1 ring-[#8ff0c0]/50"
             style={{ left: `${Math.min(78, Math.max(22, v.x + v.w / 2))}%`, top: `${Math.min(94, Math.max(6, v.y + v.h / 2))}%` }}>
             <Check size={10} className="shrink-0 text-[#8ff0c0]" />{s.label}</span>
+          : <span key={`name-${s.id}`} aria-hidden className="pointer-events-none absolute z-[5] grid h-[17px] w-[17px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-black/70 ring-1 ring-[#8ff0c0]/50"
+            style={{ left: `${Math.min(97, Math.max(3, v.x + v.w / 2))}%`, top: `${Math.min(94, Math.max(6, v.y + v.h / 2))}%` }}>
+            <Check size={11} className="text-[#8ff0c0]" /></span>
         ))}
         {bubble && <span key={bubble.k} className="ms-fade-up pointer-events-none absolute z-10 max-w-[70%] -translate-x-1/2 break-keep rounded-2xl bg-black/85 px-3 py-1.5 text-center text-[12.5px] font-bold leading-snug text-white ring-1 ring-white/20"
           style={{ left: `${Math.min(65, Math.max(35, bubble.x))}%`, top: `${Math.min(80, Math.max(4, bubble.y - 12))}%` }}>{bubble.text}</span>}
