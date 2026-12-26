@@ -10,8 +10,9 @@ import { SECTION_PATH, SHOWS_UPCOMING, SHOWS_WRITTEN, showPath, upcomingPath } f
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 import { JOB_ARTICLES } from '@/content/job/articles';
-import { JOB_TYPES } from '@/content/job/info';
-import { JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, mockPath, practicePath, readPath } from '@/content/job/paths';
+import { EXAMS } from '@/content/job/exams';
+import { JOB_TYPES, setOf } from '@/content/job/info';
+import { JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, examPath, mockPath, readPath, setPath } from '@/content/job/paths';
 import { CHECKED as SCHEDULE_CHECKED } from '@/content/job/schedule';
 import { lastChanged } from '@/lib/pageDates';
 
@@ -67,8 +68,10 @@ const pages = (): Page[] => [
   // 취업띵크: aptitude-test practice, mock exams, articles and the hiring calendar. Korean only; the print pages are noindex.
   ...[
     { path: JOB_PATH, priority: 0.8, updated: [{ updated: JOB_UPDATED }, ...JOB_ARTICLES] },
+    ...EXAMS.map((e) => ({ path: examPath(e.id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
+    { path: `${JOB_PATH}/info`, priority: 0.7, updated: [{ updated: SCHEDULE_CHECKED }, ...JOB_ARTICLES] },
     ...['gsat-1', 'ncs-1'].map((id) => ({ path: mockPath(id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
-    ...JOB_TYPES.map((t) => ({ path: practicePath(t.id), priority: 0.7, updated: { updated: JOB_UPDATED } })),
+    ...JOB_TYPES.map((t) => ({ path: setPath(setOf(t)), priority: 0.7, updated: { updated: JOB_UPDATED } })),
     { path: SCHEDULE_PATH, priority: 0.7, updated: { updated: SCHEDULE_CHECKED } },
     ...JOB_ARTICLES.map((a) => ({ path: readPath(a.slug), priority: 0.6, updated: { updated: a.updated } })),
   ].map((p) => ({ ...p, changeFrequency: 'monthly' as const, koOnly: true as const })),

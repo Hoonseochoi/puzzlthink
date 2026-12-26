@@ -10,17 +10,18 @@ import { NUMS, checkNumbers, checkSequence } from './numbers.ts';
 import { NCS, checkGrid, checkReading } from './ncs.ts';
 
 const { ALL_QUESTIONS } = await import('../../src/content/job/index');
-const of = (...types: string[]) => ALL_QUESTIONS.filter((q) => types.includes(q.type));
+/** Questions of these sets ('ncs/data'), or of a type in every exam ('figure'). */
+const of = (...sets: string[]) => ALL_QUESTIONS.filter((q) => sets.includes(q.type) || sets.includes(`${q.exam}/${q.type}`));
 checkSyllogism(of('syllogism'));
 checkCondition(of('condition'), COND);
 checkFigure(of('figure'));
 checkCode(of('code'));
 checkSequence(of('sequence'));
-checkNumbers(of('math', 'data'), NUMS);
-checkNumbers(of('ncs-math'), NCS);
+checkNumbers(of('gsat/math', 'gsat/data'), NUMS);
+checkNumbers(of('ncs/math', 'ncs/data'), NCS);
 const READ = ['np-06', 'np-09'];
-const reading = [...of('verbal', 'ncs-verbal'), ...of('ncs-problem').filter((q) => READ.includes(q.id))];
-checkNumbers(of('ncs-problem').filter((q) => !READ.includes(q.id)), NCS);
+const reading = [...of('verbal', 'document'), ...of('problem').filter((q) => READ.includes(q.id))];
+checkNumbers(of('problem').filter((q) => !READ.includes(q.id)), NCS);
 checkReading(reading);
 checkGrid(ALL_QUESTIONS.find((q) => q.id === 'np-03')!);
 for (const q of ALL_QUESTIONS) {
@@ -34,7 +35,7 @@ ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length,
 let bad = 0;
 for (const [id, errs] of results) if (errs.length) { bad++; console.log(`✗ ${id}: ${errs.join(' | ')}`); }
 const count = new Map<string, number>();
-for (const q of ALL_QUESTIONS) count.set(q.type, (count.get(q.type) ?? 0) + 1);
+for (const q of ALL_QUESTIONS) { const set = `${q.exam}/${q.type}`; count.set(set, (count.get(set) ?? 0) + 1); };
 console.log([...count].map(([t, n]) => `${t} ${n}`).join(' · '));
 console.log(`${ALL_QUESTIONS.length} questions, ${bad} failed (${ALL_QUESTIONS.length - reading.length} keys recomputed, ${reading.length} reading questions checked for form only)`);
 process.exit(bad ? 1 : 0);

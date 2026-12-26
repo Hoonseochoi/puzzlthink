@@ -10,7 +10,7 @@ import { FlowView } from './figures';
 
 const btn = 'rounded-lg border font-black transition active:scale-95';
 export const JobTool = ({ title, onReset, children }: { title: string; onReset?: () => void; children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-dashed border-black/25 bg-[#faf8f3] p-3">
+  <div className="rounded-2xl border border-dashed border-black/25 bg-[#f1f5fd] p-3">
     <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-black text-black/60">
       <span className="break-keep">{title}</span>
       {onReset && <button type="button" onClick={onReset} className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 hover:bg-black/5"><RotateCcw size={12} />비우기</button>}
@@ -41,7 +41,7 @@ function SlotsPlay({ board, reveal }: { board: Slots; reveal: boolean }) {
   };
   const slot = (i: number, cls = '', style?: React.CSSProperties) => (
     <button key={i} type="button" onClick={() => tap(i)} style={style} aria-label={`${board.slots[i]} 자리${shown[i] ? `, ${shown[i]}` : ', 비어 있음'}`}
-      className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border-2 px-1 py-1 ${shown[i] ? 'border-[#17201e] bg-white' : held ? 'border-[#e4572e] bg-[#e4572e]/[0.06]' : 'border-dashed border-black/25 bg-white/60'} ${cls}`}>
+      className={`flex min-h-[46px] flex-col items-center justify-center rounded-xl border-2 px-1 py-1 ${shown[i] ? 'border-[#14203a] bg-white' : held ? 'border-[#2f5bd3] bg-[#2f5bd3]/[0.06]' : 'border-dashed border-black/25 bg-white/60'} ${cls}`}>
       <span className="text-[10px] font-bold leading-none text-black/50">{board.slots[i]}</span>
       <b className="mt-1 text-[13px] font-black leading-none">{shown[i] ?? '\u00a0'}</b>
     </button>
@@ -61,7 +61,7 @@ function SlotsPlay({ board, reveal }: { board: Slots; reveal: boolean }) {
       )}
       {!reveal && (
         <div className="mt-3 flex flex-wrap justify-center gap-1.5">
-          {board.tokens.map((t) => { const used = put.includes(t); return <button key={t} type="button" aria-pressed={held === t} onClick={() => setHeld(held === t ? null : t)} className={`${btn} min-h-10 min-w-10 px-3 text-[13px] ${held === t ? 'border-[#e4572e] bg-[#e4572e] text-white' : used ? 'border-black/10 bg-black/5 text-black/40' : 'border-black/20 bg-white'}`}>{t}</button>; })}
+          {board.tokens.map((t) => { const used = put.includes(t); return <button key={t} type="button" aria-pressed={held === t} onClick={() => setHeld(held === t ? null : t)} className={`${btn} min-h-10 min-w-10 px-3 text-[13px] ${held === t ? 'border-[#2f5bd3] bg-[#2f5bd3] text-white' : used ? 'border-black/10 bg-black/5 text-black/40' : 'border-black/20 bg-white'}`}>{t}</button>; })}
         </div>
       )}
     </JobTool>
@@ -82,7 +82,7 @@ function GridPlay({ board, reveal }: { board: Grid; reveal: boolean }) {
                 <th scope="row" className="whitespace-nowrap pr-1 text-right font-black">{r}</th>
                 {board.cols.map((c, x) => {
                   const id = `${y}:${x}`, s = reveal && board.done ? board.done[y * n + x] : v[id];
-                  return <td key={c} className="p-0"><button type="button" disabled={reveal} aria-label={`${r} ${c} ${s === 'O' ? '맞음' : s === 'X' ? '아님' : '빈칸'}`} onClick={() => setV((o) => ({ ...o, [id]: o[id] === 'O' ? 'X' : o[id] === 'X' ? undefined : 'O' }))} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[15px] font-black ${s === 'O' ? 'border-[#17201e] bg-[#17201e] text-white' : s === 'X' ? 'border-black/10 bg-white text-black/35' : 'border-black/20 bg-white'}`}>{s === 'O' ? '○' : s === 'X' ? '✕' : ''}</button></td>;
+                  return <td key={c} className="p-0"><button type="button" disabled={reveal} aria-label={`${r} ${c} ${s === 'O' ? '맞음' : s === 'X' ? '아님' : '빈칸'}`} onClick={() => setV((o) => ({ ...o, [id]: o[id] === 'O' ? 'X' : o[id] === 'X' ? undefined : 'O' }))} className={`flex h-9 w-9 items-center justify-center rounded-lg border text-[15px] font-black ${s === 'O' ? 'border-[#14203a] bg-[#14203a] text-white' : s === 'X' ? 'border-black/10 bg-white text-black/35' : 'border-black/20 bg-white'}`}>{s === 'O' ? '○' : s === 'X' ? '✕' : ''}</button></td>;
                 })}
               </tr>
             ))}
@@ -102,11 +102,11 @@ export function FlipCards({ given, flip }: { given: string[]; flip: (string | nu
         const other = flip[i], back = on[i] && other;
         const some = g.includes('어떤');
         return other ? (
-          <button key={i} type="button" onClick={() => setOn((o) => ({ ...o, [i]: !o[i] }))} className={`block w-full break-keep rounded-2xl border-2 px-4 py-3 text-left transition active:scale-[.99] ${back ? 'border-[#17201e] bg-[#17201e] text-white' : 'border-black/10 bg-white'}`}>
-            <span className={`mb-1 flex items-center justify-between text-[10.5px] font-black ${back ? 'text-[#ff9a7d]' : 'text-black/45'}`}><span>{back ? (some ? '앞뒤를 바꾼 말 (뜻이 같아요)' : '대우 (뜻이 같아요)') : g.startsWith('결론') ? '결론' : `전제 ${i + 1}`}</span><span>↻ 뒤집기</span></span>
+          <button key={i} type="button" onClick={() => setOn((o) => ({ ...o, [i]: !o[i] }))} className={`block w-full break-keep rounded-2xl border-2 px-4 py-3 text-left transition active:scale-[.99] ${back ? 'border-[#14203a] bg-[#14203a] text-white' : 'border-black/10 bg-white'}`}>
+            <span className={`mb-1 flex items-center justify-between text-[10.5px] font-black ${back ? 'text-[#8fb2ff]' : 'text-black/45'}`}><span>{back ? (some ? '앞뒤를 바꾼 말 (뜻이 같아요)' : '대우 (뜻이 같아요)') : g.startsWith('결론') ? '결론' : `전제 ${i + 1}`}</span><span>↻ 뒤집기</span></span>
             {back ? other : g.replace(/^결론: /, '')}
           </button>
-        ) : <p key={i} className={`break-keep rounded-2xl border-2 px-4 py-3 ${g.startsWith('결론') ? 'border-[#e4572e]/40 bg-[#e4572e]/[0.05]' : 'border-black/10 bg-white'}`}>{g}</p>;
+        ) : <p key={i} className={`break-keep rounded-2xl border-2 px-4 py-3 ${g.startsWith('결론') ? 'border-[#2f5bd3]/40 bg-[#2f5bd3]/[0.05]' : 'border-black/10 bg-white'}`}>{g}</p>;
       })}
     </div>
   );
@@ -126,10 +126,10 @@ export function CodeLab({ flows, ask }: { flows: CodeFlow[]; ask: CodeFlow }) {
   const [rules, setRules] = useState<Record<string, R | undefined>>({});
   return (
     <div className="space-y-3">
-      <div className="space-y-2 rounded-2xl border border-black/10 bg-[#faf8f3] p-3">
+      <div className="space-y-2 rounded-2xl border border-black/10 bg-[#f1f5fd] p-3">
         {flows.map((f, i) => {
           const ready = f.ops.every((o) => rules[o]), got = ready ? f.ops.reduce((s, o) => run(rules[o]!, s), f.from) : null;
-          return <div key={i} className="flex flex-wrap items-center gap-2"><FlowView flow={f} />{got && <span className={`font-mono text-[12.5px] font-black ${got === f.to ? 'text-[#0c7a5f]' : 'text-[#c4421d]'}`}>{got === f.to ? '✓ 맞아요' : `✕ ${got}`}</span>}</div>;
+          return <div key={i} className="flex flex-wrap items-center gap-2"><FlowView flow={f} />{got && <span className={`font-mono text-[12.5px] font-black ${got === f.to ? 'text-[#0c7a5f]' : 'text-[#c93a2c]'}`}>{got === f.to ? '✓ 맞아요' : `✕ ${got}`}</span>}</div>;
         })}
         <FlowView flow={ask} ask />
       </div>
@@ -139,7 +139,7 @@ export function CodeLab({ flows, ask }: { flows: CodeFlow[]; ask: CodeFlow }) {
             const r = rules[s];
             return (
               <div key={s} className="flex flex-wrap items-center gap-2 rounded-xl bg-white px-2.5 py-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#17201e] text-[15px]">{s}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#14203a] text-[15px]">{s}</span>
                 <select aria-label={`${s}의 규칙`} value={!r ? '' : 'move' in r ? String(r.move) : 'add'} onChange={(e) => { const v = e.target.value; setRules((o) => ({ ...o, [s]: v === '' ? undefined : v === 'add' ? { add: [0, 0, 0, 0] } : { move: +v } })); }} className="h-10 min-w-0 flex-1 rounded-lg border border-black/20 bg-white px-2 text-[16px] font-bold sm:text-[13px]">
                   <option value="">규칙 고르기</option>
                   <option value="add">자리마다 더하고 빼기</option>

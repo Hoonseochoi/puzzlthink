@@ -9,22 +9,22 @@ import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
 import { card } from '@/components/guide/GuideBlocks';
 import { GTSectionView, richText } from '@/components/game-theory/GTBlocks';
-import { PRACTICE, questionById } from '@/content/job';
+import { practiceOf, questionById } from '@/content/job';
 import { articleBySlug } from '@/content/job/articles';
 import { typeInfo } from '@/content/job/info';
-import { JOB_NAME, JOB_PATH, practicePath, readPath } from '@/content/job/paths';
+import { JOB_NAME, JOB_PATH, setPath, readPath } from '@/content/job/paths';
 import type { JobArticle } from '@/content/job/types';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 import EmbedQuestion from './EmbedQuestion';
 import { Crumbs, Unofficial } from './Shell';
-import TypeGlyph from './TypeGlyph';
+import TypePreview from './TypePreview';
 
 export default function JobArticlePage({ article: a }: { article: JobArticle }) {
   const path = readPath(a.slug);
   const adAfter = sectionAdSpots(a.sections.length, { closing: true });
   const related = a.related.map(articleBySlug).filter((x) => x !== undefined);
   return (
-    <main className="min-h-screen bg-[#0a0b10] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#ff8f6b' }}>
+    <main className="min-h-screen bg-[#0b1224] px-5 pb-20 pt-10 text-[#eceff4] sm:pt-14" style={{ ['--accent' as string]: '#8fb2ff' }}>
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'Article', headline: a.title, description: a.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), datePublished: a.published, dateModified: a.updated,
           author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL }, articleSection: JOB_NAME },
@@ -48,7 +48,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
           return (
             <Fragment key={s.id}>
               <GTSectionView section={s} />
-              {qs.map((q) => <div key={q.id} className="mt-8"><EmbedQuestion q={q} setName={typeInfo(q.type)!.name} /></div>)}
+              {qs.map((q) => <div key={q.id} className="mt-8"><EmbedQuestion q={q} setName={typeInfo(`${q.exam}/${q.type}`)!.name} /></div>)}
               {adAfter.includes(i) && (i === adAfter[0] ? <AdSlot placement="articleMid" tone="dark" className={qs.length ? 'mt-40' : 'mt-14'} /> : <SectionAd className={qs.length ? 'pt-40' : 'pt-14'} />)}
             </Fragment>
           );
@@ -58,7 +58,7 @@ export default function JobArticlePage({ article: a }: { article: JobArticle }) 
           <h2 className="text-2xl font-black tracking-[-0.03em]">이 글과 함께 풀 문제</h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {a.practice.map((id) => { const t = typeInfo(id)!; return (
-              <li key={id}><Link href={practicePath(id)} className="flex items-center gap-3 rounded-2xl bg-[#f3f0e8] p-3 pr-4 text-[#17201e]"><span className="rounded-xl bg-white p-2"><TypeGlyph type={id} size={34} /></span><span className="flex-1"><b className="block text-[15px] font-black">{t.name}</b><span className="text-[12px] font-bold text-black/55">{PRACTICE[id].length}문제</span></span><ArrowRight size={17} /></Link></li>
+              <li key={id}><Link href={setPath(id)} className="flex items-center gap-3 rounded-2xl bg-[#eaf0fb] p-3 pr-4 text-[#14203a]"><span className="rounded-xl bg-white p-2"><TypePreview set={id} className="h-10 w-[62px]" /></span><span className="flex-1"><b className="block text-[15px] font-black">{t.exam.toUpperCase()} {t.name}</b><span className="text-[12px] font-bold text-black/55">{practiceOf(id).length}문제</span></span><ArrowRight size={17} /></Link></li>
             ); })}
           </ul>
         </section>

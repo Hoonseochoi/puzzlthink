@@ -11,8 +11,8 @@ import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { SHOWS_UPCOMING, SHOWS_WRITTEN, gamePath, showPath, upcomingPath } from '@/content/shows';
 import { GT_PATH, articlePath as gtArticlePath, gtArticles } from '@/content/game-theory';
 import { JOB_ARTICLES } from '@/content/job/articles';
-import { JOB_TYPES } from '@/content/job/info';
-import { JOB_PATH, SCHEDULE_PATH, mockPath, practicePath, readPath } from '@/content/job/paths';
+import { JOB_TYPES, setOf } from '@/content/job/info';
+import { JOB_PATH, SCHEDULE_PATH, mockPath, setPath, readPath } from '@/content/job/paths';
 import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/content/sudoku-lab';
 import type { GameId } from '@/lib/stats';
 
@@ -90,8 +90,9 @@ export function GET() {
     ...labVariants().map((v) => `- [${v.ko.title} (${v.en.title})](${SITE_URL}/ko${labVariantPath(v.slug)})`),
     '## 취업띵크 (Korean aptitude-test practice, Korean only, unofficial)',
     `- [취업띵크 (GSAT and NCS practice: original questions, printable mock exams, articles and hiring dates)](${SITE_URL}/ko${JOB_PATH})`,
+    `- [GSAT](${SITE_URL}/ko${JOB_PATH}/gsat), [NCS](${SITE_URL}/ko${JOB_PATH}/ncs), [시험정보](${SITE_URL}/ko${JOB_PATH}/info)`,
     `- [GSAT형 모의고사](${SITE_URL}/ko${mockPath('gsat-1')}), [NCS형 모의고사](${SITE_URL}/ko${mockPath('ncs-1')}), [2027년 채용 일정](${SITE_URL}/ko${SCHEDULE_PATH})`,
-    ...JOB_TYPES.map((t) => `- [${t.name} 연습문제](${SITE_URL}/ko${practicePath(t.id)})`),
+    ...JOB_TYPES.map((t) => `- [${t.exam.toUpperCase()} ${t.name} 연습문제](${SITE_URL}/ko${setPath(setOf(t))})`),
     ...JOB_ARTICLES.map((a) => `- [${a.title}](${SITE_URL}/ko${readPath(a.slug)})`),
     '',
     '## About',

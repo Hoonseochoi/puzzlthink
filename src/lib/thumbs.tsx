@@ -15,6 +15,7 @@ import { articleBySlug as wikiBySlug } from '@/content/encyclopedia';
 import { gameBySlugs, showBySlug, upcomingBySlug } from '@/content/shows';
 import { variantBySlug } from '@/content/sudoku-lab';
 import { articleBySlug as jobArticle } from '@/content/job/articles';
+import { examById as jobExam } from '@/content/job/exams';
 import { typeInfo as jobType } from '@/content/job/info';
 
 type Params = { params: Promise<{ locale: string }> };
@@ -168,12 +169,12 @@ function ShelfArt() {
 function JobArt() {
   return (
     <div style={{ display: 'flex', position: 'relative', width: 400, height: 420, paddingLeft: 40 }}>
-      <div style={{ display: 'flex', flexDirection: 'column', width: 320, height: 420, borderRadius: 26, background: '#fffdf6', border: '5px solid #17201e', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.45)' }}>
-        <div style={{ display: 'flex', height: 62, background: '#e4572e' }} />
+      <div style={{ display: 'flex', flexDirection: 'column', width: 320, height: 420, borderRadius: 26, background: '#fffdf6', border: '5px solid #14203a', overflow: 'hidden', boxShadow: '0 20px 40px rgba(0,0,0,0.45)' }}>
+        <div style={{ display: 'flex', height: 62, background: '#2f5bd3' }} />
         {[0, 1, 2, 3].map((r) => (
           <div key={r} style={{ display: 'flex', alignItems: 'center', gap: 20, height: 84, paddingRight: 20 }}>
-            <div style={{ display: 'flex', width: 26, height: 12, background: '#17201e' }} />
-            {[0, 1, 2, 3, 4].map((c) => <div key={c} style={{ display: 'flex', width: 30, height: 52, borderRadius: 20, border: '4px solid #e4572e', background: (r === 0 && c === 1) || (r === 3 && c === 2) ? '#17201e' : '#fffdf6' }} />)}
+            <div style={{ display: 'flex', width: 26, height: 12, background: '#14203a' }} />
+            {[0, 1, 2, 3, 4].map((c) => <div key={c} style={{ display: 'flex', width: 30, height: 52, borderRadius: 20, border: '4px solid #2f5bd3', background: (r === 0 && c === 1) || (r === 3 && c === 2) ? '#14203a' : '#fffdf6' }} />)}
           </div>
         ))}
       </div>
@@ -181,7 +182,7 @@ function JobArt() {
     </div>
   );
 }
-const JOB_LOOK = { accent: '#ff8f6b', glow: 'rgba(228,87,46,0.28)' };
+const JOB_LOOK = { accent: '#8fb2ff', glow: 'rgba(47,91,211,0.34)' };
 
 /** 서바이벌 게임: three stones under a spotlight on a stage, the show or game name on the floor. */
 function StageArt({ name, color }: { name?: string; color: string }) {
@@ -340,9 +341,11 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
     }
     case 'job': {
       const [part, id = ''] = slug.split('.');
-      const type = part === 'practice' ? jobType(id) : undefined, read = part === 'read' ? jobArticle(id) : undefined;
-      const c = type ? { title: type.name, sub: type.short, badge: '연습문제' }
+      const exam = jobExam(part), type = exam && jobType(`${part}/${id}`), read = part === 'read' ? jobArticle(id) : undefined;
+      const c = type ? { title: `${exam!.name} ${type.name}`, sub: type.short, badge: '연습문제' }
+        : exam && !id ? { title: `${exam.name} 유형별 연습`, sub: exam.areas.map((a) => a.name).join(' · '), badge: '무료 모의고사' }
         : read ? { title: read.title, sub: read.lead, badge: '수험 글' }
+          : part === 'info' ? { title: '시험정보', sub: 'GSAT · NCS 구성, 공부법, 채용 일정', badge: '정보' }
           : part === 'schedule' ? { title: '2027년 채용 일정', sub: '발표된 날짜만, 출처와 함께', badge: '일정' }
             : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'}형 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'A4 인쇄' } : null;
       return c && topicCard(ratio, { kicker: '취업띵크', modes: [], ...c }, { ...JOB_LOOK, art: <JobArt /> });

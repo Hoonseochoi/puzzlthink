@@ -13,7 +13,7 @@ export function generateStaticParams() {
 }
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const m = mockById((await params).exam);
-  return m ? jobMetadata({ path: `${mockPath(m.id)}/print`, title: `PUZZLTHINK 모의고사 제${m.round}회 ${m.exam}형 (인쇄용)`, description: `${m.title}를 A4로 인쇄해요. 문제지, OMR 답안지, 정답과 해설.`, noIndex: 'follow' }) : {};
+  return m ? jobMetadata({ path: `${mockPath(m.id)}/print`, title: `PUZZLTHINK 모의고사 제${m.round}회 ${m.exam.toUpperCase()}형 (인쇄용)`, description: `${m.title}를 A4로 인쇄해요. 문제지, OMR 답안지, 정답과 해설.`, noIndex: 'follow' }) : {};
 }
 
 export default async function JobMockPrintPage({ params }: Params) {
@@ -22,5 +22,5 @@ export default async function JobMockPrintPage({ params }: Params) {
   if (!m) notFound();
   koOnly(locale, `${mockPath(m.id)}/print`);
   setRequestLocale(locale);
-  return <main className="min-h-screen bg-[#e6e2d8] pb-20 pt-6"><MockPrint mock={m} /></main>;
+  return <main className="min-h-screen bg-[#dde5f3] pb-20 pt-6"><MockPrint mock={m} /></main>;
 }

@@ -1,11 +1,9 @@
-import { MOCK_Q } from './index';
-import type { JobMock, JobTypeId } from './types';
-
-const q = (t: JobTypeId) => MOCK_Q[t]!;
+import { mockOf } from './index';
+import type { JobMock } from './types';
 
 export const MOCKS: JobMock[] = [
   {
-    id: 'gsat-1', exam: 'GSAT', round: 1, title: 'GSAT형 모의고사 제1회',
+    id: 'gsat-1', exam: 'gsat', round: 1, title: 'GSAT형 모의고사 제1회',
     meta: {
       title: 'GSAT 모의고사 무료 — 수리 20 · 추리 30, 60분 실전형 제1회 (인쇄용 PDF) | 취업띵크',
       description: '수리 20문항 30분, 추리 30문항 30분. 직접 만든 50문항을 시간에 맞춰 풀면 영역별 점수와 약한 유형을 바로 알려 줘요. A4 인쇄용 문제지, OMR 답안지, 정답과 해설까지 무료예요.',
@@ -24,12 +22,12 @@ export const MOCKS: JobMock[] = [
       { title: '링커리어 커뮤니티, GSAT 유형 정리 글', url: 'https://community.linkareer.com/employment_data/6498397', note: '유형별 문항 수. 수험생 자료이며 공식 값이 아님' },
     ],
     sections: [
-      { name: '수리', minutes: 30, questions: [...q('math'), ...q('data')] },
-      { name: '추리', minutes: 30, questions: [...q('syllogism'), ...q('condition'), ...q('figure'), ...q('code'), ...q('verbal')] },
+      { name: '수리', minutes: 30, questions: [...mockOf('gsat/math'), ...mockOf('gsat/data')] },
+      { name: '추리', minutes: 30, questions: [...mockOf('gsat/syllogism'), ...mockOf('gsat/condition'), ...mockOf('gsat/figure'), ...mockOf('gsat/code'), ...mockOf('gsat/verbal')] },
     ],
   },
   {
-    id: 'ncs-1', exam: 'NCS', round: 1, title: 'NCS형 모의고사 제1회',
+    id: 'ncs-1', exam: 'ncs', round: 1, title: 'NCS형 모의고사 제1회',
     meta: {
       title: 'NCS 모의고사 무료 — 의사소통·수리·문제해결 30문항 30분 제1회 (인쇄용 PDF) | 취업띵크',
       description: '의사소통 10, 수리 10, 문제해결 10문항을 30분에 푸는 NCS형 모의고사예요. 풀고 나면 영역별 점수와 약한 유형을 알려 주고, A4 문제지와 OMR 답안지, 해설을 인쇄할 수 있어요.',
@@ -46,7 +44,7 @@ export const MOCKS: JobMock[] = [
       { title: '국민건강보험공단 2026년 채용 공고 (잡알리오)', url: 'https://job.alio.go.kr/recruitview.do?idx=305006', note: 'NCS 60문항 60분' },
       { title: '국민연금공단 2026년 채용 공고 (잡알리오)', url: 'https://job.alio.go.kr/recruitview.do?idx=304656', note: '6급 NCS 60문항 60분' },
     ],
-    sections: [{ name: '직업기초능력', minutes: 30, questions: [...q('ncs-verbal'), ...q('ncs-math'), ...q('ncs-problem')] }],
+    sections: [{ name: '직업기초능력', minutes: 30, questions: [...mockOf('ncs/document'), ...mockOf('ncs/math'), ...mockOf('ncs/data'), ...mockOf('ncs/problem')] }],
   },
 ];
 export const mockById = (id: string) => MOCKS.find((m) => m.id === id);

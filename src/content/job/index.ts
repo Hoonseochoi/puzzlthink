@@ -1,5 +1,5 @@
 import { prepare } from './prepare';
-import type { JobQ, JobTypeId } from './types';
+import type { JobDraft, JobExamId, JobQ, JobSetId, JobTypeId } from './types';
 import { syllogism, syllogismMock } from './questions/syllogism';
 import { condition, conditionMock } from './questions/condition';
 import { figure, figureMock } from './questions/figure';
@@ -9,20 +9,24 @@ import { verbal, verbalMock } from './questions/verbal';
 import { math, mathMock } from './questions/math';
 import { data, dataMock } from './questions/data';
 import { ncsProblem, ncsProblemMock } from './questions/ncsProblem';
-import { ncsMath, ncsMathMock } from './questions/ncsMath';
+import { ncsData, ncsDataMock, ncsMath, ncsMathMock } from './questions/ncsMath';
 import { ncsVerbal, ncsVerbalMock } from './questions/ncsVerbal';
 
-/** Practice questions by type, in the order they are solved. */
-export const PRACTICE: Record<JobTypeId, JobQ[]> = {
-  syllogism: prepare('syllogism', syllogism), condition: prepare('condition', condition), figure: prepare('figure', figure), code: prepare('code', codes), sequence: prepare('sequence', sequence), verbal: prepare('verbal', verbal),
-  math: prepare('math', math), data: prepare('data', data),
-  'ncs-problem': prepare('ncs-problem', ncsProblem), 'ncs-math': prepare('ncs-math', ncsMath), 'ncs-verbal': prepare('ncs-verbal', ncsVerbal),
+type Pool = Partial<Record<JobSetId, JobQ[]>>;
+const pool = (exam: JobExamId, sets: Partial<Record<JobTypeId, JobDraft[]>>): Pool =>
+  Object.fromEntries(Object.entries(sets).map(([type, drafts]) => [`${exam}/${type}`, prepare(exam, type as JobTypeId, drafts)]));
+
+/** Practice questions by exam and type, in the order they are solved. */
+export const PRACTICE: Pool = {
+  ...pool('gsat', { syllogism, condition, figure, code: codes, sequence, verbal, math, data }),
+  ...pool('ncs', { document: ncsVerbal, math: ncsMath, data: ncsData, problem: ncsProblem }),
 };
-/** Questions only the mock exams use. */
-export const MOCK_Q: Partial<Record<JobTypeId, JobQ[]>> = {
-  syllogism: prepare('syllogism', syllogismMock), condition: prepare('condition', conditionMock), figure: prepare('figure', figureMock), code: prepare('code', codesMock), verbal: prepare('verbal', verbalMock),
-  math: prepare('math', mathMock), data: prepare('data', dataMock),
-  'ncs-problem': prepare('ncs-problem', ncsProblemMock), 'ncs-math': prepare('ncs-math', ncsMathMock), 'ncs-verbal': prepare('ncs-verbal', ncsVerbalMock),
+/** The rest of the same pool: questions kept for the mock exams, so that a mock is not a set solved before. */
+export const MOCK_Q: Pool = {
+  ...pool('gsat', { syllogism: syllogismMock, condition: conditionMock, figure: figureMock, code: codesMock, verbal: verbalMock, math: mathMock, data: dataMock }),
+  ...pool('ncs', { document: ncsVerbalMock, math: ncsMathMock, data: ncsDataMock, problem: ncsProblemMock }),
 };
-export const ALL_QUESTIONS: JobQ[] = [...Object.values(PRACTICE).flat(), ...Object.values(MOCK_Q).flat()];
+export const practiceOf = (set: JobSetId): JobQ[] => PRACTICE[set] ?? [];
+export const mockOf = (set: JobSetId): JobQ[] => MOCK_Q[set] ?? [];
+export const ALL_QUESTIONS: JobQ[] = [...Object.values(PRACTICE), ...Object.values(MOCK_Q)].flat();
 export const questionById = (id: string) => ALL_QUESTIONS.find((q) => q.id === id);

@@ -7,9 +7,9 @@ import AdBand from '@/components/AdBand';
 import JsonLd from '@/components/JsonLd';
 import MockPlayer from '@/components/job/MockPlayer';
 import { Crumbs, Prose, Refs, Unofficial } from '@/components/job/Shell';
-import { TYPE_NAMES } from '@/content/job/info';
+import { examById, typeNames } from '@/content/job/exams';
 import { MOCKS, mockById } from '@/content/job/mocks';
-import { JOB_NAME, JOB_PATH, JOB_UPDATED, jobMetadata, koOnly, mockPath, practicePath } from '@/content/job/paths';
+import { JOB_NAME, JOB_PATH, JOB_UPDATED, jobMetadata, koOnly, examPath, mockPath, setPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
 type Params = { params: Promise<{ locale: string; exam: string }> };
@@ -30,18 +30,19 @@ export default async function JobMockPage({ params }: Params) {
   koOnly(locale, path);
   setRequestLocale(locale);
   const other = MOCKS.find((x) => x.id !== m.id)!;
+  const e = examById(m.exam)!, names = typeNames(e.id);
   const minutes = m.sections.reduce((n, s) => n + s.minutes, 0);
   return (
-    <main className="min-h-screen bg-[#f3f0e8] px-4 pb-24 pt-5 text-[#17201e] sm:px-5 sm:pt-8">
+    <main className="min-h-screen bg-[#eaf0fb] px-4 pb-24 pt-5 text-[#14203a] sm:px-5 sm:pt-8">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'Quiz', name: m.title, description: m.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, dateModified: JOB_UPDATED, timeRequired: `PT${minutes}M`, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
-        breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: m.title, path }]),
+        breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: e.name, path: examPath(e.id) }, { name: m.title, path }]),
       ] }} />
       <div className="mx-auto max-w-3xl">
-        <Crumbs here={m.title} />
+        <Crumbs here={`모의고사 제${m.round}회`} up={{ name: e.name, href: examPath(e.id) }} />
         <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">{m.title}</h1>
         <p className="mb-6 mt-1.5 break-keep text-[14.5px] font-bold leading-[1.7] text-black/65">{m.lead}</p>
-        <MockPlayer mock={m} typeNames={TYPE_NAMES} />
+        <MockPlayer mock={m} typeNames={names} />
 
         <section className="mt-14">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">시험지 구성</h2>
@@ -50,7 +51,7 @@ export default async function JobMockPage({ params }: Params) {
               <thead><tr className="bg-black/[0.04] text-[12px]"><th className="px-4 py-2.5 font-black">영역</th><th className="px-4 py-2.5 font-black">유형과 문항 수</th><th className="px-4 py-2.5 text-right font-black">시간</th></tr></thead>
               <tbody>{m.sections.map((s) => {
                 const types = [...new Set(s.questions.map((q) => q.type))];
-                return <tr key={s.name} className="border-t border-black/10 align-top"><th className="whitespace-nowrap px-4 py-3 font-black">{s.name}</th><td className="break-keep px-4 py-3 leading-[1.9]">{types.map((t, i) => <span key={t}>{i > 0 && ', '}<Link href={practicePath(t)} className="underline decoration-black/25 underline-offset-4">{TYPE_NAMES[t]}</Link> {s.questions.filter((q) => q.type === t).length}</span>)}</td><td className="whitespace-nowrap px-4 py-3 text-right font-bold">{s.minutes}분</td></tr>;
+                return <tr key={s.name} className="border-t border-black/10 align-top"><th className="whitespace-nowrap px-4 py-3 font-black">{s.name}</th><td className="break-keep px-4 py-3 leading-[1.9]">{types.map((t, i) => <span key={t}>{i > 0 && ', '}<Link href={setPath(`${e.id}/${t}`)} className="underline decoration-black/25 underline-offset-4">{names[t]}</Link> {s.questions.filter((q) => q.type === t).length}</span>)}</td><td className="whitespace-nowrap px-4 py-3 text-right font-bold">{s.minutes}분</td></tr>;
               })}</tbody>
             </table>
           </div>
@@ -60,7 +61,7 @@ export default async function JobMockPage({ params }: Params) {
           <Refs refs={m.refs} />
         </section>
         <AdBand className="pb-28 pt-28" />
-        <Link href={mockPath(other.id)} className="flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#17201e] bg-white px-5 text-[15px] font-black">{other.title}<span aria-hidden>→</span></Link>
+        <Link href={mockPath(other.id)} className="flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#14203a] bg-white px-5 text-[15px] font-black">{other.title}<span aria-hidden>→</span></Link>
         <Unofficial className="mt-8" />
       </div>
     </main>

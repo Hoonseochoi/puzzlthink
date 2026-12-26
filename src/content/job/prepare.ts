@@ -1,10 +1,10 @@
-import type { JobDraft, JobQ, JobTypeId } from './types';
+import type { JobDraft, JobExamId, JobQ, JobTypeId } from './types';
 
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 const num = (s: string) => Number(s.replace(/[^0-9.-]/g, ''));
 
 /** Drafts (right choice first) → the questions the reader sees. Pure: the same draft always gives the same order. */
-export function prepare(type: JobTypeId, drafts: JobDraft[]): JobQ[] {
+export function prepare(exam: JobExamId, type: JobTypeId, drafts: JobDraft[]): JobQ[] {
   return drafts.map(({ order = 'mix', answer = 0, ...d }) => {
     const n = d.figs?.length ?? d.choices.length;
     let idx = Array.from({ length: n }, (_, i) => i);
@@ -16,6 +16,6 @@ export function prepare(type: JobTypeId, drafts: JobDraft[]): JobQ[] {
       const at = hash(`${d.id}*`) % n;
       idx = [...rest.slice(0, at), answer, ...rest.slice(at)];
     }
-    return { ...d, type, choices: d.figs ? [] : idx.map((i) => d.choices[i]), figs: d.figs && idx.map((i) => d.figs![i]), answer: idx.indexOf(answer) };
+    return { ...d, exam, type, choices: d.figs ? [] : idx.map((i) => d.choices[i]), figs: d.figs && idx.map((i) => d.figs![i]), answer: idx.indexOf(answer) };
   });
 }

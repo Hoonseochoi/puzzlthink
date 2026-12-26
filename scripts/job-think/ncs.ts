@@ -28,6 +28,17 @@ export const NCS: Record<string, NumSpec> = {
     const bill = (k: number) => { const [a, b, c] = q.tables![0].rows; const base = k <= 200 ? a[1] : k <= 400 ? b[1] : c[1]; return Number(base) + Math.min(k, 200) * +a[2] + Math.max(0, Math.min(k, 400) - 200) * +b[2] + Math.max(0, k - 400) * +c[2]; };
     const off = (s: string, x: number) => (s === '없음' ? x : s.includes('%') ? x * (1 - parseInt(s.split(' ').at(-1)!) / 100) : x - 20000);
     return min(names(q, 1), names(q, 1).map((n) => off(S(q, n, '할인', 1), bill(T(q, n, '사용량(kWh)', 1))))); } },
+  'nc-11': { text: () => won(2400000 * 1.1 * 0.7) },
+  'nc-12': { value: () => { let n = Infinity; for (let s = 1; s <= 132; s++) if (180 % s === 0 && 132 % s === 0) n = Math.min(n, (180 / s) * (132 / s)); return n; } },
+  'nd-01': { text: (q) => `${((T(q, '사용량', '2022') - T(q, '사용량', '2025')) * 1000).toLocaleString('en-US')}kWh` },
+  'nd-02': { text: (q) => names(q).filter((n) => 600 * T(q, n, '2025') < 500 * T(q, n, '2024')).join() || '없다' },
+  'nd-03': { ask: 'wrong', s: {
+    '2025년 월요일 방문객은 2024년보다 12% 늘었다.': (q) => near(C(q, '2025년')[0] / C(q, '2024년')[0], 1.12), '다섯 요일을 평균한 방문객은 2025년이 2024년보다 5명 많다.': (q) => near((sum(C(q, '2025년')) - sum(C(q, '2024년'))) / 5, 5), '2025년 방문객이 2024년보다 줄어든 요일은 화요일뿐이다.': (q) => q.charts![0].x.filter((_, i) => C(q, '2025년')[i] < C(q, '2024년')[i]).join() === '화',
+    '두 해 모두 월요일 방문객이 가장 많다.': (q) => ['2024년', '2025년'].every((n) => top(q.charts![0].x, C(q, n)) === '월'), '2025년 월요일과 금요일 방문객을 더하면 다섯 요일 합계의 45%를 넘는다.': (q) => (C(q, '2025년')[0] + C(q, '2025년')[4]) / sum(C(q, '2025년')) > 0.45 } },
+  'nd-04': { text: (q) => { const rate = (p: number) => Number(q.tables![0].rows[p >= 90 ? 0 : p >= 80 ? 1 : p >= 70 ? 2 : 3][1]); return top(names(q, 1), names(q, 1).map((n) => T(q, n, '기본급(만 원)', 1) * rate(T(q, n, '점수(점)', 1)))); } },
+  'nd-05': { lines: {
+    '책이 가장 많은 학교는 C이다.': (q) => top(names(q), names(q).map((n) => books(q, n))) === 'C', 'B와 D의 책 수는 같다.': (q) => books(q, 'B') === books(q, 'D'), '사서 1명당 책 수가 가장 많은 학교는 C이다.': (q) => top(names(q), names(q).map((n) => books(q, n) / (T(q, n, '학생(명)') / T(q, n, '사서 1명당 학생(명)')))) === 'C' } },
+  'nd-06': { text: (q) => `${top(['2022', '2023', '2024', '2025'], C(q, '신청').slice(1).map((x, i) => x / C(q, '신청')[i]))}년` },
   'nm1-m-1': { value: () => { let x = 3; for (let i = 0; i < 6; i++) x = i % 2 ? x * 2 : x + 1; return x; } },
   'nm1-m-2': { text: () => won(50000 - 50000 * 0.8 * 0.9) },
   'nm1-m-3': { value: () => Math.round(2.5 / (1 / 60 + 1 / 90)) },
@@ -65,6 +76,7 @@ export const NCS: Record<string, NumSpec> = {
     '2일차 교육을 마친 뒤 그만두면 16만 원을 돌려받는다.': () => back(2) === 16, '4일차 교육을 마친 뒤 그만두면 돌려받을 돈이 없다.': () => back(4) === 0, '교육 전날 그만두면 16만 원을 돌려받는다.': () => back(0) === 16, '5일차 교육을 마친 뒤 그만두면 12만 원을 돌려받는다.': () => back(5) === 12, '1일차 교육을 마친 뒤 그만두면 12만 원을 돌려받는다.': () => back(1) === 12 }; })() },
   'nm1-p-10': { text: (q) => [0, 1, 2, 3, 4].filter((w) => [w === 1, w !== 1, w !== 2, w !== 0 && w !== 2, w === 3].filter(Boolean).length === 1).map((i) => q.choices[i]).join() },
 };
+function books(q: JobQ, n: string) { return T(q, n, '학생(명)') * T(q, n, '학생 1명당 책(권)'); }
 function all(q: JobQ) { return C(q, '전화').map((x, i) => x + C(q, '온라인')[i]); }
 
 /** 문단 배열 (key = the finished board) and questions with no computable key, which are solved blind by separate readers instead. */

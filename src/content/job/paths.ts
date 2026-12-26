@@ -7,7 +7,10 @@ import { SITE_URL, pageMetadata } from '@/lib/seo';
 export const JOB_PATH = '/job';
 export const JOB_NAME = '취업띵크';
 export const JOB_UPDATED = '2026-12-26';
-export const practicePath = (type: string) => `${JOB_PATH}/practice/${type}`;
+/** /job/gsat */
+export const examPath = (exam: string) => `${JOB_PATH}/${exam}`;
+/** /job/gsat/condition; `set` is exam/type (JobSetId). */
+export const setPath = (set: string) => `${JOB_PATH}/${set}`;
 export const mockPath = (id: string) => `${JOB_PATH}/mock/${id}`;
 export const readPath = (slug: string) => `${JOB_PATH}/read/${slug}`;
 export const SCHEDULE_PATH = `${JOB_PATH}/schedule`;

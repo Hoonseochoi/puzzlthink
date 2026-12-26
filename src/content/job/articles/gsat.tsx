@@ -3,20 +3,20 @@ import type { JobArticle } from '../types';
 import { DAY, ol, p, sec, table, tip, ul, warn, note } from './blocks';
 import { REF } from './refs';
 
-// Small board sketches for the 조건추리 article: seats as boxes, stones for people, coral for a joined block.
+// Small board sketches for the 조건추리 article: seats as boxes, stones for people, blue for a joined block.
 type Seat = { x: number; y: number; t?: string; on?: boolean };
 const Sketch = ({ w, seats, label, h: hh = 56, lines = [], caption }: { w: number; h?: number; seats: Seat[]; label: string; lines?: [number, number, number, number][]; caption: string }): ReactNode => (
-  <figure className="rounded-2xl bg-[#f3f0e8] px-4 py-5">
+  <figure className="rounded-2xl bg-[#eaf0fb] px-4 py-5">
     <svg viewBox={`0 0 ${w} ${hh}`} role="img" aria-label={label} className="mx-auto block w-full" style={{ maxWidth: w * 1.35 }}>
-      {lines.map(([a, b, c, d], i) => <path key={i} d={`M${a} ${b}L${c} ${d}`} stroke="#17201e" strokeWidth="1.6" strokeDasharray="4 3" />)}
+      {lines.map(([a, b, c, d], i) => <path key={i} d={`M${a} ${b}L${c} ${d}`} stroke="#14203a" strokeWidth="1.6" strokeDasharray="4 3" />)}
       {seats.map((s, i) => (
         <g key={i}>
-          <circle cx={s.x} cy={s.y} r="17" fill={s.on ? '#e4572e' : s.t ? '#17201e' : '#fff'} stroke={s.t ? 'none' : '#17201e'} strokeWidth="1.6" strokeDasharray={s.t ? undefined : '4 3'} />
+          <circle cx={s.x} cy={s.y} r="17" fill={s.on ? '#2f5bd3' : s.t ? '#14203a' : '#fff'} stroke={s.t ? 'none' : '#14203a'} strokeWidth="1.6" strokeDasharray={s.t ? undefined : '4 3'} />
           {s.t && <text x={s.x} y={s.y + 5} textAnchor="middle" fontSize="14" fontWeight="900" fill="#fff">{s.t}</text>}
         </g>
       ))}
     </svg>
-    <figcaption className="mt-3 break-keep text-center text-[13px] font-bold leading-[1.6] text-[#17201e]/70">{caption}</figcaption>
+    <figcaption className="mt-3 break-keep text-center text-[13px] font-bold leading-[1.6] text-[#14203a]/70">{caption}</figcaption>
   </figure>
 );
 const floor = (x: number, marks: Record<number, [string, boolean]>): Seat[] => [5, 4, 3, 2, 1].map((f, i) => ({ x, y: 24 + i * 40, t: marks[f]?.[0], on: marks[f]?.[1] }));
@@ -38,16 +38,17 @@ export const GSAT_ARTICLES: JobArticle[] = [
         p('순서는 직무적합성 평가, GSAT, 면접, 건강검진이에요. 지원서를 내면 바로 GSAT를 보는 것이 아니라 직무적합성 평가를 먼저 지나야 해요. 지원서를 쓰는 동안 문제 풀이를 완전히 멈추면 결과가 나온 뒤 남는 시간이 짧으니, 하루 한 유형이라도 이어 가세요.')),
       sec('online', '집에서 보는 시험, 준비물이 달라요',
         p('GSAT는 2020년부터 온라인으로 치러요. 삼성의 안내에 따르면 혼자 있을 수 있는 공간, 컴퓨터, 그리고 시험 보는 모습을 비출 스마트폰이 필요하고, 인터넷은 적어도 세 시간 동안 끊기지 않아야 해요. 스마트폰은 다른 사람 이름으로 된 것도 괜찮아요.'),
-        ul('**예비소집에 꼭 참여하세요.** 시험 직전 주말에 열려요. 빠지면 시험 당일 응시가 제한될 수 있어요.', '**책상 위는 비워 두세요.** 2020년 응시자 안내를 전한 기사에서는 컴퓨터, 필기구, 풀이 용지, 휴대전화 거치대만 허용됐어요. 요즘 회차의 책상 규정은 공개 페이지에 없어서, 예비소집 때 받는 안내를 따라야 해요.', '**부정행위는 5년이에요.** 문제를 적거나 찍고, 다른 사람과 답을 주고받으면 결과가 무효가 되고 앞으로 5년 동안 지원할 수 없어요.'),
-        tip('화면 옆 종이에서 푸는 연습', '문제는 화면에 있고 풀이는 종이에 있어요. 시선이 계속 오가서 표의 줄을 잘못 읽기 쉬워요. 표를 옮겨 적지 말고, 필요한 두세 수만 적는 습관을 들이세요. [자료해석 연습](/job/practice/data)에서는 표의 칸을 눌러 표시할 수 있어요.')),
+        ul('**예비소집에 꼭 참여하세요.** 시험 직전 주말에 열려요. 빠지면 시험 당일 응시가 제한될 수 있어요.', '**책상 위는 비워 두세요.** 2020년 응시자 안내를 전한 기사에서는 컴퓨터, 필기구, 풀이 용지, 휴대전화 거치대만 허용됐어요.', '**부정행위는 5년이에요.** 문제를 적거나 찍고, 다른 사람과 답을 주고받으면 결과가 무효가 되고 앞으로 5년 동안 지원할 수 없어요.'),
+        p('**풀이는 종이에 써요.** 첫 온라인 시험이 있던 2020년 5월, 삼성은 응시자에게 문제풀이 용지와 스마트폰 거치대, 신분증 가리개가 든 꾸러미를 미리 보냈다고 데일리안이 전했어요. 뉴스투데이가 전한 응시자 매뉴얼에도 필기구와 풀이 용지가 허용 물품에 있고, 계산기는 없어요. 문제를 옮겨 적는 것은 부정행위로 봤어요. 다만 지금 삼성 채용 홈페이지의 채용 절차 안내에는 풀이 용지, 필기구, 계산기 이야기가 나오지 않아요. 요즘 회차도 같은지는 확인하지 못했으니, 예비소집 때 받는 안내를 따르세요.'),
+        tip('화면 옆 종이에서 푸는 연습', '문제는 화면에 있고 풀이는 종이에 있어요. 시선이 계속 오가서 표의 줄을 잘못 읽기 쉬워요. 표를 옮겨 적지 말고, 필요한 두세 수만 적는 습관을 들이세요. [자료해석 연습](/job/gsat/data)에서는 표의 칸을 눌러 표시할 수 있어요.')),
       sec('unknown', '아직 확인되지 않은 것',
         table(['자주 묻는 것', '지금 말할 수 있는 것'], [['틀리면 감점되나요?', '지금의 온라인 GSAT에 대해서는 공개 페이지에 언급이 없어요. 2018년과 2019년 오프라인 시험 때는 감점한다는 기사가 있었어요.'], ['계산기를 쓸 수 있나요?', '금지한다는 공식 문장은 못 찾았어요. 다만 기사에 실린 허용 물품에 없어요. 없다고 생각하고 연습하세요.'], ['몇 개 맞으면 붙나요?', '공개된 합격선은 찾지 못했어요. 돌아다니는 숫자는 추정이에요.']]),
         p('감점 여부를 모르는 상태에서 가장 안전한 태도는 **아는 문제를 빠뜨리지 않는 것**이에요. 찍을지 말지는 응시 안내문을 읽고 그날 정하면 돼요.')),
       sec('start', '처음이라면 이 순서로',
-        ol('아래 도형추리 문제를 풀어 보고, 문제의 생김새에 익숙해져요.', '[조건추리](/job/practice/condition)와 [자료해석](/job/practice/data)을 먼저 끝내요. 문항이 가장 많은 두 유형이에요.', '[GSAT형 모의고사](/job/mock/gsat-1)로 60분을 재 보고 약한 유형을 확인해요.', '[수리](/job/read/gsat-math)와 [추리](/job/read/gsat-reasoning) 글로 시간을 줄여요.')),
+        ol('아래 도형추리 문제를 풀어 보고, 문제의 생김새에 익숙해져요.', '[조건추리](/job/gsat/condition)와 [자료해석](/job/gsat/data)을 먼저 끝내요. 문항이 가장 많은 두 유형이에요.', '[GSAT형 모의고사](/job/mock/gsat-1)로 60분을 재 보고 약한 유형을 확인해요.', '[수리](/job/read/gsat-math)와 [추리](/job/read/gsat-reasoning) 글로 시간을 줄여요.')),
     ],
-    embeds: [{ after: 'start', question: 'fig-05' }], practice: ['condition', 'data', 'figure', 'syllogism'], related: ['gsat-reasoning', 'gsat-math', 'test-day'],
-    refs: [REF.sec, REF.process, REF.faq, REF.newdaily, REF.news2day, REF.news1, REF.dailian, REF.linkareer, { title: '한국일보, 2019-04-14 GSAT 시행 기사', url: 'https://www.hankookilbo.com/news/article/201904141269045701', note: '2019년 오프라인 시험의 감점 안내' }, { title: '서울경제, 2018년 9월 GSAT 기사', url: 'https://www.sedaily.com/article/12062791', note: '2018년 오프라인 시험의 감점' }],
+    embeds: [{ after: 'start', question: 'fig-05' }], practice: ['gsat/condition', 'gsat/data', 'gsat/figure', 'gsat/syllogism'], related: ['gsat-reasoning', 'gsat-math', 'test-day'],
+    refs: [REF.sec, REF.process, REF.faq, REF.newdaily, REF.news2day, REF.news1, REF.dailian, REF.desk2020, REF.linkareer, { title: '한국일보, 2019-04-14 GSAT 시행 기사', url: 'https://www.hankookilbo.com/news/article/201904141269045701', note: '2019년 오프라인 시험의 감점 안내' }, { title: '서울경제, 2018년 9월 GSAT 기사', url: 'https://www.sedaily.com/article/12062791', note: '2018년 오프라인 시험의 감점' }],
   },
   {
     slug: 'gsat-reasoning', updated: DAY, published: DAY, tag: 'GSAT',
@@ -72,7 +73,7 @@ export const GSAT_ARTICLES: JobArticle[] = [
         ul('명제에서 **역**을 고르기. 화살표가 맞는 보기가 보이면 방향을 한 번 더 확인해요.', '‘반드시 참’을 묻는데 **한 경우에서만 맞는** 보기를 고르기.', '‘항상 거짓’을 묻는데 ‘알 수 없는 것’을 고르기.', '도식에서 기호의 **순서**를 거꾸로 적용하기. ■ 다음 ●와 ● 다음 ■는 결과가 다를 수 있어요.'),
         tip('발문에 동그라미', '화면 시험이라 문제에 밑줄을 그을 수 없어요. 종이에 ‘참’, ‘거짓’, ‘가능’ 가운데 하나를 먼저 적고 푸세요. 2초가 한 문제를 지켜요.')),
     ],
-    embeds: [{ after: 'skip', question: 'cond-01' }, { after: 'trim', question: 'verb-06' }], practice: ['condition', 'syllogism', 'code', 'figure', 'verbal'], related: ['condition-drawing', 'gsat-math', 'wrong-answers'],
+    embeds: [{ after: 'skip', question: 'cond-01' }, { after: 'trim', question: 'verb-06' }], practice: ['gsat/condition', 'gsat/syllogism', 'gsat/code', 'gsat/figure', 'gsat/verbal'], related: ['condition-drawing', 'gsat-math', 'wrong-answers'],
     refs: [REF.newdaily, REF.news2day, REF.linkareer],
   },
   {
@@ -100,7 +101,7 @@ export const GSAT_ARTICLES: JobArticle[] = [
         ol('경우가 **둘**이면 그림을 두 개 그려요. 보기를 두 그림에 대 봐요.', '경우가 **셋 이상**이면 아직 쓰지 않은 조건이 있는지 먼저 확인해요.', '다 썼는데도 셋 이상이면 그리지 말고 보기를 거꾸로 넣어 봐요. ‘가능한 것’을 묻는 문제라면 이쪽이 더 빨라요.'),
         warn('그림을 지우지 마세요', '한 문제 안에 ‘만약 …라면’이 붙은 질문이 이어질 수 있어요. 첫 그림은 남겨 두고 옆에 새로 그리세요. 지웠다가 다시 그리는 시간이 새로 그리는 시간보다 길어요.')),
     ],
-    embeds: [{ after: 'block', question: 'cond-08' }, { after: 'case', question: 'cond-05' }], practice: ['condition', 'ncs-problem', 'syllogism'], related: ['gsat-reasoning', 'ncs-areas', 'wrong-answers'],
+    embeds: [{ after: 'block', question: 'cond-08' }, { after: 'case', question: 'cond-05' }], practice: ['gsat/condition', 'ncs/problem', 'gsat/syllogism'], related: ['gsat-reasoning', 'ncs-areas', 'wrong-answers'],
     refs: [],
   },
   {
@@ -128,7 +129,7 @@ export const GSAT_ARTICLES: JobArticle[] = [
         ul('**일률**: 10일과 15일이면 전체 일을 30으로 두세요. 하루에 3과 2예요. 분수가 사라져요.', '**증감**: 작년 500명에서 520명이 됐고 남자는 10% 늘고 여자는 5% 줄었다면, 식은 늘고 준 사람 수 20명으로만 세우세요.'),
         warn('중간값은 보기에 있어요', '올해를 물었는데 작년 값, 전체 기간을 물었는데 혼자 일한 기간. 풀다가 나온 숫자가 보기에 있다고 바로 고르지 말고, 발문의 마지막 낱말을 다시 보세요.')),
     ],
-    embeds: [{ after: 'leftover', question: 'data-10' }, { after: 'cannot', question: 'data-06' }], practice: ['data', 'math', 'ncs-math'], related: ['gsat-reasoning', 'gsat-guide', 'time-budget'],
+    embeds: [{ after: 'leftover', question: 'data-10' }, { after: 'cannot', question: 'data-06' }], practice: ['gsat/data', 'gsat/math', 'ncs/data'], related: ['gsat-reasoning', 'gsat-guide', 'time-budget'],
     refs: [REF.newdaily, REF.linkareer],
   },
 ];

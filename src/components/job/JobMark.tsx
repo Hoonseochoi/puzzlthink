@@ -3,8 +3,8 @@
  * Plain SVG, no hooks. `tone` sets the card's outline for a light or a dark surface.
  */
 export default function JobMark({ size = 24, uid = 'job', tone = 'light', className = '' }: { size?: number; uid?: string; tone?: 'light' | 'dark'; className?: string }) {
-  const edge = tone === 'dark' ? '#f3f0e8' : '#17201e';
-  const bubble = (x: number, y: number) => <rect key={`${x}-${y}`} x={x - 2.1} y={y - 3} width="4.2" height="6" rx="2.1" fill="none" stroke="#e4572e" strokeWidth="1.3" />;
+  const edge = tone === 'dark' ? '#eaf0fb' : '#14203a';
+  const bubble = (x: number, y: number) => <rect key={`${x}-${y}`} x={x - 2.1} y={y - 3} width="4.2" height="6" rx="2.1" fill="none" stroke="#2f5bd3" strokeWidth="1.3" />;
   const eye = (dx: number, dy: number) => <rect x={29.4 + dx - 1.25} y={27.6 + dy - 2.4} width="2.5" height="4.8" rx="1.25" transform={`rotate(-24 ${29.4 + dx} ${27.6 + dy})`} fill="#fff" />;
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" className={className}>
@@ -14,8 +14,8 @@ export default function JobMark({ size = 24, uid = 'job', tone = 'light', classN
       </defs>
       <g clipPath={`url(#${uid}-cd)`}>
         <rect x="8" y="4" width="32" height="40" fill="#fffdf6" />
-        <rect x="8" y="4" width="32" height="7.4" fill="#e4572e" />
-        {[17.6, 27.6, 37.6].map((y) => <rect key={y} x="8" y={y - 1} width="3.6" height="2" fill="#17201e" />)}
+        <rect x="8" y="4" width="32" height="7.4" fill="#2f5bd3" />
+        {[17.6, 27.6, 37.6].map((y) => <rect key={y} x="8" y={y - 1} width="3.6" height="2" fill="#14203a" />)}
       </g>
       {[17.6, 27.6, 37.6].flatMap((y) => [17, 24.2, 31.4].map((x) => y === 27.6 && x > 20 ? null : bubble(x, y)))}
       <rect x="8" y="4" width="32" height="40" rx="5" fill="none" stroke={edge} strokeWidth="2.4" />

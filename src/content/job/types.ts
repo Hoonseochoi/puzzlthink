@@ -6,7 +6,12 @@ import type { GTReference, GTSection } from '@/content/game-theory/types';
 export type JobTypeId =
   | 'syllogism' | 'condition' | 'figure' | 'code' | 'sequence' | 'verbal' // 추리
   | 'math' | 'data' // 수리
-  | 'ncs-problem' | 'ncs-math' | 'ncs-verbal'; // NCS
+  | 'document' | 'problem'; // 의사소통, 문제해결
+
+/** An exam of the section. A new one (SKCT, PSAT …) is an id here, an entry in exams.ts, its sets in info.ts and index.ts. */
+export type JobExamId = 'gsat' | 'ncs';
+/** A practice set: one question format as one exam asks it, with that exam's own questions and pace. Also its address. */
+export type JobSetId = `${JobExamId}/${JobTypeId}`;
 
 /**
  * A drawn figure: a family of cells (src/components/job/figures.tsx) and which of them are black ('1').
@@ -32,6 +37,7 @@ export type CodeFlow = { from: string; ops: string[]; to: string };
 export type JobQ = {
   id: string;
   type: JobTypeId;
+  exam: JobExamId;
   /** 1 (warm-up) to 3 (test level or above). */
   level: 1 | 2 | 3;
   /** Pace guide in seconds. */
@@ -73,25 +79,33 @@ export type JobQ = {
  * order the reader sees: 'mix' shuffles by the question's id (always the same way), 'num' sorts numbers, 'set' sorts
  * ㄱㄴㄷ sets by size, 'keep' leaves them (then `answer` must be given).
  */
-export type JobDraft = Omit<JobQ, 'answer' | 'type'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number };
+export type JobDraft = Omit<JobQ, 'answer' | 'type' | 'exam'> & { order?: 'mix' | 'num' | 'set' | 'keep'; answer?: number };
+
+/** What a set needs besides reading: nothing, the board on screen, or the memo pad (figures to work out). */
+export type JobWork = 'eye' | 'board' | 'memo';
 
 export type JobTypeInfo = {
+  exam: JobExamId;
   id: JobTypeId;
-  name: string;
-  /** Where it appears. */
-  exam: 'GSAT' | 'NCS' | '공통';
+  /** An area of the exam (exams.ts). */
   area: string;
+  name: string;
   /** One line for cards. */
   short: string;
+  /** Shown above the questions: what is asked, and the usual trap. */
+  how: string;
+  trap: string;
+  work: JobWork;
   meta: { title: string; description: string; keywords: string[] };
+  /** How to use the page's tools. */
   lead: string;
-  /** The guide under the set: how the type works, method, traps. */
+  /** The guide under the set: method, table of rules. */
   sections: GTSection[];
 };
 
 export type JobMock = {
   id: string;
-  exam: 'GSAT' | 'NCS';
+  exam: JobExamId;
   round: number;
   title: string;
   meta: { title: string; description: string; keywords: string[] };
@@ -115,7 +129,7 @@ export type JobArticle = {
   sections: GTSection[];
   /** Practice questions solved inside the article, after the section with this id. */
   embeds: { after: string; question: string }[];
-  practice: JobTypeId[];
+  practice: JobSetId[];
   related: string[];
   refs: GTReference[];
 };

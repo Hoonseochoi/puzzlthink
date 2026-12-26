@@ -26,7 +26,7 @@ export const STUDY_ARTICLES: JobArticle[] = [
         ul('하루가 밀리면 **그날 것을 버리고** 오늘 것을 해요. 밀린 것을 쌓으면 사흘 뒤에 계획을 통째로 버리게 돼요.', '사흘 넘게 밀리면 4주 계획을 2주 계획으로 바꿔요. 부끄러운 일이 아니라 남은 날에 맞는 계획으로 옮기는 거예요.', '지원서 마감이 끼어 있는 주는 처음부터 절반만 잡아요.'),
         note('이 계획의 근거', '하루 90분과 날짜 배분은 우리가 문제 수와 기준 시간을 바탕으로 제안하는 값이에요. 합격자 통계에서 나온 숫자가 아니에요. 자기 속도에 맞게 바꾸세요.')),
     ],
-    embeds: [{ after: 'zero', question: 'data-03' }], practice: ['condition', 'data', 'ncs-problem', 'code'], related: ['wrong-answers', 'time-budget', 'test-day'],
+    embeds: [{ after: 'zero', question: 'data-03' }], practice: ['gsat/condition', 'gsat/data', 'ncs/problem', 'gsat/code'], related: ['wrong-answers', 'time-budget', 'test-day'],
     refs: [],
   },
   {
@@ -55,7 +55,7 @@ export const STUDY_ARTICLES: JobArticle[] = [
         p('넘어가기는 시험장에서 갑자기 되지 않아요. 연습할 때부터 기준 시간을 넘으면 그 자리에서 멈추고 답을 고르세요. 맞혔더라도 시간을 넘겼으면 ‘다시 풀 문제’로 넣어요. 취업띵크의 연습 문제에는 문항마다 기준 시간이 있고, 넘으면 막대가 주황색으로 바뀌어요.'),
         p('아래 문제는 경우가 여럿이라 붙잡히기 쉬워요. 기준은 90초예요. 60초가 됐을 때 계속할지 넘어갈지 정해 보세요.')),
     ],
-    embeds: [{ after: 'train', question: 'cond-07' }], practice: ['condition', 'data', 'ncs-problem'], related: ['gsat-reasoning', 'ncs-shapes', 'study-plan'],
+    embeds: [{ after: 'train', question: 'cond-07' }], practice: ['gsat/condition', 'gsat/data', 'ncs/problem'], related: ['gsat-reasoning', 'ncs-shapes', 'study-plan'],
     refs: [],
   },
   {
@@ -82,7 +82,7 @@ export const STUDY_ARTICLES: JobArticle[] = [
         p('한 줄들이 쌓이면 까닭마다 몇 개인지 세어 보세요. 대부분 한두 가지에 몰려 있어요. ‘읽기’가 절반이면 문제를 더 푸는 것으로는 점수가 오르지 않아요. 발문을 적는 습관 하나가 새 문제집보다 나아요. ‘방법’이 많으면 그 유형의 풀이 글을 읽고, ‘시간’이 많으면 [시간 배분](/job/read/time-budget)을 다시 보세요.'),
         tip('바로 해 보기', '아래 문제에는 자주 고르는 오답이 두 개 숨어 있어요. 틀렸다면 까닭이 다섯 가운데 무엇인지 한 단어로 적어 보세요.')),
     ],
-    embeds: [{ after: 'count', question: 'nc-10' }], practice: ['syllogism', 'math', 'ncs-math'], related: ['study-plan', 'time-budget', 'gsat-math'],
+    embeds: [{ after: 'count', question: 'nc-10' }], practice: ['gsat/syllogism', 'gsat/math', 'ncs/math'], related: ['study-plan', 'time-budget', 'gsat-math'],
     refs: [],
   },
   {
@@ -109,7 +109,7 @@ export const STUDY_ARTICLES: JobArticle[] = [
       sec('after', '끝난 날 저녁에 할 일',
         ol('기억나는 유형과 시간이 모자랐던 자리를 세 줄로 적어요. 문제 내용을 온라인에 올리지는 마세요.', '다음 시험 날짜를 달력에 적어요.', '하루는 쉬어요.')),
     ],
-    embeds: [{ after: 'mind', question: 'syl-01' }], practice: ['syllogism', 'verbal', 'ncs-verbal'], related: ['gsat-guide', 'study-plan', 'time-budget'],
+    embeds: [{ after: 'mind', question: 'syl-01' }], practice: ['gsat/syllogism', 'gsat/verbal', 'ncs/document'], related: ['gsat-guide', 'study-plan', 'time-budget'],
     refs: [REF.process, REF.faq, REF.dailian],
   },
 ];

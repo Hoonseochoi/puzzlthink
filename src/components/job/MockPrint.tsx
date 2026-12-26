@@ -21,7 +21,7 @@ const CSS = (m: JobMock) => `
 .jp-sheet{width:210mm;max-width:100%;margin:0 auto 24px;padding:12mm;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.12)}
 @media (max-width:760px){.jp-sheet{padding:18px}.jp .jp-cols{columns:1}}
 @media print{
-  @page{size:A4;margin:15mm 11mm 14mm;@top-left{content:"${HEAD(m)}";font:700 8pt sans-serif}@top-right{content:"${m.exam}형 · 취업띵크";font:8pt sans-serif}@bottom-center{content:counter(page);font:8pt sans-serif}@bottom-right{content:"puzzlthink.com/job";font:7.5pt sans-serif;color:#777}}
+  @page{size:A4;margin:15mm 11mm 14mm;@top-left{content:"${HEAD(m)}";font:700 8pt sans-serif}@top-right{content:"${m.exam.toUpperCase()}형 · 취업띵크";font:8pt sans-serif}@bottom-center{content:counter(page);font:8pt sans-serif}@bottom-right{content:"puzzlthink.com/job";font:7.5pt sans-serif;color:#777}}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
   body *:not(:has(.jp)):not(.jp):not(.jp *){display:none!important}
   body :has(.jp){display:block!important;padding:0!important;margin:0!important;background:none!important;min-height:0!important;max-width:none!important}
@@ -47,7 +47,7 @@ function Question({ q, no }: { q: JobQ; no: number }) {
 function Title({ m, part }: { m: JobMock; part: string }) {
   return (
     <div className="mb-[6mm] border-y-[.8mm] border-[#111] py-[3mm] text-center">
-      <p className="text-[8.5pt] font-bold tracking-[.12em]">{m.exam}형 · 취업띵크</p>
+      <p className="text-[8.5pt] font-bold tracking-[.12em]">{m.exam.toUpperCase()}형 · 취업띵크</p>
       <p className="text-[19pt] font-black tracking-[-.04em]">{HEAD(m)}</p>
       <p className="mt-[.5mm] text-[10pt] font-bold">{part}</p>
     </div>

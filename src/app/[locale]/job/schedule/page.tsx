@@ -27,7 +27,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
   koOnly(locale, SCHEDULE_PATH);
   setRequestLocale(locale);
   return (
-    <main className="min-h-screen bg-[#f3f0e8] px-4 pb-24 pt-5 text-[#17201e] sm:px-5 sm:pt-8">
+    <main className="min-h-screen bg-[#eaf0fb] px-4 pb-24 pt-5 text-[#14203a] sm:px-5 sm:pt-8">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'Article', headline: '2027년 GSAT·NCS 채용 일정', description: DESC, inLanguage: 'ko', url: `${SITE_URL}/ko${SCHEDULE_PATH}`, image: thumbImages('ko', SCHEDULE_PATH), datePublished: CHECKED, dateModified: CHECKED, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: '채용 일정', path: SCHEDULE_PATH }]),
@@ -44,7 +44,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
             {EVENTS.map((e) => (
               <li key={`${e.from}${e.what}`} className="grid grid-cols-[1fr_auto] gap-x-3 py-3.5">
                 <div>
-                  <p className="text-[13px] font-black text-[#c4421d]">{dayKo(e.from)}{e.to && ` ~ ${dayKo(e.to)}`}</p>
+                  <p className="text-[13px] font-black text-[#2349b3]">{dayKo(e.from)}{e.to && ` ~ ${dayKo(e.to)}`}</p>
                   <p className="mt-0.5 break-keep text-[15.5px] font-black">{e.what}</p>
                   <p className="mt-0.5 break-keep text-[13px] leading-[1.7] text-black/60">{e.note} <Src href={e.url}>출처: {e.src}</Src></p>
                 </div>
@@ -92,7 +92,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
             '**접수 시작일보다 마감 시각을 적으세요.** 마감은 오후 3시나 5시처럼 자정이 아닌 곳이 많아요. 달력에는 마감 전날을 ‘마감’으로 적어 두면 안전해요.',
             '**필기 과목 이름이 바뀌었는지 확인하세요.** 2026년에 직업기초능력이 직업공통능력으로 바뀌면서, 새 표준으로 내는 기관과 예전 표준을 쓰는 기관이 섞여 있어요. [바뀐 NCS 정리](/job/read/ncs-guide)에서 어느 기관이 무엇을 쓰는지 볼 수 있어요.',
           ]} />
-          <Link href={readPath('study-plan')} className="mt-6 inline-flex h-12 items-center rounded-2xl bg-[#17201e] px-5 text-[14.5px] font-black text-white">시험까지 남은 날로 계획 짜기</Link>
+          <Link href={readPath('study-plan')} className="mt-6 inline-flex h-12 items-center rounded-2xl bg-[#14203a] px-5 text-[14.5px] font-black text-white">시험까지 남은 날로 계획 짜기</Link>
         </section>
         <Unofficial className="mt-10 border-t border-black/10 pt-5" />
       </div>
