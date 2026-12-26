@@ -26,6 +26,7 @@ import { Piece } from '../CompetitionBoard';
 import { FitTile } from '../FitTile';
 import IconCollectionLink from '../IconCollectionLink';
 import LabLink from '../LabLink';
+import JobBanner from '../job/JobBanner';
 import JobLink from '../job/JobLink';
 import OpenMatchCard from '../OpenMatchCard';
 import { ShareEventStrip } from '../ShareEvent';
@@ -258,6 +259,9 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
           </section>
 
           <div className={`mt-6 lg:mt-8 ${PAD}`}><AdSlot placement="top" card="h-[100px] lg:h-[90px]" /></div>
+
+          {/* 취업띵크: our own banner, set apart from the ad above by a full gap */}
+          <JobBanner uid="job-home-banner" className="mx-4 mt-6 sm:mx-6 lg:mx-0 lg:mt-8" />
 
           {fresh.length > 0 && (
             <section className={`${SEC} ${LATER}`}>
