@@ -123,6 +123,10 @@ export default function HalfRun({ t, mode, music, onClose, onPractice }: { t: Ha
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [phase, go]);
 
+  // the tenth cut: its numbers have a moment, then the result comes by itself (a tap is quicker)
+  const over = phase === 'said' && answer === 'ok' && !next && !asking;
+  useEffect(() => { if (!over) return; const id = window.setTimeout(() => void go(), 1900); return () => window.clearTimeout(id); }, [over, go]);
+
   const leave = useCallback(() => { if (playing && cuts.length > 0) setAsking((a) => !a); else onClose(); }, [playing, cuts.length, onClose]);
   useBack(leave);
 

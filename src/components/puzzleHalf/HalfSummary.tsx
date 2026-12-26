@@ -85,7 +85,7 @@ export default function HalfSummary({ t, cuts, outcome, day, tol, guest, fresh, 
         </dl>
         {outcome?.flag && <p className="mt-2 break-keep rounded-2xl bg-white/[.06] px-3 py-2 text-center text-[12px] font-bold text-white/70">{t('flagged')}</p>}
 
-        <ResultAd placement="puzzle" delayMs={fresh ? 1600 : 0} className="mt-3" />
+        <ResultAd placement="puzzle" delayMs={fresh ? (rank ? 2400 : 1600) : 0 /* after the confetti: nothing may fall over an ad */} className="mt-3" />
         <div className="space-y-2">
           {guest && <div className="rounded-2xl bg-white/[.07] p-3.5"><p className="mb-2.5 break-keep text-center text-[13px] font-bold leading-[19px] text-white/80">{t('guestDone')}</p><AuthButton full source="puzzle_half" /></div>}
           <button type="button" onClick={onPractice} data-half-practice className="hf-cta flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-[16px] font-black"><Shuffle size={18} />{t('toPractice')}</button>
