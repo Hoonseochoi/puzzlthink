@@ -8,6 +8,7 @@ import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
 import GameUpdates from '@/components/GameUpdates';
+import { RegionWarMusic } from '@/components/gameMusic';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { refreshRegionTags } from '@/components/RegionTag';
 import { Stone } from '@/components/StoneAvatar';
@@ -314,7 +315,7 @@ export default function RegionWar() {
     <div className={SHELL} style={{ ...accentVars(ACCENT), backgroundImage: fog('143, 124, 255') }}>
       <Shards tint="#2a2450" />
       <GameHeader backHref="/" backLabel={t('back')} title={<><span className="sm:hidden">{t('headerTitle')}</span><span className="hidden sm:inline">{t('title')}</span></>} subtitle={t('subtitle')}>
-        <GameUpdates game="region_war" /><BugReport /><LanguageSwitcher compact dark />
+        <RegionWarMusic playing={playing} /><GameUpdates game="region_war" /><BugReport /><LanguageSwitcher compact dark />
       </GameHeader>
 
       {fairShown && !playing && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-5" role="dialog" aria-modal="true" aria-labelledby="rw-fair-title" onClick={closeFair}>

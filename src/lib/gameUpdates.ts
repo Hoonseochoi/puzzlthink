@@ -66,6 +66,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐띵크 지역대전', en: 'PUZZLTHINK Region War' },
     items: [
       {
+        date: '12/27', icon: Music2,
+        ko: { title: '지역대전에 배경음악이 생겼어요', desc: '지도에서는 새해 아침 행진 같은 음악이, 칸을 푸는 동안에는 더 잔잔한 음악이 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'Background music in the Region War', desc: 'A New Year march on the map, and a calmer track while you solve a cell. The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
+      },
+      {
         date: '12/27', icon: Swords,
         ko: { title: '2027 새해 지역대전: 여덟 게임이 한 지도에 섞여요', desc: '라이트업·노노그램·퍼즐 스너그·컬러 잇기·육각 슬리더링크가 새로 들어왔고, 금빛 칸은 더 어려운 판이라 3점이에요. 처음 보는 게임은 칸의 「하는 법」에서 바로 익힐 수 있고, 참가하면 새해 아이콘을 드려요.' },
         en: { title: '2027 New Year Region War: eight games on one map', desc: 'Light Up, Nonogram, Puzzle Snug, Color Link and Hex Slitherlink join the map, and gold cells hold harder boards worth 3 points. New to a game? "How to play" on the cell teaches it, and taking part earns a New Year icon.' },
