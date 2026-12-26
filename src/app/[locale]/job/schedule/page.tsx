@@ -74,7 +74,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
             <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th><th className={TH}>공고</th></tr></thead>
             <tbody>{AGENCIES.map(([n, a, b, idx]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{a}</td><td className={`${TD} whitespace-nowrap`}>{b}</td><td className={`${TD} whitespace-nowrap`}><Src href={`https://job.alio.go.kr/recruitview.do?idx=${idx}`}>하반기 공고</Src></td></tr>)}</tbody>
           </Box>
-          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">공고에 적힌 예정일이에요. 나중에 바뀌었는지는 확인하지 않았어요. 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
+          <p className="mt-2 break-keep text-[12.5px] leading-[1.7] text-black/55">하반기 날짜는 연결된 공고에 적힌 예정일이에요. 상반기 날짜에는 공고 링크를 달지 못했어요. 모두 지난 날짜이니 시기를 가늠하는 데만 쓰세요. 나중에 바뀌었는지는 확인하지 않았고, 인천국제공항공사는 상반기 공고를 찾지 못했어요.</p>
         </section>
 
         <section className="mt-12">
@@ -90,7 +90,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
           <h2 className={`mb-3 ${H2}`}>일정을 놓치지 않으려면</h2>
           <Prose items={[
             '**공공기관은 잡알리오를 먼저 보세요.** [잡알리오](https://job.alio.go.kr)에는 공공기관 채용 공고가 모이고, 첨부된 공고문에 필기 과목과 시간까지 적혀 있어요. 관심 기관은 채용 누리집의 알림도 함께 켜 두세요.',
-            '**접수 시작일보다 마감 시각을 적으세요.** 마감은 오후 3시나 5시처럼 자정이 아닌 곳이 많아요. 달력에는 마감 전날을 ‘마감’으로 적어 두면 안전해요.',
+            '**접수 시작일보다 마감 시각을 적으세요.** 마감은 오전 10시나 오후 3시처럼 자정이 아닌 곳이 많아요. 달력에는 마감 전날을 ‘마감’으로 적어 두면 안전해요.',
             '**필기 과목 이름이 바뀌었는지 확인하세요.** 2026년에 직업기초능력이 직업공통능력으로 바뀌면서, 새 표준으로 내는 기관과 예전 표준을 쓰는 기관이 섞여 있어요. [바뀐 NCS 정리](/job/read/ncs-guide)에서 어느 기관이 무엇을 쓰는지 볼 수 있어요.',
           ]} />
           <Link href={readPath('study-plan')} className="mt-6 inline-flex h-12 items-center rounded-2xl bg-[#14203a] px-5 text-[14.5px] font-black text-white">시험까지 남은 날로 계획 짜기</Link>

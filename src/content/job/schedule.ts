@@ -7,15 +7,15 @@ export type JobEvent = { from: string; to?: string; what: string; who: string; k
 const MPM = { url: 'https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease/?cntId=4360&mode=view', src: '인사혁신처' };
 const alio = (idx: number) => ({ url: `https://job.alio.go.kr/recruitview.do?idx=${idx}`, src: '잡알리오 공고' });
 export const EVENTS: JobEvent[] = [
-  { from: '2026-12-29', to: '2027-01-06', what: '한국남동발전 신입 채용 접수', who: '한국남동발전', kind: '공공기관', note: '필기 과목 이름이 새 표준인 직업공통능력을 따라요.', ...alio(308291) },
+  { from: '2026-12-29', to: '2027-01-06', what: '한국남동발전 신입 채용 접수', who: '한국남동발전', kind: '공공기관', note: '마감은 1월 6일 오전 10시예요. 사무 직군의 필기 과목은 새 표준인 직업공통능력 이름을 따라요.', ...alio(308291) },
   { from: '2027-01-16', what: '한전원자력연료 필기시험', who: '한전원자력연료', kind: '공공기관', note: '접수는 끝났어요.', ...alio(307733) },
-  { from: '2027-01-18', to: '2027-01-22', what: 'PSAT 심화 원서 접수', who: '인사혁신처', kind: '공무원', note: '5급 공채 1차를 대신하는 시험이에요. 공채 원서와 따로 내야 해요.', ...MPM },
-  { from: '2027-01-19', to: '2027-01-21', what: '2027 공공기관 채용정보박람회', who: '재정경제부', kind: '행사', note: '서울 양재 aT센터, 10시~18시.', url: 'https://www.publicjob.kr/expo/expo_01', src: '박람회 누리집' },
+  { from: '2027-01-18', to: '2027-01-22', what: 'PSAT 심화 원서 접수', who: '인사혁신처', kind: '공무원', note: '5급 공채 1차를 대신하는 시험이에요. 5급 공채 원서는 3월 4일~8일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...MPM },
+  { from: '2027-01-19', to: '2027-01-21', what: '2027 공공기관 채용정보박람회', who: '재정경제부', kind: '행사', note: '서울 양재 aT센터, 10시~18시. 마지막 날은 17시까지예요.', url: 'https://www.publicjob.kr/expo/expo_01', src: '박람회 누리집' },
   { from: '2027-01-25', to: '2027-01-29', what: '국가직 9급 공채 원서 접수', who: '인사혁신처', kind: '공무원', ...MPM },
   { from: '2027-02-13', what: '한국남동발전 신입 필기시험', who: '한국남동발전', kind: '공공기관', note: '사무 50문항 60분, 기술 55문항 60분.', ...alio(308291) },
   { from: '2027-02-27', what: 'PSAT 심화 시험', who: '인사혁신처', kind: '공무원', ...MPM },
   { from: '2027-03-27', what: '국가직 9급 공채 필기시험', who: '인사혁신처', kind: '공무원', ...MPM },
-  { from: '2027-05-17', to: '2027-05-21', what: 'PSAT 기본 원서 접수', who: '인사혁신처', kind: '공무원', note: '7급 공채 1차를 대신하는 시험이에요.', ...MPM },
+  { from: '2027-05-17', to: '2027-05-21', what: 'PSAT 기본 원서 접수', who: '인사혁신처', kind: '공무원', note: '7급 공채 1차를 대신하는 시험이에요. 7급 공채 원서는 7월 12일~16일에 따로 내야 하고, 영어·한국사 대체 성적은 그 마감일까지 발표된 것만 인정돼요.', ...MPM },
   { from: '2027-07-10', what: 'PSAT 기본 시험', who: '인사혁신처', kind: '공무원', ...MPM },
   { from: '2027-10-02', what: '국가직 7급 공채 2차 필기시험', who: '인사혁신처', kind: '공무원', ...MPM },
 ];
@@ -46,9 +46,9 @@ export const AGENCIES: [string, string, string, number][] = [
 /** Other companies in the second half of 2026: [이름, 시험, 접수, 메모, 주소]. */
 export const COMPANIES: [string, string, string, string, string][] = [
   ['SK하이닉스', 'SKCT', '8/20~26', '접수 날짜는 신문 기사 기준이에요.', 'https://www.khan.co.kr/article/202607300836001'],
-  ['포스코그룹', 'PAT', '9/1~16', '계열사에 따라 PAT를 보지 않는 곳도 있어요.', 'https://newsroom.posco.com/kr/포스코그룹-트리플-코어-위한-미래-인재-확보-나선다/'],
+  ['포스코그룹', 'PAT', '9/1~16', '마감은 9/16 오후 3시였어요. 인적성검사(PAT)를 보는지는 계열사 공고에서 확인하세요.', 'https://newsroom.posco.com/kr/포스코그룹-트리플-코어-위한-미래-인재-확보-나선다/'],
   ['롯데캐피탈', 'L-TAB', '9/1~21', '롯데는 계열사마다 날짜가 달라요. 이 공고의 시험은 10/19~24 사이였어요.', 'https://recruit.lotte.co.kr/apply/announcement/detail/21932192'],
-  ['CJ그룹', '테스트 전형', '9/16~30', '상반기 접수는 3/18~4/1이었어요.', 'https://cjnews.cj.net/cj-2026년-하반기-신입사원-공개-채용-시작/'],
+  ['CJ그룹', '테스트 전형', '9/16~30', '상반기 접수는 3/18~4/1이었어요(신문 기사 기준).', 'https://cjnews.cj.net/cj-2026년-하반기-신입사원-공개-채용-시작/'],
 ];
 
 const DAY = '일월화수목금토';
