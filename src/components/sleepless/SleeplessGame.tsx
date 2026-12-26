@@ -596,7 +596,10 @@ function Desk({ onExit }: { onExit: () => void }) {
   };
 
   // a lock, met in the tab it was opened in
-  const lockPanel = spec && sheetHere ? <div data-lock={spec.id} className="absolute inset-0 overflow-y-auto">
+  // A lock needs its own dark ground. The scene tab draws no wash, so without this the venue art behind shows
+  // straight through, and a lock that brings no panel of its own — a record being narrowed down, say — leaves its
+  // small grey text sitting on a lit picture. The locks that build a panel themselves only gain contrast from it.
+  const lockPanel = spec && sheetHere ? <div data-lock={spec.id} className="absolute inset-0 overflow-y-auto bg-[#070d18]/92 backdrop-blur-[2px]">
     {<div className="mx-auto w-full max-w-[520px] px-4 pb-8 pt-3">
         <div className="mb-3 flex items-center gap-2">
           <button type="button" aria-label="잠금 닫기" data-lock-back onClick={() => setSheet(null)} className="ms-press grid h-9 w-9 place-items-center rounded-full bg-white/10"><ChevronLeft size={18} /></button>
@@ -741,7 +744,11 @@ function Desk({ onExit }: { onExit: () => void }) {
       {curtain && cuts.length === 0 && talk.length === 0 && <Curtain text={curtain} onDone={() => setCurtain(null)} />}
       {notes.length > 0 && cuts.length === 0 && talk.length === 0 && !curtain && !talkTo && <NotifyBanner key={notes.length} note={notes[0]} onDone={() => setNotes((p) => p.slice(1))}
         onGo={notes[0].at ? () => { const to = notes[0].at!; setNotes((p) => p.slice(1)); go(to); } : undefined} />}
-      {tick && !talk.length && !cuts.length && !talkTo && !actCard && <div className="ms-fade-up pointer-events-none fixed inset-x-0 top-[max(env(safe-area-inset-top),0px)] z-[99] mx-auto mt-[9px] flex w-fit items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 font-mono text-[12px] font-black ring-1 ring-[#7fd8ff]/60">
+      {/* The time-moved pill is centred on the whole width, so at the top it had the bar's own chips to its left and
+          right and cut the magnifier count in half on a phone. Every row up there is spoken for — the bar, then a
+          screen's title — so it says its piece from the bottom, the same place the other passing notices use, just
+          above the toast line so the two can stack rather than sit on each other. */}
+      {tick && !talk.length && !cuts.length && !talkTo && !actCard && <div className="ms-fade-up pointer-events-none fixed inset-x-0 bottom-[132px] z-[99] mx-auto flex w-fit items-center gap-1.5 rounded-full bg-[#0b1220] px-3 py-1.5 font-mono text-[12px] font-black ring-1 ring-[#7fd8ff]/60">
         <Clock size={14} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={14} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span>
       </div>}
       {run.askResume && <Sheet title="이어서 할까요?" onClose={() => run.setAskResume(false)}>
