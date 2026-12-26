@@ -6,13 +6,15 @@
 import { useState } from 'react';
 
 /** A picture under public/, or a data URL the server sent. While it is not there, `fallback` is drawn in its place. */
-export function Art3({ src, className, fallback, draggable }: {
+export function Art3({ src, className, fallback, draggable, style }: {
   src: string; className?: string; fallback?: React.ReactNode; draggable?: boolean;
+  /** Where to put it and how big, for a close-up: the picture is blown up and slid behind a smaller frame. */
+  style?: React.CSSProperties;
 }) {
   const [gone, setGone] = useState(false);
   if (gone) return <>{fallback ?? <ArtGap className={className} />}</>;
   // eslint-disable-next-line @next/next/no-img-element -- a fixed webp under public/ (or a data URL), no text in it
-  return <img src={src} alt="" className={className} draggable={draggable} onError={() => setGone(true)} />;
+  return <img src={src} alt="" className={className} style={style} draggable={draggable} onError={() => setGone(true)} />;
 }
 
 /** The hole itself: the box the picture would fill, in the room's own colours. */

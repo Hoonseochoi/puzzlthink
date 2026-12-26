@@ -365,6 +365,8 @@ export type Spot3 = {
   lock?: string;
   /** A device found here (an evidence bag): tapping takes it out and opens it. */
   device?: string;
+  /** EP.3: the close-up this belongs to (Scene3.closeups). Such a spot is met in that close-up, not in the room. */
+  in?: string;
   /** A room it goes into (a hatch, a door). */
   room?: string;
   /** Drawn only once this lock is solved, and only until `until` is. */
@@ -372,7 +374,16 @@ export type Spot3 = {
 };
 /** EP.3: a picture to look around in: public art `pic`, or a held card's server-kept picture `card`. `misses`: what the
  *  analyst mutters on a tap that hits nothing. */
-export type Scene3 = { pic?: string; card?: string; spots: Spot3[]; misses?: string[] };
+export type Scene3 = { pic?: string; card?: string; spots: Spot3[]; misses?: string[];
+  /** EP.3: parts of the picture worth stepping up to. Some things in a room are small and sit right against each
+   *  other — a row of panels down one cabinet door — so at a phone's width their boxes come out smaller than a
+   *  fingertip and no amount of padding can help, because the space between them belongs to the next one along.
+   *  A close-up is the author saying「this corner needs its own screen」: the same picture cropped to that corner and
+   *  shown full width, with the spots that live there. In the room they are not drawn one by one; the corner itself
+   *  is what the player taps. Given in the same percentages as a spot. */
+  closeups?: Closeup3[] };
+/** EP.3: a corner of a picture, shown on its own so what is in it can be seen and tapped. */
+export type Closeup3 = { id: string; label: string; x: number; y: number; w: number; h: number };
 /** EP.3: one question in the notebook. Answered when every card in `cards` is found, when `line` (a statement's line) is
  *  broken, or when `lock` is solved; a question with a lock other than a code lock offers 「추리하기」 once its cards are
  *  found. `a`: the answer the notebook writes (a lock's answer comes with its reveal instead, Ep3Reveal.answers). */
