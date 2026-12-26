@@ -40,6 +40,7 @@ import { type Races, pushRecent, useMe, useRaces } from './homeData';
 import { homeClick } from './homeClick';
 import HomeCatalogue, { type Pick } from './HomeCatalogue';
 import HomeDaily from './HomeDaily';
+import HomeLab, { type LabPick } from './HomeLab';
 import HomeHero from './HomeHero';
 import HomeNow, { useRooms } from './HomeNow';
 import HomeProof from './HomeProof';
@@ -137,7 +138,7 @@ function CrimeCard({ className = '' }: { className?: string }) {
   );
 }
 
-export default function HomeToday({ shows }: { shows: ShowCounts }) {
+export default function HomeToday({ shows, lab }: { shows: ShowCounts; lab: LabPick[] }) {
   const t = useTranslations('HomeToday');
   const th = useTranslations('HomeApp');
   const tc = useTranslations('Common');
@@ -240,6 +241,9 @@ export default function HomeToday({ shows }: { shows: ShowCounts }) {
             <SectionHead title={t('chart')} note={t('chartNote')} />
             <Shelf label={t('chart')} className="mt-2.5 [&>ul]:pb-0">{chart.slice(0, 10).map((g, i) => <ChartTile key={g.id} game={g} place={i + 1} sub={genre(g.id)} top={tops.get(g.id)} />)}</Shelf>
           </section>
+
+          {/* 퍼띵 연구소: the day's HYPE articles and the newest columns (owner 12/27, between the chart and the shows) */}
+          <HomeLab latest={lab} className={`${SEC} ${LATER}`} />
 
           {/* the shows */}
           <section className={`${SEC} ${LATER}`}>
