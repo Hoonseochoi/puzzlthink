@@ -38,6 +38,10 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 const FINAL = /rate|sign_in|permission denied|JWT|not_found|not_ready|order|closed|cut/;
 
 export const halfLobby = () => rpc<HalfLobby>('half_lobby');
+let top3: Promise<HalfTop[]> | null = null;
+export type HalfTop = { rank: number; name: string | null; stone: string | null; acc: number };
+/** Today's first three, for the home banner (half_top3): asked once per page load, [] when nobody has finished or on a bad line. */
+export const halfTop3 = () => (top3 ??= rpc<HalfTop[]>('half_top3').then((r) => (Array.isArray(r.data) ? r.data : [])));
 /** Today's run (made by the first call), or `day` = yesterday's, still open for a few minutes after midnight. */
 export const halfStart = (day?: string) => rpc<HalfRunView>('half_start', day ? { p_day: day } : {});
 /** The shape is on the screen: its clock starts. */

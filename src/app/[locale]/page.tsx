@@ -27,7 +27,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tc = await getTranslations({ locale, namespace: 'Common' });
   const shows = Object.fromEntries(buildWorlds(locale === 'en' ? 'en' : 'ko').map((w) => [w.id, w.playable.length])) as ShowCounts;
   // 퍼띵 연구소's newest columns for the home: titles and paths only, so the home's bundle never carries the articles.
-  const lab: LabPick[] = newestArticles(labCategories(locale), 6).map((a) => ({
+  const lab: LabPick[] = newestArticles(labCategories(locale), 8).map((a) => ({
     key: a.key, path: a.path, title: a.title, tag: a.series?.title ?? '', cat: a.category === 'gameTheory' ? 'gameTheory' : 'devlog', date: a.date ? a.date.slice(5).replace('-', '.') : '',
   }));
   return (

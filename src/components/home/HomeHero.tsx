@@ -5,7 +5,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ChevronLeft, ChevronRight, Scissors, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, teamName, teamOf } from '@/lib/regionWar';
+import { type HalfTop, halfTop3 } from '@/lib/halfApi';
+import { accOf } from '@/lib/half/share';
 import { useAuth } from '../AuthProvider';
+import { Stone } from '../StoneAvatar';
 import SkinDecor, { SkinPattern, useHeroSkin } from '../BannerSkin';
 import { MiniBoard } from '../slitherlink/region/MiniBoard';
 import TowerArt from '../puzzleTower/TowerArt';
@@ -48,6 +51,9 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const [ready, setReady] = useState(false);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => { const id = window.setTimeout(() => setReady(true), 0); return () => window.clearTimeout(id); }, []);
+  // 퍼즐하프's card: today's first three (owner 12/27), once somebody has finished the day
+  const [halfTop, setHalfTop] = useState<HalfTop[]>([]);
+  useEffect(() => { let alive = true; halfTop3().then((rows) => { if (alive) setHalfTop(rows); }); return () => { alive = false; }; }, []);
 
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const ends = left(region);
@@ -55,6 +61,20 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   // 퍼즐하프 first (owner 12/27): 오늘의 하프, with the cut playing on a loop. Fixed colours: this card is in the stored HTML.
   cards.push({
     key: 'half', href: '/puzzle-half', icon: <Scissors size={13} />, tag: t('halfTag'), title: t('halfTitle'), sub: t('halfSub'), subLong: t('halfSubLong'), cta: t('halfCta'),
+    leader: halfTop.length ? (
+      <span className="flex w-full min-w-0 flex-col gap-[3px]">
+        {halfTop.map((r) => (
+          <span key={r.rank} className="flex min-w-0 items-center gap-1.5 text-[11.5px] font-black leading-4 tracking-[-0.02em] lg:text-[13px]">
+            <i className={`w-2.5 shrink-0 text-center font-mono not-italic ${r.rank === 1 ? 'text-[#ffd15c]' : 'text-white/55'}`}>{r.rank}</i>
+            <Stone name={r.name ?? '?'} size={16} stone={r.stone} />
+            <span className="min-w-0 max-w-[92px] truncate lg:max-w-[180px]">{r.name ?? '—'}</span>
+            <span className="shrink-0 font-mono text-[10.5px] text-[#ffd15c] lg:text-[12px]">{accOf(r.acc)}</span>
+          </span>
+        ))}
+        {/* while the day's list is short the line of what the game is stays under it */}
+        {halfTop.length < 3 && <span className={`mt-1 break-keep text-[12px] font-bold leading-4 text-white/75 lg:text-[13.5px] lg:leading-5 ${halfTop.length === 1 ? 'line-clamp-2' : 'line-clamp-1'}`}>{t('halfSub')}</span>}
+      </span>
+    ) : undefined,
     bg: 'radial-gradient(75% 90% at 62% 50%, rgba(255,107,87,.3), transparent 70%), radial-gradient(70% 95% at 100% 55%, rgba(63,140,255,.42), transparent 72%), #150e1f', accent: '#ffd15c', ink: '#1d1024', decor: null,
     art: <HalfHeroArt className="absolute -bottom-3 -right-5 h-[186px] w-[186px] sm:right-6 sm:h-[240px] sm:w-[240px] lg:bottom-auto lg:right-10 lg:top-1/2 lg:h-[320px] lg:w-[320px] lg:-translate-y-1/2 xl:right-24 xl:h-[350px] xl:w-[350px]" />,
   });
