@@ -301,7 +301,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       if (!c) return s.wait ?? '…지금은 잘 모르겠어.';
       const isNew = !foundCards.has(c.id);
       file([c.id]);
-      play(isNew ? 'unlock' : 'tap');
+      play(isNew ? 'clue' : 'tap');
       if (isNew) { buzz([12]); setToast(`수첩에 적었어요 · ${c.title}`); }
       openCard(c);
       return null;

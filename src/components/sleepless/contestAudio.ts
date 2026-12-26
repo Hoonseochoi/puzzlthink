@@ -169,7 +169,7 @@ export function setContestMusic(id: MusicId | null) {
 
 export type SfxId = 'ui-tap' | 'tap-wood' | 'zoom-in' | 'paper-turn' | 'pen-write' | 'glass-down' | 'card-get'
   | 'card-key' | 'combine-ok' | 'combine-no' | 'cell-o' | 'cell-x' | 'board-done' | 'board-clear' | 'dial-click'
-  | 'stage-clear' | 'wrong-lock' | 'lock-open' | 'counter-tick' | 'card-beep' | 'tablet-tap' | 'screen-on'
+  | 'stage-clear' | 'wrong-lock' | 'lock-chime' | 'card-found' | 'counter-tick' | 'card-beep' | 'tablet-tap' | 'screen-on'
   | 'phone-ring' | 'wind-gust' | 'cable-wind' | 'act-card' | 'hint-open' | 'reveal' | 'warrant-stamp'
   | 'ending-true' | 'ending-wrong';
 
@@ -214,17 +214,22 @@ export function setContestWind(on: boolean, vol = 0.35) {
 
 // ── standing in for the synthesised effects ──────────────────────────────────────────────────────────────────────
 
-/** The engine's own effects → the recorded ones. An effect with no file here keeps the synthesised sound. */
+/** The engine's own effects → the recorded ones. An effect with no file here keeps the synthesised sound.
+ *  `card-found` and `lock-chime` are short celesta phrases cut from a generated track (2026-12-26); the synthesised
+ *  `lock-open` they replace ended in a hinge creak that sounded like an animal. */
 const FOR_SFX: Partial<Record<Sfx, SfxId>> = {
-  tap: 'ui-tap', open: 'paper-turn', flip: 'paper-turn', clue: 'card-get', unlock: 'lock-open', wrong: 'wrong-lock',
+  tap: 'ui-tap', open: 'paper-turn', flip: 'paper-turn', clue: 'card-found', unlock: 'lock-chime', wrong: 'wrong-lock',
   token: 'reveal', stamp: 'warrant-stamp', whoosh: 'act-card', notify: 'phone-ring',
 };
 
+let warmed = false;
 /** Asked by sfx.play before it synthesises. A recorded effect only takes over once its file is in hand: the first
  *  time one is asked for it is fetched and the synthesised sound plays, so nothing is ever silent while waiting. */
 function recorded(kind: Sfx): boolean {
   const id = FOR_SFX[kind];
   if (!id || quiet()) return false;
+  // the two sounds a find is made of are fetched with the first tap (32 KB), so the first find already has them
+  if (!warmed) { warmed = true; for (const w of ['card-found', 'lock-chime'] as SfxId[]) void load(`${DIR}/sfx/${w}.m4a`); }
   const url = `${DIR}/sfx/${id}.m4a`;
   const had = buffers.get(url);
   if (had === undefined) { void load(url); return false; }   // not fetched yet: let the synth play this once
