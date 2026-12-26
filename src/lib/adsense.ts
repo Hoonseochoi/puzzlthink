@@ -31,7 +31,8 @@ export const AD_SLOTS = {
    *  논리 퍼즐, 기록실, 헬, 퍼즐의 탑) through AdBand. */
   list: process.env.NEXT_PUBLIC_ADSENSE_SLOT_LIST?.trim() || '',
   /** Desktop only: a unit (300px or 160px wide) in the right margin of article, list and game entry pages, the tower
-   *  and puzzle lobbies (SideStickyAd). AdSense unit pt-sticky-top. */
+   *  and puzzle lobbies (SideStickyAd); and the one unit on the mock exam screen, on phones too (job/ExamAd). AdSense unit
+   *  pt-sticky-top. */
   stickySide: process.env.NEXT_PUBLIC_ADSENSE_SLOT_STICKY?.trim() || '',
   /** A solo puzzle's lobby on phones, under the 새로운 맵 start button (PuzzleLobbyAd). It reuses AdSense unit pt-howto,
    *  which had no place since the how-to-play section's ad was taken off (12/21: almost never seen). */

@@ -66,7 +66,7 @@ export default function MemoPad({ id, onClose, fixed = false }: { id: string; on
   const tool = 'flex h-10 items-center gap-1 rounded-lg px-2.5 text-[12.5px] font-black disabled:opacity-35';
 
   return (
-    <section aria-label="메모지" data-job-memo className={`${fixed ? 'fixed inset-x-0 bottom-0 z-[70] mx-auto max-w-3xl rounded-t-[18px] shadow-[0_-10px_30px_rgba(20,32,58,.22)]' : 'shrink-0'} flex flex-col overflow-hidden border-t-2 border-[#2f5bd3] bg-[#fffef8] text-[#14203a] ${tall ? 'h-[58dvh]' : 'h-[38dvh]'}`}>
+    <section aria-label="메모지" data-job-memo className={`${fixed ? 'fixed inset-x-0 bottom-0 z-[70] mx-auto max-w-3xl rounded-t-[18px] shadow-[0_-10px_30px_rgba(20,32,58,.22)]' : 'mx-auto w-full max-w-3xl shrink-0'} flex flex-col overflow-hidden border-t-2 border-[#2f5bd3] bg-[#fffef8] text-[#14203a] ${tall ? 'h-[58dvh]' : 'h-[38dvh]'}`}>
       <div className="flex shrink-0 items-center gap-0.5 border-b border-black/10 px-1.5">
         <span className="mr-auto pl-2 text-[12.5px] font-black text-[#2349b3]">메모지</span>
         <button type="button" disabled={!n} onClick={() => set(load(id).slice(0, -1))} className={tool}><Undo2 size={15} />한 획</button>
