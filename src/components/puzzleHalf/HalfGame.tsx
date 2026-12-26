@@ -9,7 +9,6 @@
 // The first visit reads the rules once and makes one cut before the day's shapes: those are cut only once.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, CalendarDays, CircleHelp, Crown, Infinity as Endless, Loader2, Music2, Scissors, Shuffle, Sparkles, Swords, Target, Trophy, Volume2, VolumeX } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
@@ -39,7 +38,6 @@ const LOBBY: Screen = { kind: 'lobby' };
 export default function HalfGame() {
   const t = useTranslations('PuzzleHalf');
   const en = useLocale() === 'en';
-  const params = useSearchParams();
   const { user, ready: authReady } = useAuth();
   const [screen, setScreen] = useState<Screen>(LOBBY);
   const [rules, setRules] = useState<{ then: RunMode | 'solo' | null } | null>(null);
@@ -58,12 +56,13 @@ export default function HalfGame() {
 
   useEffect(() => {
     /* eslint-disable react-hooks/set-state-in-effect -- what this browser kept, read once */
+    const params = new URLSearchParams(window.location.search); // useSearchParams is a step behind when the title screen starts the game
     setSound(halfSoundOn()); setBeat(readBeat(params.get(BEAT_PARAM)));
     if (params.get('mode') === 'practice') setScreen({ kind: 'practice' });
     else if (params.get('mode') === 'solo' && rulesSeen()) setWantSolo(true);
     else if (!rulesSeen()) setRules({ then: null });
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const load = useCallback(async () => {
     void halfSoloBoard().then((s) => { if (s.data) setSolo(s.data); });
