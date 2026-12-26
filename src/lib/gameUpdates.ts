@@ -86,6 +86,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/26', icon: Smartphone,
+        ko: { title: '폰에서 층의 게임 버튼이 가려지던 문제를 고쳤어요', desc: '초이스 홀덤, Hit, Stay, 컬러 링크 대전 층에서 화면 아래 메뉴가 게임 버튼을 덮고 있었어요. 이제 층을 오르는 동안에는 아래 메뉴가 나오지 않아요.' },
+        en: { title: 'Fixed: floor buttons hidden on phones', desc: 'On Choice Hold’em, Hit, Stay and Color Link Duel floors the site’s bottom menu covered the game’s buttons. The menu now stays away while you play a floor.' },
+      },
+      {
         date: '12/25', icon: Wrench,
         ko: { title: '35층 난이도를 낮췄어요', desc: '십이장기 보통 AI에 막혀 여러 번 다시 도전한 분이 많았어요. 이제 쉬움 AI를 이기면 클리어예요. 제한 시간은 그대로예요.' },
         en: { title: 'Floor 35 is easier', desc: 'Many climbers had to retry the Normal 12 Janggi AI again and again. Now you clear the floor by beating the Easy AI. The time limit is the same.' },
