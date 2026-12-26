@@ -66,7 +66,7 @@ export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: Tea
 /** A season with its own look and icons: 'ny27' = 2027 New Year. */
 export type Edition = 'ny27';
 /** The 2027 New Year season's week, for pages that show it before its state is read (the server has its own: rw_settings). */
-export const NY27_FROM = Date.UTC(2026, 11, 27, 15), NY27_END = Date.UTC(2027, 0, 3, 15);
+export const NY27_FROM = Date.UTC(2026, 11, 26, 15), NY27_END = Date.UTC(2027, 0, 3, 15);
 export type RegionState = {
   /** `fog`: the season's cells are 안개 boards (from FOG_FROM on). */
   season: { id: number; starts_at: string; ends_at: string; fog?: boolean; mode?: 'pt' | null; /** eight games on the map */ eight?: boolean; edition?: Edition | null; over?: boolean };

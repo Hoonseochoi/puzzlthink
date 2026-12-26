@@ -19,7 +19,7 @@
  *            seasons) a night stone split in three, the three games' colours with their marks (fog's mist, the
  *            슬리더링크 loop, the 3개의 문 door), in a gold bezel with a small crown, and five tiles in a row planted in
  *            front, lit by the line bonus's white stroke
- * rw-ny27    「2027 새해 지역대전」 (20280101003700_rw_newyear.sql, the season of 2026-12-28) a crimson stone with the year's
+ * rw-ny27    「2027 새해 지역대전」 (20280101003700_rw_newyear.sql, the season opened 2026-12-27) a crimson stone with the year's
  *            first sun rising in it, a gold firework over its shoulder, 「2027」 in gold across its foot
  * rw-ny27-1  「2027 새해 지역대전 1위 지역」 the same sunrise in a gold bezel with a small crown, the sun's rays standing out all
  *            round it, two fireworks, a sweep of light

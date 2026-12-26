@@ -60,7 +60,7 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const ends = left(region);
   const cards: Card[] = [];
-  // 퍼즐하프 first (owner 12/27): 오늘의 하프, with the cut playing on a loop. Fixed colours: this card is in the stored HTML.
+  // 퍼즐하프 (owner 12/27; second since the region war card moved in front of it): 오늘의 하프, with the cut playing on a loop. Fixed colours: this card is in the stored HTML.
   cards.push({
     key: 'half', href: '/puzzle-half', icon: <Scissors size={13} />, tag: t('halfTag'), title: t('halfTitle'), sub: t('halfSub'), subLong: t('halfSubLong'), cta: t('halfCta'),
     leader: halfTop.length ? (
@@ -89,7 +89,8 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   // 지역대전: the eight games on the lit map; the 2027 New Year season's sky from the evening before it until it ends (the
   // stored HTML can be days old, so the dates are read only once the browser has the card)
   const ny = ready && today > NY27_FROM - 86_400_000 && today < NY27_END, soon = ny && today < NY27_FROM;
-  if (region !== null) cards.push({
+  // 지역대전 goes to the very front (owner 12/27, the New Year season), before 퍼즐하프.
+  if (region !== null) cards.unshift({
     key: 'region', href: '/region-war', icon: <Swords size={13} />, tag: soon ? t('regionNySoon') : ends ?? t('picks'), title: t(ny ? 'regionNyTitle' : 'regionTitle'), sub: t(ny ? 'regionNySub' : 'regionSub'), subLong: t('regionSubLong'), cta: t('regionCta'),
     bg: ny ? 'radial-gradient(80% 120% at 78% 55%, rgba(255,150,50,.5), transparent 68%), linear-gradient(180deg, #14062c 0%, #4a0c34 52%, #8f1424 100%)' : war.bg, accent: '#ffd36e', ink: '#17201e', decor: ny ? null : <SkinPattern look={war.look} />,
     leader: !ny && glance && (leader ? <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-black lg:text-[14px]"><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color }} /><span className="truncate">{t('regionTop', { team: teamName(leader.id, locale), score: glance.leader?.score ?? 0 })}</span></span> : <span className="truncate text-[12px] font-black text-white/80">{t('regionEmpty')}</span>),
