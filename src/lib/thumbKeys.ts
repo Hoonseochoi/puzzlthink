@@ -51,8 +51,12 @@ const isCrime = (path: string) => CRIME_PAGES.has(crimePage(path));
 /** EP.2 plays in English, so its English page has a picture in English. */
 const crimeArt = (locale: string, path: string) => (locale === 'en' && crimePage(path) === 'puzzle-mansion' ? `${ORIGIN}/puzzle-mansion/og-en.jpg` : CRIME_ART);
 
+/** 지역대전's picture: the war's map with its eight games (made from RegionArt), with the 2027 sky until that season is over (2027-01-04 00:00 KST; the next deploy after it takes the plain one). */
+const regionArt = (locale: string) => `${ORIGIN}/region-war/og-${Date.now() < Date.UTC(2027, 0, 3, 15) ? 'ny27-' : ''}${locale === 'en' ? 'en' : 'ko'}.jpg`;
+const ownArt = (locale: string, path: string) => (isCrime(path) ? crimeArt(locale, path) : /^\/?region-war\/?$/.test(path) ? regionArt(locale) : null);
+
 /** A page's og:image (1200×630). */
-export const ogImageUrl = (locale: string, path: string) => (isCrime(path) ? crimeArt(locale, path) : thumbUrl(locale, 'og', thumbKeyForPath(path)));
+export const ogImageUrl = (locale: string, path: string) => ownArt(locale, path) ?? thumbUrl(locale, 'og', thumbKeyForPath(path));
 
 /** The JSON-LD `image` list of a page: the same picture at 1:1, 4:3 and 16:9 (what Google asks for). */
-export const thumbImages = (locale: string, path: string) => (isCrime(path) ? [crimeArt(locale, path)] : THUMB_RATIOS_LD.map((r) => thumbUrl(locale, r, thumbKeyForPath(path))));
+export const thumbImages = (locale: string, path: string) => ((own) => (own ? [own] : THUMB_RATIOS_LD.map((r) => thumbUrl(locale, r, thumbKeyForPath(path)))))(ownArt(locale, path));

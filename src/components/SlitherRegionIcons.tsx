@@ -19,13 +19,17 @@
  *            seasons) a night stone split in three, the three games' colours with their marks (fog's mist, the
  *            슬리더링크 loop, the 3개의 문 door), in a gold bezel with a small crown, and five tiles in a row planted in
  *            front, lit by the line bonus's white stroke
- * PtRegionMark, the 「퍼즐띵크 지역대전」 event mark, is the same three-part stone without the bezel, five tiles under it.
+ * rw-ny27    「2027 새해 지역대전」 (20280101003700_rw_newyear.sql, the season of 2026-12-28) a crimson stone with the year's
+ *            first sun rising in it, a gold firework over its shoulder, 「2027」 in gold across its foot
+ * rw-ny27-1  「2027 새해 지역대전 1위 지역」 the same sunrise in a gold bezel with a small crown, the sun's rays standing out all
+ *            round it, two fireworks, a sweep of light
+ * PtRegionMark, the 「퍼즐띵크 지역대전」 event mark, is a stone cut in eight, the eight games' colours, five tiles under it.
  * Drawn in the 100×100 box shared by every stone icon (body centre 57, radius 34: PieceStone's ICON_BODY).
  */
 import type { ReactNode } from 'react';
 
-export type RegionTier = 'join' | 'badge' | 'win' | 'champ-1' | 'champ-2' | 'champ-3' | 'king' | 'throne' | 'pt1';
-export const REGION_TIERS: RegionTier[] = ['join', 'badge', 'win', 'champ-1', 'champ-2', 'champ-3', 'king', 'throne', 'pt1'];
+export type RegionTier = 'join' | 'badge' | 'win' | 'champ-1' | 'champ-2' | 'champ-3' | 'king' | 'throne' | 'pt1' | 'ny27' | 'ny27-1';
+export const REGION_TIERS: RegionTier[] = ['join', 'badge', 'win', 'champ-1', 'champ-2', 'champ-3', 'king', 'throne', 'pt1', 'ny27', 'ny27-1'];
 export const isRegionTier = (s: string): s is RegionTier => (REGION_TIERS as string[]).includes(s);
 /** A tier as message keys spell it ('champ-1' → 'champ1'). */
 export const regionKey = (tier: RegionTier) => tier.replace('-', '');
@@ -53,7 +57,7 @@ const METALS: Record<MetalKey, { c: [string, string, string, string]; line: stri
   bronze: { c: ['#ffe6cf', '#d9925a', '#7a3e16', '#f6c49a'], line: '#4a2208' },
 };
 
-type Look = { body: [string, string, string]; glow?: string; metal?: MetalKey; crown?: boolean; sweep?: boolean; pat?: () => ReactNode; prop?: (id: string) => ReactNode;
+type Look = { body: [string, string, string]; glow?: string; metal?: MetalKey; crown?: boolean; sweep?: boolean; pat?: (id: string) => ReactNode; prop?: (id: string) => ReactNode; /** behind the stone */ back?: (id: string) => ReactNode;
   /** the place on a plaque under the bezel (rw-champ-*) */ plaque?: string; /** a neon halo round the stone (rw-champ-*) */ halo?: boolean };
 
 /** A pennant planted in the ground: pole, a swallow-tail flag, a ball on top. */
@@ -134,6 +138,36 @@ function FiveRow({ x, y, s = 7.4, rot = -18 }: { x: number; y: number; s?: numbe
   </g>;
 }
 
+/** The eight games' colours (region/GameMark GAME_COLOR), in the order they are named. */
+const PT8 = ['#a99bff', '#ffb547', '#fff07a', '#7de38b', '#6fd6ff', '#ff8fd2', '#ff6b86', '#4ff0d0'];
+const EIGHT_PAT = () => <g>
+  {PT8.map((c, i) => <path key={i} d={wedge(-112.5 + i * 45, -67.5 + i * 45)} fill={c} opacity=".88" />)}
+  {PT8.map((_, i) => <path key={`l${i}`} d={`M${CX} ${CY}L${pol(-112.5 + i * 45, R + 2).join(' ')}`} stroke="#0d0b1c" strokeOpacity=".65" strokeWidth="1.8" />)}
+  <circle cx={CX} cy={CY} r="13" fill="#17123a" opacity=".55" />
+</g>;
+
+// ── 2027 New Year ──
+/** The first sun coming up behind a dark ridge, its rays fanned over a crimson sky. */
+const SUNRISE = (id: string) => <g>
+  <defs><radialGradient id={`rwsun-${id}`} cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#fffbe0" /><stop offset=".55" stopColor="#ffd84a" /><stop offset="1" stopColor="#ff9a1f" /></radialGradient></defs>
+  {Array.from({ length: 11 }, (_, i) => { const a = -180 + i * 18, w = 4.2, p = (d: number) => { const q = (d * Math.PI) / 180; return `${f1(50 + 60 * Math.cos(q))} ${f1(72 + 60 * Math.sin(q))}`; }; return <path key={i} d={`M50 72L${p(a - w)}L${p(a + w)}Z`} fill="#ffcf4a" opacity={i % 2 ? 0.55 : 0.32} />; })}
+  <circle cx="50" cy="72" r="19" fill={`url(#rwsun-${id})`} stroke="#fff3b0" strokeWidth="1.2" />
+  <path d="M10 78 Q24 70 36 77 Q50 84 63 76 Q76 69 92 78 V100 H10Z" fill="#3a0612" />
+</g>;
+/** A firework: rays with a bright bead at each end. */
+function Burst({ x, y, r, n = 10, c = ['#ffb21f', '#ff4d6d'], w = 2 }: { x: number; y: number; r: number; n?: number; c?: string[]; w?: number }) {
+  return <g strokeLinecap="round">
+    {Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 - Math.PI / 2, k = i % 2 ? 0.72 : 1, col = c[i % c.length]; const at = (d: number) => [f1(x + d * Math.cos(a)), f1(y + d * Math.sin(a))]; const [x1, y1] = at(r * 0.3), [x2, y2] = at(r * k * 0.82), [x3, y3] = at(r * k); return <g key={i}><path d={`M${x1} ${y1}L${x2} ${y2}`} stroke={col} strokeWidth={w} /><circle cx={x3} cy={y3} r={w * 0.72} fill={col} /></g>; })}
+    <circle cx={x} cy={y} r={w * 1.1} fill="#ffffff" />
+  </g>;
+}
+/** 「2027」 across the foot of the stone: gold numerals with a dark rim, no plate and no disc. */
+const YEAR = (id: string, y = 93, size = 27) => <g fontFamily="ui-rounded, 'Arial Rounded MT Bold', 'Arial Black', system-ui, sans-serif" fontWeight="900" fontSize={size} textAnchor="middle" letterSpacing="-1">
+  <defs><linearGradient id={`rwyr-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffce8" /><stop offset=".5" stopColor="#ffd84a" /><stop offset="1" stopColor="#f09a12" /></linearGradient></defs>
+  <text x="50" y={y} fill="none" stroke="#4a0512" strokeWidth="7" strokeLinejoin="round">2027</text>
+  <text x="50" y={y} fill={`url(#rwyr-${id})`}>2027</text>
+</g>;
+
 const LOOKS: Record<RegionTier, Look> = {
   join: {
     body: ['#d6deff', '#5a68b8', '#1b2150'],
@@ -185,9 +219,20 @@ const LOOKS: Record<RegionTier, Look> = {
     pat: PT_PAT,
     prop: () => <FiveRow x={26} y={88} s={9.2} rot={-10} />,
   },
+  ny27: {
+    body: ['#ff8a7a', '#d31735', '#4d0416'], glow: '#ff9a3c',
+    pat: SUNRISE,
+    prop: (id) => <g><Burst x={80} y={21} r={17} n={10} w={2.3} />{YEAR(id)}</g>,
+  },
+  'ny27-1': {
+    body: ['#ff9a86', '#c8102e', '#3d0214'], glow: '#ffd36b', metal: 'gold', crown: true, sweep: true,
+    back: () => <g>{Array.from({ length: 24 }, (_, i) => { const a = i * 15 - 90, o = i % 2 ? 46 : 52, t = 2.6; if (a > 40 && a < 140) return null; /* the year stands there */ return <path key={i} d={`M${pol(a - t, 36).join(' ')}L${pol(a, o).join(' ')}L${pol(a + t, 36).join(' ')}Z`} fill={i % 2 ? '#ffb52e' : '#ffe58a'} stroke="#7a3d02" strokeWidth=".5" strokeLinejoin="round" />; })}</g>,
+    pat: SUNRISE,
+    prop: (id) => <g><Burst x={86} y={17} r={13} n={8} w={2} /><Burst x={13} y={20} r={10.5} n={8} w={1.7} c={['#ff4d6d', '#ffb21f']} />{YEAR(id, 97, 27)}</g>,
+  },
 };
-/** The event mark: the three-part stone, no setting, the five tiles under it. */
-const MARK: Look = { body: ['#e6ecff', '#4a4fb8', '#12133d'], glow: '#a99bff', pat: PT_PAT, prop: () => <FiveRow x={27} y={88} s={9} rot={-10} /> };
+/** The event mark: the eight-part stone, no setting, the five tiles under it. */
+const MARK: Look = { body: ['#e6ecff', '#4a4fb8', '#12133d'], glow: '#a99bff', pat: EIGHT_PAT, prop: () => <FiveRow x={27} y={88} s={9} rot={-10} /> };
 
 const SHINE_CSS = `.rw-sweep{animation:rw-sweep 4.8s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes rw-sweep{0%{transform:translateX(-80px)}36%,100%{transform:translateX(130px)}}
@@ -228,6 +273,7 @@ function StoneSvg({ id, name, size, k, tier, hidden }: { id: string; name: strin
       </defs>
       {k.sweep && <style>{SHINE_CSS}</style>}
       {k.glow && <circle cx="50" cy="52" r="50" fill={`url(#rwg-${id})`} />}
+      {k.back?.(id)}
       {/* the champions' neon halo */}
       {k.halo && <>
         <linearGradient id={`rwh-${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ff1f6b" /><stop offset=".35" stopColor="#e228ff" /><stop offset=".65" stopColor="#00cdfd" /><stop offset="1" stopColor="#95ff0a" /></linearGradient>
@@ -237,7 +283,7 @@ function StoneSvg({ id, name, size, k, tier, hidden }: { id: string; name: strin
       <ellipse cx={CX} cy={CY + R + (metal ? 3 : 1)} rx={R * 0.8} ry="4" fill="rgba(0,0,0,.24)" />
       {/* the stone, the map in its body */}
       <circle cx={CX} cy={CY} r={R} fill={`url(#rwb-${id})`} />
-      {k.pat && <g clipPath={`url(#rwc-${id})`}>{k.pat()}</g>}
+      {k.pat && <g clipPath={`url(#rwc-${id})`}>{k.pat(id)}</g>}
       <circle cx={CX} cy={CY} r={R} fill={`url(#rwv-${id})`} />
       {!metal && <circle cx={CX} cy={CY} r={R} fill="none" stroke="rgba(0,0,0,.35)" strokeWidth="1.2" />}
       <ellipse cx="37" cy={CY - 21} rx="10.5" ry="4.2" fill="#ffffff" opacity=".42" transform={`rotate(-30 37 ${CY - 21})`} />

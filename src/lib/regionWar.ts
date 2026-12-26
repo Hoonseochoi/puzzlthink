@@ -1,10 +1,11 @@
 // 퍼즐띵크 지역대전 (PUZZLTHINK Region War; ids say region war, was 슬리더링크 대항전): the client side of
-// 20271217500000_slither_region_war.sql … 20271230100000_pt_region_war.sql. The server decides every capture (rw_on_finish
-// after the slither-finish Edge Function's replay, fog_move / fog_end, rw_td_take); this file only reads the map and starts runs.
+// 20271217500000_slither_region_war.sql … 20280101003700_rw_newyear.sql. The server decides every capture (rw_on_finish
+// after the slither-finish Edge Function's replay, fog_move / fog_end, rw_td_take, rw_board_finish); this file only reads the map and starts runs.
 import { getSupabase } from './supabase';
 import type { ReplayStep, SlitherRun } from './slitherChallenge';
 import type { FogView } from './fogSlither';
 import type { TdPick, TdRun } from './threeDoors';
+import { keepaliveRpc } from './keepaliveRpc';
 
 /**
  * The nine teams, in the order the server sorts them (rw_teams.sort). Colours: neon on the dark board; the board shows
@@ -42,12 +43,19 @@ export const neighbours = (idx: number) => {
 };
 
 /** A cell's game (PUZZLTHINK seasons deal them at random; older seasons are all 'slither' or all 'fog'). */
-export type CellGame = 'fog' | 'slither' | 'td';
+export type CellGame = 'slither' | 'fog' | BoardGame | 'td';
+/** The games played on a board of the war's own pool (rw_boards): from the eight-game seasons on. */
+export type BoardGame = 'lightup' | 'nonogram' | 'snug' | 'colorlink' | 'hexslither';
+/** The eight games in the order they are named to players: six main ones, then the two rare ones. */
+export const EIGHT: readonly CellGame[] = ['slither', 'fog', 'lightup', 'nonogram', 'snug', 'colorlink', 'td', 'hexslither'];
+/** Each game's message key (RegionWar). */
+export const GAME_KEY = { slither: 'gameSlither', fog: 'gameFog', lightup: 'gameLightup', nonogram: 'gameNonogram', snug: 'gameSnug', colorlink: 'gameColorlink', td: 'gameTd', hexslither: 'gameHex' } as const satisfies Record<CellGame, string>;
 /** One cell as rw_state sends it. */
 /** `retry`: I lost this cell and may retake it once on a new board of my own; `holderRetry`: its record was set on one.
- *  `ms`: the record, a time (fog: the score), or for a 3개의 문 cell the rooms passed (higher is better). `dots`: 0 for td. */
-export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean; retry: boolean; holderRetry: boolean; game: CellGame };
-type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean, boolean, boolean, CellGame?];
+ *  `ms`: the record, a time (fog: the score), or for a 3개의 문 cell the rooms passed (higher is better). `dots`: 0 for td; cells a side + 1
+ *  for slither and fog, cells a side for the others. `hard`: a 3-point cell, a harder board of its game (eight-game seasons). */
+export type Cell = { idx: number; owner: TeamId | null; dots: number; score: number; ms: number | null; holder: string | null; tried: boolean; mine: boolean; retry: boolean; holderRetry: boolean; game: CellGame; hard: boolean };
+type CellRow = [number, TeamId | null, number, number, number | null, string | null, boolean, boolean, boolean, boolean, CellGame?, boolean?];
 /** A straight line of one region's cells: first cell, direction (0 →, 1 ↓, 2 ↘, 3 ↙), length (≥ LINE_LEN). */
 export type Line = [number, 0 | 1 | 2 | 3, number];
 /** `score` = cell points + `bonus` (lines). */
@@ -55,9 +63,13 @@ export type Standing = { team: TeamId; score: number; cells: number; captures: n
 export type Mvp = { team: TeamId; name: string | null; n: number; me: boolean };
 /** `retry`: set on a retake's own board; `prev_me`: I held the record this took (so I may retake it). */
 export type News = { at: string; kind: 'claim' | 'capture' | 'defend'; team: TeamId; prev_team: TeamId | null; name: string | null; idx: number; ms: number; prev_ms: number | null; retry?: boolean; prev_me?: boolean; game?: CellGame | null };
+/** A season with its own look and icons: 'ny27' = 2027 New Year. */
+export type Edition = 'ny27';
+/** The 2027 New Year season's week, for pages that show it before its state is read (the server has its own: rw_settings). */
+export const NY27_FROM = Date.UTC(2026, 11, 27, 15), NY27_END = Date.UTC(2027, 0, 3, 15);
 export type RegionState = {
   /** `fog`: the season's cells are 안개 boards (from FOG_FROM on). */
-  season: { id: number; starts_at: string; ends_at: string; fog?: boolean; mode?: 'pt' | null; over?: boolean };
+  season: { id: number; starts_at: string; ends_at: string; fog?: boolean; mode?: 'pt' | null; /** eight games on the map */ eight?: boolean; edition?: Edition | null; over?: boolean };
   now: string;
   cells: Cell[];
   teams: Standing[];
@@ -88,18 +100,18 @@ export async function fetchState(): Promise<{ data: RegionState | null; error: s
   const { data, error } = await call<Omit<RegionState, 'cells'> & { cells: CellRow[] }>('rw_state');
   if (!data) return { data: null, error };
   const fog = !!data.season?.fog;
-  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine, retry, holderRetry, game]) => ({
-    idx, owner, dots, score, ms, holder, tried, mine, retry: !!retry, holderRetry: !!holderRetry, game: game ?? (fog ? 'fog' : 'slither'),
+  const cells = (data.cells ?? []).map(([idx, owner, dots, score, ms, holder, tried, mine, retry, holderRetry, game, hard]) => ({
+    idx, owner, dots, score, ms, holder, tried, mine, retry: !!retry, holderRetry: !!holderRetry, game: game ?? (fog ? 'fog' : 'slither'), hard: !!hard,
   }));
   return { data: { ...data, cells, teams: data.teams ?? [], mvp: data.mvp ?? [], news: data.news ?? [] }, error: null };
 }
 export const fetchCell = (idx: number) => call<CellLog[]>('rw_cell', { p_idx: idx });
 /** The home page's glance: when the season ends, every cell's owner (121, null = empty), the leading region. */
-export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null; mode?: 'pt' | null };
+export type Glance = { season: number; ends_at: string; owners: (TeamId | null)[] | null; leader: { team: TeamId; score: number } | null; mode?: 'pt' | null; eight?: boolean; edition?: Edition | null };
 export const fetchGlance = () => call<Glance>('rw_glance');
 export const fetchHistory = (limit = 6) => call<SeasonResult[]>('rw_history', { p_limit: limit });
 export const setTeam = (team: TeamId) => call<{ team: TeamId; season: number }>('rw_set_team', { p_team: team });
-export const startCell = (idx: number) => call<RegionRun | FogRegionRun | TdRegionRun>('rw_start', { p_idx: idx });
+export const startCell = (idx: number) => call<AnyRun>('rw_start', { p_idx: idx });
 
 /** The first season played on 안개 boards (rw_settings.fog_from on the server): 2026-12-21. */
 export const FOG_FROM = 20261221;
@@ -108,7 +120,7 @@ export type FogRegionRun = {
   fog: true; run: string; dots: number; idx: number; season: number; owner: TeamId | null; target_ms: number | null;
   holder: string | null; retry: boolean; view: FogView; left?: boolean; over?: boolean;
 };
-export const isFogRun = (r: RegionRun | FogRegionRun | TdRegionRun | null | undefined): r is FogRegionRun => !!r && 'fog' in r && r.fog === true;
+export const isFogRun = (r: AnyRun | null | undefined): r is FogRegionRun => !!r && 'fog' in r && r.fog === true;
 
 /** A 3개의 문 cell's run (rw_td_start): unranked, any number of runs. `target`: the record in rooms (null: empty cell);
  *  `need`: the rooms this run must pass to take or hold the cell (5 on an empty cell, record + 1 otherwise). */
@@ -116,12 +128,33 @@ export type TdRegionRun = {
   td: true; run: string; idx: number; season: number; team: TeamId; owner: TeamId | null; target: number | null; need: number;
   holder: string | null; view: TdRun;
 };
-export const isTdRun = (r: RegionRun | FogRegionRun | TdRegionRun | null | undefined): r is TdRegionRun => !!r && 'td' in r && r.td === true;
+export const isTdRun = (r: AnyRun | null | undefined): r is TdRegionRun => !!r && 'td' in r && r.td === true;
 /** What a passed door did to the cell (rw_td_take). 'raise': this run held it already and its record went up. */
 export type TdRegionOutcome = {
   result: 'claim' | 'capture' | 'defend' | 'raise' | 'below' | 'season_over' | 'blocked' | 'no_team' | 'no_cell';
   idx: number; team: TeamId | null; rooms: number; need: number; prev_team: TeamId | null; prev_rooms: number | null; prev_name: string | null;
 };
+/** A run on a board of the war's pool (rw_board_start): the puzzle's numbers only, no seed and no answer. */
+export type BoardRun = {
+  rb: true; run: string; game: BoardGame; dots: number; hard: boolean; idx: number; season: number; score: number; owner: TeamId | null; target_ms: number | null;
+  holder: string | null; retry: boolean; elapsed: number; puzzle: BoardPuzzle; steps: number[][];
+};
+/** What each game's `puzzle` holds (its own rules files read them). */
+export type BoardPuzzle = { cells?: number[]; clues?: number[] | { rows: number[][]; cols: number[][] }; ends?: number[]; board?: string; pieces?: string };
+export type AnyRun = RegionRun | FogRegionRun | TdRegionRun | BoardRun;
+export const isBoardRun = (r: AnyRun | null | undefined): r is BoardRun => !!r && 'rb' in r && r.rb === true;
+/** A run as the server answers it: over or not, why it ended, the cell's outcome. `why`: moves that did not solve the board (the run goes on). */
+export type BoardAnswer = { over: boolean; left: boolean; ended: 'clear' | 'giveup' | 'away' | 'left' | 'slow' | 'bad' | null; result: 'clear' | 'fail' | null; ms: number | null; flag: string | null; region: RegionOutcome | null; elapsed: number; why?: string };
+export const boardFinish = (run: string, steps: readonly (readonly number[])[], clock: number) => call<BoardAnswer>('rw_board_finish', { p_run: run, p_steps: steps, p_clock: clock });
+export const boardGiveUp = (run: string) => call<BoardAnswer>('rw_board_giveup', { p_run: run });
+export const boardSave = (run: string, steps: readonly (readonly number[])[]) => call<boolean>('rw_board_save', { p_run: run, p_steps: steps });
+/** Leaving the board (also as a keepalive request, for a phone that freezes the page) and coming back: 5 s or more away ends the run. */
+export function boardAway(run: string, back: boolean, steps: readonly (readonly number[])[] | null = null) {
+  if (!back) keepaliveRpc('rw_board_away', { p_run: run, p_back: false, p_steps: steps }, { p_run: run, p_back: false, p_steps: null });
+  return call<BoardAnswer>('rw_board_away', { p_run: run, p_back: back, p_steps: steps });
+}
+/** My open board run this season (ended first if I was away for 5 s or more), or null. */
+export const fetchMyBoardRun = () => call<(BoardRun & BoardAnswer) | null>('rw_my_board_run');
 /** A door on a region 3개의 문 run: the pick (as td_pick) and, on a pass, `region`. */
 export const tdRegionPick = async (run: string, door: number) => {
   const r = await call<(TdPick & { region?: TdRegionOutcome; error?: string; wait?: number })>('rw_td_pick', { p_run: run, p_door: door });
@@ -165,35 +198,43 @@ export function attackable(cells: Cell[], team: TeamId | null): Set<number> {
   return out;
 }
 
-/** About how long a clear takes on each board, in ms, by dots: what a record is measured against in easyTargets. */
-const USUAL_MS: Record<'fog' | 'slither', Record<number, number>> = {
+/** About how long a clear takes on each board, in ms, by `dots`: what a record is measured against in easyTargets. */
+const USUAL_MS: Record<Exclude<CellGame, 'td'>, Record<number, number>> = {
   fog: { 9: 160_000, 10: 190_000, 11: 250_000, 12: 340_000 },
   slither: { 11: 420_000, 12: 500_000, 13: 520_000, 14: 700_000 },
+  lightup: { 16: 110_000, 18: 160_000 },
+  nonogram: { 15: 330_000, 20: 700_000 },
+  snug: { 9: 110_000, 10: 190_000 },
+  colorlink: { 10: 80_000, 11: 110_000 },
+  hexslither: { 7: 380_000 },
 };
+const usual = (c: Pick<Cell, 'game' | 'dots'>) => { if (c.game === 'td') return 1; const by = USUAL_MS[c.game]; return by[c.dots] ?? Math.max(...Object.values(by)); };
 /**
  * 「지금 뺏기 쉬운 땅」: the `n` cells I could take most easily now, easiest first. A record counts as easy when it is slow for
  * its board (a slow time on a big board may still be a good one), so times are read against USUAL_MS; an empty cell comes
- * before any record. Left out: my region's cells and the ones I have used my try on. One 안개 and one 슬리더링크 cell are
- * always among them while there is one; 3개의 문 cells (won by luck, any number of runs) only fill what is left.
+ * before any record, the quickest board first. Left out: my region's cells and the ones I have used my try on. The picks are
+ * of different games while there are any; 3개의 문 cells (won by luck, any number of runs) only fill what is left.
  */
 export function easyTargets(cells: Cell[], team: TeamId | null, n = 3): Cell[] {
   const can = cells.filter((c) => !(team && c.owner === team) && (!c.tried || c.retry));
-  const ease = (c: Cell) => (c.game === 'td' ? 0 : c.ms === null || !c.owner ? 1000 - c.dots : c.ms / (USUAL_MS[c.game][c.dots] ?? USUAL_MS[c.game][12]));
+  const ease = (c: Cell) => (c.ms === null || !c.owner ? 1000 - usual(c) / 1_000_000 : c.ms / usual(c));
   const timed = can.filter((c) => c.game !== 'td').sort((a, b) => ease(b) - ease(a) || b.score - a.score || a.idx - b.idx);
-  const picks = timed.slice(0, n);
-  for (const game of ['fog', 'slither'] as const) {
-    if (picks.length < 2 || picks.some((c) => c.game === game)) continue;
-    const best = timed.find((c) => c.game === game);
-    if (best) picks[picks.length - 1] = best;
-  }
+  const picks: Cell[] = [];
+  for (const c of timed) if (picks.length < n && !picks.some((p) => p.game === c.game)) picks.push(c);
+  for (const c of timed) if (picks.length < n && !picks.includes(c)) picks.push(c);
   const doors = can.filter((c) => c.game === 'td').sort((a, b) => (a.ms ?? 0) - (b.ms ?? 0) || a.idx - b.idx);
   return [...picks, ...doors.slice(0, n - picks.length)];
 }
 
 /** Board size → difficulty label key (older seasons: 11 dots = the usual board on the edge, 12 the inner rings, 13 the throne). */
 export const tierKey = (dots: number) => (dots >= 13 ? 'tierThrone' : dots === 12 ? 'tierHard' : 'tierNormal');
-/** A cell's board as players read it: '8×8' (cells per side), or '' for 3개의 문. */
-export const sizeText = (c: Pick<Cell, 'game' | 'dots'>) => (c.game === 'td' || c.dots <= 1 ? '' : `${c.dots - 1}×${c.dots - 1}`);
+/** A cell's board as players read it: '8×8' (cells per side), '⬡7' for the hexagon, or '' for 3개의 문. */
+export const sizeText = (c: Pick<Cell, 'game' | 'dots'>) => {
+  if (c.game === 'td' || c.dots <= 1) return '';
+  if (c.game === 'hexslither') return `⬡${c.dots}`;
+  const n = c.game === 'slither' || c.game === 'fog' ? c.dots - 1 : c.dots;
+  return `${n}×${n}`;
+};
 /** Is this record better than that one? 3개의 문: more rooms; the others: less time. */
 export const better = (game: CellGame, a: number, b: number) => (game === 'td' ? a > b : a < b);
 

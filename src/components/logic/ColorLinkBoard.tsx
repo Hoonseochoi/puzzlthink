@@ -8,7 +8,7 @@ import { Bulb, OrnamentCap } from '@/components/xmas/XmasPieces';
 import { PlanetRing, StarBead } from '@/components/galaxy/GalaxyPieces';
 import { XMAS, XMAS_FRAME } from '@/lib/xmasTheme';
 import type { BoardSkin } from '@/lib/boardSkin';
-import { ColorStone, LINK_COLORS } from './ColorStone';
+import { ColorStone, LINK_COLORS, WIDE_COLORS, pairLetter } from './ColorStone';
 import { edgeCells } from './edgeGeometry';
 import { useEdgeInput } from './useEdgeInput';
 
@@ -26,6 +26,9 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
   const { svgRef, handlers } = useEdgeInput(n, marks, onMarks, readOnly);
   const t = useTranslations('Logic');
   const galaxy = skin?.id === 'galaxy';
+  // seven colours tell seven pairs apart; a board with more takes the wide palette and a letter on every stone
+  const wide = Math.max(...board.ends) > LINK_COLORS.length;
+  const colorOf = (k: number) => (wide ? WIDE_COLORS[(k - 1) % WIDE_COLORS.length] : LINK_COLORS[(k - 1) % LINK_COLORS.length]);
   const { color, broken } = useMemo(() => paint({ size: n, ends: board.ends }, marks), [board, marks, n]);
   // Every pair joined but cells left over: the puzzle isn't done until every cell is filled, so say so.
   const unfilled = useMemo(() => (readOnly || solved ? null : unfilledAfterLinking({ size: n, ends: board.ends }, marks)), [board, marks, n, readOnly, solved]);
@@ -43,7 +46,7 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
       style={festive ? { background: XMAS.paper, boxShadow: XMAS_FRAME } : skin ? { background: skin.paper, boxShadow: skin.frame } : { background: '#f7f2e8' }} {...handlers}
     >
       {/* Filled cells take a light tint of their line's colour. */}
-      {color.map((k, i) => (k && !board.ends[i] ? <rect key={`t${i}`} x={i % n} y={Math.floor(i / n)} width={1} height={1} fill={LINK_COLORS[(k - 1) % LINK_COLORS.length].fill} opacity={skin ? skin.tint + (solved ? 0.14 : 0) : solved ? 0.28 : 0.16} style={{ transition: 'opacity .3s' }} /> : null))}
+      {color.map((k, i) => (k && !board.ends[i] ? <rect key={`t${i}`} x={i % n} y={Math.floor(i / n)} width={1} height={1} fill={colorOf(k).fill} opacity={skin ? skin.tint + (solved ? 0.14 : 0) : solved ? 0.28 : 0.16} style={{ transition: 'opacity .3s' }} /> : null))}
       {unfilled?.map((i) => (
         <rect key={`u${i}`} x={(i % n) + 0.08} y={Math.floor(i / n) + 0.08} width={0.84} height={0.84} rx={0.12} fill="#ff6b4a" opacity={0.18} stroke="#ff6b4a" strokeWidth={0.03} strokeDasharray="0.08 0.06">
           <animate attributeName="opacity" values="0.1;0.3;0.1" dur="1.4s" repeatCount="indefinite" />
@@ -58,7 +61,7 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
         if (m !== 1) return null;
         const [a, b] = edgeCells(n, e);
         const k = color[a] && color[a] === color[b] ? color[a] : 0;
-        return <line key={`c${e}`} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke={!galaxy ? '#3a1d0c' : k ? LINK_COLORS[(k - 1) % LINK_COLORS.length].hi : '#d9d0f5'} strokeOpacity={galaxy ? 1 : 0.6} strokeWidth={galaxy ? 0.37 : 0.38} strokeLinecap="round" />;
+        return <line key={`c${e}`} x1={(a % n) + 0.5} y1={Math.floor(a / n) + 0.5} x2={(b % n) + 0.5} y2={Math.floor(b / n) + 0.5} stroke={!galaxy ? '#3a1d0c' : k ? colorOf(k).hi : '#d9d0f5'} strokeOpacity={galaxy ? 1 : 0.6} strokeWidth={galaxy ? 0.37 : 0.38} strokeLinecap="round" />;
       })}
       {marks.map((m, e) => {
         const [a, b] = edgeCells(n, e);
@@ -69,7 +72,7 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
         }
         if (m !== 1) return null;
         const k = color[a] && color[a] === color[b] ? color[a] : 0;
-        return <line key={`l${e}`} className={readOnly ? undefined : 'bd-line'} x1={x1} y1={y1} x2={x2} y2={y2} stroke={k ? LINK_COLORS[(k - 1) % LINK_COLORS.length].fill : skin?.loose ?? '#9a8f7c'} strokeWidth={0.3} strokeLinecap="round" />;
+        return <line key={`l${e}`} className={readOnly ? undefined : 'bd-line'} x1={x1} y1={y1} x2={x2} y2={y2} stroke={k ? colorOf(k).fill : skin?.loose ?? '#9a8f7c'} strokeWidth={0.3} strokeLinecap="round" />;
       })}
       {/* Warm white bulbs only: other colours could be read as a line's own. */}
       {festive && marks.map((m, e) => {
@@ -89,10 +92,10 @@ export default function ColorLinkBoard({ board, marks, onMarks, readOnly = false
         const cx = (cell % n) + 0.5, cy = Math.floor(cell / n) + 0.5;
         return (
           <g key={`s${cell}`}>
-            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={LINK_COLORS[(k - 1) % LINK_COLORS.length].hi} part="back" />}
-            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={galaxy ? 0.3 : 0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} />
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={colorOf(k).hi} part="back" />}
+            <ColorStone id="cl" k={k} cx={cx} cy={cy} r={galaxy ? 0.3 : wide ? 0.38 : 0.34} mood={broken.has(cell) ? 'worried' : solved ? 'happy' : 'idle'} color={wide ? colorOf(k) : undefined} label={wide ? pairLetter(k) : undefined} />
             {festive && <OrnamentCap cx={cx} cy={cy} r={0.34} />}
-            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={LINK_COLORS[(k - 1) % LINK_COLORS.length].hi} part="front" />}
+            {galaxy && <PlanetRing cx={cx} cy={cy} r={0.3} color={colorOf(k).hi} part="front" />}
           </g>
         );
       })}

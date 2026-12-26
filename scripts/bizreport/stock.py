@@ -29,6 +29,10 @@ select json_build_object(
 # 산타의 빙판 배달 (its own query, so the rest still works before the migration is on the database)
 ICE_SQL = "select json_agg(json_build_object('level', level, 'left', unused)) from public.ice_pool_status() where purpose = 'map'"
 
+# 지역대전 from the 2027 New Year season: eight games (its own query for the same reason). per_season = cells + retakes of a week
+RW_SQL = "select json_agg(row_to_json(x)) from public.rw_pool_status() x"
+RW_NAMES = {"slither": "슬리더링크", "fog": "안개 슬리더", "lightup": "라이트업", "nonogram": "노노그램", "snug": "퍼즐 스너그", "colorlink": "컬러 잇기", "hexslither": "육각 슬리더링크"}
+
 
 def pools(raw, names):
     """Rows {id, name, left, per_day, days, low, empty}, shortest first. days is None while nobody uses the pool."""
@@ -50,7 +54,9 @@ def pools(raw, names):
     for m in raw.get("ice") or []:  # 30 + 3 maps a day (ice_pool_status)
         row(f"ice_{m['level']}", "산타의 빙판 배달 " + ("우주산타" if m["level"] == "space" else "어려움"), m["left"], 3 if m["level"] == "space" else 30, REPEAT)
     row("prop", "명제 바둑", raw["prop"], 1, FAIL)
-    for m in raw["region"]:  # a season lasts about a week
+    for m in raw.get("rw") or []:  # a season deals a week's boards at once (rw_pool_status)
+        row(f"region_{m['game']}_{m['size']}", f"지역대전 {RW_NAMES.get(m['game'], m['game'])} {m['size']}", m["unused"], m["per_season"] / 7, "새 시즌이 옛 세 게임 지도로 열려요")
+    for m in [] if raw.get("rw") else raw["region"]:  # a season lasts about a week
         row(f"region_fog_{m['size']}", f"지역대전 안개 슬리더 {m['size']}×{m['size']}", m["left"], m["cells"] / 7, "일반 맵 재고를 대신 써요" if m["size"] == 8 else "더 큰 판으로 대신 채워요")
     out.sort(key=lambda r: (r["days"] is None, r["days"] or 0))
     return out
@@ -62,5 +68,9 @@ def collect(sql, day, names, as_of):
         raw["ice"] = sql(ICE_SQL)
     except Exception:  # noqa: BLE001 — not on the database yet
         raw["ice"] = None
+    try:
+        raw["rw"] = sql(RW_SQL)
+    except Exception:  # noqa: BLE001 — not on the database yet
+        raw["rw"] = None
     rows = pools(raw, names)
     return {"as_of": as_of, "limit": LIMIT, "low": sum(r["low"] for r in rows), "pools": rows}

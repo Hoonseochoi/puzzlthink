@@ -34,7 +34,7 @@ const MANSION_WEIGHT: Record<MansionTier, number> = { r1: 854, r2: 853, r3: 852,
 /** 퍼즐 크라임 EP.3: the same steps just above EP.2's. */
 const CONTEST_WEIGHT: Record<ContestTier, number> = { r1: 855, r2: 854, r3: 853, r10: 847, s: 822, a: 807, true: 792, full: 789, b: 777, ends: 771, lock: 770, c: 767, clear: 762 };
 /** 지역대전: the throne with the #1 crowns, the PUZZLTHINK #1 region just above the winning region, the king and the winning region above the grades, the badge with the clears. */
-const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, pt1: 833, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
+const REGION_WEIGHT: Record<RegionTier, number> = { throne: 851, pt1: 833, 'ny27-1': 834, ny27: 763, 'champ-1': 850, 'champ-2': 849, 'champ-3': 848, win: 832, king: 830, badge: 762, join: 758 };
 /** 금은동: the 3-player final with the region winners, kill weight above the clears, the two wins with friend/open wins. */
 const GSB_WEIGHT: Record<GsbTier, number> = { trio: 834, kill: 764, open: 382, win: 372 };
 /** 초이스 홀덤: all five 어려움 regulars beaten with the region winners, the open win with friend/open wins, the first win last. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ChevronRight, CloudFog, RotateCcw, Crown, Flag, Infinity as InfinityIcon, Loader2, Megaphone, Play, RefreshCw, ShieldAlert, Swords, Target, Trophy, Users } from 'lucide-react';
 import { Link } from '@/i18n/routing';
@@ -17,10 +17,14 @@ import { BTN, BTN_ACCENT, MAIN, PANEL, PANEL_TITLE, SHELL, STAGE, accentVars, fo
 import { formatClock } from '@/lib/slitherlink';
 import { type ReplayStep, type RunBoard, fetchRunBoard } from '@/lib/slitherChallenge';
 import {
-  type Cell, type CellGame, type CellLog, type FogRegionRun, type News, type RegionRun, type RegionState, type TdRegionRun, type TeamId, FOG_FROM, LINE_BONUS, LINE_LEN, TD_MIN_ROOMS, TEAMS, THRONE,
-  attackable, cellLabel, easyTargets, fetchCell, fetchMyFogRun, fetchMyRun, isFogRun, isTdRun, awayBack, fetchState, gapText, seasonLabel, setTeam, sizeText, startCell, teamMark, teamName, teamOf, tierKey,
+  type BoardRun, type Cell, type CellGame, type CellLog, type FogRegionRun, type News, type RegionRun, type RegionState, type TdRegionRun, type TeamId, EIGHT, FOG_FROM, GAME_KEY, LINE_BONUS, LINE_LEN, NY27_FROM, TD_MIN_ROOMS, TEAMS, THRONE,
+  attackable, cellLabel, easyTargets, fetchCell, fetchMyBoardRun, fetchMyFogRun, fetchMyRun, isBoardRun, isFogRun, isTdRun, awayBack, fetchState, gapText, seasonLabel, setTeam, sizeText, startCell, teamMark, teamName, teamOf, tierKey,
 } from '@/lib/regionWar';
-import RegionBoard, { GAME_COLOR, gameGlyph } from './RegionBoard';
+import RegionBoard from './RegionBoard';
+import RegionArt, { RegionArtStyle } from './RegionArt';
+import { GAME_COLOR, GameMark } from './GameMark';
+import BoardRegionPlay from './BoardRegionPlay';
+import RegionHowTo, { HardChip, RegionHowToWindow, howToSeen } from './RegionHowTo';
 import RegionPlay from './RegionPlay';
 import FogRegionPlay from './FogRegionPlay';
 import TdRegionPlay from './TdRegionPlay';
@@ -37,6 +41,14 @@ const PT_GAMES: { game: CellGame; name: string; how: string; sizes: [number, num
   { game: 'slither', name: 'gameSlither', how: 'ptHowSlither', sizes: [[11, 2], [12, 3], [13, 4]] },
   { game: 'td', name: 'gameTd', how: 'ptHowTd', sizes: [[0, 1]] },
 ];
+/** The eight-game seasons' rules card: each game's sizes and points, read off the map (the throne has its own line). */
+function gamesOnMap(cells: Cell[]) {
+  return EIGHT.map((game) => {
+    const seen = new Map<string, { size: string; score: number; hard: boolean }>();
+    for (const c of cells) if (c.game === game && c.idx !== THRONE) seen.set(`${c.dots}-${c.score}`, { size: sizeText(c), score: c.score, hard: c.hard });
+    return { game, sizes: [...seen.values()].sort((a, b) => a.score - b.score), n: cells.filter((c) => c.game === game).length };
+  }).filter((g) => g.n);
+}
 type MyRun = RegionRun & { elapsed: number; paused: boolean; moves: number };
 
 /** A region's colour chip with its mark on it (colour is never the only cue); an empty cell's chip is the dark board. */
@@ -58,9 +70,34 @@ const readView = () => { try { return localStorage.getItem(VIEW_KEY) === 'color'
 const subscribeView = (fn: () => void) => { viewListeners.add(fn); return () => { viewListeners.delete(fn); }; };
 const setView = (v: 'icons' | 'color') => { try { localStorage.setItem(VIEW_KEY, v); } catch { /* optional */ } viewListeners.forEach((fn) => fn()); };
 
-/** A game's mark as a small inline icon (the same marks as on the map). */
-export function GameMark({ game, size = 16 }: { game: CellGame; size?: number }) {
-  return <svg viewBox="0 0 10 10" width={size} height={size} aria-hidden className="inline-block shrink-0">{gameGlyph(game, 5, 5, 3.6, GAME_COLOR[game])}</svg>;
+/**
+ * The page's title, on the season's picture (RegionArt): the eight games on the lit map, and for the 2027 New Year season
+ * its sun and fireworks. The evening before that season it already shows, with 「오늘 밤 0시 시작」. The same height before the
+ * map is read, so nothing jumps. An older three-game season has the plain title.
+ */
+function WarHeader({ state, clock }: { state: RegionState | null; clock: number }) {
+  const t = useTranslations('RegionWar');
+  const soon = !!state && !state.season.eight && new Date(state.season.ends_at).getTime() === NY27_FROM && clock > NY27_FROM - 86_400_000;
+  const newYear = soon || state?.season.edition === 'ny27';
+  if (state && !state.season.eight && !soon) return (
+    <h1 className="mb-2 flex items-center gap-2 text-[22px] font-black leading-tight tracking-tight">
+      <PtRegionMark size={30} />
+      <span className="bg-gradient-to-r from-[#ff1f6b] via-[#e228ff] to-[#00cdfd] bg-clip-text text-transparent">{t('title')}</span>
+    </h1>
+  );
+  return (
+    <div className="relative mb-3 h-[176px] overflow-hidden rounded-[18px] bg-[#1a0b2c] ring-1 ring-[#ffd257]/45 sm:h-[290px]" data-testid="rw-art">
+      <RegionArtStyle />
+      {state && <RegionArt id="rwart" shape="wide" newYear={newYear} className="absolute inset-0 h-full w-full translate-x-[15%] sm:translate-x-0" />}
+      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(90deg,#1a0b2c_0%,#1a0b2c_15%,rgba(22,8,40,.7)_36%,transparent_56%)] sm:bg-[linear-gradient(90deg,rgba(13,4,28,.88)_0%,rgba(13,4,28,.62)_34%,transparent_62%)]" />
+      <div className="absolute inset-y-0 left-0 flex w-[47%] flex-col justify-center py-3 pl-3.5 sm:w-[46%] sm:p-5">
+        <p className="w-fit rounded-full bg-[#ffd257] px-2 py-0.5 text-[10px] font-black text-[#3a1500] sm:text-[11.5px]">{soon ? t('artKickerSoon') : newYear ? t('artKicker') : t('subtitle')}</p>
+        <h1 className="mt-1.5 break-keep text-[21px] font-black leading-[1.12] tracking-[-0.05em] text-white [text-shadow:0_2px_12px_rgba(0,0,0,.6)] sm:text-[30px]">{t('title')}</h1>
+        <p className="mt-1.5 break-keep text-[12px] font-black leading-4 text-[#ffe08a] sm:text-[15px] sm:leading-5">{t(newYear ? 'artTitle' : 'artTitlePlain')}</p>
+        <p className="mt-1 break-keep text-[11px] font-bold leading-[15px] text-white/80 sm:text-[13px] sm:leading-[18px]">{t('artDesc', { bonus: LINE_BONUS })}</p>
+      </div>
+    </div>
+  );
 }
 
 /** "3분 전" style, from the server's clock. */
@@ -72,8 +109,8 @@ function ago(at: string, now: string, t: ReturnType<typeof useTranslations>) {
 /**
  * 퍼즐띵크 지역대전 (PUZZLTHINK Region War; was 슬리더링크 대항전): an 11×11 board, empty when the season starts, each cell a
  * game for the week: 안개 슬리더, 슬리더링크 or 3개의 문 (PUZZLTHINK seasons deal them at random; older seasons were one
- * game). Win an empty cell first, or another region's cell anywhere with a better record, and it is your
- * region's; five in a line scores a bonus. The server decides every capture (20271217500000 … 20271230100000).
+ * game; from the 2027 New Year season eight games, with harder 3-point cells). Win an empty cell first, or another region's cell anywhere with a better record, and it is your
+ * region's; five in a line scores a bonus. The server decides every capture (20271217500000 … 20280101003400).
  */
 export default function RegionWar() {
   const t = useTranslations('RegionWar');
@@ -93,6 +130,11 @@ export default function RegionWar() {
   const [myFog, setMyFog] = useState<FogRegionRun | null>(null);
   // 3개의 문 cells: the run being played (unlimited runs, decided room by room on the server)
   const [tdRun, setTdRun] = useState<TdRegionRun | null>(null);
+  // 라이트업, 노노그램, 스너그, 컬러 잇기, 육각 슬리더링크 cells: the run being played, my open one, and 「하는 법」 before a first try
+  const [boardRun, setBoardRun] = useState<BoardRun | null>(null);
+  const [myBoard, setMyBoard] = useState<BoardRun | null>(null);
+  const [howTo, setHowTo] = useState<{ game: CellGame; idx: number } | null>(null);
+  const closeHowTo = useCallback(() => setHowTo(null), []);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false); // the 「한 번 고르면 바꿀 수 없어요」 sheet
@@ -109,7 +151,8 @@ export default function RegionWar() {
   const fairShown = fairOpen || (!!state && fairSeen !== String(state.season.id));
   const fogSeason = !!state?.season.fog;
   const pt = state?.season.mode === 'pt';
-  const playing = !!(run || fogRun || tdRun);
+  const eight = pt && !!state?.season.eight;
+  const playing = !!(run || fogRun || tdRun || boardRun);
   const closeFair = () => {
     setFairOpen(false);
     if (!state) return;
@@ -141,8 +184,9 @@ export default function RegionWar() {
     let alive = true;
     fetchMyRun().then(({ data }) => { if (alive) setMyRun(data ?? null); });
     if (fogSeason || pt) fetchMyFogRun().then(({ data }) => { if (alive) setMyFog(data && !data.over ? data : null); });
+    if (eight) fetchMyBoardRun().then(({ data }) => { if (alive) setMyBoard(data && !data.over ? data : null); });
     return () => { alive = false; };
-  }, [user, tick, fogSeason, pt]);
+  }, [user, tick, fogSeason, pt, eight]);
   // The news line turns every 4 s; the season clock every 30 s.
   useEffect(() => { const id = window.setInterval(() => { setNewsAt((n) => n + 1); setClock(Date.now()); }, 4000); return () => window.clearInterval(id); }, []);
   // A suggestion for the region picker, from the connection (nothing is stored).
@@ -179,7 +223,10 @@ export default function RegionWar() {
   };
 
   const start = async (idx: number) => {
-    setStarting(true); setError(null);
+    // a game this device has not seen here: how it is played first (no clock runs), and the start button in that window
+    const game = state?.cells[idx]?.game;
+    if (eight && howTo?.idx !== idx && game && game !== 'slither' && game !== 'fog' && game !== 'td' && !howToSeen(game)) { setHowTo({ game, idx }); return; }
+    setHowTo(null); setStarting(true); setError(null);
     const { data, error: err } = await startCell(idx);
     if (!data) {
       setStarting(false);
@@ -188,6 +235,8 @@ export default function RegionWar() {
     }
     // a fog season's cell: the board comes as fog (no numbers but those in sight), every move checked by the server
     if (isFogRun(data)) { setStarting(false); setFogRun(data); setMyFog(null); window.scrollTo({ top: 0 }); return; }
+    // a board of the war's own pool: its puzzle, never its answer
+    if (isBoardRun(data)) { setStarting(false); setBoardRun(data); setMyBoard(null); window.scrollTo({ top: 0 }); return; }
     // a 3개의 문 cell: doors drawn by the server, the cell taken room by room
     if (isTdRun(data)) { setStarting(false); setTdRun(data); window.scrollTo({ top: 0 }); return; }
     // The board as numbers only (the answer stays on the server). If it can't be had, the run waits on the map (its clock runs).
@@ -206,6 +255,15 @@ export default function RegionWar() {
     if ('error' in res) { setMyFog(null); setError(t('errGeneric')); setTick((n) => n + 1); return; }
     if (res.left || res.view.over) { setMyFog(null); setError(t('leftVoid')); setTick((n) => n + 1); return; }
     setFogRun({ ...myFog, view: res.view }); setSel(myFog.idx); setMyFog(null);
+    window.scrollTo({ top: 0 });
+  };
+  const carryOnBoard = async () => {
+    setStarting(true); setError(null);
+    // read again: a run left for 5 s or more is over (not counted); otherwise it goes on from its saved moves
+    const { data } = await fetchMyBoardRun();
+    setStarting(false); setMyBoard(null);
+    if (!data || data.over) { setError(t(data?.left ? 'leftVoid' : 'errGeneric')); setTick((n) => n + 1); return; }
+    setBoardRun(data); setSel(data.idx);
     window.scrollTo({ top: 0 });
   };
   const carryOn = async () => {
@@ -280,14 +338,13 @@ export default function RegionWar() {
             <TdRegionPlay key={tdRun.run} run={tdRun} onExit={() => { setTdRun(null); setTick((n) => n + 1); }} />
           ) : fogRun ? (
             <FogRegionPlay key={fogRun.run} run={fogRun} onExit={() => { setFogRun(null); setTick((n) => n + 1); }} />
+          ) : boardRun ? (
+            <BoardRegionPlay key={boardRun.run} run={boardRun} onExit={() => { setBoardRun(null); setTick((n) => n + 1); }} />
           ) : run && board ? (
             <RegionPlay key={run.run} run={run} board={board} restore={restore} onExit={() => { setRun(null); setBoard(null); setRestore(undefined); setTick((n) => n + 1); }} />
           ) : (
             <>
-              <h1 className="mb-2 flex items-center gap-2 text-[22px] font-black leading-tight tracking-tight">
-                <PtRegionMark size={30} />
-                <span className="bg-gradient-to-r from-[#ff1f6b] via-[#e228ff] to-[#00cdfd] bg-clip-text text-transparent">{t('title')}</span>
-              </h1>
+              <WarHeader state={state} clock={clock} />
               {/* season + the news line */}
               <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-white/55">
                 <span className="font-mono">{state ? t('season', { from: seasonLabel(state.season.id), left: leftMs > 86_400_000 ? t('leftDays', { d: Math.floor(leftMs / 86_400_000), h: Math.floor((leftMs % 86_400_000) / 3_600_000) }) : t('leftHours', { h: Math.max(0, Math.floor(leftMs / 3_600_000)), m: Math.max(0, Math.floor((leftMs % 3_600_000) / 60_000)) }) }) : '…'}</span>
@@ -305,7 +362,7 @@ export default function RegionWar() {
               </div>
 
               {/* 퍼즐띵크 지역대전: three games on one board, points by size, the line bonus */}
-              {state && pt && (
+              {state && pt && !eight && (
                 <a href="#rw-rules" className="mt-2 flex items-start gap-2.5 rounded-[12px] border border-(--accent)/40 bg-[linear-gradient(135deg,rgba(255,181,71,.10),rgba(143,124,255,.12),rgba(255,107,134,.10))] px-3 py-2.5" data-testid="rw-pt-notice">
                   <span className="mt-0.5 flex shrink-0 gap-1"><GameMark game="fog" /><GameMark game="slither" /><GameMark game="td" /></span>
                   <span className="min-w-0 flex-1">
@@ -372,6 +429,13 @@ export default function RegionWar() {
                   <button type="button" disabled={starting} onClick={carryOnFog} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5`}>{starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}{t('resume')}</button>
                 </div>
               )}
+              {myBoard && (
+                <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-(--accent)/40 bg-(--accent)/[.08] px-3 py-2.5" data-testid="rw-resume">
+                  <GameMark game={myBoard.game} size={18} />
+                  <p className="min-w-0 flex-1 text-xs font-bold"><b className="font-black">{t('resumeTitle', { cell: cellLabel(myBoard.idx) })}</b><span className="ml-1 font-mono text-white/50">{formatClock(myBoard.elapsed)}</span></p>
+                  <button type="button" disabled={starting} onClick={carryOnBoard} className={`${BTN_ACCENT} shrink-0 !px-3 !py-1.5`}>{starting ? <Loader2 size={13} className="animate-spin" /> : <Play size={13} />}{t('resume')}</button>
+                </div>
+              )}
               {myRun && (
                 <div className="mt-3 flex items-center gap-2 rounded-[12px] border border-(--accent)/40 bg-(--accent)/[.08] px-3 py-2.5" data-testid="rw-resume">
                   <Swords size={16} className="shrink-0 text-(--accent)" />
@@ -406,7 +470,7 @@ export default function RegionWar() {
                                   <span className="tracking-tight tabular-nums">{cellLabel(c.idx)}</span>
                                   <Swatch team={c.owner} size={15} className="ml-auto" />
                                 </span>
-                                <span className="flex w-full items-start gap-1 break-keep text-[10.5px] font-bold leading-[14px] text-white/65"><GameMark game={c.game} size={13} />{t(c.game === 'fog' ? 'gameFog' : c.game === 'slither' ? 'gameSlither' : 'gameTd')} {sizeText(c)}</span>
+                                <span className="flex w-full items-start gap-1 break-keep text-[10.5px] font-bold leading-[14px] text-white/65"><GameMark game={c.game} size={13} />{t(GAME_KEY[c.game])} {sizeText(c)}</span>
                                 <span className="mt-auto break-keep text-[12.5px] font-black leading-4 text-white">{c.ms === null || !c.owner ? t('targetEmpty') : c.game === 'td' ? t('targetRooms', { n: c.ms + 1 }) : t('targetBeat', { time: formatClock(c.ms) })}</span>
                               </button>
                             </li>
@@ -424,11 +488,12 @@ export default function RegionWar() {
                     </div>
                     <RegionBoard cells={state.cells} myTeam={myTeam} open={user ? canTry : new Set()} sel={sel} onPick={(idx) => setSel(idx === sel ? null : idx)}
                       locale={locale} label={t('mapLabel')} emptyLabel={t('empty')} completeTitle={t('completeTitle')} completeLine={t('completeLine')} icons={view === 'icons'}
-                      pt={pt} lines={state.teams.flatMap((s) => (s.lines ?? []).map((line) => ({ team: s.team, line })))} gameNames={{ fog: t('gameFog'), slither: t('gameSlither'), td: t('gameTd') }} targets={targets.map((c) => c.idx)} />
+                      pt={pt} lines={state.teams.flatMap((s) => (s.lines ?? []).map((line) => ({ team: s.team, line })))} gameNames={Object.fromEntries(EIGHT.map((g) => [g, t(GAME_KEY[g])])) as Record<CellGame, string>} targets={targets.map((c) => c.idx)} />
                   </>
                 )}
                 {pt && <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[10.5px] font-bold text-white/60" data-testid="rw-game-legend">
-                  {(['fog', 'slither', 'td'] as const).map((g) => <span key={g} className="flex items-center gap-1"><GameMark game={g} size={14} />{t(g === 'fog' ? 'gameFog' : g === 'slither' ? 'gameSlither' : 'gameTd')}</span>)}
+                  {(eight ? EIGHT : (['fog', 'slither', 'td'] as const)).map((g) => <span key={g} className="flex items-center gap-1"><GameMark game={g} size={14} />{t(GAME_KEY[g])}</span>)}
+                  {eight && <span className="flex items-center gap-1 font-black text-[#ffd257]"><i className="grid h-4 w-4 place-items-center rounded-[4px] bg-[#5a3806] text-[9.5px] not-italic ring-1 ring-[#ffcf4a] shadow-[0_0_8px_rgba(255,190,60,.7)]">3</i>{t('legendHard')}</span>}
                   <span className="flex items-center gap-1"><span className="flex gap-[2px]">{[0, 1].map((k) => <i key={k} className="h-1.5 w-1.5 rounded-full bg-[#ffe9a8]" />)}</span>{t('legendPoints')}</span>
                   <span className="flex items-center gap-1"><i className="h-0.5 w-4 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,.9)]" />{t('legendLine', { len: LINE_LEN, bonus: LINE_BONUS })}</span>
                 </p>}
@@ -451,11 +516,13 @@ export default function RegionWar() {
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-black">{cell.idx === THRONE ? t('throneName') : t('cellName', { cell: cellLabel(cell.idx) })}
                           {pt
-                            ? <span className="ml-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-white/55" data-testid="rw-cell-game"><GameMark game={cell.game} size={13} />{t(cell.game === 'fog' ? 'gameFog' : cell.game === 'slither' ? 'gameSlither' : 'gameTd')}{sizeText(cell) ? ` ${sizeText(cell)}` : ''} · {t('points', { n: cell.score })}</span>
+                            ? <span className="ml-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-white/55" data-testid="rw-cell-game"><GameMark game={cell.game} size={13} /><span>{t(GAME_KEY[cell.game])}{sizeText(cell) ? ` ${sizeText(cell)}` : ''}{cell.hard ? '' : ` · ${t('points', { n: cell.score })}`}</span></span>
                             : <span className="ml-1.5 text-[11px] font-bold text-white/45">{cell.dots - 1}×{cell.dots - 1} · {t(tierKey(cell.dots))}{cell.score > 1 ? ` · ${t('points', { n: cell.score })}` : ''}</span>}</p>
+                        {cell.hard && <p className="mt-1"><HardChip /></p>}
                         <p className="mt-0.5 text-xs font-bold" style={{ color: team?.color ?? 'rgba(255,255,255,.55)' }}>{team ? teamName(team.id, locale) : t('empty')}</p>
                         {cell.ms === null && <p className="mt-0.5 text-[11.5px] text-white/60">{t('noRecord')}</p>}
                       </div>
+                      {eight && <RegionHowTo game={cell.game} />}
                     </div>
                     {/* who holds it now: their stone, the record to beat, and when they took it */}
                     {cell.owner && cell.ms !== null && (() => {
@@ -504,7 +571,7 @@ export default function RegionWar() {
         </section>
         {!playing && state && <AdBand tone="dark" className="pb-24 pt-40 lg:hidden" />}
         </div>
-        {(tdRun || fogRun || (run && board)) && <PlayAreaAd grid />}
+        {(tdRun || fogRun || boardRun || (run && board)) && <PlayAreaAd grid />}
 
         <aside className="flex flex-col gap-4" data-focus-hide={run ? '' : undefined}>
           {/* region standings */}
@@ -576,10 +643,22 @@ export default function RegionWar() {
           <section id="rw-rules" className="scroll-mt-20 rounded-[14px] border border-(--accent)/25 bg-(--accent)/[.05] p-4">
             <p className={PANEL_TITLE}>{t('rulesTitle')}</p>
             {pt ? <>
-              <ol className="mt-3 space-y-2.5 text-xs leading-5 text-white/60">{(['ptRule1', 'ptRule2', 'ptRule3'] as const).map((key, i) => <li key={key} className="flex gap-2.5"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{t(key)}</span></li>)}</ol>
-              {/* the three games: sizes, points, how a cell is won */}
+              <ol className="mt-3 space-y-2.5 text-xs leading-5 text-white/60">{(eight ? (['eightRule1', 'ptRule2', 'eightRule2', 'ptRule3'] as const) : (['ptRule1', 'ptRule2', 'ptRule3'] as const)).map((key, i) => <li key={key} className="flex gap-2.5"><span className="font-mono text-(--accent)">0{i + 1}</span><span className="break-keep">{t(key === 'ptRule3' && state?.season.edition === 'ny27' ? 'ny27Rule3' : key)}</span></li>)}</ol>
+              {/* the games: sizes, points, how a cell is won */}
               <div className="mt-3 grid gap-1.5" data-testid="rw-rules-games">
-                {PT_GAMES.map((g) => (
+                {eight && gamesOnMap(state?.cells ?? []).map((g) => (
+                  <div key={g.game} className="flex items-center gap-2 rounded-[10px] bg-black/30 px-3 py-2 ring-1 ring-white/8">
+                    <GameMark game={g.game} size={24} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12.5px] font-black" style={{ color: GAME_COLOR[g.game] }}>{t(GAME_KEY[g.game])} <span className="font-bold text-white/45">{t('cellsN', { n: g.n })}</span></span>
+                      <span className="mt-1 flex flex-wrap gap-1">{g.sizes.map((z) => (
+                        <span key={`${z.size}${z.score}`} className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-bold ${z.hard ? 'bg-[#ffcf4a]/20 text-[#ffdc7a] ring-1 ring-[#ffcf4a]/50' : 'bg-white/[.07] text-white/75'}`}>{z.size ? `${z.size} · ` : ''}{t('points', { n: z.score })}</span>
+                      ))}</span>
+                    </span>
+                    <RegionHowTo game={g.game} />
+                  </div>
+                ))}
+                {!eight && PT_GAMES.map((g) => (
                   <div key={g.game} className="rounded-[10px] bg-black/30 px-3 py-2.5 ring-1 ring-white/8">
                     <p className="flex items-center gap-1.5 text-[12.5px] font-black" style={{ color: GAME_COLOR[g.game] }}><GameMark game={g.game} size={15} />{t(g.name)}</p>
                     <p className="mt-1 flex flex-wrap gap-1">{g.sizes.map(([size, pts]) => (
@@ -589,7 +668,7 @@ export default function RegionWar() {
                   </div>
                 ))}
                 <div className="rounded-[10px] bg-[#ffd36b]/[.08] px-3 py-2 ring-1 ring-[#ffd36b]/25">
-                  <p className="flex items-center gap-1.5 text-[12px] font-black text-[#ffd36b]"><Crown size={13} />{t('ptThrone')}</p>
+                  <p className="flex items-center gap-1.5 text-[12px] font-black text-[#ffd36b]"><Crown size={13} />{eight && state ? t('eightThrone', { game: t(GAME_KEY[state.cells[THRONE].game]), size: sizeText(state.cells[THRONE]), n: state.cells[THRONE].score }) : t('ptThrone')}</p>
                 </div>
               </div>
               {/* the line bonus, drawn */}
@@ -610,6 +689,7 @@ export default function RegionWar() {
           {!playing && state && <AdBand tone="dark" className="pb-4 pt-36 lg:pb-40" />}
         </aside>
       </main>
+      {howTo && <RegionHowToWindow game={howTo.game} onClose={closeHowTo} onStart={() => void start(howTo.idx)} />}
       {/* the pick is for good: one confirm, in the page (not the browser's) */}
       {confirming && pick && (() => {
         const tm = teamOf(pick);

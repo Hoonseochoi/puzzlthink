@@ -54,7 +54,7 @@ export default function RegionHero({ web = false, todayLabel, onOpen }: { web?: 
             <span className="ml-1 min-w-0">{en ? 'PUZZLTHINK Region War' : <>퍼즐띵크<br className={web ? 'lg:hidden' : ''} /> 지역대전</>}</span>
             <ChevronRight size={16} className="shrink-0 opacity-70 transition group-hover:translate-x-0.5" />
           </b>
-          {web && <span className="mt-1 hidden truncate text-[13px] font-bold text-white/80 lg:block">{en ? 'Fog Slither, Slitherlink and 3 Doors on one map: beat a cell\'s record to paint it, five in a row for a bonus.' : '안개 슬리더·슬리더링크·3개의 문이 섞인 지도, 기록을 넘으면 우리 색, 5칸 한 줄이면 보너스!'}</span>}
+          {web && <span className="mt-1 hidden truncate text-[13px] font-bold text-white/80 lg:block">{en ? 'Eight games on one map: beat a cell\'s record to paint it, gold cells are worth 3, five in a row for a bonus.' : '여덟 게임이 섞인 지도, 기록을 넘으면 우리 색, 금빛 칸은 3점, 5칸 한 줄이면 보너스!'}</span>}
           <span className={`mt-1 flex min-w-0 items-center gap-1.5 text-[11px] font-black ${web ? 'lg:mt-1.5 lg:text-[12.5px]' : ''}`}>
             {leader ? <><i className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: leader.color, boxShadow: `0 0 8px ${leader.color}` }} />
               <span className="truncate">{en ? `1st: ${teamName(leader.id, locale)} · ${glance?.leader?.score} pts` : `1위 ${teamName(leader.id, locale)} · ${glance?.leader?.score}점`}</span></>
