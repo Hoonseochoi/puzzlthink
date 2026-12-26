@@ -322,5 +322,35 @@ const cardAt = new Map<string, string>();
   ok(fmt.length === 0, fmt.length === 0 ? '어느 단도 자릿수를 알려 주지 않아요' : `자릿수를 말하는 단이 있어요${list([...new Set(fmt)])}`);
 }
 
+// ── 13. 자물쇠 화면의 안내문 ──────────────────────────────────────────────────────────────────────────────────────
+// A lock screen shows the locked thing and nothing that helps open it. Where to look and how to work it out belong to
+// the hint ladder; the clue itself belongs in the place, to be found by looking. A prompt that states the code's length
+// makes guessing cheap, and one that says where the code is written removes the step the lock exists for.
+// Nothing here knows the case: these are shapes of sentence, matched against the strings the seed already holds.
+{
+  const steps: Record<string, { prompt?: string }> = {};
+  for (const r of Object.values(reveals)) Object.assign(steps, r?.ep3?.steps ?? {});
+  const prompts = Object.entries(steps).filter(([, st]) => (st?.prompt ?? '').trim().length > 0) as [string, { prompt: string }][];
+  ok(prompts.length > 10, `안내문이 달린 단계 ${prompts.length}개를 읽어 왔어요`);
+
+  // 1) no prompt may state how long the code is — the input boxes already show that
+  const COUNT = /[일이삼사오육칠팔구십한두세네]\s*자리|자릿수|글자\s*[한두세네]\s*개|낱말\s*(하나|한\s*개)/;
+  const counted = prompts.filter(([, st]) => COUNT.test(st.prompt)).map(([id]) => id);
+  ok(counted.length === 0, counted.length === 0
+    ? '어느 안내문도 자릿수를 알려 주지 않아요'
+    : `자릿수를 말하는 안내문이 있어요${list(counted)}`);
+
+  // 2) no prompt may say that the answer is somewhere, or that the code is written on something. Only the locks a
+  //    player types into are checked: a board or a filter has no hidden source to point at.
+  const TYPED = new Set(['digits', 'word']);
+  const typed = prompts.filter(([id]) => TYPED.has(byId.get(id)?.kind ?? ''));
+  const POINTER = /답\s*[:：]|답(이|은)\s*(있|없|새겨|적혀|여기)/;
+  const WRITTEN = /번호를?\s*(적어|찍어|새겨|달고)|번호가?\s*(적혀|새겨|쓰여)/;
+  const pointing = typed.filter(([, st]) => POINTER.test(st.prompt) || WRITTEN.test(st.prompt)).map(([id]) => id);
+  ok(pointing.length === 0, pointing.length === 0
+    ? '비밀번호 자물쇠의 안내문이 답의 자리를 가리키지 않아요'
+    : `답의 자리를 가리키는 안내문이 있어요${list(pointing)}`);
+}
+
 console.log(bad ? `\n${bad} BAD — ${dir}` : `\nall ok — ${dir}`);
 process.exit(bad ? 1 : 0);
