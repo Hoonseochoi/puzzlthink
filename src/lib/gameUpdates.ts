@@ -1676,6 +1676,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '벽바둑', en: 'Wall Go' },
     items: [
       {
+        date: '12/26', icon: Wrench,
+        ko: { title: '친구 방 화면이 폰에서 잘리던 문제를 고쳤어요', desc: '폰에서 친구 방에 들어가면 대기실과 판이 화면보다 넓게 그려져 오른쪽이 잘려 보였어요. 이제 화면 폭에 맞게 나와요.' },
+        en: { title: 'Friend rooms fit the phone screen again', desc: 'On phones the friend-room lobby and board were drawn wider than the screen, so the right side was cut off. They now fit the screen width.' },
+      },
+      {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
         en: { title: 'Replay your past games, with advice', desc: 'From now on your latest 50 signed-in games are kept under “My matches” in Records, to step through move by move. Show advice marks where the game turned and a better move on the board, with matching tips from the guide.' },
@@ -1705,6 +1710,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
   wallgo2: {
     name: { ko: '벽바둑 II', en: 'Wall Go II' },
     items: [
+      {
+        date: '12/26', icon: Wrench,
+        ko: { title: '친구 방 화면이 폰에서 잘리던 문제를 고쳤어요', desc: '폰에서 친구 방에 들어가면 대기실과 판이 화면보다 넓게 그려져 오른쪽이 잘려 보였어요. 이제 화면 폭에 맞게 나와요.' },
+        en: { title: 'Friend rooms fit the phone screen again', desc: 'On phones the friend-room lobby and board were drawn wider than the screen, so the right side was cut off. They now fit the screen width.' },
+      },
       {
         date: '12/26', icon: History,
         ko: { title: '기록실에서 지난 대국을 복기하고 조언도 받아요', desc: '지금부터 로그인하고 두는 판은 최근 50판까지 기록실의 「내 대전 기록」에 남아서, 한 수씩 다시 볼 수 있어요. 「조언 보기」를 누르면 승부가 갈린 수와 더 좋은 수를 판 위에 보여 드리고, 맞는 공략 꿀팁도 함께 나와요.' },
