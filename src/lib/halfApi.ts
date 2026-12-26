@@ -20,8 +20,11 @@ export type HalfLobby = {
 };
 export type HalfCutAnswer = { ok: true; idx: number; share: number; err: number; ms: number; exact: boolean; sum: number; badges: string[]; next: HalfShape | null; outcome: HalfOutcome | null } | { ok: false; why: string };
 
+/** A neighbour in the solo ranking. */
+export type HalfRival = { name: string; stone: string | null; cleared: number; acc: number };
 /** 솔로: where I am, and the shape to cut now (idx = the number of the cut); null = no shape is left for now. */
-export type HalfSolo = { total: number; cleared: number; cuts: number; acc: number | null; rank: number | null; /** an error up to this clears */ clear: number; tol: number; next: HalfShape | null };
+export type HalfSolo = { total: number; cleared: number; cuts: number; acc: number | null; rank: number | null; /** an error up to this clears */ clear: number; tol: number; next: HalfShape | null;
+  /** the one right above me; behind = the one right below, only while I am first */ ahead?: HalfRival | null; behind?: HalfRival | null };
 export type HalfSoloAnswer = (HalfSolo & { ok: true; share: number; err: number; exact: boolean; cleared_now: boolean }) | { ok: false; why: string };
 export type HalfSoloRow = { rank: number; name: string | null; stone: string | null; cleared: number; acc: number; me: boolean };
 export type HalfSoloBoard = { open: boolean; total: number; players: number; clear: number; ranking: HalfSoloRow[]; me: { cleared: number; cuts: number; acc: number | null; rank: number | null } | null };

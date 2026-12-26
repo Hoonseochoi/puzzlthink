@@ -1,4 +1,4 @@
-// Tries the server of 퍼즐하프 (20280101003200_puzzle_half.sql) on a throwaway database, all in one transaction that is
+// Tries the server of 퍼즐하프 (20280101003200_puzzle_half.sql, …3300_half_rivals.sql) on a throwaway database, all in one transaction that is
 // rolled back: the SQL areas against geometry.ts on thousands of cuts, a run from start to end, what may not be done
 // (skip a shape, cut twice, see the next shape early), midnight, the ranking, the icons, the list running out, who may
 // call what. Shapes are the public practice ones; limits and days are made up. Never point it at the live database.
@@ -19,6 +19,7 @@ say(`set client_min_messages = warning;\nbegin;`);
 say(`create temp table had_home on commit drop as select to_regprocedure('public.home_board()') is not null as y;`);
 if (!process.argv.includes('--no-home')) say(mig('20280101001900_home_board.sql')); // the test copy is older than this one
 say(mig('20280101003200_puzzle_half.sql')); say(mig('20280101003200_puzzle_half.sql')); // twice: the second run changes nothing
+say(mig('20280101003300_half_rivals.sql')); say(mig('20280101003300_half_rivals.sql'));
 say(`set client_min_messages = notice;`);
 say(`create function pg_temp.ok(p boolean, what text) returns void language plpgsql as $$ begin if p is not true then raise exception 'FAIL: %', what; end if; raise notice 'ok  %', what; end $$;`);
 
@@ -133,7 +134,10 @@ do $$ begin perform pg_temp.be(8); if public.half_start() -> 'next' ->> 'ko' <> 
 set client_min_messages = notice;
 select pg_temp.ok((select days_left from public.half_pool_status()) = 0, 'the list has run out: it starts over, and the status says 0');
 select public.half_void((select id from public.half_runs where user_id = pg_temp.kid(7)));
-select pg_temp.ok(not exists (select 1 from public.half_best_rows() where user_id = pg_temp.kid(7)), 'a voided run leaves the boards');`);
+select pg_temp.ok(not exists (select 1 from public.half_best_rows() where user_id = pg_temp.kid(7)), 'a voided run leaves the boards');
+do $$ declare r public.half_runs; o jsonb; begin select * into r from public.half_runs where user_id = pg_temp.kid(4) and day = '2027-02-02'; o := public.half_run_view(r) -> 'outcome';
+  perform pg_temp.ok((o ->> 'rank')::int = (select rnk from public.half_day_rows('2027-02-02') where user_id = pg_temp.kid(4)) and (o ->> 'players')::int = (select count(*) from public.half_day_rows('2027-02-02')) and (o ->> 'acc') = (r.outcome ->> 'acc'), 'a finished run tells the place of now');
+  select * into r from public.half_runs where user_id = pg_temp.kid(6); perform pg_temp.ok(public.half_run_view(r) -> 'outcome' -> 'rank' = 'null', 'and none for a flagged one'); end $$;`);
 
 // ── 솔로: every shape, in random order, ranked apart ──
 const extra = [by[0][4], by[1][6], by[2][6], by[3][4]], solo = extra.map((s) => ({ s, good: cutOf(s, 900), bad: cutOf(s, 9000) }));
@@ -165,6 +169,27 @@ do $$ declare j jsonb; f jsonb; g jsonb; o so; total int; begin
   insert into public.half_config values ('solo_off', '1'); perform pg_temp.be(5);
   begin perform public.half_solo_cut(2, o.good, 'swipe'); raise exception 'FAIL: off'; exception when others then perform pg_temp.ok(sqlerrm = 'closed', 'solo: the switch closes it'); end;
   delete from public.half_config where key = 'solo_off';
+  -- where I stand: kid 9 (4 shapes, 5 cuts) is first now that 8 is voided, 5 has one shape
+  perform pg_temp.be(9); j := public.half_solo_start();
+  perform pg_temp.ok((j ->> 'rank')::int = 1 and j -> 'ahead' = 'null' and j -> 'behind' ->> 'name' = 'kid5' and (j -> 'behind' ->> 'cleared')::int = 1, 'standing: the first one sees who is behind');
+  perform pg_temp.be(5); j := public.half_solo_start();
+  perform pg_temp.ok((j ->> 'rank')::int = 2 and j -> 'ahead' ->> 'name' = 'kid9' and (j -> 'ahead' ->> 'cleared')::int = 4 and j -> 'behind' = 'null' and (j -> 'ahead') ? 'stone' and not ((j -> 'ahead') ? 'user_id'), 'standing: the second one sees who is ahead');
+  perform pg_temp.be(10); j := public.half_solo_start(); select * into o from so where ko = j -> 'next' ->> 'ko';
+  perform pg_temp.ok(j -> 'rank' = 'null' and j -> 'ahead' ->> 'name' = 'kid5', 'standing: nothing cleared yet, the first to catch is the last of the ranking');
+  g := public.half_solo_cut(1, o.bad, 'swipe'); perform pg_temp.ok(g -> 'rank' = 'null' and g -> 'ahead' ->> 'name' = 'kid5', 'standing: a miss gives no rank');
+  select * into o from so where ko = g -> 'next' ->> 'ko'; g := public.half_solo_cut(2, o.good, 'swipe');
+  perform pg_temp.ok((g ->> 'rank')::int = 3 and g -> 'ahead' ->> 'name' = 'kid5' and (g -> 'ahead' ->> 'cleared')::int = (g ->> 'cleared')::int and (g -> 'ahead' ->> 'acc')::int > (g ->> 'acc')::int, 'standing: the same shapes, less accurate: one below');
+  select * into o from so where ko = g -> 'next' ->> 'ko'; g := public.half_solo_cut(3, o.good, 'swipe');
+  perform pg_temp.ok((g ->> 'rank')::int = 2 and g -> 'ahead' ->> 'name' = 'kid9', 'standing: one more shape, past kid5 and on to the next one, in the same answer');
+  perform pg_temp.ok((public.half_solo_cut(3, o.good, 'swipe') ->> 'rank')::int = 2, 'standing: sent twice, the same place');
+  update public.profiles set show_in_hall = false where id = pg_temp.kid(9); j := public.half_solo_start();
+  perform pg_temp.ok((j ->> 'rank')::int = 1 and j -> 'ahead' = 'null' and j -> 'behind' ->> 'name' = 'kid5', 'standing: a member hidden from the hall is nobody''s rival');
+  perform pg_temp.be(9); j := public.half_solo_start(); perform pg_temp.ok(j -> 'rank' = 'null' and (j ->> 'cleared')::int = 4, 'standing: and has no rank');
+  update public.profiles set show_in_hall = true where id = pg_temp.kid(9);
+  perform pg_temp.be(8); j := public.half_solo_start(); perform pg_temp.ok(j -> 'rank' = 'null' and j -> 'ahead' = 'null' and j -> 'behind' = 'null', 'standing: a voided member sees nobody');
+  -- every place, against the ranking
+  update public.half_solo set cleared = 3, sum_err = 9000, cuts = 4 where user_id in (pg_temp.kid(5), pg_temp.kid(10));
+  perform pg_temp.ok((select bool_and((public.half_solo_standing(s) ->> 'rank')::int = r.rnk) and count(*) = 3 from public.half_solo_rows() r join public.half_solo s using (user_id)), 'standing: the same place as in the ranking for everybody, ties too');
   if to_regclass('auth.users') is not null then delete from public.half_solo where user_id = pg_temp.kid(9); perform pg_temp.ok(not exists (select 1 from public.half_solo_cuts where user_id = pg_temp.kid(9)), 'solo: a member who leaves takes the cuts along'); end if;
 end $$;`);
 
