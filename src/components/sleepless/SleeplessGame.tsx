@@ -537,9 +537,14 @@ function Desk({ onExit }: { onExit: () => void }) {
     </button>
   ));
   const openDev = device ? ep3.devices.find((d) => d.id === device.id) ?? null : null;
-  const openPlace = place ? ep3.places.find((p) => p.id === place.id) ?? null : null;
-  // the cabinet: the place its plates are at, and each plate as the run has it (any order, so none waits on another)
-  const platePlace = (ep3.steps[PLATE_LOCKS[0]]?.at ?? '').replace(/^@/, '').split('/')[0] || null;
+  const onlyPlace = places.length === 1 ? places[0] : null;
+  const openPlace = place ? ep3.places.find((p) => p.id === place.id) ?? null : onlyPlace;
+  // where we are: the plan's own address, or the room standing open on it
+  const hereRoom = openPlace ? (place?.room ?? null) : null;
+  const hereAt = openPlace ? `@${openPlace.id}${hereRoom ? `/${hereRoom}` : ''}` : null;
+  // the cabinet: the room its plates are at — it is a room now, so the whole address has to match, or the
+  // cabinet would hang on the plan and in every other room too
+  const plateAt = ep3.steps[PLATE_LOCKS[0]]?.at ?? null;
   const plates3: Plate3[] = PLATE_LOCKS.flatMap((id): Plate3[] => {
     const l = LOCKS3.find((x) => x.id === id);
     if (!l) return [];
@@ -592,10 +597,10 @@ function Desk({ onExit }: { onExit: () => void }) {
 
   const sceneTab = lockPanel ?? (openPlace
     ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} act={act}
-      room={place?.room ?? null} onRoom={(r) => setPlace((p) => (p ? { ...p, room: r } : p))} box={null}
-      roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(null)}>
-      {openPlace.id === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>
-        : openPlace.id === platePlace ? <MasterLock3 plates={plates3} onOpen={(id) => openLock(id, 'scene')} /> : undefined}
+      room={place?.room ?? null} onRoom={(r) => setPlace((p) => ({ id: p?.id ?? openPlace.id, room: r }))} box={null}
+      roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(onlyPlace ? { id: onlyPlace.id, room: null } : null)}>
+      {hereRoom === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>
+        : hereAt && hereAt === plateAt ? <MasterLock3 plates={plates3} onOpen={(id) => openLock(id, 'scene')} /> : undefined}
     </PlaceView></div>
     : <div className="absolute inset-0 overflow-y-auto"><div className="mx-auto w-full max-w-[560px] px-4 pb-10 pt-3">
       <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-black tracking-[0.2em] text-[#7fd8ff]/80"><FlaskConical size={12} />DRAFT · ACT {act} 「{actTitle}」</p>
