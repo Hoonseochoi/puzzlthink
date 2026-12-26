@@ -15,7 +15,7 @@ import { JOB_NAME, JOB_PATH, JOB_UPDATED, MOCKS_PATH, itemList, jobMetadata, koO
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
 const TITLE = '인적성 무료 모의고사 모음 — GSAT·NCS 온라인 풀이와 PDF | 취업띵크';
-const DESC = '인적성 무료 모의고사를 한곳에 모았어요. GSAT 50문항 60분, NCS 30문항 30분을 가입 없이 온라인으로 풀고 바로 채점하거나, 문제지와 OMR 답안지, 해설 PDF를 내려받아 종이로 풀어요.';
+const DESC = '인적성 무료 모의고사를 한곳에 모았어요. GSAT 50문항 60분, NCS 30문항 30분을 가입 없이 온라인으로 풀고 바로 채점해요. 문제지와 OMR 답안지, 해설 PDF는 로그인 후 무료로 받아요.';
 
 export async function generateMetadata(): Promise<Metadata> {
   return jobMetadata({ path: MOCKS_PATH, title: TITLE, description: DESC, keywords: ['인적성 무료 모의고사', '인적성 모의고사 PDF', '인적성 모의고사 사이트', '온라인 모의고사 무료', 'GSAT NCS 모의고사'] });
@@ -37,7 +37,7 @@ export default async function JobMocksPage({ params }: { params: Promise<{ local
       <div className="mx-auto max-w-5xl">
         <Crumbs here="무료 모의고사" />
         <h1 className="mt-4 break-keep text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[42px]">인적성 무료 모의고사 모음</h1>
-        <p className="mt-2 max-w-2xl break-keep text-[14.5px] font-bold leading-[1.7] text-[#14203a]/75">취업띵크의 인적성 무료 모의고사는 GSAT 50문항 60분과 NCS 30문항 30분, 두 가지예요. 가입 없이 온라인으로 풀면 바로 채점하고, PDF로 받아 종이로 풀 수도 있어요. 모두 기출 유형을 본뜬 창작 문제예요.</p>
+        <p className="mt-2 max-w-2xl break-keep text-[14.5px] font-bold leading-[1.7] text-[#14203a]/75">취업띵크의 인적성 무료 모의고사는 GSAT 50문항 60분과 NCS 30문항 30분, 두 가지예요. 가입 없이 온라인으로 풀면 바로 채점하고, 로그인하면 무료로 인쇄하거나 PDF로 받아 종이로 풀 수 있어요. 모두 기출 유형을 본뜬 창작 문제예요.</p>
 
         <div className="mt-6 overflow-x-auto rounded-2xl border border-black/10 bg-white">
           <table className="w-full border-collapse text-[13.5px]">

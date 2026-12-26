@@ -113,7 +113,7 @@ export type JobMock = {
   title: string;
   meta: { title: string; description: string; keywords: string[] };
   lead: string;
-  /** The printable file in public/: pages and size are shown beside the button, `of` is the exam it was made from (scripts/job-think/pdf.ts). */
+  /** The printable file in the private bucket job-pdf (members only). `of` is the exam it was made from (scripts/job-think/pdf.ts). */
   pdf: { file: string; name: string; pages: number; kb: number; of: string };
   /** Practice questions shown on its page as samples: never questions of the mock itself. */
   samples: string[];

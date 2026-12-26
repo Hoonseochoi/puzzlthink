@@ -20,4 +20,15 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 export const jobMockStart = (mock: string) => rpc<string>('job_mock_start', { p_mock: mock });
 export const jobMockFinish = (run: string, answers: number[]) => rpc<JobMockResult>('job_mock_finish', { p_run: run, p_answers: answers });
 export const jobMockBoard = (mock: string) => rpc<JobBoard>('job_mock_board', { p_mock: mock });
+/** An address of a mock's PDF that works for one minute (private bucket job-pdf, members only: migration
+ * 20280101003000_job_pdf_bucket.sql). Null: not signed in, or the file is not there. */
+export async function jobPdfUrl(file: string, name: string): Promise<string | null> {
+  try {
+    const { data, error } = (await getSupabase()?.storage.from('job-pdf').createSignedUrl(file, 60)) ?? { data: null, error: true };
+    if (error || !data) return null;
+    const url = new URL(data.signedUrl);
+    url.searchParams.set('download', name); // the library's own option encodes a Korean name twice
+    return url.href;
+  } catch { return null; }
+}
 export const jobMockMine = () => rpc<JobMockPast[]>('job_mock_mine');

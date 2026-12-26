@@ -93,7 +93,7 @@ export function GET() {
     `- [취업띵크 (GSAT and NCS practice: original questions, printable mock exams, articles and hiring dates)](${SITE_URL}/ko${JOB_PATH})`,
     `- [GSAT](${SITE_URL}/ko${JOB_PATH}/gsat), [NCS](${SITE_URL}/ko${JOB_PATH}/ncs), [시험정보](${SITE_URL}/ko${JOB_PATH}/info)`,
     `- [인적성 무료 모의고사 모음](${SITE_URL}/ko${MOCKS_PATH})`,
-    ...MOCKS.map((m) => `- [${m.title}](${SITE_URL}/ko${mockPath(m.id)}), PDF: ${SITE_URL}${m.pdf.file}`),
+    ...MOCKS.map((m) => `- [${m.title}](${SITE_URL}/ko${mockPath(m.id)}): 온라인 풀이는 가입 없이, 인쇄와 PDF는 로그인 후 무료`),
     `- [2027년 채용 일정](${SITE_URL}/ko${SCHEDULE_PATH})`,
     ...JOB_TYPES.map((t) => `- [${t.query}](${SITE_URL}/ko${setPath(setOf(t))})`),
     ...JOB_ARTICLES.map((a) => `- [${a.title}](${SITE_URL}/ko${readPath(a.slug)})`),

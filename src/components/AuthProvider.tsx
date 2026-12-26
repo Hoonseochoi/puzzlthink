@@ -5,7 +5,7 @@ import type { User } from '@supabase/supabase-js';
 import { dropPush } from '@/lib/push/device';
 import { getSupabase } from '@/lib/supabase';
 import { flushPendingGame } from '@/lib/stats';
-import { takeSignupSource } from '@/lib/signupSource';
+import { countJobSignIn, markUnnamedSignup, takeSignupSource } from '@/lib/signupSource';
 
 export type AccountNoticeKind = 'withdrawn' | 'blocked';
 /** What GoTrue answers for a withdrawn account. Only 회원탈퇴 sets that ban (withdraw_my_account). */
@@ -126,6 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!data && tries > 0) { window.setTimeout(() => load(tries - 1), 1200); return; }
       // A brand-new member: note which sign-in button brought them (the server keeps only the first).
       const source = takeSignupSource();
+      countJobSignIn(source?.source);
       if (data?.created_at && Date.now() - new Date(data.created_at as string).getTime() < 30 * 60 * 1000) {
         supabase.rpc('set_signup_source', { p_source: source?.source ?? 'other', p_path: source?.path ?? null }).then(() => {});
       }
@@ -154,6 +155,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signIn = useCallback(async () => {
     const supabase = getSupabase();
     if (!supabase) return;
+    markUnnamedSignup();
     const back = window.location.href.split('#')[0];
     try { if (window.location.hash) sessionStorage.setItem(AUTH_HASH_KEY, window.location.hash); else sessionStorage.removeItem(AUTH_HASH_KEY); } catch { /* no storage */ }
     const { error: e } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: back, queryParams: { prompt: 'select_account' } } });

@@ -1,8 +1,8 @@
-// /ko/job/mock/<id>/print: the mock on A4 (paper, OMR sheet, answers). For the printer, not for search; no ads.
+// /ko/job/mock/<id>/print: the mock on A4 (paper, OMR sheet, answers), for signed-in members. For the printer, not for search; no ads.
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import MockPrint from '@/components/job/MockPrint';
+import PrintRoom from '@/components/job/PrintRoom';
 import { MOCKS, mockById } from '@/content/job/mocks';
 import { jobMetadata, koOnly, mockPath } from '@/content/job/paths';
 
@@ -22,5 +22,5 @@ export default async function JobMockPrintPage({ params }: Params) {
   if (!m) notFound();
   koOnly(locale, `${mockPath(m.id)}/print`);
   setRequestLocale(locale);
-  return <main className="min-h-screen bg-[#dde5f3] pb-20 pt-6"><MockPrint mock={m} /></main>;
+  return <main className="min-h-screen bg-[#dde5f3] pb-20 pt-6"><PrintRoom mock={m.id} pages={m.pdf.pages} /></main>;
 }

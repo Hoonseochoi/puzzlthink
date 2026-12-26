@@ -59,7 +59,7 @@ export const EXAMS: JobExam[] = [
     },
     meta: {
       title: 'GSAT 문제 유형별 연습문제 — 추리·수리 무료 풀이 | 취업띵크',
-      description: `GSAT 문제 유형을 조건추리, 명제, 도형추리, 도식추리, 자료해석, 응용수리로 나눠 연습문제 ${typesOf('gsat').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 50문항 60분 모의고사와 PDF도 있어요.`,
+      description: `GSAT 문제 유형을 조건추리, 명제, 도형추리, 도식추리, 자료해석, 응용수리로 나눠 연습문제 ${typesOf('gsat').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 50문항 60분 모의고사도 있고, 인쇄용 PDF는 로그인 후 무료예요.`,
       keywords: ['GSAT 문제 유형', 'GSAT 연습문제', 'GSAT 유형별 문제', 'GSAT 추리 문제', 'GSAT 수리 문제', '삼성직무적성검사 문제'],
     },
   },
@@ -86,7 +86,7 @@ export const EXAMS: JobExam[] = [
     },
     meta: {
       title: 'NCS 연습문제 — 직업기초능력 문제 무료 풀이와 해설 | 취업띵크',
-      description: `NCS 연습문제를 의사소통, 수리, 문제해결로 나눠 직업기초능력 문제 ${typesOf('ncs').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 30문항 30분 모의고사와 PDF도 있어요.`,
+      description: `NCS 연습문제를 의사소통, 수리, 문제해결로 나눠 직업기초능력 문제 ${typesOf('ncs').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 30문항 30분 모의고사도 있고, 인쇄용 PDF는 로그인 후 무료예요.`,
       keywords: ['NCS 연습문제', '직업기초능력 문제', 'NCS 문제 무료', 'NCS 문제 예시', '직업기초능력평가', '공기업 NCS 문제'],
     },
   },

@@ -7,6 +7,8 @@ import { Link } from '@/i18n/routing';
 import { useAuth } from '@/components/AuthProvider';
 import { Stone } from '@/components/StoneAvatar';
 import { jobMockBoard, jobMockMine, type JobBoard, type JobMockPast, type JobRankRow } from '@/lib/jobApi';
+import { countJobLogin } from '@/lib/jobLogin';
+import { markSignupSource } from '@/lib/signupSource';
 import type { JobSetId } from '@/content/job/types';
 import { clearRecords, clock, jobRecords, mockHistory, type MockDone } from './store';
 
@@ -23,7 +25,9 @@ export default function RecordsBoard({ exams }: { exams: RecordsExam[] }) {
   const local = useSyncExternalStore(jobRecords.subscribe, jobRecords.get, jobRecords.server);
   const [here, setHere] = useState<MockDone[]>([]);
   const uid = user?.id ?? '';
+  const guest = ready && configured && !user;
   useEffect(() => { queueMicrotask(() => setHere(mockHistory())); }, []);
+  useEffect(() => { if (guest) countJobLogin('shown', 'job_records'); }, [guest]);
   useEffect(() => {
     if (!ready) return;
     let on = true;
@@ -73,7 +77,7 @@ export default function RecordsBoard({ exams }: { exams: RecordsExam[] }) {
                   {board.me && !board.rows.some((r) => r.me) && <ol className="mt-1 border-t border-dashed border-black/20 pt-2">{row(board.me, 'mine')}</ol>}
                 </>}
           <Link href={mockHref} className="mt-4 flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#2f5bd3] text-[15px] font-black text-white">{past.length ? '모의고사 다시 풀기' : '모의고사 응시하기'}<ArrowRight size={17} /></Link>
-          {ready && configured && !user && <p className="mt-3 break-keep text-center text-[13px] font-bold leading-[1.6] text-black/60">랭킹에 올리려면 시험을 시작하기 전에 <button type="button" onClick={() => void signIn()} className="font-black text-[#2349b3] underline underline-offset-2">로그인</button>해 주세요.</p>}
+          {guest && <p className="mt-3 break-keep text-center text-[13px] font-bold leading-[1.6] text-black/60">랭킹에 올리려면 시험을 시작하기 전에 <button type="button" onClick={() => { markSignupSource('job_records'); void signIn(); }} className="font-black text-[#2349b3] underline underline-offset-2">로그인</button>해 주세요.</p>}
         </section>
 
         <div className="space-y-5">

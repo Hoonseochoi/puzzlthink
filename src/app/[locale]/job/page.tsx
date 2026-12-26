@@ -27,7 +27,7 @@ import { SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 type Params = { params: Promise<{ locale: string }> };
 const names = EXAMS.map((e) => e.name).join(' · ');
 const TITLE = `인적성검사 무료 문제 — ${names} 유형별 풀이와 모의고사 | 취업띵크`;
-const DESC = `인적성검사 무료 문제를 유형별로 풀어요. 직접 만든 ${names} 문제 ${ALL_QUESTIONS.length}개와 해설, 시간 재는 온라인 모의고사와 PDF까지 가입 없이 쓸 수 있어요.`;
+const DESC = `인적성검사 무료 문제를 유형별로 풀어요. 직접 만든 ${names} 문제 ${ALL_QUESTIONS.length}개와 해설, 시간 재는 온라인 모의고사까지 가입 없이 쓸 수 있어요. 모의고사 PDF는 로그인 후 무료예요.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   return jobMetadata({ path: JOB_PATH, title: TITLE, description: DESC, keywords: ['인적성검사 무료 문제', '인적성 문제', '인적성검사 문제 예시', '인적성 무료 사이트', 'GSAT 문제', 'NCS 문제', '취업띵크'] });

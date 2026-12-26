@@ -38,6 +38,8 @@ CHANNEL_KO = {"Direct": "직접", "Organic Search": "자연 검색", "Referral":
               "Display": "디스플레이 광고", "Paid Social": "유료 소셜", "Email": "이메일", "Unassigned": "미분류", "Organic Video": "동영상",
               "Cross-network": "크로스 네트워크", "Paid Other": "기타 광고", "Organic Shopping": "쇼핑", "(기타)": "기타"}
 SOURCE_KO.update({"lounge": "라운지", "hell": "헬모드", "hell_clear": "헬모드 클리어"})
+SOURCE_KO.update({"job_print": "취업띵크 인쇄", "job_pdf": "취업띵크 PDF", "job_mock_start": "취업띵크 모의고사 시작", "job_mock_result": "취업띵크 모의고사 결과",
+                  "job_records": "취업띵크 기록실", "job_other": "취업띵크 다른 버튼"})
 
 
 def source_ko(s):
