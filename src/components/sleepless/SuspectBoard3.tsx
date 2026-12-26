@@ -56,10 +56,10 @@ export default function SuspectBoard3({ board, people, onWho }: {
         <p className="text-[11px] font-bold text-white/40">증거로만 채워져요 · {filled}/{people.length * cols.length}</p>
       </div>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[320px] border-separate border-spacing-y-1 text-center">
+        <table className="w-full min-w-[352px] border-separate border-spacing-y-1 text-center">
           <thead>
             <tr>
-              <th className="w-[96px] text-left text-[11px] font-black text-white/45" />
+              <th className="w-[150px] text-left text-[11px] font-black text-white/45" />
               {cols.map((c) => <th key={c.id} scope="col" className="px-0.5 text-[11px] font-black text-white/55">{c.short ?? c.label}</th>)}
             </tr>
           </thead>
@@ -69,15 +69,15 @@ export default function SuspectBoard3({ board, people, onWho }: {
               return (
                 <tr key={p.id} data-suspect-row={p.id}>
                   <th scope="row" className="rounded-l-xl bg-white/[0.04] py-1.5 pl-1.5 pr-1 text-left align-middle">
-                    <button type="button" disabled={!onWho} onClick={() => { if (!onWho) return; play('tap'); onWho(p.id); }} className="ms-press flex items-center gap-1.5 text-left">
-                      <SleeplessPortrait id={p.id} size={26} />
-                      <span className="min-w-0">
-                        <span className="block truncate text-[12px] font-black">{p.name}</span>
-                        {!!badges.length && <span className="mt-0.5 flex gap-0.5">
-                          {badges.map((b) => <span key={b.id} title={b.label} data-badge={on.includes(b.id) ? b.id : undefined}
-                            className={`rounded px-1 text-[8.5px] font-black leading-[13px] ${on.includes(b.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[0.07] text-white/25'}`}>{b.label}</span>)}
-                        </span>}
+                    <button type="button" disabled={!onWho} onClick={() => { if (!onWho) return; play('tap'); onWho(p.id); }} className="ms-press flex w-full flex-col items-start gap-1 text-left">
+                      <span className="flex w-full items-center gap-2">
+                        <SleeplessPortrait id={p.id} size={44} />
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-black">{p.name}</span>
                       </span>
+                      {!!badges.length && <span className="flex w-full gap-0.5">
+                        {badges.map((b) => <span key={b.id} title={b.label} data-badge={on.includes(b.id) ? b.id : undefined}
+                          className={`whitespace-nowrap rounded px-1 text-[9px] font-black leading-[15px] ${on.includes(b.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[0.07] text-white/25'}`}>{b.label}</span>)}
+                      </span>}
                     </button>
                   </th>
                   {cols.map((c, i) => {
