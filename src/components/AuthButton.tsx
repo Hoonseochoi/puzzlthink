@@ -81,7 +81,7 @@ export default function AuthButton({ full = false, large = false, source = 'othe
   const deleteLink = <Link href="/account-deletion" onClick={() => setOpen(false)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold text-black/45 hover:bg-black/[0.04]"><UserX size={14} />{locale === 'en' ? 'Delete account' : '회원탈퇴'}</Link>;
   // The phone menu (full): no pop-over, which the scrolling menu could cut off. The account, then 로그아웃 and 회원탈퇴 right under it.
   if (full) return (
-    <div className="w-full rounded-2xl border border-black/10 bg-white p-2">
+    <div className="w-full rounded-2xl border border-black/10 bg-white p-2 text-[#17201e]">
       <div className="flex items-center gap-2 px-2 py-1.5">
         {avatar
           // eslint-disable-next-line @next/next/no-img-element -- Google avatar URL from an external host
@@ -94,7 +94,7 @@ export default function AuthButton({ full = false, large = false, source = 'othe
   );
   return (
     <div ref={ref} className={`relative ${full ? 'w-full' : ''}`}>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t('account')} className={`flex items-center gap-2 rounded-full border border-black/10 bg-white py-1 pl-1 pr-3 text-xs font-extrabold shadow-sm ${full ? 'w-full py-2' : ''}`}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-label={t('account')} className={`flex items-center gap-2 rounded-full border border-black/10 bg-white py-1 pl-1 pr-3 text-xs font-extrabold text-[#17201e] shadow-sm ${full ? 'w-full py-2' : ''}`}>
         {avatar
           // eslint-disable-next-line @next/next/no-img-element -- Google avatar URL from an external host
           ? <img src={avatar} alt="" referrerPolicy="no-referrer" className="h-7 w-7 rounded-full object-cover" />
@@ -102,7 +102,7 @@ export default function AuthButton({ full = false, large = false, source = 'othe
         <span className="max-w-[110px] truncate">{name}</span>
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-black/10 bg-white p-2 shadow-xl">
+        <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-black/10 bg-white p-2 text-[#17201e] shadow-xl">
           <div className="px-3 py-2">
             <p className="truncate text-sm font-extrabold">{name}</p>
             <p className="truncate text-[11px] text-black/45">{user.email}</p>
