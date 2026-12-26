@@ -10,6 +10,10 @@ export type PlayerColumn = {
   en: { game: string; title: string };
   /** A tribute to a feat (not a play analysis): the subject popup says so. */
   tribute?: boolean;
+  /** Where it is read, when it is not /devlog/<slug>. */
+  path?: string;
+  /** The popup's badge, when it is not 「고수들의 비법」. */
+  badge?: { ko: string; en: string };
 };
 
 /** The hub article that lists every column. */
@@ -31,5 +35,19 @@ export const PLAYER_COLUMNS: PlayerColumn[] = [
 
 /** How many different players the columns are about (a player can have more than one column). */
 export const PLAYER_COUNT = new Set(PLAYER_COLUMNS.map((c) => c.nickname)).size;
+
+/**
+ * The 3개의 문 data column thanks its top three (column_subjects td-runs-1st / -2nd / -3rd, TdCheers.tsx). Only for their
+ * popup, so not in the banner, the hub or PLAYER_COUNT. `nickname` is what the popup says when the database has no name.
+ */
+const FEAT_COLUMNS: PlayerColumn[] = [1, 2, 3].map((place) => ({
+  slug: `td-runs-${['1st', '2nd', '3rd'][place - 1]}`, nickname: `${place}등`, tribute: true, path: '/game-theory/three-doors-real-runs',
+  badge: { ko: `3개의 문 ${place}등`, en: `THREE DOORS NO. ${place}` },
+  ko: { game: '3개의 문', title: '3개의 문 실제 기록 13,961판' }, en: { game: 'Three Doors', title: 'Three Doors in 13,961 real runs' },
+}));
+
+/** The column a subject popup announces, wherever it is. */
+export const subjectColumn = (slug: string) => playerColumn(slug) ?? FEAT_COLUMNS.find((c) => c.slug === slug) ?? null;
+export const columnPath = (c: PlayerColumn) => c.path ?? `/devlog/${c.slug}`;
 
 export const playerColumn = (slug: string) => PLAYER_COLUMNS.find((c) => c.slug === slug) ?? null;
