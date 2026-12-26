@@ -10,11 +10,11 @@ import { AGENCIES, alioUrl, CHECKED, COMPANIES, EVENTS, SAMSUNG, dayKo } from '@
 import { JOB_NAME, JOB_PATH, SCHEDULE_PATH, jobMetadata, koOnly, readPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
 
-const TITLE = '2027년 GSAT·NCS 채용 일정 — 발표된 날짜와 지난 시험 날짜 정리 | 취업띵크';
-const DESC = '2027년에 발표된 공공기관 필기, PSAT, 국가직 공채 날짜를 출처와 함께 모았어요. 아직 안 나온 삼성 공채와 대형 공기업은 최근 회차가 언제였는지 그대로 보여 드려요.';
+const TITLE = '2027 상반기 GSAT 일정 · 공기업 필기 일정 정리 | 취업띵크';
+const DESC = '2027 상반기 GSAT 일정은 아직 발표 전이에요. 2027년에 발표된 공공기관 필기, PSAT, 국가직 공채 날짜를 출처와 함께 모았고, 삼성 공채와 대형 공기업은 최근 회차가 언제였는지 보여 드려요.';
 
 export async function generateMetadata(): Promise<Metadata> {
-  return jobMetadata({ path: SCHEDULE_PATH, title: TITLE, description: DESC, keywords: ['2027 GSAT 일정', '2027 상반기 공채 일정', 'NCS 시험 일정 2027', '삼성 공채 일정', '공기업 필기 일정', '2027 PSAT 일정'] });
+  return jobMetadata({ path: SCHEDULE_PATH, title: TITLE, description: DESC, keywords: ['2027 GSAT 일정', '2027 상반기 GSAT 일정', '2027 공기업 필기 일정', '2027 공기업 채용 일정', '삼성 공채 일정', '2027 PSAT 일정'] });
 }
 
 const H2 = 'break-keep text-[22px] font-black tracking-[-0.04em] sm:text-[26px]';
@@ -29,13 +29,13 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
   return (
     <main className="min-h-screen bg-[#eaf0fb] px-4 pb-24 pt-5 text-[#14203a] sm:px-5 sm:pt-8">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'Article', headline: '2027년 GSAT·NCS 채용 일정', description: DESC, inLanguage: 'ko', url: `${SITE_URL}/ko${SCHEDULE_PATH}`, image: thumbImages('ko', SCHEDULE_PATH), datePublished: CHECKED, dateModified: CHECKED, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
+        { '@type': 'Article', headline: '2027 상반기 GSAT 일정과 공기업 필기 일정', description: DESC, inLanguage: 'ko', url: `${SITE_URL}/ko${SCHEDULE_PATH}`, image: thumbImages('ko', SCHEDULE_PATH), datePublished: CHECKED, dateModified: CHECKED, author: { '@type': 'Organization', name: 'PUZZLTHINK' }, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: '채용 일정', path: SCHEDULE_PATH }]),
       ] }} />
       <div className="mx-auto max-w-3xl">
         <Crumbs here="채용 일정" />
-        <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">2027년 채용 일정</h1>
-        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">회사나 기관이 발표한 날짜를 출처와 함께 실었어요. 기사에서 옮긴 날짜는 따로 표시했어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
+        <h1 className="mt-4 break-keep text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">2027 상반기 GSAT 일정과 공기업 필기 일정</h1>
+        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">2027 상반기 GSAT 일정은 {CHECKED} 기준으로 아직 발표되지 않았고, 공기업 필기는 날짜가 나온 곳부터 적었어요. 회사나 기관이 발표한 날짜를 출처와 함께 실었어요. 기사에서 옮긴 날짜는 따로 표시했어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
         <p className="mt-2 text-[13px] font-black">확인일 {CHECKED}</p>
 
         <section className="mt-9">

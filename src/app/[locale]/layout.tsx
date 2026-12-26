@@ -124,6 +124,8 @@ export default async function LocaleLayout({
         {/* Sets <html data-app="play"> inside the Google Play app and adds the AdSense script everywhere else. */}
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLAY_APP_SCRIPT }} />
         <style suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLAY_APP_CSS }} />
+        {/* Here and not in `metadata`: a page's own `alternates` replaces the layout's. */}
+        {locale === 'ko' && <link rel="alternate" type="application/rss+xml" title="PUZZLTHINK 새 글" href="/rss.xml" />}
         {ADSENSE_CLIENT && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#f3f0e8] font-sans text-[#17201e] antialiased`}>

@@ -7,6 +7,11 @@ import { anyGuidePath } from '@/content/guides';
 import { ARTICLES, WIKI_BASE, wikiPath } from '@/content/encyclopedia';
 import { GT_PATH, articlePath, gtArticles } from '@/content/game-theory';
 import { SECTION_PATH, SHOWS_WRITTEN, showPath } from '@/content/shows';
+import { ALL_QUESTIONS } from '@/content/job';
+import { EXAMS } from '@/content/job/exams';
+import { setOf, typesOf } from '@/content/job/info';
+import { MOCKS } from '@/content/job/mocks';
+import { JOB_PATH, MOCKS_PATH, SCHEDULE_PATH, examPath, mockPath, readPath, setPath } from '@/content/job/paths';
 import { SUDOKU_LAB_PATH } from '@/content/sudoku-lab';
 
 export const dynamic = 'force-static';
@@ -21,6 +26,7 @@ export async function GET() {
   const tc = await getTranslations({ locale: 'en', namespace: 'Common' });
   const url = (path: string) => `${SITE_URL}/en${path}`;
   const link = (name: string, path: string, note?: string) => `- [${name}](${url(path)})${note ? `: ${note}` : ''}`;
+  const ko = (name: string, path: string, note?: string) => `- [${name}](${SITE_URL}/ko${path})${note ? `: ${note}` : ''}`;
   // The first sentence of the answer shown on the game's own page.
   const game = (id: GameId) => {
     const g = GAMES.find((x) => x.id === id)!;
@@ -37,7 +43,7 @@ export async function GET() {
     '- Free, with nothing to install and no sign-up to start playing. Signing in is only for things like rankings and challenge maps.',
     '- Most board and card games can be played against the AI, or with friends through an invite link or a 4-digit code.',
     '- Unofficial and fan-made: not affiliated with Netflix, tvN or the shows. Show names only say where a game comes from.',
-    '- Every page exists in English (/en/...) and in Korean (/ko/... at the same path).',
+    '- Every page exists in English (/en/...) and in Korean (/ko/... at the same path), except 취업띵크 (/ko/job), which is Korean only.',
     '',
     '## Start here',
     link("The Devil's Plan games", '/games', "every playable game from The Devil's Plan and The Genius by season, then all games with rules, players and length"),
@@ -61,6 +67,20 @@ export async function GET() {
     '## Good reads',
     ...ARTICLE_PICKS.flatMap((slug) => ARTICLES.filter((a) => a.slug === slug)).map((a) => link(a.en.title, wikiPath(a.slug), a.en.summary)),
     ...THEORY_PICKS.flatMap((slug) => gtArticles().filter((a) => a.slug === slug)).map((a) => link(a.en.title, articlePath(a.slug), a.en.summary)),
+    '',
+    '## 취업띵크: Korean aptitude-test practice (in Korean only)',
+    `취업띵크는 GSAT(삼성직무적성검사)와 NCS(직업기초능력평가)를 무료로 연습하는 PUZZLTHINK의 한국어 공간이에요. 직접 만든 문제 ${ALL_QUESTIONS.length}개에 정답과 해설이 있고, 가입 없이 쓸 수 있어요. 기출문제가 아니라 기출 유형을 본뜬 창작 문제이고, 삼성이나 한국산업인력공단과 관계없는 비공식 서비스예요.`,
+    '',
+    ko('인적성검사 무료 문제', JOB_PATH, 'GSAT와 NCS 문제를 유형별로 고르는 첫 화면'),
+    ko('인적성 무료 모의고사 모음', MOCKS_PATH, '모든 모의고사와 PDF'),
+    ...MOCKS.map((m) => ko(m.title, mockPath(m.id), `${m.sections.map((s) => `${s.name} ${s.questions.length}문항 ${s.minutes}분`).join(', ')}. 온라인 풀이, PDF: ${SITE_URL}${m.pdf.file}`)),
+    ...EXAMS.map((e) => ko(`${e.name} ${e.head}`, examPath(e.id), typesOf(e.id).map((x) => `${x.query} ${SITE_URL}/ko${setPath(setOf(x))}`).join(' · '))),
+    ko('GSAT 문항 수와 시간, 시험 구성', readPath('gsat-guide')),
+    ko('GSAT 준비물과 계산기', readPath('test-day')),
+    ko('NCS 모듈형, PSAT형, 피듈형 차이', readPath('ncs-styles')),
+    ko('NCS 직업공통능력 개편', readPath('ncs-guide')),
+    ko('공기업 NCS 문항 수와 시간 비교', readPath('ncs-shapes')),
+    ko('2027 상반기 GSAT 일정과 공기업 필기 일정', SCHEDULE_PATH, '발표된 날짜만, 출처와 함께'),
     '',
     '## Optional',
     `- [Every page, in Korean and English](${SITE_URL}/llms-full.txt)`,

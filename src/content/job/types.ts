@@ -91,6 +91,8 @@ export type JobTypeInfo = {
   /** An area of the exam (exams.ts). */
   area: string;
   name: string;
+  /** The search it answers ('GSAT 조건추리 문제'): the H1 and the head of the title. */
+  query: string;
   /** One line for cards. */
   short: string;
   /** Shown above the questions: what is asked, and the usual trap. */
@@ -111,6 +113,10 @@ export type JobMock = {
   title: string;
   meta: { title: string; description: string; keywords: string[] };
   lead: string;
+  /** The printable file in public/: pages and size are shown beside the button, `of` is the exam it was made from (scripts/job-think/pdf.ts). */
+  pdf: { file: string; name: string; pages: number; kb: number; of: string };
+  /** Practice questions shown on its page as samples: never questions of the mock itself. */
+  samples: string[];
   /** Why this shape: counts, time and where they come from. */
   shape: string[];
   refs: GTReference[];

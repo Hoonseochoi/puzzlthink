@@ -12,7 +12,8 @@ import { SUDOKU_LAB_PATH, labVariants, variantPath as labVariantPath } from '@/c
 import { JOB_ARTICLES } from '@/content/job/articles';
 import { EXAMS } from '@/content/job/exams';
 import { JOB_TYPES, setOf } from '@/content/job/info';
-import { JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, examPath, mockPath, readPath, setPath } from '@/content/job/paths';
+import { MOCKS } from '@/content/job/mocks';
+import { JOB_PATH, JOB_UPDATED, MOCKS_PATH, SCHEDULE_PATH, examPath, mockPath, readPath, setPath } from '@/content/job/paths';
 import { CHECKED as SCHEDULE_CHECKED } from '@/content/job/schedule';
 import { lastChanged } from '@/lib/pageDates';
 
@@ -70,7 +71,8 @@ const pages = (): Page[] => [
     { path: JOB_PATH, priority: 0.8, updated: [{ updated: JOB_UPDATED }, ...JOB_ARTICLES] },
     ...EXAMS.map((e) => ({ path: examPath(e.id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
     { path: `${JOB_PATH}/info`, priority: 0.7, updated: [{ updated: SCHEDULE_CHECKED }, ...JOB_ARTICLES] },
-    ...['gsat-1', 'ncs-1'].map((id) => ({ path: mockPath(id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
+    { path: MOCKS_PATH, priority: 0.8, updated: { updated: JOB_UPDATED } },
+    ...MOCKS.map((m) => ({ path: mockPath(m.id), priority: 0.8, updated: { updated: JOB_UPDATED } })),
     ...JOB_TYPES.map((t) => ({ path: setPath(setOf(t)), priority: 0.7, updated: { updated: JOB_UPDATED } })),
     { path: SCHEDULE_PATH, priority: 0.7, updated: { updated: SCHEDULE_CHECKED } },
     ...JOB_ARTICLES.map((a) => ({ path: readPath(a.slug), priority: 0.6, updated: { updated: a.updated } })),

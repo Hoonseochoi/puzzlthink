@@ -6,6 +6,7 @@ import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import ArticleEngage from '@/components/article/ArticleEngage';
 import ArticleViews from '@/components/article/ArticleViews';
 import JsonLd from '@/components/JsonLd';
+import JobGuideLink from '@/components/job/JobGuideLink';
 import { breadcrumbJsonLd, faqJsonLd, SITE_URL, thumbImages } from '@/lib/seo';
 import { FIGURES, GUIDE_COPY, type LegacyLogicId } from '@/lib/logicGuide';
 import { type LogicGameId, LOGIC, buildBoard } from '@/lib/logicPuzzles';
@@ -337,6 +338,7 @@ export default function LogicGuidePage({ game, locale }: { game: LegacyLogicId; 
           </div>
         </section>
 
+        <JobGuideLink game={game} locale={locale} />
         <ArticleEngage section="guide" slug={spec.path.slice(1)} locale={locale} title={c.title} path={path} />
         {/* Multiplex at the very end, after the page's own lists, set apart by a rule so it never reads as our content. */}
         <AdSlot placement="multiplex" tone="dark" className="mt-16 border-t border-white/10 pt-6" />

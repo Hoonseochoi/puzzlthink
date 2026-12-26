@@ -30,5 +30,7 @@ export const REF = {
   knf: alio('한전원자력연료 2026년 하반기', 307733, '직업공통능력평가 70문항'),
   seoul: r('서울시, 2027년 상반기 공공기관 통합채용 예고', 'https://www.seoul.go.kr/news/news_employ.do?nttNo=468016', '개편 전 영역에서 출제, 4지 선다형, 50문항 50분'),
   metro: r('서울교통공사 2026년 하반기 채용 누리집', 'https://seoulmetro.incruit.com/hire/viewhire.asp?projectid=108', 'NCS 40, 직무수행 40문항, 90분'),
+  styles: r('링커리어 커뮤니티, 2026-10-12 NCS 공부법 글', 'https://community.linkareer.com/employment_data/6613653', '모듈형, PSAT형, 피듈형의 뜻. 수험 자료이며 공식 정의가 아님'),
+  psat: r('인사혁신처, 2027년 국가공무원 시험 일정 보도자료', 'https://www.mpm.go.kr/mpm/comm/newsPress/newsPressRelease/?cntId=4360&mode=view', 'PSAT가 쓰이는 시험'),
   skct: r('SK하이닉스 채용 안내', 'https://talent.skhynix.com/hub/ko/apply/process', 'SKCT의 구성'),
 };

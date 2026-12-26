@@ -11,6 +11,7 @@ import AdBand from '@/components/AdBand';
 import { useAuth } from '@/components/AuthProvider';
 import { jobMockFinish, jobMockStart, type JobMockResult } from '@/lib/jobApi';
 import type { JobMock, JobQ, JobTypeId } from '@/content/job/types';
+import PdfButton from './PdfButton';
 import MemoPad, { MemoButton } from './MemoPad';
 import QuestionBody, { MARKS, choiceGrid, rich } from './QuestionBody';
 import { FigureView } from './figures';
@@ -62,6 +63,7 @@ export default function MockPlayer({ mock, typeNames }: { mock: JobMock; typeNam
           <button type="button" disabled={!ready} onClick={() => (running ? setOpen(true) : begin())} className="mt-5 h-14 w-full rounded-2xl bg-[#2f5bd3] text-[17px] font-black text-white active:scale-[.99] disabled:opacity-60">{running ? '이어서 풀기' : '시험 시작'}</button>
           {running && <p className="mt-2 text-center text-[12px] font-bold text-black/50">풀던 시험이 남아 있어요. 그동안에도 시계는 흘렀어요. <button type="button" onClick={begin} className="font-black underline underline-offset-2">처음부터 다시</button></p>}
           <Link href={`/job/mock/${mock.id}/print`} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-black/20 text-[14px] font-black"><Printer size={16} />종이로 풀기 (A4 문제지·답안지·해설)</Link>
+          <PdfButton pdf={mock.pdf} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-black/20 text-[14px] font-black" />
         </div>
       )}
       {open && running && createPortal(<Exam mock={mock} st={st} update={update} onDone={finish} onClose={() => setOpen(false)} />, document.body)}

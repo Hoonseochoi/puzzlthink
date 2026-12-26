@@ -347,7 +347,8 @@ export async function drawThumb(key: string, locale: string, ratio: ThumbRatio):
         : read ? { title: read.title, sub: read.lead, badge: '수험 글' }
           : part === 'info' ? { title: '시험정보', sub: 'GSAT · NCS 구성, 공부법, 채용 일정', badge: '정보' }
           : part === 'schedule' ? { title: '2027년 채용 일정', sub: '발표된 날짜만, 출처와 함께', badge: '일정' }
-            : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'}형 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'A4 인쇄' } : null;
+            : part === 'mock' && (id === 'gsat-1' || id === 'ncs-1') ? { title: `${id === 'gsat-1' ? 'GSAT' : 'NCS'} 무료 모의고사 제1회`, sub: id === 'gsat-1' ? '수리 20 · 추리 30, 60분' : '30문항 30분', badge: 'PDF' }
+              : part === 'mock' && !id ? { title: '인적성 무료 모의고사 모음', sub: 'GSAT · NCS, 온라인 풀이와 PDF', badge: '모의고사' } : null;
       return c && topicCard(ratio, { kicker: '취업띵크', modes: [], ...c }, { ...JOB_LOOK, art: <JobArt /> });
     }
     case 'hub': {

@@ -10,12 +10,14 @@ import AdSlot from '@/components/AdSlot';
 import JsonLd from '@/components/JsonLd';
 import { ExamGround, ExamMark, lookVars } from '@/components/job/ExamArt';
 import { Dates, Facts, H2, Reads, TypeGrid } from '@/components/job/ExamParts';
+import Faq from '@/components/job/Faq';
 import MockEntry from '@/components/job/MockEntry';
 import { Unofficial } from '@/components/job/Shell';
 import { EXAMS, examById, examMocks, examReads } from '@/content/job/exams';
+import { EXAM_FAQ } from '@/content/job/faq';
 import { setOf, typesOf } from '@/content/job/info';
-import { JOB_NAME, JOB_PATH, SCHEDULE_PATH, examPath, jobMetadata, koOnly, mockPath, setPath } from '@/content/job/paths';
-import { SITE_URL, breadcrumbJsonLd, thumbImages } from '@/lib/seo';
+import { JOB_NAME, JOB_PATH, JOB_UPDATED, SCHEDULE_PATH, examPath, itemList, jobMetadata, koOnly, mockPath, setPath } from '@/content/job/paths';
+import { SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 
 type Params = { params: Promise<{ locale: string; exam: string }> };
 
@@ -37,8 +39,9 @@ export default async function JobExamPage({ params }: Params) {
   return (
     <main className="min-h-screen bg-[#eaf0fb] text-[#14203a]">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
-        { '@type': 'CollectionPage', name: `${e.name} 연습문제와 모의고사`, description: e.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, about: { '@type': 'Thing', name: `${e.name} (${e.full})` },
-          hasPart: [...examMocks(e).map((m) => ({ '@type': 'Quiz', name: m.title, url: `${SITE_URL}/ko${mockPath(m.id)}` })), ...typesOf(e.id).map((t) => ({ '@type': 'Quiz', name: `${e.name} ${t.name} 연습문제`, url: `${SITE_URL}/ko${setPath(setOf(t))}` }))] },
+        { '@type': 'CollectionPage', name: `${e.name} ${e.head}`, dateModified: JOB_UPDATED, description: e.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, about: { '@type': 'Thing', name: `${e.name} (${e.full})` },
+          mainEntity: itemList([...examMocks(e).map((m) => ({ name: m.title, path: mockPath(m.id) })), ...typesOf(e.id).map((t) => ({ name: t.query, path: setPath(setOf(t)) }))]) },
+        faqJsonLd(EXAM_FAQ[e.id]),
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: e.name, path }]),
       ] }} />
       <div style={lookVars(e.look)} className="relative overflow-hidden">
@@ -48,7 +51,7 @@ export default async function JobExamPage({ params }: Params) {
           <header className="mt-4 flex items-center gap-4">
             <ExamMark look={e.look} uid={`xm-${e.id}`} className="h-[76px] w-[76px] shrink-0 sm:h-[112px] sm:w-[112px]" />
             <div>
-              <h1 className="text-[42px] font-black leading-none tracking-[-0.055em] sm:text-[64px]">{e.name}<span className="sr-only"> 연습문제와 모의고사</span></h1>
+              <h1 className="font-black"><span className="block text-[42px] leading-none tracking-[-0.055em] sm:text-[64px]">{e.name}</span>{' '}<span className="mt-1.5 block break-keep text-[18px] leading-[1.25] tracking-[-0.04em] sm:text-[26px]">{e.head}</span></h1>
               <p className="mt-1 text-[13.5px] font-bold text-(--sub) sm:text-[17px]">{e.full}</p>
             </div>
           </header>
@@ -74,6 +77,7 @@ export default async function JobExamPage({ params }: Params) {
           <Dates e={e} />
           <Link href={SCHEDULE_PATH} className="mt-4 inline-flex h-12 items-center gap-2 rounded-2xl border-2 border-[#14203a] px-5 text-[15px] font-black">채용 일정 모두 보기<ArrowRight size={16} /></Link>
         </section>
+        <Faq items={EXAM_FAQ[e.id]} className="mt-12" />
         <nav aria-label="다른 시험" className="mt-12 grid gap-3 sm:grid-cols-2">
           {EXAMS.filter((x) => x.id !== e.id).map((x) => (
             <Link key={x.id} href={examPath(x.id)} style={lookVars(x.look)} className="flex items-center gap-3 rounded-[20px] p-4"><ExamMark look={x.look} uid={`o-${x.id}`} size={52} /><span className="flex-1"><b className="block text-[19px] font-black tracking-[-0.04em]">{x.name}도 준비하세요?</b><span className="text-[13px] font-bold text-(--sub)">{x.full}</span></span><ArrowRight size={18} /></Link>

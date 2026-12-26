@@ -1,6 +1,7 @@
 // Recomputes the key of every 취업띵크 question from its own text and data. Run after any change to a question:
 //   node scripts/job-think/check.ts
-import { ok, results } from './lib.ts';
+import { existsSync, statSync } from 'node:fs';
+import { mockHash, ok, results } from './lib.ts';
 import { checkSyllogism } from './syllogism.ts';
 import { checkCondition } from './condition.ts';
 import { COND } from './condition-specs.ts';
@@ -36,6 +37,14 @@ ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length,
 const keys = new Map<string, number[]>();
 for (const q of ALL_QUESTIONS) { const k = `${q.exam}/${q.type}`; keys.set(k, [...(keys.get(k) ?? []), q.answer]); }
 const share = [...keys].map(([k, a]) => { const top = Math.max(...[0, 1, 2, 3, 4].map((i) => a.filter((x) => x === i).length)); ok(`places ${k}`, top <= Math.round(a.length * 0.4), `one place holds ${top} of ${a.length} keys`); return top / a.length; });
+// The PDFs in public/ are made from the print pages by pdf.ts: a mock changed since then needs new ones.
+const { MOCKS } = await import('../../src/content/job/mocks');
+for (const m of MOCKS) {
+  const file = `public${m.pdf.file}`, inside = new Set(m.sections.flatMap((s) => s.questions.map((q) => q.id)));
+  ok(`pdf ${m.id}`, m.pdf.of === mockHash(m), 'made from an older version of the mock: run scripts/job-think/pdf.ts');
+  ok(`pdf ${m.id}`, existsSync(file) && Math.round(statSync(file).size / 1000) === m.pdf.kb, `${file} is missing or not the size written in mocks.ts`);
+  ok(`samples ${m.id}`, m.samples.every((id) => !inside.has(id) && ALL_QUESTIONS.some((q) => q.id === id)), 'a sample is unknown or gives away a question of the mock');
+}
 let bad = 0;
 for (const [id, errs] of results) if (errs.length) { bad++; console.log(`✗ ${id}: ${errs.join(' | ')}`); }
 const count = new Map<string, number>();

@@ -20,6 +20,8 @@ export type JobExam = {
   id: JobExamId;
   name: string;
   full: string;
+  /** The rest of the H1 after the name: 'GSAT 문제 유형과 연습문제'. */
+  head: string;
   /** What this test is, in one line. */
   what: string;
   about: string[];
@@ -39,8 +41,8 @@ const samsung = SAMSUNG.slice(-2).reverse();
 
 export const EXAMS: JobExam[] = [
   {
-    id: 'gsat', name: 'GSAT', full: '삼성직무적성검사',
-    what: '삼성 공채에서 서류 다음에 보는 온라인 시험이에요. 수리와 추리 두 영역을 봐요.',
+    id: 'gsat', name: 'GSAT', full: '삼성직무적성검사', head: '문제 유형과 연습문제',
+    what: 'GSAT는 삼성 공채에서 서류 다음에 보는 온라인 시험이에요. 문제 유형은 수리와 추리 두 영역으로 나뉘어요.',
     about: ['한 문제에 1분 남짓이라, 모르는 유형을 만나면 읽다가 시간이 끝나요. 유형마다 푸는 순서를 먼저 익히고, 익숙해지면 모의고사로 60분을 재 보세요.'],
     facts: [['영역', '수리 · 추리'], ['문항', '50문항'], ['시간', '60분'], ['방식', '집에서 온라인']],
     factNote: '영역과 온라인 시행은 삼성 채용 안내, 문항 수와 시간은 응시자를 취재한 기사 기준이에요.',
@@ -56,14 +58,14 @@ export const EXAMS: JobExam[] = [
       rows: samsung.map(([round, apply, test, , , url]) => ({ when: test, what: `${round} GSAT (지원서 접수 ${apply})`, url })),
     },
     meta: {
-      title: 'GSAT 연습문제와 모의고사 — 추리·수리 유형별 무료 풀이 | 취업띵크',
-      description: `조건추리, 명제, 도형추리, 도식추리, 자료해석, 응용수리까지 GSAT 유형별 연습문제 ${typesOf('gsat').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 50문항 60분 모의고사. 휴대폰에서 바로 풀고, A4로 인쇄도 할 수 있어요.`,
-      keywords: ['GSAT 문제', 'GSAT 연습문제', 'GSAT 유형', 'GSAT 모의고사 무료', 'GSAT 추리', 'GSAT 수리', '삼성직무적성검사 문제', '삼성 GSAT 준비'],
+      title: 'GSAT 문제 유형별 연습문제 — 추리·수리 무료 풀이 | 취업띵크',
+      description: `GSAT 문제 유형을 조건추리, 명제, 도형추리, 도식추리, 자료해석, 응용수리로 나눠 연습문제 ${typesOf('gsat').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 50문항 60분 모의고사와 PDF도 있어요.`,
+      keywords: ['GSAT 문제 유형', 'GSAT 연습문제', 'GSAT 유형별 문제', 'GSAT 추리 문제', 'GSAT 수리 문제', '삼성직무적성검사 문제'],
     },
   },
   {
-    id: 'ncs', name: 'NCS', full: '직업기초능력평가',
-    what: '공공기관 필기시험이에요. 의사소통, 수리, 문제해결을 업무 장면으로 물어요.',
+    id: 'ncs', name: 'NCS', full: '직업기초능력평가', head: '연습문제와 직업기초능력 유형',
+    what: 'NCS는 공공기관 필기시험에서 보는 직업기초능력평가예요. 의사소통, 수리, 문제해결을 업무 장면으로 물어요.',
     about: ['문항 수와 시간, 보는 영역이 기관마다 달라요. 거의 모든 기관이 보는 세 영역을 먼저 끝내고, 지원할 기관의 공고에서 나머지를 확인하세요.'],
     facts: [['중심 영역', '의사소통 · 수리 · 문제해결'], ['문항과 시간', '기관마다 달라요'], ['속도', '1문항에 1분인 곳이 많아요'], ['예', '한국철도공사 NCS 30문항']],
     factNote: '2026년에 나온 기관별 채용 공고를 견줘 정리했어요. 지원하는 기관의 공고가 언제나 우선이에요.',
@@ -74,7 +76,7 @@ export const EXAMS: JobExam[] = [
       { name: '문제해결', note: '규정과 표로 결정을 내리는 영역이에요.' },
     ],
     mocks: ['ncs-1'],
-    reads: ['ncs-guide', 'ncs-shapes', 'ncs-areas', 'gsat-vs-ncs'],
+    reads: ['ncs-guide', 'ncs-shapes', 'ncs-styles', 'ncs-areas'],
     dates: {
       note: '발표된 날짜만 적었어요. 큰 기관의 2027년 필기 날짜는 아직 나오지 않은 곳이 많아요.',
       rows: [
@@ -83,9 +85,9 @@ export const EXAMS: JobExam[] = [
       ],
     },
     meta: {
-      title: 'NCS 연습문제와 모의고사 — 의사소통·수리·문제해결 무료 풀이 | 취업띵크',
-      description: `문서 이해, 응용수리, 자료해석, 상황 판단까지 NCS 직업기초능력 연습문제 ${typesOf('ncs').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 30문항 30분 모의고사. 업무 장면으로 새로 만든 문제에 풀이를 붙였고, A4로 인쇄할 수 있어요.`,
-      keywords: ['NCS 문제', 'NCS 연습문제', 'NCS 무료 문제', 'NCS 모의고사 무료', '직업기초능력평가', '공기업 NCS', 'NCS 유형', 'NCS 수리능력'],
+      title: 'NCS 연습문제 — 직업기초능력 문제 무료 풀이와 해설 | 취업띵크',
+      description: `NCS 연습문제를 의사소통, 수리, 문제해결로 나눠 직업기초능력 문제 ${typesOf('ncs').reduce((n, t) => n + practiceOf(setOf(t)).length, 0)}개와 해설을 무료로 풀어요. 30문항 30분 모의고사와 PDF도 있어요.`,
+      keywords: ['NCS 연습문제', '직업기초능력 문제', 'NCS 문제 무료', 'NCS 문제 예시', '직업기초능력평가', '공기업 NCS 문제'],
     },
   },
 ];
