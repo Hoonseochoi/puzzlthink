@@ -37,6 +37,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/27', icon: Sparkles,
+        ko: { title: '솔로에서 다음 상대가 보여요', desc: '도형을 자를 때마다 현재 순위와 바로 위 상대, 남은 차이가 나와요. 언제든 「나가기」를 눌러도 저장돼요. 오늘의 하프는 다 자르면 현재 등수가 먼저 나오고, 친구에게 바로 보낼 수 있어요.' },
+        en: { title: 'See your next rival in Solo', desc: "Every cut now shows your place, the player right above you and the gap. Leave any time and it is all saved. Today's Halves ends with your current place and buttons to dare your friends." },
+      },
+      {
+        date: '12/27', icon: Sparkles,
         ko: { title: '퍼즐하프가 열렸어요', desc: '도형을 딱 한 번 잘라 양쪽 넓이를 50 : 50에 가깝게 맞춰요. 매일 모두에게 같은 도형 10개로 겨루고, 솔로에서는 도형 500여 개를 무작위로 하나씩 깨요. 연습은 로그인 없이 돼요.' },
         en: { title: 'Puzzle Half is open', desc: 'Cut a shape once and get the two sides as close to 50 : 50 as you can. Compete on the same ten shapes each day, or clear 500+ shapes one by one in Solo. Practice needs no sign-in.' },
       },

@@ -54,5 +54,7 @@ export function gradeSound(g: Grade) {
   else if (g === 'meh') [494, 440].forEach((f, i) => note(f, i * 0.12, 0.22, 0.07, 'triangle'));
   else { [392, 370, 349].forEach((f, i) => note(f, i * 0.15, 0.17, 0.08, 'triangle')); note(330, 0.45, 0.6, 0.09, 'triangle', 240); } // the sad trombone, politely
 }
+/** Past somebody: up the stairs and a bright chord. */
+export function passSound() { if (ready()) { [523, 659, 784].forEach((f, i) => note(f, i * 0.07, 0.12, 0.08, 'triangle')); [1047, 1319, 1568].forEach((f) => bell(f, 0.22, 1, 0.07)); } }
 export function endSound() { if (ready()) [392, 523, 659, 784, 1047].forEach((f, i) => { bell(f, i * 0.09, 0.9, 0.09); bell(f * 1.5, 0.5 + i * 0.02, 1.2, 0.03); }); }
 export function buzz(p: number | number[]) { if (!halfSoundOn()) return; try { navigator.vibrate?.(p); } catch { /* optional */ } }

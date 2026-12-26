@@ -128,7 +128,7 @@ function countShare(outcome: ShareOutcome, input: KakaoShareInput) {
 
 export type ShareOutcome = 'kakao' | 'native' | 'copied' | 'none';
 
-async function copyText(text: string): Promise<boolean> {
+export async function copyText(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* fall through */ }
   try {
     const area = document.createElement('textarea');

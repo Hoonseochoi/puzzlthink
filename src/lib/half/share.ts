@@ -19,7 +19,13 @@ export function dayLabel(day: string, en: boolean) {
   const m = Number(day.slice(5, 7)), d = Number(day.slice(8, 10));
   return en ? `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]} ${d}` : `${m}월 ${d}일`;
 }
-/** 72340 → "1:12.3" */
 /** 94.3% from hundredths, rounded down: only a perfect record reads 100. */
 export const soloPct = (acc: number | null) => (acc === null ? '—' : `${(Math.floor(acc / 10) / 10).toFixed(1)}%`);
+/** How far `front` is ahead of `back` in the solo ranking: shapes first, then points of accuracy ('' = too little to tell). */
+export function gapOf(front: { cleared: number; acc: number | null }, back: { cleared: number; acc: number | null }): { pieces: number } | { points: string } {
+  if (front.cleared !== back.cleared) return { pieces: Math.abs(front.cleared - back.cleared) };
+  const d = Math.abs((front.acc ?? 0) - (back.acc ?? 0));
+  return { points: d === 0 ? '' : (d / 100).toFixed(d < 10 ? 2 : 1) };
+}
+/** 72340 → "1:12.3" */
 export function fmtSecs(ms: number) { const t = Math.max(0, Math.floor(ms / 100)), m = Math.floor(t / 600), s = Math.floor((t % 600) / 10); return `${m}:${String(s).padStart(2, '0')}.${t % 10}`; }
