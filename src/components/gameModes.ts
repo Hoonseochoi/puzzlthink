@@ -155,6 +155,8 @@ export const GAME_MODES: Record<GameId, { path: string; solo?: boolean; ai: Play
   // 퍼즐띵크 큐브: the clock challenge (every turn replayed on the server: cube_*, src/lib/cubeApi.ts), practice with the
   // guide and the tutorial run in the page.
   // 오늘의 큐브 opens the lobby (no query: a shared ?beat= stays): a daily try is spent once the cube is shown, and the lobby says so first
+  // 퍼즐하프: ten cuts a day and 솔로, every shape in random order (each cut measured on the server: half_*, src/lib/halfApi.ts), and practice in the page.
+  puzzleHalf: { path: '/puzzle-half', solo: true, ai: [{ label: 'halfDaily' }, { label: 'halfSolo', query: 'mode=solo' }, { label: 'halfPractice', query: 'mode=practice' }], rooms: [] },
   puzzleCube: { path: '/puzzle-cube', solo: true, ai: [{ label: 'cubeChallenge' }, { label: 'cubePractice', query: 'mode=practice' }, { label: 'cubeTutorial', query: 'mode=tutorial' }], rooms: [] },
   parking: { path: '/parking', solo: true, ai: [{ label: 'parkingToday', query: 'mode=lots' }, { label: 'parkingSolo', query: 'mode=solo-challenge' }, { label: 'parkingPractice', query: 'mode=practice' }], rooms: [] },
   fogSlither: { path: '/fog-slither', solo: true, ai: [{ label: 'logicNew', query: 'mode=challenge' }, { label: 'logicBeat', query: 'mode=beat' }, { label: 'fogPractice', query: 'mode=practice' }], rooms: [] },

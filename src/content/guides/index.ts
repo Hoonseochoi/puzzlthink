@@ -48,6 +48,7 @@ import fogSlither from './fog-slither';
 import threeDoors from './three-doors';
 import kakuro from './kakuro';
 import parking from './parking';
+import puzzleHalf from './puzzle-half';
 import puzzleCube from './puzzle-cube';
 import puzzleSnug from './puzzle-snug';
 import iceDelivery from './ice-delivery';
@@ -83,6 +84,7 @@ const REGISTRY: Partial<Record<GameId, GameGuide | null>> = {
   threeDoors,
   kakuro,
   parking,
+  puzzleHalf,
   puzzleCube,
   puzzleSnug,
   iceDelivery,

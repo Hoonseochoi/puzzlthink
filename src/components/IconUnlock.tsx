@@ -65,6 +65,7 @@ function weight(ref: IconRef | null): number {
     case 'gsb': return GSB_WEIGHT[ref.tier];
     case 'choice': return CH_WEIGHT[ref.tier];
     case 'parking': return PK_WEIGHT[ref.tier];
+    case 'half': return ref.tier === 'exact' ? 860 : ref.tier === 'first' ? 846 : 373; // an exact half on a hard shape is the rarest of the three
     case 'cube': return ref.tier === 'king' ? 852 : 374; // the 3-day 1st place sits with the #1 crowns, the clear with the first wins
     case 'santa': return ref.tier === 'first' ? 845 : 372; // the day's 1st sits with the #1 crowns, the clear with the first wins
     case 'snug': return PS_WEIGHT[ref.tier];
@@ -241,6 +242,7 @@ export function UnlockCard({ icons, equipped, name, onClose: close }: { icons: s
         {heroRef?.kind === 'parking' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`pkLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'event' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`evLine_${heroRef.event}`)}</p>}
         {heroRef?.kind === 'app' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t('appLine')}</p>}
+        {heroRef?.kind === 'half' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`hfLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'cube' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`cbLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'santa' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`sdLine_${heroRef.tier}`)}</p>}
         {heroRef?.kind === 'snug' && <p className="icon-chip relative mt-1.5 break-keep text-[13px] font-bold leading-5 text-white/75" style={{ animationDelay: '.55s' }}>{t(`psLine_${heroRef.tier}`)}</p>}
