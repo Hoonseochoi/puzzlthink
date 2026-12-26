@@ -1,6 +1,6 @@
 // Pieces the 취업띵크 pages share: the light page head, the breadcrumb and the "unofficial" line.
 import { Link } from '@/i18n/routing';
-import { rich } from './QuestionBody';
+import { richText } from '@/components/game-theory/GTBlocks';
 import type { GTReference } from '@/content/game-theory/types';
 
 export function Crumbs({ here, dark = false }: { here: string; dark?: boolean }) {
@@ -24,4 +24,4 @@ export function Refs({ refs }: { refs: GTReference[] }) {
   );
 }
 
-export const Prose = ({ items }: { items: string[] }) => <div className="space-y-3 text-[14.5px] leading-[1.9] text-[#17201e]/80">{items.map((t, i) => <p key={i} className="break-keep">{rich(t)}</p>)}</div>;
+export const Prose = ({ items }: { items: string[] }) => <div className="space-y-3 text-[14.5px] leading-[1.9] text-[#17201e]/80" style={{ '--accent': '#c4421d' } as React.CSSProperties}>{items.map((t, i) => <p key={i} className="break-keep">{richText(t)}</p>)}</div>;

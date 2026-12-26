@@ -8,7 +8,7 @@ import PrintBar from './PrintBar';
 const HEAD = (m: JobMock) => `PUZZLTHINK 모의고사 제${m.round}회`;
 const CSS = (m: JobMock) => `
 .jp{background:#fff;color:#111;font-size:10.2pt;line-height:1.62}
-.jp *{word-break:keep-all;overflow-wrap:anywhere}
+.jp *{word-break:keep-all;overflow-wrap:break-word}
 .jp .jp-cols{columns:2;column-gap:9mm;column-rule:.3mm solid #999}
 .jp .jp-q{break-inside:avoid;padding-bottom:6mm}
 .jp .jp-ask{font-weight:800;margin-bottom:1.6mm}
@@ -64,7 +64,7 @@ export default function MockPrint({ mock }: { mock: JobMock }) {
           <Title m={mock} part={`${s.name} · ${s.questions.length}문항 · ${s.minutes}분`} />
           {k === 0 && (
             <div className="mb-[6mm] grid grid-cols-[1fr_auto] gap-[6mm] text-[9.2pt] leading-[1.6]">
-              <ul className="list-disc pl-[5mm]"><li>영역마다 시간을 따로 재고, 앞 영역으로 돌아가지 마세요.</li><li>답은 맨 뒤 답안지에 옮겨 적으세요. 옮기는 시간도 시험 시간이에요.</li><li>특정 회사나 기관과 관계없는 비공식 연습 시험이에요. 자료의 수치는 문제를 위해 만든 가상의 값이에요.</li></ul>
+              <ul className="list-disc pl-[5mm]"><li>{mock.sections.length > 1 ? '영역마다 시간을 따로 재고, 앞 영역으로 돌아가지 마세요.' : `시계를 ${s.minutes}분에 맞추고 시작하세요.`}</li><li>답은 맨 뒤 답안지에 옮겨 적으세요. 옮기는 시간도 시험 시간이에요.</li><li>특정 회사나 기관과 관계없는 비공식 연습 시험이에요. 자료의 수치는 문제를 위해 만든 가상의 값이에요.</li></ul>
               <table className="border-collapse self-start text-[9pt]"><tbody>{['이름', '날짜', '점수'].map((t) => <tr key={t}><th className="border border-[#555] px-[2.5mm] py-[1mm] font-bold">{t}</th><td className="w-[34mm] border border-[#555]" /></tr>)}</tbody></table>
             </div>
           )}
@@ -79,7 +79,7 @@ export default function MockPrint({ mock }: { mock: JobMock }) {
           {mock.sections.map((s) => (
             <div key={s.name} className="break-inside-avoid">
               <p className="mb-[2mm] text-[10.5pt] font-black">{s.name}</p>
-              <div className="flex gap-[6mm]">
+              <div className="flex items-start gap-[6mm]">
                 {Array.from({ length: Math.ceil(s.questions.length / 15) }, (_, c) => (
                   <table key={c} className="border-collapse text-[9pt]"><tbody>
                     {s.questions.slice(c * 15, c * 15 + 15).map((q, i) => (

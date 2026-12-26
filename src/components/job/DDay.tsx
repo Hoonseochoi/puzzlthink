@@ -10,5 +10,5 @@ export default function DDay({ from, to = from }: { from: string; to?: string })
     const left = Math.round((Date.parse(from) - Date.parse(now)) / 864e5);
     queueMicrotask(() => setText(now > to ? '지남' : left > 0 ? `D-${left}` : from === to ? '오늘' : '진행 중'));
   }, [from, to]);
-  return <span className={`inline-block min-w-12 rounded-full px-2 py-1 text-center font-mono text-[11.5px] font-black ${text === '지남' ? 'bg-black/[0.06] text-black/45' : text ? 'bg-[#17201e] text-white' : ''}`}>{text}</span>;
+  return <span className={`inline-block h-fit min-w-12 rounded-full px-2 py-1 text-center font-mono text-[11.5px] font-black ${text === '지남' ? 'bg-black/[0.06] text-black/45' : text ? 'bg-[#17201e] text-white' : ''}`}>{text}</span>;
 }

@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return jobMetadata({ path: SCHEDULE_PATH, title: TITLE, description: DESC, keywords: ['2027 GSAT 일정', '2027 상반기 공채 일정', 'NCS 시험 일정 2027', '삼성 공채 일정', '공기업 필기 일정', '2027 PSAT 일정'] });
 }
 
-const H2 = 'text-[22px] font-black tracking-[-0.04em] sm:text-[26px]';
+const H2 = 'break-keep text-[22px] font-black tracking-[-0.04em] sm:text-[26px]';
 const TH = 'whitespace-nowrap px-3 py-2.5 text-left text-[12px] font-black', TD = 'border-t border-black/10 px-3 py-2.5 align-top';
 const Box = ({ children }: { children: React.ReactNode }) => <div className="mt-4 overflow-x-auto rounded-2xl border border-black/10 bg-white"><table className="w-full border-collapse text-[13.5px] tabular-nums">{children}</table></div>;
 const Src = ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href} target="_blank" rel="noopener noreferrer" className="underline decoration-black/25 underline-offset-4">{children}</a>;

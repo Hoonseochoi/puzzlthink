@@ -30,7 +30,7 @@ import { EvShareAStone, EvShareStone } from './ShareEventIcon';
  */
 
 // Pages that are a game in progress even though they are not a catalogue game (as ColumnSubjectPopup skips them).
-const SKIP = ['/recap', '/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-tower'];
+const SKIP = ['/job', '/recap', '/hell', '/missing-study', '/puzzle-crime', '/puzzle-mansion', '/puzzle-tower'];
 const FIRST_CHECK_MS = 4500; // after the new-icon, piece-news, crown and column popups had their turn
 const RETRY_MS = 2000;
 const MAX_TRIES = 20;

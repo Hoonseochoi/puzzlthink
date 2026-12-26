@@ -57,8 +57,10 @@ const nice = (max: number) => { const p = 10 ** Math.floor(Math.log10(max)); ret
 
 /** Exam charts: one or two series, every value printed (the numbers are what the question asks about), the second series hatched for black-and-white paper. */
 export function ChartView({ chart, uid }: { chart: JobChart; uid: string }) {
-  const W = 340, H = 196, L = 10, R = 10, T = 22, B = 26;
   const all = chart.series.flatMap((s) => s.v);
+  // Numbers written below a point need their own room above the row of x labels.
+  const below = chart.kind === 'line' || all.some((v) => v < 0) ? 14 : 0;
+  const W = 340, H = 196 + below, L = 10, R = 10, T = 22, B = 26 + below;
   const lo = Math.min(0, ...all), line = chart.kind === 'line';
   const from = line && lo === 0 ? Math.max(0, Math.min(...all) - (Math.max(...all) - Math.min(...all)) * 0.35) : lo < 0 ? -nice(-lo) : 0;
   const to = nice(Math.max(...all) || 1);
