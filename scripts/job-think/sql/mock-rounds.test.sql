@@ -1,7 +1,7 @@
 -- Tests of 20280101003100_job_mock_rounds.sql: a member's full and half-right paper of every round is counted by the
 -- server as the questions say. Only on the ms_test copy, never on live. One transaction, rolled back. From the root:
---   (echo 'begin;'; grep -vxE 'begin;|commit;' supabase/migrations/20280101003100_job_mock_rounds.sql; \
---    cat scripts/job-think/sql/mock-rounds.test.sql; echo 'rollback;') \
+--   (echo 'begin;'; for f in 20280101002800_job_mock 20280101003100_job_mock_rounds; do
+--      grep -vxE 'begin;|commit;' supabase/migrations/$f.sql; done; cat scripts/job-think/sql/mock-rounds.test.sql; echo 'rollback;') \
 --   | docker exec -i supabase-db psql -U postgres -d ms_test -v ON_ERROR_STOP=1 -q
 do $$ begin if current_database() <> 'ms_test' then raise exception 'tests run in ms_test only'; end if; end $$;
 
@@ -14,7 +14,7 @@ begin
   for k in select * from public.job_mock_keys order by mock loop
     n := cardinality(k.answers);
     if n <> (select sum(s) from unnest(k.sizes) s) then raise exception 'FAIL %: sizes', k.mock; end if;
-    if n <> case when k.mock like 'gsat%' then 50 else 30 end then raise exception 'FAIL %: % questions', k.mock, n; end if;
+    if n <> (case when k.mock like 'gsat%' then 50 else 30 end) then raise exception 'FAIL %: % questions', k.mock, n; end if;
     run := public.job_mock_start(k.mock);
     r := public.job_mock_finish(run, k.answers::int[]);
     if (r ->> 'score')::int <> n or (r ->> 'total')::int <> n then raise exception 'FAIL % full: %', k.mock, r; end if;
