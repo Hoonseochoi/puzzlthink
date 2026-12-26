@@ -42,14 +42,16 @@ export const LOCKS3: LockSpec[] = [
     ['a1-lock4', 'logic', ['a1-desk']],
     ['a1-lock', 'look', ['a1-lock1', 'a1-lock2', 'a1-lock3', 'a1-lock4']],
     ['a1-prelim', 'filter', ['a1-lock']],
-    ['a1-yoonjae', 'zoom', ['a1-prelim']],
-    ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
-    ['p-04', 'pair', ['a1-yoonjae'], undefined, true],
-    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim', 'a1-yoonjae', 'p-01', 'p-02', 'p-03']],
+    ['act1-end', 'look', ['a1-cap', 'a1-sheet', 'a1-bottle', 'a1-prelim', 'p-01', 'p-02']],
   ] as Step3[]).map(([id, kind, requires, length, optional], i) => plain(1, i + 1, '', id, kind, requires, length, optional)),
   // Act 2. The rooms are open all at once and searched in any order; only act2-end waits for the lot.
   ...([
     ['a2-open', 'look', ['act1-end']],
+    // this one is found in a room that opens in act 2. While closing act 1 required it, act 1 could
+    // not be closed by playing at all: it sat behind the very door that closing act 1 would open.
+    ['a1-yoonjae', 'zoom', ['a2-open']],
+    ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
+    ['p-04', 'pair', ['a1-yoonjae'], undefined, true],
     ['a2-frames', 'filter', ['a2-open']],
     ['a2-sea-memo', 'zoom', ['a2-open']],
     ['a2-sea-room', 'digits', ['a2-open'], 4],
@@ -133,8 +135,10 @@ export const INTERROGATION_ART3 = '/puzzle-contest/bg/office.webp';
 export const CLOCK3: Partial<Record<Ep3LockId, string>> = {
   door: '09:40', 'a1-diary': '09:45', 'a1-desk': '09:50', 'a1-cap': '09:55', 'a1-sheet': '10:00', 'a1-bottle': '10:05',
   'a1-lock1': '10:10', 'a1-lock2': '10:12', 'a1-lock3': '10:14', 'a1-lock4': '10:16', 'a1-lock': '10:20', 'a1-prelim': '10:25',
-  'a1-yoonjae': '10:30', 'act1-end': '10:35',
-  'a2-open': '10:40', 'a2-frames': '10:43', 'a2-sea-memo': '10:45', 'a2-sea-room': '10:47', 'a2-signature': '10:50',
+  'act1-end': '10:35',
+  // this one moved into act 2 with its room, so its time moves with it; left where it was the clock
+  // would run backwards on screen — 10:30 shown after the 10:40 that opened the act.
+  'a2-open': '10:40', 'a1-yoonjae': '10:42', 'a2-frames': '10:43', 'a2-sea-memo': '10:45', 'a2-sea-room': '10:47', 'a2-signature': '10:50',
   'a2-notebook': '10:52', 'a2-counter': '10:55', 'a2-seat': '10:58', 'a2-infirmary': '11:00', 'a2-rahee': '11:02',
   'a2-doorlog': '11:05', 'a2-bar': '11:07', 'a2-stage': '11:08', 'a2-regrade': '11:10', 'a2-laptop': '11:13', 'act2-end': '11:15',
   'a3-open': '11:20', 'a3-window': '11:23', 'a3-notes': '11:26', 'a3-phonebox': '11:29', 'a3-tablet': '11:33',

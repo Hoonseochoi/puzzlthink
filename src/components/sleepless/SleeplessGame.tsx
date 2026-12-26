@@ -289,16 +289,16 @@ function Desk({ onExit }: { onExit: () => void }) {
   const tapSpot = (s: Spot3): string | null => {
     if (s.lock && !solved.has(s.lock)) {
       if (ready(s.lock)) { play('open'); openLock(s.lock); return s.say ?? null; }
-      return s.wait ?? '아직은 손댈 수 없어.';
+      return s.wait ?? '아직은 손댈 수 없어요.';
     }
     if (s.device) {
-      if (!delivered(s.device)) return s.wait ?? '아직 해경이 넘기지 않은 봉투야.';
+      if (!delivered(s.device)) return s.wait ?? '아직 해경이 넘기지 않은 봉투예요.';
       openDevice(s.device, null);
       return null;
     }
     if (s.card) {
       const c = registry.get(s.card);
-      if (!c) return s.wait ?? '…지금은 잘 모르겠어.';
+      if (!c) return s.wait ?? '…지금은 잘 모르겠어요.';
       const isNew = !foundCards.has(c.id);
       file([c.id]);
       play(isNew ? 'clue' : 'tap');
