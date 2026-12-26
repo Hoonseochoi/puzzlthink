@@ -22,7 +22,7 @@
 - 새 **7. 라운지(채팅)와 닉네임**: 금지 내용, 자동 필터, 신고·차단, 자동 제한과 운영자 조치, 신고 메일. 기존 7. 문의 → 8.
 
 **회원탈퇴** (웹사이트와 앱 모두)
-- `/account-deletion` 페이지: 로그인 상태면 "탈퇴"를 입력하고 버튼 → 즉시 삭제 후 로그아웃. 로그인할 수 없으면 메일(`contact@puzzlthink.com`) 안내.
+- `/account-deletion` 페이지: 로그인 상태면 "탈퇴"를 입력하고 버튼 → 즉시 모든 기기에서 로그아웃되고 로그인이 막힘(`withdraw_my_account`, `20280101002500_instant_withdrawal.sql`). 데이터는 운영자가 7일 안에 `delete_account_data`로 삭제(대기 목록: `scripts/withdrawal/list.sh`). 로그인할 수 없으면 메일(`contact@puzzlthink.com`) 안내.
 - 들어가는 길: 계정 메뉴(로그인 버튼 → 회원탈퇴), 푸터 "회원탈퇴".
 
 **라운지(UGC)** — 숨기지 않고 유지하기로 했어요. 이유: 이미 금칙어·연락처·링크 **자동 필터**(`lounge_check`), 메시지마다 **신고**, 사용자별 **차단**(메시지 숨김), 3명 신고 시 **자동 채팅 제한**, 운영자 금칙어 목록·운영자 계정이 있어서, Play의 UGC 정책이 요구하는 것 중 빠진 건 "공개된 규칙과 동의"뿐이었어요. 그래서 이용약관 7조를 만들고, 라운지 입력칸 아래에 "보내면 라운지 규칙(이용약관 7조)에 동의한 것으로 봐요. 메시지마다 신고·차단할 수 있어요." 줄과 약관 링크를 넣었어요.
@@ -52,7 +52,7 @@ docker exec -i supabase-db psql -U postgres -v ON_ERROR_STOP=1 < supabase/migrat
 docker exec supabase-db psql -U postgres -tAc "select proname, has_function_privilege('authenticated', oid, 'execute') from pg_proc where proname in ('delete_my_account','delete_account_data')"
 ```
 
-`delete_my_account | t`, `delete_account_data | f` 이면 돼요. PostgREST가 새 함수를 바로 못 찾으면 `notify pgrst, 'reload schema';`.
+`delete_my_account | f`(20280101002500부터 닫음), `delete_account_data | f` 이면 돼요. PostgREST가 새 함수를 바로 못 찾으면 `notify pgrst, 'reload schema';`.
 
 ### 탈퇴하면 일어나는 일 (`20271128000000_account_deletion.sql`)
 - `auth.users` 행 삭제 → 외래키로 연결된 표는 같이 삭제: 프로필(닉네임), 왕관, 클리어 인증, 헬 클리어, 이용 시간, 아이콘, 말 모양, 후원자 커버, 피스 사용, 경쟁전 최종 순위, 퍼즐 챌린지 기록, 라운지 메시지·신고(신고자로서)·제재, 투표, 왕관을 뺏긴 알림, 슬리더 탈환 기록.

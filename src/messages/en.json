@@ -809,7 +809,7 @@
       },
       {
         "title": "13. Your rights",
-        "body": "You can ask at any time to see, correct, delete or stop the processing of your personal information. You can change your nickname and Hall of Fame visibility yourself on the Records page; for anything else, email contact@puzzlthink.com and we will act without delay once we confirm it is you. Legal guardians of children under 14 have the same rights. You can delete your account yourself while signed in at https://www.puzzlthink.com/en/account-deletion (in the app: account menu → Delete account); the account, game records, comments and reviews are deleted at once."
+        "body": "You can ask at any time to see, correct, delete or stop the processing of your personal information. You can change your nickname and Hall of Fame visibility yourself on the Records page; for anything else, email contact@puzzlthink.com and we will act without delay once we confirm it is you. Legal guardians of children under 14 have the same rights. You can delete your account yourself while signed in at https://www.puzzlthink.com/en/account-deletion (in the app: account menu → Delete account); you are signed out and the account can no longer sign in from that moment, and the account, game records, comments and reviews are deleted within 7 days. If you cannot sign in, ask at contact@puzzlthink.com from the Google account address you signed up with."
       },
       {
         "title": "14. Ads and cookies",
@@ -1816,7 +1816,12 @@
     "signOut": "Sign out",
     "account": "My account",
     "error": "Couldn't finish Google sign-in.",
-    "close": "Close"
+    "close": "Close",
+    "withdrawnTitle": "Your account is closed",
+    "withdrawnBody": "You are signed out, and this account can no longer sign in. We delete the account and its records within 7 days. Thank you for playing PUZZLTHINK.",
+    "blockedTitle": "This account is being deleted",
+    "blockedBody": "This Google account was closed, so it cannot sign in. We delete the account and its records within 7 days of the request; after that you can sign up again. If you did not ask for this, or have a question, email us.",
+    "ok": "OK"
   },
   "Records": {
     "propRewardRow": "Proposition Go challenge",

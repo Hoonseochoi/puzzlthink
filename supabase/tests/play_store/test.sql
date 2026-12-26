@@ -29,7 +29,8 @@ insert into public.nemo_duels (id, seed, difficulty, count, creator) values ('nd
 insert into public.rpc_cache (key, payload) values ('test', '{"nickname":"테스터A"}');
 grant usage on schema public, auth to authenticated;
 
--- Not signed in, or without the confirmation word: nothing happens.
+-- Not signed in, or without the confirmation word: nothing happens. (Closed to the API since 20280101002500, where
+-- withdraw_my_account took over; run as the owner here.)
 do $$ begin
   perform set_config('request.jwt.claim.sub', '', true);
   begin perform public.delete_my_account('DELETE'); raise notice 'FAIL anonymous call was allowed';
@@ -39,11 +40,9 @@ do $$ begin
   exception when others then raise notice 'PASS call without DELETE refused (%)', sqlerrm; end;
 end $$;
 
--- As player A, through the API role.
+-- As player A.
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', true);
-set local role authenticated;
 select case when public.delete_my_account('DELETE') then 'PASS delete_my_account returned true' else 'FAIL returned false' end;
-reset role;
 -- authenticated may not call the internal function directly.
 set local role authenticated;
 do $$ begin
