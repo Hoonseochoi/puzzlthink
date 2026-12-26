@@ -21,7 +21,6 @@ export default function MasterLock3({ plates, onOpen }: { plates: Plate3[]; onOp
         <h2 className="flex-1 text-[14px] font-black" style={{ color: GOLD }}>마스터 락</h2>
         <p className="text-[11px] font-bold text-white/45">{plates.filter((p) => p.solved).length} / {plates.length}</p>
       </div>
-      <p className="mt-1 px-0.5 text-[11px] font-bold text-white/45">네 판이 다 맞아야 걸쇠가 풀려요. 순서는 자유예요.</p>
       <div className="mt-2.5 grid gap-1.5">
         {plates.map((p, i) => (
           <button key={p.id} type="button" data-plate={p.id} disabled={!p.open && !p.solved} onClick={() => { play('tap'); onOpen(p.id); }}

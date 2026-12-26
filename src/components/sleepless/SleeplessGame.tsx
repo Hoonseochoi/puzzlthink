@@ -286,13 +286,17 @@ function Desk({ onExit }: { onExit: () => void }) {
     const scenes = [pl.scene, ...(pl.map?.rooms ?? []).filter((r) => (r.act ?? 1) <= act && (!r.after || solved.has(r.after))).map((r) => r.scene)].filter((x): x is Scene3 => !!x);
     return scenes.map(countScene).reduce((a, x) => ({ got: a.got + x.got, total: a.total + x.total }), { got: 0, total: 0 });
   };
+  // every spot the player has actually tapped, whatever it held. A spot that opens a lock used to leave no trace,
+  // so there was no way to tell a room the player had searched from one they had only walked into.
+  const noteSpot = (s: Spot3) => setFound((p) => (p.spots.includes(s.id) ? p : { ...p, spots: [...p.spots, s.id] }));
   const tapSpot = (s: Spot3): string | null => {
     if (s.lock && !solved.has(s.lock)) {
-      if (ready(s.lock)) { play('open'); openLock(s.lock); return s.say ?? null; }
+      if (ready(s.lock)) { noteSpot(s); play('open'); openLock(s.lock); return s.say ?? null; }
       return s.wait ?? '아직은 손댈 수 없어요.';
     }
     if (s.device) {
       if (!delivered(s.device)) return s.wait ?? '아직 해경이 넘기지 않은 봉투예요.';
+      noteSpot(s);
       openDevice(s.device, null);
       return null;
     }
@@ -300,13 +304,14 @@ function Desk({ onExit }: { onExit: () => void }) {
       const c = registry.get(s.card);
       if (!c) return s.wait ?? '…지금은 잘 모르겠어요.';
       const isNew = !foundCards.has(c.id);
+      noteSpot(s);
       file([c.id]);
       play(isNew ? 'clue' : 'tap');
       if (isNew) { buzz([12]); setToast(`수첩에 적었어요 · ${c.title}`); }
       openCard(c);
       return null;
     }
-    setFound((p) => (p.spots.includes(s.id) ? p : { ...p, spots: [...p.spots, s.id] }));
+    noteSpot(s);
     play('tap');
     return s.say ?? null;
   };
@@ -352,6 +357,16 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the code locks and the turns of the story met in an app or a room, as one button there
   const actionsAt = (spot: string): Action3[] => open.filter((l) => MET_KINDS.has(l.kind) && ep3.steps[l.id]?.at === spot)
     .map((l) => ({ id: l.id, title: named(l).title, kind: l.kind }));
+  // Where a lock sits in a picture, if it does. Built once from every scene the case has.
+  const spotOfLock = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const pl of ep3.places) {
+      for (const sc of [pl.scene, ...(pl.map?.rooms ?? []).map((r) => r.scene)]) {
+        for (const sp of sc?.spots ?? []) if (sp.lock) m.set(sp.lock, sp.id);
+      }
+    }
+    return m;
+  }, [ep3.places]);
   const devActions = (d: Device3): Record<string, Action3[]> => Object.fromEntries(d.apps.map((a) => [a.id, actionsAt(`${d.id}/${a.id}`)]));
   const cardsIn = (id: string) => [...registry.values()].filter((c) => c.at === `@${id}` || !!c.at?.startsWith(`@${id}/`));
   const devCards = (id: string) => [...registry.values()].filter((c) => c.at?.split('/')[0] === id);
@@ -532,7 +547,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       <NumberLock spec={spec} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} penaltyNote="맞지 않아요" /></div>;
     if (spec.kind === 'match') { const m = ep3.matches[spec.id]; return m ? <><HowTo3 kind="match" /><MatchLock spec={spec} match={m} run={st.run} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 정리판" />; }
     if (spec.kind === 'zoom') { const z = ep3.zooms[spec.id]; return z ? <><HowTo3 kind="zoom" /><ZoomLock zoom={z} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 사진" />; }
-    if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <><HowTo3 kind="filter" /><FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 기록" />; }
+    if (spec.kind === 'filter') { const f = ep3.filters[spec.id]; return f ? <><HowTo3 kind="filter" /><div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><FilterLock filter={f} onSubmit={(c) => trySheet(spec.id as Ep3LockId, c)} /></div></> : <DraftGap what="이 기록" />; }
     if (spec.kind === 'grid') { const g = ep3.grids[spec.id]; return g ? <><HowTo3 kind="grid" /><GridOverlay3 spec={spec} grid={g} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /></> : <DraftGap what="이 문제지" />; }
     if (PLATE_KINDS.has(spec.kind)) { const pl = ep3.plates[spec.id]; return pl ? <PlateLock3 spec={spec} plate={pl} onSubmit={(c) => tryLock(spec.id as Ep3LockId, c)} /> : <DraftGap what="이 판" />; }
     if (spec.kind === 'word') return <div className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10"><CodeLock spec={spec} wrongs={0} onSubmit={async (c) => (await trySheet(spec.id as Ep3LockId, c)).fb} /></div>;
@@ -556,6 +571,15 @@ function Desk({ onExit }: { onExit: () => void }) {
   // the cabinet: the room its plates are at — it is a room now, so the whole address has to match, or the
   // cabinet would hang on the plan and in every other room too
   const plateAt = ep3.steps[PLATE_LOCKS[0]]?.at ?? null;
+  // Which actions earn a row under a room's picture. The picture is how a room is searched: a thing drawn in it is
+  // found by tapping it there, and the row is only a way back once that has happened. Two things never get a row —
+  // one whose spot has not been tapped yet, and one the panel below already lists, so the same four are not written
+  // out twice on one screen. An action with nothing drawn for it has no other door, so it always gets its row.
+  const rowShown = (a: Action3): boolean => {
+    if (PLATE_KINDS.has(a.kind as LockSpec['kind']) && ep3.steps[a.id]?.at === plateAt) return false;
+    const sp = spotOfLock.get(a.id);
+    return !sp || found.spots.includes(sp);
+  };
   const plates3: Plate3[] = PLATE_LOCKS.flatMap((id): Plate3[] => {
     const l = LOCKS3.find((x) => x.id === id);
     if (!l) return [];
@@ -611,7 +635,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   </div> : null;
 
   const sceneTab = lockPanel ?? (openPlace
-    ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt}
+    ? <div className="absolute inset-0"><PlaceView inline key={openPlace.id} place={openPlace} cards={cardsIn(openPlace.id)} fresh={new Set(cardsIn(openPlace.id).filter((c) => !foundCards.has(c.id)).map((c) => c.id))} actionsAt={actionsAt} rowShown={rowShown}
       room={place?.room ?? null} onRoom={(r) => setPlace((p) => ({ id: p?.id ?? openPlace.id, room: r }))} box={null}
       roomOpen={roomOpen} roomNew={(r) => roomNew(openPlace.id, r)} art={SLEEPLESS_ART} hooks={hooks} onAction={(id) => openLock(id, 'scene')} onOpenCard={openCard} onSeen={seen} onClose={() => setPlace(onlyPlace ? { id: onlyPlace.id, room: null } : null)}>
       {hereRoom === 'room' && sheets.length > 0 ? <div className="grid gap-2">{statementTiles}</div>

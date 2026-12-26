@@ -73,6 +73,19 @@ export function BoxButton({ n, onOpen, light }: { n: number; onOpen: () => void;
 /** A step done here, as the screen's top button. */
 export type Action3 = { id: string; title: string; kind: string; hot?: boolean };
 
+/** What a row says it is. Everything that was not a keypad or a place to walk into used to call itself 「서류」, which
+ *  made a brass panel on a cabinet door read as paperwork. A row names the thing in front of the player instead. */
+const ROW_WORD: Record<string, string> = {
+  digits: '잠겨 있어요 · 눌러서 열기', pattern: '잠겨 있어요 · 눌러서 열기',
+  look: '눌러서 진행',
+  word: '눌러서 적어요',
+  zoom: '사진 · 눌러서 살펴요',
+  filter: '기록 · 눌러서 추려요',
+  grid: '문제지 · 눌러서 풀어요',
+  slide: '눌러서 맞춰요',
+  sudoku: '판 · 눌러서 맞춰요', logic: '판 · 눌러서 맞춰요', lightup: '판 · 눌러서 맞춰요', kenken: '판 · 눌러서 맞춰요',
+};
+
 function ActionButton({ a, onGo }: { a: Action3; onGo: (id: string) => void }) {
   const lock = a.kind === 'digits' || a.kind === 'pattern';
   const look = a.kind === 'look';
@@ -80,7 +93,7 @@ function ActionButton({ a, onGo }: { a: Action3; onGo: (id: string) => void }) {
     className={`ms-press flex w-full items-center gap-3 rounded-2xl p-3 text-left ${a.hot ? 'ms-hot bg-[#7fd8ff] text-[#0b1220]' : 'bg-[#101c30] text-white ring-1 ring-[#7fd8ff]/40'}`}>
     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-black/15">{lock ? <Lock size={17} /> : look ? <ChevronRight size={18} /> : <NotebookPen size={17} />}</span>
     <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-black">{a.title}</span>
-      <span className="block text-[11.5px] font-bold opacity-70">{lock ? '잠겨 있어요 · 눌러서 열기' : look ? '눌러서 진행' : '서류 · 눌러서 쓰기'}</span></span>
+      <span className="block text-[11.5px] font-bold opacity-70">{ROW_WORD[a.kind] ?? '눌러서 살펴봐요'}</span></span>
     <ChevronRight size={18} />
   </button>;
 }
@@ -202,8 +215,12 @@ export type SceneHooks = { stateOf: (s: Spot3) => SpotState; onSpot: (s: Spot3) 
 /** A place opened. A place that is one picture (the exam room) shows it to look around in; a place with a plan opens on
  *  the plan, and a room opened shows its picture to look around in. Cards that sit there but on no spot of the picture
  *  (a statement's record, a test sent over) are listed under it, and reading them files them. */
-export function PlaceView({ place, cards, fresh, actionsAt, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks, inline }: {
+export function PlaceView({ place, cards, fresh, actionsAt, rowShown, room: roomId, onRoom, roomOpen, roomNew, box, children, onAction, onOpenCard, onSeen, onClose, art, hooks, inline }: {
   place: Place3; cards: Clue[]; fresh: Set<string>; actionsAt: (spot: string) => Action3[];
+  /** Which of this room's actions may appear as a row under the picture. The picture is the way into a room, so a
+   *  thing drawn in it is met by tapping it there; the row is only the way back afterwards. Left out, every action
+   *  gets a row. The plan's own 「할 일이 있어요」 mark does not go through this — it reads actionsAt directly. */
+  rowShown?: (a: Action3) => boolean;
   /** Drawn in a tab (the 「현장」 tab) instead of over everything: a back arrow in place of the ✕. */
   inline?: boolean;
   /** The open room of a place with a plan (null: the plan), kept by the desk so every back takes the same step. */
@@ -223,7 +240,7 @@ export function PlaceView({ place, cards, fresh, actionsAt, room: roomId, onRoom
   const scene = room ? room.scene : place.scene;
   const onPic = new Set((scene?.spots ?? []).map((x) => x.card).filter(Boolean));
   const here = cards.filter((c) => c.at === spot && !onPic.has(c.id));
-  const actions = actionsAt(spot);
+  const actions = actionsAt(spot).filter((a) => !rowShown || rowShown(a));
   const ids = here.map((c) => c.id).join(' ');
   useEffect(() => { if (ids) onSeen(ids.split(' ')); }, [ids, onSeen]);
   const roomPic = useHeldSrc(scene ? null : room?.card);
