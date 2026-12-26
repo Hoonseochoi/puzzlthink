@@ -46,7 +46,8 @@ import jangDongMinGamesToPlay from './articles/jang-dong-min-games-to-play';
 import jangDongMinStrategy from './articles/jang-dong-min-strategy';
 import survivalWinnersCommonTraits from './articles/survival-winners-common-traits';
 import puzzleTowerFloors from './articles/puzzle-tower-floors';
-// 운과 확률: 3개의 문 and the probability around it (odds table, Monty Hall, luck, lucky icons).
+// 운과 확률: 3개의 문 and the probability around it (real records, odds table, Monty Hall, luck, lucky icons).
+import threeDoorsRealRuns from './articles/three-doors-real-runs';
 import threeDoorsOdds from './articles/three-doors-odds';
 import montyHall from './articles/monty-hall-problem';
 import whatIsLuck from './articles/what-is-luck';
@@ -63,7 +64,8 @@ const ARTICLES: GTArticle[] = [
   jangDongMinGamesToPlay, // 2026-12-24
   noriWarPreview, // 2026-12-21
   jangDongMinGamePreview, // 2026-12-18
-  // 운과 확률 (2026-12-18): 3개의 문 series, exact math only
+  // 운과 확률: 3개의 문 series. The real records (2026-12-27), then exact math only (2026-12-18)
+  threeDoorsRealRuns,
   threeDoorsOdds, montyHall, whatIsLuck, threeDoorsLuckyIcons,
   // 퍼즐의 게임이론: data-backed, one game each (data from scripts/game-theory/*.ts → ./data)
   puzzleTowerFloors, // 2026-12-18

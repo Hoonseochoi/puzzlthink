@@ -18,6 +18,7 @@ import { MomentCard } from '@/components/MomentShare';
 import {
   type TdFinal, type TdMe, type TdRanking, beaten, coinStreak, fmtOneIn, fmtPercent, nextGoal, oneIn, tdMe, tdRanking, topPercent,
 } from '@/lib/threeDoors';
+import { noteTdPassed } from '@/lib/tdColumnPopup';
 import { HellStoneArt, PutStone, TdRoom, type DoorTheme } from './TdArt';
 import { TdCurseStone } from './TdIcons';
 import { TD_CSS } from './tdStyle';
@@ -41,6 +42,8 @@ export default function TdResult({ final, theme, onAgain }: { final: TdFinal; th
   const beat = beaten(n);
   const goal = nextGoal(n);
   const url = shareUrlFor(locale, final.run);
+  const uid = user?.id ?? null;
+  useEffect(() => { if (uid && final.recorded && n > 0) noteTdPassed(uid); }, [uid, final.recorded, n]); // the column popup's one question, answered
   const newBest = final.recorded && n > 0 && (final.bestBefore === null || n > final.bestBefore);
 
   useEffect(() => { if (user) void tdMe().then((r) => setMe(r.data ?? null)); }, [user, final.run]);
