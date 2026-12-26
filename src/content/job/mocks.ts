@@ -52,8 +52,8 @@ const FIRST: JobMock[] = [
 type Later = { round: number; topics: string; samples: string[]; pdf: { pages: number; kb: number; of: string } };
 const LATER: Record<JobExamId, Later[]> = {
   gsat: [
-    { round: 2, topics: '', samples: ['syl-13', 'cond-12', 'data-12'], pdf: { pages: 0, kb: 0, of: '' } },
-    { round: 3, topics: '', samples: ['code-11', 'math-12', 'verb-14'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 2, topics: '자료해석은 태양광 발전량과 웨이퍼 수율, 데이터 센터 용량을, 논리추론은 플래시 메모리와 선인장의 기공, 터치 화면을 다뤄요.', samples: ['syl-13', 'cond-12', 'data-12'], pdf: { pages: 0, kb: 0, of: '' } },
+    { round: 3, topics: '자료해석은 공항 이용객과 공유 자전거, 화물차 연료를, 논리추론은 해시 함수와 지진파, 인덕션을 다뤄요.', samples: ['code-11', 'math-12', 'verb-14'], pdf: { pages: 0, kb: 0, of: '' } },
     { round: 4, topics: '', samples: ['fig-13', 'cond-14', 'data-14'], pdf: { pages: 0, kb: 0, of: '' } },
     { round: 5, topics: '', samples: ['verb-12', 'data-16', 'fig-17'], pdf: { pages: 0, kb: 0, of: '' } },
   ],
