@@ -5,6 +5,7 @@ import { ALL_QUESTIONS } from './index';
 import { REF } from './articles/refs';
 import { MOCKS } from './mocks';
 import { SAMSUNG } from './schedule';
+import type { JobMock } from './types';
 
 export type JobFaq = { q: string; a: string; src?: { title: string; url?: string }[]; more?: { name: string; href: string } };
 
@@ -34,17 +35,28 @@ export const EXAM_FAQ: Record<string, JobFaq[]> = {
   ],
 };
 
-export const MOCK_FAQ: Record<string, JobFaq[]> = {
-  'gsat-1': [
+/** 제1회 answers what people ask about the exam's mock at all; the later rounds only what differs. */
+const FIRST: Record<string, JobFaq[]> = {
+  gsat: [
     { q: 'GSAT 모의고사가 정말 무료인가요?', a: '네, 가입도 결제도 없이 화면에서 50문항을 풀고 해설까지 볼 수 있어요. 인쇄와 PDF 내려받기도 무료이고, 로그인 후 이용할 수 있어요. 로그인하고 처음 응시하면 점수가 랭킹에 올라가요.' },
     { q: 'GSAT 모의고사를 PDF로 내려받을 수 있나요?', a: `네, 로그인 후 무료로 받을 수 있어요. ‘PDF 내려받기’를 누르면 문제지, OMR 답안지, 정답과 해설이 한 파일(A4 ${pdf('gsat-1')})로 저장돼요. 필요한 부분만 뽑고 싶으면 ‘A4로 인쇄하기’에서 고를 수 있어요.` },
     { q: '실제 GSAT와 문항 수와 시간이 같나요?', a: '알려진 구성에 맞췄어요. 수리 20문항 30분, 추리 30문항 30분은 언론 기사 기준이고, 삼성의 공개 안내에는 숫자가 없어요. 문제는 기출 유형을 본뜬 창작 문제예요.', src: [REF.newdaily, REF.news2day] },
     { q: '휴대폰으로도 풀 수 있나요?', a: '네, 휴대폰에서도 풀 수 있고 화면의 메모지에 계산할 수 있어요. 실제 GSAT는 컴퓨터로 보니, 실전처럼 재 보려면 PC와 종이를 권해요.', src: [REF.process] },
   ],
-  'ncs-1': [
+  ncs: [
     { q: 'NCS 모의고사를 인쇄해서 풀 수 있나요?', a: `네, 로그인 후 무료로 인쇄할 수 있어요. 문제지와 OMR 답안지, 정답과 해설이 PDF 한 파일(A4 ${pdf('ncs-1')})이고, 화면에서 푸는 것은 로그인 없이도 돼요.` },
     { q: '어느 기관의 NCS에 맞춘 모의고사인가요?', a: '한국철도공사 2026년 공고의 NCS 30문항에 맞췄고, 특정 기관의 문제를 옮긴 것은 아니에요. 의사소통, 수리, 문제해결만 담아서 이 세 영역을 보는 기관이라면 두루 연습할 수 있어요.', src: [REF.korail] },
     { q: '왜 30문항에 30분인가요?', a: '1문항에 1분인 기관이 많기 때문이에요. 2026년 공고에서 국민건강보험공단은 NCS 60문항 60분, 국민연금공단 6급은 60문항 60분이에요.', src: [REF.nhis, REF.nps] },
     { q: '모듈형인가요, PSAT형인가요?', a: '자료를 읽고 푸는 PSAT형에 가까워요. 이론을 외워야만 풀 수 있는 문제는 넣지 않았어요.', more: { name: '모듈형, PSAT형, 피듈형의 차이', href: '/job/read/ncs-styles' } },
   ],
 };
+
+export function mockFaq(m: JobMock): JobFaq[] {
+  if (m.round === 1) return FIRST[m.exam];
+  const name = m.exam.toUpperCase(), of = MOCKS.filter((x) => x.exam === m.exam).length;
+  return [
+    { q: `${name} 모의고사 ${m.round}회는 다른 회차와 문제가 겹치나요?`, a: `아니요, ${of}개 회차의 문제가 모두 달라요. 유형별 연습문제와도 겹치지 않아요. 유형마다 문항 수와 난이도의 비율은 같게 맞췄어요. 난이도는 취업띵크가 정한 것이라, 회차끼리 견준 점수는 참고로만 봐 주세요.` },
+    { q: `${m.round}회부터 풀어도 되나요?`, a: '네, 순서는 상관없어요. 다만 회차마다 처음 응시한 기록이 랭킹에 올라가니, 시간을 낼 수 있을 때 시작하는 게 좋아요.' },
+    { q: `${name} 모의고사 ${m.round}회도 PDF가 있나요?`, a: `네, 로그인 후 무료로 받을 수 있어요. 문제지, OMR 답안지, 정답과 해설이 한 파일(A4 ${pdf(m.id)})이에요.` },
+  ];
+}

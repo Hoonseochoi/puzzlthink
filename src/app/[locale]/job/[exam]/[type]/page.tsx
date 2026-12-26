@@ -14,7 +14,7 @@ import SideStickyAd from '@/components/SideStickyAd';
 import { Crumbs, Unofficial } from '@/components/job/Shell';
 import SectionAd, { sectionAdSpots } from '@/components/article/SectionAd';
 import { GTSectionView } from '@/components/game-theory/GTBlocks';
-import { practiceOf } from '@/content/job';
+import { packsOf } from '@/content/job';
 import { JOB_ARTICLES } from '@/content/job/articles';
 import { examById, examMocks } from '@/content/job/exams';
 import { JOB_TYPES, setOf, typeInfo, typesOf } from '@/content/job/info';
@@ -58,7 +58,7 @@ export default async function JobTypePage({ params }: Params) {
   const reads = JOB_ARTICLES.filter((a) => a.practice.includes(set)).slice(0, 3);
   // the same format under another exam
   const twin = JOB_TYPES.find((x) => x.id === t.id && x.exam !== t.exam);
-  const qs = practiceOf(set), play = PLAY[set], own = t.query.startsWith(e.name);
+  const packs = packsOf(set), qs = packs.flat(), play = PLAY[set], own = t.query.startsWith(e.name);
   return (
     <main className="min-h-screen bg-[#eaf0fb] text-[#14203a]">
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
@@ -74,7 +74,7 @@ export default async function JobTypePage({ params }: Params) {
           <p className="mt-2 break-keep border-l-[3px] border-[#2f5bd3] pl-3 text-[14px] leading-[1.65] text-[#14203a]/85"><b className="font-black text-[#2349b3]">자주 걸리는 함정</b> {t.trap}</p>
           <p className="mb-5 mt-2 break-keep text-[13px] font-bold leading-[1.6] text-[#14203a]/70">{WORK[t.work]} {t.lead}</p>
         </div>
-        <PracticePlayer set={set} questions={qs} next={{ href: setPath(setOf(next)), name: next.name }} mock={{ href: mockPath(mock.id), name: `${e.name} 전체 모의고사` }} />
+        <PracticePlayer set={set} packs={packs} next={{ href: setPath(setOf(next)), name: next.name }} mock={{ href: mockPath(mock.id), name: `${e.name} 전체 모의고사` }} />
         <nav aria-label="다음에 할 것" className="mt-5 grid gap-2.5 sm:grid-cols-2">
           <Link href={setPath(setOf(next))} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-white px-4 text-[14.5px] font-black ring-1 ring-black/10"><span><span className="mr-1.5 text-[12px] text-[#2349b3]">다음 유형</span>{next.name}</span><ArrowRight size={17} /></Link>
           <Link href={mockPath(mock.id)} className="flex min-h-14 items-center justify-between gap-2 rounded-2xl bg-[#17306f] px-4 text-[14.5px] font-black text-white">{e.name} 전체 모의고사<ArrowRight size={17} /></Link>
@@ -82,7 +82,7 @@ export default async function JobTypePage({ params }: Params) {
         <section aria-labelledby="job-all" className="mt-14 px-1">
           <h2 id="job-all" className="break-keep text-[22px] font-black tracking-[-0.045em] sm:text-[27px]">{t.query} 전체와 해설 한눈에 보기</h2>
           <p className="mt-1 break-keep text-[13.5px] leading-[1.7] text-[#14203a]/70">위에서 푼 {qs.length}문제를 모았어요. 문제를 누르면 보기와 정답, 해설이 함께 펼쳐지니 먼저 풀어 본 다음에 여세요.</p>
-          <AllQuestions questions={qs} uid="all" />
+          {packs.map((list, i) => <div key={list[0].id}>{packs.length > 1 && <h3 className="mt-6 text-[16px] font-black tracking-[-0.03em]">{i + 1}묶음</h3>}<AllQuestions questions={list} uid="all" /></div>)}
         </section>
         <AdBand className="pb-14 pt-40" />
       </div>

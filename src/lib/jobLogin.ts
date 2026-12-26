@@ -34,6 +34,8 @@ const drop = (key: string) => { try { sessionStorage.removeItem(key); } catch { 
 
 export const wantPaper = (act: PaperAct, mock: string) => put(WANT, { act, mock });
 export const forgetPaper = () => drop(WANT);
+/** The mock whose paper was asked for, without taking it. */
+export const wantedMock = (): string | null => get(WANT)?.mock ?? null;
 /** The paper of this mock that was asked for before signing in, once. */
 export function takeWantedPaper(mock: string): PaperAct | null {
   const v = get(WANT);

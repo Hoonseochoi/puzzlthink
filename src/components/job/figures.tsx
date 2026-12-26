@@ -33,7 +33,8 @@ function grid(n: number) {
 export function FigureView({ fig, size, className = '', label }: { fig: Fig; size?: number; className?: string; label?: string }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-      {CELLS[fig.f].map((d, i) => <path key={i} d={d} fill={fig.s[i] === '1' ? INK : '#fff'} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />)}
+      {/* two paths, not one per cell: a practice page draws some 280 of these figures */}
+      {['0', '1'].map((v) => <path key={v} d={CELLS[fig.f].filter((_, i) => (fig.s[i] === '1' ? '1' : '0') === v).join('')} fill={v === '1' ? INK : '#fff'} stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />)}
     </svg>
   );
 }
@@ -64,12 +65,19 @@ export function ChartView({ chart, uid }: { chart: JobChart; uid: string }) {
   const W = 312, H = 200 + below, L = 4, R = 4, T = 24, B = 26 + below;
   const lo = Math.min(0, ...all), line = chart.kind === 'line';
   const from = line && lo === 0 ? Math.max(0, Math.min(...all) - (Math.max(...all) - Math.min(...all)) * 0.35) : lo < 0 ? -nice(-lo) : 0;
-  const to = nice(Math.max(...all) || 1);
+  // A line that does not start at 0 uses the whole height; T leaves room for the top number.
+  const to = from > 0 ? Math.max(...all) : nice(Math.max(...all) || 1);
   const y = (v: number) => T + (H - T - B) * (1 - (v - from) / (to - from));
   const step = (W - L - R) / chart.x.length, x = (i: number) => L + step * (i + 0.5);
   const colors = [JOB_BLUE, JOB_ORANGE], n = chart.series.length, bw = Math.min(26, (step * 0.74) / n);
   // Where two lines come close, the upper one's number goes above its point and the lower one's below.
-  const above = (s: number, i: number) => n === 1 || chart.series[s].v[i] >= chart.series[1 - s].v[i];
+  // One line: below the point at the bottom of a dip.
+  const above = (s: number, i: number) => {
+    const v = chart.series[s].v;
+    return n === 1 ? !(v[i - 1] > v[i] && v[i + 1] > v[i]) : v[i] >= chart.series[1 - s].v[i];
+  };
+  // Before a steep climb the number moves aside, out of the line's way.
+  const aside = (s: number, i: number) => { const v = chart.series[s].v; return above(s, i) && i > 0 && i + 1 < v.length && y(v[i]) - y(v[i + 1]) > step * 0.8 ? -8 : 0; };
   return (
     <figure className="rounded-2xl border border-black/10 bg-white p-2 sm:p-3">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 px-1 text-[13px] font-black">
@@ -84,11 +92,12 @@ export function ChartView({ chart, uid }: { chart: JobChart; uid: string }) {
             {s.v.map((v, i) => {
               const bx = x(i) - (bw * n) / 2 + bw * k + 1, top = y(Math.max(v, 0)), h = Math.abs(y(v) - y(0));
               return line
-                ? <g key={i}><circle cx={x(i)} cy={y(v)} r="4" fill={k ? '#fff' : colors[k]} stroke={colors[k]} strokeWidth="2" /><text x={x(i)} y={y(v) + (above(k, i) ? -8 : 16)} textAnchor="middle" fontSize="13" fontWeight="700" fill={INK}>{v}</text></g>
+                ? <circle key={i} cx={x(i)} cy={y(v)} r="4" fill={k ? '#fff' : colors[k]} stroke={colors[k]} strokeWidth="2" />
                 : <g key={i}><rect x={bx} y={top} width={bw - 2} height={Math.max(h, 1)} rx="2" fill={k ? `url(#${uid}-h)` : colors[0]} stroke={colors[k]} strokeWidth={k ? 1 : 0} /><text x={bx + (bw - 2) / 2} y={v < 0 ? y(v) + 12 : top - 4} textAnchor="middle" fontSize="12.5" fontWeight="700" fill={INK}>{v}</text></g>;
             })}
           </g>
         ))}
+        {line && chart.series.map((s, k) => s.v.map((v, i) => <text key={`${k}-${i}`} x={x(i) + aside(k, i)} y={y(v) + (above(k, i) ? -8 : 16)} textAnchor="middle" fontSize="13" fontWeight="700" fill={INK} stroke="#fff" strokeWidth="3" strokeLinejoin="round" paintOrder="stroke">{v}</text>))}
         {chart.x.map((t, i) => <text key={t} x={x(i)} y={H - 6} textAnchor="middle" fontSize="13" fill={INK} fillOpacity=".7">{t}</text>)}
       </svg>
       {n > 1 && (

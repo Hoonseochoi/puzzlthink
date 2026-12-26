@@ -20,7 +20,7 @@ import { articleBySlug } from '@/content/job/articles';
 import { EXAMS, examMocks } from '@/content/job/exams';
 import { HUB_FAQ } from '@/content/job/faq';
 import { JOB_TYPES, setOf, typeInfo, typesOf } from '@/content/job/info';
-import { MOCKS } from '@/content/job/mocks';
+import { MOCKS, mockCard } from '@/content/job/mocks';
 import { JOB_NAME, JOB_PATH, JOB_UPDATED, MOCKS_PATH, examPath, itemList, jobMetadata, koOnly, mockPath, setPath } from '@/content/job/paths';
 import { SITE_URL, breadcrumbJsonLd, faqJsonLd, thumbImages } from '@/lib/seo';
 
@@ -84,7 +84,7 @@ export default async function JobHome({ params }: Params) {
             </div>
             <p className="mb-5 mt-4 max-w-2xl break-keep text-[15.5px] font-bold leading-[1.65] sm:text-[17px]">{e.what}</p>
             <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
-              <div className="space-y-4">{examMocks(e).map((m) => <MockEntry key={m.id} mock={m} name={e.name} />)}</div>
+              <div><MockEntry mocks={examMocks(e).map(mockCard)} name={e.name} /></div>
               <div>
                 <h3 className={H2}>유형별 연습</h3>
                 <div className="mt-3"><TypeLinks e={e} /></div>

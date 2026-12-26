@@ -3,7 +3,7 @@
 import { ok, same, tuples } from './lib.ts';
 import type { JobQ } from '../../src/content/job/types';
 
-type F = [('A' | 'E' | 'I'), string, string];
+export type F = [('A' | 'E' | 'I'), string, string];
 const lit = (t: string, w: Record<string, boolean>): boolean =>
   t.includes('|') ? t.split('|').some((x) => lit(x, w)) : t.includes('&') ? t.split('&').every((x) => lit(x, w)) : t[0] === '~' ? !w[t.slice(1)] : w[t];
 const letters = (fs: F[]) => [...new Set(fs.flatMap(([, a, b]) => `${a} ${b}`.match(/[a-z]/g)!))];
@@ -30,7 +30,7 @@ const consistent = (prem: F[], imp: boolean) => {
   return prem.every(([k, a, b]) => k === 'I' ? allowed.some((w) => lit(a, w) && lit(b, w)) : !imp || allowed.some((w) => lit(a, w)));
 };
 
-type Spec = { goal: 'must' | 'missing' | 'false'; given: Record<string, F>; choices: Record<string, F>; flip?: F[] };
+export type Spec = { goal: 'must' | 'missing' | 'false'; given: Record<string, F>; choices: Record<string, F>; flip?: F[] };
 const S: Record<string, Spec> = {
   'syl-01': { goal: 'must', given: { '새벽 배송을 하는 기사는 모두 야간 운전 교육을 받았다.': ['A', 'd', 'n'], '야간 운전 교육을 받은 사람은 모두 안전모를 받았다.': ['A', 'n', 'h'] },
     choices: { '새벽 배송을 하는 기사는 모두 안전모를 받았다.': ['A', 'd', 'h'], '안전모를 받은 사람은 모두 새벽 배송을 하는 기사이다.': ['A', 'h', 'd'], '안전모를 받지 않은 사람 중에 새벽 배송을 하는 기사가 있다.': ['I', '~h', 'd'], '야간 운전 교육을 받지 않은 사람은 모두 안전모를 받지 않았다.': ['A', '~n', '~h'], '새벽 배송을 하지 않는 사람은 모두 안전모를 받지 않았다.': ['A', '~d', '~h'] } },
@@ -60,16 +60,17 @@ const S: Record<string, Spec> = {
 
 /** Statements about one case (no 모두/어떤): given as functions of the facts. */
 type B = Record<string, boolean>;
-const BOOL: Record<string, { vars: string; given: Record<string, (w: B) => boolean>; extra?: (w: B) => boolean; choices: Record<string, (w: B) => boolean> }> = {
+export type Bool = { vars: string; given: Record<string, (w: B) => boolean>; extra?: (w: B) => boolean; choices: Record<string, (w: B) => boolean> };
+const BOOL: Record<string, Bool> = {
   'syl-08': { vars: 'abcde', given: { 'A팀이 참가하면 B팀도 참가한다.': (w) => !w.a || w.b, 'C팀이 참가하면 B팀은 참가하지 않는다.': (w) => !w.c || !w.b, 'A팀과 D팀 중 적어도 한 팀은 참가한다.': (w) => w.a || w.d, 'D팀이 참가하면 E팀도 참가한다.': (w) => !w.d || w.e }, extra: (w) => w.c,
     choices: Object.fromEntries(['C, D, E', 'C, D', 'C, E', 'A, C, D, E', 'B, C, D, E'].map((c) => [c, (w: B) => [...'abcde'].every((x) => w[x] === c.toLowerCase().includes(x))])) },
   'syl-09': { vars: 'pbis', given: { '기획안이 통과되고 예산이 남으면 인턴을 뽑는다.': (w) => !(w.p && w.b) || w.i, '인턴을 뽑으면 사무실 자리를 늘린다.': (w) => !w.i || w.s, '예산이 남았다.': (w) => w.b, '사무실 자리를 늘리지 않았다.': (w) => !w.s },
     choices: { '기획안이 통과되지 않았다.': (w) => !w.p, '기획안이 통과되었다.': (w) => w.p, '인턴을 뽑았다.': (w) => w.i, '기획안이 통과되었지만 인턴을 뽑지 않았다.': (w) => w.p && !w.i, '인턴을 뽑지 않았거나 예산이 남지 않았다면 자리를 늘렸다.': (w) => !(!w.i || !w.b) || w.s } },
 };
 
-export function checkSyllogism(qs: JobQ[]) {
+export function checkSyllogism(qs: JobQ[], more: Record<string, Spec> = {}, moreBool: Record<string, Bool> = {}) {
   for (const q of qs) {
-    const s = S[q.id], b = BOOL[q.id];
+    const s = S[q.id] ?? more[q.id], b = BOOL[q.id] ?? moreBool[q.id];
     if (!s && !b) { ok(q.id, false, 'no spec'); continue; }
     ok(q.id, same(Object.keys((s ?? b).given), q.given!), 'given text differs from the spec');
     ok(q.id, same(Object.keys((s ?? b).choices), q.choices), 'choice text differs from the spec');

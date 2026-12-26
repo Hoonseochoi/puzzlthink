@@ -32,7 +32,7 @@ await ctx.addInitScript(() => {
   localStorage.setItem('puzzlthink-auth-v2', JSON.stringify({ access_token: `${b64({ alg: 'none' })}.${b64({ sub: id, exp })}.x`, refresh_token: 'x', token_type: 'bearer', expires_in: 36000, expires_at: exp, user: { id, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() } }));
 });
 await ctx.route((u: URL) => u.hostname !== 'localhost', (r: { abort(): void }) => r.abort());
-for (const m of MOCKS) {
+const make = async (m: (typeof MOCKS)[number]) => {
   const page = await ctx.newPage(), raw = join(tmpdir(), `${m.id}.pdf`), out = join(OUT, m.pdf.file);
   await page.goto(`${BASE}/ko/job/mock/${m.id}/print`, { waitUntil: 'load', timeout: 120000 });
   await page.locator('.jp-key').waitFor({ timeout: 60000 });
@@ -43,5 +43,8 @@ for (const m of MOCKS) {
   const pages = execFileSync('python3', ['-c', PACK, raw, out, `${m.title} — 문제지, OMR 답안지, 정답과 해설 | 취업띵크`, `${n}문항 ${min}분. 기출 유형을 본뜬 창작 문제로 만든 비공식 무료 모의고사`, m.meta.keywords.join(', ')]).toString().trim();
   console.log(`${m.id}: pages: ${pages}, kb: ${Math.round(statSync(out).size / 1000)}, of: '${mockHash(m)}'`);
   await page.close();
-}
+};
+// ONLY=gsat-2,ncs-3 makes just those. Two at a time: more would crowd the dev server.
+const todo = MOCKS.filter((m) => !process.env.ONLY || process.env.ONLY.split(',').includes(m.id));
+await Promise.all([0, 1].map(async () => { for (let m = todo.shift(); m; m = todo.shift()) await make(m); }));
 await browser.close();

@@ -9,34 +9,39 @@ import { checkFigure } from './figure.ts';
 import { checkCode } from './code.ts';
 import { NUMS, checkNumbers, checkSequence } from './numbers.ts';
 import { NCS, checkGrid, checkReading } from './ncs.ts';
+import { checkForm } from './form.ts';
+import { SYL, SYL_BOOL } from './specs/syllogism.ts';
+import { COND_MORE } from './specs/condition.ts';
+import { GSAT23 } from './specs/gsat23.ts';
+import { GSAT45 } from './specs/gsat45.ts';
+import { NCS_MATH } from './specs/ncsMath.ts';
+import { NCS_PROBLEM } from './specs/problem.ts';
 
 const { ALL_QUESTIONS } = await import('../../src/content/job/index');
 /** Questions of these sets ('ncs/data'), or of a type in every exam ('figure'). */
 const of = (...sets: string[]) => ALL_QUESTIONS.filter((q) => sets.includes(q.type) || sets.includes(`${q.exam}/${q.type}`));
-checkSyllogism(of('syllogism'));
-checkCondition(of('condition'), COND);
+checkSyllogism(of('syllogism'), SYL, SYL_BOOL);
+checkCondition(of('condition'), { ...COND, ...COND_MORE });
 checkFigure(of('figure'));
 checkCode(of('code'));
 checkSequence(of('sequence'));
-checkNumbers(of('gsat/math', 'gsat/data'), NUMS);
-checkNumbers(of('ncs/math', 'ncs/data'), NCS);
+checkNumbers(of('gsat/math', 'gsat/data'), { ...NUMS, ...GSAT23, ...GSAT45 });
+checkNumbers(of('ncs/math', 'ncs/data'), { ...NCS, ...NCS_MATH });
 const READ = ['np-06', 'np-09'];
 const reading = [...of('verbal', 'document'), ...of('problem').filter((q) => READ.includes(q.id))];
-checkNumbers(of('problem').filter((q) => !READ.includes(q.id)), NCS);
+checkNumbers(of('problem').filter((q) => !READ.includes(q.id)), { ...NCS, ...NCS_PROBLEM });
 checkReading(reading);
 checkGrid(ALL_QUESTIONS.find((q) => q.id === 'np-03')!);
-for (const q of ALL_QUESTIONS) {
-  const n = q.figs?.length ?? q.choices.length;
-  ok(q.id, q.answer >= 0 && q.answer < n, 'answer out of range');
-  ok(q.id, n === 5 || n === 4, `${n} choices`);
-  if (!q.figs) ok(q.id, new Set(q.choices).size === n, 'repeated choice');
-  ok(q.id, q.why.length > 0, 'no explanation');
-}
+checkForm(ALL_QUESTIONS);
 ok('ids', new Set(ALL_QUESTIONS.map((q) => q.id)).size === ALL_QUESTIONS.length, 'repeated id');
 // No answer place may hold more than about 40% of a type's keys (practice and mock together), or guessing it pays.
 const keys = new Map<string, number[]>();
 for (const q of ALL_QUESTIONS) { const k = `${q.exam}/${q.type}`; keys.set(k, [...(keys.get(k) ?? []), q.answer]); }
 const share = [...keys].map(([k, a]) => { const top = Math.max(...[0, 1, 2, 3, 4].map((i) => a.filter((x) => x === i).length)); ok(`places ${k}`, top <= Math.round(a.length * 0.4), `one place holds ${top} of ${a.length} keys`); return top / a.length; });
+// The number of questions written in a set's title and description.
+const { JOB_TYPES, setOf } = await import('../../src/content/job/info');
+const { practiceOf } = await import('../../src/content/job/index');
+for (const t of JOB_TYPES) for (const text of [t.meta.title, t.meta.description]) ok(`copy ${setOf(t)}`, Number(text.match(/(\d+)(문제|개)/)?.[1]) === practiceOf(setOf(t)).length, `says ${text.match(/(\d+)(문제|개)/)?.[0]}, has ${practiceOf(setOf(t)).length}`);
 // The members' PDFs are made from the print pages by pdf.ts: a mock changed since then needs new ones, uploaded again.
 // The files are not in git; they are compared only where they are.
 const { MOCKS } = await import('../../src/content/job/mocks');

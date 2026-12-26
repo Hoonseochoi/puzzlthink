@@ -58,13 +58,19 @@ export const SEQ: Record<string, (i: number) => string> = {
   'seq-04': (i) => { let [a, b] = [1, 3]; for (let k = 0; k < i; k++) [a, b] = [b, a + b]; return String(a); }, 'seq-05': (i) => `${2 * i + 1}/${2 ** (i + 1)}`, 'seq-06': (i) => AZ[1 + sum(Array.from({ length: i }, (_, k) => k + 2))],
   'seq-07': (i) => JA[Math.floor(i / 2) + (i % 2 ? 2 : 0)], 'seq-08': (i) => { let x = 2; for (let k = 0; k < i; k++) x += 3 ** k; return String(x); },
   'seq-10': (i) => `${AZ[sum(Array.from({ length: i + 1 }, (_, k) => k + 1)) - 1]}${3 * 2 ** i}`,
+  'seq-11': (i) => { let x = 7; for (let k = 0; k < i; k++) x = k % 2 ? x - 4 : x * 2; return String(x); }, 'seq-12': (i) => AZ[2 + 3 * i], 'seq-13': (i) => { let x = 2; for (let k = 1; k <= i; k++) x *= k; return String(x); },
+  'seq-14': (i) => String(i % 2 ? ((i + 1) / 2) ** 2 : 3 * 2 ** (i / 2)), 'seq-15': (i) => JA[13 - (i * (i + 1)) / 2], 'seq-16': (i) => String(5 + sum(Array.from({ length: i }, (_, k) => (k + 1) ** 2))),
+  'seq-17': (i) => { let x = 64; for (let k = 0; k < i; k++) x *= k % 2 ? 1.5 : 0.5; return String(x); }, 'seq-19': (i) => frac(i + 1, 2 ** (i + 1)), 'seq-20': (i) => { let x = 1; for (let k = 2; k <= i + 1; k++) x *= k; return `${AZ[25 - (i * (i + 3)) / 2]}${x}`; },
 };
+/** Threes with one rule: the third number from the first two. */
+const TRIPLE: Record<string, (a: number, b: number) => number> = { 'seq-09': (a, b) => a * b + 1, 'seq-18': (a, b) => a * a - b * b };
 export function checkSequence(qs: JobQ[]) {
   for (const q of qs) {
-    if (q.id === 'seq-09') {
+    const g = TRIPLE[q.id];
+    if (g) {
       const rows = q.series!.map((s) => s.split(' '));
-      ok(q.id, rows.slice(0, -1).every(([a, b, c]) => +a * +b + 1 === +c), 'rule');
-      ok(q.id, +q.choices[q.answer] === +rows.at(-1)![0] * +rows.at(-1)![1] + 1, 'answer');
+      ok(q.id, rows.slice(0, -1).every(([a, b, c]) => g(+a, +b) === +c), 'rule');
+      ok(q.id, +q.choices[q.answer] === g(+rows.at(-1)![0], +rows.at(-1)![1]), 'answer');
       continue;
     }
     const f = SEQ[q.id];

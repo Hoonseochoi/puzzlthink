@@ -9,10 +9,11 @@ import SideStickyAd from '@/components/SideStickyAd';
 import AllQuestions from '@/components/job/AllQuestions';
 import Faq from '@/components/job/Faq';
 import MockPlayer from '@/components/job/MockPlayer';
+import RoundStrip from '@/components/job/RoundStrip';
 import { Crumbs, Prose, Refs, Unofficial } from '@/components/job/Shell';
-import { examById, typeNames } from '@/content/job/exams';
+import { EXAMS, examById, examMocks, typeNames } from '@/content/job/exams';
 import { questionById } from '@/content/job';
-import { MOCK_FAQ } from '@/content/job/faq';
+import { mockFaq } from '@/content/job/faq';
 import { questionLd } from '@/content/job/ld';
 import { mockById, MOCKS } from '@/content/job/mocks';
 import { JOB_NAME, JOB_PATH, JOB_UPDATED, jobMetadata, koOnly, MOCKS_PATH, examPath, mockPath, setPath } from '@/content/job/paths';
@@ -35,8 +36,8 @@ export default async function JobMockPage({ params }: Params) {
   const path = mockPath(m.id);
   koOnly(locale, path);
   setRequestLocale(locale);
-  const other = MOCKS.find((x) => x.id !== m.id)!;
   const e = examById(m.exam)!, names = typeNames(e.id);
+  const rounds = examMocks(e).map((x) => ({ id: x.id, round: x.round })), next = MOCKS.find((x) => x.exam === m.exam && x.round === m.round + 1), faq = mockFaq(m);
   const samples = m.samples.map((id) => questionById(id)!);
   const minutes = m.sections.reduce((n, s) => n + s.minutes, 0);
   return (
@@ -44,7 +45,7 @@ export default async function JobMockPage({ params }: Params) {
       <JsonLd data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'Quiz', name: m.title, description: m.meta.description, inLanguage: 'ko', url: `${SITE_URL}/ko${path}`, image: thumbImages('ko', path), isAccessibleForFree: true, dateModified: JOB_UPDATED, timeRequired: `PT${minutes}M`, publisher: { '@type': 'Organization', name: 'PUZZLTHINK', url: SITE_URL } },
         { '@type': 'Quiz', name: `${m.title} 예시 문제`, inLanguage: 'ko', url: `${SITE_URL}/ko${path}#mock-samples`, isAccessibleForFree: true, about: { '@type': 'Thing', name: `${e.name} (${e.full})` }, hasPart: samples.map(questionLd) },
-        faqJsonLd(MOCK_FAQ[m.id]),
+        faqJsonLd(faq),
         breadcrumbJsonLd('ko', [{ name: 'PUZZLTHINK', path: '' }, { name: JOB_NAME, path: JOB_PATH }, { name: e.name, path: examPath(e.id) }, { name: m.title, path }]),
       ] }} />
       <div className="relative mx-auto max-w-3xl">
@@ -52,7 +53,8 @@ export default async function JobMockPage({ params }: Params) {
         <Crumbs here={`모의고사 제${m.round}회`} up={{ name: e.name, href: examPath(e.id) }} />
         <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">{m.title}</h1>
         <p className="mb-6 mt-1.5 break-keep text-[14.5px] font-bold leading-[1.7] text-black/65">{m.lead}</p>
-        <MockPlayer mock={m} typeNames={names} />
+        <RoundStrip rounds={rounds} here={m.id} name={e.name} />
+        <MockPlayer mock={m} typeNames={names} next={next && { id: next.id, round: next.round }} />
 
         <section className="mt-14">
           <h2 className="text-[22px] font-black tracking-[-0.04em]">시험지 구성</h2>
@@ -65,6 +67,7 @@ export default async function JobMockPage({ params }: Params) {
               })}</tbody>
             </table>
           </div>
+          {m.topics && <p className="mt-3 break-keep text-[14px] leading-[1.8]"><b className="font-black">제{m.round}회에 나오는 소재</b> {m.topics}</p>}
           <h2 id="mock-samples" className="mt-10 scroll-mt-20 text-[22px] font-black tracking-[-0.04em]">이런 문제가 나와요</h2>
           <p className="mt-1 break-keep text-[13.5px] leading-[1.7] text-black/65">시험지와 같은 유형의 예시 {samples.length}문제예요. 모의고사에는 없는 문제라 미리 봐도 괜찮아요.</p>
           <AllQuestions questions={samples} uid="s" />
@@ -73,9 +76,10 @@ export default async function JobMockPage({ params }: Params) {
           <h2 className="mb-3 mt-10 text-[16px] font-black">참고한 자료</h2>
           <Refs refs={m.refs} />
         </section>
-        <Faq items={MOCK_FAQ[m.id]} className="mt-12" />
+        <Faq items={faq} className="mt-12" />
         <AdBand className="pb-36 pt-28" />
-        <Link href={mockPath(other.id)} className="flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#14203a] bg-white px-5 text-[15px] font-black">{other.title}<span aria-hidden>→</span></Link>
+        {next && <Link href={mockPath(next.id)} className="mb-2.5 flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#14203a] bg-white px-5 text-[15px] font-black">{next.title}<span aria-hidden>→</span></Link>}
+        {EXAMS.filter((x) => x.id !== e.id).map((x) => <Link key={x.id} href={mockPath(examMocks(x)[0].id)} className="flex min-h-14 items-center justify-between rounded-2xl border-2 border-[#14203a]/25 bg-white px-5 text-[15px] font-black">{examMocks(x)[0].title}<span aria-hidden>→</span></Link>)}
         <Link href={MOCKS_PATH} className="mt-2.5 flex min-h-14 items-center justify-between rounded-2xl bg-[#17306f] px-5 text-[15px] font-black text-white">인적성 무료 모의고사 모음<span aria-hidden>→</span></Link>
         <Unofficial className="mt-8" />
       </div>
