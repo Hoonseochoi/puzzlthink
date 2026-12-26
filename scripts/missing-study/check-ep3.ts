@@ -10,7 +10,7 @@ import { sudoku4Solutions } from '../../src/lib/missingStudy/puzzles2';
 import { countSolutions as hitoriCount, isSolved as hitoriSolved, encodeCells as hitoriCode } from '../../src/lib/hitori';
 import { countSolutions as lightCount, isSolved as lightSolved, encodeCells as lightCode } from '../../src/lib/lightup';
 import { countSolutions as kenCount, isSolved as kenSolved, encodeCells as kenCode } from '../../src/lib/kenken';
-import type { Clue, Place3, Plate3Board, Reveal, Suspects3 } from '../../src/lib/missingStudy/types';
+import type { Clue, Place3, Plate3Board, Reveal, Spot3, Suspects3 } from '../../src/lib/missingStudy/types';
 import { fileURLToPath } from 'node:url';
 import { loadSecret } from './secret';
 
@@ -405,6 +405,26 @@ const cardAt = new Map<string, string>();
   const offPic = spots.filter(({ s }) => s.x < 0 || s.y < 0 || s.x + s.w > 100 || s.y + s.h > 100).map(({ s }) => s.id);
   ok(offPlan.length === 0 && offPic.length === 0, offPlan.length === 0 && offPic.length === 0
     ? '방과 자리가 전부 그림 안에 있어요' : `그림 밖으로 나간 것${list([...offPlan, ...offPic])}`);
+
+  // two boxes over one another make a tap a coin toss. Boxes that lead to the same place may overlap
+  // freely (the locked door and its keypad are one lock); boxes that lead elsewhere may not.
+  const leadsTo = (sp: Spot3) => sp.lock ?? sp.card ?? sp.room ?? sp.say ?? sp.id;
+  const clashes: string[] = [];
+  for (const { r } of rooms) {
+    const here = r.scene?.spots ?? [];
+    for (let i = 0; i < here.length; i++) for (let j = i + 1; j < here.length; j++) {
+      const a = here[i], b = here[j];
+      if (leadsTo(a) === leadsTo(b)) continue;
+      const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (ox <= 0 || oy <= 0) continue;
+      const share = (ox * oy) / Math.min(a.w * a.h, b.w * b.h);
+      if (share > 0.2) clashes.push(`${r.id}: ${a.id}/${b.id} ${Math.round(share * 100)}%`);
+    }
+  }
+  ok(clashes.length === 0, clashes.length === 0
+    ? '서로 다른 걸 주는 자리끼리 겹치지 않아요'
+    : `자리가 겹쳐서 어느 쪽이 눌릴지 몰라요${list(clashes)}`);
 
   // a room you can never enter is a room nobody will see
   const reachable = new Set(rooms.filter(({ r }) => (r.x > 0 || r.y > 0) && r.w > 0 && r.h > 0).map(({ r }) => r.id));
