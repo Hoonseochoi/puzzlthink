@@ -970,4 +970,14 @@ html.hf-hold .hf-screen.overflow-hidden { touch-action: none; overscroll-behavio
 .hf-ka-half { transform-box: view-box; transform-origin: 5000px 5000px; transform: translate(var(--hx), var(--hy)) rotate(var(--hr)); animation: hf-ka-half .7s .98s cubic-bezier(.2, 1.5, .4, 1) backwards; }
 @keyframes hf-ka-half { from { opacity: 0; transform: none; } 1% { opacity: 1; } }
 .hf-ka-num { transform-box: fill-box; transform-origin: center; animation: hf-pop .45s 1.5s cubic-bezier(.25, 1.6, .45, 1) both; }
+/* the home banner: the same cut on a loop — whole, the blade, two halves and their numbers, whole again (still: the cut heart) */
+.hf-hero-whole { opacity: 0; animation: hf-hero-whole 5.2s linear infinite; }
+@keyframes hf-hero-whole { 0%, 25.9% { opacity: 1; } 26%, 93.9% { opacity: 0; } 94%, 100% { opacity: 1; } }
+.hf-hero-blade { stroke-dasharray: 1; opacity: 0; animation: hf-hero-blade 5.2s linear infinite; }
+@keyframes hf-hero-blade { 0%, 13.9% { stroke-dashoffset: 1; opacity: 0; } 14% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(.6, 0, .3, 1); } 24% { stroke-dashoffset: 0; opacity: 1; } 31%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.hf-hero-half { transform-box: view-box; transform-origin: 5000px 5000px; transform: translate(var(--hx), var(--hy)) rotate(var(--hr)); animation: hf-hero-half 5.2s linear infinite; }
+@keyframes hf-hero-half { 0%, 25.9% { opacity: 0; transform: none; } 26% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.2, 1.5, .4, 1); } 38%, 84% { opacity: 1; transform: translate(var(--hx), var(--hy)) rotate(var(--hr)); animation-timing-function: cubic-bezier(.5, 0, .3, 1); } 93.9% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: none; } }
+.hf-hero-num { transform-box: fill-box; transform-origin: center; animation: hf-hero-num 5.2s linear infinite; }
+@keyframes hf-hero-num { 0%, 35% { opacity: 0; transform: scale(.4); } 41% { opacity: 1; transform: scale(1.16); } 45%, 80% { opacity: 1; transform: scale(1); } 86%, 100% { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .hf-hero-whole, .hf-hero-blade, .hf-hero-half, .hf-hero-num { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .hf-lean { transition: none; } .hf-pip, .hf-now, .hf-rise, .hf-stamp, .hf-pop, .hf-float, .hf-hand, .hf-ka-half, .hf-ka-num { animation: none; } .hf-ka-whole, .hf-ka-blade { animation: none; opacity: 0; } }

@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ChevronLeft, ChevronRight, Search, Swords } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Scissors, Search, Swords } from 'lucide-react';
 import { Link } from '@/i18n/routing';
 import { type Glance, teamName, teamOf } from '@/lib/regionWar';
 import { useAuth } from '../AuthProvider';
 import SkinDecor, { SkinPattern, useHeroSkin } from '../BannerSkin';
 import { MiniBoard } from '../slitherlink/region/MiniBoard';
 import TowerArt from '../puzzleTower/TowerArt';
+import { HalfHeroArt } from '../puzzleHalf/HalfArt';
 import type { Races } from './homeData';
 import { useHomeEvents } from './homeData';
 import { homeClick } from './homeClick';
 import HomeMansionSlides from './HomeMansionSlides';
 import { useTimeLeft } from './dailyEntries';
 
-type Href = '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
+type Href = '/puzzle-half' | '/region-war' | '/puzzle-tower' | '/puzzle-mansion' | '/proposition-go' | '/hell' | '/records';
 type Card = { key: string; href: Href; hash?: string; icon: ReactNode; tag: string; title: string; sub: string; subLong?: string; leader?: ReactNode; cta: string; bg: string; accent: string; ink: string; decor: ReactNode; art: ReactNode };
 
 const STONES = ['#ff5c77', null, '#5ff0ff', null, '#ffd36e', null, '#9b7bff', '#5ff0ff', null];
@@ -31,7 +32,7 @@ const PropBoard = () => (
 );
 
 /**
- * The one hero: today's picks as cards to swipe: 퍼즐 크라임 EP.2, then the events the home already knows (region
+ * The one hero: today's picks as cards to swipe: 퍼즐하프, 퍼즐 크라임 EP.2, then the events the home already knows (region
  * war while a season runs, then useHomeEvents). The row never turns by itself, and only the first card's picture is in the
  * server HTML.
  */
@@ -51,8 +52,14 @@ export default function HomeHero({ races, glance, region }: { races: Races; glan
   const leader = glance?.leader ? teamOf(glance.leader.team) : null;
   const ends = left(region);
   const cards: Card[] = [];
-  // 퍼즐 크라임 EP.2 first (owner 12/25), with its slideshow, on both homes: the game is in Korean and in English.
-  // Fixed colours: this card is in the stored HTML. It opens at the game's own door (#enter), where a guest signs in.
+  // 퍼즐하프 first (owner 12/27): 오늘의 하프, with the cut playing on a loop. Fixed colours: this card is in the stored HTML.
+  cards.push({
+    key: 'half', href: '/puzzle-half', icon: <Scissors size={13} />, tag: t('halfTag'), title: t('halfTitle'), sub: t('halfSub'), subLong: t('halfSubLong'), cta: t('halfCta'),
+    bg: 'radial-gradient(75% 90% at 62% 50%, rgba(255,107,87,.3), transparent 70%), radial-gradient(70% 95% at 100% 55%, rgba(63,140,255,.42), transparent 72%), #150e1f', accent: '#ffd15c', ink: '#1d1024', decor: null,
+    art: <HalfHeroArt className="absolute -bottom-3 -right-5 h-[186px] w-[186px] sm:right-6 sm:h-[240px] sm:w-[240px] lg:bottom-auto lg:right-10 lg:top-1/2 lg:h-[320px] lg:w-[320px] lg:-translate-y-1/2 xl:right-24 xl:h-[350px] xl:w-[350px]" />,
+  });
+  // 퍼즐 크라임 EP.2 next (first until 12/27), with its slideshow, on both homes: the game is in Korean and in English.
+  // It opens at the game's own door (#enter), where a guest signs in.
   cards.push({
     key: 'ep2-slides', href: '/puzzle-mansion', hash: 'enter', icon: <Search size={13} />, tag: t('mansionTag'), title: t('crimeTitle'), sub: t('mansionSub'), subLong: t('mansionSubLong'), cta: user ? t('crimeCta') : t('mansionCta'),
     bg: '#120f12', accent: '#f0c46a', ink: '#1b1206', decor: null, art: <HomeMansionSlides />,

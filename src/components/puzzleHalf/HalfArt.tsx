@@ -60,6 +60,26 @@ export function HalfKeyArt() {
   );
 }
 
+/** The home banner's picture: the same cut as the title screen, over and over (whole → the blade → two halves and their numbers → whole). */
+export function HalfHeroArt({ className = '' }: { className?: string }) {
+  const { nx, ny } = far(HEART_CUT), go = (s: number) => ({ '--hx': `${Math.round(nx * 560 * s)}px`, '--hy': `${Math.round(ny * 560 * s)}px`, '--hr': `${-3 * s}deg` }) as CSSProperties;
+  const line = `M${HEART_CUT[0]} ${HEART_CUT[1]} L${HEART_CUT[2]} ${HEART_CUT[3]}`;
+  return (
+    <span className={`pointer-events-none block ${className}`} aria-hidden>
+      <span className="absolute inset-[4%] rounded-full bg-[radial-gradient(circle_at_30%_50%,rgba(255,107,87,.45),transparent_58%),radial-gradient(circle_at_70%_50%,rgba(63,140,255,.5),transparent_58%)]" />
+      <svg viewBox="-900 -900 11800 11800" className="absolute inset-0 h-full w-full overflow-visible">
+        <g className="hf-float" opacity=".7"><g transform="translate(-500 8500) scale(.2) rotate(-14 5000 5000)"><Slab rings={STAR} look={LOOKS.amber} gid="hfhs" /></g></g>
+        <g className="hf-float" style={{ animationDelay: '-2.4s' }} opacity=".7"><g transform="translate(7700 -1000) scale(.22)"><Slab rings={DONUT} look={LOOKS.teal} gid="hfhd" /></g></g>
+        <g className="hf-hero-whole"><Slab rings={HEART} look={LOOKS.rose} gid="hfhw">{eyes(5000, 4700, 520)}</Slab></g>
+        <Slab rings={HEART} look={LOOKS.coral} gid="hfhl" cut={HEART_CUT} left className="hf-hero-half" style={go(1)}>{eyes(2900, 3300, 380, true)}<g className="hf-hero-num"><Num x={3050} y={5350} v={HL} /></g></Slab>
+        <Slab rings={HEART} look={LOOKS.blue} gid="hfhr" cut={HEART_CUT} left={false} className="hf-hero-half" style={go(-1)}>{eyes(6900, 3300, 380, true)}<g className="hf-hero-num"><Num x={6700} y={5350} v={HR} /></g></Slab>
+        <path className="hf-hero-blade" pathLength="1" d={line} stroke="#fff" strokeOpacity=".35" strokeWidth="520" strokeLinecap="round" />
+        <path className="hf-hero-blade" pathLength="1" d={line} stroke="#fff" strokeWidth="170" strokeLinecap="round" />
+      </svg>
+    </span>
+  );
+}
+
 /** Any of the three shapes as a card's picture: whole, with a line on it, or cut. */
 export function HalfPicture({ rings, look, gid, cut, state, className }: { rings: Rings; look: keyof typeof LOOKS; gid: string; cut?: Cut; state: 'whole' | 'line' | 'cut'; className?: string }) {
   const c = cut && tidy(cut), n = c && far(c), t = c && tenths(split(rings, c).share);
