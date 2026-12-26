@@ -35,7 +35,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
       <div className="mx-auto max-w-3xl">
         <Crumbs here="채용 일정" />
         <h1 className="mt-4 text-[30px] font-black leading-tight tracking-[-0.05em] sm:text-[38px]">2027년 채용 일정</h1>
-        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">회사나 기관이 직접 발표한 날짜만 실었어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
+        <p className="mt-2 break-keep text-[14.5px] leading-[1.8] text-black/70">회사나 기관이 발표한 날짜를 출처와 함께 실었어요. 기사에서 옮긴 날짜는 따로 표시했어요. 예상 날짜는 적지 않고, 발표 전인 곳은 지난 회차가 언제였는지만 보여 드려요.</p>
         <p className="mt-2 text-[13px] font-black">확인일 {CHECKED}</p>
 
         <section className="mt-9">
@@ -69,7 +69,7 @@ export default async function JobSchedulePage({ params }: { params: Promise<{ lo
 
         <section>
           <h2 className={H2}>대형 공공기관의 2026년 필기 날짜</h2>
-          <p className="mt-2 break-keep text-[14.5px] leading-[1.9] text-black/75">아래 여덟 기관의 2027년 필기 날짜는 아직 찾지 못했어요. 2026년에는 상반기가 3월 말에서 5월 중순, 하반기가 9월 초에서 10월 말에 몰려 있었어요. 같은 날 겹치는 기관이 있으니, 공고가 나오면 날짜부터 견줘 보세요.</p>
+          <p className="mt-2 break-keep text-[14.5px] leading-[1.9] text-black/75">아래 여덟 기관의 2027년 필기 날짜는 아직 찾지 못했어요. 2026년에는 상반기가 3월 말에서 5월 중순, 하반기가 9월 초에서 10월 말에 몰려 있었어요. 다른 기관과 같은 날 겹치기도 해요. 2026년 9월 19일에는 근로복지공단, 한국석유공사, 서울시 통합채용의 필기가 함께 있었어요. 공고가 나오면 날짜부터 견줘 보세요.</p>
           <Box>
             <thead><tr className="bg-black/[0.04]"><th className={TH}>기관</th><th className={TH}>상반기</th><th className={TH}>하반기</th><th className={TH}>공고</th></tr></thead>
             <tbody>{AGENCIES.map(([n, a, b, idx]) => <tr key={n}><th className={`${TD} break-keep text-left font-black`}>{n}</th><td className={`${TD} whitespace-nowrap`}>{a}</td><td className={`${TD} whitespace-nowrap`}>{b}</td><td className={`${TD} whitespace-nowrap`}><Src href={`https://job.alio.go.kr/recruitview.do?idx=${idx}`}>하반기 공고</Src></td></tr>)}</tbody>

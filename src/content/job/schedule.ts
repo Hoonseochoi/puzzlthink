@@ -1,4 +1,4 @@
-// 취업띵크 일정: only what a company, an agency or a notice has published, each with its source. Read again on CHECKED;
+// 취업띵크 일정: dates published by a company, an agency or a notice (or, where the memo says so, reported by a newspaper), each with its source. Read again on CHECKED;
 // nothing here is a forecast. Unannounced dates stay unannounced.
 export const CHECKED = '2026-12-26';
 

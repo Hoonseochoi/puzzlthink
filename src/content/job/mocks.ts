@@ -18,8 +18,8 @@ export const MOCKS: JobMock[] = [
       '50문항은 모두 취업띵크가 새로 만들었어요. 자료해석의 표와 그래프는 문제를 위해 지어낸 값이에요.',
     ],
     refs: [
-      { title: '삼성 채용 안내 — 채용 절차와 직무적성검사', url: 'https://www.samsungcareers.com/guide/process', note: '온라인 시행, 응시 환경, 예비소집' },
-      { title: '뉴데일리경제, 2022-05-15 GSAT 시행 기사', url: 'https://biz.newdaily.co.kr/site/data/html/2022/05/15/2022051500030.html', note: '수리 20문항, 추리 30문항, 60분' },
+      { title: '삼성 채용 안내 — 채용 절차와 직무적성검사', url: 'https://www.samsungcareers.com/guide/process', note: '온라인 시행, 예비소집' },
+      { title: '뉴데일리경제, 2022-05-15 GSAT 시행 기사', url: 'https://biz.newdaily.co.kr/site/data/html/2022/05/15/2022051500030.html', note: '수리 20문항, 추리 30문항' },
       { title: '뉴스투데이, 2020-10-30 온라인 GSAT 기사', url: 'https://www.news2day.co.kr/article/20201030163225', note: '영역마다 30분' },
       { title: '링커리어 커뮤니티, GSAT 유형 정리 글', url: 'https://community.linkareer.com/employment_data/6498397', note: '유형별 문항 수. 수험생 자료이며 공식 값이 아님' },
     ],
