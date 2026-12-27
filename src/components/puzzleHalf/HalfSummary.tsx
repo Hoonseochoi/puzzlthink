@@ -67,7 +67,7 @@ export default function HalfSummary({ t, cuts, outcome, day, tol, guest, fresh, 
         <ol className="mt-3 grid grid-cols-5 gap-1.5">
           {cuts.map((c, i) => { const g = gradeWith(c.err, tol), [a, b] = tenths(c.share); return (
             <li key={c.shape.idx} className={`rounded-2xl bg-white/[.06] px-0.5 pb-1.5 pt-1 text-center ${i < shown ? 'hf-pop' : 'opacity-0'}`} style={g === 'perfect' ? { boxShadow: `inset 0 0 0 2px ${GRADE_COLOR.perfect}` } : undefined}>
-              <HalfThumb rings={c.shape.rings} skin={c.shape.skin} cut={c.cut} seed={c.shape.idx} size={58} className="mx-auto" />
+              <HalfThumb rings={c.shape.rings} skin={c.shape.skin} art={c.shape.art} cut={c.cut} seed={c.shape.idx} size={58} className="mx-auto" />
               <p className="mt-0.5 truncate px-0.5 text-[9.5px] font-bold text-white/60">{en ? c.shape.en : c.shape.ko}</p>
               <p className="font-mono text-[11px] font-black tabular-nums" style={{ color: GRADE_COLOR[g] }}>{pct(Math.max(a, b))}</p>
               {outcome?.avgs?.[i] != null && <p className="text-[8.5px] font-bold text-white/40">{t('others', { n: pct(500 + Math.round(outcome.avgs[i]! / 100)) })}</p>}

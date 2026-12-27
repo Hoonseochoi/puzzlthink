@@ -34,6 +34,10 @@ const BY_STUFF: Record<Stuff, FillName> = {
 };
 export const fillOf = (name: string | undefined, stuff: Stuff): Fill => (name && name in FILLS ? (name as FillName) : BY_STUFF[stuff]);
 
+/** What flies out of a cut: its form, the colours of the filling, the sound. */
+export const lookOf = (name: Fill): Look => FILLS[name];
+export const crackOf = (name: Fill): Crack => FILLS[name].crack;
+
 const BAND = 720;
 const roll = (seed: number) => { let a = (Math.floor(seed) * 2654435761) >>> 0; return () => { a = (Math.imul(a ^ (a >>> 15), 2246822519) + 0x9e3779b9) >>> 0; return ((a ^ (a >>> 13)) >>> 0) / 4294967296; }; };
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };

@@ -11,7 +11,7 @@ The game: `src/components/puzzleHalf`, geometry `src/lib/half/geometry.ts` (whol
 | `grade.ts` | The difficulty of a shape, from its outline alone |
 | `pool.ts` | Checks every shape, grades it, writes the practice file or a day list and its seed SQL |
 | `geometry.test.ts` | Tests of the geometry |
-| `server.trial.ts` | Cuts for checking the SQL geometry against the TypeScript one |
+| `server.trial.ts` | Tries the whole server on an empty database of one's own (`half_test`), everything rolled back |
 
 ```
 node --import ./scripts/puzzle-cube/ts.mjs --test scripts/puzzle-half/geometry.test.ts
@@ -23,6 +23,15 @@ The day's shapes, their seed and the server's settings are private and never com
 
 솔로 serves every shape of the table (days, spares and the practice set), one at a time in random order. The difficulty of the
 next shape is whatever comes. The shapes of today and tomorrow are held back.
+
+A later batch (`pool.ts more`) only adds: new shapes after the last id, new days after the last day. What is scheduled stays.
+Shapes may carry a painted picture (`half_shapes.art`, format in `src/components/puzzleHalf/shapeArt.ts`); the outline alone is what is measured.
+
+## HELL
+
+A few shapes in a table of their own (`half_hell_shapes`), never in the daily list or the solo count. Every opening is a try and is
+turned to a random angle by the server (`half_spin`), so a remembered line is worth nothing. Every shape fits in a circle, so no
+angle leaves the stage. Tries a day: config `hell_tries` (3 when not set); `hell_off` = 1 closes it.
 
 ## Difficulty
 

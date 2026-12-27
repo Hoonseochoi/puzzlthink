@@ -41,7 +41,9 @@ const RADIANT_CSS = `.hf-rd-spin{animation:hf-rd-spin 26s linear infinite;transf
 @keyframes hf-rd-blade{0%{transform:translateY(-74px)}46%,100%{transform:translateY(84px)}}
 .hf-rd-glint{animation:hf-rd-glint 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes hf-rd-glint{0%,100%{opacity:.25;transform:scale(.5)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
-@media (prefers-reduced-motion:reduce){.hf-rd-spin,.hf-rd-beat{animation:none}.hf-rd-blade{animation:none;opacity:0}.hf-rd-glint{animation:none;opacity:.9}}`;
+.hf-rd-top{animation:hf-rd-top 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hf-rd-top{0%,100%{transform:scale(.86)}50%{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.hf-rd-spin,.hf-rd-beat,.hf-rd-top{animation:none}.hf-rd-blade{animation:none;opacity:0}.hf-rd-glint{animation:none;opacity:.9}}`;
 
 function Radiant({ u }: { u: string }) {
   const L = `M50 ${CY - R} A${R} ${R} 0 0 0 50 ${CY + R} Z`, Q = `M50 ${CY - R} A${R} ${R} 0 0 1 50 ${CY + R} Z`;
@@ -102,8 +104,8 @@ function Radiant({ u }: { u: string }) {
         <circle cx="71.4" cy="3.4" r="2.7" fill="#4f9cff" stroke="#1c1a5a" strokeWidth="1.2" /><circle cx="59" cy="-2" r="2.4" fill="#b88aff" stroke="#1c1a5a" strokeWidth="1.2" />
         <path d="M50 6.6 L55.6 13.6 L50 21 L44.4 13.6 Z" fill="#fff" stroke="#c47a08" strokeWidth="1.3" /><path d="M50 6.6 L50 21 L44.4 13.6 Z" fill="#ff8a6a" /><path d="M50 6.6 L55.6 13.6 L50 21 Z" fill="#5fa8ff" /><path d="M46.6 13 L50 8.8 L50 13 Z" fill="#fff" opacity=".8" />
       </g>
-      <path className="hf-rd-glint" d={star(50, -8, 10)} fill="#fff" stroke="#ffc83a" strokeWidth="1" strokeLinejoin="round" />
-      <path className="hf-rd-glint" style={{ animationDelay: '-1.1s' }} d={star(92, 24, 6)} fill="#fff" /><path className="hf-rd-glint" style={{ animationDelay: '-2.1s' }} d={star(9, 26, 5)} fill="#fff" /><path className="hf-rd-glint" style={{ animationDelay: '-2.7s' }} d={star(84, 94, 4.6)} fill="#fff" />
+      <path className="hf-rd-top" d={star(50, -8, 11)} fill="#fffbe0" stroke="#7a3a04" strokeWidth="1.8" strokeLinejoin="round" />
+      <path className="hf-rd-glint" style={{ animationDelay: '-1.1s' }} d={star(92, 24, 6)} fill="#fff" stroke="#c47a08" strokeWidth=".8" /><path className="hf-rd-glint" style={{ animationDelay: '-2.1s' }} d={star(9, 26, 5)} fill="#fff" stroke="#c47a08" strokeWidth=".8" /><path className="hf-rd-glint" style={{ animationDelay: '-2.7s' }} d={star(84, 94, 4.6)} fill="#fff" stroke="#c47a08" strokeWidth=".8" />
     </>
   );
 }

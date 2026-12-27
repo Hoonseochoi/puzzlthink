@@ -19,6 +19,7 @@ import ColumnSubjectPopup from '@/components/ColumnSubjectPopup';
 import TowerTributePopup from '@/components/puzzleTower/TowerTributePopup';
 import { ShareEventPopup } from '@/components/ShareEvent';
 import TdColumnPopup from '@/components/threeDoors/TdColumnPopup';
+import HalfNewsPopup from '@/components/puzzleHalf/HalfNewsPopup';
 import PlayTimeTracker from '@/components/PlayTimeTracker';
 import OpenResultCelebration from '@/components/OpenResultCelebration';
 import VsIntro from '@/components/match/VsIntro';
@@ -156,6 +157,7 @@ export default async function LocaleLayout({
           <Island name="TowerTributePopup"><TowerTributePopup /></Island>
           <Island name="ShareEventPopup"><ShareEventPopup /></Island>
           <Island name="TdColumnPopup"><TdColumnPopup /></Island>
+          <Island name="HalfNewsPopup"><HalfNewsPopup /></Island>
           <Island name="PlayTimeTracker"><PlayTimeTracker /></Island>
           <Island name="OpenResultCelebration"><OpenResultCelebration /></Island>
           <Island name="VsIntro"><VsIntro /></Island>

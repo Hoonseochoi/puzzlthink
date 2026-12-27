@@ -8,7 +8,7 @@ import { parseIcon } from '../ProfileIcons';
  * - mythic: HIDDEN MISSION (hm-*)
  * - atier:  A tier, right below HIDDEN MISSION — ev-share-a, every verified 공유 이벤트 post (owner, 12/22)
  * - crystal: 블록쌓기 유리 블록's #1 (c-blockglass, the crystal crown), above the other #1 crowns
- * - legend: a game's #1 crown, a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
+ * - legend: a game's #1 crown, 퍼즐하프's 찬란한 반반 (hf-radiant, an exact half of a HELL shape), a 피스 / 블랙피스 / 오픈 대전 / 퍼즐 크라임 ranking podium place (pc-r1…r3)
  * - epic:   2048 tiles from 8192, PLAY TESTER founder, 퍼즐 크라임 S grade (pc-s) and ranking top 10 (pc-r10)
  * - rare:   어려움 / 매우 어려움 clears, the other 2048 tiles and tester icons, the Play app's welcome gift (app-welcome), 퍼즐 크라임 TRUE END, A and B grades
  *   (EP.2 「퍼즐 저택」 pm-* the same way, its star box / all endings / full map badges rare too;
@@ -40,6 +40,7 @@ export function rarityOf(stone: string | null | undefined): Rarity | null {
     case 'choice': return ref.tier === 'five' ? 'epic' : ref.tier === 'open' ? 'rare' : null;
     case 'parking': return ref.tier === 'hell' || ref.tier === '100' ? 'epic' : ref.tier === '1' ? null : 'rare';
     case 'cube': return ref.tier === 'king' ? 'legend' : null;
+    case 'half': return ref.tier === 'radiant' ? 'legend' : null;
     case 'snug': return ref.tier === 'hole' || ref.tier === '100' ? 'epic' : ref.tier === '1' ? null : 'rare';
     case 'hard': case 'hellClear': case 'liar': return 'rare';
     case 'tower': return ref.tier === 5 ? 'epic' : ref.tier === 3 ? 'rare' : null;
@@ -70,6 +71,7 @@ export function rareLineKey(stone: string | null | undefined): string | null {
     case 'choice': return ref.tier === 'win' ? null : 'line_choice';
     case 'parking': return ref.tier === '1' ? null : 'line_parking';
     case 'cube': return ref.tier === 'king' ? 'line_cube' : null;
+    case 'half': return ref.tier === 'radiant' ? 'line_half' : null;
     case 'snug': return ref.tier === '1' ? null : 'line_snug';
     case 'mansion': return ref.tier.startsWith('r') ? 'line_mansion_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_mansion';
     case 'contest': return ref.tier.startsWith('r') ? 'line_contest_rank' : ref.tier === 'clear' || ref.tier === 'c' ? null : 'line_contest';

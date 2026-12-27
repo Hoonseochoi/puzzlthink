@@ -4,7 +4,8 @@
 // what to show and listens.
 import { centres, chords, isCut, pct, split, tenths, tidy, validCut, type Cut, type Pt, type Rings, type Split } from '@/lib/half/geometry';
 import { fattest, type Spot } from '@/lib/half/face';
-import { makeHalf, makePiece, paintFace, place, SIDES, TONES, type Mood, type Piece, type Skin } from './shapeArt';
+import { lookOf, type Spray } from './halfInside';
+import { makeHalf, makePiece, paintFace, place, SIDES, TONES, type Art, type Mood, type Piece, type Skin } from './shapeArt';
 
 export type Tool = 'swipe' | 'line';
 export type SceneEvents = {
@@ -15,7 +16,9 @@ export type SceneEvents = {
   onHit: () => void;
   onReveal: () => void;
 };
-type Bit = { x: number; y: number; vx: number; vy: number; r: number; a: number; va: number; life: number; max: number; color: string; kind: 'chip' | 'paper' | 'spark' };
+type Bit = { x: number; y: number; vx: number; vy: number; r: number; a: number; va: number; life: number; max: number; color: string; kind: Spray | 'paper' };
+/** How each kind falls: weight, what the air leaves of its speed a frame, how fast it leaves, size. */
+const FALL: Record<Spray | 'paper', readonly [number, number, number, number]> = { chip: [0.014, 1, 1, 1], drop: [0.017, 1, 1.05, 0.85], shard: [0.015, 1, 1.25, 1.1], spark: [0.007, 0.97, 1.7, 0.7], fluff: [0.0016, 0.94, 1.1, 1.35], seed: [0.015, 1, 1.1, 0.62], leaf: [0.0045, 0.965, 1.05, 1.15], star: [0.003, 0.965, 1.3, 0.95], coin: [0.016, 1, 1.05, 0.95], bubble: [-0.0026, 0.955, 0.95, 1.05], paper: [0.0085, 0.985, 1, 1] };
 
 const ease = (x: number) => 1 - (1 - x) ** 3, back = (x: number) => { const c = 1.9; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; }, clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const TINT = 0.8, FLASH = 150, PART = 620, COUNT = 950;
@@ -53,18 +56,18 @@ export class HalfScene {
     if (!r.width || !r.height) return;
     this.w = r.width; this.h = r.height; this.dpr = dpr; this.cv.width = Math.round(r.width * dpr); this.cv.height = Math.round(r.height * dpr);
     const side = Math.min(r.width * 1.06, r.height, 620), was = this.side; this.side = side; this.ox = (r.width - side) / 2; this.oy = (r.height - side) / 2;
-    if (this.piece && Math.abs(was - side) > 1) this.paint(this.piece.rings, this.piece.skin);
+    if (this.piece && Math.abs(was - side) > 1) this.paint(this.piece.rings, this.piece.skin, this.piece.art);
     this.dirty = true;
   }
-  private paint(rings: Rings, skin: Skin) {
-    this.piece = makePiece(rings, skin, Math.round(this.side * this.dpr), this.seed);
+  private paint(rings: Rings, skin: Skin, art: Art) {
+    this.piece = makePiece(rings, skin, Math.round(this.side * this.dpr), this.seed, art);
     if (this.cut) this.cut.halves = [makeHalf(this.piece, this.cut.cut, true, TINT), makeHalf(this.piece, this.cut.cut, false, TINT)];
   }
 
   /** A new shape drops in. */
-  show(rings: Rings, skin: Skin, seed: number, live: boolean) {
+  show(rings: Rings, skin: Skin, art: Art, seed: number, live: boolean) {
     this.size(); this.seed = seed; this.cut = null; this.bits = []; this.drag = null; this.leaving = 0; this.gaze = [0, 0];
-    this.paint(rings, skin); this.spot = skin.face ? fattest(rings) : null;
+    this.paint(rings, skin, art); this.spot = skin.face ? art.face ?? fattest(rings) : null;
     this.born = performance.now(); this.live = live; this.line = [2200, 1500, 4300, 8600]; this.dirty = true;
   }
   /** Draws the shape off the stage; resolves when it is gone. */
@@ -99,10 +102,13 @@ export class HalfScene {
     this.dirty = true;
   }
   private chips(cut: Cut) {
-    const t = TONES[this.piece!.skin.tone], dx = cut[2] - cut[0], dy = cut[3] - cut[1], l = Math.hypot(dx, dy);
-    for (const [[x1, y1], [x2, y2]] of this.cut!.edge) { const n = Math.min(16, 3 + Math.round(Math.hypot(x2 - x1, y2 - y1) / 330)); for (let i = 0; i < n && this.bits.length < 70; i++) {
-      const k = Math.random(), s = Math.random() < 0.5 ? 1 : -1, v = 1.2 + Math.random() * 4.6;
-      this.bits.push({ x: x1 + (x2 - x1) * k, y: y1 + (y2 - y1) * k, vx: (-dy / l) * v * s + (dx / l) * Math.random() * 2, vy: (dx / l) * v * s - 1.6 - Math.random() * 2, r: 45 + Math.random() * 110, a: Math.random() * 7, va: (Math.random() - 0.5) * 0.012, life: 0, max: 620 + Math.random() * 420, color: [t.hi, t.mid, t.lo][i % 3], kind: 'chip' });
+    const { skin } = this.piece!, t = TONES[skin.tone], f = lookOf(skin.fill), own = skin.fill === 'jelly', colors = own ? [t.hi, t.mid, '#ffffff'] : [...f.flesh, f.mark, f.rind, t.mid], [, , fast, big] = FALL[f.spray], dx = cut[2] - cut[0], dy = cut[3] - cut[1], l = Math.hypot(dx, dy);
+    const floats = f.spray === 'fluff' || f.spray === 'leaf' || f.spray === 'star' || f.spray === 'bubble';
+    for (const [[x1, y1], [x2, y2]] of this.cut!.edge) { const n = Math.min(18, 3 + Math.round(Math.hypot(x2 - x1, y2 - y1) / 300)); for (let i = 0; i < n && this.bits.length < 76; i++) {
+      const k = Math.random(), s = Math.random() < 0.5 ? 1 : -1, v = (1.2 + Math.random() * 4.6) * fast;
+      // every fourth is a crumb of the piece itself
+      const kind = i % 4 === 3 && !floats ? 'chip' : f.spray;
+      this.bits.push({ x: x1 + (x2 - x1) * k, y: y1 + (y2 - y1) * k, vx: (-dy / l) * v * s + (dx / l) * Math.random() * 2, vy: (dx / l) * v * s - 1.6 - Math.random() * 2, r: (50 + Math.random() * 115) * (kind === 'chip' ? 0.85 : big), a: Math.random() * 7, va: (Math.random() - 0.5) * 0.012, life: 0, max: (floats ? 900 : 640) + Math.random() * 460, color: kind === 'chip' ? [t.hi, t.mid, t.lo][i % 3] : colors[Math.floor(Math.random() * colors.length)], kind });
     } }
   }
   private party() {
@@ -168,7 +174,7 @@ export class HalfScene {
       const a = this.calm ? 1 : clamp((now - this.born) / 520), y = (1 - back(a)) * -2600, squash = a < 1 ? 1 : 1 + 0.02 * Math.exp(-(now - this.born - 520) / 90) * Math.sin((now - this.born - 520) / 42);
       const wary = !!this.drag && this.drag.moved;
       c.save(); c.globalAlpha = clamp(a * 3) * (1 - out); c.translate(5000, 5000 + y); c.scale(1 / squash, squash); c.translate(-5000, -5000); place(c, piece.whole);
-      if (this.spot) paintFace(c, this.spot, piece.skin.tone, wary ? 'wary' : 'calm', wary || this.gaze[0] ? this.gaze : [0, 0], blink);
+      if (this.spot) paintFace(c, this.spot, piece.skin.tone, wary ? 'wary' : 'calm', wary || this.gaze[0] ? this.gaze : [0, 0], blink, piece.skin.temper);
       c.restore();
       if (this.live && this.tool === 'line') this.drawPlaced(k, now);
       if (this.drag && this.drag.grip === undefined && this.drag.moved) this.drawBlade(now);
@@ -181,10 +187,10 @@ export class HalfScene {
     const heavy = (q.s.share - 50000) / 50000, sway = this.calm ? 0 : Math.exp(-Math.max(0, age - FLASH - 240) / 420) * Math.sin(Math.max(0, age - FLASH - 240) / 130) * 0.25; // the scales swing once or twice
     const mid = REVEAL_MS + 40, glow = q.exact ? clamp((age - mid) / 300) : 0;
     if (glow) { const g = c.createRadialGradient(5000, 5000, 0, 5000, 5000, 6500 * glow); g.addColorStop(0, 'rgba(255,214,80,.55)'); g.addColorStop(0.6, 'rgba(255,190,60,.18)'); g.addColorStop(1, 'rgba(255,190,60,0)'); c.fillStyle = g; c.fillRect(-5000, -5000, 20000, 20000); }
-    const spots: [number, number, number][] = [];
+    const spots: [number, number, number][] = [], off: [Pt, Pt] = [[0, 0], [0, 0]];
     ([0, 1] as const).forEach((i) => {
       const s = i === 0 ? 1 : -1, gap = 250 * part + out * 5200, drop = clamp(heavy * s * 3.4, -1, 1) * (weigh + sway * weigh) * 560, mx = q.mids[i][0], my = q.mids[i][1], turn = s * nx * part * 0.018;
-      const tx = nx * s * gap, ty = ny * s * gap + drop;
+      const tx = nx * s * gap, ty = ny * s * gap + drop; off[i] = [tx, ty];
       c.save(); c.globalAlpha = 1 - out; c.translate(tx + mx, ty + my); c.rotate(turn); c.translate(-mx, -my); place(c, q.halves[i]);
       const f = q.faces[i]; if (f) { const mine = i === 0 ? q.s.share : 100000 - q.s.share, mood: Mood = n < 1 ? 'shut' : q.s.err < 1501 ? 'glad' : q.s.err < 6001 ? 'calm' : mine < 50000 ? 'dizzy' : 'flat'; paintFace(c, { ...f, r: f.r * 0.8, y: f.y - f.r * 0.32 }, piece.skin.tone, mood, [clamp(-s * nx, -1, 1), 0]); }
       c.restore();
@@ -194,6 +200,7 @@ export class HalfScene {
       spots.push([mx + tx, y, i]);
     });
     if (age < FLASH * 2.4 && !this.calm) this.drawFlash(q.cut, clamp(age / FLASH), clamp((age - FLASH) / (FLASH * 1.4)));
+    if (!this.calm && !out) this.drawThreads(q, off, clamp((age - FLASH) / 980));
     this.drawBits(dt);
     base();
     if (age > REVEAL_MS - COUNT - 60 || this.calm) this.drawNumbers(q, spots, n, nx, ny, 1 - out);
@@ -250,15 +257,37 @@ export class HalfScene {
     c.beginPath(); c.moveTo(mx + dx * a, my + dy * a); c.lineTo(mx + dx * (a + b) * 0.5 - dy * w, my + dy * (a + b) * 0.5 + dx * w); c.lineTo(mx + dx * b, my + dy * b); c.lineTo(mx + dx * (a + b) * 0.5 + dy * w, my + dy * (a + b) * 0.5 - dx * w); c.fill(); c.restore();
   }
   private drawBits(dt: number) {
-    const { c } = this;
+    const { c } = this, step = dt / 16.7;
     this.bits = this.bits.filter((b) => (b.life += dt) < b.max);
     for (const b of this.bits) {
-      b.x += b.vx * dt; b.y += b.vy * dt; b.vy += (b.kind === 'chip' ? 0.014 : 0.0085) * dt; b.vx *= b.kind === 'chip' ? 1 : 0.985; b.a += b.va * dt;
-      c.save(); c.globalAlpha = clamp((b.max - b.life) / 260); c.translate(b.x, b.y); c.rotate(b.a); c.fillStyle = b.color;
-      if (b.kind === 'spark') { c.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? b.r * 0.32 : b.r * 1.3, q = (i * Math.PI) / 4; c.lineTo(Math.cos(q) * r, Math.sin(q) * r); } c.fill(); }
-      else if (b.kind === 'paper') c.fillRect(-b.r, -b.r * 0.55 * Math.abs(Math.cos(b.a * 2)), b.r * 2, b.r * 1.1 * Math.abs(Math.cos(b.a * 2)) + 20);
-      else { c.beginPath(); c.moveTo(-b.r, -b.r * 0.6); c.lineTo(b.r, -b.r * 0.3); c.lineTo(b.r * 0.2, b.r); c.fill(); }
+      const [g, air] = FALL[b.kind], keep = air === 1 ? 1 : air ** step, { r } = b;
+      b.vx *= keep; b.vy = (b.vy + g * dt) * (air < 0.98 ? keep : 1); b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+      c.save(); c.globalAlpha = clamp((b.max - b.life) / 260); c.translate(b.x, b.y); c.fillStyle = b.color;
+      if (b.kind === 'drop') { c.rotate(Math.atan2(b.vy, b.vx)); c.beginPath(); c.moveTo(-r * 1.9, 0); c.quadraticCurveTo(-r * 0.4, -r * 0.8, r * 0.35, -r * 0.7); c.arc(r * 0.3, 0, r * 0.7, -Math.PI / 2, Math.PI / 2); c.quadraticCurveTo(-r * 0.4, r * 0.8, -r * 1.9, 0); c.fill(); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(r * 0.4, -r * 0.24, r * 0.19, 0, 7); c.fill(); c.restore(); continue; }
+      c.rotate(b.a); c.beginPath();
+      switch (b.kind) {
+        case 'spark': case 'star': for (let i = 0; i < 8; i++) { const q = i % 2 ? r * 0.32 : r * 1.3, k = (i * Math.PI) / 4; c.lineTo(Math.cos(k) * q, Math.sin(k) * q); } c.fill(); break;
+        case 'paper': c.fillRect(-r, -r * 0.55 * Math.abs(Math.cos(b.a * 2)), r * 2, r * 1.1 * Math.abs(Math.cos(b.a * 2)) + 20); break;
+        case 'shard': c.moveTo(-r * 1.2, r * 0.3); c.lineTo(-r * 0.1, -r); c.lineTo(r * 1.1, -r * 0.1); c.lineTo(r * 0.1, r * 0.6); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-r * 0.1, -r); c.lineTo(r * 1.1, -r * 0.1); c.lineTo(0, 0); c.fill(); break;
+        case 'fluff': for (const [x, y, q] of [[-0.55, 0.1, 0.55], [0.1, -0.35, 0.62], [0.55, 0.2, 0.5]]) { c.moveTo((x + q) * r, y * r); c.arc(x * r, y * r, q * r, 0, 7); } c.fill(); break;
+        case 'seed': c.ellipse(0, 0, r * 1.15, r * 0.7, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(r * 0.35, -r * 0.2, r * 0.2, 0, 7); c.fill(); break;
+        case 'leaf': c.moveTo(-r * 1.3, 0); c.quadraticCurveTo(0, -r * 1.05, r * 1.3, 0); c.quadraticCurveTo(0, r * 1.05, -r * 1.3, 0); c.fill(); c.strokeStyle = 'rgba(30,30,10,.35)'; c.lineWidth = r * 0.14; c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.stroke(); break;
+        case 'coin': { const w = r * (0.2 + 0.8 * Math.abs(Math.cos(b.life / 70))); c.ellipse(0, 0, w, r, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(120,70,0,.7)'; c.lineWidth = r * 0.2; c.stroke(); break; }
+        case 'bubble': c.arc(0, 0, r, 0, 7); c.globalAlpha *= 0.45; c.fill(); c.globalAlpha *= 2.2; c.strokeStyle = '#ffffff'; c.lineWidth = r * 0.16; c.stroke(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-r * 0.35, -r * 0.4, r * 0.2, 0, 7); c.fill(); break;
+        default: c.moveTo(-r, -r * 0.6); c.lineTo(r, -r * 0.3); c.lineTo(r * 0.2, r); c.fill();
+      }
       c.restore();
     }
+  }
+  /** Threads between the halves of something sticky: they stretch, thin out and snap. */
+  private drawThreads(q: NonNullable<HalfScene['cut']>, off: [Pt, Pt], pull: number) {
+    const { c } = this, f = lookOf(this.piece!.skin.fill); if (!f.sticky || pull <= 0 || pull >= 1) return;
+    c.save(); c.lineCap = 'round'; c.strokeStyle = f.flesh[0];
+    for (const [[x1, y1], [x2, y2]] of q.edge) { const l = Math.hypot(x2 - x1, y2 - y1), n = Math.min(7, Math.floor(l / 420)); for (let i = 0; i < n; i++) {
+      const snap = 0.55 + ((i * 37) % 45) / 100; if (pull > snap) continue;
+      const k = (i + 0.5) / n, x = x1 + (x2 - x1) * k, y = y1 + (y2 - y1) * k, sag = 260 * pull * Math.abs((x2 - x1) / l), w = (i % 2 ? 120 : 190) * (1 - pull / snap) + 16;
+      c.lineWidth = w; c.beginPath(); c.moveTo(x + off[0][0], y + off[0][1]); c.quadraticCurveTo(x + (off[0][0] + off[1][0]) / 2, y + (off[0][1] + off[1][1]) / 2 + sag, x + off[1][0], y + off[1][1]); c.stroke();
+    } }
+    c.restore();
   }
 }

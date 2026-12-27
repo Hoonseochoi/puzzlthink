@@ -18,11 +18,11 @@ function useHoldPage() {
   }, []);
 }
 
-export default function HalfScreen({ label, children, scroll = false }: { label: string; children: ReactNode; /** the summary scrolls, a cut never does */ scroll?: boolean }) {
+export default function HalfScreen({ label, children, scroll = false, tone = 'plain' }: { label: string; children: ReactNode; /** the summary scrolls, a cut never does */ scroll?: boolean; tone?: 'plain' | 'hell' }) {
   useHoldPage();
   if (!useMounted()) return null;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={label} data-half-screen className={`hf-bg hf-screen fixed inset-x-0 top-0 z-[200] h-[100dvh] text-white ${scroll ? 'overflow-y-auto overflow-x-hidden overscroll-contain' : 'overflow-hidden'}`}>{children}</div>, document.body);
+    <div role="dialog" aria-modal="true" aria-label={label} data-half-screen className={`${tone === 'hell' ? 'hf-hell' : 'hf-bg'} hf-screen fixed inset-x-0 top-0 z-[200] h-[100dvh] text-white ${scroll ? 'overflow-y-auto overflow-x-hidden overscroll-contain' : 'overflow-hidden'}`}>{children}</div>, document.body);
 }
 
 // One history entry serves every screen of the game: taking one away and adding another in the same moment would leave the

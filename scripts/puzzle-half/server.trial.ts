@@ -1,8 +1,9 @@
-// Tries the server of 퍼즐하프 (20280101003200_puzzle_half.sql, …3400_half_rivals.sql) on a throwaway database, all in one transaction that is
+// Tries the server of 퍼즐하프 (20280101003200_puzzle_half.sql, …3400_half_rivals.sql, …4200_half_hell.sql) on a throwaway database, all in one transaction that is
 // rolled back: the SQL areas against geometry.ts on thousands of cuts, a run from start to end, what may not be done
 // (skip a shape, cut twice, see the next shape early), midnight, the ranking, the icons, the list running out, who may
 // call what. Shapes are the public practice ones; limits and days are made up. Never point it at the live database.
-//   node --import ./scripts/puzzle-cube/ts.mjs scripts/puzzle-half/server.trial.ts [private seed.sql] | docker exec -i supabase-db psql -U postgres -d ms_test -v ON_ERROR_STOP=1
+//   node --import ./scripts/puzzle-cube/ts.mjs scripts/puzzle-half/server.trial.ts [private seed.sql …] | docker exec -i supabase-db psql -U postgres -d half_test -v ON_ERROR_STOP=1
+// half_test = an empty database of one's own with the live schema (pg_dump -s), to be dropped afterwards: only the newest migration is run on it.
 import { readFileSync } from 'node:fs';
 import { halver, isCut, split, unpackRings, type Cut } from '../../src/lib/half/geometry';
 import { PRACTICE } from '../../src/lib/half/practice';
@@ -14,12 +15,9 @@ const mig = (f: string) => readFileSync(new URL(`../../supabase/migrations/${f}`
 const shapes = PRACTICE.map((s) => ({ ...s, r: unpackRings(s.rings) }));
 
 say(`\\set ON_ERROR_STOP on\n\\set QUIET on`);
-say(`do $$ begin if current_database() <> 'ms_test' then raise exception 'only in ms_test'; end if; end $$;`);
+say(`do $$ begin if current_database() <> 'half_test' then raise exception 'only in half_test'; end if; end $$;`);
 say(`set client_min_messages = warning;\nbegin;`);
-say(`create temp table had_home on commit drop as select to_regprocedure('public.home_board()') is not null as y;`);
-if (!process.argv.includes('--no-home')) say(mig('20280101001900_home_board.sql')); // the test copy is older than this one
-say(mig('20280101003200_puzzle_half.sql')); say(mig('20280101003200_puzzle_half.sql')); // twice: the second run changes nothing
-say(mig('20280101003400_half_rivals.sql')); say(mig('20280101003400_half_rivals.sql'));
+say(mig('20280101004200_half_hell.sql')); say(mig('20280101004200_half_hell.sql')); // twice: the second run changes nothing
 say(`set client_min_messages = notice;`);
 say(`create function pg_temp.ok(p boolean, what text) returns void language plpgsql as $$ begin if p is not true then raise exception 'FAIL: %', what; end if; raise notice 'ok  %', what; end $$;`);
 
@@ -193,17 +191,72 @@ do $$ declare j jsonb; f jsonb; g jsonb; o so; total int; begin
   if to_regclass('auth.users') is not null then delete from public.half_solo where user_id = pg_temp.kid(9); perform pg_temp.ok(not exists (select 1 from public.half_solo_cuts where user_id = pg_temp.kid(9)), 'solo: a member who leaves takes the cuts along'); end if;
 end $$;`);
 
+// ── HELL: tries, the turn, the best of each shape, the icon; and the news of new shapes ──
+const fierce = by[3].slice(4, 8);
+say(`insert into public.half_hell_shapes (id, ko, en, skin, rings, art) values ${fierce.map((s, i) => `(${i + 1}, ${q(s.ko)}, ${q(s.en)}, ${q(s.skin)}, ${q(s.rings)}, ${q('#aabbcc ' + s.rings.split('|')[0] + ';@5000 2000 700')})`).join(',')};
+create function pg_temp.level_line(rings text, want int) returns int[] language plpgsql as $$ declare lo int := 0; hi int := 10000; mid int; up int; begin
+  up := case when public.half_split(rings, -5000, 3000, 15000, 3000) < public.half_split(rings, -5000, 7000, 15000, 7000) then 1 else -1 end;
+  while hi - lo > 1 loop mid := (lo + hi) / 2; if (public.half_split(rings, -5000, mid, 15000, mid) - want) * up < 0 then lo := mid; else hi := mid; end if; end loop;
+  return case when abs(public.half_split(rings, -5000, lo, 15000, lo) - want) < abs(public.half_split(rings, -5000, hi, 15000, hi) - want) then array[-5000, lo, 15000, lo] else array[-5000, hi, 15000, hi] end; end $$;
+do $$ declare j jsonb; k jsonb; f jsonb; g jsonb; c int[]; t1 text; n int; begin
+  perform pg_temp.at('2027-02-03 12:00+09'); perform pg_temp.be(null); j := public.half_hell();
+  perform pg_temp.ok((j ->> 'open')::boolean and (j ->> 'shapes')::int = 4 and j -> 'left' = 'null' and jsonb_array_length(public.half_hell_list()) = 4, 'hell: a guest sees the shapes and no tries');
+  begin perform public.half_hell_take(1); raise exception 'FAIL: guest'; exception when others then perform pg_temp.ok(sqlerrm = 'sign_in', 'hell: a guest cannot take one'); end;
+  perform pg_temp.be(11); j := public.half_hell(); perform pg_temp.ok((j ->> 'left')::int = 3 and j -> 'mine' = '[]', 'hell: three tries a day');
+  j := public.half_hell_take(1); t1 := j ->> 'try';
+  perform pg_temp.ok((j ->> 'left')::int = 2 and j #>> '{mine,0,today}' = 'open' and j #> '{mine,0,best}' = 'null' and j #>> '{shape,art}' like '#aabbcc %;@%', 'hell: opening a shape spends the try');
+  k := public.half_hell_take(1); perform pg_temp.ok(k -> 'shape' = j -> 'shape' and k ->> 'try' = t1 and (k ->> 'left')::int = 2, 'hell: again before the cut: the same try, the same angle');
+  perform pg_temp.ok(public.half_hell_cut(t1::uuid, '{0,1,10000,1}', 'line') ->> 'why' = 'miss', 'hell: a line beside the shape costs nothing');
+  begin perform public.half_hell_cut(t1::uuid, '{5000,5000,5001,5001}', 'line'); raise exception 'FAIL: short'; exception when others then perform pg_temp.ok(sqlerrm = 'cut', 'hell: two points together are no cut'); end;
+  perform pg_temp.be(12); begin perform public.half_hell_cut(t1::uuid, '{0,5000,10000,5000}', 'line'); raise exception 'FAIL: other'; exception when others then perform pg_temp.ok(sqlerrm = 'not_found', 'hell: not somebody else''s try'); end;
+  perform pg_temp.be(11); perform pg_temp.pass(4000); c := pg_temp.level_line(j #>> '{shape,rings}', 43000); n := public.half_split(j #>> '{shape,rings}', c[1], c[2], c[3], c[4]);
+  f := public.half_hell_cut(t1::uuid, c, 'line'); perform pg_temp.ok((f ->> 'share')::int = n and (f ->> 'err')::int = abs(n - 50000) and not (f ->> 'exact')::boolean and f -> 'was' = 'null' and f -> 'badges' = '[]' and f #>> '{mine,0,today}' = 'cut' and (f #>> '{mine,0,best}')::int = (f ->> 'err')::int, 'hell: measured on the turned shape, kept as the best');
+  g := public.half_hell_cut(t1::uuid, '{0,5000,10000,5000}', 'line'); perform pg_temp.ok(g ->> 'share' = f ->> 'share', 'hell: sent twice, the same answer');
+  begin perform public.half_hell_take(1); raise exception 'FAIL: twice'; exception when others then perform pg_temp.ok(sqlerrm = 'closed', 'hell: one try a shape a day'); end;
+  j := public.half_hell_take(2); perform pg_temp.pass(100); f := public.half_hell_cut((j ->> 'try')::uuid, pg_temp.level_line(j #>> '{shape,rings}', 50000), 'line');
+  perform pg_temp.ok((f ->> 'exact')::boolean and f -> 'badges' = '[]' and not exists (select 1 from public.profile_icons where user_id = pg_temp.kid(11) and icon = 'hf-radiant'), 'hell: exact, but faster than a hand: no icon');
+  j := public.half_hell_take(3); perform pg_temp.pass(5000); f := public.half_hell_cut((j ->> 'try')::uuid, pg_temp.level_line(j #>> '{shape,rings}', 50000), 'swipe');
+  perform pg_temp.ok((f ->> 'exact')::boolean and f -> 'badges' = '["hf-radiant"]' and (f ->> 'left')::int = 0 and exists (select 1 from public.profile_icons where user_id = pg_temp.kid(11) and icon = 'hf-radiant'), 'hell: exactly half gives the icon');
+  begin perform public.half_hell_take(4); raise exception 'FAIL: fourth'; exception when others then perform pg_temp.ok(sqlerrm = 'closed', 'hell: no fourth try'); end;
+  perform pg_temp.at('2027-02-04 00:00:01+09'); j := public.half_hell(); perform pg_temp.ok((j ->> 'left')::int = 3 and j #> '{mine,0,today}' = 'null' and jsonb_array_length(j -> 'mine') = 3, 'hell: midnight gives the tries back, the best stay');
+  j := public.half_hell_take(1); perform pg_temp.pass(5000); f := public.half_hell_cut((j ->> 'try')::uuid, pg_temp.level_line(j #>> '{shape,rings}', 47000), 'line');
+  perform pg_temp.ok((f ->> 'was')::int > (f ->> 'err')::int and (f #>> '{mine,0,best}')::int = (f ->> 'err')::int and (f #>> '{mine,0,n}')::int = 2, 'hell: a better cut the next day');
+  j := public.half_hell_take(2); perform pg_temp.at('2027-02-05 00:01+09');
+  begin perform public.half_hell_cut((j ->> 'try')::uuid, '{0,5000,10000,5000}', 'line'); raise exception 'FAIL: late'; exception when others then perform pg_temp.ok(sqlerrm = 'closed', 'hell: a try left open for a day is over'); end;
+  perform public.half_solo_void(pg_temp.kid(12)); perform pg_temp.be(12); j := public.half_hell_take(1); perform public.half_solo_void(pg_temp.kid(12)); perform pg_temp.pass(5000);
+  f := public.half_hell_cut((j ->> 'try')::uuid, pg_temp.level_line(j #>> '{shape,rings}', 50000), 'line'); perform pg_temp.ok((f ->> 'exact')::boolean and f -> 'badges' = '[]', 'hell: a voided member gets no icon');
+  perform pg_temp.ok((select (w.cuts, w.exact, w.lines) = (4, 2, 3) from public.half_hell_watch(1000) w where w.user_id = pg_temp.kid(11)), 'hell: the watch list counts them');
+  perform pg_temp.ok((select count(*) from public.half_solo_rows() r where r.user_id = pg_temp.kid(11)) = 0 and (select (s.cleared, s.cuts, s.sum_err) = (0, 0, 0) from public.half_solo s where s.user_id = pg_temp.kid(11)), 'hell: nothing of it in the solo count or ranking');
+  insert into public.half_config values ('hell_tries', '1') on conflict (key) do update set value = excluded.value; perform pg_temp.be(13); perform public.half_hell_take(1);
+  begin perform public.half_hell_take(2); raise exception 'FAIL: max'; exception when others then perform pg_temp.ok(sqlerrm = 'closed', 'hell: the number of tries is a setting'); end;
+  insert into public.half_config values ('hell_off', '1'); perform pg_temp.ok(not (public.half_hell() ->> 'open')::boolean and public.half_hell_list() = '[]', 'hell: the switch closes it');
+  begin perform public.half_hell_take(3); raise exception 'FAIL: off'; exception when others then perform pg_temp.ok(sqlerrm = 'not_ready', 'hell: and nobody can take one'); end;
+  delete from public.half_config where key in ('hell_off', 'hell_tries');
+  -- the news: from 100 clears on, once, until its day is over
+  insert into public.half_solo (user_id, cleared, cuts) values (pg_temp.kid(14), 99, 120), (pg_temp.kid(15), 100, 130) on conflict (user_id) do update set cleared = excluded.cleared;
+  select id into n from public.half_shapes order by id desc offset 3 limit 1;
+  perform pg_temp.be(15); perform pg_temp.ok(public.half_news() is null, 'news: nothing without its settings');
+  insert into public.half_config values ('news_after', n::text), ('news_until', '20270210'), ('news_show', (select string_agg(id::text, ' ') from public.half_shapes where id > n)); j := public.half_news();
+  perform pg_temp.ok((j ->> 'n')::int = 3 and (j ->> 'hell')::int = 4 and jsonb_array_length(j -> 'shapes') = 3 and (j #> '{shapes,0}') ? 'art', 'news: the real number of new shapes, and a few of them');
+  perform pg_temp.be(14); perform pg_temp.ok(public.half_news() is null, 'news: not at 99 clears'); update public.half_solo set cleared = 100 where user_id = pg_temp.kid(14); perform pg_temp.ok(public.half_news() is not null, 'news: at 100 it comes');
+  perform public.half_news_read(); perform pg_temp.ok(public.half_news() is null, 'news: read once, on any device'); perform pg_temp.be(null); perform pg_temp.ok(public.half_news() is null, 'news: not for guests');
+  perform pg_temp.be(15); perform pg_temp.at('2027-02-10 23:59+09'); perform pg_temp.ok(public.half_news() is not null, 'news: on its last day'); perform pg_temp.at('2027-02-11 00:01+09'); perform pg_temp.ok(public.half_news() is null, 'news: over after it');
+  delete from public.half_solo where user_id = pg_temp.kid(11); perform pg_temp.ok(not exists (select 1 from public.half_hell_tries where user_id = pg_temp.kid(11)), 'hell: a member who leaves takes the tries along');
+end $$;`);
+
 // ── who may call what ──
-say(`select pg_temp.ok((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'half\\_%' and has_function_privilege('anon', p.oid, 'execute')) = 3
-  and (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'half\\_%' and has_function_privilege('authenticated', p.oid, 'execute')) = 8, 'guests may call 3 functions, members 8');
+say(`select pg_temp.ok((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'half\\_%' and has_function_privilege('anon', p.oid, 'execute')) = 6
+  and (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'half\\_%' and has_function_privilege('authenticated', p.oid, 'execute')) = 15, 'guests may call 6 functions, members 15');
 select pg_temp.ok(not exists (select 1 from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname like 'half\\_%' and c.relkind = 'r' and (not c.relrowsecurity or has_table_privilege('anon', c.oid, 'select') or has_table_privilege('authenticated', c.oid, 'select'))), 'no table is readable');`);
 
 // ── the private list, when given: it loads, and its days are whole ──
-const priv = process.argv.slice(2).find((a) => a.endsWith('.sql'));
-if (priv) {
-  say(`delete from public.half_solo; delete from public.half_cuts; delete from public.half_runs; delete from public.half_days; delete from public.half_shapes;`);
-  say(readFileSync(priv, 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, ''));
-  say(`select pg_temp.ok((select count(*) from (select d.seq from public.half_days d join public.half_shapes s on s.id = d.shape_id group by d.seq having count(*) = 10 and array_agg(s.level order by d.idx) = '{0,0,1,1,1,2,2,2,3,3}'::smallint[]) x) = (select max(seq) + 1 from public.half_days), 'the private list: every day has its ten shapes, easy first');`);
+const priv = process.argv.slice(2).filter((a) => a.endsWith('.sql'));
+if (priv.length) {
+  say(`delete from public.half_solo; delete from public.half_hell_shapes; delete from public.half_cuts; delete from public.half_runs; delete from public.half_days; delete from public.half_shapes; delete from public.half_config;`);
+  for (const f of priv) say(readFileSync(f, 'utf8').replace(/^begin;$/m, '').replace(/^commit;$/m, ''));
+  say(`select pg_temp.ok((select count(*) from (select d.seq from public.half_days d join public.half_shapes s on s.id = d.shape_id group by d.seq having count(*) = 10 and array_agg(s.level order by d.idx) = '{0,0,1,1,1,2,2,2,3,3}'::smallint[]) x) = (select max(seq) + 1 from public.half_days), 'the private list: every day has its ten shapes, easy first');
+select pg_temp.ok((select count(*) = count(distinct shape_id) from public.half_days), 'the private list: no shape on two days');
+select pg_temp.ok((select bool_and(public.half_split(rings, -20000, 5000, 20000, 5000) is not null) from public.half_shapes), 'the private list: every shape can be measured');`);
 }
 say('rollback;');
 console.log(out.join('\n'));
