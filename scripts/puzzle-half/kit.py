@@ -6,7 +6,7 @@ import math, random
 from shapely.geometry import Polygon, MultiPolygon, LineString, Point, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
-from shapely import affinity, set_precision, make_valid
+from shapely import affinity, set_precision, make_valid, minimum_bounding_circle, minimum_bounding_radius
 
 TAU = math.tau
 SEG = 48
@@ -178,13 +178,58 @@ def crack(g, *lines, w=2.4): return D(g, *[L(l, w, 'flat', 'mitre') for l in lin
 # ── letters: thick strokes on a 60 × 80 box ──
 def T(*strokes, w=15, cap='flat', join='mitre'): return U(*[L(s, w, cap, join) for s in strokes])
 
+ABC = {
+ 'A': ([((4, 80), (30, 4), (56, 80)), ((16, 54), (44, 54))],), 'B': ([((8, 0), (8, 80)), 'a30,20,20,-90,90', 'a30,59,21,-90,90', ((8, 0), (30, 0)), ((8, 39), (32, 39)), ((8, 80), (30, 80))],),
+ 'C': (['a34,40,36,-48,-312'],), 'D': ([((8, 0), (8, 80)), ((8, 0), (24, 0)), ((8, 80), (24, 80)), 'a22,40,40,-90,90'],), 'E': ([((52, 0), (8, 0), (8, 80), (52, 80)), ((8, 40), (44, 40))],), 'F': ([((52, 0), (8, 0), (8, 88)), ((8, 40), (44, 40))],),
+ 'G': (['a34,40,36,-48,-330', ((36, 44), (66, 44))],), 'H': ([((8, -8), (8, 88)), ((52, -8), (52, 88)), ((8, 40), (52, 40))],), 'I': ([((14, -8), (14, 88))],), 'J': ([((44, -8), (44, 58)), 'a26,58,18,0,170'],), 'K': ([((8, -8), (8, 88)), ((56, -4), (12, 44)), ((24, 34), (58, 84))],),
+ 'L': ([((8, -8), (8, 80), (50, 80))],), 'M': ([((6, 88), (6, 2), (36, 48), (66, 2), (66, 88))],), 'N': ([((8, 88), (8, 2), (54, 78), (54, -8))],), 'O': (['e38,40,34,40'],), 'P': ([((8, 0), (8, 88)), ((8, 0), (30, 0)), ((8, 44), (30, 44)), 'a30,22,22,-90,90'],),
+ 'Q': (['e38,40,34,40', ((42, 56), (72, 86))],), 'R': ([((8, 0), (8, 88)), ((8, 0), (30, 0)), ((8, 42), (30, 42)), 'a30,21,21,-90,90', ((28, 42), (56, 86))],), 'S': (['a30,20,21,-20,-270', 'a30,60,21,-90,160'],), 'T': ([((-2, 0), (58, 0)), ((28, 0), (28, 88))],), 'U': ([((8, -8), (8, 54)), ((52, -8), (52, 54)), 'a30,54,22,0,180'],),
+ 'V': ([((2, -4), (30, 76), (58, -4))],), 'W': ([((2, -4), (22, 76), (42, 14), (62, 76), (82, -4))],), 'X': ([((4, -4), (54, 84)), ((54, -4), (4, 84))],), 'Y': ([((2, -6), (30, 42), (58, -6)), ((30, 40), (30, 88))],), 'Z': ([((4, 0), (54, 0), (6, 80), (56, 80))],),
+ '!': ([((12, -8), (12, 52)), ((12, 74), (12, 88))],), '?': (['a28,20,20,-190,60', ((38, 37), (28, 48), (28, 58)), ((28, 74), (28, 88))],),
+}
+def glyph(ch, w=16, cap='flat', join='mitre'):
+    """One block letter; its left edge at 0."""
+    gs = []
+    for s in ABC[ch][0]:
+        if isinstance(s, str):
+            v = [float(x) for x in s[1:].split(',')]
+            gs.append(A(*v, w, cap) if s[0] == 'a' else E(v[0], v[1], v[2] + w / 2, v[3] + w / 2).difference(E(v[0], v[1], max(1, v[2] - w / 2), max(1, v[3] - w / 2))))
+        else: gs.append(LineString(s).buffer(w / 2, cap_style=cap, join_style=join, mitre_limit=2.2, quad_segs=12))
+    g = U(*gs); return tr(g, -g.bounds[0], 0)
+def word(s, w=16, gap=5, cap='flat', join='mitre', each=None):
+    """The letters of a word, one after another: a list, so that each can have its own colour. each(i, letter) may bend one."""
+    x, out = 0, []
+    for i, ch in enumerate(s): g = glyph(ch, w, cap, join); g = each(i, g) if each else g; g = tr(g, x - g.bounds[0], 0); out.append(g); x = g.bounds[2] + gap
+    return out
+
 # ── onto the stage ──
-STAGE, SIZE, MAX_POINTS = 10000, 8300, 640
-def finish(g, size=SIZE, tol=9, turn=0, flip=False):
+STAGE, SIZE, MAX_POINTS, ROUND = 10000, 8300, 640, False
+def onto(g, size=None):
+    """The move that puts a drawing on the stage: scale, then dx, dy."""
+    size = size or SIZE
+    if ROUND: r = minimum_bounding_radius(g); m = minimum_bounding_circle(g).centroid; k = size / 2 / r; return k, STAGE / 2 - k * m.x, STAGE / 2 - k * m.y   # may be turned to any angle
+    x0, y0, x1, y1 = g.bounds; k = size / max(x1 - x0, y1 - y0); return k, STAGE / 2 - k * (x0 + x1) / 2, STAGE / 2 - k * (y0 + y1) / 2
+def paint(body, parts, face=None, turn=0):
+    """The painted parts of a drawing (shapeArt.ts, readArt), moved with it: [(colour, geometry), …] and the face (x, y, size)."""
+    if turn: parts = [(q, rot(g, turn)) for q, g in parts]; b = rot(body, turn)
+    else: b = body
+    k, dx, dy = onto(b); out = []; skin = b.buffer(.01)
+    for q, g in parts:
+        g = affinity.affine_transform(X(make_valid(g), skin), [k, 0, 0, k, dx, dy]).simplify(14); rings = []
+        for p in (g.geoms if hasattr(g, 'geoms') else [g]):
+            if p.geom_type != 'Polygon' or p.area < 5000: continue
+            p = orient(p, 1.0)
+            for r in [p.exterior, *[h for h in p.interiors if Polygon(h).area > 4000]]:
+                r = [int(round(v)) for xy in list(r.coords)[:-1] for v in xy]
+                rings.append(' '.join(map(str, r)))
+        if rings: out.append(q + ' ' + '|'.join(rings))
+    if face: x, y = (lambda p: (p.x, p.y))(rot(Point(face[0], face[1]), turn)); out.append(f'@{round(k * x + dx)} {round(k * y + dy)} {round(k * face[2])}')
+    return ';'.join(out)
+def finish(g, size=None, tol=9, turn=0, flip=False):
     """Rings in whole numbers: outer rings with positive signed area (x·y′−x′·y, y down), holes negative."""
     if turn: g = rot(g, turn)
     if flip: g = mir(g)
-    x0, y0, x1, y1 = g.bounds; k = size / max(x1 - x0, y1 - y0); g = affinity.affine_transform(g, [k, 0, 0, k, STAGE / 2 - k * (x0 + x1) / 2, STAGE / 2 - k * (y0 + y1) / 2])
+    k, dx, dy = onto(g, size); g = affinity.affine_transform(g, [k, 0, 0, k, dx, dy])
     n = lambda q: sum(len(p.exterior.coords) + sum(len(h.coords) for h in p.interiors) for p in (q.geoms if hasattr(q, 'geoms') else [q]) if p.geom_type == 'Polygon')
     while n(g.simplify(tol)) > MAX_POINTS and tol < 40: tol *= 1.2                          # long coastlines: a little coarser
     g = set_precision(make_valid(g.simplify(tol)), 1); polys = [p for p in (g.geoms if hasattr(g, 'geoms') else [g]) if p.geom_type == 'Polygon' and p.area > 9000]

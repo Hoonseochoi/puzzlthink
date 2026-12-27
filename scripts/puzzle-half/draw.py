@@ -3,7 +3,8 @@
 # A list module fills OUT with (family, Korean name, English name, geometry, turn in degrees).
 import importlib, json, sys
 from shapely.geometry import Polygon
-from kit import finish
+import kit
+from kit import finish, paint
 PX = 10000 / 328                      # one pixel of the stage on a 360 px wide phone
 
 def check(rings):
@@ -15,12 +16,14 @@ def check(rings):
     outer, holes, area = [p for a, p in ps if a > 0], [p for a, p in ps if a < 0], sum(a for a, _ in ps) / 2
     if abs(whole.area - area) > area * 1e-6: return 'rings overlap', {}
     thin = 1 - whole.buffer(-1.5 * PX).buffer(1.5 * PX).area / whole.area
-    if thin > .12: return f'{thin:.0%} is thinner than 3 px', {}
+    if thin > getattr(lst, 'THIN', .12): return f'{thin:.0%} is thinner than 3 px', {}
     if whole.area < 3e6: return f'covers only {whole.area / 1e6:.1f}% of the stage', {}
     hull = whole.convex_hull
     return None, {'thin': round(thin, 3), 'fill': round(whole.area / hull.area, 3), 'hull': [round(hull.centroid.x), round(hull.centroid.y)], 'edge': round(whole.length / hull.length, 2), 'holes': len(holes), 'pieces': len(outer)}
 mod, out = sys.argv[1:3]; rows, bad, nth = [], [], {}
-lst = importlib.import_module(mod); own = getattr(lst, 'SKIN', {})
+lst = importlib.import_module(mod)
+for k in ('MAX_POINTS', 'ROUND', 'SIZE'): setattr(kit, k, getattr(lst, k, getattr(kit, k)))
+own = getattr(lst, 'SKIN', {})
 # Colour and stuff (src/components/puzzleHalf/shapeArt.ts): the list's own choice by Korean name, or the family's next one.
 CYCLE = {
  'plain': ['stone/coral','jelly/sky','stone/amber','candy/pink','stone/teal','marble/cream','jelly/lime','stone/violet','dots/blue','wood/tan','jelly/rose','stone/green'],
@@ -37,10 +40,10 @@ CYCLE = {
  'map': ['map/green','map/amber','map/teal','map/coral','map/lime','map/sky','map/violet','map/tan','map/rose'],
  'thing': ['stone/coral','stone/sky','stone/amber','stone/teal','stone/violet','stone/lime','stone/pink'],
 }
-for fam, ko, en, g, turn in lst.OUT:
+for fam, ko, en, g, turn, *more in lst.OUT:                  # more = (skin, painted parts, face): scripts of the second set
     rings = finish(g, turn=turn); why, facts = check(rings)
     if why: bad.append(f'{ko}: {why}')
-    rows.append({'family': fam, 'ko': ko, 'en': en, 'rings': rings, 'skin': own.get(ko) or CYCLE[fam][nth.get(fam, 0) % len(CYCLE[fam])], **facts}); nth[fam] = nth.get(fam, 0) + 1
+    rows.append({'family': fam, 'ko': ko, 'en': en, 'rings': rings, 'skin': (more[0] if more else own.get(ko)) or CYCLE[fam][nth.get(fam, 0) % len(CYCLE[fam])], **({'art': paint(g, more[1], more[2], turn)} if more else {}), **facts}); nth[fam] = nth.get(fam, 0) + 1
 if bad: print('\n'.join(bad)); sys.exit(1)
 json.dump(rows, open(out, 'w'), ensure_ascii=False)
 print(len(rows), 'shapes, points max', max(sum(len(r) for r in s['rings']) // 2 for s in rows))
