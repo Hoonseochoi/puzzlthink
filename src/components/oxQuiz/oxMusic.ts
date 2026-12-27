@@ -9,11 +9,11 @@ import { makeLoopMusic, type LoopMusic } from '@/components/loopMusic';
 import { GROUP, KEY } from '@/components/gameMusic';
 import { ANSWER_MS } from '@/lib/ox/rules';
 
-/** false until both Gemini files lie in public/audio/ox-quiz: no music button, no credit, nothing fetched. The sound effects do not depend on it. */
-export const MUSIC_READY: boolean = false;
-export const TRACK = { bed: '/audio/ox-quiz/bed.m4a', ten: '/audio/ox-quiz/ten.m4a', name: 'OX' };
-/** The piece reaches its last beat this long after it starts. */
-const TEN_LEAD = 0.6, LEVEL = 0.5;
+/** false takes the music out: no button, no credit, nothing fetched. The sound effects do not depend on it. */
+export const MUSIC_READY: boolean = true;
+export const TRACK = { bed: '/audio/ox-quiz/bed.m4a', ten: '/audio/ox-quiz/ten.m4a', name: 'Briefcase Puzzles', tenName: 'Seconds Before the Buzzer' };
+/** The piece stops on its last beat this long after it starts: 0.6 s for the question to fly in, then a beat on every second. */
+const ZERO_AT = 0.6 + ANSWER_MS / 1000, LEVEL = 0.5;
 export type OxMusic = LoopMusic;
 const SILENT: LoopMusic = { on: false, toggle: () => {} };
 const useTrack: (level: number) => LoopMusic = MUSIC_READY ? makeLoopMusic(TRACK.bed, KEY, GROUP) : () => SILENT;
@@ -36,13 +36,13 @@ export function wakeCue() {
     void fetch(TRACK.ten).then((r) => r.arrayBuffer()).then((d) => c.decodeAudioData(d)).then((b) => { buf = b; }).catch(() => { asked = false; });
   } catch { /* no music then */ }
 }
-/** Plays the ten seconds with `left` ms still on the clock; null stops them. */
+/** Plays the ten seconds from the place where `left` ms remain to the deadline, so that they end with it; null stops them. */
 export function cue(left: number | null) {
   if (now && ctx) { const { src, g } = now; now = null; try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); src.stop(ctx.currentTime + 0.4); } catch { /* it had ended */ } }
   if (left === null || !ctx || !buf || !wanted() || ctx.state !== 'running') return;
-  const src = ctx.createBufferSource(), g = ctx.createGain(), into = Math.max(0, (ANSWER_MS - left) / 1000 + (left >= ANSWER_MS ? 0 : TEN_LEAD));
+  const src = ctx.createBufferSource(), g = ctx.createGain(), into = Math.max(0, ZERO_AT - left / 1000);
   src.buffer = buf; src.connect(g).connect(ctx.destination);
-  g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + (into ? 0.25 : 0.03));
+  g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(LEVEL, ctx.currentTime + (into > 1 ? 0.25 : 0.03));
   src.start(0, into); now = { src, g };
 }
 /** The music switch turned off in the middle of a question. */

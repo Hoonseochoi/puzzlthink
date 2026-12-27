@@ -14468,7 +14468,7 @@
     "rankNote": "더 멀리 간 사람이 위예요. 같으면 답하는 데 걸린 시간이 짧은 사람이 위예요.",
     "bestRanking": "역대 최고 기록",
     "history": "내 지난 기록",
-    "musicCredit": "배경음악 「{name}」 · Google Gemini로 만든 AI 음악",
+    "musicCredit": "음악 「{name}」, 「{ten}」 · AI 생성 (Google Gemini)",
     "topic": {
       "animal": "동물",
       "sea": "바다",

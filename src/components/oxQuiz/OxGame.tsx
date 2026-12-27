@@ -65,7 +65,7 @@ export default function OxGame() {
   if (wantSolo && authReady && (solo || failed)) { setWantSolo(false); if (user && solo?.open && inLobby) setRun({ mode: { kind: 'solo' }, key: 0 }); }
   const go = (mode: OxMode) => { if (rulesSeen()) enter(mode); else { wakeOxSound(); wakeCue(); setRules({ then: mode }); } };
   const close = useCallback(() => { setLive(false); setRun(null); }, []);
-  const toggleMusic = () => { if (music.on) hushCue(); music.toggle(); };
+  const toggleMusic = () => { if (music.on) hushCue(); music.toggle(); wakeCue(); }; // wakeCue does nothing when it was just turned off
 
   const me = lobby?.me ?? null, left = lobby ? Math.max(0, lobby.closesAt - now) : 0, h = Math.floor(left / 3_600_000), m = Math.ceil((left % 3_600_000) / 60_000);
   const past = lobby?.past ? pastDays(lobby.past.first, lobby.past.last) : [], pastShown = past.slice(pastAt * PAST_PAGE, (pastAt + 1) * PAST_PAGE), pastMore = past.length > (pastAt + 1) * PAST_PAGE;
@@ -159,7 +159,7 @@ export default function OxGame() {
               </section>)}
             {!!lobby?.best.length && <section className="ox-panel"><h2 className="ox-title"><Swords size={16} className="text-[#ff9b8f]" />{t('bestRanking')}</h2><Rows t={t} rows={lobby.best.slice(0, 10)} tag={(r) => (r.day ? dayLabel(r.day, en) : null)} /></section>}
             {!!lobby?.history?.length && <section className="ox-panel"><h2 className="ox-title">{t('history')}</h2><ul className="ox-history">{lobby.history.slice(0, 12).map((r) => <li key={r.day}><small>{Number(r.day.slice(5, 7))}/{Number(r.day.slice(8, 10))}</small><b>{r.score}</b></li>)}</ul></section>}
-            {MUSIC_READY && <p className="px-1 text-center text-[11px] font-bold text-white/35">{t('musicCredit', { name: TRACK.name })}</p>}
+            {MUSIC_READY && <p className="px-1 text-center text-[11px] font-bold text-white/35">{t('musicCredit', { name: TRACK.name, ten: TRACK.tenName })}</p>}
           </aside>
         </div>
       </main>

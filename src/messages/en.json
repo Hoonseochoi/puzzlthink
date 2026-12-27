@@ -14460,7 +14460,7 @@
     "rankNote": "Further is higher. On a tie, less time spent answering wins.",
     "bestRanking": "Best of all days",
     "history": "My past days",
-    "musicCredit": "Music “{name}” · AI-made with Google Gemini",
+    "musicCredit": "Music “{name}”, “{ten}” · AI-generated (Google Gemini)",
     "topic": {
       "animal": "Animals",
       "sea": "The sea",
