@@ -32,6 +32,16 @@ const dateKey = (d: string) => `${d < '11' ? 1 : 0}/${d}`;
 const newestFirst = (a: GameUpdate, b: GameUpdate) => dateKey(b.date).localeCompare(dateKey(a.date));
 
 export const GAME_UPDATES: Record<string, GameUpdateLog> = {
+  ox_quiz: {
+    name: { ko: 'OX:실력과운', en: 'OX: Skill & Luck' },
+    items: [
+      {
+        date: '12/28', icon: Sparkles,
+        ko: { title: 'OX:실력과운이 열렸어요', desc: '한 문제에 10초, 매일 모두에게 같은 20문제. 쉬운 상식에서 시작해 믿기 힘든 잡학까지, 틀리면 거기서 끝나요. 정답률로 겨루는 솔로와 로그인 없이 푸는 지난 퀴즈도 있어요.' },
+        en: { title: 'OX: Skill & Luck is open', desc: 'Ten seconds a question, the same twenty for everybody each day. From common knowledge to facts too odd to believe, and one miss ends it. There is a solo mode ranked by accuracy, and past quizzes with no sign-in.' },
+      },
+    ],
+  },
   puzzle_half: {
     name: { ko: '퍼즐하프', en: 'Puzzle Half' },
     items: [

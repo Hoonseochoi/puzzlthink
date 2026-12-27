@@ -17,6 +17,7 @@ import { type GsbTier, isGsbTier } from './goldSilverBronze/GsbIcons';
 import { type ChTier, isChTier } from './choiceHoldem/ChIcons';
 import { type PkTier, isPkTier } from './parking/ParkingIcons';
 import { type HfTier, isHfTier } from './puzzleHalf/HalfIcons';
+import { type OxTier, isOxTier } from './oxQuiz/OxIcons';
 import { type CbTier, isCbTier } from './puzzleCube/CubeIcons';
 import { type PsTier, isPsTier } from './puzzleSnug/SnugIcons';
 import { type SdTier, isSdTier } from './iceDelivery/IceIcons';
@@ -47,6 +48,7 @@ export type IconRef =
   | { kind: 'gsb'; tier: GsbTier } // gs-*: 금은동 first win, kill weight, open-match win, 3-player final (GsbIcons)
   | { kind: 'choice'; tier: ChTier } // ch-*: 초이스 홀덤 first win, open-match win, all five 어려움 regulars beaten (ChIcons)
   | { kind: 'half'; tier: HfTier } // hf-*: 퍼즐하프, a day's ten cuts, a day's 1st place, an exact half on a hard shape (puzzleHalf/HalfIcons)
+  | { kind: 'ox'; tier: OxTier } // ox-*: OX:실력과운, 12 / 16 / all 20 passed, a day's 1st place, right answers in solo (oxQuiz/OxIcons)
   | { kind: 'cube'; tier: CbTier } // cb-*: 퍼즐띵크 큐브, a numbered cube solved (kept) and the last period's 1st place (3 days) (CubeIcons)
   | { kind: 'santa'; tier: SdTier } // sd-*: 산타의 빙판 배달, a challenge house delivered and a day's 1st place, until 2026-12-31 (iceDelivery/IceIcons)
   | { kind: 'snug'; tier: PsTier } // ps-*: 퍼즐 스너그 maps won (1/10/50/100), a 블랙홀 owned, a clear under a minute (SnugIcons)
@@ -86,6 +88,7 @@ export function parseIcon(stone: string | null | undefined): IconRef | null {
   if (stone.startsWith('ch-') && isChTier(stone.slice(3))) return { kind: 'choice', tier: stone.slice(3) as ChTier };
   if (stone.startsWith('pk-') && isPkTier(stone.slice(3))) return { kind: 'parking', tier: stone.slice(3) as PkTier };
   if (stone.startsWith('hf-') && isHfTier(stone.slice(3))) return { kind: 'half', tier: stone.slice(3) as HfTier };
+  if (stone.startsWith('ox-') && isOxTier(stone.slice(3))) return { kind: 'ox', tier: stone.slice(3) as OxTier };
   if (stone.startsWith('cb-') && isCbTier(stone.slice(3))) return { kind: 'cube', tier: stone.slice(3) as CbTier };
   if (stone.startsWith('sd-') && isSdTier(stone.slice(3))) return { kind: 'santa', tier: stone.slice(3) as SdTier };
   if (stone.startsWith('ps-') && isPsTier(stone.slice(3))) return { kind: 'snug', tier: stone.slice(3) as PsTier };
@@ -320,6 +323,7 @@ export const EMBLEMS: Record<GameId, (c: string) => React.ReactNode> = {
   // 산타의 빙판 배달: a present sliding over the ice, skid lines behind it.
   ice_delivery: (c) => <><path d="M2 13 H7 M3 17 H8" stroke={K} strokeWidth="1.8" strokeLinecap="round" /><rect x="8.5" y="8" width="13" height="12" rx="2" fill={c} stroke={K} strokeWidth="1.5" /><path d="M15 8 V20" stroke={W} strokeWidth="2.2" /><path d="M15 8 c-3 -4 -6 -1 -3 0.6 M15 8 c3 -4 6 -1 3 0.6" fill="none" stroke={K} strokeWidth="1.4" strokeLinecap="round" /><path d="M3 21.5 H22" stroke={K} strokeWidth="1.3" strokeLinecap="round" /></>,
   // 퍼즐띵크 큐브: the cube from its corner, a stone in each face.
+  ox_quiz: (c) => <><circle cx="7.4" cy="12" r="4.6" fill="none" stroke={K} strokeWidth="5" /><circle cx="7.4" cy="12" r="4.6" fill="none" stroke={c} strokeWidth="2.8" /><path d="M14.4 8 L21 16 M21 8 L14.4 16" stroke={K} strokeWidth="5" strokeLinecap="round" /><path d="M14.4 8 L21 16 M21 8 L14.4 16" stroke="#2f57ff" strokeWidth="2.8" strokeLinecap="round" /></>,
   puzzle_half: (c) => <><path d="M10.4 3 A9.2 9.2 0 0 0 7.2 20.4 Z" transform="translate(-.6 .4)" fill={c} stroke={K} strokeWidth="1.6" strokeLinejoin="round" /><path d="M13.6 3 A9.2 9.2 0 0 1 10.6 21 Z" transform="translate(1 0)" fill="#3f8cff" stroke={K} strokeWidth="1.6" strokeLinejoin="round" /><path d="M14 1 L8 23" stroke={K} strokeWidth="1.4" strokeLinecap="round" /></>,
   puzzle_cube: (c) => <><path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill={K} /><path d="M12 3.8 L19 7.7 L12 11.6 L5 7.7 Z" fill={W} /><path d="M4.6 9.2 L11.2 12.9 V20 L4.6 16.4 Z" fill={c} /><path d="M19.4 9.2 L12.8 12.9 V20 L19.4 16.4 Z" fill="#ffd21a" /><ellipse cx="12" cy="7.7" rx="2.6" ry="1.5" fill="#e0202f" /></>,
   // 퍼즐 스너그: an L of three planet balls snug in a corner of the star pane.

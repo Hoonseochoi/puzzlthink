@@ -31,6 +31,7 @@ import { TdTile } from './threeDoors/TdParts';
 import { KakuroPreview } from './kakuro/KakuroArt';
 import { ParkingPreview } from './parking/ParkingArt';
 import { HalfPreview } from './puzzleHalf/HalfArt';
+import { OxPreview } from './oxQuiz/OxShowcase';
 import { CubePreview } from './puzzleCube/CubeShowcase';
 import { SnugPreview } from './puzzleSnug/SnugShowcase';
 import { IcePreview } from './iceDelivery/IceShowcase';
@@ -234,6 +235,7 @@ export function GamePreview({ id }: { id: GameId }) {
     case 'kenken': return <KenKenPreview />;
     case 'lightup': return <LightUpPreview />;
     case 'kakuro': return <KakuroPreview />;
+    case 'oxQuiz': return <OxPreview />;
     case 'puzzleHalf': return <HalfPreview />;
     case 'puzzleCube': return <CubePreview />;
     case 'puzzleSnug': return <SnugPreview />;

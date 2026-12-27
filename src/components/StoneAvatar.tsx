@@ -17,6 +17,7 @@ import { GsbIconStone } from './goldSilverBronze/GsbIcons';
 import { ChIconStone } from './choiceHoldem/ChIcons';
 import { PkIconStone } from './parking/ParkingIcons';
 import { HfIconStone } from './puzzleHalf/HalfIcons';
+import { OxIconStone } from './oxQuiz/OxIcons';
 import { CbIconStone } from './puzzleCube/CubeIcons';
 import { PsIconStone } from './puzzleSnug/SnugIcons';
 import { SdIconStone } from './iceDelivery/IceIcons';
@@ -276,6 +277,7 @@ function StoneFace({ name, size, pieceRank = null, champion, stone, icon }: Ston
   if (ref?.kind === 'choice') return <ChIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'parking') return <PkIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'half') return <HfIconStone id={id} name={name} size={size} tier={ref.tier} />;
+  if (ref?.kind === 'ox') return <OxIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'cube') return <CbIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'santa') return <SdIconStone id={id} name={name} size={size} tier={ref.tier} />;
   if (ref?.kind === 'snug') return <PsIconStone id={id} name={name} size={size} tier={ref.tier} />;

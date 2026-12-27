@@ -15,7 +15,7 @@ export const GENRE: Record<GameId, Genre> = {
   // 두뇌·추리: memory, speed, sums and hidden rules.
   // 운: no skill at all, just the draw.
   threeDoors: 'mind',
-  equationSignal: 'brain', mysterySign: 'brain', gyulhap: 'brain', nemoCount: 'brain', hexagon: 'brain', missingStudy: 'brain', piggyBank: 'brain',
+  oxQuiz: 'brain', equationSignal: 'brain', mysterySign: 'brain', gyulhap: 'brain', nemoCount: 'brain', hexagon: 'brain', missingStudy: 'brain', piggyBank: 'brain',
   // 보드 대전: a board, a rival, the AI.
   wallgo: 'board', wallgo2: 'board', janggi: 'board', russianJanggi: 'board', laserJanggi: 'board', cardJanggi: 'board', colorLinkDuel: 'board',
   pointOmok: 'board', flipOmok: 'board', blindGomoku: 'board', threeStoryOmok: 'board', nineMensMorris: 'board', monorail: 'board', fourThree: 'board',

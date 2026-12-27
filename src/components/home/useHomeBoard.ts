@@ -15,6 +15,8 @@ export type HomeBoard = {
   ice: boolean;
   /** 오늘의 하프 has started; absent on an older database. */
   halfOpen?: boolean;
+  /** OX:실력과운 has a quiz today; absent on an older database. */
+  oxOpen?: boolean;
   /** Who holds a chart game's #1 (stats id → nickname and their profile icon); absent on an older database. */
   tops?: Record<string, { name: string; stone: string | null }>;
   /** Today's own clears; null for a guest. */
@@ -22,6 +24,8 @@ export type HomeBoard = {
     cube: { ms: number | null; left: number } | null;
     /** 퍼즐하프: cuts made today and, after the tenth, the accuracy in hundredths; absent on an older database. */
     halfMe?: { n: number; acc: number | null } | null;
+    /** OX:실력과운: today's run, questions passed so far; absent on an older database. */
+    oxMe?: { score: number; over: boolean; void: boolean } | null;
     prop: 'running' | 'clear' | 'giveup' | 'timeout' | null;
     parking: number; ice: number; iceMaps: number; fog: number; region: number | null;
   } | null;

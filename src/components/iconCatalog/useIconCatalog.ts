@@ -30,6 +30,7 @@ import { GSB_TIERS, gsbNameKey } from '../goldSilverBronze/GsbIcons';
 import { CH_TIERS, chNameKey } from '../choiceHoldem/ChIcons';
 import { PK_TIERS, pkNameKey } from '../parking/ParkingIcons';
 import { HF_TIERS, hfNameKey } from '../puzzleHalf/HalfIcons';
+import { OX_TIERS, oxNameKey } from '../oxQuiz/OxIcons';
 import { CB_TIERS, cbNameKey } from '../puzzleCube/CubeIcons';
 import { SD_TIERS, sdNameKey } from '../iceDelivery/IceIcons';
 import { PS_TIERS, psNameKey } from '../puzzleSnug/SnugIcons';
@@ -142,6 +143,7 @@ export function useIconCatalog({ appGift, ep3 }: { appGift: boolean; ep3: boolea
       row('block', t('rowBlock'), TOWER_TIERS.map((n) => icon(`bt-${n}`, ti('towerN', { n }), t(`towerNeed${n}`), [game('/block-stack')]))),
       row('gsb', t('rowGsb'), GSB_TIERS.map((x) => icon(`gs-${x}`, ti(gsbNameKey(x)), t(`gsbDesc_${x}`), [game('/gold-silver-bronze')]))),
       row('choice', t('rowChoice'), CH_TIERS.map((x) => icon(`ch-${x}`, ti(chNameKey(x)), t(`chDesc_${x}`), [game('/choice-holdem')]))),
+      row('ox', t('rowOx'), OX_TIERS.map((x) => icon(`ox-${x}`, ti(oxNameKey(x)), t(`oxDesc_${x}`), [game('/ox-quiz')], keep))),
       row('half', t('rowHalf'), HF_TIERS.map((x) => icon(`hf-${x}`, ti(hfNameKey(x)), t(`hfDesc_${x}`), [game('/puzzle-half')], keep))),
       row('cube', t('rowCube'), CB_TIERS.map((x) => icon(`cb-${x}`, ti(cbNameKey(x)), t(`cbDesc_${x}`), [game('/puzzle-cube')], x === 'king' ? t('noteMove') : keep))),
     ];
