@@ -61,7 +61,9 @@ export default function SuspectBoard3({ board, people, onWho, onMark, onBadge }:
         <p className="text-[11px] font-bold text-white/40">{onMark ? '눌러서 직접 채워요' : '증거로만 채워져요'} · {filled}/{people.length * cols.length}</p>
       </div>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[352px] border-separate border-spacing-y-1 text-center">
+        {/* the width the columns need, not a fixed one: with only a couple of columns a fixed 352px pushed the
+            last header past the right edge and clipped it. */}
+        <table className="w-full border-separate border-spacing-y-1 text-center" style={{ minWidth: 150 + cols.length * 40 }}>
           <thead>
             <tr>
               <th className="w-[150px] text-left text-[11px] font-black text-white/45" />
