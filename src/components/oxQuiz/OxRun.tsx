@@ -64,7 +64,7 @@ export default function OxRun({ mode, music, onLive, onSolo, onClose }: { mode: 
     away.current = document.visibilityState === 'hidden' ? goAway(HERE, performance.now()) : HERE;
     setQ(x); setIdx(x.idx); setPick(x.pick); setAnswer(null);
     const left = leftOf(deadline.current, performance.now()); setSecs(secondsOf(left)); root.current?.style.setProperty('--p', String(left / ANSWER_MS));
-    setPhase('live'); cue(left);
+    setPhase('live'); cue(deadline.current - performance.now());
   }, []);
   const stuck = useCallback((e: string | null) => { setWhy(e ?? 'network'); setPhase(e === 'void' ? 'void' : 'closed'); }, []);
   const load = useCallback(async () => {
@@ -200,7 +200,7 @@ export default function OxRun({ mode, music, onLive, onSolo, onClose }: { mode: 
         <header className="ox-top">
           <button type="button" className="ox-dot" aria-label={t('close')} onClick={leave}><X size={19} /></button>
           <p className="ox-where">{solo ? <><b>{t('solo')}</b><span>{t(`level.${world}`)}</span></> : <><b>{t(`level.${world}`)}</b><span>{Math.min(idx, total)}/{total}</span></>}</p>
-          <span className="ox-dots">{MUSIC_READY && <button type="button" className="ox-dot" aria-label={t('music')} aria-pressed={music.on} onClick={music.toggle}><Music2 size={17} opacity={music.on ? 1 : .35} /></button>}<button type="button" className="ox-dot" aria-label={t('sound')} aria-pressed={sound} onClick={() => { const v = !sound; setSound(v); setOxSound(v); wakeOxSound(); }}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button></span>
+          <span className="ox-dots">{MUSIC_READY && <button type="button" className="ox-dot" aria-label={t('music')} aria-pressed={music.on} data-music-toggle onClick={music.toggle}><Music2 size={17} opacity={music.on ? 1 : .35} /></button>}<button type="button" className="ox-dot" aria-label={t('sound')} aria-pressed={sound} onClick={() => { const v = !sound; setSound(v); setOxSound(v); wakeOxSound(); }}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button></span>
         </header>
         {solo ? <OxSoloBar t={t} me={me} /> : <OxPips marks={marks} now={idx} />}
         {playing && q && <OxPlay key={q.idx} t={t} en={en} world={world} q={q} secs={secs} pick={pick} answer={answer} phase={phase === 'lock' ? 'lock' : phase === 'hit' ? 'hit' : 'live'} streak={streakOf(marks)} onPick={choose} />}

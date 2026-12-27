@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: 'OX:실력과운', en: 'OX: Skill & Luck' },
     items: [
       {
+        date: '12/28', icon: Music2,
+        ko: { title: '배경음악이 생겼어요', desc: '문제가 나오면 10초에 맞춰 점점 조여 오는 음악이, 첫 화면과 정답 화면에는 잔잔한 음악이 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'Background music', desc: 'A piece that tightens with the ten seconds while a question runs, and a calm one on the start screen and the answer cards. The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
+      },
+      {
         date: '12/28', icon: Sparkles,
         ko: { title: 'OX:실력과운이 열렸어요', desc: '한 문제에 10초, 매일 모두에게 같은 20문제. 쉬운 상식에서 시작해 믿기 힘든 잡학까지, 틀리면 거기서 끝나요. 정답률로 겨루는 솔로와 로그인 없이 푸는 지난 퀴즈도 있어요.' },
         en: { title: 'OX: Skill & Luck is open', desc: 'Ten seconds a question, the same twenty for everybody each day. From common knowledge to facts too odd to believe, and one miss ends it. There is a solo mode ranked by accuracy, and past quizzes with no sign-in.' },
