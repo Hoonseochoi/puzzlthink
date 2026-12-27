@@ -67,8 +67,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/27', icon: Music2,
-        ko: { title: '지역대전에 배경음악이 생겼어요', desc: '지도에서는 새해 아침 행진 같은 음악이, 칸을 푸는 동안에는 더 잔잔한 음악이 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
-        en: { title: 'Background music in the Region War', desc: 'A New Year march on the map, and a calmer track while you solve a cell. The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
+        ko: { title: '지역대전에 배경음악이 생겼어요', desc: '지도에서는 우리 장단을 살린 경쾌한 음악이, 칸을 푸는 동안에는 더 잔잔한 음악이 흘러요. 위쪽 음표 버튼으로 끄고 켤 수 있고, 한 번 끄면 배경음악이 있는 다른 게임에서도 꺼져 있어요. 음악: AI 생성 (Google Gemini)' },
+        en: { title: 'Background music in the Region War', desc: 'A lively track with a Korean drum beat on the map, and a calmer one while you solve a cell. The note button at the top turns it off or on, and off stays off in the other games with music. Music: AI-generated (Google Gemini)' },
       },
       {
         date: '12/27', icon: Swords,

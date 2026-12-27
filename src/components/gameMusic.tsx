@@ -32,8 +32,8 @@ const TRACKS = {
   city: { dir: 'the-quiet-avenue', name: 'The Quiet Avenue' },
   duel: { dir: 'two-seats-one-table', name: 'Two Seats One Table' },
   lounge: { dir: 'across-the-felt', name: 'Across the Felt' },
-  warMap: { dir: 'first-light-of-the-empire', name: 'First Light of the Empire' },
-  warBoard: { dir: 'a-measured-course', name: 'A Measured Course' },
+  warMap: { dir: 'twelve-flags-at-dawn', name: 'Twelve Flags at Dawn' },
+  warBoard: { dir: 'beneath-the-winter-sun', name: 'Beneath The Winter Sun' },
 } as const;
 type TrackId = keyof typeof TRACKS;
 
