@@ -9,8 +9,8 @@
 // spot, card, link, tie and line comes with a lock's reveal; the public file knows only the steps by plain names. The
 // board handed in is judged by ms_report2 and ends the run with one of the endings.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
-import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3 } from '@/lib/missingStudy/types';
+import { ChevronLeft, ChevronRight, Clock, FlaskConical, Lightbulb, Link2, Lock, MessageCircle, NotebookPen, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
+import type { CharId, Clue, Cut3, Device3, Ep3LockId, Ep3Reveal, Expr, HintTarget, Link3, LockId, LockSpec, Notify3, Place3, ReportField2, Reveal, Room3, Scene3, Spot3, Step3Info, Tie3, Brief3 as Brief3Data } from '@/lib/missingStudy/types';
 import { CardArtContext, cardArtLoader } from '@/lib/missingStudy/cardArt';
 import { EpisodeProvider, useEpisode } from '@/lib/missingStudy/episodeContext';
 import { CHARACTERS3, CLOCK3, EPISODE3, INTRO_ART3, INTERROGATION_ART3, LOCKS3, actOf3 } from '@/lib/missingStudy/episode3';
@@ -42,6 +42,8 @@ import PlateLock3 from './PlateLock3';
 import { HowTo3 } from './PlateRules3';
 import MasterLock3, { type Plate3 } from './MasterLock3';
 import SuspectBoard3, { EMPTY_BOARD3, foldSuspects } from './SuspectBoard3';
+import type { Board3State } from './SuspectBoard3';
+import Brief3 from './Brief3';
 import { type MusicId, useContestMusic, useContestSfx } from './contestAudio';
 
 type Line = { who: CharId | 'sys'; text: string; expr?: Expr };
@@ -90,6 +92,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   const { CHAR } = useEpisode();
   const [talk, setTalk] = useState<Line[]>([]);
   const [curtain, setCurtain] = useState<string | null>(null);
+  // the opening briefing: once on the way in, then whenever they ask for it again
+  const [briefOpen, setBriefOpen] = useState(false);
   // a scene change: a short cut first, then the lines, then a notification drops in
   const [cuts, setCuts] = useState<Cut3[]>([]);
   const [notes, setNotes] = useState<Notify3[]>([]);
@@ -163,8 +167,8 @@ function Desk({ onExit }: { onExit: () => void }) {
     const links = new Map<string, Link3>();
     const ties = new Map<string, Tie3>();
     const outside = new Map<string, { id: string; name: string }>();
-    const fixes: { cause?: { option: string; card: string; text: string }; time?: { option: string; card: string; text: string } } = {};
     const answers: Record<string, string> = {};
+    let brief: Brief3Data | null = null;
     for (const l of LOCKS3) {
       const e = reveals[l.id]?.ep3;
       if (!e) continue;
@@ -175,13 +179,25 @@ function Desk({ onExit }: { onExit: () => void }) {
       Object.assign(answers, e.answers);
       for (const d of e.devices ?? []) devices.set(d.id, d);
       for (const p of e.places ?? []) places.set(p.id, p);
-      Object.assign(fixes, e.fixes);
+      if (e.brief) brief = e.brief;
       for (const k of e.links ?? []) links.set(k.id, k);
       for (const t of e.ties ?? []) ties.set(t.id, t);
       for (const o of e.outside ?? []) outside.set(o.id, o);
     }
-    return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], fixes };
+    return { ...out, suspects, devices: [...devices.values()], places: [...places.values()], answers, links: [...links.values()], ties: [...ties.values()], outside: [...outside.values()], brief };
   }, [reveals]);
+  // the columns are the run's, every mark in them is the player's own (LocalSave.board / .badges)
+  const myBoard = useMemo<Board3State>(() => ({ ...ep3.suspects, marks: save.board ?? {}, lit: save.badges ?? {} }), [ep3.suspects, save.board, save.badges]);
+  const markCell = useCallback((who: CharId, col: string, mark: 'o' | 'x' | null) => setSave((p) => {
+    const board = { ...(p.board ?? {}) }; const row = { ...(board[who] ?? {}) };
+    if (mark) row[col] = mark; else delete row[col];
+    board[who] = row; return { ...p, board };
+  }), [setSave]);
+  const markBadge = useCallback((who: CharId, badge: string, on: boolean) => setSave((p) => {
+    const badges = { ...(p.badges ?? {}) }; const mine = new Set(badges[who] ?? []);
+    if (on) mine.add(badge); else mine.delete(badge);
+    badges[who] = [...mine]; return { ...p, badges };
+  }), [setSave]);
   const reportFields = useMemo<ReportField2[] | null>(() => {
     let f: ReportField2[] | null = null;
     for (const l of LOCKS3) { const r = reveals[l.id]?.ep3?.report; if (r) f = r; }
@@ -382,7 +398,7 @@ function Desk({ onExit }: { onExit: () => void }) {
   };
   // a turn of the story (a look lock with no place of its own) runs by itself once it is ready and the screen is quiet
   const autoTried = useRef(new Set<string>());
-  const quiet = !!st && save.letter && !cuts.length && !talk.length && !curtain && !sheet && !talkTo && !viewer && !hintFor && !pairShow;
+  const quiet = !!st && save.letter && !briefOpen && !cuts.length && !talk.length && !curtain && !sheet && !talkTo && !viewer && !hintFor && !pairShow;
   const autoIds = open.filter((l) => l.kind === 'look' && !ep3.steps[l.id]?.at).map((l) => l.id).join(' ');
   useEffect(() => {
     const autoNext = autoIds.split(' ').find((id) => id && !autoTried.current.has(id));
@@ -532,6 +548,8 @@ function Desk({ onExit }: { onExit: () => void }) {
   if (!st) return <Shell onExit={leave} {...exitAsk}><Center title="불을 켜는 중…" body="" /></Shell>;
 
   if (!save.letter) return <Shell onExit={leave} {...exitAsk}><Intro onDone={() => setSave((p) => ({ ...p, letter: true }))} /></Shell>;
+  if (ep3.brief && (!save.brief || briefOpen)) return <Shell onExit={leave} {...exitAsk}>
+    <Brief3 brief={ep3.brief} people={SUSPECTS3} onClose={() => { setBriefOpen(false); setSave((p) => ({ ...p, brief: true })); }} /></Shell>;
   if (st.finished && result) {
     if (ending === 'play') return <div className="ms-root fixed inset-0 z-[95] bg-black text-white"><style>{MS_CSS}</style><EndingPlayer result={result} onDone={() => setEnding('result')} /></div>;
     return <Shell onExit={leave} {...exitAsk}><Result result={result} onReplay={() => setEnding('play')} onRestart={async () => { if (await run.restart()) setEnding(null); }} /></Shell>;
@@ -698,9 +716,10 @@ function Desk({ onExit }: { onExit: () => void }) {
     </div></div>);
 
   const peopleTab = lockPanel ?? (<div className="absolute inset-0 overflow-y-auto">
-    {!!ep3.suspects.cols.length && <div className="mx-auto w-full max-w-[560px] px-4 pt-3"><SuspectBoard3 board={ep3.suspects} people={SUSPECTS3} onWho={setWho} /></div>}
+    {!!ep3.suspects.cols.length && <div className="mx-auto w-full max-w-[560px] px-4 pt-3"><SuspectBoard3 board={myBoard} people={SUSPECTS3} onWho={setWho} onMark={markCell} onBadge={markBadge} /></div>}
     <People3 people={PEOPLE} ties={ep3.ties} outside={ep3.outside} cards={cards} fresh={fresh} sheets={sheets} devices={handed} solved={solved}
-      who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)} /></div>);
+      who={who} onWho={setWho} gradeOf={(id) => grades.get(id) ?? null} onAll={() => setTab('box')} onTalk={(w) => setTalkTo(w)} onOpenCard={openCard} onDevice={(id) => openDevice(id, null)}
+      onBrief={ep3.brief ? () => { play('tap'); setBriefOpen(true); } : undefined} /></div>);
 
   const boxTab = lockPanel ?? <div className="absolute inset-0"><Box3 cards={boxCards} fresh={fresh} side={side} facts={facts} cardOf={(id) => registry.get(id)}
     made={pairsMade} total={PAIRS_ALL} busy={pairBusy} onOpenCard={openCard} onPair={(a, b) => void makePair(a, b)} slots={slots} more={st.pair_more ?? 0}
@@ -761,7 +780,7 @@ function Desk({ onExit }: { onExit: () => void }) {
       })()}
       {warrantOpen && reportFields && (() => {
         const f = reportFields.find((x) => x.id === 'killer') ?? reportFields[0];
-        return <Warrant3 field={f} cards={boxCards} side={side} fixes={ep3.fixes} busy={reportBusy} onSubmit={(a, e) => void submitWarrant(a, e)} onClose={() => setWarrantOpen(false)} onOpenCard={openCard} />;
+        return <Warrant3 field={f} extra={reportFields.filter((x) => x.id !== f.id)} cards={boxCards} side={side} busy={reportBusy} onSubmit={(a, e) => void submitWarrant(a, e)} onClose={() => setWarrantOpen(false)} />;
       })()}
       {talkTo && (() => { const sh = sheets.find((x) => x.who === talkTo); return sh ? <Interrogation gentle sheet={sh} cards={boxCards.filter((c) => !side(c))} onPresent={present} onClose={() => setTalkTo(null)}
         onOpenCard={(id) => { const c = registry.get(id); if (c) openCard(c); }} picks={st.picks} lies={st.lies?.[talkTo]} backdrop={INTERROGATION_ART3} /> : null; })()}
@@ -896,9 +915,9 @@ function TalkOverlay({ lines, onDone, after, tick }: { lines: Line[]; onDone: ()
       {tick && <p className="ms-fade-up flex items-center gap-2 rounded-full bg-black/80 px-3.5 py-1.5 font-mono text-[12.5px] font-black ring-1 ring-[#7fd8ff]/40">
         <Clock size={13} className="text-[#7fd8ff]" /><span className="text-white/45 line-through">{tick.from}</span><ChevronRight size={13} className="text-white/45" /><span className="text-[#7fd8ff]">{tick.to}</span></p>}
       <div key={i} className="ms-fade-up m-3 mb-[max(env(safe-area-inset-bottom),20px)] flex w-full max-w-[460px] items-start gap-3 rounded-[22px] bg-[#101c30] p-4 ring-1 ring-[#7fd8ff]/30">
-        {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><MessageCircle size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
+        {l.who === 'sys' ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white/10"><NotebookPen size={20} /></span> : <Portrait id={l.who} expr={l.expr} size={48} />}
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '알림' : CHAR[l.who]?.name}</p>
+          <p className="text-[12px] font-black text-[#7fd8ff]">{l.who === 'sys' ? '수사 수첩' : CHAR[l.who]?.name}</p>
           <p className="mt-1 break-keep text-[15px] font-bold leading-relaxed">{l.text}</p>
           {last && after ? <button type="button" onClick={(e) => { e.stopPropagation(); play('open'); after.onGo(); }} className="ms-press mt-3 flex w-full items-center gap-2 rounded-xl bg-white/10 px-3 py-2.5 text-left">
             <MessageCircle size={16} className="text-[#7fd8ff]" /><span className="min-w-0 flex-1 truncate text-[13.5px] font-black">{after.label}</span><span className="text-[12px] font-black text-white/60">서윤</span><ChevronRight size={16} />

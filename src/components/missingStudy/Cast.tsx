@@ -10,7 +10,18 @@ import { SleeplessHalfBody, SleeplessPortrait, isEp3Char } from '../sleepless/Ca
 const EP1 = new Set<CharId>(['doha', 'yunhee', 'jaemin', 'mikyung', 'haneul', 'no']);
 export const isEp1Char = (id: CharId): id is Ep1CharId => EP1.has(id);
 /** EP.2's extra expressions on an EP.1 face (never happens in play: a fallback for the types). */
-const ep1Expr = (e?: Expr): Ep1Expr | undefined => (e === 'stern' || e === 'cold' ? 'neutral' : e === 'worried' ? 'nervous' : e);
+const EP1_EXPR = new Set<string>(['neutral', 'smile', 'nervous', 'shock', 'sad', 'angry', 'think']);
+const ep1Expr = (e?: Expr): Ep1Expr | undefined => {
+  if (!e) return undefined;
+  if (EP1_EXPR.has(e)) return e as Ep1Expr;
+  // a face painted for another episode: the nearest EP.1 one, or none
+  if (e === 'stern' || e === 'cold' || e === 'calm' || e === 'still' || e === 'cool' || e === 'serious' || e === 'stare' || e === 'quiet') return 'neutral';
+  if (e === 'worried' || e === 'shaken' || e === 'pale' || e === 'stiff') return 'nervous';
+  if (e === 'break' || e === 'crack') return 'sad';
+  if (e === 'bitter') return 'angry';
+  if (e === 'bright' || e === 'gala') return 'smile';
+  return undefined;
+};
 
 type FaceProps = { id: CharId; expr?: Expr; size?: number; young?: boolean; className?: string; title?: string };
 export function Portrait({ id, expr, ...rest }: FaceProps) {

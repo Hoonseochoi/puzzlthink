@@ -23,7 +23,11 @@ export type Ep3CharId = 'dogyeom' | 'yoonjae' | 'sea' | 'siu' | 'seoyul' | 'rahe
 export type CharId = Ep1CharId | Ep2CharId | Ep3CharId;
 /** EP.1's seven expressions; EP.2's sheets add stern (최회장), cold (김변호사) and worried (안가정부). */
 export type Ep1Expr = 'neutral' | 'smile' | 'nervous' | 'shock' | 'sad' | 'angry' | 'think';
-export type Expr = Ep1Expr | 'stern' | 'cold' | 'worried';
+/** EP.3 paints more faces than EP.1 did; these are the ones with pictures under public/puzzle-contest/expr.
+ *  A name with no picture falls back to the plain portrait, so an unpainted face still plays. */
+export type Ep3Expr = 'break' | 'stiff' | 'bitter' | 'quiet' | 'crack' | 'gala' | 'key' | 'cool' | 'calm' | 'shaken'
+  | 'still' | 'bright' | 'pale' | 'serious' | 'stare';
+export type Expr = Ep1Expr | Ep3Expr | 'stern' | 'cold' | 'worried';
 
 export type Character = {
   id: CharId;
@@ -307,6 +311,8 @@ export type Ep3Reveal = {
   devices?: Device3[];
   /** Places on the desk (same rule). */
   places?: Place3[];
+  /** The opening briefing (see Brief3). */
+  brief?: Brief3;
   /** The act's closing line, full screen. */
   curtain?: string;
   /** What the act this reveal opens is after: on the act's opening card, over the notebook's questions and the desk's. */
@@ -460,6 +466,19 @@ export type Suspects3 = {
   badges?: { id: string; label: string }[];
   /** Badges to light: person id → badge ids. */
   lit?: Record<string, string[]>;
+};
+
+/** EP.3: the opening briefing — what is known about the death before anything is worked out, then one card per
+ *  person: their picture, what they do here, how they stood to the dead man, and one line that says something was
+ *  wrong between them without settling what. Shown once the letter is read, and openable again from the people tab.
+ *  It holds facts only: nothing here says what killed him, when, or who. */
+export type Brief3 = {
+  /** The case, line by line: who, where, how he was found, what is certain this morning. */
+  head: string[];
+  /** One card each, in the order they should be met. */
+  people: { id: CharId; here: string; tie: string; line: string }[];
+  /** The line on the way out. */
+  out?: string;
 };
 
 /** EP.3: a phone notification that drops in (with a sound and a buzz); tapping it goes to `at` (a spot). */

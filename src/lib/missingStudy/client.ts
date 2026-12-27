@@ -253,6 +253,14 @@ export type LocalSave = {
   acts?: Record<string, number>;
   /** The report's picks while the player is still choosing (field → option, field → cards). */
   draft2?: { answers: Record<string, string>; evidence: Record<string, string[]> };
+  // ── EP.3's own sheet ──
+  /** The suspect board as the PLAYER filled it: person → column → their mark. The game never writes here; every
+   *  mark is a tap of theirs, and the judging only reads what they file on the warrant. */
+  board?: Record<string, Record<string, 'o' | 'x'>>;
+  /** The badges the player lit beside a face (same rule: theirs, not the game's). */
+  badges?: Record<string, string[]>;
+  /** The opening briefing has been read once. */
+  brief?: boolean;
   /** EP.2: a timed absence (WatchShow.away) — the move that began it → the run clock (active + penalty ms) when it
    *  began, and whether its goal (the return move's `until`) was met before the time ran out. */
   away?: Record<string, { at: number; ok?: boolean }>;

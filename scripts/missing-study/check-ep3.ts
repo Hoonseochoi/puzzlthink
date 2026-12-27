@@ -173,17 +173,15 @@ const cardAt = new Map<string, string>();
     for (const [who, m] of Object.entries(s.marks ?? {})) Object.assign(marks[who] ??= {}, m);
     for (const [who, ids] of Object.entries(s.lit ?? {})) for (const id of ids) (lit[who] ??= new Set()).add(id);
   }
-  const people = Object.keys(marks);
-  ok(people.length === want('people'), `판에 선 사람의 수가 시드와 같아요 (${people.length})`);
   ok(cols.length === want('cols'), `칸의 수가 시드와 같아요 (${cols.length})`);
   ok(badges.length === want('badges'), `얼굴 옆 표의 수가 시드와 같아요 (${badges.length})`);
-  const holes = people.flatMap((p) => cols.filter((c) => !marks[p]?.[c]).map((c) => `${p}/${c}`));
-  ok(holes.length === 0, `판의 ${people.length * cols.length}칸이 전부 증거로 채워져요${list(holes)}`);
-  // which badge lights for how many people is the case's shape: the seed says, this only counts
-  const litWrong = Object.entries(wantMap('badgeLit'))
-    .map(([b, n]) => [b, Object.values(lit).filter((s) => s.has(b)).length, n] as const)
-    .filter(([, got, n]) => got !== n);
-  ok(litWrong.length === 0, `표마다 켜진 사람 수가 시드와 같아요${list(litWrong.map(([b, got]) => `${b}:${got}`))}`);
+  // The board asks the questions; the PLAYER answers them. The game used to fill the cells and light the badges
+  // itself, which crossed people off before anybody had reasoned anything — so now nothing in the data may write a
+  // mark at all. These two guard that: a reveal that puts one back fails here rather than in somebody's playthrough.
+  const setMarks = Object.entries(marks).flatMap(([who, m]) => Object.keys(m).map((c) => `${who}/${c}`));
+  ok(setMarks.length === 0, `판의 칸은 게임이 안 채워요${list(setMarks)}`);
+  const setLit = Object.entries(lit).flatMap(([who, ids]) => [...ids].map((b) => `${who}/${b}`));
+  ok(setLit.length === 0, `얼굴 옆 표도 게임이 안 켜요${list(setLit)}`);
 }
 
 // ── 6. 엔딩과 심사 ────────────────────────────────────────────────────────────────────────────────────────────────
