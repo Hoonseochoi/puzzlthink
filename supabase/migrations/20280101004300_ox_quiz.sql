@@ -1,5 +1,5 @@
 -- OX:실력과운 (ox_quiz, page /ox-quiz): twenty questions a day, ten seconds each, O or X; the twentieth has five choices.
--- One wrong answer ends the day's run. The rules the page shares are src/lib/ox/rules.ts (scripts/ox-quiz/server.trial.ts
+-- One wrong answer ends the day's run. The rules the page shares are src/lib/ox/rules.ts (scripts/ox-quiz/server.trial.sql
 -- tries this file on a throwaway database).
 --
 -- 1. Questions (ox_questions) lie in one of three pools: 'daily' (ox_days: seq 0, 1, 2 …, twenty a day), 'solo' and
