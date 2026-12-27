@@ -6,7 +6,8 @@ import type { Cut } from './half/geometry';
 
 export type Level = 0 | 1 | 2 | 3;
 /** A shape as the server or the practice list gives it. */
-export type HalfShape = { idx: number; ko: string; en: string; level: Level; skin: string; rings: string; /** painted parts (shapeArt.ts readArt) */ art?: string | null };
+export type HalfShape = { idx: number; ko: string; en: string; level: Level; skin: string; rings: string; /** painted parts (shapeArt.ts readArt) */ art?: string | null;
+  /** solo: one of the monsters, dealt at another angle every time; again = cleared before, back until it is cut at 50.0 : 50.0 */ hell?: boolean; again?: boolean };
 /** A cut made. share = the left half's part and err = its distance from 50 %, in thousandths of a percent. */
 export type HalfCut = { shape: HalfShape; cut: Cut; share: number; err: number; ms: number; exact: boolean };
 export type HalfOutcome = { err: number; acc: number; ms: number; exact: number; flag: string | null; rank: number | null; players: number; prevAcc: number | null; avgs: (number | null)[] | null };
@@ -28,13 +29,6 @@ export type HalfSolo = { total: number; cleared: number; cuts: number; acc: numb
 export type HalfSoloAnswer = (HalfSolo & { ok: true; share: number; err: number; exact: boolean; cleared_now: boolean; badges?: string[] }) | { ok: false; why: string };
 export type HalfSoloRow = { rank: number; name: string | null; stone: string | null; cleared: number; acc: number; me: boolean };
 export type HalfSoloBoard = { open: boolean; total: number; players: number; clear: number; ranking: HalfSoloRow[]; me: { cleared: number; cuts: number; acc: number | null; rank: number | null } | null };
-
-/** HELL: a shape as it is in the list (idx in a try = id). */
-export type HalfHellShape = { id: number; ko: string; en: string; skin: string; rings: string; art: string | null };
-/** Tries left today (null = signed out), when they come back, and for every shape I opened: cuts, best error, today's try. */
-export type HalfHellState = { tries: number; tol: number; resets: number; now: number; left: number | null; mine: { id: number; n: number; best: number | null; today: 'open' | 'cut' | null }[] };
-export type HalfHell = HalfHellState & { open: boolean; shapes: number };
-export type HalfHellAnswer = (HalfHellState & { ok: true; share: number; err: number; exact: boolean; /** my best on this shape before */ was: number | null; badges: string[] }) | { ok: false; why: string };
 
 type Rpc<T> = { data: T | null; error: string | null };
 async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<Rpc<T>> {
@@ -70,13 +64,6 @@ export const halfCut = (run: string, idx: number, cut: Cut, tool: 'swipe' | 'lin
 export const halfSoloBoard = () => rpc<HalfSoloBoard>('half_solo_board');
 export const halfSoloStart = () => rpc<HalfSolo>('half_solo_start');
 export const halfSoloCut = (no: number, cut: Cut, tool: 'swipe' | 'line') => insist<HalfSoloAnswer>('half_solo_cut', { p_no: no, p_cut: [...cut], p_tool: tool });
-export const halfHell = () => rpc<HalfHell>('half_hell');
-let hellShapes: Promise<HalfHellShape[]> | null = null;
-/** The HELL shapes, asked for once per page load ([] on a bad line, and asked again the next time). */
-export const halfHellList = () => (hellShapes ??= rpc<HalfHellShape[]>('half_hell_list').then((r) => { const all = Array.isArray(r.data) ? r.data : []; if (!all.length) hellShapes = null; return all; }));
-/** Opens a HELL shape, turned by the server: this spends a try. The same shape on the same day gives the same try until it is cut. */
-export const halfHellTake = (shape: number) => rpc<HalfHellState & { try: string; shape: HalfShape }>('half_hell_take', { p_shape: shape });
-export const halfHellCut = (id: string, cut: Cut, tool: 'swipe' | 'line') => insist<HalfHellAnswer>('half_hell_cut', { p_try: id, p_cut: [...cut], p_tool: tool });
 /** A day that is over, for a guest to try (yesterday's when no day is given); null before there is one. */
 export const halfPast = (day?: string) => rpc<{ day: string; shapes: HalfShape[] } | null>('half_past', day ? { p_day: day } : {});
 export const countHalfPlay = () => { getSupabase()?.rpc('count_play', { p_game: 'puzzle_half', p_mode: 'solo' }).then(() => {}, () => {}); };

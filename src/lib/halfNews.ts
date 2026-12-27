@@ -7,7 +7,7 @@ import { getSupabase } from './supabase';
 /** The popup ends by itself at this moment (the server's 'news_until' says the same day). Change both for the next news. */
 const ENDS_AT = Date.parse('2027-01-19T00:00:00+09:00');
 const KEY = `puzzlthink:half-news:${ENDS_AT}:`, AGAIN_MS = 6 * 3600_000;
-export type HalfNews = { n: number; /** how many HELL shapes there are; 0 = not open */ hell: number; shapes: HalfShape[] };
+export type HalfNews = { n: number; /** how many of them are HELL shapes */ hell: number; shapes: HalfShape[] };
 
 /** The lobby saw 100 clears: ask now, whatever was answered before. */
 export const HALF_NEWS_EVENT = 'puzzlthink:half-news';

@@ -1,6 +1,6 @@
 "use client";
 
-// The card of HalfNewsPopup: a few of the new shapes, one of them cut open again and again, the HELL shapes and their icon.
+// The card of HalfNewsPopup: a few of the new shapes, one of them cut open again and again, the HELL shapes among them and their icon.
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { ArrowRight, Flame, X } from 'lucide-react';
@@ -12,8 +12,8 @@ import HalfThumb from './HalfThumb';
 import { HfIconStone } from './HalfIcons';
 
 const COPY = {
-  ko: { kicker: '퍼즐하프 솔로', title: (n: number) => `신기한 도형 ${n}개가 새로 나왔어요!`, body: '세상의 신기한 물건들을 모았어요. 자르면 속도 보여요.', hell: (n: number) => `HELL 도형 ${n}개도 열렸어요`, icon: '50.0 : 50.0이면 「찬란한 반반」 아이콘', go: '솔로 하러 가기', close: '닫기' },
-  en: { kicker: 'Puzzle Half Solo', title: (n: number) => `${n} curious new shapes are here!`, body: 'Odd and wonderful things from all over. Cut one and see what is inside.', hell: (n: number) => `${n} HELL shapes are open too`, icon: 'Cut one at 50.0 : 50.0 for the Radiant Half icon', go: 'Play solo', close: 'Close' },
+  ko: { kicker: '퍼즐하프 솔로', title: (n: number) => `신기한 도형 ${n}개가 새로 나왔어요!`, body: '세상의 신기한 물건들을 모았어요. 자르면 속도 보여요.', hell: (n: number) => `그중 ${n}개는 HELL 도형이에요`, icon: '50.0 : 50.0이면 「찬란한 반반」 아이콘', go: '솔로 하러 가기', close: '닫기' },
+  en: { kicker: 'Puzzle Half Solo', title: (n: number) => `${n} curious new shapes are here!`, body: 'Odd and wonderful things from all over. Cut one and see what is inside.', hell: (n: number) => `${n} of them are HELL shapes`, icon: 'Cut one at 50.0 : 50.0 for the Radiant Half icon', go: 'Play solo', close: 'Close' },
 } as const;
 
 export default function HalfNewsCard({ news, inGame, onShown, onClose }: { news: HalfNews; inGame: boolean; onShown: () => void; onClose: () => void }) {

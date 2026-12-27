@@ -29,9 +29,10 @@ Shapes may carry a painted picture (`half_shapes.art`, format in `src/components
 
 ## HELL
 
-A few shapes in a table of their own (`half_hell_shapes`), never in the daily list or the solo count. Every opening is a try and is
-turned to a random angle by the server (`half_spin`), so a remembered line is worth nothing. Every shape fits in a circle, so no
-angle leaves the stage. Tries a day: config `hell_tries` (3 when not set); `hell_off` = 1 closes it.
+A few shapes of `half_shapes` with `family` = 'hell', dealt in the solo pile like any other and counted there, but never in the daily list:
+do not give one to `half_days`. The server turns them to another angle every time they are dealt (`half_solo_turn`, `half_spin`), so a
+remembered line is worth nothing; every shape fits in a circle, so no angle leaves the stage. A cleared one still comes again until it has
+been cut at 50.0 : 50.0. `half_hell_watch(near)` shows how members cut them.
 
 ## Difficulty
 

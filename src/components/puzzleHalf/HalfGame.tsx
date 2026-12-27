@@ -4,13 +4,12 @@
 // whole window:
 //   오늘의 하프: ten shapes a day, the same for everybody, one cut each, ranked by the mean distance from 50 : 50 (HalfRun)
 //   로그인 없이: the same ten cuts of yesterday's shapes, not recorded (HalfRun, guest)
-//   솔로: every shape there is in random order, as many as one likes, ranked apart by shapes cleared (HalfSolo)
-//   HELL: ten monsters inside solo, a few tries a day, outside its count and ranking (HalfHell)
+//   솔로: every shape there is in random order, as many as one likes, ranked apart by shapes cleared; the HELL shapes are among them (HalfSolo)
 //   연습: an open set of shapes, as often as one likes (HalfPractice)
 // The first visit reads the rules once and makes one cut before the day's shapes: those are cut only once.
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, CalendarDays, ChevronRight, CircleHelp, Crown, Flame, Infinity as Endless, Loader2, Music2, Scissors, Shuffle, Sparkles, Swords, Target, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CircleHelp, Crown, Infinity as Endless, Loader2, Music2, Scissors, Shuffle, Sparkles, Swords, Target, Trophy, Volume2, VolumeX } from 'lucide-react';
 import AuthButton from '@/components/AuthButton';
 import { useAuth } from '@/components/AuthProvider';
 import BugReport from '@/components/BugReport';
@@ -22,12 +21,11 @@ import SideStickyAd from '@/components/SideStickyAd';
 import { Stone } from '@/components/StoneAvatar';
 import { requestGameFullscreen, useFocusPlay } from '@/components/focus/focusStore';
 import { askHalfNews, HALF_SOLO_EVENT } from '@/lib/halfNews';
-import { halfHell, halfLobby, halfSoloBoard, markRulesSeen, rulesSeen, type HalfHell as Hell, type HalfLobby, type HalfRow, type HalfSoloBoard, type HalfSoloRow } from '@/lib/halfApi';
+import { halfLobby, halfSoloBoard, markRulesSeen, rulesSeen, type HalfLobby, type HalfRow, type HalfSoloBoard, type HalfSoloRow } from '@/lib/halfApi';
 import { BEAT_PARAM, accOf, dayLabel, fmtSecs, readBeat, sides, soloPct } from '@/lib/half/share';
 import HalfRun, { type RunMode } from './HalfRun';
 import HalfPractice from './HalfPractice';
 import HalfSolo from './HalfSolo';
-import HalfHell from './HalfHell';
 import { HalfSheet, useBackLayer } from './HalfScreen';
 import { HALF_LEVELS, LevelBadge, type HalfT } from './HalfControls';
 import { HfIconStone, HF_TIERS, type HfTier } from './HalfIcons';
@@ -35,7 +33,7 @@ import { HEART, HalfPicture } from './HalfArt';
 import { TRACK, useHalfMusic } from './halfMusic';
 import { halfSoundOn, setHalfSound, wakeHalfSound } from './halfSound';
 
-type Screen = { kind: 'lobby' } | { kind: 'practice' } | { kind: 'solo' } | { kind: 'hell'; back: 'lobby' | 'solo' } | { kind: 'first'; then: RunMode | 'solo' | null } | { kind: 'run'; mode: RunMode };
+type Screen = { kind: 'lobby' } | { kind: 'practice' } | { kind: 'solo' } | { kind: 'first'; then: RunMode | 'solo' | null } | { kind: 'run'; mode: RunMode };
 const LOBBY: Screen = { kind: 'lobby' };
 
 export default function HalfGame() {
@@ -45,7 +43,6 @@ export default function HalfGame() {
   const [screen, setScreen] = useState<Screen>(LOBBY);
   const [rules, setRules] = useState<{ then: RunMode | 'solo' | null } | null>(null);
   const [solo, setSolo] = useState<HalfSoloBoard | null>(null);
-  const [hell, setHell] = useState<Hell | null>(null);
   const [lobby, setLobby] = useState<HalfLobby | null>(null);
   const [failed, setFailed] = useState(false);
   const [skew, setSkew] = useState(0);
@@ -70,7 +67,6 @@ export default function HalfGame() {
 
   const load = useCallback(async () => {
     void halfSoloBoard().then((s) => { if (s.data) { setSolo(s.data); if ((s.data.me?.cleared ?? 0) >= 100) askHalfNews(); } });
-    void halfHell().then((h) => setHell(h.data));
     const r = await halfLobby();
     if (r.data) { setLobby(r.data); setSkew(r.data.now - Date.now()); setNow(r.data.now); setFailed(false); } else setFailed(true);
   }, []);
@@ -88,8 +84,6 @@ export default function HalfGame() {
   const goTo = (m: RunMode | 'solo' | null): Screen => (m === null ? LOBBY : m === 'solo' ? { kind: 'solo' } : { kind: 'run', mode: m });
   const run = (mode: RunMode | 'solo') => { if (rulesSeen()) enter(goTo(mode)); else { wakeHalfSound(); setRules({ then: mode }); } };
   const toLobby = useCallback(() => setScreen(LOBBY), []);
-  const soloToHell = useCallback(() => setScreen({ kind: 'hell', back: 'solo' }), []), hellBack = screen.kind === 'hell' ? screen.back : null;
-  const leaveHell = useCallback(() => setScreen(hellBack === 'solo' ? { kind: 'solo' } : LOBBY), [hellBack]);
   const closeRules = () => { markRulesSeen(); setRules(null); };
 
   const me = lobby?.me ?? null, left = lobby ? Math.max(0, lobby.closesAt - now) : 0, h = Math.floor(left / 3_600_000), m = Math.ceil((left % 3_600_000) / 60_000);
@@ -156,11 +150,6 @@ export default function HalfGame() {
                 {!!solo.me?.cuts && <p className="mt-3 flex items-center justify-between rounded-2xl bg-black/25 px-3.5 py-2.5 text-[13px] font-bold text-white/70" data-half-solo-mine><span className="font-mono text-[17px] font-black text-[#ffd84a]">{t('soloStat', { n: solo.me.cleared, acc: soloPct(solo.me.acc) })}</span>{solo.me.rank ? <span>{t('rankOf', { n: solo.me.rank, all: solo.players })}</span> : null}</p>}
                 {user ? <button type="button" onClick={() => run('solo')} data-half-to-solo className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#ffd84a] py-3.5 text-[15px] font-black text-[#1c1228] transition active:scale-[.985]"><Scissors size={17} />{t(solo.me?.cuts ? 'soloGoOn' : 'soloStart')}</button>
                   : authReady && <div className="mt-3 rounded-2xl bg-white/[.07] p-3.5"><p className="mb-2.5 break-keep text-[12.5px] font-bold leading-[18px] text-white/80">{t('soloSignIn')}</p><AuthButton full source="puzzle_half" /></div>}
-                {hell?.open && <button type="button" onClick={() => enter({ kind: 'hell', back: 'lobby' })} data-half-to-hell className="mt-2.5 flex w-full items-center gap-3 rounded-2xl bg-[linear-gradient(100deg,rgba(255,90,31,.42),rgba(140,20,70,.5))] px-3.5 py-3 text-left ring-1 ring-[#ff8a3c]/40 transition active:scale-[.985]">
-                  <HfIconStone id="hlcard" name={t('icon.radiant')} size={46} tier="radiant" />
-                  <span className="min-w-0 flex-1"><span className="flex items-center gap-1 text-[16px] font-black leading-none text-[#ffd84a]"><Flame size={16} fill="#ff5a1f" />HELL</span><span className="mt-1.5 block break-keep text-[12.5px] font-bold leading-[17px] text-white/85">{t('hellCard', { n: hell.shapes })}</span></span>
-                  {hell.left !== null && <span className="shrink-0 rounded-full bg-black/30 px-2.5 py-1.5 text-[11.5px] font-black text-white/85">{t('hellLeftShort', { n: hell.left })}</span>}<ChevronRight size={18} className="shrink-0 text-white/60" />
-                </button>}
               </section>)}
 
             <button type="button" onClick={() => enter({ kind: 'practice' })} data-half-to-practice className={`flex w-full items-center gap-3 p-4 text-left transition active:scale-[.985] ${card}`}>
@@ -201,8 +190,7 @@ export default function HalfGame() {
       </main>
 
       {screen.kind === 'run' && <HalfRun t={t} mode={screen.mode} music={music} onClose={toLobby} onPractice={() => setScreen({ kind: 'practice' })} />}
-      {screen.kind === 'solo' && <HalfSolo t={t} music={music} onClose={toLobby} onHell={hell?.open ? soloToHell : undefined} />}
-      {screen.kind === 'hell' && <HalfHell t={t} music={music} onClose={leaveHell} />}
+      {screen.kind === 'solo' && <HalfSolo t={t} music={music} onClose={toLobby} />}
       {screen.kind === 'practice' && <HalfPractice t={t} music={music} onClose={toLobby} />}
       {screen.kind === 'first' && <HalfPractice t={t} music={music} first onClose={toLobby} onFirstDone={() => setScreen(goTo(screen.then))} />}
       {rules && <Rules t={t} onClose={closeRules} onTry={() => { markRulesSeen(); enter({ kind: 'first', then: rules.then }); }} onGo={rules.then ? () => { markRulesSeen(); enter(goTo(rules.then)); } : null} />}
