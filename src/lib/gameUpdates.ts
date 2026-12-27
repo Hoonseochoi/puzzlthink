@@ -111,6 +111,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐의 탑', en: 'Puzzle Tower' },
     items: [
       {
+        date: '12/27', icon: PenLine,
+        ko: { title: '100층에 오르면 헌정 칼럼을 써 드려요', desc: '100층을 넘으면 축하 창이 떠요. 칼럼에 실릴 닉네임과 아이콘을 직접 고를 수 있어요.' },
+        en: { title: 'A tribute column for reaching floor 100', desc: 'Clear floor 100 and we will offer to write about your climb. You choose the nickname and icon it carries.' },
+      },
+      {
         date: '12/27', icon: Wrench,
         ko: { title: '결합·수식 층의 제한 시간 표시를 바로잡았어요', desc: '16·49층(결합)은 5분, 18·39·57·79층(수식 신호등·수식의 탑)은 10분 안에 목표 점수를 넘어야 해요. 더 길게 적혀 있던 시간과 헷갈리던 위쪽 타이머를 정리했어요. 규칙과 목표 점수는 그대로예요.' },
         en: { title: 'Fixed: time limits shown on score floors', desc: 'Floors 16 and 49 (Gyul! Hap!) give you 5 minutes, and floors 18, 39, 57 and 79 give you 10 minutes to reach the target. They used to show a longer time and a second timer. Rules and targets are the same.' },

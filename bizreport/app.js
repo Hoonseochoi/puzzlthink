@@ -437,6 +437,13 @@
     return add(box, h('h3', '', `⚠ 퍼즐 재고 경고 ${low.length}개`), ul, h('p', '', `${k.as_of} 기준. 최근 7일 중 가장 많이 쓴 날의 속도로 ${k.limit}일을 못 버티는 재고예요.`));
   }
 
+  function tributes(rows) { // 퍼즐의 탑 100층: climbers whose tribute column is still to be written
+    if (!rows || !rows.length) return null;
+    const box = h('section', 'stock-low'), ul = h('ul');
+    rows.forEach(r => ul.appendChild(add(h('li'), h('b', '', `${r.name} 님 · ${r.cleared}`), h('span', '', r.wants ? '닉네임과 아이콘을 골랐어요. 칼럼을 쓰면 돼요' : '아직 선택 창에 답하지 않았어요'))));
+    return add(box, h('h3', '', `퍼즐의 탑 100층 헌정 칼럼을 기다리는 분 ${rows.length}명`), ul);
+  }
+
   async function dayPage(day) {
     const D = await (await fetch(`/data/${day}.json`)).json(), f = D.facts, a = D.analysis;
     const days = IDX.days.map(d => d.day), i = days.indexOf(day);
@@ -462,7 +469,7 @@
     });
     const ev = IDX.events.filter(e => e.start <= day && (!e.end || e.end >= day));
     const note = `${a.written_at} 작성` + (a.mode === 'backfill' ? ' · 보고서를 처음 만들 때 지난 숫자로 되짚어 쓴 글이에요' : '') + (f.errors && Object.keys(f.errors).length ? ` · 못 가져온 자료: ${Object.keys(f.errors).join(', ')}` : '');
-    app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock)].filter(Boolean), lead, tiles(day, f.headline));
+    app.replaceChildren(nav, h('p', 'stamp', note), ...[stock(f.stock), tributes(f.tributes)].filter(Boolean), lead, tiles(day, f.headline));
     if (ev.length) { const c = card('숫자를 읽을 때 알아둘 것'), u = h('ul', 'imp-t'); ev.forEach(e => u.appendChild(h('li', '', e.label))); add(c, u); app.appendChild(c); }
     add(app, jump, traffic(day, f, a), search(day, f, a, D.settled), engagement(day, f, a), content(f, a), reviews(day, f, a), playApp(day, f, a, D.settled), ads(day, f, a), updates(day, D), advice(a));
     document.title = `${short(day)} · 퍼즐띵크 사업보고서`;

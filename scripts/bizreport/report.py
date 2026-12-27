@@ -167,6 +167,8 @@ def brief(day):
         for i, r in enumerate((k or {}).get("pools", [])):
             if r["low"] or i < 5:
                 P(f"- {'[경고] ' if r['low'] else ''}{r['name']}: {show(r['left'])}판 남음 · 하루 {show(r['per_day'])}판 · {show(r['days'])}일치 · 바닥나면 {r['empty']}")
+    for r in f.get("tributes") or []:
+        P(f"\n!! 퍼즐의 탑 100층: {r['name']} 님 ({r['cleared']}) 헌정 칼럼을 써야 해요 · " + ("닉네임과 아이콘을 골랐어요" if r["wants"] else "아직 선택 창에 답하지 않았어요") + ". 오너에게 보내는 요약에 꼭 넣어 주세요 (보고서 맨 위에 저절로 떠요)")
     P("\n## 이날 배포된 변경 (origin/main 머지)")
     for m in (f.get("shipped") or {}).get("merges", []):
         P(f"- {m['time']} {m['hash']} {m['subject']}" + (" [광고 파일]" if m.get("touches_ads") else "") + "".join(f"\n    · {x}" for x in m.get("commits", [])[:5]))

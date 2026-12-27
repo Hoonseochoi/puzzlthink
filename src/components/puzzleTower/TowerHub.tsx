@@ -14,6 +14,7 @@ import GameUpdates from '@/components/GameUpdates';
 import { Stone } from '@/components/StoneAvatar';
 import KeyArtStage from '@/components/titleScreen/KeyArtStage';
 import { type TowerMe, type TowerRankRow, towerMe, towerRanking, towerSetBorder } from '@/lib/puzzleTower/api';
+import { askTowerTribute } from '@/lib/puzzleTower/tribute';
 import { FLOORS, NAME_KEY, TOWER_TOP, bandOf, borderTier, floorOf, GAME_COLOR, shownLimitSec, towerSlug } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, BAND_NAME, challengeText, clockText, floorFeel, floorLine, floorSpec } from '@/lib/puzzleTower/floorText';
 import TowerSky from './TowerSky';
@@ -100,6 +101,7 @@ export default function TowerHub() {
       const m = auth.user ? (await towerMe()).data : null;
       if (!alive) return;
       setMe(m); setBorderOn(!m?.border_off);
+      if (m && m.best >= TOWER_TOP && auth.user) askTowerTribute(auth.user.id); // until they answered about the column
       const r = await towerRanking(50);
       if (!alive) return;
       setRank(r.data ?? []);

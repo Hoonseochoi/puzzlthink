@@ -21,6 +21,7 @@ import { type TowerBoard, buildTowerBoard } from '@/lib/puzzleTower/boards';
 import { GAME_COLOR, NAME_KEY, type TowerFloor, TOWER_TOP, bandOf, floorOf, hasOwnClock, isPoolGame, shownLimitSec, towerSlug } from '@/lib/puzzleTower/floors';
 import { BAND_COLOR, BAND_NAME, challengeText, clockText, floorFeel, floorLine } from '@/lib/puzzleTower/floorText';
 import { TowerContext, type TowerOutcome, type TowerPlay } from '@/lib/puzzleTower/towerContext';
+import { askTowerTribute } from '@/lib/puzzleTower/tribute';
 import { TowerClock } from './TowerHeaderBits';
 import TowerLogicPlayer, { type TowerStep } from './TowerLogicPlayer';
 import TowerSky from './TowerSky';
@@ -57,6 +58,7 @@ export default function TowerShell({ slug, children }: { slug: string; children?
   const tc = useTranslations('Common');
   const auth = useAuth();
   const router = useRouter();
+  const uid = auth.user?.id ?? null;
   const [phase, setPhase] = useState<Phase>('loading');
   const [me, setMe] = useState<TowerMe | null>(null);
   const [live, setLive] = useState<Live | null>(null);
@@ -74,12 +76,12 @@ export default function TowerShell({ slug, children }: { slug: string; children?
     const { data } = await towerMe();
     const m = data ?? { best: 0, reached_at: null, attempts: 0, clears: 0, border_off: false, rank: null, climbers: 0, nickname: null, stone: null, tries_here: 0, last: null };
     setMe(m);
-    if (m.best >= TOWER_TOP) { setPhase('top'); return m; }
+    if (m.best >= TOWER_TOP) { setPhase('top'); if (uid) askTowerTribute(uid); return m; }
     const f = floorOf(m.best + 1);
     if (f && towerSlug(f.game) !== slug) { router.replace(`/puzzle-tower/play/${towerSlug(f.game)}`); return m; }
     setPhase('ready');
     return m;
-  }, [router, slug]);
+  }, [router, slug, uid]);
 
   useEffect(() => {
     if (!auth.ready) return;
@@ -107,9 +109,10 @@ export default function TowerShell({ slug, children }: { slug: string; children?
     if (res.ok) {
       if (res.icon) checkNewIcons(2600);
       if (res.border) refreshTowerBorders();
+      if (res.best >= TOWER_TOP && uid) askTowerTribute(uid); // the tribute column's nickname and icon
       setMe((m) => (m ? { ...m, best: res.best, rank: res.rank, tries_here: 0 } : m));
     } else setMe((m) => (m ? { ...m, tries_here: m.tries_here + 1 } : m));
-  }, []);
+  }, [uid]);
 
   /** Sends the floor's end to be judged. Server-run and client games may need a moment for their own save to land. */
   const judge = useCallback(async (l: Live, outcome: TowerOutcome | null, steps?: TowerStep[], clock?: number, timeUp = false) => {

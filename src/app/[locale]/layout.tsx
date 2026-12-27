@@ -16,6 +16,7 @@ import ReportReplies from '@/components/ReportReplies';
 import PuzzleCrimeLaunchPopup from '@/components/puzzleCrime/LaunchPopup';
 import CrownLost from '@/components/CrownLost';
 import ColumnSubjectPopup from '@/components/ColumnSubjectPopup';
+import TowerTributePopup from '@/components/puzzleTower/TowerTributePopup';
 import { ShareEventPopup } from '@/components/ShareEvent';
 import TdColumnPopup from '@/components/threeDoors/TdColumnPopup';
 import PlayTimeTracker from '@/components/PlayTimeTracker';
@@ -152,6 +153,7 @@ export default async function LocaleLayout({
           <Island name="PuzzleCrimeLaunchPopup"><PuzzleCrimeLaunchPopup /></Island>
           <Island name="CrownLost"><CrownLost /></Island>
           <Island name="ColumnSubjectPopup"><ColumnSubjectPopup /></Island>
+          <Island name="TowerTributePopup"><TowerTributePopup /></Island>
           <Island name="ShareEventPopup"><ShareEventPopup /></Island>
           <Island name="TdColumnPopup"><TdColumnPopup /></Island>
           <Island name="PlayTimeTracker"><PlayTimeTracker /></Island>
