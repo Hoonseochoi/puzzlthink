@@ -132,6 +132,9 @@ export default async function TitleScreen({ locale, id, tone = 'dark', art, extr
         <p className={`border-t pt-3 text-xs leading-6 ${dark ? 'border-white/10 text-white/50' : 'border-black/10 text-black/50'}`}><b className="font-black">{t('origin')}</b> · {t(`${key}.origin`)}</p>
         <p className={`mt-1 text-[10px] leading-5 ${dark ? 'text-white/30' : 'text-black/35'}`}>{tc('unofficialNotice')}</p>
       </div>
+
+      {/* Phones: a second ad under the rules card (no control in it), 150px above whatever button comes next (owner, 12/27). */}
+      {showsAds(id) && <AdBand placement="list" tone={tone} className="pb-36 pt-14 lg:hidden" />}
     </div>
   );
 }

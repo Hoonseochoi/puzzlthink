@@ -160,7 +160,7 @@ export default function Heavy13RoomView({ code }: { code: string }) {
               <ReplayControls player={replay.player} onShowResult={replay.close} />
             </> : <Heavy13Table room={view} mySeat={mySeat} onAction={dispatch} online />}
           </section>
-          <PlayAreaAd />
+          <PlayAreaAd bottom={false} />
         </main>
       )}
       {showTutorial && <Heavy13Tutorial onClose={() => setShowTutorial(false)} />}

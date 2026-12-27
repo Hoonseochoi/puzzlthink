@@ -84,7 +84,7 @@ export default function Heavy13Game() {
             <ReplayControls player={replay.player} onShowResult={replay.close} />
           </> : state && <Heavy13Table room={state} mySeat={0} onAction={onAction} online={false} />}
         </section>
-        <PlayAreaAd grid />
+        <PlayAreaAd grid bottom={false} />
         <aside className="flex flex-col gap-4">
           {!tower && <section className={PANEL}>
             <h2 className={PANEL_TITLE}>{t('aiLevel')}</h2>

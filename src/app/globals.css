@@ -231,6 +231,11 @@ button:disabled { cursor: default; }
  * under it must not move up under a finger. */
 .menu-ad .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: block; visibility: hidden; }
 .menu-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 100px; }
+/* A notice at the top of a phone screen shows below the banner above the game, never over it. */
+@media (max-width: 47.99rem) { html[data-play-top] [data-top-notice] { top: 96px; } }
+/* The small phone banners around a game being played (PlayExtraAds) keep their box too: the board must not move. */
+.play-ad .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: block; visibility: hidden; }
+.play-ad ins.adsbygoogle[data-ad-status="unfilled"] { display: block; height: 50px; }
 /* The mock exam covers the whole window (job/MockPlayer): the page's side ad must not stay loaded under it. */
 html[data-exam] main [data-side-ad] { display: none; }
 /* Sticky ads: AdSense allows them on desktop only, so the home rail sticks only on wide windows driven by a mouse

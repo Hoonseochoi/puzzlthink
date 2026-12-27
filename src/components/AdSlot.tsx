@@ -35,19 +35,21 @@ const LAZY_MARGIN = '300px 0px';
  * (LAZY_MARGIN) of the viewport (lazy). Every unit's box (the <ins>, or the development placeholder) carries data-ad-box, so floating
  * buttons can step aside while an ad scrolls under them (src/lib/useOverAd.ts).
  */
-function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, thin = false, className = '' }: {
+function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, size, keepInFocus = false, thin = false, margin = LAZY_MARGIN, className = '' }: {
   placement: AdPlacement; tone?: 'light' | 'dark'; compact?: boolean; className?: string;
   /** A thin banner (full width, 60px tall: Google fits a 320x50 or 468x60 banner) with no empty band above
    *  it. For a result screen's first view, placed under a non-interactive block (records) rather than right under
    *  the buttons, so it still sits apart from them. With `size`, that size instead of 60px (e.g. h-[100px] for a
    *  320x100 large mobile banner). */
   thin?: boolean;
-  /** Stay visible in 전체 모드 (no data-focus-hide). Only PlayAreaAd, the one unit under a game's play area, uses it;
-   *  every other ad is hidden there. */
+  /** Stay visible in 전체 모드 (no data-focus-hide). Only the ads of a game being played use it (PlayAreaAd,
+   *  DockGameAd, PlayExtraAds); every other ad is hidden there. */
   keepInFocus?: boolean;
   /** A fixed ad size as width/height classes (e.g. 'w-[300px] h-[600px]'): Google serves exactly that size. Used for
    *  sticky units, which AdSense allows only at 300px wide or less. */
   size?: string;
+  /** How far outside the viewport the unit is requested (an IntersectionObserver rootMargin), LAZY_MARGIN by default. */
+  margin?: string;
   /** Inside a white rounded card like the home game cards, with a small 광고 chip (home page). The ad is sized to
    *  the card (its height class, e.g. 'h-[250px]'), never wider than it. */
   card?: boolean | string;
@@ -78,10 +80,10 @@ function AdSlotUnit({ placement, tone = 'light', compact = false, card = false, 
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       fill();
-    }, { rootMargin: LAZY_MARGIN });
+    }, { rootMargin: margin });
     io.observe(ins);
     return () => io.disconnect();
-  }, [slot, pathname]);
+  }, [slot, pathname, margin]);
 
   const label = LABEL[locale as keyof typeof LABEL] ?? LABEL.en;
   // Result-screen units (result, puzzle) stay visible in 전체 모드: a game turns 전체 모드 on when it starts and it is
