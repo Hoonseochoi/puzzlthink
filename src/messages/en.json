@@ -7347,7 +7347,7 @@
     "appWelcomeDesc": "A welcome gift for members we met in the PUZZLTHINK app.",
     "hfDesc_clear": "Cut all ten of a day's shapes.",
     "hfDesc_first": "Be #1 when a day's ranking closes.",
-    "hfDesc_exact": "Cut a Hard or Very hard shape of Today's Halves at exactly 50.0 : 50.0. Easier shapes do not count.",
+    "hfDesc_exact": "Cut a Hard or Very hard shape at exactly 50.0 : 50.0, in Today's Halves or Solo. Easier shapes do not count.",
     "cbDesc_clear": "Solve a challenge cube for the first time.",
     "cbDesc_king": "Finish a 3-day ranking at #1. Yours for the next 3 days.",
     "sdDesc_clear": "Deliver your first challenge house.",
@@ -14064,7 +14064,7 @@
     "iconHow": {
       "clear": "Cut all ten of a day's shapes",
       "first": "Be 1st when a day's ranking closes",
-      "exact": "Cut a Hard or Very hard shape at 50.0 : 50.0"
+      "exact": "Cut a Hard or Very hard shape at 50.0 : 50.0, in Today's Halves or Solo"
     },
     "todayRanking": "Today's ranking",
     "bestRanking": "Best accuracy ever",

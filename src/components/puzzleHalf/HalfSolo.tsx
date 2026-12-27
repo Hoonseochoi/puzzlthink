@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { Check, ChevronsUp, Loader2, LogOut, Music2, PartyPopper, Undo2 } from 'lucide-react';
+import { checkNewIcons } from '@/components/IconUnlock';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import type { LoopMusic } from '@/components/loopMusic';
 import type { Cut, Split } from '@/lib/half/geometry';
@@ -50,6 +51,7 @@ export default function HalfSolo({ t, music, onClose }: { t: HalfT; music: LoopM
     if (!data || !data.ok) { setWhy(reason(data ? data.why : error ?? '')); setAnswer('fail'); return; }
     setLast((l) => l && { ...l, share: data.share, err: data.err });
     setMe(data); setAnswer(data);
+    if (data.badges?.length) checkNewIcons(2600);
   }, [reason]);
   const onCut = (cut: Cut, r: Split) => { if (!shape || phase !== 'aim') return; setPhase('cut'); setLast({ cut, by: tool, share: r.share, err: r.err }); void send(shape.idx, cut, tool); };
   const go = useCallback(async () => {

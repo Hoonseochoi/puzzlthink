@@ -36,6 +36,11 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     name: { ko: '퍼즐하프', en: 'Puzzle Half' },
     items: [
       {
+        date: '12/28', icon: Sparkles,
+        ko: { title: '솔로에서도 「정확히 반」 아이콘을 받아요', desc: '솔로에서 어려움이나 매우 어려움 도형을 50.0 : 50.0으로 자르면 「정확히 반」 아이콘을 받아요. 전에 이미 성공한 분들께도 드렸어요.' },
+        en: { title: 'Earn Exactly Half in Solo too', desc: 'Cut a Hard or Very hard shape at 50.0 : 50.0 in Solo and the Exactly Half icon is yours. Everyone who had already done it has received it.' },
+      },
+      {
         date: '12/27', icon: Sparkles,
         ko: { title: '솔로에서 다음 상대가 보여요', desc: '도형을 자를 때마다 현재 순위와 바로 위 상대, 남은 차이가 나와요. 언제든 「나가기」를 눌러도 저장돼요. 오늘의 하프는 다 자르면 현재 등수가 먼저 나오고, 친구에게 바로 보낼 수 있어요.' },
         en: { title: 'See your next rival in Solo', desc: "Every cut now shows your place, the player right above you and the gap. Leave any time and it is all saved. Today's Halves ends with your current place and buttons to dare your friends." },
