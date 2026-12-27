@@ -27,7 +27,7 @@ import reviews  # noqa: E402
 import stock  # noqa: E402
 
 # 퍼즐의 탑 100층: climbers whose tribute column is not out yet, and what they answered (tower_tributes; null = not answered)
-TRIBUTE_SQL = """select json_agg(json_build_object('name', public.member_nick(t.user_id), 'cleared', to_char(t.reached_at at time zone 'Asia/Seoul', 'MM/DD HH24:MI'), 'wants', r.wants) order by t.reached_at)
+TRIBUTE_SQL = """select coalesce(json_agg(json_build_object('name', public.member_nick(t.user_id), 'cleared', to_char(t.reached_at at time zone 'Asia/Seoul', 'MM/DD HH24:MI'), 'wants', r.wants) order by t.reached_at), '[]'::json)
   from public.tower_progress t left join public.tower_tributes r on r.user_id = t.user_id
  where t.best >= 100 and r.wants is distinct from false and not exists (select 1 from public.column_subjects c where c.user_id = t.user_id and c.slug like '%-tower-100')"""
 
@@ -449,7 +449,7 @@ def day_facts(series, day, ga, gsc, errors):
     f["job_login"] = attempt("job_login", lambda: job_login(d))
     f["ads"] = ads_day(series, day)
     f["stock"] = attempt("stock", lambda: stock.collect(sql, d, GAME_KO, f["collected_at"]))
-    f["tributes"] = attempt("tributes", lambda: sql(TRIBUTE_SQL) or [])
+    f["tributes"] = attempt("tributes", lambda: sql(TRIBUTE_SQL))
     f["shipped"] = attempt("git", lambda: shipped(day))
     f["errors"] = errors
     return f
