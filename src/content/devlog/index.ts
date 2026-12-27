@@ -54,6 +54,7 @@ import rankerBaksudal from './ranker-baksudal';
 import rankerKiller from './ranker-killer';
 import rankerDd from './ranker-dd';
 import killerTower100 from './killer-tower-100';
+import munaTower100 from './muna-tower-100';
 import whyWeLose from './why-we-lose';
 import loseWallgo from './lose-wallgo';
 import loseWallgo2 from './lose-wallgo-2';
@@ -65,6 +66,7 @@ import loseNonogram from './lose-nonogram';
 import lose12Janggi from './lose-12-janggi';
 
 const ARTICLES: DevlogArticle[] = [
+  munaTower100, // 2026-12-27
   whyWeLose, loseWallgo, loseWallgo2, loseSlitherlink, loseHexSlitherlink, loseFogSlither, loseStarBattle, loseNonogram, lose12Janggi,
   mastersHub, // 2026-12-20
   killerTower100, // 2026-12-21

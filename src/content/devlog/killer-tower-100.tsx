@@ -7,6 +7,7 @@ import { Links, type Loc } from './masters-kit';
 import { PLAYER_COLUMNS, MASTERS_HUB_SLUG } from './playerColumns';
 import { CONTACT } from './ranker-shared';
 import { KillerSpeech } from './data/killer-speech';
+import { TowerMap } from './data/tower-map';
 
 const TAKEN = '2026-12-21';
 const T = { attempts: 454, clears: 100, fails: 20, restarts: 334, firstTry: 54, hours: 19, sittings: 13, players: 181, fifty: 15, next: 93 };
@@ -63,35 +64,6 @@ const FINAL: [number, string, string, number, string, string][] = [
   [100, '슬리더링크 15×15 · 27분 안에', 'Slitherlink 15×15 · within 27 min', 2, '14분 24초', '14:24'],
 ];
 
-const heat = (n: number) => (n === 1 ? 'rgba(70,211,180,.16)' : n <= 4 ? 'rgba(255,207,63,.28)' : n <= 14 ? 'rgba(255,140,60,.42)' : 'rgba(255,77,94,.62)');
-
-/** The tower: ten rows of ten floors, floor 100 at the top right; each cell shows how many attempts the floor took. */
-function TowerMap({ loc }: { loc: Loc }) {
-  const ko = loc === 'ko';
-  const rows = Array.from({ length: 10 }, (_, k) => 9 - k); // top row = floors 91–100
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-3 sm:p-4">
-      <div className="grid grid-cols-10 gap-1">
-        {rows.flatMap((r) => Array.from({ length: 10 }, (_, c) => {
-          const floor = r * 10 + c + 1, n = PER_FLOOR[floor - 1];
-          return (
-            <div key={floor} title={ko ? `${floor}층 · ${n}번` : `Floor ${floor} · ${n}`} className={`relative flex aspect-square flex-col items-center justify-center rounded-md ${floor % 10 === 0 ? 'ring-1 ring-white/30' : ''}`} style={{ background: heat(n) }}>
-              <span className="absolute left-1 top-0.5 font-mono text-[8px] font-bold text-white/45 sm:text-[9px]">{floor}</span>
-              <span className={`mt-1.5 font-mono font-black tabular-nums ${n === 1 ? 'text-[11px] text-white/45 sm:text-[12px]' : 'text-[12px] text-white sm:text-[14px]'}`}>{n}</span>
-            </div>
-          );
-        }))}
-      </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] font-bold text-white/55">
-        {([[1, ko ? '한 번에' : 'first try'], [3, ko ? '2–4번' : '2–4'], [9, ko ? '5–14번' : '5–14'], [30, ko ? '15번 이상' : '15+']] as [number, string][]).map(([n, label]) => (
-          <span key={label} className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{ background: heat(n) }} />{label}</span>
-        ))}
-        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm ring-1 ring-white/30" />{ko ? '10층마다 보스 층' : 'boss floor every 10'}</span>
-      </div>
-    </div>
-  );
-}
-
 const badges = (loc: Loc) => {
   const ko = loc === 'ko';
   const items: [string, string][] = ko
@@ -123,10 +95,10 @@ function copy(loc: Loc): DevlogArticle['ko'] {
     title: ko ? '킬러님의 퍼즐의 탑 100층' : "킬러's Puzzle Tower, floor 100",
     lead: ko ? `탑 꼭대기에 처음 선 사람. ${T.attempts}번의 도전을 하나도 빼지 않고 세어 봤어요.` : `The first person at the top of the tower. We counted every one of the ${T.attempts} attempts.`,
     intro: ko ? [
-      `12월 21일 오후 2시 20분, 킬러님이 **퍼즐의 탑 100층**을 넘었어요. 100층까지 오른 사람은 지금 킬러님 한 명이에요. 탑에 도전한 ${T.players}명 가운데 50층을 넘은 사람이 ${T.fifty}명이고, 그다음으로 높은 기록은 ${T.next}층이에요.`,
+      `12월 21일 오후 2시 20분, 킬러님이 **퍼즐의 탑 100층**을 넘었어요. 이 글을 쓴 날 100층까지 오른 사람은 킬러님 한 명이었어요. 탑에 도전한 ${T.players}명 가운데 50층을 넘은 사람이 ${T.fifty}명이고, 그다음으로 높은 기록은 ${T.next}층이에요.`,
       `첫 도전은 12월 18일 새벽 5시 34분, 1층 슬리더링크 5×5였어요. 그로부터 3일 8시간 46분, 도전 **${T.attempts}번** 끝에 100층 슬리더링크 15×15를 14분 24초에 풀었어요. 이 글은 그 ${T.attempts}번을 층별로, 날짜별로 정리한 기록이에요. 그리고 고생 많으셨다는 인사예요.`,
     ] : [
-      `At 2:20 pm on 21 December, 킬러 cleared **floor 100 of Puzzle Tower**. They are the only player to have reached it. Of the ${T.players} players who have entered the tower, ${T.fifty} are past floor 50, and the next highest record is floor ${T.next}.`,
+      `At 2:20 pm on 21 December, 킬러 cleared **floor 100 of Puzzle Tower**. On the day of writing they were the only player to have reached it. Of the ${T.players} players who have entered the tower, ${T.fifty} are past floor 50, and the next highest record is floor ${T.next}.`,
       `The first attempt was at 5:34 am on 18 December: floor 1, a 5×5 Slitherlink. Three days, eight hours and 46 minutes and **${T.attempts} attempts** later, they solved floor 100, a 15×15 Slitherlink, in 14 minutes 24 seconds. This post lays out those ${T.attempts} attempts floor by floor and day by day. And it is our way of saying: well done, and thank you.`,
     ],
     summary: ko ? `퍼즐의 탑 100층 첫 정복. 도전 ${T.attempts}번, 3일 8시간 46분. 히든 워드 확장판 68번, 3층 오목 34번의 벽과 하루 58개 층의 기록.` : `The first clear of Puzzle Tower floor 100: ${T.attempts} attempts in 3 days 8 hours. The walls, 58 floors in a day, and the last thirteen.`,
@@ -164,7 +136,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
         title: ko ? '100층 한눈에' : 'All hundred floors',
         lead: ko ? '칸의 숫자는 그 층을 넘기까지의 도전 횟수예요.' : 'Each number is how many attempts the floor took.',
         blocks: [
-          { type: 'figure', node: <TowerMap loc={loc} />, wide: true, caption: ko ? `아래 줄이 1~10층, 맨 위 줄이 91~100층이에요. 한 번에 넘은 층이 ${T.firstTry}개예요.` : `The bottom row is floors 1–10, the top row 91–100. ${T.firstTry} floors fell on the first try.` },
+          { type: 'figure', node: <TowerMap loc={loc} perFloor={PER_FLOOR} />, wide: true, caption: ko ? `아래 줄이 1~10층, 맨 위 줄이 91~100층이에요. 한 번에 넘은 층이 ${T.firstTry}개예요.` : `The bottom row is floors 1–10, the top row 91–100. ${T.firstTry} floors fell on the first try.` },
           { type: 'table', head: ko ? ['층의 종류', '층', '도전'] : ['Kind of floor', 'Floors', 'Attempts'], rows: KINDS.map(([k, e, f, a]) => [ko ? k : e, `${f}`, `${a}`]), caption: ko ? '논리 퍼즐: 슬리더링크·노노그램·스타배틀 같은 혼자 푸는 퍼즐 층.' : 'Logic puzzles: the solo puzzle floors, such as Slitherlink, Nonogram and Star Battle.' },
           { type: 'p', text: ko
             ? `논리 퍼즐 층 47개는 **모두 합쳐 56번** 만에 넘었어요. 슬리더링크 13개 층이 17번, 노노그램 8개 층이 9번이에요. 퍼즐은 거의 한 번에 풀고, 도전 횟수는 AI와 겨루는 층과 히든 워드에 몰려 있어요. 454번 가운데 193번(43%)이 히든 워드 여섯 층이에요.`
@@ -224,6 +196,7 @@ function copy(loc: Loc): DevlogArticle['ko'] {
           { type: 'h3', text: ko ? '함께 보기' : 'More' },
           { type: 'figure', node: <Links items={[
             { href: '/puzzle-tower', label: ko ? '퍼즐의 탑 오르기' : 'Climb Puzzle Tower', sub: ko ? '100층짜리 탑, 층마다 다른 게임' : 'A hundred floors, a different game on each' },
+            { href: '/devlog/muna-tower-100', label: ko ? '무나님의 퍼즐의 탑 100층' : "무나's Puzzle Tower, floor 100", sub: ko ? '두 번째로 100층에 선 613번의 도전' : 'The second climb to floor 100: 613 attempts' },
             { href: '/devlog/ranker-killer', label: killerCol[loc].title, sub: killerCol[loc].game },
             { href: '/devlog/making-puzzle-tower', label: ko ? '퍼즐의 탑 개발기' : 'Making Puzzle Tower', sub: ko ? '100개 층을 고르고 시간을 정한 과정' : 'How the hundred floors and their clocks were chosen' },
             { href: `/devlog/${MASTERS_HUB_SLUG}`, label: ko ? '고수들의 비법 — 한눈에 보기' : "Masters' secrets at a glance", sub: ko ? '모든 고수 칼럼' : 'Every column' },

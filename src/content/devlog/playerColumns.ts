@@ -20,6 +20,7 @@ export type PlayerColumn = {
 export const MASTERS_HUB_SLUG = 'masters-secrets';
 
 export const PLAYER_COLUMNS: PlayerColumn[] = [
+  { slug: 'muna-tower-100', nickname: '무나', tribute: true, ko: { game: '퍼즐의 탑 100층 두 번째 정복', title: '무나님의 퍼즐의 탑 100층' }, en: { game: 'Second to clear Puzzle Tower floor 100', title: "무나's Puzzle Tower, floor 100" } },
   { slug: 'killer-tower-100', nickname: '킬러', tribute: true, ko: { game: '퍼즐의 탑 100층 첫 정복', title: '킬러님의 퍼즐의 탑 100층' }, en: { game: 'First to clear Puzzle Tower floor 100', title: "킬러's Puzzle Tower, floor 100" } },
   { slug: 'ranker-dd', nickname: 'DD', ko: { game: '안개 슬리더', title: 'DD님의 안개 슬리더 공략법' }, en: { game: 'Fog Slither', title: "DD's Fog Slither playbook" } },
   { slug: 'ranker-guat', nickname: '구앗', ko: { game: '슬리더링크·안개 슬리더', title: '구앗님의 슬리더링크·안개 슬리더 공략법' }, en: { game: 'Slitherlink & Fog Slither', title: "구앗's Slitherlink & Fog Slither playbook" } },
@@ -33,8 +34,8 @@ export const PLAYER_COLUMNS: PlayerColumn[] = [
   { slug: 'ranker-baksudal', nickname: '박수달', ko: { game: '벽바둑2', title: '박수달님의 벽바둑2 공략법' }, en: { game: 'Wall Go 2', title: "박수달's Wall Go 2 playbook" } },
 ];
 
-/** How many different players the columns are about (a player can have more than one column). */
-export const PLAYER_COUNT = new Set(PLAYER_COLUMNS.map((c) => c.nickname)).size;
+/** How many different players have a playbook (a player can have more than one column; a tribute alone is not a playbook). */
+export const PLAYER_COUNT = new Set(PLAYER_COLUMNS.filter((c) => !c.tribute).map((c) => c.nickname)).size;
 
 /**
  * The 3개의 문 data column thanks its top three (column_subjects td-runs-1st / -2nd / -3rd, TdCheers.tsx). Only for their
