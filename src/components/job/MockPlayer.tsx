@@ -13,6 +13,7 @@ import { jobMockFinish, jobMockStart, type JobMockResult } from '@/lib/jobApi';
 import { countJobLogin } from '@/lib/jobLogin';
 import { markSignupSource } from '@/lib/signupSource';
 import type { JobMock, JobQ, JobTypeId } from '@/content/job/types';
+import CutLine from './CutLine';
 import { ExamSideAd, ExamTopAd, pickExamAd } from './ExamAd';
 import PaperButtons from './PaperButtons';
 import MemoPad, { MemoButton } from './MemoPad';
@@ -226,6 +227,7 @@ function MockReport({ mock, st, typeNames, next, onAgain, rank, guest }: { mock:
             <Link href="/job/records" className="inline-flex h-10 items-center gap-1 rounded-xl bg-white/15 px-3 text-[13.5px] font-black">기록실<ArrowRight size={14} /></Link>
           </div>
         )}
+        {mock.exam === 'gsat' && <CutLine right={sum.right} wrong={all.filter((q) => st.ans[q.id] != null && st.ans[q.id] !== q.answer).length} />}
         <div className="mt-5">
           <table className="w-full border-collapse text-[13px] tabular-nums">
             <thead><tr className="text-left text-[11.5px] text-black/50"><th className="pb-2 font-bold">{mock.sections.length > 1 ? '영역과 유형' : '영역'}</th><th className="pb-2 font-bold">맞은 수</th><th className="pb-2 text-right font-bold">쓴 시간 / 기준</th></tr></thead>
