@@ -7,6 +7,8 @@
 //  - Only the game on screen plays, and only one decoded track is kept (GROUP). Two games that share a track hand it over.
 //  - A run against the clock (`timed`): the track is fetched and decoded in the lobby; if it is not in when the clock
 //    starts, it waits SETTLE before going on, so the first moves of a run never share the phone with a 2 MB decode.
+//  - 퍼즐띵크 지역대전 (<RegionWarMusic />) has two tracks of its own: the map's, and a calmer one for a cell's board, whichever
+//    game the cell is. The map's goes on, quieter, for the first SETTLE of a run and then hands over.
 //  - Not in 퍼즐의 탑: the floor's clock takes the header there (TowerActions), and the music goes with its button.
 import { useEffect, useState, type ComponentType } from 'react';
 import { useLocale } from 'next-intl';
@@ -30,6 +32,8 @@ const TRACKS = {
   city: { dir: 'the-quiet-avenue', name: 'The Quiet Avenue' },
   duel: { dir: 'two-seats-one-table', name: 'Two Seats One Table' },
   lounge: { dir: 'across-the-felt', name: 'Across the Felt' },
+  warMap: { dir: 'twelve-flags-at-dawn', name: 'Twelve Flags at Dawn' },
+  warBoard: { dir: 'beneath-the-winter-sun', name: 'Beneath The Winter Sun' },
 } as const;
 type TrackId = keyof typeof TRACKS;
 
@@ -53,21 +57,25 @@ const COPY = {
   en: { on: 'Music on', off: 'Music off', credit: (name: string) => `Music: ${name} (AI-generated with Google Gemini)` },
 };
 
-type ButtonProps = { playing: boolean; timed: boolean; dark: boolean };
+/** True once a run (`run`) has been going for SETTLE. */
+function useSettled(run: boolean) {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!run) return;
+    const id = window.setTimeout(() => setSettled(true), SETTLE);
+    return () => { window.clearTimeout(id); setSettled(false); };
+  }, [run]);
+  return run && settled;
+}
+
+type ButtonProps = { playing: boolean; hold: boolean; dark: boolean };
 
 function makeButton(id: TrackId): ComponentType<ButtonProps> {
   const { dir, name } = TRACKS[id];
   const useTrack = makeLoopMusic(`/audio/${dir}/${dir}.m4a`, KEY, GROUP);
-  return function TrackButton({ playing, timed, dark }: ButtonProps) {
+  return function TrackButton({ playing, hold, dark }: ButtonProps) {
     const t = useLocale() === 'en' ? COPY.en : COPY.ko;
-    const run = playing && timed;
-    const [settled, setSettled] = useState(false);
-    useEffect(() => {
-      if (!run) return;
-      const id = window.setTimeout(() => setSettled(true), SETTLE);
-      return () => { window.clearTimeout(id); setSettled(false); };
-    }, [run]);
-    const { on, toggle } = useTrack(playing ? PLAY : LOBBY, run && !settled);
+    const { on, toggle } = useTrack(playing ? PLAY : LOBBY, hold);
     const label = on ? t.off : t.on;
     const tone = dark
       ? `border-white/15 bg-white/5 hover:bg-white/10 ${on ? 'text-white/80' : 'text-white/35'}`
@@ -87,5 +95,13 @@ const BUTTONS = Object.fromEntries((Object.keys(TRACKS) as TrackId[]).map((id) =
 /** The game's music and its header button. `playing`: a board or a match is on (quieter). `timed`: that run is on a clock. */
 export default function GameMusic({ game, playing = false, timed = false, dark = true }: { game: MusicGame; playing?: boolean; timed?: boolean; dark?: boolean }) {
   const Button = BUTTONS[GAME_TRACK[game]];
-  return <Button playing={playing} timed={timed} dark={dark} />;
+  const run = playing && timed, settled = useSettled(run);
+  return <Button playing={playing} hold={run && !settled} dark={dark} />;
+}
+
+/** 퍼즐띵크 지역대전: the map's track, and the board's while a cell is played (`playing`). Every run there is on a clock. */
+export function RegionWarMusic({ playing }: { playing: boolean }) {
+  const settled = useSettled(playing);
+  const Button = BUTTONS[settled ? 'warBoard' : 'warMap'];
+  return <Button playing={playing} hold={playing && !settled} dark />;
 }
