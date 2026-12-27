@@ -134,8 +134,8 @@ const cardAt = new Map<string, string>();
   // What a gate must never do is strand a player. ms_pair_slots only lists a pair once its requires are met AND
   // both cards are held; until then it is counted in `pair_more` and no slot is drawn, so a gate cannot tell anyone
   // they are wrong — there is no way to try a pair the box has not offered. (An earlier rule here forbade any gate
-  // beyond the two cards' own steps, on the belief that it could; the box does not work that way, and the rule was
-  // what kept a clearing from being held until after the suspicion it clears.)
+  // beyond the two cards' own steps, on the belief that it could; the box does not work that way, and the rule
+  // stopped the chain being ordered the way the writing needs.)
   // What WOULD strand a player is a gate on a step they can skip for good, or one that waits on itself.
   const stranded: string[] = [];
   for (const p of pairs) {

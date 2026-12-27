@@ -49,12 +49,10 @@ export const LOCKS3: LockSpec[] = [
     // not be closed by playing at all: it sat behind the very door that closing act 1 would open.
     ['a1-yoonjae', 'zoom', ['a2-open']],
     ['p-03', 'pair', ['a1-bottle', 'a1-yoonjae']],
-    // p-03 puts the first name in the frame and p-04 takes it out again, in that order and both required:
-    // that rise and fall is the shape the whole case repeats, one person at a time.
+    // both required, and in this order: the pair of steps works as a pair, so neither is optional.
     ['p-04', 'pair', ['a1-yoonjae']],
-    // the glass and the bottle are read on the desk in act 1, but what they say together is held until the
-    // first name is in the frame. Handed over before p-03 they clear a man nobody has suspected yet — which
-    // is the whole complaint. The box simply does not offer a slot whose gate is unmet, so nobody is stranded.
+    // read on the desk in act 1, but gated here so the box offers them in the order the case reads in.
+    // The box draws no slot for a pair whose gate is unmet, so a later slot strands nobody.
     ['p-01', 'pair', ['p-03']],
     ['p-02', 'pair', ['p-01']],
     ['a2-frames', 'filter', ['a2-open']],
@@ -72,12 +70,11 @@ export const LOCKS3: LockSpec[] = [
     ['a2-regrade', 'kenken', ['a2-open']],
     ['a2-laptop', 'word', ['a2-open']],
     ['a2-funds', 'filter', ['a2-laptop'], undefined, true],
-    // the a3- names are ours and old; these two sit in act 2 now. Each reads as housekeeping while the player
-    // is looking at somebody else, so the last act never has to hand over a piece that names anyone.
+    // the a3- names are ours and old; these two sit in the middle stretch now.
     ['a3-ledger', 'filter', ['a2-open']],
     ['a3-hinge', 'zoom', ['a2-open']],
     ['p-05', 'pair', ['a2-frames', 'a2-sea-room']],
-    // the sheet's own story is settled first, so at p-06 she has only the card left to answer for
+    // ordered so each step leaves exactly one thing open for the next one
     ['p-06', 'pair', ['a2-doorlog', 'a2-sea-room', 'p-05']],
     ['p-07', 'pair', ['a2-doorlog'], undefined, true],
     ['p-17', 'pair', ['a3-ledger']],
