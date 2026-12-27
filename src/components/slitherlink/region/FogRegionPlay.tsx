@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Clock3, CloudFog, Crown, Flag, Pencil, Swords, Triang
 import { formatClock, edgeAt } from '@/lib/slitherlink';
 import { watchToken } from '@/lib/slitherChallenge';
 import { type FogRegionRun, type RegionOutcome, THRONE, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { useInputNote } from '@/lib/regionInput';
 import { FOG_MISTAKE_MS, type FogView, fogAway, fogGeometry, fogGiveUp, fogMove, parseKnown, parseShown } from '@/lib/fogSlither';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { setGameBackGuard } from '@/components/ui/GameBackLink';
@@ -56,6 +57,8 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
   const over = view.over;
   useEffect(() => { viewRef.current = view; }, [view]);
   useFocusPlay(!over, false);
+  const box = useRef<HTMLDivElement>(null);
+  const sendNote = useInputNote(run.run, box, !over);
 
   useEffect(() => {
     if (over) return;
@@ -160,10 +163,10 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
           setLampOut(res.view.lives); setShake((k) => k + 1);
           playWrong(); buzz('wrong');
         }
-        if (res.view.over) { ended(res.view); return; }
+        if (res.view.over) { if (res.view.result === 'clear') sendNote(); ended(res.view); return; }
       }
     } finally { busy.current = false; }
-  }, [run.run, ended, t]);
+  }, [run.run, ended, sendNote, t]);
 
   const commit = useCallback((moves: [number, 0 | 1][]) => {
     if (viewRef.current.over || awayRef.current) return;
@@ -206,7 +209,7 @@ export default function FogRegionPlay({ run, onExit }: { run: FogRegionRun; onEx
   const away5 = view.ended === 'away';
 
   return (
-    <div>
+    <div ref={box}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className={KICKER}>{t(run.retry ? 'playKickerRetake' : 'playKicker', { cell: cellLabel(run.idx), size: `${run.dots - 1}×${run.dots - 1}` })}</p>

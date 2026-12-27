@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Clock3, Crown, Eraser, Flag, Loader2, PenLine, Swords
 import { type Mark, type Puzzle, formatClock, geometry, meetsClues } from '@/lib/slitherlink';
 import { type ReplayStep, type RunBoard, finishCleared, finishRun, pauseRun, watchToken } from '@/lib/slitherChallenge';
 import { type RegionOutcome, type RegionRun, THRONE, awayBack, cellLabel, gapText, teamName, teamOf } from '@/lib/regionWar';
+import { useInputNote } from '@/lib/regionInput';
 import { useSlitherPrefs } from '@/lib/slitherTheme';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { setGameBackGuard } from '@/components/ui/GameBackLink';
@@ -69,6 +70,8 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   const backSent = useRef<Promise<boolean> | null>(null);
   const setPhaseNow = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   useFocusPlay(phase === 'play', false);
+  const box = useRef<HTMLDivElement>(null);
+  const sendNote = useInputNote(run.run, box, phase === 'play');
   // Keep a phone's screen on while playing: a screen that locks itself while the player thinks would count as a leave.
   useEffect(() => {
     if (phase !== 'play') return;
@@ -152,6 +155,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
     // The last return must reach the server first (a leave still open there voids the clear); a lost one is sent again.
     if (backSent.current && !(await backSent.current)) await awayBack(run.run);
     const { data } = await finishCleared(run.run, toReplay(stepsRef.current));
+    if (data) sendNote();
     try { localStorage.removeItem(LOCAL_KEY); } catch { /* optional */ }
     const res = data as (typeof data & { region?: RegionOutcome }) | null;
     setOutcome(res ? { ok: res.ok, ms: res.ms, flagged: res.flagged, flag: res.flag, region: res.region } : { ok: false, ms: Date.now() - startRef.current });
@@ -232,7 +236,7 @@ export default function RegionPlay({ run, board, restore, onExit }: {
   const margin = r && r.prev_ms !== null ? Math.max(0, r.prev_ms - r.ms) : null;
 
   return (
-    <div>
+    <div ref={box}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className={KICKER}>{t(run.retry ? 'playKickerRetake' : 'playKicker', { cell: cellLabel(run.idx), size: `${run.dots - 1}×${run.dots - 1}` })}</p>

@@ -10,6 +10,7 @@ import { ArrowLeft, Check, Clock3, Crown, Flag, Loader2, RefreshCw, RotateCcw, S
 import { formatClock } from '@/lib/slitherlink';
 import { watchToken } from '@/lib/keepaliveRpc';
 import { type BoardAnswer, type BoardRun, GAME_KEY, THRONE, boardAway, boardFinish, boardGiveUp, boardSave, cellLabel, gapText, sizeText, teamName, teamOf } from '@/lib/regionWar';
+import { useInputNote } from '@/lib/regionInput';
 import { type Letter, type Step as SnugStep, cellsOf } from '@/lib/snug';
 import { useFocusPlay } from '@/components/focus/focusStore';
 import { setGameBackGuard } from '@/components/ui/GameBackLink';
@@ -53,6 +54,8 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
   const snug = useRef<SnugCtl>(null);
   const over = phase === 'done';
   useFocusPlay(!over, false);
+  const box = useRef<HTMLDivElement>(null);
+  const sendNote = useInputNote(run.run, box, !over);
 
   useEffect(() => { if (phase !== 'play') return; const id = window.setInterval(() => setNow(performance.now()), 250); return () => window.clearInterval(id); }, [phase]);
 
@@ -66,12 +69,12 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
     await Promise.resolve(leaveSent.current);
     for (let i = 0; i < 4; i++) {
       const { data } = await boardFinish(run.run, stepsRef.current, Math.round(clock));
-      if (data?.over) { ended(data); return; }
+      if (data?.over) { if (data.ended === 'clear') sendNote(); ended(data); return; }
       if (data) break; // the server could not follow the moves: the run is still open
       await new Promise((r) => window.setTimeout(r, 700 * (i + 1)));
     }
     setFailed({ clock });
-  }, [run.run, ended]);
+  }, [run.run, ended, sendNote]);
 
   // The moves go to the server every few seconds: a reload within 5 s carries on from them.
   useEffect(() => {
@@ -169,7 +172,7 @@ export default function BoardRegionPlay({ run, onExit }: { run: BoardRun; onExit
   const r = answer?.region ?? null;
 
   return (
-    <div data-testid="rw-board-play" data-game={run.game}>
+    <div ref={box} data-testid="rw-board-play" data-game={run.game}>
       <div className="mb-3 flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className={KICKER}>{t(run.retry ? 'playKickerRetake' : 'playKicker', { cell: cellLabel(run.idx), size: sizeText(run) })}</p>
