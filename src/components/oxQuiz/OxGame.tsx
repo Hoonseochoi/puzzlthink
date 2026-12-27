@@ -25,7 +25,7 @@ import { BEAT_PARAM, accText, dayBefore, dayLabel, readBeat } from '@/lib/ox/sha
 import { OxLogo, OxMark, OxScene, type World } from './OxArt';
 import { OX_TIERS, OxIconStone } from './OxIcons';
 import OxRun, { type OxT } from './OxRun';
-import { TRACK, hushCue, useOxMusic, wakeCue } from './oxMusic';
+import { MUSIC_READY, TRACK, hushCue, useOxMusic, wakeCue } from './oxMusic';
 import { oxSoundOn, setOxSound, wakeOxSound } from './oxSound';
 import './ox.css';
 
@@ -83,7 +83,7 @@ export default function OxGame() {
         <div className="-my-2 flex min-w-0 items-center gap-1 overflow-x-auto py-2 pl-1 [&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {btn(t('rules'), () => setRules({ then: null }), <CircleHelp size={16} />)}
           <GameUpdates game="ox_quiz" /><BugReport dark />
-          {btn(t('music'), toggleMusic, <Music2 size={15} className={music.on ? 'text-[#ffd45e]' : 'opacity-35'} />, music.on)}
+          {MUSIC_READY && btn(t('music'), toggleMusic, <Music2 size={15} className={music.on ? 'text-[#ffd45e]' : 'opacity-35'} />, music.on)}
           {btn(t('sound'), () => { const v = !sound; setSound(v); setOxSound(v); wakeOxSound(); }, sound ? <Volume2 size={15} /> : <VolumeX size={15} className="opacity-45" />, sound, 'hidden min-[380px]:grid')}
           <LanguageSwitcher compact dark />
         </div>
@@ -100,7 +100,7 @@ export default function OxGame() {
                 <div className="py-8 text-center"><p className="text-[14px] font-bold text-white/70">{t('errNetwork')}</p><button type="button" onClick={() => void load()} className="mt-3 rounded-full bg-white/10 px-5 py-2.5 text-[13px] font-black">{t('retry')}</button></div>
               ) : <>
                 <p className="ox-date"><CalendarDays size={13} aria-hidden />{lobby.open ? `${dayLabel(lobby.day, en)} · ${t('left', { h, m })}` : t('soonTag')}</p>
-                {me?.over ? <div className="ox-mine" data-ox-mine={me.score}><b>{me.score}<i>/{TOTAL}</i></b><span>{me.rank ? `${t('rankNow', { n: me.rank })} · ${t('rankOf', { all: lobby.players })}` : t('noRank')}</span></div>
+                {me?.over && !me.void ? <div className="ox-mine" data-ox-mine={me.score}><b>{me.score}<i>/{TOTAL}</i></b><span>{me.rank ? `${t('rankNow', { n: me.rank })} · ${t('rankOf', { all: lobby.players })}` : t('noRank')}</span></div>
                   : me?.void ? <p className="ox-lobby-lead">{t('voidToday')}</p>
                     : <p className="ox-lobby-lead">{lobby.open ? t('lead') : lobby.opensOn ? t('opensOn', { date: dayLabel(lobby.opensOn, en) }) : t('opensSoon')}</p>}
                 <div className="ox-start">
@@ -145,21 +145,21 @@ export default function OxGame() {
           <aside className="min-w-0 space-y-4">
             <section className="ox-panel" data-ox-ranking>
               <h2 className="ox-title"><Trophy size={16} className="text-[#ffd45e]" />{t('todayRanking')}{lobby && <small>{t('playersN', { n: lobby.players })}</small>}</h2>
-              {lobby?.ranking.length ? <Rows t={t} rows={lobby.ranking} /> : <p className="ox-none-yet">{t(lobby && !lobby.open ? 'noRankingYet' : 'noRanking')}</p>}
-              {me?.over && me.rank && me.rank > 20 && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><Rows t={t} rows={[{ rank: me.rank, name: t('me'), stone: null, score: me.score, ms: me.ms, me: true }]} /></div>}
+              {lobby?.ranking.length ? <Rows t={t} rows={lobby.ranking.slice(0, ROWS)} /> : <p className="ox-none-yet">{t(lobby && !lobby.open ? 'noRankingYet' : 'noRanking')}</p>}
+              {me?.over && me.rank && me.rank > ROWS && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><Rows t={t} rows={[{ rank: me.rank, name: t('me'), stone: null, score: me.score, ms: me.ms, me: true }]} /></div>}
               {!!lobby?.yesterday.length && <div className="mt-3 border-t border-white/10 pt-2.5"><p className="text-[12px] font-black text-white/55">{t('yesterday')}</p><Rows t={t} rows={lobby.yesterday} /></div>}
               <p className="ox-foot">{t('rankNote')}</p>
             </section>
             {solo?.open && (
               <section className="ox-panel" data-ox-solo-ranking>
                 <h2 className="ox-title"><Endless size={17} className="text-[#ffd45e]" />{t('soloRanking')}<small>{t('playersN', { n: solo.players })}</small></h2>
-                {solo.ranking.length ? <SoloRows t={t} rows={solo.ranking} /> : <p className="ox-none-yet">{t('noSoloRanking', { n: solo.min })}</p>}
-                {solo.me?.rank && solo.me.rank > 20 && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><SoloRows t={t} rows={[{ rank: solo.me.rank, name: t('me'), stone: null, acc: solo.me.acc ?? 0, n: solo.me.n, me: true }]} /></div>}
+                {solo.ranking.length ? <SoloRows t={t} rows={solo.ranking.slice(0, ROWS)} /> : <p className="ox-none-yet">{t('noSoloRanking', { n: solo.min })}</p>}
+                {solo.me?.rank && solo.me.rank > ROWS && <div className="mt-1 border-t border-dashed border-white/15 pt-1"><SoloRows t={t} rows={[{ rank: solo.me.rank, name: t('me'), stone: null, acc: solo.me.acc ?? 0, n: solo.me.n, me: true }]} /></div>}
                 <p className="ox-foot">{t('soloRankNote', { n: solo.min })}</p>
               </section>)}
             {!!lobby?.best.length && <section className="ox-panel"><h2 className="ox-title"><Swords size={16} className="text-[#ff9b8f]" />{t('bestRanking')}</h2><Rows t={t} rows={lobby.best.slice(0, 10)} tag={(r) => (r.day ? dayLabel(r.day, en) : null)} /></section>}
             {!!lobby?.history?.length && <section className="ox-panel"><h2 className="ox-title">{t('history')}</h2><ul className="ox-history">{lobby.history.slice(0, 12).map((r) => <li key={r.day}><small>{Number(r.day.slice(5, 7))}/{Number(r.day.slice(8, 10))}</small><b>{r.score}</b></li>)}</ul></section>}
-            <p className="px-1 text-center text-[11px] font-bold text-white/35">{t('musicCredit', { name: TRACK.name })}</p>
+            {MUSIC_READY && <p className="px-1 text-center text-[11px] font-bold text-white/35">{t('musicCredit', { name: TRACK.name })}</p>}
           </aside>
         </div>
       </main>
@@ -184,5 +184,7 @@ function Row({ r, main, sub }: { r: Line; main: string; sub: string }) {
       <span className="shrink-0 text-right leading-none"><span className="block font-mono text-[14.5px] font-black tabular-nums">{main}</span><span className="mt-1 block font-mono text-[10px] font-bold text-white/50">{sub}</span></span>
     </li>);
 }
+/** Rows of a ranking shown; my own place comes under them when it is further down. */
+const ROWS = 10;
 function Rows({ rows, tag, t }: { rows: OxRow[]; tag?: (r: OxRow) => string | null; t: OxT }) { return <ol className="mt-2.5 space-y-1">{rows.map((r, i) => <Row key={`${r.rank}-${i}`} r={r} main={`${r.score}/${TOTAL}`} sub={tag?.(r) ?? t('secs', { n: fmtSecs(r.ms) })} />)}</ol>; }
 function SoloRows({ rows, t }: { rows: OxSoloRow[]; t: OxT }) { return <ol className="mt-2.5 space-y-1">{rows.map((r, i) => <Row key={`${r.rank}-${i}`} r={r} main={accText(r.acc)} sub={t('nQuestions', { n: r.n })} />)}</ol>; }

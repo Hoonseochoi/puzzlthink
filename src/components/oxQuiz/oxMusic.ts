@@ -9,16 +9,19 @@ import { makeLoopMusic, type LoopMusic } from '@/components/loopMusic';
 import { GROUP, KEY } from '@/components/gameMusic';
 import { ANSWER_MS } from '@/lib/ox/rules';
 
+/** false until both Gemini files lie in public/audio/ox-quiz: no music button, no credit, nothing fetched. The sound effects do not depend on it. */
+export const MUSIC_READY: boolean = false;
 export const TRACK = { bed: '/audio/ox-quiz/bed.m4a', ten: '/audio/ox-quiz/ten.m4a', name: 'OX' };
 /** The piece reaches its last beat this long after it starts. */
 const TEN_LEAD = 0.6, LEVEL = 0.5;
-const useTrack = makeLoopMusic(TRACK.bed, KEY, GROUP);
 export type OxMusic = LoopMusic;
+const SILENT: LoopMusic = { on: false, toggle: () => {} };
+const useTrack: (level: number) => LoopMusic = MUSIC_READY ? makeLoopMusic(TRACK.bed, KEY, GROUP) : () => SILENT;
 /** live: a question is running, the ten seconds play instead of the bed. */
 export const useOxMusic = (where: 'lobby' | 'between' | 'live') => useTrack(where === 'lobby' ? 0.3 : where === 'between' ? 0.24 : 0.0001);
 
 let ctx: AudioContext | null = null, buf: AudioBuffer | null = null, asked = false, now: { src: AudioBufferSourceNode; g: GainNode } | null = null;
-const wanted = () => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
+const wanted = () => { if (!MUSIC_READY) return false; try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } };
 /** Call on a tap (browsers let sound start only then): fetches the ten seconds once, if music is on. */
 export function wakeCue() {
   if (typeof window === 'undefined' || !wanted()) return;

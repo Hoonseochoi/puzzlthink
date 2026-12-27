@@ -100,6 +100,8 @@ html.ox-hold, html.ox-hold body { overflow: hidden; overscroll-behavior: none; }
 .ox-go { display: flex; width: 100%; height: 58px; align-items: center; justify-content: center; gap: 4px; border-radius: 18px; background: var(--go); font-size: 18px; font-weight: 900; letter-spacing: -.02em; color: var(--go-ink); transition: transform .12s; } .ox-go:active { transform: scale(.975); }
 .ox-flag { margin: 12px auto 0; display: flex; min-height: 32px; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--dim); } p.ox-flag { justify-content: center; }
 .ox-why { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .ox-why button { min-height: 40px; border-radius: 12px; background: var(--chip); padding: 6px; font-size: 12.5px; font-weight: 800; }
+.ox-sheet + .ox-go { margin-top: 14px; }
+.ox-notice h2, .ox-notice p { word-break: keep-all; text-wrap: balance; }
 /* the ad: 100 px and more under the last thing to tap, and its room held before it comes */
 .ox-ad { flex-shrink: 0; margin-top: 104px; min-height: 270px; }
 .ox-dots { display: flex; gap: 6px; } .ox-quit { margin-top: 8px; width: 100%; min-height: 44px; border-radius: 14px; background: var(--chip); font-size: 14px; font-weight: 800; color: var(--ink); }

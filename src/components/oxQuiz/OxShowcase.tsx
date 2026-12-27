@@ -12,17 +12,18 @@ const CSS = `
 .oxk g, .oxk path, .oxk circle, .oxk text { transform-box: fill-box; transform-origin: center; }
 .oxk-o { animation: oxk-in .7s .1s cubic-bezier(.2,1.5,.4,1) both, oxk-dim .3s 2.1s both, oxk-win .7s 3.5s cubic-bezier(.2,1.7,.4,1) both; }
 .oxk-x { animation: oxk-in .7s .25s cubic-bezier(.2,1.5,.4,1) both, oxk-pick .4s 1.3s cubic-bezier(.2,1.6,.4,1) both, oxk-lose .5s 2.1s both; }
-.oxk-ring { stroke-dasharray: 100; animation: oxk-ring 3s .5s linear both; }
-.oxk-n10 { animation: oxk-gone .1s 1.2s both; } .oxk-n5 { opacity: 0; animation: oxk-blink 1s 1.2s both; } .oxk-n3 { opacity: 0; animation: oxk-blink .7s 2.2s both; } .oxk-n1 { opacity: 0; animation: oxk-blink .6s 2.9s both; }
+.oxk-ring { stroke-dasharray: 100; animation: oxk-ring 3s .5s linear both, oxk-full .3s 3.7s both; }
+.oxk-n10 { animation: oxk-ten 2.6s 1.2s both; } .oxk-n5 { opacity: 0; animation: oxk-blink 1s 1.2s both; } .oxk-n3 { opacity: 0; animation: oxk-blink .7s 2.2s both; } .oxk-n1 { opacity: 0; animation: oxk-blink .6s 2.9s both; }
 .oxk-crown { animation: oxk-crown .6s 3.7s cubic-bezier(.2,1.6,.4,1) both; }
 .oxk-bit { animation: oxk-bit .8s 3.55s cubic-bezier(.1,.8,.3,1) both; }
 @keyframes oxk-in { from { opacity: 0; transform: scale(.2) rotate(-40deg); } }
 @keyframes oxk-pick { 50% { transform: scale(1.18); } to { transform: scale(1.08); } }
 @keyframes oxk-dim { from { opacity: .4; } to { opacity: 1; } }
-@keyframes oxk-lose { from { transform: scale(1.08); opacity: 1; } to { transform: scale(.86); opacity: .38; } }
+@keyframes oxk-lose { from { transform: scale(1.08); opacity: 1; } to { transform: scale(.86); opacity: .62; } }
 @keyframes oxk-win { from { transform: scale(1); } 45% { transform: scale(1.24); } to { transform: scale(1.1); } }
+@keyframes oxk-full { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes oxk-ring { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
-@keyframes oxk-gone { to { opacity: 0; } } @keyframes oxk-blink { 0% { opacity: 0; transform: scale(1.7); } 25%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes oxk-ten { 0% { opacity: 1; } 1%, 97% { opacity: 0; } 100% { opacity: 1; } } @keyframes oxk-blink { 0% { opacity: 0; transform: scale(1.7); } 25%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @keyframes oxk-crown { from { opacity: 0; transform: translateY(-70px) rotate(-20deg); } }
 @keyframes oxk-bit { from { opacity: 0; transform: translate(var(--bx), var(--by)) scale(.2); } }
 @media (prefers-reduced-motion: reduce) { .oxk * { animation-duration: .01ms !important; animation-delay: 0s !important; } }`;
@@ -37,9 +38,10 @@ export function OxKeyArt() {
       <span className="absolute inset-[2%] rounded-full bg-[radial-gradient(circle_at_28%_52%,rgba(228,32,58,.45),transparent_55%),radial-gradient(circle_at_74%_52%,rgba(47,87,255,.48),transparent_55%)]" />
       <svg viewBox="0 0 400 400" className="oxk absolute inset-0 h-full w-full overflow-visible">
         {BITS.map(([x, y, c], i) => <rect key={i} className="oxk-bit" x={x - 6} y={y - 9} width="12" height="18" rx="3" fill={c} transform={`rotate(${i * 37} ${x} ${y})`} style={{ '--bx': `${138 - x}px`, '--by': `${200 - y}px` } as React.CSSProperties} />)}
-        <O className="oxk-o" x={138} y={200} r={72} />
-        <X className="oxk-x" x={292} y={200} r={54} />
-        <g transform="translate(138 88) rotate(-7) scale(1.12)"><path className="oxk-crown" d={CROWN} fill={GOLD} stroke={DARK} strokeWidth="5" strokeLinejoin="round" /></g>
+        <defs><linearGradient id="oxko" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#ff8a66" /><stop offset=".75" stopColor={RED} /></linearGradient><linearGradient id="oxkx" gradientUnits="userSpaceOnUse" x1="238" y1="146" x2="346" y2="254"><stop stopColor="#a9d8ff" /><stop offset="1" stopColor="#4a78ff" /></linearGradient></defs>
+        <X className="oxk-x" x={296} y={200} r={52} c="url(#oxkx)" />
+        <O className="oxk-o" x={134} y={200} r={72} c="url(#oxko)" />
+        <g transform="translate(134 88) rotate(-7) scale(1.12)"><path className="oxk-crown" d={CROWN} fill={GOLD} stroke={DARK} strokeWidth="5" strokeLinejoin="round" /></g>
         <g><circle cx="218" cy="330" r="38" fill={DARK} stroke="rgba(255,255,255,.18)" strokeWidth="9" /><circle className="oxk-ring" cx="218" cy="330" r="38" fill="none" stroke={GOLD} strokeWidth="9" pathLength="100" transform="rotate(-90 218 330)" strokeLinecap="butt" />
           {([['oxk-n10', '10'], ['oxk-n5', '5'], ['oxk-n3', '3'], ['oxk-n1', '1']] as const).map(([c, n]) => <g key={c} className={c}>{text(218, 344, 40, n)}</g>)}</g>
       </svg>

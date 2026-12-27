@@ -32,7 +32,7 @@ export default function OxSaid({ t, en, world, mode, total, q, answer, before, s
         <div className="ox-verdict"><p>{answer.ok ? t('right') : t(answer.gone ? 'goneWord' : answer.pick === null ? 'timeout' : 'wrong')}{answer.ok && streak >= 2 && <span>{t('streak', { n: streak })}</span>}</p><div className="ox-truth"><span>{t('answerIs')}</span>{last ? <b>{label(at)}</b> : <OxMark world={world} kind={answer.answer as 'O' | 'X'} className="ox-truth-mark" />}</div></div>
         <p className="ox-again">{en ? q.text.en : q.text.ko}</p>
         <div className="ox-note"><b>{t('fact')}</b><p>{en ? answer.note.en : answer.note.ko}</p></div>
-        <p className="ox-crowd" data-kind={crowd.kind}>{crowd.kind === 'few' ? t('fewShareNow', { n: crowd.n }) : t.rich(`crowd.${crowd.kind}`, { n: crowd.pct, b: (c) => <b>{c}</b> })}</p>
+        {!(crowd.kind === 'few' && crowd.n === 0) && <p className="ox-crowd" data-kind={crowd.kind}>{crowd.kind === 'few' ? t('fewShareNow', { n: crowd.n }) : t.rich(`crowd.${crowd.kind}`, { n: crowd.pct, b: (c) => <b>{c}</b> })}</p>}
         {pct && <div className="ox-bars" aria-label={t('others')}>{picks.map((p, i) => <span key={p} data-right={i === at || undefined} data-mine={p === answer.pick || undefined} style={{ flexGrow: Math.max(last ? 17 : 14, pct[i]) }}><em>{last ? `${p}) ` : `${p} `}{pct[i]}%</em></span>)}</div>}
       </div>
       {out && <p className="ox-out">{t('outHere')}</p>}
