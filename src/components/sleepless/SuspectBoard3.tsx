@@ -1,9 +1,10 @@
 "use client";
 
-// EP.3: the suspect board, the one sheet the whole case is read off. It is filled by evidence only — never by what
-// somebody said — and nothing on it is ever rubbed out: a later column asks a different question of the same people.
-// What it shows comes from the server as the run goes (Ep3Reveal.suspects, merged in SleeplessGame), so this file
-// knows no answers: it draws the marks it is handed.
+// EP.3: the suspect board, the one sheet the whole case is read off. The COLUMNS come from the run as evidence raises
+// each question (Ep3Reveal.suspects, merged in SleeplessGame), but every ○ and ✕ in them is the player's own tap: the
+// game used to fill them in, which meant it crossed people off before the player had reasoned anything. A tap cycles
+// ○ → ✕ → blank, and the badges beside a face work the same way. Nothing is checked until the warrant is filed.
+// This file knows no answers either way: it draws the columns it is handed and the marks the player made.
 import type { CharId, Character, Suspects3 } from '@/lib/missingStudy/types';
 import { play } from '@/lib/missingStudy/sfx';
 import { SleeplessPortrait } from './Cast3';
@@ -36,11 +37,15 @@ export function foldSuspects(prev: Board3State, next: Suspects3 | undefined): Bo
 
 const MARK = { o: { text: '○', tint: '#8ff0c0' }, x: { text: '✕', tint: '#ff9a9a' } } as const;
 
-export default function SuspectBoard3({ board, people, onWho }: {
+export default function SuspectBoard3({ board, people, onWho, onMark, onBadge }: {
   board: Board3State;
   /** The suspects, in the order they should be listed. */
   people: Character[];
   onWho?: (id: CharId) => void;
+  /** A cell was tapped: the next mark, or null to rub it out. */
+  onMark?: (who: CharId, col: string, mark: 'o' | 'x' | null) => void;
+  /** A badge beside a face was tapped. */
+  onBadge?: (who: CharId, badge: string, on: boolean) => void;
 }) {
   const { cols, marks, badges, lit } = board;
   const filled = people.reduce((n, p) => n + cols.filter((c) => marks[p.id]?.[c.id]).length, 0);
@@ -53,7 +58,7 @@ export default function SuspectBoard3({ board, people, onWho }: {
     <section data-suspect-board className="rounded-2xl bg-[#0d1626] p-3 ring-1 ring-white/10">
       <div className="flex items-baseline gap-2 px-1">
         <h2 className="text-[14px] font-black">용의자 판</h2>
-        <p className="text-[11px] font-bold text-white/40">증거로만 채워져요 · {filled}/{people.length * cols.length}</p>
+        <p className="text-[11px] font-bold text-white/40">{onMark ? '눌러서 직접 채워요' : '증거로만 채워져요'} · {filled}/{people.length * cols.length}</p>
       </div>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[352px] border-separate border-spacing-y-1 text-center">
@@ -69,22 +74,35 @@ export default function SuspectBoard3({ board, people, onWho }: {
               return (
                 <tr key={p.id} data-suspect-row={p.id}>
                   <th scope="row" className="rounded-l-xl bg-white/[0.04] py-1.5 pl-1.5 pr-1 text-left align-middle">
-                    <button type="button" disabled={!onWho} onClick={() => { if (!onWho) return; play('tap'); onWho(p.id); }} className="ms-press flex w-full flex-col items-start gap-1 text-left">
-                      <span className="flex w-full items-center gap-2">
+                    <div className="flex w-full flex-col items-start gap-1">
+                      <button type="button" disabled={!onWho} onClick={() => { if (!onWho) return; play('tap'); onWho(p.id); }} className="ms-press flex w-full items-center gap-2 text-left">
                         <SleeplessPortrait id={p.id} size={44} />
                         <span className="min-w-0 flex-1 truncate text-[13px] font-black">{p.name}</span>
-                      </span>
+                      </button>
                       {!!badges.length && <span className="flex w-full gap-0.5">
-                        {badges.map((b) => <span key={b.id} title={b.label} data-badge={on.includes(b.id) ? b.id : undefined}
-                          className={`whitespace-nowrap rounded px-1 text-[9px] font-black leading-[15px] ${on.includes(b.id) ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[0.07] text-white/25'}`}>{b.label}</span>)}
+                        {badges.map((b) => {
+                          const isOn = on.includes(b.id);
+                          const cls = `whitespace-nowrap rounded px-1 text-[9px] font-black leading-[15px] ${isOn ? 'bg-[#ffd56a] text-[#1d160f]' : 'bg-white/[0.07] text-white/25'}`;
+                          if (!onBadge) return <span key={b.id} title={b.label} data-badge={isOn ? b.id : undefined} className={cls}>{b.label}</span>;
+                          return <button key={b.id} type="button" title={b.label} data-badge={isOn ? b.id : undefined} data-badge-btn={`${p.id}:${b.id}`}
+                            aria-pressed={isOn} aria-label={`${p.name} ${b.label}`} onClick={() => { play('tap'); onBadge(p.id, b.id, !isOn); }}
+                            className={`ms-press ${cls}`}>{b.label}</button>;
+                        })}
                       </span>}
-                    </button>
+                    </div>
                   </th>
                   {cols.map((c, i) => {
                     const m = marks[p.id]?.[c.id];
                     const k = m ? MARK[m] : null;
-                    return <td key={c.id} data-cell={`${p.id}:${c.id}`} className={`bg-white/[0.04] align-middle text-[15px] font-black ${i === cols.length - 1 ? 'rounded-r-xl' : ''}`}
-                      style={k ? { color: k.tint } : undefined}>{k ? k.text : <span className="text-white/15">·</span>}</td>;
+                    const body = k ? k.text : <span className="text-white/15">·</span>;
+                    return <td key={c.id} data-cell={`${p.id}:${c.id}`} className={`bg-white/[0.04] p-0 align-middle text-[15px] font-black ${i === cols.length - 1 ? 'rounded-r-xl' : ''}`}
+                      style={k ? { color: k.tint } : undefined}>
+                      {onMark
+                        ? <button type="button" data-mark={`${p.id}:${c.id}`} aria-label={`${p.name} · ${c.label}`}
+                            onClick={() => { play('tap'); onMark(p.id, c.id, m === 'o' ? 'x' : m === 'x' ? null : 'o'); }}
+                            className="ms-press grid h-11 w-full place-items-center">{body}</button>
+                        : <span className="grid h-11 w-full place-items-center">{body}</span>}
+                    </td>;
                   })}
                 </tr>
               );
@@ -93,7 +111,7 @@ export default function SuspectBoard3({ board, people, onWho }: {
         </table>
       </div>
       {!!badges.length && <p className="mt-2 px-1 text-[10.5px] font-bold leading-4 text-white/35">
-        {badges.map((b) => b.label).join(' · ')} — 얼굴 옆 표도 증거로만 켜져요.
+        {badges.map((b) => b.label).join(' · ')} — {onMark ? '칸과 표를 눌러 직접 적어요. 틀려도 되고, 다시 눌러 지울 수 있어요.' : '얼굴 옆 표도 증거로만 켜져요.'}
       </p>}
     </section>
   );

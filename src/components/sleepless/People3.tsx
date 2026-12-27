@@ -8,7 +8,7 @@
 // cards say all come from the data (the episode's characters and the reveals), so a different cast or culprit only
 // changes the data.
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, FolderOpen, Lock, MessageSquareQuote, Smartphone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, FolderOpen, Lock, MessageSquareQuote, Smartphone } from 'lucide-react';
 import type { CharId, Clue, Device3, StatementView, Tie3 } from '@/lib/missingStudy/types';
 import { useEpisode } from '@/lib/missingStudy/episodeContext';
 import { play } from '@/lib/missingStudy/sfx';
@@ -75,7 +75,7 @@ export const GRADE3: Record<Grade3, { label: string; cls: string }> = {
   part: { label: '일부', cls: 'bg-[#ff8b8b]/12 text-[#ff8b8b]' },
 };
 
-export function People3({ people, ties, outside, cards, fresh, sheets, devices, solved, who, onWho, gradeOf, onAll, onTalk, onOpenCard, onDevice }: {
+export function People3({ people, ties, outside, cards, fresh, sheets, devices, solved, who, onWho, gradeOf, onAll, onTalk, onOpenCard, onDevice, onBrief }: {
   people: CharId[]; ties: Tie3[]; outside?: { id: string; name: string }[];
   /** Found cards, in the order they were found. */
   cards: Clue[]; fresh: Set<string>; sheets: StatementView[];
@@ -85,6 +85,8 @@ export function People3({ people, ties, outside, cards, fresh, sheets, devices, 
   who: CharId | null; onWho: (w: CharId | null) => void;
   gradeOf?: (cardId: string) => Grade3 | null;
   onAll: () => void; onTalk: (w: CharId) => void; onOpenCard: (c: Clue) => void; onDevice: (id: string) => void;
+  /** Open the opening briefing again (what was known on the way in, and who everybody is). */
+  onBrief?: () => void;
 }) {
   const { CHAR } = useEpisode();
   const about = (id: CharId) => cards.filter((c) => c.about.includes(id));
@@ -131,6 +133,12 @@ export function People3({ people, ties, outside, cards, fresh, sheets, devices, 
   return (
     <div data-people className="mx-auto w-full max-w-[560px] px-4 pb-8 pt-3">
       <RelationMap3 people={people} ties={ties} outside={outside} />
+      {onBrief && <button type="button" data-open-brief onClick={onBrief}
+        className="ms-press mt-3 flex w-full items-center gap-2 rounded-2xl bg-[#101c30] p-3 text-left ring-1 ring-white/10">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#7fd8ff]/15 text-[#7fd8ff]"><FileText size={16} /></span>
+        <span className="min-w-0 flex-1"><span className="block text-[13px] font-black">사건 개요 다시 보기</span>
+          <span className="block truncate text-[11px] font-bold text-white/45">아침에 확실했던 것과, 여섯 사람</span></span>
+        <ChevronRight size={15} className="shrink-0 text-white/35" /></button>}
       <div className="mt-3 grid grid-cols-3 gap-2">{people.map((id) => {
         const n = about(id).length; const f = about(id).filter((x) => fresh.has(x.id)).length;
         return <button key={id} type="button" data-face={id} onClick={() => { play('tap'); onWho(id); }} className={`ms-press relative flex flex-col items-center gap-1 rounded-2xl bg-[#101c30] p-2.5 ring-1 ${f ? 'ring-[#ffe29a]/40' : 'ring-white/10'}`}>
