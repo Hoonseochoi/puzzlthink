@@ -76,7 +76,7 @@ export function bestLine(game: GameId, b: NonNullable<ReviewRecord['best']>, en:
   if (b.t === 'acc') return en ? `best accuracy ${accOf(b.v)}` : `최고 정확도 ${accOf(b.v)}`; // 퍼즐하프
   if (b.t === 'rooms') return en ? `best ${n(b.v)} rooms` : `최고 ${n(b.v)}개 방`;
   if (b.t === 'mins') return en ? `${n(b.v)} in the fewest moves` : `최소 이동 ${n(b.v)}판`;
-  const solved = game === 'mystery_sign' || game === 'equation_signal' || game === 'nemo_count'; // counted in problems, not points
+  const solved = game === 'mystery_sign' || game === 'equation_signal' || game === 'nemo_count' || game === 'ox_quiz'; // counted in problems, not points
   const level = b.level ? ` (${LEVEL[en ? 'en' : 'ko'][b.level]})` : '';
   return en ? `best ${n(b.v)}${solved ? ' solved' : ' pts'}${level}` : `최고 ${n(b.v)}${solved ? '문제' : '점'}${level}`;
 }

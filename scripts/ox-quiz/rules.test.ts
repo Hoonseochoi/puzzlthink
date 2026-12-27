@@ -1,7 +1,7 @@
 // node --import ./scripts/puzzle-cube/ts.mjs --test scripts/ox-quiz/rules.test.ts — the fixed rules of OX:실력과운 (src/lib/ox/rules.ts). No question is in here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANSWER_MS, AWAY_GRACE_MS, HERE, STAGES, awayMs, beatLine, comeBack, crowdLine, goAway, isVoid, leftOf, opensWorld, percents, reachOf, secondsOf, squares, stageOf } from '../../src/lib/ox/rules';
+import { ANSWER_MS, AWAY_GRACE_MS, HERE, STAGES, awayMs, beatLine, comeBack, crowdLine, goAway, isVoid, leftOf, opensWorld, percents, picksOf, reachOf, secondsOf, squares, stageOf } from '../../src/lib/ox/rules';
 
 test('twenty questions in stages of 3, 4, 5, 4, 4', () => {
   assert.deepEqual(STAGES.map((s) => s.to - s.from + 1), [3, 4, 5, 4, 4]);
@@ -38,3 +38,4 @@ test('the crowd line: with few, with most, against most, out of time', () => {
   assert.deepEqual(crowdLine([77, 23], 0, 1), { kind: 'missed', pct: 77 });
   assert.deepEqual(crowdLine([10, 20, 30, 25, 15], 1, -1), { kind: 'missed', pct: 20 });
 });
+test('O or X, and five to choose from on the last one', () => { assert.deepEqual(picksOf(false), ['O', 'X']); assert.deepEqual(picksOf(true), [1, 2, 3, 4, 5]); });

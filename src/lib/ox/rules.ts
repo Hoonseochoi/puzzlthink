@@ -35,7 +35,7 @@ export const isVoid = (a: Away, now: number) => awayMs(a, now) > AWAY_GRACE_MS;
 
 /** An answer: O, X, or one of five on the last question. */
 export type Pick = 'O' | 'X' | 1 | 2 | 3 | 4 | 5;
-export const picksOf = (idx: number): Pick[] => (idx === TOTAL ? [1, 2, 3, 4, 5] : ['O', 'X']);
+export const picksOf = (five: boolean): Pick[] => (five ? [1, 2, 3, 4, 5] : ['O', 'X']);
 
 /** Shares in whole percent that add up to 100 (largest remainders), or null while too few people have answered. */
 export const MIN_SHARE = 10;

@@ -22,6 +22,7 @@ function topThree(r: GameRanking, en: boolean): { kind: string; rows: Row[] } {
   const wins = (n: number) => (en ? `${n} wins` : `${n}승`);
   if (r.maps) return { kind: en ? 'Maps owned' : '보유 맵', rows: r.maps.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? `${x.score} maps` : `${x.score}개` })) };
   if (r.game === 'puzzle_cube') return { kind: en ? 'Best times, 3 days' : '이번 3일 최고 기록', rows: (r.scores ?? []).slice(0, 3).map((x) => ({ name: x.nickname, stat: fmtCube(x.score) })) };
+  if (r.game === 'ox_quiz') return { kind: en ? 'Most passed in a day' : '하루 최고 통과', rows: (r.scores ?? []).slice(0, 3).map((x) => ({ name: x.nickname, stat: `${x.score}/20` })) };
   if (r.game === 'puzzle_half') return { kind: en ? 'Best accuracy' : '최고 정확도', rows: (r.scores ?? []).slice(0, 3).map((x) => ({ name: x.nickname, stat: accOf(x.score) })) };
   if (r.game === 'three_doors' && r.scores?.length) return { kind: en ? 'Best run' : '최고 기록', rows: r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? `Room ${x.score}` : `${x.score}번째 방` })) };
   if (r.scores?.length) return { kind: en ? 'Challenge score' : '챌린지 점수', rows: r.scores.slice(0, 3).map((x) => ({ name: x.nickname, stat: en ? x.score.toLocaleString() : `${x.score.toLocaleString()}점` })) };

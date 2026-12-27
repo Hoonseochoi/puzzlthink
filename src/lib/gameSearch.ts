@@ -11,6 +11,7 @@ export const GAME_NAMES: Record<GameId, readonly [ko: string, en: string, also?:
   slitherlink: ['슬리더링크', 'Slitherlink', '슬링크 slither'],
   threeDoors: ['3개의 문', 'Three Doors', 'three doors 세개의 문'],
   hiddenWordPlus: ['히든 워드 확장판', 'Hidden Word: Expansion', 'hidden word plus'],
+  oxQuiz: ['OX:실력과운', 'OX: Skill & Luck', 'ox퀴즈 오엑스 실력과 운 스피드퀴즈 상식 퀴즈 잡학 trivia true false'],
   puzzleHalf: ['퍼즐하프', 'Puzzle Half', '퍼즐 하프 반반 자르기 50대50 half cut'],
   puzzleCube: ['퍼즐띵크 큐브', 'Puzzlthink Cube', '루빅 rubik 오늘의 큐브'],
   starbattle: ['스타배틀', 'Star Battle', '별 배틀'],
