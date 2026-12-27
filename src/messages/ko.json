@@ -13108,6 +13108,8 @@
     "shownOf": "{n} / {total}곳",
     "dayToday": "오늘",
     "dayStrip": "날짜별 맵",
+    "guideNewTitle": "공략에 「어디부터 손대나」가 생겼어요",
+    "guideNewBody": "첫 조각을 어디에 놓느냐로 헤매는 양이 열 배까지 줄어요. 방 칸수별 조합표도 함께요.",
     "dayTitle": "{day}의 맵 30곳",
     "dayFreeShort": "빈 맵 {n}",
     "dayMineShort": "내 맵 {n}",

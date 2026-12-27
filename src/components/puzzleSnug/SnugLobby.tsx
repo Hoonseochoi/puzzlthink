@@ -5,8 +5,9 @@
 // lost lately, that day's 블랙홀 owners and a steal / free / mine search over every day.
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { CalendarDays, ChevronDown, Crown, Flame, Lock, Play, Search, Swords, Timer, Trophy, Users } from 'lucide-react';
+import { BookOpen, CalendarDays, ChevronDown, ChevronRight, Crown, Flame, Lock, Play, Search, Swords, Timer, Trophy, Users } from 'lucide-react';
 import SlideList from '@/components/stealMaps/SlideList';
+import { Link } from '@/i18n/routing';
 import { Stone } from '@/components/StoneAvatar';
 import { fmtMs } from '@/lib/snug';
 import {
@@ -152,6 +153,20 @@ export default function SnugLobby({ t, lobby, signedIn, busy, selected, onSelect
   return (
     <div className="space-y-3">
       {signIn}
+      {/* The guide's 「어디부터 손대나」 section, straight from the lobby: which cell you fill first is most of the
+          difficulty, so it is worth one line above the maps. Drop the NEW badge once it is no longer new. */}
+      <Link href="/puzzle-snug/guide#order"
+        className="flex items-center gap-2.5 rounded-[20px] border border-[#b49bff]/35 bg-[linear-gradient(135deg,rgba(180,155,255,0.2),rgba(10,13,44,0.8))] px-3.5 py-3 transition active:scale-[0.99]">
+        <BookOpen size={18} className="shrink-0 text-[#d9ccff]" />
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-1.5">
+            <span className="shrink-0 rounded-full bg-[#ff4d5e] px-1.5 py-[3px] text-[9px] font-black leading-none tracking-[0.08em] text-white">NEW</span>
+            <span className="min-w-0 truncate text-[13px] font-black text-white">{t('guideNewTitle')}</span>
+          </span>
+          <span className="mt-0.5 block break-keep text-[11px] leading-4 text-white/55">{t('guideNewBody')}</span>
+        </span>
+        <ChevronRight size={16} className="shrink-0 text-white/40" />
+      </Link>
       <section className="rounded-[24px] border border-white/10 bg-[#0a0d2c]/75 p-3 sm:p-4">
         {/* the days: newest first, sideways */}
         <div className="-mx-3 mb-3 sm:-mx-4">

@@ -257,8 +257,8 @@ export const GAME_UPDATES: Record<string, GameUpdateLog> = {
     items: [
       {
         date: '12/27', icon: Lightbulb,
-        ko: { title: '공략에 「어디부터 채우나」와 방 칸수 조합표가 생겼어요', desc: '어느 칸부터 손대면 헤매는 양이 열 배 줄어드는지 실제로 재서 비교했어요. 방이 몇 칸일 때 어떤 조각 조합이 들어갈 수 있는지, 조각마다 놓을 자리가 몇 곳인지도 표로 넣었고요.' },
-        en: { title: 'The guide now covers where to start, and which combinations fit', desc: 'We measured how much less you flounder when you pick the right cell first — about tenfold. The guide also adds a table of the piece combinations that fit each room size, and how many spots each piece has.' },
+        ko: { title: '공략에 「어디부터 채우나」와 방 칸수 조합표가 생겼어요', desc: '어느 칸부터 손대면 헤매는 양이 열 배 줄어드는지 실제로 재서 비교했어요. 방이 몇 칸일 때 어떤 조각 조합이 들어갈 수 있는지, 조각마다 놓을 자리가 몇 곳인지도 표로 넣었고요. 챌린지 로비 맨 위에서 바로 열어 볼 수 있어요.' },
+        en: { title: 'The guide now covers where to start, and which combinations fit', desc: 'We measured how much less you flounder when you pick the right cell first — about tenfold. The guide also adds a table of the piece combinations that fit each room size, and how many spots each piece has. A link at the top of the challenge lobby opens it.' },
       },
       {
         date: '12/22', icon: History,

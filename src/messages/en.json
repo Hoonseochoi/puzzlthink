@@ -13100,6 +13100,8 @@
     "shownOf": "{n} of {total}",
     "dayToday": "Today",
     "dayStrip": "Maps by date",
+    "guideNewTitle": "Where to start filling",
+    "guideNewBody": "Pick the right cell first and you flounder about a tenth as much. Plus a table of what fits each room size.",
     "dayTitle": "Maps of {day}",
     "dayFreeShort": "{n} free",
     "dayMineShort": "{n} yours",
