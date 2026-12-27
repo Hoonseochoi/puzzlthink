@@ -57,6 +57,14 @@ export function beatLine(now: Beat, before: Beat | null): BeatLine {
   return { kind: 'beaten', beaten: now.beaten, up: Math.max(0, now.beaten - (before?.beaten ?? 0)) };
 }
 
+/** What the crowd did, told once the answer is locked. `rare`: right where most were not; `many`: wrong together with at least half. */
+export type CrowdLine = { kind: 'few'; n: number } | { kind: 'rare' | 'right' | 'many' | 'missed'; pct: number };
+export function crowdLine(counts: number[], right: number, mine: number): CrowdLine {
+  const pct = percents(counts);
+  if (!pct) return { kind: 'few', n: counts.reduce((a, b) => a + b, 0) };
+  if (mine === right) return { kind: pct[right] < 50 ? 'rare' : 'right', pct: pct[right] };
+  return mine >= 0 && pct[mine] >= 50 ? { kind: 'many', pct: pct[mine] } : { kind: 'missed', pct: pct[right] };
+}
 /** Seconds with one decimal, cut off, never rounded up. */
 export const fmtSecs = (ms: number) => { const t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor((t % 600) / 10); return m ? `${m}:${String(s).padStart(2, '0')}.${t % 10}` : `${s}.${t % 10}`; };
 /** How far a run got, for the word on the result: 0 at the first stage … 5 all twenty. */

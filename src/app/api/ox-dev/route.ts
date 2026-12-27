@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   if (process.env.NODE_ENV === 'production') return no('not_found', 404);
   const { name, args } = JSON.parse(await req.text()) as { name: string; args: Record<string, never> }, now = Date.now();
   const rows = await sample(), ended = (r: Run) => r.marks.length === TOTAL || r.marks.some((m) => !m.ok);
-  const view = (r: Run, idx: number) => { const q = rows[idx - 1]; return { idx, stage: stageOf(idx), topic: q.topic, text: q.text, choices: q.choices ?? null, deadline: r.opened + LEAD_MS + ANSWER_MS, now: Date.now(), pick: r.pick, shares: r.pick === null ? null : { counts: q.counts } }; };
+  const view = (r: Run, idx: number) => { const q = rows[idx - 1]; return { idx, stage: stageOf(idx), topic: q.topic, text: q.text, choices: q.choices ?? null, deadline: r.opened + LEAD_MS + ANSWER_MS, now: Date.now(), pick: r.pick }; }; // the split stays here until the lock
   const lock = (r: Run, given: Pick | null | undefined) => {
     const idx = r.idx, q = rows[idx - 1], elapsed = now - r.opened - LEAD_MS, late = elapsed > ANSWER_MS + NETWORK_MS;
     const pick = late || given === undefined || given === null ? r.pick : given; // past the allowance only what was chosen in time counts
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
   }
   if (name === 'ox_pick') {
     if (now > r.opened + LEAD_MS + ANSWER_MS + NETWORK_MS || !picksOf(idx).includes(args.pick)) return no('closed');
-    r.pick = args.pick; return Response.json({ shares: { counts: rows[idx - 1].counts } });
+    r.pick = args.pick; return Response.json({ ok: true });
   }
   if (name === 'ox_lock') { if (args.pick !== null && !picksOf(idx).includes(args.pick)) return no('closed'); return Response.json(lock(r, args.pick)); }
   return no('not_found', 404);

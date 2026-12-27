@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ChevronRight, Flag } from 'lucide-react';
 import AdSlot from '@/components/AdSlot';
 import HalfConfetti from '@/components/puzzleHalf/HalfConfetti';
-import { TOTAL, beatLine, opensWorld, percents, picksOf, type Beat } from '@/lib/ox/rules';
+import { TOTAL, beatLine, crowdLine, opensWorld, percents, picksOf, type Beat } from '@/lib/ox/rules';
 import { oxReport, type OxAnswer, type OxQuestion } from '@/lib/oxApi';
 import { OxMark, type World } from './OxArt';
 import type { OxT } from './OxRun';
@@ -21,7 +21,7 @@ export default function OxSaid({ t, en, world, q, answer, before, streak, run, o
   const out = !answer.ok, hasAd = AD_AT.has(q.idx) && !out, [ad, setAd] = useState(false);
   useEffect(() => { if (!hasAd) return; const id = window.setTimeout(() => setAd(true), AD_WAIT_MS); return () => window.clearTimeout(id); }, [hasAd]);
   const [report, setReport] = useState<'no' | 'ask' | 'done'>('no');
-  const last = q.idx === TOTAL, picks = picksOf(q.idx), pct = percents(answer.shares.counts), line = beatLine(answer.beat, before), at = picks.indexOf(answer.answer);
+  const last = q.idx === TOTAL, picks = picksOf(q.idx), pct = percents(answer.shares.counts), line = beatLine(answer.beat, before), at = picks.indexOf(answer.answer), crowd = crowdLine(answer.shares.counts, at, answer.pick === null ? -1 : picks.indexOf(answer.pick));
   const label = (i: number) => (last ? (en ? q.choices?.[i].en : q.choices?.[i].ko) : picks[i]);
   return (
     <div className="ox-said" data-ok={answer.ok}>
@@ -29,7 +29,8 @@ export default function OxSaid({ t, en, world, q, answer, before, streak, run, o
         <div className="ox-verdict"><p>{answer.ok ? t('right') : t(answer.pick === null ? 'timeout' : 'wrong')}{answer.ok && streak >= 2 && <span>{t('streak', { n: streak })}</span>}</p><div className="ox-truth"><span>{t('answerIs')}</span>{last ? <b>{label(at)}</b> : <OxMark world={world} kind={answer.answer as 'O' | 'X'} className="ox-truth-mark" />}</div></div>
         <p className="ox-again">{en ? q.text.en : q.text.ko}</p>
         <div className="ox-note"><b>{t('fact')}</b><p>{en ? answer.note.en : answer.note.ko}</p></div>
-        <div className="ox-bars" aria-label={t('others')}>{pct ? picks.map((p, i) => <span key={p} data-right={i === at || undefined} data-mine={p === answer.pick || undefined} style={{ flexGrow: Math.max(last ? 17 : 14, pct[i]) }}><em>{last ? `${p}) ` : `${p} `}{pct[i]}%</em></span>) : <p>{t('fewShareNow', { n: answer.shares.counts.reduce((a, b) => a + b, 0) })}</p>}</div>
+        <p className="ox-crowd" data-kind={crowd.kind}>{crowd.kind === 'few' ? t('fewShareNow', { n: crowd.n }) : t.rich(`crowd.${crowd.kind}`, { n: crowd.pct, b: (c) => <b>{c}</b> })}</p>
+        {pct && <div className="ox-bars" aria-label={t('others')}>{picks.map((p, i) => <span key={p} data-right={i === at || undefined} data-mine={p === answer.pick || undefined} style={{ flexGrow: Math.max(last ? 17 : 14, pct[i]) }}><em>{last ? `${p}) ` : `${p} `}{pct[i]}%</em></span>)}</div>}
       </div>
       {out && <p className="ox-out">{t('outHere')}</p>}
       <div className="ox-beat" data-kind={line.kind}>

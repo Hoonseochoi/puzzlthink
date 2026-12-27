@@ -5,9 +5,9 @@
 import type { Beat, Pick, StageId } from './ox/rules';
 
 export type Words = { ko: string; en: string };
-/** A question as it is asked: nothing here tells the answer. `deadline` and `now` are server time in ms. */
-export type OxQuestion = { idx: number; stage: StageId; topic: Words; text: Words; choices: Words[] | null; deadline: number; now: number; pick: Pick | null; shares: OxShares | null };
-/** How many confirmed answers each choice has, in the order O, X or 1–5. */
+/** A question as it is asked: nothing here tells the answer or what others chose. `deadline` and `now` are server time in ms. */
+export type OxQuestion = { idx: number; stage: StageId; topic: Words; text: Words; choices: Words[] | null; deadline: number; now: number; pick: Pick | null };
+/** How many confirmed answers each choice has, in the order O, X or 1–5. Comes with the answer, never before the lock. */
 export type OxShares = { counts: number[] };
 export type OxMark = { idx: number; pick: Pick | null; ok: boolean; ms: number };
 export type OxAnswer = OxMark & { answer: Pick; note: Words; shares: OxShares; score: number; time: number; beat: Beat; outcome: OxOutcome | null };
@@ -37,8 +37,8 @@ async function insist<T>(name: string, args: Record<string, unknown>): Promise<R
 export const oxStart = (fresh = false) => insist<OxRunView>('ox_start', { fresh, at: Number(new URLSearchParams(window.location.search).get('at') ?? 1) }); // at: the prototype's own checks
 /** Starts the clock of the next question and hands it out (again, with the same deadline, if it is already running). */
 export const oxOpen = (run: string, idx: number) => insist<OxQuestion>('ox_open', { run, idx });
-/** The choice as it stands: the server takes it if the time runs out. Answers with the others' choices so far. */
-export const oxPick = (run: string, idx: number, pick: Pick) => call<{ shares: OxShares }>('ox_pick', { run, idx, pick });
+/** The choice as it stands: the server takes it if the time runs out. Says nothing back about the others. */
+export const oxPick = (run: string, idx: number, pick: Pick) => call<{ ok: true }>('ox_pick', { run, idx, pick });
 export const oxLock = (run: string, idx: number, pick: Pick | null) => insist<OxAnswer>('ox_lock', { run, idx, pick });
 /** Off the screen / back on it. Sent as a beacon: a page on its way out still gets it through. */
 export function oxAway(run: string, idx: number, away: boolean) {

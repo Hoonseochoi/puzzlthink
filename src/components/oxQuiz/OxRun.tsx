@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2, Volume2, VolumeX, WifiOff, X } from 'lucide-react';
-import { oxAway, oxLock, oxOpen, oxPick, oxStart, oxVoid, type OxAnswer, type OxMark, type OxOutcome, type OxQuestion, type OxShares } from '@/lib/oxApi';
+import { oxAway, oxLock, oxOpen, oxPick, oxStart, oxVoid, type OxAnswer, type OxMark, type OxOutcome, type OxQuestion } from '@/lib/oxApi';
 import { ANSWER_MS, AWAY_GRACE_MS, HERE, TOTAL, comeBack, goAway, isVoid, leftOf, opensWorld, picksOf, secondsOf, stageOf, type Beat, type Pick } from '@/lib/ox/rules';
 import { useBack } from '@/components/puzzleHalf/HalfScreen';
 import { OxScene, type World } from './OxArt';
@@ -38,7 +38,6 @@ export default function OxRun({ fresh, onClose }: { fresh: boolean; onClose: () 
   const [idx, setIdx] = useState(1);
   const [q, setQ] = useState<OxQuestion | null>(null);
   const [pick, setPick] = useState<Pick | null>(null);
-  const [shares, setShares] = useState<OxShares | null>(null);
   const [answer, setAnswer] = useState<OxAnswer | null>(null);
   const [beat, setBeat] = useState<Beat | null>(null); // before the answer on the screen
   const [outcome, setOutcome] = useState<OxOutcome | null>(null);
@@ -58,7 +57,7 @@ export default function OxRun({ fresh, onClose }: { fresh: boolean; onClose: () 
   const show = useCallback((x: OxQuestion) => { // the question is on: its clock is the server's
     deadline.current = performance.now() + (x.deadline - x.now); pickRef.current = x.pick; live.current = true;
     away.current = document.visibilityState === 'hidden' ? goAway(HERE, performance.now()) : HERE;
-    setQ(x); setIdx(x.idx); setPick(x.pick); setShares(x.shares); setAnswer(null); setOffline(false);
+    setQ(x); setIdx(x.idx); setPick(x.pick); setAnswer(null); setOffline(false);
     const left = leftOf(deadline.current, performance.now()); setSecs(secondsOf(left)); root.current?.style.setProperty('--p', String(left / ANSWER_MS));
     setPhase('live');
   }, []);
@@ -111,7 +110,7 @@ export default function OxRun({ fresh, onClose }: { fresh: boolean; onClose: () 
     wakeOxSound();
     if (pickRef.current === p) { if (performance.now() - pickedAt.current > 140) void lock(p); return; }
     pickRef.current = p; pickedAt.current = performance.now(); setPick(p); pickSound(picksOf(q.idx).indexOf(p)); buzz(8);
-    void oxPick(run.id, q.idx, p).then((r) => { if (r.data && alive.current) setShares((s) => s ?? r.data!.shares); });
+    void oxPick(run.id, q.idx, p);
   }, [run, q, lock]);
   useEffect(() => {
     if (phase !== 'live' || asking) return;
@@ -191,7 +190,7 @@ export default function OxRun({ fresh, onClose }: { fresh: boolean; onClose: () 
           <button type="button" className="ox-dot" aria-label={t('sound')} aria-pressed={sound} onClick={() => { const v = !sound; setSound(v); setOxSound(v); wakeOxSound(); }}>{sound ? <Volume2 size={17} /> : <VolumeX size={17} />}</button>
         </header>
         <OxPips marks={marks} now={idx} />
-        {playing && q && <OxPlay key={q.idx} t={t} en={en} world={world} q={q} secs={secs} pick={pick} shares={answer?.shares ?? shares} answer={answer} phase={phase === 'lock' ? 'lock' : phase === 'hit' ? 'hit' : 'live'} streak={streakOf(marks)} onPick={choose} />}
+        {playing && q && <OxPlay key={q.idx} t={t} en={en} world={world} q={q} secs={secs} pick={pick} answer={answer} phase={phase === 'lock' ? 'lock' : phase === 'hit' ? 'hit' : 'live'} streak={streakOf(marks)} onPick={choose} />}
         {phase === 'said' && answer && q && run && <OxSaid t={t} en={en} world={world} q={q} answer={answer} before={beat} streak={streakOf(marks)} run={run.id} onNext={go} />}
         {phase === 'card' && <OxCard t={t} world={world} idx={idx} held={held} onGo={go} />}
         {phase === 'count' && <div className="ox-count" aria-live="assertive"><b key={count}>{count}</b></div>}

@@ -1,7 +1,7 @@
 // node --import ./scripts/puzzle-cube/ts.mjs --test scripts/ox-quiz/rules.test.ts — the fixed rules of OX:실력과운 (src/lib/ox/rules.ts). No question is in here.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ANSWER_MS, AWAY_GRACE_MS, HERE, STAGES, awayMs, beatLine, comeBack, goAway, isVoid, leftOf, opensWorld, percents, reachOf, secondsOf, squares, stageOf } from '../../src/lib/ox/rules';
+import { ANSWER_MS, AWAY_GRACE_MS, HERE, STAGES, awayMs, beatLine, comeBack, crowdLine, goAway, isVoid, leftOf, opensWorld, percents, reachOf, secondsOf, squares, stageOf } from '../../src/lib/ox/rules';
 
 test('twenty questions in stages of 3, 4, 5, 4, 4', () => {
   assert.deepEqual(STAGES.map((s) => s.to - s.from + 1), [3, 4, 5, 4, 4]);
@@ -29,4 +29,12 @@ test('how far a run got', () => assert.deepEqual([0, 2, 3, 6, 7, 11, 12, 15, 16,
 test('the shared squares show twenty places, blanks after the fall, and no words', () => {
   const s = squares([true, true, true, true, false]), flat = s.replace(/\n/g, ''); assert.equal(s.split('\n').length, 5); assert.equal(flat.split('⭕').length - 1, 4); assert.equal(flat.split('❌').length - 1, 1); assert.equal(flat.split('▫️').length - 1, 15); assert.doesNotMatch(s, /[A-Za-z가-힣]/);
   assert.match(squares(Array(20).fill(true)), /👑$/);
+});
+test('the crowd line: with few, with most, against most, out of time', () => {
+  assert.deepEqual(crowdLine([4, 5], 0, 0), { kind: 'few', n: 9 });
+  assert.deepEqual(crowdLine([23, 77], 0, 0), { kind: 'rare', pct: 23 });
+  assert.deepEqual(crowdLine([77, 23], 0, 0), { kind: 'right', pct: 77 });
+  assert.deepEqual(crowdLine([23, 77], 0, 1), { kind: 'many', pct: 77 });
+  assert.deepEqual(crowdLine([77, 23], 0, 1), { kind: 'missed', pct: 77 });
+  assert.deepEqual(crowdLine([10, 20, 30, 25, 15], 1, -1), { kind: 'missed', pct: 20 });
 });

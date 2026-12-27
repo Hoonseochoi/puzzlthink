@@ -2,9 +2,9 @@
 
 // The question itself: the clock, the sentence, and the two pads (five tickets on the last one). Every world dresses the same
 // parts in its own material (ox.css); the places stay put, so a thumb learns them once.
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { TOTAL, STAGES, percents, picksOf, type Pick } from '@/lib/ox/rules';
-import type { OxAnswer, OxMark, OxQuestion, OxShares } from '@/lib/oxApi';
+import type { OxAnswer, OxMark, OxQuestion } from '@/lib/oxApi';
 import { OxClock, OxMark as Shape, type World } from './OxArt';
 import OxBurst from './OxBurst';
 import type { OxT } from './OxRun';
@@ -14,12 +14,23 @@ export function OxPips({ marks, now }: { marks: OxMark[]; now: number }) {
   return <ol className="ox-pips" aria-hidden>{STAGES.map((s) => <li key={s.id} style={{ flex: s.to - s.from + 1 }}>{Array.from({ length: s.to - s.from + 1 }, (_, i) => { const n = s.from + i, m = marks[n - 1]; return <i key={n} data-s={m ? (m.ok ? 'ok' : 'no') : n === now ? 'now' : undefined} />; })}</li>)}</ol>;
 }
 
-export default function OxPlay({ t, en, world, q, secs, pick, shares, answer, phase, streak, onPick }: {
-  t: OxT; en: boolean; world: World; q: OxQuestion; secs: number; pick: Pick | null; shares: OxShares | null; answer: OxAnswer | null; phase: 'live' | 'lock' | 'hit'; streak: number; onPick: (p: Pick) => void;
+/** A share that climbs to its number while the pad fills. */
+function Climb({ to }: { to: number }) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const t0 = performance.now(), ms = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 760; let id = 0;
+    const step = (now: number) => { const k = Math.min(1, (now - t0) / ms); setN(Math.round(to * (1 - (1 - k) ** 3))); if (k < 1) id = requestAnimationFrame(step); };
+    id = requestAnimationFrame(step); return () => cancelAnimationFrame(id);
+  }, [to]);
+  return <>{n}%</>;
+}
+
+// What the others chose is not known here until the answer is locked: it arrives with the answer and fills the pads then.
+export default function OxPlay({ t, en, world, q, secs, pick, answer, phase, streak, onPick }: {
+  t: OxT; en: boolean; world: World; q: OxQuestion; secs: number; pick: Pick | null; answer: OxAnswer | null; phase: 'live' | 'lock' | 'hit'; streak: number; onPick: (p: Pick) => void;
 }) {
-  const picks = picksOf(q.idx), text = en ? q.text.en : q.text.ko, all = shares?.counts.reduce((a, b) => a + b, 0) ?? 0, pct = shares ? percents(shares.counts) : null;
-  const seen = shares !== null && (pick !== null || phase === 'hit'), last = q.idx === TOTAL;
-  const hint = phase !== 'live' ? t('hintWait') : pick === null ? t('hintPick') : seen && !pct ? t('fewShareNow', { n: all }) : t('hintLock');
+  const picks = picksOf(q.idx), text = en ? q.text.en : q.text.ko, pct = phase === 'hit' && answer ? percents(answer.shares.counts) : null, last = q.idx === TOTAL;
+  const hint = phase !== 'live' ? t('hintWait') : t(pick === null ? 'hintPick' : 'hintLock');
   return (
     <div className="ox-play" data-phase={phase} data-last={last || undefined} data-hot={secs <= 3 || undefined}>
       <div className="ox-clock" role="timer" aria-label={t('secs', { n: secs })}><OxClock world={world} n={phase === 'hit' ? secs : Math.max(phase === 'live' ? 1 : 0, secs)} /></div>
@@ -28,10 +39,10 @@ export default function OxPlay({ t, en, world, q, secs, pick, shares, answer, ph
         {picks.map((p, i) => {
           const state = phase === 'hit' && answer ? (p === answer.answer ? 'right' : p === answer.pick ? 'wrong' : 'off') : pick === p ? 'on' : pick !== null ? 'dim' : undefined, share = pct?.[i];
           return (
-            <button key={p} type="button" className="ox-pad" data-pick={p} data-state={state} aria-pressed={pick === p} disabled={phase !== 'live'} onClick={(e) => { onPick(p); e.currentTarget.blur(); }} style={{ '--share': seen && share !== undefined ? share / 100 : 0 } as CSSProperties}>
+            <button key={p} type="button" className="ox-pad" data-pick={p} data-state={state} aria-pressed={pick === p} disabled={phase !== 'live'} onClick={(e) => { onPick(p); e.currentTarget.blur(); }} style={{ '--share': (share ?? 0) / 100 } as CSSProperties}>
               <i className="ox-fill" aria-hidden />
               {last ? <><b className="ox-no">{p}</b><span className="ox-choice">{en ? q.choices?.[i].en : q.choices?.[i].ko}</span></> : <><Shape world={world} kind={p as 'O' | 'X'} className="ox-shape" /><span className="ox-word">{t(p === 'O' ? 'o' : 'x')}</span></>}
-              <span className="ox-share">{seen && share !== undefined ? `${share}%` : ' '}</span>
+              <span className="ox-share">{share === undefined ? ' ' : <Climb to={share} />}</span>
             </button>);
         })}
       </div>
